@@ -6,6 +6,7 @@
  * menu opens, with much else (ui/ready.ts).
  */
 
+import { still } from '../core/jobs';
 import { atlasBuilder, type AtlasBuilder, type SpriteAtlas } from '../render/sprites/atlas';
 import { loadReviewedArt, type ReviewedArt } from '../render/sprites/reviewed';
 
@@ -37,6 +38,7 @@ export async function spriteAtlas(made: (share: number) => void = () => {}): Pro
     const done = b.step(FRAME_MS);
     made(0.85 + b.progress * 0.15);
     if (done) return { ...done, reviewed: art };
+    await still();
     await nextFrame();
   }
 }

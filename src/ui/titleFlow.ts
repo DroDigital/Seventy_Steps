@@ -8,6 +8,7 @@
  * deep, until it lifts.
  */
 
+import { letGo } from '../core/jobs';
 import { THEME, type DifficultyId } from '../data/tuning';
 import { createDescent } from '../render/audio/journeyAudio';
 import { playMenuMusic } from '../render/audio/music';
@@ -22,6 +23,8 @@ import { t } from '../core/i18n';
 
 /** Seconds the finished sign stands before the menu opens. */
 export const HOLD = 0.55;
+/** ...and before whatever was not ready in time goes on behind it: its lines have come by then (LINES in ui/titleScreen.ts). */
+export const COMES = 2.1;
 
 const after = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
@@ -38,7 +41,9 @@ export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: bool
     let refused = false;
     void music.refused.then(() => {
       refused = true;
-      if (!opened) hush = callOut(t('title.press'));
+      if (opened) return;
+      hush = callOut(t('title.press'));
+      letGo(); // (who knows when one will be pressed)
     });
     return new Promise<void>((resolve) => {
       void music.sounding.then(resolve);
@@ -58,6 +63,7 @@ export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: bool
     open() {
       opened = true;
       hush();
+      void after(COMES).then(letGo);
     },
     start(fresh, close, difficulty) {
       goesDown();
@@ -73,6 +79,7 @@ export function anew(shell: Shell, ready: Promise<unknown>, start: () => void): 
 
 /** Once it is dark, the world is made under the veil, which has it from there. */
 function sinkInto(shell: Shell, start: () => void): void {
+  letGo(); // (the world is made of it)
   void theDeep().sink().then(() => {
     shell.veil.darken();
     start();

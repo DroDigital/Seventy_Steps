@@ -2,11 +2,11 @@
  * What is made ready before the menu opens (2026-12-28; docs/TITLE.md): in the dark, without a sound, and without a word on the screen. The files are
  * read, the world planned, the land raised about the place where the investigator will wake, every surface's program made, and a look taken each way
  * that nobody sees (render/stage.ts). Only the seventy lights over the water tell how far it is: each comes down as its share is done (ui/deep.ts). A
- * screen reader is told in words. What takes too long (a graphics card that meets the game for the first time) goes on behind the menu, a little to a
- * frame; and what is not done when a choice is made, the game makes for itself.
+ * screen reader is told in words. What takes too long (a graphics card that meets the game for the first time, a slow processor) stands still until the
+ * menu is there and goes on behind it, a little to a frame; and what is not done when a choice is made, the game makes for itself.
  */
 
-import { doJobs, slices, turn, type Job } from '../core/jobs';
+import { atLatest, doJobs, hold, slices, still, turn, type Job } from '../core/jobs';
 import { t } from '../core/i18n';
 import type { Place } from '../data/arena';
 import { REGIONS } from '../data/regions';
@@ -22,7 +22,7 @@ import { createStage } from '../render/stage';
 import { signPlace } from '../systems/checkpoints';
 import { peekSave } from '../systems/save';
 import { gatePlan } from '../world/gatePlan';
-import { worldLayout } from '../world/placements';
+import { layoutStep, worldLayout } from '../world/placements';
 import { regionPlan } from '../world/regionPlan';
 import { note } from './crashLog';
 import { showCrash } from './crashScreen';
@@ -50,7 +50,7 @@ export function prepare(shell: Shell): Promise<void> {
 
   let broken = false; // there is nothing to play it with
   let behind = false; // whether the menu has opened
-  const rest = slices(() => (behind ? BEHIND : BEFORE), () => (behind ? nextFrame() : turn()));
+  const rest = slices(() => (behind ? BEHIND : BEFORE), () => (behind ? (still() ?? Promise.resolve()).then(nextFrame) : turn()));
   const breathe = async (): Promise<void> => {
     const pause = rest();
     if (pause) await pause;
@@ -84,7 +84,7 @@ export function prepare(shell: Shell): Promise<void> {
     { name: 'bodies', weight: 20, after: ['passes', 'creatures'], run: stage.work.bodies },
     { name: 'kinds', weight: 20, after: ['edits', 'passes', 'surfaces'], run: stage.work.kinds },
     { name: 'plans', weight: 14, after: ['edits'], run: async (say) => {
-      worldLayout();
+      while (!layoutStep()) await breathe();
       for (const [i, region] of REGIONS.entries()) {
         await breathe();
         regionPlan(region);
@@ -127,11 +127,12 @@ export function prepare(shell: Shell): Promise<void> {
     const open = (): void => {
       if (broken || behind) return;
       behind = true;
+      hold(); // (until the menu stands: ui/titleFlow.ts)
       deep.kindle(1);
       told?.remove();
       resolve();
     };
     void done.then(open);
-    setTimeout(open, LIMIT * 1000);
+    atLatest(LIMIT * 1000, open);
   });
 }

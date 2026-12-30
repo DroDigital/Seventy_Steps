@@ -1,6 +1,7 @@
 /** Work done side by side before the menu (core/jobs.ts): each piece after those it waits for, and how far it all is told as it goes. */
-import { describe, expect, it, vi } from 'vitest';
-import { doJobs, slices, turn, type Job } from '../src/core/jobs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { atLatest, doJobs, hold, letGo, slices, still, turn, type Job } from '../src/core/jobs';
 
 /** A piece of work that is done when it is told to be. */
 function piece(name: string, weight = 1, after: string[] = []) {
@@ -111,5 +112,100 @@ describe('long work cut into slices', () => {
     const seen: string[] = [];
     await Promise.all(['a', 'b', 'c'].map((name) => turn().then(() => void seen.push(name))));
     expect(seen).toEqual(['a', 'b', 'c']);
+  });
+});
+
+/** 2026-12-30: at the limit the way was open for the menu, and yet each of the few turns it needs came only after a step of everything else. On a processor forty times slower that was more than two minutes. */
+describe('the work stands still while the menu comes', () => {
+  afterEach(letGo);
+  const soon = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it('gives nobody a turn until it is let go, and then everybody, in the order they asked', async () => {
+    const seen: string[] = [];
+    hold();
+    const all = Promise.all(['a', 'b', 'c'].map((name) => turn().then(() => void seen.push(name))));
+    await soon();
+    expect(seen).toEqual([]);
+    letGo();
+    await all;
+    expect(seen).toEqual(['a', 'b', 'c']);
+  });
+
+  it('begins no piece of work meanwhile, and gives the one that is under way no turn, not one it had asked for before either', async () => {
+    const steps: string[] = [];
+    const a: Job = { name: 'a', weight: 1, run: async () => {
+      steps.push('a 1');
+      await turn();
+      steps.push('a 2');
+    } };
+    const b: Job = { name: 'b', weight: 1, after: ['first'], run: () => void steps.push('b') };
+    const first = piece('first');
+    const { done } = doJobs([a, first.job, b], { made: vi.fn(), failed: vi.fn() });
+    await settle();
+    hold();
+    first.end();
+    await soon();
+    expect(steps).toEqual(['a 1']);
+    letGo();
+    await done;
+    expect([...steps].sort()).toEqual(['a 1', 'a 2', 'b']);
+  });
+
+  it('is what the way being open for the menu begins with (ui/ready.ts)', () => {
+    expect(readFileSync('src/ui/ready.ts', 'utf8')).toMatch(/behind = true;\n\s*hold\(\);/);
+  });
+
+  it('comes to a stand at the limit by itself, though the timer that would say so is still waiting behind the work', async () => {
+    const busy = (ms: number): void => {
+      for (const until = performance.now() + ms; performance.now() < until;);
+    };
+    const steps: string[] = [];
+    const open = vi.fn(() => {
+      steps.push('the menu');
+      hold();
+    });
+    atLatest(30, open);
+    const work = (async () => {
+      for (let i = 1; i <= 4; i++) {
+        steps.push(`step ${i}`);
+        busy(20);
+        await turn();
+      }
+    })();
+    await soon();
+    await soon();
+    expect(steps).toEqual(['step 1', 'step 2', 'the menu']);
+    letGo();
+    await work;
+    expect(steps).toEqual(['step 1', 'step 2', 'the menu', 'step 3', 'step 4']);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('and is told by the timer where nothing asks', async () => {
+    const open = vi.fn();
+    atLatest(10, open);
+    await soon();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('is nothing to wait for otherwise, and may be said twice', async () => {
+    expect(still()).toBeUndefined();
+    hold();
+    const one = still();
+    hold();
+    expect(still()).toBe(one);
+    letGo();
+    await one;
+    letGo();
+    expect(still()).toBeUndefined();
+  });
+
+  it('is asked by whatever reads a model, between the file and its opening: none of those goes by a turn', () => {
+    const readers = (readdirSync('src', { recursive: true }) as string[])
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => ({ file, source: readFileSync(`src/${file}`, 'utf8') }))
+      .filter(({ source }) => source.includes('fetch(') && source.includes('parseModel('));
+    expect(readers.length).toBeGreaterThanOrEqual(4);
+    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parseModel\(/);
   });
 });

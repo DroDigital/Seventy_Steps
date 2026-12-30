@@ -170,7 +170,7 @@ describe('one who walks into a gate', () => {
     expect(after.some((x) => x.startsWith('hears opens'))).toBe(false);
     expect(after).toContain('hears turns');
     expect([s.landed(), moved.length, s.j.busy]).toEqual([0, 0, false]);
-    expect(notices.map((n) => n.text)).toEqual(['THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU']);
+    expect(notices.map((n) => n.text)).toEqual(['The gate will not open while a horror holds you']);
     for (let i = 0; i < 60; i++) await s.frame({ ...emptyInput(), moveY: 1 }); // ...and it is shut to them still
     expect(aboutGate(GATE, s.pos()).ahead * side).toBeGreaterThan(GATE_WALK.touch);
     expect(moved).toHaveLength(0);
