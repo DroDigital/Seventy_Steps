@@ -3,6 +3,7 @@
  * container (render/models/modelFormat.ts). They are read beside the people's and the mounts' as the game loads; one that is missing leaves the dial without its eye, and nothing waits on it.
  */
 import * as THREE from 'three';
+import { still } from '../../core/jobs';
 import { parseModel, type CreatureModel } from '../models/modelFormat';
 
 export const EYE_IDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
@@ -74,7 +75,9 @@ export async function loadEyeModels(): Promise<void> {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}eye/${id}.s7m`);
       if (!response.ok) throw new Error(String(response.status));
-      const model = parseModel(await response.arrayBuffer());
+      const bytes = await response.arrayBuffer();
+      await still();
+      const model = parseModel(bytes);
       const meta = eyeMeta(id, model);
       eyes.set(id, {
         id,

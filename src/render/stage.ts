@@ -150,19 +150,19 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
         world = createWorldScene(lights, scene);
         let most = 1;
         do {
-          world.update(at.x, at.z, SLICE);
+          world.update(at.x, at.z, behind() ? undefined : SLICE);
           const left = world.waiting(at.x, at.z);
           most = Math.max(most, left);
           say(1 - left / most);
           if (left === 0) return;
-          await turn();
+          await (behind() ? breathe() : turn());
         } while (on());
       },
       scene: (say) => make(standing(), say, SCENE),
       async forms(say) {
         const most = Math.max(1, reliefStats.pending);
         while (reliefIsOn() && reliefStats.pending > 0) {
-          reliefTick(SLICE);
+          reliefTick(behind() ? undefined : SLICE);
           say(1 - reliefStats.pending / most);
           if (!await breathe()) return;
         }

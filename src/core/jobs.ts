@@ -49,6 +49,8 @@ export function doJobs(jobs: readonly Job[], { made, failed, now = () => perform
       return one;
     });
     begun.set(job.name, Promise.all(before).then(async () => {
+      const wait = still();
+      if (wait) await wait;
       const from = now();
       try {
         await job.run((share) => say(job, share));
@@ -62,14 +64,63 @@ export function doJobs(jobs: readonly Job[], { made, failed, now = () => perform
   return { done: Promise.all(begun.values()).then(() => undefined), times };
 }
 
+let held: { readonly over: Promise<void>; readonly end: () => void } | null = null;
+
+/**
+ * All of it stands still, but for the step each piece is in, until `letGo` (2026-12-30): something has to be done now, and on a slow machine it would
+ * otherwise have its turn only after a step of everything else, each time it needs one. (The menu needs four or five to open.)
+ */
+export function hold(): void {
+  if (held) return;
+  let end = (): void => undefined;
+  const over = new Promise<void>((resolve) => (end = resolve));
+  held = { over, end };
+}
+
+/** It goes on. */
+export function letGo(): void {
+  held?.end();
+  held = null;
+}
+
+let late: { readonly at: number; readonly then: () => void } | null = null;
+function due(): void {
+  const then = late?.then;
+  late = null;
+  then?.();
+}
+
+/**
+ * Calls `then` in `ms`, and no later than whatever is next begun after that. A timer alone waits in the same queue as the work: under Rosetta, where one step
+ * could take minutes, it was heard five minutes late (2026-12-30).
+ */
+export function atLatest(ms: number, then: () => void): void {
+  const mine = { at: performance.now() + ms, then };
+  late = mine;
+  setTimeout(() => late === mine && due(), ms);
+}
+
+/** What to wait for before a step that is long and goes by no `turn` (a file just read, to be opened): nothing, unless it stands still. */
+export function still(): Promise<void> | undefined {
+  if (late && performance.now() >= late.at) due();
+  return held?.over;
+}
+
 let channel: MessageChannel | null = null;
 const waiting: (() => void)[] = [];
 
 /** Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put away has none.) */
 export function turn(): Promise<void> {
+  const wait = still();
+  if (wait) return wait.then(turn);
   if (!channel) {
     channel = new MessageChannel();
-    channel.port1.onmessage = () => waiting.shift()?.();
+    channel.port1.onmessage = () => {
+      const go = waiting.shift();
+      const over = still(); // (it may have come to a stand since the turn was asked for)
+      if (over) void over.then(go);
+      else go?.();
+    };
   }
   return new Promise((resolve) => {
     waiting.push(resolve);

@@ -25,7 +25,8 @@ vi.mock('../src/ui/titleScreen', () => ({ showTitle: show }));
 vi.mock('../src/systems/save', () => ({ activeSlot: () => 1, useSlot: vi.fn() }));
 vi.mock('../src/ui/titleSlots', () => ({ slotLines: () => [] }));
 
-import { anew, HOLD, title } from '../src/ui/titleFlow';
+import { hold, letGo, still } from '../src/core/jobs';
+import { anew, COMES, HOLD, title } from '../src/ui/titleFlow';
 
 const pending = (): Promise<void> => new Promise(() => {});
 const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), fadeOut: vi.fn() });
@@ -49,7 +50,7 @@ beforeEach(() => {
     void o.byItself.then(() => (opened++, o.open()));
   });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => (letGo(), vi.useRealTimers()));
 
 describe('the menu opens when all is ready, and in silence until then', () => {
   it('sounds nothing and opens nothing while the game is made ready, or while the last light is still coming down', async () => {
@@ -125,6 +126,42 @@ describe('the menu opens when all is ready, and in silence until then', () => {
     expect(opened).toBe(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(opened).toBe(2);
+  });
+});
+
+describe('what was not ready in time stands still, and goes on', () => {
+  beforeEach(hold); // (as ui/ready.ts does when the way is open for the menu)
+
+  it('behind the menu, once its lines have come', async () => {
+    state.desktop = {};
+    title(shell(), Promise.resolve(), vi.fn());
+    await held();
+    expect(opened).toBe(1);
+    await vi.advanceTimersByTimeAsync(COMES * 1000 - 1);
+    expect(still()).toBeDefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(still()).toBeUndefined();
+  });
+
+  it('while a key is waited for: nobody knows how long that will be', async () => {
+    play.mockReturnValue(music(pending(), Promise.resolve()));
+    title(shell(), Promise.resolve(), vi.fn());
+    await held();
+    expect([call.mock.calls.length, opened]).toEqual([1, 0]);
+    expect(still()).toBeUndefined();
+  });
+
+  it('as soon as a dream is begun, for the world waits for some of it: from the menu, and anew from an ending', async () => {
+    state.desktop = {};
+    deep.sink.mockReturnValue(pending());
+    title(shell(), Promise.resolve(), vi.fn());
+    await held();
+    options.start(true, vi.fn(), 'deep');
+    expect(still()).toBeUndefined();
+    hold();
+    anew(shell(), Promise.resolve(), vi.fn());
+    await held();
+    expect(still()).toBeUndefined();
   });
 });
 
