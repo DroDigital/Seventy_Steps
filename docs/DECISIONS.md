@@ -8659,4 +8659,18 @@ All of it is in docs/VEIL.md. What was decided, and why:
   The third, with the work dealt out evenly, was green in 11 minutes 34 seconds, and said why: four of its eight machines had an AMD EPYC 7763, the oldest of those it lent, and took 8 and a half to 11 and a half minutes; the four with newer ones took 5 and a half to 7 and
   a half. The fights take up to twice their time on the old one. Which machine one is given cannot be chosen, and the whole waits for the slowest: so there are twelve, each with two thirds of the work, and the middle band's two longest files were parted once more, for
   no file may be longer than a machine's share.
+  On twelve, two runs had every test done in 8 minutes 11 seconds and in 7 minutes 7, 877 files and 10,785 tests, all green. With four pushes in ten minutes all twenty machines were taken, and a run took 12: most of that was waiting for a machine, `validate` too.
 - **What it costs.** Thirteen machines at once for each push, and two more for the demo and the code scanning, of the twenty GitHub gives a free account: two pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.
+
+## 2026-12-30, the release builds reach their title again (the author: "Fix release builds")
+
+- **What it was.** Since the title in black water (pull request 534) every packed build failed on GitHub, on Windows, on the Mac and on Linux: "the title never appeared", after three and a half minutes. The game was never at fault. Packed and started here the way GitHub starts it, it stood at
+  its menu, "New game" lit, and the check said that it did not.
+- **Why.** The check held the title for reached when "New game" could be seen *and* the old black veil (`canvas[data-veil]`) was clear. The new opening has no such veil, so it waited for one for ever. It looked for the page of the brightness besides, which has been gone for longer.
+- **What was done.** The check (`desktop/atTitle.js`) asks what whoever sits there would: does "New game" stand with nothing over it, and are its letters in the picture the window shows? It leans on no other part of the page. Tried both ways on the packed game: it passes at the menu, and with a black
+  sheet laid over the page it fails and says that nothing is seen.
+- **So that it is known the same day.** Only the release build could say it, and that runs for few changes and is slow. `tests/pageMarks.test.ts`, in the everyday check, holds that every mark on the page the shell or a tool looks for is still set by the game. It found one more: `tools/programs.mjs`
+  waited for the same veil, and works again. The release build now runs for changes to what the opening is made of too (`ready.ts`, `deep.ts`, `boot.ts`, `index.html`).
+- **Considered and set aside.** Giving the new opening a `data-veil` to be found: one line, and the next opening would have broken it again.
+- **What was measured.** With no graphics card the menu comes after 49 seconds, where it had taken 3: what is made ready before it has 45 seconds at the most (docs/TITLE.md), and there it takes them all. The check of the Mac's one app for both processors gave up after 60, and has 210 now, as
+  the others have.

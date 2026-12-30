@@ -20,6 +20,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lookForTitle, wordsIn } from './atTitle.js';
 import { startGraphics } from './graphics.js';
 import { iconPng } from './icon.js';
 import { importItchAutomobileDlc, importOffered, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
@@ -281,43 +282,36 @@ ipcMain.on('desktop:rumble', (_e, m) => {
 });
 ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) after the pads were found asks for them once
 
-/** What `--smoke-test` checks: the page reached its title and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1. */
+/** What was asked for, or nothing if it is twenty seconds in coming: a page that hangs is said to, and not waited for. */
+const soon = (asked) => Promise.race([asked, new Promise((resolve) => setTimeout(resolve, 20_000, null))]);
+
+/** What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1. */
 function smoke(win) {
   const needs = (process.env.SMOKE_REQUIRE ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const began = Date.now();
-  let calibrationKept = false;
-  const timer = setInterval(async () => {
-    /** @type {{ title?: boolean; bridge?: boolean; dlcImport?: boolean; calibrationKept?: boolean } | null} */
+  const timer = setInterval(ask, 1000);
+  let asking = false; // (a machine with no graphics card may take longer than a second to answer)
+  async function ask() {
+    if (asking) return;
+    asking = true;
+    /** @type {import('./atTitle.js').AtTitle | null} */
     let page = null;
+    let seen = false;
     try {
-      page = await win.webContents.executeJavaScript(`(() => {
-        const visible = (el) => !!el?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-        // The first launch presents brightness calibration before the title menu. Keep its default,
-        // as a player would, then still require the actual New Game button and an unveiled screen.
-        const keep = document.querySelector('[data-menu]:not([data-ghost]) button[data-calibration-keep]');
-        const calibrationKept = visible(keep);
-        if (calibrationKept) keep.click();
-        const button = document.querySelector('[data-menu]:not([data-ghost]) button[data-title-new-game]');
-        const veil = document.querySelector('canvas[data-veil]');
-        const clear = veil && (getComputedStyle(veil).display === 'none' || veil.getContext('2d').getImageData(veil.width / 2, veil.height / 2, 1, 1).data[3] < 255);
-        return {
-          title: visible(button) && !!clear,
-          bridge: typeof window.desktop?.quit === 'function',
-          dlcImport: typeof window.desktop?.importAutomobileDlc === 'function',
-          calibrationKept,
-        };
-      })()`);
+      page = await soon(win.webContents.executeJavaScript(`(${lookForTitle})()`));
+      const picture = page?.line ? await soon(win.webContents.capturePage(page.line)) : null;
+      seen = !!picture && wordsIn(picture.toBitmap());
     } catch {
       // the page is still loading
     }
-    calibrationKept ||= !!page?.calibrationKept;
-    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: Math.round((Date.now() - began) / 1000), title: !!page?.title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, calibrationKept, steamBinding: steamBinding(), controllers: padState };
+    asking = false;
+    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: Math.round((Date.now() - began) / 1000), title: !!page?.line && seen, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState };
     const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45);
     const late = report.seconds > SMOKE_LATE;
     if ((!settled || report.seconds < SMOKE_HOLD) && !late) return;
     clearInterval(timer);
     const missing = [
-      !report.title && 'the title never appeared',
+      !report.title && (page?.line ? 'the title is on the page, but nothing is seen of it in the picture' : 'the title never appeared'),
       !report.bridge && "the shell's bridge is missing",
       report.dlcImport !== canImportAutomobileDlc && 'the DLC import bridge does not match the release channel and edition',
       report.packaged && report.bundleEdition !== report.edition && `the bundle is "${report.bundleEdition}", not "${report.edition}"`,
@@ -326,7 +320,7 @@ function smoke(win) {
     ].filter(Boolean);
     console.log(`${missing.length ? 'SMOKE FAIL' : 'SMOKE OK'} ${JSON.stringify(report)}${missing.length ? ` :: ${missing.join('; ')}` : ''}`);
     app.exit(missing.length ? 1 : 0);
-  }, 1000);
+  }
 }
 
 /** The menu bar: none in a release on Windows and Linux (it held developer tools); on macOS the app menu a Mac needs (About, Hide, Quit) and full screen. */

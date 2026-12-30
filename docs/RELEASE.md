@@ -28,7 +28,7 @@ machine of each platform; the second half is what only the author can do, becaus
   Electron Builder 27 is currently a prerelease; its native-binary check warns because Steamworks deliberately includes binaries for
   several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must
-  reach the title, find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
+  reach the title ("New game" stands with nothing over it, and its letters are seen in the picture: `desktop/atTitle.js`), find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
   temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
   error box nobody could click away. `--arch x86_64` starts an Intel app under Rosetta, `--timeout` and `--verbose` (Chromium's log,
   and on a Mac a stack sample of a start that never answers) are for finding out why one does not start.

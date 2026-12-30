@@ -151,7 +151,7 @@ async function open(n) {
     await page.waitForFunction(() => window.game && window.pipeline, null, { timeout: 120000, polling: 250 });
     await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }))); // (past the opening's words)
   }
-  await page.waitForFunction(() => { const v = document.querySelector('canvas[data-veil]'); return window.game && v && v.style.display === 'none' && !document.getElementById('deep'); }, null, { timeout: 150000, polling: 250 });
+  await page.waitForFunction(() => window.game && window.veil && !window.veil.active, null, { timeout: 150000, polling: 250 });
   await read('into the world');
   said(n, 'in the world');
   if (has('--tour')) {
