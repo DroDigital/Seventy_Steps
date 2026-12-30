@@ -88,6 +88,9 @@ const ASLEEP: Pane = { time: 0, turn: 0, wake: 0, flare: 0, touch: 0, seen: 0, b
 /** Nothing of the world stands. */
 const NOTHING: Stand = { look: CLOSES.travel, go: 1, at: 99, long: 1, heart: { x: 0, y: 0, z: 0 }, eye: EYE, seed: 1 };
 
+/** What is said on this way is what the last blow teaches (systems/deathNotes.ts): it is there to be acted on. */
+const teaches = (how: How): boolean => how.way === 'death' || how.way === 'fall';
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** `deep`: the water under the world, made when it is first needed; `words`: what is said over it. */
@@ -177,7 +180,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
   /** The journey becomes another on its way: all of it but how what is left of the world goes. */
   function becomes(name: string, line: string | undefined, by: How): void {
     if (named) words.say(''); // (what stands there is of the one before)
-    words.say(name, line);
+    words.say(name, line, teaches(by));
     how = by;
     const [w, over] = [way(), state === 'shut'];
     const from = over ? at : Math.max(at, long); // (when nothing of it stands: by now, or soon)
@@ -301,7 +304,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
         if (state === 'shut') done();
         return covered;
       }
-      words.say(name, line);
+      words.say(name, line, teaches(by));
       if (state === 'shut') done();
       else if (state === 'opening' || (state === 'back' && other)) next = () => close(seconds, by);
       else if (state === 'closing' || state === 'back') { // (it goes on, with what is said now)

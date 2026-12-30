@@ -12,6 +12,7 @@ export interface Through {
   wait: readonly string[]; // it is not done yet
   back: readonly string[]; // it is done: what they know of the horror that is behind it
   backSlain?: readonly string[]; // ...the same, when the horror they name in it is already down
+  still?: number; // ...or so many of `back`'s lines as hold all the same: what follows them speaks of it as alive, and sends one there
   after?: readonly string[]; // the horror is still up: the last line of `back` again, where they have nothing better to say
   done: readonly string[]; // all of it is done, and ever after: and whose door is next
   already?: readonly string[]; // the horror was down before anyone knocked
@@ -41,6 +42,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[quietly] I was going to send it over to him. He has been dead EIGHTEEN years, that man. He told Esteban so, very politely. The cold is what keeps him on his feet.',
       '[firmly] So he will have no more from me. His engine has stopped. Go up now, while he\'s warm, and finish it. [softly] Kindly, if you can.',
     ],
+    still: 1,
     done: [
       '[relieved] Esteban went over to look. It\'s quiet up there. He opened all the windows, and only the night came in.',
       '[curious] Somebody chalked that sign on my door, the first night. I saw them go. [pause] They had a coat like yours.',
@@ -61,6 +63,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[quietly] Charles le Sorcier never stopped at all. He found what his father was looking for, the elixir, and he\'s sat under my house for six hundred years, coming up once in a generation to do the thing by HAND.',
       'He is in the cellars of the castle, a street from here. He\'s expecting me tonight. [dryly] I\'d much rather he had you.',
     ],
+    still: 1,
     done: [
       '[wondering] Mon Dieu. It has struck, and I\'m still talking. I find I have made no plans at all.',
       'Behind the School of Medicine somebody washes his hands, all night long. I can hear the pump. [gently] I think he would like to be asked about it.',
@@ -81,6 +84,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       'There\'s one more down there that I can\'t account for. It came up out of the crypt below the castle once, and walked into a house full of people, and they ran. [quietly] It isn\'t ours. We never made anything that could WEEP.',
       'It saw itself in a mirror and went home, down in the crypt. It will hold out its hand to you. [quietly] I believe it means it kindly.',
     ],
+    still: 2,
     done: [
       '[drowsy] I slept. Four hours. I haven\'t washed my hands since.',
       'You\'ll be going on to Arkham. The girl at the telephone exchange still has her lamp lit. She rang me once, just to ask if I was alive. [softly] I didn\'t know what to tell her.',
@@ -101,6 +105,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[crisply] Hello? Exchange. Who\'s calling, please? [long pause] [whispers] It knows my name. I haven\'t told you my name, have I? Well, it knows it.',
       'It says the other gentleman was a Mr. Warren. It says he\'s dead, and it\'s been holding his line for him. [pause] It\'s asking if I\'m alone. [shaken] Go to that tomb in the swamp, please, and hang up for me.',
     ],
+    still: 1,
     done: [
       '[relieved] Dark board. You don\'t know what that\'s worth.',
       'You chalked that sign on my door, the first night. Don\'t you remember? You said you\'d ring back. [pause] And here you are.',
@@ -140,6 +145,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       'Most of it went up, that night, straight out of the well into the sky, and the whole farm SHONE. I was the only one fool enough to look back, [hushed] and I saw some of it fall again.',
       'It\'s had forty years to feed, out there on the heath, behind that new dam. [firmly] Go and see it off. Keep moving, and don\'t stand where the light is.',
     ],
+    still: 2,
     done: [
       '[in wonder] There\'s a blade of grass come up by the step. Green. I\'d forgotten which green it was.',
       'You hear that, over by the old churchyard? Something howling. [troubled] I\'d like to call it the wind, but I know wind. There\'s a man lives by there with his lamp lit. See to him, if you can.',
@@ -159,6 +165,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       'Keep it on you. He\'ll scent it and come up to meet you, and then he\'s only a thing with teeth. [bitterly] That\'s more than St. John was given.',
       'The old churchyard, just down the road. It isn\'t a hound, whatever it sounds like. Never mind the baying. [whispers] Listen for WINGS.',
     ],
+    still: 1,
     done: [
       '[blissfully] Listen. Nothing. Isn\'t it lovely? I dreamt of a dog, and it only wanted a stick thrown.',
       '[languidly] There\'s a schoolmaster at St. Mary\'s Hospital who laughed at every word of this. He isn\'t laughing now. Ask for Manton.',
@@ -182,6 +189,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
         ? DEMO_OWN.manton[1]
         : 'It\'s in the deserted house by the old burying ground, up in the attic. Carter was right, damn him. You needn\'t name it. [firmly] Just stop it.',
     ],
+    still: 2,
     after: ['[wearily] The deserted house. If you find the word for it, don\'t tell me.'],
     done: [
       'I\'ve written to the school board to say it was a bull. [dryly] One has a position to think of.',
@@ -202,6 +210,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[whispers] There. Did you hear that? It sounded like somebody a long way off, being polite.',
       'He\'ll want another signature now. The Black Man. He\'s got his place at the edge of town, on the island in the river, and he never raises his voice. He asked for me by name last night. [ashamed] I\'d sooner he asked for YOU.',
     ],
+    still: 2,
     after: ['[whispers] He\'s very tall, and he\'s very patient. Don\'t sign anything.'],
     done: [
       '[happily] Walter came by. He stood about where you\'re standing and talked geometry for an hour. I\'ve never been so glad to be bored.',
@@ -225,6 +234,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[pleased] The thing in the steeple is looking at that light now, and hating it. While it looks HERE, it isn\'t looking at you.',
       '[gravely] There\'s a stone in that church, in a box with crooked corners. Some poor fool looked into it, and the thing looked back. Go up. Keep your lamp lit, and don\'t stop in the dark to wonder at it.',
     ],
+    still: 1,
     done: [
       'Twenty-three windows on this street with a light in them. I counted. [chuckles] I\'m a vain man tonight.',
       'There is a man near the water who wants to confess, but only through a door, and only to somebody who isn\'t a priest. [sighs] I\'d be too angry with him. You go.',
@@ -244,6 +254,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       'He\'s got a table full of bottles in there, with little bits of lead hung inside on strings. He talks to \'em. Jack, Scar-Face, Long Tom, Spanish Joe. They swing when he talks. [quietly] There\'s two NEW ones now. I know who\'s in \'em.',
       'It\'s the house on Water Street, with the painted stones in the yard. [quietly] I don\'t want the gold. Just go in there, and let Angelo and Manny quit.',
     ],
+    still: 1,
     done: [
       '[wondering] Two bottles quit swinging. I felt it. Don\'t ask me how.',
       'I\'m gonna try the car. [pause] Nah. I\'ll try the car tomorrow. There\'s a doctor, Willett, on Benefit Street, says he knows worse people than mine. Go cheer him up.',
@@ -263,6 +274,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       'There\'s a shape in the mould on the cellar floor, like a man doubled up. That isn\'t it. [grimly] That\'s only its ELBOW.',
       'I\'ll pour from the street, and it will come up to see who\'s pouring. When it comes as a mist, keep out of it. When it puts on a face you know, strike then. [quietly] Don\'t stop for the face.',
     ],
+    still: 1,
     done: [
       'I poured the rest down the hole myself. It roared. Then it was only a hole. [pause] I\'ve ordered tulips for the yard.',
       'Somebody near the vaults has boarded up everything above the ground floor. [amused] An Irishman, and a policeman, if you please. Ask him what he saw in Brooklyn.',
@@ -281,6 +293,7 @@ export const NEAR_THROUGH: Readonly<Record<string, Through>> = {
       '[uneasy] She sits down below on a thing like a golden throne, and she titters. Lilith, they call her. Old Suydam was meant for her bridegroom. He got up dead and ran, and pushed her gold thing into the water, and that\'s the only time I ever saw her FRIGHTENED.',
       '[steadily] So she can be frightened. I\'ve held on to that. When you hear an organ, you\'re close.',
     ],
+    still: 1,
     after: ['The vaults under Red Hook. Mind the stairs. [wryly] It\'s not the stairs I mind, it\'s what\'s on top of them.'],
     done: [
       'I put my head out, just now. There\'s a chimney across the way, forty feet of it. [proudly] I looked at it for a full minute.',
