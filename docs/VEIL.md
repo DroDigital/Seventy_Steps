@@ -37,7 +37,7 @@ the game's own pixels; and it goes by how far off things are, so it is seen to g
 | Way | What it closes on | How it goes | Between |
 |---|---|---|---|
 | Fast travel | the lantern's flame | the pixels are drawn up into the eye | the seventy show the sign |
-| A gate | the gate's mouth | all of it pours into the gate, in the light of the realm beyond | we go on, forward, through the water |
+| A gate | the gate's mouth | all of it pours toward the gate, in the light of the realm beyond; the window in it stays, and nothing is laid over what is seen through it | we go on, forward, through the water |
 | A death | the flame, where it fell | nothing is drawn up: the grey world sinks, as snow does, and is long about it | the sign, or the rise menu |
 | The descent into dream | the flame | the ground goes first, and what was the world goes by us, upward: we sink | the seventy are seventy steps, going down |
 | Back to the title | the flame | as fast travel | the title's own water, which the page begins with again |
@@ -54,7 +54,7 @@ and each way has its own picture of the same seventy lights:
 | Way | The seventy show | Behind them |
 |---|---|---|
 | Fast travel, a game continued | the Elder Sign: they leave the lantern's flame at its root one by one and run along its strokes | the eye that looked in. The sign is a ward: the more of it stands, the farther the eye draws back. It is gone when the sign is whole |
-| A gate | an arch, the gate's twin, far ahead and nearing as the making goes; the light in it is the far realm's | snow streaming by: we go forward. As the world opens we go through it |
+| A gate | the edge of the very gate that was walked into, lit from its threshold up both sides; in it the window onto the land beyond, as clear as in the world (2026-12-29: `render/deep/pane.ts`), and the lantern going on ahead into that land | snow streaming by: we go forward. As the world opens we go through it |
 | The descent into dream | a stair seen from above, seventy steps winding down to a small flame | steps going by us as we sink |
 | A death | the sign again, lit by what falls as ash, slower and dimmer | nothing |
 | The first start (before the menu) | the sign, silently (docs/TITLE.md) | the thing coming up, unlit |

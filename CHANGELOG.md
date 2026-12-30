@@ -5,6 +5,9 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **You see where a gate takes you, all the way in.** The white star that burst over a gate as you stepped into it is gone: the land beyond stays clear in the opening while you walk up to it and through, and you see yourself walk on into it, your lantern lighting the ground there. It is the rim that blazes now.
+- **A shut gate is shut.** While a horror held you, a gate said it would not open and then let you walk clean through it and out at its back. It holds you at its veil now, and so does a gate the demo does not open.
+- **Your horse walks through a gate.** Its legs stood still as it was drawn through. It steps now, and its hooves are heard at the pace you see.
 - **A Silver Vial is won, and seen.** The ten in the horrors' halls are no longer lying by a wall while you fight. When the horror falls, silver runs together over the floor, a star opens in it, and the vial rises where the horror stood. It is a new thing altogether: an ampoule of the Reagent in the grip of silver arms, that hangs turning in two graven hoops, beats like a heart and lets a drop fall from its needle. A pale column stands over it, to be seen from the far end of the hall. The one no horror keeps looks the same, and is where it was.
 - **Dr. Morgan has learned what his Silver Vial is worth.** He asks 12,000 Echoes for it, where it was 2,500.
 - **Laudanum is scarce.** You start with two doses, where you had three, and each Draught you learn at an Elder Sign adds one, up to four, where it was five. A dose does as much as before.

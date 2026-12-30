@@ -42,6 +42,16 @@ function near(t: GatePlace, ahead: number, across: number): { x: number; z: numb
   return { x: t.x + Math.sin(yaw) * ahead + Math.cos(yaw) * across, z: t.z + Math.cos(yaw) * ahead - Math.sin(yaw) * across };
 }
 
+/** Walks at `gate` from before it for `frames`, and says how near its veil they came (less than nothing: out at its back). */
+function pressedTo(g: Game, gate: GatePlace, frames: number): number {
+  let nearest = Infinity;
+  for (let i = 0; i < frames; i++) {
+    walkTo(g, near(gate, -3, 0), () => false, 1);
+    nearest = Math.min(nearest, aboutGate(gate, pos(g)).ahead);
+  }
+  return nearest;
+}
+
 describe('the gates are walked through (round 60: "accessible via straightforward pedestrian movement")', () => {
   it('walking into a gate\'s veil draws the investigator on into it, out of reach, and through to its twin, with no E', () => {
     const g = strongGame();
@@ -92,8 +102,11 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     g.ecs.c.body.get(boss)!.fixed = true;
     setArena(g, boss, { x: gate.x, z: gate.z, radius: 30 }); // the fight is about the gate (Kadath's Ultimate Gate stands in its hall), its fog behind them
     const [entering, notices, moved] = [record(g, 'GateEntering'), record(g, 'Notice'), record(g, 'Travelled')];
-    walkTo(g, near(gate, -3, 0), () => false, 200);
-    walkTo(g, near(gate, 3, 0), () => false, 20); // and back in at once
+    const nearest = pressedTo(g, gate, 200);
+    expect(nearest).toBeGreaterThan(GATE_WALK.touch); // held at its veil however long they press: never in it, nor out at its back
+    expect(nearest).toBeLessThan(GATE_WALK.touch + 0.2); // and at the veil itself, not at some wall before it
+    walkTo(g, near(gate, 4, 0), () => false, 40); // free to turn away from it
+    expect(aboutGate(gate, pos(g)).ahead).toBeGreaterThan(nearest + 0.3);
     expect(entering).toEqual([]);
     expect(moved).toEqual([]);
     expect(notices.map((n) => n.text)).toEqual(['THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU']);
@@ -152,6 +165,8 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     run(g, 1);
     const [entering, said] = [record(g, 'GateEntering'), record(g, 'Notice')];
     walkTo(g, near(gate, 3, 0), () => said.length > 0, 300);
+    walkTo(g, near(gate, 3, 0), () => false, 60); // pressing on
+    expect(aboutGate(gate, pos(g)).ahead).toBeLessThan(-GATE_WALK.touch); // held on the side they came from
     expect(entering).toEqual([]);
     expect(said.map((n) => n.text)).toEqual([t('demo.closed')]);
   });

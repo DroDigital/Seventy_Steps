@@ -23,6 +23,7 @@ import type { Game } from './components';
 import { walkAlong } from './fogGates';
 import { warn } from './guidance';
 import { landGrade, type Grade } from './threat';
+import { cyclesFor } from './mountGait';
 import { clearPortalRide, notePortalRide } from './mountPortal';
 
 /** A gate's veil, and the walk into it. */
@@ -173,6 +174,10 @@ export function gatePassSystem(g: Game): void {
     m.face = Math.atan2(pass.to.x - pass.from.x, pass.to.z - pass.from.z);
   }
   tr.yaw = m?.face ?? tr.yaw;
+  if (p.mount.active) {
+    const step = distXZ(tr.prev, tr.pos);
+    p.mount.phase += cyclesFor(step, step * SIM.hz); // (moveMounted leaves the body to this walk: its hooves go on with the ground it covers)
+  }
   if (u < 1) return;
   p.gatePass = null;
   if (!passGate(g, pass.gate)) clearPortalRide(g); // a gate that does not open leaves no ride waiting on its far side

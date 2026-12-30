@@ -69,7 +69,7 @@ describe('the gates\' veils (round 60: "more ambitious, visually compelling anim
     expect(Math.max(...entering)).toBeLessThan((asleep + awake + 1.4 * flare) * 1.01);
   });
 
-  it('stepping in, it blazes and motes are torn in; coming through, the twin bursts outward once the journey\'s veil lifts', () => {
+  it('stepping in, its rim blazes and motes are torn in; coming through, the twin bursts outward once the journey\'s veil lifts', () => {
     const { g, got, views, at } = rig();
     const gate = gatePlace('hub_australia')!;
     const eye = new THREE.Vector3(gate.x, 2, gate.z + 8);

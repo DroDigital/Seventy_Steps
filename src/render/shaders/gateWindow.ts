@@ -38,7 +38,7 @@ uniform vec3 uBody; // the investigator before the pane: across, up, and how nea
 uniform vec4 uOutline; // the box the outline is kept over: its corner, and 1 over its sides
 uniform sampler2D tOutline;
 uniform sampler2D tView; // the land beyond in its upper two thirds, how far off it is in the lower
-uniform vec4 uWick; // the lantern of whoever goes through: where its flame is in the room beyond (metres across from the middle of the threshold there, up, and out from the pane: below 0 it is on this side still), and how much of it there is (0: none)
+uniform vec4 uWick; // the lantern of whoever goes through: where its flame is in the room beyond (metres across from the middle of its sill there, up, and out from the pane: below 0 it is on this side still), and how much of it there is (0: none)
 uniform vec4 uSoles; // where they stand in that room (across, up, out), and how far about them the ground is dark (m; 0: nobody does)
 uniform vec3 uLanternColor; // its light, how far that reaches and how it thins (render/lantern.ts)
 uniform float uLanternRange;

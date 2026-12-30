@@ -53,7 +53,7 @@ describe('the figures of a world begun', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => (late += 1));
     views.update(1, 0, false, 0);
     const drawn = new Set([...views.figures()].map(([id]) => id));
-    const [id] = [...g.ecs.c.npc.keys()].filter((k) => !drawn.has(k) && !g.ecs.c.dead.has(k)).slice(-1);
+    const [id] = [...g.ecs.c.npc.keys()].filter((k) => g.ecs.c.model.has(k) && !drawn.has(k) && !g.ecs.c.dead.has(k)).slice(-1); // (those shut in behind their doors are heard and never seen: they have no model)
     const { x, z } = g.ecs.c.transform.get(id!)!.pos;
     goTo(g, x + 6, z);
     views.update(1, 0, false, 0);
