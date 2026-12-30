@@ -9124,3 +9124,18 @@ A frame of his coat, sleeves, scarf and satchel takes 0.48 ms on this container'
 
 **What fell short.** At a sprint a knee still shows for a frame or two in one stride of several. Where an arm is folded right up, over 145 degrees, the cloth over the point of the elbow is stretched by two thirds: it is seen for an instant in
 the heaviest blows. Nobody has played it: how it feels in the hand, and what it costs on a real graphics card, are not known.
+
+## 2026-12-30: his left arm no longer snaps as he gets up from an Elder Sign
+
+The pull request with his hanging arm was merged while its checks still ran, and one of them then failed: `kneel.test.ts`, "none of them jumping between one frame and the next", with the razor. My own runs beforehand had not included that file.
+
+**Why.** With the razor and the rapier his left hand rests on his knee, and on the way down it was sent there up to 4 cm further off than his arm is long, while he was still high. The arm was pulled out dead straight for seven frames, and the elbow then
+snapped open 19 degrees in one. It had always been so (0.28 rad in a frame at the worst, the test's limit being 0.30); now that he sets out from an arm that hangs, it came to 0.32.
+
+**What was done.** `Take.within` keeps a wrist softly inside what the arm can reach, the elbow still a little bent, and the kneel uses it: the hand waits over his knee until he is far enough down. The worst is 0.15 rad, half of what it ever was. The limit
+in the test is as it was. The clips `razor.kneel` and `rapier.kneel` are baked again, and no others.
+
+**Every other clip was compared with how it was before his arm hung.** No other arm is locked straight. When he reloads, drinks, injects, pours, knocks or raises his hood the elbow goes further than it did in the same time, since it sets out from hanging: as
+drawn, 14 to 25 degrees a frame at its quickest where it was 6 to 15, taken up and let go smoothly. Those stay: the moves' own timing asks for it.
+
+`player_shots.mjs kneel` photographs him getting up.
