@@ -344,7 +344,9 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
     fit(p, f, J, c * 3, UP[c]);
     fit(p, hm, p, f, LEN[c * 2 + 1]);
   }
-  if (set.legs.length) for (let q = 0; q < (d.closed ? n : n - 1) * LINES + (d.closed ? 0 : 1); q++) offLegs(set, n, q, base, st, scale);
+  const lines = set.legs.length ? (d.closed ? n : n - 1) * LINES + (d.closed ? 0 : 1) : 0;
+  for (let q = 1; q < lines; q += 2) offLegs(set, n, q, base, st, scale);
+  for (let q = 0; q < lines; q += 2) offLegs(set, n, q, base, st, scale); // (the columns' own last: which side of a leg each fold is on is theirs to say)
   offFeet(d, set, n, base, st);
   for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
     const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
@@ -373,7 +375,7 @@ function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState, 
   let moved = false;
   const legs = set.legs.length;
   const HELD = HELD_AT.length;
-  for (let h = 0; h < HELD * 2; h++) {
+  for (let h = 0; h < (q & 1 ? HELD + 1 : HELD * 2); h++) { // (one between those only as far down as a knee: which side of the shins the hem hangs on is the others' to say)
     const s = HELD_AT[h % HELD];
     const top = h < HELD ? 0 : 3;
     const most = DRAPE.push * LEN[c * 2 + (top ? 1 : 0)];
