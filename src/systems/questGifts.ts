@@ -12,7 +12,7 @@ import type { QuestGift } from '../data/quests';
 import { GUN, REAGENT } from '../data/tuning';
 import { takeUp } from './arms';
 import type { Game } from './components';
-import { giveRounds, silverHeld } from './gun';
+import { giveRounds } from './gun';
 import { changeInsight } from './insight';
 import { addVial } from './reagent';
 
@@ -36,9 +36,7 @@ function vial(g: Game): void {
 
 /** Silver rounds, as many as there is room for; the rest are paid for. */
 function silver(g: Game, n: number): void {
-  const fit = Math.min(n, Math.max(0, GUN.silver.carry - silverHeld(g.player)));
-  if (fit > 0) giveRounds(g, fit, true);
-  pay(g, (n - fit) * GUN.silver.worth);
+  pay(g, (n - giveRounds(g, n, true)) * GUN.silver.worth);
 }
 
 /** Gives all of `gift`; `from` is the quest's title. */

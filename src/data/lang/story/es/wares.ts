@@ -45,7 +45,7 @@ export const ES_WARES: StoryTable = {
   },
   rounds: {
     "Box of cartridges": "Caja de cartuchos",
-    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Seis balas para el revólver ({shoot}), que admite seis; {reload} lo recarga. En un bolsillo no caben más que unas pocas cajas.",
+    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. Only as many as can be carried are sold, and paid for.": "Seis balas para el revólver ({shoot}), que admite seis; {reload} lo recarga. Solo se venden, y se pagan, las que puedas llevar.",
   },
   silver: {
     "Silver rounds": "Balas de plata",
