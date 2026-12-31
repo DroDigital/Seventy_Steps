@@ -29,10 +29,10 @@ type When = Pick<MotionStroke, 'from' | 'to' | 'hold'>;
 const buttons = (when: When = {}): readonly MotionStroke[] => {
   const [from, to] = [when.from ?? 0, when.to ?? 1];
   return [
-    { bones: ARM_R, turn: [-8, 10, 0], side: 'own', hold: 0.5, ...when },
-    { bones: FORE_R, turn: [-58, 44, 0], side: 'own', hold: 0.5, ...when },
+    { bones: ARM_R, turn: [8, 12, 0], side: 'own', hold: 0.5, ...when },
+    { bones: FORE_R, turn: [-84, 64, 0], side: 'own', hold: 0.5, ...when },
     { bones: HAND_R, turn: [14, 26, 0], side: 'own', hold: 0.5, ...when },
-    { bones: FORE_R, turn: [11, 0, 0], side: 'own', beats: 2, from: from + 0.25 * (to - from), to: to - 0.2 * (to - from) },
+    { bones: FORE_R, turn: [15, 0, 0], side: 'own', beats: 2, from: from + 0.25 * (to - from), to: to - 0.2 * (to - from) },
   ];
 };
 
@@ -83,32 +83,33 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
   { // it is bent between the elbow and the wrist, where no man's arm bends; he looks to see it come straight, and works the fingers
     at: /^fore[LR]$/, over: 1.7,
     does: [
-      { bones: ARM, turn: [-20, 0, 9], from: 0.06, to: 0.86, hold: 0.5 },
-      { bones: FORE, turn: [-26, 0, -14], from: 0.08, to: 0.88, hold: 0.5 },
+      { bones: ARM, turn: [-34, 0, 12], from: 0.03, to: 0.86, hold: 0.5 },
+      { bones: FORE, turn: [-40, 0, -18], from: 0.06, to: 0.88, hold: 0.5 },
       { bones: HAND, turn: [30, 0, 34], from: 0.02, to: 0.62, hold: 0.5 },
       { bones: HAND, turn: [-18, 0, 0], beats: 2, from: 0.5 },
-      { bones: TRUNK, turn: [5, 4, -3], from: 0.04, to: 0.88, hold: 0.45 },
-      { bones: HEAD, turn: [9, 6, -5], from: 0.12, to: 0.92, hold: 0.5 },
+      { bones: TRUNK, turn: [6, 8, -5], from: 0.02, to: 0.88, hold: 0.45 },
+      { bones: HIPS, turn: [0, 4, 0], move: [-0.02, -0.022, -0.02], from: 0.02, to: 0.9, hold: 0.45 },
+      { bones: HEAD, turn: [9, 4, -9], from: 0.12, to: 0.92, hold: 0.5 },
     ],
   },
   { // "very man-like hands": it is snatched up out of reach, over his shoulder, and he swings round from who struck it
     at: /^hand[LR]$/, over: 1.3,
     does: [
-      { bones: ARM, turn: [18, 0, 26], from: 0.02, to: 0.8, hold: 0.35 },
-      { bones: FORE, turn: [-46, 0, 0], from: 0.05, to: 0.85, hold: 0.35 },
+      { bones: ARM, turn: [-14, 0, 32], from: 0.02, to: 0.8, hold: 0.35 },
+      { bones: FORE, turn: [-54, 0, 0], from: 0.05, to: 0.85, hold: 0.35 },
       { bones: HAND, turn: [24, 0, 0], beats: 3, from: 0.12 },
-      { bones: CHEST, turn: [-6, 15, 5], from: 0.02, to: 0.84, hold: 0.35 },
-      { bones: HEAD, turn: [2, -9, 0], from: 0.06, to: 0.84, hold: 0.35 },
-      { bones: HIPS, turn: [0, 5, 0], move: [-0.018, 0, -0.022], from: 0.02, to: 0.85, hold: 0.35 },
+      { bones: TRUNK, turn: [-4, 11, 4], from: 0.02, to: 0.84, hold: 0.35 },
+      { bones: HEAD, turn: [2, -14, 0], from: 0.06, to: 0.84, hold: 0.35 },
+      { bones: HIPS, turn: [0, 7, 0], move: [-0.024, 0, -0.034], from: 0.02, to: 0.85, hold: 0.35 },
     ],
   },
   { // that side of him goes down, and he bears on the fist of the other as an ape does till it carries him again
     at: /^thigh[LR]$/, over: 1.8,
     does: [
-      { bones: HIPS, turn: [6, 0, -7], move: [0.024, -0.095, -0.015], from: 0.02, to: 0.9, hold: 0.4 },
-      { bones: SPINE, turn: [14, 0, 5], from: 0.03, to: 0.9, hold: 0.4 },
-      { bones: CHEST, turn: [8, 0, 7], from: 0.05, to: 0.92, hold: 0.4 },
-      { bones: HEAD, turn: [-20, 0, -6], from: 0.12, hold: 0.45 },
+      { bones: HIPS, turn: [6, 0, -7], move: [0.024, -0.08, -0.015], from: 0.02, to: 0.9, hold: 0.4 },
+      { bones: SPINE, turn: [8, 0, 5], from: 0.03, to: 0.9, hold: 0.4 },
+      { bones: CHEST, turn: [3, 0, 7], from: 0.05, to: 0.92, hold: 0.4 },
+      { bones: HEAD, turn: [-28, 0, -6], from: 0.12, hold: 0.45 },
       { bones: ARM, turn: [-6, 0, -9], side: 'far', from: 0.04, to: 0.9, hold: 0.45 },
       { bones: FORE, turn: [22, 0, 0], side: 'far', from: 0.04, to: 0.88, hold: 0.45 },
       { bones: ARM, turn: [16, 0, 18], from: 0.08, to: 0.92, hold: 0.35 },
@@ -235,14 +236,14 @@ export const MOTION: Motion = {
         { bones: TRUNK, turn: [-3, -6, 0], side: 'own', hold: 0.7 },
         { bones: HIPS, turn: [0, 0, 0], move: [0.02, 0, 0], side: 'own', hold: 0.6 },
       ] },
-      { from: 256, to: 352, does: [ // he stoops to you, snuffs at you three times, and plucks his coat to
+      { from: 256, to: 346, does: [ // he stoops to you, snuffs at you three times, and plucks his coat to
         { bones: HIPS, turn: [3, 0, 0], move: [-0.016, -0.045, 0.02], side: 'own', hold: 0.5 },
         { bones: TRUNK, turn: [8, -4, 0], side: 'own', hold: 0.5 },
         { bones: HEAD, turn: [-13, 4, 12], side: 'own', from: 0.05, hold: 0.55 },
         { bones: HEAD, turn: [-6, 0, 0], side: 'own', beats: 4, from: 0.24, to: 0.72 },
         { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 4, from: 0.2, to: 0.7 },
       ] },
-      { from: 334, to: 402, does: [ // and draws himself up over you
+      { from: 328, to: 372, does: [ // and draws himself up over you
         { bones: TRUNK, turn: [-6, 0, 0], side: 'own', hold: 0.3 },
         { bones: HEAD, turn: [6, 0, -8], side: 'own', from: 0.1, hold: 0.35 },
         { bones: COLLAR, turn: [0, 8, 9], side: 'pair', from: 0.05, to: 0.8, hold: 0.2 },
@@ -268,7 +269,7 @@ export const MOTION: Motion = {
         { bones: FORE, turn: [-30, 0, 0], side: 'far', beats: 2, from: 0.2 },
         { bones: JAW, turn: [14, 0, 0], beats: 3, from: 0.1, to: 0.9 },
       ] },
-      { from: 110, to: 162, does: [ // he looks down at it, and up at you
+      { from: 106, to: 150, does: [ // he looks down at it, and up at you
         { bones: HEAD, turn: [21, 0, 7], side: 'own', to: 0.75, hold: 0.5 },
         { bones: TRUNK, turn: [5, 0, 0], side: 'own', to: 0.75, hold: 0.45 },
         { bones: FORE_R, turn: [-26, 14, 0], side: 'own', to: 0.8, hold: 0.45 },
@@ -460,12 +461,13 @@ export const MOTION: Motion = {
       { bones: COLLAR, turn: [0, -11, -13], side: 'far', from: 0.3 },
       { bones: HEAD, turn: [4, -7, -8], beats: 1, late: 0.06 },
     ] },
-    { every: [4, 8], over: 2.4, from: 1, does: [ // "Whateley's gorilla-like lope": down on the knuckles of his free hand, and he sways over them, looking up at you
-      { bones: HIPS, turn: [6, 0, 0], move: [-0.02, -0.085, 0.01], side: 'own', hold: 0.5 },
-      { bones: TRUNK, turn: [11, 0, 5], side: 'own', hold: 0.5 },
-      { bones: HEAD, turn: [-17, 0, 0], side: 'own', from: 0.04, hold: 0.5 },
-      { bones: FORE_R, turn: [20, 0, 0], side: 'own', from: 0.03, to: 0.95, hold: 0.5 },
-      { bones: TRUNK, turn: [0, 7, 4], side: 'own', beats: 2, from: 0.15, to: 0.95 },
+    { every: [4.5, 9], over: 3, from: 1, does: [ // "Whateley's gorilla-like lope": down on the knuckles of his free hand, and he sways over them, looking up at you
+      { bones: HIPS, turn: [9, 0, -5], move: [-0.05, -0.15, 0.01], side: 'own', hold: 0.5 },
+      { bones: TRUNK, turn: [15, 0, 10], side: 'own', hold: 0.5 },
+      { bones: HEAD, turn: [-21, 0, -8], side: 'own', from: 0.04, hold: 0.5 },
+      { bones: ARM_R, turn: [-16, 0, 6], side: 'own', from: 0.02, to: 0.96, hold: 0.5 },
+      { bones: FORE_R, turn: [26, 0, 0], side: 'own', from: 0.03, to: 0.95, hold: 0.5 },
+      { bones: TRUNK, turn: [0, 6, 3], side: 'own', beats: 2, from: 0.15, to: 0.95 },
     ] },
     { every: [3, 6.5], over: 1.3, from: 1, does: [...shakes(1.4, 3), { bones: SPINE, turn: [6, 0, 0], hold: 0.4 }] },
     { every: [2.5, 5.5], over: 2.6, from: 1, does: [ // the sucking mouths come up out of the hang of them, and feel about

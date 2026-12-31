@@ -1,0 +1,331 @@
+diff --git a/src/data/motion/bosses/ghatanothoa.ts b/src/data/motion/bosses/ghatanothoa.ts
+index 4d1656eb..f2882811 100644
+--- a/src/data/motion/bosses/ghatanothoa.ts
++++ b/src/data/motion/bosses/ghatanothoa.ts
+@@ -186,6 +186,7 @@ export const MOTION: Motion = {
+   ...MASS,
+   rig: { hips: 'body', trunk: ['mass0', 'mass1', 'mass2'], limbs: /^(trunk_\d+|(root|skirt)[LR]\d_\d)$/ },
+   strewn: /^(root|skirt)[LR]\d_\d$/,
++  upheld: { bones: /^(trunk_\d+|lip)$/, clear: 0.07 }, // (clear of the arms that lie under it)
+   sole: { of: /^(body|mass0)$/, lobes: 10, high: 0.3, far: 0.3, lift: 0.4 },
+   surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
+   lean: { start: 0.24, pace: 2.6, most: 7 },
+diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
+index f2bf0b13..4cc719db 100644
+--- a/src/data/motion/motionTuning.ts
++++ b/src/data/motion/motionTuning.ts
+@@ -336,6 +336,16 @@ export const LIES = {
+   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
+ } as const;
+ 
++/** What it holds up off the ground (`Motion.upheld`: render/models/life/upheld.ts). */
++export const UPHELD = {
++  eases: 0.04, // of the height: how far over where it is stopped it begins to be borne up, and how far under that it is so altogether
++  hangs: 0.3, // how much a link that hangs straight down does of it, against one that stands out level
++  root: 3, // links from its root over which it comes to do its whole share: it is stiffest there
++  out: 0.6, // of its links, by how many of the first the way it stands out from its body is told
++  bows: [0.5, 0.2] as const, // how much one that hangs is swung out that way as it is raised, and by how much of its length it is by then
++  steepest: 0.9, // the sine of how steeply any of it may be made to stand
++} as const;
++
+ /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
+ export const DRAGS = {
+   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie
+diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
+index 66ab9877..88b21b95 100644
+--- a/src/data/motion/motionTypes.ts
++++ b/src/data/motion/motionTypes.ts
+@@ -164,6 +164,12 @@ export interface MotionHover {
+ /** The belly of one that goes low: the bones whose skin it is, and how far clear of the ground it is as it goes over that (a share of the height). */
+ export interface MotionBelly { of: RegExp; clear: number }
+ 
++/** What it holds up off the ground by its own strength: a trunk (render/models/life/upheld.ts). */
++export interface MotionUpheld {
++  bones: RegExp; // from what bears it to its end
++  clear: number; // the skin of it comes no nearer the ground than this (a share of the height), but where a clip has it lower
++}
++
+ /** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
+ export interface MotionBorne {
+   high: number; // how far it is borne up as it goes (a share of the height)
+@@ -452,6 +458,8 @@ export interface Motion {
+   lies?: RegExp;
+   /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
+   belly?: MotionBelly;
++  /** What it holds up off the ground: whatever its body is bowed to, that is borne up over it. */
++  upheld?: MotionUpheld;
+   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
+   strewn?: RegExp;
+   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
+diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
+index 7c60fc97..17b5e926 100644
+--- a/src/render/models/life/modelLife.ts
++++ b/src/render/models/life/modelLife.ts
+@@ -61,6 +61,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
+ import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
+ import { surgeOf, turnSurge } from './surge';
+ import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
++import { createUpheld } from './upheld';
+ import { layWaves, wavesOf, type Wave } from './wave';
+ import { wheelAt, wheelsFrom, type Wheel } from './wheel';
+ import { shortOf } from './withdraw';
+@@ -207,6 +208,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
+   const slip = createSlip(rig);
+   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
++  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
+   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
+   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
+   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
+@@ -569,6 +571,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike); // (in the skin as it lies now, its foot and all)
+       bears?.(pose, stand);
+       keepSwing(manner.softs, stand);
++      upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
+       layHands(hurt, model, rig, pose, stand, dt, minds);
+       if (things) layHeld(things, model, pose, clipStand, stand);
+     },
+diff --git a/src/render/models/life/upheld.ts b/src/render/models/life/upheld.ts
+new file mode 100644
+index 00000000..46853769
+--- /dev/null
++++ b/src/render/models/life/upheld.ts
+@@ -0,0 +1,168 @@
++/**
++ * What a body holds up off the ground by its own strength (docs/BOSS_MOTION.md; 2026-12-31): a trunk. Ghatanothoa carries his coiled
++ * before his face, its mouth a man's height over his own arms; and when the hill of him was bowed over a blow it went down with that like
++ * a hose, mouth first, three metres into the floor. Flesh that is held up is borne up as what bears it sinks: the further out from its
++ * root, the more. So the height every link of it has to be raised by is found, off its own skin, and spread over all the links before it:
++ * those that stand out from the body do the most of it, those that hang down swing out into a wider bow, and what lies beyond the lowest
++ * of it is as it was. A clip that takes it down to the ground itself has it there. Pure numbers, no Three.js, and nothing is allocated a frame.
++ */
++
++import { UPHELD } from '../../../data/motion/motionTuning';
++import type { MotionUpheld } from '../../../data/motion/motionTypes';
++import { led, pointed, POINTS, type Turn } from '../lying';
++import type { CreatureModel } from '../modelFormat';
++import type { Pose } from '../modelPose';
++import { lifted } from './clear';
++import { solveBone, writeLocal, type Stand } from './stand';
++import { underneath } from './rig';
++
++/** One such limb, from what bears it to its end. */
++interface Limb {
++  bones: readonly number[];
++  dir: Float32Array; // which way each link goes on from its joint at rest, a unit vector, by bone of the limb
++  long: Float32Array; // how long it is, metres
++  thick: Float32Array; // and how far its skin is from the line of it, at its further end
++  hangs: readonly number[]; // whatever hangs from any of them, itself not of the limb, in the order it is solved in
++}
++
++export interface Upheld {
++  /** Raises them, `amount` of the way (it dies: it lets go), in `pose` and `stand`; `clip`: the body as its clip has it. */
++  lay(pose: Pose, clip: Stand, stand: Stand, amount: number): void;
++}
++
++const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to be its flesh
++
++/** How thick each of `bones` is about the line from its joint along `dir`, and, of the last of them, how far its skin goes on that way. */
++function fleshOf({ lods, bones }: CreatureModel, of: readonly number[], dir: Float32Array): { thick: Float32Array; end: number } {
++  const thick = new Float32Array(of.length);
++  let end = 0;
++  const lod = lods[0];
++  if (!lod) return { thick, end };
++  const index = new Map(of.map((b, i) => [b, i]));
++  for (let v = 0; v < lod.verts; v++) for (let k = 0; k < 4; k++) {
++    const i = index.get(lod.bones[v * 4 + k]);
++    if (i === undefined || lod.weights[v * 4 + k] < MOSTLY) continue;
++    const off = bones[of[i]].at.map((c, a) => lod.pos[v * 3 + a] - c);
++    const along = off[0] * dir[i * 3] + off[1] * dir[i * 3 + 1] + off[2] * dir[i * 3 + 2];
++    thick[i] = Math.max(thick[i], Math.sqrt(Math.max(0, off[0] ** 2 + off[1] ** 2 + off[2] ** 2 - along ** 2)));
++    if (i === of.length - 1) end = Math.max(end, along);
++  }
++  return { thick, end };
++}
++
++function limbsOf(model: CreatureModel, which: RegExp): Limb[] {
++  const { bones } = model;
++  const on = bones.map((b) => which.test(b.name));
++  return bones.flatMap((b, first): Limb[] => {
++    if (!on[first] || (b.parent >= 0 && on[b.parent])) return [];
++    const of = [first];
++    for (let next = first; next >= 0;) {
++      next = bones.findIndex((c, i) => on[i] && c.parent === next);
++      if (next >= 0) of.push(next);
++    }
++    const dir = new Float32Array(of.length * 3);
++    const long = new Float32Array(of.length);
++    of.forEach((bone, i) => { // (the last goes on as the one before it does)
++      const [from, to] = i + 1 < of.length ? [bone, of[i + 1]] : [of[Math.max(0, i - 1)], bone];
++      const way = bones[to].at.map((v, c) => v - bones[from].at[c]);
++      long[i] = Math.hypot(...way) || 1;
++      way.forEach((v, c) => (dir[i * 3 + c] = v / long[i]));
++    });
++    const { thick, end } = fleshOf(model, of, dir);
++    long[of.length - 1] = end;
++    return [{ bones: of, dir, long, thick, hangs: underneath(model, first).filter((i) => !of.includes(i)) }];
++  });
++}
++
++export function createUpheld(model: CreatureModel, { bones, clear }: MotionUpheld): Upheld {
++  const limbs = limbsOf(model, bones);
++  const most = Math.max(...limbs.map((l) => l.bones.length)) + 1;
++  const eases = UPHELD.eases * model.height;
++  const [ways, share, short, turns] = [new Float32Array(most * 3), new Float32Array(most), new Float32Array(most), new Float32Array(most * 4)];
++  const Q: [number, number, number, number] = [0, 0, 0, 1];
++  const turnAt = ({ q }: Stand, b: number): Turn => {
++    for (let c = 0; c < 4; c++) Q[c] = q[b * 4 + c];
++    return Q;
++  };
++
++  /** How high the skin at the further end of link `i` is over the ground, as `stand` has it. */
++  const under = ({ bones: of, dir, long, thick }: Limb, stand: Stand, i: number): number => {
++    pointed(turnAt(stand, of[i]), dir, i * 3);
++    const end = i + 1 < of.length ? stand.p[of[i + 1] * 3 + 1] : stand.p[of[i] * 3 + 1] + POINTS.y * long[i];
++    return end - thick[i] * Math.sqrt(Math.max(0, 1 - POINTS.y * POINTS.y));
++  };
++
++  return {
++    lay(pose, clip, stand, amount) {
++      if (amount < 1e-3) return;
++      for (const limb of limbs) {
++        const { bones: of, dir, long } = limb;
++        const n = of.length;
++        // what each link's end is short of where it may be, and how much each is to do about it
++        let any = false;
++        let [outX, outZ] = [0, 0]; // the way it stands out from the body
++        for (let i = 0; i < n; i++) {
++          const has = under(limb, clip, i);
++          short[i] = lifted(Math.min(clear * model.height, has) - under(limb, stand, i), eases) * amount;
++          if (short[i] > 1e-4) any = true;
++          pointed(turnAt(stand, of[i]), dir, i * 3);
++          ways.set([POINTS.x, POINTS.y, POINTS.z], i * 3);
++          const level = Math.hypot(POINTS.x, POINTS.z);
++          share[i] = long[i] * (UPHELD.hangs + (1 - UPHELD.hangs) * level * level) * Math.min(1, (i + 1) / UPHELD.root);
++          const far = Math.max(0, 1 - i / (UPHELD.out * n));
++          outX += POINTS.x * long[i] * far;
++          outZ += POINTS.z * long[i] * far;
++        }
++        if (!any) continue;
++        const out = Math.hypot(outX, outZ);
++        if (out > 1e-4) [outX, outZ] = [outX / out, outZ / out];
++        // spread so that no link has more to do than it must, and none beyond the lowest has any of it (the tightest line over them all)
++        let from = 0;
++        let had = 0; // how much of it is done before link `from`
++        while (from < n) {
++          let [best, at, sum] = [0, -1, 0];
++          for (let i = from; i < n; i++) {
++            sum += share[i];
++            const steep = (short[i] - had) / sum;
++            if (steep > best) [best, at] = [steep, i];
++          }
++          for (let i = from; i <= (at < 0 ? n - 1 : at); i++) {
++            const o = i * 3;
++            const up = at < 0 ? 0 : best * share[i];
++            had += up;
++            turns[i] = up;
++            if (up < 1e-6) continue;
++            const y = Math.min(UPHELD.steepest, ways[o + 1] + up / long[i]);
++            const wide = UPHELD.bows[0] * (1 - Math.hypot(ways[o], ways[o + 2])) * Math.min(1, up / long[i] / UPHELD.bows[1]); // (what hangs straight down has no way to go but out)
++            const [x, z] = [ways[o] + wide * outX, ways[o + 2] + wide * outZ];
++            const flat = Math.sqrt(1 - y * y) / (Math.hypot(x, z) || 1);
++            ways.set([x * flat, y, z * flat], o);
++          }
++          from = at < 0 ? n : at + 1;
++        }
++        // and turned so, each from how it was by the least there is, the rest of the limb carried with it as it lies
++        of.forEach((b, i) => {
++          const o = i * 3;
++          const now = turnAt(stand, b);
++          const to = turns[i] < 1e-6 ? null : led(now, dir, o, ways[o], ways[o + 1], ways[o + 2]);
++          solvePlace(model, pose, stand, b);
++          for (let c = 0; c < 4; c++) stand.q[b * 4 + c] = to ? to[c] : now[c];
++          writeLocal(model, pose, stand, b);
++        });
++        for (const b of limb.hangs) solveBone(model, pose, stand, b);
++      }
++    },
++  };
++}
++
++/** Where the joint of bone `i` is on what bears it, as `stand` has that; its turn is let be. */
++function solvePlace(model: CreatureModel, pose: Pose, stand: Stand, i: number): void {
++  const { q } = stand;
++  const r = i * 4;
++  const [x, y, z, w] = [q[r], q[r + 1], q[r + 2], q[r + 3]];
++  solveBone(model, pose, stand, i);
++  q[r] = x;
++  q[r + 1] = y;
++  q[r + 2] = z;
++  q[r + 3] = w;
++}
+diff --git a/tests/bossUpheld.test.ts b/tests/bossUpheld.test.ts
+new file mode 100644
+index 00000000..2cf5a02d
+--- /dev/null
++++ b/tests/bossUpheld.test.ts
+@@ -0,0 +1,64 @@
++/**
++ * What a great adversary holds up off the ground by its own strength stays off it, however low the rest of it goes (docs/BOSS_MOTION.md;
++ * 2026-12-31). Ghatanothoa bows the hill of him over his blows, and his trunk hangs before his face from that: its mouth went three metres
++ * into the floor.
++ */
++
++import { describe, expect, it } from 'vitest';
++import { motionOf } from '../src/data/motion/bossMotion';
++import type { Variant } from '../src/data/registry';
++import { placeOn } from '../src/render/models/life/stand';
++import type { CreatureModel } from '../src/render/models/modelFormat';
++import { attacksOf, resolveCreature, toCombatant } from '../src/systems/creatures';
++import { ADVERSARIES, living, sharpest, woundOn, type Tick } from './lifeRig';
++
++const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
++
++/** The furthest points of the skin that hangs mostly on each of `bones`, one in each direction there is. */
++function endsOf({ lods }: CreatureModel, bones: readonly number[]): { bone: number; at: readonly [number, number, number] }[] {
++  const { pos, bones: on, weights, verts } = lods[0]!;
++  return bones.flatMap((bone) => {
++    const own = Array.from({ length: verts }, (_, v) => v).filter((v) => [0, 1, 2, 3].reduce((sum, k) => sum + (on[v * 4 + k] === bone ? weights[v * 4 + k]! : 0), 0) > 127);
++    const out = (v: number, w: readonly number[]): number => w.reduce((sum, c, i) => sum + c * pos[v * 3 + i]!, 0);
++    const far = own.length ? WAYS.map((w) => own.reduce((a, b) => (out(b, w) > out(a, w) ? b : a))) : [];
++    return [...new Set(far)].map((v) => ({ bone, at: [pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!] as const }));
++  });
++}
++
++describe('what a great adversary holds up off the ground', () => {
++  it.each(ADVERSARIES.filter((id) => motionOf(id)?.upheld))('of %s stays off it, whatever it is bowed to', (id) => {
++    const l = living(id);
++    const [, base, form] = /^(.+?)(?:_(eldritch|boss))?$/.exec(id)!;
++    const def = resolveCreature(base!, form as Variant | undefined)!;
++    const { moves, speed } = toCombatant(def);
++    const limb = l.model.bones.flatMap((b, i) => (motionOf(id)!.upheld!.bones.test(b.name) ? [i] : []));
++    const ends = endsOf(l.model, limb);
++    const at = new Float32Array(3);
++    let worst = { low: Infinity, where: '' };
++    let jolt = { much: 0, where: '' };
++    const seen = (where: string, ticks: readonly Tick[]): void => {
++      ticks.forEach((tick, k) => ends.forEach((end) => {
++        placeOn(l.model, tick, end.bone, end.at, at, 0);
++        if (at[1]! < worst.low) worst = { low: at[1]!, where: `${l.model.bones[end.bone]!.name} ${where}@${k}` };
++      }));
++      const { much, bone, at: k } = sharpest(l, ticks, limb);
++      if (much > jolt.much) jolt = { much, where: `${bone} ${where}@${k}` };
++    };
++    l.play(60);
++    seen('standing', l.play(240));
++    for (const [where, left, ahead] of [['ahead', 0, 1], ['back', 0, -0.6], ['aside', 0.6, 0]] as const) {
++      const step = speed / 60;
++      seen(where, l.play(200, () => ({ travelled: step * Math.hypot(left, ahead), moved: { left: left * step, ahead: ahead * step } })));
++    }
++    for (const name of attacksOf(def)) {
++      const { frames, hit } = moves[name]!;
++      seen(name, l.play(frames + 40, (f) => (f < frames ? { kind: 'attack', move: name, frame: f, frames, window: hit?.window } : {})));
++    }
++    for (const part of ['face', 'trunk', 'mass']) for (const heavy of [false, true]) {
++      l.player.wound!(woundOn(l, l.play(1)[0]!, l.model.bones.findIndex((b) => b.name.startsWith(part)), [0, 1], heavy));
++      seen(`struck in the ${part}`, l.play(200));
++    }
++    expect(worst.low / l.model.height, `in the ground: ${worst.where}`).toBeGreaterThan(0.01); // (0.16 of it under it)
++    expect(jolt.much, `jolted: ${jolt.where}`).toBeLessThan(30);
++  });
++});

@@ -17,7 +17,7 @@ export const MOTION: Motion = {
   ...MAN,
   rig: man([0.3, 0.2]),
   steps: { turn: { hips: 0.5, chest: 0.16, feet: 0.6 }, stride: [0.6, 0.94], lift: 0.05, quick: 0.8 }, // she scurries: many short steps
-  carriage: { hips: 6, chest: 6, list: 6.5, sway: 0.022, bob: 0.011, arms: 10, elbow: 6 },
+  carriage: { hips: 6, chest: 7, list: 11, sway: 0.046, bob: 0.011, arms: 10, elbow: 6 },
   breath: { every: 3.2, chest: 2.6, shoulders: 4, winded: 1 },
   shift: { every: [2.6, 5.5], over: 1.1, far: 0.027, list: 4, turn: 3.6 },
   gaze: { chest: 0.14, yaw: 56, up: 44, down: 18, hz: 1.7 },
@@ -43,6 +43,16 @@ export const MOTION: Motion = {
       ],
     },
     blows: {
+      // "Intoning some croaking ritual": a breath of it is drawn, and she is rocked by it from the one foot to the other, slowly, the bowl kept where it is.
+      keziah_croak: [
+        { at: 0.55, ahead: -0.012, up: 0.004, lean: -5, nod: -8, raise: 8 },
+        { at: 0.95, ahead: -0.018, up: 0.005, lean: -8, nod: -11, raise: 11 },
+        { at: 1.25, ahead: 0.024, up: -0.045, aside: 0.036, lean: 13, turn: 11, tilt: 14, nod: -4, cock: 12, raise: 3, shake: 0.8 },
+        { at: 1.55, ahead: 0.01, up: -0.016, aside: 0, lean: 5, turn: 0, tilt: 0, nod: -9, cock: 0, raise: 6, shake: 0.5 },
+        { at: 1.85, ahead: 0.024, up: -0.045, aside: -0.036, lean: 13, turn: -11, tilt: -15, nod: -4, cock: -13, raise: 3, shake: 0.8 },
+        { at: 2.3, ahead: 0.012, up: -0.026, aside: 0.02, lean: 8, turn: 6, tilt: 8, nod: 3, cock: 7, raise: 1 },
+        { at: 2.65, up: -0.008, aside: 0, lean: 3, turn: 0, tilt: 0, nod: 3, cock: 0, raise: 3 },
+      ],
       // She does nothing to call them: she lays her head on one side, listening for them at their holes, and shakes with mirth as they come.
       summon: [
         { at: 0.4, up: -0.022, lean: 5, turn: 7, nod: 3, cock: 9, raise: 6 },
@@ -83,12 +93,10 @@ export const MOTION: Motion = {
       { bones: JAW, turn: [9, 0, 0], hold: 0.3, from: 0.42 },
       { bones: JAW, turn: [5, 0, 0], beats: 4, from: 0.55 },
     ] }],
-    // The bowl is held up beside her face, not before it; she rocks to the croaking and beats its time with the knife.
+    // The bowl is held up beside her face, not before it, and the knife beats the time of the croaking.
     keziah_croak: [
       { from: 12, to: 104, does: [{ bones: BOWL, turn: [0, 26, 0], side: 'own', hold: 0.66 }] },
       { from: 34, to: 98, does: [
-        { bones: TRUNK, turn: [2, 0, 4.5], beats: 2.5 },
-        { bones: HEAD, turn: [-5, 0, -4], beats: 2.5, from: 0.04 },
         { bones: KNIFE, turn: [-18, 0, 0], side: 'own', hold: 0.5 },
         { bones: KNIFE_FORE, turn: [-26, 0, 0], side: 'own', hold: 0.5 },
         { bones: KNIFE_FORE, turn: [16, 0, 0], side: 'own', beats: 3.5, from: 0.08 },
@@ -132,14 +140,18 @@ export const MOTION: Motion = {
       { bones: HEAD, turn: [4, -8, 10], side: 'own', hold: 0.35, from: 0.06 },
     ] }],
     // "A croaking voice that persuaded and threatened": she nods it at you, her head laid now on this side and now on that, and wags the knife to it.
-    speak: [{ from: 0, to: 60, does: [
-      { bones: HEAD, turn: [7, 0, 8], side: 'own', beats: 1 },
-      { bones: TRUNK, turn: [3.4, 4, 0], side: 'own', beats: 1, late: 0.04 },
-      { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 2, from: 0.1 },
-      { bones: KNIFE, turn: [-16, 0, 0], side: 'own', hold: 0.35, from: 0.02, to: 0.96 },
-      { bones: KNIFE_FORE, turn: [-26, 0, 0], side: 'own', hold: 0.35, from: 0.06, to: 0.96 },
-      { bones: KNIFE_FORE, turn: [12, 0, 0], side: 'own', beats: 2, from: 0.12 },
-      { bones: KNIFE_HAND, turn: [0, 0, 16], side: 'own', beats: 1, from: 0.2 },
+    speak: [{ from: 0, to: 60, round: true, does: [
+      { bones: TRUNK, turn: [4, 0, 0], side: 'own' },
+      { bones: TRUNK, turn: [3.4, 4, 0], side: 'own', beats: 1, from: 0.05 },
+      { bones: HEAD, turn: [-3, 0, 0], side: 'own' },
+      { bones: HEAD, turn: [6, 0, 9], side: 'own', beats: 1 },
+      { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 1, from: 0.2 },
+      { bones: KNIFE, turn: [-15, 0, 0], side: 'own' },
+      { bones: KNIFE_FORE, turn: [-25, 0, 0], side: 'own' },
+      { bones: KNIFE_FORE, turn: [13, 0, 0], side: 'own', beats: 1, from: 0.1 },
+      { bones: KNIFE_HAND, turn: [8, 0, 14], side: 'own', beats: 1, from: 0.2 },
+      { bones: BOWL_FORE, turn: [-14, -8, 0], side: 'own' },
+      { bones: BOWL_FORE, turn: [5, 0, 0], side: 'own', beats: 1, from: 0.4 },
     ] }],
     // Thrown back on her heels she flails to keep her feet, and drops forward again on her bent knees.
     stagger: [{ from: 0, to: 34, does: [
@@ -211,8 +223,8 @@ export const MOTION: Motion = {
     own: [
       cries(17, 0.8),
       { at: /^head$/, over: 1.1, does: [ // the bowl clapped up over her face, and she goes down behind it
-        { bones: BOWL, turn: [-49, -10, 0], side: 'own', hold: 0.38 },
-        { bones: BOWL_FORE, turn: [-40, -10, 0], side: 'own', hold: 0.38, from: 0.03 },
+        { bones: BOWL, turn: [-38, -14, 0], side: 'own', hold: 0.38 },
+        { bones: BOWL_FORE, turn: [-36, -34, 0], side: 'own', hold: 0.38, from: 0.03 },
         { bones: KNIFE, turn: [-20, 0, -16], side: 'own', from: 0.05 },
         { bones: KNIFE_FORE, turn: [-34, 0, 0], side: 'own', from: 0.08 },
         { bones: TRUNK, turn: [5, 0, 0] },
@@ -222,25 +234,34 @@ export const MOTION: Motion = {
         { bones: JAW, turn: [13, 0, 0], beats: 3, from: 0.42 },
         { bones: HEAD, turn: [0, -12, 7], to: 0.55, hold: 0.35 },
         { bones: HEAD, turn: [-11, 5, 0], from: 0.46, hold: 0.35 },
+        { bones: HEAD, turn: [0, 10, 5], beats: 2.5, from: 0.38, to: 0.92 },
         { bones: TRUNK, turn: [6, 0, 0], from: 0.46, hold: 0.35 },
-        { bones: BOWL, turn: [24, 0, 0], side: 'own', hold: 0.6 }, // (she has no hand to spare for it)
-        { bones: BOWL_FORE, turn: [34, 0, 0], side: 'own', hold: 0.6 },
-        { bones: KNIFE, turn: [16, 0, 0], side: 'own', hold: 0.6 },
+        { bones: BOWL, turn: [24, 0, 0], side: 'own', to: 0.66, hold: 0.5 }, // (she has no hand to spare for it)
+        { bones: BOWL_FORE, turn: [34, 0, 0], side: 'own', to: 0.66, hold: 0.5 },
+        { bones: KNIFE, turn: [30, 0, -8], side: 'own', to: 0.62, hold: 0.45 },
       ] },
-      { at: /^chest$/, over: 1, does: [ // the bowl hugged to her breast, the knife put out between you and her
-        { bones: BOWL, turn: [-10, -14, -6], along: true, side: 'own' }, // (from behind it flies out)
-        { bones: BOWL_FORE, turn: [-42, -30, 0], along: true, side: 'own', from: 0.03 },
-        { bones: KNIFE, turn: [-34, 0, 0], side: 'own', from: 0.06 },
-        { bones: KNIFE_FORE, turn: [-24, 0, 0], side: 'own', from: 0.1 },
+      { at: /^chest$/, over: 1.15, does: [ // caved in about it with the bowl hugged there; and then she has her face out at you, grinning over the knife
+        { bones: BOWL, turn: [-20, 0, 0], along: true, side: 'own', to: 0.9 }, // (from behind it flies out)
+        { bones: BOWL_FORE, turn: [-60, 0, 0], along: true, side: 'own', from: 0.03, to: 0.92 },
+        { bones: BOWL, turn: [0, -16, -6], along: true, side: 'own', to: 0.66 }, // (and is out from before her again before it comes down past her skirts)
+        { bones: BOWL_FORE, turn: [0, -34, 0], along: true, side: 'own', from: 0.03, to: 0.68 },
+        { bones: COLLAR, turn: [0, 0, 12], side: 'pair', to: 0.7, hold: 0.4 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0, -0.03, -0.02], along: true, to: 0.62 },
+        { bones: TRUNK, turn: [5, 0, 0], along: true, to: 0.6 },
+        { bones: KNIFE, turn: [-34, 0, 0], side: 'own', from: 0.2 },
+        { bones: KNIFE_FORE, turn: [-24, 0, 0], side: 'own', from: 0.24 },
+        { bones: TRUNK, turn: [7, 0, 0], from: 0.5, hold: 0.35 },
+        { bones: HEAD, turn: [-13, 0, 10], from: 0.52, hold: 0.35 },
+        { bones: JAW, turn: [11, 0, 0], from: 0.55, hold: 0.4 },
       ] },
       { at: /^(hips|robe.*)$/, over: 1.25, does: [ // it doubles her up: down on her hams with her arms wrapped over her belly and her forehead to her knees; and up again out of it, spitting
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.085, -0.03], along: true, to: 0.8, hold: 0.4 },
         { bones: TRUNK, turn: [9, 0, 0], along: true, to: 0.72, hold: 0.4 },
-        { bones: HEAD, turn: [15, 0, 0], along: true, from: 0.04, to: 0.68, hold: 0.4 },
+        { bones: HEAD, turn: [9, 0, 0], along: true, from: 0.04, to: 0.68, hold: 0.4 },
         { bones: BOWL, turn: [6, -14, -4], along: true, side: 'own', to: 0.85, hold: 0.4 }, // (from behind they are thrown out and back instead)
         { bones: BOWL_FORE, turn: [-22, -42, 0], along: true, side: 'own', from: 0.03, to: 0.85, hold: 0.4 },
-        { bones: KNIFE, turn: [6, 14, 4], along: true, side: 'own', from: 0.02, to: 0.85, hold: 0.4 },
-        { bones: KNIFE_FORE, turn: [-22, 42, 0], along: true, side: 'own', from: 0.05, to: 0.88, hold: 0.4 },
+        { bones: KNIFE, turn: [-12, 8, -4], along: true, side: 'own', from: 0.02, to: 0.85, hold: 0.4 },
+        { bones: KNIFE_FORE, turn: [-44, 26, 0], along: true, side: 'own', from: 0.05, to: 0.88, hold: 0.4 },
         { bones: HEAD, turn: [-10, 0, 9], from: 0.68 },
       ] },
       { at: /^arm[LR]$/, over: 1.1, does: [ // that shoulder goes up to her ear, and she turns it from you behind the other, a hump with a stare over it
@@ -262,10 +283,11 @@ export const MOTION: Motion = {
         { bones: FORE, turn: [-26, 24, 0], side: 'far', from: 0.12, hold: 0.3 },
       ] },
       { at: /^(hand[LR]|knife|bowl)$/, over: 1.15, does: [ // all but struck out of her claw: she flings that hand up out of your reach, wrings it there, and hisses at it
-        { bones: /^arm[LR]$/, turn: [-38, 0, 16], hold: 0.45 },
-        { bones: FORE, turn: [-44, 0, 0], from: 0.04, hold: 0.45 },
+        { bones: /^arm[LR]$/, turn: [-50, 0, 34], hold: 0.45 },
+        { bones: FORE, turn: [-46, 0, 0], from: 0.04, hold: 0.45 },
+        { bones: /^hand[LR]$/, turn: [0, 50, 0], hold: 0.45 }, // (what is in it is kept from her own face)
         { bones: /^hand[LR]$/, turn: [18, 0, 0], beats: 3.5, from: 0.1, to: 0.9 },
-        { bones: TRUNK, turn: [-4, -5, -7], hold: 0.4 },
+        { bones: TRUNK, turn: [-6, -8, -9], hold: 0.4 },
         { bones: HEAD, turn: [-7, 13, 9], from: 0.06, hold: 0.4 },
       ] },
       { at: /^thigh[LR]$/, over: 1.05, does: [ // that hip goes from under her, and she hangs over it, her arms flung out to keep her feet

@@ -24,3 +24,7 @@ files of `src/render/models/life/` that your fault runs through (`modelLife.ts` 
 
 ## Answer
 Data for the one who leads the work: for each fault its cause, the mend (files, commit), numbers before and after, the films, other bodies that had it too, what is still not right and why, lines wanted in data files that are not yours, and two or three sentences for the decisions log.
+
+## Taking up what another began
+A helper before you was cut off after a quarter of an hour. What they had committed is in your worktree (`git log 6645db19..`), their films in `film/faults/`, their notes (their words and commands) in `/tmp/claude-0/s/943920240105/scratchpad/brief/prev/<worktree>.md`. Judge it yourself, and go on from it.
+Keep your scratch scripts in a folder of your own. Commit after each fault mended. If you are cut off, only what is written in the worktree is kept.

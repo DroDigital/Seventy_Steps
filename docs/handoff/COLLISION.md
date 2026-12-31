@@ -64,3 +64,7 @@ The order of the systems in `stepGame` is pinned by a test: change it only on pu
   Do not push. Do not touch `docs/DECISIONS.md`, `CHANGELOG.md`, `docs/BALANCE.md`, `src/data/bossStanding.ts`: give the text for the first two in your answer. Do write the rule into the doc it belongs to, and a line in `docs/MAP.md` (new file) and `docs/TOOLS.md` (new command).
 - `npx tsc --noEmit` clean at each commit. Slow commands: split independent parts and run them side by side, at most two at once.
 - Python that reads downloads runs with `-I`.
+
+## Taking up what another began
+A helper before you was cut off after a quarter of an hour, before building anything: `tests/drawnBody.ts` in the worktree (a first draft), scratch scripts in the `col/` folder (`survey.ts`, `survey.txt`, `drift.ts` ...), their notes in `/tmp/claude-0/s/943920240105/scratchpad/brief/prev/gameplay_programmer.md`. Use what is good.
+Commit in steps, early: if you are cut off, only what is written in the worktree is kept.

@@ -17,9 +17,12 @@ const LOW = /^(lobe|rim)\d+$/;
 const REARED = /^rope(7|8|9|10|11)_\d$/; // the five that stand up behind the whirl
 const LAID = /^rope[0-6]_\d$/; // and the seven that lie out over him
 
-/** The heap of him rolled over: the bulk a little, what is heaped on it the most, and that later. */
+const BULK = 0.32; // of a loll, what the bulk under it goes over with it
+
+/** The heap of him rolled over: the bulk a little, what is heaped on it the most, and that later. The ropes laid out over the floor lie as they lay: rolled with him their ends went through it. */
 const lolls = ([x, y, z]: Turn, more: More = {}): readonly MotionStroke[] => [
-  { side: 'own', ...more, bones: /^core$/, turn: [0.32 * x, 0.32 * y, 0.32 * z] },
+  { side: 'own', ...more, bones: /^core$/, turn: [BULK * x, BULK * y, BULK * z] },
+  ...(more.side === 'struck' ? (['struck', 'far'] as const) : ['own' as const]).map((side): MotionStroke => ({ ...more, side, bones: /^rope[0-6]_0$/, turn: [-BULK * x, -BULK * y, -BULK * z] })), // (all seven of them, whichever side he rolls to)
   { side: 'own', ...more, bones: /^crown$/, turn: [x, y, z], from: (more.from ?? 0) + 0.04, to: (more.to ?? 1) + (more.beats ? 0.04 : 0) },
 ];
 
@@ -81,6 +84,15 @@ const rolls = (much: number, beats: number, side: number, more: More = {}): read
   ];
 };
 
+/** A drum is struck at frame `at`, and he with it, over to `side`. */
+const struck = (at: number, side: number, much: number): readonly MotionAdd[] => [{ from: at - 3, to: at + 21, does: [
+  { bones: FLESH, turn: NONE, size: [-0.1 * much, 0.26 * much, -0.1 * much], side: 'own', to: 0.6, hold: 0.1, late: 0.04 },
+  { bones: FLESH, turn: NONE, size: [0.1 * much, -0.13 * much, 0.1 * much], side: 'own', from: 0.42, hold: 0.1, late: 0.04 },
+  ...lolls([-7 * much, 0, 10 * side * much], { to: 0.7, hold: 0.1 }),
+  ...lolls([6 * much, 0, -3 * side * much], { from: 0.45, hold: 0.1 }),
+  ropes([-3 * much, 0, 2 * side * much], { to: 0.8, hold: 0.1, late: 0.03 }),
+] }];
+
 /** He is cut in a mouth: it shuts upon what cut it, as on anything that comes into it, and chews. The two beside it open. */
 const bitten = (k: number): MotionWince => ({ at: new RegExp(`^mouth_${k}$`), over: 0.95, does: [
   ...gapes(k, -24, { to: 0.4, hold: 0.45 }),
@@ -118,8 +130,8 @@ export const MOTION: Motion = {
     dirge_3: piped(14, 51, 1, 1.1),
     // The thirteen turn about him, and he rolls round with them.
     dance: [{ from: 0, to: 97, does: rolls(13, 1, 1) }],
-    // Each beat of the drums goes into him.
-    drumbeat: [{ from: 11, to: 91, does: [slops(0.14, 3.6, { late: 0.01 }), ...lolls([8, 0, 0], { beats: 3.6 }), ropes([2.5, 0, 0], { beats: 3.6, late: 0.012 })] }],
+    // Each beat of the drums goes into him: he is thrown up at it, narrow, over to the one side and at the next to the other, and comes down flat.
+    drumbeat: [22, 44, 66].flatMap((at, k) => struck(at, k % 2 ? -1 : 1, 1)),
     seethe: [
       { from: 0, to: 40, does: [...lolls([-7, 0, 8], { hold: 0.35 }), slops(0.05, 4, { from: 0.4 })] },
       { from: 40, to: 85, does: [slops(0.13, 2.5), ...lolls([9, 0, -11], { hold: 0.1 })] },
@@ -138,7 +150,7 @@ export const MOTION: Motion = {
     // It goes out of him in swells, and at each he is heaved over to where that one goes.
     rift_cascade: [
       { from: 0, to: 84, does: [...lolls([0, 0, 10], { beats: 1.5 }), fills(0.06, { from: 0.5 })] },
-      { from: 84, to: 245, does: [...lolls([6, 0, 0], { beats: 4 }), ...lolls([0, 0, 12], { beats: 2, from: 0.05 }), slops(0.08, 6, { to: 0.9 })] },
+      { from: 84, to: 245, does: [...lolls([8, 0, 0], { beats: 4 }), ...lolls([0, 0, 15], { beats: 2, from: 0.05 }), slops(0.12, 6, { to: 0.9 }), ropes([0, 0, 3], { beats: 2, from: 0.09, late: 0.01 })] },
     ],
     // "The spiral black vortices of that ultimate void": he is dragged round into the middle of himself, further each time.
     maelstrom: [
@@ -147,7 +159,7 @@ export const MOTION: Motion = {
     ],
     maelstrom_burst: [{ from: 18, to: 66, does: [slops(0.14, 2, { from: 0.1 }), ...lolls([13, 0, 9], { from: 0.05, to: 0.8, hold: 0.15 }), ...lolls([-6, 0, -7], { from: 0.5 })] }],
     // Flutes, drums and dancers at once: he is thrown up higher at each beat of it.
-    crescendo: [{ from: 0, to: 45, does: [slops(-0.12, 4), ...lolls([0, 0, 12], { beats: 2 }), ...lolls([-10, 0, 0], { from: 0.3, hold: 0.3 })] }],
+    crescendo: [{ from: 0, to: 45, does: [slops(-0.1, 2.5, { to: 0.6 }), slops(0.2, 2, { from: 0.45 }), ...lolls([0, 0, 13], { beats: 2, to: 0.9 }), ...lolls([-15, 0, 0], { from: 0.2, hold: 0.25 }), ropes([0, 0, 4], { beats: 2, late: 0.02, to: 0.9 })] }],
     stagger: [{ from: 0, to: 34, does: [...lolls([-16, 6, 12], { to: 0.55, hold: 0.15 }), ...lolls([9, 0, -10], { from: 0.34 }), slops(0.15, 1.5, { from: 0.25 })] }],
     guardBreak: [
       { from: 0, to: 40, does: [...lolls([-16, 6, 12], { hold: 0.2 }), fills(-0.08)] },
@@ -180,17 +192,19 @@ export const MOTION: Motion = {
     // "The flutes grow thin." He breathes in, rolls over, and sleeps better.
     death: [
       { from: 0, to: 34, does: [fills(0.12, { hold: 0.2 }), ...lolls([-10, 0, -9], { hold: 0.2 })] },
-      { from: 16, to: 400, does: [...lolls([7, 10, 17], { hold: 0.87 }), ropes([2, 0, 3], { hold: 0.86, late: 0.004 })] },
+      { from: 16, to: 400, does: [...lolls([7, 10, 17], { hold: 0.87 }), { bones: /^rope(7|8|9|10|11)_0$/, turn: [-9, -13, -22], side: 'own', from: 0.05, hold: 0.87 }] }, // (and what stood up behind the whirl falls to the floor, and not through it)
     ],
   },
   hurt: { // he has no front and no sense: the blow goes into the boiling, and a ring of it goes out through the lobes; what he makes of it is made in his sleep
     guard: 0, pain: 0, give: 2, draws: 1.5, slow: 0.62,
     knock: { far: 0.012, hz: 0.9, damp: 0.4, tilt: 5 },
     dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.05, girth: 0.16, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
-    shy: [{ bones: /^rope\d+_\d$/, deg: 12, reach: 0.4 }],
+    shy: [{ bones: /^rope\d+_\d$/, deg: 12, reach: 0.4 }, { bones: /^mouth_\d$/, deg: 26, reach: 0.4, after: 'place' }],
     own: [
-      { at: /^rim$/, over: 1, does: [ // that lap of him is drawn in, and all that is heaped on him pours down over the place
+      { at: /^rim$/, over: 1, does: [ // "gnaws hungrily": something touched him at the edge, and in his sleep he feels for it with every mouth he has, as a suckling does, the near ones turned to the place (`shy`). That lap of him is drawn in, and all that is heaped on him pours down over the place
         { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', to: 0.7, hold: 0.35 },
+        { bones: /^lobe\d+$/, turn: NONE, size: [0.26, -0.16, 0.26], side: 'struck', from: 0.06, hold: 0.35 },
+        ...MOUTHS.flatMap((_, k) => [...gapes(k, 30, { from: 0.03 * (k % 3), to: 0.94, hold: 0.45 }), ...gapes(k, 14, { from: 0.2, to: 0.9, beats: 3 })]),
         ...lolls([15, 0, 0], { toward: true, hold: 0.35 }),
       ] },
       { at: /^root$/, over: 0.95, does: [ // the lobes of that side are heaved up and boil over
@@ -202,12 +216,6 @@ export const MOTION: Motion = {
         ...lolls([-19, 0, 0], { along: true, to: 0.5, hold: 0.3 }),
         ...lolls([8, 5, 9], { from: 0.38, hold: 0.2 }),
         ropes([-3, 0, 0], { along: true, to: 0.6, late: 0.02 }),
-      ] },
-      { at: /^whirl$/, over: 1.1, does: [ // it is drawn shut on the blade, and comes open wider
-        whirls(-0.75, { to: 0.42, hold: 0.35 }),
-        whirls(0.4, { from: 0.4, hold: 0.25 }),
-        { bones: /^knob\d+$/, turn: NONE, size: [0.3, 0.3, 0.3], side: 'own', to: 0.5, hold: 0.3 },
-        ropes([-7, 0, 0], { to: 0.7, hold: 0.3 }),
       ] },
       { at: /^domes$/, over: 1.1, does: [ // it breaks, there is nothing in it, and it rises again; and what was in it goes over into the others
         { bones: /^dome_\d$/, turn: NONE, size: [-0.6, -0.75, -0.6], to: 0.9, hold: 0.25 },

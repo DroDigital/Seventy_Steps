@@ -257,11 +257,11 @@ export const MOTION: Motion = {
     speak: [{ // a voice of "dull hollowness and latent malevolence": one claw turns each word over before him, his head sinks to it, and his eyes stay on you
       from: 0, to: 60, round: true,
       does: [
-        { bones: /^armR$/, turn: [-22, 0, 0], side: 'own' },
-        { bones: /^foreR$/, turn: [-34, 6, 0], side: 'own' },
-        { bones: /^armR$/, turn: [-7, 0, -5], side: 'own', beats: 1 },
-        { bones: /^foreR$/, turn: [-15, 8, 0], side: 'own', beats: 1, from: 0.06 },
-        { bones: /^handR$/, turn: [16, 0, 10], side: 'own', beats: 1, from: 0.14 },
+        { bones: /^armL$/, turn: [-16, 0, 0], side: 'own' },
+        { bones: /^foreL$/, turn: [-24, -6, 0], side: 'own' },
+        { bones: /^armL$/, turn: [-7, 0, 5], side: 'own', beats: 1 },
+        { bones: /^foreL$/, turn: [-15, -8, 0], side: 'own', beats: 1, from: 0.06 },
+        { bones: /^handL$/, turn: [16, 0, -10], side: 'own', beats: 1, from: 0.14 },
         { bones: TRUNK, turn: [3, 0, 0], side: 'own' },
         { bones: TRUNK, turn: [2.5, 3, 0], side: 'own', beats: 1, from: 0.08 },
         { bones: HEAD, turn: [3, 0, 6], side: 'own', beats: 1, from: 0.16 },
@@ -380,39 +380,43 @@ export const MOTION: Motion = {
       own: [...HURT.own!, { over: 1.5, does: [{ bones: TRUNK, turn: [2, 0, 1.6], beats: 7, from: 0.25 }, { bones: HEAD, turn: [2, 3, 0], beats: 8, from: 0.28 }, { bones: FORE, turn: [5, 0, 0], side: 'pair', beats: 8, from: 0.25 }] }],
     },
   }],
-  habits: [
-    { every: [5, 9], over: 3.2, does: [ // "his long hair and flowing beard ... of incredible profusion": one claw goes up to it and is drawn down it
-      { bones: ARM, turn: [-26, 0, 0], to: 0.86, hold: 0.5 },
-      { bones: FORE, turn: [-56, -30, 0], from: 0.03, to: 0.8, hold: 0.2 },
-      { bones: HAND, turn: [20, 0, 0], from: 0.14, to: 0.86, hold: 0.5 },
-      { bones: HEAD, turn: [-6, 5, 7], from: 0.1, to: 0.95, hold: 0.45 },
-      { bones: TRUNK, turn: [-2, 4, 0], to: 0.9, hold: 0.4 },
+  habits: [ // (two of these may come at once: so in each phase no two want the same arm, and he talks with the left, lightly)
+    { every: [5, 9], over: 3.4, until: 1, does: [ // "his long hair and flowing beard ... of incredible profusion": the left claw takes hold of it under the chin and is drawn slowly down it
+      { bones: /^armL$/, turn: [-14, 0, 0], side: 'own', to: 0.92, hold: 0.5 },
+      { bones: /^foreL$/, turn: [-74, -52, 0], side: 'own', from: 0.02, to: 0.95, hold: 0.35 },
+      { bones: /^foreL$/, turn: [-26, 0, 0], side: 'own', from: 0.05, to: 0.7, hold: 0.12 },
+      { bones: /^handL$/, turn: [18, 0, 0], side: 'own', from: 0.14, to: 0.9, hold: 0.45 },
+      { bones: HEAD, turn: [-9, 5, 8], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
+      { bones: TRUNK, turn: [-2, 4, 0], side: 'own', to: 0.9, hold: 0.4 },
     ] },
-    { every: [5, 10], over: 2.6, does: [ // the right hand goes to his breast, to feel whether they are all there
-      { bones: /^armR$/, turn: [-6, 0, -16], side: 'own', to: 0.92, hold: 0.5 },
-      { bones: /^foreR$/, turn: [-78, 24, 0], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
+    { every: [5, 9], over: 2.8, until: 1, does: [ // the right hand goes to his breast, to feel whether they are all there
+      { bones: /^armR$/, turn: [30, 0, 4], side: 'own', to: 0.92, hold: 0.5 },
+      { bones: /^foreR$/, turn: [-116, 28, 0], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
+      { bones: /^foreR$/, turn: [7, 7, 0], side: 'own', beats: 2, from: 0.3, to: 0.72 },
       { bones: COLLAR, turn: [0, -7, 9], side: 'own', from: 0.05, to: 0.9, hold: 0.45 },
       { bones: TRUNK, turn: [5, 6, 0], side: 'own', to: 0.92, hold: 0.4 },
-      { bones: HEAD, turn: [5, -9, -6], side: 'own', from: 0.12, hold: 0.45 },
+      { bones: HEAD, turn: [9, -13, -7], side: 'own', from: 0.12, to: 0.8, hold: 0.45 },
     ] },
-    { every: [4, 8], over: 2.3, does: [ // his head is put out at you from between his shoulders, and laid aside
-      { bones: /^neck$/, turn: [17, 0, 0], hold: 0.5 },
-      { bones: /^head$/, turn: [-12, 6, 11], from: 0.06, hold: 0.5 },
+    { every: [4.5, 9], over: 2.4, does: [ // his face is put out at you from between his shoulders, and laid aside
+      { bones: /^neck$/, turn: [19, 0, 0], hold: 0.5 },
+      { bones: /^head$/, turn: [-23, 7, 15], from: 0.06, hold: 0.5 },
       { bones: TRUNK, turn: [6, 0, 0], hold: 0.45 },
-      { bones: COLLAR, turn: [0, 0, 8], side: 'pair', hold: 0.45 },
-      { bones: HIPS, turn: [0, 0, 0], move: [0.01, -0.012, 0.012], hold: 0.4 },
+      { bones: COLLAR, turn: [0, 0, 11], side: 'pair', hold: 0.45 },
+      { bones: HIPS, turn: [0, 0, 0], move: [0.012, -0.014, 0.014], hold: 0.4 },
     ] },
-    { every: [4, 8], over: 2.4, does: [ // both claws are lifted a little before him, and crook finger by finger
-      { bones: ARM, turn: [-14, 0, 5], side: 'pair', hold: 0.5 },
-      { bones: FORE, turn: [-38, -8, 0], side: 'pair', from: 0.03, hold: 0.5 },
-      ...claws(26, { side: 'pair', beats: 2, from: 0.14 }),
-      { bones: HEAD, turn: [7, 0, 4], from: 0.08, to: 0.8, hold: 0.4 },
+    { every: [5, 9], over: 3, from: 1, does: [ // there is no warmth left in them: his dry claws are laid together before him, and worked one over the other
+      { bones: ARM, turn: [-10, 0, 0], side: 'pair', hold: 0.5 },
+      { bones: FORE, turn: [-46, -36, 0], side: 'pair', from: 0.03, hold: 0.5 },
+      { bones: FORE, turn: [8, 0, 0], side: 'struck', beats: 3, from: 0.2, to: 0.85 },
+      { bones: FORE, turn: [-8, 0, 0], side: 'far', beats: 3, from: 0.2, to: 0.85 },
+      ...claws(24, { side: 'pair', beats: 2, from: 0.14 }),
+      { bones: HEAD, turn: [6, 0, 5], from: 0.08, to: 0.8, hold: 0.4 },
     ] },
-    { every: [3.5, 7], over: 1.7, from: 1, does: [ // a shudder goes up through him and is held down
+    { every: [4.5, 8], over: 1.7, from: 1, does: [ // a shudder goes up through him and is held down
       { bones: TRUNK, turn: [8, 0, 0], hold: 0.4 },
       { bones: TRUNK, turn: [1.5, 0, 2.5], beats: 6 },
       { bones: COLLAR, turn: [0, -6, 10], side: 'pair', hold: 0.4 },
-      { bones: FORE, turn: [-24, -10, 0], side: 'pair', from: 0.05, hold: 0.4 },
+      { bones: ARM, turn: [0, 0, -5], side: 'pair', from: 0.05, hold: 0.4 },
       { bones: HEAD, turn: [3, 4, 0], beats: 7, from: 0.08 },
     ] },
   ],

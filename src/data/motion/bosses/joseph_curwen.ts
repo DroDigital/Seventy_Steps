@@ -7,7 +7,7 @@
 
 import { cries, MAN } from '../motionKinds';
 import { ARM, COLLAR, FORE, HAND, HEAD, man, TRUNK } from '../motionRigs';
-import type { Motion, MotionStroke } from '../motionTypes';
+import type { Motion, MotionAdd, MotionPose, MotionStroke } from '../motionTypes';
 
 const HIPS = /^hips$/;
 const [ARML, FOREL, HANDL] = [/^armL$/, /^foreL$/, /^handL$/];
@@ -16,10 +16,25 @@ const FINGER = /^f1R$/;
 
 /** The left hand in the breast of the waistcoat, for as long as a loop goes round; `swing`: what that loop swings the arm by, taken off it again. */
 const laid = (swing = 0): MotionStroke[] => [
-  { bones: ARML, turn: [-20, -14, -17], side: 'own' },
-  { bones: FOREL, turn: [-11, -7, -28], side: 'own' },
-  { bones: HANDL, turn: [-5, -26, -13], side: 'own' },
+  { bones: ARML, turn: [-19, -14, -16], side: 'own' },
+  { bones: FOREL, turn: [-11, -13, -36], side: 'own' },
+  { bones: HANDL, turn: [-7, -21, -8], side: 'own' },
   ...(swing ? [{ bones: /^(arm|fore)L$/, turn: [swing, 0, 0], side: 'own', beats: 1, from: 0.25, to: 1.25 } as const] : []),
+];
+
+/** What an act does with that hand is the act's own: it is played over the loop he stands in, and so what is left of that under it (`HOLD.act`) is taken off again. */
+const freed = (hold: number): MotionStroke[] => laid().map(({ bones, turn: [x, y, z] }) => ({ bones, turn: [-0.65 * x, -0.65 * y, -0.65 * z], side: 'own', hold }));
+
+/** And in what he sends with the right hand alone it stays where it was, till the throw itself shakes it out: it comes on as the loop's own goes off. */
+const kept = (to: number): MotionAdd => ({ from: 0, to, does: laid().map((s) => ({ ...s, hold: 0.42 })) });
+
+/** A throw of the right hand, by a man who keeps the other in his waistcoat: he winds and unwinds about it, and it is no counterweight to him till it is shaken out. */
+const ONE_HANDED: readonly MotionPose[] = [
+  { at: 0.5, ahead: -0.032, up: -0.028, aside: -0.012, lean: -7, turn: -24, tilt: -6, nod: 3, cock: 5, raise: 4 },
+  { at: 0.84, ahead: -0.008, up: -0.03, lean: 0, turn: -11 },
+  { at: 1, ahead: 0.02, up: -0.022, aside: 0.004, lean: 8, turn: 12, tilt: 2, nod: 0, cock: 0, off: 4, reach: -4 },
+  { at: 2, ahead: 0.034, up: -0.034, aside: 0.012, lean: 13, turn: 24, tilt: 6, nod: 2, cock: -3, raise: -2, off: 14, reach: -22 },
+  { at: 2.4, ahead: 0.01, up: -0.01, lean: 3, turn: 7, nod: -4, off: 4, reach: -6 },
 ];
 
 export const MOTION: Motion = {
@@ -34,6 +49,8 @@ export const MOTION: Motion = {
   casts: {
     much: 1,
     blows: {
+      curwen_salts: ONE_HANDED,
+      curwen_echo: ONE_HANDED,
       curwen_lance: [ // he draws the shaft down out of the roof as one hauls on a bell rope: up on his toes to it, and the whole of him down with it
         { at: 0.35, up: -0.012, lean: 3, nod: 3 },
         { at: 0.8, ahead: -0.012, up: 0.016, lean: -9, turn: 10, tilt: -5, nod: -4, raise: 6, off: 14, reach: 14 },
@@ -75,16 +92,18 @@ export const MOTION: Motion = {
       { bones: TRUNK, turn: [-4, 0, 0], side: 'own' },
       { bones: HEAD, turn: [3, 0, 0], side: 'own' },
     ] }],
-    speak: [{ from: 0, to: 64, round: true, does: [ // each word is told off with the forefinger, and his head goes down on it
-      { bones: HEAD, turn: [2.4, 0, 0], side: 'own', beats: 1 },
-      { bones: HEAD, turn: [0, 3, 1.6], side: 'own', beats: 1, from: 0.3, to: 1.3 },
-      { bones: TRUNK, turn: [1.6, 0, 0], side: 'own', beats: 1, from: -0.06, to: 0.94 },
-      { bones: ARMR, turn: [-9, 5, 0], side: 'own' },
-      { bones: FORER, turn: [-24, 0, 0], side: 'own' },
-      { bones: FORER, turn: [9, 0, 0], side: 'own', beats: 2, from: 0.06, to: 1.06 },
-      { bones: HANDR, turn: [9, 0, 0], side: 'own', beats: 2, from: 0.14, to: 1.14 },
+    speak: [{ from: 0, to: 64, round: true, does: [ // the forefinger is held up before you, each word is told off with it, and his head goes down on the word
+      { bones: HEAD, turn: [3.4, 0, 0], side: 'own', beats: 1 },
+      { bones: HEAD, turn: [0, 3.5, 2.4], side: 'own', beats: 1, from: 0.3, to: 1.3 },
+      { bones: TRUNK, turn: [1.8, 0, 0], side: 'own', beats: 1, from: -0.06, to: 0.94 },
+      { bones: ARMR, turn: [-30, 12, 8], side: 'own' },
+      { bones: ARMR, turn: [5, 0, 0], side: 'own', beats: 1, from: 0.03, to: 1.03 },
+      { bones: FORER, turn: [-34, -16, -14], side: 'own' },
+      { bones: FORER, turn: [12, 0, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
+      { bones: HANDR, turn: [9, 0, 0], side: 'own', beats: 2, from: 0.16, to: 1.16 },
     ] }],
     arrive: [
+      { from: 0, to: 150, does: freed(0.84) },
       { // bowed over his table he is at work: he reads along it, weighs something out with the right hand, and goes back to the line
         from: 12, to: 74,
         does: [
@@ -119,6 +138,7 @@ export const MOTION: Motion = {
       },
     ],
     phase: [
+      { from: 0, to: 120, does: freed(0.8) },
       { // the two forefingers together, and he looks down at them as they are parted: it costs him something
         from: 4, to: 46,
         does: [
@@ -150,8 +170,8 @@ export const MOTION: Motion = {
         { bones: TRUNK, turn: [-5, -4, -3], side: 'own', to: 0.8, hold: 0.25 },
         { bones: HEAD, turn: [-4, 0, 7], side: 'own', from: 0.08, to: 0.85, hold: 0.25 },
         { bones: ARMR, turn: [-16, 0, -14], side: 'own', from: 0.05, to: 0.9, hold: 0.3 },
-        { bones: ARML, turn: [8, 0, 26], side: 'own', from: 0.1, to: 0.95, hold: 0.25 },
-        { bones: FOREL, turn: [-22, 0, 0], side: 'own', from: 0.16, hold: 0.25 },
+        { bones: ARML, turn: [10, 8, 28], side: 'own', from: 0.08, to: 0.98, hold: 0.25 },
+        { bones: FOREL, turn: [-14, 6, 20], side: 'own', from: 0.14, hold: 0.25 },
       ],
     }],
     death: [
@@ -193,12 +213,12 @@ export const MOTION: Motion = {
       { from: 52, to: 89, does: [{ bones: TRUNK, turn: [-3, 3, 0], side: 'own', hold: 0.3 }, { bones: HEAD, turn: [-4, 0, -4], side: 'own', from: 0.08, hold: 0.35 }, { bones: ARMR, turn: [7, 0, 0], side: 'own', to: 0.8 }, { bones: ARML, turn: [12, 0, 0], side: 'own', from: 0.12, to: 0.9 }] },
     ],
     curwen_salts: [
+      kept(66),
       { // a flask out of the coat, held up a moment to see what is in it
         from: 6, to: 36,
         does: [
           { bones: HEAD, turn: [3, -7, -5], side: 'own', hold: 0.4 },
           { bones: HANDR, turn: [0, 0, 16], side: 'own', beats: 2, from: 0.35, to: 0.95 },
-          { bones: ARML, turn: [-6, 0, 12], side: 'own', hold: 0.35 },
         ],
       },
       { // and his fingers are wiped
@@ -210,7 +230,7 @@ export const MOTION: Motion = {
         ],
       },
     ],
-    curwen_echo: [{ from: 8, to: 36, does: [ // the circle is drawn with the whole arm, and his weight goes round under it
+    curwen_echo: [kept(60), { from: 8, to: 36, does: [ // the circle is drawn with the whole arm, and his weight goes round under it
       { bones: HIPS, turn: [0, 0, 0], move: [0.018, 0, 0], side: 'own', beats: 1 },
       { bones: TRUNK, turn: [0, 0, 5], side: 'own', beats: 1 },
       { bones: HANDR, turn: [0, 0, 20], side: 'own', beats: 1, from: 0.08 },

@@ -69,3 +69,8 @@ docs/BOSS_MOTION.md ("Found | How it carries itself | Struck", in that table's v
 
 ## Note
 If a command fails on a syntax error in a file that is not yours, another is in the middle of writing it: wait half a minute and run it again.
+
+## Taking up what another began
+A helper before you was cut off. If `git diff 6645db19 -- src/data/motion/bosses/<id>.ts` shows work, it is theirs, unfinished: their films are in the film folder, their own notes (their words and commands) in `/tmp/claude-0/s/943920240105/scratchpad/brief/prev/`.
+Judge it with your own eyes, keep what is good, finish it. The version before any tuning is `git show 6645db19:src/data/motion/bosses/<id>.ts`: compare with that (`--was`), not with HEAD. The file is saved by a script every ten minutes; you need not commit.
+Your scratch scripts go into your own film folder, never beside others'. Keep the machine free: a film of 8 rows costs some 8 seconds of a core; film what you need to see, not everything every time.
