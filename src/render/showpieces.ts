@@ -21,7 +21,7 @@ import { errandForm, isErrandForm, live, livingParts, stillParts } from './erran
 import type { Figure } from './figures';
 import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
-import { buildLantern } from './lanternBody';
+import { buildLantern, wearLantern } from './lanternBody';
 import { lanternModel } from './lanternModel';
 import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
@@ -252,14 +252,33 @@ const PAGE_HUE = 1.9;
 export type Burns = Pick<LanternAir, 'gain' | 'hood' | 'oil' | 'left'>;
 
 /** What his clothes go by on a page: they hang as they do on him, out of the wind (2026-12-30), and hang already when the page opens; a slow picture's time goes by in steps they can follow. */
-const HUNG = { before: 1.2, step: 0.1, away: 1 }; // seconds: gone by before the first picture, the most at once, and how long unseen before they are hung anew
-export function hung(cloth: ReturnType<typeof createPlayerCloth>): (time: number) => void {
-  let was = -Infinity;
+const HUNG = {
+  before: 1.2, step: 0.1, away: 1, // seconds: gone by before the first picture, the most at once, and how long unseen before they are hung anew
+  feels: 0.4, // of a turn on the page, how much his clothes feel: it is the reader who turns him, not he who spins about
+};
+const UP = new THREE.Vector3(0, 1, 0);
+/** `f`: whose clothes they are, stood in `turner`, which the page turns about its upright. */
+export function hung(cloth: ReturnType<typeof createPlayerCloth>, f: Figure, turner: THREE.Object3D): (time: number) => void {
+  let [was, faced, felt, laid] = [-Infinity, 0, 0, 0]; // when they last moved, how he faced then, how much of all his turning they have felt, and how he faces as his skirts lie
+  const node = new THREE.Vector3();
   return (time) => {
-    if (!(time >= was && time - was < HUNG.away)) was = time - HUNG.before;
+    const faces = 2 * Math.atan2(turner.quaternion.y, turner.quaternion.w);
+    if (!(time >= was && time - was < HUNG.away)) [was, faced] = [time - HUNG.before, faces];
     const steps = Math.ceil((time - was) / HUNG.step - 1e-6);
-    for (let i = 1; i <= steps; i++) cloth?.(was + ((time - was) * i) / steps, false, true);
-    was = time;
+    if (steps) {
+      const more = Math.atan2(Math.sin(faces - faced), Math.cos(faces - faced)) * HUNG.feels;
+      for (let i = 1; i <= steps; i++) { // (a picture that was long in coming is not one jerk)
+        turner.quaternion.setFromAxisAngle(UP, felt + (more * i) / steps);
+        cloth?.(was + ((time - was) * i) / steps, false, true);
+      }
+      turner.quaternion.setFromAxisAngle(UP, faces);
+      turner.updateMatrixWorld(true);
+      felt = laid = felt + more;
+      [was, faced] = [time, faces];
+    }
+    const now = f.skin?.coat?.now;
+    if (now && laid !== faces) for (let i = 0; i < now.length; i += 3) node.fromArray(now, i).applyAxisAngle(UP, faces - laid).toArray(now, i); // (his skirts are laid in the world: they go round with him)
+    laid = faces;
   };
 }
 
@@ -275,7 +294,7 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: -0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
     p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37) };
     people.set(key, p);
-    x.hang = hung(createPlayerCloth(f));
+    x.hang = hung(createPlayerCloth(f), f, x.holder);
   }
   const { f, x, lamp } = p;
   if (p.weapon !== weaponId) {
@@ -286,6 +305,10 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   const hue = (x.hue ??= new THREE.Vector3());
   let burnt = false; // (the page's first picture has been drawn)
   x.tick = (time) => {
+    if (!f.lamp) { // (he was built before its model was read, and is kept: it is hung on him as soon as it is there)
+      wearLantern(f, true);
+      if (f.lamp) burnt = false;
+    }
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
     f.root.updateWorldMatrix(true, true);
     (burnt ? driveLantern : settleLantern)(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)

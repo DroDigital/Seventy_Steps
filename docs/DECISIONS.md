@@ -9281,6 +9281,36 @@ fourth place. The lamps' maps: 237 draws a frame before, 249 now, 444,000 triang
 - **What it costs**: some 630 triangles more a house, and two more materials where houses stand: 594 draw calls to 606 before a door in Arkham, 700 to 754 down a street, 3.03 million triangles to 3.27. It has not been measured on a graphics card.
 - **Left as they are, and noticed**: the casings and shutters of the windows are still of the planks, nail heads and all; and the door cases and window heads of brick and stone houses are drawn as wood, though the code calls them stone.
 
+## 2026-12-31, his sleeves turned on a page, the rest of his coat, and his free arm (the author: "The sleeves exhibit excessive movement when rotating the character in the pause menu, creating an unnatural effect that suggests the entire arm is shaking. Please consider implementing cloth simulation on the rest of the coat where appropriate, ensuring the effect remains subtle and realistic. Additionally, the character's free arm (left) remains tucked too far inward, resulting in an unnatural appearance during the idle animation.")
+
+**The sleeves: why they shook.** Two causes, and mending either alone left most of it. The page handed him the mouse's own steps, several in one picture and none in the next, and each was a jerk to his clothes. And the sleeves had a quarter of the friction that lets cloth settle, and felt a jerk of one frame whole.
+
+**What was chosen.** Whatever is turned on a page comes after the hand (`ui/handTurn.ts`), a tenth of a second behind it and never past it, the same at any rate of pictures. His clothes feel 0.4 of that turning: it is the reader who turns him, not he who spins about. In the cloth itself, a quickening comes through in 45 thousandths of a second and never above 21 m/s², and it has nine tenths of
+the friction it needs. That is so in play too, where he turns about in a quarter of a second. Holding the sleeves stiff on the page would have been the smaller mend, and the author's last word on stiff sleeves is known.
+
+**Measured**, how far the wool at an elbow strays on his arm, and the most it leaps from one picture to the next. A drag to and fro on the page: right 43 mm and 26 before, 10 and 2 now; left 55 and 25 before, 20 and 5 now; it turned back on itself 79 and 51 times, and now 3 and 9. The hem of his skirts leapt by 354 mm, now by 126 on the wildest drag. In play, turning about as he stands: 51 and 17 before, 31 and 4 now;
+in a walk 25 and 7 before, 8 and 1 now, so they still swing as he goes.
+
+**The coat above the belt.** It is a coat that fits. A sheet of free cloth there would have had to be kept out of his body, his strap and his belt, and would have looked like a sack. So it lies where it was cut and has a little to go in (21 mm at his back, 9 on his chest), more where it is loose, none where it is sewn. The first way tried laid the folds on the nodes of the cloth: two millimetres of
+unrest and no fold in it. The nodes now say only how strongly the wool is folded and which way, and each point of the coat works out the fold for itself. His points already had all four of the bones they may have, so the cloth is no bones: a second row in his texture of joints, read before the bones. The strap, the buckle and the buttons are moved by the same rule, so nothing parts from the wool it lies on.
+At his back it stands off by up to 3 mm in a walk, 4 to 14 in a jog and 7 to 21 in a sprint. On the chest it hardly stirs, being buttoned and strapped. Found in review: a node's bones were cut to those that matter and their shares not made whole again, so that far from the middle of the world it folded by where he stood; a test has him run at both places now.
+
+**The free arm.** The wrist hangs 18 cm out from the shoulder where it was 10, the hand outside the lantern and before it, the elbow bent 19 to 33 degrees. Six places were tried and photographed: at 23 cm he looked like a scarecrow. Every clip that starts from that stand was baked again.
+
+**Also mended on the way.** Getting up from the knee with the axe, the left hand came off the haft in a snap once it had further to go. The turn was a straight line between two directions, which goes nearly all at once in the middle: it goes evenly now, with the cane too. With the razor and the rapier the kneel began with the elbow already bent by a tenth of a radian, just within what `playerClips` allows, and the longer reach took it over: it begins as he stands now, and the arm is drawn in over the first nine frames. Under reduced motion his skirts would have stayed behind when he was turned; they go round with him. Sleeves hung at once (a page's first picture, a journey)
+are within a third of a millimetre of where they would come to rest.
+
+**Looked at**: all five weapons and the companion's stand, from four sides; a jog, a heavy blow of the axe, the kneel; the page dragged to and fro and flicked round; the jog in the game's own picture, and the pause page itself. Five rounds.
+
+**What fell short.** From the front the cloth above the belt is hardly to be seen as he goes, by its nature. It costs about a quarter of a millisecond a step of the processor, for each who wears it, in the cloud's slow container; nothing was measured on a graphics card. How the turning feels in the hand was not judged. At the back of his right armhole some slivers of light show between coat and sleeve when the arm is far
+forward: they are a gap in the model, were there before, and were left to whoever has the model in hand (another branch is changing it).
+
+## 2026-12-31, the old lantern on the pause page (the author: "The investigator in the pause menu still shows the old lantern model.")
+
+- **Why.** The page's man is built once, in the dark before the title, and kept. That work (`pictures` in `ui/ready.ts`) waited for the people and the models but not for the lantern, whose thirteen megabytes take longer: in the real start here the pictures were done at 15 to 19 seconds and the lantern was read at 20. So he was built with the lantern of his kit and wore it for the rest of the session. In play he was right, because the game waits for every file before it builds him.
+  The tool that photographs the menus reads the lantern first, so none of its pictures ever showed the fault.
+- **What was chosen.** The pictures wait for the lantern. And a page's figure without it is given it as soon as it has been read (`showpieces.ts` `standing`), also while the page is open, so no slow disk and no title that opened at its limit of 45 seconds can bring the old one back. The companion's figure goes the same way.
+- **Checked** in the game's own start-up: none of the new lantern's parts on him before, all ten now. A test holds the late lantern, for both of them.
 
 ## 2026-12-31, the eye heard nothing of the keys (the author, of the Codex review of pull request 553: "fix and resolve the issue found by codex review")
 

@@ -159,6 +159,22 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
     }
   });
 
+  it('come after his arms without shaking when he turns about at once', () => { // 2026-12-31: "an unnatural effect that suggests the entire arm is shaking"
+    const { f, go } = actor(), mid = Math.floor(RINGS * 0.6), was = { R: V(), L: V() };
+    const off = (s: Side) => middle(f.skin!.sleeves!.cloths[s].off, mid);
+    go(60, () => ({ weapon: 'cane' }));
+    for (const s of SIDES) was[s].copy(off(s));
+    for (const turn of [Math.PI, -Math.PI / 2, Math.PI / 2]) {
+      const from = f.root.rotation.y, frames = Math.ceil((Math.abs(turn) / 12) * 60); // (as fast as the game turns him: PLAYER.turnRate)
+      go(40, (i) => ((f.root.rotation.y = from + turn * Math.min(1, (i + 1) / frames)), { weapon: 'cane' }), () => {
+        for (const s of SIDES) {
+          expect(off(s).distanceTo(was[s]), `${s}: from one frame to the next`).toBeLessThan(0.008); // (15 to 20 mm before)
+          was[s].copy(off(s));
+        }
+      });
+    }
+  });
+
   it('hang the same whatever the picture’s rate, wait while a blow holds him, and are laid afresh after a jump', () => {
     const hung = [30, 60, 144].map((hz) => {
       const { f, step, go } = actor();

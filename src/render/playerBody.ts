@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { attachBones } from './figureBones';
 import { COLUMNS, layLaps, NODES } from './coatCloth'; // (a bone between each two nodes of a column)
+import { coatTopRig, looseOf } from './coatTopRig';
 import type { FigureSkin } from './figureSkin';
 import { takesWounds } from './figureWounds';
 import { partMaterial, type Figure } from './figures';
@@ -82,8 +83,8 @@ function layCoat(coat: CoatRig, restFrames: readonly THREE.Matrix4[]): void {
 /** The file's parts the coat lies over (tools/player/body/build.py `PIECES`): his trousers' two legs, above the knee, and their seat; the skirts' linings; and the first of what lies over the coat. */
 const UNDER = [2, 3, 4], LINING = [9, 10], OVER = 13;
 
-/** `carried`: its points as his sleeves have them (sleeveRig.ts): where each is, and the bones it goes with. */
-function geometry(level: ModelLod, hip: number, carried: { places: Float32Array; bones: Uint16Array; weights: Uint8Array }): THREE.BufferGeometry {
+/** `carried`: its points as his sleeves have them (sleeveRig.ts): where each is, and the bones it goes with; `loose`: how those of his coat above the belt go with its cloth (coatTopRig.ts). */
+function geometry(level: ModelLod, hip: number, carried: { places: Float32Array; bones: Uint16Array; weights: Uint8Array }, loose: Uint16Array): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(carried.places, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(level.nrm, 4, true));
@@ -98,6 +99,7 @@ function geometry(level: ModelLod, hip: number, carried: { places: Float32Array;
     else if (level.part[v] >= OVER) under[v] = -0.2; // (a strap a few millimetres thick: drawn as if 12 mm nearer, or the coat's coarser faces would show through it)
   }
   geo.setAttribute('aUnder', new THREE.BufferAttribute(under, 1));
+  geo.setAttribute('aLoose', new THREE.BufferAttribute(loose, 4, true));
   geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(carried.bones, 4));
   geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(carried.weights, 4, true));
   geo.setIndex(new THREE.BufferAttribute(level.index, 1));
@@ -212,7 +214,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   const material = partMaterial(f, 'cloth', 0, true);
   material.uniforms.uMap.value = page;
   material.uniforms.uUvScale.value.set(1, 1);
-  material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = '';
+  material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = material.defines.LOOSE_COAT = '';
   material.defines.FIGURE_BIND = material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = ''; // (where a point is on him at rest: for his eyes, and for the stone that climbs him)
   material.defines.FIGURE_FORM = '';
   takesWounds(material); // what blows leave on his clothes (docs/IMPACT.md §4)
@@ -225,7 +227,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
 
   const levels = new THREE.LOD();
   const meshes = model.lods.map((level, i) => {
-    const mesh = new THREE.Mesh(geometry(level, f.hip, sleevesOf(model).lods[i]), material);
+    const mesh = new THREE.Mesh(geometry(level, f.hip, sleevesOf(model).lods[i], looseOf(model, level)), material);
     mesh.name = i ? 'skin' + i : 'skin';
     levels.addLevel(mesh, i ? MODEL_LOD[i - 1] : 0);
     mesh.visible = !i;
@@ -233,9 +235,10 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   });
   const armBind = (side: Side): THREE.Quaternion => new THREE.Quaternion().setFromRotationMatrix(n.multiplyMatrices(inverseBind[place('clav' + side)], bind[place('arm' + side)]));
   const gloves = glovesOf(f, bone, { R: armBind('R'), L: armBind('L') });
-  const sleeves = sleeveRig(model, bone, (name) => bind[place(name)], gloves);
+  const top = coatTopRig(model, bone, (name) => bind[place(name)]);
+  const sleeves = sleeveRig(model, bone, (name) => bind[place(name)], gloves, top);
   const skin: FigureSkin = {
-    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, mesh: meshes[0], own: model.lods[0].part, fitted: true,
+    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, mesh: meshes[0], own: model.lods[0].part, fitted: true,
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);

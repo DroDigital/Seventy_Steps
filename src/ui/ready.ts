@@ -104,7 +104,7 @@ export function prepare(shell: Shell): Promise<void> {
       graphicsStage('looked about before the menu');
       return stage.work.looks(waking(), say);
     } },
-    { name: 'pictures', weight: 3, after: ['people', 'models'], run: async () => {
+    { name: 'pictures', weight: 3, after: ['people', 'models', 'lantern'], run: async () => {
       const held = kept?.weapon;
       for (const show of warmArt(held !== undefined && isWeapon(held) ? held : 'cane')) {
         show();

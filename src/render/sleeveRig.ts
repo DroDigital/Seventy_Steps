@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import type { CoatTopRig } from './coatTopRig';
 import type { CreatureModel, ModelBone, ModelLod } from './models/modelFormat';
 import { ARM_LENGTHS, createSleeve, LENGTH, placeSleeve, RINGS, SECTORS, settleSleeve, SLEEVE_POINTS, stepSleeve, type SleeveCloth, type SleeveFrame } from './sleeveCloth';
 
@@ -202,7 +203,8 @@ const turns = Array.from({ length: 4 }, () => new THREE.Quaternion());
 const [turn, spare] = [new THREE.Quaternion(), new THREE.Quaternion()];
 const [upper, fore] = [new THREE.Vector3(), new THREE.Vector3()];
 
-export function sleeveRig(model: CreatureModel, bone: (name: string) => THREE.Object3D, bind: (name: string) => THREE.Matrix4, gloves: () => void): SleeveRig {
+/** `rest`: the rest of his coat above the belt, which goes with its sleeves. */
+export function sleeveRig(model: CreatureModel, bone: (name: string) => THREE.Object3D, bind: (name: string) => THREE.Matrix4, gloves: () => void, rest: Pick<CoatTopRig, 'step' | 'wait' | 'drop'>): SleeveRig {
   const { cuts } = sleevesOf(model);
   const names = sleeveNames();
   const made = Object.fromEntries(SIDES.map((side, n): [Side, OneSleeve] => {
@@ -271,10 +273,12 @@ export function sleeveRig(model: CreatureModel, bone: (name: string) => THREE.Ob
         measure(made[s]);
         stepSleeve(made[s].cloth, made[s].frame, dt);
       }
+      rest.step(dt);
       rig.live = true;
     },
     wait() {
       for (const s of SIDES) made[s].cloth.known = 0; // (how far he went meanwhile is not a jerk they feel)
+      rest.wait();
     },
     drop() {
       gloves();
@@ -282,6 +286,7 @@ export function sleeveRig(model: CreatureModel, bone: (name: string) => THREE.Ob
         measure(made[s]);
         settleSleeve(made[s].cloth, made[s].frame);
       }
+      rest.drop();
       rig.live = true;
     },
     follow(time, root) {

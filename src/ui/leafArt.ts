@@ -20,6 +20,7 @@ import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
+import { handTurn } from './handTurn';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { reducedMotion } from './menuFx';
 import { box, el } from './menuParts';
@@ -87,12 +88,13 @@ export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContex
   return () => void (done = false);
 }
 
-/** What is in the round, turned by the mouse: `draw` is given how far it has been turned by hand, in radians. */
+/** What is in the round, turned by the mouse: `draw` is given how far it has turned after the hand, in radians. */
 function turning(host: HTMLElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number, turned: number) => boolean): HTMLElement {
   const canvas = box(host, '', '', 'canvas');
   host.classList.add('turns');
   let [turned, held] = [0, false];
-  const again = run(canvas, (ctx, w, h, t) => draw(ctx, w, h, t, turned), () => reducedMotion() && !held);
+  const follow = handTurn();
+  const again = run(canvas, (ctx, w, h, t) => draw(ctx, w, h, t, follow(turned, t)), () => reducedMotion() && !held);
   host.onpointerdown = (e) => {
     e.preventDefault(); // (the chosen line keeps the focus)
     held = true;
