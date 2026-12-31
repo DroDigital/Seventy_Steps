@@ -24,6 +24,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   const [ink, shade, mid, high] = gradeTints(LOOKS.hub); // until a realm's own is laid (render/realmLook.ts)
   return {
     tScene: { value: source },
+    tRain: { value: null as THREE.Texture | null }, // the rain, laid over the mist (render/rainPass.ts)
+    uRainLaid: { value: 0 },
+    uRain: w.uRain, // whose rings break what a puddle mirrors (shaders/wetReflect.ts)
     tDepth: { value: depth },
     tMist: { value: mistNoise() },
     tFlow: { value: flowTexture() },

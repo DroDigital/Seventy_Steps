@@ -39,6 +39,7 @@ export const FOOT_RINGS = {
   side: 0.12, // metres a foot lies to the side of the line walked (a hoof, ×4)
   strength: [0.6, 1] as const, // a ring's brightness, standing to running at `quick`
   quick: 6, // metres a second
+  beside: 0.3, // what is left of it where the boot comes down beside a puddle and not in it: the ground's tremor (2026-12-31)
   life: 1.7, // seconds a ring spreads before it is gone (the shader's)
 };
 

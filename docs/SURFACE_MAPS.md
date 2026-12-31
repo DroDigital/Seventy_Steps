@@ -415,6 +415,8 @@ Curwen's crypt, held A/B in one session at 1280×720, ×2.5 gain (`window.relief
   - The water is a puddle: flat, darker by 0.3, a mirror to the post pass, ringing under the rain.
   - What is laid or hard holds it whole: cobble, stone, slab, brick, rock, tile, mud, flesh. Wood and dirt hold 0.6 of it, rot 0.5.
   - Turf, leaf litter, sand, gravel and snow drink it.
+  - **Since 2026-12-31 (docs/RAIN.md)** a joint away from a puddle is dark and damp and no more: the mirror and the waves in every crack read as water under the paving. A puddle has one level for
+    joints, stones and all, and turf, leaves and gravel hold a little (0.3 to 0.4), so that their deepest dips are puddles, seen, with the grass gone under.
 - **The hollows filled first.** A road's drifted dirt fills its joints to 0.85 of the form at the dirtiest, the setts' tops clean. A realm's coat lies in the hollows first, its crests showing through (`coat`).
 - **Layers meeting by their forms** (`shaders/relief.ts`).
   - Where two layers meet, the higher form shows over a band `blend` (0.12) deep. This applies to the ground's turned copies, a road's ragged edge (setts standing out of the turf), a patch (in the ground's hollows first) and a region's border.
@@ -453,7 +455,7 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **The wall:** each brick pillowed, a few chipped, leaning apart.
 - **The cobbles:** each sett tilted its own way; at the road's ragged edge the setts stand out of the turf.
 - **The rain:**
-  - The setts' joints hold water that mirrors the sky, as the game's own puddles do.
+  - The setts' joints hold water that mirrors the sky, as the game's own puddles do. (Until 2026-12-31: docs/RAIN.md.)
   - The leaf litter and turf beside the road hold none: the low view +0.2% over no relief, where it was +31%.
 
 ## Cost

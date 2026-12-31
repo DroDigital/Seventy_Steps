@@ -10,6 +10,7 @@ import { WORLD_FRAG } from '../src/render/shaders/world';
 import { createWeatherFx } from '../src/render/weather';
 import { wetness } from '../src/render/wetness';
 import type { Particles } from '../src/render/particles';
+import { rainState } from '../src/render/rainState';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
 
@@ -107,20 +108,25 @@ describe('wet ground', () => {
     expect(drops.length).toBe(walked);
   });
 
-  it('the rain splashes where it lands about the lens: more in a thunderstorm than in rain, none in clear skies, a gale or under a roof (round 52)', () => {
-    const spawned = (kind: 'clear' | 'rain' | 'storm' | 'gale', hidden = false): number => {
+  it('the rain falls and lands about the lens: more in a thunderstorm than in rain, none in clear skies, a gale or under a roof (round 52; 2026-12-31: what leaps up is the rain\'s own picture\'s, tests/rain.test.ts, and it raises no puffs, which lay on dark ground as chequered squares)', () => {
+    const spawned = (kind: 'clear' | 'rain' | 'storm' | 'gale', hidden = false): { puffs: number; falls: number; rings: number } => {
       const g = createWorldGame();
       const specs: { shape?: string }[] = [];
       const fx = createWeatherFx(new THREE.Scene(), g, { spawn: (p: { shape?: string }) => specs.push(p) } as unknown as Particles);
       Object.assign(g.overworld!.weather, { kind, want: kind, amount: kind === 'clear' ? 0 : 1 });
       const camera = new THREE.PerspectiveCamera();
       for (let i = 0; i < 240; i++) fx.update(camera, i / 60, hidden);
-      return specs.filter((p) => p.shape === 'spark' || p.shape === 'wisp').length;
+      return { puffs: specs.filter((p) => p.shape === 'wisp').length, falls: rainState.fall, rings: worldUniforms.uRain.value };
     };
-    expect(spawned('rain')).toBeGreaterThan(80);
-    expect(spawned('storm')).toBeGreaterThan(spawned('rain') * 1.5);
-    expect(spawned('clear')).toBe(0);
-    expect(spawned('rain', true)).toBe(0);
+    const [rain, storm] = [spawned('rain'), spawned('storm')];
+    expect(rain.falls).toBe(1);
+    expect(rain.rings).toBeCloseTo(1, 5);
+    expect(storm.falls).toBeGreaterThan(1.5);
+    expect(storm.rings).toBeGreaterThan(1.5);
+    expect(rain.puffs).toBe(0);
+    expect(spawned('clear')).toEqual({ puffs: 0, falls: 0, rings: 0 });
+    expect(spawned('gale')).toMatchObject({ falls: 0, rings: 0 });
+    expect(spawned('rain', true)).toEqual({ puffs: 0, falls: 0, rings: 0 });
   });
 
   it('is eased at the rates the tuning names', () => {
@@ -130,7 +136,10 @@ describe('wet ground', () => {
 
   it('is read by the world shader, which keeps puddles to flat ground and out of the lit and the living', () => {
     expect(WORLD_FRAG).toContain('uniform float uWet');
-    expect(WORLD_FRAG).toMatch(/uWet > 0\.01 && uEmissive < 0\.5 && uCharacter < 0\.5/);
+    expect(WORLD_FRAG).toContain('bool floored = uEmissive < 0.5 && uCharacter < 0.5;');
+    expect(WORLD_FRAG).toMatch(/if \(floored && \(n\.y > 0\.9 \|\| rim\)\) \{\s*level = puddleLevel\(vWorld\.xz, rim \? 1\.0 : n\.y, relPool, rut\);/); // (2026-12-31: by how level it lies and what the ground holds: tests/puddles.test.ts)
+    expect(WORLD_FRAG).toContain('bool rim = floored && relPool > 1.5 && n.y > 0.5 && n.y <= 0.9;'); // (and no slope but the worn edge of a stone laid by itself: drawn in tests/rainWebGL.test.ts, its wall dry)
+    expect(WORLD_FRAG).toMatch(/wet \+ uDamp \+ rut > 0\.01 && floored/);
     expect(WORLD_FRAG).toContain('smoothstep(0.86, 0.97, n.y)');
   });
 });

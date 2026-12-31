@@ -11,6 +11,7 @@ import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
+import { PUDDLE, RAIN } from '../../data/rainTuning';
 import { PANE_GLSL } from '../paneLife';
 import { SHUT_PANE_GLSL } from '../shutPane';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, OWN_MARK, SPACE_GLSL } from './common';
@@ -40,6 +41,8 @@ import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
+import { PUDDLE_DROWNS_GLSL, PUDDLE_FACE_GLSL, PUDDLE_LEVEL_GLSL, RAIN_RINGS_GLSL } from './puddle';
+import { SHELTER_GLSL } from './shelter';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
@@ -163,6 +166,14 @@ ${BLAST_BEND_GLSL}
 }
 #endif
 ${NEAR_VERT}
+#if defined(SWAY) && defined(FOLIAGE)
+uniform float uWet;
+uniform float uDamp;
+${NOISE_GLSL}
+${PUDDLE_DROWNS_GLSL}#ifdef NEAR_FIELD
+attribute vec2 aLie; // 2026-12-31: how level the ground under a clump lies (the upright share of its normal), and how much water it holds (render/nearGrass.ts)
+#endif
+#endif
 #ifdef TREAD
 attribute vec4 aTread; // 2026-12-15: a cushion of moss's height at this point (x; w 2) (render/dungeonGreeble.ts)
 #endif
@@ -258,7 +269,14 @@ ${BEYOND_VERT_LAID}${GLEAM_VERT_LAID}  float gusted = 0.0; // the gust on this p
   vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // round 116: the near field's clumps sink into the ground toward its edge, where the chunks' own cover goes on (render/nearGrass.ts)
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
-  wp.xyz = swayed(wp.xyz, position, aSway, aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it
+  wp.xyz = swayed(wp.xyz, position, abs(aSway), aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it
+#ifdef FOLIAGE
+#ifdef NEAR_FIELD
+  wp.y -= drowns(root.xz, aSway, aWind.x, aLie.x, aLie.y); // 2026-12-31: a puddle stands over the grass, and not under it (shaders/puddle.ts)
+#else
+  if (aSway < 0.0) wp.y -= drowns(vWorld.xz, aSway, aWind.x, 1.0, PUDDLE_TURF); // (the land's own low cover, where it lies level: render/groundCover.ts)
+#endif
+#endif
 #endif
   float treadDark = 0.0;
 #ifdef TREAD
@@ -533,18 +551,21 @@ vec2 affineUv(vec2 texels) {
   return vUv + off * (min(len, allow) / max(len, 1e-4)) / texels;
 }
 
-// Rings spreading from where boots have landed, a double ring that thins as it widens and dies in ${FOOT_RINGS.life} s (round 80).
-float footRings(vec2 p) {
-  float sum = 0.0;
+// Rings spreading from where boots have landed, a double ring that thins as it widens and dies in ${FOOT_RINGS.life} s (round 80; 2026-12-31: as the slope of the water's face, which shows them by what it mirrors).
+vec2 footRings(vec2 p) {
+  vec2 sum = vec2(0.0);
   for (int i = 0; i < ${FOOT_RINGS.slots}; i++) {
     vec4 s = uStep[i];
     float age = uTime - s.z;
     if (age > 0.0 && age < ${FOOT_RINGS.life.toFixed(2)}) {
-      float r = length(p - s.xy);
+      vec2 to = p - s.xy;
+      float r = length(to);
       float rad = 0.12 + age * 0.9;
-      float w = 0.06 + 0.05 * age;
+      float w = 0.07 + 0.05 * age;
       float fade = 1.0 - age / ${FOOT_RINGS.life.toFixed(2)};
-      sum += s.w * fade * fade * (smoothstep(w, 0.0, abs(r - rad)) + 0.55 * smoothstep(w, 0.0, abs(r - rad * 0.55)));
+      vec2 x = (vec2(r) - rad * vec2(1.0, 0.55)) / w;
+      vec2 wave = sin(3.1416 * x) * exp(-x * x);
+      sum += to / max(r, 0.001) * s.w * fade * fade * (wave.x + 0.55 * wave.y) * ${PUDDLE.boot.toFixed(3)};
     }
   }
   return sum;
@@ -581,6 +602,25 @@ ${GOURAUD_GLSL}
 #endif
 ${NEAR_LEFT_GLSL}
 ${NEAR_SHADE_GLSL}
+#if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
+const vec2 PUDDLE_OPEN = vec2(${PUDDLE.open.map((x) => x.toFixed(3)).join(', ')});
+const float PUDDLE_STILL = ${PUDDLE.still.toFixed(5)};
+const vec3 PUDDLE_MIRROR = vec3(${[PUDDLE.mirror.least, PUDDLE.mirror.power, PUDDLE.mirror.sky].map((x) => x.toFixed(3)).join(', ')});
+const vec4 PUDDLE_GLINT = vec4(${[PUDDLE.moon, PUDDLE.lamp, ...PUDDLE.most].map((x) => x.toFixed(3)).join(', ')});
+#if !defined(NEAR_SHADE) && !defined(FIGURE_LIT) // (those have it with the light they reckon themselves)
+uniform vec3 uAmbient;
+#endif
+#ifndef SNOW // (shaders/snow.ts has it)
+uniform float uWind;
+#endif
+#ifndef FIGURE_LIT // (a person is no floor, and has no room for these: tests/lanternShafts.test.ts)
+${SHELTER_GLSL}uniform float uRain; // how hard it is raining now, 0..1 and over (weather.ts; uWet is what it has soaked)
+#else
+const float uRain = 0.0;
+float openSky(vec3 p) { return 1.0; }
+#endif
+${PUDDLE_LEVEL_GLSL}${RAIN_RINGS_GLSL}${PUDDLE_FACE_GLSL}#endif
+
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
 void lit();
 void main() {
@@ -883,52 +923,44 @@ ${CARVED_FRAG}  vec3 nl = fn, nh = fn; // 2026-12-20: the relief's facet (shader
   float cav = 1.0;
   vec3 grad = vec3(0.0); // (the slope as a gradient on the face: nl is n less it)
   float keyLit = rel.w; // 2026-12-21: the share of the key light the form lets reach this point (shaders/relief.ts reliefMarch)
-  float hollowWater = 0.0; // 2026-12-21, the review: water standing in the form's hollows in the wet, to a level by how wet: a puddle, still and level
+  float level = -1.0; // 2026-12-31 (docs/RAIN.md): how high water stands here up the ground's own form (shaders/puddle.ts)...
+  float pud = 0.0; // ...how much of this point is under it: the joints first, then all but the crests, then everything (each joint had been a puddle by itself, its waves cut up by the stones)...
+  float sheet = 0.0; // ...and how much of it is one sheet: what moves on it is seen there alone
+  float open = 1.0; // the share of the falling rain that comes to this point: less under an eave
+  bool floored = uEmissive < 0.5 && uCharacter < 0.5;
+#if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
+  if (floored && max(uRain, uWet) > 0.01) open = openSky(vWorld);
+  bool rim = floored && relPool > 1.5 && n.y > 0.5 && n.y <= 0.9; // the worn edge of a stone that stands by itself (worldMaterial.ts STONES): the water in the joint beside it rises over it, or a pool on such a floor was cut up by its dry edges
+  relPool = min(relPool, 1.0);
+  if (floored && (n.y > 0.9 || rim)) {
+    level = puddleLevel(vWorld.xz, rim ? 1.0 : n.y, relPool, rut);
+    pud = rim ? smoothstep(0.25, 0.7, level) : puddleCover(level, relief ? relH : -1.0);
+    sheet = pud * smoothstep(PUDDLE_OPEN.x, PUDDLE_OPEN.y, level);
+  }
+#endif
   float formGloss = 1.0; // and how much of a highlight the form lets this point take: none at a hollow's floor (grit and dust lie there), all on a crest
 #if !defined(SNOW_ALONE) && !defined(CREATURE_MODEL)
   if (reliefK > 0.0) {
-    if (relH >= 0.0 && uEmissive < 0.5 && uCharacter < 0.5) {
-      float soaked = max(max(uWet, uSoak), max(uDamp, rut));
-      if (soaked * relPool > 0.01) hollowWater = fillShare(soaked * relPool * ${SURFACE_RELIEF.water.toFixed(3)}, relH) * smoothstep(0.86, 0.97, n.y) * reliefK; // (by what the ground is: turf, litter, sand and snow drink it)
-      formGloss = max(mix(1.0, smoothstep(${SURFACE_RELIEF.gloss[0].toFixed(3)}, ${SURFACE_RELIEF.gloss[1].toFixed(3)}, relH), reliefK), hollowWater);
-    }
-    grad = reliefGradient(n, gx, gy, dpx, dpy, rel.xy * reliefK * (1.0 - hollowWater));
+    if (relH >= 0.0 && floored) formGloss = max(mix(1.0, smoothstep(${SURFACE_RELIEF.gloss[0].toFixed(3)}, ${SURFACE_RELIEF.gloss[1].toFixed(3)}, relH), reliefK), pud);
+    grad = reliefGradient(n, gx, gy, dpx, dpy, rel.xy * reliefK * (1.0 - pud));
     cav = mix(1.0, rel.z, reliefK);
-    keyLit = mix(keyLit, 1.0, hollowWater);
+    keyLit = mix(keyLit, 1.0, pud);
 ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     nl = n - grad;
     nh = normalize(nl);
   }
 #endif
   bool hollowed = reliefK > 0.0;
-${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
-  if (max(uWet, uSoak) > 0.01 && uEmissive < 0.5 && uCharacter < 0.5 && n.y > 0.86) {
-    poolNoise = 0.55 * vnoise(vWorld.xz * 0.19 + 7.0) + 0.3 * vnoise(vWorld.xz * 0.55 + 1.0) + 0.15 * vnoise(vWorld.xz * 1.7);
-  }
-  float pud = 0.0; // rain has soaked the ground: all that stands under the sky is darker for it, and flat ground holds puddles in the heaviest (round 34)
-  if (uWet > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
-    float thr = 0.78 - 0.17 * uWet; // they shrink as the ground dries, and are not there in a light rain
-    pud = smoothstep(thr, thr + 0.06, poolNoise) * smoothstep(0.86, 0.97, n.y);
-    tex *= 1.0 - uWet * (0.1 + 0.16 * n.y) - 0.3 * pud;
-  }
-  if (uSoak + rut > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) { // the realm's standing damp and a road's standing water: as the rain's, with no rain (2026-12-12)
-    float level = smoothstep(0.86, 0.97, n.y);
-    float sthr = 0.78 - 0.17 * uSoak;
-    float still = max(uSoak > 0.01 ? smoothstep(sthr, sthr + 0.06, poolNoise) * level : 0.0, rut * level);
-    tex *= 1.0 - max(uSoak - uWet, 0.0) * (0.1 + 0.16 * n.y) - 0.3 * max(still - pud, 0.0);
-    pud = max(pud, still);
-  }
-  if (hollowWater > 0.0) { // (the relief's own puddles: darker, a mirror, ringing as the others do)
-    tex *= 1.0 - 0.3 * max(hollowWater - pud, 0.0);
-    pud = max(pud, hollowWater);
-  }
-  float wet = max(uWet, uSoak);
+${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, open), uSoak); // (2026-12-31: what stands under a roof, or on a wall's lee side, has little of it)
   float shine = 0.0; // round 113: how much of a mirror what faces up is, rain-soaked or in a drowned hall: told to the post pass in the alpha (shaders/wetReflect.ts)
-  if (wet + uDamp + rut > 0.01 && uEmissive < 0.5 && uCharacter < 0.5) {
-    float level = smoothstep(0.86, 0.97, n.y);
+  if (wet + uDamp + rut > 0.01 && floored) { // the rain has soaked the ground: all that stands under the sky is darker for it (round 34), a joint more, and what a puddle has drawn back from; under one, darker the deeper it lies
+    float flat0 = smoothstep(0.86, 0.97, n.y);
+    float joint = reliefK > 0.0 && relH >= 0.0 ? reliefK * fillShare(0.3, relH) : 0.0;
+    tex *= 1.0 - wet * (0.1 + 0.16 * n.y + ${PUDDLE.joints.toFixed(3)} * joint * flat0) - ${PUDDLE.damp.toFixed(3)} * wet * smoothstep(-0.8, 0.0, level) * flat0;
+    float deep = clamp(level - max(relief ? relH : 0.4, 0.0) * reliefK, 0.0, 1.0);
+    tex *= mix(vec3(1.0), mix(vec3(${PUDDLE.bed.shallow.toFixed(3)}), vec3(${PUDDLE.bed.deep.toFixed(3)}) * vec3(0.94, 1.0, 1.02), smoothstep(0.0, 0.9, deep)), pud);
     float pool = uDamp > 0.0 ? smoothstep(0.42, 0.68, vnoise(vWorld.xz * 0.31 + 3.0)) : 0.0;
-    shine = level * max(max(wet * (0.3 + 0.7 * pud), rut), uDamp * (0.35 + 0.65 * pool));
-    shine = max(shine, hollowWater);
+    shine = max(flat0 * max(wet * 0.3, uDamp * (0.35 + 0.65 * pool)), pud);
   }
   if (uEmissive < 0.5 && uCharacter < 0.5) { // rain's streaks down what stands upright, moss on its ledges (shaders/material.ts)
     vec4 grime = grimeOf(vWorld, n);
@@ -1109,32 +1141,31 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     col += spec * PLAYER_GLOSS * sheen.x * sheen.x * (1.0 - uEmissive) * mix(vec3(1.0), tex * vTint * 2.4, smoothstep(PLAYER_METAL, sheen.x));
   }
 #endif
-  if (pud > 0.01) { // a puddle throws back the lamps, the sky and the moon at a glancing look, and rings where the drops fall
-    vec3 v = normalize(cameraPosition - vWorld);
-    // 2026-12-23 (docs/WATER.md): its face is never quite still, and what the drops do to it bends what it throws back: the lantern lies in it as a broken gleam (it was a flat wash), and rings open in two sizes.
-    vec2 rip = 0.035 * vec2(sin(vWorld.x * 5.1 + vWorld.z * 2.3 + uTime * 2.1), sin(vWorld.z * 6.3 - vWorld.x * 1.7 - uTime * 1.7));
-    float ring = 0.0;
-    float falling = min(1.0, uWet * 3.0);
-    for (int k = 0; k < 2; k++) {
-      float size = k == 0 ? 1.6 : 3.1;
-      vec2 cell = floor(vWorld.xz * size + float(k) * 5.7);
-      float t = uTime * (k == 0 ? 0.8 : 1.3) + hash12(cell) * 3.0, beat = floor(t), age = fract(t); // a drop in a cell's turn, not in every turn, and each time elsewhere in it
-      vec2 to = vWorld.xz * size + float(k) * 5.7 - (cell + 0.2 + 0.6 * vec2(hash12(cell + beat * 7.3), hash12(cell + beat * 3.7 + 9.0)));
-      float d = length(to);
-      float wave = falling * step(0.4, hash12(cell * 1.7 + beat * 5.1)) * smoothstep(0.1, 0.0, abs(d - age * 0.5)) * (1.0 - age);
-      ring += wave * (k == 0 ? 1.0 : 0.6);
-      rip += to / max(d, 0.001) * wave * 0.35;
-    }
-    vec3 face = normalize(vec3(-rip.x, 1.0, -rip.y));
+#if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
+  if (pud > 0.01) { // a puddle: a dark mirror of the sky's haze, with the lamps, the lantern and the moon in it as they lie in any water (docs/WATER.md), all of it turned by what moves on its face
+    vec3 v = toEye;
+    float s2;
+    vec2 slope = vec2(0.0);
+    float foot = max(length(dpx.xz), length(dpy.xz));
+    if (sheet > 0.01) {
+      slope = puddleFace(vWorld.xz, foot, uRain * open, s2) + footRings(vWorld.xz); // (rings on one sheet only: soaked ground does not ring, 2026-12-11, nor a joint)
+      slope *= sheet;
+    } else s2 = PUDDLE_STILL;
+    vec3 face = normalize(vec3(-slope.x, 1.0, -slope.y));
     vec3 back = reflect(-v, face);
-    float mirror = (0.1 + 0.9 * pow(1.0 - max(dot(v, face), 0.0), 4.0)) * 0.6;
-    float toMoon = max(dot(back, uLightDir), 0.0);
-    float glint = pow(toMoon, 24.0) + 2.0 * pow(toMoon, 220.0);
-    col = mix(col, uFogColor * vec3(0.8, 0.9, 1.0) + uLightColor * glint * 1.5, mirror * pud);
-    float gleam = falloff > 0.0 ? pow(max(dot(back, toLamp / max(ld, 0.001)), 0.0), 70.0) : 0.0;
-    col += (lampsInWater(vWorld, back, 140.0) * 0.6 + uLanternColor * falloff * lanternVis * gleam * 1.6 + vec3(0.2, 0.22, 0.25) * ring) * pud;
-    col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
+    float mirror = PUDDLE_MIRROR.x + (1.0 - PUDDLE_MIRROR.x) * pow(1.0 - max(dot(v, face), 0.0), PUDDLE_MIRROR.y);
+    vec3 haze = mix(uFogColor * ${PUDDLE.haze.low[0].toFixed(3)} + uAmbient * ${PUDDLE.haze.low[1].toFixed(3)}, uFogColor * ${PUDDLE.haze.high[0].toFixed(3)} + uAmbient * ${PUDDLE.haze.high[1].toFixed(3)}, pow(clamp(abs(back.y), 0.0, 1.0), 0.45)) * PUDDLE_MIRROR.z;
+    col = mix(col, haze, mirror * pud);
+    vec3 low = (uFogColor * ${PUDDLE.haze.low[0].toFixed(3)} + uAmbient * ${PUDDLE.haze.low[1].toFixed(3)}) * PUDDLE_MIRROR.z;
+    col += low * ${PUDDLE.crest.sky.toFixed(3)} * max(dot(slope, v.xz), 0.0) * pud;
+    if (falloff > 0.0) col += uLanternColor * falloff * lanternVis * ${PUDDLE.crest.lantern.toFixed(3)} * max(-dot(slope, toLamp.xz) / max(ld, 0.01), 0.0) * pud;
+    float glit = glitter(v, face, uLightDir, s2) * moonVis;
+    col += heldGlitter(uLightColor * glit * PUDDLE_GLINT.x, PUDDLE_GLINT.z) * pud;
+    vec3 flames = lampsInWater(vWorld, v, face, s2);
+    if (falloff > 0.0) flames += uLanternColor * lanternVis * lampImage(v, face, toLamp, ld, s2);
+    col += keepWhole(vec3(0.0), heldGlitter(flames * PUDDLE_GLINT.y, PUDDLE_GLINT.w), 0.0) * pud;
   }
+#endif
 #ifdef PANES
   if (vPane > 1.5) col = keepWhole(vec3(0.0), shutPane(vPane, vPaneUv, vTint, uTime) * 1.4, character); // drawn curtains with a lamp beyond them, whose colour they keep as all does that a lamp lights, and nobody to be seen (render/shutPane.ts)
   else col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes

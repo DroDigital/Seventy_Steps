@@ -43,7 +43,8 @@ describe('the picture\'s finer light (round 113)', () => {
     expect(1 - 0.08 + LEAF_MARK).toBeGreaterThan(1.1); // and a leaf, wet or dry, as nothing but a leaf: neither the stone it grows on nor a flame (over 1.5)
     expect(1 + LEAF_MARK).toBeLessThan(1.5);
     expect(POST_FRAG).toContain('bool wet = !person && !burning && centre.a < 0.995'); // (`burning`: Ghatanothoa's lava, marked close beside it, shaders/stoneGaze.ts)
-    expect(POST_FRAG).toContain('wetReflect(p, contactNormal(uv, p), (1.0 - centre.a) / 0.08');
+    expect(POST_FRAG).toContain('float shine = (1.0 - centre.a) / 0.08');
+    expect(POST_FRAG).toContain('wetReflect(p, contactNormal(uv, p), shine, ');
     expect(LIGHTING.sheenMirror.strength).toBeLessThan(1);
   });
 

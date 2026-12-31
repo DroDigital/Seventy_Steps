@@ -12,12 +12,14 @@
 import * as THREE from 'three';
 import { createRng, type Rng } from '../core/rng';
 import type { GroundTexture, RegionDef } from '../data/regions';
+import { PUDDLE } from '../data/rainTuning';
 import { WORLD } from '../data/tuning';
 import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
 import { coastOf } from '../world/coast';
 import { trodden } from '../world/shutInAt';
-import { inDungeon, lieAt } from '../world/terrain';
+import { uprightAt } from '../world/puddles';
+import { inDungeon, lieAt, surface } from '../world/terrain';
 import { padDistance } from '../world/sitePads';
 import { chunkKey, walkableChunk } from '../world/worldMap';
 import { REGION_COVER } from '../data/coverKinds';
@@ -32,6 +34,9 @@ import { underAt } from './understory';
 
 type Rgb = readonly [number, number, number];
 export type Kind = 'tuft' | 'reed' | 'dry' | 'litter' | 'pebble' | 'nodule' | 'fern' | 'tallgrass' | 'flower' | 'mushroom' | 'bramble';
+
+/** What is low and soft enough for a puddle to stand over it (2026-12-31): a fern, a bramble and a reed stand out of one. */
+const LOW: ReadonlySet<Kind> = new Set<Kind>(['tuft', 'tallgrass', 'dry']);
 
 /** Pieces a chunk holds, by its ground, and what they are. */
 export const COVER: Readonly<Record<GroundTexture, { count: number; mix: readonly [Kind, number][] }>> = {
@@ -125,6 +130,11 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
   const own = region.id in REGION_COVER;
   const count = Math.round(cover.count * (climate?.cover ?? 1));
   const [past, coast] = [!walkableChunk(cx, cz), coastOf(region.id)]; // past the land's border
+  /** What was laid into `leaf` since `from`, at (x, z): on level land it goes under where a puddle stands, and says so by its sway's sign (shaders/puddle.ts `drowns`). */
+  const mayDrown = (from: number, x: number, z: number): void => {
+    if (leaf.sway.length === from || uprightAt(surface, x, z) < PUDDLE.steep[1]) return;
+    for (let i = from; i < leaf.sway.length; i++) leaf.sway[i] = -leaf.sway[i];
+  };
   for (let k = 0; k < count; k++) {
     if (k % SLICE === SLICE - 1) yield;
     const [x, z] = [(cx + rng()) * WORLD.chunk, (cz + rng()) * WORLD.chunk];
@@ -140,7 +150,9 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
       continue;
     }
     if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: the region's own litter in place of a share of the ground's (data/coverKinds.ts)
+    const from = leaf.sway.length;
     plantAt(kind, leaf, stone, rng, x, y, z, look);
+    if (LOW.has(kind)) mayDrown(from, x, z);
   }
   const under = createRng(chunkKey(cx, cz) * 6007 + 911); // round 116: the undergrowth on a stream of its own, so the cover's own draws are as they were
   for (let k = 0; k < (climate?.under ?? 0); k++) {
