@@ -15,7 +15,7 @@ const NONE = [0, 0, 0] as const;
 const FLESH = /^(core|crown|lobe\d+|rim\d+|knob\d+)$/;
 const LOW = /^(lobe|rim)\d+$/;
 const REARED = /^rope(7|8|9|10|11)_\d$/; // the five that stand up behind the whirl
-const LAID = /^rope[0-6]_\d$/; // and the seven that lie out over him
+const LIES = [[0.41, 0.91], [0.94, 0.34], [0.91, -0.42], [0.31, -0.95], [-0.55, -0.83], [-0.99, -0.13], [-0.43, 0.9]]; // and which way each of the seven goes that lie out over him and the floor: to his left, ahead
 
 const BULK = 0.32; // of a loll, what the bulk under it goes over with it
 
@@ -41,13 +41,13 @@ const whirls = (by: number, more: More = {}): MotionStroke => ({ side: 'own', ..
 /** Which way each of his mouths looks, degrees to his left from straight ahead. */
 const MOUTHS = [-33, 7, 46, 92, 138, 186, 234, 289];
 
-/** One of them comes open (or, less than nought, is shut): its lip up, its jaw down. */
+/** One of them comes open (or, less than nought, is shut): its lip up, and its jaw down by less, for he lies on that, and a dome stands close behind the one in front. */
 const gapes = (k: number, deg: number, more: More = {}): readonly MotionStroke[] => {
   const a = (MOUTHS[k] * Math.PI) / 180;
   const about = (by: number): Turn => [by * Math.cos(a), 0, -by * Math.sin(a)];
   return [
-    { side: 'own', ...more, bones: new RegExp(`^jaw_${k}$`), turn: about(deg) },
-    { side: 'own', ...more, bones: new RegExp(`^lip_${k}$`), turn: about(-0.7 * deg) },
+    { side: 'own', ...more, bones: new RegExp(`^jaw_${k}$`), turn: about(0.4 * deg) },
+    { side: 'own', ...more, bones: new RegExp(`^lip_${k}$`), turn: about(-deg) },
   ];
 };
 
@@ -95,9 +95,9 @@ const struck = (at: number, side: number, much: number): readonly MotionAdd[] =>
 
 /** He is cut in a mouth: it shuts upon what cut it, as on anything that comes into it, and chews. The two beside it open. */
 const bitten = (k: number): MotionWince => ({ at: new RegExp(`^mouth_${k}$`), over: 0.95, does: [
-  ...gapes(k, -24, { to: 0.4, hold: 0.45 }),
-  ...gapes(k, 26, { from: 0.32, beats: 3 }),
-  { bones: new RegExp(`^mouth_${k}$`), turn: NONE, size: [0.28, 0.28, 0.28], side: 'own', from: 0.04, to: 0.9, hold: 0.45 },
+  { bones: new RegExp(`^jaw_${k}$`), turn: [-22 * Math.cos((MOUTHS[k] * Math.PI) / 180), 0, 22 * Math.sin((MOUTHS[k] * Math.PI) / 180)], side: 'own', to: 0.4, hold: 0.45 },
+  ...gapes(k, 18, { from: 0.32, beats: 3 }),
+  { bones: new RegExp(`^mouth_${k}$`), turn: NONE, size: [0.16, 0.16, 0.16], side: 'own', from: 0.04, to: 0.9, hold: 0.45 },
   ...gapes((k + 1) % 8, 22, { from: 0.14, to: 0.9, hold: 0.2 }),
   ...gapes((k + 7) % 8, 22, { from: 0.22, to: 0.98, hold: 0.2 }),
   ...lolls([9, 0, 0], { toward: true, from: 0.03, to: 0.85, hold: 0.35 }), // (and what is heaped on him sinks down over it)
@@ -199,12 +199,12 @@ export const MOTION: Motion = {
     guard: 0, pain: 0, give: 2, draws: 1.5, slow: 0.62,
     knock: { far: 0.012, hz: 0.9, damp: 0.4, tilt: 5 },
     dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.05, girth: 0.16, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
-    shy: [{ bones: /^rope\d+_\d$/, deg: 12, reach: 0.4 }, { bones: /^mouth_\d$/, deg: 26, reach: 0.4, after: 'place' }],
+    shy: [{ bones: REARED, deg: 12, reach: 0.4 }, { bones: /^rope[0-6]_\d$/, deg: 9, reach: 0.4 }, { bones: /^mouth_\d$/, deg: 10, reach: 0.4, after: 'place' }],
     own: [
       { at: /^rim$/, over: 1, does: [ // "gnaws hungrily": something touched him at the edge, and in his sleep he feels for it with every mouth he has, as a suckling does, the near ones turned to the place (`shy`). That lap of him is drawn in, and all that is heaped on him pours down over the place
         { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', to: 0.7, hold: 0.35 },
         { bones: /^lobe\d+$/, turn: NONE, size: [0.26, -0.16, 0.26], side: 'struck', from: 0.06, hold: 0.35 },
-        ...MOUTHS.flatMap((_, k) => [...gapes(k, 30, { from: 0.03 * (k % 3), to: 0.94, hold: 0.45 }), ...gapes(k, 14, { from: 0.2, to: 0.9, beats: 3 })]),
+        ...MOUTHS.flatMap((_, k) => [...gapes(k, 24, { from: 0.03 * (k % 3), to: 0.94, hold: 0.45 }), ...gapes(k, 12, { from: 0.2, to: 0.9, beats: 3 })]),
         ...lolls([15, 0, 0], { toward: true, hold: 0.35 }),
       ] },
       { at: /^root$/, over: 0.95, does: [ // the lobes of that side are heaved up and boil over
@@ -224,7 +224,7 @@ export const MOTION: Motion = {
       ] },
       { at: /^ropes$/, over: 1, does: [ // the others lash about for it, and nowhere near
         { bones: REARED, turn: [3, 0, 9], beats: 1.5, side: 'pair', late: 0.03 },
-        { bones: LAID, turn: [-5, 5, 0], side: 'far', from: 0.1, hold: 0.2, late: 0.02 },
+        ...LIES.map(([x, z], k): MotionStroke => ({ bones: new RegExp(`^rope${k}_\\d$`), turn: [-5 * z, 0, -5 * Math.abs(x)], side: 'far', from: 0.1, hold: 0.2, late: 0.02 })),
         ...lolls([0, 0, 7], { side: 'struck', to: 0.8, hold: 0.3 }),
       ] },
       ...MOUTHS.map((_, k) => bitten(k)),

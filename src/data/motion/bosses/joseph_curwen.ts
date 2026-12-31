@@ -92,15 +92,13 @@ export const MOTION: Motion = {
       { bones: TRUNK, turn: [-4, 0, 0], side: 'own' },
       { bones: HEAD, turn: [3, 0, 0], side: 'own' },
     ] }],
-    speak: [{ from: 0, to: 64, round: true, does: [ // the forefinger is held up before you, each word is told off with it, and his head goes down on the word
+    speak: [{ from: 0, to: 64, round: true, does: [ // each word is told off with the forefinger, as loud as it is said, and his head goes down on it
       { bones: HEAD, turn: [3.4, 0, 0], side: 'own', beats: 1 },
       { bones: HEAD, turn: [0, 3.5, 2.4], side: 'own', beats: 1, from: 0.3, to: 1.3 },
       { bones: TRUNK, turn: [1.8, 0, 0], side: 'own', beats: 1, from: -0.06, to: 0.94 },
-      { bones: ARMR, turn: [-30, 12, 8], side: 'own' },
-      { bones: ARMR, turn: [5, 0, 0], side: 'own', beats: 1, from: 0.03, to: 1.03 },
-      { bones: FORER, turn: [-34, -16, -14], side: 'own' },
-      { bones: FORER, turn: [12, 0, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
-      { bones: HANDR, turn: [9, 0, 0], side: 'own', beats: 2, from: 0.16, to: 1.16 },
+      { bones: ARMR, turn: [-27, -8, 4], side: 'own' },
+      { bones: FORER, turn: [-24, -13, -12], side: 'own' },
+      { bones: FORER, turn: [5, 0, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
     ] }],
     arrive: [
       { from: 0, to: 150, does: freed(0.84) },
@@ -163,7 +161,7 @@ export const MOTION: Motion = {
         ],
       },
     ],
-    stagger: [{ // put out of his stoop and back on his heels, his right hand up before him; it is the wig he sees to, and then you
+    stagger: [{ // put out of his stoop and back on his heels, his right hand up before him; and the left is out of the waistcoat at last, and has to look for its place again
       from: 1, to: 34,
       does: [
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.022, -0.035], side: 'own', to: 0.95, hold: 0.25 },
@@ -210,7 +208,15 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [4, 0, 4], side: 'own', hold: 0.4 },
         ],
       },
-      { from: 52, to: 89, does: [{ bones: TRUNK, turn: [-3, 3, 0], side: 'own', hold: 0.3 }, { bones: HEAD, turn: [-4, 0, -4], side: 'own', from: 0.08, hold: 0.35 }, { bones: ARMR, turn: [7, 0, 0], side: 'own', to: 0.8 }, { bones: ARML, turn: [12, 0, 0], side: 'own', from: 0.12, to: 0.9 }] },
+      { // and he draws himself up to see it go
+        from: 52, to: 89,
+        does: [
+          { bones: TRUNK, turn: [-3, 3, 0], side: 'own', hold: 0.3 },
+          { bones: HEAD, turn: [-4, 0, -4], side: 'own', from: 0.08, hold: 0.35 },
+          { bones: ARMR, turn: [7, 0, 0], side: 'own', to: 0.8 },
+          { bones: ARML, turn: [12, 0, 0], side: 'own', from: 0.12, to: 0.9 },
+        ],
+      },
     ],
     curwen_salts: [
       kept(66),
@@ -243,6 +249,35 @@ export const MOTION: Motion = {
       { bones: ARML, turn: [-8, 0, 20], side: 'own', from: 0.1, hold: 0.4 },
       { bones: FOREL, turn: [-20, 0, 0], side: 'own', from: 0.16, hold: 0.4 },
     ] }],
+    curwen_fan: [{ from: 6, to: 42, does: [ // the one hand is kept back for the second fan, and will not wait: its forefinger goes over the sign by itself while his eyes are on the other
+      { bones: FOREL, turn: [9, 0, 8], side: 'own', beats: 2, from: 0.1, to: 0.98 },
+      { bones: HANDL, turn: [0, 10, 14], side: 'own', beats: 3, from: 0.12, to: 0.98 },
+      { bones: ARML, turn: [0, 0, 7], side: 'own', beats: 1, from: 0.06, to: 0.96 },
+      { bones: HIPS, turn: [0, 0, 0], move: [0.016, -0.008, 0], side: 'own', hold: 0.4 },
+      { bones: HEAD, turn: [2, -4, -5], side: 'own', from: 0.04, hold: 0.45 },
+    ] }],
+    curwen_scythe: [
+      { // the shaft is broken over his breast as a man breaks a stick: he bows to it, it resists, and it goes
+        from: 6, to: 44,
+        does: [
+          { bones: TRUNK, turn: [6, 0, 0], side: 'own', to: 0.82, hold: 0.45 },
+          { bones: HEAD, turn: [6, 0, 5], side: 'own', from: 0.04, to: 0.84, hold: 0.4 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, 0], side: 'own', to: 0.84, hold: 0.4 },
+          { bones: COLLAR, turn: [0, -6, 8], side: 'pair', to: 0.8, hold: 0.4 },
+          { bones: FORE, turn: [0, 0, 7], side: 'pair', beats: 4, from: 0.14, to: 0.74 },
+        ],
+      },
+      { // and the two ends of it are let fall, the one and then the other
+        from: 96, to: 134,
+        does: [
+          { bones: TRUNK, turn: [5, -3, 0], side: 'own', to: 0.75, hold: 0.3 },
+          { bones: HEAD, turn: [6, 0, -4], side: 'own', from: 0.05, to: 0.7, hold: 0.3 },
+          { bones: HEAD, turn: [-5, 0, 0], side: 'own', from: 0.6, hold: 0.3 },
+          { bones: ARML, turn: [14, 0, 0], side: 'own', to: 0.6, hold: 0.2 },
+          { bones: ARMR, turn: [14, 0, 0], side: 'own', from: 0.25, to: 0.85, hold: 0.2 },
+        ],
+      },
+    ],
     curwen_pyre: [{ from: 44, to: 92, does: [ // it is held down there with both forefingers, first the one side of it and then the other
       { bones: ARMR, turn: [-9, 0, 0], side: 'own', beats: 1.5, to: 0.9 },
       { bones: ARML, turn: [9, 0, 0], side: 'own', beats: 1.5, from: 0.05, to: 0.95 },
@@ -271,11 +306,11 @@ export const MOTION: Motion = {
     give: 1.05, pain: 1.15, looks: 0.5, clip: 0.6, slow: 1.05, knock: { far: 0.055, hz: 1.35, damp: 0.8, tilt: 3 },
     own: [
       cries(9, 0.6),
-      { // the brow with the pit in it: his face is turned from you while he feels for the blood, and brought back by the eyes alone
+      { // the brow with the pit in it: he is bowed under his own hand while he feels for the blood, and it is his eyes that come up from under it
         at: /^head$/, over: 1.7,
         does: [
-          { bones: HEAD, turn: [4, -9, 6], from: 0.03, to: 0.7, hold: 0.4 },
-          { bones: TRUNK, turn: [2, -6, 3], from: 0.04, to: 0.75, hold: 0.35 },
+          { bones: HEAD, turn: [4, 6, -2], from: 0.03, to: 0.7, hold: 0.4 },
+          { bones: TRUNK, turn: [4, 4, -2], from: 0.04, to: 0.75, hold: 0.35 },
           { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.012, -0.02], to: 0.75, hold: 0.35 },
           { bones: HEAD, turn: [-6, 0, -3], from: 0.6, to: 1, hold: 0.35 },
         ],
@@ -327,15 +362,27 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [-7, 0, 0], from: 0.55, to: 1, hold: 0.3 },
         ],
       },
-      { // the hand that draws the signs is the one thing he fears for: snatched back, held up before his eyes, and the forefinger tried
-        at: /^hand[LR]$/, over: 1.9,
+      { // the hand that draws the signs is the one thing he fears for: snatched in to him, then held up before his eyes, and the forefinger tried
+        at: /^handR$/, over: 2.1,
         does: [
-          { bones: ARM, turn: [-44, 0, 8], from: 0.05, to: 0.9, hold: 0.5 },
-          { bones: FORE, turn: [-52, 0, 0], from: 0.03, to: 0.92, hold: 0.52 },
-          { bones: HAND, turn: [20, 0, 0], beats: 2, from: 0.02, to: 0.4 },
-          { bones: /^f1[LR]$/, turn: [30, 0, 0], beats: 3, from: 0.38, to: 0.9 },
-          { bones: TRUNK, turn: [-3, 6, 0], from: 0.02, to: 0.85, hold: 0.4 },
-          { bones: HEAD, turn: [3, 6, -7], from: 0.12, to: 0.88, hold: 0.5 },
+          { bones: ARM, turn: [-48, 0, -8], from: 0.05, to: 0.96, hold: 0.56 },
+          { bones: FORE, turn: [-34, -12, -24], from: 0.03, to: 0.97, hold: 0.58 },
+          { bones: HAND, turn: [-10, -14, -12], from: 0.05, to: 0.96, hold: 0.56 },
+          { bones: /^f1R$/, turn: [34, 0, 0], side: 'own', beats: 3, from: 0.42, to: 0.92 },
+          { bones: FORE, turn: [9, 0, 9], side: 'far', from: 0.1, to: 0.96, hold: 0.5 },
+          { bones: TRUNK, turn: [-3, 5, 0], from: 0.02, to: 0.85, hold: 0.4 },
+          { bones: HEAD, turn: [4, 4, -5], from: 0.12, to: 0.93, hold: 0.55 },
+        ],
+      },
+      { // the other is only a hand to him: it is shaken once, looked at on both its sides, and put back where it was
+        at: /^handL$/, over: 1.8,
+        does: [
+          { bones: ARM, turn: [-32, 2, -6], from: 0.04, to: 0.8, hold: 0.45 },
+          { bones: FORE, turn: [8, -8, -8], from: 0.03, to: 0.82, hold: 0.45 },
+          { bones: HAND, turn: [22, 0, 0], beats: 2, from: 0.02, to: 0.36 },
+          { bones: HAND, turn: [0, 0, 46], beats: 1, from: 0.34, to: 0.84 },
+          { bones: TRUNK, turn: [-2, 5, 3], from: 0.02, to: 0.75, hold: 0.4 },
+          { bones: HEAD, turn: [2, -3, 5], from: 0.12, to: 0.8, hold: 0.45 },
         ],
       },
       { // the thigh: that knee goes nearly to the floor, and he comes up off it by his hand
@@ -351,9 +398,9 @@ export const MOTION: Motion = {
         at: /^shin[LR]$/, over: 1.4,
         does: [
           { bones: HIPS, turn: [0, 0, 0], move: [-0.035, 0.004, -0.045], to: 0.88, hold: 0.35 },
-          { bones: TRUNK, turn: [-3, 0, 7], from: 0.03, to: 0.88, hold: 0.35 },
+          { bones: TRUNK, turn: [-7, 0, 3], from: 0.03, to: 0.88, hold: 0.35 },
           { bones: HEAD, turn: [10, 6, 0], from: 0.05, to: 0.7, hold: 0.4 },
-          { bones: ARM, turn: [-10, 0, 17], side: 'pair', from: 0.04, to: 0.85, hold: 0.3 },
+          { bones: ARM, turn: [-8, 0, 3], side: 'pair', from: 0.04, to: 0.85, hold: 0.3 },
           { bones: HEAD, turn: [-5, 0, 0], from: 0.6, to: 1 },
         ],
       },
@@ -368,6 +415,12 @@ export const MOTION: Motion = {
       },
     ],
   },
+  later: [{ // The third time he is in earnest: the face is as it was, and it is the breath and the eyes that say what it costs him.
+    from: 2,
+    breath: { every: 3.1, chest: 4.4, shoulders: 4.6, belly: 0.9, winded: 0.9 },
+    shift: { every: [2.2, 4.6], over: 1.1, far: 0.03, list: 4.4, turn: 4.4 },
+    gaze: { chest: 0.24, yaw: 60, up: 36, down: 34, hz: 2.3 },
+  }],
   habits: [ // The forefinger goes over a sign, low down, as another man would hum. His neckcloth is set to rights. He looks you over from a little further off. And something answers under the floor, and he hearkens to it.
     {
       every: [4, 8], over: 3,

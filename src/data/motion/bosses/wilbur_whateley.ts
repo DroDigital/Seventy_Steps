@@ -309,7 +309,7 @@ export const MOTION: Motion = {
         { bones: FORE_R, turn: [0, 20, 10], side: 'own', beats: 1.5, from: 0.2 },
         { bones: HAND_R, turn: [-30, 0, 0], side: 'own', from: 0.1, hold: 0.45 },
       ] },
-      { from: 50, to: 90, does: [{ bones: JAW, turn: [8, 0, 0], beats: 4 }, { bones: HEAD, turn: [0, 5, 8], side: 'own', hold: 0.4 }] }, // he goes on with it under his breath
+      { from: 50, to: 87, does: [{ bones: JAW, turn: [8, 0, 0], beats: 4 }, { bones: HEAD, turn: [0, 5, 8], side: 'own', hold: 0.4 }] }, // he goes on with it under his breath
     ],
     wilbur_hands: [
       { from: 50, to: 90, does: [ // nothing in them: he looks, and wrings them on it, and then he looks at you
@@ -368,8 +368,8 @@ export const MOTION: Motion = {
           { bones: SPINE, turn: [7, -11, 0], side: 'own', from: 0.08, to: 0.92, hold: 0.55 },
           { bones: CHEST, turn: [4, -13, 0], side: 'own', from: 0.08, to: 0.92, hold: 0.55 },
           { bones: HEAD, turn: [2, 20, 0], side: 'own', from: 0.16, hold: 0.55 },
-          { bones: ARM_L, turn: [-14, 0, 0], side: 'own', from: 0.08, to: 0.94, hold: 0.55 },
-          { bones: FORE_L, turn: [-34, -34, 0], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
+          { bones: ARM_L, turn: [6, -30, -8], side: 'own', from: 0.08, to: 0.94, hold: 0.55 },
+          { bones: FORE_L, turn: [-40, -80, 0], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
           { bones: COLLAR, turn: [0, 0, 9], side: 'pair', from: 0.1, to: 0.9, hold: 0.5 },
         ],
       },
@@ -378,8 +378,8 @@ export const MOTION: Motion = {
         does: [
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.055, -0.035], from: 0.02, to: 0.92, hold: 0.45 },
           { bones: SPINE, turn: [11, 0, 0], along: true, from: 0.03, to: 0.9, hold: 0.45 },
-          { bones: ARM_L, turn: [-8, 0, 0], side: 'own', from: 0.05, to: 0.92, hold: 0.5 },
-          { bones: FORE_L, turn: [-26, -26, 0], side: 'own', from: 0.07, to: 0.92, hold: 0.5 },
+          { bones: ARM_L, turn: [-8, -14, -10], side: 'own', from: 0.05, to: 0.92, hold: 0.5 },
+          { bones: FORE_L, turn: [-52, -66, 0], side: 'own', from: 0.07, to: 0.92, hold: 0.5 },
           { bones: HIPS, turn: [0, 4, 3], beats: 4, from: 0.25 },
           { bones: SPINE, turn: [0, -5, 4], beats: 4, from: 0.28 },
           { bones: HEAD, turn: [-10, 0, 0], from: 0.5, hold: 0.3 },

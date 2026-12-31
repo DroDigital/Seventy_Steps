@@ -26,8 +26,8 @@ const OWN: readonly MotionWince[] = [
   { // both long hands are up before his face, the claws spread, and he glares out between them
     at: /^head$/, not: JAW, over: 1.35,
     does: [
-      { bones: ARM, turn: [-30, 0, -8], side: 'pair', to: 0.9, hold: 0.45 },
-      { bones: FORE, turn: [-46, 0, 0], side: 'pair', from: 0.04, to: 0.95, hold: 0.45 },
+      { bones: ARM, turn: [-32, 0, -4], side: 'pair', to: 0.9, hold: 0.45 },
+      { bones: FORE, turn: [-92, -22, 0], side: 'pair', from: 0.04, to: 0.95, hold: 0.45 },
       ...claws(-16, { side: 'pair', from: 0.1, to: 0.95, hold: 0.4 }),
       { bones: TRUNK, turn: [5, -5, 5], from: 0.03, to: 0.85, hold: 0.4 },
       { bones: HEAD, turn: [-9, 9, -8], from: 0.42, to: 1, hold: 0.35 },
@@ -57,11 +57,13 @@ const OWN: readonly MotionWince[] = [
   { // "he drew from his tunic a phial": they are there, and he shuts himself up round them, both arms over his breast, one shoulder to you
     at: /^chest$/, over: 1.5,
     does: [
-      { bones: COLLAR, turn: [0, -13, 13], side: 'pair', hold: 0.45 },
-      { bones: ARM, turn: [-10, 0, 0], side: 'far', hold: 0.45 },
-      { bones: FORE, turn: [-46, 24, 0], side: 'far', from: 0.04, hold: 0.45 },
-      { bones: TRUNK, turn: [7, -12, 0], from: 0.03, hold: 0.45 },
-      { bones: HEAD, turn: [-3, 11, -6], from: 0.08, hold: 0.45 },
+      { bones: COLLAR, turn: [0, -13, 8], side: 'pair', hold: 0.45 },
+      { bones: ARM, turn: [-8, 0, -22], side: 'far', hold: 0.45 },
+      { bones: FORE, turn: [-70, -44, 0], side: 'far', from: 0.04, hold: 0.45 },
+      { bones: TRUNK, turn: [11, 0, 0], along: true, from: 0.03, hold: 0.45 },
+      { bones: TRUNK, turn: [0, -13, 0], from: 0.05, hold: 0.45 },
+      { bones: HEAD, turn: [4, 0, 0], along: true, from: 0.06, hold: 0.45 },
+      { bones: HEAD, turn: [-8, 11, -6], from: 0.08, hold: 0.45 },
       { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.025], along: true, to: 0.9, hold: 0.4 },
     ],
   },
@@ -96,8 +98,8 @@ const OWN: readonly MotionWince[] = [
   { // "long, claw-like, and gnarled": it is held up before his eyes, the fingers shaking, to see what is left of it
     at: /^hand[LR]$/, over: 1.6,
     does: [
-      { bones: ARM, turn: [-30, 0, 5], from: 0.03, to: 0.92, hold: 0.45 },
-      { bones: FORE, turn: [-52, 0, 0], from: 0.05, to: 0.94, hold: 0.5 },
+      { bones: ARM, turn: [-40, 0, 5], from: 0.03, to: 0.92, hold: 0.45 },
+      { bones: FORE, turn: [-84, -14, 0], from: 0.05, to: 0.94, hold: 0.5 },
       { bones: HAND, turn: [15, 0, 9], beats: 5, from: 0.16, to: 0.9 },
       ...claws(20, { from: 0.2, to: 0.96, hold: 0.4 }),
       { bones: TRUNK, turn: [-4, 6, 0], to: 0.9, hold: 0.4 },
@@ -323,7 +325,7 @@ export const MOTION: Motion = {
       { // he sways to what he chants
         from: 66, to: 176,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0.013, 0, 0], side: 'own', beats: 2 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.008, 0, 0], side: 'own', beats: 2 },
           { bones: TRUNK, turn: [2, 5, 6], side: 'own', beats: 2, from: 0.03 },
           { bones: HEAD, turn: [3, 0, 7], side: 'own', beats: 2, from: 0.07 },
           { bones: /^foreL$/, turn: [-22, 0, 0], side: 'own', from: 0.1, to: 0.9, hold: 0.5 },
@@ -334,7 +336,7 @@ export const MOTION: Motion = {
         does: [
           { bones: TRUNK, turn: [7, 0, 0], side: 'own', from: 0.1, to: 0.95, hold: 0.5 },
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, 0.022], side: 'own', from: 0.08, to: 0.95, hold: 0.5 },
-          { bones: HIPS, turn: [0, 0, 0], move: [0.012, 0, 0], side: 'own', beats: 1.5 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.007, 0, 0], side: 'own', beats: 1.5 },
           { bones: HEAD, turn: [0, 7, 13], side: 'own', beats: 1.5, from: 0.05 },
           { bones: /^handR$/, turn: [0, 0, 26], side: 'own', beats: 2.5, from: 0.1, to: 0.9 },
           { bones: /^foreR$/, turn: [6, 6, 0], side: 'own', beats: 1.5, from: 0.05, to: 0.95 },
@@ -348,8 +350,8 @@ export const MOTION: Motion = {
       { // the fire has him: he writhes round it
         from: 6, to: 44,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0.026, -0.012, 0], side: 'own', beats: 2 },
-          { bones: TRUNK, turn: [4, 11, 8], side: 'own', beats: 2, from: 0.02 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.014, -0.008, 0], side: 'own', beats: 2 },
+          { bones: TRUNK, turn: [4, 12, 10], side: 'own', beats: 2, from: 0.02 },
           { bones: HEAD, turn: [0, 13, 8], side: 'own', beats: 2.5, from: 0.05 },
           { bones: /^foreL$/, turn: [15, 0, 0], side: 'own', beats: 4, from: 0.05 },
         ],

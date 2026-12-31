@@ -238,13 +238,14 @@ export const MOTION: Motion = {
         { bones: TRUNK, turn: [6, 0, 0], from: 0.46, hold: 0.35 },
         { bones: BOWL, turn: [24, 0, 0], side: 'own', to: 0.66, hold: 0.5 }, // (she has no hand to spare for it)
         { bones: BOWL_FORE, turn: [34, 0, 0], side: 'own', to: 0.66, hold: 0.5 },
-        { bones: KNIFE, turn: [30, 0, -8], side: 'own', to: 0.62, hold: 0.45 },
+        { bones: KNIFE, turn: [46, 0, -6], side: 'own', to: 0.6, hold: 0.4 },
       ] },
       { at: /^chest$/, over: 1.15, does: [ // caved in about it with the bowl hugged there; and then she has her face out at you, grinning over the knife
         { bones: BOWL, turn: [-20, 0, 0], along: true, side: 'own', to: 0.9 }, // (from behind it flies out)
         { bones: BOWL_FORE, turn: [-60, 0, 0], along: true, side: 'own', from: 0.03, to: 0.92 },
-        { bones: BOWL, turn: [0, -16, -6], along: true, side: 'own', to: 0.66 }, // (and is out from before her again before it comes down past her skirts)
-        { bones: BOWL_FORE, turn: [0, -34, 0], along: true, side: 'own', from: 0.03, to: 0.68 },
+        { bones: BOWL, turn: [0, -16, -6], along: true, side: 'own', to: 0.54 }, // (and is out from before her again before it comes down past her skirts)
+        { bones: BOWL_FORE, turn: [0, -34, 0], along: true, side: 'own', from: 0.03, to: 0.56 },
+        { bones: BOWL, turn: [-10, 0, 16], side: 'own', from: 0.45, to: 0.97, hold: 0.25 },
         { bones: COLLAR, turn: [0, 0, 12], side: 'pair', to: 0.7, hold: 0.4 },
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.03, -0.02], along: true, to: 0.62 },
         { bones: TRUNK, turn: [5, 0, 0], along: true, to: 0.6 },
@@ -285,7 +286,7 @@ export const MOTION: Motion = {
       { at: /^(hand[LR]|knife|bowl)$/, over: 1.15, does: [ // all but struck out of her claw: she flings that hand up out of your reach, wrings it there, and hisses at it
         { bones: /^arm[LR]$/, turn: [-50, 0, 34], hold: 0.45 },
         { bones: FORE, turn: [-46, 0, 0], from: 0.04, hold: 0.45 },
-        { bones: /^hand[LR]$/, turn: [0, 50, 0], hold: 0.45 }, // (what is in it is kept from her own face)
+        { bones: KNIFE_HAND, turn: [0, 50, 0], hold: 0.45 }, // (the point of it is kept from her own face)
         { bones: /^hand[LR]$/, turn: [18, 0, 0], beats: 3.5, from: 0.1, to: 0.9 },
         { bones: TRUNK, turn: [-6, -8, -9], hold: 0.4 },
         { bones: HEAD, turn: [-7, 13, 9], from: 0.06, hold: 0.4 },

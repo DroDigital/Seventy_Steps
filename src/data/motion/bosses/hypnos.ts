@@ -339,9 +339,9 @@ export const MOTION: Motion = {
           does: [
             goes(-0.012, -0.055, -0.02, { to: 0.85, hold: 0.4 }),
             { bones: TRUNK, turn: [9, 0, 4], to: 0.82, hold: 0.4 },
-            { bones: HEAD, turn: [9, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
-            { bones: ARM, turn: [-74, 0, -12], side: 'far', from: 0.04, to: 0.86, hold: 0.45 },
-            { bones: FORE, turn: [-48, 0, 0], side: 'far', from: 0.06, to: 0.86, hold: 0.45 },
+            { bones: HEAD, turn: [6, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
+            { bones: ARM, turn: [-72, 0, 10], side: 'far', from: 0.04, to: 0.86, hold: 0.45 },
+            { bones: FORE, turn: [-6, 0, 0], side: 'far', from: 0.06, to: 0.86, hold: 0.45 },
           ],
         },
         { // he clutches at the flowers with both hands, and wrings his head from side to side in them
@@ -369,20 +369,23 @@ export const MOTION: Motion = {
         { // the shoulder is wrenched away, and he is half turned to run
           at: /^arm[LR]$/, over: 1.6,
           does: [
-            { bones: HIPS, turn: [0, 8, 0], move: [-0.02, -0.02, -0.02], to: 0.85, hold: 0.4 },
-            { bones: TRUNK, turn: [3, 11, -5], from: 0.02, to: 0.86, hold: 0.4 },
+            { bones: HIPS, turn: [0, 12, 0], move: [-0.03, -0.03, -0.03], to: 0.85, hold: 0.4 },
+            { bones: TRUNK, turn: [0, 14, -7], from: 0.02, to: 0.86, hold: 0.4 },
+            { bones: HEAD, turn: [-4, -15, 0], from: 0.05, to: 0.7, hold: 0.45 }, // (and looks back at you over it)
             { bones: COLLAR, turn: [0, 10, 14], to: 0.8, hold: 0.45 },
             { bones: ARM, turn: [18, 0, -8], from: 0.03, to: 0.8, hold: 0.4 },
           ],
         },
-        { // it is brought up before his eyes, and he sees how old the hand is
+        { // he sinks, and brings it up before his eyes, and sees how old the hand is
           at: /^fore[LR]$/, over: 1.9,
           does: [
-            { bones: ARM, turn: [-56, 0, 4], from: 0.03, to: 0.76, hold: 0.5 },
-            { bones: FORE, turn: [-52, -8, 0], from: 0.05, to: 0.78, hold: 0.5 },
-            { bones: HAND, turn: [0, 26, 0], beats: 3, from: 0.12, to: 0.8 },
-            { bones: HEAD, turn: [7, 6, -4], from: 0.06, to: 0.62, hold: 0.5 },
-            { bones: TRUNK, turn: [-4, 3, 0], to: 0.7, hold: 0.4 },
+            { bones: ARM, turn: [-50, 0, 6], from: 0.03, to: 0.6, hold: 0.5 },
+            { bones: FORE, turn: [-6, 0, 0], from: 0.05, to: 0.62, hold: 0.5 },
+            { bones: HAND, turn: [0, 26, 0], beats: 2.5, from: 0.1, to: 0.64 },
+            { bones: HEAD, turn: [9, 4, -5], from: 0.05, to: 0.62, hold: 0.5 },
+            { bones: TRUNK, turn: [1, 3, 0], to: 0.62, hold: 0.45 },
+            { bones: COLLAR, turn: [0, 0, 8], side: 'pair', from: 0.02, to: 0.62, hold: 0.45 },
+            goes(0, -0.04, -0.012, { to: 0.62, hold: 0.45 }),
           ],
         },
         { // snatched in and wrung

@@ -87,7 +87,7 @@ export const MOTION: Motion = {
       ] },
       { from: 114, to: 156, does: quakes(10, { beats: 3 }) }, // (they have all stamped)
     ],
-    othergods_smite_2: [{ from: 46, to: 84, does: [...quakes(10, { to: 0.8 }), ...trunk([0, 20, 42], { side: 'own', beats: 1, from: 0.1 })] }], // (over the paw it leans on it wags, once, to the one side and the other)
+    othergods_smite_2: [{ from: 46, to: 82, does: [...quakes(10, { to: 0.8 }), ...trunk([0, 20, 42], { side: 'own', beats: 1, from: 0.1 })] }], // (over the paw it leans on it wags, once, to the one side and the other)
     othergods_fall: [{ from: 152, to: 214, does: [ // sat down on its rump, and up again as if that were a step like another: an arm is still in the air when the rest stands
       ...quakes(13, { to: 0.7, beats: 3 }),
       ...arm('R', [0, 0, -60], [0, 0, 44], { side: 'own', from: 0.12, hold: 0.45 }),
