@@ -82,4 +82,4 @@ once; a puddle that takes the lamplight whole and lies there white.
 - The same views before and after, three rounds at the least, and rows of frames for what moves.
 - Tests: no mirror, wave or ring in a joint away from a puddle; a drowned floor level to the eye; none where the ground drinks or slopes; the TypeScript agrees
   with the shader; the drops stop at a roof.
-- The cost of a frame against the game before, on the same views.
+- The cost of a frame against the game before, on the same views (2026-12-31): the median of 16 frames, each build alone, drawn in software on four processor cores (so slow, and no word on a real graphics card). In rain: Arkham's street 1777 to 1796 ms, R'lyeh's court 1656 to 1687 ms, a field at Dunwich 1727 to 1589 ms. In clear weather: Arkham's street 1795 to 1717 ms, R'lyeh's court 1692 to 1711 ms, a field at Dunwich 1617 to 1544 ms. The spread between frames of one view is wider than any of these differences: no cost could be measured here. A thunderstorm's rain is three draws, some 12,000 small quads; the map of what keeps it off is drawn again every two metres walked, and every 40 frames.
