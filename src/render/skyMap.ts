@@ -5,15 +5,16 @@
  * what is solid stands in every cell of the map, how high the leaves, and where the ground lies. From that each cell looks along twelve ways for
  * the horizon (Snyder and Nowrouzezahrai, "Fast Soft Self-Shadowing on Dynamic Height Fields", 2008, whose ground this treads more simply), once at the foot of
  * things and once six metres up. It is made again as one walks, not each frame. Beside it, each frame, the clouds: made as the sky's are
- * (shaders/clouds.ts), and asked from every place of the land how much of the moon they let through. They are of a size and a wind of their own:
- * the sky's are banks half a mile wide, and one of them took the moon from a whole town for minutes. Render only.
+ * (shaders/clouds.ts), and asked from every place of the land how much of the moon they let through: the same clouds that one sees go before her (2026-12-31:
+ * they were smaller and quicker than those, so that the moon stood hidden over a street full of her shadows). Render only.
  */
 
 import * as THREE from 'three';
-import { CLOUD_SHADE, SKY_REACH } from '../data/moonlight';
+import { CLOUD_SHADE, MOON_VEIL, SKY_REACH } from '../data/moonlight';
 import { LAND_CASTER } from './landCaster';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { mistNoise } from './mistNoise';
+import { keepsOf, MOON_OUT } from './moonOut';
 import { ROOF_MAP } from './roofMap';
 import { BILLOWS_GLSL } from './shaders/clouds';
 import { worldUniforms } from './worldMaterial';
@@ -21,8 +22,8 @@ import { worldUniforms } from './worldMaterial';
 const f = (n: number): string => n.toFixed(5);
 const CASTER = 1; // (moonShadow.ts's own, which this may not ask for: it asks for the map)
 
-/** The sky's own part of it, as the sky is drawn this frame (render/overcast.ts): its clouds' cover, whether it has a moon, and how far a ceiling of cloud has closed, which dims all alike and leaves no shadow of its own. */
-export const CLOUDS_NOW = { cover: 0, moon: false, over: 0 };
+/** The sky's own part of it, as the sky is drawn this frame (render/overcast.ts): the cover of its clouds before the moon, whether it has a moon, how shut a ceiling of cloud is there, and the sky's own time, which the clouds go by. */
+export const CLOUDS_NOW = { cover: 0, moon: false, over: 0, time: 0 };
 
 const nothing = new THREE.DataTexture(new Uint8Array([255, 255, 0, 0]), 1, 1);
 nothing.needsUpdate = true;
@@ -126,18 +127,14 @@ varying vec2 vAt;
 uniform float uTime;
 uniform vec3 uToMoon;
 uniform vec4 uAt; // where this map begins (x, z), its span in metres
-uniform float uCover;
+uniform vec2 uCover; // the clouds' cover before the moon, and how shut a ceiling is there
+uniform vec3 uHere; // what is left of her light, of the sky's and of the mist's where one stands: the lights themselves are so much less already (render/overcast.ts)
 ${BILLOWS_GLSL}
 void main() {
-  vec2 from = (vAt * uAt.z + uAt.xy) * ${f(CLOUD_SHADE.closer)} + uTime * vec2(${f(CLOUD_SHADE.wind[0])}, ${f(CLOUD_SHADE.wind[1])}) + vec2(${f(CLOUD_SHADE.begin[0])}, ${f(CLOUD_SHADE.begin[1])});
-  vec3 way = normalize(vec3(uToMoon.x, max(uToMoon.y, 0.16), uToMoon.z));
-  float thick = 0.0;
-  for (int i = 0; i < 4; i++) { // the way to the moon where it runs through them
-    float h = mix(baseHeight, topHeight, (float(i) + 0.5) * 0.2);
-    float b = planet * way.y;
-    thick += billowsFrom(way * (sqrt(b * b + h * (2.0 * planet + h)) - b), uCover, from, ${f(CLOUD_SHADE.fine)});
-  }
-  gl_FragColor = vec4(vec3(1.0 - smoothstep(${f(CLOUD_SHADE.veils[0])}, ${f(CLOUD_SHADE.veils[1])}, thick * 0.25)), 1.0);
+  vec3 way = normalize(uToMoon);
+  float direct = smoothstep(${f(MOON_VEIL.direct[0])}, ${f(MOON_VEIL.direct[1])}, cloudsBefore(way, uCover.x, uCover.y, vAt * uAt.z + uAt.xy));
+  vec3 keeps = mix(vec3(${MOON_VEIL.glow.map(f).join(', ')}), vec3(1.0), direct);
+  gl_FragColor = vec4(direct, min(keeps / uHere, vec3(${f(MOON_VEIL.most)})));
 }
 `;
 
@@ -169,9 +166,9 @@ export function createSkyMap(half: boolean): SkyMap {
   };
   const openAt = { value: new THREE.Vector4() };
   const shadeAt = { value: new THREE.Vector4() };
-  const uCover = { value: 0 };
+  const [uCover, uHere, uTime] = [{ value: new THREE.Vector2() }, { value: new THREE.Vector3(1, 1, 1) }, { value: 0 }];
   const open = pass(OPEN_FRAG, { tHeights: { value: heights.texture }, tRoofMap: { value: ROOF_MAP.texture }, uRoofMap: ROOF_MAP.window, uAt: openAt });
-  const shade = pass(SHADE_FRAG, { tMist: { value: mistNoise() }, uTime: worldUniforms.uTime, uToMoon: worldUniforms.uLightDir, uAt: shadeAt, uCover });
+  const shade = pass(SHADE_FRAG, { tMist: { value: mistNoise() }, uTime, uToMoon: worldUniforms.uLightDir, uAt: shadeAt, uCover, uHere });
   const flat = new THREE.Camera();
   const at = new THREE.Vector3(1e9, 0, 0);
   let [frame, drawn, soon, part] = [0, -1e9, 0, 9]; // (`part`: how far the making of it has come)
@@ -247,13 +244,15 @@ export function createSkyMap(half: boolean): SkyMap {
       frame++;
       uSkyAt.value.w = at.x < 1e9 ? share : 0;
       const toMoon = worldUniforms.uLightDir.value as THREE.Vector3;
-      const lays = CLOUDS_NOW.moon && CLOUDS_NOW.cover > 0.02 ? share * (1 - CLOUDS_NOW.over) : 0;
+      const lays = CLOUDS_NOW.moon && CLOUDS_NOW.cover > 0.02 ? share : 0;
       uCloudAt.value.w = lays;
       if (lays <= 0) return;
       const { cells, cell } = CLOUD_SHADE;
       const [x0, z0] = [(Math.round(focus.x / cell) - cells / 2) * cell, (Math.round(focus.z / cell) - cells / 2) * cell];
       shadeAt.value.set(x0, z0, cells * cell, 0);
-      uCover.value = Math.min(CLOUDS_NOW.cover, CLOUD_SHADE.most);
+      uCover.value.set(CLOUDS_NOW.cover, CLOUDS_NOW.over);
+      uHere.value.set(...keepsOf(MOON_OUT.direct));
+      uTime.value = CLOUDS_NOW.time;
       draw(renderer, shade, 1);
       uCloudAt.value.set(x0, z0, 1 / (cells * cell), lays);
       const up = Math.max(toMoon.y, 0.16);

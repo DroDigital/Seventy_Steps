@@ -49,17 +49,24 @@ export const SKY_REACH = {
   power: 1.15, // over 1 the shade gathers in the closed places
 };
 
-/** The shadows of the clouds, drifting over the land (render/skyMap.ts; clouds made as the sky's are: shaders/clouds.ts). A patch of them goes by in some twenty seconds, and the moon is out for a minute or more between two. */
+/** The wind the clouds go by, in the sky and over the land alike: in the lattice's cells a second along x and along z (a cell is 740 metres; it was 0.006 and 0.0025, 2026-12-31: a cloud lay before the moon for two minutes and more). */
+export const CLOUD_WIND = [0.0085, 0.0035] as const;
+
+/**
+ * What a cloud before the moon does to the land (render/moonOut.ts; 2026-12-31). The clouds' shadows were of a size and a wind of their own, so that none lay over a town for
+ * long: and the moon stood hidden over a street full of her hard shadows, or bare over a dark one. They are the sky's own now, and what kept the land from going
+ * dark for minutes is what a cloud truly does: it takes the shadows, and leaves a good half of the light.
+ */
+export const MOON_VEIL = {
+  direct: [0.08, 0.9] as const, // the share that comes through the cloud at which nothing comes straight from her any more, and at which all of it does
+  glow: [0.7, 0.96, 0.84] as const, // what is left with her wholly hidden: of her own light, which then comes from the whole lit cloud; of the sky's; and of the mist's, which has no shafts in it any more and is one pale sheet
+  most: 2, // how much lighter than where one stands, at the most, a part of the land is laid that has her while one has not
+};
+
+/** The clouds' shadows as they lie over the land, farther off than where one stands (render/skyMap.ts): the same clouds, asked from every place. */
 export const CLOUD_SHADE = {
   cells: 128, // to a side of the map...
   cell: 4.5, // ...metres each
-  closer: 2.4, // how many times smaller they are than the sky's own, whose shadow would lie over a whole town for minutes
-  wind: [8.8, 3.7] as const, // and how much quicker they go: six metres a second over the land in all
-  begin: [0, 0] as const, // where among them the land lies as a night's play begins
-  most: 0.52, // cover, however closed the sky: the moon is what lights the night, and is never gone for long
-  veils: [0.17, 0.52] as const, // how thick they are on the way to the moon where their shadow begins, and where it is whole (0..1: the sky's thickest is 0.8). At the cover most realms have, a sixth of the land lies in it; in the mountains, almost none
-  least: [0.36, 0.86] as const, // what is left under the thickest: of the moon's own light, and of what the sky and the mist have of it (a veiled moon still lights the cloud)
-  fine: 0.45, // how broken their edges are, over what is seen of them in the sky: light runs over the ground before a bank has passed
 };
 
 /**
@@ -79,9 +86,9 @@ export const MOON_PANE = {
   bar: 0.075, // metres: a glazing bar's shadow...
   pane: 0.64, // ...and about how high each pane between two is
   slat: [0.3, 0.09] as const, // metres from one board, or slat of a blind, to the next, and of the gap between them
-  cloud: [0.6, 23] as const, // what is left of it as a cloud goes by, and seconds from one such to the next, about
+  veiled: 0.42, // what is left of it with a cloud before the moon (render/moonOut.ts): the panes on the floor pale as the shadows in the street do
   storm: 0.75, // the share of it that a roof of rain cloud takes
   flash: 3.2, // and what lightning adds to it, times itself
-  shaft: { gain: 0.24, most: 1.7, least: 0.55, looks: 9 }, // its light in the air (render/paneShafts.ts): how bright, how much more where one looks up it at the window and how much less with it, in how many places a sight is asked
+  shaft: { gain: 0.24, most: 1.7, least: 0.55, looks: 9, near: [0.5, 5.5] }, // its light in the air (render/paneShafts.ts): how bright, how much more where one looks up it at the window and how much less with it, in how many places a sight is asked, and between how many metres from the lens it comes to be seen: the air one stands in is no beam, and laid a white veil over the whole picture
   open: 0.5, // the cosine of the widest it goes from its slant: which way its shadows are drawn
 };
