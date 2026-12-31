@@ -8,7 +8,7 @@
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import { PAD_BUTTON } from '../core/padMap';
-import { lengthOf, sentencesOf, type Film, type FilmScene } from '../data/film';
+import { lengthOf, sentencesOf, shotAt, type Film, type FilmScene } from '../data/film';
 import { NARRATOR } from '../data/intro';
 import type { AudioEngine } from '../render/audio/engine';
 import { createFilmTrack } from '../render/audio/filmTrack';
@@ -20,6 +20,7 @@ import type { Pipeline } from '../render/pipeline';
 import { createCinemaUi } from './cinemaUi';
 import { cornerPrompt } from './cornerPrompt';
 import { createFilmClock } from './filmClock';
+import { createFilmEase } from './filmEase';
 import { glyph } from './glyphs';
 import { BONE, PERIOD } from './hudKit';
 import { createScreen, el, muteMenus, type Page } from './menuKit';
@@ -56,7 +57,6 @@ const KEYS_UP = 6000; // ms what the keys do stays shown, at the beginning and a
 const NARRATED = 0.6; // how loud the narrator is against the game's own voices: a film's sound is heard beneath him
 const SOUND_WAITS = 1500; // ms its sound may keep a film waiting once its sets stand (it comes only when sound has started)
 const DATE = { at: 700, hold: 4200, fade: 1100 }; // ms
-const SLOW = 1 / 32; // seconds a frame takes, on the whole, from which only one of two scenes that go over into each other is drawn anew
 
 /** A scene in the language shown, its words cut into sentences. */
 const told = (s: FilmScene): FilmScene & { lines: string[] } => {
@@ -70,6 +70,8 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
   const track = createFilmTrack(engine);
   const voice = createSpeech(engine, undefined, undefined, NARRATED);
   const pace = createFilmClock();
+  const ease = createFilmEase();
+  let shot = -1; // of the scene that is on
   let held = false; // the voice and the sound wait for the film
   let stage: FilmStage | null = null;
   let ready: string | null = null; // the film whose sets stand
@@ -77,7 +79,6 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
   let [index, at, last] = [0, 0, 0];
   let done = new Set<unknown>(); // what this scene has said and sounded so far
   let ending: { scene: ReturnType<typeof told>; at: number; done: Set<unknown> } | null = null; // the one before it, until it is over
-  let pacing = 0; // seconds a frame has taken of late
   let leaving: { to: number; left: number } | null = null;
   let rolling = false;
   let passed = false; // passed over before it began
@@ -99,7 +100,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     pace.clear();
     wait(false);
     ending = across ? { scene: scenes[index], at, done } : null;
-    [index, at, leaving, done] = [i, 0, null, new Set()];
+    [index, at, leaving, done, shot] = [i, 0, null, new Set(), -1];
     const s = scenes[i];
     track.play(s.id, across);
     if (s.date && date) {
@@ -198,7 +199,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     if (!ending || !join || at >= join.secs) return (ending = null);
     ending.at += dt;
     if (!leaving) due(ending.scene, ending.at, ending.done);
-    return { scene: ending.scene, t: Math.min(ending.at, lengthOf(ending.scene)), k: at / join.secs, join, still: pacing > SLOW };
+    return { scene: ending.scene, t: Math.min(ending.at, lengthOf(ending.scene)), k: at / join.secs, join, still: ease.slow }; // (as it was last drawn, where drawing both is too much)
   };
 
   const player: FilmPlayer = {
@@ -228,7 +229,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
       const roll = (): void => {
         if (!over) return;
         if (passed) return finish('skipped');
-        [rolling, last, pacing] = [true, performance.now(), 0];
+        [rolling, last] = [true, performance.now()];
         begin(0);
         stir();
       };
@@ -241,7 +242,8 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     draw() {
       if (!rolling || !stage) return;
       const now = performance.now();
-      const dt = pace.step((now - last) / 1000, voice.speaking);
+      const took = (now - last) / 1000;
+      const dt = pace.step(took, voice.speaking);
       wait(pace.waits);
       last = now;
       const s = scenes[index];
@@ -275,8 +277,14 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
           return;
         }
       }
-      pacing += (Math.min(dt, 0.25) - pacing) * 0.06;
-      stage.draw(s, Math.min(at, length), calm() ? 0 : 1, under(dt));
+      const before = under(dt);
+      if (!before) ease.took(took);
+      const { index: its } = shotAt(s, Math.min(at, length));
+      if (its !== shot) {
+        shot = its;
+        if (!before && ease.cut()) stage.finely(ease.share); // (not where one scene goes over into another: there nothing is cut)
+      }
+      stage.draw(s, Math.min(at, length), calm() ? 0 : 1, before);
     },
     lift(seconds = 0) {
       const gone = (): void => void (over || ui.wipe());

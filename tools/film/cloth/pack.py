@@ -15,12 +15,13 @@ import numpy as np
 UNIT = 2e-5  # metres
 KEYS = 15  # moments a second that are kept
 NEAR = (0.0012, 0.0003)  # metres: nearly all of it is within the one, and most within the other
+FAR = {4e-5: (0.0035, 0.0009), 1.5e-4: (0.008, 0.0025)}  # ...and of a blanket, and of a curtain in the wind, by what they are told in
 MOST = 48
-FEW = {'who', 'net', 'from', 'count', 'pose'}
+FEW = {'who', 'net', 'from', 'count', 'pose', 'unit'}
 
 
-def packed(k: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    middle = np.round(k.mean(axis=0) / UNIT) * UNIT
+def packed(k: np.ndarray, unit: float, near: tuple[float, float]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    middle = np.round(k.mean(axis=0) / unit) * unit
     off = k - middle
     u, s, v = np.linalg.svd(off, full_matrices=False)
     for parts in range(1, min(MOST, len(s)) + 1):
@@ -32,9 +33,9 @@ def packed(k: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarra
         fine = np.round(shares / most * 32767).astype(np.int16)
         size = (most / 32767).astype(np.float32)
         err = np.abs((fine * size) @ ints.astype(np.float64) - off)
-        if np.quantile(err, 0.999) < NEAR[0] and np.sqrt((err**2).mean()) < NEAR[1]:
+        if np.quantile(err, 0.999) < near[0] and np.sqrt((err**2).mean()) < near[1]:
             break
-    return np.round(middle / UNIT).astype('<i2'), size.astype('<f4'), fine.astype('<i2'), ints
+    return np.round(middle / unit).astype('<i2'), size.astype('<f4'), fine.astype('<i2'), ints
 
 
 def read(path: Path) -> list[tuple[dict, list[bytes]]]:
@@ -59,17 +60,18 @@ def main() -> None:
         its = json.loads(path.read_text())
         assert its['unit'] == UNIT and its['rate'] == 2 * KEYS
         for k in its['takes']:
-            told = np.frombuffer(base64.b64decode(k['keys']), '<i2').reshape(k['count'], k['long']).astype(np.float64) * UNIT
+            unit = k.get('unit', UNIT)
+            told = np.frombuffer(base64.b64decode(k['keys']), '<i2').reshape(k['count'], k['long']).astype(np.float64) * unit
             wide = np.concatenate([told[:1], told, told[-1:]])
-            even = ((wide[:-2] + 2 * wide[1:-1] + wide[2:]) / 4)[::2]
-            middle, size, shares, shapes = packed(even)
+            even = told if k.get('still') else ((wide[:-2] + 2 * wide[1:-1] + wide[2:]) / 4)[::2]  # (how it lies as they have breathed out and in: just those two)
+            middle, size, shares, shapes = packed(even, unit, FAR.get(unit, NEAR))
             head = {**{n: v for n, v in k.items() if n in FEW}, 'count': len(even), 'long': k['long'], 'parts': len(size)}
             takes.append((head, [middle.tobytes(), size.tobytes(), shares.tobytes(), shapes.tobytes()]))
-            laid = (shares * size.astype(np.float64)) @ shapes.astype(np.float64) + middle * UNIT
+            laid = (shares * size.astype(np.float64)) @ shapes.astype(np.float64) + middle * unit
             worst = max(worst, float(np.abs(laid - even).max()))
     if '--keep' in sys.argv and out.exists():
-        new = {k['who'] for k, _ in takes}
-        takes = [t for t in read(out) if t[0]['who'] not in new] + takes
+        new = {(k['who'], k['net']) for k, _ in takes}
+        takes = [t for t in read(out) if (t[0]['who'], t[0]['net']) not in new] + takes
     takes.sort(key=lambda t: (t[0]['who'], t[0]['net'], t[0]['from']))
     falls = json.loads((raw / f'{scene}.falls').read_text())
     head = json.dumps({'unit': UNIT, 'takes': [k for k, _ in takes], 'falls': falls}, separators=(',', ':')).encode()

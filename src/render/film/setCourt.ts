@@ -100,7 +100,7 @@ export function court(): FilmSet {
       hold(man, 'L', { at: gives, palm: [-0.35, 1, 0.25], along: [-0.12, -0.2, 1] }, reach);
       const low = 1 - up; // on the one knee: the left arm over the thigh that is up, the right hanging by the other
       onThigh(me, 'L', 0.86, 1 - during(up, 0.02, 0.5));
-      hold(me, 'R', { at: spot(me.f.legR, -0.13, -0.07, 0.03), palm: way(me.f.legR, 1, 0, 0), along: way(me.place, 0.1, -1, 0.25) }, low * (1 - takes));
+      hold(me, 'R', { at: spot(me.f.legR, -0.13, -0.07, 0.03), palm: way(me.f.legR, 1, 0, 0), along: way(me.place, 0.1, -1, 0.25) }, low); // (and from there it goes up to his)
       for (const [arm, elbow, hand, s] of [[me.f.armR, me.f.elbowR, me.f.handR, -1], [me.f.armL, me.f.elbowL, me.f.handL, 1]] as const) { // and by his sides as he stands
         lean(arm, [0.05, s * 0.12, s * 0.1], up);
         lean(elbow, [-0.3, 0, 0], up);

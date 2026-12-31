@@ -11,7 +11,7 @@ import { actor, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { newLight } from './filmLight';
 import { during, reach, track } from './filmMotion';
-import { hang, lids, lookAt, sit, stand } from './filmPoses';
+import { gaze, hang, lids, lookAt, sit, stand, type Look } from './filmPoses';
 import { between, carry, hold, leanTo, spot, way, type Hold } from './filmReach';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
@@ -20,17 +20,17 @@ import { BENCHES, DESK_TOP, lectureRoom, ROOM, SEATS } from './lectureRoom';
 import { createKit, slab } from './setKit';
 
 /** Whom he looks at as he talks: from one to another of them, once at the slate as he turns to it, and then never again till the thing is there. */
-const LOOKS = track([
-  [0, -1.6, 1.2, 3.2], [0.9, -1.6, 1.2, 3.2], [1.6, 0.9, 1.25, 2.6], [2.1, 0.9, 1.25, 2.6], [2.65, 0.5, 2.2, ROOM.back], [3.3, 0.5, 2.15, ROOM.back], [4.1, -1.3, 1.2, 2.6], [5.3, -1.3, 1.2, 2.6],
-  [6.0, 0.6, 1.2, 3.0], [7.1, 0.6, 1.2, 3.0], [7.8, -2.2, 1.2, 3.2], [9.3, -2.2, 1.2, 3.2], [10.75, 1.4, 1.52, ROOM.back], [14, 1.4, 1.5, ROOM.back],
-]);
+const LOOKS: readonly Look[] = [
+  [0, 0.9, -1.6, 1.2, 3.2], [1.6, 2.0, 0.9, 1.25, 2.6], [2.65, 3.35, 0.5, 2.2, ROOM.back], [4.2, 5.3, -1.3, 1.2, 2.6],
+  [6.0, 7.1, 0.6, 1.2, 3.0], [7.8, 9.3, -2.2, 1.2, 3.2], [10.75, 14, 1.4, 1.5, ROOM.back],
+];
 const BLINKS = [1.25, 2.4, 3.6, 5.65, 7.45, 10.05, 11.6];
 /** How he is turned: to the class, then along the slate, and full to it when he has seen. */
 const TURNS = track([[1.9, -0.42], [3.1, -0.95], [9.9, -0.95], [11.5, -1.55]]);
 const STEPS_BACK = [11.0, 12.3] as const;
 const LOWERS = [10.7, 11.9] as const; // ...and lets his hand down
 const FALLS = 11.35; // the second the chalk leaves his fingers
-const THICK = [0.013, 0.0028, 0.006]; // the dust in the sun, by the shot: less of it where the lens looks into the light
+const THICK = [0.013, 0.0012, 0.006]; // the dust in the sun, by the shot: less of it where the lens looks into the light
 const CLASS: readonly (readonly [who: string, row: 0 | 1, seat: number, hair: Rgb])[] = [
   ['gilman', 0, 0, [0.16, 0.1, 0.07]], ['wilmarth', 0, 1, [0.36, 0.25, 0.14]], ['carter', 0, 3, [0.12, 0.09, 0.08]], ['curtis', 0, 4, [0.3, 0.2, 0.12]],
   ['morgan', 1, 1, [0.2, 0.15, 0.1]], ['dyer', 1, 2, [0.1, 0.08, 0.07]], ['gilman', 1, 4, [0.4, 0.27, 0.13]],
@@ -87,7 +87,8 @@ export function lecture(): FilmSet {
     const says = 1 - during(m.t, 9.3, 9.8);
     const beat = says * (0.6 * Math.sin(m.time * 2.3) + 0.4 * Math.sin(m.time * 3.7 + 1)) * (0.6 + 0.4 * Math.sin(m.time * 0.8));
     p.f.torso.rotation.y -= 0.16 * writes; // (the shoulder goes back to the slate with the arm)
-    const [look, slow] = [LOOKS(m.t), LOOKS(m.t - 0.22)];
+    const eyes = [standsAt(s), ROOM.step + 1.63, ROOM.back + 0.57] as const;
+    const [look, slow] = [gaze(LOOKS, m.t, eyes), gaze(LOOKS, m.t - 0.22, eyes)];
     lookAt(p, look[0], look[1], look[2], 0.95, slow);
     p.f.head.rotation.x += 0.035 * beat;
     p.f.head.rotation.z += 0.02 * says * Math.sin(m.time * 1.1);
@@ -157,6 +158,8 @@ export function lecture(): FilmSet {
       sky.look.uTime.value = m.time;
       const s = m.since('draw');
       light.mist = [THICK[Math.min(m.shot, THICK.length - 1)], 0.5, 0.55, 14];
+      const near = m.shot === 1 ? 0.5 : 1; // (close by the board the sun on it would be all there is to see)
+      light.sun.tone = [3.5 * near, 2.75 * near, 1.95 * near];
       lesson.show(s <= 0 ? 0 : lesson.at(s).done);
       professor(m);
       const eyes: V3 = [standsAt(s), 1.75, ROOM.back + 0.6];

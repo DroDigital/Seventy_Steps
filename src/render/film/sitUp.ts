@@ -7,19 +7,17 @@
 import * as THREE from 'three';
 import type { Actor } from './filmCast';
 import { alive } from './filmLife';
+import { during as ease } from './filmMotion';
 import { armOf, bend, lean, legOf, lids, lie } from './filmPoses';
 import { necks } from './necks';
 import { hold, leanTo, spot, way, type V3 } from './filmReach';
 
-const ease = (x: number, from: number, to: number): number => {
-  const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
-  return k * k * (3 - 2 * k);
-};
-
 /** `on`: the mattress's height in the sleeper's own metres; `up`: how far they have come; `turn`: where they look then; `shades`: a hand held up between their eyes and the light. */
 export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: number, seed: number, turn: number, shades = 0): void {
   const f = lie(a, time, on, seed, true);
-  const [first, rise, after] = [ease(up, 0, 0.35), ease(up, 0.12, 0.8), ease(up, 0.72, 1)];
+  const joints = [f.root, f.body, f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL];
+  const lay = joints.map((j) => [j.position.clone(), j.quaternion.clone()] as const);
+  const [first, rise, after] = [ease(up, 0, 0.35), ease(up, 0.12, 0.8), ease(up, 0.62, 1)];
   const back = (-Math.PI / 2) * (1 - rise) - 0.2 * rise + 0.1 * after;
   const tall = f.hip * f.root.scale.y; // (it is all of them that turns, as they lay: they are not made as broad as high, and turned at the hips they grew by a tenth at once)
   f.root.position.set(0, on + 0.13 - 0.01 * rise - tall * Math.cos(back), (f.hip - tall) * (1 - rise) - 0.2 * rise - tall * Math.sin(back));
@@ -42,14 +40,22 @@ export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: num
     a.hands[side].shape('flat', 'loose', after);
     const [, elbow] = armOf(f, side);
     lean(elbow, [-0.3, 0, 0], first);
-    hold(a, side, { at: beds(s * (0.3 - 0.06 * lifted), on + 0.045 + 0.13 * lifted, -0.25 - 0.06 * rise + 0.1 * lifted), palm: flat, along: way(a.place, s * 0.45, 0, 1), elbow: [-0.7, 0.1, -0.9], wrist: 1.2 }, ease(up, 0.08, 0.3) * (1 - after));
+    hold(a, side, { at: beds(s * (0.3 - 0.06 * lifted), on + 0.045 + 0.13 * lifted, -0.25 - 0.06 * rise + 0.1 * lifted), palm: flat, along: way(a.place, s * 0.45, 0, 1), elbow: [-0.7, 0.1, -0.9], wrist: 1.2 }, ease(up, 0.02, 0.36) * (1 - after));
     const toEyes = (seed % 3 === 0 && side === 'R') || (seed % 3 === 1 && side === 'L');
     const joint = f.head;
-    if (toEyes) hold(a, side, { at: spot(joint, s * 0.03, 0.15, 0.13), palm: way(joint, 0, 0.1, -1), along: way(joint, -s * 0.5, 0.9, 0), elbow: [-0.8, -0.7, 0.3], wrist: 1 }, after);
+    const before = 1 - after; // (it goes up before the breast, and not through it)
+    if (toEyes) hold(a, side, { at: spot(joint, s * (0.03 + 0.25 * before), 0.15, 0.13 + 0.55 * before), palm: way(joint, 0, 0.1, -1), along: way(joint, -s * 0.5, 0.9, 0), elbow: [-0.8, -0.7, 0.3], wrist: 1 }, after);
     else hold(a, side, { at: lap(s), palm: flat, along: way(a.place, -s * 0.7, 0, 1), elbow: [-0.8, -0.5, -0.4] }, after);
     if (shades > 0 && side === 'R') {
       a.hands.R.shape('loose', 'open', shades);
       hold(a, 'R', { at: spot(joint, -0.13, 0.2, 0.27), palm: way(joint, 0.15, 0.2, 1), along: way(joint, 0.5, 0.85, 0.1) }, shades);
+    }
+  }
+  const own = ease(up, 0, 0.12); // (out of the place they lay in)
+  if (own < 1) {
+    for (const [i, j] of joints.entries()) {
+      j.position.lerp(lay[i][0], 1 - own);
+      j.quaternion.slerp(lay[i][1], 1 - own);
     }
   }
   lids(a, 0.12 + 0.6 * (1 - first));

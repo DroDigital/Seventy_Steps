@@ -35,6 +35,7 @@ export const AUDITS = [
   'tests/bandsDeep.test.ts',
   'tests/bandsLast.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
+  'tests/filmLaid.test.ts', // (2026-12-27: the films gone through sixty times a second: what was laid for them still fits, and nobody is jerked)
   'tests/ngPlus.test.ts',
 ];
 

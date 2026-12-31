@@ -2,8 +2,8 @@
 // movements are stuttering"): goes through each scene, finds every elbow a quiet way through it (tools/film/arms/path.ts), then lets a cloth of its own weight, stiffness and rubbing fall on
 // everybody in it (tools/film_lay.page.js, tools/film/cloth/), and keeps both in public/film/laid/<scene>.bin (tools/film/cloth/pack.py), which the game reads (src/render/film/laid.ts).
 // To be run again for a scene whenever anybody in it moves otherwise (tests/filmLaid.test.ts says so), or their clothes are cut anew. `npm run dev` running; PLAYWRIGHT_MODULE as for
-// tools/film_shots.mjs; some ten minutes for all of them.
-//   node tools/film_lay.mjs [--pages 3] [--arms] [scene[:who,who] ...]      (--arms: the elbows alone, the cloth stays as it was)
+// tools/film_shots.mjs; a scene is five to thirty minutes, by how many are in it.
+//   node tools/film_lay.mjs [--pages 3] [--arms] [scene[:who,who] ...]      (--arms: the elbows alone, the cloth stays as it was; `bed3~`: the blanket of the third bed)
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

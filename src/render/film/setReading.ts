@@ -10,7 +10,7 @@ import type { Figure } from '../figures';
 import { box } from '../meshKit';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
-import { reach } from './filmMotion';
+import { during, reach } from './filmMotion';
 import { lean, lids, lie, lookAt, onThigh, sit, slump, stand } from './filmPoses';
 import { hold, leanTo, spot, way } from './filmReach';
 import { keyAsh } from './keyAsh';
@@ -100,7 +100,7 @@ export function readingRoom(): FilmSet {
   const night = (dream: number): void => { // the college under the moon, or the town that is not Arkham
     light.sun.to = [dream ? DREAM_MOON[0] : -0.32, dream ? 0.5 : 0.62, -1];
     light.sun.tone = [0.86 + 0.5 * dream, 1.3 + 0.86 * dream, 2.05 + 0.4 * dream];
-    light.air = [0.17 + 0.05 * dream, 0.18 + 0.12 * dream, 0.27 + 0.16 * dream];
+    light.air = [0.13 - 0.03 * dream, 0.14, 0.215 - 0.015 * dream];
     light.mist = dream ? [0.0032, 0.35, 0.6, 7] : [0.009, 0.3, 0.6]; // (the dream's own air, past the sill, is the picture's: dreamWindow.ts)
     light.hemi = [0.6, 1];
     light.haze = { tone: [0.028 + 0.02 * dream, 0.036 + 0.05 * dream, 0.07 + 0.07 * dream], near: 16, far: dream > 0.5 ? 105 : 80, most: 1 };
@@ -160,7 +160,7 @@ export function readingRoom(): FilmSet {
     const l = lamps[lamps.length - 1];
     [l.at, l.power, l.range, l.tone, l.halo, l.hood] = [[x, y, z], power, 4.5, tone, 0, undefined];
   };
-  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim, l.wide, l.air, l.hood] = [[LAMPS[i][0], 0.765 + TABLE_LAMP, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.2, undefined, undefined, undefined, TABLE_HOOD]));
+  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim, l.wide, l.air, l.hood, l.shadow, l.beam] = [[LAMPS[i][0], 0.765 + TABLE_LAMP, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.2, undefined, undefined, undefined, TABLE_HOOD, i < 2, false]));
 
   /** Asleep on the bench, the head at -x. */
   const abed = (a: Actor, m: Moment): void => {
@@ -170,11 +170,20 @@ export function readingRoom(): FilmSet {
   };
 
   let shade: ReturnType<typeof wrongShadow> | null = null;
+  const FAILS = 0.45; // seconds from the lamps' first wavering to their last
   const SCENES: Readonly<Record<string, (m: Moment) => void>> = {
     /** Peaslee, as he was found on Monday; then the floor goes from under him; then the two who are left. */
     library(m) {
       const [gone, two] = [m.k('gone'), m.shot >= 3];
       night(0);
+      found.aside.visible = m.shot > 0;
+      const out = m.since('flick') - FAILS; // seconds since there was only the moon: the eye gets used to it, and its windows come up over him and over the floor
+      if (m.shot === 1 || (m.shot === 2 && gone <= 0)) { // (from over his back the lamps draw him, and the moon only his edge; and grey hair is as blue as the light it has)
+        const eye = during(out, 0, 0.7);
+        const [lamplit, moonlit] = [[0.46, 0.53, 0.66], [1.3, 1.85, 2.7]];
+        light.sun.tone = [0, 1, 2].map((i) => lamplit[i] + (moonlit[i] - lamplit[i]) * eye) as [number, number, number];
+        light.air = [0.15 - 0.03 * eye, 0.154 - 0.02 * eye, 0.18 + 0.01 * eye];
+      }
       clock.at(11.1 - 8);
       lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45));
       setLamp(0, 40, 0);
@@ -185,20 +194,20 @@ export function readingRoom(): FilmSet {
       p.place.rotation.set(0, 0, 0);
       slump(p, m.time, { height: 0.5 }, 0.765);
       const flick = m.k('flick');
-      if (flick > 0 && flick < 1) for (const l of lamps) l.power *= Math.abs(Math.sin(flick * 9)) < 0.6 ? 0.04 : 0.8; // the lamps fail, and when they burn again the floor is not there
+      if (flick > 0 && gone <= 0) for (const l of lamps) l.power *= flick >= 1 ? 0 : Math.abs(Math.sin(flick * 9)) < 0.6 ? 0.04 : 0.8; // the lamps fail, and when they burn again the floor is not there
       if (gone > 0 && !two) {
         kit.root.visible = false;
         under.root.visible = true;
         for (const l of lamps.slice(2)) l.power = 0;
-        under.crowd.tick(m.since('gone') * 1.25);
+        under.crowd.tick(m.since('gone'));
         [2, 3, 4, 5, 6].forEach((i, n) => { // the lights of those who go down it, and what is under all of it
           const deep = n === 4;
           const at = deep ? table3.set(under.root.position.x, -30, under.root.position.z) : under.crowd.light(n * 2 + 1, table3).add(under.root.position);
           [lamps[i].at, lamps[i].power, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood] = [[at.x, at.y, at.z], deep ? 4 : 1.5, deep ? 28 : 6, deep ? [0.26, 1.0, 0.78] : [1.05, 0.58, 0.22], deep ? 0 : 0.3, undefined];
         });
         light.haze = { tone: [0.012, 0.03, 0.034], near: 9, far: 46, most: 0.96 };
-        light.air = [0.1, 0.13, 0.17];
-        light.sun = { to: [0.3, 1, 0.2], tone: [0.16, 0.3, 0.36] };
+        light.air = [0.11, 0.126, 0.146];
+        light.sun = { to: [0.3, 1, 0.2], tone: [0.2, 0.28, 0.31] };
         sky.look.uRound.value = 1;
         sky.look.uStars.value = 1.5;
         sky.look.uLow.value.set(0.012, 0.03, 0.045);
@@ -229,15 +238,20 @@ export function readingRoom(): FilmSet {
       night(dream);
       clock.at(11.05 + m.t / 3600);
       lit((i) => (dark <= 0 ? 0.8 : Math.max(0, 0.8 * (1 - Math.max(0, dark * 5.2 - [3, 2.4, 1, 0.4, 3.4, 2.8, 1.6, 1.2][i]) * 2.2))));
+      if (m.shot === 1) { // the clock has its light from one side, and the wall about it none
+        for (const l of lamps) l.power *= 0.3;
+        const key = lamps[0];
+        [key.at, key.aim, key.wide, key.beam, key.range, key.power, key.halo, key.hood, key.air] = [[-0.9, 2.3, -5.6], [3.05, -0.72, -3.1], 25, true, 9, 1.7, 0, undefined, 0];
+      }
       const f = me();
       if (dream) {
         const [wake, look] = [m.k('wake'), m.k('look')];
         setLamp(-0.62, 0.6, 0);
-        light.mist = [0.0048 * (1 - m.k('past')) + 0.00002, 0.45, 0.6, 7];
-        dreamt.tick(m.time, light, wake, m.k('stir'));
+        light.mist = [0.0062 * (1 - m.k('past')) + 0.00002, 0.55, 0.6, 7];
+        dreamt.tick(m, light, wake, m.k('stir'));
         const glow = lamps[0]; // what the town's windows lay on the window's own reveal, and on whoever stands there
         [glow.at, glow.range, glow.tone, glow.halo, glow.hood, glow.power] = [[0.1, 1.5, BACK - 0.9], 7, [0.95, 0.62, 0.28], 0, undefined, 0.85 * wake];
-        for (const [i, x, y, power] of [[1, -1.05, 3.1, 1.5], [2, 1.0, 3.5, 1.1]] as const) [lamps[i].at, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood, lamps[i].power] = [[x, y, BACK - 0.5], 4.2, [0.62, 0.95, 1.05], 0, undefined, power]; // the moon round the edges of him
+        for (const [i, x, y, power] of [[1, -1.05, 3.1, 1.5], [2, 1.0, 3.5, 1.7]] as const) [lamps[i].at, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood, lamps[i].power, lamps[i].shadow] = [[x, y, BACK - 0.5], 4.2, [0.62, 0.95, 1.05], 0, undefined, power, true]; // the moon round the edges of him
         f.place.position.set(0.42, 0, BACK + 0.6);
         f.place.rotation.set(0, Math.PI + 0.16, 0);
         f.f.root.position.set(0, 0, 0);
@@ -336,7 +350,7 @@ export function readingRoom(): FilmSet {
       clock.at(7.4);
       const [up, f] = [m.shot === 2, me()];
       if (up) light.sun.tone = light.sun.tone.map((v) => v * 0.62) as [number, number, number];
-      if (m.shot === 1) light.mist = [0.0036, 0.35, 0.7];
+      light.mist = [[0.0052, 0.0028, 0.0085][m.shot] ?? 0.0085, 0.35, 0.7];
       lit(() => 0);
       if (m.shot < 2) fill(1.3, 1.9, 2.4, 0.2);
       setLamp(-0.62, 0.6, 0);

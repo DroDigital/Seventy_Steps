@@ -48,7 +48,7 @@ export const FIGURE_SKIN_PLACE = /* glsl */ `
     vec3 clothAt, clothWay;
     clothPlace(clothAt, clothWay);
     figureAt = mix(clothAt, figureAt, aCloth.w);
-    figureNormal = normalize(mix(clothWay, figureNormal, aCloth.w));
+    figureNormal = clothSure(mix(clothWay, figureNormal, aCloth.w), figureNormal);
   }
 #endif
   vec4 wp = modelMatrix * vec4(figureAt, 1.0);

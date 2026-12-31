@@ -19,7 +19,7 @@ export interface Take {
   shapes: Int8Array | Float32Array; // one after the other, each as long as the middle
   size: Float32Array; // of each of them
   shares: Int16Array | Float32Array; // of each moment's: one for each shape
-  /** How the arm lay in it now and then (tests/filmLaid.test.ts): a sleeve that was laid for another pose must be laid anew. */
+  /** How the arm lay in it now and then (tests/filmLaid.test.ts), or under a blanket the trunk and a thigh: what was laid for another pose must be laid anew. */
   pose?: readonly (readonly number[])[];
 }
 
@@ -36,14 +36,15 @@ export function laidAt(scene: string, t: number): (who: string) => Laying | null
     return (name, out) => {
       const take = its.find((k) => k.net === name && k.middle.length === out.length);
       if (!take) return false;
-      lay(take, t, out);
+      layTake(take, t, out);
       return true;
     };
   };
 }
 
 const LEAST = 1e-7; // metres to one step of a shape: less of it is not seen, and there are many
-function lay({ from, count, middle, shapes, size, shares }: Take, t: number, out: Float32Array): void {
+/** How far each point of a net was from its rest `t` seconds into the scene, into `out`. */
+export function layTake({ from, count, middle, shapes, size, shares }: Take, t: number, out: Float32Array): void {
   const at = Math.min(count - 1, Math.max(0, (t - from) * KEYS));
   const n = Math.min(Math.max(0, count - 2), Math.floor(at));
   const k = count > 1 ? at - n : 0;

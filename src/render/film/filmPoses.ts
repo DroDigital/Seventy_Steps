@@ -10,6 +10,7 @@ import { pose, type PoseInput } from '../poses';
 import { cadence } from '../stridePhase';
 import type { Actor } from './filmCast';
 import { breath } from './filmLife';
+import { during } from './filmMotion';
 import { hold, plant, spot, standsOff, way, type V3 } from './filmReach';
 import { swaying } from './moves';
 import { NECK } from './necks';
@@ -168,7 +169,7 @@ export function onThigh(a: Actor, side: 'R' | 'L', down = 0.62, k = 1, over = SK
     else far = mid;
   }
   const to = -Math.log(Math.exp(-down * 24) + Math.exp(-near * 24)) / 24;
-  hold(a, side, { at: at(to), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * (0.42 + turned), -1, -0.1) }, k);
+  hold(a, side, { at: at(to), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * (0.42 + turned), -1, -0.1), elbow: [-1, -0.35, -0.45] }, k); // (the elbow beside them, and a little behind)
   if (k >= 1) (a.laps ??= {})[side] = [down, over];
 }
 
@@ -238,6 +239,33 @@ export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
 }
 
 const [W0, L0] = [new THREE.Vector3(), new THREE.Vector3()];
+/** `x`, and no more than `most` either way: it slows down before it is there, and does not run into it. */
+const upTo = (x: number, most: number): number => {
+  const [far, free] = [Math.abs(x), 0.7 * most];
+  return far <= free ? x : Math.sign(x) * (free + (most - free) * (1 - Math.exp((free - far) / (most - free))));
+};
+/** A thing looked at from one second to another: where it is in the world. */
+export type Look = readonly [from: number, to: number, x: number, y: number, z: number];
+/**
+ * Where someone looks at `t` who looks at one thing after another and stands with their eyes `at`: between two of them the eyes go by the angle (a point that went through the air from before them to
+ * behind them would throw their head round as it passed).
+ */
+export function gaze(looks: readonly Look[], t: number, at: readonly [number, number, number]): readonly [number, number, number] {
+  let [yaw, up, far, was, till] = [0, 0, 1, 0, 0];
+  for (const [i, [from, to, ...place]] of looks.entries()) {
+    const k = i ? during(t, till, from) : 1;
+    if (k <= 0) break;
+    const [x, y, z] = place.map((v, c) => v - at[c]);
+    const turn = Math.atan2(x, z);
+    was = turn + 2 * Math.PI * Math.round((was - turn) / (2 * Math.PI)); // (the short way round from the last)
+    yaw += (was - yaw) * k;
+    up += (Math.atan2(y, Math.hypot(x, z)) - up) * k;
+    far += (Math.hypot(x, y, z) - far) * k;
+    till = to;
+  }
+  return [at[0] + far * Math.cos(up) * Math.sin(yaw), at[1] + far * Math.sin(up), at[2] + far * Math.cos(up) * Math.cos(yaw)];
+}
+
 /** Turns someone to look at a point of the world, by `k`: the back and the ribs take their share of what is to a side, and the head the rest, no further than a neck goes (necks.ts). `slow`: where
  *  the back still looks, that comes after the eyes. */
 export function lookAt(a: Actor, x: number, y: number, z: number, k = 1, slow: readonly number[] = [x, y, z]): void {
@@ -248,10 +276,9 @@ export function lookAt(a: Actor, x: number, y: number, z: number, k = 1, slow: r
     head.parent!.worldToLocal(L0).sub(W0.copy(head.position)).y -= 0.14;
     return [Math.atan2(L0.x, L0.z), -Math.atan2(L0.y, Math.hypot(L0.x, L0.z))];
   };
-  const { clamp } = THREE.MathUtils;
-  torso.rotation.y += clamp(seen()[0] * 0.16, -0.24, 0.24) * k;
-  if (chest) chest.rotation.y += clamp(seen()[0] * 0.3, -0.32, 0.32) * k;
+  torso.rotation.y += upTo(seen()[0] * 0.16, 0.24) * k;
+  if (chest) chest.rotation.y += upTo(seen()[0] * 0.3, 0.32) * k;
   const [yaw, pitch] = seen([x, y, z]);
-  const turn = clamp(yaw, -NECK.turn, NECK.turn);
-  lean(head, [clamp(pitch, -NECK.nod, NECK.nod), turn, -0.06 * turn], k);
+  const turn = upTo(yaw, NECK.turn);
+  lean(head, [upTo(pitch, NECK.nod), turn, -0.06 * turn], k);
 }

@@ -19,6 +19,7 @@ import { GRAIN_SPREAD, grainSheet } from './filmGrain';
 import type { FilmGround } from './filmGround';
 import { lampAir, type FilmLight } from './filmLight';
 import { createPass, sheetOf, sized, type Pass, type Uniforms } from './filmPass';
+import { createFilmRebuild } from './filmRebuild';
 import { createFilmShades, mapHoods } from './filmShades';
 
 /** What changes from shot to shot: the metres to what is sharp, how open the lens is, and the exposure (each 1 as the stock has it). */
@@ -44,6 +45,7 @@ const none = (): { value: THREE.Texture | null } => value<THREE.Texture | null>(
 const v2 = (x = 1, y = 1): { value: THREE.Vector2 } => value(new THREE.Vector2(x, y));
 /** The sizes the glare is gathered over: a half of the picture, and each next one half of that. */
 const GLARES = 7;
+const LINES = 720; // the picture they, and the evening of its light, are measured in
 const HALF_FRAG = /* glsl */ `
 ${LIGHT_GLSL}
 uniform sampler2D tFrom;
@@ -115,19 +117,21 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
     uStock: value(new THREE.Vector3(s.halation, s.glare[0], s.density)),
     uEven: value(new THREE.Vector3(s.even[0], s.modelling, s.even[1])),
   });
-  const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uAt: value(new THREE.Vector4()) });
+  const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uRound: value(new THREE.Vector2()), uAt: value(new THREE.Vector4()) });
   let laid: 'kept' | 'over' | null = null;
-  const show = pass(SHOW_FRAG, { tPrint: value(printed.texture), uRes: view.uRes, uBeat: value(0), uKeen: value(s.keen), uFall: v2(s.falloff, s.fringe), uGrain: v2(s.grain, GRAIN_SPREAD), tGrain: value(grainSheet()) });
+  const rebuild = createFilmRebuild(); // (where the screen is finer than what was drawn)
+  const rebuilt = sheetOf();
+  const show = pass(SHOW_FRAG, { tPrint: value(printed.texture), uRes: v2(), uBeat: value(0), uKeen: value(s.keen), uFall: v2(s.falloff, s.fringe), uGrain: v2(s.grain, GRAIN_SPREAD), tGrain: value(grainSheet()) });
   const passes = new THREE.Scene();
-  passes.add(...all.map((p) => p.mesh));
+  passes.add(...[...all, ...rebuild.passes].map((p) => p.mesh));
 
   const size = (width: number, height: number): void => {
-    for (const t of [target, gathered, printed, mirrored]) sized(t, width, height);
+    for (const t of [gathered, printed, mirrored]) sized(t, width, height);
     for (const t of [rough, bounced, dim, airs, airs2, half, spread, filled]) sized(t, width, height, 0.5);
     for (const t of [wide1, wide2]) sized(t, width, height, 0.125);
-    for (const t of [level, level2]) sized(t, width, height, 0.25);
-    down.forEach((t, i) => sized(t, width, height, 0.5 ** (i + 1)));
-    up.forEach((t, i) => sized(t, width, height, 0.5 ** (i + 1)));
+    const as = LINES / height; // (what goes wide goes as wide in the picture however finely it is drawn)
+    for (const t of [level, level2]) sized(t, width, height, 0.25 * as);
+    for (const sheets of [down, up]) sheets.forEach((t, i) => sized(t, width, height, i ? as * 0.5 ** (i + 1) : 0.5));
     halfRes.value.set(airs.width, airs.height);
     halve.uniforms.uTexel.value.set(1 / width, 1 / height);
   };
@@ -161,11 +165,12 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
     lay(how) {
       laid = typeof how === 'object' ? how && 'over' : how;
       if (!how || how === 'kept') return;
-      const { blur = 0, push = 0, glow = [0, 0, 0], at = [0.5, 0.5], to = at, first = 'dark' } = how.join;
+      const { blur = 0, push = 0, back = 0, glow = [0, 0, 0], at = [0.5, 0.5], to = at, round = 0, first = 'dark' } = how.join;
       const u = joins.uniforms;
       u.uK.value = how.k;
       u.uHow.value.set(blur, push, first === 'dark' ? 1 : -1, 0.7);
       u.uGlow.value.set(...glow);
+      u.uRound.value.set(round, back);
       u.uAt.value.set(...at, ...to);
     },
     before: shades.find,
@@ -229,15 +234,25 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
         sized(joined, width, height);
         joins.draw(renderer, joined);
       }
-      show.uniforms.tPrint.value = (laid === 'over' ? joined : printed).texture;
-      if (laid !== 'kept') show.draw(renderer, target);
+      if (laid !== 'kept') {
+        let picture = laid === 'over' ? joined : printed;
+        const screen = renderer.domElement;
+        const finer = screen.height > height;
+        if (finer) rebuild.draw(renderer, picture, rebuilt);
+        if (finer) picture = rebuilt;
+        sized(target, finer ? screen.width : width, finer ? screen.height : height);
+        show.uniforms.tPrint.value = picture.texture;
+        show.uniforms.uRes.value.set(target.width, target.height);
+        show.draw(renderer, target);
+      }
       renderer.autoClear = clear;
     },
     dispose() {
       shades.dispose();
       show.uniforms.tGrain.value.dispose();
+      rebuild.dispose();
       for (const p of all) p.dispose();
-      for (const t of [target, rough, bounced, dim, mirrored, airs, airs2, gathered, printed, under, joined, half, wide1, wide2, spread, filled, level, level2, ...down, ...up]) t.dispose();
+      for (const t of [target, rebuilt, rough, bounced, dim, mirrored, airs, airs2, gathered, printed, under, joined, half, wide1, wide2, spread, filled, level, level2, ...down, ...up]) t.dispose();
     },
   };
 }

@@ -5,16 +5,17 @@
  */
 
 const ROUND = 72; // places that are looked at
-const FAR = 7; // of those, from one knot to the next at the most
-const HASTE = 0.035; // what a radian a second weighs, for a second
+const FAR = 5; // of those, from one knot to the next at the most
+const HASTE = 0.12; // what a radian a second weighs, for a second
 const EVEN = [0.0625, 0.25, 0.375, 0.25, 0.0625]; // of five knots
 
-/** What it weighs `turn` places round, of those that were weighed, as a smooth curve through them. */
+/** What it weighs `turn` places round, of those that were weighed, as a smooth curve through them; which goes under them only in the bottom of a valley, and not at the foot of a cliff. */
 function between(all: readonly number[], turn: number): number {
   const n = Math.floor(turn);
   const k = turn - n;
   const [a, b, c, d] = [-1, 0, 1, 2].map((i) => all[(((n + i) % all.length) + all.length) % all.length]);
-  return b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a)));
+  const smooth = b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a)));
+  return Math.max(smooth, Math.min(b, c) - 0.25 * Math.min(Math.max(0, a - b), Math.max(0, d - c)));
 }
 
 /** `weighs`: at each knot, `apart` seconds from the last, what each of the places round weighs. The turns, radians, going on over a whole round where they do. */

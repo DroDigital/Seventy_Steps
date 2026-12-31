@@ -25,7 +25,7 @@ const PLASTER: Rgb = [0.5, 0.46, 0.38];
 export const DARK: Rgb = [0.3, 0.19, 0.12];
 export const WINDOWS: readonly Opening[] = [-4.3, 0, 4.3].map((x) => ({ x, wide: 2.1, sill: 1.15, head: 4.6, arch: true }));
 const TABLES = [[-3.7, -4.6], [3.7, -4.6], [-3.9, 3.4], [3.9, 3.4]] as const;
-export const LAMPS: readonly (readonly [number, number])[] = TABLES.flatMap(([x, z]) => [[x - 0.75, z], [x + 0.75, z]] as const);
+export const LAMPS: readonly (readonly [number, number])[] = TABLES.flatMap(([x, z], i) => [[x - 0.75, z], [x + (i ? 0.75 : 1.02), z]] as const); // (one of his stands farther out: it was between him and the lens)
 /** Where Peaslee lies over his table. */
 export const PEASLEE = { x: -3.7, z: -5.36 };
 
@@ -46,7 +46,7 @@ export function elms(root: THREE.Object3D): Kit {
 }
 
 /** The table he was found at, with its lamps, its books and its chairs: what is left when the room is not. */
-export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: boolean) => void)[] } {
+export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: boolean) => void)[]; aside: THREE.Object3D } {
   const kit = createKit();
   root.add(kit.root);
   const [x, z] = TABLES[0];
@@ -54,14 +54,17 @@ export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: bool
   const lamps = LAMPS.slice(0, 2).map(([lx, lz]) => switchedLamp(kit, { x: lx, y: 0.765, z: lz }));
   chair(kit, { x: PEASLEE.x, z: PEASLEE.z - 0.36, scale: [1.14, 1, 1.04] }); // (it is a broad coat; and nobody lies over a table but with the chair pushed back a little)
   chair(kit, { x: x - 0.7, z: z + 0.85, yaw: Math.PI - 0.1 });
-  chair(kit, { x: x + 0.8, z: z + 0.9, yaw: Math.PI + 0.12 });
-  openBook(kit, { x: -2.62, y: 0.765, z: -4.2, yaw: Math.PI + 0.25 }, 0.5, lesserPages);
+  const near = createKit(); // (a lens that looks over it at him has it taken away)
+  chair(near, { x: x + 0.8, z: z + 0.9, yaw: Math.PI + 0.12 });
+  near.build();
+  kit.root.add(near.root);
+  openBook(kit, { x: -2.93, y: 0.765, z: -4.2, yaw: Math.PI + 0.25 }, 0.5, lesserPages);
   openBook(kit, { x: PEASLEE.x + 0.09, y: 0.765, z: -4.42, yaw: Math.PI }, 0.5, elderPages);
   kit.build();
-  return { ...kit, lamps };
+  return { ...kit, lamps, aside: near.root };
 }
 
-const BELOW = [8, 2, 1, 5, 10, 3] as const; // who is seen on it, by their beds at St. Mary's (sleepers.ts)
+const BELOW = [8, 2, 4, 5, 7, 3] as const; // who is seen on it, by their beds at St. Mary's (sleepers.ts; its steps are too deep for a child's)
 /** What is under it then: the stair the sleepers go down (wellStair.ts), wide enough for the table to hang in. */
 export function abyss(root: THREE.Object3D, cast: Cast): Kit & { crowd: Walkers } {
   const kit = createKit();

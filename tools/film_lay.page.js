@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { lengthOf, shotAt } from '../src/data/film';
+import { lengthOf, lensOf, shotAt } from '../src/data/film';
 import { FILMS } from '../src/data/films';
 import { bringHands } from '../src/render/film/handModel';
 import { KEYS } from '../src/render/film/clothTrack';
@@ -16,12 +16,15 @@ import { momentOf } from '../src/render/film/filmSet';
 import { girthOf } from '../src/render/film/girth';
 import { bringMoves } from '../src/render/film/moves';
 import { bringProps } from '../src/render/film/propModel';
+import { BACK } from '../src/render/film/readingHall';
 import { SETS } from '../src/render/film/sets';
 import { bonesNow } from '../src/render/figureBones';
 import { skinInto } from '../src/render/figureSkinMath';
 import { loadCreatureModels } from '../src/render/models/modelLoad';
 import { SEE_THROUGH } from './film_clips.page.js';
 import { pathOf } from './film/arms/path';
+import { covering } from './film/cloth/blanket.js';
+import { blowing } from './film/cloth/sheer.js';
 import { bodyOf, trunkOf } from './film/cloth/body.js';
 import { coat } from './film/cloth/coat.js';
 import { drawn } from './film/cloth/drawn';
@@ -33,6 +36,8 @@ import { standing } from './film/cloth/stands.js';
 const HZ = 60;
 const TOLD = 2 * KEYS; // ...of which so many are told: tools/film/cloth/pack.py evens them into what is kept
 const UNIT = 2e-5; // metres
+const BLANKETS = 4e-5; // ...of a blanket's, which goes farther than any coat
+const SHEER = 1.5e-4; // ...and of a curtain's, that the wind has
 const STEPS = 14;
 const LEAP = { far: 0.15, turn: (25 * Math.PI) / 180 }; // from one sixtieth to the next: more than that, and it is another pose, not a movement
 const WARM = { arms: 60, still: 110, room: 45, cut: 40 }; // ticks: an arm goes from where its sleeve was cut to where it is wanted; it is let hang; when the room is there, and when its sleeve is as it was cut, of those
@@ -306,7 +311,7 @@ function rooms(scene) {
       });
     }
     (function walk(o) {
-      if (!o.visible || o.userData.actor) return;
+      if (!o.visible || o.userData.actor || o.parent?.userData.blanket) return; // (a blanket is no thing that stands, but cloth itself)
       if (o.isMesh && o.layers.isEnabled(0) && !SEE_THROUGH.has(o.name) && !o.isInstancedMesh && o.geometry.getAttribute('position') && o.material.uniforms && o.material.depthWrite && !o.material.transparent) {
         const was = its.get(o);
         if (!was) its.set(o, { at: o.matrixWorld.clone(), still: true });
@@ -352,6 +357,8 @@ export async function arms(id) {
     return set;
   };
   const people = {};
+  for (const { userData: { blanket } } of blanketsOf(scene)) people[`${blanket.who}~`] = blanket.wakes ? lengthOf(scene) : 3;
+  if (blows(scene)) people['window~'] = 12;
   const sets = new Set();
   for (let t = 0.05; t < lengthOf(scene); t += 0.25) {
     const set = tick(t, 0.25);
@@ -359,7 +366,10 @@ export async function arms(id) {
     for (const [who, a] of set.cast?.people ?? []) if (a.place.visible && dressed(a)) people[who] = (people[who] ?? 0) + 0.25;
   }
   let now = new Map();
-  for (const set of sets) for (const [who, a] of set.cast?.people ?? []) a.asked = (side, nth, k, to, all) => now.set(`${who} ${side} ${nth}`, { k, to: to.toArray(), all }); // (of one hold the last is the one)
+  for (const set of sets) for (const [who, a] of set.cast?.people ?? []) a.asked = (side, nth, k, to, all) => { // (of one hold the last is the one; but where the hand is, whatever its elbow does, is told first)
+    const key = `${who} ${side} ${nth}`;
+    now.set(key, { k, to: now.get(key)?.to ?? to.toArray(), all });
+  };
   const ways = [];
   const open = new Map();
   for (let n = 0; n / HZ <= lengthOf(scene); n++) {
@@ -428,24 +438,91 @@ export async function lay(id, { from = 0, to = 1e9, only = null, say = () => {} 
   return { takes: [...people.values()].flatMap((p) => p.takes()), spent };
 }
 
+/** The beds of a scene's own set, each with who is under its blanket and whether they get up. */
+function blanketsOf(scene) {
+  const beds = [];
+  setOf(scene.set).root.traverse((o) => {
+    if (o.userData.blanket) beds.push(o);
+  });
+  for (const { userData: { blanket } } of beds) blanket.wakes = !!scene.marks?.[`up${blanket.seed}`];
+  return beds;
+}
+
+/** When the muslin at its window is first seen, if it is. */
+function blows(scene) {
+  let its = null;
+  setOf(scene.set).root.traverse((o) => (its ??= o.userData.muslin ? o : null));
+  return its && scene.marks?.dream ? scene.marks.dream[0] : 0;
+}
+/** Lays it, from then until the lens has gone out past it. */
+export async function sheer(id) {
+  const scene = await sceneOf(id);
+  const from = blows(scene) - 0.1;
+  const eye = (t) => lensOf(scene, t, 0).eye;
+  const over = blowing(from, eye);
+  const keys = [over.lies()];
+  for (let n = 1; from + n / HZ < lengthOf(scene) && eye(from + n / HZ)[2] > BACK; n++) {
+    over.on();
+    if (n % (HZ / TOLD) === 0) keys.push(over.lies());
+    if (n % HZ === 0) await new Promise((r) => setTimeout(r));
+  }
+  return { who: 'window', net: 'muslin', from, keys, unit: SHEER };
+}
+
+/** Lays the blankets of some of its beds: of whoever gets up from the scene's first moment to its last, and of the rest as they have breathed out, and in. */
+export async function covers(id, whos) {
+  const scene = await sceneOf(id);
+  const set = setOf(scene.set);
+  const takes = [];
+  for (const bed of blanketsOf(scene).filter((b) => whos.includes(b.userData.blanket.who))) {
+    const { who, seed, wakes } = bed.userData.blanket;
+    const to = (t) => {
+      set.tick(momentOf(scene, t, 1 / HZ, shotAt(scene, t).index));
+      set.root.updateMatrixWorld(true);
+    };
+    const breath = (1.15 * momentOf(scene, 0, 0, 0).time + seed * 2.3) / (2 * Math.PI); // (`lie`, src/render/film/filmPoses.ts: how many they have drawn)
+    const out = wakes ? 0 : ((((0.75 - breath) % 1) + 1) % 1) * ((2 * Math.PI) / 1.15);
+    to(out);
+    const a = set.cast.people.get(who);
+    const over = covering(bed, a);
+    const { names, bones } = a.f.skin;
+    const [trunk, thigh] = ['torso', 'legR'].map((n) => bones[names.indexOf(n)]);
+    const poseAt = (t) => [+t.toFixed(3), ...[trunk, thigh].flatMap((b) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(b.matrixWorld)).normalize().toArray().map((x) => +x.toFixed(4)))];
+    over.fall();
+    const take = { who, net: wakes ? 'blanket' : 'breath', from: 0, keys: [over.lies()], pose: [poseAt(out)], unit: BLANKETS, still: !wakes };
+    const last = wakes ? Math.floor(lengthOf(scene) * HZ) : Math.round((Math.PI / 1.15) * HZ);
+    for (let n = 1; n <= last; n++) {
+      to(out + n / HZ);
+      over.on();
+      if (wakes && n % HZ === 0) take.pose.push(poseAt(n / HZ));
+      if (wakes ? n % (HZ / TOLD) === 0 : n === last) take.keys.push(over.lies());
+    }
+    takes.push(take);
+  }
+  return takes;
+}
+
 /** The same, for tools/film/cloth/pack.py: its numbers as text. `falls`: where the elbows are. */
 export async function laid(id, only, falls) {
   giveFalls(id, falls);
-  const { takes, spent } = await lay(id, { only });
-  const text = (keys) => {
+  const [blankets, people] = [only.filter((w) => w.endsWith('~')).map((w) => w.slice(0, -1)), only.filter((w) => !w.endsWith('~'))]; // (`bed3~`: the blanket of the third)
+  const { takes, spent } = people.length ? await lay(id, { only: people }) : { takes: [], spent: {} };
+  if (blankets.includes('window')) takes.push(await sheer(id));
+  takes.push(...await covers(id, blankets));
+  const text = (keys, unit) => {
     const all = new Int16Array(keys.length * keys[0].length);
-    keys.forEach((k, n) => k.forEach((x, i) => (all[n * k.length + i] = Math.max(-32767, Math.min(32767, Math.round(x / UNIT))))));
+    keys.forEach((k, n) => k.forEach((x, i) => (all[n * k.length + i] = Math.max(-32767, Math.min(32767, Math.round(x / unit))))));
     const bytes = new Uint8Array(all.buffer);
     const parts = [];
     for (let i = 0; i < bytes.length; i += 32768) parts.push(String.fromCharCode(...bytes.subarray(i, i + 32768)));
     return btoa(parts.join(''));
   };
-  return { spent, unit: UNIT, rate: TOLD, takes: takes.filter((k) => k.keys.length).map(({ keys, ...k }) => ({ ...k, count: keys.length, long: keys[0].length, keys: text(keys) })) };
+  return { spent, unit: UNIT, rate: TOLD, takes: takes.filter((k) => k.keys.length).map(({ keys, ...k }) => ({ ...k, count: keys.length, long: keys[0].length, keys: text(keys, k.unit ?? UNIT) })) };
 }
 
 /** Such takes, to be worn at once, as they are (`giveTakes`, src/render/film/clothTrack.ts). */
-export const raw = (takes) => takes.filter((k) => k.keys.length).map(({ who, net, from, keys: told }) => {
-  const keys = told.filter((_, i) => i % (TOLD / KEYS) === 0);
+export const raw = (takes) => takes.filter((k) => k.keys.length).map(({ who, net, from, still, keys: told }) => {
+  const keys = told.filter((_, i) => still || i % (TOLD / KEYS) === 0);
   const long = keys[0].length;
   const shapes = new Float32Array(long * keys.length);
   keys.forEach((k, i) => shapes.set(k, i * long));

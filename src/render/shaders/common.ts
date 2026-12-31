@@ -147,7 +147,11 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     vec3 c = uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
     if (uLampWindows[i].w < 0.0) lampMoon += c * face;
+#ifdef FILM
+    streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power) * smoothstep(0.0, 0.35, dot(n, dir)); // (what is lit from behind has no highlight along its edge: it was a row of white dots there)
+#else
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
+#endif
   }
   float peak = max(max(sum.r, sum.g), sum.b);
   lampMoon /= 1.0 + 0.55 * peak;

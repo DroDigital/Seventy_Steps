@@ -83,6 +83,8 @@ export interface Pipeline {
   nearField(field: NearField): void;
   /** Sets the world's own particles, near field, sea and mirrors aside, for a scene that is none of the world's (render/film), and has its picture finished by a pass of its own; the answer brings them back. */
   alone(finish?: Finish, shadows?: { sun: MoonShadow; lamps: LampShadows }, finer?: Finer): () => void;
+  /** Draws such a scene with that share of the lines it would have (ui/filmEase.ts). The world's own picture is not touched by it. */
+  finely(share: number): void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
@@ -138,6 +140,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const drawn = (): Drawn => ({ scene: target.texture, depth: target.depthTexture!, width: target.width, height: target.height });
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
+  const shown = new THREE.Vector2();
+  let spread = false; // the picture over the whole of the screen's own pixels
 
   const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon = true): void => {
     renderer.info.reset();
@@ -188,8 +192,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
-    if (finish) finish.finish(drawn(), camera, renderer);
-    else {
+    if (finish) {
+      finish.finish(drawn(), camera, renderer);
+      present.set(shown.set(finish.target.width, finish.target.height), canvasSize, spread); // (it may be finer than what was drawn: the screen's own)
+    } else {
       moments.take(renderer, target.texture);
       bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
       renderer.setRenderTarget(picture);
@@ -209,6 +215,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   };
 
   let finer: Finer | null = null;
+  let eased = 1; // the share of a film's lines that are drawn
   /** The world is drawn with one point to a pixel; its edges are its pixels'. */
   const points = (n: number): void => {
     if (target.samples === n) return;
@@ -257,8 +264,14 @@ export function createPipeline(parent: HTMLElement): Pipeline {
         points(0);
         cast = { sun: shadow, lamps };
         if (finer && ((finer = null), asked)) self.resize(...asked);
+        present.set(size, canvasSize, spread);
         present.show(picture.texture);
       };
+    },
+    finely(share) {
+      if (share === eased) return;
+      eased = share;
+      if (finer && asked) self.resize(...asked);
     },
     async warm(scene, camera) {
       await compile(scene, camera);
@@ -277,9 +290,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return { data, width, height };
     },
     shot() {
-      const [width, height] = [picture.width, picture.height];
+      const from = finish?.target ?? picture;
+      const { width, height } = from;
       const data = new Uint8Array(width * height * 4);
-      renderer.readRenderTargetPixels(finish?.target ?? picture, 0, 0, width, height, data);
+      renderer.readRenderTargetPixels(from, 0, 0, width, height, data);
       const image = new ImageData(width, height);
       for (let y = 0; y < height; y++) image.data.set(data.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4); // (its rows come from the bottom)
       const canvas = Object.assign(document.createElement('canvas'), { width, height });
@@ -294,10 +308,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       dpr = devicePixelRatio || 1;
       const screenW = Math.max(1, Math.round(cssW * dpr)); // the screen's pixels in the box
       const screenH = Math.max(1, Math.round(cssH * dpr));
-      const fine = finer ? Math.max(scale, Math.min(scale * finer.times, finer.lines / RENDER.height, screenH / RENDER.height)) : scale;
+      const fine = finer ? Math.max(scale, eased * Math.min(scale * finer.times, finer.lines / RENDER.height, screenH / RENDER.height)) : scale;
       const w = lowRes ? Math.round(RENDER.width * fine) : screenW;
       const h = lowRes ? Math.round(RENDER.height * fine) : screenH;
-      const spread = lowRes && even;
+      spread = lowRes && even;
       canvasSize.set(spread ? screenW : w, spread ? screenH : h);
       renderer.setSize(canvasSize.x, canvasSize.y, false);
       renderer.domElement.style.width = `${spread ? screenW / dpr : cssW}px`; // spread: one canvas pixel to each of the screen's

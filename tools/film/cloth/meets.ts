@@ -117,6 +117,20 @@ export function limb(at0: readonly [x: number, z: number], at1: readonly [x: num
   };
 }
 
+/** What stands there and does not move: `off` says how far off it a place is (below nothing: in it), and the way out of it in `into`. */
+export function stands(off: (x: number, y: number, z: number, into: number[]) => number, thick: number, rubs: number): Meets {
+  const way = [0, 0, 0];
+  return {
+    push(p, q, i) {
+      const o = i * 3;
+      const deep = thick - off(p[o], p[o + 1], p[o + 2], way);
+      if (deep <= 0) return;
+      for (let e = 0; e < 3; e++) p[o + e] += way[e] * deep;
+      rub(p, q, o, p[o], p[o + 1], p[o + 2], way[0], way[1], way[2], deep, rubs);
+    },
+  };
+}
+
 /** What was asked of each point once in a frame, because it is dear to ask: a plane each is not to go behind. */
 export interface Planes extends Meets {
   /** For point `i`: the way out, and how far along that its own place at the frame's beginning would have to go to be clear of it (less than nothing: it is clear by so much). */

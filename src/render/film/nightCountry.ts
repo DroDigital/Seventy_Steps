@@ -104,7 +104,7 @@ function strip(long: number, speed: number, lay: (ctx: Ctx, x: (metres: number) 
   for (let i = 0; i < n; i++) for (const turn of [-WIDE, 0, WIDE]) to.drawImage(sharp, turn + ((i + 0.5) / n - 0.5) * way, 0);
   const t = new THREE.CanvasTexture(out);
   t.wrapS = THREE.RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = 16;
   return t;
 }
 

@@ -664,6 +664,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #ifdef FIGURE_LIT
   vec2 sheen; // (how glossy he is there, and how tight the gloss)
   fn = figureForm(n, uv, gx, gy, sheen);
+#ifdef FIGURE_FINE
+  fn = figureFine(fn, uv, gx, gy, dpx, dpy);
+#endif
 #ifdef FIGURE_GRAIN
   vec3 worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy), sheen, dpx, dpy);
 #endif
@@ -976,7 +979,7 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
     shine = max(shine, hollowWater);
   }
 #ifdef FINE
-  shine = uPolish * fine.z * smoothstep(0.86, 0.97, n.y); // a waxed floor: the room lies in it
+  shine = max(uPolish, 0.0) * fine.z * smoothstep(0.86, 0.97, n.y); // a waxed floor: the room lies in it
 #endif
   if (uEmissive < 0.5 && uCharacter < 0.5) { // rain's streaks down what stands upright, moss on its ledges (shaders/material.ts)
     vec4 grime = grimeOf(vWorld, n);
@@ -1179,9 +1182,9 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
   { // 2026-12-26: and the room about it, more of it the more aslant it is seen, as sharp as it is smooth
     float keen = clamp(log2(max(uGloss.y * tightness, 1.0)) / 8.5, 0.0, 1.0);
 #ifndef SCANNED
-    keen *= smoothstep(0.02, 0.3, uGloss.x);
+    keen *= smoothstep(0.02, 0.3, uGloss.x) * step(0.0, uPolish); // (no room is seen in hair, however bright: its strands look all ways)
 #endif
-    vec3 own = mix(vec3(0.04), min(tex * tex * vTint * vTint * 1.2, vec3(1.0)), metal);
+    vec3 own = mix(vec3(uPolish < 0.0 ? 0.015 : 0.04), min(tex * tex * vTint * vTint * 1.2, vec3(1.0)), metal); // (the rest goes in among them)
     vec3 share = own + (max(vec3(keen * keen), own) - own) * pow(1.0 - max(dot(nh, toEye), 0.0), 5.0);
     vec3 seen = textureLod(uAround, reflect(-toEye, nh), 6.5 * (1.0 - keen)).rgb;
     col = sqrt(col * col + share * seen * seen * mix(filmOpen, 1.0, 0.3)); // (light is added as light: what is shown is its root)
@@ -1242,6 +1245,10 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)
+#ifdef FILM
+  if (isnan(col.r + col.g + col.b)) col = vec3(0.0); // (one such point, seen in brass, and the lens's glare is made of it)
+  col = min(col, vec3(12.0));
+#endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);
 #else

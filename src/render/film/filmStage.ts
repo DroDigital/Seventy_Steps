@@ -48,6 +48,8 @@ export interface FilmStage {
   prepare(film: Film, made?: (share: number) => Promise<void>): Promise<void>;
   /** Draws a scene as it is `t` seconds in. `unrest`: the share of the hand's sway in the lens; `ending`: the one it comes in over. */
   draw(scene: FilmScene, t: number, unrest?: number, ending?: Ending | null): void;
+  /** Is drawn with that share of its lines from here on. */
+  finely(share: number): void;
   /** The world's own picture again. */
   end(): void;
 }
@@ -194,6 +196,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       if (!ending) kept = '';
       paint(scene, t, unrest, !ending);
     },
+    finely: pipeline.finely,
     end() {
       restore?.();
       restore = null;

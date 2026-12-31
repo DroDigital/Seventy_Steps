@@ -60,10 +60,12 @@ export interface FilmWords {
 export interface FilmJoin {
   secs: number;
   blur?: number; // how far both go out of focus on the way: a share of the picture's height
-  push?: number; // how much nearer the lens goes into the one that ends
-  glow?: readonly [red: number, green: number, blue: number]; // a light that swallows the one and gives up the other...
-  at?: readonly [x: number, y: number]; // ...from here in the picture (0..1, from its lower left; where the lens goes into it, too)...
-  to?: readonly [x: number, y: number]; // ...to here
+  push?: number; // how much nearer the lens goes into the one that ends...
+  back?: number; // ...and how much nearer it still is as the other begins
+  at?: readonly [x: number, y: number]; // what it goes into there, in the picture (0..1, from its lower left)...
+  to?: readonly [x: number, y: number]; // ...and what of the other lies on that, and is where it was when the lens is back
+  glow?: readonly [red: number, green: number, blue: number]; // a light there, in which both burn out
+  round?: number; // the dark closes round it, to so much of the picture's height, and opens again
   first?: 'dark' | 'bright'; // what of the one that ends gives way first
 }
 
@@ -132,6 +134,8 @@ const EASES: Readonly<Record<NonNullable<FilmShot['ease']>, (k: number) => numbe
 /** A focus pulled by hand: slow to leave and slow to come, and by the ring's own measure, on which a far thing is next to one further off still. */
 const pulled = (from: number, to: number, k: number): number => 1 / (1 / from + (1 / to - 1 / from) * smooth(Math.min(1, Math.max(0, k))));
 
+const BREATHES = 0.02; // the share of what a lens sees that it loses for each step nearer its focus is pulled, in the ring's own measure (one over metres)
+
 export interface Lens {
   eye: [number, number, number];
   at: [number, number, number];
@@ -169,12 +173,14 @@ export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
   const hand = (shot.sway ?? 1) * unrest;
   const own = index * 31 + s.shots.length; // (each shot is another take)
   const [turn, step] = [0.0052 * hand * Math.min(far, 6), 0.0065 * hand];
+  const [near, away] = [shot.sharp ?? far, shot.sharpTo ?? shot.sharp ?? far];
+  const focus = shot.pull ? pulled(near, away, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(near, away);
   return {
     eye: eye.map((x, i) => x + step * handAt(t, own + i + 3)) as Lens['eye'],
     at: at.map((x, i) => x + turn * handAt(t, own + i)) as Lens['at'],
-    fov: mix(shot.fov, shot.fovTo ?? shot.fov),
+    fov: mix(shot.fov, shot.fovTo ?? shot.fov) * (shot.pull ? 1 - BREATHES * (1 / focus - 1 / near) : 1),
     roll: mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0) + 0.22 * hand * handAt(t, own + 6),
-    focus: shot.sharp === undefined ? far : shot.pull ? pulled(shot.sharp, shot.sharpTo ?? shot.sharp, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(shot.sharp, shot.sharpTo ?? shot.sharp),
+    focus,
     open: shot.open ?? 1,
     light: shot.light ?? 1,
   };

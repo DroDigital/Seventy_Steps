@@ -69,12 +69,13 @@ float lampReaches(int k, vec3 p) {
   vec4 at = uLSView[k] * vec4(p, 1.0);
   vec2 nf = uLSInfo[k].xy;
   float z = -at.z;
-  if (z <= nf.x || z >= nf.y) return 1.0;
+  float beside = uLSInfo[k].w > 1.5 ? 0.0 : 1.0; // (a beam has no light beside its map)
+  if (z <= nf.x || z >= nf.y) return beside;
   vec4 c = uLSProj[k] * at;
   vec2 uv = c.xy / c.w * 0.5 + 0.5;
-  if (any(lessThan(uv, vec2(0.004))) || any(greaterThan(uv, vec2(0.996)))) return 1.0;
+  if (any(lessThan(uv, vec2(0.004))) || any(greaterThan(uv, vec2(0.996)))) return beside;
   float d = k == 0 ? textureLod(uLSMap[0], uv, 0.0).r : k == 1 ? textureLod(uLSMap[1], uv, 0.0).r : textureLod(uLSMap[2], uv, 0.0).r;
-  return step(z - 0.02, nf.x * nf.y / (nf.y - d * (nf.y - nf.x)));
+  return step(z - 0.02, nf.x * nf.y / (nf.y - d * (nf.y - nf.x))) * max(beside, 1.0 - smoothstep(0.7, 0.98, 2.0 * length(uv - 0.5)));
 }
 
 // The share of a light that is thrown toward the eye, by how nearly the eye looks into it.

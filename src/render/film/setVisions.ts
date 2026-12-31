@@ -31,13 +31,13 @@ export function stair(): FilmSet {
   kit.build();
   const at = new THREE.Vector3();
   const lamps: FilmLamp[] = [
-    { at: [1.4, 6.5, 1.2], range: 17, tone: [0.5, 0.7, 1.05], power: 4.6, shadow: true, aim: [-0.16, -1, -0.14], wide: 74, air: 0.9 }, // the night they come from
-    { at: [0, -31, 0], range: 30, tone: [0.26, 1.0, 0.78], power: 5, halo: 0, air: 0.12 }, // and what is under all of it
-    ...LIT.map((_, i): FilmLamp => ({ at: [0, 0, 0], range: i < FLAMES ? 3.5 : 7, tone: [1.05, 0.58, 0.22], power: i < FLAMES ? 0.95 : 1.5, flicker: 0.1, halo: i < FLAMES ? 0.42 : 0, shadow: i === 1 || i === 2, flame: i < FLAMES ? { tall: 0.066, form: 'wick' } : undefined })),
+    { at: [1.4, 6.5, 1.2], range: 17, tone: [0.5, 0.7, 1.05], power: 2.2, shadow: true, aim: [-0.16, -1, -0.14], wide: 74, air: 0.9 }, // the night they come from
+    { at: [0, -31, 0], range: 34, tone: [0.26, 1.0, 0.78], power: 8, halo: 0, air: 0.5 }, // and what is under all of it
+    ...LIT.map((_, i): FilmLamp => ({ at: [0, 0, 0], range: i < FLAMES ? 2.7 : 5, tone: [1.05, 0.58, 0.22], power: i < FLAMES ? 0.85 : 0.9, flicker: 0.1, halo: i < FLAMES ? 0.42 : 0, shadow: i === 1 || i === 2, flame: i < FLAMES ? { tall: 0.066, form: 'wick' } : undefined })),
   ];
   const light = newLight({
-    air: [0.075, 0.1, 0.12],
-    mist: [0.012, 0.5, 0.7, 30],
+    air: [0.03, 0.045, 0.055],
+    mist: [0.016, 0.5, 0.7, 30],
     haze: { tone: [0.013, 0.062, 0.055], near: 5, far: 42, most: 0.97 },
     grade: [[0.006, 0.012, 0.018], [0.08, 0.15, 0.17], [0.46, 0.58, 0.52], [0.98, 1, 0.9]],
     graded: 0.25,
@@ -50,8 +50,8 @@ export function stair(): FilmSet {
     floor: -200,
     tick(m) {
       cast.begin(m);
-      crowd.tick(Math.max(0, m.since('stair')) * 1.4);
-      lamps[1].power = 5 + Math.sin(m.time * 2.1);
+      crowd.tick(Math.max(0, m.since('stair')) * 1.1);
+      lamps[1].power = 8 + 1.6 * Math.sin(m.time * 2.1);
       LIT.forEach((who, i) => {
         const lamp = lamps[2 + i];
         lamp.at = crowd.light(who, at).toArray();

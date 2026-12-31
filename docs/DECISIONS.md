@@ -8135,3 +8135,67 @@ Asked for: "continue with the rebalance".
   lies on it from the first frame, as faint as a lit room's is over moonlight, and grows as the country goes dark; what is beyond is sky, hills, marsh, woods and farms at their true distances. Who sits across from him is seen in the glass alone.
 - **A shot can pull its focus** (`data/film.ts` `pull`), here from the country to the face in the glass.
 - What helps from outside was weighed by its licence first: nothing is in the films that may not be shipped with a game that is sold. `numpy`, `scipy` and `pillow` make the files; the game itself has no new dependency.
+
+### What hangs, falls (the films' cloth, coats and arms; asked, 2026-12-27)
+
+- **A scene has a clock of its own** (`data/film.ts` `clockAt`): every second of a scene is always at the same time of day, whoever plays it, however fast. So what takes too long to work out while a film plays can be
+  worked out ahead of it and laid down in a file.
+- **The cloth is solved ahead of time** (asked: "everything should have cloth sim in the cinematics"; `tools/film_lay.mjs`, `tools/film/cloth`): a solver of small steps (XPBD: threads that do not give, some stiffness, weight, rubbing against the
+  body, the table and itself) lets each coat fall on whoever wears it, scene by scene. What it lays is packed to a few shapes and how much there is of each (`pack.py`), within a millimetre, and drawn in the vertex stage. In the game itself this
+  would take some eight seconds for one of a film.
+- **The world's people rest in the films as they were modelled, their arms held out** (`armsOut.ts`). The game binds them with their arms bent down to their sides, which puffed every shoulder and crumpled every armpit ("weird bulge and unnatural
+  shoulder bending and texture stretching"): that is far off in the world, and stays as it is there. Their coats are one net each, sleeves and all, of even four-cornered meshes (`coatNets.ts`, made by `tools/film_nets.mjs`), and the skin goes with the
+  net. What is a trunk's and what an arm's is told anew (`yoke.ts`), a sleeve is set in with a seam (`setIn`), and an arm brings its shoulder with it (`filmReach.ts` `shouldered`).
+- **Their sleeves fit** (asked: "make their wrists thicker but not too thick or make the sleeve close out tighter, or even a mix of both"): both. The arm in a sleeve is a little thicker than it was, and the sleeve is let out or taken in while it
+  is laid until its end sits on the wrist, with a hand's breadth of shirt at the most, of the linen of the collar (`cuffs.ts`).
+- **A collar stands about the neck and does not nod** (`yoke.ts` `collared`), and between them the skin is cut and closed (`nape.ts`): the painted strands at the nape lay across both.
+- **Two of them wear scanned wools** (asked: "HQ cloth texture on his and armitages clothing, websourced", "the colors should stay the same"): Peaslee a homespun, Dr. Armitage a serge (`woollen.ts`, `data/filmMatter.ts` `WOOLS`). The scan gives the
+  threads, their slope and their gloss; the colour is the one that was painted, and its mean does not move. Both are CC0: Poly Haven's Dirty Carpet and ambientCG's Fabric 029. A nearer match at ShareTextures was left out: its terms forbid
+  passing its files on.
+- **An elbow has one way through a scene** (`tools/film/arms/path.ts`, `elbowTrack.ts`): chosen moment by moment it fell from one side to the other, and that was the stutter. The least heavy way through the whole scene is found ahead of time, with the
+  cloth. `tools/film_motion.mjs` goes through every scene at sixty pictures a second and names whatever is jerked.
+- **Peaslee sleeps on his arms, his cheek on the one and the other out over the table** (`filmPoses.ts` `slump`), and **Dr. Armitage draws with his elbow out to his right** and his other hand flat on the sheet (`setDesk.ts` `DRAWS`).
+- **The books on Peaslee's table are written by hand** (asked: "on his book pages there should be the elder sign and other lovecraftian glyphs"; `quill.ts`, `grimoire.ts`): a nib that thickens and thins, ink that pools and soaks, a page of script beside
+  the Elder Sign in its ring. The signs are the game's own (`STROKES`), and the Elder Sign is a hand high, blackest and alone on its page; the other book has a being of the Great Race and nine lesser signs. The top shot of the library is taken from
+  behind him now, so that the sign is seen upright.
+- **Somebody is made once and stands wherever they are needed** (`bodies.ts`): a body cut, closed, dressed and painted for a near lens is a second's work, and the same eleven sleepers lie in the ward, go down the stair and stand in the library. Whoever
+  comes again shares the skin and its page; the joints, the hands and the cloth are their own.
+
+### Lit low, moved softly, and joined by their own light (the films; asked, 2026-12-27)
+
+- **Every scene is lit low, and in its own way** (asked: "it all looks too evenly lit", "i liked the darker lighting better", "dont match every scene to them, just take inspiration from them and adapt perfectly to each scene", "low-key lighting: ...
+  heavy shadows, deep blacks, and high contrast", "Spielbergian Lighting"). The library and the desk are as the author liked them and are not touched; the others are not made like them. Each has one strong light and lets the rest go black: the train
+  its hooded lamp, and in the tunnel only what comes from under the window; the ward the moon through its panes, a beam on one sleeper's face, and the tall man black before a lit passage; the stair the candles in people's fists and a green light far
+  below; the clock a warm light from the left that throws its shadow and the curtains' on the wall; the dream's window the moon behind muslin. What stands before a light is seen by its edge, and the air shows the way the light goes.
+- **A lamp can be a beam** (`FilmLamp.beam`; `shaders/filmLit.ts`, `filmAir.ts`, `lampShadow.ts`): it lights nothing beside its map, whose edge is round and soft. Without it whatever lay outside a narrow lamp's map counted as lit, and a wall beside a
+  door glowed. (A lamp with no map of shadows lights through walls as well: near one it is given a map.)
+- **In the library the lamps fail and for a second and a half there is only the moon** before the floor drops away: the author liked that light best.
+- **A movement is slowed or bent where it jerks, not smoothed over afterwards** (asked: "avoid stiffness", "sometimes the movements are stuttering"). A gaze goes from angle to angle and not from point to point (`filmPoses.ts` `gaze`), what somebody can
+  turn stops softly (`upTo`), a hand turns with the forearm it is on and never round by the side on which none does (`filmReach.ts` `turnedOver`), it is pushed out of a body by the mean of its places and not by the deepest, and the chalk and the pen go
+  by the length of their strokes (`ink.ts`). On the stair the hips' way over two steps is worked out before anybody walks: nowhere higher than both legs reach from, and quiet (`descent.ts` `borne`). Who wakes takes three seconds to sit up, not two.
+- **The scenes go over into each other by what is alike in them** (asked: "make the scene transitions way better"; `shaders/filmJoin.ts`): what the lens goes into in the one and comes back from in the other lie on each other all the way (`at`, `to`,
+  `push`, `back`). The ward's moonlit windows come up in the black pane of the train; the man in the doorway stays longest over the sleeper's table; the dark closes round the lantern on Armitage's desk and opens round it beside the bench (`round`); the
+  sun in the Gate is the sun in the library's window. A light that burns both out (`glow`) burns what is there and is not a disc before it: that was tried, and looked like one.
+- **Nobody sleeps in what they carry in the world**: a satchel's strap goes with the coat, and the man in dark spectacles is not among the sleepers any more (`sleepers.ts`; `OPENING_CAST` is a person shorter).
+- **The films are gone through in a test** (`tests/filmLaid.test.ts`, with the sets built without a page by `tests/filmSets.ts`; an audit, half a minute): every arm still lies in its sleeve as it did when the cloth was laid, and nobody is jerked.
+- **What covers and what hangs is cloth too** (asked: "everything should have cloth sim in the cinematics to further increase realism"). A blanket falls on whoever sleeps under it, is tucked in at the foot, slides into their lap as they sit up and lies
+  against the rail (`tools/film/cloth/blanket.js`); it is one net, drawn as wool and as the sheet turned down over it, each with an upper and a lower side (`blanket.ts`). Who sleeps on has two of it, breathed out and in, and it goes with their breath.
+  The muslin at the dream's window hangs by its pleats and has the wind on it: what meets it squarely presses, what runs along it hardly drags, and it gives way to the lens (`sheer.js`). The plush curtains are tied back in the dark and stand.
+  Such nets are drawn by cubic splines through their points (`drawnNet.ts`): twice as fine as they were laid, and with no corner to be seen at a fold.
+- **The picture is made finer by a network of its own** (asked: "Image Upscaling & AI Reconstruction"; `filmRebuild.ts`): a film drawn at some size is shown at twice that. A smooth enlargement (Catmull and Rom's) is right nearly everywhere; the network
+  adds what that lacks, from the light about each point: four small layers, 3,108 numbers, written into the page's shaders, so nothing is loaded and nothing new is depended on. It was taught on 63 of the films' own frames beside the same frames drawn at
+  twice the size, and measured on nine it was not shown. A big one (Real-ESRGAN) draws more, and invents: it is used on pictures ahead of time, where somebody looks at what comes out, and never while a film plays.
+- **The people's skins are made finer, not other** (asked: "retexture every character a little to match the quality", "make sure the new heads/models of the story characters don't deviate too much from the ingame look", "Don't change the investigator
+  model only maybe his textures a little"; `tools/film/people.py`, `fine.ts` `detailed`, `playerShade.ts` `FIGURE_FINE`). A face is eighty texels on their page. Real-ESRGAN makes the page four times finer, and what the game gets is only what that
+  differs by from the page it has, in nothing broader than a finger: no colour of anybody's changes, it lies on their nightshirts and combed hair as well, and it costs no time as a film is prepared. Its light and dark bend the surface as well, so a
+  wrinkle and a strand of a beard are seen by the light on them. The investigator has half of it. (The figures' first pages, as Tripo made them, would be better still: when they are here, the same file holds what those have more.)
+- **A slow machine sees a coarser picture, not a jerking one** (`ui/filmEase.ts`). A film keeps to its time whatever a frame takes, so on a machine that draws fewer than thirty in a second it went by jerks. Now it is drawn with fewer lines from the next
+  cut on (four fifths, then less, half at the least), where nobody sees it change, and the network above makes it finer again.
+- **Dr. Armitage's beard has one colour** (`beard.ts`). The page he is painted on has room for few colours, and the light that lay on one half of his beard had made it the colour of skin there, in spots; near a lens, and all the more since the pages are finer,
+  it looked like a rash. What is a beard is told by what is painted a finger's breadth about, takes the tone of white hair, and keeps its strands.
+- **Hair has no edge** (`wisps.ts`, `hair.ts`). The hair given to those whose hats are off stood a centimetre up from the brow at once and looked like a cap. It is flat where it begins now, and thirteen hundred single strands stand before it, thin where they leave the
+  skin and combed back over the rest. The neck goes on down inside the collar as a column (`nape.ts`), so that nobody looks past a collar's edge into nothing; and Armitage's shirt has the tone of linen (`woollen.ts`), where the light it was painted
+  with had left blotches of skin. Behind the ears it goes down to the nape (`backHair.ts`): there it used to end at the hat's edge, over painted hair of another colour. What is painted about the ears takes the colour of the hair they were given
+  (`redress.ts` `groomed`), a cap goes with its band, and hair throws back no picture of the room about it, only a sheen (`FINE.strands`).
+- **The demo carries what its opening shows and no more**: of `public/film/people` and `public/film/laid` only what is in the opening (`tools/demo/assets.ts`), so no name of somebody whom only an ending shows is in it.
+- **A lens breathes while its focus is pulled** (`data/film.ts` `BREATHES`): it sees up to two hundredths less as that comes nearer, as glass does. Only in the shots that pull it; the framing of the others is untouched.

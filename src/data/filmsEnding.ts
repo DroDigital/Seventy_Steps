@@ -25,9 +25,9 @@ const DAWN = (): FilmScene => ({
 });
 const WOKEN = (): FilmScene => ({
   id: 'woken', set: 'ward', text: line('seal', 1),
-  into: { secs: 1.5, glow: [0.95, 0.74, 0.42], at: [0.5, 0.7], to: [0.3, 0.62], blur: 0.014 }, // (one window's morning is another's)
+  into: { secs: 1.5, glow: [0.8, 0.62, 0.36], at: [0.5, 0.7], to: [0.3, 0.62], back: 0.5, blur: 0.012 }, // (one window's morning is another's)
   words: [{ at: 0.9, hold: 5.6, from: 0, to: 1 }],
-  marks: { lids: [0.4, 1.4], up7: [0.7, 2.6], up9: [1.5, 3.4], up1: [2.1, 4.0], up10: [2.5, 4.3], up8: [3.7, 5.6], shades: [5.2, 6.5], up2: [4.0, 5.9], up3: [4.7, 6.6] },
+  marks: { lids: [0.4, 1.4], up7: [0.5, 3.4], up9: [1.2, 4.0], up1: [1.7, 4.7], up10: [2.2, 5.0], up8: [2.9, 5.8], shades: [5.4, 6.8], up2: [3.6, 6.5], up3: [4.3, 7.2] },
   shots: [
     { dur: 4.2, eye: [-1.2, 1.72, 8.2], eyeTo: [-0.75, 1.5, 6.5], at: [0.75, 0.95, -1], atTo: [1.05, 0.95, -1.4], fov: 46, fovTo: 43, ease: 'glide', sharp: 6, sharpTo: 5, open: 0.5 },
     { dur: 3.2, eye: [3.86, 1.4, 0.46], eyeTo: [3.84, 1.46, 0.56], at: [0, 1.62, 1.45], atTo: [0, 1.6, 1.6], fov: 44, fovTo: 41, sharp: 5.5, sharpTo: 0.9, pull: [0.5, 1.6], open: 0.6 }, // (he comes up out of the dark before the lens, between it and the sun)
@@ -37,7 +37,7 @@ const LECTURE = (): FilmScene => ({
   id: 'lecture', set: 'lecture', text: line('seal', 1),
   into: { secs: 1.2, blur: 0.03, push: 0.1 },
   words: [{ at: 0.9, hold: 6.4, from: 1, to: 2 }],
-  marks: { reach: [2.5, 3.4], draw: [3.4, 10.1] },
+  marks: { reach: [2.2, 3.4], draw: [3.4, 10.1] },
   shots: [
     { dur: 4.6, eye: [2.3, 1.36, 6.5], eyeTo: [1.05, 1.5, 4.9], at: [0.0, 1.75, -3], atTo: [0.75, 1.72, -3], fov: 40, fovTo: 36, ease: 'glide', sharp: 9.2, sharpTo: 7.4, open: 0.7 },
     { dur: 4.4, eye: [-0.32, 1.62, -2.2], eyeTo: [0.02, 1.5, -2.28], at: [1.05, 1.86, -2.72], atTo: [1.42, 1.7, -2.74], fov: 38, fovTo: 34, sharp: 1.1, sharpTo: 1.75, pull: [1.2, 2.4], open: 0.8 },
@@ -58,7 +58,7 @@ const GATE = (): FilmScene => ({
 });
 const VIGIL = (): FilmScene => ({
   id: 'vigil', set: 'reading', text: line('silver_key', 1),
-  into: { secs: 1.8, glow: [1.25, 0.98, 0.6], at: [0.5, 0.58], to: [0.46, 0.78], push: 0.3 }, // (the sun in the Gate is the sun in the window)
+  into: { secs: 1.8, glow: [0.9, 0.7, 0.42], at: [0.5, 0.58], to: [0.46, 0.78], push: 0.3, back: 0.4 }, // (the sun in the Gate is the sun in the window)
   words: [{ at: 1.0, hold: 5.6, from: 0, to: 1 }, { at: 9.4, hold: 5.6, from: 1, to: 2 }],
   marks: { days: [0.4, 8.2] },
   shots: [
@@ -82,7 +82,7 @@ const COURT = (): FilmScene => ({
 });
 const RESTED = (): FilmScene => ({
   id: 'rested', set: 'reading', text: line('herald', 1),
-  into: { secs: 1.6, blur: 0.02, push: 0.5, at: [0.5, 0.5], first: 'bright' },
+  into: { secs: 1.6, blur: 0.02, at: [0.46, 0.77], to: [0.55, 0.8], push: 0.3, back: 0.5 }, // (the red light behind the two is the last to go, and lies where the window is)
   words: [{ at: 1.0, hold: 3.6, from: 0, to: 1 }, { at: 5.6, hold: 4.2, from: 1, to: 2 }, { at: 10.6, hold: 4.4, from: 2, to: 3 }],
   marks: { look: [1.2, 3.0], glance: [7.8, 9.6], shadow: [10.4, 13.4] },
   shots: [

@@ -24,6 +24,7 @@ export interface FilmLamp {
   shadow?: boolean; // one of the three whose shadows are drawn
   aim?: V3; // the way its map looks (down by default)
   wide?: number; // degrees its map takes in, where all it lights is before it: the narrower, the finer the shadows
+  beam?: boolean; // it lights nothing beside that (of the three with shadows): a round beam with a soft edge
   flame?: { tall: number; form?: FlameForm; hue?: FlameHue; at?: V3 }; // the fire seen in it, standing on `at` (its own place by default)
   halo?: number; // the radius of the glow about it
   air?: number; // how much of it is seen in the air: a lamp that burns 1, one that stands for a room's own light none, unless it is said
@@ -119,7 +120,7 @@ export function createFilmLamps(): FilmLamps {
         else lampHoods[slot].set(-1, -2, 1);
         u.uLampPlane.value[slot].set(0, 0, 0, 0);
         u.uLampWindows.value[slot].set(0, 0, 0, 0);
-        if (lamp.shadow && power > 0.004) casters.push({ slot, x, y, z, key: `film:${i}`, aim: lamp.aim ? { x: lamp.aim[0], y: lamp.aim[1], z: lamp.aim[2] } : { x: 0.01, y: -1, z: 0.02 }, wide: lamp.wide, far: lamp.range + 2 });
+        if (lamp.shadow && power > 0.004) casters.push({ slot, x, y, z, key: `film:${i}`, aim: lamp.aim ? { x: lamp.aim[0], y: lamp.aim[1], z: lamp.aim[2] } : { x: 0.01, y: -1, z: 0.02 }, wide: lamp.wide, only: lamp.beam, far: lamp.range + 2 });
         slot++;
       });
       for (; slot < LAMP_SLOTS; slot++) {

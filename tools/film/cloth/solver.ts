@@ -25,6 +25,8 @@ export interface Stuff {
 export const STUFFS = {
   coat: { weight: 0.52, gives: 1.2e-3, slants: 0.02, stiff: 75e-6, thick: 0.003, rubs: 0.42, air: 1.6 }, // a wool overcoat
   tweed: { weight: 0.36, gives: 1.4e-3, slants: 0.026, stiff: 38e-6, thick: 0.0024, rubs: 0.42, air: 1.8 },
+  blanket: { weight: 0.56, gives: 1.2e-3, slants: 0.022, stiff: 1.1e-4, thick: 0.005, rubs: 0.42, air: 1.8 }, // wool, and the sheet in it
+  sheer: { weight: 0.055, gives: 2e-3, slants: 0.06, stiff: 1.4e-6, thick: 0.002, rubs: 0.15, air: 0.3 }, // muslin (what the air does to it is in sheer.js)
   linen: { weight: 0.19, gives: 1.4e-3, slants: 0.03, stiff: 11e-6, thick: 0.0015, rubs: 0.32, air: 2.4 },
 } as const satisfies Record<string, Stuff>;
 

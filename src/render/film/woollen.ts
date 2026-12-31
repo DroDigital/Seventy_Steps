@@ -14,6 +14,7 @@ import { web } from './yoke';
 const BROAD = { over: 0.05, rounds: 30 }; // metres what is painted is evened over, along the cloth
 const KEPT = { broad: 0.42, dark: 0.55, specks: 0.1, under: 0.62 } as const; // how much is left of what lies broad on it; and of what is finer: of what is darker than `under` of its surroundings (a button, a slit), and of the rest
 const FRONT = { wide: 0.085, before: 0.04, from: 0.98, soft: 0.03 }; // a waistcoat, a tie, a shirt: they keep their own colours, and have half of the weave
+const LINEN = { tone: [0.78, 0.76, 0.71], light: 0.74, under: 1.51 } as const; // a shirt's: the light that lay on it as it was painted had left it blotches of the colour of skin; as light as that is as light as it is; and a beard begins over it, metres
 const LINING = 1.05; // under this height a coat's inside is seen
 const SPOT = 7; // texels: a square of the page that is all one cloth, for what is sewn on (cuffs.ts)
 
@@ -116,7 +117,9 @@ export function woollen(skin: FigureSkin | undefined): void {
     const light = (broad / own) ** KEPT.broad * Math.min(1.4, less) ** (KEPT.specks + (KEPT.dark - KEPT.specks) * (1 - smoothstep(less, KEPT.under * 0.7, KEPT.under)));
     const inside = lining(x, y, z);
     const keeps = inside ? 1 : front(x, y, z);
-    const to = mine.map((c, k) => (c * light * (1 - keeps) + (at[k] + (was[k] - at[k]) * 0.8) * keeps) * share + was[k] * (1 - share));
+    const shirt = keeps * (1 - smoothstep(y, LINEN.under - 0.006, LINEN.under)) * smoothstep(lightOf(was), 0.3, 0.42);
+    const fall = Math.min(1.1, lightOf(was) / LINEN.light) ** 0.8;
+    const to = mine.map((c, k) => (c * light * (1 - keeps) + (at[k] + (was[k] - at[k]) * 0.8) * keeps) * share + (was[k] + (LINEN.tone[k] * fall - was[k]) * shirt) * (1 - share));
     return [...to, 1 - share * (1 - 0.5 * keeps)];
   });
 }

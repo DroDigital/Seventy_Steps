@@ -93,27 +93,15 @@ export function bedside(kit: Kit, p: Place, c: Rgb): void {
   kit.put('glazed', p, turned([[0, 0.753], [0.036, 0.753], [0.041, 0.83], [0.038, 0.83], [0.034, 0.76], [0, 0.76]], [0.85, 0.86, 0.84], 16).translate(-0.1, 0, 0.05));
 }
 
-/** How high somebody sitting up in such a bed comes over the mattress, `down` metres of blanket from where their chin was: their thighs, their shins, their feet on end. */
-function seated(size: number, down: number): number {
-  const k = down / (size * 1.46);
-  const legs = 0.2 - 0.06 * THREE.MathUtils.smoothstep(k, 0.4, 0.85);
-  return (legs + 0.15 * Math.exp(-(((k - 0.965) / 0.05) ** 2))) * (0.45 + 0.55 * size) * (k < 1 ? 1 : Math.exp(-(((k - 1) / 0.05) ** 2)));
-}
-const FOLDED = 0.016; // half of how high a blanket's folded edge stands
-const waistOf = (size: number): number => 0.72 * size - 0.23; // metres of blanket from their chin to where it is turned back over somebody sitting up
-/** How high over the floor the turned-back blanket lies on their lap: a hand rests there. */
-export const lapOver = (size: number): number => 0.585 + seated(size, waistOf(size) + 0.15) + 2 * FOLDED;
-
-/** The blanket over someone in such a bed, from their chin to the bed's foot, their shape under it. `size`: how much of the bed they fill (a child less); `thrown`: they have sat up, and what covered them
- *  to the chin is turned back over their lap. */
-export function blanketed(size: number, c: Rgb, seed: number, thrown = false): THREE.BufferGeometry {
+/** How a blanket would lie over anybody in such a bed, from their chin to the bed's foot, their shape under it: a place for each `u` across it and `v` up it. `size`: how much of the bed they fill (a child
+ *  less). How it does lie on each of them is worked out ahead of time (blanket.ts); this is for where that has not come. */
+export function overBed(size: number, seed: number): (u: number, v: number) => readonly [number, number, number] {
   const rng = createRng(seed);
   const [lean, wrinkle] = [(rng() - 0.5) * 0.06, 4 + rng() * 3];
   const from = -0.55;
   const long = size * 1.46; // metres of them under it
   /** How high they come over the mattress, `down` metres from the chin: the shoulders, the breast, the legs, the feet. */
   const height = (down: number): number => {
-    if (thrown) return seated(size, down);
     const k = down / long;
     const legs = 0.39 - 0.15 * Math.min(1, Math.max(0, (k - 0.22) / 0.42));
     const feet = 0.13 * Math.exp(-(((k - 0.965) / 0.045) ** 2));
@@ -121,24 +109,13 @@ export function blanketed(size: number, c: Rgb, seed: number, thrown = false): T
   };
   const [half, turn, hang] = [0.505, 0.05, 0.25]; // it lies to the mattress's edge, goes over it in a bend, and hangs
   const reach = half - turn + (turn * Math.PI) / 2 + hang;
-  const bend = Math.PI * FOLDED;
-  /** Where the cloth `drawn` metres from its edge lies: how far down the bed, and how far off what it covers (turned back, it lies on itself). */
-  const laid = (drawn: number, s: number): readonly [down: number, off: number] => {
-    const waist = waistOf(size) + 0.018 * Math.sin(s * 4 + seed) - 0.05 * s * s;
-    const past = waist - drawn; // metres of cloth over the fold
-    if (!thrown || past <= 0) return [drawn, 0];
-    if (past < bend) return [waist - FOLDED * 1.4 * Math.sin(past / FOLDED), FOLDED * (1 - Math.cos(past / FOLDED))];
-    const back = past - bend;
-    const loose = 0.007 * (1 + Math.sin(back * 24 + s * 5 + seed)) * Math.min(1, back * 9);
-    return [waist + back * (0.94 + 0.05 * Math.sin(s * 3 + seed * 2)), 2 * FOLDED + loose];
-  };
-  return sheet(96, 132, (u, v) => {
+  return (u, v) => {
     const along = Math.abs(u - 0.5) * 2 * reach;
     const round = Math.min(Math.PI / 2, Math.max(0, along - half + turn) / turn);
     const x = Math.sign(u - 0.5) * (along < half - turn ? along : half - turn + turn * Math.sin(round));
     const falls = turn * (1 - Math.cos(round)) + Math.max(0, along - (reach - hang));
     const s = x / 0.47;
-    const [down, off] = laid((1 - v) * (0.98 - from), s);
+    const down = (1 - v) * (0.98 - from);
     const k = down / long;
     const parted = k > 0.5 && k < 1.02 ? 1 - 0.22 * Math.exp(-((s / 0.11) ** 2)) : 1; // between the legs
     const broad = (0.8 - 0.2 * Math.min(1, k)) * (0.6 + 0.4 * size);
@@ -146,9 +123,8 @@ export function blanketed(size: number, c: Rgb, seed: number, thrown = false): T
     const fold = 0.012 * Math.sin(s * wrinkle + down * 8 + seed) * Math.min(1, down * 4) + 0.008 * Math.sin(down * 19 + s * 3 + seed * 2);
     const drop = Math.min(1, falls / 0.08);
     const swing = 0.012 * drop * (1 + Math.sin(down * 11 + seed * 1.3 + Math.sin(down * 5 + s))) * Math.min(1, falls / 0.2); // (its hanging side in long folds)
-    const out = swing + off * Math.sin(round);
-    return [x + Math.sign(x) * out, 0.58 + hump + fold * (1 - drop) + Math.abs(fold) * 0.4 + off * Math.cos(round) - falls * (1 - 0.06 * Math.sin(down * 4 + seed)), from + down];
-  }, (_u, v) => (v > 0.9 ? [0.8, 0.79, 0.76] : c)); // (the sheet turned down over its edge)
+    return [x + Math.sign(x) * swing, 0.58 + hump + fold * (1 - drop) + Math.abs(fold) * 0.4 - falls * (1 - 0.06 * Math.sin(down * 4 + seed)), from + down];
+  };
 }
 
 /** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at (`pages` draws them). */

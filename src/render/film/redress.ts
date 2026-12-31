@@ -267,6 +267,23 @@ export function combed(skin: FigureSkin | undefined): void {
   });
 }
 
+/**
+ * What hair is painted about somebody's ears, in the colour of the hair they were given (hair.ts), in strands: from the height `nape` up. A beard stays as it is.
+ */
+export function groomed(skin: FigureSkin, hair: Rgb, nape: number): void {
+  const cloth = clothOf(skin);
+  const { smoothstep } = THREE.MathUtils;
+  repaint(skin, (head, face) => head.every((h) => h > 0.5) && !face.some(cloth), /^(head|hat|jaw)/, (was, x, y, z) => {
+    if (y < nape - 0.008 || (z > 0.035 && y < nape + 0.035)) return null;
+    const plain = (was[0] - was[2]) / Math.max(0.004, was[0]);
+    const its = Math.max(1 - smoothstep(lightOf(was), 0.085, 0.15), 1 - smoothstep(plain, 0.24, 0.32));
+    if (its <= 0) return null;
+    const along = Math.abs(x) > 0.05 ? 0.8 * y + 0.55 * z : x; // (they lie back over the ears, and down behind)
+    const strand = 0.55 + 0.32 * wander(along / 0.0085 + wander(y / 0.05, 3), 5) + 0.22 * wander(along / 0.0026, 9);
+    return [0, 1, 2].map((k) => was[k] + (hair[k] * strand - was[k]) * its) as unknown as Rgb;
+  });
+}
+
 /** The mean colour (0..1) painted on what of a body goes with the joints named so (and is `wanted`). */
 export function paintedTone(skin: FigureSkin, joints: RegExp, wanted?: (v: number, of: Record<'pos' | 'nor', THREE.BufferAttribute>) => boolean): Rgb {
   const g = skin.mesh.geometry;

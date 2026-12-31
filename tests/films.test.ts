@@ -121,6 +121,16 @@ describe('the films', () => {
       });
   });
 
+  it('has the lens go into something that is in the picture, and come back from something that is', () => {
+    for (const { id, into } of SCENES) {
+      if (!into) continue;
+      for (const place of [into.at, into.to]) for (const x of place ?? []) expect(x > 0 && x < 1, id).toBe(true);
+      expect((into.push ?? 0) >= 0 && (into.back ?? 0) >= 0, id).toBe(true);
+      expect(!!into.round && !!into.glow, `${id}: the dark closes, or a light burns out, not both`).toBe(false);
+      if (into.to) expect((into.push ?? 0) + (into.back ?? 0), `${id}: what is laid on something else is come nearer to`).toBeGreaterThan(0);
+    }
+  });
+
   it('the narrator has done with one scene before he begins the next', () => {
     const starts = startsOf(INTRO_FILM);
     INTRO_FILM.scenes.forEach((s, i) => {
@@ -162,6 +172,17 @@ describe('a shot and its lens (data/film.ts)', () => {
     expect(lensOf(scene, 3, 0)).toMatchObject({ focus: 1.5, light: 2, open: 1 });
   });
 
+  it('has its focus pulled, and sees a little less as that comes nearer, as a lens of glass does', () => {
+    const pulls: FilmScene = { id: 'y', set: 'train', words: [], shots: [{ dur: 4, eye: [0, 1, 0], at: [0, 1, 8], fov: 40, sharp: 8, sharpTo: 1, pull: [1, 3] }] };
+    const [before, on, after] = [0.5, 2, 3.5].map((t) => lensOf(pulls, t, 0));
+    expect([before.focus, before.fov]).toEqual([8, 40]);
+    expect(on.focus).toBeCloseTo(1.78, 2);
+    expect(after.focus).toBeCloseTo(1, 5);
+    expect(on.fov).toBeLessThan(40);
+    expect(after.fov).toBeLessThan(on.fov);
+    expect(after.fov).toBeGreaterThan(39);
+  });
+
   it('keeps still under reduced motion but for its own moves', () => {
     expect(lensOf(scene, 2.4, 0).eye).toEqual(lensOf(scene, 4.1, 0).eye);
     expect(lensOf(scene, 2.4, 1).eye).not.toEqual(lensOf(scene, 4.1, 1).eye);
@@ -179,7 +200,10 @@ describe('a shot and its lens (data/film.ts)', () => {
   it('ships whole with the demo, whose opening it is: every picture, every thing and every body, each with its licence', () => {
     const shipped = demoShip('.', new Set()).files;
     const made = readdirSync('public/film').flatMap((f) => (f.includes('.') ? [f] : readdirSync(`public/film/${f}`).map((of) => `${f}/${of}`)));
-    for (const f of made) expect(shipped, f).toContain(`film/${f}`);
+    const endings = FILMS.seal.scenes.concat(FILMS.silver_key.scenes, FILMS.herald.scenes).map((s) => `laid/${s.id}.bin`);
+    const strangers = made.filter((f) => f.startsWith('people/') && !shipped.includes(f.replace('.jpg', '.s7m'))); // (whom only an ending shows)
+    for (const f of made) if (endings.includes(f) || strangers.includes(f)) expect(shipped, f).not.toContain(`film/${f}`);
+      else expect(shipped, f).toContain(`film/${f}`);
     for (const of of ['LICENSE-hand', 'LICENSE-materials', 'LICENSE-motion', 'props/LICENSE-props', 'views/LICENSE-views']) expect(shipped).toContain(`film/${of}.txt`);
   });
 });

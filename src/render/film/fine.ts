@@ -31,7 +31,7 @@ export function finePicture(file: string, blank: readonly [number, number, numbe
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   t.flipY = false; // (its first row is v 0)
   t.name = `film:${file}`;
   t.needsUpdate = true;
@@ -72,6 +72,15 @@ export function grained(m: THREE.ShaderMaterial, wool?: WoolName): void {
   m.uniforms.uHasMap5.value = 0;
   m.uniforms.uGrain = { value: new THREE.Vector3(1 / metres, slope, tone) };
   m.defines.FIGURE_WOOL = '';
+}
+
+/** Lays on somebody's page what it lacks for a near lens (tools/film/people.py; shaders/playerShade.ts `FIGURE_FINE`): on a picture their body does not use otherwise. */
+export function detailed(m: THREE.ShaderMaterial, who: string): void {
+  if (!('FIGURE_BIND' in m.defines) || 'FINE_PAGE' in m.defines) return;
+  const [map, its] = 'FIGURE_FORM' in m.defines ? ['uMap5', 'uHasMap5'] : ['uMap2', 'uHasMap2'];
+  m.uniforms[map].value = finePicture(`people/${who === 'player' ? 'investigator' : who}`, [128 / 255, 128 / 255, 128 / 255]);
+  m.uniforms[its].value = 0;
+  m.defines.FIGURE_FINE = '';
 }
 
 /** Every picture asked for so far has come, or will not. */

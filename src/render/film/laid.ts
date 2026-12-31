@@ -12,8 +12,8 @@ export interface Laid {
   falls: Falls[];
 }
 interface Head {
-  unit: number; // metres
-  takes: (Omit<Take, 'middle' | 'shapes' | 'size' | 'shares'> & { long: number; parts: number })[];
+  unit: number; // metres, where a stretch does not say its own
+  takes: (Omit<Take, 'middle' | 'shapes' | 'size' | 'shares'> & { long: number; parts: number; unit?: number })[];
   falls: Falls[];
 }
 
@@ -29,9 +29,9 @@ export function readLaid(data: ArrayBuffer): Laid {
   };
   return {
     falls,
-    takes: takes.map(({ long: n, parts, ...k }) => ({
+    takes: takes.map(({ long: n, parts, unit: own = unit, ...k }) => ({
       ...k,
-      middle: Float32Array.from(new Int16Array(next(n * 2)), (x) => x * unit),
+      middle: Float32Array.from(new Int16Array(next(n * 2)), (x) => x * own),
       size: new Float32Array(next(parts * 4)),
       shares: new Int16Array(next(k.count * parts * 2)),
       shapes: new Int8Array(next(parts * n)),

@@ -31,7 +31,7 @@ const TRAIN: FilmScene = {
 
 const WARD: FilmScene = {
   id: 'ward', set: 'ward', ...card(1),
-  into: { secs: 1.4, glow: [0.42, 0.62, 0.85], at: [0.3, 0.55], to: [0.24, 0.62], blur: 0.014, push: 0.16 }, // (the tunnel ends in the moonlight of the ward's windows)
+  into: { secs: 1.6, push: 0.9, at: [0.5, 0.58], blur: 0.014, first: 'bright' }, // (into the black of the window, and the ward comes up in it by its moonlight)
   words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3 }],
   marks: { lids: [V + 4.2, V + 8.6], turn: [V + 14.7, V + 15.5], there: [V + 15.1, V + 15.15], near: [V + 15.3, V + 19], row: [V + 8.7, V + 11.7], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25] },
   shots: [
@@ -49,14 +49,14 @@ const LIBRARY: FilmScene = {
   id: 'library', set: 'reading', ...card(2),
   into: { secs: 1.5, push: 1.5, at: [0.5, 0.44], blur: 0.01, first: 'bright' }, // (into the dark of the tall man's coat, and a lamp comes up out of it)
   words: [{ at: V, hold: 7.9, from: 0, to: 1 }, { at: V + 9.25, hold: 2, from: 1, to: 2 }],
-  marks: { flick: [V + 4.7, V + 5.15], gone: [V + 5.0, V + 5.0], look: [V + 9.2, V + 10.4] },
+  marks: { flick: [V + 4.3, V + 4.75], gone: [V + 5.9, V + 5.9], look: [V + 9.2, V + 10.4] }, // (between the two there is only the moon)
   shots: [
     { dur: V + 3.9, eye: [-1.5, 1.95, -2.2], eyeTo: [-2.35, 1.42, -3.25], at: [-3.4, 0.9, -5.0], atTo: [-3.6, 0.9, -5.05], fov: 40, fovTo: 34 },
-    { dur: 1.1, eye: [-3.8, 2.5, -6.55], eyeTo: [-3.75, 2.75, -6.3], at: [-3.62, 0.78, -4.75], fov: 44, roll: 3, rollTo: 2 }, // (from behind him and over him, as he would see it: the sign on the open page stands upright over his head)
-    { dur: 3.9, eye: [-3.75, 2.75, -6.3], eyeTo: [-3.9, 7.4, -7.1], at: [-3.62, 0.78, -4.75], atTo: [-3.65, 0.0, -4.7], fov: 44, fovTo: 56, roll: 2, rollTo: -16, ease: 'gather' },
-    { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36 },
+    { dur: 1.6, eye: [-3.8, 2.5, -6.55], eyeTo: [-3.75, 2.75, -6.3], at: [-3.62, 0.78, -4.75], fov: 44, roll: 3, rollTo: 2 }, // (from behind him and over him, as he would see it: the sign on the open page stands upright over his head)
+    { dur: 3.4, eye: [-3.75, 2.75, -6.3], eyeTo: [-3.9, 7.4, -7.1], at: [-3.62, 0.78, -4.75], atTo: [-3.65, 0.0, -4.7], fov: 44, fovTo: 56, roll: 2, rollTo: -16, ease: 'gather' },
+    { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36, sharp: 2, sharpTo: 3.75, pull: [0.4, 1.5] }, // (from the back of the one who is meant to the one who asks it of him)
   ],
-  score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.95, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.9, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
+  score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.35, level: 0.14, tone: 700, secs: 0.4 }, { at: V + 5.85, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.9, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
 };
 
 const DESK: FilmScene = {
@@ -74,13 +74,13 @@ const DESK: FilmScene = {
 
 const BENCH: FilmScene = {
   id: 'bench', set: 'reading', ...card(4),
-  into: { secs: 1.4, glow: [1.15, 0.6, 0.2], at: [0.56, 0.5], to: [0.44, 0.33], push: 0.5, blur: 0.012 }, // (from the lantern's flame to its flame by the bench)
+  into: { secs: 1.5, at: [0.545, 0.29], to: [0.36, 0.31], push: 1.1, back: 0.9, round: 0.14, blur: 0.006 }, // (the dark closes round the lantern's flame, and opens round it where it stands by the bench)
   words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2 }],
   marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.6, V + 10.6], wake: [V + 12.6, V + 18.2], look: [V + 12.4, V + 15.4], stir: [V + 13.6, V + 17.0], past: [V + 11.8, V + 14.2] },
   shots: [
     { dur: V + 2.7, eye: [3.1, 1.9, 5.6], eyeTo: [2.1, 1.6, 4.3], at: [-0.1, 0.9, -1.4], atTo: [-0.1, 0.9, -1.4], fov: 46, fovTo: 43, sharp: 6.2, sharpTo: 4.7, open: 0.6 },
     { dur: 3.9, eye: [1.45, 1.3, -5.9], eyeTo: [1.83, 1.62, -7.1], at: [2.13, 1.35, -8.6], atTo: [2.15, 1.72, -8.6], fov: 34, fovTo: 24, ease: 'glide' },
-    { dur: 2.0, eye: [0.02, 1.02, 0.52], eyeTo: [-0.1, 0.96, 0.42], at: [-0.86, 0.7, 0.02], fov: 32, fovTo: 27, roll: -14, rollTo: -9 },
+    { dur: 2.0, eye: [-0.63, 0.98, 0.9], eyeTo: [-0.5, 1.1, 0.74], at: [-0.83, 0.715, 0], atTo: [-0.84, 0.71, 0], fov: 28, fovTo: 25, rollTo: -3, ease: 'glide' },
     { dur: 2.0, eye: [-2.6, 1.35, 4.9], eyeTo: [-2.45, 1.32, 4.6], at: [0.6, 2.0, -6], atTo: [0.6, 2.0, -6], fov: 52, sharp: 11, open: 0.4 },
     { dur: 8.6, eye: [-0.55, 1.22, -4.9], eyeBy: [-0.32, 1.64, -7.3], eyeTo: [-0.1, 2.3, -9.8], at: [0.1, 1.95, -9], atBy: [0.15, 1.5, -14.5], atTo: [0.6, 4.2, -22], fov: 46, fovTo: 58, ease: 'glide', sharp: 3.6, sharpTo: 210, pull: [2.4, 4.6], open: 0.4 }, // past whoever stands there, through the muslin and out over the sill
   ],

@@ -149,7 +149,7 @@ def ward(r):
 
 def library(r):
     d = Desk(13.8, 2.4)
-    flick, gone, back = V + 4.7, V + 5.0, V + 8.9
+    flick, gone, back = V + 4.3, V + 5.9, V + 8.9
     # the reading room after hours: its great air, someone far off in it, the clock
     air = level(hp(loop(r.rec(639332, 60, 90), 16.5), 40), -40)
     far = level(lp(hp(r.rec(65608, 22, 40), 140), 1500), -43)[:, :int(16.5 * SR)]
@@ -161,13 +161,13 @@ def library(r):
     d.lay(ride(level(hp(ticks, 300), -47), hold), 0, pan=0.45, room='hall', wet=-4, dry=-5, bus='bed')
     # one lamp, and one who sleeps with his face in a book
     hum = level(lp(loop(r.rec(866662, 2.3, 3.4), 15, 0.3), 1800), -44)
-    d.lay(ride(hum, [(0, -14), (1.4, 0), (flick, 0), (flick + 0.05, 7), (flick + 0.1, -4), (flick + 0.17, 8), (flick + 0.24, -10), (flick + 0.3, 6), (gone, -60), (back - 0.01, -60), (back, 1), (13.5, 0), (15, -40)]), 0, pan=-0.1, room='hall', wet=-18)
+    d.lay(ride(hum, [(0, -14), (1.4, 0), (flick, 0), (flick + 0.05, 7), (flick + 0.1, -4), (flick + 0.17, 8), (flick + 0.24, -10), (flick + 0.3, 6), (flick + 0.44, -8), (flick + 0.47, -60), (back - 0.01, -60), (back, 1), (13.5, 0), (15, -40)]), 0, pan=-0.1, room='hall', wet=-18)
     each = sleepers(r)
     for at, k in ((0.5, 1), (4.1, 4)):
         d.lay(level(lp(speed(each[k][0], -4.5), 3000), -35), at, pan=-0.15, room='hall', wet=-13)
     for at, k in ((1.9, 1), (3.55, 2)): # somebody still turns pages, tables away
         d.lay(level(lp(r.own(f'sfx/page{k}'), 2600), -44), at, pan=0.6, room='hall', wet=-2, dry=-6)
-    # the lamp fails for a moment, and the floor is not there
+    # the lamps fail, and there is only the moon; and then the floor is not there
     spark = r.rec(574100, 1.7, 5.0)
     d.lay(level(hp(cut(spark, 0.1, 0.62, 0.002, 0.05), 400), -31), flick, pan=-0.1, room='hall', wet=-10)
     d.lay(level(fade(drawn_in(peak(bowl(C3, 3, 'gone'), -6), 'well', 1.7), 0.4, 0.01), -30), gone - 1.7)

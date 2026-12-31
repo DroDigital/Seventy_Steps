@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
+import type { V3 } from '../../data/film';
 import { box } from '../meshKit';
 import type { Rgb } from '../palette';
 import { createCast, type Actor } from './filmCast';
@@ -18,26 +19,16 @@ import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
 import { cutAway } from './finer';
-import { blanketed, IRON, ironBed, bedside, lapOver, LINEN } from './furnish';
+import { blanket } from './blanket';
+import { IRON, ironBed, bedside, LINEN } from './furnish';
 import { createKit, slab } from './setKit';
 import { FAR, FRAME, HALF, PASSAGE_LAMP, wardDoor, wardRoom } from './wardRoom';
 
 const BEDS_Z = [6.4, 3.7, 1.0, -1.7, -4.4, -7.1] as const;
-
-/** Draws a cloth into another of the same faces, by `k`. */
-function drawnInto(cloth: THREE.BufferGeometry, other: THREE.BufferGeometry): (k: number) => void {
-  const to = other.index ? other.toNonIndexed() : other;
-  const parts = (['position', 'normal'] as const).map((name) => ({ now: cloth.getAttribute(name), from: cloth.getAttribute(name).array.slice(), to: to.getAttribute(name).array }));
-  let shown = 0;
-  return (k) => {
-    if (k === shown) return;
-    shown = k;
-    for (const p of parts) {
-      for (let i = 0; i < p.from.length; i++) p.now.array[i] = p.from[i] + (p.to[i] - p.from[i]) * k;
-      p.now.needsUpdate = true;
-    }
-  };
-}
+const FACE: V3 = [-3.6, 0.84, 0.98]; // of the one who is looked at closely
+const LAP = 0.8; // metres over the floor that a hand rests on the blanket in somebody's lap
+const SHOWN = { under: 0.15, aside: 0.15 }; // metres from the nape down, and to either side, that of somebody asleep there is anything to be seen: their shoulders are under the sheet
+const LAPPED = 0.95; // ...and how high on somebody standing it lies before them then
 
 export function ward(): FilmSet {
   const kit = createKit();
@@ -68,9 +59,7 @@ export function ward(): FilmSet {
     holder.position.set(x, 0, z);
     holder.rotation.y = yaw;
     kit.root.add(holder);
-    const wrap = kit.thing('wool', blanketed(size, wool, i * 3 + 1), holder);
-    const thrown = drawnInto(wrap.geometry, blanketed(size, wool, i * 3 + 1, true));
-    return { bed, i, size, holder, wrap, thrown, x, z, yaw, side };
+    return { bed, i, size, over: blanket(holder, `bed${i}`, size, wool, i), x, z, yaw, side };
   });
   const leaves = [-1, 1].map((s) => {
     const hinge = new THREE.Group();
@@ -88,8 +77,9 @@ export function ward(): FilmSet {
   const light = newLight();
   const lamps: FilmLamp[] = [
     { at: [PASSAGE_LAMP[0], PASSAGE_LAMP[1] - 0.03, PASSAGE_LAMP[2]], range: 11, tone: [0.78, 0.98, 0.86], power: 0, shadow: true, aim: [0, -0.24, 1], halo: 0.4, air: 1, hood: [74, 101, 0.1] }, // behind the doors
-    { at: [-2.7, 1.7, 2.0], range: 3, tone: [0.75, 0.85, 1.2], power: 0 }, // on the face that is looked at closely
-    { at: [0, 2.6, 7.5], range: 8, tone: [0.55, 0.68, 1.0], power: 0.35 },
+    { at: [-2.4, 2.2, 4.6], range: 14, tone: [0.72, 0.88, 1.3], power: 0, shadow: true, aim: [FACE[0] + 2.4, FACE[1] - 2.2, FACE[2] - 4.6], wide: 10, beam: true }, // the moon, on the one face that is looked at closely: from the side, and on nothing else
+    { at: [0.16, 1.98, FAR - 5.2], range: 22, tone: [0.8, 1.0, 0.88], power: 0, shadow: true, aim: [-0.01, -0.02, 1], wide: 40, beam: true, air: 5 }, // and the light at the end of the passage, before which somebody stands
+    { at: [2.2, 0.75, 1.1], range: 3, tone: [1.0, 0.8, 0.6], power: 0 }, // in the morning: the sun off his own bed
   ];
   light.lamps = lamps;
   const asleep = (b: NonNullable<(typeof beds)[number]>): Actor => {
@@ -106,15 +96,18 @@ export function ward(): FilmSet {
   const covered = (a: Actor, as: 'lying' | 'sitting'): void => {
     if (!above.has(a)) {
       const { names, inverseBind } = a.f.skin!;
-      const chin = new THREE.Vector3().setFromMatrixPosition(inverseBind[names.indexOf('head')].clone().invert()).y - 0.15;
+      const chin = new THREE.Vector3().setFromMatrixPosition(inverseBind[names.indexOf('head')].clone().invert()).y - SHOWN.under;
       const whole = new Map(figureMeshes(a.f).map((o) => [o, o.geometry]));
-      cutAway(a.f, (g) => (v) => g.getAttribute('position').getY(v) - chin);
+      cutAway(a.f, (g) => {
+        const at = g.getAttribute('position');
+        return (v) => Math.min(at.getY(v) - chin, SHOWN.aside - Math.abs(at.getX(v)));
+      });
       const lying = new Map(figureMeshes(a.f).map((o) => [o, o.geometry]));
       for (const [o, g] of whole) o.geometry = g;
       const legs = boundTo(a.f, (name) => /^(leg|thigh|knee|shin|calf|foot|toe|skirt|coat)/.test(name));
       cutAway(a.f, (g) => {
-        const share = legs(g);
-        return (v) => 0.5 - share(v);
+        const [share, at] = [legs(g), g.getAttribute('position')];
+        return (v) => Math.min(0.5 - share(v), Math.max(at.getY(v) - LAPPED, Math.min(-0.05 - at.getZ(v), at.getY(v) - 0.8), Math.abs(at.getX(v)) - 0.42)); // (of a shirt's skirts only what they sit on is seen)
       });
       above.set(a, new Map([...whole.keys()].map((o) => [o, { lying: lying.get(o)!, sitting: o.geometry }])));
     }
@@ -128,8 +121,7 @@ export function ward(): FilmSet {
     covered(a, 'lying');
     const head = -0.7; // where the pillow is, along the bed
     a.place.position.set(b.x + Math.sin(b.yaw) * (head + 0.72 * b.size), 0, b.z + Math.cos(b.yaw) * (head + 0.72 * b.size));
-    b.thrown(0);
-    b.wrap.scale.y = 1 + 0.02 * Math.sin(m.time * 1.15 + b.i * 2.3);
+    b.over.lay(m.scene.id, m.t, Math.sin(m.time * 1.15 + b.i * 2.3)); // (their breath is `lie`'s)
     return a;
   };
 
@@ -155,8 +147,8 @@ export function ward(): FilmSet {
         s.uCloud.value = 0.8;
         s.uStars.value = 0;
         s.uMoon.value.w = 0;
-        lamps[0].power = lamps[2].power = 0;
-        [lamps[1].at, lamps[1].power, lamps[1].range, lamps[1].tone] = [[2.2, 0.75, 1.1], m.shot === 1 ? 0.3 : 0, 3, [1.0, 0.8, 0.6]]; // (the sun off his own bed)
+        for (const l of lamps) l.power = 0;
+        if (m.shot === 1) lamps[3].power = 0.3;
         for (const l of leaves) l.hinge.rotation.y = 0;
         for (const b of beds) {
           if (!b) continue;
@@ -168,14 +160,13 @@ export function ward(): FilmSet {
           }
           covered(a, 'sitting');
           const hero = b.i === 8;
-          sitUp(a, m.time, up, 0.56 / b.size - 0.045, lapOver(b.size) / b.size, b.i, hero ? 0.3 : 0.7 * Math.sin(b.i * 2.4), hero ? m.k('shades') : 0);
-          b.wrap.scale.y = 1;
-          b.thrown(up);
+          sitUp(a, m.time, up, 0.56 / b.size - 0.045, LAP / b.size, b.i, hero ? 0.3 : 0.7 * Math.sin(b.i * 2.4), hero ? m.k('shades') : 0);
         }
         return;
       }
-      light.sun = { to: [-1, 0.72, 0.3], tone: [1.4, 1.8, 2.6] };
-      light.air = [0.3, 0.335, 0.45];
+      light.sun = { to: [-1, 0.72, 0.3], tone: [1.9, 2.5, 3.7] };
+      light.air = [0.13, 0.155, 0.235];
+      light.mist = [0.018, 0.45, 0.6, 16];
       light.hemi = [0.6, 1];
       light.haze = { tone: [0.035, 0.05, 0.085], near: 9, far: 34, most: 1 };
       light.grade = [[0.012, 0.016, 0.03], [0.14, 0.19, 0.27], [0.5, 0.58, 0.62], [0.96, 1, 0.95]];
@@ -186,10 +177,9 @@ export function ward(): FilmSet {
       s.uMoon.value.set(-1, 0.72, 0.3, 0.02);
       const [turn, there, near] = [m.k('turn'), m.k('there'), m.k('near')];
       const close = m.shot === 1;
-      lamps[0].power = there * 1.7;
-      lamps[1].power = close ? 0.4 : m.shot === 2 ? 0.6 : 0;
-      lamps[1].at = m.shot === 2 ? [-1.9, 2.1, 2.1 - 3.3 * m.k('row')] : [-2.7, 1.7, 2.0];
-      lamps[2].power = m.shot === 0 ? 0.4 : 0.16;
+      lamps[0].power = there * 1.3;
+      lamps[1].power = close ? 3.4 : 0;
+      lamps[2].power = there * 3;
       for (const b of beds) {
         if (!b) continue;
         const a = drawn(b, m);

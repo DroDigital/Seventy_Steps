@@ -122,6 +122,7 @@ export type Girth = (p: THREE.Vector3, into?: THREE.Vector3) => number;
 
 const WAIST = { from: 0.94, to: 1.1 }; // metres up: under it the trunk goes with the hips, over it with the ribs
 const NONE = -1; // ...where there is nothing of it
+const BOTH = 0.01; // metres: a place that is as deep in the head as in the trunk, all but that, has something of both ways out
 
 /** Theirs as they are now: the joints' places are taken once, and not again as an arm moves. */
 export function girthOf(a: Actor): Girth {
@@ -145,24 +146,21 @@ export function girthOf(a: Actor): Girth {
   const inHead = (p: THREE.Vector3): number => (1 - E.copy(p).applyMatrix4(skull).sub(head.at).divide(head.half).length()) * (small / size);
   return (p, into) => {
     const up = inHead(p);
-    if (up > 0) {
-      into?.copy(E).divide(head.half).transformDirection(face);
-      return up;
-    }
+    into?.copy(E).divide(head.half).transformDirection(face);
     H.copy(p).applyMatrix4(high);
     if (H.y < WAIST.to) H.lerp(L.copy(p).applyMatrix4(low), 1 - THREE.MathUtils.smoothstep(H.y, WAIST.from, WAIST.to));
     const { x, y } = H;
     const z = H.z - middle;
     const out = Math.hypot(x, z);
-    into?.set(out > 1e-4 ? x / out : 0, 0, out > 1e-4 ? z / out : 1).transformDirection(back);
-    const row = (y - LOW) / STEP - 0.5;
-    if (row < 0 || row >= ROWS - 1) return Math.max(up, NONE);
+    const [row, ends] = [Math.min(ROWS - 1.001, Math.max(0, (y - LOW) / STEP - 0.5)), Math.min(y - LOW - 0.5 * STEP, LOW + (ROWS - 0.5) * STEP - y)]; // (over it and under it there is an end to it, and it comes to that by and by)
     const way = (Math.atan2(x, z) / (2 * Math.PI) + 1) * ROUND - 0.5;
     const [r, w] = [Math.floor(row), Math.floor(way)];
     const [kr, kw] = [row - r, way - w];
     const at = (i: number, j: number): number => far[i * ROUND + ((j % ROUND) + ROUND) % ROUND];
     const here = (at(r, w) * (1 - kw) + at(r, w + 1) * kw) * (1 - kr) + (at(r + 1, w) * (1 - kw) + at(r + 1, w + 1) * kw) * kr;
     const lap = sits ? Math.max(0, 0.98 - y) * 4 : 0; // (whoever sits has their lap there, and hands on it)
-    return Math.max(up, (here - out - lap) / size);
+    const deep = Math.min(here - out - lap, ends) / size;
+    into?.lerp(E.set(out > 1e-4 ? x / out : 0, 0, out > 1e-4 ? z / out : 1).transformDirection(back), THREE.MathUtils.smoothstep(deep - up, -BOTH, BOTH)); // (the way out is from whichever of the two it is deeper in, and between them where it is in both)
+    return Math.max(up, deep);
   };
 }

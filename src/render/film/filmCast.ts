@@ -16,7 +16,7 @@ import { handless, handsOf, type Hand, type Side } from './filmHands';
 import { rotateHue, type Rgb } from '../palette';
 import { shirted } from './cuffs';
 import { evened, tweed, type Dye } from './redress';
-import { filmed, grained } from './fine';
+import { detailed, filmed, grained } from './fine';
 import { fallsAt, type Falling } from './elbowTrack';
 import { castsAsItIs } from './filmShadow';
 import { measured } from './girth';
@@ -59,7 +59,7 @@ function closely(m: THREE.ShaderMaterial): void {
   }
   page.magFilter = THREE.LinearFilter;
   page.minFilter = THREE.LinearMipmapLinearFilter;
-  page.anisotropy = 8;
+  page.anisotropy = 16;
   page.needsUpdate = true;
 }
 
@@ -107,6 +107,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
   place.userData.actor = { who, joints: { head: f.head, handR: f.handR, handL: f.handL, lap: f.body } }; // (by which a check finds them: tools/film_close.mjs)
   if (f.fixture) f.fixture.visible = false;
   if (who !== 'player') for (const hand of [f.handR, f.handL]) for (const held of hand.children) held.visible = false; // (a doctor's bag, a stick)
+  if (look.worn) for (const o of f.torso.children) if (o instanceof THREE.Mesh) o.visible = false; // (a satchel's strap goes with the coat they wear in the world)
   nearest(f);
   const { hands, clothes } = who === 'player' ? investigator(f, look) : bodied(f, who, look);
   for (const m of f.materials) {
@@ -115,6 +116,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
     if (who !== 'player' && 'FIGURE_BIND' in m.defines) m.defines.FIGURE_HUNG = '';
     filmed(m);
     grained(m, WOVEN[who]);
+    detailed(m, who);
     closely(m);
   }
   if (look.casts !== false) for (const skin of [f.skin!, ...(who === 'player' ? [] : [hands.R.skin!, hands.L.skin!])]) castsAsItIs(skin);

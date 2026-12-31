@@ -97,12 +97,31 @@ function within(fore: THREE.Vector3, along: THREE.Vector3, palm: THREE.Vector3, 
 }
 
 const DOWN = new THREE.Vector3(0, -1, 0);
+const NONE = new THREE.Quaternion();
+/** The roll of an upper arm about its own length is given to the elbow, but for a third of it: a sleeve sewn to the shoulder would be wrung by it (the investigator's are swung, not rolled: playerHands.ts). */
+function shared({ upper, lower, along }: Bent): Bent {
+  const swing = new THREE.Quaternion().setFromUnitVectors(DOWN, DOWN.clone().applyQuaternion(upper));
+  const twist = swing.clone().invert().multiply(upper);
+  const third = new THREE.Quaternion().slerp(twist, 0.3);
+  return { upper: swing.multiply(third), lower: third.clone().invert().multiply(twist).multiply(lower), along };
+}
+
+/** How far a hand is turned over on its forearm, radians, one way or the other; and a turn by so much. */
+const over = ({ y, w }: THREE.Quaternion): number => 2 * Math.atan2(w < 0 ? -y : y, Math.abs(w));
+const about = (angle: number): THREE.Quaternion => new THREE.Quaternion(0, Math.sin(angle / 2), 0, Math.cos(angle / 2));
+/** A hand on its forearm, by `k` from one way of lying there to another: it is turned over as a forearm turns, and never round by the side on which none does (the shortest way through the air
+ *  is now the one and now the other, and a hand that is asked halfway between them would flip). */
+export function turnedOver(from: THREE.Quaternion, to: THREE.Quaternion, k: number): THREE.Quaternion {
+  const [a, b] = [over(from), over(to)];
+  return about(a + (b - a) * k).multiply(about(-a).multiply(from).slerp(about(-b).multiply(to), k));
+}
 
 /**
  * Brings a hand to a thing and closes the wrist on it, by `k` from where the pose has them: straight through the air, as hands go, with the elbow going over from the one place to the other (its joints
  * turned each by itself, an arm swung round in ways no arm goes: "robot-like"). Its fingers' shape must have been laid.
  */
 export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
+  const nth = a.holds ? a.holds[side]++ : 0; // (counted whether it holds yet or not: its elbow's way goes by this number)
   if (k <= 0) return;
   if (a.hangs) a.hangs[side] = false;
   if (a.laps) a.laps[side] = undefined;
@@ -139,7 +158,6 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
     const { x, y, z } = parent.localToWorld(p.add(arm.position));
     return Math.max(0, Math.min(table.top + thick - y, x - table.x[0], table.x[1] - x, z - table.z[0] + thick, table.z[1] - z));
   });
-  const nth = a.holds ? a.holds[side]++ : 0;
   const known = a.falls?.(side, nth);
   /** Where the elbow falls with the wrist there. */
   const falls = (to: THREE.Vector3): THREE.Vector3 => elbowOf({ to, upper, fore, palm, along, ...axes, trunk, sleeve, within: inTable }, wanted, h.firm, known, a.asked && ((all) => a.asked!(side, nth, k, to, all)));
@@ -149,14 +167,18 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   const all = a.hands[side].places();
   /** Brings the hand to where none of it is in what it lies on, nor in themselves. */
   const clears = (to: THREE.Vector3): void => {
-    let [low, most] = [1e9, 0];
+    let [low, most, sum] = [1e9, 0, 0];
+    AWAY.set(0, 0, 0);
     for (const [p, thick] of all) {
       const q = parent.localToWorld(AT.copy(p).applyQuaternion(wrist).add(to).add(arm.position));
       low = Math.min(low, q.y - thick);
       const deep = girth(q, OUT) + thick;
-      if (deep > most) [most] = [deep, AWAY.copy(OUT)];
+      most = Math.max(most, deep);
+      const share = Math.exp(deep / EVENLY); // (the deepest of them says which way, and one that is all but as deep has its say in it: or the hand would leap as the one is passed by the other)
+      sum += share;
+      AWAY.addScaledVector(OUT, share);
     }
-    if (most > 0) place.addScaledVector(AWAY, Math.min(0.06, most));
+    if (most > 0) place.addScaledVector(AWAY, Math.min(0.06, most) / sum);
     if (h.on !== undefined) place.y += h.on - low;
     at.copy(parent.worldToLocal(AT.copy(place))).sub(arm.position);
   };
@@ -172,32 +194,40 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
     bent = solve(to, upper, fore, pole, -1);
     if (lies && (i === 2 || i === 5 || i === 8)) clears(to);
   }
+  const rolled = (b: Bent): Bent => (f.character === 'player' ? b : shared(b));
+  bent = rolled(bent);
+  let [lies0, lies1]: [THREE.Quaternion?, THREE.Quaternion?] = [];
   if (k < 1) { // on its way there
     const [from, turned] = [parent.worldToLocal(gripWas).sub(arm.position), home.clone().multiply(handWas)];
-    const was = turnOf(axes, from.clone().sub(grip.clone().applyQuaternion(turned)), parent.worldToLocal(elbowWas).sub(arm.position));
+    const wristWas = from.clone().sub(grip.clone().applyQuaternion(turned));
+    const was = turnOf(axes, wristWas, parent.worldToLocal(elbowWas).sub(arm.position));
+    const set = rolled(solve(wristWas, upper, fore, poleAt(axes, wristWas, was), -1)); // (the pose may have the arm rolled in another way than this would have it: that goes out of it on the way)
+    [lies0, lies1] = [set.upper.invert().multiply(arm.quaternion), elbow.quaternion.clone().multiply(set.lower.invert())];
     const goes = turnOf(axes, at.clone().sub(grip.clone().applyQuaternion(wrist)), pole);
-    wrist.copy(turned.slerp(wrist, k));
-    const to = from.lerp(at, k).sub(grip.clone().applyQuaternion(wrist));
-    bent = solve(to, upper, fore, poleAt(axes, to, was + Math.atan2(Math.sin(goes - was), Math.cos(goes - was)) * k), -1);
+    const own = turnedOver(hand.quaternion, bent.upper.clone().multiply(bent.lower).invert().multiply(wrist), k);
+    from.lerp(at, k);
+    wrist.copy(turned);
+    for (let i = 0; i < 6; i++) { // (where the wrist is hangs on how the hand lies on the forearm, and how that lies on where the wrist is)
+      const to = from.clone().sub(grip.clone().applyQuaternion(wrist));
+      bent = solve(to, upper, fore, poleAt(axes, to, was + (goes - was) * k), -1); // (an elbow goes over by way of below, and never over the top)
+      wrist.copy(bent.upper).multiply(bent.lower).multiply(own);
+    }
+    bent = rolled(bent);
   }
-  const local = bent.upper.clone().multiply(bent.lower).invert().multiply(wrist);
-  if (f.character !== 'player') { // the roll of an upper arm about its own length is given to the elbow, but for a third of it: a sleeve sewn to the shoulder would be wrung by it (his are swung, not rolled: playerHands.ts)
-    const swing = new THREE.Quaternion().setFromUnitVectors(DOWN, DOWN.clone().applyQuaternion(bent.upper));
-    const twist = swing.clone().invert().multiply(bent.upper);
-    const third = new THREE.Quaternion().slerp(twist, 0.3);
-    bent.upper = swing.multiply(third);
-    bent.lower = third.invert().multiply(twist).multiply(bent.lower);
+  arm.quaternion.copy(bent.upper);
+  elbow.quaternion.copy(bent.lower);
+  if (lies0 && lies1) {
+    arm.quaternion.multiply(lies0.slerp(NONE, k));
+    elbow.quaternion.premultiply(lies1.slerp(NONE, k));
   }
-  const own = THREE.MathUtils.smoothstep(k, 0, 0.12); // (the pose may have rolled the arm in another way)
-  arm.quaternion.slerp(bent.upper, own);
-  elbow.quaternion.slerp(bent.lower, own);
-  hand.quaternion.slerp(local, own);
+  hand.quaternion.copy(arm.quaternion).multiply(elbow.quaternion).invert().multiply(wrist);
   roll(a, side);
   if (import.meta.env.DEV && k > 0.98) told(a, side, { ...h, at: place });
 }
 
 const SLEEVE = 0.052; // metres: half of what an elbow in its sleeve is through
 const [AT, OUT, AWAY] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const EVENLY = 0.005; // metres
 const BACK = 0.03; // metres: from the middle of a palm through to the back of it
 
 /** A hand goes to somebody's own trunk and not into it: the place comes out to where their clothes are, and by a hand's thickness where the back of it is to them. */
@@ -299,10 +329,22 @@ export function gesture(keys: readonly HandKey[], late = 0.05): (t: number) => {
     return { at: at as unknown as V3, palm: ways.slice(0, 3) as unknown as V3, along: ways.slice(3) as unknown as V3 };
   };
 }
-/** One hold on the way to another. */
+/** How a hand lies whose fingers lie `along` and whose palm looks to `palm`. */
+function lying(palm: V3 | THREE.Vector3, along: V3 | THREE.Vector3): THREE.Quaternion {
+  const y = vec(along).normalize().negate();
+  const x = vec(palm).addScaledVector(y, -vec(palm).dot(y)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
+}
+/** One hold on the way to another: the hand is turned over from the one to the other, the short way round. */
 export function between(a: Hold, b: Hold, k: number): Hold {
   const mix = (p: V3 | THREE.Vector3, q: V3 | THREE.Vector3): THREE.Vector3 => vec(p).lerp(vec(q), k);
-  return { ...a, at: mix(a.at, b.at), palm: mix(a.palm, b.palm), along: a.along && b.along ? mix(a.along, b.along) : a.along, elbow: a.elbow && b.elbow ? (a.elbow.map((x, i) => x + (b.elbow![i] - x) * k) as unknown as V3) : a.elbow };
+  const elbow = a.elbow && b.elbow ? (a.elbow.map((x, i) => x + (b.elbow![i] - x) * k) as unknown as V3) : a.elbow;
+  if (!a.along || !b.along) return { ...a, at: mix(a.at, b.at), palm: mix(a.palm, b.palm), elbow };
+  const [p, q] = [lying(a.palm, a.along), lying(b.palm, b.along)];
+  const own = (of: V3 | THREE.Vector3, to: V3 | THREE.Vector3, turned: THREE.Quaternion): THREE.Vector3 => // (a palm that is not quite square to its fingers stays as much out of it)
+    vec(of).applyQuaternion(p.clone().invert()).lerp(vec(to).applyQuaternion(q.clone().invert()), k).applyQuaternion(turned);
+  const turned = p.clone().slerp(q, k);
+  return { ...a, at: mix(a.at, b.at), palm: own(a.palm, b.palm, turned), along: own(a.along, b.along, turned), elbow };
 }
 
 /** Says, while the films are being made, whose hand does not get to its thing: from most sides it looks as if it did (tools/film_reach.mjs). */
@@ -327,6 +369,10 @@ function roll(a: Actor, side: Side): void {
   bone.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(y, w));
 }
 
+/** How far over the ground an ankle is, the heel lifted by `heel`: with a joint at the toes the foot goes up from its ball, and without from the end of the shoe. */
+export const ankleOver = (f: Actor['f'], heel: number): number =>
+  f.ankle + (heel > 0 ? (f.toeR ? 0.105 : 0.205) * Math.sin(heel) - f.ankle * (1 - Math.cos(heel)) : 0.055 * Math.sin(-heel));
+
 /** Plants a foot: its ankle over a point of the figure's own ground, its toes turned out by `out`, the heel lifted by `heel`; `knee`: where the knee looks, in the figure's own frame. */
 export function plant(a: Actor, side: Side, x: number, y: number, z: number, out = 0.12, heel = 0, knee: V3 = [0, 0.15, 1]): void {
   const f = a.f;
@@ -343,9 +389,8 @@ export function plant(a: Actor, side: Side, x: number, y: number, z: number, out
   }
   const back = chain.clone().invert();
   const turned = new THREE.Quaternion().setFromRotationMatrix(back);
-  const toe = side === 'R' ? f.toeR : f.toeL; // (with a joint there the foot goes up from its ball, and without from the end of the shoe)
-  const up = heel > 0 ? (toe ? 0.105 : 0.205) * Math.sin(heel) - f.ankle * (1 - Math.cos(heel)) : 0.055 * Math.sin(-heel);
-  const to = new THREE.Vector3(x, y + f.ankle + up, z).applyMatrix4(back).sub(leg.position);
+  const toe = side === 'R' ? f.toeR : f.toeL;
+  const to = new THREE.Vector3(x, y + ankleOver(f, heel), z).applyMatrix4(back).sub(leg.position);
   const pole = new THREE.Vector3(knee[0] * s + s * Math.sin(out) * 0.8, knee[1], knee[2]).applyQuaternion(turned);
   const bent = solve(to, shin.position.length(), foot.position.length(), pole, 1);
   leg.quaternion.copy(bent.upper);

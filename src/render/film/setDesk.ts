@@ -288,6 +288,7 @@ export function desk(): FilmSet {
       lamps[1].power = drawing ? 0 : 0.1 + 0.95 * wick;
       lamps[0].at = drawing ? DRAWS.lamp : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
       lamps[0].power = 1 - 0.5 * during(s, 2.6, 6);
+      lamps[2].power = drawing ? 0.42 : 1.1; // (it lay blue on the sheet about the nib, and in the wet ink)
     },
     dispose: () => kit.dispose(),
   };

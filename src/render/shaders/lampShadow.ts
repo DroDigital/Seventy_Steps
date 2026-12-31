@@ -25,7 +25,7 @@ float lampTap(int k, vec2 uv, float b) {
 // The share of lamp map k's light that reaches wp (surface normal n): 1 in the open, less behind something solid; the same eight taps at every pixel.
 float lampShadowOf(int k, vec3 wp, vec3 n) {
 #ifdef FILM
-  return filmLit[k]; // (found before anything was lit, and soft: shaders/filmLit.ts)
+  return uDepthOnly < -0.5 && uLSInfo[k].w > 1.5 ? 0.0 : filmLit[k]; // (found before anything was lit, and soft: shaders/filmLit.ts; what is only seen in something smooth has no beam on it)
 #else
   vec4 lp = uLSView[k] * vec4(wp + n * uLSBias.z, 1.0);
   float z = -lp.z;

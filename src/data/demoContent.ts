@@ -89,7 +89,7 @@ export const KEEP = {
  * Who the opening's film shows asleep, or by the desk, and the demo never meets (2026-12-25, asked for: the opening may show what the demo does
  * not include): their bodies ship, and nothing of theirs besides. Not in `KEEP`, so their names, their words and their stories stay cut.
  */
-export const OPENING_CAST = ['willett', 'zamacona', 'carter', 'wilmarth', 'nathaniel'] as const;
+export const OPENING_CAST = ['willett', 'zamacona', 'carter', 'wilmarth'] as const;
 
 /** The opening's scenes (data/filmsIntro.ts), each of which has its sound (public/audio/film): the demo ships these and none of the endings'. */
 export const OPENING_SCENES = ['train', 'ward', 'library', 'desk', 'bench'] as const;

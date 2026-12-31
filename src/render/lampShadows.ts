@@ -18,6 +18,9 @@ import { LANTERN_CASTER, reachAlong } from './colliderShadow';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
 
+/** What the shaders are told instead of how far a lamp's shadow has come in, where the lamp is a beam (shaders/filmLit.ts, filmAir.ts, lampShadow.ts). */
+const BEAM = 2;
+
 /** A lamp that may cast: the slot it has among the shader's lamps, where it burns, and a key that is the same from frame to frame. */
 export interface Caster {
   slot: number;
@@ -33,6 +36,8 @@ export interface Caster {
   held?: readonly Collider[];
   /** Degrees its map takes in, where that is not the lamps' own (a film's lamp that looks at one thing). */
   wide?: number;
+  /** There is no light of it beside its map (a film's beam: render/film/filmLight.ts). */
+  only?: boolean;
 }
 
 export interface LampShadows {
@@ -100,7 +105,7 @@ export function createLampShadows(tune: LampShadowTune = LAMP_SHADOWS): LampShad
         h.within = c.held;
         h.wide = c.wide;
         slots[c.slot] = k;
-        u.uLSInfo.value[k].w = h.fade;
+        u.uLSInfo.value[k].w = c.only ? BEAM : h.fade;
       });
     },
     render(renderer, scene, toward) {

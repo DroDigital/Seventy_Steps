@@ -19,7 +19,7 @@ export interface Stroke {
 export interface Hand {
   /** Metres a second, about, at a stroke's quickest... */
   pace: number;
-  /** ...and the seconds between one and the next. */
+  /** ...and the seconds between one and the next, if that is near: further off it takes the hand longer. */
   gap: number;
   /** How high the point goes between them, metres. */
   up: number;
@@ -52,6 +52,7 @@ export const lengthOfAll = (strokes: readonly Stroke[]): number => strokes.reduc
 
 const LEAVES = 0.45; // the share of its middling pace a stroke still has where the point leaves the sheet
 const HURRIES = 4.5; // metres a second, each second: how hard a hand turns and hurries, before all of a stroke is set to the time it takes
+const GOES = 0.68; // seconds, by the root of the metres: how long a hand takes from the end of one stroke to a place that far off (it hurries by 12 metres a second, each second, at the most)
 const TICKS = 240; // a second
 const ROUNDS = [0.3, 0.2, 0.1, 0.04] as const; // how much of the places before and after it a place is made of: a corner is a little rounder than it is drawn
 
@@ -145,10 +146,11 @@ export function writing(strokes: readonly Stroke[], hand: Hand): { at(t: number)
     before += long + PAUSE;
     const next = strokes[i + 1];
     if (!next) return;
-    const [x, y] = [0, 1].map((c) => quintic(row[ticks][c], ((row[ticks][c] - row[ticks - 1][c]) * ticks) / secs, 0, next.way[0][c], 0, 0, hand.gap));
+    const gap = Math.max(hand.gap, GOES * Math.sqrt(Math.hypot(next.way[0][0] - row[ticks][0], next.way[0][1] - row[ticks][1])));
+    const [x, y] = [0, 1].map((c) => quintic(row[ticks][c], ((row[ticks][c] - row[ticks - 1][c]) * ticks) / secs, 0, next.way[0][c], 0, 0, gap));
     const done = (before - PAUSE) / whole;
-    pieces.push({ from: now, secs: hand.gap, at: (t) => ({ x: x(t), y: y(t), up: hand.up * over(t / hand.gap), done }) });
-    now += hand.gap;
+    pieces.push({ from: now, secs: gap, at: (t) => ({ x: x(t), y: y(t), up: hand.up * over(t / gap), done }) });
+    now += gap;
   });
   return {
     secs: now,

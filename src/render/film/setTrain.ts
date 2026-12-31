@@ -174,16 +174,16 @@ export function train(): FilmSet {
   const light = newLight({
     sun: { to: [-1, 0.46, 0.34], tone: [0.7, 0.9, 1.5] },
     air: [0.3, 0.27, 0.29],
-    mist: [0.014, 0.35, 0.6, 1.7], // (and none beyond the glass)
+    mist: [0.012, 0.45, 0.6, 1.7], // (and none beyond the glass)
     haze: { tone: [0.02, 0.02, 0.03], near: 30, far: 130, most: 1 },
     grade: [[0.016, 0.012, 0.022], [0.2, 0.16, 0.2], [0.64, 0.52, 0.42], [1, 0.94, 0.8]],
     graded: 0.3,
     bloom: 1.1,
   });
   const lamps: FilmLamp[] = [
-    { at: [0.12, 2.1, 0], range: 4.4, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.05, shadow: true, halo: 0.42 },
-    { at: [-2.6, 1.9, 0], range: 7, tone: [1.15, 0.9, 0.55], power: 0, shadow: true, aim: [1, -0.12, 0] }, // the lamps beside the line
-    { at: [-0.86, 1.0, 0.5], range: 1.1, tone: [0.65, 0.75, 1.0], power: 0 }, // from under the window, on whoever sits by it
+    { at: [0.12, 2.1, 0], range: 4.4, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.05, shadow: true, halo: 0.42, hood: [46, 74, 0.13] }, // (what is over its shade is dark)
+    { at: [-2.6, 1.9, 0], range: 7, tone: [1.15, 0.9, 0.55], power: 0, shadow: true, aim: [1, -0.12, 0], air: 4 }, // the lamps beside the line, whose light goes through the compartment as they go by
+    { at: [-0.86, 1.05, 0.42], range: 1.5, tone: [0.65, 0.78, 1.05], power: 0 }, // from under the window, on whoever sits by it
     { at: [-0.5, 1.02, -0.2], range: 1.15, tone: [1, 0.74, 0.46], power: 0 }, // what the telegram throws back up under the brim of his hat
   ];
   light.lamps = lamps;
@@ -217,14 +217,14 @@ export function train(): FilmSet {
       const into = m.since('tunnel'); // seconds since its mouth came by the window
       const deep = ease(into, 0, 1.5); // how far the eye has got used to the dark
       const open = 1 - ease(into, -0.06, 0.06); // the night is still there
-      light.sun.tone = [0.7 * open, 0.9 * open, 1.5 * open];
-      light.air = [0.21 + 0.09 * open, 0.18 + 0.09 * open, 0.18 + 0.11 * open];
+      light.sun.tone = [1.05 * open, 1.4 * open, 2.35 * open];
+      light.air = [0.095 + 0.045 * open, 0.078 + 0.05 * open, 0.082 + 0.08 * open];
       shade.rotation.set(0.05 * Math.sin(time * 2.2) + jolt * 3, 0, 0.07 * Math.sin(time * 1.7 + 1) + jolt * 4);
       lamps[0].at = [0.12 + 0.24 * shade.rotation.z, 2.08, -0.24 * shade.rotation.x];
       lamps[0].power = 0.95 - 0.16 * deep - 0.4 * Math.exp(-(((into - 0.16) / 0.07) ** 2)); // (it sinks for a moment as the line goes in)
       lamps[1].power = 0;
-      if (open > 0) goesBy(((t + 1.1) % 3.7) - 1.5, 1.6);
-      else goesBy(into - 2.35, 2.6);
+      if (open > 0) goesBy(((t + 1.1) % 3.7) - 1.5, 2.4);
+      else goesBy(into - 2.35, 3);
       country.tick(time, time * SPEED, into * SPEED, 0.5 + 0.5 * deep, [...lamps[1].at, lamps[1].power * 0.6]);
       pane.share = 0.085 + 0.2 * deep;
       pane.looked = Math.max(m.k('glass'), ease(into, -0.5, 0.4));
@@ -259,7 +259,7 @@ export function train(): FilmSet {
       lookAt(man, -0.42, 1.24, -0.6, 0.7); // at him; and then at whoever looks into the glass
       lean(man.f.head, [0.02, 0.62, 0], beside);
       alive(man, time, 4, { head: 0.35 });
-      lamps[2].power = 0.4 * deep;
+      lamps[2].power = 1.2 * deep;
       lamps[3].power = 0.06 + 0.32 * look;
       lamps[3].at = [sheetAt[0] - 0.08 * look, sheetAt[1] + 0.2, sheetAt[2] + 0.02];
     },

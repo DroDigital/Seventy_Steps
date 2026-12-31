@@ -13,6 +13,10 @@ attribute vec4 aCloth; // where on its net: across, along (in points, the rim's 
 attribute vec4 aOff; // off the cloth: across it, along it, out of it; and how far out from the middle of a sleeve it lies (1: on its cloth)
 attribute vec3 aWay; // the way it faces, in the same frame
 uniform highp sampler2D uCloth; // the points, in the frame of whoever wears them; last in each row, its middle
+vec3 clothSure(vec3 v, vec3 other) { // (where a mesh was laid into a sharp fold its corners may look away from each other, or lie on each other: no way at all, and whatever mirrored it was as bright as the sun)
+  float l = dot(v, v);
+  return l > 1e-10 ? v * inversesqrt(l) : other;
+}
 #ifdef CLOTH_FACES
 vec4 clothPoint(float n) {
   int wide = textureSize(uCloth, 0).x, at = int(n + 0.5);
@@ -32,9 +36,9 @@ void clothPlace(out vec3 clothAt, out vec3 clothWay) { // (clothFaces.ts surface
   vec3 na = clothLooks(a.w), nb = clothLooks(b.w), nc = clothLooks(c.w), nd = clothLooks(d.w);
   vec3 flat_ = a.xyz * w.x + b.xyz * w.y + c.xyz * w.z + d.xyz * w.w;
   vec3 over = na * dot(flat_ - a.xyz, na) * w.x + nb * dot(flat_ - b.xyz, nb) * w.y + nc * dot(flat_ - c.xyz, nc) * w.z + nd * dot(flat_ - d.xyz, nd) * w.w;
-  vec3 face = normalize(na * w.x + nb * w.y + nc * w.z + nd * w.w);
+  vec3 face = clothSure(na * w.x + nb * w.y + nc * w.z + nd * w.w, na);
   vec3 weft = b.xyz + c.xyz - a.xyz - d.xyz;
-  vec3 side = normalize(weft - face * dot(weft, face)), up = cross(face, side);
+  vec3 side = clothSure(weft - face * dot(weft, face), normalize(cross(face, abs(face.y) < 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)))), up = cross(face, side);
   clothAt = flat_ - 0.75 * over + side * aOff.x + up * aOff.y + face * aOff.z;
   clothWay = side * aWay.x + up * aWay.y + face * aWay.z;
 }

@@ -28,7 +28,7 @@ vi.mock('../src/render/film/fine', async (own) => {
   const { createWorldMaterial } = await import('../src/render/worldMaterial');
   const { DataTexture } = await import('three');
   const picture = (): THREE.Texture => new DataTexture(new Uint8Array(4).fill(128), 1, 1);
-  return { ...(await own<object>()), fineMaterial: () => createWorldMaterial({ texture: 'cloth' }), finePicture: picture, grainPicture: picture, grained: () => undefined }; // (its pictures come to a page, and there is none here)
+  return { ...(await own<object>()), fineMaterial: () => createWorldMaterial({ texture: 'cloth' }), finePicture: picture, grainPicture: picture, grained: () => undefined, detailed: () => undefined }; // (its pictures come to a page, and there is none here)
 });
 
 beforeAll(async () => {

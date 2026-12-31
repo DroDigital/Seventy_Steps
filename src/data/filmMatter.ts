@@ -24,6 +24,12 @@ export type GrainName = keyof typeof GRAIN;
 export const FIGURE_GRAIN = { skin: [0.32, 0.42], cloth: [0.85, 0.8] } as const;
 
 /**
+ * What makes the pages of the films' people finer for a near lens (2026-12-27; tools/film/people.py, `public/film/people`: everyone who is in a film has one). `span`: metres to the whole of a
+ * person's page, near enough; `deep`: how far what is white on the fine page would lie over what is black, metres: a wrinkle and a strand of a beard are seen by how the light falls on them, too.
+ */
+export const FINE_PEOPLE = { span: 1.35, deep: 0.0035 } as const;
+
+/**
  * What two men's clothes are woven of (2026-12-27, asked for: "fitting HQ cloth texture on his and armitages clothing", of "the same or almost the same color"; tools/film/scans.py,
  * render/film/woollen.ts): the breadth of its picture in metres, and how much of its slope and of its threads' own colours is laid on what was painted there.
  */
@@ -38,7 +44,7 @@ export const WOOL = { mean: 0.47, gloss: [0.03, 4], nap: 0.22 } as const;
 export interface FineLook {
   metres: number; // the tile's breadth (materials.py)
   gloss: readonly [strength: number, tight: number, own: number]; // its highlight, and the share of its own colour that keeps (a metal's)
-  polish?: number; // how much of a mirror it is where it lies level
+  polish?: number; // how much of a mirror it is where it lies level; less than none: it is one nowhere, for it scatters what it throws back
   metal?: number; // 1: metal, which has no colour but that of what it throws back
   grain?: boolean; // its picture runs along a piece's length: sawn wood
   near?: readonly [grain: GrainName, slope: number, tone: number]; // what it is from a hand's breadth, and how much of that is laid on it
@@ -52,7 +58,7 @@ export const FINE = {
   glazed: { metres: 2.4, gloss: [0.5, 70, 0], near: ['rubbed', 0.4, 0.3] },
   distemper: { metres: 2, gloss: [0.1, 7, 0], near: ['grit', 0.45, 0.3] },
   blanket: { metres: 0.27, gloss: [0.05, 4, 0.3], near: ['felted', 0.5, 0.4] },
-  strands: { metres: 0.16, gloss: [0.2, 12, 0.5] },
+  strands: { metres: 0.16, gloss: [0.2, 12, 0.5], polish: -1 },
   sheeting: { metres: 0.27, gloss: [0.06, 5, 0] },
   baize: { metres: 0.27, gloss: [0.05, 4, 0.5] },
   plush: { metres: 0.28, gloss: [0.14, 5, 0.6] },

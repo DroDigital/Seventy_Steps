@@ -41,12 +41,14 @@ export interface SheetKind {
   format?: THREE.PixelFormat;
   /** Read by the pixel, not smoothly between them. */
   sharp?: boolean;
+  /** So many of them, drawn into at once. */
+  many?: number;
 }
 
 /** A target with no depth of its own: half floats, read smoothly, unless it is asked for otherwise. */
-export function sheetOf({ type = THREE.HalfFloatType, format = THREE.RGBAFormat, sharp = false }: SheetKind = {}): THREE.WebGLRenderTarget {
+export function sheetOf({ type = THREE.HalfFloatType, format = THREE.RGBAFormat, sharp = false, many = 1 }: SheetKind = {}): THREE.WebGLRenderTarget {
   const filter = sharp ? THREE.NearestFilter : THREE.LinearFilter;
-  return new THREE.WebGLRenderTarget(1, 1, { type, format, minFilter: filter, magFilter: filter, generateMipmaps: false, depthBuffer: false });
+  return new THREE.WebGLRenderTarget(1, 1, { type, format, minFilter: filter, magFilter: filter, generateMipmaps: false, depthBuffer: false, count: many });
 }
 
 /** Sizes a sheet to a share of the picture. */

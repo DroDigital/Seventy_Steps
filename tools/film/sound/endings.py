@@ -88,11 +88,11 @@ def woken(r):
     springs, sheets, rng = r.rec(635481, 18, 62), clean(r.rec(856380, 25, 34), (0.0, 0.1), 0.3), seeded('woken')
     each = sleepers(r)
     iron = ((0.4, 1.7), (3.6, 4.9), (9.3, 10.7), (16.6, 18.2), (21.4, 23.0), (26.9, 28.6), (36.3, 37.8), (42.2, 43.4))
-    for i, (at, side, near) in enumerate(((0.7, 0.55, 0.7), (1.5, 0.75, 0.4), (2.1, -0.5, 0.6), (2.5, 0.8, 0.25), (3.7, 0.2, 1.0), (4.0, -0.7, 0.45), (4.7, -0.8, 0.3))):
+    for i, (at, side, near) in enumerate(((0.6, 0.55, 0.7), (1.3, 0.75, 0.4), (1.85, -0.5, 0.6), (2.35, 0.8, 0.25), (3.05, 0.2, 1.0), (3.75, -0.7, 0.45), (4.45, -0.8, 0.3))):
         a, b = iron[i]
         d.lay(level(hp(mono(cut(springs, a, b, 0.05, 0.4)), 140), -41 + 8 * near), at + 0.1, pan=side, room='ward', wet=-6 - 5 * near)
         d.lay(level(hp(mono(cut(sheets, 0.6 + 0.9 * i, 2.0 + 0.9 * i, 0.3, 0.6)), 220), -42 + 7 * near), at + rng.uniform(0, 0.25), pan=side, room='ward', wet=-8 - 5 * near)
-        d.lay(level(lp(speed(each[i][0], rng.uniform(-3, 1)), 4200), -42 + 7 * near), at + 0.7 + rng.uniform(0, 0.4), pan=side, room='ward', wet=-9 - 4 * near)
+        d.lay(level(lp(speed(each[i][0], rng.uniform(-3, 1)), 4200), -42 + 7 * near), at + 1.0 + rng.uniform(0, 0.4), pan=side, room='ward', wet=-9 - 4 * near)
     talk = lp(hp(r.own('amb/murmur', 4, 12), 220), 2200) # and somebody says something, for the first time in weeks
     d.lay(ride(level(talk, -40), [(0, -30), (3, -4), (5.5, 0), (7.6, -30)]), 1.4, pan=0.2, bus='bed', room='ward', wet=-5)
     foot = clean(r.rec(403600, 0, 8), (3.45, 3.55), 1.0, 0.2)

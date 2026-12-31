@@ -15,9 +15,13 @@ const BEHIND = 0.035; // metres before the spine: a chin, a beard and what is wo
 const NECK = { z: -0.025, low: 1.42, wide: 0.17 }; // the middle of a neck, from back to front; and where one is looked for: so high up, and so far to each side
 const COLLARED = { light: 0.14, near: 6 }; // what is darker than that on a face at the cut, with skin so many texels off, was painted as a collar
 const CUT = 0.009; // metres: no edge that is let down is longer
+const FRONT = { from: 0.018, inward: 0.012 }; // metres from its front end over which what is let down of a neck goes in the more, behind the shirt's collar that stands before it there, and how far
+const INSIDE = 0.0035; // metres it is narrower down there than the neck is: it goes into the collar, and does not come through it
 const ROUND = 0.3; // radians over which the ragged end of a neck is evened to what goes on down
 /** What is let down, row by row: how far down, metres; how round it is by then; how much of its light is left; and how much it still goes with the head. */
 const NECKS = [[-0.003, 0, 1, 1], [0.004, 0.25, 0.94, 0.97], [0.011, 0.6, 0.84, 0.86], [0.02, 0.85, 0.7, 0.68], [0.031, 1, 0.55, 0.44], [0.045, 1, 0.4, 0.18], [0.062, 1, 0.28, 0]] as const;
+/** Within all of that goes the column of the neck itself, for whoever looks in past a collar's edge: how many corners round, metres it is narrower than the neck's skin; and, row by row, how far over the neck's end, how light, and how much it goes with the head. */
+const COLUMN = { round: 28, inside: 0.007, rows: [[0.04, 0.5, 1], [0.012, 0.5, 0.95], [-0.014, 0.44, 0.6], [-0.04, 0.34, 0.2], [-0.07, 0.24, 0]] } as const;
 /** ...and of a collar: how far down, how far in toward the neck, and how much of its light is left. */
 const COLLARS = [[0.001, 0.0035, 0.85], [0.006, 0.006, 0.6], [0.02, 0.0065, 0.42], [0.045, 0.006, 0.3]] as const;
 
@@ -129,7 +133,20 @@ export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferG
     const [a0, b0, a1, b1] = [corner(a, of, row), corner(b, of, row), corner(a, of, row + 1), corner(b, of, row + 1)];
     kept.push(b0, a0, a1, b0, a1, b1);
   }
-  const out = withPoints(g, corners.map(([t]) => tops[t]));
+  // the column within, each corner of it begun as the nearest of those by the way round
+  const ways = tops.map(([a, b, k]) => Math.atan2(pos.getX(a) * (1 - k) + pos.getX(b) * k, pos.getZ(a) * (1 - k) + pos.getZ(b) * k - NECK.z));
+  const column = COLUMN.rows.flatMap((_, row) => Array.from({ length: COLUMN.round }, (_c, i) => {
+    const way = (i / COLUMN.round) * Math.PI * 2;
+    const off = (w: number): number => Math.abs(Math.atan2(Math.sin(w - way), Math.cos(w - way)));
+    return { way, row, top: ways.reduce((best, w, t) => (off(w) < off(ways[best]) ? t : best), 0) };
+  }));
+  const within = first + corners.length;
+  for (let row = 0; row < COLUMN.rows.length - 1; row++) for (let i = 0; i < COLUMN.round; i++) {
+    const next = (i + 1) % COLUMN.round;
+    const [a, b, c, d] = [[i, row], [next, row], [next, row + 1], [i, row + 1]].map(([k, r]) => within + r * COLUMN.round + k);
+    kept.push(a, d, c, a, c, b);
+  }
+  const out = withPoints(g, [...corners.map(([t]) => tops[t]), ...column.map(({ top: t }) => tops[t])]);
   out.setIndex(kept);
 
   const [p, n, uv, colour, hung, wears, far] = ['position', 'normal', 'uv', 'color', 'aHung', 'aWorn', 'aFar'].map((name) => out.getAttribute(name) as THREE.BufferAttribute);
@@ -180,7 +197,8 @@ export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferG
     }
     const [down, even, light, goes] = NECKS[row];
     const [mean, high, tone] = about(Math.atan2(x, z));
-    put(round + (mean - 0.002 - round) * even - (row ? 0 : 0.001), y + (high - y) * even - down);
+    const inward = FRONT.inward * (1 - THREE.MathUtils.smoothstep(BEHIND - z - NECK.z, 0, FRONT.from)) * Math.min(1, even * 1.7);
+    put(round + (mean - 0.002 - INSIDE * even - round) * even - inward - (row ? 0 : 0.001), y + (high - y) * even - down);
     const own = 1 - Math.min(1, even * 1.6);
     n.setXYZ(c, n.getX(c) * own + (x / round) * (1 - own), n.getY(c) * own, n.getZ(c) * own + (z / round) * (1 - own));
     const long = Math.hypot(n.getX(c), n.getY(c), n.getZ(c)) || 1;
@@ -195,6 +213,21 @@ export function necked(skin: FigureSkin, g: THREE.BufferGeometry): THREE.BufferG
       its.set(torso, its.get(torso)! + w - left);
     }
     hold(shares, held, c, [...its].filter(([, w]) => w > 0));
+  });
+  const middling = (of: (r: (typeof ring)[number]) => number): number => ring.map(of).sort((a, b) => a - b)[ring.length >> 1] ?? 0;
+  const [wide, end] = [middling((r) => r.far) - COLUMN.inside, middling((r) => r.y)];
+  column.forEach(({ way, row }, i) => {
+    const c = within + i;
+    const [over, light, goes] = COLUMN.rows[row];
+    const [x, y, z] = [Math.sin(way) * wide, end + over, Math.cos(way) * wide + NECK.z];
+    hung?.setXYZ(c, hung.getX(c) + x - p.getX(c), hung.getY(c) + y - p.getY(c), hung.getZ(c) + z - p.getZ(c));
+    p.setXYZ(c, x, y, z);
+    n.setXYZ(c, Math.sin(way), 0, Math.cos(way));
+    wears.setXY(c, 0, 0);
+    far?.setX(c, 0);
+    if (spot) uv.setXY(c, ...spot.uv);
+    for (let k = 0; k < colour.itemSize; k++) colour.setComponent(c, k, light);
+    hold(shares, held, c, ([[names.indexOf('head'), goes], [torso, 1 - goes]] as [number, number][]).filter(([, w]) => w > 0));
   });
   [out.boundingSphere, out.boundingBox] = [g.boundingSphere, g.boundingBox];
   skin.mesh.geometry = out;

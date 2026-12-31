@@ -55,7 +55,7 @@ export function creatureBody(id: string, near: readonly [GrainName, number, numb
   }
   const wide = breadthOf(lod.pos, lod.uv, lod.index);
   const page = pageTexture(model, model.skins.base[0], 'bilinear');
-  page.anisotropy = 8;
+  page.anisotropy = 16;
   const material = fineMaterial('sheeting', { near, ...more });
   const plain = new THREE.DataTexture(new Uint8Array([128, 128, 90, 255]), 1, 1);
   plain.needsUpdate = true;

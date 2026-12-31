@@ -1,25 +1,30 @@
 /**
  * The bare heads of the films (2026-12-25): the world's people wear hats that are one with their bodies, and under a hat there is nothing. With the hat off, the
  * skull goes on up from the edge it left, in the skin of the face below it, and is one with the body; hair is combed back over it from a
- * hairline that rises at the temples, down to where the hair about their ears is painted. Render only.
+ * hairline that rises at the temples, past the ears and down over what is painted behind them to the nape (backHair.ts). Render only.
  */
 
 import * as THREE from 'three';
 import { boundTo, dropFaces } from '../figureModels';
+import { underOf } from './backHair';
 import type { Figure } from '../figures';
 import { tint } from '../meshKit';
 import type { Rgb } from '../palette';
+import { groomed, lightOf } from './redress';
 import { casts, matter } from './setKit';
+import { wisps, type Head } from './wisps';
 
 const HAT = 0.12; // a corner that goes with the hat's joint by more than this is the hat's
 const TALL = 0.098; // from the edge the hat left up to the crown, metres
+const BAND: Readonly<Record<string, number>> = { gilman: 0.03 }; // metres that a cap goes on under what goes with its joint: its band, and the root of its peak
+const EARS = [1.85, 2.3] as const; // radians from the front between which the hair goes down behind an ear
 const [ROUND, UP] = [192, 56];
 
 /** The skull: from the azimuth (0 the front, a half turn the back) and how far up it (0 the edge, a quarter turn the crown), a place on it, `out` metres off its skin. */
 type Skull = (round: number, up: number, out: number, to: THREE.Vector3) => THREE.Vector3;
 
-/** Finds it from the edge the hat left, smoothed: as the body was made, metres. */
-function skullOf(g: THREE.BufferGeometry, edge: ReadonlySet<number>): Skull {
+/** Finds it from the edge the hat left, smoothed: as the body was made, metres; its crown so `tall` over that. */
+function skullOf(g: THREE.BufferGeometry, edge: ReadonlySet<number>, tall: number): Skull {
   const pos = g.getAttribute('position');
   const at = [...edge].map((v) => new THREE.Vector3().fromBufferAttribute(pos, v));
   const middle = (k: 'x' | 'z'): number => {
@@ -52,7 +57,7 @@ function skullOf(g: THREE.BufferGeometry, edge: ReadonlySet<number>): Skull {
     const low = between(p[1], a[1], b[1], q[1], k);
     const y = up > 0 ? low + (top - low) * s * s : low;
     const over = (far + out) * (up < 0 ? 1 : c ** 0.86); // (a skull is squarer than a ball)
-    return to.set(cx + Math.sin(round) * over, y + (TALL + out) * s, cz + Math.cos(round) * over);
+    return to.set(cx + Math.sin(round) * over, y + (tall + out) * s, cz + Math.cos(round) * over);
   };
 }
 
@@ -96,8 +101,8 @@ function rimOf(g: THREE.BufferGeometry, hat: (v: number) => number): [number, nu
   return rim;
 }
 
-/** Joins the skull to one level of the body along its `rim`, in the usual colour of the skin of the brow and cheeks. */
-function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number])[], skull: Skull, head: number, page: { data: Uint8Array; width: number; height: number }, near: THREE.Vector3): THREE.BufferGeometry {
+/** Joins the skull to one level of the body along its `rim`, in the usual colour of the skin of the brow and cheeks, and of the `hair` behind the temples. */
+function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number])[], skull: Skull, head: number, page: { data: Uint8Array; width: number; height: number }, near: THREE.Vector3, hair: Rgb): THREE.BufferGeometry {
   const [pos, uv, bones] = [g.getAttribute('position'), g.getAttribute('uv'), g.getAttribute('aSkinIndex')];
   const texel = (u: number, v: number, k: number): number => page.data[(Math.min(page.height - 1, Math.floor(v * page.height)) * page.width + Math.min(page.width - 1, Math.floor(u * page.width))) * 4 + k];
   const skins: { v: number; light: number }[] = []; // the corners about the brow that have skin on every side of them: the red of a colour over its blue
@@ -159,7 +164,11 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
   grown('position', place);
   grown('normal', (i) => [n.getX(i), n.getY(i), n.getZ(i)]);
   grown('uv', (i) => [u0 + (n.getX(i) * 3) / page.width, v0 + (n.getY(i) * 3) / page.height]);
-  grown('color', () => [shade, shade, shade]);
+  const under = hair.map((h, k) => (0.75 * h * 255) / Math.max(20, texel(u0, v0, k)));
+  grown('color', (i) => {
+    const behind = smooth(0.95, 1.25, Math.abs(Math.atan2(p.getX(i) - middle.x, p.getZ(i) - middle.z)));
+    return under.map((h) => shade + (h - shade) * behind);
+  });
   grown('aSkinIndex', () => [head, 0, 0, 0]);
   grown('aSkinWeight', () => [1, 0, 0, 0]);
   for (const [name, of] of [['aHung', place], ['aWorn', () => [0, 0]], ['aFar', () => [0]]] as const) if (g.getAttribute(name)) grown(name, of); // (nothing of a head is of a coat, nor swings with an arm)
@@ -182,11 +191,30 @@ function hairline(round: number): number {
   return brow + lock - (brow + 0.1) * smooth(0.72, 1.3, off);
 }
 
-/** Takes the hat off someone whose hat is one with their body, and gives them the head that was under it, with hair of the colour `hair`. */
-export function bareheaded(f: Figure, hair: Rgb): void {
+/** Combed hair lies in locks, some broad and some fine and none as far from the next as another: how far out it stands there, metres, by how far across the head it is and how far up. */
+function locks(across: number, up: number): number {
+  const x = across + 0.05 * Math.sin(up * 2.3 + across * 3);
+  const one = (n: number): number => {
+    const i = Math.floor(n);
+    const at = (j: number): number => 2 * (((Math.sin(j * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1) - 1;
+    return at(i) + (at(i + 1) - at(i)) * smooth(0, 1, n - i);
+  };
+  return 0.0013 * one(x * 6 + 3) + 0.0008 * one(x * 15 + 40) + 0.0004 * one(x * 37 + 90);
+}
+
+/** Takes the hat off someone whose hat is one with their body (`who`), and gives them the head that was under it, with hair of the colour `hair`. */
+export function bareheaded(f: Figure, hair: Rgb, who: string): void {
   const skin = f.skin;
   if (!skin?.names.includes('hat')) return;
-  const hat = boundTo(f, (name) => name === 'hat');
+  const bound = boundTo(f, (name) => name === 'hat');
+  const band = BAND[who] ?? 0;
+  const hat = (g: THREE.BufferGeometry): ((v: number) => number) => {
+    const [share, pos] = [bound(g), g.getAttribute('position')];
+    if (!band) return share;
+    let foot = Infinity;
+    for (let v = 0; v < pos.count; v++) if (share(v) > HAT) foot = Math.min(foot, pos.getY(v));
+    return (v) => (pos.getY(v) > foot - band ? 1 : share(v));
+  };
   const head = skin.names.indexOf('head');
   const finest = skin.mesh.geometry;
   const levels: THREE.Mesh[] = [];
@@ -194,29 +222,64 @@ export function bareheaded(f: Figure, hair: Rgb): void {
     if (o instanceof THREE.Mesh && o.material === skin.mesh.material && o.geometry.getAttribute('aSkinIndex')) levels.push(o);
   });
   const rims = levels.map((o) => rimOf(o.geometry, hat(o.geometry)));
-  const skull = skullOf(finest, new Set(rimOf(finest, hat(finest)).flat()));
+  const tall = TALL + band;
+  const skull = skullOf(finest, new Set(rimOf(finest, hat(finest)).flat()), tall);
   dropFaces(f, (g) => {
     const share = hat(g);
     return (v) => share(v) > HAT;
   }, true);
   const page = (skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as { data: Uint8Array; width: number; height: number };
   const brow = skull(0, 0, 0, new THREE.Vector3());
-  levels.forEach((o, i) => (o.geometry = joined(o.geometry, rims[i], skull, head, page, brow)));
+  const middle = skull(0, Math.PI * 0.5, 0, new THREE.Vector3());
+  const own = boundTo(f, (name) => /^(head|jaw)/.test(name))(finest);
+  const worn = finest.getAttribute('aWorn');
+  const under = underOf(finest, page, (v) => own(v) > 0.5 && !(worn && worn.getX(v) > 0.5), middle.x, middle.z, middle.y - tall);
+  levels.forEach((o, i) => (o.geometry = joined(o.geometry, rims[i], skull, head, page, brow, hair)));
+  if (lightOf(hair) < 0.5) groomed(skin, hair, under.nape); // (white hair is painted as it is)
 
+  const rim = new THREE.Vector3();
+  /** A place on the head as hair lies on it: over the edge the hat left the skull, as the head stands out there; under it the head itself. */
+  const place: Head = (round, up, out, to) => {
+    skull(round, 0, 0, rim);
+    if (up < 0) {
+      const y = rim.y + tall * up;
+      const far = under.far(round, y) + out;
+      return to.set(middle.x + Math.sin(round) * far, y, middle.z + Math.cos(round) * far);
+    }
+    const stands = (under.far(round, rim.y) - Math.hypot(rim.x - middle.x, rim.z - middle.z)) * (1 - smooth(0, 0.24, up));
+    skull(round, up, out, to);
+    to.x += Math.sin(round) * stands;
+    to.z += Math.cos(round) * stands;
+    return to;
+  };
+  /** How far up it begins: at the hairline before, and behind at the nape. */
+  const line = (round: number): number => {
+    const off = Math.abs(Math.atan2(Math.sin(round), Math.cos(round)));
+    const behind = smooth(EARS[0], EARS[1], off);
+    return hairline(round) - (behind ? ((skull(round, 0, 0, rim).y - under.nape) / tall - 0.1) * behind : 0);
+  };
+  /** How far off the skin it lies: flat where it begins, and fuller farther back. */
+  const over = (round: number, up: number): number => {
+    const from = line(round);
+    const k = (up - from) / (Math.PI * 0.5 - from);
+    return -0.002 + (0.0115 + locks(Math.sin(round) * Math.cos(up) + 0.6 * Math.cos(round), up)) * (0.42 * smooth(0, 0.1, k) + 0.58 * smooth(0.04, 0.4, k));
+  };
   const g = sheet((round, k, to) => {
-    const line = hairline(round);
-    const up = line + (Math.PI * 0.5 - line) * k;
-    const root = smooth(0, 0.12, k);
-    const lock = 0.0011 * Math.sin(to.set(Math.sin(round) * Math.cos(up), Math.sin(up), 0).x * 40 + Math.cos(round) * 2);
-    skull(round, up, -0.002 + 0.0115 * root + lock * root, to);
+    const from = line(round);
+    const up = k < 1 ? from + (Math.PI * 0.5 - from) * k : Math.PI * 0.5; // (a rounding past the crown is no place on it)
+    place(round, up, over(round, up), to);
   });
   const pos = g.getAttribute('position');
   const uv = new Float32Array(pos.count * 2);
-  const middle = skull(0, Math.PI * 0.5, 0, new THREE.Vector3());
-  for (let i = 0; i < pos.count; i++) { // the strands run back from the brow, over the crown and past the ears: by the angle about the way he faces
-    const [x, y] = [pos.getX(i) - middle.x, pos.getY(i) - (middle.y - TALL * 1.25)];
-    uv.set([(Math.atan2(x, y) * 0.1) / 0.16, pos.getZ(i) / 0.16], i * 2);
-  }
+  const low = middle.y - TALL * 1.25;
+  /** The strands run back from the brow, over the crown and past the ears, by the angle about the way he faces; and behind they fall. */
+  const lie = ({ x, y, z }: THREE.Vector3): readonly [number, number] => {
+    const across = Math.atan2(x - middle.x, y - low) * 0.1;
+    const falls = smooth(middle.z - 0.025, middle.z - 0.085, z);
+    return [(across + ((x - middle.x) * 1.15 - across) * falls) / 0.16, (z + (middle.z - 0.155 - low + y - z) * falls) / 0.16];
+  };
+  const p = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) uv.set(lie(p.fromBufferAttribute(pos, i)), i * 2);
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   tint(g, hair);
   const tone = g.getAttribute('color');
@@ -225,6 +288,8 @@ export function bareheaded(f: Figure, hair: Rgb): void {
     const thin = 0.82 + 0.18 * smooth(0, 0.16, row);
     tone.setXYZ(i, tone.getX(i) * thin, tone.getY(i) * thin * (0.96 + 0.04 * smooth(0, 0.16, row)), tone.getZ(i) * thin * (0.9 + 0.1 * smooth(0, 0.16, row)));
   }
-  g.applyMatrix4(skin.inverseBind[head]);
-  skin.bones[head].add(casts(new THREE.Mesh(g, matter('hair'))));
+  for (const its of [g, wisps('brow', place, line, over, lie, hair), wisps('nape', place, line, over, lie, hair)]) {
+    its.applyMatrix4(skin.inverseBind[head]);
+    skin.bones[head].add(casts(new THREE.Mesh(its, matter('hair'))));
+  }
 }

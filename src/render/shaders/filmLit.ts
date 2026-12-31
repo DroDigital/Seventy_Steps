@@ -16,7 +16,7 @@ uniform mat4 uCamWorld;
 uniform sampler2D uLSMap[3]; // the lamps' depth maps (render/lampShadows.ts), and how each is looked through...
 uniform mat4 uLSView[3];
 uniform mat4 uLSProj[3];
-uniform vec4 uLSInfo[3]; // ...near, far, a point, and whether it is drawn (0: no lamp)
+uniform vec4 uLSInfo[3]; // ...near, far, a point, and whether it is drawn (0: no lamp; 2: it is a beam, and there is no light of it beside its map)
 uniform vec4 uLSBias; // strength, bias, offset along the face, the lamp's breadth: metres
 uniform vec3 uHood[3]; // the shade over each: the cosines its light ends between, and what comes through (render/film/filmLight.ts, lampHoods)
 uniform sampler2D uSunMap; // the sun's two maps: what is looked at, and the whole of the room (render/moonShadow.ts)
@@ -68,14 +68,15 @@ float hooded(int k, vec3 wp) {
 
 float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
   if (uLSInfo[k].w <= 0.0) return 1.0;
+  float beside = uLSInfo[k].w > 1.5 ? 0.0 : 1.0;
   vec4 lp = uLSView[k] * vec4(wp + wn * uLSBias.z, 1.0);
   float z = -lp.z;
   vec2 nf = uLSInfo[k].xy;
-  if (z <= nf.x || z >= nf.y) return 1.0;
+  if (z <= nf.x || z >= nf.y) return beside;
   vec4 cl = uLSProj[k] * lp;
   vec2 uv = cl.xy / cl.w * 0.5 + 0.5;
   float e = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0;
-  if (e >= 1.0) return 1.0;
+  if (e >= 1.0) return beside;
   float b = z - (uLSBias.y * 0.6 + 0.003 * z), texel = uLSInfo[k].z;
   float wide = 0.5 * uLSProj[k][0][0] * uLSBias.w;
   float search = clamp(wide * (z - nf.x) / (z * nf.x), 2.0 * texel, 0.06);
@@ -100,6 +101,7 @@ float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
     float far = length(to);
     lit *= touch(p, n, mat3(uView) * to / far, far * 0.5);
   }
+  if (beside < 0.5) return lit * (1.0 - smoothstep(0.7, 0.98, 2.0 * length(uv - 0.5))); // (round, and its edge soft)
   return mix(1.0, lit, (1.0 - smoothstep(0.9, 0.99, e)) * uLSBias.x);
 }
 

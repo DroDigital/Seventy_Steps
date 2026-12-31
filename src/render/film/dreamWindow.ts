@@ -4,25 +4,23 @@
  */
 
 import * as THREE from 'three';
-import { SHEER_FRAG, SHEER_VERT } from '../shaders/filmSheer';
 import { worldUniforms } from '../worldMaterial';
 import type { FilmLight } from './filmLight';
 import { BRASS } from './furnish';
+import type { Moment } from './filmSet';
 import { matteView } from './matteView';
+import { muslin } from './muslin';
 import { BACK, DARK, WINDOWS } from './readingHall';
 import { createKit, sash, slab, type Opening } from './setKit';
 
 /** The way to the dream's moon, and its radius. */
 export const DREAM_MOON = [0.05, 0.27, -1, 0.12] as const;
 const DEEP = 0.34; // how far into the wall the window stands
-const MUSLIN = { high: 5.94, long: 4.6, before: 0.13, wind: 0.8 };
-/** Its sheets: the middle of each along the rod, its breadth, and which of them it is (they do not swing together). On the one side only: on the other somebody stands. */
-const SHEETS = [[-0.62, 0.66, 1], [-0.5, 0.5, 2.6]] as const;
 
 export interface DreamWindow {
   readonly root: THREE.Group;
   /** `wake`: how much of the town has lit its windows; `stir`: how plainly what stands behind it is seen. */
-  tick(time: number, light: FilmLight, wake: number, stir: number): void;
+  tick(m: Moment, light: FilmLight, wake: number, stir: number): void;
   dispose(): void;
 }
 
@@ -58,27 +56,16 @@ export function dreamWindow(parent: THREE.Object3D): DreamWindow {
   root.add(view.mesh);
   const shared = {
     uDepthOnly: worldUniforms.uDepthOnly,
-    uTime: { value: 0 }, uWind: { value: MUSLIN.wind },
     uMoonTo: { value: new THREE.Vector3() }, uMoonTone: { value: new THREE.Vector3() }, uTown: { value: new THREE.Vector3() },
     uOpening: { value: new THREE.Vector4(o.x, o.wide / 2 - 0.05, o.sill, o.head) }, uWall: { value: BACK - DEEP },
   };
-  const cut = new THREE.PlaneGeometry(1, 1, 90, 48);
-  const muslin = SHEETS.map(([x, broad, n], i) => {
-    const material = new THREE.ShaderMaterial({
-      vertexShader: SHEER_VERT, fragmentShader: SHEER_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { ...shared, uHang: { value: new THREE.Vector4(o.x + x, MUSLIN.high, MUSLIN.long - 0.3 * i, BACK + MUSLIN.before + 0.05 * i) }, uBroad: { value: new THREE.Vector2(broad, n) } },
-      blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    });
-    const mesh = new THREE.Mesh(cut, material);
-    mesh.frustumCulled = false;
-    root.add(mesh);
-    return mesh;
-  });
+  const sheer = muslin(shared);
+  root.add(sheer.root);
   return {
     root,
-    tick(time, light, wake, stir) {
-      view.tick(time, wake, stir);
-      shared.uTime.value = time;
+    tick(m, light, wake, stir) {
+      view.tick(m.time, wake, stir);
+      sheer.lay(m.scene.id, m.t);
       shared.uMoonTo.value.set(...light.sun.to);
       shared.uMoonTone.value.set(...light.sun.tone);
       shared.uTown.value.set(0.05, 0.035, 0.016).multiplyScalar(wake).addScalar(0.006);
@@ -86,8 +73,7 @@ export function dreamWindow(parent: THREE.Object3D): DreamWindow {
     dispose() {
       kit.dispose();
       view.dispose();
-      cut.dispose();
-      for (const m of muslin) (m.material as THREE.Material).dispose();
+      sheer.dispose();
     },
   };
 }
