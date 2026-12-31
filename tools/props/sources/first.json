@@ -93,7 +93,7 @@
         0.09
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "grave:round",
@@ -118,7 +118,7 @@
       "made": "2026-12-31",
       "sha256": null,
       "partsSha256": null,
-      "notes": ""
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "rock_granite_split_a",
@@ -129,7 +129,7 @@
         1.6
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "rock:boulder",
@@ -155,7 +155,7 @@
       "made": "2026-12-31",
       "sha256": null,
       "partsSha256": null,
-      "notes": ""
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "bookcase_walnut_a",
@@ -166,7 +166,7 @@
         0.42
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "hall:library"
@@ -181,7 +181,7 @@
       "made": "2026-12-31",
       "sha256": null,
       "partsSha256": null,
-      "notes": ""
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "coffin_pine_a",
@@ -221,7 +221,7 @@
         0.9
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "hall:castle",
@@ -237,7 +237,7 @@
       "made": "2026-12-31",
       "sha256": null,
       "partsSha256": null,
-      "notes": ""
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "lamppost_gas_a",
@@ -248,7 +248,7 @@
         0.45
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "lamp"
@@ -272,7 +272,7 @@
       "made": "2026-12-31",
       "sha256": null,
       "partsSha256": null,
-      "notes": ""
+      "notes": "Tripo's front is on +x: turned to +z."
     }
   ]
 }
