@@ -47,6 +47,7 @@ export const RAILS = {
   plank: { high: 0.95, thick: 0.1, solid: false }, // one board nailed to posts
   rope: { high: 0.95, thick: 0.08, solid: false },
   battlement: { high: 1.05, thick: 0.5, solid: true }, // a breast wall with merlons standing 0.9 over it
+  kerb: { high: 0.4, thick: 0.3, solid: true }, // a pool's or a well's brink, over which nobody walks
 } as const satisfies Record<string, { high: number; thick: number; solid: boolean }>;
 
 /** What a spiral, a flight or a floor deck may have on each of its edges: a rail's id, or null, an open edge: a foe is held by it, the investigator can step off it and falls to what is beneath. */
@@ -80,7 +81,7 @@ export type LadderLook = 'iron' | 'wood' | 'rope' | 'holds';
 export type Pit = { at: UV; turn?: number; shape: Shape; rail?: Edge } & (
   | { kind: 'chasm'; deep?: number } // fatal; 12 m deep unless said
   | { kind: 'basin'; y: number } // a sunk floor at `y`, that is walked: a stair or a ramp must lead down into it, if it lies more than a step below
-  | { kind: 'pool'; y: number; water: number } // its bed at `y`, its water's face at `water`: waded where that is less than 1.2 m of water, else kept out of by its brink
+  | { kind: 'pool'; y: number; water: number } // its bed at `y`, its water's face at `water`: waded where that is less than 1.2 m of water, else kept out of by its brink (a kerb unless `rail` says)
 );
 
 export type Roof =

@@ -3,12 +3,18 @@
  * cells. Each room opens off its parent on a compass side; a wide hall takes 3 × 3 cells, centred on
  * the doorway's axis. Floors start at the ground in front of the entrance and change only on stairs,
  * which run straight on. Pure: dungeonParts.ts turns a layout into walls, floors and colliders.
+ * 2026-12-31: a dungeon may be of **chambers** instead (docs/CHAMBERS.md): drawn in metres, of any outline, floors over floors. It is laid by chambers/lay.ts through the same
+ * door, and its rooms and doorways are told in the same words, each with its own form beside them.
  */
 
 import type { XZ } from '../core/geom';
 import type { Dir, DungeonDef, RoomDef, Veil } from '../data/dungeons';
 import { roomKit, roomKitId, type DungeonKit, type KitId } from '../data/kits';
 import { DUNGEON, WORLD } from '../data/tuning';
+import { layChambers } from './chambers/lay';
+import { toWorld } from './chambers/outline';
+import { floorsIn, highest, roomAt as chamberAt } from './chambers/surfaces';
+import type { ChamberLayout, Chambers, WayLayout } from './chambers/types';
 import { layLinks, type LinkLayout } from './dungeonLinks';
 import { DIRS, OPPOSITE, type Rect } from './worldMap';
 
@@ -28,6 +34,7 @@ export interface RoomLayout {
   axis: Dir; // the way through it, away from the entry
   doors: Dir[]; // sides with doorways (round 127: a link's too, world/dungeonLinks.ts)
   windows: Dir[]; // sides with a window (round 127)
+  chamber?: ChamberLayout; // 2026-12-31 (docs/CHAMBERS.md): a chamber's own form. Its `rect` is then the box about it, `half` the half of that box's longer side, `level` its own floor
 }
 
 export interface DoorLayout {
@@ -39,6 +46,7 @@ export interface DoorLayout {
   level: number; // floor height in the doorway (a drop's: its upper floor)
   hidden?: Veil;
   link?: LinkLayout; // a second way, not the tree's (round 127)
+  way?: WayLayout; // of a dungeon of chambers: its own form
 }
 
 export interface DungeonLayout {
@@ -50,7 +58,8 @@ export interface DungeonLayout {
   doors: DoorLayout[]; // the tree's, then its links' (round 127: a link's doorway carries `link`)
   windows: DoorLayout[]; // round 127: the windows between rooms, which nobody passes
   rect: Rect; // around every room
-  errors: string[];
+  errors: readonly string[];
+  chambers?: Chambers; // 2026-12-31: a dungeon of chambers, its rooms' true forms and the ways between them
 }
 
 const cellKey = (i: number, j: number): number => (i + 512) * 1024 + (j + 512);
@@ -62,6 +71,7 @@ const snap = (v: number): number => Math.round(v / WORLD.snap) * WORLD.snap;
 
 /** Lays the graph out with the entrance's outside doorway at `door`, its floor at `base`. */
 export function layoutDungeon(def: DungeonDef, door: XZ, base: number): DungeonLayout {
+  if (def.chambers) return layChambers(def, door, base);
   const C = DUNGEON.cell;
   const errors: string[] = [];
   const rooms: RoomLayout[] = [];
@@ -140,8 +150,9 @@ export function layoutDungeon(def: DungeonDef, door: XZ, base: number): DungeonL
   return layout;
 }
 
-/** The room whose floor is at (x, z), if any. */
-export function roomAt(d: DungeonLayout, x: number, z: number): RoomLayout | undefined {
+/** The room whose floor is at (x, z), if any; in a dungeon of chambers, the one whose volume holds the point (`y`), or without a height the one whose floor lies nearest the entrance's. */
+export function roomAt(d: DungeonLayout, x: number, z: number, y?: number): RoomLayout | undefined {
+  if (d.chambers) return chamberAt(d, x, z, y);
   const C = DUNGEON.cell;
   return cells.get(d)!.get(cellKey(Math.round((x - d.origin.x) / C), Math.round((z - d.origin.z) / C)));
 }
@@ -156,11 +167,16 @@ export function along(r: RoomLayout, x: number, z: number): number {
   return Math.min(1, Math.max(0, s / (2 * r.half)));
 }
 
-/** Floor height at (x, z) in a room: flat, or a straight ramp on stairs. */
-export const floorAt = (r: RoomLayout, x: number, z: number): number => r.level + (r.rise ? r.rise * along(r, x, z) : 0);
+/** Floor height at (x, z) in a room: flat, or a straight ramp on stairs. In a chamber, the highest floor or deck there not above `y` and a step; without a height, as asked from its own floor. */
+export function floorAt(r: RoomLayout, x: number, z: number, y?: number): number {
+  if (!r.chamber) return r.level + (r.rise ? r.rise * along(r, x, z) : 0);
+  const f = highest(floorsIn(r.chamber, x, z), y ?? r.level);
+  return Number.isNaN(f) ? r.level : f;
+}
 
-/** Converts a room-local point (u across the axis, v along it from the centre) to world XZ. */
+/** Converts a room-local point (u across the axis, v along it from the centre) to world XZ; a chamber's in its own frame. */
 export function roomPoint(r: RoomLayout, u: number, v: number): XZ {
+  if (r.chamber) return toWorld(r.chamber.frame, u, v);
   const a = DIRS[r.axis];
   return { x: r.x + a.x * v + a.z * u, z: r.z + a.z * v - a.x * u };
 }

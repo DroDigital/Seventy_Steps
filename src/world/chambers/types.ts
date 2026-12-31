@@ -9,6 +9,7 @@ import type { Skin } from '../../data/skins';
 import type { RoomLayout } from '../dungeonKit';
 import type { Rect } from '../worldMap';
 import type { Frame, Poly, Region } from './outline';
+import type { RoofFn } from './roofs';
 
 /** Whatever feet can stand on, whichever way it came to be there. */
 export interface Surface {
@@ -32,7 +33,7 @@ export interface DeckEdge {
   b: XZ;
   ya: number;
   yb: number;
-  is: 'wall' | 'join' | 'rail' | 'open'; // it meets a wall; another floor within a step; it has a rail; it falls away
+  is: 'wall' | 'join' | 'rail' | 'open' | 'gate'; // it meets a wall; another floor within a step; it has a rail; it falls away; it is a lift's well, shut but where the car stands
   rail?: RailId;
   drop: number; // metres down to what lies beyond it (0 at a wall or a join)
 }
@@ -68,8 +69,9 @@ export interface LadderLayout {
 export interface LiftLayout {
   deck: number;
   id: string;
-  floor: Poly;
-  box: Rect;
+  floor: Poly; // its car's, as drawn
+  reach: Region[]; // the same and a hand's breadth about it, where feet are on it: no foot is lost between a car and a sill
+  box: Rect; // of `reach`
   x: number;
   z: number;
   yaw: number;
@@ -106,7 +108,9 @@ export interface WayLayout {
   wide: number;
   high: number;
   long: number; // metres through the solid, on its middle line
-  throat: Poly; // the plan of the passage: a's wall's line, the two jambs, b's wall's line
+  throat: Poly; // the plan of the passage: a's wall's line, the two jambs, b's wall's line (a hatch's: its hole)
+  reach: Poly; // the same and a centimetre about it, for finding what stands in it
+  box: Rect; // of `reach`
   jambs: readonly [left: readonly [a: XZ, b: XZ], right: readonly [a: XZ, b: XZ]];
   mouths: readonly [Mouth, Mouth | null];
   walked: boolean; // feet can go through it (whatever door stands in it)
@@ -168,6 +172,8 @@ export interface ChamberLayout {
   spring: number; // where its roof springs
   top: number; // the crown of its roof; of an open one, the top of its walls
   open: boolean; // the sky is over it
+  roof: RoofFn; // its roof's underside over (u, v), in metres over its floor
+  cars: ReadonlyMap<string, number>; // the plan's lifts, where they stand (Chambers.cars)
 }
 
 /** A dungeon's chambers, joined. */

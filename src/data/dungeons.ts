@@ -54,6 +54,7 @@ export interface RoomDef {
   weapon?: string; // a weapon lies here (data/weapons.ts)
   words?: string; // said as the investigator first comes in (round 12: the Seventy Steps were nine unmarked rooms)
   kit?: KitId; // its own look, not its dungeon's (round 13: the Mi-Go's tunnels under Akeley's farm were floored with boards)
+  chamber?: ChamberDef; // what it was made of, in a dungeon of chambers (data/chamberRooms.ts)
 }
 
 export interface DungeonDef {
@@ -63,6 +64,8 @@ export interface DungeonDef {
   sealed?: boolean; // no way in from outside: the Stairs of Slumber are reached only in dreams
   rooms: readonly RoomDef[];
   links?: readonly LinkDef[]; // round 127: the second ways between rooms that close the graph into loops (docs/LEVEL_DESIGN.md)
+  chambers?: readonly ChamberDef[]; // 2026-12-31 (docs/CHAMBERS.md): a dungeon drawn in metres. Its plan's file (data/plans/<id>.ts) writes these and its `ways` alone; `rooms` and `links` are made of them (data/chamberRooms.ts)
+  ways?: readonly WayDef[];
 }
 
 /**
@@ -80,7 +83,10 @@ export interface LinkDef {
   hidden?: Veil; // an open way that only a mind can see, as a room's doorway
 }
 
+import { gathered } from './chamberRooms';
+import type { ChamberDef, WayDef } from './chambers';
 import type { KitId } from './kits';
+import { PLANS } from './plans';
 import { DEEP_DUNGEONS } from './dungeonsDeep';
 import { FAR_DUNGEONS } from './dungeonsFar';
 import { LAIRS } from './lairs';
@@ -88,6 +94,10 @@ import { WAKING_DUNGEONS } from './dungeonsWaking';
 
 export { SLUMBER_STEPS } from './dungeonsDeep';
 
-export const DUNGEONS: readonly DungeonDef[] = [...LAIRS, ...WAKING_DUNGEONS, ...DEEP_DUNGEONS, ...FAR_DUNGEONS]; // (round 127: the legacy dungeons in two files, dungeonsWaking.ts and dungeonsDeep.ts)
+const PLANNED: ReadonlyMap<string, DungeonDef> = new Map(PLANS.map((p) => [p.id, gathered(p)]));
+const OF_ROOMS: readonly DungeonDef[] = [...LAIRS, ...WAKING_DUNGEONS, ...DEEP_DUNGEONS, ...FAR_DUNGEONS]; // (round 127: the legacy dungeons in two files, dungeonsWaking.ts and dungeonsDeep.ts)
+
+/** Every dungeon, in one order whichever way it is made: one rebuilt as chambers (data/plans) stands where the one of rooms with its id stood; a new one comes after them. */
+export const DUNGEONS: readonly DungeonDef[] = [...OF_ROOMS.map((d) => PLANNED.get(d.id) ?? d), ...[...PLANNED.values()].filter((d) => !OF_ROOMS.some((o) => o.id === d.id))];
 
 export const getDungeon = (id: string): DungeonDef | undefined => DUNGEONS.find((d) => d.id === id);
