@@ -1,17 +1,19 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index ac11b938..ae1a9d03 100644
+index ac11b938..8fbd55d3 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
-@@ -77,6 +77,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
+@@ -77,6 +77,10 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
      frames as he goes aside and in 88 % as he backs away, for Medusa, Curwen and Hypnos in nearly all. In none of these now.
  13. **What reaches the ground lies on it** (`lying.ts`, `lies` in the data): the rat's tail, the Hound's, Dagon's, Bokrug's, Shub-Niggurath's ropes, Yeb's lashes, Wilbur's feelers. A link that would go under the ground is laid along it, bent no more than such a link bends
      (48 degrees at a joint) and not wrung round, and is drawn after by what goes before it. Before, the rat's tail was under the floor in half of all pictures and Dagon's in a tenth.
 +    **And what is held up is held up** (`life/upheld.ts`, `upheld` in the data): Ghatanothoa's trunk is a muscle and no rope. His clips carry it coiled before his face, a man's height over his own arms, and as the hill of him was bowed over a blow it went down with that, mouth first, three metres into the floor.
 +    It is borne up now by as much as its skin would come too low: the links that stand out from him do the most of it, those that hang swing out into a wider bow, and what lies beyond the lowest of it is as it was. Where a clip lays it on the floor, as he dies, there it lies.
++    **And what is in the ground is held by it** (`life/buried.ts`). The Colossus comes up out of the sand paws first, Cthulhu out of the sea; the Outsider climbs from his grave: and all that while each looked round after whoever it was to fight, with what was still under.
++    As long as the joint of a part of its back is in the ground nothing is laid on that but its clip, no look, lean, breath or following swing; it comes back as the part comes out, and the first thing the head does when it is up is to look for him. What is out turns on what is not.
  14. **Skin hangs on the bones it belongs to** (`skinStray.ts`, `skin` in the data): a model's maker had hung some of it by nearness alone, so that Dagon's tail was dragged about by his thighs and Nug's flank by its forelegs. It is let go as the model is loaded,
      not in the files; and between Nug's raised foreleg and its flank the hide gives in one broad fold.
  15. **What is set in its place stays in it** (`place` in the data; `place.ts`, `grips.ts`; `systems/placed.ts`, `systems/wardrobe.ts`). Five of them cannot walk, and the game yet turned them where they stood as if on a turntable, with the floor they are part of, and let the
-@@ -268,7 +270,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -268,7 +272,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
  - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
  - `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground.
@@ -20,16 +22,17 @@ index ac11b938..ae1a9d03 100644
  - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
  - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
  - `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
-@@ -290,6 +292,7 @@ wound how many pixels of the game's picture the struck place and the whole body
+@@ -290,6 +294,8 @@ wound how many pixels of the game's picture the struck place and the whole body
    than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
  - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
  - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
 +- `tests/bossUpheld.test.ts`: what is held up is never bowed into the ground with what bears it, nor jolted as it is borne up.
++- `tests/bossBuried.test.ts`: what comes up out of the ground looks round with what is out of it, and with nothing else.
  - `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.
  - `tests/bossFeet.test.ts`: every point of a sole that touches the ground stays where it came down for as long as it lies there, to 2.2 % of the height: standing, going every way, coming round as fast as the simulation turns it, in each of its blows, struck as it goes; and a giant's hands with it.
  - `tests/bossBelly.test.ts`: a belly goes over the ground on nothing it touches, is pressed no lower than its clip has it, and is let down where its body stays.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index 07878ff8..f97aa42a 100644
+index 07878ff8..7b6839e1 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -886,7 +886,7 @@ New work adds its line here, not to CLAUDE.md.
@@ -37,7 +40,7 @@ index 07878ff8..f97aa42a 100644
    `course`, `feet`, `legs`, `limb`, `roll` its steps, `slip` its step aside, `heft` its weight, `carriage` the walk through its trunk, `still`, `wave`, `swell`, `surge`, `habit` its life as it stands, `gaze` its look, `drive`, `cast` and `strike` its
    blows, `wheel` its turning on the spot, `soft` what follows on, `curve`, `blend`, `mend`, `steady` its clips played, with their jolts drawn out, `gesture` the strokes a boss's data lays over them; `hurt` a wound, with `region`, `mass`, `throw`, `flesh`, `withdraw`; `guard` the hands that go to it, with `hold` where they lie and `elbow` how the arm goes; `held` what lies in a hand); how the game tells it what happens `render/models/modelLiving.ts` (`modelViews.ts`,
 -  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
-+  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. A trunk held up off the floor `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`. Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
++  and `modelGore.ts` `met`: where a blow landed); what hangs loose knocked by it `render/models/modelKnock.ts`. `?life=off` plays the clips alone. `tests/bossMotion.test.ts`, `tests/bossWounds.test.ts`, `tests/bossSmooth.test.ts` (nothing leaps), `tests/bossHands.test.ts`, `tests/bossGround.test.ts` (what reaches the ground lies on it) (their rig `tests/lifeRig.ts`). A tail, a rope, a lash that lies on the ground: `render/models/lying.ts` (`lies` in the data). Skin let go of bones it has nothing to do with, as a model is loaded: `render/models/skinStray.ts` (`skin` in the data). A body that cannot walk, set in its place (`place` in the data, `data/motion/placeTypes.ts`, its numbers `placeTuning.ts`): `systems/placed.ts` (how it was set down, and where it is struck; `movement.ts` pushes it no more), `systems/wardrobe.ts` (a window walked round on its corners), and drawn by `render/models/life/place.ts` (what lies stays, what stands rocks) and `grips.ts` (hands that hold on round a pit's rim); `tests/bossPlace.test.ts`. The foot of a mass that has no feet (`sole` in the data): its skin parted into lobes as the model is loaded `render/models/skinSole.ts`, those stood in the world and brought on `render/models/life/creep.ts`, what it holds out of itself kept off the floor `render/models/life/offFloor.ts`, what is the same for all of them `data/motion/soleTuning.ts`, held by `tests/bossSole.test.ts`. A trunk held up off the floor `render/models/life/upheld.ts` (`upheld` in the data), `tests/bossUpheld.test.ts`; what of a body is in the ground, and cannot turn there `render/models/life/buried.ts`, `tests/bossBuried.test.ts`. Filmed without a browser by `tools/motion_strips.mjs` (`tools/motion/`: `game` the game's code bundled for it, `rows` what a row asks, `play` plays it, `skin` and `paint` draw it, `sheet` lays it out, `measure` the numbers), and from the running game by `tools/life_shots.mjs`. A hanging chain on a body taller than two metres, and how far any may bend: `modelPose.ts` `swing`.
  - 2026-12-28, what the great adversaries draw after them over the ground (docs/BOSS_MOTION.md, 17 and 18): `render/models/dragged.ts` (a tail, a rope, a train of rags held by the ground; `trails` and `lies` in the data, `DRAGS` in `data/motion/motionTuning.ts`), the hem that drags in `modelDrape.ts` (`DRAPE.drags`); Yig's body `render/models/life/serpent.ts` (which way each link lies), `serpentRing.ts` (the coil he stands in), `serpentLine.ts` (the track he goes), `serpentWind.ts` (the coil laid again as he stops), `SERPENT` in the tuning; `tests/bossTrails.test.ts`.
  - 2026-12-28, the great adversaries' feet, that never slide (docs/BOSS_MOTION.md, "The feet"): beside `feet`, `legs`, `limb`, `roll`, `course`, `wheel` and `slip` in `render/models/life`: `tread.ts` (what of a sole comes nearest the ground, read off the skin), `bound.ts` (Brown Jenkin's leaps),
    `hands.ts` (a giant's hands that come down on the ground); as a model is loaded `render/models/skinFoot.ts` (a sole hangs on its own foot) and `skinTrain.ts` (the train of a robe on the toes); `FEET`, `ROLL`, `SLIP`, `BOUNDS`, `LEANS` in `data/motion/motionTuning.ts`; `tests/bossFeet.test.ts` (what it has them do: `tests/lifeDeeds.ts`).
@@ -54,10 +57,18 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..7cb64803 100644
+index f2bf0b13..3c8c0c58 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -336,6 +336,22 @@ export const LIES = {
+@@ -104,6 +104,7 @@ export const LEANS = {
+   high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
+   raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
+   rakes: 1.2, // a second: a blow that has a hand go along the ground quicker than this means to
++  sweeps: 0.8, // a second: and one that goes along it as quick as this all the while it is down is never set down there at all, however slow it is as it turns about
+   wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
+   drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
+   lands: 0.05, // seconds a hand takes to be quite down, or up...
+@@ -336,6 +337,22 @@ export const LIES = {
    eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
  } as const;
  
@@ -175,6 +186,88 @@ index 00000000..0366cac8
 +    },
 +  };
 +}
+diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
+index 255bd1cc..8fd91992 100644
+--- a/src/render/models/life/feet.ts
++++ b/src/render/models/life/feet.ts
+@@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
+ import type { Bound } from './bound';
+ import { createCourses, type Swung } from './course';
+ import { fade, near, smooth } from './drift';
+-import { carries, landsIn, rakes, type Footwork } from './footwork';
++import { carries, landsIn, rakes, swept, type Footwork } from './footwork';
+ import { BEATS, type Gait } from './gait';
+ import { wrap, type Pace, type Went } from './pace';
+ import type { Rig } from './rig';
+@@ -282,6 +282,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+           const [left, ahead] = [went.left / dt, went.ahead / dt];
+           if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
+             if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
++            else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
+           } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
+         }
+         let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
+diff --git a/src/render/models/life/footwork.ts b/src/render/models/life/footwork.ts
+index c936959c..7bb15d3f 100644
+--- a/src/render/models/life/footwork.ts
++++ b/src/render/models/life/footwork.ts
+@@ -5,6 +5,7 @@
+  * for a tap of a few frames to be where it is going by then. Pure numbers, no Three.js.
+  */
+ 
++import { FEET, LEANS } from '../../../data/motion/motionTuning';
+ import type { CreatureModel, ModelClip } from '../modelFormat';
+ import { createPose, sampleClip } from '../modelPose';
+ import type { Rig } from './rig';
+@@ -16,6 +17,7 @@ const PICKED = 0.05; // of the leg: a foot that goes no higher than this in a cl
+ export interface Footwork {
+   goes: Float32Array; // for each measure, for each leg: how fast its foot goes, metres a second to the body's left and ahead
+   lands: Float32Array; // and, of one it truly picks up, in how many frames it is on the ground again (Infinity: not again, or it is never well off it)
++  sweeps: Uint8Array; // and whether it is on the ground there only to be swept along it (1), from where it comes down to where it is taken up: the hands of one that wades with them, that rakes the floor
+ }
+ 
+ const works = new WeakMap<Rig, WeakMap<ModelClip, Footwork>>();
+@@ -62,7 +64,26 @@ export function footworkOf(model: CreatureModel, rig: Rig, clip: ModelClip, over
+       goes[(k * n + i) * 2 + 1] = (at[b + 2] - at[a + 2]) * per;
+     }
+   }
+-  work = { goes, lands };
++  const sweeps = new Uint8Array(beats * n);
++  for (let i = 0; i < n; i++) {
++    const { length } = rig.legs[i];
++    const lies = (k: number): boolean => highs[k * n + i] < FEET.low * length;
++    for (let from = 0; from < beats; from++) {
++      if (!lies(from)) continue;
++      let to = from + 1;
++      while (to < beats && lies(to)) to++;
++      const fast = Array.from({ length: to - from }, (_, k) => Math.hypot(goes[((from + k) * n + i) * 2], goes[((from + k) * n + i) * 2 + 1])).sort((a, b) => a - b); // (by the middling of it: where it turns about it is all but still)
++      if (fast[fast.length >> 1] > LEANS.sweeps * length) {
++        const near = (k: number): boolean => k >= 0 && k < beats && highs[k * n + i] < PICKED * length; // (as it comes to it and leaves it as well: a clip is blended with the last, and its hands come late in it)
++        let [a, b] = [from, to];
++        while (near(a - 1)) a--;
++        while (near(b)) b++;
++        for (let k = a; k < b; k++) sweeps[k * n + i] = 1;
++      }
++      from = to;
++    }
++  }
++  work = { goes, lands, sweeps };
+   known.set(clip, work);
+   return work;
+ }
+@@ -81,6 +102,12 @@ export function carries(work: Footwork, n: number, frame: number, i: number, mos
+   return rakes(work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1], most, left, ahead);
+ }
+ 
++/** Whether, at `frame`, foot `i` of `n` is on the ground only to be swept along it, and not left there by a body that goes over it at (`left`, `ahead`), metres a second. */
++export function swept(work: Footwork, n: number, frame: number, i: number, left: number, ahead: number): boolean {
++  const k = measureAt(work, n, frame);
++  return !!work.sweeps[k * n + i] && rakes(work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1], 0, left, ahead);
++}
++
+ /** Whether what goes at (`x`, `z`), metres a second to the body's left and ahead, is carried along the ground: faster than `most`, and not only back under a body that goes over it at (`left`, `ahead`). */
+ export function rakes(x: number, z: number, most: number, left: number, ahead: number): boolean {
+   const fast = Math.hypot(x, z);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
 index 7c60fc97..62c94272 100644
 --- a/src/render/models/life/modelLife.ts

@@ -35,20 +35,20 @@ interface Reach { arm: Turn; fore: Turn; hand?: Turn }
 /** What his empty hand goes through to where each answer has it: that is not the same way from his hip, where it waits at first, as from beside his face, where it waits later. */
 type Hand = Readonly<Record<'crown' | 'robe' | 'skirt' | 'screen' | 'armL' | 'handL', Reach>>;
 const LOW: Hand = {
-  crown: { arm: [-112, 0, 30], fore: [-62, -30, 0] },
-  robe: { arm: [-20, 0, -4], fore: [-40, -60, 0] },
+  crown: { arm: [-88, 0, 22], fore: [-46, -20, 6] },
+  robe: { arm: [-20, 0, -4], fore: [-40, -60, 0], hand: [-75, 0, 0] },
   skirt: { arm: [4, 0, 24], fore: [30, 0, 12] },
   screen: { arm: [-10, 0, -10], fore: [24, -50, 0] },
   armL: { arm: [-34, 0, 22], fore: [-10, 10, -40], hand: [0, 0, -50] },
-  handL: { arm: [-62, 0, 8], fore: [4, 0, 0], hand: [46, 0, 0] },
+  handL: { arm: [-58, 0, 14], fore: [2, 34, 0], hand: [50, 0, 0] },
 };
 const HIGH: Hand = {
-  crown: { arm: [-92, 0, 26], fore: [10, 0, 0] },
-  robe: { arm: [-10, 0, -6], fore: [14, 0, 62] },
+  crown: { arm: [-72, 0, 18], fore: [10, 0, 0] },
+  robe: { arm: [-10, 0, -6], fore: [14, 0, 62], hand: [-20, 0, 0] },
   skirt: { arm: [4, 0, 20], fore: [112, 0, 0] },
   screen: { arm: [-8, 0, -10], fore: [78, -58, 0] },
-  armL: { arm: [-26, 0, 20], fore: [58, 0, -26], hand: [0, 0, -40] },
-  handL: { arm: [-46, 0, 6], fore: [72, 0, 0], hand: [44, 0, 0] },
+  armL: { arm: [-20, 0, 30], fore: [66, 24, -34], hand: [0, 0, -40] },
+  handL: { arm: [-44, 0, 14], fore: [70, 34, 0], hand: [50, 0, 0] },
 };
 
 /** A wound: first what the blow does to him, at once; then, as he sees what it was, what he makes of it. `hand`: from where his empty hand sets out. */
@@ -81,6 +81,7 @@ const hurt = (hand: Hand): MotionHurt => ({
         { bones: HEAD, turn: [5, 0, 0], along: true, from: 0.03, to: 0.76, hold: 0.5 },
         { bones: ARM_L, turn: hand.robe.arm, side: 'own', from: 0.08, to: 0.96, hold: 0.5 },
         { bones: FORE_L, turn: hand.robe.fore, side: 'own', from: 0.09, to: 0.98, hold: 0.5 },
+        { bones: HAND_L, turn: hand.robe.hand!, side: 'own', from: 0.12, hold: 0.5 },
       ],
     },
     { // the linen is struck: his hip goes from under it, and he holds it out of your way with two fingers
@@ -131,7 +132,7 @@ const hurt = (hand: Hand): MotionHurt => ({
         { bones: HEAD, turn: [0, 10, 9], side: 'own', from: 0.08, hold: 0.5 },
       ],
     },
-    { // the hand is given you, as if you had asked to kiss it
+    { // the hand is given you, its back uppermost, as if you had asked to kiss it
       at: /^handL$/, over: 1.7,
       does: [
         { bones: TRUNK, turn: [3, -13, 0], side: 'own', from: 0.03, hold: 0.55 },
@@ -229,14 +230,16 @@ export const MOTION: Motion = {
     },
   },
   adds: {
-    idle: [
-      { from: 40, to: 215, does: LOOKS_IN(0, 1) },
-      { from: 250, to: 405, does: [...PRAY(0, 1), { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.4 }] },
-    ],
-    'idle@1': [
-      { from: 40, to: 215, does: LOOKS_IN(0, 1) },
-      { from: 250, to: 405, does: [...PRAY(0, 1, 0.4, true), { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.4 }] },
-    ],
+    // Seven seconds, and for more than half of them nothing at all. Then the one thing: at first his hand turned over from the wrist and his head inclined, pray begin; and once he has shown his pictures, a look into what he holds.
+    idle: [{
+      from: 232, to: 408,
+      does: [
+        { bones: FORE_L, turn: [-8, 8, -30], side: 'own', to: 0.94, hold: 0.4 },
+        { bones: HAND_L, turn: [-8, 8, -60], side: 'own', from: 0.05, hold: 0.4 },
+        { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.4 },
+      ],
+    }],
+    'idle@1': [{ from: 232, to: 408, does: LOOKS_IN(0, 1) }],
     speak: [ // a mellow voice: he opens a thing before you, and holds up another to be looked at
       { from: 6, to: 84, does: [...PRAY(0, 1), { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, hold: 0.35 }, { bones: TRUNK, turn: [1, 5, 0], side: 'own', hold: 0.4 }] },
       { from: 80, to: 164, does: [...LOOKS_IN(0, 1), { bones: TRUNK, turn: [0, -4, 0], side: 'own', hold: 0.4 }] },
