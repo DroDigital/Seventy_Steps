@@ -125,7 +125,7 @@ export function snapshot(g: Game): SaveData {
     version: VERSION,
     made: GAME_VERSION,
     balance: JOURNEY_BALANCE_VERSION,
-    at: { x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw },
+    at: { x: tr.pos.x, y: tr.pos.y, z: tr.pos.z, yaw: tr.yaw },
     sign: ow.sign,
     discovered: [...ow.discovered],
     slain: [...ow.slain],
@@ -208,6 +208,7 @@ export function parseSave(json: string | null): SaveData | null {
   if (!has(o, 'version', 'echoes', 'hp', 'sanity', 'insight', 'laudanum') || o.version !== VERSION) return null;
   if (!has(o.at, 'x', 'z', 'yaw')) return null;
   const m: Record<string, unknown> = { ...o };
+  if ((o.at as Partial<Place>).y !== undefined && !isNum((o.at as Partial<Place>).y)) m.at = { ...o.at, y: undefined }; // (no height, as in the saves from before 2026-12-31: the floor nearest the land)
   const leave = (k: string): void => void delete m[k];
   // what a body is rebuilt from: a list that is not a list of strings reads as the strings it has, and none at all as none
   for (const k of ['discovered', 'slain', 'read', 'seen']) m[k] = strings(m[k]);
@@ -338,7 +339,11 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));
   g.player.silver = clampInt(s.silver ?? 0, 0, pocketHolds(g, true));
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
-  if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });
+  if (s.drop && s.drop.amount > 0) {
+    const { x, y, z } = s.drop;
+    // (where floors lie over floors they are set on one again: the place may have been built anew since)
+    spawnDrop(g, Math.round(s.drop.amount), { x, y: g.world.tiers?.at(x, z) ? g.world.ground(x, z, y) : y, z });
+  }
   restoreLoot(g, s.loot ?? []);
   restoreBreaks(g, s.breaks, s.at.x, s.at.z); // (before the footing is judged: they may stand where a cask stood)
   const body = c.body.get(g.player.id)!;
