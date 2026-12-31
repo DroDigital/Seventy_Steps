@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LETTERS, SEVENTY } from '../src/render/deep/seventy';
-import { BEATS, FIRST } from '../src/render/deep/score';
+import { BEATS, FIRST, heaved } from '../src/render/deep/score';
 import { LOGO, letterBehind, letterLight, letterTime, SETTLED, sigilLight } from '../src/ui/logoPlan';
 
 const [W, H] = LOGO.size;
@@ -54,7 +54,10 @@ describe('the title’s wordmark (round 20: ui/logoPlan.ts)', () => {
       const [middle, beside, last] = [peak(3), peak(4), peak(6)];
       expect(middle).toBeLessThan(0.05); // (a third of a second after the hit, at most)
       expect([beside > middle, last > beside, last < 0.1]).toEqual([true, true, true]);
-      expect(letterBehind(0, 3, n + 0.99)).toBeLessThan(0.06);
+      const heaves = heaved(n + 0.99) < 1; // (half way to the next it has heaved once more, softly: by that it turns into the eye, or out of it)
+      expect(letterBehind(0, 3, n + 0.99)).toBeLessThan(heaves ? 0.12 : 0.06);
+      expect(letterBehind(0, 3, n + 0.53)).toBeGreaterThan(heaves ? 0.5 : 0);
+      expect(letterBehind(0, 3, n + 0.53)).toBeLessThan(heaves ? 0.75 : 0.13);
     }
   });
 });

@@ -36,8 +36,8 @@ export interface Deep {
   place(name: DOMRect | null, menu: DOMRect | null): void;
   /** Where the chosen line is (CSS pixels): it is watched, and a new choice sends a ring through the water. */
   lean(x: number, y: number, chosen: boolean): void;
-  /** The pointer moved there (CSS pixels): where the thing is an eye, it looks. */
-  look(x: number, y: number): void;
+  /** The pointer moved there (CSS pixels): where the thing is an eye, it follows it. Null: there is none (it left the window, or the keys or a pad are used), and it looks at the chosen line. */
+  look(at: readonly [number, number] | null): void;
   /** The title's theme is heard `at` seconds into its track, a pass of which is `pass` seconds long (null: it is not): the thing beats with it. */
   hear(at: number | null, pass: number): void;
   /** We sink past the title, and a journey begins in the dark under it: resolves once we are there. It lies over all of the page but the veil's words. */
@@ -266,7 +266,7 @@ function createDeep(): Deep {
     },
     place: (name, menu) => tell({ title: name && across(name, 0.72, [0, 0]), menu: menu && across(menu, 0.9, [0.1, 0.12]) }),
     lean: (x, y, chosen) => tell({ lean: [x / innerWidth, 1 - y / innerHeight], chosen }),
-    look: (x, y) => tell({ look: [x / innerWidth, 1 - y / innerHeight] }),
+    look: (to) => tell({ look: to && [to[0] / innerWidth, 1 - to[1] / innerHeight] }),
     hear: (theme, pass) => tell({ hear: theme, pass, at: performance.timeOrigin + performance.now() }),
     sink: () => new Promise((resolve) => {
       setOut();

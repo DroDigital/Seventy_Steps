@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { THEME } from '../src/data/tuning';
-import { BEAT, BEATS, beatsHeard, createPulse, FIRST, FOCAL, HEM, LAG, LAGS, LOOP, poiseOf, squeeze, standsAt, thrust, type Stance } from '../src/render/deep/score';
+import { BEAT, BEATS, beatsHeard, createPulse, FIRST, FOCAL, heaved, HEM, LAG, LAGS, LOOP, poiseOf, squeeze, standsAt, thrust, type Stance } from '../src/render/deep/score';
 import { still, type Four, type Moment } from '../src/render/deep/moment';
 
 const PASS = 205.06; // seconds of the theme's loop (render/audio/themeLoop.ts)
@@ -67,7 +67,7 @@ describe('its pulse', () => {
 });
 
 describe('its score', () => {
-  const KEYS = ['tip', 'lean', 'turn', 'x', 'y', 'wide', 'words', 'eye', 'whole'] as const;
+  const KEYS = ['tip', 'lean', 'turn', 'x', 'y', 'wide', 'words', 'eye', 'whole', 'woven', 'open', 'sees'] as const;
 
   it('has no seam, and nothing in it jumps', () => {
     let last: Stance = standsAt(BEATS);
@@ -80,13 +80,54 @@ describe('its score', () => {
   });
 
   it('hangs as a canopy over the name at the first hit, and is the eye at the second', () => {
-    for (const b of [-1, -0.2, 0, 0.29]) expect(standsAt(b).eye).toBe(0);
-    for (const b of [1.05, 2, 2.99]) expect(standsAt(b).eye).toBe(1);
-    expect(standsAt(5).eye).toBeLessThan(0.01);
+    for (const b of [-1, -0.2, 0, 0.29]) expect(standsAt(b)).toMatchObject({ eye: 0, woven: 0, open: 0, sees: 0 });
+    for (const b of [1.25, 2, 2.99]) expect(standsAt(b)).toMatchObject({ eye: 1, woven: 1, open: 1, sees: 1 });
+    expect(standsAt(1).open).toBeGreaterThan(0.95); // (the hit finds it open)
+    expect(standsAt(5)).toMatchObject({ eye: 0, woven: 0, open: 0, sees: 0 });
+  });
+
+  it('becomes the eye, and is itself again, in one movement whose parts begin and end one after another, and none of them in a moment', () => {
+    const spans = (from: number, to: number): Record<(typeof KEYS)[number], [number, number]> => {
+      const all = {} as Record<(typeof KEYS)[number], [number, number]>;
+      for (const k of KEYS) {
+        const [a, z] = [standsAt(from)[k], standsAt(to)[k]];
+        const share = (b: number): number => (standsAt(b)[k] - a) / (z - a);
+        const steps = Array.from({ length: 2001 }, (_, i) => from + ((to - from) * i) / 2000);
+        all[k] = [steps.find((b) => share(b) > 0.02)!, steps.find((b) => share(b) > 0.98)!];
+      }
+      return all;
+    };
+    for (const [from, to] of [[0.3, 1.25], [7.5, 9.4]] as const) {
+      const is = spans(from, to);
+      expect(is.tip[0]).toBeLessThan(is.woven[0]); // it turns; its ribs fray into an iris; the pupil opens in that; and it sees
+      expect(is.woven[0]).toBeLessThan(is.open[0]);
+      expect(is.open[1]).toBeLessThan(is.sees[1]);
+      expect(is.open[0]).toBeLessThan(is.tip[1]); // (one runs into the other: nothing waits)
+      expect(is.woven[0]).toBeLessThan(is.tip[0] + (is.tip[1] - is.tip[0]) * 0.75);
+      for (const k of ['woven', 'open'] as const) expect((is[k][1] - is[k][0]) * BEAT, k).toBeGreaterThan(1.2); // seconds (it had come and gone in a third of one)
+    }
+    for (const [from, to] of [[3, 4.4], [10, 11.95]] as const) {
+      const is = spans(from, to);
+      expect(is.sees[1]).toBeLessThan(is.open[1]); // it lets go of what it looked at; the pupil shuts; the fibres gather into ribs; and it turns away
+      expect(is.open[1]).toBeLessThan(is.woven[1]);
+      expect(is.woven[1]).toBeLessThan(is.tip[1]);
+      expect(is.tip[0]).toBeLessThan(is.woven[1]);
+      for (const k of ['woven', 'open'] as const) expect((is[k][1] - is[k][0]) * BEAT, k).toBeGreaterThan(1.2);
+    }
+  });
+
+  it('heaves once, softly, on the bar between two hits to turn into the eye and out of it, and at no other time', () => {
+    const at_ = Array.from({ length: BEATS * 200 }, (_, i) => i / 200).filter((b, i, all) => i > 0 && heaved(b) < heaved(all[i - 1]!));
+    expect(at_.map((b) => Math.round(b * 2) / 2)).toEqual([0.5, 3.5, 8.5, 10.5]);
+    for (const b of at_) expect(standsAt(b + 0.35).tip).not.toBeCloseTo(standsAt(b - 0.02).tip, 1);
+    expect(heaved(0.4)).toBeGreaterThan(1);
+    expect(heaved(-0.5)).toBeGreaterThan(1);
+    expect(heaved(BEATS * 3 + 0.7)).toBeCloseTo(0.2, 6);
   });
 
   it('is thrust on by each beat, quickly, and sinks back slowly until the next', () => {
-    expect([thrust(3), thrust(4)]).toEqual([0, 0]);
+    expect([thrust(2), thrust(3)]).toEqual([0, 0]);
+    expect(thrust(0.74)).toBeGreaterThan(thrust(1.74) * 1.5); // (and once more, by a heave)
     let most = 0;
     let when = 0;
     for (let x = 0; x < 1; x += 0.01) if (thrust(x) > most) [most, when] = [thrust(x), x];
@@ -101,7 +142,7 @@ describe('its score', () => {
 describe('where it is seen', () => {
   it('is turned and not bent: its axes stay square to one another', () => {
     for (const b of [0.1, 0.7, 2, 3.6, 5.9]) {
-      const { turns } = poiseOf(at(b, { gaze: [0.6, -0.4] }), 16 / 9);
+      const { turns } = poiseOf(at(b), 16 / 9);
       expect(turns).toHaveLength(LAGS * 9);
       for (let n = 0; n < LAGS; n++) {
         const axis = (c: number): number[] => [0, 1, 2].map((r) => turns[n * 9 + c * 3 + r]!);
@@ -152,8 +193,8 @@ describe('where it is seen', () => {
 
   it.each(PLACES)('holds the name, to its corners, and all of the menu in its pupil, and that in its iris: $name', ({ aspect, title, menu }) => {
     for (const b of [2, 2.02, 2.05, 2.3]) { // (a beat draws it in)
-      const { pupil, iris, eye } = poiseOf(at(b, { title, menu }), aspect);
-      expect(eye).toBe(1);
+      const { pupil, iris, eye, looks, opens } = poiseOf(at(b, { title, menu }), aspect);
+      expect([eye, looks, opens]).toEqual([1, 1, 1]);
       const within = (x: number, y: number): number => Math.hypot((x - pupil[0]) / pupil[2], (y - pupil[1]) / pupil[3]);
       expect(within(title[2] * 1.8 * aspect, (title[1] + title[3] * 0.5) * 2 - 1)).toBeLessThan(1);
       expect(within(menu[2] * 1.2 * aspect, (menu[1] - menu[3]) * 2 - 1)).toBeLessThan(1);
@@ -177,15 +218,42 @@ describe('where it is seen', () => {
     }
   });
 
-  it('turns to what it looks at, its pupil further than the rest of it, and lets no word out of it by that', () => {
-    const [us, there] = [poiseOf(at(2), 16 / 9), poiseOf(at(2, { gaze: [1, 0] }), 16 / 9)];
+  it('turns to what it looks at, straight toward it, its pupil further than the rest of it, and lets no word out of it by that', () => {
+    const [us, there] = [poiseOf(at(2), 16 / 9), poiseOf(at(2, { gaze: [1, 0], trails: [1, 0] }), 16 / 9)];
     expect(there.pupil[0] - us.pupil[0]).toBeGreaterThan((there.iris[0] - us.iris[0]) * 2);
-    for (const { aspect, title, menu } of PLACES) {
-      for (const gaze of [[1, 0], [-1, 0], [0, -1], [0.7, -0.7]] as const) {
-        const { pupil } = poiseOf(at(2, { title, menu, gaze }), aspect);
-        for (const y of [title[1] * 2 - 1, menu[1] * 2 - 1, (menu[1] - menu[3] * 0.8) * 2 - 1]) expect(Math.hypot(pupil[0] / pupil[2], (y - pupil[1]) / pupil[3])).toBeLessThan(1);
+    for (const { name, aspect, title, menu } of PLACES) {
+      const from = poiseOf(at(2, { title, menu }), aspect).pupil;
+      for (let turn = 0; turn < 24; turn++) {
+        const gaze = [Math.cos((turn * Math.PI) / 12), Math.sin((turn * Math.PI) / 12)] as const;
+        const { pupil } = poiseOf(at(2, { title, menu, gaze, trails: gaze }), aspect);
+        const [x, y] = [pupil[0] - from[0], pupil[1] - from[1]];
+        expect((x * gaze[0] + y * gaze[1]) / Math.hypot(x, y), name).toBeGreaterThan(0.999); // (one can tell by it where the pointer is)
+        const within = (px: number, py: number): number => Math.hypot((px - pupil[0]) / pupil[2], (py - pupil[1]) / pupil[3]);
+        for (const side of [-1, 1]) {
+          expect(within(side * title[2] * 1.8 * aspect, (title[1] + title[3] * 0.5) * 2 - 1), `${name}, ${turn}`).toBeLessThan(1);
+          expect(within(side * menu[2] * 1.2 * aspect, (menu[1] - menu[3]) * 2 - 1), `${name}, ${turn}`).toBeLessThan(1);
+        }
       }
     }
+  });
+
+  it('follows nothing but as an eye that is open: its body never, and nothing of it before it is one or once it is none any more', () => {
+    let [seeing, blind] = [0, 0];
+    for (let b = 0; b < BEATS; b += 0.01) {
+      const [left, right] = [[-1, 0.6], [1, -0.6]].map(([x, y]) => poiseOf(at(b, { gaze: [x!, y!], trails: [x!, y!], stirs: x! > 0 ? 1 : 0 }), 16 / 9)) as [ReturnType<typeof poiseOf>, ReturnType<typeof poiseOf>];
+      for (const k of ['turns', 'ats', 'faceds', 'heart'] as const) expect(Array.from(left[k]), `${k} at ${b.toFixed(2)}`).toEqual(Array.from(right[k]));
+      if (left.looks > 0.95 && left.opens > 0.9) seeing++;
+      else {
+        blind++;
+        for (const k of ['iris', 'pupil', 'glint', 'aside'] as const) left[k].forEach((v, i) => expect(v, `${k} at ${b.toFixed(2)}`).toBeCloseTo(right[k][i]!, 9));
+        expect(left.awake, `awake at ${b.toFixed(2)}`).toBeCloseTo(right.awake, 9);
+      }
+    }
+    const open = [0, 1].map((stirs) => poiseOf(at(2, { stirs }), 16 / 9).awake) as [number, number];
+    expect(open[0]).toBeGreaterThan(0.1); // (its iris does not go out between two beats, or nobody could tell where it looks)
+    expect(open[1]).toBeGreaterThan(open[0] * 1.5);
+    expect(seeing).toBeGreaterThan(300);
+    expect(blind).toBeGreaterThan(500);
   });
 
   it('is seen as an eye where it only looks in, between two places, small and where it is told', () => {
