@@ -3,7 +3,7 @@
  * the keys or a pad are used, or it has left the window.
  */
 
-import { onDeviceChange } from '../core/device';
+import { onSteered } from '../core/device';
 
 /** Once the keys are used it must move so far (px) before it counts again: a hand that only rests on the mouse does not take the eye back, nor does a page that changes under it, of which the browser says that it moved. */
 const NOTICED = 12;
@@ -29,14 +29,12 @@ export function watchPointer(told: (at: readonly [number, number] | null) => voi
   const [page, passive] = [document.documentElement, { passive: true }];
   addEventListener('pointermove', moved, passive);
   addEventListener('pointerdown', moved, passive); // (a finger only comes down)
-  addEventListener('keydown', lost, true);
   page.addEventListener('pointerleave', left);
-  const padded = onDeviceChange((d) => d === 'pad' && lost());
+  const heard = onSteered(lost); // (not by a 'keydown' of its own: the menu lets none go by)
   return () => {
     removeEventListener('pointermove', moved);
     removeEventListener('pointerdown', moved);
-    removeEventListener('keydown', lost, true);
     page.removeEventListener('pointerleave', left);
-    padded();
+    heard();
   };
 }

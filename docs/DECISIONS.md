@@ -9281,3 +9281,9 @@ fourth place. The lamps' maps: 237 draws a frame before, 249 now, 444,000 triang
 - **What it costs**: some 630 triangles more a house, and two more materials where houses stand: 594 draw calls to 606 before a door in Arkham, 700 to 754 down a street, 3.03 million triangles to 3.27. It has not been measured on a graphics card.
 - **Left as they are, and noticed**: the casings and shutters of the windows are still of the planks, nail heads and all; and the door cases and window heads of brick and stone houses are drawn as wood, though the code calls them stone.
 
+
+## 2026-12-31, the eye heard nothing of the keys (the author, of the Codex review of pull request 553: "fix and resolve the issue found by codex review")
+
+- **It was right.** Once the pointer had moved, the title's eye went on looking at it while the lines were chosen by the keys: the menu takes every key press for itself (`stopImmediatePropagation` in `ui/menuKit.ts`), and `ui/pointerWatch.ts` waited for one of its own. Its test had no menu in it, and so did not see that.
+- **The pad had the same fault in another form**: only a change of the device in hand was heard, and a mouse that is merely moved is no such change; so pad, mouse, pad left the eye on the pointer.
+- **Now whatever steers a menu says so itself, each time** (`steered`, `onSteered` in `core/device.ts`), before it chooses a line. To listen sooner than the menu would have hung on the order in which the two are made. `tests/pointerWatch.test.ts` presses a key and a pad's button on the real menu.

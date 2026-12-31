@@ -10,7 +10,7 @@
  * its last choice, or the pad's right stick).
  */
 
-import { useDevice, onDeviceChange } from '../core/device';
+import { onDeviceChange, steered, useDevice } from '../core/device';
 import { PAD_BUTTON, padSwapped } from '../core/padMap';
 import { activePad, muteHeldPad, type PadReading } from '../core/pads';
 import { SERIF } from './hudKit';
@@ -230,6 +230,7 @@ const TAB_KEYS = new Map<string, 1 | -1>([['KeyQ', -1], ['PageUp', -1], ['KeyE',
 
 /** Keys: capture phase, so the game's own listeners never hear a key pressed in a menu. */
 function onKey(e: KeyboardEvent): void {
+  steered();
   const top = stack.at(-1);
   if (!top) return;
   useDevice('keys');
@@ -269,7 +270,10 @@ function pollPad(now: number): void {
   const [lx, ly] = [pad?.axes[0] ?? 0, pad?.axes[1] ?? 0];
   if (padSwapped() !== swapWas) [swapWas, prev] = [padSwapped(), new Set(down)]; // the A that turned the exchange on or off is still held, and now reads as the other button: it is not a press of it
   const edge = (i: number): boolean => down.has(i) && !prev.has(i);
-  if ([...down].some((i) => !prev.has(i)) || Math.abs(lx) > STICK || Math.abs(ly) > STICK) useDevice('pad');
+  if ([...down].some((i) => !prev.has(i)) || Math.abs(lx) > STICK || Math.abs(ly) > STICK) {
+    steered();
+    useDevice('pad');
+  }
   const top = stack.at(-1);
   top?.tend();
   if (top) {
