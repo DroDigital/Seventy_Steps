@@ -1,0 +1,205 @@
+{
+  "family": "land",
+  "models": [
+    {
+      "id": "rock_granite_erratic_a",
+      "what": "an angular erratic block, tilted, sharp broken edges softened by weather, lichen in plates",
+      "size": [
+        1.8,
+        1.4,
+        1.5
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:boulder",
+        "set:st_rock_1"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One angular glacial erratic from a New England hill pasture, a single heavy block of grey granite about a third wider than it is high, left tilted by the ice so that its top slopes down to one side, resting on a flat broken underside. Big plain fracture faces meeting in blunt broken edges, a deep step where a slab has fallen from one corner, an undercut at the raised end, one long open joint running through it. Coarse dull grey granite with rust-brown iron stains and one paler vein, round plates of grey-green and black lichen on the upper faces, a little dark olive moss in the cracks, damp and nearly black at the foot. Dark, sober colours. Photographic realism, photogrammetry scan quality, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, round boulder, smooth ball, bright green, ground plane, grass, soil, plants, trees, pedestal, base plate, several rocks, carved, statue, masonry, bricks, glowing, crystals, text, letters",
+      "model": "01a2ce46-6ba7-7797-baa4-210511681dd1",
+      "parts": null,
+      "takes": 2,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:boulder, set:st_rock_1. Take t2: 01a2ce4c-215c-757e-811b-2652860752c8, with other words.",
+      "others": [
+        {
+          "take": "t2",
+          "model": "01a2ce4c-215c-757e-811b-2652860752c8",
+          "words": "One angular glacial erratic from a New England hill pasture, a single heavy block of grey granite about a third wider than it is high, left tilted by the ice so that its top slopes down to one side, resting on a flat broken underside. Big plain fracture faces meeting in blunt broken edges, a deep step where a slab has fallen from one corner, an undercut at the raised end, one long open joint running through it, the top as rough and broken as the sides. Coarse dull grey granite of mixed pale and dark grains, rust-brown iron stains on the flanks, thin ragged smears of grey-green and black lichen over the upper faces like old paint worn away, a little dark olive moss in the cracks, damp and nearly black at the foot. Dark, sober colours. Photographic realism, photogrammetry scan quality, natural weathering."
+        }
+      ]
+    },
+    {
+      "id": "rock_granite_ledge_a",
+      "what": "a low bedded outcrop of ledge rising out of the ground in three or four steps, moss in the steps",
+      "size": [
+        2.8,
+        0.8,
+        2.2
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:strata"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One low natural outcrop of bedrock ledge from the New England woods, a single wide piece about three and a half times as wide as it is high and almost as deep as it is wide, lying on a flat underside. Grey gneiss and granite in thick, nearly level beds that rise from the front to the back in four broad uneven steps, each riser a broken upright face split by joints, dark gaps under the beds where the frost has opened them, a few flakes of the same stone lying loose on the treads, the ends ragged. Dull dark grey with rust-brown stains, black and grey-green lichen on the risers, cushions of dark olive moss in the angles of the steps, damp and nearly black at the foot. Photographic realism, photogrammetry scan quality, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, staircase, regular steps, cut stone, masonry, bricks, bright green, ground plane, grass, soil, plants, trees, water, pedestal, base plate, carved, statue, glowing, crystals, text, letters",
+      "model": "01a2ce46-79e9-7d82-8f7c-b14876b0e2e8",
+      "parts": null,
+      "takes": 2,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:strata. Take t2: 01a2ce49-7ed1-746c-84ee-882bd76e4eba, with other words.",
+      "others": [
+        {
+          "take": "t2",
+          "model": "01a2ce49-7ed1-746c-84ee-882bd76e4eba",
+          "words": "One low wild outcrop of glaciated bedrock from the New England woods, a single long hump of living rock about three and a half times as wide as it is high and almost as deep as it is wide, lying on a flat underside. Its back is a smooth sloping whaleback scoured by the ice; its front is torn away in ragged slabs of unequal thickness that jut out at different heights and lengths, tilted a little to one side, no two edges parallel, with deep dark undercuts beneath the largest and one great slab cracked across and slipped forward. Dull dark grey gneiss with faint wavy bands and rust-brown stains, thin ragged crusts of black and grey-green lichen, dark olive moss filling the undercuts, damp and nearly black at the foot. Photographic realism, photogrammetry scan quality, natural weathering."
+        }
+      ]
+    },
+    {
+      "id": "rock_granite_fang_a",
+      "what": "a tall narrow slab of granite set on end by the ice, leaning a little",
+      "size": [
+        1.1,
+        2.7,
+        0.9
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:shard",
+        "set:rock_tall",
+        "set:rocks_tall"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One tall narrow slab of grey granite set on end by the ice on a New England hilltop, standing upright on a flat foot and leaning a little to one side, about two and a half times as high as it is wide and rather thinner than it is wide, broad at the foot and narrowing to a blunt broken top like a worn tooth. A natural stone, never worked by hand: rough cleft faces, one long spall fallen from its side leaving a deep notch, an upright crack down half its height, ragged edges. Dull dark grey granite with rust-brown streaks running down from the top, thin ragged crusts of black and grey-green lichen on the upper half, a skin of dark olive moss on the lee side of the foot, damp and nearly black below. Photographic realism, photogrammetry scan quality, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, gravestone, obelisk, menhir with carvings, sharp blade, bright green, round discs, ground plane, grass, soil, plants, trees, pedestal, base plate, several rocks, carved, statue, masonry, glowing, crystals, text, letters",
+      "model": "01a2ce48-b2e4-7d8e-b76c-b93a6b34bd93",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:shard, set:rock_tall, set:rocks_tall."
+    },
+    {
+      "id": "rock_granite_cluster_a",
+      "what": "four or five field boulders fallen together, one on two others",
+      "size": [
+        2.6,
+        1.4,
+        2.2
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:cluster",
+        "set:st_rock_5"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One natural heap of five granite field boulders fallen together, about twice as wide as it is high and nearly as deep as it is wide: three large uneven stones resting flat side by side and two smaller ones lodged on top of them and between them, all touching and wedged, with real dark gaps one can see into between the stones. Each boulder of a different size and shape, some rounded by the ice, one broken and angular. Dull grey granite, two of the stones darker and browner than the others, thin ragged crusts of black and grey-green lichen on the tops, dark olive moss and dead brown pine needles caught in the gaps, damp and nearly black at the foot. Photographic realism, photogrammetry scan quality, every stone readable as its own piece, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, cairn, balanced tower of stones, stone wall, masonry, identical round balls, bright green, round discs, ground plane, grass, soil, plants, trees, pedestal, base plate, carved, statue, glowing, crystals, text, letters",
+      "model": "01a2ce4a-73e0-70f9-a5d1-d39e8bd95431",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:cluster, set:st_rock_5."
+    },
+    {
+      "id": "rock_sandstone_strata_a",
+      "what": "a ledge of thin tilted beds, ochre and grey, sand-polished",
+      "size": [
+        2.8,
+        1.1,
+        2.0
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:strata"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One low natural ledge of thin sandstone beds from an old desert, a single piece about two and a half times as wide as it is high, lying on a flat underside. Some twenty beds of unequal thickness, all tilted together by about fifteen degrees, so that the ledge rises to a broken overhanging lip at one end and runs down into the ground at the other; the hard beds jut out as sharp shelves, the soft ones between them are worn back into deep dark slots by the wind; two slabs have snapped off and lie against its foot. Dull ochre, buff and ash-grey bands, the upper faces polished smooth by blown sand, streaks of brown desert varnish, dust in the slots. Dry, very old, dim sober colours. Photographic realism, photogrammetry scan quality, every bed readable as its own layer, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, layer cake, stairs, masonry, bricks, cut stone, bright orange, red rock, white, ground plane, sand dune, grass, plants, moss, pedestal, base plate, carved, statue, glowing, crystals, text, letters",
+      "model": "01a2ce4a-8591-78b7-8ec2-af5ed6b8c57a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:strata."
+    },
+    {
+      "id": "rock_sandstone_worn_a",
+      "what": "a wind-worn boulder of pale buff sandstone, pitted and hollowed, undercut at the foot",
+      "size": [
+        2.0,
+        1.5,
+        1.7
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:boulder"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One wind-worn boulder of buff sandstone from an old desert, a single block about a third wider than it is high, standing on a flat foot that the blown sand has undercut all round, so that the body overhangs it. The weather side is eaten into deep round hollows and a honeycomb of pits with thin ribs of stone left between them, the other side is smooth and faintly banded by its beds, the top is domed and cracked. Dull buff and grey-brown stone, darker desert varnish in streaks down the flanks, dust lying in the hollows, the insides of the pits in deep shadow. Dry, very old, dim sober colours. Photographic realism, photogrammetry scan quality, true sandstone grain, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, skull, face, coral, sponge, cheese, bright orange, red rock, white, ground plane, sand dune, grass, plants, moss, pedestal, base plate, several rocks, carved, statue, glowing, crystals, text, letters",
+      "model": "01a2ce4c-c98d-78e2-9acb-732450493d1c",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: the Dreamlands, the desert of Pnakotus. The list says of its use: rock:boulder."
+    },
+    {
+      "id": "rock_sandstone_hoodoo_a",
+      "what": "a hoodoo: a pillar of soft beds waisted by the wind under a harder cap",
+      "size": [
+        1.3,
+        2.9,
+        1.2
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "rock:hoodoo"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One natural hoodoo of desert sandstone, a single standing pillar of rock a little more than twice as high as it is wide: a stout column of soft level beds, worn by the wind into swellings and necks, narrowest just under the top, where a broad rough slab of harder darker stone still lies on it as a cap and overhangs it on every side; the foot spreads out wide and flat. The column leans very slightly. Thin beds of buff, ochre and ash-grey stone, the soft ones cut back into dark grooves, upright cracks through them, long brown stains of desert varnish running down from the cap, the cap itself dark brown and split by one crack. Dry, very old, dim sober colours. Photographic realism, photogrammetry scan quality, every bed readable as its own layer, natural weathering.",
+      "not": "cartoon, stylised, low poly, toy, mushroom, chess piece, balanced pebbles, cairn, masonry, column capital, face, bright orange, red rock, white, ground plane, sand dune, grass, plants, moss, pedestal, base plate, carved, statue, glowing, crystals, text, letters",
+      "model": "01a2ce4c-f8f2-7afb-9995-547534a4bf59",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: rock:hoodoo."
+    }
+  ]
+}

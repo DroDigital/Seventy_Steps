@@ -1,0 +1,187 @@
+{
+  "family": "yard",
+  "models": [
+    {
+      "id": "fence_picket_a",
+      "what": "one bay of an old picket fence: a post at its left end, two rails, ten pointed pickets, white paint nearly gone, one picket slipped",
+      "size": [
+        1.9,
+        1.1,
+        0.14
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "fence:picket"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One single bay of an old New England picket fence of about 1890, one straight flat panel standing upright, much broader than high: 1.9 metres long, 1.1 metres high and only 14 centimetres deep. At its left end one square sawn cedar post, a little taller than the pickets, with a plain weathered bevelled top; no post at its right end. Two horizontal rails run level from the post to the right end, one low and one high, and nailed to their front are ten flat upright board pickets with simple pointed tops, evenly spaced, with clear open gaps between them one can see through. One picket near the right has slipped down and leans a little out of line. The white paint is nearly all gone, only thin grey-white flakes in the grain; the bare wood is dull silver-grey and brown, checked, split at the points, black with damp and greenish-brown at the foot, with rust runs below the nail heads. Photographic realism, true wood grain, every picket, rail and post readable as its own separate piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several fences, second post at the right end, gate, corner, curved fence, clean white paint, new wood, bright colours, solid wall without gaps",
+      "model": "01a2ce46-138c-76d7-a903-df906b0a88cd",
+      "parts": "01a2ce4d-dbbb-7ea5-9932-782d04f36338",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "2bc3e7ce9ed0fdee2be66c834daf742c00ed4cf3cafae78a3d335cb926335057",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: fence:picket."
+    },
+    {
+      "id": "fence_picket_broken_a",
+      "what": "the same, ruined: three pickets left standing, a rail hanging",
+      "size": [
+        1.9,
+        1.0,
+        0.2
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "fence:broken"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One single ruined bay of an old New England picket fence of about 1890, a straight flat upright panel, much broader than high: 1.9 metres long, 1 metre high. At its left end one square weathered cedar post, leaning slightly. Two horizontal rails: the low one still runs level from the post to the right end; the upper one is broken loose at its right and hangs down slantwise, its far end near the ground. Only three flat pointed pickets are left standing, two near the post and one toward the right, and beside them the snapped-off stumps of two more, with long splinters. All the rest is open empty gap. The white paint is nearly all gone, only thin grey-white flakes in the grain; the bare wood is dull silver-grey and brown, checked and split, black with damp and greenish-brown at the foot, bent rusty nails sticking out where the lost pickets were. Photographic realism, true wood grain, every picket, rail and post readable as its own separate piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several fences, complete fence, many pickets, gate, corner, curved fence, clean white paint, new wood, bright colours",
+      "model": "01a2ce45-e22f-7b3a-8cbf-edd25dfa2f3b",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: fence:broken."
+    },
+    {
+      "id": "fence_rail_a",
+      "what": "one bay of split-rail fence: a rough post with mortises at its left end, three split chestnut rails",
+      "size": [
+        2.4,
+        1.2,
+        0.2
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "fence:rail"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One single bay of an old New England split-rail farm fence of about 1880, standing upright, straight and flat, twice as long as it is high: 2.4 metres long, 1.2 metres high. At its left end one thick rough-hewn upright post with three long mortise holes cut through it, one above another; no post at its right end. Three heavy split chestnut rails run level to the right from the three mortises, one above another with wide open gaps between them, each rail a wedge-shaped split of a log, three-cornered, slightly crooked, with torn splintery faces and an axe-hewn tapered end. The wood is weathered to dull silver-grey, deeply furrowed and checked along the grain, brown in the cracks, spotted with dry grey lichen, dark and rotten at the foot of the post. Photographic realism, true split wood grain, every rail and the post readable as its own separate piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several fences, second post, sawn planks, round smooth poles, zigzag worm fence, gate, corner, wire, new wood, bright colours",
+      "model": "01a2ce46-3778-79ed-8aaa-5099fd7c6878",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: fence:rail."
+    },
+    {
+      "id": "fence_wattle_a",
+      "what": "one hurdle of woven hazel wattle between five stakes",
+      "size": [
+        1.9,
+        1.05,
+        0.14
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "fence:wattle"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One old hurdle of woven hazel wattle, a straight flat upright fence panel, almost twice as broad as it is high: 1.9 metres long, 1.05 metres high, 14 centimetres deep. Five upright round hazel stakes, evenly spaced from end to end, stand up unevenly above the weave and end in rough points at the foot. Between them long split hazel rods are woven in and out, bulging in front of one stake and behind the next, course upon course, some courses loose with dark gaps between the rods, a few rods broken and sticking out, twisted back round the end stakes. The rods still have bits of their bark; the wood is dry, dull grey-brown and dark umber, mossy and black with damp at the foot. Photographic realism, true hazel bark and split wood, every rod and stake readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several fences, basket, wicker furniture, smooth cane, leaves, gate, corner, curved panel, new yellow wood, bright colours",
+      "model": "01a2ce46-9216-7bb1-bd4b-29cff63416a2",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: fence:wattle."
+    },
+    {
+      "id": "wall_drystone_a",
+      "what": "a straight length of dry fieldstone wall, capped with flat stones",
+      "size": [
+        2.4,
+        1.1,
+        0.7
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "wall:drystone"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One straight section of an old New England dry fieldstone farm wall of about 1800, laid without any mortar: a long low upright block, 2.4 metres long, 1.1 metres high and 70 centimetres thick, more than twice as long as it is high. It is built of rough grey granite, gneiss and dark schist fieldstones of many sizes, big rounded boulders in the bottom course, middling angular stones above fitted one over two, small chinking stones wedged between, with deep black open gaps in the joints; along the level top a row of large flat capstones laid across the whole thickness. Both long faces are alike and battered slightly inward toward the top; both ends are cut off clean, square and vertical, as if the wall went on. The stones are weathered dull grey and brown-grey, stained dark below, with patches of dry pale-grey lichen and a little dull olive-brown moss in the joints. Photographic realism, real split and field-worn stone, every stone readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several walls, mortar, cement, bricks, neat squared blocks, curved wall, round tower, gate, sloping top, pyramid heap, bright green moss, bright colours",
+      "model": "01a2ce47-ebe6-753a-96a8-0e3145b5baad",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": "8a0b6ed1a92db84e0f0a08153ad4ed7ea416c831cba8caf8567f8b55c650fd71",
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: wall:drystone."
+    },
+    {
+      "id": "wall_tumbled_a",
+      "what": "the same, half fallen, its stones lying at its foot on both sides",
+      "size": [
+        2.4,
+        0.8,
+        1.3
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "wall:tumbled"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One straight section of an old abandoned New England dry fieldstone farm wall, half fallen down, laid without mortar: a long low ridge of stones 2.4 metres long, at most 80 centimetres high, 1.3 metres broad at the foot, three times as long as it is high. The lowest two courses of big rounded grey boulders still stand in line from end to end; over them the wall has slumped into a broken, ragged, dipping outline, with one flat capstone still in place at one end and another slid down slantwise; the fallen stones lie tumbled at its foot along both long sides, leaning on each other, with deep black hollows between them. Rough granite, gneiss and dark schist fieldstones of many sizes, dull grey and brown-grey, stained dark below, dry pale-grey lichen on the upper faces and a little dull olive-brown moss in the hollows, a few dead brown leaves caught between. Photographic realism, real field-worn stone, every stone readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several walls, mortar, cement, bricks, neat squared blocks, curved wall, round heap, gate, intact wall, bright green moss, bright colours",
+      "model": "01a2ce47-b26b-72ed-9acf-4fb455f4a3af",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: wall:tumbled."
+    },
+    {
+      "id": "wall_mortared_a",
+      "what": "a straight length of mortared rubble wall with a brick coping, lime fallen from the joints",
+      "size": [
+        2.4,
+        1.5,
+        0.5
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "wall:mortared"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One straight section of an old New England churchyard wall of about 1830, a long upright block, 2.4 metres long, 1.5 metres high and 50 centimetres thick, upright and flat on both long sides, which are alike. Built of rough random rubble, blocks and lumps of dark grey-brown stone of many sizes bedded in lime mortar; the lime has fallen out of many of the joints and left deep dark recesses round the stones, in other places it still clings, dirty and crumbling. The top is perfectly level from end to end and finished with a coping of one row of old dark red-brown bricks set on edge across the wall, overhanging a little on both sides, a few of them cracked and two missing. Both ends are cut off clean, square and vertical, as if the wall went on. Black soot and rain streaks run down from the coping, the foot is dark with damp, with dull olive-brown moss and pale salt. Photographic realism, real stone, brick and lime, every stone and every brick readable as its own piece.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, grass, soil, pedestal, base plate, several walls, pillars, buttress, window, gate, arch, clean new bricks, wall all of brick, neat squared blocks, curved wall, sloping top, ruined ragged top, bright green moss, bright colours",
+      "model": "01a2ce49-61dc-7500-92e0-2beef045d361",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: wall:mortared."
+    }
+  ]
+}

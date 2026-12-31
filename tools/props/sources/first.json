@@ -10,7 +10,7 @@
         0.8
       ],
       "fit": "width",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "set:crate",
@@ -26,7 +26,7 @@
       "made": "2026-12-31",
       "sha256": "16649080d57ec89d7740f7078289eb6f8b2bade070a0dc49ddeda39b7fb53047",
       "partsSha256": "f20a661f990b4d0553a64e5a39a11ded41b951a87c7a558c3a936bd85a1e0517",
-      "notes": "58 real parts; whole 187,536 triangles, foot at 0"
+      "notes": "58 real parts; whole 187,536 triangles, foot at 0 Tripo's front is on +x: turned to +z."
     },
     {
       "id": "barrel_oak_a",
@@ -37,7 +37,7 @@
         0.68
       ],
       "fit": "height",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "set:barrel",
@@ -49,12 +49,12 @@
       "words": "One old oak barrel of the 1920s from a New England cellar, standing upright on its end, closed. Built of separate tapering staves with dark gaps between them, bellied in the middle, held by four flat riveted iron hoops, brown with rust, a sunk round lid of three boards inside the chime at the top, a wooden bung in its side. The oak is dark grey-brown, dry and cracked above, black and damp at the foot, stained in long runs under the hoops. One stave is chipped at the top. Photographic realism, true wood grain, every stave readable as its own piece.",
       "not": "cartoon, stylised, toy, clean new wood, painted bright colours, glowing, text, letters, ground plane, pedestal, base plate, several barrels, open barrel, contents, liquid, tap",
       "model": "01a2ce37-99e6-753a-9f65-5dd23f45a65d",
-      "parts": null,
+      "parts": "01a2ce46-c6ce-7108-a341-bfddcc71365d",
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
-      "partsSha256": null,
-      "notes": "parts still to be made"
+      "sha256": "f1d4ae56500bd98c7cb0f2c4e227a19067f1fd1578f8c6129105babb7537b10d",
+      "partsSha256": "a2a371410e65030575b496c92ec3984ca76eb7db9c0a45f2cdb16f4a167aff5e",
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "trunk_steamer_a",
@@ -65,7 +65,7 @@
         0.58
       ],
       "fit": "width",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "set:fh_trunk"
@@ -77,12 +77,12 @@
       "words": "One old steamer trunk of about 1890, closed, standing flat on the floor: a wooden box covered with dark brown pressed tin and worn black canvas, a low domed lid, bent hardwood slats nailed along the lid and the sides, brass-coloured corner caps gone dull, a heavy iron lock plate and two draw latches at the front, a cracked leather handle on each end, one of them torn. Scuffed, dusty, stained by damp at the foot. Photographic realism, real materials, every slat, strap and fitting readable as its own piece.",
       "not": "cartoon, stylised, toy, treasure chest, gold coins, open lid, contents, bright colours, glowing, text, letters, stickers, ground plane, pedestal, base plate",
       "model": "01a2ce37-8e7f-7380-bdd5-4d74ef9261f0",
-      "parts": null,
+      "parts": "01a2ce46-f664-7826-aadd-fca2ebdcd7d2",
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
-      "partsSha256": null,
-      "notes": "parts still to be made"
+      "sha256": "8241f82996602975348d40ea94fcb31bb91df8faed1c5909c660f64a19f29faa",
+      "partsSha256": "805c8c3bf775624d472ada9a5c0474f5d2f453f538a99f39dc4fccdf36dd951f",
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "grave_slate_skull_a",
@@ -116,7 +116,7 @@
       "parts": null,
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
+      "sha256": "90c37ff72bb6119f5a0d9e86e0de99340d3cb34f7ce53901107da3482c6d3310",
       "partsSha256": null,
       "notes": "Tripo's front is on +x: turned to +z."
     },
@@ -153,7 +153,7 @@
       "parts": null,
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
+      "sha256": "ec05c9cde459f585ea7bcf616c2b89244fb02ce6027bb77c1e0a0066b24a044b",
       "partsSha256": null,
       "notes": "Tripo's front is on +x: turned to +z."
     },
@@ -179,7 +179,7 @@
       "parts": null,
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
+      "sha256": "4015d8dd81f4a4871f052ecaab4c5b5a8c804a92149c7ab193f18fc2a4a9a438",
       "partsSha256": null,
       "notes": "Tripo's front is on +x: turned to +z."
     },
@@ -192,7 +192,7 @@
         2.0
       ],
       "fit": "depth",
-      "turn": 0,
+      "turn": -90,
       "page": 1024,
       "uses": [
         "set:coffin",
@@ -205,12 +205,12 @@
       "words": "One old six-sided wooden coffin of the eighteenth century, lying flat, closed, wide at the shoulders and narrow at head and foot. Plain pine boards once stained black, now grey, warped and half rotten, the lid of two boards with a dark gap between them and a row of square iron nails round its edge, three rusted iron grip handles on each long side, a small blank tin breastplate on the lid, eaten by rust. Earth packed in the joints, white mould along the foot, one end board split. Photographic realism, every board and handle readable as its own piece.",
       "not": "cartoon, stylised, toy, polished modern casket, open coffin, body, skeleton, cross, flowers, glowing, readable text, ground plane, pedestal, base plate",
       "model": "01a2ce37-9113-780e-aa15-192339c495ef",
-      "parts": null,
+      "parts": "01a2ce46-914e-7ef8-b262-04e1067e92b8",
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
-      "partsSha256": null,
-      "notes": "parts still to be made"
+      "sha256": "13f3d173599ba94ac70c1602e7e2b123dcb30fb2cb6be94778d46d61001246f9",
+      "partsSha256": "7461cb89db22f0aff99ec0ad50d2b8268314172f9015c8075aa6526a57b8ffb2",
+      "notes": "Tripo's front is on +x: turned to +z."
     },
     {
       "id": "column_gothic_a",
@@ -235,7 +235,7 @@
       "parts": null,
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
+      "sha256": "1169c8c7569ea8760b1da4c1e21a89ce86298c6a84ff32e5bd27f5b73ba56708",
       "partsSha256": null,
       "notes": "Tripo's front is on +x: turned to +z."
     },
@@ -270,7 +270,7 @@
       "parts": null,
       "takes": 1,
       "made": "2026-12-31",
-      "sha256": null,
+      "sha256": "812cade72573b382b47379294a9cbde19a6909e3b5dc715c98a221fe689e07bb",
       "partsSha256": null,
       "notes": "Tripo's front is on +x: turned to +z."
     }
