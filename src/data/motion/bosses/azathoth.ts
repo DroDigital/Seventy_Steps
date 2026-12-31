@@ -1,19 +1,233 @@
 /**
- * The blind centre of everything, boiling: it does not go anywhere, it does not look at anything.
+ * "The blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin
+ * monotonous piping of a daemoniac flute" (The Haunter of the Dark). He goes nowhere and looks at nothing. What is heaped on him lolls from side
+ * to side to that piping like the head of a sleeper, in the time his court dances in (render/courtTime.ts), and is heaved up again before
+ * it has slid off; and he "gnaws hungrily" in his sleep.
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
-import type { Motion } from '../motionTypes';
+import type { Motion, MotionAdd, MotionStroke, MotionWince } from '../motionTypes';
+
+type More = Partial<MotionStroke>;
+type Turn = MotionStroke['turn'];
+const NONE = [0, 0, 0] as const;
+
+const FLESH = /^(core|crown|lobe\d+|rim\d+|knob\d+)$/;
+const HEAPED = /^(crown|knob\d+)$/;
+const LOW = /^(lobe|rim)\d+$/;
+const REARED = /^rope(7|8|9|10|11)_\d$/; // the five that stand up behind the whirl
+const LAID = /^rope[0-6]_\d$/; // and the seven that lie out over him
+
+/** The heap of him rolled over: the bulk a little, what is heaped on it the most, and that later. */
+const lolls = ([x, y, z]: Turn, more: More = {}): readonly MotionStroke[] => [
+  { side: 'own', ...more, bones: /^core$/, turn: [0.32 * x, 0.32 * y, 0.32 * z] },
+  { side: 'own', ...more, bones: /^crown$/, turn: [x, y, z], from: (more.from ?? 0) + 0.04, to: (more.to ?? 1) + (more.beats ? 0.04 : 0) },
+];
+
+/** The ropes that stand, a little at each joint, the ends of them last. */
+const ropes = (turn: Turn, more: More = {}): MotionStroke => ({ side: 'own', late: 0.02, ...more, bones: REARED, turn });
+
+/** He is pressed flat and wide, and stands up high and narrow again. */
+const slops = (by: number, beats: number, more: More = {}): MotionStroke => ({ side: 'own', late: 0.03, ...more, bones: FLESH, turn: NONE, size: [by, -by, by], beats });
+
+/** He fills himself, or (less than nought) lets that go. */
+const fills = (by: number, more: More = {}): MotionStroke => ({ side: 'own', ...more, bones: FLESH, turn: NONE, size: [by, 0.8 * by, by] });
+
+/** The whirl in him comes wide, or (less than nought) is drawn shut. */
+const whirls = (by: number, more: More = {}): MotionStroke => ({ side: 'own', ...more, bones: /^whirl$/, turn: NONE, size: [by, by, by] });
+
+/** Which way each of his mouths looks, degrees to his left from straight ahead. */
+const MOUTHS = [-33, 7, 46, 92, 138, 186, 234, 289];
+
+/** One of them comes open (or, less than nought, is shut): its lip up, its jaw down. */
+const gapes = (k: number, deg: number, more: More = {}): readonly MotionStroke[] => {
+  const a = (MOUTHS[k] * Math.PI) / 180;
+  const about = (by: number): Turn => [by * Math.cos(a), 0, -by * Math.sin(a)];
+  return [
+    { side: 'own', ...more, bones: new RegExp(`^jaw_${k}$`), turn: about(deg) },
+    { side: 'own', ...more, bones: new RegExp(`^lip_${k}$`), turn: about(-0.7 * deg) },
+  ];
+};
+
+/** He lolls to the pipes: over to the one side and to the other so many times a round, his top sunk a little at the end of each way, and the ropes that stand flopped over after it. */
+const lulled = (beats: number, much: number): readonly MotionAdd[] => [{ from: 0, to: 480, round: true, does: [
+  ...lolls([0, 0, 13 * much], { beats }),
+  ...lolls([4 * much, 0, 0], { beats: 2 * beats, from: 0.03 }),
+  ...lolls([0, 6 * much, 0], { beats, from: 0.18 / beats }),
+  ropes([0, 0, 2.6 * much], { beats, from: 0.2 / beats, late: 0.03 / beats }),
+  ropes([1.4 * much, 0, 0], { beats: 2 * beats, from: 0.12 / beats, late: 0.02 / beats }),
+] }];
+
+/** "The thin monotonous piping": he sinks under the note as it swells, and is wrung up out of that as it runs out of him, over to `side`. */
+const piped = (goes: number, over: number, side: number, much = 1): readonly MotionAdd[] => [
+  { from: 0, to: goes, does: [fills(-0.08 * much, { hold: 0.35 }), ...lolls([13 * much, 0, -8 * side * much], { hold: 0.3 }), ropes([3 * much, 0, 0], { hold: 0.3 })] },
+  { from: goes, to: over, does: [slops(-0.14 * much, 1.5), ...lolls([-13 * much, 0, 13 * side * much], { to: 0.9, hold: 0.15 }), ropes([-4 * much, 0, 2.5 * side], { to: 0.95, hold: 0.1 })] },
+];
+
+/** The light in him looks out and is carried round, `way` 1 to his left: all that is heaped on him is wrung round with it, and is dragged back after. */
+const raying = (first: number, last: number, over: number, way: number, bucks: number): readonly MotionAdd[] => [
+  { from: 6, to: first, does: [fills(-0.06, { hold: 0.5 }), ...lolls([-6, -14 * way, 6 * way], { hold: 0.5 })] },
+  { from: first - 10, to: last + 10, does: [...lolls([0, 14 * way, 0], { beats: -1 }), ...lolls([0, 0, 9 * way], { beats: 1 }), ...lolls([5, 0, 0], { beats: bucks })] },
+  { from: last, to: over, does: [slops(0.12, 1.5, { to: 0.8 }), ...lolls([13, 0, -7 * way], { to: 0.8, hold: 0.2 }), ...lolls([-5, 0, 5 * way], { from: 0.55 })] },
+];
+
+/** He rolls all the way round on himself: ahead, to his left, back, to his right. */
+const rolls = (much: number, beats: number, side: number, more: More = {}): readonly MotionStroke[] => {
+  const from = more.from ?? 0;
+  const quarter = ((more.to ?? 1) - from) / (4 * beats);
+  return [
+    ...lolls([much, 0, 0], { ...more, beats }),
+    ...lolls([0, 0, -much * side], { ...more, beats, from: from + quarter }),
+    ropes([0, 0, 0.25 * much * side], { ...more, beats, late: 0.015 }),
+  ];
+};
+
+/** He is cut in a mouth: it shuts upon what cut it, as on anything that comes into it, and chews. The two beside it open. */
+const bitten = (k: number): MotionWince => ({ at: new RegExp(`^mouth_${k}$`), over: 0.95, does: [
+  ...gapes(k, -24, { to: 0.4, hold: 0.45 }),
+  ...gapes(k, 26, { from: 0.32, beats: 3 }),
+  { bones: new RegExp(`^mouth_${k}$`), turn: NONE, size: [0.28, 0.28, 0.28], side: 'own', from: 0.04, to: 0.9, hold: 0.45 },
+  ...gapes((k + 1) % 8, 22, { from: 0.14, to: 0.9, hold: 0.2 }),
+  ...gapes((k + 7) % 8, 22, { from: 0.22, to: 0.98, hold: 0.2 }),
+  ...lolls([9, 0, 0], { toward: true, from: 0.03, to: 0.85, hold: 0.35 }), // (and what is heaped on him sinks down over it)
+] });
 
 export const MOTION: Motion = {
-  rig: { limbs: /^rope\d+_\d$/, rides: /^(dome|mouth)_\d$/, rigid: /^dome_\d$/ }, // (a dome is a blister of the hide it is grown in: pressed in, it does not turn there)
+  rig: { hips: 'core', trunk: [], head: 'crown', limbs: /^rope\d+_\d$/, rides: /^(dome|mouth)_\d$/, rigid: /^dome_\d$/ }, // (a dome is a blister of the hide it is grown in: pressed in, it does not turn there)
   steps: null,
+  casts: null, // (what he sends is his court's: how he goes with each is said below)
   sole: { of: /^(root|core|crown|lobe\d+|rim\d+)$/, lobes: 10, high: 0.2, flat: 0.03 },
-  swells: [{ bones: /^(core|crown|lobe\d+|rim\d+)$/, much: 0.035, every: 2.4, late: 0.1, still: 0.5 }],
-  soft: [{ bones: /^rope\d+_[2-7]$/, hz: 2.6, damp: 0.32, share: 0.25, most: 9 }],
-  hurt: { // it has no front and no sense: the blow goes into the boiling, a ring of it goes out through the lobes, and the ropes near by lash
-    guard: 0, pain: 0, give: 1.2,
-    dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.04, girth: 0.12, ball: 0.5, reach: 0.26, speed: 5, hz: 2.8, damp: 0.12 },
-    shy: [{ bones: /^rope\d+_\d$/, deg: 8, reach: 0.4 }],
+  swells: [{ bones: FLESH, much: 0.05, every: 1.3, late: 0.1, still: 0.5 }],
+  soft: [
+    { bones: /^crown$/, hz: 1.5, damp: 0.24, share: 0.2, most: 6 },
+    { bones: /^rope\d+_[2-7]$/, hz: 2.6, damp: 0.32, share: 0.25, most: 9 },
+  ],
+  adds: {
+    idle: lulled(2, 1),
+    'idle@1': lulled(2, 1.15),
+    'idle@2': lulled(3, 1.1),
+    'idle@3': lulled(5, 0.8), // (too fast)
+    // He mutters "things he had dreamed but could not understand": the mouths in front work, no two together, and the heap of him strains after it.
+    speak: [{ from: 0, to: 120, round: true, does: [
+      ...gapes(0, 13, { beats: 3 }), ...gapes(1, 16, { beats: 4, from: 0.1 }), ...gapes(2, 13, { beats: 5, from: 0.07 }), ...gapes(7, 12, { beats: 3, from: 0.2 }),
+      ...lolls([5, 0, 0], { beats: 2 }), ...lolls([0, 0, 6], { beats: 1, from: 0.1 }),
+    ] }],
+    blind_rays: raying(96, 196, 276, -1, 2),
+    chaos_rays: raying(100, 225, 310, 1, 4), // (that one goes by fits)
+    dirge: piped(48, 71, 1),
+    dirge_2: piped(14, 37, -1, 0.75),
+    dirge_3: piped(14, 51, 1, 1.1),
+    // The thirteen turn about him, and he rolls round with them.
+    dance: [{ from: 0, to: 97, does: rolls(13, 1, 1) }],
+    // Each beat of the drums goes into him.
+    drumbeat: [{ from: 11, to: 91, does: [slops(0.14, 3.6, { late: 0.01 }), ...lolls([8, 0, 0], { beats: 3.6 }), ropes([2.5, 0, 0], { beats: 3.6, late: 0.012 })] }],
+    seethe: [
+      { from: 0, to: 40, does: [...lolls([-7, 0, 8], { hold: 0.35 }), slops(0.05, 4, { from: 0.4 })] },
+      { from: 40, to: 85, does: [slops(0.13, 2.5), ...lolls([9, 0, -11], { hold: 0.1 })] },
+    ],
+    // It is breathed out of him, and he sinks down on himself.
+    miasma: [
+      { from: 0, to: 46, does: [fills(0.12, { hold: 0.3 }), ...lolls([-13, 0, -5], { hold: 0.3 })] },
+      { from: 44, to: 95, does: [fills(-0.12, { hold: 0.3 }), ...lolls([14, 0, 6], { hold: 0.3 }), ropes([4, 0, 0], { hold: 0.2 })] },
+    ],
+    // The ropes are put down through the floor: he is dragged down after them, on the one side and then the other, and heaves them out again.
+    rift_tentacles: [
+      { from: 0, to: 62, does: [...lolls([-10, 0, 7], { hold: 0.35 }), fills(0.06, { hold: 0.3 })] },
+      { from: 60, to: 140, does: [...lolls([12, 0, 0], { hold: 0.5 }), ...lolls([0, 0, 9], { beats: 2 }), slops(0.08, 4)] },
+      { from: 130, to: 174, does: [...lolls([-13, 0, -6], { to: 0.7, hold: 0.2 }), slops(0.1, 1.5, { from: 0.35 })] },
+    ],
+    // It goes out of him in swells, and at each he is heaved over to where that one goes.
+    rift_cascade: [
+      { from: 0, to: 84, does: [...lolls([0, 0, 10], { beats: 1.5 }), fills(0.06, { from: 0.5 })] },
+      { from: 84, to: 245, does: [...lolls([6, 0, 0], { beats: 4 }), ...lolls([0, 0, 12], { beats: 2, from: 0.05 }), slops(0.08, 6, { to: 0.9 })] },
+    ],
+    // "The spiral black vortices of that ultimate void": he is dragged round into the middle of himself, further each time.
+    maelstrom: [
+      { from: 4, to: 60, does: [...rolls(7, 1, -1), whirls(0.25, { hold: 0.4 })] },
+      { from: 50, to: 127, does: [...rolls(12, 1.5, -1), whirls(0.4, { hold: 0.6 }), fills(-0.08, { hold: 0.6 })] },
+    ],
+    maelstrom_burst: [{ from: 18, to: 66, does: [slops(0.14, 2, { from: 0.1 }), ...lolls([13, 0, 9], { from: 0.05, to: 0.8, hold: 0.15 }), ...lolls([-6, 0, -7], { from: 0.5 })] }],
+    // Flutes, drums and dancers at once: he is thrown up higher at each beat of it.
+    crescendo: [{ from: 0, to: 45, does: [slops(-0.12, 4), ...lolls([0, 0, 12], { beats: 2 }), ...lolls([-10, 0, 0], { from: 0.3, hold: 0.3 })] }],
+    stagger: [{ from: 0, to: 34, does: [...lolls([-16, 6, 12], { to: 0.55, hold: 0.15 }), ...lolls([9, 0, -10], { from: 0.34 }), slops(0.15, 1.5, { from: 0.25 })] }],
+    guardBreak: [
+      { from: 0, to: 40, does: [...lolls([-16, 6, 12], { hold: 0.2 }), fills(-0.08)] },
+      { from: 30, to: 70, does: [...lolls([11, 0, -10], { hold: 0.2 }), slops(0.14, 2)] },
+    ],
+    parried: [
+      { from: 0, to: 36, does: lolls([-15, -7, -12], { hold: 0.2 }) },
+      { from: 26, to: 64, does: [...lolls([10, 0, 9], { hold: 0.2 }), slops(0.12, 2)] },
+    ],
+    // The floor before the throne moves, is heaped up, and the heap of it rolls over in its sleep.
+    arrive: [
+      { from: 20, to: 200, does: [slops(0.13, 3), ...lolls([0, 0, 16], { beats: 1.5, from: 0.2 })] },
+      { from: 190, to: 330, does: [...lolls([-9, 0, 15], { to: 0.55, hold: 0.25 }), ...lolls([8, 0, -15], { from: 0.4, to: 0.95, hold: 0.25 }), whirls(0.35, { from: 0.12, to: 0.7, hold: 0.3 }), ropes([0, 0, -4], { from: 0.05, to: 0.6 }), ropes([0, 0, 5], { from: 0.45 })] },
+    ],
+    // "He is heard to turn over", in the dark; and each of the three drums drives him nearer.
+    phase: [
+      { from: 0, to: 74, does: [...lolls([4, 14, 22], { hold: 0.4 }), ropes([0, 0, 3], { hold: 0.35 })] },
+      { from: 58, to: 150, does: [...lolls([6, -14, -20], { to: 0.8, hold: 0.25 }), ...lolls([9, 0, 0], { beats: 3, to: 0.6 }), slops(0.12, 3, { to: 0.75 }), ropes([0, 0, -4], { to: 0.8, hold: 0.2 })] },
+    ],
+    // Every mouth of him opens and nothing comes: he strains after it from side to side, and then he is wrung open from the middle.
+    'phase@2': [
+      { from: 14, to: 78, does: [...lolls([10, 0, 0], { hold: 0.4 }), ...lolls([0, 0, 9], { beats: 2 })] },
+      { from: 66, to: 178, does: [...lolls([0, 22, 0], { hold: 0.35, to: 0.85 }), { bones: REARED, turn: [0, 0, -5], side: 'pair', hold: 0.4, to: 0.9, late: 0.015 }, slops(0.05, 9, { from: 0.35, to: 0.8 }), whirls(0.25, { from: 0.2, to: 0.85 })] },
+    ],
+    // A bar of nothing: he is let hang where it left him. Then the flutes begin again, too fast.
+    'phase@3': [
+      { from: 0, to: 100, does: [...lolls([9, 0, 15], { hold: 0.72 }), ropes([2.5, 0, 2], { hold: 0.72 })] },
+      { from: 90, to: 168, does: [...lolls([0, 0, 16], { beats: 3.5, late: 0 }), ...lolls([7, 0, 0], { beats: 7 }), ropes([0, 0, 4], { beats: 3.5, from: 0.05, late: 0.012 }), slops(0.09, 7)] },
+    ],
+    // "The flutes grow thin." He breathes in, rolls over, and sleeps better.
+    death: [
+      { from: 0, to: 34, does: [fills(0.12, { hold: 0.2 }), ...lolls([-10, 0, -9], { hold: 0.2 })] },
+      { from: 16, to: 400, does: [...lolls([7, 10, 17], { hold: 0.87 }), ropes([2, 0, 3], { hold: 0.86, late: 0.004 })] },
+    ],
   },
+  hurt: { // he has no front and no sense: the blow goes into the boiling, and a ring of it goes out through the lobes; what he makes of it is made in his sleep
+    guard: 0, pain: 0, give: 2, draws: 1.5, slow: 0.62,
+    knock: { far: 0.012, hz: 0.9, damp: 0.4, tilt: 5 },
+    dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.05, girth: 0.16, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
+    shy: [{ bones: /^rope\d+_\d$/, deg: 12, reach: 0.4 }],
+    own: [
+      { at: /^rim$/, over: 1, does: [ // that lap of him is drawn in, and all that is heaped on him pours down over the place
+        { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', to: 0.7, hold: 0.35 },
+        ...lolls([15, 0, 0], { toward: true, hold: 0.35 }),
+      ] },
+      { at: /^root$/, over: 0.95, does: [ // the lobes of that side are heaved up and boil over
+        { bones: /^lobe\d+$/, turn: NONE, size: [0.3, 0.45, 0.3], side: 'struck', to: 0.75, hold: 0.25 },
+        { bones: LOW, turn: NONE, size: [0.12, -0.16, 0.12], beats: 2, side: 'own', from: 0.12 },
+        ...lolls([-11, 0, 0], { toward: true, to: 0.8, hold: 0.25 }),
+      ] },
+      { at: /^crown$/, over: 1.05, does: [ // it is knocked over as a sleeper's head is, hangs, and lolls back past where it was
+        ...lolls([-19, 0, 0], { along: true, to: 0.5, hold: 0.3 }),
+        ...lolls([8, 5, 9], { from: 0.38, hold: 0.2 }),
+        ropes([-3, 0, 0], { along: true, to: 0.6, late: 0.02 }),
+      ] },
+      { at: /^whirl$/, over: 1.1, does: [ // it is drawn shut on the blade, and comes open wider
+        whirls(-0.75, { to: 0.42, hold: 0.35 }),
+        whirls(0.4, { from: 0.4, hold: 0.25 }),
+        { bones: /^knob\d+$/, turn: NONE, size: [0.3, 0.3, 0.3], side: 'own', to: 0.5, hold: 0.3 },
+        ropes([-7, 0, 0], { to: 0.7, hold: 0.3 }),
+      ] },
+      { at: /^domes$/, over: 1.1, does: [ // it breaks, there is nothing in it, and it rises again; and what was in it goes over into the others
+        { bones: /^dome_\d$/, turn: NONE, size: [-0.6, -0.75, -0.6], to: 0.9, hold: 0.25 },
+        { bones: /^dome_\d$/, turn: NONE, size: [0.3, 0.3, 0.3], side: 'far', from: 0.1, hold: 0.25 },
+        ...lolls([8, 0, 0], { toward: true, to: 0.8, hold: 0.25 }),
+      ] },
+      { at: /^ropes$/, over: 1, does: [ // the others lash about for it, and nowhere near
+        { bones: REARED, turn: [3, 0, 9], beats: 1.5, side: 'pair', late: 0.03 },
+        { bones: LAID, turn: [-5, 5, 0], side: 'far', from: 0.1, hold: 0.2, late: 0.02 },
+        ...lolls([0, 0, 7], { side: 'struck', to: 0.8, hold: 0.3 }),
+      ] },
+      ...MOUTHS.map((_, k) => bitten(k)),
+    ],
+  },
+  habits: [ // "Blasphemes and bubbles": a dome of him swells and breaks; a mouth gnaws on nothing; one of the ropes gropes up and falls; and what is heaped on him slides further than it should and is hauled up.
+    { every: [1, 2.2], over: 1, does: [{ bones: /^dome_[013]$/, turn: NONE, size: [0.45, 0.6, 0.45], to: 0.62, hold: 0.1 }, { bones: /^dome_[013]$/, turn: NONE, size: [-0.45, -0.55, -0.45], from: 0.52, hold: 0.15 }] },
+    { every: [1, 2.4], over: 1, does: [...gapes(1, 22, { beats: 3 })] },
+    { every: [1.4, 3], over: 1.1, does: [...gapes(0, 22, { beats: 3 }), ...gapes(2, 20, { beats: 2, from: 0.2 })] },
+    { every: [1.2, 2.8], over: 1.2, does: [{ bones: /^rope[89]_\d$/, turn: [2, 3, -8], hold: 0.2, late: 0.03, to: 0.8 }] },
+    { every: [2, 4], over: 1.4, does: lolls([7, 9, 12], { side: 'struck', hold: 0.35 }) },
+  ],
 };

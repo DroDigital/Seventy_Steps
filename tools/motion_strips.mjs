@@ -27,8 +27,11 @@
  * motion (`git show HEAD:src/data/motion/bosses/x.ts > /tmp/x.ts`; of the first body named, or a folder with a file for each). `--view`: near (from ahead and to its left), front, side, back, top, or player:
  * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--fit`: the picture holds the bones whose names
  * begin so (`tail`; `foreL,handL`) and not the whole of it. `--trail`: the ways these bones go, a dot every other frame, on a last picture. `--as-made`: its skin as its maker hung it, none of it let go (render/models/skinStray.ts). `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
+ * `--blind <word>`: for one who is to judge without knowing (2026-12-31): the rows out of their order, by the word, and called by numbers alone, the
+ * ways of one row `a` and `b` as the word has it, nothing in red; what each of them was is written beside the sheet, in `<out.png>.key.txt`.
  */
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gameOf, ROOT } from './motion/game.mjs';
@@ -55,6 +58,7 @@ const has = (name) => {
 const [pair, measure, was, views] = [has('--pair'), has('--measure'), flag('--was', ''), flag('--view', 'near').split(',')];
 const [size, per, trail] = [Number(flag('--size', 150)), Number(flag('--per', 12)), flag('--trail', '').split(',').filter(Boolean)];
 const [fit, asMade] = [flag('--fit', '').split(/\W+/).filter(Boolean), has('--as-made')]; // (no pattern is made of what is typed)
+const blind = flag('--blind', '');
 const out = args.shift();
 const asked = args.join(' ').split(' -- ').map((s) => s.split(' ').filter(Boolean)).filter((s) => s.length > 1);
 if (!out || !asked.length || !views.every((v) => v in VIEWS || v === 'player')) throw new Error('usage: motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] (the head of the file says the rows)');
@@ -202,7 +206,7 @@ function film(who, body, skin, text, row, takes, view) {
     });
     const last = shots.at(-1);
     if (trail.length && !cut) painted.push({ picture: drawTrail(body, painted.at(-1).picture, last.lens, ticks.slice(row.at[0], row.at.at(-1) + 1), last), label: trail.join(' '), hot: false });
-    sheet.push({ title: `${who}  ${text}  ${row.note ? `(${row.note})  ` : ''}${views.length > 1 ? `${view}  ` : ''}${name}`, faint: name === 'before' || name === 'was', shots: painted });
+    sheet.push({ of: `${who} ${text} ${view}`, title: `${who}  ${text}  ${row.note ? `(${row.note})  ` : ''}${views.length > 1 ? `${view}  ` : ''}${name}`, faint: name === 'before' || name === 'was', shots: painted });
   }
 }
 
@@ -244,7 +248,27 @@ for (const [who, ...texts] of asked) {
     if (out !== '-') for (const view of views) film(who, body, skin, text, row, takes, view);
   }
 }
+
+/** The rows for one who judges blind: shuffled, and called by a number and a letter. */
+function hidden(rows) {
+  const lot = (text) => createHash('sha256').update(`${blind} ${text}`).digest('hex');
+  const by = (key) => (a, b) => (key(a) < key(b) ? -1 : 1);
+  const asked = [...new Set(rows.map((r) => r.of))].sort(by(lot));
+  const key = [];
+  const out = asked.flatMap((of, i) => rows.filter((r) => r.of === of).sort(by((r) => lot(r.title))).map((r, k, all) => {
+    const name = `${i + 1}${all.length > 1 ? 'abc'[k] : ''}`;
+    key.push(`${name}  ${r.title}`);
+    return { title: name, shots: r.shots.map((s) => ({ ...s, hot: false })) };
+  }));
+  return { out, key };
+}
+
 if (out !== '-') {
+  if (blind) {
+    const { out: rows, key } = hidden(sheet);
+    writeFileSync(`${out}.key.txt`, `${key.join('\n')}\n`);
+    sheet.splice(0, sheet.length, ...rows);
+  }
   writeFileSync(out, sheetOf(sheet, per + (trail.length ? 1 : 0)));
   console.log(`${out}: ${sheet.length} rows`);
 }
