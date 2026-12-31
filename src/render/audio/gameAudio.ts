@@ -48,6 +48,7 @@ import { wetness } from '../wetness';
 import { bedKind } from '../../data/weatherSkins';
 import { CUES, cueFor, dullness, placeSound, type Cue } from './cues';
 import type { Drones } from './drones';
+import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createBlowAudio } from './blowAudio';
@@ -123,6 +124,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const right = { x: 1, y: 0, z: 0 };
   const sampler = createSampler(e);
   void sampler.load(setFiles([...Object.values(SAMPLE_SETS), ...Object.values(PLANNED_SETS)]));
+  void effectsOf(e).begin(); // 2026-12-31: what was made in code, recorded
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
@@ -157,7 +159,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
     const took = !!rec && recorded(rec, at, o.range ?? AUDIO.eventRange, { fit: o.fit, gain: Math.min(1, o.gain ?? 1) * (o.level ?? 1), pan: o.pan });
     const under = recipeShare(rec, took);
     if (under <= 0) return true;
-    return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined });
+    return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined, fit: o.fit });
   };
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert

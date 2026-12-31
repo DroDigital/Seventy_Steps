@@ -1,25 +1,21 @@
 /**
- * The motor car's engine, heard (2026-11-28; it was four oscillators and two steady noises, partials fixed to the note: a drone whose
- * loudness moved half a decibel in a minute, two thirds of it under 150 Hz). Now the loop of firings (rideTextures.ts) is read at the rate
- * the engine's note asks, so each firing is a little different and the four cylinders a little uneven, warmed through a soft
- * saturation, the iron manifold's resonance and a throat that opens with the throttle; the intake breathes in time with the firings
- * (the firings themselves move its gain); at a standstill the rate wanders a little, the lope of an old carburettor; and the low gears
- * whine faintly only when pulling hard. The targets are mountBed.ts's.
- * 2026-12-23: a real one. Four loops of a recorded engine's own explosions at four speeds (data/rideTuning.ts `ENGINE_LOOPS`) are read at
- * the note asked for and crossed between the two nearest it (`engineBlend`), through the same throat, a little wider; the firings made in
- * code stay under them for weight, and are the whole engine until the recordings have loaded.
+ * The motor car's engine, heard (2026-11-28; made real on 2026-12-23). Four loops of a recorded engine's own explosions at four speeds
+ * (data/rideTuning.ts `ENGINE_LOOPS`) are read at the note asked for and crossed between the two nearest it (`engineBlend`), through a throat
+ * that opens with the throttle; at a standstill the rate wanders a little, the lope of an old carburettor. Beneath them, for the weight a small
+ * microphone lost, is a second engine heard from within, idling and driven (2026-12-31, held.ts; it was a loop of firings drawn in code), through the
+ * iron manifold's resonance; it is the whole engine should the four not have come. The low gears whine faintly only when pulling hard. The
+ * targets are mountBed.ts's.
  */
 import { ENGINE_LOOPS } from '../../data/rideTuning';
-import { soundOf } from './drawnSounds';
-import { RIDE_TEXTURE } from './rideTextures';
-import { noiseSource } from './synth';
+import type { Effects } from './effects';
+import { holdWhile } from './held';
 
 export interface EngineTargets {
   engine: number;
   /** The firing rate (Hz) and how far its throat is open (Hz). */
   engineHz: number;
   engineOpen: number;
-  /** Throttle (0..1): the intake's breath and the throat. */
+  /** Throttle (0..1). */
   engineLoad: number;
   /** How much the idle wanders (0..1). */
   engineLope: number;
@@ -41,19 +37,8 @@ export function engineBlend(hz: number): number[] {
   return share;
 }
 
-/** Soft asymmetric tanh saturation curve that warms the firings into cast-iron cylinder compression. */
-function warmSaturationCurve(): Float32Array<ArrayBuffer> {
-  const n = 256;
-  const curve = new Float32Array(new ArrayBuffer(n * 4));
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / (n - 1) - 1;
-    curve[i] = Math.tanh(x * 2.25 + 0.12 * x * x);
-  }
-  return curve;
-}
-
-/** The engine built in `ctx` into `out`; returns what follows its targets each frame. `recorded` gives a loop's recording once it has loaded. */
-export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded: (file: string) => AudioBuffer | null = () => null): (t: EngineTargets) => void {
+/** The engine built in `ctx` into `out`; returns what follows its targets each frame. `recorded` gives a loop's recording once it has loaded, `effects` the held ones. */
+export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded: (file: string) => AudioBuffer | null, effects: Effects): (t: EngineTargets) => void {
   const level = ctx.createGain();
   level.gain.value = 0;
   level.connect(out);
@@ -62,22 +47,16 @@ export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded:
     [f.type, f.frequency.value, f.Q.value, f.gain.value] = [type, hz, q, gain];
     return f;
   };
-  const [firings] = soundOf(`engine:${([1, 2, 3, 4] as const)[Math.floor(Math.random() * 4)]}`); // (one of four drawings: no two sessions' engines alike)
-  const buffer = ctx.createBuffer(1, firings.length, RIDE_TEXTURE.rate);
-  buffer.copyToChannel(firings, 0);
-  const src = ctx.createBufferSource();
-  src.buffer = buffer;
-  src.loop = true;
-  src.playbackRate.value = 22 / RIDE_TEXTURE.fire;
-  const drive = ctx.createWaveShaper();
-  drive.curve = warmSaturationCurve();
-  drive.oversample = '2x';
-  const into = ctx.createGain();
-  into.gain.value = 2.2; // (the texture is at the recordings' level: brought up to where the saturation warms its peaks)
   const manifold = filter('peaking', 185, 1.7, 5);
   const throat = filter('lowpass', 360, 0.85);
-  const made = ctx.createGain(); // the code's firings: the whole engine, or the weight under a recorded one
-  src.connect(into).connect(drive).connect(manifold).connect(throat).connect(made).connect(level);
+  const within = ctx.createGain(); // the whole engine, or the weight under the four
+  manifold.connect(throat).connect(within).connect(level);
+  const inner = ENGINE_LOOPS.within.map(([id, own]) => {
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(manifold);
+    return { gain, own, held: holdWhile(ctx, effects, id, gain, { heads: 1 }) };
+  });
 
   const mouth = filter('lowpass', 600, 0.6);
   const real = ctx.createGain();
@@ -96,25 +75,11 @@ export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded:
     });
   };
 
-  const intakeBand = filter('bandpass', 420, 1.4);
-  const intake = ctx.createGain();
-  intake.gain.value = 0.05;
-  const breath = noiseSource(ctx);
-  breath.connect(intakeBand).connect(intake).connect(level);
-  const pulse = ctx.createGain(); // the firings move the intake's gain: it breathes with them
-  pulse.gain.value = 0.4;
-  src.connect(pulse).connect(intake.gain);
-
-  const whine = ctx.createOscillator();
-  whine.type = 'triangle';
-  whine.frequency.value = 180;
   const whineGain = ctx.createGain();
   whineGain.gain.value = 0;
-  whine.connect(filter('lowpass', 820, 1.1)).connect(whineGain).connect(level);
-
-  src.start(0, Math.random() * buffer.duration);
-  breath.start(0, Math.random() * 1.9);
-  whine.start();
+  const soft = filter('lowpass', 1400, 0.7);
+  soft.connect(whineGain).connect(level);
+  const gears = holdWhile(ctx, effects, 'bed/gears', soft, { heads: 1 });
 
   let [lope, aim, next, last] = [0, 0, 0, ctx.currentTime];
   return (t) => {
@@ -134,16 +99,18 @@ export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded:
         to(l.src.playbackRate, (t.engineHz / l.own) * wander, 0.075);
       });
       to(real.gain, ENGINE_LOOPS.level, 0.3);
-      to(made.gain, ENGINE_LOOPS.synth, 0.3);
+      to(within.gain, ENGINE_LOOPS.under, 0.3);
       to(mouth.frequency, t.engineOpen * ENGINE_LOOPS.open * (1 + 0.06 * lope), 0.1);
     }
-    to(src.playbackRate, (t.engineHz / RIDE_TEXTURE.fire) * (1 + (0.045 * t.engineLope + 0.01) * lope), 0.075); // (under way too: no foot holds a throttle still)
+    const [low, high] = ENGINE_LOOPS.within.map(([, own]) => own) as [number, number];
+    const u = Math.min(1, Math.max(0, Math.log(t.engineHz / low) / Math.log(high / low)));
+    inner.forEach((l, k) => { // (under way too it wanders: no foot holds a throttle still)
+      to(l.gain.gain, k ? Math.sin((u * Math.PI) / 2) : Math.cos((u * Math.PI) / 2), 0.09);
+      l.held(t.engine > 0, Math.min(1.6, Math.max(0.7, t.engineHz / l.own)) * (1 + (0.045 * t.engineLope + 0.01) * lope), 0, 0.075);
+    });
     to(manifold.frequency, 150 + (t.engineHz - 22) * 1.6, 0.12);
     to(throat.frequency, t.engineOpen * (1 + 0.06 * lope), 0.1);
-    to(intake.gain, 0.04 + t.engineLoad * 0.2, 0.12);
-    to(pulse.gain, 0.3 + t.engineLoad * 0.9, 0.12);
-    to(intakeBand.frequency, 280 + t.engineLoad * 440, 0.14);
     to(whineGain.gain, t.gearWhine, 0.14);
-    to(whine.frequency, t.gearHz, 0.1);
+    gears(t.gearWhine > 0.0005, 0.8 + 0.7 * Math.min(1, Math.max(0, (t.gearHz - 155) / 255)), 0, 0.1);
   };
 }

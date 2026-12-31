@@ -7,6 +7,7 @@
  * time (render/audio/vary.ts), so none sounds twice the same. Data only.
  */
 
+import { as } from './effectTag';
 import { noise, tone, type Sound, type StingerId } from './sounds';
 
 /** How loud each class of these is played, against the recipes as written (tests/soundMix.test.ts keeps every sound in its class's window). */
@@ -82,12 +83,12 @@ export const HANDS = {
 
 /** The mist wall (data/fogThemes.ts; systems/fogGates.ts): its sound is the walk through it, whatever its length. `seconds`: the pass. */
 export function mistPass(seconds: number): Sound {
-  return [
+  return as([
     noise('bandpass', 320, seconds, 0.55, { attack: seconds * 0.45, to: 900, q: 1.1 }), // the air parting, swelling as the wall is met
     noise('highpass', 2600, seconds * 0.8, 0.12, { at: seconds * 0.1, attack: seconds * 0.4 }), // the cold grain in it
     tone('sine', 58, seconds, 0.3, { attack: seconds * 0.5, to: 74 }), // and a low note, rising, felt before it is heard
     tone('sine', 88, seconds * 0.9, 0.08, { at: seconds * 0.1, attack: seconds * 0.5, to: 120, vibrato: [3, 35] }),
-  ];
+  ], 'mist/pass', { fit: seconds });
 }
 /** The wall closes behind them: an exhale and a settling. */
 export const MIST_CLOSE: Sound = [noise('lowpass', 900, 1.0, 0.5, { to: 180, attack: 0.08 }), tone('sine', 52, 1.3, 0.4, { to: 34, attack: 0.05 }), noise('bandpass', 1500, 0.5, 0.16, { to: 600, q: 1, at: 0.05 })];
@@ -115,7 +116,7 @@ export const ACTS = {
  * fight plays it a hundred times; the sounds that are notes or a bell's stroke hardly at all, for they are tuned to one another.
  */
 export const STINGER_VARY: Partial<Record<StingerId, number>> = {
-  hit: 1.5, blocked: 1.4, parried: 1.1, guardBreak: 1.3, riposte: 1.3, kill: 1.2, dodged: 1.5, shot: 0.8, beam: 1, cylinder: 1.2, dry: 1.3, reload: 0.5, lock: 1.2, page: 1.4, lampLit: 1, lampOut: 1,
+  hit: 1.5, blocked: 1.4, parried: 1.1, guardBreak: 1.3, riposte: 1.3, kill: 1.2, dodged: 1.5, shot: 0.8, cylinder: 1.2, dry: 1.3, reload: 0.5, lock: 1.2, page: 1.4, lampLit: 1, lampOut: 1,
   heartbeat: 0.2, unmade: 0.25, plunge: 0.25, splash: 1.3, seized: 0.5, death: 0.35, title: 0.2, ending: 0.2, levelUp: 0.3, found: 0.3, place: 0.3, rested: 0.3, vanquished: 0.3, healed: 0.4, insight: 0.4, quest: 0.4, better: 0.5, worse: 0.5, boss: 0.5, phase: 0.5,
   cracks: 0.6, breathless: 1.4, noneLeft: 1.2, ready: 0.2,
 };

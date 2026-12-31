@@ -1,12 +1,11 @@
 /**
  * What the world is made of and no file holds, made off the page's own thread from the moment the game is opened (2026-12-28; docs/TITLE.md): the leaf
  * atlas, the water's small waves and every surface that is worn somewhere in the world (render/wornSurfaces.ts), each with the form it is lit by; the
- * bodies of what is thrown; and last what the game begun will ask for all at once, the sounds that are drawn, the far silhouettes and the openings of
+ * bodies of what is thrown; and last what the game begun will ask for all at once, the far silhouettes and the openings of
  * the gates. Some seventeen seconds' work, dealt out among as many threads as the machine can spare (render/madeWorker.ts). What is wanted before it has
  * come is made where it is wanted, as all of it would be with no thread to be had.
  */
 import { SHOT_FORMS } from '../data/shotForms';
-import { DRAWN_SOUNDS, keepSound } from './audio/drawnSounds';
 import { keepFar } from './farShapes';
 import type { Made, Task } from './madeWorker';
 import { keepOpening } from './portalOutline';
@@ -24,7 +23,7 @@ const costOf = (task: Task): number => ('leaves' in task ? 8 : 'waves' in task |
 const [FIRST, ...OTHERS] = WORN.map(([surface, ...seeds]): Task => ({ surface, seeds }));
 const SURFACES: readonly Task[] = [FIRST!, { leaves: true }, { waves: true }, ...OTHERS]; // (the leaves are the longest of them)
 const BODIES: readonly Task[] = SHOT_FORMS.map((body) => ({ body }));
-const REST: readonly Task[] = [{ far: true }, { openings: true }, ...DRAWN_SOUNDS.map((sound) => ({ sound }))]; // (nobody waits for these)
+const REST: readonly Task[] = [{ far: true }, { openings: true }]; // (nobody waits for these)
 
 /** The tasks dealt out to `threads`, each to the one that has the least to do; each does its own in their order. */
 export function deal(tasks: readonly Task[], threads: number): Task[][] {
@@ -41,7 +40,6 @@ function keep(made: NonNullable<Made>): void {
   if ('leaves' in made) return keepFoliage(made.leaves);
   if ('waves' in made) return keepWaves(made.waves);
   if ('body' in made) return keepBody(made.body, made);
-  if ('sound' in made) return keepSound(made.sound, made.channels);
   if ('far' in made) return made.far.forEach(keepFar);
   if ('openings' in made) return made.openings.forEach(([frame, field]) => keepOpening(frame, field));
   for (const { seed, pixels, form } of made.painted) {

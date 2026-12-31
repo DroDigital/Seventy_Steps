@@ -25,7 +25,7 @@ export async function renderImpact({ base, scenario, args = {}, seconds, seed = 
   window.fetch = (url, o) => {
     const path = String(url);
     if (!path.startsWith('audio/')) return realFetch(url, o);
-    if (!path.startsWith('audio/sfx/') && !(voices && path.startsWith('audio/foes/'))) return Promise.resolve(new Response('', { status: 404 })); // (the places' beds, the music and, unless asked for, the creatures' throats are left out)
+    if (!/^audio\/(sfx|made)\//.test(path) && !(voices && path.startsWith('audio/foes/'))) return Promise.resolve(new Response('', { status: 404 })); // (the places' beds, the music and, unless asked for, the creatures' throats are left out)
     coming++;
     return realFetch(`${base}/${path}`, o).then((r) => { if (!r.ok) failed.push(path); return r; }).finally(() => coming--);
   };

@@ -8,7 +8,7 @@ one-shots of a blow, of what it lands on, of a guard, a swing, a fall, a breakag
 (needs `pip install av numpy scipy`). A generation holds one blow, or a row of blows with silence between: `CUTS` names each by the first letters of
 its generation's id and the second it begins at; `LAID` lays two or three of them over one another. A cut begins 2 ms before its attack, which is found again in the file, ends when it has fallen away
 or at its set's length, and has whatever hiss lies under it turned down. Mono MP3 at 44.1 kHz, 96 kbps, its peak at -1.4 dBFS.
-Run `python3 tools/audio_levels.py` after it. The shots themselves are tools/revolver_sounds.py, the swings tools/swing_sounds.py.
+Run `python3 tools/audio_levels.py` after it. The shots themselves are tools/revolver_sounds.py, the swings tools/effect_sounds.py.
 """
 import os
 import sys

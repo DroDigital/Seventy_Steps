@@ -8,7 +8,6 @@
  */
 
 import type { LanternOilId } from './lanternOils';
-import type { FlameSpec } from './lightSounds';
 import type { SampleSetId } from './samples';
 import { noise, tone, type Sound } from './sounds';
 
@@ -19,8 +18,8 @@ export interface Heard {
   pitch: number;
 }
 
-/** An oil's own burning, a loop at `gain` into the ambience: a recording under public/audio, or a flame drawn in code (render/audio/hearthTexture.ts). */
-export type Burning = { gain: number } & ({ loop: string } | { drawn: FlameSpec });
+/** An oil's own burning, a loop at `gain` into the ambience: a recording under public/audio, or one of the held effects (render/audio/held.ts). */
+export type Burning = { gain: number } & ({ loop: string } | { held: 'bed/flame_ghazi' });
 
 export interface OilSound {
   opens: Heard; // the flask's stopper, cap or lid
@@ -33,7 +32,7 @@ export const OIL_SOUNDS: Readonly<Record<LanternOilId, OilSound>> = {
   petrol: { opens: { set: 'oilCap', gain: 1, pitch: 1 }, catches: { set: 'lanternBurst', gain: 1, pitch: 1.1 }, burns: { loop: 'amb/lantern_petrol', gain: 0.075 } }, // it goes up at a rush, and burns with one
   sanctuary: { opens: { set: 'oilLid', gain: 1, pitch: 1 }, catches: { set: 'lanternCatch', gain: 0.7, pitch: 0.98 }, burns: null }, // the only one that is wholly still
   river: { opens: { set: 'oilCork', gain: 0.9, pitch: 0.84 }, catches: { set: 'lanternCatch', gain: 0.9, pitch: 0.74 }, burns: { loop: 'amb/lantern_river', gain: 0.085 } }, // a flame that laps, as water does
-  ghazi: { opens: { set: 'oilLid', gain: 0.9, pitch: 0.86 }, catches: { set: 'lanternCatch', gain: 0.65, pitch: 1.24 }, burns: { drawn: { body: 0, rumble: 200, flutter: 0.2, hiss: 0.16, pops: 16, pop: 0.7, band: [3000, 7600], seed: 41 }, gain: 0.05 } }, // the powder, grain by grain
+  ghazi: { opens: { set: 'oilLid', gain: 0.9, pitch: 0.86 }, catches: { set: 'lanternCatch', gain: 0.65, pitch: 1.24 }, burns: { held: 'bed/flame_ghazi', gain: 0.05 } }, // the powder, grain by grain
   dothur: { opens: { set: 'oilCork', gain: 1, pitch: 0.72 }, catches: { set: 'lanternBurst', gain: 0.85, pitch: 0.64 }, burns: { loop: 'amb/lantern_dothur', gain: 0.15 } }, // torches in a hall, a long way down
 };
 
@@ -55,7 +54,6 @@ export const LANTERN_VOICE = {
   open: 12000, // Hz: the top of it...
   hooded: { cutoff: 620, level: 0.55 }, // ...and under its shutter
   fails: { every: [1.7, 0.45], gain: [0.55, 1] }, // as the oil fails (data/lanternOils.ts `wanes`): seconds between two flutters and how loud, from the first to the last
-  texture: { rate: 24000, seconds: 4, level: 0.08 }, // a flame drawn in code: at the rms of the recordings
   bared: { gain: 0.6, range: 18 },
   sears: { gain: 0.5, range: 15, every: [1.3, 2.4] }, // the light of petrol on a foe's skin: seconds between two hearings, over all of them (it bites twice a second)
 } as const;

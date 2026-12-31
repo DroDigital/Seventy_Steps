@@ -5,7 +5,7 @@ import type { Matter } from '../src/data/impact';
 import { CARRY, STRAY } from '../src/data/impactMix';
 import { IMPACT_SETS } from '../src/data/impactSamples';
 import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
-import { SAMPLE_SETS, type SampleSetId } from '../src/data/samples';
+import { fileOf, SAMPLE_SETS, type SampleSetId } from '../src/data/samples';
 import { takeTrims } from '../src/data/takeTrim';
 import { AUDIO, SIM } from '../src/data/tuning';
 import { armedMoves, WEAPON_IDS } from '../src/data/weapons';
@@ -22,7 +22,7 @@ const levels: Record<string, { sec: number; peak: number; rms: number }> = SAMPL
 const loud = (l: BlowLayer): number => {
   const set = SAMPLE_SETS[l.set];
   const trims = takeTrims(set);
-  const mean = set.files.reduce((n, f) => n + levels[`sfx/${f}`]!.rms + trims[f]!, 0) / set.files.length;
+  const mean = set.files.reduce((n, f) => n + levels[fileOf(f)]!.rms + trims[f]!, 0) / set.files.length;
   return mean + 20 * Math.log10(set.gain * l.gain);
 };
 
@@ -236,7 +236,7 @@ describe('a guard, a wall, the air', () => {
     for (const id of WEAPON_IDS) {
       const arm = ARM_VOICE[id as Striker];
       expect(arm, id).toBeDefined();
-      const sec = SAMPLE_SETS[arm.swing].files.reduce((n, f) => n + levels[`sfx/${f}`]!.sec, 0) / SAMPLE_SETS[arm.swing].files.length;
+      const sec = SAMPLE_SETS[arm.swing].files.reduce((n, f) => n + levels[fileOf(f)]!.sec, 0) / SAMPLE_SETS[arm.swing].files.length;
       for (const [name, def] of Object.entries(armedMoves(id))) {
         if (!/^(light|heavy)/.test(name) || !def.hit) continue;
         const start = Math.max(0, def.hit.window[0] - arm.lead);
@@ -247,12 +247,12 @@ describe('a guard, a wall, the air', () => {
   });
 
   it('every set a blow, a guard or a wall can ask for is there, measured and credited', () => {
-    const credits = readFileSync('public/audio/CREDITS.md', 'utf8');
+    const credits = readFileSync('public/audio/CREDITS.md', 'utf8') + readFileSync('public/audio/made/CREDITS.md', 'utf8');
     for (const [id, set] of Object.entries(IMPACT_SETS)) {
       for (const f of set.files) {
-        expect(existsSync(`public/audio/sfx/${f}.mp3`), `${id}: ${f}`).toBe(true);
-        expect(levels[`sfx/${f}`], `${id}: ${f}`).toBeDefined();
-        expect(credits, `${id}: ${f}`).toContain(`\`sfx/${f}.mp3\``);
+        expect(existsSync(`public/audio/${fileOf(f)}.mp3`), `${id}: ${f}`).toBe(true);
+        expect(levels[fileOf(f)], `${id}: ${f}`).toBeDefined();
+        expect(credits, `${id}: ${f}`).toContain(`\`${fileOf(f)}.mp3\``);
       }
     }
     const asked: SampleSetId[] = [...Object.values(ARM_VOICE).flatMap((a) => [a.strike, a.wall, a.timber, a.swing]), ...Object.values(MATTER_VOICE).flatMap((m) => [m.opens, m.crushes, m.last, ...m.under])];

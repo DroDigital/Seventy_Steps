@@ -518,7 +518,11 @@ export interface Spot {
   run?: { count: readonly [number, number]; gap: readonly [number, number] }; // round 124: a seep: it comes again from the same place at the same pitch, `count` times `gap` seconds apart, and is then still
 }
 
-/** A region's recorded ambience: looped beds (audio/amb/, at a level; `gen_` ones made in code, render/audio/bedTextures.ts) and spot sounds. */
+/** The beds that no recording was found for, and that were made in code until each was recorded (2026-12-31: public/audio/made/bed). */
+export const EFFECT_BEDS = { gen_still: 'bed/still', gen_trickle: 'bed/trickle', gen_embers: 'bed/embers', gen_hum: 'bed/hum', gen_abyss: 'bed/abyss' } as const;
+export const effectBedOf = (bed: string): (typeof EFFECT_BEDS)[keyof typeof EFFECT_BEDS] | null => (bed in EFFECT_BEDS ? EFFECT_BEDS[bed as keyof typeof EFFECT_BEDS] : null);
+
+/** A region's recorded ambience: looped beds (audio/amb/, at a level; `gen_` ones the held effects of `EFFECT_BEDS`) and spot sounds. */
 export interface Ambience {
   beds: readonly (readonly [file: string, gain: number])[];
   spots: readonly Spot[];
@@ -547,7 +551,7 @@ export const BED_MANNER: Readonly<Record<string, { lowpass?: number; breath?: nu
   waves: { lowpass: 2800, breath: 0.3, every: [24, 50] },
   cave: { lowpass: 2400, breath: 0.25, every: [40, 90] },
   drips: { lowpass: 3600, breath: 0.6, every: [35, 80] }, // round 124: the grotto's drops come and go, and duller (they were the brightest, sharpest thing in every vault, held at one level)
-  // Round 124, the beds made in code (render/audio/bedTextures.ts): each breathes on its own slow round.
+  // Round 124, the beds of `EFFECT_BEDS`: each breathes on its own slow round.
   gen_still: { breath: 0.3, every: [45, 90] },
   gen_trickle: { lowpass: 4200, breath: 0.35, every: [30, 70] },
   gen_embers: { lowpass: 3000, breath: 0.3, every: [24, 50] },

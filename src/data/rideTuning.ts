@@ -28,11 +28,11 @@ export const RIDE_EAR = {
 /**
  * The air a rider feels (render/audio/mountBed.ts): its speed against the rider's is the rig's own less the world's wind, which blows along
  * the realm's bearing at `calm` m/s, `gust` more at the height of a gust (render/windField.ts, the very gust the grass bends to) and the
- * weather's strength on top. Heard from `from` m/s, whole at `full`, its band rising from `hz[0]` to `hz[1]`.
+ * weather's strength on top. Heard from `from` m/s, whole at `full`, its top let through from `hz[0]` to `hz[1]`.
  */
-export const RIDE_AIR = { calm: 1.5, gust: 4, from: 2, full: 13, hz: [260, 900] as const } as const;
+export const RIDE_AIR = { calm: 1.5, gust: 4, from: 2, full: 13, hz: [570, 2000] as const } as const;
 
-/** The wheels: the rate a ground's loop is read at, from a crawl to the gallop (render/audio/rideTextures.ts draws them for the cruise), the car's tyres a little faster (smaller grit), and the ceiling of each ground (a low-pass, Hz, opening a little with the speed). */
+/** The wheels: the rate a ground's loop is read at, from a crawl to the gallop, the car's tyres a little faster (smaller grit), and the ceiling of each ground (a low-pass, Hz, opening a little with the speed). */
 export const RIDE_WHEELS = {
   rate: [0.5, 1.2] as const,
   tyre: 1.08,
@@ -42,8 +42,8 @@ export const RIDE_WHEELS = {
 
 /**
  * 2026-12-23 (asked: "improve the sound design of both mounts dramatically"): the wheels are recordings of real ones (tools/mount_sounds.py,
- * public/audio/amb/ride_*) once they have loaded, the code's grit kept at `grit` of its level beneath them and whole until then. A recording
- * is read between `rate` of its own speed, not as far as the grit is (a wagon read at half speed is a landslide, at double a toy). The
+ * public/audio/amb/ride_*) once they have loaded, the grit under the rim (`RIDE_GRIT`) kept at `grit` of its level beneath them. A recording
+ * is read between `rate` of its own speed and no further (a wagon read at half speed is a landslide, at double a toy). The
  * wagon's on earth and on what is hard; the shallows' for both; the car's tyres on dry ground stay the grit. `brush`: grass and dead
  * leaves going by under either.
  */
@@ -54,6 +54,12 @@ export const RIDE_LOOPS = {
   level: 0.8, // a recording's gain where the grit's is 1
   grit: 0.35,
   rate: [0.74, 1.1] as const,
+} as const;
+
+/** The grit under the rim, by the wheel and the ground (2026-12-31: recorded, public/audio/made/bed; until then a loop of it drawn in code). In the shallows there is none: the ford is recorded whole. */
+export const RIDE_GRIT = {
+  wood: { dirt: 'bed/wheel_dirt', road: 'bed/wheel_stone', stone: 'bed/wheel_stone' },
+  tyre: { dirt: 'bed/tyre_dirt', road: 'bed/tyre_road', stone: 'bed/tyre_stone' },
 } as const;
 
 /** What each ground does to the wheels, by its own name (world/groundKind.ts): the ceiling and the gain it leaves them of its surface's (snow and sand swallow them, gravel is bright), and how much of the brush is heard. */
@@ -72,13 +78,14 @@ export const WHEEL_FEEL: Readonly<Partial<Record<GroundKind, { ceiling: number; 
 /**
  * The motor car's engine, recorded (public/audio/amb/ride_engine*): each loop is a real engine's own explosions laid closer together, by the
  * firings a second it holds (tools/mount_sounds.py `FIRINGS`, which must agree). Between two of them both are read at the note asked for and
- * crossed (render/audio/carEngine.ts `engineBlend`). `synth`: what is kept of the code's firings under them, for the weight a small
- * microphone lost; `open`: how much wider the throat stands for the recording; `level`: its gain where the code's is 1. `caught`: the
+ * crossed (render/audio/carEngine.ts `engineBlend`). `within`: a second engine, idling and driven, heard from inside it (public/audio/made/bed; the
+ * firings a second each holds were measured), kept at `under` of its level beneath them for the weight a small microphone lost; `open`: how much wider the throat stands for the recording; `level`: its gain where the inner engine's is 1. `caught`: the
  * seconds after the crank between which the running engine comes in under the recording of its start.
  */
 export const ENGINE_LOOPS = {
   files: [['ride_engine22', 21.6], ['ride_engine34', 34], ['ride_engine50', 50], ['ride_engine74', 74]] as const,
-  synth: 0.36,
+  within: [['bed/engine_idle', 28], ['bed/engine_fast', 44]] as const,
+  under: 0.36,
   open: 1.6,
   level: 2.3,
   caught: [1.1, 2.5] as const,

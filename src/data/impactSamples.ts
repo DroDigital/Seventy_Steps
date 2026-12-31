@@ -2,10 +2,12 @@
  * The recordings of hits and blows (2026-12-28; docs/IMPACT.md §6, docs/SOUND.md): what strikes, what it lands on, a guard, a swing, a
  * fall, a breakage, the blows the investigator takes and the revolver. A set is placed by how loud it is to be, not by hand: `at` gives it
  * the gain that brings its takes' mean to that many dBFS (data/sampleLevels.ts), and no more than full scale; what plays it says how much of
- * that a given blow is worth (data/blowSounds.ts, struckSounds.ts, fallSounds.ts, gunSounds.ts). Cut by tools/impact_sounds.py, made by
- * tools/swing_sounds.py and tools/revolver_sounds.py. Data only.
+ * that a given blow is worth (data/blowSounds.ts, struckSounds.ts, fallSounds.ts, gunSounds.ts). Cut by tools/impact_sounds.py; the
+ * shot's body and its tails by tools/revolver_sounds.py. What a script had computed (the arms through the air, the shot's crack, the sear of
+ * silver) is recorded since 2026-12-31 (`made`: tools/effect_sounds.py). Data only.
  */
 
+import { EFFECT_SETS, type EffectId } from './effectSets';
 import { SAMPLE_LEVELS } from './sampleLevels';
 
 interface Placed {
@@ -24,12 +26,15 @@ export function at(name: string, n: number, db: number, pitch: readonly [number,
   return { files, gain: Math.min(1, Math.round(10 ** ((db - mean) / 20) * 1000) / 1000), pitch };
 }
 
+/** The takes of a recorded effect (data/effectSets.ts), at the level of what it stands for. */
+const made = (id: EffectId, pitch: readonly [number, number] = NEAR): Placed => ({ files: Array.from({ length: EFFECT_SETS[id].takes }, (_, k) => `made/${id}${k + 1}`), gain: Math.min(1, EFFECT_SETS[id].gain), pitch });
+
 // The axe, the cutlass and the rapier are the full game's (`__DEMO__` below): the demo has them not, and its build ships none of their sounds (tools/demo/assets.ts).
 
 const hitCane = at('hit_cane', 8, -17, WIDE);
 const hitRazor = at('hit_razor', 7, -18);
-const swingCane = at('swing_cane', 5, -24);
-const swingRazor = at('swing_razor', 5, -26.5);
+const swingCane = made('arms/swing_cane');
+const swingRazor = made('arms/swing_razor');
 
 export const IMPACT_SETS = {
   // what strikes: its own crack
@@ -77,12 +82,12 @@ export const IMPACT_SETS = {
   wallTimber: at('wall_timber', 5, -20),
   // what goes through the air
   swingCane,
-  swingAxe: __DEMO__ ? swingCane : at('swing_axe', 4, -22),
+  swingAxe: __DEMO__ ? swingCane : made('arms/swing_axe', WIDE),
   swingRazor,
-  swingCutlass: __DEMO__ ? swingRazor : at('swing_cutlass', 4, -24.5),
-  swingRapier: __DEMO__ ? swingRazor : at('swing_rapier', 5, -25.5),
+  swingCutlass: __DEMO__ ? swingRazor : made('arms/swing_cutlass'),
+  swingRapier: __DEMO__ ? swingRazor : made('arms/swing_rapier'),
   // the revolver: the crack, the push, the place it rings in
-  gunCrack: at('gun_crack', 5, -17, [0.97, 1.03]),
+  gunCrack: made('arms/gun_crack', [0.97, 1.03]),
   gunBody: at('gun_body', 5, -13.5, [0.96, 1.04]),
   gunOpen: at('gun_open', 3, -21, [0.95, 1.05]),
   gunWood: at('gun_wood', 3, -20, [0.95, 1.05]),
@@ -90,7 +95,7 @@ export const IMPACT_SETS = {
   gunRoom: at('gun_room', 3, -18, [0.95, 1.05]),
   gunCellar: at('gun_cellar', 3, -18, [0.95, 1.05]),
   gunCave: at('gun_cave', 3, -19, [0.95, 1.05]),
-  silverSear: at('silver_sear', 3, -22), // a silver round in what silver hurts
+  silverSear: made('arms/silver_sear'), // a silver round in what silver hurts
   // ...and its small iron
   gunCock: at('gun_cock', 3, -30, WIDE),
   gunDry: at('gun_dry', 5, -27),
