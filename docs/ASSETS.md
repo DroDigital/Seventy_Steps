@@ -27,3 +27,6 @@ lantern at the investigator's belt is a file of its own, `public/lantern/lantern
 
 Since 2026-12-30 (asked for: "Give the journeys their own sound, using the ElevenLabs tools") the journeys between two places have theirs, made the same way: `public/audio/sfx/journey_*` (twenty-six) and
 `amb/deep_water`, credited in `public/audio/CREDITS.md`; what was asked for, and which takes were kept, is in `tools/journey_sounds.mjs`. The same question of the plan stands for them.
+
+Since 2026-12-31 (asked for: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs") every effect that was made in code is a recording made the same way:
+`public/audio/made`, 1,350 files, each credited in `public/audio/made/CREDITS.md` with its prompt and date (docs/SOUND.md). The same question of the plan stands for them.

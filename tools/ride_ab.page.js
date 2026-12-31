@@ -4,6 +4,8 @@
 import { createGame } from '/src/systems/game.ts';
 import { cyclesFor } from '/src/systems/mountGait.ts';
 import { createMountAudio } from '/src/render/audio/mountAudio.ts';
+import { effectsIn } from '/src/data/effectLife.ts';
+import { effectsOf } from '/src/render/audio/effects.ts';
 import { createMountBed } from '/src/render/audio/mountBed.ts';
 import { playSound } from '/src/render/audio/synth.ts';
 import { createVarier } from '/src/render/audio/vary.ts';
@@ -117,6 +119,7 @@ export async function renderRide({ mount, ground, kind = ground, amb = false, be
   if (!code) for (const f of [...Object.values(RIDE_LOOPS.wood), ...Object.values(RIDE_LOOPS.tyre), RIDE_LOOPS.brush, ...ENGINE_LOOPS.files.map(([file]) => file)]) want.add(`amb/${f}`);
   for (const [key, id] of Object.entries(RECORDED_FOR)) if (key.startsWith('mount:')) for (const f of setOf(id).files) want.add(`sfx/${f}`);
   if (!code) await sampler.load([...want]);
+  if (!code) await effectsOf(e).load([...effectsIn('mount'), ...effectsIn('bed')]); // (2026-12-31: what was made in code is recorded, the wheels and the engine with it)
   if (amb) for (const [file, gain] of AMB) {
     const bytes = await (await fetch(`/audio/${file}.mp3`)).arrayBuffer();
     const src = ctx.createBufferSource();

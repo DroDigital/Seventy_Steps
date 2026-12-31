@@ -5,7 +5,7 @@ import { ENTITIES } from '../src/data/registry';
 import { KIT_AMBIENCE, DUNGEON_ACCENTS } from '../src/data/dungeonAmbience';
 import { WATER_BED } from '../src/data/journeySounds';
 import { ROOM_SOUNDS } from '../src/data/roomSounds';
-import { AMBIENCE, DUNGEON_AMBIENCE, PLANNED_SETS, SAMPLE_SETS, STINGER_SAMPLES, VOICE_ALERTS, VOICE_SAMPLES, type Ambience } from '../src/data/samples';
+import { AMBIENCE, BED_MANNER, DUNGEON_AMBIENCE, PLANNED_SETS, effectBedOf, EFFECT_BEDS, SAMPLE_SETS, STINGER_SAMPLES, VOICE_ALERTS, VOICE_SAMPLES, type Ambience } from '../src/data/samples';
 import { WORLD } from '../src/data/tuning';
 import { voiceIdOf } from '../src/data/voices';
 import { CREATURE_SETS } from '../src/data/creatureSets';
@@ -13,7 +13,6 @@ import { nextSpot } from '../src/render/audio/ambience';
 import { reached, strideAt, surfaceAt } from '../src/render/audio/foley';
 import { RAIN_BEDS } from '../src/render/audio/weatherBed';
 import { LEAF_SOUND } from '../src/data/windTuning';
-import { generatedOf } from '../src/render/audio/bedTextures';
 import { dullness } from '../src/render/audio/cues';
 import { pickTake, setFiles } from '../src/render/audio/sampler';
 import { createGame, createWorldGame } from '../src/systems/game';
@@ -27,12 +26,12 @@ const RIDE_BEDS = [...Object.values(RIDE_LOOPS.wood), ...Object.values(RIDE_LOOP
 const AUDIO = 'public/audio';
 const files = (dir: string): string[] => readdirSync(`${AUDIO}/${dir}`).map((f) => `${dir}/${f.replace(/\.mp3$/, '')}`);
 const places: Partial<Ambience>[] = [...Object.values(AMBIENCE), ...Object.values(DUNGEON_AMBIENCE), ...Object.values(KIT_AMBIENCE), ...Object.values(DUNGEON_ACCENTS)]; // (round 124: the dungeons' own, and their tales')
-const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !generatedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds), ...RIDE_BEDS.map((f) => `amb/${f}`), WATER_BED.file, ...Object.values(OIL_SOUNDS).flatMap(({ burns }) => (burns && 'loop' in burns ? [burns.loop] : []))]; // (the water between two places: 2026-12-30; the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124; the wheels' and the engine's the ride's: 2026-12-23)
+const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !effectBedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds), ...RIDE_BEDS.map((f) => `amb/${f}`), WATER_BED.file, ...Object.values(OIL_SOUNDS).flatMap(({ burns }) => (burns && 'loop' in burns ? [burns.loop] : []))]; // (the water between two places: 2026-12-30; the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124; the wheels' and the engine's the ride's: 2026-12-23)
 
 describe('the recorded sounds (data/samples.ts, public/audio)', () => {
   it('every file a set or a bed names is there, and every file there is named', () => {
     const named = new Set([...setFiles([...Object.values(SAMPLE_SETS), ...Object.values(PLANNED_SETS)]), ...beds]);
-    for (const f of named) expect(existsSync(`${AUDIO}/${f}.mp3`), f).toBe(true);
+    for (const f of named) expect(existsSync(`${AUDIO}/${f}.mp3`), f).toBe(true); // (those of audio/made: tests/effects.test.ts)
     for (const f of [...files('sfx'), ...files('amb')]) expect(named.has(f), `${f} is played by nothing`).toBe(true);
   });
 
@@ -41,12 +40,7 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
     const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
-    const code = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Made in code \(`(tools\/[a-z_]+\.py)`\) \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => [m[1], m[2]])); // (2026-12-28) computed, with no recording in it: a row names the tool here that makes it, and that tool names the sound
-    const made = (f: string): string | undefined => {
-      const tool = code.get(f);
-      return tool && existsSync(tool) && readFileSync(tool, 'utf8').includes(`'${f.slice(4).replace(/\d+$/, '')}'`) ? 'code' : undefined;
-    };
-    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : made(f)), f).toMatch(/^(CC0|Suno|ElevenLabs|code)$/);
+    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
   });
 
   it("every creature's own recording is there, credited with what was asked for, and no other (2026-12-25: public/audio/foes, tools/creature_sounds.py)", () => {
@@ -61,6 +55,13 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
 
   it('every recording is there and holds sound (no ceiling on their sizes since 2026-12-19: docs/DECISIONS.md, "No ceilings on quality")', () => {
     for (const f of [...files('sfx'), ...files('amb')]) expect(statSync(`${AUDIO}/${f}.mp3`).size, f).toBeGreaterThan(1024);
+  });
+
+  it('every bed that is a held effect is played somewhere, breathes, and a bed that has only its name is none (they were made in code: round 124)', () => {
+    const named = places.flatMap((a) => (a.beds ?? []).map(([f]) => f)).filter((f) => f.startsWith('gen_'));
+    expect(new Set(named)).toEqual(new Set(Object.keys(EFFECT_BEDS)));
+    for (const f of named) expect(BED_MANNER[f], f).toBeDefined();
+    expect([effectBedOf('still'), effectBedOf('gen_nothing'), effectBedOf('cave')]).toEqual([null, null, null]);
   });
 
   it('every region, the arena and a dungeon have their ambience; every set is sane', () => {

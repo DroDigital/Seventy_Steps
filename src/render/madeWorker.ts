@@ -1,12 +1,10 @@
 /**
  * A thread that makes what no file holds before it is wanted (2026-12-28; render/madeAhead.ts deals the work out): the leaf atlas; the small waves of all
- * the water; a surface's picture, in every seed it is worn with, and the form it is lit by; the body of a thing that is thrown; a sound that is drawn;
+ * the water; a surface's picture, in every seed it is worn with, and the form it is lit by; the body of a thing that is thrown;
  * the far silhouettes; the openings of the gates between the realms.
  */
 import type { GateFrame } from '../data/gateFrames';
 import type { ShotForm } from '../data/shotForms';
-import { drawSound, type DrawnSound } from './audio/drawnSounds';
-import type { Samples } from './audio/rainTexture';
 import { farNumbers, type FarNumbers } from './farShapes';
 import { everyOpening, type OutlineField } from './portalOutline';
 import { packHeight } from './relief';
@@ -20,7 +18,7 @@ import { wavesTile } from './waterWaves';
 export type Task =
   | { leaves: true } | { waves: true } | { surface: TextureKind; seeds: readonly number[] }
   | { body: ShotForm }
-  | { sound: DrawnSound } | { far: true } | { openings: true };
+  | { far: true } | { openings: true };
 
 export interface Painted {
   seed: number;
@@ -31,7 +29,7 @@ export interface Painted {
 export type Made =
   | { leaves: Level[] } | { waves: Uint8Array } | { surface: TextureKind; painted: Painted[] }
   | ({ body: ShotForm } & Sculpted)
-  | { sound: DrawnSound; channels: Samples[] } | { far: FarNumbers[] } | { openings: (readonly [GateFrame, OutlineField])[] }
+  | { far: FarNumbers[] } | { openings: (readonly [GateFrame, OutlineField])[] }
   | null;
 
 const port = self as unknown as { onmessage: ((e: MessageEvent<readonly Task[]>) => void) | null; postMessage(m: Made, transfer?: Transferable[]): void };
@@ -48,7 +46,6 @@ function make(task: Task): Made {
     }) };
   }
   if ('body' in task) return { body: task.body, ...sculptedOf(SHAPES[task.body]()) };
-  if ('sound' in task) return { sound: task.sound, channels: drawSound(task.sound) };
   if ('far' in task) return { far: farNumbers() };
   return { openings: everyOpening() };
 }
@@ -59,7 +56,6 @@ function numbersOf(made: NonNullable<Made>): Transferable[] {
     : 'waves' in made ? [made.waves]
     : 'surface' in made ? made.painted.flatMap((p) => (p.form ? [p.pixels, p.form] : [p.pixels]))
     : 'body' in made ? numbersIn(made)
-    : 'sound' in made ? made.channels
     : 'far' in made ? made.far.flatMap(numbersIn)
     : made.openings.map(([, field]) => field.data);
   return [...new Set(arrays.map((a) => a.buffer as ArrayBuffer))];

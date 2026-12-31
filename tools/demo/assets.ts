@@ -6,6 +6,7 @@
  *     them, though the car itself is the full game's), and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
  *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS), and the burning of an oil it has not: the sample sets name them whole, and none of them is the story's; of the
+ *     effects that were once made in code (public/audio/made) only those of what it has (`hasEffect`); of the
  *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives', and of the places' (public/audio/places) only its own;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
@@ -23,7 +24,7 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
-import { hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
+import { hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
 
 /** The fonts the interface loads (src/ui/fonts.ts), and the licence texts that go with them. */
 const FONTS = [
@@ -58,7 +59,7 @@ const EYES = ['lucid', 'uneasy', 'fractured', 'unmoored'].map((band) => `eye/${b
 const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), ...OFFERED_MOUNT_IDS.map((id) => `plates/mount_${id}.webp`), ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
 
 /** The sounds of what the demo has not (the motor car: tools/mount_sounds.py; the axe, the cutlass and the rapier: src/data/impactSamples.ts), which nothing in it asks for. */
-const FULL_SOUNDS = /^(car_|ride_engine|(?:hit|swing)_(?:axe|cutlass|rapier)\d)/;
+const FULL_SOUNDS = /^(car_|ride_engine|hit_(?:axe|cutlass|rapier)\d)/;
 
 /** Whether a sound is of no oil for the lantern that the demo has not (src/data/lanternSounds.ts: `amb/lantern_<id>`). */
 const oilKept = oilsOrOther();
@@ -109,6 +110,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),
     ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/sfx/${f}`),
+    ...listed(join(pub, 'audio', 'made'), /^[a-z]+$/).flatMap((group) => listed(join(pub, 'audio', 'made', group), /\.mp3$/).filter((f) => hasEffect(`${group}/${f.replace(/\d+\.mp3$/, '')}`)).map((f) => `audio/made/${group}/${f}`)),
     ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'places'), /^[a-z_]+$/).filter(hasPlaceSound).flatMap((who) => listed(join(pub, 'audio', 'places', who), /\.mp3$/).map((f) => `audio/places/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f) && oilKept(f.slice(0, -4))).map((f) => `audio/amb/${f}`),

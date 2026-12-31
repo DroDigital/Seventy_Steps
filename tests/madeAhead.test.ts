@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GATE_FRAMES } from '../src/data/gateFrames';
 import { SHOT_FORMS } from '../src/data/shotForms';
 import { SKYLINES } from '../src/data/skylines';
-import { drawSound } from '../src/render/audio/drawnSounds';
 import { FALSE_CITY, farNumbers, farShape, keepFar } from '../src/render/farShapes';
 import { GATE_OPENING } from '../src/render/gateOpenings';
 import { lampFor } from '../src/render/horizonGlow';
@@ -54,10 +53,9 @@ describe('what the thread makes', () => {
     expect(waves.waves).toEqual(wavesTile());
   }, 60_000);
 
-  it('and so are a sound that is drawn, the far silhouettes and the openings of the gates', async () => {
-    const [sound, far, openings] = await posted([{ sound: 'engine:3' }, { far: true }, { openings: true }]);
-    if (!sound || !('sound' in sound) || !far || !('far' in far) || !openings || !('openings' in openings)) throw new Error('not in the order they were asked for');
-    expect(sound).toEqual({ sound: 'engine:3', channels: drawSound('engine:3') });
+  it('and so are the far silhouettes and the openings of the gates', async () => {
+    const [far, openings] = await posted([{ far: true }, { openings: true }]);
+    if (!far || !('far' in far) || !openings || !('openings' in openings)) throw new Error('not in the order they were asked for');
     expect(far.far).toEqual(farNumbers());
     expect(openings.openings).toEqual(everyOpening());
   }, 60_000);
@@ -166,7 +164,6 @@ describe('those who wait for it', () => {
     if ('waves' in task) return { waves: wavesTile() };
     if ('surface' in task) return { surface: task.surface, painted: [] };
     if ('body' in task) return { body: task.body, index: new Uint32Array(3), attrs: [] };
-    if ('sound' in task) return { sound: task.sound, channels: [] };
     return 'far' in task ? { far: [] } : { openings: [] };
   };
   const settle = async (): Promise<void> => {

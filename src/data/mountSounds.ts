@@ -9,6 +9,7 @@
  * (data/sounds.ts) until recordings stand in front of them; levels in `MOUNT_MIX` are set against the impacts (a clang at
  * about -21 dBFS rms): a ride is present in the mix, a notch under a fight (round 61), and tests/mountAudio.test.ts holds it there.
  */
+import { as } from './effectTag';
 import { noise, tone, type Sound } from './sounds';
 
 export type Ground = 'dirt' | 'road' | 'stone' | 'water';
@@ -20,7 +21,7 @@ export type Shoe = 'iron' | 'bone';
  * These are the mix before `level`, which is made over all of it (round 61: -6 dB, so a gallop's hoofbeat is about -21).
  * 2026-11-28 (asked: "too loud and annoying after some time", "takes away from the atmosphere"): measured beside Arkham's ambience
  * (about -21 LUFS), a gallop was level with it and the car at speed 3 dB over it. The hooves are 3 dB softer at the gallop and 2 at
- * a walk (`hoofLevel`), the asides a little softer, the beds made anew (render/audio/rideTextures.ts) and set to sit under the realm:
+ * a walk (`hoofLevel`), the asides a little softer, the beds made anew and set to sit under the realm:
  * a gallop's whole ride and the car's at speed now about 6 dB under its ambience, and both settle a few dB more over a long road
  * (data/rideTuning.ts `RIDE_EAR`).
  */
@@ -106,7 +107,8 @@ export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weigh
   }
   if (weight > 0.62 && o.shoe !== 'bone') layers.push(tone('sine', 66 - 6 * hind, 0.17, 0.32 * (weight - 0.5), { to: 38, attack: 0.004 })); // the ground itself, at a gallop (2026-11-28: 0.5: a sub-bass drumming)
   if ((o.wet ?? 0) > 0.15 && ground !== 'water') layers.push(noise('bandpass', 1150, 0.07, 0.3 * Math.min(1, o.wet!), { to: 560, q: 0.8, at: 0.006, attack: 0.004 })); // a soaked ground splashes a little (2026-11-28)
-  return layers;
+  if (o.shoe === 'bone') return as(layers, ground === 'road' || ground === 'stone' ? 'mount/bone_hard' : 'mount/bone_soft', { gain: 0.55 + 0.55 * weight });
+  return as(layers, 'mount/hoof', { gain: 0.6 + 0.5 * weight, pitch: body, ...((o.wet ?? 0) > 0.15 && { lowpass: 2600 }) }); // (an iron shoe's own ring is its recording's, which this lies beneath)
 }
 
 /**
@@ -115,19 +117,19 @@ export function hoofBeat(ground: Ground, o: { hind?: boolean; shoe?: Shoe; weigh
  */
 export function wheelThump(kind: 'wood' | 'rubber', ground: Ground = 'road'): Sound {
   if (kind === 'rubber') {
-    return [
+    return as([
       tone('sine', 74, 0.16, 0.62, { to: 38 }),
       noise('lowpass', ground === 'stone' ? 980 : ground === 'dirt' ? 480 : 680, 0.11, 0.4, { to: 180, q: 0.65 }),
       tone('triangle', 136, 0.12, 0.2, { at: 0.042, to: 84, filter: { type: 'lowpass', hz: 420 } }), // leaf-spring damped rebound
       noise('bandpass', 360, 0.09, 0.18, { at: 0.025, to: 210, q: 1.1 }),
-    ];
+    ], 'mount/wheel_tyre');
   }
   const body = 104;
-  return [
+  return as([
     tone('sine', body, 0.15, 0.62, { to: body * 0.5 }),
     noise('lowpass', ground === 'stone' ? 1100 : ground === 'dirt' ? 520 : 760, 0.1, 0.42, { to: 200, q: 0.6 }),
     tone('triangle', 180, 0.06, 0.16, { to: 118, filter: { type: 'lowpass', hz: 560 } }),
-  ];
+  ], 'mount/wheel_wood');
 }
 
 /** All that is loose on a rig, shaken once by a stump gone over: boards on boards, twice, and a dull iron under them (2026-12-23). */
@@ -167,7 +169,7 @@ export const NICKER: Sound = [
   tone('sine', 95, 0.4, 0.25, { to: 70 }),
 ];
 
-/** The chariot's horse let go: a toss of the head, the harness shaken loose. */
+/** The chariot's horse let go: a strap pulled free, the shafts set down. */
 export const UNHITCH: Sound = [
   noise('bandpass', 1100, 0.24, 0.42, { to: 480, q: 1.2, attack: 0.012 }),
   noise('lowpass', 300, 0.3, 0.4, { to: 120 }),
@@ -220,13 +222,13 @@ export const HORSE_HALT: Sound = [
 
 /** Hooves braking on the ground: a slide and a dig, sharper where the ground is hard, wet in the shallows. */
 export function hoofScrape(ground: Ground): Sound {
-  if (ground === 'water') return [noise('lowpass', 700, 0.3, 0.7, { to: 260, attack: 0.02 }), noise('bandpass', 1500, 0.2, 0.4, { q: 0.6, attack: 0.03 })];
+  if (ground === 'water') return as([noise('lowpass', 700, 0.3, 0.7, { to: 260, attack: 0.02 }), noise('bandpass', 1500, 0.2, 0.4, { q: 0.6, attack: 0.03 })], 'mount/scrape');
   const hard = ground === 'stone' ? 1 : ground === 'road' ? 0.6 : 0;
-  return [
+  return as([
     noise('bandpass', 700 + 1500 * hard, 0.3, 0.52, { to: 340 + 700 * hard, q: 0.6, attack: 0.02 }),
     noise('lowpass', 480, 0.26, 0.4, { to: 160, attack: 0.015 }),
     tone('sine', 82, 0.22, 0.3, { to: 52, at: 0.03 }),
-  ];
+  ], 'mount/scrape');
 }
 
 /** The harness shaken as the horse tosses its head: leather and wood, three soft slaps, no ring. */
