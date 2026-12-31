@@ -19,6 +19,8 @@ export interface Moment {
   beats: number; // the thing's own: beats of its heart since the first (score.ts)
   looks: boolean; // it only looks in, as an eye (between two places); otherwise it does what the score says
   gaze: Two; // where it looks as an eye: to the right and up, 1 as far as it goes
+  trails: Two; // and the same of the iris about its pupil, which comes a little after that
+  stirs: number; // how far what it follows has roused it (0..1): its iris lights up by that
   rise: number; // how far it has come up: 0 under the picture, 1 where it hangs
   shade: number; // how much of a dark it is in the water before there is any light of it (0..1)
   lit: number; // how far down its lights have come on: 0 none, 1 the bell, 2 to the ends of its threads
@@ -45,7 +47,7 @@ export interface Moment {
 
 /** Water with nothing in it. */
 export const still = (): Moment => ({
-  t: 0, beats: 0, looks: false, gaze: [0, 0], rise: 0, shade: 0, lit: 0, stroke: 99, open: 0, sunk: 0, speed: 0, dusk: 0,
+  t: 0, beats: 0, looks: false, gaze: [0, 0], trails: [0, 0], stirs: 0, rise: 0, shade: 0, lit: 0, stroke: 99, open: 0, sunk: 0, speed: 0, dusk: 0,
   title: [0.5, 0.7, 0.145, 0.095], menu: [0.5, 0.34, 0.12, 0.175], lean: [0.5, 0.36, 99],
   lights: new Float32Array(LIGHT_POINTS * 4), calm: false,
   eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: null, stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
@@ -81,12 +83,16 @@ export const clamp = (v: number): number => Math.min(1, Math.max(0, v));
 export const smooth = (a: number, b: number, v: number): number => ((x) => x * x * (3 - 2 * x))(clamp((v - a) / (b - a)));
 
 /**
- * The eye looks from one thing to the next as eyes do: a moment after it has come about (s), in one quick jump (so many seconds, and as many more for the farthest), and
- * then it holds. Left alone it looks at us again, and in a while back at what it had been looking at (s, and as many more).
+ * The eye follows what moves as something so large does: it sets out at once, and softly; the farther behind it is the faster it comes (1/s: near by, and as far off as this and more), so that it is never left
+ * behind and never stops on the way; and it comes to rest without going too far. The iris comes after its pupil (1/s).
  */
-const GLANCE = { after: 0.15, takes: [0.04, 0.07], us: [2.2, 2.6], back: [2.4, 4.2] } as const;
-/** How far aside from the middle of the words (halves of the picture's height) it looks as far as it can. */
-const FARTHEST = [0.95, 0.75] as const;
+const FOLLOW = { near: 9, far: 15, off: [0.1, 0.9], iris: 11 } as const;
+/** What it follows rouses it: at so quick a look (1/s) wholly, and so quickly (1/s); it calms down far slower. */
+const ROUSED = { at: 1.1, up: 4, down: 1.1 } as const;
+/** It stays with that for as long as it moves, and so long after (s, and as many more). Then it looks at us for a while, and back at it: left alone it is not dead. Where there is no pointer it looks at the chosen line, and at us more. */
+const RESTS = { pointer: { there: [7, 5], us: [1.8, 1.6] }, line: { there: [2.2, 2.6], us: [2.4, 4.2] } } as const;
+/** How far before the page it stands (halves of the picture's height): what is so far aside of its middle it turns half a right angle to. */
+const BEFORE = 0.85;
 
 export const toward = (a: Four, b: Four, k: number): Four => FOUR.map((i) => a[i] + (b[i] - a[i]) * k) as unknown as Four;
 
@@ -102,8 +108,8 @@ export interface Clock {
   hear(at: number | null, pass: number): void;
   place(title: Four | null, menu: Four | null): void;
   lean(at: Two, chosen: boolean): void;
-  /** Something moved there (the pointer): the eye looks at it. */
-  look(at: Two): void;
+  /** The pointer is there: the eye looks at it, wherever it goes. Null: there is none (it left the window, or the keys are used), and it looks at the chosen line. */
+  look(at: Two | null): void;
   /** The dream begins: we sink. */
   sink(): void;
   calm(on: boolean): void;
@@ -125,31 +131,43 @@ export function createClock(): Clock {
   let aim: Two = [0.5, 0.36];
   let struck = 99;
   const pulse = createPulse();
-  let eyes = { from: [0, 0] as Two, to: [0, 0] as Two, went: 1, takes: 1 }; // its last jump: between what, and how long ago it set out
-  let next: { readonly to: Two; wait: number; readonly us: boolean } | null = null; // where it looks next, and how soon
+  let pointer: Two | null = null; // where that is, as far as there is one
+  let goes: Two = [0, 0]; // how fast its look is going (1/s)
+  let us = true; // it looks at us...
+  let rests: number = RESTS.line.us[0]; // ...or at what it follows, for so much longer (s)
   let glances = 0;
   const now = still();
   let [name, page]: [Four, Four] = [now.title, now.menu]; // where the name and the menu stand
   const gone = (): boolean => sinking >= SINKS;
-  /** What it looks at, of the picture's shares: as far as it can turn to it. */
+  /** Which way it looks to see a place in the picture (its shares), from the middle of the words, where it is: ever a little farther, out to the last corner. */
   const towards = (at: Two): Two => {
-    const middle = (page[1] + name[1]) / 2;
-    const [x, y] = [((at[0] - 0.5) * 2 * w) / h / FARTHEST[0], ((at[1] - middle) * 2) / FARTHEST[1]];
-    const far = Math.max(1, Math.hypot(x, y));
-    return [x / far, y / far];
+    const middle = name[1] + name[3] + page[1] - page[3] - 1;
+    const [x, y] = [((at[0] - 0.5) * 2 * w) / h, at[1] * 2 - 1 - middle];
+    const far = Math.hypot(x, y);
+    const turns = Math.atan(far / BEFORE) / Math.atan(Math.hypot(w / h, 1 + Math.abs(middle)) / BEFORE) / Math.max(far, 1e-6);
+    return [x * turns, y * turns];
   };
   const chance = (n: number): number => ((v) => v - Math.floor(v))(Math.sin(n * 12.9898 + 4.1) * 43758.5453);
-  const glance = (dt: number): void => {
-    eyes.went += dt;
-    const k = clamp(eyes.went / eyes.takes);
-    const gone = k * k * k * (k * (k * 6 - 15) + 10);
-    now.gaze = [eyes.from[0] + (eyes.to[0] - eyes.from[0]) * gone, eyes.from[1] + (eyes.to[1] - eyes.from[1]) * gone];
-    if (!next || (next.wait -= dt) > 0 || k < 1) return;
-    const { to, us } = next;
-    const far = Math.hypot(to[0] - now.gaze[0], to[1] - now.gaze[1]);
-    eyes = { from: now.gaze, to, went: 0, takes: GLANCE.takes[0] + GLANCE.takes[1] * Math.min(1, far) };
-    const [least, more] = us ? GLANCE.back : GLANCE.us;
-    next = { to: us ? towards(aim) : [0, 0], wait: least + more * chance(++glances), us: !us };
+  /** It looks at us from now on, or at what it follows, for a while. */
+  const turn = (to: 'us' | 'there'): void => {
+    us = to === 'us';
+    const [least, more] = RESTS[pointer ? 'pointer' : 'line'][to];
+    rests = least + more * chance(++glances);
+  };
+  const watch = (dt: number): void => {
+    if ((rests -= dt) < 0) turn(us ? 'there' : 'us');
+    const to = us ? ([0, 0] as const) : towards(pointer ?? aim);
+    const [x, y] = [now.gaze[0] - to[0], now.gaze[1] - to[1]];
+    // a weight on a spring that just does not swing, so many frames as there may be
+    const quick = FOLLOW.near + (FOLLOW.far - FOLLOW.near) * smooth(...FOLLOW.off, Math.hypot(x, y));
+    const left = Math.exp(-quick * dt);
+    const [a, b] = [(goes[0] + quick * x) * dt, (goes[1] + quick * y) * dt];
+    goes = [(goes[0] - quick * a) * left, (goes[1] - quick * b) * left];
+    now.gaze = [to[0] + (x + a) * left, to[1] + (y + b) * left];
+    const after = 1 - Math.exp(-FOLLOW.iris * dt);
+    now.trails = [now.trails[0] + (now.gaze[0] - now.trails[0]) * after, now.trails[1] + (now.gaze[1] - now.trails[1]) * after];
+    const roused = Math.min(1, Math.hypot(...goes) / ROUSED.at);
+    now.stirs += (roused - now.stirs) * (1 - Math.exp(-(roused > now.stirs ? ROUSED.up : ROUSED.down) * dt));
   };
   const draw = (): void => lightsAt(now.lights, now.t, since, w, h, swim, now.calm, now.sunk * h);
   return {
@@ -167,8 +185,9 @@ export function createClock(): Clock {
     },
     hear: (at, long) => pulse.hear(at, long),
     look(at) {
-      const to = towards(at);
-      if (Math.hypot(to[0] - eyes.to[0], to[1] - eyes.to[1]) > 0.06) next = { to, wait: Math.min(next?.us === false ? next.wait : GLANCE.after, GLANCE.after), us: false };
+      const had = pointer;
+      pointer = at;
+      if (at || had) turn('there');
     },
     place(title, menu) {
       [name, page] = [title ?? name, menu ?? page];
@@ -178,7 +197,7 @@ export function createClock(): Clock {
       aim = at;
       if (chosen) {
         struck = 0;
-        next = { to: towards(at), wait: GLANCE.after, us: false };
+        if (!pointer) turn('there'); // (where there is one, the line under it is lit as it comes by: it is what is followed)
       }
       if (!swim || swim.seconds < 0.1) now.lean = [at[0], at[1], struck]; // (the first line is simply where it looks)
     },
@@ -204,7 +223,7 @@ export function createClock(): Clock {
       if (o < 0) [now.rise, now.shade] = now.calm ? [1, 0] : [smooth(COMES[0], COMES[1], now.t), smooth(COMES[0], COMES[0] + DARKENS, now.t)];
       else now.shade = Math.max(0, now.shade - dt / CLEARS);
       if (o >= 0 && now.shade === 0) now.rise = 1;
-      if (!now.calm) glance(dt);
+      if (!now.calm) watch(dt);
       const ease = 1 - Math.exp(-dt * 5);
       const follow = 1 - Math.exp(-dt * FOLLOWS);
       [now.title, now.menu] = [toward(now.title, name, follow), toward(now.menu, page, follow)];

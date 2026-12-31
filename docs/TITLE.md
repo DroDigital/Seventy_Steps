@@ -22,6 +22,11 @@ Three moving concepts were shown. The choice: **"I want the "The thing in the de
 
 > review the new title screen animation frame by frame and make it better in every way (motion, color, design, Composition, UX, Lighting, Pacing, etc..)
 
+2026-12-31, of what was made of that:
+
+> The transition from the jellyfish to the eye requires refinement for improved fluidity, and the eye's cursor tracking should also be improved. Furthermore, the image continues to shift with the cursor even after the eye has disappeared.
+> Please review these elements to understand the issues and implement the most visually optimal solution.
+
 What they had said before, and what still holds:
 
 - No stairs and no flight of treads under the name (round 38). No box, frame or plaque in a menu. No line of keys ("this makes the player feel dumb").
@@ -62,6 +67,28 @@ lace, in the same small picture and the same thirteen violets.** That was the on
 
 **What stayed**, as the author chose or asked: black water, violet light, silence and nothing written before the menu, the seventy and the sign, where the name stands, no box, no stairs, the quiet behind the words, the light under a chosen line, 1.7 s of sinking, a still picture under reduced motion.
 
+## The review of 2026-12-31: the turn into the eye, and what it looks at
+
+Both ways into the eye and both out of it, twelve pictures a second; a pointer drawn across the window; and the same moment with the pointer in one corner and in the other.
+
+| What was wrong | Why | Now |
+|---|---|---|
+| The eye was not turned into: it was laid over. The canopy tipped as its light died; at 5.7 s the picture was at its darkest and emptiest; then, within a third of a second, a black disc as large as it would ever be and a finished iris faded in over the ribs | One number carried the whole way (how it stands, how large, how far an eye), and iris and pupil were there for the last fifth of that number alone, as a flat ring in the picture | One movement with an order in it (`INTO`, `OUT` in `score.ts`): it tips its hollow to us and comes nearer; its ribs fray into fibres; the pupil opens as a point on the floor of that hollow and widens; the threads are swept out to lashes; and last of all it sees. Each begins before the one before is done, and none takes less than 1.2 s |
+| Out of it the same backwards: the pupil went as a grey disc, and five dim seconds followed | The same | It lets go of what it saw, its pupil draws shut, the fibres gather into the ribs, and the ribs turn away |
+| Nothing carried the turn: it began in the middle of a fading light, with no reason | The thing moved by itself only at the great hits | A **heave**: a softer beat (half a great one) on the bar between two hits, where the theme has its lesser one. It draws in, light runs through it, and by that it turns (`HEAVES`: at 0.5, 3.5, 8.5 and 10.5 of the twelve beats; nowhere else). The name and the lit line answer it too |
+| Threads hung across the hollow like bars; others stood about the finished eye as loops of wire | What hangs from it comes after it, by more than half a beat at the ends, and so was still hanging when the eye was there | The farther it is the eye the sooner they come (`slow`), and what is seen before the hollow lets us through to it (`clear`) |
+| Coming out, an arm was a curled smear, and a bright one with a cut edge lay close before us | Arms seen along their own length, or right before the lens | They are drawn up into the hollow before the pupil opens there, let down once it has shut, and lit only where they are seen from the side and are not too near |
+| **The picture moved with the pointer where there was no eye**, for 1.5 s before it and some four after it: up to 167,000 of its 230,400 pixels, a thread's end by 85 of them | The gaze turned the whole body, by the number that said how far it had turned; that begins long before there is an eye and ends long after | The gaze moves the pupil, the iris about it, and the light on the wet of it, and nothing else, and only as far as it sees (`sees`), which is once the pupil is open and until just before it shuts. With the pointer in opposite corners not one pixel differs outside of that (`tests/deepScore.test.ts`) |
+| It hardly followed: over a pointer drawn across in 2 s it stood still in 97 of 121 frames and leapt in the others, and saw no difference in the outer thirds of the window | It was told of the pointer every 28 px, went to each such place in one jump, and its reach was cut off at an edge | It follows. A weight on a spring that does not swing, quicker the farther behind it is; told every move; and every place in the window, out to the corners, is a look of its own (an angle, not a distance) |
+| It looked away from the pointer, at the middle of the line under it; and after a rest at that line, not at the pointer | Coming over a line chooses it, and what is chosen was looked at | The pointer is what it follows, for as long as there is one. The chosen line is looked at where that is chosen by the keys or a pad, or the pointer has left the window (`src/ui/pointerWatch.ts`) |
+| Where it looked could not be told | The pupil went 18 px, and all that was about it as far or farther | The pupil goes 25, the iris 7, the light on the wet hardly: so the iris is narrow on the side it looks to, its fibres pressed together there and brighter. The pupil widens a little with it, so that no word is left outside |
+| For half of every beat nobody could have told, for the iris was all but black | It had no light but the beat's; and as a beat draws the hem in, the iris went in behind the pupil wherever the words need that large | However far the hem is drawn in, the iris stays a fifth of the pupil wide (`IRIS` in `thing.ts`). And an open eye is awake: a dim light stays on its iris between two beats, and more comes on as something it follows rouses it, and dies down in some two seconds (`AWAKE` in `score.ts`, `ROUSED` in `moment.ts`) |
+
+**The ways it could have been done.** *A longer fade* between the two drawings: still two drawings. *A film of the turn*: it could not be interrupted by a choice, nor stand round the words in every window. *Another eye, not made of the medusa*: it is the point of it that this one is its own cup seen from below.
+**The parts of the one body, each in its own time**: that was the one, for it needed nothing new to be drawn, only that iris and pupil lie *in* the cup and turn with it.
+
+What the turn is, in numbers: the picture's light no longer falls away before the eye comes (the least of it 23 of 255 where it had been 20, on the way in), and what changes from one frame to the next swells once and dies away, where it had crept, and then leapt.
+
 ## What is seen
 
 **The water.** Blue-black: `#081128` a little above the middle, `#020309` at the edges (`src/data/abyss.ts`). The page is that colour before any script
@@ -93,14 +120,18 @@ behind, the edges of the name's letters, from the middle outward; and the light 
 | After the opening | |
 |---|---|
 | 0 to 4 s | The canopy: the bell over the name, its hem in the gap over the menu, the threads falling to either side of it |
-| 7.5 to 24 s | The eye: it has turned and come close, and the second hit shows it, wider than the window, with the name and the menu in its pupil |
-| 28 to 39 s | From right under it, as it goes up over us |
+| 4.2 to 7.8 s | It heaves, softly, on the bar between two hits, and turns: its hollow comes round to us, its ribs fray into fibres, from 6 s on a pupil opens in them |
+| 7.8 to 23 s | The eye: the second hit finds it open, wider than the window, with the name and the menu in its pupil |
+| 23 to 30 s | The pupil draws shut, the fibres gather into ribs again, and it turns away |
+| 30 to 39 s | From right under it, as it goes up over us |
 | 47 to 57 s | The whole of it, small, off to the right, its threads swept out |
-| 65 to 78 s | The eye again, out of the dark at the side |
+| 60 to 66 s | It comes in out of the dark at the side, turning into the eye as it comes |
+| 66 to 74 s | The eye again |
 | 84 s | The canopy, and the loop is whole |
 
-**The eye** is its own cup seen from below: the ribs are the iris's fibres, the hollow is the pupil, the threads stand about it as lashes, and there is a wet glint on it, which keeps clear of the letters (in a small window it lies out on the iris). It looks as eyes do, in one quick jump, and then holds: at the line that is
-chosen, at the pointer where that moves, and left alone at us again, and in a while back. The pupil is as large as the words need (`PUPIL` in `score.ts`), whatever the window, the language and the size of the letters.
+**The eye** is its own cup seen from below: the ribs fray into the iris's fibres, the pupil opens on the floor of the hollow, the threads stand about it as lashes, and there is a wet glint on it, which keeps clear of the letters (in a small window it lies out on the iris). **It follows the pointer** wherever that
+goes, close behind it and without a stop; when that has rested for seven to twelve seconds it looks at us for a moment, and then back. What it follows rouses it: its iris lights up a little as it goes after it. Where there is no pointer (the keys or a pad are used, or it has left the window) it looks at the chosen line, and at us, by turns. Only the eye does: its pupil, the iris about it, the light on the
+wet of it. The body never moves with the pointer, and neither does anything else in the picture. The pupil is as large as the words need (`PUPIL` in `score.ts`), whatever the window, the language and the size of the letters.
 
 **The name.** It stands lower than it did: its middle at 0.62 of the room over the menu, so that it is nearer to the menu than to the window's edge, and
 the two read as one thing in the water in every phase of the loop (`nameAt`, `src/ui/titleScreen.ts`). The light behind the words is quiet. Percent of
@@ -158,6 +189,7 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 | The way in, from ready to the world | `src/ui/titleFlow.ts`; what the page was opened for: `src/ui/entry.ts`; the first code to run: `src/boot.ts` |
 | The water while the world is made | `src/ui/veil.ts` (`darken`: it takes the water over from the title), `src/ui/journeys.ts` (what the way in waits for); what is seen and heard there: [VEIL.md](VEIL.md) |
 | The menu, the name's place, its opening and going | `src/ui/titleScreen.ts`, `titleWake.ts`, `titleCall.ts` ("press any key") |
+| What the eye is told to look at | `src/ui/pointerWatch.ts` (the pointer, and when there is none), `look` and `lean` in `src/ui/deep.ts`; how it follows: `FOLLOW` and `RESTS` in `moment.ts`; how far that moves what: `LOOKS` in `score.ts` |
 | The water on the page: its canvas, its worker, its grid | `src/ui/deep.ts` |
 | The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment, and where the eye looks), `score.ts` (pure: the thing's beat, its loop, how it stands and is seen), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `net.ts` (pure: the meshes, and in what order they are drawn), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread), `pace.ts` (pure: on which frames) |
 | The theme's beat | `THEME.pulse` in `src/data/playTuning.ts` (measured); `Music.stands` in `src/render/audio/music.ts` (where in its track the theme is heard to be, the sound card's delay reckoned in); `src/ui/titleFlow.ts` tells both the water and the page of it every 0.4 s |
@@ -175,9 +207,10 @@ pause before the menu. Where a worker cannot draw, the page does.
 
 ### If you change the thing
 
-- **What it does, and when**: the stances and `SCORE` in `score.ts`. `tests/deepScore.test.ts` holds, in five real layouts of the title (one of them an ultrawide window in French, one a small window that is full of its words), that the crown is never cut off and is
+- **What it does, and when**: the stances and `SCORE` in `score.ts`, and in what order its parts go on the way (`INTO`, `OUT`: shares of that way). Whatever is to follow the pointer goes by `sees`, and is nothing where that is 0. `tests/deepScore.test.ts` holds, in five real layouts of the title (one of them an ultrawide window in French, one a small window that is full of its words), that the crown is never cut off and is
   wider than the name, that nothing leaps anywhere in the loop, that the words lie in the pupil and the glint on none of them. A new layout: read `name` and `menu` out of the running title.
-- **Another theme, or this one cut anew,** has its hits elsewhere, and the thing would beat beside the music: `python3 tools/theme_pulse.py` measures them, for `THEME.hit` and `THEME.pulse`. `tests/themeLoop.test.ts` speaks up when the file is not the one that was measured.
+- **A part that no light comes from any more is not drawn** (`show` in `picture.ts`, by the same numbers as its shader fades it): change the one with the other, or it goes in a blink.
+- **Another theme, or this one cut anew,** has its hits elsewhere, and the thing would beat beside the music: `python3 tools/theme_pulse.py` measures them, for `THEME.hit` and `THEME.pulse`. Listen for the lesser hit half way between them too (`HEAVES` in `score.ts`). `tests/themeLoop.test.ts` speaks up when the file is not the one that was measured.
 - **It is also what looks in between two places** (`looks` in a `Moment`; `PEERS`): photograph a journey too, `node tools/journey_film.mjs <out> travel`.
 - **A number that is none** (a normal of nothing, 0/0) is spread by the glow's blurs into a black hole in the picture. Everything is made one long by `unit()`, and what a body's shader writes is cut to `l>0.?min(l,…):0.`.
 - **Its programs are drawn with once, unseen, a frame each**, before they are wanted: many a graphics card makes them ready only then, and that must not fall on the first beat (`rehearsed` in `picture.ts`).
@@ -247,6 +280,7 @@ pause before the menu. Where a worker cannot draw, the page does.
 
 ```bash
 node tools/title_shots.mjs <out dir> [--saved] [--web] [--reduced] [--size 1280x720] [--lang de] dark:1.5 sign:0.2 open:0.6 open:0.8 open:1.4 open:2.4 open:8.3 open:30 open:52 page:1
+node tools/title_shots.mjs <out dir> open:5 open:6 open:7 open:12@0.1,0.5 open:13@0.9,0.2 open:26@0.9,0.2       # the turn into the eye; the pointer moved there before each moment
 node tools/title_shots.mjs <out dir> --saved sink:0.8 down:0.1 down:0.8 down:2 down:4                            # the way down, while a world is made in 3 s
 node tools/menu_shots.mjs <out dir> --check title title_new title_load title_difficulty pause settings_display   # the light under a chosen line
 node tools/programs.mjs [--tour]                                                                                 # which programs were late
@@ -269,6 +303,8 @@ it is 47 ms off at the most (a picture is 17).
 | The eye, 8.2 s | 31 to 33 ms | 20 ms |
 | From under it, 32 s | 36 to 38 ms | 31 ms |
 | Small and whole, 52 s | 31 to 33 ms | 25 ms |
+
+On 2026-12-31 the turn between them was measured the same way, before and after its review, old and new in turn: 32 to 43 ms before, 28 to 36 now; the four pictures of the table as they were. (The machine was some 3 ms slower that day, all round.)
 
 So drawn it is as a machine without a graphics card has it: plainly, and on every other frame of the screen from the first on (`pace.ts`, `src/render/unaided.ts`). What a graphics card draws has finer edges (four samples to a pixel): the processor takes 20 to 48 ms for that, and it is asked for it in a photograph alone.
 A card, even one built into a processor, has this many points and pixels to spare many times over; it could not be measured here. One that cannot keep up all the same is let off every other frame within a second, and the finer edges with it, and is judged anew as the menu opens.

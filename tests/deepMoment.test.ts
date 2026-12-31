@@ -99,9 +99,9 @@ describe('as the menu opens', () => {
       last = { ...m };
     });
     expect([clock.now.open, clock.now.lit]).toEqual([1, 3]);
-    expect(poiseOf(clock.now, 16 / 9).looks).toBe(0);
+    expect(poiseOf(clock.now, 16 / 9).opens).toBeLessThan(0.05);
     pass(clock, FIRST + BEAT * 1.05 - 6);
-    expect(poiseOf(clock.now, 16 / 9).looks).toBe(1);
+    expect(poiseOf(clock.now, 16 / 9)).toMatchObject({ eye: 1, looks: 1, opens: 1 });
   });
 
   it('is quiet behind the words as they come, not before: there is no hole in its light for a menu that is not there', () => {
@@ -175,38 +175,116 @@ describe('what it looks at', () => {
   };
   const aside = (m: Moment): number => Math.hypot(m.gaze[0], m.gaze[1]);
 
-  it('is the line that is chosen: a moment after, in one quick jump that neither starts nor ends at a blow, and then it holds', () => {
+  it('is the pointer, all the way across the window and to its very edges', () => {
     const clock = awake();
-    clock.lean([0.5, 0.2], true);
-    let [last, went, most] = [aside(clock.now), 0, 0];
+    let last = -2;
+    for (const x of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+      clock.look([x, 0.5]);
+      pass(clock, 1.2);
+      expect(clock.now.gaze[0] - last, String(x)).toBeGreaterThan(0.05); // (nowhere does it go on and the eye not)
+      last = clock.now.gaze[0];
+      expect(aside(clock.now)).toBeLessThanOrEqual(1 + 1e-9);
+    }
+    expect(last).toBeGreaterThan(0.8);
+    expect(Math.abs(clock.now.gaze[1])).toBeLessThan(0.1);
+  });
+
+  it('follows it as it moves, without a stop and without a jolt, and close behind it', () => {
+    const clock = awake();
+    clock.look([0.05, 0.5]);
+    pass(clock, 1.5);
+    let [stood, most, last, goes, jolt] = [0, 0, clock.now.gaze[0], 0, 0];
+    for (let s = 0; s < 2; s += FRAME) {
+      clock.look([0.05 + 0.45 * s, 0.5]);
+      clock.pass(FRAME);
+      const step = clock.now.gaze[0] - last;
+      if (s > 0.15 && step < 0.002) stood++;
+      [most, jolt] = [Math.max(most, step), Math.max(jolt, Math.abs(step - goes))];
+      [last, goes] = [clock.now.gaze[0], step];
+    }
+    expect(stood).toBe(0); // (it had stood still in 97 frames of 121, and leapt in the others)
+    expect(most).toBeLessThan(0.035);
+    expect(jolt).toBeLessThan(0.006);
+    const came = clock.now.gaze[0];
+    pass(clock, 1);
+    expect(clock.now.gaze[0] - came).toBeLessThan(0.2);
+  });
+
+  it('is found at once when it leaps, softly at both ends, and never overshot; and the rest of the eye comes a little after its pupil', () => {
+    const clock = awake();
+    clock.look([0.1, 0.3]);
+    pass(clock, 2);
+    clock.look([0.9, 0.8]);
+    const [from, steps] = [[...clock.now.gaze] as [number, number], [] as number[]];
+    let last = from[0];
+    let behind = 0;
     pass(clock, 1.2, (m) => {
-      const step = Math.abs(aside(m) - last);
-      if (step > 1e-6) went++;
-      most = Math.max(most, step);
-      last = aside(m);
+      steps.push(m.gaze[0] - last);
+      last = m.gaze[0];
+      behind = Math.max(behind, m.gaze[0] - m.trails[0]);
     });
-    expect(clock.now.gaze[1]).toBeLessThan(-0.3); // (down, to where the line is)
-    expect(went).toBeGreaterThan(3); // it is seen on its way...
-    expect(went * FRAME).toBeLessThan(0.14); // ...and not for long
-    expect(most).toBeGreaterThan(0.1);
+    const all = last - from[0];
+    const by = (s: number): number => steps.slice(0, Math.round(s / FRAME)).reduce((a, v) => a + v, 0) / all;
+    expect(by(0.1)).toBeGreaterThan(0.1);
+    expect(by(0.45)).toBeGreaterThan(0.85);
+    expect(Math.min(...steps)).toBeGreaterThan(-1e-4);
+    expect(steps[0]).toBeLessThan(Math.max(...steps) * 0.5);
+    expect(Math.max(...steps)).toBeLessThan(all * 0.13);
+    expect(behind).toBeGreaterThan(0.08);
+    expect(clock.now.trails[0]).toBeCloseTo(clock.now.gaze[0], 2);
   });
 
-  it('is the pointer, wherever that goes, as far as it can turn', () => {
+  it('lights up as it follows, and that dies down while it rests: by no leap either way, and by none of a pointer that lies still', () => {
     const clock = awake();
-    clock.look([0.98, 0.5]);
-    pass(clock, 0.5);
-    expect(clock.now.gaze[0]).toBeGreaterThan(0.9);
-    expect(aside(clock.now)).toBeLessThanOrEqual(1 + 1e-9);
-    clock.look([0.02, 0.5]);
-    pass(clock, 0.5);
-    expect(clock.now.gaze[0]).toBeLessThan(-0.9);
+    clock.look([0.1, 0.5]);
+    pass(clock, 6);
+    expect(clock.now.stirs).toBeLessThan(0.03);
+    let [last, most] = [clock.now.stirs, 0];
+    const lit = (m: Moment): void => void ([last, most] = [m.stirs, Math.max(most, Math.abs(m.stirs - last))]);
+    clock.look([0.9, 0.5]);
+    pass(clock, 0.4, lit);
+    expect(clock.now.stirs).toBeGreaterThan(0.5);
+    expect(clock.now.stirs).toBeLessThanOrEqual(1);
+    pass(clock, 1, lit);
+    expect(clock.now.stirs).toBeGreaterThan(0.15);
+    pass(clock, 3, lit);
+    expect(clock.now.stirs).toBeLessThan(0.05);
+    expect(most).toBeLessThan(0.08);
   });
 
-  it('is us again, once nothing has moved for a while; and now and then what it had looked at', () => {
+  it('stays the pointer while that rests, whatever line is lit under it; then it is us for a while, and the pointer again', () => {
     const clock = awake();
-    clock.lean([0.5, 0.2], true);
-    let [us, line, before] = [0, 0, false];
+    clock.look([0.85, 0.75]);
+    clock.lean([0.5, 0.2], true); // (the line under the pointer is lit as it comes over it)
+    pass(clock, 1.5);
+    const there = [...clock.now.gaze];
+    expect(there[0]).toBeGreaterThan(0.5);
+    expect(there[1]).toBeGreaterThan(0.1);
+    pass(clock, 5, (m) => m.gaze.forEach((v, i) => expect(v).toBeCloseTo(there[i]!, 1)));
+    let [us, back, before] = [0, 0, false];
     pass(clock, 40, (m) => {
+      const now = aside(m) < 0.02;
+      if (now && !before) us++;
+      if (!now && before) back++;
+      before = now;
+      if (us && !now) expect(Math.sign(m.gaze[0])).toBe(1); // (never at the line, which nobody touched)
+    });
+    expect(us).toBeGreaterThan(1);
+    expect(us).toBeLessThan(7);
+    expect(back).toBeGreaterThan(1);
+  });
+
+  it('is the chosen line where that is chosen by the keys, or the pointer has left the window; and us again in between', () => {
+    const clock = awake();
+    clock.look([0.9, 0.9]);
+    pass(clock, 1);
+    clock.look(null);
+    clock.lean([0.5, 0.2], true);
+    pass(clock, 1);
+    expect(clock.now.gaze[1]).toBeLessThan(-0.25); // (down, to where the line is)
+    expect(Math.abs(clock.now.gaze[0])).toBeLessThan(0.02);
+    let [us, line, before] = [0, 0, false];
+    pass(clock, 60, (m) => {
       const now = aside(m) < 0.01;
       if (now !== before) (now ? us++ : line++);
       before = now;
@@ -214,6 +292,14 @@ describe('what it looks at', () => {
     expect(us).toBeGreaterThan(2);
     expect(line).toBeGreaterThan(2);
     expect(us + line).toBeLessThan(24);
+  });
+
+  it('is come to alike at any number of frames a second', () => {
+    const [many, few] = [awake(), awake()];
+    for (const c of [many, few]) c.look([0.9, 0.3]);
+    for (let i = 0; i < 24; i++) many.pass(1 / 120);
+    for (let i = 0; i < 5; i++) few.pass(1 / 25);
+    expect(few.now.gaze[0]).toBeCloseTo(many.now.gaze[0], 1);
   });
 });
 
@@ -285,7 +371,7 @@ describe('when the dream begins', () => {
     let shown = 0;
     let beats: number | null = null;
     pass(clock, 3, (m) => {
-      expect(m).toMatchObject({ t: 0, rise: 1, lit: 3, gaze: [0, 0], stroke: 99 });
+      expect(m).toMatchObject({ t: 0, rise: 1, lit: 3, gaze: [0, 0], trails: [0, 0], stirs: 0, stroke: 99 });
       expect(m.beats).toBe((beats ??= m.beats)); // (one instant of its beat, and that one for good)
       expect(m.eye[3] - shown).toBeGreaterThanOrEqual(0);
       expect(m.eye[3] - shown).toBeLessThan(0.03);

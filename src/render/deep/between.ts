@@ -455,7 +455,7 @@ export function createBetween(): Between {
         front = stands.at[2] < 0 ? -1 : 1;
       }
       const looks = how.way === 'travel';
-      Object.assign(now, { t: was?.t ?? now.t, beats: now.calm ? 0.02 : -OPENS / HEARTBEAT, looks, gaze: [0, 0], stroke: 99, shade: 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? (how.down ? now.sunk : 0), speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
+      Object.assign(now, { t: was?.t ?? now.t, beats: now.calm ? 0.02 : -OPENS / HEARTBEAT, looks, gaze: [0, 0], trails: [0, 0], stirs: 0, stroke: 99, shade: 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? (how.down ? now.sunk : 0), speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
       from = dawn = was ? 0 : -1; // (we came sinking: it eases from there)
       now.onward = [0, 0, (how.way === 'gate' || how.way === 'dream') && !now.calm ? 1 : 0];
       now.tint = how.light ? [...how.light, 0.6] : [0, 0, 0, 0];

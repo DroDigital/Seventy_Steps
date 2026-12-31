@@ -19,7 +19,7 @@ export type Told =
   | { readonly open: Swim['to']; readonly at: number } // the menu opens: `at`, by the wall clock (ms), for the name is lit by the page
   | { readonly title: Four | null; readonly menu: Four | null } // where the name and the menu stand, or a place's name and the line under it
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
-  | { readonly look: Two } // the pointer moved there
+  | { readonly look: Two | null } // the pointer moved there (null: there is none)
   | { readonly hear: number | null; readonly pass: number; readonly at: number } // the title's theme was heard to be so far into its track, a pass of which is so long (s), `at` by the wall clock (ms)
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
