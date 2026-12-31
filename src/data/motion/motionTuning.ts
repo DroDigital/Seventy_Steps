@@ -336,6 +336,12 @@ export const LIES = {
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 } as const;
 
+/** One that comes up out of the ground, or goes down into it (render/models/life/buried.ts). */
+export const BURIED = {
+  out: 0.5, // of how thick a part of its back is: with its joint so high over the ground it is out of it
+  least: 0.02, // of the height: what lies nearer the ground than this at rest is of the ground, and is not held by it
+} as const;
+
 /** What it holds up off the ground (`Motion.upheld`: render/models/life/upheld.ts). */
 export const UPHELD = {
   eases: 0.04, // of the height: how far over where it is stopped it begins to be borne up, and how far under that it is so altogether

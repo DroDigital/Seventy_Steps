@@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
 import { soleOf } from '../skinSole';
 import { createAir, type Airing } from './air';
 import { createBelly } from './belly';
+import { createBuried } from './buried';
 import { boundsFrom, createBound, framesAt, layBound, leapOf, sitsUp, stepBound } from './bound';
 import { createCarriage, layCarriage } from './carriage';
 import { createCasting, layCast, layCoil } from './cast';
@@ -208,6 +209,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
+  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
   const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
@@ -378,6 +380,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
       setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
       solveStand(model, pose, clipStand);
+      buried.see(clipStand);
       if (fresh) {
         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
         manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
@@ -478,7 +481,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
       layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
       const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
-      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able, about, root);
+      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, root); // (it finds them as it comes up, and not before)
       let heave = 0;
       if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
       if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
@@ -491,6 +494,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
       layPosture(posture, rig, lay, manner.plumb, passing, dt);
+      buried.holds(lay, posture.move);
       setDown?.clear(lay, posture.move, clipStand, rig);
       layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
@@ -541,7 +545,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
           follow(made, model, pose, stand, i);
           continue;
         }
-        swingOn(manner.softs, stand, i, lay, gone, dt, swing, height / PACE.man);
+        swingOn(manner.softs, stand, i, lay, gone, dt, swing * buried.out[i], height / PACE.man);
         if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
         const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
         layOn(model, pose, stand, i, lay);
