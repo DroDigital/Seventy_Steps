@@ -1,7 +1,10 @@
 /** What the eye behind the title is told of the pointer (ui/pointerWatch.ts), over a page of a few plain objects: there is no browser here. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useDevice } from '../src/core/device';
+import { steered, useDevice } from '../src/core/device';
+import { createScreen } from '../src/ui/menuKit';
 import { watchPointer } from '../src/ui/pointerWatch';
+
+vi.mock('../src/ui/cursor', () => ({ installCursor: () => undefined }));
 
 type Heard = (e: unknown) => void;
 const listens = () => {
@@ -32,10 +35,10 @@ describe('what follows the pointer', () => {
 
   it('is told that there is none once the keys are used; and of it again when it is taken up, not when it is only touched', () => {
     move(100, 100);
-    win.by.get('keydown')!({});
+    steered();
     expect(told).toHaveBeenLastCalledWith(null);
     const calls = told.mock.calls.length;
-    win.by.get('keydown')!({});
+    steered();
     move(100, 100);
     move(104, 103);
     expect(told).toHaveBeenCalledTimes(calls);
@@ -48,12 +51,39 @@ describe('what follows the pointer', () => {
   it('is told that there is none when a pad is taken up, or it leaves the window, and of it wherever it comes in again', () => {
     move(100, 100);
     useDevice('pad');
+    steered();
     expect(told).toHaveBeenLastCalledWith(null);
     move(200, 100);
+    steered(); // (the pad again, which never stopped being the device in hand)
+    expect(told).toHaveBeenLastCalledWith(null);
+    move(300, 100);
     page.by.get('pointerleave')!({});
     expect(told).toHaveBeenLastCalledWith(null);
     move(201, 100);
     expect(told).toHaveBeenLastCalledWith([201, 100]);
+  });
+
+  it('is told by the menu itself of the keys and the pad, for that lets no key press by', () => {
+    let frame = (_: number): void => undefined;
+    vi.stubGlobal('requestAnimationFrame', (fn: typeof frame) => ((frame = fn), 1));
+    const pad = { id: 'pad', index: 0, timestamp: 1, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    vi.stubGlobal('navigator', { getGamepads: () => [pad] });
+    const part = (): unknown => new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => '' : part()), set: () => true, apply: () => part() });
+    vi.stubGlobal('document', { createElement: part, head: part(), body: part(), documentElement: part(), addEventListener: () => undefined });
+    try {
+      createScreen(5);
+    } catch {
+      // (only what it listens to is wanted: there is no page here to lay it out on)
+    }
+    move(100, 100);
+    win.by.get('keydown')!({ code: 'ArrowDown' });
+    expect(told).toHaveBeenLastCalledWith(null);
+    frame(0); // (as it lies there: what is held down as it is first seen is no press)
+    useDevice('pad');
+    move(200, 100);
+    pad.buttons[13]!.pressed = true;
+    frame(16);
+    expect(told).toHaveBeenLastCalledWith(null);
   });
 
   it('is told of a finger that only comes down, and of nothing once the title is gone', () => {
@@ -62,7 +92,7 @@ describe('what follows the pointer', () => {
     stop();
     expect([...win.by.keys(), ...page.by.keys()]).toEqual([]);
     const calls = told.mock.calls.length;
-    useDevice('pad');
+    steered();
     expect(told).toHaveBeenCalledTimes(calls);
   });
 });

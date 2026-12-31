@@ -9311,3 +9311,9 @@ forward: they are a gap in the model, were there before, and were left to whoeve
   The tool that photographs the menus reads the lantern first, so none of its pictures ever showed the fault.
 - **What was chosen.** The pictures wait for the lantern. And a page's figure without it is given it as soon as it has been read (`showpieces.ts` `standing`), also while the page is open, so no slow disk and no title that opened at its limit of 45 seconds can bring the old one back. The companion's figure goes the same way.
 - **Checked** in the game's own start-up: none of the new lantern's parts on him before, all ten now. A test holds the late lantern, for both of them.
+
+## 2026-12-31, the eye heard nothing of the keys (the author, of the Codex review of pull request 553: "fix and resolve the issue found by codex review")
+
+- **It was right.** Once the pointer had moved, the title's eye went on looking at it while the lines were chosen by the keys: the menu takes every key press for itself (`stopImmediatePropagation` in `ui/menuKit.ts`), and `ui/pointerWatch.ts` waited for one of its own. Its test had no menu in it, and so did not see that.
+- **The pad had the same fault in another form**: only a change of the device in hand was heard, and a mouse that is merely moved is no such change; so pad, mouse, pad left the eye on the pointer.
+- **Now whatever steers a menu says so itself, each time** (`steered`, `onSteered` in `core/device.ts`), before it chooses a line. To listen sooner than the menu would have hung on the order in which the two are made. `tests/pointerWatch.test.ts` presses a key and a pad's button on the real menu.
