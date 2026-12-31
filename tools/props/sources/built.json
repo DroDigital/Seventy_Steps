@@ -1,0 +1,82 @@
+{
+  "family": "built",
+  "models": [
+    {
+      "id": "column_doric_a",
+      "what": "a fluted Doric column of weathered marble, whole",
+      "size": [
+        1.0,
+        5.2,
+        1.0
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "pillar:round"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One tall ancient Greek Doric column from a ruined temple of the fifth century BC, whole, standing perfectly straight up, about five times as high as it is wide. A stout shaft of five stacked marble drums with fine dark joints between them, twenty deep sharp-edged flutes running the whole height, a slight swelling and a gentle taper to the top; no base at all, the flutes come down to a flat underside; a plain cushion capital of a round echinus with three thin incised rings beneath it and a thick square abacus, its top flat and level. Weathered marble gone dull grey and dirty ochre, black crusts of soot and dead lichen in the flutes, long dark rain stains, the arrises chipped, a piece broken out of one drum edge, one corner of the abacus knocked off, damp and darker at the foot. Photographic realism, real cut stone, every drum and flute readable, deep relief, symmetrical and straight.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, stylobate, steps, several columns, broken in half, leaning, clean white marble, bright, polished, ionic volutes, corinthian leaves, statue, vines, grass, wall, roof, arch",
+      "model": "01a2ce47-d8b1-7b31-a1ec-0f201eb335f9",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: the Dreamlands. The list says of its use: pillar:round."
+    },
+    {
+      "id": "column_ionic_a",
+      "what": "an Ionic column, volutes chipped",
+      "size": [
+        0.95,
+        5.4,
+        0.95
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "hs_col_mid",
+        "porticoes"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One tall ancient Ionic column of marble, whole, standing perfectly straight up, about six times as high as it is wide. A round moulded Attic base of two swelling rings with a hollow between them; a slender shaft of four drums with fine dark joints, twenty-four deep rounded flutes with flat narrow fillets between them; a capital with two great spiral volutes at the front and two at the back, joined by rolled cushions at the sides, egg-and-dart carving between the spirals, and a thin square abacus above with a flat level top. One volute is broken half away, the others chipped, a long flake lost from the shaft. Weathered marble gone dull grey and dirty ochre, black crusts of soot in the carving and the flutes, long dark rain stains, dead lichen, damp and darker at the foot. Photographic realism, real cut stone, carving in deep undercut relief, symmetrical and straight.",
+      "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, tall pedestal, base plate, steps, several columns, broken in half, leaning, clean white marble, bright, polished, corinthian leaves, gold, statue, vines, grass, wall, roof, arch",
+      "model": "01a2ce47-f210-7516-aea9-7274b168d8f1",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: hs_col_mid; porticoes, the Dreamlands."
+    },
+    {
+      "id": "column_papyrus_a",
+      "what": "an Egyptian papyrus-bundle column of sandstone, bands of worn picture signs without any likeness, faint paint in the hollows",
+      "size": [
+        1.6,
+        6.5,
+        1.6
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One colossal ancient Egyptian papyrus-bundle column of the New Kingdom, from a hypostyle hall, standing perfectly straight up, about four times as high as it is wide, massive and heavy. The shaft is a bundle of eight thick rounded papyrus stems carved in sandstone, drawn in at the foot with a ring of pointed sheath leaves, bound tightly under the capital by five raised bands; the capital is a closed bud cluster, swelling and then narrowing, with a plain square abacus block on top, flat and level; the foot stands on a low round stone disc. Two broad bands of sunk relief run round the shaft, worn rows of simple picture signs, birds, reeds, eyes and water lines, too worn to read. Built of thick courses with open joints. Brown sandstone, dull, soot-darkened above and dusty below, faint remains of red ochre, dull blue and black paint only in the hollows, edges crumbled, one deep crack. Photographic realism, real cut stone, deep relief, symmetrical and straight.",
+      "not": "cartoon, stylised, toy, glowing, latin letters, text, human figures, gods, pharaoh face, portrait, ground plane, square base plate, several columns, broken in half, leaning, bright new paint, gold, clean, polished, palm tree, statue, wall, roof, greek fluted column",
+      "model": "01a2ce4c-e51b-7c90-92a3-b8d23463ec3a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: the pharaoh's hall, under the pyramids. The list says of its use: page 2048."
+    }
+  ]
+}

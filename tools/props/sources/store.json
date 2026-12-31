@@ -1,0 +1,131 @@
+{
+  "family": "store",
+  "models": [
+    {
+      "id": "crate_low_a",
+      "what": "a flat fruit or bottle crate of thin slats, open at the top, straw in it",
+      "size": [
+        0.7,
+        0.35,
+        0.5
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "dungeons"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One old flat wooden bottle crate of the 1910s from a New England cellar, open at the top, standing level, about twice as wide as it is high and a little deeper than it is high. Built of thin rough-sawn pine slats: three slats on each long side with wide dark gaps between them, thick end boards each with a cut hand-hole, square corner posts inside, short iron straps nailed round the corners. It is half filled with a flattened nest of old grey-brown straw, a few stalks poking out through the gaps and over the rim. The wood is grey-brown, dry, split and stained by damp, dark at the foot, one slat broken and hanging from its nail. Photographic realism, true wood grain, every slat readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, painted bright colours, yellow straw, glowing, text, letters, logo, ground plane, pedestal, base plate, several crates, lid, closed crate, bottles, fruit, wicker basket",
+      "model": "01a2ce47-289e-7cf2-99a9-ef4248988ebb",
+      "parts": "01a2ce4b-118c-7bf1-b3f9-f8f1e71e2a44",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: dungeons."
+    },
+    {
+      "id": "crate_stack_a",
+      "what": "three old cases of different sizes roped one on another",
+      "size": [
+        1.1,
+        1.5,
+        0.9
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "warehouses"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One stack of three old wooden shipping cases of the 1920s from a New England harbour warehouse, standing one on another and roped together, about one and a half times as high as it is wide. At the bottom a big square pine case with thick corner battens, on it a flatter, wider-boarded case set a little askew, on top a small upright tea chest with tin-bound edges, turned at an angle. Two turns of thick frayed hemp rope run up the sides and over the top and are knotted in front. Separate rough-sawn boards with dark gaps between them, rusty square nail heads, all lids nailed shut. The wood is grey-brown, weathered, salt-stained, each case a little different in tone, the lowest damp and nearly black at the foot, one board stove in. Photographic realism, true wood grain, every board readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, painted bright colours, glowing, text, letters, ground plane, pallet, pedestal, base plate, open crates, contents, straw, barrels, cardboard, plastic, metal container",
+      "model": "01a2ce48-0194-79ac-8351-d53b431c34ac",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: warehouses."
+    },
+    {
+      "id": "cask_rack_a",
+      "what": "three small casks lying on a low timber rack, spigots dry",
+      "size": [
+        1.9,
+        0.9,
+        0.9
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:kf_barrels"
+      ],
+      "breaks": true,
+      "moves": null,
+      "words": "One low cellar rack of heavy old oak timber, about 1890, holding three small wine casks lying on their sides in a row, side by side, their round ends facing the front; the whole about twice as wide as it is high. The rack is two long squared beams on four short thick legs, joined by cross-pieces, the beams hollowed into three cradles where the casks lie, small wedges under them. Each cask is built of separate bellied staves held by four flat riveted iron hoops, brown with rust, its flat head of four boards sunk inside the rim, a dry wooden spigot low in the head and a bung on top. The oak is dark grey-brown, dusty above, black with old wine under the spigots and at the foot, one hoop slipped, cobweb in the corners. Photographic realism, true wood grain, every stave, hoop and beam readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, bright colours, varnish, glowing, text, letters, ground plane, floor, wall, pedestal, base plate, upright barrels, two rows, stacked barrels, bottles, liquid, grapes, brass tap",
+      "model": "01a2ce48-1bee-763c-8c41-2ec43028e7f8",
+      "parts": "01a2ce4a-cfcd-7ab6-b39d-d15673dffb64",
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: set:kf_barrels."
+    },
+    {
+      "id": "keg_a",
+      "what": "a small powder or rum keg",
+      "size": [
+        0.38,
+        0.5,
+        0.38
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": true,
+      "moves": null,
+      "words": "One small old rum keg of the 1880s from a New England harbour, standing upright on its end, closed, squat and strongly bellied, about one third higher than it is wide. Built of a dozen thick oak staves with dark gaps between them, bound by six narrow hoops of split hazel bark in two bands and one flat iron hoop at each end, a sunk round lid inside the rim, a loop of old tarred rope nailed across the top for a handle, a fat wooden plug in its side. The oak is dark brown, greasy with handling, scorched black on one side, the foot damp and stained, the bark hoops frayed, one of them sprung loose. Photographic realism, true wood grain, every stave and hoop readable as its own piece.",
+      "not": "cartoon, stylised, toy, clean new wood, bright colours, varnish, glowing, text, letters, ground plane, pedestal, base plate, several kegs, tall barrel, metal beer keg, tap, liquid, gunpowder, fuse",
+      "model": "01a2ce48-b2fd-7633-8233-f463e64e2aca",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: B. The list says of its use: page 512."
+    },
+    {
+      "id": "basket_a",
+      "what": "a lidded wicker hamper, one side stove in",
+      "size": [
+        0.7,
+        0.5,
+        0.5
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [],
+      "breaks": false,
+      "moves": null,
+      "words": "One old lidded wicker hamper of the 1900s from a New England farmhouse, standing flat, an oblong basket about one and a half times as wide as it is high, wider than it is deep. Woven of thick peeled willow rods over upright stakes, a heavy plaited rim, a flat woven lid sitting a little crooked, held by two worn leather straps with iron buckles, a plaited loop handle at each end. The front lower corner is stove in: broken rods bent inward round a dark ragged hole. The willow is dark grey-brown, dry and dusty, blackened by damp at the foot, some rods snapped and sprung out along the rim. Photographic realism, true wicker weave in deep relief, every rod readable.",
+      "not": "cartoon, stylised, toy, clean new wicker, pale straw, bright colours, cloth lining, picnic food, contents, glowing, text, letters, ground plane, pedestal, base plate, several baskets, open lid, round basket, plastic",
+      "model": "01a2ce4e-767e-73d4-9bfb-90836e1d8127",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: B."
+    }
+  ]
+}

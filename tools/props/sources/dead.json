@@ -1,0 +1,167 @@
+{
+  "family": "dead",
+  "models": [
+    {
+      "id": "grave_marble_round_a",
+      "what": "a plain round-topped marble tablet, sugared by rain, leaning",
+      "size": [
+        0.6,
+        0.95,
+        0.08
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "grave:round",
+        "set:grave_round",
+        "set:gy_stone_1"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One plain marble grave tablet of about 1840 from a New England burying ground, standing upright, a thin slab half again as high as it is wide, its top one simple round arch from edge to edge, no ornament at all. The marble was white once and has gone dirty grey: its face sugared and pitted by a hundred years of rain, all lettering dissolved to a blank uneven surface, black soot and grime crusted under the curve of the top and down both edges in long runs, dull grey-green algae over the lower half, brown stain at the foot, one hairline crack running across it from side to side, the upper right edge bitten away. The slab leans clearly backward and to one side, as if the frost had heaved it. The back is flat and rough. Photographic realism, true weathered marble, deep grime in every hollow.",
+      "not": "cartoon, stylised, toy, readable text, letters, numbers, clean white marble, polished, bright, cross, skull, flowers, carving, ground plane, grass, soil mound, pedestal, base plate, several stones, glowing",
+      "model": "01a2ce49-2291-785d-9070-21645990c2ba",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: grave:round, set:grave_round, gy_stone_1."
+    },
+    {
+      "id": "grave_marble_peak_a",
+      "what": "a small Gothic marble stone with a pointed head and a trefoil sunk in it",
+      "size": [
+        0.55,
+        1.05,
+        0.12
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "grave:peak"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One small Gothic Revival marble headstone of about 1850 from a New England churchyard, standing upright, about twice as high as it is wide and a hand thick, its top a steep pointed arch. All round the front runs a deep hollow moulding; in the head, under the point, a trefoil of three round lobes is sunk deep into the stone, dark inside; below it a tall sunk panel with a pointed top, its face blank, worn and sugared by rain. The marble has gone from white to dirty grey, black grime in the mouldings and in the trefoil, long dark streaks below them, dull green algae and brown stain over the lowest third, the very point of the top knocked off, one lower corner broken. The back is flat and plain. Photographic realism, real cut stone, crisp deep shadows in the mouldings.",
+      "not": "cartoon, stylised, toy, readable text, letters, numbers, clean white marble, polished, bright, window, glass, tracery with holes, statue, flowers, cross, ground plane, grass, soil mound, pedestal, base plate, several stones, glowing",
+      "model": "01a2ce4b-435f-7c36-8e43-f58ccbb3df54",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: grave:peak."
+    },
+    {
+      "id": "grave_slate_urn_a",
+      "what": "slate of about 1800, square shoulders, an urn under a willow in low relief",
+      "size": [
+        0.65,
+        1.15,
+        0.08
+      ],
+      "fit": "height",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "grave:shoulder",
+        "set:gy_stone_7"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One New England slate headstone of about 1800, standing upright, a thin flat slab nearly twice as high as it is wide, with the outline of its time: a low round arch across the middle of the top between two square shoulders. Under the arch, cut in low relief, a mourning urn on a small foot beneath the hanging branches of a weeping willow, all sunk within a plain moulded border; below it the broad face of the stone is bare, worn smooth and blank where the lettering has weathered away, with a narrow fluted border down each side. Dark blue-grey slate gone dull, split in layers along one edge, the left shoulder chipped, pale streaks of rain, grey-green and rusty lichen in rings, dark moss along the foot. It leans a little to one side. The back is flat and rough. Photographic realism, shallow hand-cut carving in real relief, true split slate.",
+      "not": "cartoon, stylised, toy, readable text, letters, numbers, modern polished granite, cross, skull, face, marble, ground plane, grass, soil mound, pedestal, base plate, several stones, real tree, free-standing urn, glowing, bright colours",
+      "model": "01a2ce4c-ac1d-7034-9719-94bd1cb6d2d1",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: grave:shoulder, set:gy_stone_7."
+    },
+    {
+      "id": "grave_broken_a",
+      "what": "a slate snapped across, its upper half lying against its foot",
+      "size": [
+        0.8,
+        0.6,
+        0.7
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "set:grave_broken"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One New England slate headstone of about 1750, broken in two by frost: the lower half still stands upright, knee-high, its top a jagged slanting break in splintered layers; the upper half, a thin slab with a rounded head, has fallen forward and lies aslant, its broken end on the ground in front and its back resting against the foot of the standing stump, so that a dark gap shows beneath it. Both pieces are the same thin dark blue-grey slate with a worn carved border of leaves along the edges and a blank face where the lettering has weathered away, a corner missing, loose flakes split off along the layers, grey-green and rusty lichen in rings, dark moss at the foot. Photographic realism, true split slate, the two pieces clearly separate, sharp broken edges.",
+      "not": "cartoon, stylised, toy, whole unbroken headstone, readable text, letters, numbers, modern polished granite, cross, skull, marble, ground plane, grass, soil mound, pedestal, base plate, many stones, rubble heap, glowing",
+      "model": "01a2ce4d-66f6-79f1-bceb-e3badad1ec6a",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: set:grave_broken."
+    },
+    {
+      "id": "grave_tablet_a",
+      "what": "a low thick brownstone slab, its face scaled off in sheets",
+      "size": [
+        0.75,
+        0.75,
+        0.14
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "grave:tablet",
+        "set:grave_wide"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One low, thick brownstone grave marker of about 1690 from an old Connecticut Valley burying ground, standing upright, a squat heavy slab as wide as it is high and nearly a hand and a half thick, its top a rough low curve with blunt corners. The stone is dark red-brown sandstone, and its face has scaled off in sheets: ragged layers one behind another, broken edges curling away, a hollow deep in the middle where the whole skin has fallen, only a strip of the old smooth surface with a plain border line left along one side. Damp and near black at the foot, grey-green crusts of lichen on the top, dark moss in the broken layers. The back is flat and rough. Photographic realism, true flaking sandstone, every layer readable in deep relief.",
+      "not": "cartoon, stylised, toy, readable text, letters, numbers, bright red, brick, clay tablet, modern polished granite, cross, skull, ground plane, grass, soil mound, pedestal, base plate, several stones, glowing",
+      "model": "01a2ce4d-ec95-735c-8e08-f29e3582b101",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its use: grave:tablet, set:grave_wide."
+    },
+    {
+      "id": "grave_box_a",
+      "what": "a box tomb of brick and slate, one side fallen in, black within",
+      "size": [
+        2.1,
+        0.9,
+        1.0
+      ],
+      "fit": "width",
+      "turn": -90,
+      "page": 1024,
+      "uses": [
+        "new",
+        "churchyards",
+        "crypts"
+      ],
+      "breaks": false,
+      "moves": null,
+      "words": "One old box tomb of about 1730 from a New England burying ground, standing level, hip-high and twice as long as it is broad: a hollow oblong box of small dark hand-made bricks laid in crumbling lime mortar, covered by one single thick slab of blue-grey slate that overhangs the bricks on all four sides. In the middle of one long side the brickwork has fallen in and left a ragged black hole big enough to crawl through, quite dark within, its edges stepped with broken bricks. The slate ledger is worn blank, cracked across one corner, lifted a finger's width at one end so that a dark gap shows beneath it. The bricks are dull red-brown gone nearly black with soot and damp, white lime weeping from the joints, dull green algae and moss along the foot, rusty and grey-green lichen on the slate. Photographic realism, every brick readable as its own piece.",
+      "not": "cartoon, stylised, toy, bright red new brick, fireplace, oven, well, chest, coffin, skeleton, bones, readable text, letters, cross, skull, ground plane, floor, grass, soil, pedestal, base plate, loose bricks scattered around, several tombs, glowing",
+      "model": "01a2ce4e-6c35-7620-b9cc-53d4aac6fc6e",
+      "parts": null,
+      "takes": 1,
+      "made": "2026-12-31",
+      "sha256": null,
+      "partsSha256": null,
+      "notes": "Recovered from the maker's run, which was cut off: its picture has still to be judged, and size, fit, uses and turn to be looked over. The list says of its parts: M: the ledger slab. The list says of its use: new; churchyards, crypts."
+    }
+  ]
+}
