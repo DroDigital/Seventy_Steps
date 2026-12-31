@@ -6,6 +6,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 ## Unreleased
 
 - **Turn him in the menu and he turns as one man.** Dragging the investigator round on a page shook his sleeves as if his arms trembled, and threw his coat about his hips. He comes smoothly after your hand now, his sleeves lie quiet on his arms, and his skirts swing after him and settle. They are calmer in play too when he turns about at once.
+- **The lantern in the menus is his lantern.** On the pause page the investigator often still had his old one at his belt. It is the one he carries in play now, always.
 - **His whole coat is cloth.** The wool above the belt moves with him now, as his skirts and sleeves do: it stands off his back as he runs, bags a little over the belt at each step, folds where he bends or twists and lies flat where it is drawn tight. The strap and the buttons go with it.
 - **His free arm hangs clear of him.** Standing at his ease he held his left arm close against his coat. It hangs out from it now, loose at the elbow, with light between the two, whatever weapon he has in the other hand.
 - **The fog comes in with you.** Step through a dungeon's door and the mist you saw lying in the hall is still there: it pours in over the sill, lies along the floor and thins toward the far wall. It used to vanish the moment you crossed the threshold. Look back from inside and the doorway shows the night, the street and the rain, where it was a dark blank.

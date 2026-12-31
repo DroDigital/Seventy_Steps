@@ -21,7 +21,7 @@ import { errandForm, isErrandForm, live, livingParts, stillParts } from './erran
 import type { Figure } from './figures';
 import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
-import { buildLantern } from './lanternBody';
+import { buildLantern, wearLantern } from './lanternBody';
 import { lanternModel } from './lanternModel';
 import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
@@ -305,6 +305,10 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   const hue = (x.hue ??= new THREE.Vector3());
   let burnt = false; // (the page's first picture has been drawn)
   x.tick = (time) => {
+    if (!f.lamp) { // (he was built before its model was read, and is kept: it is hung on him as soon as it is there)
+      wearLantern(f, true);
+      if (f.lamp) burnt = false;
+    }
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
     f.root.updateWorldMatrix(true, true);
     (burnt ? driveLantern : settleLantern)(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)

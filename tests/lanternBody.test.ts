@@ -10,6 +10,7 @@ import { buildLantern, wearLantern, type LanternBody } from '../src/render/lante
 import { LANTERN_PARTS, parseLantern, setLanternModel, type LanternModel } from '../src/render/lanternModel';
 import { CASTER } from '../src/render/moonShadow';
 import { castParts } from '../src/render/personCast';
+import { standing } from '../src/render/showpieces';
 import { asks as counted, LEAST } from './shaderUniforms';
 
 const file = readFileSync('public/lantern/lantern.s7m');
@@ -247,6 +248,27 @@ describe('at his belt', () => {
     expect(f.flameMesh!.visible, 'the teardrop of old').toBe(false);
     wearLantern(f); // a second time changes nothing
     expect(f.lantern!.children.filter((o) => o.name === 'lantern-body').length).toBe(1);
+  });
+
+  // the author, 2026-12-31: "The investigator in the pause menu still shows the old lantern model": he is built for the page before the title, sooner than its model could be read, and kept
+  it('takes its place on a page too, on one who was built for it before its model was read', () => {
+    for (const who of ['investigator', 'companion'] as const) {
+      setLanternModel(null);
+      const { x } = standing(who, 'cane');
+      const hangs = (name: string): number => {
+        let n = 0;
+        x.holder.traverse((o) => void (n += +(o.name === name)));
+        return n;
+      };
+      x.tick!(0);
+      expect(hangs('lantern-body'), `${who}, before it is read`).toBe(0);
+      setLanternModel(model);
+      x.tick!(1 / 30); // (the page is open as it comes)
+      expect(hangs('lantern-body'), `${who}, the new one`).toBe(1);
+      expect(hangs('lantern') + hangs('chain'), `${who}: one lantern on one chain`).toBe(2);
+      standing(who, 'axe').x.tick!(1);
+      expect(hangs('lantern-body'), `${who}, when the page is opened again`).toBe(1);
+    }
   });
 
   it('turns to stone with him, all of it under one stone', () => {

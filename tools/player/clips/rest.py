@@ -193,7 +193,9 @@ def kneel(w):
         g = go['L'][:, None]
         turn = t.C @ t.hand['L']
         t.put_wrist('L', t.wrist_at('L') * (1 - g) + last.wrist_at('L') * g + np.stack([0 * f, 0.12 * go['L'] * (1 - go['L']), 0 * f], -1))
+        hangs, near = t.wrist_at('L'), M.ramp(f, 0, 9)[:, None]
         t.within('L')  # (his knee is out of his reach until he is some way down: the hand waits over it)
+        t.put_wrist('L', hangs * (1 - near) + t.wrist_at('L') * near)  # (and he begins as he stood, the arm hung to its length)
         t.hand['L'] = M.T(t.C) @ M.between(turn, every(last.C @ last.hand['L']), go['L'])
         t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.einsum('nij,nj->ni', t.C, t.pole['L']) * (1 - g) + (last.C[0] @ last.pole['L'][0]) * g))
         t.limber('L')

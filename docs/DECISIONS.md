@@ -9254,10 +9254,17 @@ At his back it stands off by up to 3 mm in a walk, 4 to 14 in a jog and 7 to 21 
 
 **The free arm.** The wrist hangs 18 cm out from the shoulder where it was 10, the hand outside the lantern and before it, the elbow bent 19 to 33 degrees. Six places were tried and photographed: at 23 cm he looked like a scarecrow. Every clip that starts from that stand was baked again.
 
-**Also mended on the way.** Getting up from the knee with the axe, the left hand came off the haft in a snap once it had further to go. The turn was a straight line between two directions, which goes nearly all at once in the middle: it goes evenly now, with the cane too. Under reduced motion his skirts would have stayed behind when he was turned; they go round with him. Sleeves hung at once (a page's first picture, a journey)
+**Also mended on the way.** Getting up from the knee with the axe, the left hand came off the haft in a snap once it had further to go. The turn was a straight line between two directions, which goes nearly all at once in the middle: it goes evenly now, with the cane too. With the razor and the rapier the kneel began with the elbow already bent by a tenth of a radian, just within what `playerClips` allows, and the longer reach took it over: it begins as he stands now, and the arm is drawn in over the first nine frames. Under reduced motion his skirts would have stayed behind when he was turned; they go round with him. Sleeves hung at once (a page's first picture, a journey)
 are within a third of a millimetre of where they would come to rest.
 
 **Looked at**: all five weapons and the companion's stand, from four sides; a jog, a heavy blow of the axe, the kneel; the page dragged to and fro and flicked round; the jog in the game's own picture, and the pause page itself. Five rounds.
 
 **What fell short.** From the front the cloth above the belt is hardly to be seen as he goes, by its nature. It costs about a quarter of a millisecond a step of the processor, for each who wears it, in the cloud's slow container; nothing was measured on a graphics card. How the turning feels in the hand was not judged. At the back of his right armhole some slivers of light show between coat and sleeve when the arm is far
 forward: they are a gap in the model, were there before, and were left to whoever has the model in hand (another branch is changing it).
+
+## 2026-12-31, the old lantern on the pause page (the author: "The investigator in the pause menu still shows the old lantern model.")
+
+- **Why.** The page's man is built once, in the dark before the title, and kept. That work (`pictures` in `ui/ready.ts`) waited for the people and the models but not for the lantern, whose thirteen megabytes take longer: in the real start here the pictures were done at 15 to 19 seconds and the lantern was read at 20. So he was built with the lantern of his kit and wore it for the rest of the session. In play he was right, because the game waits for every file before it builds him.
+  The tool that photographs the menus reads the lantern first, so none of its pictures ever showed the fault.
+- **What was chosen.** The pictures wait for the lantern. And a page's figure without it is given it as soon as it has been read (`showpieces.ts` `standing`), also while the page is open, so no slow disk and no title that opened at its limit of 45 seconds can bring the old one back. The companion's figure goes the same way.
+- **Checked** in the game's own start-up: none of the new lantern's parts on him before, all ten now. A test holds the late lantern, for both of them.
