@@ -4,7 +4,7 @@
  * hips to the fold at the knee and on to the hem; the cloth between two columns rides both. Each drawn frame they are solved as cloth:
  * the fold and the hem of each column a weight on a spring toward where the clip has it, and falling; each kept at its length from the
  * one above; each kept near its neighbours round the ring (it stretches a little, gathers a little, never parts); the cloth down each
- * column and midway between two kept out of the legs, on its own side of them (drapeLegs.ts), and from sinking under the ground. Then
+ * column and between it and the next kept out of the legs, on its own side of them (drapeLegs.ts), and from sinking under the ground. Then
  * each bone is turned, by the least turn, from where the clip points it to where the cloth hangs. Render only, pure: run at the end of
  * modelPose.ts's `boneMatrices`, on the bones it has posed (its geometry: modelBones.ts).
  *
@@ -17,7 +17,7 @@
 
 import type { CreatureModel, ModelDrape } from './modelFormat';
 import { fit, len3, nearest, turn, turnOnto, writeBone } from './modelBones';
-import { HARD, HELD_AT, SLIDES, beside, besideLeg, createHomes, layHomes, legsOf, type Legs } from './drapeLegs';
+import { HARD, HELD_AT, LINES, SLIDES, beside, besideLeg, createHomes, layHomes, legsOf, type Legs } from './drapeLegs';
 import type { Placement, PoseScratch } from './modelPose';
 
 /** What a body's garments carry between frames: each column's fold and hem in the world, fold then hem, and how fast they go; and the matrix
@@ -37,7 +37,7 @@ export const DRAPE = {
   push: 0.085, // of a column's half, how far a leg pushes the cloth at most in one pass: a leg come through it in a frame takes it out over a few
   speed: 4, // metres a second the cloth moves at most past its wearer (scaled): what its pushes leave it is not flung on
   rise: 0.2, // how far above level a column may be lifted, as a share of its length (a robe over a knee, never over the hips)
-  tether: [0.64, 0.96], // how far the fold and the hem may stray from where the clip has them, in halves of a column: it lags and gives, it never tangles
+  tether: [0.64, 0.96], // how far the fold and the hem may stray from where the clip has them, in halves of a column: it lags and gives, it never tangles (but as far as a leg puts it out it goes)
   air: 0.022, // how far the air of its going lays a cloth of a robe's weight back: by this times its speed squared, as a slope
   bent: [0.9, 0.5], // over a lifted knee: from this much of a bend (its cosine) the cloth begins to gather in the groin, and at this much it does so wholly...
   gathers: 0.6, // ...to this share of its length at the least
@@ -51,15 +51,15 @@ export const DRAPE = {
 } as const;
 
 // scratch, grown to the largest garment: targets, joints, what each step began at, the lengths of each column's halves (and of the upper one as it is
-// gathered), how fast the hips carry each weight along with them, the legs' capsules, each one's box, and the least distance each stretch of cloth keeps from each foot
-let T = new Float32Array(0), J = new Float32Array(0), P0 = new Float32Array(0), LEN = new Float32Array(0), UP = new Float32Array(0), GO = new Float32Array(0);
+// gathered), how far each weight may stray this frame, how fast the hips carry each weight along with them, the legs' capsules, each one's box, and the least distance each stretch of cloth keeps from each foot
+let T = new Float32Array(0), J = new Float32Array(0), P0 = new Float32Array(0), LEN = new Float32Array(0), UP = new Float32Array(0), TIE = new Float32Array(0), GO = new Float32Array(0);
 let CAPS = new Float32Array(0), NEED = new Float32Array(0), BOX = new Float32Array(0), FROM = new Float32Array(0);
 const HOMES = createHomes();
 const grow = (cols: number, caps: number): void => {
   if (T.length >= cols * 6 && CAPS.length >= caps * 7 && NEED.length >= cols * 4 * caps) return;
-  [T, J, P0, LEN, UP, GO] = [new Float32Array(cols * 6), new Float32Array(cols * 3), new Float32Array(cols * 6), new Float32Array(cols * 2), new Float32Array(cols), new Float32Array(cols * 6)];
+  [T, J, P0, LEN, UP, TIE, GO] = [new Float32Array(cols * 6), new Float32Array(cols * 3), new Float32Array(cols * 6), new Float32Array(cols * 2), new Float32Array(cols), new Float32Array(cols * 2), new Float32Array(cols * 6)];
   const k = Math.max(caps, 1);
-  [CAPS, NEED, BOX, FROM] = [new Float32Array(k * 7), new Float32Array(cols * 4 * k), new Float32Array(k * 6), new Float32Array(cols * 2 * k)];
+  [CAPS, NEED, BOX, FROM] = [new Float32Array(k * 7), new Float32Array(cols * 4 * k), new Float32Array(k * 6), new Float32Array(cols * LINES * k)];
 };
 
 /** How near each stretch of a garment is to each foot at rest (four stretches a column: `ends`). */
@@ -202,7 +202,7 @@ function gathered(set: Legs, n: number, scale: number): void {
   const legs = set.legs.length;
   const caps = set.caps.length;
   for (let c = 0; c < n; c++) {
-    const [q, j] = [c * 2, c * 3];
+    const [q, j] = [c * LINES, c * 3];
     UP[c] = LEN[c * 2];
     for (let k = 0; k < legs; k++) {
       const leg = set.legs[k];
@@ -214,15 +214,16 @@ function gathered(set: Legs, n: number, scale: number): void {
       }
     }
   }
-  for (let q = 0; q < n * 2; q++) for (let k = 0; k < legs; k++) { // how near each line now begins to each leg
-    const [i, j] = [(q >> 1) * 3, (((q + 1) >> 1) % n) * 3];
-    const [x, y, z] = [(J[i] + J[j]) / 2, (J[i + 1] + J[j + 1]) / 2, (J[i + 2] + J[j + 2]) / 2];
+  for (let q = 0; q < n * LINES; q++) for (let k = 0; k < legs; k++) { // how near each line now begins to each leg
+    const [c, w] = [Math.floor(q / LINES), (q % LINES) / LINES];
+    const [i, j] = [c * 3, ((c + 1) % n) * 3];
+    const [x, y, z] = [J[i] + (J[j] - J[i]) * w, J[i + 1] + (J[j + 1] - J[i + 1]) * w, J[i + 2] + (J[j + 2] - J[i + 2]) * w];
     besideLeg(HOMES, CAPS, caps, set.legs[k], q, x, y, z, 0);
     const [ox, oy, oz] = [x - beside.qx, y - beside.qy, z - beside.qz];
     FROM[q * legs + k] = ox * beside.nx + oy * beside.ny + oz * beside.nz < 0 ? 0 : len3(ox, oy, oz);
   }
   for (let c = 0; c < n; c++) {
-    const [q, j, t, len] = [c * 2, c * 3, c * 6, LEN[c * 2]];
+    const [q, j, t, len] = [c * LINES, c * 3, c * 6, LEN[c * 2]];
     for (let k = 0; k < legs; k++) {
       const leg = set.legs[k];
       if (leg.length < 2) continue;
@@ -275,6 +276,7 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
   const h = dt / steps;
   const fast = len3(WIND[0], WIND[1], WIND[2]);
   const air = DRAPE.air / Math.max(0.25, d.weight);
+  for (let i = 0; i < n * 2; i++) TIE[i] = DRAPE.tether[i & 1] * LEN[i];
   const laid = (air * fast) / Math.sqrt(1 + (air * fast * fast) ** 2); // (the air lays each half of a column back against the way they go: the sine of that slope)
   for (let k = 0; k < steps; k++) {
     for (let c = 0; c < n; c++) for (let lv = 0; lv < 2; lv++) {
@@ -334,15 +336,15 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
   }
   for (let c = 0; c < n; c++) { // near the clip, never lifted over the hips, and each at its length from the one above
     const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
-    tether(p, f, c * 6, DRAPE.tether[0] * LEN[c * 2]);
-    tether(p, hm, c * 6 + 3, DRAPE.tether[1] * LEN[c * 2 + 1]);
+    tether(p, f, c * 6, TIE[c * 2]);
+    tether(p, hm, c * 6 + 3, TIE[c * 2 + 1]);
     const below = (p[f] - J[c * 3]) * AXIS[3] + (p[f + 1] - J[c * 3 + 1]) * AXIS[4] + (p[f + 2] - J[c * 3 + 2]) * AXIS[5];
     const low = -DRAPE.rise * UP[c]; // (lifted no higher than a little above level: down along the garment's axis at least this)
     if (below < low) for (let r = 0; r < 3; r++) p[f + r] += (low - below) * AXIS[3 + r];
     fit(p, f, J, c * 3, UP[c]);
     fit(p, hm, p, f, LEN[c * 2 + 1]);
   }
-  if (set.legs.length) for (let q = 0; q < n * 2; q++) if (d.closed || q < n * 2 - 1) offLegs(set, n, q, base, st, scale);
+  if (set.legs.length) for (let q = 0; q < (d.closed ? n : n - 1) * LINES + (d.closed ? 0 : 1); q++) offLegs(set, n, q, base, st, scale);
   offFeet(d, set, n, base, st);
   for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
     const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
@@ -355,16 +357,16 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
 const LINE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 const SIDES = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
 
-/** Line `q` of the cloth (a column, or midway from it to the next) held off the legs on its own side of them, and from going through between them. */
+/** Line `q` of the cloth (a column, or one between it and the next) held off the legs on its own side of them, and from going through between them. */
 function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState, scale: number): void {
-  const c = q >> 1, midway = (q & 1) === 1;
-  const c2 = midway ? (c + 1) % n : c;
+  const c = Math.floor(q / LINES), w2 = (q % LINES) / LINES, w1 = 1 - w2; // (how much of it is its own column's, and how much the next one's)
+  const c2 = (c + 1) % n;
   const i = (base + c * 2) * 3, j = (base + c2 * 2) * 3;
   const p = st.p;
   for (let r = 0; r < 3; r++) {
-    LINE[r] = (J[c * 3 + r] + J[c2 * 3 + r]) / 2;
-    LINE[3 + r] = (p[i + r] + p[j + r]) / 2;
-    LINE[6 + r] = (p[i + 3 + r] + p[j + 3 + r]) / 2;
+    LINE[r] = J[c * 3 + r] * w1 + J[c2 * 3 + r] * w2;
+    LINE[3 + r] = p[i + r] * w1 + p[j + r] * w2;
+    LINE[6 + r] = p[i + 3 + r] * w1 + p[j + 3 + r] * w2;
   }
   const fx = LINE[3], fy = LINE[4], fz = LINE[5], hx = LINE[6], hy = LINE[7], hz = LINE[8];
   const ox = HOMES.out[q * 3], oy = HOMES.out[q * 3 + 1], oz = HOMES.out[q * 3 + 2], reach = HOMES.reach[q];
@@ -412,8 +414,24 @@ function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState, 
     }
   }
   if (!moved) return;
-  move(st, base, c, midway, n, 0, 1, LINE[3] - fx, LINE[4] - fy, LINE[5] - fz);
-  move(st, base, c, midway, n, 1, 1, LINE[6] - hx, LINE[7] - hy, LINE[8] - hz);
+  const both = 1 / (w1 * w1 + w2 * w2); // (each column by its share of the line, and by so much that the line is where it should be)
+  const [k1, k2] = [w1 * both, w2 * both];
+  const [x, y, z, u, v, w] = [LINE[3] - fx, LINE[4] - fy, LINE[5] - fz, LINE[6] - hx, LINE[7] - hy, LINE[8] - hz];
+  p[i] += x * k1; p[i + 1] += y * k1; p[i + 2] += z * k1;
+  p[i + 3] += u * k1; p[i + 4] += v * k1; p[i + 5] += w * k1;
+  loosen(p, i, c * 2);
+  if (k2 === 0) return;
+  p[j] += x * k2; p[j + 1] += y * k2; p[j + 2] += z * k2;
+  p[j + 3] += u * k2; p[j + 4] += v * k2; p[j + 5] += w * k2;
+  loosen(p, j, c2 * 2);
+}
+
+/** The fold and the hem at `p[o..]`, weights `t` and the next, may be as far from where the clip has them as a leg has just put them: else the tether drew them back through a knee that is lifted further than any clip lifts it. */
+function loosen(p: Float32Array, o: number, t: number): void {
+  for (let i = 0; i < 6; i += 3) {
+    const [k, q] = [t + i / 3, t * 3 + i];
+    TIE[k] = Math.max(TIE[k], len3(p[o + i] - T[q], p[o + i + 1] - T[q + 1], p[o + i + 2] - T[q + 2]));
+  }
 }
 
 /** Every stretch of the cloth put off the feet it touches: straight off one on the ground and never down, so a hem to the ground rides up over a toe. */
@@ -432,7 +450,7 @@ function offFeet(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeSta
       // straight off a foot on the ground, and never down; off one that is lifted by the cloth's own side of it, as off a leg
       const ex = CAPS[k7 + 3] - CAPS[k7], ey = CAPS[k7 + 4] - CAPS[k7 + 1], ez = CAPS[k7 + 5] - CAPS[k7 + 2];
       const steep = Math.min(1, Math.max(0, (Math.abs(ex * AXIS[3] + ey * AXIS[4] + ez * AXIS[5]) / (len3(ex, ey, ez) || 1) - DRAPE.steep[0]) / (DRAPE.steep[1] - DRAPE.steep[0])));
-      const o = ((q >> 1) * nc + i) * 3;
+      const o = (((q >> 2) * LINES + ((q & 3) >= 2 ? LINES / 2 : 0)) * nc + i) * 3; // (which of the lines that hold off the legs this is)
       const wx = HOMES.way[o], wy = HOMES.way[o + 1], wz = HOMES.way[o + 2];
       const own = m.nx * wx + m.ny * wy + m.nz * wz;
       const slides = 1 - steep * (1 - SLIDES), along = own + steep * (Math.max(own, HARD) - own) - own * slides;
