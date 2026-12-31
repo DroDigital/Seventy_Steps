@@ -21,6 +21,7 @@ import { inlandWater } from './inlandWater';
 import { worldLayout } from './placements';
 import { segmentDistance } from './roads';
 import { vnoise } from './shaderNoise';
+import { storeysOf } from './storeys';
 import { dungeonRoomAt, strandAt } from './terrain';
 import { chunkOf, realmAt } from './worldMap';
 
@@ -39,13 +40,13 @@ export function patchAt(x: number, z: number): boolean {
 /** The ground at (x, y, z); a game with no open world (the arena's) is stone. */
 export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
   if (!g.overworld) return 'stone';
-  const room = dungeonRoomAt(x, z); // (first: a dungeon's room is dry however far below the sea's level its floor lies; round 122, the Stairs of Slumber splashed)
+  const room = dungeonRoomAt(x, z, y); // (first: a dungeon's room is dry however far below the sea's level its floor lies; round 122, the Stairs of Slumber splashed)
   if (room) return OF_KIT[kitOfRoom(room.layout, room.room).floor] ?? 'slab';
   if (y < (inlandWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water'; // (2026-12-23: a court's pool and river too)
   const pier = pierAt(x, z); // a harbour's deck: boards, or basalt (2026-12-23)
   if (pier) return pier.stone ? 'stone' : 'boards';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
-  if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'slab'; // (the dungeon's footprint beyond its rooms: stone, as surfaceAt)
+  if (worldLayout().chunk(cx, cz).dungeons.some((d) => (storeysOf(d) ? storeysOf(d)!.cut(x, z) : x >= d.rect.x0 && x <= d.rect.x1 && z >= d.rect.z0 && z <= d.rect.z1))) return 'slab'; // (the dungeon's footprint beyond its rooms: stone, as surfaceAt)
   if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return REGION_LAYOUTS[realmAt(x, z)?.id ?? '']?.road === 'snow' ? 'snow' : 'road'; // (2026-12-23: a road of snow is snow, underfoot and to hear)
   for (const a of worldLayout().arenas) { // an open arena's floor lies over the land's in the road's slot (arenaGround.ts)
     if (!a.ground || Math.abs(x - a.x) > a.radius + 12 || Math.abs(z - a.z) > a.radius + 12) continue;

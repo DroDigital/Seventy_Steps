@@ -6,7 +6,9 @@
  */
 
 import { clamp, segmentBox, segmentCylinder, type V3 } from '../core/geom';
+import { STOREY } from '../data/storeyTuning';
 import type { HeightFn } from './heightfield';
+import type { Tiers } from './storeys';
 
 export interface BoxCollider {
   kind: 'box';
@@ -16,6 +18,8 @@ export interface BoxCollider {
   stands?: boolean; // it only stands in its place, as a pillar, a statue or a tree does, and parts it from no other, as a wall does: a light beyond it still shows (render/lightSight.ts)
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
   low?: boolean; // knee-high: a mount goes over it (2026-12-23), a body on foot does not
+  deck?: boolean; // its top is a floor (storeys.ts): feet within a step of it go up onto it, and are not stopped by its edge
+  edge?: boolean; // an open edge of a floor over a floor: the investigator goes over it and comes down on the floor beneath, everyone else is pushed back
 }
 
 export interface CylinderCollider {
@@ -29,6 +33,8 @@ export interface CylinderCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
+  deck?: boolean;
+  edge?: boolean;
   slim?: boolean; // a porch's post or a portico's column: the lens looks past it and is not pulled in by it (systems/camera.ts; 2026-12-28)
 }
 
@@ -46,6 +52,8 @@ export interface OrientedBoxCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
+  deck?: boolean;
+  edge?: boolean;
 }
 
 export type Collider = BoxCollider | CylinderCollider | OrientedBoxCollider;
@@ -89,6 +97,7 @@ export interface CollisionWorld {
   colliders: Collider[]; // checked everywhere
   off: Set<Collider>; // out of the world for now: hidden-layer geometry that is not shown
   ground: HeightFn;
+  tiers?: Tiers; // where floors lie over floors, and how (storeys.ts); absent in a world that has one everywhere
   /** More colliders near the xz rectangle (the open world's chunks); absent in the arena. */
   near?: (x0: number, z0: number, x1: number, z1: number) => readonly Collider[];
   /** Keeps a capsule of radius `r` on walkable ground. */
@@ -130,9 +139,14 @@ const NONE: readonly Collider[] = [];
 
 const GROUND_STEPS = 12;
 
+/** The floor under a point that must not be taken up a step, as feet are: a lens, a ray, a thing in the air. Where the ground has one height, that. */
+export const floorUnder = (w: Pick<CollisionWorld, 'ground'>, x: number, z: number, y: number): number => w.ground(x, z, y - STOREY.step);
+
 function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean, over: boolean): void {
   for (const c of list) {
     if (over && c.low) continue;
+    if (openEdge && c.edge) continue;
+    if (c.deck && pos.y >= (c.kind === 'box' ? c.max.y : c.y1) - STOREY.step) continue; // (a tread, or a dais: it is stepped onto)
     if (c.kind === 'box') {
       if (pos.x < c.min.x - r || pos.x > c.max.x + r || pos.z < c.min.z - r || pos.z > c.max.z + r) continue;
       if (pos.y + h <= c.min.y || pos.y >= c.max.y || w.off.has(c) || (openEdge && c.fall)) continue;
@@ -230,7 +244,8 @@ function meets(w: CollisionWorld, from: V3, to: V3, exact: boolean, accept?: (c:
   let t = firstHit(w, w.colliders, from, d, 1, accept, padding);
   const near = w.near?.(Math.min(from.x, to.x) - padding, Math.min(from.z, to.z) - padding, Math.max(from.x, to.x) + padding, Math.max(from.z, to.z) + padding);
   if (near) t = firstHit(w, near, from, d, t, accept, padding);
-  const under = (s: number): boolean => from.y + d.y * s < w.ground(from.x + d.x * s, from.z + d.z * s);
+  if (w.tiers?.near(Math.min(from.x, to.x), Math.min(from.z, to.z), Math.max(from.x, to.x), Math.max(from.z, to.z))) return meetsFloor(w, from, d, t, exact);
+  const under = (s: number): boolean => from.y + d.y * s < w.ground(from.x + d.x * s, from.z + d.z * s, from.y + d.y * s);
   for (let i = 1; i <= GROUND_STEPS; i++) {
     if (!under((i / GROUND_STEPS) * t)) continue;
     let [over, below] = [((i - 1) / GROUND_STEPS) * t, (i / GROUND_STEPS) * t];
@@ -240,6 +255,34 @@ function meets(w: CollisionWorld, from: V3, to: V3, exact: boolean, accept?: (c:
       else over = middle;
     }
     return over;
+  }
+  return t;
+}
+
+/**
+ * How far a ray goes before it passes a floor, where floors lie over floors: there the ground has no one height that a ray is over or under, so each
+ * piece of the way is asked whether a floor lies between its two ends, going down through one or up. (The land outside such a place is a floor like the others.)
+ */
+function meetsFloor(w: CollisionWorld, from: V3, d: V3, t: number, exact: boolean): number {
+  const steps = Math.max(GROUND_STEPS, Math.ceil((Math.hypot(d.x, d.y, d.z) * t) / STOREY.sample));
+  const at = (s: number): V3 => ({ x: from.x + d.x * s, y: from.y + d.y * s, z: from.z + d.z * s });
+  const through = (a: V3, b: V3): boolean => {
+    if (floorUnder(w, b.x, b.z, Math.max(a.y, b.y + STOREY.step)) > b.y) return true; // down onto one, or into a slope that rises
+    return b.y > a.y && floorUnder(w, a.x, a.z, b.y) > a.y; // up through one
+  };
+  let was = at(0);
+  for (let i = 1; i <= steps; i++) {
+    const now = at((i / steps) * t);
+    if (through(was, now)) {
+      let [over, below] = [((i - 1) / steps) * t, (i / steps) * t];
+      for (let k = 0; exact && k < 10; k++) {
+        const middle = (over + below) / 2;
+        if (through(was, at(middle))) below = middle;
+        else over = middle;
+      }
+      return over;
+    }
+    was = now;
   }
   return t;
 }
