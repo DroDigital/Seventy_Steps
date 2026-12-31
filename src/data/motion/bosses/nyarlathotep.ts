@@ -6,20 +6,19 @@
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
-import { FINGERS, MAN } from '../motionKinds';
-import { ARM, COLLAR, FORE, HAND, HEAD, man, TRUNK } from '../motionRigs';
-import type { Motion, MotionStroke } from '../motionTypes';
+import { MAN } from '../motionKinds';
+import { ARM, COLLAR, HEAD, man, TRUNK } from '../motionRigs';
+import type { Motion, MotionHurt, MotionStroke } from '../motionTypes';
 
 const HIPS = /^hips$/;
 const [ARM_L, FORE_L, HAND_L] = [/^armL$/, /^foreL$/, /^handL$/];
 const [ARM_R, FORE_R, HAND_R] = [/^armR$/, /^foreR$/, /^handR$/];
-const FINGERS_L = /^(in|mi|ri|pi)[12]L$/;
 const WORKS = /^works$/; // the rings and bulbs of what he holds
 
-/** The empty hand is opened to you, palm up: pray go on. `from`, `to`: of the whole gesture. */
-const PRAY = (from: number, to: number, hold = 0.4): readonly MotionStroke[] => [
+/** The empty hand is opened to you, palm up: pray go on. `from`, `to`: of the whole gesture; `high`: it sets out from beside his face. */
+const PRAY = (from: number, to: number, hold = 0.4, high = false): readonly MotionStroke[] => [
   { bones: ARM_L, turn: [-16, 0, 6], side: 'own', from, to: to - 0.08, hold },
-  { bones: FORE_L, turn: [-22, 14, -30], side: 'own', from: from + 0.03, to: to - 0.04, hold },
+  { bones: FORE_L, turn: high ? [50, 12, -30] : [-22, 14, -30], side: 'own', from: from + 0.03, to: to - 0.04, hold },
   { bones: HAND_L, turn: [-8, 10, -55], side: 'own', from: from + 0.07, to, hold },
 ];
 
@@ -30,6 +29,141 @@ const LOOKS_IN = (from: number, to: number, hold = 0.4): readonly MotionStroke[]
   { bones: HEAD, turn: [5, -13, -3], side: 'own', from: from + 0.06, to: to - 0.04, hold },
   { bones: WORKS, turn: [0, 150, 0], side: 'own', from: from + 0.1, to, hold: 0.1 },
 ];
+
+type Turn = MotionStroke['turn'];
+interface Reach { arm: Turn; fore: Turn; hand?: Turn }
+/** What his empty hand goes through to where each answer has it: that is not the same way from his hip, where it waits at first, as from beside his face, where it waits later. */
+type Hand = Readonly<Record<'crown' | 'robe' | 'skirt' | 'screen' | 'armL' | 'handL', Reach>>;
+const LOW: Hand = {
+  crown: { arm: [-112, 0, 30], fore: [-62, -30, 0] },
+  robe: { arm: [-20, 0, -4], fore: [-40, -60, 0] },
+  skirt: { arm: [4, 0, 24], fore: [30, 0, 12] },
+  screen: { arm: [-10, 0, -10], fore: [24, -50, 0] },
+  armL: { arm: [-34, 0, 22], fore: [-10, 10, -40], hand: [0, 0, -50] },
+  handL: { arm: [-62, 0, 8], fore: [4, 0, 0], hand: [46, 0, 0] },
+};
+const HIGH: Hand = {
+  crown: { arm: [-92, 0, 26], fore: [10, 0, 0] },
+  robe: { arm: [-10, 0, -6], fore: [14, 0, 62] },
+  skirt: { arm: [4, 0, 20], fore: [112, 0, 0] },
+  screen: { arm: [-8, 0, -10], fore: [78, -58, 0] },
+  armL: { arm: [-26, 0, 20], fore: [58, 0, -26], hand: [0, 0, -40] },
+  handL: { arm: [-46, 0, 6], fore: [72, 0, 0], hand: [44, 0, 0] },
+};
+
+/** A wound: first what the blow does to him, at once; then, as he sees what it was, what he makes of it. `hand`: from where his empty hand sets out. */
+const hurt = (hand: Hand): MotionHurt => ({
+  give: 1.35, back: 0.8, damp: 1.3, pain: 0.12, guard: 0, looks: 0.9, dwells: 0.35, slow: 1, clip: 0.3, knock: { far: 0.036, hz: 0.9, damp: 1, tilt: 2.5 },
+  own: [
+    { // his face is turned from you as on a coin, and he leaves you the look of it; and it comes back with the chin up
+      at: /^head$/, not: /^crown$/, over: 1.6,
+      does: [
+        { bones: HEAD, turn: [-3, -24, 4], to: 0.72, hold: 0.68 },
+        { bones: HEAD, turn: [-9, 4, 0], from: 0.55, to: 1, hold: 0.3 },
+        { bones: TRUNK, turn: [-2, -8, 3], to: 0.8, hold: 0.62 },
+      ],
+    },
+    { // the pshent is knocked askew, and he puts up a hand and sets it straight
+      at: /^crown$/, over: 1.8,
+      does: [
+        { bones: /^pshent$/, turn: [-5, 0, 17], to: 0.72, hold: 0.78 },
+        { bones: HEAD, turn: [2, 0, 5], to: 0.66, hold: 0.6 },
+        { bones: ARM_L, turn: hand.crown.arm, side: 'own', from: 0.12, to: 0.92, hold: 0.46 },
+        { bones: FORE_L, turn: hand.crown.fore, side: 'own', from: 0.13, to: 0.94, hold: 0.46 },
+        { bones: TRUNK, turn: [-2, 0, 3], from: 0.02, to: 0.9, hold: 0.55 },
+      ],
+    },
+    { // he goes back before it, and makes a bow of it, his hand to his breast
+      at: /^robe$/, over: 1.7,
+      does: [
+        { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.05], along: true, to: 0.94, hold: 0.62 },
+        { bones: TRUNK, turn: [12, 0, 0], along: true, to: 0.96, hold: 0.6 },
+        { bones: HEAD, turn: [5, 0, 0], along: true, from: 0.03, to: 0.76, hold: 0.5 },
+        { bones: ARM_L, turn: hand.robe.arm, side: 'own', from: 0.08, to: 0.96, hold: 0.5 },
+        { bones: FORE_L, turn: hand.robe.fore, side: 'own', from: 0.09, to: 0.98, hold: 0.5 },
+      ],
+    },
+    { // the linen is struck: his hip goes from under it, and he holds it out of your way with two fingers
+      at: /^skirt$/, over: 1.6,
+      does: [
+        { bones: HIPS, turn: [0, -16, 0], side: 'own', move: [-0.045, 0, -0.02], to: 0.94, hold: 0.62 },
+        { bones: TRUNK, turn: [7, 10, -5], side: 'own', from: 0.02, to: 0.96, hold: 0.55 },
+        { bones: ARM_L, turn: hand.skirt.arm, side: 'own', from: 0.06, hold: 0.5 },
+        { bones: FORE_L, turn: hand.skirt.fore, side: 'own', from: 0.08, hold: 0.5 },
+      ],
+    },
+    { // the light behind it: he turns it from you, and holds the curtain to
+      at: /^screen$/, over: 1.6,
+      does: [
+        { bones: HIPS, turn: [0, 20, 0], side: 'own', move: [0, 0, -0.05], to: 0.94, hold: 0.62 },
+        { bones: TRUNK, turn: [6, 14, 0], side: 'own', from: 0.02, to: 0.96, hold: 0.55 },
+        { bones: HEAD, turn: [0, -18, 0], side: 'own', from: 0.05, hold: 0.5 },
+        { bones: ARM_L, turn: hand.screen.arm, side: 'own', from: 0.06, hold: 0.5 },
+        { bones: FORE_L, turn: hand.screen.fore, side: 'own', from: 0.08, hold: 0.5 },
+      ],
+    },
+    { // it takes that shoulder with it, and he lets it take him, half about, as a partner in a dance would
+      at: /^sleeves$/, over: 1.6,
+      does: [
+        { bones: HIPS, turn: [0, 14, 0], to: 0.92, hold: 0.5 },
+        { bones: TRUNK, turn: [0, 21, -4], along: true, to: 0.95, hold: 0.55 },
+        { bones: COLLAR, turn: [0, 10, -8], to: 0.9, hold: 0.6 },
+        { bones: ARM, turn: [24, 0, 18], from: 0.02, to: 0.96, hold: 0.5 },
+        { bones: HEAD, turn: [0, -14, 6], from: 0.04, hold: 0.5 },
+      ],
+    },
+    { // the arm is turned over, and held out for you to see where
+      at: /^armL$/, over: 1.7,
+      does: [
+        { bones: TRUNK, turn: [2, 12, 4], side: 'own', to: 0.95, hold: 0.6 },
+        { bones: ARM_L, turn: hand.armL.arm, side: 'own', from: 0.05, hold: 0.5 },
+        { bones: FORE_L, turn: hand.armL.fore, side: 'own', from: 0.08, hold: 0.5 },
+        { bones: HAND_L, turn: hand.armL.hand!, side: 'own', from: 0.14, hold: 0.4 },
+        { bones: HEAD, turn: [6, 14, 0], side: 'own', from: 0.08, to: 0.6, hold: 0.4 },
+      ],
+    },
+    { // what he holds is lifted out of your reach, as from a child
+      at: /^armR$/, over: 1.6,
+      does: [
+        { bones: TRUNK, turn: [-4, -13, -6], side: 'own', to: 0.95, hold: 0.6 },
+        { bones: ARM_R, turn: [-30, 0, -40], side: 'own', from: 0.05, hold: 0.55 },
+        { bones: FORE_R, turn: [-10, 0, -14], side: 'own', from: 0.07, hold: 0.55 },
+        { bones: HEAD, turn: [0, 10, 9], side: 'own', from: 0.08, hold: 0.5 },
+      ],
+    },
+    { // the hand is given you, as if you had asked to kiss it
+      at: /^handL$/, over: 1.7,
+      does: [
+        { bones: TRUNK, turn: [3, -13, 0], side: 'own', from: 0.03, hold: 0.55 },
+        { bones: ARM_L, turn: hand.handL.arm, side: 'own', from: 0.05, hold: 0.5 },
+        { bones: FORE_L, turn: hand.handL.fore, side: 'own', from: 0.08, hold: 0.5 },
+        { bones: HAND_L, turn: hand.handL.hand!, side: 'own', from: 0.12, hold: 0.5 },
+        { bones: HEAD, turn: [-5, 6, -9], side: 'own', from: 0.12, hold: 0.45 },
+      ],
+    },
+    { // he has it up to the light at once, and turns it, to hear whether anything is broken
+      at: /^(handR|instrument)$/, over: 1.8,
+      does: [
+        { bones: TRUNK, turn: [0, 11, 3], side: 'own', to: 0.95, hold: 0.6 },
+        { bones: ARM_R, turn: [-26, 0, 12], side: 'own', from: 0.05, hold: 0.55 },
+        { bones: FORE_R, turn: [-24, 0, 0], side: 'own', from: 0.07, hold: 0.55 },
+        { bones: HAND_R, turn: [0, 0, 9], side: 'own', beats: 3, from: 0.24, to: 0.7 },
+        { bones: WORKS, turn: [0, 320, 0], side: 'own', to: 0.98, hold: 0 },
+        { bones: HEAD, turn: [4, -14, -11], side: 'own', from: 0.08, hold: 0.55 },
+      ],
+    },
+    { // the knee gives, and he makes a reverence of it, his hands held out from him and his back quite straight
+      at: /^legs$/, over: 1.6,
+      does: [
+        { bones: HIPS, turn: [0, 0, 0], move: [0.02, -0.075, -0.02], to: 0.95, hold: 0.58 },
+        { bones: TRUNK, turn: [4, 7, 0], from: 0.02, to: 0.96, hold: 0.5 },
+        { bones: HEAD, turn: [7, 0, 6], from: 0.08, hold: 0.45 },
+        { bones: ARM_L, turn: [0, 0, 28], side: 'own', from: 0.04, hold: 0.5 },
+        { bones: ARM_R, turn: [0, 0, -22], side: 'own', from: 0.07, hold: 0.5 },
+      ],
+    },
+  ],
+});
 
 export const MOTION: Motion = {
   ...MAN,
@@ -99,122 +233,127 @@ export const MOTION: Motion = {
       { from: 40, to: 215, does: LOOKS_IN(0, 1) },
       { from: 250, to: 405, does: [...PRAY(0, 1), { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.4 }] },
     ],
-    speak: [
+    'idle@1': [
+      { from: 40, to: 215, does: LOOKS_IN(0, 1) },
+      { from: 250, to: 405, does: [...PRAY(0, 1, 0.4, true), { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.4 }] },
+    ],
+    speak: [ // a mellow voice: he opens a thing before you, and holds up another to be looked at
       { from: 6, to: 84, does: [...PRAY(0, 1), { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, hold: 0.35 }, { bones: TRUNK, turn: [1, 5, 0], side: 'own', hold: 0.4 }] },
       { from: 80, to: 164, does: [...LOOKS_IN(0, 1), { bones: TRUNK, turn: [0, -4, 0], side: 'own', hold: 0.4 }] },
     ],
-  },
-  hurt: {
-    give: 1.3, back: 0.7, damp: 1.3, pain: 0.12, guard: 0, looks: 0.9, dwells: 0.6, slow: 1.35, clip: 0.3, knock: { far: 0.036, hz: 0.8, damp: 1, tilt: 2.5 },
-    own: [
-      { // his face is turned from you as on a coin, and he leaves you the look of it; and it comes back with the chin up
-        at: /^head$/, not: /^crown$/, over: 1.7,
+    arrive: [
+      { // what he has put together is turned about before his eyes, and the rest of him is bent to it a little
+        from: 222, to: 340,
         does: [
-          { bones: HEAD, turn: [-3, -24, 4], to: 0.74, hold: 0.55 },
-          { bones: HEAD, turn: [-9, 4, 0], from: 0.55, to: 1, hold: 0.3 },
-          { bones: TRUNK, turn: [-2, -7, 3], to: 0.8, hold: 0.5 },
+          { bones: TRUNK, turn: [5, -6, 0], side: 'own', hold: 0.55 },
+          { bones: HEAD, turn: [6, -5, -6], side: 'own', from: 0.06, hold: 0.5 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.016, 0, 0], side: 'own', hold: 0.5 },
         ],
       },
-      { // the pshent is knocked askew, and he puts up a hand and sets it straight
-        at: /^crown$/, over: 2,
+      { // "Ah. You came. I did so hope you would": and he has a bow for you, with the hand that is empty
+        from: 330, to: 462,
         does: [
-          { bones: /^pshent$/, turn: [-5, 0, 17], to: 0.72, hold: 0.7 },
-          { bones: HEAD, turn: [2, 0, 6], to: 0.7, hold: 0.5 },
-          { bones: ARM_L, turn: [-70, 0, 20], side: 'own', from: 0.2, to: 0.96, hold: 0.36 },
-          { bones: FORE_L, turn: [-85, -20, 0], side: 'own', from: 0.22, to: 0.98, hold: 0.36 },
-        ],
-      },
-      { // he goes back before it, and makes a bow of it, his hand to his breast
-        at: /^robe$/, over: 1.9,
-        does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.045], along: true, hold: 0.5 },
-          { bones: TRUNK, turn: [11, 0, 0], along: true, from: 0.04, hold: 0.45 },
-          { bones: HEAD, turn: [8, 0, 0], along: true, from: 0.1, to: 0.8, hold: 0.4 },
-          { bones: ARM_L, turn: [-22, 0, -8], side: 'own', from: 0.06, to: 0.96, hold: 0.45 },
-          { bones: FORE_L, turn: [-40, -60, 0], side: 'own', from: 0.08, to: 0.98, hold: 0.45 },
-        ],
-      },
-      { // the linen is struck: he puts it aside from you with two fingers, and turns his hip out of the way
-        at: /^skirt$/, over: 1.8,
-        does: [
-          { bones: HIPS, turn: [0, -16, 0], side: 'own', move: [-0.03, 0, -0.02], hold: 0.5 },
-          { bones: TRUNK, turn: [7, 8, -4], side: 'own', from: 0.04, hold: 0.45 },
-          { bones: ARM_L, turn: [0, 0, 22], side: 'own', from: 0.05, hold: 0.5 },
-          { bones: FORE_L, turn: [34, 0, 10], side: 'own', from: 0.08, hold: 0.5 },
-        ],
-      },
-      { // the light behind it: he draws the curtain to
-        at: /^screen$/, over: 1.8,
-        does: [
-          { bones: HIPS, turn: [0, 20, 0], side: 'own', move: [0, 0, -0.04], hold: 0.5 },
-          { bones: TRUNK, turn: [8, 12, 0], side: 'own', from: 0.03, hold: 0.45 },
-          { bones: ARM_L, turn: [-10, 0, -14], side: 'own', from: 0.06, hold: 0.5 },
-          { bones: FORE_L, turn: [24, -50, 0], side: 'own', from: 0.08, hold: 0.5 },
-        ],
-      },
-      { // it takes that shoulder with it, and he lets it take him, half about, as a partner in a dance would
-        at: /^sleeves$/, over: 1.7,
-        does: [
-          { bones: HIPS, turn: [0, 14, 0], hold: 0.35, to: 0.94 },
-          { bones: TRUNK, turn: [0, 20, -4], along: true, from: 0.02, to: 0.96, hold: 0.35 },
-          { bones: COLLAR, turn: [0, 10, -8], to: 0.9, hold: 0.4 },
-          { bones: ARM, turn: [24, 0, 16], from: 0.03, to: 0.95, hold: 0.35 },
-          { bones: HEAD, turn: [0, -14, 5], from: 0.05, hold: 0.4 },
-        ],
-      },
-      { // the arm is turned over and held out for you to see where
-        at: /^armL$/, over: 1.9,
-        does: [
-          { bones: ARM_L, turn: [-34, 0, 20], side: 'own', from: 0.08, hold: 0.45 },
-          { bones: FORE_L, turn: [-10, 10, -40], side: 'own', from: 0.1, hold: 0.45 },
-          { bones: HAND_L, turn: [0, 0, -50], side: 'own', from: 0.14, hold: 0.4 },
-          { bones: TRUNK, turn: [2, 9, 3], side: 'own', from: 0.04, hold: 0.45 },
-        ],
-      },
-      { // what he holds is lifted out of your reach, as from a child
-        at: /^armR$/, over: 1.8,
-        does: [
-          { bones: ARM_R, turn: [-40, 0, -46], side: 'own', from: 0.06, hold: 0.5 },
-          { bones: FORE_R, turn: [-30, 0, -10], side: 'own', from: 0.08, hold: 0.5 },
-          { bones: TRUNK, turn: [-4, -10, -5], side: 'own', from: 0.02, hold: 0.45 },
-          { bones: HEAD, turn: [0, 8, 9], side: 'own', from: 0.1, hold: 0.45 },
-        ],
-      },
-      { // the hand is given you, as if you had asked to kiss it
-        at: /^handL$/, over: 1.9,
-        does: [
-          { bones: ARM_L, turn: [-46, 0, -4], side: 'own', from: 0.06, hold: 0.45 },
-          { bones: FORE_L, turn: [6, -10, 0], side: 'own', from: 0.1, hold: 0.45 },
-          { bones: HAND_L, turn: [34, 0, 0], side: 'own', from: 0.16, hold: 0.45 },
-          { bones: TRUNK, turn: [4, -7, 0], side: 'own', from: 0.04, hold: 0.45 },
-          { bones: HEAD, turn: [-4, 0, -9], side: 'own', from: 0.12, hold: 0.45 },
-        ],
-      },
-      { // he has it up to the light at once, and gives it a turn, to hear whether anything is broken
-        at: /^(handR|instrument)$/, over: 2,
-        does: [
-          { bones: ARM_R, turn: [-24, 0, 10], side: 'own', from: 0.06, hold: 0.5 },
-          { bones: FORE_R, turn: [-34, 0, 0], side: 'own', from: 0.08, hold: 0.5 },
-          { bones: HAND_R, turn: [0, 0, 8], side: 'own', beats: 3, from: 0.3, to: 0.7 },
-          { bones: WORKS, turn: [0, 320, 0], side: 'own', from: 0, to: 1, hold: 0 },
-          { bones: HEAD, turn: [2, -12, -10], side: 'own', from: 0.08, hold: 0.5 },
-          { bones: TRUNK, turn: [0, 8, 0], side: 'own', from: 0.03, hold: 0.45 },
-        ],
-      },
-      { // the knee gives, and he makes a reverence of it, his back quite straight
-        at: /^legs$/, over: 1.7,
-        does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0.016, -0.07, -0.02], hold: 0.45 },
-          { bones: TRUNK, turn: [5, 6, 0], from: 0.03, hold: 0.4 },
-          { bones: HEAD, turn: [6, 0, 6], from: 0.08, hold: 0.35 },
-          { bones: ARM_L, turn: [0, 0, 26], side: 'own', from: 0.05, hold: 0.45 },
-          { bones: ARM_R, turn: [0, 0, -20], side: 'own', from: 0.07, hold: 0.45 },
+          { bones: TRUNK, turn: [13, 4, 0], side: 'own', from: 0.04, to: 0.9, hold: 0.4 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.01, -0.03], side: 'own', from: 0.02, to: 0.92, hold: 0.4 },
+          { bones: HEAD, turn: [4, 0, 8], side: 'own', from: 0.12, hold: 0.45 },
+          { bones: ARM_L, turn: [4, 0, 26], side: 'own', from: 0.06, to: 0.94, hold: 0.45 },
+          { bones: FORE_L, turn: [-14, 12, -30], side: 'own', from: 0.1, to: 0.97, hold: 0.45 },
+          { bones: HAND_L, turn: [0, 10, -45], side: 'own', from: 0.14, hold: 0.45 },
         ],
       },
     ],
+    'phase@1': [
+      { // the hand goes up, and he with it; and it is dark
+        from: 14, to: 84,
+        does: [
+          { bones: TRUNK, turn: [-4, 8, 4], side: 'own', to: 0.9, hold: 0.45 },
+          { bones: HEAD, turn: [-4, 5, 6], side: 'own', from: 0.08, hold: 0.45 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.018, 0, 0], side: 'own', hold: 0.45 },
+        ],
+      },
+      { // he looks down at what is on it, as at a thing he is fond of
+        from: 98, to: 168,
+        does: [
+          { bones: TRUNK, turn: [8, 9, 0], side: 'own', to: 0.94, hold: 0.5 },
+          { bones: HIPS, turn: [0, 0, 0], move: [0.02, 0, -0.022], side: 'own', to: 0.96, hold: 0.55 },
+          { bones: HEAD, turn: [13, 0, 5], side: 'own', from: 0.08, hold: 0.45 },
+          { bones: ARM_L, turn: [-10, 0, -6], side: 'own', from: 0.06, hold: 0.45 },
+        ],
+      },
+      { // and at you, to see how you like it
+        from: 150, to: 232,
+        does: [
+          { bones: TRUNK, turn: [3, -9, -4], side: 'own', from: 0.04, to: 0.94, hold: 0.45 },
+          { bones: HIPS, turn: [0, 0, 0], move: [-0.02, 0, 0], side: 'own', hold: 0.5 },
+          { bones: HEAD, turn: [2, 4, 14], side: 'own', from: 0.12, hold: 0.45 },
+          { bones: ARM_R, turn: [-14, 0, -10], side: 'own', from: 0.06, to: 0.9, hold: 0.45 },
+          { bones: FORE_L, turn: [-14, 0, -24], side: 'own', from: 0.14, hold: 0.4 },
+        ],
+      },
+    ],
+    phase: [{ // he bends to it with all of his back, as one does who takes off his hat to somebody (his hands and his head go with that: they have hold of each other)
+      from: 34, to: 112,
+      does: [
+        { bones: TRUNK, turn: [-4, 4, 0], side: 'own', to: 0.5, hold: 0.4 },
+        { bones: TRUNK, turn: [11, 0, 0], side: 'own', from: 0.34, hold: 0.4 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.03], side: 'own', from: 0.3, hold: 0.4 },
+      ],
+    }],
+    stagger: [ // he finds that he has been moved, and it delights him
+      { from: 0, to: 24, does: [{ bones: TRUNK, turn: [-9, 0, 0], side: 'own', to: 0.96, hold: 0.45 }, { bones: HEAD, turn: [-11, 0, 0], side: 'own', from: 0.06, hold: 0.45 }, { bones: ARM_L, turn: [0, 0, 16], side: 'own', hold: 0.4 }] },
+      { from: 14, to: 34, does: [{ bones: HEAD, turn: [5, 0, 10], side: 'own', hold: 0.35 }, { bones: TRUNK, turn: [6, 0, 0], side: 'own', from: 0.05, to: 0.95, hold: 0.3 }] },
+    ],
+    death: [{ // "Every ending is a door, little sleeper": he bows you through it, his instrument held wide
+      from: 24, to: 74,
+      does: [
+        { bones: TRUNK, turn: [14, 0, 0], side: 'own', from: 0.04, hold: 0.5 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0, -0.025, -0.045], side: 'own', hold: 0.5 },
+        { bones: ARM_R, turn: [10, 0, -26], side: 'own', from: 0.08, hold: 0.45 },
+        { bones: HEAD, turn: [-6, 0, 6], side: 'own', from: 0.12, hold: 0.45 },
+      ],
+    }],
+    summon: [{ // the hand is held out to them higher, and he has his face from it: he knows who comes
+      from: 6, to: 70,
+      does: [
+        { bones: ARM_L, turn: [-10, 0, 26], side: 'own', from: 0.02, to: 0.95, hold: 0.5 },
+        { bones: FORE_L, turn: [-16, 0, 0], side: 'own', from: 0.06, hold: 0.5 },
+        { bones: HEAD, turn: [2, -14, 0], side: 'own', from: 0.12, to: 0.96, hold: 0.5 },
+        { bones: ARM_R, turn: [16, 0, 0], side: 'own', from: 0.1, hold: 0.45 },
+      ],
+    }],
+    nyar_glare: [
+      { from: 2, to: 33, does: [{ bones: HEAD, turn: [-6, -26, 0], side: 'own', hold: 0.5 }, { bones: TRUNK, turn: [-2, -8, 0], side: 'own', from: 0.04, hold: 0.45 }] }, // something else amuses him
+      { from: 48, to: 81, does: [{ bones: HEAD, turn: [0, 0, 13], side: 'own', hold: 0.4 }, { bones: ARM_R, turn: [-12, 0, -6], side: 'own', from: 0.05, hold: 0.35 }] },
+    ],
+    nyar_sparks: [{ // you are to see where they go
+      from: 40, to: 86,
+      does: [...PRAY(0, 1, 0.45), { bones: HEAD, turn: [6, 14, 0], side: 'own', from: 0.06, hold: 0.4 }, { bones: TRUNK, turn: [2, 8, 0], side: 'own', hold: 0.45 }],
+    }],
+    nyar_instruments: [{ from: 44, to: 77, does: [{ bones: HEAD, turn: [0, 0, 12], side: 'own', hold: 0.4 }, ...PRAY(0.04, 1, 0.35)] }],
+    nyar_fan: [{ from: 4, to: 40, does: [{ bones: TRUNK, turn: [0, -10, -4], side: 'own', hold: 0.5 }, { bones: HEAD, turn: [0, 6, 0], side: 'own', from: 0.05, hold: 0.45 }, { bones: ARM_L, turn: [8, 0, 10], side: 'own', from: 0.08, hold: 0.45 }] }],
+    nyar_fan_2: [{ from: 24, to: 59, does: [{ bones: TRUNK, turn: [3, -9, 0], side: 'own', hold: 0.4 }, { bones: HEAD, turn: [4, 6, 11], side: 'own', from: 0.08, hold: 0.4 }, { bones: ARM_R, turn: [14, 0, -10], side: 'own', from: 0.04, hold: 0.4 }] }],
+    nyar_eye: [{ // what he holds is put behind him, and his hand is at his breast: there is only you
+      from: 8, to: 84,
+      does: [
+        { bones: ARM_R, turn: [22, 0, -10], side: 'own', hold: 0.55 },
+        { bones: ARM_L, turn: [-10, 0, -4], side: 'own', from: 0.05, hold: 0.5 },
+        { bones: FORE_L, turn: [-30, -40, 0], side: 'own', from: 0.08, hold: 0.5 },
+      ],
+    }],
+    nyar_screen: [{ // the one arm rises as the other sinks, after the light
+      from: 44, to: 104,
+      does: [
+        { bones: ARM_L, turn: [0, 0, 13], side: 'own', beats: 1 },
+        { bones: ARM_R, turn: [0, 0, 13], side: 'own', beats: 1, from: 0.05 },
+        { bones: HEAD, turn: [0, -12, 0], side: 'own', beats: 1, from: 0.08 },
+      ],
+    }],
   },
+  hurt: hurt(LOW),
+  later: [{ from: 1, hurt: hurt(HIGH) }], // (from the pictures on his hand waits by his face)
   habits: [ // He stands as he stands. But as he walks he lectures: the empty hand turns out to show you; he looks into what he carries; and he inclines his crown to the one side, to people who are not there.
-    { every: [3, 6], over: 2.4, does: [...PRAY(0, 1)] },
+    { every: [3, 6], over: 2.4, until: 1, does: PRAY(0, 1) },
+    { every: [3, 6], over: 2.4, from: 1, does: PRAY(0, 1, 0.4, true) },
     { every: [5, 9], over: 2.6, does: LOOKS_IN(0, 1) },
     { every: [6, 11], over: 2.4, does: [{ bones: HEAD, turn: [7, 26, 0], hold: 0.4 }, { bones: TRUNK, turn: [2, 6, 0], from: 0.03, hold: 0.4 }] },
   ],

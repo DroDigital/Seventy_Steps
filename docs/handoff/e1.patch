@@ -54,13 +54,19 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..4cc719db 100644
+index f2bf0b13..7cb64803 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -336,6 +336,16 @@ export const LIES = {
+@@ -336,6 +336,22 @@ export const LIES = {
    eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
  } as const;
  
++/** One that comes up out of the ground, or goes down into it (render/models/life/buried.ts). */
++export const BURIED = {
++  out: 0.5, // of how thick a part of its back is: with its joint so high over the ground it is out of it
++  least: 0.02, // of the height: what lies nearer the ground than this at rest is of the ground, and is not held by it
++} as const;
++
 +/** What it holds up off the ground (`Motion.upheld`: render/models/life/upheld.ts). */
 +export const UPHELD = {
 +  eases: 0.04, // of the height: how far over where it is stopped it begins to be borne up, and how far under that it is so altogether
@@ -100,11 +106,88 @@ index 66ab9877..88b21b95 100644
    /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
    strewn?: RegExp;
    /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
+diff --git a/src/render/models/life/buried.ts b/src/render/models/life/buried.ts
+new file mode 100644
+index 00000000..0366cac8
+--- /dev/null
++++ b/src/render/models/life/buried.ts
+@@ -0,0 +1,63 @@
++/**
++ * What of a body is in the ground (docs/BOSS_MOTION.md; 2026-12-31). Some come up out of it, or go down into it, with all they have: the
++ * Colossus lies under the sand with nothing but its paws out, and Cthulhu sinks to his brow. What the ground is about cannot turn in it. So
++ * whatever the life lays over the clip along its back (a look, a lean, a breath, what swings on after it) is laid as far as that bone is out:
++ * nothing while its joint is under, all of it once the ground is down to half of what flesh is about it. What it has above the sand is free,
++ * and is turned on what lies below. One that stands in the ground by its nature is not held by it. Pure numbers, no Three.js.
++ */
++
++import { BURIED } from '../../../data/motion/motionTuning';
++import type { CreatureModel } from '../modelFormat';
++import { smooth } from './drift';
++import type { Rig } from './rig';
++import type { Lay, Stand } from './stand';
++
++export interface Buried {
++  out: Float32Array; // how far each bone is out of the ground, 0 to 1: always 1 off its back
++  /** Looks how the body lies in `clip`. */
++  see(clip: Stand): void;
++  /** Takes from `lay` and from the `move` of its hips what the ground does not let them do. */
++  holds(lay: Lay, move: Float32Array): void;
++}
++
++const MOSTLY = 100; // of 255: skin that hangs by so much on a bone is that bone's
++
++/** How thick each of `model`'s `bones` is: how far from its joint the middling of its own skin lies, or, of one with next to none, half the way to the joint that bears it. */
++function girthsOf(model: CreatureModel, bones: readonly number[]): number[] {
++  const skin = model.lods.at(-1);
++  if (!skin) return bones.map(() => 0);
++  return bones.map((b) => {
++    const { at, parent } = model.bones[b];
++    const from = model.bones[Math.max(0, parent)].at;
++    const far: number[] = [0.5 * Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2])];
++    for (let v = 0; v < skin.verts; v++) if ([0, 1, 2, 3].some((k) => skin.bones[v * 4 + k] === b && skin.weights[v * 4 + k] > MOSTLY)) far.push(Math.hypot(skin.pos[v * 3] - at[0], skin.pos[v * 3 + 1] - at[1], skin.pos[v * 3 + 2] - at[2]));
++    return far.sort((x, y) => x - y)[far.length >> 1];
++  });
++}
++
++export function createBuried(model: CreatureModel, rig: Rig): Buried {
++  const back = [...new Set([rig.hips, ...rig.trunk, ...(rig.hung ?? []), ...rig.crown])].filter((b) => b >= 0);
++  const girths = girthsOf(model, back);
++  const held = back.flatMap((bone, k) => { // each bone of it, and how high its joint is when it is out
++    const out = BURIED.out * Math.min(girths[k], model.bones[bone].at[1]);
++    return out > BURIED.least * model.height ? [{ bone, out }] : [];
++  });
++  const out = new Float32Array(model.bones.length).fill(1);
++  let any = false;
++  return {
++    out,
++    see({ p }) {
++      any = false;
++      for (const { bone, out: high } of held) {
++        const y = p[bone * 3 + 1];
++        out[bone] = y >= high ? 1 : smooth(Math.max(0, y) / high);
++        any ||= y < high;
++      }
++    },
++    holds(lay, move) {
++      if (!any) return;
++      for (const { bone } of held) for (let c = 0; c < 3; c++) lay.turn[bone * 3 + c] *= out[bone];
++      if (rig.hips >= 0) for (let c = 0; c < 3; c++) move[c] *= out[rig.hips];
++    },
++  };
++}
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..17b5e926 100644
+index 7c60fc97..62c94272 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
-@@ -61,6 +61,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
+@@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
+ import { soleOf } from '../skinSole';
+ import { createAir, type Airing } from './air';
+ import { createBelly } from './belly';
++import { createBuried } from './buried';
+ import { boundsFrom, createBound, framesAt, layBound, leapOf, sitsUp, stepBound } from './bound';
+ import { createCarriage, layCarriage } from './carriage';
+ import { createCasting, layCast, layCoil } from './cast';
+@@ -61,6 +62,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
  import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
  import { surgeOf, turnSurge } from './surge';
  import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
@@ -112,15 +195,50 @@ index 7c60fc97..17b5e926 100644
  import { layWaves, wavesOf, type Wave } from './wave';
  import { wheelAt, wheelsFrom, type Wheel } from './wheel';
  import { shortOf } from './withdraw';
-@@ -207,6 +208,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -207,6 +209,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
    const slip = createSlip(rig);
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
++  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
-@@ -569,6 +571,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -376,6 +380,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
+       setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
+       solveStand(model, pose, clipStand);
++      buried.see(clipStand);
+       if (fresh) {
+         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
+         manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
+@@ -476,7 +481,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
+       layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
+       const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
+-      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able, about, root);
++      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, root); // (it finds them as it comes up, and not before)
+       let heave = 0;
+       if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
+       if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
+@@ -489,6 +494,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       }
+       layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
+       layPosture(posture, rig, lay, manner.plumb, passing, dt);
++      buried.holds(lay, posture.move);
+       setDown?.clear(lay, posture.move, clipStand, rig);
+       layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
+       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
+@@ -539,7 +545,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+           follow(made, model, pose, stand, i);
+           continue;
+         }
+-        swingOn(manner.softs, stand, i, lay, gone, dt, swing, height / PACE.man);
++        swingOn(manner.softs, stand, i, lay, gone, dt, swing * buried.out[i], height / PACE.man);
+         if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
+         const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
+         layOn(model, pose, stand, i, lay);
+@@ -569,6 +575,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike); // (in the skin as it lies now, its foot and all)
        bears?.(pose, stand);
        keepSwing(manner.softs, stand);
@@ -302,6 +420,85 @@ index 00000000..46853769
 +  q[r + 2] = z;
 +  q[r + 3] = w;
 +}
+diff --git a/tests/bossBuried.test.ts b/tests/bossBuried.test.ts
+new file mode 100644
+index 00000000..874b970f
+--- /dev/null
++++ b/tests/bossBuried.test.ts
+@@ -0,0 +1,73 @@
++/**
++ * What lies in the ground cannot turn there (docs/BOSS_MOTION.md; 2026-12-31). The Colossus comes up out of the sand paws first, Cthulhu
++ * and Bokrug out of the sea, and Great Cthulhu falls back under it: and all that while each looked round after whoever it was to fight, its
++ * mane coming through the sand with it. So each is played twice, with him to its left and to its right.
++ */
++
++import { describe, expect, it } from 'vitest';
++import type { CreatureModel, ModelClip } from '../src/render/models/modelFormat';
++import { createPose, sampleClip } from '../src/render/models/modelPose';
++import { createStand, solveStand } from '../src/render/models/life/stand';
++import { ADVERSARIES, living, loadedOf, type Living, type Tick } from './lifeRig';
++
++const TALL = 0.05; // of the height: what lies nearer the ground than this at rest is not in it, but of it
++const DEEP = 0.02; // of the height: how far a joint is under before it is said to be in the ground
++const COMES = 70; // ticks it takes over the change from standing, that is no lying in the ground yet
++
++/** The bones of its back, from the hips to the head, that stand over the ground. */
++const backOf = ({ model, rig }: Living): number[] =>
++  [...new Set([rig.hips, ...rig.trunk, ...rig.crown])].filter((b) => b >= 0 && model.bones[b]!.at[1] > TALL * model.height);
++
++/** Whether `clip` has any of `back` in the ground for a third of a second or more. */
++function sinks(model: CreatureModel, clip: ModelClip, back: readonly number[]): boolean {
++  const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
++  let under = 0;
++  for (let f = 0; f <= clip.frames; f += 4) {
++    sampleClip(clip, f, pose);
++    solveStand(model, pose, stand);
++    if (back.some((b) => stand.p[b * 3 + 1]! < 0)) under += 4;
++  }
++  return under > 20;
++}
++
++const apart = (a: Float32Array, b: Float32Array, bone: number): number => {
++  const o = bone * 4;
++  return (360 / Math.PI) * Math.acos(Math.min(1, Math.abs(a[o]! * b[o]! + a[o + 1]! * b[o + 1]! + a[o + 2]! * b[o + 2]! + a[o + 3]! * b[o + 3]!)));
++};
++
++const FOUND = ADVERSARIES.flatMap((id) => {
++  const l = living(id);
++  const back = backOf(l);
++  if (!l.model.lods.length) return []; // (a vapour goes through the floor as it likes)
++  return back.length ? ['arrive', 'phase'].filter((name) => l.model.clips.has(name) && sinks(loadedOf(id), l.model.clips.get(name)!, back)).map((name) => [id, name] as const) : [];
++});
++
++describe('a great adversary that comes up out of the ground', () => {
++  it('is one of several', () => {
++    expect(FOUND.map(([id]) => id)).toEqual(expect.arrayContaining(['bokrug', 'colossus_pyramids', 'cthulhu']));
++  });
++
++  it.each(FOUND)('%s, in %s, does not look round with what is under it, and does with what is out', (id, name) => {
++    const [left, right] = [1, -1].map((side): Tick[] => {
++      const l = living(id);
++      l.play(1);
++      l.player.act(name, 1 + 1 / 60);
++      const h = l.model.height;
++      return l.play(l.model.clips.get(name)!.frames - 20, () => ({ quarry: { left: side * h, up: 1.45, ahead: h } }));
++    });
++    const l = living(id);
++    const back = backOf(l);
++    let [most, where, free] = [0, '', 0];
++    left!.forEach((tick, k) => {
++      if (k < COMES) return;
++      for (const b of back) {
++        const off = apart(tick.q, right![k]!.q, b);
++        if (Math.max(tick.p[b * 3 + 1]!, right![k]!.p[b * 3 + 1]!) < -DEEP * l.model.height) {
++          if (off > most) [most, where] = [off, `${l.model.bones[b]!.name}@${k}`];
++        } else if (b === l.rig.head) free = Math.max(free, off);
++      }
++    });
++    expect(most, `turned under the ground: ${where}`).toBeLessThan(1);
++    if (l.rig.head >= 0 && l.motion.gaze) expect(free, 'it never looked up').toBeGreaterThan(5);
++  });
++});
 diff --git a/tests/bossUpheld.test.ts b/tests/bossUpheld.test.ts
 new file mode 100644
 index 00000000..c2d30d85

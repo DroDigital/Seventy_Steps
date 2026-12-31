@@ -1,3 +1,56 @@
+diff --git a/src/data/motion/bosses/nyarlathotep_eldritch.ts b/src/data/motion/bosses/nyarlathotep_eldritch.ts
+index a30dee73..3fe1657a 100644
+--- a/src/data/motion/bosses/nyarlathotep_eldritch.ts
++++ b/src/data/motion/bosses/nyarlathotep_eldritch.ts
+@@ -12,6 +12,7 @@ export const MOTION: Motion = {
+   rig: { hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: many('palm#', 'up_#', 'hand_#', [4, 5, 8, 9], odd, 'fore_#'), limbs: /^(up|fore|hand)_[012367]$/ },
+   steps: { turn: { hips: 0.25, chest: 0.08, feet: 0.45 }, stride: [0.72, 1.32], lift: 0.09 },
+   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
++  scuttles: /^creep_\d+$/, // (the small hands along that hem)
+   carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
+   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
+   gaze: { chest: 0.14, yaw: 46, up: 20, down: 44, hz: 0.85 },
+diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
+index f2bf0b13..e206778d 100644
+--- a/src/data/motion/motionTuning.ts
++++ b/src/data/motion/motionTuning.ts
+@@ -336,6 +336,23 @@ export const LIES = {
+   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
+ } as const;
+ 
++/** Small hands that go along on the ground of themselves (`Motion.scuttles`: render/models/life/scuttle.ts). Seconds are a man's, lengths shares of the height. */
++export const SCUTTLE = {
++  reach: 0.09, // how far behind its place under the body one may be left before it is taken up, and how far ahead of that it is laid...
++  turns: 24, // ...and, degrees, how far round
++  early: 0.4, // of these, by how much more it may lie ahead of it
++  late: 1.4, // and at so many times as much it goes, whatever those beside it do
++  stays: 0.4, // for how long one is laid ahead at the most, however slowly the body goes
++  over: 0.13, // how long a step of one takes, at leisure...
++  quick: 0.065, // ...and at the quickest
++  lift: 0.03, // how high it is taken
++  still: 0.03, // a body that goes no faster than this a second stands
++  wanders: 0.22, // of its reach: how far from where its clip has it one may lie as the body stands...
++  rests: 1.6, // ...for about so many seconds
++  most: 2, // and so many go at once then
++  evens: 0.05, // over how long the body's pace is told
++} as const;
++
+ /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
+ export const DRAGS = {
+   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie
+diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
+index 66ab9877..a9af93c2 100644
+--- a/src/data/motion/motionTypes.ts
++++ b/src/data/motion/motionTypes.ts
+@@ -454,6 +454,8 @@ export interface Motion {
+   belly?: MotionBelly;
+   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
+   strewn?: RegExp;
++  /** Small hands on the ground that hang on no arm of it, each by the bone all of it goes with: one that lies there stays there, and goes on in quick steps of its own (render/models/life/scuttle.ts). */
++  scuttles?: RegExp;
+   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
+   place?: MotionPlace;
+   /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
 diff --git a/src/render/models/drapeLegs.ts b/src/render/models/drapeLegs.ts
 index 922f444b..db00025b 100644
 --- a/src/render/models/drapeLegs.ts
@@ -96,8 +149,194 @@ index 922f444b..db00025b 100644
 +  const end = lower ? mean(F[f + 3], F[m + 3]) : mean(F[f], F[m]);
    return top + (end - top) * HELD_AT[h % HELD_AT.length];
  }
+diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
+index 7c60fc97..f5d592ef 100644
+--- a/src/render/models/life/modelLife.ts
++++ b/src/render/models/life/modelLife.ts
+@@ -51,6 +51,7 @@ import { createPlace, type InPlace } from './place';
+ import { clearPosture, createPosture, layPosture } from './posture';
+ import { keepShape, layRiders, ridersOf } from './ride';
+ import { rigOf, underneath } from './rig';
++import { createScuttle } from './scuttle';
+ import { createSerpent } from './serpent';
+ import { createStrewn } from './strewn';
+ import { createSetDown } from './setDown';
+@@ -202,6 +203,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+   const scale = size / model.height;
+   const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
+   const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
++  const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
+   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
+   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
+   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
+@@ -566,6 +568,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+         const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
+         strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
+       }
++      scuttle?.lay(pose, clipStand, stand, { went: gone, dt, fresh, dies: now.dying, amount: now.aloft ? 0 : 1 });
+       if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike); // (in the skin as it lies now, its foot and all)
+       bears?.(pose, stand);
+       keepSwing(manner.softs, stand);
+diff --git a/src/render/models/life/scuttle.ts b/src/render/models/life/scuttle.ts
+new file mode 100644
+index 00000000..df12e755
+--- /dev/null
++++ b/src/render/models/life/scuttle.ts
+@@ -0,0 +1,152 @@
++/**
++ * Small hands that go along on the ground of themselves (docs/BOSS_MOTION.md; the author, 2026-12-28: "make sure the bosses feet/grounding
++ * never slides even when it turns on the spot"). Under the hem of the Crawling Chaos a dozen of them lie, that hang on no arm: his clips
++ * have each of them pat about its place, and that place was carried over the floor with him, so that they slid on it like coasters. A
++ * hand that lies on the ground stays where it was laid now. When the body has gone on, or come round, further than it lies from its place
++ * under the hem, it is taken up, knuckles first, and put down ahead by as much: no two that lie side by side at once, as a crab goes. And
++ * where the body does nothing but stand, each follows what little its clip has it wander in steps of its own. Pure numbers, no Three.js;
++ * nothing is allocated a frame.
++ */
++
++import { SCUTTLE } from '../../../data/motion/motionTuning';
++import type { CreatureModel } from '../modelFormat';
++import type { Pose } from '../modelPose';
++import { near, smooth } from './drift';
++import { wrap, type Went } from './pace';
++import { underneath } from './rig';
++import { product, putBone, solveBone, turnedBy, type Stand } from './stand';
++
++/** One of them. */
++interface Hand {
++  bone: number;
++  digits: readonly number[]; // what goes with it, in the order it is solved in
++  tips: readonly { bone: number; end: readonly [number, number, number]; low: number }[]; // where the skin of it and of each of those comes furthest from its joint, and how high over the ground that lies
++  long: number; // how far that is from its own joint at the most, metres
++  out: readonly [left: number, ahead: number]; // which way it points, at rest
++  at: [x: number, z: number, yaw: number]; // where it lies, by the way the body faces, and how far it lies turned from how its clip has it
++  from: [x: number, z: number, yaw: number]; // where it was taken up
++  step: number; // how far through a step it is, 0 to 1; less than nought: it lies
++  over: number; // the seconds that takes
++  high: number; // how high it is taken, metres
++  waits: number; // seconds until it goes after its clip again, at rest
++}
++
++export interface Scuttle {
++  /** `whole`: it is about something its whole body goes into; `dies`: it falls dead, and takes no more steps; `amount`: none of this, up in the air. */
++  lay(pose: Pose, clip: Stand, stand: Stand, on: { went: Went; dt: number; fresh: boolean; dies: boolean; amount: number }): void;
++}
++
++/** Where the skin of bone `b` comes furthest from its joint, from there; and how high over the ground that is. */
++function tipOf({ bones, lods: [skin] }: CreatureModel, b: number): Hand['tips'][number] {
++  const { at } = bones[b];
++  let [far, end, low]: [number, [number, number, number], number] = [0, [0, 0, 0], at[1]];
++  for (let v = 0; v < skin.verts; v++) for (let k = 0; k < 4; k++) {
++    if (skin.bones[v * 4 + k] !== b || skin.weights[v * 4 + k] < 128) continue;
++    const off = at.map((c, a) => skin.pos[v * 3 + a] - c) as [number, number, number];
++    const long = Math.hypot(...off);
++    if (long > far) [far, end, low] = [long, off, Math.max(0, skin.pos[v * 3 + 1])];
++  }
++  return { bone: b, end, low };
++}
++
++/** The hands `which` names in `model`; `root`: the time its size takes, against a man's. */
++export function createScuttle(model: CreatureModel, which: RegExp, root: number): Scuttle | null {
++  const { bones, height } = model;
++  const hands = bones.flatMap((b, bone): Hand[] => {
++    if (!which.test(b.name)) return [];
++    const digits = underneath(model, bone);
++    const tip = digits.length ? [0, 2].map((c) => digits.reduce((sum, i) => sum + bones[i].at[c], 0) / digits.length - b.at[c]) : [b.at[0], b.at[2]];
++    const wide = Math.hypot(tip[0], tip[1]) || 1;
++    const tips = [bone, ...digits].map((i) => tipOf(model, i));
++    const long = Math.max(...tips.map(({ bone: i, end }) => Math.hypot(...end.map((c, a) => c + bones[i].at[a] - b.at[a]))));
++    return [{ bone, digits, tips, long, out: [tip[0] / wide, tip[1] / wide], at: [0, 0, 0], from: [0, 0, 0], step: -1, over: 1, high: 0, waits: 0 }];
++  });
++  if (!hands.length) return null;
++  const ring = hands.map((_, i) => i).sort((a, b) => Math.atan2(bones[hands[a].bone].at[0], bones[hands[a].bone].at[2]) - Math.atan2(bones[hands[b].bone].at[0], bones[hands[b].bone].at[2])); // as they lie round it
++  const beside = hands.map((_, i) => [1, ring.length - 1].map((by) => hands[ring[(ring.indexOf(i) + by) % ring.length]]));
++  const [reach, turns, lift] = [SCUTTLE.reach * height, SCUTTLE.turns * (Math.PI / 180), SCUTTLE.lift * height];
++  const [Q, V] = [new Float32Array(4), new Float32Array(3)];
++  const pace = [0, 0, 0]; // how fast the body goes: to its left, ahead, round
++  let live = false;
++
++  return {
++    lay(pose, clip, stand, { went, dt, fresh, dies, amount }) {
++      if (fresh || amount < 1e-3) live = false;
++      const [c, s] = [Math.cos(went.yaw), Math.sin(went.yaw)];
++      if (dt > 0) [went.left, went.ahead, went.yaw].forEach((by, k) => (pace[k] += (by / dt - pace[k]) * (live ? near(SCUTTLE.evens, dt) : 1)));
++      const [left, ahead, spin] = pace;
++      let up = 0;
++      for (const hand of hands) if (hand.step >= 0) up++;
++      for (let i = 0; i < hands.length; i++) {
++        const hand = hands[i];
++        const { bone, digits, tips, at, from } = hand;
++        const o = bone * 3;
++        const [hx, hz] = [clip.p[o], clip.p[o + 2]]; // (its place under the hem, as its clip has that)
++        if (!live) {
++          [at[0], at[1], at[2], hand.step, hand.waits] = [hx, hz, 0, -1, SCUTTLE.rests * ((i * 0.618) % 1)];
++        } else for (const p of hand.step >= 0 ? [at, from] : [at]) { // where it was, now that the body has gone on and come round
++          const [x, z] = p;
++          p[0] = x * c - z * s - went.left;
++          p[1] = x * s + z * c - went.ahead;
++          p[2] = wrap(p[2] - went.yaw);
++        }
++        const [vx, vz] = [left + spin * hz, ahead - spin * hx]; // how fast the ground goes by under its place
++        const fast = Math.hypot(vx, vz);
++        const stays = Math.min(SCUTTLE.stays * root, reach / Math.max(1e-3, fast), turns / Math.max(1e-3, Math.abs(spin))); // (and for how long it may lie, set down as far ahead as it is left behind)
++        const [offX, offZ] = [at[0] - hx, at[1] - hz];
++        const early = offX * vx + offZ * vz > 0 ? SCUTTLE.early : 0; // (laid ahead of its place it waits for that to come up to it)
++        const wrung = at[2] * spin > 0 ? SCUTTLE.early : 0;
++        const off = Math.max(Math.hypot(offX, offZ) / reach - early, Math.abs(at[2]) / turns - wrung);
++        if (hand.step < 0 && live && !dies) {
++          hand.waits -= dt;
++          const goes = fast > SCUTTLE.still * height || Math.abs(spin) > 0.2;
++          const waits = beside[i].some((h) => h.step >= 0);
++          if (off > SCUTTLE.late || (off > 1 && !waits) || (!goes && off > SCUTTLE.wanders && hand.waits < 0 && !waits && up < SCUTTLE.most)) {
++            [hand.step, hand.waits] = [0, SCUTTLE.rests * (0.5 + ((i * 0.618) % 1))];
++            [from[0], from[1], from[2]] = at;
++            hand.over = Math.min(SCUTTLE.over * root, Math.max(SCUTTLE.quick * root, 2 * stays));
++            hand.high = lift * Math.min(1, 0.45 + 0.55 * off);
++            up++;
++          }
++        }
++        let [high, hangs] = [0, 0];
++        if (hand.step >= 0) {
++          hand.step += dt / hand.over;
++          const u = Math.min(1, hand.step);
++          const due = (1 - u) * hand.over + stays; // it is laid as far ahead of its place as that will have come to be behind it
++          const w = smooth(u);
++          const [tx, tz, ty] = [hx + vx * due, hz + vz * due, spin * due];
++          [at[0], at[1], at[2]] = [from[0] + (tx - from[0]) * w, from[1] + (tz - from[1]) * w, from[2] + wrap(ty - from[2]) * w];
++          high = hand.high * Math.sqrt(4 * u * (1 - u)); // (up at once, and at once down)
++          hangs = Math.sin(2 * Math.PI * u) * Math.asin(Math.min(1, high / hand.long)); // its fingers hang to the ground as it is taken up, and are held up from it as it comes down
++          if (hand.step >= 1) hand.step = -1;
++        }
++        // and so it is drawn: no higher than it lies but in its steps, for its clip's pats are at places it has never been
++        solveBone(model, pose, stand, bone);
++        const lies = Math.min(clip.p[o + 1], bones[bone].at[1]);
++        stand.p[o] += (at[0] - stand.p[o]) * amount;
++        stand.p[o + 1] += (lies + high - stand.p[o + 1]) * amount;
++        stand.p[o + 2] += (at[1] - stand.p[o + 2]) * amount;
++        const r = bone * 4;
++        const [hy, hw] = [Math.sin((at[2] * amount) / 2), Math.cos((at[2] * amount) / 2)];
++        product(Q, 0, 0, hy, 0, hw, stand.q[r], stand.q[r + 1], stand.q[r + 2], stand.q[r + 3]);
++        const by = (hangs * amount) / 2;
++        const [ax, az] = [hand.out[1] * Math.cos(at[2]) - hand.out[0] * Math.sin(at[2]), -hand.out[0] * Math.cos(at[2]) - hand.out[1] * Math.sin(at[2])]; // across it
++        product(stand.q, r, ax * Math.sin(by), 0, az * Math.sin(by), Math.cos(by), Q[0], Q[1], Q[2], Q[3]);
++        putBone(model, pose, stand, bone);
++        for (const d of digits) solveBone(model, pose, stand, d);
++        // (nor do the fingers it drums with go down into the ground: it is pushed up off that by them)
++        let short = 0;
++        for (const { bone: t, end, low } of tips) {
++          turnedBy(stand.q, t * 4, end, V);
++          short = Math.max(short, Math.min(low, low + clip.p[o + 1] - bones[bone].at[1]) - stand.p[t * 3 + 1] - V[1]);
++        }
++        if (short < 1e-4) continue;
++        stand.p[o + 1] += short * amount;
++        putBone(model, pose, stand, bone);
++        for (const d of digits) solveBone(model, pose, stand, d);
++      }
++      live = amount >= 1e-3;
++    },
++  };
++}
 diff --git a/src/render/models/modelDrape.ts b/src/render/models/modelDrape.ts
-index 604ebff6..bdc6ef96 100644
+index 604ebff6..abd6faba 100644
 --- a/src/render/models/modelDrape.ts
 +++ b/src/render/models/modelDrape.ts
 @@ -4,7 +4,7 @@
@@ -206,7 +445,7 @@ index 604ebff6..bdc6ef96 100644
    offFeet(d, set, n, base, st);
    for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
      const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
-@@ -355,16 +359,16 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
+@@ -355,23 +359,23 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
  const LINE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
  const SIDES = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
  
@@ -229,6 +468,14 @@ index 604ebff6..bdc6ef96 100644
    }
    const fx = LINE[3], fy = LINE[4], fz = LINE[5], hx = LINE[6], hy = LINE[7], hz = LINE[8];
    const ox = HOMES.out[q * 3], oy = HOMES.out[q * 3 + 1], oz = HOMES.out[q * 3 + 2], reach = HOMES.reach[q];
+   let moved = false;
+   const legs = set.legs.length;
+   const HELD = HELD_AT.length;
+-  for (let h = 0; h < HELD * 2; h++) {
++  for (let h = 0; h < (q & 1 ? HELD + 1 : HELD * 2); h++) { // (one between those only as far down as a knee: which side of the shins the hem hangs on is the others' to say)
+     const s = HELD_AT[h % HELD];
+     const top = h < HELD ? 0 : 3;
+     const most = DRAPE.push * LEN[c * 2 + (top ? 1 : 0)];
 @@ -412,8 +416,24 @@ function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState,
      }
    }

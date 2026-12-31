@@ -92,7 +92,7 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
       { bones: HEAD, turn: [9, 4, -9], from: 0.12, to: 0.92, hold: 0.5 },
     ],
   },
-  { // "very man-like hands": it is snatched up out of reach, over his shoulder, and he swings round from who struck it
+  { // "very man-like hands": it is snatched up out of reach, as high as his face, and he swings round from who struck it
     at: /^hand[LR]$/, over: 1.3,
     does: [
       { bones: ARM, turn: [-14, 0, 32], from: 0.02, to: 0.8, hold: 0.35 },
@@ -142,7 +142,7 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
 
 export const MOTION: Motion = {
   ...MAN,
-  lies: /^feeler/,
+  lies: /^(feeler|lesser)\d/,
   trails: { bones: /^$/ }, // (but none of them is held by it: they hang, and come down to it only as he flings them)
   bends: [ // "protruded limply": they hang back as he goes, and do not stream from him as in a gale
     { bones: /^(feeler|lesser)\d[1-3]$/, most: 13 },
@@ -337,7 +337,7 @@ export const MOTION: Motion = {
       { bones: HIPS, turn: [0, 0, 0], move: [0, -0.04, -0.016], side: 'own', hold: 0.4 },
       { bones: HEAD, turn: [8, 0, -8], side: 'own', hold: 0.4 },
     ] }],
-    wilbur_feelers_2: [{ from: 34, to: 76, does: [ // the weight of them carries him round, and he has to shake himself back
+    wilbur_feelers_2: [{ from: 34, to: 70, does: [ // the weight of them carries him round, and he has to shake himself back
       { bones: HIPS, turn: [0, -7, -4], move: [-0.02, -0.03, 0], side: 'own', to: 0.7, hold: 0.25 },
       { bones: TRUNK, turn: [6, -7, 0], side: 'own', to: 0.75, hold: 0.25 },
       ...shakes(1.2, 2, { from: 0.25 }),
@@ -378,8 +378,8 @@ export const MOTION: Motion = {
         does: [
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.055, -0.035], from: 0.02, to: 0.92, hold: 0.45 },
           { bones: SPINE, turn: [11, 0, 0], along: true, from: 0.03, to: 0.9, hold: 0.45 },
-          { bones: ARM_L, turn: [-8, -14, -10], side: 'own', from: 0.05, to: 0.92, hold: 0.5 },
-          { bones: FORE_L, turn: [-52, -66, 0], side: 'own', from: 0.07, to: 0.92, hold: 0.5 },
+          { bones: ARM_L, turn: [-20, -4, 0], side: 'own', from: 0.05, to: 0.92, hold: 0.5 },
+          { bones: FORE_L, turn: [-40, -56, 0], side: 'own', from: 0.07, to: 0.92, hold: 0.5 },
           { bones: HIPS, turn: [0, 4, 3], beats: 4, from: 0.25 },
           { bones: SPINE, turn: [0, -5, 4], beats: 4, from: 0.28 },
           { bones: HEAD, turn: [-10, 0, 0], from: 0.5, hold: 0.3 },

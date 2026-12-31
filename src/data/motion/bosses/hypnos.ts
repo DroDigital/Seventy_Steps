@@ -337,11 +337,11 @@ export const MOTION: Motion = {
         { // both arms are up over it, and he goes down under them
           at: /^head$/, not: /^crown$/, over: 1.5,
           does: [
-            goes(-0.012, -0.055, -0.02, { to: 0.85, hold: 0.4 }),
-            { bones: TRUNK, turn: [9, 0, 4], to: 0.82, hold: 0.4 },
-            { bones: HEAD, turn: [6, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
-            { bones: ARM, turn: [-72, 0, 10], side: 'far', from: 0.04, to: 0.86, hold: 0.45 },
-            { bones: FORE, turn: [-6, 0, 0], side: 'far', from: 0.06, to: 0.86, hold: 0.45 },
+            goes(-0.012, -0.08, -0.03, { to: 0.85, hold: 0.4 }),
+            { bones: TRUNK, turn: [1, 0, 4], to: 0.82, hold: 0.4 },
+            { bones: HEAD, turn: [2, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
+            { bones: ARM, turn: [-46, 0, 12], side: 'far', from: 0.04, to: 0.8, hold: 0.45 }, // (no higher: over a bowed head it stood up by itself)
+            { bones: FORE, turn: [-10, 0, 0], side: 'far', from: 0.06, to: 0.8, hold: 0.45 },
           ],
         },
         { // he clutches at the flowers with both hands, and wrings his head from side to side in them
@@ -420,9 +420,9 @@ export const MOTION: Motion = {
           at: /^foot[LR]$/, over: 1.4,
           does: [
             goes(-0.05, 0.004, 0, { to: 0.88, hold: 0.4 }),
-            { bones: TRUNK, turn: [6, 6, -11], from: 0.02, to: 0.88, hold: 0.4 },
+            { bones: TRUNK, turn: [0, 6, -10], from: 0.02, to: 0.88, hold: 0.4 },
             { bones: HEAD, turn: [8, 5, 4], from: 0.06, to: 0.62, hold: 0.4 },
-            { bones: ARM, turn: [-6, 0, -38], side: 'far', from: 0.04, to: 0.86, hold: 0.35 },
+            { bones: ARM, turn: [4, 0, -34], side: 'far', from: 0.04, to: 0.86, hold: 0.35 },
           ],
         },
       ],

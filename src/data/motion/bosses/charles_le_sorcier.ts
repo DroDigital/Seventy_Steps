@@ -26,8 +26,8 @@ const OWN: readonly MotionWince[] = [
   { // both long hands are up before his face, the claws spread, and he glares out between them
     at: /^head$/, not: JAW, over: 1.35,
     does: [
-      { bones: ARM, turn: [-32, 0, -4], side: 'pair', to: 0.9, hold: 0.45 },
-      { bones: FORE, turn: [-92, -22, 0], side: 'pair', from: 0.04, to: 0.95, hold: 0.45 },
+      { bones: ARM, turn: [-24, 0, 0], side: 'pair', to: 0.9, hold: 0.45 },
+      { bones: FORE, turn: [-68, -20, 0], side: 'pair', from: 0.04, to: 0.95, hold: 0.45 },
       ...claws(-16, { side: 'pair', from: 0.1, to: 0.95, hold: 0.4 }),
       { bones: TRUNK, turn: [5, -5, 5], from: 0.03, to: 0.85, hold: 0.4 },
       { bones: HEAD, turn: [-9, 9, -8], from: 0.42, to: 1, hold: 0.35 },
@@ -58,8 +58,8 @@ const OWN: readonly MotionWince[] = [
     at: /^chest$/, over: 1.5,
     does: [
       { bones: COLLAR, turn: [0, -13, 8], side: 'pair', hold: 0.45 },
-      { bones: ARM, turn: [-8, 0, -22], side: 'far', hold: 0.45 },
-      { bones: FORE, turn: [-70, -44, 0], side: 'far', from: 0.04, hold: 0.45 },
+      { bones: ARM, turn: [-8, 0, 18], side: 'far', hold: 0.45 },
+      { bones: FORE, turn: [-58, 40, 0], side: 'far', from: 0.04, hold: 0.45 },
       { bones: TRUNK, turn: [11, 0, 0], along: true, from: 0.03, hold: 0.45 },
       { bones: TRUNK, turn: [0, -13, 0], from: 0.05, hold: 0.45 },
       { bones: HEAD, turn: [4, 0, 0], along: true, from: 0.06, hold: 0.45 },
@@ -98,8 +98,8 @@ const OWN: readonly MotionWince[] = [
   { // "long, claw-like, and gnarled": it is held up before his eyes, the fingers shaking, to see what is left of it
     at: /^hand[LR]$/, over: 1.6,
     does: [
-      { bones: ARM, turn: [-40, 0, 5], from: 0.03, to: 0.92, hold: 0.45 },
-      { bones: FORE, turn: [-84, -14, 0], from: 0.05, to: 0.94, hold: 0.5 },
+      { bones: ARM, turn: [-46, 0, 5], from: 0.03, to: 0.92, hold: 0.45 },
+      { bones: FORE, turn: [-38, -10, 0], from: 0.05, to: 0.94, hold: 0.5 },
       { bones: HAND, turn: [15, 0, 9], beats: 5, from: 0.16, to: 0.9 },
       ...claws(20, { from: 0.2, to: 0.96, hold: 0.4 }),
       { bones: TRUNK, turn: [-4, 6, 0], to: 0.9, hold: 0.4 },
@@ -338,6 +338,8 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, 0.022], side: 'own', from: 0.08, to: 0.95, hold: 0.5 },
           { bones: HIPS, turn: [0, 0, 0], move: [0.007, 0, 0], side: 'own', beats: 1.5 },
           { bones: HEAD, turn: [0, 7, 13], side: 'own', beats: 1.5, from: 0.05 },
+          { bones: HEAD, turn: [-7, 0, 0], side: 'own', from: 0.1, to: 0.95, hold: 0.5 },
+          { bones: /^armR$/, turn: [-14, 0, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.55 }, // (it stays before his eyes as he bends to it)
           { bones: /^handR$/, turn: [0, 0, 26], side: 'own', beats: 2.5, from: 0.1, to: 0.9 },
           { bones: /^foreR$/, turn: [6, 6, 0], side: 'own', beats: 1.5, from: 0.05, to: 0.95 },
           { bones: /^armL$/, turn: [-20, 0, 6], side: 'own', from: 0.2, to: 0.9, hold: 0.5 },

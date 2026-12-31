@@ -1,7 +1,7 @@
 /**
  * "The blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin
  * monotonous piping of a daemoniac flute" (The Haunter of the Dark). He goes nowhere and looks at nothing. What is heaped on him lolls from side
- * to side to that piping like the head of a sleeper, in the time his court dances in (render/courtTime.ts), and is heaved up again before
+ * to side to that piping like the head of a sleeper, about in the time his court dances in (render/courtTime.ts), and is heaved up again before
  * it has slid off; and he "gnaws hungrily" in his sleep.
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
@@ -23,14 +23,23 @@ const BULK = 0.32; // of a loll, what the bulk under it goes over with it
 const lolls = ([x, y, z]: Turn, more: More = {}): readonly MotionStroke[] => [
   { side: 'own', ...more, bones: /^core$/, turn: [BULK * x, BULK * y, BULK * z] },
   ...(more.side === 'struck' ? (['struck', 'far'] as const) : ['own' as const]).map((side): MotionStroke => ({ ...more, side, bones: /^rope[0-6]_0$/, turn: [-BULK * x, -BULK * y, -BULK * z] })), // (all seven of them, whichever side he rolls to)
-  { side: 'own', ...more, bones: /^crown$/, turn: [x, y, z], from: (more.from ?? 0) + 0.04, to: (more.to ?? 1) + (more.beats ? 0.04 : 0) },
+  { side: 'own', ...more, bones: /^crown$/, turn: [x, y, z], from: (more.from ?? 0) + 0.04, to: (more.to ?? 1) + ((more.to ?? 0) >= 1 ? 0.04 : 0) }, // (as long as the rest of what goes round, `after`; any other is over with them)
 ];
 
+/** When a stroke is to be over so that the last of its bones, `joints` further on, is still in time with the rest: a clip that ends before that cuts it off with a jerk. What goes round with a loop (`after`) has no end. */
+const ends = ({ to = 1, late = 0 }: More, joints: number): number => (to > 1 ? to : Math.min(to, 1 - joints * late));
+
 /** The ropes that stand, a little at each joint, the ends of them last. */
-const ropes = (turn: Turn, more: More = {}): MotionStroke => ({ side: 'own', late: 0.02, ...more, bones: REARED, turn });
+const ropes = (turn: Turn, more: More = {}): MotionStroke => {
+  const all: More = { late: 0.02, ...more };
+  return { side: 'own', ...all, bones: REARED, turn, to: ends(all, 7) };
+};
 
 /** He is pressed flat and wide, and stands up high and narrow again. */
-const slops = (by: number, beats: number, more: More = {}): MotionStroke => ({ side: 'own', late: 0.03, ...more, bones: FLESH, turn: NONE, size: [by, -by, by], beats });
+const slops = (by: number, beats: number, more: More = {}): MotionStroke => {
+  const all: More = { late: 0.03, ...more };
+  return { side: 'own', ...all, bones: FLESH, turn: NONE, size: [by, -by, by], beats, to: ends(all, 2) };
+};
 
 /** He fills himself, or (less than nought) lets that go. */
 const fills = (by: number, more: More = {}): MotionStroke => ({ side: 'own', ...more, bones: FLESH, turn: NONE, size: [by, 0.8 * by, by] });
@@ -51,13 +60,16 @@ const gapes = (k: number, deg: number, more: More = {}): readonly MotionStroke[]
   ];
 };
 
+/** Of what goes round with a loop: so much later than the rest, and as long as that (one that ended with the round would jump there). */
+const after = (from: number, more: More = {}): More => ({ ...more, from, to: 1 + from });
+
 /** He lolls to the pipes: over to the one side and to the other so many times a round, his top sunk a little at the end of each way, and the ropes that stand flopped over after it. */
 const lulled = (beats: number, much: number): readonly MotionAdd[] => [{ from: 0, to: 480, round: true, does: [
-  ...lolls([0, 0, 13 * much], { beats }),
-  ...lolls([4 * much, 0, 0], { beats: 2 * beats, from: 0.03 }),
-  ...lolls([0, 6 * much, 0], { beats, from: 0.18 / beats }),
-  ropes([0, 0, 2.6 * much], { beats, from: 0.2 / beats, late: 0.03 / beats }),
-  ropes([1.4 * much, 0, 0], { beats: 2 * beats, from: 0.12 / beats, late: 0.02 / beats }),
+  ...lolls([0, 0, 13 * much], after(0, { beats })),
+  ...lolls([4 * much, 0, 0], after(0.03, { beats: 2 * beats })),
+  ...lolls([0, 6 * much, 0], after(0.18 / beats, { beats })),
+  ropes([0, 0, 2.6 * much], after(0.2 / beats, { beats, late: 0.03 / beats })),
+  ropes([1.4 * much, 0, 0], after(0.12 / beats, { beats: 2 * beats, late: 0.02 / beats })),
 ] }];
 
 /** "The thin monotonous piping": he sinks under the note as it swells, and is wrung up out of that as it runs out of him, over to `side`. */
@@ -72,6 +84,13 @@ const raying = (first: number, last: number, over: number, way: number, bucks: n
   { from: first - 10, to: last + 10, does: [...lolls([0, 14 * way, 0], { beats: -1 }), ...lolls([0, 0, 9 * way], { beats: 1 }), ...lolls([5, 0, 0], { beats: bucks })] },
   { from: last, to: over, does: [slops(0.12, 1.5, { to: 0.8 }), ...lolls([13, 0, -7 * way], { to: 0.8, hold: 0.2 }), ...lolls([-5, 0, 5 * way], { from: 0.55 })] },
 ];
+
+/** The mouth in front, where a clip has its jaw so far down that the dome behind it comes through its throat: the jaw is kept up, and it gapes by its lip. */
+const clears = (from: number, to: number, hold: number): MotionAdd => {
+  const a = (MOUTHS[1] * Math.PI) / 180;
+  const about = (by: number): Turn => [by * Math.cos(a), 0, -by * Math.sin(a)];
+  return { from, to, does: [{ bones: /^jaw_1$/, turn: about(-34), side: 'own', hold }, { bones: /^lip_1$/, turn: about(-10), side: 'own', hold }] };
+};
 
 /** He rolls all the way round on himself: ahead, to his left, back, to his right. */
 const rolls = (much: number, beats: number, side: number, more: More = {}): readonly MotionStroke[] => {
@@ -120,8 +139,8 @@ export const MOTION: Motion = {
     'idle@3': lulled(5, 0.8), // (too fast)
     // He mutters "things he had dreamed but could not understand": the mouths in front work, no two together, and the heap of him strains after it.
     speak: [{ from: 0, to: 120, round: true, does: [
-      ...gapes(0, 13, { beats: 3 }), ...gapes(1, 16, { beats: 4, from: 0.1 }), ...gapes(2, 13, { beats: 5, from: 0.07 }), ...gapes(7, 12, { beats: 3, from: 0.2 }),
-      ...lolls([5, 0, 0], { beats: 2 }), ...lolls([0, 0, 6], { beats: 1, from: 0.1 }),
+      ...gapes(0, 13, { beats: 3 }), ...gapes(1, 16, after(0.1, { beats: 4 })), ...gapes(2, 13, after(0.07, { beats: 5 })), ...gapes(7, 12, after(0.2, { beats: 3 })),
+      ...lolls([5, 0, 0], after(0, { beats: 2 })), ...lolls([0, 0, 6], after(0.1, { beats: 1 })),
     ] }],
     blind_rays: raying(96, 196, 276, -1, 2),
     chaos_rays: raying(100, 225, 310, 1, 4), // (that one goes by fits)
@@ -138,6 +157,7 @@ export const MOTION: Motion = {
     ],
     // It is breathed out of him, and he sinks down on himself.
     miasma: [
+      clears(50, 95, 0.4),
       { from: 0, to: 46, does: [fills(0.12, { hold: 0.3 }), ...lolls([-13, 0, -5], { hold: 0.3 })] },
       { from: 44, to: 95, does: [fills(-0.12, { hold: 0.3 }), ...lolls([14, 0, 6], { hold: 0.3 }), ropes([4, 0, 0], { hold: 0.2 })] },
     ],
@@ -154,6 +174,7 @@ export const MOTION: Motion = {
     ],
     // "The spiral black vortices of that ultimate void": he is dragged round into the middle of himself, further each time.
     maelstrom: [
+      clears(26, 127, 0.85),
       { from: 4, to: 60, does: [...rolls(7, 1, -1), whirls(0.25, { hold: 0.4 })] },
       { from: 50, to: 127, does: [...rolls(12, 1.5, -1), whirls(0.4, { hold: 0.6 }), fills(-0.08, { hold: 0.6 })] },
     ],
@@ -201,7 +222,9 @@ export const MOTION: Motion = {
     dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.05, girth: 0.16, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
     shy: [{ bones: REARED, deg: 12, reach: 0.4 }, { bones: /^rope[0-6]_\d$/, deg: 9, reach: 0.4 }, { bones: /^mouth_\d$/, deg: 10, reach: 0.4, after: 'place' }],
     own: [
-      { at: /^rim$/, over: 1, does: [ // "gnaws hungrily": something touched him at the edge, and in his sleep he feels for it with every mouth he has, as a suckling does, the near ones turned to the place (`shy`). That lap of him is drawn in, and all that is heaped on him pours down over the place
+      // "Gnaws hungrily": something touched him at the edge, and in his sleep he feels for it with every mouth he has, as a suckling does,
+      // the near ones turned to the place (`shy`). That lap of him is drawn in, and all that is heaped on him pours down over it.
+      { at: /^rim$/, over: 1, does: [
         { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', to: 0.7, hold: 0.35 },
         { bones: /^lobe\d+$/, turn: NONE, size: [0.26, -0.16, 0.26], side: 'struck', from: 0.06, hold: 0.35 },
         ...MOUTHS.flatMap((_, k) => [...gapes(k, 24, { from: 0.03 * (k % 3), to: 0.94, hold: 0.45 }), ...gapes(k, 12, { from: 0.2, to: 0.9, beats: 3 })]),
@@ -230,7 +253,9 @@ export const MOTION: Motion = {
       ...MOUTHS.map((_, k) => bitten(k)),
     ],
   },
-  habits: [ // "Blasphemes and bubbles": a dome of him swells and breaks; a mouth gnaws on nothing; one of the ropes gropes up and falls; and what is heaped on him slides further than it should and is hauled up.
+  // "Blasphemes and bubbles": a dome of him swells and breaks; a mouth gnaws on nothing; one of the ropes gropes up and falls; and what is
+  // heaped on him slides further than it should and is hauled up.
+  habits: [
     { every: [1, 2.2], over: 1, does: [{ bones: /^dome_[013]$/, turn: NONE, size: [0.45, 0.6, 0.45], to: 0.62, hold: 0.1 }, { bones: /^dome_[013]$/, turn: NONE, size: [-0.45, -0.55, -0.45], from: 0.52, hold: 0.15 }] },
     { every: [1, 2.4], over: 1, does: [...gapes(1, 22, { beats: 3 })] },
     { every: [1.4, 3], over: 1.1, does: [...gapes(0, 22, { beats: 3 }), ...gapes(2, 20, { beats: 2, from: 0.2 })] },
