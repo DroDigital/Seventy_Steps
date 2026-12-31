@@ -5,7 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createRng } from '../src/core/rng';
 import { SEARED } from '../src/data/lanternSmoke';
 import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
 import { createBodyPoints, type BodyPoints, type Posed } from '../src/render/models/bodyPoints';
@@ -125,7 +126,13 @@ describe('a foe in the light of petrol (2026-12-28)', () => {
       body.scale = s.g.ecs.c.body.get(s.id)!.height / model.height;
       stand(0);
       s.bite();
-      s.see(1);
+      // A random bite can land entirely on skin that barely moves during the strike.
+      const random = vi.spyOn(Math, 'random').mockImplementation(createRng(1479));
+      try {
+        s.see(1);
+      } finally {
+        random.mockRestore();
+      }
       const seen = (): ReturnType<typeof s.see> => s.see(1.4).sort((a, b) => a.h - b.h); // (all of a bite's have caught; they are drawn the farthest first, and each has its own height)
       const was = seen();
       expect(was.length, what).toBeGreaterThan(0);

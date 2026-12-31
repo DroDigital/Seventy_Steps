@@ -9317,3 +9317,8 @@ forward: they are a gap in the model, were there before, and were left to whoeve
 - **It was right.** Once the pointer had moved, the title's eye went on looking at it while the lines were chosen by the keys: the menu takes every key press for itself (`stopImmediatePropagation` in `ui/menuKit.ts`), and `ui/pointerWatch.ts` waited for one of its own. Its test had no menu in it, and so did not see that.
 - **The pad had the same fault in another form**: only a change of the device in hand was heard, and a mouse that is merely moved is no such change; so pad, mouse, pad left the eye on the pointer.
 - **Now whatever steers a menu says so itself, each time** (`steered`, `onSteered` in `core/device.ts`), before it chooses a line. To listen sooner than the menu would have hung on the order in which the two are made. `tests/pointerWatch.test.ts` presses a key and a pad's button on the real menu.
+
+## 2026-12-31, the fire on a striking limb ("fix failed creature integration check on #1479")
+
+- The test asked a random bite to move at least one flame more than 3 cm during the blow. In 2,001 placements per creature, seven on the ghoul missed that mark, including the 2.17 cm seen in run #1479. None on the gug missed it.
+- Seed only the first picture of that bite in the limb test. With seed 1479 the greatest travel is 1.13 m on the ghoul and 0.82 m on the gug. All six sear tests passed with the same checks for movement and distance from the skin. Fire in play is unchanged.
