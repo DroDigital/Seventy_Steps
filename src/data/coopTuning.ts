@@ -16,7 +16,7 @@ export const COOP = {
   /** Doses of West's Reagent the companion carries: this share of the host's most, at least one; refilled with the host's at a rest or a rising. */
   reagentShare: 0.5,
   /** The companion's own spare rounds for the revolver (its cylinder is its own too), refilled at a rest or a rising: as many as the investigator carries with no keepsake (`GUN.carry`). */
-  rounds: 6,
+  rounds: 0,
   /** With a companion standing, a horror takes this share of each blow (its health weighs 1 / this: twice, for two hands), and a lesser foe this share. */
   horrorTakes: 1 / 2,
   foeTakes: 1 / 2,

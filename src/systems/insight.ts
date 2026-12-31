@@ -186,9 +186,27 @@ function takeAway(g: Game, id: Entity, t: Tome): void {
   g.ecs.despawn(id);
 }
 
-/** A box of cartridges taken up if all its rounds can be carried; else it stays, and says so now and then. */
-function takeRounds(g: Game, t: { rounds?: number; silver?: boolean; warned?: number }): boolean {
-  if (giveRounds(g, t.rounds ?? 0, t.silver)) return true;
+/** What was left in a box of cartridges they could not carry all of, among what was told (so the save holds it): this and how many. */
+const leftIn = (name: string): string => `left:${name}:`;
+
+/** The boxes some rounds were taken from before the save hold what was left in them. */
+export function boxesAsLeft(g: Game): void {
+  for (const t of g.ecs.c.tome.values()) {
+    for (let k = 1; k < (t.rounds ?? 0); k++) if (g.overworld?.told.has(leftIn(t.name) + k)) t.rounds = k;
+  }
+}
+
+/** As many rounds of a box as can be carried are taken; true once it is empty. What is left stays in it, and it says so now and then. */
+function takeRounds(g: Game, t: { name: string; rounds?: number; silver?: boolean; warned?: number }): boolean {
+  const all = t.rounds ?? 0;
+  const taken = giveRounds(g, all, t.silver);
+  if (taken === all) return true;
+  if (taken > 0) {
+    t.rounds = all - taken;
+    t.warned = g.frame;
+    g.overworld?.told.add(leftIn(t.name) + t.rounds);
+    return false;
+  }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
     g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds'), mark: 'rounds' });

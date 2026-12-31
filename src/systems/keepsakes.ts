@@ -32,7 +32,7 @@ export const echoesKept = (g: Held): number => keepsakes(g).reduce((n, id) => Ma
 
 /** Relics worn at once. */
 export const relicSlots = (g: Held): number => RELIC_SLOTS + keepSum(g, 'slots');
-/** The most spare rounds carried. */
+/** The most spare rounds carried beyond a full cylinder. */
 export const roundsCarry = (g: Held): number => GUN.carry + keepSum(g, 'rounds');
 /** The most flasks of lamp oil carried. */
 export const oilCarry = (g: Held): number => OIL.carry + keepSum(g, 'oil');

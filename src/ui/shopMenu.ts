@@ -38,7 +38,7 @@ export function createShopMenu(g: Game): ShopMenu {
         title: ware,
         subtitle: left === 0 ? undefined : `${t('sign.echoes', { n: grouped(priceOf(g, id)) })}${left !== undefined ? `  ·  ${t('shop.left', { n: left })}` : ''}`,
         art: item(id),
-        bars: c ? [{ label: ware, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
+        bars: c ? [{ label: ware, before: c.have, after: Math.min(c.most, c.have + (ok ? grantOf(g, id) : 0)), max: c.most, color: BAR_COLOR.might }] : undefined,
         note: isSalt(id) ? saltNote(g, id) : isLanternOil(id) ? lanternOilNote(g, id) : story(w.note),
         warning: ok ? undefined : why,
       };

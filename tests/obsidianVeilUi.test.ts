@@ -224,9 +224,11 @@ describe('Obsidian Veil UI enhancements', () => {
   });
 
   it('grantOf returns GUN.box for cartridges and 1 for single-unit wares', () => {
-    expect(grantOf('rounds')).toBe(GUN.box);
-    expect(grantOf('oil')).toBe(1);
-    expect(grantOf('vial')).toBe(1);
-    expect(grantOf('star_stone')).toBe(1);
+    const g = createWorldGame();
+    g.player.ammo = 0;
+    expect(grantOf(g, 'rounds')).toBe(GUN.box);
+    expect(grantOf(g, 'oil')).toBe(1);
+    expect(grantOf(g, 'vial')).toBe(1);
+    expect(grantOf(g, 'star_stone')).toBe(1);
   });
 });

@@ -5,7 +5,8 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
-- **Twelve shots, and make them count.** You carry two cylinders for the revolver at first: six loaded and six spare. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more. Silver rounds are still counted apart, and a companion carries as many as you do at first.
+- **Six shots, and make them count.** The revolver's cylinder is all the lead you carry at first. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more, eighteen with both. Silver is never more than six. What is loaded counts toward what you carry.
+- **Take what fits.** A box of cartridges gives you as many rounds as you have room for and keeps the rest until you come back. A trader sells you only the rounds you can carry, and asks only for those.
 - **The fog comes in with you.** Step through a dungeon's door and the mist you saw lying in the hall is still there: it pours in over the sill, lies along the floor and thins toward the far wall. It used to vanish the moment you crossed the threshold. Look back from inside and the doorway shows the night, the street and the rain, where it was a dark blank.
 - **No more flickering shadows on the investigator.** Near lamps and torches, patches of shadow jumped about his coat as he moved. His shadow, and that of everything else that moves, now keeps up with him.
 - **A new desktop icon.** Look for the Elder Sign glowing inside the violet iris from the title screen. Even on a small taskbar, the five strokes stay distinct.

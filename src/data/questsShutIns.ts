@@ -52,7 +52,7 @@ export const SHUT_IN_QUESTS: Readonly<Record<string, QuestDef>> = {
     slay('voice_in_the_tomb', 'Something is holding the line in the tomb in the swamp, and it has asked her if she is alone. Follow the wire, and hang up for her.'),
   ),
   loom_fixer: favour(
-    "The Loom-Fixer's Rats", 'reservoir', 'Joe Mazurewicz has nobody listening under his window. Father Iwanicki\'s silver went into my pocket.', { echoes: 1700, silver: 12 },
+    "The Loom-Fixer's Rats", 'reservoir', 'Joe Mazurewicz has nobody listening under his window. Father Iwanicki\'s silver went into my pocket.', { echoes: 2000, silver: 6 },
     knock('mazurewicz', 'A loom-fixer called Mazurewicz has been praying into the telephone for days. His lamp is by the Witch House.'),
     hunt('arkham', 'rat_swarm', 5, 'The rats have gone out of the walls of the Witch House and into the streets, and they carry what they see to the thing with the little hands. Five fewer heaps of them, Mazurewicz says, and the thing is deaf.'),
     back('mazurewicz', 'Five fewer heaps of rats. Mazurewicz has some silver that Father Iwanicki blessed, and no gun to put it in.'),
