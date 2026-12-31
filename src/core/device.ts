@@ -18,8 +18,16 @@ export function useDevice(d: Device): void {
   for (const fn of listeners) fn(d);
 }
 
-/** `fn` hears of every change from now on, until what this gives back is called. */
-export const onDeviceChange = (fn: (d: Device) => void): (() => void) => {
-  listeners.add(fn);
-  return () => void listeners.delete(fn);
+/** `fn` hears of every change from now on. */
+export const onDeviceChange = (fn: (d: Device) => void): void => void listeners.add(fn);
+
+const steers = new Set<() => void>();
+/** A menu was steered by a key or by a pad: each time, also where the device in hand is the one it was (a mouse only moved changes nothing about that). */
+export const steered = (): void => {
+  for (const fn of steers) fn();
+};
+/** `fn` hears of that, until what this gives back is called. The menus keep their key presses to themselves (ui/menuKit.ts), so a listener of one's own on the window hears none of them. */
+export const onSteered = (fn: () => void): (() => void) => {
+  steers.add(fn);
+  return () => void steers.delete(fn);
 };
