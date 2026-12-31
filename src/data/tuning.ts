@@ -80,7 +80,7 @@ export const LIGHT = {
   ambient: [0.19, 0.19, 0.21] as Vec3,
   nightAmbient: [0.034, 0.041, 0.04] as Vec3, // night: a faint cold ambient...
   nightMoon: [0.38, 0.43, 0.47] as Vec3, // ...a dim cold moon, so houses, trees and stones beyond the lantern read as shapes...
-  nightMoonDir: [-0.55, 0.62, 0.4] as Vec3, // ...high enough in the sky to find the ground as well as walls and pillars (round 32: it was low, and the land beyond the lantern lay in the dark)
+  nightMoonDir: [-0.55, 0.62, 0.4] as Vec3, // ...where it stands until the night's own course places it (data/moonlight.ts MOON_KEY; render/nightFx.ts)
   glowRange: 14, // metres lit by the anomaly
   glowIntensity: 1.3,
   echoGlowRange: 6, // a dropped Echo's faint light

@@ -146,7 +146,7 @@ vec3 lampsInWater(vec3 p, vec3 v, vec3 n, float s2) {
     float near = 1.0 - smoothstep(l.w, 1.8 * l.w, d);
     if (near <= 0.0) continue;
     float gleam = lampImage(v, n, to, d, s2) * near;
-    if (gleam > 0.002) sum += uLampColors[i] * gleam * lampShade[i] * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
+    if (gleam > 0.002) sum += uLampColors[i] * gleam * lampShade[i] * paneLight(i, p);
   }
   return sum;
 }

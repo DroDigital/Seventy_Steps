@@ -14,6 +14,7 @@
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
  */
 
+import { MOON_GLOW } from '../../data/moonlight';
 import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
@@ -225,7 +226,8 @@ void main() {
     float disc = 1.0 - smoothstep(mr * 0.93, mr, a);
     vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0)) * ${HDR.emit.moon.toFixed(2)}; // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
     col = mix(col, moon, disc);
-    col += mc * 0.16 * exp(-max(a - mr, 0.0) * 10.0) * (1.0 - disc); // the halo
+    float off = max(a - mr, 0.0);
+    col += mc * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }

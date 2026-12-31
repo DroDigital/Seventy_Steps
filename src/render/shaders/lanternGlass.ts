@@ -144,7 +144,7 @@ void main() {
   vec3 streak;
   lampShades(vWorld, wn);
   lampLightGloss(vWorld, wn, wn, wn, 1.0, eye, 260.0, streak);
-  about += (uLightColor * moon * (0.6 + drop) + streak * 1.5) * ${f(G.moon)};
+  about += (uLightColor * uMoonRound * moon * (0.6 + drop) + streak * 1.5) * ${f(G.moon)};
   col += keepWhole(about, vec3(0.0), 1.0);
   if (drop > 0.0) { // (a drop is a lens: the flame stands in it, and its rim is dark)
     vec2 lens = nearFlame(vAt, refract(ray, n, 0.75));

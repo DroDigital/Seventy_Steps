@@ -87,6 +87,7 @@ uniform vec3 uAmbient;
 uniform vec2 uHemi;
 uniform vec3 uFill;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uLightDir;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -98,7 +99,7 @@ vec3 aboutIt(vec3 d, float rough) {
   float soft = mix(0.05, 0.75, rough);
   vec3 sky = mix(uFogColor * ${f(M.sky[0])}, uFogColor * ${f(M.sky[1])} + uAmbient * uHemi.y, smoothstep(0.0, 0.85, d.y));
   float near = clamp(-d.y, 0.0, 1.0);
-  vec3 ground = uAmbient * uHemi.x + uLightColor * ${f(M.ground[0] * 0.5)} + uLanternColor * ${f(M.ground[1])} * mix(0.25, 1.0, near * near) / (1.0 + uLanternDecay * uHigh * uHigh);
+  vec3 ground = uAmbient * uHemi.x + uLightColor * uMoonRound * ${f(M.ground[0] * 0.5)} + uLanternColor * ${f(M.ground[1])} * mix(0.25, 1.0, near * near) / (1.0 + uLanternDecay * uHigh * uHigh);
   vec3 seen = mix(ground, sky, smoothstep(-soft, soft, d.y + 0.04));
   float him = uHim.w * smoothstep(${f(M.him[0])} - 0.5 * soft, ${f(M.him[1])}, dot(d, uHim.xyz));
   return mix(seen, uLanternColor * ${f(M.him[2])} + uAmbient * 0.5, him);

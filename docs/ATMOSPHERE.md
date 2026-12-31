@@ -556,3 +556,61 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
   one joins the row in `tests/renderShaded.ts`.
 - **Lifting the light from all round hardly brightens a room with lamps in it** (it is an eighth of its light), and brighter lamps dim the lantern (`render/dungeonLantern.ts`): the lift has to reach both.
 - WebGL keeps the resting value of an attribute a mesh was not given for the next program that asks: `asked` in `casterScene.ts` tells each mesh what it has. A caster shader that reads an attribute of its own must be told so there.
+
+
+## The moon as the one light, and every room by its own fires (2026-12-31)
+
+Asked: "Significantly Improve the overall lighting and shadows in every way, to dramatically improve the atmosphere."
+
+**What was wrong** (54 pictures of the game as it was, taken and measured with `tools/light_shots.mjs`). Out of doors the light that comes from all round was half as strong as the moon's own, the same in an alley as in a square, from a moon that stood sixty degrees high: no shadow
+was longer than half of what threw it, the houses were flat cut-outs, hills cast nothing, the mist was one even band, and nothing in the light ever moved. Under a roof an even light with no source lay on every floor, so that a roaring brazier lit no more than the stone two rooms on; tall
+moonlit windows threw nothing into the room; the corners were as light as the middle.
+
+**The rule**: light is moved, not added. Every place keeps about the mean brightness it had (the author has asked for darker nights, and for halls that are not bright, and has complained of a dark that hides the work); what is lit is lit by something one can point at, and what is not is dark.
+A film's night is lit so: one strong light from behind or aside, a fill four times weaker.
+
+**The plan, by part:**
+1. The moon stands lower and shines harder, and the fill from all round is cut to a third.
+2. Its shadows are sharp at the foot and soft where they fall far off, and the land itself casts.
+3. A map of how much of the sky each place sees: an alley, a porch and a wood are darker than a square, and so is the mist in them.
+4. Clouds' shadows drift over the land.
+5. Under a roof the even light goes down and the fires, torches and candles throw farther; windows throw the moon in; the corners go dark.
+6. The glow a lamp has in the mist is cut by what stands before it.
+
+**What was built.**
+- **The moon stands low** (`data/moonlight.ts` `MOON_KEY`): 11 degrees over the horizon as the night begins and ends, 20 at its height. It was 21 and 60, over the top of every picture, so that nobody ever saw what lit the land. It is in the picture now when one looks its way, over the roofs and the ridges, with a halo and a wide glow in the air (`MOON_GLOW`,
+  `shaders/sky.ts`), against which the land stands in silhouette. What stands throws a shadow three to five times its own height. Its course is turned so that a new game opens with it over the roofs of the Quad.
+- **Strong only where it falls aslant** (`uMoonRound`, set in `render/nightFx.ts`): a low moon must be 2.7 times as strong to lay on level ground what a high one did. What takes the moon's light without being told from which side it comes (smoke, sparks, chips, water's own body, a creature's dark side, the rim of a far ridge) takes `uLightColor * uMoonRound`, what it always had. **Any new shader that
+  reads `uLightColor` without a `dot(normal, uLightDir)` must do the same**, or it glares out of doors.
+- **Where there is no moon there is no low moon** (`MOON_KEY.aloft`): under a sky without one (K'n-yan, Yuggoth, the void) and in a ruin under the sea (`aloft` in `data/kits.ts`) the light comes from overhead, as weak and as even as it was.
+- **Snow keeps its blue in the shade** (`fill` in `data/looks.ts`): it throws back nearly all that falls on it, so the Mountains have nearly four times the light from all round that other lands have and the Cloud Summit half as much again. Their moon gives a little less of itself for it (`MOON_KEY.traded`), or the two would glare where they meet, and the mist over the snow keeps more of its light in the shade of a hill (`SHAFT.thrown`). An open ruin in the snow has a stone floor and takes less of it (`MOON_KEY.ruin`, `world/gloom.ts` `openPlace`).
+- **Its shadows have an edge** (`MOON_EDGE`, `shaders/shadow.ts` `softMoon`): sharp at a trunk's foot, soft where its crown falls across the road.
+- **The land casts** (`render/landCaster.ts`): hills and cliffs are drawn into both of the moon's maps, a little behind where they lie, along the moon's rays, so that no slope shades itself. The near map looks 150 m toward the moon (it was 80), or a hill's shadow would end at that map's edge.
+- **How much sky a place sees** (`render/skyMap.ts`, `shaders/skyMap.ts`, `SKY_REACH`): the heights of what stands, of leaves and of the ground are drawn from above, 144 m across, a part a frame as one walks, and from them the horizon is looked for in twelve directions. An alley, a porch and a wood lose the light from all round, and so does the mist in them.
+- **Clouds' shadows** (`CLOUD_SHADE`, the other half of the same map): made by the sky's own clouds, they drift over the land and through the mist. The moon is out most of the time.
+- **A foe in the dark is seen** (`SKY_REACH.body`): a creature or a person never loses more than half of the light from all round to an alley or a cloud, whatever the ground at their feet loses.
+- **The mist is lit by what reaches it** (`shaders/fogShaft.ts`): cut by the land's, the houses' and the clouds' shadows. Its rays ask the moon's maps in three places of every step (`SHAFT.looks`); with one, the edges of the long shadows were drawn as a comb. Toward the moon its glow is bounded (`fogTint` in `shaders/fog.ts`): one looks along the horizon straight into the peak of a low moon, and the mist there burned out into flat plates of the palette.
+- **A lamp's glow is cut too** (`shaders/fogLamps.ts`, `LAMP_SHAFT`): what stands before a street lamp, a torch or a fire throws a wedge of dark through its glow in the mist, by the lamp's own shadow map.
+- **Under a roof** (`data/lifeTuning.ts` `DUNGEON_LIGHT.fires`): fires, torches and lamps reach half as far again and fall off more gently, so that a room is lit from them.
+- **The houses have windows with the moon in them** (`render/roomWindows.ts`; `windows` in `data/dungeonLooks.ts`: sashes, round heads, boards, blinds, curtains, each house its own). They stand only in walls that look out, clear of doors, torches, pictures and shelves. The moon comes in at one slant and lies on the floor, the furniture and whoever crosses it, in the shape of the panes
+  (`shaders/windowLight.ts` `moonPane`, a lamp's slot told apart by its `uLampWindows.w`), and stands in the dust of the air (`render/paneShafts.ts`). Clouds dim it, a storm shuts it out, and lightning throws the whole window across the room (`render/moonIn.ts`).
+
+**Knobs.** All of the moon's are in `data/moonlight.ts`, the mist's in `data/mistLight.ts`, the rooms' in `DUNGEON_LIGHT`. `CAST.longest` (`data/fxTuning.ts`) must follow `MOON_KEY.height`: it is the longest shadow of the lowest moon, and a body whose shadow could be longer is dropped from the map while its shadow is still seen.
+
+**See it with** `tools/light_shots.mjs`: `moon:<sign>` looks toward the moon, `pane:<dungeon>/<room>` at a moonlit window.
+
+**What it costs**: no more than the light before it, measured without a graphics card (docs/DECISIONS.md, 2026-12-31). It stays so because a shadow map is asked only where the answer is open: `softMoon` stops where its first looks agree, the world's shader asks nothing for a face turned from the moon, `lampShades` nothing for a lamp too faint there to show, and the mist one look where a step holds little (`SHAFT.thin`).
+
+### Left out of the light
+
+- **No light round the edge of a body.** The author turned that down three times; a low moon behind a creature gives it one by itself, only where it is really there.
+- **No shadow for every street lamp's window glow, none for a gate's or a spell's light**: the atlas is read by the twelve lights that stand nearest, as before.
+- **A house's windows inside are not the windows of its front.** The rooms were never built to the plan of the house one sees from the street. The moon comes in at the rooms' own walls.
+- **No light thrown back from a wall onto the floor by the moon itself** (the lantern and the lamps have theirs, `LIGHTING.gi`): the fill stands for it.
+
+### Watch
+
+- **A test reads every shader for a bare `uLightColor`** (`tests/nightFx.test.ts`). If it stops a new one: tell it the side it is lit from, or give it `uMoonRound`.
+- **The mean brightness is the first thing to look at** after any change here: `light_shots --info` writes it for each place. Lit parts may be brighter and dark parts darker; the mean is what the author judged.
+- **Judge open ruins with the land** (the Elder City's plaza): they lie under the sky, have walls that face the moon, and take all of it.
+- **A room of a horror must not grow brighter** (the author: "excessively bright now, which diminishes the intended horror atmosphere"). Photograph the halls with every change to `DUNGEON_LIGHT` or `MOON_KEY.room`.

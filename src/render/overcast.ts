@@ -12,7 +12,9 @@ import { OVERCAST, VEIL } from '../data/skyAir';
 import { LIGHTNING } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { PostPass } from './postPass';
+import { MOON_IN, moonIn, STRIKE } from './moonIn';
 import { hash2, smooth, type SkyAtm } from './skyForce';
+import { CLOUDS_NOW } from './skyMap';
 import { worldUniforms } from './worldMaterial';
 
 /** How shut the sky is by a spell of `kind` at `amount` (0..1): the ceiling a kind closes, whole once the spell has gathered. */
@@ -57,6 +59,10 @@ export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       const above = u.uAbove.value as number; // under a roof the room's light is nightFx's: the sky's weather does not reach it, and is there again at the door (the land seen out of it is as dark as ever: 2026-12-30)
       const bank = atm.force.veil ?? veilAt(time) * bankShare(u.uClouds.value as number, u.uMoon.value as number);
       atm.veil = bank * (1 - atm.over);
+      CLOUDS_NOW.cover = u.uClouds.value as number; // (2026-12-31: whose shadows drift over the land: render/skyMap.ts)
+      CLOUDS_NOW.moon = (u.uMoon.value as number) > 0;
+      CLOUDS_NOW.over = atm.over;
+      MOON_IN.now = moonIn(time, atm.over, STRIKE.light);
       u.uOver.value = atm.over;
       u.uVeil.value = atm.veil;
       const k = atm.over * open;

@@ -68,10 +68,12 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
   it('limits the combined lantern and lamp glow without dimming the rest of the mist', () => {
     // At Orne's altar all twelve lights can overlap the lantern along a single ray.
     const lantern = FOG_GLSL.indexOf('vec3 halo = glowAlong(');
-    const lamps = FOG_GLSL.indexOf('halo += faint * glowAlong('); // (`faint`: a ship's lanterns light their mist little)
+    const glow = FOG_GLSL.indexOf('vec3 glow = faint * glowAlong('); // (`faint`: a ship's lanterns light their mist little)
+    const lamps = FOG_GLSL.indexOf('halo += glow;'); // (2026-12-31: once whoever stands before the lamp has cut it: shaders/fogLamps.ts)
     const limit = FOG_GLSL.indexOf(`light += halo / (1.0 + peak / ${FOG.glowLimit.toFixed(4)});`);
     expect(lantern).toBeGreaterThan(0);
-    expect(lamps).toBeGreaterThan(lantern);
+    expect(glow).toBeGreaterThan(lantern);
+    expect(lamps).toBeGreaterThan(glow);
     expect(limit).toBeGreaterThan(lamps);
     expect(FOG_GLSL).not.toContain('light += halo;');
     expect(FOG_GLSL).not.toContain('light += glowAlong(');

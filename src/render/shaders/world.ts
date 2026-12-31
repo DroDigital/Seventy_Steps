@@ -97,6 +97,7 @@ uniform float uEmissive;
 #else
 uniform vec3 uNightSky; // what it takes of the night's sky and of its moon over what the stones do (render/nightRead.ts)
 uniform vec3 uNightMoon;
+uniform float uMoonRound; // (the share of the moon's light that what is not told from its side takes)
 #endif
 ${GOURAUD_UNIFORMS}
 ${MATERIAL_UNIFORMS}
@@ -324,7 +325,8 @@ ${UNDER_COAT_PLACE}
 #ifdef FOLIAGE
   vec3 moon = foliageMoon(wn, wp.xyz); // round 125: wrapped about the crown, and through it against the moon (shaders/foliage.ts)
 #elif defined(CREATURE_MODEL)
-  vec3 moon = (uLightColor + uNightMoon) * (0.42 + 0.58 * max(dot(wn, uLightDir), 0.0)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
+  float sidelong = 0.58 * max(dot(wn, uLightDir), 0.0);
+  vec3 moon = (uLightColor * (0.42 * uMoonRound + sidelong) + uNightMoon * (0.42 + sidelong)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
 #else
   vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
 #endif
@@ -399,7 +401,8 @@ uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
 uniform vec3 uLightColor;
-uniform vec2 uSheen;
+uniform vec3 uSheen; // damp stone's streak: its strength and its tightness; and uMoonRound (worldMaterial.ts), which has no vector of its own here: the near land's program holds all 224 that a device need give
+#define uMoonRound uSheen.z
 uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
 uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...
@@ -708,7 +711,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
     }
 #endif
   }
-  float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
+  float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), slotRel, slotH);
@@ -1053,7 +1056,7 @@ ${EMBER_FRAG}
   } else if (uEmissive < 0.5) {
     // Faint moonlit grazing lift on exterior walls/eaves so unlit buildings read as architectural silhouettes rather than flat black polygons.
     float archRim = pow(1.0 - max(dot(n, toEye), 0.0), 3.0) * smoothstep(-0.1, 0.65, n.y);
-    lit += (uFogColor * 0.16 + uLightColor * 0.08) * archRim;
+    lit += (uFogColor * 0.16 + uLightColor * uMoonRound * 0.08) * archRim;
   }
 ${FIGURE_STONE_LIT}
   float peak = max(max(lit.r, lit.g), max(lit.b, 0.001));

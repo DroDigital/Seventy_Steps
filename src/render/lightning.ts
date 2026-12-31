@@ -10,6 +10,7 @@ import type * as THREE from 'three';
 import { LIGHTNING } from '../data/tuning';
 import type { Weather } from '../systems/weather';
 import { FEEL } from './feel';
+import { STRIKE } from './moonIn';
 import type { PostPass } from './postPass';
 import { worldUniforms } from './worldMaterial';
 
@@ -64,7 +65,8 @@ export function createLightning(sky: THREE.Mesh, post: PostPass, thunder: (gain:
       }
       for (const r of rumbles.filter((x) => time >= x.when)) thunder(r.gain * (hidden ? LIGHTNING.inside : 1));
       rumbles = rumbles.filter((x) => time < x.when);
-      const f = hidden ? 0 : flicker(time - struck, FEEL.flashes) * strength;
+      STRIKE.light = flicker(time - struck, FEEL.flashes) * strength; // (2026-12-31: under a roof it comes in at the windows)
+      const f = hidden ? 0 : STRIKE.light;
       flash.value = 0.085 * LIGHTNING.sky * f; // what the sky's haze took of it before the realms had their own skies (round 32)
       if (f <= 0) return;
       worldUniforms.uLightColor.value.addScalar(LIGHTNING.light * f);

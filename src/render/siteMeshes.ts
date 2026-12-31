@@ -492,7 +492,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
   }
   const hangings: Piece[] = [];
-  for (const room of dressRooms(d.layout, colour, at, lights, d.decor)) {
+  const niches = [...groups.values()].flat().flatMap((g): Niche[] => g.userData.niches ?? []); // (2026-12-31: a house's windows keep clear of them: roomWindows.ts)
+  for (const room of dressRooms(d.layout, colour, at, lights, d.decor, undefined, niches)) {
     for (const { kind, kit, geo: made, light, stains: own, hung: things } of room) {
       const geo = made && endAtRuins(made, ruins); // (2026-12-22: a carved band ran on through the air where the wall had fallen)
       if (geo) {

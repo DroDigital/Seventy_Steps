@@ -84,7 +84,7 @@ function pageLight(share: number): Record<string, THREE.IUniform> {
   return {
     uRes: { value: new THREE.Vector2(1280, 1280) }, uSnap: { value: 0 }, uDisplace: { value: 0 }, uClipY: { value: -1e9 }, uGradeShare: { value: 0 }, uWet: { value: 0 },
     uAmbient: { value: v3(0.36, 0.36, 0.46).multiplyScalar(share) }, uHemi: { value: new THREE.Vector2(0.7, 1.3) }, uFill: { value: v3(0, 0, 0) },
-    uLightDir: { value: v3(-0.62, 0.78, 0.66).normalize() }, uLightColor: { value: v3(1.62, 1.44, 1.18).multiplyScalar(share) },
+    uLightDir: { value: v3(-0.62, 0.78, 0.66).normalize() }, uLightColor: { value: v3(1.62, 1.44, 1.18).multiplyScalar(share) }, uMoonRound: { value: 1 },
     uFogColor: { value: v3(0.44, 0.38, 0.62).multiplyScalar(share) }, uFogAmount: { value: 0 }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 },
     uLanternPos: { value: v3() }, uLanternColor: { value: v3(1.2, 0.72, 0.34) },
     uLamps: { value: none4(lamps) }, uLampColors: { value: Array.from({ length: lamps }, () => v3()) }, uLampWindows: { value: none4(lamps) }, uLampPlane: { value: none4(lamps) }, uLampSlot: { value: Array.from({ length: lamps }, () => -1) },

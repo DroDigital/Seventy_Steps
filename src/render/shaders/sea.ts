@@ -47,6 +47,7 @@ export const SEA_FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -119,11 +120,11 @@ void main() {
 
   // The body of the water, by its depth: where the light reaches the bottom it is pale and green, deeper it takes the red, then the green, and is black.
   float slope = 0.5 + 0.5 * dot(n, normalize(uLightDir)); // the swell's faces turned to the moon are lit, those turned away dark
-  vec3 deep = vec3(0.028, 0.066, 0.078) + uAmbient * vec3(0.2, 0.38, 0.4) + uLightColor * vec3(0.02, 0.06, 0.07);
-  vec3 shallow = vec3(0.05, 0.15, 0.14) + uAmbient * vec3(0.3, 0.5, 0.46) + uLightColor * vec3(0.04, 0.12, 0.1) * slope;
+  vec3 deep = vec3(0.028, 0.066, 0.078) + uAmbient * vec3(0.2, 0.38, 0.4) + uLightColor * uMoonRound * vec3(0.02, 0.06, 0.07);
+  vec3 shallow = vec3(0.05, 0.15, 0.14) + uAmbient * vec3(0.3, 0.5, 0.46) + uLightColor * uMoonRound * vec3(0.04, 0.12, 0.1) * slope;
   vec3 water = mix(shallow, deep, 1.0 - exp(-depth * 0.36));
   float lean = max(dot(normalize(vWorld.xz - uCamPos.xz + 1e-4), normalize(uLightDir.xz + 1e-4)), 0.0); // looking toward the moon, a crest lets its light through
-  vec3 body = water * (0.1 + 1.9 * slope * slope) * (0.5 + 1.1 * vHigh) + uLightColor * vec3(0.04, 0.12, 0.1) * vHigh * vHigh * (0.35 + 0.9 * lean);
+  vec3 body = water * (0.1 + 1.9 * slope * slope) * (0.5 + 1.1 * vHigh) + uLightColor * uMoonRound * vec3(0.04, 0.12, 0.1) * vHigh * vHigh * (0.35 + 0.9 * lean);
 
   // Foam: white where a crest breaks, its lace drawn out down the back of the wave as it passes under it...
   vec2 wind = vec2(0.94, 0.34);

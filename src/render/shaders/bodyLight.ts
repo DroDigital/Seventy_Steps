@@ -61,7 +61,7 @@ vec3 bodyLightAt(vec2 uv, bool glow) {
   float lamp = mix(vShade.y, mix(1.0, lanternLit(vWorld + Ll * 0.2, Ll), uLShadow.x) * lanternSlab(vWorld), own);
   float side = uBodyLight.x;
   bodyLantern = lanternAt(toLamp) * lamp * mix(1.0, bodyFacing(face, Ll), side);
-  vec3 moonLight = uLightColor * moon * mix(1.0, bodyFacing(face, L), side);
+  vec3 moonLight = uLightColor * uMoonRound * moon * mix(1.0, bodyFacing(face, L), side);
   vec3 lamps = lampLight(vWorld, face, side * 0.8);
   vec3 sky = uAmbient * (1.0 + uBodyLight.w * (2.0 * up - 1.0));
   vec3 feet = vec3(vWorld.x, vWorld.y - (vSize.y * up), vWorld.z); // the ground under it, about
@@ -72,7 +72,7 @@ vec3 bodyLightAt(vec2 uv, bool glow) {
   if (!glow && uBodyLight.y > 0.0) { // the body's own shape: its edge turned from the light falls into shade
     vec3 e = bodyEdge(uv);
     bodyRim = e;
-    vec3 lv = mat3(viewMatrix) * (L * dot(uLightColor * moon, vec3(0.3333)) + Ll * dot(uLanternColor * bodyLantern, vec3(0.3333)));
+    vec3 lv = mat3(viewMatrix) * (L * dot(uLightColor * uMoonRound * moon, vec3(0.3333)) + Ll * dot(uLanternColor * bodyLantern, vec3(0.3333)));
     vec2 ls = length(lv.xy) > 1e-4 ? normalize(lv.xy) : vec2(0.0);
     float away = max(0.0, -dot(e.xy, ls));
     light *= 1.0 - uBodyLight.y * e.z * away;

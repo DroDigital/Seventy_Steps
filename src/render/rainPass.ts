@@ -86,7 +86,7 @@ export function createRainPass(depth: THREE.DepthTexture, post: Uniforms, width:
     uFogAir: post.uFogAir!,
     uFogStart: post.uFogStart!,
   };
-  for (const name of ['uTime', 'uAmbient', 'uLightDir', 'uLightColor', 'uFogColor', 'uLamps', 'uLampColors', 'uLampWindows', 'uLampPlane', 'uLanternPos', 'uLanternColor', 'uLanternRange', 'uLanternDecay', 'uShelterMap', 'uShelterMat', 'uShelter', 'uWet', 'uSoak', 'uDamp', 'uRain', 'uWindDir'] as const) shared[name] = w[name];
+  for (const name of ['uTime', 'uAmbient', 'uLightDir', 'uLightColor', 'uMoonRound', 'uFogColor', 'uLamps', 'uLampColors', 'uLampWindows', 'uLampPlane', 'uLanternPos', 'uLanternColor', 'uLanternRange', 'uLanternDecay', 'uShelterMap', 'uShelterMat', 'uShelter', 'uWet', 'uSoak', 'uDamp', 'uRain', 'uWindDir'] as const) shared[name] = w[name];
   const material = (vertexShader: string, fragmentShader: string, own: Uniforms = {}): THREE.ShaderMaterial =>
     new THREE.ShaderMaterial({
       uniforms: { ...shared, ...own },

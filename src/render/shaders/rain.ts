@@ -29,6 +29,7 @@ uniform vec2 uPixels; // the picture's height in pixels, and the pixels a metre 
 uniform vec3 uAmbient;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uFogColor;
 uniform vec4 uFog;
 uniform vec4 uFogAir;
@@ -53,7 +54,7 @@ float through(vec3 from, vec3 eye) {
 }
 
 vec3 rainLight(vec3 p, vec3 eye) {
-  vec3 sum = uAmbient * ${f(L.sky)} + uFogColor * ${f(L.haze)} + uLightColor * ${f(L.moon)} * through(uLightDir, eye);
+  vec3 sum = uAmbient * ${f(L.sky)} + uFogColor * ${f(L.haze)} + uLightColor * uMoonRound * ${f(L.moon)} * through(uLightDir, eye); // (the low moon is stronger than the one the rain was drawn under: a drop takes what it took)
   vec3 to = uLanternPos - p;
   float d = length(to);
   sum += uLanternColor * lanternFalloff(d) * ${f(L.lantern)} * through(to / max(d, 0.01), eye);

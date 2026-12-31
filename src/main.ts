@@ -55,6 +55,7 @@ import { weatherHaze } from './render/weather';
 import { createGroundFx } from './render/groundFx';
 import { createLooseFires } from './render/looseFires';
 import { createLightShafts } from './render/lightShafts';
+import { createPaneShafts } from './render/paneShafts';
 import { createWorldLights } from './render/worldLights';
 import { keysAbout } from './render/keyLights';
 import { createHurtFx } from './render/hurtFx';
@@ -265,6 +266,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   scene.add(lights.halos);
   const shafts = createLightShafts(); // 2026-12-25: the light in the air of a boss's place
   scene.add(shafts.mesh);
+  const panes = createPaneShafts(); // 2026-12-31: and the moon's, at a house's windows
+  scene.add(panes.mesh);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
   const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume))); // the title's theme again, under an ending
@@ -559,6 +562,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const lampsDt = lampAt < 0 ? 1 / SIM.hz : Math.min(0.1, Math.max(0, time - lampAt)); // eased on the render clock, as the moon's shafts are (moonShafts.ts), not at a fixed 1/60
         lampAt = time;
         pipeline.lamps.update(lights.casters, lampsDt); // which lamps cast this frame, before they are drawn (round 35)
+        panes.update(time, camera);
         GORE_SETTING.on = settings.gore > 0.5; // round 113: the cut and the blood (Settings › Accessibility)
         physics.update(time); // (before what it moves is drawn)
         breaks.update(time, camera);

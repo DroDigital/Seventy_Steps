@@ -28,6 +28,7 @@ import { besideOf, reaches, sharesAt } from '../world/regionBlend';
 import { landChunk, regionOfChunk } from '../world/worldMap';
 import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { LAND_CASTER } from './landCaster';
 import { localStone } from './localStone';
 import { groundFace, laidFace, strandFace } from './groundFaces';
 import type { TextureKind } from './textures';
@@ -257,7 +258,9 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
     geo.setAttribute('aEdge', new THREE.BufferAttribute(aEdge, 1));
     geo.setIndex(index);
     geo.computeBoundingSphere();
-    done(new THREE.Mesh(geo, material()));
+    const mesh = new THREE.Mesh(geo, material());
+    mesh.layers.enable(LAND_CASTER); // (2026-12-31: a hill stands before the moon)
+    done(mesh);
   };
   // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
   const face = (r: RegionDef): TextureKind => groundFace(r.id, r.biome.texture);

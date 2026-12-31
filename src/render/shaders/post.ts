@@ -53,7 +53,7 @@ uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
 uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
-uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
+uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold), and in its alpha the noise of the gaze's dust (stoneGaze.ts)
 ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}

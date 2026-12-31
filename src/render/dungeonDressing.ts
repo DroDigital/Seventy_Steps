@@ -39,6 +39,7 @@ import { libraryLamps } from './libraryLamps';
 import { doorsOn, local, wallOf } from './roomWalls';
 import { roomPassages } from './doorClear';
 import { torchesMakeWay } from './torchWay';
+import type { Niche } from './siteMeshes';
 import type { LightSpot } from './worldLights';
 import { vaultOf } from './vaults/vaultPieces';
 import { cryptOf } from './yaddithGho/crypt';
@@ -229,7 +230,7 @@ function laidBy(by: 'roof' | 'kit' | 'lore' | 'own', list: Dressed[]): Dressed[]
 export const dressing = (d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Dressed[] => [...dressRooms(d, colour, at, lights, decor, log)].flat();
 
 /** The same a room at a time (2026-12-22: it was one step, however many rooms: a frame that stood still as a dungeon came near). */
-export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Generator<Dressed[], void> {
+export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog, niches: readonly Niche[] = []): Generator<Dressed[], void> {
   clearStanding(d);
   const torches = lights.filter((l) => l.kind === 'torch');
   const crypt = __DEMO__ ? undefined : cryptOf(d);
@@ -246,7 +247,7 @@ export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, 
     const roof = empty();
     if (kit.roof !== 'open' && !lore?.roof.includes('dome') && !vaultOf(d, r)) roofDress(look.roof, r, kit, c, at, roof, rng, [...d.doors, ...d.windows].filter((o) => (o.a === r || o.b === r) && o.level - r.level > 1.2).map((o) => local(r, o))); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, roof, rng);
-    const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
+    const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor), undefined, niches); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
     for (const t of torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor)) for (const list of [torches, lights]) list.splice(list.indexOf(t), 1); // (2026-12-22: a torch hung through a portrait: it steps aside, or is taken down)
     yield [];
     const laid = lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor), own.ledger) : [];

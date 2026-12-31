@@ -30,6 +30,15 @@ export function gloomAt(x: number, z: number): number {
   return d ? roomGloom(kitOfRoom(d.layout, d.room), d.room.def) : 0;
 }
 
+/** What a place open to the sky is: the land itself, a ruin (bare stone and walls), or one under the sea, whose light comes from over one's head (data/kits.ts `aloft`). */
+export type OpenPlace = 'land' | 'ruin' | 'sea';
+
+export function openPlace(x: number, z: number): OpenPlace {
+  const d = dungeonRoomAt(x, z);
+  if (!d) return 'land';
+  return (kitOfRoom(d.layout, d.room) as DungeonKit).aloft ? 'sea' : 'ruin';
+}
+
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 /** The share of the night's darkness a room of this gloom takes (the open sky is its own: render/realmLook.ts). */
