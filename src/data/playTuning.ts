@@ -218,8 +218,8 @@ export const OIL = { carry: 5 };
  */
 export const GUN = {
   chamber: 6, // rounds the cylinder holds
-  carry: 18, // three spare cylinders carried, beyond the six already loaded (it was two: a first public playthrough ran dry again and again, "why is it so difficult to find bullets?")
-  start: 12, // spare rounds a new investigator carries (and the cylinder starts full; it was 6)
+  carry: 6, // one spare cylinder carried, beyond the six already loaded: twelve shots in all (2026-12-31, asked: "2 magazines, so 12 shots, until upgraded through the existing keepsake"; it was 18). The Sexton's Cartridge Belt and Johansen's pouch add six each (data/keepsakes.ts)
+  start: 6, // spare rounds a new investigator carries: all there is room for (and the cylinder starts full; it was 12)
   box: 6, // rounds in a box bought
   find: 4, // rounds in a box lying about the open world...
   cache: 4, // ...and in each dungeon's caches

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/data/npcs';
 import { DUNGEONS } from '../src/data/dungeons';
 import { LANDLESS, REGIONS } from '../src/data/regions';
+import { COOP } from '../src/data/coopTuning';
 import { GUN, LEVELS } from '../src/data/tuning';
 import { SHOPS, WARES } from '../src/data/wares';
 import type { GameEvents } from '../src/systems/components';
@@ -23,9 +24,9 @@ describe('rounds are found and bought (round 22)', () => {
   it('a box lying about is taken on touch, and taken for good', () => {
     const g = createWorldGame();
     g.player.rounds = 2;
-    spawnTome(g, { ...at(g), name: 'Cartridges: test', insight: 0, rounds: 6 });
+    spawnTome(g, { ...at(g), name: 'Cartridges: test', insight: 0, rounds: GUN.find });
     steps(g, 1);
-    expect(g.player.rounds).toBe(8);
+    expect(g.player.rounds).toBe(2 + GUN.find);
     expect(g.overworld!.read.has('Cartridges: test')).toBe(true);
     expect([...g.ecs.c.tome.values()].some((t) => t.name === 'Cartridges: test')).toBe(false);
   });
@@ -63,9 +64,11 @@ describe('rounds are found and bought (round 22)', () => {
     expect(WARES.rounds.stock).toBeUndefined(); // the pocket is the limit, not the stock
   });
 
-  it('carries three spare cylinders and leaves a further pickup until there is room for the whole box', () => {
-    expect(GUN.carry).toBe(18); // three spare cylinders (it was two: a first public playthrough kept running dry)
+  it('carries twelve shots, a cylinder loaded and one spare, and leaves a further pickup until there is room for the whole box', () => {
     const g = createWorldGame();
+    expect(g.player.ammo + g.player.rounds).toBe(12); // (2026-12-31, asked: two cylinders in all until a keepsake makes room for more)
+    expect(GUN.chamber + GUN.carry).toBe(12);
+    expect(COOP.rounds).toBe(GUN.carry); // the companion has no more than the investigator
     g.player.rounds = GUN.carry - 4;
     spawnTome(g, { ...at(g), name: 'Cartridges: last four', insight: 0, rounds: 4 });
     steps(g, 1);
@@ -77,18 +80,16 @@ describe('rounds are found and bought (round 22)', () => {
     expect([...g.ecs.c.tome.values()].some((t) => t.name === 'Cartridges: over cap')).toBe(true);
   });
 
-  it('buys three spare cylinders, reports the eighteen-round cap, and refuses a fourth without spending Echoes', () => {
+  it('buys the one spare cylinder, reports the six-round cap, and refuses a second without spending Echoes', () => {
     const g = createWorldGame();
     g.player.rounds = 0;
-    g.player.echoes = WARES.rounds.price * 4;
+    g.player.echoes = WARES.rounds.price * 2;
     expect(buy(g, 'rounds')).toBe(true);
-    expect(buy(g, 'rounds')).toBe(true);
-    expect(buy(g, 'rounds')).toBe(true);
-    expect(g.player).toMatchObject({ ammo: 6, rounds: 18, echoes: WARES.rounds.price });
-    expect(carried(g, 'rounds')).toEqual({ have: 18, most: 18, unit: 'spare rounds' });
+    expect(g.player).toMatchObject({ ammo: 6, rounds: 6, echoes: WARES.rounds.price });
+    expect(carried(g, 'rounds')).toEqual({ have: 6, most: 6, unit: 'spare rounds' });
     expect(buy(g, 'rounds')).toBe(false);
-    expect(g.player).toMatchObject({ rounds: 18, echoes: WARES.rounds.price });
-    expect(g.overworld!.sold.get('rounds')).toBe(3);
+    expect(g.player).toMatchObject({ rounds: 6, echoes: WARES.rounds.price });
+    expect(g.overworld!.sold.get('rounds')).toBe(1);
   });
 
   it('three people trade in them, each a real person with a real shop', () => {
@@ -148,9 +149,9 @@ describe('the gun is upgraded with star-stones at an Elder Sign (round 22)', () 
 
   it('is kept in a save, and carried into a new journey with the rounds started again', () => {
     const g = createWorldGame();
-    Object.assign(g.player, { ammo: 3, rounds: 11, gun: 2 });
+    Object.assign(g.player, { ammo: 3, rounds: 5, gun: 2 });
     const back = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
-    expect(back.player).toMatchObject({ ammo: 3, rounds: 11, gun: 2 });
+    expect(back.player).toMatchObject({ ammo: 3, rounds: 5, gun: 2 });
     const old = JSON.parse(JSON.stringify(snapshot(g))) as Record<string, unknown>;
     for (const k of ['ammo', 'rounds', 'gun']) delete old[k];
     const before = createWorldGame({ save: parseSave(JSON.stringify(old))! });
