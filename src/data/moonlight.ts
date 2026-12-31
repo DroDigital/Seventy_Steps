@@ -55,7 +55,7 @@ export const CLOUD_WIND = [0.0085, 0.0035] as const;
 /**
  * What a cloud before the moon does to the land (render/moonOut.ts; 2026-12-31). The clouds' shadows were of a size and a wind of their own, so that none lay over a town for
  * long: and the moon stood hidden over a street full of her hard shadows, or bare over a dark one. They are the sky's own now, and what kept the land from going
- * dark for minutes is what a cloud truly does: it takes the shadows, and leaves a good half of the light.
+ * dark for minutes is what a cloud truly does: it takes the shadows, and leaves the greater part of the light.
  */
 export const MOON_VEIL = {
   direct: [0.08, 0.9] as const, // the share that comes through the cloud at which nothing comes straight from her any more, and at which all of it does

@@ -8,11 +8,18 @@
  */
 
 /** Seconds a light takes to come in whole, and to go out, when its place in the line is given or taken at once. */
-export const TURN = { comes: 0.5, goes: 0.6, jump: 8 } as const; // `jump`: metres moved between two frames that are no walk: what is lit there is lit already
+export const TURN = { comes: 0.5, goes: 0.6, jump: 8, same: 0.5 } as const; // `jump`: metres moved between two frames that are no walk: what is lit there is lit already; `same`: metres within which a new light of the same kind is the one that stood there
+
+export interface Turning {
+  readonly kind: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
 
 export interface Waiting {
-  /** The light itself: the same object from frame to frame. */
-  readonly s: object;
+  /** The light itself: the same object from frame to frame, or another of its kind in its place. */
+  readonly s: Turning;
   /** How much of its strength it has now (0..1): set by `take`. */
   w?: number;
 }
@@ -23,9 +30,19 @@ export interface LampTurns {
 }
 
 export function createLampTurns(): LampTurns {
-  let [had, has] = [new Map<object, number>(), new Map<object, number>()];
+  let [had, has] = [new Map<Turning, number>(), new Map<Turning, number>()];
   let last = NaN;
   const was = { x: 0, y: 0, z: 0 };
+  /**
+   * What the light had last frame. A list of lights is told anew when only one of them has changed (the lit signs, as one more comes near: render/signViews.ts; a piece of the land built
+   * again), and what stands where one of its kind stood goes on as that one did: else every sign about would go out and come in again.
+   */
+  const before = (s: Turning, line: readonly Waiting[]): number | undefined => {
+    const own = had.get(s);
+    if (own !== undefined) return own;
+    for (const [o, w] of had) if (o.kind === s.kind && Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) < TURN.same && !line.some((n) => n.s === o)) return w;
+    return undefined;
+  };
   return {
     take(line, aim, places, time, at) {
       const dt = time - last;
@@ -36,7 +53,7 @@ export function createLampTurns(): LampTurns {
       const goals = line.map(aim);
       let free = places;
       line.forEach((n, i) => {
-        const old = anew ? undefined : had.get(n.s);
+        const old = anew ? undefined : before(n.s, line);
         if (!old) return;
         n.w = goals[i]! > old ? Math.min(goals[i]!, old + dt / TURN.comes) : Math.max(goals[i]!, old - dt / TURN.goes);
         if (n.w > 0) free--;

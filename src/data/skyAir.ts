@@ -12,7 +12,7 @@ export const OVERCAST = {
   gather: 0.6, // the spell's amount at which its ceiling is whole: the sky closes before the rain is at its hardest
   rise: 6, // seconds for the ceiling to close
   fall: 40, // seconds for the stars to come back after the spell
-  moon: 0.2, // the share of the moon's light a full overcast takes over what any cloud before her does (data/moonlight.ts MOON_VEIL): she is never dimmed below 0.4 of herself
+  moon: 0.2, // the share of the moon's light a full overcast takes over what any cloud before her does (data/moonlight.ts MOON_VEIL): 0.56 of it is left
   ambient: 0.05, // the share of the ambient light it takes, over the same
   sky: 0.14, // the share of the sky's haze, its horizon and the mist's own light it takes
   lobe: 1, // the share of the mist's pale lobe on the moon's side that a full overcast puts out

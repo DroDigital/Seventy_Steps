@@ -10,7 +10,7 @@ const HERE = { x: 0, y: 0, z: 0 };
 const FRAME = 1 / 60;
 
 describe('whose turn it is among the lamps (render/lampTurns.ts)', () => {
-  const spots = Array.from({ length: 6 }, (_, i) => ({ i }));
+  const spots = Array.from({ length: 6 }, (_, i) => ({ kind: 'torch', x: i, y: 2, z: 0 }));
   const line = (...of: number[]): Waiting[] => of.map((i) => ({ s: spots[i]! }));
 
   it('lights what is there at once where one is set down, and after that by and by', () => {
@@ -42,6 +42,26 @@ describe('whose turn it is among the lamps (render/lampTurns.ts)', () => {
     }
     expect(handed).toBeGreaterThan(TURN.goes - 0.05);
     expect(handed).toBeLessThan(TURN.goes + 0.05);
+  });
+});
+
+describe('a list of lights told anew', () => {
+  it('leaves what stands where it stood as bright as it was, and has only the new one come in', () => {
+    const lights = createWorldLights();
+    const sign = (x: number): LightSpot => ({ x, y: 2, z: 3, kind: 'sigil' });
+    const eye = new THREE.Vector3();
+    const strength = (x: number): number => {
+      const i = worldUniforms.uLamps.value.findIndex((l: THREE.Vector4) => l.w > 0 && l.x === x);
+      return i < 0 ? 0 : worldUniforms.uLampColors.value[i]!.length();
+    };
+    lights.add(1, [sign(1)]);
+    lights.update(eye, 0, null);
+    const whole = strength(1);
+    lights.add(1, [sign(1), sign(4)]); // (render/signViews.ts, as another sign comes near)
+    lights.update(eye, FRAME, null);
+    expect(whole).toBeGreaterThan(0);
+    expect(strength(1) / whole).toBeGreaterThan(0.9);
+    expect(strength(4) / whole).toBeLessThan(0.1);
   });
 });
 
