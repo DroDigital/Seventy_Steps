@@ -21,6 +21,7 @@ W('gate',None,(0,0),0,1.4,2.6,note='flat, in the stone wall; the front gate, woo
 W('gate','garden',(5,0),0,1.4,2.6,note='open')
 W('garden','well_yard',(20,10.4),0,2.0,2.8,note='a gap in a low wall, between two of the painted stones')
 W('garden','front_hall',(33.5,0),0,1.4,2.3,'shortcut',note='THE WEATHER-STAINED OAKEN DOOR: barred within')
+W('garden','front_hall',(33.5,-9),1.0,1.6,1.1,'window',note='THE ONE LIGHTED WINDOW: small dusty panes, one star-broken by a stone')
 W('well_yard','kitchen',(33.5,14),0,1.2,2.2,note='flat, low; a split door, its upper half open')
 W('kitchen','stair',(36,19.2),0,1.2,2.2,note='flat, low; no leaf')
 W('stair','upper',(43,19.2),4.2,1.2,2.2,note='flat, low; no leaf')

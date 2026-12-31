@@ -3,10 +3,10 @@
 You are one of several agents working at once on one large job for the author of the game *Seventy Steps*. The author's words are quoted at the head of `docs/PLACES_PLAN.md`.
 The plan is in three files of the repository; read the ones your task touches: `docs/PLACES_PLAN.md` (the bar for every dungeon, hall and arena), `docs/CHAMBERS.md` (the new kind of
 dungeon room), `docs/FINISH.md` (how Tripo's models and true surfaces are drawn). The project's `CLAUDE.md` holds, with one change: you do not push, open pull requests, or merge; the
-lead does. Reports made before the work, worth reading when they touch your task, are in `/tmp/claude-0/s/191717298338/scratchpad/reports/`: `dungeon-layout.md`, `dungeon-look.md`,
+lead does. Reports made before the work, worth reading when they touch your task, are in `$S/reports/`: `dungeon-layout.md`, `dungeon-look.md`,
 `arenas.md`, `open-world-props.md`, `items.md`, `textured-path.md`, `author-taste.md` (what the author asked for, liked, disliked), `tooling-tests.md`.
 
-`S=/tmp/claude-0/s/191717298338/scratchpad` is the scratch directory. It is not part of the repository.
+`S=$S` is the scratch directory. It is not part of the repository.
 
 ## Where you work
 - **Only in the working copy your task names** (`$S/wt/<name>`, a git worktree on the local branch `wip/<name>`; its `node_modules` is its own). Never edit `/home/user/Seventy_Steps` itself or another hand's

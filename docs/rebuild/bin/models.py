@@ -11,7 +11,7 @@ the words, the model's id, its parts and exports go into the family's record (to
 Keys it knows a model by: tripo_text_to_model with idempotency_key s7-<id>-t1 (t2, t3). Everything else is found from the model's id. Run with python -I. It never prints a link."""
 import glob, hashlib, json, os, re, subprocess, sys
 
-S = '/tmp/claude-0/s/191717298338/scratchpad'
+S = '$S'
 ROOT = '/root/.claude/projects/-home-user-Seventy-Steps/'
 WT = S + '/wt/assets'
 SRC = WT + '/tools/props/sources/'

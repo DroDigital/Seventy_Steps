@@ -1,0 +1,1628 @@
+{
+ "id": "black_man",
+ "chambers": [
+  {
+   "id": "mouth",
+   "kind": "court",
+   "at": [
+    0,
+    0,
+    -9
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -5,
+      -0.5
+     ],
+     [
+      5,
+      -0.5
+     ],
+     [
+      11,
+      -6
+     ],
+     [
+      10,
+      -14
+     ],
+     [
+      3,
+      -20.6
+     ],
+     [
+      -3.4,
+      -14.6
+     ],
+     [
+      -9.4,
+      -10.6
+     ],
+     [
+      -9,
+      -5
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -5.0,
+     -0.5
+    ],
+    [
+     5.0,
+     -0.5
+    ],
+    [
+     11.0,
+     -6.0
+    ],
+    [
+     10.0,
+     -14.0
+    ],
+    [
+     3.0,
+     -20.6
+    ],
+    [
+     -3.4,
+     -14.6
+    ],
+    [
+     -9.4,
+     -10.6
+    ],
+    [
+     -9.0,
+     -5.0
+    ]
+   ],
+   "y": 0,
+   "high": 11,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "solid",
+     "name": "the ledge the rope hangs from",
+     "poly": [
+      [
+       10.4,
+       -10.0
+      ],
+      [
+       10.0,
+       -14.0
+      ],
+      [
+       3.0,
+       -20.6
+      ],
+      [
+       -1.0,
+       -16.85
+      ],
+      [
+       0.8,
+       -15.2
+      ],
+      [
+       3.4,
+       -16.4
+      ],
+      [
+       6.2,
+       -12.6
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      5.6,
+      -12.2
+     ],
+     "y0": 0,
+     "y1": 6.5,
+     "name": "a rope ladder, once it is let down"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "first_reach",
+   "kind": "court",
+   "at": [
+    -13.6,
+    0,
+    -31.2
+   ],
+   "turn": -35,
+   "shape": [
+    "rect",
+    10.5,
+    27
+   ],
+   "poly": [
+    [
+     -10.157,
+     -17.13
+    ],
+    [
+     -1.556,
+     -23.153
+    ],
+    [
+     -17.043,
+     -45.27
+    ],
+    [
+     -25.644,
+     -39.247
+    ]
+   ],
+   "y": 0,
+   "high": 11.5,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "solid",
+     "name": "the watchers' ledge, on the right hand",
+     "poly": [
+      [
+       -4.83,
+       -20.86
+      ],
+      [
+       -1.56,
+       -23.15
+      ],
+      [
+       -17.04,
+       -45.27
+      ],
+      [
+       -20.32,
+       -42.98
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "leaning_room",
+   "kind": "cave",
+   "at": [
+    -23,
+    0,
+    -26.6
+   ],
+   "turn": -35,
+   "shape": [
+    "rect",
+    6,
+    8
+   ],
+   "poly": [
+    [
+     -23.163,
+     -21.603
+    ],
+    [
+     -18.248,
+     -25.044
+    ],
+    [
+     -22.837,
+     -31.597
+    ],
+    [
+     -27.752,
+     -28.156
+    ]
+   ],
+   "y": 0,
+   "high": 1.7,
+   "roof": [
+    "slant",
+    2.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "coffin",
+   "kind": "cave",
+   "at": [
+    -22,
+    0,
+    -54.2
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -25.02,
+      -46.47
+     ],
+     [
+      -20.45,
+      -45.99
+     ],
+     [
+      -19.04,
+      -49.87
+     ],
+     [
+      -19.41,
+      -53.93
+     ],
+     [
+      -20.0,
+      -57.01
+     ],
+     [
+      -18.78,
+      -61.91
+     ],
+     [
+      -22.95,
+      -62.34
+     ],
+     [
+      -24.17,
+      -58.45
+     ],
+     [
+      -23.49,
+      -55.36
+     ],
+     [
+      -25.2,
+      -50.51
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -25.02,
+     -46.47
+    ],
+    [
+     -20.45,
+     -45.99
+    ],
+    [
+     -19.04,
+     -49.87
+    ],
+    [
+     -19.41,
+     -53.93
+    ],
+    [
+     -20.0,
+     -57.01
+    ],
+    [
+     -18.78,
+     -61.91
+    ],
+    [
+     -22.95,
+     -62.34
+    ],
+    [
+     -24.17,
+     -58.45
+    ],
+    [
+     -23.49,
+     -55.36
+    ],
+    [
+     -25.2,
+     -50.51
+    ]
+   ],
+   "y": 0,
+   "high": 2.4,
+   "roof": [
+    "cave",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "boulders",
+   "kind": "court",
+   "at": [
+    -22,
+    6.5,
+    -56
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -26,
+      -47.2
+     ],
+     [
+      -20.4,
+      -46.6
+     ],
+     [
+      -15.6,
+      -50.4
+     ],
+     [
+      -16.2,
+      -57.4
+     ],
+     [
+      -22.6,
+      -64.4
+     ],
+     [
+      -28.4,
+      -65.4
+     ],
+     [
+      -30,
+      -56
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -26.0,
+     -47.2
+    ],
+    [
+     -20.4,
+     -46.6
+    ],
+    [
+     -15.6,
+     -50.4
+    ],
+    [
+     -16.2,
+     -57.4
+    ],
+    [
+     -22.6,
+     -64.4
+    ],
+    [
+     -28.4,
+     -65.4
+    ],
+    [
+     -30.0,
+     -56.0
+    ]
+   ],
+   "y": 6.5,
+   "high": 5,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "black_yard",
+   "kind": "court",
+   "at": [
+    -7.6,
+    -2,
+    -74.6
+   ],
+   "turn": 49,
+   "shape": [
+    "rect",
+    15,
+    29
+   ],
+   "poly": [
+    [
+     -23.464,
+     -70.747
+    ],
+    [
+     -13.623,
+     -59.427
+    ],
+    [
+     8.264,
+     -78.453
+    ],
+    [
+     -1.577,
+     -89.773
+    ]
+   ],
+   "y": -2,
+   "high": 13.5,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the shelf at the way in",
+     "poly": [
+      [
+       -20.84,
+       -67.73
+      ],
+      [
+       -13.62,
+       -59.43
+      ],
+      [
+       -11.96,
+       -60.87
+      ],
+      [
+       -19.18,
+       -69.17
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -14.91,
+      -64.27
+     ],
+     "b": [
+      -11.22,
+      -67.48
+     ],
+     "y0": 0,
+     "y1": -2,
+     "wide": 4,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "solid",
+     "name": "the long ledge, on the left hand",
+     "poly": [
+      [
+       -23.46,
+       -70.75
+      ],
+      [
+       -20.84,
+       -67.73
+      ],
+      [
+       1.05,
+       -86.75
+      ],
+      [
+       -1.58,
+       -89.77
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "solid",
+     "name": "the pulpit",
+     "poly": [
+      [
+       -4.02,
+       -72.01
+      ],
+      [
+       -1.92,
+       -69.6
+      ],
+      [
+       2.6,
+       -73.53
+      ],
+      [
+       0.5,
+       -75.95
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "open",
+     "name": "the fallen slab, a bridge",
+     "poly": [
+      [
+       -7.92,
+       -79.09
+      ],
+      [
+       -2.68,
+       -73.05
+      ],
+      [
+       -0.71,
+       -74.76
+      ],
+      [
+       -5.96,
+       -80.79
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "bald",
+   "kind": "court",
+   "at": [
+    15.4,
+    -2,
+    -94.6
+   ],
+   "turn": 0,
+   "shape": [
+    "round",
+    14
+   ],
+   "poly": [
+    [
+     15.4,
+     -108.6
+    ],
+    [
+     19.023,
+     -108.123
+    ],
+    [
+     22.4,
+     -106.724
+    ],
+    [
+     25.299,
+     -104.499
+    ],
+    [
+     27.524,
+     -101.6
+    ],
+    [
+     28.923,
+     -98.223
+    ],
+    [
+     29.4,
+     -94.6
+    ],
+    [
+     28.923,
+     -90.977
+    ],
+    [
+     27.524,
+     -87.6
+    ],
+    [
+     25.299,
+     -84.701
+    ],
+    [
+     22.4,
+     -82.476
+    ],
+    [
+     19.023,
+     -81.077
+    ],
+    [
+     15.4,
+     -80.6
+    ],
+    [
+     11.777,
+     -81.077
+    ],
+    [
+     8.4,
+     -82.476
+    ],
+    [
+     5.501,
+     -84.701
+    ],
+    [
+     3.276,
+     -87.6
+    ],
+    [
+     1.877,
+     -90.977
+    ],
+    [
+     1.4,
+     -94.6
+    ],
+    [
+     1.877,
+     -98.223
+    ],
+    [
+     3.276,
+     -101.6
+    ],
+    [
+     5.501,
+     -104.499
+    ],
+    [
+     8.4,
+     -106.724
+    ],
+    [
+     11.777,
+     -108.123
+    ]
+   ],
+   "y": -2,
+   "high": 13,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cleft",
+   "kind": "stair",
+   "at": [
+    -5.3,
+    -2,
+    -94.2
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    9.4,
+    6.8
+   ],
+   "poly": [
+    [
+     -10.0,
+     -90.8
+    ],
+    [
+     -0.6,
+     -90.8
+    ],
+    [
+     -0.6,
+     -97.6
+    ],
+    [
+     -10.0,
+     -97.6
+    ]
+   ],
+   "y": -2,
+   "high": 12.4,
+   "roof": [
+    "cave",
+    1
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      -1.6,
+      -96.1
+     ],
+     "b": [
+      -7.1,
+      -96.1
+     ],
+     "y0": -2,
+     "y1": 2.25,
+     "wide": 2.2,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 2.25,
+     "under": "solid",
+     "name": "the turn",
+     "poly": [
+      [
+       -7.1,
+       -97.6
+      ],
+      [
+       -7.1,
+       -90.8
+      ],
+      [
+       -10.0,
+       -90.8
+      ],
+      [
+       -10.0,
+       -97.6
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -7.1,
+      -92.3
+     ],
+     "b": [
+      -1.6,
+      -92.3
+     ],
+     "y0": 2.25,
+     "y1": 6.5,
+     "wide": 2.2,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 6.5,
+     "under": "open",
+     "name": "the head",
+     "poly": [
+      [
+       -0.6,
+       -93.6
+      ],
+      [
+       -0.6,
+       -90.8
+      ],
+      [
+       -1.6,
+       -90.8
+      ],
+      [
+       -1.6,
+       -93.6
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "strait",
+   "kind": "passage",
+   "at": [
+    -1.9,
+    -2,
+    -110.9
+   ],
+   "turn": -42,
+   "shape": [
+    "rect",
+    3.2,
+    12.6
+   ],
+   "poly": [
+    [
+     1.126,
+     -105.148
+    ],
+    [
+     3.505,
+     -107.289
+    ],
+    [
+     -4.926,
+     -116.652
+    ],
+    [
+     -7.305,
+     -114.511
+    ]
+   ],
+   "y": -2,
+   "high": 12,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the threshold",
+     "poly": [
+      [
+       -4.69,
+       -111.61
+      ],
+      [
+       -2.32,
+       -113.75
+      ],
+      [
+       -4.93,
+       -116.65
+      ],
+      [
+       -7.3,
+       -114.51
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      0.11,
+      -108.67
+     ],
+     "b": [
+      -3.51,
+      -112.68
+     ],
+     "y0": -2,
+     "y1": 0,
+     "wide": 3.2,
+     "ramp": true,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "rows",
+   "kind": "court",
+   "at": [
+    0,
+    0,
+    -129
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -20,
+      -120
+     ],
+     [
+      -13,
+      -118.2
+     ],
+     [
+      -1,
+      -118.2
+     ],
+     [
+      8,
+      -116.6
+     ],
+     [
+      17,
+      -119
+     ],
+     [
+      20,
+      -127
+     ],
+     [
+      20,
+      -140.4
+     ],
+     [
+      -20,
+      -140.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -20.0,
+     -120.0
+    ],
+    [
+     -13.0,
+     -118.2
+    ],
+    [
+     -1.0,
+     -118.2
+    ],
+    [
+     8.0,
+     -116.6
+    ],
+    [
+     17.0,
+     -119.0
+    ],
+    [
+     20.0,
+     -127.0
+    ],
+    [
+     20.0,
+     -140.4
+    ],
+    [
+     -20.0,
+     -140.4
+    ]
+   ],
+   "y": 0,
+   "high": 7,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "look_out",
+   "kind": "cave",
+   "at": [
+    -30,
+    0,
+    -134
+   ],
+   "turn": 0,
+   "shape": [
+    "cave",
+    [
+     [
+      -21.6,
+      -124.6
+     ],
+     [
+      -21.6,
+      -131
+     ],
+     [
+      -24,
+      -137
+     ],
+     [
+      -25,
+      -144.6
+     ],
+     [
+      -36,
+      -146
+     ],
+     [
+      -39,
+      -138
+     ],
+     [
+      -36,
+      -128
+     ],
+     [
+      -29,
+      -123.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -21.6,
+     -124.6
+    ],
+    [
+     -21.6,
+     -131.0
+    ],
+    [
+     -24.0,
+     -137.0
+    ],
+    [
+     -25.0,
+     -144.6
+    ],
+    [
+     -36.0,
+     -146.0
+    ],
+    [
+     -39.0,
+     -138.0
+    ],
+    [
+     -36.0,
+     -128.0
+    ],
+    [
+     -29.0,
+     -123.6
+    ]
+   ],
+   "y": 0,
+   "high": 5.4,
+   "roof": [
+    "cave",
+    1.2
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      -24.4,
+      -129
+     ],
+     "b": [
+      -30.4,
+      -133
+     ],
+     "y0": 0,
+     "y1": 2.2,
+     "wide": 2.6,
+     "ramp": true,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 2.2,
+     "under": "solid",
+     "name": "the shelf over the water",
+     "poly": [
+      [
+       -30.4,
+       -129.6
+      ],
+      [
+       -28.6,
+       -136.0
+      ],
+      [
+       -24.8,
+       -141.0
+      ],
+      [
+       -25.0,
+       -144.6
+      ],
+      [
+       -36.0,
+       -146.0
+      ],
+      [
+       -39.0,
+       -138.0
+      ],
+      [
+       -36.0,
+       -128.0
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  }
+ ],
+ "ways": [
+  {
+   "a": "mouth",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 6,
+   "high": 5,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the open foot of the ravine"
+  },
+  {
+   "a": "mouth",
+   "b": "first_reach",
+   "at": [
+    -6.8,
+    -15.4
+   ],
+   "y": 0,
+   "wide": 5,
+   "high": 6,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "first_reach",
+   "b": "mouth",
+   "at": [
+    -1.4,
+    -20.1
+   ],
+   "y": 6.5,
+   "wide": 2.2,
+   "high": 4,
+   "head": "broken",
+   "kind": "shortcut",
+   "leaf": "a thorn hurdle, pulled in from the ledge; then the rope ladder is let down",
+   "side": "first_reach",
+   "note": ""
+  },
+  {
+   "a": "first_reach",
+   "b": "leaning_room",
+   "at": [
+    -19.54,
+    -29.48
+   ],
+   "y": 0,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a gap between two leaning slabs"
+  },
+  {
+   "a": "first_reach",
+   "b": "coffin",
+   "at": [
+    -22.1,
+    -44.6
+   ],
+   "y": 0,
+   "wide": 3.2,
+   "high": 2.5,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "first_reach",
+   "b": "boulders",
+   "at": [
+    -18.8,
+    -45.8
+   ],
+   "y": 6.5,
+   "wide": 3,
+   "high": 4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "coffin",
+   "b": "black_yard",
+   "at": [
+    -19.9,
+    -62.8
+   ],
+   "y": 0,
+   "wide": 3,
+   "high": 2.5,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "boulders",
+   "b": "black_yard",
+   "at": [
+    -23.6,
+    -66.4
+   ],
+   "y": 6.5,
+   "wide": 3,
+   "high": 4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "black_yard",
+   "b": "bald",
+   "at": [
+    4.2,
+    -84.8
+   ],
+   "y": -2,
+   "wide": 4.4,
+   "high": 7,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "bald",
+   "b": "cleft",
+   "at": [
+    0.4,
+    -96.1
+   ],
+   "y": -2,
+   "wide": 1.8,
+   "high": 3,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "a crack that is not seen till it is passed"
+  },
+  {
+   "a": "cleft",
+   "b": "black_yard",
+   "at": [
+    -2,
+    -90
+   ],
+   "y": 6.5,
+   "wide": 1.8,
+   "high": 3,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "bald",
+   "b": "strait",
+   "at": [
+    4.2,
+    -104.4
+   ],
+   "y": -2,
+   "wide": 2.8,
+   "high": 7,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "strait",
+   "b": "rows",
+   "at": [
+    -6.6,
+    -117
+   ],
+   "y": 0,
+   "wide": 3,
+   "high": 7,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "rows",
+   "b": "look_out",
+   "at": [
+    -20.8,
+    -128
+   ],
+   "y": 0,
+   "wide": 2.4,
+   "high": 3,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "look_out",
+   "b": null,
+   "at": [
+    -31.4,
+    -146.4
+   ],
+   "y": 3.1,
+   "wide": 7,
+   "high": 2.6,
+   "head": "broken",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the cave's open side, over the river"
+  },
+  {
+   "a": "rows",
+   "b": null,
+   "at": [
+    0,
+    -141
+   ],
+   "y": 0,
+   "wide": 7,
+   "high": 3.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the arena's own gate: the boulder in the ford"
+  }
+ ],
+ "ring": null,
+ "foes": [
+  {
+   "chamber": "first_reach",
+   "id": "cthulhu_cultist",
+   "x": -19.83,
+   "z": -36.61,
+   "y": 0,
+   "note": "by the fire basket at the reach's far end, warming one hand; he carries the word up if he is let"
+  },
+  {
+   "chamber": "first_reach",
+   "id": "cthulhu_cultist",
+   "x": -16.55,
+   "z": -41.34,
+   "y": 6.5,
+   "note": "on the ledge, looking down into the yard on the other side; comes to the edge when the one below calls"
+  },
+  {
+   "chamber": "leaning_room",
+   "id": "being_from_beyond",
+   "x": -23.43,
+   "z": -28.25,
+   "y": 0,
+   "note": "hangs in the corner where the three slabs meet, half in it; seen only when the lantern has been inside a breath or two"
+  },
+  {
+   "chamber": "coffin",
+   "id": "rat_swarm",
+   "x": -21.85,
+   "z": -55.59,
+   "y": 0,
+   "note": "on the bones of the feast, in the narrowest place; runs from the light first, then comes back along the wall"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "cthulhu_cultist",
+   "x": -8.09,
+   "z": -73.64,
+   "y": -2,
+   "note": "at the cauldron, stirring, his back to the shelf"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "cthulhu_cultist",
+   "x": -2.57,
+   "z": -75.52,
+   "y": -2,
+   "note": "splitting wood for the fire, under the slab"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "reanimated_corpse",
+   "x": -1.73,
+   "z": -81.56,
+   "y": -2,
+   "note": "stands by the way out, a body from the potter's field with its shroud pinned on; does not move until one is past the fire"
+  },
+  {
+   "chamber": "boulders",
+   "id": "ghoul",
+   "x": -24,
+   "z": -57,
+   "y": 6.5,
+   "note": "crouched over a crack in the boulders, listening to the rats in the cave under it"
+  },
+  {
+   "chamber": "look_out",
+   "id": "moon_bog_wraith",
+   "x": -33,
+   "z": -141,
+   "y": 2.2,
+   "note": "at the shelf's edge, looking across at the island with its back to the cave"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "first_reach",
+   "id": "a box of cartridges",
+   "x": -4.46,
+   "z": -24.42,
+   "y": 6.5,
+   "note": "on the watchers' ledge, by the hurdle"
+  },
+  {
+   "chamber": "leaning_room",
+   "id": "an Echo casket",
+   "x": -26.14,
+   "z": -27.94,
+   "y": 0,
+   "note": "under the low corner"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "an Echo casket",
+   "x": 0.69,
+   "z": -73.59,
+   "y": 6.5,
+   "note": "on the pulpit, across the slab"
+  },
+  {
+   "chamber": "look_out",
+   "id": "a box of cartridges",
+   "x": -35.6,
+   "z": -143,
+   "y": 2.2,
+   "note": "in the skiff"
+  },
+  {
+   "chamber": "rows",
+   "id": "the page Goodwife Pickman's Deposition",
+   "x": -3.4,
+   "z": -133,
+   "y": 0,
+   "note": "where it lies today, 9 m before the gate"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "mouth",
+   "id": "firepit_a",
+   "x": 3.6,
+   "z": -6.4,
+   "y": 0,
+   "note": "and by it two bedrolls and a tent of blankets: the camp left in a hurry"
+  },
+  {
+   "chamber": "mouth",
+   "id": "thorn_wind_bent",
+   "x": -6.2,
+   "z": -7.4,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "first_reach",
+   "id": "fire_basket_stake",
+   "x": -21.43,
+   "z": -36.46,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "first_reach",
+   "id": "dark_lantern_police",
+   "x": -14.01,
+   "z": -24.81,
+   "y": 0,
+   "note": "dropped, its glass starred"
+  },
+  {
+   "chamber": "coffin",
+   "id": "robe_tree",
+   "x": -20.93,
+   "z": -49.06,
+   "y": 0,
+   "note": "the vestry: the coven change here"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "cauldron_tripod",
+   "x": -6.28,
+   "z": -75.22,
+   "y": -2,
+   "note": "over the fire"
+  },
+  {
+   "chamber": "black_yard",
+   "id": "goat_stake",
+   "x": -6.19,
+   "z": -68.41,
+   "y": -2,
+   "note": ""
+  },
+  {
+   "chamber": "black_yard",
+   "id": "cock_crate",
+   "x": 2.7,
+   "z": -75.86,
+   "y": -2,
+   "note": ""
+  },
+  {
+   "chamber": "black_yard",
+   "id": "balefire_stack",
+   "x": -5.05,
+   "z": -78.67,
+   "y": -2,
+   "note": "unlit, for the night itself"
+  },
+  {
+   "chamber": "bald",
+   "id": "white_stone",
+   "x": 15.4,
+   "z": -94.6,
+   "y": -2,
+   "note": "in the middle, its broad faces to the way in and the way out"
+  },
+  {
+   "chamber": "rows",
+   "id": "row_stone_a",
+   "x": -9.6,
+   "z": -125,
+   "y": 0,
+   "note": "the first of the row that runs on over the water"
+  },
+  {
+   "chamber": "rows",
+   "id": "row_stone_b",
+   "x": 7.4,
+   "z": -122.4,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "look_out",
+   "id": "skiff_a",
+   "x": -34.6,
+   "z": -142,
+   "y": 2.2,
+   "note": "drawn up on two rollers"
+  }
+ ]
+}
