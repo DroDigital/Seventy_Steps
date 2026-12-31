@@ -3,22 +3,35 @@
 You write the words, Tripo makes the model, you judge it with your own eyes, make it again if it is not right, and bring the file home. What you hand over is a record file and the raw files; another hand
 bakes them for the game. The author pays for every generation: write each prompt so well that the first take is the one that stays, look before you spend again, and do not make what already exists.
 
-## The steps for one model (ids like `rock_granite_split_a`)
+## The steps (in batches: every message you send costs the author the reading of all that went before, so do many things in each)
 
-1. **Words** (below), then `mcp__Tripo3d_MCP__tripo_text_to_model` with exactly: `family:"hd"`, `model_version:"v3.5-20261108"`, `texture:true`, `texture_quality:"standard"`, `pbr:true`,
-   `idempotency_key:"s7-<id>-t1"` (t2, t3 for later takes), `prompt_text`, `negative_prompt`. Load the tools' schemas with ToolSearch (`select:mcp__Tripo3d_MCP__tripo_text_to_model,...`) first.
-   Submit several one after another; several hands share the account, so on `concurrency_limit_reached` do something else for a minute and try again. If the answer says there are no credits left, stop
-   generating, say so in your report, and finish what is already made.
-2. A generation takes one to two minutes. `tripo_get_model_task(task_id)` until `success`; its `model_ids[0]` is the model.
-3. `tripo_get_model_asset(model_id)`, then `python -I $S/bin/grab.py view <model_id> $S/raw/<id>/view.webp` (it finds the signed link in the record of the tool's answer and never prints it: do not copy links yourself).
-   Several at once on one sheet: `python -I $S/bin/sheet.py <out.png> name=path ...`; open the sheet with Read. (`python` here is `$S/venv/bin/python`.)
-4. **Judge it** against its words and its use: the right thing? the right age and place? its outline readable from ten metres at 640 by 360? true materials? no text, no base plate, no ground, one thing only? If something the
-   player would notice is wrong, mend the words and make take 2. Three takes at the most; then take the best and say what is wrong with it.
-5. `tripo_export_model` (`format:"glb"`, `texture_size:2048`, `name:"<id>"`, a key `s7-<id>-glb`), `tripo_get_model_task` until success, `tripo_get_model_export(export_id)`, then
-   `python -I $S/bin/grab.py file <export_id> $S/raw/<id>/whole.glb` and `node tools/creatures/glb_plain.mjs $S/raw/<id>/whole.glb $S/raw/<id>/whole_plain.glb` (from the repository copy you work in; Tripo packs its files, this unpacks them).
-6. **Parts**, only where your list says so (it breaks, or something in it moves or is taken out): `tripo_segment_model` (`segmentation_granularity:"detailed"` for a thing of boards, staves or many pieces, `"balanced"`
-   for one of few), then the asset's `part_names`, then export and fetch it the same way as `parts.glb`, `parts_plain.glb`. The parts come on the same frame as the whole.
-7. **The record**: an entry in `tools/props/sources/<family>.json` (yours alone; see the crate's in `first.json`), written as you go, committed now and then.
+`M="$S/venv/bin/python -I $S/bin/models.py"` keeps the record for you: it reads what you asked of Tripo and what Tripo answered, and writes words, ids, parts, hashes and
+sizes into `tools/props/sources/<family>.json` itself. You never copy a prompt, an id or a link into a file. `$M status <family>` says at any time what is to do.
+
+Load the tools once: ToolSearch `select:mcp__Tripo3d_MCP__tripo_text_to_model,mcp__Tripo3d_MCP__tripo_get_model_task,mcp__Tripo3d_MCP__tripo_export_model,mcp__Tripo3d_MCP__tripo_get_model_export,mcp__Tripo3d_MCP__tripo_segment_model,mcp__Tripo3d_MCP__tripo_get_model_asset`.
+
+**One round, five models at a time.** Each line is ONE message with all its calls in it:
+1. Five `tripo_text_to_model`: `family:"hd"`, `model_version:"v3.5-20261108"`, `texture:true`, `texture_quality:"standard"`, `pbr:true`, `idempotency_key:"s7-<id>-t1"` (t2, t3 for later takes: exactly this form),
+   `prompt_text`, `negative_prompt`. In the same message, the exports or splittings of the round before.
+2. `sleep 95` in Bash.
+3. `tripo_get_model_task` for all of them (`model_ids[0]` is the model; one still running: look again with the next batch).
+4. `tripo_export_model` for all (`source_model_id`, `format:"glb"`, `texture_size:2048`, `name:"<id>"`, key `s7-<id>-glb`), and at once in the same message the next five generations. An export takes seven seconds.
+5. `tripo_get_model_task` for the exports (each gives `export_id`), then in one message `tripo_get_model_export` for all of them.
+6. `$M files <family> <id> <id> ...`: fetches, unpacks, records, measures, and draws every model from five sides on one sheet. Read the sheet.
+7. **Judge** (below), `$M set <family> <id> ...` for what must be corrected, new takes with the next round.
+Never more than **five of yours running at once** (ten slots serve everyone, and others are at work). On `concurrency_limit_reached` do not try again at once: do the next line of your round first.
+If the answer says there are no credits left: stop generating, say so, finish what is made.
+
+**Judging.** The right thing, of the right age and place? Its outline readable from ten metres at 640 by 360? True materials? No text, base plate, ground or second thing? Natural where it should be natural (a "ledge" that comes out as a
+mason's stair has failed), straight and level where it stands in a row? Good behind and above too? Its front under "its front (+x)" (then `turn` stays -90; if its broad side lies along x, `turn=0`; if its front is its back, 90)?
+A fault the player would notice: mend the words, take 2. Three takes at the most; then the best, and its weakness in `notes`. `true to ... it is [..]` in the tool's answer are its true metres: where they differ from the list's, set `size` (and
+`fit`) to what is right for the thing, not to what was asked.
+
+**Parts**, where the list says B (it breaks) or M (something in it moves or comes out): when the whole is good, `tripo_segment_model` (`source_model_id`, `segmentation_granularity:"detailed"` for a thing of boards, staves or many pieces,
+`"balanced"` for one of few; key `s7-<id>-seg`), a minute later its task gives the model of parts; export that one the same way (key `s7-<id>-pglb`); `$M files` fetches it and draws its parts in colours.
+For M say in `moves` which part it is and how it moves, e.g. `$M set store trunk_a 'moves={"lid":"the domed lid, hinged at the back"}'`.
+
+**The record** (written for you; what you must look over yourself: `size`, `fit`, `turn`, `page`, `uses`, `realms`, `breaks`, `moves`, `notes`):
 
 ```json
 { "family": "land", "models": [ {
@@ -54,5 +67,5 @@ piece, with the period's own names for the pieces; how age, damp, use and its ta
 - **No people, no animals, no likeness of a real person, no trade marks.** The author's name, address and project never go into a prompt.
 
 ## Handing over
-Commit `tools/props/sources/<family>.json` in `$S/wt/assets` (others commit there too: only `git add` your own file; if git says the index is locked, wait and try again). A sheet of all your models: `$S/assets/sheets/<family>.png`. Report: what is made, what was made
-again and why, what is weak, what is missing, and any generation that failed.
+Commit `tools/props/sources/<family>.json` in `$S/wt/assets` after every round (others commit there too: only `git add` your own file, and `first.json` where the tool wrote into it; if git says the index is locked, wait and try again): what is not committed is lost
+when the usage limit falls. At the end `$M status <family>` must say "done" for all. Report: what was made again and why, what is weak, what is missing. Name the sheets worth the lead's eyes.

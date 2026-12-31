@@ -1,4 +1,4 @@
-"""store_look.py <out.png> [--parts] <label=plain.glb> ...: each model drawn flat-on from its front (+z), its right (+x), its back (-z) and from above,
+"""store_look.py <out.png> [--parts] <label=plain.glb> ...: each model drawn flat-on three-quarter, from its front (Tripo's +x), its left (+z), its back and from above,
 by splatting points of its triangles with their texture's colour (or a colour for each part). To judge turn, backs, proportions. Run with python -I."""
 import io, json, struct, sys
 import numpy as np
@@ -89,7 +89,7 @@ def load(path):
     return out
 
 
-def points(prims, byPart, rng, count=1600000):
+def points(prims, byPart, rng, count=2600000):
     A, C, N = [], [], []
     areas = []
     for name, P, I, uv, tex in prims:
@@ -133,30 +133,42 @@ def draw(P, C, N, right, up, toward, size):
     return Image.fromarray(im.astype(np.uint8))
 
 
-args = sys.argv[1:]
-byPart = '--parts' in args
-args = [a for a in args if a != '--parts']
-out, items = args[0], [a.split('=', 1) for a in args[1:]]
-V = 250
+V = 300
 X, Y, Z = np.eye(3)
-sheet = Image.new('RGB', (V * 4 + 150, V * len(items)), (74, 74, 74))
-d = ImageDraw.Draw(sheet)
-rng = np.random.default_rng(1)
-for r, (name, path) in enumerate(items):
+TQ = np.array([.78, .28, .56]); TQ = TQ / np.linalg.norm(TQ); TR = np.cross(Y, TQ); TR = TR / np.linalg.norm(TR); TU = np.cross(TQ, TR)
+VIEWS = [('three-quarter', TR, TU, TQ), ('its front (+x)', -Z, Y, X), ('its left (+z)', X, Y, Z), ('its back (-x)', Z, Y, -X), ('above', -Z, -X, Y)]
+
+
+def row(job):
+    name, path, byPart = job
     prims = load(path)
-    P, C, N = points(prims, byPart, rng)
+    P, C, N = points(prims, byPart, np.random.default_rng(1))
     lo, hi = P.min(0), P.max(0)
     size = hi - lo
-    tris = sum(len(p[2]) for p in prims)
-    mean = C.mean(0)
-    for k, (a, b, c) in enumerate([(X, Y, Z), (-Z, Y, X), (-X, Y, -Z), (X, -Z, Y)]):
-        sheet.paste(draw(P, C, N, a, b, c, V), (150 + k * V, r * V))
-    lines = [name, f'{tris} tris', f'{len(prims)} parts', 'x %.3f' % size[0], 'y %.3f' % size[1], 'z %.3f' % size[2], 'foot %.3f' % lo[1]]
+    lines = [name, f'{sum(len(p[2]) for p in prims)} tris', f'{len(prims)} parts', 'x %.3f' % size[0], 'y %.3f' % size[1], 'z %.3f' % size[2], 'foot %.3f' % lo[1]]
     if not byPart:
-        lines.append('mean %d %d %d' % tuple(mean))
+        lines.append('mean %d %d %d' % tuple(C.mean(0)))
+    strip = Image.new('RGB', (V * len(VIEWS) + 150, V), (74, 74, 74))
+    for k, (_, a, b, c) in enumerate(VIEWS):
+        strip.paste(draw(P, C, N, a, b, c, V), (150 + k * V, 0))
+    d = ImageDraw.Draw(strip)
     for q, t in enumerate(lines):
-        d.text((6, r * V + 8 + q * 16), t, fill=(235, 235, 235))
-    print(' '.join(lines))
-for k, t in enumerate(['front +z', 'right +x', 'back -z', 'above']):
-    d.text((156 + k * V, 2), t, fill=(255, 220, 120))
-sheet.save(out)
+        d.text((6, 8 + q * 16), t, fill=(235, 235, 235))
+    return strip, ' '.join(lines)
+
+
+if __name__ == '__main__':
+    from multiprocessing import Pool
+    args = sys.argv[1:]
+    byPart = '--parts' in args
+    args = [a for a in args if a != '--parts']
+    jobs = [(*a.split('=', 1), byPart) for a in args[1:]]
+    sheet = Image.new('RGB', (V * len(VIEWS) + 150, V * len(jobs)), (74, 74, 74))
+    with Pool(min(3, len(jobs))) as pool:
+        for r, (strip, said) in enumerate(pool.imap(row, jobs)):
+            sheet.paste(strip, (0, r * V))
+            print(said)
+    d = ImageDraw.Draw(sheet)
+    for k, v in enumerate(VIEWS):
+        d.text((156 + k * V, 2), v[0], fill=(255, 220, 120))
+    sheet.save(args[0])
