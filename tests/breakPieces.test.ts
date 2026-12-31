@@ -13,10 +13,10 @@ import { PUSH } from '../src/data/impact';
 import { comeApart, type Part, type Piece, type Shape } from '../src/render/breaks/comeApart';
 import { boxOf, eachFace, trisOf, volume, type Tris } from '../src/render/breaks/cut';
 import { cornersOf, drawnThing, hideThing, markThings, thingGone, thingStood } from '../src/render/breaks/drawnThings';
-import { letFall } from '../src/render/breaks/fallingPieces';
+import { FALLING, letFall } from '../src/render/breaks/fallingPieces';
 import { layPieces } from '../src/render/breaks/pieceMesh';
 import { KIT_ITEMS } from '../src/render/kitItems';
-import { createFallen, type Fallen } from '../src/render/physics/fallen';
+import { createFallen, FALLEN, type Fallen } from '../src/render/physics/fallen';
 import type { Game } from '../src/systems/components';
 import { createRng } from '../src/core/rng';
 
@@ -182,11 +182,14 @@ describe('where a thing is drawn', () => {
 });
 
 describe('how its pieces fall', () => {
+  /** Seconds in which any heap has come to rest, by the game's own rules (2026-12-31: it was five, and three crates of 7,516 were not done): what still stands is let fall until `stand[1]`, is given `falls` to go over, and all must then have been slow for `still` and `calm`. */
+  const DONE = FALLING.stand[1] + FALLING.falls + FALLING.still + FALLEN.calm;
+
   it('by a man\'s push: they drop and tumble, nothing flies, and all of it lies low in some seconds', () => {
     for (const { s, parts } of [THINGS[0], THINGS.find((t) => t.s.form === 'cask')!]) for (const push of [PUSH.cane[0], PUSH.axe[1]]) {
       let quick = 0;
       let high = 0;
-      const { pieces, fall } = falls(s, parts, push, 5, (t, speeds, ys) => {
+      const { pieces, fall } = falls(s, parts, push, DONE, (t, speeds, ys) => {
         if (t < 0.3) quick = Math.max(quick, ...speeds);
         high = Math.max(high, ...ys);
       });
@@ -268,9 +271,9 @@ describe('how its pieces fall', () => {
   it('what lies stays so, until somebody walks into it, something comes down on it, or what it lies on is taken away', () => {
     const { s, parts } = THINGS[0];
     const g = field();
-    const { fall, f, pieces } = falls(s, parts, 14, 5, undefined, g);
+    const { fall, f, pieces } = falls(s, parts, 14, DONE, undefined, g);
     const fast = (l: typeof fall): boolean => f.lies(l.thing) && !l.awake();
-    let t = 5;
+    let t = DONE;
     const wait = (sec: number): void => {
       for (const end = t + sec; t < end; t += 1 / 60) f.update(t);
     };
@@ -346,7 +349,7 @@ describe('how its pieces fall', () => {
 
   it('a later blow moves what lies there, by no more than a man\'s', () => {
     const { s, parts } = THINGS[0];
-    const { fall } = falls(s, parts, 14, 5);
+    const { fall } = falls(s, parts, 14, DONE);
     expect(fall.awake()).toBe(false);
     const p = fall.at(0).p;
     fall.strike({ at: { ...p }, dir: { x: 1, y: 0, z: 0 }, push: PUSH.axe[1] }, 0.6);
