@@ -218,15 +218,15 @@ export const OIL = { carry: 5 };
  */
 export const GUN = {
   chamber: 6, // rounds the cylinder holds
-  carry: 18, // three spare cylinders carried, beyond the six already loaded (it was two: a first public playthrough ran dry again and again, "why is it so difficult to find bullets?")
-  start: 12, // spare rounds a new investigator carries (and the cylinder starts full; it was 6)
+  carry: 0, // spare rounds carried beyond a full cylinder: none, six shots in all (2026-12-31, asked: "it should start at max 6 (so one magazine) and up to 18 with the 2 keepsakes"; it was 18). The Sexton's Cartridge Belt and Johansen's pouch add six each (data/keepsakes.ts). What is loaded and what is spare are counted together (gun.ts `leadHeld`)
+  start: 0, // spare rounds a new investigator carries (the cylinder starts full; it was 12)
   box: 6, // rounds in a box bought
   find: 4, // rounds in a box lying about the open world...
   cache: 4, // ...and in each dungeon's caches
   reach: { near: 3, far: 18, floor: 0.25, curve: 1.3 }, // damage: whole to `near` metres, then falling to `floor` of it at `far`, by this power of the way there (1 is evenly; more, sooner). (2026-12-27, asked: more damage. It was 0.12 at fifteen metres, by 1.6: half gone at seven)
   scatter: { base: 0.6, perMetre: 0.9 }, // aim: the cone the bullet may stray in, in degrees, `base` up to `near` metres and the more for each metre past it
   keen: { chance: 0.1, weight: 1.5 }, // its critical strikes (systems/keen.ts)
-  silver: { carry: 12, weight: 1.6, horror: 0.5, worth: 50 }, // (2026-12-27, asked) silver rounds: the most that are carried, those in the cylinder counted; what one weighs on those the bestiary says silver hurts (on anything else it does what lead does), and the share of what that adds that counts on a horror; the Echoes paid for each one given that there is no room for
+  silver: { carry: 6, weight: 1.6, horror: 0.5, worth: 50 }, // (2026-12-27, asked) silver rounds: the most that are carried, those in the cylinder counted, whatever keepsakes are held (2026-12-31, asked: "always only 1 magazine of 6"; it was 12); what one weighs on those the bestiary says silver hurts (on anything else it does what lead does), and the share of what that adds that counts on a horror; the Echoes paid for each one given that there is no room for
   level: { max: 5, damage: 0.15, reach: 1.5, scatter: 0.1, cost: [1, 1, 2, 2, 3] as readonly number[] }, // each level set in: its share of damage, the metres it puts `near` and `far` off, its share less scatter; the star-stones each costs
 };
 

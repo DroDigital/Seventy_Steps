@@ -7,7 +7,7 @@
  * (render/deep/score.ts), so any moment can be drawn. Pure: no canvas.
  */
 
-import { flash } from '../render/deep/score';
+import { glow } from '../render/deep/score';
 
 export const LOGO = {
   size: [256, 82] as const, // logical pixels, drawn at two screen pixels each
@@ -46,8 +46,7 @@ export function sigilLight(t: number): number {
 
 /** How much of a beat's light there is behind letter `k` of word `w` (0..1), `beats` after the first: it comes from the heart behind the middle of the name, and goes out to either side. */
 export function letterBehind(w: 0 | 1, k: number, beats: number): number {
-  const late = beats - LOGO.behind.from - LOGO.behind.apart * aside(w, k);
-  return late < 0 ? 0 : flash(late - Math.floor(late));
+  return glow(beats - LOGO.behind.from - LOGO.behind.apart * aside(w, k));
 }
 
 /** The seconds after which nothing more takes fire: the wordmark is whole. */

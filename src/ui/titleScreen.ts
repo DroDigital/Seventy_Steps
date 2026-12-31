@@ -19,9 +19,10 @@ import { saveNow } from './autosave';
 import type { Deep } from './deep';
 import { desktop } from './desktop';
 import { reducedMotion } from './menuFx';
+import { watchPointer } from './pointerWatch';
 import { button, createScreen, el, footer, LIFT_ROOM, title, type Page } from './menuKit';
 import { box } from './menuParts';
-import { flash } from '../render/deep/score';
+import { glow } from '../render/deep/score';
 import { wordmark } from './logo';
 import { titlePulse } from './titlePulse';
 import { SIGNS } from './signs';
@@ -51,8 +52,6 @@ export interface TitleOptions {
 const LINES = { first: 1150, each: 75, rise: 620, hurried: 260 };
 /** No line is taken before it can be read (ms after the opening): the key that opened the title, struck twice, is not a choice. */
 const READABLE = LINES.first + LINES.rise * 0.35;
-/** The pointer has moved so far (px) before the eye behind the words is told of it. */
-const NOTICED = 28;
 /** As the dream begins the words are left above us with all else, and are gone before the last of the light is: over so long (ms), and so far up (percent of the window's height). */
 const LEAVES = { name: [900, 17], menu: [700, 9] } as const;
 
@@ -106,16 +105,10 @@ export function showTitle(o: TitleOptions): void {
     named = on;
     head.style.opacity = on ? '1' : '0';
   };
-  let [px, py] = [-99, -99];
-  const watched = (e: PointerEvent): void => {
-    if (Math.hypot(e.clientX - px, e.clientY - py) < NOTICED) return;
-    [px, py] = [e.clientX, e.clientY];
-    deep.look(px, py);
-  };
-  addEventListener('pointermove', watched, { passive: true });
+  const unwatched = watchPointer((at) => deep.look(at));
   screen.onClose = () => {
     seen.disconnect();
-    removeEventListener('pointermove', watched);
+    unwatched();
     head.remove();
   };
   /** The light under the chosen line beats with the heart behind it (ui/lightLook.ts reads `--beat`). */
@@ -123,7 +116,7 @@ export function showTitle(o: TitleOptions): void {
   const lives = (): void => {
     if (!panel.isConnected) return;
     const beats = titlePulse.beats();
-    const now = beats < 0 || reducedMotion() ? 0 : Math.round(flash(beats - Math.floor(beats)) * 40) / 40;
+    const now = reducedMotion() ? 0 : Math.round(glow(beats) * 40) / 40;
     if (now !== beat) panel.style.setProperty('--beat', String((beat = now)));
     requestAnimationFrame(lives);
   };

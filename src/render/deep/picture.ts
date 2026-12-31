@@ -11,7 +11,7 @@ import type { PaneLight } from './gate';
 import type { Moment } from './moment';
 import { facesOf, type Net } from './net';
 import { PANE } from './pane';
-import { BEAT, BEATS, LOOP, type Poise, poiseOf } from './score';
+import { BEAT, BEATS, heaved, LOOP, type Poise, poiseOf } from './score';
 import { LIGHT_POINTS } from './seventy';
 import {
   ARM, ARM_LIGHT, ARMS, BELL, BELL_SHADE, BELLS, CLEAR_LIGHT, CUP_LIGHT, DARKS, FIBRE_SHEET, FIBRES, GATHER, GATHERS, HEART_LIGHT, IRIS, IRIS_LIGHT, LINE_LIGHT, MOTE, MOTE_LIGHT, MOTES,
@@ -263,15 +263,20 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl.uniform1f(at.beat, m.beats - Math.floor(m.beats));
     gl.uniform1f(at.course, m.beats / BEATS - Math.floor(m.beats / BEATS));
     gl.uniform1f(at.stroke, m.stroke);
+    gl.uniform1f(at.heave, m.calm || m.looks ? 99 : heaved(m.beats));
     gl.uniform1f(at.shade, m.shade);
     gl.uniform1f(at.dim, m.eye[3]);
     if (poise) {
       if (at['turns[0]']) gl.uniformMatrix3fv(at['turns[0]'], false, poise.turns);
       if (at['ats[0]']) gl.uniform3fv(at['ats[0]'], poise.ats);
+      if (at['faceds[0]']) gl.uniform1fv(at['faceds[0]'], poise.faceds);
       gl.uniform1f(at.faced, poise.eye);
-      gl.uniform1f(at.eyed, poise.looks);
-      gl.uniform3f(at.iris, ...poise.iris);
+      gl.uniform1f(at.woven_, poise.looks);
+      gl.uniform1f(at.opens, poise.opens);
       gl.uniform4f(at.pupil, ...poise.pupil);
+      gl.uniform2f(at.aside, ...poise.aside);
+      gl.uniform1f(at.round_, poise.round);
+      gl.uniform1f(at.awake, poise.awake);
       gl.uniform2f(at.heart, ...poise.heart);
       gl.uniform2f(at.glint, ...poise.glint);
     }
@@ -418,9 +423,9 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       const there = m.rise > 0.001 && (m.lit > 0 || m.shade > 0) && m.eye[3] > 0.002;
       poise = poiseOf(m, w / h);
       const glows = there && m.lit > 0;
-      const whole = glows && poise.eye < 0.999; // it has not become the eye, all of it, whose light is the iris's alone
+      const whole = glows && Math.min(poise.eye, poise.looks) < 0.999; // it has not become the eye, all of it, whose light is the iris's alone
       const shows: Record<Part, boolean> = {
-        shade: there && m.lit === 0, threads: there, clear: whole, heart: whole, cup: whole, arms: whole, motes: glows, iris: glows && poise.looks > 0,
+        shade: there && m.lit === 0, threads: there, clear: whole && poise.eye < 0.999, heart: whole && poise.opens < 0.45, cup: whole && poise.looks < 0.999, arms: whole && poise.eye < 0.3, motes: glows, iris: glows && poise.looks > 0.01, // (each as long as there is any light of it: thing.ts)
       };
       const show = (soft: boolean): void => {
         for (const [part, p] of parts) if (shows[part] && SOFT.has(part) === soft) drawPart[part](use(p, m));

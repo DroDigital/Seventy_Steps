@@ -14,6 +14,7 @@
  *   sink:0.6     the dream is begun, so long ago
  *   down:1.5     so long after we have sunk past it, while the world is made (`--world`: how long that lasts)
  *   line2:0.5    the third line is lit, so long ago (nothing is chosen)
+ * With `@x,y` after it (open:12@0.9,0.3) the pointer is moved there, in shares of the window from its top left, before the time to that moment is let go: the eye follows it.
  * The desktop game's title (with its way out) unless `--web`; `--saved`: two journeys kept. Prints when each stage began.
  */
 
@@ -47,8 +48,9 @@ for (let i = 0; ; i++) { // (asked from here: the page's own clocks stand)
   await new Promise((done) => setTimeout(done, 100));
 }
 for (const [n, moment] of moments.entries()) {
-  const [, stage, line, seconds] = /^([a-z]+?)(\d*):([\d.]+)$/.exec(moment) ?? [];
+  const [, stage, line, seconds, x, y] = /^([a-z]+?)(\d*):([\d.]+)(?:@([\d.]+),([\d.]+))?$/.exec(moment) ?? [];
   if (!stage) throw new Error(`no such moment: ${moment}`);
+  if (x) await page.mouse.move(Number(x) * width, Number(y) * height);
   await page.evaluate(async ([stage, line, seconds, web]) => {
     const l = window.lab;
     if (stage === 'call') {

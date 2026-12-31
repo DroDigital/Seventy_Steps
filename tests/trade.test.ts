@@ -29,7 +29,7 @@ describe('Dr. Morgan trades (round 12)', () => {
     const g = createWorldGame();
     g.player.oil = 2;
     expect(carried(g, 'oil')).toMatchObject({ have: 2, most: OIL.carry });
-    expect(carried(g, 'rounds')).toMatchObject({ have: g.player.rounds });
+    expect(carried(g, 'rounds')).toMatchObject({ have: g.player.ammo + g.player.rounds, most: 6 });
     expect(carried(g, 'star_stone')).toBeUndefined();
   });
 

@@ -22,7 +22,8 @@ import { hoverOf, type Game, type Loot, type Pilot } from './components';
 import { creatureOf } from './creatures';
 import { footingSafe } from './falls';
 import { changeInsight } from './insight';
-import { oilCarry, roundsCarry } from './keepsakes';
+import { leadHeld, roundsMost } from './gun';
+import { oilCarry } from './keepsakes';
 import { lanternOilName, takeLanternOil } from './lanternOil';
 import { laudanumMax } from './levels';
 import { bountyOf } from './relics';
@@ -90,7 +91,7 @@ function pocket(g: Game, p: Pilot, id: SupplyId): [held: number, most: number] {
   if (id === 'reagent') return [p.reagent, p.reagentMax];
   if (id === 'laudanum') return [p.laudanum, laudanumMax(g)];
   if (id === 'oil') return [p.oil, oilCarry(g)];
-  if (id === 'rounds') return [p.rounds, roundsCarry(g)];
+  if (id === 'rounds') return [leadHeld(p), roundsMost(g)];
   if (isLanternOil(id)) return [p.lantern.flasks[id], LANTERN_OIL_CARRY];
   return [p.salts[id], SALT_CARRY];
 }

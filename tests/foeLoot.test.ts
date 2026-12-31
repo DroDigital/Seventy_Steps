@@ -16,6 +16,7 @@ import { spawnCreature } from '../src/systems/creatures';
 import { chanceOf, draw, heldOf, leaveLoot, rollLoot } from '../src/systems/foeLoot';
 import { footingSafe } from '../src/systems/falls';
 import { createGame, createWorldGame, stepGame } from '../src/systems/game';
+import { roundsMost } from '../src/systems/gun';
 import { oilCarry, roundsCarry } from '../src/systems/keepsakes';
 import { laudanumMax } from '../src/systems/levels';
 import { grant } from '../src/systems/relics';
@@ -305,21 +306,21 @@ describe('on the ground', () => {
   it('each goes where it should', () => {
     const g = createGame();
     const p = g.player;
-    Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, rounds: 0, echoes: 0 });
+    Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, ammo: 0, rounds: 0, echoes: 0 });
     const insight = g.mind.insight;
     const notices = record(g, 'Notice');
     for (const id of LOOT_IDS) take(g, id, id === 'rounds' ? 3 : 1, id === 'gold' || id === 'ruby' ? 120 : 0);
     expect([p.reagent, p.laudanum, p.oil, p.rounds, p.salts.copper, p.salts.verdigris, p.salts.potash]).toEqual([2, 1, 1, 3, 1, 1, 1]);
     expect([p.echoes, g.mind.insight - insight, p.stones, p.shards]).toEqual([240, LOOT.leaf, 1, 1]);
     expect(notices.map((n) => n.text).filter((x) => /star-stone|Trapezohedron/.test(x))).toHaveLength(2); // the rare two say what they are for
-    expect(heldOf(g, 'rounds')).toEqual([3, roundsCarry(g)]);
+    expect(heldOf(g, 'rounds')).toEqual([3, roundsMost(g)]);
     expect(heldOf(g, 'gold')).toBeNull();
   });
 
   it('what there is no room for lies where it is and says so; of the cartridges, as many as fit are taken', () => {
     const g = createGame();
     const p = g.player;
-    Object.assign(p, { reagent: p.reagentMax, laudanum: laudanumMax(g), oil: oilCarry(g), rounds: roundsCarry(g) - 1 });
+    Object.assign(p, { reagent: p.reagentMax, laudanum: laudanumMax(g), oil: oilCarry(g), ammo: 0, rounds: roundsMost(g) - 1 });
     p.salts.potash = SALT_CARRY;
     for (const id of ['reagent', 'laudanum', 'oil', 'potash'] as const) {
       expect(take(g, id), id).toHaveLength(1);
@@ -327,7 +328,7 @@ describe('on the ground', () => {
       for (const e of [...g.ecs.c.loot.keys()]) g.ecs.despawn(e);
     }
     take(g, 'rounds', 3);
-    expect(p.rounds).toBe(roundsCarry(g));
+    expect(p.rounds).toBe(roundsMost(g));
     expect(loot(g)).toMatchObject([{ id: 'rounds', n: 2 }]);
   });
 
@@ -398,10 +399,10 @@ describe('on the ground', () => {
     seat.reagent = seat.reagentMax - 1;
     over('reagent');
     expect([host.reagent, seat.reagent, loot(g).length, refused.length]).toEqual([host.reagentMax, seat.reagentMax, 0, 0]);
-    host.rounds = roundsCarry(g) - 1;
-    seat.rounds = 0;
+    [host.ammo, host.rounds] = [0, roundsMost(g) - 1];
+    [seat.ammo, seat.rounds] = [0, 0];
     over('rounds', 4); // one for the investigator's last place, the rest for theirs
-    expect([host.rounds, seat.rounds, loot(g).length, refused.length]).toEqual([roundsCarry(g), 3, 0, 0]);
+    expect([host.rounds, seat.rounds, loot(g).length, refused.length]).toEqual([roundsMost(g), 3, 0, 0]);
     seat.reagent = seat.reagentMax;
     over('reagent');
     expect([loot(g).length, refused]).toEqual([1, ['reagent']]);
@@ -413,7 +414,7 @@ describe('on the ground', () => {
       joinCompanion(g);
       const { host, seat } = g.coop!;
       Object.assign(host, { reagent: host.reagentMax, rounds: roundsCarry(g) });
-      Object.assign(seat, theirs === 'full' ? { reagent: seat.reagentMax, rounds: roundsCarry(g) } : { reagent: 0, rounds: 0 });
+      Object.assign(seat, theirs === 'full' ? { reagent: seat.reagentMax, rounds: roundsCarry(g) } : { reagent: 0, ammo: 0, rounds: 0 });
       let n = 0;
       for (let i = 0; i < 150; i++) {
         slay(g, 'ghoul', { x: 3, z: 3 });
