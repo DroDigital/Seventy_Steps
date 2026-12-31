@@ -27,14 +27,14 @@ import { launch } from './signatures/alert';
 export function ring(f: Fight, n: number, share: number): XZ[] {
   return Array.from({ length: n }, (_, k) => {
     const t = (k / n) * Math.PI * 2;
-    return { x: f.arena.x + Math.sin(t) * f.arena.radius * share, z: f.arena.z + Math.cos(t) * f.arena.radius * share };
+    return { x: f.arena.x + Math.sin(t) * f.arena.radius * share, ...(f.arena.y !== undefined && { y: f.arena.y }), z: f.arena.z + Math.cos(t) * f.arena.radius * share };
   });
 }
 
 /** A prop at `at`, turned to `yaw`; its colliders join the world until it comes down. */
 export function spawnProp(g: Game, owner: Entity, kind: Prop['kind'], at: XZ, yaw = 0, colliders: Collider[] = []): Entity {
   const e = g.ecs.spawn();
-  const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
+  const pos = { x: at.x, y: g.world.ground(at.x, at.z, at.y), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw, prevYaw: yaw });
   g.ecs.c.prop.set(e, { kind, owner, lit: true, colliders });
   g.ecs.c.model.set(e, `fx:${kind}`);
@@ -44,7 +44,7 @@ export function spawnProp(g: Game, owner: Entity, kind: Prop['kind'], at: XZ, ya
 
 function monolith(g: Game, e: Entity, p: XZ): Entity {
   const [w, h] = BOSS.monolith;
-  const y = g.world.ground(p.x, p.z);
+  const y = g.world.ground(p.x, p.z, p.y);
   const box: Collider = { kind: 'box', min: { x: p.x - w / 2, y: y - 0.5, z: p.z - w / 2 }, max: { x: p.x + w / 2, y: y + h, z: p.z + w / 2 }, stands: true };
   return spawnProp(g, e, 'monolith', p, 0, [box]);
 }
@@ -64,7 +64,7 @@ function root(g: Game, e: Entity, p: XZ): Entity {
 const CHANGES: Readonly<Record<ArenaChange, (g: Game, e: Entity, f: Fight) => void>> = {
   lamps: (g, e, f) => {
     for (const p of ring(f, REALITY.lamps, 0.6)) { // (2026-12-14: its post is solid, as every piece is)
-      const y = g.world.ground(p.x, p.z);
+      const y = g.world.ground(p.x, p.z, p.y);
       f.props.push(spawnProp(g, e, 'lamp', p, 0, [{ kind: 'cylinder', x: p.x, z: p.z, radius: 0.2, y0: y - 0.5, y1: y + REALITY.lampPost, stands: true }]));
     }
   },

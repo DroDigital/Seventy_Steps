@@ -169,7 +169,7 @@ function onTheirWay(g: Game, here: string | undefined, from: XZ, yaw: number): b
 function atLarge(g: Game): boolean {
   const p = g.player;
   if (!g.overworld || g.cutscene || p.gatePass || p.fogPass || p.falling || p.knock || engagedFights(g).length || (g.ecs.c.health.get(p.id)?.hp ?? 0) <= 0) return false;
-  return !inDungeon(me(g).x, me(g).z);
+  return !inDungeon(me(g).x, me(g).z, me(g).y);
 }
 
 /** How a realm's nearest ground lies from `from`: 0, 0 on it. */

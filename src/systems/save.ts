@@ -249,7 +249,7 @@ const clampInt = (x: number, lo: number, hi: number): number => Math.min(hi, Mat
 
 /** A raised Insight threshold must not strand an older save inside a side branch, including rooms beyond its first door or bridge. */
 function insightExitOpen(insight: number, at: Place): boolean {
-  const here = dungeonRoomAt(at.x, at.z);
+  const here = dungeonRoomAt(at.x, at.z, at.y);
   if (!here) return true;
   for (let room = here.room.def; ; ) {
     if (room.hidden?.minInsight !== undefined && insight < room.hidden.minInsight) return false;
@@ -343,7 +343,7 @@ export function applySave(g: Game, s: SaveData): void {
   restoreBreaks(g, s.breaks, s.at.x, s.at.z); // (before the footing is judged: they may stand where a cask stood)
   const body = c.body.get(g.player.id)!;
   openAround(g, s.at); // the passages they stood at, open as they left them, before the footing is judged
-  const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint
+  const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z, s.at.y), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint
   const at = standing ? s.at : g.player.checkpoint;
   teleport(g, at);
   if (distXZ(at, g.player.checkpoint) <= WORLD.signReach) beginPeace(g); // a game continued at its stone begins at peace, as every arrival does; one left out in the world, a fight or a hall is continued as it was (round 88: peace.ts)

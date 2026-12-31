@@ -51,7 +51,7 @@ export function leaveInside(g: Game, b: Breakable): boolean {
   const d = insideOf(b, cycle, (id) => !isSupply(id) || roomFor(g, id));
   if (!d) return false;
   if (d.worth) d.worth = bountyOf(g, d.worth);
-  const at = { x: b.x, y: g.world.ground(b.x, b.z), z: b.z };
+  const at = { x: b.x, y: g.world.ground(b.x, b.z, b.y), z: b.z };
   const dice = diceFor(`${b.key}:lies`, cycle);
   leaveLoot(g, d, at, { from: { x: b.x, y: b.y + Math.max(0.25, b.h * 0.5), z: b.z }, radius: Math.min(0.8, Math.hypot(b.hx, b.hz) * 0.6), delay: BREAKS.toss, rng: dice });
   return true;

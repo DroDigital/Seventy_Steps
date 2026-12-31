@@ -44,7 +44,7 @@ export function joltSystem(g: Game, at: V3, yaw: number): void {
   for (const [ahead, half] of MOUNT_AXLES[mount.active]) {
     for (const side of [1, -1]) {
       const [x, z] = [at.x + s * ahead + c * half * side, at.z + c * ahead - s * half * side];
-      const y = low.length ? g.world.ground(x, z) : 0;
+      const y = low.length ? g.world.ground(x, z, at.y) : 0;
       const rise = low.length ? riseOver(low, x, z, y) : 0;
       if (rise > 0.1 && !mount.risen[wheel] && mount.speed > 1) {
         const force = Math.min(1, mount.speed / MOUNT_TRAVERSAL.gallop) * Math.min(1, rise / 0.25);

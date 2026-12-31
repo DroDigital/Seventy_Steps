@@ -17,6 +17,7 @@ export const isPostLean = (kind: ActKind | null | undefined): kind is PostLean =
 /** A place of their own, in the world's own coordinates, with something there to sit on or lean against (round 39). */
 export interface Post {
   x: number;
+  y?: number; // the floor they are on, where one lies over another
   z: number;
   yaw: number; // the way they face
   fixture: 'chair' | 'post'; // a chair set with a table and a book, or a street lamp's post to lean on

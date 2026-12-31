@@ -150,7 +150,7 @@ function build(g: Game, plan: WayPlan): WayRun {
   const run: WayRun = { plan, plates: [], vents: [], strips: [], patches: [], lights: [], tablet: null, progress: 0, cool: 0, missed: 0, bursts: [], near: false };
   const place = (s: { d: number; side: number }): V3 => {
     const p = pointAt(plan, s.d, s.side);
-    return { x: p.x, y: g.world.ground(p.x, p.z), z: p.z };
+    return { x: p.x, y: g.world.ground(p.x, p.z, p.y), z: p.z };
   };
   for (const h of plan.way.hazards ?? []) hazard(g, run, h, place);
   const rite = plan.way.rite;

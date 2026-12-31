@@ -12,6 +12,7 @@ import type { Entity } from '../core/ecs';
 import type { HiddenPieceDef } from '../data/arena';
 import { PASSAGE } from '../data/tuning';
 import { pieceColliders } from '../world/arena';
+import { planGap } from '../world/storeys';
 import type { Game, Layer, Mind } from './components';
 import { settle } from './passages';
 import { bandCeiling } from './sanity';
@@ -59,7 +60,7 @@ export function addLayer(g: Game, id: Entity, hidden: { minInsight?: number; max
 /** Hidden-layer geometry: its colliders join the world, switched on and off with the layer (its seal's the other way round). */
 export function spawnPiece(g: Game, def: HiddenPieceDef): Entity {
   const e = g.ecs.spawn();
-  const pos = { x: def.x, y: g.world.ground(def.x, def.z), z: def.z };
+  const pos = { x: def.x, y: g.world.ground(def.x, def.z, def.y), z: def.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
   const colliders = pieceColliders(def);
   const seal = def.seal ? pieceColliders({ ...def, boxes: def.seal.boxes }) : [];
@@ -71,7 +72,7 @@ export function spawnPiece(g: Game, def: HiddenPieceDef): Entity {
   const me = g.ecs.c.transform.get(g.player?.id)?.pos; // one a body stands in when the world is made (a load, a respawn) is not shut on them
   const layer = g.ecs.c.layer.get(e)!;
   if (def.seal && layer.shown) {
-    layer.open = me && Math.hypot(me.x - def.x, me.z - def.z) < PASSAGE.stood ? 1 : 0;
+    layer.open = me && planGap(g.world, me, pos) < PASSAGE.stood ? 1 : 0;
     settle(g, e);
   }
   return e;

@@ -36,6 +36,7 @@ import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
 import { isPilot } from './seats';
+import { wayGap } from '../world/storeys';
 
 export { chooseAttack } from './tactics';
 
@@ -47,7 +48,7 @@ function arenaSight(g: Game, id: Entity, br: Brain, arena: ArenaCircle, seen: En
   const c = g.ecs.c;
   const pp = c.transform.get(g.player.id)?.pos;
   const awake = br.state === 'engage'; // (asleep it wakes at its ring; awake it follows them over the whole floor of its court, and its margin past it)
-  const at = (p: XZ): boolean => (awake ? within(arena, p, BOSS.margin) : inRing(arena, p));
+  const at = (p: XZ): boolean => (awake ? within(g, arena, p, BOSS.margin) : inRing(g, arena, p));
   const inPlay = (e: Entity | null): boolean => e !== null && at(c.transform.get(e)!.pos);
   if (inPlay(seen)) return seen;
   return pp && at(pp) && targetsOf(g, id).includes(g.player.id) ? g.player.id : null;
@@ -98,8 +99,8 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
       br.state = 'follow'; // an ally waits where it stands until the investigator comes within sight
       if (!br.joined) announce(g, id, br);
       if (catchUp(g, id, br)) return; // (round 123: left behind, one that steps through the dream is at their back again)
-      if (distXZ(tr.pos, anchor) > FOLLOW[1]) walk(m, tr.pos, followPoint(g, tr.pos, me), followPace(tr.pos, me, br.speed)); // (round 123: along the way they went where it cannot see them plainly, hurrying when behind: allyTrail.ts)
-      else if (distXZ(tr.pos, anchor) < FOLLOW[0]) m.face = null;
+      if (wayGap(g.world, tr.pos, anchor) > FOLLOW[1]) walk(m, tr.pos, followPoint(g, tr.pos, me), followPace(tr.pos, me, br.speed)); // (round 123: along the way they went where it cannot see them plainly, hurrying when behind: allyTrail.ts)
+      else if (wayGap(g.world, tr.pos, anchor) < FOLLOW[0]) m.face = null;
     }
   } else if (br.state === 'engage') {
     if (ally && catchUp(g, id, br, true)) return void ([br.state, br.target] = ['follow', null]); // (round 123: a fight left far behind is let go of)
@@ -170,7 +171,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const heard = quarry === null && pp !== undefined && noise > 0 && targetsOf(g, id).includes(g.player.id) && hears(g, id, pp, noise);
   if (quarry !== null || heard) {
     const at = quarry !== null ? c.transform.get(quarry)!.pos : pp!;
-    [br.target, br.last, br.lost] = [quarry ?? g.player.id, { x: at.x, z: at.z }, 0];
+    [br.target, br.last, br.lost] = [quarry ?? g.player.id, { ...at }, 0];
     br.aware = clarity >= 1 ? 1 : Math.min(1, Math.max(br.aware ?? 0, heard ? 0.5 : 0) + ((heard ? 0.5 : clarity * sureShare(g, quarry!)) * dt) / AI.notice);
   } else {
     br.lost++;

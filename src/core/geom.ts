@@ -10,10 +10,11 @@ export interface V3 {
   z: number;
 }
 
-/** Anything with a horizontal position. */
+/** Anything with a horizontal position, and its height where that is known: whoever asks for the ground there asks from it (world/heightfield.ts). */
 export interface XZ {
   x: number;
   z: number;
+  y?: number;
 }
 
 const EPS = 1e-9;

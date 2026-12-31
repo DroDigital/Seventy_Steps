@@ -9,7 +9,7 @@
  * A leaf: it imports no layout, so that the layouts can import it. Pure.
  */
 
-import type { V3 } from '../core/geom';
+import { distXZ, type V3, type XZ } from '../core/geom';
 import { STOREY } from '../data/storeyTuning';
 import type { DungeonLayout, RoomLayout } from './dungeonKit';
 
@@ -97,3 +97,41 @@ export function heardShare(w: Tiered, a: V3, b: V3): number {
   const floors = w.tiers.between(a, b);
   return floors === 0 ? 1 : floors === 1 ? STOREY.heard : 0;
 }
+
+const raised = (a: XZ): a is V3 => a.y !== undefined;
+
+/** Metres between two things in the plan, for what asks whether they are near each other: no distance at all is near where they are `apartInHeight`. */
+export const planGap = (w: Tiered, a: XZ, b: XZ, ha = 0, hb = 0): number => (raised(a) && raised(b) && apartInHeight(w, a, b, ha, hb) ? Infinity : distXZ(a, b));
+
+/** Metres between two things as a sound has them: farther through a floor, and past all hearing through two. */
+export function soundGap(w: Tiered, a: XZ, b: XZ): number {
+  const d = distXZ(a, b);
+  if (!raised(a) || !raised(b)) return d;
+  const share = heardShare(w, a, b);
+  return share === 0 ? Infinity : d / share;
+}
+
+/** Metres between two things for what measures how far apart they are (a leash, a chase, who is nearest): in the plan, and with their heights where a floor may lie between. */
+export function wayGap(w: Tiered, a: XZ, b: XZ): number {
+  if (!raised(a) || !raised(b) || !apartInHeight(w, a, b)) return distXZ(a, b);
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+/**
+ * Whether a floor or a roof lies between two bodies that stand over one another or side by side at different heights: no blow, wave, pool or burst that is
+ * told by its place in the plan passes it. A tall thing in the same chamber still reaches a gallery: nothing is over its head there.
+ */
+export function floorBetween(w: Tiered, a: V3, b: V3): boolean {
+  if (!w.tiers || Math.abs(a.y - b.y) <= STOREY.apart) return false;
+  const [low, high] = a.y <= b.y ? [a, b] : [b, a];
+  if (!w.tiers.at(low.x, low.z) && !w.tiers.at(high.x, high.z)) return false;
+  if (w.tiers.over(low.x, low.z, low.y + STOREY.step) < high.y + STOREY.step) return true;
+  return w.tiers.between(low, high) > 0;
+}
+
+/**
+ * Whether `p` is at the height of a ring's floor (a fight's, a sleeper's wake): on it or over it, and not on a floor beneath or above. The ring says its height,
+ * and how far it reaches over it; asked only of what stands where floors lie over floors, so that on the open land a ring is what it always was.
+ */
+export const onLevel = (w: Tiered, ring: { y?: number; tall?: number }, p: XZ): boolean =>
+  ring.y === undefined || p.y === undefined || !w.tiers?.at(p.x, p.z) || (p.y > ring.y - STOREY.apart && p.y < ring.y + (ring.tall ?? Infinity));

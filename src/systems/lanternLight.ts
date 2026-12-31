@@ -10,6 +10,7 @@ import { distXZ, type V3 } from '../core/geom';
 import { LANTERN_OILS, LANTERN_WORK, type LanternOilDef } from '../data/lanternOils';
 import { REALITY, SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
+import { planGap } from '../world/storeys';
 import type { Game, LanternState } from './components';
 import { fogBetween } from './fogGates';
 import { keepScale } from './keepsakes';
@@ -116,5 +117,5 @@ export function lampTo(g: Game, id: Entity): boolean {
   const ward = burning(g)?.ward;
   if (!ward) return false;
   const [at, p] = [flameAt(g), g.ecs.c.transform.get(id)?.pos];
-  return !!p && distXZ(at, p) <= ward.lamp + (g.ecs.c.body.get(id)?.radius ?? 0) && inLight(g, id);
+  return !!p && planGap(g.world, at, p) <= ward.lamp + (g.ecs.c.body.get(id)?.radius ?? 0) && inLight(g, id);
 }

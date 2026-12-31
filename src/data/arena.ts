@@ -9,6 +9,7 @@ import type { Glow } from './schema';
 export interface Place {
   x: number;
   z: number;
+  y?: number; // the height it was marked at, where a floor may lie over another: it is set down on the floor there. Without one, on the floor nearest the land
   yaw: number; // radians; 0 faces +z
 }
 
@@ -20,6 +21,7 @@ export interface HiddenPieceDef {
   name: string;
   x: number;
   z: number;
+  y?: number; // the floor it stands on, where one lies over another
   minInsight?: number;
   maxSanity?: number; // a band floor: 70, 40 or 15
   minSeals?: number; // seals broken (systems/seals.ts): a sealed door stands until then

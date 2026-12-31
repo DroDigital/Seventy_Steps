@@ -165,7 +165,7 @@ export function hangPoint(w: CollisionWorld, pivot: V3, yaw: number, probe?: num
 export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number): V3 {
   const d = boomDir(yaw, pitch);
   const p = { x: base.x + d.x * dist, y: base.y + d.y * dist, z: base.z + d.z * dist };
-  p.y = Math.max(p.y, w.ground(p.x, p.z) + CAMERA.clearance);
+  p.y = Math.max(p.y, w.ground(p.x, p.z, p.y) + CAMERA.clearance);
   return p;
 }
 

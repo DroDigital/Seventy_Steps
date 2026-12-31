@@ -14,12 +14,12 @@ import type { Game } from './components';
 export const KEPT_POST = { radius: 0.2, below: 0.5, above: REALITY.lampPost };
 const EVERY = 30; // frames between looks: it changes only when a horror falls or a journey begins
 
-export interface KeptSpot { id: string; x: number; z: number }
+export interface KeptSpot { id: string; x: number; y?: number; z: number }
 
 let spots: KeptSpot[] | null = null;
 /** Where a lamp is kept: the arena of each horror whose fight brings lamps. */
 export function keptLampSpots(): readonly KeptSpot[] {
-  return (spots ??= worldLayout().spawns.filter((s) => s.arena && getEntity(s.entity)?.bossScript?.phases.some((p) => p.arenaChange === 'lamps')).map((s) => ({ id: s.id, x: s.arena!.x, z: s.arena!.z })));
+  return (spots ??= worldLayout().spawns.filter((s) => s.arena && getEntity(s.entity)?.bossScript?.phases.some((p) => p.arenaChange === 'lamps')).map((s) => ({ id: s.id, x: s.arena!.x, y: s.arena!.y, z: s.arena!.z })));
 }
 
 const held = new WeakMap<Game, Map<string, Collider>>();
@@ -32,7 +32,7 @@ export function keptLampSystem(g: Game): void {
     const want = !!g.overworld?.slain.has(s.id);
     const c = mine.get(s.id);
     if (want && !c) {
-      const y = g.world.ground(s.x, s.z);
+      const y = g.world.ground(s.x, s.z, s.y);
       const post: Collider = { kind: 'cylinder', x: s.x, z: s.z, radius: KEPT_POST.radius, y0: y - KEPT_POST.below, y1: y + KEPT_POST.above, stands: true };
       g.world.colliders.push(post);
       mine.set(s.id, post);

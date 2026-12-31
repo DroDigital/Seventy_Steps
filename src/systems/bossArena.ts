@@ -12,6 +12,7 @@ import { distXZ, type XZ } from '../core/geom';
 import type { MoveDef } from '../data/moves';
 import { BOSS } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
+import { onLevel } from '../world/storeys';
 import { moveDef, startMove } from './actions';
 import type { ArenaCircle, Brain, Game, Mover } from './components';
 
@@ -38,10 +39,10 @@ export function edgeAlong(a: ArenaCircle, sx: number, sz: number): number {
 }
 
 /** Whether `p` lies on the fight's floor, or no more than `margin` metres past its edge. */
-export const within = (a: ArenaCircle, p: XZ, margin: number = BOSS.margin): boolean => floorGap(a, p) <= margin;
+export const within = (g: Pick<Game, 'world'>, a: ArenaCircle, p: XZ, margin: number = BOSS.margin): boolean => floorGap(a, p) <= margin && onLevel(g.world, a, p);
 
 /** Whether `p` lies inside the ring itself, the line a sleeping horror wakes at. */
-export const inRing = (a: ArenaCircle, p: XZ): boolean => distXZ(a, p) <= a.radius;
+export const inRing = (g: Pick<Game, 'world'>, a: ArenaCircle, p: XZ): boolean => distXZ(a, p) <= a.radius && onLevel(g.world, a, p);
 
 /** How far inside the edge of its floor a boss stands (negative: outside it). */
 export const rimGap = (a: ArenaCircle, p: XZ): number => -floorGap(a, p);
@@ -82,14 +83,14 @@ export function holdInVeil(g: Game, f: { arena: ArenaCircle; veiled?: boolean })
   if (!f.veiled) f.veiled = gap <= 0;
   if (!f.veiled || gap <= 0) return;
   if (gap > BOSS.margin + br) return void (f.veiled = false); // carried far off (a leap across the world): the fog does not reach them, and the boss lets them go
-  const at = { x: tr.pos.x, y: 0, z: tr.pos.z };
+  const at = { ...tr.pos };
   for (let i = 0; i < 4; i++) {
     const g2 = floorGap(f.arena, at) + br;
     if (g2 <= 0) break;
     const [nx, nz] = outward(f.arena, at);
     [at.x, at.z] = [at.x - nx * (g2 + 0.01), at.z - nz * (g2 + 0.01)];
   }
-  at.y = g.world.ground(at.x, at.z);
+  at.y = g.world.ground(at.x, at.z, at.y);
   const set = { ...at };
   resolveCapsule(g.world, set, br, body?.height ?? 1.8);
   if (Math.hypot(set.x - at.x, set.z - at.z) > 0.1) return; // the edge lies in a wall: the fog does not set them down inside it, where the wall and the fog would hold them fast (round 34)

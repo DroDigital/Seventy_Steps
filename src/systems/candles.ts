@@ -14,6 +14,7 @@ import type { Place } from '../data/arena';
 import type { CandleLook } from '../data/arenaSets';
 import { gatePlan } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
+import { planGap } from '../world/storeys';
 import type { Game } from './components';
 
 export const CANDLE = {
@@ -60,7 +61,7 @@ export function candleSystem(g: Game): void {
   const me = g.ecs.c.transform.get(g.player.id)?.pos;
   if (!me || g.ecs.c.actor.get(g.player.id)?.move === 'death') return;
   for (const c of candlesOf()) {
-    if (ow.candles.has(c.id) || distXZ(c, me) > CANDLE.light) continue;
+    if (ow.candles.has(c.id) || planGap(g.world, c, me) > CANDLE.light) continue;
     ow.candles.add(c.id);
     g.events.emit('CandleLit', { id: c.id, x: c.x, z: c.z });
     g.events.emit('Notice', { text: t('n.candle'), mark: 'light' });
