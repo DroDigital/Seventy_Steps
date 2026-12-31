@@ -60,7 +60,6 @@ export const STINGERS = {
   kill: [tone('sine', 75, 1, 0.6, { to: 24 }), noise('lowpass', 400, 0.8, 0.4, { to: 60 }), tone('sawtooth', 110, 1.2, 0.08, { to: 55, at: 0.1, filter: lp(500) })],
   dodged: [noise('bandpass', 500, 0.26, 0.55, { to: 1800, q: 1.2 })],
   shot: [noise('highpass', 1500, 0.06, 0.8), noise('lowpass', 900, 0.45, 0.6, { to: 120 }), tone('sine', 100, 0.3, 0.55, { to: 32 }), noise('bandpass', 2400, 0.9, 0.05, { at: 0.08, q: 0.7 })],
-  beam: [tone('sawtooth', 1900, 0.5, 0.12, { to: 230, vibrato: [42, 120], filter: { type: 'bandpass', hz: 2600, to: 500, q: 4 } }), noise('bandpass', 4200, 0.45, 0.22, { to: 700, q: 3, attack: 0.02 }), tone('sine', 95, 0.6, 0.3, { to: 52, attack: 0.05 }), noise('highpass', 6500, 0.07, 0.28)], // a creature's beam (round 20: it was the revolver's shot)
   // The revolver reloaded (round 22): drawn out of its leather, its gate opened as it comes up, six rounds thumbed in one by one, each as his hand is seen to press it home (`rounds` of the clip,
   // tools/player/clips/reload.py), and, as it closes (on the reload's item frame), a snap.
   reload: [
@@ -160,10 +159,7 @@ export const STINGERS = {
   vanquished: [...chord('triangle', [98, 147, 196, 293.7], 4, 0.4, { attack: 0.4 }), tone('sine', 49, 4.5, 0.3, { attack: 0.3 })],
   teleport: [noise('bandpass', 3000, 0.5, 0.2, { to: 300, q: 2, attack: 0.4 }), tone('sine', 1200, 0.5, 0.06, { to: 200, attack: 0.3 })],
   summon: [tone('sawtooth', 45, 1.2, 0.25, { to: 90, attack: 0.3, filter: lp(400) }), noise('lowpass', 500, 1, 0.2, { attack: 0.4 })],
-  gaze: [noise('highpass', 2000, 0.6, 0.3, { to: 6000 }), tone('square', 1800, 0.7, 0.05, { to: 2400, vibrato: [11, 40] }), tone('sine', 50, 0.6, 0.4, { to: 30 })],
   darkness: [tone('sine', 400, 1.5, 0.15, { to: 30 }), noise('lowpass', 2000, 1.5, 0.2, { to: 80 })],
-  timeSkip: [tone('sawtooth', 440, 0.45, 0.12, { to: 30, filter: lp(2000) }), noise('bandpass', 1000, 0.45, 0.15, { to: 80 })],
-  stolen: [tone('sine', 700, 1.5, 0.1, { to: 690, vibrato: [3, 80] }), tone('sine', 707, 1.5, 0.1, { to: 1400 }), noise('bandpass', 800, 1.2, 0.1, { q: 6, to: 300 })],
   rewired: [tone('triangle', 300, 0.6, 0.1, { to: 900 }), tone('triangle', 900, 0.6, 0.1, { to: 300 })],
   revealed: [noise('highpass', 4000, 0.8, 0.2, { to: 9000 }), tone('sine', 2093, 1, 0.06, { at: 0.1 }), tone('sine', 3136, 0.8, 0.04, { at: 0.2 })],
   lampLit: [noise('bandpass', 600, 0.5, 0.25, { to: 1500, attack: 0.1 }), tone('triangle', 523.3, 0.8, 0.06, { at: 0.1 })],
@@ -173,9 +169,7 @@ export const STINGERS = {
   rammed: [noise('lowpass', 2500, 1.5, 0.8, { to: 60 }), tone('sine', 40, 2, 0.8, { to: 20 }), noise('bandpass', 700, 0.8, 0.3, { at: 0.05, q: 1.5 })],
   title: [tone('sine', 65.4, 4, 0.4, { attack: 0.02 }), tone('sine', 98.7, 3, 0.18), tone('sine', 157, 2.5, 0.1), tone('sine', 231, 2, 0.06), noise('lowpass', 500, 0.3, 0.2)],
   ending: chord('sine', [65.4, 98, 130.8, 196, 293.7, 440], 8, 0.5, { attack: 2 }),
-  select: [tone('triangle', 880, 0.12, 0.05, { to: 870 })],
   healed: [noise('highpass', 3000, 0.12, 0.12), ...notes('sine', [[0.08, 523.3, 0.9], [0.18, 784, 0.9], [0.3, 1046.5, 1.1]], 0.07, { attack: 0.05 }), tone('sine', 98, 1.2, 0.2, { attack: 0.2, to: 131 })],
-  marked: [noise('bandpass', 400, 0.9, 0.25, { to: 2400, q: 3, attack: 0.7 }), tone('sine', 60, 0.9, 0.2, { to: 90, attack: 0.6 })], // the ground about to go
   erupted: [noise('lowpass', 900, 0.5, 0.7, { to: 120 }), tone('sine', 70, 0.6, 0.6, { to: 30 }), noise('bandpass', 1800, 0.25, 0.25, { at: 0.03, q: 2 })],
   quaked: [tone('sine', 45, 1.3, 0.7, { to: 28 }), noise('lowpass', 250, 1.1, 0.5, { attack: 0.05, to: 80 })],
   swept: [tone('sawtooth', 110, 1.2, 0.18, { to: 220, filter: lp(900, 2400) }), noise('highpass', 3000, 1, 0.12, { attack: 0.2 }), tone('sine', 55, 1.2, 0.3)],

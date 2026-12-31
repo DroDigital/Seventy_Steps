@@ -1,6 +1,6 @@
 /**
- * The hearth (round 80): the small noise of the world's lights, placed. A pool of HEARTH.voices voices, each a looped texture of a
- * flame (audio/hearthTexture.ts; a Sign's hum is oscillators) through a low-pass, the flame's flicker, a level and a pan, into the
+ * The hearth (round 80): the small noise of the world's lights, placed. A pool of HEARTH.voices voices, each a recorded loop of a
+ * flame, or of a Sign's hum (held.ts: public/audio/made/bed), through a low-pass, the flame's flicker, a level and a pan, into the
  * bed (so the ambience setting and a horror's hush govern it). The nearest lights in earshot take the voices (audio/hearthPlan.ts);
  * a voice follows its light, glides in and out, and is let go once it has faded, so none pops as another light takes its place.
  * Paused, the voices fade. Read-only on the simulation.
@@ -11,9 +11,9 @@ import { HEARTH, type HearthKind } from '../../data/lightSounds';
 import type { AudioEngine } from './engine';
 import { hearthPlan, type Voicing } from './hearthPlan';
 import { spatialHearth, type SpatialVoice } from './hearthSpatial';
-import { soundOf } from './drawnSounds';
+import { effectsOf } from './effects';
+import { hold, type Held } from './held';
 import type { HeardLight } from './heardLights';
-import { noiseSource } from './synth';
 
 /** What the hearth is doing now, for the debug hooks (`await import('/src/render/audio/hearth.ts')`): the voices sounding, and the nearest light heard (its kind and its distance). */
 export const HEARTH_NOW: { sounding: number; kind: string; d: number } = { sounding: 0, kind: '', d: Infinity };
@@ -29,7 +29,7 @@ interface Voice extends SpatialVoice {
   lp: BiquadFilterNode;
   flick: GainNode;
   pan: StereoPannerNode;
-  sources: AudioScheduledSourceNode[];
+  held: Held | null; // its burning, or a Sign's hum
   freeAt: number; // audio-clock seconds it may be taken again, once faded
   fading: boolean;
   sent: { level: number; cutoff: number; pan: number; flick: number };
@@ -50,19 +50,6 @@ function idle(voices: readonly Voice[], now: number): Voice | null {
 export function createHearth(e: AudioEngine): Hearth {
   const voices: Voice[] = [];
   let spatial: ReturnType<typeof spatialHearth> | undefined;
-  const textures = new Map<string, AudioBuffer>();
-
-  function texture(ctx: AudioContext, kind: 'fire' | 'torch' | 'lamp'): AudioBuffer {
-    let buf = textures.get(kind);
-    if (!buf) {
-      const { rate, seconds } = HEARTH.texture;
-      buf = ctx.createBuffer(1, Math.round(rate * seconds), rate);
-      buf.getChannelData(0).set(soundOf(`flame:${kind}`)[0]);
-      textures.set(kind, buf);
-    }
-    return buf;
-  }
-
   function make(ctx: AudioContext, out: AudioNode): Voice {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -73,10 +60,10 @@ export function createHearth(e: AudioEngine): Hearth {
     level.gain.value = 0;
     const pan = ctx.createStereoPanner();
     lp.connect(flick).connect(level).connect(pan).connect(out);
-    return { key: 0, kind: 'torch', lp, flick, level, pan, sources: [], freeAt: 0, fading: false, sent: { level: 0, cutoff: HEARTH.dull, pan: 0, flick: 1 } };
+    return { key: 0, kind: 'torch', lp, flick, level, pan, held: null, freeAt: 0, fading: false, sent: { level: 0, cutoff: HEARTH.dull, pan: 0, flick: 1 } };
   }
 
-  /** Puts a light's sound into a free voice: a loop of its flame from anywhere in it, or a Sign's hum. */
+  /** Puts a light's sound into a free voice: its flame, or a Sign's hum. */
   function start(ctx: AudioContext, v: Voice, p: Voicing): void {
     const now = ctx.currentTime;
     v.key = p.key;
@@ -88,45 +75,13 @@ export function createHearth(e: AudioEngine): Hearth {
     v.lp.frequency.setValueAtTime(p.cutoff, now);
     v.pan.pan.setValueAtTime(p.pan, now);
     v.flick.gain.setValueAtTime(p.flick, now);
-    if (p.kind === 'sigil') {
-      const { tones, air, airHz, mix } = HEARTH.sigil;
-      for (const [hz, a] of tones) {
-        const osc = ctx.createOscillator();
-        osc.frequency.value = hz;
-        const g = ctx.createGain();
-        g.gain.value = a * mix;
-        osc.connect(g).connect(v.lp);
-        osc.start(now);
-        v.sources.push(osc);
-      }
-      const breath = noiseSource(ctx);
-      const band = ctx.createBiquadFilter();
-      band.type = 'bandpass';
-      band.frequency.value = airHz;
-      band.Q.value = 0.8;
-      const g = ctx.createGain();
-      g.gain.value = air;
-      breath.connect(band).connect(g).connect(v.lp);
-      breath.start(now, Math.random() * 1.9);
-      v.sources.push(breath);
-    } else {
-      const src = ctx.createBufferSource();
-      src.buffer = texture(ctx, p.kind);
-      src.loop = true;
-      src.connect(v.lp);
-      src.start(now, Math.random() * HEARTH.texture.seconds);
-      v.sources.push(src);
-    }
+    v.held = hold(ctx, effectsOf(e), p.kind === 'sigil' ? 'bed/sigil' : `bed/flame_${p.kind}`, { tuned: p.kind === 'sigil' });
+    v.held.out.connect(v.lp);
   }
 
-  function release(v: Voice, now: number): void {
-    for (const s of v.sources.splice(0)) {
-      try {
-        s.stop(now + 0.02);
-      } catch {
-        /* already stopped */
-      }
-    }
+  function release(v: Voice): void {
+    v.held?.stop();
+    v.held = null;
     v.key = 0;
     v.fading = false;
   }
@@ -171,7 +126,7 @@ export function createHearth(e: AudioEngine): Hearth {
             v.sent.level = 0;
             v.freeAt = now + HEARTH.release;
           } else if (now >= v.freeAt) {
-            release(v, now);
+            release(v);
             continue;
           }
         }

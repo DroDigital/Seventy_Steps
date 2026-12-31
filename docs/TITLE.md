@@ -199,7 +199,7 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 | The stage: renderer, land, bodies, programs | `src/render/stage.ts` |
 | Shader programs ahead | `src/render/programsAhead.ts` (how), `src/render/kindsAhead.ts` (which) |
 | Surfaces, leaves, waves and thrown bodies, painted on other threads | `src/render/madeAhead.ts`, `madeWorker.ts`; which surfaces: `src/render/wornSurfaces.ts` |
-| What those threads make last, with nobody waiting for it | the sounds drawn in code (`src/render/audio/drawnSounds.ts`), the far silhouettes (`src/render/farShapes.ts`), the gates' openings (`src/render/portalOutline.ts`) |
+| What those threads make last, with nobody waiting for it | the far silhouettes (`src/render/farShapes.ts`), the gates' openings (`src/render/portalOutline.ts`) |
 | Files read once | `src/render/assets.ts` |
 
 The water is drawn in a worker, on a canvas of its own, so nothing the page is busy with can make it stutter: this is what lets the page work without

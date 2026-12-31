@@ -59,7 +59,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    names every module. A file of the build's own bears no word the demo lacks either: the physics library's chunk is called
    `physics` there, since a rapier is one of the swords.
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
-   title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's (the sample sets name them whole); the
+   title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's, and of the effects in `audio/made` those of what it has (`hasEffect` in `tools/demo/rules/keep.ts`) (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
    cut down to them; the menus' views of its signs, of every mount its page offers and of the settings
    (`tests/demo/plates.test.ts`: every view a page asks for ships); and the creature art in `tools/demo/art/`. Every

@@ -1361,34 +1361,3 @@ Computed by a tool of this repository from nothing but numbers: no recording is 
 
 | File | Made with | What it is | Date |
 | --- | --- | --- | --- |
-| `sfx/swing_cane1.mp3` | Made in code (`tools/swing_sounds.py`) | a walking stick through the air, take 1 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cane2.mp3` | Made in code (`tools/swing_sounds.py`) | a walking stick through the air, take 2 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cane3.mp3` | Made in code (`tools/swing_sounds.py`) | a walking stick through the air, take 3 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cane4.mp3` | Made in code (`tools/swing_sounds.py`) | a walking stick through the air, take 4 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cane5.mp3` | Made in code (`tools/swing_sounds.py`) | a walking stick through the air, take 5 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_axe1.mp3` | Made in code (`tools/swing_sounds.py`) | a felling axe through the air, take 1 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_axe2.mp3` | Made in code (`tools/swing_sounds.py`) | a felling axe through the air, take 2 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_axe3.mp3` | Made in code (`tools/swing_sounds.py`) | a felling axe through the air, take 3 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_axe4.mp3` | Made in code (`tools/swing_sounds.py`) | a felling axe through the air, take 4 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_razor1.mp3` | Made in code (`tools/swing_sounds.py`) | an open razor through the air, take 1 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_razor2.mp3` | Made in code (`tools/swing_sounds.py`) | an open razor through the air, take 2 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_razor3.mp3` | Made in code (`tools/swing_sounds.py`) | an open razor through the air, take 3 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_razor4.mp3` | Made in code (`tools/swing_sounds.py`) | an open razor through the air, take 4 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_razor5.mp3` | Made in code (`tools/swing_sounds.py`) | an open razor through the air, take 5 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cutlass1.mp3` | Made in code (`tools/swing_sounds.py`) | a cutlass through the air, take 1 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cutlass2.mp3` | Made in code (`tools/swing_sounds.py`) | a cutlass through the air, take 2 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cutlass3.mp3` | Made in code (`tools/swing_sounds.py`) | a cutlass through the air, take 3 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_cutlass4.mp3` | Made in code (`tools/swing_sounds.py`) | a cutlass through the air, take 4 of 4: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_rapier1.mp3` | Made in code (`tools/swing_sounds.py`) | a rapier through the air, take 1 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_rapier2.mp3` | Made in code (`tools/swing_sounds.py`) | a rapier through the air, take 2 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_rapier3.mp3` | Made in code (`tools/swing_sounds.py`) | a rapier through the air, take 3 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_rapier4.mp3` | Made in code (`tools/swing_sounds.py`) | a rapier through the air, take 4 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/swing_rapier5.mp3` | Made in code (`tools/swing_sounds.py`) | a rapier through the air, take 5 of 5: the wake it sheds, computed from its length, its thickness and its speed | 2026-12-28 |
-| `sfx/gun_crack1.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 1 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
-| `sfx/gun_crack2.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 2 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
-| `sfx/gun_crack3.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 3 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
-| `sfx/gun_crack4.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 4 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
-| `sfx/gun_crack5.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 5 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
-| `sfx/silver_sear1.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 1 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |
-| `sfx/silver_sear2.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 2 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |
-| `sfx/silver_sear3.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 3 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |

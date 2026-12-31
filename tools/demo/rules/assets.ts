@@ -1,7 +1,7 @@
 /** The demo's pruning of the assets (docs/DEMO_BUILD.md): see rules/index.ts. */
 
 import type { PruneRule } from '../prune.ts';
-import { kept, weaponGripsOrOther, weaponPartsOrOther, weaponsOrOther } from './keep.ts';
+import { hasEffect, kept, weaponGripsOrOther, weaponPartsOrOther, weaponsOrOther } from './keep.ts';
 
 /** The models the arenas and the places stand, by id (data/models): each pack's record and its index's. */
 const models = kept('models');
@@ -15,6 +15,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/models/solidsFill.ts', decl: 'SOLIDS_FILL', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-14: the boxes read from a model's faces)
   { file: 'src/data/sceneKits.ts', decl: 'SCENE_SOLIDS', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-25: what a model is solid in where a secret's scene stands it)
   { file: 'src/data/models/index.ts', decl: 'ENCLOSURE_MODELS', shape: 'elements', by: 'self', keep: models, mustRemove: false },
+  { file: 'src/data/effectSets.ts', decl: 'EFFECT_SETS', shape: 'properties', keep: hasEffect }, // (2026-12-31: the recorded effects)
   // the investigator's clips and parts: the weapons the demo keeps (a move of another weapon is `axe.guard`)
   { file: 'src/data/player/playerClips.ts', decl: 'PLAYER_CLIPS', shape: 'properties', keep: weaponsOrOther() },
   { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_PARTS', shape: 'elements', by: 'id', keep: weaponPartsOrOther() },
