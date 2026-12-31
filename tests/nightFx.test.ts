@@ -92,7 +92,7 @@ describe('the low moon of the open land (2026-12-31)', () => {
     worldUniforms.uLightColor.value.set(0.5, 0.5, 0.5);
     fx.update(at(0.5), false, 0, place);
     const strong = worldUniforms.uLightColor.value.x / 0.5;
-    return { strong, high: worldUniforms.uLightDir.value.y, fill: worldUniforms.uFill.value.x, round: worldUniforms.uMoonRound.value };
+    return { strong, high: worldUniforms.uLightDir.value.y, fill: worldUniforms.uFill.value.x, round: worldUniforms.uMoonRound.value, inWorld: worldUniforms.uSheen.value.z };
   };
 
   it('stands low and shines hard, and lays about as much on level ground, fill and all, as the high one did', () => {
@@ -107,6 +107,7 @@ describe('the low moon of the open land (2026-12-31)', () => {
 
   it('gives what is not told from the side it is lit from no more than it always had', () => {
     for (const l of [land(), land(0), land(0.034, 'sea')]) expect(l.strong * l.round).toBeCloseTo(1, 5);
+    for (const l of [land(), land(0), land(0.034, 'sea')]) expect(l.inWorld).toBe(l.round); // (the world's fragment shader has it in uSheen: shaders/world.ts)
   });
 
   it('is thrown back by a land\'s snow, but not by the stone of a ruin that stands in it', () => {

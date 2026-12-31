@@ -60,7 +60,7 @@ export const worldUniforms = {
   uMoonRound: { value: 1 }, // 2026-12-31: the share of it that a thing takes which is not told from the side it is lit from (smoke, a spark, the dark side of a body): under the open sky less than all, for the low moon is made strong to fall aslant (data/moonlight.ts gain; render/nightFx.ts)
   uAmbient: { value: v3(LIGHT.ambient) },
   uHemi: { value: new THREE.Vector2(LIGHTING.ground, LIGHTING.sky) }, // the ambient on a surface facing down and facing up (round 39: it was one flat share for all)
-  uSheen: { value: new THREE.Vector2(LIGHTING.sheen.stone, LIGHTING.sheen.power) }, // damp stone catches the lights in a streak: strength, tightness
+  uSheen: { value: new THREE.Vector3(LIGHTING.sheen.stone, LIGHTING.sheen.power, 1) }, // damp stone catches the lights in a streak: strength, tightness; and uMoonRound again, for the world's fragment shader (shaders/world.ts)
   uFill: { value: new THREE.Vector3(...MATERIAL.fill) }, // 2026-12-12: the moon's fill on every face (shaders/material.ts; render/nightFx.ts takes it away under a roof)
   uLeafGlow: { value: new THREE.Vector3() }, // the light a realm's leaves and grass give of themselves (data/looks.ts `leaf`; render/realmLook.ts)
   uSoak: { value: 0 }, // the realm's standing damp (render/realmLook.ts eases it; data MATERIAL.soak)

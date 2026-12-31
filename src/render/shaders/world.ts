@@ -401,8 +401,8 @@ uniform float uSeaLevel;
 uniform float uWet; // how soaked the ground is, 0..1 (weather.ts; round 34)
 uniform float uDamp; // round 113: how wet a drowned hall's floor stands, 0..1 (render/wetSheen.ts)
 uniform vec3 uLightColor;
-uniform float uMoonRound; // (worldMaterial.ts)
-uniform vec2 uSheen;
+uniform vec3 uSheen; // damp stone's streak: its strength and its tightness; and uMoonRound (worldMaterial.ts), which has no vector of its own here: the near land's program holds all 224 that a device need give
+#define uMoonRound uSheen.z
 uniform float uCoatOn; // how much of the realm's coat this material takes: 1 all, less what is walked on, 0 none (render/worldMaterial.ts: what is a prop of stone, wood or cloth)
 uniform vec3 uCoatCol; // round 80: what lies on the stones of the realm (data/coats.ts, render/coat.ts): the matter on what faces up and into the wind...
 uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by...

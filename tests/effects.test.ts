@@ -117,7 +117,7 @@ describe('the same action never sounds the same (data/effectLife.ts)', () => {
       expect(playSound(engine, step, {})).toBe(true);
       const mine = of('src').slice(n);
       heard.push(mine[0]!.buffer!.file);
-      whole.push(mine.map((s) => `${s.buffer!.file}@${s.playbackRate.value.toFixed(4)}`).join('+'));
+      whole.push(mine.map((s) => `${s.buffer!.file}@${s.playbackRate.value}`).join('+')); // (2026-12-31: the rate as it was drawn. To four places two of a hundred are alike by chance every few runs)
     }
     for (let k = 2; k < heard.length; k++) expect([heard[k - 1], heard[k - 2]]).not.toContain(heard[k]);
     expect(new Set(whole).size).toBe(100);

@@ -59,6 +59,7 @@ export function createNightFx(g: Game, sky: THREE.Mesh, post: PostPass): NightFx
       worldUniforms.uLightDir.value.copy(dir);
       worldUniforms.uLightColor.value.multiplyScalar(THREE.MathUtils.lerp(gain, moonShare(shade, night), inside)); // (reset each frame: realityFx.ts)
       worldUniforms.uMoonRound.value = 1 / THREE.MathUtils.lerp(gain, 1, inside);
+      worldUniforms.uSheen.value.z = worldUniforms.uMoonRound.value; // (where the world's fragment shader has it)
       worldUniforms.uFill.value.x = THREE.MathUtils.lerp(MATERIAL.fill[0], MOON_KEY.fill * bare, low) * (1 - inside); // 2026-12-12: the moon's fill is the open sky's: a roofed room keeps its dark (shaders/material.ts)
       const dawn = dawnOf(phase) * (1 - inside); // the grey of the last hour is the sky's: it is not seen under a roof
       if (dawn <= 0.001) return;

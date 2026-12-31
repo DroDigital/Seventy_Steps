@@ -17,6 +17,7 @@ import { hangs, onSide, sidePoint, wallsOf, type Side } from './lore/wakingARoom
 import { bx, fuse, hash, lay, moved, turn, type G } from './lore/wakingAKit';
 import { tint } from './meshKit';
 import type { RoomCtx } from './roomOwn';
+import { NICHE } from './wallMotifs';
 import type { Pour } from './worldLights';
 
 /** A place for a window: the wall, how far out from the room's middle its glass is set, where along it (in `onSide`'s `s`), and how much higher than its house's windows are. */
@@ -87,6 +88,8 @@ function proud(x: RoomCtx, w: HouseWindow, side: Side, inner: number, s: number,
   const off = (t: { x: number; z: number }): number => Math.hypot(Math.max(x0 - t.x, 0, t.x - x1), Math.max(z0 - t.z, 0, t.z - z1));
   if (x.avoid.some((t) => (t.prop ? t.prop.y < y1 && t.prop.y + t.prop.h > y0 && off(t) < 0.05 : y0 < x.floor + TORCH_TOP && off(t) < 0.35))) return undefined;
   const [nx, nz] = inwardOf(x, side);
+  const clear = w.wide / 2 + CASING + NICHE.half;
+  if (x.niches.some((n) => n.nx * nx + n.nz * nz > 0.9 && n.lo < y1 && n.hi > y0 && Math.hypot(n.x - (a.x + b.x) / 2, n.z - (a.z + b.z) / 2) < clear)) return undefined; // (2026-12-31: one stood across a niche in the library's catalogue)
   const face = nx * a.x + nz * a.z;
   let out = 0;
   for (const { box: [px0, py0, pz0, px1, py1, pz1] } of x.ledger.pieces) {
@@ -107,20 +110,25 @@ function places(x: RoomCtx, w: HouseWindow): Place[] {
   if (kind !== 'hall' && kind !== 'corridor') return [];
   const { azimuth } = MOON_KEY.room;
   const all: Place[] = [];
-  const add = (side: Side, inner: number, at: (up: number) => readonly number[]): void => {
+  // First where the wall itself would have them, and only then about what is set there: the demo's rooms have not all that the whole game's have (a boss's own lamps),
+  // and a window that made way for it stood elsewhere there, and with it the crates and casks under it, which are written down once for both (data/breakableStock.ts).
+  const bare: RoomCtx = { ...x, avoid: x.avoid.filter((t) => !t.prop) };
+  const add = (side: Side, inner: number, at: (room: RoomCtx, up: number) => readonly number[]): void => {
     const [nx, nz] = inwardOf(x, side);
     const facing = -Math.sin(azimuth) * nx - Math.cos(azimuth) * nz;
     for (const up of RAISED) { // (over a case or a chest, where the wall is free only there)
       if (x.floor + headOf(w) + up + 0.45 > x.top) break;
-      const found = at(up).flatMap((s) => {
+      const clear = (along: readonly number[]): Place[] => along.flatMap((s) => {
         const out = outer(x, side, s) ? proud(x, w, side, inner, s, up) : undefined;
         return out === undefined ? [] : [{ side, inner: inner - out, s, facing, up }];
       });
+      const first = clear(at(bare, up));
+      const found = first.length ? first : clear(at(x, up));
       all.push(...found);
       if (found.length) break;
     }
   };
-  if (kind === 'hall') for (const side of ['u+', 'u-', 'v+', 'v-'] as const) add(side, x.half - DUNGEON.wall / 2, (up) => hangs(x, side, w.wide + 2 * CASING, w.sill + up - 0.2, headOf(w) + up + 0.2, 0.5, 0.6));
+  if (kind === 'hall') for (const side of ['u+', 'u-', 'v+', 'v-'] as const) add(side, x.half - DUNGEON.wall / 2, (room, up) => hangs(room, side, w.wide + 2 * CASING, w.sill + up - 0.2, headOf(w) + up + 0.2, 0.5, 0.6));
   else for (const wall of wallsOf(x)) if (wall.s1 - wall.s0 > w.wide + 2 * CASING + 0.4) add(wall.side, wall.inner, () => [(wall.s0 + wall.s1) / 2]);
   all.sort((a, b) => b.facing - a.facing || Math.abs(a.s) - Math.abs(b.s));
   const kept: Place[] = [];
@@ -147,7 +155,8 @@ function windowOf(w: HouseWindow, seed: number, night: Vec3): { frame: G[]; glas
   if (round) for (let k = 0; k <= 10; k++) {
     const a = (k / 10) * Math.PI;
     const [cx, cy] = [Math.cos(a) * (half + 0.09), w.head + Math.sin(a) * (half + 0.09)];
-    frame.push(turn(bx(0.2, 0.28, 0.15, cx, cy - 0.14, 0.065, k % 2 ? w.frame : mul(w.frame, 0.93)), [cx, cy, 0.065], 0, 0, a - Math.PI / 2));
+    const out = 0.071 + 0.006 * (k % 2); // (each stone of the arch a little before the next, and all before the jambs they stand on: no two faces in one plane)
+    frame.push(turn(bx(0.2, 0.28, 0.15, cx, cy - 0.14, out, k % 2 ? w.frame : mul(w.frame, 0.93)), [cx, cy, out], 0, 0, a - Math.PI / 2));
   } else frame.push(bx(w.wide + 0.44, 0.2, 0.17, 0, w.head, 0.075, w.frame), bx(w.wide + 0.56, 0.05, 0.22, 0, w.head + 0.2, 0.1, w.frame));
   const glass: G[] = [];
   const boards: G[] = [];
@@ -191,13 +200,16 @@ function windowOf(w: HouseWindow, seed: number, night: Vec3): { frame: G[]; glas
   return { frame, glass, boards };
 }
 
+/** How far before the wall the cloth hangs, metres: its folds clear of the sill, which stands out 0.28. */
+const HANG = 0.3;
+
 /** What hangs to either side of it: gathered cloth, stirring in the draught. */
 function curtains(x: RoomCtx, w: HouseWindow, p: Place, cloth: Vec3, seed: number): void {
   const top = headOf(w) + 0.12;
-  lay(x, 'trim', onSide(fuse([bx(w.wide + 0.9, 0.045, 0.045, p.s, top, 0.27, mul(w.frame, 0.8))]), p.side, p.inner));
+  lay(x, 'trim', onSide(fuse([bx(w.wide + 0.9, 0.045, 0.045, p.s, top, HANG, mul(w.frame, 0.8))]), p.side, p.inner));
   for (const e of [-1, 1]) {
-    const folds = Array.from({ length: 4 }, (_, k) => bx(0.105, top - 0.3, 0.06, p.s + e * (w.wide / 2 + 0.16) + (k - 1.5) * 0.09, 0.3, 0.27 + (k % 2 ? 0.03 : -0.02), mul(cloth, k % 2 ? 1 : 0.78)));
-    const [u, v] = sidePoint(p.side, p.inner, p.s + e * (w.wide / 2 + 0.16), 0.27);
+    const folds = Array.from({ length: 4 }, (_, k) => bx(0.105, top - 0.3, 0.06, p.s + e * (w.wide / 2 + 0.16) + (k - 1.5) * 0.09, 0.3, HANG + (k % 2 ? 0.03 : -0.02), mul(cloth, k % 2 ? 1 : 0.78)));
+    const [u, v] = sidePoint(p.side, p.inner, p.s + e * (w.wide / 2 + 0.16), HANG);
     const along = p.side[0] === 'v' ? ([1, 0, 0] as const) : ([0, 0, 1] as const);
     lay(x, 'cloth', moved(onSide(fuse(folds), p.side, p.inner), { pivot: [u, top, v], axis: along, swing: 0.012 + 0.02 * hash(seed, e + 2), rate: 0.4 + 0.3 * hash(seed, e + 5), phase: seed + e }));
   }
