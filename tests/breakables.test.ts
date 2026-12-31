@@ -151,7 +151,7 @@ describe('what is in them', () => {
   it('it is thrown clear, lies as any drop does, and is his when he comes to it', () => {
     const b = some('crate', (x) => !!x.prop && insideOf(x, 0)?.id === 'rounds');
     const g = facing(b);
-    g.player.rounds = 0;
+    Object.assign(g.player, { ammo: 0, rounds: 0 }); // (room for them: what is loaded counts)
     strikeThing(g, b, blow(b, 99));
     const [l] = [...g.ecs.c.loot.values()];
     expect(l.id).toBe('rounds');
