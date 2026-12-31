@@ -12,7 +12,7 @@ import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { bark } from './textureBark';
 import { dirt, grass, gravel, leaves, mud, rot, sand, snow } from './textureGround';
 import { crag, cyclops, flag, fungus, lattice, lava, mere, setts, sinew } from './textureGroundFar';
-import { brick, clapboard, cobble, flesh, panel, parquet, plaster, rock, shingle, slab, stone, tile, wood } from './textureBuilt';
+import { brick, clapboard, cobble, flesh, joinery, panel, parquet, plaster, rock, shingle, slab, stone, tile, wood } from './textureBuilt';
 import { basalt, boards, bone, drowned, elder, encaustic, frieze, hewn, keyed, marble, mosaic, mycel, obsidian, octa, onyx, paper, rosette, rubble, starstone, tomette, wrack } from './texturePlaces';
 import { libraryCrest, libraryRunner } from './textureLibrary';
 import { applySurfaceDetail, type SurfaceDetailProfile } from './surfaceDetail';
@@ -27,6 +27,7 @@ export const TEXTURE_KINDS = [
   'bark', // (2026-12-22: what grows, textureBark.ts)
   'hewn', 'bone', 'rubble', 'basalt', 'octa', 'elder', 'frieze', 'onyx', 'drowned', 'obsidian', 'mycel', 'paper', 'boards', 'marble', 'tomette', 'encaustic', 'mosaic', 'starstone', 'rosette', 'keyed', 'wrack', // (2026-12-23: single stones, bone, and what one place alone is built of, texturePlaces.ts)
   'flag', 'cyclops', 'lattice', 'lava', 'fungus', 'sinew', 'mere', 'crag', 'setts', // (2026-12-23: the far realms' open land and the towns' roads, textureGroundFar.ts)
+  'joinery', // (2026-12-31: what a house's door is made of, textureBuilt.ts)
 ] as const;
 export type TextureKind = (typeof TEXTURE_KINDS)[number];
 /** A texture's colour at (u, v), 0..1 over its tile. */
@@ -69,7 +70,7 @@ const cloth: TexelFn = (u, v, seed) => {
 
 /** What is painted a piece at a time over a tile of its own (render/groundPaint.ts, builtPaint.ts): a colour and a height at each texel. */
 const PAINTED = {
-  stone, slab, wood, brick, cobble, rock, plaster, panel, tile, parquet, clapboard, shingle, flesh,
+  stone, slab, wood, brick, cobble, rock, plaster, panel, tile, parquet, clapboard, shingle, flesh, joinery,
   hewn, bone, rubble, basalt, octa, elder, frieze, onyx, drowned, obsidian, mycel, paper, boards, marble, tomette, encaustic, mosaic, starstone, rosette, keyed, wrack,
   flag, cyclops, lattice, lava, fungus, sinew, mere, crag, setts,
 } satisfies Partial<Record<TextureKind, { texel: TexelFn; form: (u: number, v: number, seed: number) => number }>>;
@@ -99,7 +100,7 @@ const to8 = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255)
 
 /** A material's grain follows its own structure; everything else retains the general treatment. */
 const DETAIL_PROFILE: Partial<Record<TextureKind, SurfaceDetailProfile>> = {
-  gravel: 'stone', wood: 'wood', bark: 'wood', panel: 'wood', parquet: 'organic', boards: 'wood', clapboard: 'woodAcross', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water', mere: 'water', libraryRunner: 'cloth',
+  gravel: 'stone', wood: 'wood', bark: 'wood', panel: 'wood', parquet: 'organic', boards: 'wood', joinery: 'wood', clapboard: 'woodAcross', snow: 'snow', cloth: 'cloth', hide: 'hide', water: 'water', mere: 'water', libraryRunner: 'cloth',
   flesh: 'organic', sinew: 'organic', fungus: 'organic', bone: 'organic', mycel: 'organic', paper: 'organic', drowned: 'organic',
 };
 /** Everything painted that is not listed is stone, or as hard. */

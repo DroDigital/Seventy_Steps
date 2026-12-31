@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The houses have real doors.** The crude dark squares on them are gone. A door has sunken panels behind a moulding, or boards hung on iron straps, with a turned knob or a latch, a keyhole, and here and there a brass knocker; its town's colours show, and in Dunwich and Innsmouth the paint is going. Porches stand on proper posts, and the churches have studded oak doors on wrought hinges, in a case of stone. The lit doors have them too, with the sign chalked across the panels and the light coming through the keyhole.
 - **Six shots, and make them count.** The revolver's cylinder is all the lead you carry at first. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more, eighteen with both. Silver is never more than six. What is loaded counts toward what you carry.
 - **Take what fits.** A box of cartridges gives you as many rounds as you have room for and keeps the rest until you come back. A trader sells you only the rounds you can carry, and asks only for those.
 - **Turn him in the menu and he turns as one man.** Dragging the investigator round on a page shook his sleeves as if his arms trembled, and threw his coat about his hips. He comes smoothly after your hand now, his sleeves lie quiet on his arms, and his skirts swing after him and settle. They are calmer in play too when he turns about at once.
