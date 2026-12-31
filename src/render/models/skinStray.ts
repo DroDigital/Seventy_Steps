@@ -15,6 +15,7 @@ import { STRAY } from '../../data/motion/motionTuning';
 import type { SkinStray } from '../../data/motion/motionTypes';
 import { rigOf } from './life/rig';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { coated } from './skinCoat';
 import { footed } from './skinFoot';
 import { soled } from './skinSole';
 import { toed } from './skinToes';
@@ -271,9 +272,10 @@ function hang({ bones: on, weights }: ModelLod, v: number, by: Hung): void {
   weights[v * 4] += 255 - sum;
 }
 
-/** `model` with the skin that strays let go, and the foot of a mass hung on lobes of its own (skinSole.ts): what its file holds is changed, once, as it is read. */
+/** `model` with the skin that strays let go, its coat hung as cloth (skinCoat.ts), and the foot of a mass hung on lobes of its own (skinSole.ts): what its file holds is changed, once, as it is read. */
 export function tidied(model: CreatureModel): CreatureModel {
   const motion = motionOf(model.id);
+  if (motion?.coat) coated(model, motion.coat);
   if (motion?.train) trained(model, motion.train);
   for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
     if (stray.lone) rehang(model, lod, stray);
