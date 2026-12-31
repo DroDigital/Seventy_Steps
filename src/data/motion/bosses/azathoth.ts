@@ -13,7 +13,6 @@ type Turn = MotionStroke['turn'];
 const NONE = [0, 0, 0] as const;
 
 const FLESH = /^(core|crown|lobe\d+|rim\d+|knob\d+)$/;
-const HEAPED = /^(crown|knob\d+)$/;
 const LOW = /^(lobe|rim)\d+$/;
 const REARED = /^rope(7|8|9|10|11)_\d$/; // the five that stand up behind the whirl
 const LAID = /^rope[0-6]_\d$/; // and the seven that lie out over him
