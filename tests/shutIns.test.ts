@@ -115,12 +115,13 @@ describe('those shut in behind the lit doors', () => {
       expect({ of: shape.style, side: front.side }, s.id).toEqual({ of: s.front.of, side: s.front.side });
       expect(Math.abs(front.window.x), `${s.id}: how far their window is from the door`).toBeCloseTo(s.front.window, 1);
       s.front.wall.forEach((v, k) => expect(shape.wallTint[k], `${s.id}: the colour of the wall`).toBeCloseTo(v, 1));
-      const leaf = houseLookOf(s.region).doors[s.front.door]!; // (the door's own corner, among all that is of the trim)
-      const corner = housePieces(house, stone, s.region).filter((q) => q.mat === 'trim').some(({ geo }) => {
+      const leaf = houseLookOf(s.region).doors[s.front.door]!; // (the foot of the door's own leaf, no part of which is quite as light as the next: render/houseDoor.ts)
+      const corner = housePieces(house, stone, s.region).filter((q) => q.mat === 'door').some(({ geo }) => {
         const [pos, colour] = [geo.getAttribute('position'), geo.getAttribute('color')];
         for (let i = 0; i < pos.count; i++) {
-          if (Math.abs(Math.abs(pos.getX(i)) - 0.55) > 1e-3 || Math.abs(pos.getY(i) - 0.4) > 1e-3 || pos.getZ(i) < shape.wd - 0.3) continue;
-          if (Math.hypot(colour.getX(i) - leaf[0], colour.getY(i) - leaf[1], colour.getZ(i) - leaf[2]) < 0.01) return true;
+          if (Math.abs(pos.getX(i)) > 0.549 || Math.abs(pos.getY(i) - 0.4) > 1e-3 || pos.getZ(i) < shape.wd - 0.3) continue;
+          const light = (colour.getX(i) + colour.getY(i) + colour.getZ(i)) / (leaf[0] + leaf[1] + leaf[2]);
+          if (Math.abs(light - 1) < 0.18 && Math.hypot(colour.getX(i) - leaf[0] * light, colour.getY(i) - leaf[1] * light, colour.getZ(i) - leaf[2] * light) < 0.005) return true;
         }
         return false;
       });

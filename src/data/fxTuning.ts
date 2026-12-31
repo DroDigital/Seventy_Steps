@@ -319,6 +319,7 @@ export const MATERIAL = {
     bark: [0.1, 14, 0.2],
     clapboard: [0.12, 16, 0.1], // old paint
     panel: [0.14, 18, 0.2],
+    joinery: [0.2, 16, 0.15], // a door's paint, or its wood rubbed smooth
     shingle: [0.2, 20, 0], // slate under the moon
     tile: [0.22, 30, 0],
     parquet: [0.2, 24, 0.2],
@@ -346,7 +347,7 @@ export const MATERIAL = {
   woven: [0, 0, 0] as const, // carpets, canvas, hangings: none, nor (their tightness is 0) the streak a lamp throws over a floor (2026-12-28: a carpet shone as damp flags do)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
-    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],
+    stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25], joinery: [0.5, 0.08],
     hewn: [0.7, 0.55], rubble: [0.7, 0.6], basalt: [0.6, 0.35], elder: [0.7, 0.4], frieze: [0.6, 0.35], onyx: [0.3, 0.15], drowned: [0.5, 0.6], wrack: [0.3, 0.6], marble: [0.5, 0.25], starstone: [0.35, 0.35], bone: [0.5, 0.2],
     bark: [0.6, 0.2], plaster: [0.9, 0],
   } as Readonly<Record<string, readonly [number, number]>>,

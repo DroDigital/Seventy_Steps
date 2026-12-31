@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The houses have real doors.** The crude dark squares on them are gone. A door has sunken panels behind a moulding, or boards hung on iron straps, with a turned knob or a latch, a keyhole, and here and there a brass knocker; its town's colours show, and in Dunwich and Innsmouth the paint is going. Porches stand on proper posts, and the churches have studded oak doors on wrought hinges, in a case of stone. The lit doors have them too, with the sign chalked across the panels and the light coming through the keyhole.
 - **Six shots, and make them count.** The revolver's cylinder is all the lead you carry at first. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more, eighteen with both. Silver is never more than six. What is loaded counts toward what you carry.
 - **Take what fits.** A box of cartridges gives you as many rounds as you have room for and keeps the rest until you come back. A trader sells you only the rounds you can carry, and asks only for those.
 - **The fog comes in with you.** Step through a dungeon's door and the mist you saw lying in the hall is still there: it pours in over the sill, lies along the floor and thins toward the far wall. It used to vanish the moment you crossed the threshold. Look back from inside and the doorway shows the night, the street and the rain, where it was a dark blank.
