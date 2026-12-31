@@ -18,4 +18,8 @@ export function useDevice(d: Device): void {
   for (const fn of listeners) fn(d);
 }
 
-export const onDeviceChange = (fn: (d: Device) => void): void => void listeners.add(fn);
+/** `fn` hears of every change from now on, until what this gives back is called. */
+export const onDeviceChange = (fn: (d: Device) => void): (() => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
