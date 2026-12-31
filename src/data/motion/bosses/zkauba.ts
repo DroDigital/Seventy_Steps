@@ -33,6 +33,7 @@ const changes = (much: number, more: Partial<MotionStroke> = {}): readonly Motio
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.5, 0.3]),
+  coat: { columns: /^tail(F|FL|L|BL|B|BR|R|FR)$/, legs: /^(thigh|shin|meta|foot|toe)[LR]$/, stiff: 44, damp: 13.3, weight: 1, sway: [1.2, 0.22], stretch: 0.3 }, // (his maker hung the costume's skirts as a robe's, and did not say that they are cloth: a knee drawn up by a wound stood out through them)
   sets: { bone: 'clock', door: [-0.1, 0.45], far: 0.15, leaf: { bone: 'door', back: 85 } }, // the coffin-shaped clock: he comes round after who he fights as he comes out at its door
   carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
   breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },

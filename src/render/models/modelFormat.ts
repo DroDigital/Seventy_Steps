@@ -55,7 +55,7 @@ export interface CreatureModel {
   bones: readonly ModelBone[];
   anchors: readonly ModelAnchor[];
   parts: readonly ModelPart[];
-  chains: readonly ModelChain[];
+  chains: readonly ModelChain[]; // (these and the drapes: as its file has them, till skinCoat.ts has hung a coat it does not call cloth)
   drapes: readonly ModelDrape[];
   /** The simulation's moves it has no clip of its own for, and whose clip each plays meanwhile: declared by its maker, never a silent fallback. */
   borrows: Readonly<Record<string, string>>;

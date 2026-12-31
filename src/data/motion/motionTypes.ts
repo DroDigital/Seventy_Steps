@@ -379,6 +379,21 @@ export interface MotionSerpent {
  */
 export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean }
 
+/**
+ * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
+ * its clips push it out over each knee they lift, and a knee lifted by anything else went through it. It is cloth like the others from
+ * here on (render/models/skinCoat.ts, modelDrape.ts, where each number is said).
+ */
+export interface SkinCoat {
+  columns: RegExp; // the upper bone of each, all round it in order: the one that hangs from it is its lower
+  legs: RegExp; // the bones whose flesh keeps it out
+  stiff: number;
+  damp: number;
+  weight: number;
+  sway: readonly [degrees: number, hertz: number];
+  stretch: number;
+}
+
 /** The train of a robe, that its maker hung on the feet it lies about: what of it is further off each foot than so many of its radii goes with that foot's toes, that stay flat on the ground (render/models/skinTrain.ts). */
 export interface SkinTrain { feet: readonly { foot: RegExp; toe: RegExp }[]; beyond: number }
 
@@ -452,6 +467,8 @@ export interface Motion {
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;
+  /** What it wears over its legs, where its model does not say that it is cloth. */
+  coat?: SkinCoat;
   /** The foot of a mass that has none: a ring of lobes that stand where they are set down. */
   sole?: MotionSole | null;
   toes?: SkinToes;
