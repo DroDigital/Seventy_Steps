@@ -9,6 +9,7 @@ const COMMON: Record<Slot, TextureKind> = {
 };
 const SKINS: Record<string, Partial<Record<Slot, TextureKind>>> = {
   abbey: {},
+  clay: Object.fromEntries((['wall', 'trim', 'floor', 'web', 'core', 'timber', 'board', 'plaster', 'roof', 'brick', 'rope', 'rock'] as const).map((s) => [s, 'cloth'])), // form alone
   house: { wall: 'plaster', web: 'plaster', floor: 'boards', trim: 'hewn' },
   cellar: { wall: 'rubble', web: 'brick' },
   brick: { wall: 'brick', trim: 'hewn' },
@@ -23,7 +24,7 @@ export function skinOf(skin: string, slot: Slot): THREE.ShaderMaterial {
   let m = made.get(key);
   if (!m) {
     const texture = SKINS[skin]?.[slot] ?? COMMON[slot];
-    const metal: Partial<WorldMaterialOptions> = slot === 'iron' || slot === 'lead' ? { finish: 'metal', neutralCloth: true } : {};
+    const metal: Partial<WorldMaterialOptions> = slot === 'iron' || slot === 'lead' ? { finish: 'metal', neutralCloth: true } : skin === 'clay' ? { neutralCloth: true, gloss: [0, 1, 0] } : {};
     const o: WorldMaterialOptions = slot === 'glass'
       ? { ...CLEAR_GLASS, vertexColors: true }
       : { texture, seed: 8, vertexColors: true, vary: 0.7, bomb: BOMBED.has(texture), patternOffset: PATTERN_SHIFT[texture], vertexSnap: false, grime: [0.5, 0], ...metal };

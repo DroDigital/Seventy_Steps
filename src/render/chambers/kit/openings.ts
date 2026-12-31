@@ -6,8 +6,8 @@
  * centres, so an order is as thick at the crown as at the foot.
  */
 
-import { archLine, headLine, lineLength, springOf, type Head } from './curve';
-import { add3, clamp, dim, lerp, noise2, Parts, stream, type Slot, type Tone, type V2, type V3 } from './mesh';
+import { archLine, headLine, lineLength, riseOf, springOf, widen, type Head } from './curve';
+import { clamp, dim, lerp, noise2, Parts, stream, type Slot, type Tone, type V2, type V3 } from './mesh';
 import { moulding, pen, rod, type MouldingName, type Pen, type Profile } from './profile';
 import { block, loft, lump, stone } from './stone';
 import { archTrack, freeTrack, runTrack, sweep, type SweepOptions } from './sweep';
@@ -28,6 +28,7 @@ export interface FaceOptions {
   voussoir?: number; // metres of arch to a stone (0.24)
   course?: number; // metres to a stone of the jambs (0.34)
   proud?: number; // how far its face stands before the wall's (0.015)
+  quoins?: boolean; // every other stone of the jambs runs on into the wall (so where the face is plain)
 }
 
 export interface OpeningOptions extends FaceOptions {
@@ -40,6 +41,7 @@ export interface OpeningOptions extends FaceOptions {
   rebate?: number; // the check a door shuts against (0.07)
   tympanum?: boolean; // the arch filled over a flat lintel: the way is then as high as the springing
   threshold?: 'worn' | 'flat' | null;
+  foot?: number; // metres the holes go below the sill (0.5: under the floor; a window's: 0.02)
   steps?: number; // up to it from the front
   tread?: number; // metres (0.32); each 0.17 high
   seed?: number;
@@ -59,21 +61,22 @@ const LAP = 0.025; // metres a stone runs on behind its neighbour, so that no li
 /** The outline of one order: its hidden outer edge, its face, its arris, its soffit going back. x away from the opening, y out of the wall. */
 function orderLine(wide: number, deep: number, arris: Arris, last: boolean, behind: boolean): Profile {
   const c = Math.min(wide, deep) * 0.32;
-  const p: Pen = last ? pen(wide, -LAP * 2, 4).to(wide, 0) : pen(wide + LAP, 0, 4);
+  const great = Math.min(wide, deep) > 0.3 ? 3 : 0; // (a church door's rolls are as thick as an arm)
+  const p: Pen = last ? pen(wide, -LAP * 2, 3 + great).to(wide, 0) : pen(wide + LAP, 0, 3 + great);
   switch (arris) {
     case 'square': p.to(0.008, 0).to(0, -0.008); break;
     case 'chamfer': p.to(c, 0).to(0, -c); break;
-    case 'round': p.to(c, 0).quarter(0, -c, false, 5); break;
-    case 'hollow': p.to(c, 0).to(c, -0.012).quarter(0.012, -c, true, 5).to(0, -c); break;
+    case 'round': p.to(c, 0).quarter(0, -c, false, 4); break;
+    case 'hollow': p.to(c, 0).to(c, -0.012).quarter(0.012, -c, true, 4).to(0, -c); break;
     case 'roll': {
       const q = c * 1.25;
-      p.to(q, 0).to(q, -q * 0.16).roll(q * 0.16, -q, q * 0.6, 8).to(0, -q);
+      p.to(q, 0).to(q, -q * 0.16).roll(q * 0.16, -q, q * 0.6, 6 + great).to(0, -q);
       break;
     }
     case 'gothic': {
       // Out of the face a hollow, a filleted roll on the arris, a second hollow into the soffit.
       const q = Math.min(wide, deep) * 0.62;
-      p.to(q, 0).to(q, -0.01).scotia(q * 0.56, -q * 0.12, q * 0.2).roll(q * 0.12, -q * 0.56, q * 0.34, 8).scotia(0.01, -q, q * 0.2).to(0, -q);
+      p.to(q, 0).to(q, -0.01).roll(q * 0.56, -q * 0.12, -q * 0.2, 3 + (great && 2)).roll(q * 0.12, -q * 0.56, q * 0.34, 5 + great).roll(0.01, -q, -q * 0.2, 3 + (great && 2)).to(0, -q);
       break;
     }
   }
@@ -100,13 +103,12 @@ const POINTED: ReadonlySet<string> = new Set(['pointed', 'lancet', 'equilateral'
 interface FaceWork {
   out: Parts;
   head: Head;
-  grow: number; // metres the whole face lies outside the head's own line (a splayed back)
   o: FaceOptions & { slot: Slot; seed: number; tone?: Tone };
   check: number; // the door's rebate behind the innermost order
 }
 
 /** One side of an opening: what is seen of it from before the wall. Returns how deep its orders go and how broad it is in all. */
-function faceWork({ out, head, grow, o, check }: FaceWork): { deep: number; wide: number } {
+function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: number } {
   const n = o.orders ?? 1;
   const [step, recess] = [o.step ?? 0.26, o.recess ?? 0.2];
   const arris = o.arris ?? 'chamfer';
@@ -115,10 +117,10 @@ function faceWork({ out, head, grow, o, check }: FaceWork): { deep: number; wide
   const spring = springOf(head);
   const sill = head.sill ?? 0;
   const foot = 0.04; // into the floor
-  const arched = !['flat', 'trapezoid', 'slab', 'broken'].includes(head.kind);
+  const arched = !['flat', 'trapezoid', 'slab', 'broken', 'corbelled'].includes(head.kind);
   const base: SweepOptions = { slot, tone: o.tone, proud: 0.006, joint: 0.007, deep: 0.012 };
   for (let k = 0; k < n; k++) { // from the innermost out
-    const off = grow + k * step;
+    const off = k * step;
     const z = proud - (n - 1 - k) * recess;
     const last = k === n - 1;
     const deep = k === 0 ? recess + 0.02 : recess;
@@ -143,16 +145,34 @@ function faceWork({ out, head, grow, o, check }: FaceWork): { deep: number; wide
         sweep(out, arch, archTrack(line, z), { ...base, seed, stones: all });
       } else {
         sweep(out, arch, archTrack(top, z), { ...base, seed, stones: cuts, start: 'flat', end: 'flat' });
+        // A flat arch leans on its jambs aslant: the last stone of each is cut to it.
+        const skew = shoulder && (head.kind === 'segment' || head.kind === 'round');
+        const r = (head.wide / 2) ** 2 / (2 * riseOf(head)) + riseOf(head) / 2;
+        const until = skew ? spring - Math.min(0.28, rise * 0.4) : top[0][1];
+        const own = legs.filter((l) => l < until - sill + foot - 0.1);
         for (const side of [-1, 1]) {
-          const leg: V2[] = side < 0 ? [[-x, sill - foot], [-x, top[0][1] + (shoulder ? 0.02 : 0)]] : [[x, top[0][1] + (shoulder ? 0.02 : 0)], [x, sill - foot]];
-          sweep(out, jamb, archTrack(leg, z), { ...base, seed: seed + side, stones: side < 0 ? legs : legs.map((l) => rise - l).reverse(), start: side < 0 ? 'open' : 'flat', end: side < 0 ? 'flat' : 'open' });
+          const leg: V2[] = side < 0 ? [[-x, sill - foot], [-x, until]] : [[x, until], [x, sill - foot]];
+          const long = until - sill + foot;
+          sweep(out, jamb, archTrack(leg, z), { ...base, seed: seed + side, stones: side < 0 ? own : own.map((l) => long - l).reverse(), start: side < 0 ? 'open' : 'flat', end: side < 0 ? 'flat' : 'open' });
+          if (!skew) continue;
+          const a = head.wide / 2;
+          const over = (t: number): number => spring + ((t * r) / a) * ((spring - (spring + riseOf(head) - r)) / r) + 0.004;
+          const c: V3[] = [];
+          for (let i = 0; i < 8; i++) {
+            const far = (i & 1) === (side > 0 ? 1 : 0);
+            const [px, t] = far ? [x + step + (last ? 0 : LAP), off - step] : [x, off];
+            c.push([side * px, i & 2 ? over(t) : until, i & 4 ? z : z - deep - (k ? LAP : 0)]);
+          }
+          stone(out, c, { slot, tone: o.tone, seed: seed + 30 + side, bevel: 0.01, rough: 0.002, skip: ['-z'] });
         }
       }
+    } else if (head.kind === 'corbelled') {
+      corbels(out, head, off, z, step, deep + LAP, last, o, seed);
     } else if (head.kind === 'flat' || head.kind === 'trapezoid') {
       // Jambs in courses and one stone across them, borne a hand's breadth on each side.
       const [tl, tr] = [whole[1], whole[whole.length - 2]];
       const feet = [whole[0], whole[whole.length - 1]];
-      const y = tl[1] - off;
+      const y = tl[1];
       const at = (a: V2, b: V2): V2 => [lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1])), y];
       const rise = y - feet[0][1];
       const legs = [...Array(Math.max(1, Math.round(rise / course))).keys()].map((i) => (rise * i) / Math.max(1, Math.round(rise / course))).slice(1);
@@ -169,18 +189,19 @@ function faceWork({ out, head, grow, o, check }: FaceWork): { deep: number; wide
     }
   }
   const wide = n * step;
-  if (o.shafts && n > 1) nookShafts(out, head, grow, n, step, recess, proud, o, spring, sill);
-  if (arched && o.impost) imposts(out, head, grow, n, step, recess, proud, check, o, spring);
+  if (o.quoins ?? (arris !== 'gothic' && !o.shafts && n < 3 && head.kind !== 'corbelled')) quoins(out, head, wide, proud, o, spring);
+  if (o.shafts && n > 1) nookShafts(out, head, n, step, recess, proud, o, spring, sill);
+  if (arched && o.impost) imposts(out, head, n, step, recess, proud, o, spring);
   if (o.hood) {
     const p = moulding(o.hood);
     const turned: Profile = { closed: false, knots: [...p.knots].reverse().map((q) => ({ x: q.y, y: q.x, soft: q.soft })) }; // its foot to the arch, its back to the wall
-    const line = arched ? archLine(head, grow + wide + 0.004, 12) : flatHood(head, grow + wide + (head.wide + wide * 2) * 0.09);
+    const line = arched ? archLine(head, wide + 0.004, 12) : flatHood(head, wide + (head.wide + wide * 2) * 0.09);
     sweep(out, turned, archTrack(line, 0), { slot, tone: o.tone, seed: o.seed + 91, stones: 0.62, start: 'flat', end: 'flat' });
     const p0 = line[0];
     if (arched) for (const s of [-1, 1]) block(out, [s * Math.abs(p0[0]) + s * 0.08, p0[1] - 0.17, 0.07], [0.19, 0.2, 0.2], { slot, tone: o.tone, seed: o.seed + 95 + s, bevel: 0.03 }); // what its ends rest on
   }
   if (o.keystone && arched) {
-    const top = spring + (head.high + sill - spring) + grow;
+    const top = spring + (head.high + sill - spring);
     const [a, b, h] = [0.075, 0.11, wide + 0.09];
     const c: V3[] = [];
     for (let i = 0; i < 8; i++) {
@@ -191,11 +212,38 @@ function faceWork({ out, head, grow, o, check }: FaceWork): { deep: number; wide
   }
   if (o.relieving) {
     const w = head.wide + wide * 2.1;
-    const y = sill + head.high + grow + Math.max(step * 1.15, head.wide * 0.13) + 0.1;
+    const y = sill + head.high + Math.max(step * 1.15, head.wide * 0.13) + 0.1;
     const line = archLine({ kind: 'segment', wide: w, high: w * 0.2, rise: w * 0.19, sill: y }, 0, 8);
     sweep(out, pen(0.32, -0.04).to(0.32, 0.012).to(0, 0.012).to(0, -0.04).done(), archTrack(line, 0), { slot, tone: o.tone, seed: o.seed + 99, stones: voussoirs(lineLength(line), 0.17, true), start: 'flat', end: 'flat' });
   }
   return { deep: (n - 1) * recess + recess + 0.02 - proud, wide };
+}
+
+/** Courses that each reach a little farther over the way than the one beneath, and a slab where they nearly meet: the door of those who had no arch. */
+function corbels(out: Parts, head: Head, off: number, z: number, step: number, deep: number, last: boolean, o: FaceWork['o'], seed: number): void {
+  const [spring, sill] = [springOf(head), head.sill ?? 0];
+  const r = stream(seed);
+  const at = headLine(head, off, 8, 0);
+  const course = 0.36;
+  const n = Math.max(1, Math.round((spring - sill) / course));
+  const put = (inner: number, y0: number, y1: number, i: number): void => {
+    for (const s of [-1, 1]) {
+      const w = step + (last ? (i % 2) * 0.16 + r() * 0.1 : LAP);
+      const from = Math.abs(inner);
+      block(out, [s * (from + w / 2), y0 - (i ? 0 : 0.04), z - deep / 2], [w, y1 - y0 + (i ? 0 : 0.04), deep], { slot: o.slot, tone: o.tone, seed: seed * 9 + i * 2 + s, bevel: 0.016, rough: 0.006, skip: ['-z'] });
+    }
+  };
+  let i = 0;
+  for (; i < n; i++) put(head.wide / 2 + off, sill + ((spring - sill) * i) / n, sill + ((spring - sill) * (i + 1)) / n, i);
+  const left = at.filter((p) => p[0] < -1e-6 && p[1] > spring - 1e-6);
+  let y = spring;
+  for (let k = 0; k + 1 < left.length; k++) {
+    if (left[k + 1][1] - left[k][1] < 1e-3) continue;
+    put(left[k][0], y, left[k + 1][1], i++);
+    y = left[k + 1][1];
+  }
+  const top = Math.abs(left[left.length - 1][0]);
+  block(out, [0, y, z - deep / 2], [top * 2 + step * 1.6, 0.32, deep], { slot: o.slot, tone: o.tone, seed: seed * 9 + 77, bevel: 0.02, rough: 0.01, skip: ['-z'] });
 }
 
 const flatHood = (h: Head, off: number): V2[] => {
@@ -204,32 +252,50 @@ const flatHood = (h: Head, off: number): V2[] => {
   return [[-x, y - 0.42], [-x, y], [x, y], [x, y - 0.42]];
 };
 
+/** The long stones among the jamb's short ones, that tie it into the wall. */
+function quoins(out: Parts, head: Head, wide: number, proud: number, o: FaceWork['o'], spring: number): void {
+  const sill = head.sill ?? 0;
+  const course = o.course ?? 0.34;
+  const n = Math.max(1, Math.round((spring - sill + 0.04) / course));
+  const tall = (spring - sill + 0.04) / n;
+  const r = stream(o.seed + 700);
+  const lean = head.kind === 'trapezoid' ? (head.lean ?? head.wide * 0.18) / 2 / head.high : 0;
+  for (let i = 0; i < n - (head.kind === 'trapezoid' ? 1 : 0); i++) {
+    if (i % 2) continue;
+    for (const s of [-1, 1]) {
+      const w = 0.1 + r() * 0.09;
+      const y = sill - 0.04 + i * tall;
+      const x = head.wide / 2 + wide - lean * (y - sill + tall / 2) - 0.02;
+      block(out, [s * (x + w / 2), y + 0.007, proud - 0.053], [w + 0.02, tall - 0.014, 0.1], { slot: o.slot, tone: o.tone, seed: o.seed * 11 + i * 2 + s, bevel: 0.012, rough: 0.003, skip: ['-z', s > 0 ? '-x' : '+x'] });
+    }
+  }
+}
+
 /** The band at the springing: it follows every step of the jamb, and is mitred round each. */
-function imposts(out: Parts, head: Head, grow: number, n: number, step: number, recess: number, proud: number, check: number, o: FaceWork['o'], spring: number): void {
+function imposts(out: Parts, head: Head, n: number, step: number, recess: number, proud: number, o: FaceWork['o'], spring: number): void {
   const p = moulding(o.impost!, clamp(step * 0.85, 0.14, 0.5), clamp(step * 0.36, 0.06, 0.24));
   const high = Math.max(...p.knots.map((k) => k.y));
   for (const s of [-1, 1]) {
     const line: V2[] = [];
-    const a = head.wide / 2 + grow;
+    const a = head.wide / 2;
     line.push([s * (a + n * step + 0.02), proud - 0.012]);
     for (let k = n - 1; k >= 0; k--) {
       const [x, z] = [s * (a + k * step), proud - (n - 1 - k) * recess];
       line.push([x, k === n - 1 ? proud - 0.012 : z], [x, z - recess - (k ? 0 : 0.02)]);
     }
-    void check;
     sweep(out, p, runTrack(line, spring - high, false, s < 0 ? 1 : -1, 8), { slot: o.slot, tone: o.tone, seed: o.seed + 60 + s, start: 'return', end: 'flat' });
   }
 }
 
 /** A shaft in each nook, on its own base, under its own capital. */
-function nookShafts(out: Parts, head: Head, grow: number, n: number, step: number, recess: number, proud: number, o: FaceWork['o'], spring: number, sill: number): void {
+function nookShafts(out: Parts, head: Head, n: number, step: number, recess: number, proud: number, o: FaceWork['o'], spring: number, sill: number): void {
   const q = Math.min(step, recess) * 0.74;
   const r = q * 0.36;
   const capital = o.impost ? clamp(step * 0.85, 0.14, 0.5) : 0;
   const top = spring - capital;
   for (let k = 1; k < n; k++) {
     for (const s of [-1, 1]) {
-      const at: V3 = [s * (head.wide / 2 + grow + k * step + q / 2), sill, proud - (n - 1 - k) * recess - q / 2];
+      const at: V3 = [s * (head.wide / 2 + k * step + q / 2), sill, proud - (n - 1 - k) * recess - q / 2];
       out.add(shaft({ r, high: top - sill, seed: o.seed + k * 5 + s, slot: o.slot, square: q * 0.98 }), { at });
     }
   }
@@ -302,14 +368,14 @@ export function opening(o: OpeningOptions): Opening {
   const seed = o.seed ?? 1;
   const check = o.rebate ?? 0.07;
   const { head, thick } = o;
-  const face = faceWork({ out, head, grow: 0, check, o: { ...o, slot, seed } });
+  const face = faceWork({ out, head, check, o: { ...o, slot, seed } });
   const splay = o.splay ?? 0;
   const back = o.back === undefined ? { orders: 1, arris: 'square' as const, step: Math.min(0.24, o.step ?? 0.24), recess: 0.16, voussoir: o.voussoir, course: o.course } : o.back;
   let end = -thick;
   let backWide = 0;
   if (back) {
     const behind = new Parts();
-    const w = faceWork({ out: behind, head, grow: check + splay, check: 0, o: { ...back, slot, seed: seed + 400, tone: o.tone } });
+    const w = faceWork({ out: behind, head: widen(head, check + splay), check: 0, o: { ...back, slot, seed: seed + 400, tone: o.tone } });
     out.add(behind, { at: [0, 0, -thick], yaw: Math.PI });
     end = -thick + w.deep;
     backWide = w.wide;
@@ -317,10 +383,10 @@ export function opening(o: OpeningOptions): Opening {
   const from = -face.deep;
   if (from - end > 0.01) {
     // The passage: its own wall between the two faces.
-    const [a, b] = [headLine(head, check, 8, 0.04), headLine(head, check + splay, 8, 0.04)];
+    const [a, b] = [headLine(widen(head, check), 0, 8, 0.04), headLine(widen(head, check + splay), 0, 8, 0.04)];
     const mid = springOf(head);
     loft(out, o.inner ?? 'wall', a.map((p): V3 => [p[0], p[1], from + 0.012]), b.map((p): V3 => [p[0], p[1], end - 0.012]), {
-      facing: (p) => [-p[0], mid * 0.6 - p[1], 0], across: Math.max(1, Math.round((from - end) / 0.8)), shade: (p) => lerp(1, 0.72, clamp(1 - Math.min(from - p[2], p[2] - end) / 0.5) * 0 + clamp((p[1] - mid) / Math.max(0.3, head.high - mid)) * 0.5), tone: o.tone, swap: true,
+      facing: (p) => [-p[0], mid * 0.6 - p[1], 0], across: Math.max(1, Math.round((from - end) / 0.8)), shade: (p) => lerp(1, 0.86, clamp((p[1] - mid) / Math.max(0.3, head.high - mid))), tone: o.tone, swap: true,
     });
   }
   if (o.tympanum) tympanum(out, head, face.deep, slot, seed, o.tone);
@@ -330,16 +396,14 @@ export function opening(o: OpeningOptions): Opening {
     const w = head.wide + 2 * (o.orders ?? 1) * (o.step ?? 0.26);
     for (let i = 0; i < o.steps; i++) {
       const y = (head.sill ?? 0) - (i + 1) * rise;
-      const deep = (o.steps - i) * tread;
-      void deep;
-      wornStone(out, slot, [-w / 2 - 0.12 - i * 0.1, w / 2 + 0.12 + i * 0.1], [0.02 + i * tread, 0.06 + (i + 1) * tread], y + rise - 0.0 - rise, rise + 0.02, 0.018, seed + 300 + i, o.tone);
+      wornStone(out, slot, [-w / 2 - 0.12 - i * 0.1, w / 2 + 0.12 + i * 0.1], [0.02 + i * tread, 0.06 + (i + 1) * tread], y - 0.02, rise + 0.02, 0.018, seed + 300 + i, o.tone);
     }
   }
   const rim = (o.orders ?? 1) * (o.step ?? 0.26) - 0.03;
   return {
     parts: out,
-    front: headLine(head, rim, 8, 0.5),
-    back: back ? headLine(head, check + splay + backWide - 0.03, 8, 0.5) : headLine(head, check + splay, 8, 0.5),
+    front: headLine(head, rim, 8, o.foot ?? 0.5),
+    back: headLine(widen(head, check + splay), back ? backWide - 0.03 : 0, 8, o.foot ?? 0.5),
     door: from - 0.01,
     spring: springOf(head),
   };
@@ -436,7 +500,7 @@ function breach(o: OpeningOptions): Opening {
   const r = stream(seed * 3);
   const face = 0.24; // how thick the wall's dressed skins are
   const wave = (line: readonly V2[], z: number, grow: number, k: number): V3[] => line.map((p, i): V3 => {
-    const q = (noise2(i * 0.83, k * 3.1, seed + 11) - 0.5) * 0.24 + grow;
+    const q = (noise2(i * 0.83, k * 3.1, seed + 11) - 0.5) * 0.24;
     const l = Math.hypot(p[0], p[1] - head.high * 0.45) || 1;
     return i === 0 || i === line.length - 1 ? [p[0], p[1], z] : [p[0] + (p[0] / l) * q, p[1] + ((p[1] - head.high * 0.45) / l) * q, z];
   });
@@ -472,4 +536,3 @@ function breach(o: OpeningOptions): Opening {
   return { parts: out, front, back, door: -thick / 2, spring: head.high * 0.6 };
 }
 
-export const upBy = (p: V3, y: number): V3 => add3(p, [0, y, 0]);

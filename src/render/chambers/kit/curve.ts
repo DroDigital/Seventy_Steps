@@ -150,6 +150,9 @@ function segment(a: number, spring: number, rise: number, off: number, n: number
   return [...left, ...left.slice(0, -1).reverse().map(([x, y]): V2 => [-x, y])];
 }
 
+/** The head of the same form, `by` metres wider to each side and higher: what a passage opens to as it splays. */
+export const widen = (h: Head, by: number): Head => (by ? { ...h, wide: h.wide + by * 2, high: h.high + by, rise: riseOf(h) * (1 + (by * 2) / h.wide), lean: h.kind === 'trapezoid' ? (h.lean ?? h.wide * 0.18) * (1 + by / h.high) : h.lean } : h);
+
 /** The whole outline of an opening, feet and all; `foot` metres lower than its sill (a wall is cut a little under the threshold). */
 export function headLine(h: Head, off = 0, n = 10, foot = 0): V2[] {
   const sill = (h.sill ?? 0) - foot;
@@ -191,8 +194,16 @@ function ragged(h: Head, off: number, sill: number): V2[] {
     right.push([in0 + bite(i, 2), i ? y : sill]);
     if (i < n) right.push([in0 + bite(i, 2) - 0.02, y0 + h.high * ((i + 1) / n) * 0.97 - 0.03]);
   }
-  const top: V2 = [0.1 * a, y0 + h.high + off + 0.1];
-  return [...out, top, ...right.reverse()];
+  // Its crown: the undersides of whatever stones still span it.
+  const crown: V2[] = [];
+  const m = Math.max(3, Math.round(h.wide / 0.45));
+  const [from, to] = [out[out.length - 1], right[right.length - 1]];
+  for (let i = 1; i < m; i++) {
+    const x = lerp(from[0], to[0], (i + (noise2(i * 2.3, 4.4, seed, 1) - 0.5) * 0.5) / m);
+    const y = y0 + h.high + off - (Math.abs(i / m - 0.45) * 0.5 - 0.14) * h.wide * 0.5 + (noise2(i * 3.7, 1.7, seed, 1) - 0.5) * 0.16;
+    crown.push([x - 0.05, y], [x + 0.05, y + (noise2(i * 5.1, 8.7, seed, 1) - 0.5) * 0.2]);
+  }
+  return [...out, ...crown, ...right.reverse()];
 }
 
 /** The length of a line. */
