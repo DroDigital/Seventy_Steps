@@ -158,7 +158,7 @@ export const EN_SCREENS = {
   'shop.left': '{n} left',
   'shop.carried.oil': 'Carried {have} of {most} flasks',
   'shop.carried.salt': 'Carried {have} of {most} papers',
-  'shop.carried.rounds': 'Carried {have} of {most} spare rounds',
+  'shop.carried.rounds': 'Carried {have} of {most} rounds',
   'shop.carried.silver': "Carried {have} of {most} silver rounds",
   'shop.carried.vial': 'Carried {have} of {most} doses',
   'shop.soldOutChip': 'SOLD OUT',

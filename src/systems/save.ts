@@ -29,7 +29,7 @@ import type { Game } from './components';
 import { packExplored, unpackExplored } from './exploration';
 import { woundsNow } from './overworld';
 import type { Tally } from './tally';
-import { changeInsight } from './insight';
+import { boxesAsLeft, changeInsight } from './insight';
 import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
@@ -305,6 +305,7 @@ export function applySave(g: Game, s: SaveData): void {
   ow.sold = new Map(Object.entries(s.sold ?? {}).filter(([id]) => Object.hasOwn(WARES, id)).map(([id, n]) => [id, clampInt(n, 0, 99)]));
   ow.wounds = new Map(Object.entries(s.wounds ?? {}).map(([id, f]) => [id, Math.min(1, Math.max(0.01, f))]));
   for (const [id, t] of c.tome) if (ow.read.has(t.name)) g.ecs.despawn(id);
+  boxesAsLeft(g);
   for (const k of UPGRADE_IDS) m.upgrades[k] = clampInt(s.upgrades[k] ?? 0, 0, UPGRADES[k].max);
   const was = s.levels ?? { vigour: ((s.upgrades.vigour ?? 0) * 20) / LEVELS.vigour.hp!, endurance: ((s.upgrades.endurance ?? 0) * 15) / LEVELS.endurance.stamina!, might: 0 }; // an older save's insight upgrades (20 health, 15 stamina a level) as the levels nearest them
   for (const k of LEVEL_IDS) g.player.levels[k] = clampInt(was[k] ?? 0, 0, LEVELS[k].max);
@@ -333,9 +334,9 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.lantern = lanternFrom(s.lantern);
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
   g.player.silvered = s.silvered === true;
+  g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder. (Before the pockets: what is loaded counts toward what is carried)
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));
   g.player.silver = clampInt(s.silver ?? 0, 0, pocketHolds(g, true));
-  g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
   if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });
   restoreLoot(g, s.loot ?? []);

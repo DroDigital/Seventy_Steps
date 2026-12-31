@@ -1,5 +1,6 @@
 /** The fights the bands are measured on (docs/REBALANCE.md): which player, at which standing, against which horror, and what they come to over many. */
 
+import { KEEPSAKES } from '../src/data/keepsakes';
 import type { Variant } from '../src/data/registry';
 import { REAGENT, REINFORCE, LEVELS } from '../src/data/tuning';
 import { metAs } from '../src/systems/threat';
@@ -28,7 +29,7 @@ export function kitAt(s: Standing, place: Place): Kit {
   if (place === 'ng1' || place === 'ng7') return kitAt(bosses().at(-1)!, 'standing');
   if (place === 'standing') return { levels: s.levels, reinforced: s.reinforced, doses: dosesAt(s.rank, bosses().length), draughts: draughtsAt(s.rank) };
   if (place === 'short') return halfOf(kitAt(s, 'standing'));
-  return { levels: { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max }, reinforced: REINFORCE.max, doses: REAGENT.maxDoses, draughts: draughtsAt(bosses().length) }; // (everything Echoes and star-stones buy: of the mind they have what the bands were set with, balanceModel.ts)
+  return { levels: { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max }, reinforced: REINFORCE.max, rounds: KEEPSAKES.sextonBelt.rounds + KEEPSAKES.alertPouch.rounds, doses: REAGENT.maxDoses, draughts: draughtsAt(bosses().length) }; // (everything Echoes and star-stones buy: of the mind they have what the bands were set with, balanceModel.ts)
 }
 
 /** Half of what `kit` has: of its levels and its reinforcement, and of the doses found past the first kit's. (A Draught is bought with insight, not with Echoes: it is had or not.) */

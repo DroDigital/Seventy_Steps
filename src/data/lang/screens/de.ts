@@ -149,7 +149,7 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'shop.left': 'noch {n}',
   'shop.carried.oil': '{have} von {most} Flaschen getragen',
   'shop.carried.salt': '{have} von {most} Päckchen getragen',
-  'shop.carried.rounds': '{have} von {most} Ersatzpatronen getragen',
+  'shop.carried.rounds': '{have} von {most} Patronen getragen',
   'shop.carried.silver': "{have} von {most} Silberpatronen getragen",
   'shop.carried.vial': '{have} von {most} Dosen getragen',
   'shop.soldOutChip': 'AUSVERKAUFT',

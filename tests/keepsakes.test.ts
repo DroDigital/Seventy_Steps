@@ -97,7 +97,7 @@ describe('the keepsakes: where they lie', () => {
     expect(grantKeepsake(g, id), 'held already').toBe(false);
     expect(roundsCarry(g)).toBe(GUN.carry + 6);
     g.player.rounds = 0;
-    expect(giveRounds(g, GUN.carry + 6)).toBe(true);
+    expect(giveRounds(g, 9)).toBe(6);
     const loaded = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
     expect(keepsakes(loaded)).toEqual([id]);
     expect(loaded.player.rounds, 'the rounds a keepsake makes room for are not cut on a load').toBe(GUN.carry + 6);
@@ -149,7 +149,7 @@ describe('the keepsakes: what they change', () => {
     const g = holding('sextonBelt', 'alertPouch', 'flaskCase', 'cylinderSling');
     expect(roundsCarry(g)).toBe(GUN.carry + 12);
     expect(oilCarry(g)).toBe(OIL.carry + 4);
-    expect(carried(g, 'rounds')!.most).toBe(GUN.carry + 12);
+    expect(carried(g, 'rounds')!.most).toBe(18); // (2026-12-31, asked: "up to 18 with the 2 keepsakes")
     expect(carried(g, 'oil')!.most).toBe(OIL.carry + 4);
     g.player.echoes = WARES.oil.price * 20;
     g.player.oil = OIL.carry;
