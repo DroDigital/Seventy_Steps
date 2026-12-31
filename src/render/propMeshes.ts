@@ -76,6 +76,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   wood: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, patternOffset: PATTERN_SHIFT.wood },
   bark: { texture: 'bark', seed: 6, uvScale: [4 / 3, 4 / 3], vertexColors: true, vary: 0.4, sway: true }, // 2026-12-22: what grows, or did (render/textureBark.ts: a repeat of it is a metre and a half); the wood above is sawn, and bends in no wind
   trim: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, proud: 0.009 }, // (a casing stands as little as a centimetre out of its wall)
+  door: { texture: 'joinery', seed: 1, vertexColors: true, vary: 0.25 }, // 2026-12-31: a house's door, laid at its true size where it is made (render/houseDoor.ts)
   dressing: { texture: 'hewn', seed: 6, vertexColors: true, vary: 0.6, proud: 0.024 }, // 2026-12-12: dressed stone a few centimetres proud of a wall (a quoin 4.5, one course on another 2.5), drawn nearer than it is as the trim is
   leaf: { texture: 'grass', seed: 9, vertexColors: true, vary: 0.4, sway: true },
   foliage: { texture: 'grass', foliage: true, vertexColors: true, vary: 0.3, sway: true }, // round 125: what grows, cut out of the leaf atlas (render/textureFoliage.ts)
@@ -134,7 +135,7 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 }
 
 /** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
-const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
 /** What is clear: it stops some of a light, and has a dark of its own under its foot (render/glassGround.ts). */
 const CLEAR: ReadonlySet<Mat> = new Set(['glassware', 'liquid']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
@@ -142,8 +143,8 @@ const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'g
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
 const MOSSY: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'bark', 'rock', 'slab', 'cobble']);
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
-/** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
-const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing']);
+/** Keep window frames, panes and a door in its case in front at depth ties. Snapped props also need a slope adjustment. */
+const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing', 'door']);
 const LAID_PROUD = 0.03; // metres the joints of paving may be sunk: less than it stands out of the ground, which would show through them (render/displaceField.ts)
 export const propMaterial = (m: Mat, wall = false, move = false, laid = false): THREE.ShaderMaterial => {
   const cache = move ? movingMaterials : laid ? laidMaterials : wall ? wallMaterials : materials;

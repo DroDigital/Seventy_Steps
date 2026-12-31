@@ -16,7 +16,7 @@ export const WORN: readonly (readonly [surface: TextureKind, ...seeds: number[]]
   ['cyclops', 1, 6, 8], ['lattice', 1], ['lava', 1], ['fungus', 1, 8], ['sinew', 1], ['mere', 1],
   // What is built, and what grows.
   ['stone', 1, 5, 6, 8], ['hewn', 1, 5, 6, 8, 11], ['wood', 1, 6, 8], ['bark', 6], ['rock', 1, 4, 8, 23], ['slab', 1, 5, 8], ['brick', 1, 3, 8], ['cobble', 1, 5, 8], ['rubble', 6, 8],
-  ['clapboard', 3, 8], ['shingle', 1, 3, 8], ['plaster', 8], ['panel', 8], ['paper', 8], ['parquet', 1, 8], ['boards', 1, 8], ['tomette', 8], ['encaustic', 8], ['mosaic', 1, 8],
+  ['clapboard', 3, 8], ['shingle', 1, 3, 8], ['plaster', 8], ['panel', 8], ['paper', 8], ['parquet', 1, 8], ['boards', 1, 8], ['joinery', 1], ['tomette', 8], ['encaustic', 8], ['mosaic', 1, 8],
   ['cloth', 1, 2, 8], ['libraryRunner', 8], ['libraryCrest', 8], ['bone', 11],
   // What was not built by men.
   ['basalt', 1, 6, 8], ['elder', 1, 6, 8], ['rosette', 1, 8], ['frieze', 1, 6, 8], ['octa', 1, 8], ['keyed', 8], ['onyx', 1, 6, 8], ['drowned', 1, 8], ['wrack', 8],

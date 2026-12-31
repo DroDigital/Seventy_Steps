@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng } from '../core/rng';
 import { houseLookOf } from '../data/houseLooks';
 import type { Prop } from '../world/props';
+import { doorLeaf } from './houseDoor';
 import { box, tileUv, tint, worldUv } from './meshKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Piece, PropMat } from './propShapes';
@@ -46,6 +47,17 @@ export function steeplePieces(p: Prop, c: Rgb, region?: string): Piece[] {
   const trim: THREE.BufferGeometry[] = [];
   const roofs: THREE.BufferGeometry[] = [];
   const stones: THREE.BufferGeometry[] = [];
+  const [doors, irons, dressed]: THREE.BufferGeometry[][] = [[], [], []];
+
+  /** Its door (2026-12-31: it was one bare slab): oak on iron straps, within a case of stone that stands out of the wall at `out`, on a sill. */
+  const churchDoor = (dw: number, dh: number, out: number, of: Rgb): void => {
+    const leaf = doorLeaf({ kind: 'studded', tone: scaleRgb(DOOR, 1.15), peeled: look.peeled, brass: false, dressed: false, seed: p.seed & 4095 }, dw, dh);
+    const move = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.translate(0, 0.4, out + 0.05);
+    doors.push(...leaf.wood.map(move));
+    irons.push(...leaf.metal.map(move));
+    for (const s of [-1, 1]) dressed.push(tileUv(box(0.22, dh + 0.06, 0.24, s * (dw / 2 + 0.11), 0.4 + (dh + 0.06) / 2, out + 0.08, of), 1, 1));
+    dressed.push(tileUv(box(dw + 0.62, 0.3, 0.3, 0, 0.4 + dh + 0.13, out + 0.1, scaleRgb(of, 1.08)), 1, 1), tileUv(box(dw + 0.5, 0.05, 0.36, 0, 0.425, out + 0.12, scaleRgb(of, 0.92)), 1, 1));
+  };
 
   if (form === 'round') { // the round tower of ivied stone: a tapering drum, a belt, a low conical roof
     const [seg, hb] = [20, H * 0.78];
@@ -56,7 +68,7 @@ export function steeplePieces(p: Prop, c: Rgb, region?: string): Piece[] {
     roofs.push(tint(new THREE.ConeGeometry(w * 1.18, H - hb, seg).rotateY(Math.PI / seg).translate(0, hb + (H - hb) / 2, 0), roofC));
     const face = w * flat + 0.16; // 2026-12-12: its door in a case of dressed stone built out of the drum, flat-faced (the drum has twenty sides now, and a flat door a metre wide stood off a wall that turns under it)
     stones.push(tileUv(box(1.56, 2.5, 0.7, 0, 0.4 + 1.25, face - 0.35, stoneC), 1.56, 2.5));
-    trim.push(box(1.1, 2.1, 0.1, 0, 0.4 + 1.05, face + 0.04, DOOR), box(1.4, 0.14, 0.14, 0, 0.4 + 2.17, face + 0.06, scaleRgb(c, 0.8)));
+    churchDoor(1.1, 2.1, face, scaleRgb(c, 0.8));
     for (const [k, y] of [[0, hb * 0.5], [1, hb * 0.74]] as const) for (const s of [-1, 1]) trim.push(...slit(0, y, w * (0.97 - 0.04 * k) * flat - 0.02, k ? 'x' : 'z', s, 0.34, 1.1));
     stones.push(tileUv(box(1.8, 0.25, 1, 0, 0.125, face + 0.35, scaleRgb(c, 0.75)), 1, 1));
   } else {
@@ -65,7 +77,7 @@ export function steeplePieces(p: Prop, c: Rgb, region?: string): Piece[] {
     const bw = w * 0.84;
     body.push(tileUv(box(w * 2, hb, w * 2, 0, hb / 2, 0, tone), w * 2, hb));
     stones.push(worldUv(box(w * 2 + 0.4, 0.7, w * 2 + 0.4, 0, 0.05, 0, stoneC), { x: 0, z: 0 }), tileUv(box(1.9, 0.25, 1, 0, 0.125, w + 0.35, scaleRgb(c, 0.75)), 1, 1));
-    trim.push(box(1.2, 2.3, 0.1, 0, 0.4 + 1.15, w + 0.05, DOOR), box(1.5, 0.14, 0.12, 0, 0.4 + 2.38, w + 0.06, TRIM));
+    churchDoor(1.2, 2.3, w, stoneC);
     trim.push(...slit(0, hb * 0.5, w, 'z', 1, 0.6, 1.4));
     for (const s of [-1, 1]) trim.push(...slit(0, hb * 0.5, w, 'x', s, 0.5, 1.2));
     if (form === 'holed') for (const [axis, s] of [['z', 1], ['z', -1], ['x', 1], ['x', -1]] as const) { // where the clock dials were
@@ -86,7 +98,8 @@ export function steeplePieces(p: Prop, c: Rgb, region?: string): Piece[] {
       trim.push(tint(new THREE.CylinderGeometry(0.03, 0.06, 1.3, 4).translate(0, top + 0.18 + sp + 0.6, 0), TRIM));
     }
   }
-  const pieces: Piece[] = [{ mat, geo: mergeGeometries(body) }, { mat: 'stone', geo: mergeGeometries(stones) }, { mat: 'trim', geo: tileUv(mergeGeometries(trim), 1, 1) }];
+  const pieces: Piece[] = [{ mat, geo: mergeGeometries(body) }, { mat: 'stone', geo: mergeGeometries(stones) }, { mat: 'trim', geo: tileUv(mergeGeometries(trim), 1, 1) },
+    { mat: 'door', geo: mergeGeometries(doors) }, { mat: 'metal', geo: mergeGeometries(irons) }, { mat: 'dressing', geo: mergeGeometries(dressed) }];
   if (roofs.length) pieces.push({ mat: style === 'stone' && form !== 'round' ? 'stone' : 'shingle', geo: mergeGeometries(roofs) });
   return pieces;
 }

@@ -284,7 +284,7 @@ export function foliageTexture(): THREE.DataTexture {
 const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
   stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
   wood: 0.08, bark: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
-  hewn: 0.06, rubble: 0.06, basalt: 0.06, octa: 0.06, rosette: 0.06, keyed: 0.06, wrack: 0.06, elder: 0.06, frieze: 0.06, drowned: 0.06, bone: 0.06, boards: 0.08, tomette: 0.06, starstone: 0.05, // (marble and onyx are polished: none)
+  hewn: 0.06, rubble: 0.06, basalt: 0.06, octa: 0.06, rosette: 0.06, keyed: 0.06, wrack: 0.06, elder: 0.06, frieze: 0.06, drowned: 0.06, bone: 0.06, boards: 0.08, joinery: 0.08, tomette: 0.06, starstone: 0.05, // (marble and onyx are polished: none)
 };
 
 // Centre the variation on each actual seeded texture so mip filtering returns

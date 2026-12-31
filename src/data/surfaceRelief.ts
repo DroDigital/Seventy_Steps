@@ -90,6 +90,7 @@ export const SURFACE_RELIEF = {
     plaster: { strength: 0.6, depth: 1.4, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.3, 0.15], invert: false, deep: 0.022 }, // (2026-12-23: down to its laths)
     // wood: planks, boards and slates lapped or butted, their grain left to the colour
     wood: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.014, pool: 0.6 },
+    joinery: { strength: 0.45, depth: 0.7, range: 0.5, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.004 }, // (2026-12-31: a door's paint and grain; its panels are built)
     bark: { strength: 0.9, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05 }, // (2026-12-22: a tree's: its plates, and the furrows between them; a limb under half a metre through has less of it, displaceMesh.ts `GIRTH`)
     clapboard: { strength: 0.8, depth: 2.5, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.028 },
     shingle: { strength: 0.8, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.03 },
