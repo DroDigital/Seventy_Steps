@@ -200,7 +200,7 @@ export function createStruckWounds(g: Game): StruckWounds {
         return;
       }
       const { x, y, z } = f.root.position;
-      const deep = (waterOver(g, x, z) ?? -Infinity) - y;
+      const deep = (waterOver(g, x, z, y) ?? -Infinity) - y;
       let bones: Float32Array | undefined;
       for (const w of list) {
         if (deep > 0.05 && w.at.y < deep) {

@@ -73,7 +73,7 @@ export function createCreatureAir(g: Game, particles: Particles): CreatureAir {
       if (dry) for (const s of stepped) { // a body drawn as its model: at each hand or foot it sets down running hard
         const [tr, body] = [c.transform.get(s.id), c.body.get(s.id)];
         if (!tr || !body || leavesNone(g, s.id) || Math.hypot(s.x - at.x, s.z - at.z) > BODY_AIR.dustReach || Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz < BODY_AIR.dustSpeed) continue;
-        puff(s.x, g.world.ground(s.x, s.z) + 0.06, s.z, s.yaw, 0.3 * bigOf(body.height) * BODY_MATTER.stepDust);
+        puff(s.x, g.world.ground(s.x, s.z, s.y) + 0.06, s.z, s.yaw, 0.3 * bigOf(body.height) * BODY_MATTER.stepDust);
       }
       for (const m of [breathAt, dustAt]) for (const id of m.keys()) if (!c.body.has(id)) m.delete(id);
     },

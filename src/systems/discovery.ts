@@ -155,7 +155,7 @@ export function vigilShare(g: Game, boss: string, i: number): number {
 }
 
 /** A vigil whose turn has come, near the investigator: where its mark is, how much of it is kept and whether the hour holds now (the picture draws it, render/vigilMarks.ts; round 64). */
-export interface VigilNear { x: number; z: number; share: number; holds: boolean }
+export interface VigilNear { x: number; y?: number; z: number; share: number; holds: boolean }
 
 export function vigilsNear(g: Game, reach: number): VigilNear[] {
   const me = g.overworld && !g.cutscene ? g.ecs.c.transform.get(g.player.id)?.pos : undefined;
@@ -166,7 +166,7 @@ export function vigilsNear(g: Game, reach: number): VigilNear[] {
     const i = isFound(g, boss) ? -1 : currentStep(g, boss);
     const v = i < 0 ? undefined : DISCOVERIES[boss]!.steps[i];
     const at = v?.kind === 'vigil' ? stepPlace(a, v) : null;
-    if (v?.kind === 'vigil' && at && planGap(g.world, me, at) <= reach) out.push({ x: at.x, z: at.z, share: vigilShare(g, boss, i), holds: holds(g, v.when) });
+    if (v?.kind === 'vigil' && at && planGap(g.world, me, at) <= reach) out.push({ x: at.x, y: at.y, z: at.z, share: vigilShare(g, boss, i), holds: holds(g, v.when) });
   }
   return out;
 }

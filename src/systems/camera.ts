@@ -13,8 +13,8 @@
 
 import { clamp, segmentCylinder, wrapAngle, yawOf, type V3 } from '../core/geom';
 import { CAMERA_MODES, type CameraMode, type FrameTuning, type CameraTuning } from '../data/cameraModes';
-import { CAMERA, FALL, PLAYER, WATER } from '../data/tuning';
-import { raycast, type Collider, type CollisionWorld } from '../world/colliders';
+import { CAMERA, FALL, PLAYER, STOREY, WATER } from '../data/tuning';
+import { floorUnder, raycast, type Collider, type CollisionWorld } from '../world/colliders';
 
 export interface CameraRig {
   mode: CameraMode;
@@ -161,11 +161,19 @@ export function hangPoint(w: CollisionWorld, pivot: V3, yaw: number, probe?: num
   return { read, base: { ...read, y: pivot.y } };
 }
 
-/** Lens position for a boom hanging from `base`, kept above the ground. */
+/**
+ * Lens position for a boom hanging from `base`, kept above the ground: above the floor under the higher of the two, so that a lens that dips below its own
+ * floor is not set down on the one beneath. Where a floor or a roof is over that, it is kept under it too, and in a crack halfway between them.
+ */
 export function lensPosition(w: CollisionWorld, base: V3, yaw: number, pitch: number, dist: number): V3 {
   const d = boomDir(yaw, pitch);
   const p = { x: base.x + d.x * dist, y: base.y + d.y * dist, z: base.z + d.z * dist };
-  p.y = Math.max(p.y, w.ground(p.x, p.z, p.y) + CAMERA.clearance);
+  const floor = floorUnder(w, p.x, p.z, Math.max(p.y, base.y));
+  p.y = Math.max(p.y, floor + CAMERA.clearance);
+  if (w.tiers?.at(p.x, p.z)) {
+    const over = w.tiers.over(p.x, p.z, floor + STOREY.step);
+    p.y = Math.min(p.y, Math.max(over - CAMERA.clearance, (floor + Math.min(over, floor + 2 * CAMERA.clearance)) / 2));
+  }
   return p;
 }
 

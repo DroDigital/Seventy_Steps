@@ -40,7 +40,7 @@ export function createFogGates(g: Game, particles: Particles): FogGates {
           const yaw = rand() < 0.33 ? rand() * Math.PI * 2 : toward + (rand() - 0.5) * NEAR;
           const r = edgeAlong(a, Math.sin(yaw), Math.cos(yaw));
           const [x, z] = [a.x + Math.sin(yaw) * r, a.z + Math.cos(yaw) * r];
-          particles.spawn({ x, y: g.world.ground(x, z) + rand() * 1.6, z, vy: 0.3 + rand() * 0.3, life: 2.4, size: 1.4, grow: 2.2, color: mist, alpha: 0.22, drag: 0.4 });
+          particles.spawn({ x, y: g.world.ground(x, z, a.y) + rand() * 1.6, z, vy: 0.3 + rand() * 0.3, life: 2.4, size: 1.4, grow: 2.2, color: mist, alpha: 0.22, drag: 0.4 });
         }
       }
     },

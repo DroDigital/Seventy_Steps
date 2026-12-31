@@ -276,7 +276,7 @@ export function createWalkSheet(g: Game, renderer: THREE.WebGLRenderer, camera: 
       const { uLanternColor: light, uLanternRange, uLanternDecay } = worldUniforms;
       return {
         at: beyondPane(w.gate, w.side, soles),
-        to: [0, g.world.ground(w.twin.arrive.x, w.twin.arrive.z) - w.twin.y, WORLD.gateArrive],
+        to: [0, g.world.ground(w.twin.arrive.x, w.twin.arrive.z, w.twin.arrive.y) - w.twin.y, WORLD.gateArrive],
         rises: w.rises,
         phase: w.rides ? g.player.mount.phase : GAIT.phase / (2 * Math.PI),
         hz: w.rides ? cyclesFor(pace / SIM.hz, pace) * SIM.hz : GAIT.hz,

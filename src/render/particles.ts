@@ -70,8 +70,8 @@ export interface Particles {
   spawn(p: ParticleSpec): void;
   /** Steps and draws them; `time` is render seconds. */
   update(time: number, camera: THREE.Camera): void;
-  /** The ground's height at x, z (the world's, main.ts): where what falls from a blow comes to rest, though the blow land on a body or a wall. */
-  ground?(x: number, z: number): number;
+  /** The ground's height at x, z, asked from y (the world's, main.ts): where what falls from a blow comes to rest, though the blow land on a body or a wall. */
+  ground?(x: number, z: number, y?: number): number;
   /** The one batch they are drawn in (round 113: drawn after the world, softened where they meet it: render/softParticles.ts). */
   mesh?: THREE.Mesh;
 }
@@ -222,7 +222,7 @@ export function land(p: Pick<Live, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 'floor
 }
 
 /** `ground`: the world's ground, where what falls comes to rest (`Particles.ground`). */
-export function createParticles(scene: THREE.Scene, ground?: (x: number, z: number) => number): Particles {
+export function createParticles(scene: THREE.Scene, ground?: (x: number, z: number, y?: number) => number): Particles {
   const geo = new THREE.PlaneGeometry(1, 1);
   const colors = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const glows = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY), 1).setUsage(THREE.DynamicDrawUsage);

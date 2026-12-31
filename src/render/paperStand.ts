@@ -25,7 +25,7 @@ export interface PaperCtx {
   fx: PaperFx;
   halos: Halos;
   flames: Flames;
-  ground(x: number, z: number): number;
+  ground(x: number, z: number, y?: number): number;
 }
 
 export interface Leaf {

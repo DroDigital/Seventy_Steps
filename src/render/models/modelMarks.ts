@@ -103,7 +103,7 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
       const o = Math.hypot(ox, oz) || 1;
       const out = { x: ox / o, z: oz / o };
       blood.spray(at, out, kind, MARK_SEEP.drops, MARK_SEEP.speed * Math.sqrt(body.scale), body.time);
-      blood.pool(at.x + out.x * MARK_SEEP.out * body.scale, at.z + out.z * MARK_SEEP.out * body.scale, kind, MARK_SEEP.pool * body.scale, body.time);
+      blood.pool(at.x + out.x * MARK_SEEP.out * body.scale, at.z + out.z * MARK_SEEP.out * body.scale, kind, MARK_SEEP.pool * body.scale, body.time, undefined, at.y);
       continue;
     }
     const ahead = MARK_GORE.ahead * body.scale;
@@ -113,7 +113,7 @@ export function layMarks(model: CreatureModel, markers: readonly string[], mats:
     const dir = { x: dx / d, z: dz / d };
     blood.gush(at, dir, kind, body.scale, body.time);
     blood.spray(at, dir, kind, MARK_GORE.drops, MARK_GORE.speed * Math.sqrt(body.scale), body.time);
-    blood.pool(at.x + dir.x * ahead, at.z + dir.z * ahead, kind, MARK_GORE.pool * body.scale, body.time);
+    blood.pool(at.x + dir.x * ahead, at.z + dir.z * ahead, kind, MARK_GORE.pool * body.scale, body.time, undefined, at.y);
   }
   for (const feed of [MODEL_MARKS, MODEL_LANDINGS]) if (feed.last.length > KEEP) feed.last.splice(0, feed.last.length - KEEP);
 }

@@ -22,6 +22,7 @@ import { chunkContent } from '../world/chunks';
 import { groundAt } from '../world/groundKind';
 import { segmentDistance } from '../world/roads';
 import { chunkOf, realmAt } from '../world/worldMap';
+import { inDungeon } from '../world/terrain';
 import { BLASTS, type Wave } from './blastWaves';
 import type { Figure } from './figures';
 import { MODEL_STEPS, stepReader } from './models/modelSteps';
@@ -39,7 +40,8 @@ const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 const known = new Map<number, number>(); // the ground does not change: a place asked about once is known (half a metre a side)
 /** How much snow lies at a point: 1 on the open snow, `SNOW.boots.trodden` on a road through it, 0 where there is none. */
-export function snowAt(g: Game, x: number, z: number): number {
+export function snowAt(g: Game, x: number, z: number, y?: number): number {
+  if (y !== undefined && inDungeon(x, z, y)) return 0; // (under the land, or on a floor of a hollow: none falls there)
   const key = (Math.floor(x * 2) + 65536) * 262144 + Math.floor(z * 2) + 65536;
   let share = known.get(key);
   if (share === undefined) {
@@ -59,14 +61,14 @@ export function snowyAt(x: number, z: number): boolean {
 }
 
 /** How far a body on foot goes down into the snow at a point (metres), at a pace of `speed`. */
-export const sinkOf = (g: Game, x: number, z: number, speed: number): number => {
-  const share = snowAt(g, x, z);
+export const sinkOf = (g: Game, x: number, z: number, speed: number, y?: number): number => {
+  const share = snowAt(g, x, z, y);
   return share && share * crustAt(x, z) * mix(SNOW.boots.stand, SNOW.boots.run, smooth(2.2, 5.5, speed));
 };
 
 /** How far a mount's wheels and hooves do. */
-export const rutOf = (g: Game, x: number, z: number, rubber = false): number => {
-  const share = snowAt(g, x, z);
+export const rutOf = (g: Game, x: number, z: number, rubber = false, y?: number): number => {
+  const share = snowAt(g, x, z, y);
   return share && share * crustAt(x, z) * (rubber ? SNOW.mount.rubber : SNOW.mount.iron);
 };
 
@@ -222,7 +224,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     const [x, y, z] = [e[12]! + e[4]! * off, e[13]! + e[5]! * off, e[14]! + e[6]! * off];
     const deep = g.world.ground(x, z) - (y - radius);
     if (deep < 0.012 || deep > radius * 2) return 0;
-    const share = snowAt(g, x, z);
+    const share = snowAt(g, x, z, y);
     if (share) pressBall(x, z, radius, Math.min(deep, 0.16 * share));
     return share * deep;
   };
@@ -239,7 +241,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
       else feet.set(foot, { x: at.x, z: at.z });
       const flat = Math.hypot(e[8]!, e[10]!);
       if (flat < 0.35) continue; // (on its toe or in the air: a knee's business)
-      const share = snowAt(g, at.x, at.z);
+      const share = snowAt(g, at.x, at.z, at.y);
       if (!share) continue;
       const [ax, az] = [(e[8]! / flat) * 0.13, (e[10]! / flat) * 0.13];
       const tilt = (e[9]! / flat) * 0.13;
@@ -285,7 +287,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     ROLLING.wheels.forEach((w, i) => {
       const was = wheels[i];
       const gone = was ? Math.hypot(w.x - was.x, w.z - was.z) : 0;
-      const deep = w.y - g.world.ground(w.x, w.z) > 0.12 ? 0 : rutOf(g, w.x, w.z, w.rubber);
+      const deep = w.y - g.world.ground(w.x, w.z, w.y) > 0.12 ? 0 : rutOf(g, w.x, w.z, w.rubber);
       if (!was || gone > 3 || !deep) return void (wheels[i] = { x: w.x, z: w.z, far: 0 });
       if (gone < 0.03) return;
       const [far, dx, dz] = [was.far, (w.x - was.x) / gone, (w.z - was.z) / gone];
@@ -298,8 +300,8 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
 
   g.events.on('Died', ({ entity }) => {
     const [tr, body, look] = [g.ecs.c.transform.get(entity), g.ecs.c.body.get(entity), defOf(g, entity)?.sprite?.silhouette];
-    if (!tr || !body || !g.overworld || !look || DRIFTS.has(look) || Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) > 0.4) return;
-    const share = snowAt(g, tr.pos.x, tr.pos.z);
+    if (!tr || !body || !g.overworld || !look || DRIFTS.has(look) || Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y)) > 0.4) return;
+    const share = snowAt(g, tr.pos.x, tr.pos.z, tr.pos.y);
     if (share) pressBody(tr.pos.x, tr.pos.z, tr.yaw + 1.2, 0.2 + body.radius * 0.7, Math.min(0.17, 0.09 + 0.03 * body.radius) * share, entity);
   });
 
@@ -320,13 +322,13 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
           drawn.add(id);
           const tr = c.transform.get(id);
           if (!f.root.visible || !tr || f.rig !== 'humanoid' || Math.hypot(tr.pos.x - me.x, tr.pos.z - me.z) > B.near || (id === g.player.id && g.player.mount.active)) continue;
-          if (Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z)) < 0.6) figure(f, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz);
+          if (Math.abs(tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y)) < 0.6) figure(f, dt, (tr.pos.x - tr.prev.x) * SIM.hz, (tr.pos.z - tr.prev.z) * SIM.hz);
         }
         for (const [id, body] of c.body) {
           const tr = c.transform.get(id);
           if (!tr || drawn.has(id) || Math.hypot(tr.pos.x - me.x, tr.pos.z - me.z) > SNOW.look.far[1]) continue;
           const look = defOf(g, id)?.sprite?.silhouette;
-          if (leavesNone(g, id) || (look && DRIFTS.has(look)) || tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z) > 0.4) {
+          if (leavesNone(g, id) || (look && DRIFTS.has(look)) || tr.pos.y - g.world.ground(tr.pos.x, tr.pos.z, tr.pos.y) > 0.4) {
             strides.delete(id);
             continue;
           }
@@ -356,7 +358,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
           const p = h.fire && c.transform.get(id)?.pos;
           if (!p) continue;
           const born = fires.get(id) ?? (fires.set(id, time), time);
-          const deep = SNOW.melt.depth * Math.min(1, (time - born) / SNOW.melt.seconds) * snowAt(g, p.x, p.z);
+          const deep = SNOW.melt.depth * Math.min(1, (time - born) / SNOW.melt.seconds) * snowAt(g, p.x, p.z, p.y);
           if (deep > 0.01) pressMelt(p.x, p.z, h.radius, deep);
         }
         for (const id of fires.keys()) if (!c.hazard.has(id)) fires.delete(id);

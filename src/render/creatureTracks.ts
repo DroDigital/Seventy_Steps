@@ -117,12 +117,12 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
   let [next, used] = [0, 0];
   const ownOf = (id: Entity): Own | undefined => PRINTS.own[(g.ecs.c.model.get(id) ?? '').slice(MODEL_PREFIX.length).split('#')[0]];
 
-  const lay = (x: number, z: number, yaw: number, radius: number, side: number, time: number, soft: { strength: number; seconds: number; tint: readonly [number, number, number] }, own?: Own): void => {
+  const lay = (x: number, y: number, z: number, yaw: number, radius: number, side: number, time: number, soft: { strength: number; seconds: number; tint: readonly [number, number, number] }, own?: Own): void => {
     const [along, across] = own ? [own.size, own.size] : [0.26 + 0.6 * radius, 0.15 + 0.3 * radius];
     const off = own ? radius * side : (0.06 + 0.3 * radius) * side;
     const [px, pz] = [x - Math.cos(yaw) * off, z + Math.sin(yaw) * off]; // to the body's right (yaw 0 faces +z) is (-cos, sin)
-    tilt(lie, px, pz, 0.3, yaw, q);
-    m4.compose(pos.set(px, g.world.ground(px, pz) + LIFT, pz), q, scale.set(across, 1, along));
+    tilt(lie, px, y, pz, 0.3, yaw, q);
+    m4.compose(pos.set(px, g.world.ground(px, pz, y) + LIFT, pz), q, scale.set(across, 1, along));
     mesh.setMatrixAt(next, m4);
     tints.setXYZ(next, ...(own ? own.tar : soft.tint));
     fans.setX(next, own?.fan ?? 0);
@@ -160,16 +160,17 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
             continue;
           }
           if (Math.hypot(dx, dz) < stride) continue;
-          if (own) for (let k = 0; k < own.feet; k++) lay(x, z, Math.atan2(dx, dz), body.radius * 0.7 * ((k + 0.5) / own.feet * 2 - 1 + 0.15 * track.side), 1, time, soft, own); // (its soles across the lane it goes in)
-          else if (!snowAt(g, x, z)) lay(x, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
+          if (own) for (let k = 0; k < own.feet; k++) lay(x, tr.pos.y, z, Math.atan2(dx, dz), body.radius * 0.7 * ((k + 0.5) / own.feet * 2 - 1 + 0.15 * track.side), 1, time, soft, own); // (its soles across the lane it goes in)
+          else if (!snowAt(g, x, z, tr.pos.y)) lay(x, tr.pos.y, z, Math.atan2(dx, dz), body.radius, track.side, time, soft);
           [track.x, track.z, track.side] = [x, z, -track.side];
         }
       }
       if (!enclosed && g.overworld) {
         for (const s of contacts(time)) {
+          const on = g.ecs.c.transform.get(s.id)?.pos.y ?? 0;
           const own = ownOf(s.id);
           const soft = ground ?? (own ? HARD : undefined);
-          if (soft && !leavesNone(g, s.id) && Math.hypot(s.x - at.x, s.z - at.z) <= PRINTS.reach && (own || !snowAt(g, s.x, s.z))) lay(s.x, s.z, s.yaw, own ? 0 : s.radius, 0, time, soft, own);
+          if (soft && !leavesNone(g, s.id) && Math.hypot(s.x - at.x, s.z - at.z) <= PRINTS.reach && (own || !snowAt(g, s.x, s.z, on))) lay(s.x, on, s.z, s.yaw, own ? 0 : s.radius, 0, time, soft, own);
         }
       }
       for (const id of tracks.keys()) if (!g.ecs.c.body.has(id)) tracks.delete(id);

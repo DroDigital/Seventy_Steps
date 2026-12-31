@@ -10,9 +10,9 @@ Decided:
 
 Steps:
 - [x] the seam, terrain, colliders, openings, gloom, ground kinds
-- [ ] systems: movement, falls, drops, camera; every other ground call
-- [ ] systems: near rules, perception, sounds
-- [ ] render, ui, main
+- [x] systems: movement, falls, drops, camera; every other ground call
+- [x] systems: near rules, perception, sounds
+- [x] render, ui, main
 - [ ] saves
 - [ ] tests (tests/storeys*.test.ts, tests/groundCalls.test.ts)
 - [ ] docs: CHAMBERS.md, MAP.md, DECISIONS.md

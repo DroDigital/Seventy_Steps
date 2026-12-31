@@ -90,7 +90,7 @@ export function createBodyFoley(g: Game, recipe: Recipe, sampler: Pick<Sampler, 
     if (seconds - coldCheck > 1) { // the air: the realm's cold, the hour's dark, rain, a roof (looked at once a second)
       coldCheck = seconds;
       const ow = g.overworld;
-      cold = ow ? coldAt(ow.region ?? null, darkOf(phaseOf(seconds)), ow.weather.kind === 'rain' || ow.weather.kind === 'storm', roofedAt(me.x, me.z)) : 0;
+      cold = ow ? coldAt(ow.region ?? null, darkOf(phaseOf(seconds)), ow.weather.kind === 'rain' || ow.weather.kind === 'storm', roofedAt(me.x, me.z, me.y)) : 0;
     }
     if (cold >= BODY.coldFrom && !fighting(g) && !(clock.walking.moving && clock.walking.sprint)) {
       if (coldNext === 0) coldNext = seconds + between(BODY.coldEvery, rand());

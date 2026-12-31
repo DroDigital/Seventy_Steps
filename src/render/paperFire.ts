@@ -31,7 +31,7 @@ export function burn(fx: PaperFx, leaf: Leaf, flames: number, sparks: number, sm
 }
 
 /** What a burning leaf sheds from where the burn has reached: embers that rise, flakes of ash that fall, from `n` places on its middle sheet, and a lick of flame from each. */
-export function shed(fx: PaperFx, leaf: Leaf, front: number, n: number, ground: (x: number, z: number) => number, rnd: () => number = Math.random): void {
+export function shed(fx: PaperFx, leaf: Leaf, front: number, n: number, ground: (x: number, z: number, y?: number) => number, rnd: () => number = Math.random): void {
   const sheet = leaf.sheets[0];
   for (let tries = 0, got = 0; tries < n * 4 && got < n; tries++) {
     const v = Math.floor(rnd() * sheet.count);
@@ -40,6 +40,6 @@ export function shed(fx: PaperFx, leaf: Leaf, front: number, n: number, ground: 
     worldAt(leaf, 0, v, at);
     fx.particles.spawn({ x: at.x, y: at.y, z: at.z, vx: (rnd() - 0.5) * 0.5, vy: 0.5 + 0.9 * rnd(), vz: (rnd() - 0.5) * 0.5, life: 1 + 1.2 * rnd(), size: 0.05 + 0.04 * rnd(), color: PAPER_LOOK.heart, colorEnd: PAPER_LOOK.tip, alpha: 1, glow: true, gravity: -0.3, drag: 0.6, shape: 'spark', spin: (rnd() - 0.5) * 8 });
     fx.particles.spawn({ x: at.x, y: at.y, z: at.z, vx: (rnd() - 0.5) * 0.3, vy: 0.2 + 0.4 * rnd(), vz: (rnd() - 0.5) * 0.3, life: 0.45 + 0.4 * rnd(), size: 0.16 + 0.1 * rnd(), grow: 0.5, color: PAPER_LOOK.flame, colorEnd: PAPER_LOOK.tip, alpha: 0.75, glow: true, drag: 1.2, shape: 'wisp' });
-    if (rnd() < 0.6) fx.particles.spawn({ x: at.x, y: at.y, z: at.z, vx: (rnd() - 0.5) * 0.4, vy: 0.1, vz: (rnd() - 0.5) * 0.4, life: 2 + 1.2 * rnd(), size: 0.035 + 0.03 * rnd(), color: PAPER_LOOK.ash, alpha: 0.7, gravity: 0.35, drag: 0.8, shape: 'shard', spin: (rnd() - 0.5) * 5, floor: ground(at.x, at.z) });
+    if (rnd() < 0.6) fx.particles.spawn({ x: at.x, y: at.y, z: at.z, vx: (rnd() - 0.5) * 0.4, vy: 0.1, vz: (rnd() - 0.5) * 0.4, life: 2 + 1.2 * rnd(), size: 0.035 + 0.03 * rnd(), color: PAPER_LOOK.ash, alpha: 0.7, gravity: 0.35, drag: 0.8, shape: 'shard', spin: (rnd() - 0.5) * 5, floor: ground(at.x, at.z, at.y) });
   }
 }

@@ -115,7 +115,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       if (arch.visible && guide && open) {
         const [e, f] = guide;
         const tr = g.ecs.c.transform.get(e)!;
-        const y = g.world.ground(f.sig.gx!, f.sig.gz!);
+        const y = g.world.ground(f.sig.gx!, f.sig.gz!, tr.pos.y);
         arch.position.set(f.sig.gx!, y, f.sig.gz!);
         arch.rotation.y = Math.atan2(f.sig.gx! - tr.pos.x, f.sig.gz! - tr.pos.z);
       }

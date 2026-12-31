@@ -16,11 +16,11 @@ import { inDungeon } from '../world/terrain';
 import { MODEL_STEPS, stepReader, type ModelStep } from './models/modelSteps';
 import { addRipple } from './seaRipples';
 
-/** The height of the water a body at (x, z) stands in, or null: a horror's flood first, then a court's water, then the sea's. */
-export function waterOver(g: Game, x: number, z: number): number | null {
+/** The height of the water a body at (x, z), its feet at `y`, stands in, or null: a horror's flood first, then a court's water, then the sea's. */
+export function waterOver(g: Game, x: number, z: number, y?: number): number | null {
   const f = g.reality.floodAt;
   if (f && g.reality.flood > 0.01 && Math.hypot(x - f.x, z - f.z) < f.radius + 2) return f.y - 0.1 + REALITY.floodDepth * g.reality.flood;
-  if (!g.overworld || inDungeon(x, z)) return null; // (a dungeon's floor is dry to them, however deep it lies)
+  if (!g.overworld || inDungeon(x, z, y)) return null; // (a dungeon's floor is dry to them, however deep it lies)
   return inlandWater(x, z) ?? WORLD.seaLevel;
 }
 
@@ -51,7 +51,7 @@ export function createWading(g: Game): Wading {
       for (const { id } of near) {
         if (n >= WADING.bodies) break;
         const { pos } = c.transform.get(id)!;
-        const y = waterOver(g, pos.x, pos.z);
+        const y = waterOver(g, pos.x, pos.z, pos.y);
         const deep = y === null ? 0 : y - pos.y; // metres of water over its feet: none if it is over the water, or on what stands out of it
         if (deep < 0.05 || deep > WADING.deepest) {
           last.delete(id);

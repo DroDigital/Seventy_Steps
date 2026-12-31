@@ -268,13 +268,13 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
 
   /** The track of where the investigator is: their realm's, or the stairs of slumber's. */
   const trackHere = (at: V3 | undefined): RealmTrackId | null => {
-    const stairs = g.overworld && at ? dungeonRoomAt(at.x, at.z) : null;
+    const stairs = g.overworld && at ? dungeonRoomAt(at.x, at.z, at.y) : null;
     return g.overworld ? realmTrackOf(g.overworld.region ?? region, stairs?.layout.def.id, stairs?.room.def.id) : null;
   };
 
   /** Inside a legacy dungeon: what its room sounds like (its kit's, and its dungeon's own: round 124), else null (outside, or ruins under the sky). */
   const inside = (p: V3): Ambience | null => {
-    const d = dungeonRoomAt(p.x, p.z);
+    const d = dungeonRoomAt(p.x, p.z, p.y);
     return d ? roomAmbience(d.layout.def.id, kitIdOfRoom(d.layout, d.room)) : null;
   };
 

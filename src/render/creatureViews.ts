@@ -253,7 +253,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
           if (!clip) continue;
           const pose = lookOf(g, id, beat, { ...stoops.known(bow), [look.state]: clip.frames.length }, bow?.age, bow?.rise, arrival, walked)!;
           const weird = g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0;
-          sky = roofs.sky(id, roofedAt(x, z), time); // under a dungeon's roof a creature keeps the colours it was drawn in (round 96)
+          sky = roofs.sky(id, roofedAt(x, z, y), time); // under a dungeon's roof a creature keeps the colours it was drawn in (round 96)
           standing = grounds.of(id, x, y, z, hover);
           const dying = look.dissolve !== undefined && gore ? dyingOf(id, key, def.sprite?.silhouette, look.dissolve, clip, pose, x, y, z, yaw, direction, time) : undefined; // its blood, and a blade's cut (round 113)
           if (dying) gore!.adjust(gone, dying, look.dissolve!);

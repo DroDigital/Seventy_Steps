@@ -54,7 +54,7 @@ export function createSpace(ctx: AtmAudioContext): AtmAudioPart {
         if (on && (now - asked >= SPACE.every || wet !== bus.state.wet)) {
           asked = now;
           const me = g.ecs.c.transform.get(g.player.id)?.pos;
-          const d = g.overworld && me ? dungeonRoomAt(me.x, me.z) : null;
+          const d = g.overworld && me ? dungeonRoomAt(me.x, me.z, me.y) : null;
           input.kit = d ? kitIdOfRoom(d.layout, d.room) : null;
           input.kind = d?.room.def.kind ?? null;
           input.wide = !!d?.room.def.wide;

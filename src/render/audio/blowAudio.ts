@@ -95,7 +95,7 @@ export function createBlowAudio(g: Game, ear: ImpactEar): BlowAudio {
     const share = raycast(g.world, from, to);
     if (share >= 1) return;
     const at = { x: from.x + (to.x - from.x) * share, y: from.y, z: from.z + (to.z - from.z) * share };
-    if (at.y - g.world.ground(at.x, at.z) < WALL_MIX.low) return; // (a bank of earth)
+    if (at.y - g.world.ground(at.x, at.z, at.y) < WALL_MIX.low) return; // (a bank of earth)
     const arm = ARM_VOICE[g.player.weapon as Striker];
     const timber = surfaceAtPoint(g, at) === 'wood';
     ear.lay([{ set: timber ? arm.timber : arm.wall, gain: WALL_MIX.gain, pitch: 1, delay: 0, carry: 'crack' }, { set: 'blowBody', gain: WALL_MIX.gain * arm.body * 0.5, pitch: timber ? 1.05 : 1.2, delay: 0.002, carry: 'body' }], at);

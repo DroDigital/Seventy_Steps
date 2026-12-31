@@ -118,9 +118,9 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
         if (!f.arms || !isPilot(g, id)) continue;
         if (mine) {
           const { x, y, z } = f.root.position;
-          const over = waterOver(g, x, z);
+          const over = waterOver(g, x, z, y);
           const deep = over === null ? 0 : Math.min(1, Math.max(0, over - y) / 1.1);
-          const rain = inDungeon(x, z) ? 0 : falls;
+          const rain = inDungeon(x, z, y) ? 0 : falls;
           wash(mine.clothes, dt, deep, rain, false);
           for (const s of mine.weapons.values()) wash(s, dt, deep, rain, true);
         }

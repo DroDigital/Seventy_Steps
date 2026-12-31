@@ -59,12 +59,12 @@ export interface FallingPieces {
 }
 
 /** Lets a thing's pieces fall: `middles` and `turns` where each is now, `yaw` the thing's own turn, `heart` its middle, `ground` how high the floor is there. */
-export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V3[], turns: readonly Turn[], yaw: number, heart: V3, blow: Push, matter: KnockMatter, kg = Infinity, ground: (x: number, z: number) => number = () => -Infinity): FallingPieces {
+export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V3[], turns: readonly Turn[], yaw: number, heart: V3, blow: Push, matter: KnockMatter, kg = Infinity, ground: (x: number, z: number, y?: number) => number = () => -Infinity): FallingPieces {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
   const free: number[] = []; // the seconds until each is let go
   const bodies: RigidBody[] = pieces.map((p, i) => {
     const body = f.world.createRigidBody(looseBody(middles[i], turns[i]).setCanSleep(false)); // (it lies when the heap does: one that slept by itself would not be known to lie, and what leans on it would stay up when it goes)
-    shapes(f, p, body, s, c, ground(middles[i].x, middles[i].z) - middles[i].y);
+    shapes(f, p, body, s, c, ground(middles[i].x, middles[i].z, middles[i].y) - middles[i].y);
     const d = Math.hypot(middles[i].x - blow.at.x, middles[i].y - blow.at.y, middles[i].z - blow.at.z);
     free.push(blow.push > 0 ? Math.min(FALLING.last, Math.max(0, d - 0.15) * FALLING.wave * (0.6 + Math.random() * 1.1)) : 0);
     body.setBodyType(RigidBodyType.Fixed, false);
@@ -99,7 +99,7 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     const [rx, ry, rz] = [blow.at.x - middles[i].x, blow.at.y - middles[i].y, blow.at.z - middles[i].z];
     const spin = Math.min(5, v * 2.4) / Math.max(0.12, Math.hypot(rx, ry, rz));
     const any = (): number => (Math.random() - 0.5) * 2 * FALLING.turn;
-    const loose = stands[i].over || middles[i].y - stands[i].half > ground(middles[i].x, middles[i].z) + 0.03 ? 1 : 0.1; // (what lies on the floor already has nowhere to turn: it would be driven into it)
+    const loose = stands[i].over || middles[i].y - stands[i].half > ground(middles[i].x, middles[i].z, middles[i].y) + 0.03 ? 1 : 0.1; // (what lies on the floor already has nowhere to turn: it would be driven into it)
     b.setAngvel({
       x: (clamp((ry * blow.dir.z - rz * blow.dir.y) * spin, 6) + lz * tip + any()) * loose,
       y: clamp((rz * blow.dir.x - rx * blow.dir.z) * spin, 6) + any() * 0.5,
@@ -144,7 +144,7 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     }));
   };
   const nudged = bodies.map(() => 0); // when each was last sent over, by `stirred`
-  const above = (b: RigidBody): number => b.translation().y - ground(b.translation().x, b.translation().z);
+  const above = (b: RigidBody): number => b.translation().y - ground(b.translation().x, b.translation().z, b.translation().y);
   const rub = (b: RigidBody, i: number, h: number): void => {
     if (b.isSleeping() || !b.isDynamic()) return;
     const [v, w] = [b.linvel(), b.angvel()];
@@ -194,8 +194,8 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     for (const b of bodies) {
       if (b.isSleeping() || !b.isDynamic()) continue;
       const p = b.translation();
-      if (p.y > ground(p.x, p.z) + 0.05) continue;
-      const floor = sheet(ground, p.x, p.z);
+      if (p.y > ground(p.x, p.z, p.y) + 0.05) continue;
+      const floor = sheet(ground, p.x, p.z, p.y);
       if (p.y > floor - 0.004) continue;
       const v = b.linvel();
       b.setTranslation({ x: p.x, y: floor + 0.012, z: p.z }, false);
@@ -266,12 +266,12 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
 }
 
 /** How high the ground is as the physics has it: level or sloping between the corners of its cells. */
-function sheet(ground: (x: number, z: number) => number, x: number, z: number): number {
+function sheet(ground: (x: number, z: number, y?: number) => number, x: number, z: number, y: number): number {
   const step = FALLEN.tile / FALLEN.cells;
   const [i, j] = [Math.floor(x / step), Math.floor(z / step)];
   const [u, v] = [x / step - i, z / step - j];
-  const at = (a: number, b: number): number => ground((i + a) * step, (j + b) * step);
-  return Math.min((at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v, ground(x, z) + 0.05);
+  const at = (a: number, b: number): number => ground((i + a) * step, (j + b) * step, y);
+  return Math.min((at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v, ground(x, z, y) + 0.05);
 }
 
 /** How far a piece's own upright, as it stood under `from`, still points up under `q`: 1 as it stood, 0 lying. */

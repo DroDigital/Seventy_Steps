@@ -32,6 +32,7 @@ export function printOn(ground: GroundKind, soaked: number, dripping: number): P
 
 export interface Laid {
   x: number;
+  y?: number; // the height its ground is asked from: that of who treads it
   z: number;
   yaw: number;
   foot: 1 | -1;
@@ -43,7 +44,7 @@ export interface Laid {
 
 /** The prints one footfall lays: its own, and, every `every`th when the mind is followed, the other. `n`: how many footfalls there have been. */
 export function laid(f: Footfall, print: Print, haunted: boolean, n: number, drift: number): Laid[] {
-  const own: Laid = { x: f.x, z: f.z, yaw: f.yaw, foot: f.foot, bare: false, scale: 1, fadeIn: STEPS.fadeIn, print };
+  const own: Laid = { x: f.x, y: f.y, z: f.z, yaw: f.yaw, foot: f.foot, bare: false, scale: 1, fadeIn: STEPS.fadeIn, print };
   if (!haunted || n % STEPS.haunt.every !== 0 || f.ground === 'water') return [own];
   const [fx, fz] = [Math.sin(f.yaw), Math.cos(f.yaw)];
   const [lx, lz] = [fz, -fx]; // to the left
@@ -51,6 +52,7 @@ export function laid(f: Footfall, print: Print, haunted: boolean, n: number, dri
   const side = STEPS.haunt.aside * (1 + 0.2 * drift); // (it does not keep the exact line)
   const them: Laid = {
     x: f.body.x - fx * back + lx * side,
+    y: f.body.y,
     z: f.body.z - fz * back + lz * side,
     yaw: f.yaw + 0.12 * drift,
     foot: (-f.foot) as 1 | -1,

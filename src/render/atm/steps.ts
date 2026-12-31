@@ -19,7 +19,7 @@ import { wetness } from '../wetness';
 
 export function createFootsteps(ctx: AtmContext): AtmPart {
   const { scene, g, parts } = ctx;
-  const prints = createFootprints(scene, (x, z) => g.world.ground(x, z));
+  const prints = createFootprints(scene, (x, z, y) => g.world.ground(x, z, y));
   const clock = createStrideClock(g);
   let [n, dripUntil, tokens, last, splashed] = [0, -1, STEPS.puffs.perSecond as number, -1, false];
   g.events.on('Splash', ({ at }) => {

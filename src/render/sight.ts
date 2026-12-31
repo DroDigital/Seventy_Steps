@@ -113,7 +113,7 @@ export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.Persp
       const [x, z] = [Math.sin(yaw), Math.cos(yaw)];
       return { x: at.x - x * DRAWN.behind, y: at.y, z: at.z - z * DRAWN.behind, ...MOUNTED, ahead: { x: x * DRAWN.ahead, z: z * DRAWN.ahead } };
     },
-    roofed: () => roofedAt(camera.position.x, camera.position.z),
+    roofed: () => roofedAt(camera.position.x, camera.position.z, camera.position.y),
     stress,
     gate(id) {
       const [at, frame] = [gatePlace(id), GATE_FRAME[id]];
