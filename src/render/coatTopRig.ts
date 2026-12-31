@@ -89,7 +89,8 @@ function laidOn(model: CreatureModel): Laid {
     }
     l.at.push(out.clone().multiplyScalar(reach || FACE).add(p.set(0, y, MIDDLE)));
     l.ways.push(new THREE.Matrix4().makeBasis(out, round, new THREE.Vector3(0, 1, 0)));
-    l.on.push([...by].map(([b, w]) => ({ bone: b, by: w / all })).filter((q) => q.by > 0.01));
+    const on = [...by].filter(([, w]) => w / all > 0.01), whole = on.reduce((n, [, w]) => n + w, 0);
+    l.on.push(on.map(([b, w]) => ({ bone: b, by: w / whole }))); // (whole again without the least of them: what is lacking would pull it toward the middle of the world)
     l.strapped.push(1 - THREE.MathUtils.smoothstep(strap, 0.015, 0.05));
     l.sewn.push(THREE.MathUtils.smoothstep([...by].reduce((n, [b, w]) => n + (arms[b] ? w / all : 0), 0), 0.03, 0.4)); // (the wool about an armhole goes with the arm, and is no measure of him)
   }

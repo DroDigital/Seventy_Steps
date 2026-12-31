@@ -9293,7 +9293,7 @@ in a walk 25 and 7 before, 8 and 1 now, so they still swing as he goes.
 
 **The coat above the belt.** It is a coat that fits. A sheet of free cloth there would have had to be kept out of his body, his strap and his belt, and would have looked like a sack. So it lies where it was cut and has a little to go in (21 mm at his back, 9 on his chest), more where it is loose, none where it is sewn. The first way tried laid the folds on the nodes of the cloth: two millimetres of
 unrest and no fold in it. The nodes now say only how strongly the wool is folded and which way, and each point of the coat works out the fold for itself. His points already had all four of the bones they may have, so the cloth is no bones: a second row in his texture of joints, read before the bones. The strap, the buckle and the buttons are moved by the same rule, so nothing parts from the wool it lies on.
-At his back it stands off by up to 3 mm in a walk, 4 to 14 in a jog and 7 to 21 in a sprint. On the chest it hardly stirs, being buttoned and strapped.
+At his back it stands off by up to 3 mm in a walk, 4 to 14 in a jog and 7 to 21 in a sprint. On the chest it hardly stirs, being buttoned and strapped. Found in review: a node's bones were cut to those that matter and their shares not made whole again, so that far from the middle of the world it folded by where he stood; a test has him run at both places now.
 
 **The free arm.** The wrist hangs 18 cm out from the shoulder where it was 10, the hand outside the lantern and before it, the elbow bent 19 to 33 degrees. Six places were tried and photographed: at 23 cm he looked like a scarecrow. Every clip that starts from that stand was baked again.
 

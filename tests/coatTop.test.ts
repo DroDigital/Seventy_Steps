@@ -62,6 +62,20 @@ describe('the coat above his belt', () => {
     still.forEach((v, i) => expect(Math.abs(cloth(f).off[i] - v)).toBeLessThan(0.0005));
   });
 
+  it('lies and folds the same wherever in the world he is', () => { // (each node hangs on whole weights: what one lacked would be so much of the way from the world's middle)
+    const [near, far] = [[0, 0, 0], [900, 20, -700]].map((at) => {
+      const { f, go } = actor();
+      f.root.position.set(at[0], at[1], at[2]);
+      go(50, () => ({ speed: 4.2 }));
+      return cloth(f);
+    });
+    let [off, fold] = [0, 0];
+    near.off.forEach((v, i) => (off = Math.max(off, Math.abs(v - far.off[i]))));
+    near.folds.forEach((v, i) => (fold = Math.max(fold, Math.abs(v - far.folds[i]))));
+    expect(off, 'how far it stands off').toBeLessThan(0.001);
+    expect(fold, 'how high it folds').toBeLessThan(0.001);
+  });
+
   it('is alive as he goes and never jerks, nor goes further than its cut lets it, in any gait or blow', () => {
     const { f, go } = actor(), c = cloth(f);
     go(1, () => ({})); // (before it he has never been drawn, and his clothes are not hung)
