@@ -21,6 +21,7 @@ import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
 import { createMoments } from './moments';
+import { createRainPass, type RainPass } from './rainPass';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
 import { createPassage, type Passage } from './passage';
@@ -48,6 +49,8 @@ export interface Pipeline {
   mirror: MirrorView;
   /** The world coming apart between two places, and together again (2026-12-28): what of it stands is said here, by the veil (ui/veil.ts). */
   passage: Passage;
+  /** The rain, in a picture of its own laid over the mist (2026-12-31): told of the dungeons' roofs. */
+  rain: RainPass;
   /** What it draws over the world's picture and out of it: scenes of its own. */
   readonly passes: readonly THREE.Object3D[];
   /** Internal render size in pixels (low-res target, or full canvas when pixelation is off). */
@@ -131,6 +134,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const reflection = createReflection();
   const mirror = createMirrorView();
   const moments = createMoments();
+  const rain = createRainPass(target.depthTexture!, post.uniforms, RENDER.width, RENDER.height);
+  post.uniforms.tRain.value = rain.texture;
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
@@ -151,6 +156,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       lantern.render(renderer, casters, camera, shadowAt ?? shadow.focus);
       lamps.enabled = !!shadowAt;
       if (lamps.enabled) lamps.render(renderer, apart(casters), camera);
+      rain.shelter(renderer, scene, camera);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
       const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
@@ -173,6 +179,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
         renderer.render(scene, camera);
         grounding.render(renderer, target, camera, !!shadowAt); // (before the halos and the particles, which float before what it darkens; the shadows at things' feet go with the shadows)
       });
+      rain.draw(renderer, camera as THREE.PerspectiveCamera);
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
@@ -192,7 +199,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
-  const passes = [lamps.scene, ...grounding.scenes, post.scene, ...passage.scenes, present.scene];
+  const passes = [lamps.scene, ...grounding.scenes, ...rain.scenes, post.scene, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
@@ -208,6 +215,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     grounding,
     reflection,
     mirror,
+    rain,
     passage,
     passes,
     size,
@@ -273,6 +281,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       picture.setSize(w, h);
       bloom.setSize(w, h);
       grounding.setSize(w, h);
+      rain.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
       passage.setSize(w, h);

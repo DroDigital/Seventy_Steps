@@ -10,6 +10,8 @@
 
 import { WATER_LIGHT, WAVE_LAYERS, WAVES_MAP } from '../../data/waterTuning';
 import { LAMP_SLOTS } from './common';
+import { GLITTER_GLSL } from './glitter';
+import { RAIN_RINGS_GLSL } from './puddle';
 import { SHADOW_GLSL } from './shadow';
 
 const f = (n: number): string => n.toFixed(5);
@@ -69,41 +71,9 @@ float foamLace(vec2 p, float size, vec2 dir, float stretch) {
   return texture(uWaves, vec2(dot(p, dir) / stretch, dot(p, vec2(-dir.y, dir.x))) / size).a;
 }
 
-// Rain on the water: rings that open in cells, each in its own time, here and there, and fade. The slope, and the ring.
-vec3 rainRings(vec2 p, float t) {
-  vec3 acc = vec3(0.0);
-  for (int layer = 0; layer < 2; layer++) {
-    vec2 q = p * (layer == 0 ? 1.35 : 2.2) + float(layer) * 17.3;
-    vec2 cell = floor(q);
-    float h = hash12(cell);
-    float period = 0.8 + h * 1.2;
-    float turn = floor(t / period + h * 7.1);
-    float age = fract(t / period + h * 7.1);
-    float on = step(0.4, hash12(cell * 1.7 + turn));
-    vec2 centre = cell + 0.2 + 0.6 * vec2(hash12(cell + turn * 3.1), hash12(cell * 2.3 + turn * 5.3));
-    vec2 d = q - centre;
-    float dist = length(d);
-    float off = (dist - age * 0.85) * 8.0;
-    float ring = exp(-off * off) * (1.0 - age) * on;
-    acc += vec3(d / max(dist, 0.001) * ring * 0.9, ring);
-  }
-  return acc;
-}
-
-// How brightly a surface of mean normal n, its slopes spread by s2, throws a light at direction l to the eye at direction v:
-// the share of its facets turned to do it, by how much of a mirror each is there.
-float glitter(vec3 v, vec3 n, vec3 l, float s2) {
-  vec3 h = v + l;
-  if (h.y <= 0.001) return 0.0;
-  vec2 z = h.xz / h.y - n.xz / n.y;
-  float d = exp(-dot(z, z) / (2.0 * s2)) / (6.28318 * s2);
-  float graze = 1.0 - clamp(dot(normalize(h), v), 0.0, 1.0);
-  return d * (0.02 + 0.98 * pow(graze, 5.0)) / (4.0 * max(dot(n, v), 0.12));
-}
-vec3 heldGlitter(vec3 c, float most) {
-  return c / (1.0 + max(max(c.r, c.g), c.b) / most);
-}
-
+// Rain on the water: the rings that open in the puddles too (2026-12-31; shaders/puddle.ts), while it falls and no longer.
+${RAIN_RINGS_GLSL}
+${GLITTER_GLSL}
 // The lamps and the lantern as such a surface throws them back, but for those something hides from it. face: the plane it lies in; lantern: the share of the lantern's light that comes to it; wide: how
 // wide their flames are seen from a metre off.
 vec3 lampGlints(vec3 p, vec3 v, vec3 n, vec3 face, float lantern, float spread, float wide) {

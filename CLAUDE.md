@@ -80,7 +80,7 @@ where a line about how to work stands in the way of a better result, do the bett
 ## What to read, and how to see it
 | Subject | Read first (`docs/*.md`) | See it with (`tools/*.mjs`) |
 |---|---|---|
-| Light, sky, weather, ground, plants, water | ATMOSPHERE, SURFACE_DETAIL and SURFACE_MAPS (textures), FLORA, WATER | `ground_shots`, `flora_shots`, `water_shots` |
+| Light, sky, weather, ground, plants, water | ATMOSPHERE, SURFACE_DETAIL and SURFACE_MAPS (textures), FLORA, WATER, RAIN | `ground_shots`, `flora_shots`, `water_shots`, `rain_shots` |
 | Dungeons, boss halls | LEVEL_DESIGN, DUNGEON_MODELS | `room_shots`, `shell_shots`; `dungeon_map` prints the plan |
 | The open bosses' arenas | BOSS_PLACES, GATES | `boss_shots` (`--info` counts draws and triangles) |
 | Towns, monuments, points of interest, portals | TOWNS, MONUMENTS, POI_SCENES, PORTALS | `town_shots`, `monument_shots`, `poi_studio`, `gate_studio`, `gate_shots` |

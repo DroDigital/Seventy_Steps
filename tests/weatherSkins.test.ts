@@ -6,6 +6,7 @@ import { WEATHER } from '../src/data/tuning';
 import { DEFAULT_SKIN, SKINS, bedKind, skinOf } from '../src/data/weatherSkins';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { weatherHaze, windOf, windOfSkin, createWeatherFx } from '../src/render/weather';
+import { rainState } from '../src/render/rainState';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
 
@@ -38,17 +39,16 @@ describe('the weather in each land\'s own matter (round 80)', () => {
     }
   });
 
-  it('draws the hub\'s gale as ever: leaves, the grey dust, rain streaks in rain', () => {
+  it('draws the hub\'s gale as ever: leaves, the grey dust, and rain in rain', () => {
     const { born, lines } = sky('hub', 'gale');
     expect(born.filter(isLeaf).length).toBeGreaterThan(10);
     expect(born.some((p) => p.shape === 'streak' && p.color.join() === '0.38,0.36,0.32')).toBe(true);
     expect(born.some((p) => p.shape === 'wisp' && p.color.join() === '0.34,0.32,0.28')).toBe(true);
     expect(lines.visible).toBe(false); // a gale has no rain
     const rain = sky('hub', 'rain');
-    expect(rain.lines.visible).toBe(true);
+    expect(rain.lines.visible).toBe(false); // (2026-12-31: the lines are for what is driven, snow and sand; rain has a picture of its own, render/rainPass.ts)
+    expect(rainState.fall).toBe(1);
     expect(rain.wet).toBeGreaterThan(0.9);
-    expect(rain.lines.material).toBeInstanceOf(THREE.ShaderMaterial);
-    ((rain.lines.material as THREE.ShaderMaterial).uniforms.uColor.value.toArray() as number[]).forEach((v, i) => expect(v).toBeCloseTo([0.58, 0.64, 0.72][i]!, 5));
   });
 
   it('makes the Mountains\' gale a ground blizzard and its storm a whiteout: snow, no leaves, no puddles', () => {

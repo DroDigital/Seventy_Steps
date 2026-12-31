@@ -6,6 +6,8 @@
  */
 
 import * as THREE from 'three';
+import { NOISE_GLSL } from './shaders/noise';
+import { PUDDLE_DROWNS_GLSL } from './shaders/puddle';
 import { WIND_GLSL } from './shaders/wind';
 import { FOLIAGE_UV } from './textureFoliage';
 import { foliageTexture, worldUniforms } from './worldMaterial';
@@ -20,18 +22,25 @@ export function leafDepth(): THREE.ShaderMaterial {
   if (material) return material;
   const u = worldUniforms;
   material = new THREE.ShaderMaterial({
-    uniforms: { uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: foliageTexture() } },
+    uniforms: { uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uWet: u.uWet, uSoak: u.uSoak, uDamp: u.uDamp, uMap: { value: foliageTexture() } },
     vertexShader: /* glsl */ `
 uniform float uTime;
 uniform float uWind;
 attribute float aSway;
 ${WIND_GLSL}
+uniform float uWet;
+uniform float uSoak;
+uniform float uDamp;
+${NOISE_GLSL}
+${PUDDLE_DROWNS_GLSL}
 varying vec2 vUv;
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
   float gust;
-  wp.xyz += windMove(wp.xyz, aSway, aWind, wn, uWind, gust);
+  float under = aSway < 0.0 ? drowns(wp.xz, aSway, aWind.x, 1.0, PUDDLE_TURF) : 0.0; // (grass a puddle stands over throws no shadow on it)
+  wp.xyz += windMove(wp.xyz, abs(aSway), aWind, wn, uWind, gust);
+  wp.y -= under;
   vUv = uv * vec2(${FOLIAGE_UV[0]}, ${FOLIAGE_UV[1]}); // geometry units to the sheet's (render/textureFoliage.ts FOLIAGE_UV)
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`,

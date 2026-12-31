@@ -163,25 +163,6 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
   streak /= 1.0 + 0.55 * peak;
   return sum / (1.0 + 0.55 * peak);
 }
-
-// What standing water shows of the lamps (2026-12-27): where the eye's ray, as the water throws it back (\`back\`), meets one, a gleam, and elsewhere
-// nothing. It took three quarters of all the light that fell on it, from wherever that came, and lay in a lit court as a white pane. After lampShades.
-vec3 lampsInWater(vec3 p, vec3 back, float power) {
-  vec3 sum = vec3(0.0);
-  if (outsideLamps(p)) return sum;
-  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
-    vec4 l = uLamps[i];
-    if (l.w <= 0.0) continue;
-    vec3 to = l.xyz - p;
-    float d = length(to);
-    float gleam = pow(max(dot(back, to / max(d, 0.001)), 0.0), power);
-    if (d >= l.w || gleam < 0.004) continue;
-    float x2 = d * d / (l.w * l.w);
-    float win = 1.0 - x2 * x2;
-    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * gleam * lampShade[i] * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
-  }
-  return sum / (1.0 + 0.55 * max(max(sum.r, sum.g), sum.b));
-}
 `;
 
 /** Cheap value noise over the world, for texture variation. */

@@ -5,6 +5,11 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **Puddles lie on the ground, not under it.** Rain gathers where the land lies low, and each pool is one sheet of water: it fills the joints first, then closes over the stones, with one shore round it. Rings open on the water alone. They used to show on every wet stone, broken up by the cracks, and on grass where no water was to be seen. In turf the blades stand out of a pool or lie under it, and nothing stands on a slope, or on ground that drinks it.
+- **A pool shows what is over it.** The lamps, your lantern, the moon and the lit mist lie in it, and the rings break them. It is clear at its edge and dark where it is deep.
+- **You can see the rain.** Every drop falls on the wind's own slant, takes its light from the sky and from the lamps it passes, and leaps up where it lands: a crown off stone, a tall drop and a ring out of a pool, hardly anything out of grass. A thunderstorm has far more of it.
+- **A roof keeps the rain off.** Under an eave, a porch, a tree's trunk or a bridge it is dry, the ground stays dry with it, and drops fall from the edge.
+- **Mind the water.** Running through a pool throws up a splash, higher and louder the deeper it is, and leaves rings behind you. So does a horse.
 - **The houses have real doors.** The crude dark squares on them are gone. A door has sunken panels behind a moulding, or boards hung on iron straps, with a turned knob or a latch, a keyhole, and here and there a brass knocker; its town's colours show, and in Dunwich and Innsmouth the paint is going. Porches stand on proper posts, and the churches have studded oak doors on wrought hinges, in a case of stone. The lit doors have them too, with the sign chalked across the panels and the light coming through the keyhole.
 - **Six shots, and make them count.** The revolver's cylinder is all the lead you carry at first. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more, eighteen with both. Silver is never more than six. What is loaded counts toward what you carry.
 - **Take what fits.** A box of cartridges gives you as many rounds as you have room for and keeps the rest until you come back. A trader sells you only the rounds you can carry, and asks only for those.
