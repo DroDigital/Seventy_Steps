@@ -87,6 +87,10 @@ describe('the investigator as he stands and goes', () => {
         walk(f, 0, 0, 0, 1, { weapon, time: 0.5 * i });
         expect(bent(f.armL, f.elbowL, at(f.handL)), `${weapon}: his left elbow`).toBeLessThan(40);
         expect(bent(f.elbowL, f.handL, f.handL.localToWorld(new THREE.Vector3(0, -0.1, 0))), `${weapon}: his left wrist`).toBeLessThan(25);
+        // 2026-12-31: "the character's free arm (left) remains tucked too far inward"
+        const out = f.root.worldToLocal(at(f.handL)).x - f.root.worldToLocal(at(f.armL)).x;
+        expect(out, `${weapon}: his left hand hangs clear of his coat`).toBeGreaterThan(0.14); // (0.10 before, the sleeve against his skirts)
+        expect(out, `${weapon}: and is not held out from him`).toBeLessThan(0.23);
         if (weapon === 'cane') expect(bent(f.elbowR, f.handR, f.handR.localToWorld(new THREE.Vector3(0, -0.1, 0))), 'his wrist on the cane').toBeLessThan(22);
       }
     }

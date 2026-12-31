@@ -9,6 +9,8 @@
  */
 
 import * as THREE from 'three';
+import { TOP_NODES } from './coatTop';
+import { TOP_TEXELS } from './coatTopRig';
 import type { PlacedBlend } from './figureJoints';
 import { madeShares } from './figureSwing';
 import type { FigureSkin } from './figureSkin';
@@ -72,11 +74,12 @@ export function bonesNow(skin: FigureSkin): Float32Array {
 
 /** Gives the skin's material its texture of joints and writes it whenever the mesh is drawn. */
 export function attachBones(skin: FigureSkin): void {
-  const width = SKIN_HEADER + skin.names.length * 2;
-  const data = new Float32Array(width * 4);
-  const joints = data.subarray(HEADER);
+  const joined = SKIN_HEADER + skin.names.length * 2, rows = skin.top ? 2 : 1; // (his joints; and the cloth of his coat above the belt: shaders/looseCoat.ts)
+  const width = Math.max(joined, skin.top ? TOP_NODES * TOP_TEXELS : 0);
+  const data = new Float32Array(width * rows * 4);
+  const joints = data.subarray(HEADER, joined * 4);
   for (let i = 0; i < skin.names.length; i++) [joints[i * BONE_FLOATS + 3], joints[i * BONE_FLOATS + 7]] = [1, 1]; // at rest until first drawn
-  const texture = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat, THREE.FloatType);
+  const texture = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType);
   texture.magFilter = texture.minFilter = THREE.NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
@@ -84,6 +87,7 @@ export function attachBones(skin: FigureSkin): void {
   material.uniforms.uBones.value = texture;
   skin.mesh.onBeforeRender = () => {
     if (writeBones(skin, joints)) texture.needsUpdate = true;
+    if (skin.top?.write(data, width * 4)) texture.needsUpdate = true;
   };
   material.addEventListener('dispose', () => texture.dispose());
 }

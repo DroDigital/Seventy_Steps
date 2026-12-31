@@ -212,11 +212,35 @@ The author, 2026-12-30: "implement cloth simulation on the sleeves to resolve th
   cuffs stood 4.5 cm before the wrist of a straight arm: they are hung about the wrist here, taken in by a sixth at the cuff (`CUT.taken`), and the gloves' wrists are a fifth stouter (`WRIST`).
 - **When**: `playerCloth.ts` steps them with the coat, waits while a blow holds him, and hangs them afresh after a jump. The menus' figure has the whole cloth too (`showpieces.ts` `hung`). One whose coat is not stirred (the tall man, who rides on a page)
   calls `follow`. A figure nobody steps has them laid as on an arm that is still each time its bones are written, which costs several times a step.
-- What to tune is in `SLEEVE`. `slide` is how hard the cuff is kept from being thrown up the forearm; `hang` how loosely each ring keeps its shape, from the shoulder to the cuff.
+- What to tune is in `SLEEVE`. `slide` is how hard the cuff is kept from being thrown up the forearm; `hang` how loosely each ring keeps its shape, from the shoulder to the cuff, and the share it has of the friction that would let it settle without
+  swinging past; `felt` what of the arm's own quickening comes through to it, and in what time: never a jerk of one frame, which shook the whole arm (2026-12-31).
+
+### The coat above the belt
+
+The author, 2026-12-31: "Please consider implementing cloth simulation on the rest of the coat where appropriate, ensuring the effect remains subtle and realistic."
+
+- **What it is**: a coat that fits, buttoned, belted and strapped. So it is no sheet let fall about him as the skirts are, but a skin of wool that lies where it was cut and has a finger's breadth to go in: 21 mm between his shoulder blades and the
+  belt, 13 at his sides, 9 on his chest, 8 at the collar's edge, a third of that under the strap, and nothing at the belt, the yoke, the armholes and the collar's seam.
+- **The cloth** (`coatTop.ts`, no Three.js in it): 32 nodes round him by 14 rows up him, 60 times a second. Each says how far the wool has gone out, round and up, and how high it is folded each of four ways (`WAYS`: upright, level over the belt, and the two
+  aslant). It comes after him as he quickens, slows and turns, is shaken at each step, and the air he runs through stands it off his back. Where a bend, a twist or the wool's own slip squeezes it, folds rise across the way it is squeezed, a moment after; where it is drawn tight it lies flat.
+- **On his body** (`coatTopRig.ts`): the nodes are found on the model as it is read, each carried by the bones the wool there goes with. His points already have the four bones they may have, so these are no more bones: they are a second row of his texture of joints.
+- **As it is drawn** (`shaders/looseCoat.ts`, `LOOSE_COAT`): each point of the coat, the strap and the brass on it is moved before its bones carry it, and lit as the cloth leans there. The folds are finer than the nodes, so each point works out its own height and slope on them.
+  His shadow is cast without it: two centimetres do not show in it.
+- **When**: `sleeveRig.ts` steps, holds and hangs it with the sleeves, so whoever has the one has the other: in play, in the menus, the companion, the tall man, one who rides on a page.
+- What to tune is in `TOP`: `air` and `back` for how far it stands off as he runs, `keeps` and `still` for how fast and how long it swings, `folds` and `slack` for how readily it folds.
+
+### Turned on a page
+
+A drag of the mouse comes in lumps, several in one picture and none in the next. Handed on as they came, they shook his sleeves by 43 to 55 mm and threw his skirts about his hips. `ui/handTurn.ts` has whatever is turned on a page come after the hand, a tenth of a second behind it, never past it; and his clothes feel
+0.4 of the turning (`showpieces.ts` `HUNG.feels`), since it is the reader who turns him, not he who spins about. With reduced motion he is there at once, his skirts with him.
+
+### His free arm
+
+As he stands it hangs from `stance.HANG`: the wrist 18 cm out from the shoulder, with light between the sleeve and the coat, the elbow bent 19 to 33° as he breathes, the hand outside and before the lantern at his hip. At 10 cm the sleeve lay against his skirts ("tucked too far inward", 2026-12-31); at 23 he looked like a scarecrow.
 
 ## Tests
 
-`sleeveCloth` (no point of the wrist or the heel of the hand through its sleeve in any move, gait or idle with any weapon; lengths kept; swinging as he goes and still when he is; the same at any picture rate), `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
+`handTurn` (what is turned on a page; his sleeves still and his skirts with him however the mouse goes), `coatTop` (the coat above the belt: off his back as he runs, at rest when he is, never jerked in a gait or a blow, held where it is sewn, the same at any picture rate, the strap and its brass with it), `sleeveCloth` (no point of the wrist or the heel of the hand through its sleeve in any move, gait or idle with any weapon; lengths kept; swinging as he goes and still when he is; no shaking as he turns about; the same at any picture rate), `playerClips` (every move of every weapon has a clip, as long as its move, its markers on the game's frames, beginning and ending on guard, no joint turned implausibly in a frame, loops closed), `playerTransitions` (no hand,
 elbow or point whipped from one move into the next), `playerFootwork` and `gait` (boots do not slide at any speed or in any direction, on the level or a slope), `weaponGround` (nothing he has goes into the ground, whatever he does),
 `playerHands` (fingers lie on what they hold), `playerReload` (the revolver loaded with both hands: his weapon put by and in his fist again, never jumping, six rounds seen and heard to go in), `playerHolster` (the revolver in its leather until his hand is on it, home by his hand, his arm not through his coat), `struckHim` (where a blow meets him, from every side and height; what each part of him does and that it is at rest again exactly; no joint past a man's; his boots planted; the lens, the pad and the marks on him; the fight the same to the last number), `blowLands` (every blow that lands is seen at the one it struck while it stops them both), `playerArms` (no wrist, forearm or shoulder asked for more than a man's gives, and no arm in his trunk), `playerFooting` (each boot stands where it was set down as he goes, turns and stops, his
 hips never jerked, his boots back in their places within the second), `riderKit` (aboard a mount, driving or beside the driver: his coat laid in his lap and not in his legs, his lantern in its place, an idle hand open on his thigh, and all as it was once he is down), `playerMotion` (coat, scarf and hat through rolls, stops, pauses and teleports, the same at 30, 60 and 144 pictures a second; the coat closed in front at his ease, and no knee through it as he goes; his free arm hanging and its wrist loose), `playerPose`, `playerKneel`, `playerWinding`, `bodyMotion`, `travel`,

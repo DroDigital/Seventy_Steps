@@ -14,10 +14,10 @@ export const SLEEVE = {
   hz: 240, // substeps a second
   passes: 2, // over the constraints, each substep
   gravity: 9.81,
-  felt: 55, // m/s²: the most of the arm's own quickening the cloth feels
+  felt: [21, 0.045], // m/s² and s: what the arm's own quickening comes to in the cloth: a slow swing nearly all of it, a jerk never so much; and how long it takes to come through the wool
   air: 0.28, // 1/m: how hard the air it is carried through presses it back
   shape: [1500, 34], // 1/s² and 1/s: how firmly a ring keeps its own round, wool that it is, and how soon it stops shaking
-  hang: [1400, 60, 7], // 1/s² at the seam and at the cuff, and 1/s: how far a whole ring may hang off the arm's middle, and how soon it settles
+  hang: [1400, 120, 0.9], // 1/s² at the seam and at the cuff: how far a whole ring may hang off the arm's middle; and the share it has of the friction that would let it settle without ever swinging past
   slide: [7000, 110], // 1/s² and 1/s: ...and slip along it: a sleeve is held at the shoulder and by the bend of the arm, and rides up a finger's breadth at most
   next: 700, // 1/s²: how far each ring goes with those beside it
   give: [1.05, 1.04], // the most of its length and of its girth it stretches to
@@ -40,6 +40,8 @@ export interface SleeveCloth {
   /** Each ring's middle at the last frame, and how fast it went. */
   was: Float32Array;
   went: Float32Array;
+  /** What each ring feels of the arm's quickening, m/s². */
+  felt: Float32Array;
   known: number; // how much of those is known: nothing, the places, the speeds too
   /** Where they are, in the world. */
   now: Float32Array;
@@ -71,7 +73,7 @@ export function createSleeve(along: ArrayLike<number>, radius: ArrayLike<number>
       round[j * SECTORS + s] = 2 * radius[j] * Math.sin(Math.PI / SECTORS);
     }
   const n = 3 * SLEEVE_POINTS;
-  return { off: new Float32Array(n), speed: new Float32Array(n), down, round, was: new Float32Array(3 * RINGS), went: new Float32Array(3 * RINGS), known: 0, now: new Float32Array(n) };
+  return { off: new Float32Array(n), speed: new Float32Array(n), down, round, was: new Float32Array(3 * RINGS), went: new Float32Array(3 * RINGS), felt: new Float32Array(3 * RINGS), known: 0, now: new Float32Array(n) };
 }
 
 const cut = new Float32Array(3 * SLEEVE_POINTS); // where the cut has each node
@@ -174,7 +176,7 @@ function clear(i: number, f: SleeveFrame): void {
   }
 }
 
-function solve(c: SleeveCloth, f: SleeveFrame, h: number, calm: number): void {
+function solve(c: SleeveCloth, f: SleeveFrame, h: number): void {
   const { axes } = f;
   before.set(p);
   // each ring as a whole, how far it is off its cut
@@ -201,7 +203,7 @@ function solve(c: SleeveCloth, f: SleeveFrame, h: number, calm: number): void {
   for (let j = 1; j < RINGS; j++) {
     const m = 3 * j, up = m - 3, on = j + 1 < RINGS ? m + 3 : m - 3, a = 9 * j + 6;
     const hang = SLEEVE.hang[0] * (SLEEVE.hang[1] / SLEEVE.hang[0]) ** (j / (RINGS - 1));
-    const s0 = SLEEVE.hang[2] * calm;
+    const s0 = Math.min(2 * SLEEVE.hang[2] * Math.sqrt(hang), 0.9 / h);
     const slip = (lean[m] * axes[a] + lean[m + 1] * axes[a + 1] + lean[m + 2] * axes[a + 2]) * (SLEEVE.slide[0] - hang) + (drift[m] * axes[a] + drift[m + 1] * axes[a + 1] + drift[m + 2] * axes[a + 2]) * (SLEEVE.slide[1] - s0);
     const gx = drive[m] - hang * lean[m] - slip * axes[a] - s0 * drift[m] + SLEEVE.next * (0.5 * (lean[up] + lean[on]) - lean[m]);
     const gy = drive[m + 1] - hang * lean[m + 1] - slip * axes[a + 1] - s0 * drift[m + 1] + SLEEVE.next * (0.5 * (lean[up + 1] + lean[on + 1]) - lean[m + 1]);
@@ -248,13 +250,15 @@ export function placeSleeve(c: SleeveCloth, f: SleeveFrame): void {
   c.now.set(p);
 }
 
-/** One frame of `dt` seconds. `calm`: how many times as soon it settles as it does of itself. */
-export function stepSleeve(c: SleeveCloth, f: SleeveFrame, dt: number, calm = 1): void {
+/** One frame of `dt` seconds. */
+export function stepSleeve(c: SleeveCloth, f: SleeveFrame, dt: number): void {
   const { middle, axes } = f;
   lay(c, f);
   carry(c.off, p, axes, false);
   carry(c.speed, v, axes, false);
   for (let i = 0; i < p.length; i++) p[i] += cut[i];
+  const { felt } = c, most = SLEEVE.felt[0], comes = 1 - Math.exp(-dt / SLEEVE.felt[1]);
+  if (!c.known) felt.fill(0);
   for (let m = 0; m < 3 * RINGS; m += 3) {
     const x = c.known ? (middle[m] - c.was[m]) / dt : 0, y = c.known ? (middle[m + 1] - c.was[m + 1]) / dt : 0, z = c.known ? (middle[m + 2] - c.was[m + 2]) / dt : 0;
     let ax = c.known > 1 ? (c.went[m] - x) / dt : 0, ay = c.known > 1 ? (c.went[m + 1] - y) / dt : 0, az = c.known > 1 ? (c.went[m + 2] - z) / dt : 0;
@@ -262,10 +266,13 @@ export function stepSleeve(c: SleeveCloth, f: SleeveFrame, dt: number, calm = 1)
     ax -= wind * x;
     ay -= wind * y;
     az -= wind * z;
-    const all = Math.sqrt(ax * ax + ay * ay + az * az), k = all > SLEEVE.felt ? SLEEVE.felt / all : 1;
-    drive[m] = ax * k;
-    drive[m + 1] = ay * k - SLEEVE.gravity;
-    drive[m + 2] = az * k;
+    const k = most / (most + Math.sqrt(ax * ax + ay * ay + az * az));
+    felt[m] += (ax * k - felt[m]) * comes;
+    felt[m + 1] += (ay * k - felt[m + 1]) * comes;
+    felt[m + 2] += (az * k - felt[m + 2]) * comes;
+    drive[m] = felt[m];
+    drive[m + 1] = felt[m + 1] - SLEEVE.gravity;
+    drive[m + 2] = felt[m + 2];
     c.was[m] = middle[m];
     c.was[m + 1] = middle[m + 1];
     c.was[m + 2] = middle[m + 2];
@@ -275,7 +282,7 @@ export function stepSleeve(c: SleeveCloth, f: SleeveFrame, dt: number, calm = 1)
   }
   c.known = Math.min(2, c.known + 1);
   const steps = Math.max(1, Math.ceil(dt * SLEEVE.hz - 1e-6));
-  for (let n = 0; n < steps; n++) solve(c, f, dt / steps, calm);
+  for (let n = 0; n < steps; n++) solve(c, f, dt / steps);
   c.now.set(p);
   for (let i = 0; i < p.length; i++) p[i] -= cut[i];
   carry(p, c.off, axes, true);
@@ -285,9 +292,9 @@ export function stepSleeve(c: SleeveCloth, f: SleeveFrame, dt: number, calm = 1)
 /** As it hangs from an arm that is still, whatever went before: for a picture of one moment, and before the first frame. */
 export function settleSleeve(c: SleeveCloth, f: SleeveFrame): void {
   dropSleeve(c);
-  for (let n = 0; n < 4; n++) { // (within a millimetre of where thirty would have it)
+  for (let n = 0; n < 8; n++) { // (within a third of a millimetre of where he would have it after standing so)
     c.known = 0;
-    stepSleeve(c, f, 1 / 30, 4);
+    stepSleeve(c, f, 1 / 30);
   }
   c.speed.fill(0);
 }

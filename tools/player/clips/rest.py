@@ -110,7 +110,9 @@ def gripped(t, go, w, under=0.114):
     o, W = t.weapon()
     at, on = t.wrist_at('L') + H @ (G.CENTRE * [-1, 1, 1]), o + W @ (G.knob(w) - [0, under, 0])
     g = go[:, None]
-    line = M.along(own[0], -own[:, :, 1] * (1 - g) + W[:, :, 1] * g)
+    hangs = -own[:, :, 1]
+    whole = np.arccos(np.clip((hangs * W[:, :, 1]).sum(-1, keepdims=True), -0.999, 0.999))
+    line = M.along(own[0], hangs * np.sin((1 - g) * whole) + W[:, :, 1] * np.sin(g * whole))  # (as evenly as it goes there: a straight way between the two would turn it nearly all at once)
     t.pole['L'] = M.unit(t.pole['L'] * (1 - g) + M.unit(np.array([[0.75, -0.65, 0.0]])) * g)
     return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.5 * go * (1 - go)], -1), line), roll=0.0, elbow=0.8, quick=1.4, slant=(-8.0, 55.0), rest=22.0, pin=(0, 1, 2))
 

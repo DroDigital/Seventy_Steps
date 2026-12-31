@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { PLAYER_EYES_FRAG } from './shaders/figureSkin';
+import { LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './shaders/looseCoat';
 import { SKIN_BLEND } from './shaders/skin';
 import { showRenderer } from './showRenderer';
 import { UV_PER_TEXTURE } from './textures';
@@ -51,6 +52,7 @@ uniform vec4 uJoint[64]; // (the creatures' blend, which a figure's skin shares,
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
+${LOOSE_COAT_VERT}
 #endif
 #ifdef FIGURE_FORM // a body with a page of its forms: the bind's own axes, as its bones have them here (skinnedTurn: shaders/skin.ts)
 varying vec3 vFormX;
@@ -69,7 +71,8 @@ void main() {
   vBind = position;
 #endif
 #ifdef FIGURE_SKIN
-  skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, at, n);
+  ${LOOSE_COAT_PLACE}
+  skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, at, n);
 #endif
   vec4 wp = modelMatrix * vec4(at, 1.0);
   vP = wp.xyz;
@@ -79,8 +82,8 @@ void main() {
   vec4 vp = viewMatrix * wp;
   gl_Position = projectionMatrix * vp;
 #ifdef FIGURE_FORM
-  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0));
-  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0));
+  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0)));
+  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
 #endif
 #ifdef FIGURE_LIT
   vGloss = aSplat;
@@ -226,7 +229,7 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       (m.uniforms.uUvScale.value as THREE.Vector2).copy(u.uUvScale.value as THREE.Vector2);
       m.uniforms.uPaint.value = paint;
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
-      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
+      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT', 'LOOSE_COAT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
       if (m.defines.FITTED_FIGURE !== undefined) m.side = was.side; // (a modelled body's garments have an inside of their own, drawn a little behind their outside: seen from both sides that would cover it)
       made.set(was, m);

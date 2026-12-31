@@ -236,16 +236,16 @@ def standing(weapon, hips=(0.018, 0.905, 0.0), tilt=3.5):
     return hanging(t)
 
 
-HANG = np.array([0.098, -0.545, 0.100])  # metres from his left shoulder to that wrist as the arm hangs: all but straight, the hand before the lantern at his hip and clear of its cage
+HANG = np.array([0.182, -0.529, 0.075])  # metres from his left shoulder to that wrist as the arm hangs: out from the coat, with light between the two, the hand outside and before the lantern at his hip
 
 
 def hanging(t, late=0):
-    """The left arm let hang of its own weight, slack at the elbow, the back of the hand turned a little ahead: nothing holds it up. In a loop it follows what his shoulder does `late` samples after."""
+    """The left arm let hang of its own weight, slack at the elbow and clear of his skirts, the thumb ahead and the palm to his thigh: nothing holds it up. In a loop it follows what his shoulder does `late` samples after."""
     S = t.shoulder('L')
     mean = S.mean(0)
     at = mean + HANG + np.roll(S - mean, late, 0)
-    t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.repeat([[0.35, -0.1, -0.95]], t.n, 0)))
-    return t.put_wrist('L', at).loose('L', bend=(2.0, -22.0, -6.0))
+    t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.repeat([[0.55, 0.0, -0.8]], t.n, 0)))
+    return t.put_wrist('L', at).loose('L', bend=(4.0, 14.0, -4.0))
 
 
 def ease_cane():
