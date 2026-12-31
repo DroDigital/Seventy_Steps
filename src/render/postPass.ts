@@ -25,6 +25,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   const [ink, shade, mid, high] = gradeTints(LOOKS.hub); // until a realm's own is laid (render/realmLook.ts)
   return {
     tScene: { value: source },
+    tRain: { value: null as THREE.Texture | null }, // the rain, laid over the mist (render/rainPass.ts)
+    uRainLaid: { value: 0 },
+    uRain: w.uRain, // whose rings break what a puddle mirrors (shaders/wetReflect.ts)
     tDepth: { value: depth },
     tMist: { value: mistNoise() },
     tFlow: { value: flowTexture() },
@@ -109,7 +112,6 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uGazeEye: { value: new THREE.Vector3() },
     uGazeAim: { value: new THREE.Vector4(0, 0, 1, 0) },
     uGazeRound: { value: gazeRound() },
-    uGazeGrain: { value: gazeGrain() },
     uGazeMan: { value: new THREE.Vector4(0, 0, 0, 1.85) },
     uGazeBeam: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
     uGazeTo: { value: new THREE.Vector4(0, 0, 0, 1) },
@@ -142,8 +144,19 @@ export function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
 /** Lays another palette of as many colours in its place. */
 export function layPalette(t: THREE.DataTexture, palette: readonly Rgb[]): void {
   const data = t.image.data as unknown as Uint8Array;
-  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255], i * 4));
+  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255)], i * 4)); // (its alpha is another's: `keepPalette`)
   t.needsUpdate = true;
+}
+
+/**
+ * The palette as the post pass keeps it (2026-12-31): in the first row of the soft noise that breaks the dust of a petrifying gaze (gazeRound.ts), which is grey and
+ * needs the alpha alone. A picture may read sixteen textures at the least any card promises, and the rain and the map of the sky together made it seventeen.
+ */
+function keepPalette(palette: readonly Rgb[]): THREE.DataTexture {
+  const t = gazeGrain();
+  if (palette.length > t.image.width) throw new Error(`a palette of ${palette.length} colours is wider than the noise it lies in (${t.image.width})`);
+  layPalette(t, palette);
+  return t;
 }
 
 export interface PostPass {
@@ -154,7 +167,7 @@ export interface PostPass {
 
 export function createPostPass(source: THREE.Texture, depth: THREE.Texture | null = null): PostPass {
   const palette = buildRealmPalette(LOOKS.hub);
-  const uniforms = createUniforms(source, depth, paletteTexture(palette));
+  const uniforms = createUniforms(source, depth, keepPalette(palette));
   const material = new THREE.ShaderMaterial({
     defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, OWN_RIM: LANTERN_TRUE.rim.toFixed(3), OWN_FROM: LANTERN_TRUE.from.toFixed(2), OWN_STEPS: LANTERN_TRUE.steps.toFixed(1), OWN_GRAIN: LANTERN_TRUE.grain.toFixed(1), KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, SHAFT_LOOKS: SHAFT.looks, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,

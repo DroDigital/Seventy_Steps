@@ -43,6 +43,17 @@ export const realmsOrOther = (): ((id: string) => boolean) => {
   return (id) => keptRealms.has(id) || !realms.has(id);
 };
 
+/**
+ * Whether the demo has the recorded effect `id` (data/effectSets.ts, public/audio/made): not the ship's, the motor car's, the Sleeper's breath, a
+ * swing of an arm it has not, or the drone of a realm it has not (2026-12-31).
+ */
+export const hasEffect = (id: string): boolean => {
+  const [group, name] = id.split('/') as [string, string];
+  if (group === 'drone') return realmsOrOther()(name);
+  if (group === 'arms' && name.startsWith('swing_')) return weaponsOrOther()(name.slice(6));
+  return group !== 'ship' && !/^(engine_|gears|tyre_|wash|sleeper|wheel_tyre)/.test(name);
+};
+
 /** Every weapon of the full game (data/weapons.ts; `tests/demoContent.test.ts` holds this list to the file). */
 export const ALL_WEAPONS: readonly string[] = ['cane', 'axe', 'razor', 'cutlass', 'rapier'];
 

@@ -59,7 +59,7 @@ function scene(o: { loaded?: boolean; sea?: boolean; rand?: number } = {}) {
   const ctx = { currentTime: 3, createGain: node, createBiquadFilter: node, createBufferSource: node };
   const out = new Node();
   const deep = createDeepBus(ctx as unknown as AudioContext, out as unknown as AudioNode, 0.8);
-  const e = { ctx, sfx: null, deep, playing: 0, detune: 0 } as unknown as AudioEngine;
+  const e = { ctx, sfx: null, deep, playing: 0, detune: 0, onStart: () => undefined } as unknown as AudioEngine;
   const plays: Played[] = [];
   const loaded = o.loaded ?? true;
   const sampler = { load: vi.fn(async () => undefined), buffer: () => (loaded ? { duration: 12.5 } : null), play: (set: SampleSet, how: SampleOptions) => (loaded && plays.push({ set, o: how }), loaded) } as unknown as Sampler;

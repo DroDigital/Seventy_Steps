@@ -160,6 +160,7 @@ import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
 import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
+import { worldLayout } from './world/placements';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
 import { createFreeCamera } from './ui/freeCamera';
@@ -354,6 +355,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
+  pipeline.rain.roofs(() => worldLayout().dungeons); // 2026-12-31: they keep the rain off (render/rainShelter.ts)
   const walkers = createWalkSheet(game, pipeline.renderer, camera, step, views, () => (deepMade() ? theDeep() : null), pipeline.post.uniforms.uGamma, reducedMotion); // 2026-12-30: pictures of whoever walks into a gate, for the water between to have them walk on in its window
   void pipeline.prepare(walkers.tones, camera);
   veil.sees(createSight(pipeline.passage, camera, { // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)

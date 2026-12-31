@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { shaperCurve } from '../src/render/audio/engine';
 import { leapAt, sinkLevel } from '../src/render/audio/music';
+import { EFFECT_SETS, type EffectId } from '../src/data/effectSets';
 import { THEME } from '../src/data/tuning';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES, getEntity } from '../src/data/registry';
@@ -46,10 +47,9 @@ describe('sound data', () => {
 
   it('every region, the arena, the title and a boss fight have a drone (and madness none of its own)', () => {
     for (const id of [...REGIONS.map((r) => r.id), 'arena', 'title', 'boss']) {
-      const d = (DRONES as Record<string, (typeof DRONES)['hub']>)[id];
-      expect(d, id).toBeDefined();
-      expect(d.hz * Math.min(...d.ratios)).toBeGreaterThanOrEqual(20);
-      expect(d.gain).toBeGreaterThan(0);
+      const d = (DRONES as Record<string, number>)[id];
+      expect(d, id).toBeGreaterThan(0);
+      expect(EFFECT_SETS[`drone/${id}` as EffectId], `${id} is recorded`).toBeDefined();
     }
     expect((DRONES as Record<string, unknown>).sanity).toBeUndefined();
   });

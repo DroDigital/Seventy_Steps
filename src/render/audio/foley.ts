@@ -27,6 +27,7 @@ import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
 import type { Sound } from '../../data/sounds';
 import type { AttackId } from '../../data/schema';
+import { PUDDLE } from '../../data/rainTuning';
 import { WORLD } from '../../data/tuning';
 import type { MoveDef } from '../../data/moves';
 import { moveDef } from '../../systems/actions';
@@ -38,6 +39,7 @@ import { segmentDistance } from '../../world/roads';
 import { dungeonRoomAt, inDungeon } from '../../world/terrain';
 import { chunkOf } from '../../world/worldMap';
 import { groundAt, type GroundKind } from '../../world/groundKind';
+import { puddleUnder } from '../../world/puddles';
 import { wetness } from '../wetness';
 import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
@@ -173,7 +175,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
     lastLevel = stepLevel(pace) * lilt * (1 + STEP_VOICE.jitter * (2 * Math.random() - 1));
     const settled = settleGain(busy);
     const surface = stepOn(tr.pos, lastLevel * settled, pace, { ground, life: stepLife(pace, m, Math.random) }); // (2026-11-28: heel and ball from two takes, a moment apart; its top end and its instant its own)
-    if (surface !== 'water' && wetness.value > 0.3 && Math.random() < wetness.value) play('stepWater', STEP_VOICE.splash * wetness.value * stepGain('water') * settled, footPan(foot), 1.1 + 0.25 * Math.random(), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
+    const pool = surface !== 'water' && wetness.value > 0.05 ? puddleUnder(g, tr.pos.x, tr.pos.y, tr.pos.z, wetness.value) : 0; // (2026-12-31: a puddle that is seen is heard, at every stride through it)
+    if (surface !== 'water' && wetness.value > 0.3 && Math.random() < Math.max(wetness.value, pool)) play('stepWater', STEP_VOICE.splash * wetness.value * (1 + PUDDLE.stride.louder * pool) * stepGain('water') * settled, footPan(foot), (1.1 + 0.25 * Math.random()) * (1 - PUDDLE.stride.lower * pool), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
   }
 
   /** A shared recording's rate in a creature's blows: lower for a wider body. */

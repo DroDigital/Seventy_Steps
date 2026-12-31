@@ -138,7 +138,7 @@ const LIGHT = {
   uLanternPos: new THREE.Vector3(), uLanternColor: new THREE.Vector3(), uLanternRange: 1, uLanternDecay: 0, uCharacterLight: 1, uEyeRange: new THREE.Vector2(1e5, 2e5),
   uLamps: lamps, uLampColors: lampColours, uLampWindows: NONES, uLampPlane: NONES, uLampSlot: Array.from({ length: slots }, () => -1), uLSAtlas: null,
   uSpriteWarm: 1, uFogNear: 1e5, uFogFar: 2e5, uFogAmount: 0, uFogColor: new THREE.Vector3(0.3, 0.22, 0.62), // (the fog's colour is what its edges take of the sky)
-  uWet: 0, uDamp: 0, uSoak: 0, uCoatA: NONE, uEmber: new THREE.Vector3(), uTwitch: NONE, uGradeShare: 0,
+  uWet: 0, uRain: 0, uShelter: NONE, uDamp: 0, uSoak: 0, uCoatA: NONE, uEmber: new THREE.Vector3(), uTwitch: NONE, uGradeShare: 0,
   uShadow: NONE, uShadowMap: null, uShadowFar: NONE, uShadowFarMap: null, uLShadow: NONE, uLShadowMap: null, uLSlab: NONE, uCage: NONE, uReflect: null, uReflectOn: 0, uMirrorMap: null, uMirrorOn: 0,
 };
 

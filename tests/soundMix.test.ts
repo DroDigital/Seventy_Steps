@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ACT_CUES } from '../src/data/actBeats';
 import { ACTS, CLASS_GAIN, HANDS, MIST_CLOSE, mistPass, STINGER_VARY, UI } from '../src/data/foleySounds';
 import { LOOT_LANDS, LOOT_LEVEL, LOOT_RARE, LOOT_TAKES } from '../src/data/foeLootSounds';
-import { SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
+import { fileOf, SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
 import { SAMPLE_LEVELS as levels } from '../src/data/sampleLevels';
 import { takeTrims, TRIM } from '../src/data/takeTrim';
 import { VIAL_COMES, VIAL_DROP, VIAL_LEVEL } from '../src/data/vialTuning';
@@ -107,7 +107,7 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
       const g = db(set.gain);
       const trim = takeTrims(set);
       for (const f of set.files) {
-        const l = levels[`sfx/${f}`];
+        const l = levels[fileOf(f)];
         expect(l, f).toBeDefined();
         expect(l.rms + g + trim[f], `${id}: ${f} is too quiet`).toBeGreaterThan(-45);
         expect(l.rms + g + trim[f], `${id}: ${f} is too loud`).toBeLessThan(-10);
@@ -119,8 +119,8 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
   it('the takes of one set are brought to one level as they play: within 4 dB of the others (they were up to 13 apart), the trim held back only by its caps', () => {
     for (const [id, set] of Object.entries(SAMPLE_SETS)) {
       const trim = takeTrims(set);
-      const at = set.files.map((f) => levels[`sfx/${f}`].rms + trim[f]);
-      const was = set.files.map((f) => levels[`sfx/${f}`].rms);
+      const at = set.files.map((f) => levels[fileOf(f)].rms + trim[f]);
+      const was = set.files.map((f) => levels[fileOf(f)].rms);
       expect(Math.max(...at) - Math.min(...at), `${id} (was ${(Math.max(...was) - Math.min(...was)).toFixed(1)} dB)`).toBeLessThanOrEqual(4);
     }
   });
@@ -134,7 +134,7 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
         expect(t, f).toBeDefined();
         expect(t, `${id}: ${f}`).toBeLessThanOrEqual(TRIM.boost);
         expect(t, `${id}: ${f}`).toBeGreaterThanOrEqual(-TRIM.cut);
-        expect(levels[`sfx/${f}`].peak + g + t, `${id}: ${f}`).toBeLessThanOrEqual(-0.5 + 1e-9);
+        expect(levels[fileOf(f)].peak + g + t, `${id}: ${f}`).toBeLessThanOrEqual(-0.5 + 1e-9);
       }
     }
     expect(takeTrims({ files: ['boom1', 'boom2'], gain: 0.7 })['boom2']).toBeLessThan(-5); // the hot take is cut

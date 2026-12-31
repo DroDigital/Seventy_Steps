@@ -52,7 +52,7 @@ function fakeAudio() {
   const bed = new Gain();
   const plays: { set: unknown; o: { gain?: number; pan?: number } }[] = [];
   const sampler = { buffer: () => ({ duration: 30 }), settled: () => true, load: async () => undefined, forget: () => undefined, play: (set: unknown, o: { gain?: number; pan?: number }) => (plays.push({ set, o }), true) } as unknown as Sampler;
-  const e = { ctx, bed } as unknown as AudioEngine;
+  const e = { ctx, bed, onStart: () => undefined } as unknown as AudioEngine; // (no recorded effect comes: these are the found recordings' beds)
   return { made, e, sampler, plays };
 }
 

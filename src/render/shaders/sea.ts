@@ -53,7 +53,7 @@ uniform vec3 uFogColor;
 uniform float uFogAmount;
 uniform float uTime;
 uniform float uChop;
-uniform float uWet; // how soaked the world is: the rain on the sea
+uniform float uRain; // how hard the rain falls on it
 uniform sampler2D uSeaMask;
 uniform vec4 uSeaMaskBounds; // world XZ origin and size of the dungeon room mask
 uniform sampler2D uSeabed; // the seabed's heights about the investigator (render/seabed.ts; round 55)
@@ -114,9 +114,9 @@ void main() {
   vec2 r = smallWaves(vWorld.xz, uTime, footOf(vWorld.xz), s2) * breeze;
   s2 *= breeze * breeze;
   vec3 rings = rippleRings(vWorld.xz, uTime); // where a body has met the water (round 55)
-  vec3 rain = uWet > 0.04 && near > 0.0 ? rainRings(vWorld.xz, uTime) * smoothstep(0.04, 0.5, uWet) * near : vec3(0.0); // and where the rain has
-  s2 += 0.012 * smoothstep(0.04, 0.5, uWet) * (1.0 - near); // (far off the rain only roughens it)
-  vec3 n = normalize(vN / vN.y - vec3(r.x + rings.x + rain.x * 0.5, 0.0, r.y + rings.y + rain.y * 0.5));
+  vec2 rain = uRain > 0.01 && near > 0.0 ? rainRings(vWorld.xz, footOf(vWorld.xz), uRain, s2) * near : vec2(0.0); // and where the rain has
+  s2 += 0.012 * min(uRain, 1.0) * (1.0 - near); // (far off the rain only roughens it)
+  vec3 n = normalize(vN / vN.y - vec3(r.x + rings.x + rain.x, 0.0, r.y + rings.y + rain.y));
 
   // The body of the water, by its depth: where the light reaches the bottom it is pale and green, deeper it takes the red, then the green, and is black.
   float slope = 0.5 + 0.5 * dot(n, normalize(uLightDir)); // the swell's faces turned to the moon are lit, those turned away dark
@@ -141,7 +141,7 @@ void main() {
     foam = max(foam, (1.0 - smoothstep(surge + 0.5, surge + 1.5, depth)) * smoothstep(0.42, 0.7, shoreLace) * 0.5);
     foam = max(foam, rollers(vWorld.xz, depth, uTime, shoreLace) * (0.5 + 0.35 * uChop));
   }
-  foam = clamp(max(foam, max(rings.z, rain.z * 0.5) * 0.9), 0.0, 0.78); // the splash's rings, and the rain's
+  foam = clamp(max(foam, rings.z * 0.9), 0.0, 0.78); // the splash's rings
 
   vec3 cold, warm;
   float fres;

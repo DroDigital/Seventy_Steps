@@ -13,6 +13,7 @@ import { BODY_PUSH as B, FOOT_RINGS as F, SWATH, TRAMPLE as T } from '../data/gr
 import { LOOT_GLINT } from '../data/foeLootTuning';
 import { hoverOf, isAbsent, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
+import { puddleUnder } from '../world/puddles';
 import { trample } from './trample';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -114,7 +115,9 @@ export function createBodyPush(g: Game): BodyPush {
     const [rx, rz] = [-Math.cos(yaw), Math.sin(yaw)]; // and to the right
     const k = Math.min(1, speed / F.quick);
     const strength = s.hold || F.strength[0] + (F.strength[1] - F.strength[0]) * k;
-    u.uStep.value[ring].set(x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1, time, strength);
+    const [bx, bz] = [x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1];
+    const deep = puddleUnder(g, bx, g.world.ground(bx, bz), bz, wetness.value);
+    u.uStep.value[ring].set(bx, bz, time, strength * (F.beside + (1 - F.beside) * deep));
     ring = (ring + 1) % F.slots;
     foot = -foot;
   };

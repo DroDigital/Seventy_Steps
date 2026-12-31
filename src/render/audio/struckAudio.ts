@@ -7,6 +7,7 @@
 
 import type { V3 } from '../../core/geom';
 import { STRUCK_EDGE, STRUCK_GUARDED, STRUCK_MIX as MIX, STRUCK_SOUNDS, type StruckSound } from '../../data/struckSounds';
+import { as } from '../../data/effectTag';
 import { tone, type Sound } from '../../data/sounds';
 import type { Game, GameEvents, HitOutcome } from '../../systems/components';
 import { struckHimReader, type StruckHim } from '../struckHim';
@@ -36,7 +37,7 @@ export function ringOf(weight: number): Sound | null {
   if (weight < r.from) return null;
   const k = (weight - r.from) / (1 - r.from);
   const [gain, dur] = [between(r.gain, k), between(r.seconds, k)];
-  return [tone('sine', r.hz, dur, gain * 0.65, { attack: 0.05 }), tone('sine', r.hz + r.beat, dur, gain * 0.35, { attack: 0.05 })];
+  return as([tone('sine', r.hz, dur, gain * 0.65, { attack: 0.05 }), tone('sine', r.hz + r.beat, dur, gain * 0.35, { attack: 0.05 })], 'him/ring', { gain: gain / 0.02, pitch: 1.08 - 0.12 * k });
 }
 
 export function createStruckAudio(d: { g: Game; ear: ImpactEar; right: Readonly<V3>; daze: (amount: number) => void; ring: (sound: Sound) => void; before: (e: GameEvents['Hit']) => void; /** The blow that kills him has been heard: his body goes down. */ fell: () => void }): StruckAudio {

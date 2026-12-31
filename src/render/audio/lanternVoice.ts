@@ -14,11 +14,13 @@ import { lanternLit, lanternOf } from '../../systems/lanternLight';
 import { LANTERN_NOW } from '../lantern';
 import { lanternLifeGain } from '../lanternLife';
 import type { AtmAudioContext, AtmAudioPart } from './atmosphereAudio';
-import { flameTexture } from './hearthTexture';
+import { effectsOf } from './effects';
+import { hold } from './held';
 
 interface Loop {
   oil: LanternOilId;
-  src: AudioBufferSourceNode;
+  bend(cents: number): void;
+  stop(): void;
   dull: BiquadFilterNode;
   flick: GainNode;
   level: GainNode;
@@ -28,7 +30,6 @@ interface Loop {
 export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<AtmAudioContext, 'e' | 'g' | 'sampler' | 'recipe' | 'recorded'>): AtmAudioPart {
   const loops: Loop[] = []; // the one that burns, and any that is fading
   const asked = new Set<string>();
-  const drawn = new Map<LanternOilId, AudioBuffer>();
   let [quiet, flutterAt, clock, searsAt] = [false, 0, 0, 0];
 
   /** Fetches an oil's burning, so that it is there as the oil catches. */
@@ -39,33 +40,32 @@ export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<Atm
     void sampler.load([burns.loop]);
   }
 
-  function noiseOf(ctx: AudioContext, oil: LanternOilId): AudioBuffer | null {
+  /** Its burning, sounding: a recording of the oil's own, or one of the held effects; null while it loads. */
+  function flame(ctx: AudioContext, oil: LanternOilId): Pick<Loop, 'bend' | 'stop'> & { out: AudioNode } | null {
     const { burns } = OIL_SOUNDS[oil];
     if (!burns) return null;
-    if ('loop' in burns) return sampler.buffer(burns.loop);
-    let buf = drawn.get(oil);
-    if (!buf) {
-      const { rate, seconds, level } = V.texture;
-      buf = ctx.createBuffer(1, Math.round(rate * seconds), rate);
-      buf.getChannelData(0).set(flameTexture(burns.drawn, rate, seconds, level));
-      drawn.set(oil, buf);
+    if ('held' in burns) {
+      const held = hold(ctx, effectsOf(e), burns.held);
+      return { out: held.out, bend: (cents) => held.bend(1, cents), stop: () => held.stop() };
     }
-    return buf;
-  }
-
-  function begin(ctx: AudioContext, bed: AudioNode, oil: LanternOilId): Loop | null {
-    const buffer = noiseOf(ctx, oil);
+    const buffer = sampler.buffer(burns.loop);
     if (!buffer) return null;
     const src = ctx.createBufferSource();
     [src.buffer, src.loop] = [buffer, true];
+    src.start(ctx.currentTime, Math.random() * buffer.duration);
+    return { out: src, bend: (cents) => void (src.detune.value = cents), stop: () => src.stop() };
+  }
+
+  function begin(ctx: AudioContext, bed: AudioNode, oil: LanternOilId): Loop | null {
+    const burning = flame(ctx, oil);
+    if (!burning) return null;
     const dull = ctx.createBiquadFilter();
     [dull.type, dull.frequency.value] = ['lowpass', V.open];
     const [flick, level, pan] = [ctx.createGain(), ctx.createGain(), ctx.createStereoPanner()];
     level.gain.value = 0;
     pan.pan.value = V.pan;
-    src.connect(dull).connect(flick).connect(level).connect(pan).connect(bed);
-    src.start(ctx.currentTime, Math.random() * buffer.duration);
-    return { oil, src, dull, flick, level, ends: null };
+    burning.out.connect(dull).connect(flick).connect(level).connect(pan).connect(bed);
+    return { oil, bend: burning.bend, stop: burning.stop, dull, flick, level, ends: null };
   }
 
   /** The loop of the oil that burns at the level it has now; every other fades, and is let go once it has. */
@@ -84,7 +84,7 @@ export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<Atm
     }
     for (let i = loops.length - 1; i >= 0; i--) {
       if (loops[i]!.ends === null || seconds < loops[i]!.ends!) continue;
-      loops[i]!.src.stop();
+      loops[i]!.stop();
       loops.splice(i, 1);
     }
     if (!mine || !oil) return;
@@ -92,7 +92,7 @@ export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<Atm
     mine.level.gain.setTargetAtTime(quiet ? 0 : gain, now, V.ease);
     mine.flick.gain.setTargetAtTime(lanternLifeGain(g) * (V.flick[0] + V.flick[1] * Math.min(1.4, LANTERN_NOW.light)), now, V.quick);
     mine.dull.frequency.setTargetAtTime(hooded ? V.hooded.cutoff : V.open, now, 0.08);
-    mine.src.detune.value = e.detune;
+    mine.bend(e.detune);
   }
 
   /** Its last seconds: the flame shakes, more and more often. */

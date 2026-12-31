@@ -33,6 +33,10 @@ export function comparisonMap(size: number): THREE.DepthTexture {
 export const blankMoonMap = comparisonMap(1);
 blankMoonMap.needsUpdate = true;
 
+// Where no rain has fallen yet nothing keeps it off.
+const openShelterMap = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+openShelterMap.needsUpdate = true;
+
 const lanternPos = new THREE.Vector3();
 
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
@@ -118,6 +122,10 @@ export const worldUniforms = {
   uWind: { value: 1 }, // how hard the wind blows the leaves and grass (shaders/world.ts SWAY): 1 on a calm night, more in a gale (weather.ts; round 34)
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
+  uShelterMap: { value: openShelterMap as THREE.Texture }, // 2026-12-31: what stands between the ground and the rain (render/rainShelter.ts draws it; shaders/shelter.ts reads it)...
+  uShelterMat: { value: new THREE.Matrix4() },
+  uShelter: { value: new THREE.Vector4(0, 0, -1, 0) }, // ...whether there is such a map, and the way the rain falls
+  uRain: { value: 0 }, // how hard it is raining now where the lens is: 0 none, 1 rain, more in a thunderstorm (weather.ts; the rings on a puddle: shaders/puddle.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
   uShadowMap: { value: blankMoonMap }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
   uShadowMat: { value: new THREE.Matrix4() },
@@ -200,6 +208,7 @@ export interface WorldMaterialOptions {
   carving?: THREE.DataTexture; // a relief on its faces: a picture of heights over the whole of its UVs (0..1), and how deep it is cut, in its own texels
   carvedBy?: number;
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
+  stones?: boolean; // 2026-12-31: each of its stones stands by itself on the ground (render/floors/lay.ts), which is what lies between them: water that stands over it stands over their edges too (shaders/world.ts `rim`)
   proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
   snow?: boolean; // 2026-12-23: open land: whichever of its layers are snow give way to what treads them and are lit as snow is (shaders/snow.ts)
@@ -306,6 +315,9 @@ const SHEEN = 0.3; // what glows no more than this is stone with a sheen on it (
 /** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
 export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
 
+/** What a floor whose stones each stand by themselves is said to hold of water (surfaceRelief.ts `pool`, 0..1): all of it, and by being more than that, that it is one. */
+export const STONES = 2;
+
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
   const k = 1 / UV_PER_TEXTURE; // geometry UVs count 64 texels to the unit
@@ -335,6 +347,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       if (!slot) return;
       reliefSlots.set(slot, i * 4);
       if (o.proud) reliefSlots[i * 4 + 2] = Math.min(slot[2], o.proud);
+      if (o.stones) reliefSlots[i * 4 + 3] = STONES;
     });
   }
   // 2026-12-23: a layer of the land that is snow has -2 there: no relief of its own, but the snow's (shaders/snow.ts)

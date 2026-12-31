@@ -41,6 +41,7 @@ const [SEEN, MIRRORED]: readonly (readonly Into[])[] = [['world'], ['world', 'mi
 const NUMBERS = {
   position: 3, normal: 3, uv: 2, color: 3,
   aSway: 1, aWind: 'bytes', // what the wind moves (render/windKit.ts)
+  aLie: 2, // the ground under a clump of grass (render/nearGrass.ts)
   aPane: 1, aPaneUv: 2, // a lit window
   aPivot: 3, aAxis: 3, aMove: 4, aBob: 2, // what moves of itself (render/motion.ts)
   aTread: 4, // moss a foot presses
@@ -173,7 +174,7 @@ export function* kindsAhead(): Generator<Ask> {
   const paper = Object.assign(createWorldMaterial({ texture: 'cloth', emissive: 0.85, vertexColors: true, coat: false }), { side: THREE.DoubleSide });
   const flesh = createWorldMaterial({ texture: 'flesh', uvScale: [1.5, 3], vertexColors: true, vary: 0.4, seed: 4 });
   const wet = createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 0.75, character: 'creature' });
-  for (const m of grassMaterials()) yield { like: crowd(WIND, true), wears: m, into: SEEN };
+  for (const m of grassMaterials()) yield { like: crowd([...WIND, 'aLie'], true), wears: m, into: SEEN };
   yield { like: crowd(FACE, false), wears: instanced, into: SEEN };
   yield { like: shape(FACE), wears: paper, into: SEEN };
   for (const m of [flesh, wet]) yield { like: shape(['position', 'uv', 'color']), wears: m, into: SEEN };

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EFFECT_SETS } from '../src/data/effectSets';
 import { LANTERN_HOOD, LANTERN_POUR } from '../src/data/lanternLook';
 import { LANTERN_OIL_IDS, LANTERN_OILS } from '../src/data/lanternOils';
 import { BARED, LANTERN_FRAMES, LANTERN_VOICE, OIL_SOUNDS } from '../src/data/lanternSounds';
@@ -7,13 +8,13 @@ import { SAMPLE_SETS, type SampleSetId } from '../src/data/samples';
 import { SAMPLE_LEVELS } from '../src/data/sampleLevels';
 import { SIM } from '../src/data/tuning';
 import type { AtmAudioContext } from '../src/render/audio/atmosphereAudio';
-import { flameTexture } from '../src/render/audio/hearthTexture';
 import { lanternHands } from '../src/render/audio/lanternFoley';
 import { createLanternVoice } from '../src/render/audio/lanternVoice';
 import { LANTERN_LIFE } from '../src/render/lanternLife';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 import { emptyLantern, fillLantern, workHood } from '../src/systems/lanternOil';
+import { manifest } from './effectManifest';
 import { render } from './soundRender';
 
 const db = (k: number): number => 20 * Math.log10(k);
@@ -81,24 +82,16 @@ describe("the lantern's voice", () => {
     for (const id of LANTERN_OIL_IDS) {
       const { burns } = OIL_SOUNDS[id];
       if (!burns) continue;
-      const rms = 'loop' in burns ? SAMPLE_LEVELS[burns.loop]!.rms : db(LANTERN_VOICE.texture.level);
+      const rms = 'loop' in burns ? SAMPLE_LEVELS[burns.loop]!.rms : manifest[burns.held]!.loud;
       expect(rms + db(burns.gain), id).toBeLessThan(-36); // (heard for a minute at a time: quieter than a torch two metres off, or about as loud where it is only depth)
       expect(rms + db(burns.gain), id).toBeGreaterThan(-52);
     }
   });
 
-  it("Ibn Ghazi's powder is drawn: grains, high and dry, a loop that is at the recordings' level", () => {
+  it("Ibn Ghazi's powder burns with a recording of its own, two takes of it, held", () => {
     const { burns } = OIL_SOUNDS.ghazi;
-    if (!burns || !('drawn' in burns)) throw new Error('it is drawn');
-    const { rate, seconds: length, level } = LANTERN_VOICE.texture;
-    const x = flameTexture(burns.drawn, rate, length, level);
-    const rms = Math.sqrt(x.reduce((n, v) => n + v * v, 0) / x.length);
-    expect(db(rms)).toBeGreaterThan(-30);
-    expect(rms).toBeLessThanOrEqual(level + 1e-6);
-    expect(Math.max(...x.map(Math.abs))).toBeLessThan(0.9);
-    let crossings = 0;
-    for (let i = 1; i < x.length; i++) if (x[i]! > 0 !== x[i - 1]! > 0) crossings++;
-    expect((crossings / length) / 2, 'Hz of its middle').toBeGreaterThan(2000);
+    expect(burns && 'held' in burns && burns.held).toBe('bed/flame_ghazi');
+    expect(EFFECT_SETS['bed/flame_ghazi'].takes).toBeGreaterThan(1);
   });
 
   it('the cloud that lays a thing bare is heard, and is no blow', () => {

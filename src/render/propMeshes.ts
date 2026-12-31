@@ -150,7 +150,7 @@ export const propMaterial = (m: Mat, wall = false, move = false, laid = false): 
   const cache = move ? movingMaterials : laid ? laidMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...optionsOf(m), nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD }), ...(move && { sway: false, move: true }) });
+    mat = createWorldMaterial({ ...optionsOf(m), nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD, stones: true }), ...(move && { sway: false, move: true }) });
     cache.set(m, mat);
     if (RELIEF.has(m) || laid) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }

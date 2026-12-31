@@ -6,7 +6,7 @@
  * The set's gain keeps the level it was tuned to (the mean of its takes). Pure.
  */
 
-import type { SampleSet } from './samples';
+import { fileOf, type SampleSet } from './samples';
 import { SAMPLE_LEVELS, type Level } from './sampleLevels';
 
 export const TRIM = { boost: 6, cut: 12, ceiling: -0.5 } as const; // dB
@@ -20,13 +20,13 @@ export const TAKE_LIFT: Readonly<Record<string, number>> = { step_stone1: 3.5 };
 
 /** The trim of each take of `set` in dB. A take with no measurement is left as it is. */
 export function takeTrims(set: SampleSet, levels: Readonly<Record<string, Level>> = SAMPLE_LEVELS): Record<string, number> {
-  const known = set.files.map((f) => levels[`sfx/${f}`]).filter((l): l is Level => !!l);
+  const known = set.files.map((f) => levels[fileOf(f)]).filter((l): l is Level => !!l);
   if (!known.length) return {};
   const mean = known.reduce((n, l) => n + l.rms, 0) / known.length;
   const gain = 20 * Math.log10(set.gain);
   const out: Record<string, number> = {};
   for (const f of set.files) {
-    const l = levels[`sfx/${f}`];
+    const l = levels[fileOf(f)];
     if (!l) continue;
     const wanted = Math.min(TRIM.boost, Math.max(-TRIM.cut, mean - l.rms) + (TAKE_LIFT[f] ?? 0));
     out[f] = Math.min(wanted, TRIM.ceiling - (l.peak + gain)); // (a take already at the ceiling is not raised; one over it is cut to it)

@@ -5,6 +5,7 @@
  * pitch twice running for one sound: a draw too near the last is drawn again. Pure: no WebAudio.
  */
 
+import { carry } from '../../data/effectTag';
 import type { Layer, Sound } from '../../data/sounds';
 
 /** The widest each draw goes, at `amount` 1 (a share either side). */
@@ -15,7 +16,7 @@ const sign = (rand: () => number): number => rand() * 2 - 1;
 
 /** `sound` as one play of it: `amount` 0 changes nothing, 1 the usual, 2 twice as far. `pitch` is the play's shared pitch ratio. */
 export function varied(sound: Sound, rand: () => number, amount = 1, pitch = 1 + sign(rand) * SPREAD.pitch * amount): Sound {
-  return sound.map((l): Layer => {
+  return carry(sound, sound.map((l): Layer => {
     const f = 1 + sign(rand) * SPREAD.filter * amount;
     const g = 10 ** ((sign(rand) * SPREAD.gain * amount) / 20);
     return {
@@ -27,7 +28,7 @@ export function varied(sound: Sound, rand: () => number, amount = 1, pitch = 1 +
       gain: l.gain * g,
       ...(l.filter && { filter: { ...l.filter, hz: l.filter.hz * f * (l.src === 'noise' ? pitch : 1), ...(l.filter.to !== undefined && { to: l.filter.to * f * (l.src === 'noise' ? pitch : 1) }) } }),
     };
-  });
+  })); // (and it is heard as the recordings the recipe is: data/effectTag.ts)
 }
 
 export interface Varier {

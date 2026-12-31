@@ -11,6 +11,7 @@ import { FOG_GLSL } from './fog';
 import { LIGHTING_GLSL } from './lighting';
 import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
 import { VIEW_SPACE_GLSL } from './viewSpace';
+import { MIST_MIRROR_GLSL } from './mistMirror';
 import { WET_REFLECT_GLSL } from './wetReflect';
 import { TONE_GLSL } from './tone';
 
@@ -22,6 +23,8 @@ void main() {
 
 export const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
+uniform sampler2D tRain; // what falls, its colour weighed by its alpha (2026-12-31: render/rainPass.ts)
+uniform float uRainLaid; // whether there is any
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uRipple;
@@ -50,12 +53,13 @@ uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
 uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
-uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
+uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold), and in its alpha the noise of the gaze's dust (stoneGaze.ts)
 ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
 ${VIEW_SPACE_GLSL}
 ${WET_REFLECT_GLSL}
+${MIST_MIRROR_GLSL}
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -288,8 +292,15 @@ void main() {
   bool burning = abs(centre.a - ${BURNING}) < 0.006; // his lava, the fire in the joints (stoneGaze.ts)
   bool wet = !person && !burning && centre.a < 0.995 && uWetMirror.x > 0.0;
   if (wet && depth < 0.99999 && !flame) {
-    vec4 mirrored = wetReflect(p, contactNormal(uv, p), (1.0 - centre.a) / 0.08, jitter);
+    float shine = (1.0 - centre.a) / 0.08, reach, cosV;
+    vec3 way;
+    vec4 mirrored = wetReflect(p, contactNormal(uv, p), shine, jitter, way, reach, cosV);
     lit = mix(lit, mirrored.rgb, mirrored.a);
+    float pool = smoothstep(0.55, 0.9, shine) * dot(way, way);
+    if (pool > 0.0) { // 2026-12-31: standing water shows the mist over it, and the lamps' halos in that (shaders/mistMirror.ts)
+      vec4 mist = mistFrom((uCamWorld * vec4(p, 1.0)).xyz, mat3(uCamWorld) * way, reach);
+      lit = mix(lit, lit * mist.a + mist.rgb, pool * puddleMirror(cosV));
+    }
   }
   // And what shines spills over what is about it, as far as there is room under white: laid on whole, pale ground in the lantern's light (snow, marble, sand), which is
   // itself bright enough to be gathered, bloomed over itself into one flat disc (2026-12-23). A flame's heart may burn out.
@@ -301,7 +312,12 @@ void main() {
     if (depth < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person, burning || flame);
     gazed = gazeShafts(ray, jitter) + gazeBeams(ray, dot(lit, LUMA));
   }
-  vec3 seen = faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed, uv), uv);
+  vec3 air = lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed;
+  if (uRainLaid > 0.5) { // over the mist: a drop falls before it, and is dimmed by no more of it than lies between (shaders/rain.ts)
+    vec4 rain = texture(tRain, uv);
+    air = air * (1.0 - rain.a) + rain.rgb;
+  }
+  vec3 seen = faint(hurt(air, uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) {
