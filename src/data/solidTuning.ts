@@ -6,9 +6,10 @@
 export const SOLID = {
   // Pushed by a part that comes into him. His own step is never a push: it ends at the skin, or slides along it.
   give: 0.1, // metres a frame at the most: a sprint's pace, so he is moved aside, not thrown (STANCE.give, which it goes by)
-  start: 0.03, // metres a frame it begins at...
-  ramp: 0.012, // ...and gains each frame it goes on
-  ram: 0.3, // metres a frame: of the step a body takes in a blow of its own (a charge, a lunge), as much as this is laid on top: he is borne before it, not run through
+  ramp: 0.012, // metres a frame it gains each frame it goes on
+  bears: 0.08, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
+  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
+  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round
   aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
   skin: 0.004, // metres he may be within a part and count as clear of it
 
@@ -24,7 +25,7 @@ export const SOLID = {
 
   // The way out.
   jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
-  seek: { steps: 9, step: 0.3, ways: 16, every: 12 }, // that place: so many rings about him, so far apart, looked at from so many sides, and looked for again after so many frames
+  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
   waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
   maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
   lets: 40, // frames for which, where there is none, he is let out: through limbs first, and if that does not free him, through anything
@@ -42,6 +43,25 @@ const LIMB = /^(arm|fore[LR]|foreleg|forefoot|forepaw|foreclaw|hand|sleeve|mitte
 const FEELS = 0.25; // metres: a `trunk` thinner than this is one it feels about with
 
 export const isLimb = (part: string, radius: number): boolean => LIMB.test(part) || (part === 'trunk' && radius < FEELS);
+
+/** Limbs of one kind go together: the arm with the hand that strikes, on its own side. */
+const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/];
+const CORE = /^(mass|body|belly|hips|chest|breast|torso|robe|mantle|cloud|core|root$|rim|domes|stone|cloth|shroud|cape|cloak|coat|womb|globe|middle|vapour|column|rump|back|plate)/;
+const side = (part: string): string => /[a-z_]([LR])\d*$/.exec(part)?.[1] ?? '';
+
+/**
+ * Whether `part` is of the limb that delivers a blow told to be struck `by` a part (data/bossMoveKit.ts): itself, one of its pair by the pair's plural, or
+ * what goes with it on its side. Of a blow of which nothing is told, or that is struck by nothing the body has, any limb. Never what the body is made of: a
+ * body that comes down whole on him moves him before it.
+ */
+export function strikesWith(part: string, by: string | undefined, parts: readonly string[], radius: number): boolean {
+  const stem = by === 'feet' ? 'foot' : by?.replace(/s$/, '');
+  const pair = new RegExp(`^${stem}_?([LRab]\\d*|\\d+)$`);
+  const told = by === undefined ? [] : parts.includes(by) ? [by] : parts.filter((p) => pair.test(p));
+  if (!told.length) return isLimb(part, radius);
+  if (CORE.test(part)) return false;
+  return told.includes(part) || told.some((t) => KIN.some((k) => k.test(t) && k.test(part)) && (!side(t) || !side(part) || side(t) === side(part)));
+}
 
 /** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres. */
 export const ROUNDS: Readonly<Record<string, number>> = {};

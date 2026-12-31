@@ -13,6 +13,7 @@
  */
 
 import type { Entity } from '../core/ecs';
+import { wrapAngle, yawOf } from '../core/geom';
 import { dissolved } from '../data/creatureFx';
 import { SIM, PLAYER } from '../data/tuning';
 import { SOLID } from '../data/solidTuning';
@@ -20,7 +21,7 @@ import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, isUnroused, type Body, type Game, type Transform } from './components';
 import { awaitsIntroduction } from './npcIntroduction';
-import { LIMB, THIN, solidParts, type SolidParts } from './solidPose';
+import { LIMB, THIN, solidParts, strikersOf, type SolidParts } from './solidPose';
 import { hasStance } from './stance';
 
 /** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
@@ -33,6 +34,7 @@ export function isSolid(g: Game, id: Entity): boolean {
 /** What is kept of each who is held off: how fast he is being moved, how long he has pressed and got nowhere, and what has let him in. */
 interface Hold {
   pace: number;
+  deep: number; // how deep he still stood in a part as the last step ended
   pressed: number;
   out: number; // 0: he is held; 1: limbs let him out; 2: all of it does...
   left: number; // ...for so many frames yet, and till he is clear of it
@@ -48,7 +50,7 @@ const met = new WeakMap<Body, number>();
 
 const holdOf = (b: Body): Hold => {
   let h = holds.get(b);
-  if (!h) holds.set(b, (h = { pace: 0, pressed: 0, out: 0, left: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
+  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, out: 0, left: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
   return h;
 };
 
@@ -191,15 +193,19 @@ function stands(g: Game, x: number, y: number, z: number, radius: number, height
   return Math.hypot(trial.x - x, trial.z - z) < 0.02;
 }
 
+/** How far off the ring `i` is that is looked at for a free place: the further, the further apart. */
+const ringAt = (i: number): number => i * SOLID.seek.step * (1 + i * SOLID.seek.spread);
+
 /** The nearest free place about him, for one whom no short push frees. */
 function seek(g: Game, h: Hold, at: { x: number; y: number; z: number }, radius: number, height: number): void {
   h.free = false;
-  const { steps, step, ways } = SOLID.seek;
+  const { steps, ways } = SOLID.seek;
   for (let i = 1; i <= steps; i++) {
+    const out = ringAt(i);
     for (let k = 0; k < ways; k++) {
       const a = (k / ways) * Math.PI * 2;
-      const x = at.x + Math.sin(a) * i * step;
-      const z = at.z + Math.cos(a) * i * step;
+      const x = at.x + Math.sin(a) * out;
+      const z = at.z + Math.cos(a) * out;
       if (!stands(g, x, at.y, z, radius, height)) continue;
       [h.seekX, h.seekZ, h.free] = [x, z, true];
       return;
@@ -263,7 +269,7 @@ export function solidSystem(g: Game): void {
 }
 
 // what was found as the parts about him were gathered
-let [ram, wide, cx, cz, walkX, walkZ, within] = [0, 0, 0, 0, 0, 0, false];
+let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
 
 /**
  * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
@@ -277,7 +283,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const thrown = !!def?.motion && !!def.iframes && a!.frame < def.motion.window[1];
   const y = tr.pos.y;
   count = 0;
-  [ram, wide, cx, cz, walkX, walkZ, within] = [0, 0, 0, 0, 0, 0, false];
+  [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -289,14 +295,15 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const ba = c.actor.get(id);
     const bdef = ba && moveDef(ba);
     const hit = bdef?.hit;
-    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who);
-    const pulls = !!bdef?.pull && inWindow(bdef.pull.window, ba!.frame);
+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
+    const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
+    const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
     let passed = h.passed.get(id);
     if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
     const now = passed;
     const stood = (i: number): boolean => depthOf(whole.caps, i * 7, tr.pos.x, y, tr.pos.z, radius, height, whole.x, whole.z) > 0;
     const lets = (kind: number, i: number): boolean => {
-      if ((strikes || pulls) && kind & LIMB) return true;
+      if (strikes?.[i] || (pulls && kind & LIMB)) return true;
       if (h.out === 2 || (h.out === 1 && kind & LIMB)) {
         within ||= stood(i);
         return true;
@@ -314,10 +321,16 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const step = Math.hypot(stepX, stepZ);
     const begun = count;
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
-    if (first && step > 1e-4 && step < 3 && !body.placed && begun < count) {
-      if (ba?.move) ram = Math.max(ram, Math.min(step, SOLID.ram));
-      else if (!hasStance(g, id)) stopWalk(g, t, body, begun, from, y, radius, height, stepX, stepZ);
-      else [walkX, walkZ] = [stepX / step, stepZ / step];
+    if (first && begun < count) {
+      if (ba?.move) ram = SOLID.ram;
+      else if (!hasStance(g, id)) {
+        if (stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0)) { // it stands otherwise than it did: its parts are gathered again
+          count = begun;
+          gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
+        }
+      } else if (step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
+      const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
+      if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
     }
     if (whole.reach > wide) [wide, cx, cz] = [whole.reach, t.pos.x, t.pos.z];
   }
@@ -336,7 +349,7 @@ function hold(g: Game, who: Entity): void {
   gatherAll(g, h, who, tr, from, radius, height, 0, true);
   if (h.out && --h.left <= 0 && !within) h.out = 0; // (he stands clear of it: it holds him again)
   if (!count) {
-    h.pace = h.pressed = h.sought = 0;
+    h.pace = h.pressed = h.sought = h.deep = 0;
     return;
   }
 
@@ -353,52 +366,59 @@ function hold(g: Game, who: Entity): void {
     deep = Math.max(deep, allow[k]);
     allow[k] = 0;
   }
-  if (deep > SOLID.skin) push(g, h, who, tr, from, radius, height);
+  if (deep > SOLID.skin) push(g, h, who, tr, from, radius, height, deep);
   else {
-    h.pace = 0;
+    h.pace = Math.max(0, h.pace - SOLID.ramp);
     h.sought = 0;
   }
   const [px, pz] = [tr.pos.x, tr.pos.z];
   resolveCapsule(g.world, tr.pos, radius, height, who === g.player.id && !!g.overworld);
   if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
+  h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
   press(g, h, who, tr, from, radius, height);
 }
 
-/** A body that walks at him walks no further than his skin: what of its step went into him is taken back. */
-function stopWalk(g: Game, t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, stepX: number, stepZ: number): void {
+/**
+ * A body that walks at him walks no further than his skin: what of its step went into him is taken back. Nor does it turn a part against him once he is
+ * before it: it stands turned as it is, and does not herd him round with the side of its head. Answers whether it was stopped.
+ */
+function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, step: number): boolean {
   let [deep, nx, nz] = [SOLID.meets, 0, 0];
   for (let k = first; k < count; k++) {
     const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
     if (d > deep) [deep, nx, nz] = [d, outX, outZ];
   }
-  const into = stepX * nx + stepZ * nz;
-  if (into <= 1e-5) return;
-  const back = Math.min(deep, into);
-  const [bx, bz] = [nx * back, nz * back];
-  t.pos.x -= bx;
-  t.pos.z -= bz;
-  met.set(body, g.frame);
-  for (let k = first; k < count; k++) {
-    const o = k * 7;
-    near[o] -= bx;
-    near[o + 3] -= bx;
-    near[o + 2] -= bz;
-    near[o + 5] -= bz;
-    midX[k] -= bx;
-    midZ[k] -= bz;
+  if (!nx && !nz) return false;
+  let done = false;
+  if (step && !body.placed) {
+    const into = (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz;
+    if (into > 1e-5) {
+      const back = Math.min(deep, into);
+      t.pos.x -= nx * back;
+      t.pos.z -= nz * back;
+      met.set(body, g.frame);
+      done = true;
+    }
   }
+  const turn = wrapAngle(t.yaw - t.prevYaw);
+  const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
+  if (Math.abs(turn) > 1e-5 && turn * (az * nx - ax * nz) > 0 && Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces) {
+    t.yaw = t.prevYaw;
+    done = true;
+  }
+  return done;
 }
 
 /** Moves him out of what has come into him, the shortest free way: no faster than his pace, which gathers from frame to frame. */
-function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y: number; z: number }, radius: number, height: number): void {
+function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y: number; z: number }, radius: number, height: number, deep: number): void {
   const y = tr.pos.y;
-  const [borne, onX, onZ] = [ram, walkX, walkZ];
+  const [borne, onX, onZ, awayX, awayZ] = [ram, walkX, walkZ, offX, offZ];
   [atX, atZ] = [tr.pos.x, tr.pos.z];
   let left = clear(y, radius, height);
   if (left > SOLID.jammed) { // between two of them, or with one all about him
     if (--h.sought <= 0) {
       h.sought = SOLID.seek.every;
-      gatherAll(g, h, who, tr, from, radius, height, SOLID.seek.steps * SOLID.seek.step, false);
+      gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), false);
       seek(g, h, tr.pos, radius, height);
     }
     if (!h.free) {
@@ -416,9 +436,15 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
     dx += onZ * side * far * SOLID.aside;
     dz -= onX * side * far * SOLID.aside;
   }
-  const most = SOLID.give + borne;
-  h.pace = Math.min(most, Math.max(SOLID.start + borne, h.pace + SOLID.ramp));
-  const k = Math.min(1, h.pace / Math.hypot(dx, dz));
+  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs
+    dx += awayX * far;
+    dz += awayZ * far;
+  }
+  const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
+  if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
+  const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
+  h.pace = Math.min(SOLID.give, h.pace + SOLID.ramp);
+  const k = Math.min(1, (h.pace + comes) / Math.hypot(dx, dz));
   tr.pos.x += dx * k;
   tr.pos.z += dz * k;
 }
@@ -453,6 +479,7 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; 
   h.pressed = went < want * 0.25 ? h.pressed + 1 : Math.max(0, h.pressed - 2);
   if (h.pressed < SOLID.waits) return;
   h.pressed = 0;
+  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
   if (h.out === 0) {
     gatherAll(g, h, who, tr, from, radius, height, wide * 2, false);
     if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;

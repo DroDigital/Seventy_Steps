@@ -25,7 +25,7 @@ const DEEP = 0.1; // metres within a part that is seen as within it: his capsule
 export const FIGHTS: readonly { key: string; id: string; variant?: Variant }[] = ENTITIES.flatMap((d) =>
   d.bossScript ? [{ key: d.id, id: d.id }] : d.bossVariant ? [{ key: `${d.id}#boss`, id: d.id, variant: 'boss' as const }] : []);
 
-/** Metres across the ground that one standing at (x, y, z) must go, straight away from it, to be clear of the capsule at `o`; none if he is clear. */
+/** How deep one standing at (x, y, z) is in the capsule at `o`: metres his own upright one overlaps it, the shortest way; none if he is clear. */
 export function depthIn(c: Float32Array, o: number, x: number, y: number, z: number, r: number = PLAYER.radius, h: number = PLAYER.height): number {
   const near = c[o + 6] + r;
   const [lo, hi] = [y + r, y + h - r];
@@ -38,9 +38,7 @@ export function depthIn(c: Float32Array, o: number, x: number, y: number, z: num
     const t = i / 32;
     const py = ay + (by - ay) * t;
     const off = py < lo ? lo - py : py > hi ? py - hi : 0;
-    if (off >= near) continue;
-    const wide = Math.sqrt(near * near - off * off);
-    best = Math.max(best, wide - Math.hypot(c[o] + (c[o + 3] - c[o]) * t - x, c[o + 2] + (c[o + 5] - c[o + 2]) * t - z));
+    best = Math.max(best, near - Math.hypot(c[o] + (c[o + 3] - c[o]) * t - x, off, c[o + 2] + (c[o + 5] - c[o + 2]) * t - z));
   }
   return best;
 }

@@ -7,7 +7,8 @@
 
 import type { Entity } from '../core/ecs';
 import type { HurtClip } from '../data/hurt/shape';
-import { isLimb, ROUNDS, SOLID } from '../data/solidTuning';
+import { OWN_SPECS } from '../data/bossMoves';
+import { isLimb, ROUNDS, SOLID, strikesWith } from '../data/solidTuning';
 import type { Body, Game } from './components';
 import { hoverOf } from './components';
 import { partsNow, shapeOf } from './hurtParts';
@@ -39,6 +40,21 @@ function create(body: Body): Kept {
   const k = s ? body.height / s.height : 1;
   if (s) for (let i = 0; i < n; i++) kind[i] = isLimb(s.parts[s.part[i]], s.radius[i] * k) ? LIMB | (s.radius[i] * k <= SOLID.thin ? THIN : 0) : TRUNK;
   return { caps: new Float32Array(n * 7), n, kind, x: 0, y: 0, z: 0, yaw: 0, reach: s ? s.reach * k : 0, asset: body.hurt, clip: null, off: new Float32Array(n * 6), left: 0, at: -1 };
+}
+
+const blows = new Map<string, Uint8Array>();
+/** Which of the parts of `body` strike in its blow `move`: 1 for each that does. */
+export function strikersOf(body: Body, move: string): Uint8Array {
+  const key = `${body.hurt} ${move}`;
+  let on = blows.get(key);
+  if (!on) {
+    const s = shapeOf(body);
+    const k = s ? body.height / s.height : 1;
+    on = new Uint8Array(s ? s.radius.length : 1);
+    if (s) for (let i = 0; i < on.length; i++) on[i] = strikesWith(s.parts[s.part[i]], OWN_SPECS[move]?.by, s.parts, s.radius[i] * k) ? 1 : 0;
+    blows.set(key, on);
+  }
+  return on;
 }
 
 /** A body with no parts is one upright round, as broad as its circle or as is said of it, from its feet to its top. */
