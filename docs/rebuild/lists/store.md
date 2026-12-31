@@ -1,0 +1,29 @@
+# store — what things are kept in, and small lights (dungeons, cellars, harbours, yards)
+Everything marked B breaks when struck, and comes apart into its own pieces: ask for clearly separate boards, staves, hoops, sherds.
+- crate_harbour_a — MADE with parts (first.json) — .9×.8×.8 — set:crate, fh_crate — B
+- barrel_oak_a — MADE (first.json; its parts are still to be made: do that first) — .68×.95×.68 — set:barrel, ms_barrel, rn_barrel — B
+- trunk_steamer_a — MADE (first.json; parts to be made) — 1.0×.68×.58 — set:fh_trunk — B, M: the lid
+- coffin_pine_a — MADE (first.json; parts to be made) — .75×.5×2.0 — set:coffin, gy_coffin_lid — B, M: the lid
+- crate_low_a — a flat fruit or bottle crate of thin slats, open at the top, straw in it — .7×.35×.5 — dungeons — B
+- crate_stack_a — three old cases of different sizes roped one on another — 1.1×1.5×.9 — warehouses — B
+- cask_rack_a — three small casks lying on a low timber rack, spigots dry — 1.9×.9×.9 — set:kf_barrels — B
+- keg_a — a small powder or rum keg — .38×.5×.38 — page 512 — B
+- sacks_a — a heap of five burlap sacks, tied, slumped — 1.3×.7×1.0 — cellars, farms, mills
+- basket_a — a lidded wicker hamper, one side stove in — .7×.5×.5 — B
+- bucket_a — a coopered wooden bucket with an iron bail — .34×.36×.34 — page 512 — B
+- jar_stoneware_a — a tall salt-glazed stoneware crock with two lugs, brown and grey — .4×.6×.4 — set:mg_jar — B
+- urn_stone_a — a garden or churchyard urn of grey stone with a lid, on a short foot — .6×1.0×.6 — set:urn, bowl — B
+- vase_clay_a — a tall earthen amphora, unpainted, chipped, clay-brown — .45×.9×.45 — set:tp_vase_2, tp_vase_3 — B
+- vase_clay_b — a round-bellied jar with a narrow neck and one handle, dark glaze run down it — .5×.65×.5 — set:tp_vase_2, tp_vase_3 — B
+- bottles_a — nine old glass bottles standing together, brown, green-black and clear with dust, corked — .5×.33×.35 — page 512 — set:ph_bottle — B
+- shelf_jars_a — a plain plank shelf-rack with five boards, crowded with jars, bottles, tins and boxes, dust over all — 1.6×2.1×.4 — set:fh_shelf, sc_cylinder_shelf no; laboratories, pantries, cellars — B
+- chest_iron_a — a flat iron strongbox, riveted straps, two padlocks — .9×.5×.5 — M: the lid
+- candles_a — a cluster of seven unlit candle stubs of different heights in one pool of old wax — .35×.2×.3 — page 512 — set:sc_candles
+- candlestick_brass_a — a tarnished brass chamberstick with a burnt-down candle — .16×.2×.14 — page 512
+- lamp_oil_a — a table oil lamp of 1890: glass font, brass burner, smoked chimney, unlit — .18×.48×.18 — page 512 — B
+- chandelier_iron_a — a wheel chandelier of black iron, twelve candle cups, on four chains to one ring; it hangs — 1.8×1.4×1.8 — halls
+- lantern_hanging_a — an iron hanging lantern with horn panes — .3×.6×.3 — page 512 — halls, passages, ships
+- rope_coil_a — a coil of tarred rope with a loose end — .6×.25×.6 — page 512
+- chains_a — two lengths of heavy rusted chain with manacles, hanging from one ring plate; its back flat to a wall — .5×1.5×.15 — dungeons
+- ladder_wood_a — a straight old wooden ladder of ash poles, twelve rungs — .5×3.6×.09 — cellars, barns, shafts
+- tools_a — spade, pick and mattock leaning together against a wall (flat behind) — .9×1.4×.35 — graves, mines, cellars

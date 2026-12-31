@@ -1,0 +1,147 @@
+set:cs_wall	land 0	arena 126	dungeon 0	providence 126
+set:nt_reed	land 0	arena 121	dungeon 0	arkham 61, dreamlands 38, rlyeh 22
+set:ms_rail	land 62	arena 48	dungeon 0	innsmouth 58, arkham 30, vermont 22
+set:gy_wall	land 8	arena 86	dungeon 0	providence 80, dunwich 8, arkham 6
+set:orn_slate	land 2	arena 77	dungeon 0	providence 77, vermont 2
+set:fh_floor	land 0	arena 58	dungeon 0	providence 48, kn_yan 6, dunwich 3, arkham 1
+set:swp_lantern	land 55	arena 0	dungeon 1	hub 9, dunwich 9, vermont 8, providence 7, arkham 5
+set:nt_menhir_c	land 11	arena 36	dungeon 0	arkham 31, dunwich 6, spheres 5, vermont 3, dreamlands 2
+set:nt_lily	land 3	arena 44	dungeon 0	dreamlands 21, arkham 21, rlyeh 5
+set:fh_wall	land 12	arena 34	dungeon 0	arkham 20, kn_yan 12, providence 8, hub 6
+set:lb_sheets	land 30	arena 0	dungeon 7	beyond 8, pale_lattice 7, piping_dark 5, hub 3, pnakotus 3
+set:gy_grave	land 29	arena 3	dungeon 4	hub 16, dunwich 10, arkham 7, providence 3
+set:ms_pole	land 24	arena 10	dungeon 0	innsmouth 13, dunwich 5, cloud_summit 4, pnakotus 4, rlyeh 3
+set:col_tree	land 8	arena 24	dungeon 0	arkham 31, vermont 1
+set:nt_menhir_d	land 16	arena 15	dungeon 0	arkham 19, dunwich 5, vermont 3, dreamlands 2, spheres 2
+set:ms_rail_post	land 15	arena 14	dungeon 0	innsmouth 14, dunwich 6, mountains 5, arkham 4
+set:fh_beam_lean	land 15	arena 13	dungeon 0	arkham 14, dunwich 7, vermont 3, hub 2, rlyeh 2
+set:nt_menhir_b	land 10	arena 15	dungeon 0	arkham 13, vermont 3, dunwich 3, spheres 3, dreamlands 2
+set:wk_egg	land 10	arena 15	dungeon 0	black_wood 15, kn_yan 5, yuggoth 3, dreamlands 2
+set:fh_wall_win	land 3	arena 20	dungeon 0	arkham 21, hub 2
+set:shn_fungi	land 19	arena 0	dungeon 2	dreamlands 19, providence 2
+set:fh_post	land 0	arena 21	dungeon 0	arkham 14, providence 7
+set:lb_ooze	land 13	arena 0	dungeon 7	rlyeh 8, dunwich 7, mountains 3, hub 1, innsmouth 1
+set:gy_pillar	land 2	arena 18	dungeon 0	providence 18, dunwich 2
+set:rh_boarded_window	land 3	arena 0	dungeon 16	arkham 16, dunwich 3
+set:wa_sen_embers	land 13	arena 0	dungeon 3	rlyeh 7, dunwich 4, arkham 2, mountains 2, dreamlands 1
+set:rh_shutter	land 0	arena 1	dungeon 14	providence 8, arkham 3, vermont 3, dunwich 1
+set:shovel_dirt	land 6	arena 7	dungeon 1	providence 8, vermont 2, dunwich 2, hub 1, pnakotus 1
+set:cs_temple_tower	land 1	arena 13	dungeon 0	yuggoth 6, providence 4, dreamlands 4
+set:kf_column	land 2	arena 0	dungeon 10	dreamlands 10, innsmouth 2
+set:lb_gnarled_tree	land 11	arena 0	dungeon 1	dreamlands 6, black_wood 5, providence 1
+set:cs_tower	land 0	arena 12	dungeon 0	providence 12
+set:hnd_grave	land 11	arena 0	dungeon 0	hub 3, providence 3, arkham 2, dunwich 1, vermont 1
+set:nt_log	land 4	arena 7	dungeon 0	arkham 4, vermont 3, providence 3, dunwich 1
+set:ms_pallet	land 6	arena 5	dungeon 0	innsmouth 6, dreamlands 2, dunwich 2, providence 1
+set:wk_mushroom_a	land 0	arena 11	dungeon 0	black_wood 11
+set:ms_shack	land 2	arena 8	dungeon 0	innsmouth 8, dunwich 1, arkham 1
+set:col_bearer	land 0	arena 10	dungeon 0	pnakotus 10
+set:sn_young	land 0	arena 10	dungeon 0	black_wood 10
+set:rv_oak	land 3	arena 6	dungeon 0	dunwich 6, rlyeh 2, dreamlands 1
+set:fh_wall_winl	land 2	arena 6	dungeon 0	providence 6, hub 1, arkham 1
+set:sw_chair	land 4	arena 0	dungeon 4	providence 5, pale_lattice 2, court_centre 1
+set:orn_rack	land 1	arena 6	dungeon 0	providence 6, arkham 1
+set:wk_keeper	land 0	arena 7	dungeon 0	arkham 7
+set:lb_retort	land 1	arena 0	dungeon 5	hub 4, providence 2
+set:ms_leanto	land 2	arena 4	dungeon 0	innsmouth 3, hub 1, providence 1, arkham 1
+set:ms_platform	land 1	arena 5	dungeon 0	innsmouth 5, arkham 1
+set:col_censer	land 0	arena 6	dungeon 0	pnakotus 6
+set:fh_beam_drop	land 2	arena 3	dungeon 0	arkham 2, dunwich 2, hub 1
+set:kf_pulley	land 3	arena 0	dungeon 2	dunwich 2, vermont 1, innsmouth 1, dreamlands 1
+set:lb_gold_chest	land 4	arena 0	dungeon 1	kn_yan 2, innsmouth 1, dreamlands 1, providence 1
+set:rh_door	land 2	arena 0	dungeon 3	hub 3, providence 1, arkham 1
+set:bm_book	land 4	arena 1	dungeon 0	arkham 2, dunwich 1, black_wood 1, spheres 1
+set:unn_sheeted	land 2	arena 0	dungeon 3	arkham 3, vermont 1, court_centre 1
+set:wk_tank	land 3	arena 1	dungeon 1	yuggoth 2, innsmouth 1, hub 1, providence 1
+set:rv_column	land 0	arena 5	dungeon 0	dunwich 5
+set:lb_iron_bed	land 3	arena 0	dungeon 1	hub 1, arkham 1, vermont 1, beyond 1
+set:lb_reagent	land 1	arena 0	dungeon 3	providence 3, hub 1
+set:lb_stand	land 1	arena 0	dungeon 3	hub 2, providence 2
+set:rn_flag	land 2	arena 2	dungeon 0	providence 4
+set:fh_hearth	land 1	arena 2	dungeon 1	vermont 2, arkham 1, providence 1
+set:ak_machine	land 3	arena 0	dungeon 1	mountains 1, yuggoth 1, court_centre 1, vermont 1
+set:orn_gallows	land 3	arena 1	dungeon 0	rlyeh 3, providence 1
+set:lb_music_rack	land 4	arena 0	dungeon 0	piping_dark 4
+set:cs_tower_corner	land 0	arena 4	dungeon 0	providence 4
+set:rn_torch	land 0	arena 4	dungeon 0	providence 4
+set:wk_pyramid	land 0	arena 4	dungeon 0	kn_yan 2, court_centre 2
+set:wk_mushroom_b	land 0	arena 4	dungeon 0	black_wood 4
+set:fh_wall_thin	land 1	arena 2	dungeon 0	arkham 2, hub 1
+set:al_still	land 2	arena 0	dungeon 1	hub 2, providence 1
+set:mun_boiler	land 2	arena 0	dungeon 1	hub 2, innsmouth 1
+set:lb_telescope	land 2	arena 0	dungeon 1	vermont 1, providence 1, innsmouth 1
+set:lb_buried_boxes	land 2	arena 0	dungeon 1	providence 2, innsmouth 1
+set:mun_coal	land 1	arena 0	dungeon 2	hub 2, innsmouth 1
+set:bm_cauldron	land 2	arena 1	dungeon 0	arkham 2, dreamlands 1
+set:out_feast	land 1	arena 0	dungeon 2	hub 2, vermont 1
+set:wk_generator	land 1	arena 2	dungeon 0	providence 2, vermont 1
+set:og_gramophone	land 2	arena 0	dungeon 1	vermont 2, yuggoth 1
+set:wreck	land 2	arena 1	dungeon 0	innsmouth 3
+set:cannon	land 2	arena 0	dungeon 1	innsmouth 2, providence 1
+set:wk_crypt	land 1	arena 2	dungeon 0	providence 3
+set:hut_sarc	land 2	arena 1	dungeon 0	providence 2, pnakotus 1
+set:wk_throne	land 1	arena 2	dungeon 0	dreamlands 1, yuggoth 1, court_centre 1
+set:cs_temple	land 1	arena 2	dungeon 0	dreamlands 2, providence 1
+set:lb_sculpt_stand	land 2	arena 0	dungeon 1	rlyeh 2, dreamlands 1
+set:cb_bell	land 2	arena 0	dungeon 1	rlyeh 1, cloud_summit 1, providence 1
+set:fh_stove	land 0	arena 2	dungeon 1	vermont 1, arkham 1, providence 1
+set:nt_canoe	land 0	arena 3	dungeon 0	innsmouth 2, rlyeh 1
+set:gy_flag	land 0	arena 3	dungeon 0	providence 3
+set:wk_coffin	land 0	arena 3	dungeon 0	providence 3
+set:hut_window	land 0	arena 3	dungeon 0	providence 3
+set:fh_pane	land 0	arena 3	dungeon 0	providence 3
+set:hut_lamp	land 0	arena 3	dungeon 0	providence 3
+set:col_pyramid	land 0	arena 3	dungeon 0	pnakotus 3
+set:wk_tree_spikes	land 0	arena 3	dungeon 0	black_wood 3
+set:wk_tree_spiral	land 0	arena 3	dungeon 0	black_wood 3
+set:wk_crystal	land 0	arena 3	dungeon 0	spheres 3
+set:lb_bottle_table	land 1	arena 0	dungeon 1	hub 1, providence 1
+set:lb_microscope	land 1	arena 0	dungeon 1	hub 1, providence 1
+set:lb_burner	land 1	arena 0	dungeon 1	hub 1, providence 1
+set:shn_carboys	land 1	arena 0	dungeon 1	providence 2
+set:sw_altar	land 1	arena 0	dungeon 1	providence 2
+set:sw_pulpit	land 1	arena 0	dungeon 1	providence 2
+set:sw_organ	land 1	arena 0	dungeon 1	providence 2
+set:bm_pyre	land 1	arena 1	dungeon 0	arkham 2
+set:unn_window	land 1	arena 0	dungeon 1	arkham 2
+set:col_stone	land 1	arena 1	dungeon 0	arkham 2
+set:wa_sen_pyre	land 1	arena 0	dungeon 1	dunwich 2
+set:unn_horned	land 1	arena 0	dungeon 1	dunwich 1, arkham 1
+set:hnd_stone	land 1	arena 0	dungeon 1	dunwich 1, arkham 1
+set:lb_pen	land 1	arena 0	dungeon 1	dunwich 2
+set:rh_stair	land 1	arena 0	dungeon 1	vermont 1, providence 1
+set:rv_rafters	land 1	arena 1	dungeon 0	vermont 1, dunwich 1
+set:ms_shed_a	land 1	arena 1	dungeon 0	vermont 1, innsmouth 1
+set:ms_shed_b	land 1	arena 1	dungeon 0	vermont 1, innsmouth 1
+set:rv_painting	land 1	arena 1	dungeon 0	providence 1, dunwich 1
+set:out_arch	land 1	arena 0	dungeon 1	dreamlands 1, hub 1
+set:lb_couch	land 1	arena 0	dungeon 1	rlyeh 1, dreamlands 1
+set:wk_pipe_ring	land 1	arena 1	dungeon 0	yuggoth 1, providence 1
+set:hnd_case	land 1	arena 0	dungeon 1	spheres 1, arkham 1
+set:fh_wall_door	land 0	arena 2	dungeon 0	arkham 1, providence 1
+set:fh_beam	land 0	arena 2	dungeon 0	arkham 2
+set:col_ridge	land 0	arena 2	dungeon 0	arkham 2
+set:wk_statue	land 0	arena 2	dungeon 0	dunwich 2
+set:gy_coffin	land 0	arena 2	dungeon 0	providence 2
+set:wk_cross	land 0	arena 2	dungeon 0	providence 2
+set:sw_pipe_huge	land 0	arena 2	dungeon 0	beyond 2
+set:sn_horn	land 0	arena 2	dungeon 0	black_wood 2
+set:wk_crystals	land 0	arena 2	dungeon 0	spheres 2
+set:fh_roof_c	land 0	arena 1	dungeon 0	arkham 1
+set:fh_bed	land 0	arena 1	dungeon 0	arkham 1
+set:wk_crater	land 0	arena 1	dungeon 0	arkham 1
+set:wk_meteor	land 0	arena 1	dungeon 0	arkham 1
+set:col_shaft	land 0	arena 1	dungeon 0	arkham 1
+set:rv_column_fallen	land 0	arena 1	dungeon 0	dunwich 1
+set:rv_pediment	land 0	arena 1	dungeon 0	dunwich 1
+set:rv_hair	land 0	arena 1	dungeon 0	dunwich 1
+set:wk_horse	land 0	arena 1	dungeon 0	dunwich 1
+set:wk_knight	land 0	arena 1	dungeon 0	dunwich 1
+set:rowboat_afloat	land 0	arena 1	dungeon 0	innsmouth 1
+set:mb_crag	land 0	arena 1	dungeon 0	innsmouth 1
+set:mb_inn	land 0	arena 1	dungeon 0	innsmouth 1
+set:mb_lifeline	land 0	arena 1	dungeon 0	innsmouth 1
+set:mb_cradle	land 0	arena 1	dungeon 0	innsmouth 1
+set:hut_wheel	land 0	arena 1	dungeon 0	providence 1
+set:col_sphinx	land 0	arena 1	dungeon 0	pnakotus 1
+set:sn_altar	land 0	arena 1	dungeon 0	black_wood 1

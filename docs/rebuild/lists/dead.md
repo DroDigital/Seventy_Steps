@@ -1,0 +1,33 @@
+# dead — graves, crosses, old standing stones, bones
+Stones thin and true to their century: New England's burying grounds of 1680 to 1850 (slate, sandstone, marble), nothing modern, no readable word.
+- grave_slate_skull_a — MADE (first.json): slate, winged death's head — .7×1.1×.09 — grave:round, set:gy_stone_4
+- grave_slate_urn_a — slate of about 1800, square shoulders, an urn under a willow in low relief — .65×1.15×.08 — grave:shoulder, set:gy_stone_7
+- grave_marble_round_a — a plain round-topped marble tablet, sugared by rain, leaning — .6×.95×.08 — grave:round, set:grave_round, gy_stone_1
+- grave_marble_peak_a — a small Gothic marble stone with a pointed head and a trefoil sunk in it — .55×1.05×.12 — grave:peak
+- grave_tablet_a — a low thick brownstone slab, its face scaled off in sheets — .75×.75×.14 — grave:tablet, set:grave_wide
+- grave_broken_a — a slate snapped across, its upper half lying against its foot — .8×.6×.7 — set:grave_broken
+- grave_table_a — a table tomb: a ledger slab on six turned legs of sandstone — 2.0×.8×.95 — new; churchyards, crypts
+- grave_box_a — a box tomb of brick and slate, one side fallen in, black within — 2.1×.9×1.0 — new; churchyards, crypts — M: the ledger slab
+- grave_obelisk_a — a family's small granite obelisk on a stepped base — .8×2.4×.8 — obelisk, set:statue_obelisk
+- cross_wood_a — a grave cross of two weathered planks, one nail — .75×1.3×.1 — cross, set:cross_wood — B
+- cross_stone_a — a plain Latin cross of grey stone, squat, on a rough socket stone — .7×1.4×.35 — cross, set:grave_cross
+- cross_celtic_a — an old ringed cross, its knotwork nearly gone — .7×1.7×.25 — new; the Hound's churchyard, old lands
+- fence_iron_a — one straight panel of wrought-iron churchyard railing: spear-headed bars, two rails, a post at its left end — 2.0×1.3×.1 — set:iron_fence, gy_rail
+- fence_iron_broken_a — the same, bent, bars missing — 2.0×1.2×.3 — set:iron_fence_broken
+- gate_iron_a — a pair of wrought-iron churchyard gates between two stone piers with plain caps — 3.2×2.6×.6 — new; churchyards — M: each leaf
+- menhir_granite_a — a rough grey standing stone, taller than a man, narrowing upward, lichened — 1.0×3.2×.7 — monolith:menhir, set:nt_menhir_a-d, st_*
+- menhir_granite_b — another: a broad leaning slab with a shoulder — 1.5×2.8×.6 — monolith:slab
+- trilith_a — two rough uprights and a lintel of grey stone, standing — 3.2×3.4×1.1 — set:trilith
+- altar_rock_a — the table-rock of a New England hill: one great flat-topped rough stone on three smaller, its top stained and hollowed — 2.4×1.1×1.6 — altar, set:altar_stone, sh_altar
+- monolith_black_a — a smooth tall slab of black stone, not quite square, edges sharp, one face covered in rows of shallow worn signs that are no alphabet — 1.0×4.6×.7 — monolith:slab — Yuggoth, beyond, the spheres
+- monolith_black_b — another, skewed: a prism whose top is not over its foot — 1.1×4.8×.9 — monolith:skew
+- monolith_rlyeh_a — a great carved monolith of greenish-black stone, bas-reliefs of fishes, eels and things like men nearly lost under ooze and shells — 1.4×5.2×1.2 — monolith — R'lyeh, Innsmouth ("Dagon": "Cyclopean monolith on whose surface I could now trace both inscriptions and crude sculptures")
+- monolith_pale_a — a slender slab of ash-pale stone, pierced by one round hole high up — .9×4.4×.45 — monolith — the Dreamlands, the pale lattice
+- obelisk_basalt_a — an obelisk of dark basalt, four faces of worn picture-bands — .9×4.4×.9 — obelisk, set:px_obelisk_s
+- obelisk_broken_a — its lower third standing, the rest in two pieces beside it — 2.8×1.6×1.6 — obelisk (broken)
+- bones_ribcage_a — the ribs and spine of some large beast, grey and weathered, lying on its side — 2.2×1.1×1.6 — set:bn_ribcage
+- bones_limb_a — three long bones and a shoulder blade, gnawed — 1.2×.25×.8 — set:bn_leg
+- bones_spine_a — a long run of great vertebrae, half collapsed — 2.6×.5×.7 — set:bn_spine
+- bones_skulls_a — a heap of old human skulls and loose bones as in an ossuary, brown with age — 1.2×.6×1.1 — set:bn_pile_skull, bn_skull_pyramid
+- skeleton_seated_a — a human skeleton in the rags of a coat, sitting against a wall (its back is flat to the wall), head fallen forward — .8×.95×1.0 — new; dungeons
+- skeleton_lying_a — another, lying on its face, one arm stretched out — .8×.3×1.9 — new; dungeons
