@@ -336,6 +336,16 @@ export const LIES = {
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 } as const;
 
+/** What it holds up off the ground (`Motion.upheld`: render/models/life/upheld.ts). */
+export const UPHELD = {
+  eases: 0.04, // of the height: how far over where it is stopped it begins to be borne up, and how far under that it is so altogether
+  hangs: 0.3, // how much a link that hangs straight down does of it, against one that stands out level
+  root: 3, // links from its root over which it comes to do its whole share: it is stiffest there
+  out: 0.6, // of its links, by how many of the first the way it stands out from its body is told
+  bows: [0.5, 0.2] as const, // how much one that hangs is swung out that way as it is raised, and by how much of its length it is by then
+  steepest: 0.9, // the sine of how steeply any of it may be made to stand
+} as const;
+
 /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
 export const DRAGS = {
   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie

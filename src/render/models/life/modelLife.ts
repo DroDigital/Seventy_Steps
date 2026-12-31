@@ -61,6 +61,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
 import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
 import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
+import { createUpheld } from './upheld';
 import { layWaves, wavesOf, type Wave } from './wave';
 import { wheelAt, wheelsFrom, type Wheel } from './wheel';
 import { shortOf } from './withdraw';
@@ -207,6 +208,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
+  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
@@ -569,6 +571,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike); // (in the skin as it lies now, its foot and all)
       bears?.(pose, stand);
       keepSwing(manner.softs, stand);
+      upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
     },
