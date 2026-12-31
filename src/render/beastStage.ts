@@ -134,7 +134,7 @@ const NONE = new THREE.Vector4();
 const NONES = Array.from({ length: slots }, () => NONE);
 const LIGHT = {
   uTime: 0, uRes: new THREE.Vector2(1, 1), uSnap: 0, uAffine: 0, uDisplace: 0, uMind: 0, uMarkCharacters: 0, uClipY: -1e9, uCamPos: camera.position,
-  uLightDir: new THREE.Vector3(), uLightColor: new THREE.Vector3(), uAmbient: new THREE.Vector3(), uGlowColor: new THREE.Vector3(), uFill: new THREE.Vector3(),
+  uLightDir: new THREE.Vector3(), uMoonRound: 1, uLightColor: new THREE.Vector3(), uAmbient: new THREE.Vector3(), uGlowColor: new THREE.Vector3(), uFill: new THREE.Vector3(),
   uLanternPos: new THREE.Vector3(), uLanternColor: new THREE.Vector3(), uLanternRange: 1, uLanternDecay: 0, uCharacterLight: 1, uEyeRange: new THREE.Vector2(1e5, 2e5),
   uLamps: lamps, uLampColors: lampColours, uLampWindows: NONES, uLampPlane: NONES, uLampSlot: Array.from({ length: slots }, () => -1), uLSAtlas: null,
   uSpriteWarm: 1, uFogNear: 1e5, uFogFar: 2e5, uFogAmount: 0, uFogColor: new THREE.Vector3(0.3, 0.22, 0.62), // (the fog's colour is what its edges take of the sky)

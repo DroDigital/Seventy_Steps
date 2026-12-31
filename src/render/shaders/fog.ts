@@ -16,10 +16,11 @@
 import { MIST_NOISE_GLSL } from '../mistNoise';
 import { FOG } from '../../data/playTuning';
 import { THRESHOLD } from '../../data/fogs';
-import { LIVING } from '../../data/mistLight';
+import { LAMP_SHAFT, LIVING } from '../../data/mistLight';
 import { WATER_MIST } from '../../data/waterTuning';
 import { SHAFT_GLSL } from './fogShaft';
 import { FOG_BANKS_GLSL } from './fogBanks';
+import { FOG_LAMPS_GLSL } from './fogLamps';
 import { FOG_LANTERN_GLSL } from './fogLantern';
 import { BLAST_GLSL } from './blast';
 import { LAMP_SLOTS, WINDOW_LIGHT_GLSL } from './common';
@@ -67,6 +68,7 @@ uniform vec4 uWakeInfo[${WAKE_SLOTS}]; // each: its breadth, how much it clears,
 ${WINDOW_LIGHT_GLSL}
 uniform vec4 uLampAim[${LAMP_SLOTS}]; // where each light throws its glow (round 80): a unit direction, and how sharply it holds to it (0: all round)
 ${FOG_LANTERN_GLSL}
+${FOG_LAMPS_GLSL}
 ${BLAST_GLSL}
 
 ${MIST_NOISE_GLSL}
@@ -225,6 +227,7 @@ vec3 fogTint(vec3 dir, float moon) {
   float d = 1.0 + g * g - 2.0 * g * mu;
   float phase = (1.0 - g * g) * inversesqrt(d) / d;
   float scatter = mix(pow(max(0.0, mu), 8.0), (phase - 0.25) * 0.16, moon);
+  scatter /= 1.0 + 1.8 * max(0.0, scatter); // (2026-12-31: under a low moon one looks down the peak of it along the whole horizon, and the mist there burned out into flat plates of colour)
   vec3 rim = mix(uFogColor, vec3(0.72, 0.82, 1.0), 0.38);
   return uFogColor * mix(1.0, 0.68 + 0.76 * side * side, uFogAir.z)
        + rim * (0.78 * uFogAir.z * scatter);
@@ -304,7 +307,10 @@ vec4 fogAlong(vec3 view, float jitter) {
   for (int i = 0; i < ${LAMP_SLOTS}; i++) {
     vec4 l = uLamps[i];
     float faint = uLampAim[i].w < 0.0 ? -uLampAim[i].w : 1.0; // (a ship's lanterns, many and close together, light her and hardly the mist)
-    if (l.w > 0.0) halo += faint * glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, max(uLampAim[i], vec4(-1.0, -1.0, -1.0, 0.0)), uLampPlane[i]);
+    if (l.w <= 0.0) continue;
+    vec3 glow = faint * glowAlong(uCamPos, dir, len, l.xyz, uLampColors[i] * uFogGlow, l.w, k, max(uLampAim[i], vec4(-1.0, -1.0, -1.0, 0.0)), uLampPlane[i]);
+    if (uLampSlot[i] > -0.5 && dot(glow, vec3(0.333)) > ${LAMP_SHAFT.least.toFixed(4)}) glow *= lampShaft(i, uCamPos, dir, len, l, k, jitter); // (2026-12-31: a figure before a street lamp cuts its glow)
+    halo += glow;
   }
   // These halos are added after scene tone mapping. Ease their sum toward one limit
   // so a bank of candles keeps its colour without washing out the stone behind it.

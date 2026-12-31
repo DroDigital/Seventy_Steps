@@ -9,6 +9,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { dungeonJob } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { DUNGEON_LOOKS } from '../src/data/dungeonLooks';
 import { BARROWS } from '../src/data/dungeonShells';
 import { worldLayout } from '../src/world/placements';
 import type { CollisionWorld } from '../src/world/colliders';
@@ -271,7 +272,10 @@ describe('what reports a light', () => {
     finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
     const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
     const lamps = spots.filter((s) => s.kind === 'lamp'); // (2026-12-23: a room's own lanterns and candles, that lit nothing before: tests/roomLamps.test.ts)
-    expect(torches + fires + lamps.length, id).toBe(spots.length);
+    const panes = spots.filter((s) => s.kind === 'moon'); // (2026-12-31: the moon at a house's windows, render/roomWindows.ts: no flame, and no comfort)
+    expect(panes.every((s) => !!s.pour), id).toBe(true);
+    expect(panes.length > 0, id).toBe(!!DUNGEON_LOOKS[id]?.windows || id === 'starry_wisdom'); // (the church has its own: lore/roomsStarryWisdom.ts)
+    expect(torches + fires + lamps.length + panes.length, id).toBe(spots.length);
     expect(lamps.filter((s) => s.mendsSanity !== false).length, id).toBe(BARROWS[id]?.lamp ? 1 : 0); // (but the lantern beside a barrow's way in, which hangs in the open: render/hillWorks.ts)
     total += torches;
     let dressed: LightSpot[] = [];

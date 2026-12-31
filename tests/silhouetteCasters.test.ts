@@ -11,6 +11,7 @@ import { createLanternShadow } from '../src/render/lanternShadow';
 import { LAMP_CASTER, LANTERN_CASTER } from '../src/render/casterScene';
 import { CASTER, createMoonShadow } from '../src/render/moonShadow';
 import { FOLIAGE_CASTER } from '../src/render/foliageShadow';
+import { LAND_CASTER } from '../src/render/landCaster';
 import { createSilhouetteCasters, castSilhouettes } from '../src/render/silhouetteCasters';
 import { spriteBatch } from '../src/render/sprites/batch';
 import { worldUniforms } from '../src/render/worldMaterial';
@@ -158,9 +159,9 @@ describe('the silhouette casters', () => {
     const from = { x: 0, z: 0 };
     casters.begin({ x: 0, z: 1 });
     casters.put(1, 0, 90, 0, 40, 0, 0, 1, from); // a horror 40 m tall, 90 m off
-    casters.put(1, 1, 52, 0, 2, 0, 0, 1, from); // a man 52 m off (his shadow could reach in: 48 + 5)
-    casters.put(1, 2, 60, 0, 2, 0, 0, 1, from); // and 60 m off
-    casters.put(1, 3, 260, 0, 40, 0, 0, 1, from); // and a horror 260 m off
+    casters.put(1, 1, 58, 0, 2, 0, 0, 1, from); // a man 58 m off (his shadow could reach in: 48 + 12, under the lowest moon)
+    casters.put(1, 2, 66, 0, 2, 0, 0, 1, from); // and 66 m off
+    casters.put(1, 3, 420, 0, 40, 0, 0, 1, from); // and a horror 420 m off
     expect(info().slice(0, 4)).toEqual([1, 1, 0, 0]);
   });
 });
@@ -195,7 +196,7 @@ describe('a body that comes and goes among them (2026-12-27: the investigator\'s
 describe('the shadow passes', () => {
   /** A renderer that remembers what each draw was drawn into and from which light: the map's own target must be bound for the foes as for the solids, and given back after. */
   const fake = () => {
-    const log: { what: 'solids' | 'foes' | 'leaves'; target: unknown; light: number[]; back: number }[] = [];
+    const log: { what: 'solids' | 'land' | 'foes' | 'leaves'; target: unknown; light: number[]; back: number }[] = [];
     let bound: unknown = null;
     const lightNow = (): number[] => ((castSilhouettes.scene.children[1] as THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uCastLight.value as THREE.Vector4).toArray();
     const backNow = (): number => (castSilhouettes.scene.children[1] as THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uCastBack.value as number;
@@ -204,7 +205,7 @@ describe('the shadow passes', () => {
       getRenderTarget: () => bound,
       setRenderTarget: (target: unknown) => void (bound = target),
       clear: () => undefined,
-      render: (scene: THREE.Scene, camera?: THREE.Camera) => void log.push({ what: scene === castSilhouettes.scene ? 'foes' : camera?.layers.mask === 1 << FOLIAGE_CASTER ? 'leaves' : 'solids', target: bound, light: lightNow(), back: backNow() }),
+      render: (scene: THREE.Scene, camera?: THREE.Camera) => void log.push({ what: scene === castSilhouettes.scene ? 'foes' : camera?.layers.mask === 1 << FOLIAGE_CASTER ? 'leaves' : camera?.layers.mask === 1 << LAND_CASTER ? 'land' : 'solids', target: bound, light: lightNow(), back: backNow() }),
     } as unknown as THREE.WebGLRenderer;
     return { renderer, log, calls: (): string[] => log.map((l) => l.what), bound: (): unknown => bound };
   };
@@ -234,9 +235,9 @@ describe('the shadow passes', () => {
     moon.enabled = true;
     worldUniforms.uLightDir.value.set(0.3, 0.8, 0.2).normalize();
     moon.render(renderer, new THREE.Scene());
-    expect(calls()).toEqual(['solids', 'leaves', 'foes', 'solids', 'leaves', 'foes']); // (round 113: then the far map's solids, and since 2026-12-27 the foes there too; round 125: the leaves after each map's solids, cut out and blown)
+    expect(calls()).toEqual(['solids', 'land', 'leaves', 'foes', 'solids', 'land', 'leaves', 'foes']); // (2026-12-31: the ground itself after what stands on it; round 113: then the far map's solids, and since 2026-12-27 the foes there too; round 125: the leaves after each map's solids, cut out and blown)
     intoTheMap(log.filter((l) => l.what !== 'leaves'));
-    expect(log.filter((l) => l.what === 'leaves').map((l) => l.target)).toEqual(log.filter((l) => l.what === 'solids').map((l) => l.target)); // into the same maps
+    for (const what of ['leaves', 'land']) expect(log.filter((l) => l.what === what).map((l) => l.target)).toEqual(log.filter((l) => l.what === 'solids').map((l) => l.target)); // into the same maps
     const to = worldUniforms.uLightDir.value.clone().normalize();
     const foes = log.find((l) => l.what === 'foes')!;
     expect(foes.light.map((n) => +n.toFixed(5))).toEqual([to.x, to.y, to.z, 0].map((n) => +n.toFixed(5))); // toward the moon, not a place

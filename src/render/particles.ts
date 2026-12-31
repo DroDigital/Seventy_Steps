@@ -84,6 +84,7 @@ uniform float uFogNear;
 uniform float uFogFar;
 uniform vec3 uAmbient;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 attribute vec4 aColor; // rgb, alpha
 attribute float aGlow; // 1 self-lit, 0 lit, -1 lit and a creature's own
 attribute vec4 aShape; // shape, rotation, length (sizes), thickness
@@ -141,7 +142,7 @@ void main() {
   vUv = uv;
   vColor = aColor;
   vShape = vec3(aShape.x, aShape.w, len);
-  vLight = aGlow > 0.5 ? vec3(1.0) : uAmbient + (uLightColor + uLanternColor * lanternAt(uLanternPos - wp)) * 0.8;
+  vLight = aGlow > 0.5 ? vec3(1.0) : uAmbient + (uLightColor * uMoonRound + uLanternColor * lanternAt(uLanternPos - wp)) * 0.8;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   vDepth = -vp.z;
 }

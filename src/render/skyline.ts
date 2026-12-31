@@ -97,7 +97,7 @@ function silhouetteMaterial(tone: THREE.Vector3, region: string, alpha: { value:
       uWink: shared.wink, uNerves: shared.nerves, uHurried: worldUniforms.uHurried,
       uDome: { value: new THREE.Vector3(0, DOME.across, DOME.up) }, // its strength (set each frame), how far it spreads across and up
       uLamp: { value: new THREE.Vector4() }, uLampCol: { value: new THREE.Vector3(...(lamp?.colour ?? [1, 1, 1])) }, uLampBox: { value: new THREE.Vector2(...BEAM.box).multiplyScalar(lamp?.size ?? 1) }, uPer: { value: new THREE.Vector2(1, 1) },
-      uLightDir: worldUniforms.uLightDir, uLightColor: worldUniforms.uLightColor, uAmbient: worldUniforms.uAmbient, uMoonRef: { value: night.moon },
+      uLightDir: worldUniforms.uLightDir, uLightColor: worldUniforms.uLightColor, uMoonRound: worldUniforms.uMoonRound, uAmbient: worldUniforms.uAmbient, uMoonRef: { value: night.moon },
       uFogFar: worldUniforms.uFogFar, uFogAmount: worldUniforms.uFogAmount, // the world's fog: as it closes in, the far land recedes into the air (2026-11-25)
       uSize: { value: new THREE.Vector2(def.width, def.height) }, uHandoff: { value: new THREE.Vector2(...(def.kind === 'town' ? FAR.handoff : [0, 0])) }, uBand: { value: new THREE.Vector2(...(def.kind === 'peak' ? [2, 3] : [0.3, 0.85])) }, uWallFoot: { value: def.kind === 'peak' ? 0.7 : -1 },
       uAir: { value: new THREE.Vector4((FOGS[region]?.haze ?? 0.0035) * FAR.air, FAR.ground, FAR.groundRise, 0) },

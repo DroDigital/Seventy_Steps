@@ -89,7 +89,7 @@ export const FAR = {
   knee: 0.55,
   hue: 0.45, // and how much of the moon's own hue it takes
   crest: 0.22, // how much of the sky's light the crest's last pixel catches (the cut-out's hard edge, softened by what lies behind it)
-  rim: 1.3, // the moon's rim along a crest it stands behind
+  rim: 0.6, // the moon's rim along a crest it stands behind (2026-12-31: it was 1.3, for a moon that stood high over it and never behind)
   snow: [0.45, 1.45], // moonlit snow: its light as a share of the night sky's (the middle of its horizon and zenith), in the moon's shadow and full in it
   windowAir: 0.3, // the share of the far air a lit window is greyed by (the stone about it takes all of it): the glow of a far city's windows is what is seen of it (asked: "I liked the glow of the city")
   mistShare: 0.08, // the bank at a far shape's foot rises this share of its height too

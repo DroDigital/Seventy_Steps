@@ -44,6 +44,7 @@ export const SURGE_FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -77,7 +78,7 @@ void main() {
   float through = pow(clamp(dot(-v, normalize(uLightDir)) * 0.5 + 0.5, 0.0, 1.0), 2.0);
   vec3 tint = mix(${`vec3(${SURGE.deep.map(f).join(', ')})`}, ${`vec3(${SURGE.thin.map(f).join(', ')})`}, thin);
   float lit = 0.5 + 0.5 * dot(n, normalize(uLightDir));
-  vec3 body = tint * (uAmbient * 1.6 + uLightColor * (0.25 + 0.7 * lit + 0.6 * through * thin) + ${f(SURGE.glow)});
+  vec3 body = tint * (uAmbient * 1.6 + uLightColor * uMoonRound * (0.25 + 0.7 * lit + 0.6 * through * thin) + ${f(SURGE.glow)});
 
   float foam = smoothstep(0.62, 0.95, h + (lace - 0.4) * 0.5); // the crest breaks
   foam = max(foam, smoothstep(0.45, 0.75, lace) * (0.12 + 0.4 * h * h)); // the streaks drawn up its face

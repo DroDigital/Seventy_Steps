@@ -9,12 +9,14 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LAND_CAST } from '../data/moonlight';
 import { SHADOW } from '../data/tuning';
 import { DEPTH_ONLY, LANTERN_CASTER } from './casterScene';
 import { box } from './meshKit';
 import { moonFrame } from './moonFrame';
 import { castSilhouettes } from './silhouetteCasters';
 import { castFoliage } from './foliageShadow';
+import { castLand } from './landCaster';
 import { blankMoonMap, comparisonMap, worldUniforms } from './worldMaterial';
 
 /** The layer a body that casts a shadow is on (the camera sees layer 0, which it keeps). */
@@ -137,6 +139,7 @@ export function createMoonShadow(): MoonShadow {
       u.uShadowMap.value = depthTexture;
       renderer.render(scene, camera);
       scene.overrideMaterial = material;
+      castLand(renderer, scene, camera, toMoon, LAND_CAST.near); // (2026-12-31: a hill's own shadow)
       castFoliage(renderer, scene, camera); // (round 125: the leaves, cut out and blown as they are drawn)
       castSilhouettes.draw(renderer, camera, { x: toMoon.x, y: toMoon.y, z: toMoon.z, point: false }); // (round 94: the foes' own shapes, across the moon)
       far(renderer, scene, toMoon, focus, !wasOn);
@@ -181,6 +184,7 @@ function createFarShadow(): (renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     scene.overrideMaterial = material;
+    castLand(renderer, scene, camera, toMoon, LAND_CAST.far);
     castFoliage(renderer, scene, camera);
     castSilhouettes.draw(renderer, camera, { x: toMoon.x, y: toMoon.y, z: toMoon.z, point: false });
     u.uShadowFarMap.value = depthTexture;

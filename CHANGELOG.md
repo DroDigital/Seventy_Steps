@@ -5,6 +5,13 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **A night lit by the moon.** The moon used to stand so high that you never saw it, and the land lay in an even grey. It hangs low now, over the roofs and the ridges, and everything it touches throws a long shadow: houses, trees, stones, you, and the hills themselves. Look toward it and the land stands black against the shining mist; turn round and it is lit. A new night opens with it over the Quad.
+- **Dark places are dark.** An alley, a porch or a wood sees less of the sky than an open square, and is darker for it, and so is the mist that lies there.
+- **Clouds cross the moon.** Their shadows drift over the fields and through the mist.
+- **Shadows with a true edge.** Sharp at the foot of what throws them, soft where they fall far off.
+- **Moonlight through the windows.** The houses you go into have windows now, whole, broken, shuttered or boarded up. The moon comes in at them, lies across the floor and the furniture in the shape of the panes, and stands in the dusty air. Whatever crosses the beam is lit by it. Clouds dim it, a storm shuts it out, and lightning throws the whole window across the room.
+- **Fires light their rooms.** Under a roof, torches, lamps and braziers reach farther, and what they do not reach is left to your lantern.
+- **Shadows in the fog.** Whoever steps in front of a street lamp or a brazier throws a wedge of dark through its glow.
 - **The houses have real doors.** The crude dark squares on them are gone. A door has sunken panels behind a moulding, or boards hung on iron straps, with a turned knob or a latch, a keyhole, and here and there a brass knocker; its town's colours show, and in Dunwich and Innsmouth the paint is going. Porches stand on proper posts, and the churches have studded oak doors on wrought hinges, in a case of stone. The lit doors have them too, with the sign chalked across the panels and the light coming through the keyhole.
 - **Six shots, and make them count.** The revolver's cylinder is all the lead you carry at first. The Sexton's Cartridge Belt and Johansen's Cartridge Pouch each make room for six more, eighteen with both. Silver is never more than six. What is loaded counts toward what you carry.
 - **Take what fits.** A box of cartridges gives you as many rounds as you have room for and keeps the rest until you come back. A trader sells you only the rounds you can carry, and asks only for those.

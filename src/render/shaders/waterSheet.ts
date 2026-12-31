@@ -40,6 +40,7 @@ export const SHEET_FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -107,7 +108,7 @@ void main() {
   // What it is of itself: its tint by what falls on it, darker as it deepens, and a slow light turning in it where it has one.
   float slope = 0.5 + 0.5 * dot(n, normalize(uLightDir));
   float veil = vnoise(p * 0.23 - uDrift * uTime) * 0.65 + vnoise(p * 0.61 + vec2(uTime * 0.17, -uTime * 0.11)) * 0.35;
-  vec3 body = vTint * (uAmbient * 1.5 + uLightColor * (0.15 + 0.75 * slope) * mix(0.3, 1.0, uOpen) + 0.05) * mix(1.25, 0.6, smoothstep(0.0, 0.9, depth));
+  vec3 body = vTint * (uAmbient * 1.5 + uLightColor * uMoonRound * (0.15 + 0.75 * slope) * mix(0.3, 1.0, uOpen) + 0.05) * mix(1.25, 0.6, smoothstep(0.0, 0.9, depth));
   body += vTint * uGlow * smoothstep(0.32, 0.8, veil) * (0.55 + 0.45 * smoothstep(0.0, 0.5, depth));
 
   // Its foam: a fringe where it frets at its bank, and the lines a current draws out along itself.

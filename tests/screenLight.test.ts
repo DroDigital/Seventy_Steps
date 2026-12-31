@@ -18,8 +18,10 @@ describe('the picture\'s finer light (round 113)', () => {
   it('shades the world at a thing\'s foot from every light it has, and neither a flame nor, but for a share, a body', () => {
     const src = REACHED_FRAG.replace(/\s+/g, ' ');
     expect(src).toContain('mark > 1.5 || mark < 0.5 ? 0 : mark > 1.1 ? 3 : mark < 0.9 ? 2 : 1'); // (a flame and the Colour, a leaf, a body, a surface)
-    expect(src).toContain(`if (kind == 2) { gl_FragColor.b = ${GROUNDING.body.toFixed(4)} * lit; return; }`);
-    for (const light of ['lost += moon * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true)', 'across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true)']) expect(src).toContain(light);
+    const body = src.slice(src.indexOf('if (kind == 2) {'), src.indexOf('return; }', src.indexOf('if (kind == 2) {')));
+    expect(body).toContain(`gl_FragColor.rb = vec2(1.0 - (1.0 - left) * (sky + beam) / (sky + beam + others + 1e-4), ${GROUNDING.body.toFixed(4)} * lit);`); // (2026-12-31: a body is darker for the alley or the cloud's shadow it stands in, and by no more than the share of its light that the moon and the sky give)
+    expect(body).not.toContain('across('); // (and by nothing that stands about it: that is its own shader's)
+    for (const light of ['lost += moon * cloud.x * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true)', 'across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true)']) expect(src).toContain(light);
     expect(src).toContain('across(off, kind, to / d, min(uReached.y, d - 0.3), begin, false)'); // (the lantern's own carrier throws none from it)
     for (const share of [LIGHTING.contact.strength, LIGHTING.ao.strength, LIGHTING.ao.direct, GROUNDING.body]) {
       expect(share).toBeGreaterThan(0);

@@ -15,6 +15,7 @@ import { LAMP_SLOTS } from './shaders/world';
 /** The aim of a light: xyz a unit direction, w how sharply it holds to it (0: all round; under 0: all round, and so little of it). */
 export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): THREE.Vector4 {
   if (s.key) return out.set(0, 0, 0, s.key.edge > 0 ? -1e-6 : -BEAM.key); // (a beam is seen in the air as the shafts laid for it, lightShafts.ts, and not as a ball about where it comes in)
+  if (s.pour) return out.set(0, 0, 0, -1e-6); // (nor is the moon through a window: its light in the air is paneShafts.ts's)
   if (s.kind === 'window' && s.glass) {
     const [nx, nz] = [s.x - s.glass.x, s.z - s.glass.z];
     const n = Math.hypot(nx, nz);
@@ -41,7 +42,7 @@ export function createLampAim(post: PostPass, outdoors: (s: LightSpot) => boolea
       const lights = LAMP_SLOTS - LIGHT_VIEW.flashes; // (the farthest slots are a flash's for its moment: worldLights.ts, flashLights.ts)
       for (; n < lights && n < seen.length; n++) { // (a stage's great lights hold to theirs under a roof too)
         const s = seen[n].s;
-        if (s.key || (on && outdoors(s))) aimOf(s, aims[n]);
+        if (s.key || s.pour || (on && outdoors(s))) aimOf(s, aims[n]);
         else aims[n].set(0, 0, 0, 0);
       }
       for (let i = n; i < kept; i++) aims[i].set(0, 0, 0, 0);

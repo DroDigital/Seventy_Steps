@@ -113,7 +113,7 @@ vec3 lampGlints(vec3 p, vec3 v, vec3 n, vec3 face, float lantern, float spread, 
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
-    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
+    float reached = uLampWindows[i].w == 0.0 || uLampWindows[i].w < -1.5 ? paneLight(i, p) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
     float gleam = reached * glitter(v, n, to / max(d, 0.001), spread + wide / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
     if (gleam > 0.002 && uLampSlot[i] > -0.5) gleam *= lampShadowOf(int(uLampSlot[i] + 0.5), p, face); // (looked up only where there is a gleam to lose)
     glint += uLampColors[i] * gleam * windowLight(i, p);
@@ -157,7 +157,7 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
 
   cold = mix(body, mirror, fres) * (1.0 - min(1.0, 1.7 * max(max(moon.r, moon.g), moon.b) / ${f(WATER_LIGHT.most[0])})) + moon; // (what throws the moon back shows the moon, and not the sky as well)
   warm = lamp * scatter * (1.0 - fres) + heldGlitter(glint * ${f(WATER_LIGHT.lamp)}, ${f(WATER_LIGHT.most[1])});
-  cold = mix(cold, (uAmbient * 1.6 + uLightColor * 0.45) * foamTint, foam);
+  cold = mix(cold, (uAmbient * 1.6 + uLightColor * uMoonRound * 0.45) * foamTint, foam);
   warm = mix(warm, lamp * 0.55 * foamTint, foam);
   cold /= 1.0 + ${f(WATER_LIGHT.flash[1])} * max(0.0, uAmbient.g - ${f(WATER_LIGHT.flash[0])});
 }

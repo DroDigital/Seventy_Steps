@@ -19,9 +19,11 @@ import type { DungeonKit } from '../data/kits';
 import { DUNGEON, type LightKind } from '../data/tuning';
 import { floorRange, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import type { Dressed } from './dungeonDressing';
+import { roomLook } from './dungeonLook';
 import { dressGroups, type Spot } from './hallLore';
 import { emptyOut, type HallOut } from './hallWalls';
 import { hangLamp } from './hangLamp';
+import { roomWindows } from './roomWindows';
 import type { Lamp } from './lampForms';
 import type { Move } from './motion';
 import { ROOM_OWN } from './lore/index';
@@ -65,7 +67,7 @@ export interface RoomBegun { ledger: RoomLedger; laid: readonly THREE.BufferGeom
 export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[], lost?: THREE.BufferGeometry[]): RoomBegun {
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
   const ledger = new RoomLedger(r);
-  if (!fn && !DUNGEON_GREEBLES[d.def.id]) return { ledger, laid: [], done: () => [] };
+  if (!fn && !DUNGEON_GREEBLES[d.def.id] && !roomLook(d, r).windows) return { ledger, laid: [], done: () => [] };
   const out = emptyOut();
   const lit: Dressed[] = [];
   const lamps: LightSpot[] = [];
@@ -80,8 +82,12 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
     hang: (l, p, m, turn = 0, more) => hangLamp(out, lamps, l, p, m, { x: o.x, y: floor, z: o.z, yaw: Math.atan2(ahead.x - o.x, ahead.z - o.z) + turn }, more),
   };
   fn?.(x);
-  const laid = Object.values(out).flat().filter((g) => !isWash(g));
-  ledger.add(laid);
+  const all = (): THREE.BufferGeometry[] => Object.values(out).flat().filter((g) => !isWash(g));
+  const own = all();
+  ledger.add(own);
+  roomWindows(x); // (2026-12-31: a house's outer walls have windows, where its own builder left them bare)
+  const laid = all();
+  ledger.add(laid.filter((g) => !own.includes(g)));
   const done = (): Dressed[] => {
     greeble(x, !!fn); // (2026-12-14: what lies at its walls' feet and grows there, by its dungeon's tale)
     const passages = roomPassages(d, r); // (2026-12-15: nothing it lays stands in a doorway's or a window's way; render/doorClear.ts)

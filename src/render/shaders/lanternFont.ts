@@ -123,7 +123,7 @@ void main() {
     warmIn += here;
     selfIn += comes * step6;
   }
-  vec3 cold = uAmbient * uHemi.y * 0.8 + uLightColor * 0.12;
+  vec3 cold = uAmbient * uHemi.y * 0.8 + uLightColor * uMoonRound * 0.12;
   vec3 near = uLanternColor * 0.10 / (1.0 + uLanternDecay * uHigh * uHigh);
   vec3 self = uOil.rgb * uOil.rgb * 0.35 + uOil.rgb * 0.65;
   float leak = mix(${f(F.leak[0])}, ${f(F.leak[1])}, smoothstep(${f(F.leaks[0])}, ${f(F.leaks[1])}, pixel));
@@ -168,7 +168,7 @@ void main() {
   lampShades(vWorld, wn);
   lampLightGloss(vWorld, wn, wn, wn, 1.0, eye, 200.0, streak);
   float moon = pow(max(dot(back, uLightDir), 0.0), 160.0) + 0.15 * pow(max(dot(back, uLightDir), 0.0), 18.0);
-  coldCol += aboutIt(back, 0.15) * mirrors * 1.6 + uLightColor * moon * ${f(G.moon)};
+  coldCol += aboutIt(back, 0.15) * mirrors * 1.6 + uLightColor * uMoonRound * moon * ${f(G.moon)};
   float dims = 1.0 - 0.78 * smoothstep(0.25, 0.9, aslant); // (aslant, less of what is in it finds its way out through the glass, but for the thread of light along its very edge)
   coldCol *= dims;
   warmCol = warmCol * dims + streak * ${f(G.moon)} + self * uFire * 0.22 * smoothstep(0.82, 0.99, aslant) * wets;

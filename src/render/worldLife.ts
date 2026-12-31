@@ -10,6 +10,7 @@ import type * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { madnessOf } from '../systems/sanity';
 import { seaChopNow } from '../systems/seaChop';
+import { openPlace } from '../world/gloom';
 import { seesOut } from '../world/openings';
 import type { GameAudio } from './audio/gameAudio';
 import { createArenaAir } from './arenaAir';
@@ -153,7 +154,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
       beacons.update(camera, time, !seen);
       poiFx.update(camera, time, !seen);
-      night.update(time, enclosed, gloom);
+      night.update(time, enclosed, gloom, enclosed ? 'land' : openPlace(camera.position.x, camera.position.z));
       LIGHT_NERVES.madness = madnessOf(g.mind.sanity); // the flames waver harder in a failing mind's world
       weather.update(camera, time, !seen, !outside);
       chimneys.update(camera, time, !seen);

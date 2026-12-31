@@ -16,6 +16,7 @@ import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
 import { ROOF_MAP } from './roofMap';
+import { SKY_MAP } from './skyMap';
 import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
@@ -32,6 +33,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uWaterMap: WATER_MAP.window,
     tRoofMap: { value: ROOF_MAP.texture }, // what is under a roof, whose mist is its own (render/roofMap.ts; 2026-12-30)
     uRoofMap: ROOF_MAP.window,
+    ...SKY_MAP, // how much of the sky each place sees, and the clouds' shadows (render/skyMap.ts; 2026-12-31)
     uCrypt: { value: new THREE.Vector4(0, 1, 0, 0) }, // that mist, as uFog and uFogAir are the open air's: none until a frame sets it (volumetricFog.ts)
     uCryptColor: { value: new THREE.Vector4() },
     uCryptFloor: { value: new THREE.Vector2(1, 1) },
@@ -60,6 +62,11 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLamps: w.uLamps,
     uLampColors: w.uLampColors,
     uLampPlane: w.uLampPlane,
+    uLampSlot: w.uLampSlot, // 2026-12-31: which of the lamps' shadow maps is each one's, and those: their glow in the mist is cut by them (shaders/fogLamps.ts)
+    uLSAtlas: w.uLSAtlas,
+    uLSAt: w.uLSAt,
+    uLSInfo: w.uLSInfo,
+    uLSBias: w.uLSBias,
     uLampAim: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // where each of those lights throws its glow in the mist (render/lampAim.ts; round 80)
     uShadowMap: w.uShadowMap, // the moon's depth map, which the mist is lit by as the surfaces are (moonShadow.ts fills them; render/moonShafts.ts; round 80)
     uShadowMat: w.uShadowMat,
@@ -149,7 +156,7 @@ export function createPostPass(source: THREE.Texture, depth: THREE.Texture | nul
   const palette = buildRealmPalette(LOOKS.hub);
   const uniforms = createUniforms(source, depth, paletteTexture(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, OWN_RIM: LANTERN_TRUE.rim.toFixed(3), OWN_FROM: LANTERN_TRUE.from.toFixed(2), OWN_STEPS: LANTERN_TRUE.steps.toFixed(1), OWN_GRAIN: LANTERN_TRUE.grain.toFixed(1), KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, OWN_RIM: LANTERN_TRUE.rim.toFixed(3), OWN_FROM: LANTERN_TRUE.from.toFixed(2), OWN_STEPS: LANTERN_TRUE.steps.toFixed(1), OWN_GRAIN: LANTERN_TRUE.grain.toFixed(1), KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, SHAFT_LOOKS: SHAFT.looks, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

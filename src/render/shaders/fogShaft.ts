@@ -2,10 +2,15 @@
  * that hides the scene catches the moonlight. Both shadow cascades are shared with the surfaces. */
 import { MOON_MAPS } from './moonMaps';
 import { FORMATION } from '../../data/fogBanks';
+import { SHAFT } from '../../data/mistLight';
+import { SKY_REACH } from '../../data/moonlight';
 import { FOG } from '../../data/playTuning';
+import { SKY_KEEPS_GLSL, SKY_MAP_GLSL } from './skyMap';
 
 export const SHAFT_GLSL = /* glsl */ `
 ${MOON_MAPS}
+${SKY_MAP_GLSL}
+${SKY_KEEPS_GLSL}
 uniform vec4 uShaft; // gain, average exposure, reach, the brightest channel of the realm's mist at full (fog.ts mistScale)
 
 float moonReaches(vec3 p) {
@@ -53,10 +58,15 @@ vec4 shaftAlong(vec3 dir, float len, float jitter, out float full) {
       float keep = exp(-s * stepLen);
       vec3 litMist = mix(tint, uCryptColor.rgb, under) * body * (1.0 + silver * uFogAir.z * (1.0 - under) * 0.45); // (2026-12-30: a room's mist has no moon in it, and its own dark)
       litMist += mix(uFogColor, uCryptColor.rgb, under) * vec3(0.10, 0.52, 0.60) * filament;
+      float clear = under < 1.0 ? moonThrough(p) : 1.0; // (2026-12-31: the clouds' shadows drift through the mist as they do over the land, and an alley's mist is as dark as the alley)
+      if (under < 1.0) litMist *= mix(skyKeeps(skySeen(p), ${SKY_REACH.least[1].toFixed(3)}), 1.0, under);
       if (shafts && t < uShaft.z) {
         float gain = uShaft.x * (1.0 - under) * (1.0 - smoothstep(uShaft.z * 0.8, uShaft.z, t));
-        litMist *= max(0.08, 1.0 + gain * (moonReaches(p) - uShaft.y));
-      }
+        float reaches = 0.0; // (asked in several places of every step, 2026-12-31: under a low moon the edges of the shadows lie along the sight, and one look a step drew them as a comb)
+        int looks = gain <= 0.001 ? 0 : through * (1.0 - keep) > ${SHAFT.thin.toFixed(3)} ? SHAFT_LOOKS : 1; // (none in a room's own mist, and one where a step holds too little for a comb to show)
+        for (int k = 0; k < looks; k++) reaches += moonReaches(uCamPos + dir * (edge + stepLen * (float(k) + jitter) / float(looks)));
+        if (looks > 0) litMist *= max(0.08, 1.0 + gain * (reaches / float(looks) * mix(0.5, 1.0, clear) - uShaft.y));
+      } else litMist *= mix(cloudKeeps(clear).y, 1.0, under);
       light += through * (1.0 - keep) * litMist;
       full += through * (1.0 - keep) * mix(openFull, roomFull, under);
       through *= keep;
@@ -80,7 +90,7 @@ vec4 shaftAlong(vec3 dir, float len, float jitter, out float full) {
       float s = formations(p, t, vec2(0.0), 0.0, body) * formationSky(dir, t) * overLand(roof.x, p.y - roof.y);
       if (s > 1e-4) {
         float keep = exp(-s * stepLen);
-        light += through * (1.0 - keep) * tint * body;
+        light += through * (1.0 - keep) * tint * body * cloudKeeps(moonThrough(p)).y;
         full += through * (1.0 - keep) * openFull;
         through *= keep;
       }

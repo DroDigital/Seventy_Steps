@@ -23,6 +23,7 @@ import { createMirrorView, type MirrorView } from './mirrorView';
 import { createMoments } from './moments';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
+import { createSkyMap } from './skyMap';
 import { createPassage, type Passage } from './passage';
 import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
@@ -125,6 +126,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const canvasSize = new THREE.Vector2(RENDER.width, RENDER.height);
   let dpr = 1;
   const shadow = createMoonShadow();
+  const skyMap = createSkyMap(hdr);
   const lantern = createLanternShadow();
   const lamps = createLampShadows();
   const apart = createCasterMotion();
@@ -146,6 +148,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       shadow.enabled = !!shadowAt && moon !== null;
       shadow.share = moon ?? 1;
       shadow.render(renderer, scene);
+      skyMap.render(renderer, scene, shadow.focus, shadow.enabled ? shadow.share : 0); // (2026-12-31: how much of the sky each place sees, and the clouds' shadows)
       lantern.enabled = !!shadowAt;
       const casters = castersIn(scene);
       lantern.render(renderer, casters, camera, shadowAt ?? shadow.focus);
@@ -192,7 +195,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
-  const passes = [lamps.scene, ...grounding.scenes, post.scene, ...passage.scenes, present.scene];
+  const passes = [lamps.scene, ...skyMap.scenes, ...grounding.scenes, post.scene, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));

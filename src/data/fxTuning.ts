@@ -147,7 +147,7 @@ export const CASTER_MOTION = {
 export const SHADOW = {
   size: 1536, // texels a side: with `range`, a texel is 4.4 cm (round 54: it was 1024 and 6.6 cm, which a house's foot and a trunk's are within)
   range: 34, // half the width of ground the map covers about the investigator (the shadows fade out toward its edge)
-  depth: 160, // how far the map looks along the moon's rays, about the investigator
+  depth: 300, // how far the map looks along the moon's rays, about the investigator (2026-12-31: it was 160, under a high moon; at eleven degrees a hill 25 m high shades the ground 130 m from it)
   strength: 0.94, // the share of the moon's light a shadow takes away (the rest is the sky's, and what the land gives back)
   bias: 0.035, // metres a surface is held from its own shadow, more where it turns from the moon (round 54: 0.07, which left a hand's breadth of lit ground, a gap, under a wall's foot)
   offset: 0.06, // metres a point is pushed off its surface along the normal before it is looked up (round 54: 0.12)
@@ -546,7 +546,7 @@ export const CAST = {
   turn: 0.3, // how far across the light (the cosine of the angle to the camera's right) the cut-out is turned about
   merge: 0.97, // over that turn the picture's cut rises to this opacity at the middle of it, where a texel is kept only if the picture and its mirror both have it: the shadow narrows to the shape they share and widens again as the picture or its mirror returns, and never swaps one for the other at once
   reach: 48, // metres from the investigator at which a foe casts none: the corners of the moon's map (34 m about it, a square) are 48 m off; but see `longest`
-  longest: 2.6, // the longest a shadow is, in the heights of the sheet that casts it (the lowest moon of the night, 21 degrees, 1 / tan): added to `reach`, so that no shadow that could reach the map is dropped with its body
+  longest: 5.2, // the longest a shadow is, in the heights of the sheet that casts it (the lowest moon of the night, 11 degrees, 1 / tan: data/moonlight.ts): added to `reach`, so that no shadow that could reach the map is dropped with its body
   least: 0.4, // the least opacity of a picture that casts: a shimmer in the air (an invisible stalker) casts none
   keep: 0.05, // the share of a picture left, below which it casts none (a creature dying)
   loom: { base: 0.15, size: 0.4, from: 3, to: 12, deep: 0.28, wide: 0.5 }, // how much larger its shadow is than the body: every foe's by `base`; by `size` more for a body 3 to 12 metres tall; by `deep` more for a horror in the last phase of its fight; and `wide` the share of that it is broader by
