@@ -16,7 +16,7 @@ export const CREDITS: readonly CreditBlock[] = [
   { heading: 'A GAME BY', lines: ['Digital Dro Studios'], title: true },
   { heading: 'DESIGNED, WRITTEN AND DIRECTED BY', lines: ['Alessandro A. Foddis', '© 2026 Alessandro A. Foddis (DigitalDro) · All rights reserved'] },
   { heading: 'AFTER THE STORIES OF', lines: ['H. P. Lovecraft', 'and the tales he revised and wrote with Zealia Bishop, Hazel Heald, Sonia Greene, Harry Houdini, E. Hoffmann Price, Kenneth Sterling, and the authors of "The Challenge from Beyond"'] },
-  { heading: 'RECORDED SOUNDS', lines: ['from Freesound, dedicated to the public domain (CC0 1.0), cut and treated for the game:', 'Craig Smith (craigsmith)', 'Breviceps', 'EvaMusik', 'fonografico', 'corkob', 'Lsoundaccount', 'TheKingOfGeeks360', 'waterboy920'] },
+  { heading: 'RECORDED SOUNDS', lines: ['from Freesound, dedicated to the public domain (CC0 1.0), cut and treated for the game:', 'Craig Smith (craigsmith)', 'Breviceps', 'EvaMusik', 'fonografico', 'corkob', 'Lsoundaccount', 'TheKingOfGeeks360', 'waterboy920', 'xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum · topklang'] },
   {
     heading: 'MODELS, FLAMES AND SURFACES',
     lines: [
@@ -36,7 +36,7 @@ export const CREDITS: readonly CreditBlock[] = [
     quiet: true,
     lines: [
       'the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4 and its Voice Design)',
-      'many of the sounds of the creatures, and most of those of the dungeons and of the horrors\' halls, were made with ElevenLabs (its sound effects)',
+      'many of the sounds of the creatures, most of those of the dungeons and of the horrors\' halls, and most of the smaller sounds, were made with ElevenLabs (its sound effects)',
       'the fifteen tracks of the realms and the forty-eight boss themes were made with Suno',
       'the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude',
       'the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards',

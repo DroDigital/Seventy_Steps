@@ -8,6 +8,7 @@
 import { SHAFT } from '../data/mistLight';
 import type { Weather } from '../systems/weather';
 import type { PostPass } from './postPass';
+import { night } from './realmLook';
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const smooth = (a: number, b: number, x: number): number => {
@@ -29,7 +30,7 @@ export function shaftStrength(i: { moonY: number; veil: number; mist: number }):
 }
 
 export interface MoonShafts {
-  /** Each drawn frame: `moonY` the moon's height, `mist` the mist's density, `on` whether the open air is where the camera is (not under a roof, not the arena). */
+  /** Each drawn frame: `moonY` the moon's height, `mist` the mist's density, `on` whether the open air is to be seen from where the camera is (not the arena, nor deep in a dungeon: world/openings.ts). */
   update(time: number, moonY: number, mist: number, weather: Weather | undefined, on: boolean): void;
 }
 
@@ -39,7 +40,7 @@ export function createMoonShafts(post: PostPass): MoonShafts {
     update(time, moonY, mist, weather, on) {
       const dt = last < 0 ? 1 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const want = on ? shaftStrength({ moonY, veil: moonVeil(weather), mist }) : 0;
+      const want = on ? shaftStrength({ moonY, veil: moonVeil(weather), mist }) / (1 + SHAFT.thrown * (night.thrown - 1)) : 0;
       eased += (want - eased) * Math.min(1, dt / SHAFT.ease);
       post.uniforms.uShaft.value.x = eased < 0.003 ? 0 : eased; // (none at all: the march is not run)
     },

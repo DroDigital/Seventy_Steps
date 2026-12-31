@@ -33,6 +33,7 @@ export interface Life extends V3 {
   high: boolean; // sitting up on something (a cat on a wall)
   waiting?: boolean; // not yet carried onto its prop as drawn (render/fauna.ts, render/perches.ts): neither lives nor is drawn
   pass?: number; // crossing the sky (a flock passing over): seconds it takes, and then it is gone for good
+  homeless?: boolean; // what it sat on is broken (systems/breakables.ts): once gone it does not come back
   rng: Rng;
 }
 
@@ -139,7 +140,7 @@ export function live(l: Life, dt: number, time: number, me: V3, pace: number): b
   const habit = l.def.habit;
   if (habit === 'flit' || habit === 'orbit' || habit === 'drift') return wander(l, time, dt), false;
   if (l.mode === 'gone') {
-    if ((l.wait -= dt) <= 0 && Math.hypot(me.x - l.nest.x, me.z - l.nest.z) > FAUNA.backBeyond) {
+    if (!l.homeless && (l.wait -= dt) <= 0 && Math.hypot(me.x - l.nest.x, me.z - l.nest.z) > FAUNA.backBeyond) {
       Object.assign(l, { x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, mode: 'rest', t: 0, wait: between(l.rng, [2, 6]), to: null, seen: 0 });
     }
     return false;

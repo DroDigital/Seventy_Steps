@@ -36,7 +36,7 @@ export function farAirShare(dist: number, h: number, haze: number, fogFar: numbe
 export const FAR_UNIFORMS = /* glsl */ `
 uniform vec3 uZenith; uniform vec3 uMoonColor; uniform vec3 uMoonDir; uniform float uHaze; uniform vec3 uFogColor; // the sky's own (sky.ts)
 uniform vec4 uHour; uniform vec3 uHourGlow; uniform vec3 uHourDawn; uniform float uFlash; uniform float uOver;
-uniform vec3 uLightColor; uniform vec3 uAmbient; // the moon's light on the land, and the night's ambient (worldMaterial.ts)
+uniform vec3 uLightColor; uniform float uMoonRound; uniform vec3 uAmbient; // the moon's light on the land, and the night's ambient (worldMaterial.ts)
 uniform vec3 uMoonRef; // the moon's light this hour in this realm, before the weather and the dark take any (realmLook.ts)
 uniform vec2 uSize; // the silhouette in metres, across and up
 uniform vec4 uAir; // the far air per metre, how much thicker at its foot, metres that thins over, the closed sky's share now
@@ -90,7 +90,7 @@ float airShare(float h, float layer) {
 }
 // a far town gives way, column by column, to the real one the world draws nearer than the far plane
 float handoff() { return uHandoff.y > 0.0 ? smoothstep(uHandoff.x, uHandoff.y, vDist) : 1.0; }
-float moonNow() { return clamp(luma(uLightColor) / max(luma(uMoonRef), 1e-4), 0.0, 2.5); }
+float moonNow() { return clamp(luma(uLightColor) * uMoonRound / max(luma(uMoonRef), 1e-4), 0.0, 2.5); }
 
 vec4 farOutline() {
   vec2 m = vPos * uSize; // metres across and up the silhouette
@@ -130,7 +130,7 @@ vec4 farOutline() {
   float lit = max(dot(n, L), 0.0) * moonK;
   vec3 col = uColor * tone * (${F(FAR.shade, 2)} + ${F(FAR.lit, 2)} * lit * mix(vec3(1.0), hue, ${F(FAR.hue, 2)}));
   float behind = max(-L.z, 0.0); // the moon stands behind it
-  if (uLook.w > 0.0) col += uLightColor * uLook.w * 0.25 * behind * behind * smoothstep(0.1, 0.4, fbmAA(m / vec2(3.0, 18.0), pxM / 3.0) + 0.2) * (wall ? 1.0 : 0.6); // wet stone glints
+  if (uLook.w > 0.0) col += uLightColor * uMoonRound * uLook.w * 0.25 * behind * behind * smoothstep(0.1, 0.4, fbmAA(m / vec2(3.0, 18.0), pxM / 3.0) + 0.2) * (wall ? 1.0 : 0.6); // wet stone glints
   vec3 air = airAt(normalize(vView));
   float roof = luma(air) * ${F(FAR.under, 2)}; // it stands darker than the sky behind it (a soft knee, so its light and shade keep their order)
   float knee = roof * ${F(FAR.knee, 2)};
@@ -144,7 +144,7 @@ vec4 farOutline() {
   }
   float crest = exp(-below * 1.1);
   col = mix(col, air, crest * ${F(FAR.crest, 2)}); // its crest's last pixel takes the sky behind it
-  col += uLightColor * moonK * crest * ${F(FAR.rim, 2)} * pow(behind, 1.5) * smoothstep(-0.2, 0.3, L.y); // and the moon behind it rims it
+  col += uLightColor * uMoonRound * moonK * crest * ${F(FAR.rim, 2)} * pow(behind, 1.5) * smoothstep(-0.2, 0.3, L.y); // and the moon behind it rims it
   float k = airShare(vPos.y * uSize.y, vShape.w);
   col = mix(col, air, k);
   if (uLit > 0.0 && wall) { // its windows, as they were (round 32, 80): a cell of the mass lit by chance, most in its lower half; round 117: only on its walls, so no cap, roof or tree is lit
@@ -188,7 +188,7 @@ vec4 farVeil() {
   float band = exp(-v * v * 1.6);
   float wisp = vn2(vec2((m.x - drift) / (thick * 3.0), v * 0.8 + uWink * 0.01)) * 0.65 + vn2(vec2((m.x - drift * 1.4) / (thick * 1.1), v * 2.0 + 5.0)) * 0.35;
   float a = smoothstep(0.45, 0.85, wisp * band + band * 0.25) * ends * uMist.z * uAlpha;
-  vec3 c = mix(uHorizon, uZenith, 0.35) * 0.72 + uLightColor * moonK * (0.03 + 0.08 * smoothstep(-0.5, 1.0, v));
+  vec3 c = mix(uHorizon, uZenith, 0.35) * 0.72 + uLightColor * uMoonRound * moonK * (0.03 + 0.08 * smoothstep(-0.5, 1.0, v));
   c = mix(c, air, airShare(mid, 0.0) * 0.8);
   return vec4(c * a, a);
 }

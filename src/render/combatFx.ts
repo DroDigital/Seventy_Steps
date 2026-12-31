@@ -8,7 +8,9 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { STEPS } from '../data/bodyTuning';
 import type { Game } from '../systems/components';
+import { hostId } from '../systems/seats';
 import { groundAt } from '../world/groundKind';
+import { bleedsNow } from './blood';
 import { tumblePuffs } from './footPuffs';
 import { hasBody } from './fromBody';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -59,7 +61,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     const wound = woundPoint(g, e.target, e.attacker, 0.3);
     if (!wound) return;
     const { at, dx, dz } = wound;
-    if (e.outcome !== 'dodged' && e.damage > 0) {
+    if (e.outcome !== 'dodged' && e.damage > 0 && !bleedsNow(g, e.target)) { // (what bleeds: blood.ts)
       const flesh = e.target === g.player.id ? BLOOD : ICHOR;
       spray(at, dx, dz, e.outcome === 'riposte' || e.outcome === 'kill' ? 22 : 10, flesh, 2.2);
     }
@@ -69,7 +71,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
   g.events.on('Shot', ({ shooter, from, to }) => {
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const len = Math.hypot(dx, dz) || 1;
-    if (shooter === g.player.id) smoke = { dx: dx / len, dz: dz / len, tail: true };
+    if (shooter === hostId(g)) smoke = { dx: dx / len, dz: dz / len, tail: true };
     else for (let i = 0; i < 5; i++) fx.spawn({ x: from.x + (dx / len) * 0.6, y: from.y, z: from.z + (dz / len) * 0.6, vy: rand(0.2, 0.7), vx: rand(-0.3, 0.3), vz: rand(-0.3, 0.3), life: rand(0.5, 1), size: 0.12, grow: 3, color: DUST, alpha: 0.5, drag: 2 }); // a creature's, out ahead of it
   });
   const puff = (m: V3, { dx, dz }: { dx: number; dz: number }): void => {

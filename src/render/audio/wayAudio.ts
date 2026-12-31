@@ -4,7 +4,7 @@
  * what is heard under it. Rate-limited, so a wave of twelve rings is a sweep and not twelve sounds. Render only.
  */
 
-import { ATTACK_MIX, burst, gather, TIMBRE } from '../../data/attackSounds';
+import { ATTACK_MIX, wayBursts, wayGathers } from '../../data/attackSounds';
 import type { SampleSetId } from '../../data/samples';
 import type { Game } from '../../systems/components';
 import { motifOf } from '../wayFx';
@@ -20,13 +20,13 @@ export function createWayAudio(g: Game, play: GameAudio['recipe'], recorded: (se
     if (mute || g.frame - warned < GAP) return;
     warned = g.frame;
     const motif = motifOf(look);
-    play(`way:warn:${motif}`, gather(TIMBRE[motif], Math.min(0.9, frames / 60)), { at, gain: ATTACK_MIX.landed * 0.55, range: RANGE });
+    play(`way:warn:${motif}`, wayGathers(motif, frames / 60), { at, gain: ATTACK_MIX.landed * 0.55, range: RANGE });
   });
   g.events.on('WardLanded', ({ at, radius, look, mute, hush }) => {
     if (mute || hush || g.frame - landed < GAP) return;
     landed = g.frame;
     const motif = motifOf(look);
-    play(`way:burst:${motif}`, burst(TIMBRE[motif], Math.min(1, radius / 4)), { at, gain: ATTACK_MIX.burst * 0.8, range: RANGE + 20 });
+    play(`way:burst:${motif}`, wayBursts(motif, radius), { at, gain: ATTACK_MIX.burst * 0.8, range: RANGE + 20 });
   });
   g.events.on('WayOmen', ({ sound, pitch }) => void (sound && recorded(sound as SampleSetId, null, { gain: 0.85, pitch })));
 }

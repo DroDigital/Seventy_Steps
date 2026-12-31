@@ -28,6 +28,7 @@ import { besideOf, reaches, sharesAt } from '../world/regionBlend';
 import { landChunk, regionOfChunk } from '../world/worldMap';
 import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { LAND_CASTER } from './landCaster';
 import { localStone } from './localStone';
 import { groundFace, laidFace, strandFace } from './groundFaces';
 import type { TextureKind } from './textures';
@@ -77,6 +78,16 @@ export function laidMaterial(g: Laid): THREE.ShaderMaterial {
   let m = materials.get(key);
   if (!m) materials.set(key, (m = createWorldMaterial({ texture, texture2: over, texture3: patch, texture4, texture5, patchFade: fade, laid: { bomb: ORGANIC.has(over), patches: g.patches }, vertexColors: true, vary: g.vary ?? 0.9, bomb: ORGANIC.has(texture), snow: true, shore: true })));
   return m;
+}
+
+/**
+ * One face that lies as the land's do: every number a point of a chunk has, with nothing in them. What asks for a ground's program ahead of the land
+ * wears this (render/worldScene.ts): three.js makes one program for points that have a normal and another for those that have none.
+ */
+export function landFace(): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3], ['aSplat', 1], ['aEdge', 1]] as const) geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3 * size), size));
+  return geo.setIndex([0, 1, 2]);
 }
 
 const roadOf = (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
@@ -247,7 +258,9 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
     geo.setAttribute('aEdge', new THREE.BufferAttribute(aEdge, 1));
     geo.setIndex(index);
     geo.computeBoundingSphere();
-    done(new THREE.Mesh(geo, material()));
+    const mesh = new THREE.Mesh(geo, material());
+    mesh.layers.enable(LAND_CASTER); // (2026-12-31: a hill stands before the moon)
+    done(mesh);
   };
   // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
   const face = (r: RegionDef): TextureKind => groundFace(r.id, r.biome.texture);

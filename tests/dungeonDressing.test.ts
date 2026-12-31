@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { dressing } from '../src/render/dungeonDressing';
 import { KITS, kitOf } from '../src/data/kits';
+import { SANITY } from '../src/data/tuning';
 import { worldLayout } from '../src/world/placements';
 
 const dress = (d: ReturnType<typeof worldLayout>['dungeons'][number]) => dressing(d.layout, () => [0.8, 0.8, 0.8], { x: 0, z: 0 }, []);
@@ -27,8 +28,8 @@ describe('the dressing of the dungeons (round 30)', () => {
     expect(pieces).toBeGreaterThan(100);
   });
 
-  it('braziers are fires, one flame to each (the pixel flame of worldLights: no cone of their own, round 87), and only where the kit keeps flames; a hearth and a lamp burn in any room, and mend no mind there', () => {
-    let [fires, lamps] = [0, 0];
+  it('braziers are fires, one flame to each (the pixel flame of worldLights: no cone of their own, round 87), and only where the kit keeps flames; a hearth and a lamp burn in any room, and mend no mind there; the rest is the moon at a window', () => {
+    let [fires, lamps, windows] = [0, 0, 0];
     for (const d of worldLayout().dungeons) {
       for (const p of dress(d)) {
         if (!p.light) continue;
@@ -36,6 +37,12 @@ describe('the dressing of the dungeons (round 30)', () => {
         if (p.light.kind === 'lamp') { // (2026-12-23: a room's lanterns and its candles, tests/roomLamps.test.ts: they burn whatever the kit's torches do, and mend no mind)
           lamps++;
           expect(p.light.mendsSanity).toBe(false);
+          continue;
+        }
+        if (p.light.kind === 'moon') { // (2026-12-31: a house's windows, tests/roomWindows.test.ts: no flame at all, and they mend no mind)
+          windows++;
+          expect(p.light.pour).toBeDefined();
+          expect(SANITY.mend.light.moon).toBe(0);
           continue;
         }
         fires++;
@@ -46,5 +53,6 @@ describe('the dressing of the dungeons (round 30)', () => {
     }
     expect(fires).toBeGreaterThan(0);
     expect(lamps).toBeGreaterThan(30);
+    expect(windows).toBeGreaterThan(20);
   }, 60_000);
 });

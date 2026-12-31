@@ -9,6 +9,8 @@ import { setLocale, t } from '../src/core/i18n';
 import { LANTERN_SHADOW } from '../src/data/fxTuning';
 import { isKeepsake, keepKey, keepName, KEEPSAKE_IDS, KEEPSAKES, type KeepsakeId } from '../src/data/keepsakes';
 import { LANGS } from '../src/data/lang';
+import { LANTERN_POOL } from '../src/data/lanternLook';
+import { LANTERN_OIL_IDS, LANTERN_OILS } from '../src/data/lanternOils';
 import { POIS, poiKey } from '../src/data/pois';
 import { RELIC_IDS, RELIC_SLOTS } from '../src/data/relics';
 import { GUN, LANTERN, OIL, POI, STAMINA } from '../src/data/tuning';
@@ -57,10 +59,11 @@ describe('the keepsakes: what is written', () => {
     }
   });
 
-  it('the widest lantern is still within the reach its shadows are drawn to', () => {
+  it('the widest lantern, whatever burns in it, is still within the reach its shadows are drawn to', () => {
     const most = KEEPSAKE_IDS.reduce((n, id) => n * ((KEEPSAKES[id] as { lantern?: number }).lantern ?? 1), 1);
     expect(most).toBeGreaterThan(1);
-    expect(LANTERN.range * most).toBeLessThanOrEqual(LANTERN.range + LANTERN_SHADOW.reach);
+    const widest = Math.max(LANTERN.range, ...LANTERN_OIL_IDS.map((id) => LANTERN_OILS[id].reach * LANTERN_POOL.past));
+    expect(widest * most).toBeLessThanOrEqual(LANTERN.range + LANTERN_SHADOW.reach);
   });
 });
 
@@ -94,7 +97,7 @@ describe('the keepsakes: where they lie', () => {
     expect(grantKeepsake(g, id), 'held already').toBe(false);
     expect(roundsCarry(g)).toBe(GUN.carry + 6);
     g.player.rounds = 0;
-    expect(giveRounds(g, GUN.carry + 6)).toBe(true);
+    expect(giveRounds(g, 9)).toBe(6);
     const loaded = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
     expect(keepsakes(loaded)).toEqual([id]);
     expect(loaded.player.rounds, 'the rounds a keepsake makes room for are not cut on a load').toBe(GUN.carry + 6);
@@ -146,7 +149,7 @@ describe('the keepsakes: what they change', () => {
     const g = holding('sextonBelt', 'alertPouch', 'flaskCase', 'cylinderSling');
     expect(roundsCarry(g)).toBe(GUN.carry + 12);
     expect(oilCarry(g)).toBe(OIL.carry + 4);
-    expect(carried(g, 'rounds')!.most).toBe(GUN.carry + 12);
+    expect(carried(g, 'rounds')!.most).toBe(18); // (2026-12-31, asked: "up to 18 with the 2 keepsakes")
     expect(carried(g, 'oil')!.most).toBe(OIL.carry + 4);
     g.player.echoes = WARES.oil.price * 20;
     g.player.oil = OIL.carry;

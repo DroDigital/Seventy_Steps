@@ -18,18 +18,18 @@ export function takeErrand(g: Game, id: string): boolean {
   const e = ERRANDS[id];
   if (!e || !g.overworld || hasErrand(g, id)) return false;
   g.overworld.read.add(errandName(id));
-  g.events.emit('Notice', { text: t('n.errand', { name: story(e.name).toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.errand', { name: story(e.name) }), mark: 'hand' });
   g.events.emit('Found', { kind: 'errand', id, from: poiDef(e.poi)?.name });
   return true;
 }
 
-/** Whoever is waiting for `id`: the person a quest under way brings it back to (null: nobody has asked for it, or they have it). */
+/** Whoever is waiting for `id`: the person a quest under way brings it back to (null: they have it, or nobody has asked for it, though the chain may have named their door). */
 export function wantedBy(g: Pick<Game, 'overworld'>, id: string): string | null {
   for (const [quest, stage] of g.overworld?.quests ?? []) {
     const stages = QUESTS[quest]?.stages ?? [];
     const k = stages.findIndex((s) => s.goal.kind === 'fetch' && s.goal.thing === id);
     const back = stages[k + 1]?.goal;
-    if (k >= 0 && stage >= 0 && stage <= k + 1 && back?.kind === 'talk') return back.npc;
+    if (k >= 0 && stage > 0 && stage <= k + 1 && back?.kind === 'talk') return back.npc; // (a quest's first stage is the asking itself)
   }
   return null;
 }

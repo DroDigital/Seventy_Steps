@@ -34,7 +34,7 @@ export interface FogFragOptions {
   solid?: number;
   lit?: boolean;
 }
-export const fogFrag = ({ height = 'clamp((vWorld.y - uFoot) / uHeight, 0.0, 1.0)', far = '1.0', solid = 0, lit = false }: FogFragOptions = {}): string => `${lit ? 'uniform vec3 uAmbient, uLightColor;' : ''}
+export const fogFrag = ({ height = 'clamp((vWorld.y - uFoot) / uHeight, 0.0, 1.0)', far = '1.0', solid = 0, lit = false }: FogFragOptions = {}): string => `${lit ? 'uniform vec3 uAmbient, uLightColor; uniform float uMoonRound;' : ''}
 uniform vec3 uBase, uTop, uSpark, uGlow; uniform vec3 uCentre; uniform vec4 uPart;
 uniform float uTime, uVis, uDensity, uSpeed, uMode, uShimmer, uShare, uFoot, uHeight, uHeld, uGlyph;
 varying vec3 vWorld; varying vec2 vUv;
@@ -63,7 +63,7 @@ void main() {
     col += uSpark * s * 0.9; a = max(a, s * 0.7 * uVis * foot);
   }
   if (uGlyph > 0.0) col += uGlow * pow(n, 5.0) * 1.6 * (0.6 + 0.4 * sin(uTime * 1.3));
-  ${lit ? 'col *= clamp(uAmbient * 1.6 + uLightColor * 0.55, 0.36, 1.0);' : ''}
+  ${lit ? 'col *= clamp(uAmbient * 1.6 + uLightColor * uMoonRound * 0.55, 0.36, 1.0);' : ''}
   float shown = a * (${far});
   ${solid > 0 ? `if (shown < ${solid.toFixed(3)}) discard;` : ''}
   gl_FragColor = vec4(col, shown);

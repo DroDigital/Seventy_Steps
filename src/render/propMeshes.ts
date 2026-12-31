@@ -39,6 +39,8 @@ import { pavingOf } from './floors/lay';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { courtPlaysFor } from './courtPlays';
 import { seatsItself } from './models/modelSeated';
+import { breakablesOf } from '../world/breakables';
+import { markThings } from './breaks/drawnThings';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
@@ -74,6 +76,7 @@ const OPTIONS: Record<PropMat, WorldMaterialOptions> = {
   wood: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, patternOffset: PATTERN_SHIFT.wood },
   bark: { texture: 'bark', seed: 6, uvScale: [4 / 3, 4 / 3], vertexColors: true, vary: 0.4, sway: true }, // 2026-12-22: what grows, or did (render/textureBark.ts: a repeat of it is a metre and a half); the wood above is sawn, and bends in no wind
   trim: { texture: 'wood', seed: WOOD_SEED, vertexColors: true, vary: 0.4, proud: 0.009 }, // (a casing stands as little as a centimetre out of its wall)
+  door: { texture: 'joinery', seed: 1, vertexColors: true, vary: 0.25 }, // 2026-12-31: a house's door, laid at its true size where it is made (render/houseDoor.ts)
   dressing: { texture: 'hewn', seed: 6, vertexColors: true, vary: 0.6, proud: 0.024 }, // 2026-12-12: dressed stone a few centimetres proud of a wall (a quoin 4.5, one course on another 2.5), drawn nearer than it is as the trim is
   leaf: { texture: 'grass', seed: 9, vertexColors: true, vary: 0.4, sway: true },
   foliage: { texture: 'grass', foliage: true, vertexColors: true, vary: 0.3, sway: true }, // round 125: what grows, cut out of the leaf atlas (render/textureFoliage.ts)
@@ -132,7 +135,7 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 }
 
 /** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
-const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'door', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
 /** What is clear: it stops some of a light, and has a dark of its own under its foot (render/glassGround.ts). */
 const CLEAR: ReadonlySet<Mat> = new Set(['glassware', 'liquid']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
@@ -140,14 +143,14 @@ const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'g
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
 const MOSSY: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'brick', 'clapboard', 'wood', 'bark', 'rock', 'slab', 'cobble']);
 const FOOT_DAMP = [0.8, 0.98, 0.7] as const;
-/** Keep window frames and panes in front at depth ties. Snapped props also need a slope adjustment. */
-const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing']);
+/** Keep window frames, panes and a door in its case in front at depth ties. Snapped props also need a slope adjustment. */
+const RELIEF: ReadonlySet<Mat> = new Set(['trim', 'pane', 'dressing', 'door']);
 const LAID_PROUD = 0.03; // metres the joints of paving may be sunk: less than it stands out of the ground, which would show through them (render/displaceField.ts)
 export const propMaterial = (m: Mat, wall = false, move = false, laid = false): THREE.ShaderMaterial => {
   const cache = move ? movingMaterials : laid ? laidMaterials : wall ? wallMaterials : materials;
   let mat = cache.get(m);
   if (!mat) {
-    mat = createWorldMaterial({ ...optionsOf(m), nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD }), ...(move && { sway: false, move: true }) });
+    mat = createWorldMaterial({ ...optionsOf(m), nearFade: !wall && !laid, vertexSnap: !wall && !laid, ...(laid && { proud: LAID_PROUD, stones: true }), ...(move && { sway: false, move: true }) });
     cache.set(m, mat);
     if (RELIEF.has(m) || laid) Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: wall ? 0 : -1, polygonOffsetUnits: -4 });
   }
@@ -192,6 +195,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the shadows of the moon and of every flame
   const own = new Map<THREE.BufferGeometry, number>(); // and which of them, and of what moves, a flame burns within (render/casterScene.ts)
   const feet: THREE.BufferGeometry[] = []; // the dark under what is clear
+  const breaks = new Map(breakablesOf(props, region.id).map((b) => [b.prop!, b.key])); // 2026-12-28: what can be broken (docs/IMPACT.md §5)...
+  const thingOf = new Map<THREE.BufferGeometry, string>(); // ...and whose each piece of it is, that its faces are found again in what they are merged in
   let spent = 0;
   for (const p of props) {
     if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
@@ -206,8 +211,10 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     const mats = pieces.map((piece) => matOf(piece, p, local));
     const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
+    const key = breaks.get(p);
     for (const [k, piece] of pieces.entries()) {
       const geo = put[k];
+      if (geo && key) thingOf.set(geo, key);
       if (geo && isMoving(geo)) {
         carryMove(geo, p.yaw, p.x, p.y - propDrop(p), p.z); // its pivot and axis go where `placed` put its points
         movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
@@ -223,9 +230,13 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
         if (shade) {
           casters.push(shade);
           if (around) own.set(shade, around);
+          if (key) thingOf.set(shade, key);
         }
         const foot = piece.mat === 'glassware' ? footOf(geo, p.y - propDrop(p), p.built || p.laid ? null : surface) : null;
-        if (foot) feet.push(foot);
+        if (foot) {
+          feet.push(foot);
+          if (key) thingOf.set(foot, key);
+        }
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed
       if (!piece.light) continue;
@@ -255,6 +266,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     }
   }
   const meshes: THREE.Mesh[] = [];
+  const whose = (g: THREE.BufferGeometry): string | undefined => thingOf.get(g);
   for (const batch of [groups, walls, laid, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
@@ -267,13 +279,20 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
       if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds
+      markThings(mesh, m, geos, whose);
       meshes.push(mesh);
       yield;
     }
   }
   const under = footMesh(feet);
-  if (under) meshes.push(under);
+  if (under) {
+    markThings(under, 'foot', feet, whose);
+    meshes.push(under);
+  }
   const shadow = shadowMesh(casters, own);
-  if (shadow) meshes.push(shadow);
+  if (shadow) {
+    markThings(shadow, 'shadow', casters, whose);
+    meshes.push(shadow);
+  }
   done(meshes, lights, chimneys);
 }

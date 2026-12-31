@@ -13,7 +13,7 @@ const v3 = (...c: number[]): THREE.Vector3 => new THREE.Vector3(...c);
 
 /** A sky, a post pass and a game with weather; `frame` lays the frame's lights anew, as the renderer does, then lets the overcast dim them. */
 function rig(overworld = true) {
-  const uniforms = { uHorizon: { value: v3(0.1, 0.1, 0.1) }, uZenith: { value: v3(0.05, 0.05, 0.05) }, uFogColor: { value: v3(0.2, 0.2, 0.2) }, uOpen: { value: 1 }, uClouds: { value: 0.5 }, uMoon: { value: 0.034 }, uFlash: { value: 0 }, uOver: { value: 0 }, uVeil: { value: 0 } };
+  const uniforms = { uHorizon: { value: v3(0.1, 0.1, 0.1) }, uZenith: { value: v3(0.05, 0.05, 0.05) }, uFogColor: { value: v3(0.2, 0.2, 0.2) }, uOpen: { value: 1 }, uAbove: { value: 1 }, uClouds: { value: 0.5 }, uMoon: { value: 0.034 }, uFlash: { value: 0 }, uOver: { value: 0 }, uVeil: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms }));
   const post = { uniforms: { uFogColor: { value: v3(0.1, 0.1, 0.1) }, uFogAir: { value: new THREE.Vector4(0.01, 1, 0.8, 0) } } };
   const weather = newWeather();
@@ -90,11 +90,15 @@ describe('the cloud ceiling of the weather (round 80)', () => {
     expect(s.uniforms.uOver.value).toBe(0);
     s.set('storm');
     s.run(2, 12);
+    s.uniforms.uAbove.value = 0; // under a roof, by the door: the room's light is its own, and the land outside as dark as it was (2026-12-30)
+    s.frame(14.1, true);
+    expect(worldUniforms.uLightColor.value.x).toBeCloseTo(0.5, 6);
+    expect(s.post.uniforms.uFogAir.value.z).toBeLessThan(0.8 * (1 - OVERCAST.lobe) + 0.01);
     s.uniforms.uOpen.value = 0; // a dungeon's walls
     s.frame(14.2, true);
     expect(worldUniforms.uLightColor.value.x).toBeCloseTo(0.5, 6);
     expect(s.post.uniforms.uFogAir.value.z).toBeCloseTo(0.8, 6);
-    s.uniforms.uOpen.value = 1;
+    s.uniforms.uOpen.value = s.uniforms.uAbove.value = 1;
     s.set('clear', 0);
     const t = s.run(14.2, OVERCAST.fall + 2);
     s.frame(t + 0.1);

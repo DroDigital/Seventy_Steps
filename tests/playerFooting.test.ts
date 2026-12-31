@@ -5,14 +5,16 @@ import { armedMoves } from '../src/data/weapons';
 import { createActorViews } from '../src/render/actorViews';
 import type { FigureSkin } from '../src/render/figureSkin';
 import { BALL, HEEL } from '../src/render/playerRig';
+import type { Game } from '../src/systems/components';
+import { GATE_WALK } from '../src/systems/gateWalk';
 import { place, scriptedGame } from './helpers';
 
 /** How the simulation has him go at a time: metres a second over the ground, and the way he faces. */
 interface Way { vx: number; vz: number; yaw: number }
 interface Seen { t: number; ball: THREE.Vector3[]; heel: THREE.Vector3[]; hips: THREE.Vector3; root: THREE.Vector3; yaw: number }
 
-/** The investigator drawn at `hz` frames a second as the simulation takes him by `way`, a jump of his root (`jump`) at a time if asked. */
-function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinity): Seen[] {
+/** The investigator drawn at `hz` frames a second as the simulation takes him by `way`, a jump of his root (`jump`) at a time if asked; `as`: what else is so of him. */
+function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinity, as?: (g: Game, t: number) => void): Seen[] {
   const { g, player } = scriptedGame();
   for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
   place(g, player, 0, 0, 0);
@@ -26,6 +28,7 @@ function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinit
     const t = i / hz;
     while (step <= Math.floor(t * SIM.hz + 1e-6)) {
       const w = way(step / SIM.hz);
+      as?.(g, step / SIM.hz);
       if (!gone && step / SIM.hz >= jump) [z, gone] = [z + 30, true];
       Object.assign(tr.prev, { x, z, y: 0 });
       tr.prevYaw = step ? tr.yaw : w.yaw;
@@ -87,6 +90,32 @@ describe('where his boots stand (render/playerFooting.ts, data/gaitTuning.ts FOO
     }
   });
 
+  it('steps backward, and does not run on the spot, as a gate that a fight has shut draws him back out of it (2026-12-30)', () => {
+    const [turns, out] = [0.8, 1.7];
+    const eased = (t: number): number => (6 * (t - turns) * (out - t)) / (out - turns) ** 2; // (as gateWalk.ts takes him: slowly at first and at the last)
+    const seen = drive(2.2, (t) => ({ vx: 0, vz: t < turns ? 2.2 : t < out ? -GATE_WALK.back * eased(t) : 0, yaw: 0 }), 60, Infinity, (g, t) => {
+      const here = { x: 0, z: 0 };
+      g.player.gatePass = t < out ? { gate: 'hub_australia', from: here, to: here, frame: 1, frames: 102, back: t < turns ? undefined : { from: here, to: here, frame: 1, frames: 54 } } : null;
+    });
+    /** Which way the lifted boot swings under him, by how high it is (m/s: ahead of him more than nothing). */
+    const swing = (from: number, to: number): number => {
+      let [sum, lifted] = [0, 0];
+      for (let i = 1; i < seen.length; i++) {
+        if (seen[i].t < from || seen[i].t > to) continue;
+        for (const s of [0, 1]) {
+          const high = Math.max(0, seen[i].ball[s].y - 2 * DOWN);
+          sum += high * (seen[i].ball[s].z - seen[i].root.z - (seen[i - 1].ball[s].z - seen[i - 1].root.z)) * 60;
+          lifted += high;
+        }
+      }
+      return sum / lifted;
+    };
+    expect(swing(0.2, turns)).toBeGreaterThan(1);
+    expect(swing(turns + 0.25, out)).toBeLessThan(-1);
+    expect(slid(seen)).toBeLessThan(0.01);
+    expect(lowest(seen)).toBeGreaterThan(-0.012);
+  });
+
   it('steps round as he turns where he stands, and does not turn on his boots', () => {
     const seen = drive(3, (t) => ({ vx: 0, vz: 0, yaw: 1.2 * THREE.MathUtils.clamp(t - 0.4, 0, 1.8) }));
     expect(slid(seen)).toBeLessThan(0.01);
@@ -114,6 +143,22 @@ describe('where his boots stand (render/playerFooting.ts, data/gaitTuning.ts FOO
         expect(flat(end.hips, end.root), `${name}: his hips over them`).toBeLessThan(0.08);
         const rest = seen.filter((f) => f.t > stop + 0.8);
         expect(Math.max(...rest.map((f) => f.hips.distanceTo(end.hips))), `${name}: still`).toBeLessThan(0.02);
+      }
+    }
+  });
+
+  it('does not go down on his knees as he slows from a run to a walk, wherever in his stride (2026-12-30: up to half a metre, after a boot left standing behind him)', () => {
+    for (const [pace, over] of [[4.2, 0.4], [5, 0.4], [5, 0.8], [6.4, 0.4]]) {
+      for (let k = 0; k < 8; k++) {
+        const slows = 1.5 + k * 0.09;
+        const at = (t: number): number => (t < 0.3 ? 0 : pace + (1.6 - pace) * THREE.MathUtils.clamp((t - slows) / over, 0, 1));
+        const seen = drive(slows + 1.1, (t) => ({ vx: 0, vz: at(t), yaw: 0 }));
+        const low = (part: readonly Seen[]): number => Math.min(...part.map((f) => f.hips.y));
+        const name = `${pace} m/s, slowed in ${over} s from ${slows.toFixed(2)} s`;
+        const after = seen.filter((f) => f.t > slows - 0.05);
+        expect(low(after), `${name}: his hips`).toBeGreaterThan(low(seen.filter((f) => f.t > 1 && f.t < slows)) - 0.02);
+        expect(jolt(after), `${name}: and no jolt`).toBeLessThan(2.5);
+        expect(lowest(after), `${name}: under the ground`).toBeGreaterThan(-0.012);
       }
     }
   });

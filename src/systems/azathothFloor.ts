@@ -113,11 +113,11 @@ export function slipInto(g: Game, lip: V3 | undefined): boolean {
   const h = g.ecs.c.health.get(g.player.id)!;
   const cost = Math.min(Math.round(h.max * FLOOR.slipCost), Math.max(0, h.hp - 1));
   h.hp -= cost;
-  g.events.emit('Hit', { attacker: boss, target: g.player.id, outcome: 'hit', damage: cost, lingering: true });
+  g.events.emit('Hit', { attacker: boss, target: g.player.id, outcome: 'hit', damage: cost, lingering: true, move: 'fell' });
   g.events.emit('FloorTremor', { at: { ...tr.pos }, strength: 0.3 });
   if (!floor.told) {
     floor.told = true;
-    g.events.emit('Notice', { text: say('sig.voidReturns') });
+    g.events.emit('Notice', { text: say('sig.voidReturns'), mark: 'horror' });
   }
   return true;
 }

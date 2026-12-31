@@ -120,7 +120,7 @@ vec3 reliefKeyLight(vec3 n, float lantern, float moon, float facing) {
       float win = 1.0 - x2 * x2;
       vec3 dirL = tl / max(dl, 0.001);
       vec3 c = uLampColors[i] * (win * win / (1.0 + lampDecay(i) * dl * dl) * mix(1.0, max(dot(n, dirL), 0.0), facing)
-        * lampShade[i] * windowLight(i, vWorld) * windowLightAt(vWorld, l.xyz, uLampWindows[i]));
+        * lampShade[i] * paneLight(i, vWorld));
       sum += c;
       lamps += dirL * dot(c, vec3(0.3, 0.5, 0.2));
     }

@@ -49,6 +49,14 @@ float windowLight(int i, vec3 p) {
   return step(0.0, dot(uLampPlane[i].xz, p.xz) + uLampPlane[i].w);
 }
 `;
+/** The same where the lamps' windows are known too: the moon through a house's lies on what it falls on in the shape of its panes (shaders/windowLight.ts moonPane). */
+const PANE_LIGHT_GLSL = /* glsl */ `
+float paneLight(int i, vec3 p) {
+  float f = dot(uLampPlane[i].xz, p.xz) + uLampPlane[i].w;
+  if (f < 0.0) return 0.0;
+  return uLampWindows[i].w < -1.5 ? moonPane(p, uLamps[i].xyz, uLampPlane[i].xz, uLampWindows[i]) : windowLightAt(p, uLamps[i].xyz, uLampWindows[i]);
+}
+`;
 export const LAMPS_GLSL = /* glsl */ `
 ${LAMP_SHADOW_GLSL}
 ${WINDOW_LIGHT_GLSL}
@@ -59,9 +67,9 @@ bool outsideLamps(vec3 p) {
 uniform float uLampSlot[${LAMP_SLOTS}]; // which lamp shadow map a lamp has (-1: none; round 35)
 uniform vec4 uLamps[${LAMP_SLOTS}]; // position, range (0: dark)
 uniform vec3 uLampColors[${LAMP_SLOTS}]; // colour × strength
-uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window; under 0: the moon over a scene, worldLights.ts moonlit)
+uniform vec4 uLampWindows[${LAMP_SLOTS}]; // outward normal (xz), source offset from glass, pane height over ground (0: not a window; under 0: the moon over a scene, worldLights.ts moonlit; -2 and under: the moon through a house's window, moonPane)
 ${WINDOW_SPILL_GLSL}
-/** How fast lamp i's light falls off with the square of the distance: as the lantern's, but for what it is spared of it. */
+${PANE_LIGHT_GLSL}/** How fast lamp i's light falls off with the square of the distance: as the lantern's, but for what it is spared of it. */
 float lampDecay(int i) {
   return uLanternDecay * (1.0 - uLampPlane[i].y);
 }
@@ -81,7 +89,7 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
     float sh = 1.0;
     float slot = uLampSlot[i];
     if (slot > -0.5) sh = lampShadowOf(int(slot + 0.5), p, n); // what stands between a point and a lamp takes its light (round 35)
-    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * face * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]); // the lantern's own falloff, shaped by a window's opening
+    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * face * sh * paneLight(i, p); // the lantern's own falloff, shaped by a window's opening
   }
   // Many lights at once (a corridor of torches, a hall's braziers) would add up past white and wash the walls to cream (round 31): the sum is eased toward a ceiling.
   float peak = max(max(sum.r, sum.g), sum.b);
@@ -94,6 +102,12 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
+uniform vec4 uLampSteps[${Math.ceil(LAMP_SLOTS / 4)}]; // four lamps to a vector (2026-12-30: a number to each took twelve of the 224 that a device need give, and a person's program holds nearly all of them). 2026-12-29: in how many steps a lamp's light falls off, each broken into the next by the picture's own sieve (0: smoothly, as nearly all do; what the foes have left: render/foeLootViews.ts)
+float bayerAt(vec2 pixel); // (shaders/displace.ts BAYER_GLSL)
+float steppedLamp(int i, float share) {
+  float n = uLampSteps[i / 4][i % 4];
+  return n > 0.0 ? floor(share * n + bayerAt(gl_FragCoord.xy)) / n : share;
+}
 // 2026-12-21 (surface relief, the review: shaders/relief.ts): the share of a light at \`dir\` a facet of the relief takes against the flat face
 // \`n\`. \`nt\` is the face's normal less the slope, unnormalised: its length is the facet's area over the face's, so the facet takes the light of
 // its patch of the face and a tile takes in all what the flat face would (but what Lambert's law clips). Each side is lifted by the light that
@@ -121,7 +135,13 @@ void lampShades(vec3 p, vec3 n) {
     lampShade[i] = 1.0;
     vec4 l = uLamps[i];
     float slot = uLampSlot[i];
-    if (!away && slot > -0.5 && l.w > 0.0 && length(l.xyz - p) < l.w) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (as lampLightGloss reaches a lamp: in its range)
+    float d = length(l.xyz - p);
+    if (away || slot < -0.5 || l.w <= 0.0 || d >= l.w) continue; // (as lampLightGloss reaches a lamp: in its range)
+    float x2 = d * d / (l.w * l.w);
+    float win = 1.0 - x2 * x2;
+    float most = max(max(uLampColors[i].r, uLampColors[i].g), uLampColors[i].b) * win * win / (1.0 + lampDecay(i) * d * d);
+    if (uLampWindows[i].w < -1.5) most *= paneLight(i, p);
+    if (most > 0.006) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (2026-12-31: a light too faint to show leaves no shadow that shows, and its map is not asked)
   }
 }
 
@@ -147,7 +167,7 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
 #endif
     float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
-    vec3 c = uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
+    vec3 c = uLampColors[i] * steppedLamp(i, win * win / (1.0 + lampDecay(i) * d * d) * sh) * paneLight(i, p);
     sum += c * face;
     if (uLampWindows[i].w < 0.0) lampMoon += c * face;
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
@@ -157,42 +177,10 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
   streak /= 1.0 + 0.55 * peak;
   return sum / (1.0 + 0.55 * peak);
 }
-
-// What standing water shows of the lamps (2026-12-27): where the eye's ray, as the water throws it back (\`back\`), meets one, a gleam, and elsewhere
-// nothing. It took three quarters of all the light that fell on it, from wherever that came, and lay in a lit court as a white pane. After lampShades.
-vec3 lampsInWater(vec3 p, vec3 back, float power) {
-  vec3 sum = vec3(0.0);
-  if (outsideLamps(p)) return sum;
-  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
-    vec4 l = uLamps[i];
-    if (l.w <= 0.0) continue;
-    vec3 to = l.xyz - p;
-    float d = length(to);
-    float gleam = pow(max(dot(back, to / max(d, 0.001)), 0.0), power);
-    if (d >= l.w || gleam < 0.004) continue;
-    float x2 = d * d / (l.w * l.w);
-    float win = 1.0 - x2 * x2;
-    sum += uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * gleam * lampShade[i] * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
-  }
-  return sum / (1.0 + 0.55 * max(max(sum.r, sum.g), sum.b));
-}
 `;
 
 /** Cheap value noise over the world, for texture variation. */
-export const NOISE_GLSL = /* glsl */ `
-float hash12(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-`;
+export { NOISE_GLSL } from './noise';
 
 /**
  * Where a world point is drawn (world materials and the Elder Signs' glow): the sanity-driven

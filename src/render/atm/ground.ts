@@ -6,6 +6,7 @@
  * and read-only on it.
  */
 
+import { seesOut } from '../../world/openings';
 import type { AtmContext, AtmPart } from '../atmosphere';
 import { createBlastWaves } from '../blastWaves';
 import { createBodyPush } from '../bodyPush';
@@ -19,7 +20,7 @@ export function createGroundSkin(ctx: AtmContext): AtmPart {
     update(camera, time, enclosed, alpha) {
       blasts.update(time); // (first: a strong one lays the grass at its heart down, which the push's upload carries)
       push.update(camera.position, time, enclosed, alpha);
-      near.update(enclosed);
+      near.update(!seesOut(camera.position.x, camera.position.z)); // (it stands before a door as one looks out of it)
     },
   };
 }

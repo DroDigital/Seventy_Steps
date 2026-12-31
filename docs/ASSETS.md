@@ -11,8 +11,22 @@ sounds may also be sound effects made with the author's ElevenLabs connection wh
 five; since 2026-12-24 the great bodies' weight and motion, seventy files of thirty-one kinds, docs/BOSS_WEIGHT.md). The plan they were
 made on (Starter) grants commercial use; that it still does is the author's to confirm before a release.
 
+Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball model with one for each threshold") the four eyes of the HUD's dial are files
+too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
+`tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
 Since 2026-12-28 (asked for: "significantly increase the sound design of all dungeons, boss rooms and arenas", and "you can of course use my elevenlabs connector") every
 dungeon, boss hall and open arena has too, in `public/audio/places`, each credited in `public/audio/places/CREDITS.md` with its prompt and date (docs/PLACE_SOUND.md).
+
+Since 2026-12-28 (asked for: "dramatically improve the model of the lantern", "you can websource a fitting one that is is touched up in code perfectly"; docs/LANTERN.md, "The body") the
+lantern at the investigator's belt is a file of its own, `public/lantern/lantern.s7m`: Poly Haven's "Lantern 01" (CC0), rebuilt, painted and baked by `tools/lantern/build.py` and credited in
+`public/lantern/CREDITS.md`. The source's files are fetched by the tool and never committed.
+
+Since 2026-12-30 (asked for: "Give the journeys their own sound, using the ElevenLabs tools") the journeys between two places have theirs, made the same way: `public/audio/sfx/journey_*` (twenty-six) and
+`amb/deep_water`, credited in `public/audio/CREDITS.md`; what was asked for, and which takes were kept, is in `tools/journey_sounds.mjs`. The same question of the plan stands for them.
+
+Since 2026-12-31 (asked for: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs") every effect that was made in code is a recording made the same way:
+`public/audio/made`, 1,350 files, each credited in `public/audio/made/CREDITS.md` with its prompt and date (docs/SOUND.md). The same question of the plan stands for them.

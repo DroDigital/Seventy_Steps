@@ -28,7 +28,7 @@ describe('how a cut-out leans', () => {
     expect(leanOf(Math.sin(deg(60)))).toBeGreaterThan(deg(20));
   });
 
-  it('makes a shadow `CAST.stretch` heights long under every moon the night has (a height of 21 to 63 degrees) where its light can give it so, as long as it can be above 60 degrees (1 / sin of the light\'s height), and the true length under a lower light', () => {
+  it('makes a shadow `CAST.stretch` heights long under every moon the night has (a height of 11 to 20 degrees, and any other) where its light can give it so, as long as it can be above 60 degrees (1 / sin of the light\'s height), and the true length under a lower light', () => {
     for (let e = 8; e <= 63; e += 1) {
       const reach = shadowReach(Math.sin(deg(e)));
       expect(reach, `${e} degrees`).toBeGreaterThanOrEqual(Math.min(1 / Math.sin(deg(e)), CAST.stretch) - 1e-6);

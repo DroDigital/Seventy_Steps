@@ -59,12 +59,15 @@ function lapsed(u: Unseen, playing: readonly (Playing | null | undefined)[]): nu
   return gone;
 }
 
+/** How opaque the body is but for what its clips show, when the light of the oil of Ibn Ghazi has laid it `bared` (0..1) bare. */
+export const bodyShown = (u: Unseen, bared = 0): number => Math.min(1, u.body + UNSEEN.bared * bared);
+
 /**
  * Brings `shown` (each part's opacity of its own, kept by the body) toward what the clips `playing` show, by no more than UNSEEN.ease
  * a second (`dt` seconds; Infinity: at once, for a held frame), and answers how far the body itself is dithered away: `ghost` as its
- * look has it, but never less than its shimmer (`body`) leaves, and wholly in a lapse.
+ * look has it, but never less than its shimmer (`body`; `bared`: see `bodyShown`) leaves, and wholly in a lapse.
  */
-export function showBody(u: Unseen, shown: Float32Array, playing: readonly (Playing | null | undefined)[], dt: number, ghost: number): number {
+export function showBody(u: Unseen, shown: Float32Array, playing: readonly (Playing | null | undefined)[], dt: number, ghost: number, bared = 0): number {
   const step = UNSEEN.ease * dt;
   const there = 1 - lapsed(u, playing);
   for (let p = 0; p < shown.length; p++) {
@@ -73,14 +76,14 @@ export function showBody(u: Unseen, shown: Float32Array, playing: readonly (Play
     shown[p] += Math.min(step, Math.max(-step, want - shown[p]));
     if (shown[p] > there) shown[p] = there;
   }
-  return Math.max(ghost, 1 - u.body * there);
+  return Math.max(ghost, 1 - bodyShown(u, bared) * there);
 }
 
 /** Writes each part's own opacity into a row's part table (after what is cut away is written: a cut part keeps its entry): `seen`, 0..1, is how far the body is there to be seen at all. */
-export function fillShown(u: Unseen, shown: Float32Array, seen: number, rows: Float32Array, o: number): void {
-  const at = o + SKIN_PARTS.at * 4;
+export function fillShown(u: Unseen, shown: Float32Array, seen: number, rows: Float32Array, o: number, bared = 0): void {
+  const at = o + SKIN_PARTS.at * 4, body = bodyShown(u, bared);
   for (let p = 0; p < shown.length && p < SKIN_PARTS.most; p++) {
     if (rows[at + p] > 0.5 || !(u.hidden[p] || shown[p] > 0)) continue;
-    rows[at + p] = -1 - Math.max(shown[p], u.hidden[p] ? 0 : u.body) * seen;
+    rows[at + p] = -1 - Math.max(shown[p], u.hidden[p] ? 0 : body) * seen;
   }
 }

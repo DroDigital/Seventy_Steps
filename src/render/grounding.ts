@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { GROUNDING, LIGHTING } from '../data/tuning';
 import { GROUNDING_VERT, HOLLOW_FRAG, LAY_FRAG, REACHED_FRAG, SEAT_FRAG } from './shaders/grounding';
+import { SKY_MAP } from './skyMap';
 import { worldUniforms as w } from './worldMaterial';
 
 export interface Grounding {
@@ -45,7 +46,9 @@ function createUniforms() {
     uShadowFarMap: w.uShadowFarMap, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar,
     uLanternPos: w.uLanternPos, uLanternColor: w.uLanternColor, uLanternRange: w.uLanternRange, uLanternDecay: w.uLanternDecay, uLanternFacing: w.uLanternFacing,
     uLShadowMap: w.uLShadowMap, uLShadowView: w.uLShadowView, uLShadowProj: w.uLShadowProj, uLShadowNF: w.uLShadowNF, uLShadow: w.uLShadow, uLSlab: w.uLSlab, uLSlabInv: w.uLSlabInv,
+    uCageWay: w.uCageWay, uCage: w.uCage, uCastLegs: w.uCastLegs,
     uLamps: w.uLamps, uLampColors: w.uLampColors, uLampPlane: w.uLampPlane, uLampWindows: w.uLampWindows, uLampBounds: w.uLampBounds, uLampSlot: w.uLampSlot,
+    ...SKY_MAP, // 2026-12-31: how much of the sky a place sees, and what the clouds let through of the moon (render/skyMap.ts)
     uLSAtlas: w.uLSAtlas, uLSAt: w.uLSAt, uLSInfo: w.uLSInfo, uLSBias: w.uLSBias,
   };
 }

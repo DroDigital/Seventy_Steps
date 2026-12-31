@@ -40,6 +40,7 @@ export const SPAT_FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
@@ -141,7 +142,7 @@ void main() {
   vec3 stuff = uInk * (0.45 + 1.1 * here);
   float fres = (0.03 + ${f(SPAT.mirror)} * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0)) * (1.0 - dust);
   vec3 haze = mix(uFogColor * 1.5 + uAmbient * 0.6, uFogColor * 0.25 + uAmbient * 0.5, pow(clamp(reflect(-v, n).y, 0.0, 1.0), 0.45));
-  vec3 body = mix(stuff * (uAmbient * 1.4 + uLightColor * (0.12 + 0.88 * moonward) * (uPool.w > 0.0 ? open : 0.2) + 0.02), haze, fres);
+  vec3 body = mix(stuff * (uAmbient * 1.4 + uLightColor * (0.12 * uMoonRound + 0.88 * moonward) * (uPool.w > 0.0 ? open : 0.2) + 0.02), haze, fres);
   vec3 lamps = lampLight(vWorld, face, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - vWorld)) * lantern;
   float moon = open > 0.0 ? glitter(v, n, normalize(uLightDir), spread + 0.0003) * open * ${f(SPAT.gleam)} : 0.0;
   vec3 cold = heldGlitter(mix(uLightColor, vec3(dot(uLightColor, vec3(0.2126, 0.7152, 0.0722))), 0.85) * moon, ${f(SPAT.most * 0.7)});

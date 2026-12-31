@@ -9,6 +9,7 @@
  * The depth passes place no skin, so each bone carries its own piece of the lightest level, drawn in the moon's map alone.
  */
 import * as THREE from 'three';
+import { still } from '../core/jobs';
 import { attachBones } from './figureBones';
 import type { FigureSkin } from './figureSkin';
 import type { MountBuilder } from './mountKit';
@@ -47,7 +48,9 @@ export async function loadMountModels(ids: readonly MountModelId[] = MOUNT_MODEL
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}mounts/${id}.s7m`);
       if (!response.ok) throw new Error(String(response.status));
-      const model = checked(id, parseModel(await response.arrayBuffer()));
+      const bytes = await response.arrayBuffer();
+      await still();
+      const model = checked(id, parseModel(bytes));
       await openMountPages(model);
       models.set(id, model);
     } catch (error) {

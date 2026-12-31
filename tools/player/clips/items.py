@@ -19,6 +19,9 @@ NEEDLE = np.array([0.0, -0.274, 0.02])
 SPARK = np.array([0.0, -0.139, 0.02])
 DRUM = np.array([0.0, -0.105, 0.02])  # the revolver's cylinder
 CAGE = np.array([0.345, -0.215, 0.035])  # the lantern's flame, from the waist's joint, as it hangs
+RING = np.array([0.29, -0.005, 0.02])  # the ring it hangs by, from the waist's joint (model_gear.py); and from that, as it hangs plumb:
+SPOUT = np.array([0.046, -0.050, 0.022])  # ...where a bottle's lip is held for its oil to fall past the hood and the globe into the tank's filler (src/data/lanternLook.ts LANTERN_POUR),
+KNOB = np.array([0.0, -0.092, 0.030])  # ...and the rim of its hood, which works the shutter
 LOCK = np.array([0.0, -0.120, 0.020])  # the middle of the revolver's lock...
 HOMED = 4  # frames his palm stays on it as it goes home there (`STOW.home` in src/render/weaponStow.ts)
 LEATHER = np.array([0.1255, 0.2191, 0.1872])  # ...and where that is as it stands in its holster, from the waist's joint (`holstered` in src/data/player/playerIndex.ts, which the body's build says)
@@ -323,6 +326,59 @@ def inject():
     return over_walk('inject', m, t, props=['syringe'], marks={'item': it, 'took': 4, 'props': it + 17})
 
 
+def hangs(k, p):
+    """Where the point `p` of the lantern (metres from the ring it hangs by) is on the one-frame pose `k`: it hangs plumb from his belt, whichever way he leans."""
+    return k.hips[0] + k.T[0] @ RING + np.asarray(p, float)
+
+
+def pour():
+    """An oil poured into the lantern (2026-12-28): the bottle out of his belt and the cork off with his thumb, his eye on it; then he bows over his hip with his elbow lifted out and holds its lip high over
+    the lantern's outer side, and the oil falls in a thread past the glass into the filler of its tank. He tips it as it empties, gives it a shake for the last of it, and as the flame catches it and leaps
+    his hand is away and his head up."""
+    m = timing('cane', 'pour')
+    n, it = m.frames, m.item
+    b = walking()
+    grip = np.array([0.0, -0.118, 0.02])
+    H = lambda k, at, aim, pole=(0.85, -0.5, 0.1): holding(k, 'vial', grip, at, aim, pole)
+    shake = {24: 0.040, 28: 0.018, 35: 0.012, it - 5: 0.008, it - 3.6: 0.034, it - 2.2: 0.004, it: 0.055}  # how far its lip is over `SPOUT`, by the frame
+
+    def lip(t, tip, C, T, off=(0, 0, 0), az=-76.0, chin=36.0):
+        k = bent(b, C=C, T=T)
+        at = hangs(k, SPOUT) + (0, shake[t], 0) + np.asarray(off, float)
+        return t, _gaze(holding(k, 'vial', MOUTH, at, (az, tip), (0.95, 0.2, -0.3)), hangs(k, SPOUT + (0, -0.12, 0))[None][0], chin)
+
+    keys = [(0, b), (5, belt(bent(b, C=(6, 6, 0), H=(17, 8, 0)), 'vial', grip, -76)),
+            (10, H(bent(b, C=(4, 3, 0), H=(15, 7, 0)), (0.175, 1.25, 0.33), (-10, -66))), (13, H(bent(b, C=(5, 4, -1), H=(17, 8, -1)), (0.185, 1.235, 0.335), (-4, -58))),
+            (15, H(bent(b, C=(4, 5, -2), H=(16, 10, -2)), (0.20, 1.215, 0.325), (-16, -64))),
+            lip(24, -18, (9, 9, -7), (6, 5, -3), (0.012, 0, 0.014), -66.0), lip(28, 8, (12, 10, -10), (8, 6, -5)), lip(35, 20, (13, 11, -11), (8, 6, -5)), lip(it - 5, 31, (14, 11, -12), (8, 6, -5)),
+            lip(it - 3.6, 20, (13, 11, -11), (8, 6, -5)), lip(it - 2.2, 35, (14, 11, -12), (8, 6, -5)), lip(it, 4, (11, 9, -9), (7, 5, -4), (0.03, 0.0, 0.02), -70.0),
+            (it + 4, _gaze(H(bent(b, C=(-3, 8, -3), T=(1, 4, -2)), (0.40, 1.13, 0.26), (-44, -34), (0.95, 0.0, -0.1)), (0.31, 0.78, 0.05), 24.0)),
+            (it + 11, H(bent(b, C=(3, 4, -1), H=(8, 9, -2)), (0.22, 1.16, 0.32), (-12, -62))), (it + 19, belt(bent(b, C=(4, 2, 0), H=(7, 0, 0)), 'vial', grip, -79)), (n, b)]
+    t = Take.keyed(n, run_on(keys, 'vial'), lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
+    over = np.stack([t.hips[i] + t.T[i] @ RING + SPOUT for i in range(n + 1)])
+    over[:, 1] += np.interp(t.t, list(shake), list(shake.values()))
+    touch(t, 'vial', MOUTH, over, M.bump(t.t, 25, 28, it - 2.2, it - 0.5))
+    return over_walk('pour', m, taken(t, 5, it + 19, 'vial', about=MOUTH, line=0.8, quick=1.8), props=['vial'], marks={'item': it, 'took': 5, 'props': it + 19})
+
+
+def hood():
+    """The lantern's shutter let down or drawn up (2026-12-28): his hand comes down over the top of it, takes it between finger and thumb and gives it a turn, and is gone again; a glance goes with it."""
+    m = timing('cane', 'hood')
+    n, it = m.frames, m.item
+    b = walking()
+
+    def at(off, aim, C, T, chin=24.0):
+        k = bent(b, C=C, T=T)
+        p = hangs(k, KNOB) + np.asarray(off, float)
+        return _gaze(holding(k, 'match', SPARK, p, aim, (0.95, -0.1, -0.3)), p, chin)
+
+    keys = [(0, b), (it - 4, at((0.012, 0.05, 0.014), (-30, -66), (5, 8, -8), (4, 5, -5))), (it - 1.5, at((0, 0, 0), (-26, -74), (7, 9, -10), (5, 6, -6))),
+            (it + 1, at((0.004, -0.016, 0.0), (26, -72), (8, 10, -11), (6, 6, -6))), (it + 4, at((0.004, -0.014, 0.002), (30, -72), (8, 9, -10), (6, 6, -6))),
+            (it + 8, at((0.05, 0.06, 0.05), (-10, -60), (3, 5, -5), (3, 3, -3), 12.0)), (n, b)]
+    t = Take.keyed(n, run_on(keys, 'match'), lag={'R': 0.0, 'L': 0.0, 'hand': 0.6, 'H': 0.5, 'C': -0.4, 'T': -0.6, 'B': 0.0, 'hips': 0.0})
+    return over_walk('hood', m, taken(t, it - 2, it + 4, 'match', about=SPARK, line=0.6, quick=2.2), props=[], marks={'item': it})
+
+
 DOOR = 0.56  # metres before his feet the leaf of the door is (`SHUT_IN.arm` in src/data/lifeTuning.ts)
 KNUCKLES = np.array([-0.022, -0.118, -0.01])  # where a closed left hand meets the wood, in the hand's own frame
 PALM_DOWN = (-0.78, 0.60, 0.10)  # which way his thumb is as he raps: the hand turned over far enough that its middle knuckles come to the wood before the little finger's
@@ -360,4 +416,4 @@ def knock():
 
 
 def build():
-    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject(), knock()]
+    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject(), pour(), hood(), knock()]

@@ -44,7 +44,8 @@ vi.mock('../src/ui/credits', () => ({
 }));
 vi.mock('../src/ui/keepsake', () => ({ runCard: ui.rendered, savePng: ui.saved }));
 
-import { createEndingCard, NEW_GAME_FLAG } from '../src/ui/endingCard';
+import { createEndingCard } from '../src/ui/endingCard';
+import { NEW_GAME_FLAG } from '../src/ui/entry';
 
 const memory = (): SaveStore => {
   const values = new Map<string, string>();

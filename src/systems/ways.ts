@@ -9,7 +9,7 @@
  * count, so a replay sees the same ways. Pure: no Three.js.
  */
 
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import type { V3 } from '../core/geom';
 import type { Hazard, Look } from '../data/arenaWays';
 import { REGIONS } from '../data/regions';
@@ -322,7 +322,7 @@ function takeLight(g: Game, run: WayRun, l: Light): void {
       g.events.emit('Echoes', { change: 'earned', amount: r.reward.echoes, total: g.player.echoes });
       if (r.reward.insight) changeInsight(g, r.reward.insight, 'quest', 'rite');
       g.events.emit('RiteDone', { boss: run.plan.boss, at: { x: l.x, y: l.y, z: l.z } });
-      g.events.emit('Notice', { text: r.done });
+      g.events.emit('Notice', { text: story(r.done), tale: true });
     }
   } else {
     for (const k of run.lights) k.lit = false; // the wrong one: they all go out, and a flare goes up at it

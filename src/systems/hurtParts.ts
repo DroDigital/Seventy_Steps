@@ -101,21 +101,40 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   capsulesAt(s, clip, frame, p.caps);
   if (room) pressCaps(s, body.squeeze!, p.caps, room, inBlow(g.ecs.c.actor.get(e)?.move), scale);
   if (body.placed) turnApart(body, s, p.caps, yaw);
-  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
-  let top = -Infinity;
-  for (let i = 0; i < p.n; i++) {
-    const o = i * 7;
-    for (const k of [o, o + 3]) {
-      const [x, y, z] = [p.caps[k] * scale, p.caps[k + 1] * scale, p.caps[k + 2] * scale];
-      p.caps[k] = x0 + x * cos + z * sin;
-      p.caps[k + 1] = y0 + y;
-      p.caps[k + 2] = z0 - x * sin + z * cos;
-    }
-    p.caps[o + 6] *= scale;
-    top = Math.max(top, p.caps[o + 1] + p.caps[o + 6], p.caps[o + 4] + p.caps[o + 6]);
-  }
-  Object.assign(p, { clip, at: frame, felt, x: x0, y: y0, z: z0, yaw, risen, scale, top });
+  p.top = stand(p.caps, p.n, x0, y0, z0, yaw, scale);
+  p.clip = clip;
+  p.at = frame;
+  p.felt = felt;
+  p.x = x0;
+  p.y = y0;
+  p.z = z0;
+  p.yaw = yaw;
+  p.risen = risen;
+  p.scale = scale;
   return p;
+}
+
+/**
+ * Stands `n` capsules, posed in the body's own frame, in the world where the body is; answers the top of them. This and `nearestPart` run for every
+ * part of every body several times a frame: they make no object or array for a part (2026-12-30: that was a third of all the time a fight took).
+ */
+function stand(caps: Float32Array, n: number, atX: number, atY: number, atZ: number, yaw: number, scale: number): number {
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  let top = -Infinity;
+  for (let o = 0; o < n * 7; o += 7) {
+    for (let k = o; k <= o + 3; k += 3) {
+      const x = caps[k] * scale;
+      const y = caps[k + 1] * scale;
+      const z = caps[k + 2] * scale;
+      caps[k] = atX + x * cos + z * sin;
+      caps[k + 1] = atY + y;
+      caps[k + 2] = atZ - x * sin + z * cos;
+    }
+    caps[o + 6] *= scale;
+    top = Math.max(top, caps[o + 1] + caps[o + 6], caps[o + 4] + caps[o + 6]);
+  }
+  return top;
 }
 
 const [P, Q] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
@@ -178,15 +197,28 @@ export function partsGapXZ(g: Game, e: Entity, at: V3, tall: number): number | n
 export function nearestPart(g: Game, e: Entity, at: V3): { x: number; y: number; z: number; gap: number } | null {
   const p = partsNow(g, e);
   if (!p) return null;
+  const caps = p.caps;
   const best = { x: 0, y: 0, z: 0, gap: Infinity };
-  for (let i = 0; i < p.n; i++) {
-    const o = i * 7;
-    const d = [p.caps[o + 3] - p.caps[o], p.caps[o + 4] - p.caps[o + 1], p.caps[o + 5] - p.caps[o + 2]];
-    const span = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-    const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x - p.caps[o]) * d[0] + (at.y - p.caps[o + 1]) * d[1] + (at.z - p.caps[o + 2]) * d[2]) / span)) : 0;
-    const [x, y, z] = [p.caps[o] + d[0] * t, p.caps[o + 1] + d[1] * t, p.caps[o + 2] + d[2] * t];
-    const gap = Math.max(0, Math.hypot(at.x - x, at.y - y, at.z - z) - p.caps[o + 6]);
-    if (gap < best.gap) Object.assign(best, { x, y, z, gap });
+  for (let o = 0; o < p.n * 7 && best.gap > 0; o += 7) {
+    const ax = caps[o];
+    const ay = caps[o + 1];
+    const az = caps[o + 2];
+    const dx = caps[o + 3] - ax;
+    const dy = caps[o + 4] - ay;
+    const dz = caps[o + 5] - az;
+    const span = dx * dx + dy * dy + dz * dz;
+    const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x - ax) * dx + (at.y - ay) * dy + (at.z - az) * dz) / span)) : 0;
+    const x = ax + dx * t;
+    const y = ay + dy * t;
+    const z = az + dz * t;
+    const near = best.gap + caps[o + 6];
+    if ((at.x - x) ** 2 + (at.y - y) ** 2 + (at.z - z) ** 2 > near * near * (1 + 1e-9)) continue; // (no nearer than the nearest yet: most of them, told without the root)
+    const gap = Math.max(0, Math.hypot(at.x - x, at.y - y, at.z - z) - caps[o + 6]);
+    if (!(gap < best.gap)) continue;
+    best.x = x;
+    best.y = y;
+    best.z = z;
+    best.gap = gap;
   }
   return best;
 }

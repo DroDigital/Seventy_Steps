@@ -58,6 +58,7 @@ export interface Kit {
   levels: Readonly<Record<LevelId, number>>;
   reinforced: number;
   doses: number;
+  rounds?: number; // spare rounds past what is carried with no keepsake
   draughts: number; // Laudanum past the start's doses
 }
 
@@ -291,7 +292,7 @@ function equipFor(g: Game, kit: Kit): void {
   g.player.reagent = g.player.reagentMax = kit.doses;
   g.mind.upgrades.draught = kit.draughts;
   g.player.laudanum = laudanumMax(g);
-  g.player.rounds = GUN.carry;
+  g.player.rounds = GUN.carry + (kit.rounds ?? 0);
   const h = g.ecs.c.health.get(g.player.id)!;
   h.hp = h.max;
 }

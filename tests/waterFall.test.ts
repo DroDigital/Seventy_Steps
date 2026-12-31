@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, WATER, WORLD } from '../src/data/tuning';
-import { fallDark, fallSystem } from '../src/systems/falls';
+import { CLOSES, LAST_FLIGHT } from '../src/data/passage';
+import { PLAYER, SIM, WATER, WORLD } from '../src/data/tuning';
+import { drownedGain } from '../src/render/lantern';
+import { fallDark, fallLeaves, fallSystem } from '../src/systems/falls';
 import { createWorldGame } from '../src/systems/game';
 import { seaChopNow } from '../src/systems/seaChop';
 import { seaHeight } from '../src/world/seaSurface';
@@ -200,6 +202,30 @@ describe('a pit is not the sea', () => {
     expect(g.player.falling!.water).toBeNull();
     for (let i = 0; i < 80; i++) fallSystem(g);
     expect(splashed).toBe(false);
+  });
+
+  it('leaves the world time to come apart once the tentacle has hold of them, and not before (2026-12-30)', () => {
+    const at = (held: number, grab = 5) => fallLeaves({ frame: 90, vy: 0, vx: 0, vz: 0, spin: 1, lip: { x: 0, y: 0, z: 0 }, water: { surface: 0, entered: 1, grab, root: { x: 0, y: 0, z: 0 }, heading: { x: 0, z: 1 }, held, depth: 0 } });
+    expect(at(0, -1)).toBeNull();
+    expect(at(WATER.goes - 1)).toBeNull();
+    expect(at(WATER.goes)).toBeCloseTo((WATER.held - WATER.goes) / SIM.hz);
+    expect(at(WATER.held)).toBe(0);
+    expect(at(WATER.goes)! - LAST_FLIGHT * CLOSES.fall.life).toBeGreaterThan(0.6);
+  });
+
+  it('dims the lantern as it comes down to the face of the sea, never at a blow, and by the metre as it is drawn under (2026-12-30)', () => {
+    const water = { surface: 2, entered: 1, grab: 5, root: { x: 0, y: 0, z: 0 }, heading: { x: 0, z: 1 }, held: 0, depth: 0 };
+    expect(drownedGain(null, 0)).toBe(1); // (a pit has no water, nor has the land)
+    expect(drownedGain(water, 2 + WATER.lamp[0])).toBe(1);
+    expect(drownedGain(water, 2 + WATER.lamp[1])).toBeCloseTo(WATER.soaked);
+    let before = 1;
+    for (let y = 4; y > -4; y -= 0.05) {
+      const gain = drownedGain(water, y);
+      expect(gain).toBeLessThanOrEqual(before);
+      expect(before - gain).toBeLessThan(0.08);
+      before = gain;
+    }
+    expect(before).toBeLessThan(0.05);
   });
 
   it('has a dark that is the time held\'s alone', () => {

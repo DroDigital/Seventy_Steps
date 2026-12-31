@@ -23,9 +23,14 @@ const LOOKED_AT: ReadonlySet<string> = new Set(['torch', 'fire', 'window']);
  *  came between them and the eye; the flame itself is behind such a thing or not by the depth of the picture, and its light falls past it. */
 const opaque = (c: Collider): boolean => !c.lightPass && !c.stands;
 
+/** The room a light is of the whole of (2026-12-31: a window with the moon in it): from anywhere in it, and a step before its doors, what it lights is seen, whatever stands before the window itself. */
+export interface Home { x: number; z: number; y: number; half: number }
+const DOORSTEP = 2.5; // metres
+const atHome = (h: Home | undefined, p: V3): boolean => !!h && Math.max(Math.abs(p.x - h.x), Math.abs(p.z - h.z)) < h.half + DOORSTEP && p.y > h.y - 2 && p.y < h.y + 7;
+
 export interface Sighted {
-  /** `held`: the solids it burns within, if it does, and `on`, those it burns on the head of (worldLights.ts `LightSpot`). */
-  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; on?: readonly Collider[]; walled?: true };
+  /** `held`: the solids it burns within, if it does, and `on`, those it burns on the head of (worldLights.ts `LightSpot`). `home`: the room it is of the whole of. */
+  s: { x: number; y: number; z: number; kind: string; held?: readonly Collider[]; on?: readonly Collider[]; walled?: true; home?: Home };
   /** The share of the light that shows (0..1): set by `update`. */
   v: number;
 }
@@ -75,7 +80,7 @@ export function createLightSight(world: () => CollisionWorld | null): LightSight
       let picks = 0;
       held.length = near.length;
       near.forEach((n, i) => {
-        const open = !w || !(LOOKED_AT.has(n.s.kind) || n.s.walled);
+        const open = !w || !(LOOKED_AT.has(n.s.kind) || n.s.walled) || atHome(n.s.home, eye);
         let st = states.get(n.s);
         if (!st || time - st.listed > forget) states.set(n.s, (st = { goal: open ? 1 : 0, value: open ? 1 : 0, looked: -Infinity, listed: time }));
         st.listed = time;

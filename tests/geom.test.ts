@@ -5,9 +5,21 @@ import { CAMERA_MODES } from '../src/data/cameraModes';
 import { CAMERA } from '../src/data/tuning';
 import { createCameraRig, stepCamera } from '../src/systems/camera';
 import { createArenaWorld } from '../src/world/arena';
-import { hasLineOfSight, raycast, resolveCapsule } from '../src/world/colliders';
+import { hasLineOfSight, landsAt, raycast, resolveCapsule } from '../src/world/colliders';
 
 describe('geometry', () => {
+  it("a ball that goes into the ground ends in it, and one that meets a wall first at the wall (2026-12-30: up to two metres short, and it was not heard)", () => {
+    const w = createArenaWorld();
+    const [from, to] = [v3(0, 1.3, 0), v3(0, -0.5, 6)];
+    const flat = { ...w, colliders: [], ground: () => 0 };
+    const t = landsAt(flat, from, to);
+    expect(from.y + (to.y - from.y) * t).toBeCloseTo(0, 2);
+    expect(raycast(flat, from, to)).toBeLessThan(t);
+    const walled = { ...flat, colliders: [{ kind: 'obox' as const, x: 0, z: 2, hx: 1, hz: 0.1, yaw: 0, y0: 0, y1: 3 }] };
+    expect(landsAt(walled, from, to)).toBeCloseTo(1.9 / 6, 3);
+    expect(landsAt(flat, from, v3(0, 1.3, 6))).toBe(1);
+  });
+
   it('measures segment-to-segment distance', () => {
     expect(segSegDist2(v3(-1, 0, 0), v3(1, 0, 0), v3(0, 1, -1), v3(0, 1, 1))).toBeCloseTo(1);
     expect(segSegDist2(v3(0, 0, 0), v3(0, 0, 2), v3(1, 0, 0), v3(1, 0, 2))).toBeCloseTo(1);

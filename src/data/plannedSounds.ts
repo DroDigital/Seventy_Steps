@@ -1,5 +1,5 @@
 /**
- * The recordings the game is ready for (round 40): sounds that a recording improves on the recipe that stands in for them.
+ * The recordings the game is ready for (round 40): sounds that a recording improves on the recipe that stood for them (a recipe that stays beneath one is itself a recording since 2026-12-31: data/recordedAs.ts).
  * Most have been found, CC0, on Freesound (public/audio/CREDITS.md); those with no files yet (pipeDraw) wait to be made
  * with Suno Sounds, from the prompt each carries. A recording improves on the recipe that stands in for it now (data/foleySounds.ts, data/doorSounds.ts). Each is a set of takes, named
  * `<file>1`, `<file>2` under public/audio/sfx. The game plays nothing of them until the files are there: drop them in,

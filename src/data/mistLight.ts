@@ -8,17 +8,23 @@
 /** The moon's shafts: the mist's light is dimmed where the moon does not reach it (the shadows of trunks, roofs and stones carry into the air), and a little lifted where it does. */
 export const SHAFT = {
   steps: 16, // taps along each pixel's ray, their start dithered as the mist's is
+  looks: 3, // and in how many places of each of them the moon's maps are asked
+  thin: 0.012, // the share of the whole picture's light a step's mist must have for more than one of them
   reach: 56, // both moon cascades, fading out at the end of the mist march
   gain: 1.1, // how far the mist's light follows the share of its ray the moon reaches (the mist in full shadow keeps a twelfth of its light; the first cut, 1.4 against a floor of 0.8, lifted the gaps by a quarter and glared in the Vermont wood's stills; 3 was glare)
   floor: 0.9, // the share of its ray the moon is taken to reach on average: where the share is this the mist keeps the glow round 58 left it, so a gap in the shafts is lifted by a tenth of it at most and what stands in the moon's way only darkens
-  moonLow: 0.18, // the moon's height (sine of its elevation) below which there are no shafts, and
-  moonFull: 0.38, // ...from which they are whole (the course of the night keeps the moon between 0.36 and 0.9)
+  moonLow: 0.1, // the moon's height (sine of its elevation) below which there are no shafts, and
+  moonFull: 0.19, // ...from which they are whole (the course of the night keeps the moon between 0.19 and 0.34: data/moonlight.ts)
   moonHigh: [0.62, 0.95, 0.5] as const, // from this height the moon stands so high its shadows are short; by that, shafts fall to this share
   mistLeast: 0.012, // the low mist's density at the ground (as drawn) below which there are none, and
   mistFull: 0.05, // ...from which they are whole
   cloud: { rain: 0.55, storm: 1, gale: 0.35 } as Readonly<Record<string, number>>, // how far a spell veils the moon (at its fullest): shafts fade as it comes
+  thrown: 0.2, // how much weaker the shafts are for each share more of the moon's light a land throws back (snow: data/looks.ts `fill`): the mist over it is lit from below, in the shade of a hill too
   ease: 1.4, // seconds for them to come on or go
 };
+
+/** 2026-12-31: the lamps' own shafts (shaders/fogLamps.ts): how much of its glow a shadowed stretch keeps, in how many places a ray is asked, the share of its reach it is asked over, and the glow under which it is not asked at all. */
+export const LAMP_SHAFT = { floor: 0.16, steps: 8, within: 0.7, least: 0.012 };
 
 /** Round 116: the lantern's own shafts. Its glow in the mist (gathered in closed form along each ray, shaders/fog.ts) is dimmed where its depth map (render/lanternShadow.ts) has something solid between it and the air: a trunk, a pillar, a wall's end cuts a wedge of dark out of its halo (shaders/fogLantern.ts). */
 export const LANTERN_SHAFT = {
@@ -26,6 +32,7 @@ export const LANTERN_SHAFT = {
   least: 0.004, // the halo's brightness along a ray below which it is not marched: a cut of all of it would not show in the palette
   gain: 0.9, // how far the glow follows the share of it the lantern reaches (1: wholly)
   floor: 0.15, // the share of its glow a stretch wholly behind something keeps: the lantern is a flame, not a point, and the mist about a shadow is lit
+  brass: 2.2, // how much deeper than on the ground the shadow of the lantern's own brass stands in the air, which nothing else lights (a power of the share let through)
 };
 
 /** Where a light throws its glow in the mist (render/lampAim.ts): a unit direction and how sharply the light holds to it (0: all round). */

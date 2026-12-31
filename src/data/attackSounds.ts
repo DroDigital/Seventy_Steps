@@ -10,6 +10,8 @@
  */
 
 import type { AoeMotif } from '../render/aoeLook';
+import type { EffectId } from './effectSets';
+import { as } from './effectTag';
 import { noise, tone, type FilterType, type Layer, type Sound, type Wave } from './sounds';
 
 export interface Timbre {
@@ -36,6 +38,18 @@ export const TIMBRE: Readonly<Record<AoeMotif, Timbre>> = {
   ash: { body: 85, grit: { type: 'lowpass', hz: 900, to: 220, q: 0.7 } },
   stain: { body: 70, grit: { type: 'bandpass', hz: 520, to: 140, q: 1.2 }, tone: { src: 'sine', hz: 190, to: 70 }, wet: true },
 };
+
+/** What a motif's gathering and burst on a way are recorded as (public/audio/made/way): frost gathers as cracking stone does; ash and stain, and an eye's burst, as what is nearest them. */
+const GATHERED: Readonly<Record<AoeMotif, EffectId>> = { plain: 'way/gather_plain', tide: 'way/gather_tide', glyph: 'way/gather_glyph', crack: 'way/gather_crack', flame: 'way/gather_flame', spore: 'way/gather_spore', coil: 'way/gather_coil', eye: 'way/gather_eye', root: 'way/gather_root', star: 'way/gather_star', frost: 'way/gather_crack', ash: 'way/gather_plain', stain: 'way/gather_spore' };
+const BURST: Readonly<Record<AoeMotif, EffectId>> = { plain: 'way/burst_plain', tide: 'way/burst_tide', glyph: 'way/burst_glyph', crack: 'way/burst_crack', flame: 'way/burst_flame', spore: 'way/burst_spore', coil: 'way/burst_coil', eye: 'way/burst_glyph', root: 'way/burst_root', star: 'way/burst_star', frost: 'way/burst_frost', ash: 'way/burst_ash', stain: 'way/burst_stain' };
+
+/** A ring on a way marked, `seconds` before it bursts. */
+export const wayGathers = (motif: AoeMotif, seconds: number): Sound => as(gather(TIMBRE[motif], Math.min(0.9, seconds)), GATHERED[motif], { fit: Math.min(0.9, seconds), ...(motif === 'frost' && { pitch: 1.25 }) });
+/** And bursting, `radius` metres of it: the wider, the lower and the louder. */
+export function wayBursts(motif: AoeMotif, radius: number): Sound {
+  const size = Math.min(1, radius / 4);
+  return as(burst(TIMBRE[motif], size), BURST[motif], { gain: 0.8 + 0.3 * size, pitch: 1.12 - 0.2 * size });
+}
 
 /** Where each sound sits, as the gain it is played at: a landing as present as a blow, the rest in proportion. */
 export const ATTACK_MIX = {

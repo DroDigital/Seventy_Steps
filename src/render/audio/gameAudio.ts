@@ -9,6 +9,8 @@
  * blows land on them; what the creatures' throats and bodies give out is creatureVoices.ts's. The
  * listener is the camera. A failing mind (round 22) hears a
  * whisper now and then at one ear, and nothing else is added to the sound. Read-only on the simulation.
+ * 2026-12-28 (docs/IMPACT.md §6): hits and blows, what falls and breaks, the blows he takes and the revolver are their own (blowAudio.ts,
+ * struckAudio.ts, fallAudio.ts, gunAudio.ts); the older cue of each is heard only until their recordings are there.
  */
 
 import type * as THREE from 'three';
@@ -19,12 +21,14 @@ import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
 import { AUDIO } from '../../data/tuning';
 import { CREATURE_STEPS } from '../../data/creatureSteps';
+import { FALL_MIX } from '../../data/fallSounds';
 import { ENDING_NARRATION } from '../../data/endingNarration';
 import type { EndingId } from '../../data/endings';
 import { NARRATOR } from '../../data/intro';
 import { shown } from '../../data/speech';
 import { bossLine } from '../../data/speechLines';
 import type { VoiceId } from '../../data/voices';
+import { isLightShy } from '../../systems/lightShy';
 import type { Game, GameEvents } from '../../systems/components';
 import { kitIdOfRoom } from '../../world/dungeonKit';
 import { dungeonRoomAt } from '../../world/terrain';
@@ -43,10 +47,17 @@ import { worldUniforms } from '../worldMaterial';
 import { wetness } from '../wetness';
 import { bedKind } from '../../data/weatherSkins';
 import { CUES, cueFor, dullness, placeSound, type Cue } from './cues';
-import { impactLayers, landedBlow } from './impact';
 import type { Drones } from './drones';
+import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
+import { createBlowAudio } from './blowAudio';
+import { createFallAudio } from './fallAudio';
+import { createSeverAudio } from './severAudio';
+import { createGunAudio } from './gunAudio';
+import { createImpactEar } from './impactEar';
+import { createStruckAudio } from './struckAudio';
+import type { Fallen } from '../physics/fallen';
 import { createFoley } from './foley';
 import { createCreatureFoley } from './creatureFoley';
 import { createCreatureSteps } from './creatureSteps';
@@ -55,6 +66,8 @@ import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
 import { createWayAudio } from './wayAudio';
 import { createTrapAudio } from './trapAudio';
+import { createJourneyAudio, leaps, musicUnder, type JourneyEar } from './journeyAudio';
+import { overWater } from './deepBus';
 import { STORM_MIX, thunderRoll } from '../../data/stormSounds';
 import { createMountAudio } from './mountAudio';
 import { createShipAudio } from './shipAudio';
@@ -97,16 +110,21 @@ export interface GameAudio {
   warm(): void;
   /** Holds the narrator's line, or lets it go on, at the word an ending's gesture answers (round 98). */
   holdVoice(on: boolean): void;
+  /** What a journey sounds of: the veil tells it (2026-12-30: ui/veil.ts `hears`). */
+  readonly journey: JourneyEar;
 }
 
 const HURT: ReadonlySet<string> = new Set(['hit', 'stagger', 'guardBreak', 'riposte', 'interrupted']);
+const DYING_TOP = 3000; // Hz: what the dying hear, over the water the world goes under: about as dull as the world itself is to them by then (AUDIO.muffle)
 const AHEAD = 5; // the first lines of a talk whose recordings are loaded as it begins
 
-export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAudio {
+/** `fallen`: the physics of what has fallen, once it is there: a body it has taken up is heard through its knocks alone. */
+export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen: () => Fallen | undefined = () => undefined): GameAudio {
   const listener = { x: 0, y: 0, z: 0 };
   const right = { x: 1, y: 0, z: 0 };
   const sampler = createSampler(e);
   void sampler.load(setFiles([...Object.values(SAMPLE_SETS), ...Object.values(PLANNED_SETS)]));
+  void effectsOf(e).begin(); // 2026-12-31: what was made in code, recorded
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
@@ -124,7 +142,12 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     const { gain, pan, lowpass } = place(at, range);
     return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? Math.min(lowpass, o.lowpass ?? lowpass) : o.lowpass, bus: o.bus });
   };
-  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
+  const impactEar = createImpactEar({ e, sampler, listener, right, occlusion }); // 2026-12-28: how blows, falls, breakages and shots are heard
+  const blows = createBlowAudio(g, impactEar);
+  const falls = createFallAudio({ g, ear: impactEar, fallen, old: (at) => void recorded('bodyfall', at, AUDIO.eventRange, { gain: FALL_MIX.old }) });
+  const severs = createSeverAudio(impactEar);
+  const gun = createGunAudio({ g, ear: impactEar, duck: (amount) => e.duck(amount) });
+  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy, falls.carried); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
   const varier = createVarier(); // round 40: a recipe is drawn a little anew each time it plays, and never at the last play's pitch
   /** A recipe where `at` is: placed, dulled by the distance, varied. */
@@ -136,7 +159,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     const took = !!rec && recorded(rec, at, o.range ?? AUDIO.eventRange, { fit: o.fit, gain: Math.min(1, o.gain ?? 1) * (o.level ?? 1), pan: o.pan });
     const under = recipeShare(rec, took);
     if (under <= 0) return true;
-    return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined });
+    return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined, fit: o.fit });
   };
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
@@ -144,39 +167,59 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
-  const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right, yieldBeds: ambience.yield }); // round 80: the places heard, the night's voices, the ground underfoot
+  const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right, yieldBeds: ambience.yield, leap: () => leaps(journey) }); // round 80: the places heard, the night's voices, the ground underfoot
   const throats = createCreatureVoices({ e, g, sampler, place, recorded, recipe, busy }); // 2026-12-25: the creatures' calls, cries and bodies
+  const journey = createJourneyAudio(e, sampler, g); // 2026-12-30: the way between two places
   let lastSeconds: number | null = null;
   const play = (cue: Cue): void => {
     const { gain, pan, lowpass, occ } = place(cue.at, AUDIO.eventRange);
     const level = gain * (cue.gain ?? 1);
     const [set, beneath] = STINGER_SAMPLES[cue.sound] ?? [null, 1];
-    const took = set !== null && recorded(set, cue.at, AUDIO.eventRange, { gain: cue.gain, pitch: cue.pitch });
-    if (!took || beneath > 0) playSound(e, varier(`stinger:${cue.sound}`, STINGERS[cue.sound], STINGER_VARY[cue.sound] ?? 1), { gain: level * (took ? beneath : 1), pan, pitch: cue.pitch, lowpass: occ > 0 ? lowpass : undefined });
+    const over = cue.sound === 'unmade' ? e.deep?.node : cue.sound === 'death' ? overWater(e) : undefined; // (UNMADE stands on while the world goes; and who falls is dead once there is none left to hear it in)
+    const took = set !== null && (over ? sampler.play(setOf(set), { gain: level, pan, pitch: cue.pitch, bus: over }) : recorded(set, cue.at, AUDIO.eventRange, { gain: cue.gain, pitch: cue.pitch }));
+    if (!took || beneath > 0) playSound(e, varier(`stinger:${cue.sound}`, STINGERS[cue.sound], STINGER_VARY[cue.sound] ?? 1), { gain: level * (took ? beneath : 1), pan, pitch: cue.pitch, lowpass: over ? DYING_TOP : occ > 0 ? lowpass : undefined, bus: over });
   };
+  const struck = createStruckAudio({ // the blows he takes, from inside; where on him one was is not found, his cry and its old cue
+    g, ear: impactEar, right,
+    daze: (amount) => e.daze(amount),
+    ring: (sound) => void playSound(e, sound, {}),
+    before: (ev) => {
+      if (HURT.has(ev.outcome)) recorded('hurt', null, 1);
+      const cue = ev.outcome === 'guardBreak' ? null : cueFor(g, 'Hit', ev); // (a guard broken has been heard)
+      if (cue) play(cue);
+    },
+    fell: () => void recorded('bodyfall', g.ecs.c.transform.get(g.player.id)?.pos ?? null, AUDIO.eventRange, { gain: FALL_MIX.old, delay: FALL_MIX.his }),
+  });
+  /** What the blows, the falls and the revolver sound for themselves: their older cue is not played. */
+  function heardWhole<K extends keyof GameEvents>(type: K, ev: GameEvents[K]): boolean {
+    if (type === 'Hit') {
+      const hit = ev as GameEvents['Hit'];
+      const [on, him] = [blows.hit(hit), struck.hit(hit)];
+      if (hit.target === g.player.id && !hit.lingering && HURT.has(hit.outcome) && !him) recorded('hurt', null, 1);
+      return on || him;
+    }
+    if (type === 'Shot') return gun.shot(ev as GameEvents['Shot']);
+    if (type === 'DryFire') return gun.dry(ev as GameEvents['DryFire']);
+    return (type === 'Reloading' || type === 'Reloaded') && gun.reloads;
+  }
   g.events.on('Echoes', (ev) => void (ev.change === 'spent' && ev.on === 'ware' && recipe('hands:coins', HANDS.coins, { gain: CLASS_GAIN.hands }))); // a ware bought: coins counted out (a level has its own sound)
   for (const type of Object.keys(CUES) as (keyof GameEvents)[]) {
     g.events.on(type, (ev) => {
+      if (heardWhole(type, ev)) return;
       const cue = cueFor(g, type, ev);
       if (cue) play(cue);
     });
   }
 
   g.events.on('Hit', (ev) => {
-    if (ev.target === g.player.id && !ev.lingering && HURT.has(ev.outcome)) recorded('hurt', null, 1);
-    if (ev.target !== g.player.id && !ev.lingering && HURT.has(ev.outcome)) {
-      throats.struck(ev.target); // a creature cries out as it is struck, in its own voice (round 20)
-    }
-    const landed = landedBlow(g, ev); // the investigator's blow lands: what it meets, layer on layer (round 20)
-    if (!landed) return;
-    const where = g.ecs.c.transform.get(ev.target)?.pos ?? null;
-    for (const l of impactLayers(landed)) recorded(l.set, where, AUDIO.eventRange, { gain: l.gain, pitch: l.pitch, delay: l.delay });
+    if (ev.target !== g.player.id && !ev.lingering && HURT.has(ev.outcome)) throats.struck(ev.target); // a creature cries out as it is struck, in its own voice (round 20)
   });
   g.events.on('Knocked', ({ npc, at, nth }) => {
     for (const l of RAPS[nth] ?? []) recorded(l.set, at, AUDIO.eventRange, { gain: l.gain, pitch: l.pitch * (0.98 + 0.04 * Math.random()), delay: l.at });
     const who = nth === 0 && speakerDef(npc);
     if (who) speech.ahead(`npc:${npc}`, topicOf(g, who).lines.slice(0, 2)); // the answer is ready before the third (2026-12-28)
   });
+  g.events.on('BodyAct', ({ entity, act }) => void (act === 'flinch' && isLightShy(g, entity) && throats.recoils(entity))); // 2026-12-28: the lantern's light falls on what cannot bear it (systems/lightShy.ts)
   g.events.on('Foreboding', ({ sound, pitch }) => void recorded(sound, null, 1, { gain: 0.95, pitch })); // round 26: something vast, far off
   g.events.on('Wandered', ({ at, sound }) => void (sound && recorded(sound, at, 170, { gain: 0.9, pitch: 0.9 }))); // a file comes out of the dark, heard from afar (round 26)
   g.events.on('Vanished', ({ at, struck }) => {
@@ -200,7 +243,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     if (entity === g.player.id) { // UNMADE: the heart stops, the world dulls and goes under, the voices the dying hear
       hushTo = 1;
       play({ sound: 'unmade', at: null });
-      for (const [delay, gain, pitch] of [[0.7, 0.5, 0.7], [1.5, 0.4, 0.62], [2.4, 0.32, 0.8]] as const) recorded('whisper', null, 1, { gain, pitch, delay });
+      for (const [delay, gain, pitch] of [[0.7, 0.5, 0.7], [1.5, 0.4, 0.62], [2.4, 0.32, 0.8]] as const) sampler.play(SAMPLE_SETS.whisper, { gain, pitch, delay, bus: e.deep?.node, lowpass: DYING_TOP });
       return;
     }
     throats.died(entity);
@@ -252,6 +295,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     sampler.play(SAMPLE_SETS.whisper, { gain: lo + (hi - lo) * Math.min(1, k), pan: Math.random() < 0.5 ? -0.9 : 0.9, pitch: 0.78 + 0.22 * Math.random() });
   }
   return {
+    journey,
     warm() {
       realm.warm(trackHere(g.ecs.c.transform.get(g.player.id)?.pos));
     },
@@ -290,15 +334,16 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       e.setMuffle(Math.max(HEART.need, hush * 0.9, DREAD_AIR.muffle, MIND_TIDE.muffle)); // near death the world dulls, and the heart is heard (round 23); a sanity blow closes its high end (round 80), and Unmoored it breathes (round 80)
       region = g.overworld ? (g.overworld.region ?? region) : 'arena'; // out at sea, the last shore's drone
       const scene = bossScene(g); // round 44: the fights engaged, and the horror nearest unmet
-      drones.set(region, scene.fights.length > 0);
+      const leap = leaps(journey);
+      drones.set(region, scene.fights.length > 0, leap);
       const at = g.ecs.c.transform.get(g.player.id)?.pos;
       const roofed = (g.overworld && at && inside(at)) || null;
-      ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null));
+      ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null), leap);
       weatherBed.set(bedKind(g.overworld?.region, g.overworld?.weather.kind ?? 'clear'), g.overworld?.weather.amount ?? 0, !!roofed); // round 26 (round 80: on snow and sand a storm is the wind alone, not the wash of rain)
       if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });
-      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: e.hushed, paused });
+      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: Math.max(e.hushed, musicUnder(journey)), paused });
       dread.update(seconds, paused);
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);
@@ -315,6 +360,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       }
       whispers(fx.heard, seconds); // (round 80: the mind's pressure leans the whispers in: fx.ts)
       throats.update(seconds);
+      blows.update();
+      struck.update(seconds);
+      falls.update(seconds);
+      severs.update(seconds);
+      gun.update();
       foley.update(seconds, place);
       treads.update(seconds, place);
       marked.update(seconds);

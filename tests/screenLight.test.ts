@@ -18,8 +18,10 @@ describe('the picture\'s finer light (round 113)', () => {
   it('shades the world at a thing\'s foot from every light it has, and neither a flame nor, but for a share, a body', () => {
     const src = REACHED_FRAG.replace(/\s+/g, ' ');
     expect(src).toContain('mark > 1.5 || mark < 0.5 ? 0 : mark > 1.1 ? 3 : mark < 0.9 ? 2 : 1'); // (a flame and the Colour, a leaf, a body, a surface)
-    expect(src).toContain(`if (kind == 2) { gl_FragColor.b = ${GROUNDING.body.toFixed(4)} * lit; return; }`);
-    for (const light of ['lost += moon * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true)', 'across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true)']) expect(src).toContain(light);
+    const body = src.slice(src.indexOf('if (kind == 2) {'), src.indexOf('return; }', src.indexOf('if (kind == 2) {')));
+    expect(body).toContain(`gl_FragColor.rb = vec2(1.0 - (1.0 - left) * (sky + beam) / (sky + beam + others + 1e-4), ${GROUNDING.body.toFixed(4)} * lit);`); // (2026-12-31: a body is darker for the alley or the cloud's shadow it stands in, and by no more than the share of its light that the moon and the sky give)
+    expect(body).not.toContain('across('); // (and by nothing that stands about it: that is its own shader's)
+    for (const light of ['lost += moon * cloud.x * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true)', 'across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true)']) expect(src).toContain(light);
     expect(src).toContain('across(off, kind, to / d, min(uReached.y, d - 0.3), begin, false)'); // (the lantern's own carrier throws none from it)
     for (const share of [LIGHTING.contact.strength, LIGHTING.ao.strength, LIGHTING.ao.direct, GROUNDING.body]) {
       expect(share).toBeGreaterThan(0);
@@ -31,7 +33,7 @@ describe('the picture\'s finer light (round 113)', () => {
   it('knows what shines of itself by its mark, and takes it for nothing else', () => {
     const own = [(1 + OWN_MARK).toFixed(2), (0.75 - OWN_MARK).toFixed(2)];
     expect(WORLD_FRAG).toContain(`${own[0]}, smoothstep(0.3, 0.9, uEmissive)`);
-    expect(PORTAL_FRAG).toContain(`1.0), ${own[1]});`); // (a gate's window: a body to the realm's grade)
+    expect(PORTAL_FRAG).toContain(`mix(${own[1]}, 0.75, theirs.a));`); // (a gate's window: a body to the realm's grade, that shines of itself; and whoever is seen in it is a body and no more)
     expect(Number(own[0])).toBeGreaterThan(1); // neither wet (under 0.995)
     expect(Number(own[0])).toBeLessThan(1.1); // nor a leaf
     expect(Number(own[1])).toBeGreaterThan(0.5); // nor the Colour
@@ -43,7 +45,8 @@ describe('the picture\'s finer light (round 113)', () => {
     expect(1 - 0.08 + LEAF_MARK).toBeGreaterThan(1.1); // and a leaf, wet or dry, as nothing but a leaf: neither the stone it grows on nor a flame (over 1.5)
     expect(1 + LEAF_MARK).toBeLessThan(1.5);
     expect(POST_FRAG).toContain('bool wet = !person && !burning && centre.a < 0.995'); // (`burning`: Ghatanothoa's lava, marked close beside it, shaders/stoneGaze.ts)
-    expect(POST_FRAG).toContain('wetReflect(p, contactNormal(uv, p), (1.0 - centre.a) / 0.08');
+    expect(POST_FRAG).toContain('float shine = (1.0 - centre.a) / 0.08');
+    expect(POST_FRAG).toContain('wetReflect(p, contactNormal(uv, p), shine, ');
     expect(LIGHTING.sheenMirror.strength).toBeLessThan(1);
   });
 

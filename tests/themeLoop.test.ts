@@ -1,7 +1,8 @@
+import { statSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME } from '../src/data/tuning';
 import type { AudioEngine } from '../src/render/audio/engine';
-import { leapAt, playMenuMusic } from '../src/render/audio/music';
+import { leapAt, MENU_MUSIC, playMenuMusic, type Music } from '../src/render/audio/music';
 import { createThemeLoop, FADE_IN, FADE_OUT, passLength, seamAt, seamIn } from '../src/render/audio/themeLoop';
 
 const DURATION = 209.16; // the track's length
@@ -125,6 +126,10 @@ describe("the title theme loops by a crossfade (round 22), where a leap was hear
     const before = ctx.sources.length;
     loop.tick();
     expect(ctx.sources).toHaveLength(before); // and no more than that
+    expect(loop.duration).toBe(DURATION);
+    expect(loop.stands(10 + 2)).toBeCloseTo(seamIn() + 2, 9); // (what beats behind the title is told where the track is)
+    expect(loop.stands(10 + L - 0.01)).toBeCloseTo(seamAt(DURATION) - 0.01, 9);
+    expect(loop.stands(10 + L * 3 + 5)).toBeCloseTo(seamIn() + 5, 6); // the newest pass that has come in, not the one it fades out over
     loop.stop();
     expect(ctx.sources.every((s) => s.stopped)).toBe(true);
     loop.tick();
@@ -134,6 +139,11 @@ describe("the title theme loops by a crossfade (round 22), where a leap was hear
 
 /** The title's theme in a page where everything is allowed, the graph and decoder faked. */
 describe('the theme crosses over to the loop near its end, and leaps only where the track is not yet decoded', () => {
+  it('has its hits measured in the very recording that is played', () => {
+    // Another theme, or this one cut anew, has them elsewhere, and what beats behind the title would beat beside it: `python3 tools/theme_pulse.py` says where they are. Then THEME.hit and THEME.pulse, what was measured above, and this.
+    expect(statSync(`public/${MENU_MUSIC}`).size).toBe(4_710_901);
+  });
+
   class FakeAudio {
     static made: FakeAudio[] = [];
     paused = true;
@@ -175,11 +185,30 @@ describe('the theme crosses over to the loop near its end, and leaps only where 
     vi.unstubAllGlobals();
   });
 
+  let theme: Music;
   const started = async (): Promise<FakeAudio> => {
-    playMenuMusic(engine, 1);
+    theme = playMenuMusic(engine, 1);
     await vi.advanceTimersByTimeAsync(10);
     return FakeAudio.made[0];
   };
+
+  it('says where in the track it is heard to be: as late as the sound comes out, and on through the crossover', async () => {
+    expect(playMenuMusic(engine, 1).stands()).toBeNull(); // (it has not begun)
+    FakeAudio.made = [];
+    const audio = await started();
+    audio.currentTime = 11;
+    expect(theme.stands()).toEqual({ at: 11, pass: passLength(DURATION) });
+    Object.assign(ctx, { outputLatency: 0.2 }); // headphones without a wire
+    expect(theme.stands()!.at).toBeCloseTo(10.8, 9);
+    Object.assign(ctx, { outputLatency: 0 });
+    audio.currentTime = seamAt(DURATION) - THEME.prepare + 1;
+    await vi.advanceTimersByTimeAsync(100);
+    audio.currentTime = seamAt(DURATION) + 0.05;
+    await vi.advanceTimersByTimeAsync(100);
+    const { at } = theme.stands()!;
+    expect(at).toBeGreaterThanOrEqual(seamIn()); // the new pass's place, from its lead-in
+    expect(at).toBeLessThan(seamIn() + 0.5);
+  });
 
   it('decodes the track only as its end nears, and crosses over once it has, fading the element out under the loop', async () => {
     const audio = await started();

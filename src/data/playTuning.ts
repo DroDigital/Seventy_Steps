@@ -31,7 +31,8 @@ export const AUDIO = {
   bossFade: 2, // ...and a boss fight's bed swells in and out over this
   swellHz: 0.06, // drones breathe this slowly...
   swell: 0.3, // ...by this share of their level
-  polyphony: 24, // one-shot sounds at once; more are dropped
+  polyphony: 36, // one-shot sounds at once; more are dropped (2026-12-28: it was 24, before a blow was four sounds)
+  reserve: 12, // ...and so many more kept for what must be heard whatever else sounds: a blow, a shot, a foe's warning
   near: 3, // metres: sounds are whole this close, fading to nothing at their range
   eventRange: 40, // the range of event stingers (blows, shots) away from the investigator
   callGap: 2.5, // a creature calls at most this often, even when it turns on the investigator
@@ -68,6 +69,7 @@ export const THEME = {
   wait: 4, // the title opens by itself after this long if the theme has neither sounded nor been refused (a slow line)
   wake: 0.35, // seconds it gives WebAudio to start running once the theme may play, before it counts as refused (round 20)
   hit: 3.85, // where the first hit lands (playtest round 9)
+  pulse: { every: 7.273, last: 27 }, // its great hits come every second bar, 66 beats a minute from the first to the last (2026-12-30, measured: 3.6365 s a bar over 52 of them), and so many of them have come when the ending rings out: what hangs behind the title beats with them (render/deep/score.ts)
   overlap: 3.6, // looping, each pass gives way to the next over this long: the ending's decay fades out as the lead-in, from `hit − overlap`, fades in, and the first hit lands as it ends (round 22, themeLoop.ts)
   trim: 0.25, // the last of the file, its encoder's padding, is left out of the crossfade
   prepare: 30, // the whole track is decoded this long before its ending, for the crossfade to play from (never, if the title is left sooner)
@@ -137,8 +139,11 @@ export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];
 export const DEFAULT_DIFFICULTY: DifficultyId = 'deep';
 export const isDifficulty = (v: unknown): v is DifficultyId => typeof v === 'string' && Object.hasOwn(DIFFICULTIES, v);
 
-/** The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. */
-export const UI = { baseHeight: 720, least: 1, most: 2.5 };
+/**
+ * The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. The HUD alone goes lower: its corners need `hudAcross` pixels between them, so on a picture
+ * narrower than that (a phone held upright, a small window with the interface set large) it is drawn smaller; under `hudNarrow` its parts are set closer (ui/hudCss.ts).
+ */
+export const UI = { baseHeight: 720, least: 1, most: 2.5, hudAcross: 640, hudNarrow: 940 };
 /** A first launch on a Steam Deck (round 47): its 1280 × 800 seven inches show the picture at 720 lines, the UI at ×1; larger text and captions. */
 export const DECK = { uiScale: 1.15, captions: 1.2 };
 
@@ -213,15 +218,15 @@ export const OIL = { carry: 5 };
  */
 export const GUN = {
   chamber: 6, // rounds the cylinder holds
-  carry: 18, // three spare cylinders carried, beyond the six already loaded (it was two: a first public playthrough ran dry again and again, "why is it so difficult to find bullets?")
-  start: 12, // spare rounds a new investigator carries (and the cylinder starts full; it was 6)
+  carry: 0, // spare rounds carried beyond a full cylinder: none, six shots in all (2026-12-31, asked: "it should start at max 6 (so one magazine) and up to 18 with the 2 keepsakes"; it was 18). The Sexton's Cartridge Belt and Johansen's pouch add six each (data/keepsakes.ts). What is loaded and what is spare are counted together (gun.ts `leadHeld`)
+  start: 0, // spare rounds a new investigator carries (the cylinder starts full; it was 12)
   box: 6, // rounds in a box bought
   find: 4, // rounds in a box lying about the open world...
   cache: 4, // ...and in each dungeon's caches
   reach: { near: 3, far: 18, floor: 0.25, curve: 1.3 }, // damage: whole to `near` metres, then falling to `floor` of it at `far`, by this power of the way there (1 is evenly; more, sooner). (2026-12-27, asked: more damage. It was 0.12 at fifteen metres, by 1.6: half gone at seven)
   scatter: { base: 0.6, perMetre: 0.9 }, // aim: the cone the bullet may stray in, in degrees, `base` up to `near` metres and the more for each metre past it
   keen: { chance: 0.1, weight: 1.5 }, // its critical strikes (systems/keen.ts)
-  silver: { carry: 12, weight: 1.6, horror: 0.5, worth: 50 }, // (2026-12-27, asked) silver rounds: the most that are carried, those in the cylinder counted; what one weighs on those the bestiary says silver hurts (on anything else it does what lead does), and the share of what that adds that counts on a horror; the Echoes paid for each one given that there is no room for
+  silver: { carry: 6, weight: 1.6, horror: 0.5, worth: 50 }, // (2026-12-27, asked) silver rounds: the most that are carried, those in the cylinder counted, whatever keepsakes are held (2026-12-31, asked: "always only 1 magazine of 6"; it was 12); what one weighs on those the bestiary says silver hurts (on anything else it does what lead does), and the share of what that adds that counts on a horror; the Echoes paid for each one given that there is no room for
   level: { max: 5, damage: 0.15, reach: 1.5, scatter: 0.1, cost: [1, 1, 2, 2, 3] as readonly number[] }, // each level set in: its share of damage, the metres it puts `near` and `far` off, its share less scatter; the star-stones each costs
 };
 
@@ -299,7 +304,7 @@ export const LIGHTS = {
     fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
   } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
-  lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
+  lantern: { color: [1, 0.74, 0.4] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts); its colour is `LANTERN.color`'s (tuning.ts), where no flame of its own says what it burns with
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
@@ -351,6 +356,12 @@ export const FOG = {
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
   lantern: 0.35, // ...and the investigator's own lantern, that is in the low mist itself, and would wash the stones about them
   glowLimit: 0.12, // peak channel the lantern and all local lights together can add through the mist
+  // (2026-12-29) How bright the mist itself may be, against its realm's own colour at full: up to `knee` as the moon and the banks have it, and past it
+  // along a shoulder toward `most`. It is added after the scene's tones are mapped and had none of its own. Where the eye looks toward a low moon
+  // through a bank that something stirs it came to twice its colour, past every colour the palette has for it: a white-yellow blaze in hard rings,
+  // and nothing to be seen through it (Goody Manton's in Arkham). `pale` in a realm whose mist is pale of itself (its brightest channel `from`):
+  // there the palette has colours on up to white, and the Dreamlands' glow is theirs. Measured realm by realm: tests/palette.test.ts.
+  bright: { knee: 1.1, most: 1.3, pale: 1.7, from: [0.68, 0.76] as const },
   start: 5, // metres from the lens where the mist begins to gather...
   full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
@@ -390,6 +401,7 @@ export const FOE_BARS = {
   max: 8, // at once, nearest first
   range: 22, // metres
   height: 0.35, // metres above the head
+  strays: 46, // px a plate may be set lower than its place, out of the vitals' corner or the compass's; one that would go farther is left out, unless its foe is locked on
 };
 
 /** The map (playtest round 1): what the investigator has seen stays drawn; the rest lies under fog. */
@@ -448,7 +460,9 @@ export const FALL = {
   drag: 10, // ...per second it is lost over the void: a run takes the body 0.45 m past the lip (4.5 / 10), not across the pit
   follow: 0.65, // the camera follows the falling body this share of the way down...
   lookPitch: 1.42, // ...and swings up over the hole to look down after them (radians: the ledge would hide a body that fell from a camera behind it)
-  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first
+  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first...
+  shade: 0.5, // ...and how dark that is at the foot of it, or in the sea (2026-12-30: it was black, and stayed so for four seconds; the world comes apart over the last of it now: ui/journeys.ts)
+  goes: 10, // frames into the fall at which the world begins to come apart, to be gone at its foot
   spin: 3.4, // rad/s: the tumble, head first
 };
 
@@ -476,7 +490,10 @@ export const WATER = {
   root: 4, // metres: the tentacle rises this far from the body, ahead of it and to one side (out of deeper water), and stays this far ahead as it draws it out
   follow: 0.92, // the camera follows the body this far down: it sees the surface close over it
   lookPitch: 0.95, // radians: and looks down at it, not straight down (the water is not a hole)
-  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes to black
+  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes dark (as far as FALL.shade)
+  goes: 26, // frames held at which the world begins to come apart, to be gone as they are past saving
+  lamp: [1.5, 0.35] as readonly [from: number, to: number], // metres the flame is over the face of the sea between which that dims it, as it comes down to it...
+  soaked: 0.22, // ...to this share of its light; and it is less by the metre as it is drawn down (2026-12-30: it burnt whole at the very face of the sea, which was one flat pale green for metres about)
 };
 
 /** The first steps' card (round 102, ui/firstSteps.ts): metres, radians and 60 Hz frames. */

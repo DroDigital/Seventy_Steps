@@ -88,12 +88,12 @@ describe('the ways to the open arenas', () => {
     expect(WAYS.fail.damage).toBe(0);
   });
 
-  it('say two omens at the least, in capitals as the others of the game are', () => {
+  it('say two omens at the least, written as sentences as what else is said on the HUD is (2026-12-29)', () => {
     for (const p of plans) {
       expect(p.way.omens.length, p.boss).toBeGreaterThanOrEqual(2);
       for (const o of p.way.omens) {
         expect(o.at, `${p.boss}: ${o.words}`).toBeGreaterThan(0);
-        expect(o.words, p.boss).toBe(o.words.toUpperCase());
+        expect(o.words, p.boss).toMatch(/^[A-Z].*[a-z].*[.?!]$/);
       }
     }
   });

@@ -67,6 +67,23 @@ describe('time slicing', () => {
     expect(slicer.pending).toBe(0);
   });
 
+  it('takes the jobs it is told of first before any other, as long as there are any (2026-12-28: the ground a dreamer wakes on)', () => {
+    let t = 0;
+    const slicer = createSlicer(() => t);
+    const done: number[] = [];
+    function* job(id: number): Generator {
+      for (let i = 0; i < 2; i++) {
+        t++;
+        yield;
+      }
+      done.push(id);
+    }
+    for (const id of [1, 2, 3, 4]) slicer.add(id, job(id));
+    slicer.run(1, [3, 9, 2]); // (a key nobody added is passed over)
+    slicer.run(100, [3, 9, 2]);
+    expect(done).toEqual([3, 2, 1, 4]);
+  });
+
   it('finishes one job at once when it cannot wait, leaving the others queued', () => {
     const slicer = createSlicer(() => 0);
     const done: number[] = [];

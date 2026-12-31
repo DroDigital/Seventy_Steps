@@ -3,17 +3,34 @@
  * the weather horizontally, while the land's small changes of elevation are ignored. */
 import { MIST_NOISE_GLSL } from '../mistNoise';
 
-export const CLOUDS_GLSL = /* glsl */ `
+/** The clouds themselves: how thick they are at a point of the shell, seen from a place on the land. (render/skyMap.ts asks it for the shadows they throw there.) */
+export const BILLOWS_GLSL = /* glsl */ `
 ${MIST_NOISE_GLSL}
 const float planet = 64.0;
 const float baseHeight = 0.85;
 const float topHeight = 1.47;
+float altitudeAt(vec3 p) {
+  return length(p + vec3(0.0, planet, 0.0)) - planet;
+}
+// \`from\`: where on the land one stands (metres), \`p\` the point as seen from there (km), \`fine\`: how much more broken than the sky shows them.
+float billowsFrom(vec3 p, float cover, vec2 from, float fine) {
+  float h = (altitudeAt(p) - baseHeight) / (topHeight - baseHeight);
+  if (h <= 0.0 || h >= 1.0) return 0.0;
+  vec3 q = p * vec3(1.35, 1.8, 1.35);
+  q.xz += from * 0.00135 + uTime * vec2(0.006, 0.0025);
+  float shape = smoothstep(0.0, 0.19, h) * (1.0 - smoothstep(0.52, 1.0, h));
+  float field = 0.56 * fogNoise(q) + 0.28 * fogNoise(q * 2.4 + 8.3)
+              + 0.16 * fogNoise(q * 5.7 - 3.2 + vec3(0.0, uTime * 0.011, 0.0));
+  if (fine > 0.0) field += fine * (0.6 * fogNoise(q * 11.3 + 4.7) + 0.4 * fogNoise(q * 23.0 + 1.9) - 0.5);
+  return shape * smoothstep(0.56, 0.82, field + 0.45 * (cover - 0.38) - (1.0 - shape) * 0.12);
+}
+`;
+
+export const CLOUDS_GLSL = /* glsl */ `
+${BILLOWS_GLSL}
 float airDistance(float dy, float altitude) {
   float b = planet * dy;
   return sqrt(b * b + altitude * (2.0 * planet + altitude)) - b;
-}
-float altitudeAt(vec3 p) {
-  return length(p + vec3(0.0, planet, 0.0)) - planet;
 }
 
 // Light scattered into the sky below the cloud deck. Leave the far silhouettes'
@@ -35,14 +52,7 @@ vec3 airAlong(vec3 d, vec3 sky, float toCloud, float phase) {
 }
 
 float billows(vec3 p, float cover) {
-  float h = (altitudeAt(p) - baseHeight) / (topHeight - baseHeight);
-  if (h <= 0.0 || h >= 1.0) return 0.0;
-  vec3 q = p * vec3(1.35, 1.8, 1.35);
-  q.xz += cameraPosition.xz * 0.00135 + uTime * vec2(0.006, 0.0025);
-  float shape = smoothstep(0.0, 0.19, h) * (1.0 - smoothstep(0.52, 1.0, h));
-  float field = 0.56 * fogNoise(q) + 0.28 * fogNoise(q * 2.4 + 8.3)
-              + 0.16 * fogNoise(q * 5.7 - 3.2 + vec3(0.0, uTime * 0.011, 0.0));
-  return shape * smoothstep(0.56, 0.82, field + 0.45 * (cover - 0.38) - (1.0 - shape) * 0.12);
+  return billowsFrom(p, cover, cameraPosition.xz, 0.0);
 }
 
 // RGB is premultiplied in-scattering, alpha the integrated opacity. March a second,

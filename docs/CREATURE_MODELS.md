@@ -384,7 +384,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
     `docs/creature_models/nameless_city_reptile.md`).
   - `hybrid_mummy` (1.980 m, `39` bones, broadened wrapped human brute trunk + pitch-stitched crocodile skull & hinged jaw, `SCALES` clay
     canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`,
-    `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelGore.ts`, §10 moveset of 7 attacks at 4.10 power
+    `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelPieces.ts`, §10 moveset of 7 attacks at 4.10 power
     in `src/data/foeMovesLesser.ts` with new `'canopic'` shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/hybrid_mummy.md`).
   - `yithian` (3.230 m, `57` bones, `soft` with `FEET.cone = null` and 5 elastic morphs incl. quadrature `ripple`/`ripple2` & slumped `deflate`,
     broad `1.72 m` ringed cone enriched from Tripo HD donor + flared wet grey base + strictly all 4 canonical apex members [2 foot-thick
@@ -971,7 +971,7 @@ How each plan uses it:
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
 detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
 its realm tone, its place; since 2026-12-12 a header of 32: its parts' states, its wounds, its morphs' weights) and two texels a bone (four for a body that swells a bone: its swell and where that leaves its joint) (its turn as a quaternion and where it carries the model's origin, so the
-shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
+shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). What a blade has parted is drawn with a mesh of its own, cut from this one, since 2026-12-30 (docs/IMPACT.md §7).
 
 ## Measures: the world and the investigator
 

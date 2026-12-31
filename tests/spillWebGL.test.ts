@@ -36,4 +36,4 @@ it.skipIf(!chrome && !process.env.CI)('the lantern\'s pool on pale ground keeps 
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

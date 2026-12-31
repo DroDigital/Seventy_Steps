@@ -13,8 +13,8 @@ export const FACE_SCALE = 1 / Math.tan((L.fov * Math.PI) / 360);
 export const LAMP_BLOCKS = [2, Math.ceil(L.count / 2)] as const;
 const TILES = [LAMP_BLOCKS[0] * 3, LAMP_BLOCKS[1] * 2] as const;
 
-export const LAMP_SHADOW_GLSL = /* glsl */ `
-${SOFT_SHADOW_GLSL}
+/** Where in the atlas a point is looked for, and one look at it: what the air asks (shaders/fogLamps.ts, render/paneShafts.ts), which needs no soft edge. */
+export const LAMP_FACE_GLSL = /* glsl */ `
 uniform highp sampler2D uLSAtlas; // the depths about every casting lamp, a face to a tile (render/lampShadows.ts)
 uniform vec4 uLSAt[${L.count}]; // where each stood as its faces were drawn, and how far its shadow has come in
 uniform vec4 uLSInfo[${L.count}]; // the nearest and the farthest its faces see, the half of its flame's breadth
@@ -57,6 +57,19 @@ bool lampFace(int k, vec3 wp, vec3 n, out LampFace face) {
   return true;
 }
 
+// Whether lamp map k's light comes to p, a point of the air: one look.
+float lampReaches(int k, vec3 p) {
+  LampFace face;
+  if (uLSAt[k].w <= 0.0 || !lampFace(k, p, vec3(0.0), face)) return 1.0;
+  vec2 span = uLSInfo[k].xy;
+  float a = span.y / (span.y - span.x);
+  return mix(1.0, step(a - span.x * a * face.near1, textureLod(uLSAtlas, face.pane.xy + face.pane.zw * clamp(face.at, -0.996, 0.996), 0.0).r), uLSBias.x * uLSAt[k].w);
+}
+`;
+
+export const LAMP_SHADOW_GLSL = /* glsl */ `
+${SOFT_SHADOW_GLSL}
+${LAMP_FACE_GLSL}
 // The share of lamp map k's light that reaches wp (surface normal n): 1 in the open, less behind something solid.
 float lampShadowOf(int k, vec3 wp, vec3 n) {
   LampFace face;

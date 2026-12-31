@@ -35,7 +35,7 @@ describe('a boss that joins another (playtest round 17)', () => {
     h.hp = h.max * 0.45;
     for (let i = 0; i < 5; i++) stepGame(g, emptyInput());
     expect(g.ecs.c.brain.get(jenkin)!.state).toBe('engage');
-    expect(notices).toContain('BROWN JENKIN JOINS THE FIGHT');
+    expect(notices).toContain('Brown Jenkin joins the fight');
   });
 
   it.each([false, true])('Keziah falling eliminates Jenkin immediately, even before he joins: joined=%s', (joined) => {
@@ -57,7 +57,7 @@ describe('a boss that joins another (playtest round 17)', () => {
     expect(g.player.echoes - before).toBe(reward);
     expect(g.overworld!.slain).toEqual(new Set(['boss:keziah_mason', 'boss:brown_jenkin']));
     run(g, 90);
-    expect(notices.some((n) => n.text === 'BROWN JENKIN JOINS THE FIGHT')).toBe(false);
+    expect(notices.some((n) => n.text === 'Brown Jenkin joins the fight')).toBe(false);
     expect(g.player.echoes - before).toBe(reward);
     const loaded = createWorldGame({ save: snapshot(g) });
     expect(loaded.overworld!.alive.has('boss:keziah_mason')).toBe(false);

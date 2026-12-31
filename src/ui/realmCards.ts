@@ -1,7 +1,8 @@
 /**
  * Round 80, the realm title cards: the first time in a save that the investigator comes into a realm, its name is inked in across the
  * screen, tinted toward its own colour, a hairline drawn beneath it and an epigraph of Lovecraft's a beat after (data/regionEpigraphs.ts).
- * A realm met again, a place reached by fast travel and a gate's far side get the same ink in a smaller card, with no epigraph. It is the
+ * A realm met again, a place reached by fast travel and a gate's far side get the same ink in a smaller card, with no epigraph; and none where
+ * the dark on the way there has just said that very name (2026-12-28: ui/veilWords.ts) and there is nothing more to say. It is the
  * event that was always there (`RegionEntered`, `Travelled`), now waiting for the veil to lift and a cutscene to end, so it is seen from its
  * first letter; which realms have been met is kept in the save's `told` set under `seen:<id>`, a cosmetic key like the hints'.
  */
@@ -15,7 +16,7 @@ import type { Game } from '../systems/components';
 import { grave, landGrade } from '../systems/threat';
 import type { Banner } from './banner';
 import { realmTint } from './inkTitle';
-import { saidUnderVeil } from './loreLine';
+import { namedUnderVeil, saidUnderVeil } from './loreLine';
 
 const SEEN = 'seen:';
 
@@ -55,6 +56,9 @@ export function createRealmCards(g: Game, banner: Pick<Banner, 'show'>, held: ()
       waiting = null;
       if (performance.now() - w.at > CARD.stale * 1000) return;
       if (w.region) g.overworld?.told.add(SEEN + w.region);
+      const [name, size, warning, epigraph] = w.args;
+      const known = namedUnderVeil(name);
+      if (known && size === 'place' && !warning && !epigraph) return;
       banner.show(...w.args);
     },
   };

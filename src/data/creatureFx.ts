@@ -233,9 +233,11 @@ export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number,
 /**
  * A body never seen whole (2026-12-06, the Unnamable: docs/CREATURE_REVIEWS.md "Decided (2026-12-06)" 7; render/models/modelShows.ts):
  * all of it that no clip shows is never more opaque than `shimmer` (the invisible stalker's shimmer in the air, as its picture has
- * it: render/creatureLook.ts), and a part comes and goes by no more than `ease` of the whole way a second.
+ * it: render/creatureLook.ts), and a part comes and goes by no more than `ease` of the whole way a second. In the light of the oil of
+ * Ibn Ghazi (2026-12-28) it is more opaque by `bared`: a polyp, half there, stands all but solid in it; the Unnamable is plain enough to
+ * be followed and still never seen whole.
  */
-export const UNSEEN = { shimmer: 0.2, ease: 9 } as const;
+export const UNSEEN = { shimmer: 0.2, ease: 9, bared: 0.35 } as const;
 
 /**
  * By model: the colour its parts change as it breathes (shaders/skin.ts `uBreath`). Wilbur Whateley (2026-12-13), from the tale:

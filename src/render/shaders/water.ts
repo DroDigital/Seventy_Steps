@@ -10,6 +10,8 @@
 
 import { WATER_LIGHT, WAVE_LAYERS, WAVES_MAP } from '../../data/waterTuning';
 import { LAMP_SLOTS } from './common';
+import { GLITTER_GLSL } from './glitter';
+import { RAIN_RINGS_GLSL } from './puddle';
 import { SHADOW_GLSL } from './shadow';
 
 const f = (n: number): string => n.toFixed(5);
@@ -69,41 +71,9 @@ float foamLace(vec2 p, float size, vec2 dir, float stretch) {
   return texture(uWaves, vec2(dot(p, dir) / stretch, dot(p, vec2(-dir.y, dir.x))) / size).a;
 }
 
-// Rain on the water: rings that open in cells, each in its own time, here and there, and fade. The slope, and the ring.
-vec3 rainRings(vec2 p, float t) {
-  vec3 acc = vec3(0.0);
-  for (int layer = 0; layer < 2; layer++) {
-    vec2 q = p * (layer == 0 ? 1.35 : 2.2) + float(layer) * 17.3;
-    vec2 cell = floor(q);
-    float h = hash12(cell);
-    float period = 0.8 + h * 1.2;
-    float turn = floor(t / period + h * 7.1);
-    float age = fract(t / period + h * 7.1);
-    float on = step(0.4, hash12(cell * 1.7 + turn));
-    vec2 centre = cell + 0.2 + 0.6 * vec2(hash12(cell + turn * 3.1), hash12(cell * 2.3 + turn * 5.3));
-    vec2 d = q - centre;
-    float dist = length(d);
-    float off = (dist - age * 0.85) * 8.0;
-    float ring = exp(-off * off) * (1.0 - age) * on;
-    acc += vec3(d / max(dist, 0.001) * ring * 0.9, ring);
-  }
-  return acc;
-}
-
-// How brightly a surface of mean normal n, its slopes spread by s2, throws a light at direction l to the eye at direction v:
-// the share of its facets turned to do it, by how much of a mirror each is there.
-float glitter(vec3 v, vec3 n, vec3 l, float s2) {
-  vec3 h = v + l;
-  if (h.y <= 0.001) return 0.0;
-  vec2 z = h.xz / h.y - n.xz / n.y;
-  float d = exp(-dot(z, z) / (2.0 * s2)) / (6.28318 * s2);
-  float graze = 1.0 - clamp(dot(normalize(h), v), 0.0, 1.0);
-  return d * (0.02 + 0.98 * pow(graze, 5.0)) / (4.0 * max(dot(n, v), 0.12));
-}
-vec3 heldGlitter(vec3 c, float most) {
-  return c / (1.0 + max(max(c.r, c.g), c.b) / most);
-}
-
+// Rain on the water: the rings that open in the puddles too (2026-12-31; shaders/puddle.ts), while it falls and no longer.
+${RAIN_RINGS_GLSL}
+${GLITTER_GLSL}
 // The lamps and the lantern as such a surface throws them back, but for those something hides from it. face: the plane it lies in; lantern: the share of the lantern's light that comes to it; wide: how
 // wide their flames are seen from a metre off.
 vec3 lampGlints(vec3 p, vec3 v, vec3 n, vec3 face, float lantern, float spread, float wide) {
@@ -113,7 +83,7 @@ vec3 lampGlints(vec3 p, vec3 v, vec3 n, vec3 face, float lantern, float spread, 
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
-    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
+    float reached = uLampWindows[i].w == 0.0 || uLampWindows[i].w < -1.5 ? paneLight(i, p) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
     float gleam = reached * glitter(v, n, to / max(d, 0.001), spread + wide / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
     if (gleam > 0.002 && uLampSlot[i] > -0.5) gleam *= lampShadowOf(int(uLampSlot[i] + 0.5), p, face); // (looked up only where there is a gleam to lose)
     glint += uLampColors[i] * gleam * windowLight(i, p);
@@ -157,7 +127,7 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
 
   cold = mix(body, mirror, fres) * (1.0 - min(1.0, 1.7 * max(max(moon.r, moon.g), moon.b) / ${f(WATER_LIGHT.most[0])})) + moon; // (what throws the moon back shows the moon, and not the sky as well)
   warm = lamp * scatter * (1.0 - fres) + heldGlitter(glint * ${f(WATER_LIGHT.lamp)}, ${f(WATER_LIGHT.most[1])});
-  cold = mix(cold, (uAmbient * 1.6 + uLightColor * 0.45) * foamTint, foam);
+  cold = mix(cold, (uAmbient * 1.6 + uLightColor * uMoonRound * 0.45) * foamTint, foam);
   warm = mix(warm, lamp * 0.55 * foamTint, foam);
   cold /= 1.0 + ${f(WATER_LIGHT.flash[1])} * max(0.0, uAmbient.g - ${f(WATER_LIGHT.flash[0])});
 }

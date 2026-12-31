@@ -177,9 +177,9 @@ describe('the shaders', () => {
     expect(sway).toContain('uTrample');
     expect(sway).toMatch(/smoothstep\(0\.9, 1\.7, wp\.y - b\.y\)/);
     expect(WORLD_VERT.slice(0, WORLD_VERT.indexOf('#if defined(SWAY) || defined(TREAD)'))).not.toContain('uBodies'); // (declared for the grass and, 2026-12-15, the moss alone)
-    expect(WORLD_FRAG).toMatch(/uWet > 0\.01 && uEmissive < 0\.5 && uCharacter < 0\.5/);
+    expect(WORLD_FRAG).toMatch(/wet \+ uDamp \+ rut > 0\.01 && floored/);
     expect(WORLD_FRAG).toContain('smoothstep(0.86, 0.97, n.y)');
-    expect(WORLD_FRAG).toContain('footRings(vWorld.xz) * pud');
+    expect(WORLD_FRAG).toMatch(/if \(sheet > 0\.01\) \{\s*slope = puddleFace\([^;]*\) \+ footRings\(vWorld\.xz\);[^\n]*\s*slope \*= sheet;/); // (2026-12-31: as a slope of the water's face, on one sheet of it alone)
     expect(WORLD_FRAG.match(/footRings\(vWorld\.xz\)/g)).toHaveLength(1); // a boot rings a puddle only, never the soaked ground about it
   });
 });

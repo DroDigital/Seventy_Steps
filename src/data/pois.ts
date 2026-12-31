@@ -9,6 +9,7 @@
 
 import type { FeatureKind } from '../world/features';
 import type { KeepsakeId } from './keepsakes';
+import type { LanternOilId } from './lanternOils';
 import type { MonumentSpec } from './monuments';
 import { MONUMENTS } from './monuments';
 import { POIS_BEYOND } from './poisBeyond';
@@ -47,6 +48,7 @@ export interface PoiDef {
   shard?: true; // and a shard of the Shining Trapezohedron with them, its light magenta: a weapon's level past its fifth (2026-11-29; systems/arms.ts)
   keep?: KeepsakeId; // the keepsake that lies at its heart, one of a kind (data/keepsakes.ts; 2026-11-29)
   flasks?: number; // flasks of lamp oil lying about its heart, for whoever does not buy them (round 106: data/wares.ts; taken whole, or left where they lie)
+  vessel?: LanternOilId; // an oil for the lantern that lies here in what it comes in, once: each has one place where its tale would have it, whoever is out of luck with the slain (2026-12-28; data/lanternOils.ts)
   fx?: PoiFx;
   aura?: number; // sanity a second while within it: below nothing drains, above mends
   insight?: number; // insight for finding it (default POI.insight for an anomaly or a tale, none for the rest)
@@ -73,3 +75,5 @@ export const shardsOpened = (read: Iterable<string>): number => {
 };
 /** The pickup of a place's flasks of lamp oil, among the things taken (round 106). */
 export const flaskName = (id: string): string => `Flask: ${id}`;
+/** An oil for the lantern lying at a place, among the things taken. */
+export const vesselName = (id: string): string => `Vessel: ${id}`;
