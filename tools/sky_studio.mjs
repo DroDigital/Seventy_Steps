@@ -9,7 +9,7 @@
  * `--mind`, with commas, take each view at each. `--bare` leaves out the mist and the ground. `--veil` lays a bank of cloud across the moon. `--set` holds uniforms of the sky. `--each` writes each picture by itself too.
  *
  * A view may also be one of the realm's living wonders (render/wonders/; docs/SKIES.md, Part II): `w:<name>[:<out>[:<bear>[:<up>[:<fov>[:<nth>]]]]]`, `out` metres from it (6), from `bear` degrees round it, the eye `up`
- * metres higher than it, over the land as it lies there (with nothing that stands on it). `--run` seconds (4) go by before; `--frames` takes so many, `--gap` seconds of its life apart. In the game: tools/wonder_shots.mjs.
+ * metres higher than it, over the land as it lies there (with nothing that stands on it, or with its trees, stones and houses: `--props`). `--run` seconds (4) go by before; `--frames` takes so many, `--gap` seconds of its life apart. `--wonders` has them in the plain views too. In the game: tools/wonder_shots.mjs.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ for (const region of regions) for (const phase of nums('--phase', 0.35)) for (co
   if (view.startsWith('w:')) {
     const [name, away = 6, bear = 0, up = 0.5, fov = 66, nth = 0] = view.slice(2).split(':').map((v, i) => (i ? Number(v) : v));
     const all = await page.evaluate(([s, w]) => window.studio.shootWonder(s, w), [
-      { region, at: SPOTS[region], phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: false, veil: Number(flag('--veil', 0)), set },
+      { region, at: SPOTS[region], phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: false, veil: Number(flag('--veil', 0)), set, props: args.includes('--props') },
       { name, out: away, bear, up, fov, nth, run: Number(flag('--run', 4)), frames: Number(flag('--frames', 1)), gap: Number(flag('--gap', 0.5)) },
     ]);
     if (!all.length) console.log(`${region} ${name}: none about`);
@@ -55,7 +55,7 @@ for (const region of regions) for (const phase of nums('--phase', 0.35)) for (co
   const free = view.startsWith('p:') ? view.slice(2).split(':').map(Number) : null;
   let [yaw, pitch, up, fov] = free ? [free[0], free[1], free[2] ?? 3.2, free[3] ?? 66] : [YAW[view], view === 'up' ? 58 : view === 'top' ? 88 : 17, 3.2, 66];
   if (view === 'place') [yaw, pitch] = await page.evaluate((s) => window.studio.place(s), { region, at: SPOTS[region] });
-  const shot = await page.evaluate((s) => window.studio.shoot(s), { region, at: SPOTS[region], yaw, pitch, up, fov, phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: args.includes('--bare'), veil: Number(flag('--veil', 0)), set });
+  const shot = await page.evaluate((s) => window.studio.shoot(s), { region, at: SPOTS[region], yaw, pitch, up, fov, phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: args.includes('--bare'), veil: Number(flag('--veil', 0)), set, wonder: args.includes('--wonders'), props: args.includes('--props') });
   const name = [region, view.replace(/[^\w.-]+/g, '_'), nums('--phase', 0.35).length > 1 && `p${phase}`, nums('--mind', 0).length > 1 && `m${mind}`, nums('--t', 30).length > 1 && `t${t}`].filter(Boolean).join('-');
   shots.push({ name: `${name}  ${shot.mean.toFixed(3)}`, url: shot.png });
   if (args.includes('--times')) console.log(name, `${shot.ms.toFixed(0)} ms`, shot.mean.toFixed(4));

@@ -14,10 +14,13 @@ import { createElmo } from './elmo';
 import { createFlecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights } from './glowLights';
+import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
+import { createShapes4 } from './shapes4';
 import { createSwarms } from './swarms';
+import { createUpWater } from './upWater';
 import type { Wonder } from './wonder';
 
 export interface Wonders {
@@ -63,6 +66,9 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
+    createUpWater(scene, g),
+    createShapes4(),
+    createInkThings(),
   ];
   void audio;
   g.events.on('Shot', ({ from }) => medusae.start(from));

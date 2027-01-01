@@ -17,6 +17,7 @@ import { blind, drawn, frameInfo, lap, made, openGame, PAGE_FLAGS, pageOptions, 
 /** Where each is looked for: a sign, metres out from its stone, radians off the straight way out. */
 const WHERE = {
   medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0],
+  upwater: ['rlyeh_door', 20, 0], uppool: ['rlyeh_door', 20, 0], shapes: ['beyond_shore', 24, 0], bubbles: ['beyond_shore', 24, 0], ink: ['hub_quad', 20, 0],
 };
 
 const args = process.argv.slice(2);
