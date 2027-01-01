@@ -118,6 +118,38 @@ export const HERD_LIFE = {
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
+/** How the gardens' grazers live in their rows (2027-01-02: world/bedRows.ts, render/rowLife.ts). Metres, seconds. */
+export const ROW_LIFE = {
+  bears: 0.6, // as far as the lantern carries now, this share of it is light to them...
+  foot: 1, // ...and with it out they feel whoever treads this near
+  shuts: 1.1, // the clip (tools/fauna/grazer.py) is so long, and a little...
+  opens: 3.5, // ...and this one
+  holds: [4, 8] as const, // after the light has gone they stay shut so long
+  feeds: [9, 24] as const, // they comb one piece of the bed for so long...
+  draws: [0.3, 0.75] as const, // ...and draw on by so much...
+  wave: 0.42, // ...each so much later, for every metre between them, than the one before it
+  pauses: 0.3, // how often one of them holds still between two mouthfuls
+} as const;
+
+/** How a lizard lies on its stone and leaves it (2027-01-02: render/warmStones.ts, render/baskLife.ts). Metres, seconds, radians. */
+export const BASK = {
+  grid: 0.14, // the places of a stone that are looked at are so far apart...
+  about: 2.4, // ...as far as this from its middle
+  lies: 0.1, // it lies on so much to every side of its middle...
+  even: 0.022, // ...and nothing of that is so far off the level of the rest
+  steep: 1.15, // metres a metre, the steepest it holds on to
+  up: [0.12, 2.1] as const, // over the ground: no lower, and no higher than one sees on to
+  apart: [0.27, 0.95] as const, // from one of a row to the next: no nearer, and no farther
+  long: 0.52, // from nose to tail, and a little: so far is one before another
+  askew: 0.5, // how far from the way of the others one may lie
+  ways: 10, // ways off that are looked at...
+  step: 0.07, // ...by steps of so much...
+  farthest: 1.7, // ...and no farther than this
+  edge: 0.16, // the stone falls by so much at once: that is its edge
+  beat: 0.22, // seconds within which all those of a stone are off
+  turn: 26, // radians a second it turns at as it goes
+} as const;
+
 /** How one lives that keeps a round (2027-01-01: data/rounds.ts, render/roundLife.ts). Metres and seconds. */
 export const ROUND_LIFE = {
   near: 84, // those whose ways come this near the investigator are about...

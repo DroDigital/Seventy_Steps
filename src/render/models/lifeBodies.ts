@@ -185,7 +185,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     if (l.fall !== undefined && l.mode === 'flee' && l.t < l.fall) return 0;
     if (l.mode === 'rest' && l.nest.slope !== undefined) return l.nest.slope;
     if (l.high && l.mode !== 'flee') return 0;
-    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), l.def.size > 0.7 ? l.def.size * 0.35 : 0.16];
+    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), b.life.lies ? b.life.lies[0] * b.scale : l.def.size > 0.7 ? l.def.size * 0.35 : 0.16];
     return Math.atan2(surface(l.x + s * r, l.z + c * r) - surface(l.x - s * r, l.z - c * r), 2 * r);
   };
 
@@ -215,8 +215,14 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     const cry = (t - b.cried) / CRY;
     if (cry >= 0 && cry < 1) gape(w.kind.neck, pose, Math.sin(Math.PI * Math.sqrt(cry)));
     const slope = bird ? (l.nest.slope ?? 0) : slopeUnder(l, b);
-    b.slope += (slope - b.slope) * Math.min(1, dt * 9);
-    if (Math.abs(b.slope) > 1e-3) leanPose(pose, b.slope, 0);
+    if (l.tilt) [b.slope, b.bank] = l.tilt; // (on a stone, and as that lies)
+    else b.slope += (slope - b.slope) * Math.min(1, dt * 9);
+    if (b.life.lies && !bird) { // over to the side the ground falls to, and as high as the whole of what it lies on is
+      const [s, c, r] = [Math.cos(b.yaw), -Math.sin(b.yaw), b.life.lies[1] * b.scale];
+      const over = Math.atan2(surface(l.x + s * r, l.z + c * r) - surface(l.x - s * r, l.z - c * r), 2 * r);
+      b.bank += (over - b.bank) * Math.min(1, dt * 7);
+    }
+    if (Math.abs(b.slope) > 1e-3 || ((b.life.lies || l.tilt) && Math.abs(b.bank) > 1e-3)) leanPose(pose, b.slope, b.life.lies || l.tilt ? b.bank : 0);
     place.y = l.y + up;
   };
 

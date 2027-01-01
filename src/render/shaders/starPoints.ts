@@ -4,6 +4,7 @@
  */
 
 import { HOURS } from '../../data/hours';
+import { FACE_AT_GLSL } from './skyFace';
 import { SKY_PARTS_GLSL } from './skyParts';
 
 const F = (n: number): string => n.toFixed(4);
@@ -26,6 +27,7 @@ uniform float uTall; // rows of the picture
 varying vec3 vTint;
 varying vec2 vSize; // its point's pixels across, and how bright its cross is
 ${SKY_PARTS_GLSL}
+${FACE_AT_GLSL}
 vec3 carried(vec3 v, float ang) { // about the pole the night wheels on
   vec3 k = vec3(${POLE.map(F).join(', ')});
   return v * cos(ang) + cross(k, v) * sin(ang) + k * dot(k, v) * (1.0 - cos(ang));
@@ -76,6 +78,10 @@ void main() {
   if (uWorldA.y > 0.001) dimmed *= 1.0 - globeHides(d) * uWorldA.y;
   if (uWorldA.z > 0.001) dimmed *= 1.0 - gateHides(d) * uWorldA.z;
   if (uOrbs > 0.001) for (int i = 0; i < GLOBES; i++) { vec4 O = globeAt(i, uTime); if (dot(d, O.xyz) > cos(O.w)) dimmed *= 1.0 - uOrbs; }
+  if (uFaceIn > 0.001) { // and none stands where the face in the stars has its eyes (shaders/skyFace.ts)
+    vec2 p = faceAt(at);
+    if (length(p) < 1.0) dimmed *= 1.0 - 0.9 * min(1.0, 1.6 * faceHides(p, faceSoft(p)) * uFaceIn);
+  }
   if (dimmed <= 0.01) return;
   vec3 tone = skyTone(d);
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, d.y), 0.0, 1.0);

@@ -70,6 +70,9 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   deer_buck: DEER,
   deer_young: DEER,
   kangaroo: ['stand', 'alert', 'graze', 'walk', 'run'],
+  lizard: ['bask', 'bob', 'cock', 'alert', 'run'],
+  seal: ['sleep', 'wake', 'alert', 'leap', 'dive'],
+  grazer: ['graze', 'sit', 'walk', 'shut', 'open'],
   buopoth: BUOPOTH,
   buopoth_young: BUOPOTH,
 };

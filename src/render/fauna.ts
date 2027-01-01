@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { CRITTERS, type CritterId } from '../data/fauna';
 import { HERDS } from '../data/herds';
-import { DRINK_LIFE, FAUNA, HERD_LIFE, ROUND_LIFE } from '../data/tuning';
+import { DRINK_LIFE, FAUNA, HERD_LIFE, ROUND_LIFE, ROW_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
 import type { Game } from '../systems/components';
@@ -28,6 +28,7 @@ import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
+import { warmPlace } from './warmStones';
 import { birth, live, passing, startle, type Life } from './critterLife';
 import { companyOf, forebode, scare, type Company } from './herdLife';
 import { omenBy } from './forebodings';
@@ -37,6 +38,7 @@ import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
 import { hunterBy } from './hunters';
 import { noteOf } from './models/lifeActs';
+import { lanternReach } from './lanternReach';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
@@ -86,7 +88,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, l.mode === 'flee');
   };
   /** Whether it is about, near the investigator, and one that cries now and then of itself. */
-  const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < (l.def.carries ?? FAUNA.idle) ** 2;
+  const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.act !== 'sleep' && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < (l.def.carries ?? FAUNA.idle) ** 2;
   const notes = new WeakMap<Life, number>(); // of those that sing: how far through its note each was as it was last looked at
   /** Those whose throats begin to fill this moment are heard: not all of a shore, but enough of it. */
   const sing = (list: readonly Life[], time: number): void => {
@@ -133,7 +135,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       const { life, base, region } = unseated.splice(k, 1)[0];
       if (!seated.has(base)) {
         const others = (base.on && sitting.get(base.on)) ?? [];
-        const sits = seatOf(base, region, others);
+        const sits = life.def.habit === 'bask' ? warmPlace(base, region, others, worldUniforms.uLightDir.value as THREE.Vector3) : seatOf(base, region, others);
         seated.set(base, sits);
         if (sits && base.on) sitting.set(base.on, [...others, sits]);
       }
@@ -294,6 +296,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
           if (foe) for (const l of all) if (affright(l, foe) && l === all[0]) heard(l);
         }
       }
+      for (const c of companies.values()) if (c.herd.line) c.light = lanternReach(ROW_LIFE.bears, ROW_LIFE.foot); // (what has no eyes feels his light)
       if (dt > 0) for (const list of lives.values()) for (const l of list) {
         if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
         if (!l.splash) continue;

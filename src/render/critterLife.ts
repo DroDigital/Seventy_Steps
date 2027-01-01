@@ -20,6 +20,7 @@ import { FAUNA } from '../data/tuning';
 import type { Nest } from '../world/haunts';
 import { surface } from '../world/terrain';
 import { wayClear } from '../world/wayClear';
+import { bask, dart } from './baskLife';
 import { affright, liveAtWater, type Drinker } from './drinkLife';
 import { liveInCompany, scare, type Company } from './herdLife';
 import { bolt, liveOnRound, type Rover } from './roundLife';
@@ -59,6 +60,10 @@ export interface Life extends V3 {
   drinker?: Drinker;
   gait?: 'walk' | 'trot' | 'run'; // how it goes, where its own life says so
   minded?: boolean; // it has thought of what it will do where it is going
+  // Of one that lies on a stone (baskLife.ts): its way into hiding, how far along it it is, and how the stone lies under it, up before it and up to its left
+  way?: readonly V3[];
+  along?: number;
+  tilt?: [ahead: number, aside: number];
   // Of one that goes sideways (sidleLife.ts): seconds to the end of this start or stop, whether it goes, which side is to the fore (1: its left), and how long it has been going to ground
   start?: number;
   goes?: boolean;
@@ -117,6 +122,7 @@ function wayOff(l: Life, ux: number, uz: number): { x: number; z: number } | nul
 export function startle(l: Life, from: V3, time = l.company?.seen ?? 0): boolean {
   if (l.company) return scare(l.company, from, time) && l.company.first === l;
   if (l.rover) return bolt(l, from, time);
+  if (l.def.habit === 'bask') return l.nest.set?.minds !== 'nothing' && dart(l, from);
   if (l.drinker) return affright(l, from);
   if (!l.def.startle || l.mode === 'flee' || l.mode === 'gone' || (l.nest.set?.minds === 'nothing' && !l.homeless)) return false;
   const d = Math.hypot(l.x - from.x, l.z - from.z) || 1;
@@ -254,6 +260,7 @@ export function live(l: Life, dt: number, time: number, me: V3, pace: number): b
   if (l.rover) return liveOnRound(l, dt, time, me, pace);
   if (l.drinker) return liveAtWater(l, dt, me, pace);
   const habit = l.def.habit;
+  if (habit === 'bask') return bask(l, dt, time, me, pace);
   if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
   if (l.mode === 'gone') {
     if (!l.homeless && (l.wait -= dt) <= 0 && Math.hypot(me.x - l.nest.x, me.z - l.nest.z) > FAUNA.backBeyond) {

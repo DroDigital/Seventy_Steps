@@ -12,6 +12,7 @@ import type { Herd } from '../world/herds';
 import { foothold, ground, waterOver } from '../world/herds';
 import { wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
+import { liveInRow, type RowGoes } from './rowLife';
 import { goToGround, sidle, turnTo } from './sidleLife';
 
 /** What those of one piece of ground have in common. */
@@ -26,6 +27,9 @@ export interface Company {
   way: number;
   /** What they have their heads turned to, where that is not somebody (forebodings.ts). */
   eyes: V3 | null;
+  /** Of a row that feels the light (rowLife.ts): what it does together, and how far off the investigator's light reaches one of them now. */
+  row?: RowGoes;
+  light?: number;
 }
 
 export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, from: null, fled: -Infinity, way: 0, eyes: null });
@@ -91,6 +95,7 @@ export function scare(c: Company, from: XZ, time: number): boolean {
   for (const l of one) {
     l.mode = 'flee';
     l.t = -(l === first ? 0.06 : 0.12 + Math.hypot(l.x - first.x, l.z - first.z) * (l.def.spreads ?? H.spreads) + l.rng() * 0.28);
+    l.t -= l.def.slow ?? 0;
     l.to = l.def.goes === 'dives' ? c.herd.water : null;
     [l.act, l.down, l.start, l.goes] = [undefined, undefined, 0, false];
     if (l.def.goes === 'flies') {
@@ -162,26 +167,28 @@ function runs(l: Life, c: Company, dt: number, def: Critter): void {
 }
 
 /** Its way to the water, in leaps of about its own length: as near as it is, and a little way in. */
-function wayIn(l: Life, to: XZ, long: number): NonNullable<Life['leap']> {
+function wayIn(l: Life, to: XZ, long: number, deep = 0.1): NonNullable<Life['leap']> {
   const far = Math.hypot(to.x - l.x, to.z - l.z) || 1;
   const way = { x: (to.x - l.x) / far, z: (to.z - l.z) / far };
   let d = 0.35;
-  while (d < far && waterOver(l.x + way.x * d, l.z + way.z * d) < 0.1) d += 0.1;
-  d = Math.min(far, d + 0.3);
+  while (d < far && waterOver(l.x + way.x * d, l.z + way.z * d) < deep) d += 0.1;
+  d = Math.min(far, d + 0.2 + deep);
   const end = { x: l.x + way.x * d, z: l.z + way.z * d };
   return { from: { x: l.x, y: l.y, z: l.z }, to: { ...end, y: ground(end.x, end.z) + Math.max(0, waterOver(end.x, end.z)) }, of: Math.max(1, Math.round(d / long)), wet: false };
 }
 
 /** Leaping to the water: the ground between its leaps is where it sits for a moment, and the last of them ends under the surface. Whether it has gone in. */
-function leaps(l: Life, c: Company, { long, takes, enters }: NonNullable<Critter['leap']>): boolean {
-  const way = (l.leap ??= wayIn(l, l.to ?? c.herd, long));
+function leaps(l: Life, c: Company, dt: number, { long, takes, enters, deep }: NonNullable<Critter['leap']>): boolean {
+  const way = (l.leap ??= wayIn(l, l.to ?? c.herd, long, deep));
   const at = Math.min(way.of - 1e-6, l.t / takes);
   const nth = Math.floor(at);
   const last = nth === way.of - 1;
   l.through = at - nth;
   l.act = last ? 'dive' : 'leap';
   const carried = (nth + Math.min(1, Math.max(0, (l.through - 0.18) / 0.66))) / way.of; // (it gathers itself, goes, and lands: it is carried on only while it is in the air)
-  l.face = Math.atan2(way.to.x - way.from.x, way.to.z - way.from.z);
+  const goes = Math.atan2(way.to.x - way.from.x, way.to.z - way.from.z);
+  if (l.def.slow) steer(l, goes, l.def.turns ?? 9, dt); // (a heavy one comes round to it as it goes)
+  else l.face = goes;
   [l.x, l.z] = [way.from.x + (way.to.x - way.from.x) * carried, way.from.z + (way.to.z - way.from.z) * carried];
   const floor = ground(l.x, l.z);
   l.y = last ? Math.max(floor, way.to.y) : floor;
@@ -193,21 +200,17 @@ function leaps(l: Life, c: Company, { long, takes, enters }: NonNullable<Critter
 /** One moment of one of a company. True as it takes fright, if it is the first to. */
 export function liveInCompany(l: Life, c: Company, dt: number, time: number, me: V3, pace: number): boolean {
   const def = l.def;
+  if (c.herd.line) return liveInRow(l, c, dt, time, me);
   if (l.mode === 'gone') {
     const quiet = Math.hypot(me.x - c.herd.x, me.z - c.herd.z) > (def.back?.beyond ?? H.backBeyond);
     if (quiet && time - c.fled > l.wait) Object.assign(l, { leap: undefined, through: undefined, down: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
     return false;
   }
   if (l.mode === 'flee') {
-    if (def.goes === 'shuts') { // it does not go: it is shut, and after a while it is not
-      if (l.t >= (def.flight ?? 6) + l.phase * 0.4) [l.mode, l.t, l.wait] = ['rest', 0, between(l, [0.5, 2])];
-      l.act = l.t >= 0 && l.mode === 'flee' ? 'shut' : undefined;
-      return false;
-    }
     if (l.t < 0 && def.goes === 'digs') return false;
-    if (l.t < 0) return steer(l, l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way, 9, dt), false;
+    if (l.t < 0) return steer(l, l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way, def.slow ? (def.turns ?? 9) : 9, dt), false;
     if (def.leap && l.to) {
-      if (!leaps(l, c, def.leap)) return false;
+      if (!leaps(l, c, dt, def.leap)) return false;
       [l.mode, l.wait, l.seen, l.act, l.through] = ['gone', between(l, def.back?.after ?? H.goneFor), 0, undefined, undefined];
       return false;
     }
@@ -278,10 +281,11 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     }
     return false;
   }
-  if (l.act === undefined) l.act = does(l, c, 0.8);
+  if (l.act === undefined) l.act = def.lasts ? def.rests![0] : does(l, c, 0.8);
   if ((l.wait -= dt) > 0) return false;
   const to = (!def.rests || def.pace) && l.rng() < 0.7 ? elsewhere(l, c) : null;
   if (to) [l.mode, l.t, l.to, l.act] = ['move', -0.35, to, undefined];
   else [l.act, l.wait] = [does(l, c, 0.6), between(l, feedsOf(l, c))];
+  if (!to && def.lasts?.[l.act!]) l.wait = def.lasts[l.act!]!;
   return false;
 }

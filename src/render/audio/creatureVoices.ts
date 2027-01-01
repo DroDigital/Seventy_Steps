@@ -52,6 +52,8 @@ export interface CreatureVoices {
   died(id: Entity): void;
   /** A small life's cry, or a thing's passing over: `who`'s own if it has one (data/creatureSets.ts), else the voice's. `going`: what it is heard to do as it makes off, if that is another sound. */
   cry(voice: VoiceId, at: V3, gain?: number, who?: string, going?: boolean): void;
+  /** A beast's own recording where it is, carrying `range` metres; nothing where it has none, or none is there yet (the animals of the wonders: render/wonders). */
+  beast(who: string, what: 'call' | 'go', at: V3, range: number, gain?: number): void;
   /** The small lives that are about, by whose voice each has (data/fauna.ts `says`): their recordings are fetched before one of them is heard. */
   about(who: Iterable<string>): void;
   /** Each frame the world goes on. */
@@ -290,6 +292,12 @@ export function createCreatureVoices({ e, g, sampler, place, recorded, recipe, b
       if (mine && recorded(mine, at, v.range, { gain })) return;
       if (shared && recorded(shared, at, v.range, { pitch, gain })) return;
       recipe(`voice:${id}`, v.call, { at, range: v.range, gain, pitch, vary: 0.8 });
+    },
+    beast(who, what, at, range, gain = 1) {
+      if (!sets[who]?.[what]) return;
+      const mine = `${who}.${what}` as CreatureSetId;
+      keep(files(mine));
+      recorded(mine, at, range, { gain });
     },
     about(who) {
       for (const w of who) if (sets[w]) keep(filesOf(w));

@@ -154,7 +154,7 @@ describe('the dolphins about the island', () => {
     expect(long).toBeGreaterThan(1500);
     for (let s = 0; s < long; s += 4) {
       const p = onRing(ring, s);
-      expect(regionAt(p.x, p.z), `at ${s}`).toBeNull();
+      expect(regionAt(p.x, p.z), `at ${s}`).toBeUndefined();
       const bed = strandAt(p.x, p.z);
       expect(!bed || bed.y < WORLD.seaLevel - 1.2, `deep at ${s}`).toBe(true);
       const on = onRing(ring, s + PACK.speed / 60);

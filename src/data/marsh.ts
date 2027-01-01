@@ -21,15 +21,19 @@ export interface MarshRule {
   /** Its water's colour, and its foam's. */
   tint: readonly [number, number, number];
   foam: readonly [number, number, number];
+  /** How quickly it hides its bed, by the metre: it is a hand deep, and black peat water or the sea under the ice hides it all the same. */
+  murk: number;
 }
 
 /** What stands in the demo's two realms is none of it (docs/DEMO_BUILD.md). */
 export const MARSHES: Readonly<Partial<Record<string, MarshRule>>> = __DEMO__ ? {} : {
-  dunwich: { brim: 0.13, filled: 0.86, deep: 0.36, least: 16, most: 170, road: 1.6, pad: 1, wall: 1.2, place: 5, tint: [0.1, 0.105, 0.07], foam: [0.3, 0.32, 0.2] },
+  dunwich: { brim: 0.13, filled: 0.86, deep: 0.36, least: 16, most: 170, road: 1.6, pad: 1, wall: 1.2, place: 5, tint: [0.1, 0.105, 0.07], foam: [0.3, 0.32, 0.2], murk: 14 },
   // R'lyeh has come up out of the sea, and what the sea left stands in the hollows of its slabs (Dagon: "putrid with the carcasses of decaying fish" is the plain that rose before it)
-  rlyeh: { brim: 0.14, filled: 0.8, deep: 0.3, least: 20, most: 90, road: 1.2, pad: 1, wall: 0.4, place: 4, tint: [0.06, 0.1, 0.095], foam: [0.34, 0.42, 0.38] },
+  rlyeh: { brim: 0.14, filled: 0.8, deep: 0.3, least: 20, most: 90, road: 1.2, pad: 1, wall: 0.4, place: 4, tint: [0.06, 0.1, 0.095], foam: [0.34, 0.42, 0.38], murk: 5 },
+  // the Mountains' ice is cracked through to the sea under it, and in the hollows of it the water stands black and does not freeze: the seals see to that (At the Mountains of Madness: "fat seals")
+  mountains: { brim: 0.16, filled: 0.88, deep: 0.5, least: 24, most: 190, road: 3, pad: 2, wall: 1, place: 6, tint: [0.03, 0.055, 0.075], foam: [0.66, 0.75, 0.82], murk: 10 },
   // The Dreamlands' drinking places, under the eaves of its woods (The Dream-Quest of Unknown Kadath: "quaint lumbering buopoths come shyly out of that wood to drink"): clear, and the sky in them
-  dreamlands: { brim: 0.34, filled: 0.88, deep: 0.5, least: 84, most: 300, road: 2.5, pad: 2, wall: 2, place: 7, tint: [0.09, 0.125, 0.19], foam: [0.5, 0.52, 0.6] },
+  dreamlands: { brim: 0.34, filled: 0.88, deep: 0.5, least: 84, most: 300, road: 2.5, pad: 2, wall: 2, place: 7, tint: [0.09, 0.125, 0.19], foam: [0.5, 0.52, 0.6], murk: 2.6 },
 };
 
 /** How its pools are found and drawn. */

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import { CRITTERS } from '../src/data/fauna';
 import { HERD_CLEAR, HERDS } from '../src/data/herds';
+import { PLANTINGS } from '../src/data/plantings';
 import { REGIONS } from '../src/data/regions';
 import { HERD_LIFE } from '../src/data/tuning';
 import { birth, live, startle, type Life } from '../src/render/critterLife';
@@ -16,6 +17,7 @@ import { companyOf, forebode, type Company } from '../src/render/herdLife';
 import { chunkContent } from '../src/world/chunks';
 import { foothold, grazedIn, ground, herdsIn, waterOver, type Herd } from '../src/world/herds';
 import { nestsOf } from '../src/world/haunts';
+import { bandAt } from '../src/world/planting';
 import { inDungeon, surface } from '../src/world/terrain';
 import { wayClear } from '../src/world/wayClear';
 import { chunkOf, regionRect } from '../src/world/worldMap';
@@ -204,9 +206,9 @@ describe('the companies of the ground', () => {
       expect(goes, kind).toBeGreaterThan(30);
       expect(stands, kind).toBeGreaterThan(30);
       expect(aside, `${kind}: never the way it faces`).toBeLessThan(1e-3);
-      const def = CRITTERS[kind]; // (they have gone about for a minute: a place near enough to be looked at by one, and too near to none)
-      const by = (me: { x: number; z: number }): number => Math.min(...c.all.map((l) => Math.hypot(l.x - me.x, l.z - me.z)));
-      const me = Array.from({ length: 400 }, (_, i) => ({ x: c.herd.x + Math.sin(i * 2.4) * (2 + i * 0.03), y: c.herd.y, z: c.herd.z + Math.cos(i * 2.4) * (2 + i * 0.03) })).find((q) => Math.abs(by(q) - (def.startle * 0.55 + def.watch! * 0.45)) < 0.2)!;
+      const out = c.all.reduce((a, b) => (Math.hypot(b.x - c.herd.x, b.z - c.herd.z) > Math.hypot(a.x - c.herd.x, a.z - c.herd.z) ? b : a)); // (come up to the outermost of them, to where it has seen him and not yet run)
+      const [way, off] = [Math.atan2(out.x - c.herd.x, out.z - c.herd.z), (CRITTERS[kind].startle + CRITTERS[kind].watch!) / 2];
+      const me = { x: out.x + Math.sin(way) * off, y: out.y, z: out.z + Math.cos(way) * off };
       t = pass(c, t, 2.5, me, 1.5);
       const up = c.all.filter((l) => l.act === 'alert');
       expect(up.length, kind).toBeGreaterThan(0);
@@ -217,6 +219,71 @@ describe('the companies of the ground', () => {
       expect(under, `${kind}: it digs`).toBeGreaterThan(0.9);
       expect(c.all.every((l) => l.mode === 'gone'), kind).toBe(true);
     }
+  });
+
+  it("the gardens' grazers lie in rows along the edges of the beds, each with the bed at its left, and go along it together and never turn", () => {
+    const planting = PLANTINGS.yuggoth!;
+    const across = (x: number, z: number): number => Math.abs(bandAt(planting, x, z, surface(x, z)) - 2 * Math.round(bandAt(planting, x, z, surface(x, z)) / 2)); // (0 in the middle of a runnel)
+    const rows = some.get('yuggoth')!;
+    expect(rows.length).toBeGreaterThan(4);
+    for (const h of rows) {
+      for (const n of h.nests) {
+        const at = (d: number): number => across(n.x + Math.cos(n.yaw!) * d, n.z - Math.sin(n.yaw!) * d);
+        expect(at(0), 'in the runnel').toBeLessThan(0.131);
+        expect(at(0.3), 'and the bed at its left').toBeGreaterThan(at(0));
+        expect(at(0.5)).toBeGreaterThan(0.131);
+      }
+      h.nests.slice(1).forEach((n, i) => expect(Math.hypot(n.x - h.nests[i]!.x, n.z - h.nests[i]!.z), 'one behind the other').toBeGreaterThan(0.5));
+    }
+    const c = raise(rows.reduce((p, q) => (q.nests.length > p.nests.length ? q : p)));
+    const faces = c.all.map((l) => l.face);
+    let most = 0;
+    pass(c, 0, 240, FAR, 0, (l) => {
+      most = Math.max(most, l.along! - l.nest.along!);
+      expect(Math.cos(l.face - faces[c.all.indexOf(l)]!), 'never turns').toBeGreaterThan(0.6);
+    });
+    expect(Math.abs(most), 'they draw on by').toBeGreaterThan(0.05);
+  });
+
+  it('light shuts a row one after another from where it falls, and they open again when it has been dark for a while', () => {
+    const c = raise(some.get('yuggoth')!.reduce((p, q) => (q.nests.length > p.nests.length ? q : p)));
+    c.light = 3.5;
+    let t = pass(c, 0, 3);
+    const end = c.all[0]!;
+    const me = { x: end.x + Math.cos(end.face) * 3, y: end.y, z: end.z - Math.sin(end.face) * 3 };
+    const shut = new Map<Life, number>();
+    t = pass(c, t, 6, me, 0, (l, now) => void (l.act === 'shut' && !shut.has(l) && shut.set(l, now)));
+    expect(shut.size, 'all of them').toBe(c.all.length);
+    const order = [...shut.keys()].map((l) => c.all.indexOf(l));
+    expect(order.filter((k, i) => i > 0 && k < order[i - 1]! - 1).length, 'along the row').toBe(0);
+    expect(Math.max(...shut.values()) - Math.min(...shut.values()), 'one after another').toBeGreaterThan(0.7);
+    t = pass(c, t, 20, me);
+    expect(c.all.every((l) => l.act === 'shut'), 'as long as the light is there').toBe(true);
+    t = pass(c, t, 2, FAR);
+    expect(c.all.every((l) => l.act === 'shut'), 'and a while').toBe(true);
+    pass(c, t, 22, FAR);
+    expect(c.all.every((l) => l.mode !== 'flee' && l.act !== 'shut'), 'open again').toBe(true);
+  });
+
+  it('a seal wakes, looks, scratches and lies down again, and goes over the ice to its water when one comes too near', () => {
+    const herds = some.get('mountains')!.filter((h) => h.rule.critter === 'seal');
+    const c = raise(herds.reduce((p, q) => (q.nests.length > p.nests.length ? q : p)));
+    for (const h of herds) for (const n of h.nests) expect(waterOver(n.x, n.z), 'on the ice').toBeLessThan(-0.05);
+    const noses = herds.flatMap((h) => h.nests.map((n) => waterOver(n.x + Math.sin(n.yaw!) * 1.1, n.z + Math.cos(n.yaw!) * 1.1)));
+    expect(noses.filter((d) => d > 0).length, 'and hardly one with its nose in the water').toBeLessThan(noses.length * 0.1);
+    const did = new Set<string>();
+    let t = pass(c, 0, 90, FAR, 0, (l) => void did.add(l.act ?? ''));
+    expect([...did].sort()).toEqual(['sleep', 'wake']);
+    const near = c.all[0]!;
+    let wet = 0;
+    t = pass(c, t, 26, { x: near.x + (near.x - c.herd.x) * 0.3, y: near.y, z: near.z + (near.z - c.herd.z) * 0.3 }, 1.5, (l) => {
+      if (!l.splash) return;
+      l.splash = false;
+      wet++;
+      expect(waterOver(l.leap!.to.x, l.leap!.to.z), 'into deep enough water').toBeGreaterThan(0.1);
+    });
+    expect(wet).toBe(c.all.length);
+    expect(c.all.every((l) => l.mode === 'gone')).toBe(true);
   });
 
   it('of the deer most are does, with a young one or a buck among them, and one of them stamps before they go', () => {
