@@ -16,6 +16,7 @@ import { SKINS } from '../../data/skins';
 import type { DungeonLayout } from '../dungeonKit';
 import { airOver, areaIn } from './decks';
 import { areaOf, between, boxesMeet, boxOf, crossing, inset, inside, insideRegion, nearestOn, toWorld, within, type Poly } from './outline';
+import { headOver } from './mason';
 import { BY, navOf, nodeAt, reached, type Nav } from './nav';
 import { placesOf } from './puts';
 import { solidsOf } from './solids';
@@ -69,7 +70,7 @@ function chambers(f: Faults, list: readonly ChamberLayout[]): void {
     if (knot) f.say(id, `its outline crosses itself at ${f.at(knot.x, knot.z)}`);
     if (areaOf(c.outline) < 1.5) f.say(id, `its outline holds only ${Math.round(areaOf(c.outline) * 10) / 10} square metres`);
     const least = CHAMBER.way.leastHigh;
-    if (!c.open && c.def.high < least - SLACK && !('rise' in (c.def.roof ?? {}) && c.top - c.floor >= least)) f.say(id, `it is ${m(c.def.high)} high, and a chamber is ${m(least)} at the least`);
+    if (!c.open && c.top - c.floor < least - SLACK) f.say(id, `it is ${m(c.top - c.floor)} high, and a chamber is ${m(least)} at the least`);
   }
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) apart(f, list[i]!, list[j]!);
 }
@@ -153,15 +154,10 @@ function sillAt(f: Faults, who: string, w: WayLayout, mouth: Mouth, c: ChamberLa
   if (over < BODY.h) f.say(who, `there is ${m(over)} of air before it in ${c.def.id} at ${f.at(p.x, p.z)}, at its sill's height ${f.y(w.sill)}`);
 }
 
-/** Whether a way's head is under the roof by its opening. (A doorway may stand higher than the breast wall of the leads it opens on, if there is a roofed chamber on its other side to hold it.) */
-function headAt(f: Faults, who: string, w: WayLayout, mouth: Mouth, c: ChamberLayout, other: ChamberLayout | null): void {
-  if (c.open && other && !other.open) return;
-  const roof = Math.min(...[-0.4, 0, 0.4].map((s) => {
-    const [x, z] = [mouth.x - mouth.out.x * 0.15 - mouth.out.z * s * w.wide * 0.9, mouth.z - mouth.out.z * 0.15 + mouth.out.x * s * w.wide * 0.9];
-    return c.open ? c.top : roofAt(c, x, z);
-  }));
-  const over = w.sill + w.high - (c.open ? c.top : Math.max(roof, c.def.roof?.kind === 'slant' ? roof : c.spring));
-  if (over > SLACK + 0.03) f.say(who, `its head at ${f.y(w.sill + w.high)} is ${m(over)} over the ${c.open ? 'top of the wall' : 'roof'} of ${c.def.id} at ${f.at(mouth.x, mouth.z)}`);
+/** Whether a way's head is under the roof by its opening: it has been lowered as far as a door can be (mason.ts `headFor`). */
+function headAt(f: Faults, who: string, w: WayLayout, mouth: Mouth, c: ChamberLayout): void {
+  const over = headOver(c, mouth, w.sill, w.head, w.wide, w.high);
+  if (over > SLACK + 0.03) f.say(who, `its head at ${f.y(w.sill + w.high)} is ${m(over)} over the roof of ${c.def.id} at ${f.at(mouth.x, mouth.z)}`);
 }
 
 function ways(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayout[], sealed: boolean): void {
@@ -199,8 +195,8 @@ function ways(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayout
       const met = within([w.throat], [o.throat]);
       if (areaIn(met) > 0.02) f.say(who, `it runs into the way ${wayName(o)} at ${f.at(met[0]!.outer[0]!.x, met[0]!.outer[0]!.z)}`);
     }
-    headAt(f, who, w, w.mouths[0], a, b);
-    if (b) headAt(f, who, w, w.mouths[1]!, b, a);
+    headAt(f, who, w, w.mouths[0], a);
+    if (b) headAt(f, who, w, w.mouths[1]!, b);
     if (!w.walked) continue;
     sillAt(f, who, w, w.mouths[0], a, false);
     if (b) sillAt(f, who, w, w.mouths[1]!, b, w.kind === 'drop');
@@ -464,6 +460,18 @@ function walked(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayo
   const opened = new Set(all.filter((w) => w.kind === 'shortcut' && hasPlace(nav, first, w.index)).map((w) => w.index));
   const to = reached(nav, [from], BY.all, { shut: (w, a) => !opened.has(w) && barred(w, a) });
   const back = reached(nav, [from], BY.all, { back: true, shut: (w, a) => !opened.has(w) && barred(w, a) });
+  const stood = new Set<number>(); // the chambers in which there is a place at all
+  const come = new Set<number>(); // ...and those that are come to
+  for (let n = 0; n < nav.n; n++) {
+    if (nav.way[n]! >= 0) continue;
+    stood.add(nav.room[n]!);
+    if (to[n]) come.add(nav.room[n]!);
+  }
+  const lost = list.filter((c) => stood.has(c.index) && !come.has(c.index));
+  if (lost.length) { // said once, and by the ways at which one is stopped: the rest follow from them
+    const stops = all.filter((w) => w.b && come.has(w.a.index) !== come.has(w.b.index) && stood.has(w.a.index) && stood.has(w.b.index) && w.walked);
+    f.say(lost.map((c) => c.def.id).join(', '), `nobody can come there from the entrance${stops.length ? `; it ends at the way${stops.length > 1 ? 's' : ''} ${stops.map((w) => `${wayName(w)} at ${f.at(w.x, w.z)}`).join(', ')}` : ', by any way'}`);
+  }
   for (const c of list) {
     const count = new Map<number, { all: number; to: number; back: number; lost: number }>();
     for (let n = 0; n < nav.n; n++) {
@@ -475,11 +483,8 @@ function walked(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayo
       if (to[n] && !back[n]) k.lost = n;
       count.set(nav.on[n]!, k);
     }
-    const any = [...count.values()].some((k) => k.to > 0);
-    if (!any) {
-      f.say(c.def.id, count.size ? 'nobody can come to it from the entrance' : 'there is no place in it where a body can stand');
-      continue;
-    }
+    if (!count.size) f.say(c.def.id, 'there is no place in it where a body can stand');
+    if (!come.has(c.index)) continue;
     for (const [on, k] of [...count].sort((a, b) => a[0] - b[0])) {
       const d = on < 0 ? null : c.def.decks![on]!;
       const s = on < 0 ? c.surfaces[0]! : c.decks[on]!.surface;

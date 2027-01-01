@@ -16,6 +16,7 @@
 import type { XZ } from '../../core/geom';
 import { CHAMBER, type Deck, type Edge, type UV } from '../../data/chambers';
 import { areaOf, around, boxOf, frameIn, inBox, inset, inside, insideRegion, linesOf, nearestOn, outlineOf, toWorld, wayOut, within, without, type Poly, type Region } from './outline';
+import { wellsIn } from './mason';
 import { floorsIn, inThroat, roofAt } from './surfaces';
 import type { ChamberLayout, DeckEdge, LadderLayout, LiftLayout, Surface, WayLayout } from './types';
 
@@ -106,15 +107,17 @@ function floorDeck(c: ChamberLayout, d: FloorDeck, index: number): Surface | nul
   const f = frameIn(c.frame, d.at, d.turn);
   const y = c.base + d.y;
   const holes = (d.holes ?? []).map((h) => outlineOf(h.shape, frameIn(f, h.at ?? [0, 0], h.turn)));
-  const region = without(linesOf(within([outlineOf(d.shape, f)], [c.outline])), [...holes, ...wells(c, y)]);
-  return flat(c, index, 'deck', region, y, d.thick ?? CHAMBER.deck.thick, d.under);
+  const thick = d.thick ?? CHAMBER.deck.thick;
+  const region = without(linesOf(within([outlineOf(d.shape, f)], [c.outline])), [...holes, ...wells(c, y), ...wellsIn(c, y, thick)]);
+  return flat(c, index, 'deck', region, y, thick, d.under);
 }
 
 function ringDeck(c: ChamberLayout, d: RingDeck, index: number): Surface | null {
   const y = c.base + d.y;
   const eye = inset(c.outline, -d.inner).map((r) => r.outer);
   const gaps = (d.gap ?? []).flatMap(([from, to]) => before(c, onWall(c, from), onWall(c, to), d.inner));
-  return flat(c, index, 'ring', without([c.outline], [...eye, ...gaps, ...wells(c, y)]), y, d.thick ?? CHAMBER.deck.thick, 'open');
+  const thick = d.thick ?? CHAMBER.deck.thick;
+  return flat(c, index, 'ring', without([c.outline], [...eye, ...gaps, ...wells(c, y), ...wellsIn(c, y, thick)]), y, thick, 'open');
 }
 
 /** How far from its foot an open stair is closed beneath: `clear(t)` is the air under it at `t`. */

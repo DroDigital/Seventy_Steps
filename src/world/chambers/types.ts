@@ -41,6 +41,7 @@ export interface DeckEdge {
 export interface DeckLayout {
   def: Deck;
   index: number;
+  laid?: true; // not drawn: a landing laid where a stair's end and a doorstep left a gap (mason.ts)
   surface: Surface | null; // (a ladder and a lift have none that is always there)
   edges: DeckEdge[];
 }

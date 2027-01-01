@@ -11,7 +11,7 @@
 
 import type { XZ } from '../../core/geom';
 import { dirOf } from '../../data/chamberRooms';
-import { CHAMBER, type ChamberDef, type WayDef } from '../../data/chambers';
+import { CHAMBER, type ChamberDef, type Deck, type WayDef } from '../../data/chambers';
 import type { DungeonDef } from '../../data/dungeons';
 import { skinOf } from '../../data/skins';
 import type { DoorLayout, DungeonLayout, RoomLayout } from '../dungeonKit';
@@ -19,7 +19,8 @@ import type { LinkLayout } from '../dungeonLinks';
 import { OPPOSITE, type Rect } from '../worldMap';
 import { columnsOf, featuresOf, massesOf } from './features';
 import { boxAbout, edgesOf, ladderOf, liftOf, rimOf, surfaceOf } from './decks';
-import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, outlineOf, shapePoints, toWorld, within, without, type Poly, type Region } from './outline';
+import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, outlineOf, shapePoints, toWorld, within, without, wound, type Poly, type Region } from './outline';
+import { biteInto, headFor, landings } from './mason';
 import { crownOf, roofOver } from './roofs';
 import { floorsIn, highest } from './surfaces';
 import type { ChamberCells, ChamberLayout, Chambers, Mouth, PitLayout, Surface, WayLayout } from './types';
@@ -43,8 +44,10 @@ function chamberOf(def: ChamberDef, index: number, door: XZ, base: number, cars:
 /** The pits of a chamber's own floor, but for their rims. */
 function pitsOf(c: ChamberLayout): PitLayout[] {
   return (c.def.pits ?? []).map((def, index) => {
-    const region = within([outlineOf(def.shape, frameIn(c.frame, def.at, def.turn))], [c.outline]);
     const floor = def.kind === 'chasm' ? c.floor - (def.deep ?? CHAMBER.chasm) : c.base + def.y;
+    const drawn = [outlineOf(def.shape, frameIn(c.frame, def.at, def.turn))];
+    const bitten = def.kind === 'chasm' ? [] : biteInto(c, floor).filter((p) => within([p], drawn).length > 0);
+    const region = within(linesOf(without([...drawn, ...bitten].map(wound), [])), [c.outline]);
     return { def, index, region, floor, water: def.kind === 'pool' ? c.base + def.water : null, edges: [] };
   });
 }
@@ -56,7 +59,7 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
   const [ca, cb] = [a.chamber!, b?.chamber ?? null];
   const kind = def.kind ?? 'open';
   const wide = def.wide ?? CHAMBER.way.wide;
-  const high = def.high ?? CHAMBER.way.high;
+  const drawn = def.high ?? CHAMBER.way.high;
   const id = def.id ?? `${dungeon}:${def.a}>${def.b ?? 'out'}`;
   const looked = kind === 'window' || kind === 'balcony';
   const at = def.at ? { x: door.x + def.at[0], z: door.z + def.at[1] } : null;
@@ -80,9 +83,12 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
   const sill = def.y === undefined ? higher + (looked ? CHAMBER.way.sill : 0) : base + def.y;
   const mouth = (m: (typeof p.mouths)[1], room: RoomLayout | null): Mouth | null => (m && room ? { way: index, room: room.index, left: m.left, right: m.right, line: m.line, out: m.out, x: m.x, z: m.z } : null);
   const reach = inset(p.throat, 0.01)[0]?.outer ?? p.throat;
+  const mouths = [mouth(p.mouths[0], a)!, mouth(p.mouths[1], b)] as const;
+  const head = def.head ?? 'flat';
+  const high = headFor([[ca, mouths[0]], ...(cb ? [[cb, mouths[1]!] as const] : [])], sill, head, wide, drawn, looked ? 0.5 : CHAMBER.way.leastHigh);
   return {
-    def, index, id, kind, head: def.head ?? 'flat', a, b, x: p.x, z: p.z, out: p.out, yaw: Math.atan2(p.out.x, p.out.z), sill, wide, high, long: p.long, throat: p.throat, reach, box: boxOf(reach),
-    jambs: p.jambs, mouths: [mouth(p.mouths[0], a)!, mouth(p.mouths[1], b)], walked: !looked, drop: 0,
+    def, index, id, kind, head, a, b, x: p.x, z: p.z, out: p.out, yaw: Math.atan2(p.out.x, p.out.z), sill, wide, high, long: p.long, throat: p.throat, reach, box: boxOf(reach),
+    jambs: p.jambs, mouths, walked: !looked, drop: 0,
   };
 }
 
@@ -110,7 +116,7 @@ function fallUnder(w: WayLayout): number {
 
 /** Everything that stands in a chamber, once its ways are cut. */
 function furnish(c: ChamberLayout, ways: readonly WayLayout[]): void {
-  const decks = c.def.decks ?? [];
+  const drawn = c.def.decks ?? [];
   c.pits = pitsOf(c);
   const holes = c.hatches.filter((h) => !h.up).map((h) => h.hole);
   const open = without([c.outline], [...linesOf(c.pits.flatMap((p) => p.region)), ...holes]);
@@ -120,15 +126,21 @@ function furnish(c: ChamberLayout, ways: readonly WayLayout[]): void {
     c.surfaces.push({ kind: p.def.kind, room: c.index, of: p.index, region: p.region, box: boxAbout(p.region), y0: p.floor, y1: p.floor, thick: CHAMBER.over, solid: p.floor });
     c.low = Math.min(c.low, p.floor);
   }
-  decks.forEach((d, i) => { if (d.kind === 'lift') c.lifts.push(liftOf(c, d, i)); });
-  decks.forEach((d, i) => { if (d.kind === 'ladder') c.ladders.push(ladderOf(c, d, i)); });
+  drawn.forEach((d, i) => { if (d.kind === 'lift') c.lifts.push(liftOf(c, d, i)); });
+  drawn.forEach((d, i) => { if (d.kind === 'ladder') c.ladders.push(ladderOf(c, d, i)); });
   c.masses = massesOf(c);
-  const surfaces = decks.map((d, i) => {
-    const s = surfaceOf(c, d, i);
+  const surfaces: (Surface | null)[] = [];
+  const stand = (d: Deck): void => {
+    const s = surfaceOf(c, d, surfaces.length);
     if (s) c.surfaces.push(s);
-    return s;
-  });
-  c.decks = decks.map((def, index) => ({ def, index, surface: surfaces[index]!, edges: surfaces[index] ? edgesOf(c, ways, def, surfaces[index]!) : [] }));
+    surfaces.push(s);
+  };
+  drawn.forEach(stand);
+  const laid = landings(c, ways); // (they follow the decks that were drawn, and are of the chamber's own from here on)
+  laid.forEach(stand);
+  const decks = [...drawn, ...laid];
+  if (laid.length) c.def = { ...c.def, decks };
+  c.decks = decks.map((def, index) => ({ def, index, ...(index >= drawn.length && { laid: true as const }), surface: surfaces[index]!, edges: surfaces[index] ? edgesOf(c, ways, def, surfaces[index]!) : [] }));
   for (const p of c.pits) p.edges = rimOf(c, ways, p.region, p.def.rail === undefined ? (drowns(p) ? 'kerb' : null) : p.def.rail);
   const buried = c.surfaces.filter((s) => s.kind !== 'floor' && s.solid !== undefined && Math.abs(s.solid - c.floor) < 0.02 && s.kind !== 'basin' && s.kind !== 'pool' && s.kind !== 'chasm');
   c.ground = without(linesOf(open), linesOf(buried.flatMap((s) => (s.closed === undefined ? s.region : closedPlan(s)))));

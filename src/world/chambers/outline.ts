@@ -11,8 +11,9 @@
  * **Insets and cuts** are Clipper's (`clipper2-ts`), which knows what to do when a gallery is deeper than the apse it goes round, or a deck is drawn over a crooked wall: the
  * places where one's own first idea of an offset turns itself inside out. It counts in whole tenths of a millimetre, so the same plan always gives the same corners.
  *
- * **A cave's line** goes smoothly through the author's points (centripetal Catmull-Rom, which does not loop where points crowd), is cut into pieces about a metre long, and each
- * piece's end is moved in or out by a noise that is a function of its place in the chamber alone: the same cave every time. Pure: no Three.js.
+ * **A cave's line** keeps to the corners its author drew, so that what is drawn beside it stays clear of it (a smooth curve *through* them, as it was at first, swells out between two far corners
+ * by metres, and ran the first caves drawn for the game into their neighbours). Its corners are rounded; it is cut into pieces about a metre long, and each piece's end is moved in by a
+ * noise that is a function of its place in the chamber alone: the same cave every time. Pure: no Three.js.
  */
 
 import { differenceD, FillRule, inflatePathsD, intersectD, EndType, JoinType, unionD, type PathsD } from 'clipper2-ts';
@@ -87,38 +88,48 @@ function turning(p: readonly UV[]): number {
   return a;
 }
 
-/** A smooth closed line through `points`, cut into pieces of about `piece` metres. */
+const ROUND = { out: 3, in: 0.8 }; // metres on either side of a corner of a cave's line that its curve takes: where the rock goes back, and where it stands forward
+
+/** A closed line along `points` with its corners rounded, cut into pieces of about `piece` metres. It leaves them nowhere, but for a hand's breadth about a corner that stands forward. */
 function smooth(points: readonly UV[], piece: number): UV[] {
   const out: UV[] = [];
   const n = points.length;
+  const hand = Math.sign(turning(points)) || 1;
+  const corner = points.map((p, i) => {
+    const [o, q] = [points[(i + n - 1) % n]!, points[(i + 1) % n]!];
+    const forward = ((p[0] - o[0]) * (q[1] - p[1]) - (p[1] - o[1]) * (q[0] - p[0])) * hand < 0;
+    const toward = (to: UV): UV => {
+      const l = Math.hypot(to[0] - p[0], to[1] - p[1]) || 1;
+      const d = Math.min(l * 0.48, forward ? ROUND.in : ROUND.out) / l;
+      return [p[0] + (to[0] - p[0]) * d, p[1] + (to[1] - p[1]) * d];
+    };
+    return { from: toward(o), to: toward(q) };
+  });
   for (let i = 0; i < n; i++) {
-    const [p0, p1, p2, p3] = [points[(i + n - 1) % n]!, points[i]!, points[(i + 1) % n]!, points[(i + 2) % n]!];
-    const knot = (a: UV, b: UV): number => Math.max(1e-3, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
-    const [t1, t2] = [knot(p0, p1), knot(p0, p1) + knot(p1, p2)];
-    const t3 = t2 + knot(p2, p3);
-    const cuts = Math.max(1, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / piece));
-    for (let k = 0; k < cuts; k++) {
-      const t = t1 + ((t2 - t1) * k) / cuts;
-      const mix = (a: UV, b: UV, ta: number, tb: number): UV => {
-        const s = (t - ta) / (tb - ta);
-        return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
-      };
-      const [a1, a2, a3] = [mix(p0, p1, 0, t1), mix(p1, p2, t1, t2), mix(p2, p3, t2, t3)];
-      out.push(mix(mix(a1, a2, 0, t2), mix(a2, a3, t1, t3), t1, t2));
+    const [p, c, next] = [points[i]!, corner[i]!, corner[(i + 1) % n]!];
+    const bend = Math.max(2, Math.round((Math.hypot(c.from[0] - p[0], c.from[1] - p[1]) + Math.hypot(c.to[0] - p[0], c.to[1] - p[1])) / piece));
+    for (let k = 0; k < bend; k++) {
+      const [t, s] = [k / bend, 1 - k / bend];
+      out.push([s * s * c.from[0] + 2 * s * t * p[0] + t * t * c.to[0], s * s * c.from[1] + 2 * s * t * p[1] + t * t * c.to[1]]);
     }
+    const cuts = Math.max(1, Math.round(Math.hypot(next.from[0] - c.to[0], next.from[1] - c.to[1]) / piece));
+    for (let k = 0; k < cuts; k++) out.push([c.to[0] + ((next.from[0] - c.to[0]) * k) / cuts, c.to[1] + ((next.from[1] - c.to[1]) * k) / cuts]);
   }
   return out;
 }
 
-/** The line moved in and out by up to `by` metres, each point along its own way out, by a noise of its place. */
+/** The line moved in by up to twice `by` metres, each point against its own way out, by a noise of its place; less in a cave so narrow that it would close it. */
 function roughen(line: readonly UV[], by: number): UV[] {
   const n = line.length;
-  const out = Math.sign(turning(line)) || 1;
+  const turn = turning(line);
+  const out = Math.sign(turn) || 1;
+  const round = line.reduce((l, p, i) => l + Math.hypot(line[(i + 1) % n]![0] - p[0], line[(i + 1) % n]![1] - p[1]), 0);
+  const most = Math.min(by, (0.07 * Math.abs(turn)) / round); // (twice an outline's area by its round: its breadth, if it is a long one)
   return line.map((p, i) => {
     const [a, b] = [line[(i + n - 1) % n]!, line[(i + 1) % n]!];
     const [du, dv] = [b[0] - a[0], b[1] - a[1]];
     const l = Math.hypot(du, dv) || 1;
-    const d = by * (valueNoise(p[0] * 0.43 + 71.3, p[1] * 0.43 - 12.9, 1931) * 1.3 + valueNoise(p[0] * 1.1, p[1] * 1.1, 407) * 0.7 - 1);
+    const d = most * Math.min(0, valueNoise(p[0] * 0.43 + 71.3, p[1] * 0.43 - 12.9, 1931) * 1.3 + valueNoise(p[0] * 1.1, p[1] * 1.1, 407) * 0.7 - 2);
     return [p[0] + (dv / l) * out * d, p[1] - (du / l) * out * d];
   });
 }

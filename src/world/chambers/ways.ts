@@ -144,8 +144,26 @@ export function sharedWall(a: Poly, b: Poly): XZ {
   return near;
 }
 
-/** The passage of a way between two outlines, or out of one; or in words why there is none. */
+const SLIDE = 1.5; // metres along the wall that a way may be moved to fit it
+
+/**
+ * The passage of a way between two outlines, or out of one; or in words why there is none. A way drawn a little too near a corner is moved along the wall until it fits, by as little as does:
+ * whoever drew it meant a doorway at that end of the wall, not half of one.
+ */
 export function passage(a: Poly, b: Poly | null, at: XZ, wide: number, outer: number): Passage | string {
+  const first = through(a, b, at, wide, outer);
+  if (typeof first !== 'string') return first;
+  const mine = facing(a, at, wide);
+  for (let by = 0.1; by <= SLIDE + 1e-6; by += 0.1) {
+    for (const s of [by, -by]) {
+      const p = through(a, b, { x: at.x - mine.z * s, z: at.z + mine.x * s }, wide, outer);
+      if (typeof p !== 'string') return p;
+    }
+  }
+  return first;
+}
+
+function through(a: Poly, b: Poly | null, at: XZ, wide: number, outer: number): Passage | string {
   const half = wide / 2;
   const mine = facing(a, at, wide);
   const theirs = b ? facing(b, at, wide) : null;

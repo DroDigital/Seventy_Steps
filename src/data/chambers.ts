@@ -31,7 +31,7 @@ export type Shape =
   | { kind: 'ngon'; n: number; r: number } // a flat side toward v-; `r` to the middle of a side
   | { kind: 'apse'; wide: number; long: number; at?: 'far' | 'both'; sides?: number } // `long` is the whole length, its end (v+) a half round of `sides` (11); 3 or 5 make a choir's polygon
   | { kind: 'poly'; points: readonly UV[] } // any simple outline, wound either way
-  | { kind: 'cave'; points: readonly UV[]; rough?: number }; // a smooth line through its points, its walls of living rock, `rough` metres in and out of it (0.35)
+  | { kind: 'cave'; points: readonly UV[]; rough?: number }; // its corners rounded and its walls of living rock, which come in from the line drawn by up to twice `rough` (0.35) and never go out of it
 
 /** What a chamber is to the rules (how many may be met in it, how it sounds): not its form. */
 export const CHAMBER_KINDS = ['hall', 'passage', 'stair', 'shaft', 'cave', 'court'] as const;
@@ -115,7 +115,7 @@ export interface WayDef {
   at?: PlanXZ; // on the wall between them, in the dungeon's frame; default: the middle of the wall they share
   y?: number; // its sill, over the entrance's floor; default: the higher of the two floors there (a window's and a balcony's: that and 1 m)
   wide?: number; // 2.4 unless said...
-  high?: number; // ...and 3; a portal may be 9 by 14
+  high?: number; // ...and 3; a portal may be 9 by 14. Lowered by itself to go under the roofs on both sides
   long?: number; // a hatch only: its other measure (`wide` unless said)
   head?: HeadForm;
   kind?: WayKind;
@@ -245,9 +245,9 @@ export const CHAMBER = {
   over: 0.5, // metres of solid kept over a roof and under a floor, so that two chambers over one another have a metre between them
   outer: 0.8, // a wall that stands over the land, unless `outside` says
   sides: 24, // of a round chamber
-  rough: 0.35, // a cave wall's, in and out of its line
+  rough: 0.35, // a cave wall's: metres it stands in from its line, give or take as much
   cavePiece: 1.1, // metres between the points a cave's line is cut into
-  way: { wide: 2.4, high: 3, leastWide: 1.1, leastHigh: 2.2, sill: 1, longest: 9, skew: 50 }, // (a window's sill over the floor; the longest passage through the solid; degrees a wall may lie askew to its way)
+  way: { wide: 2.4, high: 3, leastWide: 1.1, leastHigh: 2, sill: 1, longest: 9, skew: 50 }, // (a window's sill over the floor; the longest passage through the solid; degrees a wall may lie askew to its way)
   deck: { thick: 0.35, clear: 2.3, solidUnder: 1.2 }, // a deck's thickness, the air under it, the height up to which it is solid unless it says
   climb: { flight: 38, ramp: 24, tread: 0.18, rise: 0.17 }, // the steepest stair and ramp in degrees; a step's height when a flight does not count them
   ladder: { most: 12, speed: 2.2, off: 0.7, wide: 0.6 }, // metres between two landings at the most; m/s climbed; how far one stands from it at foot and head
