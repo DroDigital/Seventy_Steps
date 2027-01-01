@@ -16,7 +16,7 @@
 import type * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
-import { AMBIENCE, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPLES, recipeShare, type Ambience, type SampleSetId } from '../../data/samples';
+import { AMBIENCE, fileOf, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPLES, recipeShare, type Ambience, type SampleSetId } from '../../data/samples';
 import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
 import { AUDIO } from '../../data/tuning';
@@ -318,7 +318,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
     },
     sampleAt: (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o),
     recipe,
-    recordedFor: (key) => !!RECORDED_FOR[key] && setOf(RECORDED_FOR[key]).files.some((f) => sampler.buffer(`sfx/${f}`)),
+    recordedFor: (key) => !!RECORDED_FOR[key] && setOf(RECORDED_FOR[key]).files.some((f) => sampler.buffer(fileOf(f))),
     cry: (id, at, gain, who) => throats.cry(id, at, gain, who),
     update(fx, seconds, camera, paused, cinematic = false, heardAt) {
       const dt = lastSeconds === null ? 0 : seconds - lastSeconds;
