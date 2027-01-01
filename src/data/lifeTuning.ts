@@ -88,7 +88,29 @@ export const FAUNA = {
   fog: 0.4, // share of the world's fog they take: a bird against the night sky is a dark shape, not a pale fleck like a star
   pass: 16, // seconds a flock or a great winged thing takes to cross the sky (data/fauna.ts SKY_VISITORS)...
   passBy: [10, 24] as const, // ...passing this far from the investigator at its nearest, low enough to cross the horizon's haze
+  ring: 0.3, // how strong a ring a wader's bill leaves on the water, of a body's splash (render/seaRipples.ts)
 };
+
+/** How a company of the ground lives (2027-01-01: data/herds.ts, render/herdLife.ts). Metres and seconds. */
+export const HERD_LIFE = {
+  wary: 4.5, // they stand with their heads up this long after they last saw somebody near
+  calm: 2, // ...and do not take fright anew for so long after they did
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.62, // ...and one who stands still
+  spreads: 0.05, // seconds to each metre from the first that takes fright to the next
+  flight: 3.4, // seconds those that run are in sight before the dark has them (an animal's own: data/fauna.ts `flight`)...
+  fades: 0.9, // ...over the last of which they go into it
+  goneFor: [35, 80] as const, // seconds before they come back...
+  backBeyond: 42, // ...while the investigator is this far from their ground
+  feeds: [5, 15] as const, // seconds they feed, or sit, in one place
+  stroll: [0.9, 3] as const, // how far they go for the next
+  apart: 1.1, // they keep so far from one another
+  ways: 11, // ways off that are weighed as they take fright...
+  look: 24, // ...each looked along this far
+  ahead: 2.6, // running, they look this far before them
+  turn: 6.5, // radians a second they turn at, running
+  foe: 13, // a foe that is up and hunting, this near, sends them off
+} as const;
 
 /** Lightning where storms roll (round 18: render/lightning.ts): now and then the sky flashes, and the thunder follows. */
 export const LIGHTNING = {
