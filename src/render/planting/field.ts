@@ -24,7 +24,7 @@ const SIDE = [8, 16, 32] as const; // metres a square
 const EDGE = [PLANTED.near + PLANTED.nearFade + 1.6, PLANTED.mid + PLANTED.midFade + 1.6, PLANTED.far] as const;
 const AHEAD = [7, 10, 6] as const;
 const KEPT = 10; // metres farther before one is let go
-const PIECE = 8; // metres a side of what is laid in one go
+const PIECE = [4, 8, 16] as const; // metres a side of what is laid in one go
 /** How fast a drawing takes back the ground it had to leave to the farther one (metres a second). */
 const SPREADS = 14;
 
@@ -125,7 +125,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
     const y = sheet.y[Math.round(z - sheet.z0) * Math.round(Math.sqrt(sheet.y.length)) + Math.round(x - sheet.x0)]!;
     plot.begin(family, s.level, x, y, z);
     const see = (g: Growth): void => void (isStand(g.form) || plot.set(g));
-    const piece = s.level === 2 ? PIECE * 2 : PIECE;
+    const piece = PIECE[s.level];
     for (let j = 0; j < side; j += piece) for (let i = 0; i < side; i += piece) {
       growIn(plan, { x0: s.x0 + i, z0: s.z0 + j, x1: s.x0 + i + piece, z1: s.z0 + j + piece }, s.level, see);
       yield;

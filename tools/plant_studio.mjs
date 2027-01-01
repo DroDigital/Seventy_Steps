@@ -3,19 +3,19 @@
  * plants alone. The first picture of a place takes the time its land takes to be made, the next ones a few seconds. In the running game: tools/plant_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the
  * dev server (`npm run dev`).
  *
- *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
+ *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 1.4] [--up 1] [--down 8] [--away 4] [--round 0] <form> ...
  *
  * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (4.2), `up` metres over his feet (1.9), looking `down` degrees (7). `--frames` takes a row
- * of them, `--gap` milliseconds apart, to see it move; `--fight` has one begin where he stands so many seconds before. `--alone` lays the named forms of a realm side by side on bare ground, each of its
+ * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--alone` lays the named forms of a realm side by side on bare ground, each of its
  * `--levels` and as many of its variants as `--many`. `--bright` adds to the sky's light: to see form by, never how it looks.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--away', '--fov', '--round'];
+const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--away', '--fov', '--round', '--near'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const num = (name, fallback) => Number(flag(name, fallback));
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
@@ -48,7 +48,7 @@ if (args.includes('--alone')) {
   const [where, back, up, down, fov] = rest.split(':');
   const got = await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
     at: where.split(',').map(Number), back: Number(back || 4.2), up: Number(up || 1.9), down: Number(down || 7), fov: Number(fov || 66), phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1),
-    bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200),
+    bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200), near: num('--near', 2),
   });
   lap(want);
   if (got.error) { console.log(got.error); continue; }

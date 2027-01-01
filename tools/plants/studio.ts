@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { drain } from '../../src/core/slicer';
-import { CLOCK, LANTERN, RENDER } from '../../src/data/tuning';
+import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { createNearField } from '../../src/render/displaceField';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
@@ -67,6 +67,8 @@ export interface PlantShot {
   /** A fight where he stands, so many seconds on (none: below 0). */
   fight: number;
   frames: number; gap: number;
+  /** Chunks about him that are made. */
+  near: number;
 }
 
 const D = Math.PI / 180;
@@ -111,6 +113,7 @@ const picture = (): { png: string; mean: number } => {
 
 async function shoot(s: PlantShot): Promise<{ shots: { png: string; mean: number }[]; info: unknown }> {
   pipeline.resize(true, s.scale);
+  [WORLD.load, WORLD.keep] = [s.near, s.near + 1];
   const [x, z, turn] = s.at;
   const yaw = turn * D;
   const region = regionAt(x, z)?.id ?? 'dreamlands';
@@ -191,7 +194,7 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   camera.lookAt(x, y + s.up - Math.tan(s.down * D) * s.away, z);
   camera.updateMatrixWorld();
   bench.updateMatrixWorld(true);
-  const shot: PlantShot = { at: [x, z, 0], back: 0, up: 0, down: 0, fov: s.fov, phase: s.phase, wet: 0, lantern: s.lantern, wind: 1, scale: s.scale, bright: s.bright, fight: -1, frames: 1, gap: 0 };
+  const shot: PlantShot = { at: [x, z, 0], back: 0, up: 0, down: 0, fov: s.fov, phase: s.phase, wet: 0, lantern: s.lantern, wind: 1, scale: s.scale, bright: s.bright, fight: -1, frames: 1, gap: 0, near: 1 };
   light(shot, { eye: camera.position, to: camera.position, foot: new THREE.Vector3(x, y, z - 2.2), region: s.region, yaw: 0 }, 3, bench);
   const p = picture();
   scene.add(sky.mesh);
