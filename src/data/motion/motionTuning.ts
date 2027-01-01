@@ -137,7 +137,8 @@ export const BOUNDS = {
   trails: [0.3, 0.94] as const, // of a foot's way over the ground: from when on it is brought forward under the body, and when it is there
   high: 0.22, // of the leg: how high it is drawn up for that...
   tucks: 2.4, // ...and how soon: the more, the sooner, and the longer
-  rears: 0.17, // when its nose is highest
+  rears: 0.17, // when its nose is highest...
+  rocks: 0.05, // ...and how gently it goes over from its haunches to its hands between the two (the sine of its slope)
   gathers: 0.96, // and its back most gathered
   gathered: 0.3, // how high it goes with its back gathered, between its hands and its hind feet, against the leap between those and its hands
   unlike: 0.4, // how much higher or lower than the others a bound may be
@@ -165,6 +166,17 @@ export const DROP = {
   up: 0.16,
   holds: 0.02, // seconds in which a leg folded right up stops it...
   frees: 0.1, // ...and in which it sinks again as that leg has room
+} as const;
+
+/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds in which it falls slack, and is flung up again. */
+export const LIMP = { falls: 0.14, flies: 0.05 } as const;
+
+/** What goes on legs is not pressed into the ground, nor thrown into it (render/models/life/upheld.ts). */
+export const UPHELD = {
+  eases: 0.012, // of its height: from so near the ground on it is borne up, little by little
+  stands: 0.03, // what is deeper in the ground than this as it stands belongs there
+  about: 0.3, // of the bones to both sides of a knee: how far its skin is felt for how thick it is there
+  most: 100 * DEG, // the furthest an elbow is turned up for it
 } as const;
 
 /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */

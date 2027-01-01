@@ -42,6 +42,7 @@ import { heldOf, holderOf, layHeld } from './held';
 import { hingesOf, swingLeaf } from './hinge';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
+import { createLimp } from './limp';
 import { createRounds, layLoops, type Looping } from './loops';
 import { follow, gather, led, madeOf, standApart } from './made';
 import { mendClips, mendNext } from './mend';
@@ -62,6 +63,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
 import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
 import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
+import { createUpheld } from './upheld';
 import { layWaves, wavesOf, type Wave } from './wave';
 import { wheelAt, wheelsFrom, type Wheel } from './wheel';
 import { shortOf } from './withdraw';
@@ -209,6 +211,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
+  const limp = motion.limp ? createLimp(model, motion.limp, root) : null; // the rope it has in its teeth
+  const upheld = motion.steps && !motion.serpent ? createUpheld(model, rig, motion, idle) : null; // what of it is not to go into the ground
   const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
@@ -556,6 +560,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
       plunge?.lay(pose, stand, gone, dt, alive * (1 - strike), fresh);
       if (bound) sitsUp(bound, model, rig, stand);
+      upheld?.(pose, clipStand, stand, alive);
       legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       hands?.lay(pose, stand, dt);
       place?.hold(pose, stand, hurt.live ? clipStand : null);
@@ -574,6 +579,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       keepSwing(manner.softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
+      limp?.lay(pose, stand, now.clip, dt, 1, fresh);
     },
   };
 }

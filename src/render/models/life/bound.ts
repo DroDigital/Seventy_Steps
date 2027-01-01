@@ -137,5 +137,8 @@ export function layBound(p: Posture, b: Bound, rig: Rig, spec: MotionBounds, pha
   add(p.hips, pitch - 0.55 * arch, 0, 0);
   add(p.chest, pitch + 0.45 * arch, 0, 0);
   add(p.head, 0.25 * pitch, 0, 0); // (its face goes level through it)
-  p.move[1] += rise + 0.5 * apart * Math.sin(pitch); // (it pitches about its middle)
+  // it pitches about what it stands on: its haunches as they drive it off, and its hands as it comes down onto those. (About its middle its breast
+  // and both elbows went through the floor by a tenth of its height at every bound: till 2027-01-01)
+  const down = Math.sin(pitch - 0.55 * arch);
+  p.move[1] += rise + 0.5 * apart * (down + Math.hypot(down, BOUNDS.rocks * much) - BOUNDS.rocks * much);
 }

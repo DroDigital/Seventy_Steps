@@ -420,6 +420,9 @@ export interface MotionSole {
   clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
 }
 
+/** A rope: its bones, and the clips it is thrown in. */
+export interface MotionLimp { of: RegExp; but?: RegExp }
+
 export interface Motion {
   rig?: MotionRig;
   steps?: MotionSteps | null; // null: it has no feet, or none that show
@@ -450,6 +453,8 @@ export interface Motion {
   trembles?: RegExp;
   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
   lies?: RegExp;
+  /** What of that is a rope, and holds itself up by nothing: it hangs down to the ground from what bears it (render/models/life/limp.ts). */
+  limp?: MotionLimp;
   /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
   belly?: MotionBelly;
   /** The bones, from its trunk to its very end, of one whose body goes down into the ground behind it: where it does it is held as a foot is (render/models/life/plunge.ts). */

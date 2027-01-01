@@ -36,6 +36,7 @@ export const MOTION: Motion = {
   skin: [{ of: /^foot/, not: /^spine/ }],
   rig: { hips: 'root', trunk: ['spine1'], head: 'head', legs: legs('foot*', 'foreleg*', 'foot*'), rides: /^rope1$/, sits: [{ bones: /^rope1$/, by: [0, -0.05, -0.1] }] },
   lies: /^rope[3-6]$/, // (the hawser hangs from between its teeth to the sand, and goes on over that)
+  limp: { of: /^rope[2-6]$/, but: /^martin_(rope|sweep|spray)/ }, // (and it is six metres of wet rope: but where it is thrown, it stands up off the sand nowhere)
   plunges: REAR, // (it stands on its forelegs and on the length of it, that goes down into the sand behind)
   steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
   carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
