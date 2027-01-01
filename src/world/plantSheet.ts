@@ -13,7 +13,7 @@ import { dungeonContactsNear } from './dungeonContacts';
 import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { houseHalf } from './houseAddons';
-import { inlandWater } from './inlandWater';
+import { standingWater } from './marsh';
 import { FAR_OFF, heartOf, offHeart } from './landHeart';
 import { worldLayout } from './placements';
 import type { Prop } from './props';
@@ -364,7 +364,7 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   // Water that stands on the land, and its banks.
   const wet: number[] = [];
   for (let k = 0; k < size; k++) {
-    const level = inlandWater(x0 + (k % S), z0 + Math.floor(k / S));
+    const level = standingWater(x0 + (k % S), z0 + Math.floor(k / S));
     if (level !== null && y[k]! < level + 0.1) wet.push(k, level);
   }
   for (let w = 0; w < wet.length; w += 2) {

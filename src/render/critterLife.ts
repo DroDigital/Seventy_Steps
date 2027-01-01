@@ -56,6 +56,13 @@ export interface Life extends V3 {
   rover?: Rover;
   gait?: 'walk' | 'trot' | 'run'; // how it goes, where its own life says so
   minded?: boolean; // it has thought of what it will do where it is going
+  // Of one that goes sideways (sidleLife.ts): seconds to the end of this start or stop, whether it goes, which side is to the fore (1: its left), and how long it has been going to ground
+  start?: number;
+  goes?: boolean;
+  side?: 1 | -1;
+  down?: number;
+  through?: number; // 0..1: how far it is through what it does, where that is not its clip's to say (a leap)
+  leap?: { from: V3; to: V3; of: number; wet: boolean }; // its way to the water: where it set out, where it goes in, in how many leaps, and whether it has gone in
 }
 
 const GOLDEN = 0.6180339887;

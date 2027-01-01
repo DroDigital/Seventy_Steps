@@ -30,6 +30,7 @@ class Frame:
     joints: dict
     tail: list = field(default_factory=list)  # the tail's joints, root first
     poles: dict = field(default_factory=lambda: {'foot': (0.25, 0.1, 1.0), 'paw': (0.15, 0.1, -1.0)})  # which way a knee goes, and an elbow: out, up, ahead
+    more: list = field(default_factory=list)  # bones of its own [(name, what it hangs on, where)]: each turned as its name says in a stance, and carried (metres, in its parent's axes) as its name + '@' does
     sk: object = None
 
     def __post_init__(self):
@@ -42,14 +43,15 @@ class Frame:
         out.append(('head', above, J['head']))
         if 'jaw' in J:
             out.append(('jaw', 'head', J['jaw']))
-        out.append(('earL', 'head', J['earL']))
+        if 'earL' in J:
+            out.append(('earL', 'head', J['earL']))
         if 'earTipL' in J:
             out.append(('earTipL', 'earL', J['earTipL']))
         for i, at in enumerate(self.tail):
             out.append((f'tail{i + 1}', f'tail{i}' if i else 'hips', at))
         for foot, (a, b, c, on) in LEGS.items():
             out += [(a + 'L', on, J[a + 'L']), (b + 'L', a + 'L', J[b + 'L']), (c + 'L', b + 'L', J[c + 'L']), (foot + 'L', 'stand', J[foot + 'L'])]
-        self.sk = small.skeleton(out)
+        self.sk = small.skeleton(out + self.more)
         self.back = ['hips', 'spine', 'chest', 'neck'] + (['neck2'] if 'neck2' in J else [])
 
     def at(self, bone):
@@ -85,6 +87,13 @@ class Frame:
         else:
             for i in range(len(self.tail)):
                 out[f'tail{i + 1}'] = euler(*s[f'tail{i + 1}'])
+        for name, _, _ in self.more:
+            for side, m in ((('L', 1.0), ('R', -1.0)) if name.endswith('L') else (('', 1.0),)):
+                own = name[:-1] + side if side else name
+                both = name[:-1] if side else None
+                turn, way = s[own] + (s[both] if both else 0.0), s[own + '@'] + (s[both + '@'] if both else 0.0)
+                out[own] = euler(turn[0], m * turn[1], m * turn[2])
+                off[own] = way * (m, 1.0, 1.0)
         out['at'] = off
         return out
 

@@ -7,6 +7,7 @@
 import type { LifeModel } from '../../data/lifeModels';
 import { SIM } from '../../data/tuning';
 import type { Rng } from '../../core/rng';
+import { noteAt } from '../chorus';
 import type { Life } from '../critterLife';
 import type { ClipPlay } from './clipPlay';
 
@@ -31,6 +32,7 @@ export function strideRate(play: ClipPlay, name: string, pace: number, scale: nu
 }
 
 const WILD_RESTS = { high: ['sit', 'sit', 'lie', 'lie', 'stand'], low: ['sit', 'sit', 'sit', 'lie', 'stand'] } as const;
+const SIDLES = 0.6; // m/s a crab runs from
 const RUNS = [1.1, 1.5] as const; // m/s: below the first it walks, past the second it runs
 
 /** On its perch: the rate its clip goes at. */
@@ -82,12 +84,22 @@ function asTold(l: Life, play: ClipPlay, scale: number): number {
 }
 
 /** On its feet, sat down or lying. */
-export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number {
+export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): number {
   if (l.rover) return asTold(l, play, scale);
-  if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts)
+  if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts; or it leaps, and is as far through its leap as it has come)
     a.rested = false;
-    play.play(l.act, 0.1, 0);
-    return 1;
+    play.play(l.act, 0.06, 0);
+    if (l.through === undefined) return 1;
+    play.frame = l.through * play.clip!.frames;
+    return 0;
+  }
+  if (l.def.sidles && (l.mode === 'flee' || l.mode === 'move')) { // a crab: in starts, its legs going the way it goes, and stock still between
+    a.rested = false;
+    const pace = Math.hypot(l.vx, l.vz);
+    if (pace < 0.03) return play.play(l.mode === 'flee' && l.t < 0 ? 'alert' : 'sit', 0.09), 1;
+    const gait = pace > SIDLES ? 'run' : 'walk';
+    play.play(gait, 0.07);
+    return strideRate(play, gait, pace, scale) * (l.side ?? 1);
   }
   if (l.mode === 'flee') {
     a.rested = false;
@@ -112,6 +124,14 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number 
     const gait = runs || !play.has('walk') ? 'run' : 'walk';
     play.play(gait, 0.16);
     return strideRate(play, gait, pace, scale);
+  }
+  if (l.act === 'pipe' && play.has('pipe')) { // a bull-frog: its throat is filled by the fireflies' clock, and between its notes it sits
+    a.rested = false;
+    const note = noteAt(t, l.x, l.z, (l.phase * 0.618) % 1);
+    if (note === undefined) return play.play('sit', 0.25, a.rng() * 600), 1;
+    play.play('pipe', 0.1, 0);
+    play.frame = note * play.clip!.frames;
+    return 0;
   }
   if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
     a.rested = false;

@@ -55,6 +55,7 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   cat: ['sit', 'stand', 'lie', 'walk', 'run', 'down', 'up', 'leap'],
   heron_perch: ['sit', 'graze', 'alert', 'walk', 'call', 'spring'],
   heron_fly: ['flap', 'glide', 'rise'],
+  bullfrog: ['sit', 'pipe', 'alert', 'leap', 'dive'],
 };
 
 function read(path: string): CreatureModel {

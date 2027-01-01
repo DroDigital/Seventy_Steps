@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
@@ -30,13 +30,19 @@ export interface Critter {
   // Of those that live in company (render/herdLife.ts):
   watch?: number; // metres: the investigator this near brings their heads up (none: twice `startle`)
   pace?: number; // m/s as it strolls from one place to the next
-  goes?: 'runs' | 'flies' | 'dives' | 'shuts'; // what it does in a fright (none: it runs)
+  goes?: 'runs' | 'flies' | 'dives' | 'shuts' | 'digs'; // what it does in a fright (none: it runs)
   flight?: number; // seconds it is in sight as it goes (or stays shut)
   climb?: readonly [off: number, on: number]; // m/s it goes up as it takes wing, and the least it does after that (none: as a crow, steeply)
   turns?: number; // radians a second it turns at as it strolls (none: a rabbit's)
   rests?: readonly string[]; // what it does where it is, undisturbed: each as often as it is named (none: it feeds, and now and then sits)
   feeds?: readonly [least: number, most: number]; // seconds it keeps to one of them, in one place (none: HERD_LIFE's)
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
+  sidles?: boolean; // it goes sideways, in starts (render/sidleLife.ts)
+  dares?: boolean; // it turns to whoever it has seen, and faces them
+  digs?: number; // seconds it takes to be under, where it goes to ground
+  spreads?: number; // seconds to each metre from the first that takes fright to this one (none: HERD_LIFE's)
+  leap?: { long: number; takes: number; enters: number }; // it goes to the water in leaps: metres, seconds, and how far through the last of them it is in the water
+  back?: { beyond: number; after: readonly [number, number] }; // it comes back while the investigator is this far off, so many seconds after (none: HERD_LIFE's)
 }
 
 export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
@@ -54,6 +60,9 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
   fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7 },
   heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46] },
+  bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] } },
+  crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] } },
+  crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] } },
 };
 
 /** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */

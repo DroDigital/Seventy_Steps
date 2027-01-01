@@ -22,6 +22,8 @@ export interface HerdGround {
   height?: readonly [least: number, most: number];
   /** The steepest it may be: metres up to a metre along. */
   slope: number;
+  /** They are of the marsh's pools (data/marsh.ts), and of no other ground: one company to a pool, strung along its brink, at the height over its water, or the depth in it, that `depth` says. */
+  pool?: boolean;
 }
 
 export interface HerdRule {
@@ -43,6 +45,14 @@ export const HERD_CLEAR = { post: 15, pad: 5, place: 9 } as const;
 /** Each realm's. None on the Stairs of Slumber, in the Black Wood or beyond the Gate: that nothing lives there is what one should notice. */
 export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   hub: [{ critter: 'rabbit', count: [2, 5], every: 46, share: 0.75, spread: 5, bitten: 0.11, ground: { road: [2.5, 15], wall: [4, 60], slope: 0.2 } }],
+  dunwich: [{ critter: 'bullfrog', count: [3, 11], every: 64, share: 0.85, spread: 12, ground: { pool: true, depth: [-0.13, 0.075], slope: 1 } }],
+  innsmouth: [
+    { critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'heron', count: [1, 2], every: 34, share: 0.8, spread: 3.2, ground: { depth: [0.05, 0.2], slope: 0.2 } }, // along the whole of the shore, where the tide is out
+  ],
+  rlyeh: [
+    { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'crab_pale', count: [2, 6], every: 40, share: 0.7, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
+  ],
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
-  innsmouth: [{ critter: 'heron', count: [1, 2], every: 34, share: 0.8, spread: 3.2, ground: { depth: [0.05, 0.2], slope: 0.2 } }], // along the whole of the shore, where the tide is out
 };

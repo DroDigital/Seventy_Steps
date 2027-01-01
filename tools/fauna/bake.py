@@ -34,7 +34,8 @@ from PIL import Image  # noqa: E402
 
 KINDS = {  # the module that knows each: `kind(name)` gives a Kind
     'cat': 'cat_kind', 'rat': 'rat', 'crow_fly': 'fliers', 'gull_fly': 'fliers', 'whippoorwill_fly': 'fliers', 'bat': 'fliers', 'moth': 'fliers',
-    'rabbit': 'rabbit', 'rabbit_far': 'rabbit', 'fox': 'fox', 'heron_perch': 'heron', 'heron_fly': 'heron',
+    'rabbit': 'rabbit', 'rabbit_far': 'rabbit', 'fox': 'fox', 'heron_perch': 'heron', 'heron_fly': 'heron', 'bullfrog': 'bullfrog', 'crab': 'crab',
+    'crab_pale': 'crab', 'fish': 'swimmers', 'dolphin': 'swimmers',
     'bat_hang': 'roost', 'crow_perch': 'perchers', 'gull_perch': 'perchers', 'whippoorwill_perch': 'perchers',
 }
 FIRST = 60000  # triangles its two million are brought down to first

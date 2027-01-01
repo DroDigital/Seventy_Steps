@@ -3,6 +3,7 @@
  * read the game and write none of it. Colours are display sRGB; none of them, where it is strong, may lie in an anomaly's hue (tests/wonders.test.ts).
  */
 
+import { CHORUS } from './chorus';
 import type { Vec3 } from './tuning';
 
 /** How a wonder gives way to a fight: seconds it takes to draw off when a foe is roused within `reach` metres, and to come again when it is over. */
@@ -232,12 +233,12 @@ export const SWARMS = {
   size: 0.12,
   strong: 2,
   tint: [0.95, 1, 0.36] as Vec3,
-  beat: 1.25, // seconds from one flash to the next
+  beat: CHORUS.beat, // seconds from one flash to the next: the bull-frogs' (data/chorus.ts)
   lasts: 0.5, // of that, a flash
   loose: 0.24, // seconds one may be before or behind another
-  flashes: 7,
-  rests: 4, // beats of dark after them
-  runs: 34, // m/s the wave goes over the land
+  flashes: CHORUS.flashes,
+  rests: CHORUS.rests, // beats of dark after them
+  runs: CHORUS.runs, // m/s the wave goes over the land
   stroke: 30, // metres from the eye within which its stroke is drawn, and not its point alone
   lit: 30, // ...and within which it lights the grass; so many at once, metres each reaches, how strongly
   lights: 60,
