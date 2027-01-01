@@ -26,6 +26,8 @@ export interface HerdGround {
   slope: number;
   /** They are of the marsh's pools (data/marsh.ts), and of no other ground: one company to a pool, strung along its brink, at the height over its water, or the depth in it, that `depth` says. */
   pool?: boolean;
+  /** They keep to the tide's edge: wherever one is looked for, it is found straight down from there, where the ground lies so many metres over the water. */
+  tide?: number;
   /** They lie in a row along the edge of a planted bed (world/bedRows.ts), at either end of it so much more of the edge as they draw on by. */
   row?: { ends: number };
 }
@@ -82,12 +84,12 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   hub: [{ critter: 'rabbit', count: [2, 5], every: 46, share: 0.75, spread: 5, bitten: 0.11, ground: { road: [2.5, 15], wall: [4, 60], slope: 0.2 } }],
   dunwich: [{ critter: 'bullfrog', count: [3, 11], every: 64, share: 0.85, spread: 12, ground: { pool: true, depth: [-0.13, 0.075], slope: 1 } }],
   innsmouth: [
-    { critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0, 13], depth: [-0.85, 0.06], tide: 0.3, slope: 0.6 } },
     { critter: 'heron', count: [1, 2], every: 34, share: 0.8, spread: 3.2, ground: { depth: [0.05, 0.2], slope: 0.2 } }, // along the whole of the shore, where the tide is out
   ],
   yuggoth: [{ critter: 'grazer', count: [5, 13], every: 38, share: 0.95, spread: 6.5, apart: 0.68, ground: { road: [4.8, 60], wall: [2.4, Infinity], slope: 0.6, row: { ends: 1.1 } } }], // along the beds' edges
   rlyeh: [
-    { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0, 13], depth: [-0.85, 0.06], tide: 0.3, slope: 0.6 } },
     { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [-0.01, 0.06], slope: 1 } }, // (left there by the sea as the city rose)
     { critter: 'crab_pale', count: [2, 6], every: 52, share: 0.5, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],

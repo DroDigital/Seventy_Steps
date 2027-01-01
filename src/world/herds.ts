@@ -54,6 +54,19 @@ function waterBy(x: number, z: number, most: number): { at: XZ; d: number } | nu
   return null;
 }
 
+/** From (x, z) straight down to the water, no farther off than `most`: where the ground lies `over` metres over it. */
+function toTide(x: number, z: number, over: number, most: number): XZ | null {
+  const by = waterBy(x, z, most);
+  if (!by || waterOver(x, z) > -over) return by && by.d === 0 ? null : { x, z };
+  let [dry, wet] = [0, 1];
+  for (let k = 0; k < 9; k++) {
+    const t = (dry + wet) / 2;
+    if (waterOver(x + (by.at.x - x) * t, z + (by.at.z - z) * t) < -over) dry = t;
+    else wet = t;
+  }
+  return { x: x + (by.at.x - x) * wet, z: z + (by.at.z - z) * wet };
+}
+
 /** Whether one that wades may stand at a point: in so much water as it stands in, on a bed that is no cliff; one that does not, where anybody may. */
 export function foothold(x: number, z: number, depth?: readonly [least: number, most: number]): boolean {
   if (!depth) return standable(x, z);
@@ -203,7 +216,10 @@ function herdOf(region: string, n: number, i: number, j: number): Herd | null {
   const salt = 7001 + n * 97;
   let out: Herd | null = null;
   if (hash2(i, j, salt) < rule.share) for (let t = 0; t < TRIES && !out; t++) {
-    const [x, z] = [(i + hash2(i, j, salt + 2 + t * 2)) * rule.every, (j + hash2(i, j, salt + 3 + t * 2)) * rule.every];
+    const tried = { x: (i + hash2(i, j, salt + 2 + t * 2)) * rule.every, z: (j + hash2(i, j, salt + 3 + t * 2)) * rule.every };
+    const at = rule.ground.tide === undefined ? tried : toTide(tried.x, tried.z, rule.ground.tide, rule.ground.water![1]);
+    if (!at) continue;
+    const { x, z } = at;
     const ok = fits(x, z, region, rule.ground, rule.spread);
     if (!ok) continue;
     const seed = Math.floor(hash2(i, j, salt + 1) * 1e9);
@@ -239,7 +255,8 @@ export function herdsIn(cx: number, cz: number): readonly Herd[] {
       continue;
     }
     const to = (v: number): number => Math.floor(v / rule.every);
-    for (let i = to(cx * S); i <= to((cx + 1) * S - 0.01); i++) for (let j = to(cz * S); j <= to((cz + 1) * S - 0.01); j++) {
+    const past = rule.ground.tide !== undefined || rule.ground.row ? 1 : 0; // (where they are found lies a little off where they were looked for: maybe over the border of the chunk)
+    for (let i = to(cx * S) - past; i <= to((cx + 1) * S - 0.01) + past; i++) for (let j = to(cz * S) - past; j <= to((cz + 1) * S - 0.01) + past; j++) {
       const h = herdOf(region!, n, i, j);
       if (h && chunkOf(h.x) === cx && chunkOf(h.z) === cz && !out.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < o.rule.spread + h.rule.spread + 3)) out.push(h);
     }
