@@ -9,6 +9,7 @@ import { grovesOf, PLANTED, PLANTINGS, type Grown, type Planting } from '../src/
 import { REGIONS } from '../src/data/regions';
 import { isStand, standDef } from '../src/data/stands';
 import { WORLD } from '../src/data/tuning';
+import { byRoad } from '../src/world/deadwood';
 import { chunkContent } from '../src/world/chunks';
 import { worldLayout } from '../src/world/placements';
 import { formsOf, growIn, planJob, type Growth, type Level, type Plan } from '../src/world/planting';
@@ -131,7 +132,7 @@ describe.each(realms)('how %s is planted', (id) => {
     const props = basePropsOf(region);
     const own = new Set([...grovesOf(planting).flatMap((g) => g.kinds).map((k) => k.form), ...(planting.solids ?? []).map((s) => s.form as string)]);
     let first = props.length;
-    while (first > 0 && props[first - 1]!.form && own.has(props[first - 1]!.form!)) first--;
+    while (first > 0 && props[first - 1]!.form && own.has(props[first - 1]!.form!) && !byRoad(props[first - 1]!)) first--;
     const trees = props.slice(first);
     expect(trees.length).toBeGreaterThan(40);
     const posts = [...plan.spawns.values()].flat().map((s) => s.at);

@@ -23,7 +23,7 @@ import { createSwarms, flashAt, swarmAt } from '../src/render/wonders/swarms';
 import { BARE, formOfTree, stretchesOf, twigsOf } from '../src/render/wonders/twigs';
 import type { WonderFrame } from '../src/render/wonders/wonder';
 import { mayShine, shiningIn, shyer, type Shining } from '../src/render/wonders/woodShine';
-import { layNurseLogs, outlookOf, openTo } from '../src/world/deadwood';
+import { byRoad, layNurseLogs, outlookOf, openTo } from '../src/world/deadwood';
 import { createWorldGame } from '../src/systems/game';
 import { getRegion } from '../src/data/regions';
 import { chunkContent, type Prop } from '../src/world/chunks';
@@ -282,7 +282,7 @@ describe('what shines in a wood', () => {
 
   it('has great trunks to grow on by Vermont\'s roads, near its signs, in nobody\'s way', () => {
     const plan = regionPlan(getRegion('vermont')!);
-    const logs = [...plan.props.values()].flat().filter((p) => p.form === 'nurse_log');
+    const logs = [...plan.props.values()].flat().filter(byRoad);
     expect(logs.length).toBeGreaterThan(5);
     for (const p of logs) {
       const off = Math.min(...plan.roads.flatMap((r) => r.pts.slice(1).map((b, i) => segmentDistance(p.x, p.z, r.pts[i]!, b) - r.width / 2)));

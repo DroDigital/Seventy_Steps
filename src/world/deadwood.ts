@@ -71,6 +71,10 @@ export function outlookOf(x: number, z: number, ways: readonly Way[], near: read
   return most >= SIGHT.gap * 0.75 ? { yaw: (best / SIGHT.ways) * Math.PI * 2, open: most, path: false } : null;
 }
 
+const roadside = new WeakSet<Prop>();
+/** Whether a fallen trunk is one of those laid by the roads, and not of the realm's planting (data/plantings/vermont.ts), whose lie deeper in the wood. */
+export const byRoad = (p: Prop): boolean => roadside.has(p);
+
 /**
  * Lays the great mossed trunks by the roads of realm `region`, among its `props`: the first near each of its Elder Signs, then wherever there is room, far from one another. Beside each a tree of the
  * wood is a dead one. `clear`: whether nothing that was placed there keeps (x, z) for itself to so many metres about.
@@ -115,7 +119,9 @@ export function layNurseLogs(region: string, props: Prop[], roads: readonly Road
     const tall = N.tall[0] + (N.tall[1] - N.tall[0]) * rng();
     const laid = makeProp('log', q.x, q.z, rng, q.yaw, [solid.w * tall, solid.d! * tall, solid.h * tall]);
     const low = Math.min(...[-1, 1].map((k) => surface(q.x + Math.cos(q.yaw) * k, q.z - Math.sin(q.yaw) * k))); // (it has sunk into the ground where that is higher, and hangs over it nowhere)
-    out.push({ ...laid, y: Math.min(laid.y, low + 0.06), form: 'nurse_log' });
+    const trunk: Prop = { ...laid, y: Math.min(laid.y, low + 0.06), form: 'nurse_log' };
+    roadside.add(trunk);
+    out.push(trunk);
     for (const p of q.under) if (props.includes(p)) props.splice(props.indexOf(p), 1); // (the bush or the stump it fell on, and the tree it was)
     const by = props.filter((p) => (p.kind === 'tree' || p.kind === 'pine') && !p.form && !p.set).map((p) => ({ p, d: Math.hypot(p.x - q.x, p.z - q.z) })).filter(({ d }) => d < 9).sort((a, b) => a.d - b.d)[0];
     if (by) by.p.form = by.p.kind === 'pine' ? 'snag' : 'blasted';
