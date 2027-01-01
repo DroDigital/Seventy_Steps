@@ -86,6 +86,9 @@ interface Kind {
   meshes: THREE.InstancedMesh[] | null;
 }
 
+/** What they wear, those that yield to the wind and those that stand: two programs in all (render/kindsAhead.ts asks for them before the menu). */
+export const standMaterial = (sway: boolean, coat = 0.35): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', neutralCloth: true, instanced: true, vertexColors: true, sway, coat, nearFade: true });
+
 const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), lie = new THREE.Quaternion(), where = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color(), face = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -118,7 +121,7 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
     const sculpt = k.meshes ? null : sculptOf(id);
     if (!sculpt) return k.meshes;
     const def = standDef(id);
-    const material = createWorldMaterial({ texture: 'cloth', neutralCloth: true, instanced: true, vertexColors: true, sway: !!def.sway, coat: def.coat ?? 0.35, nearFade: true });
+    const material = standMaterial(!!def.sway, def.coat);
     material.uniforms.uMap!.value = sculpt.skin;
     (material.uniforms.uUvScale!.value as THREE.Vector2).set(1, 1);
     material.name = `stand:${id}`;
