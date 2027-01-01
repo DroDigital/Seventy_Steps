@@ -24,7 +24,7 @@ export interface CritterAtlas {
   data: Uint8Array;
   width: number;
   height: number;
-  coats: Record<Exclude<CritterId, 'firefly'>, CritterFrames[]>;
+  coats: Readonly<Partial<Record<CritterId, CritterFrames[]>>>;
 }
 
 /** A dot leaves the layer beneath it visible. Only g, a cat or rat eye, carries shader glint. */
