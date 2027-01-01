@@ -9,7 +9,7 @@ import { bow, hex, layOut, lit, mixed, tapered, type Brush, type Paint, type Pen
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, plus, stemLine, unit, v } from '../sprout';
-import { along, between, blades, crossed, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
+import { along, between, crossed, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
 
 const IVY: Tones = [hex('#1a2118'), hex('#455038'), hex('#949c78')];
 const BOX: Tones = [hex('#171e13'), hex('#45502f'), hex('#98a26a')];
@@ -496,14 +496,22 @@ function paint(b: Brush): void {
     for (let k = 0; k < thick; k++) {
       const t = k / thick;
       const y = 496 - 498 * t + (r() - 0.5) * 34;
-      const edge = 1 - 0.62 * Math.max(0, y / 512 - 0.3) ** 1.5;
+      const edge = 1 - 0.34 * Math.max(0, y / 512 - 0.4) ** 1.5;
       if (name === 'creeper' && r() < 0.1) continue;
       const x = 128 + (r() * 2 - 1) * 108 * edge * (0.84 + 0.16 * Math.sin(y * 0.041 + 1));
       const turn = Math.PI + (r() - 0.5) * 1.1;
       const own = r();
       const at: Point = [x, y + 16];
-      if (name === 'ivy') lobed(p, r, at, turn, between(r, size[0], size[1]), ivyLeaf(between(r, 0.66, 1.14), 0.2, own < 0.12 ? 1 : 0.72), mixed(IVY[2], PEARL, 0.2));
-      else lobed(p, r, at, turn, between(r, size[0], size[1]), (own < 0.66 ? ember : own < 0.86 ? copper : sage)(between(r, 0.66, 1.06), 0.15, 0.9), EMBER[2], true);
+      if (name === 'ivy') lobed(p, r, at, turn, between(r, size[0], size[1]), ivyLeaf(between(r, 0.78, 1.34), 0.2, own < 0.12 ? 1 : 0.72), mixed(IVY[2], PEARL, 0.35));
+      else lobed(p, r, at, turn, between(r, size[0], size[1]), (own < 0.66 ? ember : own < 0.86 ? copper : sage)(between(r, 0.82, 1.26), 0.15, 0.9), mixed(EMBER[2], CREAM, 0.3), true);
+      // Where it has come up into the air it is in flower, as it is in October: small pale balls, each of many.
+      if (name === 'ivy' && y > 190 && r() < 0.2) {
+        const [fx, fy, ball] = [x + (r() - 0.5) * 26, y + 8 + r() * 14, between(r, 7, 11)];
+        for (let n = 0; n < 15; n++) {
+          const [a, d] = [n * 2.4, ball * Math.sqrt(n / 15)];
+          p.disc([fx + Math.sin(a) * d, fy + Math.cos(a) * d], ball * 0.3, () => lit(mixed(IVY[2], PEARL, 0.55), 1.1 - 0.03 * n * (Math.cos(a) < 0 ? 1 : 0.3)));
+        }
+      }
     }
   }
   b.pen('stem').stroke([[16, -4], [16, 260]], () => 20, (t, s) => lit(mixed(STEM, SAGE[1], 0.35), (0.96 + 0.1 * Math.sin(t * 50)) * (1.05 - 0.4 * Math.abs(s + 0.25))));
@@ -727,6 +735,6 @@ export const HUB_FORMS: Family = {
   tones: [[0.9, 0.94, 1.0], [1.08, 1.02, 0.92]],
   forms: {
     turf, seeding, leaves, leafheap, groundivy, box, beech, yew, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), tansy: aster('tansy', 'buttons', [0.07, 0.1]), mums, hips, snowberry, honesty, funkia, ringcaps,
-    ivy: climber('ivy', [0.34, 0.2], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.42, 0.26], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
+    ivy: climber('ivy', [0.38, 0.27], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.46, 0.33], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
   },
 };
