@@ -17,6 +17,7 @@ import { moonFrame } from './moonFrame';
 import { MOON_OUT } from './moonOut';
 import { castSilhouettes } from './silhouetteCasters';
 import { castFoliage } from './foliageShadow';
+import { castPlants } from './planting/field';
 import { castLand } from './landCaster';
 import { blankMoonMap, comparisonMap, worldUniforms } from './worldMaterial';
 
@@ -142,6 +143,7 @@ export function createMoonShadow(): MoonShadow {
       renderer.render(scene, camera);
       scene.overrideMaterial = material;
       castLand(renderer, scene, camera, toMoon, LAND_CAST.near); // (2026-12-31: a hill's own shadow)
+      castPlants(renderer, scene, camera); // (2027-01-01: the tall growth of a planted realm)
       castFoliage(renderer, scene, camera); // (round 125: the leaves, cut out and blown as they are drawn)
       castSilhouettes.draw(renderer, camera, { x: toMoon.x, y: toMoon.y, z: toMoon.z, point: false }); // (round 94: the foes' own shapes, across the moon)
       far(renderer, scene, toMoon, focus, !wasOn);
@@ -187,6 +189,7 @@ function createFarShadow(): (renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     renderer.render(scene, camera);
     scene.overrideMaterial = material;
     castLand(renderer, scene, camera, toMoon, LAND_CAST.far);
+    castPlants(renderer, scene, camera);
     castFoliage(renderer, scene, camera);
     castSilhouettes.draw(renderer, camera, { x: toMoon.x, y: toMoon.y, z: toMoon.z, point: false });
     u.uShadowFarMap.value = depthTexture;
