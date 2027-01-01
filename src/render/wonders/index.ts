@@ -12,6 +12,7 @@ import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
 import { createElmo } from './elmo';
 import { createFlecks } from './flecks';
+import { createFlock } from './flock';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
@@ -19,12 +20,15 @@ import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createSwarms } from './swarms';
+import { createThrong } from './throng';
 import type { Wonder } from './wonder';
 
 export interface Wonders {
   update(camera: THREE.Camera, time: number, hidden: boolean): void;
   /** Where each kind of them is now, nearest first (tools/wonder_shots.mjs). */
   readonly places: () => Readonly<Record<string, readonly V3[]>>;
+  /** Has one that comes but now and then come now (the same). */
+  call(name: string): void;
 }
 
 /** Whether a foe within `PEACE.reach` metres of `me` is after somebody. */
@@ -83,9 +87,10 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createLotos(scene, lights, flecks),
       createSwarms(flecks, lights),
       createSeaGlow(g, flecks),
+      createThrong(scene, flecks, lights),
     ]),
+    createFlock(scene, g, audio),
   ];
-  void audio;
 
   let last = -1;
   const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1 };
@@ -94,6 +99,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const off = (p: V3): number => Math.hypot(p.x - seen.me.x, p.z - seen.me.z);
       return Object.fromEntries(all.flatMap((w) => w.names.map((name) => [name, [...w.places(name)].sort((p, q) => off(p) - off(q))])));
     },
+    call: (name) => all.find((w) => w.names.includes(name))?.call?.(),
     update(camera, time, hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
