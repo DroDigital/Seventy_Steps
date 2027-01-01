@@ -440,7 +440,7 @@ describe('all of them', () => {
   it('are made with the world, so that no shader is built as one is first seen', () => {
     const scene = new THREE.Scene();
     const g = createWorldGame({ demo: false } as never);
-    const wonders = createWonders(scene, g, { sampleAt: () => false, recipe: () => false });
+    const wonders = createWonders(scene, g, { sampleAt: () => false, recipe: () => false }, { plop: () => {}, seethe: () => {} });
     const before = scene.children.length;
     const camera = new THREE.PerspectiveCamera();
     const at = g.ecs.c.transform.get(g.player.id)!.pos;

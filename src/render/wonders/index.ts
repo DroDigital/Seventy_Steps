@@ -12,6 +12,7 @@ import { hunterBy } from '../hunters';
 import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
+import type { SplashFx } from '../splashFx';
 import { createCityMemory } from './cityMemory';
 import { createDispersed } from './dispersed';
 import { createElmo } from './elmo';
@@ -22,12 +23,15 @@ import { createGlowLights, type GlowLights } from './glowLights';
 import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusaRing } from './medusaRing';
+import { createLakeFish } from './lakeFish';
 import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
+import { createPack } from './pack';
 import { createSeaGlow } from './seaGlow';
 import { createSeaLice } from './seaLice';
 import { createShapes4 } from './shapes4';
+import { createShoal } from './shoal';
 import { createSnowDevils } from './snowDevils';
 import { createSwarms } from './swarms';
 import { createThrong } from './throng';
@@ -85,7 +89,7 @@ const growing = (scene: THREE.Object3D, lights: GlowLights, flecks: Flecks): rea
   return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
 });
 
-export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
+export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>, water: Pick<SplashFx, 'plop' | 'seethe'>): Wonders {
   let last = -1;
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
@@ -106,6 +110,9 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createThrong(scene, flecks, lights),
       createUpWater(scene, g),
       createSeaLice(scene, g),
+      createShoal(scene, water),
+      createLakeFish(scene, lights),
+      createPack(scene),
       createShapes4(scene, lights),
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),

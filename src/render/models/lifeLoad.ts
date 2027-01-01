@@ -6,6 +6,7 @@
 import { still } from '../../core/jobs';
 import type { CritterId } from '../../data/fauna';
 import { LIFE_MODELS } from '../../data/lifeModels';
+import { WATER_BODIES } from '../../data/waterLives';
 import { parseModel, type CreatureModel } from './modelFormat';
 import { MODELS } from './modelSwitch';
 
@@ -17,7 +18,7 @@ const assetsOf = (critter: CritterId): string[] => {
 };
 
 /** Every body the edition's small lives have. */
-export const lifeAssets = (): string[] => (Object.keys(LIFE_MODELS) as CritterId[]).flatMap(assetsOf);
+export const lifeAssets = (): string[] => [...(Object.keys(LIFE_MODELS) as CritterId[]).flatMap(assetsOf), ...WATER_BODIES];
 
 /** The body baked as `asset`, once read. */
 export const lifeModel = (asset: string): CreatureModel | undefined => loaded.get(asset);

@@ -16,6 +16,8 @@ export interface SplashFx {
   update(time: number): void;
   /** Something small has gone into the water at `at`, or come out of it: a few drops and a ring, `size` 0..1 (a frog's is 0.2). */
   plop(at: V3, size: number): void;
+  /** The water boils at `at` from under, `wide` metres to its edge, `hard` 0..1, for `dt` seconds. */
+  seethe(at: V3, wide: number, hard: number, dt: number): void;
 }
 
 export function createSplashFx(g: Game, particles: Particles): SplashFx {
@@ -51,7 +53,28 @@ export function createSplashFx(g: Game, particles: Particles): SplashFx {
 
   let last = 0;
   let trail = 0;
+  let [drops, scum, rung] = [0, 0, 0]; // what the boil is owed: of drops, of foam, and seconds since its last ring
   return {
+    seethe(at, wide, hard, dt) {
+      const on = (): { x: number; z: number } => {
+        const [a, r] = [rand() * Math.PI * 2, wide * Math.sqrt(rand())];
+        return { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r };
+      };
+      for (drops += dt * 120 * hard; drops >= 1; drops--) { // little spurts all over it, as many tails and backs throw them
+        const p = on();
+        const a = rand() * Math.PI * 2;
+        particles.spawn({ ...p, y: at.y + 0.02, vx: Math.cos(a) * 0.5 * rand(), vy: 0.7 + 1.5 * rand() * rand(), vz: Math.sin(a) * 0.5 * rand(), life: 0.3 + 0.3 * rand(), size: 0.025 + rand() * 0.045, color: [0.7, 0.78, 0.8], alpha: 0.75, hold: 0.5, gravity: 9.8, drag: 0.1, shape: rand() < 0.5 ? 'streak' : 'disc' });
+      }
+      for (scum += dt * 15 * hard; scum >= 1; scum--) {
+        const p = on();
+        particles.spawn({ ...p, y: at.y + 0.05, vx: 0, vy: 0.05, vz: 0, life: 0.8 + 0.8 * rand(), size: 0.22 + 0.3 * rand(), grow: 1.1, color: [0.62, 0.7, 0.72], alpha: 0.2, gravity: 0, drag: 1, shape: 'wisp' });
+      }
+      if ((rung += dt) > 0.3) {
+        rung = 0;
+        const p = on();
+        addRipple(p.x, p.z, clock(), 0.2 + 0.2 * hard);
+      }
+    },
     plop(at, size) {
       const drops = Math.round(lerp(4, 22, size));
       for (let i = 0; i < drops; i++) {

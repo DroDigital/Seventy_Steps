@@ -95,6 +95,7 @@ describe('the companies of the ground', () => {
 
   it('undisturbed they feed and stroll, each on their own ground and on the ground, and none walks through a thing that stands', () => {
     for (const id of realms) for (const rule of HERDS[id]!) {
+      if (!CRITTERS[rule.critter].pace) continue; // (one that keeps its place: below)
       const c = raise(some.get(id)!.find((h) => h.rule === rule)!);
       let went = 0;
       const was = new Map(c.all.map((l) => [l, { x: l.x, z: l.z }]));
@@ -119,6 +120,7 @@ describe('the companies of the ground', () => {
     for (const id of realms) for (const rule of HERDS[id]!) {
       const def = CRITTERS[rule.critter];
       if (!def.startle || def.goes === 'shuts') continue;
+      const short = def.goes === 'dives' || def.goes === 'digs'; // (it goes no farther than the water, or its hole)
       const c = raise(some.get(id)!.find((h) => h.rule === rule && h.nests.length > 1) ?? some.get(id)!.find((h) => h.rule === rule)!);
       let t = pass(c, 0, 4);
       const near = c.all.reduce((a, b) => (Math.hypot(b.x - c.herd.x, b.z - c.herd.z) > Math.hypot(a.x - c.herd.x, a.z - c.herd.z) ? b : a));
@@ -131,7 +133,7 @@ describe('the companies of the ground', () => {
       const off = (): number => c.all.reduce((sum, l) => sum + Math.hypot(l.x - me.x, l.z - me.z), 0) / c.all.length;
       const [before, was] = [off(), c.all.map((l) => ({ x: l.x, z: l.z }))];
       t = pass(c, t, Math.min(2, (def.flight ?? HERD_LIFE.flight) - 0.5), me, 1.5);
-      if (def.goes !== 'dives') {
+      if (!short) {
         expect(off(), `${rule.critter}: away`).toBeGreaterThan(before + 2);
         c.all.forEach((l, i) => expect(Math.hypot(l.x - was[i]!.x, l.z - was[i]!.z), `${rule.critter}: each of them`).toBeGreaterThan(3));
       }
@@ -152,6 +154,64 @@ describe('the companies of the ground', () => {
       const went = c.all.filter((l) => startle(l, { x: c.herd.x + 20, y: 0, z: c.herd.z }, t));
       expect(went.length, rule.critter).toBeLessThanOrEqual(1); // (one of them cries, if any)
       expect(c.all.every((l) => l.mode === 'flee'), rule.critter).toBe(true);
+    }
+  });
+
+  it('one that does not stroll keeps its place, and does there what its kind does', () => {
+    for (const id of realms) for (const rule of HERDS[id]!) {
+      const def = CRITTERS[rule.critter];
+      if (def.pace) continue;
+      const c = raise(some.get(id)!.find((h) => h.rule === rule)!);
+      const was = c.all.map((l) => ({ x: l.x, z: l.z }));
+      pass(c, 0, 20, FAR, 0, (l, t) => void (t > 0.1 && expect(def.rests, rule.critter).toContain(l.act)));
+      c.all.forEach((l, i) => expect(Math.hypot(l.x - was[i]!.x, l.z - was[i]!.z), rule.critter).toBe(0));
+    }
+  });
+
+  it('bull-frogs sit at the brink of a pool, and go into it one after another, each with a splash at the place where it goes in', () => {
+    const c = raise(some.get('dunwich')!.filter((h) => h.rule.critter === 'bullfrog').reduce((a, b) => (b.nests.length > a.nests.length ? b : a)));
+    for (const l of c.all) expect(Math.abs(waterOver(l.x, l.z)), 'at the waterline').toBeLessThan(0.14);
+    let t = pass(c, 0, 2);
+    const first = c.all[0]!;
+    const me = { x: first.x + (first.x - c.herd.x) * 0.3, y: first.y, z: first.z + (first.z - c.herd.z) * 0.3 };
+    const [went, wet]: [Life[], number[]] = [[], []];
+    t = pass(c, t, 14, me, 1.5, (l, now) => {
+      if (!l.splash) return;
+      l.splash = false;
+      went.push(l);
+      wet.push(now);
+      expect(waterOver(l.leap!.to.x, l.leap!.to.z), 'into the water').toBeGreaterThan(0.02);
+    });
+    expect(went.length, 'once each').toBe(c.all.length);
+    expect(new Set(went).size).toBe(c.all.length);
+    expect(Math.max(...wet) - Math.min(...wet), 'one after another').toBeGreaterThan(0.8);
+    expect(c.all.every((l) => l.mode === 'gone')).toBe(true);
+  });
+
+  it('a crab goes sideways, in starts, turns its claws to whoever comes, and is down its hole at the last', () => {
+    for (const [id, kind] of [['innsmouth', 'crab'], ['rlyeh', 'crab_pale']] as const) {
+      const c = raise(some.get(id)!.find((h) => h.rule.critter === kind)!);
+      let [goes, stands, aside] = [0, 0, 0];
+      const look = (l: Life): void => {
+        const pace = Math.hypot(l.vx, l.vz);
+        if (pace < 0.02) return void stands++;
+        goes++;
+        aside = Math.max(aside, Math.abs(Math.cos(Math.atan2(l.vx, l.vz) - l.face)));
+      };
+      let t = pass(c, 0, 60, FAR, 0, (l) => void (l.mode === 'move' && l.t > 0 && look(l)));
+      expect(goes, kind).toBeGreaterThan(30);
+      expect(stands, kind).toBeGreaterThan(30);
+      expect(aside, `${kind}: never the way it faces`).toBeLessThan(1e-3);
+      const me = { x: c.herd.x + 4.6, y: c.herd.y, z: c.herd.z };
+      t = pass(c, t, 2.5, me, 1.5);
+      const up = c.all.filter((l) => l.act === 'alert');
+      expect(up.length, kind).toBeGreaterThan(0);
+      for (const l of up) expect(Math.cos(Math.atan2(me.x - l.x, me.z - l.z) - l.face), `${kind}: faces whoever it is`).toBeGreaterThan(0.9);
+      const near = c.all.reduce((a, b) => (Math.hypot(b.x - me.x, b.z - me.z) < Math.hypot(a.x - me.x, a.z - me.z) ? b : a));
+      let under = 0;
+      pass(c, t, 9, { x: near.x + 0.8, y: near.y, z: near.z }, 1.5, (l) => void (under = Math.max(under, l.act === 'dig' ? l.through ?? 0 : 0)));
+      expect(under, `${kind}: it digs`).toBeGreaterThan(0.9);
+      expect(c.all.every((l) => l.mode === 'gone'), kind).toBe(true);
     }
   });
 });
