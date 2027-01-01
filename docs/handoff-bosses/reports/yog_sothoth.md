@@ -1,6 +1,6 @@
 # Yog-Sothoth (`yog_sothoth`)
 
-File: `/home/user/Seventy_Steps/src/data/motion/bosses/yog_sothoth.ts` (not committed). Filmed in five rounds and then the final films. His tests pass (12 of 12: bossMotion, bossWounds, bossSmooth, bossFeet, bossHands, bossGround, bossMade, bossTrails, bossAir, bossSole with `-t yog_sothoth`), as does `bossWounds -t "a way of its own"`. `tsc` finds nothing in his file.
+File: `/home/user/Seventy_Steps/src/data/motion/bosses/yog_sothoth.ts` (not committed). Filmed in five rounds and then the final films. His tests pass (12 of 12: bossMotion, bossWounds, bossSmooth, bossFeet, bossHands, bossGround, bossMade, bossTrails, bossAir, bossSole with `-t yog_sothoth`), as does `bossWounds -t "a way of its own"`. `tsc` finds nothing in his file. This report is also saved at `/tmp/claude-0/s/943920240105/scratchpad/reports/yog_sothoth.md`.
 
 ## What was wrong
 - Standing, he was a heap of balls that drifted by its clip. The swells of 2 % could not be seen, and no globe ever broke or ran together with another.
@@ -71,7 +71,7 @@ Wounds from the front, in the game's pixels (the struck place soon / the whole b
 **In his last phase a globe swells to several times its size as a move begins or ends.** A hollow shell stands about the topmost globe at frames 3 to 14 of a move, and after it one globe covers most of him for about ten frames.
 - To see it: `node tools/motion_strips.mjs /tmp/out.png yog_sothoth@2 react:parried blow:yog_ray blow:yog_starfall act:phase@2 --pair --was /tmp/claude-0/s/943920240105/scratchpad/film/yog_sothoth/was.ts --size 130 --per 24` (already filmed: `/tmp/claude-0/s/943920240105/scratchpad/film/yog_sothoth/shell.png`).
 - The row with the file as it was shows it as much as now, so it is not the tuning. The clips alone have no shell, and after the parry only a slight, short swelling.
-- Likely cause, from reading and not tried: in `src/render/models/life/blend.ts`, `take()` carries on the speed of a size (`sliding`, used for `pose.scl`) with no limit, while turns are held to `BLEND.past` by `time()`. In `idle@2` the globes and after-images go from whole to nothing in about five frames, so the speed carried on is very great.
+- Likely cause, from reading and not tried: in `/home/user/Seventy_Steps/src/render/models/life/blend.ts`, `take()` carries on the speed of a size (`sliding`, used for `pose.scl`) with no limit, while turns are held to `BLEND.past` by `time()`. In `idle@2` the globes and after-images go from whole to nothing in about five frames, so the speed carried on is very great.
 - Likely mend: hold the sizes as the turns are held, or start them with no speed for globes.
 
 ## Row for docs/BOSS_MOTION.md
