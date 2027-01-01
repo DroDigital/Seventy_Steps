@@ -8,7 +8,8 @@
   "blow": 0.63,
   "cast": 0.6,
   "loop": 0.25,
-  "flap": 0.4
+  "flap": 0.4,
+  "go": 0.5
  },
  "size": {
   "gnoph_keh": 1.5,
@@ -39,7 +40,12 @@
   "crow": -3,
   "gull": -3,
   "whippoorwill": -3,
-  "haunter_of_the_dark": 3
+  "haunter_of_the_dark": 3,
+  "rabbit": -5,
+  "fox": -2,
+  "heron": -3,
+  "bullfrog": -4,
+  "crab": -5
  },
  "sounds": {
   "deep_one.call": {
@@ -9448,6 +9454,212 @@
      "date": "2026-12-25",
      "length": 0.3,
      "loud": -20.5
+    }
+   ]
+  },
+  "rabbit.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "5bgg1PNhC4wb7C6j6KwT",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.34,
+     "loud": -15.8
+    },
+    {
+     "id": "rWLkA2tARvfae76tvSZ4",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.31,
+     "loud": -16.1
+    },
+    {
+     "id": "sH9vee7iuUwJCPmWJJT6",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.37,
+     "loud": -15.2
+    }
+   ]
+  },
+  "fox.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "CjftbuxXTGKTZJScQVDm",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 2.07,
+     "loud": -15.0
+    },
+    {
+     "id": "7q4TCLrVZoWOcPWLOd7c",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.72,
+     "loud": -15.0
+    },
+    {
+     "id": "K8bpqzrb7Dl0o6gKF7ZQ",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.61,
+     "loud": -15.0
+    },
+    {
+     "id": "GduVFVMTNusEq1MEiNmr",
+     "prompt": "A red fox barks across a winter field at night: three short, hoarse, high barks, the last one drawn out. At a little distance, clean recording, nothing else, no music",
+     "seconds": 2.2,
+     "date": "2027-01-01",
+     "length": 1.73,
+     "loud": -15.0
+    }
+   ]
+  },
+  "heron.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "tjaJ0blaWm8nwm3hgwCp",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.92,
+     "loud": -15.0
+    },
+    {
+     "id": "TWACwKv7flDXUZDQAcTv",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.06,
+     "loud": -15.0
+    },
+    {
+     "id": "ykBurebRYpmuHZhpd0Ei",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.7,
+     "loud": -15.0
+    },
+    {
+     "id": "VNhlZtPkCIvyVORuv3qH",
+     "prompt": "A black-crowned night heron gives its flight call over a marsh at night: one single hoarse, barking, low croak, quok. Clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.1,
+     "loud": -15.0
+    }
+   ]
+  },
+  "bullfrog.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "vcvAAC9e57whEDWRdZoO",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 1.07,
+     "loud": -15.0
+    },
+    {
+     "id": "9LlpJGhgeqVzxBbXsVJK",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "nuzh0LHqL6cbeNOSfr50",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "chXydhfOPzB0RrJRSUN7",
+     "prompt": "Green frog and bullfrog in a pond, close microphone: two strident throaty croaks in a row, harsh and twanging, the second a little lower",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.91,
+     "loud": -15.0
+    },
+    {
+     "id": "bBdWrKDMymG9lEQfygLV",
+     "prompt": "American bullfrog croak, very close: one loud raspy vibrating \"rrrum\", gravelly and nasal like a plucked slack banjo string in a barrel, half a second long",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.7,
+     "loud": -15.0
+    },
+    {
+     "id": "oirBvdVeB5TINJXHQs4m",
+     "prompt": "American bullfrog croak, very close: one loud raspy vibrating \"rrrum\", gravelly and nasal like a plucked slack banjo string in a barrel, half a second long",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.0,
+     "loud": -15.0
+    }
+   ]
+  },
+  "bullfrog.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "Vv9hfydTRr6CoQeDzW6W",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.17,
+     "loud": -15.1
+    },
+    {
+     "id": "fu05s1iypIfKHMUqXFWG",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.13,
+     "loud": -15.9
+    },
+    {
+     "id": "OCBMadH5nn6n8pnGFOSf",
+     "prompt": "A frog leaps off a muddy bank into still pond water: one small round plop, a few drops after it. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 0.9,
+     "loud": -15.3
+    }
+   ]
+  },
+  "crab.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "UeRBJOCzFfITkhOsXDcE",
+     "prompt": "A crab scuttles away sideways over wet stone into weed: a quick light patter of hard leg tips, one click of a claw. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.03,
+     "loud": -16.4
+    },
+    {
+     "id": "qnVUk0tlvXlV00gwh6Ne",
+     "prompt": "A crab scuttles away sideways over wet stone into weed: a quick light patter of hard leg tips, one click of a claw. Close, clean recording, nothing else, no music",
+     "seconds": 1.2,
+     "date": "2027-01-01",
+     "length": 1.04,
+     "loud": -16.7
     }
    ]
   }
