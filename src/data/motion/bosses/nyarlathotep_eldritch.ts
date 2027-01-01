@@ -78,7 +78,6 @@ export const MOTION: Motion = {
   ],
   adds: {
     nyar_chaos: [
-      { from: 4, to: 31, does: [body(HOOD, [0, 24, 0], { hold: 0.5 })] }, // (wound right round for it, and the hollow stays on you)
       { from: 62, to: 95, does: [body(HOOD, [-4, -12, 15], { hold: 0.4 }), ...SWAYS(1)] },
     ],
     nyar_grip: [

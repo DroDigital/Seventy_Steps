@@ -4,3 +4,5 @@ Plan: a dancer: idle round add that sways to a measure in an S-curve (hips, trun
 v1 of data written Fri Jan  1 04:38:52 UTC 2027; film d1.. next
 Round 1 seen (d1-d4): idle S-curve at much 1.35 good; wounds distinct; `over` cut x0.7 (1.7 lasted 140 frames). To mend: forearm not reaching the breast, heads bowed hide the face, first 9 frames slow (add a short jolt). Next: phase 1 wounds, blows' recoveries, phase/stagger/death adds.
 Round 2 data: adds for phase/stagger/death/blow closes, phase-1 thigh/foot/hand split. film f1,f2
+Round 3: glance pose larger, stars haul, phase-1 jolt + bigger sway; film g1
+Tests pass (13). Round 4: film wounds from behind/in blows/on the run (h1,h2)

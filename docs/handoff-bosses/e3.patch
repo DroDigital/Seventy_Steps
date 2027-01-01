@@ -819,19 +819,35 @@ index 00000000..0f5006d2
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..91c4e6ad 100644
+index e5e0b46b..7e9a04b1 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -93,7 +93,7 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -85,18 +85,23 @@ export type Turn = readonly [x: number, y: number, z: number, w: number];
+  * turned in the world with no ground under it; `borne`, how what bears it is turned as that is drawn; `own`, its own turn from there; `dt`:
+  * the seconds since it was last drawn (less than nought: it was not); `swings`: it hangs loose, and goes on from how it was drawn (modelPose.ts).
+  */
++const zz = (n: string): void => { (globalThis as any).ZZ?.push(`${n} ${(Math.atan2(V.x, V.z) * 57.3).toFixed(0)}/${(Math.asin(Math.max(-1, Math.min(1, V.y))) * 57.3).toFixed(0)}`); };
+ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, high: number, scale: number, dt: number, swings: boolean): Turn {
+   const { dir, way } = l;
+   const o = i * 3;
+   for (const c of [0, 1, 2, 3]) l.free[i * 4 + c] = free[c];
+   pointed(free, dir, o);
++  zz('free');
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
 -  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
 +  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(l, i, borne) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
++  zz(`kept${l.kept[i]}`);
    if (l.kept[i] < 2) l.round[i] = 0;
    if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
++  zz('eased');
    if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
-@@ -135,19 +135,28 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
++  zz('round');
+   const [x, y, z] = [V.x, V.y, V.z];
+   way[o] = x;
+   way[o + 1] = y;
+@@ -135,19 +140,28 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
@@ -866,7 +882,7 @@ index e5e0b46b..91c4e6ad 100644
    return past;
  }
  
-@@ -181,13 +190,13 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+@@ -181,13 +195,13 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
    pointed(borne, dir, o);
    const [ux, uy, uz] = [V.x, V.y, V.z];
    [V.x, V.y, V.z] = [x, y, z];
@@ -1079,6 +1095,26 @@ index 604ebff6..1ede868e 100644
        const wx = HOMES.way[o], wy = HOMES.way[o + 1], wz = HOMES.way[o + 2];
        const own = m.nx * wx + m.ny * wy + m.nz * wz;
        const slides = 1 - steep * (1 - SLIDES), along = own + steep * (Math.max(own, HARD) - own) - own * slides;
+diff --git a/src/render/models/modelPose.ts b/src/render/models/modelPose.ts
+index 9f52b9e6..f911715d 100644
+--- a/src/render/models/modelPose.ts
++++ b/src/render/models/modelPose.ts
+@@ -235,6 +235,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
+       const most = p < 0 ? 0 : chainsOf(model).most[i];
+       if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
+     }
++    if ((globalThis as any).ZZ && lying?.on[i]) (globalThis as any).ZZ.push(`\n${b.name}`);
+     if (lying?.on[i]) {
+       [qx, qy, qz, qw] = laid(lying, i, [qx, qy, qz, qw], p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], wp[t + 1] - place.y, s0, chains!.live ? dt : -1, isChain(model, i));
+     }
+@@ -244,6 +245,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
+       const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
+       const now: Turn = [qx, qy, qz, qw];
+       round = dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : now, now, on, wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live ? dt : -1, !!pose.strikes);
++      (globalThis as any).ZZ?.push(`drag ${(round * 57.3).toFixed(0)} held ${drags.held[i].toFixed(2)}`);
+       if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
+       if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
+     }
 diff --git a/tests/bossCloth.test.ts b/tests/bossCloth.test.ts
 new file mode 100644
 index 00000000..e20d7ce6

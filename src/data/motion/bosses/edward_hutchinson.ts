@@ -5,7 +5,20 @@
 
 import { MAN } from '../motionKinds';
 import { FORE, HEAD, man } from '../motionRigs';
-import type { Motion } from '../motionTypes';
+import type { Motion, MotionStroke } from '../motionTypes';
+
+const [ARML, FOREL, HANDL] = [/^armL$/, /^foreL$/, /^handL$/];
+const [ARMR, FORER, HANDR] = [/^armR$/, /^foreR$/, /^handR$/];
+
+/** His hands, each in the sleeve of the other. */
+const sleeved: MotionStroke[] = [
+  { bones: ARML, turn: [-6, -34, -36], side: 'own' },
+  { bones: FOREL, turn: [-12, 3, 20], side: 'own' },
+  { bones: HANDL, turn: [-1, -16, -11], side: 'own' },
+  { bones: ARMR, turn: [-1, 31, 37], side: 'own' },
+  { bones: FORER, turn: [-12, 4, -20], side: 'own' },
+  { bones: HANDR, turn: [-6, 14, 12], side: 'own' },
+];
 
 export const MOTION: Motion = {
   ...MAN,
@@ -15,6 +28,9 @@ export const MOTION: Motion = {
   shift: { every: [7, 13], over: 2, far: 0.016, list: 2, turn: 1.8 },
   gaze: { chest: 0.08, yaw: 60, up: 38, down: 34, hz: 0.75 },
   still: { share: 0.7, why: 'he stands tall and very still, and only his hooded head turns' },
+  adds: {
+    idle: [{ from: 0, to: 480, round: true, does: sleeved }],
+  },
   hurt: { // he rocks as a board does, all of him at once, his hands in his sleeves: only the hood is shaken, and the sleeves swing
     give: 0.7, back: 0.9, pain: 0.5, guard: 0, looks: 0.45, slow: 1.3, clip: 0.6, knock: { far: 0.048, hz: 0.95, damp: 0.42, tilt: 7 },
     own: [

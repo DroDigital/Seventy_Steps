@@ -52,11 +52,11 @@ export const MOTION: Motion = {
     blows: {
       // "Stern and terrible shone that face that the sunset lit with fire": all of it is wound to its right behind the shut lids, and unwinds after its own look from one end of the world to the other.
       greatones_glance: [
-        { at: 0.45, ahead: -0.012, up: -0.02, lean: 9, turn: 16, tilt: 7, nod: 6, raise: 5, off: 8 },
-        { at: 1, ahead: 0.016, up: 0.012, lean: -5, turn: 24, tilt: 9, nod: -3, raise: 8, off: 14, reach: 8 },
-        { at: 1.5, ahead: 0.024, up: 0.008, lean: 2, turn: 0, tilt: 0, nod: 0, off: 18 },
-        { at: 2, ahead: 0.016, up: -0.012, lean: 6, turn: -26, tilt: -10, off: 16, reach: -10 },
-        { at: 2.45, up: -0.022, lean: 9, turn: -12, tilt: -5, nod: 9, raise: -3, off: 5 },
+        { at: 0.45, ahead: -0.012, up: -0.03, aside: 0.012, lean: 9, turn: 20, tilt: 8, nod: 4, raise: 5, off: 10 },
+        { at: 1, ahead: 0.016, up: 0.018, aside: 0.045, lean: -5, turn: 34, tilt: 13, nod: -3, raise: 8, off: 24, reach: 10 },
+        { at: 1.5, ahead: 0.026, up: -0.012, aside: 0, lean: 3, turn: 0, tilt: 0, nod: 0, off: 32 },
+        { at: 2, ahead: 0.016, up: 0.014, aside: -0.05, lean: 4, turn: -36, tilt: -14, off: 24, reach: -14 },
+        { at: 2.45, up: -0.022, aside: -0.018, lean: 8, turn: -15, tilt: -6, nod: 4, raise: -3, off: 6 },
       ],
       // It is hauled down out of the sky by main force, a star to each hand.
       greatones_stars: [
@@ -72,10 +72,10 @@ export const MOTION: Motion = {
   adds: {
     idle: [{ from: 0, to: 640, round: true, does: measure(4, 1.35) }],
     'idle@1': [{ from: 0, to: 560, round: true, does: [ // it hangs by the left wrist: its body goes to and fro under that, its legs the last of it
-      { bones: HIPS, turn: [0, 0, -4], move: [0.024, 0, 0], side: 'own', beats: 2 },
-      { bones: TRUNK, turn: [0, 2, 3], side: 'own', beats: 2, from: 0.02, to: 1.02 },
-      { bones: HEAD, turn: [0, 0, -5], side: 'own', beats: 2, from: 0.05, to: 1.05 },
-      { bones: THIGH, turn: [0, 0, -6], side: 'own', beats: 2, from: 0.08, to: 1.08 },
+      { bones: HIPS, turn: [0, 4, -7], move: [0.034, 0, 0], side: 'own', beats: 2 },
+      { bones: TRUNK, turn: [0, 2, 6], side: 'own', beats: 2, from: 0.02, to: 1.02 },
+      { bones: HEAD, turn: [0, 0, -7], side: 'own', beats: 2, from: 0.05, to: 1.05 },
+      { bones: THIGH, turn: [0, 0, -9], side: 'own', beats: 2, from: 0.08, to: 1.08 },
       { bones: /^thighL$/, turn: [7, 0, 0], side: 'own', beats: 3, from: 0.04, to: 1.04 },
       { bones: /^thighR$/, turn: [-7, 0, 0], side: 'own', beats: 3, from: 0.09, to: 1.09 },
       { bones: SHIN, turn: [6, 0, 0], side: 'own', beats: 3, from: 0.14, to: 1.14 },
@@ -185,7 +185,7 @@ export const MOTION: Motion = {
     ] }],
     greatones_cloud: [{ from: 2, to: 38, does: [ // the vapours are gathered up from the one side and the other, with all of its back
       { bones: TRUNK, turn: [7, 0, 9], side: 'own', beats: 1 },
-      { bones: TRUNK, turn: [8, 0, 0], side: 'own', hold: 0.35 },
+      { bones: TRUNK, turn: [5, 0, 0], side: 'own', hold: 0.35 },
       goes(0.02, -0.02, 0, { side: 'own', beats: 1 }),
       { bones: HEAD, turn: [0, 0, 9], side: 'own', beats: 1, from: 0.07 },
     ] }],
@@ -202,8 +202,26 @@ export const MOTION: Motion = {
         { bones: HEAD, turn: [0, 0, -12], side: 'own', from: 0.1, hold: 0.3 },
       ] },
     ],
+    greatones_stars: [{ from: 50, to: 99, does: [ // it hauls at them, over the one side and over the other, its feet swung up behind it by that
+      { bones: TRUNK, turn: [0, 6, 9], side: 'own', beats: 1, to: 0.9 },
+      { bones: HIPS, turn: [0, 0, -5], side: 'own', beats: 1, from: 0.05, to: 0.95 },
+      { bones: ARM_L, turn: [14, 0, 0], side: 'own', beats: 1.5, to: 0.85 },
+      { bones: ARM_R, turn: [14, 0, 0], side: 'own', beats: 1.5, from: 0.14, to: 1 },
+      { bones: THIGH, turn: [22, 0, 0], side: 'own', from: 0.04, hold: 0.25 },
+      { bones: SHIN, turn: [24, 0, 0], side: 'own', from: 0.1, hold: 0.25 },
+    ] }],
+    greatones_glance: [
+      { from: 2, to: 40, does: [
+        { bones: THIGH, turn: [-12, 0, 0], side: 'own', hold: 0.3 },
+        { bones: SHIN, turn: [22, 0, 0], side: 'own', from: 0.08, hold: 0.3 },
+      ] },
+      { from: 100, to: 132, does: [
+        { bones: THIGH, turn: [9, 0, 7], side: 'own', hold: 0.3 },
+        { bones: HEAD, turn: [0, 0, -7], side: 'own', hold: 0.3 },
+      ] },
+    ],
     greatones_descent: [{ from: 86, to: 130, does: [
-      { bones: TRUNK, turn: [5, 9, 7], side: 'own', to: 0.55, hold: 0.3 },
+      { bones: TRUNK, turn: [0, 10, 9], side: 'own', to: 0.55, hold: 0.3 },
       { bones: TRUNK, turn: [-6, 0, -6], side: 'own', from: 0.45, hold: 0.3 },
       { bones: ARM_L, turn: [-20, 0, 24], side: 'own', from: 0.2, hold: 0.35 },
       { bones: HAND_L, turn: [-22, 0, 0], side: 'own', from: 0.34, hold: 0.3 },
@@ -272,17 +290,18 @@ export const MOTION: Motion = {
           { bones: ARM, turn: [-20, -34, -10], to: 0.92, hold: 0.55 },
           { bones: FORE, turn: [-20, -66, 0], from: 0.02, to: 0.9, hold: 0.55 },
           { bones: HAND, turn: [34, 0, 0], from: 0.05, to: 0.9, hold: 0.5 },
-          { bones: TRUNK, turn: [6, 5, -9], from: 0.02, to: 0.94, hold: 0.5 },
-          { bones: HEAD, turn: [8, 8, -8], from: 0.06, hold: 0.5 },
+          { bones: TRUNK, turn: [4, 5, -7], from: 0.02, to: 0.94, hold: 0.5 },
+          { bones: HEAD, turn: [2, 9, -5], from: 0.06, hold: 0.5 },
           goes(-0.022, -0.012, 0, { to: 0.94, hold: 0.45 }),
-          { bones: ARM, turn: [-8, 0, -42], side: 'far', from: 0.05, to: 0.96, hold: 0.45 },
+          { bones: ARM, turn: [0, 0, -32], side: 'far', from: 0.05, to: 0.96, hold: 0.45 },
+          { bones: FORE, turn: [0, 0, 26], side: 'far', from: 0.08, to: 0.97, hold: 0.45 },
         ],
       },
       { // the hand flies up over its head and hangs there from the wrist: and its look goes up after it, as it does when it dances
         at: /^hand[LR]$/, over: 1.19,
         does: [
-          { bones: ARM, turn: [-30, 0, 88], to: 0.92, hold: 0.45 },
-          { bones: FORE, turn: [-18, 0, 12], from: 0.03, to: 0.94, hold: 0.45 },
+          { bones: ARM, turn: [-16, 0, 72], to: 0.92, hold: 0.45 },
+          { bones: FORE, turn: [0, 0, -30], from: 0.03, to: 0.94, hold: 0.45 },
           { bones: HAND, turn: [0, 0, -42], from: 0.02, to: 0.85, hold: 0.45 },
           { bones: HEAD, turn: [-12, 11, -4], from: 0.06, to: 0.95, hold: 0.5 },
           { bones: TRUNK, turn: [-3, 0, 7], to: 0.9, hold: 0.45 },
@@ -292,8 +311,8 @@ export const MOTION: Motion = {
       { // the knee goes from under it, and what comes of that is a curtsey, down and up again, to no one here
         at: /^thigh[LR]$/, over: 1.33,
         does: [
-          goes(0.012, -0.085, -0.02, { to: 0.94, hold: 0.45 }),
-          { bones: TRUNK, turn: [8, 0, -4], from: 0.02, to: 0.94, hold: 0.45 },
+          goes(0.012, -0.07, -0.016, { to: 0.94, hold: 0.45 }),
+          { bones: TRUNK, turn: [3, 0, -5], from: 0.02, to: 0.94, hold: 0.45 },
           { bones: HEAD, turn: [5, 0, -7], from: 0.06, hold: 0.45 },
           { bones: ARM, turn: [12, 0, 30], side: 'pair', from: 0.03, to: 0.95, hold: 0.45 },
           { bones: HAND, turn: [-26, 0, 0], side: 'pair', from: 0.08, hold: 0.4 },
@@ -308,7 +327,8 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [3, 0, 13], to: 0.58, hold: 0.45 },
           { bones: TRUNK, turn: [0, 0, -7], from: 0.48, to: 0.98, hold: 0.25 },
           { bones: HEAD, turn: [0, 0, -12], from: 0.03, to: 0.7, hold: 0.45 },
-          { bones: ARM, turn: [-8, 0, 92], from: 0.02, to: 0.74, hold: 0.45 },
+          { bones: ARM, turn: [-4, 0, 66], from: 0.02, to: 0.74, hold: 0.45 },
+          { bones: FORE, turn: [0, 0, -34], from: 0.04, to: 0.78, hold: 0.45 },
           { bones: ARM, turn: [-8, 0, -24], side: 'far', from: 0.02, to: 0.6, hold: 0.4 },
           { bones: ARM, turn: [-8, 0, -58], side: 'far', from: 0.48, to: 1, hold: 0.25 },
         ],
@@ -385,8 +405,9 @@ export const MOTION: Motion = {
     shift: null,
     breath: { every: 3.4, chest: 3.4, shoulders: 3, belly: 1, winded: 0.5 },
     hurt: { // it has nothing to stand by: a blow swings all of it under the wrist it hangs by, and it is long in hanging still
-      pain: 0.5, guard: 0, looks: 0.3, slow: 1, clip: 0.3, knock: { far: 0.05, hz: 0.5, damp: 0.28, tilt: 7, drop: 0.01 },
+      pain: 0.5, guard: 0, looks: 0.3, slow: 1, clip: 0.3, knock: { far: 0.055, hz: 0.8, damp: 0.3, tilt: 7, drop: 0.01 },
       own: [
+        { over: 0.4, does: [{ bones: HIPS, turn: [-7, 0, 0], along: true, hold: 0.2 }, { bones: HEAD, turn: [8, 0, 0], along: true, hold: 0.2 }] },
         { // its head is thrown back to what has hold of it, and comes down sterner than it was
           at: /^(head|crown)$/, over: 1.26,
           does: [
@@ -448,10 +469,10 @@ export const MOTION: Motion = {
         { // it is drawn out long by that hand, to the toes, as if it were to be had up there and then; and slides down again into its own length
           at: /^hand[LR]$/, over: 1.3,
           does: [
-            goes(0.016, 0.045, 0, { to: 0.86, hold: 0.45 }),
-            { bones: ARM, turn: [-12, 0, 58], to: 0.9, hold: 0.5 },
+            goes(0.02, 0.075, 0, { to: 0.86, hold: 0.5 }),
+            { bones: ARM, turn: [-6, 0, 30], to: 0.9, hold: 0.5 },
             { bones: FORE, turn: [16, 0, 0], from: 0.02, to: 0.9, hold: 0.5 },
-            { bones: TRUNK, turn: [-5, 0, -7], to: 0.9, hold: 0.45 },
+            { bones: TRUNK, turn: [-5, 0, -11], to: 0.9, hold: 0.45 },
             { bones: HEAD, turn: [-13, 12, 0], from: 0.03, to: 0.8, hold: 0.5 },
             { bones: THIGH, turn: [13, 0, 0], side: 'own', from: 0.05, hold: 0.4 },
             { bones: ARM, turn: [8, 0, 14], side: 'far', from: 0.04, hold: 0.45 },
@@ -460,12 +481,12 @@ export const MOTION: Motion = {
         { // its knees come up under it, the struck one higher, and it hangs there in a heap till they will go down
           at: /^thigh[LR]$/, over: 1.35,
           does: [
-            { bones: THIGH, turn: [-46, 0, 0], to: 0.94, hold: 0.5 },
-            { bones: SHIN, turn: [56, 0, 0], from: 0.02, to: 0.94, hold: 0.5 },
+            { bones: THIGH, turn: [-64, 0, 6], to: 0.94, hold: 0.55 },
+            { bones: SHIN, turn: [72, 0, 0], from: 0.02, to: 0.94, hold: 0.55 },
             { bones: THIGH, turn: [-20, 0, 0], side: 'far', from: 0.06, hold: 0.45 },
             { bones: SHIN, turn: [34, 0, 0], side: 'far', from: 0.08, hold: 0.45 },
-            { bones: HIPS, turn: [-8, 0, -5], to: 0.9, hold: 0.45 },
-            { bones: TRUNK, turn: [11, 0, -4], from: 0.02, to: 0.94, hold: 0.45 },
+            { bones: HIPS, turn: [-10, 0, -8], move: [0, 0.03, -0.02], to: 0.9, hold: 0.55 },
+            { bones: TRUNK, turn: [17, 0, -6], from: 0.02, to: 0.94, hold: 0.45 },
             { bones: ARM, turn: [-24, 0, 0], from: 0.04, hold: 0.45 },
           ],
         },

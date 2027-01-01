@@ -15,3 +15,5 @@
 - Howl, arm1, habits' times mended. Next: wounds in the midst of blows, tests, final films.
 - bossTrails (spin): right leg sides put it at .958 of .95; cured by more weight shift (far .03 list 3 turn 3): .935. Kept also since the wait was stiff.
 - Tests all pass, tsc clean. Third round looked at (st.png). Making the final films.
+- Thrown away: hood held on you through the wind-up of nyar_chaos (hid the tell till frame 26). React:stagger and death good.
+- Report written. Done.
