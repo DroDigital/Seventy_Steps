@@ -7,11 +7,11 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { tallMan } from '../src/render/finaleMan';
-import { createPlayerCloth } from '../src/render/playerCloth';
 import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { RINGS, SECTORS, SLEEVE_POINTS } from '../src/render/sleeveCloth';
 import { cadence } from '../src/render/stridePhase';
+import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
 
 beforeAll(async () => {
@@ -37,7 +37,7 @@ const middle = (now: Float32Array, j: number): THREE.Vector3 => {
 
 /** Someone who goes through what he is told to, frame by frame, his clothes with him. */
 function actor() {
-  const f = buildFigure('player'), step = createPlayerCloth(f)!;
+  const f = buildFigure('player'), step = clothes(f);
   let [time, stride] = [0, 0];
   return {
     f,
