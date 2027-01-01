@@ -481,7 +481,7 @@ index 00000000..75bd6485
 +  };
 +}
 diff --git a/src/render/models/modelDrape.ts b/src/render/models/modelDrape.ts
-index 604ebff6..bd0ab075 100644
+index 604ebff6..2e212ea5 100644
 --- a/src/render/models/modelDrape.ts
 +++ b/src/render/models/modelDrape.ts
 @@ -4,7 +4,7 @@
@@ -515,7 +515,7 @@ index 604ebff6..bd0ab075 100644
    iterations: 4, // passes of the cloth's constraints each step
    rate: 120, // steps a second
    drags: { grips: 18, near: 0.03 }, // a hem that drags: how hard the floor holds it, metres a second each second (scaled), and how far off it no more
-+  sinks: 0.05, // metres under the floor the middle of a leg is of one who goes down into that: else no cloth goes under it, whatever its clip does (a coat that falls in a heap lies on it)
++  sinks: [0.05, 4], // how far the hips it is sewn to are under the floor of one who goes down into that, metres, and from there on how many times as far it may go under: else none goes under, whatever its clip does (a coat that falls in a heap lies on it)
    reset: 1.6, // columns from where the clip has it past which the cloth is laid there again (a body placed anew)
  } as const;
  
@@ -566,36 +566,15 @@ index 604ebff6..bd0ab075 100644
      for (let k = 0; k < legs; k++) {
        const leg = set.legs[k];
        if (leg.length < 2) continue;
-@@ -275,6 +277,10 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
+@@ -275,6 +277,7 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
    const h = dt / steps;
    const fast = len3(WIND[0], WIND[1], WIND[2]);
    const air = DRAPE.air / Math.max(0.25, d.weight);
 +  for (let i = 0; i < n * 2; i++) TIE[i] = DRAPE.tether[i & 1] * LEN[i];
-+  let least = set.caps.length ? Infinity : -Infinity;
-+  for (let i = 0; i < set.caps.length; i++) least = Math.min(least, BOX[i * 6 + 1]);
-+  const sinks = least < floor - DRAPE.sinks * scale; // (it goes under, or has not come up yet)
    const laid = (air * fast) / Math.sqrt(1 + (air * fast * fast) ** 2); // (the air lays each half of a column back against the way they go: the sine of that slope)
    for (let k = 0; k < steps; k++) {
      for (let c = 0; c < n; c++) for (let lv = 0; lv < 2; lv++) {
-@@ -289,7 +295,7 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
-         st.p[o + r] += st.v[o + r] * h;
-       }
-     }
--    for (let it = 0; it < DRAPE.iterations; it++) constrain(d, set, n, base, st, floor, scale);
-+    for (let it = 0; it < DRAPE.iterations; it++) constrain(d, set, n, base, st, floor, scale, sinks);
-     if (st.drags) for (let c = 0; c < n; c++) drag(st, base + c * 2 + 1, (c * 2 + 1) * 3, floor, scale, h);
-     for (let c = 0; c < n * 2; c++) {
-       const o = (base + c) * 3, t = c * 3;
-@@ -317,7 +323,7 @@ function drag(st: DrapeState, i: number, t: number, floor: number, scale: number
- 
- /** One pass of what holds the cloth, the softest first and the hardest last, so what is left undone is the softest's: round the ring
-  * (cloth stretches), near the clip and at its lengths, out of the legs (a body is not gone through), above the ground. */
--function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState, floor: number, scale: number): void {
-+function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState, floor: number, scale: number, sinks: boolean): void {
-   const p = st.p;
-   for (let lv = 0; lv < 2; lv++) for (let c = 0; c < (d.closed ? n : n - 1); c++) { // round the ring: it stretches a little, gathers a little
-     const i = (base + c * 2 + lv) * 3, j = (base + ((c + 1) % n) * 2 + lv) * 3, ti = (c * 2 + lv) * 3, tj = (((c + 1) % n) * 2 + lv) * 3;
-@@ -334,20 +340,22 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
+@@ -334,20 +337,23 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
    }
    for (let c = 0; c < n; c++) { // near the clip, never lifted over the hips, and each at its length from the one above
      const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
@@ -615,16 +594,17 @@ index 604ebff6..bd0ab075 100644
 +  for (let q = 0; q < lines; q += 2) offLegs(set, n, q, base, st, scale); // (the columns' own last: which side of a leg each fold is on is theirs to say)
    offFeet(d, set, n, base, st);
 -  for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
-+  for (let c = 0; c < n; c++) { // above the ground (unless its wearer goes down into that, and the clip lays it lower)
++  for (let c = 0; c < n; c++) { // above the ground (but of one who goes down into that, and whose clip lays it lower)
      const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
 -    p[f + 1] = Math.max(p[f + 1], Math.min(T[c * 6 + 1], floor));
 -    p[hm + 1] = Math.max(p[hm + 1], Math.min(T[c * 6 + 4], floor));
-+    p[f + 1] = Math.max(p[f + 1], sinks ? Math.min(T[c * 6 + 1], floor) : floor);
-+    p[hm + 1] = Math.max(p[hm + 1], sinks ? Math.min(T[c * 6 + 4], floor) : floor);
++    const least = set.caps.length ? floor - Math.max(0, floor - J[c * 3 + 1] - DRAPE.sinks[0] * scale) * DRAPE.sinks[1] : -Infinity;
++    p[f + 1] = Math.max(p[f + 1], Math.min(floor, Math.max(least, T[c * 6 + 1])));
++    p[hm + 1] = Math.max(p[hm + 1], Math.min(floor, Math.max(least, T[c * 6 + 4])));
    }
  }
  
-@@ -355,23 +363,23 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
+@@ -355,23 +361,23 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
  const LINE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
  const SIDES = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]];
  
@@ -655,7 +635,7 @@ index 604ebff6..bd0ab075 100644
      const s = HELD_AT[h % HELD];
      const top = h < HELD ? 0 : 3;
      const most = DRAPE.push * LEN[c * 2 + (top ? 1 : 0)];
-@@ -412,8 +420,24 @@ function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState,
+@@ -412,8 +418,24 @@ function offLegs(set: Legs, n: number, q: number, base: number, st: DrapeState,
      }
    }
    if (!moved) return;
@@ -682,7 +662,7 @@ index 604ebff6..bd0ab075 100644
  }
  
  /** Every stretch of the cloth put off the feet it touches: straight off one on the ground and never down, so a hem to the ground rides up over a toe. */
-@@ -432,7 +456,7 @@ function offFeet(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeSta
+@@ -432,7 +454,7 @@ function offFeet(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeSta
        // straight off a foot on the ground, and never down; off one that is lifted by the cloth's own side of it, as off a leg
        const ex = CAPS[k7 + 3] - CAPS[k7], ey = CAPS[k7 + 4] - CAPS[k7 + 1], ez = CAPS[k7 + 5] - CAPS[k7 + 2];
        const steep = Math.min(1, Math.max(0, (Math.abs(ex * AXIS[3] + ey * AXIS[4] + ez * AXIS[5]) / (len3(ex, ey, ez) || 1) - DRAPE.steep[0]) / (DRAPE.steep[1] - DRAPE.steep[0])));

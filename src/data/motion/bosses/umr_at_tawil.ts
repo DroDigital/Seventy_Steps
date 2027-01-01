@@ -73,7 +73,10 @@ const HURT: NonNullable<Motion['hurt']> = { // no horror, no malice, no pain: th
 /** "Petrifiedly fixed": the cloth gives nowhere. All of him swings from the blow in one piece, as a thing of stone does that hangs in the air, for a long while; and where it was struck says which way. */
 const STOPPED: NonNullable<Motion['hurt']> = {
   guard: 0, pain: 0, give: 0.8, damp: 1.5, looks: 0, clip: 0, draws: 0, knock: { far: 0.055, hz: 0.6, damp: 0.2, tilt: 7, spin: 34 },
-  own: [{ at: /^limb$/, over: 1.9, does: [{ bones: /^sp0$/, turn: [9, 0, 0], along: true, hold: 0.2, to: 0.62 }, { bones: /^sp0$/, turn: [-4, 0, 0], along: true, hold: 0.2, from: 0.5 }] }], // (struck low, his foot goes from under him and his head comes the other way: he swings as a bell does, and back past where he hung)
+  own: [{ at: /^limb$/, over: 1.9, does: [ // struck low, his foot goes from under him and his head comes the other way: he swings as a bell does, and back past where he hung
+    { bones: /^sp0$/, turn: [9, 0, 0], along: true, hold: 0.2, to: 0.62 },
+    { bones: /^sp0$/, turn: [-4, 0, 0], along: true, hold: 0.2, from: 0.5 },
+  ] }],
 };
 
 export const MOTION: Motion = {
@@ -110,7 +113,7 @@ export const MOTION: Motion = {
       ...BOWS(34, { hold: 0.5 }),
       { bones: /^sp[67]$/, turn: [0, 0, 6], side: 'own', from: 0.14, hold: 0.5 },
     ] }],
-    umr_arch: [ // the sphere is heavy, and carried out on one fold: he leans away from it, and is upright again as its light goes round (that comes from where the sphere is in the clip)
+    umr_arch: [ // the sphere is heavy, and carried out on one fold: he leans away from it, and is upright again as its light goes round (all through that the sphere is about where the clip has it)
       { from: 4, to: 46, does: [
         { bones: /^sp[1-6]$/, turn: [0, 0, -3.4], side: 'own', hold: 0.3 },
         { bones: /^k\d\d[0-2]$/, turn: [0, 0, 3.4], side: 'own', hold: 0.2, late: 0.04 },
@@ -121,7 +124,7 @@ export const MOTION: Motion = {
       { bones: /^sp[5-7]$/, turn: [-8, 0, 0], hold: 0.3, late: 0.04, to: 0.7 },
       { bones: /^sp[4-7]$/, turn: [7, 0, 0], from: 0.58, hold: 0.2, late: 0.02 },
     ] }],
-    umr_seals: [{ from: 4, to: 78, does: [...BOWS(26, { hold: 0.35 }), { bones: /^fold[LR][0-2]$/, turn: [-4, 0, 0], side: 'pair', hold: 0.35 }] }], // he goes down to the floor after it
+    umr_seals: [{ from: 4, to: 78, does: [...BOWS(22, { hold: 0.35 }), { bones: /^fold[LR][0-2]$/, turn: [-4, 0, 0], side: 'pair', hold: 0.35 }] }], // he goes down to the floor after it
     umr_light: [
       { from: 2, to: 46, does: BOWS(24, { hold: 0.2 }) }, // it is asked first, his head bowed over it
       { from: 53, to: 92, does: [ // the light goes out of it, and he and the folds are pressed back from it as by a wind

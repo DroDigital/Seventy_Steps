@@ -37,7 +37,7 @@ const goes = (aside: number, up: number, ahead: number, more: Partial<MotionStro
  */
 const poised = (aside: number, yaw: number, list: number, when: When = {}): MotionStroke[] => {
   const lean = 122 * aside; // (degrees of a leg, for so much of her height)
-  const gives = (1.9 * Math.abs(list)) * (list ? 1 : 0);
+  const gives = 1.9 * Math.abs(list);
   const [thigh, shin, foot] = list > 0 ? [/^thighR$/, /^shinR$/, /^footR$/] : [/^thighL$/, /^shinL$/, /^footL$/];
   return [
     { bones: HIPS, turn: [0, yaw, list], move: [aside, -0.0009 * Math.abs(list), 0], side: 'own', ...when },
@@ -272,11 +272,11 @@ export const MOTION: Motion = {
         goes(0, 0, -0.03, { to: 0.65, hold: 0.4 }),
         { bones: TRUNK, turn: [6, 0, 0], from: 0.5, hold: 0.3 },
       ] },
-      { at: /^chest$/, over: 1.35, does: [ // drawn up like a bow, one hand to it and the other thrown out behind her, a long breath through it, her throat bare
+      { at: /^chest$/, over: 1.2, does: [ // drawn up like a bow, one hand to it and the other thrown out behind her, a long breath through it, her throat bare
         { bones: TRUNK, turn: [-11, -7, 6], side: 'own', hold: 0.5 },
         { bones: HEAD, turn: [-11, 6, 9], side: 'own', from: 0.05, hold: 0.45 },
         { bones: COLLAR, turn: [0, 11, 11], side: 'pair', hold: 0.45 },
-        { bones: ARM_L, turn: [24, 0, 40], side: 'own', from: 0.02, hold: 0.4 },
+        { bones: ARM_L, turn: [30, 0, 28], side: 'own', from: 0.02, hold: 0.4 },
         { bones: FORE_L, turn: [-14, 0, 12], side: 'own', from: 0.08, hold: 0.4 },
         { bones: HAND_L, turn: [-26, 0, 0], side: 'own', from: 0.13, hold: 0.4 },
         goes(0, 0.006, 0.02, { hold: 0.35 }),
@@ -333,9 +333,8 @@ export const MOTION: Motion = {
         { bones: HAND, turn: [40, 0, 0], side: 'pair', from: 0.08, hold: 0.4 },
         ...hair(12, 0, { hold: 0.35 }),
       ] },
-      { at: /^braid[LR]$/, over: 1.7, does: [ // "that damnable hair had a life of its own": cut, the braid is whipped back, rears like a rattler over her shoulder and strikes at the air before you; she only puts up a hand to it
-        { bones: BRAID, turn: [0, 17, -12], to: 0.24, hold: 0.45 },
-        { bones: BRAID, turn: [0, -8, 30], from: 0.1, to: 0.62, hold: 0.45 },
+      { at: /^braid[LR]$/, over: 1.7, does: [ // "that damnable hair had a life of its own": cut, the braid rears like a rattler over her shoulder and strikes at the air before you; she only puts up a hand to it
+        { bones: BRAID, turn: [0, -12, 30], from: 0.02, to: 0.6, hold: 0.5 },
         { bones: BRAID, turn: [0, -34, -4], from: 0.42, to: 0.72, hold: 0.25 },
         { bones: BRAID, turn: [0, -28, 8], from: 0.66, to: 0.96, hold: 0.25 },
         { bones: HEAD, turn: [0, 11, -13], hold: 0.55 },

@@ -262,7 +262,16 @@ export const MOTION: Motion = {
     }],
     'idle@1': [{ from: 232, to: 408, does: LOOKS_IN(0, 1) }],
     speak: [ // a mellow voice: he opens a thing before you, and holds up another to be looked at
-      { from: 6, to: 84, does: [...PRAY(0, 1), { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, hold: 0.35 }, { bones: TRUNK, turn: [1, 5, 0], side: 'own', hold: 0.4 }] },
+      {
+        from: 6, to: 84,
+        does: [ // (so that it is the same gift from his hip, and from beside his face, where that hand waits once his pictures are shown)
+          { bones: ARM_L, turn: [-15, 0, 6], side: 'own', to: 0.92, hold: 0.4 },
+          { bones: FORE_L, turn: [-12, 20, -34], side: 'own', from: 0.03, to: 0.96, hold: 0.4 },
+          { bones: HAND_L, turn: [-8, 10, -50], side: 'own', from: 0.07, hold: 0.4 },
+          { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, hold: 0.35 },
+          { bones: TRUNK, turn: [1, 5, 0], side: 'own', hold: 0.4 },
+        ],
+      },
       { from: 80, to: 164, does: [...LOOKS_IN(0, 1), { bones: TRUNK, turn: [0, -4, 0], side: 'own', hold: 0.4 }] },
     ],
     arrive: [

@@ -105,8 +105,8 @@ const rolls = (much: number, beats: number, side: number, more: More = {}): read
 
 /** A drum is struck at frame `at`, and he with it, over to `side`. */
 const struck = (at: number, side: number, much: number): readonly MotionAdd[] => [{ from: at - 3, to: at + 21, does: [
-  { bones: FLESH, turn: NONE, size: [-0.1 * much, 0.26 * much, -0.1 * much], side: 'own', to: 0.6, hold: 0.1, late: 0.04 },
-  { bones: FLESH, turn: NONE, size: [0.1 * much, -0.13 * much, 0.1 * much], side: 'own', from: 0.42, hold: 0.1, late: 0.04 },
+  { bones: FLESH, turn: NONE, size: [-0.07 * much, 0.16 * much, -0.07 * much], side: 'own', to: 0.6, hold: 0.1, late: 0.04 },
+  { bones: FLESH, turn: NONE, size: [0.07 * much, -0.1 * much, 0.07 * much], side: 'own', from: 0.42, hold: 0.1, late: 0.04 },
   ...lolls([-7 * much, 0, 10 * side * much], { to: 0.7, hold: 0.1 }),
   ...lolls([6 * much, 0, -3 * side * much], { from: 0.45, hold: 0.1 }),
   ropes([-2 * much, 0, 1.3 * side * much], { to: 0.8, hold: 0.1, late: 0.03 }),
