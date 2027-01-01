@@ -85,6 +85,7 @@ export const FAUNA = {
   blow: 10, // ...a blow struck, those this near
   cryGap: 0.5, // seconds: startled together, only one cries
   idle: 22, // metres: those this near the investigator cry now and then of themselves (data/fauna.ts `idle`)
+  sings: { far: 26, apart: 0.13 }, // metres off at the most, and seconds from one to the next, at which those that sing together are each heard
   fog: 0.4, // share of the world's fog they take: a bird against the night sky is a dark shape, not a pale fleck like a star
   pass: 16, // seconds a flock or a great winged thing takes to cross the sky (data/fauna.ts SKY_VISITORS)...
   passBy: [10, 24] as const, // ...passing this far from the investigator at its nearest, low enough to cross the horizon's haze

@@ -26,6 +26,8 @@ export interface Critter {
   cry?: VoiceId; // what it says as it goes (its own recordings if it has any, by its name: data/creatureSets.ts, `go` for what is heard as it makes off and `call` for the rest)
   says?: CritterId; // ...or those of another kind, whose voice it has
   idle?: number; // seconds between its cries, on the average, as it goes about undisturbed near the investigator (2026-12-25; none: it cries only as it is sent off)
+  carries?: number; // metres it is heard from as it calls of itself (none: FAUNA.idle)
+  sings?: number; // it calls as its throat fills and at no other time (a bull-frog: data/chorus.ts): how loud
   glow?: boolean; // a light of its own (drawn as a glow, not a sprite)
   // Of those that live in company (render/herdLife.ts):
   watch?: number; // metres: the investigator this near brings their heads up (none: twice `startle`)
@@ -58,11 +60,11 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2], cry: 'scurry' },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
-  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7 },
-  heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46] },
-  bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] } },
-  crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] } },
-  crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] } },
+  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7, cry: 'bay', idle: 75, carries: 80 },
+  heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46], cry: 'croak', idle: 110, carries: 40 },
+  bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] }, cry: 'croak', sings: 0.6 },
+  crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
+  crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
 };
 
 /** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */

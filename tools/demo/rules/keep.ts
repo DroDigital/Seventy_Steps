@@ -4,7 +4,7 @@
  */
 
 import { KEEP } from '../../../src/data/demoContent.ts';
-import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
+import { FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
 import { HERDS } from '../../../src/data/herds.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 import { ROUNDS } from '../../../src/data/rounds.ts';
@@ -20,7 +20,10 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 };
 
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
-export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
+export const hasVoice = (who: string): boolean => kept('entities')(who) || FIRST_LIVES.includes(who) || livesThere(who);
+
+/** The small lives the game had before each realm had its own (src/data/fauna.ts): any realm's lamp has its moths, and no name among them tells of a place the demo has not. */
+export const FIRST_LIVES: readonly string[] = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly'];
 
 /** Whether a small life keeps about a realm of the demo's, or crosses its sky in flocks (2026-12-31): the others' bodies (data/lifeModels.ts) are cut, and their models not shipped. */
 export const livesThere = (critter: string): boolean => KEEP.regions.some((r) => (FAUNA[r] ?? []).some((h) => h.critter === critter) || (SKY_VISITORS[r] ?? []).some((v) => v.flock === critter) || (HERDS[r] ?? []).some((h) => h.critter === critter) || (ROUNDS[r] ?? []).some((h) => h.critter === critter));

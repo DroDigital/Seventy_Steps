@@ -5,13 +5,10 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { DEMO_LANDS, groundKept, hasPlaceSound, kept, livesThere, realmsOrOther, standKept } from './keep.ts';
+import { DEMO_LANDS, groundKept, hasPlaceSound, kept, livesThere, realmsOrOther, standKept, FIRST_LIVES } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
-
-/** The small lives the game had before each realm had its own (src/data/fauna.ts): any realm's lamp has its moths, and no name among them tells of a place the demo has not. */
-const FIRST_LIVES: readonly string[] = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly'];
 
 export const rules: readonly PruneRule[] = [
   // the realms: the land's own tables, keyed by region (a realm the demo does not keep has no entry in the demo)
@@ -43,7 +40,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
   { file: 'src/data/herds.ts', decl: 'HERDS', shape: 'properties', keep: regions },
-  { file: 'src/data/rounds.ts', decl: 'ROUNDS', shape: 'properties', keep: regions },
+  { file: 'src/data/rounds.ts', decl: 'ROUNDS', shape: 'properties', keep: regions, mustRemove: false }, // (so far the demo's own realm alone has one that goes a round)
   { file: 'src/data/fauna.ts', decl: 'CRITTERS', shape: 'properties', keep: (k: string): boolean => livesThere(k) || FIRST_LIVES.includes(k) },
   { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },

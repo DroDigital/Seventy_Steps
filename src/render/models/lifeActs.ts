@@ -11,6 +11,9 @@ import { noteAt } from '../chorus';
 import type { Life } from '../critterLife';
 import type { ClipPlay } from './clipPlay';
 
+/** How far a bull-frog is through its note (render/chorus.ts); undefined: it is silent. */
+export const noteOf = (l: Life, t: number): number | undefined => noteAt(t, l.x, l.z, (l.phase * 0.618) % 1);
+
 /** What one keeps of its own between frames. */
 export interface Acts {
   readonly rng: Rng;
@@ -127,7 +130,7 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
   }
   if (l.act === 'pipe' && play.has('pipe')) { // a bull-frog: its throat is filled by the fireflies' clock, and between its notes it sits
     a.rested = false;
-    const note = noteAt(t, l.x, l.z, (l.phase * 0.618) % 1);
+    const note = noteOf(l, t);
     if (note === undefined) return play.play('sit', 0.25, a.rng() * 600), 1;
     play.play('pipe', 0.1, 0);
     play.frame = note * play.clip!.frames;

@@ -32,6 +32,7 @@ import { bolt, roverOf } from './roundLife';
 import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
 import { hunterBy } from './hunters';
+import { noteOf } from './models/lifeActs';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
@@ -51,9 +52,11 @@ export interface Fauna {
   readonly lives: () => Life[];
   /** A flock of `kind` crossing the sky from `at`, heading `yaw` at `speed` m/s for `seconds`. */
   flock(kind: CritterId, count: number, at: V3, yaw: number, speed: number, seconds: number): void;
+  /** Whose voices those that are about have. */
+  voices(): Set<CritterId>;
 }
 
-export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId, going: boolean) => void, plop: (at: V3, size: number) => void = () => {}): Fauna {
+export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId, going: boolean, gain?: number) => void, plop: (at: V3, size: number) => void = () => {}): Fauna {
   const fog = { value: 1 }; // their own share of the world's fog
   const sprites = createCritterSprites(scene, fog);
   const bodies = createLifeBodies(scene, fog, (x, z, hard) => { // (only one that wades has feet in the water)
@@ -66,15 +69,28 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   lives.set(NaN, []); // flocks crossing the sky, of no chunk
   lives.set(ROUNDS_KEY, []);
   const me = { x: 0, y: 0, z: 0 };
-  let [here, last, now, lastCry, pace] = [NaN, -1, 0, -Infinity, 0];
+  let [here, last, now, lastCry, lastNote, pace] = [NaN, -1, 0, -Infinity, -Infinity, 0];
   const heard = (l: Life): void => {
-    if (!l.def.cry || now - lastCry < FAUNA.cryGap) return;
+    if (!l.def.cry || (l.def.goes === 'dives' && l.mode === 'flee') || now - lastCry < FAUNA.cryGap) return; // (what goes to the water is heard as it goes in)
     lastCry = now;
     bodies.cried(l);
     cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, l.mode === 'flee');
   };
   /** Whether it is about, near the investigator, and one that cries now and then of itself. */
-  const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < FAUNA.idle ** 2;
+  const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < (l.def.carries ?? FAUNA.idle) ** 2;
+  const notes = new WeakMap<Life, number>(); // of those that sing: how far through its note each was as it was last looked at
+  /** Those whose throats begin to fill this moment are heard: not all of a shore, but enough of it. */
+  const sing = (list: readonly Life[], time: number): void => {
+    for (const l of list) {
+      if (!l.def.sings || !l.def.cry || l.waiting || l.act !== 'pipe' || l.mode !== 'rest' || (l.x - me.x) ** 2 + (l.z - me.z) ** 2 > FAUNA.sings.far ** 2) continue;
+      const note = noteOf(l, time);
+      const before = notes.get(l);
+      notes.set(l, note ?? 1);
+      if (note === undefined || before === undefined || note >= before || now - lastNote < FAUNA.sings.apart) continue;
+      lastNote = now;
+      cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, false, l.def.sings);
+    }
+  };
   const disturb = (at: V3, reach: number): void => {
     for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at, now)) heard(l);
   };
@@ -193,6 +209,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   };
 
   return {
+    voices: () => new Set([...lives.values()].flat().map((l) => l.def.says ?? l.nest.critter)),
     lives: () => [...lives.values()].flat(),
     flock(kind, count, at, yaw, speed, seconds) {
       const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
@@ -235,9 +252,12 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
         if (!l.splash) continue;
         l.splash = false;
-        if (!hidden) plop({ x: l.leap?.to.x ?? l.x, y: Math.max(l.y, surface(l.x, l.z) + waterOver(l.x, l.z)), z: l.leap?.to.z ?? l.z }, l.def.size);
+        if (hidden) continue;
+        if (l.def.cry) cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, true);
+        plop({ x: l.leap?.to.x ?? l.x, y: Math.max(l.y, surface(l.x, l.z) + waterOver(l.x, l.z)), z: l.leap?.to.z ?? l.z }, l.def.size);
       }
       if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
+      if (dt > 0 && p && !hidden) for (const list of lives.values()) sing(list, time);
       const flying = lives.get(NaN)!;
       if (flying.some((l) => l.mode === 'gone')) lives.set(NaN, flying.filter((l) => l.mode !== 'gone')); // a flock over, gone for good
       fog.value = worldUniforms.uFogAmount.value * FAUNA.fog;

@@ -92,6 +92,8 @@ export interface GameAudio {
   update(fx: FxParams, seconds: number, camera: THREE.Camera, paused: boolean, cinematic?: boolean, heardAt?: V3): void;
   /** A voice where `at` is, recorded if it can be (round 18: the small lives' cries as they take fright). */
   cry(id: VoiceId, at: V3, gain?: number, who?: string, going?: boolean): void; // `who`: the small life or the thing it is, which may have a voice of its own (2026-12-25)
+  /** The small lives that are about: what they are heard by is fetched ahead (2027-01-01). */
+  livesAbout(who: Iterable<string>): void;
   /** A recording from afar: panned anywhere, duller the quieter (round 18: the thunder after lightning). */
   far(set: SampleSetId, gain?: number, pitch?: number): void;
   /** Thunder of `gain` (1: overhead; less, farther or through a roof): the recording, and beneath it a recipe made to its distance (round 52). */
@@ -320,6 +322,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
     recipe,
     recordedFor: (key) => !!RECORDED_FOR[key] && setOf(RECORDED_FOR[key]).files.some((f) => sampler.buffer(fileOf(f))),
     cry: (id, at, gain, who, going) => throats.cry(id, at, gain, who, going),
+    livesAbout: (who) => throats.about(who),
     update(fx, seconds, camera, paused, cinematic = false, heardAt) {
       const dt = lastSeconds === null ? 0 : seconds - lastSeconds;
       lastSeconds = seconds;
