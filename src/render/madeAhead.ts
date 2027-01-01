@@ -5,7 +5,7 @@
  * the gates. Some seventeen seconds' work, dealt out among as many threads as the machine can spare (render/madeWorker.ts). What is wanted before it has
  * come is made where it is wanted, as all of it would be with no thread to be had.
  */
-import { SCAN_KINDS } from '../data/groundScans';
+import { isScan, SCAN_KINDS } from '../data/groundScans';
 import { SHOT_FORMS } from '../data/shotForms';
 import { keepFar } from './farShapes';
 import type { Made, Task } from './madeWorker';
@@ -14,6 +14,7 @@ import { keepForm } from './reliefAtlas';
 import { keepBody } from './shotBodies';
 import { keepFoliage } from './textureFoliage';
 import { keepWaves } from './waterWaves';
+import type { TextureKind } from './textures';
 import { keepTexture } from './worldMaterial';
 import { WORN } from './wornSurfaces';
 
@@ -22,8 +23,7 @@ const MOST = 4; // threads
 const costOf = (task: Task): number => ('leaves' in task ? 8 : 'waves' in task || 'far' in task ? 3 : 'surface' in task ? 1 + 0.3 * task.seeds.length : 'scan' in task ? 1 : 0.8);
 
 const [FIRST, ...OTHERS] = WORN.map(([surface, ...seeds]): Task => ({ surface, seeds }));
-const SCANNED = SCAN_KINDS.map((scan): Task => ({ scan, base: new URL(import.meta.env.BASE_URL, typeof document === 'undefined' ? 'http://localhost' : document.baseURI).href }));
-const SURFACES: readonly Task[] = [FIRST!, { leaves: true }, { waves: true }, ...SCANNED, ...OTHERS]; // (the leaves are the longest of them)
+const SCANNED = SCAN_KINDS.map((scan) => ({ scan, base: new URL(import.meta.env.BASE_URL, typeof document === 'undefined' ? 'http://localhost' : document.baseURI).href }));
 const BODIES: readonly Task[] = SHOT_FORMS.map((body) => ({ body }));
 const REST: readonly Task[] = [{ far: true }, { openings: true }]; // (nobody waits for these)
 
@@ -70,11 +70,17 @@ function coming(count: number): { one(): void; over(): void; readonly wait: Comi
   };
 }
 
-/** Whether it is one of the surfaces, which the menu waits for. */
-const covers = (made: NonNullable<Made>): boolean => 'surface' in made || 'leaves' in made || 'waves' in made;
-
-/** Begins all of it. */
-export function makeAhead(): { readonly surfaces: Coming; readonly bodies: Coming } {
+/**
+ * Begins all of it. `near`: the grounds of the realms that will be about the investigator (render/groundsSent.ts realmsAbout), which the menu waits for as it does for
+ * every surface that is painted. 2027-01-01: the photographed grounds of all the others are read behind it, before the far silhouettes: each is a fifth of a second's work
+ * for a thread, and the menu would stand waiting for lands that are hours away. One wanted sooner is painted, and put right when it comes (`keepTexture`).
+ */
+export function makeAhead(near: Iterable<TextureKind> = []): { readonly surfaces: Coming; readonly bodies: Coming } {
+  const first = new Set(near);
+  const [sooner, later] = [SCANNED.filter((t) => first.has(t.scan)), SCANNED.filter((t) => !first.has(t.scan))];
+  const SURFACES: readonly Task[] = [FIRST!, { leaves: true }, { waves: true }, ...sooner, ...OTHERS]; // (the leaves are the longest of them)
+  /** Whether it is one of the surfaces that the menu waits for. */
+  const covers = (made: NonNullable<Made>): boolean => ('surface' in made && (!isScan(made.surface) || first.has(made.surface))) || 'leaves' in made || 'waves' in made;
   const [surfaces, bodies] = [coming(SURFACES.length), coming(BODIES.length)];
   const threads = typeof Worker === 'undefined' ? 0 : Math.max(1, Math.min(MOST, (navigator.hardwareConcurrency || 4) - 1)); // (the page has one to itself)
   let at = 0; // how many are at work
@@ -84,7 +90,7 @@ export function makeAhead(): { readonly surfaces: Coming; readonly bodies: Comin
     bodies.over();
   };
   try {
-    for (const tasks of threads ? deal([...SURFACES, ...BODIES, ...REST], threads) : []) {
+    for (const tasks of threads ? deal([...SURFACES, ...BODIES, ...later, ...REST], threads) : []) {
       const worker = new Worker(new URL('./madeWorker.ts', import.meta.url), { type: 'module' });
       at++;
       worker.onmessage = ({ data }: MessageEvent<Made>) => {
