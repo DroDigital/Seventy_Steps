@@ -1,6 +1,6 @@
 /**
  * Where a skinned figure's joints are, for its vertex stage (2026-12-06, Phase 6c, render/figureSkin.ts): a small float texture of the
- * figure's own, laid out as a creature's row is (shaders/skin.ts: SKIN_HEADER texels of state, unused here, then two texels a joint: its turn,
+ * figure's own, laid out as a creature's row is (shaders/skin.ts: SKIN_HEADER texels of state, unused here but for the investigator's lantern, then two texels a joint: its turn,
  * and where it carries the figure's origin), so the creatures' blend of dual quaternions reads it as it is. It is written as the mesh is
  * about to be drawn, which is after every poser of the frame (the pose, its easing, the gait, a blow's rock, a mount's seat, the life of a
  * person) and after the scene has placed every joint: each joint from the figure's root, times its rest pose inverted. The root's own place
@@ -14,6 +14,7 @@ import { TOP_TEXELS } from './coatTopRig';
 import type { PlacedBlend } from './figureJoints';
 import { madeShares } from './figureSwing';
 import type { FigureSkin } from './figureSkin';
+import { HANGS } from './lanternBulk';
 import { BONE_FLOATS, writeBone } from './figureSkinMath';
 import { SKIN_HEADER } from './shaders/skin';
 
@@ -85,8 +86,20 @@ export function attachBones(skin: FigureSkin): void {
   texture.needsUpdate = true;
   const material = skin.mesh.material as THREE.ShaderMaterial;
   material.uniforms.uBones.value = texture;
+  const hangs = new Float32Array(HANGS);
   skin.mesh.onBeforeRender = () => {
     if (writeBones(skin, joints)) texture.needsUpdate = true;
+    if (skin.hangs) { // (in the texels of state, of which a figure has no other: the lantern that lies on his coat, shaders/looseCoat.ts)
+      const on = Number(skin.hangs(hangs));
+      let moved = data[3] !== on;
+      data[3] = on;
+      for (let i = 0; i < HANGS; i++) {
+        const to = i + Math.floor(i / 3); // (three to a texel)
+        moved ||= data[to] !== hangs[i];
+        data[to] = hangs[i];
+      }
+      if (moved) texture.needsUpdate = true; // (it swings on while a blow holds every joint of him)
+    }
     if (skin.top?.write(data, width * 4)) texture.needsUpdate = true;
   };
   material.addEventListener('dispose', () => texture.dispose());
