@@ -395,13 +395,15 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         up++;
       }
 
+      const late = clamp(Math.max(...need), 1, CREEP.hurries); // through how much of its stand the one furthest behind is: it can only go when another has come down
+
       // where each is
       for (let i = 0; i < n; i++) {
         const t = i * 3;
         let [air, grows] = [0, 1];
         if (!stands[i]) {
           wayOf(i);
-          if (!pours && !pulls) takes[i] = Math.min(takes[i], swingOf(i)); // (the body has set off, or turns on quicker, since it was let go)
+          if (!pours && !pulls) takes[i] = Math.min(takes[i], Math.max(quickest, swingOf(i) / late)); // (the body has set off, or turns on quicker, since it was let go; or others are left behind till it is down)
           through[i] = Math.min(1, through[i] + dt / takes[i]);
           const w = through[i];
           if (w < 0.72) aim(i, (1 - w) * takes[i], pours);

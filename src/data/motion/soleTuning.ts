@@ -31,6 +31,7 @@ export const CREEP = {
   swings: 0.24, // seconds a lobe is off the ground...
   quickest: 0.115, // ...and the least
   share: 0.62, // of the time it will stand: no longer than this it is off the ground, unless that is less than the least
+  hurries: 2, // times as quick, at the most, those in the air come down when another has stood too long and has to wait for it: else it is drawn out behind the body as a flat strip
   rests: 0.09, // seconds it stands at the least, whatever the body does over it
   soon: 0.8, // of its stand: from there on it goes before it must, if one beside it will have to go too
   off: 0.4, // of all the lobes: no more are off the ground at once...
