@@ -22,7 +22,7 @@ import { baseOf } from '../../data/bossMoves';
 import { ARM_VOICE, SWING_MIX, type Striker } from '../../data/blowSounds';
 import { ATTACK_SOUNDS, soundOf, type AttackSound, type SoundPick } from '../../data/creatureSounds';
 import { SALTS } from '../../data/salts';
-import { SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
+import { fileOf, SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
 import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
 import type { Sound } from '../../data/sounds';
@@ -227,7 +227,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
       if (def.hit && player) { // (2026-12-28: the arm's own air, loudest as the blow lands, the older whoosh laid low beneath it; that one whole while the arm's has not loaded)
         const arm = ARM_VOICE[g.player.weapon as Striker];
         const heavy = a.move.startsWith('heavy') || def.hit.poise >= 30;
-        const own = sampler.buffer(`sfx/${SAMPLE_SETS[arm.swing].files[0]}`) !== null;
+        const own = sampler.buffer(fileOf(SAMPLE_SETS[arm.swing].files[0]!)) !== null;
         if (own && reached(Math.max(0, def.hit.window[0] - arm.lead), a.frame, prev)) play(arm.swing, heavy ? SWING_MIX.heavy : SWING_MIX.light, 0, SWING_MIX.pitch[heavy ? 1 : 0]);
         if (reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) play(heavy ? 'swingHeavy' : 'swingLight', own ? SWING_MIX.under : 1);
         continue;
