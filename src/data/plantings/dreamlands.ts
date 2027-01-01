@@ -78,6 +78,7 @@ export const DREAMLANDS: Planting = {
       tall: { share: 0.3, of: [{ ...BELLS, share: 0.55 }, { ...LILIES, share: 0.45 }] },
     },
   ],
+  marsh: 0.56,
   glades: {
     every: 52, share: 0.5, radius: [4.5, 8], slope: 0.3,
     floor: [stars(0.7), moss(0.3)],
