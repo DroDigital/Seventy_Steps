@@ -20,6 +20,7 @@ import { FAUNA } from '../data/tuning';
 import type { Nest } from '../world/haunts';
 import { surface } from '../world/terrain';
 import { wayClear } from '../world/wayClear';
+import { liveInCompany, scare, type Company } from './herdLife';
 
 export type Mode = 'rest' | 'move' | 'flee' | 'gone';
 
@@ -43,6 +44,13 @@ export interface Life extends V3 {
   pass?: number; // crossing the sky (a flock passing over): seconds it takes, and then it is gone for good
   homeless?: boolean; // what it sat on is broken (systems/breakables.ts): once gone it does not come back
   rng: Rng;
+  // Of one that lives in company (herdLife.ts):
+  company?: Company;
+  act?: string; // what it does as it stands: the clip it is asked for
+  heeds?: number; // when its own head goes up, somebody having been seen
+  turned?: number; // how far what stood in its way has turned it from the others'
+  looked?: number; // seconds to its next look ahead
+  splash?: boolean; // it has gone into the water, this moment
 }
 
 const GOLDEN = 0.6180339887;
@@ -91,7 +99,8 @@ function wayOff(l: Life, ux: number, uz: number): { x: number; z: number } | nul
 }
 
 /** Sends it off, away from `from`, if it minds such things and is not already going: true if it went. */
-export function startle(l: Life, from: V3): boolean {
+export function startle(l: Life, from: V3, time = l.company?.seen ?? 0): boolean {
+  if (l.company) return scare(l.company, from, time) && l.company.first === l;
   if (!l.def.startle || l.mode === 'flee' || l.mode === 'gone' || (l.nest.set?.minds === 'nothing' && !l.homeless)) return false;
   const d = Math.hypot(l.x - from.x, l.z - from.z) || 1;
   const away = { x: (l.x - from.x) / d, z: (l.z - from.z) / d };
@@ -224,6 +233,7 @@ function idle(l: Life, dt: number): void {
 /** One moment of its life; `me` where the investigator stands, `pace` how fast they go (m/s). True as it takes fright. */
 export function live(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
   l.t += dt;
+  if (l.company) return liveInCompany(l, l.company, dt, time, me, pace);
   const habit = l.def.habit;
   if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
   if (l.mode === 'gone') {

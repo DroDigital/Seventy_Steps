@@ -11,6 +11,7 @@ import { createRng, type Rng } from '../core/rng';
 import { CHUNK_CRITTERS, CRITTERS, FAUNA, type CritterId } from '../data/fauna';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
+import type { Herd } from './herds';
 import type { Prop } from './props';
 import { lanternModelFlame } from './lanternModels';
 import { worldLayout } from './placements';
@@ -26,6 +27,8 @@ export interface Nest extends V3 {
   /** Which way it faces as it sits (radians), and how the place it sits on slopes up ahead of it. */
   yaw?: number;
   slope?: number;
+  /** The company it is one of, and the ground they keep to (world/herds.ts). */
+  herd?: Herd;
   /** One that a scene or a room has where it is, and how it is there (world/sceneLives.ts, render/roomLives.ts). */
   set?: SetLife;
 }

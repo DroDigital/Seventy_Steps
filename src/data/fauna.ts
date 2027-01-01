@@ -11,11 +11,11 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
-/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off. */
-export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl';
+/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts). */
+export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd';
 
 export interface Critter {
   habit: Habit;
@@ -26,6 +26,12 @@ export interface Critter {
   cry?: VoiceId; // what it says as it goes (its own recording if it has one: data/creatureSets.ts, by its name)
   idle?: number; // seconds between its cries, on the average, as it goes about undisturbed near the investigator (2026-12-25; none: it cries only as it is sent off)
   glow?: boolean; // a light of its own (drawn as a glow, not a sprite)
+  // Of those that live in company (render/herdLife.ts):
+  watch?: number; // metres: the investigator this near brings their heads up (none: twice `startle`)
+  pace?: number; // m/s as it strolls from one place to the next
+  goes?: 'runs' | 'flies' | 'dives' | 'shuts'; // what it does in a fright (none: it runs)
+  flight?: number; // seconds it is in sight as it goes (or stays shut)
+  zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
 }
 
 export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
@@ -38,6 +44,9 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   moth: { habit: 'orbit', size: 0.34, speed: 2, reach: 0.6, startle: 0 },
   cat: { habit: 'prowl', size: 0.8, speed: 3, reach: 4, startle: 3.5, cry: 'meow', idle: 50 },
   firefly: { habit: 'drift', size: 0.1, speed: 0.5, reach: 4, startle: 0, glow: true },
+  // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
+  rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2] },
+  rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6 },
 };
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */

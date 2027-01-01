@@ -3,7 +3,8 @@ Makes a small life's model (docs/FAUNA_MODELS.md) from its Tripo sculpt: `python
 public/creatures/life/cat.s7m (its names: KINDS), in the creatures' own format (tools/creatures/s7m.py), at three levels of detail. The sculpt is `build/<id>.glb`, the
 very file sources.json records. Its surface is Tripo's, collapsed along the cuts of its own unwrap, and wears Tripo's picture as it came: made smaller,
 and its colours counted down to the 256 the format holds, neither baked nor painted. `--quick` keeps the levels last made and does the clips again.
-Run with -I: it reads a download.
+Run with -I: it reads a download. A body made in code (`Kind.made`: coded.py, docs/FAUNA_REALMS.md) goes the same way, from its own mesh and its own picture;
+`--clay out.png` draws that alone as it stands, and stops there; `--remake` makes it anew.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from PIL import Image  # noqa: E402
 
 KINDS = {  # the module that knows each: `kind(name)` gives a Kind
     'cat': 'cat_kind', 'rat': 'rat', 'crow_fly': 'fliers', 'gull_fly': 'fliers', 'whippoorwill_fly': 'fliers', 'bat': 'fliers', 'moth': 'fliers',
+    'rabbit': 'rabbit', 'rabbit_far': 'rabbit',
     'bat_hang': 'roost', 'crow_perch': 'perchers', 'gull_perch': 'perchers', 'whippoorwill_perch': 'perchers',
 }
 FIRST = 60000  # triangles its two million are brought down to first
@@ -45,9 +47,9 @@ START = time.time()
 class Kind:
     """What the baker asks of a body."""
     size: float  # times the sculpt's own (the Studio makes its longest side one metre) it is baked at: metres
-    placed: Callable  # its points (metres) carried to where they are in the game's axes, once it stands or flies as it should
+    placed: Callable | None  # its points (metres) carried to where they are in the game's axes, once it stands or flies as it should
     skeleton: Callable
-    weights: Callable  # (points, triangles, skeleton) -> each point's share of each bone
+    weights: Callable | None  # (points, triangles, skeleton) -> each point's share of each bone (none: a body made in code, whose clay knows)
     clips: Callable  # (skeleton) -> the clips, solved (small.solved, keykit.solve_clip)
     sheet: list  # moments to look at: (clip, frame, how the eye looks)
     limits: tuple  # triangles at each level of detail
@@ -59,6 +61,7 @@ class Kind:
     chains: list = field(default_factory=list)
     eyes: tuple | None = None  # (reach in metres, how far they are lit of themselves 0..1, (r, g, b) 0..1 -> whether it is an eye's): about the anchors `eyeL`, `eyeR`
     sculpt: str | None = None  # the sculpt it is made of, if not the one of its own name
+    made: Callable | None = None  # () -> a coded.Body, where it is made in code and not of a sculpt: it stands where it should, and its clay gives the weights
 
 
 def log(*said):
@@ -94,12 +97,30 @@ def whole(p, t, uv):
     return p[used], t.reshape(-1, 3), uv[keep]
 
 
-def levels(kind, name):
+def made(kind, name, anew=False):
+    """A body made in code, kept until its own file or the kit's is changed."""
+    import inspect
+    import pickle
+    kept = BUILD / f'{name}_coded.pkl'
+    own = max(Path(inspect.getfile(f)).stat().st_mtime for f in (kind.made, importlib.import_module('coded').Body))
+    if kept.exists() and not anew and kept.stat().st_mtime > own:
+        return pickle.loads(kept.read_bytes())
+    body = kind.made()
+    BUILD.mkdir(exist_ok=True)
+    kept.write_bytes(pickle.dumps(body))
+    return body
+
+
+def levels(kind, name, anew=False):
     """The levels of detail as the format has them, the weights carried onto each from one body they were laid on."""
     from scipy.spatial import cKDTree
-    sculpt = Sculpt(kind.sculpt or name, 1.0, BUILD)
-    p, t, uv = whole(*joined(sculpt.P * kind.size, sculpt.T, sculpt.UV))
-    p = kind.placed(p)
+    if kind.made:
+        sculpt = made(kind, name, anew)
+        p, t, uv = sculpt.P * kind.size, sculpt.T, sculpt.UV
+    else:
+        sculpt = Sculpt(kind.sculpt or name, 1.0, BUILD)
+        p, t, uv = whole(*joined(sculpt.P * kind.size, sculpt.T, sculpt.UV))
+    p = kind.placed(p) if kind.placed else p
     if kind.mended:
         p = kind.mended(p, t)
     if kind.grounded:
@@ -109,7 +130,7 @@ def levels(kind, name):
     log('collapsed to', len(t))
     sk = kind.skeleton()
     bp, bt, _ = mo.lighter(p, t, uv, SKIN)
-    w = kind.weights(bp, bt, sk)
+    w = (kind.weights or sculpt.weights)(bp, bt, sk)
     near = cKDTree(bp)
     log('weighed on', len(bt), 'triangles')
     out = []
@@ -175,12 +196,47 @@ def matter(lod, tex):
     return [round(float(v), 3) for v in (rgb * area[:, None]).sum(0) / area.sum() / 255]
 
 
+def drawn(p, tris, uv, tex, n, yaw, pitch, size, across=None, line=None, ground=None):
+    """A body from one side, as a picture: `across` metres wide, its y = 0 `line` of the way down, the ground under that darker if `ground`."""
+    across = across or 1.12 * float(np.ptp(p, axis=0).max())
+    line = (0.5 + float(p[:, 1].max() + p[:, 1].min()) / 2 / across) if line is None else line
+    h, w = tex.shape[:2]
+    cy, sy, cx, sx = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
+    x, z = p[:, 0] * cy - p[:, 2] * sy, p[:, 0] * sy + p[:, 2] * cy
+    y, d = p[:, 1] * cx - z * sx, p[:, 1] * sx + z * cx
+    im, deep = np.full((size, size, 3), 200, np.uint8), np.full((size, size), -1e9)
+    k = size / across
+    X, Y = x * k + size / 2, size * line - y * k
+    if ground:
+        im[int(size * line):] = 170
+    for c, tri in enumerate(tris):
+        tx, ty = X[tri], Y[tri]
+        x0, x1, y0, y1 = int(max(0, tx.min())), int(min(size - 1, tx.max() + 1)), int(max(0, ty.min())), int(min(size - 1, ty.max() + 1))
+        den = (ty[1] - ty[2]) * (tx[0] - tx[2]) + (tx[2] - tx[1]) * (ty[0] - ty[2])
+        if abs(den) < 1e-9 or x1 < x0 or y1 < y0:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        a = ((ty[1] - ty[2]) * (gx - tx[2]) + (tx[2] - tx[1]) * (gy - ty[2])) / den
+        b = ((ty[2] - ty[0]) * (gx - tx[2]) + (tx[0] - tx[2]) * (gy - ty[2])) / den
+        e = 1 - a - b
+        zz = a * d[tri[0]] + b * d[tri[1]] + e * d[tri[2]]
+        on = (a >= -0.001) & (b >= -0.001) & (e >= -0.001) & (zz > deep[gy, gx])
+        if not on.any():
+            continue
+        own = uv[tri] if len(uv) == len(p) else uv[c]  # (a place to a point, or to each corner)
+        u = a[on, None] * own[0] + b[on, None] * own[1] + e[on, None] * own[2]
+        nn = a[on, None] * n[tri[0]] + b[on, None] * n[tri[1]] + e[on, None] * n[tri[2]]
+        lit = 0.55 + 0.75 * np.clip(nn @ np.array([0.35 * cy + 0.5 * sy, 0.7, 0.5 * cy - 0.35 * sy]), 0, 1)
+        rgb = tex[np.clip(((1 - u[:, 1]) * h).astype(int), 0, h - 1), np.clip((u[:, 0] * w).astype(int), 0, w - 1)]
+        im[gy[on], gx[on]] = np.clip(rgb * lit[:, None], 0, 255)
+        deep[gy[on], gx[on]] = zz[on]
+    return Image.fromarray(im)
+
+
 def sheet(out, lod, tex, sk, solved, at, grounded):
     """Moments of its clips side by side, to look at: `at` [(clip, frame, how the eye looks (yaw, pitch))]."""
     from PIL import ImageDraw
-    from rig import qrot
     size, tiles = 420, []
-    h, w = tex.shape[:2]
     across = 1.18 * float(np.ptp(lod['pos'], axis=0).max()) * (1.0 if grounded else 0.88)
     hangs = float(lod['pos'][:, 1].max()) < 0.25 * across  # (nearly all of it is under where it holds on)
     line = 0.86 if grounded else 0.08 if hangs and float(lod['pos'][:, 1].min()) < -0.5 * across else 0.5  # how far down the picture its y = 0 is
@@ -193,37 +249,8 @@ def sheet(out, lod, tex, sk, solved, at, grounded):
             for i in range(len(sk.names)):
                 of = (lod['bi'][:, k] == i) & (lod['bw'][:, k] > 0)
                 if of.any():
-                    p[of] += lod['bw'][of, k][:, None] * (np.array([qrot(wq[i], v) for v in lod['pos'][of] - sk.head[i]]) + wp[i])
-        cy, sy, cx, sx = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
-        x, z = p[:, 0] * cy - p[:, 2] * sy, p[:, 0] * sy + p[:, 2] * cy
-        y, d = p[:, 1] * cx - z * sx, p[:, 1] * sx + z * cx
-        im, deep = np.full((size, size, 3), 200, np.uint8), np.full((size, size), -1e9)
-        k = size / across
-        X, Y = x * k + size / 2, size * line - y * k
-        n = mo.normals(p, lod['tris'])
-        if grounded:
-            im[int(size * line):] = 170
-        for tri in lod['tris']:
-            tx, ty = X[tri], Y[tri]
-            x0, x1, y0, y1 = int(max(0, tx.min())), int(min(size - 1, tx.max() + 1)), int(max(0, ty.min())), int(min(size - 1, ty.max() + 1))
-            den = (ty[1] - ty[2]) * (tx[0] - tx[2]) + (tx[2] - tx[1]) * (ty[0] - ty[2])
-            if abs(den) < 1e-9 or x1 < x0 or y1 < y0:
-                continue
-            gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
-            a = ((ty[1] - ty[2]) * (gx - tx[2]) + (tx[2] - tx[1]) * (gy - ty[2])) / den
-            b = ((ty[2] - ty[0]) * (gx - tx[2]) + (tx[0] - tx[2]) * (gy - ty[2])) / den
-            e = 1 - a - b
-            zz = a * d[tri[0]] + b * d[tri[1]] + e * d[tri[2]]
-            on = (a >= -0.001) & (b >= -0.001) & (e >= -0.001) & (zz > deep[gy, gx])
-            if not on.any():
-                continue
-            u = a[on, None] * lod['uv'][tri[0]] + b[on, None] * lod['uv'][tri[1]] + e[on, None] * lod['uv'][tri[2]]
-            nn = a[on, None] * n[tri[0]] + b[on, None] * n[tri[1]] + e[on, None] * n[tri[2]]
-            lit = 0.55 + 0.75 * np.clip(nn @ np.array([0.35 * cy + 0.5 * sy, 0.7, 0.5 * cy - 0.35 * sy]), 0, 1)
-            rgb = tex[np.clip(((1 - u[:, 1]) * h).astype(int), 0, h - 1), np.clip((u[:, 0] * w).astype(int), 0, w - 1)]
-            im[gy[on], gx[on]] = np.clip(rgb * lit[:, None], 0, 255)
-            deep[gy[on], gx[on]] = zz[on]
-        tile = Image.fromarray(im)
+                    p[of] += lod['bw'][of, k][:, None] * (turned_all(wq[i], lod['pos'][of] - sk.head[i]) + wp[i])
+        tile = drawn(p, lod['tris'], lod['uv'], tex, mo.normals(p, lod['tris']), yaw, pitch, size, across, line, grounded)
         ImageDraw.Draw(tile).text((6, 4), f'{name} {f}', fill=(20, 20, 60))
         tiles.append(tile)
     cols = 5
@@ -233,15 +260,26 @@ def sheet(out, lod, tex, sk, solved, at, grounded):
     whole_.save(out)
 
 
+def turned_all(q, v):
+    """Rows of points turned by one turn."""
+    from rig import qmat
+    return v @ np.asarray(qmat(q)).T
+
+
 def main(argv):
     name = argv[0]
     kind = importlib.import_module(KINDS[name]).kind(name)
-    source(kind.sculpt or name)
+    if '--clay' in argv:
+        import coded
+        coded.sheet(made(kind, name, True), argv[argv.index('--clay') + 1])
+        return log('clay')
+    if not kind.made:
+        source(kind.sculpt or name)
     cache = BUILD / f'{name}_levels.npy'
     if '--quick' in argv and cache.exists():
         lods, tex = np.load(cache, allow_pickle=True)
     else:
-        lods, tex = levels(kind, name)
+        lods, tex = levels(kind, name, '--remake' in argv)
         kept = np.empty(2, object)
         kept[:] = [lods, tex]
         np.save(cache, kept, allow_pickle=True)

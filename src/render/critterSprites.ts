@@ -5,7 +5,6 @@
  */
 
 import * as THREE from 'three';
-import type { CritterId } from '../data/fauna';
 import { gait, type Life } from './critterLife';
 import { SPRITE_FRAG, SPRITE_VERT } from './shaders/sprite';
 import { critterAtlas, critterCell, CRITTER_CELL } from './sprites/critters';
@@ -48,7 +47,8 @@ export function createCritterSprites(scene: THREE.Scene, fog: { value: number })
     },
     draw(l, time) {
       if (n >= CAPACITY) return;
-      const coats = atlas.coats[l.nest.critter as Exclude<CritterId, 'firefly'>];
+      const coats = atlas.coats[l.nest.critter];
+      if (!coats) return; // (those that came with a body of their own were never drawn flat)
       const coat = coats[l.nest.seed % coats.length];
       const { moving, fps } = gait(l);
       const frames = moving ? coat.move : coat.rest;

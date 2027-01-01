@@ -7,8 +7,11 @@
  * stands `--back` metres from it and does not frighten it, until picture `--fright` of the row, when a shot does: then the eye follows it. A bat or
  * a moth is followed all the way. Needs Playwright with a Chromium (`PLAYWRIGHT_MODULE`) and `npm run dev`.
  *
+ * One of a company of the ground (data/herds.ts: a rabbit, a deer) is the n-th company of its kind; `--game` looks at it as the one who plays does, over the
+ * investigator's shoulder, from `--back` metres off.
+ *
  *   node tools/life_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--phase 0.35] [--fov 40] [--frames 6] [--every 0.35] [--from 6.2] [--quick]
- *        [--away 2.2] [--back 4] [--round 0] [--fright 2] <subject> ...
+ *        [--away 2.2] [--back 4] [--round 0] [--fright 2] [--game] <subject> ...
  */
 
 import { mkdirSync } from 'node:fs';
@@ -113,11 +116,12 @@ async function low(subject) {
     const { regionRect, chunkOf } = await import('/src/world/worldMap.ts');
     const { teleport } = await import('/src/systems/checkpoints.ts');
     const { nestsOf } = await import('/src/world/haunts.ts');
+    const { herdsIn } = await import('/src/world/herds.ts');
     const { CRITTERS } = await import('/src/data/fauna.ts');
     CRITTERS[critter].startle = 0;
     const r = regionRect(REGIONS.find((q) => q.id === region));
     const nests = [];
-    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter));
+    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
     const spot = which.includes(',') ? { x: r.x0 + Number(which.split(',')[0]), z: r.z0 + Number(which.split(',')[1]) } : nests[Number(which)];
     if (!spot) return undefined;
     const a = ((spot.seed ?? 0) % 628) / 100 + (round * Math.PI) / 180;
@@ -131,9 +135,9 @@ async function low(subject) {
   if (!found) return console.log(`${subject}: no such one`);
   await settle(page, page0.settle);
   await blind(page, true);
-  const kept = await page.evaluate(async ({ away, fov }) => {
+  const kept = await page.evaluate(async ({ away, fov, game }) => {
     const { spot, critter, a } = window.__low;
-    const about = () => window.life.fauna.lives().filter((l) => l.nest.critter === critter && !l.pass && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < 6);
+    const about = () => window.life.fauna.lives().filter((l) => l.nest.critter === critter && !l.pass && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6));
     window.__now ??= performance.now() / 1000 + 1e5;
     if (!window.__held) { // the game's own frames move nothing on: a bat is where the row has brought it as the picture is drawn
       const own = window.life.update.bind(window.life);
@@ -146,7 +150,8 @@ async function low(subject) {
     if (!l) return undefined;
     Object.assign(window.__low, { l });
     window.__aim = () => {
-      const flies = !['perch', 'prowl', 'scurry'].includes(l.def.habit) || l.mode === 'flee';
+      if (game) return;
+      const flies = !['perch', 'prowl', 'scurry', 'herd'].includes(l.def.habit) || l.mode === 'flee';
       const lift = l.def.habit === 'orbit' ? 0.1 : 0.22;
       const at = [l.x, l.y + lift, l.z];
       const eye = flies && l.mode === 'flee' && window.__cam ? window.__cam.pos : [l.x + Math.sin(a + 0.35) * away, l.y + 0.5, l.z + Math.cos(a + 0.35) * away];
@@ -156,7 +161,7 @@ async function low(subject) {
     for (let i = 0; i < 45; i++) window.life.update(window.camera, (window.__now += 1 / 30), false, 1); // (and wholly there)
     window.__aim();
     return { x: l.x, y: l.y, z: l.z, mode: l.mode };
-  }, { away, fov });
+  }, { away, fov, game: args.includes('--game') });
   if (!kept) {
     await blind(page, false);
     return console.log(`${subject}: none is about`);

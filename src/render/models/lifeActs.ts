@@ -95,6 +95,11 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number 
     play.play(gait, 0.16);
     return strideRate(play, gait, pace, scale);
   }
+  if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
+    a.rested = false;
+    play.play(l.act, play.name === 'walk' || play.name === 'run' ? 0.3 : 0.45, l.act === 'alert' ? 0 : a.rng() * 600);
+    return 1;
+  }
   if (!a.rested) {
     const rests = l.nest.set?.pose ? [l.nest.set.pose] : l.high ? WILD_RESTS.high : WILD_RESTS.low;
     a.rest = [rests[Math.floor(a.rng() * rests.length)], 'sit', 'idle'].find((name) => play.has(name)) ?? 'idle';

@@ -180,14 +180,14 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const lookedAt = (l: Life, b: Body, me: V3, t: number, up: number): { yaw: number; pitch: number } | undefined => {
     const [dx, dz] = [me.x - l.x, me.z - l.z];
     const d = Math.hypot(dx, dz);
-    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3) return undefined;
-    if (l.nest.critter !== 'whippoorwill' && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
+    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert')) return undefined; // (one that feeds has its nose in the grass, till it hears them)
+    if (l.nest.critter !== 'whippoorwill' && !l.company && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
     return { yaw: wrap(Math.atan2(dx, dz) - b.yaw), pitch: Math.atan2(me.y + EYES - l.y - up, d) - b.slope };
   };
 
   const stand = (l: Life, b: Body, w: Worn, dt: number, t: number, me: V3): void => {
     const { pose, model } = w.kind.lent;
-    const bird = l.def.habit === 'perch';
+    const bird = l.def.habit === 'perch' || (l.def.goes === 'flies' && l.mode === 'flee'); // (one that walks, and takes wing in a fright)
     let up = 0;
     if (bird) up = perch(l, b, dt);
     else b.yaw = l.face;

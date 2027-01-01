@@ -11,21 +11,24 @@
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import type { CritterId } from '../data/fauna';
-import { FAUNA } from '../data/tuning';
+import { FAUNA, HERD_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
+import { herdsIn, type Herd } from '../world/herds';
 import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
 import { birth, live, passing, startle, type Life } from './critterLife';
+import { companyOf, scare, type Company } from './herdLife';
 import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
+import { hunterBy } from './hunters';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
@@ -65,7 +68,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   /** Whether it is about, near the investigator, and one that cries now and then of itself. */
   const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < FAUNA.idle ** 2;
   const disturb = (at: V3, reach: number): void => {
-    for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at)) heard(l);
+    for (const list of lives.values()) for (const l of list) if (!l.waiting && Math.hypot(l.x - at.x, l.z - at.z) < reach && startle(l, at, now)) heard(l);
   };
   g.events.on('Shot', ({ from }) => disturb(from, FAUNA.shot));
   g.events.on('Hit', ({ target, outcome }) => {
@@ -107,6 +110,16 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       Object.assign(life, { nest: to, x: to.x, y: to.y, z: to.z, high, face, seen: 0, waiting: false });
     }
   };
+  const companies = new Map<Herd, Company>(); // those living now
+  let sentry = 0;
+  /** Those of a piece of ground, feeding on it (world/herds.ts): none, if their bodies were not read. */
+  const ranging = (herd: Herd): Life[] => {
+    if (!lifeShown(herd.rule.critter)) return [];
+    const company = companyOf(herd);
+    companies.set(herd, company);
+    company.all.push(...herd.nests.map((n) => ({ ...birth(n), company, high: false })));
+    return [...company.all];
+  };
   const seconds = new WeakMap<Nest, Nest>();
   /** Another of the same kind at the same haunt, which finds a place of its own there. */
   const second = (n: Nest): Nest => seconds.get(n) ?? (seconds.set(n, { ...n, seed: n.seed + 7919 }), seconds.get(n)!);
@@ -118,12 +131,12 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
     const own = sceneLivesOf(cx, cz).filter((n) => lifeShown(n.critter)); // (as sprites are, a scene's are its own still shapes: render/propMeshes.ts)
     const twins = bases.slice(0, more).map(second);
-    return [...bases, ...twins, ...own].map((base) => {
+    return [...herdsIn(cx, cz).flatMap(ranging), ...[...bases, ...twins, ...own].map((base) => {
       const life = birth(seated.get(base) ?? base);
       if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, key: chunkKey(cx, cz) }); // unseen till it sits where it is drawn
       else if (base.on && !seated.get(base)) [life.waiting, life.seen] = [true, 0];
       return life;
-    });
+    })];
   };
 
   /** The chunks about the investigator's own: those that come into it are peopled, those left behind emptied. */
@@ -136,7 +149,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         if (!lives.has(key)) lives.set(key, lived(cx + dx, cz + dz));
       }
     }
-    for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key)) lives.delete(key);
+    for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key)) {
+      for (const l of lives.get(key)!) if (l.company) companies.delete(l.company.herd);
+      lives.delete(key);
+    }
     unseated = unseated.filter((u) => keep.has(u.key)); // a chunk left behind is not seated for nothing
   };
 
@@ -183,6 +199,13 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         }
       }
       seat(SEAT_MS);
+      if ((sentry += dt) > 0.4) { // what hunts sends them off before it is seen: they are worth watching
+        sentry = 0;
+        for (const c of companies.values()) {
+          const foe = hunterBy(g, c.herd, HERD_LIFE.foe + c.herd.rule.spread);
+          if (foe && scare(c, foe, time) && c.first) heard(c.first);
+        }
+      }
       if (dt > 0) for (const list of lives.values()) for (const l of list) if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
       if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
       const flying = lives.get(NaN)!;
