@@ -6,10 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GATE_FRAMES } from '../src/data/gateFrames';
 import { SCAN_KINDS, SCAN_SIZE } from '../src/data/groundScans';
 import { SHOT_FORMS } from '../src/data/shotForms';
-import { SKYLINES } from '../src/data/skylines';
-import { FALSE_CITY, farNumbers, farShape, keepFar } from '../src/render/farShapes';
 import { GATE_OPENING } from '../src/render/gateOpenings';
-import { lampFor } from '../src/render/horizonGlow';
 import { deal, makeAhead } from '../src/render/madeAhead';
 import type { Made, Task } from '../src/render/madeWorker';
 import { everyOpening, keepOpening, openingOf, outlineField } from '../src/render/portalOutline';
@@ -68,10 +65,9 @@ describe('what the thread makes', () => {
     expect(waves.waves).toEqual(wavesTile());
   }, 60_000);
 
-  it('and so are the far silhouettes and the openings of the gates', async () => {
-    const [far, openings] = await posted([{ far: true }, { openings: true }]);
-    if (!far || !('far' in far) || !openings || !('openings' in openings)) throw new Error('not in the order they were asked for');
-    expect(far.far).toEqual(farNumbers());
+  it('and so are the openings of the gates', async () => {
+    const [openings] = await posted([{ openings: true }]);
+    if (!openings || !('openings' in openings)) throw new Error('not what was asked for');
     expect(openings.openings).toEqual(everyOpening());
   }, 60_000);
 });
@@ -178,21 +174,7 @@ describe('what is kept of it', () => {
     setRelief(false);
   });
 
-  it('every far silhouette of every realm, and the false city, is drawn from what came; and an opening too', () => {
-    const [first, ...rest] = Object.entries(SKYLINES).flatMap(([region, list]) => list.map((def, i) => [region, def, lampFor(region, i)] as const)).concat([[FALSE_CITY.region, FALSE_CITY.def, undefined]]);
-    const own = farShape(...first!); // (wanted before anything came)
-    const numbers = farNumbers();
-    expect(numbers).toHaveLength(rest.length + 1);
-    numbers.forEach(keepFar);
-    expect(farShape(...first!)).toBe(own);
-    for (const [region, def, lamp] of rest) {
-      const { geometry, lampAt } = farShape(region, def, lamp);
-      const came = numbers.find((n) => n.attrs[0]!.array === geometry.getAttribute('position').array)!;
-      expect(came, `${region} ${def.kind}`).toBeDefined();
-      expect(lampAt).toEqual(came.lampAt);
-      expect(geometry.index!.array).toBe(came.index);
-      expect(lamp ? lampAt : null).toEqual(lampAt); // (none has a lamp that has none to its name)
-    }
+  it('an opening is what came, unless it was wanted first', () => {
     const [mine, theirs] = [openingOf('ivory'), outlineField(GATE_OPENING.goat)];
     for (const frame of GATE_FRAMES) keepOpening(frame, theirs);
     expect(openingOf('ivory')).toBe(mine);
@@ -247,7 +229,7 @@ describe('those who wait for it', () => {
     if ('surface' in task) return { surface: task.surface, painted: [] };
     if ('scan' in task) return { surface: task.scan, painted: [] };
     if ('body' in task) return { body: task.body, index: new Uint32Array(3), attrs: [] };
-    return 'far' in task ? { far: [] } : { openings: [] };
+    return { openings: [] };
   };
   const settle = async (): Promise<void> => {
     for (let i = 0; i < 6; i++) await Promise.resolve();

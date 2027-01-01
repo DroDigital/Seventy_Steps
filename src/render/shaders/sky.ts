@@ -22,6 +22,7 @@ import { HDR } from '../../data/fxTuning';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
 import { SKY_CURTAINS_GLSL } from './skyCurtains';
+import { FACE_GLSL } from './skyFace';
 import { SKY_GALAXY_GLSL } from './skyGalaxy';
 import { SKY_MOON_GLSL } from './skyMoon';
 import { OMEN_GLSL } from './skyOmen';
@@ -95,6 +96,7 @@ ${SKY_GALAXY_GLSL}
 ${SKY_CURTAINS_GLSL}
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
+${FACE_GLSL}
 ${WRONG_GLSL}
 
 #define STREAK_TAPS 24
@@ -159,6 +161,10 @@ void main() {
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, rise), 0.0, 1.0);
   vec4 weather = skyWeather(d, m, a, hours);
   vec4 own = skyCover(d, m, tone + hours * 0.7, mc, a) * (1.0 - 0.9 * ov);
+  vec4 face = uFaceIn > 0.001 ? faceLight(looked) * uFaceIn : vec4(0.0); // (shaders/skyFace.ts) it looks through a broken sky, and is not broken
+  float thinned = 1.0 - 0.8 * min(face.w, 1.0);
+  weather *= thinned;
+  own *= thinned;
   // Cloud transmittance is applied once, after all the celestial layers.
   float cloud = 1.0 - (1.0 - weather.a) * (1.0 - own.a);
 
@@ -169,7 +175,7 @@ void main() {
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
   float s = hash(cell);
-  float hush = 1.0 - 0.85 * fig.z * uOmen;
+  float hush = (1.0 - 0.85 * fig.z * uOmen) * (1.0 - 0.9 * min(1.0, face.z * 1.6));
   float deep = 0.4 + 0.25 * uWrong; // a failing mind's stars gutter out between their flickers, each at one to three times the quickening
   float twinkle = max(0.0, 1.0 - deep + deep * sin(uTime * (1.3 + 2.5 * hash(cell + 7.7)) + uFlicker * floor(1.0 + 3.0 * hash(cell + 5.3)) + s * 60.0));
   float gone = step(1.0 - ${F(WRONG_STARS.tinted)} * uWrong, hash(cell + 9.3)); // more of them are the wrong colours the further the mind has sunk...
@@ -178,6 +184,8 @@ void main() {
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
+
+  col += (vec3(0.74, 0.84, 0.78) * face.x * 0.72 + mix(uHorizon, uZenith, 0.3) * face.y * 0.8) * lift * (1.0 - ov);
 
   float clear = lift * smoothstep(0.0, 0.2, h) * (1.0 - ov);
   float washed = 1.0 - 0.8 * exp(-a * 2.5) * step(0.001, uMoon); // the moon washes out what is faint near itself

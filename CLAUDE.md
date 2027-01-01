@@ -82,6 +82,7 @@ where a line about how to work stands in the way of a better result, do the bett
 |---|---|---|
 | Light, weather, water | ATMOSPHERE, WATER, RAIN | `ground_shots`, `water_shots`, `rain_shots` |
 | The skies, and what lives in the land and is never fought | SKIES; FAUNA_MODELS, FAUNA_REALMS (animals) | `sky_studio`, `wonder_shots`, `life_shots` |
+| The horizon, what is seen on the sea and in it | HORIZON | `horizon_shots`, `far_studio` |
 | Ground, what grows | GROUNDS (the open land), SURFACE_DETAIL and SURFACE_MAPS (walls, floors), FLORA | `ground_studio`, `plant_studio`, `plant_shots`, `flora_shots` |
 | Dungeons, boss halls | LEVEL_DESIGN, DUNGEON_MODELS | `room_shots`, `shell_shots`; `dungeon_map` prints the plan |
 | The open bosses' arenas | BOSS_PLACES, GATES | `boss_shots` (`--info` counts draws and triangles) |
