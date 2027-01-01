@@ -23,6 +23,7 @@ import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
 import { surface } from '../../src/world/terrain';
 import { createWonders } from '../../src/render/wonders';
+import { loadSculpts } from '../../src/render/wonders/sculpts';
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
@@ -37,6 +38,7 @@ const nightFx = createNightFx(g, sky.mesh, pipeline.post);
 const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
+if (!new URLSearchParams(location.search).has('coded')) await loadSculpts();
 const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true });
 let ground: THREE.Mesh | null = null;
 let clock = 0;
@@ -183,6 +185,7 @@ function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms
     ground.position.set(it.x, g.world!.ground(it.x, it.z), it.z);
     scene.add(ground);
   }
+  wonders.call(w.name); // (one that comes but now and then comes now)
   run(w.run);
   const out: { png: string; mean: number; ms: number }[] = [];
   for (let f = 0; f < w.frames; f++) {
