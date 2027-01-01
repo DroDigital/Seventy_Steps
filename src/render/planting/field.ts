@@ -80,7 +80,18 @@ export function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
 }
 
 /** A plant's points as the builders lay them, for the program that is asked for ahead (render/kindsAhead.ts). */
+/** What of a square's points throws the moon's shadow: the same points, by the numbers that shadow's shader reads. */
+function thrownOf(geo: THREE.BufferGeometry, casts: Cut['casts']): THREE.BufferGeometry {
+  const thrown = new THREE.BufferGeometry();
+  for (const name of ['position', 'aSway', 'aRoot', 'uv', 'normal', 'aWind'] as const) thrown.setAttribute(name, geo.attributes[name]!);
+  thrown.setIndex(new THREE.BufferAttribute(casts, 1));
+  thrown.boundingSphere = geo.boundingSphere;
+  return thrown;
+}
+
 export const plantPoints = (): THREE.BufferGeometry => geometryOf({ place: new Int16Array(12), root: new Int16Array(12), uv: new Uint16Array(6), normal: new Int8Array(12), tint: new Uint8Array(12), wind: new Uint8Array(12), index: new Uint16Array(3), casts: new Uint16Array(3), count: 3, plants: 1, low: 0, high: 1 }, 1);
+/** And three that lie as its shadow's do. */
+export const plantShadowPoints = (): THREE.BufferGeometry => thrownOf(plantPoints(), new Uint16Array(3));
 
 export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'set'>): PlantField {
   const group = new THREE.Group();
@@ -147,11 +158,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
     s.plants = cut.plants;
     s.mesh = place(new THREE.Mesh(geo, plantMaterial(planting.region, s.level)));
     if (s.level < 2 && cut.casts.length) {
-      const thrown = new THREE.BufferGeometry();
-      for (const name of ['position', 'aSway', 'aRoot', 'uv', 'normal', 'aWind'] as const) thrown.setAttribute(name, geo.attributes[name]!);
-      thrown.setIndex(new THREE.BufferAttribute(cut.casts, 1));
-      thrown.boundingSphere = geo.boundingSphere;
-      s.shade = place(new THREE.Mesh(thrown, plantDepth(planting.region, s.level)));
+      s.shade = place(new THREE.Mesh(thrownOf(geo, cut.casts), plantDepth(planting.region, s.level)));
       s.shade.layers.set(PLANT_CASTER);
     }
     show(s);

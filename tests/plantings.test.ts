@@ -145,3 +145,21 @@ describe.each(realms)('how %s is planted', (id) => {
     }
   }, 120_000);
 });
+
+describe('a trunk that shines by a road', () => {
+  it('is seen from it: nothing stands before it higher than its lowest lights', () => {
+    const logs = [...regionPlan(regionOf('vermont')).props.values()].flat().filter(byRoad);
+    expect(logs.length).toBeGreaterThan(5);
+    for (const p of logs.slice(0, 3)) {
+      const [cx, cz] = [chunkOf(p.x), chunkOf(p.z)];
+      const plan = planOf(cx, cz)!;
+      const before = grown(plan, 0, cx * WORLD.chunk, cz * WORLD.chunk, WORLD.chunk).filter((g) => {
+        const [dx, dz] = [g.x - p.x, g.z - p.z];
+        const out = dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw);
+        return out > 0.4 && out < 6 && Math.abs(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) < 1;
+      });
+      expect(before.length).toBeGreaterThan(5); // (grown over, and not bare)
+      expect(Math.max(...before.map((g) => g.tall))).toBeLessThan(0.45);
+    }
+  });
+});

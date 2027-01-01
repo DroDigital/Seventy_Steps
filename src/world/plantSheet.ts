@@ -8,6 +8,7 @@ import { valueNoise } from '../core/noise';
 import { WORLD } from '../data/tuning';
 import { liked, measures, PLANTED, PLANTINGS, type Planting } from '../data/plantings';
 import { chunkContent } from './chunks';
+import { byRoad } from './deadwood';
 import { dungeonContactsNear } from './dungeonContacts';
 import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
@@ -312,6 +313,15 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
         if (BUILT.has(p.kind)) byWall(c);
       }
       if (LOW_THINGS.has(p.kind) || (p.kind === 'set' && p.h < 1.6)) opening({ x: p.x, z: p.z, r: 0.9 + Math.min(1.5, Math.max(p.w, p.d)), tall: 0.28, past: 0.55 });
+      if (p.kind === 'stump' || p.kind === 'log') opening({ x: p.x, z: p.z, r: R.wood.radius + Math.max(p.w, p.d) / 2, tall: R.wood.tall, past: R.wood.past });
+      if (byRoad(p)) { // its face to the road, and what grows between the two lower than the lights on it
+        const [s, c, t] = [Math.sin(p.yaw), Math.cos(p.yaw), R.trunk];
+        about(p.x, p.z, p.x, p.z, t.deep + 2, (k, x, z) => {
+          const [dx, dz] = [x - p.x, z - p.z];
+          const [side, out] = [Math.abs(dx * c - dz * s), dx * s + dz * c];
+          if (out > -0.3 && out < t.deep) cap(k, t.tall + t.past * Math.max(0, side - t.half - t.wider * out));
+        });
+      }
       if (p.kind === 'house') { // its door is come to by a bare strip, and its windows look out over what grows under them
         const [s, c, deep] = [Math.sin(p.yaw), Math.cos(p.yaw), houseHalf(p)[1]];
         about(p.x, p.z, p.x, p.z, p.w + p.d + R.door.deep, (k, x, z) => {

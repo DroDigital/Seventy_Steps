@@ -26,7 +26,7 @@ import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
 import { FAMILIES } from './planting/family';
-import { plantPoints } from './planting/field';
+import { plantPoints, plantShadowPoints } from './planting/field';
 import { PLANT_CASTER, plantDepth, plantMaterial } from './planting/material';
 import type { Ask, Drawn, Into } from './programsAhead';
 import { standMaterial } from './planting/stands';
@@ -190,7 +190,7 @@ export function* kindsAhead(): Generator<Ask> {
   const planted = Object.keys(FAMILIES)[0];
   if (planted) {
     yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantMaterial(planted, 0), into: SEEN };
-    yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
+    yield { like: new THREE.Mesh(plantShadowPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
   }
   // The creatures' and the critters' pictures; the strips and sheets of matter that blows throw off, what flies and what is spilt; and the light in the air.
   const loose = new THREE.Scene();
