@@ -438,7 +438,7 @@ index 3726aaf99..128ef9fc2 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..590f5ed34 100644
+index 7d31a77c9..de38052e6 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -446,7 +446,7 @@ index 7d31a77c9..590f5ed34 100644
    under: [0.1, 0.35] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
    deep: [0.03, 0.1] as const, // ...and metres, at the least: a rat's paw a centimetre deep does not come up out of the ground
 +  falls: 0.08, // of the leg: how high the hip of one that falls dead is, for its foot to be out of the ground altogether...
-+  drowns: [0.3, 0.6] as const, // ...but for one its clip has so deep in it, of the leg: it goes down into it, feet first
++  drowns: [0.4, 0.7] as const, // ...but for one its clip has so deep in it, of the leg: it goes down into it, feet first
    loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
    air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
    longest: 0.6, // and the longest it ever takes
