@@ -10,7 +10,7 @@ import { bow, hex, layOut, lit, mixed, pointed, tapered, type Brush, type Pen, t
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, cross, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
-import { between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
+import { among, between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
 
 const EVER: Tones = [hex('#1f2822'), hex('#48574a'), hex('#9ca78d')]; // what the frost does not touch
 const STRAW: Tones = [hex('#604e35'), hex('#a1875f'), hex('#cdb286')];
@@ -26,7 +26,7 @@ const [WOOD, BARK] = [hex('#6b5b4b'), hex('#332b26')];
 
 const SIZES = {
   hayA: [256, 256], hayB: [256, 256], copper: [256, 256], tussock: [256, 256],
-  moss: [128, 128], mossside: [128, 128], clubmoss: [128, 128], whorl: [128, 128], whorlmat: [256, 256], litter: [256, 256], litterside: [256, 128],
+  moss: [128, 128], mossside: [128, 128], clubmoss: [128, 128], whorl: [128, 128], barewhorl: [128, 128], winewhorl: [128, 128], whorlmat: [256, 256], litter: [256, 256], litterside: [256, 128],
   hayfrond: [256, 512], fernbank: [256, 256], evergreen: [128, 512], royal: [256, 512], pinna: [128, 256],
   round: [128, 128], hobbleside: [256, 256], spray: [256, 256], hemlock: [256, 512], papery: [256, 256], beech: [256, 512],
   white: [64, 256], goldtwig: [256, 256], birch: [256, 512], awls: [128, 256], juniperside: [256, 128],
@@ -230,14 +230,21 @@ function paint(b: Brush): void {
       p.stroke(line, (t) => 2.9 * (1 - t) ** 0.5 + 0.4, plain(back < 0.3 ? EVER : STRAW, 0.64 + 0.46 * back, 0, between(r, 0.7, 1)));
     }
   }
-  { // moss from above: it grows a step a year, each over the last, and the newest step is pale
+  { // moss from above: pillows pressed against each other, pale on their crowns and black in the seams, where the old steps are
     const p = b.pen('moss');
-    for (let k = 0; k < 300; k++) {
-      const [a, d] = [r() * Math.PI * 2, Math.sqrt(1 - k / 300) * 56];
-      const c: Point = [64 + Math.sin(a) * d, 64 + Math.cos(a) * d];
-      const m = between(r, 0.72, 1.08);
-      const way = a + (r() - 0.5) * 1.4;
-      for (const e of [-0.7, 0, 0.7]) p.petal(c, way + e, between(r, 7, 13) * (e ? 0.8 : 1), 2.6, plain(EVER, m, 0.22, 0.95));
+    const pillows = Array.from({ length: 11 }, (_, k) => {
+      const [a, d] = [k * 2.399 + r() * 0.5, Math.sqrt((k + 0.4) / 11) * 44];
+      return { x: 64 + Math.sin(a) * d, y: 64 + Math.cos(a) * d, size: between(r, 13, 21) * (1 - 0.1 * (d / 44)), k: between(r, 0.84, 1.06) };
+    });
+    for (let k = 0; k < 130; k++) { // (the seams)
+      const [a, d] = [r() * Math.PI * 2, Math.sqrt(r()) * 56];
+      p.petal([64 + Math.sin(a) * d, 64 + Math.cos(a) * d], a + (r() - 0.5) * 2, between(r, 7, 12), 2.8, plain(EVER, between(r, 0.6, 0.8), 0.05, 0.42));
+    }
+    for (const q of pillows) for (let k = 0; k < 34; k++) {
+      const [a, d] = [r() * Math.PI * 2, Math.sqrt(1 - k / 34)];
+      const crown = (1 - d * d) * (0.86 + 0.14 * Math.cos(a - 0.7)); // (a little lighter to one side)
+      const c: Point = [q.x + Math.sin(a) * d * q.size, q.y + Math.cos(a) * d * q.size];
+      for (const e of [-0.7, 0, 0.7]) p.petal(c, a + e + (r() - 0.5) * 0.9, between(r, 5, 9) * (e ? 0.8 : 1), 2.1, plain(EVER, q.k * (0.72 + 0.34 * crown) * between(r, 0.9, 1.08), 0.14 + 0.2 * crown, 0.46 + 0.42 * crown));
     }
   }
   {
@@ -267,13 +274,13 @@ function paint(b: Brush): void {
       for (const s of [-1, 1]) p.stroke(bow([x, high - 20], [x + s * 4, high + between(r, 0, 10)], 0.05, 4), () => 1.7, (t) => lit(STRAW[2], 0.84 + 0.16 * t));
     }
   }
-  const whorled = (p: Pen, c: Point, size: number, k: number, berries: boolean): void => {
+  const whorled = (p: Pen, c: Point, size: number, k: number, berries: boolean, frost: number): void => {
     const turn = r() * 2;
-    const gone = r() < 0.66 ? 0.92 : 0.16; // (the frost takes a plant, not a leaf of each)
+    const gone = r() < frost ? 0.94 : 0.05; // (the frost takes a plant, not a leaf of each)
     for (let q = 0; q < 6; q++) {
       const a = turn + ((q + (r() - 0.5) * 0.2) / 6) * Math.PI * 2;
       const of = r() < gone ? WINE : EVER;
-      p.petal(c, a, size * between(r, 0.84, 1.05), size * 0.31, leaf(of, k * between(r, 0.74, 1.02), 0.1, 0.76, 3), (r() - 0.5) * 0.12, 0.45, 0.25);
+      p.petal(c, a, size * between(r, 0.84, 1.05), size * 0.31, leaf(of, k * between(r, 0.74, 1.02), 0.1, of === WINE ? 0.56 : 0.7, 3), (r() - 0.5) * 0.12, 0.45, 0.25);
     }
     if (berries) for (let q = 0; q < 6; q++) {
       const a = q * 2.4;
@@ -281,12 +288,16 @@ function paint(b: Brush): void {
       p.disc([c[0] + Math.sin(a) * d, c[1] + Math.cos(a) * d], size * 0.085, (out, t) => lit(mixed(CORAL, HIP, out * 1.1), 1.05 - 0.25 * out + 0.25 * Math.max(0, Math.cos(t - 0.6) - 0.6)));
     }
   };
-  whorled(b.pen('whorl'), [64, 64], 59, 1, true);
+  whorled(b.pen('whorl'), [64, 64], 59, 0.96, true, 0);
+  whorled(b.pen('barewhorl'), [64, 64], 59, 0.9, false, 0);
+  whorled(b.pen('winewhorl'), [64, 64], 59, 0.94, false, 1);
   {
     const p = b.pen('whorlmat');
     for (let k = 0; k < 46; k++) {
       const [a, d] = [k * 2.399, Math.sqrt((46 - k - 0.5) / 46) * 98];
-      whorled(p, [128 + Math.sin(a) * d + (r() - 0.5) * 9, 128 + Math.cos(a) * d + (r() - 0.5) * 9], between(r, 18, 29), between(r, 0.74, 1.04), r() < 0.4);
+      const at: Point = [128 + Math.sin(a) * d + (r() - 0.5) * 9, 128 + Math.cos(a) * d + (r() - 0.5) * 9];
+      const caught = at[0] * 0.8 + at[1] * 0.6 > 196; // (the frost has come to it from one side)
+      whorled(p, at, between(r, 18, 29), between(r, 0.72, 1), !caught && r() < 0.24, caught ? 0.86 : 0.06);
     }
   }
   {
@@ -304,7 +315,7 @@ function paint(b: Brush): void {
       fallen(p, r, [x, top * (1 - k / 80) * between(r, 0.2, 1) + 6], between(r, 15, 26), 0.7 + 0.38 * (k / 74), between(r, 0.28, 0.7));
     }
   }
-  lace(b.pen('hayfrond'), r, STRAW, 1);
+  lace(b.pen('hayfrond'), r, STRAW, 0.88);
   { // a bed of it from beside: its fronds lie level, one shelf behind another
     const p = b.pen('fernbank');
     for (let k = 0; k < 22; k++) {
@@ -650,6 +661,9 @@ const clubmoss: Form = {
   },
 };
 
+/** In leaf with its berries, in leaf without, and after the frost. */
+const WHORLS = ['whorl', 'barewhorl', 'barewhorl', 'barewhorl', 'winewhorl', 'winewhorl'] as const;
+
 const bunchberry: Form = {
   variants: [3, 2, 2], uneven: 0.1,
   make(b, level, r) {
@@ -662,7 +676,7 @@ const bunchberry: Form = {
     for (let k = 0; k < 6; k++) {
       const a = k * 2.4 + r() * 0.5;
       const at = plus(v(0, between(r, 0.5, 1), 0), bearing(a), k === 0 ? 0 : between(r, 0.8, 1.9));
-      b.face(at, plus(UP, bearing(a), between(r, 0, 0.42)), between(r, 0.72, 1.06), 'whorl', { light: [0.9, 1.02], flex: 0.5 }, r() * 3);
+      b.face(at, plus(UP, bearing(a), between(r, 0, 0.42)), between(r, 0.72, 1.06), among(r, WHORLS), { light: [0.9, 1.02], flex: 0.5 }, r() * 3);
     }
   },
 };
