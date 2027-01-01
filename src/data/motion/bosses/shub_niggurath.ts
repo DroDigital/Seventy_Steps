@@ -78,6 +78,12 @@ const turnsOver = (much: number, more: More = {}): readonly MotionStroke[] => [
   { side: 'own', ...within(more, 0.08), bones: /^womb$/, turn: [-6, 0, 12], beats: 1.5 },
 ];
 
+/** And what is above them is stirred by it: one lump of her is pushed out as the next sinks in, to and fro. */
+const churns = (much: number, beats: number, more: More = {}): readonly MotionStroke[] => [
+  { side: 'own', ...more, bones: /^lobe(1|4|7|8|11)$/, turn: [0, 6, 7], size: [much, 0.6 * much, much], beats },
+  { side: 'own', ...more, bones: /^lobe(0|2|3|5|6|9|10)$/, turn: [0, -6, -7], size: [-much, -0.6 * much, -much], beats },
+];
+
 export const MOTION: Motion = {
   ...MASS,
   lies: /^rope\d/,
@@ -124,7 +130,7 @@ export const MOTION: Motion = {
       { from: 68, to: 91, does: [...leans(-4, 0, 4, { hold: 0.1 }), { bones: /^(belly|womb)$/, turn: [0, 0, 10], side: 'own', beats: 1.5 }] },
     ],
     summon: [
-      { from: 0, to: 32, does: [...bleats(2, 24, { to: 0.8 }, 3), ...bleats(7, 24, { from: 0.15 }, 3), ...splays(10)] },
+      { from: 0, to: 32, does: [...bleats(2, 24, { to: 0.8 }, 3), ...bleats(7, 24, { from: 0.15 }, 3), ...splays(14), ...leans(-7, 0, 0, { hold: 0.3 }), ...boils(0.18), { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.03, 0], side: 'own', hold: 0.3, from: 0.2 }] },
       { from: 50, to: 73, does: [...bleats(1, 24, {}, 3), ...leans(0, -5, -6, { hold: 0.1 }), { bones: /^lobe/, turn: [0, 0, 0], size: [0.08, 0.08, 0.08], side: 'own', beats: 2 }] },
     ],
     shub_musk: [
@@ -144,14 +150,15 @@ export const MOTION: Motion = {
       { from: 65, to: 88, does: [...bleats(7, 22, { to: 0.7 }, 3), ...bleats(2, 22, { from: 0.25 }, 3), ...leans(4, 0, -5, { hold: 0.1 })] }, // (some of them have not done when the others have)
     ],
     shub_young: [
-      { from: 2, to: 60, does: [...turnsOver(1), { bones: /^low$/, turn: [0, 0, 4], move: [0.012, -0.014, 0], side: 'own', beats: 3 }, { bones: /^lobe/, turn: [0, 0, 6], side: 'own', beats: 3, from: 0.05 }, ...gapes(1, 22, { from: 0.4 })] }, // one after another they go down through her
+      { from: 2, to: 60, does: [...turnsOver(1), { bones: /^low$/, turn: [0, 0, 4], move: [0.012, -0.014, 0], side: 'own', beats: 3 }, ...churns(0.16, 2), ...gapes(1, 22, { from: 0.4 })] }, // one after another they go down through her
       { from: 78, to: 114, does: [...leans(-5, 0, 6, { hold: 0.1 }), ...splays(9, { beats: 1.5 }), ...bleats(2, 22, {}, 4)] },
     ],
+    shub_womb: [{ from: 0, to: 27, does: [...churns(0.14, 1), ...splays(-14, { hold: 0.2 }), ...gapes(1, 24, { from: 0.2, hold: 0.2 })] }], // (what hangs from her is drawn in under her before anything else is)
     shub_womb_burst: [
       { from: 0, to: 29, does: [...turnsOver(0.9), { bones: /^lobe/, turn: [0, 0, 0], size: [-0.12, -0.05, -0.12], side: 'own', hold: 0.2 }] }, // it all goes down into the womb of her
       { from: 53, to: 88, does: [...boils(0.18), ...leans(-5, 0, 6, { hold: 0.1 }), { bones: /^(belly|womb)$/, turn: [8, 0, 10], side: 'own', beats: 1.5 }] },
     ],
-    stagger: [{ from: 0, to: 34, does: [...leans(-9, 0, 12, { beats: 1 }), streams(0, 0, 5, { beats: 1 }), ...[1, 2, 7].flatMap((k) => gapes(k, 24, { from: 0.05, to: 0.8 })), ...splays(12, { beats: 1.5 })] }],
+    stagger: [{ from: 0, to: 34, does: [...leans(-6, 0, 9, { hold: 0.25 }), streams(0, 0, -4, { hold: 0.2 }), ...[1, 2, 7].flatMap((k) => gapes(k, 24, { from: 0.05, to: 0.8 })), ...splays(12)] }],
     speak: [{ from: 0, to: 120, does: [ // the words come out of one mouth and then another, and all of her is the chest of it
       { bones: /^top$/, turn: [-4, 3, 4], side: 'own', beats: 2 },
       { bones: /^mid$/, turn: [-3, 2, 3], side: 'own', beats: 2, from: 0.06 },
@@ -169,7 +176,7 @@ export const MOTION: Motion = {
       { from: 0, to: 62, does: [ // all of them cry out, and one after another they stop
         ...bleats(1, 26, { to: 0.5 }, 4), ...bleats(6, 26, { to: 0.6 }, 5), ...bleats(2, 26, { to: 0.72 }, 6), ...bleats(4, 26, { to: 0.8 }, 6), ...bleats(7, 26, { to: 0.98 }, 8), ...leans(-7, 0, 6, { hold: 0.2 }), ...boils(0.2),
       ] },
-      { from: 62, to: 134, does: [...turnsOver(1.1, { beats: 3 }), { bones: /^low$/, turn: [0, 2, 4], move: [0.014, 0, 0], side: 'own', beats: 3 }, { bones: /^lobe/, turn: [0, 6, 7], size: [0.1, 0.06, 0.1], side: 'own', beats: 3, from: 0.06 }, ...splays(8, { beats: 3 })] }, // and in the quiet the thousand turn over all at once
+      { from: 62, to: 134, does: [...turnsOver(1.1, { beats: 3 }), { bones: /^low$/, turn: [0, 2, 4], move: [0.014, 0, 0], side: 'own', beats: 3 }, ...churns(0.2, 3), ...splays(8, { beats: 3 })] }, // and in the quiet the thousand turn over all at once
       { from: 134, to: 155, does: [{ bones: /^lobe/, turn: [0, 0, 0], size: [0.12, -0.1, 0.12], side: 'own', beats: 1 }, ...splays(14, { hold: 0.1 })] },
     ],
     death: [
@@ -187,10 +194,10 @@ export const MOTION: Motion = {
     poses: {
       // The breath is drawn in from the ground up; it goes out by all her mouths, and she sinks as it goes.
       cry: [
-        { at: 0.75, up: 0.02, lean: -7, swell: 0.1 },
-        { at: 1, up: 0.02, lean: -5, swell: 0.1, shake: 0.6 },
+        { at: 0.75, up: 0.02, lean: -7, swell: 0.15 },
+        { at: 1, up: 0.02, lean: -5, swell: 0.15, shake: 0.6 },
         { at: 1.3, up: -0.02, lean: 6, tilt: 3, swell: 0, shake: 1.8 },
-        { at: 2, up: -0.045, lean: 8, tilt: -3, swell: -0.06, shake: 1.6 },
+        { at: 2, up: -0.045, lean: 8, tilt: -3, swell: -0.09, shake: 1.6 },
         { at: 2.4, up: -0.03, lean: 3, swell: -0.02 },
       ],
     },
@@ -200,7 +207,7 @@ export const MOTION: Motion = {
       shub_musk: [{ at: 0.9, up: 0.02, lean: -6, swell: 0.14 }, { at: 1, up: 0.02, lean: -5, swell: 0.13, shake: 0.6 }, { at: 2.2, up: -0.03, lean: 4, tilt: 4, swell: -0.07 }, { at: 2.6, up: -0.02, lean: 2, tilt: 0, swell: -0.04 }], // squeezed out of her as out of a bladder
       shub_roots: [{ at: 0.5, up: 0.012, lean: -4, swell: 0.05 }, { at: 0.9, up: -0.04, lean: 3, swell: 0, shake: 1 }, { at: 1, up: -0.055, lean: 4, swell: -0.03, shake: 2 }, { at: 2.3, up: -0.035, lean: 2, shake: 0.6 }, { at: 2.7, up: -0.01, swell: 0.03 }],
       shub_young: [{ at: 0.3, up: 0.01, swell: 0.05 }, { at: 0.8, up: -0.03, tilt: 4, swell: 0.02, shake: 1 }, { at: 1, up: -0.045, tilt: -3, swell: -0.03, shake: 1.6 }, { at: 2.3, up: 0.012, tilt: 2, swell: -0.03 }], // (four, and four times she gives)
-      shub_womb: [{ at: 0.7, up: 0.015, lean: -4, swell: 0.07 }, { at: 1, up: 0.02, lean: -5, turn: 5, swell: 0.1, shake: 0.5 }, { at: 1.35, up: -0.03, lean: 3, turn: -6, tilt: 3, swell: 0, shake: 0.8 }, { at: 1.7, up: 0.015, lean: -4, turn: 5, tilt: -3, swell: 0.1, shake: 0.6 }, { at: 2, up: -0.025, lean: 3, turn: -4, tilt: 0, swell: 0.02, shake: 1 }], // she draws, and draws again: the breath of the wood goes in
+      shub_womb: [{ at: 0.7, up: 0.02, lean: -6, swell: 0.1 }, { at: 1, up: 0.03, lean: -8, turn: 7, tilt: 3, swell: 0.2, shake: 0.5 }, { at: 1.35, up: -0.04, lean: 4, turn: -8, tilt: -5, swell: -0.06, shake: 0.8 }, { at: 1.7, up: 0.025, lean: -7, turn: 7, tilt: 4, swell: 0.18, shake: 0.6 }, { at: 2, up: -0.03, lean: 4, turn: -5, tilt: 0, swell: 0, shake: 1 }], // she draws, and draws again: the breath of the wood goes in
     },
   },
   hurt: { // a cloud has nothing to hurt: it opens about the blade and boils up from there. But under it is a goat's leg, and in it is a mother

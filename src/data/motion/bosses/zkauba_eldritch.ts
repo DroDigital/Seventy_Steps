@@ -194,20 +194,20 @@ export const MOTION: Motion = {
       { // it is brought up before his face and smelt over, back and front
         at: /^clawL$/, over: 1.9,
         does: [
-          { bones: UPPER, turn: [-26, 0, -6], from: 0.14, to: 0.94, hold: 0.6 },
-          { bones: UPPER_FORE, turn: [-52, -18, 0], from: 0.14, to: 0.96, hold: 0.6 },
+          { bones: UPPER, turn: [-17, 0, -6], from: 0.14, to: 0.94, hold: 0.6 },
+          { bones: UPPER_FORE, turn: [-38, -18, 0], from: 0.14, to: 0.96, hold: 0.6 },
           { bones: UPPER_CLAW, turn: [0, 50, 0], beats: 1.5, from: 0.34, to: 0.9 },
-          { bones: HEAD, turn: [9, 11, 6], from: 0.16, to: 0.9, hold: 0.6 },
+          { bones: HEAD, turn: [7, 13, 7], from: 0.16, to: 0.9, hold: 0.6 },
           own(SNOUT, [-9, 0, 0], { beats: 3, from: 0.3, to: 0.88, late: 0.02 }),
         ],
       },
       { // that one has the key in it: it is held up to his eye, and he makes sure of it
         at: /^clawR$/, over: 1.9,
         does: [
-          own(/^armR$/, [-20, 0, 6], { from: 0.12, to: 0.94, hold: 0.62 }),
-          own(/^foreR$/, [-30, 8, 0], { from: 0.12, to: 0.96, hold: 0.62 }),
+          own(/^armR$/, [-13, 0, 6], { from: 0.12, to: 0.94, hold: 0.62 }),
+          own(/^foreR$/, [-20, 9, 0], { from: 0.12, to: 0.96, hold: 0.62 }),
           own(UPPER_CLAW, [0, -55, 0], { beats: 1.5, from: 0.34, to: 0.9 }),
-          own(HEAD, [7, -12, -9], { from: 0.14, to: 0.9, hold: 0.62 }),
+          own(HEAD, [6, -13, -9], { from: 0.14, to: 0.9, hold: 0.62 }),
           own(CHEST, [3, -10, 0], { from: 0.06, to: 0.88, hold: 0.55 }),
           { bones: UPPER, turn: [-18, 0, -12], side: 'far', from: 0.2, to: 0.9, hold: 0.5 },
         ],

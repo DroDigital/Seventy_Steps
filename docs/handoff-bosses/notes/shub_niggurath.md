@@ -5,3 +5,4 @@
 - Plan: helpers open(n,deg), raised(rope), flung(hangs), boil(lobes by size, low to high), young swell in belly. sizes ×3.08 in time (18 m).
 - Film at --size 300 --view front / player: the player sees lobe7+mouth1, rope1, leg_1, the horns behind. `rides: /^mouth\d$/` in rig lets mouths stay on swelling lobes (without it they drown in them). size strokes on lobes = the boil, reads well (.24). Horns at 9 deg a joint flop through the crown: keep <= 5.
 - Round 1 file written (helpers, waves, swells, habits); next: adds per clip, casts.blows, hurt.own by part, later@1.
+- Round 1 films r1_*.png looked at: blows, acts, wounds far better than was. To mend: stagger too quick for 18 m (one throw, not to and fro), phase 62-134 the turning over hardly seen (churn lobes in opposite phases), womb draw stronger poses, vapour wound hardly shows. Rope snaps (rope1_11, rope0_8) are the engine's (the other mends).

@@ -407,7 +407,7 @@ index 2fb9f20b5..f9f084b32 100644
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b135..4a35b437f 100644
+index f2bf0b135..d9e7bb183 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -455,7 +455,7 @@ index f2bf0b135..4a35b437f 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -327,13 +342,79 @@ export const HELD = {
+@@ -327,13 +342,81 @@ export const HELD = {
  /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
  export const LIES = {
    sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
@@ -470,14 +470,16 @@ index f2bf0b135..4a35b437f 100644
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
 -  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 +  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second...
-+  hauls: 8, // how quickly one that comes up out of the ground is drawn out of it, a second, of a limb a metre long (a longer one takes its time)
++  gives: 0.1, // the sine of how far under its level one may be bent for that, in the moment it comes down
 +  sweeps: 7, // ...but none is swept round over it faster than this, radians a second, more than it moves of itself
++  hauls: 8, // how quickly one that comes up out of the ground is drawn out of it, a second, of a limb a metre long (a longer one takes its time)
 +} as const;
 +
 +/** One that dies and goes down on the ground (render/models/life/deathFall.ts). Shares are of its height. */
 +export const DEATH_FALL = {
 +  near: 0.012, // what of its skin is nearer the ground than this touches it...
-+  under: 0.12, // ...and what is deeper in it than this has gone down into it
++  under: 0.12, // ...and what is deeper in it than this has gone down into it...
++  sinks: 0.2, // ...and with so much of its skin all of it has: nothing holds it there
 +  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
 +  still: 0.002, // a second: what slides no faster than this does not slide
 +  passes: 6, // how often the middle of all that slides is looked for again
@@ -537,7 +539,7 @@ index f2bf0b135..4a35b437f 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -354,6 +435,26 @@ export const DRAGS = {
+@@ -354,6 +437,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -564,7 +566,7 @@ index f2bf0b135..4a35b437f 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
-@@ -362,7 +463,7 @@ export const SERPENT = {
+@@ -362,7 +465,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -968,10 +970,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..621e6f6bd
+index 000000000..1d7fd0629
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,197 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1065,22 +1067,23 @@ index 000000000..621e6f6bd
 +  const moved: [x: number, z: number] = [0, 0]; // how far all of it is moved...
 +  let [vx, vz, toX, toZ] = [0, 0, 0, 0]; // ...how fast that changes, and how far it is to be
 +
-+  /** How most of what touches the ground slides over it, metres a second, into `M`; whether anything does. */
++  /** How most of what touches the ground slides over it, metres a second, into `M`: how much that holds of it, 0 to 1 (nothing touches it, or it goes down into the ground and is held there by nothing). */
 +  const M: [number, number] = [0, 0];
-+  const slides = (dt: number): boolean => {
-+    let n = 0;
-+    let all = 0;
++  const slides = (dt: number): number => {
++    let [n, all, gone] = [0, 0, 0];
 +    M[0] = M[1] = 0;
 +    for (let i = 0; i < felt.length; i++) {
 +      const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
-+      if (high > DEATH_FALL.near || now[i * 3 + 1] < -DEATH_FALL.under * height || (off && off[felt[i].bone] > 0.5)) continue; // (what has gone down into the ground is held by nothing)
++      const sunk = now[i * 3 + 1] < -DEATH_FALL.under * height;
++      if (sunk) gone++;
++      if (sunk || high > DEATH_FALL.near || (off && off[felt[i].bone] > 0.5)) continue;
 +      const share = (1 - smooth(high / DEATH_FALL.near)) * weighs[i];
 +      if (share <= 0) continue;
 +      [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
 +      [M[0], M[1], all] = [M[0] + share * slipX[n], M[1] + share * slipZ[n], all + share];
 +      n++;
 +    }
-+    if (!n) return false;
++    if (!n) return 0;
 +    [M[0], M[1]] = [M[0] / all, M[1] / all];
 +    // (the middling of them and not the mean: of two feet of which one is drawn up, the other stands quite still)
 +    const soft = DEATH_FALL.still * height;
@@ -1092,7 +1095,7 @@ index 000000000..621e6f6bd
 +      }
 +      [M[0], M[1]] = [sx / sum, sz / sum];
 +    }
-+    return true;
++    return 1 - smooth(gone / felt.length / DEATH_FALL.sinks);
 +  };
 +
 +  /** What of its ends has come down stays there, as far as its limb lets it; and none of them is in the floor. */
@@ -1143,7 +1146,7 @@ index 000000000..621e6f6bd
 +      for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
 +      if (known && dt > 0) {
 +        const held = slides(dt);
-+        if (held) [toX, toZ] = [toX - M[0] * dt, toZ - M[1] * dt];
++        [toX, toZ] = [toX - M[0] * dt * held, toZ - M[1] * dt * held];
 +        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
 +        const w = 1 / (DEATH_FALL.takes * root);
 +        const e = Math.exp(-w * dt);
@@ -2614,7 +2617,7 @@ index 000000000..0f5006d23
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..6c924edf4 100644
+index e5e0b46b9..dc659b4bf 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -17,15 +17,37 @@ export interface Lying {
@@ -2688,7 +2691,7 @@ index e5e0b46b9..6c924edf4 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -93,17 +121,30 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +121,29 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
@@ -2704,9 +2707,8 @@ index e5e0b46b9..6c924edf4 100644
 +  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
 +  const level = -straight(over, long);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, level, dt, swings);
-+  // (each of them swept round at its own pace, the one would be folded back flat upon the other: it is drawn round after that, on the ground, or through the air)
-+  if (drawn && l.kept[i] > 1) drawnRound(borne, dir, o, Math.min(bends, FOLDS));
-+  else if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS));
++  // (each of them swept round at its own pace, the one would be folded back flat upon the other; and under one that comes down steeply there is the ground)
++  if (drawn && unfold(borne, dir, o, Math.min(bends, FOLDS))) raised(level);
 +  if (sunk) astray(ux, uy, uz, sunk);
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
@@ -2724,7 +2726,7 @@ index e5e0b46b9..6c924edf4 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +152,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +151,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -2759,16 +2761,14 @@ index e5e0b46b9..6c924edf4 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,22 +204,40 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,22 +203,49 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
 -const BENDS = [Math.cos(LIES.bends * DEG), Math.sin(LIES.bends * DEG)] as const;
 +const BENDS = Math.cos(LIES.bends * DEG);
 +const FOLDS = Math.cos(LIES.folds * DEG);
- 
--/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
--function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
++
 +/** The cosine of how far the joint of bone `i` may be bent: as far as any bends, or as it is of itself with no ground under either link (it curls, or is flung out through the air: `V`), if that is further. */
 +function bendable(l: Lying, i: number): number {
 +  const { x, y, z } = V;
@@ -2778,7 +2778,9 @@ index e5e0b46b9..6c924edf4 100644
 +  [V.x, V.y, V.z] = [x, y, z];
 +  return Math.min(BENDS, own);
 +}
-+
+ 
+-/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
+-function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
 +/** Brings `V` no further round than it bends at one joint (`bends`) from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
 +function unfold(borne: Turn, dir: Float32Array, o: number, bends: number): boolean {
    const { x, y, z } = V;
@@ -2796,6 +2798,15 @@ index e5e0b46b9..6c924edf4 100644
    return past;
  }
  
++/** `V` brought up to the level `least` the way it goes over the ground, all but a little. */
++function raised(least: number): void {
++  const flat = Math.hypot(V.x, V.z);
++  if (V.y >= least || flat < 1e-4) return;
++  const high = least - LIES.gives * (1 - Math.exp((V.y - least) / LIES.gives));
++  const by = Math.sqrt(1 - high * high) / flat;
++  [V.x, V.y, V.z] = [V.x * by, high, V.z * by];
++}
++
 +/** `V` brought so far (`share`, 0 to 1) to (x, y, z). */
 +function astray(x: number, y: number, z: number, share: number): void {
 +  const [ax, ay, az] = [V.x + (x - V.x) * share, V.y + (y - V.y) * share, V.z + (z - V.z) * share];
@@ -2806,7 +2817,7 @@ index e5e0b46b9..6c924edf4 100644
  /** Raises `V` to the level `least` the ground has it at (the sine of it). Whether it had to. */
  function down(l: Lying, i: number, least: number, dt: number): boolean {
    if (V.y >= least) return false;
-@@ -176,41 +263,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+@@ -176,41 +271,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
  }
  
  /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */
