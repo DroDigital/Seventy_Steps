@@ -24,3 +24,4 @@
 - bow/buried/drowns mends are in ss_e1 (uncommitted) as well as in try
 - deathFall.ts (try): takes up the pace of what slides (feed-forward), takes 0.018; a bracing arm gives (`gives`, folds 0.008): Munoz 76 -> 45 deg, Other Gods slide 44 -> 15 %, Charles 2.8 -> .7. Films join/p_men.png, p_gods.png. mend.ts: strewn arms not chain-mended in a gait (Ghatanothoa test).
 - to do yet: keziah's skirt spike in new death?; tom's cane (bossCloth); flute flip (wielded.ts); then copy try->ss_e1, docs, tests all, cost, commit, ff e2/e3
+- 14:45 all mends in ss_e1 (uncommitted): drowns, bow, buried (no hung), mend.ts goesOn, deathFall pace + gives (takes .012, folds .008), leant also when hurt, wielded goesOn (flute 72 -> 21), SERPENT opens .8. 3 new tests (bossBuried, bossDeathFall rope, bossCloth flute). Full run t11 started. Then: docs, refilm colossus/yeb/hydra/priest2, cost, commit, ff e2/e3, remove worktrees
