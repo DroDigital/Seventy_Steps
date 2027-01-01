@@ -12,7 +12,8 @@ import { bearing, plus, rolled, stemLine, unit, v, type Make, type Sprout } from
 
 const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
-const [ROSE, DUSK, BLUSH] = [hex('#c4908f'), hex('#86585f'), hex('#e3c4bb')];
+const [ROSE, DUSK, BLUSH] = [hex('#c98486'), hex('#8a575c'), hex('#dfb5ae')];
+const HOLLOW = hex('#5c3639'); // (a rose's throat)
 const [BLUE, NIGHT] = [hex('#7c9fd0'), hex('#3f5a92')];
 const [WOOD, BARK] = [hex('#6a5f59'), hex('#3a3433')];
 
@@ -31,6 +32,14 @@ const petal = (throat: RGB, body: RGB, edge: RGB, k = 1): Paint => (t, s) => {
   const c = mixed(throat, body, Math.min(1, t * (1.9 + 0.9 * a))); // (the warmth runs farthest up the middle)
   const vein = a < 0.1 ? 0.9 : Math.abs(a - 0.42 - 0.12 * t) < 0.07 && t > 0.12 && t < 0.86 ? 0.93 : 1;
   return lit(mixed(c, edge, Math.max(0, a - 0.5) * 1.1 + Math.max(0, t - 0.82) * 1.2), k * vein);
+};
+
+/** A dusk rose's petal: dark in the hollow, its own rose along the blade, and edged in its shade, that one petal is told from the next. */
+const rosy = (k = 1, spent = 0): Paint => (t, s) => {
+  const a = Math.abs(s);
+  const c = t < 0.34 ? mixed(HOLLOW, ROSE, t / 0.34) : mixed(ROSE, BLUSH, (t - 0.34) * 0.6);
+  const edged = mixed(c, DUSK, Math.min(1, Math.max(0, a - 0.5) * 1.7));
+  return lit(mixed(edged, WOOD, spent), k * (a < 0.1 ? 0.86 : s > 0 ? 1.04 : 0.9));
 };
 
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
@@ -60,6 +69,14 @@ function star(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, n = 6): void {
   p.disc(c, p.w * 0.052, (out) => lit(HEART, 1.1 - 0.4 * out));
 }
 
+/** A wild rose from the front: five pointed petals with the dark between them, about a hollow. */
+function rose5(p: Pen, c: Point, long: number, half: number, turn: number, k: number, r: Rng): void {
+  const bent = Math.floor(r() * 5);
+  for (let i = 0; i < 5; i++) p.petal(c, turn + ((i + (r() - 0.5) * 0.24) / 5) * Math.PI * 2, long * (i === bent ? 0.78 : between(r, 0.88, 1)), half * between(r, 0.88, 1.12), rosy(k * between(r, 0.88, 1.06)), i === bent ? 0.3 : (r() - 0.5) * 0.12, 0.56, 0.34);
+  p.disc(c, long * 0.17, (out) => lit(HOLLOW, 1 - 0.2 * out));
+  p.disc(c, long * 0.1, (out) => lit(HEART, 1 - 0.35 * out));
+}
+
 /** A star that hangs half shut, from the side: its petals drawn down and out at their points. */
 function hanging(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, at: Point, long: number): void {
   for (const [k, spread] of [[0.72, 0.5], [0.72, -0.5], [0.86, 0.62], [0.86, -0.62], [1, 0.22], [1, -0.24], [1.05, 0]] as const) {
@@ -69,7 +86,7 @@ function hanging(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, at: Point, l
 }
 
 const SIZES = {
-  grassA: [256, 256], grassB: [256, 256], feather: [256, 512], spire: [128, 512], halfstar: [128, 128], star: [128, 128], rosestar: [128, 128], bell: [128, 128], petal: [64, 256],
+  grassA: [256, 256], grassB: [256, 256], feather: [256, 512], spire: [128, 512], halfstar: [128, 128], star: [128, 128], rosestar: [128, 128], rosehalf: [128, 128], rosespent: [128, 128], rosebank: [256, 256], neck: [32, 256], bell: [128, 128], petal: [64, 256],
   frond: [128, 512], fiddle: [128, 256], strap: [64, 512], stem: [32, 256], trunk: [64, 256], spray: [256, 256], rosespray: [256, 256], mat: [256, 256], matside: [256, 128],
   moss: [128, 128], heart: [128, 128], caps: [128, 128], reed: [128, 512], lotos: [128, 128], vine: [256, 512], garland: [128, 512], hair: [128, 512], cane: [128, 512], sleep: [256, 256],
 } as const;
@@ -140,11 +157,22 @@ function paint(b: Brush): void {
   }
   hanging(b.pen('halfstar'), r, HEART, WHITE, PALE, [64, 120], 112);
   star(b.pen('star'), r, HEART, WHITE, PALE);
-  star(b.pen('rosestar'), r, hex('#efd2a2'), ROSE, DUSK);
+  rose5(b.pen('rosestar'), [64, 64], 60, 16, r() * 2, 1, r);
+  { // one half shut, from beside; and one that is over, its last petals hanging
+    const p = b.pen('rosehalf');
+    for (const [a, k] of [[-0.62, 0.72], [0.6, 0.76], [-0.3, 0.9], [0.34, 0.94], [0.02, 1.06]] as const) p.petal([64 + a * 10, 26], a, between(r, 82, 94), 17, rosy(k), a * -0.3, 0.5, 0.5);
+    for (const a of [-1.1, -0.5, 0.1, 0.7, 1.2]) p.petal([64, 18], a, between(r, 24, 34), 5, leaf(between(r, 0.85, 1.05), 0.2, 0.9));
+    p.disc([64, 20], 9, (out) => lit(MID, 0.95 - 0.3 * out));
+    const q = b.pen('rosespent');
+    for (const a of [-2.2, 2.5, 1.5]) q.petal([64, 66], a, between(r, 44, 58), 12, rosy(0.82, 0.36), a * 0.1, 0.5, 0.4);
+    for (const a of [-1.3, -0.6, 0.1, 0.8, 1.4]) q.petal([64, 62], a, between(r, 26, 38), 5, leaf(between(r, 0.8, 1), 0.3, 0.9));
+    q.disc([64, 68], 10, (out) => lit(mixed(HEART, WOOD, 0.5), 1 - 0.4 * out));
+  }
+  b.pen('neck').stroke([[16, -4], [16, 260]], () => 20, (t, s) => lit(mixed(mixed(MID, TIP, 0.5), mixed(TIP, PALE, 0.5), Math.min(1, t * 1.6)), 1.06 - 0.4 * Math.abs(s + 0.25))); // (silver: it is seen before the grass)
   hanging(b.pen('bell'), r, hex('#d8dcd8'), BLUE, NIGHT, [64, 120], 108);
   { // one petal, for the great blossoms, which are of petals
     const p = b.pen('petal');
-    p.stroke(bow([32, 0], [32, 254], 0), pointed(29, 0.5, 0.3), (t, s) => lit(mixed(mixed(mixed(MID, HEART, Math.min(1, t * 9)), WHITE, Math.min(1, t * 3)), PALE, Math.max(0, Math.abs(s) - 0.55)), Math.abs(s) < 0.08 ? 0.86 : 1 - 0.1 * Math.abs(Math.sin(s * 13))));
+    p.stroke(bow([32, 0], [32, 254], 0), pointed(29, 0.5, 0.3), (t, s) => lit(mixed(mixed(mixed(MID, HEART, Math.min(1, t * 9)), WHITE, Math.min(1, t * 3)), PALE, Math.max(0, Math.abs(s) - 0.55)), (Math.abs(s) < 0.08 ? 0.86 : 1 - 0.1 * Math.abs(Math.sin(s * 13))) * (1 - 0.34 * Math.max(0, (Math.abs(s) - 0.6) / 0.4)))); // (its rim in its own shade, or six of them are one white patch)
   }
   { // a fern's frond: its leaflets bowed to the tip, long in the middle
     const p = b.pen('frond');
@@ -187,13 +215,18 @@ function paint(b: Brush): void {
       const m = 0.68 + 0.42 * ((k * 5) % 9) / 9;
       twig(p, r, bow([128, 4], [Math.min(246, Math.max(10, 128 + Math.sin(a) * long * 0.9)), 4 + Math.cos(a * 0.72) * long], a * -0.14, 14), 9, 33, 8.4, m);
     }
-    if (name === 'rosespray') for (let k = 0; k < 15; k++) {
-      const c: Point = [between(r, 26, 230), between(r, 60, 232)];
-      const long = between(r, 17, 27);
-      const body = mixed(ROSE, BLUSH, r() * 0.8);
-      const [turn, m] = [r() * 2, between(r, 0.85, 1.08)];
-      p.blossom(c, 6, long, long * 0.25, turn, petal(hex('#efd2a2'), body, DUSK, m));
-      p.disc(c, 3, () => HEART);
+    if (name === 'rosespray') for (const [x, y, long] of [[62, 176, 31], [136, 218, 27], [112, 138, 35], [196, 172, 30], [176, 104, 24], [58, 104, 22]] as const) rose5(p, [x + (r() - 0.5) * 12, y + (r() - 0.5) * 12], long, long * 0.27, r() * 2, between(r, 0.86, 1.04), r);
+  }
+  { // a bank of it, as one sees it from afar: the dark of its leaves first, and its blossoms by clusters
+    const p = b.pen('rosebank');
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 11 - 0.5) * 2.3 + (r() - 0.5) * 0.2;
+      const long = between(r, 170, 244) * (1 - 0.2 * Math.abs(a));
+      twig(p, r, bow([128 + a * 60, -4], [Math.min(246, Math.max(10, 128 + Math.sin(a) * long * 0.85)), Math.cos(a * 0.7) * long], a * -0.16, 14), 12, 26, 7.4, 0.6 + 0.4 * (((k * 5) % 12) / 12));
+    }
+    for (const [cx, cy, many] of [[64, 120, 4], [118, 190, 5], [190, 140, 5], [150, 92, 3], [214, 74, 2], [34, 66, 2]] as const) for (let k = 0; k < many; k++) {
+      const [a, d] = [k * 2.4 + r(), 21 * Math.sqrt(k)];
+      rose5(p, [cx + Math.sin(a) * d, cy + Math.cos(a) * d * 0.8], between(r, 13, 17), 4.6, r() * 2, between(r, 0.8, 1.05), r);
     }
   }
   { // the mat of little leaves the fallen stars lie in, from above
@@ -233,15 +266,18 @@ function paint(b: Brush): void {
       p.disc([64 + Math.sin(a) * d, 64 + Math.cos(a) * d], between(r, 6, 11), (out, turn) => lit(mixed(mixed(MID, TIP, 0.5), DEEP, out ** 1.6), m * (1 + 0.14 * Math.sin(turn * 9))));
     }
   }
-  { // a leaf like a heart, long-pointed
+  { // a leaf like a heart: two round lobes, and a point that bows
     const p = b.pen('heart');
-    const half = (t: number): number => 46 * Math.min(1, (t * 5.5) ** 0.55) * (1 - t) ** 0.72 * 1.28;
-    for (const s of [-1, 1]) p.petal([64 + s * 20, 30], Math.PI + s * 0.3, 26, 19, () => lit(mixed(DEEP, MID, 0.45), s > 0 ? 1.05 : 0.88), 0, 0.4, 0.9);
-    p.stroke(bow([62, 4], [66, 125], 0.02), half, (t, s) => {
-      const vein = Math.abs(((Math.abs(s) * 0.55 + t * 1.25) * 6) % 1 - 0.5) < 0.09 || Math.abs(s) < 0.05;
-      const own = mixed(mixed(DEEP, MID, 0.25 + 0.55 * t), TIP, 0.16 * t + 0.14 * Math.abs(s) ** 3);
-      return lit(mixed(own, WOOD, t > 0.9 || (s < -0.7 && t > 0.3 && t < 0.46) ? 0.6 : 0), (vein ? 1.2 : 1) * (s > 0 ? 1.05 : 0.86));
-    }, 1, { bites: [[103, 62, 7], [99, 74, 5]] });
+    const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(mixed(DEEP, MID, 0.34), MID, 0.3 * out), k);
+    p.disc([64 - 24, 31], 26, lobe(0.84));
+    p.disc([64 + 24, 31], 26, lobe(1.02));
+    const half = (t: number): number => 50 * (t < 0.1 ? 0.96 + 0.4 * t : Math.cos((Math.PI / 2) * ((t - 0.1) / 0.9) ** 1.12) ** 0.94) * (1 - 0.16 * Math.sin(Math.PI * t));
+    p.stroke(bow([64, 30], [67, 126], 0.03), half, (t, s) => {
+      const a = Math.abs(s);
+      const vein = a < 0.045 ? 1.16 : Math.abs(((a * 0.5 + t * 1.2) * 4.5) % 1 - 0.5) < 0.07 ? 1.07 : 1; // (faint: it is the leaf one is to see)
+      const own = mixed(mixed(DEEP, MID, 0.3 + 0.5 * t), TIP, 0.34 * Math.max(0, t - 0.55) / 0.45);
+      return lit(mixed(own, WOOD, t > 0.94 ? 0.5 : 0), vein * (s > 0 ? 1.04 : 0.8));
+    }, 1, { bites: [[108, 62, 7]] });
   }
   { // pale caps, by threes
     const p = b.pen('caps');
@@ -388,21 +424,26 @@ const moonmoss: Form = {
   },
 };
 
+/** Hearts-in-sleep: a rosette of three sizes out of one middle, the great ones lying, the small still standing, and of every three one turned on its side. */
 const hearts: Form = {
-  variants: [4, 2, 2], uneven: 0.14,
+  variants: [5, 3, 2], uneven: 0.34,
   make(b, level, r) {
-    const n = [12, 6, 4][level]!;
-    const big = [0.72, 1.5, 4.4][level]!;
-    for (let k = 0; k < n; k++) {
-      const yaw = k * 2.4 + r() * 0.5;
-      const ring = (k + 0.6) / n;
+    const rounds = ([[[5, 1, 0.3, -0.06], [4, 0.68, 0.16, 0.34], [3, 0.42, 0.06, 0.95]], [[4, 1.35, 0.4, 0], [3, 0.9, 0.16, 0.5]], [[4, 3.6, 1.5, 0]]] as const)[level]!;
+    let k = Math.floor(r() * 3);
+    for (const [n, long0, ring, tilt] of rounds) for (let q = 0; q < n; q++, k++) {
+      const yaw = k * 2.4 + (r() - 0.5) * 0.7;
       const out = bearing(yaw);
-      const foot = plus(v(0, 0.5 + 0.44 * (1 - ring) * between(r, 0.7, 1.1), 0), out, (0.1 + 0.42 * ring) * (level === 2 ? 3.2 : 0.3 + 0.75 * big));
-      const long = 0.95 * big * between(r, 0.66, 1.2);
-      const tilt = 0.28 - 0.75 * ring;
-      const line = [0, 0.5, 1].map((t) => plus(plus(foot, out, long * t * 0.94), UP, Math.max(-0.5, long * (tilt * t - 0.32 * t * t) / (level === 2 ? 4 : 1))));
-      b.strip(line, () => long * 0.47, bearing(yaw + Math.PI / 2), 'heart', { normal: unit(plus(UP, out, 0.35)), light: [0.7 - 0.2 * ring, 1], flex: 0.5, flutter: 0.12, phase: r() });
-      if (level === 0 && k % 2 === 0) b.strip([v(0, 0, 0), foot], () => 0.03, bearing(yaw + 1.57), 'stem', { light: [0.4, 0.7] });
+      const long = long0 * between(r, 0.78, 1.14);
+      const up = tilt * between(r, 0.7, 1.3);
+      const foot = plus(v(0, level === 2 ? 0.62 : between(r, 0.5, 0.72) - 0.14 * ring, 0), out, ring * between(r, 0.7, 1.2));
+      const line = [0, 0.35, 0.7, 1].map((t) => plus(plus(foot, out, long * t * Math.cos(up)), UP, level === 2 ? 0.3 - 0.5 * t * t : long * (Math.sin(up) * t - 0.34 * t * t)));
+      const o: Make = { light: [0.56 + 0.1 * q / n, 1], flex: 0.5, flutter: 0.1, phase: r() };
+      const side = bearing(yaw + Math.PI / 2);
+      const roll = k % 3 === 0 ? (r() < 0.5 ? -1 : 1) * between(r, 0.75, 1.25) : 0;
+      if (roll && level < 2) b.strip(line, () => long * 0.46, plus({ x: side.x * Math.cos(roll), y: 0, z: side.z * Math.cos(roll) }, UP, Math.sin(roll)), 'heart', { ...o, normal: unit(plus(side, UP, 0.5)) });
+      else if (level === 0) b.vee(line, () => long * 0.48, side, 'heart', 0.5, { ...o, normal: unit(plus(UP, out, 0.35)) });
+      else b.strip(line, () => long * 0.47, side, 'heart', { ...o, normal: unit(plus(UP, out, 0.35)) });
+      if (level === 0) b.strip([v(0, 0, 0), plus(foot, out, long * 0.14)], () => 0.028, side, 'stem', { light: [0.3, 0.62] });
     }
   },
 };
@@ -422,33 +463,40 @@ const stars: Form = {
   },
 };
 
-/** A hanging star on the crook of its stem: of petals close to, of two pictures crossed farther off. */
-function sleeper(b: Sprout, r: Rng, level: Level_, yaw: number, high: number, foot: ReturnType<typeof v>, cell: 'halfstar' | 'bell', size: number): void {
-  const line = stemLine(yaw, high, high * between(r, 0.2, 0.34), 0.17, level === 0 ? 7 : 4, foot);
+/** A star on the crook of its neck, as far open as `open` says: of petals near by, of two pictures crossed farther off. */
+function sleeper(b: Sprout, r: Rng, level: Level_, yaw: number, high: number, foot: ReturnType<typeof v>, size: number, open: number): void {
+  const line = stemLine(yaw, high, high * between(r, 0.18, 0.36), 0.17, level === 0 ? 8 : 4, foot);
   const phase = r();
   const swing: readonly [number, number] = [0, 0.16];
-  b.strip(line, tapered(0.013, 0.008), bearing(yaw + Math.PI / 2), 'stem', { light: [0.5, 1], bough: swing, phase });
+  b.strip(line, tapered(0.02, 0.013), bearing(yaw + Math.PI / 2), 'neck', { light: [0.55, 1.12], bough: swing, phase });
+  if (level === 0) b.strip(line, tapered(0.02, 0.013), bearing(yaw), 'neck', { light: [0.5, 0.95], bough: swing, phase });
   const tip = last(line);
-  const hang = unit(plus(v(0, -1, 0), bearing(yaw), 0.22));
-  const o: Make = { heart: [0.3, 0.14], bough: [0.16, 0.24], phase, light: [0.92, 1.05] };
-  if (level === 0 && cell === 'halfstar') b.bloom(plus(tip, hang, -0.01), hang, 6, size * 1.15, size * 0.18, between(r, 0.62, 0.86), 'petal', 3, o, r()); // (its points turned out)
-  else for (const turn of [0.4, 1.97]) {
-    const side = bearing(yaw + turn);
-    b.strip([plus(tip, hang, size * 1.06), plus(tip, hang, -size * 0.06)], () => size * 0.55, side, cell, { ...o, normal: unit(plus(UP, bearing(yaw), 0.5)) });
+  const hang = unit(plus(v(0, -1, 0), bearing(yaw + (r() - 0.5) * 1.2), between(r, 0.15, 0.95)));
+  const o: Make = { heart: [0.24, 0.1], bough: [0.16, 0.24], phase };
+  if (level === 0) { // three petals over three, the under ones in their shade
+    const turn = r() * 2;
+    b.bloom(plus(tip, hang, -0.01), hang, 3, size * 1.1, size * 0.2, open * 0.9, 'petal', 3, { ...o, light: [0.7, 0.8] }, turn + Math.PI / 3);
+    b.bloom(plus(tip, hang, -0.01), hang, 3, size * 1.18, size * 0.2, open, 'petal', 3, { ...o, light: [0.9, 1.05] }, turn);
+  } else for (const turn of [0.4, 1.97]) {
+    b.strip([plus(tip, hang, size * 1.06), plus(tip, hang, -size * 0.06)], () => size * 0.55, bearing(yaw + turn), 'halfstar', { ...o, light: [0.92, 1.05], normal: unit(plus(UP, bearing(yaw), 0.5)) });
   }
 }
 type Level_ = 0 | 1 | 2;
 
 const sleepers: Form = {
-  variants: [4, 3, 2], bows: true, casts: true, uneven: 0.08,
-  make(b, level, r) {
+  variants: [6, 3, 2], casts: true, uneven: 0.2,
+  make(b, level, r, which) {
     if (level === 2) {
       for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.1, 1.5, 'sleep', 1, { light: [0.5, 1.05], heart: [0, 0.12] });
       return;
     }
-    tuft(b, r, level === 0 ? 3 : 2, 0.34, 0.34, 2, {}, 0.52);
+    tuft(b, r, level === 0 ? 3 : 2, 0.3, 0.3, 2, { light: [0.3, 0.84] }, 0.4);
     const n = level === 0 ? 3 : 2;
-    for (let k = 0; k < n; k++) sleeper(b, r, level, (r() - 0.5) * 1.1, k === 0 ? 1 : between(r, 0.66, 0.92), plus(v(0, 0, 0), bearing(k * 2.2 + r()), k === 0 ? 0 : 0.17), 'halfstar', level === 0 ? 0.175 : 0.23);
+    for (let k = 0; k < n; k++) { // the tallest opened, the next half shut, and of every third plant one in bud
+      const bud = level === 0 && k === 2 && which % 3 !== 1;
+      const size = (level === 0 ? [0.205, 0.165, bud ? 0.1 : 0.14][k]! : [0.23, 0.18][k]!) * between(r, 0.86, 1.14);
+      sleeper(b, r, level, r() * Math.PI * 2, k === 0 ? 1 : between(r, 0.56, 0.9), plus(v(0, 0, 0), bearing(k * 2.2 + r()), k === 0 ? 0 : 0.17), size, bud ? 0.1 : k === 0 ? between(r, 0.72, 0.95) : between(r, 0.34, 0.6));
+    }
   },
 };
 
@@ -461,29 +509,37 @@ const moonfeather: Form = {
   },
 };
 
+/** The undying rose: a thicket dark with leaves, and out of it canes that arch, each with a spray of roses toward its end: one or two open, one half shut, here and there one that is over. */
 const rose: Form = {
-  variants: [4, 3, 2], casts: true, uneven: 0.1,
+  variants: [5, 3, 2], casts: true, uneven: 0.14,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.2, 1.3, 2.4]) b.card(v(0, -0.04, 0), turn, 0.92, 0.3, 0.9, 'rosespray', 1, { light: [0.45, 1], heart: [0, 0.06] });
+      for (const turn of [0.2, 1.3, 2.4]) b.card(v(0, -0.04, 0), turn, 0.92, 0.3, 0.9, 'rosebank', 1, { light: [0.45, 1] });
       return;
     }
-    const n = level === 0 ? 6 : 4;
-    for (let k = 0; k < (level === 0 ? 6 : 4); k++) { // the thicket its canes come out of
+    const thick = level === 0 ? 7 : 4;
+    for (let k = 0; k < thick; k++) {
       const yaw = k * 2.4 + r() * 0.5;
-      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.05), yaw, between(r, 0.56, 0.78), between(r, 0.3, 0.52), level === 0 ? 0.33 : 0.46, k % 3 === 2 ? 'spray' : 'rosespray', 2, { light: [0.36, 0.96], flutter: 0.14, bough: [0, 0.06], phase: r() });
+      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.05), yaw, between(r, 0.5, 0.74), between(r, 0.3, 0.52), level === 0 ? 0.32 : 0.46, level === 1 && k % 2 ? 'rosespray' : 'spray', 2, { light: [0.3, 0.86], flutter: 0.14, bough: [0, 0.06], phase: r() });
     }
+    const n = level === 0 ? 7 : 4;
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.7) / n) * Math.PI * 2;
-      const high = between(r, 0.66, 1);
-      const line = stemLine(yaw, high, between(r, 0.55, 1), 0.4, level === 0 ? 6 : 4, v(0, -0.02, 0));
+      const line = stemLine(yaw, between(r, 0.62, 1), between(r, 0.5, 0.95), 0.4, level === 0 ? 7 : 4, v(0, -0.02, 0));
       const phase = r();
-      b.vee(line, (t) => (level === 0 ? 0.12 : 0.16) * (0.5 + 0.6 * Math.sin(2.6 * t + 0.3)), bearing(yaw + Math.PI / 2), 'cane', 0.5, { light: [0.42, 1.04], bough: [0, 0.12], phase, flutter: 0.1 });
-      const many = level === 0 ? 5 : 2;
-      for (let q = 0; q < many; q++) {
-        const at = line[Math.min(line.length - 1, Math.round((0.36 + (0.64 * (q + 0.6)) / many) * (line.length - 1)))]!;
-        const to = plus(UP, bearing(yaw + (r() - 0.5) * 2.4), between(r, 0.3, 1.2));
-        b.face(plus(at, unit(to), 0.05), to, (level === 0 ? 0.082 : 0.12) * between(r, 0.85, 1.25), 'rosestar', { heart: [0.12, 0.12], bough: [0.1, 0.1], phase, flex: 1 }, r() * 3);
+      b.vee(line, (t) => (level === 0 ? 0.12 : 0.16) * (0.5 + 0.6 * Math.sin(2.6 * t + 0.3)), bearing(yaw + Math.PI / 2), 'cane', 0.5, { light: [0.4, 1], bough: [0, 0.12], phase, flutter: 0.1 });
+      if (k % 3 === 2) continue; // (this one has none this year)
+      const o: Make = { bough: [0.1, 0.12], phase, flex: 1, heart: [0.05, 0.05] };
+      const heads = level === 0 ? 3 : 1;
+      for (let q = 0; q < heads; q++) {
+        const at = line[line.length - 1 - q * (level === 0 ? 1 : 0)]!;
+        const way = bearing(yaw + (q - 0.8) * 0.9 + (r() - 0.5) * 0.8);
+        const size = (level === 0 ? 0.115 : 0.15) * between(r, 0.78, 1.16);
+        const stalk = plus(plus(at, UP, 0.05 + 0.05 * q), way, 0.05);
+        if (level === 0) b.strip([at, stalk], () => 0.008, bearing(yaw + 1.57), 'stem', { ...o, light: [0.6, 0.9] });
+        if (level === 0 && q === 1) for (const turn of [0, 1.57]) b.strip([plus(stalk, UP, -size * 0.3), plus(plus(stalk, UP, size * 1.3), way, size * 0.4)], () => size * 0.8, bearing(yaw + turn), 'rosehalf', { ...o, light: [0.8, 1] });
+        else if (level === 0 && q === 2 && r() < 0.5) b.face(stalk, plus(way, UP, 0.2), size * 0.86, 'rosespent', { ...o, light: [0.85, 0.95] }, (r() - 0.5) * 0.7);
+        else b.face(stalk, plus(UP, way, between(r, 0.7, 1.5)), size, 'rosestar', { ...o, light: [0.92, 1] }, r() * 3);
       }
     }
   },

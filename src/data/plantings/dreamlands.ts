@@ -8,7 +8,7 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const silverfall = (share: number, low = 0.24, high = 0.46): Grown => ({ form: 'silverfall', share, tall: [low, high] });
 const moss = (share: number): Grown => ({ form: 'moonmoss', share, tall: [0.06, 0.15] });
-const hearts = (share: number, high = 0.36): Grown => ({ form: 'hearts', share, tall: [0.16, high] });
+const hearts = (share: number, high = 0.36): Grown => ({ form: 'hearts', share, tall: [0.14, high], thick: 0.62 });
 const stars = (share: number): Grown => ({ form: 'stars', share, tall: [0.12, 0.22] });
 const open = (share: number): Grown => ({ form: '', share });
 
