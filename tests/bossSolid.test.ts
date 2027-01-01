@@ -11,11 +11,14 @@ import { PLAYER } from '../src/data/tuning';
 import { SOLID } from '../src/data/solidTuning';
 import { moveDef, startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
+import { joinCompanion } from '../src/systems/coop';
 import { stepGame } from '../src/systems/game';
 import { shapeOf } from '../src/systems/hurtParts';
-import { hasStance } from '../src/systems/stance';
-import { isSolid, partsPush } from '../src/systems/solid';
+import { setLock } from '../src/systems/lockOn';
+import { hasStance, strikeAt } from '../src/systems/stance';
+import { isSolid, partsPush, solidSystem } from '../src/systems/solid';
 import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
+import { press } from './helpers';
 import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
 
 const at = (key: string): ReturnType<typeof set> => {
@@ -147,6 +150,74 @@ function limbOf(g: Game, boss: number): Limb | null {
 }
 const OFF = 1.1; // metres from the limb he starts at
 
+describe('and he can strike what holds him off', () => {
+  it.each(KEYS)('%s: a blow struck at its skin, from wherever he comes up to it, finds it', (key) => {
+    const { g, boss } = at(key);
+    const c = g.ecs.c;
+    let hit = false;
+    g.events.on('Hit', (e) => void (e.attacker === g.player.id && e.target === boss && (hit = true)));
+    c.brain.delete(boss); // (it neither steps out of his blow's way nor strikes first)
+    stand(g, boss);
+    for (let f = 0; f < 31; f++) {
+      hush(g, boss);
+      if (f === 30) freeze(g, boss);
+      stepGame(g, emptyInput());
+    }
+    const him = c.transform.get(boss)!.pos;
+    let struck = 0;
+    for (let side = 0; side < 8; side++) {
+      const a = (side / 8) * Math.PI * 2;
+      put(g, boss, a, skinAt(g, boss, a) + 0.1);
+      for (let f = 0; f < 20; f++) { // he walks at it until it stops him
+        hush(g, boss);
+        stepGame(g, ahead(g, him.x - me(g).pos.x, him.z - me(g).pos.z));
+      }
+      if (strikeAt(g, boss, me(g).pos)!.gap > 1.2) continue; // (he has come in under it, where nothing of it is within his reach)
+      setLock(g, boss);
+      hit = false;
+      for (let f = 0; f < 45; f++) {
+        hush(g, boss);
+        stepGame(g, f === 0 ? press('light') : emptyInput());
+      }
+      setLock(g, null);
+      expect(hit, `side ${side}, ${Math.hypot(him.x - me(g).pos.x, him.z - me(g).pos.z).toFixed(1)} off, skin at ${strikeAt(g, boss, me(g).pos)!.gap.toFixed(2)}`).toBe(true);
+      struck++;
+    }
+    expect(struck, 'sides of eight from which it stopped him').toBeGreaterThanOrEqual(hasStance(g, boss) || key === 'yog_sothoth' ? 2 : 4); // (he comes in among the globes, too)
+  });
+
+  it('he turns to its middle while something of it is before him within his reach, and else to what of it is', () => {
+    for (const key of ['the_outsider', 'wilbur_whateley', 'yig', 'hastur', 'nyarlathotep']) {
+      const { g, boss } = at(key);
+      hush(g, boss);
+      stepGame(g, emptyInput());
+      put(g, boss, 0, skinAt(g, boss, 0) + 0.1);
+      const him = g.ecs.c.transform.get(boss)!.pos;
+      const aim = strikeAt(g, boss, me(g).pos)!;
+      expect([aim.x, aim.z], `${key}: before it`).toEqual([him.x, him.z]);
+    }
+    const { g, boss } = at('ghatanothoa'); // about one whose roots lie far out on the ground
+    hush(g, boss);
+    stepGame(g, emptyInput());
+    const him = g.ecs.c.transform.get(boss)!.pos;
+    let aside = 0;
+    for (let k = 0; k < 64; k++) {
+      const a = (k / 64) * Math.PI * 2;
+      for (const off of [0.1, -1, -2]) {
+        const d = skinAt(g, boss, a) + off;
+        const spot = { x: him.x + Math.sin(a) * d, y: 0, z: him.z + Math.cos(a) * d };
+        const p = solidParts(g, boss)!;
+        if (deepest(p.caps, p.n, spot).deep > 0) continue;
+        const aim = strikeAt(g, boss, spot)!;
+        if (aim.x === him.x && aim.z === him.z) continue;
+        aside++;
+        expect(aim.gap, 'what he turns to is within his reach').toBeLessThan(SOLID.reaches + SOLID.keepsTo);
+      }
+    }
+    expect(aside, 'places where he turns to a root beside him').toBeGreaterThan(0);
+  });
+});
+
 describe('and his fight stays fair', () => {
   it('a wall wins: he is not pressed into one, and what has him against it gives him room', () => {
     for (const key of ['the_outsider', 'yig', 'rhan_tegoth']) {
@@ -269,5 +340,67 @@ describe('and his fight stays fair', () => {
     expect(isSolid(g, boss)).toBe(true);
     a.frame = a.moves.death.frames;
     expect(isSolid(g, boss)).toBe(false);
+  });
+
+  it('who plays beside him is held off as he is, and a scene holds nobody', () => {
+    const { g, boss } = at('yig');
+    hush(g, boss);
+    joinCompanion(g);
+    const id = g.coop!.seat.id;
+    const c = g.ecs.c;
+    const a = Math.PI / 2;
+    put(g, boss, a + 0.4, skinAt(g, boss, a + 0.4) + 3);
+    const [him, them] = [c.transform.get(boss)!, c.transform.get(id)!];
+    const far = skinAt(g, boss, a) + 0.4;
+    them.pos = { x: him.pos.x + Math.sin(him.yaw + a) * far, y: 0, z: him.pos.z + Math.cos(him.yaw + a) * far };
+    them.prev = { ...them.pos };
+    freeze(g, boss);
+    const inOf = (): number => {
+      const p = solidParts(g, boss)!;
+      return deepest(p.caps, p.n, them.pos).deep;
+    };
+    for (let f = 0; f < 90; f++) {
+      hush(g, boss);
+      g.coop!.input = ahead(g, him.pos.x - them.pos.x, him.pos.z - them.pos.z);
+      stepGame(g, emptyInput());
+      expect(inOf(), `frame ${f}`).toBeLessThan(DEEP);
+    }
+    expect(Math.hypot(them.pos.x - him.pos.x, them.pos.z - him.pos.z), 'he came up to it').toBeLessThan(far);
+    put(g, boss, 0, 0);
+    g.cutscene = { id: 'test', frame: 0 } as unknown as Game['cutscene'];
+    const was = { ...me(g).pos };
+    solidSystem(g);
+    expect([me(g).pos.x, me(g).pos.z], 'in a scene').toEqual([was.x, was.z]);
+  });
+
+  it('a limb that becomes solid about him, when its blow is over, eases him out of it, and does not jolt him', () => {
+    for (const key of ['azathoth', 'cthulhu', 'shub_niggurath', 'ghatanothoa', 'tsathoggua', 'father_dagon']) {
+      const { g, boss } = at(key);
+      g.ecs.c.brain.delete(boss);
+      stand(g, boss);
+      hush(g, boss);
+      stepGame(g, emptyInput());
+      freeze(g, boss);
+      let deep = 0;
+      for (let k = 0; k < 40; k++) {
+        put(g, boss, 0, skinAt(g, boss, 0) + 3);
+        for (let f = 0; f < 15; f++) stepGame(g, emptyInput()); // (clear of it, he comes to rest)
+        put(g, boss, k * 2.399963, skinAt(g, boss, k * 2.399963) * Math.sqrt((k + 0.5) / 40));
+        const p = solidParts(g, boss)!;
+        const into = deepest(p.caps, p.n, me(g).pos).deep;
+        if (into < 0.5) continue;
+        deep++;
+        let pace = 0;
+        for (let f = 0; f < 20; f++) {
+          hush(g, boss);
+          const was = { ...me(g).pos };
+          stepGame(g, emptyInput());
+          const now = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
+          expect(now - pace, `${key}, ${k}, ${into.toFixed(1)} deep, frame ${f}`).toBeLessThan(SOLID.ramp * (1 + SOLID.deeper) + 0.005);
+          pace = now;
+        }
+      }
+      expect(deep, `${key}: nowhere to stand within it`).toBeGreaterThan(2);
+    }
   });
 });

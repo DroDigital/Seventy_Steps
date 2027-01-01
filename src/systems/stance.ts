@@ -100,10 +100,11 @@ const MIDDLE = -1;
 const turned = new WeakMap<Body, number>();
 
 /**
- * Where one standing at `from` turns to strike a body, and how far its skin is there. A horror with a model (2026-12-31: every part of it holds him off now, solid.ts): its middle, as
- * long as something of it lies before him on the way there that his blade comes to, from his knee to his waist; else the part that is nearest, a tail, a wing, an arm laid on the
- * ground, a leg of one he stands under (a lock or a blade's assist that turned him to a colossus's middle faced him at nothing), and the further round it is the nearer it has to be.
- * What he has turned to he keeps to till it is well out of reach, or he would look from one of its ropes to the next as they swing. Any other body: its place, its skin its radius off.
+ * Where one standing at `from` turns to strike a body, and how far its skin is there. A colossus with a model: the part of it that is nearest to his blade, from his knee to his waist
+ * (a lock or a blade's assist that turned him to its middle, standing among its legs, faced him at nothing). Any other horror with one (2026-12-31: every part of it holds him off now,
+ * solid.ts): its middle, as long as something of it lies before him on the way there that his blade comes to; else the nearest part too, a tail, a wing, an arm laid on the ground, and
+ * the further round it is the nearer it has to be. What he has turned to he keeps to till another is well nearer, or he would look from one of its ropes to the next as they swing. Any
+ * other body: its place, its skin its radius off.
  */
 export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
   const at = g.ecs.c.transform.get(e)?.pos;
@@ -112,24 +113,25 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
   const [mx, mz] = [at.x - from.x, at.z - from.z];
   const far = Math.hypot(mx, mz);
   const gap = far - (b?.radius ?? 0);
-  const p = b && (b.solid || hasStance(g, e)) ? partsNow(g, e) : null;
+  const stands = hasStance(g, e);
+  const p = b && (b.solid || stands) ? partsNow(g, e) : null;
   if (!b || !p) return { x: at.x, z: at.z, gap };
   const last = turned.get(b) ?? MIDDLE;
-  const under = far < b.radius; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
+  const among = stands || far < b.radius / 2; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
   let before = Infinity;
   const beside = { x: at.x, z: at.z, gap: Infinity };
   let [least, part] = [Infinity, MIDDLE];
   for (let i = 0; i < p.n; i++) {
     for (const y of AIMED) {
       const near = towards(p.caps, i * 7, from.x, from.y + y, from.z);
-      const off = under ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
-      if (!under && off < SOLID.before && near < before) before = near;
+      const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
+      if (!among && off < SOLID.before && near < before) before = near;
       const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
       if (cost < least) [least, part, beside.x, beside.z, beside.gap] = [cost, i, AT.x, AT.z, near];
     }
   }
   const comes = (to: number, was: boolean): boolean => to < SOLID.reaches + (was ? SOLID.keepsTo : 0);
-  if (under || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
+  if (among || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
     turned.set(b, part);
     return beside;
   }

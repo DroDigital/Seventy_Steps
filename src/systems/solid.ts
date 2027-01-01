@@ -574,7 +574,8 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
   }
   const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
   if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
-  const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
+  const sudden = h.deep <= 0 && deep > 1.5 * borne; // it did not come to where he is, it is there: a limb that has struck and is a body again, one he was let into. He is eased out of it, and not with a jolt
+  const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
   const haste = 1 + SOLID.deeper * Math.min(1, deep);
   h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
   const go = h.pace + comes;
