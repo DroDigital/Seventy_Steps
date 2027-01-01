@@ -83,18 +83,19 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..aae893b9 100644
+index f2bf0b13..0c4ae8ea 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -45,6 +45,7 @@ export const FEET = {
+@@ -45,6 +45,8 @@ export const FEET = {
    drawn: [0.06, 0.03] as const, // ...and it is picked up for that: so high at the most, of the leg, and so many metres for each it goes a second
    under: [0.1, 0.35] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
    deep: [0.03, 0.1] as const, // ...and metres, at the least: a rat's paw a centimetre deep does not come up out of the ground
-+  falls: 0.08, // of the leg: how high the hip of one that falls dead is, for its foot to be out of the ground altogether
++  falls: 0.08, // of the leg: how high the hip of one that falls dead is, for its foot to be out of the ground altogether...
++  drowns: [0.4, 0.7] as const, // ...but for one its clip has so deep in it, of the leg: it goes down into it, feet first
    loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
    air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
    longest: 0.6, // and the longest it ever takes
-@@ -104,6 +105,7 @@ export const LEANS = {
+@@ -104,6 +106,7 @@ export const LEANS = {
    high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
    raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
    rakes: 1.2, // a second: a blow that has a hand go along the ground quicker than this means to
@@ -102,7 +103,7 @@ index f2bf0b13..aae893b9 100644
    wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
    drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
    lands: 0.05, // seconds a hand takes to be quite down, or up...
-@@ -330,10 +332,42 @@ export const LIES = {
+@@ -330,10 +333,42 @@ export const LIES = {
    least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
    rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
    bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
@@ -123,7 +124,7 @@ index f2bf0b13..aae893b9 100644
 +  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
 +  still: 0.002, // a second: what slides no faster than this does not slide
 +  passes: 6, // how often the middle of all that slides is looked for again
-+  takes: 0.03, // seconds, a man's, in which the whole of it is got going by that
++  takes: 0.045, // seconds, a man's, in which the whole of it is got going by that
 +  eases: 0.006, // how near the floor a hand is before it is borne up
 +  goes: 0.03, // and how high a shoulder is that is out of the ground
 +  keeps: 0.45, // of its limb: how far off where its clip has it a hand or a foot is kept where it came down
@@ -147,7 +148,7 @@ index f2bf0b13..aae893b9 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -362,7 +396,7 @@ export const SERPENT = {
+@@ -362,7 +397,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -321,10 +322,10 @@ index 00000000..0366cac8
 +}
 diff --git a/src/render/models/life/falls.ts b/src/render/models/life/falls.ts
 new file mode 100644
-index 00000000..df6a9a9a
+index 00000000..dccdbf92
 --- /dev/null
 +++ b/src/render/models/life/falls.ts
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,190 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -413,7 +414,7 @@ index 00000000..df6a9a9a
 +  const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
 +  const spot = new Float32Array(3);
 +  let known = false;
-+  let [x, z, vx, vz] = [0, 0, 0, 0];
++  let [x, z, vx, vz, toX, toZ] = [0, 0, 0, 0, 0, 0]; // how far all of it is moved, how fast that changes, and how far it is to be
 +
 +  /** How most of what touches the ground slides over it, metres a second, into `M`; whether anything does. */
 +  const M: [number, number] = [0, 0];
@@ -462,7 +463,7 @@ index 00000000..df6a9a9a
 +      const a = limb.bones[limb.bones.length - 1] * 3;
 +      const { p } = stand;
 +      const out = smooth(p[limb.bones[0] * 3 + 1] / height / FALLS.goes); // (one whose shoulder is in the ground is in it as well)
-+      const down = low < (end.down ? 2 : 1) * FALLS.near * height && out > 0;
++      const down = low < (end.down ? 2 : 1) * FALLS.near * height && low > -FALLS.under * height && out > 0;
 +      if (known && down && end.down) [end.x, end.z] = [end.x - goesX, end.z - goesZ];
 +      else if (dt > 0) {
 +        const lets = near(FALLS.lets * root, dt);
@@ -470,12 +471,13 @@ index 00000000..df6a9a9a
 +      }
 +      end.down = down;
 +      const far = Math.hypot(end.x, end.z);
-+      const most = FALLS.keeps * long;
-+      if (far > most) [end.x, end.z] = [(end.x * most) / far, (end.z * most) / far]; // (past that it is drawn after)
++      const [most, freely] = [FALLS.keeps * long, 0.6 * FALLS.keeps * long];
++      const kept = far <= freely ? 1 : (freely + (most - freely) * Math.tanh((far - freely) / (most - freely))) / far; // (and the nearer it is to the end of its reach the more it is drawn after)
++      if (far > 2 * most) [end.x, end.z] = [(end.x * 2 * most) / far, (end.z * 2 * most) / far];
 +      const up = end.arm ? lifted(-low, FALLS.eases * height) * out * amount : 0;
 +      if (far * out < 1e-4 && up < 1e-4) continue;
 +      for (let c = 0; c < 4; c++) Q[c] = stand.q[(a / 3) * 4 + c];
-+      reach(model, pose, stand, limb, hinge, p[a] + end.x * out, p[a + 1] + up, p[a + 2] + end.z * out, Q, 0, 1, 1);
++      reach(model, pose, stand, limb, hinge, p[a] + end.x * kept * out, p[a + 1] + up, p[a + 2] + end.z * kept * out, Q, 0, 1, 1);
 +    }
 +  };
 +
@@ -483,18 +485,21 @@ index 00000000..df6a9a9a
 +    forget() {
 +      if (!known) return;
 +      known = false;
-+      x = z = vx = vz = 0;
++      x = z = vx = vz = toX = toZ = 0;
 +      for (const end of ends) [end.down, end.x, end.z] = [false, 0, 0];
 +    },
 +    lay(pose, stand, amount, dt) {
 +      for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
 +      if (known && dt > 0) {
 +        const held = slides(dt);
-+        const k = near(FALLS.takes * root, dt);
-+        vx += ((held ? -M[0] : 0) - vx) * k;
-+        vz += ((held ? -M[1] : 0) - vz) * k;
-+        x += vx * dt;
-+        z += vz * dt;
++        if (held) [toX, toZ] = [toX - M[0] * dt, toZ - M[1] * dt];
++        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
++        const w = 1 / (FALLS.takes * root);
++        const e = Math.exp(-w * dt);
++        const [offX, offZ] = [x - toX, z - toZ];
++        const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];
++        [x, z] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
++        [vx, vz] = [(vx - w * byX) * e, (vz - w * byZ) * e];
 +      }
 +      was.set(now);
 +      keeps(pose, stand, amount, dt);
@@ -512,7 +517,7 @@ index 00000000..df6a9a9a
 +
 +const Q = new Float32Array(4);
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cc..a3b210df 100644
+index 255bd1cc..97042947 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
@@ -597,7 +602,7 @@ index 255bd1cc..a3b210df 100644
 +        const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
          const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
 -        deep[i] = footing.free && !loop ? 1 : under;
-+        deep[i] = footing.falls ? 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long)) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself)
++        deep[i] = footing.falls ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself)
          held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }

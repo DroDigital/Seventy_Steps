@@ -68,6 +68,7 @@ export const MOTION: Motion = {
   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
   carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
+  shift: { every: [3, 7], over: 1, far: 0.03, list: 3, turn: 3 }, // (a tall thing on four hands: its weight goes from one pair to the other, and is seen to)
   gaze: { chest: 0.14, yaw: 46, up: 20, down: 44, hz: 0.85 },
   waves: [{ bones: /^(up|fore|hand)_[012367]$/, deg: 2.4, every: 3.8, late: 0.17, still: 0.1 }],
   soft: [

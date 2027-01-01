@@ -13,3 +13,5 @@
 - steps.any: true: hop aside mostly gone (hips 17.1 -> 10.7 %), faces you as it circles, hands slide less. Kept. Looking if the rest of the hop can go too.
 - steps: turn hips 0, chest 0, feet .4 (no any): no hop as it goes; one is left as it sets off aside (engine).
 - Howl, arm1, habits' times mended. Next: wounds in the midst of blows, tests, final films.
+- bossTrails (spin): right leg sides put it at .958 of .95; cured by more weight shift (far .03 list 3 turn 3): .935. Kept also since the wait was stiff.
+- Tests all pass, tsc clean. Third round looked at (st.png). Making the final films.

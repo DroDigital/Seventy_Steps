@@ -1,25 +1,146 @@
 /**
- * Two that share a heap and never breathe together; every note is a breath, so their arms and pipes are left to them.
+ * "Two amorphous idiot flute-players", that stand up out of one heap. They have no face to look with and no mind to be hurt in, and what
+ * they do is pipe: every note is a breath, and every paw is on a flute and stays there, "clutched in a monstrous paw", however the neck that
+ * plays it goes. For half of the fight they never breathe together, and only the sound of the one keeps the other on; from then on they are in
+ * step, and do all they do on one beat.
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
 import { MASS } from '../motionKinds';
-import type { Motion } from '../motionTypes';
+import type { Motion, MotionStroke } from '../motionTypes';
+
+type Turn = MotionStroke['turn'];
+type More = Partial<MotionStroke>;
+type Turned = readonly (readonly [bones: RegExp, turn: Turn])[];
+
+/** The heap rolled over on its foot, the bottom of it first. Both of them stand on it, and every arm goes with them. */
+const heaved = (x: number, y: number, z: number, more: More = {}): readonly MotionStroke[] => {
+  const { from = 0, to = 1 } = more;
+  return [
+    { side: 'own', ...more, bones: /^heap1$/, turn: [0.5 * x, 0.5 * y, 0.5 * z] },
+    { side: 'own', ...more, bones: /^heap2$/, turn: [0.5 * x, 0.5 * y, 0.5 * z], from: from + 0.05 * (to - from) },
+  ];
+};
+
+/** An arm that goes after its flute: its upper half, its lower, and the paw. (The lower arms grow out of the heap, and not out of the neck that plays: what a neck does they have to be told of. Each of these was found by what keeps the paw where it lay on the flute.) */
+const arm = (n: string, upper: Turn, fore: Turn, paw: Turn): Turned => [[new RegExp(`^arm_${n}_[12]$`), upper], [new RegExp(`^arm_${n}_[34]$`), fore], [new RegExp(`^paw_${n}$`), paw]];
+
+/** What one of them does with its neck and its flute, and its arms with it: so much of it (`k`), in the times of `more`. */
+const piping = (does: Turned) => (more: More = {}, k = 1): readonly MotionStroke[] => does.map(([bones, [x, y, z]]) => ({ side: 'own', ...more, bones, turn: [k * x, k * y, k * z] }));
+
+const first = {
+  standsUp: piping([ // its back straightens, and the top of it bends over the flute
+    [/^neck_a[1-3]$/, [-6, 0, 0]], [/^neck_a[5-7]$/, [5, 0, 0]],
+    ...arm('a1', [8, -5, 3], [-6, 15, -8], [6, -10, 6]), ...arm('a2', [-2, 5, -2], [-9, -19, 7], [9, 15, -3]), ...arm('a3', [3, -3, 3], [-19, 5, -7], [15, -3, 3]),
+  ]),
+  nods: piping([
+    [/^neck_a[4-7]$/, [3, 0, 0]],
+    ...arm('a1', [7, -4, 1], [-4, 12, -3], [4, -8, 2]), ...arm('a2', [10, 7, -1], [-11, -24, 2], [8, 17, -1]), ...arm('a3', [16, -5, 6], [-28, 8, -8], [18, -4, 2]),
+  ]),
+  chokes: piping([ // doubled up over it
+    [/^neck_a[1-3]$/, [7, 0, 0]], [/^neck_a[4-7]$/, [5, 0, 0]],
+    ...arm('a1', [11, -7, -1], [-7, 20, 5], [6, -13, -3]), ...arm('a2', [36, 7, 0], [-35, -30, -22], [21, 27, 14]), ...arm('a3', [47, -5, 13], [-60, -1, -24], [36, 6, 4]),
+  ]),
+  fluteAside: piping([ // (the lower of its paws have lost it)
+    [/^flute_a$/, [0, -20, 0]], [/^neck_a[4-7]$/, [0, -6, 0]],
+    ...arm('a1', [-3, -19, 1], [5, 11, -1], [-1, -14, 0]), ...arm('a2', [4, -15, 13], [-7, 20, -15], [3, -11, 8]),
+  ]),
+  fluteSinks: piping([ // (with two paws on it, and not three)
+    [/^flute_a$/, [8, 0, 0]], [/^neck_a[4-7]$/, [4, 0, -3]],
+    ...arm('a2', [22, -6, -7], [-38, -14, -4], [29, 21, 1]), ...arm('a3', [32, -3, -4], [-55, -10, -9], [37, 14, -1]),
+  ]),
+  leansIn: piping([[/^neck_a[1-3]$/, [0, 0, -7]], ...arm('a2', [2, -2, -10], [-1, 0, 3], [-1, 3, -3]), ...arm('a3', [-1, -1, -16], [-1, -9, 11], [1, 9, -6])]),
+};
+
+const second = {
+  leansOut: piping([
+    [/^neck_b[1-3]$/, [0, 3, -5]], [/^neck_b[4-7]$/, [-3, 0, -3]],
+    ...arm('b1', [-9, -5, -6], [5, 0, 1], [-2, 4, -2]), ...arm('b2', [-16, -5, -10], [19, -4, 4], [-10, 11, -6]),
+  ]),
+  nods: piping([[/^neck_b[4-7]$/, [3, 0, 0]], ...arm('b1', [6, 4, -1], [-3, -10, 3], [3, 6, -2]), ...arm('b2', [13, 10, -8], [-22, -22, 13], [15, 12, -5])]),
+  buckles: piping([ // it gives in the middle, and the top of it comes down upon the rest
+    [/^neck_b[1-3]$/, [-9, 0, -3]], [/^neck_b[4-7]$/, [11, 0, 0]],
+    ...arm('b1', [25, 14, -7], [-11, -33, 8], [8, 18, -5]), ...arm('b2', [16, 20, -21], [-51, -29, 38], [41, 21, -13]),
+  ]),
+  hauls: piping([ // the flute dragged in to it by both paws, and its neck shut over that
+    [/^neck_b[1-3]$/, [5, -4, 0]], [/^neck_b[4-7]$/, [8, 0, 0]],
+    ...arm('b1', [16, 9, 0], [-8, -29, -10], [8, 20, 9]), ...arm('b2', [31, 15, -16], [-51, -58, 14], [38, 38, 1]),
+  ]),
+  leansIn: piping([[/^neck_b[1-3]$/, [0, 0, 7]], ...arm('b2', [-6, 1, 13], [9, 4, -10], [-3, -4, 8])]),
+};
+
+/** A breath on its way: a swelling that goes up a neck from the heap to the lip, as a lump goes down a throat. */
+const breath = (who: 'a' | 'b', much: number, more: More = {}): MotionStroke => ({ side: 'own', hold: 0.05, late: 0.05, ...more, bones: new RegExp(`^(neck_${who}\\d|lip_${who})$`), turn: [0, 0, 0], size: [much, 0.3 * much, much] });
 
 export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
   sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.2 },
-  waves: [{ bones: /^heap[12]$/, deg: 1.5, every: 5.4, late: 0.2 }],
-  swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.05, every: 3.8, late: 0.16 }],
+  waves: [{ bones: /^heap[12]$/, deg: 1.8, every: 5.4, late: 0.2, axes: [0.8, 1] }],
+  swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 }],
+  lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],
-  hurt: { // the one that was struck chokes on its note, its neck flung back and the pipe with it; the other plays on. A blow in the heap they share shakes them both
-    guard: 0, give: 1.1, pain: 0.6, draws: 0.45,
-    dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.035, girth: 0.12, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
+  casts: { much: 0.8, step: 0, blows: { pipers_hush: null } }, // (the worst they do is to stop: nothing moves)
+  hurt: { // no cry and no look for who did it: a note goes wrong, and they have to find their way back into the piping
+    guard: 0, give: 0.9, pain: 0.6, draws: 0.12, clip: 0.4, slow: 0.9,
+    knock: { far: 0.03, hz: 1.4, damp: 0.5, tilt: 5 },
+    dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.05, girth: 0.16, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
     own: [
-      { at: /^(neck|flute|paw)_a$/, over: 1.1, does: [{ bones: /^neck_a[1-4]$/, turn: [-9, 0, 0], side: 'own', late: 0.05 }] },
-      { at: /^(neck|flute|paw)_b$/, over: 1.1, does: [{ bones: /^neck_b[1-4]$/, turn: [-9, 0, 0], side: 'own', late: 0.05 }] },
+      { at: /^(neck_[ab]|mass)$/, over: 0.5, does: heaved(-13, 0, 0, { along: true, hold: 0.2 }) }, // (the jolt of it goes through the heap to both)
+      { at: /^neck_a$/, over: 1.2, does: [ // the first chokes on its note: doubled up, it hacks at what is stuck in it; and the second, left to play alone, leans off from it
+        ...first.chokes({ hold: 0.6 }),
+        breath('a', 0.32, { from: 0.02, to: 0.7, hold: 0.5, late: 0.015 }),
+        ...heaved(9, 0, 0, { from: 0.3, beats: 2 }),
+        ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.8),
+      ] },
+      { at: /^neck_b$/, over: 1.25, does: [ // the second is the taller: it gives in the middle, and goes down by half; and the first goes on, and nods it up again by the beat
+        ...second.buckles({ hold: 0.55 }),
+        ...heaved(0, 0, -8, { hold: 0.4 }),
+        ...first.nods({ from: 0.25, beats: 2 }, 1),
+      ] },
+      { at: /^flute_a$/, over: 1.2, does: [ // knocked round in its lip: the paw at the lip goes with it, and the lower ones are left with nothing, and feel about for it
+        ...first.fluteAside({ hold: 0.5, to: 0.8 }),
+        { bones: /^arm_a3_[1-4]$/, turn: [-4, 0, 9], side: 'own', from: 0.1, beats: 2, late: 0.03, to: 0.85 },
+        { bones: /^arm_a2_[1-4]$/, turn: [-5, -3, 5], side: 'own', from: 0.16, beats: 2, late: 0.03, to: 0.88 },
+        { bones: /^paw_a3$/, turn: [-35, 0, 0], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
+        ...heaved(0, -14, 0, { hold: 0.4 }),
+      ] },
+      { at: /^flute_b$/, over: 1.25, does: [ // driven up into its lip: its head goes back, both paws fly off it, and it blows it clear
+        { bones: /^neck_b[4-7]$/, turn: [-7, 0, 0], side: 'own', to: 0.5, hold: 0.4 },
+        { bones: /^arm_b2_[1-4]$/, turn: [6, -4, -10], side: 'own', to: 0.75, hold: 0.5 },
+        breath('b', 0.5, { from: 0.2, to: 0.6 }),
+        ...second.nods({ from: 0.5, hold: 0.2 }, 2),
+        ...heaved(-8, 0, 0, { to: 0.55, hold: 0.4 }),
+        ...heaved(10, 0, 0, { from: 0.5, hold: 0.2 }),
+      ] },
+      { at: /^paw_a$/, over: 1.2, does: [ // the paw is off the flute at once, and shaken; the flute sinks under the two that are left
+        { bones: /^arm_a1_[1-4]$/, turn: [-3, -15, -3], side: 'own', hold: 0.6 },
+        { bones: /^(arm_a1_4|paw_a1)$/, turn: [14, 0, 24], side: 'own', from: 0.2, to: 0.85, beats: 3 },
+        ...first.fluteSinks({ hold: 0.5 }),
+        ...heaved(0, 12, 0, { hold: 0.4 }),
+      ] },
+      { at: /^paw_b$/, over: 1.3, does: [ // that one does not let go: it clutches the harder, and hauls the flute in to it, and its own neck down over that
+        ...second.hauls({ hold: 0.6 }, 0.8),
+        ...heaved(0, -12, 0, { hold: 0.4 }),
+      ] },
+      { at: /^mass$/, over: 1.3, does: [ // what they stand on gives under them: both are thrown together over the place, and apart again
+        ...first.leansIn({ beats: 1, hold: 0.3 }, 1.6),
+        ...second.leansIn({ beats: 1, hold: 0.3 }, 1.6),
+        ...heaved(16, 0, 0, { along: true, from: 0.15, hold: 0.4 }),
+      ] },
     ],
   },
+  habits: [
+    { until: 1, every: [3, 7], over: 3.4, does: [...first.standsUp({ hold: 0.4 }), breath('a', 0.22, { to: 0.5 })] }, // a longer breath than it has had yet, and the first is drawn up by it
+    { until: 1, every: [3, 7], over: 3, does: second.leansOut({ hold: 0.4 }, 0.85) }, // the second is carried off by its own line: they never look at one another
+    { until: 1, every: [4, 9], over: 3.2, does: [...first.nods({ beats: 3, to: 0.85 }, 1.3), ...second.nods({ beats: 3, from: 0.15 }, 1.3)] }, // "monotonous": the one nods to it, and the other has it from the sound of that, and late
+    { until: 1, every: [5, 10], over: 2.6, does: [ // "nameless paws": one has slid off its hole, and has to be put back
+      { bones: /^arm_a3_[1-4]$/, turn: [3, -3, 8], side: 'own', hold: 0.5, late: 0.03, to: 0.9 },
+      { bones: /^paw_a3$/, turn: [0, 0, 25], side: 'own', beats: 2, from: 0.2, to: 0.85 },
+    ] },
+    { every: [5, 10], over: 4.5, does: heaved(-4, 8, 18, { side: 'struck', hold: 0.35 }) }, // it sags to one side with both of them, and is a while standing up again
+    { from: 1, every: [3, 6], over: 3.2, does: [...heaved(10, 0, 0, { beats: 3 })] }, // and then one breath, one beat
+    { from: 1, every: [4, 8], over: 4, does: [...heaved(0, 24, 8, { beats: 1 })] }, // what is wound about itself is wound tighter, and lets go
+  ],
 };

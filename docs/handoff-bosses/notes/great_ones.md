@@ -3,3 +3,4 @@ Filmed b1-b7 (film/great_ones). Found: trunk is a post as it stands (hips 4-5% o
 Plan: a dancer: idle round add that sways to a measure in an S-curve (hips, trunk, head counter); habits; each wound = a figure of the dance it is thrown into (curtsey for thigh, arabesque for shin, relevé for foot, contraction/cambre for body, pirouette for upper arm, arm folded to breast for forearm, hand, crown put straight); later[1] own hurt: swings as a thing hung by its left wrist from the sky, legs loose.
 v1 of data written Fri Jan  1 04:38:52 UTC 2027; film d1.. next
 Round 1 seen (d1-d4): idle S-curve at much 1.35 good; wounds distinct; `over` cut x0.7 (1.7 lasted 140 frames). To mend: forearm not reaching the breast, heads bowed hide the face, first 9 frames slow (add a short jolt). Next: phase 1 wounds, blows' recoveries, phase/stagger/death adds.
+Round 2 data: adds for phase/stagger/death/blow closes, phase-1 thigh/foot/hand split. film f1,f2
