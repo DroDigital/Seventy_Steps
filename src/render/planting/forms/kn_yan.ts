@@ -16,7 +16,8 @@ import { turned, type Ring, type Turned } from '../turned';
 const [DEEP, MID, TIP] = [hex('#26312d'), hex('#57695c'), hex('#a3b39c')];
 const [NIGHT, BLUE, SKY] = [hex('#34487c'), hex('#7794cc'), hex('#c3d6ee')];
 const BONE = hex('#d6d2bd');
-const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#b18f45'), hex('#e2cb8c')];
+const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#bf861f'), hex('#e6c878')]
+const BLOOM = hex('#ecc65a'); // (the roof's blue takes half the yellow out of it);
 
 const TURN = Math.PI * 2;
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
@@ -204,7 +205,7 @@ function far(b: Brush, r: Rng): void {
     for (let t = 0.18; t < 1; t += 0.075) for (const w of [-1, 1]) {
       const at: Point = [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t];
       gorse.petal(at, w * between(r, 0.6, 1), 11, 2.2, (q) => lit(mixed(MID, TIP, q), m * (w > 0 ? 1.04 : 0.8)), 0, 0.2, 0.9);
-      if (t > 0.4 && r() < 0.62) gorse.disc([at[0] + w * 4, at[1] + 3], between(r, 3.6, 6.4), (out) => lit(mixed(STRAW, GOLD, out * 1.1 - 0.1), m * 1.08), 0.85);
+      if (t > 0.46 && r() < 0.4 + 0.5 * t) gorse.disc([at[0] + w * between(r, 1, 7), at[1] + between(r, -4, 9)], between(r, 4, 7.6), (out) => lit(mixed(BLOOM, GOLD, out * 1.3 - 0.1), m * between(r, 0.86, 1.24)), 0.85);
     }
   }
   const cycads = b.pen('cycads');
@@ -351,7 +352,7 @@ const gorse: Form = {
     for (let k = 0; k < n; k++) {
       const yaw = ((k + (r() - 0.5) * 0.4) / n) * TURN;
       const mid = k % 3 === 0;
-      b.card(plus(v(0, -0.06, 0), bearing(yaw), mid ? 0.03 : 0.16 * (level === 2 ? 3 : 1)), yaw, mid ? between(r, 0.94, 1.05) : between(r, 0.66, 0.88), mid ? 0.06 : 0.3, half * between(r, 0.88, 1.1), 'gorse', level === 0 ? 2 : 1, { ...STILL, light: [0.42, 1.06] }, (r() - 0.5) * 0.5);
+      b.card(plus(v(0, -0.06, 0), bearing(yaw), mid ? 0.03 : 0.16 * (level === 2 ? 3 : 1)), yaw, mid ? between(r, 0.94, 1.05) : between(r, 0.66, 0.88), mid ? 0.06 : 0.3, half * between(r, 0.88, 1.1), 'gorse', level === 0 ? 2 : 1, { ...STILL, light: [0.36, 1.26] }, (r() - 0.5) * 0.5);
     }
   },
 };
