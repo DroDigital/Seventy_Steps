@@ -88,11 +88,14 @@ def read_all():
 def plan_of(fam):
     got = {}
     p = f'{S}/assets/lists/{fam}.md'
-    needs = f'{S}/assets/needs/{fam}.json'
-    if os.path.exists(needs):
-        for x in json.load(open(needs, encoding='utf8')):
-            if x.get('words'):
-                got[x['id']] = dict(what=x['what'], size=x['size'], uses=[f'place:{fam}'], B=bool(x['breaks']), M=bool(x['moves']), rest=x['words'], need=x)
+    if fam.startswith('places'):  # what Tripo makes for the dungeons and arenas alone (assets/lists/places.md: rows and solos; the designers' words are in the needs)
+        mine = json.load(open(f'{S}/assets/lists/places_hands.json', encoding='utf8')).get(fam)  # (each hand has a record file of its own: places_castles, places_deep ...)
+        for f in sorted(glob.glob(f'{S}/assets/needs/*.json')):
+            place = os.path.basename(f)[:-5]
+            for x in json.load(open(f, encoding='utf8')):
+                if x.get('words') and x['id'] in (mine or ()):
+                    e = got.setdefault(x['id'], dict(what=x['what'], size=x['size'], uses=[], B=False, M=False, rest=x['words'], need=x))
+                    e['uses'].append(f'place:{place}'); e['B'] |= bool(x['breaks']); e['M'] |= bool(x['moves'])
         return got
     if not os.path.exists(p):
         return got

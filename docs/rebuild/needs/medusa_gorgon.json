@@ -13,7 +13,8 @@
   "where": "studio: in the centre of the floor",
   "breaks": false,
   "moves": "the cloth stirs, as in a draught, low down",
-  "weight": 3
+  "weight": 3,
+  "by": "row:instruments"
  },
  {
   "id": "trophy_wall",
@@ -29,7 +30,8 @@
   "where": "studio: on the west knee-wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "mirror_long",
@@ -45,7 +47,8 @@
   "where": "marceline: against the chimney breast",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:empire"
  },
  {
   "id": "dressing_table_marceline",
@@ -61,7 +64,8 @@
   "where": "marceline: by the window",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:empire"
  },
  {
   "id": "console_empire",
@@ -77,7 +81,8 @@
   "where": "hall: near the foot of the stair; its flame is the game's",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:empire"
  },
  {
   "id": "sofa_empire",
@@ -93,7 +98,8 @@
   "where": "parlour: under the long window; hall: one",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:empire"
  },
  {
   "id": "pier_glass_empire",
@@ -109,7 +115,8 @@
   "where": "hall: two; parlour: one; corner_room: one; marsh_room: one: all glass in this house but hers is turned to the wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:empire"
  },
  {
   "id": "secretary_planter",
@@ -125,7 +132,8 @@
   "where": "corner_room: against the west wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "grave_lime",
@@ -141,7 +149,8 @@
   "where": "cellar: two by the casks, one far off; the second is open and empty (same model, its crust broken in by the builder, or a second variant)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "storehouse_lime_barrel",
@@ -157,7 +166,8 @@
   "where": "rear_yard: five; cellar: two, empty",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "gate_pillar_carved",
@@ -173,7 +183,8 @@
   "where": "drive: either side of the entrance",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "linden_dying",
@@ -189,7 +200,8 @@
   "where": "drive: seven along its bends; lawn: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stone_guest_man",
@@ -205,7 +217,8 @@
   "where": "lawn: three; drive: two; the court: six",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:stone_guests"
  },
  {
   "id": "stone_guest_woman",
@@ -221,7 +234,8 @@
   "where": "lawn: three; drive: two; the court: six",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:stone_guests"
  },
  {
   "id": "stone_guest_child",
@@ -237,7 +251,8 @@
   "where": "lawn: three; the court: three",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:stone_guests"
  },
  {
   "id": "column_ionic_burnt",
@@ -253,7 +268,8 @@
   "where": "portico: five standing, one lying on the lawn",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bell_board",
@@ -269,7 +285,8 @@
   "where": "back_passage: over the door to the hall",
   "breaks": false,
   "moves": "one bell swings",
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "rocking_chair_cabin",
@@ -285,7 +302,8 @@
   "where": "cabin: by the hearth",
   "breaks": false,
   "moves": "rocks, and stops when one looks",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "wash_kettle",
@@ -301,7 +319,8 @@
   "where": "rear_yard: before the ruined kitchen house",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "ruin_chimney_a",

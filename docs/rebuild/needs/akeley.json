@@ -13,7 +13,8 @@
   "where": "study: the north-east corner",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:music"
  },
  {
   "id": "bust_poet_blind",
@@ -29,7 +30,8 @@
   "where": "study: on the bookcase by the north wall, the small lamp beside it",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cylinder_brain",
@@ -45,7 +47,8 @@
   "where": "study: over a dozen in a row on the high shelf (not the one on his side table: that one is his own model); cylinders: the ones near the eye (the rest are the shelf below)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_apparatus"
  },
  {
   "id": "shelf_cylinders",
@@ -61,7 +64,8 @@
   "where": "cylinders: both long walls from end to end, a pier of rock between two and two",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "machine_lenses",
@@ -77,7 +81,8 @@
   "where": "study: one of the two behind the fresh cylinder on the shelf; cylinders: at every tenth of the street, joined to a cylinder",
   "breaks": false,
   "moves": "the crosspiece turns a little after who goes by",
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_apparatus"
  },
  {
   "id": "machine_tubes",
@@ -93,7 +98,8 @@
   "where": "study: the other behind the fresh cylinder; cylinders: three",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_apparatus"
  },
  {
   "id": "machine_disc",
@@ -109,7 +115,8 @@
   "where": "study: in the near corner, on the floor among cords; cylinders: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:migo_apparatus"
  },
  {
   "id": "lattice_globe",
@@ -125,7 +132,8 @@
   "where": "outpost: two on the pit's edge; shaft: two at its foot; vault: one (the game sets a weak violet-grey light in them)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:migo_mine"
  },
  {
   "id": "stone_black",
@@ -141,7 +149,8 @@
   "where": "outpost: east of the pit, in its clamps",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_mine"
  },
  {
   "id": "clamps_stone",
@@ -157,7 +166,8 @@
   "where": "outpost: under the black stone",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "trough_sleeper",
@@ -173,7 +183,8 @@
   "where": "outpost: west of the pit, in a row",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_mine"
  },
  {
   "id": "hopper_pit",
@@ -189,7 +200,8 @@
   "where": "outpost: over the pit in its middle",
   "breaks": false,
   "moves": "the bucket sinks and comes back up, slowly",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "nozzle_arc",
@@ -205,7 +217,8 @@
   "where": "tunnel: three; gallery: six",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:migo_apparatus"
  },
  {
   "id": "crates_felt",
@@ -221,7 +234,8 @@
   "where": "hangar: in rows; shaft: one, by the disc's halt",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "rack_wings",
@@ -237,7 +251,8 @@
   "where": "hangar: along its east wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:migo_mine"
  },
  {
   "id": "boulder_round",
@@ -253,7 +268,8 @@
   "where": "cave: high in its south wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "disc_lift",
@@ -269,7 +285,8 @@
   "where": "shaft: broad enough to fill its middle; lift: a second, smaller",
   "breaks": false,
   "moves": "sinks and rises",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "doorway_georgian",
@@ -285,7 +302,8 @@
   "where": "porch: in the house's front",
   "breaks": false,
   "moves": "the door opens inward",
-  "weight": 3
+  "weight": 3,
+  "by": "row:doorways"
  },
  {
   "id": "windmill_farm",
@@ -301,7 +319,8 @@
   "where": "barnyard: between house and barn, at the back",
   "breaks": false,
   "moves": "the wheel turns, sticks, turns",
-  "weight": 3
+  "weight": 3,
+  "by": "row:towers"
  },
  {
   "id": "car_battered_ford",
@@ -317,7 +336,8 @@
   "where": "barnyard: in the open shelter",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:cars"
  },
  {
   "id": "kennel_chain",
@@ -333,7 +353,8 @@
   "where": "porch: along the house's west side",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "mattress_window",
@@ -349,7 +370,8 @@
   "where": "kitchen: all its windows; barn: one",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "table_laid_one",
@@ -365,7 +387,8 @@
   "where": "dining: in the middle",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "shelf_curiosities",
@@ -381,7 +404,8 @@
   "where": "vault: round the wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "range_iron_a",

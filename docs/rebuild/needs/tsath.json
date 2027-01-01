@@ -13,7 +13,8 @@
   "where": "blue_gate: two at the road, two at the street",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_city"
  },
  {
   "id": "tower_front_a",
@@ -29,7 +30,8 @@
   "where": "avenue: both sides, stacked and side by side to 34 m",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_city"
  },
  {
   "id": "tower_front_b",
@@ -45,7 +47,8 @@
   "where": "avenue, market: between the others",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "image_tsathoggua",
@@ -61,7 +64,8 @@
   "where": "nkai: in the burrow-mouths; red_yoth: four; scaled .6 to 1.8",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_things"
  },
  {
   "id": "image_dissolved",
@@ -77,7 +81,8 @@
   "where": "rise: roped on the hoist",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "pedestal_onyx",
@@ -93,7 +98,8 @@
   "where": "temple: slid back from the slot it covered",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cloths_shub",
@@ -109,7 +115,8 @@
   "where": "temple: hung over the bare walls by a later cult",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:hangings"
  },
  {
   "id": "searchlight_atom",
@@ -125,7 +132,8 @@
   "where": "span, troughs, nkai (there alight)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_things"
  },
  {
   "id": "harness_expedition",
@@ -141,7 +149,8 @@
   "where": "troughs: where they lay down",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "pigeonholes_ebony",
@@ -157,7 +166,8 @@
   "where": "suite: standing as screens",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "writing_machine",
@@ -173,7 +183,8 @@
   "where": "suite",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "desk_membrane",
@@ -189,7 +200,8 @@
   "where": "suite",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "tabouret_lacquer",
@@ -205,7 +217,8 @@
   "where": "suite, market",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "cushions_velvet",
@@ -221,7 +234,8 @@
   "where": "suite, terrace, market",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "energy_globe",
@@ -237,7 +251,8 @@
   "where": "suite (four of them alight), terrace, tribunal",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "seat_gnag",
@@ -253,7 +268,8 @@
   "where": "tribunal: on the judges floor",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:tsath_things"
  },
  {
   "id": "basin_bath_gold",
@@ -269,7 +285,8 @@
   "where": "baths: the trap's mouths are theirs",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "fountain_tsath",
@@ -285,7 +302,8 @@
   "where": "market",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:tsath_city"
  },
  {
   "id": "slab_auction",
@@ -301,7 +319,8 @@
   "where": "market",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stall_silk_knyan",
@@ -317,7 +336,8 @@
   "where": "market",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "ymbhi_niche",
@@ -333,7 +353,8 @@
   "where": "guardhouse",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "transport_car",
@@ -349,7 +370,8 @@
   "where": "transport",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_things"
  },
  {
   "id": "stall_gyaa",
@@ -365,7 +387,8 @@
   "where": "stables",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "altar_yoth_low",
@@ -381,7 +404,8 @@
   "where": "red_yoth: on the second platform",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "relief_quadruped",
@@ -397,7 +421,8 @@
   "where": "red_yoth, serpent_vault",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:reliefs"
  },
  {
   "id": "case_plates_yoth",
@@ -413,7 +438,8 @@
   "where": "serpent_vault",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hoist_idol",
@@ -429,7 +455,8 @@
   "where": "rise: the lift itself",
   "breaks": false,
   "moves": "the whole platform rides up and down 46 m",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "seal_basalt",
@@ -445,7 +472,8 @@
   "where": "temple_stair: at the foot, between it and the span",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:tsath_city"
  },
  {
   "id": "trough_lip",
@@ -461,7 +489,8 @@
   "where": "nkai, troughs, span",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "tree_knyan_evergreen",
@@ -477,7 +506,8 @@
   "where": "cloister",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "brazier_stone_a",

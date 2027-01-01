@@ -13,7 +13,8 @@
   "where": "loft: on the low book cases, left of the table",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:witch_small"
  },
  {
   "id": "bookcase_low_witch",
@@ -29,7 +30,8 @@
   "where": "loft: along the two low sides, propped level on the slanting floor",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "table_bench_fixed",
@@ -45,7 +47,8 @@
   "where": "loft: the middle (the same model, true size, in the garret beside the notch)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bowl_chased_pale",
@@ -61,7 +64,8 @@
   "where": "loft: on the table",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:witch_small"
  },
  {
   "id": "aperture_pegged_planks",
@@ -77,7 +81,8 @@
   "where": "landing, on the level loft: in the +z partition (the shortcut; it falls outward when the pegs are struck)",
   "breaks": true,
   "moves": "the whole panel falls flat onto the loft floor",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "balustrade_dream_terrace",
@@ -93,7 +98,8 @@
   "where": "terrace: along its open edge",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:witch_small"
  },
  {
   "id": "city_disc_pinnacle",
@@ -109,7 +115,8 @@
   "where": "terrace: the city, set at true size near, at a half and a quarter farther off",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "city_domes_minarets",
@@ -125,7 +132,8 @@
   "where": "terrace: the city between the pinnacles, seen from above",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "rock_crone_kneeling",
@@ -141,7 +149,8 @@
   "where": "hillside: at the top of the slope",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:stone_guests"
  },
  {
   "id": "rock_small_pointing",
@@ -157,7 +166,8 @@
   "where": "hillside: beside the kneeling rock; its splinter points back to the slit",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "rathole_plaster_gnawed",
@@ -173,7 +183,8 @@
   "where": "gulf and garret: the gigantic rat-hole, both sides of the wall; the same at a tenth of its size in `gilman`, a brass candlestick jammed in it, and in `elwood`",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "tin_sheet_gnawed",
@@ -189,7 +200,8 @@
   "where": "gilman: beside the rat-hole at .35 m; elwood: over the first hole; garret: on the slant wall at 4.5 m",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_small_heap",
@@ -205,7 +217,8 @@
   "where": "gulf: the broad end, behind the fallen timber",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "samovar_brass_dombrowski",
@@ -221,7 +234,8 @@
   "where": "dombrowski: on the drawers",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "shrine_loomfixer",
@@ -237,7 +251,8 @@
   "where": "parlour: beside the bricked-up hearth, three of its candles lit by the engine",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bench_loomfixer",
@@ -253,7 +268,8 @@
   "where": "parlour: under the street window",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "nest_jenkin",
@@ -269,7 +285,8 @@
   "where": "burrow: against its far side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "pump_yard_iron",
@@ -285,7 +302,8 @@
   "where": "outside: the yard (also `shunned_cellar`, garden)",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "row:farm"
  },
  {
   "id": "bed_iron_a",
@@ -436,7 +454,8 @@
   "where": "gulf: laid on the ossuary",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:witch_small"
  },
  {
   "id": "couch_stained",
@@ -452,7 +471,8 @@
   "where": "elwood: against the street side, across the room from the host's bed",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "snowshoes_ash",
@@ -468,7 +488,8 @@
   "where": "desrochers: on a nail by the door",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "plumb_bob_chalk",
@@ -484,7 +505,8 @@
   "where": "gilman: from a nail in the slant wall, hanging a hand's breadth off the plaster",
   "breaks": false,
   "moves": "swings a little when a floor speaks",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "crucifix_nickel_broken",
@@ -500,7 +522,8 @@
   "where": "burrow: by the nest",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "rug_worn_a",

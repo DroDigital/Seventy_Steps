@@ -30,3 +30,12 @@ Columns are straight, their top flat and level (something will rest on it), abou
 - lantern_hand_a — a tin barn lantern, dented, soot in its glass, unlit — .2×.36×.2 — page 512 — set:lantern
 - fountain_stone_a — a round basin of worn stone with a broken jet pillar in it, dry — 2.8×1.5×2.8 — set:fountain
 - bench_stone_a — a garden bench of stone on two scrolled supports, mossed — 1.6×.5×.5 — new; gardens, churchyards
+
+## The rows
+(six rows, one generation kept back for a retry; in a row all are drawn about equally large, `size` brings each to its true metres)
+- row_built_columns: column_serpent_a, column_cyclopean_a, column_basalt_a, column_twisted_a, column_onyx_a
+- row_built_statues: column_doric_broken_a, statue_robed_a, statue_hooded_a, sphinx_a
+- row_built_fires: brazier_a, brazier_stone_a, candelabrum_floor_a (B), lantern_hand_a
+- row_built_ruins: ruin_chimney_a, ruin_wall_a, ruin_gable_a, ruin_arch_gothic_a
+- row_built_dream: ruin_arch_round_a, ruin_colonnade_a, ruin_slabs_a, lamppost_dream_a
+- row_built_low: ruin_slabs_rlyeh_a, column_drums_a, fountain_stone_a, bench_stone_a

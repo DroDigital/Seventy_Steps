@@ -13,7 +13,8 @@
   "where": "rattle: in sizes from .6 to 1",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yig_temple"
  },
  {
   "id": "rib_vertebra_arch",
@@ -29,7 +30,8 @@
   "where": "tail: eleven; gullet: seven (narrower); beam of sloughs by the same hand",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yig_temple"
  },
  {
   "id": "scale_slab_wall",
@@ -45,7 +47,8 @@
   "where": "the land: both sides of rattle and tail, the mound foot; the arena wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "wagon_davis",
@@ -61,7 +64,8 @@
   "where": "tail",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hearth_davis",
@@ -77,7 +81,8 @@
   "where": "cabin: south wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bed_davis",
@@ -93,7 +98,8 @@
   "where": "cabin",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "boulders_brood",
@@ -109,7 +115,8 @@
   "where": "burrow",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "tomtom_great",
@@ -125,7 +132,8 @@
   "where": "drums, jaw_yard; the arena: all six",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yig_gold"
  },
  {
   "id": "medicine_pole",
@@ -141,7 +149,8 @@
   "where": "drums",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yig_gold"
  },
  {
   "id": "corn_stook",
@@ -157,7 +166,8 @@
   "where": "drums, beat; the arena",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "shrub_knyan",
@@ -173,7 +183,8 @@
   "where": "back; the mound flank",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "relief_yig_narrative",
@@ -189,7 +200,8 @@
   "where": "winding",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:reliefs"
  },
  {
   "id": "torch_williams",
@@ -205,7 +217,8 @@
   "where": "hole",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "heap_packages",
@@ -221,7 +234,8 @@
   "where": "crypt: six of them fade",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "lamp_garrison",
@@ -237,7 +251,8 @@
   "where": "crypt",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "idol_yig_niche",
@@ -253,7 +268,8 @@
   "where": "between: north niche",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yig_temple"
  },
  {
   "id": "idol_tulu_niche",
@@ -269,7 +285,8 @@
   "where": "between: south niche",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yig_temple"
  },
  {
   "id": "straw_den",
@@ -285,7 +302,8 @@
   "where": "pens",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "slough_a",
@@ -301,7 +319,8 @@
   "where": "sloughs: hung in rows, two takes for variety",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yig_temple"
  },
  {
   "id": "slough_great",
@@ -317,7 +336,8 @@
   "where": "sloughs: down the middle",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "beam_rib",
@@ -333,7 +353,8 @@
   "where": "sloughs: across the mouth, seen from the road",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "yig_calendar",
@@ -349,7 +370,8 @@
   "where": "beat",
   "breaks": false,
   "moves": "the tail: its twelve rings, hinged one on another, rise together and fall on the drum",
-  "weight": 3
+  "weight": 3,
+  "by": "solo"
  },
  {
   "id": "drum_day",
@@ -365,7 +387,8 @@
   "where": "beat",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "tripod_basin_gold",
@@ -381,7 +404,8 @@
   "where": "beat",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yig_gold"
  },
  {
   "id": "altar_hollow_gold",
@@ -397,7 +421,8 @@
   "where": "beat",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yig_gold"
  },
  {
   "id": "fang_shed",
@@ -413,7 +438,8 @@
   "where": "jaw_yard",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yig_gold"
  },
  {
   "id": "table_plank_a",

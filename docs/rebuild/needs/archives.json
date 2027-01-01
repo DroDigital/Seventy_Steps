@@ -18,7 +18,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, chair, stool, tablecloth, wood, people, altar, straight legs, several tables"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, chair, stool, tablecloth, wood, people, altar, straight legs, several tables",
+  "by": "bench or kit"
  },
  {
   "id": "shelf_wood_colossal",
@@ -34,7 +35,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, titles, ladder, people, small modern books, candles, skull, several bookcases"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, titles, ladder, people, small modern books, candles, skull, several bookcases",
+  "by": "bench or kit"
  },
  {
   "id": "book_colossal_open",
@@ -50,7 +52,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, latin text, runes, magic circle, glowing, candle, several books"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, latin text, runes, magic circle, glowing, candle, several books",
+  "by": "row:yith_things"
  },
  {
   "id": "jars_rods_writing",
@@ -66,7 +69,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pens, quills, letters, bottle labels, people, several groups, bright purple"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, pens, quills, letters, bottle labels, people, several groups, bright purple",
+  "by": "bench or kit"
  },
  {
   "id": "globe_crystal_lamp",
@@ -82,7 +86,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, glow, fortune teller, hands, electric bulb, world map, letters, bright colour, several globes"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, glow, fortune teller, hands, electric bulb, world map, letters, bright colour, several globes",
+  "by": "row:yith_things"
  },
  {
   "id": "lattice_round_window",
@@ -98,7 +103,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, church rose window, coloured glass, people, letters, light rays, porthole bolts, several windows"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, church rose window, coloured glass, people, letters, light rays, porthole bolts, several windows",
+  "by": "bench or kit"
  },
  {
   "id": "relief_curvilinear_a",
@@ -114,7 +120,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, faces, people, celtic knot, flowers, snakes, octopus, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, faces, people, celtic knot, flowers, snakes, octopus, frame, several panels, colour",
+  "by": "row:reliefs"
  },
  {
   "id": "shelf_vault_wall",
@@ -130,7 +137,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, bank safe dial, filing cabinet labels, lockers, rust, colour, people, several modules"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, bank safe dial, filing cabinet labels, lockers, rust, colour, people, several modules",
+  "by": "bench or kit"
  },
  {
   "id": "shelf_vault_sprung",
@@ -146,7 +154,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, lockers, rust, colour, people, fire damage, several modules"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, lockers, rust, colour, people, fire damage, several modules",
+  "by": "bench or kit"
  },
  {
   "id": "case_metal_heap",
@@ -162,7 +171,8 @@
   "breaks": true,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, labels, suitcases, handles, modern laptops, rust, several heaps"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, labels, suitcases, handles, modern laptops, rust, several heaps",
+  "by": "bench or kit"
  },
  {
   "id": "block_convex_carved",
@@ -178,7 +188,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, brick, face, coffin, several blocks, mortar"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, brick, face, coffin, several blocks, mortar",
+  "by": "row:yith_things"
  },
  {
   "id": "boat_car_wreck",
@@ -194,7 +205,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, car, windscreen, steering wheel, seats, wheels, spaceship, lights, letters, water, oars, several cars"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, car, windscreen, steering wheel, seats, wheels, spaceship, lights, letters, water, oars, several cars",
+  "by": "bench or kit"
  },
  {
   "id": "engine_colossal_a",
@@ -210,7 +222,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, steampunk brass, gears with teeth, clock, screens, lights, cables, letters, people, several machines"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, steampunk brass, gears with teeth, clock, screens, lights, cables, letters, people, several machines",
+  "by": "row:yith_engines"
  },
  {
   "id": "engine_vitreous_b",
@@ -226,7 +239,8 @@
   "breaks": false,
   "moves": "the spindle with its four mirrors turns slowly",
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, neon, glow, sparks, electric cables, screen, brass, steampunk, letters, people, several machines"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, neon, glow, sparks, electric cables, screen, brass, steampunk, letters, people, several machines",
+  "by": "row:yith_engines"
  },
  {
   "id": "trapdoor_banded_open",
@@ -242,7 +256,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wooden hatch, hinges of iron, glowing, magic signs, ladder, several lids"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wooden hatch, hinges of iron, glowing, magic signs, ladder, several lids",
+  "by": "bench or kit"
  },
  {
   "id": "trapdoor_banded_sealed",
@@ -258,7 +273,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wood, handle, glowing, magic signs, several lids"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, manhole letters, wood, handle, glowing, magic signs, several lids",
+  "by": "bench or kit"
  },
  {
   "id": "weapon_camera_guard",
@@ -274,7 +290,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, modern camera, gun barrel, brand, letters, cannon, glowing, people, several weapons"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, modern camera, gun barrel, brand, letters, cannon, glowing, people, several weapons",
+  "by": "row:yith_things"
  },
  {
   "id": "yithian_husk",
@@ -290,7 +307,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fresh, wet, blood, octopus, human, mouth with teeth, standing, traffic cone, several creatures"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, fresh, wet, blood, octopus, human, mouth with teeth, standing, traffic cone, several creatures",
+  "by": "row:yith_engines"
  },
  {
   "id": "clay_thing_alien",
@@ -306,7 +324,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, person, animal, vase, letters, monster teeth, octopus, glaze, colour, several sculptures"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, face, person, animal, vase, letters, monster teeth, octopus, glaze, colour, several sculptures",
+  "by": "row:yith_things"
  },
  {
   "id": "pedestal_low_metal",
@@ -322,7 +341,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, stool, column, letters, wood, birdbath, several stands"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, stool, column, letters, wood, birdbath, several stands",
+  "by": "bench or kit"
  },
  {
   "id": "reading_block_metal",
@@ -338,7 +358,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lectern on a post, book, letters, computer, several blocks"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lectern on a post, book, letters, computer, several blocks",
+  "by": "bench or kit"
  },
  {
   "id": "relief_sggha",
@@ -354,7 +375,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, people, faces, colour, chalk, graffiti names, frame, several panels"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, people, faces, colour, chalk, graffiti names, frame, several panels",
+  "by": "bench or kit"
  },
  {
   "id": "pillar_symbol_a",
@@ -370,7 +392,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, runes, Greek column, face, several pillars"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, numbers, runes, Greek column, face, several pillars",
+  "by": "bench or kit"
  },
  {
   "id": "metal_ingot_stack",
@@ -386,7 +409,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gold, silver shine, letters, bricks, wood, several stacks"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gold, silver shine, letters, bricks, wood, several stacks",
+  "by": "bench or kit"
  },
  {
   "id": "column_basalt_square",
@@ -402,7 +426,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, capital, base moulding, marble, hexagonal, several piers"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, capital, base moulding, marble, hexagonal, several piers",
+  "by": "bench or kit"
  },
  {
   "id": "basalt_door_leaf",
@@ -418,7 +443,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, handle, hinges, wood, ring, several doors"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, carving, letters, handle, hinges, wood, ring, several doors",
+  "by": "bench or kit"
  },
  {
   "id": "hoist_tripod_cage",
@@ -434,7 +460,8 @@
   "breaks": false,
   "moves": "the cage runs down and up by itself, parted from the legs; the drum turns",
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gallows, noose, people, electric motor, letters, brand, elevator shaft walls, several hoists"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gallows, noose, people, electric motor, letters, brand, elevator shaft walls, several hoists",
+  "by": "row:yith_engines"
  },
  {
   "id": "digger_camp_kit",
@@ -450,6 +477,7 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels, tent standing, campfire, modern plastic, several heaps"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels, tent standing, campfire, modern plastic, several heaps",
+  "by": "bench or kit"
  }
 ]

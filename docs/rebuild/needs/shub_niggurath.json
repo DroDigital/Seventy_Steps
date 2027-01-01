@@ -13,7 +13,8 @@
   "where": "well: on the landing before the cave",
   "breaks": false,
   "moves": "the cylinder turns, the crank creeps",
-  "weight": 3
+  "weight": 3,
+  "by": "row:instruments"
  },
  {
   "id": "altar_goat",
@@ -29,7 +30,8 @@
   "where": "well: on the altar's step",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:altars"
  },
  {
   "id": "horned_post",
@@ -45,7 +47,8 @@
   "where": "well: eight about the round terrace; temple: two; pit: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:goat_wood"
  },
  {
   "id": "shrine_mother",
@@ -61,7 +64,8 @@
   "where": "temple: against its east wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:goat_wood"
  },
  {
   "id": "copper_door",
@@ -77,7 +81,8 @@
   "where": "temple: its two leaves",
   "breaks": false,
   "moves": "each leaf, hung at its outer edge",
-  "weight": 2
+  "weight": 2,
+  "by": "row:goat_wood"
  },
  {
   "id": "trunk_forked",
@@ -93,7 +98,8 @@
   "where": "verge: four; about the well's rim: five; porch: three; the court: two at the back",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:trunks"
  },
  {
   "id": "trunk_wall_a",
@@ -109,7 +115,8 @@
   "where": "verge, brink_walk, porch and the well's rim: the wall; mixed with trunk_wall_b",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "trunk_wall_b",
@@ -125,7 +132,8 @@
   "where": "verge, brink_walk, porch, well's rim",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "root_arch_low",
@@ -141,7 +149,8 @@
   "where": "warren: five; brood: two; hollow_tree: its foot; brink_walk: two; the court: its three arches may be made of three of them, larger",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:trunks"
  },
  {
   "id": "pod_cluster",
@@ -157,7 +166,8 @@
   "where": "brood: six; hollow_tree: two; the court: six, in place of the pods that shine",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:goat_wood"
  },
  {
   "id": "pod_open",
@@ -173,7 +183,8 @@
   "where": "brood: four; warren: two; the court: three",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:goat_wood"
  },
  {
   "id": "stone_round",
@@ -189,7 +200,8 @@
   "where": "cave_mouth: rolled off",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "goat_offerings",
@@ -205,7 +217,8 @@
   "where": "verge: at the foot of the first forked trees; well: by the altar; the court: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_ribcage_a",

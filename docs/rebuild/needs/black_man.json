@@ -13,7 +13,8 @@
   "where": "bald: in the middle",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "row_stone_a",
@@ -29,7 +30,8 @@
   "where": "rows: in two short rows that meet the arena's; the arena's eight rows, mixed with b and c",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "row_stone_b",
@@ -45,7 +47,8 @@
   "where": "rows; the arena's rows",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "row_stone_c",
@@ -61,7 +64,8 @@
   "where": "rows; the arena's rows",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "slab_leaning_great",
@@ -77,7 +81,8 @@
   "where": "first_reach: three; leaning_room: its walls; strait: two; look_out: one",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cauldron_tripod",
@@ -93,7 +98,8 @@
   "where": "black_yard: over the fire; the court: one, in place of the present one",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:vessels"
  },
  {
   "id": "balefire_stack",
@@ -109,7 +115,8 @@
   "where": "black_yard: one; the court: two, by the ring's back",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "fire_basket_stake",
@@ -125,7 +132,8 @@
   "where": "first_reach 2, black_yard 2, strait 0, rows 1, the court 2: a fire on it only where the book says so",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "robe_tree",
@@ -141,7 +149,8 @@
   "where": "coffin: the vestry, in the wide end",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "goat_stake",
@@ -157,7 +166,8 @@
   "where": "black_yard: under the pulpit",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "cock_crate",
@@ -173,7 +183,8 @@
   "where": "black_yard: by the way out",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "altar_older",
@@ -189,7 +200,8 @@
   "where": "the court: in place of the altar stone, under the book",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:altars"
  },
  {
   "id": "dark_lantern_police",
@@ -205,7 +217,8 @@
   "where": "first_reach: dropped in the raid; strait: one",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "row:gear"
  },
  {
   "id": "thorn_wind_bent",
@@ -221,7 +234,8 @@
   "where": "mouth: three; the brows above the ravine, seen against the sky; rows: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "skiff_a",

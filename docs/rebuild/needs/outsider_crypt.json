@@ -13,7 +13,8 @@
   "where": "wood: the one that is climbed down (its trunk at −37, 41.5) and one by the moat; the trunk is kept clear for the deck and the vines of the game",
   "breaks": false,
   "moves": "the outer thirds of the limbs sway slowly, all together",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "oak_nighted_bent",
@@ -29,7 +30,8 @@
   "where": "wood: about the clearing and along the moat",
   "breaks": false,
   "moves": "the limbs sway slowly",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "frame_gilded_great",
@@ -45,7 +47,8 @@
   "where": "mirror: the middle of the east wall, opposite the golden arch",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:frames"
  },
  {
   "id": "frame_black_empty",
@@ -61,7 +64,8 @@
   "where": "nave: the middle of the east wall, straight under the other one",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:frames"
  },
  {
   "id": "arch_golden_moulded",
@@ -77,7 +81,8 @@
   "where": "antechamber to mirror: the way with the mist",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:frames"
  },
  {
   "id": "hanging_brown_fall",
@@ -93,7 +98,8 @@
   "where": "hangings: the walls, four of the ten whole on their rods by turning to the left third only",
   "breaks": false,
   "moves": "the hanging part breathes a hand's breadth and settles",
-  "weight": 2
+  "weight": 2,
+  "by": "row:hangings"
  },
  {
   "id": "table_places_laid_dust",
@@ -109,7 +115,8 @@
   "where": "nave: end to end down the middle bay",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "candle_stubs_sill",
@@ -125,7 +132,8 @@
   "where": "hangings and library: on the sills of the candle windows; nave: one on the table's end",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "shelf_antique_books",
@@ -141,7 +149,8 @@
   "where": "library: both long walls, floor and gallery",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "book_coloured_open",
@@ -157,7 +166,8 @@
   "where": "library: on the floor under the candle window; wood: one by the moat, lying on its face",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "box_oblong_marble",
@@ -173,7 +183,8 @@
   "where": "tomb: on three tiers of marble shelves round the drum; niches: four",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "slab_trapdoor_round",
@@ -189,7 +200,8 @@
   "where": "tomb: in the middle of the floor; it is pushed up and falls to",
   "breaks": false,
   "moves": "the disc: it lifts at one edge, slides and falls back",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "portal_stone_chiselled",
@@ -205,7 +217,8 @@
   "where": "tomb to moon_steps: standing open inward",
   "breaks": false,
   "moves": "the leaf turns on its pivots",
-  "weight": 3
+  "weight": 3,
+  "by": "row:frames"
  },
  {
   "id": "grating_iron_ornate",
@@ -221,7 +234,8 @@
   "where": "moon_steps to churchyard: at the head of the steps, black against the full moon",
   "breaks": false,
   "moves": "the two leaves turn outward",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "spire_ruined_church",
@@ -237,7 +251,8 @@
   "where": "the land east of the churchyard, at the west end of the ruined church over the tomb",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:towers"
  },
  {
   "id": "column_marble_stele",
@@ -253,7 +268,8 @@
   "where": "churchyard: among the slabs both sides of the white path",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "chandelier_ballroom",
@@ -269,7 +285,8 @@
   "where": "gallery: two; mirror: one over the ring (the game lights the candles)",
   "breaks": false,
   "moves": "the whole swings a little on its chain",
-  "weight": 3
+  "weight": 3,
+  "by": "row:chandeliers"
  },
  {
   "id": "sofa_alcove_gilt",
@@ -285,7 +302,8 @@
   "where": "mirror and gallery: in the alcoves; two overturned; antechamber: two",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "chair_ball_fallen",
@@ -301,7 +319,8 @@
   "where": "gallery: thrown down toward the doors; mirror: thrown to the walls",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "double_bass_dropped",
@@ -317,7 +336,8 @@
   "where": "gallery: on the musicians' loft stair foot",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "row:music"
  },
  {
   "id": "carriage_door_open",
@@ -333,7 +353,8 @@
   "where": "park: on the drive before the west end, one with its lamps lit by the game",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "palm_tub_house",
@@ -349,7 +370,8 @@
   "where": "cloister: down both sides of the winter-garden",
   "breaks": false,
   "moves": "the fronds dip now and then as if something had passed",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_play_ring",
@@ -365,7 +387,8 @@
   "where": "undercrypt: the middle of the floor",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_skulls_a",

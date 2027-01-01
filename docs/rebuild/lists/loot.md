@@ -31,3 +31,13 @@ Read `$S/reports/items.md` first: it has each thing's true size, builder and tal
 - tome_a — a thick quarto of the seventeenth century in cracked black leather, iron clasps, corner bosses, closed, lying flat — .34×.12×.44 — tomes — M: the front board, the clasps
 - lectern_iron_a — a stand for a forbidden book: a sloping oak desk on an iron stem with a chain — .62×1.22×.5 — tome's lectern
 - sawhorse_a — a carpenter's rough sawhorse — 1.0×.6×.4 — the stand a weapon lies on
+
+## The rows
+Seven generations at most. The first four are made together; if nothing in them has failed the last three are as written, else what failed goes into them.
+- row_loot_arms: rapier_a cane_blade_a lectern_iron_a sawhorse_a
+- row_loot_oils_one: oil_olibanum_a oil_petrol_a oil_sanctuary_a oil_river_a
+- row_loot_oils_two: oil_ghazi_a oil_dothur_a laudanum_a oil_bottle_a
+- row_loot_shot: revolver_a cartridge_a cartridge_silver_a cartridge_box_a
+- row_loot_treasure: vial_silver_a gold_armlet_a ruby_a trapezohedron_shard_a
+- row_loot_cases: tome_a keepsake_box_a reagent_a
+- row_loot_small: star_stone_a salts_a gold_coins_a

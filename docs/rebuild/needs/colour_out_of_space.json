@@ -13,7 +13,8 @@
   "where": "the arena's court: the ring's heart, in place of the well built in code",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "tree_orchard_grey_a",
@@ -29,7 +30,8 @@
   "where": "orchard: in two rows beside the ramp; pasture: one by the wall; the court: three",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "tree_orchard_grey_b",
@@ -45,7 +47,8 @@
   "where": "orchard, the brook's upper slope (4), the court (3)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hearth_cavernous",
@@ -61,7 +64,8 @@
   "where": "kitchen: in the west wall, its back in the stack",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hearths"
  },
  {
   "id": "couch_gardner",
@@ -77,7 +81,8 @@
   "where": "kitchen: along the south wall",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "door_low_white",
@@ -93,7 +98,8 @@
   "where": "attic_hall: the leaves to nabby and thaddeus",
   "breaks": false,
   "moves": "the leaf, hung at one side",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "window_barred_ash",
@@ -109,7 +115,8 @@
   "where": "nabby: in the west wall",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "front_door_bar",
@@ -125,7 +132,8 @@
   "where": "sitting_room: the way to the yard",
   "breaks": false,
   "moves": "the bar lifts out; the leaf turns",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "mantel_gardner",
@@ -141,7 +149,8 @@
   "where": "sitting_room: on the east wall against the stack",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hay_wain",
@@ -157,7 +166,8 @@
   "where": "pasture: on its ruts by the north wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "haycock_grey",
@@ -173,7 +183,8 @@
   "where": "pasture: in a broken row; barn lofts: two",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "beehives_bench",
@@ -189,7 +200,8 @@
   "where": "the court: four in a row by the west wall; orchard: one against the house",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:farm"
  },
  {
   "id": "pine_boxes_blanket",
@@ -205,7 +217,8 @@
   "where": "orchard: at the back of the open woodshed",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "sapling_hitching",
@@ -221,7 +234,8 @@
   "where": "lane: the pair by the road, near the yard gate",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "rustic_bridge_a",
@@ -237,7 +251,8 @@
   "where": "brook: over the bed, its deck at the banks' height",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "penstock_wheel",
@@ -253,7 +268,8 @@
   "where": "valve_shaft: on its upper floor; the court's sluice: one at either tower",
   "breaks": false,
   "moves": "the handwheel turns, the spindle rises",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "works_barrow",
@@ -269,7 +285,8 @@
   "where": "forecourt: by the steps; culvert: one",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "sluice_frame",
@@ -285,7 +302,8 @@
   "where": "forecourt: about the arena's gate (its opening 8 by 6.5)",
   "breaks": false,
   "moves": "the iron leaf goes up between the piers",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_ribcage_a",

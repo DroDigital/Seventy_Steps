@@ -13,7 +13,8 @@
   "where": "temple: across the channel at the far (west) end",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "throne_eighty",
@@ -29,7 +30,8 @@
   "where": "palace: on the third terrace, before its back wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yhanthlei"
  },
  {
   "id": "column_yhan",
@@ -45,7 +47,8 @@
   "where": "drowned: eight; causeway: six; gardens: two; palace: six; temple: twelve in two rows, scaled to 14 m (in code if the maker finds the row better so)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:yhanthlei"
  },
  {
   "id": "relief_panel_a",
@@ -61,7 +64,8 @@
   "where": "drowned: four; palace: four; causeway: four; temple: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:reliefs"
  },
  {
   "id": "statue_deep_guard",
@@ -77,7 +81,8 @@
   "where": "drowned: two, by the open end; palace: two; span: two on the lower quay; causeway: two; sluice: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yhanthlei"
  },
  {
   "id": "coral_leprous",
@@ -93,7 +98,8 @@
   "where": "gardens: eleven in beds; nursery: one; bower: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:coral"
  },
  {
   "id": "coral_brachiate",
@@ -109,7 +115,8 @@
   "where": "gardens: nine; palace: two in basins; causeway: two; breach: three, snapped",
   "breaks": false,
   "moves": "sways in the current, all in time",
-  "weight": 2
+  "weight": 2,
+  "by": "row:coral"
  },
  {
   "id": "lamp_phosphor",
@@ -125,7 +132,8 @@
   "where": "every lived-in room (drowned 4, nursery 4, gardens 6, palace 8, bower 1, causeway 4, goldsmiths 1, sluice 2): the cold light itself is the game's",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:yhanthlei"
  },
  {
   "id": "spawn_pool_rim",
@@ -141,7 +149,8 @@
   "where": "nursery: nine",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "spawn_cluster",
@@ -157,7 +166,8 @@
   "where": "nursery: nine, one in each pool, one hung; pits: one",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:coral"
  },
  {
   "id": "niche_changed",
@@ -173,7 +183,8 @@
   "where": "ossuary: both walls, three high; three variants by turn, one empty by the builder",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "offering_beads",
@@ -189,7 +200,8 @@
   "where": "mouth: two; pits: one; sluice: three",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "offering_trinkets_net",
@@ -205,7 +217,8 @@
   "where": "pits: two; sluice: two; cells: one",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "lead_thingumajig",
@@ -221,7 +234,8 @@
   "where": "reliquary: on its chest",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "bench_goldsmith",
@@ -237,7 +251,8 @@
   "where": "goldsmiths: in a row; two bare of the tiara if a second variant is cheap",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "couch_shell",
@@ -253,7 +268,8 @@
   "where": "bower",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:coral"
  },
  {
   "id": "torpedo_spent",
@@ -269,7 +285,8 @@
   "where": "breach: in the yard",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stage_grating",
@@ -285,7 +302,8 @@
   "where": "sluice: the lift itself",
   "breaks": false,
   "moves": "rides at 3 m/s from -60 to -12 on its four chains",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "weed_hanging",
@@ -301,7 +319,8 @@
   "where": "undertow: both walls; breach; span: under the bridges; causeway",
   "breaks": false,
   "moves": "streams and slackens with the tide",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "chest_sea_marsh",
@@ -317,7 +336,8 @@
   "where": "bower; reliquary (closed, lead-lined, under the hoard)",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "gold_armlet_a",

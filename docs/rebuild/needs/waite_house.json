@@ -13,7 +13,8 @@
   "where": "pit: +z side against the wall; the gate, built in code, stands between its feet",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "solo"
  },
  {
   "id": "altar_block_hollowed",
@@ -29,7 +30,8 @@
   "where": "pit: (−4, −24)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:altars"
  },
  {
   "id": "grille_stair_iron",
@@ -45,7 +47,8 @@
   "where": "hall / stairs: the shortcut",
   "breaks": false,
   "moves": "two leaves, hinged at the sides",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "object_knot_slate_horn",
@@ -61,7 +64,8 @@
   "where": "library: the mantel",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:waite_small"
  },
  {
   "id": "object_folded_plane",
@@ -77,7 +81,8 @@
   "where": "library: the mantel; its brother in the laboratory",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:waite_small"
  },
  {
   "id": "chimneypiece_federal_sheaf",
@@ -93,7 +98,8 @@
   "where": "parlour (2), library, study (at 1.5)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "sofa_horsehair_federal",
@@ -109,7 +115,8 @@
   "where": "parlour, study",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "candlestick_bent_brass",
@@ -125,7 +132,8 @@
   "where": "farther_cellar: on the floor beside the boxes",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:waite_small"
  },
  {
   "id": "boxes_old_over_grave",
@@ -141,7 +149,8 @@
   "where": "farther_cellar: the middle of the floor",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bell_board_nine",
@@ -157,7 +166,8 @@
   "where": "kitchen: over the door to the stair",
   "breaks": false,
   "moves": "each bell trembles on its spring",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bath_copper_deep",
@@ -173,7 +183,8 @@
   "where": "cellar: third bay; the engine fills it with black water",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:vessels"
  },
  {
   "id": "chairs_bound_exchange",
@@ -189,7 +200,8 @@
   "where": "laboratory: the middle of the leaden circles",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "robe_hung_hooded",
@@ -205,7 +217,8 @@
   "where": "robing: two left on five rows of pegs",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "robe_folded_pair",
@@ -221,7 +234,8 @@
   "where": "pit: on the five rings of benches, instanced",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "table_dressing_turned",
@@ -237,7 +251,8 @@
   "where": "dressing_room: the +z wall",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bookcase_pier_study",
@@ -253,7 +268,8 @@
   "where": "study: at the four corners just outside the ring; the hero may stand behind them; not to be broken",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "desk_shipowner",
@@ -269,7 +285,8 @@
   "where": "study: −x end, beyond the ring",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "telescope_brass_tripod",
@@ -285,7 +302,8 @@
   "where": "study: the middle window; `old_man_house`: loft gable",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:instruments"
  },
  {
   "id": "globe_terrestrial_old",
@@ -301,7 +319,8 @@
   "where": "study: +x end",
   "breaks": false,
   "moves": "turns on its axis",
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "telephone_candlestick_1920",
@@ -317,7 +336,8 @@
   "where": "library: the table (weight of a sound: `glub`)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:waite_small"
  },
  {
   "id": "stand_whale_vertebra",
@@ -333,7 +353,8 @@
   "where": "stoop",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "chair_dining_a",

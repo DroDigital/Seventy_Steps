@@ -13,7 +13,8 @@
   "where": "slab: three about the trench, one lying, one across its far end, one tipped over to the east; vault: three in the same places",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "front_mausoleum_worn",
@@ -29,7 +30,8 @@
   "where": "slab: in the banks, two west (one of them has lost a leaf: sunken_door), one east, two north",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "front_mausoleum_whole",
@@ -45,7 +47,8 @@
   "where": "vault: in the same five places",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:swamp_tombs"
  },
  {
   "id": "urn_pillar_worn",
@@ -61,7 +64,8 @@
   "where": "slab: four places about the bowl, one fallen",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "urn_pillar_whole",
@@ -77,7 +81,8 @@
   "where": "vault: in the same four places, just outside the ring",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:swamp_tombs"
  },
  {
   "id": "cenotaph_worn",
@@ -93,7 +98,8 @@
   "where": "slab: north-west, east (its slab is the stone door of the long stair: this one must open), south-east",
   "breaks": false,
   "moves": "in the east one the false door turns on a pin at its left edge",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cenotaph_whole",
@@ -109,7 +115,8 @@
   "where": "vault: in the same three places, at the ring's edge",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:swamp_tombs"
  },
  {
   "id": "doorway_alone_ruin",
@@ -125,7 +132,8 @@
   "where": "slab: north-east of the trench, beside the tipped slab",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "doorway_alone_whole",
@@ -141,7 +149,8 @@
   "where": "vault: in the ruin's place, at the ring's north-east edge",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:swamp_tombs"
  },
  {
   "id": "gravestone_seat",
@@ -157,7 +166,8 @@
   "where": "slab: in the middle, where the second aperture lies beneath",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stone_blank_a",
@@ -173,7 +183,8 @@
   "where": "vault: where the leaning stones stand above, upright",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "cypress_dead",
@@ -189,7 +200,8 @@
   "where": "reeds: over the far side of the pools; it is seen from the gap",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "coffin_lead_body",
@@ -205,7 +217,8 @@
   "where": "side_vault: on the shelves",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:swamp_dead"
  },
  {
   "id": "coffin_lead_split",
@@ -221,7 +234,8 @@
   "where": "side_vault: three empty; one holds what lies in wait",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "dead_wrapped_a",
@@ -237,7 +251,8 @@
   "where": "cells: in the niches of the two long walls",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:swamp_dead"
  },
  {
   "id": "dead_wrapped_b",
@@ -253,7 +268,8 @@
   "where": "cells: among the others",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:swamp_dead"
  },
  {
   "id": "trough_stone",
@@ -269,7 +285,8 @@
   "where": "flooded: in three rows between the piers, all lids to the same side",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:swamp_dead"
  },
  {
   "id": "lantern_electric",
@@ -285,7 +302,8 @@
   "where": "vault: on its side at the brink of the aperture, burning (the game's light)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:gear"
  },
  {
   "id": "reel_wire_empty",
@@ -301,7 +319,8 @@
   "where": "passage: on the landing at the turn",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "coat_folded",
@@ -317,7 +336,8 @@
   "where": "cells: on the last table",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "bones_scree",
@@ -333,7 +353,8 @@
   "where": "bone_pit: from the breach down to its floor",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "grave_slate_skull_a",

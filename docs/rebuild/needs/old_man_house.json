@@ -13,7 +13,8 @@
   "where": "tide_cave: the −x wall; the engine lights its five windows from the cabin",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "solo"
  },
  {
   "id": "idol_stone_great",
@@ -29,7 +30,8 @@
   "where": "garden: alone by the wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:idols"
  },
  {
   "id": "idol_stone_ringed",
@@ -45,7 +47,8 @@
   "where": "garden: the group of five, the file",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:idols"
  },
  {
   "id": "idol_stone_lidded",
@@ -61,7 +64,8 @@
   "where": "garden: the file, the pairs; one in the well yard with its face to the wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:idols"
  },
  {
   "id": "idol_stone_low",
@@ -77,7 +81,8 @@
   "where": "garden: between the others",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:idols"
  },
  {
   "id": "table_trestle_bottles",
@@ -93,7 +98,8 @@
   "where": "bottles: against the +x wall, beyond the ring; not to be broken",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bottle_pendulum_onion",
@@ -109,7 +115,8 @@
   "where": "bottles: the table",
   "breaks": false,
   "moves": "the lead swings on its thread",
-  "weight": 3
+  "weight": 3,
+  "by": "row:bottles"
  },
  {
   "id": "bottle_pendulum_case",
@@ -125,7 +132,8 @@
   "where": "bottles: the table",
   "breaks": false,
   "moves": "the lead swings on its thread",
-  "weight": 3
+  "weight": 3,
+  "by": "row:bottles"
  },
  {
   "id": "bottle_pendulum_long",
@@ -141,7 +149,8 @@
   "where": "bottles: the table (two of them clean and new-corked)",
   "breaks": false,
   "moves": "the lead swings on its thread",
-  "weight": 3
+  "weight": 3,
+  "by": "row:bottles"
  },
  {
   "id": "chest_spanish_gold",
@@ -157,7 +166,8 @@
   "where": "cabin: on the deck under the windows",
   "breaks": false,
   "moves": "the lid, hinged at the back",
-  "weight": 3
+  "weight": 3,
+  "by": "row:ship_gear"
  },
  {
   "id": "motor_car_covered_1919",
@@ -173,7 +183,8 @@
   "where": "outside: Ship Street, behind the narrow oaken gate",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:cars"
  },
  {
   "id": "gun_ship_carriage",
@@ -189,7 +200,8 @@
   "where": "hull: the gun-deck, four a side",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:ship_gear"
  },
  {
   "id": "capstan_ship_oak",
@@ -205,7 +217,8 @@
   "where": "hull: gun-deck, forward",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:ship_gear"
  },
  {
   "id": "hammock_slung_blanket",
@@ -221,7 +234,8 @@
   "where": "upper: in two rows under the rafters",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "chest_sea_plain",
@@ -237,7 +251,8 @@
   "where": "upper: one under each hammock; two in the hull",
   "breaks": true,
   "moves": "the lid, hinged at the back",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "cabinet_small_gods",
@@ -253,7 +268,8 @@
   "where": "cabin: the −z wall",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:ship_gear"
  },
  {
   "id": "table_chart_pistols",
@@ -269,7 +285,8 @@
   "where": "cabin: the middle",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "lamp_gimbal_brass",
@@ -285,7 +302,8 @@
   "where": "cabin (3), sea_passage (2), hull (1)",
   "breaks": false,
   "moves": "swings level in its rings",
-  "weight": 2
+  "weight": 2,
+  "by": "row:bottles"
  },
  {
   "id": "bundle_sailcloth_sewn",
@@ -301,7 +319,8 @@
   "where": "tide_cave: high on the shingle",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "rack_cutlasses_wet",
@@ -317,7 +336,8 @@
   "where": "hull: gun-deck, by the after bulkhead",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "tree_gnarled_budding",
@@ -333,7 +353,8 @@
   "where": "garden (6), well_yard (1)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "hearth_ballast_crane",
@@ -349,7 +370,8 @@
   "where": "kitchen: the −z wall; the fire is the engine's",
   "breaks": false,
   "moves": "the crane swings out",
-  "weight": 2
+  "weight": 2,
+  "by": "row:hearths"
  },
  {
   "id": "cage_parrot_empty",
@@ -365,7 +387,8 @@
   "where": "kitchen: from the mast beam",
   "breaks": false,
   "moves": "swings on its ring",
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "bell_ship_nameless",
@@ -381,7 +404,8 @@
   "where": "stair: on the newel",
   "breaks": false,
   "moves": "the bell and its rope",
-  "weight": 1
+  "weight": 1,
+  "by": "row:bottles"
  },
  {
   "id": "telescope_brass_tripod",

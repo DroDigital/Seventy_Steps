@@ -13,7 +13,8 @@
   "where": "museum: along the keel",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "lift_cage",
@@ -29,7 +30,8 @@
   "where": "lift_shaft: the car",
   "breaks": false,
   "moves": "rides at 3 m/s; its gate folds",
-  "weight": 3
+  "weight": 3,
+  "by": "row:martins_beach"
  },
  {
   "id": "omnibus_station",
@@ -45,7 +47,8 @@
   "where": "porch: at one side of the arch",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:cars"
  },
  {
   "id": "luggage_cart",
@@ -61,7 +64,8 @@
   "where": "undercroft: two; lobby: one",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "reception_desk",
@@ -77,7 +81,8 @@
   "where": "lobby: against the east wall",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:martins_beach"
  },
  {
   "id": "palm_jardiniere",
@@ -93,7 +98,8 @@
   "where": "lobby: six; ballroom: four; tower_suite: one",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "piano_grand",
@@ -109,7 +115,8 @@
   "where": "ballroom: on the orchestra's stand",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:music"
  },
  {
   "id": "ballroom_chandelier",
@@ -125,7 +132,8 @@
   "where": "ballroom: over the floor, from the vault; lobby: one",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:chandeliers"
  },
  {
   "id": "rocking_chair_veranda",
@@ -141,7 +149,8 @@
   "where": "veranda: nineteen in one row; tower: one",
   "breaks": true,
   "moves": "rocks a little as one passes",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "lantern_veranda",
@@ -157,7 +166,8 @@
   "where": "veranda: one in each bay; the lamp in it is the game's",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "cast_six_toed",
@@ -173,7 +183,8 @@
   "where": "smoking_room: on the long table",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:waite_small"
  },
  {
   "id": "telescope_brass",
@@ -189,7 +200,8 @@
   "where": "tower: at the sea window",
   "breaks": false,
   "moves": "turns on its tripod",
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "ticket_booth",
@@ -205,7 +217,8 @@
   "where": "cove: at the wharf's foot",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:martins_beach"
  },
  {
   "id": "bathing_hut",
@@ -221,7 +234,8 @@
   "where": "sands: seven and one; the court: the cabins on both sides, seven",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:martins_beach"
  },
  {
   "id": "lifeguard_station",
@@ -237,7 +251,8 @@
   "where": "sands: where the rope begins; the court: one on the shore side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:martins_beach"
  },
  {
   "id": "rope_great",
@@ -253,7 +268,8 @@
   "where": "sands: four lengths from the station to the gate and under it; the court: on to the ring's far side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "trunk_steamer_a",

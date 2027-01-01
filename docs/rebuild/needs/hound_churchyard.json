@@ -13,7 +13,8 @@
   "where": "museum: against the side walls between the columns, two standing with a light in the throat, one dead and fallen on its face",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_daemons"
  },
  {
   "id": "daemon_onyx",
@@ -29,7 +30,8 @@
   "where": "museum: opposite the basalt ones, two standing with a light in the throat, one dead",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_daemons"
  },
  {
   "id": "hanging_charnel",
@@ -45,7 +47,8 @@
   "where": "museum: four whole ones along both side walls between the daemons, one of them hiding the door to the charnel; five charred to half their length, west of the third pair",
   "breaks": false,
   "moves": "the whole cloth lifts and falls from its rod in a slow wave, one after another down the room",
-  "weight": 3
+  "weight": 3,
+  "by": "row:hangings"
  },
  {
   "id": "case_mummy",
@@ -61,7 +64,8 @@
   "where": "museum: along the walls, in every second place between the columns",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_museum"
  },
  {
   "id": "case_empty",
@@ -77,7 +81,8 @@
   "where": "museum: two empty; two hold those who step down, nearest the breach",
   "breaks": false,
   "moves": "the glazed door swings",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cabinet_ebony",
@@ -93,7 +98,8 @@
   "where": "museum: against the east wall and between the cases; charnel: one, by the door",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:hound_museum"
  },
  {
   "id": "instruments_charnel",
@@ -109,7 +115,8 @@
   "where": "museum: east half, south side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:hound_museum"
  },
  {
   "id": "portfolio_stand",
@@ -125,7 +132,8 @@
   "where": "museum: middle of the east wall, beside the single door",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "shrine_amulet",
@@ -141,7 +149,8 @@
   "where": "charnel: in the south wall niche",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_museum"
  },
  {
   "id": "hound_winged",
@@ -157,7 +166,8 @@
   "where": "dromos: two and two on low blocks along the walls, turned inward (two of them mirrored)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_daemons"
  },
  {
   "id": "lintel_hound",
@@ -173,7 +183,8 @@
   "where": "coffin: over the door, inside",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "coffin_ghoul",
@@ -189,7 +200,8 @@
   "where": "coffin: before the south wall, on the black block under the broken arch",
   "breaks": false,
   "moves": "the cover slides and falls to one side",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "tomb_transi",
@@ -205,7 +217,8 @@
   "where": "mausoleum: in the middle, feet to the east",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_daemons"
  },
  {
   "id": "press_chained",
@@ -221,7 +234,8 @@
   "where": "library: three and three in the two aisles; one of them, at the east wall, swung out before the stair",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:hound_museum"
  },
  {
   "id": "tile_prints",
@@ -237,7 +251,8 @@
   "where": "library: end to end from under the south window to the swung press",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "pulpit_dutch",
@@ -253,7 +268,8 @@
   "where": "church: south wall, between the second window and the third",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "kroon_brass",
@@ -269,7 +285,8 @@
   "where": "church: one hanging in the third bay, slowly turning; one fallen on the floor before the pulpit",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:chandeliers"
  },
  {
   "id": "deathboard",
@@ -285,7 +302,8 @@
   "where": "church: high on both long walls between the windows; mausoleum: two",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "catafalque_lift",
@@ -301,7 +319,8 @@
   "where": "catafalque: it is the lift's car; its floor is clear on the entry side",
   "breaks": false,
   "moves": "the whole of it rises and sinks; the lever tilts",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bier_parish",
@@ -317,7 +336,8 @@
   "where": "lychgate: on the coffin-stone",
   "breaks": true,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "tree_drooping_a",
@@ -333,7 +353,8 @@
   "where": "tombs: in a ring about the fallen grave, eight to twelve metres off, each turned otherwise",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "yew_double",
@@ -349,7 +370,8 @@
   "where": "tombs: the south-west corner, table tombs beneath it",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "ledger_ghoul",
@@ -365,7 +387,8 @@
   "where": "tombs: tipped over the south brink of the fallen grave",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "grave_slate_skull_a",

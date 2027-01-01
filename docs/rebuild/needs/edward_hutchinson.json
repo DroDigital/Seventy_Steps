@@ -13,7 +13,8 @@
   "where": "sphinxes: the middle of the oval, its open end toward the chair (it replaces the one in the court)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:clay_legion"
  },
  {
   "id": "chair_baron_high",
@@ -29,7 +30,8 @@
   "where": "hall: behind the high table under the canopy",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:castle_furniture"
  },
  {
   "id": "treadwheel_great",
@@ -45,7 +47,8 @@
   "where": "keep: under the roof, over the middle of the shaft (its trestles on two great beams at +17.5)",
   "breaks": false,
   "moves": "the wheel turns on its axle; the cable end of the axle turns with it",
-  "weight": 3
+  "weight": 3,
+  "by": "row:castle_works"
  },
  {
   "id": "cage_lift_round",
@@ -61,7 +64,8 @@
   "where": "keep: the lift (its floor is the deck; the posts stand at its edge)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:castle_works"
  },
  {
   "id": "legionary_clay_standing",
@@ -77,7 +81,8 @@
   "where": "legions: rank and file between the piers (with the two forms below, turned and mirrored: a hundred and forty)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:clay_legion"
  },
  {
   "id": "legionary_clay_waist",
@@ -93,7 +98,8 @@
   "where": "legions: the middle of the ranks",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:clay_legion"
  },
  {
   "id": "legionary_clay_wall",
@@ -109,7 +115,8 @@
   "where": "legions: the ranks nearest the walls",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:clay_legion"
  },
  {
   "id": "coats_militia_pegs",
@@ -125,7 +132,8 @@
   "where": "barracks: along the inner wall, twenty in a row",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:clothes"
  },
  {
   "id": "rifles_stacked_five",
@@ -141,7 +149,8 @@
   "where": "barracks: down the middle",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "table_feast_half",
@@ -157,7 +166,8 @@
   "where": "refectory: end to end on its long axis; benches either side",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hearth_kitchen_spit",
@@ -173,7 +183,8 @@
   "where": "refectory: the end wall away from the road, beside the cask-stair",
   "breaks": false,
   "moves": "the spit turns on the firedogs",
-  "weight": 3
+  "weight": 3,
+  "by": "row:hearths"
  },
  {
   "id": "cauldron_standing_man",
@@ -189,7 +200,8 @@
   "where": "refectory: beside the hearth",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "tun_carved_front",
@@ -205,7 +217,8 @@
   "where": "cellar: along both sides of the vaults; one with its front stove in",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:castle_furniture"
  },
  {
   "id": "coach_rakus_black",
@@ -221,7 +234,8 @@
   "where": "ward: before the hall's porch, its lanterns lit by the game; the wreck at the bottom of the gorge is the same, on its roof",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:cars"
  },
  {
   "id": "table_map_pins",
@@ -237,7 +251,8 @@
   "where": "library: before the hearth",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stove_tiled_tall",
@@ -253,7 +268,8 @@
   "where": "guest_room; library's far end",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:castle_furniture"
  },
  {
   "id": "portrait_ferenczy_long",
@@ -269,7 +285,8 @@
   "where": "hall: along the wall; four dates, one man (the game may tint the coats)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bell_cracked_headstock",
@@ -285,7 +302,8 @@
   "where": "neboisa: in the spire over the look-out floor",
   "breaks": false,
   "moves": "the bell swings a very little in its pins",
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "capital_marble_red_octagon",
@@ -301,7 +319,8 @@
   "where": "hall: on its four pillars; refectory: two in grey",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "crate_travelling_sphinx",
@@ -317,7 +336,8 @@
   "where": "the arena's court: by the gate, where the sarcophagus stands today",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "lamp_tripod_digger",
@@ -333,7 +353,8 @@
   "where": "sphinxes: three; legions: three; keep: one on each half turn of the stair",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hoarding_timber_bay",
@@ -349,7 +370,8 @@
   "where": "outside: round the heads of the gatehouse, the keep, the lone tower and the hall's eaves",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "standard_legion_pole",
@@ -365,7 +387,8 @@
   "where": "legions: at the far end of the lane",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "hedge_wall_overgrown",
@@ -381,7 +404,8 @@
   "where": "the road's last thirty metres, six a side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "table_refectory_a",

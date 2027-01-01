@@ -33,7 +33,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, animals, Egyptian, Mayan, octopus, single tentacles, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, animals, Egyptian, Mayan, octopus, single tentacles, frame, several panels, colour",
+  "by": "row:elder_reliefs"
  },
  {
   "id": "elder_relief_band_b",
@@ -49,7 +50,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, fish with faces, Egyptian, octopus, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, fish with faces, Egyptian, octopus, frame, several panels, colour",
+  "by": "row:elder_reliefs"
  },
  {
   "id": "elder_relief_war",
@@ -65,7 +67,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, soldiers, swords, horses, faces, octopus, Egyptian, frame, several panels, colour, blood"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, soldiers, swords, horses, faces, octopus, Egyptian, frame, several panels, colour, blood",
+  "by": "row:elder_reliefs"
  },
  {
   "id": "elder_relief_heroic",
@@ -81,7 +84,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, angels, birds, octopus, Egyptian, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, humans, faces, angels, birds, octopus, Egyptian, frame, several panels, colour",
+  "by": "row:elder_reliefs"
  },
  {
   "id": "elder_cartouche_a",
@@ -97,7 +101,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, runes, braille rows, Egyptian names, people, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, runes, braille rows, Egyptian names, people, frame, several panels, colour",
+  "by": "bench or kit"
  },
  {
   "id": "palimpsest_panel_a",
@@ -113,7 +118,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, faces, letters, graffiti, spray paint, octopus, frame, several panels, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, faces, letters, graffiti, spray paint, octopus, frame, several panels, colour",
+  "by": "row:elder_reliefs"
  },
  {
   "id": "elder_pier_five",
@@ -129,7 +135,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, Greek column, flutes, capital, people, faces, star on top, several piers"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, Greek column, flutes, capital, people, faces, star on top, several piers",
+  "by": "bench or kit"
  },
  {
   "id": "elder_corbel_a",
@@ -145,7 +152,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gargoyle, face, scroll, leaves, several corbels, column"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, gargoyle, face, scroll, leaves, several corbels, column",
+  "by": "bench or kit"
  },
  {
   "id": "petrified_door_a",
@@ -161,7 +169,8 @@
   "breaks": false,
   "moves": "the whole leaf turns on its left edge",
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, iron hinges, handle, keyhole, letters, face, castle door, several doors, frame"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, iron hinges, handle, keyhole, letters, face, castle door, several doors, frame",
+  "by": "row:elder_things"
  },
  {
   "id": "petrified_shutter_a",
@@ -177,7 +186,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glass, iron, handle, letters, face, several shutters, frame"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glass, iron, handle, letters, face, several shutters, frame",
+  "by": "bench or kit"
  },
  {
   "id": "niche_soapstone_a",
@@ -193,7 +203,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, jade, face, idol, person, octopus, letters, several objects"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, jade, face, idol, person, octopus, letters, several objects",
+  "by": "bench or kit"
  },
  {
   "id": "soapstone_tiles_fallen",
@@ -209,7 +220,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, glossy, bathroom tiles, letters, several heaps"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bright green, glossy, bathroom tiles, letters, several heaps",
+  "by": "bench or kit"
  },
  {
   "id": "grave_mound_star",
@@ -225,7 +237,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cross, letters, skull, glowing star, pentagram, people, several mounds"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, cross, letters, skull, glowing star, pentagram, people, several mounds",
+  "by": "bench or kit"
  },
  {
   "id": "ice_block_street",
@@ -241,7 +254,8 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glowing ice, bright blue, crystals, icicle spikes, several groups"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, glowing ice, bright blue, crystals, icicle spikes, several groups",
+  "by": "bench or kit"
  },
  {
   "id": "elder_skyline_cone",
@@ -257,7 +271,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, castle, people, flags, lights in windows, trees, Babylon painting, several towers"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, castle, people, flags, lights in windows, trees, Babylon painting, several towers",
+  "by": "bench or kit"
  },
  {
   "id": "city_model_block_a",
@@ -273,7 +288,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, trees, roads, cars, people, modern city, skyscrapers, colour, glowing windows, several models"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, trees, roads, cars, people, modern city, skyscrapers, colour, glowing windows, several models",
+  "by": "row:elder_things"
  },
  {
   "id": "city_model_tower",
@@ -289,7 +305,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, colosseum seats, people, water, chess rook, several towers, colour"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, colosseum seats, people, water, chess rook, several towers, colour",
+  "by": "bench or kit"
  },
  {
   "id": "elder_map_panel",
@@ -305,7 +322,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, names, compass rose, modern world map, ships, sea monsters, frame of wood, colour, several panels"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, names, compass rose, modern world map, ships, sea monsters, frame of wood, colour, several panels",
+  "by": "bench or kit"
  },
  {
   "id": "sledge_expedition_a",
@@ -321,7 +339,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, dogs, people, snow ground, letters, flags, Santa, snowmobile, several sledges"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, dogs, people, snow ground, letters, flags, Santa, snowmobile, several sledges",
+  "by": "row:elder_things"
  },
  {
   "id": "sledge_bundle_long",
@@ -337,7 +356,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, face, hands, body visible, blood, letters, several bundles, mummy bandages"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, face, hands, body visible, blood, letters, several bundles, mummy bandages",
+  "by": "bench or kit"
  },
  {
   "id": "fuel_can_expedition",
@@ -353,7 +373,8 @@
   "breaks": true,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, logo, brand, glossy, plastic, several cans"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, logo, brand, glossy, plastic, several cans",
+  "by": "bench or kit"
  },
  {
   "id": "camp_litter_a",
@@ -369,7 +390,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels with text, modern cans, ring pulls, plastic, fire, several scatters"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, letters, labels with text, modern cans, ring pulls, plastic, fire, several scatters",
+  "by": "bench or kit"
  },
  {
   "id": "camp_sketches_stone",
@@ -385,7 +407,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, handwriting, numbers, people, table, map of a country, several blocks"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, letters, handwriting, numbers, people, table, map of a country, several blocks",
+  "by": "bench or kit"
  },
  {
   "id": "fur_heap_expedition",
@@ -401,7 +424,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, animals, body, face, letters, several heaps"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, people, animals, body, face, letters, several heaps",
+  "by": "bench or kit"
  },
  {
   "id": "old_one_headless_a",
@@ -417,7 +441,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, head, face, eyes, human, octopus, squid, red blood, monster teeth, standing, several creatures"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, head, face, eyes, human, octopus, squid, red blood, monster teeth, standing, several creatures",
+  "by": "row:elder_things"
  },
  {
   "id": "stalactite_cluster_a",
@@ -433,7 +458,8 @@
   "breaks": false,
   "moves": null,
   "weight": 2,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, icicles, crystals, stalagmites, floor, several clusters, glowing"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, icicles, crystals, stalagmites, floor, several clusters, glowing",
+  "by": "bench or kit"
  },
  {
   "id": "penguin_nest_a",
@@ -449,7 +475,8 @@
   "breaks": true,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bird, chick, twigs, straw, grass, golden egg, several nests"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, bird, chick, twigs, straw, grass, golden egg, several nests",
+  "by": "bench or kit"
  },
  {
   "id": "drowned_tower_a",
@@ -465,7 +492,8 @@
   "breaks": false,
   "moves": null,
   "weight": 3,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lighthouse, windows, lights, people, minaret, water, waves, mushrooms, several towers"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, lighthouse, windows, lights, people, minaret, water, waves, mushrooms, several towers",
+  "by": "bench or kit"
  },
  {
   "id": "torch_electric_a",
@@ -481,6 +509,7 @@
   "breaks": false,
   "moves": null,
   "weight": 1,
-  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, beam, letters, brand, modern LED, plastic, several torches"
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light, beam, letters, brand, modern LED, plastic, several torches",
+  "by": "bench or kit"
  }
 ]

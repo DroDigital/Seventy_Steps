@@ -13,7 +13,8 @@
   "where": "bedroom / attic_stair: the locked door, seen from both sides (the shortcut)",
   "breaks": true,
   "moves": "the leaf breaks inward from the attic side",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "trough_oak_gnawed",
@@ -29,7 +30,8 @@
   "where": "kitchen: on the floor beside the table (and its chain's ring at the hearth)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "bed_posts_gallows",
@@ -45,7 +47,8 @@
   "where": "bedroom: turned to face the locked door",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:deserted_rooms"
  },
  {
   "id": "chair_great_turned",
@@ -61,7 +64,8 @@
   "where": "front_room: at the table laid for one",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:deserted_rooms"
  },
  {
   "id": "cupboard_press_oak",
@@ -77,7 +81,8 @@
   "where": "front_room: by the hearth",
   "breaks": true,
   "moves": "the doors, hinged at the outer sides",
-  "weight": 2
+  "weight": 2,
+  "by": "row:deserted_rooms"
  },
  {
   "id": "loom_barn_web",
@@ -93,7 +98,8 @@
   "where": "back_room: against the house wall",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:deserted_rooms"
  },
  {
   "id": "wheel_spinning_great",
@@ -109,7 +115,8 @@
   "where": "upstairs (1); `shunned_cellar`: attic (3)",
   "breaks": true,
   "moves": "the wheel turns about its axle",
-  "weight": 2
+  "weight": 2,
+  "by": "row:deserted_rooms"
  },
  {
   "id": "gowns_hung_lace",
@@ -125,7 +132,8 @@
   "where": "upstairs: before the alcove where the wraith stands",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "row:clothes"
  },
  {
   "id": "lantern_tin_pierced",
@@ -141,7 +149,8 @@
   "where": "upstairs: on the window sill, beside a shoe",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "casement_lattice_empty",
@@ -157,7 +166,8 @@
   "where": "attic: the +z gable; seen from the burying ground too",
   "breaks": false,
   "moves": "each leaf swings on its outer side",
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "coffin_1710_trestles",
@@ -173,7 +183,8 @@
   "where": "crypt: the middle",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "bones_sack_crypt",
@@ -189,7 +200,8 @@
   "where": "crypt: beside the coffin; its brothers in the attic's eaves",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "roots_rift_bricks",
@@ -205,7 +217,8 @@
   "where": "crypt: the +x end, both sides of the rift",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:trunks"
  },
  {
   "id": "willow_trunk_engulfing",
@@ -221,7 +234,8 @@
   "where": "burying_ground: (64, 2); limbs and hangings above it are flora's",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:trunks"
  },
  {
   "id": "slab_slate_blank",
@@ -237,7 +251,8 @@
   "where": "burying_ground: (47, −16), seen from the rift",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "grave_sapling_slab",
@@ -253,7 +268,8 @@
   "where": "burying_ground: (36, −27)",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "stool_child_chained",
@@ -269,7 +285,8 @@
   "where": "attic: under the +x eaves",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "nest_straw_beast",
@@ -285,7 +302,8 @@
   "where": "landing: the middle of the floor",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "table_plank_a",

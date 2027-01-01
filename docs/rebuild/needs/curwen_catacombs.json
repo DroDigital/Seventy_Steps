@@ -13,7 +13,8 @@
   "where": "pens: the middle of the ring",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:altars"
  },
  {
   "id": "upright_ring_altar",
@@ -29,7 +30,8 @@
   "where": "pens: ten in a ring 9 m from the middle",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "lintel_ring_altar",
@@ -45,7 +47,8 @@
   "where": "pens: on the uprights; two of the ten have fallen and lie inward",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "slab_pierced",
@@ -61,7 +64,8 @@
   "where": "pens: thirty in the floor (four turns of eight models); one laid back beside the well of pits",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "well_mouth_rough",
@@ -77,7 +81,8 @@
   "where": "pits: the well of the fight, at (31, 77.6); a second, dry and shut, may serve elsewhere",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "bench or kit"
  },
  {
   "id": "cell_grating_bonds",
@@ -93,7 +98,8 @@
   "where": "pens: forty cells round the rim (four turns of ten); most hang open",
   "breaks": false,
   "moves": "the grating turns on its pins; the bonds sway on their chains",
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_machines"
  },
  {
   "id": "jug_lekythos_lead",
@@ -109,7 +115,8 @@
   "where": "saltes: four hundred on the left-hand shelves (the game sets it in rows and turns); two on the last room's table; one in place_below",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_lead"
  },
  {
   "id": "jug_phaleron_lead",
@@ -125,7 +132,8 @@
   "where": "saltes: four hundred on the right-hand shelves; number 118 stands open on the floor of laboratory",
   "breaks": true,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_lead"
  },
  {
   "id": "board_wood_long_plain",
@@ -141,7 +149,8 @@
   "where": "saltes: over the shelves of either side; the game cuts CUSTODES in one and MATERIA in the other",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "door_small_koth_frame",
@@ -157,7 +166,8 @@
   "where": "saltes: its north end (the game cuts the one sign in the panel); the mist stands in it",
   "breaks": false,
   "moves": "the leaf turns on its hinges",
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_lab"
  },
  {
   "id": "rack_whips_savage",
@@ -173,7 +183,8 @@
   "where": "laboratory: the wall on the left of the door",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_machines"
  },
  {
   "id": "machine_clamps_wheels_a",
@@ -189,7 +200,8 @@
   "where": "laboratory: the north-west corner",
   "breaks": false,
   "moves": "the two wheels turn",
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_machines"
  },
  {
   "id": "machine_clamps_wheels_b",
@@ -205,7 +217,8 @@
   "where": "laboratory: the north-east corner",
   "breaks": false,
   "moves": "the wheel turns and the screw goes down",
-  "weight": 3
+  "weight": 3,
+  "by": "row:curwen_machines"
  },
  {
   "id": "robes_yellowish_pegs",
@@ -221,7 +234,8 @@
   "where": "laboratory: the wall opposite the door, between the two machines",
   "breaks": false,
   "moves": "the hems stir and lift together when he calls",
-  "weight": 3
+  "weight": 3,
+  "by": "row:clothes"
  },
  {
   "id": "kylix_lead_footed",
@@ -237,7 +251,8 @@
   "where": "laboratory: one on the floor in the north-west circle with jug 118 beside it, two on the shelf set apart",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:curwen_lead"
  },
  {
   "id": "vat_copper_huge",
@@ -253,7 +268,8 @@
   "where": "cistern: five round the pier (one on its side)",
   "breaks": false,
   "moves": null,
-  "weight": 3
+  "weight": 3,
+  "by": "row:vessels"
  },
  {
   "id": "bowl_leaden_figured",
@@ -269,7 +285,8 @@
   "where": "cistern: on the floor between the vats; storeroom: one",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:curwen_lead"
  },
  {
   "id": "still_great_shattered",
@@ -285,7 +302,8 @@
   "where": "storeroom: against the east wall; a find lies in the boiler",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:curwen_lab"
  },
  {
   "id": "coffin_leaden_ominous",
@@ -301,7 +319,8 @@
   "where": "charnel: in piles by size; catacomb: two in the choked archways",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:curwen_lab"
  },
  {
   "id": "table_dissecting_zinc",
@@ -317,7 +336,8 @@
   "where": "vestibule: its west end",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "row:curwen_lab"
  },
  {
   "id": "bale_clothing_rotting",
@@ -333,7 +353,8 @@
   "where": "niches: to the roof along the back; charnel's store",
   "breaks": true,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "platform_washtub_turned",
@@ -349,7 +370,8 @@
   "where": "cellar: turned aside from the hole, on its corner pivot",
   "breaks": false,
   "moves": "the whole turns level on its corner pin",
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "washtub_slate_double",
@@ -365,7 +387,8 @@
   "where": "cellar: against the north wall behind the platform",
   "breaks": false,
   "moves": null,
-  "weight": 1
+  "weight": 1,
+  "by": "bench or kit"
  },
  {
   "id": "bed_b_below",
@@ -381,7 +404,8 @@
   "where": "place_below: on the ledge at its east side",
   "breaks": false,
   "moves": null,
-  "weight": 2
+  "weight": 2,
+  "by": "bench or kit"
  },
  {
   "id": "range_iron_a",
