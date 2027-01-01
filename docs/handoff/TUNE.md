@@ -1,3 +1,10 @@
+# Read `GUIDE.md` first
+
+`/tmp/claude-0/s/943920240105/scratchpad/brief/GUIDE.md` is the guide of the one who began this work and tuned the other 32 bosses with sixteen helpers: how the thing is built, what the code already does by itself, the film tool, what to look for, how strokes are written, and all that those helpers learnt. Read it whole, first.
+What is known of your boss (bones, parts, blows with their frames, acts and where they freeze, what was weak) stands in `/tmp/claude-0/s/943920240105/scratchpad/handoff_in/fan/about/<id>.txt`. What helpers before found of some of them: `handoff_in/fan/earlier/<id>.txt`.
+Where the guide and this page differ: your film folder is `/tmp/claude-0/s/943920240105/scratchpad/film/<id>/` and your report is your last message (save it as `/tmp/claude-0/s/943920240105/scratchpad/reports/<id>.md` too, as soon as it stands); `--was` takes `git show 6645db19:src/data/motion/bosses/<id>.ts > film/<id>/was.ts`.
+Be sparing with your own context: read the pictures, not long outputs; one film of eight rows at a time; do not read the engine's code unless a stroke does what the guide does not explain.
+
 # Brief: tuning the motion of the great adversaries that have not had their turn
 
 Repository: /home/user/Seventy_Steps (branch `claude/adoring-newton-mm0rmd`) (Seventy Steps, a Lovecraftian soulslike in retro 3D). Work on it in place.

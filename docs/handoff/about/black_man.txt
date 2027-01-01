@@ -1,0 +1,38 @@
+# black_man: 1.95 m tall, goes at 3.8 m/s; as far off as he fights it, a metre is about 93 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Tall, robed, hooved, still 'as no living man is': NO breath, no idle movement, on purpose; no habits. `blackman_regard` (a stare) stands wholly still on purpose: give it `casts.blows` null if the layer moves him in it. His step aside plays his gait; the film showed he throws too much of himself into it: `slips` down. Struck he does answer. Arrival 14-120, 226-300, 308-372, change of phase 24-70 and death 0-80 are frozen: only what a robe and slow weight would do may be added, his stillness is his character.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.953: root>hips [spine>chest [neck>head>jaw clavL>armL>foreL>handL [thL f1L x2] clavR>armR>foreR>handR [thR f1R x2]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2=]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.7..1.3 | robe[tailF tailF2 tailFL +13] 1000000000.0..-1000000000.0 | chest[spine chest clavL +1] 1.0..1.8 | head[neck head] 1.7..2.0 | jaw[jaw] 1.6..1.8 | armL[armL] 1.3..1.6 | armR[armR] 1.3..1.6 | foreL[foreL] 1.3..1.5 | foreR[foreR] 1.3..1.5 | handL[handL thL f1L +1] 1.2..1.4 | handR[handR thR f1R +1] 1.2..1.4 | thighL[thighL] 0.5..1.1 | thighR[thighR] 0.5..1.1 | shinL[shinL] 0.1..0.6 | shinR[shinR] 0.1..0.6 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  blackman_regard             108f cast: stare, goes off 40-64
+  blackman_door                47f cast: pass, goes off 26-27
+  blackman_draw                85f cast: draw, goes off 24-84
+  blackman_seize               91f strikes 35-41
+  blackman_strike              84f strikes 33-39
+  blackman_stride             123f strikes 40-76
+  blackman_choke               91f strikes 35-41
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            360f loop still 0-360   []
+  hurt_front       22f      still -   []
+  hurt_back        22f      still -   []
+  hurt_left        22f      still -   []
+  hurt_right       22f      still -   []
+  stagger          34f      still -   []
+  death            80f      still 0-80   []
+  phase            96f      still 24-70   []
+  arrive          420f      still 14-120, 226-300, 308-372   [whole:12]
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his wounds are in character but too small: chest 2.8 px, thigh 1.0, shin 1.1, foot 0.0
+  - he throws much of himself into his step aside for one 'still as no living man is' (`slips`)
+  - the train of his robe is no part of his sole

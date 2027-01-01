@@ -1,0 +1,36 @@
+# the_unnamable: 2.24 m tall, goes at 4 m/s; as far off as he fights it, a metre is about 87 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A gelatin of eyes, horns, a hoof and a blemish; it boils and changes shape. Its swelling is drawn only since today (it now heaves visibly as it stands): judge if .085 is right. NEVER filmed struck but once (the bulk gives well). Blows land on the bulk 61 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H2.24: root>bulk [base foreL>eye0 foreR>eye1 lip>eye2 back sideL>eye4 sideR>eye5 top>eye3 horns hornsRoot hoof hoofRoot handL handLRoot handR handRRoot]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  bulk[bulk base back +3] -0.6..2.2 | mass[foreL foreR lip] 0.1..1.6 | eyes[eye3 eye4 eye5] 0.8..1.9 | eyesFore[eye0 eye1 eye2] 0.3..1.4 | horns[horns] 1.3..1.7 | hoof[hoof] 0.8..1.1 | handL[handL] 1.5..1.7 | handR[handR] 0.6..0.8 | roots[hornsRoot hoofRoot handLRoot +1] 0.6..1.7
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  unnamable_engulf             92f strikes 36-42
+  unnamable_lash               93f strikes 34-46
+  unnamable_shriek             70f cast: cry, goes off 18-26
+  unnamable_boards             88f cast: call, goes off 32
+  unnamable_rush              114f strikes 45-63
+  unnamable_maw                81f cast: draw, goes off 26-80
+  unnamable_maw_shut           67f strikes 6-12
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            210f loop still -   []
+  hurt_front       20f      still -   []
+  hurt_back        20f      still -   []
+  hurt_left        20f      still -   []
+  hurt_right       20f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   []
+  phase            96f      still -   []
+  arrive          110f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - judged good when struck
