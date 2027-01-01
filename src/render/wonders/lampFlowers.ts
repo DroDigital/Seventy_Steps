@@ -16,7 +16,7 @@ import { sculptGeometry, sculptOf } from './sculpts';
 
 const CAPACITY = 640;
 const PETALS = { outer: 8, inner: 6, along: 7, across: 4 } as const;
-const SALT = 0x666c6f77;
+export const FLOWER_SALT = 0x666c6f77;
 const WHOLE = 9; // metres within which the sculpt's head is drawn whole
 
 interface Flower { spot: Spot; tint: number; open: number; lx: number; lz: number }
@@ -93,7 +93,7 @@ export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): La
     for (const [cx, cz] of chunksWithin(eye.x, eye.z, F.near)) {
       const key = `${cx},${cz}`;
       keep.add(key);
-      if (!about.has(key)) about.set(key, spotsOf(F.bed, cx, cz, SALT).map((spot) => ({ spot, tint: (Math.floor(spot.seed * 97) % 5 === 0 ? spot.bed + 1 : spot.bed + cx + cz + 8192) % F.tints.length, open: 0, lx: 0, lz: 0 })));
+      if (!about.has(key)) about.set(key, spotsOf(F.bed, cx, cz, FLOWER_SALT).map((spot) => ({ spot, tint: (Math.floor(spot.seed * 97) % 5 === 0 ? spot.bed + 1 : spot.bed + cx + cz + 8192) % F.tints.length, open: 0, lx: 0, lz: 0 })));
     }
     for (const key of [...about.keys()]) if (!keep.has(key)) about.delete(key);
   };

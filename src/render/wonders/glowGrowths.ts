@@ -77,10 +77,13 @@ export interface GlowGrowths {
   readonly places: () => readonly V3[];
 }
 
+/** What tells one kind's places from another's (beds.ts); a planted realm keeps low about them (render/planting/openings.ts). */
+export const growthSalt = (kind: keyof typeof GROWTHS): number => 0x67726f77 ^ kind.length * 7919;
+
 /** The growths of one kind. `near`: told of each that somebody has come up to, once until they go. */
 export function createGlowGrowths(scene: THREE.Object3D, lights: GlowLights, kind: keyof typeof GROWTHS, near: (s: Spot) => void = () => undefined): GlowGrowths {
   const def = GROWTHS[kind];
-  const salt = 0x67726f77 ^ kind.length * 7919;
+  const salt = growthSalt(kind);
   let sculpt: Sculpt | null = null;
   let meshes: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; way: THREE.InstancedBufferAttribute }[] | null = null;
   const material = new THREE.ShaderMaterial({
