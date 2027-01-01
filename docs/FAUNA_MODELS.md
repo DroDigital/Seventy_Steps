@@ -33,9 +33,10 @@ The firefly stays a point of light: at the game's resolution it is one. The old 
   from its back; the second takes over at the height the first's breast has come to, on its first stroke.
 - **The cat's coats.** "Cats large and small, black, grey, striped, yellow, and white." The striped one is Tripo's picture as it came. The other four are that picture
   with the fur's colour turned and every hair, stripe and shadow kept (`lifeCoats.ts`); collar, nose and eyes are not touched. The eyes give back a little light.
-- **Eyes in the dark** (`models/lifeShine.ts`): a cat's and a whippoorwill's shine, as those of the shapes they replace did. A point of light rides each eye of the
-  posed head, as bright as that eye is turned to you, so that a head that turns to you lights up and goes out as it turns away. They blink, each in its own time. Near
-  by, where the eye itself is seen, little is left of it. Nothing of Tripo's picture is changed for it.
+- **Eyes in the dark** (`models/lifeShine.ts`): a cat's, a rat's and a whippoorwill's shine, as those of the shapes they replace did. They are lights of the one kind with the
+  creatures' (docs/EYES.md, `render/eyeLights.ts`): they throw the lantern back as the head turns to it, come through the mist, and blink; `own` (`data/lifeModels.ts`) is the
+  little the night alone shows. They hang on the model's anchors `eyeL` and `eyeR`, which the bakers set; Tripo's picture of the eye is not touched.
+- **Room** (`data/fauna.ts` `ROOM`, `render/perches.ts`): several on one thing each take the nearest seat that leaves the others theirs, and one that finds none is not there.
 - **The dead tree's whippoorwills** (`world/birdTree.ts`) lie as the bough under them climbs: across a bough that is near level, along a steep one, head up.
 - **The scenes' own.** The cats about the brazier in Ulthar, Saturn's on their stair and Dunwich's whippoorwills were fixed shapes. They live now
   (`src/world/sceneLives.ts`), keeping their places. So do those in rooms (`src/render/roomLives.ts`): Ulthar's lane, the Whateleys' upstairs, the bats of the

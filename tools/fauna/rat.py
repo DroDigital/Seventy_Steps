@@ -374,5 +374,9 @@ SHEET = [('sit', 0, ASIDE), ('sit', 0, AHEAD), ('sit', 0, BEHIND), ('sit', 0, OV
 CHAINS = [{'bones': ['tail5', 'tail6', 'tail7'], 'stiff': 110.0, 'damp': 11.0, 'weight': 0.02, 'sway': [1.0, 0.7]}]
 
 
+EYE = (0.0215, 0.1406, 0.2008)  # its left one, on the sculpt: what throws the lantern back (data/lifeModels.ts shine)
+
+
 def kind(_name):
-    return Kind(size=1.0, placed=placed, skeleton=skeleton, weights=weights, clips=clips, sheet=SHEET, limits=(6400, 2300, 750), chains=CHAINS)
+    return Kind(size=1.0, placed=placed, skeleton=skeleton, weights=weights, clips=clips, sheet=SHEET, limits=(6400, 2300, 750), chains=CHAINS,
+                anchors={'eyeL': ('head', EYE), 'eyeR': ('head', (-EYE[0], *EYE[1:]))})

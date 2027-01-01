@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CAT_COATS, LIFE_MODELS, type Coat } from '../src/data/lifeModels';
-import { CRITTER_IDS, CRITTERS, SKY_VISITORS, type CritterId } from '../src/data/fauna';
+import { CRITTER_IDS, CRITTERS, ROOM, SKY_VISITORS, type CritterId } from '../src/data/fauna';
 import { REGIONS } from '../src/data/regions';
 import { getEntity } from '../src/data/registry';
 import { BEDS, seatOf } from '../src/render/beds';
@@ -32,6 +32,7 @@ import { createRng } from '../src/core/rng';
 import { growBirdTree } from '../src/world/birdTree';
 import { nestsOf, type Nest } from '../src/world/haunts';
 import { worldLayout } from '../src/world/placements';
+import type { Prop } from '../src/world/props';
 import { propsUnder, sceneLivesOf } from '../src/world/sceneLives';
 import { surface } from '../src/world/terrain';
 import { wayClear } from '../src/world/wayClear';
@@ -218,6 +219,29 @@ describe('where they are', () => {
       if (feet.every((f) => f !== null)) beds++;
     }
     expect(beds / cats.length, 'the share of them that has a bed').toBeGreaterThan(0.9);
+  });
+
+  it('no two that share a thing sit in one place, not even where more have come back to it', () => {
+    const near: string[] = [];
+    let [asked, sat] = [0, 0];
+    for (const [region, kind] of [['innsmouth', 'gull'], ['arkham', 'crow'], ['dunwich', 'whippoorwill'], ['dreamlands', 'cat']] as const) {
+      const on = new Map<Prop, Nest[]>();
+      for (const n of nestsIn(region, kind)) if (n.on) on.set(n.on, [...(on.get(n.on) ?? []), n]);
+      for (const [p, nests] of [...on].slice(0, 40)) {
+        const taken: Nest[] = [];
+        for (const n of [...nests, ...nests.map((q) => ({ ...q, seed: q.seed + 7919 }))]) {
+          asked++;
+          const s = seatOf(n, region, taken);
+          if (!s) continue;
+          sat++;
+          for (const o of taken) if (Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) < ROOM[kind]! - 1e-6) near.push(`${kind} on a ${p.kind}`);
+          expect(under(drawnOf(p, region), s.x, s.z, s.y, true, { below: 0.02, above: 0.02 }), `${kind} on a ${p.kind}`).not.toBeNull();
+          taken.push(s);
+        }
+      }
+    }
+    expect(near).toEqual([]);
+    expect(sat / asked, 'the share of them that finds room').toBeGreaterThan(0.6);
   });
 
   it('what a scene has in it is set down on what is drawn there: its cats, its rows of whippoorwills, and the tree of them', () => {

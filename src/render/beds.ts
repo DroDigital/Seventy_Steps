@@ -9,7 +9,7 @@ import type { Nest } from '../world/haunts';
 import type { Prop } from '../world/props';
 import { propsUnder } from '../world/sceneLives';
 import { surface } from '../world/terrain';
-import { drawnOf, open, PERCH, perchOf, seatsNear, under, type Drawn } from './perches';
+import { drawnOf, open, PERCH, perchOf, roomFor, seatsNear, under, type Drawn } from './perches';
 
 const REACH = 0.13; // metres before and behind its middle that a cat's feet are, sat down
 const SIDE = 0.05; // ...and to either side
@@ -46,15 +46,16 @@ const waysOf = (p: Prop, seed: number): number[] => {
 };
 
 /** Where a cat that has a prop to itself lies on it as it is drawn in `region`'s forms; on the nearest seat of any kind if there is room for it nowhere. */
-function bedOn(n: Nest, p: Prop, region: string | undefined): Nest {
+function bedOn(n: Nest, p: Prop, region: string | undefined, taken: readonly Nest[]): Nest | null {
   const d = drawnOf(p, region);
   const top: Top = (x, z) => under(d, x, z, n.y, false);
   const spots = [n, ...seatsNear(d, n, NEAR, false).slice(0, TRIES)];
   for (const level of LEVELS) for (const yaw of waysOf(p, n.seed)) for (const { x, z } of spots) {
     const bed = lies(top, x, z, yaw, level);
-    if (bed && open(d, x, bed.y, z)) return { ...n, x, y: bed.y, z, yaw, slope: bed.slope };
+    if (bed && roomFor(n, { x, y: bed.y, z }, taken) && open(d, x, bed.y, z)) return { ...n, x, y: bed.y, z, yaw, slope: bed.slope };
   }
-  return { ...perchOf(n, region), yaw: waysOf(p, n.seed)[0], slope: 0 };
+  const perch = perchOf(n, region, taken);
+  return perch && { ...perch, yaw: waysOf(p, n.seed)[0], slope: 0 };
 }
 
 /** One of a scene's own, set down on what is drawn under it; none if there is nothing there to bear it. */
@@ -89,11 +90,11 @@ function setDown(n: Nest, region: string | undefined): Nest | null {
   return null;
 }
 
-/** Where one that sits on something truly sits, that thing drawn in `region`'s forms; none if there is nothing to bear it. */
-export function seatOf(n: Nest, region: string | undefined): Nest | null {
+/** Where one that sits on something truly sits, that thing drawn in `region`'s forms and `taken` being those that sit on it already; none if there is nothing to bear it, or no room. */
+export function seatOf(n: Nest, region: string | undefined, taken: readonly Nest[] = []): Nest | null {
   if (n.set) return n.set.exact ? n : setDown(n, region);
-  if (n.critter === 'cat' && n.on) return bedOn(n, n.on, region);
-  return perchOf(n, region);
+  if (n.critter === 'cat' && n.on) return bedOn(n, n.on, region, taken);
+  return perchOf(n, region, taken);
 }
 
 export const BEDS = { reach: REACH, side: SIDE, up: PERCH.up };

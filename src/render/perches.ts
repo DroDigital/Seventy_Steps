@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { CRITTERS } from '../data/fauna';
+import { CRITTERS, ROOM } from '../data/fauna';
 import { PERCH_UP, type Nest } from '../world/haunts';
 import { propDrop } from '../world/propDrop';
 import type { Prop } from '../world/props';
@@ -130,15 +130,34 @@ export function open(d: Drawn, x: number, y: number, z: number): boolean {
   return true;
 }
 
-/** A seat a critter of its kind may take: a perching bird's up off the ground, as the haunts would have it, and open above. */
-function fits(d: Drawn, n: Nest, s: Seat): boolean {
+/** Whether `s` leaves one of `n`'s kind room beside those that sit already (data/fauna.ts ROOM). */
+export const roomFor = (n: Nest, s: Seat, taken: readonly Nest[]): boolean => taken.every((o) => Math.hypot(o.x - s.x, o.y - s.y, o.z - s.z) >= ((ROOM[n.critter] ?? 0) + (ROOM[o.critter] ?? 0)) / 2);
+
+/** A seat a critter of its kind may take: a perching bird's up off the ground, as the haunts would have it, open above, and no other's. */
+function fits(d: Drawn, n: Nest, s: Seat, taken: readonly Nest[]): boolean {
+  if (!roomFor(n, s, taken)) return false;
   if (CRITTERS[n.critter].habit === 'perch' && s.y - surface(s.x, s.z) < PERCH_UP) return false;
   return open(d, s.x, s.y, s.z);
 }
 
 /** The middle of the nearest seatable face within `reach` of the planned perch that fits, nearest first (so few are tried). */
-function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean): Seat | null {
-  return seatsNear(d, n, reach, leaves).slice(0, PERCH_TRIES).find((s) => fits(d, n, s)) ?? null;
+function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean, taken: readonly Nest[]): Seat | null {
+  const far = taken.length ? seatsNear(d, n, reach, leaves).filter((s) => roomFor(n, s, taken)) : seatsNear(d, n, reach, leaves);
+  return far.slice(0, PERCH_TRIES).find((s) => fits(d, n, s, taken)) ?? null;
+}
+
+const ASIDE = { step: 0.08, far: 1.6, ways: 12 } as const; // metres a bird whose place is another's moves over at a time, and at the most; which ways off a thing that is not long
+
+/** The seat nearest its own for one whose own is another's: along a ridge, a wall or a rail, or any way about on a stone. */
+function beside(d: Drawn, n: Nest, p: Prop, leaves: boolean, taken: readonly Nest[]): Seat | null {
+  const long = p.d < p.w * 0.6 || p.kind === 'house';
+  const ways = long ? [0, Math.PI] : Array.from({ length: ASIDE.ways }, (_, i) => ((i + (n.seed % 7) / 7) * Math.PI * 2) / ASIDE.ways);
+  for (let off: number = ASIDE.step; off <= ASIDE.far; off += ASIDE.step) for (const way of ways) {
+    const [x, z] = [n.x + Math.cos(p.yaw + way) * off, n.z - Math.sin(p.yaw + way) * off];
+    const y = under(d, x, z, n.y, leaves);
+    if (y !== null && fits(d, n, { x, y, z }, taken)) return { x, y, z };
+  }
+  return null;
 }
 
 /** The middles of the faces within `reach` of `n` that may be sat on, nearest first. */
@@ -172,15 +191,16 @@ export function drawnOf(p: Prop, region: string | undefined): Drawn {
 const PERCH_TRIES = 64;
 
 /** Where a nest on a prop truly sits, its prop drawn in `region`'s forms: on the top under it, else the nearest top within reach,
- *  else the nearest anywhere on the prop, else the same among its leaves; one on no prop, or on one with no seat that fits, is as it was. */
-export function perchOf(n: Nest, region: string | undefined): Nest {
+ *  else the nearest anywhere on the prop, else the same among its leaves; one on no prop is as it was, and where nothing of its prop will bear it there is none of it. Where
+ *  others sit there already (`taken`) it moves over, and there is none of it if they leave it no room. */
+export function perchOf(n: Nest, region: string | undefined, taken: readonly Nest[] = []): Nest | null {
   if (!n.on) return n;
   const d = drawnOf(n.on, region);
   for (const leaves of [false, true]) {
     const y = under(d, n.x, n.z, n.y, leaves);
-    if (y !== null && fits(d, n, { x: n.x, y, z: n.z })) return { ...n, y };
-    const seat = nearest(d, n, PERCH.reach, leaves) ?? nearest(d, n, Infinity, leaves);
+    if (y !== null && fits(d, n, { x: n.x, y, z: n.z }, taken)) return { ...n, y };
+    const seat = (taken.length ? beside(d, n, n.on, leaves, taken) : null) ?? nearest(d, n, PERCH.reach, leaves, taken) ?? nearest(d, n, Infinity, leaves, taken);
     if (seat) return { ...n, ...seat };
   }
-  return n;
+  return null;
 }

@@ -103,6 +103,9 @@ const flock = (kind: CritterId, every: readonly [number, number], count: readonl
 
 const UNGAINLY: SkyWander = { side: 1.7, rise: 0.9, every: 4.6, lean: 1.3 }; // the Mi-Go: their wings are made for the ether, and serve them ill in air (The Whisperer in Darkness)
 
+/** Metres from the middle of one to the middle of the next of its kind where several sit on one thing: about its length, for each turns as it likes. */
+export const ROOM: Readonly<Partial<Record<CritterId, number>>> = { crow: 0.42, gull: 0.55, whippoorwill: 0.27, cat: 0.62 };
+
 export const SKY_VISITORS: Readonly<Record<string, readonly SkyVisitor[]>> = {
   hub: [flock('crow', [60, 130])],
   arkham: [flock('crow', [50, 110])],

@@ -18,6 +18,7 @@ import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
+import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
@@ -82,7 +83,8 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   });
 
   const seated = new WeakMap<Nest, Nest | null>(); // a nest as it sits on what is drawn (render/beds.ts), by the nest the haunts or a scene gave; none, if nothing bears it
-  let unseated: { life: Life; base: Nest; region: string | undefined; twin: boolean; key: number }[] = []; // lives on a prop not yet carried onto it
+  const sitting = new WeakMap<Prop, Nest[]>(); // who sits on a prop already: no two sit in one place (2027-01-01: a stone's gulls stood in one another)
+  let unseated: { life: Life; base: Nest; region: string | undefined; key: number }[] = []; // lives on a prop not yet carried onto it
   /** Carries waiting lives onto their props for at most `budget` ms (a prop's pieces are built to find its top), those nearest the investigator first. */
   const seat = (budget: number): void => {
     const until = performance.now() + budget;
@@ -92,15 +94,22 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         const [l, m] = [unseated[i].life, unseated[k].life];
         if ((l.x - me.x) ** 2 + (l.z - me.z) ** 2 < (m.x - me.x) ** 2 + (m.z - me.z) ** 2) k = i;
       }
-      const { life, base, region, twin } = unseated.splice(k, 1)[0];
-      if (!seated.has(base)) seated.set(base, seatOf(base, region));
-      const sits = seated.get(base);
-      if (!sits) continue; // (it goes on waiting, and is never seen)
-      const to = twin ? { ...sits, seed: life.nest.seed } : sits;
+      const { life, base, region } = unseated.splice(k, 1)[0];
+      if (!seated.has(base)) {
+        const others = (base.on && sitting.get(base.on)) ?? [];
+        const sits = seatOf(base, region, others);
+        seated.set(base, sits);
+        if (sits && base.on) sitting.set(base.on, [...others, sits]);
+      }
+      const to = seated.get(base);
+      if (!to) continue; // (it goes on waiting, and is never seen)
       const { high, face } = birth(to);
       Object.assign(life, { nest: to, x: to.x, y: to.y, z: to.z, high, face, seen: 0, waiting: false });
     }
   };
+  const seconds = new WeakMap<Nest, Nest>();
+  /** Another of the same kind at the same haunt, which finds a place of its own there. */
+  const second = (n: Nest): Nest => seconds.get(n) ?? (seconds.set(n, { ...n, seed: n.seed + 7919 }), seconds.get(n)!);
   /** A chunk's small lives: its nests', and, where the horrors of the region are gone, more (round 26: life comes back as they fall). */
   const lived = (cx: number, cz: number): Life[] => {
     const here = chunkContent(cx, cz);
@@ -108,12 +117,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     const bases = nestsOf(cx, cz).filter((n) => !n.on || !isBroken(g, propKey(n.on)));
     const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
     const own = sceneLivesOf(cx, cz).filter((n) => lifeShown(n.critter)); // (as sprites are, a scene's are its own still shapes: render/propMeshes.ts)
-    const twins = bases.filter((n) => !(n.on && n.critter === 'cat')).slice(0, more); // (two cats do not lie in one place)
-    const pairs = [...bases.map((base) => ({ base, twin: false })), ...twins.map((base) => ({ base, twin: true })), ...own.map((base) => ({ base, twin: false }))];
-    return pairs.map(({ base, twin }) => {
-      const n = seated.get(base) ?? base;
-      const life = birth(twin ? { ...n, seed: n.seed + 7919 } : n);
-      if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, twin, key: chunkKey(cx, cz) }); // unseen till it sits where it is drawn
+    const twins = bases.slice(0, more).map(second);
+    return [...bases, ...twins, ...own].map((base) => {
+      const life = birth(seated.get(base) ?? base);
+      if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, key: chunkKey(cx, cz) }); // unseen till it sits where it is drawn
       else if (base.on && !seated.get(base)) [life.waiting, life.seen] = [true, 0];
       return life;
     });

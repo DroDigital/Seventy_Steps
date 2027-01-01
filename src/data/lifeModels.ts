@@ -12,22 +12,14 @@ export interface Coat {
   contrast: number; // how much of its markings show: 1 as on the sculpt, less for a cat of one colour
 }
 
-/** The light an eye gives back in the dark (render/models/lifeShine.ts). */
+/** The light an eye gives back in the dark (render/models/lifeShine.ts; data/eyeLights.ts has the creatures'). */
 export interface EyeShine {
   rgb: readonly [number, number, number]; // display sRGB
-  radius: number; // metres, of the point of light at each eye
-  gain: number;
+  size: number; // metres, the lit eye's radius
+  power: number; // how bright it is against a creature's that shines
+  own: number; // the share of its light it has by the night alone, with no lantern on it
   aside: number; // radians off straight ahead each eye looks: a cat's are at the front of its head, a bird's at its sides
 }
-
-export const LIFE_SHINE = {
-  fog: 0.35, // the share of the world's fog it fades by, as the eyes in the dark do (data/dreadPicture.ts EYES)
-  turned: [0.1, 0.75] as readonly [number, number], // how squarely an eye must face the lens (a cosine) to give anything back, and to give back all
-  near: { from: 1.2, to: 4.5, gain: 0.25 }, // metres from the lens: nearer than `from` only this much of it is left, for there the eye itself is seen
-  grow: 0.003, // metres wider for each metre off: a point of light never under a pixel
-  blinkEvery: [4, 9] as readonly [number, number], // seconds
-  blink: 0.16,
-} as const;
 
 /** The share of a room's own light that one asleep up under its vault takes: it is seen by the lamps and the lantern, and else is a shape in the dark. */
 export const VAULT_SHADE = 0.3;
@@ -75,9 +67,9 @@ export type CatCoat = keyof typeof CAT_COATS;
 export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   crow: { still: 'crow_perch', wing: 'crow_fly', scale: 1, spread: 0.08, tone: 0.2, beats: [2.2, 5], rides: [0.7, 1.8], watches: 14, lean: 1 },
   gull: { still: 'gull_perch', wing: 'gull_fly', scale: 1, spread: 0.08, tone: 0.2, beats: [1.4, 3], rides: [2, 5], watches: 12, lean: 1 },
-  whippoorwill: { still: 'whippoorwill_perch', wing: 'whippoorwill_fly', scale: 1, spread: 0.1, tone: 0.2, beats: [1.2, 2.6], rides: [0.6, 1.5], watches: 16, lean: 1.2, shine: { rgb: [1, 0.52, 0.24], radius: 0.036, gain: 1.5, aside: 0.85 } },
+  whippoorwill: { still: 'whippoorwill_perch', wing: 'whippoorwill_fly', scale: 1, spread: 0.1, tone: 0.2, beats: [1.2, 2.6], rides: [0.6, 1.5], watches: 16, lean: 1.2, shine: { rgb: [1, 0.52, 0.24], size: 0.007, power: 1, own: 0.6, aside: 0.85 } },
   bat: { wing: 'bat', hung: 'bat_hang', scale: 1, spread: 0.14, tone: 0.2, watches: 0, lean: 1.1 },
-  rat: { still: 'rat', scale: 1, spread: 0.14, tone: 0.2, watches: 0 },
+  rat: { still: 'rat', scale: 1, spread: 0.14, tone: 0.2, watches: 0, shine: { rgb: [0.95, 0.5, 0.3], size: 0.006, power: 0.8, own: 0, aside: 0.9 } },
   moth: { wing: 'moth', scale: 1, spread: 0.2, tone: 0.1, watches: 0, lean: 0.6 },
-  cat: { still: 'cat', scale: 1.08, spread: 0.12, coats: CAT_COATS, tone: 0.2, watches: 7, shine: { rgb: [0.72, 0.88, 0.42], radius: 0.028, gain: 1, aside: 0.25 } },
+  cat: { still: 'cat', scale: 1.08, spread: 0.12, coats: CAT_COATS, tone: 0.2, watches: 7, shine: { rgb: [0.72, 0.88, 0.42], size: 0.011, power: 1, own: 0.3, aside: 0.25 } },
 };
