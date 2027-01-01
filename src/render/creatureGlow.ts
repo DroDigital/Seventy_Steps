@@ -98,7 +98,7 @@ export function createCreatureGlow(g: Game, atlas: SpriteAtlas, flat: THREE.Vect
     }
     power *= whole * (1 + EYES_MIND.gain * mind);
     const gain = Math.min(1, power) * LIGHT.eyeGlow.gain * 0.5;
-    if (power > 0.01) lights.put(px, py, pz, def.size * scale * swell, rgb, power, LIGHT.eyeGlow.radius * 0.6 + def.size * scale * 3, gain);
+    if (power > 0.01) lights.put(px, py, pz, def.size * scale * swell, rgb, power, LIGHT.eyeGlow.radius * 0.6 + def.size * scale * 3, gain, open * (def.slit ?? 1));
   };
   return {
     mesh: glows.mesh,

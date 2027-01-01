@@ -16,9 +16,9 @@ export interface EyeLights {
   begin(): void;
   /**
    * A light at (x, y, z): an eye `size` metres in radius of colour `rgb`, `power` whites bright, with a soft glow of `glow` metres at `gain` about it
-   * (either may be none). False once the batch is full.
+   * (either may be none), standing `tall` open against its width. False once the batch is full.
    */
-  put(x: number, y: number, z: number, size: number, rgb: ArrayLike<number>, power: number, glow?: number, gain?: number): boolean;
+  put(x: number, y: number, z: number, size: number, rgb: ArrayLike<number>, power: number, glow?: number, gain?: number, tall?: number): boolean;
   end(): void;
 }
 
@@ -92,7 +92,7 @@ export function createEyeLights(capacity: number): EyeLights {
     geo.setAttribute(name, a);
     return a;
   };
-  const [eye, light, glow] = [attribute('aEye', 4), attribute('aLight', 4), attribute('aGlow', 2)];
+  const [eye, light, glow] = [attribute('aEye', 4), attribute('aLight', 4), attribute('aGlow', 3)];
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
     defines,
@@ -119,11 +119,11 @@ export function createEyeLights(capacity: number): EyeLights {
     begin() {
       count = 0;
     },
-    put(x, y, z, size, rgb, power, wide = 0, gain = 0) {
+    put(x, y, z, size, rgb, power, wide = 0, gain = 0, tall = 1) {
       if (count >= capacity) return false;
       eye.setXYZW(count, x, y, z, size);
       light.setXYZW(count, rgb[0]!, rgb[1]!, rgb[2]!, power);
-      glow.setXY(count, wide, gain);
+      glow.setXYZ(count, wide, gain, tall);
       count++;
       return true;
     },
