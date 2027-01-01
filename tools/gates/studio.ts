@@ -110,7 +110,7 @@ function frame(dt: number, region: string): void {
   looseFires.update(camera.position, clock);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, at, true);
+  pipeline.render(scene, camera, at, 1);
 }
 
 export interface Shot { gate: string; view: number[] | null; me?: number[]; flare?: string; walk?: string; frames?: number; dt?: number; gain?: number; warm?: number; scale?: number }

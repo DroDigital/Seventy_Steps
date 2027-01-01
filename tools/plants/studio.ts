@@ -118,7 +118,7 @@ function light(s: PlantShot, v: Seen, steps: number, from: THREE.Scene): void {
     updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
     near.tick(camera.position, camera, performance.now() / 1000);
     world.stands.update(camera.position, camera);
-    pipeline.render(from, camera, v.foot, true);
+    pipeline.render(from, camera, v.foot, 1);
   }
 }
 

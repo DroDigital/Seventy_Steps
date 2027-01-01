@@ -20,12 +20,12 @@ const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) 
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const browser = await chromium.launch({ timeout: 240_000, executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 1500)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1800)));
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/far/studio.html`);
-await page.waitForFunction(() => window.studioReady, null, { timeout: 120_000 });
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/far/studio.html`, { timeout: 240_000 });
+await page.waitForFunction(() => window.studioReady, null, { timeout: 240_000 });
 const pick = SHOTS.filter((x) => !wants.length || wants.includes(x.name) || wants.includes(x.realm));
 const shots = [];
 for (const s of pick) for (const look of String(flag('--look', s.look)).split(',').map(Number)) {
