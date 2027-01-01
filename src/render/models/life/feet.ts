@@ -26,6 +26,7 @@ export interface Footing {
   skim: Skim | null; // it steps aside from a blow (slip.ts)
   springs: boolean; // or springs from it, and none of its feet is on the ground
   free: boolean; // no foot is held (it flies, it rises out of the ground, it is dying)
+  whole: boolean; // an act has the whole body: none of its feet is held where it stood, but each is where that act has it, whatever else is laid on its hips
   falls: boolean; // it is dying, and comes down on the ground: deathFall.ts keeps what has
   begun: boolean; // what it does with its legs has just changed
   swung: Swung; // how far it is carried aside, a beast that goes sidelong
@@ -241,7 +242,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const loop = line.bears && (!wheels || line.duty < 1) ? footing.loop : null;
         const [from, whole] = [Math.max(FEET.under[0] * long, FEET.deep[0]), Math.max(FEET.under[1] * long, FEET.deep[1])];
         const sunk = !leg.hand && stood.feet[i].floor - (loop ? line.floor : sy) >= whole; // (it goes on the sea's floor, his breast in the water: nothing of it is set down here, or heard)
-        loose[i] = footing.springs || thrown > 0 || away[i] || sunk || (footing.free && !loop) ? 1 : 0;
+        loose[i] = footing.springs || thrown > 0 || away[i] || sunk || (footing.free && !loop && !footing.whole) ? 1 : 0;
         const bound = loop?.bound ?? null;
         if (loop && wheels) courses.wheel(line, loop.phase, wheels);
         else courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, foot.faces + pace.feet, bound);
@@ -395,7 +396,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const clears = (spec?.clear ?? FEET.clear) * long;
         drawn[i] = 0;
         if (foot.step) clear[i] = clears * rise(foot.step.at);
-        else if (foot.down) clear[i] = 0;
+        else if (foot.down || (footing.whole && !loop)) clear[i] = 0; // (an act sets its feet down and takes them up itself)
         else if (skim) clear[i] = skim.high[i];
         else if (loop) clear[i] = Math.max(clears * rise(u), course.high * long);
         else { // (a blow that has a foot go along the ground picks it up for that, the higher the faster it goes; a hand little by little, and it is down again when it is to bear)
@@ -444,7 +445,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         left[i] = down[i] ? 0 : foot.step ? (1 - foot.step.at) * foot.step.over : loop ? ((1 - swung) * course.air) / Math.max(1e-3, loop.rate) : skim ? skim.left[i] : FEET.air * root;
         const lifts = leg.hand ? LEANS.raised : FEET.raised;
         const rears = leg.fore && !loop && !skim ? 1 - smooth((strain[i] - FEET.rears[0]) / (FEET.rears[1] - FEET.rears[0])) : 1; // (a forepaw is let go of the ground by a trunk that has risen away from it)
-        const sinks = leg.hand ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : smooth((floor - sy - from) / (whole - from));
+        const low = leg.hand || footing.whole ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : 0;
+        const sinks = leg.hand ? low : Math.max(low, smooth((floor - sy - from) / (whole - from)));
         const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
         const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
         deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
