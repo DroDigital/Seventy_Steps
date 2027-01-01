@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index f757733ff..805136ad0 100644
+index f757733ff..6a61b684a 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -51,9 +51,14 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -99,9 +99,12 @@ index f757733ff..805136ad0 100644
  - **What a paw holds is no part of it** (`things`): the High Priest's flute and lamp had been taken for his sole.
  
  Not held, and meant so: what glides by the tale's own words (Hastur "goes over the ground", the High Priest "glides and pads" under his silk), what hangs in the air, a mouth or claw that rakes the ground in a blow, and what is under the ground or the sea already.
-@@ -139,7 +176,7 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
+@@ -137,9 +174,9 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
+   model's own. On the floor the skin is wholly theirs, and higher up less and less, till at `high` of the height it is as its maker hung it. An eye or a mouth low in that skin goes with the lobes about it.
+ - **Each lobe stands in the world as a foot does** (`creep.ts`). It is let go when the body has gone on or turned over it far enough, drawn in and up (5 % of the height), brought on low, and put down where it will be wanted in the middle of its next stand. In front they are put out far
    ahead, behind they trail, at the sides and in a turn they go along the rim. While the body is over one it swells: it has the weight.
- - **All of it comes of need, and none of it of a clock.** Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
+-- **All of it comes of need, and none of it of a clock.** Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
++- **All of it comes of need, and none of it of a clock.** The more one behind waits for them, the sooner those before it come down (`CREEP.hurries`, twice as soon at most). Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
    at any speed, being shoved by a wound or carried by a blow are all the one thing.
 -- **Aside from a blow** (three metres in fourteen pictures) it pours itself: the foremost lobes are put out at once to where they are to stay, the hindmost stay till the bulk has gone by and are drawn in after it. None skims the floor.
 +- **Aside from a blow** (three metres in fourteen pictures) it pours itself: the foremost lobes are put out at once to where they are to stay, the hindmost stay till the bulk has gone by and are drawn in after it. None skims the floor. None of them is drawn further from under the body than half the foot's radius (`POURS.draws`, 2027-01-01): at three metres silk was a plank, and so was the Pipers' heap.
@@ -511,6 +514,19 @@ index 5664b6fb2..1dc34e452 100644
    carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
    breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
    shift: { every: [3, 7], over: 1, far: 0.03, list: 3, turn: 3 }, // (a tall thing on four hands: its weight goes from one pair to the other, and is seen to)
+diff --git a/src/data/motion/bosses/rhan_tegoth.ts b/src/data/motion/bosses/rhan_tegoth.ts
+index fb4fc74d4..6e7f2a897 100644
+--- a/src/data/motion/bosses/rhan_tegoth.ts
++++ b/src/data/motion/bosses/rhan_tegoth.ts
+@@ -82,7 +82,7 @@ export const MOTION: Motion = {
+       // its locks: they are snatched in, and the head only laid over after them
+       { at: /^locks$/, over: 0.9, does: [{ bones: /^head$/, turn: [5, -9, 15], hold: 0.4, from: 0.1 }, { bones: /^head$/, turn: [0, 0, -9], beats: 2.5, from: 0.4 }, { bones: /^lock\d[abc]$/, turn: [-16, 0, 0], beats: 2, late: 0.05 }] },
+       // a limb in front: that corner of it goes down, the claw snapping at what is there, and the snout comes across to smell the place
+-      { at: /^(limb|forepaw|foreclaw)[LR]$/, over: 1.35, does: [{ bones: /^root$/, turn: [2, 0, -4], move: [0.008, -0.05, 0.004], hold: 0.6 }, { bones: /^breast$/, turn: [2, 0, -4], hold: 0.6 }, { bones: /^f[LR][13]$/, turn: [0, 0, 15], hold: 0.45, to: 0.75, late: 0.03 }, { bones: /^head$/, turn: [8, 24, 0], from: 0.1, hold: 0.62 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], from: 0.25, beats: 3, late: 0.03 }, ...clacks('f', 2.5)] },
++      { at: /^(limb|forepaw|foreclaw)[LR]$/, over: 1.35, does: [{ bones: /^root$/, turn: [2, 0, -4], move: [0.008, -0.05, 0.004], hold: 0.6 }, { bones: /^breast$/, turn: [2, 0, -4], hold: 0.6 }, { bones: /^f[LR][1-3]$/, turn: [-9, 0, 15], hold: 0.45, to: 0.75, late: 0.03 }, { bones: /^head$/, turn: [14, 11, 0], from: 0.1, hold: 0.62 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], from: 0.25, beats: 3, late: 0.03 }, ...clacks('f', 2.5)] },
+       // one of the middle pair: it is hauled up to the flank, and all of it draws itself up off the ground after it
+       { at: /^(limb|claw)[LR]2$/, over: 1.2, does: [{ bones: /^root$/, turn: [0, 0, 4], move: [-0.008, 0.026, 0], hold: 0.6 }, { bones: /^m[LR][0-2]$/, turn: [-8, 0, 0], side: 'far', hold: 0.6, late: 0.03 }, { bones: /^head$/, turn: [14, 14, -8], from: 0.08, hold: 0.6 }, ...clacks('m', 3)] },
+       // one behind: it sits down on that haunch, its front heaved up, and the head comes round over the shoulder
 diff --git a/src/data/motion/bosses/shoggoth_boss.ts b/src/data/motion/bosses/shoggoth_boss.ts
 index d17110fbc..787f8b30d 100644
 --- a/src/data/motion/bosses/shoggoth_boss.ts
