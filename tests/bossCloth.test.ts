@@ -11,7 +11,7 @@ import { staffsOf } from '../src/render/models/life/rig';
 import { livingChains } from '../src/render/models/modelLiving';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
-import { ADVERSARIES, blowOn, living, loadedOf } from './lifeRig';
+import { ADVERSARIES, blowOn, living, loadedOf, sharpest } from './lifeRig';
 import { constant } from './selfHitGate';
 
 const TICK = 1 / 60;
@@ -187,6 +187,29 @@ describe('what comes off a great adversary', () => {
     for (const [name, k] of ends(id, body)) look(`${name}@${k}`);
     expect(held.length).toBeGreaterThan(0);
     expect(worst.low, worst.where).toBeGreaterThan(-0.006);
+  });
+
+  it('of the High Priest is not turned over to his other side in one picture as it is kept off the floor', () => {
+    const l = living('high_priest_eldritch');
+    const { model } = l;
+    const still = l.play(30).at(-1)!;
+    const robe = model.parts.find((part) => part.name === 'robe')!;
+    l.player.wound?.({ ...blowOn(l, still, robe.capsules[0]![0], [0, -1], true), part: robe.name });
+    const { much, at } = sharpest(l, l.play(90), heldBy('high_priest_eldritch'));
+    expect(much, `@${at}`).toBeLessThan(35);
+  });
+
+  it('of the Terrible Old Man is leant on as he dies, and stands where he put it', () => {
+    const body = drawnOf('terrible_old_man');
+    const { bones, height } = loadedOf('terrible_old_man');
+    const cane = bones.findIndex((b) => b.name === 'cane');
+    const foot = skinOf('terrible_old_man', cane).reduce((low, v) => (v[1]! < low[1]! ? v : low));
+    const stood: number[][] = [];
+    for (const [name] of ends('terrible_old_man', body)) if (name === 'death') stood.push(body.at(cane, foot));
+    const SET = 26; // (he has lifted it once more, and now has it down, and both hands come upon it)
+    const [x, , z] = stood[SET]!;
+    const off = stood.slice(SET).map((at) => Math.hypot(at[0]! - x!, at[2]! - z!) / height);
+    expect(Math.max(...off), `@${SET + off.indexOf(Math.max(...off))}`).toBeLessThan(0.05);
   });
 
   it.each(ROBED)('no cloth of %s goes under the floor as it changes or dies', (id) => {

@@ -6,6 +6,7 @@
  */
 
 import { LIES } from '../../data/motion/motionTuning';
+import { hangsOn } from './hangsOn';
 import type { CreatureModel } from './modelFormat';
 
 const DEG = Math.PI / 180;
@@ -33,17 +34,15 @@ export interface Lying {
 const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free' | 'sunk' | 'under'>>>();
 
 /** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
-function hangsBelow({ bones, lods }: CreatureModel, b: number, way: readonly number[]): number {
-  const skin = lods[0];
+function hangsBelow(model: CreatureModel, b: number, way: readonly number[]): number {
+  const skin = model.lods[0];
   if (!skin) return 0;
-  const { pos, bones: on, weights, verts } = skin;
-  const { at } = bones[b];
+  const { pos, weights } = skin;
+  const { at } = model.bones[b];
   const long2 = way[0] ** 2 + way[1] ** 2 + way[2] ** 2 || 1;
   const down: number[] = [];
-  for (let v = 0; v < verts; v++) {
-    const o = v * 4;
-    const mine = [0, 1, 2, 3].reduce((sum, k) => sum + (on[o + k] === b ? weights[o + k] : 0), 0);
-    if (mine < 128) continue;
+  for (const v of hangsOn(model).get(b) ?? []) {
+    if (Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) < 128) continue; // (what hangs as much on its neighbours is theirs too)
     const [x, y, z] = [pos[v * 3] - at[0], pos[v * 3 + 1] - at[1], pos[v * 3 + 2] - at[2]];
     down.push((way[1] * (x * way[0] + y * way[1] + z * way[2])) / long2 - y);
   }

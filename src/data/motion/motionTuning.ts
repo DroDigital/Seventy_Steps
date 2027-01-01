@@ -178,6 +178,7 @@ export const LIMP = { falls: 0.14 } as const;
 export const ON_LEGS = {
   eases: 0.012, // of its height: from so near the ground on it is borne up, little by little
   stands: 0.03, // what is deeper in the ground than this as it stands belongs there
+  drowns: [0.3, 0.6], // and with its clip so deep in it, it is borne up less and less, and not at all
   about: 0.3, // of the bones to both sides of a knee: how far its skin is felt for how thick it is there
   most: 100 * DEG, // the furthest an elbow is turned up for it...
   turns: 34, // ...and how soon, radians a second of a man's: not in one picture (a dying man's knee went over from side to side as he rolled on it)
@@ -368,10 +369,11 @@ export const DEATH_FALL = {
   passes: 6, // how often the middle of all that slides is looked for again
   alike: 0.06, // a second: what slides so much otherwise than the rest counts half as much as what slides with it...
   more: 0.3, // ...and by how much more of its skin is to slide one way than stays, for all of it to slide
-  takes: 0.026, // seconds, a man's, in which the whole of it is got going by that
+  takes: 0.012, // seconds, a man's, in which the whole of it is got going by that
   eases: 0.015, // how near the floor a hand is before it is borne up
   goes: 0.03, // and how high a shoulder is that is out of the ground
   keeps: 0.55, // of its limb: how far off where its clip has it a hand or a foot is kept where it came down
+  folds: 0.008, // seconds in which an arm gives as his weight comes on a hand that lies so
   lets: 0.12, // and the seconds, a man's, in which it goes back to that, lifted
 } as const;
 
@@ -420,8 +422,16 @@ export const FALLEN = {
 /** What is stiff in a hand is turned up in it where it would go into the floor (`Motion.wields`: render/models/life/wielded.ts). */
 export const WIELDS = {
   eases: 0.004, // of the height: how softly it comes to rest on that
-  out: 0.15, // of its own length: how far what hangs straight down leans out from the body, so that it knows which way to go
+  out: 0.15, // of its own length: how far what hangs straight down leans out from the body, so that it knows which way to go...
+  goesOn: 0.4, // ...and how far the way it was turned up last
   passes: 3,
+} as const;
+
+/** A staff somebody leans on as he dies (render/models/life/leant.ts). Shares are of the height. */
+export const LEANT = {
+  eases: 0.004, // how softly its foot comes to rest on the floor
+  lands: 0.005, // so near the floor it has come down...
+  lifts: 0.03, // ...and so high over it he has taken it up again
 } as const;
 
 /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
@@ -516,7 +526,7 @@ export const SERPENT = {
     speed: 3.5, // how fast the bend goes round him, radians a second
     hurries: 1.6, // and how much faster as a blow comes
     turns: 0.3, // seconds the coil takes to come round after him
-    opens: 0.05, // seconds a loop takes to open about the trunk
+    opens: 0.8, // seconds a loop takes to open about the trunk
     round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
     bend: 1.25, // how wide the bend is, metres
     grows: 1.2, // radians it goes in which it grows to that

@@ -36,7 +36,7 @@ function girthsOf(model: CreatureModel, bones: readonly number[]): number[] {
 }
 
 export function createBuried(model: CreatureModel, rig: Rig): Buried {
-  const back = [...new Set([rig.hips, ...rig.trunk, ...(rig.hung ?? []), ...rig.crown])].filter((b) => b >= 0);
+  const back = [...new Set([rig.hips, ...rig.trunk, ...rig.crown])].filter((b) => b >= 0); // (not what hangs under one that flies: its clips are made on the floor, and the game has it in the air)
   const girths = girthsOf(model, back);
   const held = back.flatMap((bone, k) => { // each bone of it, and how high its joint is when it is out
     const out = BURIED.out * Math.min(girths[k], model.bones[bone].at[1]);

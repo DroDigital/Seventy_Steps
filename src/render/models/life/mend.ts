@@ -8,9 +8,9 @@
  * (`JOLT`); where it changes by more the turn is drawn over the few frames about it (steady.ts), but never near a frame that must be as it
  * was made (strike.ts): what struck still strikes. A leg's joints were set together to put its foot where it is, so they are drawn so
  * together, and in a gait not at all. A limb of many joints is drawn so together as well, by how its end is seen to go: ten joints that each
- * go over by a little in one frame flick the tip of it like a whip (2027-01-01). Where something only comes down on the ground, that and what bears it
- * must be as made, and nothing else. And what is put somewhere else on that very frame is left to: that is done where it is not seen
- * (Zann's pages, the robe that falls empty).
+ * go over by a little in one frame flick the tip of it like a whip (2027-01-01); but the arms a mass goes on are its legs, and are left in a
+ * gait as those are. Where something only comes down on the ground, that and what bears it must be as made, and nothing else. And what is
+ * put somewhere else on that very frame is left to: that is done where it is not seen (Zann's pages, the robe that falls empty).
  *
  * Where a loop closes: in some of the clips the frame a loop begins and ends on was kept a jolt off the motion either side of it (the
  * Other Gods' trunks by thirty degrees): once a round the body shivers. That one key is put back between its neighbours; a loop that
@@ -162,10 +162,10 @@ export function alongOf(turns: readonly (Float32Array | null)[], frames: number)
   });
 }
 
-interface Mender { model: CreatureModel; legOf: ReadonlyMap<number, number>; legs: number; rig: Rig; chains: readonly (readonly number[])[]; trembles: ReadonlySet<number> }
+interface Mender { model: CreatureModel; legOf: ReadonlyMap<number, number>; legs: number; rig: Rig; chains: readonly (readonly number[])[]; goesOn: ReadonlySet<number>; trembles: ReadonlySet<number> }
 
 /** The tracks of `clip` with what is wrong with them mended. */
-function mended({ model, legOf, legs, rig, chains, trembles }: Mender, clip: ModelClip): readonly Track[] {
+function mended({ model, legOf, legs, rig, chains, goesOn, trembles }: Mender, clip: ModelClip): readonly Track[] {
   const frames = Math.round(clip.frames);
   if (frames < 4) return clip.tracks;
   const { loop } = clip;
@@ -190,6 +190,7 @@ function mended({ model, legOf, legs, rig, chains, trembles }: Mender, clip: Mod
   // and each chain by what its end does
   const at = new Map(clip.tracks.flatMap((t, i) => (t.kind === 'rot' ? [[t.bone, i] as const] : [])));
   for (const chain of chains) {
+    if (clip.stride > 0 && goesOn.has(chain[0])) continue;
     const rows = chain.map((b) => at.get(b) ?? -1);
     if (!rows.some((i) => i >= 0 && mayJolt(work[i]?.own ?? clip.tracks[i], (JOLT.most * JOLT.over) / chain.length))) continue;
     const turns = rows.map((i) => (i < 0 ? null : work[i]?.turns.length ? work[i]!.turns : turnsOf(work[i]?.own ?? clip.tracks[i], frames)));
@@ -223,13 +224,14 @@ const menders = new WeakMap<ModelClip, Mender>();
 const kept = new WeakMap<ModelClip, readonly Track[]>();
 const waiting = new WeakMap<CreatureModel, ModelClip[]>(); // those of a model's clips that nothing has asked for yet
 
-/** Has the clips of `model` mended as they are asked for, `trembles` drawn through the middle of its trembling. */
-export function mendClips(model: CreatureModel, rig: Rig, trembles?: RegExp): void {
+/** Has the clips of `model` mended as they are asked for, `trembles` drawn through the middle of its trembling; `goesOn`: the arms it goes on, that has no legs. */
+export function mendClips(model: CreatureModel, rig: Rig, trembles?: RegExp, goesOn?: RegExp): void {
   if (waiting.has(model)) return;
+  const named = (which?: RegExp): Set<number> => new Set(model.bones.flatMap((b, i) => (which?.test(b.name) ? [i] : [])));
   const mender: Mender = {
     model, rig, legs: rig.legs.length, chains: chainsOf(model, rig),
     legOf: new Map(rig.legs.flatMap((l, i) => [...l.bones, ...l.below].map((b) => [b, i] as const))),
-    trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
+    goesOn: named(goesOn), trembles: named(trembles),
   };
   const clips = [...model.clips.values()];
   for (const clip of clips) menders.set(clip, mender);

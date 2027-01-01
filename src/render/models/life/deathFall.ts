@@ -9,6 +9,7 @@
  */
 
 import { DEATH_FALL } from '../../../data/motion/motionTuning';
+import { furthest, hangsOn } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
@@ -20,26 +21,26 @@ import { placeOn, type Stand } from './stand';
 type Point = readonly [number, number, number];
 interface Felt { bone: number; at: Point }
 
-const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
 const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
+
+const felts = new WeakMap<CreatureModel, Map<number, readonly Felt[]>>(); // (its feet are asked for twice, and another of its kind may come)
 
 /** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
 function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
   const lod = model.lods[0];
   if (!lod) return [];
-  const { pos, bones, weights, verts } = lod;
-  const far = new Map<number, { out: number; v: number }[]>();
-  for (let v = 0; v < verts; v++) for (let k = 0; k < 4; k++) {
-    const bone = bones[v * 4 + k];
-    if (weights[v * 4 + k] < MOSTLY || !which(bone)) continue;
-    let ends = far.get(bone);
-    if (!ends) far.set(bone, (ends = WAYS.map(() => ({ out: -Infinity, v: -1 }))));
-    WAYS.forEach(([x, y, z], i) => {
-      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-      if (out > ends[i].out) [ends[i].out, ends[i].v] = [out, v];
-    });
+  const { pos, weights } = lod;
+  const mostly = (v: number): boolean => Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) >= MOSTLY;
+  let felt = felts.get(model);
+  if (!felt) felts.set(model, (felt = new Map()));
+  const out: Felt[] = [];
+  for (const [bone, skin] of hangsOn(model)) {
+    if (!which(bone)) continue;
+    let all = felt.get(bone);
+    if (!all) felt.set(bone, (all = furthest(model, skin.filter(mostly)).map((v): Felt => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] }))));
+    out.push(...all);
   }
-  return [...far].flatMap(([bone, ends]) => [...new Set(ends.map(({ v }) => v))].map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const })));
+  return out;
 }
 
 /** A hand or a foot. */
@@ -53,6 +54,7 @@ interface End {
   x: number; z: number; // how far off where its clip has it it is kept...
   on: number; // ...which point of its skin touched the ground last (of a foot that goes over on its toes it is not the ankle that stays)...
   atX: number; atZ: number; // ...and where its clip had that then, the whole moved as it was
+  short: number; gets: number; // how much shorter than its clip has it an arm is drawn for that, metres, and how fast that changes
 }
 
 export interface DeathFall {
@@ -82,7 +84,7 @@ export function createDeathFall(model: CreatureModel, rig: Rig, swings: Readonly
   const ends = limbs.map(({ limb, arm }, i): End => {
     const last = limb.bones[limb.bones.length - 1];
     const long = limb.bones.reduce((sum, b, k) => (k ? sum + Math.hypot(...bones[b].at.map((v, c) => v - bones[limb.bones[k - 1]].at[c])) : 0), 0);
-    return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0 };
+    return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0, short: 0, gets: 0 };
   });
   const feet = new Set(rig.legs.flatMap(({ sole }) => [...sole]));
   const weighs = felt.map(({ bone }) => (feet.has(bone) ? DEATH_FALL.feet : 1));
@@ -161,9 +163,11 @@ export function createDeathFall(model: CreatureModel, rig: Rig, swings: Readonly
       if (far > 2 * most) [end.x, end.z] = [(end.x * 2 * most) / far, (end.z * 2 * most) / far];
       const kept = out * (far <= freely ? 1 : (freely + (most - freely) * Math.tanh((far - freely) / (most - freely))) / far); // (and the nearer it is to the end of its reach the more it is drawn after)
       const up = end.arm ? lifted(-low, DEATH_FALL.eases * height) * out * amount : 0;
-      if (far * kept < 1e-4 && up < 1e-4) continue;
+      let [tx, ty, tz] = [end.x * kept, up, end.z * kept];
+      if (end.arm) [tx, tz] = gives(end, p, limb.bones[0] * 3, a, tx, ty, tz, dt);
+      if (Math.hypot(tx, tz) < 1e-4 && ty < 1e-4) continue;
       for (let c = 0; c < 4; c++) Q[c] = stand.q[(a / 3) * 4 + c];
-      reach(model, pose, stand, limb, hinge, p[a] + end.x * kept, p[a + 1] + up, p[a + 2] + end.z * kept, Q, 0, 1, 1);
+      reach(model, pose, stand, limb, hinge, p[a] + tx, p[a + 1] + ty, p[a + 2] + tz, Q, 0, 1, 1);
     }
   };
 
@@ -173,20 +177,21 @@ export function createDeathFall(model: CreatureModel, rig: Rig, swings: Readonly
       if (!known) return;
       known = false;
       moved[0] = moved[1] = vx = vz = toX = toZ = 0;
-      for (const end of ends) [end.down, end.x, end.z] = [false, 0, 0];
+      for (const end of ends) [end.down, end.x, end.z, end.short, end.gets] = [false, 0, 0, 0, 0];
     },
     lay(pose, stand, amount, dt) {
       for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
       if (known && dt > 0) {
         const held = slides(dt);
-        [toX, toZ] = [toX - M[0] * dt * held, toZ - M[1] * dt * held];
-        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
+        const [goesX, goesZ] = [-M[0] * held, -M[1] * held];
+        // (it is a weight, and takes that pace up as one: what is kept where it lies makes up for it)
         const w = 1 / (DEATH_FALL.takes * root);
         const e = Math.exp(-w * dt);
         const [offX, offZ] = [moved[0] - toX, moved[1] - toZ];
-        const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];
+        const [byX, byZ] = [(vx - goesX + w * offX) * dt, (vz - goesZ + w * offZ) * dt];
+        [toX, toZ] = [toX + goesX * dt, toZ + goesZ * dt];
         [moved[0], moved[1]] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
-        [vx, vz] = [(vx - w * byX) * e, (vz - w * byZ) * e];
+        [vx, vz] = [goesX + (vx - goesX - w * byX) * e, goesZ + (vz - goesZ - w * byZ) * e];
       }
       was.set(now);
       keeps(pose, stand, amount, dt);
@@ -201,6 +206,27 @@ export function createDeathFall(model: CreatureModel, rig: Rig, swings: Readonly
       });
     },
   };
+}
+
+/**
+ * How far over the ground the hand of `end`, at `a` of `p`, is kept of (`x`, `up`, `z`), its shoulder at `s`: an arm does not fold in one
+ * picture, as his weight comes down on a hand that lies there nearly as far off as it can. That slips on a little before it holds him.
+ */
+function gives(end: End, p: Float32Array, s: number, a: number, x: number, up: number, z: number, dt: number): [x: number, z: number] {
+  const [ox, oy, oz] = [p[a] - p[s], p[a + 1] - p[s + 1] + up, p[a + 2] - p[s + 2]];
+  const was = Math.hypot(ox, oy - up, oz);
+  const [hx, hz] = [ox + x, oz + z];
+  const wants = was - Math.hypot(hx, oy, hz);
+  const w = 1 / DEATH_FALL.folds;
+  const e = Math.exp(-w * Math.max(0, dt));
+  const off = end.short - wants;
+  const by = (end.gets + w * off) * Math.max(0, dt);
+  [end.short, end.gets] = [wants + (off + by) * e, (end.gets - w * by) * e];
+  const flat = Math.hypot(hx, hz);
+  const long = was - end.short;
+  if (flat < 1e-4 || long <= Math.abs(oy)) return [x, z];
+  const k = Math.sqrt(long * long - oy * oy) / flat;
+  return [hx * k - ox, hz * k - oz];
 }
 
 const Q = new Float32Array(4);

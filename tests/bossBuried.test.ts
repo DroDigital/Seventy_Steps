@@ -70,4 +70,22 @@ describe('a great adversary that comes up out of the ground', () => {
     expect(most, `turned under the ground: ${where}`).toBeLessThan(1);
     if (l.rig.head >= 0 && l.motion.gaze) expect(free, 'it never looked up').toBeGreaterThan(5);
   });
+
+  it.each(FOUND.filter(([id]) => !living(id).motion.hover))('%s, in %s, lies as deep in it as its clip has it, whatever it does there', (id, name) => { // (the Colossus bows his head under the sand, and his back was borne up out of it for that)
+    const [now, clip] = [true, false].map((life): Tick[] => {
+      const l = living(id, life);
+      l.play(1);
+      l.player.act(name, 1 + 1 / 60);
+      return l.play(l.model.clips.get(name)!.frames - 20);
+    });
+    const { model, rig } = living(id);
+    const high = (t: Tick): number => t.p[rig.hips * 3 + 1]! / model.height;
+    let [most, where] = [0, 0];
+    clip!.forEach((t, k) => {
+      if (k < COMES || high(t) > -DEEP) return;
+      const off = Math.abs(high(now![k]!) - high(t));
+      if (off > most) [most, where] = [off, k];
+    });
+    expect(most, `@${where}`).toBeLessThan(DEEP);
+  });
 });

@@ -44,6 +44,7 @@ import { createHeft, layHeft, stepHeft } from './heft';
 import { heldOf, holderOf, layHeld } from './held';
 import { hingesOf, swingLeaf } from './hinge';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
+import { createLeant } from './leant';
 import { createLegs } from './legs';
 import { createLimp } from './limp';
 import { createRounds, layLoops, type Looping } from './loops';
@@ -156,7 +157,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const spot = new Float32Array(3);
   const root = Math.sqrt(Math.max(PACE.smallest, size) / PACE.man); // the time its size takes, against a man's
   const rig = rigOf(model, motion);
-  mendClips(model, rig, motion.trembles);
+  mendClips(model, rig, motion.trembles, motion.strewn);
   const [idle, walkClip] = [model.clips.get('idle')!, model.clips.get('walk')];
   const stood = gaitOf(model, rig, idle, false);
   const steps = motion.steps ?? null;
@@ -218,7 +219,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const staffs = staffsOf(rig).map(({ bones }) => bones[bones.length - 1]); // what it leans on is kept where it stands as a leg is, till it dies...
   const wields = named(motion.wields).filter((b) => !staffs.includes(b)); // ...and what is stiff in its hand
   const wielded = wields.length ? createWielded(model, wields, rig.hips) : null;
-  const leant = staffs.length ? createWielded(model, staffs, rig.hips) : null;
+  const leant = staffs.length ? createLeant(model, staffs) : null;
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -608,7 +609,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (things) layHeld(things, model, pose, clipStand, stand);
       fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
       wielded?.(pose, stand);
-      if (now.dying) leant?.(pose, stand);
+      if (!fresh && (now.dying || hurt.live)) leant?.lay(pose, stand, now.dying);
+      else leant?.forget();
       limp?.lay(pose, stand, now.clip, strike, dt, fresh);
     },
   };

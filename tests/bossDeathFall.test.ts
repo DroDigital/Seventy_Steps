@@ -79,6 +79,23 @@ describe('a great adversary that dies', () => {
     expect(now.much, `${now.bone}@${now.at}, and ${clip.much.toFixed(0)} as its clip has it`).toBeLessThan(Math.max(60, 1.3 * clip.much)); // (a hand that strikes the floor stops there; a knee that went over was 115)
   });
 
+  const ropy = ({ rig }: Living): (readonly number[])[] => rig.legs.map(({ bones }) => bones).filter((l) => l.length > 5);
+
+  it.each(DYING.filter((id) => ropy(living(id)).length))('of %s no leg that is a rope gets a knee, for all that it is kept where it came down', (id) => {
+    const l = living(id);
+    const [now, clip] = [dies(l), dies(living(id, false))];
+    const bent = ({ p }: Tick, a: number, b: number, c: number): number => {
+      const [u, v] = [[a, b], [b, c]].map(([from, to]) => [0, 1, 2].map((w) => p[to! * 3 + w]! - p[from! * 3 + w]!));
+      return (180 / Math.PI) * Math.acos(Math.min(1, u!.reduce((sum, x, w) => sum + x * v![w]!, 0) / (Math.hypot(...u!) * Math.hypot(...v!))));
+    };
+    let [most, where] = [0, ''];
+    for (const bones of ropy(l)) for (let j = 1; j < bones.length - 1; j++) now.forEach((t, k) => {
+      const more = bent(t, bones[j - 1]!, bones[j]!, bones[j + 1]!) - bent(clip[k]!, bones[j - 1]!, bones[j]!, bones[j + 1]!);
+      if (more > most) [most, where] = [more, `${l.model.bones[bones[j]!]!.name}@${k}`];
+    });
+    expect(most, where).toBeLessThan(25);
+  });
+
   /** What has come off `id` at the end of its death, and is not where it was made. */
   const fallenOf = (id: string): number[] => {
     const { bones, clips, height } = loadedOf(id);

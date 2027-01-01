@@ -3,16 +3,19 @@
  * (lying.ts); but a trunk pressed down for a leap, or thrown over on its side by a blow, went where that took it: the rat's breast, his
  * elbows and his face through the floor by up to a quarter of his height. So of the trunk, the neck and the head the skin that comes lowest
  * is looked for in every picture, and the whole body borne up by what it would be under the ground: it lies on that, as a thing thrown down
- * does, and rolls over its own flank. As deep as its own clip has any of that, it may be.
- * And an elbow or a knee that would go under it is turned up and out about the line from the shoulder to the hand, as that of any beast that
- * crouches is. Pure numbers, no Three.js; nothing is allocated a frame.
+ * does, and rolls over its own flank. As deep as its own clip has any of that, it may be; and what that has down in the ground altogether
+ * (the Colossus under the sand, before it comes up) goes as it will there. And an elbow or a knee that would go under it is turned up and
+ * out about the line from the shoulder to the hand, as that of any beast that crouches is. Pure numbers, no Three.js; nothing is allocated
+ * a frame.
  */
 
 import { DROP, ON_LEGS } from '../../../data/motion/motionTuning';
 import type { Motion } from '../../../data/motion/motionTypes';
+import { furthest, hangsOn } from '../hangsOn';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip, type Pose } from '../modelPose';
 import { lifted, lowestOf, type Point } from './clear';
+import { smooth } from './drift';
 import type { Limb } from './limb';
 import { underneath, type Rig } from './rig';
 import { carryBone, createStand, solveStand, type Stand } from './stand';
@@ -20,30 +23,11 @@ import { carryBone, createStand, solveStand, type Stand } from './stand';
 /** One bone of the trunk, the furthest points of the skin that hangs on it more than on any other, and how far off its joint those are. */
 interface Flesh { bone: number; ends: readonly Point[]; reach: number }
 
-const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
-
-/** The bone each point of the skin hangs on more than on any other. */
-function mostOf(model: CreatureModel): Uint16Array {
-  const { bones, weights, verts } = model.lods[0];
-  return Uint16Array.from({ length: verts }, (_, v) => {
-    let most = v * 4;
-    for (let k = 1; k < 4; k++) if (weights[v * 4 + k] > weights[most]) most = v * 4 + k;
-    return bones[most];
-  });
-}
-
-function fleshOf(model: CreatureModel, most: Uint16Array, bone: number): Flesh | null {
-  const { pos, bones, weights, verts } = model.lods[0];
+/** The skin of `model` on `bone`. */
+function fleshOf(model: CreatureModel, bone: number): Flesh | null {
+  const { pos, bones, weights } = model.lods[0];
   const joint = model.bones[bone].at;
-  const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
-  for (let v = 0; v < verts; v++) {
-    if (most[v] !== bone) continue;
-    WAYS.forEach(([x, y, z], i) => {
-      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-      if (out > far[i].out) far[i] = { out, v };
-    });
-  }
-  const ends = [...new Set(far.map(({ v }) => v))].filter((v) => v >= 0).map((v): Point => ({
+  const ends = furthest(model, hangsOn(model).get(bone) ?? []).map((v): Point => ({
     at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]],
     on: [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? [[bones[v * 4 + k], weights[v * 4 + k] / 255] as const] : [])),
   }));
@@ -67,13 +51,13 @@ export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idl
   for (let b = rig.head; b >= 0 && b !== rig.hips; b = bones[b].parent) line.add(b);
   const own = (b: number): boolean => line.has(b) || (line.has(bones[b].parent) && underneath(model, b).every((c) => bones[c].parent === b));
   const held = (b: number): boolean => own(b) && !loose.has(b) && ![motion.lies, motion.trails?.bones, motion.belly?.of, motion.plunges, rig.limbs].some((names) => names?.test(bones[b].name));
-  const most = mostOf(model);
   const [rest, stood] = [createPose(bones.length), createStand(bones.length)];
   if (idle) sampleClip(idle, 0, rest);
   solveStand(model, rest, stood);
-  const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, most, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
+  const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
   if (!flesh.length) return null;
   const eases = ON_LEGS.eases * height;
+  const [sinks, drowns] = ON_LEGS.drowns;
   const drops = Math.max(eases, DROP.most * Math.max(...rig.legs.map((l) => l.length))); // (from higher than this its legs bring it down to nothing)
   return (pose, clip, stand, amount) => {
     let [low, own] = [Infinity, 0];
@@ -82,7 +66,7 @@ export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idl
       if (clip.p[f.bone * 3 + 1] <= f.reach) own = Math.min(own, lowestOf(model, f.ends, clip, pose.scl)); // (where the ground gives way to one part of it, it does to the rest)
     }
     const short = own - low;
-    const up = lifted(short, eases) * amount;
+    const up = lifted(short, eases) * amount * (1 - smooth((-own / height - sinks) / (drowns - sinks))); // (what is down in the ground altogether is not lifted there for a head it bows in it)
     if (!(up > 1e-5)) return -short;
     carryBone(model, pose, stand, rig.hips, 0, up, 0);
     stand.p[rig.hips * 3 + 1] += up;
@@ -95,14 +79,12 @@ export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idl
 export function thickAt(model: CreatureModel, { bones, knee }: Limb): number {
   const lod = model.lods[0];
   if (!lod) return 0;
-  const most = mostOf(model);
   const [top, mid, low] = [knee - 1, knee, Math.min(knee + 1, bones.length - 1)].map((k) => model.bones[bones[k]].at);
   const off: number[] = [];
   for (const [bone, to] of [[bones[knee - 1], top], [bones[knee], low]] as const) {
     const along = to.map((v, c) => v - mid[c]);
     const long = Math.hypot(...along);
-    for (let v = 0; v < lod.verts; v++) {
-      if (most[v] !== bone) continue;
+    for (const v of hangsOn(model).get(bone) ?? []) {
       const d = along.map((_, c) => lod.pos[v * 3 + c] - mid[c]);
       const on = d.reduce((sum, u, c) => sum + u * along[c], 0) / long;
       if (on < ON_LEGS.about * long) off.push(Math.sqrt(Math.max(0, Math.hypot(...d) ** 2 - Math.max(0, on) ** 2)));
