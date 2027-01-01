@@ -192,7 +192,7 @@ async function shoot(s: GroundShot): Promise<{ png: string; mean: number; at: st
     updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
     near.tick(camera.position, camera, performance.now() / 1000);
     stands.update(camera.position, camera);
-    pipeline.render(scene, camera, foot, true);
+    pipeline.render(scene, camera, foot, 1);
   }
   const shot = pipeline.shot();
   const { data } = shot.getContext('2d')!.getImageData(0, 0, shot.width, shot.height);

@@ -4,6 +4,7 @@ import { cosmosOf } from '../src/data/cosmos';
 import { HOURS } from '../src/data/hours';
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { CLEAR_PANE, FIGURES, GATE, NOVA, SKIES, skyFormOf, type SkyForm } from '../src/data/skies';
+import { SKYLINES } from '../src/data/skylines';
 import { starCatalogue, type Star } from '../src/data/starCatalogue';
 import { SKY, type Vec3 } from '../src/data/tuning';
 import { createSkyPass } from '../src/render/atm/sky';
@@ -93,7 +94,6 @@ describe('the skies (data/skies.ts)', () => {
       expect(Number.isInteger(f.heapLook[2]), `${id}: a whole number of heaps goes round, or there is a seam behind one`).toBe(true);
       for (const n of [...f.mid, ...f.curtainLow, ...f.curtainHigh, ...f.curtainHem, ...f.heapLit, ...f.heapShade, ...f.heapUnder]) expect(n).toBeLessThanOrEqual(1);
     }
-    expect(GATE.spring).toBeGreaterThan(GATE.wide * 0.5);
     for (const id of Object.keys(SKIES)) {
       const f = skyFormOf(id);
       expect(f.bands.length, `${id}: the shader draws three bands of rays`).toBeLessThanOrEqual(3);
@@ -115,6 +115,17 @@ describe('the skies (data/skies.ts)', () => {
       expect(Boolean(place.poi) !== Boolean(place.at), `${id}: by the name of a place, or by metres`).toBe(true);
       if (place.poi) expect(poiSite(place.poi), place.poi).toBeDefined();
     }
+  });
+
+  it('what the sky hangs on a far body hangs on the solid one: the crown over Kadath, the other sky in the arch', () => {
+    const standing = (region: string, id: string) => SKYLINES[region]!.bodies.find((b) => b.id === id)!;
+    const arch = standing('beyond', 'beyond_arch');
+    const gate = skyFormOf('beyond').place!;
+    expect(gate.at).toEqual(arch.at);
+    expect(Math.abs(gate.high - 300 * arch.size!), 'the round of it springs where the stone does (tools/far/forms/cities.py)').toBeLessThan(6);
+    expect(GATE.wide / (150 * arch.size!), 'it fills the opening, and is behind the stone at its edge').toBeGreaterThan(1);
+    expect(GATE.wide / (150 * arch.size!)).toBeLessThan(1.2);
+    expect(skyFormOf('dreamlands').place!.at).toEqual(standing('dreamlands', 'kadath').at);
   });
 });
 

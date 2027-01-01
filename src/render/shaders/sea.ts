@@ -183,6 +183,7 @@ void main() {
   vec3 body = water * (0.1 + 1.9 * slope * slope) * (0.5 + 1.1 * vHigh) + uLightColor * uMoonRound * vec3(0.04, 0.12, 0.1) * vHigh * vHigh * (0.35 + 0.9 * lean);
 
   float foam = 0.0;
+  float fire = 0.0; // (the near water's: the far sea has none)
 #ifndef FAR_SEA
   // Foam: white where a crest breaks, its lace drawn out down the back of the wave as it passes under it...
   vec2 wind = vec2(0.94, 0.34);
@@ -200,7 +201,6 @@ void main() {
     foam = max(foam, rollers(vWorld.xz, depth, uTime, shoreLace) * (0.5 + 0.35 * uChop));
   }
   foam = clamp(max(foam, rings.z * 0.9), 0.0, 0.78); // the splash's rings
-  float fire = 0.0;
   if (uSeaFire.b > 0.0) {
     float edge = 0.1 + 0.12 * sin(uTime * 0.7 + vWorld.x * 0.11 + vWorld.z * 0.07) + 0.05 * sin(uTime * 1.7 + vWorld.z * 0.3); // (the surge, above)
     float fine = foamLace(vWorld.xz - uTime * 0.12, 1.5, wind, 1.0);

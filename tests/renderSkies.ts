@@ -26,8 +26,8 @@ export interface SkySight {
   dark?: number;
 }
 
-/** The mean light of it, its brightest point, how much of it is no number, the share of it an anomaly's hue has where it is strong, its light in sixteen by nine squares and in its middle, and how much of the moon comes through the bank from there. */
-export interface SkySeen { mean: number; top: number; bad: number; odd: number; squares: number[]; middle: number; through: number }
+/** The mean light of it, its brightest point (and that of her face, where it looks at her), how much of it is no number, the share of it an anomaly's hue has where it is strong, its light in sixteen by nine squares and in its middle, and how much of the moon comes through the bank from there. */
+export interface SkySeen { mean: number; top: number; face: number; bad: number; odd: number; squares: number[]; middle: number; through: number }
 
 const FORMS = ['uDeckA', 'uDeckB', 'uShaft', 'uGalaxy', 'uZodiac', 'uNebulae', 'uWorldA', 'uInfall', 'uAurora', 'uNebula', 'uMoonMore'];
 
@@ -69,7 +69,8 @@ export function renderSkies(sights: readonly SkySight[]): SkySeen[] {
     const px = new Float32Array(W * H * 4);
     renderer.readRenderTargetPixels(target, 0, 0, W, H, px);
     const squares = new Array<number>(16 * 9).fill(0);
-    let [mean, top, bad, odd] = [0, 0, 0, 0];
+    let [mean, top, bad, odd, face] = [0, 0, 0, 0, 0];
+    const disc = (Math.tan(u.uMoon!.value as number) / Math.tan((33 * Math.PI) / 180)) * (H / 2); // pixels from her middle to her edge, where the picture looks at her
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const i = 4 * (y * W + x);
@@ -78,6 +79,7 @@ export function renderSkies(sights: readonly SkySight[]): SkySeen[] {
         const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
         mean += l / (W * H);
         top = Math.max(top, l);
+        if (Math.hypot(x + 0.5 - W / 2, y + 0.5 - H / 2) < disc) face = Math.max(face, l);
         squares[Math.floor(y / 6) * 16 + Math.floor(x / 6)]! += l / 36;
         const [hue, sat, val] = rgbToHsv([Math.min(1, c[0]), Math.min(1, c[1]), Math.min(1, c[2])]);
         if (val > 0.16 && sat > 0.42 && ANOMALY_HUES.some((a) => Math.min(Math.abs(hue - a), 1 - Math.abs(hue - a)) < 0.07)) odd += 1 / (W * H);
@@ -85,6 +87,6 @@ export function renderSkies(sights: readonly SkySight[]): SkySeen[] {
     }
     const m = 4 * ((H / 2) * W + W / 2);
     const through = cloudThrough(at.x, at.z, moon, s.veil ?? 0, 0, s.time);
-    return { mean, top, bad, odd, squares, middle: 0.2126 * px[m]! + 0.7152 * px[m + 1]! + 0.0722 * px[m + 2]!, through };
+    return { mean, top, face, bad, odd, squares, middle: 0.2126 * px[m]! + 0.7152 * px[m + 1]! + 0.0722 * px[m + 2]!, through };
   });
 }

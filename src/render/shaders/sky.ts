@@ -22,7 +22,7 @@ import { HDR } from '../../data/fxTuning';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
 import { SKY_CURTAINS_GLSL } from './skyCurtains';
-import { FACE_GLSL } from './skyFace';
+import { FACE_AT_GLSL, FACE_GLSL } from './skyFace';
 import { SKY_GALAXY_GLSL } from './skyGalaxy';
 import { SKY_MOON_GLSL } from './skyMoon';
 import { OMEN_GLSL } from './skyOmen';
@@ -96,6 +96,7 @@ ${SKY_GALAXY_GLSL}
 ${SKY_CURTAINS_GLSL}
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
+${FACE_AT_GLSL}
 ${FACE_GLSL}
 ${WRONG_GLSL}
 
@@ -213,8 +214,8 @@ void main() {
     float held = min(1.0, mix(${F(MOON_FACE.small)}, ${F(MOON_FACE.great)}, smoothstep(${F(MOON_FACE.from[0])}, ${F(MOON_FACE.from[1])}, uMoon)) / (${F(HDR.emit.moon)} * bright)); // and its face is never burnt out
     float lit = (0.55 + 0.45 * cos(uMoonLook.y)) * pales; // less of it lit, less of its light
     col += moonAir(d, m, a, mr, mp, mc) * (1.0 - ov) * (1.0 - disc);
-    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc); // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
-    col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
+    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc * (1.0 - ov)); // (not through a storm's ceiling, however thin it is there; 2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
+    col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) * (1.0 - ov) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc * (1.0 - ov)); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }

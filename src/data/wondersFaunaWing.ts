@@ -29,6 +29,8 @@ export const PIGEONS = {
   bows: [14, 50] as readonly [number, number], // seconds between one's bows on one roof, and how long he goes on
   bowing: [5, 11] as readonly [number, number],
   turns: 0.55, // radians a second he treads round at
+  coos: 26, // metres his cooing is heard from...
+  claps: 70, // ...and the wings of a whole roof of them going up
 
   // how they fly
   every: [34, 80] as readonly [number, number], // seconds from one roof's going up to the next's, by the light of evening
@@ -81,6 +83,7 @@ export const MAGAH = {
   sits: [4, 13] as readonly [number, number], // seconds to one thing
   goes: [14, 40] as readonly [number, number], // seconds on one bough
   sings: 7.67, // seconds its song is (its clip's: tools/fauna/magah.py)
+  carries: 58, // metres it is heard from
   answers: [0.6, 3.2] as readonly [number, number], // from the end of one's song to the next one's
   shy: 3.6, // metres from it the investigator may come before it goes to another bough
   looks: 8.5, // ...and before it looks at him

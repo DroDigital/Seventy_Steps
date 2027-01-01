@@ -98,11 +98,11 @@ export const SKIES: Readonly<Record<string, Partial<SkyForm>>> = {
   kn_yan: { mid: [0.08, 0.2, 0.44], midAt: 0.3, vault: 1, place: { at: [300, 800], high: 120 } },
   dreamlands: {
     own: 0.94, keeps: 0.3, mid: [0.62, 0.6, 0.84], midAt: 0.26, side: [1.1, 0.6, 0.24], sideAt: 1.9, sideShape: [6, 1.3], stars: 'strange', hour: 6, bright: 1.15, large: 1.5, galaxy: 0.9, galaxyTint: [0.7, 0.68, 0.82], moonFace: 1, moonPhase: 0.9,
-    heaps: 1, heapLit: [1, 0.82, 0.68], heapShade: [0.15, 0.2, 0.4], heapUnder: [0.72, 0.4, 0.17], heapLook: [1.2, 0.0, 12, 0], ships: 1, figure: 2, bands: [[-0.5, 1.15, 0.34, 1]], rays: [3.6, 0.5, 0.35], place: { at: [520, 1500], high: 560 },
+    heaps: 1, heapLit: [1, 0.82, 0.68], heapShade: [0.15, 0.2, 0.4], heapUnder: [0.72, 0.4, 0.17], heapLook: [1.2, 0.0, 12, 0], ships: 1, figure: 2, bands: [[-0.5, 1.15, 0.34, 1]], rays: [3.6, 0.5, 0.35], place: { at: [520, 2650], high: 1110 },
   },
   rlyeh: { mid: [0.145, 0.2, 0.2], midAt: 0.3, stars: 'south', hour: 11, bright: 0.9, galaxy: 0.3, vortex: 1, miasma: 1.6, moonPhase: 0.9 },
   yuggoth: { mid: [0.085, 0.062, 0.078], midAt: 0.16, stars: 'north', hour: 17, bright: 1.8, galaxy: 1.4, galaxyTint: [0.78, 0.68, 0.74], globe: 1, nebulae: 1 },
-  beyond: { mid: [0.09, 0.11, 0.24], midAt: 0.25, stars: 'strange', hour: 13, bright: 0.8, galaxy: 0, gate: 1, beams: 1, place: { at: [400, 760], high: 420 } },
+  beyond: { mid: [0.09, 0.11, 0.24], midAt: 0.25, stars: 'strange', hour: 13, bright: 0.8, galaxy: 0, gate: 1, beams: 1, place: { at: [400, 1850], high: 343 } },
   cloud_summit: { mid: [0.27, 0.25, 0.28], midAt: 0.3, stars: 'strange', hour: 2, galaxy: 0.4, moonFace: 1, moonPhase: -0.5, heaps: 1, heapLit: [0.86, 0.78, 0.58], heapShade: [0.17, 0.15, 0.2], heapUnder: [0.1, 0.07, 0.03], heapLook: [0.8, -0.02, 17, 1], curtainLow: [0.95, 0.72, 0.3], curtainHigh: [0.72, 0.5, 0.36], curtainHem: [1, 0.5, 0.2], bands: [[-1.9, 1.3, 0.44, 0.8], [0.9, 2.6, 0.98, 1]], rays: [1.1, 0.42, 0.6] },
   black_wood: { mid: [0.3, 0.07, 0.04], midAt: 0.35, stars: 'none', moonFace: 2, moonPhase: 0.4 },
   pale_lattice: { mid: [0.36, 0.35, 0.44], midAt: 0.3, stars: 'strange', hour: 9, bright: 0.8, moonFace: 1, moonPhase: 0 },
@@ -112,8 +112,8 @@ export const SKIES: Readonly<Record<string, Partial<SkyForm>>> = {
   slumber_stairs: { mid: [0.02, 0.018, 0.03], midAt: 0.3 },
 };
 
-/** The opening of the arch over the Shore Beyond, as the other sky fills it (metres): half its width, and how high the round of it springs. */
-export const GATE = { wide: 150, spring: 190 } as const;
+/** The opening of the arch at the Shore Beyond's horizon, which the other sky fills: half its width, metres, a little more than the stone leaves open (data/skylines.ts `beyond_arch`; tools/far/forms/cities.py). The round of it springs at its realm's `place.high`. */
+export const GATE = { wide: 178 } as const;
 
 /**
  * The one clear window in R'lyeh's broken sky (asked by the horizon's session, which draws a face in the stars there: shaders/skyFace.ts): from anywhere in the realm the sky within `clear` of this direction is a single pane, seen where
