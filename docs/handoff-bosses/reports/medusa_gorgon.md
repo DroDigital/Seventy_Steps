@@ -1,4 +1,4 @@
-# medusa_gorgon (src/data/motion/bosses/medusa_gorgon.ts, 380 lines; was 45 or less)
+# medusa_gorgon (src/data/motion/bosses/medusa_gorgon.ts, 380 lines; 33 before any tuning)
 
 All her tests pass (bossMotion, bossWounds incl. "in a way of its own", bossSmooth, bossFeet, bossHands, bossGround, bossMade, bossTrails, bossSole, bossAir), and tsc has nothing on her file. Films: film/medusa_gorgon/final_life.png, final_acts.png, final_blows.png, final_wounds.png; also r3_p.png (the player's view), r2_st.png (24 s of waiting, and @1).
 
