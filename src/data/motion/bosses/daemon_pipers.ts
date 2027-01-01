@@ -159,7 +159,7 @@ export const MOTION: Motion = {
   swells: [
     { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 },
     { bones: /^(neck_a\d|lip_a)$/, much: 0.14, every: 3.1, late: 0.12 }, // each has a breath of its own, that comes up its neck to the flute...
-    { bones: /^(neck_b\d|lip_b)$/, much: 0.14, every: 4.3, late: 0.12 }, // ...and they never come up together
+    { bones: /^(neck_b\d|lip_b)$/, much: 0.14, every: 4.3, late: 0.12 }, // ...and only by chance do the two come up together
   ],
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],

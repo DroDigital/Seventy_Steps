@@ -20,3 +20,4 @@
 - neck swells kept at .14 (seen, hands stay on). Next: tests, final films, report
 - tests pass, final films made; last: the dent in the heap (struck place only 2.8 px), then report
 - dent .1/.24 kept; refilming final_wounds, rerun tests, write report
+- report written; done

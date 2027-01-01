@@ -499,8 +499,8 @@ export const MOTION: Motion = {
         { // its knees come up under it, the struck one higher, and it hangs there in a heap till they will go down
           at: /^thigh[LR]$/, over: 1.35,
           does: [
-            { bones: THIGH, turn: [-42, 0, 6], to: 0.94, hold: 0.55 },
-            { bones: SHIN, turn: [58, 0, 0], from: 0.02, to: 0.94, hold: 0.55 },
+            { bones: THIGH, turn: [-52, 0, 6], to: 0.94, hold: 0.55 },
+            { bones: SHIN, turn: [66, 0, 0], from: 0.02, to: 0.94, hold: 0.55 },
             { bones: THIGH, turn: [-20, 0, 0], side: 'far', from: 0.06, hold: 0.45 },
             { bones: SHIN, turn: [34, 0, 0], side: 'far', from: 0.08, hold: 0.45 },
             { bones: HIPS, turn: [-10, 0, -8], move: [0, 0.03, -0.02], to: 0.9, hold: 0.55 },

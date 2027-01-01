@@ -15,3 +15,4 @@ ed6: arrive and reap good. Next wounds o1 (phase 0) o2 (phase 1)
 ed7: wounds eased (head, fore, arm, foot, thigh@1, jolt quicker). ENGINE FAULT: knee pokes through gown between columns even in clips alone (p2.png: thighL:front:heavy --pair --fit thigh,shin,foot)
 ed8/9 done; running tests then finals
 Tests pass (13). Final films running, then report
+bends 12 kept over 20/30/180 (tu.png): mantle clear of body; costs a quick rise of it where a blow's clip goes back into idle@1
