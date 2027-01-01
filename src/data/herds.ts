@@ -8,7 +8,7 @@ import type { CritterId } from './fauna';
 
 /** What a piece of ground has to be. Metres; what is not named is not asked. */
 export interface HerdGround {
-  /** From the edge of the nearest way: no nearer than the first, no farther than the second (so that they are seen from it). */
+  /** From the edge of the nearest way: no nearer than the first, no farther than the second (so that they are seen from it). Below zero: on the way itself, as the pigeons are on a street. */
   road?: readonly [least: number, most: number];
   /** From the nearest standing tree. */
   wood?: readonly [least: number, most: number];
@@ -87,7 +87,7 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
     { critter: 'crab_pale', count: [2, 6], every: 40, share: 0.7, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
-  providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-4, 5], wall: [1.5, 11], slope: 0.16 } }], // on the stones before the houses
+  providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-6, 0.6], wall: [1.2, 13], slope: 0.16 } }], // on the stones of the street, before the houses
   vermont: [{
     critter: 'deer', with: [{ critter: 'deer_young', most: 1, share: 0.8 }, { critter: 'deer_buck', most: 1, share: 0.4 }], count: [3, 6], every: 96, share: 0.9, spread: 8, bitten: 0.3, ways: DEER,
     knows: [{ who: 'mi_go', hears: 120, flees: 34 }, { who: 'dark', hears: 70, flees: 16 }], ground: { road: [6, 30], wood: [3, 12], wall: [10, Infinity], slope: 0.32 },

@@ -18,7 +18,7 @@ import { chunkOf, regionAt } from '../../world/worldMap';
 const P = PENGUINS;
 const STEP = 0.5; // metres from one point of a round to the next
 const BODY = 0.5; // metres to either side they need
-const TRIES = 7;
+const TRIES = 14; // ...the later ones for a smaller round
 
 /** A stretch of a round, metres along it. */
 export interface Stretch { from: number; to: number; down: boolean }
@@ -158,7 +158,7 @@ export function* seekRound(all: ReturnType<typeof shunnedDoors>, i: number, j: n
       let found: XZ | null = null;
       for (let q = 0; q < 7 && !found; q++) {
         const a = turn + way * ((k + 0.5 * (rng() - 0.5)) / P.corners) * Math.PI * 2;
-        const r = P.ring[0] + (P.ring[1] - P.ring[0]) * rng();
+        const r = (P.ring[0] + (P.ring[1] - P.ring[0]) * rng()) * (t < TRIES / 2 ? 1 : 0.66);
         const c = { x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r };
         const last = corners[corners.length - 1];
         if (mayGo(all, c.x, c.z) && (!last || open(last, c)) && fits(c.x, c.z, P.region, ground, 2)) found = c;

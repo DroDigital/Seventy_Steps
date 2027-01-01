@@ -132,8 +132,8 @@ function files(f: File, b: Penguin, dt: number, a: About): void {
       does(b, slides ? 'coast' : 'sled');
       if (slides) b.v = Math.max(way?.on.down ? P.rows * 0.7 : 0, b.v + dt * (9.8 * P.slides * Math.max(0, -b.grade) - P.rubs - P.air * b.v));
       else b.v += clamp((way || behind > 1.2 ? P.rows : 0) - b.v, -P.rubs * 2 * dt, 0.9 * dt);
-      b.v = Math.min(b.v, P.fastest, free < 1.15 && ahead ? Math.max(0.2, ahead.v) : Infinity);
-      if (!way && b.v < P.gets && behind < 1.2) does(b, 'rise');
+      b.v = Math.min(b.v, P.fastest, free < 2 && ahead ? Math.max(0.2, ahead.v + (free - 1) * 1.6) : Infinity);
+      if (b.v < P.gets && (free < 1.2 || (!way && behind < 1.2))) does(b, 'rise');
     } else b.v += (0.95 - b.v) * Math.min(1, dt * 5);
   } else {
     const held = way === null && Math.hypot(a.me.x - b.x, a.me.z - b.z) < 0.9; // (he is in its very way)
@@ -146,7 +146,7 @@ function files(f: File, b: Penguin, dt: number, a: About): void {
   roundAt(f.round, b.s, b.aside, on);
   // he stands in the way of them: the line bends about him
   const gone = b.v * dt;
-  const keeps = Math.exp(-gone * 1.1);
+  const keeps = Math.exp(-gone * 0.8);
   [b.off.x, b.off.z] = [b.off.x * keeps, b.off.z * keeps];
   let [x, z] = [on.x + b.off.x, on.z + b.off.z];
   const d = Math.hypot(x - a.me.x, z - a.me.z);
@@ -154,6 +154,16 @@ function files(f: File, b: Penguin, dt: number, a: About): void {
     const out = (P.parts - d) * Math.min(1, dt * 4);
     const [dx, dz] = d > 0.05 ? [(x - a.me.x) / d, (z - a.me.z) / d] : [Math.cos(on.yaw), -Math.sin(on.yaw)];
     [b.off.x, b.off.z] = [b.off.x + dx * out, b.off.z + dz * out];
+    [x, z] = [on.x + b.off.x, on.z + b.off.z];
+  }
+  // (and two of them are never in one place: each gives way to its own side)
+  for (const o of f.birds) {
+    if (o === b || o.seen < 0.3) continue;
+    const near = Math.hypot(x - o.x, z - o.z);
+    if (near > P.elbow) continue;
+    const side = (x - o.x) * Math.cos(on.yaw) - (z - o.z) * Math.sin(on.yaw) + (b.n - o.n) * 1e-3 > 0 ? 1 : -1;
+    const by = (P.elbow - near) * side * Math.min(1, dt * 5);
+    [b.off.x, b.off.z] = [b.off.x + Math.cos(on.yaw) * by, b.off.z - Math.sin(on.yaw) * by];
     [x, z] = [on.x + b.off.x, on.z + b.off.z];
   }
   [b.x, b.z, b.grade] = [x, z, on.grade];
@@ -375,7 +385,7 @@ export function goes(f: File, dt: number, a: About, rng: Rng): void {
       if (f.wait <= 0) goesOn(f, rng);
     } else {
       const last = birds.reduce((w, b) => Math.max(w, f.lead - b.gap - b.s), 0);
-      const first = birds[0]!;
+      const first = birds.find((b) => b.n === 0)!;
       const by = last > P.waits ? 0 : P.pace * dt;
       f.lead = Math.max(f.lead + by, first.mode === 'file' ? Math.min(first.s, f.lead + P.fastest * dt) : 0);
       f.wait -= by;
@@ -437,6 +447,13 @@ export function goes(f: File, dt: number, a: About, rng: Rng): void {
     const meets = -(Math.sin(b.yaw) * a.wind.x + Math.cos(b.yaw) * a.wind.z);
     const want = lies(b) || b.act === 'rise' ? 0 : P.leans * meets * clamp(a.blows - 0.8, 0, 1.4) * (b.act === 'huddle' ? -0.6 * Math.sign(meets) : 1);
     b.lean += (want - b.lean) * Math.min(1, dt * 2.5);
+  }
+
+  // who comes back to the line before another that was before it has that one's place now
+  const line = birds.filter((b) => b.mode === 'file').sort((p, q) => p.n - q.n);
+  for (let k = 1; k < line.length; k++) {
+    const [p, q] = [line[k - 1]!, line[k]!];
+    if (p.s < q.s) [p.n, q.n, p.gap, q.gap, line[k - 1], line[k]] = [q.n, p.n, q.gap, p.gap, q, p];
   }
 }
 

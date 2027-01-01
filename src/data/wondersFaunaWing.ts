@@ -180,7 +180,7 @@ export const WHITES = {
 export const PENGUINS = {
   region: 'mountains',
   every: 92, // metres to a side of the squares a file is looked for in, in `share` of which there is one
-  share: 0.9,
+  share: 0.97,
   of: [8, 15] as readonly [number, number],
   near: 96, // metres from the eye within which they are there...
   rises: 16, // ...and over how many they come in
@@ -197,6 +197,7 @@ export const PENGUINS = {
   // how they go along it
   gap: [0.84, 1.16] as readonly [number, number], // metres from one to the next, each its own
   aside: 0.13, // metres to either side of the line each keeps
+  elbow: 0.44, // metres two of them keep from one another, whatever they are at
   pace: 0.54, // m/s
   quick: 1.02, // ...at the most, where one has fallen behind
   lags: 4.2, // metres behind its place from which it lies down and goes sledging after them
@@ -258,12 +259,12 @@ export const HIGH_BIRDS = {
   of: [8, 17] as readonly [number, number],
   reach: [330, 430] as readonly [number, number], // metres from the eye over which they are lost in the murk
 
-  high: [88, 150] as readonly [number, number], // metres over the land the middle of one flock is at...
-  deep: 17, // ...and as much over and under that its birds are
-  ring: [20, 50] as readonly [number, number], // metres from its middle each has its own round at
+  high: [78, 122] as readonly [number, number], // metres over the land the middle of one flock is at...
+  deep: 15, // ...and as much over and under that its birds are
+  ring: [30, 62] as readonly [number, number], // metres from its middle each has its own round at
   speed: [6.6, 9.2] as readonly [number, number], // m/s
-  size: [4.8, 8.6] as readonly [number, number], // metres from tip to tip
-  least: 5, // points of the picture one is across at the least
+  size: [9, 15] as readonly [number, number], // metres from tip to tip
+  least: 7, // points of the picture one is across at the least
   eases: 0.75, // how soon one lies over, of a second
   lies: [6, 22] as readonly [number, number], // seconds between one's tight turns...
   tight: [2.6, 5.2] as readonly [number, number], // ...how long one is...
@@ -271,11 +272,11 @@ export const HIGH_BIRDS = {
   leans: 2.15, // radians it lies over for each of those
   most: 1.12, // radians at the most
   drifts: 1.5, // m/s the nearest flock comes his way at, as long as he is about...
-  over: 105, // ...till it is this near: whoever looks up after a while finds them over him
+  over: 200, // ...till it is this near, and stands in his sky: whoever looks up after a while finds them there
   flees: [64, 7] as readonly [number, number], // metres up that they go from a fight, and seconds
 
   // what is wrong with them
-  shows: [0.34, 0.78] as readonly [number, number], // how far over one lies as its wings begin to go to where they are, and as they are there
+  shows: [0.6, 0.9] as readonly [number, number], // how far over one lies as its wings begin to go to where they are, and as they are there
   /** Where its wings come out of it, by kinds: along its body (of its span; a bird's are at `bird`, its head is at 0.5) and how far round it each is turned (radians), the left one's and the right one's; and how many in so many are of that kind. */
   bird: 0.1,
   forms: [
@@ -287,7 +288,8 @@ export const HIGH_BIRDS = {
 
   // how they are seen
   skin: [0.018, 0.026, 0.05] as readonly [number, number, number],
+  from: [0.36, 0.8, 0.48] as readonly [number, number, number], // where the light comes from: there is no moon down there, but the roof itself
   sheen: [0.5, 0.74, 1] as readonly [number, number, number],
-  caught: 0.85, // how bright one is that lies full to the light...
-  catches: [0.9, 0.995] as readonly [number, number], // ...and how full that is, from where it begins (the cosine)
+  caught: 0.92, // how bright one is that lies full to it...
+  catches: [0.63, 0.98] as readonly [number, number], // ...and how full that is, from where it begins (the cosine): level they are dark, and pale on one side of their round
 } as const;

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { PENGUINS } from '../src/data/wondersFaunaWing';
 import { goes, newFile, type About, type Act, type File } from '../src/render/wonders/penguinLife';
-import { lyingAt, mayGo, offDoors, roundAt, roundOf, seekRound, shunnedDoors, type Round } from '../src/render/wonders/penguinWays';
+import { lyingAt, mayGo, roundAt, roundOf, seekRound, shunnedDoors, type Round } from '../src/render/wonders/penguinWays';
 import { regionRect } from '../src/world/worldMap';
 import { REGIONS } from '../src/data/regions';
 
@@ -50,8 +50,9 @@ describe('the penguins', () => {
         fastest = Math.max(fastest, b.v);
         if (b.act === 'coast' || b.act === 'sled') expect(b.y).toBeCloseTo(height(b.x), 3);
       }
-      const inLine = f.birds.filter((b) => b.mode === 'file');
-      for (let k = 1; k < inLine.length; k++) closest = Math.min(closest, inLine[k - 1]!.s - inLine[k]!.s);
+      const inLine = f.birds.filter((b) => b.mode === 'file').sort((p, q) => p.n - q.n);
+      for (let k = 1; k < inLine.length; k++) expect(inLine[k - 1]!.s).toBeGreaterThanOrEqual(inLine[k]!.s);
+      for (const p of f.birds) for (const q of f.birds) if (p !== q) closest = Math.min(closest, Math.hypot(p.x - q.x, p.z - q.z));
     });
     const all = [...acts.values()].reduce((a, b) => a + b, 0);
     for (const act of ['sit', 'call', 'walk', 'run', 'drop', 'coast', 'sled', 'rise'] as const) expect(acts.get(act) ?? 0, act).toBeGreaterThan(0);
@@ -59,8 +60,7 @@ describe('the penguins', () => {
     expect(f.lead - from).toBeGreaterThan(60);
     expect(fastest).toBeGreaterThan(1.5);
     expect(fastest).toBeLessThanOrEqual(P.fastest);
-    expect(closest).toBeGreaterThan(0.15);
-    if (process.env.SHOW) console.log([...acts].map(([k, v]) => `${k} ${((100 * v) / all).toFixed(1)}%`).join(', '), `round ${round.long.toFixed(0)} m, gone ${(f.lead - from).toFixed(0)} m, fastest ${fastest.toFixed(2)}, closest ${closest.toFixed(2)}`, round.lies);
+    expect(closest).toBeGreaterThan(0.12); // (a body is a quarter of a metre through, and they do jostle)
   });
   it('turn their backs to a squall, and go on after it', () => {
     const rng = createRng(6);
@@ -131,16 +131,12 @@ describe('the penguins', () => {
     const all = shunnedDoors();
     expect(all.doors.length).toBeGreaterThan(0);
     const found: Round[] = [];
-    let squares = 0;
     for (let i = Math.floor(r.x0 / P.every); i <= Math.floor(r.x1 / P.every); i++) for (let j = Math.floor(r.z0 / P.every); j <= Math.floor(r.z1 / P.every); j++) {
-      squares++;
       const seek = seekRound(all, i, j);
       let q = seek.next();
       while (!q.done) q = seek.next();
       if (q.value) found.push(q.value);
     }
-    if (process.env.SHOW) for (const q of found) console.log(`${(q.at.x - r.x0).toFixed(0)}, ${(q.at.z - r.z0).toFixed(0)}: ${q.long.toFixed(0)} m, ${q.lies.map((l) => `${l.down ? 'down' : 'flat'} ${(l.to - l.from).toFixed(0)}`).join(' ')}, door ${offDoors(all, q.at.x, q.at.z).toFixed(0)}`);
-    if (process.env.SHOW) console.log(`${found.length} of ${squares} squares`, r);
     expect(found.length).toBeGreaterThan(4);
     for (const q of found) {
       for (let k = 0; k < q.x.length; k += 4) {

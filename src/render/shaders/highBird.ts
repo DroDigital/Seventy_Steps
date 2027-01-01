@@ -13,7 +13,7 @@ attribute vec4 aGo; // the way it goes, how far it lies over, how large it is, h
 attribute vec4 aWings; // where the left wing and the right one come out along its body, and how far round it each is turned
 uniform float uLeast; // the fewest points across
 uniform vec2 uCatches; // how full it lies to the light as it begins to glint, and as it glints most (the cosine)
-uniform vec3 uLightDir;
+uniform vec3 uFrom; // where the light overhead is strongest
 varying float vShow;
 varying float vCaught;
 ${WONDER_VERT_GLSL}
@@ -35,7 +35,7 @@ void main() {
     p = vec3(q, root + position.z * broad - 0.13 * s * s);
   } else p.xy *= broad;
   p = (out_ * p.x + up * p.y + f * p.z) * size;
-  vCaught = smoothstep(uCatches.x, uCatches.y, abs(dot(up, normalize(uLightDir))));
+  vCaught = smoothstep(uCatches.x, uCatches.y, abs(dot(up, normalize(uFrom))));
   vShow = aGo.w;
   wonderLight(at + p);
   vFog *= 0.35; // (against the light it is dark, and not the murk's own blue)

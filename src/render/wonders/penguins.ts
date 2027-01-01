@@ -176,7 +176,7 @@ export function createPenguins(scene: THREE.Scene, g: Game, audio: Pick<GameAudi
       return files().flatMap((f) => (f.birds.some((b) => b.seen > 0.5) ? [f.birds[Math.floor(f.birds.length / 2)]!] : []));
     },
     call(name) {
-      if (name !== 'sledging') return;
+      if (name !== 'sledging' || files().some((f) => f.birds.some((b) => b.act === 'coast' || b.act === 'sled'))) return;
       for (const f of files()) { // (a file brought to just before the first place on its round where it lies down)
         const down = f.round.lies.find((l) => l.down) ?? f.round.lies[0];
         if (!down || f.mode !== 'goes') continue;

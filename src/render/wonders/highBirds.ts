@@ -33,7 +33,7 @@ export function highBirdGeometry(): THREE.BufferGeometry {
     .map(([z, w, h]) => [point(-w, 0, z, 0, 0), point(0, h, z, 0, 0), point(w, 0, z, 0, 0), point(0, -h, z, 0, 0)] as const);
   for (let k = 1; k < body.length; k++) for (let s = 0; s < 4; s++) four(body[k - 1]![s]!, body[k - 1]![(s + 1) % 4]!, body[k]![(s + 1) % 4]!, body[k]![s]!);
   // a wing, long and narrow: how far out, its fore edge, its hind edge
-  const wing = [[0, 0.045, -0.055], [0.2, 0.056, -0.046], [0.5, 0.045, -0.038], [0.8, 0.024, -0.03], [1, -0.02, -0.03]] as const;
+  const wing = [[0, 0.052, -0.07], [0.2, 0.063, -0.058], [0.5, 0.05, -0.048], [0.8, 0.027, -0.037], [1, -0.025, -0.035]] as const;
   for (const side of [-1, 1]) {
     const edges = wing.map(([out, fore, hind]) => [point(0, 0, fore, side * Math.max(out, 1e-4), 1), point(0, 0, hind, side * Math.max(out, 1e-4), 1)] as const);
     for (let k = 1; k < edges.length; k++) four(edges[k - 1]![0], edges[k]![0], edges[k]![1], edges[k - 1]![1]);
@@ -59,7 +59,7 @@ export function createHighBirds(scene: THREE.Object3D): Wonder {
   const [at, go, wings] = [many('aAt'), many('aGo'), many('aWings')];
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, uLeast: { value: H.least }, uCatches: { value: new THREE.Vector2(...H.catches) }, uSkin: { value: new THREE.Vector3(...H.skin) }, uSheen: { value: new THREE.Vector3(...H.sheen) }, uCaught: { value: H.caught } },
+    uniforms: { ...worldUniforms, uLeast: { value: H.least }, uCatches: { value: new THREE.Vector2(...H.catches) }, uSkin: { value: new THREE.Vector3(...H.skin) }, uSheen: { value: new THREE.Vector3(...H.sheen) }, uCaught: { value: H.caught }, uFrom: { value: new THREE.Vector3(...H.from) } },
     vertexShader: HIGH_BIRD_VERT, fragmentShader: HIGH_BIRD_FRAG, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, material);
