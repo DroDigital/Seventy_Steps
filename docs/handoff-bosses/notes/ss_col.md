@@ -33,3 +33,5 @@
 - dolls: a horror (c.fight) never becomes a doll (modelViews falls = !fight): its solid parts are the death clip it lies in. Jolt of .23 m in the first frame when a limb becomes solid around him: mended (sudden); colossusStance test reworded: up to twice STANCE.give when deep, no jolt > .05 a frame
 - committed tests (262 pass: bossSolid, colossusStance). b6.jsonl (before) is done, 54 bodies. Running v6 (after) with today's code: all.sh /home/user/ss_col /tmp/claude-0/s/943920240105/scratchpad/col/v6
 - v6 done: table6.txt (before|after). Next: lands drumbeat/umr_arch, tests, cost, pictures, bands, docs, merge, report
+- lands: same 20-spot counts before/after for drumbeat, dance, umr_*, yog_*, yeb_*, cthulhu_*; merging base 36b4d4b4a
+- servers: mine 5190 (now, pid in col/dev5190.pid), 5191 (col/before, dev5191.pid): stop at the end. wide1.log = the wide test run. pictures: node press.mjs pics_after http://localhost:5190 shots.json
