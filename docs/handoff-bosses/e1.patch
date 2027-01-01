@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index a5e3985d1..c9f421545 100644
+index a5e3985d1..2e6344c7f 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -51,8 +51,12 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -24,8 +24,8 @@ index a5e3985d1..c9f421545 100644
 +    life did with that limb it did with them as well, at the end of a long lever, and the mitten on the floor went up and down through it as he breathed (13.9 % of his height under it; the whisperer's hands 10.3 %). As far as a clip has such a thing off its
 +    joint it goes as the clip has it, and no deeper than it is thick.
 +    **And what is stiff in a hand does not go through the floor** (`wielded.ts`, `wields` in the data): a wound that bowed the High Priest over his paw drove the flute in it a tenth of his height into the ground, and Keziah Mason fell with her knife in
-+    the boards to the haft. The thing turns in its grip, by the least there is, until what was lowest of it lies on the floor, and goes on turning the way it went. A staff somebody leans on is a leg of his (`staffsOf`) and is kept where it stands; as he dies, or is struck, it gives in his
-+    hands in the same way, and goes through no boards.
++    the boards to the haft. The thing turns in its grip, by the least there is, until what was lowest of it lies on the floor, and goes on turning the way it went. A staff somebody leans on is a leg of his (`staffsOf`) and is kept where it stands; as he dies, or is struck, it goes up
++    through his hands, and through no boards, and its foot stays where it stood.
  12. **What hangs is cloth, and falls** (`modelDrape.ts`, `drapeLegs.ts`; the sixteen robed and coated ones, and the four ordinary creatures that wear the same). Each fold keeps to its own side of the legs, is pushed ahead by a knee that comes up under it and
      gathers over it, is laid back by the way the body goes through the air, and hangs again as it hung a second and a half after a stop. Before, a leg stepped through a skirt and the skirt stayed on the wrong side of it: for the Black Man in 38 % of the
      frames as he goes aside and in 88 % as he backs away, for Medusa, Curwen and Hypnos in nearly all. In none of these now.
@@ -1649,7 +1649,7 @@ index a0d10a883..b8f661786 100644
        });
      },
 diff --git a/src/render/models/life/limb.ts b/src/render/models/life/limb.ts
-index 0fd098b2f..154ff2ae6 100644
+index 0fd098b2f..88177e668 100644
 --- a/src/render/models/life/limb.ts
 +++ b/src/render/models/life/limb.ts
 @@ -1,7 +1,8 @@
@@ -1670,27 +1670,31 @@ index 0fd098b2f..154ff2ae6 100644
  const SEEN = 16; // the frames of a clip a knee's way of bending is read at
  const PLAIN = 0.55; // a knee bent further than this (the sine of it) says itself about what it bends; the nearer straight one is, the more it goes by its own hinge
  const SURE = 3; // over the last third of the way to that, one bent to its side comes to say so
-@@ -41,6 +43,13 @@ function least(ax: number, ay: number, az: number, bx: number, by: number, bz: n
+@@ -41,6 +43,16 @@ function least(ax: number, ay: number, az: number, bx: number, by: number, bz: n
    out[0] = x * n; out[1] = y * n; out[2] = z * n; out[3] = w * n;
  }
  
 +/** How long the limb of these `bones` is along itself. */
 +function lengthOf({ p }: Stand, bones: readonly number[]): number {
 +  let long = 0;
-+  for (let k = 1; k < bones.length; k++) long += Math.hypot(...[0, 1, 2].map((c) => p[bones[k] * 3 + c] - p[bones[k - 1] * 3 + c]));
++  for (let k = 1; k < bones.length; k++) {
++    const [i, j] = [bones[k] * 3, bones[k - 1] * 3];
++    long += Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]);
++  }
 +  return long;
 +}
 +
  const R = new Float32Array(4);
  const V = new Float32Array(3);
  
-@@ -95,6 +104,78 @@ export function hingesOf(model: CreatureModel, limbs: readonly Limb[], clips: re
+@@ -95,6 +107,79 @@ export function hingesOf(model: CreatureModel, limbs: readonly Limb[], clips: re
    return hinges;
  }
  
 +const TRIES = 7; // the halvings by which a rope's bow is found, before what is left is taken as even
 +const CURLS = 1.1; // radians: the most each joint of one is bent further
-+const [L, WAS] = [new Float32Array(48), new Float32Array(64)]; // a rope's links, and how its bones were turned
++const LINKS = 64; // as many as the longest rope may have
++const [L, WAS] = [new Float32Array(LINKS * 3), new Float32Array(LINKS * 4)]; // a rope's links, and how its bones were turned
 +const U = new Float32Array(3);
 +
 +/** How long a rope of `n` links is from end to end with each of them turned toward the line (x, y, z) by the share `s` of what it is off it (`s` over nought), or each bent by -`s` more than the last about that line. */
@@ -1763,7 +1767,7 @@ index 0fd098b2f..154ff2ae6 100644
  /**
   * Brings the limb's ankle to (x, y, z), the ankle turned as `q` at `o` says; it bends about `hinge` (its own, off the upper bone) where the
   * pose does not say. `most`: how near straight it may be, of its whole length, and `near`: how far it is wanted where its clip has it. `stand` holds the hip and all above it as posed now, and the limb as its clip has it; it is left true of the limb.
-@@ -108,44 +189,49 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
+@@ -108,44 +193,49 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
    const [lx, ly, lz] = [p[a] - p[k], p[a + 1] - p[k + 1], p[a + 2] - p[k + 2]];
    const [upper, lower] = [Math.hypot(ux, uy, uz), Math.hypot(lx, ly, lz)];
    if (upper < 1e-5 || lower < 1e-5) return;
@@ -2996,15 +3000,17 @@ index 000000000..468537694
 +}
 diff --git a/src/render/models/life/wielded.ts b/src/render/models/life/wielded.ts
 new file mode 100644
-index 000000000..f0760da37
+index 000000000..9acf9fd49
 --- /dev/null
 +++ b/src/render/models/life/wielded.ts
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,81 @@
 +/**
 + * What is stiff and held in a hand does not go through the floor (docs/BOSS_MOTION.md; 2027-01-01): a flute, a knife, a sword. A wound that
 + * bowed the High Priest over his paw drove the flute in it a tenth of his height into the ground, and Keziah Mason fell with her knife in
 + * the boards to the haft. The hand is where it is; so the thing turns in its grip, by the least there is, until what was lowest of it
-+ * lies on the floor. Pure numbers, no Three.js, and nothing is allocated a frame.
++ * lies on the floor. But a staff somebody leans on slides up through his hands, as far as it can, and its foot stays where it stood: turned
++ * for it, the Terrible Old Man's cane slid out a third of a man's height before him over the boards as he bowed on it. Pure numbers, no
++ * Three.js, and nothing is allocated a frame.
 + */
 +
 +import { WIELDS } from '../../../data/motion/motionTuning';
@@ -3718,10 +3724,10 @@ index 000000000..f62784ab3
 +});
 diff --git a/tests/bossCloth.test.ts b/tests/bossCloth.test.ts
 new file mode 100644
-index 000000000..4917f86cc
+index 000000000..dc3f8049a
 --- /dev/null
 +++ b/tests/bossCloth.test.ts
-@@ -0,0 +1,213 @@
+@@ -0,0 +1,225 @@
 +/**
 + * What a great adversary wears, and what comes off it (docs/BOSS_MOTION.md; 2027-01-01), drawn as the game draws it: a leg that a wound
 + * lifts, as no clip ever lifted it, pushes the cloth before it and does not go through (until 2026-12-31 Zkauba's knee stood out of his
@@ -3921,6 +3927,18 @@ index 000000000..4917f86cc
 +    l.player.wound?.({ ...blowOn(l, still, robe.capsules[0]![0], [0, -1], true), part: robe.name });
 +    const { much, at } = sharpest(l, l.play(90), heldBy('high_priest_eldritch'));
 +    expect(much, `@${at}`).toBeLessThan(35);
++  });
++
++  it('of the Terrible Old Man is leant on as he dies, and stands where he put it', () => {
++    const body = drawnOf('terrible_old_man');
++    const { bones, height } = loadedOf('terrible_old_man');
++    const cane = bones.findIndex((b) => b.name === 'cane');
++    const foot = skinOf('terrible_old_man', cane).reduce((low, v) => (v[1]! < low[1]! ? v : low));
++    const stood: number[][] = [];
++    for (const [name] of ends('terrible_old_man', body)) if (name === 'death') stood.push(body.at(cane, foot));
++    const [x, , z] = stood[20]!; // (both his hands come upon it from here on)
++    const off = stood.slice(20).map((at) => Math.hypot(at[0]! - x!, at[2]! - z!) / height);
++    expect(Math.max(...off), `@${20 + off.indexOf(Math.max(...off))}`).toBeLessThan(0.12);
 +  });
 +
 +  it.each(ROBED)('no cloth of %s goes under the floor as it changes or dies', (id) => {
