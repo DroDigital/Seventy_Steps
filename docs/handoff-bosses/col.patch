@@ -3224,18 +3224,6 @@ index 000000000..7b72b774f
 +
 +/** Whether a horror has parts to be met at (one with none is met at its circle). */
 +export const hasParts = (asset: string | undefined): boolean => hurtShape(asset) !== null;
-diff --git a/tools/demo/rules/creatures.ts b/tools/demo/rules/creatures.ts
-index ddd561f3e..eb347e871 100644
---- a/tools/demo/rules/creatures.ts
-+++ b/tools/demo/rules/creatures.ts
-@@ -28,6 +28,7 @@ const tier = (file: string, decl: string): PruneRule[] => [
- 
- export const rules: readonly PruneRule[] = [
-   byEntity('src/data/hurt/index.ts', 'HURT_DATA'), // the baked hurt shapes (tools/creatures/hurt_bake.mjs): only those of the creatures the demo keeps
-+  byEntity('src/data/solidTuning.ts', 'ROUNDS'),
-   ...tier('src/data/entities/lesser.ts', 'LESSER'),
-   ...tier('src/data/entities/greater.ts', 'GREATER'),
-   ...tier('src/data/entities/named.ts', 'NAMED'),
 diff --git a/tools/solid.mjs b/tools/solid.mjs
 new file mode 100644
 index 000000000..917f373b6
