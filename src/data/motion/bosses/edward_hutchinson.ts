@@ -31,11 +31,16 @@ const sleeved: MotionStroke[] = [
 /** What an act does with them is the act's own: what is left under it of how he stood (`HOLD.act`) is taken off again. */
 const freed = (hold: number): MotionStroke[] => sleeved.map(({ bones, turn: [x, y, z] }) => ({ bones, turn: [-0.65 * x, -0.65 * y, -0.65 * z], side: 'own', hold }));
 
-/** The left hand over the ground while the right is busy, palm down: what is under there is to stay until it is wanted. */
-const kept = (from: number, to: number, hold = 0.5): MotionStroke[] => [
-  { bones: ARML, turn: [1, -51, -14], side: 'own', from, to, hold },
-  { bones: FOREL, turn: [-24, 18, 59], side: 'own', from: from + 0.03, to, hold },
-  { bones: HANDL, turn: [-36, -6, 7], side: 'own', from: from + 0.05, to, hold },
+/** A hand over the ground, palm down: what is under there is to stay until it is wanted. The left one while the right is busy, and either as it comes back from what it did. */
+const overL = (from = 0, to = 1, hold = 0.5): MotionStroke[] => [
+  { bones: ARML, turn: [2, -43, -11], side: 'own', from, to, hold },
+  { bones: FOREL, turn: [-21, 14, 57], side: 'own', from: from + 0.03, to, hold },
+  { bones: HANDL, turn: [-31, -9, 4], side: 'own', from: from + 0.05, to, hold },
+];
+const overR = (from = 0, to = 1, hold = 0.5): MotionStroke[] => [
+  { bones: ARMR, turn: [1, 42, 12], side: 'own', from, to, hold },
+  { bones: FORER, turn: [-21, -12, -58], side: 'own', from: from + 0.03, to, hold },
+  { bones: HANDR, turn: [-31, 10, -4], side: 'own', from: from + 0.05, to, hold },
 ];
 
 /** What he throws he throws with the hand alone: the rest of him comes round on his heels like a door, and has no knees. */
@@ -190,9 +195,20 @@ export const MOTION: Motion = {
         ],
       },
     ],
-    hutchinson_bolt: [{ from: 0, to: 47, does: kept(0, 0.98, 0.6) }],
+    hutchinson_bolt: [{ from: 0, to: 47, does: overL(0, 0.98, 0.6) }],
+    hutchinson_bolt_2: [{ from: 0, to: 58, does: overR(0, 0.96, 0.7) }, { from: 22, to: 59, does: overL(0, 1, 0.45) }],
+    hutchinson_fangs: [
+      { from: 40, to: 78, does: [ // what it had hold of is let fall, and the hand is turned down upon it
+        { bones: ARMR, turn: [-33, 62, 14], side: 'own', hold: 0.35 },
+        { bones: FORER, turn: [49, -44, -65], side: 'own', from: 0.02, hold: 0.35 },
+        { bones: HANDR, turn: [-28, 9, -9], side: 'own', from: 0.04, hold: 0.35 },
+        { bones: TRUNK, turn: [-6, 0, 0], side: 'own', from: 0.1, hold: 0.35 },
+        { bones: HEAD, turn: [-5, 0, 4], side: 'own', from: 0.15, hold: 0.35 },
+      ] },
+      { from: 0, to: 77, does: overL(0.03, 0.97, 0.6) },
+    ],
     hutchinson_fan: [
-      { from: 0, to: 80, does: kept(0, 0.9, 0.6) },
+      { from: 0, to: 88, does: overL(0, 0.96, 0.7) },
       { // he weighs it in the hand before it goes, and looks to see what colour it is this time
         from: 6, to: 40,
         does: [
@@ -202,24 +218,37 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [8, -12, 0], side: 'own', from: 0.05, to: 0.9, hold: 0.5 },
         ],
       },
+      { from: 54, to: 89, does: overR(0, 1, 0.4) },
     ],
-    hutchinson_arc: [{ from: 0, to: 126, does: kept(0, 0.95, 0.75) }],
-    hutchinson_ray: [{ // the palms come together upon it, and it will not be shut in
-      from: 14, to: 58,
-      does: [
-        { bones: FOREL, turn: [0, 9, 0], side: 'own', beats: 3, from: 0.06 },
-        { bones: FORER, turn: [0, -9, 0], side: 'own', beats: 3, from: 0.12 },
-        { bones: ARM, turn: [-7, 0, 5], side: 'pair', hold: 0.5 },
-      ],
-    }],
+    hutchinson_arc: [{ from: 0, to: 128, does: overL(0, 0.97, 0.8) }, { from: 92, to: 130, does: overR(0, 1, 0.4) }],
+    hutchinson_ray: [
+      { // the palms are upon it, and it will not be shut in: they are driven apart, and close on it again
+        from: 12, to: 58,
+        does: [
+          { bones: ARML, turn: [1, 8, -10], side: 'own', hold: 0.55 },
+          { bones: FOREL, turn: [6, 5, -18], side: 'own', from: 0.02, hold: 0.55 },
+          { bones: HANDL, turn: [-17, -10, -12], side: 'own', from: 0.04, hold: 0.55 },
+          { bones: ARMR, turn: [-1, -4, 11], side: 'own', from: 0.03, hold: 0.55 },
+          { bones: FORER, turn: [19, -12, 16], side: 'own', from: 0.05, hold: 0.55 },
+          { bones: HANDR, turn: [-16, 10, 12], side: 'own', from: 0.07, hold: 0.55 },
+          { bones: FORE, turn: [0, 8, 0], side: 'pair', beats: 3, from: 0.14, to: 0.9 },
+        ],
+      },
+      { from: 72, to: 105, does: overL(0, 1, 0.4) },
+      { from: 74, to: 107, does: overR(0, 1, 0.4) },
+    ],
     hutchinson_castle: [{ // both palms on it, the one and then the other, until the last stone is down
-      from: 36, to: 80,
+      from: 33, to: 82,
       does: [
-        { bones: ARMR, turn: [11, 0, 0], side: 'own', beats: 2, to: 0.9 },
-        { bones: ARML, turn: [11, 0, 0], side: 'own', beats: 2, from: 0.12 },
-        { bones: HANDR, turn: [-20, 0, 0], side: 'own', hold: 0.5 },
-        { bones: HANDL, turn: [-20, 0, 0], side: 'own', from: 0.06, hold: 0.5 },
-        { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.08 },
+        { bones: ARMR, turn: [12, 16, -13], side: 'own', hold: 0.6 },
+        { bones: FORER, turn: [-3, 22, -19], side: 'own', from: 0.02, hold: 0.6 },
+        { bones: HANDR, turn: [-31, 10, -5], side: 'own', from: 0.03, hold: 0.6 },
+        { bones: ARML, turn: [14, -19, 15], side: 'own', from: 0.04, hold: 0.55 },
+        { bones: FOREL, turn: [-5, -20, 16], side: 'own', from: 0.06, hold: 0.55 },
+        { bones: HANDL, turn: [-32, -9, 6], side: 'own', from: 0.07, hold: 0.55 },
+        { bones: FORER, turn: [-17, 0, 0], side: 'own', beats: 2, from: 0.12, to: 0.86 },
+        { bones: FOREL, turn: [-17, 0, 0], side: 'own', beats: 2, from: 0.3, to: 0.98 },
+        { bones: TRUNK, turn: [0, 4, 3], side: 'own', beats: 2, from: 0.12, to: 0.9 },
       ],
     }],
     summon: [
@@ -230,13 +259,15 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [4, 0, 0], side: 'own', beats: 3, from: 0.3 },
         ],
       },
-      { // and the left hand goes down over the dust, palm under, and lifts: "He whome I call'd up"
-        from: 42, to: 80,
+      { // and the left hand goes down over the dust, palm under, and is turned up, and lifts: "He whome I call'd up"
+        from: 42, to: 81,
         does: [
-          { bones: ARML, turn: [14, 0, 10], side: 'own', to: 0.4, hold: 0.2 },
-          { bones: ARML, turn: [-30, 0, 6], side: 'own', from: 0.25, to: 0.95, hold: 0.4 },
-          { bones: FOREL, turn: [-26, 0, 0], side: 'own', from: 0.3, hold: 0.4 },
-          { bones: HANDL, turn: [0, 0, -60], side: 'own', from: 0.12, to: 0.96, hold: 0.55 },
+          { bones: ARML, turn: [28, -18, 1], side: 'own', to: 0.5, hold: 0.25 },
+          { bones: FOREL, turn: [-7, -14, 29], side: 'own', to: 0.52, hold: 0.25 },
+          { bones: HANDL, turn: [-31, -6, -2], side: 'own', to: 0.5, hold: 0.25 },
+          { bones: ARML, turn: [9, 32, -46], side: 'own', from: 0.3, hold: 0.45 },
+          { bones: FOREL, turn: [-30, -1, -64], side: 'own', from: 0.32, hold: 0.45 },
+          { bones: HANDL, turn: [-3, 5, -14], side: 'own', from: 0.34, hold: 0.45 },
         ],
       },
     ],

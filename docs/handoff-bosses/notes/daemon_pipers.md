@@ -18,3 +18,5 @@
 - acts filmed (r5_acts.png) good; checking sole .42 against .2 in death (d42/d20.png)
 - added neck swells: a every 3.1, b every 4.3, in phase 1 one breath for all (later.swells); sole.high now .34; judging (r6_*)
 - neck swells kept at .14 (seen, hands stay on). Next: tests, final films, report
+- tests pass, final films made; last: the dent in the heap (struck place only 2.8 px), then report
+- dent .1/.24 kept; refilming final_wounds, rerun tests, write report

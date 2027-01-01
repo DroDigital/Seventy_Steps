@@ -76,7 +76,7 @@ const breath = (who: 'a' | 'b', much: number, more: More = {}): MotionStroke => 
 const HURT: MotionHurt = {
   guard: 0, give: 0.62, pain: 0.6, draws: 0.1, clip: 0.3, slow: 0.9,
   knock: { far: 0.03, hz: 1.4, damp: 0.5, tilt: 5 },
-  dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.05, girth: 0.16, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
+  dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.1, girth: 0.24, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
   own: [
     { at: /^(neck_[ab]|mass)$/, over: 0.5, does: heaved(-11, 0, 0, { along: true, hold: 0.2 }) }, // (the jolt of it goes through the heap to both)
     { at: /^neck_a$/, over: 1.2, does: [ // the first chokes on its note: doubled up, it hacks at what is stuck in it; and the second, left to play alone, leans off from it
