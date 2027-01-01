@@ -11,6 +11,8 @@ import { darkOf, phaseOf } from '../../systems/clock';
 import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
+import { createCityMemory } from './cityMemory';
+import { createDispersed } from './dispersed';
 import { createElmo } from './elmo';
 import { createFlecks, type Flecks } from './flecks';
 import { createFlock } from './flock';
@@ -23,6 +25,7 @@ import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createShapes4 } from './shapes4';
+import { createSnowDevils } from './snowDevils';
 import { createSwarms } from './swarms';
 import { createThrong } from './throng';
 import { createUpWater } from './upWater';
@@ -106,6 +109,9 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createThrong(scene, flecks, lights),
       createUpWater(scene, g),
       createShapes4(scene, lights),
+      createSnowDevils(scene, g, audio),
+      createCityMemory(scene, g, lights, audio),
+      createDispersed(scene, g, lights, flecks),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),
@@ -130,7 +136,8 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const quiet = !fought(g, seen.me);
       seen.peace = Math.min(1, Math.max(0, seen.peace + (quiet ? dt / PEACE.back : -dt / PEACE.off)));
       const region = hidden ? null : g.overworld?.region ?? null;
-      const f = { eye: camera.position, dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(g.mind.sanity), region };
+      const m = camera.matrixWorld.elements;
+      const f = { eye: camera.position, ahead: Math.atan2(-m[8]!, -m[10]!), dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(g.mind.sanity), region };
       lights.begin();
       flecks.begin();
       for (const w of all) w.update(f, region !== null && w.regions.includes(region));

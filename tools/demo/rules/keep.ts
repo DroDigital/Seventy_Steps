@@ -6,6 +6,7 @@
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS } from '../../../src/data/fauna.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
+import { STANDS } from '../../../src/data/stands.ts';
 import { groundsOf } from '../../../src/render/groundFaces.ts';
 
 type Kind = keyof typeof KEEP;
@@ -105,3 +106,6 @@ export const groundKept = (): ((kind: string) => boolean) => {
   const worn = new Set<string>(DEMO_LANDS.flatMap(groundsOf));
   return (kind) => worn.has(kind);
 };
+
+/** What was sculpted for its plantings (data/stands.ts, public/wonders; 2027-01-01): what was made for a realm it keeps. */
+export const standKept = (id: string): boolean => kept('regions')(STANDS[id as keyof typeof STANDS]?.realm ?? '');

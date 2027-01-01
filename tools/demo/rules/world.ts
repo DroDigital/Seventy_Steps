@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { DEMO_LANDS, groundKept, hasPlaceSound, kept, realmsOrOther } from './keep.ts';
+import { DEMO_LANDS, groundKept, hasPlaceSound, kept, realmsOrOther, standKept } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -45,6 +45,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/coats.ts', decl: 'COATS', shape: 'properties', keep: regions },
   { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['roads'], shape: 'properties', keep: regions }, // (2026-12-12: each realm's road wear and standing damp)
   { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['soak'], shape: 'properties', keep: regions },
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['cart', 'realms'], shape: 'elements', by: 'self', keep: regions }, // (2027-01-01: whose roads are of earth)
   { file: 'src/data/coldBreath.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
@@ -54,6 +55,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/groundScans.ts', decl: 'DEFS', shape: 'properties', keep: groundKept() },
   { file: 'src/data/groundScans.ts', decl: 'LAID_SCANS', shape: 'elements', by: 'self', keep: groundKept() },
   { file: 'src/data/groundScans.ts', decl: 'COMBED', shape: 'elements', by: 'self', keep: groundKept() },
+  { file: 'src/data/stands.ts', decl: 'STANDS', shape: 'properties', keep: standKept },
+  { file: 'src/data/wondersDeep.ts', decl: 'INK', path: ['regions'], shape: 'elements', by: 'self', keep: regions }, // (where a failing mind sees the inky things)
   { file: 'src/data/skies.ts', decl: 'SKIES', shape: 'properties', keep: regions }, // (2026-12-31: each realm's sky; what lives in its land is cut where it is made, src/render/wonders/index.ts)
   { file: 'src/render/localStone.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: what each realm's stone is, and each horror's place's)
   { file: 'src/render/localStone.ts', decl: 'PLACE', shape: 'properties', keep: kept('bosses') },

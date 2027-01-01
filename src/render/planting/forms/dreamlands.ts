@@ -8,7 +8,7 @@ import { createRng, type Rng } from '../../../core/rng';
 import { bow, hex, layOut, lit, mixed, pointed, tapered, type Brush, type Paint, type Pen, type Point, type RGB } from '../brush';
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
-import { bearing, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
+import { bearing, plus, rolled, stemLine, unit, v, type Make, type Sprout } from '../sprout';
 
 const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
@@ -98,12 +98,12 @@ function paint(b: Brush): void {
   { // tall grass that ends in plumes, all drawn over to one side
     const p = b.pen('feather');
     clump(p, r, 16, 46, 4.4, [0.28, 0.6], 0.5);
-    for (let k = 0; k < 9; k++) {
-      const x = 128 + (r() - 0.5) * 70;
-      const over = between(r, 16, 72) * (r() < 0.24 ? -0.7 : 1);
-      const top: Point = [x + over, between(r, 330, 496)];
-      const line = bow([x, -2], top, -over / 560, 20);
-      const m = 0.8 + 0.3 * (k / 9);
+    for (let k = 0; k < 6; k++) {
+      const x = 104 + ((k * 2) % 6) * 9 + (r() - 0.5) * 12;
+      const over = [66, -44, 96, 22, -18, 52][k]! * between(r, 0.85, 1.15);
+      const top: Point = [x + over, [372, 408, 442, 498, 462, 424][k]! + between(r, -12, 8)];
+      const line = bow([x, -2], top, -over / 420, 20);
+      const m = 0.76 + 0.3 * (k / 6);
       p.stroke(line, tapered(1.9, 1), leaf(m, 0.3, 0.9));
       for (let i = 0; i < 62; i++) {
         const t = 0.55 + 0.45 * (i / 62);
@@ -112,8 +112,8 @@ function paint(b: Brush): void {
         const f = (t * 20) % 1;
         const foot: Point = [at[0] + (q[0] - at[0]) * f, at[1] + (q[1] - at[1]) * f];
         const s = i % 2 ? 1 : -1;
-        const long = 34 * Math.sin(Math.PI * Math.min(1, (t - 0.5) * 1.9)) + 6;
-        p.stroke(bow(foot, [foot[0] + s * long * 0.55 + 7, foot[1] + long * 0.85], s * -0.2, 4), (u) => 1.7 * (1 - u) + 0.4, (u) => lit(mixed(TIP, WHITE, 0.25 + 0.6 * u), m * (s > 0 ? 1 : 0.84)));
+        const long = 27 * Math.sin(Math.PI * Math.min(1, (t - 0.5) * 1.9)) + 5;
+        p.stroke(bow(foot, [foot[0] + s * long * 0.5 + Math.sign(over) * 6, foot[1] + long * 0.8], s * -0.2, 4), (u) => 1.45 * (1 - u) + 0.4, (u) => lit(mixed(mixed(MID, TIP, 0.55), mixed(TIP, WHITE, 0.6), u), m * (s > 0 ? 1.04 : 0.8)));
       }
     }
   }
@@ -150,8 +150,8 @@ function paint(b: Brush): void {
     const p = b.pen('frond');
     const line = bow([64, -2], [64, 508], 0, 40);
     for (let i = 0; i < 40; i++) {
-      const t = 0.03 + 0.95 * (i / 40);
-      const long = 61 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.84)) ** 0.8 + 3;
+      const t = 0.13 + 0.85 * (i / 40); // (its foot is bare)
+      const long = 61 * Math.sin(Math.PI * (0.12 + 0.85 * (i / 40))) ** 0.8 + 3;
       for (const s of [-1, 1]) {
         const torn = r() < 0.05;
         p.petal([64, (t + (r() - 0.5) * 0.013) * 508], s * (1.24 - 0.42 * t + (r() - 0.5) * 0.26), long * (torn ? 0.45 : between(r, 0.84, 1.06)), 5.6 * between(r, 0.8, 1.16), leaf((s > 0 ? 1.02 : 0.86) * between(r, 0.84, 1.12), 0.2 + 0.25 * t, 0.75 + 0.25 * t), s * between(r, 0.02, 0.3), 0.3, 0.6);
@@ -422,7 +422,7 @@ function sleeper(b: Sprout, r: Rng, level: Level_, yaw: number, high: number, fo
   b.strip(line, tapered(0.013, 0.008), bearing(yaw + Math.PI / 2), 'stem', { light: [0.5, 1], bough: swing, phase });
   const tip = last(line);
   const hang = unit(plus(v(0, -1, 0), bearing(yaw), 0.22));
-  const o: Make = { heart: [0.55, 0.3], bough: [0.16, 0.24], phase, light: [0.92, 1.05] };
+  const o: Make = { heart: [0.3, 0.14], bough: [0.16, 0.24], phase, light: [0.92, 1.05] };
   if (level === 0 && cell === 'halfstar') b.bloom(plus(tip, hang, -0.01), hang, 6, size * 1.05, size * 0.21, 0.5, 'petal', 2, o, r());
   else for (const turn of [0.4, 1.97]) {
     const side = bearing(yaw + turn);
@@ -435,12 +435,12 @@ const sleepers: Form = {
   variants: [4, 3, 2], bows: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.1, 1.5, 'sleep', 1, { light: [0.5, 1.05], heart: [0, 0.3] });
+      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.1, 1.5, 'sleep', 1, { light: [0.5, 1.05], heart: [0, 0.12] });
       return;
     }
     tuft(b, r, level === 0 ? 3 : 2, 0.34, 0.34, 2, {}, 0.52);
     const n = level === 0 ? 3 : 2;
-    for (let k = 0; k < n; k++) sleeper(b, r, level, (r() - 0.5) * 1.1, k === 0 ? 1 : between(r, 0.66, 0.92), plus(v(0, 0, 0), bearing(k * 2.2 + r()), k === 0 ? 0 : 0.17), 'halfstar', level === 0 ? 0.135 : 0.19);
+    for (let k = 0; k < n; k++) sleeper(b, r, level, (r() - 0.5) * 1.1, k === 0 ? 1 : between(r, 0.66, 0.92), plus(v(0, 0, 0), bearing(k * 2.2 + r()), k === 0 ? 0 : 0.17), 'halfstar', level === 0 ? 0.175 : 0.23);
   },
 };
 
@@ -457,73 +457,94 @@ const rose: Form = {
   variants: [4, 3, 2], casts: true, uneven: 0.1,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.2, 1.3, 2.4]) b.card(v(0, -0.04, 0), turn, 0.92, 0.3, 0.9, 'rosespray', 1, { light: [0.45, 1], heart: [0, 0.12] });
+      for (const turn of [0.2, 1.3, 2.4]) b.card(v(0, -0.04, 0), turn, 0.92, 0.3, 0.9, 'rosespray', 1, { light: [0.45, 1], heart: [0, 0.06] });
       return;
     }
     const n = level === 0 ? 6 : 4;
+    for (let k = 0; k < (level === 0 ? 6 : 4); k++) { // the thicket its canes come out of
+      const yaw = k * 2.4 + r() * 0.5;
+      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.05), yaw, between(r, 0.56, 0.78), between(r, 0.3, 0.52), level === 0 ? 0.33 : 0.46, k % 3 === 2 ? 'spray' : 'rosespray', 2, { light: [0.36, 0.96], flutter: 0.14, bough: [0, 0.06], phase: r() });
+    }
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.7) / n) * Math.PI * 2;
-      const high = between(r, 0.62, 1);
-      const line = stemLine(yaw, high, between(r, 0.5, 0.95), 0.34, level === 0 ? 6 : 4, v(0, -0.02, 0));
+      const high = between(r, 0.66, 1);
+      const line = stemLine(yaw, high, between(r, 0.55, 1), 0.4, level === 0 ? 6 : 4, v(0, -0.02, 0));
       const phase = r();
-      b.strip(line, (t) => (level === 0 ? 0.13 : 0.17) * (1.05 - 0.35 * t), bearing(yaw + Math.PI / 2), 'cane', { light: [0.42, 1], bough: [0, 0.12], phase, flutter: 0.1 });
-      b.strip(line, (t) => (level === 0 ? 0.1 : 0.13) * (1.05 - 0.3 * t), v(0, 1, 0), 'cane', { light: [0.4, 0.85], bough: [0, 0.12], phase });
-      const many = level === 0 ? 4 : 2;
+      b.vee(line, (t) => (level === 0 ? 0.12 : 0.16) * (0.5 + 0.6 * Math.sin(2.6 * t + 0.3)), bearing(yaw + Math.PI / 2), 'cane', 0.5, { light: [0.42, 1.04], bough: [0, 0.12], phase, flutter: 0.1 });
+      const many = level === 0 ? 5 : 2;
       for (let q = 0; q < many; q++) {
-        const at = line[Math.min(line.length - 1, Math.round((0.42 + (0.58 * (q + 0.6)) / many) * (line.length - 1)))]!;
+        const at = line[Math.min(line.length - 1, Math.round((0.36 + (0.64 * (q + 0.6)) / many) * (line.length - 1)))]!;
         const to = plus(UP, bearing(yaw + (r() - 0.5) * 2.4), between(r, 0.3, 1.2));
-        b.face(plus(at, unit(to), 0.05), to, (level === 0 ? 0.075 : 0.12) * between(r, 0.85, 1.25), 'rosestar', { heart: [0.28, 0.28], bough: [0.1, 0.1], phase, flex: 1 }, r() * 3);
+        b.face(plus(at, unit(to), 0.05), to, (level === 0 ? 0.082 : 0.12) * between(r, 0.85, 1.25), 'rosestar', { heart: [0.12, 0.12], bough: [0.1, 0.1], phase, flex: 1 }, r() * 3);
       }
     }
   },
 };
 
 const asphodel: Form = {
-  variants: [3, 2, 2], casts: true, uneven: 0.07,
+  variants: [4, 3, 2], casts: true, uneven: 0.12,
   make(b, level, r) {
-    const yaw = (r() - 0.5) * 0.8;
-    const line = stemLine(yaw, 1, 0.1, 0, level === 2 ? 1 : 4);
-    const half = [0.1, 0.13, 0.34][level]!;
-    const o: Make = { heart: [0, 0.34], light: [0.7, 1.05], v: [0.0, 1], bough: [0, 0.06], phase: r() };
-    for (const turn of [0, Math.PI / 2]) b.strip(line, () => half, bearing(yaw + turn), 'spire', o);
-    if (level === 0) straps(b, r, 6, 0.55, 0.026, 3);
-    else if (level === 1) tuft(b, r, 2, 0.24, 0.3, 1, {}, 0.45);
+    if (level === 2) { // several, each its own height, or a band of them is a fence
+      for (let k = 0; k < 3; k++) {
+        const yaw = k * 1.9 + r();
+        const foot = plus(v(0, 0, 0), bearing(k * 2.1 + r()), k ? between(r, 0.4, 0.85) : 0);
+        b.strip(stemLine(yaw, k ? between(r, 0.55, 0.92) : 1, 0.16, 0.04, 2, foot), () => 0.2, bearing(yaw + 1.2), 'spire', { light: [0.6, 1.02], v: [0, 1] });
+      }
+      return;
+    }
+    const spires = level === 0 ? 3 : 2;
+    for (let k = 0; k < spires; k++) {
+      const yaw = (r() - 0.5) * 1.6;
+      const high = k === 0 ? 1 : between(r, 0.5, 0.86);
+      const line = stemLine(yaw, high, between(r, 0.1, 0.24), 0.05, level === 0 ? 5 : 3, plus(v(0, 0, 0), bearing(k * 2.5 + r()), k ? 0.16 : 0)); // (each bowed at its tip)
+      const o: Make = { heart: [0, 0.1], light: [0.66, 1.05], bough: [0, 0.09], phase: r() };
+      for (const turn of [0, Math.PI / 2]) b.strip(line, () => (level === 0 ? 0.085 : 0.12) * (0.7 + 0.3 * high), bearing(yaw + turn), 'spire', o);
+    }
+    straps(b, r, level === 0 ? 9 : 5, 0.62, level === 0 ? 0.03 : 0.045, level === 0 ? 4 : 2);
   },
 };
 
 const bells: Form = {
   variants: [3, 2, 1], bows: true, casts: true,
   make(b, level, r) {
-    const yaw = (r() - 0.5) * 0.7;
-    const line = stemLine(yaw, 1, 0.34, 0.12, 8);
-    b.strip(line, tapered(0.014, 0.007), bearing(yaw + Math.PI / 2), 'stem', { light: [0.5, 1], bough: [0, 0.12], phase: 0.3 });
-    const n = [9, 6, 4][level]!;
-    for (let k = 0; k < n; k++) {
-      const at = line[Math.min(8, 3 + Math.round((k / n) * 5.4))]!;
-      const side = bearing(yaw + (k % 2 ? 1.1 : -1.1) + (r() - 0.5) * 0.5);
-      const size = (level === 0 ? 0.1 : level === 1 ? 0.13 : 0.19) * (1.15 - 0.5 * (k / n));
-      const tip = plus(at, side, 0.05);
-      const broad = bearing(yaw + Math.PI / 2 + (r() - 0.5) * 1.6);
-      b.strip([plus(tip, v(0, -1, 0), size * 1.05), tip], () => size * 0.56, broad, 'bell', { heart: [0.3, 0.1], bough: [0.2, 0.1], phase: r(), normal: unit(plus(UP, side, 0.6)) });
+    for (let w = 0; w < [2, 2, 1][level]!; w++) {
+      const yaw = (r() - 0.5) * 0.8;
+      const high = w ? between(r, 0.64, 0.82) : 1;
+      const line = stemLine(yaw, high, 0.36, 0.16, 8, plus(v(0, 0, 0), bearing(yaw + 2), w * 0.12));
+      b.strip(line, tapered(0.014, 0.007), bearing(yaw + Math.PI / 2), 'stem', { light: [0.5, 1], bough: [0, 0.12], phase: 0.3 });
+      const n = [11, 6, 4][level]!;
+      for (let k = 0; k < n; k++) {
+        const at = line[Math.min(8, 2 + Math.round((k / n) * 6.4))]!;
+        const side = bearing(yaw + (k % 2 ? 1.1 : -1.1) + (r() - 0.5) * 0.5);
+        const size = [0.115, 0.15, 0.21][level]! * (1.18 - 0.55 * (k / n));
+        const tip = plus(at, side, 0.05);
+        const broad = bearing(yaw + Math.PI / 2 + (r() - 0.5) * 1.6);
+        b.strip([plus(tip, v(0, -1, 0), size * 1.05), tip], () => size * 0.56, broad, 'bell', { heart: [0.16, 0.05], bough: [0.2, 0.1], phase: r(), normal: unit(plus(UP, side, 0.6)) });
+      }
     }
-    if (level < 2) straps(b, r, 4, 0.42, 0.03, 2);
+    if (level < 2) straps(b, r, level === 0 ? 8 : 5, 0.5, 0.036, level === 0 ? 4 : 2);
   },
 };
 
 const croziers: Form = {
   variants: [4, 3, 2], casts: true, uneven: 0.14,
   make(b, level, r) {
-    const n = [8, 6, 5][level]!;
-    for (let k = 0; k < n; k++) {
-      const yaw = ((k + r() * 0.6) / n) * Math.PI * 2;
-      const long = between(r, 0.8, 1.1);
-      const line = stemLine(yaw, long * 0.72, long * 0.82, 0.34, [5, 3, 2][level]!, v(0, -0.02, 0));
-      b.strip(line, () => [0.15, 0.19, 0.32][level]!, bearing(yaw + Math.PI / 2), 'frond', { light: [0.38, 1.04], flex: 0.8, bough: [0, 0.1], phase: r(), flutter: 0.08 });
+    const n = [9, 6, 5][level]!;
+    for (let k = 0; k < n; k++) { // an outer round that arches low, and an inner one that stands over it
+      const inner = k % 3 === 2;
+      const yaw = k * 2.3 + r() * 0.5;
+      const high = inner ? between(r, 0.82, 1) : between(r, 0.5, 0.72);
+      const line = stemLine(yaw, high, inner ? between(r, 0.42, 0.6) : between(r, 0.72, 0.98), 0.3, [6, 3, 2][level]!, v(0, -0.02, 0));
+      const o: Make = { light: [0.34, 1.04], flex: 0.8, bough: [0, 0.1], phase: r(), flutter: 0.08 };
+      const side = bearing(yaw + Math.PI / 2);
+      if (level === 0) b.vee(k % 2 ? rolled(line, 0.045) : line, () => 0.165, side, 'frond', 0.42, o);
+      else if (level === 1) b.vee(line, () => 0.2, side, 'frond', 0.42, o);
+      else b.strip(line, () => 0.32, side, 'frond', o);
     }
-    for (let k = 0; k < [3, 2, 0][level]!; k++) {
+    for (let k = 0; k < [3, 2, 1][level]!; k++) { // the young ones, still asleep
       const yaw = k * 2.1 + r();
-      const high = between(r, 0.72, 1);
-      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.14 * t * t)), () => high * 0.23, bearing(yaw + 0.6), 'fiddle', { light: [0.5, 1.1], flex: 0.6, heart: [0, 0.06] });
+      const high = between(r, 0.78, 1.08);
+      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.16 * t * t)), () => high * (level === 2 ? 0.3 : 0.21), bearing(yaw + 0.6), 'fiddle', { light: [0.5, 1.14], flex: 0.6, heart: [0, 0.05] });
     }
   },
 };
@@ -549,14 +570,17 @@ const lily: Form = {
     const line = stemLine(yaw, 1, 0.24, 0.05, [9, 6, 3][level]!);
     if (level === 2) b.strip(line, tapered(0.014, 0.008), bearing(yaw + 1.57), 'stem', { light: [0.5, 1] });
     else b.tube(line, tapered(0.012, 0.007), 3, 'stem', { light: [0.45, 1] });
-    const leaves = [8, 6, 4][level]!;
+    const leaves = [15, 8, 5][level]!;
     for (let k = 0; k < leaves; k++) { // (from the foot, and then up the stem, shorter)
-      const t = k < leaves * 0.6 ? 0 : 0.18 + 0.1 * k / leaves + 0.25 * r();
+      const low = k < leaves * 0.6;
+      const t = low ? 0 : 0.16 + 0.5 * ((k - leaves * 0.6) / (leaves * 0.4)) + 0.05 * r();
       const at = line[Math.round(t * (line.length - 1))]!;
       const turn = k * 2.4 + r() * 0.6;
-      const long = (t === 0 ? between(r, 0.42, 0.62) : between(r, 0.22, 0.32));
-      const leafLine = stemLine(turn, long * 0.8, long * 0.75, 0.42, [5, 3, 2][level]!, at);
-      b.strip(leafLine, () => long * (level === 2 ? 0.1 : 0.062), bearing(turn + Math.PI / 2), 'strap', { light: [0.45, 1.04], flex: 0.7, bough: [0, 0.08], phase: r() });
+      const long = low ? between(r, 0.42, 0.68) : between(r, 0.34, 0.24) * (1.1 - 0.5 * t);
+      const leafLine = stemLine(turn, long * 0.8, long * 0.78, 0.46, [6, 3, 2][level]!, at);
+      const o: Make = { light: [0.42, 1.04], flex: 0.7, bough: [0, 0.08], phase: r() };
+      if (level < 2) b.vee(leafLine, () => long * (level === 0 ? 0.105 : 0.14), bearing(turn + Math.PI / 2), 'strap', 0.5, o);
+      else b.strip(leafLine, () => long * 0.16, bearing(turn + Math.PI / 2), 'strap', o);
     }
     const heads = level === 2 ? 2 : 3;
     for (let k = 0; k < heads; k++) {
@@ -565,8 +589,8 @@ const lily: Form = {
       const neck = plus(plus(at, bearing(way), k === 0 ? 0.01 : 0.085), UP, k === 0 ? 0 : 0.03);
       if (k > 0 && level < 2) b.strip([at, plus(plus(at, bearing(way), 0.05), UP, 0.035), neck], () => 0.006, bearing(way + 1.57), 'stem', { light: [0.8, 1] });
       const axis = unit(plus(bearing(way), UP, k === 0 ? -0.62 : -0.35));
-      const o: Make = { heart: [0.6, 0.22], bough: [0.1, 0.16], phase: 0.3 * k, light: [0.95, 1.06] };
-      const long = (k === 0 ? 0.17 : 0.14) * (level === 2 ? 1.2 : 1);
+      const o: Make = { heart: [0.34, 0.1], bough: [0.1, 0.16], phase: 0.3 * k, light: [0.95, 1.06] };
+      const long = (k === 0 ? 0.18 : 0.15) * (level === 2 ? 1.2 : 1);
       b.bloom(neck, axis, 6, long, long * (level === 2 ? 0.32 : 0.21), 0.78, 'petal', [4, 3, 2][level]!, o, r());
       if (level === 0) for (let q = 0; q < 3; q++) b.strip([neck, plus(neck, unit(plus(axis, bearing(q * 2.1), 0.16)), long * 0.72)], () => 0.0035, v(0, 1, 0), 'petal', { tint: [1, 0.78, 0.42], v: [0.1, 0.3], heart: [0.5, 0.7], bough: [0.1, 0.13], phase: 0.3 * k });
     }
@@ -580,23 +604,33 @@ const treecrozier: Form = {
     const yaw = r() * 6.28;
     const trunk = Array.from({ length: [6, 4, 3][level]! }, (_, k, n = [6, 4, 3][level]!) => {
       const t = k / (n - 1);
-      return plus(v(0, 0.66 * t - 0.02, 0), bearing(yaw), 0.07 * Math.sin(t * 2.6));
+      return plus(v(0, 0.47 * t - 0.02, 0), bearing(yaw), 0.05 * Math.sin(t * 2.6));
     });
-    b.tube(trunk, (t) => 0.042 - 0.014 * t + 0.02 * Math.max(0, 0.15 - t) * 6, [6, 5, 3][level]!, 'trunk', { light: [0.6, 1], flex: 0.35 });
+    b.tube(trunk, (t) => 0.05 - 0.008 * t + 0.02 * Math.max(0, 0.15 - t) * 6, [6, 5, 3][level]!, 'trunk', { light: [0.55, 0.9], flex: 0.35 });
     const top = last(trunk);
-    const n = [13, 10, 8][level]!;
-    for (let k = 0; k < n; k++) {
-      const turn = ((k + (r() - 0.5) * 0.5) / n) * Math.PI * 2;
-      const high = k % 2 ? 0.24 : 0.36; // (an upper round and a lower, which hangs)
-      const line = stemLine(turn, high * between(r, 0.85, 1.1), between(r, 0.44, 0.56), k % 2 ? 0.95 : 0.5, [7, 5, 3][level]!, top);
-      b.strip(line, (t) => [0.085, 0.1, 0.13][level]! * (0.75 + 0.4 * Math.sin(t * 3)), bearing(turn + Math.PI / 2), 'frond', { light: [0.55, 1.06], flex: 0.4, bough: [0, 0.2], phase: r(), flutter: 0.1 });
+    for (let k = 0; k < [6, 4, 0][level]!; k++) { // last year's, hung about the stem
+      const turn = k * 2.2 + r();
+      const long = between(r, 0.2, 0.34);
+      b.strip([0, 0.5, 1].map((t) => plus(plus(top, bearing(turn), 0.05 + 0.1 * Math.sin(t * 2.4)), UP, 0.02 - long * t)), () => 0.05, bearing(turn + 1.57), 'frond', { tint: [0.78, 0.62, 0.56], light: [0.6, 0.9], flex: 0.3, bough: [0, 0.1], phase: r() });
     }
-    for (let k = 0; k < [4, 3, 0][level]!; k++) {
+    const n = [16, 11, 8][level]!;
+    for (let k = 0; k < n; k++) { // a lower round that bows nearly to the ground, and two that stand over it, each leaf's end rolled
+      const turn = k * 2.4 + (r() - 0.5) * 0.5;
+      const ring = k % 3;
+      const high = [0.2, 0.34, 0.46][ring]! * between(r, 0.88, 1.1);
+      const line = stemLine(turn, high, [0.66, 0.56, 0.36][ring]! * between(r, 0.88, 1.1), [1.5, 0.62, 0.3][ring]!, [7, 4, 3][level]!, top);
+      const o: Make = { light: [0.5, 1.06], flex: 0.4, bough: [0, 0.2], phase: r(), flutter: 0.1 };
+      const side = bearing(turn + Math.PI / 2);
+      if (level === 0) b.vee(rolled(line, 0.036, 1.2), () => 0.115, side, 'frond', 0.4, o);
+      else if (level === 1) b.vee(line, () => 0.13, side, 'frond', 0.4, o);
+      else b.strip(line, () => 0.17, side, 'frond', o);
+    }
+    for (let k = 0; k < [5, 4, 2][level]!; k++) { // and the young ones, still asleep in the middle of it
       const turn = k * 1.9 + r();
-      const high = between(r, 0.18, 0.3);
-      b.strip([0, 0.5, 1].map((t) => plus(plus(top, UP, high * t), bearing(turn), 0.05 * t * t)), () => high * 0.25, bearing(turn + 0.7), 'fiddle', { light: [0.8, 1.1], flex: 0.4, bough: [0, 0.06], phase: r() });
+      const high = between(r, 0.3, 0.5);
+      b.strip([0, 0.5, 1].map((t) => plus(plus(top, UP, high * t), bearing(turn), 0.1 * t * t)), () => high * 0.24, bearing(turn + 0.7), 'fiddle', { light: [0.7, 1.16], flex: 0.4, bough: [0, 0.06], phase: r() });
     }
-    if (level < 2) straps(b, r, 5, 0.2, 0.02, 2);
+    if (level < 2) straps(b, r, 7, 0.26, 0.024, 3);
   },
 };
 
@@ -611,7 +645,8 @@ const arbour: Form = {
       b.strip(line, tapered(0.02, 0.008), bearing(yaw + 1.57), 'trunk', { light: [0.55, 0.8], flex: 0.5, u: [0.2, 0.6] });
       if (level === 0) b.strip(line, tapered(0.02, 0.008), bearing(yaw), 'trunk', { light: [0.55, 0.8], flex: 0.5, u: [0.2, 0.6] });
     }
-    const n = [30, 17, 9][level]!;
+    for (let k = 0; k < [5, 4, 2][level]!; k++) b.card(v(0, 0.06, 0), k * 1.3 + r(), 0.72, 0.1, 0.3, k % 2 ? 'rosespray' : 'spray', 1, { light: [0.3, 0.66], flex: 0.5 }); // (what one sees between them)
+    const n = [34, 19, 10][level]!;
     const size = [0.24, 0.31, 0.46][level]!;
     for (let k = 0; k < n; k++) { // sprays over a dome: those of its crown stand up and out, those of its skirt hang
       const t = (k + 0.5) / n;
