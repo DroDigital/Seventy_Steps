@@ -26,7 +26,7 @@ export interface Footing {
   skim: Skim | null; // it steps aside from a blow (slip.ts)
   springs: boolean; // or springs from it, and none of its feet is on the ground
   free: boolean; // no foot is held (it flies, it rises out of the ground, it is dying)
-  falls: boolean; // it is dying, and comes down on the ground: falls.ts keeps what has
+  falls: boolean; // it is dying, and comes down on the ground: deathFall.ts keeps what has
   begun: boolean; // what it does with its legs has just changed
   swung: Swung; // how far it is carried aside, a beast that goes sidelong
 }

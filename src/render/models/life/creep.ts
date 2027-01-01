@@ -93,6 +93,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const whole = !!pulls && !spec.pulled!.round; // it is heaved along as one
   let drawn = 0; // how far the body has left them, the mean of them all: through how much of their stand they are
   let poured = false; // it was being carried aside a picture ago
+  const draws = POURS.draws * radius; // and how far it is drawn out by that, metres
   const was = new Float32Array(n * 2); // where each had its place a picture ago
   let [rushes, swept, flies] = [0, false, 0]; // how fast the ground goes by under its foot, the mean of the lobes, metres a second, and faster by so much where it all goes one way; whether that is too fast for any to stand; and how far it is borne up for that
   const bears = spec.bears ? model.bones.map(() => 0) : null; // how far each bone goes after its foot: those that are named by so much, and what hangs on them as they do
@@ -228,6 +229,14 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     if (lands && calls && !(whole && drawn < HEAVES.gone)) call(); // (a heap that has only just been heaved up stays)
   };
 
+  /** Lobe `i`, on its way aside in the air, is drawn out from under the body so far and no further: that comes on with it. */
+  const holdTo = (i: number): void => {
+    const [x, z] = [at[i * 2] - place[i * 2], at[i * 2 + 1] - place[i * 2 + 1]];
+    const far = Math.hypot(x, z) / draws;
+    const held = 1 / (1 + far ** 4) ** 0.25;
+    [at[i * 2], at[i * 2 + 1]] = [place[i * 2] + x * held, place[i * 2 + 1] + z * held];
+  };
+
   const lift = (i: number, seconds: number, up: number): void => {
     stands[i] = 0;
     [through[i], takes[i], high[i]] = [0, seconds, up];
@@ -340,7 +349,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         const [x, z] = [place[i * 2] - at[i * 2], place[i * 2 + 1] - at[i * 2 + 1]]; // how far its place has gone from it
         if (pours) {
           const u = (1 - way.out) / 2;
-          need[i] = pours.past >= POURS.trails * (pours.past + pours.left) * u * u ? 2 + way.out : 0;
+          need[i] = pours.past >= Math.min(POURS.trails * (pours.past + pours.left), 0.5 * draws) * u * u ? 2 + way.out : 0;
           continue;
         }
         const least = (CREEP.least * radius) / (CREEP.stands * slow);
@@ -399,6 +408,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
           const goes = smooth((w - CREEP.goes[0]) / (CREEP.goes[1] - CREEP.goes[0]));
           at[i * 2] = from[t] + (to[t] - from[t]) * goes;
           at[i * 2 + 1] = from[t + 1] + (to[t + 1] - from[t + 1]) * goes;
+          if (pours) holdTo(i);
           turn[i] = from[t + 2] + wrap(to[t + 2] - from[t + 2]) * goes;
           air = Math.sin(Math.PI * w ** 0.85);
           tips[i] = CREEP.peels * Math.sin(2 * Math.PI * w) * (high[i] / lifts);
@@ -547,7 +557,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   /** Seconds a lobe is off the ground as it is carried aside, one that leads by `out`: it is down again where it is to stay when the body has yet so far to come. */
   function pourFor(out: number, { past, left, soon }: { past: number; left: number; soon: number }): number {
     const u = (1 + out) / 2;
-    return Math.max(POURS.least, (soon * (left - POURS.leads * (past + left) * u * u)) / left + POURS.after * (1 - u));
+    return Math.max(POURS.least, (soon * (left - Math.min(POURS.leads * (past + left), draws) * u * u)) / left + POURS.after * (1 - u));
   }
 
   /** Writes what the place of `bone` in `stand` asks of its pose. */

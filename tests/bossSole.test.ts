@@ -207,6 +207,19 @@ describe('the foot of a mass', () => {
 });
 
 describe('the skin of a mass', () => {
+  // (until 2027-01-01 the silk of the High Priest and the heap of the Pipers lay three metres long under them for a tenth of a second, like a plank)
+  it.each(MASSES)('of %s comes along as it is carried aside from a blow, and is not drawn out into a plank', (id) => {
+    const [from, until] = EVADE.motion!.window;
+    const far = EVADE.motion!.distance / (until - from);
+    const aside = ticks(EVADE.frames, (frame) => ({ kind: 'evade', move: 'evade', frame, frames: EVADE.frames, left: frame > from && frame <= until ? far : 0 }));
+    const wide = ({ lobes }: Drawn): number => {
+      const xs = Array.from({ length: lobes.length / 3 }, (_, i) => lobes[i * 3]!);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    const all = drawn(id, [...ticks(30, {}), ...aside, ...ticks(20, {})]).map(wide);
+    expect(Math.max(...all) / all[29]!).toBeLessThan(2.1);
+  });
+
   it.each(MASSES)('of %s hangs whole on its lobes, and what was there before keeps its place', (id) => {
     const [was, now] = [read(id), loadedOf(id)];
     const { first, count, middle } = soleOf(now)!;

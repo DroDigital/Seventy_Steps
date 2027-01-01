@@ -1,7 +1,7 @@
 /**
  * The legs inside a long garment, and which side of them its cloth belongs on (2026-12-28; modelDrape.ts hangs it). A garment is a ring
- * round both legs, so each line down its cloth (each column, and midway between two) has a side of its own: the way off the garment's
- * axis where it is sewn on. The back of a robe is behind the legs whatever they do, over a calf that is folded up under it, under a thigh
+ * round both legs, so each line down its cloth (each column, and three more from it to the next) has a side of its own: the way off the
+ * garment's axis where it is sewn on. The back of a robe is behind the legs whatever they do, over a calf that is folded up under it, under a thigh
  * that is lifted away from it; the front is before them, and over a thigh that is lifted into it. Until now the cloth was pushed off a leg
  * the way it happened to lie: when a body stopped short, the back of its robe swung on between the legs, was pushed out before them, and
  * hung there for good (ten of the sixteen great adversaries in robes stood so after every run, their skirts ballooned at the knee).
@@ -15,6 +15,7 @@ import { len3 } from './modelBones';
 /** Where down each half of a line the cloth is held off the legs, as shares of that half (above the first of the upper half it is sewn on). */
 export const HELD_AT = [0.25, 0.5, 0.75, 1] as const;
 const HELD = HELD_AT.length * 2;
+export const LINES = 4; // of the cloth from one column to the next, the column's own the first of them. (They were two, and a knee as wide as the cloth between those stood out through the middle of it.)
 export const HARD = 0.35; // how far out along its own side a point of the cloth is taken to lie at the least, in leg's widths: what lies in the leg's middle goes out by that side
 const THROUGH = [-0.35, 0.25] as const; // ...and from where to where (in those widths) it goes only that way, being on the wrong side, or straight off the leg, being on its own...
 export const SLIDES = 0.35; // ...though it slides off sideways by only this share of that: it is one cloth, and lies over the leg
@@ -24,7 +25,7 @@ export const SLIDES = 0.35; // ...though it slides off sideways by only this sha
  * and how near each is sewn on. */
 export interface Legs { caps: readonly (readonly number[])[]; flat: Uint8Array; legs: readonly (readonly number[])[]; rest: Float32Array; sewn: Float32Array }
 
-/** By line: which way it lies from the garment's axis, how far that way the legs reach (cloth further out than that is clear of them all), and by
+/** By line (`LINES` a column): which way it lies from the garment's axis, how far that way the legs reach (cloth further out than that is clear of them all), and by
  * it and each volume of a leg the way out from that volume on its side (unit vectors). By volume: the way it goes, end to end, and one over that squared. */
 export interface Homes { out: Float32Array; reach: Float32Array; way: Float32Array; span: Float32Array }
 export const createHomes = (): Homes => ({ out: new Float32Array(0), reach: new Float32Array(0), way: new Float32Array(0), span: new Float32Array(0) });
@@ -54,7 +55,7 @@ export function legsOf(model: CreatureModel, d: ModelDrape): Legs {
 /** Lays out which way is out, for each line of a garment and each volume of its legs: `J` its columns' joints, `axis` where its middle is at the hips
  * and its way down, `CAPS` the volumes where they are now (seven each: two ends, and a radius with the cloth's margin in it). */
 export function layHomes(homes: Homes, set: Legs, n: number, J: Float32Array, axis: readonly number[], CAPS: Float32Array): void {
-  const lines = n * 2;
+  const lines = n * LINES;
   const caps = set.caps.length;
   if (homes.out.length < lines * 3) [homes.out, homes.reach] = [new Float32Array(lines * 3), new Float32Array(lines)];
   if (homes.way.length < lines * caps * 3) homes.way = new Float32Array(lines * caps * 3);
@@ -64,11 +65,13 @@ export function layHomes(homes: Homes, set: Legs, n: number, J: Float32Array, ax
   for (let c = 0; c < n; c++) {
     const x = J[c * 3] - ax, y = J[c * 3 + 1] - ay, z = J[c * 3 + 2] - az;
     const along = x * dx + y * dy + z * dz;
-    unit(out, c * 6, x - along * dx, y - along * dy, z - along * dz);
+    unit(out, c * LINES * 3, x - along * dx, y - along * dy, z - along * dz);
   }
-  for (let c = 0; c < n; c++) {
-    const [i, j] = [c * 6, ((c + 1) % n) * 6];
-    unit(out, i + 3, out[i] + out[j], out[i + 1] + out[j + 1], out[i + 2] + out[j + 2]);
+  for (let q = 0; q < lines; q++) {
+    const [c, w] = [Math.floor(q / LINES), (q % LINES) / LINES];
+    if (w === 0) continue;
+    const [i, j] = [c * LINES * 3, ((c + 1) % n) * LINES * 3];
+    unit(out, q * 3, out[i] + (out[j] - out[i]) * w, out[i + 1] + (out[j + 1] - out[i + 1]) * w, out[i + 2] + (out[j + 2] - out[i + 2]) * w);
   }
   reach.fill(-Infinity, 0, lines);
   for (const leg of set.legs) for (const cap of leg) for (let e = 0; e < 2; e++) {
@@ -152,8 +155,8 @@ export function besideLeg(homes: Homes, CAPS: Float32Array, caps: number, leg: r
 function atRest(model: CreatureModel, d: ModelDrape, set: Legs): void {
   const n = d.columns.length;
   const legs = set.legs.length;
-  set.rest = new Float32Array(n * 2 * HELD * legs);
-  set.sewn = new Float32Array(n * 2 * legs);
+  set.rest = new Float32Array(n * LINES * HELD * legs);
+  set.sewn = new Float32Array(n * LINES * legs);
   const [J, F] = [new Float32Array(n * 3), new Float32Array(n * 6)];
   const axis = [0, 0, 0, 0, -1, 0];
   d.columns.forEach(([u, l], c) => {
@@ -169,19 +172,21 @@ function atRest(model: CreatureModel, d: ModelDrape, set: Legs): void {
     besideLeg(homes, CAPS, set.caps.length, set.legs[k], q, p[0], p[1], p[2], 0);
     return Math.hypot(p[0] - beside.qx, p[1] - beside.qy, p[2] - beside.qz);
   };
-  for (let q = 0; q < n * 2; q++) for (let k = 0; k < legs; k++) {
+  for (let q = 0; q < n * LINES; q++) for (let k = 0; k < legs; k++) {
     for (let h = 0; h < HELD; h++) set.rest[(q * HELD + h) * legs + k] = from(k, q, [0, 1, 2].map((r) => pointAt(J, F, q, n, h, r)));
-    set.sewn[q * legs + k] = from(k, q, [0, 1, 2].map((r) => (J[(q >> 1) * 3 + r] + J[(((q + 1) >> 1) % n) * 3 + r]) / 2));
+    const [c, w] = [Math.floor(q / LINES), (q % LINES) / LINES];
+    set.sewn[q * legs + k] = from(k, q, [0, 1, 2].map((r) => J[c * 3 + r] * (1 - w) + J[((c + 1) % n) * 3 + r] * w));
   }
 }
 
-/** Coordinate `r` of held point `h` of line `q`, between its column and the next where it is midway: joints in `J`, folds and hems in `F`. */
+/** Coordinate `r` of held point `h` of line `q`, that lies between its column and the next: joints in `J`, folds and hems in `F`. */
 function pointAt(J: Float32Array, F: Float32Array, q: number, n: number, h: number, r: number): number {
-  const c = q >> 1;
-  const c2 = q & 1 ? (c + 1) % n : c;
+  const [c, w] = [Math.floor(q / LINES), (q % LINES) / LINES];
+  const c2 = (c + 1) % n;
+  const mean = (a: number, b: number): number => a * (1 - w) + b * w;
   const lower = h >= HELD_AT.length;
   const [f, m] = [c * 6 + r, c2 * 6 + r];
-  const top = lower ? (F[f] + F[m]) / 2 : (J[c * 3 + r] + J[c2 * 3 + r]) / 2;
-  const end = lower ? (F[f + 3] + F[m + 3]) / 2 : (F[f] + F[m]) / 2;
+  const top = lower ? mean(F[f], F[m]) : mean(J[c * 3 + r], J[c2 * 3 + r]);
+  const end = lower ? mean(F[f + 3], F[m + 3]) : mean(F[f], F[m]);
   return top + (end - top) * HELD_AT[h % HELD_AT.length];
 }

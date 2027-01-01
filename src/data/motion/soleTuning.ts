@@ -73,6 +73,7 @@ export const POURS = {
   trails: 0.3, // the lobe furthest behind stays where it is till the body has come so far, and is drawn out after it...
   leads: 0.32, // ...and the one furthest before is put out at once to where it is to stay, and is there while the body has yet so far to come
   after: 0.09, // seconds behind the body that the last of it comes in
+  draws: 0.5, // but of the foot's radius: how far each is drawn from where it belongs at the most, one way or the other. Silk and flesh are pulled out a little and come along; at three metres they were a plank
   least: 0.1, // seconds the quickest of them takes
   high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
 } as const;

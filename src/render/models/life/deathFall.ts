@@ -8,7 +8,7 @@
  * as its arms and legs let it each stays where it came down. What goes down into the ground goes there. Pure numbers, no Three.js, and nothing is allocated a frame.
  */
 
-import { FALLS } from '../../../data/motion/motionTuning';
+import { DEATH_FALL } from '../../../data/motion/motionTuning';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
@@ -55,7 +55,7 @@ interface End {
   atX: number; atZ: number; // ...and where its clip had that then, the whole moved as it was
 }
 
-export interface Falls {
+export interface DeathFall {
   /** All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead. */
   lay(pose: Pose, stand: Stand, amount: number, dt: number): void;
   /** It lives: nothing of that is left. */
@@ -63,7 +63,7 @@ export interface Falls {
 }
 
 /** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). */
-export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): Falls {
+export function createDeathFall(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): DeathFall {
   const { height, bones } = model;
   const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
   const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
@@ -81,7 +81,7 @@ export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<n
     return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0 };
   });
   const feet = new Set(rig.legs.flatMap(({ sole }) => [...sole]));
-  const weighs = felt.map(({ bone }) => (feet.has(bone) ? FALLS.feet : 1));
+  const weighs = felt.map(({ bone }) => (feet.has(bone) ? DEATH_FALL.feet : 1));
   const [now, was] = [new Float32Array(felt.length * 3), new Float32Array(felt.length * 3)];
   const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
   const spot = new Float32Array(3);
@@ -96,8 +96,8 @@ export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<n
     M[0] = M[1] = 0;
     for (let i = 0; i < felt.length; i++) {
       const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
-      if (high > FALLS.near || now[i * 3 + 1] < -FALLS.under * height) continue; // (what has gone down into the ground is held by nothing)
-      const share = (1 - smooth(high / FALLS.near)) * weighs[i];
+      if (high > DEATH_FALL.near || now[i * 3 + 1] < -DEATH_FALL.under * height) continue; // (what has gone down into the ground is held by nothing)
+      const share = (1 - smooth(high / DEATH_FALL.near)) * weighs[i];
       if (share <= 0) continue;
       [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
       [M[0], M[1], all] = [M[0] + share * slipX[n], M[1] + share * slipZ[n], all + share];
@@ -106,8 +106,8 @@ export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<n
     if (!n) return false;
     [M[0], M[1]] = [M[0] / all, M[1] / all];
     // (the middling of them and not the mean: of two feet of which one is drawn up, the other stands quite still)
-    const soft = FALLS.still * height;
-    for (let pass = 0; pass < FALLS.passes; pass++) {
+    const soft = DEATH_FALL.still * height;
+    for (let pass = 0; pass < DEATH_FALL.passes; pass++) {
       let [sx, sz, sum] = [0, 0, 0];
       for (let i = 0; i < n; i++) {
         const by = shareOf[i] / Math.hypot(slipX[i] - M[0], slipZ[i] - M[1], soft);
@@ -134,19 +134,19 @@ export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<n
       });
       const a = limb.bones[limb.bones.length - 1] * 3;
       const { p } = stand;
-      const out = smooth(p[limb.bones[0] * 3 + 1] / height / FALLS.goes); // (one whose shoulder is in the ground is in it as well)
-      const down = low < (end.down ? 2 : 1) * FALLS.near * height && low > -FALLS.under * height && out > 0;
+      const out = smooth(p[limb.bones[0] * 3 + 1] / height / DEATH_FALL.goes); // (one whose shoulder is in the ground is in it as well)
+      const down = low < (end.down ? 2 : 1) * DEATH_FALL.near * height && low > -DEATH_FALL.under * height && out > 0;
       if (known && down && end.down) [end.x, end.z] = [end.x - goesX, end.z - goesZ];
       else if (dt > 0) {
-        const lets = near(FALLS.lets * root, dt);
+        const lets = near(DEATH_FALL.lets * root, dt);
         [end.x, end.z] = [end.x * (1 - lets), end.z * (1 - lets)];
       }
       end.down = down;
       const far = Math.hypot(end.x, end.z);
-      const [most, freely] = [FALLS.keeps * long, 0.6 * FALLS.keeps * long];
+      const [most, freely] = [DEATH_FALL.keeps * long, 0.6 * DEATH_FALL.keeps * long];
       if (far > 2 * most) [end.x, end.z] = [(end.x * 2 * most) / far, (end.z * 2 * most) / far];
       const kept = out * (far <= freely ? 1 : (freely + (most - freely) * Math.tanh((far - freely) / (most - freely))) / far); // (and the nearer it is to the end of its reach the more it is drawn after)
-      const up = end.arm ? lifted(-low, FALLS.eases * height) * out * amount : 0;
+      const up = end.arm ? lifted(-low, DEATH_FALL.eases * height) * out * amount : 0;
       if (far * kept < 1e-4 && up < 1e-4) continue;
       for (let c = 0; c < 4; c++) Q[c] = stand.q[(a / 3) * 4 + c];
       reach(model, pose, stand, limb, hinge, p[a] + end.x * kept, p[a + 1] + up, p[a + 2] + end.z * kept, Q, 0, 1, 1);
@@ -166,7 +166,7 @@ export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<n
         const held = slides(dt);
         if (held) [toX, toZ] = [toX - M[0] * dt, toZ - M[1] * dt];
         // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
-        const w = 1 / (FALLS.takes * root);
+        const w = 1 / (DEATH_FALL.takes * root);
         const e = Math.exp(-w * dt);
         const [offX, offZ] = [x - toX, z - toZ];
         const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];

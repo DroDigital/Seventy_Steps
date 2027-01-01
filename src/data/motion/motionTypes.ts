@@ -452,6 +452,10 @@ export interface Motion {
   swells?: readonly MotionSwell[];
   habits?: readonly MotionHabit[];
   holds?: readonly MotionHold[];
+  /** What comes off it and falls (a mitten, a mask, a flute let go of): as far as a clip has one off the joint it was made on, it goes as the clip has it and lies on the floor there, whatever the limb it hung from does (render/models/life/fallen.ts). */
+  falls?: RegExp;
+  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). */
+  wields?: RegExp;
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;
@@ -471,6 +475,8 @@ export interface Motion {
   plunges?: RegExp;
   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
   strewn?: RegExp;
+  /** Small hands on the ground that hang on no arm of it, each by the bone all of it goes with: one that lies there stays there, and goes on in quick steps of its own (render/models/life/scuttle.ts). */
+  scuttles?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
   /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */

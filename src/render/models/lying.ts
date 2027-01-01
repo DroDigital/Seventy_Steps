@@ -112,8 +112,7 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const long = l.long[i] * scale;
   const [ux, uy, uz] = [V.x, V.y, V.z];
   const over = high - l.over[i] * scale;
-  const bends = bendable(own, dir, o);
-  [V.x, V.y, V.z] = [ux, uy, uz];
+  const bends = l.first[i] ? BENDS : bendable(l, i);
   l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o, bends) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
   if (l.kept[i] < 2) l.round[i] = 0;
   const drawn = !swings && !l.first[i]; // (after the one before it)
@@ -178,10 +177,14 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
 const BENDS = Math.cos(LIES.bends * DEG);
 const FOLDS = Math.cos(LIES.folds * DEG);
 
-/** The cosine of how far the joint at `o` may be bent: as far as any bends, or as it is curled of itself (`own`), if that is further. */
-function bendable(own: Turn, dir: Float32Array, o: number): number {
-  pointed(own, dir, o);
-  return Math.min(BENDS, V.x * dir[o] + V.y * dir[o + 1] + V.z * dir[o + 2]);
+/** The cosine of how far the joint of bone `i` may be bent: as far as any bends, or as it is of itself with no ground under either link (it curls, or is flung out through the air: `V`), if that is further. */
+function bendable(l: Lying, i: number): number {
+  const { x, y, z } = V;
+  const u = l.up[i] * 4;
+  pointed([l.free[u], l.free[u + 1], l.free[u + 2], l.free[u + 3]], l.dir, i * 3);
+  const own = V.x * x + V.y * y + V.z * z;
+  [V.x, V.y, V.z] = [x, y, z];
+  return Math.min(BENDS, own);
 }
 
 /** Brings `V` no further round than it bends at one joint (`bends`) from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
