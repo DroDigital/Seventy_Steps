@@ -49,6 +49,7 @@
   "deer": -2,
   "pigeon": -4,
   "magah": -2,
+  "penguin": -3,
   "fish": -2,
   "kangaroo": -2,
   "seal": -2,
@@ -9962,6 +9963,35 @@
      "seconds": 1,
      "date": "2027-01-01",
      "length": 0.87,
+     "loud": -15.0
+    }
+   ]
+  },
+  "penguin.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "fqiPgSK2e17aO3heFof8",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.63,
+     "loud": -15.0
+    },
+    {
+     "id": "TLjKdCOOPr7FfgOAp8Nj",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.61,
+     "loud": -15.0
+    },
+    {
+     "id": "bUTLRabspZ2KJHmDLksP",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.76,
      "loud": -15.0
     }
    ]

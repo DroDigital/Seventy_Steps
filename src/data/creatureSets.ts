@@ -628,6 +628,9 @@ export const CREATURE_SETS = {
   grazer: {
     go: { takes: 3, gain: 0.28 },
   },
+  penguin: {
+    call: { takes: 3, gain: 0.38 },
+  },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, CreatureSet>>>>;
 
 export type CreatureWithSets = keyof typeof CREATURE_SETS;

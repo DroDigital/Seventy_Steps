@@ -98,7 +98,7 @@ export function fits(x: number, z: number, region: string, g: HerdGround, spread
     if (!within(y - about, g.crest)) return null;
   }
   const road = roadsAbout(cx, cz).reduce((d, s) => Math.min(d, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
-  if (road < 1.5 || !within(road, g.road)) return null;
+  if (road < Math.min(1.5, g.road?.[0] ?? 1.5) || !within(road, g.road)) return null; // (none on a way itself but who asks for it)
   const clear = HERD_CLEAR;
   if (worldLayout().padsNear(x, z, clear.pad + spread).some((p) => padDistance(p, x, z) < clear.pad + spread * 0.5)) return null;
   const plan = regionPlan((here.region ?? here.coast)!);
