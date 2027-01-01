@@ -7,7 +7,7 @@
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
- * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (4.2), `up` metres over his feet (1.9), looking `down` degrees (7). `--frames` takes a row
+ * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (5.4), `up` metres over his feet (3.1), looking `down` degrees (14): as the game's own does. `--frames` takes a row
  * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--alone` lays the named forms of a realm side by side on bare ground, each of its
  * `--levels` and as many of its variants as `--many`. `--bright` adds to the sky's light: to see form by, never how it looks.
  */
@@ -47,7 +47,7 @@ if (args.includes('--alone')) {
   const [name, rest] = want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
   const [where, back, up, down, fov] = rest.split(':');
   const got = await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
-    at: where.split(',').map(Number), back: Number(back || 4.2), up: Number(up || 1.9), down: Number(down || 7), fov: Number(fov || 66), phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1),
+    at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66), phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1),
     bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200), near: num('--near', 2),
   });
   lap(want);

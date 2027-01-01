@@ -12,7 +12,7 @@ import { bearing, plus, rolled, stemLine, unit, v, type Make, type Sprout } from
 
 const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
-const [ROSE, DUSK, BLUSH] = [hex('#c98486'), hex('#8c5560'), hex('#e7bdb3')];
+const [ROSE, DUSK, BLUSH] = [hex('#c4908f'), hex('#86585f'), hex('#e3c4bb')];
 const [BLUE, NIGHT] = [hex('#7c9fd0'), hex('#3f5a92')];
 const [WOOD, BARK] = [hex('#6a5f59'), hex('#3a3433')];
 
@@ -133,8 +133,8 @@ function paint(b: Brush): void {
       else {
         const k = between(r, 0.82, 1.08);
         const turn = r() * 2;
-        p.blossom(c, 6, long, long * 0.19, turn, petal(HEART, WHITE, PALE, k));
-        p.disc(c, 2.8, () => HEART);
+        p.blossom(c, 6, long, long * 0.19, turn, petal(mixed(HEART, WHITE, 0.66), WHITE, PALE, k));
+        p.disc(c, 2, () => mixed(HEART, PALE, 0.4)); // (a fleck: they are many, and seen from afar a spire is white)
       }
     }
   }
@@ -239,8 +239,8 @@ function paint(b: Brush): void {
     for (const s of [-1, 1]) p.petal([64 + s * 20, 30], Math.PI + s * 0.3, 26, 19, () => lit(mixed(DEEP, MID, 0.45), s > 0 ? 1.05 : 0.88), 0, 0.4, 0.9);
     p.stroke(bow([62, 4], [66, 125], 0.02), half, (t, s) => {
       const vein = Math.abs(((Math.abs(s) * 0.55 + t * 1.25) * 6) % 1 - 0.5) < 0.09 || Math.abs(s) < 0.05;
-      const own = mixed(mixed(DEEP, MID, 0.35 + 0.5 * t), TIP, 0.25 * t + 0.35 * Math.abs(s) ** 3);
-      return lit(mixed(own, WOOD, t > 0.9 || (s < -0.7 && t > 0.3 && t < 0.46) ? 0.6 : 0), (vein ? 1.3 : 1) * (s > 0 ? 1.05 : 0.88));
+      const own = mixed(mixed(DEEP, MID, 0.25 + 0.55 * t), TIP, 0.16 * t + 0.14 * Math.abs(s) ** 3);
+      return lit(mixed(own, WOOD, t > 0.9 || (s < -0.7 && t > 0.3 && t < 0.46) ? 0.6 : 0), (vein ? 1.2 : 1) * (s > 0 ? 1.05 : 0.86));
     }, 1, { bites: [[103, 62, 7], [99, 74, 5]] });
   }
   { // pale caps, by threes
@@ -621,7 +621,7 @@ const treecrozier: Form = {
       const line = stemLine(turn, high, [0.66, 0.56, 0.36][ring]! * between(r, 0.88, 1.1), [1.5, 0.62, 0.3][ring]!, [7, 4, 3][level]!, top);
       const o: Make = { light: [0.5, 1.06], flex: 0.4, bough: [0, 0.2], phase: r(), flutter: 0.1 };
       const side = bearing(turn + Math.PI / 2);
-      if (level === 0) b.vee(rolled(line, 0.036, 1.2), () => 0.115, side, 'frond', 0.4, o);
+      if (level === 0) b.vee(rolled(line, 0.036, 1.2), () => 0.115, side, 'frond', ring ? 0.4 : 0.22, o);
       else if (level === 1) b.vee(line, () => 0.13, side, 'frond', 0.4, o);
       else b.strip(line, () => 0.17, side, 'frond', o);
     }
@@ -651,9 +651,9 @@ const arbour: Form = {
     for (let k = 0; k < n; k++) { // sprays over a dome: those of its crown stand up and out, those of its skirt hang
       const t = (k + 0.5) / n;
       const turn = k * 2.399;
-      const low = t ** 0.8;
-      const ring = Math.sin(low * 1.75) * 0.43;
-      const at = v(Math.sin(turn) * ring * 0.62, 0.9 - 0.52 * low - 0.12, Math.cos(turn) * ring * 0.62);
+      const low = t ** 0.72;
+      const ring = Math.sqrt(1 - (1 - low) ** 2) * 0.47; // (a dome, its crown broad)
+      const at = v(Math.sin(turn) * ring * 0.66, 0.8 - 0.5 * low * low, Math.cos(turn) * ring * 0.66);
       const up = Math.cos(low * 2.5);
       const line = [0, 0.5, 1].map((q) => plus(plus(at, bearing(turn), size * (0.55 + 0.45 * low) * 1.5 * q), UP, size * (up * 1.25 * q - 0.75 * low * q * q)));
       const yaw = turn + Math.PI / 2;
