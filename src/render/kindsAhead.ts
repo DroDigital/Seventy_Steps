@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { LOOT_GLINT } from '../data/foeLootTuning';
 import { FOG_THEMES } from '../data/fogThemes';
+import { REGIONS } from '../data/regions';
 import { DEPTH_ONLY, LAMP_CASTER, LANTERN_CASTER, SOLID } from './casterScene';
 import { materialOf, nearAhead } from './displaceField';
 import { createBloodPools } from './bloodPools';
@@ -19,6 +20,7 @@ import { FOLIAGE_CASTER, leafDepth } from './foliageShadow';
 import { buildFigure } from './figures';
 import { createFxSheets } from './fxSheets';
 import { footMesh } from './glassGround';
+import { landFaceOf } from './groundFaces';
 import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
@@ -125,7 +127,7 @@ const casts = (like: THREE.Mesh, ...layers: number[]): THREE.Mesh => {
 /** The kinds of surface of the world, and of what is thrown and spilt in it. */
 export function* kindsAhead(): Generator<Ask> {
   // The land: its plain ground (its coasts and its snows have a face each in the world's scene: render/worldScene.ts).
-  yield* before(new THREE.Mesh(landFace(), bare), groundMaterial('grass'), SEEN);
+  yield* before(new THREE.Mesh(landFace(), bare), groundMaterial(landFaceOf(REGIONS[0]!)), SEEN);
   // What stands on it (render/propMeshes.ts): each stuff that has a program of its own, on what is walked round, on what a wall is of, and on what moves.
   yield* before(shape(FACE), propMaterial('stone'), MIRRORED);
   yield* before(shape(FACE), propMaterial('trim'), MIRRORED); // (laid on it: the near field tells it so)

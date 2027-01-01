@@ -15,6 +15,7 @@ import { createFlecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
+import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createSwarms } from './swarms';
@@ -60,6 +61,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const view = createGlowGrowths(scene, lights, kind);
       return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
     }),
+    createLotos(scene, lights, flecks),
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
