@@ -602,14 +602,14 @@ const ferns: Form = {
       const line = stemLine(yaw, high, inner ? between(r, 0.42, 0.6) : between(r, 0.72, 0.98), 0.3, [6, 3, 2][level]!, v(0, -0.02, 0));
       const o: Make = { light: [0.34, 1.04], flex: 0.8, bough: [0, 0.1], phase: r(), flutter: 0.08 };
       const side = bearing(yaw + Math.PI / 2);
-      if (level === 0) b.vee(k % 2 ? rolled(line, 0.045) : line, () => 0.165, side, 'frond', 0.42, o);
+      if (level === 0) b.vee(k % 3 === 1 ? rolled(line, 0.04) : line, () => 0.165, side, 'frond', 0.42, o);
       else if (level === 1) b.vee(line, () => 0.2, side, 'frond', 0.42, o);
       else b.strip(line, () => 0.32, side, 'frond', o);
     }
     for (let k = 0; k < [3, 2, 1][level]!; k++) { // the young ones, still asleep
       const yaw = k * 2.1 + r();
       const high = between(r, 0.78, 1.08);
-      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.16 * t * t)), () => high * (level === 2 ? 0.3 : 0.21), bearing(yaw + 0.6), 'fiddle', { light: [0.5, 1.14], flex: 0.6, heart: [0, 0.05] });
+      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.16 * t * t)), () => high * (level === 2 ? 0.3 : 0.21), bearing(yaw + 0.6), 'fiddle', { light: [0.44, 0.96], flex: 0.6, heart: [0, 0.05] });
     }
   },
 };
