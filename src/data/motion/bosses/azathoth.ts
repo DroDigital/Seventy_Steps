@@ -86,10 +86,10 @@ const raying = (first: number, last: number, over: number, way: number, bucks: n
 ];
 
 /** The mouth in front, where a clip has its jaw so far down that the dome behind it comes through its throat: the jaw is kept up, and it gapes by its lip. */
-const clears = (from: number, to: number, hold: number): MotionAdd => {
+const clears = (from: number, to: number, hold: number, much = 1): MotionAdd => {
   const a = (MOUTHS[1] * Math.PI) / 180;
   const about = (by: number): Turn => [by * Math.cos(a), 0, -by * Math.sin(a)];
-  return { from, to, does: [{ bones: /^jaw_1$/, turn: about(-34), side: 'own', hold }, { bones: /^lip_1$/, turn: about(-10), side: 'own', hold }] };
+  return { from, to, does: [{ bones: /^jaw_1$/, turn: about(-34 * much), side: 'own', hold }, { bones: /^lip_1$/, turn: about(-10 * much), side: 'own', hold }] };
 };
 
 /** He rolls all the way round on himself: ahead, to his left, back, to his right. */
@@ -105,11 +105,11 @@ const rolls = (much: number, beats: number, side: number, more: More = {}): read
 
 /** A drum is struck at frame `at`, and he with it, over to `side`. */
 const struck = (at: number, side: number, much: number): readonly MotionAdd[] => [{ from: at - 3, to: at + 21, does: [
-  { bones: FLESH, turn: NONE, size: [-0.1 * much, 0.26 * much, -0.1 * much], side: 'own', to: 0.6, hold: 0.1, late: 0.04 },
-  { bones: FLESH, turn: NONE, size: [0.1 * much, -0.13 * much, 0.1 * much], side: 'own', from: 0.42, hold: 0.1, late: 0.04 },
+  { bones: FLESH, turn: NONE, size: [-0.07 * much, 0.16 * much, -0.07 * much], side: 'own', to: 0.6, hold: 0.1, late: 0.04 },
+  { bones: FLESH, turn: NONE, size: [0.07 * much, -0.1 * much, 0.07 * much], side: 'own', from: 0.42, hold: 0.1, late: 0.04 },
   ...lolls([-7 * much, 0, 10 * side * much], { to: 0.7, hold: 0.1 }),
   ...lolls([6 * much, 0, -3 * side * much], { from: 0.45, hold: 0.1 }),
-  ropes([-3 * much, 0, 2 * side * much], { to: 0.8, hold: 0.1, late: 0.03 }),
+  ropes([-2 * much, 0, 1.3 * side * much], { to: 0.8, hold: 0.1, late: 0.03 }),
 ] }];
 
 /** He is cut in a mouth: it shuts upon what cut it, as on anything that comes into it, and chews. The two beside it open. */
@@ -150,7 +150,7 @@ export const MOTION: Motion = {
     // The thirteen turn about him, and he rolls round with them.
     dance: [{ from: 0, to: 97, does: rolls(13, 1, 1) }],
     // Each beat of the drums goes into him: he is thrown up at it, narrow, over to the one side and at the next to the other, and comes down flat.
-    drumbeat: [22, 44, 66].flatMap((at, k) => struck(at, k % 2 ? -1 : 1, 1)),
+    drumbeat: [...struck(22, 1, 1.6), ...struck(44, 1, 1.2), ...struck(66, -1, 1.6)], // (that in the middle is hardly seen: it is the one the blow goes off at)
     seethe: [
       { from: 0, to: 40, does: [...lolls([-7, 0, 8], { hold: 0.35 }), slops(0.05, 4, { from: 0.4 })] },
       { from: 40, to: 85, does: [slops(0.13, 2.5), ...lolls([9, 0, -11], { hold: 0.1 })] },
@@ -197,11 +197,13 @@ export const MOTION: Motion = {
     ],
     // "He is heard to turn over", in the dark; and each of the three drums drives him nearer.
     phase: [
+      clears(86, 116, 0.2, 0.55),
       { from: 0, to: 74, does: [...lolls([4, 14, 22], { hold: 0.4 }), ropes([0, 0, 3], { hold: 0.35 })] },
       { from: 58, to: 150, does: [...lolls([6, -14, -20], { to: 0.8, hold: 0.25 }), ...lolls([9, 0, 0], { beats: 3, to: 0.6 }), slops(0.12, 3, { to: 0.75 }), ropes([0, 0, -4], { to: 0.8, hold: 0.2 })] },
     ],
     // Every mouth of him opens and nothing comes: he strains after it from side to side, and then he is wrung open from the middle.
     'phase@2': [
+      clears(18, 72, 0.1, 0.5),
       { from: 14, to: 78, does: [...lolls([10, 0, 0], { hold: 0.4 }), ...lolls([0, 0, 9], { beats: 2 })] },
       { from: 66, to: 178, does: [...lolls([0, 22, 0], { hold: 0.35, to: 0.85 }), { bones: REARED, turn: [0, 0, -5], side: 'pair', hold: 0.4, to: 0.9, late: 0.015 }, slops(0.05, 9, { from: 0.35, to: 0.8 }), whirls(0.25, { from: 0.2, to: 0.85 })] },
     ],
@@ -219,29 +221,32 @@ export const MOTION: Motion = {
   hurt: { // he has no front and no sense: the blow goes into the boiling, and a ring of it goes out through the lobes; what he makes of it is made in his sleep
     guard: 0, pain: 0, give: 2, draws: 1.5, slow: 0.62,
     knock: { far: 0.012, hz: 0.9, damp: 0.4, tilt: 5 },
-    dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.05, girth: 0.16, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
+    dent: { bones: /^(core|crown|lobe\d+|rim\d+|knob\d+|dome_\d)$/, push: 0.08, girth: 0.24, ball: 0.55, reach: 0.24, speed: 5, hz: 2.4, damp: 0.12 },
     shy: [{ bones: REARED, deg: 12, reach: 0.4 }, { bones: /^rope[0-6]_\d$/, deg: 9, reach: 0.4 }, { bones: /^mouth_\d$/, deg: 10, reach: 0.4, after: 'place' }],
     own: [
       // "Gnaws hungrily": something touched him at the edge, and in his sleep he feels for it with every mouth he has, as a suckling does,
       // the near ones turned to the place (`shy`). That lap of him is drawn in, and all that is heaped on him pours down over it.
       { at: /^rim$/, over: 1, does: [
-        { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', to: 0.7, hold: 0.35 },
+        { bones: LOW, turn: NONE, size: [0.14, -0.4, 0.14], side: 'struck', to: 0.24, hold: 0.45 },
+        { bones: /^rim\d+$/, turn: NONE, size: [-0.3, 0.35, -0.3], side: 'struck', from: 0.1, to: 0.75, hold: 0.35 },
         { bones: /^lobe\d+$/, turn: NONE, size: [0.26, -0.16, 0.26], side: 'struck', from: 0.06, hold: 0.35 },
         ...MOUTHS.flatMap((_, k) => [...gapes(k, 24, { from: 0.03 * (k % 3), to: 0.94, hold: 0.45 }), ...gapes(k, 12, { from: 0.2, to: 0.9, beats: 3 })]),
         ...lolls([15, 0, 0], { toward: true, hold: 0.35 }),
       ] },
-      { at: /^root$/, over: 0.95, does: [ // the lobes of that side are heaved up and boil over
-        { bones: /^lobe\d+$/, turn: NONE, size: [0.3, 0.45, 0.3], side: 'struck', to: 0.75, hold: 0.25 },
+      { at: /^root$/, over: 0.95, does: [ // the lobes of that side go in under the blow, and are heaved up and boil over
+        { bones: LOW, turn: NONE, size: [-0.16, -0.34, -0.16], side: 'struck', to: 0.24, hold: 0.45 },
+        { bones: /^lobe\d+$/, turn: NONE, size: [0.3, 0.45, 0.3], side: 'struck', from: 0.1, to: 0.8, hold: 0.25 },
         { bones: LOW, turn: NONE, size: [0.12, -0.16, 0.12], beats: 2, side: 'own', from: 0.12 },
         ...lolls([-11, 0, 0], { toward: true, to: 0.8, hold: 0.25 }),
       ] },
       { at: /^crown$/, over: 1.05, does: [ // it is knocked over as a sleeper's head is, hangs, and lolls back past where it was
-        ...lolls([-19, 0, 0], { along: true, to: 0.5, hold: 0.3 }),
+        ...lolls([-19, 0, 0], { along: true, to: 0.5, hold: 0.45 }),
         ...lolls([8, 5, 9], { from: 0.38, hold: 0.2 }),
         ropes([-3, 0, 0], { along: true, to: 0.6, late: 0.02 }),
       ] },
-      { at: /^domes$/, over: 1.1, does: [ // it breaks, there is nothing in it, and it rises again; and what was in it goes over into the others
-        { bones: /^dome_\d$/, turn: NONE, size: [-0.6, -0.75, -0.6], to: 0.9, hold: 0.25 },
+      { at: /^domes$/, over: 1.1, does: [ // it breaks at once, there is nothing in it, and it is long in rising again; and what was in it goes over into the others
+        { bones: /^dome_\d$/, turn: NONE, size: [-0.6, -0.75, -0.6], to: 0.4, hold: 0.5 },
+        { bones: /^dome_\d$/, turn: NONE, size: [-0.6, -0.75, -0.6], from: 0.2, hold: 0.15 },
         { bones: /^dome_\d$/, turn: NONE, size: [0.3, 0.3, 0.3], side: 'far', from: 0.1, hold: 0.25 },
         ...lolls([8, 0, 0], { toward: true, to: 0.8, hold: 0.25 }),
       ] },

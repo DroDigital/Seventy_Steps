@@ -1,0 +1,13 @@
+# simon_orne: notes (04:16)
+- file equals the sketch (6645db19); nothing was taken over but the earlier helper's scratch: film/simon_orne/reach.mjs (solves arm turns for a palm target; tip= for the sword's point).
+- Seen (r0_*.png): stands as a statue; running, his left arm flails (33 % of his height); arrive 14-90 and 118-156, phase 54-95, speak, circle 30-65, summon 41-73, thrust 37-62, riposte_3 31-53, throws' recoveries held dead; death 62-79 the sword swings off the ground across his knees.
+- Plan: left hand ON HIS HIP as he waits (duellist at rest; not Curwen's waistcoat); rear hand held up behind him in haste and in phase 1 (in earnest); habits: point draws a small figure on the ground; looks at the back of his own hand for an age that is not there; glance aside under the brim; eases sword shoulder. NO hand to the satchel as a habit (it is the start of five casts). Arrival: the salute with the sword. Speech: the point tells the words. Death: the years he put off come on him. Wounds: satchel (only thing he looks down for), shin = slips the leg with the arm out, thigh = sword as a stick.
+- 04:23 v1 of the whole file written (stance edgewise + akimbo, run rear hand, salute, adds, 13 wounds, habits). Next: film r1_*, judge.
+- r1 judged: stance, run (rear hand up), salute, salts at the lips, stagger all much better. To mend: habit "looks at his hand" (bring palm down, further out), @1 guard habit (arm too straight), death 62-79 (sword swings across; lead the point to the floor), then blows and wounds.
+- rig swing must be >= .5 for the free hand to go to wounds (HANDS.free); carriage arms halved for it. Solved arm poses with film/simon_orne/reach.mjs (t: base turns add up).
+- 04:31 round 3 done: guard habit in phase 1 good; hips = folded, sword level; satchel = hand over the flap; death sword stays planted. Next: thrust recovery, head close, light/back/in-blow wounds, tests.
+- 04:33 head/chest wounds mended (round 4); running tests, then finals + reports/simon_orne.md
+- final films written, 04:37
+- round 7: hands flinch first, hips arm turns set 'along'; checking blade against coat in hips:back and handR
+- round 8: hips half along/half always; handR flung out first. blade clear of coat. side check of all, then tests + report
+- report written; only the handback is left
