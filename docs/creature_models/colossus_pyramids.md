@@ -6,7 +6,7 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §38). A n
 - **`colossus_pyramids`**: **`14.000 m` tall (`13.68 m` built, lowest point `0.2 cm`), `4.200 m` in radius** (`assembly: { body: 'lathe',
   palette: 'sand', scale: 14, tentacles: 5, eyes: 10 }`; `k = 7.368`, `sqrt(k) = 2.714`), `hp 3950`, `poise 600`, `damage 54`, `speed 2.4`,
   `sanityAura 4`, `sanityDamage 10`, `5000` echoes, `insightOnSight: 2`, `gore: S('dark')`, `sounds: s('rumble', 'troll', 'dragon', 'dieBig',
-  0.5, 0.6)`, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `MODEL_EYES.colossus_pyramids = null` (strictly unlit dark eyes, ZERO glow/halo),
+  0.5, 0.6)`, `bossStanding.ts:33`: `[17, 16, 5, 41]`, `EYE_LIGHTS.colossus_pyramids = null` (strictly unlit dark eyes, ZERO glow/halo),
   `MODEL_TONE_SHARE.colossus_pyramids = 0.25`. Arrival (`cutscenesBoss.ts:181`): *"It is the hands you see first."* / *"The mummies are only its
   servants."* Fall (`cutscenesFall.ts:167`, `bossDeathsWaking.ts:125`): crumbles back into cascading desert sand beneath the Sphinx.
 - **Built asset (`public/creatures/models/colossus_pyramids.s7m`)**: `3,181,410` bytes, `[14600, 7200, 3400]` tris, `65` bones `<= 256`
@@ -46,7 +46,7 @@ Wikisource; exact URLs in docs/CREATURE_REVIEWS.md, "Quotations and sources (Pha
 |---|---|---|---|
 | its true form (question 7) | a colossal Sphinx-beast in the abyss whose **mere forepaw** is a hippopotamus-sized row of 5 shaggy heads sprouting rigid tentacles, *"which licks its colossal chops"* | "huge tan-brown, dark-veined, gourd-shaped giant with a ring of white eyes on its face and tentacle arms" (`lathe`, `sand`, `scale: 14`) | **recommended (question 7)**: **the full 14 m subterranean Sphinx-Colossus**—crouching weathered ochre-sandstone and shaggy yellowish-haired primeval beast (`colossus_jaws` uses its massive archaic beast jaws!), with **two colossal forepaws each built as Lovecraft's exact five-headed hippopotamus-sized claw-hands** (small, medium, largest, largest, medium-small shaggy heads darting rigid seizing tentacles). *Alternative*: the **five-headed forepaw alone** rising 14 m out of the abyss sand |
 | the five finger-heads | 5 shaggy heads in a graduated row (very small, good-sized, two largest, medium-small), zero neck, rigid seizing tentacles | tentacle arms and ring of white eyes | faithfully built on BOTH forepaws in graduated anatomical digit order (`1..5`: pinky → thumb), each finger-head shaggy yellow-tan with jaws/slit orifices darting articulated rigid seizing tentacles (`colossus_grasp`, `colossus_paw`, `colossus_hammer`, 5-spoke `colossus_dunes`) |
-| its eyes & glow | archaic subterranean horror *"in the unsuspected abyss"* | *"ring of white eyes"* (`eyes: 10`) | deep-set weathered archaic beast eyes catching lantern light (optional faint dull dust-amber catchlight at `0.15` max or **zero glow** `MODEL_EYES.colossus_pyramids = null`); strictly NO white halo ring |
+| its eyes & glow | archaic subterranean horror *"in the unsuspected abyss"* | *"ring of white eyes"* (`eyes: 10`) | deep-set weathered archaic beast eyes catching lantern light (optional faint dull dust-amber catchlight at `0.15` max or **zero glow** `EYE_LIGHTS.colossus_pyramids = null`); strictly NO white halo ring |
 | its fall & sound | deep abyssal rumbling; entombed beneath Sphinx sand | `rumble`, `dieBig`; crumbles to sand (`bossDeathsWaking.ts:125`) | heavy seismic crouch/rumble gaits, slamming both 5-headed forepaws (`colossus_paw`/`colossus_hammer`), crumbling collapse (`death`) |
 
 ## Sheet
@@ -118,7 +118,7 @@ geometry.
 One 1024 px page. Ancient weathered desert ochre sandstone (`0.22..0.34` luma), crusted dunes in crevices, matted filthy yellowish-brown
 coarse beast-hair covering shoulders, Sphinx-mane, and all ten graduated finger-heads (`palette: 'sand'`, `MEAN_LUMA ~0.27`), dark
 asphalt-charcoal cracks between weathered stone plates and gums, dull weathered ivory teeth, and **strictly unlit archaic beast eyes** (zero
-neon ring, `MODEL_EYES.colossus_pyramids = null`).
+neon ring, `EYE_LIGHTS.colossus_pyramids = null`).
 
 ## Tripo
 
