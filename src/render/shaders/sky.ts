@@ -3,8 +3,7 @@
  * Round 32: the realm's own colours (data/looks.ts): its horizon, which the land's far edge melts
  * into, rising to its zenith, a moonlit glow along the horizon, strongest on the moon's side (so far
  * roofs, trees and hills stand against it as silhouettes), stars that twinkle, slow cloud, and the
- * moon itself with its maria and halo. Round 34: the Milky Way, a band of star-dust across it; over
- * the cold realms the aurora, curtains of pale light low in the north; and now and then a falling
+ * moon itself with its maria and halo. Round 34: the Milky Way, the aurora over the cold realms, and now and then a falling
  * star. The post pass grades and dithers it like everything else. Round 73: the Outer Dark's dimensions hang their own things in it (skyCosmos.ts).
  * Round 80: it answers the weather and the hours (render/atm/sky.ts): a cloud ceiling that closes in rain and storm (`uOver`) and a bank over the moon on a clear night (`uVeil`) with the thin cloud's ring,
  * a cloud belly lit by the lightning in its structure; an afterglow, a false dawn and stars that wheel (`uHour`, `uTurn`); heat lightning on a far horizon (`uHeat`); the moon swollen and soured by a failing mind,
@@ -14,7 +13,7 @@
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
  * 2026-12-31 (asked: "review every regions overall sky design in depth and improve or change it dramatically in every way"; docs/SKIES.md): each realm's sky has a form of its own
  * (data/skies.ts, render/skyForms.ts): the moon with its face and its age and what ice makes of its light (skyMoon.ts), the Milky Way as it is (skyGalaxy.ts), cloud by its kinds
- * (skyDecks.ts, skyHeaps.ts), the aurora in curtains (skyCurtains.ts), and the skies that are no earth's (skyWorlds.ts, skyCosmos.ts). The true stars are points drawn
+ * (skyDecks.ts, skyHeaps.ts), the aurora's rays (skyCurtains.ts), and the skies that are no earth's (skyWorlds.ts, skyCosmos.ts). The true stars are points drawn
  * over this (render/starField.ts); what is here of stars is the dust between them, and those a failing mind sees.
  */
 

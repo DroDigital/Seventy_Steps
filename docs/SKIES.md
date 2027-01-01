@@ -59,6 +59,27 @@ The Stairs of Slumber stay dark, as asked.
 - `src/render/starField.ts`: the true stars, points drawn over the dome before the far land. Each asks, once, how much cloud lies before it: the same functions the dome is drawn with.
 - `src/render/shaders/sky.ts` lays them in order; the forms are in `skyMoon.ts`, `skyGalaxy.ts`, `skyDecks.ts` (cloud by its kinds), `skyHeaps.ts` (cumulus, the galleys), `skyCurtains.ts` (the aurora's rays, the beams), `skyWorlds.ts` (the globe, the sky through the gate, K'n-yan's roof, the miasma and its clear pane) and `skyCosmos.ts` (the Outer Dark's).
 - The old march through cloud is asked only when the weather closes the sky or a bank crosses the moon.
+- The aurora's numbers are three: `bands` (where each band stands, how long it is, how high its feet are), `rays` (how broad, how tall, how quick) and three colours. A shaft every 0.15 radian or so, each with a width, a height, a foot and a brightness of its own, and three to eight fine rays in it.
+- What the stars, the galaxy and the nebulae give goes out under a storm's ceiling even where the ceiling is thin; what stands near (the gate, the crystals, the wood) stays.
+
+### What it costs
+The dome and its stars alone, 640 x 360, drawn in software on a busy machine (1 January 2027; the old game and the new turn about, the least of six, milliseconds; north, east, overhead):
+
+| Realm | before | now | | Realm | before | now |
+|---|---|---|---|---|---|---|
+| Miskatonic | 172, 201, 272 | 61, 104, 127 | | R'lyeh | 410, 291, 445 | 185, 144, 300 |
+| Arkham | 284, 246, 235 | 157, 124, 148 | | Yuggoth | 39, 41, 31 | 127, 117, 101 |
+| Innsmouth | 221, 287, 387 | 105, 84, 104 | | The Shore Beyond | 39, 42, 32 | 139, 141, 195 |
+| Vermont | 200, 181, 250 | 97, 68, 102 | | The Cloud Summit | 51, 54, 80 | 251, 203, 364 |
+| The Mountains | 118, 127, 168 | 100, 105, 192 | | The Dreamlands | 172, 182, 345 | 164, 166, 277 |
+
+The skies of the towns and of R'lyeh cost about half of what they did, for the march through cloud is asked only in bad weather; the Mountains' and the Dreamlands' cost the same. Three that were nearly empty cost three to six times what they did; the dearest of them, the Cloud Summit overhead, is still under what R'lyeh's old sky was. On a real graphics card it has not been measured.
+
+### What fell short
+- The fifth is not held everywhere. K'n-yan is a quarter to two fifths brighter than it was: a roof that seethes with light cannot be as dark as the smear it replaces. Providence's west is a quarter brighter: that is the sunset. The Shore Beyond is brighter overhead and to the north by the gate's light; it had been nearly nothing.
+- R'lyeh to the east is still mostly fog. The true moon crosses the lower part of the clear pane late in the night, and will then stand before the face.
+- Pnakotus to the east has little but stars and haze: the tale gives it no more, and the heart of the galaxy comes round into the west and overhead as the night goes.
+- The Dreamlands' galleys are a dozen pixels long: in a still picture one has to know that they are ships.
 
 ## Part II. The wonders
 
@@ -83,4 +104,4 @@ Laws: they are looked at, never fought; they read the game and write none of it;
 | **The Outer Dark** | Their skies are their wonder |
 
 ## How it is checked
-Before and after from the same views, at the gloaming, the deep and the false dawn, in rain, and with a mind at 40 and at 5; frames in a row for what moves; the mean brightness of each view; what a frame costs (`?bench`); `tests/skies.test.ts`; `npm run check`.
+Before and after from the same views, at the gloaming, the deep and the false dawn, in rain, and with a mind at 40 and at 5; frames in a row for what moves; the mean brightness of each view; what a frame costs (`?bench`); `tests/skies.test.ts` (every realm has a form and no two the same, no anomaly's hue where a colour is strong, the numbers in their bounds, the stars in their places); `tests/skiesWebGL.test.ts` (every sky drawn in software: no broken pixel, a storm's ceiling over every form, the bank before the moon); `npm run check`.
