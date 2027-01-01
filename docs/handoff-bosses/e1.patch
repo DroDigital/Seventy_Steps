@@ -668,7 +668,7 @@ index 3726aaf99..e75689837 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..da6f579c2 100644
+index 7d31a77c9..97c32ae04 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,9 +45,12 @@ export const FEET = {
@@ -684,15 +684,6 @@ index 7d31a77c9..da6f579c2 100644
    sets: { at: 0.28, late: 0.5, crossed: 0.02 }, // where in its swing a foot is best taken up as it sets off, how much that weighs against a standing foot left behind, and against stepping across itself
    twist: 50 * DEG, // the most a foot is left turned from where its leg would have it, before it is taken up
    rest: 0.1, // seconds it stands before it sets its feet right
-@@ -80,7 +83,7 @@ export const FEET = {
-   touches: 0.06, // of the leg: lower than this over the ground, a foot nothing held comes down where it is as it is held again...
-   bears: 0.09, // ...and stands there for so many seconds at the least
-   grown: [0.5, 0.85] as const, // of its own length: a leg its clip draws in shorter than this is none to stand on
--  strain: 0.012, // of the leg: further out of its reach than this a foot is picked up before its loop would, or, that long before, takes a step of its own
-+  strain: 0.006, // of the leg: further out of its reach than this a foot is picked up before its loop would, or, that long before, takes a step of its own
-   reach: [0.975, 0.95] as const, // of the thigh and the shin together: how near straight a leg may be as its foot comes down, and as it is taken up
-   sinks: 0.02, // of the leg: how much lower the hips may be brought for that
-   shortest: 0.12, // of the leg: the least its foot is let go either way from the middle of its line, and the least a step of its own is worth in a walk
 @@ -104,6 +107,7 @@ export const LEANS = {
    high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
    raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
@@ -1458,7 +1449,7 @@ index 9ad8196da..200479187 100644
    const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
    if (!poses || amount <= 0) return 0;
 diff --git a/src/render/models/life/creep.ts b/src/render/models/life/creep.ts
-index 81434e95a..49e7c9c45 100644
+index 81434e95a..0a0741fb3 100644
 --- a/src/render/models/life/creep.ts
 +++ b/src/render/models/life/creep.ts
 @@ -93,6 +93,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
@@ -1497,7 +1488,7 @@ index 81434e95a..49e7c9c45 100644
          up++;
        }
  
-+      const late = clamp(Math.max(...need), 1, CREEP.hurries); // through how much of its stand the one furthest behind is: it can only go when another has come down
++      const late = 1 + (clamp(Math.max(...need), 1, CREEP.hurries) - 1) * smooth(way.speed / (0.5 * radius)); // through how much of its stand the one furthest behind a body that goes is: it can only go when another has come down
 +
        // where each is
        for (let i = 0; i < n; i++) {
@@ -6167,6 +6158,28 @@ index 000000000..ba141959c
 +    const off = Math.max(...now.slice(24).flatMap((t, k) => hands.map((b) => apart(l.model, t, made[24 + k]!, b))));
 +    expect(off, 'of its height from where the clip has them').toBeLessThan(0.1); // (0.23 as they were held)
 +  });
++});
+diff --git a/tests/tmpBelly.test.ts b/tests/tmpBelly.test.ts
+new file mode 100644
+index 000000000..e2371e7d6
+--- /dev/null
++++ b/tests/tmpBelly.test.ts
+@@ -0,0 +1,16 @@
++import { writeFileSync } from 'node:fs';
++import { it } from 'vitest';
++import { deeds } from './lifeDeeds';
++import { living } from './lifeRig';
++it('x', () => {
++  const l = living('ghatanothoa');
++  const all: string[] = [];
++  const B = (n: string) => l.model.bones.findIndex((b) => b.name === n);
++  const H = l.model.height;
++  for (const [name, ticks] of deeds(l, 'ghatanothoa')) if (name === 'struck as it goes') ticks.forEach((t, k) => {
++    const [x, z, yaw] = t.place; const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
++    const at = (n: string) => { const b = B(n) * 3; return `${((t.p[b]! * c + t.p[b + 2]! * s + x) / H).toFixed(3)},${(t.p[b + 1]! / H).toFixed(3)},${((t.p[b + 2]! * c - t.p[b]! * s + z) / H).toFixed(3)}`; };
++    all.push(`${k} body ${at('body')} mass2 ${at('mass2')} R6_0 ${at('skirtR6_0')} _2 ${at('skirtR6_2')} _4 ${at('skirtR6_4')} _6 ${at('skirtR6_6')}`);
++  });
++  writeFileSync(process.env.OUT!, all.slice(44, 90).filter((_, k) => k % 3 === 0).join('\n'));
 +});
 diff --git a/tools/creatures/creatures/brown_jenkin.py b/tools/creatures/creatures/brown_jenkin.py
 index 7905baa47..e32529d03 100644
