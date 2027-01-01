@@ -143,7 +143,7 @@ export const MOTION: Motion = {
     ],
     shub_hoof: [
       { from: 4, to: 68, does: [...leans(-5, 5, 6, { hold: 0.4 }), streams(0, 0, 4, { from: 0.1 }), ...bleats(2, 24, { from: 0.15, to: 0.85 }, 5), { bones: /^(belly|womb)$/, turn: [0, 0, 8], side: 'own', hold: 0.4, from: 0.1 }] }, // the weight of her goes off the one leg, and the heap of her after it
-      { from: 92, to: 126, does: [...boils(0.16, { to: 0.9 }), { bones: /^lobe/, turn: [6, 0, 0], side: 'own', beats: 2 }, ...splays(8, { beats: 1.5 }), ...bleats(1, 22, { from: 0.15 }, 4)] }, // and the stamp goes up through her
+      { from: 92, to: 126, does: [...boils(0.12, { to: 0.9 }), { bones: /^lobe/, turn: [6, 0, 0], side: 'own', beats: 2 }, ...splays(8, { beats: 1.5 }), ...bleats(1, 22, { from: 0.15 }, 4)] }, // and the stamp goes up through her
     ],
     shub_bleat: [
       { from: 0, to: 16, does: [...boils(0.18)] },
@@ -217,7 +217,7 @@ export const MOTION: Motion = {
     shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
     light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
     own: [
-      { at: /^cloud$/, over: 1, does: [...leans(-5, 0, 0, { toward: true, to: 0.7, hold: 0.45 }), ...boils(0.28, { from: 0.14 })] }, // it gives, and from under the place the whole of her boils up
+      { at: /^cloud$/, over: 1, does: [...leans(-5, 0, 0, { toward: true, to: 0.7, hold: 0.45 }), ...boils(0.25, { from: 0.14 })] }, // it gives, and from under the place the whole of her boils up
       { at: /^vapour$/, over: 1, does: [ // there was nothing there: it shuts again behind the blade
         { bones: /^bank\d[a-d]$/, turn: [0, 24, 0], hold: 0.4 },
         { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [-0.32, -0.16, -0.32], side: 'own', to: 0.45, hold: 0.3 },
@@ -254,7 +254,7 @@ export const MOTION: Motion = {
         { bones: /^low$/, turn: [-4, 0, 0], move: [0, 0.025, -0.02], side: 'own', toward: true, hold: 0.3, to: 0.55 },
         { bones: /^top$/, turn: [-9, 0, 0], side: 'own', toward: true, to: 0.6 },
         { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.025, 0], side: 'own', from: 0.5, hold: 0.1 },
-        ...boils(0.16, { from: 0.4 }),
+        ...boils(0.11, { from: 0.4 }),
         ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),
       ] },
     ],

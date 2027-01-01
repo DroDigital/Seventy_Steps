@@ -407,7 +407,7 @@ index 2fb9f20b5..f9f084b32 100644
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b135..d9e7bb183 100644
+index f2bf0b135..749a721fa 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -470,7 +470,7 @@ index f2bf0b135..d9e7bb183 100644
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
 -  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 +  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second...
-+  gives: 0.1, // the sine of how far under its level one may be bent for that, in the moment it comes down
++  gives: 0.01, // of the height: how far under the ground the end of one may come for that, in the moment it is thrown down
 +  sweeps: 7, // ...but none is swept round over it faster than this, radians a second, more than it moves of itself
 +  hauls: 8, // how quickly one that comes up out of the ground is drawn out of it, a second, of a limb a metre long (a longer one takes its time)
 +} as const;
@@ -970,10 +970,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..1d7fd0629
+index 000000000..b88525fc7
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,199 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1040,11 +1040,13 @@ index 000000000..1d7fd0629
 +  forget(): void;
 +}
 +
-+/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). `off`: by bone, how far what has come off it has (fallen.ts): that lies by itself. */
-+export function createDeathFall(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, off: Float32Array | null, root: number): DeathFall {
++/** `swings`: the bones of `model` that swing by themselves, or are a thing in its hand, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). `off`: by bone, how far what has come off it has (fallen.ts): that lies by itself. */
++export function createDeathFall(model: CreatureModel, rig: Rig, swings: ReadonlySet<number>, whole: boolean, off: Float32Array | null, root: number): DeathFall {
 +  const { height, bones } = model;
++  const staffs = rig.legs.filter(({ bones: l }) => rig.arms.some(({ hand }) => l.slice(0, -1).includes(hand))); // (a staff it leans on: both its hands may be on that)
++  const loose = new Set([...swings, ...staffs.flatMap(({ bones: l }) => [l[l.length - 1], ...underneath(model, l[l.length - 1])])]);
 +  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
-+  const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
++  const limbs = rig.legs.filter((l) => l.bones.length > 2 && !staffs.includes(l)).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
 +  const theirs = new Set(limbs.flatMap(({ limb }) => [...limb.bones]));
 +  for (const { upper, fore, hand } of rig.arms) {
 +    if (upper < 0 || fore < 0 || hand < 0 || theirs.has(hand)) continue;
@@ -1706,7 +1708,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..560cbf745 100644
+index 7c60fc975..7116d6f0f 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1768,15 +1770,16 @@ index 7c60fc975..560cbf745 100644
  const IDLE: Went = { left: 0, ahead: 0, yaw: 0 };
  const WALKS = new Set(['walk', 'run']); // the loops that carry it over the ground
  
-@@ -162,6 +172,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -162,6 +172,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const tall = rig.legs.length ? Math.max(...rig.legs.map((l) => l.length)) : 0; // how long its legs are
    const sheets = new Set(model.drapes.flatMap((d) => d.columns.flat()));
    const hangs = new Set([...model.chains.flatMap((c) => [...c.bones]), ...sheets]); // (what hangs loose has its own way of following: modelPose.ts, modelDrape.ts)
-+  const drags = model.bones.flatMap(({ name }, i) => ([motion.lies, motion.trails?.bones, motion.limp?.of].some((which) => which?.test(name)) ? [i] : [])); // (and what the ground has the end of is laid on it last: lying.ts, dragged.ts)
++  const named = (...which: readonly (RegExp | undefined)[]): number[] => model.bones.flatMap(({ name }, i) => (which.some((w) => w?.test(name)) ? [i] : []));
++  const drags = named(motion.lies, motion.trails?.bones, motion.limp?.of); // (and what the ground has the end of is laid on it last: lying.ts, dragged.ts)
    const softs = softsOf(model, motion.soft ?? [], root, hangs);
    const springs = new Set([softs, ...(motion.later ?? []).flatMap(({ soft }) => (soft ? [softsOf(model, soft, root, hangs)] : []))].flatMap(({ list }) => list.map(({ bone }) => bone))); // (all that ever swings on a spring)
    const surge = motion.surges ? surgeOf(model, idle, motion.surges) : null;
-@@ -202,12 +213,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -202,12 +214,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const scale = size / model.height;
    const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
    const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
@@ -1790,7 +1793,7 @@ index 7c60fc975..560cbf745 100644
 +  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
++  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...named(motion.wields, motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
 +  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -1798,7 +1801,7 @@ index 7c60fc975..560cbf745 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -376,6 +396,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -376,6 +397,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
        setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
        solveStand(model, pose, clipStand);
@@ -1807,7 +1810,7 @@ index 7c60fc975..560cbf745 100644
        if (fresh) {
          [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +498,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -476,7 +499,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1816,7 +1819,7 @@ index 7c60fc975..560cbf745 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +511,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +512,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
@@ -1834,7 +1837,7 @@ index 7c60fc975..560cbf745 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +541,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +542,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -1843,7 +1846,7 @@ index 7c60fc975..560cbf745 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +563,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +564,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -1852,7 +1855,7 @@ index 7c60fc975..560cbf745 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,7 +576,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,7 +577,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -1862,7 +1865,7 @@ index 7c60fc975..560cbf745 100644
        legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
-@@ -566,11 +592,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +593,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
@@ -2625,10 +2628,17 @@ index 000000000..0f5006d23
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..dc659b4bf 100644
+index e5e0b46b9..a2004595a 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -17,15 +17,37 @@ export interface Lying {
+@@ -11,21 +11,44 @@ import type { CreatureModel } from './modelFormat';
+ const DEG = Math.PI / 180;
+ 
+ export interface Lying {
++  tall: number; // how high its body is, metres
+   on: Uint8Array; // which bones are of such a limb...
+   first: Uint8Array; // ...and which is the first of its limb
+   dir: Float32Array; // which way each one's link goes on from its joint at rest, a unit vector
    long: Float32Array; // how long that link is, metres
    over: Float32Array; // how high over the ground its far end lies on it
    up: Int16Array; // what bears it
@@ -2669,7 +2679,7 @@ index e5e0b46b9..dc659b4bf 100644
  
  /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
  export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -55,19 +77,25 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -55,19 +78,25 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
        if (Math.hypot(...way) < LIES.least * height && up >= 0) way = from.map((v, c) => 0.8 * (v - bones[up].at[c]));
        long[i] = Math.hypot(...way);
        way.forEach((v, c) => (dir[i * 3 + c] = v / (long[i] || 1)));
@@ -2684,7 +2694,7 @@ index e5e0b46b9..dc659b4bf 100644
 +    for (let i = 0; i < n; i++) if (on[i] && !first[i]) root[i] = root[up[i]];
 +    const reach = long.slice();
 +    for (let i = n - 1; i >= 0; i--) if (next[i] >= 0) reach[i] += reach[next[i]];
-+    had.set(lies.source, (set = { on, first, dir, long, over, up, root, reach }));
++    had.set(lies.source, (set = { tall: height, on, first, dir, long, over, up, root, reach }));
    }
 -  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
 +  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4), sunk: new Float32Array(n), under: new Uint8Array(n) };
@@ -2699,7 +2709,7 @@ index e5e0b46b9..dc659b4bf 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -93,17 +121,29 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +122,29 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
@@ -2716,7 +2726,7 @@ index e5e0b46b9..dc659b4bf 100644
 +  const level = -straight(over, long);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, level, dt, swings);
 +  // (each of them swept round at its own pace, the one would be folded back flat upon the other; and under one that comes down steeply there is the ground)
-+  if (drawn && unfold(borne, dir, o, Math.min(bends, FOLDS))) raised(level);
++  if (drawn && unfold(borne, dir, o, Math.min(bends, FOLDS))) raised(-straight(over + LIES.gives * l.tall * scale, long));
 +  if (sunk) astray(ux, uy, uz, sunk);
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
@@ -2734,7 +2744,7 @@ index e5e0b46b9..dc659b4bf 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +151,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +152,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -2769,7 +2779,7 @@ index e5e0b46b9..dc659b4bf 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,22 +203,49 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,22 +204,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
@@ -2806,13 +2816,12 @@ index e5e0b46b9..dc659b4bf 100644
    return past;
  }
  
-+/** `V` brought up to the level `least` the way it goes over the ground, all but a little. */
++/** `V` brought up to the level `least` the way it goes over the ground. */
 +function raised(least: number): void {
 +  const flat = Math.hypot(V.x, V.z);
 +  if (V.y >= least || flat < 1e-4) return;
-+  const high = least - LIES.gives * (1 - Math.exp((V.y - least) / LIES.gives));
-+  const by = Math.sqrt(1 - high * high) / flat;
-+  [V.x, V.y, V.z] = [V.x * by, high, V.z * by];
++  const by = Math.sqrt(1 - least * least) / flat;
++  [V.x, V.y, V.z] = [V.x * by, least, V.z * by];
 +}
 +
 +/** `V` brought so far (`share`, 0 to 1) to (x, y, z). */

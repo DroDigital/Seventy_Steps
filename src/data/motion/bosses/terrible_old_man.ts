@@ -54,6 +54,10 @@ const keeps = ([arm, fore, palm]: Reach): MotionStroke[] => [
   { bones: HANDL, turn: palm, side: 'own' },
 ];
 
+/** One thing of several done one after the other, in its own share of the time. */
+const part = (from: number, to: number, does: readonly MotionStroke[]): MotionStroke[] =>
+  does.map((stroke) => ({ ...stroke, from: from + (to - from) * (stroke.from ?? 0), to: from + (to - from) * (stroke.to ?? 1) }));
+
 /** "Shook pitifully": two tremors of nearly one pace, that swell together and die away again, `rounds` to a loop. */
 const shakes = (a: number, b: number): MotionStroke[] => [
   { bones: HANDL, turn: [3.5, 0, 5], side: 'own', beats: a },
@@ -507,47 +511,58 @@ export const MOTION: Motion = {
       ],
     },
   }],
-  habits: [
-    { // "leaning quietly on his knotted cane and smiling hideously"
-      every: [5, 10], over: 4.4, until: 1,
+  habits: [ // (what his left hand does is all in one, or two of them would have it at once)
+    {
+      every: [1, 3], over: 18, until: 1,
       does: [
-        ...hand(ON_THE_CANE, 0, 1, 0.66),
-        { bones: TRUNK, turn: [4, -4, 0], side: 'own', hold: 0.62 },
-        { bones: HEAD, turn: [5, 0, 0], side: 'own', to: 0.34, hold: 0.3 },
-        { bones: HEAD, turn: [-5, 3, 8], side: 'own', from: 0.24, to: 0.98, hold: 0.6 },
-        { bones: JAW, turn: [7, 0, 0], side: 'own', from: 0.34, to: 0.96, hold: 0.7 },
+        ...part(0, 0.26, [ // "leaning quietly on his knotted cane and smiling hideously"
+          ...hand(ON_THE_CANE, 0, 1, 0.66),
+          { bones: TRUNK, turn: [4, -4, 0], side: 'own', hold: 0.62 },
+          { bones: HEAD, turn: [5, 0, 0], side: 'own', to: 0.34, hold: 0.3 },
+          { bones: HEAD, turn: [-5, 3, 8], side: 'own', from: 0.24, to: 0.98, hold: 0.6 },
+          { bones: JAW, turn: [7, 0, 0], side: 'own', from: 0.34, to: 0.96, hold: 0.7 },
+        ]),
+        ...part(0.38, 0.5, [ // he coughs into his fist, and the cane holds him up
+          ...hand(TO_HIS_MOUTH, 0, 1, 0.55),
+          { bones: TRUNK, turn: [4, 0, 0], side: 'own', hold: 0.5 },
+          { bones: TRUNK, turn: [2.2, 0, 0], side: 'own', beats: 4, from: 0.16, to: 0.86 },
+          { bones: HEAD, turn: [3.6, 0, 0], side: 'own', beats: 4, from: 0.18, to: 0.88 },
+          { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 4, from: 0.16, to: 0.86 },
+        ]),
+        ...part(0.62, 0.92, [ // "addressing them by such names as Jack, Scar-Face, Long Tom": one is held up and spoken to, and he listens, "as if in answer"
+          ...hand(A_BOTTLE, 0, 0.56, 0.55),
+          { bones: HANDL, turn: [0, 0, 11], side: 'own', beats: 4, from: 0.14, to: 0.44 },
+          { bones: JAW, turn: [6, 0, 0], side: 'own', beats: 5, from: 0.12, to: 0.46 },
+          { bones: TRUNK, turn: [1, 6, 0], side: 'own', to: 0.96, hold: 0.6 },
+          { bones: HEAD, turn: [2, 6, 3], side: 'own', from: 0.03, to: 0.52, hold: 0.5 },
+          ...hand(TO_HIS_EAR, 0.46, 1, 0.5),
+          { bones: HEAD, turn: [1, 2, -8], side: 'own', from: 0.48, to: 0.98, hold: 0.55 },
+          { bones: HEAD, turn: [5, 0, 0], side: 'own', beats: 2, from: 0.76, to: 0.96 },
+        ]),
       ],
     },
-    { // "addressing them by such names as Jack, Scar-Face, Long Tom": one is held up and spoken to, and he listens "as if in answer"
-      every: [6, 12], over: 5, until: 1,
+    { // he mumbles in his beard, and wags his head at what he says
+      every: [5, 10], over: 2.2, until: 1,
       does: [
-        ...hand(A_BOTTLE, 0, 0.56, 0.55),
-        { bones: HANDL, turn: [0, 0, 11], side: 'own', beats: 4, from: 0.14, to: 0.44 },
-        { bones: JAW, turn: [6, 0, 0], side: 'own', beats: 5, from: 0.12, to: 0.46 },
-        { bones: TRUNK, turn: [1, 6, 0], side: 'own', to: 0.96, hold: 0.6 },
-        { bones: HEAD, turn: [2, 6, 3], side: 'own', from: 0.03, to: 0.52, hold: 0.5 },
-        ...hand(TO_HIS_EAR, 0.46, 1, 0.5),
-        { bones: HEAD, turn: [1, 2, -8], side: 'own', from: 0.48, to: 0.98, hold: 0.55 },
-        { bones: HEAD, turn: [5, 0, 0], side: 'own', beats: 2, from: 0.76, to: 0.96 },
+        { bones: JAW, turn: [5, 0, 0], side: 'own', beats: 5 },
+        { bones: HEAD, turn: [0, 4, 4], beats: 2, from: 0.04 },
+        { bones: TRUNK, turn: [1.5, 0, 2], beats: 1 },
       ],
     },
-    { // he coughs into his fist, and the cane holds him up
-      every: [5, 10], over: 2.1, until: 1,
+    {
+      every: [2, 5], over: 14, from: 1,
       does: [
-        ...hand(TO_HIS_MOUTH, 0, 1, 0.55),
-        { bones: TRUNK, turn: [4, 0, 0], side: 'own', hold: 0.5 },
-        { bones: TRUNK, turn: [2.2, 0, 0], side: 'own', beats: 4, from: 0.16, to: 0.86 },
-        { bones: HEAD, turn: [3.6, 0, 0], side: 'own', beats: 4, from: 0.18, to: 0.88 },
-        { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 4, from: 0.16, to: 0.86 },
-      ],
-    },
-    { // tall, he looks for the weather from under his hand
-      every: [6, 12], over: 4.6, from: 1,
-      does: [
-        ...hand(OVER_HIS_EYES, 0, 1, 0.6),
-        { bones: TRUNK, turn: [-2.5, 0, 0], side: 'own', hold: 0.5 },
-        { bones: TRUNK, turn: [0, 4, 0], side: 'own', beats: 1, from: 0.14, to: 0.92 },
-        { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.18, to: 0.94 },
+        ...part(0, 0.34, [ // tall, he looks for the weather from under his hand
+          ...hand(OVER_HIS_EYES, 0, 1, 0.6),
+          { bones: TRUNK, turn: [-2.5, 0, 0], side: 'own', hold: 0.5 },
+          { bones: TRUNK, turn: [0, 4, 0], side: 'own', beats: 1, from: 0.14, to: 0.92 },
+          { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.18, to: 0.94 },
+        ]),
+        ...part(0.62, 0.9, [ // he holds his hand out before him: it does not shake
+          ...hand(BEFORE_HIS_EYES, 0, 1, 0.6),
+          { bones: HEAD, turn: [6, 5, -4], side: 'own', from: 0.06, to: 0.9, hold: 0.6 },
+          { bones: TRUNK, turn: [0, 4, 0], side: 'own', to: 0.95, hold: 0.5 },
+        ]),
       ],
     },
     { // and rides the ground a little, as if it were not to be trusted
@@ -556,14 +571,6 @@ export const MOTION: Motion = {
         { bones: HIPS, turn: [0, 0, 0], move: [0.018, 0, 0], beats: 1 },
         { bones: TRUNK, turn: [0, 0, 3.6], beats: 1, from: 0.04 },
         { bones: HEAD, turn: [0, 0, -3.6], beats: 1, from: 0.07 },
-      ],
-    },
-    { // he holds his hand out before him: it does not shake
-      every: [7, 14], over: 3.8, from: 1,
-      does: [
-        ...hand(BEFORE_HIS_EYES, 0, 1, 0.6),
-        { bones: HEAD, turn: [6, 5, -4], side: 'own', from: 0.06, to: 0.9, hold: 0.6 },
-        { bones: TRUNK, turn: [0, 4, 0], side: 'own', to: 0.95, hold: 0.5 },
       ],
     },
   ],

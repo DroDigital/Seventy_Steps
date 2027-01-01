@@ -7,7 +7,10 @@ import { arms, HEAD, legs, TRUNK } from '../motionRigs';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
-  rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'arm*', 'fore*', 'paw*', [0.4, 0.4]), legs: legs('foot*', 'pad*', 'pad*') },
+  rig: { // (its silk hangs from the very ground it stands on, and not from what wears it: driven by the hips, the heap went and left its robe standing there)
+    hips: 'root', trunk: ['hips', 'spine', 'chest'], neck: ['neck'], head: 'head', beside: /^robe[ABC]\d\d$/,
+    arms: arms(null, 'arm*', 'fore*', 'paw*', [0.4, 0.4]), legs: legs('foot*', 'pad*', 'pad*'),
+  },
   steps: { turn: { hips: 0.4, chest: 0.15, feet: 0.5 }, stride: [0.75, 1.25], lift: 0.05 },
   carriage: { hips: 6, chest: 4, list: 6, sway: 0.02, bob: 0.006, arms: 7, elbow: 5 },
   breath: { every: 4.8, chest: 1.6, shoulders: 0, belly: 1.2, winded: 0.8 },
@@ -25,6 +28,7 @@ export const MOTION: Motion = {
     { bones: /^head$/, hz: 1.9, damp: 0.42, share: 0.3, most: 9 },
     { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.4, most: 15 },
   ],
+  bends: [{ bones: /^maskF1$/, most: 7 }, { bones: /^maskF[2-4]$/, most: 9 }, { bones: /^maskB[1-3]$/, most: 6 }, { bones: /^capeB[12]$/, most: 9 }],
   hurt: { // under the silk there is no saying what was hit: the robe goes in, the fall of it runs out to the hem, and something stirs behind the mask; the mask itself is knocked askew
     guard: 0, give: 1.2, pain: 1, looks: 0.35, slow: 1.15, clip: 0.8, knock: { far: 0.042, hz: 1.1, damp: 0.55, tilt: 4.5 },
     dent: { bones: /^(rob[eA-C]*\d+|sw[FLRB]|slv[LR]|cape([FSB][LR])?|hips|spine|chest)$/, push: 0.034, girth: 0.14, reach: 0.25, speed: 1.6, hz: 1.7, damp: 0.24, over: true },

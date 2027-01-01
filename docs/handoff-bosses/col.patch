@@ -110,10 +110,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..43a4217af
+index 000000000..a076e4e37
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -142,6 +142,7 @@ index 000000000..43a4217af
 +  // A body that yields.
 +  yields: 0.05, // metres a frame a body gives him back when he stands between it and a wall
 +  meets: 0.02, // metres within a part at which a body that walks at him has met him, and walks no further
++  stays: 0.25, // metres he must be off its skin before one that has come up to him walks on
 +
 +  // The way out.
 +  jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
@@ -789,10 +790,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..7a0cb7e9f
+index 000000000..3f840ec14
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,612 @@
+@@ -0,0 +1,614 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1173,7 +1174,7 @@ index 000000000..7a0cb7e9f
 +  if (Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) > 3) from = tr.pos; // set down elsewhere: not a step
 +  const [radius, height] = [b.radius, b.height];
 +  const y = tr.pos.y;
-+  gatherAll(g, h, who, tr, from, radius, height, 0, true);
++  gatherAll(g, h, who, tr, from, radius, height, SOLID.stays, true);
 +  if (h.out && --h.left <= 0 && !within) h.out = 0; // (he stands clear of it: it holds him again)
 +  if (!count) {
 +    h.pace = h.pressed = h.sought = h.deep = 0;
@@ -1229,11 +1230,13 @@ index 000000000..7a0cb7e9f
 + * and it comes round as slowly. Answers whether it was stopped or held back.
 + */
 +function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, step: number): boolean {
-+  let [deep, nx, nz] = [SOLID.meets, 0, 0];
++  let [deep, nx, nz, off] = [SOLID.meets, 0, 0, Infinity];
 +  for (let k = first; k < count; k++) {
 +    const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
++    off = Math.min(off, -d);
 +    if (d > deep) [deep, nx, nz] = [d, outX, outZ];
 +  }
++  if (off < SOLID.stays && g.frame - (met.get(body) ?? -Infinity) <= 2) met.set(body, g.frame); // (it has come up to him, and stands: it does not try him again at every step, and shuffle)
 +  if (!nx && !nz) return false;
 +  let done = false;
 +  if (step && !body.placed) {
