@@ -959,10 +959,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..8a4b64d5d
+index 000000000..7789296b8
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,655 @@
+@@ -0,0 +1,657 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1330,6 +1330,8 @@ index 000000000..8a4b64d5d
 +      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
 +    } else if (begun < count && stage === 'holds') {
 +      if (flies) ram = SOLID.ram;
++      else if (hasStance(g, id)) ram = Math.max(ram, Number(process.env.FOOT ?? SOLID.bears));
++      if (flies) ;
 +      else if (!ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
 +      const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
 +      if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];

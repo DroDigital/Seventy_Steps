@@ -106,7 +106,7 @@ export const MOTION: Motion = {
       { bones: FOREL, turn: [-5, 4, 2], side: 'own', beats: 1, from: -0.25, to: 0.75 },
     ] }],
     'walk@1': [{ from: 0, to: 72, round: true, does: [ // "his muscular motions were less perfectly coordinated": he comes down on the right leg as if it were not there, and his head goes after it
-      { bones: HIPS, turn: [0, 0, 0], move: [0, -0.014, 0], side: 'own', beats: 1, from: 0.42, to: 1.42 },
+      { bones: HIPS, turn: [0, 0, 0], move: [0, -0.011, 0], side: 'own', beats: 1, from: 0.5, to: 1.5 },
       { bones: TRUNK, turn: [1.5, 0, 3.5], side: 'own', beats: 1, from: 0.45, to: 1.45 },
       { bones: HEAD, turn: [3, 0, 6], side: 'own', beats: 1, from: 0.55, to: 1.55 },
     ] }],
@@ -115,7 +115,10 @@ export const MOTION: Motion = {
       { bones: TRUNK, turn: [1.5, 0, 4], side: 'own', beats: 1, from: 0.46, to: 1.46 },
       { bones: HEAD, turn: [3, 0, 7], side: 'own', beats: 1, from: 0.56, to: 1.56 },
     ] }],
-    turn: [folded(48, 5, 4)],
+    turn: [
+      folded(48, 5, 4),
+      { from: 0, to: 48, round: true, does: [{ bones: FOREL, turn: [17, 9, 0], side: 'own' }] }, // (his shoulders are round before his feet are: the upper hand would be left in the air)
+    ],
     'turn@1': [],
     speak: [{ from: 0, to: 48, round: true, does: [ // "the fluent sentences rolled urbanely out": the left hand is turned up and offered, and his head goes with what he says
       { bones: ARML, turn: [9, 3, 13], side: 'own' },

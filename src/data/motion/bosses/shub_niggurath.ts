@@ -103,7 +103,7 @@ export const MOTION: Motion = {
     { bones: /^lobe\d+$/, much: 0.07, every: 2.6, late: 0.3 },
   ],
   soft: [
-    { bones: /^rope\d_[1-7]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not their ends: those lie on the ground, and would be thrown about; but with none at all the ropes stand out from her as she turns, and are swept round)
+    { bones: /^rope\d_[1-7]$/, hz: 2.4, damp: 0.5, share: 0.28, most: 9 }, // (not their ends: those lie on the ground, and would be thrown about; but with none at all the ropes stand out from her as she turns, and are swept round)
     { bones: /^horn[LR][1-4]$/, hz: 0.9, damp: 0.3, share: 0.3, most: 8 },
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },

@@ -12,3 +12,5 @@ Round 2: wounds @0 read and differ (film r2_w0); @1 wounds written (r2_w1) but t
 Round 3: r3_a (acts, blows @1, stands) good; next close looks, in-blow wounds, player view, tests
 Tests: all pass but bossHands (palm 54 deg, must be <50): looking
 give 1.25 turned the palm off the breast (54 deg, test wants <50): back to 1/1.4. Final films next.
+turn: left forearm lowered (hands meet now). @1 back: footL snaps 40 at 103: finding the cause
+dip @1 walk now -0.011 from .5: no flip

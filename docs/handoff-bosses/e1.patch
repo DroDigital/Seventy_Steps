@@ -410,7 +410,7 @@ index 2fb9f20b5..f9f084b32 100644
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b135..b79d26057 100644
+index f2bf0b135..db30bb911 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -458,7 +458,7 @@ index f2bf0b135..b79d26057 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -327,13 +342,81 @@ export const HELD = {
+@@ -327,13 +342,83 @@ export const HELD = {
  /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
  export const LIES = {
    sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
@@ -486,6 +486,8 @@ index f2bf0b135..b79d26057 100644
 +  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
 +  still: 0.002, // a second: what slides no faster than this does not slide
 +  passes: 6, // how often the middle of all that slides is looked for again
++  alike: 0.06, // a second: what slides so much otherwise than the rest counts half as much as what slides with it...
++  more: 0.3, // ...and by how much more of its skin is to slide one way than stays, for all of it to slide
 +  takes: 0.026, // seconds, a man's, in which the whole of it is got going by that
 +  eases: 0.015, // how near the floor a hand is before it is borne up
 +  goes: 0.03, // and how high a shoulder is that is out of the ground
@@ -542,7 +544,7 @@ index f2bf0b135..b79d26057 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -354,6 +437,26 @@ export const DRAGS = {
+@@ -354,6 +439,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -569,7 +571,7 @@ index f2bf0b135..b79d26057 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
-@@ -362,7 +465,7 @@ export const SERPENT = {
+@@ -362,7 +467,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -578,7 +580,7 @@ index f2bf0b135..b79d26057 100644
    sinks: 0.008, // and how far below where it lies he may be drawn
    drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
    lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
-@@ -408,7 +511,7 @@ export const SERPENT = {
+@@ -408,7 +513,7 @@ export const SERPENT = {
      speed: 3.5, // how fast the bend goes round him, radians a second
      hurries: 1.6, // and how much faster as a blow comes
      turns: 0.3, // seconds the coil takes to come round after him
@@ -990,10 +992,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..1a183a929
+index 000000000..3b60ff7f0
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,206 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1117,7 +1119,14 @@ index 000000000..1a183a929
 +      }
 +      [M[0], M[1]] = [sx / sum, sz / sum];
 +    }
-+    return 1 - smooth(gone / felt.length / DEATH_FALL.sinks);
++    // (and where as much of it stays as goes that way, it lies there, and only spreads or is drawn in)
++    const wide = DEATH_FALL.alike * height;
++    let [stays, goes] = [0, 0];
++    for (let i = 0; i < n; i++) {
++      stays += shareOf[i] / (1 + (slipX[i] ** 2 + slipZ[i] ** 2) / wide ** 2);
++      goes += shareOf[i] / (1 + ((slipX[i] - M[0]) ** 2 + (slipZ[i] - M[1]) ** 2) / wide ** 2);
++    }
++    return (1 - smooth(gone / felt.length / DEATH_FALL.sinks)) * smooth((goes / Math.max(1e-6, stays) - 1) / DEATH_FALL.more);
 +  };
 +
 +  /** What of its ends has come down stays there, as far as its limb lets it; and none of them is in the floor. */
@@ -1781,7 +1790,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..f7ba05654 100644
+index 7c60fc975..6db8be6ce 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1953,7 +1962,7 @@ index 7c60fc975..f7ba05654 100644
 +      upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
        layHands(hurt, model, rig, pose, stand, dt, minds);
 +      // (its hands are where they are to be from here on, in death as well: and now what they hold)
-+      if (false) deathFall?.lay(pose, stand, 1 - alive, dt);
++      if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
 +      else deathFall?.forget();
        if (things) layHeld(things, model, pose, clipStand, stand);
 +      fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
@@ -3569,10 +3578,10 @@ index 000000000..e20d7ce6c
 +});
 diff --git a/tests/bossDeathFall.test.ts b/tests/bossDeathFall.test.ts
 new file mode 100644
-index 000000000..f6e3614e6
+index 000000000..a8792661f
 --- /dev/null
 +++ b/tests/bossDeathFall.test.ts
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,73 @@
 +/**
 + * How a great adversary dies (docs/BOSS_MOTION.md; 2027-01-01): what of it has come down on the ground lies there. A clip sways the body to
 + * and fro, and folds it up in its own middle; on the ground that was a body that slid about on ice: Medusa went more than half her height
@@ -3635,12 +3644,15 @@ index 000000000..f6e3614e6
 +  return all;
 +}
 +
-+const DYING = ADVERSARIES.filter((id) => loadedOf(id).clips.has('death'));
++// (what hovers only brushes the ground before it lies there; and what goes down into it whole is held by nothing)
++const DYING = ADVERSARIES.filter((id) => loadedOf(id).clips.has('death') && loadedOf(id).lods.length && !motionOf(id)!.hover);
++const goesUnder = (l: Living): boolean => dies(l).at(-1)!.p[Math.max(0, l.rig.hips) * 3 + 1]! < 0;
 +
 +describe('a great adversary that dies', () => {
 +  it.each(DYING)('%s does not slide about where it has come down', (id) => {
++    if (goesUnder(living(id, false))) return;
 +    const [now, clip] = [slid(living(id)), slid(living(id, false))];
-+    (globalThis as any).process.getBuiltinModule('fs').appendFileSync('/tmp/claude-0/s/943920240105/scratchpad/join/df.txt', `${id} now ${(100 * now).toFixed(1)} clip ${(100 * clip).toFixed(1)}\n`);
++    expect(now, `${(100 * now).toFixed(1)} % of its height, and ${(100 * clip).toFixed(1)} as its clip has it`).toBeLessThan(Math.max(0.05, 0.5 * clip));
 +  });
 +});
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
