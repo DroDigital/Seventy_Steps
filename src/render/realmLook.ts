@@ -12,6 +12,7 @@ import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
+import { createArrival } from './arrival';
 import type { Court } from './courtMist';
 import type { FxParams, FxState } from './fx';
 import { layPalette, type PostPass } from './postPass';
@@ -120,6 +121,7 @@ export function createRealmLook(post: PostPass): RealmLook {
   let at: readonly [region: string | null, enclosed: boolean, hall: string | null, court: Court | null] = [null, false, null, null];
   let last = -1;
   const was = new THREE.Vector3(1e9, 0, 0);
+  const arrived = createArrival();
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
   const u = post.uniforms;
   const publish = (): void => {
@@ -153,7 +155,7 @@ export function createRealmLook(post: PostPass): RealmLook {
       return dark;
     },
     update(time, region, enclosed, camera, snap = false, deep = 0, hall = null, court = null) {
-      const leapt = !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump;
+      const leapt = arrived(time, region, !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump);
       if (camera) was.copy(camera);
       const dt = last < 0 || leapt || snap ? 1e9 : Math.min(0.1, Math.max(0, time - last));
       last = time;
