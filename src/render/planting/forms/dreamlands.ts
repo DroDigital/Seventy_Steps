@@ -537,9 +537,9 @@ const rose: Form = {
         const size = (level === 0 ? 0.115 : 0.15) * between(r, 0.78, 1.16);
         const stalk = plus(plus(at, UP, 0.05 + 0.05 * q), way, 0.05);
         if (level === 0) b.strip([at, stalk], () => 0.008, bearing(yaw + 1.57), 'stem', { ...o, light: [0.6, 0.9] });
-        if (level === 0 && q === 1) for (const turn of [0, 1.57]) b.strip([plus(stalk, UP, -size * 0.3), plus(plus(stalk, UP, size * 1.3), way, size * 0.4)], () => size * 0.8, bearing(yaw + turn), 'rosehalf', { ...o, light: [0.8, 1] });
+        if (level === 0 && q === 1) for (const turn of [0, 1.57]) b.strip([plus(stalk, UP, -size * 0.3), plus(plus(stalk, UP, size * 1.3), way, size * 0.4)], () => size * 0.8, bearing(yaw + turn), 'rosehalf', { ...o, light: [0.62, 0.86] });
         else if (level === 0 && q === 2 && r() < 0.5) b.face(stalk, plus(way, UP, 0.2), size * 0.86, 'rosespent', { ...o, light: [0.85, 0.95] }, (r() - 0.5) * 0.7);
-        else b.face(stalk, plus(UP, way, between(r, 0.7, 1.5)), size, 'rosestar', { ...o, light: [0.92, 1] }, r() * 3);
+        else b.face(stalk, plus(UP, way, between(r, 0.7, 1.5)), size, 'rosestar', { ...o, light: [0.78, 0.88] }, r() * 3);
       }
     }
   },
