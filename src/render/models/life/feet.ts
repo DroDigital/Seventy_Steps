@@ -288,6 +288,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           if (foot.down && Math.hypot(went.left, went.ahead) * FEET.swift[was ? 0 : 1] * (1 / 60 / Math.max(dt, 1e-4)) > most) foot.down = false;
           if (!was && !footing.clip && !stood.feet[i].bears && (leg.hand || foot.bears <= 0)) foot.down = false; // (one it had in the air as it stopped goes home to its side: it only passes over the ground)
           const [left, ahead] = [went.left / dt, went.ahead / dt];
+          if (foot.down && !was && !begun && !footing.clip && !leg.hand && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, FEET.carried * long, left, ahead)) foot.down = false; // (a blow that left it in the air is over, and its pose brings it home low over the ground: it comes down there, and not on the way)
           if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
             if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
             else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
@@ -395,7 +396,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         }
         else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
           if (begun) foot.falls = 0;
-          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
+          else if (stepped && !foot.step && foot.y > sy + lift) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
           if (foot.falls > 0) {
             fade(E, foot.tip, 0, foot.falls, dt);
             tip += E[0];
