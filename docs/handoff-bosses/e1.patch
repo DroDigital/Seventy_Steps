@@ -1407,7 +1407,7 @@ index 000000000..196801b0a
 +  return { off: offs, see, lay };
 +}
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cca..58278ccb6 100644
+index 255bd1cca..23010fab9 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,10 +11,10 @@ import type { CreatureModel } from '../modelFormat';
@@ -1504,7 +1504,7 @@ index 255bd1cca..58278ccb6 100644
 +        const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
          const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
 -        deep[i] = footing.free && !loop ? 1 : under;
-+        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff is turned up in its hand: wielded.ts)
++        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
          held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }
@@ -2220,7 +2220,7 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..fdc384f26 100644
+index 7c60fc975..62223ef74 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -2413,7 +2413,7 @@ index 7c60fc975..fdc384f26 100644
        if (things) layHeld(things, model, pose, clipStand, stand);
 +      fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
 +      wielded?.(pose, stand);
-+      if (!fresh && (now.dying || hurt.live)) leant?.lay(pose, stand, now.dying);
++      if (now.dying || hurt.live) leant?.lay(pose, stand, now.dying);
 +      else leant?.forget();
 +      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
      },
@@ -2720,7 +2720,7 @@ index 3eeb4967f..b2bb952cb 100644
    const lod = model.lods[0];
 diff --git a/src/render/models/life/scuttle.ts b/src/render/models/life/scuttle.ts
 new file mode 100644
-index 000000000..75bd64855
+index 000000000..8722251ca
 --- /dev/null
 +++ b/src/render/models/life/scuttle.ts
 @@ -0,0 +1,156 @@
@@ -2757,7 +2757,7 @@ index 000000000..75bd64855
 +}
 +
 +export interface Scuttle {
-+  /** `whole`: it is about something its whole body goes into; `dies`: it falls dead, and takes no more steps; `amount`: none of this, up in the air. */
++  /** `fresh`: it was put where it is; `dies`: it falls dead, and takes no more steps; `amount`: none of this, up in the air. */
 +  lay(pose: Pose, clip: Stand, stand: Stand, on: { went: Went; dt: number; fresh: boolean; dies: boolean; amount: number }): void;
 +}
 +
@@ -4079,10 +4079,10 @@ index 000000000..9243e42dd
 +});
 diff --git a/tests/bossDeathFall.test.ts b/tests/bossDeathFall.test.ts
 new file mode 100644
-index 000000000..2cc56b7b6
+index 000000000..2fb55a2cd
 --- /dev/null
 +++ b/tests/bossDeathFall.test.ts
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,130 @@
 +/**
 + * How a great adversary dies (docs/BOSS_MOTION.md; 2027-01-01): what of it has come down on the ground lies there. A clip sways the body to
 + * and fro, and folds it up in its own middle; on the ground that was a body that slid about on ice: Medusa went more than half her height
@@ -4170,8 +4170,9 @@ index 000000000..2cc56b7b6
 +    const frames = l.model.clips.get('death')!.frames;
 +    const [before] = ticks.slice(-1);
 +    const [after] = l.play(1, () => ({ kind: 'death', move: 'death', frame: frames, frames, time: 1 + (60 + ticks.length) / 60 + 0.5 }));
-+    const far = l.model.bones.map((_, b) => Math.hypot(before!.p[b * 3]! - after!.p[b * 3]!, before!.p[b * 3 + 2]! - after!.p[b * 3 + 2]!) / l.model.height);
-+    expect(far[Math.max(0, l.rig.hips)]!).toBeLessThan(0.02);
++    const { bones, height } = l.model;
++    const lies = new Set([Math.max(0, l.rig.hips), ...staffsOf(l.rig).map((staff) => staff.bones.at(-1)!), ...bones.flatMap((b, i) => (l.motion.falls?.test(b.name) ? [i] : []))]);
++    for (const b of lies) expect(Math.hypot(...[0, 1, 2].map((c) => before!.p[b * 3 + c]! - after!.p[b * 3 + c]!)) / height, bones[b]!.name).toBeLessThan(0.02);
 +  });
 +
 +  const ropy = ({ rig }: Living): (readonly number[])[] => rig.legs.map(({ bones }) => bones).filter((l) => l.length > 5);
