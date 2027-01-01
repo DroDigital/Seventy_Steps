@@ -2147,10 +2147,10 @@ index 000000000..5750003de
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..8ecf80138
+index 000000000..03e59e383
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,385 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -2164,11 +2164,14 @@ index 000000000..8ecf80138
 +import { SOLID } from '../src/data/solidTuning';
 +import { moveDef, startMove } from '../src/systems/actions';
 +import type { Game } from '../src/systems/components';
++import { joinCompanion } from '../src/systems/coop';
 +import { stepGame } from '../src/systems/game';
 +import { shapeOf } from '../src/systems/hurtParts';
-+import { hasStance } from '../src/systems/stance';
-+import { isSolid, partsPush } from '../src/systems/solid';
++import { setLock } from '../src/systems/lockOn';
++import { hasStance, strikeAt } from '../src/systems/stance';
++import { isSolid, partsPush, solidSystem } from '../src/systems/solid';
 +import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
++import { press } from './helpers';
 +import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
 +
 +const at = (key: string): ReturnType<typeof set> => {
@@ -2300,6 +2303,63 @@ index 000000000..8ecf80138
 +}
 +const OFF = 1.1; // metres from the limb he starts at
 +
++describe('and he can strike what holds him off', () => {
++  it.each(KEYS)('%s: a blow struck at its skin, from wherever he comes up to it, finds it', (key) => {
++    const { g, boss } = at(key);
++    const c = g.ecs.c;
++    let hit = false;
++    g.events.on('Hit', (e) => void (e.attacker === g.player.id && e.target === boss && (hit = true)));
++    let found = 0;
++    for (let side = 0; side < 8; side++) {
++      const a = (side / 8) * Math.PI * 2;
++      hush(g, boss);
++      stand(g, boss);
++      put(g, boss, a, skinAt(g, boss, a) + 0.1);
++      const him = c.transform.get(boss)!.pos;
++      for (let f = 0; f < 20; f++) { // he walks at it until it stops him
++        hush(g, boss);
++        stepGame(g, ahead(g, him.x - me(g).pos.x, him.z - me(g).pos.z));
++      }
++      setLock(g, boss);
++      hit = false;
++      for (let f = 0; f < 45; f++) {
++        hush(g, boss);
++        stepGame(g, f === 0 ? press('light') : emptyInput());
++      }
++      setLock(g, null);
++      if (hit) found++;
++    }
++    expect(found, 'sides of eight').toBeGreaterThanOrEqual(7); // (what he stood at may have swung away from him meanwhile)
++  });
++
++  it('he turns to its middle while something of it is before him within his reach, and else to what of it is', () => {
++    for (const key of ['the_outsider', 'wilbur_whateley', 'yig', 'hastur', 'nyarlathotep']) {
++      const { g, boss } = at(key);
++      hush(g, boss);
++      stepGame(g, emptyInput());
++      put(g, boss, 0, skinAt(g, boss, 0) + 0.1);
++      const him = g.ecs.c.transform.get(boss)!.pos;
++      const aim = strikeAt(g, boss, me(g).pos)!;
++      expect([aim.x, aim.z], `${key}: before it`).toEqual([him.x, him.z]);
++    }
++    const { g, boss } = at('yig'); // beside the end of its tail
++    hush(g, boss);
++    stepGame(g, emptyInput());
++    const p = solidParts(g, boss)!;
++    let [end, far] = [0, 0];
++    for (let i = 0; i < p.n * 7; i += 7) {
++      const out = Math.hypot(p.caps[i + 3] - p.x, p.caps[i + 5] - p.z);
++      if (out > far && p.caps[i + 4] < 1) [end, far] = [i, out];
++    }
++    const [tx, tz] = [p.caps[end + 3], p.caps[end + 5]];
++    const [ox, oz] = [(tz - p.z) / far, -(tx - p.x) / far]; // across the way out to it
++    const spot = { x: tx + ox * (p.caps[end + 6] + 0.5), y: 0, z: tz + oz * (p.caps[end + 6] + 0.5) };
++    const aim = strikeAt(g, boss, spot)!;
++    expect(Math.hypot(aim.x - tx, aim.z - tz), 'to the tail he stands at').toBeLessThan(1);
++    expect(aim.gap).toBeLessThan(1);
++  });
++});
++
 +describe('and his fight stays fair', () => {
 +  it('a wall wins: he is not pressed into one, and what has him against it gives him room', () => {
 +    for (const key of ['the_outsider', 'yig', 'rhan_tegoth']) {
@@ -2423,6 +2483,58 @@ index 000000000..8ecf80138
 +    a.frame = a.moves.death.frames;
 +    expect(isSolid(g, boss)).toBe(false);
 +  });
++
++  it('who plays beside him is held off as he is, and a scene holds nobody', () => {
++    const { g, boss } = at('yig');
++    hush(g, boss);
++    joinCompanion(g);
++    const id = g.coop!.seat.id;
++    const c = g.ecs.c;
++    const a = Math.PI / 2;
++    put(g, boss, -a, 30);
++    const [him, them] = [c.transform.get(boss)!, c.transform.get(id)!];
++    const far = skinAt(g, boss, a) + 0.4;
++    them.pos = { x: him.pos.x + Math.sin(him.yaw + a) * far, y: 0, z: him.pos.z + Math.cos(him.yaw + a) * far };
++    them.prev = { ...them.pos };
++    freeze(g, boss);
++    const inOf = (): number => {
++      const p = solidParts(g, boss)!;
++      return deepest(p.caps, p.n, them.pos).deep;
++    };
++    for (let f = 0; f < 90; f++) {
++      hush(g, boss);
++      g.coop!.input = ahead(g, him.pos.x - them.pos.x, him.pos.z - them.pos.z);
++      stepGame(g, emptyInput());
++      expect(inOf(), `frame ${f}`).toBeLessThan(DEEP);
++    }
++    expect(Math.hypot(them.pos.x - him.pos.x, them.pos.z - him.pos.z), 'he came up to it').toBeLessThan(far);
++    put(g, boss, 0, 0);
++    g.cutscene = { id: 'test', frame: 0 } as unknown as Game['cutscene'];
++    const was = { ...me(g).pos };
++    solidSystem(g);
++    expect([me(g).pos.x, me(g).pos.z], 'in a scene').toEqual([was.x, was.z]);
++  });
++
++  it('a limb that becomes solid about him eases him out, and does not jolt him', () => {
++    for (const key of KEYS) {
++      const { g, boss } = at(key);
++      hush(g, boss);
++      stepGame(g, emptyInput());
++      freeze(g, boss);
++      for (let k = 0; k < 6; k++) {
++        put(g, boss, k * 2.399963, skinAt(g, boss, k * 2.399963) * Math.sqrt((k + 0.5) / 6));
++        let pace = 0;
++        for (let f = 0; f < 30; f++) {
++          hush(g, boss);
++          const was = { ...me(g).pos };
++          stepGame(g, emptyInput());
++          const now = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
++          expect(now - pace, `${key}, ${k}, frame ${f}`).toBeLessThan(0.08);
++          pace = now;
++        }
++      }
++    }
++  });
 +});
 diff --git a/tests/bossSolidPose.test.ts b/tests/bossSolidPose.test.ts
 new file mode 100644
@@ -2501,6 +2613,65 @@ index 000000000..9e7d8b233
 +    for (let i = 0; i < p.n * 7; i++) expect(p.caps[i]).toBeCloseTo(blade.caps[i], 3);
 +  });
 +});
+diff --git a/tests/colossusStance.test.ts b/tests/colossusStance.test.ts
+index 0aac47da3..17df609bf 100644
+--- a/tests/colossusStance.test.ts
++++ b/tests/colossusStance.test.ts
+@@ -1,19 +1,21 @@
+ /**
+  * Among a colossus's legs (systems/stance.ts, 2026-12-07): a colossus with a model is struck only at its parts, and keeps the
+  * investigator off its shins and feet only, so he may stand between and under them; a foot that comes down on him slides him
+- * out no faster than STANCE.give a frame; two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
++ * out gathering pace, no faster than STANCE.give a frame, or up to twice that from deep within it (2026-12-31: docs/BOSS_SOLID.md); two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
+  * under the body safe.
+  */
+ import { describe, expect, it } from 'vitest';
+ import { STANCE } from '../src/data/bossTuning';
+ import { DEEP_MOVES } from '../src/data/bossMovesDeep';
+ import { DREAM_MOVES } from '../src/data/bossMovesDream';
++import { SOLID } from '../src/data/solidTuning';
+ import { emptyInput } from '../src/core/input';
+ import { PLAYER } from '../src/data/tuning';
+ import { startMove } from '../src/systems/actions';
+ import { spawnCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+ import { setLock } from '../src/systems/lockOn';
++import { partsPush } from '../src/systems/solid';
+ import { hasStance, stancePush, strikeAt } from '../src/systems/stance';
+ import { yawOf, wrapAngle } from '../src/core/geom';
+ import { bossGame, engage } from './bossHelpers';
+@@ -64,7 +66,7 @@ describe('a colossus with a model lets the investigator in among its legs', () =
+     }
+   });
+ 
+-  it('slides him out of a foot or forepaw he is put in, no faster than STANCE.give a frame, until no leg holds him', () => {
++  it('slides him out of a foot or forepaw he is put in, gathering to STANCE.give a frame and from deep within it up to twice that, until no leg holds him', () => {
+     const feet: Record<(typeof STANCED)[number], [number, number]> = {
+       father_dagon: [2.1, -0.3],
+       mother_hydra: [2.1, -0.3],
+@@ -77,15 +79,18 @@ describe('a colossus with a model lets the investigator in among its legs', () =
+       g.ecs.c.brain.delete(boss);
+       const me = () => ({ ...g.ecs.c.transform.get(g.player.id)!.pos });
+       expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).not.toBeNull();
+-      let worst = 0;
++      let [worst, pace] = [0, 0];
+       for (let f = 0; f < 40; f++) {
+         const was = me();
+         stepGame(g, emptyInput());
+-        worst = Math.max(worst, Math.hypot(me().x - was.x, me().z - was.z));
++        const now = Math.hypot(me().x - was.x, me().z - was.z);
++        expect(now - pace, `${id}, frame ${f}: no jolt`).toBeLessThan(0.05);
++        worst = Math.max(worst, pace = now);
+       }
+-      expect(worst, id).toBeLessThanOrEqual(STANCE.give + 1e-9);
++      expect(worst, id).toBeLessThanOrEqual(STANCE.give * (1 + SOLID.deeper) + 1e-6);
+       expect(worst, id).toBeGreaterThan(0);
+-      expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).toBeNull();
++      const left = partsPush(g, boss, me().x, me().y, me().z, PLAYER.radius, PLAYER.height); // (what holds him now: `stancePush`, which counts a leg's round end over his head or under his feet, keeps the other creatures out)
++      expect(Math.hypot(left?.x ?? 0, left?.z ?? 0), id).toBeLessThan(0.01);
+     }
+   });
+ 
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
 index cd26a74cb..2ce8fc0e9 100644
 --- a/tests/drawnBody.ts
