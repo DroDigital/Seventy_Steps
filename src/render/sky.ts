@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { createArrival } from './arrival';
 import { mistNoise } from './mistNoise';
 import { cosmosOf } from '../data/cosmos';
 import { GREAT_STARS, OMEN, WRONG_STARS } from '../data/skyAir';
@@ -90,8 +91,7 @@ export function createSky(look: RealmLook): Sky {
   let spin = 0; // what the mind asks of the stars' spin (fx.ts spinOf)...
   let pace = 0; // ...and how fast they spin now, easing toward it
   const was = new THREE.Vector3();
-  let lastRegion: string | null = null;
-  let leaptAt = -Infinity;
+  const arrived = createArrival();
   const ease = (x: { value: number }, to: number, k: number): void => void (x.value += (to - x.value) * k);
   const easeVec = (x: { value: THREE.Vector3 }, to: readonly [number, number, number], k: number): void => void x.value.set(x.value.x + (to[0] - x.value.x) * k, x.value.y + (to[1] - x.value.y) * k, x.value.z + (to[2] - x.value.z) * k);
   return {
@@ -102,10 +102,7 @@ export function createSky(look: RealmLook): Sky {
     },
     update(camera, time, region, enclosed, seen = !enclosed) {
       camera.getWorldPosition(mesh.position);
-      const leapt = was.distanceToSquared(mesh.position) > SKY.jump * SKY.jump;
-      if (leapt) leaptAt = time;
-      const jumped = leapt || (region !== lastRegion && Math.abs(time - leaptAt) < 0.1); // (the realm may be told a frame after the leap: render/skyline.ts)
-      lastRegion = region;
+      const jumped = arrived(time, region, was.distanceToSquared(mesh.position) > SKY.jump * SKY.jump);
       was.copy(mesh.position);
       const dt = Math.min(0.1, Math.max(0, time - last));
       last = time;

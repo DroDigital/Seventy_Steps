@@ -32,7 +32,7 @@ export const SIGHTS: Readonly<Record<SightId, SightDef>> = {
   arms: { reach: 'near', sounds: [{ at: 0, set: 'gurgle', gain: 0.55, pitch: 0.68 }] },
   crown: { reach: 'near', sounds: [{ at: 0, set: 'gurgle', gain: 0.6, pitch: 0.55 }, { at: 1.5, set: 'whale', gain: 0.38, pitch: 0.52 }] },
   // "the heads were the heads of fish, with prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
-  watchers: { reach: 'near', sounds: [{ at: 0.6, set: 'gurgle', gain: 0.2, pitch: 1 }] },
+  watchers: { reach: 'near', sounds: [] }, // (not one: they are not there, and then they are)
   passer: { reach: 'near', sounds: [{ at: 3, set: 'whale', gain: 0.24, pitch: 0.72 }] },
   // "Cyclopean and many-columned Y'ha-nthlei", its light seen under the sea by night (The Shadow over Innsmouth)
   city_below: { reach: 'near', sounds: [{ at: 6, set: 'chant', gain: 0.16, pitch: 0.6 }] },

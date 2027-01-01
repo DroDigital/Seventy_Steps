@@ -1,7 +1,7 @@
 /**
  * What is seen on the sea and in it (round 30: a tentacle, now and then; made over 2026-12-31: docs/HORIZON.md; data/seaSights.ts). When the investigator looks out over open
  * water something comes, by the realm: one thing out where the ships go, and one before the shore, each in its own time and never the same twice
- * running; and they come the oftener the less sound the mind is. Never in a dungeon or in a fight, and never where land or a far body stands in its way. It is never a creature, and
+ * running where the realm has another that can come; and they come the oftener the less sound the mind is. Never in a dungeon or in a fight, and never where land or a far body stands in its way. It is never a creature, and
  * never touched. This chooses, places and calls them on; what each is stands in render/sights/. Render only.
  */
 

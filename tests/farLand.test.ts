@@ -7,13 +7,15 @@ import { FAR, MATTER, matterOf } from '../src/data/farLooks';
 import { FAR_MOTION, looseOf } from '../src/data/farMotion';
 import { LAMPS } from '../src/data/horizonLife';
 import { SIGHT_BODY } from '../src/data/seaSights';
-import { FALSE_CITY, SKYLINES } from '../src/data/skylines';
+import { REGIONS } from '../src/data/regions';
+import { FALSE_CITY, SKYLINES, type FarBody } from '../src/data/skylines';
 import type { FarModel } from '../src/render/far/farFormat';
 import { farBodyMesh, farCaster } from '../src/render/far/farBodyMesh';
 import { farKey } from '../src/render/far/farKey';
 import { farShape } from '../src/render/far/farLibrary';
 import { carried, farPose, joined, restPose } from '../src/render/far/farPose';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { regionAt, regionRect } from '../src/world/worldMap';
 import { farFiles, keepAllFar } from './farDisk';
 
 let models: Map<string, FarModel>;
@@ -82,6 +84,7 @@ describe('the far bodies (public/far)', () => {
       for (let k = 0; k < 6; k++) expect(Math.abs(whole[k]! - rough[k]!), id).toBeLessThan(cell * 2.5);
     }
     expect(many).toBeGreaterThan(15);
+    for (const id of ['thalarion', 'celephais', 'yith']) expect(models.get(id)!.drawn.length, id).toBe(models.get(id)!.index.length); // (of flat walls: a wall would take the light of the next)
   });
 
   it('and it is so drawn in a mirror alone, and whole for the eye and the moon', () => {
@@ -114,6 +117,42 @@ describe('the far bodies (public/far)', () => {
       expect(SKYLINES[l.region]!.bodies.some((b) => b.id === l.body), `${l.region} ${l.body}`).toBe(true);
       expect(models.get(l.body)!.marks.some((m) => m.name === 'lamp'), l.body).toBe(true);
     }
+  });
+});
+
+describe('where they stand in the world (data/skylines.ts)', () => {
+  /** Its corners in the world, each as [x, height over its foot, z], as skyline.ts stands it. */
+  const stood = (region: string, def: FarBody): [number, number, number][] => {
+    const r = regionRect(REGIONS.find((q) => q.id === region)!);
+    const [x, z] = [r.x0 + def.at[0], r.z0 + def.at[1]];
+    const yaw = Math.atan2((r.x0 + r.x1) / 2 - x, (r.z0 + r.z1) / 2 - z) + ((def.turn ?? 0) * Math.PI) / 180;
+    const [s, c, size] = [Math.sin(yaw), Math.cos(yaw), def.size ?? 1];
+    const { place, box, verts } = models.get(def.id)!;
+    return Array.from({ length: verts }, (_, i) => {
+      const [a, h, b] = [0, 1, 2].map((k) => size * (box[k]! + (place[i * 4 + k]! / 65535) * (box[k + 3]! - box[k]!))) as [number, number, number];
+      return [x + a * c + b * s, h + (def.lift ?? 0), z - a * s + b * c];
+    });
+  };
+  const WAKING = ['hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont'];
+
+  it('none of it is on ground one can walk to, but a town, which gives way to the real one', () => {
+    for (const region of Object.keys(SKYLINES)) {
+      const open = WAKING.includes(region) ? WAKING : [region]; // (the other realms are reached by no road)
+      for (const def of SKYLINES[region]!.bodies) {
+        if (def.town || def.flat) continue;
+        const on = stood(region, def).filter(([x, h, z]) => h > 6 && open.includes(regionAt(x, z)?.id ?? ''));
+        expect(on.length, `${region}: ${def.id} at ${def.at}, in ${on[0] && regionAt(on[0][0], on[0][2])!.id}`).toBe(0);
+      }
+    }
+  });
+
+  it('Kingsport Head is the same crag in the same place from wherever it is seen, and the reef off Innsmouth lies clear of it', () => {
+    const seen = WAKING.flatMap((region) => SKYLINES[region]!.bodies.filter((b) => b.id === 'kingsport_head').map((def) => ({ region, all: stood(region, def) })));
+    expect(seen.length).toBe(3);
+    const span = (all: [number, number, number][], k: 0 | 2): [number, number] => all.reduce<[number, number]>(([a, b], p) => (p[1] < 2 ? [a, b] : [Math.min(a, p[k]), Math.max(b, p[k])]), [1e9, -1e9]);
+    for (const k of [0, 2] as const) for (const o of seen) span(o.all, k).forEach((v, i) => expect(Math.abs(v - span(seen[0]!.all, k)[i]!), o.region).toBeLessThan(30));
+    const reef = stood('innsmouth', SKYLINES.innsmouth!.bodies.find((b) => b.id === 'devil_reef')!);
+    expect(span(reef, 2)[0]).toBeGreaterThan(span(seen[0]!.all, 2)[1]);
   });
 });
 

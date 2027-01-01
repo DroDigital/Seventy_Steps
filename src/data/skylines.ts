@@ -48,12 +48,12 @@ export interface FarCloud {
 export interface FarRealm {
   bodies: readonly FarBody[];
   clouds: readonly FarCloud[];
-  key?: number; // where the light that rakes across it stands: degrees round from the north, by the east (render/far/farKey.ts); none: the moon itself, which lies along what stands to the east and the west
+  key?: number; // where the light that rakes across it stands: degrees round from the north, by +x (render/far/farKey.ts); none: the moon itself, which lies along what stands to the east and the west
 }
 
 const cloud = (x: number, z: number, width: number, height: number, lift: number, thick: number, seed: number): FarCloud => ({ at: [x, z], width, height, lift, thick, seed });
 
-const WEST = -104; // from the left hand of one who looks north, and a little from behind
+const WEST = -104; // from the right hand of one who looks north (where +x lies to the left), and a little from behind
 
 export const SKYLINES: Readonly<Record<string, FarRealm>> = {
   hub: {
@@ -62,16 +62,16 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
       { id: 'town_arkham', at: [-72, 256], glow: 'amber', dome: 1, town: true },
       { id: 'town_providence', at: [582, 250], glow: 'amber', dome: 1, town: true },
       { id: 'hamlet', at: [952, 130], glow: 'amber', dome: 0.5, town: true }, // Kingsport beyond it...
-      { id: 'kingsport_head', at: [1420, 300], glow: 'gold', dome: 0.5 }, // ...and its crag, where it stands from Providence and from Innsmouth too
+      { id: 'kingsport_head', at: [1420, 130], turn: -8, glow: 'gold', dome: 0.5 }, // ...and its crag, where it stands from Providence and from Innsmouth too
       { id: 'town_innsmouth', at: [608, 608], glow: 'sick', dome: 0.3, town: true },
       { id: 'hamlet', at: [256, 582], glow: 'amber', dome: 0.6, town: true },
-      { id: 'hills_miskatonic', at: [256, 1050], light: 0.5 }, // "West of Arkham the hills rise wild, and there are valleys with deep woods that no axe has ever cut"
+      { id: 'hills_miskatonic', at: [256, 1260], light: 0.5 }, // "West of Arkham the hills rise wild, and there are valleys with deep woods that no axe has ever cut"
       { id: 'ridges_vermont', at: [260, 1650], light: 0.45 }, // and behind them, where it lies, 'the wild, half-deserted hills of Vermont'
       { id: 'lighthouse', at: [330, -560], glow: 'gold' }, // "I am Basil Elton, keeper of the North Point light"
       { id: 'strider', at: [100, -1300], size: 2.1, clear: 0.34, stark: true }, // what goes along the horizon while the lightning lasts
       { id: 'thalarion', at: [-330, -2750], glow: 'pale', dome: 0.7, clear: 0.5, roof: [800, 1650] }, // "Thalarion, the City of a Thousand Wonders... its spires reached into the sky, so that none might behold their peaks": where the White Ship goes
     ],
-    clouds: [cloud(300, 1340, 1900, 110, 10, 0.85, 1), cloud(150, 1850, 1900, 120, 60, 0.7, 2)],
+    clouds: [cloud(300, 1550, 1900, 110, 10, 0.85, 1), cloud(150, 1850, 1900, 120, 60, 0.7, 2)],
   },
   arkham: {
     key: 52,
@@ -99,18 +99,18 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
       { id: 'devil_reef', at: [900, 170], glow: 'gold', clear: 0.5 },
       { id: 'wreck', at: [778, 104], turn: 40, size: 1.3, light: 2.3, clear: 0.3 }, // what the reef took
       { id: 'drowned_steeples', at: [760, 330], glow: 'sick' },
-      { id: 'kingsport_head', at: [908, -212], turn: -40, glow: 'gold', dome: 0.5 },
-      { id: 'hills_miskatonic', at: [-430, 300], size: 0.8, light: 0.5 },
+      { id: 'kingsport_head', at: [908, -382], turn: -48, glow: 'gold', dome: 0.5 },
+      { id: 'hills_miskatonic', at: [-1454, -182], turn: 20, size: 0.8, light: 0.5 }, // the same that stand behind Arkham
       { id: 'embracing', at: [2050, 680], size: 1.2, light: 0.95, clear: 1.3, glow: 'sick' }, // "Vast, Polyphemus-like, and loathsome, it darted like a stupendous monster of nightmares to the monolith, about which it flung its gigantic scaly arms"
     ],
     clouds: [cloud(1700, 200, 1500, 90, 60, 0.5, 7), cloud(1950, 650, 1500, 300, -30, 0.8, 21), cloud(1900, 640, 1100, 120, 210, 0.5, 22)],
   },
   providence: {
-    key: -50,
+    key: 5, // along the face of the crag, which looks this way: a light from before it left it a flat wall
     bodies: [
       { id: 'town_arkham', at: [-256, 210], glow: 'amber', dome: 1, town: true },
       { id: 'town_innsmouth', at: [96, 608], glow: 'sick', dome: 0.3, town: true },
-      { id: 'kingsport_head', at: [908, 300], glow: 'gold', dome: 0.6 }, // "the crag that... juts out over the sea... and on it the ancient house"
+      { id: 'kingsport_head', at: [908, 130], turn: -15, glow: 'gold', dome: 0.6 }, // "the crag that... juts out over the sea... and on it the ancient house"
     ],
     clouds: [cloud(1260, 320, 900, 70, 60, 0.55, 8)], // "in the morning mist comes up from the sea by the cliffs beyond Kingsport"
   },
@@ -118,7 +118,7 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
     key: WEST,
     bodies: [
       { id: 'ridges_vermont', at: [260, 1100], light: 0.08, clear: 0.6 }, // "the wild, half-deserted hills of Vermont"
-      { id: 'hills_dunwich', at: [-1100, 980], turn: -52, size: 0.9, light: 0.25 },
+      { id: 'hills_dunwich', at: [-1250, 1180], turn: -52, size: 0.9, light: 0.25 },
       { id: 'town_arkham', at: [256, -302], glow: 'amber', dome: 1, town: true },
       { id: 'hamlet', at: [-82, 70], glow: 'amber', dome: 0.6, town: true },
       { id: 'town_innsmouth', at: [608, 96], glow: 'sick', dome: 0.3, town: true },
@@ -157,8 +157,8 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
     ],
     clouds: [cloud(300, 1700, 2000, 160, 60, 0.6, 13)],
   },
-  dreamlands: {
-    key: WEST,
+  dreamlands: { // (the tale's west is where the game's map has it: +x, ui/mapView.ts)
+    key: -WEST,
     bodies: [
       { id: 'kadath', at: [520, 2650], size: 1.25, glow: 'gold', dome: 0.25 }, // "unknown Kadath, in the cold waste"
       // "those dog-like mountains carven into monstrous watching statues... squatted there in a hellish half circle, and their right hands were raised"
@@ -166,14 +166,14 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
       { id: 'carven', at: [-60, 2260], size: 0.66 },
       { id: 'carven', at: [1100, 2260], size: 0.66 },
       { id: 'carven', at: [1460, 1980], size: 0.62 },
-      { id: 'celephais', at: [1980, 420], size: 1.25, glow: 'gold', dome: 0.8 }, // "the marble walls and bronze statues... and the galleys from far places over the sea"
-      ...([[1560, 250, 70], [1640, 560, 118], [1500, 700, 40]] as const).map(([x, z, turn]): FarBody => ({ id: 'galley_moored', at: [x, z], turn, size: 1.5, light: 3.8, glow: 'gold', clear: 0.15 })), // "the harbour where the galleys lie"
-      { id: 'aran', at: [2900, 1050], size: 1.3 }, // "Mount Aran, its snowy peak overlooking the sea"
-      { id: 'serannian', at: [3100, -260], lift: 790, size: 1.35, light: 1.35, glow: 'rose', dome: 0.5 }, // "the pink marble city of the clouds"
-      { id: 'basalt_pillars', at: [-1250, 520], glow: 'pale', dome: 1, light: 0.8 }, // "the Basalt Pillars of the West"
+      { id: 'celephais', at: [-956, 420], size: 1.25, glow: 'gold', dome: 0.8 }, // "the marble walls and bronze statues... and the galleys from far places over the sea"
+      ...([[-536, 250, -70], [-616, 560, -118], [-476, 700, -40]] as const).map(([x, z, turn]): FarBody => ({ id: 'galley_moored', at: [x, z], turn, size: 1.5, light: 3.8, glow: 'gold', clear: 0.15 })), // "the harbour where the galleys lie"
+      { id: 'aran', at: [-1876, 1050], size: 1.3 }, // "Mount Aran, its snowy peak overlooking the sea"
+      { id: 'serannian', at: [-2076, -260], lift: 790, size: 1.35, light: 1.35, glow: 'rose', dome: 0.5 }, // "the pink marble city of the clouds"
+      { id: 'basalt_pillars', at: [2274, 520], glow: 'pale', dome: 1, light: 0.8 }, // "the Basalt Pillars of the West"
       { id: 'ngranek', at: [420, -1500], size: 1.25, light: 1.5 }, // "the graven face on hidden Ngranek"
     ],
-    clouds: [cloud(520, 2050, 2600, 170, 40, 0.75, 14), cloud(-1480, 520, 1500, 420, -20, 0.8, 15), cloud(-1350, 520, 760, 190, -10, 0.8, 16), cloud(2500, 700, 1700, 110, 120, 0.55, 17), cloud(420, -1150, 1700, 130, 90, 0.6, 18), { ...cloud(3300, -276, 1900, 620, 580, 0.95, 20), heaped: 'rose' }, { ...cloud(2860, -236, 1700, 300, 505, 0.97, 23), heaped: 'rose' }],
+    clouds: [cloud(520, 2050, 2600, 170, 40, 0.75, 14), cloud(2504, 520, 1500, 420, -20, 0.8, 15), cloud(2374, 520, 760, 190, -10, 0.8, 16), cloud(-1476, 700, 1700, 110, 120, 0.55, 17), cloud(420, -1150, 1700, 130, 90, 0.6, 18), { ...cloud(-2276, -276, 1900, 620, 580, 0.95, 20), heaped: 'rose' }, { ...cloud(-1836, -236, 1700, 300, 505, 0.97, 23), heaped: 'rose' }],
   },
   rlyeh: {
     key: WEST,
@@ -214,7 +214,7 @@ export const SKYLINES: Readonly<Record<string, FarRealm>> = {
   // The Outer Dark (round 73): the sky does most of the work (data/cosmos.ts); a few far shapes stand against it
   cloud_summit: {
     key: WEST,
-    bodies: [{ id: 'summits', at: [260, 1750], light: 0.45 }, { id: 'summits', at: [-1350, 1000], size: 0.5, turn: 160, light: 0.45 }, { id: 'summits', at: [1750, 800], size: 0.5, turn: 200, light: 0.45 }], // Hatheg-Kla, that "rises like a rock statue in a silent temple"
+    bodies: [{ id: 'summits', at: [260, 1750], light: 0.45 }, { id: 'summits', at: [-1350, 1000], size: 0.5, turn: 160, light: 0.45 }, { id: 'summits', at: [1750, 800], size: 0.5, turn: 200, light: 0.45 }], // from Hatheg-Kla, where one stands: "Men have felt the tears of the gods on white-capped Thurai", and lesser peaks
     clouds: [cloud(260, 1300, 2400, 190, -30, 0.9, 23), cloud(260, 1900, 2800, 260, 40, 0.8, 24), cloud(-700, 850, 1500, 130, -30, 0.85, 25), cloud(1250, 760, 1500, 130, -30, 0.85, 26)],
   },
   black_wood: { key: WEST, bodies: [{ id: 'wood_body', at: [420, 1950], turn: -24, size: 1.3, light: 2, glow: 'ember', clear: 0.5 }], clouds: [cloud(250, 1100, 1900, 66, -10, 0.65, 27)] }, // a wood that is a body

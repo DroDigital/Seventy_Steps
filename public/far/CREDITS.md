@@ -20,8 +20,8 @@ Made with Tripo Studio (text to model, hd, v3.5-20261108) on the author's accoun
 | `wood_body.s7f` | `01a2cf71-f588-758b-8cfb-bde259b6b154` | thinned, jointed; the eyes in the wood are this repository's | - |
 | `galley.s7f` | `01a2cf72-3606-72a7-be23-43ed3a8389a1` | thinned, her rigging taken off; masts, oars, lanterns and the sweep of her streamers are this repository's | her sails struck and her yards braced, at anchor: `galley_moored.s7f` |
 | `seated.s7f` | `01a2cf73-8f62-7134-9c2d-e03f1138f8f9` | thinned, its cloth loosened, jointed | its pillar, cut off in Blender, under the broken idol: `tulu.s7f` (K'n-yan) |
-| `pipers.s7f` | `01a2cf73-cbec-7e8e-b69c-3319796bd550` | six of them, no two alike in size or stance, thinned; arms and bodies jointed | - |
-| `pipers.s7f` | `01a2cf71-0f92-7eaf-acf1-119bb69ca8ba` | with the dancers; thinned | - |
+| `pipers.s7f` | `01a2cf73-cbec-7e8e-b69c-3319796bd550` | three of them, no two alike in size or stance, thinned; arms and bodies jointed | - |
+| `pipers.s7f` | `01a2cf71-0f92-7eaf-acf1-119bb69ca8ba` | three of them, between the dancers; thinned, bodies jointed | - |
 | `derelict.s7f` | `01a2cf72-8813-7c51-a464-6ef5e05d2903` | thinned, what is left of her rigging taken off; her corpse-lights are this repository's | broken in two in Blender and laid on the reef: `wreck.s7f` (Innsmouth) |
 | `black_galley.s7f` | `01a2cf72-8732-7689-be7d-ca5c4660c564` | thinned, her rigging taken off; her oars are this repository's | - |
 | `rlyeh.s7f` | `01a2d0b9-095a-73d9-916e-c8f20a7f9f50` | thinned, set up at 470 metres; the water that runs out of it is this repository's, its weed loosened | - |

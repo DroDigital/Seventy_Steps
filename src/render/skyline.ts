@@ -18,6 +18,7 @@ import { FALSE_CITY, GLOWS, SKYLINES, type FarBody } from '../data/skylines';
 import { LIGHT, SKY, WORLD } from '../data/tuning';
 import { nightOf, phaseOf } from '../systems/clock';
 import { rectDistance, regionRect, type Rect } from '../world/worldMap';
+import { createArrival } from './arrival';
 import { FAR_ORDER, createCurtain } from './far/curtain';
 import { FAR_NERVES, farBodyMesh, farCaster, type FarLit } from './far/farBodyMesh';
 import { domeLight, lampLight, type FarLight } from './far/farLights';
@@ -183,8 +184,8 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
   let stirred = false;
   let lastStir = -Infinity;
   let lastAhead = -Infinity;
+  const arrived = createArrival();
   let lastRegion: string | null = null;
-  let leaptAt = -Infinity;
   const [about, box] = [new THREE.Box3(), new THREE.Box3()];
   let mapped: Realm | null = null; // whose the map was when it was last begun
   let [turning, passed, flash] = [1, 0, 0]; // the share of a change this frame makes, its seconds, and how the sky flashed in the last
@@ -285,11 +286,8 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       last = time;
       was.copy(cam);
       farEye(camera, eye);
-      // A journey. Its leap may be seen a frame before the realm is another (the realm is told in a step of the game, and a fast display draws between two): it is remembered until then.
-      const leapt = was.distanceToSquared(cam) > SKY.jump * SKY.jump;
+      const jumped = arrived(time, region, was.distanceToSquared(cam) > SKY.jump * SKY.jump);
       const crossed = region !== lastRegion;
-      if (leapt) leaptAt = time;
-      const jumped = leapt || (crossed && Math.abs(time - leaptAt) < 0.1);
       lastRegion = region;
       const k = jumped ? 1 : Math.min(1, dt / SKY.fade); // (a journey: that land's far hills stand there as it is first seen)
       [turning, passed, flash] = [k, dt, sky.uFlash!.value as number];

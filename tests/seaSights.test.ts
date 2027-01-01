@@ -1,9 +1,11 @@
 /** What is seen on the sea and in it (2026-12-31; docs/HORIZON.md): what comes, where it goes, how it holds itself, and when. */
 import * as THREE from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { FAR } from '../src/data/farLooks';
 import { getRegion, REGIONS } from '../src/data/regions';
 import { REALM_SIGHTS, SIGHT_BODY, SIGHT_TIMES, SIGHTS, type SightId } from '../src/data/seaSights';
 import { RENDER, WORLD } from '../src/data/tuning';
+import { FAR_ORDER } from '../src/render/far/curtain';
 import { createSeaSights, chooseSight, openSea, type SightDeps, type SightScene } from '../src/render/seaSights';
 import { ARM, armLine, armState, armThick, armTime, FRAME, type ArmLife } from '../src/render/sights/armLine';
 import { createArmBody, SIDES } from '../src/render/sights/armBody';
@@ -283,6 +285,22 @@ describe('when they come (render/seaSights.ts)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.4);
     const n = (madness: number): number => Object.values(run(scene({ madness }), 1500)).reduce((a, b) => a + b, 0);
     expect(n(1)).toBeGreaterThan(n(0));
+  });
+
+  it('a ship that is hardly there yet is drawn after what stands behind her, and shows it, not a hole; and once she hides it, before it', () => {
+    const three = new THREE.Scene();
+    const sights = createSeaSights(three, deps());
+    sights.call('derelict', 0);
+    const order = new Map<boolean, Set<number>>([[true, new Set()], [false, new Set()]]);
+    for (let t = 0; t < 30; t += 0.1) {
+      sights.update(t, scene({ calm: false }));
+      const ship = three.children.find((o) => o.name === 'derelict') as THREE.Mesh | undefined;
+      if (ship?.visible) order.get((ship.material as THREE.ShaderMaterial).uniforms.uAlpha!.value < FAR.starCover)!.add(ship.renderOrder);
+    }
+    expect([...order.get(false)!]).toEqual([FAR_ORDER.body]);
+    expect(order.get(true)!.size).toBe(1);
+    expect([...order.get(true)!][0]).toBeGreaterThan(FAR_ORDER.veil);
+    expect([...order.get(true)!][0]).toBeLessThan(FAR_ORDER.curtain);
   });
 
   it('each can be called up, lives its life and leaves nothing drawn; it is seen to its end by one who walks over into the next realm, and goes at once with a journey', () => {

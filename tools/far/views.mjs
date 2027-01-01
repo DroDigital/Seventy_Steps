@@ -1,6 +1,6 @@
 /** Where the horizon and the sea are photographed from (tools/horizon_shots.mjs, tools/far_studio.mjs). */
 
-/** A shot: where it is taken from, in metres from the realm's south-west corner (`h` over the ground or the sea there), and the bearing looked along (degrees: 0 north, 90 east) and how far up. */
+/** A shot: where it is taken from, in metres from the realm's south-west corner (`h` over the ground or the sea there), and the bearing looked along (degrees: 0 north, 90 +x, which the code calls east and the game's map draws as west) and how far up. */
 export const SHOTS = [
   { name: 'hub_south', realm: 'hub', from: [250, -14], look: 180, up: 4 },
   { name: 'hub_northeast', realm: 'hub', from: [330, 330], look: 27, up: 9 },
@@ -9,6 +9,7 @@ export const SHOTS = [
   { name: 'innsmouth_east', realm: 'innsmouth', from: [524, 200], look: 88, up: 5 },
   { name: 'innsmouth_titan', realm: 'innsmouth', from: [524, 330], look: 82, up: 10 },
   { name: 'providence_east', realm: 'providence', from: [522, 250], look: 80, up: 4 },
+  { name: 'providence_head', realm: 'providence', from: [522, 250], look: 100, up: 9 },
   { name: 'vermont_north', realm: 'vermont', from: [260, 516], look: 0, up: 6 },
   { name: 'mountains_north', realm: 'mountains', from: [250, 480], look: 0, up: 12 },
   { name: 'mountains_northeast', realm: 'mountains', from: [400, 400], look: 45, up: 12 },

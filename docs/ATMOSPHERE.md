@@ -219,7 +219,7 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 
 ### Knobs
 
-`DOME` {strength 0.62, across 0.58, up 0.95, lit 0.3, floor 0.62, night 0.28, near [150,340], half 1500, overcast 0.7}; `LAMPS` (region, body, period, phase, colour, size); `BEAM` {pilot, flash, reach 24 m, thick, turn 40}; `WINK.nerves`; `EYE` {vignette {dark 1.22, lantern 1.1, lit 0.72}, bloom 0.2, clamp [0.28, 0.6], rise 0.7, fall 2.4, take [0.1, 0.65], roofed 0.4}.
+`DOME` {strength 1.15, across 1.7, up 3.4, night 0.28, near [150,340], half 1500, overcast 0.7}; `LAMPS` (region, body, period, phase, colour, size); `BEAM` {pilot, flash, reach 24 m, thick, turn 40}; `WINK.nerves`; `EYE` {vignette {dark 1.22, lantern 1.1, lit 0.72}, bloom 0.2, clamp [0.28, 0.6], rise 0.7, fall 2.4, take [0.1, 0.65], roofed 0.4}.
 
 
 ### Left out

@@ -4,9 +4,10 @@
  */
 
 import * as THREE from 'three';
-import { farMistOf } from '../../data/farLooks';
+import { FAR, farMistOf } from '../../data/farLooks';
 import { FAR_MOTION } from '../../data/farMotion';
 import { GLOWS, type FarBody } from '../../data/skylines';
+import { FAR_ORDER } from '../far/curtain';
 import { farBodyMesh, type FarBodyMesh } from '../far/farBodyMesh';
 import { farShape, fetchFar } from '../far/farLibrary';
 import { glowBehind } from '../far/farLights';
@@ -68,6 +69,7 @@ export function createVessel(scene: THREE.Scene, def: FarBody, mist: readonly [n
       body.mesh.rotation.set(-s.pitch, turned(p, s.heading), s.roll);
       body.mesh.updateMatrixWorld(true);
       alpha.value = s.there;
+      body.mesh.renderOrder = s.there < FAR.starCover ? FAR_ORDER.light - 2.5 : FAR_ORDER.body; // (while she is hardly there, what stands behind her shows through, and so is drawn before her)
       body.mesh.visible = s.there > 0.01 && farSeen(farEye(camera, eye), body.mesh.geometry.boundingSphere!, body.mesh.matrixWorld);
       const motion = FAR_MOTION[def.id];
       if (body.mesh.visible && body.pose && motion) farPose(farShape(def.id)!.model.bones, motion, time, LOOK, body.pose);

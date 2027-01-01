@@ -2,17 +2,19 @@
  * A far body told in fewer faces (2027-01-01; docs/HORIZON.md): the water before the eye mirrors the whole horizon once more, at half the picture's
  * size and through its own ripples (render/reflection.ts), and a citadel of four hundred thousand faces is a few dozen dots across there. So its
  * corners are gathered, all that lie in one cell of space on one of them, and the faces that come to nothing are left out. The corners
- * are the body's own, so it moves and is lit as the whole one. Pure: it is made where the body is unpacked (farWorker.ts).
+ * are the body's own, so it moves and is lit as the whole one. What is built of flat walls has corners of its own for every wall, and one of them
+ * cannot stand for the next, which faces another way: that is mirrored whole. Pure: it is made where the body is unpacked (farWorker.ts).
  */
 
 const LIGHT = 30_000; // faces: one of fewer is mirrored whole
 const CELLS = 160; // along its longest side...
 const LEAST = 0.8; // ...but none of fewer metres than this (a dot of the mirror where the ships go)
+const WALLS = 0.8; // corners to a face: with more, it is flat walls (what is smooth has one to every two faces)
 const WORTH = 0.6; // and where no more is saved than the rest of this share, it is mirrored whole
 
 /** The faces of a body in few, as corners of its own; none where it has few. `place`: four numbers to a corner, the first three across its box, ÷ 65535. */
 export function roughFaces(place: Uint16Array, index: Uint32Array, box: readonly [number, number, number, number, number, number]): Uint32Array {
-  if (index.length < LIGHT * 3) return new Uint32Array(0);
+  if (index.length < LIGHT * 3 || place.length / 4 > (index.length / 3) * WALLS) return new Uint32Array(0);
   const long = [box[3] - box[0], box[4] - box[1], box[5] - box[2]];
   const cell = Math.max(LEAST, Math.max(...long) / CELLS);
   const [nx, ny, nz] = long.map((l) => l / cell / 65535) as [number, number, number]; // cells to a step of `place`
