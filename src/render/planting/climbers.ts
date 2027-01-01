@@ -139,6 +139,8 @@ function waysOfHouse(p: Prop, tall: number, r: Rng): Way[] {
 
 /** How near a stem's middle comes to a window's frame (metres): its own leaves reach on to it. */
 const SILL = 0.2;
+/** How far before a house's wall it hangs (metres): its quoins and its string course stand 4.5 and 6.5 cm out of it. */
+const PROUD = 0.05;
 /**
  * Those of a house that is wholly given over to it: a mass on its sides and its back, as high as the eaves at one end and low at the other, closing round the windows and not over them; and its front's
  * two corners.
@@ -170,20 +172,20 @@ function waysOverHouse(p: Prop, tall: number, rich: number, r: Rng): Way[] {
   const face = (half: number, columns: readonly number[], at: (u: number, y: number) => V3, n: V3): void => {
     const own = r() * 9;
     const from = r() < 0.5 ? -1 : 1; // the end it came up at, and is highest
-    for (let u = -half + 0.2; u < half - 0.15; u += 0.36 + 0.12 * r()) {
+    for (let u = -half + 0.14; u < half - 0.06; u += 0.36 + 0.12 * r()) {
       const near = 0.5 + 0.5 * from * (u / half);
       const high = most * Math.min(1, 0.26 + 0.98 * near ** 1.3 + 0.15 * Math.sin(u * 1.3 + own) + 0.07 * Math.sin(u * 3.1 + own * 2)) * (0.93 + 0.1 * r());
       const shut = columns.some((c) => Math.abs(c - u) < WINDOW_REACH.plain + SILL);
       const lean = (r() - 0.5) * 0.24;
-      stem((y) => at(Math.max(-half + 0.12, Math.min(half - 0.12, u + lean * Math.sin(y * 0.9 + own + u))), y), n, high, (y) => shut && framed(y));
+      stem((y) => at(Math.max(-half + 0.1, Math.min(half - 0.1, u + lean * Math.sin(y * 0.9 + own + u))), y), n, high, (y) => shut && framed(y));
     }
   };
   for (const side of [-1, 1] as const) {
     if (wing?.side === side || r() >= rich) continue;
-    face(hd, [0], (u, y) => ({ x: side * hw, y, z: u }), { x: side, y: 0, z: 0 });
-    for (const d of [0.2, 0.52]) stem((y) => ({ x: side * (hw - d), y, z: hd }), { x: 0, y: 0, z: 1 }, most * (0.9 - d) * (0.5 + 0.5 * r()), () => false);
+    face(hd, [0], (u, y) => ({ x: side * (hw + PROUD), y, z: u }), { x: side, y: 0, z: 0 });
+    for (const d of [0.2, 0.52]) stem((y) => ({ x: side * (hw - d), y, z: hd + PROUD }), { x: 0, y: 0, z: 1 }, most * (0.9 - d) * (0.5 + 0.5 * r()), () => false);
   }
-  if (r() < rich) face(hw, windowColumns(hw), (u, y) => ({ x: u, y, z: -hd }), { x: 0, y: 0, z: -1 });
+  if (r() < rich) face(hw, windowColumns(hw), (u, y) => ({ x: u, y, z: -hd - PROUD }), { x: 0, y: 0, z: -1 });
   return out;
 }
 
