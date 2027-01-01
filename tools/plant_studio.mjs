@@ -16,7 +16,7 @@
  * it (0: the game's own lens, behind him), `--round` degrees about it; at picture number `--fright` it takes fright. `--who`: which of a company, from its middle out; `--over`: the lens so many metres over it, looking
  * `--look` metres over it (for what is small and low); `--holds`: the lens stays where it was as it goes; `--middle`: it is on the middle of them all. `--comes`:
  * from picture `--fright` on he walks up to it at so many m/s, and it does of itself what it does.
- * Any subject may say for itself what the flags say for all, after a `/`: `vermont:deer:2/away=7,middle,out=deer` (`out`: a sheet of its own beside <out.png>). With `--life`, `<name>@<x>,<z>` is a wonder.
+ * Any subject may say for itself what the flags say for all, after a `/`: `vermont:deer:2/away=7,middle,out=deer` (`out`: a sheet of its own beside <out.png>). With `--life`, `<name>@<x>,<z>` is a wonder; `by=<x>:<z>`: the one of its kind nearest to there.
  * `--wonder`: what lives by render/wonders/ (the lice, a shoal, the dolphins; the nth nearest of them), the investigator at (x, z), the lens `--away` metres from it and `--over` over it, `--run` seconds having gone by.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -68,7 +68,7 @@ if (args.includes('--alone')) {
   }]) : thing ? await page.evaluate(([s, w]) => window.plants.wonder(s, w).catch((e) => ({ error: String(e.stack) })), [{
     ...common, at: [...want.split('@')[1].split(':')[0].split(',').map(Number), num('--yaw', 0)], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 50),
   }, {
-    name: want.split('@')[0], which: Number(want.split(':')[1] ?? 0), away: num('--away', 5), over: num('--over', 1.2), look: num('--look', 0), bear: num('--round', 0), run: num('--run', 3), comes: num('--comes', 0),
+    name: want.split('@')[0], which: Number(want.split(':')[1] ?? 0), away: num('--away', 5), over: num('--over', 1.2), look: num('--look', 0), bear: num('--round', 0), run: num('--run', 3), comes: num('--comes', 0), by: own.by?.split(':').map(Number),
   }]) : await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
     ...common, at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66),
   });

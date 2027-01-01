@@ -269,6 +269,8 @@ describe('the companies of the ground', () => {
     const herds = some.get('mountains')!.filter((h) => h.rule.critter === 'seal');
     const c = raise(herds.reduce((p, q) => (q.nests.length > p.nests.length ? q : p)));
     for (const h of herds) for (const n of h.nests) expect(waterOver(n.x, n.z), 'on the ice').toBeLessThan(-0.05);
+    const noses = herds.flatMap((h) => h.nests.map((n) => waterOver(n.x + Math.sin(n.yaw!) * 1.1, n.z + Math.cos(n.yaw!) * 1.1)));
+    expect(noses.filter((d) => d > 0).length, 'and hardly one with its nose in the water').toBeLessThan(noses.length * 0.1);
     const did = new Set<string>();
     let t = pass(c, 0, 90, FAR, 0, (l) => void did.add(l.act ?? ''));
     expect([...did].sort()).toEqual(['sleep', 'wake']);

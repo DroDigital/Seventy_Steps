@@ -8,6 +8,7 @@ import type { V3, XZ } from '../core/geom';
 import { createRng, hash2 } from '../core/rng';
 import { CRITTERS, type Habit } from '../data/fauna';
 import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds';
+import { LIFE_MODELS } from '../data/lifeModels';
 import { WORLD } from '../data/tuning';
 import { onRow, ROW_STEP, rowAlong, type RowPoint } from './bedRows';
 import { chunkContent } from './chunks';
@@ -176,7 +177,10 @@ function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
     const at = { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r };
     if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < (rule.apart ?? 0.75)) || steep(at.x, at.z) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
     const aside = (rng() - 0.5) * (rng() < 0.25 ? 4.5 : 1.7);
-    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: a + Math.PI + aside });
+    let yaw = a + Math.PI + aside;
+    const long = (LIFE_MODELS[rule.critter]?.lies?.[0] ?? 0) * 1.5; // (a long one that sleeps out of the water turns till its nose is out of it too)
+    for (let k = 0; wet < 0 && k < 12 && waterOver(at.x + Math.sin(yaw) * long, at.z + Math.cos(yaw) * long) > -0.03; k++) yaw += aside < 0 ? -0.25 : 0.25;
+    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw });
   }
   return out;
 }
@@ -227,6 +231,7 @@ function herdOf(region: string, n: number, i: number, j: number): Herd | null {
     const nests = row === undefined ? company(rule, x, z, seed) : (row?.nests ?? []);
     if (nests.length < rule.count[0]) continue;
     const mid = row ? onRow(row.line, ((row.line.length - 1) * ROW_STEP) / 2) : { x, z };
+    if (row && !fits(mid.x, mid.z, region, rule.ground, rule.spread)) continue; // (the edge of the bed is a little way off)
     const herd: Herd = { rule, region, seed, x: mid.x, y: lie(mid.x, mid.z), z: mid.z, water: ok.water, nests: [], ...(row ? { line: row.line } : {}) };
     (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
     out = herd;

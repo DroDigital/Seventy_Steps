@@ -71,6 +71,7 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   kangaroo: ['stand', 'alert', 'graze', 'walk', 'run'],
   lizard: ['bask', 'bob', 'cock', 'alert', 'run'],
   seal: ['sleep', 'wake', 'alert', 'leap', 'dive'],
+  grazer: ['graze', 'sit', 'walk', 'shut', 'open'],
 };
 
 function read(path: string): CreatureModel {

@@ -45,7 +45,7 @@ import { nestsOf } from '../../src/world/haunts';
 import { herdsIn } from '../../src/world/herds';
 import type { Level } from '../../src/world/planting';
 import { strandAt, surface } from '../../src/world/terrain';
-import { chunkOf, regionAt, regionRect } from '../../src/world/worldMap';
+import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
 import { readScan } from '../../src/render/groundScans';
 
@@ -142,7 +142,7 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
   [WORLD.load, WORLD.keep] = [s.near, s.near + 1];
   const [x, z, turn] = s.at;
   const yaw = turn * D;
-  const region = regionAt(x, z)?.id ?? 'dreamlands';
+  const region = realmAt(x, z)?.id ?? 'dreamlands';
   while (!sheetCome(region) && FAMILIES[region]) await new Promise((r) => setTimeout(r, 100));
   do {
     world.update(x, z, 60);
@@ -220,7 +220,7 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
   const was = shy.startle;
   if (!want.comes) shy.startle = 0; // (it is looked at, and does not go until it is told to)
   walk = undefined;
-  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6))
+  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && (l.company ? l.company.herd === (spot as unknown) : Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < 6))
     .sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
   let seen!: Seen;
   const run = (seconds: number): void => lived(s, seen, seconds);
@@ -263,6 +263,8 @@ export interface WonderShot {
   name: string; which: number;
   /** The lens: metres from it, over it, and degrees about it from where the investigator stands; how far over its place it looks. */
   away: number; over: number; bear: number; look: number;
+  /** The one of them nearest to this place, and not to him. */
+  by?: readonly [x: number, z: number];
   /** Seconds that go by before the first picture; m/s he comes up to it at while they are taken. */
   run: number; comes: number;
 }
@@ -303,7 +305,9 @@ async function wonder(s: PlantShot, want: WonderShot): Promise<{ shots: { png: s
   const got = await shoot({ ...s, gap: 0 }, (f, v) => {
     if (!f) lived(s, v, want.run);
     for (let k = 0; !f && k < 60 && !spot; k++) {
-      spot = wonders!.places()[want.name]?.[want.which];
+      const all = wonders!.places()[want.name] ?? [];
+      const far = (p: { x: number; z: number }): number => Math.hypot(p.x - want.by![0], p.z - want.by![1]);
+      spot = want.by ? all.reduce((a, b) => (a && far(a) < far(b) ? a : b), all[0]!) : all[want.which];
       if (spot) spot = { ...spot };
       else {
         wonders!.call(want.name);
