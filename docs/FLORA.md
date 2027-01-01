@@ -279,6 +279,72 @@ wave that crosses the field now and then. In a gust the roses let petals go, whi
 **Play.** No way, door, post, sign, chest or telegraph is grown over: each point of the land has a height it may be grown to (`PlantSheet.room`), nothing on a way, the ankle beside it, the knee a few metres
 off. When a fight is on, all that grows about it goes down to the ankle from the middle outward in about a second, and rises again when it is done; what would stand between the lens and the investigator lies lower.
 
+### The university's planting plan
+
+What it was: a lawn that was no lawn: the same yellow October tufts as on any hill, each alone, over brown earth and to the very steps of the halls.
+
+**The words.** The tales say nothing of what grows at Miskatonic; they give a college, old, rich and frightened of what it keeps, in a town "changeless, legend-haunted", and the month the game stands in. So the plants are those of a New England
+college's grounds of 1890, in the last week of October of a year in which the gardeners stopped coming.
+
+**The idea: a kept garden let go.** What was clipped has outgrown its clipping, what was mown has seeded, what was swept lies where it blew. Nothing is wild here and nothing is tended: one sees in every bed the line somebody once drew, and how far it has
+been crossed.
+
+**One shape language, three strokes.** *The round that was clipped*: box, copper beech and yew, each with the shears' outline still in it and long shoots standing out of that. *The leaf laid flat*: ivy, ground ivy and fallen leaves, one over another like
+tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's buttons, honesty's silver pennies, snowberries, hips, a ring of toadstools. Nothing bows over (that is the Dreamlands'), nothing arches and roots again (Dunwich's, Arkham's).
+
+**The palette.** Old gold and bronze over ivy's near-black green. Leaf: box, yew and ivy `#171e13` to `#98a26a`; lawn `#6a7040`; what has seeded `#857848` to `#cdba82`. Blossom: **gold to bronze** (tansy `#d6a94a`, chrysanthemums `#a8632f`) and, few,
+**white and a pale blue** (the asters; the blue at hue .61). Accent: a dark red, in hips and in the creeper on the houses.
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Turf* | a lawn some weeks past its last mowing, clover in it | 0.06–0.11 | by the ways, in the fairy rings |
+| *Seeding* | the same grass where nobody came: fine stalks with open heads | 0.25–0.52 | the fields |
+| *Leaves*, *leafheap* | elm's and oak's, flat, and blown together | 0.07–0.5 | under trees, along walls and hedges |
+| *Groundivy* | ivy that had no wall to go up | 0.1–0.2 | under trees, at walls' feet |
+| *Box* | a hedge, each running into the next, whips standing out of its flat top | 0.85–1 | the verges, house fronts |
+| *Beech*, *yew* | rounds, cones, and a cone set on a drum | 1–2.7 | the second row of a verge; singly and by threes |
+| *Tansy* | flat heads of gold buttons on ferny stalks, half gone brown | 0.6–1.05 | the fields, in drifts |
+| *Asters*, white and blue | sheaves leaned out under their own weight | 0.5–0.95 | behind the hedges; narrow drifts in the fields |
+| *Mums* | cushions of bronze, gold and cream | 0.34–0.6 | borders, a ring's middle |
+| *Hips* | rose canes strung with hips, a few leaves left | 0.7–1.9 | walls, fields, by threes |
+| *Honesty*, *snowberry*, *funkia* | pennies; berries; great leaves gone down gold | 0.3–1 | walls and hedges; under trees; borders |
+| *Ringcaps* | toadstools, in a ring | 0.09–0.22 | the rings |
+| *Ivy*, *creeper* | climb | to 5 m | ivy on what is stone, the dark red creeper on houses, ivy on one tree in three |
+
+**The places.** *Verge*: turf at the stones, then for tens of metres on both sides alike a hedge with asters over it, or chrysanthemums before tansy and copper beech, or only the leaves that blew there. *Kept* (to thirteen metres from a way): short lawn and
+leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
+the slope, white and blue beside each other, hips, and one dark yew or beech in six. *Glades* are fairy rings: a round of short turf inside a ring of toadstools, a yew or a cushion of chrysanthemums in its middle.
+
+**How it moves.** The seeding grass and the asters run with the wind and the clipped rounds hardly stir but for their whips; leaves let go of the beeches in a gust.
+
+### Arkham's planting plan
+
+What it was: the same tufts, in a greener light, to the brink of the Colour's court; no one could have told from the ground where it had been.
+
+**The words** (*The Colour Out of Space*): "West of Arkham the hills rise wild, and there are valleys with deep woods that no axe has ever cut." "Weeds and briers reigned, and furtive wild things rustled in the undergrowth." "The trees grew too thickly, and
+their trunks were too big for any healthy New England wood", and the floor "was too soft with the dank moss and mattings of infinite years of decay". Of the heath: "five acres of grey desolation that sprawled open to the sky like a great spot eaten by acid
+in the woods and fields"; "no vegetation of any kind on that broad expanse, but only a fine grey dust or ash which no wind seemed ever to blow about. The trees near it were sickly and stunted, and many dead trunks stood or lay rotting at the rim." Of the
+year of it: the skunk-cabbages "by the woods across the road", never "of such size seen before"; "the asters and goldenrod bloomed grey and distorted"; the hollyhocks of the front yard; and "by September all the vegetation was fast crumbling to a greyish
+powder".
+
+**The idea: one planting in four states, by how far off the well is** (`heart`, the measure `off`). The same five plants are met four times as one walks in: as they should be, too much of them; swollen and the wrong colour; as husks; and as the dust they fell to.
+That edge is the picture.
+
+| Metres from the well | What | Grass | Canes | Plumes | Rounds and towers |
+| --- | --- | --- | --- | --- | --- |
+| over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod* | *burdock*, *thicket*, *hoods* |
+| 95–140 | *sick*: taller, pale, twisted | *palegrass* | *swollenbrier* | *crookrod*, its plume wound up | *greyaster*, *hollyhock* |
+| 75–100 | *husk*: grey, broken, **bent to the well, and no wind moves it** | *huskgrass* | *huskbrier* | *huskrod* | *huskstalk*; dead trunks |
+| under 80 | *ash*: nothing | grey dust | | | |
+
+**One shape language.** *The cane that goes over and into the ground again*, *the plume*, *the great leaf laid on the others*. In each state the same three, nearer to breaking.
+
+**The palette.** Rank: a sour green held under .3 saturation, ochre, rust, goldenrod's dull gold, the hoods' liver red. It drains to straw and bone, and then to one grey. **Nothing shines** beyond what shines there already.
+
+**The places outside the heath.** *Meadow*: lodged grass, goldenrod and briers in bands, thickets higher than a man. *Wood's eaves* and *wood*: mould and moss, skunk-cabbage hoods, burdock; the sculpted `skunk_cabbage` by twos and threes, and in the
+glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks; wild grape from the boughs. More trees, too stout for their height,
+outside; dead and blasted ones by the score at the rim.
+
 ### Vermont's planting plan
 
 What it was: one dark hillside after another with the same October tufts strewn on all of them, yellow and green, each alone; the same in a wood as on a pasture; its woods a scatter of trunks on bare mould.
