@@ -1,9 +1,9 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 000000000..3e59bcb8f
+index 000000000..1f3400a6d
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,98 @@
 +# The bosses' bodies in his way (2026-12-31)
 +
 +The author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through."
@@ -13,28 +13,37 @@ index 000000000..3e59bcb8f
 +`separate`), and a colossus its shins and feet (stance.ts): he stood in a dragon's tail, and walked through Hastur's hem.
 +
 +Where it lives: `src/systems/solid.ts` (who is held, how he is stopped and moved), `src/systems/solidPose.ts` (where the parts are), `src/render/models/livingBodies.ts` (the body itself,
-+played for the picture and the simulation both, which is where they come from), `src/data/solidTuning.ts` (every number, and which parts are limbs). Tests: `tests/bossSolid.test.ts`,
-+`tests/bossSolidPose.test.ts`. The measure: `node tools/solid.mjs`.
++played for the picture and the simulation both, which is where they come from), `src/systems/drawnPose.ts` (how it is handed over), `src/data/solidTuning.ts` (every number, and which parts
++are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The measure: `node tools/solid.mjs`.
 +
 +## The rule
 +
 +1. **His own step ends at the skin, or slides along it.** It never takes him into a part, at any speed, nor deeper into one that has come into him.
 +2. **A part that comes into him moves him aside,** the shortest free way, gathering to `SOLID.give` metres a frame, and to at most twice that where it has come down about him and he is a
 +   metre within it (`SOLID.deeper`). What comes on at him bears him before it on top of that, at its own pace up to a bound: a limb `SOLID.bears`, a colossus's (its foot comes down further off
-+   at one step than he walks in a second) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
-+   own move go on.
-+3. **What strikes him is a hit, not a push.** From `SOLID.lead` frames before a blow may land until it has landed on him or is over, the limbs that deliver it (`strikesWith`, from the
-+   blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Nor do the limbs of one that draws back put him out of the
-+   blow's reach before it is struck (`SOLID.keeps`): he goes round before them instead.
++   at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
++   own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
++   then it is along it, or to the nearest place that is free.
++3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until `SOLID.trail` frames after it can land no
++   more, the limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, it finds whom it found before, and its follow-through
++   does not drag him round to the body's side. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who
++   stands before it is borne straight back (`SOLID.back`), not round. (Without the last two the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and
++   the second turn of Medusa's dance 48 in 68; now 34 in 55, for one who stands in the crook of the coil is beside the bite, and 66 in 67.)
 +4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
 +   him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
-+5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him; a great one (`SOLID.ploughs`) bears him before it.
++5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
++   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it.
 +6. **A body at rest is not a trap.** One that walks at him stops at his skin, and its brain counts it as having come up to him (`hasMet`) until he is `SOLID.stays` off it, so that it stands,
 +   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him.
 +7. **Walls win.** He is never pressed into one. A body that has him against one gives him room, if it can move at all.
-+8. **Never shut in.** Where he presses to be gone and there is no way on foot out from among its parts (a walk over the free ground about him finds none), they let him through till he is
-+   clear, and he slips through at a good pace: the limbs that stand in the way he presses, and if that does not free him whatever else stands there. Nothing else of the body, and nothing
-+   that comes at him after. (Yig's coil, Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
++8. **Never shut in.** Where he has pressed to be gone for `SOLID.waits` frames and got nowhere, the free ground about him is walked through (`SOLID.maze`). If it leads out, he is held, and has to
++   find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
++   thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. (Yig's coil,
++   Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
++9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
++   what lies before him on the ground (a rope, a tail, a hem, which keep his feet a metre from the rest) comes down to it, as it does to a small body. And he turns, locked on or not, to the
++   middle of the horror as long as something of it lies before him on the way there within his blade's reach, else to the part that is nearest, which he keeps to till another is well nearer
++   (`strikeAt`, stance.ts). Of a colossus it is always the part that is nearest, as it was.
 +
 +Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
 +through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
@@ -70,10 +79,22 @@ index 000000000..3e59bcb8f
 +screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
 +go a step it never took.
 +
-+What it costs: nothing is posed twice. In a fight the body is posed sixty times a second, on a quick screen less often than before, and the simulation's own share is a few hundredths of a millisecond a
-+step. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes it on by itself. Where a body is drawn as its sprite (`?models=off`), or nothing is
-+drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them, and go over into one another in the picture's own time. The blades still meet the hurt shapes, as
-+they did.
++What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
++the simulation and of posing together, for each picture, without the rule and with it (2027-01-01, a busy machine: the shares count, not the milliseconds):
++
++| | 30 pictures a second | 60 | 144 |
++|---|---|---|---|
++| The Outsider | 0.87 > 1.39 ms | 0.42 > 0.47 | 0.20 > 0.12 |
++| Yig | 0.62 > 1.10 | 0.29 > 0.30 | 0.20 > 0.13 |
++| Cthulhu | 3.85 > 4.38 | 2.05 > 1.74 | 1.35 > 0.67 |
++| Shub-Niggurath | 2.49 > 3.30 | 1.05 > 0.95 | 0.79 > 0.55 |
++| Azathoth | 1.24 > 1.96 | 0.78 > 0.74 | 0.52 > 0.31 |
++
++So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
++machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
++
++Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
++into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
 +
 +## After changing a horror
 +
@@ -82,7 +103,7 @@ index 000000000..3e59bcb8f
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +- a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index 01d799483..cd2cee4d3 100644
+index 01d799483..9c4e8a680 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -1002,6 +1002,12 @@ New work adds its line here, not to CLAUDE.md.
@@ -91,7 +112,7 @@ index 01d799483..cd2cee4d3 100644
    pass), `render/rainShelter.ts` and `render/shaders/shelter.ts` (what stands between the ground and the rain), `render/rainState.ts` (what the weather tells it). `tools/rain_shots.mjs`; `tests/puddles.test.ts`, `rain.test.ts`, `rainWebGL.test.ts`.
 +- 2026-12-31, every part of a horror is solid to the investigator (docs/BOSS_SOLID.md): `systems/solid.ts` (his step stopped at the skin, the push of a part that comes into him, what strikes him
 +  or what he rolls through let by, the way out; `solidSystem` last in `movementSystem`; `partsPush` for a mount, `fightDistance` and `hasMet` for its brain in `tactics.ts`), `systems/solidPose.ts` (its parts where they
-+  are drawn: `solidParts`; `holdAsDrawn`, by which the picture's side hands them in), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
++  are drawn: `solidParts`), `systems/drawnPose.ts` (`holdAsDrawn`, by which the picture's side hands them in; `hurtParts.ts` reads it too, so a blade finds them there), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
 +  `modelViews.ts` between its last two steps (`shown`); `capsulesDrawn`), `playInput` in `render/models/modelLiving.ts` (what any body's player is told), `bonesBetween` in `modelPose.ts`, `systems/aloft.ts`,
 +  `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
 +  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
@@ -126,10 +147,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..c7b04cf15
+index 000000000..40bb78934
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,92 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -152,8 +173,11 @@ index 000000000..c7b04cf15
 +
 +  // A blow is a hit, not a push.
 +  lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
++  trail: 14, // ...and for which, once it can strike no more, they go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the blow that follows
 +
 +  keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
++
++  back: 4, // one who stands before a body whose blow is on its way is borne straight back before it, and not round to its side where the blow goes by him, if that frees him within this many times the shortest way
 +
 +  // What a dodge goes through while nothing can touch it: limbs, and only such as a man could be thrown past. Never the trunk, never a colossus's leg.
 +  thin: 0.6, // metres: the radius of a part he may roll through
@@ -195,8 +219,8 @@ index 000000000..c7b04cf15
 +
 +export const isLimb = (part: string, radius: number): boolean => LIMB.test(part) || (part === 'trunk' && radius < FEELS);
 +
-+/** Limbs of one kind go together: the arm with the hand that strikes, on its own side. */
-+const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/];
++/** Limbs of one kind go together: the arm with the hand that strikes, on its own side; the tail with the coil it ends. */
++const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/, /^(tail|rattle|coil)/];
 +const CORE = /^(mass|body|belly|hips|chest|breast|torso|robe|mantle|cloud|core|root$|rim|domes|stone|cloth|shroud|cape|cloak|coat|womb|globe|middle|vapour|column|rump|back|plate)/;
 +const side = (part: string): string => /[a-z_]([LR])\d*$/.exec(part)?.[1] ?? '';
 +
@@ -1101,10 +1125,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..01b492763
+index 000000000..78aa47a8d
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,740 @@
+@@ -0,0 +1,772 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1460,7 +1484,7 @@ index 000000000..01b492763
 +
 +// what was found as the parts about him were gathered
 +let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-+let [blowX, blowZ, blowFar] = [0, 0, Infinity]; // the middle of a body that is about to strike him, and how far from there its blow comes
++let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of a body that is about to strike him, how far from there its blow comes, and whether it is he that it goes for: he stands before it
 +
 +/**
 + * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
@@ -1476,7 +1500,7 @@ index 000000000..01b492763
 +  const y = tr.pos.y;
 +  count = 0;
 +  [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-+  blowFar = Infinity;
++  [blowFar, blowAt] = [Infinity, false];
 +  for (const id of bodies) {
 +    const t = c.transform.get(id)!;
 +    const body = c.body.get(id)!;
@@ -1488,8 +1512,11 @@ index 000000000..01b492763
 +    const ba = c.actor.get(id);
 +    const bdef = ba && moveDef(ba);
 +    const hit = bdef?.hit;
-+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
-+    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
++    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
++    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) {
++      [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
++      blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces;
++    }
 +    const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
 +    const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
 +    const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
@@ -1598,8 +1625,16 @@ index 000000000..01b492763
 +    const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
 +    if (d > deep) [deep, nx, nz] = [d, outX, outZ];
 +  }
-+  const back = Math.min(deep, (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz - bears);
++  const [sx, sz] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
++  const into = sx * nx + sz * nz;
++  const back = Math.min(deep, into - bears);
 +  if (back <= 1e-4) return;
++  const [hx, hz] = [at.x - t.prev.x, at.z - t.prev.z];
++  if ((sx * hx + sz * hz) / (Math.hypot(sx, sz) * Math.hypot(hx, hz) || 1) > Math.cos(SOLID.faces)) { // it came for him, and stops where it has him: put off to the side along his skin it went round him, and bit at nothing
++    t.pos.x -= (sx * back) / into;
++    t.pos.z -= (sz * back) / into;
++    return;
++  }
 +  t.pos.x -= nx * back;
 +  t.pos.z -= nz * back;
 +}
@@ -1635,6 +1670,23 @@ index 000000000..01b492763
 +    const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : SOLID.herds * Math.max(0.3, 1 - deep);
 +    if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
 +  }
++}
++
++/**
++ * Whether one at (x, z), before a body that is about to strike him, comes clear of what is in him straight back from its middle, within `SOLID.back` times
++ * as far as the shortest way (`far`): in `outX`, `outZ` the way.
++ */
++function backFrom(x: number, y: number, z: number, radius: number, height: number, far: number): boolean {
++  const d = Math.hypot(x - blowX, z - blowZ);
++  if (d < 0.1) return false;
++  const [ux, uz] = [(x - blowX) / d, (z - blowZ) / d];
++  const most = far * SOLID.back + SOLID.skin;
++  for (let s = far; s <= most; s += Math.max(0.02, far / 2)) {
++    if (worst(x + ux * s, y, z + uz * s, radius, height) > SOLID.skin) continue;
++    [outX, outZ] = [ux * s, uz * s];
++    return true;
++  }
++  return false;
 +}
 +
 +/** Moves him out of what has come into him, the shortest free way: no faster than his pace, which gathers from frame to frame. */
@@ -1674,7 +1726,11 @@ index 000000000..01b492763
 +    dx += onZ * side * far * SOLID.aside;
 +    dz -= onX * side * far * SOLID.aside;
 +  }
-+  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
++  const outward = blowAt && backFrom(tr.pos.x, y, tr.pos.z, radius, height, far);
++  if (outward) { // one whose blow is on its way bears him back before it, and does not put him round to its side, where the blow would go by him
++    dx = outX;
++    dz = outZ;
++  } else if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
 +    const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
 +    dx += awayX * off;
 +    dz += awayZ * off;
@@ -2145,6 +2201,55 @@ index 000000000..5750003de
 +
 +/** From now on the investigator of `g` is held off where they are drawn, as in the game with its models loaded; without this, by their clips, as where they are not. */
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
+diff --git a/tests/bossPlace.test.ts b/tests/bossPlace.test.ts
+index e550636a1..2bac7fc0c 100644
+--- a/tests/bossPlace.test.ts
++++ b/tests/bossPlace.test.ts
+@@ -46,7 +46,14 @@ function putDown(id: string, x = 6, z = 6): { g: Game; player: Entity; e: Entity
+   return { g, player, e };
+ }
+ 
+-/** The investigator walks at it, and on, for `ticks`. */
++/** Another creature, with no will of its own. */
++function another(g: Game): Entity {
++  const e = spawnCreature(g, 'deep_one', { x: -20, z: 20, yaw: 0 })!;
++  g.ecs.c.brain.delete(e);
++  return e;
++}
++
++/** `player` walks at it, and on, for `ticks`. */
+ function walkInto(g: Game, player: Entity, e: Entity, ticks: number): void {
+   const to = g.ecs.c.transform.get(e)!;
+   const at = { ...to.pos };
+@@ -76,20 +83,25 @@ describe('nothing pushes about what cannot walk', () => {
+     expect(g.ecs.c.shove.has(e), 'and the wind is spent').toBe(false);
+   });
+ 
+-  it('one that can walk gives way still, and so does what has left its chair', () => {
++  it('one that can walk gives way still to another creature, and so does what has left its chair; and not to the investigator, who is stopped at its skin (2026-12-31: docs/BOSS_SOLID.md)', () => {
+     const { g, player, e } = putDown('joseph_curwen');
+     const { pos } = g.ecs.c.transform.get(e)!;
+     const z = pos.z;
+     walkInto(g, player, e, 180);
++    expect(pos.z).toBeLessThan(z + 0.02);
++    expect(g.ecs.c.transform.get(player)!.pos.z).toBeLessThan(z);
++    place(g, player, -20, -20, 0);
++    walkInto(g, another(g), e, 180);
+     expect(pos.z).toBeGreaterThan(z + 0.3);
+ 
+     const chair = putDown('whisperer');
+     const at = chair.g.ecs.c.transform.get(chair.e)!.pos;
+-    walkInto(chair.g, chair.player, chair.e, 60);
++    const who = another(chair.g);
++    walkInto(chair.g, who, chair.e, 60);
+     expect(at.z).toBe(6);
+     morph(chair.g, chair.e, 'whisperer', 'eldritch');
+     expect(chair.g.ecs.c.body.get(chair.e)!.placed).toBeUndefined();
+-    walkInto(chair.g, chair.player, chair.e, 180);
++    walkInto(chair.g, who, chair.e, 180);
+     expect(at.z).toBeGreaterThan(6.3);
+   });
+ });
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
 index 000000000..99f0ee0b3
@@ -3161,18 +3266,6 @@ index 000000000..7b72b774f
 +
 +/** Whether a horror has parts to be met at (one with none is met at its circle). */
 +export const hasParts = (asset: string | undefined): boolean => hurtShape(asset) !== null;
-diff --git a/tools/demo/rules/creatures.ts b/tools/demo/rules/creatures.ts
-index ddd561f3e..eb347e871 100644
---- a/tools/demo/rules/creatures.ts
-+++ b/tools/demo/rules/creatures.ts
-@@ -28,6 +28,7 @@ const tier = (file: string, decl: string): PruneRule[] => [
- 
- export const rules: readonly PruneRule[] = [
-   byEntity('src/data/hurt/index.ts', 'HURT_DATA'), // the baked hurt shapes (tools/creatures/hurt_bake.mjs): only those of the creatures the demo keeps
-+  byEntity('src/data/solidTuning.ts', 'ROUNDS'),
-   ...tier('src/data/entities/lesser.ts', 'LESSER'),
-   ...tier('src/data/entities/greater.ts', 'GREATER'),
-   ...tier('src/data/entities/named.ts', 'NAMED'),
 diff --git a/tools/solid.mjs b/tools/solid.mjs
 new file mode 100644
 index 000000000..917f373b6
