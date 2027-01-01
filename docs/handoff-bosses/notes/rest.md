@@ -25,3 +25,4 @@
 - MENDED my own fault: foot.tip accumulated over skim's heel (dodge footR 50/41, colossus jaws 68, turn 41): foot.heel. n3 killed; to be measured anew (n4)
 - DONE pit thing's elbows at letting go (stand 50>11, turn 45>17; grips.ts straighten; test in bossTogether), film pit2.png. n4 measure runs (pid 2862)
 - DONE far signs (wilbur shin, keziah thigh, zkauba leg; far1-3.png, far2b.png), BOSS_MOTION.md. NEXT: marks in repair.md; full tests; films of ten; n4 compare (slow at colour since 20:05)
+- DONE rhan gill strip over the cheek (own for forelimbs, head 24>11, film v.png > rh1.png). Seen and struck off: ghatanothoa blink (a wince, v.png), beach wounds 22-40 px, hastur@2 dodge/death snap 12/11, stir2/shinR/jawBfR (u.png). full tests running: rest/t1.a/b.txt

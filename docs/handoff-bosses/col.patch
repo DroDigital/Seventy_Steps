@@ -1,9 +1,9 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 000000000..1f3400a6d
+index 000000000..74f3d3f5a
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,100 @@
 +# The bosses' bodies in his way (2026-12-31)
 +
 +The author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through."
@@ -24,11 +24,13 @@ index 000000000..1f3400a6d
 +   at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
 +   own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
 +   then it is along it, or to the nearest place that is free.
-+3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until `SOLID.trail` frames after it can land no
-+   more, the limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, it finds whom it found before, and its follow-through
-+   does not drag him round to the body's side. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who
-+   stands before it is borne straight back (`SOLID.back`), not round. (Without the last two the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and
-+   the second turn of Medusa's dance 48 in 68; now 34 in 55, for one who stands in the crook of the coil is beside the bite, and 66 in 67.)
++3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until it has met him, or can land no more, the
++   limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Of a blow that another follows in
++   the same breath (`MoveDef.then`) they go by him for `SOLID.trail` frames more, or its follow-through would drag him round to the body's side, out of the way of the next; of any other they are
++   solid again at once. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who stands before it is borne
++   straight back (`SOLID.back`), not round, and one it has yet to turn to, with a limb of its own between them, slides out along that limb and past the end of it (`SOLID.slips`), and is not
++   carried round before it. (Without these the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and the second turn of Medusa's dance 48 in 68. His tail lies
++   across before him as he turns to bite, and swept the man round with it. Now the bite strikes 42 in 42, and the dance 38 in 41.)
 +4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
 +   him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
 +5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
@@ -2063,7 +2065,7 @@ index 000000000..9081df8a4
 +  return k;
 +}
 diff --git a/src/systems/stance.ts b/src/systems/stance.ts
-index 83e0e49c5..7896dac85 100644
+index 83e0e49c5..448a7906f 100644
 --- a/src/systems/stance.ts
 +++ b/src/systems/stance.ts
 @@ -11,9 +11,11 @@
@@ -2080,7 +2082,7 @@ index 83e0e49c5..7896dac85 100644
  
  /** The parts a body stands on (legs, feet, grounded forepaws, and the arched tendrils Mother Hydra stands on, 2026-12-20): what keeps another out from under a colossus. */
  const LEG = /^(shin|foot|paw|stalk)/;
-@@ -93,14 +95,60 @@ const away = (x: number, z: number): [number, number] => {
+@@ -93,14 +95,64 @@ const away = (x: number, z: number): [number, number] => {
    return d > 1e-6 ? [x / d, z / d] : [1, 0];
  };
  
@@ -2117,7 +2119,8 @@ index 83e0e49c5..7896dac85 100644
 +  let [least, part] = [Infinity, MIDDLE];
 +  for (let i = 0; i < p.n; i++) {
 +    for (const y of AIMED) {
-+      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z);
++      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z, among ? least + SOLID.keepsTo : Math.max(least + SOLID.keepsTo, before));
++      if (near === Infinity) continue; // (further than what he has: a body of sixty parts is looked at three times a frame)
 +      const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
 +      if (!among && off < SOLID.before && near < before) before = near;
 +      const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
@@ -2135,14 +2138,17 @@ index 83e0e49c5..7896dac85 100644
 +
 +const AIMED = [COMBAT.knee, STANCE.blade] as const;
 +const AT = { x: 0, z: 0 }; // the point of its line that the part last asked is nearest at
-+/** How far (x, y, z) is from the skin of the capsule at `o`. */
-+function towards(c: Float32Array, o: number, x: number, y: number, z: number): number {
++/** How far (x, y, z) is from the skin of the capsule at `o`; Infinity where that is further than `most`. */
++function towards(c: Float32Array, o: number, x: number, y: number, z: number, most: number): number {
 +  const [dx, dy, dz] = [c[o + 3] - c[o], c[o + 4] - c[o + 1], c[o + 5] - c[o + 2]];
 +  const span = dx * dx + dy * dy + dz * dz;
 +  const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - c[o]) * dx + (y - c[o + 1]) * dy + (z - c[o + 2]) * dz) / span)) : 0;
-+  AT.x = c[o] + dx * t;
-+  AT.z = c[o + 2] + dz * t;
-+  return Math.max(0, Math.hypot(x - AT.x, y - c[o + 1] - dy * t, z - AT.z) - c[o + 6]);
++  const [nx, ny, nz] = [c[o] + dx * t, c[o + 1] + dy * t, c[o + 2] + dz * t];
++  const past = most + c[o + 6] + 1e-6;
++  if ((x - nx) * (x - nx) + (y - ny) * (y - ny) + (z - nz) * (z - nz) > past * past) return Infinity;
++  AT.x = nx;
++  AT.z = nz;
++  return Math.max(0, Math.hypot(x - nx, y - ny, z - nz) - c[o + 6]);
  }
 +/** The angle between two ways across the ground, radians. */
 +const aside = (ax: number, az: number, bx: number, bz: number): number => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
