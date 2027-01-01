@@ -75,20 +75,27 @@ export const HUB: Planting = {
     deep: 1.1,
     hearts: [{ ...YEWS, share: 0.5, many: [1] }, { form: 'mums', share: 0.5, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
   },
-  groves: {
-    groves: 75, lone: 230, radius: [11, 20], apart: 5.8,
-    kinds: [
-      { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
-      { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
-      { kind: 'tree', form: 'maple', weight: 0.2, tall: [6, 9] },
-    ],
-  },
+  groves: [
+    { // the college's walks, under elms, a pair and a pair, as along any such college's
+      groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.5, every: 13 },
+      kinds: [{ kind: 'tree', form: 'elm', weight: 1, tall: [9, 12.5], stout: 1.1 }],
+    },
+    {
+      groves: 130, lone: 420, radius: [11, 20], apart: 5.4,
+      kinds: [
+        { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
+        { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
+        { kind: 'tree', form: 'maple', weight: 0.2, tall: [6, 9] },
+      ],
+    },
+  ],
   climbs: {
     up: [
       { on: 'pillar', form: 'ivy', share: 0.8, tall: [1, 4] },
       { on: 'ruin', form: 'ivy', share: 0.85, tall: [0.8, 2.8] },
       { on: 'wall', form: 'ivy', share: 0.7, tall: [0.5, 1.2] },
-      { on: 'house', form: 'creeper', share: 0.62, tall: [2, 5.2] },
+      { on: 'house', form: 'ivy', share: 0.5, tall: [4, 8], rich: 0.8 },
+      { on: 'house', form: 'creeper', share: 0.32, tall: [3.4, 7], rich: 0.7 },
       { on: 'tree', form: 'ivy', share: 0.34, tall: [0.9, 3] },
     ],
     down: [],

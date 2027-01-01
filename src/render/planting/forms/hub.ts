@@ -9,7 +9,7 @@ import { bow, hex, layOut, lit, mixed, tapered, type Brush, type Paint, type Pen
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, plus, stemLine, unit, v } from '../sprout';
-import { along, between, blades, crossed, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
+import { along, between, crossed, filled, laid, leafOf, round, UP, type Outline, type Tones } from './handy';
 
 const IVY: Tones = [hex('#1a2118'), hex('#455038'), hex('#949c78')];
 const BOX: Tones = [hex('#171e13'), hex('#45502f'), hex('#98a26a')];
@@ -198,24 +198,30 @@ function paint(b: Brush): void {
     }
     for (let k = 0; k < 9; k++) letFall(q, r, [between(r, 50, 200), between(r, 50, 200)], r() * 6.28, between(r, 15, 21));
   }
-  for (const [name, many] of [['seedA', 15], ['seedB', 11]] as const) { // bent-grass gone to seed: each stem a haze of seeds
+  for (const [name, many] of [['seedA', 13], ['seedB', 10]] as const) { // bent-grass gone to seed: a sward, straw over what is still green in it, and over that the stems, each with a haze of seeds
     const p = b.pen(name);
-    blades(p, r, 30, 80, 3, [0.24, 0.62], 0.46, (k) => seed(k * 0.9, 0, 0.72), 0.2);
+    for (let k = 0; k < 92; k++) {
+      const front = k / 92;
+      const x = 256 * ((r() + r()) / 2 * 0.5 + r() * 0.5);
+      const reach = (r() - 0.32) * 74; // (all of it leans a little the one way)
+      const high = between(r, 62, 148) * (1 - 0.25 * front);
+      p.stroke(bow([x, -2], [x + reach, high], (reach > 0 ? -1 : 1) * between(r, 0.08, 0.26), 9), (t) => 2.9 * (1 - t) ** 0.6 + 0.35, (r() < 0.3 ? lawn : seed)((0.62 + 0.44 * front) * between(r, 0.84, 1.1), 0.05, between(r, 0.55, 0.92)));
+    }
     for (let k = 0; k < many; k++) {
-      const side = (r() * 2 - 1);
-      const top: Point = [128 + side * 92 + 14, between(r, 150, 250)];
-      const line = bow([128 + side * 52, -2], top, -side * 0.1 - 0.05, 14);
-      const m = 0.76 + 0.3 * (k / many);
-      p.stroke(line, tapered(1.3, 0.6), () => lit(SEED[1], m));
-      for (let i = 0; i < 22; i++) { // (each of its branches thinner than a hair, and a grain at the end of it)
-        const t = 0.56 + 0.44 * ((i + r() * 0.8) / 22);
+      const x = 14 + 228 * ((k + r()) / many);
+      const top: Point = [Math.min(238, x + between(r, 2, 34)), between(r, 138, 226)];
+      const line = bow([x - 6, -2], top, -0.07, 14);
+      const m = between(r, 0.84, 1.1);
+      p.stroke(line, tapered(1.2, 0.6), () => lit(SEED[1], m));
+      for (let i = 0; i < 17; i++) { // (each of its branches thinner than a hair, and a grain at the end of it)
+        const t = 0.54 + 0.46 * ((i + r() * 0.8) / 17);
         const { at, way } = along(line, t);
         const s = r() < 0.5 ? 1 : -1;
-        const long = (46 * (1.04 - t) * 1.7 + 4) * between(r, 0.6, 1.15);
-        const turn = way + s * between(r, 0.5, 1.15);
+        const long = (40 * (1.04 - t) * 1.6 + 4) * between(r, 0.6, 1.15);
+        const turn = way + s * between(r, 0.4, 0.95);
         const end: Point = [at[0] + Math.sin(turn) * long, at[1] + Math.cos(turn) * long];
-        p.stroke(bow(at, end, s * -0.15, 4), () => 0.55, () => lit(SEED[2], m * 0.8));
-        for (const u of [1, 0.66]) p.petal([at[0] + (end[0] - at[0]) * u, at[1] + (end[1] - at[1]) * u], turn + (r() - 0.5), between(r, 5, 8.5), 1.9, () => lit(SEED[2], m * between(r, 0.86, 1.1)));
+        p.stroke(bow(at, end, s * -0.15, 4), () => 0.5, () => lit(SEED[1], m * 0.95));
+        for (const u of [1, 0.66]) p.petal([at[0] + (end[0] - at[0]) * u, at[1] + (end[1] - at[1]) * u], turn + (r() - 0.5), between(r, 5, 8), 1.6, () => lit(mixed(SEED[2], RUSSET, between(r, 0.1, 0.42)), m * between(r, 0.84, 1.06)));
       }
     }
   }
@@ -490,14 +496,22 @@ function paint(b: Brush): void {
     for (let k = 0; k < thick; k++) {
       const t = k / thick;
       const y = 496 - 498 * t + (r() - 0.5) * 34;
-      const edge = 1 - 0.62 * Math.max(0, y / 512 - 0.3) ** 1.5;
+      const edge = 1 - 0.34 * Math.max(0, y / 512 - 0.4) ** 1.5;
       if (name === 'creeper' && r() < 0.1) continue;
       const x = 128 + (r() * 2 - 1) * 108 * edge * (0.84 + 0.16 * Math.sin(y * 0.041 + 1));
       const turn = Math.PI + (r() - 0.5) * 1.1;
       const own = r();
       const at: Point = [x, y + 16];
-      if (name === 'ivy') lobed(p, r, at, turn, between(r, size[0], size[1]), ivyLeaf(between(r, 0.66, 1.14), 0.2, own < 0.12 ? 1 : 0.72), mixed(IVY[2], PEARL, 0.2));
-      else lobed(p, r, at, turn, between(r, size[0], size[1]), (own < 0.66 ? ember : own < 0.86 ? copper : sage)(between(r, 0.66, 1.06), 0.15, 0.9), EMBER[2], true);
+      if (name === 'ivy') lobed(p, r, at, turn, between(r, size[0], size[1]), ivyLeaf(between(r, 0.78, 1.34), 0.2, own < 0.12 ? 1 : 0.72), mixed(IVY[2], PEARL, 0.35));
+      else lobed(p, r, at, turn, between(r, size[0], size[1]), (own < 0.66 ? ember : own < 0.86 ? copper : sage)(between(r, 0.82, 1.26), 0.15, 0.9), mixed(EMBER[2], CREAM, 0.3), true);
+      // Where it has come up into the air it is in flower, as it is in October: small pale balls, each of many.
+      if (name === 'ivy' && y > 190 && r() < 0.2) {
+        const [fx, fy, ball] = [x + (r() - 0.5) * 26, y + 8 + r() * 14, between(r, 7, 11)];
+        for (let n = 0; n < 15; n++) {
+          const [a, d] = [n * 2.4, ball * Math.sqrt(n / 15)];
+          p.disc([fx + Math.sin(a) * d, fy + Math.cos(a) * d], ball * 0.3, () => lit(mixed(IVY[2], PEARL, 0.55), 1.1 - 0.03 * n * (Math.cos(a) < 0 ? 1 : 0.3)));
+        }
+      }
     }
   }
   b.pen('stem').stroke([[16, -4], [16, 260]], () => 20, (t, s) => lit(mixed(STEM, SAGE[1], 0.35), (0.96 + 0.1 * Math.sin(t * 50)) * (1.05 - 0.4 * Math.abs(s + 0.25))));
@@ -554,14 +568,14 @@ const groundivy: Form = {
   variants: [4, 3, 2], uneven: 0.1,
   make(b, level, r) {
     const w = [1.9, 3.1, 8.6][level]!;
-    b.face(v(0, 0.3, 0), v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), w, 'ivymat', { light: [0.8, 0.86], flex: 0 }, r() * 6);
+    b.face(v(0, 0.3, 0), v(((r() - 0.5) * 0.5) / w, 1, ((r() - 0.5) * 0.5) / w), w, 'ivymat', { light: [0.8, 0.86], flex: 0 }, r() * 6);
     const n = [8, 4, 2][level]!;
     for (let k = 0; k < n; k++) {
       const yaw = k * 2.4 + r() * 0.8;
       const out = bearing(yaw);
       const size = [0.66, 1.1, 3][level]! * between(r, 0.75, 1.2);
       const at = plus(v(0, between(r, 0.4, 0.78), 0), out, w * Math.sqrt((k + 0.4) / n) * 0.84);
-      b.face(at, plus(UP, out, between(r, 0.2, 1.1)), size, 'ivyleaf', { light: [0.9, 1.12], flex: 0.3, flutter: 0.12, phase: r() }, yaw + Math.PI + (r() - 0.5));
+      b.face(at, plus(UP, out, between(r, 0.2, 1.1) / (1 + level)), size, 'ivyleaf', { light: [0.9, 1.12], flex: 0.3, flutter: 0.12, phase: r() }, yaw + Math.PI + (r() - 0.5));
     }
   },
 };
@@ -721,6 +735,6 @@ export const HUB_FORMS: Family = {
   tones: [[0.9, 0.94, 1.0], [1.08, 1.02, 0.92]],
   forms: {
     turf, seeding, leaves, leafheap, groundivy, box, beech, yew, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), tansy: aster('tansy', 'buttons', [0.07, 0.1]), mums, hips, snowberry, honesty, funkia, ringcaps,
-    ivy: climber('ivy', [0.34, 0.2], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.42, 0.26], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
+    ivy: climber('ivy', [0.38, 0.27], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.46, 0.33], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
   },
 };

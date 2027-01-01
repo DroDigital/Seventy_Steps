@@ -152,7 +152,8 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
-     (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
+     (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks (several to one kind
+     of thing if you like, each with its share; on a house `rich` gives it the whole of a face), what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
    - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
@@ -312,10 +313,11 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 | *Hips* | rose canes strung with hips, a few leaves left | 0.7–1.9 | walls, fields, by threes |
 | *Honesty*, *snowberry*, *funkia* | pennies; berries; great leaves gone down gold | 0.3–1 | walls and hedges; under trees; borders |
 | *Ringcaps* | toadstools, in a ring | 0.09–0.22 | the rings |
-| *Ivy*, *creeper* | climb | to 5 m | ivy on what is stone, the dark red creeper on houses, ivy on one tree in three |
+| *Ivy*, *creeper* | climb: tiles of leaves, and where the ivy has come up into the air its pale round flowers | to the eaves | ivy on what is stone and on half the houses, the dark red creeper on a third of them, ivy on one tree in three |
 
 **The places.** *Verge*: turf at the stones, then for tens of metres on both sides alike a hedge with asters over it, or chrysanthemums before tansy and copper beech, or only the leaves that blew there. *Kept* (to thirteen metres from a way): short lawn and
-leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
+leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Houses*: most are given over (`rich`): the climber has a whole side and the back from corner to corner, up to the eaves at the one end and low at the other, closed round each window and over none, and the
+front keeps its door and has it at its two corners. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
 the slope, white and blue beside each other, hips, and one dark yew or beech in six. *Glades* are fairy rings: a round of short turf inside a ring of toadstools, a yew or a cushion of chrysanthemums in its middle.
 
 **How it moves.** The seeding grass and the asters run with the wind and the clipped rounds hardly stir but for their whips; leaves let go of the beeches in a gust.
@@ -335,7 +337,7 @@ That edge is the picture.
 
 | Metres from the well | What | Grass | Canes | Plumes | Rounds and towers |
 | --- | --- | --- | --- | --- | --- |
-| over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod* | *burdock*, *thicket*, *hoods* |
+| over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod*, a third of its plumes gone over into grey down | *burdock*, *thicket*, *hoods* |
 | 95–140 | *sick*: taller, pale, twisted | *palegrass* | *swollenbrier* | *crookrod*, its plume wound up | *greyaster*, *hollyhock* |
 | 75–100 | *husk*: grey, broken, **bent to the well, and no wind moves it** | *huskgrass* | *huskbrier* | *huskrod* | *huskstalk*; dead trunks |
 | under 80 | *ash*: nothing | grey dust | | | |
@@ -345,7 +347,7 @@ That edge is the picture.
 **The palette.** Rank: a sour green held under .3 saturation, ochre, rust, goldenrod's dull gold, the hoods' liver red. It drains to straw and bone, and then to one grey. **Nothing shines** beyond what shines there already.
 
 **The places outside the heath.** *Meadow*: lodged grass, goldenrod and briers in bands, thickets higher than a man. *Wood's eaves* and *wood*: mould and moss, skunk-cabbage hoods, burdock; the sculpted `skunk_cabbage` by twos and threes, and in the
-glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks; wild grape from the boughs. More trees, too stout for their height,
+glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks, and over the back of one house in three; wild grape from the boughs. More trees, too stout for their height,
 outside; dead and blasted ones by the score at the rim.
 
 ### Vermont's planting plan
