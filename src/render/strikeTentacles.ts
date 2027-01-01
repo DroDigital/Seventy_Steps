@@ -1,7 +1,7 @@
 /**
  * The tentacles that rise from marked ground (round 70; the attack `tentacle_rise`): where a mark with the look `tentacle` bursts, one
- * comes up in a fifth of a second, writhes there a moment with its tip curling, and sinks away. Azathoth's emerge through a suspended rift. Drawn as the deep's
- * far tentacles are (render/tentacleShape.ts: the same centreline and tube), in the horror's own dark and light. Render only.
+ * comes up in a fifth of a second, writhes there a moment with its tip curling, and sinks away. Azathoth's emerge through a suspended rift. Drawn by a
+ * centreline and a tube of its own (render/tentacleShape.ts), in the horror's own dark and light. Render only.
  */
 
 import * as THREE from 'three';
