@@ -668,7 +668,7 @@ index 3726aaf99..e75689837 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..97c32ae04 100644
+index 7d31a77c9..da6f579c2 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,9 +45,12 @@ export const FEET = {
@@ -684,6 +684,15 @@ index 7d31a77c9..97c32ae04 100644
    sets: { at: 0.28, late: 0.5, crossed: 0.02 }, // where in its swing a foot is best taken up as it sets off, how much that weighs against a standing foot left behind, and against stepping across itself
    twist: 50 * DEG, // the most a foot is left turned from where its leg would have it, before it is taken up
    rest: 0.1, // seconds it stands before it sets its feet right
+@@ -80,7 +83,7 @@ export const FEET = {
+   touches: 0.06, // of the leg: lower than this over the ground, a foot nothing held comes down where it is as it is held again...
+   bears: 0.09, // ...and stands there for so many seconds at the least
+   grown: [0.5, 0.85] as const, // of its own length: a leg its clip draws in shorter than this is none to stand on
+-  strain: 0.012, // of the leg: further out of its reach than this a foot is picked up before its loop would, or, that long before, takes a step of its own
++  strain: 0.006, // of the leg: further out of its reach than this a foot is picked up before its loop would, or, that long before, takes a step of its own
+   reach: [0.975, 0.95] as const, // of the thigh and the shin together: how near straight a leg may be as its foot comes down, and as it is taken up
+   sinks: 0.02, // of the leg: how much lower the hips may be brought for that
+   shortest: 0.12, // of the leg: the least its foot is let go either way from the middle of its line, and the least a step of its own is worth in a walk
 @@ -104,6 +107,7 @@ export const LEANS = {
    high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
    raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
