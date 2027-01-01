@@ -414,7 +414,6 @@ uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by.
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
 uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, how it wanders, how pale the salt on it is
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
-uniform float uHasMap3; // 1: uMap3 is laid over the ground in patches of the land's own noise (shaders/patches.ts; round 32: a field is not one ground)
 
 #ifdef NEAR_SHADE
 #define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
@@ -472,19 +471,11 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
-// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): texels are never blended into those beside them but
-// near the lens, and there by the tile's own, so the two never run together
+// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): the two never run
+// together: what is blended at the one's edge is its own
 vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
   if (tileRow < -0.5) return texelAt(map, uv, gx, gy).rgb;
-#ifdef NEAR_SHADE
-  if (nearSoft > 0.0) {
-    vec2 a;
-    vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
-    return mix(mix(textureLod(map, inRow(a), s.w).rgb, textureLod(map, inRow(a + vec2(s.z, 0.0)), s.w).rgb, s.x),
-      mix(textureLod(map, inRow(a + vec2(0.0, s.z)), s.w).rgb, textureLod(map, inRow(a + s.zz), s.w).rgb, s.x), s.y);
-  }
-#endif
-  return textureGrad(map, inRow(uv), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
+  return textureGrad(map, inRow(uv, gx, gy), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
 }
 
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
@@ -902,7 +893,7 @@ ${FIGURE_STONE_FRAG}
     rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
 #endif
-  if (uHasMap3 > 0.5) {
+  if (patched()) { // uMap3 laid over the ground in patches of the land's own noise (shaders/patches.ts; round 32: a field is not one ground)
     float pm = patchShare(vWorld, n.y, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
     if (pm > 0.01) {
       bool second = tileRow > 0.5;
