@@ -122,7 +122,7 @@ export function brownJenkin(k: SceneKit): void {
   k.put('fh_beam_lean', 1.2, 3.8, { ...old, face: 70, s: 1.6, walk: true });
   k.put('fh_beam_lean', -1.2, -5.1, { ...old, face: 190, s: 1.4, walk: true });
   k.put('fh_beam_drop', 3, 1.9, { ...old, face: 120, s: 1.4, walk: true });
-  k.put('unn_window', -4.91, -4.68, { face: -16, y: 1.2, walk: true, s: 0.8 }); // its frame on the wall, over the gap in it
+  k.put('unn_window', -4.87, -4.69, { face: -16, y: 1.2, walk: true, s: 0.8 }); // its frame on the wall, over the gap in it, and four centimetres proud of its stone
   k.put('sc_boards', 1.4, 0.6, { face: 30, walk: true });
   k.put('bn_ribcage', 0.4, 2.3, { face: 140, s: 0.7, walk: true });
   k.chest(-3, 0.9);
