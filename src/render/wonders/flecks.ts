@@ -75,6 +75,11 @@ void main() {
     a = (0.16 + 0.95 * smoothstep(0.22, 0.0, abs(w))) * (1.0 - d) * (1.0 - d) * (0.55 + 0.9 * grain(p * 3.0 + vec2(uTime * 0.7, 0.0)));
   }
   vec3 c = vLight * a;
+  if (vForm.x > 0.5 && vForm.x < 1.5) { // (its hue is not the same out along it, nor to one side and the other)
+    float most = max(vLight.r, max(vLight.g, vLight.b)), out_ = smoothstep(0.1, 1.1, length(vQ + vec2(0.0, 0.7)));
+    vec3 turned = mix(vLight.brg, vLight.gbr, 0.5 + 0.5 * sin(vQ.x * 3.0 + uTime * 1.1 + vForm.y * 30.0));
+    c = mix(c, a * mix(turned, vec3(most), 0.25), out_ * 0.7);
+  }
   float most = max(c.r, max(c.g, c.b));
   if (most < 0.004) discard;
   c = mix(c, vec3(most), 0.45 * smoothstep(0.7, 1.6, most)); // (white where it burns)
