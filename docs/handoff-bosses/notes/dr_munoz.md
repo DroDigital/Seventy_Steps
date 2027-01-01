@@ -1,1 +1,4 @@
 # dr_munoz notes: started; was.ts = first sketch (20 lines of data). Filming round 0.
+Round 0 found: 12 s of standing = statue + the clip's hand to the pince-nez once a loop (idle 150-216), his two habits not seen at all; left arm stiff off the hip (canister is GONE since 2026-12-04, so "held clear of what cools him" is stale: give it its swing); ammonia: clip frames 0-35 dead, common cast pose makes him squat; thaw 20-61 one frozen pose; arrive 14-62 & 310-360 frozen; speak: jaw only; death 52-80 flat; every wound alike (legs identical, trunk nothing), @1 is as composed as @0.
+Plan: two men. Phase 0: cold, exact, rigor; a physician who treats himself: sets each struck part back with his own hand (bonesetter). Phase 1 (pump dead): thawing, joints slack, "muscular motions less perfectly coordinated", head lolls, arm drops dead and is fetched back.
+Habits 0: takes his own pulse; stills his trembling hand with the other; hearkens for the pump; inclines himself.
