@@ -1,0 +1,38 @@
+# colour_out_of_space: 3.50 m tall, goes at 3 m/s; as far off as he fights it, a metre is about 70 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Not a body: a column of colour with a whorl, licks and a stream. A blade parts it. Blows on s1 (55 %) and the licks (35 %). Dent push .075, girth .26, parts. NEVER filmed struck since its swelling came to be drawn (today). In the game its ribbons shimmer and part round the blade besides (the strips do not draw that).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H3.5: root>whorl [s0>..5..>s4 lick0a>lick0b>lick0c x10 armLa>armLb>armLc armRa>armRb>armRc stream0a>stream0b>stream0c x3]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  column[whorl s0 s1 +33] -0.4..3.8 | armL[armLa armLb armLc] 0.6..1.7 | armR[armRa armRb armRc] 0.6..1.6 | stream[stream0a stream0b stream0c +6] -0.0..0.4
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  colour_shaft                132f cast: ray, goes off 48-120
+  colour_well                  81f cast: call, goes off 36
+  colour_bloom                 93f strikes 42-48
+  colour_blight                99f cast: call, goes off 40
+  colour_flicker               43f cast: pass, goes off 22-23
+  colour_column               147f cast: ray, goes off 50-100
+  colour_draw                  97f cast: draw, goes off 36-96
+  colour_shaft_2              146f cast: ray, goes off 30-102
+  colour_flare                 86f strikes 35-41
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            200f loop still -   []
+  hurt_front       24f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        24f      still -   []
+  hurt_right       24f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   []
+  phase            96f      still -   []
+  arrive          336f      still -   [rises:0 whole:24 cry:262]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - never yet looked at when struck; dodge: lick5c jerks at frame 7

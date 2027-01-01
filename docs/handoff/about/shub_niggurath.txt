@@ -1,0 +1,51 @@
+# shub_niggurath: 18.00 m tall, goes at 1.2 m/s; as far off as he fights it, a metre is about 21 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A black, boiling, cloud-like mass on eight goat legs, ropes, mouths, dripping udders of young; slides in stampede. Struck: a rope is flung and a leg reaches out (good); cloud, belly and hoof hardly show. Blows on the hooves 75 %: a struck goat's leg is snatched up, stamps, and those beside it shift.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H18.0: root>low [mid [top [lobe0 x3 lobe2>mouth6 [jaw6>chin6 lip6] hornL0>..5..>hornL4 hornR0>..5..>hornR4 bank3a x3 bank3b x3 bank3c x3 bank3d x3] lobe4>mouth2 [jaw2>chin2 lip2] x6 lobe8 rope0_0>..12..>rope0_11 x4 bank0a x3 bank0b x3 bank0c x3 bank0d x3] belly [womb young0 x5] lobe11 leg_1a>..5..>hoof_1 x8 hang0a>hang0b~>hang0c~ x12]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  cloud[root low mid +13] -0.3..20.7 | belly[belly young0 young1 +3] -1.2..11.3 | womb[womb] -2.4..8.0 | horns[hornL0 hornL1 hornL2 +7] 10.7..20.1 | mouths[mouth1 jaw1 lip1 +25] 5.9..13.6 | ropes[rope0_3 rope0_4 rope0_5 +33] 1.8..8.3 | roots[hang0a hang0b hang0c +45] 0.5..10.0 | vapour[bank0a bank0b bank0c +21] 9.2..18.9 | leg_1[leg_1a leg_1b leg_1c +1] -0.0..10.0 | leg_2[leg_2a leg_2b leg_2c +1] -0.0..9.7 | leg_3[leg_3a leg_3b leg_3c +1] -0.0..10.2 | leg_4[leg_4a leg_4b leg_4c +1] -0.0..9.6 | leg_5[leg_5a leg_5b leg_5c +1] -0.0..10.0 | leg_6[leg_6a leg_6b leg_6c +1] -0.0..10.3 | leg_7[leg_7a leg_7b leg_7c +1] -0.0..9.8 | leg_8[leg_8a leg_8b leg_8c +1] -0.0..10.0 | hoof_1[hoof_1] -1.1..1.8 | hoof_2[hoof_2] -1.0..1.8 | hoof_3[hoof_3] -1.1..1.9 | hoof_4[hoof_4] -1.0..1.8 | hoof_5[hoof_5] -1.1..1.8 | hoof_6[hoof_6] -1.1..1.9 | hoof_7[hoof_7] -1.1..1.8 | hoof_8[hoof_8] -1.1..1.8
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        92f neither (not used in the fight)
+  shub_ropes                  176f strikes 69-127
+  shub_stampede               210f strikes 85-141
+  shub_birth                   92f cast: call, goes off 58
+  summon                       74f cast: call, goes off 40-41
+  shub_roots                  113f cast: call, goes off 68
+  shub_musk                    93f cast: call, goes off 46
+  shub_hoof                   127f strikes 76-82
+  shub_bleat                   89f cast: cry, goes off 23-56
+  shub_young                  115f cast: call, goes off 68
+  shub_womb                    89f cast: draw, goes off 34-88
+  shub_womb_burst              89f strikes 37-43
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            540f loop still -   [hoof2:184/436 hoof5:96/362 hoof7:270/500]
+  hurt_front       46f      still -   [hoof5:19/42]
+  hurt_back        46f      still -   [hoof1:19/42]
+  hurt_left        46f      still -   [hoof7:19/42]
+  hurt_right       46f      still -   [hoof3:19/42]
+  stagger          34f      still -   [hoof4:16/32 hoof5:13/31 land4_belly:16]
+  speak           120f loop still -   []
+  idle@1          540f loop still -   [hoof2:184/436 hoof5:96/362 hoof7:270/500]
+  hurt_front@1     46f      still -   [hoof5:19/42]
+  hurt_back@1      46f      still -   [hoof1:19/42]
+  hurt_left@1      46f      still -   [hoof7:19/42]
+  hurt_right@1     46f      still -   [hoof3:19/42]
+  stagger@1        34f      still -   [hoof4:16/32 hoof5:13/31 land4_low:16]
+  speak@1         120f loop still -   []
+  arrive          372f      still -   [hoof1:138/336 hoof2:176/330 hoof5:226/354 hoof8:192/344 land1_hoof_1:139 land3_belly:151]
+  phase           156f      still -   [swap:100 hoof1:38 hoof2:49 hoof3:60 hoof4:71 hoof5:82 hoof6:93 hoof7:42 hoof8:53 land9_low:137]
+  death            92f      still -   [hoof1:39 hoof4:52 hoof6:62 hoof7:69 land2_low:66/87]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - struck, cloud, belly and hoof hardly show it
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - her eight hooves stand; her ropes lie on the ground and are held by it

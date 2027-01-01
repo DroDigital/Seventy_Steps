@@ -13,10 +13,7 @@ export const MOON_IN = { now: 1 };
 /** Lightning's light at this moment, whether or not one stands under the sky to see it (0..1). */
 export const STRIKE = { light: 0 };
 
-/** The share of the moon that comes in at `time`, under a sky shut by `over` (0..1), with `strike` of lightning. */
-export function moonIn(time: number, over: number, strike: number): number {
-  const [least, every] = MOON_PANE.cloud;
-  const w = (2 * Math.PI) / every;
-  const swell = 0.5 + 0.3 * Math.sin(time * w) + 0.2 * Math.sin(time * w * 0.37 + 1.3); // (two that never come round together: no window beats)
-  return (least + (1 - least) * swell) * (1 - MOON_PANE.storm * over) + MOON_PANE.flash * strike;
+/** The share of the moon that comes in with so much of her light coming `direct` (render/moonOut.ts: it was a swell of its own, 2026-12-31, whatever the sky did), under a sky shut by `over` (0..1), with `strike` of lightning. */
+export function moonIn(direct: number, over: number, strike: number): number {
+  return (MOON_PANE.veiled + (1 - MOON_PANE.veiled) * direct) * (1 - MOON_PANE.storm * over) + MOON_PANE.flash * strike;
 }

@@ -4,6 +4,7 @@ import type { V3 } from '../src/core/geom';
 import { FOLIAGE_CASTER } from '../src/render/foliageShadow';
 import { LAND_CASTER } from '../src/render/landCaster';
 import { CASTER, createMoonShadow } from '../src/render/moonShadow';
+import { cloudThrough, directOf, MOON_OUT } from '../src/render/moonOut';
 import { SHADOW_GLSL } from '../src/render/shaders/shadow';
 import { SKY_MAP_GLSL } from '../src/render/shaders/skyMap';
 import { CLOUDS_NOW, createSkyMap, SKY_MAP } from '../src/render/skyMap';
@@ -17,11 +18,11 @@ export const LANE = { x: 24, z: 0, half: 1.8, high: 7, long: 24, thick: 1 };
 export const CROWN = { x: -24, z: 0, high: 6, half: 4 };
 
 export interface Asked { p: V3; n: V3 }
-export interface Told { sky: number; moon: number; cloud: number }
+export interface Told { sky: number; moon: number; cloud: number; light: number }
 
 const height = (x: number, z: number): number => HILL.high * Math.max(0, 1 - Math.hypot(x - HILL.x, z - HILL.z) / HILL.broad);
 
-/** What each point has: the share of the sky it sees, of the moon that comes past what stands and past the land, and of it that the clouds let through, at `time` seconds under `cover` of them, the moon standing `toMoon`. */
+/** What each point has: the share of the sky it sees, of the moon that comes past what stands and past the land, and of it that comes straight through the clouds, and how much of its light there is for each of where one stands (the middle), at `time` seconds under `cover` of them, the moon standing `toMoon`. */
 export function renderOpenLand(points: readonly Asked[], toMoon: V3, cover: number, time: number): Told[] {
   THREE.ColorManagement.enabled = false;
   const renderer = new THREE.WebGLRenderer();
@@ -44,7 +45,8 @@ export function renderOpenLand(points: readonly Asked[], toMoon: V3, cover: numb
   const u = worldUniforms;
   (u.uLightDir.value as THREE.Vector3).set(toMoon.x, toMoon.y, toMoon.z).normalize();
   u.uTime.value = time;
-  Object.assign(CLOUDS_NOW, { cover, moon: true, over: 0 });
+  Object.assign(CLOUDS_NOW, { cover, moon: true, over: 0, time });
+  MOON_OUT.direct = directOf(cloudThrough(0, 0, u.uLightDir.value, cover, 0, time));
   const moon = createMoonShadow();
   moon.enabled = true;
   moon.render(renderer, scene);
@@ -69,7 +71,7 @@ export function renderOpenLand(points: readonly Asked[], toMoon: V3, cover: numb
       void main() {
         ivec2 at = ivec2(gl_FragCoord.xy);
         vec3 p = texelFetch(tPoint, at, 0).xyz, n = texelFetch(tNormal, at, 0).xyz;
-        gl_FragColor = vec4(skySeen(p), moonLit(p, n, clamp(dot(n, uLightDir), 0.0, 1.0)), moonThrough(p), 1.0);
+        gl_FragColor = vec4(skySeen(p), moonLit(p, n, clamp(dot(n, uLightDir), 0.0, 1.0)), cloudsLeave(p).x, cloudsLeave(p).y);
       }`,
   });
   const target = new THREE.WebGLRenderTarget(n, 1, { type: THREE.FloatType, depthBuffer: false });
@@ -77,5 +79,5 @@ export function renderOpenLand(points: readonly Asked[], toMoon: V3, cover: numb
   renderer.render(new THREE.Scene().add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)), new THREE.Camera());
   const out = new Float32Array(n * 4);
   renderer.readRenderTargetPixels(target, 0, 0, n, 1, out);
-  return points.map((_, i) => ({ sky: out[i * 4]!, moon: out[i * 4 + 1]!, cloud: out[i * 4 + 2]! }));
+  return points.map((_, i) => ({ sky: out[i * 4]!, moon: out[i * 4 + 1]!, cloud: out[i * 4 + 2]!, light: out[i * 4 + 3]! }));
 }

@@ -64,3 +64,11 @@ The order of the systems in `stepGame` is pinned by a test: change it only on pu
   Do not push. Do not touch `docs/DECISIONS.md`, `CHANGELOG.md`, `docs/BALANCE.md`, `src/data/bossStanding.ts`: give the text for the first two in your answer. Do write the rule into the doc it belongs to, and a line in `docs/MAP.md` (new file) and `docs/TOOLS.md` (new command).
 - `npx tsc --noEmit` clean at each commit. Slow commands: split independent parts and run them side by side, at most two at once.
 - Python that reads downloads runs with `-I`.
+
+## The state at the first cut
+A helper before you was cut off after a quarter of an hour, before building anything: `tests/drawnBody.ts` in the worktree (a first draft), scratch scripts in the `col/` folder (`survey.ts`, `survey.txt`, `drift.ts` ...), their notes in `/tmp/claude-0/s/943920240105/scratchpad/brief/prev/gameplay_programmer.md`. Use what is good.
+Commit in steps, early: if you are cut off, only what is written in the worktree is kept.
+
+## The state now (second cut)
+Another worked on it for forty minutes: `git log 818c6bf1..HEAD` in the worktree, the last commit `wip: ... cut off in the middle of the work`. There are `src/systems/solid.ts`, `solidPose.ts`, `src/data/solidTuning.ts`, `tests/solidMeasure.ts`, and scratch scripts in the `col/` folder (run.mjs, trace.ts, diag.ts ...; a frozen copy of the code as it was before is there too); notes in `brief/prev/ss_col_build.md`.
+Read that diff with fresh eyes, as if you had to answer for it: keep what is good, throw out what is not. Then finish: the whole of "What it must be", the tests, the numbers for every boss, the pictures. Save a short state of things to `/tmp/claude-0/s/943920240105/scratchpad/reports/col.md` as you go, and commit often.

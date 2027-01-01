@@ -135,7 +135,7 @@ describe('the low moon of the open land (2026-12-31)', () => {
 
 /** (`moon` in a shader is a share already told from the side it is lit from, or a glint's.) What takes the moon's light and does not ask from which side it comes must take `uMoonRound` of it: every line of a shader that reads `uLightColor` is told apart here. */
 describe('no shader takes the whole of the low moon unasked', () => {
-  const angled = /\bmoon\b|glint|luma\(uLightColor\)|uLightDir|dot\(|uMoonRound|uFill|\bL\b|\bL\.y|moonK|glossAt|glintOf|glitter|glit\b|heldGlitter|snowGlint|spec\b|beam|wrapped|\*= ?|normalize\(uLightColor/;
+  const angled = /\bmoon\b|moonFalls|moonVeiled|glint|luma\(uLightColor\)|uLightDir|dot\(|uMoonRound|uFill|\bL\b|\bL\.y|moonK|glossAt|glintOf|glitter|glit\b|heldGlitter|snowGlint|spec\b|beam|wrapped|\*= ?|normalize\(uLightColor/;
   const files = Object.entries(import.meta.glob('../src/render/**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>);
   it('in every shader', () => {
     const bare: string[] = [];

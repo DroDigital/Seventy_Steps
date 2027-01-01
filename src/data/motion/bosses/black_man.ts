@@ -19,6 +19,9 @@ const FELT = (over: 1 | -1): readonly MotionStroke[] => [
   { bones: over > 0 ? /^foreL$/ : /^foreR$/, turn: [-16, 0, 0], side: 'own', from: 0.42, hold: 0.25 },
 ];
 
+/** Before they come up, and as they go down, his hands hang from him: his clips had them set on his hips on the way, as a scold's are. */
+const HANGS: MotionStroke = { bones: FORE, turn: [16, 0, 34], side: 'pair', hold: 0.35 };
+
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.5, 0.5]),
@@ -32,12 +35,13 @@ export const MOTION: Motion = {
   still: { share: 0, why: 'he stands as no living man does: only the regard he turns on you moves' },
   casts: {
     much: 1,
+    step: 0, // (he puts no foot out into any of it, nor back: a man has to)
     blows: {
       blackman_regard: [ // he grows a little taller, and comes over toward you all in one line from the heels, his face laid to one side; and he stays there, past where a man would have to put a foot out
         { at: 0.4, up: 0.008, lean: -2, nod: -2 },
-        { at: 1, ahead: 0.03, up: 0.004, lean: 7, turn: 4, nod: 1, cock: 13 },
-        { at: 2, ahead: 0.052, lean: 12, turn: 6, nod: 3, cock: 21 },
-        { at: 2.5, ahead: 0.02, lean: 4, turn: 2, cock: 12 },
+        { at: 1, ahead: 0.042, up: 0.002, lean: 6, turn: 4, nod: 1, cock: 13 },
+        { at: 2, ahead: 0.082, lean: 10, turn: 6, nod: 2, cock: 22 },
+        { at: 2.5, ahead: 0.034, lean: 4, turn: 2, cock: 12 },
       ],
       blackman_door: [ // "a dark open doorway on the right": he turns his shoulder to it as one goes through a narrow door, and comes out of it the other shoulder first
         { at: 0.5, aside: -0.008, turn: -34, cock: -4 },
@@ -57,7 +61,7 @@ export const MOTION: Motion = {
   },
   adds: {
     idle: [ // six seconds, and in them his face is laid to one side as one looks at a page; it is held there; and it is upright again
-      { from: 130, to: 330, does: [{ bones: HEAD, turn: [2, -3, 10], side: 'own', hold: 0.64 }] },
+      { from: 130, to: 330, does: [{ bones: HEAD, turn: [2, -3, 14], side: 'own', hold: 0.64 }] },
     ],
     phase: [{ // the arm goes out, and then he comes round after it; his face is the last of him, and it goes on over
       from: 4, to: 94,
@@ -91,10 +95,14 @@ export const MOTION: Motion = {
       ],
     }],
     blackman_seize: [
+      { from: 2, to: 24, does: [HANGS] },
+      { from: 66, to: 90, does: [HANGS] },
       { from: 2, to: 32, does: [{ bones: HIPS, turn: [0, 0, 0], move: [0, 0, -0.02], side: 'own', hold: 0.4 }, { bones: HEAD, turn: [0, 0, -9], side: 'own', from: 0.1, hold: 0.45 }] },
       { from: 46, to: 90, does: FELT(1) },
     ],
     blackman_choke: [
+      { from: 2, to: 24, does: [HANGS] },
+      { from: 66, to: 90, does: [HANGS] },
       { from: 2, to: 32, does: [{ bones: HEAD, turn: [2, 0, 9], side: 'own', from: 0.1, hold: 0.45 }] },
       { from: 46, to: 90, does: FELT(-1) },
     ],
@@ -176,12 +184,14 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [9, 0, 0], along: true, from: 0.03, hold: 0.7 },
         ],
       },
-      { // that shoulder is driven back, and is left back
+      { // that shoulder is driven back, and is left back, the arm behind him; his face has not left you
         at: /^arm[LR]$/, over: 1.7,
         does: [
-          { bones: TRUNK, turn: [0, 17, -3], along: true, hold: 0.68 },
-          { bones: COLLAR, turn: [0, 12, -8], hold: 0.68 },
-          { bones: ARM, turn: [18, 0, 8], from: 0.02, hold: 0.66 },
+          { bones: HIPS, turn: [0, 8, 0], hold: 0.66 },
+          { bones: TRUNK, turn: [0, 24, -6], along: true, hold: 0.68 },
+          { bones: COLLAR, turn: [0, 14, -10], hold: 0.68 },
+          { bones: ARM, turn: [30, 0, 10], from: 0.02, hold: 0.66 },
+          { bones: HEAD, turn: [0, -14, 0], from: 0.03, hold: 0.66 },
         ],
       },
       { // the arm is flung out from him, and hangs in the air where it was flung
@@ -218,12 +228,12 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [0, -7, 0], hold: 0.66 },
         ],
       },
-      { // he goes over off that foot, straight, like a thing with a wedge knocked out from under it
+      { // he goes over on that side, straight, like a thing with the wedge knocked out from under it
         at: /^foot[LR]$/, over: 1.7,
         does: [
-          { bones: HIPS, turn: [0, 0, 11], move: [-0.085, -0.008, 0], hold: 0.68 },
-          { bones: TRUNK, turn: [0, 0, 2], hold: 0.68 },
-          { bones: HEAD, turn: [0, 0, -8], from: 0.05, hold: 0.62 },
+          { bones: HIPS, turn: [0, 0, -11], move: [0.085, -0.008, 0], hold: 0.68 },
+          { bones: TRUNK, turn: [0, 0, -3], hold: 0.68 },
+          { bones: HEAD, turn: [0, 0, 9], from: 0.05, hold: 0.62 },
         ],
       },
     ],

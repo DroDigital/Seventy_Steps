@@ -1,0 +1,41 @@
+# dr_munoz: 1.80 m tall, goes at 2.6 m/s; as far off as he fights it, a metre is about 96 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A small, exquisitely dressed physician kept alive by cold: NO breath ('cold, bloodless'), fine controlled gestures, then falling apart. Speech, arrival 14-62, phase 132-150, death 62-80 frozen. Blows on arms 62, clavicles 27 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.8: root>hips [spine>chest [neck>head>jaw clavL>armL>foreL>handL [thL f1L x2] clavR>armR>foreR>handR [thR f1R x2]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2=]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.8..1.0 | coat[tailF tailF2 tailFL +13] 1000000000.0..-1000000000.0 | chest[spine chest clavL +1] 0.8..1.5 | head[neck head] 1.4..1.9 | jaw[jaw] 1.4..1.5 | armL[armL] 1.0..1.4 | armR[armR] 1.0..1.4 | foreL[foreL] 0.9..1.1 | foreR[foreR] 0.9..1.1 | handL[handL thL f1L +1] 0.7..0.9 | handR[handR thR f1R +1] 0.7..1.0 | thighL[thighL] 0.3..0.9 | thighR[thighR] 0.4..0.9 | shinL[shinL] 0.0..0.5 | shinR[shinR] 0.0..0.5 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  munoz_touch                  45f strikes 33-39
+  munoz_clasp                  92f strikes 36-42
+  munoz_ammonia                99f cast: call, goes off 40
+  munoz_thaw                  101f cast: call, goes off 40
+  munoz_chest                  82f strikes 26-31
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            360f loop still 0-150, 216-360   []
+  hurt_front       22f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        22f      still -   []
+  hurt_right       22f      still -   []
+  stagger          34f      still -   []
+  phase           150f      still 132-150   [cry:58 swap:112]
+  speak            48f loop still 0-48   []
+  idle@1          360f loop still -   []
+  hurt_front@1     22f      still -   []
+  hurt_back@1      24f      still -   []
+  hurt_left@1      22f      still -   []
+  hurt_right@1     22f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still 62-80   []
+  arrive          436f      still 14-62   [whole:12]
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - his robe is cloth now

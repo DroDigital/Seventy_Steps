@@ -1,0 +1,42 @@
+# ghatanothoa: 20.00 m tall, goes at 1.5 m/s; as far off as he fights it, a metre is about 19 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A slug-like mountain of tentacles, a trunk, bulging eyes, rugose; creeps. NEVER filmed struck; blows land on mass0 99 %. ghatan_roar good, ghatan_stare nearly still. Arrival 320-470 frozen.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H20.0: root>body>mass0 [mass1 [mass2>crown face [eyeL barL lidL lowL eyeM barM lidM lowM eyeR barR lidR lowR trunk_0>..18..>lip] swellL1 x2 swellR1 x2] swellL0 x2 swellR0 x2 rootL1_0>..8..>rootL1_7 x2 rootR1_0>..8..>rootR1_7 x2 skirtL1_0>..8..>skirtL1_7 x6 skirtR1_0>..8..>skirtR1_7 x6]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  body[root body] -5.6..7.3 | mass[mass0 mass1 mass2 +9] -4.2..14.5 | face[face lidL lowL +4] 3.0..9.0 | eyeL[eyeL barL] 5.0..7.0 | eyeM[eyeM barM] 5.2..6.9 | eyeR[eyeR barR] 5.0..7.0 | trunk[trunk_0 trunk_1 trunk_2 +15] 6.7..10.4 | rootL1[rootL1_0 rootL1_1 rootL1_2 +5] -0.1..3.3 | rootR1[rootR1_0 rootR1_1 rootR1_2 +5] -0.2..3.3 | rootL2[rootL2_0 rootL2_1 rootL2_2 +5] -0.2..3.3 | rootR2[rootR2_0 rootR2_1 rootR2_2 +5] 0.0..3.2 | skirtL1[skirtL1_0 skirtL1_1 skirtL1_2 +5] 0.0..3.2 | skirtR1[skirtR1_0 skirtR1_1 skirtR1_2 +5] -0.1..3.2 | skirtL2[skirtL2_0 skirtL2_1 skirtL2_2 +5] -0.1..3.2 | skirtR2[skirtR2_0 skirtR2_1 skirtR2_2 +5] -0.2..3.3 | skirtL3[skirtL3_0 skirtL3_1 skirtL3_2 +5] -0.2..3.3 | skirtR3[skirtR3_0 skirtR3_1 skirtR3_2 +5] -0.1..3.2 | skirtL4[skirtL4_0 skirtL4_1 skirtL4_2 +5] -0.0..3.2 | skirtR4[skirtR4_0 skirtR4_1 skirtR4_2 +5] -0.0..3.2 | skirtL5[skirtL5_0 skirtL5_1 skirtL5_2 +5] -0.0..3.2 | skirtR5[skirtR5_0 skirtR5_1 skirtR5_2 +5] -0.1..3.3 | skirtL6[skirtL6_0 skirtL6_1 skirtL6_2 +5] -0.1..3.3 | skirtR6[skirtR6_0 skirtR6_1 skirtR6_2 +5] -0.1..3.3
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  ghatan_stare                108f cast: stare, goes off 40-70
+  ghatan_tentacles            158f strikes 91-115
+  ghatan_crush                158f strikes 100-105
+  ghatan_tremor               122f cast: stamp, goes off 72
+  ghatan_lava                 127f cast: call, goes off 72
+  ghatan_rise                 123f cast: call, goes off 72
+  ghatan_roar                 102f cast: cry, goes off 26-64
+  ghatan_vents                121f cast: call, goes off 72
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            320f loop still 24-42, 44-70, 86-102, 114-148, 194-274, 276-296   []
+  idle@1          320f loop still 24-68, 108-140, 188-244, 270-312   []
+  stagger          34f      still -   []
+  stagger@1        34f      still -   []
+  hurt_front       28f      still -   []
+  hurt_back        28f      still -   []
+  hurt_left        28f      still -   []
+  hurt_right       28f      still -   []
+  arrive          470f      still 320-470   [rises:0 whole:24]
+  phase           214f      still -   [whole:54 swap:130 land5_body:116]
+  death            80f      still -   [land2_body:47]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - never yet looked at when struck; its lip strays in the hit frames of two blows
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its foot and its ring of root tentacles still slide over the ground as it goes and turns: that is being made in code at this moment. See to everything above it
