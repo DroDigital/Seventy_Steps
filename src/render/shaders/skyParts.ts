@@ -63,18 +63,13 @@ vec4 skyWeather(vec3 d, vec3 m, float a, vec3 hours) {
   if (max(ov, bank) <= 0.001) return vec4(0.0);
   return cloudsAlong(d, m, airDistance(rise, baseHeight), ov, bank, exp(-a * 3.3), hours);
 }
-// the direction a thing seen toward d truly lies in, where the sky is broken (d itself where it is whole)
-vec3 trueWay(vec3 d, out float seam, out float tint) {
-  seam = 1.0;
-  tint = 1.0;
+// the direction a thing seen toward d truly lies in, where the sky is broken (d itself where it is whole); how near a cut it is, and in which piece (skyWorlds.ts)
+vec3 trueWay(vec3 d, out vec2 cut, out float pane) {
+  cut = vec2(1.0, 0.0);
+  pane = 0.0;
   if (uWorldA.w <= 0.001 || d.y <= 0.0) return d;
-  float t;
-  vec3 b = broken(d, uTime, seam, t);
-  float k = smoothstep(0.02, 0.16, d.y);
-  b = normalize(mix(d, b, k));
+  vec3 b = normalize(mix(d, broken(d, uTime, cut, pane), smoothstep(0.02, 0.16, d.y)));
   b.y = max(b.y, 0.012);
-  tint = mix(1.0, t, k * min(uWorldA.w, 1.0));
-  seam = mix(1.0, seam, k);
   return b;
 }
 `;
