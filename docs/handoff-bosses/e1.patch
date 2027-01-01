@@ -2614,7 +2614,7 @@ index 000000000..0f5006d23
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..e9cd0991e 100644
+index e5e0b46b9..48f027c67 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -17,15 +17,37 @@ export interface Lying {
@@ -2723,7 +2723,7 @@ index e5e0b46b9..e9cd0991e 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +151,35 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +151,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -2735,11 +2735,10 @@ index e5e0b46b9..e9cd0991e 100644
 +function sinks(l: Lying, i: number, high: number, scale: number, least: number, dt: number): number {
 +  const { sunk } = l;
 +  const root = l.root[i];
-+  const e = dt < 0 ? 0 : Math.exp((-LIES.hauls * dt) / Math.sqrt(l.reach[root] * scale));
 +  const under = l.first[i] ? high < (sunk[i] || dt < 0 ? 0 : -l.reach[i] * scale) : l.under[root] === 1;
 +  l.under[i] = under ? 1 : 0;
-+  if (under) sunk[i] = 1 - (1 - sunk[i]) * e;
-+  else if (sunk[i]) sunk[i] = V.y >= least || sunk[i] < 1e-3 ? 0 : sunk[i] * e;
++  if (under) sunk[i] = 1; // (at once: so deep down it is seen by nobody)
++  else if (sunk[i]) sunk[i] = V.y >= least || sunk[i] < 1e-3 ? 0 : sunk[i] * Math.exp((-LIES.hauls * dt) / Math.sqrt(l.reach[root] * scale));
 +  return sunk[i];
 +}
 +
@@ -2759,7 +2758,7 @@ index e5e0b46b9..e9cd0991e 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,22 +204,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,22 +203,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
@@ -2814,7 +2813,7 @@ index e5e0b46b9..e9cd0991e 100644
  /** Raises `V` to the level `least` the ground has it at (the sine of it). Whether it had to. */
  function down(l: Lying, i: number, least: number, dt: number): boolean {
    if (V.y >= least) return false;
-@@ -176,41 +271,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+@@ -176,41 +270,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
  }
  
  /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */

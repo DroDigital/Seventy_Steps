@@ -11,3 +11,4 @@
 - v4_w: wounds right in kind; toned down arm/thigh arms for heavy blows. Next: :in=, :ahead, back, player view, @1.
 - @1 hands round a light THROWN AWAY: it is the ray's own wind-up (unfair). @1 is now both palms over the ground. Then tests, finals.
 - tests: 'stands alive' failed at .0108 (needs .012, as still is no longer declared): breath and shift raised a little.
+- DONE: tests 13 passed, finals filmed, report written.

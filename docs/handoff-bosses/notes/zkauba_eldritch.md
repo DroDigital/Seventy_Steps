@@ -6,3 +6,6 @@
 - `still.share` .5 also halved his HABITS: that is why he stood like a picture. Taken out; the stillness is now in the habits' holds and quick shift.
 - round 1 file written: 6 habits (casts about, head cocked, wipes snout, key smelt, hearkens for bholes, rattles), own wounds for 11 parts. Next: film w1/s1, then adds+casts for blows.
 - round 2: casts for rays/rays_2, adds for all blows, walk/run, stagger, unmask, death. Wounds w3g.png looked at: head=wipes eye very good; armL changed (was like clawL); clawR split (key held to eye).
+- rays: poses did not show over the clip; put into adds (lies down along the key). Walk/run: scuttles().
+- round 2 looked at (b2,b3,g2): blows, gait, unmask good. Next: wounds heavy/behind/player/in blows, stand, tests.
+- round 3: trunk arms now along:true (back = fly open), leg softened, head-wipe arm lowered for heavy. Now player view + stand + tests.

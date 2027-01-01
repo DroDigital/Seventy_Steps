@@ -37,6 +37,19 @@ const buzzes = (much: number, beats: number, more: Partial<MotionStroke> = {}): 
   own(CLAWS, [1.5 * much, 0, 0.8 * much], { beats, ...more }),
 ];
 
+/** How he goes, once round with his steps: the face put out ahead at each of them, where it waits for the rest of him; the back laid from side to side; and the lower pair pawing the air by turns, as if they would be walked on too. */
+const scuttles = (much: number): readonly MotionStroke[] => [
+  own(HEAD, [5 * much, 0, 0], { beats: 2 }),
+  own(CHEST, [0, 6 * much, 3.5 * much], { beats: 1 }),
+  own(HEAD, [0, -2.5 * much, -2 * much], { beats: 1 }),
+  own(/^armLL$/, [-15 * much, 0, 0], { beats: 1 }),
+  own(/^foreLL$/, [-18 * much, 0, 0], { beats: 1, from: 0.12, to: 1.12 }),
+  own(/^armLR$/, [15 * much, 0, 0], { beats: 1 }),
+  own(/^foreLR$/, [18 * much, 0, 0], { beats: 1, from: 0.12, to: 1.12 }),
+  own(/^armL$/, [13 * much, 0, 0], { beats: 1, from: 0.05, to: 1.05 }),
+  pair(LOWER_FORE, [-9, 0, 0]), // (each goes up with the knee under it, and is carried clear of that)
+];
+
 export const MOTION: Motion = {
   ...MAN,
   rig: {
@@ -76,16 +89,16 @@ export const MOTION: Motion = {
     },
   },
   adds: {
-    walk: [{ // the face is put out ahead at each step, and waits there for the rest of him; what he carries folded works as he goes
-      from: 0, to: 40, round: true,
-      does: [own(HEAD, [4, 0, 0], { beats: 2 }), own(CHEST, [0, 5, 0], { beats: 1 }), own(/^foreLL$/, [13, 0, 0], { beats: 1 }), own(/^foreLR$/, [-13, 0, 0], { beats: 1 }), own(/^armL$/, [8, 0, 0], { beats: 1 })],
-    }],
-    run: [{
-      from: 0, to: 30, round: true,
-      does: [own(HEAD, [4, 0, 0], { beats: 2 }), own(CHEST, [0, 6, 0], { beats: 1 }), own(/^foreLL$/, [18, 0, 0], { beats: 1 }), own(/^foreLR$/, [-18, 0, 0], { beats: 1 }), own(/^armL$/, [10, 0, 0], { beats: 1 })],
-    }],
-    zkauba_rays: [ // the lower claws feel along after what the key is turned in
-      { from: 18, to: 44, does: [own(/^foreLL$/, [-22, 0, 0], { beats: 1.5 }), own(/^foreLR$/, [-22, 0, 0], { beats: 1.5, from: 0.2 }), own(SNOUT, [8, 0, 0], { hold: 0.6 })] },
+    walk: [{ from: 0, to: 40, round: true, does: scuttles(1) }],
+    run: [{ from: 0, to: 30, round: true, does: [...scuttles(1.3), own(WAIST, [6, 0, 0]), own(HEAD, [-5, 0, 0])] }], // (and lower, the quicker he goes)
+    zkauba_rays: [
+      { // he lies down along the key till his eye is on it, the lower claws feeling for what it is to be turned in; and comes up off it as it goes off
+        from: 14, to: 48,
+        does: [
+          goes([0, -0.035, 0], { hold: 0.5 }), own(WAIST, [6, -3, 0], { hold: 0.5 }), own(CHEST, [6, -7, 0], { from: 0.04, hold: 0.48 }), own(ARMS, [-18, 13, 0], { from: 0.02, hold: 0.49 }),
+          own(HEAD, [4, -4, 12], { from: 0.1, hold: 0.5 }), own(/^foreLL$/, [-24, 0, 0], { beats: 1.5, to: 0.8 }), own(/^foreLR$/, [-24, 0, 0], { beats: 1.5, from: 0.15, to: 0.95 }),
+        ],
+      },
     ],
     zkauba_rays_2: [
       { from: 2, to: 24, does: [pair(LOWER, [-12, 0, 18], { hold: 0.5 }), pair(LOWER_FORE, [-24, 0, 0], { from: 0.1, hold: 0.45 }), own(HEAD, [-6, 0, -6], { from: 0.08, hold: 0.5 })] },
@@ -128,23 +141,23 @@ export const MOTION: Motion = {
     give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
     shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
     own: [
-      { // he shuts up over it like a knife at that waist of his, and all four forearms are laid across it
+      { // he shuts up over it like a knife at that waist of his, and all four forearms are laid across it; struck in the back he is bent the other way, and they fly open
         at: /^trunk$/, over: 1.5,
         does: [
           { bones: WAIST, turn: [14, 0, 0], along: true, from: 0.06, to: 0.9, hold: 0.6 },
           { bones: HEAD, turn: [-9, 0, 0], along: true, from: 0.08, to: 0.9, hold: 0.55 },
-          pair(ARMS, [10, 0, -10], { from: 0.06, to: 0.92, hold: 0.6 }),
-          pair(FORES, [-26, -34, 0], { from: 0.08, to: 0.96, hold: 0.6 }),
+          pair(ARMS, [10, 0, -10], { along: true, from: 0.06, to: 0.92, hold: 0.6 }),
+          pair(FORES, [-26, -34, 0], { along: true, from: 0.08, to: 0.96, hold: 0.6 }),
         ],
       },
       { // he wipes that eye, as a fly does: the head laid down to the claw, and the claw drawn over it, twice
         at: /^head$/, not: /^snout$/, over: 1.8,
         does: [
-          { bones: HEAD, turn: [8, 6, -15], from: 0.1, to: 0.94, hold: 0.65 },
-          { bones: UPPER, turn: [-40, 0, 0], from: 0.1, to: 0.96, hold: 0.62 },
-          { bones: UPPER_FORE, turn: [-46, -16, 0], from: 0.12, to: 0.98, hold: 0.62 },
-          { bones: UPPER_FORE, turn: [13, 0, 0], beats: 2, from: 0.36, to: 0.84 },
-          { bones: HEAD, turn: [-4, 0, 3], beats: 2, from: 0.36, to: 0.84 },
+          { bones: HEAD, turn: [11, 6, -17], from: 0.1, to: 0.94, hold: 0.65 },
+          { bones: UPPER, turn: [-30, 0, 0], from: 0.22, to: 0.96, hold: 0.58 },
+          { bones: UPPER_FORE, turn: [-36, -20, 0], from: 0.24, to: 0.98, hold: 0.58 },
+          { bones: UPPER_FORE, turn: [13, 0, 0], beats: 2, from: 0.44, to: 0.9 },
+          { bones: HEAD, turn: [-4, 0, 3], beats: 2, from: 0.44, to: 0.9 },
         ],
       },
       { // the tenderest thing he has: it is rolled up to the root, the face flung up and away from you, and the lower claws shut before it
@@ -243,9 +256,9 @@ export const MOTION: Motion = {
       { // what has six limbs can spare one: he is down on his lower claws in place of it, and the face stays up at you
         at: /^leg/, over: 1.5,
         does: [
-          goes([0, -0.035, 0], { from: 0.05, to: 0.9, hold: 0.6 }),
-          { bones: WAIST, turn: [15, 0, -5], from: 0.05, to: 0.9, hold: 0.62 },
-          { bones: CHEST, turn: [10, 0, -4], from: 0.06, to: 0.9, hold: 0.62 },
+          goes([0, -0.025, 0], { from: 0.05, to: 0.9, hold: 0.6 }),
+          { bones: WAIST, turn: [11, 0, -5], from: 0.05, to: 0.9, hold: 0.62 },
+          { bones: CHEST, turn: [8, 0, -4], from: 0.06, to: 0.9, hold: 0.62 },
           { bones: HEAD, turn: [-15, 0, 4], from: 0.08, to: 0.9, hold: 0.58 },
           pair(LOWER, [-6, 0, 12], { from: 0.05, to: 0.92, hold: 0.62 }),
           pair(LOWER_FORE, [44, 0, 0], { from: 0.05, to: 0.94, hold: 0.62 }),
@@ -261,7 +274,7 @@ export const MOTION: Motion = {
     },
     { // the head is laid over, all at once, and stays so
       every: [3, 7], over: 1.7,
-      does: [{ bones: HEAD, turn: [0, 5, 15], hold: 0.8 }, { bones: CHEST, turn: [0, 4, -4], from: 0.03, hold: 0.75 }],
+      does: [{ bones: HEAD, turn: [0, 5, 18], hold: 0.8 }, { bones: CHEST, turn: [0, 4, -4], from: 0.03, hold: 0.75 }],
     },
     { // he wipes his snout, as a fly does: it is bowed to a lower claw and drawn through it
       every: [5, 11], over: 2.5,
