@@ -57,7 +57,7 @@ describe('who is in the films', () => {
 describe('who sleeps in the ward', () => {
   it('wears a shirt that ends at the edge of the sheet turned down over them: under it there is none to come through (2027-01-01)', async () => { // (the cut was made before anybody knew where the beds stand, and cut nothing)
     const scene = SCENES.find((s) => s.id === 'ward')!;
-    const { cast, root } = (await goer(scene))(2, 1 / HZ);
+    const { cast, root } = (await goer(scene, new Map()))(2, 1 / HZ); // (a ward of its own: the morning's has been cut to the morning's sheets)
     const { ASLEEP, sleeper } = await import('../src/render/film/sleepers');
     const beds: THREE.Object3D[] = [];
     root.traverse((o) => void (o.userData.blanket && beds.push(o)));

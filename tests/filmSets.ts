@@ -57,15 +57,15 @@ export async function bringAll(): Promise<void> {
 }
 
 const made = new Map<string, FilmSet>();
-/** Goes to a moment of a scene, `dt` seconds after the last: the set it is on then. */
-export async function goer(scene: FilmScene): Promise<(t: number, dt: number) => FilmSet> {
+/** Goes to a moment of a scene, `dt` seconds after the last: the set it is on then. (`sets`: those already made; a film of the game makes its own, and what is cut as it is first seen is cut for that scene.) */
+export async function goer(scene: FilmScene, sets: Map<string, FilmSet> = made): Promise<(t: number, dt: number) => FilmSet> {
   const [{ SETS }, { shotAt }, { momentOf }, { bringProps }, { loadCreatureModels }, { bringLaid }] = await Promise.all([import('../src/render/film/sets'), import('../src/data/film'), import('../src/render/film/filmSet'), import('../src/render/film/propModel'), import('../src/render/models/modelLoad'), import('../src/render/film/laid')]);
   const ids = [...new Set([scene.set, ...scene.shots.map((s) => s.set ?? scene.set)])];
   await Promise.all([bringProps(ids.flatMap((i) => SETS[i]!.things ?? [])), loadCreatureModels(ids.flatMap((i) => SETS[i]!.bodies ?? [])), bringLaid([scene.id])]);
-  for (const id of ids) if (!made.has(id)) made.set(id, SETS[id]!.make());
+  for (const id of ids) if (!sets.has(id)) sets.set(id, SETS[id]!.make());
   return (t, dt) => {
     const { index } = shotAt(scene, t);
-    const set = made.get(scene.shots[index].set ?? scene.set)!;
+    const set = sets.get(scene.shots[index].set ?? scene.set)!;
     set.tick(momentOf(scene, t, dt, index));
     set.root.updateMatrixWorld(true);
     return set;
