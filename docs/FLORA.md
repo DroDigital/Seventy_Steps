@@ -510,7 +510,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Pitch* | it creeps, its skin drawn into ropes | flat | the runnel between two beds; the ways into a garden |
+| *Pitch* | it creeps, its skin drawn into ropes; it lies close, for where the ground shows through it in the lantern it is a field of embers | flat | the runnel between two beds; where the land is level it stands in a tarn; the ways into a garden |
 | *Puffs* | warted beads of bone | 0.07–0.17 | the kerb of every bed |
 | *Crust* | lobed shells that have grown a ring at a time | 0.05–0.12 | the floor of most beds |
 | *Pins* | black hairs, each with a bead on it | 0.14–0.38 | the floor of the black beds; crests |
@@ -520,7 +520,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 | *Rods* | black clubs, ashen where they have ripened | 0.3–1.05 | beds; the crests, in hundreds, against the sky |
 | *Parasols* | caps on black stalks, pleated beneath | 0.35–1.35 | beds; the inmost ring of a garden |
 | *Fans* | pleated shells, standing | 0.5–1.2 | beds |
-| *Nets* | a ball of one skin that is all pores: one sees through it | 0.55–1.2 | by twos, threes and fives in the beds and at the foot of walls |
+| *Nets* | a ball of one skin that is all pores: one sees through it | 0.7–1.6 | by twos, threes and fives in the beds and at the foot of walls |
 | *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.8–4.8 | singly and by threes; gardens' hearts |
 | *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
 | *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |

@@ -494,7 +494,7 @@ const pipes: Form = {
 const pitch: Form = {
   variants: [4, 2, 2],
   make(b, level, r) {
-    const wide = [7.4, 11, 20][level]!;
+    const wide = [10.6, 14, 24][level]!; // (it lies over itself: where the ground shows through it in the lantern, it is a field of embers)
     b.face(v(0, 0.55 + 0.4 * r(), 0), v(0, 1, 0), wide * between(r, 0.92, 1.08), 'pitch', { flex: 0, light: [1, 1], normal: unit(v(0.1, 1, 0.1)) }, r() * 0.9);
   },
 };
