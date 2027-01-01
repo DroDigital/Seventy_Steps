@@ -871,6 +871,18 @@ index 66ab98773..e17e46743 100644
    /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
    skin?: readonly SkinStray[];
    train?: SkinTrain;
+diff --git a/src/data/motion/placeTuning.ts b/src/data/motion/placeTuning.ts
+index 26d00811f..ff5e96d48 100644
+--- a/src/data/motion/placeTuning.ts
++++ b/src/data/motion/placeTuning.ts
+@@ -71,5 +71,7 @@ export const GRIPS = {
+   folds: 0.5, // ...and how near it may come to lie to that
+   slack: 0.035, // of the height: so much nearer the edge a hand is laid than its clip has it, that the arm has something to give
+   elbow: [1, 0.7] as const, // which way it bends: up, and out from the hole
++  falls: [-0.25, 1.5] as const, // and as it dies and its arms no longer bear it: a little down, and out to the side...
++  dies: [0.3, 0.8] as const, // ...from when to when, seconds
+   fingers: 0.15, // how much of what its clip does with its fingers they do as they lie there
+ } as const;
 diff --git a/src/data/motion/soleTuning.ts b/src/data/motion/soleTuning.ts
 index dc1344ea4..5a7cc1e97 100644
 --- a/src/data/motion/soleTuning.ts
@@ -1987,6 +1999,58 @@ index 31fe6b796..ec67896bb 100644
 +    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
    }
  }
+diff --git a/src/render/models/life/grips.ts b/src/render/models/life/grips.ts
+index 97a1e07b8..0fc35fb34 100644
+--- a/src/render/models/life/grips.ts
++++ b/src/render/models/life/grips.ts
+@@ -68,6 +68,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+   const hinge = new Float32Array([1, 0, 0, 1]);
+   const [Q, V, P] = [new Float32Array(4), new Float32Array(3), new Float32Array(3)];
+   let [speed, apart, since, last, fresh, landed, needed] = [0, 0, 0, -1, true, false, false];
++  let dead = 0; // seconds it has been dying
+ 
+   /** How far the wrist of `h` is from its shoulder. */
+   const long = ({ p }: Stand, { limb: { bones } }: Hand): number => {
+@@ -163,7 +164,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+       return landed;
+     },
+     forget() {
+-      [speed, apart, last, fresh, landed] = [0, 0, -1, true, false];
++      [speed, apart, last, fresh, landed, dead] = [0, 0, -1, true, false, 0];
+     },
+     step(lay, turned, dt, dying, busy) {
+       landed = false;
+@@ -172,6 +173,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+       speed += (turned / dt - speed) * near(GRIPS.feels, dt);
+       needed = !busy && !dying && Math.abs(speed) > GRIPS.needs;
+       apart += dt;
++      dead = dying ? dead + dt : 0;
+       let [hauls, leans] = [0, 0];
+       for (const h of hands) {
+         h.at[0] = wrap(h.at[0] - turned);
+@@ -191,6 +193,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+     },
+     hold(pose, stand, thrown) {
+       const { p, q } = stand;
++      const gives = smooth((dead - GRIPS.dies[0]) / (GRIPS.dies[1] - GRIPS.dies[0]));
+       for (const h of hands) {
+         const { bones } = h.limb;
+         const [hip, end] = [bones[0], bones[bones.length - 1]];
+@@ -223,10 +226,11 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+         P[0] = Math.sin(h.at[0]) * h.at[1];
+         P[1] = h.at[2] + (h.free ? GRIPS.lifts * height * smooth(2 * (1 - h.holds)) : 0); // (let go of, it is off the floor before it goes anywhere)
+         P[2] = Math.cos(h.at[0]) * h.at[1];
+-        // its elbow stands up over the brick, and out
++        // its elbow stands up over the brick, and out; and falls out to the side as it dies
+         const [tx, ty, tz] = [P[0] - p[s], P[1] - p[s + 1], P[2] - p[s + 2]];
+-        const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1], Math.cos(h.at[0]) * GRIPS.elbow[1]];
+-        const dy = GRIPS.elbow[0];
++        const falls = h.side * GRIPS.falls[1] * gives;
++        const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1] + Math.cos(h.at[0]) * falls, Math.cos(h.at[0]) * GRIPS.elbow[1] - Math.sin(h.at[0]) * falls];
++        const dy = GRIPS.elbow[0] + (GRIPS.falls[0] - GRIPS.elbow[0]) * gives;
+         const r = hip * 4;
+         turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [dy * tz - dz * ty, dz * tx - dx * tz, dx * ty - dy * tx], V);
+         const by1 = 1 / (Math.hypot(V[0], V[1], V[2]) || 1);
 diff --git a/src/render/models/life/guard.ts b/src/render/models/life/guard.ts
 index 097a1ca36..08d8d5de9 100644
 --- a/src/render/models/life/guard.ts
@@ -4227,7 +4291,7 @@ index e5e0b46b9..b649cc5f6 100644
 +  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
  }
 diff --git a/src/render/models/modelDrape.ts b/src/render/models/modelDrape.ts
-index 604ebff61..1ede868e4 100644
+index 604ebff61..8a275d846 100644
 --- a/src/render/models/modelDrape.ts
 +++ b/src/render/models/modelDrape.ts
 @@ -4,7 +4,7 @@
@@ -4248,7 +4312,14 @@ index 604ebff61..1ede868e4 100644
  import type { Placement, PoseScratch } from './modelPose';
  
  /** What a body's garments carry between frames: each column's fold and hem in the world, fold then hem, and how fast they go; and the matrix
-@@ -37,7 +37,7 @@ export const DRAPE = {
+@@ -31,13 +31,13 @@ export const createDrapes = (model: CreatureModel, hems?: RegExp): DrapeState =>
+ export const DRAPE = {
+   gravity: 9.8 * 0.2, // what pulls each weight down past its spring (as a chain's: modelPose.ts)
+   lower: 0.78, // the hem springs back at this share of the fold's stiffness (looser, and so later)
+-  margin: 0.015, // metres of cloth kept between a leg's capsule and the cloth (scaled with the body)
++  margin: 0.03, // metres of cloth kept between a leg's capsule and the cloth (scaled with the body)
+   gather: 0.25, // how much nearer than the clip has them two columns may come: the cloth gathers
+   lever: 2.5, // the most a push below the hips is carried out to the fold (the column turns about the hips; cloth near them bends instead)
    push: 0.085, // of a column's half, how far a leg pushes the cloth at most in one pass: a leg come through it in a frame takes it out over a few
    speed: 4, // metres a second the cloth moves at most past its wearer (scaled): what its pushes leave it is not flung on
    rise: 0.2, // how far above level a column may be lifted, as a share of its length (a robe over a knee, never over the hips)

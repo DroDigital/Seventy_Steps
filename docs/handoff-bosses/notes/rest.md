@@ -11,3 +11,7 @@
 - measuring all bodies at this commit: rest/n3.jsonl, log n3.log; compare with m_now (first half) and n2 (second)
 - DONE slabs of the shoggoth's foot (creep.ts `late`, CREEP.hurries 2): lobe behind stood till 1.34 r (boss ahead), 1.14 aside, 1.04 small one aside -> .89/.88/.85. film slabs.png. dodge: holdTo (POURS.draws .5) of an earlier commit already limits it; seen in dodge.png; struck off.
 - ropes: today's numbers turn:own 27 leg_4d@2, -90 15, 90 27: see ropes.png
+- DONE pit thing's arms in death (grips.ts dead/gives, GRIPS.falls/dies) film b1.png
+- ropes of shub at turn struck off: 27/15/27 now, ropes.png; fingers under floor zkauba stagger, munoz death, zkauba phase mitten: gone from the numbers
+- yig slither upright: the clip's own in its strike frames: not ours
+- cthulhu@2 shinL turning armR 146@99: elbow under body, film a2: not seen
