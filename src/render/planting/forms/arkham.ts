@@ -75,13 +75,15 @@ function grass(p: Pen, r: Rng, state: State, sweep: boolean): void {
       }
       p.stroke(line, half, paint);
     }
-    if (state !== 'husk' && k % (state === 'sick' ? 44 : 31) === 0) { // a seed head, ragged
-      const top: Point = [x + between(r, -8, 26), p.h * between(r, 0.6, 0.94) * (0.5 + 0.5 * edge)];
-      const line = bow([x, -2], top, -0.06, 8);
-      p.stroke(line, tapered(1.3, 0.7), () => lit(GRASS[state][2], 0.8));
-      for (let i = 0; i < 11; i++) {
-        const q = along(line, 0.72 + 0.28 * (i / 11));
-        p.petal(q.at, q.way + (i % 2 ? 0.5 : -0.5), between(r, 8, 13), 2, () => lit(GRASS[state][2], between(r, 0.84, 1.06)));
+    if (state !== 'husk' && k % (state === 'sick' ? 40 : 29) === 7) { // a seed head, ragged, gone over with the rest (upright and pale they stood in rows, a comb over the whole field)
+      const s = sweep || r() < 0.5 ? 1 : -1;
+      const from = sweep ? 20 + 110 * u : 46 + 164 * u;
+      const line = lodged(0, between(r, 26, 62), p.h * between(r, 0.62, 0.86) * edge, between(r, 0.2, 0.62)).map(([a, b]) => [from + s * a, b] as const);
+      const shade = between(r, 0.62, 0.8);
+      p.stroke(line, tapered(1.2, 0.6), () => lit(GRASS[state][1], 1.1));
+      for (let i = 0; i < 12; i++) {
+        const q = along(line, 0.66 + 0.34 * (i / 12));
+        p.petal(q.at, q.way + (i % 2 ? 0.42 : -0.42), between(r, 6, 11) * (1 - i / 26), 1.6, () => lit(GRASS[state][2], shade * between(r, 0.86, 1.08)));
       }
     }
   }
