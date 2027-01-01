@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { MOON_PANE } from '../data/moonlight';
 import { softBatch } from './halos';
+import { LAMP_SLOTS } from './shaders/common';
 import { LAMP_FACE_GLSL } from './shaders/lampShadow';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -17,7 +18,7 @@ import { SOFT_GLSL } from './softParticles';
 import { LIGHT_VIEW } from './worldLights';
 import { worldUniforms } from './worldMaterial';
 
-const MOST = 6;
+const MOST = LAMP_SLOTS; // (it was six: the seventh window's beam was cut off at its whole strength)
 /** Metres in from the wall at which even the light from the top of a tall window has come down to the floor. */
 const FAR = 10;
 
@@ -37,7 +38,9 @@ varying vec3 vTone;
 void main() {
   vec2 size = vec2(abs(aPane.x), -aPane.y - (aPane.y < -11.0 ? 12.0 : 2.0)) + 0.12;
   float in1 = mix(${f(-MOON_PANE.out)}, ${f(FAR)}, position.z);
-  float across = position.x * size.x + in1 * aInto.z;
+  // (2026-12-31: right hand, up and in make a left-handed frame, which turned the box inside out: BackSide drew its near faces, and as the lens stepped into the
+  // light there was none before it any more, and the whole beam went out between two pictures. So its breadth is laid the other way about: it is as broad to either side.)
+  float across = -position.x * size.x + in1 * aInto.z;
   vec3 at = aAt.xyz + vec3(-aInto.y, 0.0, aInto.x) * across + vec3(aInto.x, 0.0, aInto.y) * in1 + vec3(0.0, position.y * size.y - in1 * aInto.w, 0.0);
   vWorld = at;
   vAt = aAt;
@@ -99,6 +102,7 @@ void main() {
     float soft = ${f(MOON_PANE.soft[0])} + ${f(MOON_PANE.soft[1] * 1.4)} * q.z;
     float shape = paneShape(q.x, q.y, soft, soft + between, window);
     if (shape <= 0.004) continue;
+    shape *= smoothstep(${f(MOON_PANE.shaft.near[0])}, ${f(MOON_PANE.shaft.near[1])}, t);
     vec3 p = cameraPosition + way * t;
     if (vAt.w > -0.5) shape *= lampReaches(int(vAt.w + 0.5), p);
     float dust = dustAt(p * 0.9 + vec3(uTime * 0.05, uTime * -0.03, uTime * 0.04)) * 0.65 + dustAt(p * 2.7 + vec3(uTime * -0.07, uTime * 0.05, uTime * 0.03)) * 0.35;
@@ -138,7 +142,7 @@ export function createPaneShafts(): PaneShafts {
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader: VERT, fragmentShader: FRAG,
-    side: THREE.BackSide, // (one may stand in it)
+    side: THREE.BackSide, // (one may stand in it: its far faces are there wherever in it one stands)
     blending: THREE.CustomBlending,
     blendEquation: THREE.AddEquation,
     blendSrc: THREE.OneFactor,

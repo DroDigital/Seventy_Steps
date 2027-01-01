@@ -18,7 +18,6 @@ export const SHAFT = {
   moonHigh: [0.62, 0.95, 0.5] as const, // from this height the moon stands so high its shadows are short; by that, shafts fall to this share
   mistLeast: 0.012, // the low mist's density at the ground (as drawn) below which there are none, and
   mistFull: 0.05, // ...from which they are whole
-  cloud: { rain: 0.55, storm: 1, gale: 0.35 } as Readonly<Record<string, number>>, // how far a spell veils the moon (at its fullest): shafts fade as it comes
   thrown: 0.2, // how much weaker the shafts are for each share more of the moon's light a land throws back (snow: data/looks.ts `fill`): the mist over it is lit from below, in the shade of a hill too
   ease: 1.4, // seconds for them to come on or go
 };

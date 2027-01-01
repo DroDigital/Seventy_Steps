@@ -104,12 +104,10 @@ describe('how the moon comes in at a window', () => {
   });
 
   it('breathes with the clouds, is shut out by a storm, and thrown in by its lightning', () => {
-    const clear = Array.from({ length: 400 }, (_, k) => moonIn(k * 0.25, 0, 0));
-    expect(Math.min(...clear)).toBeGreaterThanOrEqual(MOON_PANE.cloud[0] - 1e-9);
-    expect(Math.max(...clear)).toBeLessThanOrEqual(1 + 1e-9);
-    expect(Math.max(...clear) - Math.min(...clear)).toBeGreaterThan(0.2);
-    for (let k = 1; k < clear.length; k++) expect(Math.abs(clear[k]! - clear[k - 1]!), 'no blink').toBeLessThan(0.05);
-    expect(moonIn(3, 1, 0)).toBeLessThan(0.35 * moonIn(3, 0, 0));
-    expect(moonIn(3, 1, 1)).toBeGreaterThan(2.5);
+    expect(moonIn(1, 0, 0)).toBe(1);
+    expect(moonIn(0, 0, 0), 'the cloud she lights comes in too').toBeCloseTo(MOON_PANE.veiled, 9);
+    expect(moonIn(0.5, 0, 0)).toBeGreaterThan(moonIn(0.2, 0, 0));
+    expect(moonIn(0, 1, 0)).toBeLessThan(0.35 * moonIn(1, 0, 0));
+    expect(moonIn(0, 1, 1)).toBeGreaterThan(2.5);
   });
 });

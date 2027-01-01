@@ -151,7 +151,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     try {
       if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
       shadow.enabled = !!shadowAt && moon !== null;
-      shadow.share = moon ?? 1;
+      shadow.share = moon ?? 0; // A sealed room has no outdoor light for clouds to attenuate.
       shadow.render(renderer, scene);
       skyMap.render(renderer, scene, shadow.focus, shadow.enabled ? shadow.share : 0); // (2026-12-31: how much of the sky each place sees, and the clouds' shadows)
       lantern.enabled = !!shadowAt;
