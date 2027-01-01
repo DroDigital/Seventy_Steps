@@ -279,10 +279,10 @@ export const MOTION: Motion = {
       { // its breast is hollowed out about the blow from whichever side that came, its arms flung out after it, and unrolls again joint by joint, its head last of all
         at: /^(body|trunk)$/, over: 1.19,
         does: [
-          { bones: SPINE, turn: [13, 0, 0], along: true, to: 0.72, hold: 0.55 },
+          { bones: SPINE, turn: [13, 0, 0], along: true, to: 0.72, hold: 0.6 },
           { bones: CHEST, turn: [13, 0, 0], along: true, to: 0.8, hold: 0.55 },
-          { bones: NECK, turn: [8, 0, 0], along: true, from: 0.03, to: 0.9, hold: 0.55 },
-          { bones: SKULL, turn: [5, 0, 0], along: true, from: 0.05, to: 1, hold: 0.55 },
+          { bones: NECK, turn: [4, 0, 0], along: true, from: 0.03, to: 0.9, hold: 0.55 },
+          { bones: SKULL, turn: [-5, 0, 0], along: true, from: 0.05, to: 1, hold: 0.55 },
           { bones: ARM, turn: [-46, 0, 0], along: true, side: 'own', to: 0.85, hold: 0.45 },
           { bones: ARM, turn: [0, 0, 36], side: 'pair', to: 0.9, hold: 0.45 },
           { bones: HAND, turn: [30, 0, 0], side: 'pair', from: 0.03, to: 0.7, hold: 0.4 },
@@ -329,7 +329,7 @@ export const MOTION: Motion = {
       { // the knee goes from under it, and what comes of that is a curtsey, down and up again, to no one here
         at: /^thigh[LR]$/, over: 1.33,
         does: [
-          goes(0.012, -0.07, -0.016, { to: 0.94, hold: 0.45 }),
+          goes(0.012, -0.058, -0.016, { to: 0.94, hold: 0.45 }),
           { bones: TRUNK, turn: [3, 0, -5], from: 0.02, to: 0.94, hold: 0.45 },
           { bones: HEAD, turn: [5, 0, -7], from: 0.06, hold: 0.45 },
           { bones: ARM, turn: [12, 0, 30], side: 'pair', from: 0.03, to: 0.95, hold: 0.45 },
@@ -351,14 +351,14 @@ export const MOTION: Motion = {
           { bones: ARM, turn: [-8, 0, -58], side: 'far', from: 0.48, to: 1, hold: 0.25 },
         ],
       },
-      { // it is up on the toes of the other foot at once, drawn tall and narrow with both arms in a ring before it, as from a cold sea: and is a while in coming down
+      { // it is up on the toes of the other foot at once, drawn tall and narrow, the one arm laid across its middle and the other folded up at its head, as from a cold sea: and is a while in coming down
         at: /^foot[LR]$/, over: 1.19,
         does: [
           goes(-0.016, 0.02, 0, { to: 0.94, hold: 0.55 }),
           { bones: TRUNK, turn: [-4, -9, 4], to: 0.94, hold: 0.5 },
           { bones: COLLAR, turn: [0, 0, 12], side: 'pair', to: 0.8, hold: 0.5 },
-          { bones: ARM, turn: [-34, 0, 4], side: 'pair', from: 0.03, to: 0.95, hold: 0.5 },
-          { bones: FORE, turn: [-22, -48, 0], side: 'pair', from: 0.06, to: 0.97, hold: 0.45 },
+          { bones: ARM, turn: [-30, 0, -6], side: 'pair', from: 0.03, to: 0.95, hold: 0.5 },
+          { bones: FORE, turn: [12, -58, 0], side: 'pair', from: 0.06, to: 0.97, hold: 0.45 },
           { bones: HEAD, turn: [7, 13, 0], from: 0.05, to: 0.92, hold: 0.5 },
           shaped({ round: 0.5, mirth: -1 }, { to: 0.7, hold: 0.5 }),
         ],

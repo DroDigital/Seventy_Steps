@@ -154,9 +154,13 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
-  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.42 },
+  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.34 }, // (all of the heap is drawn out as it pours itself aside, and not a plank of it under the rest)
   waves: [{ bones: /^heap[12]$/, deg: 1.8, every: 5.4, late: 0.2, axes: [0.8, 1] }],
-  swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 }],
+  swells: [
+    { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 },
+    { bones: /^(neck_a\d|lip_a)$/, much: 0.14, every: 3.1, late: 0.12 }, // each has a breath of its own, that comes up its neck to the flute...
+    { bones: /^(neck_b\d|lip_b)$/, much: 0.14, every: 4.3, late: 0.12 }, // ...and they never come up together
+  ],
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],
   casts: { much: 0.8, step: 0, blows: { pipers_hush: null } }, // (the worst they do is to stop: nothing moves)
@@ -186,7 +190,11 @@ export const MOTION: Motion = {
     run: [{ from: 0, to: 64, round: true, does: heaved(0, 7, 7, { beats: 1 }) }],
   },
   hurt: HURT,
-  later: [{ from: 1, hurt: { ...HURT, own: IN_STEP } }],
+  later: [{
+    from: 1,
+    swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d|neck_[ab]\d|lip_[ab])$/, much: 0.1, every: 3.1, late: 0.08 }], // (one breath between them now, and the heap draws it with them)
+    hurt: { ...HURT, own: IN_STEP },
+  }],
   habits: [
     { until: 1, every: [3, 7], over: 3.4, does: [...first.standsUp({ hold: 0.4 }), breath('a', 0.22, { to: 0.5 })] }, // a longer breath than it has had yet, and the first is drawn up by it
     { until: 1, every: [3, 7], over: 3, does: second.leansOut({ hold: 0.4 }, 0.85) }, // the second is carried off by its own line: they never look at one another

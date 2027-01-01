@@ -954,10 +954,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..c669fa910
+index 000000000..621e6f6bd
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,196 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1016,14 +1016,16 @@ index 000000000..c669fa910
 +}
 +
 +export interface DeathFall {
++  /** How far all of it has been moved by that, metres of its model. */
++  readonly moved: readonly [x: number, z: number];
 +  /** All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead. */
 +  lay(pose: Pose, stand: Stand, amount: number, dt: number): void;
 +  /** It lives: nothing of that is left. */
 +  forget(): void;
 +}
 +
-+/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). */
-+export function createDeathFall(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): DeathFall {
++/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). `off`: by bone, how far what has come off it has (fallen.ts): that lies by itself. */
++export function createDeathFall(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, off: Float32Array | null, root: number): DeathFall {
 +  const { height, bones } = model;
 +  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
 +  const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
@@ -1046,7 +1048,8 @@ index 000000000..c669fa910
 +  const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
 +  const spot = new Float32Array(3);
 +  let known = false;
-+  let [x, z, vx, vz, toX, toZ] = [0, 0, 0, 0, 0, 0]; // how far all of it is moved, how fast that changes, and how far it is to be
++  const moved: [x: number, z: number] = [0, 0]; // how far all of it is moved...
++  let [vx, vz, toX, toZ] = [0, 0, 0, 0]; // ...how fast that changes, and how far it is to be
 +
 +  /** How most of what touches the ground slides over it, metres a second, into `M`; whether anything does. */
 +  const M: [number, number] = [0, 0];
@@ -1056,7 +1059,7 @@ index 000000000..c669fa910
 +    M[0] = M[1] = 0;
 +    for (let i = 0; i < felt.length; i++) {
 +      const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
-+      if (high > DEATH_FALL.near || now[i * 3 + 1] < -DEATH_FALL.under * height) continue; // (what has gone down into the ground is held by nothing)
++      if (high > DEATH_FALL.near || now[i * 3 + 1] < -DEATH_FALL.under * height || (off && off[felt[i].bone] > 0.5)) continue; // (what has gone down into the ground is held by nothing)
 +      const share = (1 - smooth(high / DEATH_FALL.near)) * weighs[i];
 +      if (share <= 0) continue;
 +      [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
@@ -1080,6 +1083,7 @@ index 000000000..c669fa910
 +
 +  /** What of its ends has come down stays there, as far as its limb lets it; and none of them is in the floor. */
 +  const keeps = (pose: Pose, stand: Stand, amount: number, dt: number): void => {
++    const [x, z] = moved;
 +    for (const end of ends) {
 +      const { limb, hinge, skin, long } = end;
 +      if (!skin.length) continue;
@@ -1095,7 +1099,7 @@ index 000000000..c669fa910
 +      const a = limb.bones[limb.bones.length - 1] * 3;
 +      const { p } = stand;
 +      const out = smooth(p[limb.bones[0] * 3 + 1] / height / DEATH_FALL.goes); // (one whose shoulder is in the ground is in it as well)
-+      const down = low < (end.down ? 2 : 1) * DEATH_FALL.near * height && low > -DEATH_FALL.under * height && out > 0;
++      const down = !(off && off[limb.bones[limb.bones.length - 1]] > 0.5) && low < (end.down ? 2 : 1) * DEATH_FALL.near * height && low > -DEATH_FALL.under * height && out > 0;
 +      if (known && down && end.down) [end.x, end.z] = [end.x - goesX, end.z - goesZ];
 +      else if (dt > 0) {
 +        const lets = near(DEATH_FALL.lets * root, dt);
@@ -1114,10 +1118,11 @@ index 000000000..c669fa910
 +  };
 +
 +  return {
++    moved,
 +    forget() {
 +      if (!known) return;
 +      known = false;
-+      x = z = vx = vz = toX = toZ = 0;
++      moved[0] = moved[1] = vx = vz = toX = toZ = 0;
 +      for (const end of ends) [end.down, end.x, end.z] = [false, 0, 0];
 +    },
 +    lay(pose, stand, amount, dt) {
@@ -1128,14 +1133,15 @@ index 000000000..c669fa910
 +        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
 +        const w = 1 / (DEATH_FALL.takes * root);
 +        const e = Math.exp(-w * dt);
-+        const [offX, offZ] = [x - toX, z - toZ];
++        const [offX, offZ] = [moved[0] - toX, moved[1] - toZ];
 +        const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];
-+        [x, z] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
++        [moved[0], moved[1]] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
 +        [vx, vz] = [(vx - w * byX) * e, (vz - w * byZ) * e];
 +      }
 +      was.set(now);
 +      keeps(pose, stand, amount, dt);
 +      known = true;
++      const [x, z] = moved;
 +      bones.forEach(({ parent }, i) => {
 +        stand.p[i * 3] += x;
 +        stand.p[i * 3 + 2] += z;
@@ -1150,16 +1156,17 @@ index 000000000..c669fa910
 +const Q = new Float32Array(4);
 diff --git a/src/render/models/life/fallen.ts b/src/render/models/life/fallen.ts
 new file mode 100644
-index 000000000..3537fe9fe
+index 000000000..a2dc42c70
 --- /dev/null
 +++ b/src/render/models/life/fallen.ts
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,86 @@
 +/**
 + * What has come off it and fallen lies where it fell (docs/BOSS_MOTION.md; 2027-01-01). A mitten that drops from a sleeve, the wax face that
 + * slides from a head, a flute let go of by a paw: in the model each hangs from the limb that bore it, and its clip has it lie on the floor
 + * beside that. What the life does with the limb it did with the thing as well, at the end of a long lever: Zkauba's mitten went a hand's
 + * breadth up and down through the floor as he breathed over it. As far as a clip has such a thing off the joint it was made on, it goes as
-+ * the clip has it, whatever becomes of the limb; and no further into the ground than it is thick. Pure numbers, no Three.js.
++ * the clip has it, whatever becomes of the limb; and no further into the ground than it is thick. One whose body slid on beneath it as that
++ * died (deathFall.ts) lies where it was let go of, and does not go along. Pure numbers, no Three.js.
 + */
 +
 +import { FALLEN } from '../../../data/motion/motionTuning';
@@ -1175,22 +1182,44 @@ index 000000000..3537fe9fe
 +  bone: number;
 +  below: readonly number[]; // what goes with it: the fingers of a mitten
 +  ends: ReturnType<typeof endsOf>; // and the furthest points of its skin
++  x: number; z: number; // how far the whole body was moved off its clip's place when this was let go of
 +}
 +
-+/** The things `which` names in `model`, each laid as its clip (`clip`) has it, in the pose about to be drawn, whose joints are in `stand`. */
-+export function createFallen(model: CreatureModel, which: RegExp): (pose: Pose, clip: Stand, stand: Stand) => void {
++export interface Fallen {
++  /** By bone: how far it has come off what bore it, as `see` last found it, 0 to 1. */
++  readonly off: Float32Array;
++  /** Looks which of them have, in a pose as its clips have it. */
++  see(pose: Pose): void;
++  /** Lays each as its clip (`clip`) has it, in the pose about to be drawn, whose joints are in `stand`; `moved`: how far all of that is moved off its clip's place. */
++  lay(pose: Pose, clip: Stand, stand: Stand, moved: readonly [x: number, z: number]): void;
++}
++
++/** What comes off `model`, by the names `which`. */
++export function createFallen(model: CreatureModel, which: RegExp): Fallen {
 +  const { bones, height } = model;
 +  const things = bones.flatMap((b, bone): Thing[] => {
 +    if (!which.test(b.name)) return [];
 +    const below = underneath(model, bone);
-+    return [{ bone, below, ends: [bone, ...below].flatMap((i) => endsOf(model, i)) }];
++    return [{ bone, below, ends: [bone, ...below].flatMap((i) => endsOf(model, i)), x: 0, z: 0 }];
 +  });
 +  const [from, over, eases] = [FALLEN.off[0] * height, (FALLEN.off[1] - FALLEN.off[0]) * height, FALLEN.eases * height];
 +  const at = new Float32Array(3);
-+  return (pose, clip, stand) => {
-+    for (const { bone, below, ends } of things) {
-+      const [o, r] = [bone * 3, bone * 4];
++  const offs = new Float32Array(bones.length);
++  const see = (pose: Pose): void => {
++    for (const { bone, below } of things) {
++      const o = bone * 3;
 +      const off = smooth((Math.hypot(pose.pos[o], pose.pos[o + 1], pose.pos[o + 2]) - from) / over);
++      offs[bone] = off;
++      for (const b of below) offs[b] = off;
++    }
++  };
++  const lay: Fallen['lay'] = (pose, clip, stand, [movedX, movedZ]) => {
++    for (const thing of things) {
++      const { bone, below, ends } = thing;
++      const [o, r] = [bone * 3, bone * 4];
++      const off = offs[bone];
++      thing.x += (movedX - thing.x) * (1 - off);
++      thing.z += (movedZ - thing.z) * (1 - off);
 +      if (off < 1e-3) continue;
 +      const { p, q } = stand;
 +      const same = q[r] * clip.q[r] + q[r + 1] * clip.q[r + 1] + q[r + 2] * clip.q[r + 2] + q[r + 3] * clip.q[r + 3] < 0 ? -off : off;
@@ -1198,7 +1227,9 @@ index 000000000..3537fe9fe
 +      for (let c = 0; c < 4; c++) n += (q[r + c] = q[r + c] * (1 - off) + clip.q[r + c] * same) ** 2;
 +      n = 1 / (Math.sqrt(n) || 1);
 +      for (let c = 0; c < 4; c++) q[r + c] *= n;
-+      for (let c = 0; c < 3; c++) p[o + c] += (clip.p[o + c] - p[o + c]) * off;
++      p[o] += (clip.p[o] + thing.x - p[o]) * off;
++      p[o + 1] += (clip.p[o + 1] - p[o + 1]) * off;
++      p[o + 2] += (clip.p[o + 2] + thing.z - p[o + 2]) * off;
 +      putBone(model, pose, stand, bone);
 +      for (const b of below) solveBone(model, pose, stand, b);
 +      let low = Infinity;
@@ -1213,6 +1244,7 @@ index 000000000..3537fe9fe
 +      for (const b of below) p[b * 3 + 1] += up;
 +    }
 +  };
++  return { off: offs, see, lay };
 +}
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
 index 255bd1cca..f2659cfd4 100644
@@ -1657,7 +1689,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..2bb0463ba 100644
+index 7c60fc975..7731f444f 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1711,21 +1743,29 @@ index 7c60fc975..2bb0463ba 100644
  import { shortOf } from './withdraw';
  
  /** What the player has just made its pose of. */
-@@ -202,12 +211,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -128,6 +137,7 @@ export interface Life {
+   landed(tell: (foot: string) => void): void;
+ }
+ 
++const STAYS = [0, 0] as const;
+ const IDLE: Went = { left: 0, ahead: 0, yaw: 0 };
+ const WALKS = new Set(['walk', 'run']); // the loops that carry it over the ground
+ 
+@@ -202,12 +212,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const scale = size / model.height;
    const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
    const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
 +  const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
-+  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
 +  const wielded = motion.wields ? createWielded(model, motion.wields, rig.hips) : null; // what is stiff in its hand
    const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
    const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
    const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
    const slip = createSlip(rig);
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
++  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const deathFall = place ? null : createDeathFall(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
++  const deathFall = place ? null : createDeathFall(model, rig, hangs, !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
 +  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -1733,15 +1773,16 @@ index 7c60fc975..2bb0463ba 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -376,6 +394,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -376,6 +395,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
        setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
        solveStand(model, pose, clipStand);
 +      buried.see(clipStand);
++      fallen?.see(pose);
        if (fresh) {
          [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +495,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -476,7 +497,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1750,7 +1791,7 @@ index 7c60fc975..2bb0463ba 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +508,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +510,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
@@ -1768,7 +1809,7 @@ index 7c60fc975..2bb0463ba 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +538,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +540,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -1777,7 +1818,7 @@ index 7c60fc975..2bb0463ba 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +560,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +562,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -1786,7 +1827,7 @@ index 7c60fc975..2bb0463ba 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,7 +573,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,7 +575,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -1796,7 +1837,7 @@ index 7c60fc975..2bb0463ba 100644
        legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
-@@ -566,11 +589,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +591,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
@@ -1810,7 +1851,7 @@ index 7c60fc975..2bb0463ba 100644
 +      if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
 +      else deathFall?.forget();
        if (things) layHeld(things, model, pose, clipStand, stand);
-+      fallen?.(pose, clipStand, stand);
++      fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
 +      wielded?.(pose, stand);
 +      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
      },

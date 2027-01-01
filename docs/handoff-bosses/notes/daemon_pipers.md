@@ -15,3 +15,6 @@
 - sole.high .2 -> .42: the whole heap is drawn out in the dodge, not a plank under it; .5 stiffens the heap. Checking wounds with it (r4_w.png)
 - wounds close (r4_c.png): good; neck_b's lower paw b2 hooks back 39 cm off its flute, neck_a's a3 32 cm, second leans out too far for neck_a. Fitting arms against the whole wound (wfit.mjs)
 - buckles b1/b2 refitted over the whole wound (paw off 39 -> ~15 cm); second leans out .55 in neck_a's wound; neck_a, paw_b, mass are as good as the fit gets
+- acts filmed (r5_acts.png) good; checking sole .42 against .2 in death (d42/d20.png)
+- added neck swells: a every 3.1, b every 4.3, in phase 1 one breath for all (later.swells); sole.high now .34; judging (r6_*)
+- neck swells kept at .14 (seen, hands stay on). Next: tests, final films, report

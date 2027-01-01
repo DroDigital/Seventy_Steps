@@ -5,3 +5,4 @@
 - film/edward_hutchinson/reach.mjs solves arm turns.
 - idle fold SOLVED and looks excellent (a1.png): hands crossed on each other's sleeve. Next: wounds/habits poses solved on top of the fold (solve.sh), then v1 of the whole file.
 - (second helper) MOTIF beside the fold: "digg deeper", "Legions from Underneath": the free hand, palm down, feels for / keeps down / draws up what lies under the floor. Nobody else has it. Casts upright, step 0. @1 stance by a habit from:1 (loops cannot have a phase). Now writing v1 whole.
+- v1 whole written; life row looks excellent (fold in walk/aside/turn). @1 hands-round-light too close: widen.
