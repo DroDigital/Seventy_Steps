@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { createRng } from '../../core/rng';
 import { MODEL_TONE_SHARE } from '../../data/creatureFx';
-import { LIFE_MODELS, LIFE_VIVID, type LifeModel } from '../../data/lifeModels';
+import { LIFE_MODELS, LIFE_VIVID, VAULT_SHADE, type LifeModel } from '../../data/lifeModels';
 import { getEntity } from '../../data/registry';
 import { surface } from '../../world/terrain';
 import type { Life } from '../critterLife';
@@ -86,11 +86,11 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const eyes = createLifeShine(scene, FLOCKS + MOST);
   let now = 0;
 
-  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number, skin?: string): Kind => {
+  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number, look: { skin?: string; shade?: number } = {}): Kind => {
     let kind = kinds.get(key);
     if (!kind) {
       const m = model();
-      kind = { lent: createLentKind(scene, m, most, { skin, fog, tone: { key: `life:${key}`, share: tone, vivid: LIFE_VIVID } }), neck: neckOf(m), mid: middleOf(m) };
+      kind = { lent: createLentKind(scene, m, most, { ...look, fog, tone: { key: `life:${key}`, share: tone, vivid: LIFE_VIVID } }), neck: neckOf(m), mid: middleOf(m) };
       kinds.set(key, kind);
     }
     return kind;
@@ -100,8 +100,8 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const stillOf = (l: Life, life: LifeModel): Kind | undefined => {
     const own = l.nest.set?.body;
     const fought = own ? loadedModel(own) : undefined;
-    if (own && fought) return kindOf(own, () => fought, MOST, MODEL_TONE_SHARE[own] ?? 1, getEntity(own)?.model?.skin);
-    if (l.nest.set?.pose === 'hang' && life.hung) return kindOf(life.hung, () => lifeModel(life.hung!)!, MOST, life.tone);
+    if (own && fought) return kindOf(own, () => fought, MOST, MODEL_TONE_SHARE[own] ?? 1, { skin: getEntity(own)?.model?.skin });
+    if (l.nest.set?.pose === 'hang' && life.hung) return kindOf(life.hung, () => lifeModel(life.hung!)!, MOST, life.tone, { shade: VAULT_SHADE });
     if (!life.still) return undefined;
     const model = lifeModel(life.still)!;
     if (!life.coats) return kindOf(life.still, () => model, l.nest.critter === 'whippoorwill' ? FLOCKS : MOST, life.tone);

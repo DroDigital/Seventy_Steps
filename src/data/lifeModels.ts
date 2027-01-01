@@ -29,6 +29,9 @@ export const LIFE_SHINE = {
   blink: 0.16,
 } as const;
 
+/** The share of a room's own light that one asleep up under its vault takes: it is seen by the lamps and the lantern, and else is a shape in the dark. */
+export const VAULT_SHADE = 0.3;
+
 export interface LifeModel {
   /** Its body at rest and on its feet, and its body on the wing: a bird has both, and goes from the one to the other as it leaves its perch. */
   still?: string;

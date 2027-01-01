@@ -18,8 +18,8 @@ import type { Rgb } from '../palette';
 import { scaleRgb } from '../palette';
 import { ball, cube, cyl, frame, lathe, limb, rnd, stand, type Frame, type G } from './deepKit';
 import { throne } from './deepFigures';
-import { beyond, clearOfWays, crown, freeOf, plinth, takeSpot, wallSpots, type Sky } from './deepSkyline';
-import { wallFoot } from '../ruinTops';
+import { beyond, clearOfWays, crown, freeOf, nearStand, plinth, takeSpot, wallSpots, type Sky } from './deepSkyline';
+import { levelSpot, wallFoot } from '../ruinTops';
 import { onTop } from '../ruinWay';
 
 const ONYX: Rgb = [0.24, 0.23, 0.29];
@@ -49,6 +49,7 @@ function cat(k: number): { body: G[]; eyes: G[] } {
 }
 
 const WALL_SUNK = 0.04; // metres `wallFoot` is under the wall's top, for what is built into it: a cat sits on it
+const CAT_ROOM = 0.42; // metres about it that a cat on a wall has level, its tail and its stretched forepaws with it
 const LANE_COATS: readonly CatCoat[] = ['striped', 'black', 'yellow', 'grey', 'black', 'white', 'striped'];
 const LANE_CATS = ['sit', 'sit', 'lie', 'sit', 'stand'] as const;
 
@@ -59,8 +60,10 @@ function cats(x: RoomCtx, f: Frame, n: number, seed: number): void {
     if (lifeShown('cat')) {
       const pose = LANE_CATS[Math.floor(rnd(k, 6) * LANE_CATS.length)];
       const along = (side === 'l' || side === 'r' ? 0 : Math.PI / 2) + (rnd(k, 7) < 0.5 ? Math.PI : 0);
-      takeSpot(x, u, v);
-      roomLife(x, 'cat', u, wallFoot(x, u, v, 0.3) + WALL_SUNK, v, pose === 'lie' ? along : yaw, { minds: 'nothing', pose, size: 0.92 + rnd(k, 2) * 0.24, coat: LANE_COATS[Math.floor(rnd(k, 1) * LANE_COATS.length)] });
+      const at = levelSpot(x, side, u, v, CAT_ROOM, (a, b) => !nearStand(x, a, b) && clearOfWays(x, a, b));
+      if (!at) continue;
+      takeSpot(x, at.u, at.v);
+      roomLife(x, 'cat', at.u, wallFoot(x, at.u, at.v, CAT_ROOM) + WALL_SUNK, at.v, pose === 'lie' ? along : yaw, { minds: 'nothing', pose, size: 0.92 + rnd(k, 2) * 0.24, coat: LANE_COATS[Math.floor(rnd(k, 1) * LANE_COATS.length)] });
       continue;
     }
     const one = cat(k);

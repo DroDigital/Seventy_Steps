@@ -1,9 +1,9 @@
+/**
  * 2026-12-31: the small lives in bodies of their own (docs/FAUNA_MODELS.md; data/lifeModels.ts), and where they sit. Each has its model, with every clip
  * it is asked for, whole; a cat has something under all four feet, on a wall, on a scene's pillar or on the ground; what a scene has in it is set down on
  * what is drawn there; no rat or cat goes through a wall, and one on a wall comes down off it; a bird leaves its perch at the height it sat at.
  */
 
-import { growBirdTree } from '../src/world/birdTree';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as THREE from 'three';
@@ -25,10 +25,13 @@ import { lifeAssets, lifeModel, lifeShown, loadLifeModels } from '../src/render/
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { createPose } from '../src/render/models/modelPose';
 import { drawnOf, under } from '../src/render/perches';
+import { roomLives } from '../src/render/roomLives';
+import { dungeonPieces } from '../src/render/siteMeshes';
 import { courseAt } from '../src/render/skyCourse';
 import { createRng } from '../src/core/rng';
 import { growBirdTree } from '../src/world/birdTree';
 import { nestsOf, type Nest } from '../src/world/haunts';
+import { worldLayout } from '../src/world/placements';
 import { propsUnder, sceneLivesOf } from '../src/world/sceneLives';
 import { surface } from '../src/world/terrain';
 import { wayClear } from '../src/world/wayClear';
@@ -55,6 +58,14 @@ function nestsIn(id: string, kind: CritterId, of: (cx: number, cz: number) => re
   const out: Nest[] = [];
   for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) out.push(...of(cx, cz).filter((n) => n.critter === kind));
   return out;
+}
+
+/** What a job that is done bit by bit comes to. */
+function exhaust<T>(job: Generator<void, T>): T {
+  for (;;) {
+    const step = job.next();
+    if (step.done) return step.value;
+  }
 }
 
 const run = (l: Life, seconds: number, each: (t: number) => void = () => {}): void => {
@@ -251,6 +262,33 @@ describe('where they are', () => {
         if (Math.asin(uy) > 0.7) expect(runs, 'across a bough too steep for it').toBeGreaterThan(0.999);
       }
     }
+  });
+
+  it("a room's cats sit on its walls where they are level, in none of the blocks that stand higher, and its birds on its beams", () => {
+    const off: string[] = [];
+    let many = 0;
+    for (const id of ['ulthar_kadath', 'whateley_farm']) {
+      const d = worldLayout().dungeons.find((q) => q.layout.def.id === id)!;
+      const built = [...exhaust(dungeonPieces(d, [])).values()].flat().map((g) => new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })));
+      for (const [room, nests] of roomLives()) {
+        if (!room.startsWith(`${id}/`)) continue;
+        const lives = nests.filter((n) => n.critter === 'cat' || n.critter === 'whippoorwill');
+        const near = built.filter((m) => lives.some((n) => (m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!)).distanceToPoint(new THREE.Vector3(n.x, n.y, n.z)) < 1));
+        for (const n of lives) {
+          const yaw = n.yaw ?? 0;
+          many++;
+          const feet: readonly (readonly [number, number])[] = n.critter === 'cat' ? ([[0, 0], [0, 0.22], [0, -0.22], [0.08, 0], [-0.08, 0]] as const) : ([[0, 0]] as const);
+          for (const [a, b] of feet) {
+            const [x, z] = [n.x + a * Math.cos(yaw) + b * Math.sin(yaw), n.z - a * Math.sin(yaw) + b * Math.cos(yaw)];
+            const hit = new THREE.Raycaster(new THREE.Vector3(x, n.y + 0.5, z), new THREE.Vector3(0, -1, 0), 0, 1).intersectObjects(near)[0];
+            const gap = hit ? n.y - hit.point.y : Infinity;
+            if (Math.abs(gap) > 0.03) off.push(`${room} ${n.critter} at ${n.x.toFixed(1)}, ${n.z.toFixed(1)}: ${gap.toFixed(2)}`);
+          }
+        }
+      }
+    }
+    expect(many).toBeGreaterThan(8);
+    expect(off).toEqual([]);
   });
 
   it('no rat or cat runs through a wall, and a cat on one comes down to the ground in a leap and is gone', () => {
