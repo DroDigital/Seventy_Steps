@@ -96,7 +96,8 @@ export interface LifeParts {
 }
 
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
-  const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
+  const splash = createSplashFx(g, parts.particles); // round 55: what the water throws up as the investigator goes in (2027-01-01: and a frog, or a fish)
+  const fauna = createFauna(scene, g, (voice, at, who, going) => audio.cry(voice, at, 1, who, going), splash.plop);
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
@@ -116,7 +117,6 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const weather = createWeatherFx(scene, g, parts.particles); // round 26: rain, gale and motes
   const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
-  const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
   const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
   const doors = createDoors(scene, g, audio); // round 27: a door in each doorway that has one
   const shortcuts = createShortcutViews(scene, g, audio); // round 127: the barred doors of the shortcuts
@@ -142,7 +142,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
-  const wonders = createWonders(scene, g, audio); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
+  const wonders = createWonders(scene, g, audio, splash); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
   return {
     fauna,
     wonders,

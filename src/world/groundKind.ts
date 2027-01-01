@@ -17,7 +17,7 @@ import { monumentGrounds } from './monumentPlan';
 import { sceneGrounds } from './scenePlan';
 import { kitOfRoom } from './dungeonKit';
 import { pierAt } from './harbours';
-import { inlandWater } from './inlandWater';
+import { standingWater } from './marsh';
 import { worldLayout } from './placements';
 import { segmentDistance } from './roads';
 import { vnoise } from './shaderNoise';
@@ -41,7 +41,7 @@ export function groundAt(g: Game, x: number, y: number, z: number): GroundKind {
   if (!g.overworld) return 'stone';
   const room = dungeonRoomAt(x, z); // (first: a dungeon's room is dry however far below the sea's level its floor lies; round 122, the Stairs of Slumber splashed)
   if (room) return OF_KIT[kitOfRoom(room.layout, room.room).floor] ?? 'slab';
-  if (y < (inlandWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water'; // (2026-12-23: a court's pool and river too)
+  if (y < (standingWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water'; // (2026-12-23: a court's pool and river too; 2027-01-01: a marsh's)
   const pier = pierAt(x, z); // a harbour's deck: boards, or basalt (2026-12-23)
   if (pier) return pier.stone ? 'stone' : 'boards';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
