@@ -14,9 +14,9 @@ import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type To
 
 const SALT: Tones = [hex('#54432f'), hex('#927453'), hex('#c6a47c')]; // the salt hay, and all that is cured and bleached
 const OLIVE: Tones = [hex('#29291d'), hex('#5f5c42'), hex('#a8a07a')]; // what is still alive
-const OX: Tones = [hex('#3f1815'), hex('#8a3224'), hex('#ad5e40')]; // the glasswort, and a leaf that has turned
+const OX: Tones = [hex('#3a1814'), hex('#7c3326'), hex('#a25f45')]; // the glasswort, and a leaf that has turned
 const WEED: Tones = [hex('#15140f'), hex('#37311f'), hex('#84743f')]; // what the tide has left, wet
-const FELT: Tones = [hex('#5d625c'), hex('#969b90'), hex('#d6d8c9')]; // the wormwood of the dunes
+const FELT: Tones = [hex('#464840'), hex('#7c7c6d'), hex('#b5b19c')]; // the wormwood of the dunes
 const BONE: Tones = [hex('#857d6e'), hex('#bfb8a3'), hex('#ebe5d3')]; // dry, and dead
 const DOCK: Tones = [hex('#33231d'), hex('#6b4534'), hex('#a57f5a')];
 const BAY: Tones = [hex('#2a2b21'), hex('#5c5c45'), hex('#a5a07c')];
@@ -222,7 +222,7 @@ function paint(b: Brush): void {
       if (deep > 0) for (const i of [2, 3, 4, 5, 6]) spray(line[i]!, turn + (i % 2 ? 1 : -1) * between(r, 0.45, 0.8), long * between(r, 0.3, 0.46), deep - 1, k * between(r, 0.9, 1.08));
       else for (let q = 0; q < 6; q++) p.disc([line[6]![0] + (r() - 0.5) * 11, line[6]![1] + (r() - 0.5) * 7], between(r, 1.2, 2.3), (out) => lit(mixed(mixed(BONE[1], BONE[2], 0.5), BLOOM, r() * 0.4), k * (1 - 0.3 * out)));
     };
-    for (let k = 0; k < 6; k++) spray([128 + (k - 2.5) * 9, 8], (k - 2.5) * 0.22 + (r() - 0.5) * 0.1, between(r, 128, 160), 2, 0.78 + 0.05 * k);
+    for (let k = 0; k < 6; k++) spray([128 + (k - 2.5) * 9, 8], (k - 2.5) * 0.22 + (r() - 0.5) * 0.1, between(r, 128, 160), 2, 0.46 + 0.075 * k);
   }
   { // the grey wormwood the dunes have: felted leaves, cut deep
     const p = b.pen('felt');
