@@ -1,0 +1,157 @@
+/** What stands at the horizon, as bodies (2026-12-31; docs/HORIZON.md): the files, what they are made of, how they move and by what light they are seen. */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FAR, MATTER, matterOf } from '../src/data/farLooks';
+import { FAR_MOTION, looseOf } from '../src/data/farMotion';
+import { LAMPS } from '../src/data/horizonLife';
+import { SIGHT_BODY } from '../src/data/seaSights';
+import { FALSE_CITY, SKYLINES } from '../src/data/skylines';
+import type { FarModel } from '../src/render/far/farFormat';
+import { farKey } from '../src/render/far/farKey';
+import { carried, farPose, joined, restPose } from '../src/render/far/farPose';
+import { farFiles, keepAllFar } from './farDisk';
+
+let models: Map<string, FarModel>;
+beforeAll(async () => void (models = await keepAllFar()));
+const REST = { yaw: 0, nod: 0 };
+
+describe('the far bodies (public/far)', () => {
+  it('are all there that the horizons, the sea and a failing mind ask for, and none that nothing asks for', () => {
+    const asked = new Set([...Object.values(SKYLINES).flatMap((r) => r.bodies.map((b) => b.id)), ...Object.values(SIGHT_BODY), FALSE_CITY.id]);
+    expect(farFiles()).toEqual([...asked].sort());
+  });
+
+  it('what was sculpted in the Studio wears its picture, which lies beside it; and no picture is there that nothing wears', () => {
+    const dir = join(__dirname, '..', 'public', 'far');
+    const worn = new Set<string>();
+    for (const [id, m] of models) {
+      expect(!!m.page, id).toBe(!!m.wears);
+      if (!m.wears) continue;
+      worn.add(m.wears);
+      expect(existsSync(join(dir, `${m.wears}.webp`)), `${id}: ${m.wears}.webp`).toBe(true);
+    }
+    expect(worn.size).toBeGreaterThan(10);
+    expect(readdirSync(dir).filter((f) => f.endsWith('.webp') && f !== 'star_face.webp').map((f) => f.slice(0, -5)).sort()).toEqual([...worn].sort());
+    expect(existsSync(join(dir, 'star_face.webp'))).toBe(true); // (the sky's: render/skyFace.ts)
+  });
+
+  it('each read whole: every face of three of its own places, no normal without a length, every matter a known one, every joint a joint', () => {
+    for (const [id, m] of models) {
+      expect(m.id).toBe(id);
+      expect(m.index.length).toBe(m.tris * 3);
+      expect(m.index.reduce((a, b) => Math.max(a, b), 0), id).toBeLessThan(m.verts);
+      expect(m.box[3] > m.box[0] && m.box[4] > m.box[1] && m.box[5] > m.box[2], id).toBe(true);
+      let [flat, strange, loose] = [0, 0, 0];
+      for (let i = 0; i < m.verts; i++) {
+        if (Math.hypot(m.normal[i * 4]!, m.normal[i * 4 + 1]!, m.normal[i * 4 + 2]!) < 100) flat++;
+        if (m.matter[i * 4]! >= MATTER.length) strange++;
+        if (m.joints && (m.joints[i * 4]! >= m.bones.length || m.joints[i * 4 + 1]! >= m.bones.length)) loose++;
+      }
+      expect([flat, strange, loose], id).toEqual([0, 0, 0]);
+      for (const k of m.marks) expect(k.bone, `${id} ${k.name}`).toBeLessThan(Math.max(1, m.bones.length));
+      m.bones.forEach((b, i) => expect(b.parent, `${id} ${b.name}`).toBeLessThan(i)); // (a joint comes after what carries it)
+    }
+  });
+
+  it('are made of the matters the game knows, in the order the sculptor writes them', () => {
+    const made = readFileSync(join(__dirname, '..', 'tools', 'far', 'mesh.py'), 'utf8').match(/^MAT = .*enumerate\(\[(.*)\]\)/m)![1]!;
+    expect([...made.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual([...MATTER]);
+    for (const region of Object.keys(SKYLINES)) for (const m of MATTER) expect(matterOf(region, m), `${region} ${m}`).toBeDefined();
+  });
+
+  it('a lamp that turns has a place on its body', () => {
+    expect(LAMPS.length).toBeGreaterThanOrEqual(4);
+    for (const l of LAMPS) {
+      expect(SKYLINES[l.region]!.bodies.some((b) => b.id === l.body), `${l.region} ${l.body}`).toBe(true);
+      expect(models.get(l.body)!.marks.some((m) => m.name === 'lamp'), l.body).toBe(true);
+    }
+  });
+});
+
+describe('how they move (render/far/farPose.ts)', () => {
+  it('every motion belongs to a body, and every joint it names is one of its', () => {
+    for (const [id, motion] of Object.entries(FAR_MOTION)) {
+      const names = models.get(id)?.bones.map((b) => b.name) ?? [];
+      if (motion.sways.length || motion.gaze || motion.walk) expect(names.length, id).toBeGreaterThan(0);
+      const asked = [...motion.sways.map((s) => s.joint), ...(motion.gaze?.joints ?? []), ...(motion.walk?.legs.flat() ?? [])];
+      for (const j of asked) expect(names.some((n) => joined(n, j)), `${id}: ${j}`).toBe(true);
+    }
+  });
+
+  it('and every body that has joints has a motion: none was given them for nothing', () => {
+    for (const [id, m] of models) if (m.bones.length && id !== 'leviathan') expect(FAR_MOTION[id], id).toBeDefined(); // (the long back is laid along its own course: render/sights/leviathan.ts)
+  });
+
+  it('what the air moves of a body hangs loose on it, and on no other does anything', () => {
+    for (const [id, m] of models) {
+      if (!m.page) continue; // (on the others that byte is their tint)
+      let loose = 0;
+      for (let i = 0; i < m.verts; i++) if (m.matter[i * 4 + 1]! > 60) loose++;
+      const [reach, waves, pace] = looseOf(id);
+      if (reach > 0) expect(loose / m.verts, id).toBeGreaterThan(0.002);
+      expect(loose / m.verts, id).toBeLessThan(0.6); // (most of anything stands fast)
+      expect(reach * waves, `${id}: no steeper than it can hang`).toBeLessThan(0.95);
+      if (reach > 0) expect(pace, id).toBeGreaterThan(0.5);
+    }
+    expect(looseOf('tsath')[0]).toBe(0);
+  });
+
+  it('is never far from how it was made, is never still, and never jumps', () => {
+    for (const [id, motion] of Object.entries(FAR_MOTION)) {
+      if (!motion.sways.length || motion.walk) continue;
+      const m = models.get(id)!;
+      const [a, b] = [restPose(m.bones.length), restPose(m.bones.length)];
+      const tall = m.box[4] - m.box[1];
+      let most = 0;
+      for (let t = 0; t < 30; t += 0.5) {
+        farPose(m.bones, motion, t, REST, a);
+        farPose(m.bones, motion, t + 1 / 60, REST, b);
+        m.bones.forEach((_, k) => {
+          const at: [number, number, number] = [0, m.box[4], 0];
+          const [p, q] = [carried(a, k, at), carried(b, k, at)];
+          expect(Number.isFinite(p[0] + p[1] + p[2]), id).toBe(true);
+          most = Math.max(most, Math.hypot(p[0], p[1] - m.box[4], p[2]));
+          expect(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), `${id} at ${t}`).toBeLessThan(tall * 0.05);
+        });
+      }
+      expect(most, id).toBeGreaterThan(tall * 0.002);
+      expect(most, id).toBeLessThan(tall * 1.6);
+    }
+  });
+
+  it('what is carved turns its heads as far as it is told, and what is told nothing stands as it was made', () => {
+    const m = models.get('carven')!;
+    const out = restPose(m.bones.length);
+    farPose(m.bones, FAR_MOTION.carven!, 12, REST, out);
+    expect([...out].every((v, i) => Math.abs(v - restPose(m.bones.length)[i]!) < 1e-6)).toBe(true);
+    const heads = m.bones.flatMap((b, i) => (b.name.startsWith('head') ? [i] : []));
+    expect(heads).toHaveLength(2);
+    farPose(m.bones, FAR_MOTION.carven!, 12, { yaw: 60, nod: 0 }, out);
+    for (const i of heads) {
+      const at = m.bones[i]!.at;
+      const p = carried(out, i, [at[0], at[1], at[2] + 100]);
+      expect(Math.hypot(p[0] - at[0], p[2] - at[2])).toBeCloseTo(100, 3);
+      expect((Math.atan2(p[0] - at[0], p[2] - at[2]) * 180) / Math.PI).toBeCloseTo(60, 3); // (each of them all of it: they are on two necks)
+    }
+    const one = models.get('kneeling')!; // and where a head is on a neck that turns too, the two share it
+    const head = one.bones.findIndex((b) => b.name === 'head');
+    const turned = restPose(one.bones.length);
+    farPose(one.bones, { sways: [], gaze: FAR_MOTION.kneeling!.gaze! }, 0, { yaw: 40, nod: 0 }, turned);
+    const [o, far] = [carried(turned, head, [0, 0, 0]), carried(turned, head, [0, 0, 100])];
+    expect((Math.atan2(far[0] - o[0], far[2] - o[2]) * 180) / Math.PI).toBeCloseTo(40, 3);
+  });
+});
+
+describe('the light they are seen by (render/far/farKey.ts)', () => {
+  it('rakes across them from the side their realm chooses, goes round with the moon, and is the moon itself where none is chosen', () => {
+    const moon: [number, number, number] = [0, 0.6, 0.8];
+    expect(farKey(moon, undefined)).toEqual(moon);
+    const west = farKey(moon, -90);
+    expect(west[0]).toBeLessThan(-0.7);
+    expect(Math.hypot(...west)).toBeCloseTo(1, 9);
+    expect(west[1]).toBeCloseTo(FAR.key.rise, 9);
+    const later = farKey([0.8, 0.6, 0], -90);
+    expect(Math.atan2(later[0], later[2]) - Math.atan2(west[0], west[2])).toBeCloseTo((Math.PI / 2) * FAR.key.follow, 6);
+  });
+});

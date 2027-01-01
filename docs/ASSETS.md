@@ -15,6 +15,10 @@ Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball mo
 too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
 `tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
 
+Since 2026-12-31 (asked for: "Dramatically Improve the visuals of the things seen at the horizon and/in the water") the far land and the ships are files too, `public/far`: most of them
+made in code by `tools/far`, and the ships and the greatest figures with Tripo Studio on the author's account from the tales' words alone, in the Studio's own pictures, thinned and given joints
+here, some of them made over, most in Blender, and used again. `public/far/CREDITS.md` names each, `tools/far/sources.json` has the words. Their commercial use hangs on the same plan.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 

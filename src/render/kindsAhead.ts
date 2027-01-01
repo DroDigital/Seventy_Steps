@@ -15,6 +15,7 @@ import { createBloodPools } from './bloodPools';
 import { createBodyTrails } from './bodyTrails';
 import { createCorpseLights } from './corpseLights';
 import { fogCurtain } from './bossFog';
+import { farKinds } from './far/farKinds';
 import { FOLIAGE_CASTER, leafDepth } from './foliageShadow';
 import { buildFigure } from './figures';
 import { createFxSheets } from './fxSheets';
@@ -188,6 +189,10 @@ export function* kindsAhead(): Generator<Ask> {
   createBloodPools(loose, () => 0);
   loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
+  // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
+  const far = farKinds();
+  for (const like of far.seen) yield { like, into: MIRRORED };
+  for (const like of far.cast) yield { like, into: ['moon'] };
 }
 
 /** The investigator, a person and a gate, as they are built: once their models have been read (render/figureModels.ts). */

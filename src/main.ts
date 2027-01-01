@@ -161,6 +161,7 @@ import { signPlace } from './systems/checkpoints';
 import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
 import { worldLayout } from './world/placements';
+import { realmAt } from './world/worldMap';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
 import { createFreeCamera } from './ui/freeCamera';
@@ -250,7 +251,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return pipeline.warm(scene, camera).then(nextFrame);
+    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
@@ -604,6 +605,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         lightReality(game.reality, carriedBy(game));
         if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
+        skyline.shade(pipeline.renderer); // after all that changes the sky, whose light the far land takes; and the moon's look at it, when it must be
         looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));

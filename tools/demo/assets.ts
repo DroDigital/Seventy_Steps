@@ -14,6 +14,7 @@
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
  *     other: a model's file is named for the creature it is.
+ *   - the bodies of the far land its realms and its sea show (public/far/<id>.s7f: docs/HORIZON.md), and the picture each of those wears.
  * Left out: every CREDITS.md (their texts name what the full game holds), the source indexes, the full atlases.
  * Paths are relative to the build's root, with forward slashes.
  */
@@ -24,7 +25,15 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
-import { hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
+import { farWears } from '../../src/render/far/farFormat.ts';
+import { FAR_KEPT, hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
+
+/** The picture a far body's file says it wears. */
+function pictureOf(file: string): string[] {
+  const b = readFileSync(file);
+  const worn = farWears(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+  return worn ? [`far/${worn}.webp`] : [];
+}
 
 /** The fonts the interface loads (src/ui/fonts.ts), and the licence texts that go with them. */
 const FONTS = [
@@ -116,6 +125,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f) && oilKept(f.slice(0, -4))).map((f) => `audio/amb/${f}`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',
+    ...new Set(listed(join(pub, 'far'), /\.s7f$/).filter((f) => FAR_KEPT.has(f.slice(0, -4))).flatMap((f) => [`far/${f}`, ...pictureOf(join(pub, 'far', f))])), // (what stands at the horizon and goes upon the sea of the realms it keeps: docs/HORIZON.md)
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
     ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
