@@ -486,19 +486,11 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
-// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): texels are never blended into those beside them but
-// near the lens, and there by the tile's own, so the two never run together
+// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): the two never run
+// together: what is blended at the one's edge is its own
 vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
   if (tileRow < -0.5) return texelAt(map, uv, gx, gy).rgb;
-#ifdef NEAR_SHADE
-  if (nearSoft > 0.0) {
-    vec2 a;
-    vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
-    return mix(mix(textureLod(map, inRow(a), s.w).rgb, textureLod(map, inRow(a + vec2(s.z, 0.0)), s.w).rgb, s.x),
-      mix(textureLod(map, inRow(a + vec2(0.0, s.z)), s.w).rgb, textureLod(map, inRow(a + s.zz), s.w).rgb, s.x), s.y);
-  }
-#endif
-  return textureGrad(map, inRow(uv), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
+  return textureGrad(map, inRow(uv, gx, gy), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
 }
 
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.

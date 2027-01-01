@@ -5,10 +5,12 @@
 
 import * as THREE from 'three';
 import { still } from '../../core/jobs';
+import type { StandId } from '../../data/stands';
 import { parseModel, type CreatureModel, type ModelLod } from '../models/modelFormat';
 
 export const SCULPT_IDS = ['dream_fungi', 'foxfire', 'lamp_flower', 'celebrant', 'gardens'] as const;
-export type SculptId = (typeof SCULPT_IDS)[number];
+/** And what stands in the plantings (data/stands.ts), each read when the first of it is to be seen (render/planting/stands.ts). */
+export type SculptId = (typeof SCULPT_IDS)[number] | StandId;
 
 /** What the baker tells of each. */
 export interface SculptTold {

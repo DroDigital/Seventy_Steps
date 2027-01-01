@@ -24,7 +24,7 @@ describe('the sculpts of the wonders', () => {
     const { file, model } = read(id);
     const told = sculptTold(id, model);
     expect(new TextDecoder().decode(new Uint8Array(model.slice(told.picture.at, 4)))).toBe('RIFF');
-    expect(file.toString('latin1')).not.toMatch(/hf_[A-Za-z0-9]{34}/);
+    expect(new TextDecoder('latin1').decode(file)).not.toMatch(/hf_[A-Za-z0-9]{34}/);
     expect(model.lods.length).toBeGreaterThan(1);
     for (const [k, l] of model.lods.entries()) {
       expect(Math.max(...l.index)).toBeLessThan(l.verts);
