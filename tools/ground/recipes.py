@@ -42,8 +42,9 @@ def wither():
 
 def ash():
     """The heath itself: ash, sunk and crusted, that nothing has trodden."""
-    fine = tone(scan('ground_grey', 2), (0.40, 0.42, 0.435), sat=0.1, sd=0.055)
-    crust = tone(scan('dry_ground_01', 2), (0.36, 0.38, 0.395), sat=0.15, sd=0.085)
+    # (bluer than ash is: the lantern's own colour and the realm's yellow night would else make sand of it)
+    fine = tone(scan('ground_grey', 2), (0.365, 0.42, 0.50), sat=0.1, sd=0.055)
+    crust = tone(scan('dry_ground_01', 2), (0.325, 0.38, 0.455), sat=0.15, sd=0.085)
     return done(over(fine, crust, noise(21, 1.2, 0.6) < 0.45, 0.5), 0.41, sharp=0.7)
 
 
@@ -394,11 +395,11 @@ def slag():
 # ---- what more than one realm has: its roads and shores
 
 def ruts():
-    """A dirt road: packed, wet in its lows, stones trodden into it."""
-    m = tone(scan('forest_ground_04', 2), (0.235, 0.19, 0.14), sat=0.6, sd=0.07)
-    b = tone(scan('brown_mud_02', 4), (0.20, 0.165, 0.125), sat=0.6, sd=0.07)
+    """A dirt road's earth, pale and packed, stones trodden into it: "the ruts of the dusty, curving road". (The ruts themselves are the shader's: src/render/shaders/cartRoad.ts.)"""
+    m = tone(scan('forest_ground_04', 2), (0.375, 0.325, 0.255), sat=0.5, sd=0.075)
+    b = tone(scan('brown_mud_02', 4), (0.335, 0.285, 0.22), sat=0.5, sd=0.07)
     g = over(m, b, noise(161, 1.3, 0.5) < 0.5, 0.4)
-    return done(wet(g, 0.2, (0.085, 0.075, 0.065), 0.7), 0.215, 0.5)
+    return done(g, 0.33, 0.5)
 
 
 def cobbles():

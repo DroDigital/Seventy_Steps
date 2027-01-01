@@ -8,6 +8,7 @@
  * the veil lifts, `reliefFinish`, so the world is not flat for its first seconds); until it is ready its layer is level (slopes 128, cavity 128, form 255: all at the top, so nothing is sunk) and draws as no relief.
  */
 import * as THREE from 'three';
+import { isScan } from '../data/groundScans';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import { reliefSteps, type ReliefSet } from './reliefMaps';
 import { TEXTURE_SIZE, type TextureKind } from './textures';
@@ -99,12 +100,15 @@ function want(i: number): void {
   reliefStats.pending = queue.length;
 }
 
-/** The set of `kind` with `seed` as it was made elsewhere (render/madeAhead.ts), kept for the layer it is, and laid in it at once where that waits. */
+/**
+ * The set of `kind` with `seed` as it was made elsewhere (render/madeAhead.ts), kept for the layer it is, and laid in it at once where that waits. 2027-01-01: and where
+ * a photographed ground was wanted before its file had come, in place of its stand-in's (the colour had been exchanged, and was lit by the painted ground's form for good).
+ */
 export function keepForm(kind: TextureKind, seed: number, bytes: Uint8Array): void {
   const key = `${kind}:${seed}`;
   const i = byKey.get(key);
   const l = i === undefined ? undefined : layers[i];
-  if (l?.made) return;
+  if (l?.made) return isScan(kind) ? put(i!, bytes) : undefined;
   if (!l?.queued) return void ahead.set(key, bytes);
   queue.splice(queue.indexOf(i!), 1);
   reliefStats.pending = queue.length;
