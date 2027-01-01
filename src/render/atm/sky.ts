@@ -29,7 +29,7 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
       const region = g.overworld?.region ?? null;
       was.copy(now);
       camera.getWorldPosition(now);
-      overcast.update(time, enclosed);
+      overcast.update(time, enclosed, now);
       hours.update(time, region, enclosed, was.distanceToSquared(now) > SKY.jump * SKY.jump);
       heat.update(camera, time, region, enclosed);
       omen.update(camera, time, enclosed);

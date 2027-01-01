@@ -1,0 +1,40 @@
+# simon_orne: 1.89 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 94 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A fencer, sword low in the right hand, satchel; still and upright. Speech, arrival (14-90, 118-156), phase (56-76) frozen. Blows land on armL 27 %, chest 16 %.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.89: root>hips [spine>chest [neck>head>jaw clavL>armL>foreL>handL [thL f1L x2] clavR>armR>foreR>handR [thR f1R x2 sword]] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2= satchel]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.8..1.2 | coat[tailF tailF2 tailFL +13] 0.3..1.0 | satchel[satchel] 0.5..1.1 | chest[spine chest clavL +1] 0.9..1.7 | head[neck head] 1.5..2.0 | jaw[jaw] 1.5..1.6 | armL[armL] 1.3..1.5 | armR[armR] 1.3..1.5 | foreL[foreL] 1.3..1.5 | foreR[foreR] 1.3..1.5 | handL[handL thL f1L +1] 1.3..1.5 | handR[handR thR f1R +1] 1.3..1.5 | sword[sword] 1.4..1.4 | thighL[thighL] 0.4..1.0 | thighR[thighR] 0.4..1.0 | shinL[shinL] 0.0..0.6 | shinR[shinR] 0.0..0.6 | footL[footL toeL] -0.0..0.2 | footR[footR toeR] -0.0..0.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  orne_salts                   85f cast: throw, goes off 40
+  orne_thrust                  77f strikes 31-37
+  summon                       81f cast: call, goes off 40-41
+  orne_riposte                 43f strikes 31-37
+  orne_fan                     91f cast: throw, goes off 44
+  orne_vanish                  49f cast: pass, goes off 28-29
+  orne_circle                  82f cast: call, goes off 30
+  orne_flasks                 102f cast: throw, goes off 46
+  orne_riposte_2               32f strikes 18-24
+  orne_riposte_3               77f strikes 26-31
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still 0-480   []
+  hurt_front       22f      still -   []
+  hurt_back        24f      still -   []
+  hurt_left        22f      still -   []
+  hurt_right       22f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   []
+  arrive          156f      still 14-90, 118-156   [cry:118]
+  phase           120f      still 56-76   [cry:58]
+  speak            48f loop still 0-48   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - a fencer: his sword is low right; his robe is cloth now

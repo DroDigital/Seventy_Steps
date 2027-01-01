@@ -741,7 +741,7 @@ bool nearResolve() {
     nearUvX += uv * across[k];
     nearUvY += uv * up[k];
     vNormal += n * w[k];
-    moon += max(dot(n, uLightDir), 0.0) * w[k];
+    moon += moonFalls(n) * w[k];
     tint += vec3(float(d.z & 511u), float((d.z >> 9) & 511u), float((d.z >> 18) & 511u)) * (exp2(float(d.z >> 27) - 16.0) / 512.0) * w[k]; // (displaceTess.ts packColour)
     vSplat += float(d.w & 255u) / 255.0 * w[k]; // (packShares)
     vEdge += float((d.w >> 8) & 255u) / 255.0 * w[k];
@@ -750,7 +750,7 @@ bool nearResolve() {
   vNormal = normalize(vNormal);
   if (!still) { // (what is too thin or too round to be cut into is lit as its flat face is: at its corners, and evenly between them)
     facing = vNormal;
-    moon = max(dot(vNormal, uLightDir), 0.0);
+    moon = moonFalls(vNormal);
   }
   vUv = vUv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands a flat face's on)
   nearUvX *= uUvScale;
