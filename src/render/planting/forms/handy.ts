@@ -43,7 +43,7 @@ export function blades(p: Pen, r: Rng, many: number, foot: number, wide: number,
 
 /** A leaf laid on others: the shade it throws on them first, a little lower, and then itself. */
 export function laid(p: Pen, at: Point, turn: number, long: number, wide: number, paint: Paint, bend = 0, full = 0.42, foot = 0.3, shade = 0.5): void {
-  p.petal([at[0] + 1.6, at[1] - 2.2], turn, long * 1.02, wide * 1.1, () => [0.045, 0.045, 0.04], bend, full, foot);
+  p.petal([at[0] + 1.6, at[1] - 2.2], turn, long * 1.02, wide * 1.1, (t, s) => lit(paint(t, s), 0.24), bend, full, foot);
   if (shade < 1) p.petal(at, turn, long, wide, paint, bend, full, foot);
 }
 
@@ -86,8 +86,6 @@ export interface Round {
   /** What has grown out of it since it was last clipped: sprays close on it, and single long shoots. */
   readonly sprays?: { readonly cell: string; readonly many: number; readonly size: number };
   readonly whips?: { readonly cell: string; readonly many: number; readonly long: readonly [number, number]; readonly half: number };
-  /** How often its cell is laid round its height. */
-  readonly repeat?: number;
 }
 /** What was clipped once: a close shell of leaves with an outline a pair of shears gave it, and what has grown out of that since. */
 export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
@@ -101,7 +99,17 @@ export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
   for (let k = 0; k < q.staves; k++) {
     const yaw = turn + (k / q.staves) * Math.PI * 2;
     const line = Array.from({ length: q.steps + 1 }, (_, i) => point(yaw, i / q.steps, dent[k]! * (i === q.steps ? 1 : between(r, 0.95, 1.05))));
-    b.strip(line, (t) => Math.max(0.012, q.line(t)[0] * wide), bearing(yaw + Math.PI / 2), q.cell, { light: [0.5, 1.05], flex: 0.3, flutter: 0.03, u: k % 2 ? [0, 0.5] : [0.5, 1], ...o });
+    const mid = q.steps >> 1; // (in two pieces, each with as much of the cell's height as it is high, so that its leaves are as long as they are broad)
+    const most = Math.max(...line.map((_, i) => q.line(i / q.steps)[0])) * wide;
+    for (const [from, to] of [[0, mid], [mid, q.steps]] as const) {
+      const [a, e] = [from / q.steps, to / q.steps];
+      const piece = line.slice(from, to + 1);
+      const long = piece.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - piece[i - 1]!.x, p.y - piece[i - 1]!.y, p.z - piece[i - 1]!.z) : 0), 0);
+      const part = Math.min(1, long / (4 * most));
+      b.strip(piece, (t) => Math.max(0.012, q.line(a + (e - a) * t)[0] * wide), bearing(yaw + Math.PI / 2), q.cell, {
+        light: [0.5 + 0.55 * a, 0.5 + 0.55 * e], flex: 0.3, flutter: 0.03, u: (k + (from ? 1 : 0)) % 2 ? [0, 0.5] : [0.5, 1], v: from ? [1 - part, 1] : [0, part], ...o,
+      });
+    }
   }
   const phase = r();
   if (q.sprays) for (let k = 0; k < q.sprays.many; k++) {

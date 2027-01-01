@@ -23,7 +23,7 @@ const SAGE: Tones = [hex('#2b3326'), hex('#5f6a4c'), hex('#a5a982')];
 const [PALEGOLD, OLDGOLD, RUSSET, DUN] = [hex('#dcc283'), hex('#b98c3e'), hex('#8f5433'), hex('#6d503a')];
 const [WHITE, SHADE, BLUE, DUSKBLUE, EYE] = [hex('#f1eee2'), hex('#b9b8b2'), hex('#a6b9de'), hex('#6c80b0'), hex('#c4923a')];
 const [BRONZE, AMBER, WINE, CREAM] = [hex('#a8632f'), hex('#d39b50'), hex('#74302a'), hex('#eddcb2')];
-const [HIP, HIPDARK, HIPLIGHT] = [hex('#9c3a2e'), hex('#5c201c'), hex('#dc9e84')];
+const [HIP, HIPDARK, HIPLIGHT] = [hex('#954234'), hex('#5a2a22'), hex('#d8a68c')];
 const [PEARL, PEARLDARK] = [hex('#eae8de'), hex('#a5a598')];
 const [STEM, TWIG, BARK] = [hex('#8a7a58'), hex('#5d4c3c'), hex('#453a33')];
 
@@ -339,14 +339,14 @@ function paint(b: Brush): void {
       const stalk = bow(at, [at[0] + Math.sin(way + s * 1.05) * 46, at[1] + Math.cos(way + s * 1.05) * 46], s * -0.1, 6);
       p.stroke(stalk, () => 0.9, () => TWIG);
       const own = r();
-      const leaf = own < 0.5 ? gold : own < 0.8 ? sage : ember;
+      const leaf = own < 0.5 ? gold : own < 0.86 ? sage : ember;
       for (const [t, side] of [[0.5, -1], [0.5, 1], [0.8, -1], [0.8, 1], [1, 0]] as const) {
         const q = along(stalk, t);
         if (r() > 0.14) laid(p, q.at, q.way + side * 1.05, between(r, 19, 26), 6.6, leaf(between(r, 0.7, 1), 0.15, 0.8));
       }
     }
-    for (let k = 0; k < 11; k++) {
-      const { at, way } = along(line, 0.3 + 0.7 * (k / 11));
+    for (let k = 0; k < 8; k++) {
+      const { at, way } = along(line, 0.36 + 0.64 * (k / 8));
       const s = k % 2 ? 1 : -1;
       for (let q = 0; q < 2 + Math.floor(r() * 2); q++) {
         const end: Point = [at[0] + s * between(r, 12, 34), at[1] + between(r, 2, 26)];
@@ -402,13 +402,14 @@ function paint(b: Brush): void {
         const { at, way } = along(line, 0.06 + 0.06 * i);
         laid(p, at, way + (i % 2 ? 1 : -1) * between(r, 0.8, 1.5), between(r, 34, 52), 13, leafOf([DUN, RUSSET, OLDGOLD], 6)(between(r, 0.6, 0.9), 0.1, 0.8));
       }
-      for (let i = 0; i < 9; i++) {
-        const { at, way } = along(line, 0.42 + 0.58 * (i / 8.5));
+      for (let i = 0; i < 7; i++) {
+        const { at, way } = along(line, 0.42 + 0.58 * (i / 6.5));
         const s = i % 2 ? 1 : -1;
         const end: Point = [Math.min(232, Math.max(24, at[0] + s * between(r, 30, 60) * (1.15 - 0.6 * (i / 9)))), Math.min(478, at[1] + between(r, 20, 46))];
         const twig = bow(at, end, s * -0.14, 6);
         p.stroke(twig, tapered(1.4, 0.8), () => lit(STEM, 0.95));
-        for (let q = 0; q < 4; q++) {
+        for (const q of [1, 2, 3]) {
+          if (r() < 0.2) continue; // (that one has blown away)
           const t = along(twig, 0.25 + 0.25 * q);
           penny(p, r, t.at, way + s * (q === 3 ? 0.9 : q % 2 ? 1.7 : 0.2) + (r() - 0.5) * 0.4, between(r, 17, 24), between(r, 0.84, 1.06));
         }
@@ -579,13 +580,13 @@ const mums: Form = {
     const n = level === 0 ? 6 : 4;
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.4) / n) * Math.PI * 2;
-      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.16), yaw, between(r, 0.72, 0.98), between(r, 0.3, 0.55), level === 0 ? 0.62 : 0.8, 'mums', 2, { light: [0.45, 1.02], flutter: 0.05 }, (r() - 0.5) * 0.5);
+      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.16), yaw, between(r, 0.76, 1), between(r, 0.12, 0.42), level === 0 ? 0.62 : 0.8, 'mums', 2, { light: [0.45, 1.02], flutter: 0.05 }, (r() - 0.5) * 0.5);
     }
     if (level === 0) for (let k = 0; k < 11; k++) {
       const t = (k + 0.5) / 11;
       const yaw = k * 2.4 + r() * 0.5;
       const out = 0.72 * Math.sqrt(t);
-      const at = plus(v(0, 0.98 - 0.52 * t * t + (r() - 0.5) * 0.08, 0), bearing(yaw), out);
+      const at = plus(v(0, 0.84 - 0.44 * t * t + (r() - 0.5) * 0.08, 0), bearing(yaw), out);
       b.face(at, plus(UP, bearing(yaw), 0.3 + 1.3 * t), between(r, 0.1, 0.145), r() < 0.76 ? 'mumbronze' : 'mumcream', { light: [0.94, 1.02], bough: [0.04, 0.04], phase: r() }, r() * 3);
     }
   },
@@ -623,7 +624,7 @@ const snowberry: Form = {
     }
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.6) / n) * Math.PI * 2;
-      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.07), yaw, between(r, 0.66, 1), between(r, 0.3, 0.62), level === 0 ? 0.42 : 0.56, 'snow', level === 0 ? 4 : 2, { light: [0.44, 1.06], bough: [0, 0.12], phase: r(), flutter: 0.1 }, (r() - 0.5) * 0.7);
+      b.card(plus(v(0, -0.05, 0), bearing(yaw), 0.07), yaw, between(r, 0.72, 1.02), k % 3 ? between(r, 0.26, 0.55) : 0.06, level === 0 ? 0.42 : 0.56, 'snow', level === 0 ? 4 : 2, { light: [0.44, 1.06], bough: [0, 0.12], phase: r(), flutter: 0.1 }, (r() - 0.5) * 0.7);
     }
   },
 };

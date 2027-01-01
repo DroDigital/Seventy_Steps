@@ -5,6 +5,7 @@
  */
 
 import type { StandId } from './stands';
+import { ARKHAM } from './plantings/arkham';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 
@@ -157,6 +158,7 @@ export const PLANTED = {
 /** The realms that are planted. */
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
+  arkham: ARKHAM,
   ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
 };
 
