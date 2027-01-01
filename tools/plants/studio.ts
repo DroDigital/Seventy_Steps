@@ -301,7 +301,7 @@ let walk: { to: { x: number; z: number }; pace: number } | undefined;
 
 /** Seconds of the world's lives and wonders with nothing drawn: `s` says what light he carries. */
 function lived(s: PlantShot, v: Seen, seconds: number): void {
-  wonders ??= createWonders(scene, g, { sampleAt: () => undefined, recipe: () => undefined } as never, splash);
+  wonders ??= createWonders(scene, g, unheard as never, splash);
   worldUniforms.uLanternPos.value.set(v.foot.x + Math.cos(v.yaw) * LANTERN.side, v.foot.y + LANTERN.height, v.foot.z - Math.sin(v.yaw) * LANTERN.side);
   worldUniforms.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity * s.lantern);
   for (let t = 0; t < seconds - 1e-6; t += 1 / 30) {
