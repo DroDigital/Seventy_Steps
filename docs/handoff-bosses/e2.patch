@@ -36,6 +36,28 @@ index bd6cb0bb..8dda9e8a 100644
    steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
    breath: { every: 3.4, chest: 2.8, shoulders: 0, belly: 0.8, winded: 1 },
+diff --git a/src/data/motion/bosses/nug.ts b/src/data/motion/bosses/nug.ts
+index 5fad1c93..4457c93e 100644
+--- a/src/data/motion/bosses/nug.ts
++++ b/src/data/motion/bosses/nug.ts
+@@ -65,6 +65,17 @@ export const MOTION: Motion = {
+     ],
+     nug_roll: [ // drawn back over its hams, its shoulder brought round to you, before the bulk goes; and it does not know at once which way it has come up
+       { from: 2, to: 46, does: [heaved([0, -0.03, -0.045], { side: 'own', hold: 0.4 }), { bones: BULK, turn: [-11, 15, 6], side: 'own', hold: 0.4 }, { bones: CREST, turn: [8, -12, 0], side: 'own', from: 0.12, hold: 0.35 }, maw(-12, { hold: 0.4 })] },
++      // As long as it comes on, all that hangs on it is shaken: the feelers stream and whip, the long tooth slaps to and fro before the maw,
++      // and the flesh of its flanks runs in waves.
++      { from: 54, to: 108, loose: true, does: [
++        { bones: /^feel\d[0-5]$/, turn: [13, 0, 0], side: 'own', beats: 4, late: 0.035, hold: 0.7 }, { bones: /^feel\d[0-5]$/, turn: [0, 0, 11], side: 'own', beats: 3, late: 0.05, hold: 0.7 },
++        { bones: /^eye[LR][0-3]$/, turn: [13, 0, 9], side: 'own', beats: 3.5, late: 0.04, hold: 0.7 },
++        { bones: /^(bel|rump)[LR][0-4]$/, turn: [17, 0, 8], side: 'own', beats: 3, late: 0.04, hold: 0.7 },
++        { bones: /^beak[0-2]$/, turn: [12, 0, 11], side: 'own', beats: 2.5, late: 0.06, hold: 0.7 },
++        maw(17, { beats: 2.5, hold: 0.7 }), maw(6, { beats: 6, from: 0.1, hold: 0.7 }),
++        { bones: /^fold[LR]$/, turn: [0, 0, 0], size: [0.12, 0.08, 0.12], side: 'own', beats: 4, late: 0.1, hold: 0.7 },
++        { bones: /^(throat|knot[0-3])$/, turn: [0, 0, 0], size: [0.14, 0.14, 0.14], side: 'own', beats: 4, from: 0.08, hold: 0.7 },
++      ] },
+       { from: 104, to: 150, does: [{ bones: BULK, turn: [0, 7, 11], side: 'own', beats: 1.5 }, { bones: CREST, turn: [0, 11, -11], side: 'own', beats: 1.5, from: 0.14 }, maw(13, { from: 0.2 })] },
+     ],
+     nug_burst: [
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
 index f2bf0b13..3e5f971c 100644
 --- a/src/data/motion/motionTuning.ts
@@ -106,10 +128,19 @@ index f2bf0b13..3e5f971c 100644
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab9877..9ede7bcb 100644
+index 66ab9877..a3759b6c 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
-@@ -420,6 +420,9 @@ export interface MotionSole {
+@@ -270,6 +270,8 @@ export interface MotionAdd {
+   does: readonly MotionStroke[]; // the times of each are shares of that
+   /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
+   round?: boolean;
++  /** Of a blow: it is of parts that strike nothing (feelers, rags, a lip), and goes on through the frames that strike too, where all else is as its clip has it. A strike that lasts for half a second is no held breath. */
++  loose?: boolean;
+ }
+ 
+ /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
+@@ -420,6 +422,9 @@ export interface MotionSole {
    clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
  }
  
@@ -119,7 +150,7 @@ index 66ab9877..9ede7bcb 100644
  export interface Motion {
    rig?: MotionRig;
    steps?: MotionSteps | null; // null: it has no feet, or none that show
-@@ -450,8 +453,12 @@ export interface Motion {
+@@ -450,8 +455,12 @@ export interface Motion {
    trembles?: RegExp;
    /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
    lies?: RegExp;
@@ -213,6 +244,39 @@ index c02c06aa..2fc6cc44 100644
 +  // and both elbows went through the floor by a tenth of its height at every bound: till 2027-01-01)
 +  const down = Math.sin(pitch - 0.55 * arch);
 +  p.move[1] += rise + 0.5 * apart * (down + Math.hypot(down, BOUNDS.rocks * much) - BOUNDS.rocks * much);
+ }
+diff --git a/src/render/models/life/gesture.ts b/src/render/models/life/gesture.ts
+index 31fe6b79..a74ed3b3 100644
+--- a/src/render/models/life/gesture.ts
++++ b/src/render/models/life/gesture.ts
+@@ -121,18 +121,20 @@ export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number
+ }
+ 
+ /** What is laid over a clip: from which of its frames to which, or round with it. */
+-export interface Added { from: number; to: number; round: boolean; gesture: Gesture }
++export interface Added { from: number; to: number; round: boolean; loose: boolean; gesture: Gesture }
+ export type Adds = ReadonlyMap<string, readonly Added[]>;
+ 
+ export const addsOf = (model: CreatureModel, adds: Readonly<Record<string, readonly MotionAdd[]>>): Adds =>
+-  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, does }) => ({ from, to, round: !!rounds, gesture: gestureOf(model, does, 1) }))]));
++  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, loose, does }) => ({ from, to, round: !!rounds, loose: !!loose, gesture: gestureOf(model, does, 1) }))]));
+ 
+-/** Lays what `clip` is given at its frame `f`, `amount` of it. */
+-export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array): void {
++/** Lays what `clip` is given at its frame `f`, `amount` of it, and `always` of what strikes nothing. */
++export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array, always = amount): void {
+   const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
+-  if (!list || amount <= 0) return;
+-  for (const { from, to, round: rounds, gesture } of list) {
+-    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move, rounds ? round : far);
+-    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
++  if (!list) return;
++  for (const { from, to, round: rounds, loose, gesture } of list) {
++    const much = loose ? always : amount;
++    if (much <= 0) continue;
++    layGesture(gesture, (f - from) / (to - from), 1, much, lay, move, rounds ? round : far);
++    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
+   }
  }
 diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
 index a0d10a88..11b721c9 100644
@@ -336,7 +400,7 @@ index 00000000..3e40fbb3
 +  };
 +}
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..622b447a 100644
+index 7c60fc97..9f9f89bf 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -42,12 +42,14 @@ import { heldOf, holderOf, layHeld } from './held';
@@ -372,7 +436,19 @@ index 7c60fc97..622b447a 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -552,7 +558,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -494,8 +500,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
+       if (adds) {
+         const { act, words } = now;
+-        const bids = strikes ? alive * within * (1 - strikeAt(strikes, now.frame, root)) * (1 - now.bowed) : able; // (nothing hushes it but what it strikes at)
+-        if (now.clip) layAdds(adds, now.clip, now.frame, now.dying ? 1 : bids, lay, posture.move);
++        const always = strikes ? alive * within * (1 - now.bowed) : able;
++        const bids = strikes ? always * (1 - strikeAt(strikes, now.frame, root)) : able; // (nothing hushes it but what it strikes at)
++        if (now.clip) layAdds(adds, now.clip, now.frame, now.dying ? 1 : bids, lay, posture.move, now.dying ? 1 : always);
+         if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
+         if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
+         layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
+@@ -552,7 +559,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -382,7 +458,7 @@ index 7c60fc97..622b447a 100644
        legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
-@@ -571,6 +579,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -571,6 +580,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        keepSwing(manner.softs, stand);
        layHands(hurt, model, rig, pose, stand, dt, minds);
        if (things) layHeld(things, model, pose, clipStand, stand);

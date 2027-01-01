@@ -83,7 +83,7 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..5bfe0e39 100644
+index f2bf0b13..aae893b9 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,7 @@ export const FEET = {
@@ -102,7 +102,7 @@ index f2bf0b13..5bfe0e39 100644
    wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
    drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
    lands: 0.05, // seconds a hand takes to be quite down, or up...
-@@ -330,10 +332,41 @@ export const LIES = {
+@@ -330,10 +332,42 @@ export const LIES = {
    least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
    rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
    bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
@@ -120,6 +120,7 @@ index f2bf0b13..5bfe0e39 100644
 +export const FALLS = {
 +  near: 0.012, // what of its skin is nearer the ground than this touches it...
 +  under: 0.12, // ...and what is deeper in it than this has gone down into it
++  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
 +  still: 0.002, // a second: what slides no faster than this does not slide
 +  passes: 6, // how often the middle of all that slides is looked for again
 +  takes: 0.03, // seconds, a man's, in which the whole of it is got going by that
@@ -146,7 +147,7 @@ index f2bf0b13..5bfe0e39 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -362,7 +395,7 @@ export const SERPENT = {
+@@ -362,7 +396,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -320,10 +321,10 @@ index 00000000..0366cac8
 +}
 diff --git a/src/render/models/life/falls.ts b/src/render/models/life/falls.ts
 new file mode 100644
-index 00000000..5d3a6050
+index 00000000..df6a9a9a
 --- /dev/null
 +++ b/src/render/models/life/falls.ts
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,186 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -388,10 +389,10 @@ index 00000000..5d3a6050
 +  forget(): void;
 +}
 +
-+/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. */
-+export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, root: number): Falls {
++/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). */
++export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): Falls {
 +  const { height, bones } = model;
-+  const felt = skinOf(model, (b) => !loose.has(b));
++  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
 +  const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
 +  const theirs = new Set(limbs.flatMap(({ limb }) => [...limb.bones]));
 +  for (const { upper, fore, hand } of rig.arms) {
@@ -406,6 +407,8 @@ index 00000000..5d3a6050
 +    const long = limb.bones.reduce((sum, b, k) => (k ? sum + Math.hypot(...bones[b].at.map((v, c) => v - bones[limb.bones[k - 1]].at[c])) : 0), 0);
 +    return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0 };
 +  });
++  const feet = new Set(rig.legs.flatMap(({ sole }) => [...sole]));
++  const weighs = felt.map(({ bone }) => (feet.has(bone) ? FALLS.feet : 1));
 +  const [now, was] = [new Float32Array(felt.length * 3), new Float32Array(felt.length * 3)];
 +  const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
 +  const spot = new Float32Array(3);
@@ -421,7 +424,7 @@ index 00000000..5d3a6050
 +    for (let i = 0; i < felt.length; i++) {
 +      const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
 +      if (high > FALLS.near || now[i * 3 + 1] < -FALLS.under * height) continue; // (what has gone down into the ground is held by nothing)
-+      const share = 1 - smooth(high / FALLS.near);
++      const share = (1 - smooth(high / FALLS.near)) * weighs[i];
 +      if (share <= 0) continue;
 +      [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
 +      [M[0], M[1], all] = [M[0] + share * slipX[n], M[1] + share * slipZ[n], all + share];
@@ -798,7 +801,7 @@ index e401fa62..ff27ce3d 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..4c77a6c0 100644
+index 7c60fc97..9df8d25f 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -831,7 +834,7 @@ index 7c60fc97..4c77a6c0 100644
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const falls = place || serpent ? null : createFalls(model, rig, hangs, root); // it dies, and lies where it comes down
++  const falls = place ? null : createFalls(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with

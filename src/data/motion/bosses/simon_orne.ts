@@ -314,9 +314,13 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.055, -0.04], along: true, to: 0.9, hold: 0.45 },
           { bones: TRUNK, turn: [12, 0, 0], along: true, from: 0.02, to: 0.92, hold: 0.45 },
           { bones: HEAD, turn: [-11, 0, 0], from: 0.16, to: 0.97, hold: 0.45 },
-          { bones: ARMR, turn: [-35, 2, 21], side: 'own', from: 0.06, to: 0.94, hold: 0.45 },
-          { bones: FORER, turn: [14, -30, -2], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
-          { bones: HANDR, turn: [-29, 13, 0], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+          // the sword is thrust out at you only if you are before him: half of it always, half with the blow, and from behind the two are nothing
+          { bones: ARMR, turn: [-17, 1, 10], side: 'own', from: 0.06, to: 0.94, hold: 0.45 },
+          { bones: FORER, turn: [7, -15, -1], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
+          { bones: HANDR, turn: [-14, 6, 0], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+          { bones: ARMR, turn: [-17, 1, 10], side: 'own', along: true, from: 0.06, to: 0.94, hold: 0.45 },
+          { bones: FORER, turn: [7, -15, -1], side: 'own', along: true, from: 0.08, to: 0.95, hold: 0.45 },
+          { bones: HANDR, turn: [-14, 6, 0], side: 'own', along: true, from: 0.1, to: 0.96, hold: 0.45 },
         ],
       },
       { // his satchel: that hip is swung out of your reach, his hand is over the flap, and for once he takes his eyes off you, to look what is broken
@@ -357,6 +361,7 @@ export const MOTION: Motion = {
       { // the left forearm and its hand are taken in to his breast, out of the way of a better one; he leans off from them, and looks at you
         at: /^(foreL|handL)$/, over: 1.3,
         does: [
+          { bones: /^(arm|fore)L$/, turn: [17, 0, 0], side: 'own', along: true, to: 0.3, hold: 0.3 }, // (knocked off his hip first)
           { bones: TRUNK, turn: [3, 6, -4], side: 'own', from: 0.02, to: 0.9, hold: 0.5 },
           { bones: HIPS, turn: [0, 0, 0], move: [-0.012, -0.014, -0.02], side: 'own', to: 0.9, hold: 0.45 },
           { bones: HEAD, turn: [-2, -8, 6], side: 'own', from: 0.08, to: 0.9, hold: 0.45 },
@@ -376,9 +381,10 @@ export const MOTION: Motion = {
       { // the hand on the hilt: it all but falls. He hugs it to him, pommel to his breast, and his fingers are set about it again one by one
         at: /^handR$/, over: 1.8,
         does: [
-          { bones: ARMR, turn: [-14, -42, 16], side: 'own', from: 0.04, to: 0.92, hold: 0.55 },
-          { bones: FORER, turn: [-19, 2, 101], side: 'own', from: 0.05, to: 0.94, hold: 0.55 },
-          { bones: HANDR, turn: [14, -38, -16], side: 'own', from: 0.06, to: 0.94, hold: 0.55 },
+          { bones: /^(arm|fore)R$/, turn: [-9, 0, -13], side: 'own', to: 0.34, hold: 0.3 }, // (flung out first, clear of his coat)
+          { bones: ARMR, turn: [-14, -42, 16], side: 'own', from: 0.1, to: 0.92, hold: 0.55 },
+          { bones: FORER, turn: [-19, 2, 101], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
+          { bones: HANDR, turn: [14, -38, -16], side: 'own', from: 0.12, to: 0.94, hold: 0.55 },
           { bones: HANDR, turn: [16, 0, 0], side: 'own', beats: 3, from: 0.2, to: 0.86 },
           { bones: TRUNK, turn: [3.5, -6, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.5 },
           { bones: HEAD, turn: [3, -5, 0], side: 'own', from: 0.1, to: 0.7, hold: 0.45 },

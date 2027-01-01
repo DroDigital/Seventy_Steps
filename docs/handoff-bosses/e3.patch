@@ -72,14 +72,14 @@ index 8bf85b72..afbbeb89 100644
    `dart.ts` (out of the way of a blow), `loops.ts` (strokes over a loop); `data/motion/airTuning.ts`; `tests/bossAir.test.ts`. What it sets down and steps into, Zkauba's clock: `life/setDown.ts`; that, and one that is gone and there again somewhere else (`modelViews.ts`, on `Teleported`): `tests/bossElsewhere.test.ts`.
  - 2026-12-28, a struck body that is not made like a man (docs/BOSS_MOTION.md, "A wound", 7): `render/models/life/made.ts` (what is one thing, what is wood, what stands beside it), `life/hinge.ts` (casements and shutters), `life/ride.ts` (eyes, domes and horns that lie in the skin about them), `render/models/modelBend.ts` (how far the links of a chain may bend), `data/motion/motionShapes.ts` (a mouth that gapes, an eye that goes out); `tests/bossMade.test.ts`.
 diff --git a/src/data/motion/bosses/hastur.ts b/src/data/motion/bosses/hastur.ts
-index 76f4c125..3d0331f5 100644
+index 76f4c125..9ddf4d64 100644
 --- a/src/data/motion/bosses/hastur.ts
 +++ b/src/data/motion/bosses/hastur.ts
 @@ -82,6 +82,7 @@ export const MOTION: Motion = {
    hover: { far: 0.007, up: 0.011, every: 5 },
    gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
    trails: { bones: /^(c\d\d3|s\d\d[4-7])$/ }, // (the train it draws over the ground)
-+  lies: /^s\d\d[1-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
++  lies: /^s\d\d[5-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
    waves: [
      { bones: /^s\d\d[1-7]$/, deg: 1.1, every: 3.6, late: 0.12, deeper: 1.12, still: 0.4 },
      { bones: /^c\d\d[12]$/, deg: 1, every: 5.2, late: 0.2 },

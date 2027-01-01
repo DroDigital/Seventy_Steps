@@ -8,3 +8,5 @@
 - 04:31 round 3 done: guard habit in phase 1 good; hips = folded, sword level; satchel = hand over the flap; death sword stays planted. Next: thrust recovery, head close, light/back/in-blow wounds, tests.
 - 04:33 head/chest wounds mended (round 4); running tests, then finals + reports/simon_orne.md
 - final films written, 04:37
+- round 7: hands flinch first, hips arm turns set 'along'; checking blade against coat in hips:back and handR
+- round 8: hips half along/half always; handR flung out first. blade clear of coat. side check of all, then tests + report
