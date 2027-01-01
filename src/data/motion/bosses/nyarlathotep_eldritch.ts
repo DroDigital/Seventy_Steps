@@ -7,7 +7,7 @@
 
 import { BEAST } from '../motionKinds';
 import { many } from '../motionRigs';
-import type { LegRig, Motion, MotionStroke } from '../motionTypes';
+import type { LegRig, Motion, MotionAdd, MotionStroke } from '../motionTypes';
 
 // Its hands by what they are to it: on its left 0 (hangs wide), 2 (held before its breast: it had the face), 4 and 8 (on the floor), 6 (out of the
 // hollow); on its right 1 (held out to you, palm up), 3 (low, ahead), 5 and 9 (on the floor), 7 (out of the hollow).
@@ -41,6 +41,24 @@ const CROWN = (when: When = {}): readonly MotionStroke[] => arm(6, [-60, 0, 0], 
 /** A hand is laid along a chin that it has not got. */
 const CHIN = (when: When = {}): readonly MotionStroke[] => arm(2, [0, 0, 26], [-35, 0, 14], NONE, when);
 
+/** The two in the hollow go to and fro as weed does, each in its own time: a blow is no affair of theirs. */
+const SWAYS = (beats: number): readonly MotionStroke[] => [
+  body(/^up_6$/, [-14, 12, 0], { beats }), body(/^fore_6$/, [0, 0, 26], { beats, from: 0.08 }),
+  body(/^up_7$/, [-12, -14, 0], { beats: -beats, from: 0.05 }), body(/^fore_7$/, [-26, 0, 12], { beats: -beats, from: 0.14 }),
+];
+
+/** It has nothing to see by: as it goes, its free hands are put out ahead of it by turns and feel the way, and the hollow goes from side to side. */
+const GROPES = (round: number): readonly MotionAdd[] => {
+  const turn = (bones: RegExp, by: Turn, from: number, beats = 1): MotionStroke => body(bones, by, { beats, from, to: 1 + from });
+  return [{ from: 0, to: round, round: true, does: [
+    turn(/^up_1$/, [-13, 14, 0], 0), turn(/^fore_1$/, [-16, 0, 0], 0.06), turn(/^hand_1$/, [16, 0, 0], 0.12),
+    turn(/^up_0$/, [-12, -16, 0], 0.5), turn(/^fore_0$/, [-26, 0, 0], 0.57), turn(/^hand_0$/, [18, 0, 0], 0.64),
+    turn(/^up_3$/, [-10, 14, 0], 0.3), turn(/^fore_3$/, [-24, 0, 0], 0.37),
+    turn(/^fore_2$/, [10, 14, 0], 0.8),
+    turn(HOOD, [0, 0, 7], 0.1), turn(HOOD, [0, 9, 0], 0.2), turn(TRUNK, [0, 0, 2.5], 0.02),
+  ] }];
+};
+
 const LEGS = (numbers: readonly number[]): LegRig[] => many('palm#', 'up_#', 'hand_#', numbers, (k) => (k % 2 ? -1 : 1), 'fore_#');
 
 export const MOTION: Motion = {
@@ -60,156 +78,213 @@ export const MOTION: Motion = {
     { bones: /^hand_[012367]$/, hz: 2.8, damp: 0.38, share: 0.38, most: 16 },
     { bones: /^(th|in|mi|ri|pi|xx)[12]_[012367]$/, hz: 3.8, damp: 0.34, share: 0.45, most: 18 },
   ],
+  adds: {
+    nyar_chaos: [
+      { from: 4, to: 31, does: [body(HOOD, [0, 24, 0], { hold: 0.5 })] }, // (wound right round for it, and the hollow stays on you)
+      { from: 62, to: 95, does: [body(HOOD, [-4, -12, 15], { hold: 0.4 }), ...SWAYS(1)] },
+    ],
+    nyar_grip: [
+      { from: 2, to: 32, does: [body(HOOD, [0, 0, 15], { hold: 0.5 }), ...SWAYS(1)] },
+      { // and if you are not in them, it looks to see what is
+        from: 54, to: 86,
+        does: [body(HOOD, [5, 0, -16], { hold: 0.45 }), ...arm(0, [0, 0, 8], [-10, 34, 0], NONE, { from: 0.06 }), ...arm(1, [0, 0, -6], [-6, -30, 0], NONE, { from: 0.1 }), ...arm(3, [0, 0, -8], [-12, -26, 0], NONE, { from: 0.02 })],
+      },
+    ],
+    nyar_howl: [ // "the mad faceless god howls blindly": not at you, but all about it
+      { from: 36, to: 72, does: [body(HOOD, [0, 20, 0], { beats: 1 }), body(HOOD, [0, 0, 13], { beats: 2 }), body(TRUNK, [0, -5, 4], { beats: 1, from: 0.06 }), ...SWAYS(2)] },
+      { from: 68, to: 98, does: [body(HOOD, [0, 0, 19], { hold: 0.45 }), body(TRUNK, [-4, 0, 0], { hold: 0.4 })] }, // and then it listens
+    ],
+    nyar_maw: [{ // all of it goes round with what goes round in it; and the two in the hollow beckon
+      from: 12, to: 80,
+      does: [
+        body(HOOD, [8, 0, 0], { beats: 2 }),
+        body(HOOD, [0, 0, 12], { beats: 2, from: 0.1 }),
+        body(TRUNK, [0, 0, -4], { beats: 2, from: 0.06 }),
+        body(/^fore_[67]$/, [-38, 0, 0], { beats: 3 }),
+        body(/^hand_[67]$/, [-40, 0, 0], { beats: 3, from: 0.04 }),
+      ],
+    }],
+    nyar_maw_burst: [{ from: 60, to: 93, does: [body(HOOD, [-5, 0, 15], { hold: 0.45 }), body(TRUNK, [-3, 7, 0], { hold: 0.4 }), ...SWAYS(1)] }],
+    nyar_stars: [{ // it has its hand out for you to look at them
+      from: 56, to: 95,
+      does: [...PRAY({ hold: 0.4 }), ...arm(0, [-6, 0, 16], [-44, 20, 0], NONE, { from: 0.06, hold: 0.4 }), body(HOOD, [-12, 9, 8], { from: 0.04, hold: 0.45 })],
+    }],
+    nyar_fist: [{ // four hands that were one come apart, and are shaken out
+      from: 80, to: 113,
+      does: [body(/^hand_[0-3]$/, [0, 26, 14], { beats: 3, from: 0.1 }), body(/^up_0$/, [0, 0, 14], { hold: 0.4 }), body(/^up_1$/, [0, 0, -14], { from: 0.05, hold: 0.4 }), body(HOOD, [4, 0, 15], { from: 0.05, hold: 0.45 })],
+    }],
+    nyar_unmask: [
+      { from: 146, to: 176, does: [body(HOOD, [0, -7, 15], { hold: 0.45 }), body(TRUNK, [3, 0, 3], { hold: 0.45 })] }, // the face, and where it was, are laid to one side together
+      { from: 176, to: 209, does: [...PRAY({ hold: 0.35 }), body(HOOD, [4, 0, -14], { from: 0.08, hold: 0.4 })] },
+    ],
+    stagger: [{ from: 0, to: 37, does: [body(HOOD, [0, 0, 17], { beats: 1 }), ...SWAYS(2), body(TRUNK, [0, -7, 0], { beats: 1, from: 0.05 })] }],
+    death: [{ // "Every ending is a door, little sleeper": it shows you through it
+      from: 10, to: 58,
+      does: [...PRAY({ hold: 0.5 }), body(HOOD, [0, 0, 15], { from: 0.05, hold: 0.5 }), ...arm(0, [-10, 0, 10], [-50, 30, 0], NONE, { from: 0.1, hold: 0.45 })],
+    }],
+    walk: GROPES(84),
+    run: GROPES(78),
+  },
   hurt: { // Whatever was cut, the rest of its hands have something to say to it. There is no pain in any of it: there is nobody in there.
     give: 1.3, pain: 0.2, guard: 0, looks: 0.5, dwells: 0.4, slow: 0.9, clip: 0.15, knock: { far: 0.03, hz: 0.9, damp: 1, tilt: 3 },
     shrinks: [{ bones: /^(up|fore|hand)_[67]$/, by: 0.55 }],
     own: [
       { // the cloth caves in upon nothing; and four hands are turned out for you to see, as a conjurer's are: nobody here
-        at: /^robe$/, over: 1.3,
+        at: /^robe$/, over: 1.01,
         does: [
           body(TRUNK, [-11, 0, 0], { to: 0.3, hold: 0.25 }, true),
-          { bones: HIPS, turn: NONE, move: [0, -0.02, -0.04], along: true, to: 0.9, hold: 0.6 },
-          body(TRUNK, [10, 0, 0], { from: 0.14, hold: 0.5 }),
+          { bones: HIPS, turn: NONE, move: [0, -0.02, -0.04], along: true, to: 0.9, hold: 0.53 },
+          body(TRUNK, [9, 0, 0], { from: 0.12, hold: 0.43 }),
           body(HOOD, [-8, 0, 12], { from: 0.2, hold: 0.45 }),
-          ...arm(0, [-16, 0, 20], [-62, 34, 0], [-20, 0, 0], { from: 0.08, hold: 0.52 }),
-          ...arm(1, [-4, -10, -14], [-8, -42, 0], NONE, { from: 0.11, hold: 0.5 }),
-          ...arm(2, [0, 12, 14], [-6, 44, 0], NONE, { from: 0.15, hold: 0.45 }),
-          ...arm(3, [-4, 0, -14], [-50, -44, 0], NONE, { from: 0.1, hold: 0.5 }),
+          ...arm(0, [-6, 0, 6], [-98, 40, 0], [14, 0, 0], { from: 0.04, hold: 0.45 }),
+          ...arm(1, [-4, 0, -6], [-44, -32, 0], [14, 0, 0], { from: 0.07, hold: 0.43 }),
+          ...arm(2, [0, 0, 8], [-4, 40, 0], NONE, { from: 0.11, hold: 0.45 }),
+          ...arm(3, [-4, 0, -6], [-76, -34, 0], [14, 0, 0], { from: 0.05, hold: 0.43 }),
         ],
       },
       { // the hollow is knocked askew as a hat is; the two hands that live in it come out, take it by the brim, and set it straight
-        at: /^hood$/, over: 1.35,
+        at: /^hood$/, over: 1.05,
         does: [
           body(HOOD, [-16, 0, 0], { to: 0.4, hold: 0.45 }, true),
           { bones: HOOD, turn: [0, -12, 17], to: 0.62, hold: 0.62 },
           { bones: HOOD, turn: [0, 4, -8], from: 0.58, hold: 0.3 },
-          { bones: TRUNK, turn: [0, -5, 5], to: 0.7, hold: 0.6 },
-          ...arm(6, [-44, 16, 0], [-20, -30, 34], [0, 0, 20], { from: 0.16, to: 0.9, hold: 0.5 }),
-          ...arm(7, [-50, -14, 0], [-70, 0, -24], [-20, 0, 0], { from: 0.2, to: 0.94, hold: 0.5 }),
+          { bones: TRUNK, turn: [0, -5, 5], to: 0.7, hold: 0.53 },
+          ...arm(6, [-44, 16, 0], [-20, -30, 34], [0, 0, 20], { from: 0.16, to: 0.9, hold: 0.43 }),
+          ...arm(7, [-50, -14, 0], [-70, 0, -24], [-20, 0, 0], { from: 0.2, to: 0.94, hold: 0.43 }),
         ],
       },
       { // a curtsey, the hem held out to either side with the tips of the fingers
-        at: /^skirt$/, over: 1.35,
+        at: /^skirt$/, over: 1.05,
         does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.05, -0.02], from: 0.04, to: 0.94, hold: 0.55 },
-          body(TRUNK, [9, 0, 0], { from: 0.08, hold: 0.5 }),
+          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.05, -0.02], from: 0.04, to: 0.94, hold: 0.48 },
+          body(TRUNK, [9, 0, 0], { from: 0.08, hold: 0.43 }),
           body(HOOD, [8, 0, -12], { from: 0.16, hold: 0.45 }),
-          ...arm(0, [10, 0, 16], [26, 0, 22], [0, 0, 18], { from: 0.04, hold: 0.55 }),
-          ...arm(3, [10, 0, -16], [26, 0, -20], [0, 0, -18], { from: 0.07, hold: 0.55 }),
+          ...arm(0, [10, 0, 16], [26, 0, 22], [0, 0, 18], { from: 0.04, hold: 0.48 }),
+          ...arm(3, [10, 0, -16], [26, 0, -20], [0, 0, -18], { from: 0.07, hold: 0.48 }),
         ],
       },
       { // it is turned half about by the shoulder, and a hand on that side flicks at the place as at a little dust
-        at: /^cape$/, over: 1.35,
+        at: /^cape$/, over: 1.05,
         does: [
-          { bones: TRUNK, turn: [0, 15, -4], along: true, to: 0.9, hold: 0.5 },
-          { bones: HOOD, turn: [6, 16, -10], from: 0.12, hold: 0.5 },
-          { bones: /^up_[12]$/, turn: [-6, 0, 24], from: 0.1, to: 0.94, hold: 0.55 },
-          { bones: /^fore_2$/, turn: [-34, 6, 10], from: 0.12, to: 0.96, hold: 0.55 },
-          { bones: /^fore_1$/, turn: [-64, 0, 0], from: 0.12, to: 0.96, hold: 0.55 },
+          { bones: TRUNK, turn: [0, 15, -4], along: true, to: 0.9, hold: 0.43 },
+          { bones: HOOD, turn: [6, 16, -10], from: 0.12, hold: 0.43 },
+          { bones: /^up_[12]$/, turn: [-6, 0, 20], from: 0.05, to: 0.94, hold: 0.48 },
+          { bones: /^fore_2$/, turn: [-34, 6, 10], from: 0.12, to: 0.96, hold: 0.48 },
+          { bones: /^fore_1$/, turn: [-86, 0, 26], from: 0.08, to: 0.96, hold: 0.48 },
           { bones: /^hand_[12]$/, turn: [0, 0, 26], from: 0.26, to: 0.84, beats: 3 },
         ],
       },
       { // the long one is flung behind it, and comes back shaken from the wrist, as a hand is that has touched a stove
-        at: /^arm0$/, over: 1.3,
+        at: /^arm0$/, over: 1.01,
         does: [
           body(/^up_0$/, [34, 30, 0], { to: 0.42, hold: 0.35 }),
           body(TRUNK, [0, 13, 5], { to: 0.9, hold: 0.45 }),
-          ...arm(0, [-14, 0, 14], [-66, 0, 0], NONE, { from: 0.3, hold: 0.5 }),
+          ...arm(0, [-14, 0, 14], [-66, 0, 0], NONE, { from: 0.3, hold: 0.43 }),
           body(/^hand_0$/, [0, 0, 34], { from: 0.42, to: 0.9, beats: 3 }),
-          body(HOOD, [8, 14, -8], { from: 0.24, hold: 0.5 }),
+          body(HOOD, [8, 14, -8], { from: 0.24, hold: 0.43 }),
         ],
       },
       { // the offered hand is beaten down, and is offered again, further: pray go on
-        at: /^arm1$/, over: 1.3,
+        at: /^arm1$/, over: 1.01,
         does: [
           body(/^up_1$/, [34, 0, 0], { to: 0.34, hold: 0.25 }),
-          ...arm(1, [-26, 16, -6], [-14, -18, 0], [12, 0, 0], { from: 0.28, hold: 0.55 }),
-          body(TRUNK, [8, -10, 4], { from: 0.2, hold: 0.55 }),
-          body(HOOD, [0, 0, 16], { from: 0.3, hold: 0.5 }),
+          ...arm(1, [-26, 16, -6], [-14, -18, 0], [12, 0, 0], { from: 0.28, hold: 0.48 }),
+          body(TRUNK, [8, -10, 4], { from: 0.2, hold: 0.48 }),
+          body(HOOD, [0, 0, 16], { from: 0.3, hold: 0.43 }),
         ],
       },
       { // the one that had the face is put to the hollow, as a cut finger is to a mouth
-        at: /^arm2$/, over: 1.3,
+        at: /^arm2$/, over: 1.01,
         does: [
-          ...arm(2, [-14, -18, 30], [-36, -14, 22], [0, 0, 20], { from: 0.02, hold: 0.58 }),
-          body(HOOD, [17, 9, 0], { from: 0.08, hold: 0.52 }),
-          body(TRUNK, [3, 9, 0], { hold: 0.5 }),
+          ...arm(2, [-14, -18, 30], [-36, -14, 22], [0, 0, 20], { from: 0.02, hold: 0.51 }),
+          body(HOOD, [17, 9, 0], { from: 0.08, hold: 0.45 }),
+          body(TRUNK, [3, 9, 0], { hold: 0.43 }),
         ],
       },
       { // that one is hidden behind its back; and another wags a finger at you
-        at: /^arm3$/, over: 1.35,
+        at: /^arm3$/, over: 1.05,
         does: [
           ...arm(3, [14, -58, 0], [20, -66, 0], NONE, { hold: 0.62 }),
-          body(TRUNK, [-3, -15, 0], { hold: 0.55 }),
-          ...arm(1, [-20, 14, 0], [-46, 0, 0], NONE, { from: 0.14, hold: 0.55 }),
+          body(TRUNK, [-3, -15, 0], { hold: 0.48 }),
+          ...arm(1, [-20, 14, 0], [-46, 0, 0], NONE, { from: 0.14, hold: 0.48 }),
           body(/^fore_1$/, [0, 0, 20], { from: 0.28, to: 0.88, beats: 3 }),
-          body(HOOD, [2, 8, 9], { from: 0.12, hold: 0.5 }),
+          body(HOOD, [2, 8, 9], { from: 0.12, hold: 0.43 }),
         ],
       },
       { // it shakes its fingers out, one wrist gone quite loose
-        at: /^hand0$/, over: 1.15,
-        does: [...arm(0, [-10, 0, 8], [-46, 0, 0], [30, 0, 0], { hold: 0.55 }), body(/^hand_0$/, [0, 30, 0], { from: 0.12, to: 0.86, beats: 4 }), body(HOOD, [9, 11, 0], { from: 0.08, hold: 0.5 })],
+        at: /^hand0$/, over: 0.9,
+        does: [...arm(0, [-10, 0, 8], [-46, 0, 0], [30, 0, 0], { hold: 0.48 }), body(/^hand_0$/, [0, 30, 0], { from: 0.12, to: 0.86, beats: 4 }), body(HOOD, [9, 11, 0], { from: 0.08, hold: 0.43 })],
       },
       { // it is turned over, and back, and over, as one who looks at a ring
-        at: /^hand1$/, over: 1.35,
+        at: /^hand1$/, over: 1.05,
         does: [
           body(/^hand_1$/, [32, 0, 0], { to: 0.26, hold: 0.25 }),
-          ...arm(1, [-16, 22, 0], [-22, 20, 0], NONE, { from: 0.1, hold: 0.55 }),
+          ...arm(1, [-16, 22, 0], [-22, 20, 0], NONE, { from: 0.1, hold: 0.48 }),
           body(/^hand_1$/, [0, 0, 58], { from: 0.22, to: 0.94, beats: 1.5 }),
-          body(HOOD, [13, -12, 9], { from: 0.12, hold: 0.52 }),
+          body(HOOD, [13, -12, 9], { from: 0.12, hold: 0.45 }),
         ],
       },
       { // it is held up above all the rest, out of your reach
-        at: /^(hand2|face)$/, over: 1.3,
-        does: [...arm(2, [-30, 0, 42], [-26, 34, 0], [-10, 0, 0], { hold: 0.58 }), body(TRUNK, [-5, -9, 7], { hold: 0.5 }), body(HOOD, [-9, 13, 0], { from: 0.1, hold: 0.5 })],
+        at: /^(hand2|face)$/, over: 1.01,
+        does: [...arm(2, [-30, 0, 42], [-26, 34, 0], [-10, 0, 0], { hold: 0.51 }), body(TRUNK, [-5, -9, 7], { hold: 0.43 }), body(HOOD, [-9, 13, 0], { from: 0.1, hold: 0.43 })],
       },
       { // another takes it, and pats it
-        at: /^hand3$/, over: 1.35,
+        at: /^hand3$/, over: 1.05,
         does: [
-          ...arm(3, [-10, 18, 0], [-32, 10, 0], NONE, { hold: 0.58 }),
-          ...arm(1, [12, 26, 6], [24, 14, 0], [30, 0, 0], { from: 0.08, hold: 0.55 }),
+          ...arm(3, [-10, 18, 0], [-32, 10, 0], NONE, { hold: 0.51 }),
+          ...arm(1, [12, 26, 6], [24, 14, 0], [30, 0, 0], { from: 0.08, hold: 0.48 }),
           body(/^fore_1$/, [13, 0, 0], { from: 0.28, to: 0.86, beats: 3 }),
-          body(HOOD, [15, -12, 0], { from: 0.1, hold: 0.52 }),
-          body(TRUNK, [5, -8, 0], { hold: 0.5 }),
+          body(HOOD, [15, -12, 0], { from: 0.1, hold: 0.45 }),
+          body(TRUNK, [5, -8, 0], { hold: 0.43 }),
         ],
       },
       { // swallowed, arm and all; and the other looks out to see who knocked
-        at: /^(arm|hand)6$/, over: 1.2,
-        does: [body(HOOD, [-13, -12, 8], { to: 0.9, hold: 0.5 }), ...arm(7, [-34, -20, 0], [-74, 0, 0], NONE, { from: 0.16, hold: 0.55 }), body(/^hand_7$/, [0, 0, 24], { from: 0.34, to: 0.88, beats: 2 })],
+        at: /^(arm|hand)6$/, over: 0.94,
+        does: [body(HOOD, [-13, -12, 8], { to: 0.9, hold: 0.43 }), ...arm(7, [-34, -20, 0], [-74, 0, 0], NONE, { from: 0.16, hold: 0.48 }), body(/^hand_7$/, [0, 0, 24], { from: 0.34, to: 0.88, beats: 2 })],
       },
       {
-        at: /^(arm|hand)7$/, over: 1.2,
-        does: [body(HOOD, [-13, 12, -8], { to: 0.9, hold: 0.5 }), ...arm(6, [-34, 24, 0], [-26, 20, 20], NONE, { from: 0.16, hold: 0.55 }), body(/^hand_6$/, [0, 0, 24], { from: 0.34, to: 0.88, beats: 2 })],
+        at: /^(arm|hand)7$/, over: 0.94,
+        does: [body(HOOD, [-13, 12, -8], { to: 0.9, hold: 0.43 }), ...arm(6, [-34, 24, 0], [-26, 20, 20], NONE, { from: 0.16, hold: 0.48 }), body(/^hand_6$/, [0, 0, 24], { from: 0.34, to: 0.88, beats: 2 })],
       },
       { // the two in front give, and it goes down on them as one does who has missed a stair; a hand above goes out to catch it
-        at: /^(arm|hand)[45]$/, over: 1.2,
+        at: /^arm[45]$/, over: 0.94,
         does: [
-          { bones: HIPS, turn: [7, 0, 0], move: [0.03, -0.055, 0.02], to: 0.94, hold: 0.5 },
+          { bones: HIPS, turn: [7, 0, 0], move: [0.03, -0.055, 0.02], to: 0.94, hold: 0.43 },
           { bones: TRUNK, turn: [11, -6, -5], from: 0.02, to: 0.96, hold: 0.45 },
           body(HOOD, [-14, 0, 0], { from: 0.08, hold: 0.45 }),
-          { bones: /^up_[03]$/, turn: [-18, 0, 12], from: 0.04, hold: 0.5 },
-          { bones: /^fore_[03]$/, turn: [-22, 0, 8], from: 0.08, hold: 0.5 },
+          { bones: /^up_[03]$/, turn: [-18, 0, 12], from: 0.04, hold: 0.43 },
+          { bones: /^fore_[03]$/, turn: [-22, 0, 8], from: 0.08, hold: 0.43 },
           { bones: /^up_[12]$/, turn: [0, 0, -30], side: 'far', from: 0.08, hold: 0.45 },
         ],
       },
       { // one at the side: it lists over on that, and every arm of the other side is flung up for balance
-        at: /^(arm|hand)[89]$/, over: 1.25,
+        at: /^arm[89]$/, over: 0.98,
         does: [
-          { bones: HIPS, turn: [0, 0, -6], move: [0.035, -0.035, 0], to: 0.94, hold: 0.5 },
+          { bones: HIPS, turn: [0, 0, -6], move: [0.035, -0.035, 0], to: 0.94, hold: 0.43 },
           { bones: TRUNK, turn: [0, 0, -9], to: 0.95, hold: 0.48 },
           { bones: HOOD, turn: [0, 0, 16], from: 0.08, hold: 0.45 },
           { bones: /^up_[0123]$/, turn: [-10, 0, -38], side: 'far', from: 0.05, hold: 0.48 },
           { bones: /^fore_[0123]$/, turn: [-16, 0, -16], side: 'far', from: 0.1, hold: 0.48 },
         ],
       },
-      { // the fingers under the hem: it picks up its skirts and looks under them
-        at: /^creeps$/, over: 1.35,
+      { // the fingers under the hem: it bends over sideways with all of its back, to look what is under there
+        at: /^creeps$/, over: 1.05,
         does: [
-          body(HIPS, NONE, { from: 0.02, to: 0.94, hold: 0.55 }, false, [0, 0.03, -0.03]),
-          body(TRUNK, [13, 0, 0], { from: 0.06, hold: 0.52 }),
-          body(HOOD, [18, 0, 0], { from: 0.1, hold: 0.5 }),
-          ...arm(0, [-16, -16, 0], [-6, -24, 0], NONE, { hold: 0.55 }),
-          ...arm(3, [-10, 16, 0], [-6, 20, 0], NONE, { from: 0.05, hold: 0.55 }),
+          { bones: HIPS, turn: NONE, move: [-0.03, 0, 0], to: 0.94, hold: 0.5 },
+          { bones: TRUNK, turn: [7, 4, -12], from: 0.03, to: 0.96, hold: 0.48 },
+          { bones: HOOD, turn: [12, 6, -16], from: 0.08, hold: 0.46 },
+          { bones: /^up_[03]$/, turn: [-10, 0, 20], from: 0.04, hold: 0.48 },
+          { bones: /^up_[12]$/, turn: [0, 0, -18], side: 'far', from: 0.1, hold: 0.42 },
+        ],
+      },
+      { // its fingers, trodden on: it draws itself off them and looks at them, and another hand is shaken at you
+        at: /^hand[4589]$/, over: 1.05,
+        does: [
+          { bones: HIPS, turn: NONE, move: [-0.03, 0.01, -0.03], to: 0.94, hold: 0.5 },
+          { bones: TRUNK, turn: [10, 9, -4], from: 0.02, to: 0.96, hold: 0.46 },
+          { bones: HOOD, turn: [13, 12, -6], from: 0.07, to: 0.7, hold: 0.5 },
+          ...arm(1, [-22, 10, 0], [-58, 0, 0], NONE, { from: 0.12, hold: 0.5 }),
+          body(/^hand_1$/, [0, 0, 32], { from: 0.26, to: 0.9, beats: 3 }),
         ],
       },
     ],

@@ -1,8 +1,8 @@
 /**
- * "Only a congeries of iridescent globes, yet stupendous in its malign suggestiveness" (The Horror in the Museum); and, in the verse of it,
- * they "broke and ran together". So that is what he does, and all he does: one of them comes apart into the small ones about it and is run
- * together again, one fills as its neighbour empties, and the upper half of the heap goes over on the lower. He has no face to look with:
- * he bows. None of them is ever bent or flat, for each is a ball.
+ * "Only a congeries of iridescent globes, yet stupendous in its malign suggestiveness" (The Horror in the Museum). So globes are all he has to
+ * do anything with, and they break and run together: one of them comes apart into the small ones about it and is whole again, one fills as its
+ * neighbour empties, and the upper half of the heap goes over on the lower. He has no face to look with: he bows. None of them is ever bent or
+ * flat, for each is a ball.
  * How he carries himself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
@@ -131,8 +131,8 @@ const elsewhere: readonly MotionWince[] = GREAT.map((_, k) => ({ at: new RegExp(
 export const MOTION: Motion = {
   steps: null,
   rig: { hips: 'root', trunk: ['middle'], beside: /^(globe_\d|echo_\d|small_[ab]\d+|ring)$/ }, // (the smallest, in the midst of them, is all the waist he has)
-  hover: { far: 0.006, up: 0.008, every: 9, lift: 0.036 }, // (its clips have its lowest globes a hair off the floor: they rolled over it)
-  borne: { high: 0.01, clear: 0.042 },
+  hover: { far: 0.006, up: 0.008, every: 9, lift: 0.042 }, // (its clips have its lowest globes a hair off the floor: they rolled over it)
+  borne: { high: 0.01, clear: 0.048 },
   swells: [{ bones: ALL, much: 0.045, every: 1.9, late: 0.1, tall: 1, still: 0.4 }],
   soft: [{ bones: /^middle$/, hz: 1.3, damp: 0.3, share: 0.5, most: 14 }], // (what is above comes round after what is below, and swings past it)
   adds: {

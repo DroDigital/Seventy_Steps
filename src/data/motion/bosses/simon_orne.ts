@@ -43,9 +43,9 @@ const PAST_THE_SWORD: readonly MotionPose[] = [
 export const MOTION: Motion = {
   ...MAN,
   skin: [{ of: /^shinL/, not: /^(shin|thigh)R/ }, { of: /^shinR/, not: /^(shin|thigh)L/ }], // (its maker hung each shin in part on the other)
-  rig: man([0.1, 0.15]),
+  rig: man([0.5, 0.3]),
   steps: { turn: { hips: 0.6, chest: 0.2, feet: 0.62 }, stride: [0.72, 1.32], quick: 0.85 },
-  carriage: { hips: 5, chest: 3.5, list: 3, sway: 0.01, bob: 0.008, arms: 17, elbow: 12 },
+  carriage: { hips: 5, chest: 3.5, list: 3, sway: 0.01, bob: 0.008, arms: 8, elbow: 6 },
   breath: { every: 4.4, chest: 2.5, shoulders: 2.8, belly: 0.4, winded: 1 },
   shift: { every: [3, 7], over: 1.1, far: 0.027, list: 3.4, turn: 4 },
   gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 2.2 },
@@ -169,6 +169,10 @@ export const MOTION: Motion = {
         from: 46, to: 82,
         does: [{ bones: HEAD, turn: [-14, 0, 0], side: 'own', to: 0.85, hold: 0.25 }],
       },
+      { from: 56, to: 400, does: [ // the point runs out from under him along the ground, and his hand goes down with the hilt
+        { bones: ARMR, turn: [17, 3, -48], side: 'own', hold: 0.84 },
+        { bones: FORER, turn: [-25, -22, -39], side: 'own', hold: 0.84 },
+      ] },
       { from: 68, to: 400, does: [
         { bones: TRUNK, turn: [6, 0, -3], side: 'own', hold: 0.9 },
         { bones: HEAD, turn: [8, 0, -5], side: 'own', hold: 0.9 },
@@ -189,7 +193,7 @@ export const MOTION: Motion = {
         does: [
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.014, -0.03], side: 'own', hold: 0.3 },
           { bones: TRUNK, turn: [-4, 6, 0], side: 'own', from: 0.03, to: 0.92, hold: 0.3 },
-          { bones: HANDR, turn: [22, 0, -18], side: 'own', from: 0.05, to: 0.6, hold: 0.2 },
+          { bones: HANDR, turn: [12, 0, -12], side: 'own', from: 0.05, to: 0.6, hold: 0.2 },
           { bones: HEAD, turn: [4, 0, -6], side: 'own', to: 0.7, hold: 0.35 },
           { bones: FOREL, turn: [-20, 16, 60], side: 'own', from: 0.1, hold: 0.3 },
         ],
@@ -268,7 +272,7 @@ export const MOTION: Motion = {
     own: [
       cries(8, 0.5),
       { // the brow: the hat goes with it. He is blind behind his hand, and the sword is held straight out to keep you where you are till he can see
-        at: /^head$/, over: 1.5,
+        at: /^head$/, not: /^jaw$/, over: 1.5,
         does: [
           { bones: HEAD, turn: [-3, 8, 5], from: 0.03, to: 0.7, hold: 0.45 },
           { bones: TRUNK, turn: [-4, 0, 3], from: 0.03, to: 0.8, hold: 0.45 },
@@ -283,7 +287,7 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [5, -17, -6], from: 0.02, to: 0.55, hold: 0.4 },
           { bones: TRUNK, turn: [0, -6, -2], from: 0.03, to: 0.6, hold: 0.4 },
           { bones: HEAD, turn: [-9, 0, 0], from: 0.5, to: 1, hold: 0.4 },
-          { bones: FORER, turn: [-12, 0, 0], side: 'own', from: 0.4, to: 1, hold: 0.4 },
+          { bones: /^jaw$/, turn: [9, 4, 0], side: 'own', beats: 2, from: 0.45, to: 0.95 },
         ],
       },
       { // the breast: he is put back a full pace behind his sword, his arm straightened at you as he goes
@@ -292,8 +296,9 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.045], along: true, to: 0.9, hold: 0.45 },
           { bones: TRUNK, turn: [5, 0, 0], along: true, from: 0.03, to: 0.7, hold: 0.45 },
           { bones: COLLAR, turn: [0, -8, 5], side: 'pair', from: 0.03, to: 0.65, hold: 0.45 },
-          { bones: ARMR, turn: [-25, 8, 0], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
-          { bones: FORER, turn: [6, 0, 0], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: ARMR, turn: [-27, 2, 5], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: FORER, turn: [-40, 31, -50], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: HANDR, turn: [-3, -27, -22], side: 'own', from: 0.14, to: 0.97, hold: 0.45 },
         ],
       },
       { // the belly: it stops him. He sits down on his hips over it, the sword flung wide for the balance, and his face never leaves you
@@ -320,7 +325,9 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [0, 13, 0], side: 'own', from: 0.02, to: 0.92, hold: 0.5 },
           { bones: HIPS, turn: [0, 9, 0], move: [0, -0.012, -0.018], side: 'own', to: 0.92, hold: 0.45 },
           { bones: HEAD, turn: [0, -11, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
-          { bones: ARMR, turn: [-16, 0, 0], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+          { bones: ARMR, turn: [6, -26, -3], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
+          { bones: FORER, turn: [-47, 31, -36], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+          { bones: HANDR, turn: [1, -15, -30], side: 'own', from: 0.12, to: 0.97, hold: 0.45 },
         ],
       },
       { // the sword arm: it is dead from the shoulder, and the point goes down and drags. He lifts it again with all of his back
@@ -337,8 +344,9 @@ export const MOTION: Motion = {
       { // the left forearm and its hand are whipped away behind his back, and he has done with them
         at: /^(foreL|handL)$/, over: 1.3,
         does: [
-          { bones: ARML, turn: [30, 0, -6], side: 'own', from: 0.04, to: 0.94, hold: 0.55 },
-          { bones: FOREL, turn: [26, 16, -30], side: 'own', from: 0.05, to: 0.96, hold: 0.55 },
+          { bones: ARML, turn: [17, -12, -37], side: 'own', from: 0.04, to: 0.94, hold: 0.55 },
+          { bones: FOREL, turn: [-2, -20, -7], side: 'own', from: 0.05, to: 0.96, hold: 0.55 },
+          { bones: HANDL, turn: [4, -1, -23], side: 'own', from: 0.05, to: 0.96, hold: 0.55 },
           { bones: TRUNK, turn: [-2, 8, 2], side: 'own', from: 0.02, to: 0.85, hold: 0.45 },
           { bones: HEAD, turn: [0, -6, 3], side: 'own', from: 0.08, to: 0.85, hold: 0.45 },
         ],
@@ -356,8 +364,9 @@ export const MOTION: Motion = {
       { // the hand on the hilt: it all but falls. He hugs it to him, pommel to his breast, and his fingers are set about it again one by one
         at: /^handR$/, over: 1.8,
         does: [
-          { bones: ARMR, turn: [14, 0, 8], side: 'own', from: 0.04, to: 0.92, hold: 0.55 },
-          { bones: FORER, turn: [-44, 14, 16], side: 'own', from: 0.05, to: 0.94, hold: 0.55 },
+          { bones: ARMR, turn: [-14, -42, 16], side: 'own', from: 0.04, to: 0.92, hold: 0.55 },
+          { bones: FORER, turn: [-19, 2, 101], side: 'own', from: 0.05, to: 0.94, hold: 0.55 },
+          { bones: HANDR, turn: [14, -38, -16], side: 'own', from: 0.06, to: 0.94, hold: 0.55 },
           { bones: HANDR, turn: [16, 0, 0], side: 'own', beats: 3, from: 0.2, to: 0.86 },
           { bones: TRUNK, turn: [7, -6, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.5 },
           { bones: HEAD, turn: [5, -5, 0], side: 'own', from: 0.1, to: 0.7, hold: 0.45 },
@@ -424,10 +433,10 @@ export const MOTION: Motion = {
     { // he looks at the back of his own hand, for what ought to be there by now and is not
       every: [9, 17], over: 3.6, until: 1,
       does: [
-        { bones: ARML, turn: [-60, 30, -50], side: 'own', hold: 0.5 },
-        { bones: FOREL, turn: [30, 15, -8], side: 'own', from: 0.02, hold: 0.52 },
-        { bones: HANDL, turn: [10, -12, -10], side: 'own', from: 0.04, hold: 0.5 },
-        { bones: HANDL, turn: [0, 0, 24], side: 'own', beats: 1, from: 0.28, to: 0.82 },
+        { bones: ARML, turn: [-46, -86, 0], side: 'own', hold: 0.5 },
+        { bones: FOREL, turn: [-11, 49, 55], side: 'own', from: 0.02, hold: 0.52 },
+        { bones: HANDL, turn: [3, -21, 6], side: 'own', from: 0.04, hold: 0.5 },
+        { bones: FOREL, turn: [0, 0, 20], side: 'own', beats: 1, from: 0.28, to: 0.82 },
         { bones: HEAD, turn: [9, 5, 0], side: 'own', from: 0.08, to: 0.86, hold: 0.5 },
         { bones: TRUNK, turn: [1.5, -3, 0], side: 'own', hold: 0.5 },
       ],
@@ -453,8 +462,9 @@ export const MOTION: Motion = {
       every: [0.6, 1.8], over: 5.5, from: 1,
       does: [
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.035, -0.012], side: 'own', hold: 0.75 },
-        { bones: ARML, turn: [-24, 70, 30], side: 'own', hold: 0.75 },
-        { bones: FOREL, turn: [0, 45, 120], side: 'own', from: 0.02, hold: 0.75 },
+        { bones: ARML, turn: [-36, 66, 14], side: 'own', hold: 0.75 },
+        { bones: FOREL, turn: [-7, 39, 143], side: 'own', from: 0.02, hold: 0.75 },
+        { bones: HANDL, turn: [12, 4, 0], side: 'own', from: 0.04, hold: 0.72 },
         { bones: FORER, turn: [-14, 0, 0], side: 'own', from: 0.03, hold: 0.7 },
         { bones: TRUNK, turn: [1.5, 3, 0], side: 'own', hold: 0.7 },
       ],

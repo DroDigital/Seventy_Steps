@@ -37,7 +37,7 @@ index bd6cb0bb..8dda9e8a 100644
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
    breath: { every: 3.4, chest: 2.8, shoulders: 0, belly: 0.8, winded: 1 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..3d53c301 100644
+index f2bf0b13..3e5f971c 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -137,7 +137,8 @@ export const BOUNDS = {
@@ -54,8 +54,8 @@ index f2bf0b13..3d53c301 100644
    frees: 0.1, // ...and in which it sinks again as that leg has room
  } as const;
  
-+/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds in which it falls slack, and is flung up again. */
-+export const LIMP = { falls: 0.14, flies: 0.05 } as const;
++/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds, about, in which it falls slack again after it was thrown. */
++export const LIMP = { falls: 0.14 } as const;
 +
 +/** What goes on legs is not pressed into the ground, nor thrown into it (render/models/life/upheld.ts). */
 +export const UPHELD = {
@@ -275,7 +275,7 @@ index a0d10a88..11b721c9 100644
      },
 diff --git a/src/render/models/life/limp.ts b/src/render/models/life/limp.ts
 new file mode 100644
-index 00000000..f9384a3d
+index 00000000..3e40fbb3
 --- /dev/null
 +++ b/src/render/models/life/limp.ts
 @@ -0,0 +1,56 @@
@@ -290,14 +290,15 @@ index 00000000..f9384a3d
 +import { LIMP } from '../../../data/motion/motionTuning';
 +import type { MotionLimp } from '../../../data/motion/motionTypes';
 +import type { CreatureModel, ModelClip } from '../modelFormat';
++import { steepest } from '../lying';
 +import type { Pose } from '../modelPose';
 +import { near } from './drift';
 +import { underneath } from './rig';
 +import { product, solveBone, turnOf, writeLocal, type Stand } from './stand';
 +
 +export interface Limp {
-+  /** Lets it hang in `pose` (`stand`: its joints, true of it and left so), `amount` of it. `clip`: the blow or the act it is about. */
-+  lay(pose: Pose, stand: Stand, clip: ModelClip | null, dt: number, amount: number, fresh: boolean): void;
++  /** Lets it hang in `pose` (`stand`: its joints, true of it and left so). `clip`: the blow or the act it is about, and `strike`, how far that strikes. */
++  lay(pose: Pose, stand: Stand, clip: ModelClip | null, strike: number, dt: number, fresh: boolean): void;
 +}
 +
 +const T = new Float32Array(4);
@@ -312,21 +313,20 @@ index 00000000..f9384a3d
 +  const rests = Math.min(...links.map((l) => l.lies)); // how high its middle is as it lies on the ground
 +  let hangs = 1;
 +  return {
-+    lay(pose, stand, clip, dt, amount, fresh) {
-+      const to = clip && but?.test(clip.name) ? 0 : 1;
-+      hangs = fresh ? to : hangs + (to - hangs) * near((to > hangs ? LIMP.falls : LIMP.flies) * root, dt);
-+      const much = hangs * amount;
-+      if (much < 1e-3) return;
++    lay(pose, stand, clip, strike, dt, fresh) {
++      const to = clip && but?.test(clip.name) ? 1 - strike : 1; // (it hangs till it is thrown, and falls again after)
++      hangs = fresh ? to : Math.min(to, hangs + (to - hangs) * near(LIMP.falls * root, dt));
++      if (hangs < 1e-3) return;
 +      const { p, q } = stand;
 +      for (const { bone, next, below, lying } of links) {
 +        const [a, b] = [bone * 3, next * 3];
 +        const [x, y, z] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
 +        const [flat, long] = [Math.hypot(x, z), Math.hypot(x, y, z)];
 +        if (flat < 1e-4 * long) continue; // (straight down, or straight up on its end: it goes over no way more than another)
-+        const least = -Math.min(1, Math.max(0, (p[a + 1] - rests) / long));
++        const least = -Math.max(0, steepest(p[a + 1] - rests, long)); // (it comes to lie in a bow, not at a corner)
 +        const falls = Math.atan2(y, flat) - Math.asin(least);
 +        if (falls <= 1e-4 && (lying || falls >= -1e-4)) continue; // (less than nought: it went down through the ground. What lies on that lying.ts brings up to it again, and this the rest)
-+        turnOf(T, 0, (falls * much * z) / flat, 0, (-falls * much * x) / flat);
++        turnOf(T, 0, (falls * hangs * z) / flat, 0, (-falls * hangs * x) / flat);
 +        const r = bone * 4;
 +        product(q, r, T[0], T[1], T[2], T[3], q[r], q[r + 1], q[r + 2], q[r + 3]);
 +        writeLocal(model, pose, stand, bone);
@@ -336,7 +336,7 @@ index 00000000..f9384a3d
 +  };
 +}
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..17f56711 100644
+index 7c60fc97..ee68150f 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -42,12 +42,14 @@ import { heldOf, holderOf, layHeld } from './held';
@@ -386,7 +386,7 @@ index 7c60fc97..17f56711 100644
        keepSwing(manner.softs, stand);
        layHands(hurt, model, rig, pose, stand, dt, minds);
        if (things) layHeld(things, model, pose, clipStand, stand);
-+      limp?.lay(pose, stand, now.clip, dt, 1, fresh);
++      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
      },
    };
  }
@@ -678,7 +678,7 @@ index 00000000..bd61d1a1
 +  return (was ? was > 0 : left <= -right) ? left : right;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..bbb3954e 100644
+index e5e0b46b..a6dcdc54 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -697,7 +697,7 @@ index e5e0b46b..bbb3954e 100644
  
  /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
  export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -60,7 +60,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -60,14 +60,14 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
      }
      had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
    }
@@ -706,6 +706,14 @@ index e5e0b46b..bbb3954e 100644
  }
  
  /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
+ const straight = (high: number, long: number): number => Math.max(-LIES.rises, Math.min(1, high / long));
+ 
+ /** And how far it may, that comes down to it in a bow. */
+-function steepest(high: number, long: number): number {
++export function steepest(high: number, long: number): number {
+   const level = straight(high, long);
+   const round = long / (LIES.bows * DEG); // the bow it comes down in
+   const x = high / round;
 @@ -95,8 +95,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const over = high - l.over[i] * scale;
    l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
@@ -787,7 +795,7 @@ index e5e0b46b..bbb3954e 100644
 +  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
  }
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
-index 12b599ea..d32bbbd3 100644
+index 12b599ea..acf514be 100644
 --- a/tests/bossGround.test.ts
 +++ b/tests/bossGround.test.ts
 @@ -8,18 +8,22 @@ import { readFileSync } from 'node:fs';
@@ -811,7 +819,7 @@ index 12b599ea..d32bbbd3 100644
  
  const TICK = 1 / 60;
  const WALKED = 120; // ticks of each way it goes
-+const DRAWN = 4; // ticks that what lies on the ground takes to come up out of it after what bears it
++const DRAWN = 4; // ticks in which what bears a limb that lies on the ground goes into it, and takes that along, or comes up again and draws it out
  const DEG = Math.PI / 180;
  
  /** Its joints as they are drawn, in the world, and which of them the ground holds up. */
@@ -823,16 +831,25 @@ index 12b599ea..d32bbbd3 100644
      const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
      expect(limb.length).toBeGreaterThan(1);
      const [low, bent, wrung] = [new Worst(), new Worst(), new Worst()];
-+    let up = 0; // (ticks since that was last in the ground: what it took along is drawn out of there after it)
++    const goes: { in: boolean; low: Worst }[] = [];
      for (const [where, { at, turn, held }] of drawn(id)) for (const i of limb) {
        const { parent, name, at: rest } = model.bones[i]!;
 -      low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
-+      if (i === limb[0]) up = at[bears * 3 + 1]! > 0 ? up + 1 : 0;
-+      if (up > DRAWN) low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
++      if (i === limb[0]) goes.push({ in: at[bears * 3 + 1]! <= 0, low: new Worst() });
++      goes[goes.length - 1]!.low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
        if (held[i]! < 2) continue;
        const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
        if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
-@@ -104,6 +111,110 @@ describe('what of a great adversary comes down to the ground', () => {
+@@ -98,12 +105,119 @@ describe('what of a great adversary comes down to the ground', () => {
+       bent.of((2 * Math.atan2(across, Math.hypot(own, about))) / DEG, `${name} ${where}`);
+       wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
+     }
++    goes.forEach(({ low: { much, where } }, k) => {
++      if (!goes.slice(Math.max(0, k - DRAWN), k + DRAWN + 1).some((g) => g.in)) low.of(much, where);
++    });
+     expect(low.much, `under the ground: ${low.where}`).toBeLessThan(0.02);
+     expect(bent.much, `bent: ${bent.where}`).toBeLessThan(62);
+     expect(wrung.much, `wrung: ${wrung.where}`).toBeLessThan(25);
    });
  });
  

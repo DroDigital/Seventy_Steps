@@ -33,7 +33,7 @@ const LIGHT = (much: number, more: Partial<MotionStroke> = {}): MotionStroke => 
 
 const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about something that does not; nobody in there is hurt, or angry
   guard: 0, pain: 0, give: 0.9, back: 0.6, damp: 1.3, looks: 0, clip: 0.25, knock: { far: 0.001, hz: 1, damp: 1 },
-  dent: { bones: /^(spine\d|cape[FLBR]|fold\d|knee[LR]|hem\d+[ab])$/, push: 0.075, girth: 0.2, reach: 0.26, speed: 1.1, hz: 1.1, damp: 0.3, over: true },
+  dent: { bones: /^(spine\d|cape[FLBR]|fold\d|knee[LR]|hem\d+[ab])$/, push: 0.066, girth: 0.14, reach: 0.3, speed: 1.1, hz: 1.1, damp: 0.3, over: true },
   own: [
     { at: /^stone$/, over: 1.15, does: [ // what it sits on is jarred: it goes toward the blow and not from it, as one does whose seat is struck from under him, and the jar runs up to the point of the mitre
       { bones: LOW, turn: [6, 0, 0], along: true, to: 0.5, hold: 0.45, late: 0.015 },
@@ -43,12 +43,12 @@ const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about s
       ...LIFTS(20, { to: 0.45, hold: 0.25 }, 0.012),
     ] },
     { at: /^cloth$/, over: 1.1, does: [ // it goes in at the place, and what is above that sinks straight down with it; on the other side something comes up under the cloth
-      { bones: SEAT, turn: [0, 7, 0], move: [0, -0.05, 0], to: 0.8, hold: 0.6 },
+      { bones: SEAT, turn: [0, 7, 0], move: [0, -0.024, 0], to: 0.8, hold: 0.6 },
       ...LIFTS(9, { from: 0.03, to: 0.7, hold: 0.45 }),
       { bones: LOW, turn: [-10, 0, 0], along: true, to: 0.75, hold: 0.62 },
       { bones: HIGH, turn: [10, 0, 0], along: true, to: 0.85, hold: 0.55 },
       { bones: /^spine[23]$/, turn: [0, 0, 0], size: [-0.16, 0, -0.16], to: 0.7, hold: 0.62 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.08, hold: 0.4 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.5, 0.4, 0.5], side: 'far', from: 0.08, hold: 0.4 },
       { bones: ROD, turn: [17, 0, 0], along: true, side: 'own', to: 0.78, hold: 0.58 }, // (the sceptre stays upright: borne back, it would be about to fall)
     ] },
     { at: /^hood$/, over: 1.25, does: [ // there is no head in it: it shuts over the blade like a sack, and the mitre comes down ahead; then it is filled again
@@ -100,11 +100,12 @@ const SLEPT: NonNullable<Motion['hurt']> = {
       ...LIFTS(13, { to: 0.5, hold: 0.1 }, 0.012),
     ] },
     { at: /^cloth$/, over: 1.2, does: [ // it is driven in, and for a while sits lower than it did
-      { bones: SEAT, turn: [0, -6, 0], move: [0, -0.035, 0], hold: 0.6 },
+      { bones: SEAT, turn: [0, -6, 0], move: [0, -0.014, 0], hold: 0.6 },
+      { bones: HOOD, turn: [-20, 0, 0], hold: 0.6 }, // (the lap comes up under the mitre, and bears it)
       { bones: LOW, turn: [-9, 0, 0], along: true, to: 0.6, hold: 0.55 },
       { bones: HIGH, turn: [3, 0, 0], from: 0.1, hold: 0.45 },
       { bones: ROD, turn: [18, 0, 0], along: true, side: 'own', to: 0.65, hold: 0.55 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.08, hold: 0.4 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.5, 0.4, 0.5], side: 'far', from: 0.08, hold: 0.4 },
     ] },
     { at: /^(hood|nimbus)$/, over: 1.5, does: [ // it hangs, and swings as what hangs does
       { bones: NECK, turn: [-9, 0, 0], along: true, to: 0.5, hold: 0.5 },
@@ -116,7 +117,8 @@ const SLEPT: NonNullable<Motion['hurt']> = {
       { bones: MITRE, turn: [-11, 0, 0], along: true, beats: 2, hold: 0.4, late: 0.03 },
     ] },
     { at: /^fold$/, over: 1.4, does: [
-      { bones: FOLD, turn: [0, 0, 20], side: 'own', hold: 0.6 },
+      { bones: FOLD, turn: [0, 0, 18], side: 'own', hold: 0.6 },
+      { bones: ROD, turn: [0, 0, -9], side: 'own', from: 0.05, hold: 0.5 },
       { bones: SPINE, turn: [0, 0, 2.4], side: 'own', from: 0.08, hold: 0.45, late: 0.02, to: 0.88 },
     ] },
     HURT.own!.find(({ at }) => at!.test('sceptre'))!,
@@ -222,8 +224,8 @@ export const MOTION: Motion = {
       ...NODS(20, { from: 0.12, hold: 0.3 }),
     ] },
     { every: [4, 8], over: 3, until: 1, does: [ // what it sits with is moved under the cloth, where no knee would be
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], to: 0.6, hold: 0.35 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.4, hold: 0.35 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.7, 0.6, 0.7], to: 0.6, hold: 0.35 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.7, 0.6, 0.7], side: 'far', from: 0.4, hold: 0.35 },
       { bones: SEAT, turn: [0, 0, 0], move: [0.028, 0, 0], beats: 1 },
       { bones: LOW, turn: [0, 0, -4], beats: 1, late: 0.03 },
       { bones: HIGH, turn: [0, 0, 5], beats: 1, late: 0.03, from: 0.05 },
