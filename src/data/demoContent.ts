@@ -74,7 +74,7 @@ export const KEEP = {
     'ph_compressor', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
     'sw_rubble', 'tp_rubble_1', 'tp_rubble_2', // (2026-12-08: the tomb's own fallen stone, where the Voice is met)
     // Kenney's
-    'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
+    'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'cart', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
     'lantern', 'signpost', 'tent', 'urn', 'wall_ruin',
     // the gates'
     'gate_boulder', 'gate_timber_l', 'gate_timber_r',
