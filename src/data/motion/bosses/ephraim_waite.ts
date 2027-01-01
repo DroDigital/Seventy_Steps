@@ -98,7 +98,7 @@ const hurtOf = (late: boolean): MotionHurt => ({
         { bones: HEAD, turn: [0, 4, 13], from: 0.04, to: 0.8, hold: 0.62 },
         { bones: HEAD, turn: [-4, 0, -6], from: 0.66, to: 1, hold: 0.2 },
         { bones: JAW, turn: [13, 0, 0], to: 0.4, hold: 0.3 },
-        ...(late ? reach('L', [[-55, -9, -8], [-25, -57, -47], [-17, -22, -9]], { from: 0.1, to: 0.85, hold: 0.45 }) : []), // (at the last it is her own hand that goes to it)
+        ...(late ? reach('L', [[-55, -9, -8], [-25, -57, -47], [-17, -22, -9]], { from: 0.24, to: 0.94, hold: 0.45 }) : []), // (at the last it is her own hand that goes to it)
       ],
     },
     { // the jaw hangs; and is shut
@@ -117,7 +117,7 @@ const hurtOf = (late: boolean): MotionHurt => ({
         { bones: JAW, turn: [14, 0, 0], from: 0.02, to: 0.5, hold: 0.45 },
         ...(late
           ? [
-            ...reach('R', [[-8, 25, 12], [4, 31, 50], [3, 33, -2]], { from: 0.08, to: 0.95, hold: 0.5 }),
+            ...reach('R', [[2, 24, 12], [14, 30, 40], [3, 33, -2]], { from: 0.08, to: 0.95, hold: 0.5 }), // (low, or struck from behind she would seem to wave)
             { bones: TRUNK, turn: [4, 0, 0], beats: 2, from: 0.44, to: 0.96 } as const,
             { bones: HEAD, turn: [7, 0, 0], beats: 2, from: 0.47, to: 1 } as const,
           ]
@@ -217,6 +217,7 @@ const hurtOf = (late: boolean): MotionHurt => ({
         { bones: HIPS, turn: [0, 0, 5], move: [-0.05, -0.02, 0], to: 0.9, hold: 0.42 },
         { bones: TRUNK, turn: [1, 0, 8], from: 0.03, to: 0.9, hold: 0.42 },
         { bones: /^arm[LR]$/, turn: [0, 0, -40], side: 'far', from: 0.06, to: 0.88, hold: 0.4 },
+        { bones: ARMR, turn: [0, 0, -36], side: 'struck', from: 0.04, to: 0.9, hold: 0.45 }, // (and not both of them)
         { bones: HEAD, turn: [3, 4, -10], from: 0.08, to: 0.94, hold: 0.4 },
       ],
     },
@@ -370,7 +371,7 @@ export const MOTION: Motion = {
         ],
       },
       { from: 8, to: 260, does: [his(-1, { hold: 0.9 })] },
-      { from: 48, to: 190, does: [{ bones: HEAD, turn: [5, 0, 7], side: 'own', hold: 0.6 }, { bones: TRUNK, turn: [2, 0, 2], side: 'own', from: 0.03, hold: 0.6 }] },
+      { from: 48, to: 190, does: [{ bones: HEAD, turn: [5, 0, 7], side: 'own', hold: 0.6 }] },
     ],
     ephraim_stare: [
       { // what the eyes take hold of, the hand closes on, low down at her side

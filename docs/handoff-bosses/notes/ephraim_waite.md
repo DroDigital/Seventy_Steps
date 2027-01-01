@@ -11,3 +11,5 @@
 - Round 4-5: an arm with rig swing < .5 is not "free" for wounds: left .12, right .5, so only the right goes to wounds (good: phase 0). Phase 1 guard .2, own strokes. Left now: armL phase 0 less fall, run@1 right hand lower, speak louder; then player view, tests, finals, report.
 - Round 7: armL phase 0 now: his right takes hold of it in front of the coat (before: left hung behind the coat and right grasped air). hips:back no hand in the air. run@1 right hand lower. Tests: 16 passed (tests.txt). Next: round 8 = turn:own, knocks, @1 blows, stand:20; then finals, report.
 - Round 8-9: dog gesture could not be seen; now held level before her at the waist (its own pose per phase). Next: tests, finals, numbers, report.
+- finals filmed & looked at once; still mending: chest@1 from behind (hand up like a greeting), shinR (right arm at head height), head:back@1. Then refilm final_wounds*, tests, report.
+- Numbers: death had f2R 2.9% under the floor at 79 (mine: trunk stroke 48-190), back@1 slid .34 (was .27): mending both, then refilm final_acts/life, tests, report.
