@@ -58,3 +58,5 @@
 - Looked at c_cthulhu_foot_c, c_colossus_paw_c, c_shub_ropes_c, c_ghatanothoa_roots_c (.png, before above, after below): fine, small gain (he stands beside the claw, paw, root, not in it).
 - 20:20 committed the trail/slips/edgeOf change + BOSS_SOLID rule 3. Next: wait full_after2, v8 (all.sh), health factors, tests.
 - 20:22 committed strikeAt speed-up (bit-identical) and chain test. t_a.log: first test batch (timeouts at 30 s under load: rerun with --testTimeout 400000)
+- 20:38 full_after2 done; t_b tests done
+- 20:45 full_after2 compared: out of band only father_dagon 75, cthulhu 42, yog 83 (masher standing), and the whole of 'middle' & 'last' rings for them. dbg/rings.ts shows rings. trials.sh running: try1 (yog 1.3, dagon+hydra 1.2, cthulhu 1.1, 24 fights) > try1_out.json, medusa 36 before/after (med_*.json), three_before.json. v8 solid measure running too (v8.log/v8.jsonl).

@@ -27,3 +27,4 @@
 - DONE far signs (wilbur shin, keziah thigh, zkauba leg; far1-3.png, far2b.png), BOSS_MOTION.md. NEXT: marks in repair.md; full tests; films of ten; n4 compare (slow at colour since 20:05)
 - DONE rhan gill strip over the cheek (own for forelimbs, head 24>11, film v.png > rh1.png). Seen and struck off: ghatanothoa blink (a wince, v.png), beach wounds 22-40 px, hastur@2 dodge/death snap 12/11, stir2/shinR/jawBfR (u.png). full tests running: rest/t1.a/b.txt
 - full tests t1: 6 fail of 2502: bokrug belly x2 (belly.room mends), jenkin feet (no roomOf for who bounds), martins footR.0 struck as it goes (.026 > .022; since the first commit, chance of phase; strain .006 passes), shoggoth core eye .054>.05, ghatanothoa strewn skirtR6_4 .039>.03: bisecting
+- marks written in repair.md (20:38). t2 full run started 20:36 at the commit after d9e0e1573
