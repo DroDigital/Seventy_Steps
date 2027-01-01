@@ -23,6 +23,9 @@ import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
 import { surface } from '../../src/world/terrain';
 import { createWonders } from '../../src/render/wonders';
+import { propJob } from '../../src/render/propMeshes';
+import { chunkContent } from '../../src/world/chunks';
+import { chunksWithin } from '../../src/render/wonders/beds';
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
@@ -59,6 +62,8 @@ export interface SkyShot {
   bare: boolean;
   /** One of the realm's wonders is in the picture (`shootWonder`). */
   wonder?: boolean;
+  /** ...and what stands about it on the land: the trees, the stones, the houses. */
+  props?: boolean;
   /** Uniforms of the sky set by hand. */
   set?: Record<string, number>;
 }
@@ -91,6 +96,26 @@ function stand(s: SkyShot): THREE.Vector3 {
   teleport(g, { ...p, yaw: 0 });
   g.overworld!.region = s.region;
   return new THREE.Vector3(p.x, y, p.z);
+}
+
+const things = new THREE.Group();
+scene.add(things);
+let thingsAt = '';
+/** Stands the land's own things about (x, z), as the game does. */
+function standThings(s: SkyShot, x: number, z: number): void {
+  const key = s.props ? `${s.region},${Math.round(x / 8)},${Math.round(z / 8)}` : '';
+  if (key === thingsAt) return;
+  thingsAt = key;
+  for (const m of things.children as THREE.Mesh[]) m.geometry.dispose();
+  things.clear();
+  if (!key) return;
+  for (const [cx, cz] of chunksWithin(x, z, 46)) {
+    const near = chunkContent(cx, cz).props.filter((p) => Math.hypot(p.x - x, p.z - z) < 64);
+    const job = propJob(near, getRegion(s.region)!, (meshes) => {
+      for (const m of meshes) if (!(m.material as THREE.Material).name.includes('cast')) things.add(m);
+    });
+    while (!job.next().done);
+  }
 }
 
 function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
@@ -183,6 +208,7 @@ function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms
     ground.position.set(it.x, g.world!.ground(it.x, it.z), it.z);
     scene.add(ground);
   }
+  standThings(s, me.x, me.z);
   run(w.run);
   const out: { png: string; mean: number; ms: number }[] = [];
   for (let f = 0; f < w.frames; f++) {
