@@ -5,6 +5,8 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
+import { FALSE_CITY, SKYLINES } from '../../../src/data/skylines.ts';
+import { ANY_SIGHTS, REALM_SIGHTS, SIGHT_BODY, type SightId } from '../../../src/data/seaSights.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 
 type Kind = keyof typeof KEEP;
@@ -29,6 +31,16 @@ export const hasPlaceSound = (who: string): boolean => {
   const place = who.split('/')[0]!;
   return place === 'shared' || kept('dungeons')(place) || kept('bosses')(place);
 };
+
+/** What is seen on the seas of the demo's realms, now and then (src/data/seaSights.ts). */
+export const SIGHTS_KEPT: ReadonlySet<string> = new Set(KEEP.regions.flatMap((r) => Object.keys(REALM_SIGHTS[r] ?? ANY_SIGHTS)));
+
+/** The bodies at the horizon and upon the sea (public/far/<id>.s7f) that the demo's realms show, and the city a failing mind sees. */
+export const FAR_KEPT: ReadonlySet<string> = new Set([
+  FALSE_CITY.id,
+  ...KEEP.regions.flatMap((r) => (SKYLINES[r]?.bodies ?? []).map((b) => b.id)),
+  ...[...SIGHTS_KEPT].flatMap((s) => SIGHT_BODY[s as SightId] ?? []),
+]);
 
 /** Every realm of the full game, by id (data/regions.ts; `tests/demoContent.test.ts` holds this list to the file). */
 export const ALL_REALMS: readonly string[] = [
