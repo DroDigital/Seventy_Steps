@@ -32,9 +32,10 @@ def tread():
 
 def wither():
     """What grass there was, dead and grey, and nothing under it but the dust."""
-    earth = tone(scan('Ground036', 4), (0.27, 0.28, 0.285), sat=0.25, sd=0.07)
-    straw = tone(scan('burned_ground_01', 2), (0.345, 0.34, 0.31), sat=0.3, sd=0.13)
-    ash_ = tone(scan('withered_grass', 2), (0.36, 0.375, 0.385), sat=0.15, sd=0.06)
+    # (bluer than it is, as the ash is below and for the same reason: "grey" is the tale's one word for this land, and a grey ground comes out gold)
+    earth = tone(scan('Ground036', 4), (0.245, 0.28, 0.325), sat=0.2, sd=0.07)
+    straw = tone(scan('burned_ground_01', 2), (0.325, 0.345, 0.355), sat=0.25, sd=0.13)
+    ash_ = tone(scan('withered_grass', 2), (0.325, 0.375, 0.435), sat=0.12, sd=0.06)
     g = over(earth, straw, noise(11, 0.9, 0.8) < 0.5, 0.3, lift=0.1)
     g = over(g, ash_, noise(12, 1.1, 0.7) < 0.28, 0.5)
     return done(g, 0.31, sharp=0.7)

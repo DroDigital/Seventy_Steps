@@ -1260,8 +1260,8 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
       float age = past < 0.0 ? -past / (1.1 + 1.3 * breath) : 0.3 + 0.5 * since / 2.4 + 0.12 * past;
       float web = smoothstep(0.15 + 0.6 * age, 0.4 + 0.68 * age, lace) * (1.0 - smoothstep(0.55, 1.1, age));
       float stranded = past < 0.0 ? 1.0 : (1.0 - smoothstep(0.36, 0.46, h)) * smoothstep(0.0, 0.35, since) * 0.75;
-      float brim = (1.0 - smoothstep(0.02, 0.05 + 0.07 * breath + width, abs(past + 0.04))) * smoothstep(0.02, 0.3, lace + 0.3 * breath);
-      float foam = max(0.9 * brim, 0.85 * web * stranded) * smoothstep(0.22, 0.5, breath + 0.15 * brim);
+      float brim = (1.0 - smoothstep(0.01, 0.02 + 0.12 * breath * breath + width, abs(past + 0.03))) * smoothstep(0.12, 0.5, lace + 0.5 * breath); // (thin and broken where the water came up gently)
+      float foam = max(0.9 * brim, 0.85 * web * stranded) * smoothstep(0.25, 0.55, breath + 0.12 * brim);
       col = mix(col, min(lit, vec3(0.85)) * vec3(0.72, 0.78, 0.76), clamp(foam, 0.0, 0.78));
     }
   }
