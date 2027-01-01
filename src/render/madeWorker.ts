@@ -4,7 +4,7 @@
  * the far silhouettes; the openings of the gates between the realms.
  */
 import type { GateFrame } from '../data/gateFrames';
-import type { ShotForm } from '../data/shotForms';
+import { SHOT_FORMS, type ShotForm } from '../data/shotForms';
 import { farNumbers, type FarNumbers } from './farShapes';
 import { everyOpening, type OutlineField } from './portalOutline';
 import { packHeight } from './relief';
@@ -12,7 +12,7 @@ import { reliefSet } from './reliefMaps';
 import { numbersIn, sculptedOf, type Sculpted } from './sculpted';
 import { SHAPES } from './shotShapes';
 import { generateFoliage, type Level } from './textureFoliage';
-import { generateTexture, type TextureKind } from './textures';
+import { generateTexture, TEXTURE_KINDS, type TextureKind } from './textures';
 import { wavesTile } from './waterWaves';
 
 export type Task =
@@ -32,22 +32,35 @@ export type Made =
   | { far: FarNumbers[] } | { openings: (readonly [GateFrame, OutlineField])[] }
   | null;
 
-const port = self as unknown as { onmessage: ((e: MessageEvent<readonly Task[]>) => void) | null; postMessage(m: Made, transfer?: Transferable[]): void };
+const port = self as unknown as { onmessage: ((e: MessageEvent<unknown>) => void) | null; postMessage(m: Made, transfer?: Transferable[]): void };
 
-function make(task: Task): Made {
-  if ('leaves' in task) return { leaves: generateFoliage() };
-  if ('waves' in task) return { waves: wavesTile() };
+function validSeeds(value: unknown): value is number[] {
+  if (!Array.isArray(value)) return false;
+  for (const seed of value) if (!Number.isFinite(seed)) return false;
+  return true;
+}
+
+// Only names from the game's lists may select a builder, including the ones used for surface colour and relief.
+function make(task: unknown): Made {
+  if (!task || typeof task !== 'object') return null;
+  if ('leaves' in task && task.leaves === true) return { leaves: generateFoliage() };
+  if ('waves' in task && task.waves === true) return { waves: wavesTile() };
   if ('surface' in task) {
-    const kind = task.surface;
+    const kind = TEXTURE_KINDS.find((name) => name === task.surface);
+    if (!kind || !('seeds' in task) || !validSeeds(task.seeds)) return null;
     return { surface: kind, painted: task.seeds.map((seed) => {
       const pixels = generateTexture(kind, seed);
       packHeight(pixels, kind, seed);
       return { seed, pixels, form: reliefSet(kind, seed, pixels)?.data ?? null };
     }) };
   }
-  if ('body' in task) return { body: task.body, ...sculptedOf(SHAPES[task.body]()) };
-  if ('far' in task) return { far: farNumbers() };
-  return { openings: everyOpening() };
+  if ('body' in task) {
+    const body = SHOT_FORMS.find((name) => name === task.body);
+    return body ? { body, ...sculptedOf(SHAPES[body]()) } : null;
+  }
+  if ('far' in task && task.far === true) return { far: farNumbers() };
+  if ('openings' in task && task.openings === true) return { openings: everyOpening() };
+  return null;
 }
 
 /** The numbers themselves, which are handed over and not copied. */
@@ -62,9 +75,10 @@ function numbersOf(made: NonNullable<Made>): Transferable[] {
 }
 
 port.onmessage = ({ data }) => {
+  if (!Array.isArray(data)) return;
   for (const task of data) {
-    const made = make(task)!;
-    port.postMessage(made, numbersOf(made));
+    const made = make(task);
+    if (made) port.postMessage(made, numbersOf(made));
   }
   port.postMessage(null);
 };

@@ -31,10 +31,29 @@ const tightens = (much: number, when: When = {}): MotionStroke[] => [...hair(13 
 /** Her hips go so far, and her feet stay. */
 const goes = (aside: number, up: number, ahead: number, more: Partial<MotionStroke> = {}): MotionStroke => ({ bones: HIPS, turn: [0, 0, 0], move: [aside, up, ahead], ...more });
 
+/**
+ * The same in an act of all her body, where nothing holds her feet but what is said of her legs: they stand under it, her weight on the one,
+ * and the knee on the side that is let down gives. `aside` and `list` of one sign: thrown out to her left.
+ */
+const poised = (aside: number, yaw: number, list: number, when: When = {}): MotionStroke[] => {
+  const lean = 122 * aside; // (degrees of a leg, for so much of her height)
+  const gives = 1.9 * Math.abs(list);
+  const [thigh, shin, foot] = list > 0 ? [/^thighR$/, /^shinR$/, /^footR$/] : [/^thighL$/, /^shinL$/, /^footL$/];
+  return [
+    { bones: HIPS, turn: [0, yaw, list], move: [aside, -0.0009 * Math.abs(list), 0], side: 'own', ...when },
+    { bones: /^thigh[LR]$/, turn: [0, -yaw, -list - lean], side: 'own', ...when },
+    { bones: /^foot[LR]$/, turn: [0, 0, lean], side: 'own', ...when },
+    { bones: thigh, turn: [-gives, 0, 0], side: 'own', ...when },
+    { bones: shin, turn: [2 * gives, 0, 0], side: 'own', ...when },
+    { bones: foot, turn: [-gives, 0, 0], side: 'own', ...when },
+  ];
+};
+
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.8, 0.8]),
   skin: [{ of: /^(shin|foot|toe)L$/, not: /^(shin|foot|toe)R$/, apart: true }], // (its maker hung the inner side of each foot in part on the other)
+  bends: [{ bones: /^(braid[LR]|tress\d)[2-8]$/, most: 14 }], // ("ropy, sinuous": left behind at every joint for itself, each of them stood in corners, like a hexagon of wire)
   steps: { turn: { hips: 0.6, chest: 0.2, feet: 0.66 }, stride: [0.72, 1.36], quick: 1.1 },
   carriage: { hips: 12, chest: 7.5, list: 7.5, sway: 0.02, bob: 0.006, arms: 15, elbow: 12 },
   breath: { every: 5.2, chest: 2.4, shoulders: 2.4, belly: 0.5, winded: 0.9 },
@@ -91,12 +110,12 @@ export const MOTION: Motion = {
     arrive: [
       { from: 6, to: 126, does: [
         { bones: TRUNK, turn: [-3, 5, -4], side: 'own', hold: 0.45 },
-        goes(0.024, 0, 0, { side: 'own', hold: 0.45 }),
+        ...poised(0.024, 0, 3, { hold: 0.45 }),
         { bones: HEAD, turn: [-3, 0, 8], side: 'own', from: 0.08, hold: 0.45 },
         { bones: HAND_R, turn: [16, 0, 0], side: 'own', from: 0.25, to: 0.95, beats: 2 },
       ] },
       { from: 118, to: 262, does: [
-        { bones: HIPS, turn: [0, -9, 8], move: [0.034, -0.006, 0.02], side: 'own', hold: 0.5 },
+        ...poised(0.034, -5, 8, { hold: 0.5 }),
         { bones: TRUNK, turn: [2, 6, -6], side: 'own', from: 0.04, hold: 0.5 },
         { bones: HEAD, turn: [5, 0, 9], side: 'own', from: 0.1, hold: 0.5 },
         { bones: ARM_L, turn: [-34, 0, 6], side: 'own', from: 0.12, hold: 0.45 },
@@ -104,7 +123,7 @@ export const MOTION: Motion = {
         { bones: HAND_L, turn: [-14, 0, 0], side: 'own', from: 0.3, to: 0.92, beats: 2 },
       ] },
       { from: 246, to: 384, does: [
-        { bones: HIPS, turn: [0, 8, -8], move: [-0.034, -0.004, 0], side: 'own', hold: 0.45 },
+        ...poised(-0.034, 5, -8, { hold: 0.45 }),
         { bones: TRUNK, turn: [-3, -5, 6], side: 'own', from: 0.04, hold: 0.45 },
         { bones: HEAD, turn: [6, 0, -7], side: 'own', from: 0.08, hold: 0.45 },
         { bones: ARM_R, turn: [-30, 0, 4], side: 'own', from: 0.1, hold: 0.45 },
@@ -253,11 +272,13 @@ export const MOTION: Motion = {
         goes(0, 0, -0.03, { to: 0.65, hold: 0.4 }),
         { bones: TRUNK, turn: [6, 0, 0], from: 0.5, hold: 0.3 },
       ] },
-      { at: /^chest$/, over: 1.3, does: [ // drawn up like a bow, her elbows back, a long breath through it
-        { bones: TRUNK, turn: [-11, 0, 0], hold: 0.4 },
-        { bones: HEAD, turn: [-10, 5, 0], from: 0.06, hold: 0.35 },
-        { bones: COLLAR, turn: [0, 13, 9], side: 'pair', hold: 0.35 },
-        { bones: ARM, turn: [22, 0, 18], side: 'far', hold: 0.35 },
+      { at: /^chest$/, over: 1.2, does: [ // drawn up like a bow, one hand to it and the other thrown out behind her, a long breath through it, her throat bare
+        { bones: TRUNK, turn: [-11, -7, 6], side: 'own', hold: 0.5 },
+        { bones: HEAD, turn: [-11, 6, 9], side: 'own', from: 0.05, hold: 0.45 },
+        { bones: COLLAR, turn: [0, 11, 11], side: 'pair', hold: 0.45 },
+        { bones: ARM_L, turn: [30, 0, 28], side: 'own', from: 0.02, hold: 0.4 },
+        { bones: FORE_L, turn: [-14, 0, 12], side: 'own', from: 0.08, hold: 0.4 },
+        { bones: HAND_L, turn: [-26, 0, 0], side: 'own', from: 0.13, hold: 0.4 },
         goes(0, 0.006, 0.02, { hold: 0.35 }),
       ] },
       { at: /^hips$/, over: 1.45, does: [ // doubled over it at last, and all her hair comes down over her shoulders after her head
@@ -268,22 +289,25 @@ export const MOTION: Motion = {
         ...hair(-12, 14, { to: 0.8, hold: 0.4 }),
       ] },
       { at: /^arm[LR]$/, over: 1.3, does: [ // she is turned by it, and goes with it, as in the dance: that shoulder back, the other hip out
-        { bones: HIPS, turn: [0, 13, 5], move: [-0.03, -0.012, -0.015], hold: 0.35 },
-        { bones: TRUNK, turn: [0, 13, -5], hold: 0.35 },
-        { bones: HEAD, turn: [0, -14, 8], from: 0.08, hold: 0.4 },
+        { bones: HIPS, turn: [0, 13, 5], move: [-0.03, -0.012, -0.015], hold: 0.5 },
+        { bones: TRUNK, turn: [0, 13, -5], hold: 0.55 },
+        { bones: HEAD, turn: [0, -14, 8], from: 0.08, hold: 0.5 },
       ] },
-      { at: /^fore[LR]$/, over: 1.4, does: [ // snatched up beside her head, the nails crooked, as a cat holds a paw it means to strike with
-        { bones: ARM, turn: [-22, 0, 52], from: 0.02, hold: 0.45 },
-        { bones: FORE, turn: [-66, 30, 0], from: 0.02, hold: 0.45 },
-        { bones: HAND, turn: [34, 0, 0], from: 0.1, hold: 0.45 },
-        { bones: TRUNK, turn: [-6, 10, -7], hold: 0.4 },
-        { bones: HEAD, turn: [0, -9, 5], from: 0.06, hold: 0.4 },
+      { at: /^fore[LR]$/, over: 1.5, does: [ // snatched away behind her, tall and turned from you; and then up beside her head with it, the nails crooked, as a cat holds a paw it means to strike with
+        { bones: HIPS, turn: [0, 5, 0], move: [-0.02, 0.008, -0.03], to: 0.8, hold: 0.5 },
+        { bones: TRUNK, turn: [-7, 13, 8], to: 0.9, hold: 0.55 },
+        { bones: HEAD, turn: [4, -17, -9], from: 0.05, hold: 0.5 },
+        { bones: ARM, turn: [-22, 0, 52], from: 0.34, hold: 0.45 },
+        { bones: FORE, turn: [-66, 30, 0], from: 0.36, hold: 0.45 },
+        { bones: HAND, turn: [34, 0, 0], from: 0.42, hold: 0.45 },
       ] },
-      { at: /^hand[LR]$/, over: 1.5, does: [ // flung from the wrist; and brought up to her mouth
-        { bones: HAND, turn: [30, 0, 0], beats: 2, to: 0.5 },
-        { bones: ARM, turn: [-30, 0, 2], from: 0.2, hold: 0.4 },
-        { bones: FORE, turn: [-96, -26, 0], from: 0.22, hold: 0.4 },
-        { bones: HEAD, turn: [12, 7, -5], from: 0.28, hold: 0.4 },
+      { at: /^hand[LR]$/, over: 1.6, does: [ // flung from the wrist; she stoops over it, and brings it up to her mouth
+        { bones: HAND, turn: [30, 0, 0], beats: 2, to: 0.4 },
+        { bones: TRUNK, turn: [8, -7, 4], to: 0.9, hold: 0.5 },
+        goes(0, -0.03, 0, { to: 0.85, hold: 0.45 }),
+        { bones: HEAD, turn: [13, 8, 9], from: 0.04, hold: 0.55 },
+        { bones: ARM, turn: [-30, 0, 2], from: 0.24, hold: 0.45 },
+        { bones: FORE, turn: [-96, -26, 0], from: 0.26, hold: 0.45 },
       ] },
       { at: /^thigh[LR]$/, over: 1.4, does: [ // she sinks over it as if she made you a curtsey, the far arm out, and her face up
         { bones: HIPS, turn: [0, 8, 0], move: [0.02, -0.085, -0.02], hold: 0.35 },
@@ -309,18 +333,20 @@ export const MOTION: Motion = {
         { bones: HAND, turn: [40, 0, 0], side: 'pair', from: 0.08, hold: 0.4 },
         ...hair(12, 0, { hold: 0.35 }),
       ] },
-      { at: /^braid[LR]$/, over: 1.6, does: [ // "that damnable hair had a life of its own": the braid rears like a rattler over her shoulder, and she puts up a hand to it
-        { bones: BRAID, turn: [0, -16, 24], from: 0, hold: 0.5 },
-        { bones: BRAID, turn: [0, -9, 0], from: 0.3, beats: 2 },
-        { bones: ARM, turn: [-34, 0, 34], from: 0.08, hold: 0.45 },
-        { bones: FORE, turn: [-78, 0, 0], from: 0.1, hold: 0.45 },
-        { bones: HEAD, turn: [0, 9, -10], from: 0.06, hold: 0.45 },
-        { bones: TRUNK, turn: [0, 6, -5], hold: 0.4 },
+      { at: /^braid[LR]$/, over: 1.7, does: [ // "that damnable hair had a life of its own": cut, the braid rears like a rattler over her shoulder and strikes at the air before you; she only puts up a hand to it
+        { bones: BRAID, turn: [0, -12, 30], from: 0.02, to: 0.6, hold: 0.5 },
+        { bones: BRAID, turn: [0, -34, -4], from: 0.42, to: 0.72, hold: 0.25 },
+        { bones: BRAID, turn: [0, -28, 8], from: 0.66, to: 0.96, hold: 0.25 },
+        { bones: HEAD, turn: [0, 11, -13], hold: 0.55 },
+        { bones: TRUNK, turn: [0, 8, -7], from: 0.03, hold: 0.5 },
+        { bones: ARM, turn: [-34, 0, 34], from: 0.08, hold: 0.5 },
+        { bones: FORE, turn: [-78, 0, 0], from: 0.1, hold: 0.5 },
       ] },
-      { at: /^tresses$/, over: 1.5, does: [ // it is nothing to her. All of it stands up on end, and she looks at you out of it
-        ...hair(16, 9, { hold: 0.4 }),
-        { bones: HEAD, turn: [9, 0, 8], from: 0.05, hold: 0.45 },
-        { bones: TRUNK, turn: [-4, 0, 0], hold: 0.4 },
+      { at: /^tresses$/, over: 1.5, does: [ // it is nothing to her. All of it starts up on end, and she looks at you out of it
+        ...hair(-9, 0, { to: 0.16, hold: 0.3 }),
+        ...hair(23, 6, { from: 0.06, hold: 0.55 }),
+        { bones: HEAD, turn: [10, 0, 9], from: 0.05, hold: 0.5 },
+        { bones: TRUNK, turn: [-5, 0, 0], hold: 0.5 },
       ] },
     ],
   },
