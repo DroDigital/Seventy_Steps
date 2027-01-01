@@ -1,17 +1,23 @@
 /**
  * A planted realm with no game about it (2027-01-01; docs/FLORA.md, "Planting a realm"): its land, its trees, stones and houses and all that is planted on it, in the game's own light, mist and moon-shadows,
- * from any place and at any hour, in a row of frames if it is to be seen moving; or its plants alone, each of its drawings side by side. Development only: driven by tools/plant_studio.mjs.
+ * from any place and at any hour, in a row of frames if it is to be seen moving; its animals where they keep among it; or its plants alone, each of its drawings side by side. Development only: driven by
+ * tools/plant_studio.mjs.
  */
 import * as THREE from 'three';
 import { drain } from '../../src/core/slicer';
+import { CRITTERS, type CritterId } from '../../src/data/fauna';
 import { PLANTINGS } from '../../src/data/plantings';
+import { REGIONS } from '../../src/data/regions';
 import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { asset } from '../../src/render/assets';
 import { createSkyPass } from '../../src/render/atm/sky';
+import { startle, type Life } from '../../src/render/critterLife';
 import { createNearField } from '../../src/render/displaceField';
+import { createFauna } from '../../src/render/fauna';
 import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
+import { loadLifeModels } from '../../src/render/models/lifeLoad';
 import { createMoonShadow } from '../../src/render/moonShadow';
 import { createNightFx } from '../../src/render/nightFx';
 import { createPipeline } from '../../src/render/pipeline';
@@ -32,13 +38,16 @@ import { turnWind } from '../../src/render/windField';
 import { teleport } from '../../src/systems/checkpoints';
 import { darkOf, NIGHT } from '../../src/systems/clock';
 import { createWorldGame } from '../../src/systems/game';
+import { nestsOf } from '../../src/world/haunts';
+import { herdsIn } from '../../src/world/herds';
 import type { Level } from '../../src/world/planting';
 import { strandAt, surface } from '../../src/world/terrain';
-import { regionAt } from '../../src/world/worldMap';
+import { chunkOf, regionAt, regionRect } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
 import { readScan } from '../../src/render/groundScans';
 
 await Promise.all((['flora', 'people', 'models'] as const).map((a) => asset(a).catch((e: unknown) => console.warn(String(e)))));
+await loadLifeModels();
 await Promise.all(SCAN_KINDS.map((kind) => readScan(kind, '/').catch((e: unknown) => console.warn(String(e)))));
 
 // (`?unplanted`: the land as it is strewn where no realm is planted, as all were before: for the picture beside)
@@ -60,6 +69,7 @@ setRelief(true);
 const near = createNearField(scene, { threaded: false, rows: () => 360 });
 pipeline.nearField(near);
 const world = createWorldScene(undefined, scene);
+const fauna = createFauna(scene, g, () => {});
 const man = buildFigure('player').root; // (he stands as he was built: for his height, and for what he hides)
 scene.add(man);
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
@@ -120,7 +130,8 @@ const picture = (): { png: string; mean: number } => {
   return { png: shot.toDataURL('image/png'), mean: sum / (data.length / 4) / 255 };
 };
 
-async function shoot(s: PlantShot): Promise<{ shots: { png: string; mean: number }[]; info: unknown }> {
+/** `each`: before each picture, once the land is made: what moves on it is moved on, and the lens goes with it. */
+async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Promise<{ shots: { png: string; mean: number }[]; info: unknown }> {
   pipeline.resize(true, s.scale);
   [WORLD.load, WORLD.keep] = [s.near, s.near + 1];
   const [x, z, turn] = s.at;
@@ -156,6 +167,7 @@ async function shoot(s: PlantShot): Promise<{ shots: { png: string; mean: number
   const lens = s.back < 12 ? [x, z, camera.position.x, camera.position.z] as const : [x, z, x, z] as const;
   for (let f = 0; f < s.frames; f++) {
     if (f) clock += s.gap / 1000;
+    each?.(f, v);
     plantUniforms.uPlantLens.value.set(...lens);
     const t = s.fight < 0 ? -1 : s.fight + (f * s.gap) / 1000;
     plantUniforms.uPlantClear.value[0]!.set(x, z, t < 0 ? 0 : Math.min(9, 0.5 + 15 * t), 0.17 + 2 * Math.exp(-4.5 * Math.max(0, t)));
@@ -164,6 +176,62 @@ async function shoot(s: PlantShot): Promise<{ shots: { png: string; mean: number
   }
   const r = pipeline.renderer.info.render;
   return { shots, info: { calls: r.calls, triangles: r.triangles, plants: world.plants.info() } };
+}
+
+export interface LifeShot {
+  region: string; critter: CritterId;
+  /** Which of the realm's: its nest or its company, by number. */
+  which: number;
+  /** Metres the investigator stands from it, and the lens (0: the lens is the game's own, behind him); degrees about it. */
+  from: number; away: number; round: number;
+  /** The picture at which it takes fright, as of somebody coming (below 0: never). */
+  fright: number;
+}
+
+/** A small life where it keeps, as the game would have it live: `s` says the light and how many pictures, `want` which and from where. */
+async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: string; mean: number }[]; info: unknown } | { error: string }> {
+  const r = regionRect(REGIONS.find((q) => q.id === want.region)!);
+  const spots: { x: number; z: number; seed: number }[] = [];
+  for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) {
+    for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) {
+      spots.push(...nestsOf(cx, cz).filter((n) => n.critter === want.critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === want.critter));
+    }
+  }
+  const spot = spots[want.which];
+  if (!spot) return { error: `${want.region} has ${spots.length} of ${want.critter}` };
+  const a = (spot.seed % 628) / 100 + want.round * D;
+  const shy = CRITTERS[want.critter] as { startle: number };
+  const was = shy.startle;
+  shy.startle = 0; // (it is looked at, and does not go until it is told to)
+  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6))
+    .sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
+  const run = (seconds: number): void => { for (let t = 0; t < seconds - 1e-6; t += 1 / 30) fauna.update(camera, (clock += 1 / 30), false); };
+  let told: unknown;
+  try {
+    const at = [spot.x + Math.sin(a) * want.from, spot.z + Math.cos(a) * want.from, a / D + 180] as const;
+    const got = await shoot({ ...s, at, gap: 0 }, (f) => {
+      if (!f) run(3);
+      for (let k = 0; !f && k < 40 && !about().length; k++) run(0.5);
+      const [l] = about();
+      if (!l) return void (told = 'none is about');
+      if (f === want.fright) {
+        shy.startle = 6;
+        startle(l, { x: at[0], y: l.y, z: at[1] }, clock);
+        shy.startle = 0;
+      }
+      if (f) run(s.gap / 1000);
+      told = { x: l.x - r.x0, z: l.z - r.z0, of: spots.length, mode: l.mode, company: about().length };
+      if (!want.away) return;
+      camera.position.set(l.x + Math.sin(a + 0.35) * want.away, l.y + want.away * 0.16 + 0.15, l.z + Math.cos(a + 0.35) * want.away);
+      camera.position.y = Math.max(camera.position.y, surface(camera.position.x, camera.position.z) + 0.35);
+      camera.lookAt(l.x, l.y + 0.2, l.z);
+      camera.updateMatrixWorld();
+      fauna.update(camera, clock, false); // (they are laid out for the lens they are seen by)
+    });
+    return { ...got, info: { ...(got.info as object), life: told } };
+  } finally {
+    shy.startle = was;
+  }
 }
 
 /** The plants of a realm by themselves, on bare ground: each of `forms` in its three drawings and its variants, `tall` metres high. */
@@ -225,4 +293,4 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   return { ...p, told: told.join('\n') };
 }
 
-Object.assign(window, { plants: { shoot, row, world, camera, pipeline, worldUniforms, plantUniforms }, plantsReady: true });
+Object.assign(window, { plants: { shoot, life, row, world, fauna, camera, pipeline, worldUniforms, plantUniforms }, plantsReady: true });
