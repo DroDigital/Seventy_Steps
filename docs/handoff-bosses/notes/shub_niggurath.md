@@ -9,3 +9,4 @@
 - Round 2/3 done: muzzle bows down (not up) in a cry, belly/womb swings cut, churns() for the young, later@1 deeper breath, silent gapes from phase 1, wounds seen from all sides and inside blows. Next: tests, last touches, final films, report.
 - FOUND LATE: the big rope snaps (turn:own 183, mouths 163, hoof_7 227) were NOT the engine: the `soft` spring on the ropes fought the ground that holds them. Spring taken out: all rope snaps now 50 or less. Milder springs (share .12/.15) still threw 170-290.
 - carriage chest/list 2.5, sway .012 (bossGround: rope0_7 bent 63 in a turn, limit 62). Left: final films, report.
+- CORRECTION: taking the ropes' spring out fails bossTrails: how they slide in a turn goes .188 -> .374 heights/s (no ground hold at all: .351). So the spring is not simply "the cause": it trades snaps for hold. Measure with film/shub_niggurath/held.sh (slides) and trail.sh (snaps).
