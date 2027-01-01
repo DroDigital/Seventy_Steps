@@ -32,5 +32,5 @@ export interface DrinkerRule {
 
 /** Each realm's: the demo has none of them. */
 export const DRINKERS: Readonly<Partial<Record<string, DrinkerRule>>> = __DEMO__ ? {} : {
-  dreamlands: { critter: 'buopoth', young: 'buopoth_young', families: 0.7, share: 0.7, apart: 40, home: [15, 36], wood: { trees: 4, within: 9 }, foe: 17, road: 4, body: 0.75, lip: [2.1, 0.12], worn: 0.12 },
+  dreamlands: { critter: 'buopoth', young: 'buopoth_young', families: 0.7, share: 0.7, apart: 40, home: [15, 36], wood: { trees: 4, within: 9 }, foe: 17, road: 4, body: 0.75, lip: [2.1, 0.17], worn: 0.12 },
 };

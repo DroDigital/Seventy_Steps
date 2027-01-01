@@ -229,7 +229,8 @@ def paint(s, who: Who):
     patch, spot = fbm(s.p / 0.42, 5), fbm(s.p / 0.13, 9)
     up, ahead = s.n[:, 1], s.n[:, 2]
     rag = 0.10 * (lock - 0.5) + 0.10 * (patch - 0.5)
-    trunk = s.on('hips', 'spine', 'chest', 'neck', 'neck2')
+    upper = s.on('arm', 'thigh') * ramp(0.90, 1.06, y + 0.3 * rag)  # (where a limb comes out of it, it is the trunk's own coat)
+    trunk = s.on('hips', 'spine', 'chest', 'neck', 'neck2') + upper
     skirt = s.on('skirt')
     rgb = mix(DOVE, FAWN, 0.75 * ramp(0.38, 0.66, patch))
     rgb = mix(rgb, DEEP, 0.55 * trunk * ramp(0.10, 0.90, up + rag))
@@ -237,7 +238,7 @@ def paint(s, who: Who):
     rgb = mix(rgb, CREAM, np.clip(skirt + trunk, 0, 1) * ramp(0.98, 0.68, y + 1.1 * rag) * 0.80)  # the ends of its wool
     rgb = mix(rgb, CREAM, 0.85 * trunk * ramp(-0.45, -0.85, up + rag))
     # the limbs: dark trousers, the pads pale with dark nails
-    limb = s.on('thigh', 'shin', 'hock', 'arm', 'fore', 'wrist', 'foot', 'paw')
+    limb = s.on('thigh', 'shin', 'hock', 'arm', 'fore', 'wrist', 'foot', 'paw') - upper
     rgb = mix(rgb, DEEP, 0.62 * limb * ramp(1.00, 0.55, y + rag) * ramp(0.10, 0.34, y + 0.4 * rag))
     rgb = mix(rgb, FAWN, 0.70 * limb * ramp(0.34, 0.14, y + 0.4 * rag))
     nail = np.maximum(s.on('paw') * ramp(0.872, 0.892, z), s.on('foot') * ramp(-0.640, -0.622, z)) * ramp(0.100, 0.082, y)
@@ -257,8 +258,8 @@ def paint(s, who: Who):
     muzzle = head * ramp(1.50, 1.36, qy + 0.4 * rag)
     rgb = mix(rgb, mix(ROSE, DEEP, 0.55 * ramp(0.4, 0.75, spot)), muzzle * 0.88)
     for m in (1.0, -1.0):
-        nos = np.linalg.norm((q - V(m * 0.088, 1.428, 2.196)) * (1.0, 0.62, 0.62), axis=1)
-        rgb = mix(rgb, (0.075, 0.052, 0.052), head * ramp(0.042, 0.024, nos))
+        nos = np.linalg.norm((q - V(m * 0.090, 1.428, 2.196)) * (1.25, 0.66, 0.66), axis=1)
+        rgb = mix(rgb, (0.075, 0.052, 0.052), head * ramp(0.042, 0.018, nos))
     rgb = mix(rgb, (0.10, 0.07, 0.066), 0.8 * head * ramp(0.0140, 0.0050, np.abs(qx)) * ramp(1.40, 1.34, qy) * ramp(2.06, 2.12, qz))  # its lip is in two halves
     # the ears: dusk outside, rose within, a pale rim
     ear = s.plate('ear')
@@ -284,7 +285,7 @@ def paint(s, who: Who):
         stripe = np.cos(TAU * (y + 0.30 * z + 0.10 * (patch - 0.5)) / 0.235)
         broken = ramp(0.34, 0.60, fbm(np.stack([along / 0.17, y / 0.5, ax / 0.5], 1), 15))
         line = ramp(0.30, 1.05, stripe + 1.1 * (fine - 0.5) + 0.7 * (lock - 0.5))  # (hair by hair, and not as if it had been drawn)
-        rgb = mix(rgb, mix(CREAM, FAWN, 0.25 * np.ones(len(x))), 0.66 * np.clip(trunk + s.on('thigh') + s.on('arm'), 0, 1) * line * broken * ramp(0.95, 1.15, y) * ramp(0.02, 0.22, ax) * ramp(1.15, 0.75, z))
+        rgb = mix(rgb, mix(CREAM, FAWN, 0.25 * np.ones(len(x))), 0.66 * trunk * line * broken * ramp(0.95, 1.15, y) * ramp(0.02, 0.22, ax) * ramp(1.15, 0.75, z))
     rgb = coat(rgb, s, np.where(ear, 0.58, hairs), deep=0.44, tips=0.26)
     rgb = mix(rgb, NAIL, nail)
     for m in (1.0, -1.0):
@@ -583,13 +584,13 @@ def _run(f, n, strides):
     a = TAU * p
     high = np.sin(a - 5.2)  # the fore part of it, up as the hind feet take the weight
     bow = np.cos(a - 0.35)  # its back: round as the hind feet come under, and stretched after
-    s.add('at', (0.030 * np.sin(a - 1.0), -0.050 + 0.052 * np.cos(2 * a - 5.0) + 0.020 * np.cos(a - 5.6), 0.0))
+    s.add('at', (0.055 * np.sin(a - 1.0), -0.065 + 0.066 * np.cos(2 * a - 5.0) + 0.034 * np.cos(a - 5.6), 0.0))
     nose = cyc(p, [(0.02, 0.30), (0.22, -1.0), (0.44, -0.10), (0.66, 1.0), (0.86, 0.75)])
     late = cyc(p - 0.10, [(0.02, 0.30), (0.22, -1.0), (0.44, -0.10), (0.66, 1.0), (0.86, 0.75)])
     later = cyc(p - 0.19, [(0.02, 0.30), (0.22, -1.0), (0.44, -0.10), (0.66, 1.0), (0.86, 0.75)])
     roll = np.sin(a - 0.6)
-    s.add('hips', (-8.0 * bow + 6.5 * nose, 2.0 * roll, 5.0 * roll)).add('spine', (8.5 * np.cos(a - 0.7), -1.5 * roll, -1.0 * roll)).add('chest', (4.0 * np.cos(a - 1.0) + 1.0 * nose, -1.5 * np.sin(a - 1.2), -6.0 * np.sin(a - 1.4)))
-    s.add('neck', (4.0 + 7.0 * late, 2.0 * np.sin(a - 1.6), 2.5 * np.sin(a - 1.6))).add('neck2', (-3.0 + 6.0 * later, 0, 0)).add('look', (4.0 * wander(u, 0.5), -10.0 + 8.0 * late, 4.0 * np.sin(a - 1.7)))
+    s.add('hips', (-10.0 * bow + 9.5 * nose, 3.0 * roll, 7.0 * roll)).add('spine', (11.0 * np.cos(a - 0.7), -2.0 * roll, -1.0 * roll)).add('chest', (5.0 * np.cos(a - 1.0) + 1.5 * nose, -2.0 * np.sin(a - 1.2), -8.5 * np.sin(a - 1.4)))
+    s.add('neck', (4.0 + 9.0 * late, 2.0 * np.sin(a - 1.6), 2.5 * np.sin(a - 1.6))).add('neck2', (-3.0 + 6.0 * later, 0, 0)).add('look', (4.0 * wander(u, 0.5), -10.0 + 8.0 * late, 4.0 * np.sin(a - 1.7)))
     for side, m in (('L', 1.0), ('R', -1.0)):
         s.add('ear' + side, (-16.0 + 15.0 * later, 0, 24.0 - 20.0 * later + 5.0 * m * np.sin(a - 2.0))).add('tip' + side, (-8.0 + 16.0 * cyc(p - 0.28, [(0.02, 0.30), (0.22, -1.0), (0.44, -0.10), (0.66, 1.0), (0.86, 0.75)]), 0, 9.0 - 14.0 * later))
         s.add('skirt' + side, (-9.0 + 9.0 * late, 0, 8.0 - 8.0 * later + 3.0 * m * np.sin(a - 1.8)))

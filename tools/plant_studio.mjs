@@ -6,6 +6,7 @@
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
+ *        (any of these for one of them alone: <region>:<critter>:<n>@away=7,does=drinks,frames=3)
  *        [--does <clip> | comes | goes | peers | kneels | drinks | rises] [--along 8]   (one that keeps a round or comes to drink: what it is at as the first is taken, and how far from the water)
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
@@ -20,7 +21,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const out = args[0];
 const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--does', '--along', '--from', '--fright', '--away', '--fov', '--round', '--near'];
-const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const all = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const flag = all;
 const num = (name, fallback) => Number(flag(name, fallback));
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
@@ -47,7 +49,11 @@ if (args.includes('--alone')) {
     console.log(shot.told);
     shots.push({ name: '', url: shot.png });
   }
-} else for (const want of wants) {
+} else for (const asked of wants) {
+  const [want, own = ''] = args.includes('--life') ? asked.split('@') : [asked];
+  const said = Object.fromEntries(own.split(',').filter(Boolean).map((kv) => kv.split('=')));
+  const flag = (name, fallback) => said[name.slice(2)] ?? all(name, fallback);
+  const num = (name, fallback) => Number(flag(name, fallback));
   const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') ? 300 : 200), near: num('--near', 2) };
   const beast = args.includes('--life');
   const [name, rest] = !beast && want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
@@ -61,7 +67,7 @@ if (args.includes('--alone')) {
   if (got.error) { console.log(got.error); continue; }
   console.log(JSON.stringify(got.info));
   got.shots.forEach((s, k) => {
-    const title = `${name || where}${got.shots.length > 1 ? `-${k}` : ''}`;
+    const title = `${name || where}${own ? ` ${own}` : ''}${got.shots.length > 1 ? `-${k}` : ''}`;
     shots.push({ name: `${title}  ${s.mean.toFixed(3)}`, url: s.png });
     if (args.includes('--each')) { mkdirSync(flag('--each'), { recursive: true }); writeFileSync(`${flag('--each')}/${title.replace(/[^\w.-]+/g, '_')}.png`, Buffer.from(s.png.split(',')[1], 'base64')); }
   });

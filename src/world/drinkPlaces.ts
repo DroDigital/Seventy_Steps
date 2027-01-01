@@ -213,9 +213,10 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
       let beside: Brink | null = null;
       if (hash2(pool.x, pool.z, 9404) < rule.families) {
         const small = LIFE_MODELS[rule.young]!.scale;
-        for (const side of hash2(pool.x, pool.z, 9405) < 0.5 ? [1, -1] : [-1, 1]) {
-          const [x, z] = [brink.x - c * side * 1.55 - s * 0.6, brink.z + s * side * 1.55 - c * 0.6];
-          const own = kneelsAt(x, z, brink.face - side * 0.12, rule, small);
+        const first = hash2(pool.x, pool.z, 9405) < 0.5 ? 1 : -1;
+        for (const [side, off, in_] of [1.6, 2, 2.5].flatMap((off) => [0.14, -0.1].flatMap((in_) => [[first, off, in_], [-first, off, in_]] as const))) {
+          const [x, z] = [brink.x + c * side * off - s * 0.6, brink.z - s * side * off - c * 0.6];
+          const own = kneelsAt(x, z, brink.face - side * in_, rule, small); // (turned a little toward her, or from her)
           if (!own || own.off > 0.3 || Math.hypot(own.x - brink.x, own.z - brink.z) < 1.45) continue;
           const by = way.slice(0, BESIDE[1] / STEP + 1).map((p, i) => ({ x: p.x + (own.x - way[0]!.x) * besideWay(i * STEP), z: p.z + (own.z - way[0]!.z) * besideWay(i * STEP) }));
           if (by.some((p, i) => !standable(p.x, p.z) || waterOver(p.x, p.z) > -0.03 || (i > 0 && !wayClear(by[i - 1]!.x, by[i - 1]!.z, p.x, p.z, 0.45)))) continue;
