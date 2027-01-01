@@ -24,7 +24,7 @@ const HIPS: Group = { form: 'hips', share: 1, tall: [1.3, 1.9], many: [3, 5], sp
 export const HUB: Planting = {
   region: 'hub',
   bands: { floor: 30, drift: 42, rise: 0.2 },
-  places: [ // (the verge first: what the plan has not looked at, on the very edge of a way, is the first's)
+  places: [
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.8, 6.8] },
       floor: [turf(0.72), leaves(0.28)],
