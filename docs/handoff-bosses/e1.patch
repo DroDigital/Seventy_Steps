@@ -158,32 +158,6 @@ index e90f011b9..5040953c1 100644
      death: [{ from: 14, to: 78, does: KICKS }],
    },
    hurt: { // no blow takes a part of him: it takes him. He is thrown his own length, over on his side with his legs going, and is on them again squealing; and where he was struck shows in how he comes up
-diff --git a/src/data/motion/bosses/charles_le_sorcier.ts b/src/data/motion/bosses/charles_le_sorcier.ts
-index 4fcb344e0..3ef798f3a 100644
---- a/src/data/motion/bosses/charles_le_sorcier.ts
-+++ b/src/data/motion/bosses/charles_le_sorcier.ts
-@@ -151,7 +151,7 @@ export const MOTION: Motion = {
-   carriage: { hips: 6, chest: 6.5, list: 4, sway: 0.016, bob: 0.013, arms: 12, elbow: 10 },
-   breath: { every: 3.7, chest: 3.2, shoulders: 4.4, winded: 1 },
-   shift: { every: [3, 6.5], over: 1.4, far: 0.027, list: 3.6, turn: 5 },
--  gaze: { chest: 0.16, yaw: 56, up: 38, down: 30, hz: 1.2 },
-+  gaze: { chest: 0.16, yaw: 56, up: 38, down: 30, hz: 1.2, throws: 1 },
-   soft: [...MAN_SOFT.filter(({ bones }) => !bones.test('ix1L')), { bones: /^(tb|ix|md|rg|pk)[123][LR]$/, hz: 4, damp: 0.36, share: 0.4, most: 14 }],
-   casts: {
-     much: 1.1,
-diff --git a/src/data/motion/bosses/colossus_pyramids.ts b/src/data/motion/bosses/colossus_pyramids.ts
-index bb9425c48..1cd7ab236 100644
---- a/src/data/motion/bosses/colossus_pyramids.ts
-+++ b/src/data/motion/bosses/colossus_pyramids.ts
-@@ -28,7 +28,7 @@ export const MOTION: Motion = {
-   carriage: { hips: 8, chest: 9, list: 8, sway: 0.03, bob: 0.024, arms: 0, elbow: 0, arch: 7 },
-   breath: { every: 2.5, chest: 4.4, shoulders: 0, belly: 2.6, winded: 1 },
-   shift: { every: [2, 4.5], over: 1.6, far: 0.028, list: 3.6, turn: 2.6 },
--  gaze: { chest: 0.12, yaw: 42, up: 14, down: 18, hz: 1.3 }, // (seen from under it: bowed further it shows a crown and hides the maw)
-+  gaze: { chest: 0.12, yaw: 42, up: 14, down: 18, hz: 1.3, throws: 1 }, // (seen from under it: bowed further it shows a crown and hides the maw)
-   swells: [{ bones: /^(spine|chest)$/, much: 0.075, every: 2.5, late: 0.08, tall: 0.5 }], // (a rib cage a man could stand up in, that is seen to fill)
-   waves: [
-     { bones: /^tail[1-3]$/, deg: 3.4, every: 3.6, late: 0.17, deeper: 1.15 },
 diff --git a/src/data/motion/bosses/cthulhu.ts b/src/data/motion/bosses/cthulhu.ts
 index fc2be07a8..af499b113 100644
 --- a/src/data/motion/bosses/cthulhu.ts
@@ -248,7 +222,7 @@ index 4d1656eb7..f2882811f 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/bosses/great_ones.ts b/src/data/motion/bosses/great_ones.ts
-index fb1799348..83aa5569b 100644
+index fb1799348..121ae95d3 100644
 --- a/src/data/motion/bosses/great_ones.ts
 +++ b/src/data/motion/bosses/great_ones.ts
 @@ -45,7 +45,7 @@ export const MOTION: Motion = {
@@ -260,8 +234,17 @@ index fb1799348..83aa5569b 100644
    waves: [{ bones: /^(spine|chest|neck)$/, deg: 1.5, every: 5.6, late: 0.16 }],
    casts: {
      much: 0.8,
+@@ -69,7 +69,7 @@ export const MOTION: Motion = {
+       ],
+     },
+   },
+-  bends: [{ bones: /^mantle[A-D]\d?$/, most: 12 }], // (it hangs from the shoulders behind it, and is no scarf to be blown through the breast)
++  bends: [{ bones: /^mantle[A-D]\d?$/, most: 12, falls: 2.6 }], // (it hangs from the shoulders behind it, and is no scarf to be blown through the breast)
+   adds: {
+     idle: [{ from: 0, to: 640, round: true, does: measure(4, 1.35) }],
+     'idle@1': [{ from: 0, to: 560, round: true, does: [ // it hangs by the left wrist: its body goes to and fro under that, its legs the last of it
 diff --git a/src/data/motion/bosses/hastur.ts b/src/data/motion/bosses/hastur.ts
-index 76f4c1255..94dc15e4c 100644
+index 76f4c1255..9dccbdfde 100644
 --- a/src/data/motion/bosses/hastur.ts
 +++ b/src/data/motion/bosses/hastur.ts
 @@ -5,7 +5,7 @@
@@ -273,7 +256,7 @@ index 76f4c1255..94dc15e4c 100644
  
  const HOOD = /^hood$/;
  
-@@ -75,23 +75,35 @@ const HURT: NonNullable<Motion['hurt']> = {
+@@ -75,6 +75,21 @@ const HURT: NonNullable<Motion['hurt']> = {
    ],
  };
  
@@ -295,10 +278,9 @@ index 76f4c1255..94dc15e4c 100644
  export const MOTION: Motion = {
    ...HANGING,
    rig: { hips: 'chest', trunk: [], head: 'hood', arms: arms(null, 'arm*', 'fore*', 'palm*', [0.4, 0.4]) },
-   lean: { start: 0.5, pace: 6.5, most: 12 },
+@@ -82,16 +97,13 @@ export const MOTION: Motion = {
    hover: { far: 0.007, up: 0.011, every: 5 },
--  gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
-+  gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95, throws: 1 }, // (bowed further, the cowl shuts over the dark that looks out of it)
+   gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
    trails: { bones: /^(c\d\d3|s\d\d[4-7])$/ }, // (the train it draws over the ground)
 +  lies: /^s\d\d[5-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
    waves: [
@@ -324,6 +306,21 @@ index 76f4c1255..94dc15e4c 100644
    holds: [{ thing: 'sign', by: ['palmL', 'palmR'], near: 0.08 }], // the Sign, worn at the breast, held out on a palm, and at the last carried on it
    habits: [ // The cowl comes round by itself; an empty sleeve is lifted as by a wind; the wind goes round under the train, and one rag after another is lifted.
      { every: [3, 6.5], over: 2.4, does: [{ bones: /^hood$/, turn: [2, 18, 7], hold: 0.5 }] },
+diff --git a/src/data/motion/bosses/high_priest.ts b/src/data/motion/bosses/high_priest.ts
+index de4ec1ff4..15c18a7f8 100644
+--- a/src/data/motion/bosses/high_priest.ts
++++ b/src/data/motion/bosses/high_priest.ts
+@@ -73,8 +73,8 @@ export const MOTION: Motion = {
+     { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.3, most: 9 },
+   ],
+   bends: [ // (a mask is there to hide what is under it: as light as it was it blew up over his crown at every step, every note and every wound, and there was a hole where his face is)
+-    { bones: /^maskF1$/, most: 7 },
+-    { bones: /^maskF[2-4]$/, most: 9 },
++    { bones: /^maskF1$/, most: 7, falls: 2.6 },
++    { bones: /^maskF[2-4]$/, most: 9, falls: 2.6 },
+     { bones: /^maskB[1-3]$/, most: 4 },
+     { bones: /^capeB[12]$/, most: 9 },
+   ],
 diff --git a/src/data/motion/bosses/high_priest_eldritch.ts b/src/data/motion/bosses/high_priest_eldritch.ts
 index 64ab04f5f..5a360b1b0 100644
 --- a/src/data/motion/bosses/high_priest_eldritch.ts
@@ -384,6 +381,18 @@ index bd6cb0bb8..8dda9e8a1 100644
    steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
    breath: { every: 3.4, chest: 2.8, shoulders: 0, belly: 0.8, winded: 1 },
+diff --git a/src/data/motion/bosses/mother_hydra.ts b/src/data/motion/bosses/mother_hydra.ts
+index 5a1cb3aa4..add9491fb 100644
+--- a/src/data/motion/bosses/mother_hydra.ts
++++ b/src/data/motion/bosses/mother_hydra.ts
+@@ -17,6 +17,7 @@ export const MOTION: Motion = {
+   waves: [{ bones: /^tl\d_[2-4]$/, deg: 4, every: 2.8, late: 0.18 }],
+   swells: [{ bones: /^under$/, much: 0.05, every: 4, late: 0 }],
+   lies: /^mw\d_\d$/, // (when she falls)
++  gaze: { chest: 0.16, yaw: 46, up: 22, down: 48, hz: 1.5, throws: 1 }, // (what she calls up she calls with her head back)
+   bends: [{ bones: /^flap\d$/, most: 14 }, { bones: /^mw\d_\d$/, most: 6 }, { bones: /^crest$/, most: 7 }], // (her fins are stiff with their spines: they lift as she drops, and are never blown up over her breast like a parasol; and the necks go where they mean to, or they whip about over her as if in a gale)
+   soft: [
+     { bones: /^head$/, hz: 2.2, damp: 0.52, share: 0.24, most: 8 },
 diff --git a/src/data/motion/bosses/nug.ts b/src/data/motion/bosses/nug.ts
 index 5fad1c936..4457c93ef 100644
 --- a/src/data/motion/bosses/nug.ts
@@ -437,18 +446,9 @@ index d17110fbc..787f8b30d 100644
        { from: 146, to: 173, does: [{ bones: /^core$/, turn: [0, -10, 11], side: 'own', beats: 1 }, { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 10], side: 'pair', beats: 2.5 }] },
      ],
 diff --git a/src/data/motion/bosses/simon_orne.ts b/src/data/motion/bosses/simon_orne.ts
-index 8c6816607..fe6827236 100644
+index 8c6816607..40590535d 100644
 --- a/src/data/motion/bosses/simon_orne.ts
 +++ b/src/data/motion/bosses/simon_orne.ts
-@@ -48,7 +48,7 @@ export const MOTION: Motion = {
-   carriage: { hips: 5, chest: 3.5, list: 3, sway: 0.01, bob: 0.008, arms: 8, elbow: 6 },
-   breath: { every: 4.4, chest: 2.5, shoulders: 2.8, belly: 0.4, winded: 1 },
-   shift: { every: [3, 7], over: 1.1, far: 0.027, list: 3.4, turn: 4 },
--  gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 2.2 },
-+  gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 2.2, throws: 1 },
-   casts: {
-     much: 1,
-     blows: {
 @@ -274,6 +274,7 @@ export const MOTION: Motion = {
        { bones: /^jaw$/, turn: [8, 0, 0], side: 'own', beats: 3, to: 0.75 },
      ] }],
@@ -550,7 +550,7 @@ index 3726aaf99..e75689837 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..f1a79f3ba 100644
+index 7d31a77c9..678eaebd7 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -612,7 +612,7 @@ index 7d31a77c9..f1a79f3ba 100644
    head: 0.8,
    arms: 1.15,
    ends: 1.4, // fingers, tails
-+  hangs: [2.6, 1.1] as const, // what hangs and is held near to its clip (`Motion.bends`): that much longer, and no longer than so many seconds
++  falls: 1.1, // the most seconds what hangs takes to come down where one clip becomes another (`Motion.bends`, `falls`)
    strike: 0.85, // of the time to its strike, the most a blow's beginning is blended over
    past: 10 * DEG, // how far any part goes on past the new pose by the speed it had in the old
    swells: 0.08, // and a size, of the whole of it
@@ -753,14 +753,14 @@ index 7d31a77c9..f1a79f3ba 100644
  export const HOLD = {
    dying: 0.25,
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab98773..6b5058150 100644
+index 66ab98773..e17e46743 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
 @@ -120,6 +120,7 @@ export interface MotionGaze {
    down: number;
    hz: number; // how quickly it follows
    keep?: number; // of the way its clip holds the head, what is left under it (what the clip moves it by is left it)
-+  throws?: number; // in a blow that throws its head back to howl, or to look up at what it calls down: how much of that it is left (0, without it: it is drawn to its quarry as in any other)
++  throws?: number; // in a blow or an act that throws its head back to howl, or to look up at what it calls down: how much of that it is left (0, without it: it is drawn to its quarry as in any other)
    plumb?: RegExp; // what hangs from the head by its own weight, and hangs so still as the head is bowed: a beard of feelers, a rope
  }
  
@@ -847,6 +847,17 @@ index 66ab98773..6b5058150 100644
    /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
    place?: MotionPlace;
    /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
+@@ -462,8 +488,8 @@ export interface Motion {
+   trails?: MotionTrail;
+   /** What of it is a serpent's body on the ground. */
+   serpent?: MotionSerpent;
+-  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). */
+-  bends?: readonly { bones: RegExp; most: number }[];
++  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). `falls`: so many times as long as the rest of it from one clip to the next, where it hangs in one and flies in the other: what may not be left behind by its clip would else be snatched after it. */
++  bends?: readonly { bones: RegExp; most: number; falls?: number }[];
+   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
+   skin?: readonly SkinStray[];
+   train?: SkinTrain;
 diff --git a/src/data/motion/soleTuning.ts b/src/data/motion/soleTuning.ts
 index dc1344ea4..4bad33f19 100644
 --- a/src/data/motion/soleTuning.ts
@@ -1767,14 +1778,25 @@ index c936959c6..7bb15d3f2 100644
  export function rakes(x: number, z: number, most: number, left: number, ahead: number): boolean {
    const fast = Math.hypot(x, z);
 diff --git a/src/render/models/life/gaze.ts b/src/render/models/life/gaze.ts
-index be6ddca6a..53ce28db1 100644
+index be6ddca6a..1ce9462e0 100644
 --- a/src/render/models/life/gaze.ts
 +++ b/src/render/models/life/gaze.ts
+@@ -53,8 +53,8 @@ const C: [number, number] = [0, 0];
+ const own: [number, number] = [0, 0];
+ const to: [number, number] = [0, 0];
+ 
+-/** `busy`: how far it is about a move of its own, 0 to 1. */
+-export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, dt: number, amount: number, busy: number, root: number): void {
++/** `busy`: how far it is about a move of its own, 0 to 1; `acts`: or about that or an act (a howl, a change of phase). */
++export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, dt: number, amount: number, busy: number, acts: number, root: number): void {
+   if (rig.head < 0) return;
+   look.on += ((quarry ? 1 : 0) - look.on) * near(0.35 * root, dt);
+   if (quarry) {
 @@ -87,9 +87,10 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
    turnTo(Math.sin(look.yaw) * level, Math.sin(look.up), Math.cos(look.yaw) * level, to);
    const share = much * (1 + (GAZE.busy - 1) * busy);
    const lost = 1 - (spec.keep ?? GAZE.keep) * (1 - busy);
-+  const thrown = (spec.throws ?? 0) * busy * smooth((to[0] - own[0] - GAZE.thrown[0]) / (GAZE.thrown[1] - GAZE.thrown[0])); // (a head its blow throws back to howl, or to call on what is above, is not drawn down again)
++  const thrown = (spec.throws ?? 0) * acts * smooth((to[0] - own[0] - GAZE.thrown[0]) / (GAZE.thrown[1] - GAZE.thrown[0])); // (a head its blow or its act throws back to howl, or to call on what is above, is not drawn down again)
    const { laid } = look;
    for (const c of [0, 1]) { // (where its clip flings its head about, tumbling out of the air or thrown back, its look cannot be kept against that from one picture to the next: it comes back to it as a neck can)
 -    chase(C, laid[c], laid[c + 2], (to[c] - lost * own[c]) * share, GAZE.gathers / root, dt);
@@ -2641,7 +2663,7 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..4738b7612 100644
+index 7c60fc975..e22ae8e99 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -2767,15 +2789,24 @@ index 7c60fc975..4738b7612 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
+@@ -224,7 +255,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+   const wheel: Wheel = { rate: 0, round: 0 }; // and how its turning loop goes round, where it stands
+   const strode: { clip: ModelClip | null; phase: number; rate: number } = { clip: null, phase: 0, rate: 0 }; // the loop it walks by, or walked by till now, and the turns a second that goes round
+   let [surged, surges] = [0, 0]; // the way a mass surges, off its facing, and how far that is so
+-  let [alive, held, within, still, eased, walks, runs, busy] = [1, 1, 1, 1, 1, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, and is about a move of its own
++  let [alive, held, within, still, eased, walks, runs, busy, acts] = [1, 1, 1, 1, 1, 0, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, is about a move of its own, and about any move or act
+ 
+   // how late each bone comes in a clip, frames
+   const late = new Float32Array(n);
 @@ -257,6 +288,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        set(underneath(model, a.hand), BLEND.ends);
      }
      set(softs.list.filter((s) => /tail|tress|lock/i.test(model.bones[s.bone].name)).map((s) => s.bone), BLEND.ends);
-+    for (const b of named(...(motion.bends ?? []).map(({ bones }) => bones))) over[b] = Math.min(BLEND.hangs[1], base * BLEND.hangs[0]); // (what may not be left behind by its clip is not to be snatched after it: from flying out to hanging down takes the time it takes to fall)
++    for (const { bones, falls } of motion.bends ?? []) for (const b of falls ? named(bones) : []) over[b] = Math.min(BLEND.falls, base * falls!); // (from flying out to hanging down takes the time it takes to fall)
    }
  
    /** How far a beast's hips go aside for its chest to stay where it is as they come round by `turn` and the chest by `chest`. */
-@@ -374,8 +406,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -374,10 +406,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
@@ -2785,18 +2816,29 @@ index 7c60fc975..4738b7612 100644
 +      buried.see(clipStand);
 +      fallen?.see(pose, dt);
        if (fresh) {
-         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
+-        [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
++        [alive, held, within, still, eased, walks, busy, acts] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0, now.clip || now.act ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +510,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+         calm(hurt);
+         stillSlip(slip);
+@@ -404,6 +438,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       eased += (atEase - eased) * near(atEase ? 0.3 * root : 0.12 * root, dt);
+       walks += ((now.gait ? 1 : 0) - walks) * near((now.gait || now.clip ? 0.1 : SWUNG.stops) * root, dt);
+       busy += ((now.clip ? 1 : 0) - busy) * near(0.12 * root, dt);
++      acts += ((now.clip || now.act ? 1 : 0) - acts) * near(0.12 * root, dt);
+       if (now.gait) {
+         runs += ((clipBase(now.gait.clip.name) === 'run' ? 1 : 0) - runs) * (carriage.live ? near(0.16 * root, dt) : 1);
+         [strode.clip, strode.phase, strode.rate] = [now.gait.clip, now.gait.phase, pace.back ? -rate : rate];
+@@ -476,7 +511,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
 -      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able, about, root);
-+      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, root); // (it finds them as it comes up, and not before)
++      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, acts, root); // (it finds them as it comes up, and not before)
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +523,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +524,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
@@ -2815,7 +2857,7 @@ index 7c60fc975..4738b7612 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +553,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +554,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -2824,7 +2866,7 @@ index 7c60fc975..4738b7612 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +575,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +576,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -2833,7 +2875,7 @@ index 7c60fc975..4738b7612 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,8 +588,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,8 +589,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -2845,7 +2887,7 @@ index 7c60fc975..4738b7612 100644
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
        if (creep) {
-@@ -566,11 +604,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +605,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
