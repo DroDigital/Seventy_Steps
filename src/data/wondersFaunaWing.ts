@@ -110,3 +110,60 @@ export const MAGAH = {
   /** The seven, display sRGB, in their order. None is the hue of an anomaly. */
   seven: [[0.155, 0.19, 0.56], [0.19, 0.44, 0.8], [0.2, 0.66, 0.73], [0.64, 0.74, 0.27], [0.94, 0.74, 0.24], [0.93, 0.5, 0.18], [0.85, 0.265, 0.205]] as readonly (readonly [number, number, number])[],
 } as const;
+
+/**
+ * The mourning-cloaks of the blasted heath. "The Colour Out of Space": "and the great, overgrown mourning-cloak butterflies behaved strangely in connexion with these saxifrages." They sit on the sick growth
+ * round the well, all with their heads to it, and open and shut their wings together, as if one thing breathed them; whoever comes among them sends all of them up at one stroke.
+ */
+export const CLOAKS = {
+  region: 'arkham',
+  boss: 'colour_out_of_space', // whose court the well is in
+  ring: [88, 158] as readonly [number, number], // metres from the well they sit at: where what grows is sick and not yet dust
+  every: 24, // metres to a side of the squares a company is looked for in, in `share` of which there is one
+  share: 0.8,
+  about: 5.2, // how wide it sits
+  of: [15, 26] as readonly [number, number],
+  apart: 0.17,
+  tall: 0.34, // metres: no lower plant is sat on, and that not below `up` of its height
+  up: 0.62,
+  size: 0.205, // metres from tip to tip: a hand and a half
+  spread: 0.14,
+  near: 44,
+  rises: 12,
+  // the one breath: seconds it opens, is open, shuts, is shut
+  breath: [2.3, 1.1, 1.9, 1.5] as readonly [number, number, number, number],
+  wave: 0.006, // seconds later for each metre farther from the well
+  shy: 2.7, // metres
+  spurts: 0.3, // seconds from the first of them that goes up to the last
+  air: [7, 11] as readonly [number, number], // seconds they are up
+  high: [1.7, 4.2] as readonly [number, number], // metres over what they sat on
+  wide: 2.1,
+  speed: 2.3, // m/s
+  beat: 4.6, // strokes a second, all of them in step
+} as const;
+
+/**
+ * The white ones of the Dreamlands' flowers: asleep with their wings shut, in hundreds; they go up in a cloud about whoever walks through them, and come down behind him.
+ */
+export const WHITES = {
+  region: 'dreamlands',
+  every: 21,
+  share: 0.72,
+  about: 7.5,
+  of: [36, 66] as readonly [number, number],
+  apart: 0.12,
+  heart: 0.06, // how much of a blossom's heart a point must have
+  size: 0.115,
+  spread: 0.22,
+  near: 34,
+  rises: 9,
+  shy: 1.9, // metres from one of them he may come before it goes up...
+  wakes: 1.1, // ...and within which of that one others go with it
+  air: [3.5, 7.5] as readonly [number, number],
+  about1: [0.9, 2.3] as readonly [number, number], // metres round him they go
+  high: [0.7, 2.5] as readonly [number, number], // over his feet
+  speed: 2.1,
+  beat: 8.5,
+  flits: [9, 50] as readonly [number, number], // seconds until one goes to another flower by itself
+  stirs: [5, 22] as readonly [number, number], // and until one half opens its wings in its sleep
+} as const;

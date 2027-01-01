@@ -21,6 +21,7 @@ const WHERE = {
   elmo: [-306, 130], fireflies: [-395, 765], oaks: ['dream_wood', 20, 0], seaglow: [1046, 714], foxfire: [145, 874], gardens: ['yuggoth_pitch', 20, 0],
   devils: ['mountains_camp', 20, 0], memory: ['pnakotus_camp', 20, 0], dispersed: ['knyan_serpents', 20, 0],
   pigeons: [864, 200], flight: [864, 200], church: [852, 200], magah: ['dream_hatheg', 20, 0], magahflight: ['dream_hatheg', 20, 0],
+  cloaks: [-306, 130], whites: ['dream_hatheg', 20, 0],
 };
 
 const args = process.argv.slice(2);

@@ -13,6 +13,7 @@ import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
 import { createCityMemory } from './cityMemory';
+import { createCloaks, createWhites } from './butterflies';
 import { createDispersed } from './dispersed';
 import { createElmo } from './elmo';
 import { createFlecks, type Flecks } from './flecks';
@@ -93,6 +94,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
   scene.add(flecks.mesh);
   const all: Wonder[] = [
     createElmo(flecks, lights),
+    createCloaks(scene),
     // what lives in a realm the demo has not stands in here: nobody makes it there, and so its code, its shaders and its numbers are left out of it whole (docs/DEMO_BUILD.md)
     ...(__DEMO__ ? [] : [
       ...drifting(scene, g, lights, audio, () => last),
@@ -110,6 +112,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createDispersed(scene, g, lights, flecks),
       createPigeons(scene, g),
       createMagah(scene),
+      createWhites(scene),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),
