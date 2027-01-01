@@ -40,6 +40,13 @@ const reach = (side: 'L' | 'R', [arm, fore, hand]: readonly [Turn, Turn, Turn], 
 const part = (from: number, to: number, does: readonly MotionStroke[]): MotionStroke[] =>
   does.map((stroke) => ({ ...stroke, from: from + (to - from) * (stroke.from ?? 0), to: from + (to - from) * (stroke.to ?? 1) }));
 
+/** And stays there as long as a loop goes round. */
+const keeps = (side: 'L' | 'R', [arm, fore, hand]: readonly [Turn, Turn, Turn]): MotionStroke[] => [
+  { bones: side === 'L' ? ARML : ARMR, turn: arm, side: 'own' },
+  { bones: side === 'L' ? FOREL : FORER, turn: fore, side: 'own' },
+  { bones: side === 'L' ? HANDL : HANDR, turn: hand, side: 'own' },
+];
+
 /** His own face comes up in hers ("she looked fiendishly like him at times"); less than nought: hers comes back from under it. */
 const his = (much: number, times: Times): MotionStroke => shaped({ brow: much, glare: much, mouth: much, gaunt: much }, times);
 
@@ -58,10 +65,9 @@ const EMPTY: readonly MotionStroke[] = [
   his(0.8, { from: 0.62, to: 1, hold: 0.5 }),
 ];
 
-/** "She was always stronger than I thought": her left hand has crept to her own throat, and his right takes it by the wrist and puts it down. */
+/** "She was always stronger than I thought": her left hand has let go of the coat and crept to her own throat; his right takes it by the wrist and puts it back. */
 const HER_HAND: readonly MotionStroke[] = [
-  ...reach('L', [[-12, -1, 6], [-42, -38, -47], [13, -39, 0]], { to: 1, hold: 0.62 }),
-  ...reach('L', [[-36, -14, -17], [4, -42, -21], [-16, 24, 2]], { to: 0.64, hold: 0.45 }),
+  ...reach('L', [[-37, -13, -14], [-7, -43, -19], [-9, 12, 12]], { to: 0.64, hold: 0.45 }),
   { bones: HEAD, turn: [-5, -3, -4], side: 'own', from: 0.08, to: 0.42, hold: 0.4 },
   { bones: HEAD, turn: [9, 7, 3], side: 'own', from: 0.26, to: 0.92, hold: 0.5 },
   { bones: TRUNK, turn: [1, 3, 0], side: 'own', from: 0.24, to: 0.94, hold: 0.5 },
@@ -113,30 +119,33 @@ export const MOTION: Motion = {
     },
   },
   adds: {
-    walk: [{ from: 0, to: 60, round: true, does: [ // the coat was Edward's, and is too long for her: she keeps it gathered off her knees with the left hand
-      { bones: ARML, turn: [4, -3, 0], side: 'own' },
-      { bones: FOREL, turn: [-29, -34, -47], side: 'own' },
-      { bones: HANDL, turn: [13, -20, 1], side: 'own' },
+    // The coat was Edward's, and is too big for her: as long as she is Asenath to look at, her left hand holds it shut before her. (As he stands bent in her it hangs.)
+    idle: [{ from: 0, to: 480, round: true, does: keeps('L', [[-11, -2, 3], [-31, -37, -49], [6, -27, -10]]) }],
+    'idle@1': [],
+    turn: [{ from: 0, to: 46, round: true, does: keeps('L', [[-9, -4, -2], [-28, -35, -51], [3, -27, -8]]) }],
+    'turn@1': [],
+    walk: [{ from: 0, to: 60, round: true, does: keeps('L', [[-2, 1, 0], [-29, -36, -64], [3, -25, -7]]) }],
+    'walk@1': [{ from: 0, to: 68, round: true, does: [ // he goes over onto each foot like a sack, and her arm swings from the shoulder as it likes
+      { bones: TRUNK, turn: [1, 0, -2.5], side: 'own', beats: 1 },
+      { bones: HEAD, turn: [1.5, 0, -5], side: 'own', beats: 1, from: 0.08, to: 1.08 },
     ] }],
     run: [{ from: 0, to: 42, round: true, does: [
-      { bones: ARML, turn: [4, -7, -22], side: 'own' },
-      { bones: FOREL, turn: [-27, -14, -36], side: 'own' },
-      { bones: HANDL, turn: [17, -20, 3], side: 'own' },
-      { bones: ARMR, turn: [4, 0, 15], side: 'own' },
+      ...keeps('L', [[6, -4, -20], [-28, -17, -58], [5, -27, -5]]),
+      { bones: ARMR, turn: [4, 0, 12], side: 'own' },
     ] }],
     'run@1': [{ from: 0, to: 42, round: true, does: [ // he has no use for her left: it hangs, and is dragged along; his right is held out before him and hardly swings, and bent double he goes after it
       { bones: ARML, turn: [12, 15, -23], side: 'own' },
       { bones: FOREL, turn: [30, 17, -13], side: 'own' },
       { bones: HANDL, turn: [-2, 7, -17], side: 'own' },
-      { bones: ARMR, turn: [15, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
+      { bones: ARMR, turn: [24, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
       { bones: TRUNK, turn: [3, 0, 0], side: 'own' },
       { bones: HEAD, turn: [-3, 0, 0], side: 'own' },
       { bones: TRUNK, turn: [1, 0, -3], side: 'own', beats: 1 },
       { bones: HEAD, turn: [2, 0, -5], side: 'own', beats: 1, from: 0.08, to: 1.08 },
     ] }],
-    speak: [{ from: 0, to: 48, round: true, does: [ // he talks with the one hand, before the breast that is his now; her head goes along with it a little late
+    speak: [{ from: 0, to: 48, round: true, does: [ // he talks with the one hand; her head goes along with it a little late
       { bones: ARMR, turn: [-4, 0, 0], side: 'own', beats: 1 },
-      { bones: FORER, turn: [-11, 8, 0], side: 'own', beats: 1, from: 0.05, to: 1.05 },
+      { bones: FORER, turn: [-19, 12, 0], side: 'own', beats: 1, from: 0.05, to: 1.05 },
       { bones: HANDR, turn: [12, 0, -9], side: 'own', beats: 1, from: 0.14, to: 1.14 },
       { bones: HEAD, turn: [2, 0, 5], side: 'own', beats: 1, from: 0.2, to: 1.2 },
       { bones: TRUNK, turn: [1.6, 2, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
@@ -149,6 +158,7 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [6, 0, -7], side: 'own', from: 0.03, hold: 0.62 },
           { bones: COLLAR, turn: [0, -7, -6], side: 'pair', from: 0.02, to: 0.97, hold: 0.6 },
           { bones: HIPS, turn: [0, 0, 0], move: [0.012, -0.012, 0], side: 'own', hold: 0.6 },
+          { bones: TRUNK, turn: [0, 2, 2.5], side: 'own', beats: 1, from: 0.1, to: 0.94 },
         ],
       },
       { // and is put on: it goes up through her joint by joint, past straight, and a neck is tried
@@ -171,6 +181,7 @@ export const MOTION: Motion = {
       },
     ],
     phase: [
+      { from: 0, to: 110, does: reach('L', [[11, 2, -3], [31, 37, 49], [-6, 27, 10]], { hold: 0.92 }) }, // (the coat is let go)
       { // what has hold of her head wrings all of her with it
         from: 10, to: 46,
         does: [
@@ -181,11 +192,11 @@ export const MOTION: Motion = {
       { // and he draws her about him by the lapels, and sets his shoulders in her
         from: 104, to: 150,
         does: [
-          ...reach('R', [[-23, 2, -4], [-37, 51, 63], [-18, 28, 11]], { to: 0.92, hold: 0.45 }),
-          ...reach('L', [[-22, -3, 3], [-43, -49, -58], [-15, -31, -9]], { from: 0.08, hold: 0.45 }),
-          { bones: CLAVR, turn: [0, -5, -13], side: 'own', from: 0.26, to: 0.78, hold: 0.25 },
-          { bones: CLAVL, turn: [0, 5, 13], side: 'own', from: 0.4, to: 0.94, hold: 0.25 },
-          { bones: TRUNK, turn: [-4, 0, 0], side: 'own', from: 0.26, to: 0.9, hold: 0.35 },
+          ...reach('R', [[-15, 16, 7], [-35, 34, 58], [-17, 33, 13]], { to: 0.92, hold: 0.45 }),
+          ...reach('L', [[-22, -9, -8], [-33, -42, -53], [-18, -31, -12]], { from: 0.08, hold: 0.45 }),
+          { bones: CLAVR, turn: [0, -4, -8], side: 'own', from: 0.26, to: 0.78, hold: 0.25 },
+          { bones: CLAVL, turn: [0, 4, 8], side: 'own', from: 0.4, to: 0.94, hold: 0.25 },
+          { bones: TRUNK, turn: [-2, 0, 0], side: 'own', from: 0.26, to: 0.9, hold: 0.35 },
           { bones: HEAD, turn: [3, 0, -9], side: 'own', from: 0.22, to: 0.66, hold: 0.25 },
           { bones: HEAD, turn: [-3, 0, 9], side: 'own', from: 0.5, hold: 0.3 },
         ],

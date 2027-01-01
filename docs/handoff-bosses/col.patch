@@ -126,7 +126,7 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..f0b5eb1a1
+index 000000000..a978dfaa1
 --- /dev/null
 +++ b/src/data/solidTuning.ts
 @@ -0,0 +1,85 @@
@@ -166,7 +166,7 @@ index 000000000..f0b5eb1a1
 +  jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
 +  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
 +  waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
-+  maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
++  maze: { cell: 0.3, most: 2000, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
 +  lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
 +
 +  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
@@ -964,10 +964,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..7c96f2a07
+index 000000000..a200529c7
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,711 @@
+@@ -0,0 +1,730 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1193,21 +1193,22 @@ index 000000000..7c96f2a07
 +  }
 +}
 +
-+const CELLS = 4096; // either way, of the ground that is looked over for a way out
-+const cellOf = (ix: number, iz: number): number => (ix + CELLS) * 2 * CELLS + iz + CELLS;
++const CELLS = 4096; // either way, of the net that is laid about him to look for a way out
++const BEGUN = CELLS * 2 * CELLS + CELLS; // his own place in it
 +const acrossOf = (cell: number): number => Math.floor(cell / (2 * CELLS)) - CELLS;
 +const alongOf = (cell: number): number => (cell % (2 * CELLS)) - CELLS;
++const BESIDE = [2 * CELLS, -2 * CELLS, 1, -1];
 +
 +/**
-+ * The way on foot from where he stands to out past `reach` metres from (cx, cz), over ground clear of what is about him, but for the parts of the kind
-+ * `but`: the places it goes by, each the cell of a net laid about him, from the last back to his own. None: there is no such way.
++ * Whether the place `begun` is in the open: a way leads from there on foot, clear of all that is about him, to out past `reach` metres from (cx, cz), or over
++ * ground too wide to be called a pocket (within the walls of a hall no way may lead further out than a giant's arms). `been` has every place that was looked at.
 + */
-+function wayOut(g: Game, at: { x: number; y: number; z: number }, cx: number, cz: number, reach: number, radius: number, height: number, but = 0): number[] | null {
++function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number, cx: number, cz: number, reach: number, radius: number, height: number, been: Set<number>): boolean {
 +  const { cell, most } = SOLID.maze;
-+  const begun = cellOf(0, 0);
-+  const came = new Map<number, number>([[begun, begun]]); // each place that was come to, and where from
 +  const next: number[] = [begun];
-+  while (next.length && came.size < most) {
++  let wide = 0;
++  been.add(begun);
++  while (next.length) {
 +    // the furthest out first: where there is a way, it is soon found
 +    let best = 0;
 +    let far = -1;
@@ -1215,21 +1216,44 @@ index 000000000..7c96f2a07
 +      const d = (at.x + acrossOf(next[i]) * cell - cx) ** 2 + (at.z + alongOf(next[i]) * cell - cz) ** 2;
 +      if (d > far) [far, best] = [d, i];
 +    }
++    if (far > reach * reach || ++wide > most) return true;
 +    const here = next.splice(best, 1)[0];
-+    if (far > reach * reach) {
-+      const way = [here];
-+      while (way[way.length - 1] !== begun) way.push(came.get(way[way.length - 1])!);
-+      return way;
-+    }
-+    for (let k = 0; k < 4; k++) {
-+      const [jx, jz] = [acrossOf(here) + (k === 0 ? 1 : k === 1 ? -1 : 0), alongOf(here) + (k === 2 ? 1 : k === 3 ? -1 : 0)];
-+      const key = cellOf(jx, jz);
-+      if (came.has(key) || !stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height, but)) continue;
-+      came.set(key, here);
-+      next.push(key);
++    for (const by of BESIDE) {
++      const there = here + by;
++      if (been.has(there)) continue;
++      been.add(there);
++      if (stands(g, at.x + acrossOf(there) * cell, at.y, at.z + alongOf(there) * cell, radius, height)) next.push(there);
 +    }
 +  }
-+  return came.size >= most ? [begun] : null; // (a field that wide shuts nobody in)
++  return false;
++}
++
++/**
++ * The shortest way from where he stands, in a pocket, to the open, through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
++ * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket.
++ */
++function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>): number[] | null {
++  const { cell, most, cone } = SOLID.maze;
++  const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
++  const next: number[] = [BEGUN];
++  for (let i = 0; i < next.length && came.size < most; i++) {
++    const here = next[i];
++    const [x, z] = [acrossOf(here) * cell, alongOf(here) * cell];
++    const on = x * goX + z * goZ;
++    if (!shut.has(here) && on > cone * Math.hypot(x, z) && stands(g, at.x + x, at.y, at.z + z, radius, height) && inOpen(g, at, here, cx, cz, reach, radius, height, shut)) {
++      const way = [here];
++      while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
++      return way;
++    }
++    if (on < -2 * cell) continue; // (not back the way he comes from)
++    for (const by of BESIDE) {
++      const there = here + by;
++      if (came.has(there)) continue;
++      came.set(there, here);
++      if (stands(g, at.x + acrossOf(there) * cell, at.y, at.z + alongOf(there) * cell, radius, height, but)) next.push(there);
++    }
++  }
++  return null;
 +}
 +
 +/** Whether `who` is where the parts of a body are to be met: on his feet, and neither walked, carried nor falling. */
@@ -1567,16 +1591,24 @@ index 000000000..7c96f2a07
 +  h.pressed = 0;
 +  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
 +  gatherAll(g, h, who, tr, from, radius, height, wide * 2, 'looks');
-+  const way = (but: number): number[] | null => wayOut(g, tr.pos, cx, cz, wide + radius, radius, height, but);
-+  if (h.out === 0 && way(0)) return;
++  const pace = Math.hypot(m.vx, m.vz);
++  [h.goX, h.goZ] = [m.vx / pace, m.vz / pace];
++  const pocket = new Set<number>();
++  if (h.out === 0 && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return;
 +  h.left = SOLID.lets;
-+  while (++h.out < 3) { // through the thinnest that lets him by: between two ropes, and not through a foot
++  while (++h.out < 3) { // by the thinnest that lets him out: between two ropes, and not through a foot
 +    const kind = h.out === 1 ? THIN : LIMB;
-+    const by = way(kind);
-+    if (by && opened(g, h, tr.pos, by, kind, radius, height)) return;
++    const way = wayOut(g, tr.pos, h.goX, h.goZ, cx, cz, wide + radius, radius, height, kind, pocket);
++    if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
 +  }
-+  h.out = 3;
-+  openAll(g, h, tr.pos, m.vx, m.vz, radius, height);
++  h.out = 3; // (or straight on, whatever stands there)
++  for (let k = 0; k < count; k++) {
++    for (let d = 0; d <= wide * 2; d += radius / 2) {
++      if (depthOf(near, k * 7, tr.pos.x + h.goX * d, tr.pos.y, tr.pos.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
++      letBy(g, h, k);
++      break;
++    }
++  }
 +}
 +
 +const letBy = (g: Game, h: Hold, k: number): void => {
@@ -1604,19 +1636,6 @@ index 000000000..7c96f2a07
 +  if (!through || far === 0) return false;
 +  [h.goX, h.goZ] = [acrossOf(to) / far, alongOf(to) / far];
 +  return true;
-+}
-+
-+/** Opens to him all that stands in the way he goes: nothing else of it, and nothing that comes at him after. */
-+function openAll(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
-+  const pace = Math.hypot(vx, vz) || 1;
-+  [h.goX, h.goZ] = [vx / pace, vz / pace];
-+  for (let k = 0; k < count; k++) {
-+    for (let d = 0; d <= wide * 2; d += radius / 2) {
-+      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
-+      letBy(g, h, k);
-+      break;
-+    }
-+  }
 +}
 +
 +/**
