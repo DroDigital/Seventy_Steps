@@ -104,6 +104,10 @@ export const ARKHAM: Planting = {
         { kind: 'tree', form: 'willow', weight: 0.15, tall: [6, 9], stout: 1.6 },
       ],
     },
+    { // Nahum's orchard, tree behind tree as he set them, with what came to it: "the fruit was coming out grey and dwarfed and tasteless"
+      groves: 300, lone: 0, radius: [11, 17], apart: 5, rows: true, off: [80, 86, 112, 122],
+      kinds: [{ kind: 'tree', form: 'apple', weight: 1, tall: [3, 4.4], stout: 1.6 }],
+    },
     { // "sickly and stunted, and many dead trunks stood or lay rotting at the rim"
       groves: 620, lone: 900, radius: [8, 14], apart: 4.6, off: [72, 82, 104, 128],
       kinds: [

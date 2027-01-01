@@ -75,14 +75,20 @@ export const HUB: Planting = {
     deep: 1.1,
     hearts: [{ ...YEWS, share: 0.5, many: [1] }, { form: 'mums', share: 0.5, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
   },
-  groves: {
-    groves: 130, lone: 420, radius: [11, 20], apart: 5.4,
-    kinds: [
-      { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
-      { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
-      { kind: 'tree', form: 'maple', weight: 0.2, tall: [6, 9] },
-    ],
-  },
+  groves: [
+    { // the college's walks, under elms, a pair and a pair, as along any such college's
+      groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.5, every: 13 },
+      kinds: [{ kind: 'tree', form: 'elm', weight: 1, tall: [9, 12.5], stout: 1.1 }],
+    },
+    {
+      groves: 130, lone: 420, radius: [11, 20], apart: 5.4,
+      kinds: [
+        { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
+        { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
+        { kind: 'tree', form: 'maple', weight: 0.2, tall: [6, 9] },
+      ],
+    },
+  ],
   climbs: {
     up: [
       { on: 'pillar', form: 'ivy', share: 0.8, tall: [1, 4] },
