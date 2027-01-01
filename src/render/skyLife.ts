@@ -13,6 +13,7 @@ import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import type { Game } from '../systems/components';
 import type { Fauna } from './fauna';
+import { tellOf } from './forebodings';
 import { createFlownBodies, type FlownBody } from './models/flownBodies';
 import { courseAt, type SkyCourse, type SkyPose } from './skyCourse';
 import { createSkySprites, type SkyFlier, type SkySheet } from './skySprites';
@@ -54,6 +55,7 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
     const start = { x: mid.x - dx * half, y: mid.y, z: mid.z - dz * half };
     const count = Math.round(between(v.count));
     if (v.flock) fauna.flock(v.flock, count, start, yaw, v.speed, FAUNA.pass);
+    const first = shapes.length;
     for (let i = 0; v.shape && i < count && shapes.length < CAPACITY; i++) {
       const [lag, off] = [i * 1.4, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5];
       const from = { x: start.x + dz * off, y: start.y + (Math.random() - 0.5) * 4, z: start.z - dx * off };
@@ -64,6 +66,8 @@ export function createSkyLife(scene: THREE.Scene, g: Game, fauna: Fauna, sheet: 
         pose: { ...from, yaw, climb: 0, bank: 0 },
       });
     }
+    const ahead = shapes[first];
+    if (ahead) tellOf({ who: ahead.shape, at: () => (ahead.t < FAUNA.pass ? ahead : null) }); // (2027-01-01: the deer of those hills know of it first)
     if (v.cry) cries.push({ when: time + FAUNA.pass / 2, voice: v.cry, at: mid, who: v.flock ?? v.shape });
   };
 

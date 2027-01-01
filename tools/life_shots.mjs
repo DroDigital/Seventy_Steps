@@ -122,7 +122,7 @@ async function low(subject) {
     const { nestsOf } = await import('/src/world/haunts.ts');
     const { herdsIn } = await import('/src/world/herds.ts');
     const { CRITTERS } = await import('/src/data/fauna.ts');
-    CRITTERS[critter].startle = 0;
+    for (const id of Object.keys(CRITTERS)) if (id.startsWith(critter)) CRITTERS[id].startle = 0; // (and those of its kind that go with it)
     const r = regionRect(REGIONS.find((q) => q.id === region));
     const nests = [];
     for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
@@ -156,9 +156,10 @@ async function low(subject) {
     window.__aim = () => {
       if (game) return;
       const flies = !['perch', 'prowl', 'scurry', 'herd'].includes(l.def.habit) || l.mode === 'flee';
-      const lift = l.def.habit === 'orbit' ? 0.1 : 0.22;
+      const lift = l.def.habit === 'orbit' ? 0.1 : l.def.size > 0.7 ? l.def.size * 0.5 : 0.22;
       const at = [l.x, l.y + lift, l.z];
-      const eye = flies && l.mode === 'flee' && window.__cam ? window.__cam.pos : [l.x + Math.sin(a + 0.35) * away, l.y + 0.5, l.z + Math.cos(a + 0.35) * away];
+      const tall = l.def.size > 0.7 ? l.def.size * 0.55 : 0.5;
+      const eye = flies && l.mode === 'flee' && window.__cam ? window.__cam.pos : [l.x + Math.sin(a + 0.35) * away, l.y + tall, l.z + Math.cos(a + 0.35) * away];
       eye[1] = Math.max(eye[1], window.game.world.ground(eye[0], eye[2]) + 0.35);
       window.__cam = { pos: eye, at, fov };
     };
@@ -177,10 +178,10 @@ async function low(subject) {
       if (startled) {
         const { startle } = await import('/src/render/critterLife.ts');
         const { CRITTERS } = await import('/src/data/fauna.ts');
-        CRITTERS[l.nest.critter].startle = 6;
+        for (const o of l.company?.all ?? [l]) CRITTERS[o.nest.critter].startle = 6;
         const me = window.game.ecs.c.transform.get(window.game.player.id).pos;
-        startle(l, me);
-        CRITTERS[l.nest.critter].startle = 0;
+        startle(l, me, window.__now);
+        for (const o of l.company?.all ?? [l]) CRITTERS[o.nest.critter].startle = 0;
       }
       for (let t = 0; t < every - 1e-6; t += 1 / 30) window.life.update(window.camera, (window.__now += 1 / 30), false, 1);
       window.__aim();

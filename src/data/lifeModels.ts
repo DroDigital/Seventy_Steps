@@ -75,4 +75,8 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   rabbit: { still: 'rabbit', scale: 1, spread: 0.12, tone: 0.2, watches: 15, night: [1.5, 1.4] },
   rabbit_far: { still: 'rabbit_far', scale: 1.05, spread: 0.16, tone: 0.2, watches: 18, night: [1.5, 1.4] },
   fox: { still: 'fox', scale: 1.14, spread: 0.06, tone: 0.2, watches: 24, night: [1.5, 1.4], shine: { rgb: [0.92, 0.82, 0.48], size: 0.0085, power: 0.8, own: 0, aside: 0.35 } },
+  deer: { still: 'deer', scale: 1.02, spread: 0.05, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  deer_buck: { still: 'deer_buck', scale: 1.13, spread: 0.04, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  deer_young: { still: 'deer_young', scale: 0.8, spread: 0.05, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  kangaroo: { still: 'kangaroo', scale: 1.06, spread: 0.12, tone: 0.2, watches: 80, night: [1.5, 1.4], shine: { rgb: [0.95, 0.74, 0.5], size: 0.0115, power: 0.6, own: 0, aside: 0.8 } },
 };

@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
@@ -31,6 +31,7 @@ export interface Critter {
   pace?: number; // m/s as it strolls from one place to the next
   goes?: 'runs' | 'flies' | 'dives' | 'shuts'; // what it does in a fright (none: it runs)
   flight?: number; // seconds it is in sight as it goes (or stays shut)
+  far?: number; // metres from the lens it is still drawn at (none: data/lifeTuning.ts FAUNA.draw): a great beast is seen a long way off
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
 }
 
@@ -48,6 +49,10 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2] },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6 },
   fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7 },
+  deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96 },
+  deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96 },
+  deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96 },
+  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.5, far: 130 },
 };
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */

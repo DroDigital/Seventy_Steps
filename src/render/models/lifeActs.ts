@@ -31,6 +31,7 @@ export function strideRate(play: ClipPlay, name: string, pace: number, scale: nu
 }
 
 const WILD_RESTS = { high: ['sit', 'sit', 'lie', 'lie', 'stand'], low: ['sit', 'sit', 'sit', 'lie', 'stand'] } as const;
+const GREAT = 0.7; // metres: what is larger has to gather way, and its stride with it
 const RUNS = [1.1, 1.5] as const; // m/s: below the first it walks, past the second it runs
 
 /** On its perch: the rate its clip goes at. */
@@ -98,7 +99,7 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number 
       return 0;
     }
     play.play('run', 0.12);
-    return strideRate(play, 'run', l.def.speed, scale);
+    return strideRate(play, 'run', l.def.size > GREAT ? Math.hypot(l.vx, l.vz) : l.def.speed, scale);
   }
   if (l.mode === 'move') {
     a.rested = false;
@@ -115,7 +116,7 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number 
   }
   if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
     a.rested = false;
-    play.play(l.act, play.name === 'walk' || play.name === 'run' ? 0.3 : 0.45, l.act === 'alert' ? 0 : a.rng() * 600);
+    play.play(l.act, play.name === 'walk' || play.name === 'run' ? 0.3 : 0.45, l.act === 'alert' || !play.clipOf(l.act)?.loop ? 0 : a.rng() * 600);
     return 1;
   }
   if (!a.rested) {

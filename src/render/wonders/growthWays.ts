@@ -43,3 +43,9 @@ export function darkOver(p: DarkPass, x: number, z: number, time: number): numbe
   const dark = ahead > 0 ? Math.exp(-((ahead / W.dark.edge) ** 2)) : Math.exp(-since / W.dark.back);
   return dark * (1 - smooth(W.dark.wide * 0.6, W.dark.wide, aside));
 }
+
+/** Where it is at `time`: the middle of it, over the land. */
+export const darkAt = (p: DarkPass, time: number): { x: number; z: number } => {
+  const gone = (time - p.over) * W.dark.speed;
+  return { x: p.x + p.sin * gone, z: p.z + p.cos * gone };
+};
