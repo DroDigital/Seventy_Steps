@@ -27,6 +27,8 @@ export interface EyeLight {
   own?: number;
   /** How tall it stands open against its width, if it is a slit. */
   slit?: number;
+  /** Metres its ball stands out of the flesh before the bone it hangs on: its light is put so much nearer the lens. */
+  proud?: number;
   /** It never closes: a fish's, a snake's, or one the tale calls unwinking. */
   lidless?: true;
   /** Where the eyes are, if not at the anchors named `eye...`: the bones so named, each as wide as its bone stands (one not open has none), or places on a bone, in the model's own rest, by the model's name. */
@@ -43,7 +45,7 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
   ghoul: { kind: 'burn', rgb: [0.95, 0.16, 0.07], size: 0.02 }, // "glaring red eyes" (Pickman's Model)
   the_hound: { kind: 'burn', rgb: [0.42, 1, 0.5], size: 0.02, power: 1.1 }, // "leering and staring sentiently ... with phosphorescent sockets" (The Hound)
   martense_degenerate: { kind: 'shine', rgb: [0.55, 0.33, 0.12], right: [0.3, 0.55, 0.95], size: 0.018, power: 1.25, own: 0.22 }, // "one eye was blue, the other brown"; "two daemoniac reflections of my expiring lamp ... glowing with a baneful and unmistakable effulgence" (The Lurking Fear)
-  deep_one: { kind: 'shine', rgb: FISH, size: 0.03, own: 0.35, lidless: true }, // "prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
+  deep_one: { kind: 'shine', rgb: FISH, size: 0.03, power: 0.6, own: 0.5, lidless: true }, // "prodigious bulging eyes that never closed" (The Shadow over Innsmouth)
   innsmouth_hybrid: { kind: 'shine', rgb: FISH, size: 0.015, own: 0.12, lidless: true }, // "bulging, watery-blue eyes that seemed never to wink"
   rat_swarm: { kind: 'shine', rgb: [0.95, 0.5, 0.3], size: 0.006, power: 0.8, own: 0 }, // no light of their own (2026-12-04): what a lantern finds of them
   charles_le_sorcier: null, // "twin caves of abysmal blackness" (The Alchemist): nothing lit in them, where his frames have magenta ones in a hood
@@ -54,9 +56,9 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
     zoog: { kind: 'burn', rgb: [1, 0.72, 0.3], size: 0.014, reach: 52, lidless: true }, // "one sees their weird eyes long before one can discern their small, slippery brown outlines" (the same)
     cat_from_saturn: { kind: 'shine', rgb: [0.72, 0.9, 0.42], size: 0.014, own: 0 }, // (a cat's, and no more: the tale gives them no light)
     cats_of_ulthar: { kind: 'shine', rgb: [0.8, 0.88, 0.4], size: 0.011, own: 0 },
-    shoggoth: { kind: 'burn', rgb: [0.42, 0.88, 0.42], size: 0.05, power: 0.8, bones: 'eye', lidless: true }, // "temporary eyes forming and unforming as pustules of greenish light" (At the Mountains of Madness)
+    shoggoth: { kind: 'burn', rgb: [0.42, 0.88, 0.42], size: 0.08, power: 0.9, proud: 0.2, bones: 'eye', lidless: true }, // "temporary eyes forming and unforming as pustules of greenish light" (At the Mountains of Madness)
     haunter_of_the_dark: { kind: 'burn', rgb: [0.93, 0.16, 0.55], size: 0.1, power: 1.2, reach: 60, bones: 'eye', lidless: true }, // "the three-lobed burning eye" (The Haunter of the Dark), in the game's magenta
-    hypnos: { kind: 'burn', rgb: [0.72, 0.8, 0.86], size: 0.014, power: 0.6, lids: { shapes: ['lids'] } }, // "immense, sunken, and wildly luminous black eyes", "its burning eyes" (Hypnos): a cold light in the black, and none while he sleeps
+    hypnos: { kind: 'burn', rgb: [0.72, 0.8, 0.86], size: 0.014, power: 1, lids: { shapes: ['lids'] } }, // "immense, sunken, and wildly luminous black eyes", "its burning eyes" (Hypnos): a cold light in the black, and none while he sleeps
     ephraim_waite: { kind: 'burn', rgb: [0.95, 0.86, 0.62], size: 0.011, power: 0.75 }, // "the blaze of his eyes ... was phenomenal" (The Thing on the Doorstep)
     joseph_curwen: { kind: 'burn', rgb: [0.98, 0.62, 0.3], size: 0.011, power: 0.6 }, // "a monster with burning eyes" (The Case of Charles Dexter Ward)
     tsathoggua: { kind: 'burn', rgb: [0.72, 0.9, 0.34], size: 0.12, power: 0.95, slit: 0.5, reach: 70, lidless: true, lids: { bones: ['lidL', 'lidR'], shut: 34 } }, // "two slits of oozing phosphor in the black, browless face" (The Seven Geases)
