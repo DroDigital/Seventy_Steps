@@ -106,7 +106,9 @@ const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, tu
     const { spawnCreature } = await import('/src/systems/creatures.ts');
     for (const other of c.brain.keys()) if (other !== g.player.id) c.transform.get(other).pos = { x: place.x + 900, y: 0, z: place.z };
     window.__it = spawnCreature(g, id, { x, y, z, yaw: Math.PI + turn }, variant);
-    if (c.fight.has(window.__it)) c.brain.delete(window.__it); // (a horror is kept to its own place by its mind: without it, it stands where it is put)
+    c.fight.delete(window.__it); // (a horror not roused is not drawn, and one with a fight is kept to its own place by it)
+    const hides = c.unseen.get(window.__it);
+    if (hides) hides.revealed = 1;
     window.fxlab.hold(true);
   }
   const it = window.__it;
