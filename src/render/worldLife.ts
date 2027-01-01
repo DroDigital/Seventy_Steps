@@ -142,7 +142,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
-  const wonders = createWonders(scene, g, audio); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
+  const wonders = createWonders(scene, g, audio, splash); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
   return {
     fauna,
     wonders,

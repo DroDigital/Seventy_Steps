@@ -45,7 +45,8 @@ const DT = 1 / 60;
 const CLIPS: Readonly<Record<string, readonly string[]>> = {
   crow_perch: ['sit', 'call', 'spring'], gull_perch: ['sit', 'call', 'spring'], whippoorwill_perch: ['sit', 'call', 'spring'],
   crow_fly: ['flap', 'glide', 'rise'], gull_fly: ['flap', 'glide', 'rise'], whippoorwill_fly: ['flap', 'glide', 'rise'],
-  bat: ['flap'], bat_hang: ['hang'], rabbit: ['sit', 'graze', 'alert', 'walk', 'run'], rabbit_far: ['sit', 'graze', 'alert', 'walk', 'run'], bullfrog: ['sit', 'pipe', 'alert', 'leap', 'dive'], moth: ['flap'], rat: ['sit', 'walk', 'run'], cat: ['sit', 'stand', 'lie', 'walk', 'run', 'down', 'up', 'leap'],
+  bat: ['flap'], bat_hang: ['hang'], rabbit: ['sit', 'graze', 'alert', 'walk', 'run'], rabbit_far: ['sit', 'graze', 'alert', 'walk', 'run'], bullfrog: ['sit', 'pipe', 'alert', 'leap', 'dive'],
+  crab: ['sit', 'graze', 'alert', 'walk', 'run', 'dig'], crab_pale: ['sit', 'graze', 'alert', 'walk', 'run', 'dig'], fish: ['swim', 'leap', 'gasp'], dolphin: ['swim', 'glide'], moth: ['flap'], rat: ['sit', 'walk', 'run'], cat: ['sit', 'stand', 'lie', 'walk', 'run', 'down', 'up', 'leap'],
 };
 
 function read(path: string): CreatureModel {

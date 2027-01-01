@@ -50,7 +50,7 @@ export function marshSheet(p: MarshPool): THREE.BufferGeometry {
 
 export function createMarsh(scene: THREE.Object3D): Wonder {
   const laid = new Map<MarshPool, THREE.Mesh>();
-  const material = createSheetMaterial({ foam: Object.values(MARSHES)[0]?.foam as Rgb | undefined });
+  const looks = new Map(Object.values(MARSHES).map((rule) => [rule, createSheetMaterial({ foam: rule?.foam as Rgb | undefined })])); // each realm's own
   const lift = (p: MarshPool, mesh: THREE.Mesh): void => {
     scene.remove(mesh);
     mesh.geometry.dispose();
@@ -76,7 +76,7 @@ export function createMarsh(scene: THREE.Object3D): Wonder {
       for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const p of marshIn(cx + i, cz + j)) if (!laid.has(p) && away(p) < MARSH.near && (!next || away(p) < away(next))) next = p;
       if (!next) return;
       const p = next;
-      const mesh = new THREE.Mesh(marshSheet(p), material);
+      const mesh = new THREE.Mesh(marshSheet(p), looks.get(p.rule)!);
       mesh.name = 'marsh';
       laid.set(p, mesh);
       scene.add(mesh);
