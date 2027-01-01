@@ -5,8 +5,10 @@
 import * as THREE from 'three';
 import { drain } from '../../src/core/slicer';
 import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
+import { asset } from '../../src/render/assets';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { createNearField } from '../../src/render/displaceField';
+import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
 import { createMoonShadow } from '../../src/render/moonShadow';
@@ -35,6 +37,7 @@ import { regionAt } from '../../src/world/worldMap';
 import { SCAN_KINDS } from '../../src/data/groundScans';
 import { readScan } from '../../src/render/groundScans';
 
+await Promise.all((['flora', 'people', 'models'] as const).map((a) => asset(a).catch((e: unknown) => console.warn(String(e)))));
 await Promise.all(SCAN_KINDS.map((kind) => readScan(kind, '/').catch((e: unknown) => console.warn(String(e)))));
 
 const g = createWorldGame({ demo: false } as never);
@@ -53,6 +56,8 @@ setRelief(true);
 const near = createNearField(scene, { threaded: false, rows: () => 360 });
 pipeline.nearField(near);
 const world = createWorldScene(undefined, scene);
+const man = buildFigure('player').root; // (he stands as he was built: for his height, and for what he hides)
+scene.add(man);
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
 let clock = 0;
 
@@ -132,6 +137,10 @@ async function shoot(s: PlantShot): Promise<{ shots: { png: string; mean: number
   camera.updateProjectionMatrix();
   camera.lookAt(camera.position.x + Math.sin(yaw), camera.position.y - Math.tan(s.down * D), camera.position.z + Math.cos(yaw));
   camera.updateMatrixWorld();
+  man.visible = s.back > 1;
+  man.position.set(x, v.foot.y, z);
+  man.rotation.y = yaw;
+  man.updateMatrixWorld(true);
   teleport(g, { x, z, yaw });
   g.overworld!.region = region;
   clock += 5;
@@ -167,10 +176,10 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   bench.add(ground, sky.mesh);
   const told: string[] = [];
   const all = s.forms.flatMap((form) => s.levels.flatMap((level) => Array.from({ length: Math.min(s.many, family.forms[form]!.variants[level]) }, (_, n) => ({ form, level, n }))));
-  const wide = (all.length - 1) * s.gap;
-  all.forEach(({ form, level, n }, k) => {
+  const row: { mesh: THREE.Mesh; half: number }[] = [];
+  for (const { form, level, n } of all) {
     const plot = new Plot();
-    const at = { x: x + wide / 2 - k * s.gap, z };
+    const at = { x, z };
     plot.begin(family, level, at.x, y, at.z);
     const own = (n + 0.5) / family.forms[form]!.variants[level];
     let seed = 0.001;
@@ -178,20 +187,30 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
     plot.set({ form, x: at.x, y, z: at.z, tall: s.tall, yaw: 0.4 + s.round * D, lean: 0.9 + s.round * D, gx: 0, gz: 0, seed, tone: 0.5 });
     const cut = plot.cut()!;
     const mesh = new THREE.Mesh(geometryOf(cut, 4), plantMaterial(s.region, 3));
-    mesh.position.set(at.x, y, at.z);
     mesh.scale.setScalar(1 / UNITS);
     mesh.frustumCulled = false;
     bench.add(mesh);
+    let half = 0;
+    for (let i = 0; i < cut.count; i++) half = Math.max(half, Math.abs(cut.place[i * 4]!) / UNITS, Math.abs(cut.place[i * 4 + 2]!) / UNITS);
+    row.push({ mesh, half });
     told.push(`${form} ${level}.${n}: ${cut.count} points, ${cut.index.length / 3} faces`);
-  });
+  }
+  // Side by side with a hand between them, and the lens as far off as sees them all.
+  const wide = row.reduce((sum, r) => sum + 2 * r.half + s.gap, -s.gap);
+  let side = x + wide / 2;
+  for (const { mesh, half } of row) {
+    mesh.position.set(side - half, y, z);
+    side -= 2 * half + s.gap;
+  }
+  const away = s.away || Math.max(wide / 2 / Math.tan((s.fov / 2) * D) / (16 / 9), s.tall * 1.2) * 1.06 + Math.max(...row.map((r) => r.half));
   plantUniforms.uPlantFocus.value.set(x, z, 1);
   plantUniforms.uPlantLens.value.set(0, 0, 0, 0);
   for (const c of plantUniforms.uPlantClear.value) c.z = 0;
   void BANDS;
-  camera.position.set(x, y + s.up, z - s.away);
+  camera.position.set(x, y + s.up, z - away);
   camera.fov = s.fov;
   camera.updateProjectionMatrix();
-  camera.lookAt(x, y + s.up - Math.tan(s.down * D) * s.away, z);
+  camera.lookAt(x, y + s.up - Math.tan(s.down * D) * away, z);
   camera.updateMatrixWorld();
   bench.updateMatrixWorld(true);
   const shot: PlantShot = { at: [x, z, 0], back: 0, up: 0, down: 0, fov: s.fov, phase: s.phase, wet: 0, lantern: s.lantern, wind: 1, scale: s.scale, bright: s.bright, fight: -1, frames: 1, gap: 0, near: 1 };
