@@ -2220,7 +2220,7 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..f2998f4c9 100644
+index 7c60fc975..fdc384f26 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -2328,9 +2328,12 @@ index 7c60fc975..f2998f4c9 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -376,6 +401,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -374,8 +399,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       }
+       const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
-       setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
+-      setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
++      setDown?.lay(pose, now.clip, now.frame, fresh && !now.dying ? null : gone, dt); // (one that dies goes nowhere: a picture that took too long does not put him by another)
        solveStand(model, pose, clipStand);
 +      buried.see(clipStand);
 +      fallen?.see(pose, dt);
@@ -4769,16 +4772,6 @@ index 000000000..ba141959c
 +    expect(off, 'of its height from where the clip has them').toBeLessThan(0.1); // (0.23 as they were held)
 +  });
 +});
-diff --git a/tests/tmpHitch.test.ts b/tests/tmpHitch.test.ts
-new file mode 100644
-index 000000000..8be2239f6
---- /dev/null
-+++ b/tests/tmpHitch.test.ts
-@@ -0,0 +1,4 @@
-+import { it } from 'vitest';
-+import { living } from './lifeRig';
-+it('x', () => { const id = 'zkauba_eldritch'; const l = living(id); const c = l.model.clips.get('death')!; l.play(60); const frames = c.frames; const t = l.play(frames + 30, (k) => ({ kind: 'death', move: 'death', frame: k, frames }));
-+  const a = l.play(5, (k) => ({ kind: 'death', move: 'death', frame: frames, frames, time: 1 + (60 + t.length + k) / 60 + 0.5 })); const h = Math.max(0, l.rig.hips) * 3; console.log(l.model.height, frames); for (const b of [...t.slice(-60).filter((_, k) => k % 6 === 0), ...t.slice(-2), ...a]) console.log([...b.p.slice(h, h + 3)].map((v) => v.toFixed(3)).join(' ')); }, 600000);
 diff --git a/tools/creatures/creatures/brown_jenkin.py b/tools/creatures/creatures/brown_jenkin.py
 index 7905baa47..e32529d03 100644
 --- a/tools/creatures/creatures/brown_jenkin.py
