@@ -13,6 +13,7 @@ import { lampFor } from '../src/render/horizonGlow';
 import { deal, makeAhead } from '../src/render/madeAhead';
 import type { Made, Task } from '../src/render/madeWorker';
 import { everyOpening, keepOpening, openingOf, outlineField } from '../src/render/portalOutline';
+import { groundsOf } from '../src/render/groundFaces';
 import { keepForm, layerOf, reliefFinish, reliefSlot, reliefStats, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
 import { bodyOf, keepBody } from '../src/render/shotBodies';
 import { SHAPES } from '../src/render/shotShapes';
@@ -247,17 +248,19 @@ describe('those who wait for it', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('hear how much of the surfaces has come, and go on when all of them have, the thrown things still to come', async () => {
-    const { surfaces, bodies } = makeAhead();
+    const near = new Set<string>(groundsOf('hub')); // (2027-01-01: of the photographed grounds, those of the land one wakes on; the others are read behind the menu)
+    const { surfaces, bodies } = makeAhead(groundsOf('hub'));
     expect(Hand.all).toHaveLength(3); // (one core is left to the page)
     const shares: number[] = [];
     const done = { surfaces: false, bodies: false };
     void surfaces((s) => void shares.push(s)).then(() => (done.surfaces = true));
     void bodies().then(() => (done.bodies = true));
-    const awaited = (task: Task): boolean => 'surface' in task || 'scan' in task || 'leaves' in task || 'waves' in task;
+    const awaited = (task: Task): boolean => 'surface' in task || ('scan' in task && near.has(task.scan)) || 'leaves' in task || 'waves' in task;
     for (const hand of Hand.all) for (const task of hand.tasks) if (awaited(task)) hand.onmessage!({ data: made(task) });
     await settle();
     expect(shares).toEqual([...shares].sort((a, b) => a - b));
     expect(shares.at(-1)).toBe(1);
+    expect(Hand.all.flatMap((hand) => hand.tasks).filter((task) => 'scan' in task && awaited(task))).toHaveLength(near.size);
     expect(done).toEqual({ surfaces: true, bodies: false });
     for (const hand of Hand.all) {
       expect(hand.tasks.map(awaited)).toEqual(hand.tasks.map(awaited).sort((a, b) => Number(b) - Number(a))); // (what the menu waits for, first)

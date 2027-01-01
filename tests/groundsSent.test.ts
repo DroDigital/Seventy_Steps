@@ -8,10 +8,10 @@ import { isScan } from '../src/data/groundScans';
 import { REGIONS } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
 import { groundsOf, pairOf, patchFaceOf } from '../src/render/groundFaces';
-import { createGroundsSent } from '../src/render/groundsSent';
+import { createGroundsSent, groundsAbout } from '../src/render/groundsSent';
 import { regionAt } from '../src/world/worldMap';
 
-const TILE = 512; // metres a side of the realms' grid (data/regions.ts)
+const TILE = WORLD.regionChunks * WORLD.chunk;
 const SPEED = 12 / 60; // metres a frame: a mount's gallop
 const wanted = (id: string): string[] => {
   const patch = patchFaceOf(REGIONS.find((r) => r.id === id)!);
@@ -45,4 +45,13 @@ describe('the grounds sent to the graphics card (2027-01-01)', () => {
     expect(far.length).toBeGreaterThan(0);
     for (const name of far) expect(sent).not.toContain(name);
   }, 60_000);
+
+  it('asks first for those of the land a game begins on, and for those about the place where one was left', () => {
+    const begun = new Set(groundsAbout());
+    for (const kind of groundsOf(REGIONS[0]!.id)) expect(begun).toContain(kind);
+    const yuggoth = REGIONS.find((r) => r.id === 'yuggoth')!;
+    expect(groundsOf('yuggoth').some((kind) => !begun.has(kind))).toBe(true);
+    const left = new Set(groundsAbout({ x: (yuggoth.area[0] + 0.5) * TILE, z: (yuggoth.area[1] + 0.5) * TILE }));
+    for (const kind of groundsOf('yuggoth')) expect(left).toContain(kind);
+  });
 });

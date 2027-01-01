@@ -112,7 +112,7 @@ import { startBestiary } from './ui/bestiary';
 import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/debugHooks';
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
-import { createGroundsSent } from './render/groundsSent';
+import { createGroundsSent, groundsAbout } from './render/groundsSent';
 import { snowClear, snowSend, snowTick } from './render/snow';
 import { snowField } from './render/snowField';
 import { createSnowPrints } from './render/snowPrints';
@@ -674,7 +674,7 @@ else {
   };
   const shell = createShell();
   if (entry === 'world') { // (a developer's flag; the world editor's reload goes straight back to the world)
-    makeAhead(); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
+    makeAhead(groundsAbout()); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
     launch(opts, shell);
   } else {
     const ready = prepare(shell); // 2026-12-28: in the dark before the menu, in silence (docs/TITLE.md)

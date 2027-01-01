@@ -5,10 +5,12 @@
  * What is not near is not sent, and takes none of the card's memory. Render only.
  */
 import type * as THREE from 'three';
+import { REGIONS } from '../data/regions';
 import { WORLD } from '../data/tuning';
-import { regionAt } from '../world/worldMap';
+import { realmAt } from '../world/worldMap';
 import { isScan } from '../data/groundScans';
 import { groundsOf, pairOf, patchFaceOf } from './groundFaces';
+import type { TextureKind } from './textures';
 import { createTexture, pairTexture } from './worldMaterial';
 
 const AHEAD = 1.5; // chunks past the farthest that is built, at which a realm is looked for
@@ -16,7 +18,7 @@ const WAYS = 8;
 const EVERY = 20; // frames between one look about and the next
 
 /** The pictures `region` is drawn with, each made when it is asked for. */
-function picturesOf(region: NonNullable<ReturnType<typeof regionAt>>): [key: string, make: () => THREE.Texture][] {
+function picturesOf(region: NonNullable<ReturnType<typeof realmAt>>): [key: string, make: () => THREE.Texture][] {
   const patch = patchFaceOf(region);
   const [first, second] = pairOf(patch);
   const out = groundsOf(region.id)
@@ -24,6 +26,26 @@ function picturesOf(region: NonNullable<ReturnType<typeof regionAt>>): [key: str
     .map((kind): [string, () => THREE.Texture] => [kind, () => createTexture(kind, 1)]);
   if (first && second) out.push([patch!, () => pairTexture(first, second, 1)]);
   return out;
+}
+
+/** The realms that the land about (x, z) is built of, or soon will be. */
+export function realmsAbout(x: number, z: number): NonNullable<ReturnType<typeof realmAt>>[] {
+  const reach = (WORLD.load + AHEAD) * WORLD.chunk;
+  const out = new Set<NonNullable<ReturnType<typeof realmAt>>>();
+  for (let i = -1; i < WAYS * 2; i++) {
+    const far = i < 0 ? 0 : i < WAYS ? reach * 0.5 : reach;
+    const region = realmAt(x + Math.sin((i / WAYS) * 2 * Math.PI) * far, z + Math.cos((i / WAYS) * 2 * Math.PI) * far);
+    if (region) out.add(region);
+  }
+  return [...out];
+}
+
+/** The grounds of the land that the world is first built of: about `at`, where the last game was left, and at home, by whose grounds the programs made ahead are made and where a new game begins. */
+export function groundsAbout(at?: { readonly x: number; readonly z: number }): TextureKind[] {
+  const home = REGIONS[0]!;
+  const tile = WORLD.regionChunks * WORLD.chunk;
+  const [x, z] = [(home.area[0] + home.area[2] / 2) * tile, (home.area[1] + home.area[3] / 2) * tile];
+  return [home, ...realmsAbout(x, z), ...(at ? realmsAbout(at.x, at.z) : [])].flatMap((r) => groundsOf(r.id));
 }
 
 export interface GroundsSent {
@@ -37,11 +59,8 @@ export function createGroundsSent(renderer: Pick<THREE.WebGLRenderer, 'initTextu
   let made: THREE.Texture | undefined;
   let frame = 0;
   const lookAbout = (x: number, z: number): void => {
-    const reach = (WORLD.load + AHEAD) * WORLD.chunk;
-    for (let i = -1; i < WAYS * 2; i++) {
-      const far = i < 0 ? 0 : i < WAYS ? reach * 0.5 : reach;
-      const region = regionAt(x + Math.sin((i / WAYS) * 2 * Math.PI) * far, z + Math.cos((i / WAYS) * 2 * Math.PI) * far);
-      if (!region || known.has(`realm ${region.id}`)) continue;
+    for (const region of realmsAbout(x, z)) {
+      if (known.has(`realm ${region.id}`)) continue;
       known.add(`realm ${region.id}`);
       for (const [key, make] of picturesOf(region)) {
         if (known.has(key)) continue;
