@@ -500,7 +500,7 @@ function breach(o: OpeningOptions): Opening {
   const r = stream(seed * 3);
   const face = 0.24; // how thick the wall's dressed skins are
   const wave = (line: readonly V2[], z: number, grow: number, k: number): V3[] => line.map((p, i): V3 => {
-    const q = (noise2(i * 0.83, k * 3.1, seed + 11) - 0.5) * 0.24;
+    const q = (noise2(i * 0.83, k * 3.1, seed + 11) - 0.5) * 0.24 + grow;
     const l = Math.hypot(p[0], p[1] - head.high * 0.45) || 1;
     return i === 0 || i === line.length - 1 ? [p[0], p[1], z] : [p[0] + (p[0] / l) * q, p[1] + ((p[1] - head.high * 0.45) / l) * q, z];
   });
