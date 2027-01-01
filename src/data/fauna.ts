@@ -23,7 +23,8 @@ export interface Critter {
   speed: number; // m/s at its quickest: in flight, at a run
   reach: number; // metres about its haunt it keeps to (a bat's loops, a rat's runs, a firefly's drift)
   startle: number; // metres: the investigator this near sends it off (twice as far at a run); 0: it never minds them
-  cry?: VoiceId; // what it says as it goes (its own recording if it has one: data/creatureSets.ts, by its name)
+  cry?: VoiceId; // what it says as it goes (its own recordings if it has any, by its name: data/creatureSets.ts, `go` for what is heard as it makes off and `call` for the rest)
+  says?: CritterId; // ...or those of another kind, whose voice it has
   idle?: number; // seconds between its cries, on the average, as it goes about undisturbed near the investigator (2026-12-25; none: it cries only as it is sent off)
   glow?: boolean; // a light of its own (drawn as a glow, not a sprite)
   // Of those that live in company (render/herdLife.ts):
@@ -45,8 +46,8 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   cat: { habit: 'prowl', size: 0.8, speed: 3, reach: 4, startle: 3.5, cry: 'meow', idle: 50 },
   firefly: { habit: 'drift', size: 0.1, speed: 0.5, reach: 4, startle: 0, glow: true },
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
-  rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2] },
-  rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6 },
+  rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2], cry: 'scurry' },
+  rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
 };
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */

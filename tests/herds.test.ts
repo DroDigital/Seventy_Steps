@@ -13,6 +13,7 @@ import { birth, live, startle, type Life } from '../src/render/critterLife';
 import { companyOf, type Company } from '../src/render/herdLife';
 import { chunkContent } from '../src/world/chunks';
 import { grazedIn, herdsIn, waterOver, type Herd } from '../src/world/herds';
+import { nestsOf } from '../src/world/haunts';
 import { inDungeon, standable, surface } from '../src/world/terrain';
 import { wayClear } from '../src/world/wayClear';
 import { chunkOf, regionRect } from '../src/world/worldMap';
@@ -71,6 +72,23 @@ describe('the companies of the ground', () => {
       expect(low?.tall, id).toBe(h.rule.bitten);
       expect(low?.r, id).toBe(h.rule.spread);
     }
+  });
+
+  it('a cat or a rat of the ground has a place trodden for it in what grows; one on a roof has none', () => {
+    const r = regionRect(REGIONS.find((q) => q.id === 'arkham')!);
+    let [low, high] = [0, 0];
+    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) {
+      const open = grazedIn(cx, cz);
+      for (const n of nestsOf(cx, cz)) {
+        const at = open.some((o) => o.x === n.x && o.z === n.z && o.tall <= 0.1);
+        const ground = ['cat', 'rat'].includes(n.critter) && Math.abs(n.y - surface(n.x, n.z)) < 0.3;
+        expect(at, `${n.critter} at ${n.x.toFixed(0)}, ${n.z.toFixed(0)}`).toBe(ground);
+        if (ground) low++;
+        else high++;
+      }
+    }
+    expect(low).toBeGreaterThan(5);
+    expect(high).toBeGreaterThan(5);
   });
 
   it('undisturbed they feed and stroll, each on their own ground and on the ground, and none walks through a thing that stands', () => {
