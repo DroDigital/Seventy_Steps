@@ -60,7 +60,7 @@ const second = {
   nods: piping([[/^neck_b[4-7]$/, [3, 0, 0]], ...arm('b1', [6, 4, -1], [-3, -10, 3], [3, 6, -2]), ...arm('b2', [13, 10, -8], [-22, -22, 13], [15, 12, -5])]),
   buckles: piping([ // it gives in the middle, and the top of it comes down upon the rest
     [/^neck_b[1-3]$/, [-9, 0, -3]], [/^neck_b[4-7]$/, [11, 0, 0]],
-    ...arm('b1', [25, 14, -7], [-11, -33, 8], [8, 18, -5]), ...arm('b2', [16, 20, -21], [-51, -29, 38], [41, 21, -13]),
+    ...arm('b1', [27, 9, -8], [-19, -22, 5], [10, 19, -4]), ...arm('b2', [22, 10, -13], [-54, -10, 17], [47, 20, -13]),
   ]),
   hauls: piping([ // the flute dragged in to it by both paws, and its neck shut over that
     [/^neck_b[1-3]$/, [5, -4, 0]], [/^neck_b[4-7]$/, [8, 0, 0]],
@@ -84,7 +84,7 @@ const HURT: MotionHurt = {
       ...first.chokes({ hold: 0.6, along: true }, 0.3), // (struck from behind it is thrown down over the flute as it is)
       breath('a', 0.32, { from: 0.02, to: 0.7, hold: 0.5, late: 0.015 }),
       ...heaved(9, 0, 0, { from: 0.3, beats: 2 }),
-      ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.8),
+      ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.55),
     ] },
     { at: /^neck_b$/, over: 1.25, does: [ // the second is the taller: it gives in the middle, and goes down by half; and the first goes on, and nods it up again by the beat
       ...second.buckles({ hold: 0.55 }),
@@ -154,7 +154,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
-  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.36 },
+  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.42 },
   waves: [{ bones: /^heap[12]$/, deg: 1.8, every: 5.4, late: 0.2, axes: [0.8, 1] }],
   swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 }],
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")

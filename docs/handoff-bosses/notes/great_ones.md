@@ -10,3 +10,5 @@ walk add fell back onto walk@1 (84 on 120 frames: jolt 47) -> own walk@1/run@1 g
 great_ones: taken up again by another Fri Jan  1 09:03:04 UTC 2027
 Filmed again l1-l7. Found: mantle swings through the breast after turns/as it backs away (in the clips alone too): trying bends; head bent far back in arrive ~171; speak nods down. Mend these, then wounds again, then tests/finals.
 bends mantle most 20 WORKS (mantle hangs behind; --was shows same as bends is the body's).
+ed5: bends 12; arrive/reap/speak head strokes eased
+ed6: arrive and reap good. Next wounds o1 (phase 0) o2 (phase 1)

@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index ac11b938e..903104142 100644
+index ac11b938e..a5ead4657 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -51,6 +51,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -57,21 +57,18 @@ index ac11b938e..903104142 100644
  - **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down. What a clip has shrunk away, a body that is not there yet, has no foot to be seen either.
  - **A blow that throws all of it, or whirls it round, faster than a foot could be set down** (`SWEPT`: the Unnamable's rush and maw, the Shoggoth's train, the Pipers' whirl) tears it loose: it is flung clear of the floor in its clip's own shape, and takes hold again where it comes to rest. Held to
    the ground it was drawn out into a needle three bodies long, or wrung like a cloth.
-@@ -267,8 +286,13 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -267,8 +286,8 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
  - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
  - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
-+<<<<<<< HEAD
- - `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground.
-+- `upheld`: what it holds up off the ground of its own strength (a trunk), and how far clear of it. `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
-+=======
+-- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground.
+-- `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
 +- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground. `scuttles`: hands on no arm, that go along under it of themselves. `falls`: what comes off it in a change of phase or in its death, and lies. `wields`: what is stiff in its hand, and is turned up there where it would go into the floor. `coat`: what it wears over its legs, where its model does not say that it is cloth.
- - `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
-+>>>>>>> work/e3
++- `upheld`: what it holds up off the ground of its own strength (a trunk), and how far clear of it. `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
  - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
  - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
  - `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
-@@ -290,13 +314,18 @@ wound how many pixels of the game's picture the struck place and the whole body
+@@ -290,13 +309,18 @@ wound how many pixels of the game's picture the struck place and the whole body
    than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
  - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
  - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
@@ -274,6 +271,18 @@ index 64ab04f5f..ddb3950df 100644
    hurt: { // a hide with too much in it: the blow goes round it in a wave; the paw that was struck is held up off the floor, and the silk mask is knocked from its place and settles again
      guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
      dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },
+diff --git a/src/data/motion/bosses/keziah_mason.ts b/src/data/motion/bosses/keziah_mason.ts
+index df3f03474..1b9337eb6 100644
+--- a/src/data/motion/bosses/keziah_mason.ts
++++ b/src/data/motion/bosses/keziah_mason.ts
+@@ -218,6 +218,7 @@ export const MOTION: Motion = {
+       ] },
+     ],
+   },
++  wields: /^(knife|bowl)$/, // (neither goes through the floor, however low she is bowed over it)
+   hurt: { // old and light: a blow goes far with her. She screeches, and wards with both arms: what she carries she never lets go of
+     give: 1.15, back: 1.1, looks: 0.5, knock: { far: 0.045, hz: 2, damp: 0.9 },
+     own: [
 diff --git a/src/data/motion/bosses/martins_beach_horror.ts b/src/data/motion/bosses/martins_beach_horror.ts
 index bd6cb0bb8..8dda9e8a1 100644
 --- a/src/data/motion/bosses/martins_beach_horror.ts
@@ -310,6 +319,18 @@ index 5fad1c936..4457c93ef 100644
        { from: 104, to: 150, does: [{ bones: BULK, turn: [0, 7, 11], side: 'own', beats: 1.5 }, { bones: CREST, turn: [0, 11, -11], side: 'own', beats: 1.5, from: 0.14 }, maw(13, { from: 0.2 })] },
      ],
      nug_burst: [
+diff --git a/src/data/motion/bosses/nyarlathotep_eldritch.ts b/src/data/motion/bosses/nyarlathotep_eldritch.ts
+index 5664b6fb2..1dc34e452 100644
+--- a/src/data/motion/bosses/nyarlathotep_eldritch.ts
++++ b/src/data/motion/bosses/nyarlathotep_eldritch.ts
+@@ -66,6 +66,7 @@ export const MOTION: Motion = {
+   rig: { hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: LEGS([4, 5, 8, 9]), limbs: /^(up|fore|hand)_[012367]$/ },
+   steps: { turn: { hips: 0, chest: 0, feet: 0.4 }, stride: [0.72, 1.32], lift: 0.09 }, // (its hips and the hollow stay on you, whichever way it goes: turned into its way as a beast is, it crossed its hands, and was hoisted up over them at every stride)
+   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
++  scuttles: /^creep_\d+$/, // (the small hands along that hem)
+   carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
+   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
+   shift: { every: [3, 7], over: 1, far: 0.03, list: 3, turn: 3 }, // (a tall thing on four hands: its weight goes from one pair to the other, and is seen to)
 diff --git a/src/data/motion/bosses/shoggoth_boss.ts b/src/data/motion/bosses/shoggoth_boss.ts
 index d17110fbc..787f8b30d 100644
 --- a/src/data/motion/bosses/shoggoth_boss.ts
@@ -328,6 +349,18 @@ index d17110fbc..787f8b30d 100644
        { from: 118, to: 158, does: [{ bones: /^core$/, turn: [-9, 0, 0], side: 'own', hold: 0.2 }] }, // (it holds itself back to stop, or the front of it would go into the floor)
        { from: 146, to: 173, does: [{ bones: /^core$/, turn: [0, -10, 11], side: 'own', beats: 1 }, { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 10], side: 'pair', beats: 2.5 }] },
      ],
+diff --git a/src/data/motion/bosses/simon_orne.ts b/src/data/motion/bosses/simon_orne.ts
+index 8c6816607..40590535d 100644
+--- a/src/data/motion/bosses/simon_orne.ts
++++ b/src/data/motion/bosses/simon_orne.ts
+@@ -274,6 +274,7 @@ export const MOTION: Motion = {
+       { bones: /^jaw$/, turn: [8, 0, 0], side: 'own', beats: 3, to: 0.75 },
+     ] }],
+   },
++  wields: /^sword$/, // (its point comes to lie on the ground as he goes down, and not in it)
+   hurt: { // he gives ground, and that is all he gives. The sword stays between you; beaten aside, it comes back to its line
+     give: 0.95, back: 1.2, pain: 0.9, looks: 0.35, clip: 0.45, slow: 0.9, knock: { far: 0.045, hz: 1.7, damp: 1, tilt: 3 },
+     own: [
 diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
 index 62ec1820b..2410d18e0 100644
 --- a/src/data/motion/bosses/whisperer.ts
@@ -374,7 +407,7 @@ index 2fb9f20b5..f9f084b32 100644
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b135..d380f3392 100644
+index f2bf0b135..95386428a 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -422,7 +455,7 @@ index f2bf0b135..d380f3392 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -327,13 +342,83 @@ export const HELD = {
+@@ -327,13 +342,78 @@ export const HELD = {
  /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
  export const LIES = {
    sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
@@ -435,13 +468,13 @@ index f2bf0b135..d380f3392 100644
 +  folds: 58, // ...and the most one that is swept round is left behind the one that draws it
    follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
-+<<<<<<< HEAD
+-  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 +  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second...
 +  sweeps: 7, // ...but none is swept round over it faster than this, radians a second, more than it moves of itself
 +} as const;
 +
-+/** One that dies and goes down on the ground (render/models/life/falls.ts). Shares are of its height. */
-+export const FALLS = {
++/** One that dies and goes down on the ground (render/models/life/deathFall.ts). Shares are of its height. */
++export const DEATH_FALL = {
 +  near: 0.012, // what of its skin is nearer the ground than this touches it...
 +  under: 0.12, // ...and what is deeper in it than this has gone down into it
 +  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
@@ -468,10 +501,6 @@ index f2bf0b135..d380f3392 100644
 +  out: 0.6, // of its links, by how many of the first the way it stands out from its body is told
 +  bows: [0.5, 0.2] as const, // how much one that hangs is swung out that way as it is raised, and by how much of its length it is by then
 +  steepest: 0.9, // the sine of how steeply any of it may be made to stand
-+=======
-+  turns: 5, // radians a second: how much faster than it goes of itself it is turned by the ground (flung over from being bent to the one side to being bent to the other)
-   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
-+>>>>>>> work/e3
 +} as const;
 +
 +/** Small hands that go along on the ground of themselves (`Motion.scuttles`: render/models/life/scuttle.ts). Seconds are a man's, lengths shares of the height. */
@@ -507,7 +536,7 @@ index f2bf0b135..d380f3392 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -354,6 +439,26 @@ export const DRAGS = {
+@@ -354,6 +434,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -534,7 +563,7 @@ index f2bf0b135..d380f3392 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
-@@ -362,7 +467,7 @@ export const SERPENT = {
+@@ -362,7 +462,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -923,6 +952,202 @@ index 81434e95a..12f5a778d 100644
    }
  
    /** Writes what the place of `bone` in `stand` asks of its pose. */
+diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
+new file mode 100644
+index 000000000..c669fa910
+--- /dev/null
++++ b/src/render/models/life/deathFall.ts
+@@ -0,0 +1,190 @@
++/**
++ * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
++ * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
++ * his height over the floor, and hands that had come down to catch him slid on it. Here what has come down stays where it lies, and the body
++ * falls from there: in every picture it is looked at what of its skin touches the ground, and the whole of it is moved by what most of that
++ * would have slid. A man falls forward over his own feet; one that has come down on his breast draws his feet after him. And a hand that its
++ * clip has a little way in the floor lies on it, at the end of an arm that bends the more. Where hands and feet are drawn apart on it, as far
++ * as its arms and legs let it each stays where it came down. What goes down into the ground goes there. Pure numbers, no Three.js, and nothing is allocated a frame.
++ */
++
++import { DEATH_FALL } from '../../../data/motion/motionTuning';
++import type { CreatureModel } from '../modelFormat';
++import type { Pose } from '../modelPose';
++import { lifted } from './clear';
++import { near, smooth } from './drift';
++import { hingesOf, reach, type Limb } from './limb';
++import { underneath, type Rig } from './rig';
++import { placeOn, type Stand } from './stand';
++
++type Point = readonly [number, number, number];
++interface Felt { bone: number; at: Point }
++
++const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
++const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
++
++/** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
++function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
++  const lod = model.lods[0];
++  if (!lod) return [];
++  const { pos, bones, weights, verts } = lod;
++  const far = new Map<number, { out: number; v: number }[]>();
++  for (let v = 0; v < verts; v++) for (let k = 0; k < 4; k++) {
++    const bone = bones[v * 4 + k];
++    if (weights[v * 4 + k] < MOSTLY || !which(bone)) continue;
++    let ends = far.get(bone);
++    if (!ends) far.set(bone, (ends = WAYS.map(() => ({ out: -Infinity, v: -1 }))));
++    WAYS.forEach(([x, y, z], i) => {
++      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
++      if (out > ends[i].out) [ends[i].out, ends[i].v] = [out, v];
++    });
++  }
++  return [...far].flatMap(([bone, ends]) => [...new Set(ends.map(({ v }) => v))].map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const })));
++}
++
++/** A hand or a foot. */
++interface End {
++  limb: Limb;
++  hinge: Float32Array;
++  skin: readonly Felt[];
++  long: number; // the limb's length, metres
++  arm: boolean;
++  down: boolean;
++  x: number; z: number; // how far off where its clip has it it is kept...
++  on: number; // ...which point of its skin touched the ground last (of a foot that goes over on its toes it is not the ankle that stays)...
++  atX: number; atZ: number; // ...and where its clip had that then, the whole moved as it was
++}
++
++export interface DeathFall {
++  /** All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead. */
++  lay(pose: Pose, stand: Stand, amount: number, dt: number): void;
++  /** It lives: nothing of that is left. */
++  forget(): void;
++}
++
++/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). */
++export function createDeathFall(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): DeathFall {
++  const { height, bones } = model;
++  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
++  const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
++  const theirs = new Set(limbs.flatMap(({ limb }) => [...limb.bones]));
++  for (const { upper, fore, hand } of rig.arms) {
++    if (upper < 0 || fore < 0 || hand < 0 || theirs.has(hand)) continue;
++    const way: number[] = [];
++    for (let b = hand; b >= 0 && b !== bones[upper].parent; b = bones[b].parent) way.unshift(b);
++    if (way.length > 2 && way[0] === upper) limbs.push({ limb: { bones: way, knee: Math.max(1, way.indexOf(fore)), below: underneath(model, hand), point: { bone: hand, at: bones[hand].at } }, arm: true });
++  }
++  const hinges = hingesOf(model, limbs.map(({ limb }) => limb), [...model.clips.values()].filter((c) => /^(idle|walk|death)$/.test(c.name)));
++  const ends = limbs.map(({ limb, arm }, i): End => {
++    const last = limb.bones[limb.bones.length - 1];
++    const long = limb.bones.reduce((sum, b, k) => (k ? sum + Math.hypot(...bones[b].at.map((v, c) => v - bones[limb.bones[k - 1]].at[c])) : 0), 0);
++    return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0 };
++  });
++  const feet = new Set(rig.legs.flatMap(({ sole }) => [...sole]));
++  const weighs = felt.map(({ bone }) => (feet.has(bone) ? DEATH_FALL.feet : 1));
++  const [now, was] = [new Float32Array(felt.length * 3), new Float32Array(felt.length * 3)];
++  const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
++  const spot = new Float32Array(3);
++  let known = false;
++  let [x, z, vx, vz, toX, toZ] = [0, 0, 0, 0, 0, 0]; // how far all of it is moved, how fast that changes, and how far it is to be
++
++  /** How most of what touches the ground slides over it, metres a second, into `M`; whether anything does. */
++  const M: [number, number] = [0, 0];
++  const slides = (dt: number): boolean => {
++    let n = 0;
++    let all = 0;
++    M[0] = M[1] = 0;
++    for (let i = 0; i < felt.length; i++) {
++      const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
++      if (high > DEATH_FALL.near || now[i * 3 + 1] < -DEATH_FALL.under * height) continue; // (what has gone down into the ground is held by nothing)
++      const share = (1 - smooth(high / DEATH_FALL.near)) * weighs[i];
++      if (share <= 0) continue;
++      [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
++      [M[0], M[1], all] = [M[0] + share * slipX[n], M[1] + share * slipZ[n], all + share];
++      n++;
++    }
++    if (!n) return false;
++    [M[0], M[1]] = [M[0] / all, M[1] / all];
++    // (the middling of them and not the mean: of two feet of which one is drawn up, the other stands quite still)
++    const soft = DEATH_FALL.still * height;
++    for (let pass = 0; pass < DEATH_FALL.passes; pass++) {
++      let [sx, sz, sum] = [0, 0, 0];
++      for (let i = 0; i < n; i++) {
++        const by = shareOf[i] / Math.hypot(slipX[i] - M[0], slipZ[i] - M[1], soft);
++        [sx, sz, sum] = [sx + by * slipX[i], sz + by * slipZ[i], sum + by];
++      }
++      [M[0], M[1]] = [sx / sum, sz / sum];
++    }
++    return true;
++  };
++
++  /** What of its ends has come down stays there, as far as its limb lets it; and none of them is in the floor. */
++  const keeps = (pose: Pose, stand: Stand, amount: number, dt: number): void => {
++    for (const end of ends) {
++      const { limb, hinge, skin, long } = end;
++      if (!skin.length) continue;
++      placeOn(model, stand, skin[end.on].bone, skin[end.on].at, spot, 0);
++      const [goesX, goesZ] = [spot[0] + x - end.atX, spot[2] + z - end.atZ];
++      let low = Infinity;
++      skin.forEach(({ bone, at }, i) => {
++        placeOn(model, stand, bone, at, spot, 0);
++        if (spot[1] >= low) return;
++        low = spot[1];
++        [end.on, end.atX, end.atZ] = [i, spot[0] + x, spot[2] + z];
++      });
++      const a = limb.bones[limb.bones.length - 1] * 3;
++      const { p } = stand;
++      const out = smooth(p[limb.bones[0] * 3 + 1] / height / DEATH_FALL.goes); // (one whose shoulder is in the ground is in it as well)
++      const down = low < (end.down ? 2 : 1) * DEATH_FALL.near * height && low > -DEATH_FALL.under * height && out > 0;
++      if (known && down && end.down) [end.x, end.z] = [end.x - goesX, end.z - goesZ];
++      else if (dt > 0) {
++        const lets = near(DEATH_FALL.lets * root, dt);
++        [end.x, end.z] = [end.x * (1 - lets), end.z * (1 - lets)];
++      }
++      end.down = down;
++      const far = Math.hypot(end.x, end.z);
++      const [most, freely] = [DEATH_FALL.keeps * long, 0.6 * DEATH_FALL.keeps * long];
++      if (far > 2 * most) [end.x, end.z] = [(end.x * 2 * most) / far, (end.z * 2 * most) / far];
++      const kept = out * (far <= freely ? 1 : (freely + (most - freely) * Math.tanh((far - freely) / (most - freely))) / far); // (and the nearer it is to the end of its reach the more it is drawn after)
++      const up = end.arm ? lifted(-low, DEATH_FALL.eases * height) * out * amount : 0;
++      if (far * kept < 1e-4 && up < 1e-4) continue;
++      for (let c = 0; c < 4; c++) Q[c] = stand.q[(a / 3) * 4 + c];
++      reach(model, pose, stand, limb, hinge, p[a] + end.x * kept, p[a + 1] + up, p[a + 2] + end.z * kept, Q, 0, 1, 1);
++    }
++  };
++
++  return {
++    forget() {
++      if (!known) return;
++      known = false;
++      x = z = vx = vz = toX = toZ = 0;
++      for (const end of ends) [end.down, end.x, end.z] = [false, 0, 0];
++    },
++    lay(pose, stand, amount, dt) {
++      for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
++      if (known && dt > 0) {
++        const held = slides(dt);
++        if (held) [toX, toZ] = [toX - M[0] * dt, toZ - M[1] * dt];
++        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
++        const w = 1 / (DEATH_FALL.takes * root);
++        const e = Math.exp(-w * dt);
++        const [offX, offZ] = [x - toX, z - toZ];
++        const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];
++        [x, z] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
++        [vx, vz] = [(vx - w * byX) * e, (vz - w * byZ) * e];
++      }
++      was.set(now);
++      keeps(pose, stand, amount, dt);
++      known = true;
++      bones.forEach(({ parent }, i) => {
++        stand.p[i * 3] += x;
++        stand.p[i * 3 + 2] += z;
++        if (parent >= 0) return;
++        pose.pos[i * 3] += x;
++        pose.pos[i * 3 + 2] += z;
++      });
++    },
++  };
++}
++
++const Q = new Float32Array(4);
 diff --git a/src/render/models/life/fallen.ts b/src/render/models/life/fallen.ts
 new file mode 100644
 index 000000000..3537fe9fe
@@ -989,204 +1214,8 @@ index 000000000..3537fe9fe
 +    }
 +  };
 +}
-diff --git a/src/render/models/life/falls.ts b/src/render/models/life/falls.ts
-new file mode 100644
-index 000000000..115d5dcc1
---- /dev/null
-+++ b/src/render/models/life/falls.ts
-@@ -0,0 +1,190 @@
-+/**
-+ * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
-+ * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
-+ * his height over the floor, and hands that had come down to catch him slid on it. Here what has come down stays where it lies, and the body
-+ * falls from there: in every picture it is looked at what of its skin touches the ground, and the whole of it is moved by what most of that
-+ * would have slid. A man falls forward over his own feet; one that has come down on his breast draws his feet after him. And a hand that its
-+ * clip has a little way in the floor lies on it, at the end of an arm that bends the more. Where hands and feet are drawn apart on it, as far
-+ * as its arms and legs let it each stays where it came down. What goes down into the ground goes there. Pure numbers, no Three.js, and nothing is allocated a frame.
-+ */
-+
-+import { FALLS } from '../../../data/motion/motionTuning';
-+import type { CreatureModel } from '../modelFormat';
-+import type { Pose } from '../modelPose';
-+import { lifted } from './clear';
-+import { near, smooth } from './drift';
-+import { hingesOf, reach, type Limb } from './limb';
-+import { underneath, type Rig } from './rig';
-+import { placeOn, type Stand } from './stand';
-+
-+type Point = readonly [number, number, number];
-+interface Felt { bone: number; at: Point }
-+
-+const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
-+const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
-+
-+/** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
-+function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
-+  const lod = model.lods[0];
-+  if (!lod) return [];
-+  const { pos, bones, weights, verts } = lod;
-+  const far = new Map<number, { out: number; v: number }[]>();
-+  for (let v = 0; v < verts; v++) for (let k = 0; k < 4; k++) {
-+    const bone = bones[v * 4 + k];
-+    if (weights[v * 4 + k] < MOSTLY || !which(bone)) continue;
-+    let ends = far.get(bone);
-+    if (!ends) far.set(bone, (ends = WAYS.map(() => ({ out: -Infinity, v: -1 }))));
-+    WAYS.forEach(([x, y, z], i) => {
-+      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-+      if (out > ends[i].out) [ends[i].out, ends[i].v] = [out, v];
-+    });
-+  }
-+  return [...far].flatMap(([bone, ends]) => [...new Set(ends.map(({ v }) => v))].map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const })));
-+}
-+
-+/** A hand or a foot. */
-+interface End {
-+  limb: Limb;
-+  hinge: Float32Array;
-+  skin: readonly Felt[];
-+  long: number; // the limb's length, metres
-+  arm: boolean;
-+  down: boolean;
-+  x: number; z: number; // how far off where its clip has it it is kept...
-+  on: number; // ...which point of its skin touched the ground last (of a foot that goes over on its toes it is not the ankle that stays)...
-+  atX: number; atZ: number; // ...and where its clip had that then, the whole moved as it was
-+}
-+
-+export interface Falls {
-+  /** All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead. */
-+  lay(pose: Pose, stand: Stand, amount: number, dt: number): void;
-+  /** It lives: nothing of that is left. */
-+  forget(): void;
-+}
-+
-+/** `loose`: the bones of `model` that swing by themselves, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). */
-+export function createFalls(model: CreatureModel, rig: Rig, loose: ReadonlySet<number>, whole: boolean, root: number): Falls {
-+  const { height, bones } = model;
-+  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
-+  const limbs = rig.legs.filter((l) => l.bones.length > 2).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
-+  const theirs = new Set(limbs.flatMap(({ limb }) => [...limb.bones]));
-+  for (const { upper, fore, hand } of rig.arms) {
-+    if (upper < 0 || fore < 0 || hand < 0 || theirs.has(hand)) continue;
-+    const way: number[] = [];
-+    for (let b = hand; b >= 0 && b !== bones[upper].parent; b = bones[b].parent) way.unshift(b);
-+    if (way.length > 2 && way[0] === upper) limbs.push({ limb: { bones: way, knee: Math.max(1, way.indexOf(fore)), below: underneath(model, hand), point: { bone: hand, at: bones[hand].at } }, arm: true });
-+  }
-+  const hinges = hingesOf(model, limbs.map(({ limb }) => limb), [...model.clips.values()].filter((c) => /^(idle|walk|death)$/.test(c.name)));
-+  const ends = limbs.map(({ limb, arm }, i): End => {
-+    const last = limb.bones[limb.bones.length - 1];
-+    const long = limb.bones.reduce((sum, b, k) => (k ? sum + Math.hypot(...bones[b].at.map((v, c) => v - bones[limb.bones[k - 1]].at[c])) : 0), 0);
-+    return { limb, hinge: hinges[i], skin: skinOf(model, (b) => b === last || (limb.below.includes(b) && !loose.has(b))), long, arm, down: false, x: 0, z: 0, on: 0, atX: 0, atZ: 0 };
-+  });
-+  const feet = new Set(rig.legs.flatMap(({ sole }) => [...sole]));
-+  const weighs = felt.map(({ bone }) => (feet.has(bone) ? FALLS.feet : 1));
-+  const [now, was] = [new Float32Array(felt.length * 3), new Float32Array(felt.length * 3)];
-+  const [shareOf, slipX, slipZ] = [new Float32Array(felt.length), new Float32Array(felt.length), new Float32Array(felt.length)];
-+  const spot = new Float32Array(3);
-+  let known = false;
-+  let [x, z, vx, vz, toX, toZ] = [0, 0, 0, 0, 0, 0]; // how far all of it is moved, how fast that changes, and how far it is to be
-+
-+  /** How most of what touches the ground slides over it, metres a second, into `M`; whether anything does. */
-+  const M: [number, number] = [0, 0];
-+  const slides = (dt: number): boolean => {
-+    let n = 0;
-+    let all = 0;
-+    M[0] = M[1] = 0;
-+    for (let i = 0; i < felt.length; i++) {
-+      const high = Math.max(now[i * 3 + 1], was[i * 3 + 1]) / height;
-+      if (high > FALLS.near || now[i * 3 + 1] < -FALLS.under * height) continue; // (what has gone down into the ground is held by nothing)
-+      const share = (1 - smooth(high / FALLS.near)) * weighs[i];
-+      if (share <= 0) continue;
-+      [shareOf[n], slipX[n], slipZ[n]] = [share, (now[i * 3] - was[i * 3]) / dt, (now[i * 3 + 2] - was[i * 3 + 2]) / dt];
-+      [M[0], M[1], all] = [M[0] + share * slipX[n], M[1] + share * slipZ[n], all + share];
-+      n++;
-+    }
-+    if (!n) return false;
-+    [M[0], M[1]] = [M[0] / all, M[1] / all];
-+    // (the middling of them and not the mean: of two feet of which one is drawn up, the other stands quite still)
-+    const soft = FALLS.still * height;
-+    for (let pass = 0; pass < FALLS.passes; pass++) {
-+      let [sx, sz, sum] = [0, 0, 0];
-+      for (let i = 0; i < n; i++) {
-+        const by = shareOf[i] / Math.hypot(slipX[i] - M[0], slipZ[i] - M[1], soft);
-+        [sx, sz, sum] = [sx + by * slipX[i], sz + by * slipZ[i], sum + by];
-+      }
-+      [M[0], M[1]] = [sx / sum, sz / sum];
-+    }
-+    return true;
-+  };
-+
-+  /** What of its ends has come down stays there, as far as its limb lets it; and none of them is in the floor. */
-+  const keeps = (pose: Pose, stand: Stand, amount: number, dt: number): void => {
-+    for (const end of ends) {
-+      const { limb, hinge, skin, long } = end;
-+      if (!skin.length) continue;
-+      placeOn(model, stand, skin[end.on].bone, skin[end.on].at, spot, 0);
-+      const [goesX, goesZ] = [spot[0] + x - end.atX, spot[2] + z - end.atZ];
-+      let low = Infinity;
-+      skin.forEach(({ bone, at }, i) => {
-+        placeOn(model, stand, bone, at, spot, 0);
-+        if (spot[1] >= low) return;
-+        low = spot[1];
-+        [end.on, end.atX, end.atZ] = [i, spot[0] + x, spot[2] + z];
-+      });
-+      const a = limb.bones[limb.bones.length - 1] * 3;
-+      const { p } = stand;
-+      const out = smooth(p[limb.bones[0] * 3 + 1] / height / FALLS.goes); // (one whose shoulder is in the ground is in it as well)
-+      const down = low < (end.down ? 2 : 1) * FALLS.near * height && low > -FALLS.under * height && out > 0;
-+      if (known && down && end.down) [end.x, end.z] = [end.x - goesX, end.z - goesZ];
-+      else if (dt > 0) {
-+        const lets = near(FALLS.lets * root, dt);
-+        [end.x, end.z] = [end.x * (1 - lets), end.z * (1 - lets)];
-+      }
-+      end.down = down;
-+      const far = Math.hypot(end.x, end.z);
-+      const [most, freely] = [FALLS.keeps * long, 0.6 * FALLS.keeps * long];
-+      if (far > 2 * most) [end.x, end.z] = [(end.x * 2 * most) / far, (end.z * 2 * most) / far];
-+      const kept = out * (far <= freely ? 1 : (freely + (most - freely) * Math.tanh((far - freely) / (most - freely))) / far); // (and the nearer it is to the end of its reach the more it is drawn after)
-+      const up = end.arm ? lifted(-low, FALLS.eases * height) * out * amount : 0;
-+      if (far * kept < 1e-4 && up < 1e-4) continue;
-+      for (let c = 0; c < 4; c++) Q[c] = stand.q[(a / 3) * 4 + c];
-+      reach(model, pose, stand, limb, hinge, p[a] + end.x * kept, p[a + 1] + up, p[a + 2] + end.z * kept, Q, 0, 1, 1);
-+    }
-+  };
-+
-+  return {
-+    forget() {
-+      if (!known) return;
-+      known = false;
-+      x = z = vx = vz = toX = toZ = 0;
-+      for (const end of ends) [end.down, end.x, end.z] = [false, 0, 0];
-+    },
-+    lay(pose, stand, amount, dt) {
-+      for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
-+      if (known && dt > 0) {
-+        const held = slides(dt);
-+        if (held) [toX, toZ] = [toX - M[0] * dt, toZ - M[1] * dt];
-+        // (it is a weight, and comes after that as one: what is kept where it lies makes up for it)
-+        const w = 1 / (FALLS.takes * root);
-+        const e = Math.exp(-w * dt);
-+        const [offX, offZ] = [x - toX, z - toZ];
-+        const [byX, byZ] = [(vx + w * offX) * dt, (vz + w * offZ) * dt];
-+        [x, z] = [toX + (offX + byX) * e, toZ + (offZ + byZ) * e];
-+        [vx, vz] = [(vx - w * byX) * e, (vz - w * byZ) * e];
-+      }
-+      was.set(now);
-+      keeps(pose, stand, amount, dt);
-+      known = true;
-+      bones.forEach(({ parent }, i) => {
-+        stand.p[i * 3] += x;
-+        stand.p[i * 3 + 2] += z;
-+        if (parent >= 0) return;
-+        pose.pos[i * 3] += x;
-+        pose.pos[i * 3 + 2] += z;
-+      });
-+    },
-+  };
-+}
-+
-+const Q = new Float32Array(4);
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cca..970429471 100644
+index 255bd1cca..f2659cfd4 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
@@ -1202,7 +1231,7 @@ index 255bd1cca..970429471 100644
    skim: Skim | null; // it steps aside from a blow (slip.ts)
    springs: boolean; // or springs from it, and none of its feet is on the ground
    free: boolean; // no foot is held (it flies, it rises out of the ground, it is dying)
-+  falls: boolean; // it is dying, and comes down on the ground: falls.ts keeps what has
++  falls: boolean; // it is dying, and comes down on the ground: deathFall.ts keeps what has
    begun: boolean; // what it does with its legs has just changed
    swung: Swung; // how far it is carried aside, a beast that goes sidelong
  }
@@ -1628,7 +1657,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..80d52212f 100644
+index 7c60fc975..2bb0463ba 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1639,19 +1668,19 @@ index 7c60fc975..80d52212f 100644
  import { boundsFrom, createBound, framesAt, layBound, leapOf, sitsUp, stepBound } from './bound';
  import { createCarriage, layCarriage } from './carriage';
  import { createCasting, layCast, layCoil } from './cast';
-@@ -30,6 +31,11 @@ import { createDart, layDart, stepDart } from './dart';
+@@ -27,9 +28,11 @@ import { besideOf, createPassing, layBeside } from './column';
+ import { createCreep, pullsOf } from './creep';
+ import { lateness, sampleCurve } from './curve';
+ import { createDart, layDart, stepDart } from './dart';
++import { createDeathFall } from './deathFall';
  import { layDrive } from './drive';
  import { near } from './drift';
  import type { Swung } from './course';
-+<<<<<<< HEAD
-+import { createFalls } from './falls';
-+=======
 +import { createFallen } from './fallen';
-+>>>>>>> work/e3
  import { createFeet, type Footing } from './feet';
  import { createHands } from './hands';
  import { footworkOf } from './footwork';
-@@ -42,15 +48,19 @@ import { heldOf, holderOf, layHeld } from './held';
+@@ -42,15 +45,19 @@ import { heldOf, holderOf, layHeld } from './held';
  import { hingesOf, swingLeaf } from './hinge';
  import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
  import { createLegs } from './legs';
@@ -1671,7 +1700,7 @@ index 7c60fc975..80d52212f 100644
  import { createSerpent } from './serpent';
  import { createStrewn } from './strewn';
  import { createSetDown } from './setDown';
-@@ -61,8 +71,10 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
+@@ -61,8 +68,10 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
  import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
  import { surgeOf, turnSurge } from './surge';
  import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
@@ -1682,7 +1711,7 @@ index 7c60fc975..80d52212f 100644
  import { shortOf } from './withdraw';
  
  /** What the player has just made its pose of. */
-@@ -202,12 +214,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -202,12 +211,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const scale = size / model.height;
    const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
    const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
@@ -1696,7 +1725,7 @@ index 7c60fc975..80d52212f 100644
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const falls = place ? null : createFalls(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
++  const deathFall = place ? null : createDeathFall(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
 +  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -1704,7 +1733,7 @@ index 7c60fc975..80d52212f 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -376,6 +397,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -376,6 +394,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
        setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
        solveStand(model, pose, clipStand);
@@ -1712,7 +1741,7 @@ index 7c60fc975..80d52212f 100644
        if (fresh) {
          [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +498,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -476,7 +495,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1721,7 +1750,7 @@ index 7c60fc975..80d52212f 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +511,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +508,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
@@ -1739,16 +1768,16 @@ index 7c60fc975..80d52212f 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +541,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +538,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
 -          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), begun: legsDo !== legsAre, swung,
-+          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), falls: now.dying && !!falls, begun: legsDo !== legsAre, swung,
++          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), falls: now.dying && !!deathFall, begun: legsDo !== legsAre, swung,
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +563,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +560,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -1757,7 +1786,7 @@ index 7c60fc975..80d52212f 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,7 +576,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,7 +573,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -1767,7 +1796,7 @@ index 7c60fc975..80d52212f 100644
        legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
-@@ -566,11 +592,22 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +589,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
@@ -1777,16 +1806,13 @@ index 7c60fc975..80d52212f 100644
        keepSwing(manner.softs, stand);
 +      upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
        layHands(hurt, model, rig, pose, stand, dt, minds);
-+<<<<<<< HEAD
-+      if (now.dying && !fresh) falls?.lay(pose, stand, 1 - alive, dt);
-+      else falls?.forget();
-+      if (things) layHeld(things, model, pose, clipStand, stand); // (the hand is where it is to be, in death as well)
-+      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
-+=======
++      // (its hands are where they are to be from here on, in death as well: and now what they hold)
++      if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
++      else deathFall?.forget();
        if (things) layHeld(things, model, pose, clipStand, stand);
 +      fallen?.(pose, clipStand, stand);
 +      wielded?.(pose, stand);
-+>>>>>>> work/e3
++      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
      },
    };
  }
@@ -2533,10 +2559,10 @@ index 000000000..0f5006d23
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..85b207d68 100644
+index e5e0b46b9..224b4fac9 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -20,12 +20,35 @@ export interface Lying {
+@@ -20,12 +20,30 @@ export interface Lying {
    kept: Uint8Array; // whether it was kept from going as it would when it was last drawn: 1 bent no further, 2 on the ground
    way: Float32Array; // which way it was drawn then, in the world
    round: Float32Array; // how fast its end was coming round on the ground then, radians a second
@@ -2545,11 +2571,9 @@ index e5e0b46b9..85b207d68 100644
 +  was: Float32Array; // which way it would have pointed then with no ground under it...
 +  goes: Float32Array; // ...and how fast it went from that, up and round: the sine of it and radians a second
    free: Float32Array; // and how it would be turned with no ground under it: what it bears goes on from that (a tail raised at its root does not stand up)
-+  was: Float32Array; // and which way that pointed when it was last drawn
  }
  
 -const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
-+<<<<<<< HEAD
 +const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
 +
 +/** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
@@ -2569,13 +2593,10 @@ index e5e0b46b9..85b207d68 100644
 +  }
 +  return down.length ? down.sort((p, q) => p - q)[Math.floor(0.9 * (down.length - 1))] : 0;
 +}
-+=======
-+const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free' | 'was'>>>();
-+>>>>>>> work/e3
  
  /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
  export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -55,19 +78,24 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -55,19 +73,20 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
        if (Math.hypot(...way) < LIES.least * height && up >= 0) way = from.map((v, c) => 0.8 * (v - bones[up].at[c]));
        long[i] = Math.hypot(...way);
        way.forEach((v, c) => (dir[i * 3 + c] = v / (long[i] || 1)));
@@ -2587,11 +2608,7 @@ index e5e0b46b9..85b207d68 100644
      had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
    }
 -  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
-+<<<<<<< HEAD
 +  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4) };
-+=======
-+  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4), was: new Float32Array(n * 3) };
-+>>>>>>> work/e3
  }
  
  /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
@@ -2603,16 +2620,16 @@ index e5e0b46b9..85b207d68 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -93,17 +121,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +112,24 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
 -  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
-+<<<<<<< HEAD
-+  const bends = bendable(own, dir, o);
-+  [V.x, V.y, V.z] = [ux, uy, uz];
++  const bends = l.first[i] ? BENDS : bendable(l, i);
 +  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o, bends) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
-+  if (l.kept[i] < 2) l.round[i] = 0;
+   if (l.kept[i] < 2) l.round[i] = 0;
+-  if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
+-  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
 +  const drawn = !swings && !l.first[i]; // (after the one before it)
 +  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
@@ -2620,14 +2637,6 @@ index e5e0b46b9..85b207d68 100644
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
 +  l.was[o + 2] = uz;
-+=======
-+  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(l, i, borne) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
-   if (l.kept[i] < 2) l.round[i] = 0;
-   if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
-   if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
-+  if (dt >= 0) goesOver(l, o, ux, uy, uz, -straight(over, long), dt);
-+  for (const [c, u] of [ux, uy, uz].entries()) l.was[o + c] = u;
-+>>>>>>> work/e3
    const [x, y, z] = [V.x, V.y, V.z];
    way[o] = x;
    way[o + 1] = y;
@@ -2641,7 +2650,7 @@ index e5e0b46b9..85b207d68 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +156,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +137,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -2661,61 +2670,44 @@ index e5e0b46b9..85b207d68 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,19 +193,47 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,19 +174,30 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
 -const BENDS = [Math.cos(LIES.bends * DEG), Math.sin(LIES.bends * DEG)] as const;
 +const BENDS = Math.cos(LIES.bends * DEG);
-+<<<<<<< HEAD
 +const FOLDS = Math.cos(LIES.folds * DEG);
-+
-+/** The cosine of how far the joint at `o` may be bent: as far as any bends, or as it is curled of itself (`own`), if that is further. */
-+function bendable(own: Turn, dir: Float32Array, o: number): number {
-+  pointed(own, dir, o);
-+  return Math.min(BENDS, V.x * dir[o] + V.y * dir[o + 1] + V.z * dir[o + 2]);
+ 
+-/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
+-function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
++/** The cosine of how far the joint of bone `i` may be bent: as far as any bends, or as it is of itself with no ground under either link (it curls, or is flung out through the air: `V`), if that is further. */
++function bendable(l: Lying, i: number): number {
++  const { x, y, z } = V;
++  const u = l.up[i] * 4;
++  pointed([l.free[u], l.free[u + 1], l.free[u + 2], l.free[u + 3]], l.dir, i * 3);
++  const own = V.x * x + V.y * y + V.z * z;
++  [V.x, V.y, V.z] = [x, y, z];
++  return Math.min(BENDS, own);
 +}
 +
 +/** Brings `V` no further round than it bends at one joint (`bends`) from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
 +function unfold(borne: Turn, dir: Float32Array, o: number, bends: number): boolean {
-+=======
- 
--/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
--function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
-+/**
-+ * Brings `V`, the way bone `i` points, no further round than it bends at one joint from how it rests on what bears it: past that its skin
-+ * folds up like paper. Whether it had to. Where it bends further of itself, with no ground under either of them, it may (2027-01-01: Hastur's
-+ * rags, flung out through the air, were held to less than they swung, each from where the one before had been held, and flicked right over).
-+ */
-+function unfold(l: Lying, i: number, borne: Turn): boolean {
-+  const o = i * 3;
-+>>>>>>> work/e3
    const { x, y, z } = V;
--  pointed(borne, dir, o);
-+  const u = l.up[i] * 4;
-+  pointed([l.free[u], l.free[u + 1], l.free[u + 2], l.free[u + 3]], l.dir, o);
-+  const most = Math.min(BENDS, V.x * x + V.y * y + V.z * z); // (the cosine of it)
-+  pointed(borne, l.dir, o);
+   pointed(borne, dir, o);
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const dot = ux * x + uy * y + uz * z;
    const [ox, oy, oz] = [x - ux * dot, y - uy * dot, z - uz * dot];
    const n = Math.hypot(ox, oy, oz);
 -  const past = dot < BENDS[0] && n > 1e-4;
-+<<<<<<< HEAD
+-  if (!past) [V.x, V.y, V.z] = [x, y, z];
+-  else [V.x, V.y, V.z] = [ux * BENDS[0] + (ox * BENDS[1]) / n, uy * BENDS[0] + (oy * BENDS[1]) / n, uz * BENDS[0] + (oz * BENDS[1]) / n];
 +  const past = dot < bends - 1e-4 && n > 1e-4;
 +  const by = Math.sqrt(1 - bends * bends) / n;
 +  [V.x, V.y, V.z] = past ? [ux * bends + ox * by, uy * bends + oy * by, uz * bends + oz * by] : [x, y, z];
-+=======
-+  const past = dot < most - 1e-6 && n > 1e-4;
-+  const across = Math.sqrt(Math.max(0, 1 - most * most)) / (n || 1);
-   if (!past) [V.x, V.y, V.z] = [x, y, z];
--  else [V.x, V.y, V.z] = [ux * BENDS[0] + (ox * BENDS[1]) / n, uy * BENDS[0] + (oy * BENDS[1]) / n, uz * BENDS[0] + (oz * BENDS[1]) / n];
-+  else [V.x, V.y, V.z] = [ux * most + ox * across, uy * most + oy * across, uz * most + oz * across];
-+>>>>>>> work/e3
    return past;
  }
  
-@@ -176,41 +262,113 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+@@ -176,41 +226,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
  }
  
  /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */
@@ -2726,22 +2718,14 @@ index e5e0b46b9..85b207d68 100644
    const [ux, uy, uz] = [V.x, V.y, V.z];
    [V.x, V.y, V.z] = [x, y, z];
 -  if (ux * x + uy * y + uz * z >= BENDS[0]) return;
-+<<<<<<< HEAD
 +  if (ux * x + uy * y + uz * z >= bends) return;
-+=======
-+  if (ux * x + uy * y + uz * z >= BENDS) return;
-+>>>>>>> work/e3
    const [level, flat] = [Math.hypot(ux, uz), Math.hypot(x, z)];
    if (level < 1e-3 || flat < 1e-3) return;
    const to = Math.atan2(ux, uz);
    let off = Math.atan2(x, z) - to;
    off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
 -  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS[0] - uy * y) / (level * flat))));
-+<<<<<<< HEAD
 +  const most = Math.acos(Math.min(1, Math.max(-1, (bends - uy * y) / (level * flat))));
-+=======
-+  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS - uy * y) / (level * flat))));
-+>>>>>>> work/e3
    if (Math.abs(off) <= most) return;
    const at = to + Math.sign(off) * most;
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
@@ -2771,7 +2755,15 @@ index e5e0b46b9..85b207d68 100644
 +    const n = 2 * (x * hx + y * hy + z * hz);
 +    [C[0], C[1], C[2]] = [x * n - hx, y * n - hy, z * n - hz];
    }
-+<<<<<<< HEAD
+-  const [x, y, z] = [ux + off[o], uy + off[o + 1], uz + off[o + 2]];
+-  const n = Math.hypot(x, y, z);
+-  if (n < 0.2) return; // (from the one way to the very other: there is no way between)
+-  [V.x, V.y, V.z] = [x / n, y / n, z / n];
+-  if (V.y >= least) return;
+-  const flat = Math.hypot(V.x, V.z);
+-  if (flat < 1e-4) return;
+-  const on = Math.sqrt(1 - least * least) / flat;
+-  [V.x, V.y, V.z] = [V.x * on, least, V.z * on];
 +  return C;
 +}
 +
@@ -2801,46 +2793,6 @@ index e5e0b46b9..85b207d68 100644
 +  const left = off + Math.max(-most * dt, Math.min(most * dt, (off + runs) * e - off));
 +  goes[g + 1] = Math.max(-most, Math.min(most, (goes[g + 1] - LIES.eases * runs) * e));
 +  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
-+=======
-   const [x, y, z] = [ux + off[o], uy + off[o + 1], uz + off[o + 2]];
-   const n = Math.hypot(x, y, z);
-   if (n < 0.2) return; // (from the one way to the very other: there is no way between)
-   [V.x, V.y, V.z] = [x / n, y / n, z / n];
-+  atLeast(least);
-+}
-+
-+/** `V`, no lower than `least`. */
-+function atLeast(least: number): void {
-   if (V.y >= least) return;
-   const flat = Math.hypot(V.x, V.z);
-   if (flat < 1e-4) return;
-   const on = Math.sqrt(1 - least * least) / flat;
-   [V.x, V.y, V.z] = [V.x * on, least, V.z * on];
-+>>>>>>> work/e3
-+}
-+
-+const between = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): number => Math.acos(Math.min(1, Math.max(-1, ax * bx + ay * by + az * bz)));
-+
-+/**
-+ * What lies held on the ground while the limb behind it goes on round is bent ever further to one side, and past straight back it is on a
-+ * sudden bent as far to the other: `V` comes over to that from how it was last drawn, and no faster than so far more than it goes of itself
-+ * (the way (ux, uy, uz), and before that `was`). (Till 2027-01-01 the end of a rope of Shub-Niggurath's flew over in one picture as she turned.)
-+ */
-+function goesOver(l: Lying, o: number, ux: number, uy: number, uz: number, least: number, dt: number): void {
-+  const { way, was } = l;
-+  const [ax, ay, az] = [way[o], way[o + 1], way[o + 2]];
-+  const far = between(ax, ay, az, V.x, V.y, V.z);
-+  const most = LIES.turns * dt + between(was[o], was[o + 1], was[o + 2], ux, uy, uz);
-+  if (far <= most) return;
-+  const over = Math.sin(far);
-+  if (over < 0.05) { // (straight back: round over the ground, and not up over itself)
-+    const [s, c] = [Math.sin(most), Math.cos(most)];
-+    [V.x, V.y, V.z] = [ax * c + az * s, ay, az * c - ax * s];
-+  } else {
-+    const [a, b] = [Math.sin(far - most) / over, Math.sin(most) / over];
-+    [V.x, V.y, V.z] = [ax * a + V.x * b, ay * a + V.y * b, az * a + V.z * b];
-+  }
-+  atLeast(least);
  }
 diff --git a/src/render/models/modelDrape.ts b/src/render/models/modelDrape.ts
 index 604ebff61..1ede868e4 100644

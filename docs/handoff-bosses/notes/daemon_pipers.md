@@ -12,3 +12,6 @@
 - 09:03 second helper took over: read all; refilming whole state now (r4_*).
 - phase-1 wounds re-filmed close (r4_p1.png): good, the 'spikes' in small pictures are only the coarse level of detail. Next: phase 0 life, dodge, turn.
 - dodge: foot drawn to a plank by the engine's pour (POURS, 3 m in 14 frames). --was does not show changes of sole (skin is read by the live file). Trying sole.high .36 live.
+- sole.high .2 -> .42: the whole heap is drawn out in the dodge, not a plank under it; .5 stiffens the heap. Checking wounds with it (r4_w.png)
+- wounds close (r4_c.png): good; neck_b's lower paw b2 hooks back 39 cm off its flute, neck_a's a3 32 cm, second leans out too far for neck_a. Fitting arms against the whole wound (wfit.mjs)
+- buckles b1/b2 refitted over the whole wound (paw off 39 -> ~15 cm); second leans out .55 in neck_a's wound; neck_a, paw_b, mass are as good as the fit gets
