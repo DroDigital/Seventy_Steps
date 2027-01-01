@@ -113,21 +113,35 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     /** Whether a tree of these stands so far from the realm's heart. */
     const so = (x: number, z: number): boolean => !g.off || rng() < liked(g.off, offHeart(planting, x, z));
     const room = (rect.x1 - rect.x0 - 20), deep = (rect.z1 - rect.z0 - 20);
-    for (let n = Math.round(g.groves * km2); n > 0; n--) {
-      const [cx, cz, r] = [rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng(), range(g.radius, rng())];
+    const grove = (cx: number, cz: number, r: number): void => {
       const fall = slopeOf(cx, cz);
       const along = Math.hypot(fall.x, fall.z) > 0.06 ? Math.atan2(-fall.z, fall.x) : rng() * Math.PI; // the bearing it is long on: across the fall of the land
       const [ux, uz] = [Math.sin(along), Math.cos(along)];
       const [main, other] = [draw(g, rng()), draw(g, rng())];
+      const at = (p: number, q: number): readonly [number, number] => [cx + ux * p - uz * q, cz + uz * p + ux * q];
+      if (g.rows) {
+        const [m, n] = [Math.round((r * 1.2) / g.apart), Math.round((r * 0.85) / g.apart)];
+        for (let i = -m; i <= m; i++) for (let j = -n; j <= n; j++) {
+          const [x, z] = at((i + (rng() - 0.5) * 0.1) * g.apart, (j + (rng() - 0.5) * 0.1) * g.apart);
+          if (Math.hypot(i / (m + 0.5), j / (n + 0.5)) < 1.12 && fit(x, z, 0.35, g.apart * 0.62) && so(x, z)) tree(main, x, z, 0.45 + 0.35 * rng());
+        }
+        return;
+      }
       const tries = Math.ceil((r * r * 9) / (g.apart * g.apart));
       for (let t = 0; t < tries; t++) {
         const [a, d] = [rng() * Math.PI * 2, Math.sqrt(rng())];
-        const [p, q] = [Math.cos(a) * d * r * 1.35, Math.sin(a) * d * r * 0.74];
-        const [x, z] = [cx + ux * p - uz * q, cz + uz * p + ux * q];
+        const [x, z] = at(Math.cos(a) * d * r * 1.35, Math.sin(a) * d * r * 0.74);
         const apart = g.apart * (0.72 + 0.5 * d + 0.3 * rng()); // (close in its middle, loose at its rim)
         if (fit(x, z, 0.35, apart) && so(x, z)) tree(rng() < 0.78 ? main : other, x, z, 1 - 0.8 * d);
       }
+    };
+    const had: XZ[] = [];
+    for (const p of g.about ? ground.props : []) {
+      if (!g.about!.includes(p.kind) || had.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < g.radius[1] * 1.5)) continue;
+      had.push(p);
+      grove(p.x, p.z, range(g.radius, rng()));
     }
+    for (let n = Math.round(g.groves * km2); n > 0; n--) grove(rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng(), range(g.radius, rng()));
     for (let n = Math.round(g.lone * km2); n > 0; n--) {
       const [x, z] = [rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng()];
       if (fit(x, z, 0.35, g.apart * 1.3) && so(x, z)) tree(draw(g, rng()), x, z, 0.35 + 0.65 * rng());

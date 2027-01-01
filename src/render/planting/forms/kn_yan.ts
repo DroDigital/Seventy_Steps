@@ -9,13 +9,13 @@ import type { V3 } from '../../../core/geom';
 import { bow, hex, layOut, lit, mixed, tapered, type Brush, type Paint, type Pen, type Point, type RGB } from '../brush';
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
-import { cells, cloud, clouds, painted, ramp } from '../grain';
+import { cells, clouds, painted, ramp } from '../grain';
 import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { turned, type Ring, type Turned } from '../turned';
 
 const [DEEP, MID, TIP] = [hex('#26312d'), hex('#57695c'), hex('#a3b39c')];
 const [NIGHT, BLUE, SKY] = [hex('#34487c'), hex('#7794cc'), hex('#c3d6ee')];
-const [STONE, BONE] = [hex('#6f736a'), hex('#d6d2bd')];
+const BONE = hex('#d6d2bd');
 const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#b18f45'), hex('#e2cb8c')];
 
 const TURN = Math.PI * 2;
@@ -228,7 +228,6 @@ function far(b: Brush, r: Rng): void {
   }
 }
 
-type Level_ = 0 | 1 | 2;
 const STILL: Make = { flex: 0.3, flutter: 0 };
 const LIT: V3 = v(0, 1, 0);
 const upright = (o: Turned): Turned => ({ flex: 0.3, ...o });

@@ -4,11 +4,13 @@
  * forms (render/planting/forms/). Every realm has a file of its own in data/plantings/, and a line here. Metres throughout. Data only.
  */
 
+import type { PropKind } from './regions';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
+import { KN_YAN } from './plantings/kn_yan';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -107,6 +109,10 @@ export interface Groves {
   readonly kinds: readonly { readonly kind: 'tree' | 'pine'; readonly form: string; readonly weight: number; readonly tall: readonly [number, number]; readonly stout?: number }[];
   /** How far from the realm's `heart` they stand. */
   readonly off?: Like;
+  /** Planted by a rule and not by the wind: trunk behind trunk and beside trunk, square, all of a height, `apart` metres between them. */
+  readonly rows?: true;
+  /** Each such thing of the land has a grove of these about it, besides those that lie by chance. */
+  readonly about?: readonly PropKind[];
 }
 
 /** What was sculpted and is solid (data/stands.ts), and stands among the land's trees and stones: how many to a square kilometre, by how many together, how tall, and where it likes to be. */
@@ -188,7 +194,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, yuggoth: YUGGOTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
