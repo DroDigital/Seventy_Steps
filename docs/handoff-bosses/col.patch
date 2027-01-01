@@ -2260,10 +2260,10 @@ index e550636a1..2bac7fc0c 100644
  });
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..99f0ee0b3
+index 000000000..0a3e4f4fe
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,406 @@
+@@ -0,0 +1,426 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -2553,6 +2553,26 @@ index 000000000..99f0ee0b3
 +        stepGame(g, emptyInput());
 +      });
 +      expect(hit, `${key} ${blow}`).toBe(true);
++    }
++  });
++
++  it('the next blow of a chain finds him: what it turns to is not swept round before it', () => {
++    for (const [key, blow, next] of [['yig', 'yig_coils_2', 'yig_coils_3'], ['medusa_gorgon', 'gorgon_dance', 'gorgon_dance_2']] as const) {
++      const missed: number[] = [];
++      for (let side = -3; side <= 3; side++) {
++        const { g, boss } = at(key);
++        hush(g, boss);
++        put(g, boss, side * 0.35, skinAt(g, boss, side * 0.35) + 0.05);
++        const struck = new Set<string>();
++        g.events.on('Hit', (e) => void (e.target === g.player.id && e.attacker === boss && struck.add(g.ecs.c.actor.get(boss)!.move!)));
++        startMove(g.ecs.c.actor.get(boss)!, blow);
++        for (let f = 0; f < 200; f++) {
++          hush(g, boss);
++          stepGame(g, emptyInput());
++        }
++        if (!struck.has(next)) missed.push(side);
++      }
++      expect(missed, `${key}: ${next} went by him from these sides`).toEqual([]);
 +    }
 +  });
 +
