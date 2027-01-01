@@ -131,7 +131,7 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..cb66924dc
+index 000000000..40bb78934
 --- /dev/null
 +++ b/src/data/solidTuning.ts
 @@ -0,0 +1,92 @@
@@ -161,7 +161,7 @@ index 000000000..cb66924dc
 +
 +  keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
 +
-+  back: 4, // ...and where he stands before one whose blow is on its way, he goes straight back from it if he is clear of it so within this many times the way he would go to the side
++  back: 4, // one who stands before a body whose blow is on its way is borne straight back before it, and not round to its side where the blow goes by him, if that frees him within this many times the shortest way
 +
 +  // What a dodge goes through while nothing can touch it: limbs, and only such as a man could be thrown past. Never the trunk, never a colossus's leg.
 +  thin: 0.6, // metres: the radius of a part he may roll through
@@ -1109,10 +1109,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..0e2e2d4a0
+index 000000000..78aa47a8d
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,769 @@
+@@ -0,0 +1,772 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1499,7 +1499,7 @@ index 000000000..0e2e2d4a0
 +    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
 +    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) {
 +      [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
-+      blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces || Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3;
++      blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces;
 +    }
 +    const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
 +    const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
@@ -1656,7 +1656,10 @@ index 000000000..0e2e2d4a0
 +  }
 +}
 +
-+/** Whether one at (x, z) before a body that is about to strike him is clear of it straight back from its middle, no further off than he is asked to go elsewhere times `SOLID.back`: in `outX`, `outZ` how far. */
++/**
++ * Whether one at (x, z), before a body that is about to strike him, comes clear of what is in him straight back from its middle, within `SOLID.back` times
++ * as far as the shortest way (`far`): in `outX`, `outZ` the way.
++ */
 +function backFrom(x: number, y: number, z: number, radius: number, height: number, far: number): boolean {
 +  const d = Math.hypot(x - blowX, z - blowZ);
 +  if (d < 0.1) return false;
