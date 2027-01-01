@@ -27,9 +27,9 @@ export const SPIKE_LOOK = {
   /** What is shaken up out of the holes as it warns: grains and puffs a second, how large a grain is, how much of them shows where there is no light. */
   shaken: { grains: 60, puffs: 14, size: 0.042, caught: 0.95 },
   nails: { across: 7, missing: 0.16, tall: [0.24, 0.66], thick: 0.026, hole: 0.03, late: 3, rise: 3, glow: 0.32 },
-  coral: { across: 5, missing: 0.14, tall: [0.34, 0.74], thick: 0.048, hole: 0.042, late: 4, rise: 5, glow: 0 },
+  coral: { across: 5, missing: 0.14, tall: [0.34, 0.74], thick: 0.048, hole: 0.042, late: 4, rise: 5, glow: 0.14 },
   crystals: { across: 5, missing: 0.24, tall: [0.4, 0.86], thick: 0.072, hole: 0.045, late: 2, rise: 3, glow: 0.16 },
-  stakes: { across: 5, missing: 0.2, tall: [0.42, 0.84], thick: 0.042, hole: 0.04, late: 4, rise: 4, glow: 0 },
+  stakes: { across: 5, missing: 0.2, tall: [0.42, 0.84], thick: 0.042, hole: 0.04, late: 4, rise: 4, glow: 0.2 },
 } as const;
 
 /** What looses bolts from a wall (render/traps/darts.ts): how soon in its warning the mouth is open (a share of it), how far its volley strays (metres; what it strikes does not), how long what struck the wall trembles (seconds), how broad the air it parts (metres) and how much of that shows with no light on it; and when in its warning a point of steel in there catches the light (shares of it), and how large (metres). */

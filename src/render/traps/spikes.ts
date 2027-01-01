@@ -15,6 +15,7 @@ import type { MakeTrap, TrapStage } from './made';
 import { treadOf } from './tread';
 import { bits, dust, drops, often } from './trapFx';
 import { tint } from '../meshKit';
+import type { WorldMaterialOptions } from '../worldMaterial';
 
 type Stuff = 'metal' | 'wood' | 'stone' | 'cloth' | 'crystal';
 interface Point { x: number; z: number; h: number; r: number; seed: number; parts: Partial<Record<Stuff, Geo[]>> }
@@ -86,7 +87,10 @@ function stake(p: Point): void {
 
 const MAKE = { nails: nail, coral, crystals: crystal, stakes: stake } as const;
 type SpikeForm = keyof typeof MAKE;
-const BY: Readonly<Record<SpikeForm, () => THREE.ShaderMaterial>> = { nails: METAL, coral: STONE, crystals: METAL, stakes: WOOD };
+/** What the body of each is of, and wears a light of its own on (`SPIKE_LOOK.glow`): the crystals' theirs, the rest just enough to stand out of the dark of a landing. */
+const OF: Readonly<Record<SpikeForm, Partial<WorldMaterialOptions>>> = {
+  nails: { finish: 'metal' }, coral: { texture: 'hewn', neutralCloth: false, seed: 11, vary: 0.3 }, crystals: { gloss: [0.7, 26, 0.4] }, stakes: { texture: 'wood', neutralCloth: false, seed: 8 },
+};
 
 /** Where the points stand: scattered, none near another, the same each time. */
 function scatter(form: SpikeForm, seed: number): Point[] {
@@ -141,8 +145,8 @@ export const makeSpikes: MakeTrap = (l, s) => {
   const root = new THREE.Group();
   const points = scatter(form, s.seed);
   for (const p of points) MAKE[form](p);
-  const glow = form === 'crystals' ? lightOf(L.glow, { gloss: [0.7, 26, 0.4] }) : form === 'nails' ? lightOf(L.glow, { finish: 'metal' }) : null; // (the nails': enough of it that they stand out of the dark of a landing)
-  const stuffOf: Readonly<Record<Stuff, () => THREE.Material>> = { metal: () => (form === 'nails' && glow) || METAL(), wood: WOOD, stone: STONE, cloth: CLOTH, crystal: () => glow ?? BY[form]() };
+  const glow = lightOf(L.glow, OF[form]);
+  const stuffOf: Readonly<Record<Stuff, () => THREE.Material>> = { metal: form === 'nails' ? () => glow : METAL, wood: form === 'stakes' ? () => glow : WOOD, stone: form === 'coral' ? () => glow : STONE, cloth: CLOTH, crystal: () => glow };
   const low = bed?.how === 'soft' ? PLATE_LOOK.soft.low[bed.floor] ?? PLATE_LOOK.soft.low.other! : 0;
   const top = (x: number, z: number): number => (topOf(s.dungeon, s.piece, at.x + x, at.z + z) ?? at.y) - at.y - low * (bed ? giveOf(bed, x, z) : 0);
 
@@ -194,7 +198,7 @@ export const makeSpikes: MakeTrap = (l, s) => {
         q.body.position.y = up - q.tall;
         q.body.rotation.set(0.012 * Math.sin(m.time * 61 + k) * (state === 'warn' ? 1 : 0), 0, 0.012 * Math.cos(m.time * 57 + k * 2) * (state === 'warn' ? 1 : 0));
       });
-      if (glow) glow.uniforms.uEmissive!.value = L.glow + (form === 'nails' ? 0 : state === 'warn' ? 0.35 * m.warn : state === 'on' ? 0.35 * Math.exp(-t / 30) : 0);
+      if (form === 'crystals') glow.uniforms.uEmissive!.value = L.glow + (state === 'warn' ? 0.35 * m.warn : state === 'on' ? 0.35 * Math.exp(-t / 30) : 0);
       if (!m.near) return;
       if (state === 'warn') for (let i = often(SPIKE_LOOK.shaken.grains, m.dt); i > 0; i--) bits(s.particles, spot(), { n: 1, r: 0.03, out: 0.3, up: 0.8 + m.warn, size: SPIKE_LOOK.shaken.size, color: s.dust, caught: i % 2 ? 0 : SPIKE_LOOK.shaken.caught });
       if (state === 'warn') for (let i = often(SPIKE_LOOK.shaken.puffs, m.dt); i > 0; i--) dust(s.particles, spot(), { n: 1, r: 0.05, out: 0.1, up: 0.25, size: 0.16, alpha: 0.3 + 0.3 * m.warn, life: 0.9, color: s.dust, caught: SPIKE_LOOK.shaken.caught * 0.7 });
@@ -209,6 +213,6 @@ export const makeSpikes: MakeTrap = (l, s) => {
         if (form === 'crystals') flashLight({ x: at.x, y: at.y + 0.5, z: at.z }, [0.4, 0.62, 1], 0.8, 5, 0.6);
       }
     },
-    drop: () => glow?.dispose(),
+    drop: () => glow.dispose(),
   };
 };

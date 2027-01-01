@@ -48,13 +48,13 @@ export function bits(p: Particles, at: V3, o: Bits): void {
 
 /** Drops of water thrown up. */
 export function drops(p: Particles, at: V3, o: Bits): void {
-  const { r = 0.3, out = 1, up = 2.6, size = 0.05, way } = o;
+  const { r = 0.3, out = 1, up = 2.6, size = 0.05, way, caught = 0 } = o;
   for (let i = 0; i < o.n; i++) {
     const [a, d] = [turn(), Math.sqrt(Math.random())];
     const v = out * any(0.3, 1.2);
     p.spawn({
       x: at.x + Math.sin(a) * d * r, y: at.y + 0.05, z: at.z + Math.cos(a) * d * r, vx: Math.sin(a) * v + (way?.x ?? 0), vy: up * any(0.4, 1.2) + (way?.y ?? 0), vz: Math.cos(a) * v + (way?.z ?? 0),
-      life: any(0.5, 1), size: size * any(0.6, 1.4), color: o.color, alpha: 0.8, gravity: 9.8, drag: 0.2, shape: 'streak', stretch: 0.14, hold: 0.6, floor: o.floor ?? p.ground?.(at.x, at.z) ?? at.y, bounce: 0,
+      life: any(0.5, 1), size: size * any(0.6, 1.4), color: scaleRgb(o.color, caught || 1), glow: caught > 0, alpha: 0.8, gravity: 9.8, drag: 0.2, shape: 'streak', stretch: 0.14, hold: 0.6, floor: o.floor ?? p.ground?.(at.x, at.z) ?? at.y, bounce: 0,
     });
   }
 }

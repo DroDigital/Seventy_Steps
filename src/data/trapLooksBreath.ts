@@ -36,7 +36,7 @@ export const VENT_LOOK = {
   /** The puff-balls: x, z, how big, and how many rays it has if it is an earth-star; how much they swell, and how the light comes through their skins. */
   fungi: { balls: [[0, 0, 0.27, 7], [0.42, 0.2, 0.17, 6], [-0.38, 0.28, 0.19, 0], [-0.3, -0.36, 0.15, 6], [0.24, -0.42, 0.2, 0], [0.62, -0.18, 0.1, 0], [-0.62, -0.06, 0.11, 0], [0.06, 0.52, 0.12, 0]], swell: 0.42, shine: 0.34 },
   /** The pool: how far across from its middle, how tall its reeds stand, how many bubbles it has at once; and the light that wanders in its breath. */
-  bog: { pool: 0.95, reed: [0.35, 1.05], bubbles: 13, wisp: [0.62, 0.82, 0.5], power: 0.9 },
+  bog: { pool: 0.95, reed: [0.35, 1.05], bubbles: 13, wisp: [0.62, 0.78, 0.5], power: 0.34, lights: 0.4, caught: 0.9 },
   /** The figure: how large it lies against a man's own size, how thick, and its own light at rest and as it draws breath. */
   nitre: { big: 1.18, high: 0.075, shine: [0.07, 0.3] },
 } as const;

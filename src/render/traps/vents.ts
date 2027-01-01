@@ -26,7 +26,10 @@ const STIR: Readonly<Record<VapourForm, Stir>> = {
   },
   jar: (q, m, p) => bits(p, q, { n: 1 + Math.round(2 * m.warn), r: 0.18, out: 0.12, up: 0.7 + 1.5 * m.warn, size: 0.018, color: [0.78, 0.84, 0.92], other: [0.5, 0.58, 0.7], life: 0.7 }), // the grains leap, and leap higher
   fungi: (q, m, p) => dust(p, { x: q.x, y: q.y + 0.2, z: q.z }, { n: 1, r: 0.06, out: 0.12, up: 0.4 + 0.5 * m.warn, size: 0.09, grow: 2.5, alpha: 0.4, life: 0.9, color: [0.68, 0.6, 0.36] }), // it leaks at the mouth
-  bog: (q, _m, p) => drops(p, q, { n: 3, r: 0.05, out: 0.35, up: 1.3, size: 0.03, color: [0.42, 0.46, 0.3] }),
+  bog: (q, m, p) => { // it seethes, and the gas that comes up burns for a moment as marsh gas does: what there is to see of it in a hall with no light
+    drops(p, q, { n: 3, r: 0.05, out: 0.35, up: 1.3, size: 0.036, color: [0.42, 0.46, 0.3], caught: Math.random() < 0.5 ? VENT_LOOK.bog.caught : 0 });
+    if (Math.random() < VENT_LOOK.bog.lights * (0.4 + 0.6 * m.warn)) p.spawn({ x: q.x, y: q.y + 0.04, z: q.z, vx: 0.2 * (Math.random() - 0.5), vy: 0.3 + 0.3 * Math.random(), vz: 0.2 * (Math.random() - 0.5), life: 0.5 + 0.4 * Math.random(), size: 0.1 + 0.08 * m.warn, grow: 0.5, color: [0.5, 0.6, 0.38], colorEnd: [0.16, 0.24, 0.2], glow: true, alpha: 0.6, drag: 0.5, shape: 'wisp', rot: Math.random() * 6.28, spin: 1.5 - 3 * Math.random() });
+  },
   nitre: (q, _m, p) => p.spawn({ x: q.x + 0.3 * (Math.random() - 0.5), y: q.y, z: q.z + 0.3 * (Math.random() - 0.5), vx: 0, vy: 0.25 + 0.5 * Math.random(), vz: 0, life: 1.1, size: 0.24, grow: 1.7, color: [0.7, 0.7, 0.52], alpha: 0.2, drag: 0.6, shape: 'puff', thick: Math.random() * 0.99, rot: Math.random() * 6, spin: 0.5 }),
 };
 /** What each throws up as it goes. */
