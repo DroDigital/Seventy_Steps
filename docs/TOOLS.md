@@ -30,6 +30,8 @@ each needs and the doc that explains it.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
   fails on a stale bake); `--check` only names the stale ones. It prints how far each colossus's parts stand inside its capsule.
+- `node tools/solid.mjs [name ...] [--quick] [--jobs 2] [--json out.json] [--against before.json]` (2026-12-31): how solid each horror is to him: how often and how deep he
+  stands in a part, as the simulation has it and as it is drawn, the most he is moved in a frame, how long he is held, and which blows land otherwise than in a measure kept before.
 - `python3 -I tools/creatures/repaint.py <id> [more] [--out dir] [--page out.png] [--dry]` (2026-12-24): paints a shipped creature model's page anew from its
   `creatures/<id>_paint.py` and the Tripo pieces in `build/`, and keeps the skin, the bones and every clip as they are; about 40 s a creature. It writes the
   record of the self-hit pass and the hurt shape's mark anew with it (their measures do not change). `--out` leaves the shipped file alone and writes the

@@ -7,6 +7,7 @@ import { worldLayout } from '../world/placements';
 import { inDungeon, standable } from '../world/terrain';
 import { engagedFights } from './bossFight';
 import { isAbsent, type Game } from './components';
+import { isSolid, partsPush } from './solid';
 
 /** A dungeon room, or a boss arena out to the chariot's own margin. */
 export function mountPlaceForbidden(x: number, z: number): boolean {
@@ -50,6 +51,11 @@ function pressed(g: Game, sample: V3, radius: number): { x: number; z: number } 
     if (id === g.player.id || id === rider || isAbsent(g, id)) continue;
     const pos = g.ecs.c.transform.get(id)?.pos;
     if (!pos) continue;
+    if (body.solid && isSolid(g, id)) { // (2026-12-31) a horror holds the ridden off as it does the investigator: by its parts
+      const push = partsPush(g, id, out.x, sample.y, out.z, radius, MOUNT_TRAVERSAL.height);
+      if (push) [out.x, out.z] = [out.x + push.x, out.z + push.z];
+      continue;
+    }
     const [dx, dz, least] = [out.x - pos.x, out.z - pos.z, radius + body.radius];
     const d = Math.hypot(dx, dz);
     if (d >= least) continue;

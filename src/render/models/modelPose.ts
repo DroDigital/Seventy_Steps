@@ -260,6 +260,28 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   if (chains) chains.live = true;
 }
 
+/** The bones of a body `w` of the way from how it stood at one moment to how it stands at the next, moved by (dx, dy, dz): as `boneMatrices` leaves them, into `s` and `out`. */
+export function bonesBetween(model: CreatureModel, a: { bones: PoseScratch; mats: Float32Array }, b: { bones: PoseScratch; mats: Float32Array }, w: number, dx: number, dy: number, dz: number, s: PoseScratch, out: Float32Array): void {
+  const n = model.bones.length;
+  const by = [dx, dy, dz];
+  for (let i = 0; i < n * 4; i += 4) {
+    const [p, q] = [a.bones.wq, b.bones.wq];
+    const sign = p[i] * q[i] + p[i + 1] * q[i + 1] + p[i + 2] * q[i + 2] + p[i + 3] * q[i + 3] < 0 ? -1 : 1;
+    let long = 0;
+    for (let k = i; k < i + 4; k++) {
+      s.wq[k] = p[k] + (sign * q[k] - p[k]) * w;
+      long += s.wq[k] * s.wq[k];
+    }
+    long = Math.sqrt(long) || 1;
+    for (let k = i; k < i + 4; k++) s.wq[k] /= long;
+  }
+  for (let i = 0; i < n * 3; i++) {
+    s.wp[i] = a.bones.wp[i] + (b.bones.wp[i] - a.bones.wp[i]) * w + by[i % 3];
+    s.ws[i] = a.bones.ws[i] + (b.bones.ws[i] - a.bones.ws[i]) * w;
+  }
+  for (let i = 0; i < n * 12; i++) out[i] = a.mats[i] + (b.mats[i] - a.mats[i]) * w + (i % 4 === 3 ? by[((i % 12) - 3) / 4] : 0);
+}
+
 /** A chain's bone that lies on the ground (`lies`), or is bent no further, turned as `q` in the world: its tip is there, and what drove it on is spent. */
 function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean, spent: boolean): void {
   const child = chainsOf(model).child[bone];
