@@ -149,6 +149,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
      along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+   - `combed`: where one wind has made all of it what it is, the bearing that what `bows` is bowed to and how far that wanders from drift to drift (none: each drift its own way).
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
      (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.

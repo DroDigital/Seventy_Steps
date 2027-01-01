@@ -656,15 +656,15 @@ const rockweed: Form = {
   drape(b, line, out, r) {
     const n = line.length - 1;
     const across = (k: number): V3 => unit(cross(UP, { x: out[k]!.x, y: 0, z: out[k]!.z }));
-    for (let k = n; k >= 1; k--) for (let q = 0; q < 2; q++) { // (the highest first: each hangs over the one below)
-      const i = Math.max(0, k - (q ? 1 : 0));
-      const t = q * 0.5;
-      const at = plus({ x: line[k]!.x + (line[i]!.x - line[k]!.x) * t, y: line[k]!.y + (line[i]!.y - line[k]!.y) * t, z: line[k]!.z + (line[i]!.z - line[k]!.z) * t }, across(k), (r() * 2 - 1) * 0.2);
-      const long = Math.min(at.y + 0.04, between(r, 0.3, 0.62));
-      if (long < 0.1) continue;
-      const half = between(r, 0.1, 0.17);
+    for (let k = n; k >= 1; k--) for (let q = 0; q < 4; q++) { // (the highest first: each hangs over the one below)
+      const i = Math.max(0, k - 1);
+      const t = q * 0.25;
+      const at = plus({ x: line[k]!.x + (line[i]!.x - line[k]!.x) * t, y: line[k]!.y + (line[i]!.y - line[k]!.y) * t, z: line[k]!.z + (line[i]!.z - line[k]!.z) * t }, across(k), (r() * 2 - 1) * 0.26);
+      at.y -= r() * 0.24; // (a tide's line is no ruler's)
+      const long = between(r, 0.3, 0.66);
+      const half = between(r, 0.12, 0.2);
       const phase = r();
-      b.strip([plus(plus(at, UP, -long), out[k]!, 0.035), plus(plus(at, UP, -long * 0.45), out[k]!, 0.075), plus(at, out[k]!, 0.012)], () => half, across(k), 'rags', { v: [0.16 + 0.3 * r(), 1], light: [1.08, 0.84], flex: 0, bough: [0.06, 0], flutter: 0.06, phase, normal: unit(plus(out[k]!, UP, 0.8)) });
+      b.strip([plus(plus(at, UP, -long), out[k]!, 0.035), plus(plus(at, UP, -long * 0.45), out[k]!, 0.075), plus(at, out[k]!, 0.012)], (q) => half * (1 - 0.5 * q * q), across(k), 'rags', { v: [0.16 + 0.3 * r(), 1], light: [1.08, 0.84], flex: 0, bough: [0.06, 0], flutter: 0.06, phase, normal: unit(plus(out[k]!, UP, 0.8)) });
     }
   },
 };
