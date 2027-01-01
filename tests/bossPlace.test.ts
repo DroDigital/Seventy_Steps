@@ -46,7 +46,14 @@ function putDown(id: string, x = 6, z = 6): { g: Game; player: Entity; e: Entity
   return { g, player, e };
 }
 
-/** The investigator walks at it, and on, for `ticks`. */
+/** Another creature, with no will of its own. */
+function another(g: Game): Entity {
+  const e = spawnCreature(g, 'deep_one', { x: -20, z: 20, yaw: 0 })!;
+  g.ecs.c.brain.delete(e);
+  return e;
+}
+
+/** `player` walks at it, and on, for `ticks`. */
 function walkInto(g: Game, player: Entity, e: Entity, ticks: number): void {
   const to = g.ecs.c.transform.get(e)!;
   const at = { ...to.pos };
@@ -76,20 +83,25 @@ describe('nothing pushes about what cannot walk', () => {
     expect(g.ecs.c.shove.has(e), 'and the wind is spent').toBe(false);
   });
 
-  it('one that can walk gives way still, and so does what has left its chair', () => {
+  it('one that can walk gives way still to another creature, and so does what has left its chair; and not to the investigator, who is stopped at its skin (2026-12-31: docs/BOSS_SOLID.md)', () => {
     const { g, player, e } = putDown('joseph_curwen');
     const { pos } = g.ecs.c.transform.get(e)!;
     const z = pos.z;
     walkInto(g, player, e, 180);
+    expect(pos.z).toBeLessThan(z + 0.02);
+    expect(g.ecs.c.transform.get(player)!.pos.z).toBeLessThan(z);
+    place(g, player, -20, -20, 0);
+    walkInto(g, another(g), e, 180);
     expect(pos.z).toBeGreaterThan(z + 0.3);
 
     const chair = putDown('whisperer');
     const at = chair.g.ecs.c.transform.get(chair.e)!.pos;
-    walkInto(chair.g, chair.player, chair.e, 60);
+    const who = another(chair.g);
+    walkInto(chair.g, who, chair.e, 60);
     expect(at.z).toBe(6);
     morph(chair.g, chair.e, 'whisperer', 'eldritch');
     expect(chair.g.ecs.c.body.get(chair.e)!.placed).toBeUndefined();
-    walkInto(chair.g, chair.player, chair.e, 180);
+    walkInto(chair.g, who, chair.e, 180);
     expect(at.z).toBeGreaterThan(6.3);
   });
 });

@@ -20,8 +20,11 @@ export const SOLID = {
 
   // A blow is a hit, not a push.
   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
+  trail: 14, // ...and for which, once it can strike no more, they go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the blow that follows
 
   keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
+
+  back: 4, // one who stands before a body whose blow is on its way is borne straight back before it, and not round to its side where the blow goes by him, if that frees him within this many times the shortest way
 
   // What a dodge goes through while nothing can touch it: limbs, and only such as a man could be thrown past. Never the trunk, never a colossus's leg.
   thin: 0.6, // metres: the radius of a part he may roll through
@@ -63,8 +66,8 @@ const FEELS = 0.25; // metres: a `trunk` thinner than this is one it feels about
 
 export const isLimb = (part: string, radius: number): boolean => LIMB.test(part) || (part === 'trunk' && radius < FEELS);
 
-/** Limbs of one kind go together: the arm with the hand that strikes, on its own side. */
-const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/];
+/** Limbs of one kind go together: the arm with the hand that strikes, on its own side; the tail with the coil it ends. */
+const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/, /^(tail|rattle|coil)/];
 const CORE = /^(mass|body|belly|hips|chest|breast|torso|robe|mantle|cloud|core|root$|rim|domes|stone|cloth|shroud|cape|cloak|coat|womb|globe|middle|vapour|column|rump|back|plate)/;
 const side = (part: string): string => /[a-z_]([LR])\d*$/.exec(part)?.[1] ?? '';
 

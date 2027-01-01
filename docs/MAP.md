@@ -1004,7 +1004,7 @@ New work adds its line here, not to CLAUDE.md.
   pass), `render/rainShelter.ts` and `render/shaders/shelter.ts` (what stands between the ground and the rain), `render/rainState.ts` (what the weather tells it). `tools/rain_shots.mjs`; `tests/puddles.test.ts`, `rain.test.ts`, `rainWebGL.test.ts`.
 - 2026-12-31, every part of a horror is solid to the investigator (docs/BOSS_SOLID.md): `systems/solid.ts` (his step stopped at the skin, the push of a part that comes into him, what strikes him
   or what he rolls through let by, the way out; `solidSystem` last in `movementSystem`; `partsPush` for a mount, `fightDistance` and `hasMet` for its brain in `tactics.ts`), `systems/solidPose.ts` (its parts where they
-  are drawn: `solidParts`; `holdAsDrawn`, by which the picture's side hands them in), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
+  are drawn: `solidParts`), `systems/drawnPose.ts` (`holdAsDrawn`, by which the picture's side hands them in; `hurtParts.ts` reads it too, so a blade finds them there), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
   `modelViews.ts` between its last two steps (`shown`); `capsulesDrawn`), `playInput` in `render/models/modelLiving.ts` (what any body's player is told), `bonesBetween` in `modelPose.ts`, `systems/aloft.ts`,
   `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
   `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.

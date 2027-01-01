@@ -353,7 +353,7 @@ function stop(g: Game, who: Entity): void {
 
 // what was found as the parts about him were gathered
 let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-let [blowX, blowZ, blowFar] = [0, 0, Infinity]; // the middle of a body that is about to strike him, and how far from there its blow comes
+let [blowX, blowZ, blowFar, blowAt] = [0, 0, Infinity, false]; // the middle of a body that is about to strike him, how far from there its blow comes, and whether it is he that it goes for: he stands before it
 
 /**
  * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
@@ -369,7 +369,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const y = tr.pos.y;
   count = 0;
   [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
-  blowFar = Infinity;
+  [blowFar, blowAt] = [Infinity, false];
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -381,8 +381,11 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const ba = c.actor.get(id);
     const bdef = ba && moveDef(ba);
     const hit = bdef?.hit;
-    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
-    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
+    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) {
+      [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
+      blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces;
+    }
     const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
     const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
     const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
@@ -491,8 +494,16 @@ function halted(t: Transform, body: Body, first: number, at: { x: number; z: num
     const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
     if (d > deep) [deep, nx, nz] = [d, outX, outZ];
   }
-  const back = Math.min(deep, (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz - bears);
+  const [sx, sz] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
+  const into = sx * nx + sz * nz;
+  const back = Math.min(deep, into - bears);
   if (back <= 1e-4) return;
+  const [hx, hz] = [at.x - t.prev.x, at.z - t.prev.z];
+  if ((sx * hx + sz * hz) / (Math.hypot(sx, sz) * Math.hypot(hx, hz) || 1) > Math.cos(SOLID.faces)) { // it came for him, and stops where it has him: put off to the side along his skin it went round him, and bit at nothing
+    t.pos.x -= (sx * back) / into;
+    t.pos.z -= (sz * back) / into;
+    return;
+  }
   t.pos.x -= nx * back;
   t.pos.z -= nz * back;
 }
@@ -528,6 +539,23 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
     const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : SOLID.herds * Math.max(0.3, 1 - deep);
     if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
   }
+}
+
+/**
+ * Whether one at (x, z), before a body that is about to strike him, comes clear of what is in him straight back from its middle, within `SOLID.back` times
+ * as far as the shortest way (`far`): in `outX`, `outZ` the way.
+ */
+function backFrom(x: number, y: number, z: number, radius: number, height: number, far: number): boolean {
+  const d = Math.hypot(x - blowX, z - blowZ);
+  if (d < 0.1) return false;
+  const [ux, uz] = [(x - blowX) / d, (z - blowZ) / d];
+  const most = far * SOLID.back + SOLID.skin;
+  for (let s = far; s <= most; s += Math.max(0.02, far / 2)) {
+    if (worst(x + ux * s, y, z + uz * s, radius, height) > SOLID.skin) continue;
+    [outX, outZ] = [ux * s, uz * s];
+    return true;
+  }
+  return false;
 }
 
 /** Moves him out of what has come into him, the shortest free way: no faster than his pace, which gathers from frame to frame. */
@@ -567,7 +595,11 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
     dx += onZ * side * far * SOLID.aside;
     dz -= onX * side * far * SOLID.aside;
   }
-  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
+  const outward = blowAt && backFrom(tr.pos.x, y, tr.pos.z, radius, height, far);
+  if (outward) { // one whose blow is on its way bears him back before it, and does not put him round to its side, where the blow would go by him
+    dx = outX;
+    dz = outZ;
+  } else if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
     const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
     dx += awayX * off;
     dz += awayZ * off;
