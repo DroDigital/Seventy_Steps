@@ -43,6 +43,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
   { file: 'src/data/herds.ts', decl: 'HERDS', shape: 'properties', keep: regions },
+  { file: 'src/data/rounds.ts', decl: 'ROUNDS', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'CRITTERS', shape: 'properties', keep: (k: string): boolean => livesThere(k) || FIRST_LIVES.includes(k) },
   { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },

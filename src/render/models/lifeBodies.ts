@@ -32,6 +32,7 @@ const HOP = { most: 1.0, least: 0.16, takes: 0.2, high: 0.05 }; // a bird turns 
 const LOST = 0.4; // seconds undrawn after which it begins afresh
 const CRY = 0.7; // seconds a cat's or a rat's mouth is open
 const EYES = 1.55; // metres up the investigator's own eyes are
+const HEEDING: ReadonlySet<string> = new Set(['look', 'stand', 'sit']); // what one that keeps a round does with its head free to go round after somebody
 
 interface Kind {
   readonly lent: LentKind;
@@ -180,8 +181,8 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const lookedAt = (l: Life, b: Body, me: V3, t: number, up: number): { yaw: number; pitch: number } | undefined => {
     const [dx, dz] = [me.x - l.x, me.z - l.z];
     const d = Math.hypot(dx, dz);
-    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert')) return undefined; // (one that feeds has its nose in the grass, till it hears them)
-    if (l.nest.critter !== 'whippoorwill' && !l.company && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
+    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert') || (l.rover && !HEEDING.has(l.act ?? ''))) return undefined; // (one that feeds has its nose in the grass, till it hears them)
+    if (l.nest.critter !== 'whippoorwill' && !l.company && !l.rover && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
     return { yaw: wrap(Math.atan2(dx, dz) - b.yaw), pitch: Math.atan2(me.y + EYES - l.y - up, d) - b.slope };
   };
 
@@ -192,7 +193,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
     if (bird) up = perch(l, b, dt);
     else b.yaw = l.face;
     const rate = bird ? onPerch(l, b.acts, w.play) : onLegs(l, b.acts, w.play, b.scale);
-    w.play.step(dt, rate * (l.mode === 'rest' ? w.lent.pace : 1), pose);
+    w.play.step(dt, rate * (l.mode === 'rest' && !l.rover ? w.lent.pace : 1), pose);
     follow(b.gaze, lookedAt(l, b, me, t, model.height * b.scale * 0.8), { most: bird ? 1.9 : 1.25, jerks: bird }, dt, t, b.seed);
     lookPose(model, w.kind.neck, pose, b.gaze, w.play.name);
     const cry = (t - b.cried) / CRY;

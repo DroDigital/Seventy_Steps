@@ -21,6 +21,7 @@ import type { Nest } from '../world/haunts';
 import { surface } from '../world/terrain';
 import { wayClear } from '../world/wayClear';
 import { liveInCompany, scare, type Company } from './herdLife';
+import { bolt, liveOnRound, type Rover } from './roundLife';
 
 export type Mode = 'rest' | 'move' | 'flee' | 'gone';
 
@@ -51,6 +52,10 @@ export interface Life extends V3 {
   turned?: number; // how far what stood in its way has turned it from the others'
   looked?: number; // seconds to its next look ahead
   splash?: boolean; // it has gone into the water, this moment
+  // Of one that keeps a round (roundLife.ts):
+  rover?: Rover;
+  gait?: 'walk' | 'trot' | 'run'; // how it goes, where its own life says so
+  minded?: boolean; // it has thought of what it will do where it is going
 }
 
 const GOLDEN = 0.6180339887;
@@ -101,6 +106,7 @@ function wayOff(l: Life, ux: number, uz: number): { x: number; z: number } | nul
 /** Sends it off, away from `from`, if it minds such things and is not already going: true if it went. */
 export function startle(l: Life, from: V3, time = l.company?.seen ?? 0): boolean {
   if (l.company) return scare(l.company, from, time) && l.company.first === l;
+  if (l.rover) return bolt(l, from, time);
   if (!l.def.startle || l.mode === 'flee' || l.mode === 'gone' || (l.nest.set?.minds === 'nothing' && !l.homeless)) return false;
   const d = Math.hypot(l.x - from.x, l.z - from.z) || 1;
   const away = { x: (l.x - from.x) / d, z: (l.z - from.z) / d };
@@ -234,6 +240,7 @@ function idle(l: Life, dt: number): void {
 export function live(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
   l.t += dt;
   if (l.company) return liveInCompany(l, l.company, dt, time, me, pace);
+  if (l.rover) return liveOnRound(l, dt, time, me, pace);
   const habit = l.def.habit;
   if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
   if (l.mode === 'gone') {

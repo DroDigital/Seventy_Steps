@@ -111,6 +111,28 @@ export const HERD_LIFE = {
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
+/** How one lives that keeps a round (2027-01-01: data/rounds.ts, render/roundLife.ts). Metres and seconds. */
+export const ROUND_LIFE = {
+  near: 84, // those whose ways come this near the investigator are about...
+  far: 110, // ...and are let go once they are this far off all of them
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.66, // ...and one who stands still
+  stares: [2.2, 4.4] as const, // it stands and looks at whoever it has seen...
+  again: 14, // ...and not again so soon
+  wary: 20, // it chooses its ways to keep clear of them for so long after
+  turns: { trots: 2.8, runs: 5 }, // radians a second it turns at
+  gaits: { walk: 0.95, trot: 1.2, run: 2.6 }, // m/s: under the first it falls into a walk, over the second it trots, over the third it is at a canter
+  reaches: 20, // as it takes fright it makes for a place it knows within so far
+  corner: 1.9, // what hides it is this near ahead as it looks back...
+  looksBack: 10, // ...if whoever it goes from is so far behind
+  goneFor: [30, 70] as const, // seconds before it is about again...
+  back: [26, 48] as const, // ...no nearer to them than the first, and out of their sight, or as far off as the second
+  pounce: { takes: 3.35, from: 44 / 60, to: 74 / 60, far: 1.05 }, // the clip (tools/fauna/fox.py): how long it is, when it leaves the ground and comes down, how far on that is
+  down: 0.8, // seconds it takes to sit down...
+  up: 0.6, // ...and to get up
+  sits: [7, 18] as const,
+} as const;
+
 /** Lightning where storms roll (round 18: render/lightning.ts): now and then the sky flashes, and the thunder follows. */
 export const LIGHTNING = {
   every: { dunwich: [35, 100], innsmouth: [50, 140], rlyeh: [20, 60], mountains: [70, 170] } as Readonly<Record<string, readonly [number, number]>>, // the old regions' strikes in rain and gale (a thunderstorm, any region, is stormEvery)

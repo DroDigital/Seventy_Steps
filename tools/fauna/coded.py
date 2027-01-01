@@ -172,6 +172,35 @@ def eye(rgb, s: Skin, at, r, iris=(0.16, 0.09, 0.05), lid=(0.10, 0.08, 0.07), lo
     return mix(rgb, (0.62, 0.63, 0.66), 0.85 * ramp(0.42 * r, 0.2 * r, np.linalg.norm(s.p - lit, axis=1)))
 
 
+def almond(rgb, s: Skin, at, along, w, h, *, iris=(0.20, 0.11, 0.05), lid=(0.055, 0.045, 0.042), pupil=(0.42, 0.95), rim=0.34, corner=0.9, lit=(0.66, 0.67, 0.70)):
+    """
+    An eye with corners: `along` the way from its outer corner to its inner one, `w` and `h` half its length and height (metres). `pupil`: how wide and how high, of
+    its height; `rim`: how thick its lid is, of its height; `corner`: how far the lid runs on past the inner corner. Wet and dark under the brow, a small light in it.
+    """
+    at, along = np.asarray(at, float), np.asarray(along, float)
+    near = np.linalg.norm(s.p - at, axis=1) < 1.6 * w
+    if not near.any():
+        return rgb
+    n = s.n[near].mean(0)
+    n /= np.linalg.norm(n)
+    u = along - n * (along @ n)
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    v = v if v[1] > 0 else -v
+    d = s.p - at
+    on = ramp(-0.2, 0.1, s.n @ n) * (np.abs(d @ n) < 1.2 * w)
+    a, b = (d @ u) / w, (d @ v) / h
+    lens = np.abs(b) - np.sqrt(np.maximum(1 - a * a * np.where(a > 0, 0.85, 1.0), 0.0))  # below zero: the eye's ball
+    lids = np.abs(b) - np.sqrt(np.maximum((1 + rim) ** 2 - (a / (1 + rim * h / w * (1 + corner * (a > 0)))) ** 2 * (1 + rim) ** 2, 0.0))
+    inner = np.abs(a) < 1 + 0.5 * corner
+    rgb = mix(rgb, lid, on * inner * ramp(0.10, -0.10, lids))
+    ball = on * (np.abs(a) < 1.0) * ramp(0.06, -0.10, lens)
+    dark = mix(np.asarray(iris, float), np.asarray(iris, float) * 0.42, ramp(0.1, 0.9, b))  # (the brow's shade on it)
+    rgb = rgb + (dark - rgb) * ball[:, None]
+    rgb = mix(rgb, (0.018, 0.016, 0.018), ball * ramp(1.15, 0.85, np.hypot(a * w / (pupil[0] * h), b / pupil[1])))
+    return mix(rgb, lit, 0.9 * ball * ramp(0.30, 0.16, np.hypot((a - 0.22) * w / h, b - 0.42)))
+
+
 # ---- the mesh ----
 
 def _smoothed(p, quads, rounds):
