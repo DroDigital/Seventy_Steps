@@ -55,7 +55,7 @@ export function createGait(model: CreatureModel, def: GaitDef): Gait {
     const lean = follow(roll, def.lean * stride, 7, dt);
     const s = seed * 50;
     const about = def.gaze * (0.62 * Math.sin(time * 0.37 + s) + 0.38 * Math.sin(time * 0.83 + s * 1.7));
-    const face = follow(late, about - 0.85 * shoulders, 5.5, dt); // the head stays where it looked, and comes after
+    const face = follow(late, about - 0.85 * shoulders, 11, dt); // the head stays where it looked, and comes after
     const down = follow(nod, def.nod * Math.abs(stride), 8, dt);
     turn(own, spine, 0, 0.4 * shoulders, 0.5 * lean);
     turn(own, chest, 0.4 * down, 0.6 * shoulders, 0.5 * lean);
