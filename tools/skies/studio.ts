@@ -183,6 +183,7 @@ function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms
     ground.position.set(it.x, g.world!.ground(it.x, it.z), it.z);
     scene.add(ground);
   }
+  wonders.call(w.name); // (one that comes but now and then comes now)
   run(w.run);
   const out: { png: string; mean: number; ms: number }[] = [];
   for (let f = 0; f < w.frames; f++) {
