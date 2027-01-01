@@ -8,7 +8,8 @@
   "blow": 0.63,
   "cast": 0.6,
   "loop": 0.25,
-  "flap": 0.4
+  "flap": 0.4,
+  "go": 0.5
  },
  "size": {
   "gnoph_keh": 1.5,
@@ -39,7 +40,8 @@
   "crow": -3,
   "gull": -3,
   "whippoorwill": -3,
-  "haunter_of_the_dark": 3
+  "haunter_of_the_dark": 3,
+  "rabbit": -5
  },
  "sounds": {
   "deep_one.call": {
@@ -9448,6 +9450,35 @@
      "date": "2026-12-25",
      "length": 0.3,
      "loud": -20.5
+    }
+   ]
+  },
+  "rabbit.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "5bgg1PNhC4wb7C6j6KwT",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.34,
+     "loud": -15.8
+    },
+    {
+     "id": "rWLkA2tARvfae76tvSZ4",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.31,
+     "loud": -16.1
+    },
+    {
+     "id": "sH9vee7iuUwJCPmWJJT6",
+     "prompt": "A rabbit thumps its hind foot hard on turf in warning, two dull soft thuds, then a quick rustle of grass as it bolts. Close, clean recording, nothing else, no music",
+     "seconds": 1.4,
+     "date": "2027-01-01",
+     "length": 0.37,
+     "loud": -15.2
     }
    ]
   }
