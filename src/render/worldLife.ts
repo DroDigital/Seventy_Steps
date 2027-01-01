@@ -126,7 +126,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const crypt = __DEMO__ ? null : createCryptFx(g, parts.particles); // 2026-12-22: the fire under Ghatanothoa's hall
   const ways = createWayViews(scene, g); // round 62: the plates, tablets and lights of the trails to the open arenas
   const wayFx = createWayFx(g, parts.particles, parts.ground); // ...and their rings, bursts and blight
-  const traps = createTrapViews(scene, g, parts.particles); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
+  const traps = createTrapViews(scene, g, parts.particles, { ground: parts.ground, felt: presence.felt }); // 2026-11-27: the dungeons' traps: spikes, darts, blades, jets, slabs, boulders, vents, eyes
   createVigilMarks(g, parts.ground); // round 64: a vigil's ring, and how far it is kept
   const rods = createRodFx(g, parts.particles, parts.beams, lightning); // round 67: the bolts that leap to a walled court's lightning rods
   const court = createCourtLife(scene, g, parts.particles); // round 68: a court's river and its mists, a dam's spillway and its dust (round 75: and its pools)
