@@ -15,12 +15,15 @@ import { createFlecks } from './flecks';
 import { createFlock } from './flock';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
+import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
+import { createShapes4 } from './shapes4';
 import { createSwarms } from './swarms';
 import { createThrong } from './throng';
+import { createUpWater } from './upWater';
 import type { Wonder } from './wonder';
 
 export interface Wonders {
@@ -88,8 +91,11 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createSwarms(flecks, lights),
       createSeaGlow(g, flecks),
       createThrong(scene, flecks, lights),
+      createUpWater(scene, g),
+      createShapes4(scene, lights),
     ]),
     createFlock(scene, g, audio),
+    createInkThings(),
   ];
 
   let last = -1;
