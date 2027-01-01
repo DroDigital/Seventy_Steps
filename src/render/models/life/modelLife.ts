@@ -71,7 +71,7 @@ import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
 import { createUpheld } from './upheld';
 import { layWaves, wavesOf, type Wave } from './wave';
-import { wheelAt, wheelsFrom, type Wheel } from './wheel';
+import { roomOf, wheelAt, wheelsFrom, type Wheel } from './wheel';
 import { createWielded } from './wielded';
 import { shortOf } from './withdraw';
 
@@ -358,8 +358,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       return cycle + (pace.back ? -gone : gone);
     },
     wheel(clip, cycle, dt, begins) {
-      wheelAt(clip, pace.yaw, wheel);
-      const from = begins && feet ? wheelsFrom(gaitOf(model, rig, clip, false), rig, Math.sign(wheel.round) || 1) : cycle;
+      const gait = gaitOf(model, rig, clip, false);
+      wheelAt(clip, pace.yaw, roomOf(model, rig, gait), wheel);
+      const from = begins && feet ? wheelsFrom(gait, rig, Math.sign(wheel.round) || 1) : cycle;
       return from + Math.sign(wheel.round) * wheel.rate * dt;
     },
     get bounds() {

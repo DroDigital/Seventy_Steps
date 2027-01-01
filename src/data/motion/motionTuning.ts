@@ -157,6 +157,7 @@ export const BOUNDS = {
 /** Coming round where it stands (render/models/life/wheel.ts). */
 export const WHEEL = {
   most: 2.2, // of the pace its loop was made for: no quicker than this it steps, however fast it is brought round; what is wanting is made up in longer steps
+  hurries: 1.6, // ...but for one whose forepaws would be set down on each other: it takes so many times as many steps at the most, and shorter ones
   first: 0.12, // how far through its swing the foot that goes first is as it begins
   turned: 0.94, // of the most a foot may be turned from its leg: how far round ahead one is set down at the most
   begins: 0.3, // of the pace at which its turning loop is laid on whole (MODEL_PLAY.turn): brought round so fast it steps round by that...
