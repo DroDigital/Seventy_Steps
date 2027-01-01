@@ -10,3 +10,6 @@
 - !! rig.arms for 0-3 makes the body vanish (NaN) in the casts (howl, maw, stars): finding out why, else back to limbs
 - a posture holds two arms only: four in rig.arms = NaN. Back to limbs. SIDES of legs mended stay.
 - Going aside the whole body hops up once a stride (frames 98, 154; was there in the first version too; not lean/carriage/stride/adds). Trying steps.turn/any/lift. nyar_howl after the cry: adds seem not to show: cause not found yet.
+- steps.any: true: hop aside mostly gone (hips 17.1 -> 10.7 %), faces you as it circles, hands slide less. Kept. Looking if the rest of the hop can go too.
+- steps: turn hips 0, chest 0, feet .4 (no any): no hop as it goes; one is left as it sets off aside (engine).
+- Howl, arm1, habits' times mended. Next: wounds in the midst of blows, tests, final films.

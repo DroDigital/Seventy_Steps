@@ -215,11 +215,17 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [-10, 0, 0], side: 'own', to: 0.7, hold: 0.35 },
           { bones: TRUNK, turn: [4, -6, 0], side: 'own', to: 0.66, hold: 0.3 },
           { bones: FORER, turn: [-10, -12, 0], side: 'own', from: 0.1, to: 0.8, hold: 0.3 },
-          { bones: ARML, turn: [20, 0, 26], side: 'own', from: 0.05, to: 0.9, hold: 0.4 },
-          { bones: FOREL, turn: [-20, 10, 30], side: 'own', from: 0.1, hold: 0.35 },
+          { bones: ARML, turn: [14, 0, 8], side: 'own', to: 0.66, hold: 0.35 },
+          { bones: FOREL, turn: [-10, 0, 34], side: 'own', from: 0.06, to: 0.94, hold: 0.35 },
         ],
       },
     ],
+    orne_vanish: [{ from: 2, to: 27, does: [ // he draws himself in behind that arm as into a doorway, the sword last
+      { bones: HIPS, turn: [0, 0, 0], move: [0.012, -0.03, -0.01], side: 'own', hold: 0.4 },
+      { bones: ARMR, turn: [-6, 20, 6], side: 'own', from: 0.1, hold: 0.45 },
+      { bones: FORER, turn: [-14, 16, 0], side: 'own', from: 0.16, hold: 0.45 },
+      { bones: TRUNK, turn: [3, -4, 0], side: 'own', hold: 0.4 },
+    ] }],
     orne_salts: [{ from: 56, to: 84, does: [ // and he is behind his sword again before they have burst
       { bones: FORER, turn: [-14, 0, 0], side: 'own', hold: 0.35 },
       { bones: TRUNK, turn: [0, 6, 0], side: 'own', hold: 0.35 },
@@ -272,11 +278,11 @@ export const MOTION: Motion = {
     give: 0.95, back: 1.2, pain: 0.9, looks: 0.35, clip: 0.45, slow: 0.9, knock: { far: 0.045, hz: 1.7, damp: 1, tilt: 3 },
     own: [
       cries(8, 0.5),
-      { // the brow: the hat goes with it. He is blind behind his hand, and the sword is held straight out to keep you where you are till he can see
+      { // the brow: he has the hat by the brim, his head bowed into that hand, and the sword is held straight out to keep you where you are till he can see
         at: /^head$/, not: /^jaw$/, over: 1.3,
         does: [
-          { bones: HEAD, turn: [-3, 2, 3], from: 0.03, to: 0.7, hold: 0.45 },
-          { bones: TRUNK, turn: [-4, 0, 2], from: 0.03, to: 0.8, hold: 0.45 },
+          { bones: HEAD, turn: [7, 3, -13], side: 'own', from: 0.1, to: 0.85, hold: 0.45 },
+          { bones: TRUNK, turn: [-2, 0, -1.5], side: 'own', from: 0.03, to: 0.8, hold: 0.45 },
           { bones: ARMR, turn: [-20, 6, 0], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
           { bones: FORER, turn: [-16, 0, 0], side: 'own', from: 0.13, to: 0.97, hold: 0.55 },
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.03], to: 0.85, hold: 0.4 },
@@ -297,9 +303,9 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 0, 0], move: [0, -0.02, -0.045], along: true, to: 0.9, hold: 0.45 },
           { bones: TRUNK, turn: [5, 0, 0], along: true, from: 0.03, to: 0.7, hold: 0.45 },
           { bones: COLLAR, turn: [0, -8, 5], side: 'pair', from: 0.03, to: 0.65, hold: 0.45 },
-          { bones: ARMR, turn: [-27, 2, 5], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
-          { bones: FORER, turn: [-40, 31, -50], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
-          { bones: HANDR, turn: [-3, -27, -22], side: 'own', from: 0.14, to: 0.97, hold: 0.45 },
+          { bones: ARMR, turn: [-13, 0, 2], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: FORER, turn: [-10, 6, -8], side: 'own', from: 0.12, to: 0.95, hold: 0.45 },
+          { bones: /^(arm|fore)R$/, turn: [-12, 0, 0], side: 'own', along: true, from: 0.08, to: 0.93, hold: 0.45 }, // (from behind, it is the arm that is left behind)
         ],
       },
       { // the belly: it stops him. He is folded over it, and out of the fold the sword looks at you as level as before, and his face over it

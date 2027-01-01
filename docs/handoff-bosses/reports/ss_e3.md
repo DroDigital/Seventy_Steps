@@ -12,3 +12,11 @@ The mitten (13.9 % under), the coat's skirts (19.5 %): cause: a fallen thing han
 Other bodies: whisperer's gloves 10.3 -> 1.4, mask 4.2 -> 0; the High Priest's other form, mask 10 -> 1.8, flute 3.2 -> 0; zkauba_eldritch's key 19 -> 0.
 LINE WANTED in zkauba_eldritch.ts, before `hurt:`:   falls: /^key$/, // (as he dies: the silver key)
 Films: zkauba_coat_*, zkauba_mitten_*, whisperer_hands_*. Test: tests/bossCloth.test.ts (17 robed bodies, all pass).
+
+## 3. The High Priest's other form: done
+- Silk plank in the dodge: cause: the lobes of a mass stood till the body was past and were put out where it would stop, 3 m apart at once, whatever size the foot is (life/creep.ts). Mend: none is drawn further from its place than half the foot's radius (POURS.draws). Width of the foot at the worst, against standing: priest 3.75 -> 1.60; daemon_pipers 3.77 -> 1.62; tsathoggua 3.45 -> 1.67; unnamable 2.68 -> 2.03; shoggoth 2.41 -> 2.01. Test in bossSole.test.ts.
+- Flute's tip 10.1 % under (robe:back:heavy), 5.1 % (flute:front:heavy): `wields` (life/wielded.ts): turned up in the grip. Now 0. Others, in their deaths: keziah_mason's knife 16.2 -> 0, simon_orne's sword 7.5 -> 0, terrible_old_man's cane 7.7 -> 0.
+  LINES WANTED, before `hurt:` : keziah_mason.ts   wields: /^(knife|bowl)$/,     simon_orne.ts   wields: /^sword$/,     terrible_old_man.ts   wields: /^cane$/,
+- Skull through the silk: cause: the crown of the head hung 14 % on the neck, the mask wholly on the head. `skin: [{ of: /^head$/, not: /^neck$/ }]`. Gone.
+- Paws in turn:own: no longer so (0 % slid, in the copy before as well).
+Films: priest_silk_dodge_*, priest_flute_*, priest_skull_*, wields_deaths_*.

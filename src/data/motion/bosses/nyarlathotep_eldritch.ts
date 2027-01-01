@@ -53,7 +53,7 @@ const GROPES = (round: number): readonly MotionAdd[] => {
   return [{ from: 0, to: round, round: true, does: [
     turn(/^up_1$/, [-13, 14, 0], 0), turn(/^fore_1$/, [-16, 0, 0], 0.06), turn(/^hand_1$/, [16, 0, 0], 0.12),
     turn(/^up_0$/, [-12, -16, 0], 0.5), turn(/^fore_0$/, [-26, 0, 0], 0.57), turn(/^hand_0$/, [18, 0, 0], 0.64),
-    turn(/^up_3$/, [-10, 14, 0], 0.3), turn(/^fore_3$/, [-24, 0, 0], 0.37),
+    body(/^fore_3$/, [-20, 0, 0]), turn(/^up_3$/, [-10, 14, 0], 0.3), turn(/^fore_3$/, [-20, 0, 0], 0.37), // (that one hangs low: it is carried a little higher than it waits)
     turn(/^fore_2$/, [10, 14, 0], 0.8),
     turn(HOOD, [0, 0, 7], 0.1), turn(HOOD, [0, 9, 0], 0.2), turn(TRUNK, [0, 0, 2.5], 0.02),
   ] }];
@@ -64,7 +64,7 @@ const LEGS = (numbers: readonly number[]): LegRig[] => many('palm#', 'up_#', 'ha
 export const MOTION: Motion = {
   ...BEAST,
   rig: { hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: LEGS([4, 5, 8, 9]), limbs: /^(up|fore|hand)_[012367]$/ },
-  steps: { turn: { hips: 0, chest: 0, feet: 0 }, stride: [0.72, 1.32], lift: 0.09, any: true }, // (with hands to go on it goes any way alike, the hollow on you: turned into its way as a beast is, it crossed them, and was hoisted up over them at each stride)
+  steps: { turn: { hips: 0, chest: 0, feet: 0.4 }, stride: [0.72, 1.32], lift: 0.09 }, // (its hips and the hollow stay on you, whichever way it goes: turned into its way as a beast is, it crossed its hands, and was hoisted up over them at every stride)
   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
   carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
@@ -88,8 +88,8 @@ export const MOTION: Motion = {
       },
     ],
     nyar_howl: [ // "the mad faceless god howls blindly": not at you, but all about it
-      { from: 36, to: 72, does: [body(HOOD, [0, 20, 0], { beats: 1 }), body(HOOD, [0, 0, 13], { beats: 2 }), body(TRUNK, [0, -5, 4], { beats: 1, from: 0.06 }), ...SWAYS(2)] },
-      { from: 68, to: 98, does: [body(HOOD, [0, 0, 19], { hold: 0.45 }), body(TRUNK, [-4, 0, 0], { hold: 0.4 })] }, // and then it listens
+      { from: 34, to: 76, does: [body(HOOD, [0, 28, 0], { beats: 1 }), body(HOOD, [0, 0, 19], { beats: 1.5 }), body(TRUNK, [0, -7, 6], { beats: 1, from: 0.06 }), ...SWAYS(2)] },
+      { from: 66, to: 98, does: [body(HOOD, [0, 0, 26], { hold: 0.5 }), body(TRUNK, [-3, 0, 7], { hold: 0.45 })] }, // and then it listens
     ],
     nyar_maw: [{ // all of it goes round with what goes round in it; and the two in the hollow beckon
       from: 12, to: 80,
@@ -185,7 +185,7 @@ export const MOTION: Motion = {
         at: /^arm1$/, over: 1.01,
         does: [
           body(/^up_1$/, [34, 0, 0], { to: 0.34, hold: 0.25 }),
-          ...arm(1, [-26, 16, -6], [-14, -18, 0], [12, 0, 0], { from: 0.28, hold: 0.48 }),
+          ...arm(1, [-10, 6, -12], [2, -24, 0], [14, -10, 0], { from: 0.28, hold: 0.48 }),
           body(TRUNK, [8, -10, 4], { from: 0.2, hold: 0.48 }),
           body(HOOD, [0, 0, 16], { from: 0.3, hold: 0.43 }),
         ],
@@ -287,9 +287,9 @@ export const MOTION: Motion = {
     ],
   },
   habits: [
-    { every: [4, 8], over: 1.7, does: [...PRAY(), body(HOOD, [3, 0, 13], { from: 0.1, hold: 0.45 }), body(TRUNK, [2, -3, 0], { hold: 0.45 })] },
-    { every: [7, 12], over: 1.7, does: [...CROWN(), body(HOOD, [0, 0, -9], { from: 0.05, to: 0.7, hold: 0.4 })] },
-    { every: [8, 13], over: 2.2, does: [...CHIN({ hold: 0.6 }), body(HOOD, [4, 9, 14], { from: 0.08, hold: 0.55 })] },
+    { every: [3, 6], over: 1.7, does: [...PRAY(), body(HOOD, [3, 0, 13], { from: 0.1, hold: 0.45 }), body(TRUNK, [2, -3, 0], { hold: 0.45 })] },
+    { every: [6, 10], over: 1.7, does: [...CROWN(), body(HOOD, [0, 0, -9], { from: 0.05, to: 0.7, hold: 0.4 })] },
+    { every: [6, 11], over: 2.2, does: [...CHIN({ hold: 0.6 }), body(HOOD, [4, 9, 14], { from: 0.08, hold: 0.55 })] },
     { every: [7, 12], over: 2.2, does: [...arm(0, [-16, -22, 0], [-62, 0, 0], NONE, { hold: 0.6 }), body(/^hand_0$/, [0, 0, 55], { from: 0.2, to: 0.9, beats: 1 }), body(HOOD, [10, 13, -6], { from: 0.07, hold: 0.55 })] }, // it turns a hand over, as one who looks at a ring
   ],
 };

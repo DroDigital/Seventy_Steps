@@ -678,10 +678,17 @@ index 00000000..bd61d1a1
 +  return (was ? was > 0 : left <= -right) ? left : right;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..98b66fd6 100644
+index e5e0b46b..2ea565f0 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -20,12 +20,12 @@ export interface Lying {
+@@ -14,26 +14,28 @@ export interface Lying {
+   on: Uint8Array; // which bones are of such a limb...
+   first: Uint8Array; // ...and which is the first of its limb
+   dir: Float32Array; // which way each one's link goes on from its joint at rest, a unit vector
++  from: Float32Array; // and the way it is bent from, on what bears it
+   long: Float32Array; // how long that link is, metres
+   over: Float32Array; // how high over the ground its far end lies on it
+   up: Int16Array; // what bears it
    kept: Uint8Array; // whether it was kept from going as it would when it was last drawn: 1 bent no further, 2 on the ground
    way: Float32Array; // which way it was drawn then, in the world
    round: Float32Array; // how fast its end was coming round on the ground then, radians a second
@@ -695,11 +702,30 @@ index e5e0b46b..98b66fd6 100644
 -const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
 +const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
  
- /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
- export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -60,14 +60,14 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+-/** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
+-export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
++/** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. What of that is `limp`, a rope, is not bent from how it was made, but from straight on. */
++export function lyingOf(model: CreatureModel, lies: RegExp, limp?: RegExp): Lying {
+   const { bones, height } = model;
+   const n = bones.length;
+   let had = known.get(model);
+   if (!had) known.set(model, (had = new Map()));
+-  let set = had.get(lies.source);
++  const name = `${lies.source} ${limp?.source}`;
++  let set = had.get(name);
+   if (!set) {
+     const [on, first, dir, long, over] = [new Uint8Array(n), new Uint8Array(n), new Float32Array(n * 3), new Float32Array(n), new Float32Array(n)];
+     const thick = new Float32Array(n);
+@@ -58,16 +60,20 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+       const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)));
+       over[i] = Math.min(lies0, Math.max(LIES.least * height, from[1] + way[1])); // (never higher than it lies at rest)
      }
-     had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
+-    had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
++    const from = dir.slice();
++    bones.forEach((b, i) => {
++      if (on[i] && !first[i] && limp?.test(b.name)) from.set(dir.subarray(b.parent * 3, b.parent * 3 + 3), i * 3);
++    });
++    had.set(name, (set = { on, first, dir, from, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
    }
 -  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
 +  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4) };
@@ -714,12 +740,16 @@ index e5e0b46b..98b66fd6 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -95,8 +95,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,10 +99,13 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+   const long = l.long[i] * scale;
+   const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
-   l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
+-  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
++  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, l.from, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
    if (l.kept[i] < 2) l.round[i] = 0;
 -  if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
-   if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
+-  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
++  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, l.from, o);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
@@ -727,7 +757,7 @@ index e5e0b46b..98b66fd6 100644
    const [x, y, z] = [V.x, V.y, V.z];
    way[o] = x;
    way[o + 1] = y;
-@@ -193,24 +196,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+@@ -193,24 +202,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
  }
  
@@ -794,8 +824,42 @@ index e5e0b46b..98b66fd6 100644
 +  goes[g + 1] = Math.max(-most, Math.min(most, (goes[g + 1] - LIES.eases * runs) * e));
 +  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
  }
+diff --git a/src/render/models/modelLiving.ts b/src/render/models/modelLiving.ts
+index 6d195cf9..493c2c8e 100644
+--- a/src/render/models/modelLiving.ts
++++ b/src/render/models/modelLiving.ts
+@@ -30,7 +30,10 @@ export function livingPlayer(model: CreatureModel, size: number, seed: number):
+ }
+ 
+ /** And what hangs loose from it, or lies on the ground. */
+-export const livingChains = (model: CreatureModel, seed: number): ChainState => createChains(model, seed, MODELS.life ? motionOf(model.id)?.lies : undefined, MODELS.life ? motionOf(model.id)?.trails : undefined);
++export function livingChains(model: CreatureModel, seed: number): ChainState {
++  const motion = MODELS.life ? motionOf(model.id) : undefined;
++  return createChains(model, seed, motion?.lies, motion?.trails, motion?.limp?.of);
++}
+ 
+ /** How a body went from where it was last drawn, `from`, to where it is drawn now. */
+ export function movedOf(from: Placed, to: Placed, model: CreatureModel, size: number): PlayInput['moved'] {
+diff --git a/src/render/models/modelPose.ts b/src/render/models/modelPose.ts
+index 9f52b9e6..e60bf387 100644
+--- a/src/render/models/modelPose.ts
++++ b/src/render/models/modelPose.ts
+@@ -172,11 +172,11 @@ export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !==
+ 
+ /** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
+ export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
+-export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail): ChainState => {
++export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail, limp?: RegExp): ChainState => {
+   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
+   const hems = trails?.cloth ? trails.bones : undefined;
+   const drags = hems || !trails ? lies && { bones: lies } : trails;
+-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
++  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies, limp) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
+ };
+ 
+ const GRAVITY = 9.8;
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
-index 12b599ea..bf88501b 100644
+index 12b599ea..13131472 100644
 --- a/tests/bossGround.test.ts
 +++ b/tests/bossGround.test.ts
 @@ -4,22 +4,26 @@
@@ -828,9 +892,12 @@ index 12b599ea..bf88501b 100644
  const DEG = Math.PI / 180;
  
  /** Its joints as they are drawn, in the world, and which of them the ground holds up. */
-@@ -77,12 +81,15 @@ describe('what of a great adversary comes down to the ground', () => {
+@@ -75,14 +79,17 @@ const LYING = ADVERSARIES.filter((id) => motionOf(id)?.lies);
+ describe('what of a great adversary comes down to the ground', () => {
+   it.each(LYING)('of %s lies on it, bent and wrung no more than flesh is', (id) => {
      const model = modelOf(id);
-     const { lies } = motionOf(id)!;
+-    const { lies } = motionOf(id)!;
++    const { lies, limp } = motionOf(id)!;
      const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
 +    const bears = model.bones[limb[0]!]!.parent; // (where what bears it goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
      const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
@@ -845,7 +912,16 @@ index 12b599ea..bf88501b 100644
        if (held[i]! < 2) continue;
        const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
        if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
-@@ -98,12 +105,121 @@ describe('what of a great adversary comes down to the ground', () => {
+@@ -95,15 +102,130 @@ describe('what of a great adversary comes down to the ground', () => {
+       const own = pw * w - px * x - py * y - pz * z;
+       const about = v.reduce((sum, u, c) => sum + u * d[c]!, 0);
+       const across = Math.hypot(...v.map((u, c) => u - about * d[c]!));
++      if (limp?.of.test(name)) { // (a rope has no shape of its own: what it is bent by is the corner it makes, and it minds not how it is wrung)
++        const [a, b, c] = [parent, i, model.bones.indexOf(next)].map((k) => at.slice(k * 3, k * 3 + 3));
++        const [on, off] = [b!.map((u, k) => u - a![k]!), c!.map((u, k) => u - b![k]!)];
++        bent.of(Math.acos(Math.max(-1, Math.min(1, on.reduce((sum, u, k) => sum + u * off[k]!, 0) / (Math.hypot(...on) * Math.hypot(...off))))) / DEG, `${name} ${where}`);
++        continue;
++      }
        bent.of((2 * Math.atan2(across, Math.hypot(own, about))) / DEG, `${name} ${where}`);
        wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
      }
@@ -983,3 +1059,16 @@ index 7905baa4..e32529d0 100644
      # an ear, small and round, half hidden in the hair
      c.cone('earL', EAR, EAR_TIP, 0.008 * S, 0.006 * S, k=0.003, squash=(1.0, 0.35), across=(0.7, 0, 0.7))
      # the face's side: a cheek, and the hair hanging off the flank
+diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
+index a99a7060..7ed8504e 100644
+--- a/tools/motion/play.mjs
++++ b/tools/motion/play.mjs
+@@ -59,7 +59,7 @@ export function played(body, row, motion, kept = new Set()) {
+   const { game, model } = body;
+   const n = model.bones.length;
+   const player = game.createModelPlayer(model, motion ? game.createLife(model, motion, model.height, SEED) : undefined);
+-  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails);
++  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails, motion?.limp?.of);
+   const scratch = game.createScratch(n);
+   const mats = new Float32Array(n * 12);
+   const place = { x: 0, y: body.hover, z: 0, yaw: 0, scale: 1 }; // (one that flies is drawn as high as it flies)
