@@ -10,7 +10,7 @@
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import { PAD_BUTTON } from '../core/padMap';
-import { lengthOf, sentencesOf, shotAt, type Film, type FilmScene } from '../data/film';
+import { lengthOf, partsOf, sentencesOf, shotAt, type Film, type FilmScene } from '../data/film';
 import { NARRATOR } from '../data/intro';
 import type { AudioEngine } from '../render/audio/engine';
 import { createFilmTrack } from '../render/audio/filmTrack';
@@ -343,7 +343,8 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
         for (const w of s.words)
           if (at >= w.at && !done.has(w)) {
             done.add(w);
-            ui.caption(s.lines.slice(w.from ?? 0, w.to ?? s.lines.length).join(' '), w.hold);
+            const text = s.lines.slice(w.from ?? 0, w.to ?? s.lines.length).join(' ');
+            ui.caption(text, w.hold, partsOf(text, w.on));
           }
         if (s.say && at >= (s.voice ?? 0) && !done.has(s.say)) {
           done.add(s.say);

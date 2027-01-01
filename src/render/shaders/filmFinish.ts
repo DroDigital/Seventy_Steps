@@ -234,17 +234,19 @@ vec3 grain(float lum) {
   return (silver + 0.3 * fine.rgb) * uGrain.x * (0.2 + 2.0 * sqrt(lum) * (1.0 - lum)); // (most of it where a stock is thinly exposed; hardly any in its whites)
 }
 
+// An edge's steps laid along it. Four points to a pixel have most edges right already, and there this only softens: it is for those of something brighter than the print can show, where a
+// quarter of a pixel is as white as the whole. It reaches no farther than a small lamp is wide (2027-01-01: at eight pixels every lamp of the town was a cross).
 vec3 edged(vec2 uv, vec2 px) {
   vec4 m = texture(tPrint, uv);
   float nw = texture(tPrint, uv + vec2(-1.0, 1.0) * px).a, ne = texture(tPrint, uv + px).a, sw = texture(tPrint, uv - px).a, se = texture(tPrint, uv + vec2(1.0, -1.0) * px).a;
   float low = min(m.a, min(min(nw, ne), min(sw, se))), high = max(m.a, max(max(nw, ne), max(sw, se)));
   if (high - low < max(0.045, high * 0.14)) return m.rgb;
-  vec2 way = vec2(-(nw + ne) + (sw + se), (nw + sw) - (ne + se));
-  way = clamp(way / (min(abs(way.x), abs(way.y)) + max((nw + ne + sw + se) * 0.03125, 0.0078)), -8.0, 8.0) * px;
+  vec2 way = vec2((sw + se) - (nw + ne), (ne + se) - (nw + sw)); // (along the edge: across the way it grows lighter)
+  way = clamp(way / (min(abs(way.x), abs(way.y)) + max((nw + ne + sw + se) * 0.03125, 0.0078)), -3.0, 3.0) * px;
   vec3 a = 0.5 * (texture(tPrint, uv - way / 6.0).rgb + texture(tPrint, uv + way / 6.0).rgb);
   vec3 b = 0.5 * a + 0.25 * (texture(tPrint, uv - 0.5 * way).rgb + texture(tPrint, uv + 0.5 * way).rgb);
   float l = dot(b, LUMA);
-  return l < low || l > high ? a : b;
+  return mix(m.rgb, l < low || l > high ? a : b, mix(0.2, 0.65, smoothstep(0.45, 0.85, high)));
 }
 
 void main() {

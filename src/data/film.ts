@@ -48,12 +48,13 @@ export interface FilmScore {
   secs: number;
 }
 
-/** Words on the screen: sentences `from` up to `to` of the scene's text, or `text` itself, for `hold` seconds. */
+/** Words on the screen: sentences `from` up to `to` of the scene's text, for `hold` seconds. */
 export interface FilmWords {
   at: number;
   hold: number;
   from?: number;
   to?: number;
+  on?: readonly (readonly [after: ',' | ':' | '...', secs: number])[]; // what follows the next such mark in them comes only so long after `at`, as he says it: nobody reads of what is yet to be seen
 }
 
 /** How a scene comes in over the end of the one before it (2026-12-26, asked for: "make the scene transitions way better"): both run on meanwhile (render/shaders/filmJoin.ts). */
@@ -204,4 +205,20 @@ export function sentencesOf(text: string): string[] {
     else out.push(piece);
   }
   return out;
+}
+
+const MARKS = { ',': /,/u, ':': /:/u, '...': /\.{3}|…/u } as const;
+/** Words cut where they wait for the voice (`FilmWords.on`): each part, and how long after the first it comes. A mark that a text does not have cuts nothing. */
+export function partsOf(text: string, on: FilmWords['on'] = []): { text: string; at: number }[] {
+  const parts = [{ text, at: 0 }];
+  for (const [mark, at] of on) {
+    const last = parts[parts.length - 1];
+    const found = MARKS[mark].exec(last.text);
+    if (!found) continue;
+    const end = found.index + found[0].length;
+    const rest = last.text.slice(end).trim();
+    last.text = last.text.slice(0, end);
+    parts.push({ text: rest, at });
+  }
+  return parts;
 }

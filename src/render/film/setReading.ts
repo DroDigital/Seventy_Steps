@@ -168,9 +168,14 @@ export function readingRoom(): FilmSet {
     own.at = fire.at.toArray();
     own.power = fire.light;
   };
-  const lit = (k: (i: number) => number, gain = 1): void => {
-    lamps.forEach((l, i) => (l.power = k(i) * gain));
-    [...found.lamps, ...shades].forEach((on, i) => on(lamps[i].power > 0.02));
+  const wires = [...found.lamps, ...shades];
+  /** What each of the tables' lamps gives the picture, and how brightly it is seen to burn (1: as ever), with which goes what it gives. */
+  const lit = (power: (i: number) => number, glow: (i: number) => number = () => 1): void => {
+    lamps.forEach((l, i) => {
+      const [most, now] = [power(i), glow(i)];
+      l.power = most * now;
+      wires[i](most > 0 ? now ** 0.6 : 0); // (to the eye: half the light is not half as bright)
+    });
   };
 
   /** What a bright room gives back onto a face near the lens: the last of the lamps, stood in the air. */
@@ -189,6 +194,13 @@ export function readingRoom(): FilmSet {
 
   let shade: ReturnType<typeof wrongShadow> | null = null;
   const FAILS = 0.45; // seconds from the lamps' first wavering to their last
+  const WAVERS = [[0, 1], [0.03, 0.2], [0.07, 0.9], [0.14, 0.75], [0.18, 0.06], [0.24, 1], [0.31, 0.5], [0.35, 0.85], [FAILS, 0.3]] as const;
+  /** What is left of their light `s` seconds after that first one: they catch themselves twice, and then the wire goes cold, and is seen to. */
+  const failing = (s: number): number => {
+    if (s >= FAILS) return 0.3 * Math.exp(-(s - FAILS) / 0.16);
+    const i = WAVERS.findIndex(([at]) => at > s);
+    return i <= 0 ? 1 : THREE.MathUtils.mapLinear(s, WAVERS[i - 1][0], WAVERS[i][0], WAVERS[i - 1][1], WAVERS[i][1]);
+  };
   const SCENES: Readonly<Record<string, (m: Moment) => void>> = {
     /** Peaslee, as he was found on Monday; then the floor goes from under him; then the two who are left. */
     library(m) {
@@ -203,7 +215,8 @@ export function readingRoom(): FilmSet {
         light.air = [0.15 - 0.03 * eye, 0.154 - 0.02 * eye, 0.18 + 0.01 * eye];
       }
       clock.at(11.1 - 8);
-      lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45));
+      const flick = m.since('flick');
+      lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45), () => (flick > 0 && gone <= 0 ? failing(flick) : 1)); // (when they burn again the floor is not there)
       lamp.root.visible = false;
       own.power = 0;
       const p = peaslee();
@@ -211,8 +224,6 @@ export function readingRoom(): FilmSet {
       p.table = { top: 0.765, x: [PEASLEE.x - 1.5, PEASLEE.x + 1.5], z: [-5.2, -4] };
       p.place.rotation.set(0, 0, 0);
       slump(p, m.time, { height: 0.5 }, 0.765);
-      const flick = m.k('flick');
-      if (flick > 0 && gone <= 0) for (const l of lamps) l.power *= flick >= 1 ? 0 : Math.abs(Math.sin(flick * 9)) < 0.6 ? 0.04 : 0.8; // the lamps fail, and when they burn again the floor is not there
       if (gone > 0 && !two) {
         kit.root.visible = false;
         under.root.visible = true;
@@ -255,7 +266,7 @@ export function readingRoom(): FilmSet {
       const dream = m.k('dream') > 0 ? 1 : 0;
       night(dream);
       clock.at(11.05 + m.t / 3600);
-      lit((i) => (dark <= 0 ? 0.8 : Math.max(0, 0.8 * (1 - Math.max(0, dark * 5.2 - [3, 2.4, 1, 0.4, 3.4, 2.8, 1.6, 1.2][i]) * 2.2))));
+      lit(() => 0.8, (i) => Math.max(0, 1 - Math.max(0, dark * 5.2 - [3, 2.4, 1, 0.4, 3.4, 2.8, 1.6, 1.2][i]) * 2.2));
       if (m.shot === 1) { // the clock has its light from one side, and the wall about it none
         for (const l of lamps) l.power *= 0.3;
         const key = lamps[0];

@@ -46,7 +46,7 @@ export function elms(root: THREE.Object3D): Kit {
 }
 
 /** The table he was found at, with its lamps, its books and its chairs: what is left when the room is not. */
-export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: boolean) => void)[]; aside: THREE.Object3D } {
+export function island(root: THREE.Object3D): Kit & { lamps: readonly ((glow: number) => void)[]; aside: THREE.Object3D } {
   const kit = createKit();
   root.add(kit.root);
   const [x, z] = TABLES[0];
@@ -106,14 +106,16 @@ function drapes(kit: Kit, o: Opening): void {
       const deep = 0.05 * (0.6 + 0.4 * w) + 0.02 * Math.sin(u * 17 + v * 5);
       return [outer + (inner - outer) * (1 - u) * w + 0.012 * Math.cos(u * 40 + v * 2), y, z + 0.02 + deep * fold * 0.8 + 0.06 * (1 - w)];
     };
-    kit.lay('plush', sheet(88, 60, at, VELVET));
+    for (const [back, turned] of [[0, s > 0], [0.007, s < 0]] as const) { // (its face and its lining: from the side a fold shows both)
+      kit.lay('plush', sheet(88, 60, (u, v) => { const [x, y, deep] = at(turned ? 1 - u : u, v); return [x, y, deep - back]; }, VELVET));
+    }
     const held = Math.abs(inner - outer) * 0.36; // (the cord it is tied with)
     kit.put('wool', { x: outer - s * held * 0.5, y: tied, z: z + 0.055 }, tint(new THREE.TorusGeometry(1, 0.012 / 0.1, 10, 32).scale(held * 0.5 + 0.018, 0.1, 0.1).rotateX(Math.PI / 2 - 0.2), [0.42, 0.33, 0.16]));
     for (let k = 0; k < 9; k++) kit.put('metal', { x: outer + ((inner - outer) * (k + 0.5)) / 9, y: top, z }, tint(new THREE.TorusGeometry(0.036, 0.005, 6, 18).rotateY(Math.PI / 2), BRASS));
   }
 }
 
-export function hall(kit: Kit): readonly ((on: boolean) => void)[] {
+export function hall(kit: Kit): readonly ((glow: number) => void)[] {
   const [w, l] = [WIDE / 2, LONG / 2];
   kit.lay('parquet', slab(-w - 0.4, w + 0.4, -0.2, 0, -l - 0.5, l + 0.4, [0.5, 0.42, 0.33]));
   kit.lay('runner', slab(-1.55, 1.55, 0, 0.012, -7.4, 7.6, [0.6, 0.52, 0.47]));

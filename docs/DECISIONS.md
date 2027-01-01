@@ -9488,7 +9488,7 @@ Asked: "keep the old elder sign activation sound and remove the one layered on t
 - E, Enter, Space or A passes a scene and Esc or B the film. With reduced motion the lens keeps only its own moves. While a film is shown the world stands still and is not drawn.
 - **An ending's card still has the closing words**, coming up quicker if they were seen to the end over the film, so they can be read again; at their old pace if it was skipped.
 - Dr. Armitage had never been drawn. He is Dr. Willett's figure with a white beard and hair, in dark tweed (`render/film/redress.ts`).
-- The demo has the opening and none of the endings: their films are functions it never calls (`data/films.ts`). The opening shows five people the demo never meets (asked: "it's okay that the intro uses things the
+- The demo has the opening and none of the endings: their films are functions it never calls (`data/films.ts`). The opening shows four people the demo never meets (asked: "it's okay that the intro uses things the
   demo doesn't include"): `OPENING_CAST` (`data/demoContent.ts`) ships their bodies and how they are built (`data/npcLooks.ts`, out of `npcs.ts`: a body baked for a stoop does not fit a figure without one, and was
   refused), and their words and stories stay cut and stay forbidden to the leak check.
 

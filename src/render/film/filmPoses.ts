@@ -11,7 +11,7 @@ import { cadence } from '../stridePhase';
 import type { Actor } from './filmCast';
 import { breath } from './filmLife';
 import { during } from './filmMotion';
-import { hold, plant, spot, standsOff, way, type V3 } from './filmReach';
+import { hold, plant, spot, standsOff, way } from './filmReach';
 import { swaying } from './moves';
 import { NECK } from './necks';
 
@@ -213,10 +213,10 @@ export function lie(a: Actor, time: number, on: number, seed = 0, straight = fal
 }
 
 /** How somebody lies over a table: the hips and the back forward, turned and leant to their right, radians; the head's nod, its turn to their left and how far it is tilted; where the palms lie, from where they sit; which way the fingers go; and where the elbows are wanted. */
-export const OVER: { body: number; torso: V3; head: V3; under: [number, number]; out: [number, number]; ways: [V3, V3]; elbows: [V3, V3]; firm: number } = {
+const OVER = {
   body: 0.3, torso: [0.74, 0.3, 0.2], head: [0.42, 0.8, 0.1],
   under: [0.02, 0.655], out: [0.3, 0.9], ways: [[1, 0, -0.22], [-0.5, 0, 0.85]], elbows: [[-1, 0.1, 0.5], [-1, 0.1, 0.2]], firm: 3,
-};
+} as const;
 /**
  * Sat at a table `top` metres high, asleep over it (2026-12-27, asked for: "peaslee isn't laying on the desk correctly when he is sleeping"): the breast to its edge, the right arm folded before them and lying
  * flat, the cheek on its sleeve and the face to their left; the other arm lies out where it fell, by what was read last. The table is before them.

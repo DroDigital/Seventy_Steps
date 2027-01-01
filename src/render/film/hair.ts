@@ -136,7 +136,7 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
     for (let s = 0; s <= STEPS; s++) { // as the face stands off the skull there, less and less
       const up = 0.24 * (s / STEPS);
       const less = 1 - smooth(0, soon, s / STEPS);
-      skull(round, up, 0.0005, b);
+      skull(round, up, 0.0005 * (s / STEPS), b); // (and begins in the face's own edge, with no step between)
       own.copy(skull(round, up, 0.01, own)).sub(b).normalize();
       b.addScaledVector(off, less).toArray(skirt, (i * (STEPS + 1) + s) * 3);
       own.lerp(n0, less).normalize().toArray(slope, (i * (STEPS + 1) + s) * 3);
@@ -169,8 +169,11 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
     const behind = smooth(0.95, 1.25, Math.abs(Math.atan2(p.getX(i) - middle.x, p.getZ(i) - middle.z)));
     return under.map((h) => shade + (h - shade) * behind);
   });
-  grown('aSkinIndex', () => [head, 0, 0, 0]);
-  grown('aSkinWeight', () => [1, 0, 0, 0]);
+  const edge = (i: number): number | undefined => (i >= first && (i - first) % (STEPS + 1) === 0 ? all[(i - first) / (STEPS + 1)] : undefined); // (whose corner of the face it is: that goes wherever the face does)
+  const weights = g.getAttribute('aSkinWeight');
+  const four = (of: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, v: number): readonly number[] => [of.getX(v), of.getY(v), of.getZ(v), of.getW(v)];
+  grown('aSkinIndex', (i) => (edge(i) === undefined ? [head, 0, 0, 0] : four(bones, edge(i)!)));
+  grown('aSkinWeight', (i) => (edge(i) === undefined ? [1, 0, 0, 0] : four(weights, edge(i)!)));
   for (const [name, of] of [['aHung', place], ['aWorn', () => [0, 0]], ['aFar', () => [0]]] as const) if (g.getAttribute(name)) grown(name, of); // (nothing of a head is of a coat, nor swings with an arm)
   for (const name of Object.keys(g.attributes)) if (!out.getAttribute(name)) throw Error(`A bare head knows nothing of ${name}`);
   out.setIndex([...g.index!.array, ...[...dome.index!.array, ...sewn].map((i) => i + was)]);

@@ -16,6 +16,7 @@ uniform vec4 uHow; // how far out of focus (a share of the height), how much nea
 uniform vec3 uGlow;
 uniform vec2 uRound; // how far the dark closes (0: it does not), and how much nearer the lens still is to the second as it begins
 uniform vec4 uAt; // what of the first and what of the second lie on each other
+const float MASS = 0.07; // a share of the height: how broad a patch is light or dark as one
 
 // A disc of the picture laid together, its points in a sunflower's order.
 vec3 soft(sampler2D t, vec2 uv, float far, float turn) {
@@ -51,8 +52,13 @@ void main() {
   vec2 pa = uAt.xy + (uv - mid) / (1.0 + uHow.y * uK * uK), pb = uAt.zw + (uv - mid) / (1.0 + uRound.y * left * left);
   vec3 a = soft(tFrom, pa, uHow.x * k, turn) * within(pa);
   vec3 b = soft(tTo, pb, uHow.x * (1.0 - k), turn) * within(pb);
-  float la = clamp(sqrt(dot(a, LUMA)) * 1.4, 0.0, 1.0), lb = clamp(sqrt(dot(b, LUMA)) * 1.4, 0.0, 1.0);
-  float stay = uHow.z > 0.0 ? la : 1.0 - la, lean = uHow.w * abs(uHow.z);
+  float lean = uHow.w * abs(uHow.z) * (1.0 - smoothstep(0.55, 1.0, uK)); // (at the end all that is left goes alike)
+  float la = 0.0, lb = 0.0;
+  if (lean > 0.0) { // which goes first is asked of the masses of light and dark, and not of each pixel: every edge and every grain would be drawn round
+    la = clamp(sqrt(dot(soft(tFrom, pa, MASS, turn), LUMA)) * 1.4, 0.0, 1.0);
+    lb = clamp(sqrt(dot(soft(tTo, pb, MASS, turn), LUMA)) * 1.4, 0.0, 1.0);
+  }
+  float stay = uHow.z > 0.0 ? la : 1.0 - la;
   float off = length((uv - mid) * vec2(uRes.x / uRes.y, 1.0));
   float swell = sin(3.14159 * clamp(uK, 0.0, 1.0));
   swell *= swell;

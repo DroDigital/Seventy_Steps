@@ -1,5 +1,7 @@
-"""The mixing desk of the films' sound (2026-12-26; used by mix.py, intro.py and endings.py): what a recording is cut, cleaned, tuned and coloured with, the rooms it is heard in,
-the few sounds that are made rather than recorded, and the desk itself, on which each is laid at a second of its scene, at a level, to a side, and into a room.
+"""The mixing desk of the films' sound (2026-12-26; used by mix.py, played.py, intro.py and endings.py): what a recording is cut, cleaned, tuned and coloured with, the rooms it is heard in,
+and the desk itself, on which each is laid at a second of its scene, at a level, to a side, and into a room. Nothing here makes a sound: all that is heard was
+recorded, or made with ElevenLabs. What the code adds to it is the echoes of the rooms and the spreading of a sound between the ears (`wide`) or in time (`drawn_out`); and a few low sounds,
+which are the falls, the heart and the blow of the tunnel, are pressed a little, so that they grow overtones by which a small speaker tells of them (played.py `driven`, intro.py `train`).
 
 A sound is an array [channels, samples] at 48 kHz, 1.0 being full scale; levels are decibels; times seconds.
 """
@@ -23,9 +25,12 @@ def seeded(*what):
 
 
 def read(path, a=0.0, b=None):
-    cmd = ['ffmpeg', '-v', 'error', '-ss', str(a)] + (['-t', str(b - a)] if b is not None else []) + ['-i', str(path), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
+    """The seconds `a` to `b` of a recording. It is entered a little before them: an MP3 entered in its midst gives silence or the wrong thing for its first frames, and a knock that begins
+    there is lost."""
+    early = min(a, 0.3)
+    cmd = ['ffmpeg', '-v', 'error', '-ss', f'{a - early:.6f}'] + (['-t', f'{b - a + early:.6f}'] if b is not None else []) + ['-i', str(path), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float64)
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float64)[:, int(round(early * SR)):]
     if x.shape[1] == 0:
         raise SystemExit(f'{path}: nothing between {a} and {b}')
     return x
@@ -81,6 +86,11 @@ def curve(points, t):
         return np.full_like(np.asarray(t, dtype=float), p[0, 1])
     k = np.clip((t - p[i, 0]) / np.maximum(p[i + 1, 0] - p[i, 0], 1e-9), 0, 1)
     return p[i, 1] + (p[i + 1, 1] - p[i, 1]) * k * k * (3 - 2 * k)
+
+
+def eased_at(v):
+    """How far along it is, 0 to 1, when what is eased from 0 to 1, as `curve` and the marks of the films are (data/film.ts `smooth`), has come to `v`."""
+    return 0.5 - np.sin(np.arcsin(1 - 2 * np.asarray(v, dtype=float)) / 3)
 
 
 def closing(x, points, slope=2):
@@ -181,60 +191,6 @@ def wide(x, much=1.0, seed=0):
     m = mono(x)[0]
     smear = np.stack([fftconvolve(m, ir)[:len(m)] for ir in irs])
     return m * (1 - 0.35 * much) + smear * 0.75 * much
-
-
-# --- made, not recorded -----------------------------------------------------------------------------------------------------------------------------------------------------
-
-def noise(length, seed=0, ears=2):
-    return seeded('noise', seed).normal(0, 0.25, (ears, int(length * SR)))
-
-
-def rush(length, points, breadth=0.7, seed=0):
-    """Air going by: noise about a pitch that moves, `points` [(second, hertz), ...], `breadth` octaves broad."""
-    f, t, z = _bins(noise(length, seed))
-    c = curve([(s, np.log2(v)) for s, v in points], t)
-    oct = np.log2(np.maximum(f, 20))[None, :, None] - c[None, None, :]
-    return _back(z * np.exp(-0.5 * (oct / breadth) ** 2), np.zeros((2, int(length * SR))))
-
-
-def deep(length, points, grit=0.0):
-    """A tone felt more than heard: `points` [(second, hertz), ...]; with `grit`, a little of the harmonics that small speakers need to tell of it."""
-    t = np.arange(int(length * SR)) / SR
-    x = np.sin(2 * np.pi * np.cumsum(np.exp(curve([(s, np.log(v)) for s, v in points], t))) / SR)
-    if grit:
-        x = (np.tanh(x * (1 + 5 * grit)) + 0.35 * grit * np.tanh(3 * x) ** 2) / (1 + 0.6 * grit)
-    return np.stack([x, x])
-
-
-def bowl(hz, length, seed=0, bright=1.0, ring=3.2):
-    """A great bowl of bronze touched once: its parts beat, each a little apart from its twin."""
-    rng, t = seeded('bowl', seed, hz), np.arange(int(length * SR)) / SR
-    out = np.zeros((2, len(t)))
-    for k, (ratio, a) in enumerate(((1, 1), (2.71, 0.5), (5.15, 0.24), (8.3, 0.1), (12.1, 0.045))):
-        for ear in range(2):
-            f, beat = hz * ratio * (1 + 0.0004 * rng.normal()), 0.35 + 0.5 * rng.random() + 0.25 * k
-            fall = np.exp(-t / (ring / (1 + 0.55 * k)))
-            out[ear] += a * (bright ** k) * fall * (np.sin(2 * np.pi * f * t + rng.random()) + 0.7 * np.sin(2 * np.pi * (f + beat) * t + rng.random()))
-    return out * (1 - np.exp(-t / 0.004)) * 0.35
-
-
-def choir(notes, length, seed=0, vowel=((520, 90, 1), (1000, 110, 0.42), (2500, 160, 0.12)), voices=5):
-    """Many throats on `notes` (hertz), none quite together: a glottal buzz through the mouths' resonances."""
-    rng, t = seeded('choir', seed), np.arange(int(length * SR)) / SR
-    out = np.zeros((2, len(t)))
-    slow = lambda rate, n: np.interp(t, np.arange(0, length + 2 / rate, 1 / rate), rng.normal(0, 1, len(np.arange(0, length + 2 / rate, 1 / rate)))) * n
-    for hz in notes:
-        for _ in range(voices):
-            f = hz * 2 ** ((rng.normal(0, 7) + slow(1.7, 4) + 9 * np.sin(2 * np.pi * (4.6 + rng.random()) * t + rng.random() * 6) * np.clip(t / 2, 0, 1)) / 1200)
-            ph = np.cumsum(f) / SR + rng.random()
-            buzz = sum(np.sin(2 * np.pi * h * ph) / h ** 1.15 for h in range(1, max(2, int(min(24, 5200 / hz)))))
-            side = 0.5 + 0.42 * rng.uniform(-1, 1)
-            out += np.stack([buzz * np.sqrt(1 - side), buzz * np.sqrt(side)]) * (1 + 0.22 * slow(0.9, 1)) / hz ** 0.25
-    air = noise(length, ('air', seed)) * 0.5
-    z = np.fft.rfft(out + air * 0.12)
-    fr = np.fft.rfftfreq(out.shape[1], 1 / SR)
-    form = sum(a * np.exp(-0.5 * ((fr - c) / (w * 1.6)) ** 2) for c, w, a in vowel) + 0.05 * np.exp(-fr / 900)
-    return peak(np.fft.irfft(z * form, out.shape[1]), -3)
 
 
 # --- rooms ------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -18,6 +18,8 @@ const STEPS = 5;
 const TRIES = 26000; // places on a head that are asked whether hair grows there
 const WIDE = [0.0007, 0.0015] as const;
 const LIGHTEST = 1.35; // times as light as most of it a strand is in hair of another colour, at the most
+const PALE = [0.25, 0.6] as const; // how light hair is from where on it is less and less dark hair's: nothing in it is whiter than white, its roots lie in no dark of their own...
+const LIFTED = 1.35; // ...and the picture of strands (fine.ts `strands`: 0.71 as light as what it lies on), made for dark hair, turned a grey head's into black scratches on the brow
 const PICTURE = 0.16; // metres of a strand's length for one height of its picture (fine.ts `strands`)
 const FRINGE = { edge: 0.016, far: 0.02, many: 8 }; // one that grows so near the edge of what is painted has so many before it, with their roots out in the skin, as far as that (metres)
 const ALIKE = { dark: [0.28, 0.5], light: [1.5, 2.3] } as const; // how many times as light as the most of it something is that is less and less hair: a pale brow has as little colour, and so have the rims of spectacles
@@ -238,7 +240,9 @@ export function stranded(f: Figure, dyed?: Rgb): void {
     const lock = Math.sin(root.at.x * 310 + 2 * Math.sin(root.at.y * 190)) * Math.sin(root.at.y * 260 + root.at.z * 230);
     const astray = 0.3 * lock + 0.55 * (keen[3] - 0.5);
     lies.applyAxisAngle(root.out, astray);
-    const light = 0.75 + (0.75 - 0.4 * smooth(0.25, 0.6, lightOf(its))) * keen[4] ** 2 + 0.12 * lock; // (white hair has nothing whiter in it)
+    const pale = smooth(PALE[0], PALE[1], lightOf(its));
+    const light = (0.75 + 0.1 * pale + (0.75 - 0.4 * pale) * keen[4] ** 2 + 0.12 * lock) * (1 + (LIFTED - 1) * pale);
+    const deep = 0.4 * (1 - 0.65 * pale); // by how much less light falls on its root
     const [first, had] = [pos.length / 3, index.length];
     on.at.copy(root.at);
     on.out.copy(root.out);
@@ -248,7 +252,7 @@ export function stranded(f: Figure, dyed?: Rgb): void {
       p.copy(on.at).addScaledVector(on.out, -0.0004 + off * Math.min(1, 1.5 * k) ** 1.3);
       side.crossVectors(on.out, was).normalize();
       const half = wide * Math.min(1, 0.35 + k * 3) * (1 - 0.75 * smooth(0.55, 1, k)) * 0.5;
-      const depth = light * (0.6 + 0.4 * Math.min(1, 2 * k));
+      const depth = light * (1 - deep * (1 - Math.min(1, 2 * k)));
       for (const hand of [-1, 1]) {
         q.copy(p).addScaledVector(side, hand * half);
         pos.push(q.x, q.y, q.z);
@@ -311,6 +315,8 @@ export function stranded(f: Figure, dyed?: Rgb): void {
       if (hairs < 0.1) edge = far;
     }
     if (!edge) continue;
+    const as = 1 + smooth(PALE[0], PALE[1], usual) * (Math.min(1.5, Math.max(1, usual / Math.max(0.03, lightOf(here)))) - 1); // (on bare skin a pale head's are as light as the rest of it, and not as the shade they come out of)
+    here.forEach((c, k) => void (here[k] = c * as));
     for (let m = 0; m < FRINGE.many; m++) { // the fewer the farther
       const far = chance() ** 1.5;
       if (head.nearest(p.copy(root.at).addScaledVector(back, -edge - FRINGE.far * (far - 0.08)), out) && !bare(out.at)) grow(out, here, 0.9 - 0.45 * far);

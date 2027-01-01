@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Rgb } from '../palette';
 import type { Kit, Place } from './setKit';
-import { sheet, slab } from './setKit';
+import { casts, ownMatter, sheet, slab } from './setKit';
 import { BRASS, IRON, rod, turned } from './furnish';
 
 const [EMERALD, LIT_GREEN, OPAL]: readonly Rgb[] = [[0.012, 0.17, 0.085], [0.2, 0.86, 0.36], [1, 0.93, 0.76]];
@@ -47,18 +47,30 @@ export function tableLamp(kit: Kit, p: Place, on = true): void {
   kit.put(on ? 'glow' : 'enamel', p, lining);
 }
 
-/** One that is lit and put out: what it gives says which. */
-export function switchedLamp(kit: Kit, p: Place): (on: boolean) => void {
+/** One that is lit and put out. What it gives is told how brightly it is seen to burn (1: as it should, 0: it is out): between the two its glass is as dim as the wire within. */
+export function switchedLamp(kit: Kit, p: Place): (glow: number) => void {
   stem(kit, p);
-  const [burning, out] = [true, false].map((on) => {
-    const { glass, lining } = shade(on);
-    const both = [kit.thing(on ? 'shade' : 'enamel', glass), kit.thing(on ? 'glow' : 'enamel', lining)];
-    for (const o of both) o.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0);
-    return both;
+  const [lit, cold] = [shade(true), shade(false)];
+  const parts = (['glass', 'lining'] as const).map((part) => {
+    const its = kit.thing(part === 'glass' ? 'shade' : 'glow', cold[part]);
+    its.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0);
+    const material = ownMatter(part === 'glass' ? 'shade' : 'glow');
+    its.material = material;
+    const tone = its.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const [from, to] = [Float32Array.from(tone.array), (lit[part].index ? lit[part].toNonIndexed() : lit[part]).getAttribute('color').array];
+    return { its, tone, from, to, shines: material.uniforms.uEmissive, full: material.uniforms.uEmissive.value as number };
   });
-  return (on) => {
-    for (const o of burning) o.visible = on;
-    for (const o of out) o.visible = !on;
+  let was = -1;
+  return (glow) => {
+    if (glow === was) return;
+    was = glow;
+    for (const { its, tone, from, to, shines, full } of parts) {
+      for (let i = 0; i < from.length; i++) tone.array[i] = from[i] + (to[i] - from[i]) * glow;
+      tone.needsUpdate = true;
+      shines.value = full * glow;
+      if (glow > 0) its.layers.set(0); // (a shade keeps nothing from the lamp within it: what it does is told with the light)
+      else casts(its);
+    }
   };
 }
 

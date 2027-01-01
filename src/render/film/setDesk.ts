@@ -126,7 +126,11 @@ const BLINKS = [4.42, 6.02, 7.4];
 /** His back over the table: how far it is bent, turned and leant to a side. */
 const BACK = track([[-0.5, 0.1, -0.12, -0.03], [0.7, 0.24, -0.1, 0], [1.6, 0.36, -0.02, 0.02], [2.6, 0.5, 0.05, 0.02], [3.95, 0.5, 0.05, 0.02], [4.8, 0.36, -0.04, 0.03], [6.1, 0.52, -0.14, 0.03], [7.1, 0.52, -0.14, 0.03], [8.8, 0.24, 0, 0]]);
 /** How he draws (2026-12-27, asked for: "his right arm's elbow should be more to his right because then the pose will look way more natural"): the hand turned in from the right, as the forearm it is on comes from there, and the elbow out by the table's edge. */
-export const DRAWS: { swing: number; elbow: V3; firm: number; bent: number; back: number; seat: V3; lamp: [number, number, number] } = { swing: 0.45, elbow: [-1, -0.45, -0.1], firm: 2.5, bent: 0.47, back: -0.79, seat: [0.12, 0, -0.84], lamp: [-0.52, TOP + 0.6, 0.12] };
+const DRAWS = {
+  swing: 0.45, elbow: [-1, -0.45, -0.1], firm: 2.5,
+  bent: 0.47, back: -0.79, // (how far he is bent over the sheet, and where he sits for it)
+  seat: [0.12, 0, -0.84], lamp: [-0.52, TOP + 0.6, 0.12],
+} as const;
 /** Where he stands: the last two steps to the table's edge, from beside his chair. */
 const COMES = track([[-1.6, 0.42, -1.02], [0.55, 0.05, -0.73]]);
 const STEPS = 0.62; // seconds to each
@@ -311,7 +315,7 @@ export function desk(): FilmSet {
       lamps[1].power = drawing ? 0 : 0.1 + 0.95 * fire.light;
       lamps[3].at = fire.oil.toArray();
       lamps[3].power = 0.95 * lamps[1].power;
-      lamps[0].at = drawing ? DRAWS.lamp : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
+      lamps[0].at = drawing ? [...DRAWS.lamp] : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
       lamps[0].power = 1 - 0.5 * during(s, 2.6, 6);
       lamps[2].power = drawing ? 0.42 : 1.1; // (it lay blue on the sheet about the nib, and in the wet ink)
     },

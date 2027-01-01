@@ -147,8 +147,8 @@ each needs and the doc that explains it.
 - `node tools/film_nets.mjs [--look <folder>]` (2026-12-27; the same, and `PYTHON` with `bpy numpy scipy scikit-image`): the coats of the world's people cut as nets into `public/film/laid/nets.bin`, when a figure is made anew; `film_lay.mjs` after it.
 - `node tools/film_motion.mjs [--most 22] [--pages 3] [<scene> ...]` (2026-12-27; Playwright, `npm run dev`): where any joint or the lens is jerked, at sixty pictures a second.
 - `node tools/film_clips.mjs [--every .5] [--least .01] [--all] [<scene>[@<from>~<to>] ...]` (2026-12-26; the same): what goes through what.
-- `node tools/film/sound/times.mjs`, then `python3 -I tools/film/sound/mix.py <folder of the recordings> [--to <folder>] [<scene> ...]` (2026-12-26; ffmpeg, numpy, scipy): what is heard in each scene, mixed into `public/audio/film/<scene>.mp3`; which
-  recordings, `sources.json`.
+- `node tools/film/sound/times.mjs`, then `python3 -I tools/film/sound/mix.py <folder of the recordings> [--made <folder>] [--to <folder>] [<scene> ...]` (2026-12-26; ffmpeg, numpy, scipy): what is heard in each scene, mixed into `public/audio/film/<scene>.mp3`; which
+  recordings, `sources.json`; what was asked for from ElevenLabs, `made.json`, and its takes in `tools/film/sound/eleven` (or the folder `--made`).
 - `python3 tools/film/materials.py [name ...] [--sheet out.png]` (2026-12-25; `pip install numpy pillow scipy`): the films' drawn materials (slate, laid paper, hair, brass, spines, the runner), made from nothing into `public/film`; `--sheet` a
   picture of them all lit from one side. The titles on the books' spines need `fonttools` and `brotli` too.
 - `python3 -I tools/film/scans.py <folder of downloads> [name ...]` (2026-12-26): the films' photographed materials from Poly Haven's and ambientCG's maps (Diffuse, nor_gl, Rough, AO, Displacement at 2k, a folder a scan): which is which, `STUFFS`.

@@ -32,15 +32,16 @@ const TRAIN: FilmScene = {
 const WARD: FilmScene = {
   id: 'ward', set: 'ward', ...card(1),
   into: { secs: 1.6, push: 0.9, at: [0.5, 0.58], blur: 0.014, first: 'bright' }, // (into the black of the window, and the ward comes up in it by its moonlight)
-  words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3 }],
-  marks: { lids: [V + 4.2, V + 8.6], turn: [V + 14.7, V + 15.5], there: [V + 15.1, V + 15.15], near: [V + 15.3, V + 19], row: [V + 8.7, V + 11.7], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25] },
+  words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3, on: [[':', 2.65], ['...', 4.8], ['...', 6.15]] }],
+  marks: { lids: [V + 4.2, V + 8.6], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25], there: [V + 15.1, V + 15.15], falls: [V + 15.2, V + 15.8], turn: [V + 15.45, V + 16.1], near: [V + 16.4, V + 19.2] },
   shots: [
-    { dur: V + 4.1, eye: [0.15, 2.5, 8.6], eyeTo: [0.1, 1.72, 4.4], at: [0, 0.9, -4], atTo: [0, 0.85, -5], fov: 46, fovTo: 42, sharp: 6, sharpTo: 4.5, open: 0.6 },
+    { dur: V + 4.1, eye: [-0.9, 2.45, 8.5], eyeTo: [-0.25, 1.62, 4.9], at: [0.9, 0.85, -4], atTo: [2.1, 0.74, -1.2], fov: 46, fovTo: 40, sharp: 7, sharpTo: 5.4, open: 0.6 },
     { dur: 4.6, eye: [-2.72, 1.32, 1.3], eyeTo: [-2.98, 1.2, 1.18], at: [-3.6, 0.76, 1.0], atTo: [-3.62, 0.77, 1.0], fov: 30, fovTo: 25, roll: 3 },
-    { dur: 3.0, eye: [-1.5, 1.32, 3.9], eyeTo: [-1.5, 1.24, 0.6], at: [-3.5, 0.66, 1.9], atTo: [-3.5, 0.66, -1.4], fov: 40 },
+    { dur: 3.0, eye: [2.92, 1.07, 3.15], eyeTo: [3.0, 1.0, 2.75], at: [3.5, 0.84, 0.2], atTo: [3.5, 0.86, -0.7], fov: 38, fovTo: 36, sharp: 2.2, sharpTo: 4.6, pull: [1.4, 2.5] }, // (from one of them to all of them)
     { dur: 2.2, set: 'stair', eye: [0.72, 0.55, -0.88], eyeBy: [0.5, 0.3, -0.52], eyeTo: [0.1, -2.9, 0.05], at: [-1.35, -0.6, 1.6], atBy: [-0.9, -3.6, 1.0], atTo: [-0.05, -14, 0.1], fov: 52, fovTo: 70, roll: -4, rollTo: 26, ease: 'gather', sharp: 3.6, sharpTo: 9, open: 0.35 },
     { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.018, 0], fov: 42, fovTo: 40, ease: 'glide' },
-    { dur: 4.6, eye: [0.25, 1.2, -1.2], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.32, -11], atTo: [0.04, 1.42, -11.4], fov: 34, fovTo: 29, ease: 'gather' },
+    { dur: 1.15, eye: [3.12, 1.2, -4.5], eyeTo: [3.09, 1.18, -4.3], at: [3.5, 0.8, 0.4], fov: 27, sharp: 2.9, open: 0.5 }, // (they know who it is before he is seen)
+    { dur: 3.45, eye: [0.21, 1.22, -2.1], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.34, -11], atTo: [0.04, 1.42, -11.4], fov: 33, fovTo: 29, ease: 'gather' },
   ],
   score: [{ at: 0, level: 0.25, tone: 1100, secs: 2 }, { at: V + 9, level: 0.3, tone: 1500, secs: 2.5 }, { at: V + 11.7, level: 0.53, tone: 2600, secs: 0.25 }, { at: V + 13.85, level: 0.06, tone: 3000, secs: 0.12 }, { at: V + 15.25, level: 0.33, tone: 700, secs: 1.2 }, { at: V + 17.6, level: 0.53, tone: 1300, secs: 2 }],
 };
@@ -75,7 +76,7 @@ const DESK: FilmScene = {
 const BENCH: FilmScene = {
   id: 'bench', set: 'reading', ...card(4),
   into: { secs: 1.5, at: [0.545, 0.29], to: [0.36, 0.31], push: 1.1, back: 0.9, round: 0.14, blur: 0.006 }, // (the dark closes round the lantern's flame, and opens round it where it stands by the bench)
-  words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2 }],
+  words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2, on: [[',', 1.9], ['...', 3.7]] }],
   marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.6, V + 10.6], wake: [V + 12.6, V + 18.2], look: [V + 12.4, V + 15.4], stir: [V + 13.6, V + 17.0], past: [V + 11.8, V + 14.2] },
   shots: [
     { dur: V + 2.7, eye: [3.1, 1.9, 5.6], eyeTo: [2.1, 1.6, 4.3], at: [-0.1, 0.9, -1.4], atTo: [-0.1, 0.9, -1.4], fov: 46, fovTo: 43, sharp: 6.2, sharpTo: 4.7, open: 0.6 },

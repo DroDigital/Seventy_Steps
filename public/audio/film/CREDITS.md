@@ -4,8 +4,12 @@ One file to each scene of the opening and of what follows the endings (stereo MP
 
 - the recordings below, all from [Freesound](https://freesound.org), every one dedicated to the public domain under [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/) (CC0 1.0
   Universal): no attribution is required, and they are credited here anyway; taken from the HQ preview each page serves without a login, cut, cleaned, tuned and mixed;
-- recordings the game had already (credited in `../CREDITS.md`): `amb/crickets`, `amb/murmur`, `amb/surf`, `amb/wind`, `amb/wind_cold`, `amb/wind_ghost`, `sfx/atk_fwoosh2`, `sfx/azathoth_drum1`, `sfx/azathoth_drum2`, `sfx/great_breath2`, `sfx/key_chime1`, `sfx/key_chime2`, `sfx/page1`, `sfx/page2`, `sfx/piper_low1`, `sfx/piper_low2`, `sfx/step_boards1`, `sfx/step_boards2`, `sfx/step_boards3`, `sfx/step_boards4`, `sfx/step_stone1`, `sfx/step_stone2`, `sfx/step_stone3`, `sfx/step_stone4`, `sfx/tentacle_spill1`, `sfx/tentacle_spill2`, `sfx/umr_hum1`, `sfx/umr_hum2`, `sfx/umr_pulse1`, `sfx/wagon_creak1`, `sfx/wagon_creak2`, `sfx/wagon_creak3`, `sfx/wagon_creak5`, `sfx/whisper1`, `sfx/whisper2`, `sfx/whisper3`, `sfx/zann_paper1`, `sfx/zann_paper2`;
-- tones, winds, bowls and rooms made in code (`tools/film/sound/desk.py`).
+- recordings the game had already (credited in `../CREDITS.md`, and those under `made/` in `../made/CREDITS.md`): `amb/crickets`, `amb/murmur`, `amb/surf`, `amb/wind`, `amb/wind_cold`, `amb/wind_ghost`, `made/act/keys2`, `made/act/keys6`, `made/act/page1`, `made/act/page2`, `made/act/page3`, `made/act/page4`, `made/act/page5`, `made/act/page6`, `made/act/page7`, `made/act/unfold6`, `made/bed/flame_lamp2`, `made/far/drum1`, `made/far/drum2`, `made/far/drum3`, `made/far/drum4`, `made/foot/creak6`, `made/him/heartbeat1`, `made/him/heartbeat2`, `made/him/heartbeat3`, `made/him/heartbeat4`, `made/him/heartbeat5`, `made/him/heartbeat6`, `made/room/thud1`, `made/room/thud2`, `made/room/thud3`, `made/room/thud4`, `sfx/atk_fwoosh2`, `sfx/azathoth_drum1`, `sfx/azathoth_drum2`, `sfx/great_breath2`, `sfx/page1`, `sfx/page2`, `sfx/piper_low1`, `sfx/piper_low2`, `sfx/step_boards1`, `sfx/step_boards2`, `sfx/step_boards3`, `sfx/step_boards4`, `sfx/step_stone1`, `sfx/step_stone2`, `sfx/step_stone3`, `sfx/step_stone4`, `sfx/tentacle_spill1`, `sfx/tentacle_spill2`, `sfx/umr_hum1`, `sfx/umr_hum2`, `sfx/umr_pulse1`, `sfx/wagon_creak1`, `sfx/wagon_creak2`, `sfx/wagon_creak3`, `sfx/wagon_creak5`, `sfx/whisper1`, `sfx/whisper2`, `sfx/whisper3`, `sfx/zann_paper1`, `sfx/zann_paper2`;
+- the tones, winds, bowls and small knocks of the second table, which were made for the films with ElevenLabs.
+
+All that is heard was recorded, or made with ElevenLabs. Code adds the echoes of the rooms they are heard in, and spreads some of them between the ears (`wide`) or in time (`drawn_out`; all
+three are in `tools/film/sound/desk.py`). It also presses a few low ones a little, which are the falls, the heart and the blow of the tunnel, so that they grow overtones by which a small
+speaker tells of them (`driven` in `tools/film/sound/played.py`, and `train` in `intro.py`).
 
 | Recording | By | Licence | Heard in |
 | --- | --- | --- | --- |
@@ -13,16 +17,14 @@ One file to each scene of the opening and of what follows the endings (stereo MP
 | [museum atmos.mp3](https://freesound.org/people/3bagbrew/sounds/65608/) | 3bagbrew | CC0 | library |
 | [Steam Train Interior.MP3](https://freesound.org/people/allh/sounds/133099/) | allh | CC0 | train |
 | [CrowdWhisper.aiff](https://freesound.org/people/sketchygio/sounds/144904/) | sketchygio | CC0 | ward |
-| [Propane Lantern](https://freesound.org/people/clairinski/sounds/159386/) | clairinski | CC0 | desk |
 | [20131209_writing on a blackboard_OlympusLS10_xy.wav](https://freesound.org/people/Soundscape_Leuphana/sounds/210319/) | Soundscape_Leuphana | CC0 | lecture |
 | [Unfolding and crumbling paper](https://freesound.org/people/Runey/sounds/234886/) | Runey | CC0 | train |
 | [classroom_ambiance.wav](https://freesound.org/people/joedeshon/sounds/258094/) | joedeshon | CC0 | lecture |
-| [Bass Boom](https://freesound.org/people/LordHannes/sounds/268084/) | LordHannes | CC0 | ward, court |
 | [Male cough](https://freesound.org/people/aldenroth2/sounds/272029/) | aldenroth2 | CC0 | lecture |
 | [breathing](https://freesound.org/people/launemax/sounds/274769/) | launemax | CC0 | train, ward, library, bench, dawn, woken, vigil, rested |
 | [Chair creaking back and forth 01.wav](https://freesound.org/people/unkleceeg/sounds/276473/) | unkleceeg | CC0 | lecture |
 | [Old clock tick-tock](https://freesound.org/people/Duasun/sounds/323626/) | Duasun | CC0 | library, desk |
-| [writing - pen - wide 01.wav](https://freesound.org/people/Anthousai/sounds/337087/) | Anthousai | CC0 | desk |
+| [writing - pen - wide 01.wav](https://freesound.org/people/Anthousai/sounds/337087/) | Anthousai | CC0 | desk, lecture |
 | [medium jacket ruffling running coat rubbing cloth.wav](https://freesound.org/people/rightaway/sounds/394026/) | rightaway | CC0 | train, desk |
 | [Wine Glass Ringing/Singing](https://freesound.org/people/BJCurlee/sounds/396293/) | BJCurlee | CC0 | ward, dawn, lecture |
 | [Human_Steps_Barefoot_Wood.wav](https://freesound.org/people/LamaMakesMusic/sounds/403600/) | LamaMakesMusic | CC0 | ward, library, woken |
@@ -45,7 +47,6 @@ One file to each scene of the opening and of what follows the endings (stereo MP
 | [St Peters Church, Kinver - Distant Tolling Bell](https://freesound.org/people/TicAshfield/sounds/824588/) | TicAshfield | CC0 | bench, dawn, rested |
 | [Stone Slab Door Grinding - Heavy Rock Scrape (Mono)](https://freesound.org/people/NahuelMartinez/sounds/844329/) | NahuelMartinez | CC0 | library |
 | [Birdsong with Blackcap, Nightingale, Robin, Chaffinch and Woodland Birds Ambience](https://freesound.org/people/hoshisato/sounds/853112/) | hoshisato | CC0 | dawn, woken, lecture, vigil, rested |
-| [Subterranean Deep Sub-Bass Rumble Drop](https://freesound.org/people/brktkrgll/sounds/856174/) | brktkrgll | CC0 | library |
 | [Bed sheets and blanket rustling, body turning over, fabric friction](https://freesound.org/people/adina.trx/sounds/856380/) | adina.trx | CC0 | ward, woken |
 | [Transcendent Choir Wavetable Drone by MANTICE](https://freesound.org/people/bassimat/sounds/864694/) | bassimat | CC0 | gate, vigil |
 | [Vintage Edison Bulb Flicker & Warm-Up Sound Effect](https://freesound.org/people/hipoidogs/sounds/866662/) | hipoidogs | CC0 | library |
@@ -53,3 +54,28 @@ One file to each scene of the opening and of what follows the endings (stereo MP
 | [Choir_Voices_Soundscapes_2_05](https://freesound.org/people/SignatureSoundsOrg/sounds/872324/) | SignatureSoundsOrg | CC0 | gate, vigil |
 | [Choir_Voices_Soundscapes_2_07](https://freesound.org/people/SignatureSoundsOrg/sounds/872326/) | SignatureSoundsOrg | CC0 | court, rested |
 | [Choir_Voices_Soundscapes_2_10](https://freesound.org/people/SignatureSoundsOrg/sounds/872329/) | SignatureSoundsOrg | CC0 | dawn, woken, lecture |
+
+Made with ElevenLabs sound effects on the author's own account (model `eleven_text_to_sound_v3`), not found: each row says what was asked for, the length asked for, which of the takes
+are heard, and the day. Cut, tuned, led along the pitch a moment wants and mixed by `tools/film/sound`; the words are kept in `tools/film/sound/made.json`.
+
+| Sound | Made with | Asked for | Date | Heard in |
+| --- | --- | --- | --- | --- |
+| `boom_soft` | ElevenLabs sound effects (5 s, takes 1, 2, 3, 4) | One soft deep boom like a distant slammed vault door, a single smooth low tone falling slowly from 80 to 35 hertz, long even tail, no flutter, no rumble, no hiss | 2027-01-01 | train, ward, library, court |
+| `bowl_low` | ElevenLabs sound effects (12 s, takes 1, 2, 3, 4) | Large bronze singing bowl struck once, softly, with a felt mallet, deep warm tone, long pure ring fading slowly to silence, close, dry | 2027-01-01 | train, ward, library, desk, bench, dawn, woken, lecture, gate, vigil, rested |
+| `bowl_mid` | ElevenLabs sound effects (10 s, take 1) | Medium bronze singing bowl struck once, gently, with a soft mallet, clear round tone, long pure ring fading to silence, close, dry | 2027-01-01 | dawn, woken, lecture, gate, vigil |
+| `chalk_drop` | ElevenLabs sound effects (2 s, take 2) | A stick of chalk drops on a wooden floor, bounces a few times and comes to rest, small dry clicks | 2027-01-01 | lecture |
+| `chalk_knocks` | ElevenLabs sound effects (8 s, takes 1, 2) | Eight separate firm knocks of a stick of chalk set down on a slate blackboard, each a little different, close, dry, silence between them | 2027-01-01 | lecture |
+| `chalk_squeaks` | ElevenLabs sound effects (8 s, takes 1, 4) | Five separate short piercing squeaks of chalk on a slate blackboard, each half a second long and a little different in pitch, one second of silence between them, close, dry | 2027-01-01 | lecture |
+| `lantern_down` | ElevenLabs sound effects (1.8 s, take 2) | Heavy brass oil lantern set down gently on a thick wooden desk, soft low thud, tiny rattle of its handle | 2027-01-01 | desk |
+| `nib_taps` | ElevenLabs sound effects (8 s, takes 1, 2, 3) | Ten separate tiny taps of a steel pen nib set down on paper over a wooden desk, each a little different, close, dry, silence between them | 2027-01-01 | desk |
+| `organ` | ElevenLabs sound effects (10 s, takes 1, 2, 4) | One very deep organ pipe note held softly, low C, dark and steady, swelling in slowly and fading out slowly, no melody | 2027-01-01 | train, ward, desk, bench, lecture, gate, court, rested |
+| `puff` | ElevenLabs sound effects (1.5 s, take 2) | Blowing out a candle, one short puff of breath close to the microphone, the flame flutters and dies | 2027-01-01 | bench |
+| `rail` | ElevenLabs sound effects (1 s, takes 1, 2, 3, 4) | Two dull heavy thuds in quick succession, train wheels hitting one rail joint, heard from inside the carriage, then silence | 2027-01-01 | train |
+| `rail_row` | ElevenLabs sound effects (12 s, take 2) | Eight separate heavy double clacks of railway carriage wheels crossing a rail joint, dull thuds heard through a wooden floor, silence between them | 2027-01-01 | train |
+| `rush_comes` | ElevenLabs sound effects (6.5 s, takes 1, 2, 4) | A slow low breath of cold wind drawing nearer down a long stone corridor, dark, soft, no whistle, no hiss | 2027-01-01 | library, gate, court |
+| `rush_light` | ElevenLabs sound effects (6 s, takes 1, 4) | A deep wind swelling steadily from a whisper to an immense low roar of air, warm, no hiss, stops at its loudest | 2027-01-01 | ward |
+| `rush_mouth` | ElevenLabs sound effects (2.5 s, take 3) | Inside an old train carriage as it plunges into a tunnel, one sudden dull whoosh of air against the window glass | 2027-01-01 | train |
+| `sub_fall` | ElevenLabs sound effects (4.5 s, takes 1, 4) | Deep sub bass drop, one huge soft boom that falls in pitch, long dark tail, smooth, no hiss | 2027-01-01 | train, ward, library, court |
+| `sub_hold` | ElevenLabs sound effects (8 s, takes 1, 2, 3, 4) | Very low steady sub bass tone, dark and smooth, swelling in slowly and fading out slowly, no hiss | 2027-01-01 | train, ward, library, court |
+| `tunnel_hits` | ElevenLabs sound effects (3 s, takes 2, 3) | One sudden heavy whoosh of air slamming against the window of an old railway carriage as it enters a tunnel, dull and low, strong attack, then a muffled roar, no whistle, no hiss | 2027-01-01 | train |
+| `whoosh` | ElevenLabs sound effects (1.8 s, takes 1, 2, 3, 4) | One loud soft-edged whoosh of air sweeping slowly past, low and smooth, close microphone, no hiss | 2027-01-01 | train, vigil |

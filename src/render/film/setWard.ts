@@ -35,6 +35,13 @@ const SEEN = 2; // the bed whose sleeper's face is looked into
 const SHOWN = { under: 0.15, aside: 0.15 }; // metres from the nape down, and to either side, that of somebody asleep there is anything to be seen: their shoulders are under the sheet
 const TUCKED = 0.002; // ...and so far under its edge there is something of their shirt (a pucker of it stood through the sheet); a neck goes on down, and a beard lies on it
 const LAPPED = 0.95; // how high on somebody standing it lies before them then
+/** The shots of the opening that are lit for themselves, by their number (data/filmsIntro.ts). */
+const [WIDE, CLOSE, ROW, TURNING] = [0, 1, 2, 5];
+/** The way to the moon. High, it lays the windows on the floor between the beds; low, it reaches across the room, and each window falls on a pillow over there: from the lens' side of it, whether the lens is at the near end or (`turned`) at the doors. */
+const MOON: Readonly<Record<'high' | 'low' | 'turned', V3>> = { high: [-1, 0.72, 0.3], low: [-1, 0.32, 0.18], turned: [-1, 0.32, -0.2] };
+/** One lamp is two: the moon on the one face that is looked into, from the side and on nothing else; and what falls along a row of beds from the passage, once the doors are open. */
+const ON_FACE = { at: [-2.4, 2.2, 4.6], tone: [0.72, 0.88, 1.3], aim: [FACE[0] + 2.4, FACE[1] - 2.2, FACE[2] - 4.6], wide: 10, range: 14 } as const;
+const FROM_DOORS = { at: [1.2, 1.7, -10.6], tone: [0.78, 1.0, 0.86], aim: [2.3, -0.9, 9.6], wide: 14, range: 22 } as const;
 
 export function ward(): FilmSet {
   const kit = createKit();
@@ -84,7 +91,7 @@ export function ward(): FilmSet {
   const light = newLight();
   const lamps: FilmLamp[] = [
     { at: [PASSAGE_LAMP[0], PASSAGE_LAMP[1] - 0.03, PASSAGE_LAMP[2]], range: 11, tone: [0.78, 0.98, 0.86], power: 0, shadow: true, aim: [0, -0.24, 1], halo: 0.4, air: 1, hood: [74, 101, 0.1] }, // behind the doors
-    { at: [-2.4, 2.2, 4.6], range: 14, tone: [0.72, 0.88, 1.3], power: 0, shadow: true, aim: [FACE[0] + 2.4, FACE[1] - 2.2, FACE[2] - 4.6], wide: 10, beam: true }, // the moon, on the one face that is looked at closely: from the side, and on nothing else
+    { at: [0, 0, 0], range: 1, tone: [0, 0, 0], power: 0, shadow: true, beam: true }, // ON_FACE or FROM_DOORS
     { at: [0.16, 1.98, FAR - 5.2], range: 22, tone: [0.8, 1.0, 0.88], power: 0, shadow: true, aim: [-0.01, -0.02, 1], wide: 40, beam: true, air: 5 }, // and the light at the end of the passage, before which somebody stands
     { at: [2.2, 0.75, 1.1], range: 3, tone: [1.0, 0.8, 0.6], power: 0 }, // in the morning: the sun off his own bed
   ];
@@ -179,20 +186,22 @@ export function ward(): FilmSet {
         }
         return;
       }
-      light.sun = { to: [-1, 0.72, 0.3], tone: [1.9, 2.5, 3.7] };
+      const moon = m.shot === TURNING ? 'turned' : m.shot === WIDE || m.shot === ROW ? 'low' : 'high';
+      light.sun = { to: [...MOON[moon]], tone: moon === 'high' ? [1.9, 2.5, 3.7] : [1.7, 2.25, 3.35] };
       light.air = [0.13, 0.155, 0.235];
-      light.mist = [0.018, 0.45, 0.6, 16];
+      light.mist = [moon === 'high' ? 0.018 : 0.014, 0.45, 0.6, 16]; // (low, there is more of it in the air before the lens)
       light.hemi = [0.6, 1];
       light.haze = { tone: [0.035, 0.05, 0.085], near: 9, far: 34, most: 1 };
       light.grade = [[0.012, 0.016, 0.03], [0.14, 0.19, 0.27], [0.5, 0.58, 0.62], [0.96, 1, 0.95]];
       light.graded = 0.42;
       s.uTop.value.set(0.012, 0.02, 0.05);
       s.uLow.value.set(0.06, 0.08, 0.14);
-      s.uMoon.value.set(-1, 0.72, 0.3, 0.02);
+      s.uMoon.value.set(...MOON[moon], 0.02);
       const [turn, there, near] = [m.k('turn'), m.k('there'), m.k('near')];
-      const close = m.shot === 1;
+      const close = m.shot === CLOSE;
       lamps[0].power = there * 1.3;
-      lamps[1].power = close ? 3.4 : 0;
+      const { at, tone, ...beam } = close ? ON_FACE : FROM_DOORS;
+      Object.assign(lamps[1], beam, { at: [...at], tone: [...tone], power: close ? 3.4 : m.shot === TURNING ? 1.1 * m.k('falls') : 0 });
       lamps[2].power = there * 3;
       for (const b of beds) {
         if (!b) continue;
@@ -204,7 +213,7 @@ export function ward(): FilmSet {
           bend(head, [0.16, 0.05]);
           lids(a, 0.985 - 0.06 * Math.abs(Math.sin(glance * Math.PI)));
         }
-        if (turn > 0) lean(head, [0.1, -b.side * 0.8, 0], turn * (0.7 + 0.3 * Math.sin(b.i * 3)));
+        if (turn > 0) lean(head, [0.1, -b.side * 0.8, 0], turn * (0.92 + 0.08 * Math.sin(b.i * 3)));
       }
       const open = there;
       for (const l of leaves) l.hinge.rotation.y = l.s * -1.25 * open;

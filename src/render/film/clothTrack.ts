@@ -27,11 +27,14 @@ const scenes = new Map<string, readonly Take[]>();
 export const giveTakes = (scene: string, takes: readonly Take[]): void => void scenes.set(scene, takes);
 export const takesOf = (scene: string): readonly Take[] => scenes.get(scene) ?? [];
 
-/** How a scene's cloth lies `t` seconds into it, on whom of its people. */
+const BEGUN = 1e-3; // seconds
+/** How a scene's cloth lies `t` seconds into it, on whom of its people. Of two stretches that are laid there it is as in the one that has begun last: the other runs on a little past its end, and so
+ * past a cut, where it would be worn for a picture or two by somebody who stands quite otherwise by now. */
 export function laidAt(scene: string, t: number): (who: string) => Laying | null {
   const takes = takesOf(scene);
+  const begun = (k: Take): number => (k.from <= t + BEGUN ? k.from : -Infinity);
   return (who) => {
-    const its = takes.filter((k) => k.who === who && t > k.from - 1 / KEYS && t < k.from + k.count / KEYS);
+    const its = takes.filter((k) => k.who === who && t > k.from - 1 / KEYS && t < k.from + k.count / KEYS).sort((a, b) => (begun(b) === begun(a) ? 0 : begun(b) - begun(a)));
     if (!its.length) return null;
     return (name, out) => {
       const take = its.find((k) => k.net === name && k.middle.length === out.length);

@@ -26,6 +26,7 @@ const BAR = 11.5; // % of the screen's height, each
 const RISE = 1300; // ms a horror's name takes to come...
 const GO = 1000; // ...and any words to go, once they have been up their time
 const CUT = 280; // ms, and when they are cut short
+const PART = 500; // ms a part of a sentence takes to come after the rest
 /** A light that draws together: how large it is against the screen's longer side as it begins and as it ends, and ms that it burns on then, and takes to go out. */
 const GATHERS = { from: 5.4, to: 0.03, stays: 140, goes: 420 } as const;
 
@@ -36,7 +37,8 @@ export interface CinemaUi {
   fade(tint: Tint, seconds: number): void;
   /** The light that it has gone to draws together over `seconds` into a point at `at` (shares of the screen, from its top left), burns there a moment, and is out. */
   gather?(at: readonly [number, number], seconds: number): void;
-  caption(text: string, hold: number): void;
+  /** Words at the foot of the picture for `hold` seconds; of `parts` of them, each comes its own time after the first. */
+  caption(text: string, hold: number, parts?: readonly { text: string; at: number }[]): void;
   /** Pause or resume the current caption while an action holds the scene. */
   holdCaption?(on: boolean): void;
   title(name: string, line: string | undefined, hold: number): void;
@@ -65,7 +67,7 @@ export function createCinemaUi(): CinemaUi {
   const veil = div('position:absolute;inset:0;background:#000;opacity:0', root);
   const bar = (edge: 'top' | 'bottom'): HTMLDivElement => div(`position:absolute;left:0;right:0;${edge}:0;height:${BAR}%;background:#000;transform:translateY(${edge === 'top' ? '-100%' : '100%'})`, root);
   const [top, bottom] = [bar('top'), bar('bottom')];
-  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${PERIOD};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw`, root);
+  const caption = div(`position:absolute;left:0;right:0;bottom:${BAR / 2}%;transform:translateY(50%);text-align:center;font:italic ${captionSize(22, true)}/1.5 ${PERIOD};letter-spacing:.06em;color:${BONE};text-shadow:0 0 10px #000,0 0 3px #000;opacity:0;padding:0 8vw;text-wrap:balance`, root); // (of two lines neither is a word left over)
   const card = div(`position:absolute;left:0;right:0;bottom:${BAR + 3}%;display:flex;justify-content:center;text-align:center;opacity:0;padding:calc(14px * var(--ui, 1)) 0`, root);
   const words = div('position:relative;flex:none', card);
   const shade = softShade(words, 'calc(280px * var(--ui, 1))', 'calc(110px * var(--ui, 1))', 0.5);
@@ -147,15 +149,20 @@ export function createCinemaUi(): CinemaUi {
       veilAnim = undefined;
       veil.style.opacity = '0'; // (the sphere of it covers the screen as it begins)
     },
-    caption(text, hold) {
-      const words = document.createElement('span'); // (the band, where asked for, follows each wrapped line)
-      words.style.cssText = CAPTION_BAND;
-      words.textContent = text;
-      caption.replaceChildren(words);
+    caption(text, hold, parts = [{ text, at: 0 }]) {
+      caption.replaceChildren(...parts.map((part, i) => {
+        const words = document.createElement('span'); // (the band, where asked for, follows each wrapped line)
+        words.style.cssText = CAPTION_BAND;
+        if (i) words.style.paddingLeft = '0'; // (they stand as one sentence, and where it breaks does not change as the rest of it comes)
+        if (i < parts.length - 1) words.style.paddingRight = '0';
+        words.textContent = i ? ` ${part.text}` : part.text;
+        if (part.at > 0) words.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PART, delay: part.at * 1000, easing: 'ease-in-out', fill: 'both' });
+        return words;
+      }));
       shown(caption, hold, 900);
     },
     holdCaption(on) {
-      for (const a of caption.getAnimations()) {
+      for (const a of caption.getAnimations({ subtree: true })) {
         if (a.playState === 'finished') continue; // (one that is over would begin anew)
         if (on) a.pause();
         else a.play();

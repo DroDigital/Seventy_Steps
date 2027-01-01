@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story } from '../src/core/i18n';
 import { LANGS } from '../src/data/lang';
 import { ENDING_IDS, ENDINGS } from '../src/data/endings';
-import { filmAt, filmLength, lengthOf, lensOf, markAt, sentencesOf, shotAt, startsOf, type FilmScene } from '../src/data/film';
+import { filmAt, filmLength, lengthOf, lensOf, markAt, partsOf, sentencesOf, shotAt, startsOf, type FilmScene } from '../src/data/film';
 import { FILMS } from '../src/data/films';
 import { INTRO_FILM, READ_SECONDS, introRoom } from '../src/data/filmsIntro';
 import { INTRO, NARRATOR } from '../src/data/intro';
@@ -70,6 +70,22 @@ describe('the films', () => {
         expect(next, `${lang.id} "${text}": ${count} sentences`).toBe(count);
       }
     });
+  });
+
+  it('a sentence that comes in parts has its parts in every language, each in its turn and while it is up', () => {
+    LANGS.forEach((_, i) => {
+      setLocale(i);
+      for (const s of SCENES) for (const w of s.words.filter((its) => its.on)) {
+        const text = sentencesOf(story(s.text!)).slice(w.from, w.to).join(' ');
+        const parts = partsOf(text, w.on);
+        expect(parts.map((part) => part.at), text).toEqual([0, ...w.on!.map(([, at]) => at)]);
+        expect(parts.map((part) => part.text).join(' ')).toBe(text);
+        for (const part of parts) expect(part.text.length, text).toBeGreaterThan(2);
+        for (let n = 1; n < parts.length; n++) expect(parts[n].at - parts[n - 1].at, text).toBeGreaterThan(0.5);
+        expect(parts.at(-1)!.at, text).toBeLessThan(w.hold - 1);
+      }
+    });
+    setLocale(0);
   });
 
   it('an ending shows every one of its closing lines', () => {
