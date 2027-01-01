@@ -10,6 +10,8 @@ import { darkOf, phaseOf } from '../../systems/clock';
 import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
+import { createCityMemory } from './cityMemory';
+import { createDispersed } from './dispersed';
 import { createElmo } from './elmo';
 import { createFlecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
@@ -17,6 +19,7 @@ import { createGlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
+import { createSnowDevils } from './snowDevils';
 import { createSwarms } from './swarms';
 import type { Wonder } from './wonder';
 
@@ -63,8 +66,8 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
+    ...(__DEMO__ ? [] : [createSnowDevils(scene, g, audio), createCityMemory(scene, g, lights, audio), createDispersed(scene, g, lights, flecks)]), // (of realms the demo has not)
   ];
-  void audio;
   g.events.on('Shot', ({ from }) => medusae.start(from));
   g.events.on('Hit', ({ target, outcome }) => {
     const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
@@ -91,7 +94,8 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const quiet = !fought(g, seen.me);
       seen.peace = Math.min(1, Math.max(0, seen.peace + (quiet ? dt / PEACE.back : -dt / PEACE.off)));
       const region = hidden ? null : g.overworld?.region ?? null;
-      const f = { eye: camera.position, dt, time, seen, dark: darkOf(phaseOf(time)), mind: madnessOf(g.mind.sanity), region };
+      const m = camera.matrixWorld.elements;
+      const f = { eye: camera.position, ahead: Math.atan2(-m[8]!, -m[10]!), dt, time, seen, dark: darkOf(phaseOf(time)), mind: madnessOf(g.mind.sanity), region };
       lights.begin();
       flecks.begin();
       for (const w of all) w.update(f, region !== null && w.regions.includes(region));
