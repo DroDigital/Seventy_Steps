@@ -19,4 +19,6 @@ export interface Wonder {
   readonly regions: readonly string[];
   update(f: WonderFrame, here: boolean): void;
   places(name: string): readonly V3[];
+  /** One that comes but now and then is to come now (the photographs: tools/wonder_shots.mjs). */
+  call?(): void;
 }

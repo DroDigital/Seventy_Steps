@@ -17,6 +17,7 @@ import { blind, drawn, frameInfo, lap, made, openGame, PAGE_FLAGS, pageOptions, 
 /** Where each is looked for: a sign, metres out from its stone, radians off the straight way out. */
 const WHERE = {
   medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0],
+  flock: ['hub_quad', 0, 0], throng: ['prov_kingsport', 0, 0],
 };
 
 const args = process.argv.slice(2);
@@ -115,6 +116,7 @@ for (const ask of asked) {
     return it;
   }, { wonder, kind, num });
   if (!found) { console.log(`${ask}: none about`); continue; }
+  await page.evaluate((name) => window.life.wonders.call(name), wonder); // (one that comes but now and then comes now)
   await page.waitForTimeout(run * 1000);
   await settle(page, page0.settle);
   for (let k = 0; k < frames; k++) {
