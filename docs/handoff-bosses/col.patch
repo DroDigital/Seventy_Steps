@@ -1,9 +1,9 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 000000000..c819b50cd
+index 000000000..742bc8bcc
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,85 @@
 +# The bosses' bodies in his way (2026-12-31)
 +
 +The author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through."
@@ -24,12 +24,15 @@ index 000000000..c819b50cd
 +   at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
 +   own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
 +   then it is along it, or to the nearest place that is free.
-+3. **What strikes him is a hit, not a push.** From `SOLID.lead` frames before a blow may land until it has landed on him or is over, the limbs that deliver it (`strikesWith`, from the
-+   blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Nor do the limbs of one that draws back put him out of the
-+   blow's reach before it is struck (`SOLID.keeps`): he goes round before them instead.
++3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until `SOLID.trail` frames after it can land no
++   more, the limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, it finds whom it found before, and its follow-through
++   does not drag him round to the body's side. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who
++   stands before it is borne straight back (`SOLID.back`), not round. (Without the last two the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and
++   the second turn of Medusa's dance 48 in 68; now 34 in 55, for one who stands in the crook of the coil is beside the bite, and 66 in 67.)
 +4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
 +   him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
-+5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him; a great one (`SOLID.ploughs`) bears him before it.
++5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
++   own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it.
 +6. **A body at rest is not a trap.** One that walks at him stops at his skin, and its brain counts it as having come up to him (`hasMet`) until he is `SOLID.stays` off it, so that it stands,
 +   and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him.
 +7. **Walls win.** He is never pressed into one. A body that has him against one gives him room, if it can move at all.
