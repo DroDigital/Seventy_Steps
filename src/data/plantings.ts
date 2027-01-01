@@ -6,6 +6,7 @@
 
 import type { StandId } from './stands';
 import { DREAMLANDS } from './plantings/dreamlands';
+import { HUB } from './plantings/hub';
 
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
@@ -143,6 +144,7 @@ export const PLANTED = {
 
 /** The realms that are planted. */
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
+  hub: HUB,
   ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
 };
 
