@@ -398,8 +398,8 @@ const last = <T>(list: readonly T[]): T => list[list.length - 1]!;
 const silverfall: Form = {
   variants: [4, 3, 2], uneven: 0.16,
   make(b, level, r) {
-    if (level === 0) tuft(b, r, 4, 0.62, 0.5, 2);
-    else if (level === 1) tuft(b, r, 3, 1.05, 0.5, 2, { flutter: 0 });
+    if (level === 0) tuft(b, r, 4, 0.8, 0.5, 2); // (broader than it is high: what closes the ground must touch the next)
+    else if (level === 1) tuft(b, r, 3, 1.25, 0.5, 2, { flutter: 0 });
     else tuft(b, r, 3, 2.7, 0.5, 1, { flutter: 0, light: [0.55, 1] });
   },
 };

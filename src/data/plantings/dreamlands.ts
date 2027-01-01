@@ -6,7 +6,7 @@
 
 import type { Group, Grown, Planting } from '../plantings';
 
-const silverfall = (share: number, low = 0.24, high = 0.46): Grown => ({ form: 'silverfall', share, tall: [low, high] });
+const silverfall = (share: number, low = 0.28, high = 0.48): Grown => ({ form: 'silverfall', share, tall: [low, high] });
 const moss = (share: number): Grown => ({ form: 'moonmoss', share, tall: [0.06, 0.15] });
 const hearts = (share: number, high = 0.36): Grown => ({ form: 'hearts', share, tall: [0.12, high], thick: 0.56 });
 const stars = (share: number): Grown => ({ form: 'stars', share, tall: [0.12, 0.22] });
@@ -34,7 +34,7 @@ export const DREAMLANDS: Planting = {
     },
     {
       id: 'hill', weight: 0.95, likes: { slope: [0.16, 0.34] },
-      floor: [silverfall(0.7, 0.3, 0.55), stars(0.1), silverfall(0.2, 0.26, 0.4)],
+      floor: [silverfall(0.7, 0.3, 0.55), stars(0.1), silverfall(0.2, 0.28, 0.42)],
       drifts: [
         { form: 'moonfeather', share: 0.36, tall: [0.7, 1.2] }, open(0.1), { form: 'asphodel', share: 0.3, tall: [0.9, 1.55] }, { form: 'moonfeather', share: 0.16, tall: [0.6, 0.95] },
         { form: 'sleepers', share: 0.08, tall: [0.5, 0.75] },
