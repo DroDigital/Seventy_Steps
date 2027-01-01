@@ -588,7 +588,7 @@ index f2bf0b135..b79d26057 100644
      bend: 1.25, // how wide the bend is, metres
      grows: 1.2, // radians it goes in which it grows to that
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab98773..7a5053fad 100644
+index 66ab98773..309c551fe 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
 @@ -130,6 +130,7 @@ export interface MotionSoft {
@@ -650,7 +650,7 @@ index 66ab98773..7a5053fad 100644
    holds?: readonly MotionHold[];
 +  /** What comes off it and falls (a mitten, a mask, a flute let go of): as far as a clip has one off the joint it was made on, it goes as the clip has it and lies on the floor there, whatever the limb it hung from does (render/models/life/fallen.ts). */
 +  falls?: RegExp;
-+  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). */
++  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). A staff that is one of its legs is so of itself. */
 +  wields?: RegExp;
    hurt?: MotionHurt | null;
    /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
@@ -990,7 +990,7 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..b88525fc7
+index 000000000..1a183a929
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
 @@ -0,0 +1,199 @@
@@ -1010,7 +1010,7 @@ index 000000000..b88525fc7
 +import { lifted } from './clear';
 +import { near, smooth } from './drift';
 +import { hingesOf, reach, type Limb } from './limb';
-+import { underneath, type Rig } from './rig';
++import { staffsOf, underneath, type Rig } from './rig';
 +import { placeOn, type Stand } from './stand';
 +
 +type Point = readonly [number, number, number];
@@ -1063,11 +1063,11 @@ index 000000000..b88525fc7
 +/** `swings`: the bones of `model` that swing by themselves, or are a thing in its hand, and say nothing of where it stands. `whole`: all of it may be moved (a serpent's rings lie where he has laid them). `off`: by bone, how far what has come off it has (fallen.ts): that lies by itself. */
 +export function createDeathFall(model: CreatureModel, rig: Rig, swings: ReadonlySet<number>, whole: boolean, off: Float32Array | null, root: number): DeathFall {
 +  const { height, bones } = model;
-+  const staffs = rig.legs.filter(({ bones: l }) => rig.arms.some(({ hand }) => l.slice(0, -1).includes(hand))); // (a staff it leans on: both its hands may be on that)
++  const staffs = staffsOf(rig); // (both its hands may be on that)
 +  const loose = new Set([...swings, ...staffs.flatMap(({ bones: l }) => [l[l.length - 1], ...underneath(model, l[l.length - 1])])]);
 +  const felt = whole ? skinOf(model, (b) => !loose.has(b)) : [];
 +  const limbs = rig.legs.filter((l) => l.bones.length > 2 && !staffs.includes(l)).map((limb): { limb: Limb; arm: boolean } => ({ limb, arm: limb.hand }));
-+  const theirs = new Set(limbs.flatMap(({ limb }) => [...limb.bones]));
++  const theirs = new Set([...limbs.map(({ limb }) => limb), ...staffs].flatMap((l) => [...l.bones]));
 +  for (const { upper, fore, hand } of rig.arms) {
 +    if (upper < 0 || fore < 0 || hand < 0 || theirs.has(hand)) continue;
 +    const way: number[] = [];
@@ -1286,10 +1286,10 @@ index 000000000..a2dc42c70
 +  return { off: offs, see, lay };
 +}
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cca..f2659cfd4 100644
+index 255bd1cca..58278ccb6 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
-@@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
+@@ -11,10 +11,10 @@ import type { CreatureModel } from '../modelFormat';
  import type { Bound } from './bound';
  import { createCourses, type Swung } from './course';
  import { fade, near, smooth } from './drift';
@@ -1297,7 +1297,11 @@ index 255bd1cca..f2659cfd4 100644
 +import { carries, landsIn, rakes, swept, type Footwork } from './footwork';
  import { BEATS, type Gait } from './gait';
  import { wrap, type Pace, type Went } from './pace';
- import type { Rig } from './rig';
+-import type { Rig } from './rig';
++import { staffsOf, type Rig } from './rig';
+ import type { Skim } from './slip';
+ import { placeOn, type Stand } from './stand';
+ import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './tread';
 @@ -26,6 +26,7 @@ export interface Footing {
    skim: Skim | null; // it steps aside from a blow (slip.ts)
    springs: boolean; // or springs from it, and none of its feet is on the ground
@@ -1306,7 +1310,15 @@ index 255bd1cca..f2659cfd4 100644
    begun: boolean; // what it does with its legs has just changed
    swung: Swung; // how far it is carried aside, a beast that goes sidelong
  }
-@@ -237,7 +238,9 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -121,6 +122,7 @@ const rise = (u: number): number => 1 - Math.abs(2 * Math.min(1, Math.max(0, u))
+ 
+ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | null, stood: Gait, root: number): Feet {
+   const n = rig.legs.length;
++  const staffs = staffsOf(rig);
+   const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, over: 0, sx: 0, sz: 0, led: false }));
+   const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
+   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+@@ -237,7 +239,9 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          const line = (footing.loop?.gait ?? stood).feet[i];
          const wheels = footing.loop?.wheels ?? 0;
          const loop = line.bears && (!wheels || line.duty < 1) ? footing.loop : null;
@@ -1317,7 +1329,7 @@ index 255bd1cca..f2659cfd4 100644
          const bound = loop?.bound ?? null;
          if (loop && wheels) courses.wheel(line, loop.phase, wheels);
          else courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, foot.faces + pace.feet, bound);
-@@ -264,7 +267,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -264,7 +268,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          let early = false;
          if (loop) {
            foot.down = course.down || (!!leg.hand && !!foot.step); // (a hand's own step is not cut short: below)
@@ -1326,7 +1338,7 @@ index 255bd1cca..f2659cfd4 100644
            const lifted = !was && foot.from !== null && foot.from < 0; // (picked up before its time, and not down since)
            if (foot.down && course.left < FEET.soon * course.stance && (lifted || (was && !foot.step && strain[i] > FEET.strain))) {
              [foot.down, early, swung] = [false, true, -course.left / Math.max(0.02, course.air)];
-@@ -272,7 +275,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -272,7 +276,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          } else if (skim) {
            foot.down = !!skim.down[i];
            if (!foot.down) swung = skim.through[i];
@@ -1335,7 +1347,7 @@ index 255bd1cca..f2659cfd4 100644
          } else {
            if (foot.high !== null && foot.high < FEET.touches * long && !loose[i]) [foot.step, foot.bears] = [null, FEET.bears]; // (a body in a leap comes down on it here)
            foot.bears -= dt;
-@@ -282,6 +285,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -282,6 +286,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
            const [left, ahead] = [went.left / dt, went.ahead / dt];
            if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
              if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
@@ -1343,7 +1355,7 @@ index 255bd1cca..f2659cfd4 100644
            } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
          }
          let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
-@@ -334,7 +338,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -334,7 +339,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
              s.at = Math.min(1, s.at + dt / s.over);
              if (s.at >= 1) {
                foot.step = null;
@@ -1352,7 +1364,7 @@ index 255bd1cca..f2659cfd4 100644
              }
            } else { // in the air: what it is off by is gone when it comes down
              if (goes) [ex, ez] = [wx + foot.gx * dt - tx, wz + foot.gz * dt - tz]; // (in the air its course has it no further behind than its leg can reach, and is there at once: it goes there from where it stood)
-@@ -357,7 +361,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -357,7 +362,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
            const about = FEET.twist * FEET.sweeps;
            if (Math.abs(foot.turn + turns) > about) [foot.turn, foot.spin] = [Math.sign(foot.turn + turns) * about - turns, 0];
            // a step of its own, where no loop will take it, or not in time: the one furthest off first
@@ -1361,7 +1373,7 @@ index 255bd1cca..f2659cfd4 100644
              const [near, round] = footing.clip ? FEET.strikes : FEET.stands;
              const wants = loop ? (Math.hypot(foot.ex, foot.ez) > FEET.shortest * long ? Math.max(strain[i] / FEET.strain, far / (0.9 * most)) : 0) : Math.max(far / (near * long), Math.abs(foot.turn) / round);
              if (wants > need) [need, needy] = [wants, i];
-@@ -439,11 +443,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -439,11 +444,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          left[i] = down[i] ? 0 : foot.step ? (1 - foot.step.at) * foot.step.over : loop ? ((1 - swung) * course.air) / Math.max(1e-3, loop.rate) : skim ? skim.left[i] : FEET.air * root;
          const lifts = leg.hand ? LEANS.raised : FEET.raised;
          const rears = leg.fore && !loop && !skim ? 1 - smooth((strain[i] - FEET.rears[0]) / (FEET.rears[1] - FEET.rears[0])) : 1; // (a forepaw is let go of the ground by a trunk that has risen away from it)
@@ -1371,7 +1383,7 @@ index 255bd1cca..f2659cfd4 100644
 +        const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
          const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
 -        deep[i] = footing.free && !loop ? 1 : under;
-+        deep[i] = footing.falls ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself)
++        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff is turned up in its hand: wielded.ts)
          held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }
@@ -1769,7 +1781,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..78a9d0943 100644
+index 7c60fc975..6db8be6ce 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1807,7 +1819,8 @@ index 7c60fc975..78a9d0943 100644
 +import { createPlunge } from './plunge';
  import { clearPosture, createPosture, layPosture } from './posture';
  import { keepShape, layRiders, ridersOf } from './ride';
- import { rigOf, underneath } from './rig';
+-import { rigOf, underneath } from './rig';
++import { rigOf, staffsOf, underneath } from './rig';
 +import { createScuttle } from './scuttle';
  import { createSerpent } from './serpent';
  import { createStrewn } from './strewn';
@@ -1840,12 +1853,13 @@ index 7c60fc975..78a9d0943 100644
    const softs = softsOf(model, motion.soft ?? [], root, hangs);
    const springs = new Set([softs, ...(motion.later ?? []).flatMap(({ soft }) => (soft ? [softsOf(model, soft, root, hangs)] : []))].flatMap(({ list }) => list.map(({ bone }) => bone))); // (all that ever swings on a spring)
    const surge = motion.surges ? surgeOf(model, idle, motion.surges) : null;
-@@ -202,12 +214,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -202,12 +214,22 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const scale = size / model.height;
    const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
    const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
 +  const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
-+  const wielded = motion.wields ? createWielded(model, motion.wields, rig.hips) : null; // what is stiff in its hand
++  const wields = [...new Set([...named(motion.wields), ...staffsOf(rig).map(({ bones }) => bones[bones.length - 1])])]; // what is stiff in its hand, and what it leans on
++  const wielded = wields.length ? createWielded(model, wields, rig.hips) : null;
    const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
    const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
    const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -1854,7 +1868,7 @@ index 7c60fc975..78a9d0943 100644
 +  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...named(motion.wields, motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
++  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...wields, ...named(motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
 +  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -1862,7 +1876,7 @@ index 7c60fc975..78a9d0943 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -376,6 +397,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -376,6 +398,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
        setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
        solveStand(model, pose, clipStand);
@@ -1871,7 +1885,7 @@ index 7c60fc975..78a9d0943 100644
        if (fresh) {
          [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +499,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -476,7 +500,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1880,7 +1894,7 @@ index 7c60fc975..78a9d0943 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +512,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +513,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
@@ -1898,7 +1912,7 @@ index 7c60fc975..78a9d0943 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +542,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +543,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -1907,7 +1921,7 @@ index 7c60fc975..78a9d0943 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +564,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +565,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -1916,7 +1930,7 @@ index 7c60fc975..78a9d0943 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,8 +577,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,8 +578,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -1928,7 +1942,7 @@ index 7c60fc975..78a9d0943 100644
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
        if (creep) {
-@@ -566,11 +593,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +594,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
@@ -2251,6 +2265,20 @@ index 000000000..f7e1baced
 +    },
 +  };
 +}
+diff --git a/src/render/models/life/rig.ts b/src/render/models/life/rig.ts
+index 3eeb4967f..b2bb952cb 100644
+--- a/src/render/models/life/rig.ts
++++ b/src/render/models/life/rig.ts
+@@ -63,6 +63,9 @@ export function underneath(model: CreatureModel, top: number): number[] {
+   return out;
+ }
+ 
++/** The staffs it leans on: each a leg of it that goes down through an arm and on past its hand. */
++export const staffsOf = ({ legs, arms }: Rig): Leg[] => legs.filter(({ bones }) => arms.some(({ hand }) => bones.slice(0, -1).includes(hand)));
++
+ /** The middle of the skin that hangs on `bones` more than on any other. */
+ function middleOf(model: CreatureModel, bones: readonly number[]): readonly [number, number, number] | null {
+   const lod = model.lods[0];
 diff --git a/src/render/models/life/scuttle.ts b/src/render/models/life/scuttle.ts
 new file mode 100644
 index 000000000..75bd64855
@@ -2664,7 +2692,7 @@ index 000000000..468537694
 +}
 diff --git a/src/render/models/life/wielded.ts b/src/render/models/life/wielded.ts
 new file mode 100644
-index 000000000..0f5006d23
+index 000000000..a8f07de3b
 --- /dev/null
 +++ b/src/render/models/life/wielded.ts
 @@ -0,0 +1,64 @@
@@ -2689,11 +2717,11 @@ index 000000000..0f5006d23
 +  ends: ReturnType<typeof endsOf>; // the furthest points of its skin
 +}
 +
-+/** Keeps the things `which` names in `model` out of the floor, in the pose about to be drawn, whose joints are in `stand`; `hips`: the bone they are out from. */
-+export function createWielded(model: CreatureModel, which: RegExp, hips: number): (pose: Pose, stand: Stand) => void {
++/** Keeps the things `held`, bones of `model`, out of the floor, in the pose about to be drawn, whose joints are in `stand`; `hips`: the bone they are out from. */
++export function createWielded(model: CreatureModel, held: readonly number[], hips: number): (pose: Pose, stand: Stand) => void {
 +  const { bones, height } = model;
-+  const things = bones.flatMap((b, bone): Thing[] => {
-+    if (!which.test(b.name) || (b.parent >= 0 && which.test(bones[b.parent].name))) return [];
++  const things = held.flatMap((bone): Thing[] => {
++    if (held.includes(bones[bone].parent)) return [];
 +    const below = underneath(model, bone);
 +    return [{ bone, below, ends: [bone, ...below].flatMap((i) => endsOf(model, i)) }];
 +  });

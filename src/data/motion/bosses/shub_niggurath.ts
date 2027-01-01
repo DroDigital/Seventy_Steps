@@ -103,7 +103,7 @@ export const MOTION: Motion = {
     { bones: /^lobe\d+$/, much: 0.07, every: 2.6, late: 0.3 },
   ],
   soft: [
-    { bones: /^rope\d_[1-7]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not the ends of them: those lie on the ground, and a spring there throws them about; but with none at all they stand out from her as she turns, and are swept round)
+    { bones: /^rope\d_[1-6]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not the ends of them: those lie on the ground, and a spring there throws them about; but with none at all they stand out from her as she turns, and are swept round)
     { bones: /^horn[LR][1-4]$/, hz: 0.9, damp: 0.3, share: 0.3, most: 8 },
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
@@ -212,7 +212,7 @@ export const MOTION: Motion = {
   },
   hurt: { // a cloud has nothing to hurt: it opens about the blade and boils up from there. But under it is a goat's leg, and in it is a mother
     guard: 0, pain: 0.8, give: 1.2, clip: 0.25, slow: 0.65,
-    knock: { far: 0.01, hz: 0.8, damp: 0.6, tilt: 2 },
+    knock: { far: 0.01, hz: 0.8, damp: 0.35, tilt: 3 },
     dent: { bones: /^(low|mid|top|belly|womb|lobe\d+|bank\d[a-d])$/, push: 0.05, girth: 0.16, reach: 0.22, speed: 1, hz: 1.2, damp: 0.22 },
     shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
     light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
@@ -251,8 +251,8 @@ export const MOTION: Motion = {
         ...gapes(1, 26, { from: 0.04, to: 0.7 }), ...gapes(2, 24, { from: 0.14, to: 0.8 }), ...gapes(7, 24, { from: 0.1, to: 0.78 }),
       ] },
       { at: /^hoof_\d$/, over: 0.95, does: [ // the hoof rings: it goes up the leg of her and out at the top, and she comes down on it again hard
-        { bones: /^low$/, turn: [-4, 0, 0], move: [0, 0.025, -0.02], side: 'own', toward: true, hold: 0.3, to: 0.55 },
-        { bones: /^(mid|top)$/, turn: [-4, 0, 0], side: 'own', toward: true, to: 0.6 }, // (no more: the crown of her would be drawn off the shoulders of her)
+        { bones: /^(top|belly)$/, turn: [-5, 0, 0], move: [0, 0.03, -0.015], side: 'own', toward: true, hold: 0.3, to: 0.55 }, // (not the trunk of her: her ropes hang from it, and would be jerked up off the ground and thrown down)
+        { bones: /^mid$/, turn: [-4, 0, 0], side: 'own', toward: true, to: 0.6 },
         { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.025, 0], side: 'own', from: 0.5, hold: 0.1 },
         ...boils(0.11, { from: 0.4 }),
         ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),
