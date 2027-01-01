@@ -4,8 +4,12 @@
  */
 
 import { KEEP } from '../../../src/data/demoContent.ts';
-import { CRITTER_IDS } from '../../../src/data/fauna.ts';
+import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
+import { HERDS } from '../../../src/data/herds.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
+import { ROUNDS } from '../../../src/data/rounds.ts';
+import { STANDS } from '../../../src/data/stands.ts';
+import { groundsOf } from '../../../src/render/groundFaces.ts';
 
 type Kind = keyof typeof KEEP;
 
@@ -17,6 +21,9 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
+
+/** Whether a small life keeps about a realm of the demo's, or crosses its sky in flocks (2026-12-31): the others' bodies (data/lifeModels.ts) are cut, and their models not shipped. */
+export const livesThere = (critter: string): boolean => KEEP.regions.some((r) => (FAUNA[r] ?? []).some((h) => h.critter === critter) || (SKY_VISITORS[r] ?? []).some((v) => v.flock === critter) || (HERDS[r] ?? []).some((h) => h.critter === critter) || (ROUNDS[r] ?? []).some((h) => h.critter === critter));
 
 /**
  * Whether the demo has the recordings of the place `who` (public/audio/places/<who>): a dungeon it keeps, the hall or the arena of a horror it
@@ -95,3 +102,15 @@ export const realmsNotKept = (): ((id: string) => boolean) => {
   const realms = new Set<string>(ALL_REALMS);
   return (id) => keptRealms.has(id) || !realms.has(id);
 };
+
+/** The demo's land, by what it is called in the tables of it: its realms, and the bare land past them (data/regions.ts EDGE, FAR). */
+export const DEMO_LANDS: readonly string[] = [...KEEP.regions, 'd_edge', 'i_edge', 'p_edge', 'v_edge', 'full_game'];
+
+/** The photographed grounds of the demo (data/groundScans.ts, public/ground; 2026-12-31): what its own land wears, and no other realm's. */
+export const groundKept = (): ((kind: string) => boolean) => {
+  const worn = new Set<string>(DEMO_LANDS.flatMap(groundsOf));
+  return (kind) => worn.has(kind);
+};
+
+/** What was sculpted for its plantings (data/stands.ts, public/wonders; 2027-01-01): what was made for a realm it keeps. */
+export const standKept = (id: string): boolean => kept('regions')(STANDS[id as keyof typeof STANDS]?.realm ?? '');
