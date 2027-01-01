@@ -438,7 +438,7 @@ index 3726aaf99..128ef9fc2 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..93d43182b 100644
+index 7d31a77c9..284ea43cb 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -611,6 +611,19 @@ index 7d31a77c9..93d43182b 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
+@@ -429,6 +546,12 @@ export const STRAY = {
+   gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
+ } as const;
+ 
++/** What it does of its own accord (render/models/life/habit.ts). */
++export const HABITS = {
++  quiet: 0.5, // seconds it has said nothing before it has its mind on anything else
++  lets: 0.45, // and how long it takes to let go of what it was about, where its words want the same limb
++} as const;
++
+ /** What takes hold of it and lets it go, seconds: the life laid over it goes as it dies and in an act of its whole body. */
+ export const HOLD = {
+   dying: 0.25,
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
 index 66ab98773..be5cc3e2f 100644
 --- a/src/data/motion/motionTypes.ts
@@ -1047,6 +1060,28 @@ index 000000000..7e01525be
 +    },
 +  };
 +}
+diff --git a/src/render/models/life/cast.ts b/src/render/models/life/cast.ts
+index 9ad8196da..200479187 100644
+--- a/src/render/models/life/cast.ts
++++ b/src/render/models/life/cast.ts
+@@ -13,6 +13,7 @@ import { CAST_POSES } from '../../../data/motion/castPoses';
+ import type { Cast } from '../../../data/motion/casts';
+ import { CASTS } from '../../../data/motion/motionTuning';
+ import type { MotionCasts, MotionPose } from '../../../data/motion/motionTypes';
++import { clipBase } from '../../../data/modelStages';
+ import type { CreatureModel, ModelClip } from '../modelFormat';
+ import { createPose, sampleClip } from '../modelPose';
+ import { drift, smooth } from './drift';
+@@ -299,7 +300,8 @@ export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: Motion
+   coil.left = 0;
+   if (casting.clip !== clip || frame < casting.frame - 1) [casting.clip, casting.stepped, casting.times] = [clip, false, casting.times + 1];
+   casting.frame = frame;
+-  const its = spec.blows?.[clip.name];
++  const { blows = {} } = spec;
++  const its = clip.name in blows ? blows[clip.name] : blows[clipBase(clip.name)]; // (what is said of a blow is said of it in every phase)
+   const kinds = spec.poses?.[cast.kind];
+   const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
+   if (!poses || amount <= 0) return 0;
 diff --git a/src/render/models/life/creep.ts b/src/render/models/life/creep.ts
 index 81434e95a..12f5a778d 100644
 --- a/src/render/models/life/creep.ts
@@ -1584,12 +1619,53 @@ index c936959c6..7bb15d3f2 100644
  export function rakes(x: number, z: number, most: number, left: number, ahead: number): boolean {
    const fast = Math.hypot(x, z);
 diff --git a/src/render/models/life/gesture.ts b/src/render/models/life/gesture.ts
-index 31fe6b796..a74ed3b3c 100644
+index 31fe6b796..ec67896bb 100644
 --- a/src/render/models/life/gesture.ts
 +++ b/src/render/models/life/gesture.ts
-@@ -121,18 +121,20 @@ export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number
+@@ -30,6 +30,8 @@ export interface Acted {
+   at: number; // seconds into it
+   side: 1 | -1;
+   much: number;
++  gone?: number; // seconds it has been giving way to something else that wants what it moves, and how long it takes about that
++  lets?: number;
+   way?: number; // of a wound: how far round the way it came is from straight ahead, radians, to its left...
+   place?: number; // ...and how far round where it landed is
+ }
+@@ -111,28 +113,54 @@ function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: n
+   return last;
  }
  
+-/** Lays all that is under way, `amount` of it, `dt` on; what is over is let go. */
++/** Lays all that is under way, `amount` of it, `dt` on; what is over, or has given way, is let go. */
+ export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number, amount: number): void {
+   for (let i = acts.length - 1; i >= 0; i--) {
+-    const { gesture, side, much, way, place } = acts[i];
+-    const t = (acts[i].at += dt) / gesture.over;
+-    if (t >= layGesture(gesture, t, side, much * amount, lay, move, far, way, place)) acts.splice(i, 1);
++    const act = acts[i];
++    const { gesture, side, much, way, place, lets } = act;
++    const t = (act.at += dt) / gesture.over;
++    const stays = lets ? 1 - smooth((act.gone = (act.gone ?? 0) + dt) / lets) : 1;
++    if (stays <= 0 || t >= layGesture(gesture, t, side, much * amount * stays, lay, move, far, way, place)) acts.splice(i, 1);
+   }
+ }
+ 
++const [HIPS, SHAPE] = [-1, -2]; // in `usedBy`: that the hips are carried somewhere, and from here down the model's own shapes
++
++/** All that a gesture moves, done on `side`: bones, the hips if it carries them, and shapes. */
++export function usedBy({ strokes }: Gesture, side: 1 | -1): ReadonlySet<number> {
++  const uses = new Set<number>();
++  for (const { spec, joints, shapes } of strokes) {
++    const whose = spec.side ?? 'struck';
++    const sided = whose === 'struck' || whose === 'far';
++    if (spec.move?.some((v) => v)) uses.add(HIPS);
++    for (const [morph] of shapes) uses.add(SHAPE - morph);
++    if (!spec.turn.some((v) => v) && !spec.size) continue;
++    for (const j of joints) if (!sided || j.side === 0 || (whose === 'far') !== (j.side === side)) uses.add(j.bone);
++  }
++  return uses;
++}
++
  /** What is laid over a clip: from which of its frames to which, or round with it. */
 -export interface Added { from: number; to: number; round: boolean; gesture: Gesture }
 +export interface Added { from: number; to: number; round: boolean; loose: boolean; gesture: Gesture }
@@ -1597,17 +1673,25 @@ index 31fe6b796..a74ed3b3c 100644
  
  export const addsOf = (model: CreatureModel, adds: Readonly<Record<string, readonly MotionAdd[]>>): Adds =>
 -  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, does }) => ({ from, to, round: !!rounds, gesture: gestureOf(model, does, 1) }))]));
-+  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, loose, does }) => ({ from, to, round: !!rounds, loose: !!loose, gesture: gestureOf(model, does, 1) }))]));
- 
+-
 -/** Lays what `clip` is given at its frame `f`, `amount` of it. */
 -export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array): void {
-+/** Lays what `clip` is given at its frame `f`, `amount` of it, and `always` of what strikes nothing. */
-+export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array, always = amount): void {
-   const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
+-  const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
 -  if (!list || amount <= 0) return;
 -  for (const { from, to, round: rounds, gesture } of list) {
 -    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move, rounds ? round : far);
 -    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
++  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, loose, does }) => ({ from, to, round: !!rounds, loose: !!loose, gesture: gestureOf(model, does, 1) }))]));
++
++/** What `clip` is given, of either name it goes by. */
++const addedTo = (adds: Adds, clip: ModelClip): readonly Added[] | undefined => adds.get(clip.name) ?? adds.get(clipBase(clip.name));
++
++/** All that is moved by what `clip` is given. */
++export const movedIn = (adds: Adds, clip: ModelClip): ReadonlySet<number> => new Set((addedTo(adds, clip) ?? []).flatMap(({ gesture }) => [...usedBy(gesture, 1)]));
++
++/** Lays what `clip` is given at its frame `f`, `amount` of it, and `always` of what strikes nothing. */
++export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array, always = amount): void {
++  const list = addedTo(adds, clip);
 +  if (!list) return;
 +  for (const { from, to, round: rounds, loose, gesture } of list) {
 +    const much = loose ? always : amount;
@@ -1615,6 +1699,94 @@ index 31fe6b796..a74ed3b3c 100644
 +    layGesture(gesture, (f - from) / (to - from), 1, much, lay, move, rounds ? round : far);
 +    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
    }
+ }
+diff --git a/src/render/models/life/habit.ts b/src/render/models/life/habit.ts
+index 522d1a3f8..a1af2b5d9 100644
+--- a/src/render/models/life/habit.ts
++++ b/src/render/models/life/habit.ts
+@@ -1,39 +1,72 @@
+ /**
+  * What it does of its own accord between its blows (docs/BOSS_MOTION.md): one weighs its sword, one lifts its chin, one snuffs the air. In
+  * a fight few of them ever stand: they go round who they fight, and most of this is done as they go. Each habit comes round in its own
+- * time, never quite the same, on one side or the other. Pure numbers, no Three.js.
++ * time, never quite the same, on one side or the other. Two may be under way at once, but never with the same limb: two gestures of one arm
++ * are the sum of both, and neither (Charles Le Sorcier's hand over his head, 2026-12-31). The second waits till the first is done. And
++ * while it speaks it has nothing else to do: none begins, and one that has hold of what its words move lets go of it. Pure numbers, no
++ * Three.js.
+  */
+ 
++import { HABITS } from '../../../data/motion/motionTuning';
+ import type { MotionHabit } from '../../../data/motion/motionTypes';
+ import type { CreatureModel } from '../modelFormat';
+ import { drift } from './drift';
+-import { gestureOf, layActed, type Acted, type Gesture } from './gesture';
++import { gestureOf, layActed, usedBy, type Acted, type Gesture } from './gesture';
+ import type { Lay } from './stand';
+ 
+-interface Habit { spec: MotionHabit; gesture: Gesture; next: number; times: number }
++interface Habit {
++  spec: MotionHabit;
++  gesture: Gesture;
++  uses: Readonly<Record<'1' | '-1', ReadonlySet<number>>>; // what it moves, done on its left and on its right
++  next: number; // seconds until it is due
++  times: number;
++}
++
++interface Doing extends Acted { uses: ReadonlySet<number> }
+ 
+-export interface Habits { list: readonly Habit[]; acts: Acted[]; seed: number }
++export interface Habits {
++  list: readonly Habit[];
++  acts: Doing[];
++  seed: number;
++  spoke: number; // seconds since it last said anything
++}
+ 
+ /** `seed`: the body's own, 0 to 1: no two begin alike. `root`: the time its size takes. */
+ export function habitsOf(model: CreatureModel, specs: readonly MotionHabit[], seed: number, root: number): Habits {
+   return {
+-    acts: [], seed,
+-    list: specs.map((spec, k) => ({ spec, gesture: gestureOf(model, spec.does, spec.over * root), next: wait(spec, seed * 31 + k * 7.3) * root * 0.6, times: 0 })),
++    acts: [], seed, spoke: Infinity,
++    list: specs.map((spec, k) => {
++      const gesture = gestureOf(model, spec.does, spec.over * root);
++      return { spec, gesture, uses: { '1': usedBy(gesture, 1), '-1': usedBy(gesture, -1) }, next: wait(spec, seed * 31 + k * 7.3) * root * 0.6, times: 0 };
++    }),
+   };
+ }
+ 
+ const wait = ({ every: [least, most] }: MotionHabit, k: number): number => least + (most - least) * (0.5 + 0.5 * drift(k, 2));
+ 
+-/** `idle`: how far it is about no blow and no act, 0 to 1: no habit is begun otherwise, and one begun fades; `much`: how much of its life is on. */
+-export function layHabits(h: Habits, lay: Lay, move: Float32Array, dt: number, idle: number, much: number, root: number): void {
++const shares = (a: ReadonlySet<number>, b: ReadonlySet<number>): boolean => {
++  for (const use of a) if (b.has(use)) return true;
++  return false;
++};
++
++/**
++ * `idle`: how far it is about no blow and no act, 0 to 1: no habit is begun otherwise, and one begun fades; `much`: how much of its life is
++ * on; `words`: what it moves as it speaks (null: it is silent).
++ */
++export function layHabits(h: Habits, lay: Lay, move: Float32Array, dt: number, idle: number, much: number, root: number, words: ReadonlySet<number> | null): void {
++  h.spoke = words ? 0 : h.spoke + dt;
+   h.list.forEach((habit, k) => {
+     if (idle < 0.9) return;
+     habit.next -= dt;
+-    if (habit.next > 0 || h.acts.length > 1) return;
++    if (habit.next > 0 || h.acts.length > 1 || h.spoke < HABITS.quiet * root) return;
++    const say = h.seed * 31 + k * 7.3 + (habit.times + 1) * 3.7;
++    const side = drift(say, 1) >= 0 ? 1 : -1;
++    const uses = habit.uses[side];
++    if (h.acts.some((act) => shares(act.uses, uses))) return; // (it waits for that to be done)
+     habit.times++;
+-    const say = h.seed * 31 + k * 7.3 + habit.times * 3.7;
+     habit.next = habit.gesture.over + wait(habit.spec, say) * root;
+-    h.acts.push({ gesture: habit.gesture, at: 0, side: drift(say, 1) >= 0 ? 1 : -1, much: 0.85 + 0.15 * drift(say, 3) });
++    h.acts.push({ gesture: habit.gesture, at: 0, side, much: 0.85 + 0.15 * drift(say, 3), uses });
+   });
++  if (words) for (const act of h.acts) if (!act.lets && shares(act.uses, words)) act.lets = HABITS.lets * root;
+   if (h.acts.length) layActed(h.acts, lay, move, dt, idle * much);
  }
 diff --git a/src/render/models/life/hands.ts b/src/render/models/life/hands.ts
 index 60a623a06..05f0b6b70 100644
@@ -2082,6 +2254,62 @@ index 000000000..3e40fbb39
 +    },
 +  };
 +}
+diff --git a/src/render/models/life/loops.ts b/src/render/models/life/loops.ts
+index 57a42fe51..dea2558ea 100644
+--- a/src/render/models/life/loops.ts
++++ b/src/render/models/life/loops.ts
+@@ -2,13 +2,13 @@
+  * What is laid over the loops a body plays (docs/BOSS_MOTION.md; 2026-12-28): standing, hanging on its wings, going, coming round. A stroke
+  * over a move is laid from its frames (gesture.ts), but a body plays several loops at once, each as loud as it is going that way, and none
+  * of them begins or ends anywhere: so the player says which of them play, where in each it is and how loud, and what each is given comes on
+- * and goes off as that does, running on in its own time as it fades. A Mi-Go is hauled up by each stroke of its wings with it. Pure numbers,
+- * no Three.js.
++ * and goes off as that does, running on in its own time as it fades. It comes on from rest: where an act of the whole body ends its loop is
++ * loud at once, and what is laid over that began at its quickest, a start through the whole of it (the Black Man, till 2027-01-01). A Mi-Go
++ * is hauled up by each stroke of its wings with it. Pure numbers, no Three.js.
+  */
+ 
+ import { LOOPS } from '../../../data/motion/airTuning';
+ import type { ModelClip } from '../modelFormat';
+-import { near } from './drift';
+ import { layAdds, type Adds } from './gesture';
+ import type { Lay } from './stand';
+ 
+@@ -34,13 +34,15 @@ export function sayLoop(loops: Looping[], i: number, clip: ModelClip | null | un
+ }
+ 
+ /** A loop as what is laid over it follows it. */
+-interface Following extends Looping { rate: number }
++interface Following extends Looping { rate: number; swells: number } // (`swells`: how fast it grows louder, a second)
+ 
+ export interface Rounds { is: readonly Following[]; live: boolean }
+-export const createRounds = (): Rounds => ({ is: Array.from({ length: LOOPS_MOST }, () => ({ clip: null, frame: 0, loud: 0, rate: 0 })), live: false });
++export const createRounds = (): Rounds => ({ is: Array.from({ length: LOOPS_MOST }, () => ({ clip: null, frame: 0, loud: 0, rate: 0, swells: 0 })), live: false });
+ 
+ /** Lays what `adds` gives each of `loops`, `amount` of it. */
+ export function layLoops(s: Rounds, adds: Adds, loops: readonly Looping[], dt: number, amount: number, lay: Lay, move: Float32Array, root: number): void {
++  const w = 2 / (LOOPS.over * root);
++  const e = Math.exp(-w * dt);
+   s.is.forEach((own, i) => {
+     const { clip, frame, loud } = loops[i];
+     if (clip && loud > 0) {
+@@ -49,10 +51,14 @@ export function layLoops(s: Rounds, adds: Adds, loops: readonly Looping[], dt: n
+       const gone = own.clip === clip && dt > 0 ? at - own.frame - long * Math.round((at - own.frame) / long) : Infinity;
+       if (Math.abs(gone) < FASTEST * dt) own.rate = gone / dt;
+       else own.rate = 0;
+-      if (own.clip !== clip) own.loud = 0;
++      if (own.clip !== clip) own.loud = own.swells = 0;
+       [own.clip, own.frame] = [clip, at];
+     } else if (own.clip) own.frame = (own.frame + own.rate * dt + own.clip.frames) % own.clip.frames;
+-    own.loud = s.live ? own.loud + (loud - own.loud) * near(LOOPS.over * root, dt) : loud;
++    if (s.live) {
++      const off = own.loud - loud;
++      const by = (own.swells + w * off) * dt;
++      [own.loud, own.swells] = [loud + (off + by) * e, (own.swells - w * by) * e];
++    } else [own.loud, own.swells] = [loud, 0];
+     if (own.clip && own.loud > 0.002) layAdds(adds, own.clip, own.frame, own.loud * amount, lay, move);
+     else if (!loud) own.clip = null;
+   });
 diff --git a/src/render/models/life/mend.ts b/src/render/models/life/mend.ts
 index e401fa62e..86f109dcf 100644
 --- a/src/render/models/life/mend.ts
@@ -2234,7 +2462,7 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..62223ef74 100644
+index 7c60fc975..795d0e5fa 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -2245,7 +2473,7 @@ index 7c60fc975..62223ef74 100644
  import { boundsFrom, createBound, framesAt, layBound, leapOf, sitsUp, stepBound } from './bound';
  import { createCarriage, layCarriage } from './carriage';
  import { createCasting, layCast, layCoil } from './cast';
-@@ -27,9 +28,11 @@ import { besideOf, createPassing, layBeside } from './column';
+@@ -27,30 +28,37 @@ import { besideOf, createPassing, layBeside } from './column';
  import { createCreep, pullsOf } from './creep';
  import { lateness, sampleCurve } from './curve';
  import { createDart, layDart, stepDart } from './dart';
@@ -2257,7 +2485,12 @@ index 7c60fc975..62223ef74 100644
  import { createFeet, type Footing } from './feet';
  import { createHands } from './hands';
  import { footworkOf } from './footwork';
-@@ -41,16 +44,21 @@ import { createHeft, layHeft, stepHeft } from './heft';
+ import { gaitOf } from './gait';
+ import { createLook, layGaze, type Quarry } from './gaze';
+-import { addsOf, layAdds } from './gesture';
++import { addsOf, layAdds, movedIn } from './gesture';
+ import { habitsOf, layHabits, type Habits } from './habit';
+ import { createHeft, layHeft, stepHeft } from './heft';
  import { heldOf, holderOf, layHeld } from './held';
  import { hingesOf, swingLeaf } from './hinge';
  import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
@@ -2317,7 +2550,20 @@ index 7c60fc975..62223ef74 100644
    const softs = softsOf(model, motion.soft ?? [], root, hangs);
    const springs = new Set([softs, ...(motion.later ?? []).flatMap(({ soft }) => (soft ? [softsOf(model, soft, root, hangs)] : []))].flatMap(({ list }) => list.map(({ bone }) => bone))); // (all that ever swings on a spring)
    const surge = motion.surges ? surgeOf(model, idle, motion.surges) : null;
-@@ -202,12 +215,24 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -182,6 +195,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+   const heft = createHeft();
+   const casting = createCasting();
+   const adds = motion.adds ? addsOf(model, motion.adds) : null;
++  const words = new Map<ModelClip, ReadonlySet<number>>(); // what it moves as it speaks
++  const wordsOf = (clip: ModelClip): ReadonlySet<number> => {
++    let moves = words.get(clip);
++    if (!moves) words.set(clip, (moves = adds ? movedIn(adds, clip) : new Set()));
++    return moves;
++  };
+   const place = motion.place ? createPlace(model, motion.place, size) : null; // it cannot walk, and what of it is part of the place stays where it is
+   const setDown = motion.sets ? createSetDown(model, rig.hips, motion.sets) : null; // what it steps into stands where it was set down
+   const rounds = createRounds();
+@@ -202,12 +221,24 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const scale = size / model.height;
    const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
    const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
@@ -2342,7 +2588,7 @@ index 7c60fc975..62223ef74 100644
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -374,8 +399,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -374,8 +405,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
        place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
@@ -2354,7 +2600,7 @@ index 7c60fc975..62223ef74 100644
        if (fresh) {
          [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
-@@ -476,7 +503,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -476,7 +509,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -2363,14 +2609,15 @@ index 7c60fc975..62223ef74 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -489,13 +516,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -489,13 +522,15 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
        layPosture(posture, rig, lay, manner.plumb, passing, dt);
 +      buried.holds(lay, posture.move);
        setDown?.clear(lay, posture.move, clipStand, rig);
        layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
-       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
+-      if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
++      if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root, now.words && wordsOf(now.words.clip));
        if (adds) {
          const { act, words } = now;
 -        const bids = strikes ? alive * within * (1 - strikeAt(strikes, now.frame, root)) * (1 - now.bowed) : able; // (nothing hushes it but what it strikes at)
@@ -2381,7 +2628,7 @@ index 7c60fc975..62223ef74 100644
          if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
          if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
          layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
-@@ -517,7 +546,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -517,7 +552,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -2390,7 +2637,7 @@ index 7c60fc975..62223ef74 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -539,7 +568,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -539,7 +574,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
            follow(made, model, pose, stand, i);
            continue;
          }
@@ -2399,7 +2646,7 @@ index 7c60fc975..62223ef74 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,8 +581,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,8 +587,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -2411,7 +2658,7 @@ index 7c60fc975..62223ef74 100644
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
        if (creep) {
-@@ -566,11 +597,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -566,11 +603,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
        }
