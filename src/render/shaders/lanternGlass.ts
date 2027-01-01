@@ -116,7 +116,7 @@ void main() {
   }
 #endif
   float facing = max(-dot(n, ray), 0.0);
-  float aslant = 1.0 - facing;
+  float aslant = max(1.0 - facing, 0.0); // (a wall that faces the eye straight on may come out a hair past it, and a power of less than nothing is no number)
 
   // Soot: a breath of it all over, more under the chimney, in the bands a flame's draught lays it in.
   float soot = mix(${f(G.soot[0])}, ${f(G.soot[1])}, uSooty) * mix(0.08, 1.0, smoothstep(0.35, 1.0, up)) * (0.75 + 0.5 * vnoise(vec2(atan(vAt.x, vAt.z) * 5.0, vAt.y * 260.0)));

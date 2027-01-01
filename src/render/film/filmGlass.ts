@@ -30,7 +30,7 @@ void main() {
   vec3 to = normalize(cameraPosition - vAt);
   vec3 n = normalize(vWay);
   if (dot(n, to) < 0.0) n = -n;
-  float slant = pow(1.0 - dot(n, to), 5.0);
+  float slant = pow(1.0 - clamp(dot(n, to), 0.0, 1.0), 5.0);
   vec3 seen = textureLod(uAround, reflect(-to, n), 0.6).rgb;
   vec3 back = sqrt(0.045 + 0.9 * slant) * seen * uGlass.x;
   vec3 lit = vec3(0.0);

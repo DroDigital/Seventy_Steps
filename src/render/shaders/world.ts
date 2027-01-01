@@ -1264,8 +1264,9 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
 #ifndef SCANNED
     keen *= smoothstep(0.02, 0.3, uGloss.x) * step(0.0, uPolish); // (no room is seen in hair, however bright: its strands look all ways)
 #endif
-    vec3 own = mix(vec3(uPolish < 0.0 ? 0.015 : 0.04), min(tex * tex * vTint * vTint * 1.2, vec3(1.0)), metal); // (the rest goes in among them)
-    vec3 share = own + (max(vec3(keen * keen), own) - own) * pow(1.0 - max(dot(nh, toEye), 0.0), 5.0);
+    float aslant = 1.0 - clamp(dot(nh, toEye), 0.0, 1.0);
+    vec3 own = mix(vec3(uPolish < 0.0 ? 0.03 * aslant * aslant : 0.04), min(tex * tex * vTint * vTint * 1.2, vec3(1.0)), metal); // (into hair that is looked at straight it goes, in among the strands: the room lay as a pale patch on the back of a head)
+    vec3 share = own + (max(vec3(keen * keen), own) - own) * pow(aslant, 5.0);
     vec3 seen = textureLod(uAround, reflect(-toEye, nh), 6.5 * (1.0 - keen)).rgb;
     col = sqrt(col * col + share * seen * seen * mix(filmOpen, 1.0, 0.3)); // (light is added as light: what is shown is its root)
   }

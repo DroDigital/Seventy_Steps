@@ -14,6 +14,7 @@ const DYES: readonly Rgb[] = [
   [0.4, 0.2, 0.11], [0.32, 0.14, 0.09], [0.46, 0.29, 0.16], [0.36, 0.085, 0.07], [0.26, 0.06, 0.06], [0.13, 0.17, 0.12], [0.17, 0.21, 0.13],
   [0.1, 0.13, 0.2], [0.13, 0.12, 0.14], [0.2, 0.13, 0.09], [0.55, 0.42, 0.27], [0.24, 0.17, 0.12], [0.3, 0.12, 0.08],
 ];
+const CALF: Rgb = [0.2, 0.13, 0.09];
 const LEAVES: Rgb = [0.78, 0.7, 0.54];
 const SPINES = 16; // to the picture's breadth
 const TILE = 1 / SPINES;
@@ -89,8 +90,10 @@ function bind(covers: Sheaf, leaves: Sheaf, b: Book, at: THREE.Matrix4): void {
     Array.from({ length: 4 }, () => way(V(0, 1, 0))), [[0, 0], [w, 0], [w, d], [0, d]], LEAVES);
 }
 
+/** Where on the wall no book is to catch the eye: how far along, and how high its shelf is. */
+type Quiet = (x: number, y: number) => boolean;
 /** A shelf's books, from `x0` to `x1` on `y`, under `room` metres, their backs near `front`. */
-function shelved(covers: Sheaf, leaves: Sheaf, rng: Rng, x0: number, x1: number, y: number, room: number, deep: number, front: number): void {
+function shelved(covers: Sheaf, leaves: Sheaf, rng: Rng, x0: number, x1: number, y: number, room: number, deep: number, front: number, quiet: Quiet): void {
   const one = (): Book => ({
     thick: 0.02 + 0.042 * rng() ** 1.5, tall: Math.min(room - 0.02, 0.19 + 0.15 * rng()), deep: Math.min(deep, 0.13 + 0.08 * rng()),
     dye: DYES[Math.floor(rng() * DYES.length)].map((c) => Math.min(0.9, c * (1.25 + 0.75 * rng()))) as unknown as Rgb, spine: Math.floor(rng() * SPINES),
@@ -122,14 +125,14 @@ function shelved(covers: Sheaf, leaves: Sheaf, rng: Rng, x0: number, x1: number,
       const lean = set === 1 && rng() < 0.06 && x < x1 - 0.14 ? 0.1 + 0.14 * rng() : 0.006 * rng();
       const place = new THREE.Matrix4().makeRotationZ(lean);
       place.setPosition(x + b.tall * Math.sin(lean) + 0.0004, y, front - 0.003 - 0.014 * rng() * (set > 1 ? 0.35 : 1));
-      if (x + b.tall * Math.sin(lean) + b.thick < x1) bind(covers, leaves, b, place);
+      if (x + b.tall * Math.sin(lean) + b.thick < x1) bind(covers, leaves, quiet(x + b.thick / 2, y) ? { ...b, dye: CALF } : b, place);
       x += b.thick * Math.cos(lean) + b.tall * Math.sin(lean) + 0.0007;
     }
   }
 }
 
 /** Bookcases side by side along x, their backs at z 0, `n` of them, each 2.2 m wide and `h` high. */
-export function cases(kit: Kit, p: Place, n: number, h: number, seed: number, tone: Rgb): void {
+export function cases(kit: Kit, p: Place, n: number, h: number, seed: number, tone: Rgb, quiet: Quiet = () => false): void {
   const [wide, deep, plinth] = [2.2, 0.36, 0.14];
   const under: Rgb = [tone[0] * 0.72, tone[1] * 0.72, tone[2] * 0.72];
   const rows = Math.max(3, Math.round(h / 0.42));
@@ -149,7 +152,7 @@ export function cases(kit: Kit, p: Place, n: number, h: number, seed: number, to
     for (let k = 0; k < rows; k++) {
       const y = plinth + k * gap;
       if (k) boards.push(slab(l + 0.05, r - 0.05, y - 0.024, y, 0.01, deep - 0.012, tone, 0.004));
-      shelved(covers, leaves, rng, l + 0.06, r - 0.06, y, gap - 0.03, deep - 0.06, deep - 0.05);
+      shelved(covers, leaves, rng, l + 0.06, r - 0.06, y, gap - 0.03, deep - 0.06, deep - 0.05, quiet);
     }
     kit.put('polish', p, ...boards);
     kit.put('spines', p, covers.piece());

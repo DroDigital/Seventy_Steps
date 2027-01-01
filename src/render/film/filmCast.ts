@@ -71,7 +71,7 @@ export interface Look {
   worn?: Dye; // their clothes dyed, whatever the world dresses them in
   cuff?: Rgb; // the linen at their wrists
   table?: number; // the height of the one their arms lie on
-  own?: boolean; // the picture is what they see: of themselves, a right forearm
+  own?: boolean; // the picture is what they see: of themselves, a right arm
 }
 
 const MOUTH = 0.006; // metres over the investigator's wrist his own sleeves end
@@ -111,7 +111,7 @@ function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; cloth
   dropBound(f, (name) => name === 'flask', 0.4); // (the loop at his belt that his oil hangs in: there is none in it)
   dropApart(f, ([x, y]) => x > 0.165 && y > 0.8 && y < 1.2); // (and the hook at his side for the lantern: it came through his sleeve)
   measured('player', f);
-  if (look.own) dropBound(f, (name) => !/^(elbow|forearm|hand|palm|thumb|index|middle|ring|little)\w*R/.test(name), 0.3, true);
+  if (look.own) dropBound(f, (name) => !/^(shoulder|arm|upper|elbow|forearm|hand|palm|thumb|index|middle|ring|little)\w*R/.test(name), 0.3, true); // (whole to the shoulder: a sleeve that ended at the elbow showed its ragged end)
   const hands = handsOf(f, handless(f));
   evened(skin);
   const of = skin.mesh.geometry;

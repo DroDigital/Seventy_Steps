@@ -9,6 +9,7 @@ import { clockAt, lensOf, shotAt, type Film, type FilmJoin, type FilmScene, type
 import { FILM_SHADOWS } from '../../data/filmStock';
 import { RENDER } from '../../data/tuning';
 import { allEffectsOn, computeFx } from '../fx';
+import { loadLanternModel } from '../lanternModel';
 import { loadCreatureModels } from '../models/modelLoad';
 import type { Pipeline } from '../pipeline';
 import { updateWorldUniforms, worldUniforms } from '../worldMaterial';
@@ -30,7 +31,7 @@ import { letGo } from './setKit';
 import { forgetBodies } from './bodies';
 
 /** How each set is built, and what is waited for before it is (propModel.ts). */
-export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[]; bodies?: readonly string[] }>>>; // (`bodies`: the game's creatures who are in it)
+export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[]; bodies?: readonly string[]; lantern?: boolean }>>>; // (`bodies`: the game's creatures who are in it; `lantern`: the investigator's own stands there)
 
 /** The scene another comes in over, as it is by then: `k` of the way, by `join`. `still`: as it was last drawn, where drawing both is too much for a machine. */
 export interface Ending {
@@ -47,6 +48,7 @@ export function bringFilm(film: Film, makers: SetMakers): Promise<unknown> {
   return Promise.all([
     bringHands(), bringMoves(), bringLaid(film.scenes.map((s) => s.id)), // (whoever stands in a set is built with hands, and it with its things)
     bringProps(ids.flatMap((id) => makers[id]?.things ?? [])),
+    ids.some((id) => makers[id]?.lantern) ? loadLanternModel() : null,
     loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? [])),
   ]);
 }

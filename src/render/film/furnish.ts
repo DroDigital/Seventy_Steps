@@ -11,8 +11,7 @@ import { readerChair } from '../npcFurniture';
 import type { Rgb } from '../palette';
 import { drawnOn } from './paper';
 import { printed } from './print';
-import { partOf, prop } from './propModel';
-import { casts, placed, sheet, slab, type Kit, type Place } from './setKit';
+import { placed, sheet, slab, type Kit, type Place } from './setKit';
 
 export const WALNUT: Rgb = [0.4, 0.25, 0.15];
 export const OAK: Rgb = [0.52, 0.36, 0.21];
@@ -150,26 +149,6 @@ export function openBook(kit: Kit, p: Place, w = 0.5, pages: (ctx: CanvasRenderi
   pages(print.ctx);
   print.changed();
   kit.root.add(print.mesh);
-}
-
-export interface HandLamp {
-  root: THREE.Group;
-  /** Where its flame stands, in the world. */
-  flame(): THREE.Vector3;
-  /** Its bail: 0 upright over it; let go of, it falls to a side by its turn about x. */
-  bail: THREE.Object3D;
-  /** The little wheel its wick is turned up by. */
-  wheel: THREE.Object3D;
-}
-/** The measures of it, metres: the flame over its foot, the top of its bail, what the bail turns in and hangs from; where the wheel is, and the way of its shaft. */
-export const LAMP = { flame: 0.099, top: 0.344, ears: 0.1923, wheel: [0.0505, 0.0555, 0.0335], shaft: [0.83, 0, 0.56] } as const;
-
-/** The lamp the investigator is given: an old tubular lantern of brass gone brown, standing on its foot (a scanned one: propModel.ts). */
-export function handLamp(kit: Kit, parent: THREE.Object3D = kit.root): HandLamp {
-  const root = prop('lantern');
-  parent.add(casts(root));
-  const at = new THREE.Vector3();
-  return { root, flame: () => (root.updateWorldMatrix(true, false), root.localToWorld(at.set(0, LAMP.flame, 0))), bail: partOf(root, 'bail'), wheel: partOf(root, 'wheel') };
 }
 
 /** A felt hat lying where it was put down. */

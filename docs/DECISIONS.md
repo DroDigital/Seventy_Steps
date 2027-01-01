@@ -9651,3 +9651,29 @@ Asked: "keep the old elder sign activation sound and remove the one layered on t
 - **Nothing is measured by a film.** The game sets its own quality by how fast its first minute runs; on a first start that was the opening. It waits until the world is there.
 - **An ending's film is sent for when the ending is chosen**, and comes while its scene is played.
 - **What the world leaves behind stays there**: wet stone, a blood stain, a cloud before the moon are numbers in the world's shaders, and a film begins with all of them as they are before there is a world (`filmSlate.ts`).
+
+### The lantern Dr. Armitage hands over is the one he wakes with (2027-01-01)
+
+- **Why.** The film's lantern was made of the same scan as the game's (Poly Haven's *Lantern 01*), but it was the plain scan: a tin tank, no stars on its hood, no eye on its wheel, a flame that was a card. Whoever plays on finds another lantern at his belt than the one he was given.
+- **It is the game's own now, drawn by the game's own programs** (`render/film/ownLantern.ts`, docs/LANTERN.md "In the films"): its engraved brass lit from within by its own flame, the oil seen in its tank, the globe with its guard wires, and the fire that is worked like the one at his belt. It had been
+  written over into the form of the films' things first (a converter, a second copy of ten megabytes); its brass came out nearly black, for it gets its light from a page that only its own program reads. That way is gone, and there is one lantern.
+- **One thing is not as it is at his belt: the bail.** There it hangs by a chain from a bail too low for a hand to go under. In the films it is carried by the bail, so that is drawn up by 4.5 cm, its wire as thick as it was. He hangs it from its chain later, and nobody sees him do it.
+- **Let go of, the bail falls right over.** It used to stop level, as if it stood on something. It falls as what stood on its end does, slowly and then all at once, knocks on the tank where the sound has the knocks, and lies against it.
+- **His glove carries it.** The old foot was smaller. Measured in the hand, the new one hung 16 mm over the palm with the thumb through the brass. The grip was searched for with the model in it, every point of the glove against the lantern's own outline: the foot rests on the palm and the mound of the
+  thumb, the fingers' ends stand up behind the tank and the thumb up its side, all within a millimetre of it and none of them in it, from the first touch on. (A first search had gone by an outline a sixth too small, and left the fingers' ends seven millimetres in the glass; `tests/filmHeld.test.ts` measures it now.) What shines through the oil
+  falls on the leather (a lamp of its own in the desk's set), or the hand is a black lump under a bright thing.
+- **The arm that takes it comes in by the side of the picture.** Its sleeve was cut off at the elbow, and the ragged end stood in view. Kept whole to the shoulder it was worse: he leant so far forward for the lantern that his own shoulder was before the lens. He sits to the right of the lens now, and half turned,
+  so that the arm reaches in over the table's edge with a bend at its elbow, and where it ends is never seen.
+- **A black dot beside the flame, and what it was.** In the last second of the handing over one pixel at the edge of the globe was black. Thought at first to be a number that is none (a power of less than nothing), and guards were put against that in
+  the lantern's three programs: they stay, for such a number can come up there, but the dot did too. Found by reading every step of the picture at that pixel: a guard wire half a pixel wide runs so near the flame that one of its four samples came out over a thousand times as bright as white, and the passes
+  after it, which reckon in light, ran over and left a hole. **In the films nothing of the lantern is brighter than six times white now** (`BRIGHTEST`, `render/film/ownLantern.ts`): brighter than the flame it mirrors it cannot be.
+
+### Hair in the shade (the same day)
+
+- **Found while looking:** in the waking ward the nearest man sits with his back to us, all in shadow, and had a pale patch in the middle of the back of his head. It was the room mirrored in his hair, and hair, having no one direction, mirrors it so blurred that nothing but a patch was left. Seen straight on,
+  light goes in among the strands and is lost; only where the head turns away does it run along them. So it is now (`FINE`, `shaders/world.ts`): black against the morning, with the light round its rim.
+
+### The herald's shadow (the same day)
+
+- **Found while looking:** the limbs that only his shadow has stood on his back, between the low sun and his coat, and threw black patches on his own shoulder and sleeve. They stand past him now, on the light's way to the wall: the shadow there is the same to a hair, and his back is clean.
+- They were straight horns of boxes that grew. They are round and come to a point, lie coiled at his sides at first, unfold out and down as a spider's do, and rise about his hat, each in its own time.

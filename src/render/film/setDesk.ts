@@ -15,8 +15,9 @@ import { bend, lids, lookAt, sit, stand } from './filmPoses';
 import { between, gesture, hold, leanTo, spot, type HandKey, type Hold } from './filmReach';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
-import { BRASS, chair, handLamp, LAMP, openBook, readingTable, turned, WALNUT } from './furnish';
+import { BRASS, chair, openBook, readingTable, turned, WALNUT } from './furnish';
 import { TABLE_HOOD, TABLE_LAMP, tableLamp } from './lamps';
+import { handLamp, LAMP, type Tended } from './ownLantern';
 import { inkPage, writing, type Point, type Stroke } from './ink';
 import { agedPaper, drawnSheet, written } from './paper';
 import { cases } from './shelves';
@@ -60,11 +61,35 @@ const GOES = track([
   [5.1, 0.185, TOP + 0.09, -0.02], [6.05, 0.16, TOP + 0.158, 0.14], [6.3, 0.16, TOP + 0.158, 0.14], [6.75, 0.16, TOP + 0.14, 0.145], [7.1, 0.16, TOP + 0.14, 0.145], [8.4, 0.17, TOP + 0.18, 0.25], [9.6, 0.18, TOP + 0.21, 0.32],
 ]);
 const LET_GO = 7.15;
+/** The bail let go of: it stands upright a moment, falls over about its ears and knocks on the tank, twice more, and lies there. How far it lies over at the end, how long it falls (the sound has the knocks: tools/film/sound),
+ * how long it is up again each time and how far; radians and seconds. */
+const BAIL = { rests: 2.76, stands: 0.14, falls: 0.34, again: [[0.27, 0.34], [0.13, 0.07]] } as const;
+function fallen(since: number): number {
+  const { rests, stands, falls, again } = BAIL;
+  if (since <= 0) return 0;
+  if (since < falls) { // (as anything falls that stood on its end: slowly, and then all at once)
+    const haste = Math.log(Math.tan((rests + stands) / 4) / Math.tan(stands / 4)) / falls;
+    return 4 * Math.atan(Math.tan(stands / 4) * Math.exp(haste * since)) - stands;
+  }
+  let on = since - falls;
+  for (const [secs, far] of again) {
+    if (on < secs) return rests - far * 4 * (on / secs) * (1 - on / secs);
+    on -= secs;
+  }
+  return rests;
+}
 /** How much of it hangs from his hand: none where it stands, and less and less as another comes under it. */
 const hangs = (s: number): number => (1 - during(s, 1.35, 1.6) + during(s, 4.35, 4.7)) * (1 - during(s, 6.45, 6.8));
 const SWINGS = hung(GOES, LAMP.top, -1.4, 10, hangs);
 /** The wick: low as he brings it, and up by two turns of its wheel. */
 const WICK = track([[2.72, 0.22], [3.18, 0.55], [3.42, 0.55], [3.95, 1.07], [4.4, 1]]);
+/** How its fire is tended as he brings it and turns it up: what hurries it on its way, in its own frame (it is turned half round), hurries the flame. */
+function tended(s: number): Tended {
+  const H = 1 / 20;
+  const [a, b, c] = [s - H, s, s + H].map((t) => GOES(t));
+  const [ax, ay, az] = a.map((_, i) => (a[i] - 2 * b[i] + c[i]) / (H * H));
+  return { gain: WICK(s)[0], ax: -ax, az: -az, jolt: Math.hypot(ax, ay, az), air: Math.hypot(...a.map((x, i) => c[i] - x)) / (2 * H) };
+}
 const WHEEL = track([[2.72, 0], [3.18, 0.62], [3.42, 0.62], [3.95, 1.3]]);
 const [WX, WY, WZ] = LAMP.wheel;
 const KNOB: V3 = [DOWN[0] - WX, DOWN[1] + WY, DOWN[2] - WZ]; // (it stands turned half round)
@@ -85,11 +110,13 @@ const LEFT_BACK = gesture([
   [LET_GO + 0.85, [0.3, TOP + 0.22, -0.2], [-0.4, -0.85, 0.05], [-0.05, -0.7, 0.7]],
   [LET_GO + 1.35, [0.29, TOP + 0.04, -0.32], [-0.2, -0.95, 0.02], [-0.1, -0.35, 0.92]],
 ]);
-/** The other's: up from under the table's edge, open, and under the lantern's foot. */
+/** Where the other sits, and how far round: to the right of the lens that is their eyes, so that the arm comes in by the side of the picture and its shoulder is never in it. */
+const SITS = { at: [0.62, 0, 0.78], turn: Math.PI + 0.8 } as const;
+/** Their hand: up from under the table's edge, open, and under the lantern's foot. */
 const TAKES = gesture([
-  [4.9, [0.33, TOP - 0.02, 0.66], [0.1, 0.8, -0.5], [-0.2, 0.3, -0.93]],
-  [5.6, [0.25, TOP + 0.09, 0.36], [0.05, 0.97, -0.2], [-0.2, 0.1, -0.97]],
-  [6.35, [0.168, TOP + 0.118, 0.155], [0, 1, -0.05], [-0.2, 0.0, -0.98]],
+  [4.9, [0.5, TOP - 0.02, 0.56], [0.1, 0.8, -0.5], [-0.6, 0.3, -0.74]],
+  [5.6, [0.34, TOP + 0.09, 0.3], [0.05, 0.97, -0.2], [-0.68, 0.1, -0.73]],
+  [6.35, [0.168, TOP + 0.118, 0.155], [0.097, 1, -0.033], [-0.696, 0.044, -0.711]],
 ], 0);
 /** Where he looks: at the lamp, at its wick, up at whoever sits opposite; at the hands as they meet, and up again. */
 const EYES: V3 = [0.12, 1.15, 0.9];
@@ -110,7 +137,7 @@ export function desk(): FilmSet {
   const kit = createKit();
   kit.lay('parquet', slab(-7, 7, -0.2, 0, -3, 4, [0.4, 0.3, 0.22]));
   kit.lay('polish', slab(-7, 7, 0, 4, -2.75, -2.6, WALNUT));
-  cases(kit, { z: -2.6 }, 5, 3.1, 60, WALNUT);
+  cases(kit, { z: -2.6 }, 5, 3.1, 60, WALNUT, (x, y) => Math.abs(x - 0.66) < 0.16 && y > 0.8 && y < 1.3); // (what is seen between his arm and his coat as he lifts the lantern: one red back there was a cut in his sleeve)
   readingTable(kit, {}, 1.9, 1.05, [0.42, 0.24, 0.14]);
   kit.lay('baize', slab(-0.42, 0.42, TOP, TOP + 0.004, -0.35, 0.27, [0.34, 0.46, 0.33])); // the blotter
   tableLamp(kit, { x: -0.62, y: TOP, z: -0.2 });
@@ -127,7 +154,7 @@ export function desk(): FilmSet {
   }
   kit.put('glass', INK, turned([[0, 0], [0.032, 0], [0.034, 0.035], [0.02, 0.045], [0.022, 0.056]], [0.3, 0.32, 0.4], 14)); // the ink
   kit.put('metal', INK, turned([[0.018, 0.02], [0.02, 0.05]], [0.06, 0.05, 0.08], 14));
-  const lamp = handLamp(kit);
+  const lamp = handLamp(kit.root);
   const pen = kit.thing('polish', turned([[0, 0.027], [0.0036, 0.027], [0.0042, 0.05], [0.0036, 0.12], [0.0024, 0.168], [0, 0.17]], [0.5, 0.2, 0.11], 14)); // a steel-nibbed pen in a turned holder
   kit.thing('metal', turned([[0.0003, 0], [0.0014, 0.007], [0.0026, 0.016], [0.0024, 0.021], [0.004, 0.022], [0.0043, 0.034], [0.0038, 0.035]], BRASS, 14), pen);
   const sheet = signSheet();
@@ -140,8 +167,9 @@ export function desk(): FilmSet {
   const cast = createCast(kit.root);
   const lamps: FilmLamp[] = [
     { at: [-0.62, TOP + TABLE_LAMP, -0.2], range: 3.4, tone: [1.05, 0.76, 0.44], power: 1, flicker: 0.03, shadow: true, halo: 0.18, hood: TABLE_HOOD },
-    { at: [0, 0, 0], range: 3.2, tone: [1.1, 0.7, 0.34], power: 0, flicker: 0.14, shadow: true, flame: { tall: 0.042, form: 'wick' }, halo: 0.3 },
+    { at: [0, 0, 0], range: 3.2, tone: [1.1, 0.7, 0.34], power: 0, shadow: true, halo: 0.3 }, // (the lantern's: its fire is its own)
     { at: [1.9, 2.5, -2.1], range: 4.6, tone: [0.55, 0.68, 1.0], power: 1.1, shadow: true, aim: [-0.72, -0.42, 0.56] }, // the night, down his shoulder from behind
+    { at: [0, 0, 0], range: 0.5, tone: [1.15, 0.5, 0.13], power: 0, air: 0 }, // what of the lantern's fire comes through its oil: on a hand under it, and on the baize about its foot
   ];
   const light = newLight({
     air: [0.27, 0.245, 0.26],
@@ -201,9 +229,7 @@ export function desk(): FilmSet {
     lamp.root.position.set(x, up + LAMP.top, z).add(under);
     const turns = WHEEL(s)[0];
     lamp.wheel.quaternion.setFromAxisAngle(new THREE.Vector3(...LAMP.shaft).normalize(), -turns * 2.4);
-    const since = Math.max(0, s - LET_GO - 0.14); // let go of, the bail falls to a side and knocks there
-    const falls = Math.min(1, since / 0.34) ** 2;
-    lamp.bail.rotation.x = 1.62 * falls - 0.2 * Math.exp(-6 * Math.max(0, since - 0.34)) * Math.abs(Math.sin(11 * Math.max(0, since - 0.34))) * (falls >= 1 ? 1 : 0);
+    lamp.bail.rotation.x = fallen(s - LET_GO - 0.14);
   };
 
   /** He brings the lamp, turns it up, and holds it out until it is taken. */
@@ -248,15 +274,15 @@ export function desk(): FilmSet {
   const takes = (m: Moment): void => {
     const s = m.since('give');
     const f = cast.on('own', () => actor('player', { own: true }));
-    f.place.position.set(0.12, 0, 0.98);
-    f.place.rotation.y = Math.PI;
+    f.place.position.set(...SITS.at);
+    f.place.rotation.y = SITS.turn;
     sit(f, m.time, { height: 0.48, lean: 0.12 });
     alive(f, m.time, 1, { hands: 0.4, head: 0, back: 0.5 });
     const way = TAKES(s);
-    const foot = spot(lamp.root, 0, -0.019, 0);
+    const foot = spot(lamp.root, 0.0117, -0.0096, 0.0041); // (its foot rests on the roots of the fingers and the mound of the thumb)
     const at = new THREE.Vector3(...way.at).lerp(foot, during(s, 6.0, 6.4));
     leanTo(f, [['R', at]], 0.5);
-    f.hands.R.shape('open', 'cup', 0.35 + 0.65 * during(s, 6.4, 7));
+    f.hands.R.shape('open', 'bears', 0.3 * during(s, 5.6, 6.3) + 0.7 * during(s, 6.35, 6.95));
     hold(f, 'R', { at, palm: way.palm, along: way.along, wrist: 1 });
     f.hands.L.shape('rests');
   };
@@ -280,11 +306,11 @@ export function desk(): FilmSet {
         gives(a, m);
         if (m.shot >= 2) takes(m);
       }
-      const f = lamp.flame();
-      const wick = WICK(s)[0];
-      lamps[1].at = [f.x, f.y + 0.02, f.z];
-      lamps[1].flame = { tall: 0.018 + 0.026 * wick, form: 'wick', at: [f.x, f.y, f.z] };
-      lamps[1].power = drawing ? 0 : 0.1 + 0.95 * wick;
+      const fire = lamp.burn(m, lamps[1].tone, (t) => tended(t - m.t + s));
+      lamps[1].at = fire.at.toArray();
+      lamps[1].power = drawing ? 0 : 0.1 + 0.95 * fire.light;
+      lamps[3].at = fire.oil.toArray();
+      lamps[3].power = 0.95 * lamps[1].power;
       lamps[0].at = drawing ? DRAWS.lamp : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
       lamps[0].power = 1 - 0.5 * during(s, 2.6, 6);
       lamps[2].power = drawing ? 0.42 : 1.1; // (it lay blue on the sheet about the nib, and in the wet ink)

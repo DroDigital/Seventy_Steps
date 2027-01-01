@@ -6,8 +6,9 @@
  */
 
 import * as THREE from 'three';
+import { markAt, type V3 } from '../../data/film';
 import type { Figure } from '../figures';
-import { box } from '../meshKit';
+import { CASTER } from '../moonShadow';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { during, reach } from './filmMotion';
@@ -19,39 +20,59 @@ import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
 import { longcase } from './clock';
-import { bench, chair, feltHat, handLamp } from './furnish';
+import { bench, chair, feltHat } from './furnish';
 import { TABLE_HOOD, TABLE_LAMP } from './lamps';
+import { handLamp } from './ownLantern';
 import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash, WINDOWS } from './readingHall';
-import { casts, createKit } from './setKit';
+import { createKit } from './setKit';
 
-/** What is seen of someone only in their shadow: a hat's brim, and limbs that hang on their back, drawn by the shadow maps' cameras and by no other. */
-function wrongShadow(f: Figure): { stir(time: number, k: number): void } {
-  const limbs = [[-1.25, 0.1], [-0.95, 0.26], [-0.5, 0.42], [0.55, 0.42], [1.0, 0.24], [1.3, 0.08]].map(([lean, up], n) => {
+/** The limbs of `wrongShadow`: which way each leans out from the back and how high on it, how many joints it has, and how late it stirs (0 the first, 1 the last). */
+const LIMBS = [[-1.25, 0.1, 11, 0.1], [-0.95, 0.26, 13, 0.5], [-0.5, 0.42, 12, 1], [0.55, 0.42, 14, 0.7], [1, 0.24, 12, 0], [1.3, 0.08, 11, 0.35]] as const;
+/** From joint to joint, and how far past the one they hang on they are, along the light: short of the wall they are seen on; metres. */
+const [JOINT, PAST] = [0.084, 0.85];
+/**
+ * What is seen of someone only in their shadow: limbs that hang on their back, drawn by the sun's map and by no camera. They are not on the back itself but past it, on the light's way to the
+ * wall: there they throw the same shadow, and none on the coat of the one they belong to. They come coiled, unfold out and down as a spider's do, and rise about the head.
+ */
+function wrongShadow(f: Figure): { stir(time: number, k: number, toSun: V3): void; dispose(): void } {
+  const past = new THREE.Group();
+  f.torso.add(past);
+  const own: THREE.BufferGeometry[] = [];
+  const limbs = LIMBS.map(([lean, up, long, late]) => {
+    const thick = (i: number): number => 0.078 * (1 - i / (long + 0.4)) ** 0.8;
     const joints: THREE.Object3D[] = [];
-    let on: THREE.Object3D = f.torso;
-    for (let i = 0; i < 9; i++) {
+    let on: THREE.Object3D = past;
+    for (let i = 0; i < long; i++) {
       const j = new THREE.Group();
-      j.position.set(i ? 0 : lean * 0.16, i ? 0.12 : up, i ? 0 : -0.06);
+      j.position.set(i ? 0 : lean * 0.16, i ? JOINT : up, i ? 0 : -0.06);
       on.add(j);
-      const w = 0.15 * (1 - i / 9.8);
-      const seg = casts(new THREE.Mesh(box(w, 0.14, w, 0, 0.06, 0, [1, 1, 1]), new THREE.MeshBasicMaterial()));
-      seg.layers.disable(0);
+      const piece = new THREE.CylinderGeometry(thick(i + 1), thick(i), JOINT * 1.35, 10).translate(0, JOINT * 0.53, 0); // (each a little into the next: no light comes through where it bends)
+      own.push(piece);
+      const seg = new THREE.Mesh(piece, new THREE.MeshBasicMaterial());
+      seg.layers.set(CASTER);
       seg.name = 'filmLimb';
       j.add(seg);
       joints.push(j);
       on = j;
     }
-    return { joints, lean, n };
+    return { joints, lean, late };
   });
+  const turned = new THREE.Quaternion();
   return {
-    stir(time, k) {
-      for (const { joints, lean, n } of limbs)
+    stir(time, k, toSun) {
+      past.visible = k > 0;
+      past.position.set(...toSun).normalize().multiplyScalar(-PAST).applyQuaternion(f.torso.getWorldQuaternion(turned).invert());
+      limbs.forEach(({ joints, lean, late }, n) => {
+        const out = reach(k * 1.4 - 0.4 * late);
+        joints[0].scale.setScalar(Math.max(0.01, Math.sqrt(out)));
         joints.forEach((j, i) => {
-          j.visible = k > 0.01;
-          j.scale.setScalar(i ? 1 : Math.max(0.01, k));
-          j.rotation.set(0.12 * Math.sin(time * 1.3 + n * 2 - i * 0.7), 0, (i ? lean * 0.09 : -lean * 1.1) + 0.24 * Math.sin(time * 0.9 + n * 1.7 - i * 0.62));
+          const along = i / joints.length;
+          const bent = Math.sign(lean) * (0.35 * along + 0.26 * along ** 2 - 0.16 - 0.75 * (1 - out) * Math.sqrt(along));
+          j.rotation.z = (i ? bent : -0.7 * lean) + (0.07 + 0.07 * along ** 2) * Math.sin(time * 0.8 + n * 1.7 - i * 0.42);
         });
+      });
     },
+    dispose: () => own.forEach((g) => g.dispose()),
   };
 }
 
@@ -71,7 +92,7 @@ export function readingRoom(): FilmSet {
   const [found, under] = [island(all), abyss(all, cast)]; // ...the table that stays when it goes, and what is under that
   const clock = longcase(kit);
   clock.root.position.set(2.15, 0, BACK + 0.3);
-  const lamp = handLamp(kit);
+  const lamp = handLamp(kit.root);
   const [sky, dreamt, yard, shut] = [filmSky(), dreamWindow(kit.root), elms(kit.root), shutSash(kit.root)];
   all.add(sky.mesh);
   const seat = new THREE.Group(); // the chair somebody sits in by the bench
@@ -94,7 +115,7 @@ export function readingRoom(): FilmSet {
   const light = newLight();
   const table3 = new THREE.Vector3();
   const lamps: FilmLamp[] = LAMPS.map(([x, z], i) => ({ at: [x, 0.765 + TABLE_LAMP, z], range: 7.5, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.03, shadow: i < 2, halo: 0.2, hood: TABLE_HOOD }));
-  const own: FilmLamp = { at: [0, 0.1, 0], range: 6.5, tone: [1.05, 0.68, 0.34], power: 1, flicker: 0.16, shadow: true, flame: { tall: 0.055, form: 'wick' }, halo: 0.5 };
+  const own: FilmLamp = { at: [0, 0.1, 0], range: 6.5, tone: [1.05, 0.68, 0.34], power: 1, shadow: true, halo: 0.5 }; // (the lantern's: its fire is its own)
   light.lamps = [own, ...lamps];
 
   const night = (dream: number): void => { // the college under the moon, or the town that is not Arkham
@@ -138,15 +159,14 @@ export function readingRoom(): FilmSet {
     s.uCloud.value = 0.85;
     s.uVeil.value = 0;
   };
-  /** The lantern stood on the floor, lit by `power`, or held in a hand. */
-  const setLamp = (x: number, z: number, power: number, y = 0): void => {
+  /** The lantern stood on the floor beside the bench, its wick up so far (0: it is out), now or at any second of the scene. */
+  const setLamp = (m: Moment, wick: number | ((t: number) => number)): void => {
     lamp.root.visible = true;
-    lamp.root.position.set(x, y, z);
+    lamp.root.position.set(-0.62, 0, 0.6);
     lamp.root.rotation.set(0, 0.4, 0);
-    const f = lamp.flame();
-    own.at = [f.x, f.y + 0.03, f.z];
-    own.flame!.at = [f.x, f.y, f.z];
-    own.power = power;
+    const fire = lamp.burn(m, own.tone, (t) => ({ gain: typeof wick === 'number' ? wick : wick(t) }));
+    own.at = fire.at.toArray();
+    own.power = fire.light;
   };
   const lit = (k: (i: number) => number, gain = 1): void => {
     lamps.forEach((l, i) => (l.power = k(i) * gain));
@@ -184,8 +204,8 @@ export function readingRoom(): FilmSet {
       }
       clock.at(11.1 - 8);
       lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45));
-      setLamp(0, 40, 0);
       lamp.root.visible = false;
+      own.power = 0;
       const p = peaslee();
       p.place.position.set(PEASLEE.x, 0, PEASLEE.z - 0.34);
       p.table = { top: 0.765, x: [PEASLEE.x - 1.5, PEASLEE.x + 1.5], z: [-5.2, -4] };
@@ -244,7 +264,7 @@ export function readingRoom(): FilmSet {
       const f = me();
       if (dream) {
         const [wake, look] = [m.k('wake'), m.k('look')];
-        setLamp(-0.62, 0.6, 0);
+        setLamp(m, 0);
         light.mist = [0.0062 * (1 - m.k('past')) + 0.00002, 0.55, 0.6, 7];
         dreamt.tick(m, light, wake, m.k('stir'));
         const glow = lamps[0]; // what the town's windows lay on the window's own reveal, and on whoever stands there
@@ -261,7 +281,7 @@ export function readingRoom(): FilmSet {
         hold(f, 'R', { at: [0.78, 1.163, BACK + 0.07], palm: [0, -1, 0.05], along: [-0.18, -0.06, -1], on: WINDOWS[1].sill });
         return;
       }
-      setLamp(-0.62, 0.6, 1.0 * (1 - m.k('own')));
+      setLamp(m, (t) => 1 - markAt(m.scene, 'own', t));
       abed(f, m);
       lids(f, 1 - m.k('open'));
       alive(f, m.time, 1, { head: 0.3, hands: 0.5 });
@@ -277,7 +297,7 @@ export function readingRoom(): FilmSet {
         const beam = lamps[0];
         [beam.at, beam.aim, beam.wide, beam.range, beam.tone, beam.power, beam.halo, beam.hood, beam.air] = [[1.15, 1.35, -0.15], [-1.03, -0.65, 0.79], 50, 4.6, [1.15, 0.84, 0.5], 2.6, 0, undefined, 1.2];
       }
-      setLamp(-0.62, 0.6, 0);
+      setLamp(m, 0);
       const f = me();
       const up = m.k('rise');
       if (up <= 0.001) {
@@ -315,7 +335,7 @@ export function readingRoom(): FilmSet {
       if (!last && days % 1 > 0.9) light.sun.tone = [0, 0, 0];
       clock.at(last ? 7.2 : 6 + days * 24);
       lit(() => 0);
-      setLamp(-0.62, 0.6, last ? 0 : 0.85);
+      setLamp(m, last ? 0 : 0.85);
       left.root.visible = last;
       if (last) fill(0.1, 1.9, 1.3, 0.55);
       if (!last) abed(me(), m);
@@ -351,7 +371,7 @@ export function readingRoom(): FilmSet {
       light.mist = [[0.0052, 0.0028, 0.0085][m.shot] ?? 0.0085, 0.35, 0.7];
       lit(() => 0);
       if (m.shot < 2) fill(1.3, 1.9, 2.4, 0.2);
-      setLamp(-0.62, 0.6, 0);
+      setLamp(m, 0);
       f.place.position.set(up ? 0.08 : 0.1, 0, up ? 7.35 : 0.1);
       f.place.rotation.set(0, up ? 0.06 : 0.5 - 0.1 * m.k('look'), 0);
       f.f.root.position.set(0, 0, 0);
@@ -369,7 +389,7 @@ export function readingRoom(): FilmSet {
         hold(f, 'L', { at: spot(f.place, 0.33, 0.502, -0.02), palm: [0, -1, 0], along: way(f.place, 0.5, 0, 1), on: 0.488 });
       }
       if (up) alive(f, m.time, 1);
-      (shade ??= wrongShadow(f.f)).stir(m.time, m.k('shadow'));
+      (shade ??= wrongShadow(f.f)).stir(m.time, m.k('shadow'), light.sun.to);
       const a = armitage();
       a.place.position.set(0.12, 0, -6.7);
       a.place.rotation.set(0, Math.PI - 0.24, 0);
@@ -402,6 +422,6 @@ export function readingRoom(): FilmSet {
       (SCENES[m.scene.id] ?? SCENES.bench)(m);
       sky.look.uTime.value = m.time;
     },
-    dispose: () => [kit, found, under, dreamt, yard, shut, stool, left].forEach((k) => k.dispose()),
+    dispose: () => [kit, found, under, dreamt, yard, shut, stool, left, shade].forEach((k) => k?.dispose()),
   };
 }

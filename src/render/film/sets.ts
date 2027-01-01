@@ -11,11 +11,11 @@ import { keyInTheDark, stair } from './setVisions';
 import { ward } from './setWard';
 
 export const SETS: SetMakers = {
-  reading: { make: readingRoom, things: ['lantern', 'clock'] },
+  reading: { make: readingRoom, things: ['clock'], lantern: true },
   ward: { make: ward },
   stair: { make: stair },
   key: { make: keyInTheDark },
   train: { make: train, things: ['suitcase'] },
-  desk: { make: desk, things: ['lantern'] },
+  desk: { make: desk, lantern: true },
   ...(__DEMO__ ? {} : { gate: { make: gate, bodies: ['umr_at_tawil'] }, court: { make: court }, lecture: { make: lecture, things: ['volumes', 'microscope', 'bust', 'painting'] } }),
 };

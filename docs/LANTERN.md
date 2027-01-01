@@ -84,6 +84,12 @@ that this investigator has come to know, one after another, its tank running dow
 only so much of the page's light that its dark side can be read. Every page shows it from its first picture on as it has come to burn (`settleLantern` in `render/lanternView.ts`), and goes by its own time (`clock` in
 `render/lanternBody.ts`); one that keeps still (Reduced motion) shows only that picture, and the hood's page then has the hood down.
 
+### In the films
+
+Dr. Armitage lights it in the opening and hands it over; it burns beside the bench and the vigil's table. It is this lantern, from this file, by these programs (`render/film/ownLantern.ts`), each of them given what a film's set has in the land's place: the set's lamps and its soft
+shadows, and for what the brass and the glass mirror the picture that the set has of itself from all sides. Its own flame is not among the lamps that light it from without (`others`): the page it has for that is better. The fire is worked from eight seconds before a scene, so a moment of a film
+looks the same however it is come to. The bail is drawn up by 4.5 cm there, so that a hand can go under it, and it, the wheel and the wick move. `tests/filmLantern.test.ts` holds the measures the sets go by to what this file has: whoever builds the lantern anew runs it.
+
 ### On his coat
 
 The author, 2026-12-31: "Please ensure the lantern does not clip through the character's coat, potentially by implementing cloth collision detection. However, the lantern must remain stable and avoid erratic

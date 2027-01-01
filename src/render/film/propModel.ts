@@ -1,5 +1,5 @@
 /**
- * Real things on a film's sets (2026-12-26, asked for: "everything should look hyper-realistic"; made by tools/film/props.py into public/film/props): a lantern, a longcase clock, a bust, a
+ * Real things on a film's sets (2026-12-26, asked for: "everything should look hyper-realistic"; made by tools/film/props.py into public/film/props): a longcase clock, a bust, a
  * microscope and more, each scanned or modelled from one that was, with the pictures of what it is made of. A model comes in parts, those that move by themselves among them; it is waited for
  * before the set it stands in is built. Render only.
  */
@@ -10,7 +10,7 @@ import { createWorldMaterial } from '../worldMaterial';
 import { finePicture } from './fine';
 import { filmGlass } from './filmGlass';
 
-export type PropName = 'lantern' | 'clock' | 'volumes' | 'bust' | 'suitcase' | 'painting' | 'microscope';
+export type PropName = 'clock' | 'volumes' | 'bust' | 'suitcase' | 'painting' | 'microscope';
 interface Part {
   part: string;
   glass: boolean;
@@ -84,6 +84,7 @@ export function prop(name: PropName): THREE.Group {
     mesh.name = part;
     mesh.position.set(...about);
     if (glass) mesh.renderOrder = 2;
+    mesh.userData.clear = glass; // (setKit.ts `casts`)
     root.add(mesh);
   }
   return root;

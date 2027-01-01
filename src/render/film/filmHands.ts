@@ -33,6 +33,7 @@ export const SHAPES = {
   pinch: { fingers: [[69.8, 33.7, 3.9, -6], [66, 52, 26], [68, 60, 32], [70, 66, 36, -2]], thumb: [-34.3, 9.6, 31.7, 5.2, -15] }, // something small, between the same two
   paper: { fingers: [[69.8, 33.7, 3.9, -6], [35.4, 33.3, 16.6, -0.9], [31.4, 30.3, 16.6], [26.4, 27.3, 16.6, -2]], thumb: [-34.3, 9.6, 31.7, 5.2, -15] }, // a sheet by its edge: the thumb on its face, the first finger behind it, the others behind that (found the same way: `SHEET` below)
   cup: { fingers: [[14, 26, 16, 2], [16, 28, 18], [20, 30, 20, -2], [24, 32, 20, -6]], thumb: [-4, 0, 8, 10, 14] }, // something small lying in it
+  bears: { fingers: [[43, 46.2, 28.2, 3.7], [43.8, 43.7, 26, 0.6], [41, 42.1, 26.7, -3.7], [35.7, 44.8, 27.8, -7.8]], thumb: [5, -36.9, -18, 33.4, 26] }, // the foot of a lantern standing in it: the fingers up behind, the thumb up its side (searched for, 2027-01-01, until the brass rested on it and it was through none of that)
   shut: { fingers: [[74, 82, 46], [76, 88, 50], [76, 90, 52], [74, 90, 52]], thumb: [-22, 0, 42, 38, 46] },
   ring: { fingers: [[58, 82, 44], [62, 84, 46], [64, 86, 48], [64, 86, 48]], thumb: [-26, 0, 26, 24, 26] }, // round a bail or a rail
   clasp: { fingers: [[30, 34, 20, 1], [32, 36, 22], [34, 38, 24, -1], [36, 40, 26, -3]], thumb: [-14, 0, 4, 10, 16] }, // another's hand

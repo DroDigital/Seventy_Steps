@@ -89,7 +89,11 @@ const OF_MODEL: Readonly<Partial<Record<PropMat, Matter>>> = { stone: 'stone', w
 
 /** Puts `o` among what casts a shadow, in the sun's map and in the lamps'. */
 export function casts<T extends THREE.Object3D>(o: T): T {
-  o.traverse((c) => (c.layers.enable(CASTER), c.layers.enable(LANTERN_CASTER)));
+  o.traverse((c) => {
+    if (c.userData.clear) return; // (clear glass: the light goes through it)
+    c.layers.enable(CASTER);
+    c.layers.enable(LANTERN_CASTER);
+  });
   return o;
 }
 

@@ -5,7 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
-- **The opening is a film.** What you used to read on cards you now see: the train and the telegram, the ward where the sleepers lie, the reading room, Dr. Armitage at his desk, the bench you lie down on, and the town beyond the windows. The narrator speaks over it in the words he always had. E, Enter, Space or A passes a scene; Esc or B passes the whole of it. The demo has it too.
+- **The opening is a film.** What you used to read on cards you now see: the train and the telegram, the ward where the sleepers lie, the reading room, Dr. Armitage at his desk, the bench you lie down on, and the town beyond the windows. The lantern he lights and hands you is the one you wake with. The narrator speaks over it in the words he always had. E, Enter, Space or A passes a scene; Esc or B passes the whole of it. The demo has it too.
 - **Each ending goes on into a film.** After the last scene in the Court you see what its closing words tell. The ending's card has them still, to be read again.
 - **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
 - **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
