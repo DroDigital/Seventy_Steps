@@ -38,7 +38,7 @@ const grown = (plan: Plan, level: Level, x0: number, z0: number, side: number): 
   return out;
 };
 const told = (g: Growth): string => `${g.form} ${g.x.toFixed(3)},${g.z.toFixed(3)} ${g.tall.toFixed(3)}`;
-const all = (p: Planting): Grown[] => [...p.places.flatMap((q) => [...q.floor, ...(q.drifts ?? []), ...(q.runs ?? []).flat(), ...(q.tall?.of ?? [])]), ...(p.glades ? [...p.glades.floor, ...p.glades.rim, ...p.glades.hearts] : [])];
+const all = (p: Planting): Grown[] => [...p.places.flatMap((q) => [...q.floor, ...(q.drifts ?? []), ...(q.runs ?? []).flat(), ...(q.beds ?? []).flatMap((b) => [...b.floor, ...(b.stand ?? [])]), ...(q.tall?.of ?? [])]), ...(p.glades ? [...p.glades.floor, ...p.glades.rim, ...p.glades.hearts] : [])];
 
 describe.each(realms)('how %s is planted', (id) => {
   const planting = PLANTINGS[id]!;

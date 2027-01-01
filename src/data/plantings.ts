@@ -62,6 +62,11 @@ export interface Place {
    */
   readonly runs?: readonly (readonly Grown[])[];
   readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
+  /**
+   * In place of `floor` and `drifts`, where the land's bands are one (`Planting.bands`): each band is a bed, planted whole from its edge to its middle, and the next along the slope has the next of these, so
+   * that one kind lies against another.
+   */
+  readonly beds?: readonly { readonly floor: readonly Grown[]; readonly stand?: readonly Grown[] }[];
   /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
   readonly tall?: { readonly share: number; readonly of: readonly Group[] };
   /** What of it bows to the wind bows to the realm's `heart` instead. */
@@ -113,6 +118,8 @@ export interface Groves {
   readonly rows?: true;
   /** Each such thing of the land has a grove of these about it, besides those that lie by chance. */
   readonly about?: readonly PropKind[];
+  /** And they stand by pairs along every road of the land, this far from its edge (metres), two to each so many metres of it. */
+  readonly avenue?: { readonly off: number; readonly every: number };
 }
 
 /** What was sculpted and is solid (data/stands.ts), and stands among the land's trees and stones: how many to a square kilometre, by how many together, how tall, and where it likes to be. */

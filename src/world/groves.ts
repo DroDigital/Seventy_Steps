@@ -26,6 +26,7 @@ export interface GroveGround {
   readonly spawns: readonly SpawnPoint[];
   /** What is to be found, read or fought over there, and how far about it they keep off: towns, camps, secrets, monuments, a trader, a shut-in's front. */
   readonly found: readonly { readonly x: number; readonly z: number; readonly r: number }[];
+  readonly roads: readonly { readonly pts: readonly XZ[]; readonly width: number; readonly street: boolean }[];
   /** Clear by `m` metres of every road, way and site. */
   readonly open: (x: number, z: number, m: number) => boolean;
 }
@@ -140,6 +141,24 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       if (!g.about!.includes(p.kind) || had.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < g.radius[1] * 1.5)) continue;
       had.push(p);
       grove(p.x, p.z, range(g.radius, rng()));
+    }
+    for (const road of g.avenue ? ground.roads : []) {
+      if (road.street) continue;
+      const { off, every } = g.avenue!;
+      let left = every / 2; // (metres on to the next pair)
+      for (let k = 1; k < road.pts.length; k++) {
+        const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
+        const long = Math.hypot(b.x - a.x, b.z - a.z);
+        for (; left < long; left += every) {
+          const [x, z] = [a.x + ((b.x - a.x) * left) / long, a.z + ((b.z - a.z) * left) / long];
+          const out = (road.width / 2 + off) / long;
+          for (const s of [-1, 1]) {
+            const [px, pz] = [x - (b.z - a.z) * out * s, z + (b.x - a.x) * out * s];
+            if (fit(px, pz, 0.35, every * 0.6) && so(px, pz)) tree(g.kinds[0]!, px, pz, 0.4 + 0.3 * rng());
+          }
+        }
+        left -= long;
+      }
     }
     for (let n = Math.round(g.groves * km2); n > 0; n--) grove(rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng(), range(g.radius, rng()));
     for (let n = Math.round(g.lone * km2); n > 0; n--) {
