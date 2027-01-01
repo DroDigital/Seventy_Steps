@@ -5,10 +5,12 @@
  */
 import * as THREE from 'three';
 import { CLOCK, RENDER } from '../../src/data/tuning';
+import { CITY_MEMORY, DISPERSED } from '../../src/data/wondersFar';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { landFaceOf } from '../../src/render/groundFaces';
 import { lightNight } from '../../src/render/lantern';
+import { loadCreatureModels } from '../../src/render/models/modelLoad';
 import { createNightFx, moonDir } from '../../src/render/nightFx';
 import { createPipeline } from '../../src/render/pipeline';
 import { updatePostUniforms } from '../../src/render/postPass';
@@ -149,7 +151,8 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
 /** How one of the wonders is looked at: how far off, from which way round (degrees), how much higher than it, through what lens, which of them (0 the nearest), and how many pictures so many seconds apart. */
 export interface WonderShot { name: string; out: number; bear: number; up: number; fov: number; nth: number; run: number; frames: number; gap: number }
 
-function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms: number }[] {
+async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; mean: number; ms: number }[]> {
+  await loadCreatureModels([CITY_MEMORY, DISPERSED].filter((d) => d.region === s.region).map((d) => d.asset)); // (the game has read them at its start)
   pipeline.resize(true, s.scale);
   s = { ...s, wonder: true };
   let foot = stand(s);
