@@ -9,7 +9,8 @@
  * `--mind`, with commas, take each view at each. `--bare` leaves out the mist and the ground. `--veil` lays a bank of cloud across the moon. `--set` holds uniforms of the sky. `--each` writes each picture by itself too.
  *
  * A view may also be one of the realm's living wonders (render/wonders/; docs/SKIES.md, Part II): `w:<name>[:<out>[:<bear>[:<up>[:<fov>[:<nth>]]]]]`, `out` metres from it (6), from `bear` degrees round it, the eye `up`
- * metres higher than it, over the land as it lies there (with nothing that stands on it). `--run` seconds (4) go by before; `--frames` takes so many, `--gap` seconds of its life apart. In the game: tools/wonder_shots.mjs.
+ * metres higher than it, over the land as it lies there (with nothing that stands on it). `--run` seconds (4) go by before; `--frames` takes so many, `--gap` seconds of its life apart; `--coded` leaves the sculpts out (render/wonders/sculpts.ts), for the
+ * forms made in code in their place. In the game: tools/wonder_shots.mjs.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html`);
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html${args.includes('--coded') ? '?coded' : ''}`);
 await page.waitForFunction(() => window.studioReady, null, { timeout: 180_000 });
 const shots = [];
 for (const region of regions) for (const phase of nums('--phase', 0.35)) for (const mind of nums('--mind', 0)) for (const t of nums('--t', 30)) for (const view of views) {
