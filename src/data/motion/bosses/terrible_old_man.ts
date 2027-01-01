@@ -21,8 +21,7 @@ type Reach = readonly [arm: Turn, fore: Turn, hand: Turn];
 /** Where his left hand goes (the right one has the cane). Bent: */
 const ON_THE_CANE: Reach = [[-38, -53, -62], [-24, 5, 26], [-7, -6, 8]]; // over the other, with the trunk brought round to it
 const TO_HIS_EAR: Reach = [[-70, -20, 17], [-79, -36, 17], [7, 12, 5]];
-const TO_HIS_MOUTH: Reach = [[-64, -28, -12], [7, -38, -44], [-8, -33, -6]];
-const A_BOTTLE: Reach = [[-56, -7, -3], [-33, -15, -31], [-10, -14, 6]]; // held up before his face
+const A_BOTTLE: Reach = [[-50, -12, -3], [2, 19, -36], [-32, -17, -13]]; // held low before him, for he calls up a man with one at his mouth, and this is not that
 const TO_HIS_BREAST: Reach = [[-34, -26, -19], [0, -26, -44], [-13, -28, -13]];
 const TO_HIS_BACK: Reach = [[33, 8, -1], [34, 70, -36], [-13, 32, 3]]; // where it hurts an old man to stand up
 const TO_HIS_COAT: Reach = [[-27, -9, -13], [27, 9, 1], [-8, 0, -14]];
@@ -31,8 +30,8 @@ const FLUNG_OUT: Reach = [[0, 12, 19], [-17, -8, 26], [8, -5, -7]];
 /** Tall: */
 const BEHIND_HIM: Reach = [[21, -9, -18], [-33, -43, -28], [1, -23, -34]]; // as on a quarterdeck
 /** and from there: */
-const OVER_HIS_EYES: Reach = [[-82, -37, 101], [21, -25, -4], [14, -15, 45]];
-const BEFORE_HIS_EYES: Reach = [[-78, -8, 12], [16, 39, 0], [-33, -23, -10]];
+const OVER_HIS_EYES: Reach = [[-78, -41, 92], [16, -25, -10], [11, -12, 44]];
+const BEFORE_HIS_EYES: Reach = [[-64, -7, 8], [14, 34, 0], [-28, -19, -8]];
 const ACROSS_HIS_BEARD: Reach = [[-40, -40, 48], [-31, -24, 14], [3, 12, 32]];
 const TO_HIS_THIGH: Reach = [[-40, -33, 1], [24, 36, 66], [11, 2, 7]];
 const OUT: Reach = [[-9, 1, 33], [2, 23, 70], [4, 12, 4]];
@@ -506,7 +505,7 @@ export const MOTION: Motion = {
         { // he has it up before his eyes, and it does not shake
           at: /^(fore|hand)L$/, over: 2,
           does: [
-            ...hand([[-64, -7, 8], [14, 34, 0], [-28, -19, -8]], 0.06, 0.96, 0.5), // (a little lower: a heavy blow makes more of it)
+            ...hand(BEFORE_HIS_EYES, 0.06, 0.96, 0.5),
             { bones: TRUNK, turn: [-2, 6, -3], side: 'own', to: 0.8, hold: 0.45 },
             { bones: HEAD, turn: [7, 5, -4], side: 'own', from: 0.12, to: 0.9, hold: 0.5 },
           ],
@@ -552,8 +551,8 @@ export const MOTION: Motion = {
           { bones: HEAD, turn: [-5, 3, 8], side: 'own', from: 0.24, to: 0.98, hold: 0.6 },
           { bones: JAW, turn: [7, 0, 0], side: 'own', from: 0.34, to: 0.96, hold: 0.7 },
         ]),
-        ...part(0.38, 0.5, [ // he coughs into his fist, and the cane holds him up
-          ...hand(TO_HIS_MOUTH, 0, 1, 0.55),
+        ...part(0.38, 0.5, [ // he coughs, a hand on his breast, and the cane holds him up
+          ...hand(TO_HIS_BREAST, 0, 1, 0.55),
           { bones: TRUNK, turn: [4, 0, 0], side: 'own', hold: 0.5 },
           { bones: TRUNK, turn: [2.2, 0, 0], side: 'own', beats: 4, from: 0.16, to: 0.86 },
           { bones: HEAD, turn: [3.6, 0, 0], side: 'own', beats: 4, from: 0.18, to: 0.88 },
@@ -564,7 +563,7 @@ export const MOTION: Motion = {
           { bones: HANDL, turn: [0, 0, 11], side: 'own', beats: 4, from: 0.14, to: 0.44 },
           { bones: JAW, turn: [6, 0, 0], side: 'own', beats: 5, from: 0.12, to: 0.46 },
           { bones: TRUNK, turn: [1, 6, 0], side: 'own', to: 0.96, hold: 0.6 },
-          { bones: HEAD, turn: [2, 6, 3], side: 'own', from: 0.03, to: 0.52, hold: 0.5 },
+          { bones: HEAD, turn: [7, 9, 0], side: 'own', from: 0.03, to: 0.52, hold: 0.5 },
           ...hand(TO_HIS_EAR, 0.46, 1, 0.5),
           { bones: HEAD, turn: [1, 2, -8], side: 'own', from: 0.48, to: 0.98, hold: 0.55 },
           { bones: HEAD, turn: [5, 0, 0], side: 'own', beats: 2, from: 0.76, to: 0.96 },
@@ -588,10 +587,10 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [0, 4, 0], side: 'own', beats: 1, from: 0.14, to: 0.92 },
           { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.18, to: 0.94 },
         ]),
-        ...part(0.62, 0.9, [ // he holds his hand out before him: it does not shake
-          ...hand(BEFORE_HIS_EYES, 0, 1, 0.6),
-          { bones: HEAD, turn: [6, 5, -4], side: 'own', from: 0.06, to: 0.9, hold: 0.6 },
-          { bones: TRUNK, turn: [0, 4, 0], side: 'own', to: 0.95, hold: 0.5 },
+        ...part(0.56, 0.84, [ // and over his shoulder for his crew: they are there, and he nods to them
+          { bones: TRUNK, turn: [-1, 9, 0], side: 'own', hold: 0.5 },
+          { bones: HEAD, turn: [0, 20, 3], side: 'own', from: 0.05, to: 0.95, hold: 0.55 },
+          { bones: HEAD, turn: [5, 0, 0], side: 'own', beats: 2, from: 0.36, to: 0.7 },
         ]),
       ],
     },

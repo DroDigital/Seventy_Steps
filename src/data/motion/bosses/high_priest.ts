@@ -38,6 +38,12 @@ const breathes = (deg: number, more: More = {}): MotionStroke => ({ bones: FALL,
 /** And what is behind it goes about there. */
 const stirs = (beats: number, more: More = {}): MotionStroke => ({ bones: STIRS, turn: [8, 12, 0], size: [2, 2, 2], side: 'own', beats, ...more });
 
+/** Both its arms together, and the flute that is in both paws with them: neither is ever taken from it alone. */
+const bothArms = (arm: number, fore: number, more: More = {}): readonly MotionStroke[] => [
+  { bones: /^arm[LR]$/, turn: [arm, 0, 0], side: 'own', ...more },
+  { bones: /^fore[LR]$/, turn: [fore, 0, 0], side: 'own', ...more },
+];
+
 /** The heap of it inclined: ahead, round, aside. (Not far, nor the head on it: bowed deeper the mask is drawn up off its shoulders like a shell.) */
 const inclined = (turn: MotionStroke['turn'], more: More = {}): MotionStroke => ({ bones: HEAP, turn, side: 'own', late: 0.05, ...more });
 
@@ -74,6 +80,13 @@ export const MOTION: Motion = {
   casts: {
     much: 0.5, step: 0,
     poses: { stare: null }, // (the piping stops, and nothing of him moves but what is under the mask)
+    blows: { priest_monastery: [ // he pipes up at the dome with his head laid back, so that the mask lies over the flute and not behind it
+      { at: 0.6, nod: -14 },
+      { at: 0.9, nod: -40 },
+      { at: 2, nod: -40 },
+      { at: 2.3, nod: -34 },
+      { at: 2.6, nod: -6 },
+    ] },
   },
   adds: {
     // He fills himself for the note, and it goes out of him into the mask as well.
@@ -117,9 +130,9 @@ export const MOTION: Motion = {
         { bones: /^sw[LF]$/, turn: [0, 0, 0], size: [0.9, 0.9, 0.9], side: 'own', beats: 5 },
         { bones: /^sw[RB]$/, turn: [0, 0, 0], size: [0.9, 0.9, 0.9], side: 'own', beats: 5, from: 0.08 },
         ...puffs(6, { beats: 5 }),
-        { bones: HEAD, turn: [0, 4, 6], side: 'own', beats: 1 },
-        inclined([0, 3, 3], { beats: 1, from: 0.06 }),
-        { bones: /^arm[LR]$/, turn: [0, 0, 5], side: 'pair', beats: 2 },
+        { bones: HEAD, turn: [-8, 0, 0], side: 'own', to: 0.9, hold: 0.7 }, // (laid back to it, or the mask goes down behind the flute)
+        inclined([0, 0, 2.5], { beats: 2, from: 0.06 }),
+        ...bothArms(2, 2, { beats: 2 }),
       ] },
       { from: 76, to: 104, does: [inclined([5, 0, 0], { hold: 0.35 }), breathes(10, { from: 0.1 })] },
     ],
@@ -184,28 +197,25 @@ export const MOTION: Motion = {
         { bones: /^cape[FS][LR]$/, turn: [0, 0, 30], side: 'pair', to: 0.8, hold: 0.45 },
         { bones: /^capeB[LR12]$/, turn: [-16, 0, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.4 },
         { bones: CHEST, turn: [4, 0, -10], to: 0.95, hold: 0.5 },
-        { bones: /^arm[LR]$/, turn: [4, 0, 22], from: 0.02, to: 0.85, hold: 0.45 },
+        { bones: /^slv[LR]$/, turn: [0, 0, 24], from: 0.02, to: 0.85, hold: 0.45 },
         { bones: /^neck$/, turn: [16, 0, 0], from: 0.03, to: 0.95, hold: 0.5 },
         { bones: /^head$/, turn: [-14, 0, 10], from: 0.05, to: 1, hold: 0.5 },
       ] },
-      { at: /^sleeve[LR]$|^bare$/, over: 1.15, does: [ // the paw is snatched from the flute and drawn up into its sleeve: that is not to be seen
-        { bones: /^arm[LR]$/, turn: [26, 0, 20], from: 0.06, to: 0.9, hold: 0.5 },
-        { bones: /^fore[LR]$/, turn: [-26, 14, 0], from: 0.08, to: 0.93, hold: 0.5 },
-        { bones: /^paw[LR]$/, turn: [-16, 0, 0], beats: 2, from: 0.14, to: 0.85 },
-        { bones: HEAP, turn: [-1, 5, 5], from: 0.02, to: 0.95, hold: 0.5, late: 0.03 },
-        { bones: HEAD, turn: [0, -3, 7], from: 0.08, to: 1, hold: 0.45, late: 0.04 },
+      { at: /^sleeve[LR]$|^bare$/, over: 1.15, does: [ // that side of it is wrenched round behind it, flute and all, and the sleeve drawn in under the cape: what is in there is not to be seen
+        { bones: /^(hips|spine|chest)$/, turn: [-1, 8, 2], from: 0.02, to: 0.95, hold: 0.5, late: 0.03 },
+        { bones: HEAD, turn: [0, -7, 5], from: 0.08, to: 1, hold: 0.45, late: 0.04 },
+        { bones: /^cape[FS][LR]$/, turn: [0, 0, -14], from: 0.05, to: 0.9, hold: 0.45 },
+        ...bothArms(14, -20, { from: 0.06, to: 0.92, hold: 0.5 }),
       ] },
-      { at: /^mask$/, over: 1.4, does: [ // that must stay where it is: it goes down and away from you with it, and holds the silk to its breast with a sleeve
+      { at: /^mask$/, over: 1.4, does: [ // that must stay where it is: it goes down and away from you with it, and holds the silk to its breast with both sleeves
         { bones: HEAD, turn: [-8, 0, 0], along: true, to: 0.24, hold: 0.2 },
         { bones: HEAD, turn: [-1, -4, -5], from: 0.12, to: 1, hold: 0.55, late: 0.03 },
         { bones: HEAP, turn: [5, -4, 0], from: 0.08, to: 0.97, hold: 0.55, late: 0.03 },
-        { bones: /^arm[LR]$/, turn: [-28, -10, 0], from: 0.1, to: 0.9, hold: 0.5 },
-        { bones: /^fore[LR]$/, turn: [-36, -20, 0], from: 0.13, to: 0.94, hold: 0.5 },
+        ...bothArms(-10, -22, { from: 0.1, to: 0.92, hold: 0.5 }),
         stirs(4, { from: 0.05, to: 0.8 }),
       ] },
       { at: /^flute$/, over: 1.3, does: [ // that is hugged to it, and all the heap sits down over it; the mask looks out at you over it
-        { bones: /^arm[LR]$/, turn: [16, 0, -6], side: 'pair', from: 0.02, to: 0.9, hold: 0.55 },
-        { bones: /^fore[LR]$/, turn: [-34, -10, 0], side: 'pair', from: 0.04, to: 0.93, hold: 0.55 },
+        ...bothArms(18, -32, { from: 0.03, to: 0.92, hold: 0.55 }),
         { bones: /^(hips|spine|chest)$/, turn: [7, 0, 0], from: 0.04, to: 0.96, hold: 0.55, late: 0.03 },
         { bones: HEAD, turn: [-6, 0, 0], from: 0.08, to: 1, hold: 0.5, late: 0.04 },
       ] },
@@ -222,12 +232,11 @@ export const MOTION: Motion = {
     ] },
     // It is breathed into from beneath; and there is more there than a breath.
     { every: [4, 8], over: 2, does: [breathes(11, { to: 0.6 }), breathes(-4, { from: 0.55, to: 1 }), stirs(3, { from: 0.1, to: 0.9 })] },
-    // One paw is taken off the flute and laid to it again, lower down: through the silk it feels for the holes.
-    { every: [6, 11], over: 2, does: [
-      { bones: /^armL$/, turn: [-5, 0, 7], side: 'own', hold: 0.3 },
-      { bones: /^foreL$/, turn: [-13, 6, 0], side: 'own', from: 0.04, hold: 0.3 },
-      { bones: /^pawL$/, turn: [-18, 0, 0], side: 'own', beats: 1.5, from: 0.1 },
-      { bones: HEAD, turn: [5, 4, 0], side: 'own', from: 0.1, hold: 0.4 },
+    // The paws feel for the holes of the flute, through the silk.
+    { every: [5, 9], over: 1.8, does: [
+      { bones: /^tipL$/, turn: [-26, 0, 0], side: 'own', beats: 2, to: 0.8 },
+      { bones: /^tipR$/, turn: [-26, 0, 0], side: 'own', beats: 2, from: 0.2 },
+      { bones: /^hang[AB][LR]$/, turn: [5, 0, 0], side: 'own', beats: 2, late: 0.06, to: 0.9 },
     ] },
   ],
 };

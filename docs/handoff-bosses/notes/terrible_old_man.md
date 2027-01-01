@@ -12,3 +12,4 @@
 - r2: gait solved with stilled() (run clip is used going ahead). Blows/acts good. Now wounds r2_w0/w1.
 - w0a/w0b judged: 18 parts distinct; mended: skull-only view (heads too bowed), arm flung to sky at shinL/cane, habits begin later. Next w1 (@1 wounds).
 - wounds v3: all parts distinct in both phases, pixel table printed in v3_wounds.txt; chest back strengthened. Next: player view, death close, phase@1, then tests, finals.
+- FAIRNESS: bottle/cough/hand-look habits resembled the summon & pendulum wind-ups: bottle now low on the palm, cough with hand on breast, @1 hand-look replaced by a look back at his crew (hand-look stays as a wound).

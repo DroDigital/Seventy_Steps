@@ -89,7 +89,7 @@ export const MOTION: Motion = {
   lies: /^rope\d/,
   rig: { hips: 'low', trunk: ['mid', 'top'], legs: many('hoof#', 'leg_#a', 'hoof_#', run(8, 1), odd, 'leg_#c'), limbs: /^(rope\d_\d+|hang\d+[abc])$/, rides: /^mouth\d$/ },
   steps: { turn: { hips: 0.12, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
-  carriage: { hips: 2.5, chest: 3, list: 3, sway: 0.016, bob: 0.012, arms: 0, elbow: 0 },
+  carriage: { hips: 2.5, chest: 2.5, list: 2.5, sway: 0.012, bob: 0.01, arms: 0, elbow: 0 },
   lean: { start: 0.5, pace: 4, most: 8 }, // (the top leans first, and the legs are found under it)
   waves: [
     { bones: /^(low|mid|top)$/, deg: 1.3, every: 3.4, late: 0.18 },

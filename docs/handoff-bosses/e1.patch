@@ -1458,10 +1458,10 @@ index 31fe6b796..a74ed3b3c 100644
    }
  }
 diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
-index a0d10a883..b8810c149 100644
+index a0d10a883..6ff241a49 100644
 --- a/src/render/models/life/legs.ts
 +++ b/src/render/models/life/legs.ts
-@@ -7,13 +7,14 @@
+@@ -7,21 +7,22 @@
   * brushes over it. Pure numbers, no Three.js.
   */
  
@@ -1477,6 +1477,16 @@ index a0d10a883..b8810c149 100644
  import { underneath, type Rig } from './rig';
  import { keepToes, rolled, rollFor, wayOf, type Roll } from './roll';
  import { carryBone, createStand, placeOn, solveBone, solveStand, turnedBy, type Stand } from './stand';
+ import { edgeOf, feltAt, lowestOf, lowestPoint, type Tread } from './tread';
+ 
+ export interface Legs {
+-  /** Every leg of `pose` (its joints in `stand`; in `clip`, as its clip alone has them) brought to where its foot stands; `much`: how far the hips come down for that (less as it dies); `knees`: how far each knee is knocked aside, radians, `knocked` of it. */
+-  lay(pose: Pose, clip: Stand, stand: Stand, dt: number, much: number, knees: Float32Array | null, knocked: number): void;
++  /** Every leg of `pose` (its joints in `stand`; in `clip`, as its clip alone has them) brought to where its foot stands; `much`: how far the hips come down for that (less as it dies), and `room`: metres, no further than that; `knees`: how far each knee is knocked aside, radians, `knocked` of it. */
++  lay(pose: Pose, clip: Stand, stand: Stand, dt: number, much: number, room: number, knees: Float32Array | null, knocked: number): void;
+   /** Nothing is known of how it stood. */
+   forget(): void;
+ }
 @@ -59,6 +60,8 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
    const lowered = new Float32Array(legs.length); // ...how much lower it was...
    const least = new Float32Array(legs.length); // ...how near is too near...
@@ -1507,6 +1517,24 @@ index a0d10a883..b8810c149 100644
        drop = 0;
        props = 0;
        hangs.fill(0);
+@@ -241,7 +256,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+       spins.fill(0);
+       falls.fill(0);
+     },
+-    lay(pose, clip, stand, dt, much, knees, knocked) {
++    lay(pose, clip, stand, dt, much, room, knees, knocked) {
+       const { p } = stand;
+       let lacks = 0;
+       let crowds = 0;
+@@ -281,7 +296,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+       lacks *= much;
+       drop += (lacks - drop) * near((lacks > drop ? DROP.down : DROP.up) * root, dt);
+       props += (crowds * much - props) * near((crowds * much > props ? DROP.holds : DROP.frees) * root, dt);
+-      const up = props - drop;
++      const up = props - Math.min(drop, Math.max(0, room + props));
+       if (Math.abs(up) > 1e-4 && hips >= 0) {
+         carryBone(model, pose, stand, hips, 0, up, 0);
+         p[hips * 3 + 1] += up;
 @@ -330,6 +345,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
            lays(); // (its toes are already turned as they are to be)
          }
@@ -1716,7 +1744,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..7116d6f0f 100644
+index 7c60fc975..78a9d0943 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1863,16 +1891,18 @@ index 7c60fc975..7116d6f0f 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -552,7 +577,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,8 +577,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
 +      plunge?.lay(pose, stand, gone, dt, alive * (1 - strike), fresh);
        if (bound) sitsUp(bound, model, rig, stand);
-+      onLegs?.(pose, clipStand, stand, alive);
-       legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
+-      legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
++      const room = onLegs?.(pose, clipStand, stand, alive) ?? Infinity;
++      legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
+       if (creep) {
 @@ -566,11 +593,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
          strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
@@ -1908,10 +1938,10 @@ index 3ff69eb5e..ccfb8299f 100644
    for (let v = 0; v < verts; v++) {
 diff --git a/src/render/models/life/onLegs.ts b/src/render/models/life/onLegs.ts
 new file mode 100644
-index 000000000..bd5911f41
+index 000000000..c3e76637c
 --- /dev/null
 +++ b/src/render/models/life/onLegs.ts
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,138 @@
 +/**
 + * What goes on legs does not go into the ground (docs/BOSS_MOTION.md; 2027-01-01). The feet are kept over it (legs.ts), and what lies on it
 + * (lying.ts); but a trunk pressed down for a leap, or thrown over on its side by a blow, went where that took it: the rat's breast, his
@@ -1922,7 +1952,7 @@ index 000000000..bd5911f41
 + * crouches is. Pure numbers, no Three.js; nothing is allocated a frame.
 + */
 +
-+import { ON_LEGS } from '../../../data/motion/motionTuning';
++import { DROP, ON_LEGS } from '../../../data/motion/motionTuning';
 +import type { Motion } from '../../../data/motion/motionTypes';
 +import type { CreatureModel, ModelClip } from '../modelFormat';
 +import { createPose, sampleClip, type Pose } from '../modelPose';
@@ -1964,8 +1994,8 @@ index 000000000..bd5911f41
 +  return ends.length ? { bone, ends, reach: Math.max(...ends.map(({ at }) => Math.hypot(...at.map((v, c) => v - joint[c])))) } : null;
 +}
 +
-+/** Bears the body up by what of its trunk would be under the ground: `pose`, laid but for its legs (`stand`), where its clips have it as `clip` says; `amount` of it. */
-+export type OnLegs = (pose: Pose, clip: Stand, stand: Stand, amount: number) => void;
++/** Bears the body up by what of its trunk would be under the ground: `pose`, laid but for its legs (`stand`), where its clips have it as `clip` says; `amount` of it. How much lower its legs may still bring it. */
++export type OnLegs = (pose: Pose, clip: Stand, stand: Stand, amount: number) => number;
 +
 +/** What of `model` is held up over the ground: of one that goes on legs its trunk and its head, and no limb, no tail, nothing that hangs loose and nothing that is in the ground as it stands (`idle`). Null: it has none. */
 +export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idle: ModelClip | undefined): OnLegs | null {
@@ -1988,18 +2018,20 @@ index 000000000..bd5911f41
 +  const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, most, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
 +  if (!flesh.length) return null;
 +  const eases = ON_LEGS.eases * height;
++  const drops = Math.max(eases, DROP.most * Math.max(...rig.legs.map((l) => l.length))); // (from higher than this its legs bring it down to nothing)
 +  return (pose, clip, stand, amount) => {
 +    let [low, own] = [Infinity, 0];
 +    for (const f of flesh) {
-+      if (stand.p[f.bone * 3 + 1] <= f.reach + eases) low = Math.min(low, lowestOf(model, f.ends, stand, pose.scl));
++      if (stand.p[f.bone * 3 + 1] <= f.reach + drops) low = Math.min(low, lowestOf(model, f.ends, stand, pose.scl));
 +      if (clip.p[f.bone * 3 + 1] <= f.reach) own = Math.min(own, lowestOf(model, f.ends, clip, pose.scl)); // (where the ground gives way to one part of it, it does to the rest)
 +    }
 +    const short = own - low;
 +    const up = lifted(short, eases) * amount;
-+    if (!(up > 1e-5)) return;
++    if (!(up > 1e-5)) return -short;
 +    carryBone(model, pose, stand, rig.hips, 0, up, 0);
 +    stand.p[rig.hips * 3 + 1] += up;
 +    for (const b of borne) stand.p[b * 3 + 1] += up;
++    return Math.max(0, up - short);
 +  };
 +}
 +
@@ -4006,6 +4038,51 @@ index 000000000..ba141959c
 +    const hands = l.rig.hands.map((h) => h.bones.at(-1)!);
 +    const off = Math.max(...now.slice(24).flatMap((t, k) => hands.map((b) => apart(l.model, t, made[24 + k]!, b))));
 +    expect(off, 'of its height from where the clip has them').toBeLessThan(0.1); // (0.23 as they were held)
++  });
++});
+diff --git a/tests/zz.test.ts b/tests/zz.test.ts
+new file mode 100644
+index 000000000..2c72e520b
+--- /dev/null
++++ b/tests/zz.test.ts
+@@ -0,0 +1,39 @@
++import { appendFileSync } from 'node:fs';
++import { describe, it } from 'vitest';
++import { resolveCreature, toCombatant } from '../src/systems/creatures';
++import { lowestOf, type Point } from '../src/render/models/life/clear';
++import { living, type Living, type Tick } from './lifeRig';
++function trunkOf({ model, rig }: Living): readonly (Point & { b: string })[] {
++  const line = new Set([rig.hips, ...rig.trunk]);
++  for (let b = rig.head; b >= 0 && b !== rig.hips; b = model.bones[b]!.parent) line.add(b);
++  const { bones, weights, pos, verts } = model.lods[model.lods.length - 1]!;
++  return Array.from({ length: verts }, (_, v) => {
++    const on = [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? [[bones[v * 4 + k]!, weights[v * 4 + k]! / 255] as const] : []));
++    const top = [...on].sort((a, b) => b[1] - a[1])[0]![0];
++    return { at: [pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!] as [number, number, number], on, b: line.has(top) ? model.bones[top]!.name : '' };
++  }).filter((p) => p.b);
++}
++(globalThis as any).ZZF = (f: any, all: any, m: any) => appendFileSync(process.env.OUT!, JSON.stringify([f.map((x: any) => m.bones[x.bone].name), all]) + '\n');
++describe('zz', () => {
++  it.each([['cthulhu', 'cthulhu_drown_burst', 1], ['nug', 'nug_roll', 0]] as const)('%s', (id, name, after) => {
++    const [l, bare] = [living(id), living(id, false)];
++    const skin = trunkOf(l);
++    const even = new Float32Array(l.model.bones.length * 3).fill(1);
++    const low = ({ p, q }: Tick): string => { let [m, w] = [Infinity, '']; for (const s of skin) { const y = lowestOf(l.model, [s], { p, q }, even); if (y < m) [m, w] = [y, s.b]; } return `${(100 * m / l.model.height).toFixed(2)} ${w}`; };
++    const { moves } = toCombatant(resolveCreature(id)!);
++    const { frames, hit } = moves[name]!;
++    const go = (b: Living) => { const t = b.play(frames, (f) => ({ kind: 'attack', move: name, frame: f, frames, window: hit!.window })); const u = b.play(40); return after ? [...t.slice(-6), ...u] : t.slice(10, 60); };
++    const [a, c] = [go(l), go(bare)];
++    if (!after) {
++      const t = a[17]!;
++      for (const lod of l.model.lods) {
++        const lows = Array.from({ length: lod.verts }, (_, v) => {
++          const on = [0, 1, 2, 3].flatMap((k) => (lod.weights[v * 4 + k] ? [[lod.bones[v * 4 + k]!, lod.weights[v * 4 + k]! / 255] as const] : []));
++          return { y: 100 * lowestOf(l.model, [{ at: [lod.pos[v * 3]!, lod.pos[v * 3 + 1]!, lod.pos[v * 3 + 2]!], on }], t, even) / l.model.height, at: [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]], on: on.map(([b, w]) => l.model.bones[b]!.name + ':' + w.toFixed(2)).join(' ') };
++        }).filter((x) => x.on.split(' ').sort((p, q) => +q.split(':')[1]! - +p.split(':')[1]!)[0]!.startsWith('hips')).sort((p, q) => p.y - q.y).slice(0, 6);
++        appendFileSync(process.env.OUT!, lows.map((x) => JSON.stringify(x)).join('\n') + '\n--\n');
++      }
++    }
++    a.forEach((t, k) => appendFileSync(process.env.OUT!, `${id} ${after ? k - 6 : k + 10} now ${low(t)} bare ${low(c[k]!)}\n`));
 +  });
 +});
 diff --git a/tools/creatures/creatures/brown_jenkin.py b/tools/creatures/creatures/brown_jenkin.py
