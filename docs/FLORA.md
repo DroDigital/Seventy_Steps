@@ -178,6 +178,32 @@ in for it. `render/planting/stamp.ts` copies a form into a square's one mesh at 
 `world/groves.ts` adds the trees and the solid stands after all else of the plan, `render/planting/climbers.ts` the vines and what hangs, `render/planting/petals.ts` the petals. The sheet is painted on a thread of its own the first time the realm is
 come to (`sheets.ts`), and nothing is drawn of it until it is.
 
+### What was sculpted
+
+Twelve plants and stones were sculpted with Tripo Studio from words alone and baked by `tools/wonders/bake.py` (`STANDS`; the words in `tools/wonders/sources.json`; credits in `public/wonders/CREDITS.md`), because a form made in code could not
+be brought to what the tale says: a grove of fungi high as a house, a log that is a garden, a stone trunk ribbed and ringed. They wear the Studio's own pictures, highlights and all. The masses of a planting are never these:
+a sculpt is what one walks up to.
+
+| Name | Realm | What it is | High (m) | Yields or solid |
+| --- | --- | --- | --- | --- |
+| `skunk_cabbage` | arkham | the skunk-cabbages of the Gardner place, far too large | 1.1 | yields |
+| `nurse_log` | vermont | a trunk long down, its back a garden | 1.25 | solid, a log |
+| `abyss_garden` | rlyeh | what grew on its stones in the deep | 1.5 | solid, a rock |
+| `sea_lilies` | rlyeh | sea-lilies that stand in air as they stood in water | 2.0 | yields |
+| `cycad_stump` | pnakotus | a cycad's stump, turned to stone | 1.5 | solid, a stump |
+| `calamite` | pnakotus | a calamite's trunk | 4.6 | solid, a tree |
+| `cave_grove` | kn_yan | the pale tree-fungi | 9.0 | solid, a pillar |
+| `fungus_rods` | yuggoth | rods beside the great fungi | 1.7 | yields |
+| `croziers` | dreamlands | ferns never unrolled | 2.1 | yields |
+| `wrack_cedar` | innsmouth | a drowned cedar hung with wrack | 2.4 | solid, a stump |
+| `rime_crag` | mountains | a crag with the wind's ice on it | 2.9 | solid, a rock |
+| `black_roots` | black_wood | a root that stood up by itself | 1.5 | solid, a log |
+
+`data/stands.ts` holds the table: what of each is solid, how it leans in a gust, how much of the realm's dust or snow lies on it, from how far it is drawn. Each has three drawings and its picture (`render/wonders/sculpts.ts`), and all of one drawing
+go in one batch (`render/planting/stands.ts`), in the world's own material: lantern, moon, shadow, wet and coat are those of the stones beside it. One that yields is a `form` of a `tall` group or a glade's `hearts`; a solid one is laid with the land's
+plan (`solids`, `world/groves.ts`), so that it has a collider, a tread and a sound. Few, and never two at one turn and size in a view. To see one on any realm's ground in a minute: `node tools/ground_studio.mjs <out.png> --views s:<id>:<metres out>
+<realm>`. To make another: words in `sources.json`, a line in `bake.py` `STANDS`, one in `data/stands.ts`, its credit; `tests/sculpts.test.ts` checks that all four agree. The author's limit on Tripo is in docs/DECISIONS.md (2027-01-01).
+
 ### The Dreamlands' planting plan
 
 What it was: a dark land of red-brown earth with October tufts in tan and yellow, each alone; hills bald past forty metres; nothing at a wall's foot or a road's edge that was not
