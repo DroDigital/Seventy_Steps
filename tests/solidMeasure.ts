@@ -173,10 +173,16 @@ export function measureSolid(key: string, quick = false): Solid {
   const acts = [null, ...actsOf(g, boss)];
   const watch: Drawn = drawnBody(g, boss, id, variant);
   const from = { ...him.pos };
-  const home = (): void => {
+  const home = (): void => { // (not each time: what hangs from a body that is set down elsewhere flies after it)
+    if (Math.hypot(him.pos.x - from.x, him.pos.z - from.z) < 25) return;
     him.pos = { ...from };
     him.prev = { ...from };
     c.shove.delete(boss);
+    for (let f = 0; f < 60; f++) {
+      hush(g, boss);
+      stepGame(g, emptyInput());
+      watch.step();
+    }
   };
   const strikes = (): boolean => { // (what strikes him goes into him: that is its blow, not its body in his way)
     const a = c.actor.get(boss)!;

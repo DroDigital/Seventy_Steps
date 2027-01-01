@@ -41,6 +41,8 @@ export const POSING = {
   sets: [0.25, 0.12] as const, // metres a second over which it goes, and under which it has stopped
   stays: 40, // frames after it stopped within which it goes on in its stride from where it was
   veers: 0.2, // how much of a change of the way it goes its stride takes up a frame
+  rounds: 0.1, // how much of a change in how fast it comes round what hangs from it takes up a frame...
+  most: 1.5, // ...and how many times as far as it was seen to trail it may trail
   man: 0.17, // seconds a body of a man's height takes from the pose it was in to a new clip's, a larger one longer as it is...
   over: [0.15, 0.5] as const, // ...within these
   before: 0.85, // and into a blow no more than this much of the time until it strikes

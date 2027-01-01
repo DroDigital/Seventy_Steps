@@ -11,7 +11,7 @@ import { unpackValues } from '../hurt/pack';
 import type { HurtClip, HurtShape } from '../hurt/shape';
 
 /** The bake's version: raised when what it writes changes. */
-export const LOOPS_BAKE = 2;
+export const LOOPS_BAKE = 3;
 
 /** The ways a body goes, by how far its way is off the way it faces. */
 export const WAYS = ['ahead', 'left', 'back', 'right'] as const;
@@ -25,8 +25,8 @@ export interface LoopData {
   beats: number; // the points a loop is read at, its own frames
   mids: readonly number[]; // the middle of each foot's line over the ground, to its left and ahead: metres, two numbers a foot
   stoop: Readonly<Record<string, readonly [down: number, up: number]>>; // seconds it takes into its stoop and out of it, by its fight's phase
-  goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size). Of `stand`: the frames it takes, by the clock
-  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, the ways it goes (`ahead`...), and its moves by their names, these in the move's own frames; from a later phase on, `@1`
+  goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size). Of `stand`: the frames it takes, by the clock. Of `roundL` and `roundR`: radians a second
+  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, the ways it goes (`ahead`...), and its moves by their names, these in the move's own frames; `roundL` and `roundR`, how far its ends are from where they stand as it comes round to its left and to its right; from a later phase on, `@1`
   size: number;
   data: string;
 }

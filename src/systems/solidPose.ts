@@ -55,6 +55,7 @@ interface Kept extends SolidParts {
   going: boolean;
   way: number; // radians off its front that it goes, to its left
   cycle: number; // where in its stride it is
+  round: number; // radians a second that it comes round to its left: what hangs from it takes it up so, and trails
   rests: number; // the frame it was last seen to go in
   x0: number; // where it stood as the step before this one began
   z0: number;
@@ -87,7 +88,7 @@ function create(body: Body): Kept {
   if (s) for (let i = 0; i < n; i++) kind[i] = isLimb(s.parts[s.part[i]], s.radius[i] * tall) ? LIMB | (s.radius[i] * tall <= SOLID.thin ? THIN : 0) : TRUNK;
   return {
     caps: new Float32Array(n * 7), n, kind, x: 0, y: 0, z: 0, yaw: 0, reach: 0, asset: body.hurt, shape: s, loops: loopsOf(body.hurt), pose: new Float32Array(n * 7), plays: '', off: new Float32Array(n * 6),
-    takes: 0, left: 0, going: false, way: 0, cycle: 0, rests: -9, x0: 0, z0: 0, yaw0: 0, step: -9, move: null, frame: 0, tall,
+    takes: 0, left: 0, going: false, way: 0, cycle: 0, round: 0, rests: -9, x0: 0, z0: 0, yaw0: 0, step: -9, move: null, frame: 0, tall,
   };
 }
 
@@ -146,6 +147,7 @@ function goOn(k: Kept, now: number, tr: { prev: { x: number; z: number }; prevYa
   const went = Math.hypot(gx, gz);
   const set = k.step < 0 || went > 3;
   [k.x0, k.z0, k.yaw0] = [tr.prev.x, tr.prev.z, tr.prevYaw];
+  k.round += ((set ? 0 : turned * SIM.hz) - k.round) * POSING.rounds;
   const was = k.going;
   k.going = !set && went * SIM.hz > POSING.sets[was ? 1 : 0];
   if (!k.going || !k.loops) return;
@@ -206,6 +208,7 @@ function pose(g: Game, e: Entity, k: Kept, s: HurtShape, a: Actor | undefined, f
       capsulesAt(loops.shape, stand, ((clock / stand.per) % 1) * loops.beats, spare);
     }
   } else capsulesAt(s, clip, frame, spare);
+  if (k.loops && Math.abs(k.round) > 0.05 && !stoops) trail(k, k.loops, stageOf(k.loops, stage));
   if (acting) overlay(s, act!, acted, swap !== undefined && acted >= swap, acted / SIM.hz, k.n);
 
   if (k.plays !== plays || (blow && a!.frame < k.frame)) { // (or the same blow again)
@@ -226,6 +229,15 @@ function pose(g: Game, e: Entity, k: Kept, s: HurtShape, a: Actor | undefined, f
   k.pose.set(spare.subarray(0, k.n * 7));
   k.move = a?.move ?? null;
   k.frame = a?.frame ?? 0;
+}
+
+/** What a body that comes round leaves behind it, its tail, its hem, its loose ends, as far as it comes round so fast: laid over the pose in `spare`. */
+function trail(k: Kept, loops: Loops, at: string): void {
+  const by = loops.loops.get((k.round > 0 ? 'roundL' : 'roundR') + at);
+  if (!by) return;
+  capsulesAt(loops.shape, by, 0, other);
+  const w = Math.min(POSING.most, Math.abs(k.round) / by.per);
+  for (let i = 0; i < k.n; i++) for (let j = 0; j < 6; j++) spare[i * 7 + j] += other[i * 7 + j] * w;
 }
 
 /** Lays what an act does, from the pose it goes from (once it has given the body its new shape: to the one it goes to), over the pose in `spare`. */

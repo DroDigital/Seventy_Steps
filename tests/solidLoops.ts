@@ -38,7 +38,7 @@ const REACTS = new Set(['stagger', 'guardBreak', 'parried', 'burst']);
 const Q = 0.005; // metres a step, for the same
 
 /** A horror in one of its forms, and how it goes about its fight. */
-export interface Goer { asset: string; height: number; speed: number; ways: Partial<Record<Way, number>>; phases: number; moves: MoveSet; used: readonly (readonly string[])[] }
+export interface Goer { asset: string; height: number; speed: number; ways: Partial<Record<Way, number>>; phases: number; turns: number; moves: MoveSet; used: readonly (readonly string[])[] }
 
 /** These moves, and all they run on into. */
 function led(moves: MoveSet, from: readonly string[]): string[] {
@@ -60,7 +60,7 @@ export function goers(): Goer[] {
         if (!asset || out.has(asset) || !hurtShape(asset)) continue;
         const { g, boss } = bossGame(d.id, form, 40);
         const br = g.ecs.c.brain.get(boss)!;
-        const { range, strafe, mobile } = br.def.params;
+        const { range, strafe, mobile, turnRate } = br.def.params;
         const v = br.speed;
         const ways: Goer['ways'] = {};
         if (mobile && !g.ecs.c.body.get(boss)!.placed) {
@@ -70,7 +70,7 @@ export function goers(): Goer[] {
         }
         const moves = g.ecs.c.actor.get(boss)!.moves;
         const used = Array.from({ length: phases }, (_, p) => led(moves, phaseAttacks(def, p).map((a) => a.id)));
-        out.set(asset, { asset, height: g.ecs.c.body.get(boss)!.height, speed: v, ways, phases, moves, used });
+        out.set(asset, { asset, height: g.ecs.c.body.get(boss)!.height, speed: v, ways, phases, turns: g.ecs.c.body.get(boss)!.post === undefined ? Math.min(2, turnRate) : 0, moves, used });
       }
     }
   }
@@ -84,7 +84,7 @@ const HEADING: Record<Way, readonly [left: number, ahead: number]> = { ahead: [0
 interface Seen { poses: Float32Array[]; per: number; first: number }
 
 /** A body as the picture has it, and what reads its parts off it: its ends in its own frame, once it has gone `left` and `ahead` more. */
-function body(asset: string, size: number): { player: ModelPlayer; at(time: number, left: number, ahead: number, pose: Pose): Float32Array } {
+function body(asset: string, size: number): { player: ModelPlayer; at(time: number, left: number, ahead: number, pose: Pose, yaw?: number): Float32Array } {
   const model = loadedOf(asset);
   const chains = livingChains(model, SEED);
   const n = model.bones.length;
@@ -93,16 +93,45 @@ function body(asset: string, size: number): { player: ModelPlayer; at(time: numb
   let [x, z] = [0, 0];
   return {
     player: livingPlayer(model, size, SEED),
-    at(time, left, ahead, pose) {
+    at(time, left, ahead, pose, yaw = 0) {
       x += left;
       z += ahead;
-      boneMatrices(model, pose, { x, y: 0, z, yaw: 0, scale: 1 }, scratch, mats, 0, chains, TICK, time);
+      boneMatrices(model, pose, { x, y: 0, z, yaw, scale: 1 }, scratch, mats, 0, chains, TICK, time);
+      const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
       const caps = capsulesDrawn(model, pose, mats, 1);
       const own = new Float32Array(ends);
-      for (let i = 0; i < ends / 6; i++) for (let k = 0; k < 6; k++) own[i * 6 + k] = caps[i * 7 + k] - (k % 3 === 0 ? x : k % 3 === 2 ? z : 0);
+      for (let i = 0; i < ends / 6; i++) {
+        for (const k of [0, 3]) {
+          const [dx, dz] = [caps[i * 7 + k] - x, caps[i * 7 + k + 2] - z];
+          own[i * 6 + k] = dx * cos - dz * sin;
+          own[i * 6 + k + 1] = caps[i * 7 + k + 1];
+          own[i * 6 + k + 2] = dx * sin + dz * cos;
+        }
+      }
       return own;
     },
   };
+}
+
+/** How far each end of it is from where it is as it stands, as it comes round where it stands at `rate` radians a second to its left: its tail, its hem, its loose ends left behind. */
+function spun(asset: string, size: number, stage: number, rate: number): Float32Array {
+  const model = loadedOf(asset);
+  const { player, at } = body(asset, size);
+  const quarry = { left: 0, up: 1.45 * (model.height / size), ahead: model.radius + 3 };
+  let [time, yaw] = [1, 0];
+  const mean = (frames: number, turned: number): Float32Array => {
+    const sum = new Float32Array(model.parts.reduce((s, p) => s + p.capsules.length, 0) * 6);
+    for (let f = 0; f < frames + 90; f++) {
+      time += TICK;
+      yaw += turned;
+      const row = at(time, 0, 0, player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, moved: { left: 0, ahead: 0 }, quarry, turned, seed: SEED, voice: 0, stage }), yaw);
+      if (f >= 90) for (let i = 0; i < row.length; i++) sum[i] += row[i] / frames; // (once it has come into it)
+    }
+    return sum;
+  };
+  const long = idleOf(model, stage);
+  const stands = mean(long, 0);
+  return mean(long, rate * TICK).map((v, i) => v - stands[i]);
 }
 
 /** The body in its fight's phase `stage`, going `way` at `speed` (its own size), or standing: its ends in its own frame, by beat; metres to a turn of its loop, and where in it it set off. */
@@ -157,13 +186,13 @@ function watched(asset: string, size: number, stage: number, way: Way | null, sp
 }
 
 /** The body in its fight's phase `stage` through its move `name`, from standing and alone: its ends in its own frame, every `EVERY` frames. */
-function struck(asset: string, size: number, stage: number, name: string, move: MoveDef): Float32Array[] {
+export function struck(asset: string, size: number, stage: number, name: string, move: MoveDef, from = 1): Float32Array[] {
   const model = loadedOf(asset);
   const { player, at } = body(asset, size);
   const k = model.height / size;
   const quarry = { left: 0, up: 1.45 * k, ahead: model.radius + 1.5 };
   const reacts = REACTS.has(name);
-  let time = 1;
+  let time = from;
   const tick = (input: Partial<PlayInput>, ahead: number): Float32Array => {
     time += TICK;
     quarry.ahead = Math.max(model.radius * 0.5, quarry.ahead - ahead);
@@ -208,7 +237,7 @@ function keysOf(poses: readonly Float32Array[], c: number, q: number, tol: numbe
   return [times.length, ...times, ...values.flat()];
 }
 
-export function bakeLoops({ asset, height, ways, phases, moves, used }: Goer): LoopData {
+export function bakeLoops({ asset, height, ways, phases, turns, moves, used }: Goer): LoopData {
   const model = loadedOf(asset);
   const much = Math.max(1, model.height / 2);
   const [q, tol] = [Q * much, TOL * much];
@@ -239,6 +268,7 @@ export function bakeLoops({ asset, height, ways, phases, moves, used }: Goer): L
     };
     put('stand', watched(asset, height, stage, null, 0), 0);
     for (const way of WAYS) if (ways[way]) put(way, watched(asset, height, stage, way, ways[way]!), ways[way]!);
+    if (turns) for (const way of [1, -1]) put(way > 0 ? 'roundL' : 'roundR', { poses: [spun(asset, height, stage, turns * way)], per: turns, first: 0 }, 0);
     const down = staged((n) => model.clips.get(n), 'stoop', stage);
     if (down) stoop[stage] = stoopSeconds(down).map((s) => Math.round(s * 100) / 100) as [number, number];
   }
