@@ -99,7 +99,7 @@ function mum(p: Pen, r: Rng, c: Point, size: number, body: RGB, heart: RGB, k = 
 const SIZES = {
   turf: [256, 128], turftop: [256, 256], seedA: [256, 256], seedB: [256, 256], leafbed: [256, 256], elmleaf: [128, 128], oakleaf: [128, 128], ivymat: [256, 256], ivyleaf: [128, 128],
   box: [256, 256], boxspray: [128, 128], whip: [64, 256], boxside: [256, 256], yew: [256, 256], yewspray: [128, 256], yewside: [256, 512], beech: [256, 256], beechspray: [128, 128], beechside: [256, 256],
-  asterwhite: [256, 256], asterblue: [256, 256], daisywhite: [128, 128], daisyblue: [128, 128], mums: [256, 256], mumbronze: [128, 128], mumcream: [128, 128],
+  asterwhite: [256, 256], asterblue: [256, 256], daisywhite: [128, 128], daisyblue: [128, 128], tansy: [256, 256], buttons: [128, 128], mums: [256, 256], mumbronze: [128, 128], mumcream: [128, 128],
   hipcane: [128, 512], hips: [128, 128], snow: [256, 256], honesty: [256, 512], penny: [128, 128], funkia: [128, 256], funkiaside: [256, 128], caps: [256, 128], ivy: [256, 512], creeper: [256, 512], stem: [32, 256], bark: [64, 256],
 } as const;
 const SHEET = layOut(SIZES);
@@ -165,6 +165,8 @@ function shellSide(p: Pen, r: Rng, line: Outline, many: number, long: number, wi
 
 /** The outlines shears gave them. */
 const PILLOW: Outline = (t) => [0.5 * Math.sin(Math.min(1, 1.18 - t * 1.18 + 0.0) * (Math.PI / 2)) ** 0.5 * (t < 0.1 ? 0.86 + 1.4 * t : 1), 0.84 * Math.sin(t * (Math.PI / 2)) ** 0.62];
+/** A hedge's: upright sides and a flat top, as broad as it is high, so that each runs into the next. */
+const HEDGE: Outline = (t) => (t < 0.55 ? [0.56 * (t < 0.06 ? 0.88 : 1) * (1 + 0.05 * Math.sin(t * 9)), 0.8 * (t / 0.55)] : [0.58 * (1 - ((t - 0.55) / 0.45) ** 1.5), 0.8 + 0.09 * Math.sin(((t - 0.55) / 0.45) * 1.57)]);
 /** A beehive. */
 const HIVE: Outline = (t) => [0.31 * (1 - t ** 2.6) ** 0.62 * (t < 0.1 ? 0.84 + 1.6 * t : 1), 0.9 * t ** 0.86];
 const CONE: Outline = (t) => [0.27 * (1 - t) ** 0.72 * (t < 0.07 ? 0.8 + 3 * t : 1), 0.93 * t];
@@ -301,6 +303,42 @@ function paint(b: Brush): void {
     for (const h of heads) daisy(p, r, h, between(r, 9, 14), body, edge, between(r, 0.8, 1.05));
     daisy(b.pen(one), r, [64, 64], 60, body, edge);
   }
+  { // tansy, out of some physic garden long ago: leaves like a fern's, and flat heads of buttons, half of them gone brown
+    const button = (p: Pen, at: Point, size: number, k: number): void => {
+      const own = r();
+      const c = own < 0.66 ? mixed(hex('#d6a94a'), hex('#e9c876'), r() * 0.7) : own < 0.86 ? OLDGOLD : mixed(OLDGOLD, DUN, 0.7);
+      p.disc([at[0] + 0.8, at[1] - size * 0.5], size * 1.06, () => [0.1, 0.08, 0.05], 0.72);
+      p.disc(at, size, (out, turn) => lit(mixed(c, RUSSET, 0.5 * Math.max(0, out - 0.62)), k * (1.06 - 0.2 * Math.max(0, -Math.cos(turn)) * out - (out < 0.3 ? 0.12 : 0))), 0.72);
+    };
+    const p = b.pen('tansy');
+    for (let k = 0; k < 9; k++) {
+      const top: Point = [128 + (k - 4) * 24 + (r() - 0.5) * 16, between(r, 168, 222) - 2.4 * Math.abs(k - 4) ** 1.5];
+      const line = bow([128 + (k - 4) * 8, -2], top, (4 - k) * 0.018, 10);
+      p.stroke(line, tapered(2.1, 1.1), () => lit(mixed(STEM, TWIG, 0.4), 0.85));
+      for (let i = 0; i < 9; i++) {
+        const { at, way } = along(line, 0.06 + 0.7 * (i / 9));
+        const s_ = i % 2 ? 1 : -1;
+        const long = between(r, 26, 44) * (1 - 0.3 * (i / 9));
+        const leaf = bow(at, [at[0] + Math.sin(way + s_ * 1.15) * long, at[1] + Math.cos(way + s_ * 1.15) * long - 5], s_ * -0.18, 7);
+        const tone = sage(between(r, 0.66, 1), 0.1, 0.8);
+        p.stroke(leaf, () => 0.9, tone);
+        for (let q = 1; q < 8; q++) for (const side of [-1, 1]) {
+          const at_ = along(leaf, q / 8);
+          p.petal(at_.at, at_.way + side * 1.05, 11 * (1 - 0.5 * (q / 8)), 1.9, r() < 0.12 ? gold(0.8) : tone);
+        }
+      }
+      for (let i = 0; i < 13; i++) { // (all of a head at one height, as on a table)
+        const end: Point = [Math.min(246, Math.max(10, top[0] + ((i / 12) * 2 - 1) * 21 + (r() - 0.5) * 5)), Math.min(246, top[1] + between(r, 1, 11) + 6 * (1 - Math.abs((i / 12) * 2 - 1)))];
+        p.stroke(bow(along(line, 0.86).at, end, 0.1, 4), () => 0.7, () => lit(STEM, 0.8));
+        button(p, end, between(r, 4, 5.8), between(r, 0.84, 1.06));
+      }
+    }
+    const q = b.pen('buttons');
+    for (let i = 0; i < 26; i++) {
+      const [out, turn] = [54 * Math.sqrt((i + 0.3) / 26), i * 2.4];
+      button(q, [64 + Math.sin(turn) * out, 64 + Math.cos(turn) * out * 0.86], between(r, 8, 11), between(r, 0.86, 1.08));
+    }
+  }
   { // chrysanthemums: a cushion of them
     const p = b.pen('mums');
     for (let k = 0; k < 150; k++) {
@@ -368,18 +406,18 @@ function paint(b: Brush): void {
       const long = between(r, 160, 236);
       const line = bow([128 + a * 8, 0], [128 + Math.sin(a) * long * 0.52, Math.cos(a * 0.66) * long], a * -0.2, 12);
       p.stroke(line, tapered(1.8, 0.7), () => lit(TWIG, 0.95));
-      for (let i = 1; i < 12; i++) for (const s of [-1, 1]) {
-        const { at, way } = along(line, i / 12);
-        if (r() < 0.24) continue;
-        laid(p, at, way + s * between(r, 0.7, 1.3), between(r, 15, 24), 6.6, (r() < 0.24 ? gold : sage)(between(r, 0.66, 1), 0.1, 0.78), 0, 0.5, 0.5);
+      for (let i = 1; i < 18; i++) for (const s of [-1, 1]) {
+        const { at, way } = along(line, i / 18);
+        if (r() < 0.26) continue;
+        laid(p, at, way + s * between(r, 0.7, 1.3), between(r, 10, 16), 4.6, (r() < 0.24 ? gold : sage)(between(r, 0.66, 1), 0.1, 0.78), 0, 0.5, 0.5);
       }
       for (const t of [1, between(r, 0.66, 0.86)]) {
         const { at } = along(line, t);
         for (let q = 0; q < 2 + Math.floor(r() * 3); q++) {
           const c: Point = [at[0] + (r() - 0.5) * 18, at[1] - between(r, 0, 12)];
-          const size = between(r, 4.4, 7.2);
+          const size = between(r, 2.9, 4.6);
           p.disc([c[0] + 1, c[1] - 1.6], size * 1.1, () => [0.06, 0.06, 0.055]);
-          p.disc(c, size, (out, turn) => lit(mixed(WHITE, SHADE, out * out * 0.8), 0.96 - 0.18 * Math.max(0, -Math.cos(turn)) * out));
+          p.disc(c, size, (out, turn) => lit(mixed(WHITE, SHADE, 0.2 + out * out * 0.8), 0.9 - 0.2 * Math.max(0, -Math.cos(turn)) * out));
         }
       }
     }
@@ -544,12 +582,12 @@ const clipped = (cells: { shell: string; spray: string; whip?: string; side: str
     });
   },
 });
-const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 9, 0.17);
+const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.66);
 const beech = clipped({ shell: 'beech', spray: 'beechspray', side: 'beechside' }, 0, 0.24);
 const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.15, [TIERS, CONE, HIVE], 0.55);
 
 /** Michaelmas daisies: sheaves that have leaned out of their own weight, and the nearest heads turned to one. */
-const aster = (side: string, one: string): Form => ({
+const aster = (side: string, one: string, size: readonly [number, number] = [0.05, 0.075]): Form => ({
   variants: [4, 3, 2], bows: true, casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
@@ -565,7 +603,7 @@ const aster = (side: string, one: string): Form => ({
       const yaw = k * 2.4 + r();
       const out = between(r, 0.08, 0.5);
       const at = plus(v(0, between(r, 0.72, 1) - out * 0.42, 0), bearing(yaw), out);
-      b.face(at, plus(UP, bearing(yaw), between(r, 0.3, 1.4)), between(r, 0.05, 0.075), one, { light: [0.95, 1.05], bough: [0.08, 0.08], phase: r() }, r() * 3);
+      b.face(at, plus(UP, bearing(yaw), between(r, 0.3, 1.4)), between(r, size[0], size[1]), one, { light: [0.95, 1.05], bough: [0.08, 0.08], phase: r() }, r() * 3);
     }
   },
 });
@@ -682,7 +720,7 @@ export const HUB_FORMS: Family = {
   paint,
   tones: [[0.9, 0.94, 1.0], [1.08, 1.02, 0.92]],
   forms: {
-    turf, seeding, leaves, leafheap, groundivy, box, beech, yew, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), mums, hips, snowberry, honesty, funkia, ringcaps,
+    turf, seeding, leaves, leafheap, groundivy, box, beech, yew, asterwhite: aster('asterwhite', 'daisywhite'), asterblue: aster('asterblue', 'daisyblue'), tansy: aster('tansy', 'buttons', [0.07, 0.1]), mums, hips, snowberry, honesty, funkia, ringcaps,
     ivy: climber('ivy', [0.34, 0.2], 3.4, 0.19, { u: [0.3, 0.62], v: [0.28, 0.44] }), creeper: climber('creeper', [0.42, 0.26], 2.6, 0.17, { u: [0.3, 0.66], v: [0.28, 0.46] }),
   },
 };

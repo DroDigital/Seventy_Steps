@@ -25,7 +25,18 @@ export const ARKHAM: Planting = {
   region: 'arkham',
   heart: { boss: 'colour_out_of_space', uneven: 15 },
   bands: { floor: 24, drift: 38, rise: 0.22 },
-  places: [
+  places: [ // (the verge first: what the plan has not looked at, on the very edge of a way, is the first's)
+    {
+      id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.6, 6.6] },
+      floor: [mat(0.8, 0.14, 0.34), mould(0.2)],
+      by: { of: 'road', from: 0.5, to: 6.5 },
+      runs: [
+        [open(0.3), brier(0.7, 0.6, 1.1)],
+        [open(0.26), dock(0.22, 0.75), rod(0.52, 1.05)],
+        [open(0.5), hoods(0.2, 0.42), brier(0.3, 0.5, 0.9)],
+        [open(0.24), rod(0.26, 0.8), brier(0.5)],
+      ],
+    },
     { id: 'ash', weight: 9, likes: { off: [84, 76] }, floor: [ash(1)] },
     {
       id: 'husk', weight: 7, likes: { off: [70, 80, 96, 106] }, toward: true,
@@ -65,17 +76,6 @@ export const ARKHAM: Planting = {
         [dock(0.44, 0.8), open(0.56)],
         [brier(0.5, 0.5, 0.95), rod(0.26, 0.9), open(0.24)],
         [open(0.4), rod(0.4, 0.9), open(0.2)],
-      ],
-    },
-    {
-      id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.6, 6.6] },
-      floor: [mat(0.8, 0.14, 0.34), mould(0.2)],
-      by: { of: 'road', from: 0.5, to: 6.5 },
-      runs: [
-        [open(0.3), brier(0.7, 0.6, 1.1)],
-        [open(0.26), dock(0.22, 0.75), rod(0.52, 1.05)],
-        [open(0.5), hoods(0.2, 0.42), brier(0.3, 0.5, 0.9)],
-        [open(0.24), rod(0.26, 0.8), brier(0.5)],
       ],
     },
     {
