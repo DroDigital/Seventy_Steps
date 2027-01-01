@@ -1,0 +1,84 @@
+/**
+ * Photographs a planted realm in the studio (tools/plants/studio.ts; docs/FLORA.md, "Planting a realm"): its land with all that stands and grows on it and no game about it, lit as the game lights it; or its
+ * plants alone. The first picture of a place takes the time its land takes to be made, the next ones a few seconds. In the running game: tools/plant_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the
+ * dev server (`npm run dev`).
+ *
+ *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
+ *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
+ *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 1.4] [--up 1] [--down 8] [--away 4] [--round 0] <form> ...
+ *
+ * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (4.2), `up` metres over his feet (1.9), looking `down` degrees (7). `--frames` takes a row
+ * of them, `--gap` milliseconds apart, to see it move; `--fight` has one begin where he stands so many seconds before. `--alone` lays the named forms of a realm side by side on bare ground, each of its
+ * `--levels` and as many of its variants as `--many`. `--bright` adds to the sky's light: to see form by, never how it looks.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const out = args[0];
+const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--away', '--fov', '--round'];
+const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const num = (name, fallback) => Number(flag(name, fallback));
+const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
+page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
+await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
+const began = Date.now();
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html`);
+await page.waitForFunction(() => window.plantsReady, null, { timeout: 180_000 });
+const lap = (what) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${what}`);
+lap('ready');
+const shots = [];
+if (args.includes('--alone')) {
+  const shot = await page.evaluate((s) => window.plants.row(s).catch((e) => ({ error: String(e.stack) })), {
+    region: flag('--alone'), forms: wants, tall: num('--tall', 1), levels: String(flag('--levels', '0,1,2')).split(',').map(Number), many: num('--many', 1), gap: num('--space', 1.4), phase: num('--phase', 0.3), bright: num('--bright', 0),
+    up: num('--up', 1), down: num('--down', 8), away: num('--away', 4), fov: num('--fov', 60), scale: num('--scale', 1.6), lantern: num('--lantern', 1), round: num('--round', 0),
+  });
+  if (shot.error) console.log(shot.error);
+  else {
+    console.log(shot.told);
+    shots.push({ name: '', url: shot.png });
+  }
+} else for (const want of wants) {
+  const [name, rest] = want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
+  const [where, back, up, down, fov] = rest.split(':');
+  const got = await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
+    at: where.split(',').map(Number), back: Number(back || 4.2), up: Number(up || 1.9), down: Number(down || 7), fov: Number(fov || 66), phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1),
+    bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200),
+  });
+  lap(want);
+  if (got.error) { console.log(got.error); continue; }
+  console.log(JSON.stringify(got.info));
+  got.shots.forEach((s, k) => {
+    const title = `${name || where}${got.shots.length > 1 ? `-${k}` : ''}`;
+    shots.push({ name: `${title}  ${s.mean.toFixed(3)}`, url: s.png });
+    if (args.includes('--each')) { mkdirSync(flag('--each'), { recursive: true }); writeFileSync(`${flag('--each')}/${title.replace(/[^\w.-]+/g, '_')}.png`, Buffer.from(s.png.split(',')[1], 'base64')); }
+  });
+}
+if (shots.length) {
+  const cols = Math.min(shots.length, num('--cols', 3));
+  const url = await page.evaluate(async ({ shots, cols, w }) => {
+    const h = Math.round((w * 9) / 16);
+    const sheet = Object.assign(document.createElement('canvas'), { width: cols * w, height: Math.ceil(shots.length / cols) * h });
+    const ctx = sheet.getContext('2d');
+    for (const [i, s] of shots.entries()) {
+      const img = new Image();
+      img.src = s.url;
+      await img.decode();
+      const [x, y] = [(i % cols) * w, Math.floor(i / cols) * h];
+      ctx.imageSmoothingEnabled = w < img.width;
+      ctx.drawImage(img, x, y, w, h);
+      ctx.font = '12px monospace';
+      ctx.fillStyle = '#fff';
+      ctx.fillText(s.name, x + 6, y + 14);
+    }
+    return sheet.toDataURL('image/png');
+  }, { shots, cols, w: num('--width', 640) });
+  writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
+  console.log(out, shots.length);
+}
+await browser.close();

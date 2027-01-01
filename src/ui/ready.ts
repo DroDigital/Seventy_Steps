@@ -38,7 +38,7 @@ const BEFORE = 36; // ms of work between two breaths in the dark (the water move
 const BEHIND = 8; // ...and behind the menu, where a cursor waits for an answer: so much to a frame
 
 /** About how long each file's reading takes beside the rest of the work. */
-const READING: Record<Asset, number> = { models: 2, flora: 2, people: 2, mounts: 3, fires: 1, creatures: 12, eyes: 1, lantern: 1 };
+const READING: Record<Asset, number> = { models: 2, flora: 2, people: 2, mounts: 3, fires: 1, creatures: 12, eyes: 1, lantern: 1, wonders: 1 };
 
 /** Resolves when the menu may open. What it sets up is left in `shell.stage`, for the game to take. */
 export function prepare(shell: Shell): Promise<void> {
