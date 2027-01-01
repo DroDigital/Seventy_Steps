@@ -149,8 +149,8 @@ function paint(b: Brush): void {
     if (d > 1) return null;
     const [u, w] = [x + 400, y + 400];
     const [wx, wy] = [u + 62 * (cloud(u, w, 46, 5) - 0.5) + 18 * (cloud(u, w, 15, 6) - 0.5), w + 62 * (cloud(u, w, 46, 7) - 0.5) + 18 * (cloud(u, w, 15, 8) - 0.5)];
-    const run = cloud(u, w, 90, 9) * 5; // (which way they run, here)
-    const fold = Math.abs(Math.sin((wx * Math.cos(run) + wy * Math.sin(run)) * 0.118));
+    const run = cloud(u, w, 110, 9) * 3.4; // (which way they run, here)
+    const fold = Math.abs(Math.sin(((wx - 400) * Math.cos(run) + (wy - 400) * Math.sin(run)) * 0.105));
     const crown = Math.sqrt(fold);
     return [lit(along(PINK, ROSE, BLUSH, 0.1 + 0.85 * crown * (0.75 + 0.4 * clouds(u, w, 60, 11))), (0.2 + 0.74 * crown) * (1 - 0.34 * ramp(0.72, 1, d)) * (0.88 + 0.24 * clouds(u, w, 12, 15))), 1];
   }, [128, 128], 128);
@@ -454,17 +454,17 @@ const terraces: Form = {
   make(b, level, r) {
     const lean = plus(v(0, 0, 0), bearing(r() * 6.28), 0.05 * r());
     const sides = [14, 9, 6][level]!;
-    const many = 3 + Math.floor(r() * 2.99);
+    const many = 5 + Math.floor(r() * 2.99);
     const skin = r() < 0.5 ? 'cap' : 'skin';
     turned(b, SHEET, v(0, -0.02, 0), [[0.085, 0], [0.048, 0.1], [0.036, 0.6], [0.022, 0.97]], [7, 5, 3][level]!, firm({ cell: 'stalk', axis: unit(plus(v(0, 1, 0), lean)), light: (_, t) => 0.8 + 0.3 * t, flex: 0.1 }));
     for (let k = 0; k < many; k++) {
       const t = k / (many - 1);
-      const [high, out] = [0.4 + 0.58 * t ** 0.86, between(r, 0.28, 0.33) * (1 - 0.62 * t) * (k === 0 ? 0.94 : 1)];
-      const at = plus(v(0, high - 0.05 * (1 - t) - 0.02, 0), lean, high);
-      const axis = unit(plus(plus(v(0, 1, 0), lean), bearing(r() * 6), 0.07));
+      const [high, out] = [0.2 + 0.78 * t ** 0.84, between(r, 0.24, 0.34) * (1 - 0.68 * t) * (k === 0 ? 0.78 : 1)];
+      const at = plus(plus(v(0, high - 0.05 * (1 - t) - 0.02, 0), lean, high), bearing(r() * 6), out * 0.16);
+      const axis = unit(plus(plus(v(0, 1, 0), lean), bearing(r() * 6), 0.13 * r()));
       const phase = r() * 9;
-      const wave = (a: number): number => 1 + 0.045 * Math.sin(a * TURN * 3 + phase) + 0.025 * Math.sin(a * TURN * 8 + phase);
-      const rings: readonly Ring[] = level === 2 ? [[out, 0.012], [0.02, out * 0.3]] : [[out, 0.014], [out * 0.84, out * 0.045], [out * 0.45, out * 0.15], [0.02, out * 0.34]];
+      const wave = (a: number): number => 1 + 0.085 * Math.sin(a * TURN * 2 + phase) + 0.045 * Math.sin(a * TURN * 5 + phase * 3);
+      const rings: readonly Ring[] = level === 2 ? [[out, -0.006], [0.02, out * 0.36]] : [[out * 0.95, out * -0.06], [out, out * 0.03], [out * 0.78, out * 0.13], [out * 0.42, out * 0.25], [0.02, out * 0.4]];
       turned(b, SHEET, at, rings, sides, firm({ cell: skin, disc: true, axis, wave, light: (_, q) => 1.02 - 0.16 * q, flex: 0.1 }));
       turned(b, SHEET, at, [[0.02, out * 0.1], [out * 0.99, 0.006]], sides, firm({ cell: 'gills', disc: true, axis, wave, light: (_, q) => 0.5 + 0.34 * q, up: 0, flex: 0.1 }));
     }

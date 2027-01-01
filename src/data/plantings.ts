@@ -135,7 +135,7 @@ export interface Solid {
 export interface Climbs {
   /** Up a pillar, a ruin, a garden wall, a house's side, a trunk. */
   readonly up: readonly {
-    readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock';
+    readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock' | 'monolith' | 'obelisk';
     readonly form: string;
     readonly share: number;
     readonly tall: readonly [number, number];

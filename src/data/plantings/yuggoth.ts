@@ -60,18 +60,18 @@ export const YUGGOTH: Planting = {
   ],
   glades: {
     every: 42, share: 0.9, tries: 7, radius: [6.5, 10.5], slope: 0.13, deep: 1.6,
-    floor: [g('pitch', 1, [0.02, 0.035], 0.6)],
+    floor: [g('pitch', 1, [0.035, 0.045])],
     ways: 3,
-    rings: [
-      { wide: 0.16, floor: [g('folds', 1, [0.16, 0.3])] },
-      { wide: 0.2, floor: [g('crust', 1, [0.06, 0.1])], stand: [g('parasols', 1, [0.9, 1.35]), g('fans', 1, [0.8, 1.2])] },
-      { wide: 0.07, floor: [g('pitch', 1, [0.02, 0.035], 0.6)] },
-      { wide: 0.23, floor: [g('pins', 1, [0.16, 0.3])], stand: [g('coral', 1, [0.45, 0.8]), g('rods', 1, [0.5, 0.85])] },
-      { wide: 0.07, floor: [g('pitch', 1, [0.02, 0.035], 0.6)] },
-      { wide: 0.2, floor: [g('crust', 1, [0.05, 0.1])], stand: [g('urns', 1, [0.3, 0.5])] },
-      { wide: 0.07, floor: [g('pitch', 1, [0.02, 0.035], 0.6)] },
+    rings: [ // the one growth in the midst; then a belt of coral and a belt of goblets, a runnel round each and a string of beads along it
+      { wide: 0.2, floor: [g('folds', 1, [0.16, 0.3])] },
+      { wide: 0.12, floor: [g('pitch', 1, [0.035, 0.045])] },
+      { wide: 0.05, floor: [g('puffs', 1, [0.13, 0.17])] },
+      { wide: 0.21, floor: [g('crust', 1, [0.06, 0.1])], stand: [g('coral', 1, [0.6, 0.95]), g('fans', 1, [0.65, 1])] },
+      { wide: 0.12, floor: [g('pitch', 1, [0.035, 0.045])] },
+      { wide: 0.05, floor: [g('puffs', 1, [0.13, 0.17])] },
+      { wide: 0.25, floor: [g('pins', 1, [0.14, 0.24])], stand: [g('urns', 1, [0.34, 0.55])] },
     ],
-    rim: [g('fans', 1, [0.3, 0.55]), g('coral', 1, [0.3, 0.5])],
+    rim: [g('rods', 1, [0.35, 0.6], 0.85)],
     hearts: [
       { form: 'terraces', share: 3, tall: [3, 4.8], many: [3, 4], spread: 0.9 },
       { form: 'pipes', share: 2, tall: [2.2, 3.4], many: [3], spread: 0.8 },
@@ -86,6 +86,7 @@ export const YUGGOTH: Planting = {
     up: [
       { on: 'pillar', form: 'shelves', share: 0.7, tall: [1.2, 3.4] }, { on: 'ruin', form: 'shelves', share: 0.6, tall: [1, 2.6] },
       { on: 'wall', form: 'shelves', share: 0.5, tall: [0.8, 2] }, { on: 'tree', form: 'shelves', share: 0.5, tall: [1, 2.6] }, { on: 'rock', form: 'shelves', share: 0.4, tall: [0.6, 1.8] },
+      { on: 'monolith', form: 'shelves', share: 0.4, tall: [0.8, 2.4] },
     ],
     down: [],
   },
