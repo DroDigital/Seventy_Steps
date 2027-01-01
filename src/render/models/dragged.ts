@@ -8,7 +8,7 @@
  * further than such a thing bends. Pure numbers, no Three.js.
  */
 
-import { DRAGS } from '../../data/motion/motionTuning';
+import { DRAGS, LIES } from '../../data/motion/motionTuning';
 import type { MotionTrail } from '../../data/motion/motionTypes';
 import { led, lyingOf, pointed, POINTS, type Turn } from './lying';
 import type { CreatureModel } from './modelFormat';
@@ -32,13 +32,15 @@ export interface Dragged {
   free: Float32Array; // ...how far it was let go for that, 0 to 1...
   held: Float32Array; // ...and how much the ground had hold of it, 0 to 1
   out: Float32Array; // how far round it is let out of a fold too tight for it, radians
+  lay: Float32Array; // which way it lay when it was last drawn, seen from above...
+  came: Float32Array; // ...and which way it would have, if the ground had held none of it
 }
 
 export function draggedOf(model: CreatureModel, { bones, lifts }: MotionTrail, limp: boolean): Dragged {
   const { on, up, dir, long, over } = lyingOf(model, bones);
   const n = on.length;
-  const [x, z, bent, goes, by, own, free, held, out] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new Float32Array(n));
-  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, held, out };
+  const [x, z, bent, goes, by, own, free, held, out, lay, came] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(() => new Float32Array(n));
+  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, held, out, lay, came };
 }
 
 const TURN = Math.PI * 2;
@@ -99,6 +101,8 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
     d.free[i] = 0;
     d.held[i] = 0;
     d.out[i] = 0;
+    d.lay[i] = drawn;
+    d.came[i] = drawn;
     return 0;
   }
   const turns = dt > 0 && strikes && !d.limp ? Math.abs(wrap(own - d.own[i])) / dt : 0; // (its body moves it, and not the ground)
@@ -107,11 +111,11 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
   d.own[i] = own;
   const holds = lies * (1 - d.free[i]);
   d.held[i] += (holds - d.held[i]) * (1 - Math.exp(-dt / (holds > d.held[i] ? DRAGS.takes : DRAGS.lets)));
-  const most = DRAGS.gives * reach * d.held[i]; // (how far its end may be left behind, metres)
+  const gives = DRAGS.gives * reach * d.held[i]; // (how far its end may be left behind, metres)
   // it creeps the faster the further it is pulled: hardly at all at first, and as fast as it is drawn once it is at its end
-  const pulled = most > 1e-5 ? far / most : 0;
-  const creeps = (4 * DRAGS.creeps * d.tall * scale * dt) / Math.max(1e-5, most);
-  const left = most > 1e-5 ? Math.min(1 / Math.sqrt(Math.sqrt(1 + creeps * pulled ** 4)), (0.9 * reach) / Math.max(1e-6, far)) : 0; // (never so far that it would turn over)
+  const pulled = gives > 1e-5 ? far / gives : 0;
+  const creeps = (4 * DRAGS.creeps * d.tall * scale * dt) / Math.max(1e-5, gives);
+  const left = gives > 1e-5 ? Math.min(1 / Math.sqrt(Math.sqrt(1 + creeps * pulled ** 4)), (0.9 * reach) / Math.max(1e-6, far)) : 0; // (never so far that it would turn over)
   [offX, offZ] = [offX * left, offZ * left];
   pointed(on, d.dir, i * 3);
   const rests = Math.atan2(POINTS.x, POINTS.z);
@@ -134,6 +138,11 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
   d.out[i] += (out - d.out[i]) * (1 - Math.exp(-dt / DRAGS.opens));
   heading += d.out[i];
   heading = drawn + wrap(heading - drawn) * smooth(flat / DRAGS.steep[0]); // (what is flung up on its end lies no way, and would only be spun about itself)
+  // it is thrown over by nothing: past what it moves of itself it is swept round no faster than this
+  const most = Math.abs(wrap(drawn - d.came[i])) + (LIES.sweeps * dt) / Math.max(0.05, flat);
+  heading = d.lay[i] + Math.min(most, Math.max(-most, wrap(heading - d.lay[i])));
+  d.lay[i] = heading;
+  d.came[i] = drawn;
   d.by[i] = wrap(heading - to + borne);
   return wrap(heading - drawn);
 }

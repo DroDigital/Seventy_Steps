@@ -51,6 +51,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
    after the arm, the hand after it, the head after the chest. One clip goes over into the next with the speed of both: an arm that swung goes on a little and
    comes back. **The jolts are drawn out** (`steady.ts`): how fast a joint turns may change by only so much from frame to frame (12 degrees a frame in an act, 3 in a loop), and where it changes by more, that turn is spread over the few
    frames about it. Not near a frame that must be as it was made (what strikes, what is thrown, a hand that lands), not in the legs of a gait, and not where a bone is put elsewhere on purpose at that very frame.
+   What comes down holds only its own limb to its frame, what bears that and what hangs from it: a foot set down in the middle of a long call once kept every feeler in the face as jagged as it was made. And **a limb of many joints is taken as one** (`chainsOf`): ten that each go
+   over by a little less than the most add up to an end that is flicked, so the whole of it is drawn out as long as its end asks for.
 2. **Which way it goes** (`pace.ts`, `gait.ts`, `course.ts`, `feet.ts`, `legs.ts`, `limb.ts`, `roll.ts`). Each foot's line over the ground is turned to the way the body truly goes, and
    the foot stays where it comes down until its next step, whichever way that is ([The feet](#the-feet), below). Backward is walked backward.
    **Turning on the spot** (`wheel.ts`) is stepped too, at a pace that fits the size: what the simulation asks is made up half by quicker steps and half by longer ones, never more than 2.2 times as quick as the clip was made.
@@ -77,6 +79,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
     frames as he goes aside and in 88 % as he backs away, for Medusa, Curwen and Hypnos in nearly all. In none of these now.
 13. **What reaches the ground lies on it** (`lying.ts`, `lies` in the data): the rat's tail, the Hound's, Dagon's, Bokrug's, Shub-Niggurath's ropes, Yeb's lashes, Wilbur's feelers. A link that would go under the ground is laid along it, bent no more than such a link bends
     (48 degrees at a joint) and not wrung round, and is drawn after by what goes before it. Before, the rat's tail was under the floor in half of all pictures and Dagon's in a tenth.
+    Cthulhu's feelers were as far under it as he walked, two metres and up to five: they come down on it now, and trail. What curls of itself keeps its curl, a link that is swept round is never left folded back upon the one that draws it, and one that lies the other way than its
+    clip had it is not spun about its own length for that.
     **And what is held up is held up** (`life/upheld.ts`, `upheld` in the data): Ghatanothoa's trunk is a muscle and no rope. His clips carry it coiled before his face, a man's height over his own arms, and as the hill of him was bowed over a blow it went down with that, mouth first, three metres into the floor.
     It is borne up now by as much as its skin would come too low: the links that stand out from him do the most of it, those that hang swing out into a wider bow, and what lies beyond the lowest of it is as it was. Where a clip lays it on the floor, as he dies, there it lies.
     **And what is in the ground is held by it** (`life/buried.ts`). The Colossus comes up out of the sand paws first, Cthulhu out of the sea; the Outsider climbs from his grave: and all that while each looked round after whoever it was to fight, with what was still under.

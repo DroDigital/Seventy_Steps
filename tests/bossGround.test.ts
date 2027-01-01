@@ -22,8 +22,8 @@ const TICK = 1 / 60;
 const WALKED = 120; // ticks of each way it goes
 const DEG = Math.PI / 180;
 
-/** Its joints as they are drawn, in the world, and which of them the ground holds up. */
-interface Drawn { at: Float32Array; turn: Float32Array; held: Uint8Array }
+/** Its joints as they are drawn, in the world, how each is turned there of itself (on what bears it), and which of them the ground holds up. */
+interface Drawn { at: Float32Array; turn: Float32Array; own: Float32Array; held: Uint8Array }
 
 /** Every joint of `id` as it is drawn, tick after tick: standing, going each way, coming round, and in each of its blows. */
 function* drawn(id: string): Generator<[string, Drawn]> {
@@ -48,7 +48,7 @@ function* drawn(id: string): Generator<[string, Drawn]> {
     });
     boneMatrices(model, pose, place, scratch, mats, 0, chains, TICK, time);
     time += TICK;
-    return { at: scratch.wp, turn: scratch.wq, held: chains.lying!.kept };
+    return { at: scratch.wp, turn: scratch.wq, own: pose.rot, held: chains.lying!.kept };
   };
   const step = speed * TICK;
   for (const [name, left, ahead, turned] of [['stand', 0, 0, 0], ['ahead', 0, step, 0], ['aside', step * 0.6, 0, 0], ['back', 0, -step * 0.6, 0], ['turn', 0, 0, Math.min(1.5, brain!.params.turnRate) * TICK]] as const) {
@@ -78,11 +78,14 @@ describe('what of a great adversary comes down to the ground', () => {
     const { lies } = motionOf(id)!;
     const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
     const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
+    const first = (i: number): number => (lies!.test(model.bones[model.bones[i]!.parent]!.name) ? first(model.bones[i]!.parent) : i);
+    const roots = limb.map(first);
     expect(limb.length).toBeGreaterThan(1);
     const [low, bent, wrung] = [new Worst(), new Worst(), new Worst()];
-    for (const [where, { at, turn, held }] of drawn(id)) for (const i of limb) {
+    for (const [where, { at, turn, own: itself, held }] of drawn(id)) for (const [k, i] of limb.entries()) {
       const { parent, name, at: rest } = model.bones[i]!;
-      low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
+      const from = Math.min(0, rest[1], at[roots[k]! * 3 + 1]!); // (what grows from a face that is beaten into the ground begins there)
+      low.of((from - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
       if (held[i]! < 2) continue;
       const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
       if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
@@ -95,7 +98,11 @@ describe('what of a great adversary comes down to the ground', () => {
       const own = pw * w - px * x - py * y - pz * z;
       const about = v.reduce((sum, u, c) => sum + u * d[c]!, 0);
       const across = Math.hypot(...v.map((u, c) => u - about * d[c]!));
-      bent.of((2 * Math.atan2(across, Math.hypot(own, about))) / DEG, `${name} ${where}`);
+      const [ox, oy, oz, ow] = [itself[i * 4]!, itself[i * 4 + 1]!, itself[i * 4 + 2]!, itself[i * 4 + 3]!];
+      const along = ox * d[0]! + oy * d[1]! + oz * d[2]!;
+      const curled = Math.atan2(Math.hypot(ox - along * d[0]!, oy - along * d[1]!, oz - along * d[2]!), Math.hypot(ow, along)); // (as far as it curls of itself it may)
+      const far = Math.atan2(across, Math.hypot(own, about));
+      if (far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
       wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
     }
     expect(low.much, `under the ground: ${low.where}`).toBeLessThan(0.02);

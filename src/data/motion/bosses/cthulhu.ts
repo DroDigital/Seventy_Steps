@@ -21,6 +21,7 @@ export const MOTION: Motion = {
   carriage: { hips: 7, chest: 7, list: 5, sway: 0.018, bob: 0.01, arms: 13, elbow: 8 },
   breath: { every: 4.4, chest: 1.7, shoulders: 1.5, belly: 1, winded: 0.6 },
   gaze: { chest: 0.16, yaw: 40, up: 8, down: 21, hz: 1.2, plumb: /^(feeler|petal)/ }, // (seen from under him: bowed further his brow hides his eyes; the feelers of his face hang by their own weight)
+  lies: /^feeler[LR]\d_\d$/, // (the hoses of his face reach the ground as he bows: they come down on it, and lie there)
   swells: [{ bones: /^(belly|flank[LR]|sag|rump|mantle[12])$/, much: 0.035, every: 4.4, late: 0.12 }],
   waves: [
     { bones: /^feeler[LR]\d_\d$/, deg: 2.6, every: 2.6, late: 0.09, deeper: 1.06, still: 0.4 },
