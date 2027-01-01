@@ -11,15 +11,18 @@ import type { AtmContext, AtmPart } from '../atmosphere';
 import { createBlastWaves } from '../blastWaves';
 import { createBodyPush } from '../bodyPush';
 import { createNearGrass } from '../nearGrass';
+import { createClearings } from '../planting/clearings';
 
 export function createGroundSkin(ctx: AtmContext): AtmPart {
   const push = createBodyPush(ctx.g);
   const blasts = createBlastWaves(ctx.g); // round 116: a blast's wave bends the grass and boughs, throws the mist, gutters the flames and carries the air off
   const near = createNearGrass(ctx.scene, ctx.g); // round 116: the grass at the investigator's feet, as thick as the realm grows it
+  const clearings = createClearings(ctx.g); // 2027-01-01: where a planted realm's growth lies low: about a fight, about a foe, before the lens
   return {
     update(camera, time, enclosed, alpha) {
       blasts.update(time); // (first: a strong one lays the grass at its heart down, which the push's upload carries)
       push.update(camera.position, time, enclosed, alpha);
+      clearings.update(camera, time, alpha);
       near.update(!seesOut(camera.position.x, camera.position.z)); // (it stands before a door as one looks out of it)
     },
   };
