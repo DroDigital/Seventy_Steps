@@ -156,9 +156,13 @@ export function createPigeons(scene: THREE.Scene, g: Game): Wonder {
   return {
     names: ['pigeons', 'flight', 'church'],
     regions: [P.region],
-    places: (name) => (name === 'pigeons' ? [...roosts.values()].flatMap((r) => (r && r.birds.length > 3 ? [r.at] : [])) : name === 'church' ? (church ? [church.at] : []) : flocks.map((f) => f.middle)),
+    places(name) {
+      if (name === 'church') return church ? [church.at] : [];
+      if (name === 'flight' && flocks.length) return flocks.map((f) => f.middle);
+      return [...roosts.values()].flatMap((r) => (r && r.birds.length > 3 ? [r.at] : []));
+    },
     call() {
-      [next, over] = [0, 0];
+      [next, over] = [6, 0]; // (long enough for the rows to be seen first)
     },
     update(f, here) {
       if (!here || !lifeShown('pigeon')) {
