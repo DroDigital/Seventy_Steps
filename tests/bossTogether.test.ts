@@ -196,3 +196,10 @@ it('the arms of the thing in the pit give way as it dies', () => {
   for (const arm of ['hand', 'long']) expect(props(dead.at(-1)!, arm), arm).toBeLessThan(0.04);
   expect(between(stood.at(-1)!, dead.at(-1)!, named(l, 'handC'))).toBeLessThan(0.1 * l.model.height); // (the hands lie where they lay)
 });
+
+it('the thing in the pit lets go of the rim and takes hold of it again with no elbow of it thrown over', () => {
+  const l = living('curwen_pit_thing');
+  const ticks = l.play(600);
+  const arms = ['handA', 'handB', 'longA', 'longB'].map((name) => named(l, name));
+  expect(Math.max(...ticks.slice(1).map((t, k) => Math.max(...arms.map((b) => turnOf(ticks[k]!, t, b)))))).toBeLessThan(25);
+});

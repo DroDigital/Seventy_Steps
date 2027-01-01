@@ -11,7 +11,7 @@ import { GRIPS } from '../../../data/motion/placeTuning';
 import type { CreatureModel } from '../modelFormat';
 import { createPose, sampleClip, type Pose } from '../modelPose';
 import { near, smooth } from './drift';
-import { reach, type Limb } from './limb';
+import { reach, straighten, type Limb } from './limb';
 import { createStand, placeOn, product, solveBone, solveStand, turnedBy, type Lay, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
@@ -38,6 +38,7 @@ interface Hand {
   wild: boolean; // it is brought down from where its clip had it
   free: boolean; // its clip, or a wound, has taken it off the floor...
   holds: number; // ...and has it: 0; 1: it is on the floor, or on its way along it
+  heaves: number; // how much the body bows over the other arm for it, 0 to 1
   still: number; // seconds it has lain there with nothing to come round for
   lacks: number; // how much further off it lies than its arm goes, of the height
   goes: number; // how far toward its shoulder of its own place its clip has it
@@ -179,9 +180,9 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         h.at[0] = wrap(h.at[0] - turned);
         h.from[0] = wrap(h.from[0] - turned);
         if (h.through < 1) carry(h, dt);
-        const u = Math.sin(Math.PI * h.through) * h.holds * (h.wild ? 0 : 1);
-        hauls += u;
-        leans += u * h.side;
+        h.heaves = Math.max(Math.sin(Math.PI * h.through) * h.holds * (h.wild ? 0 : 1), h.heaves - (Math.PI * dt) / h.over); // (let go of halfway, the body comes up from it no quicker than it would have)
+        hauls += h.heaves;
+        leans += h.heaves * h.side;
       }
       if (!dying) choose(dt); // (one that dies lies as it lay)
       // the other arm takes the weight, the body sinks over it and is dragged round by it
@@ -221,8 +222,6 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         const s = hip * 3;
         goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));
         if (h.holds <= 0) continue;
-        h.all.forEach((b, k) => clips.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
-        turnOf(h);
         P[0] = Math.sin(h.at[0]) * h.at[1];
         P[1] = h.at[2] + (h.free ? GRIPS.lifts * height * smooth(2 * (1 - h.holds)) : 0); // (let go of, it is off the floor before it goes anywhere)
         P[2] = Math.cos(h.at[0]) * h.at[1];
@@ -231,6 +230,9 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         const falls = h.side * GRIPS.falls[1] * gives;
         const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1] + Math.cos(h.at[0]) * falls, Math.cos(h.at[0]) * GRIPS.elbow[1] - Math.sin(h.at[0]) * falls];
         const dy = GRIPS.elbow[0] + (GRIPS.falls[0] - GRIPS.elbow[0]) * gives;
+        h.all.forEach((b, k) => clips.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
+        straighten(model, pose, stand, h.limb); // (its clip may have it bent the other way, and half of each would be neither)
+        turnOf(h);
         const r = hip * 4;
         turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [dy * tz - dz * ty, dz * tx - dx * tz, dx * ty - dy * tx], V);
         const by1 = 1 / (Math.hypot(V[0], V[1], V[2]) || 1);
@@ -304,6 +306,6 @@ function handOf(model: CreatureModel, g: PlaceGrip, by: (name: string) => number
     limb: { bones, knee: 1, below, point: { bone: end, at: model.bones[end].at } }, all: [...bones, ...below],
     side: Math.sign(hangs), hangs: Math.abs(hangs), behind: g.gives[0] * DEG, ahead: g.gives[1] * DEG,
     yaw, out, high: p[end * 3 + 1] - low, turn: q.slice(end * 4, end * 4 + 4), lies,
-    at: [yaw, out, 0], from: [yaw, out, 0], aims: 0, lays: 0, through: 1, over: 1, wild: false, free: false, holds: 1, still: 0, lacks: 0, goes: 0, least: -g.gives[1] * DEG, most: g.gives[0] * DEG,
+    at: [yaw, out, 0], from: [yaw, out, 0], aims: 0, lays: 0, through: 1, over: 1, wild: false, free: false, holds: 1, heaves: 0, still: 0, lacks: 0, goes: 0, least: -g.gives[1] * DEG, most: g.gives[0] * DEG,
   };
 }

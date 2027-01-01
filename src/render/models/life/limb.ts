@@ -249,6 +249,19 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
   for (const b of limb.below) solveBone(model, pose, stand, b);
 }
 
+/** The limb's lower half brought into the line of its upper one: how it then bends is for `reach`'s hinge alone to say. */
+export function straighten(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb): void {
+  const { p } = stand;
+  const { bones, knee } = limb;
+  const [h, k, a] = [bones[0] * 3, bones[knee] * 3, bones[bones.length - 1] * 3];
+  const [ux, uy, uz] = [p[k] - p[h], p[k + 1] - p[h + 1], p[k + 2] - p[h + 2]];
+  const [lx, ly, lz] = [p[a] - p[k], p[a + 1] - p[k + 1], p[a + 2] - p[k + 2]];
+  const [upper, lower] = [1 / (Math.hypot(ux, uy, uz) || 1), 1 / (Math.hypot(lx, ly, lz) || 1)];
+  least(lx * lower, ly * lower, lz * lower, ux * upper, uy * upper, uz * upper, R);
+  swing(model, pose, stand, bones[knee]);
+  for (let i = knee + 1; i < bones.length; i++) solveBone(model, pose, stand, bones[i]);
+}
+
 /** The limb turned by `angle` about the line from its hip to its ankle: its knee goes aside, and its foot stays as `q` at `o` says. */
 export function twist(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb, angle: number, q: ArrayLike<number>, o: number): void {
   const { p } = stand;
