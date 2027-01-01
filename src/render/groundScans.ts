@@ -40,15 +40,19 @@ export async function readScan(kind: ScanKind, base: string): Promise<void> {
 
 /** Its colour, or none if it has not come. */
 export const scanPixels = (kind: ScanKind): Uint8Array | undefined => come.get(kind)?.pixels;
-/** Its height at (u, v), 0..1, the mean of the texels that a tile of `size` has there; or none. */
-export function scanHeight(kind: ScanKind, u: number, v: number, size: number): number | undefined {
+/** Its height at each texel of a tile of `size` (row-major, 0..1), the mean of what each has under it; or none if it has not come. */
+export function scanField(kind: ScanKind, size: number): Float32Array | undefined {
   const height = come.get(kind)?.height;
   if (!height) return undefined;
-  const k = Math.max(1, Math.round(N / size));
-  const [x0, y0] = [Math.floor((u * N) / k) * k, Math.floor((v * N) / k) * k];
-  let sum = 0;
-  for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) sum += height[((y0 + y) % N) * N + ((x0 + x) % N)]!;
-  return sum / (k * k * 255);
+  const out = new Float32Array(size * size);
+  const k = N / size;
+  if (!Number.isInteger(k)) throw new Error(`${kind}: a tile of ${size} out of ${N}`);
+  for (let y = 0; y < N; y++) {
+    const row = Math.floor(y / k) * size;
+    for (let x = 0; x < N; x++) out[row + Math.floor(x / k)]! += height[y * N + x]!;
+  }
+  for (let i = 0; i < out.length; i++) out[i]! /= k * k * 255;
+  return out;
 }
 /** What is held for a scan is given up once its texture and its form are made (a thread has no more use for it). */
 export const dropScan = (kind: ScanKind): void => void come.delete(kind);
