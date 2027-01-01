@@ -33,8 +33,26 @@ Two sessions, one menagerie. The eight small lives the game had (crow, gull, whi
 None in the Outer Dark but what is there (its Shapes, docs/SKIES.md), none on the Stairs of Slumber, none in the Black Wood: that nothing lives there is what one should notice.
 
 ## How
-1. Their models: in code where the form is simple and far (birds on high, fish, butterflies, grazers, lizards), by Tripo where it is near and its body is the point: rabbit, fox, bull-frog, heron, deer, penguin, kangaroo, magah, buopoth,
-   crab. Tripo's own pictures on them, three tries at the most, and **fifty sculpts in all** (the author): 37 were spent by the skies and the horizon, and the small animals' session has made its own besides, so that the account stands at fifty or more. None is made for these until the author says so: they are built in Blender by code, as most of the creatures are (`tools/creatures/`), or out of sculpts there are. The Arkham rabbit is the university's, its bones drawn out.
-2. Their motion and their light by the other session's engine (docs/FAUNA_MODELS.md), with the habits it has not: to graze and bound in a herd, to hop, to wade, to walk in file, to swim under the surface.
-3. Their sound: each a few recordings, never a loop, never the chirping the author had taken out.
-4. Seen in the game, in three rounds, beside what they stand in.
+1. **Their bodies are made in code** (the fifty sculpts the author allowed were spent): the kit is described below. Where the game has a sculpt that serves, it may be reworked in Blender.
+2. **Their motion and their light** come of the small lives' engine (docs/FAUNA_MODELS.md). What it had not is a life in company on a piece of ground: `data/herds.ts` says which beasts, in what company and on what ground;
+   `world/herds.ts` finds such ground, away from foes' posts, sites, camps and ways; `render/herdLife.ts` lives it. What grows where they feed is bitten down (`grazedIn`), or nobody would see them in the land as it is overgrown now, and so it
+   is at the foot of a house where a cat sits or the rats run.
+3. **Their sound**: each a few recordings, never a loop, never the chirping the author had taken out.
+4. **Seen in the game**, in three rounds, beside what they stand in (`tools/life_shots.mjs low:<region>:<kind>:<n>`).
+
+### How a company lives
+One feeds while another looks about; they stroll a little way, never onto one another, and feed again. Whoever comes within `watch` metres is seen by one of them first: its head goes up, then the others', the farther the later, and they stand so as long as he
+is there. One who runs is noticed from farther off, one who stands still from nearer. Within `startle` metres they are off, a beat apart, all one way (of eleven ways that lead off, the one open farthest), each by a path of its own round whatever stands in it. A shot, a
+blow or a foe that is up and hunting within thirteen metres does the same: **they know of it before he does**, which makes them worth watching. They come back when he has been gone a while and is out of sight, and never before his eyes.
+
+### How a body is made in code
+`tools/fauna/coded.py` is the kit, `tools/fauna/rabbit.py` the example. A body is **clay** first (`tools/creatures/sdf.py`: masses that run into one another, each tied to a bone) with **plates** where it is thin (an ear, a feather, a fin: `leaf`); the two become one fine mesh, which is
+brought down to three levels, laid flat in charts along the body's own parts, and **painted texel by texel** by where each lies on the body, which way its coat lies there and how deep in a fold it is. What goes on four feet shares a skeleton and a way of going
+(`tools/fauna/fourfoot.py`): a clip is written in what an animal does (where its feet are, how its back is bent, where it looks), and the legs are solved from that, so nothing slides and nothing is stretched. `bake.py <kind> --clay out.png` shows the clay,
+`--sheet out.png` the painted body in rows of its clips, without a browser.
+
+## As built
+| Kind | How |
+|---|---|
+| **Rabbits**, Miskatonic | 36 cm with the ears up; sit, graze, sit up, hop, and a run in bounds at 5.6 m/s, zigzagging. One company to a lawn of about 46 m, in three squares of four where there is a lawn by a way |
+| **Rabbits**, Arkham | the same beast with its hind legs drawn out, its back too high and one ear longer than the other; its leap is five and a half metres long, 62 centimetres high, and hangs a full second in the air |

@@ -6,10 +6,11 @@
 
 import type { V3, XZ } from '../core/geom';
 import { createRng, hash2 } from '../core/rng';
+import { CRITTERS, type Habit } from '../data/fauna';
 import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
-import type { Nest } from './haunts';
+import { nestsOf, type Nest } from './haunts';
 import { inlandWater } from './inlandWater';
 import { worldLayout } from './placements';
 import { roadsAbout, type Opening } from './plantSheet';
@@ -152,9 +153,16 @@ export function herdsIn(cx: number, cz: number): readonly Herd[] {
   return out;
 }
 
-/** What they have bitten down in chunk (cx, cz) and about it, for what grows there to be laid by (render/planting/field.ts). */
+/** Where a small life of the ground has its own place in what grows: it sits or runs about on what it has trodden flat, and is seen there. */
+const TRODDEN: Partial<Record<Habit, Omit<Opening, 'x' | 'z'>>> = { prowl: { r: 0.9, tall: 0.1, past: 0.22 }, scurry: { r: 1.3, tall: 0.08, past: 0.2 } };
+
+/** What they have bitten down in chunk (cx, cz) and about it, and what a cat or the rats have trodden at the foot of a house, for what grows there to be laid by (render/planting/field.ts). */
 export function grazedIn(cx: number, cz: number): Opening[] {
   const out: Opening[] = [];
+  for (const n of nestsOf(cx, cz)) {
+    const low = TRODDEN[CRITTERS[n.critter].habit];
+    if (low && Math.abs(n.y - surface(n.x, n.z)) < 0.3) out.push({ x: n.x, z: n.z, ...low });
+  }
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const h of herdsIn(cx + i, cz + j)) {
     if (h.rule.bitten !== undefined) out.push({ x: h.x, z: h.z, r: h.rule.spread, tall: h.rule.bitten, past: 0.16 });
   }
