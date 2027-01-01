@@ -317,6 +317,12 @@ line a brook takes. *The verge*: leaf-fall at the ruts, level fern or aster behi
 circle", worn to the ground, ferns and asters about it, birches in its middle. *The groves*: hemlock, birch, maple and spruce, the densest wood of the waking world. *The sculpted stand*, `nurse_log`: a great log in
 the wood with a young hemlock on it, one to a few hundred metres.
 
+**How it moves.** A deep wood hardly does: cushions and fallen leaves lie still, a frond lifts and settles at its tip, the tiers of a young hemlock sway one after another, and the beech's paper leaves shiver when nothing
+else stirs. Out on the pastures a gust is seen coming, as a pale line that runs up the hill through the fern and the copper grass. In it the birches let a few coins go.
+
+**Traps of this realm.** Its grade is green, and turns a mid brown to mauve and a half wine, half green leaf to pink: what has fallen is painted in straw and copper, and the frost takes a whole bunchberry and never
+every second leaf of it. A low wide form (the leaf-fall) has to be told taller and made narrower, or it leaves the ground on a steep hill (`tests/plantForms.test.ts`, "what their points can hold").
+
 ### Innsmouth's planting plan
 
 What it was: a wall of waist-high cat-tails, upright and even as a comb, over the whole land from the hills to the sea and up to the houses' doors.
@@ -353,3 +359,9 @@ and no green that could be called one. From a height: a blond land with dark swa
 lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
 *Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
+
+**How it moves.** The wind is always off the sea, and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
+rags in the dead trees swing longest. The pans and the wrack do not move at all.
+
+**Traps of this realm.** Its grade gives whatever is pale an algae green: blond has to be painted half way to orange. Hay made of broad locks read as lettuce; it is a sward first (the cell `lain`, a few hundred hairs
+combed one way, a third of them still olive) and only then a few loose locks. Nothing round may end in a clean edge: every mat is thick in its middle and single at its rim.
