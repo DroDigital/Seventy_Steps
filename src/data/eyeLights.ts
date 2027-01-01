@@ -93,11 +93,11 @@ export const eyeLightOf = (key: string): EyeLight | null | undefined => (key in 
 
 /** How the light of an eye is drawn (render/eyeLights.ts, shaders/eyeLight.ts). */
 export const EYE_LIGHT = {
-  burn: 3.4, // how bright a burning eye is, in whites: more than the picture can show, so that a mist that lets a third of it through still shows it
+  burn: 4, // how bright a burning eye is, in whites: more than the picture can show, so that a mist that lets a third of it through still shows it
   shine: 4.2, // and one in the lantern's whole light, looking at it
   reach: [0.55, 46] as const, // a burning eye goes out between this share of its reach and the whole of it, metres
   least: 0.8, // pixels: the least a lit eye's radius is drawn, however far it stands...
-  spent: 0.75, // ...and what it pays for it: its light goes by (its own size over that drawn) to this power
+  spent: 0.62, // ...and what it pays for it: its light goes by (its own size over that drawn) to this power
   glare: { wide: 3.4, share: 0.085, most: 0.34 }, // the eye's own glare about a light, in radii of it; its share of the light; metres at the most
   mist: {
     gain: 0.42, // the share of the light that the mist before it scatters into an aureole

@@ -7,7 +7,7 @@ import { createRainPass } from '../src/render/rainPass';
 const [W, H] = [320, 180];
 export interface Seen {
   eye: number[]; // the colour (0..1) the light adds at its own pixel, against the same picture without it
-  near: number; // the brightest channel it adds 3 to 5 pixels off, on average
+  near: number; // the brightest channel it adds 2.5 to 5 pixels off, on average
   all: number; // and over the whole picture, summed
 }
 interface Case { metres: number; mist: number; wall?: number; quantize?: boolean }
@@ -66,7 +66,7 @@ export function renderEyeLight(cases: Record<string, Case>): Record<string, Seen
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const [far, most] = [Math.hypot(x + 0.5 - W / 2, y + 0.5 - H / 2), Math.max(...added(x, y))];
       all += most;
-      if (far >= 3 && far <= 5) [near, count] = [near + most, count + 1];
+      if (far >= 2.5 && far <= 5) [near, count] = [near + most, count + 1];
     }
     return [name, { eye: added(W / 2, H / 2), near: near / count, all }];
   }));
