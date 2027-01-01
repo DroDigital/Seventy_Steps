@@ -257,7 +257,8 @@ export interface MotionStroke {
   late?: number; // of the gesture's time, how much later each bone is than the one of these that bears it: it runs to the tip
   /**
    * Whose: `struck` (the side it is done on: the wound's, or the one a habit happens to choose; what lies in the middle as well), `far` (the
-   * other), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
+   * other: said as it is for a wound on the left, and so for the right arm, which goes out from the body with a z below 0 and across it with one
+   * above), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
    */
   side?: 'struck' | 'far' | 'pair' | 'own';
   move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand

@@ -170,7 +170,7 @@ export const MOTION: Motion = {
           { bones: SPINE, turn: [2, 0, -15], from: 0.03, to: 0.82, hold: 0.4 },
           { bones: CHEST, turn: [4, 8, -11], from: 0.1, to: 0.88, hold: 0.4 },
           { bones: HEAD, turn: [-4, 0, 26], from: 0.16, to: 0.9, hold: 0.4 },
-          { bones: ARM, turn: [-12, 0, 12], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
+          { bones: ARM, turn: [-12, 0, -26], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
         ],
       },
     ],

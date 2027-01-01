@@ -122,7 +122,7 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
       { bones: TRUNK, turn: [5, 0, -12], from: 0.05, to: 0.9, hold: 0.3 },
       { bones: HEAD, turn: [2, 0, 17], from: 0.12, hold: 0.35 },
       { bones: ARM, turn: [-6, 0, 24], from: 0.05, to: 0.86, hold: 0.3 },
-      { bones: ARM, turn: [-10, 0, 40], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
+      { bones: ARM, turn: [-10, 0, -20], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
       { bones: FORE, turn: [-14, 0, 0], side: 'pair', from: 0.12, to: 0.96, hold: 0.3 },
     ],
   },
