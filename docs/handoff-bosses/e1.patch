@@ -1023,10 +1023,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..6f29f50eb
+index 000000000..74661484c
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,231 @@
+@@ -0,0 +1,232 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1042,6 +1042,7 @@ index 000000000..6f29f50eb
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
 +import { near, smooth } from './drift';
++import { furthest, hangsOn } from './hangsOn';
 +import { hingesOf, reach, type Limb } from './limb';
 +import { staffsOf, underneath, type Rig } from './rig';
 +import { placeOn, type Stand } from './stand';
@@ -1049,26 +1050,26 @@ index 000000000..6f29f50eb
 +type Point = readonly [number, number, number];
 +interface Felt { bone: number; at: Point }
 +
-+const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
 +const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
++
++const felts = new WeakMap<CreatureModel, Map<number, readonly Felt[]>>(); // (its feet are asked for twice, and another of its kind may come)
 +
 +/** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
 +function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
 +  const lod = model.lods[0];
 +  if (!lod) return [];
-+  const { pos, bones, weights, verts } = lod;
-+  const far = new Map<number, { out: number; v: number }[]>();
-+  for (let v = 0; v < verts; v++) for (let k = 0; k < 4; k++) {
-+    const bone = bones[v * 4 + k];
-+    if (weights[v * 4 + k] < MOSTLY || !which(bone)) continue;
-+    let ends = far.get(bone);
-+    if (!ends) far.set(bone, (ends = WAYS.map(() => ({ out: -Infinity, v: -1 }))));
-+    WAYS.forEach(([x, y, z], i) => {
-+      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-+      if (out > ends[i].out) [ends[i].out, ends[i].v] = [out, v];
-+    });
++  const { pos, weights } = lod;
++  const mostly = (v: number): boolean => Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) >= MOSTLY;
++  let felt = felts.get(model);
++  if (!felt) felts.set(model, (felt = new Map()));
++  const out: Felt[] = [];
++  for (const [bone, skin] of hangsOn(model)) {
++    if (!which(bone)) continue;
++    let all = felt.get(bone);
++    if (!all) felt.set(bone, (all = furthest(model, skin.filter(mostly)).map((v): Felt => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] }))));
++    out.push(...all);
 +  }
-+  return [...far].flatMap(([bone, ends]) => [...new Set(ends.map(({ v }) => v))].map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const })));
++  return out;
 +}
 +
 +/** A hand or a foot. */
@@ -1563,6 +1564,58 @@ index 60a623a06..05f0b6b70 100644
        rig.hands.forEach(({ bones, below }, i) => {
          const { turn, fingers } = lain[i].drawn;
          const end = bones[bones.length - 1] * 4;
+diff --git a/src/render/models/life/hangsOn.ts b/src/render/models/life/hangsOn.ts
+new file mode 100644
+index 000000000..526ba676a
+--- /dev/null
++++ b/src/render/models/life/hangsOn.ts
+@@ -0,0 +1,46 @@
++/**
++ * Which points of a body's skin hang on which of its bones, and which of those stand out the furthest (docs/BOSS_MOTION.md; 2027-01-01).
++ * Whatever is kept out of the ground or lies on it is felt for by a few points of its skin, and each that asked went over all of that again
++ * for every bone of it: a quarter of a second for Cthulhu, as he was made. It is gone over once for a model. Pure numbers, no Three.js.
++ */
++
++import type { CreatureModel } from '../modelFormat';
++
++/** Every way there is: along each axis, and between them. */
++const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z, Math.hypot(x, y, z)] as const))).filter(([, , , long]) => long);
++
++const known = new WeakMap<CreatureModel, ReadonlyMap<number, readonly number[]>>();
++
++/** The points of the skin of `model` by the bone each hangs on more than on any other. */
++export function hangsOn(model: CreatureModel): ReadonlyMap<number, readonly number[]> {
++  const had = known.get(model);
++  if (had) return had;
++  const on = new Map<number, number[]>();
++  known.set(model, on);
++  const lod = model.lods[0];
++  if (!lod) return on;
++  const { bones, weights, verts } = lod;
++  for (let v = 0; v < verts; v++) {
++    let most = v * 4;
++    for (let k = 1; k < 4; k++) if (weights[v * 4 + k] > weights[most]) most = v * 4 + k;
++    const all = on.get(bones[most]);
++    if (all) all.push(v);
++    else on.set(bones[most], [v]);
++  }
++  return on;
++}
++
++/** Those of the points `of` the skin of `model` that stand out the furthest, one each way there is. */
++export function furthest(model: CreatureModel, of: readonly number[]): number[] {
++  const { pos } = model.lods[0];
++  const out = new Set<number>();
++  for (const [x, y, z, long] of WAYS) {
++    let [far, at] = [-Infinity, -1];
++    for (const v of of) {
++      const d = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / long;
++      if (d > far) [far, at] = [d, v];
++    }
++    if (at >= 0) out.add(at);
++  }
++  return [...out];
++}
 diff --git a/src/render/models/life/leant.ts b/src/render/models/life/leant.ts
 new file mode 100644
 index 000000000..2c1c14479
@@ -2379,10 +2432,10 @@ index 3ff69eb5e..ccfb8299f 100644
    for (let v = 0; v < verts; v++) {
 diff --git a/src/render/models/life/onLegs.ts b/src/render/models/life/onLegs.ts
 new file mode 100644
-index 000000000..23dc24ab6
+index 000000000..b809940be
 --- /dev/null
 +++ b/src/render/models/life/onLegs.ts
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,120 @@
 +/**
 + * What goes on legs does not go into the ground (docs/BOSS_MOTION.md; 2027-01-01). The feet are kept over it (legs.ts), and what lies on it
 + * (lying.ts); but a trunk pressed down for a leap, or thrown over on its side by a blow, went where that took it: the rat's breast, his
@@ -2400,6 +2453,7 @@ index 000000000..23dc24ab6
 +import { createPose, sampleClip, type Pose } from '../modelPose';
 +import { lifted, lowestOf, type Point } from './clear';
 +import { smooth } from './drift';
++import { furthest, hangsOn } from './hangsOn';
 +import type { Limb } from './limb';
 +import { underneath, type Rig } from './rig';
 +import { carryBone, createStand, solveStand, type Stand } from './stand';
@@ -2407,30 +2461,11 @@ index 000000000..23dc24ab6
 +/** One bone of the trunk, the furthest points of the skin that hangs on it more than on any other, and how far off its joint those are. */
 +interface Flesh { bone: number; ends: readonly Point[]; reach: number }
 +
-+const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
-+
-+/** The bone each point of the skin hangs on more than on any other. */
-+function mostOf(model: CreatureModel): Uint16Array {
-+  const { bones, weights, verts } = model.lods[0];
-+  return Uint16Array.from({ length: verts }, (_, v) => {
-+    let most = v * 4;
-+    for (let k = 1; k < 4; k++) if (weights[v * 4 + k] > weights[most]) most = v * 4 + k;
-+    return bones[most];
-+  });
-+}
-+
-+function fleshOf(model: CreatureModel, most: Uint16Array, bone: number): Flesh | null {
-+  const { pos, bones, weights, verts } = model.lods[0];
++/** The skin of `model` on `bone`. */
++function fleshOf(model: CreatureModel, bone: number): Flesh | null {
++  const { pos, bones, weights } = model.lods[0];
 +  const joint = model.bones[bone].at;
-+  const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
-+  for (let v = 0; v < verts; v++) {
-+    if (most[v] !== bone) continue;
-+    WAYS.forEach(([x, y, z], i) => {
-+      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
-+      if (out > far[i].out) far[i] = { out, v };
-+    });
-+  }
-+  const ends = [...new Set(far.map(({ v }) => v))].filter((v) => v >= 0).map((v): Point => ({
++  const ends = furthest(model, hangsOn(model).get(bone) ?? []).map((v): Point => ({
 +    at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]],
 +    on: [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? [[bones[v * 4 + k], weights[v * 4 + k] / 255] as const] : [])),
 +  }));
@@ -2454,11 +2489,10 @@ index 000000000..23dc24ab6
 +  for (let b = rig.head; b >= 0 && b !== rig.hips; b = bones[b].parent) line.add(b);
 +  const own = (b: number): boolean => line.has(b) || (line.has(bones[b].parent) && underneath(model, b).every((c) => bones[c].parent === b));
 +  const held = (b: number): boolean => own(b) && !loose.has(b) && ![motion.lies, motion.trails?.bones, motion.belly?.of, motion.plunges, rig.limbs].some((names) => names?.test(bones[b].name));
-+  const most = mostOf(model);
 +  const [rest, stood] = [createPose(bones.length), createStand(bones.length)];
 +  if (idle) sampleClip(idle, 0, rest);
 +  solveStand(model, rest, stood);
-+  const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, most, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
++  const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
 +  if (!flesh.length) return null;
 +  const eases = ON_LEGS.eases * height;
 +  const [sinks, drowns] = ON_LEGS.drowns;
@@ -2483,14 +2517,12 @@ index 000000000..23dc24ab6
 +export function thickAt(model: CreatureModel, { bones, knee }: Limb): number {
 +  const lod = model.lods[0];
 +  if (!lod) return 0;
-+  const most = mostOf(model);
 +  const [top, mid, low] = [knee - 1, knee, Math.min(knee + 1, bones.length - 1)].map((k) => model.bones[bones[k]].at);
 +  const off: number[] = [];
 +  for (const [bone, to] of [[bones[knee - 1], top], [bones[knee], low]] as const) {
 +    const along = to.map((v, c) => v - mid[c]);
 +    const long = Math.hypot(...along);
-+    for (let v = 0; v < lod.verts; v++) {
-+      if (most[v] !== bone) continue;
++    for (const v of hangsOn(model).get(bone) ?? []) {
 +      const d = along.map((_, c) => lod.pos[v * 3 + c] - mid[c]);
 +      const on = d.reduce((sum, u, c) => sum + u * along[c], 0) / long;
 +      if (on < ON_LEGS.about * long) off.push(Math.sqrt(Math.max(0, Math.hypot(...d) ** 2 - Math.max(0, on) ** 2)));
