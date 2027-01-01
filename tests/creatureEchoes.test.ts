@@ -31,8 +31,9 @@ function viewsOver(ids: string[]) {
   return { g, views, reviewed, scene };
 }
 
-const halos = (scene: THREE.Scene): number => {
-  const mesh = scene.children.find((c) => (c as THREE.Mesh<THREE.InstancedBufferGeometry>).geometry?.getAttribute?.('aHalo')) as THREE.Mesh<THREE.InstancedBufferGeometry>;
+/** How many eyes are lit in the scene (2027-01-01: lights laid over the mist, render/eyeLights.ts; halos until then). */
+const litEyes = (scene: THREE.Scene): number => {
+  const mesh = scene.children.find((c) => (c as THREE.Mesh<THREE.InstancedBufferGeometry>).geometry?.getAttribute?.('aEye')) as THREE.Mesh<THREE.InstancedBufferGeometry>;
   return mesh.geometry.instanceCount;
 };
 
@@ -74,19 +75,19 @@ describe('the eyes of a reviewed form', () => {
     views.update(1, 1, camera());
     expect(g.ecs.c.model.get(ghoul)).toBe('creature:ghoul');
     expect(views.debugFrames()[0].direction).toBe('front');
-    expect(halos(scene)).toBe(1);
+    expect(litEyes(scene)).toBe(1);
 
     const back = new THREE.PerspectiveCamera();
     back.position.set(0, 1.6, -9);
     views.update(1, 1, back);
     expect(views.debugFrames()[0].direction).toBe('back');
-    expect(halos(scene)).toBe(0);
+    expect(litEyes(scene)).toBe(0);
   });
 
   it('are the pack\'s own: a form without them has none', () => {
     const { g, views, scene } = viewsOver(['deep_one']);
     spawnCreature(g, 'deep_one', { x: 0, z: 0, yaw: 0 });
     views.update(1, 1, camera());
-    expect(halos(scene)).toBe(0);
+    expect(litEyes(scene)).toBe(0);
   });
 });
