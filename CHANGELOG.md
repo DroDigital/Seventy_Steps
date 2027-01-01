@@ -5,6 +5,9 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
+- **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
+- **One bell for an Elder Sign.** Finding one tolls the old bell alone, with no second bell over it.
 - **Eyes in the fog.** What the tales say of a creature's eyes is there to be seen now, and it comes through the mist. A ghoul's red pair hangs in the grey before there is a ghoul, with a small haze of its own light about each, and a bank rolling by dims them and gives them back. They used to go out a few steps off.
 - **Eyes that burn, and eyes that only catch your lantern.** Ghouls, gugs, ghasts, zoogs, shoggoths, the Hound, the Haunter, Tsathoggua, Cthulhu and a few others have a light of their own. The Martenses, the Deep Ones, cats, rats and the rest throw yours back: they flash as the head turns to you, and go out when you hood the lantern. Every Martense has one blue eye and one brown.
 - **They are alive.** Eyes blink, each in its own time, but for those that are said never to close. Hypnos half asleep shows only a gleam under his lids and blazes when he wakes, a shoggoth's eyes light and go as they form and sink, and what burned in a creature goes out as it dies.
