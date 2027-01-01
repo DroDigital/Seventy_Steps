@@ -1,6 +1,7 @@
 # The open land's grounds (2026-12-31)
 
-Asked for: "also dramatically improve all open world ground textures of every region in every way."
+Asked for: "also dramatically improve all open world ground textures of every region in every way." And of the photographs, a day later: "don't decimate them into that
+retro style, just at most fix tiling or adjust it a bit to make everything fit visually."
 
 Every realm of the open land stands on grounds of its own, made of photographed ground. This is how one is made, what each realm has and why, where
 the code is, and how to look at it. The rooms, the houses and the creatures wear what they wore (docs/SURFACE_MAPS.md, docs/SURFACE_DETAIL.md).
@@ -10,13 +11,17 @@ the code is, and how to look at it. The rooms, the houses and the creatures wear
 - The grounds were painted in code, blade by blade and stone by stone (2026-12-23), a few for all the realms: a realm was told from its neighbour by its tint
   more than by what lay there. Their things were too large, too: seen from a man's height a fallen leaf was about a foot long.
 - One ground lay over a realm, and one other in patches over it, the same on a level field and on a hillside.
-- At 64 texels to the metre, each of them was over two pixels of the picture wide at the investigator's own feet.
+- At 64 texels to the metre, each of those was over two pixels of the picture wide at the investigator's own feet.
 
 ## What a ground is
 
-One file to a ground, `public/ground/<name>.webp`, 512 texels wide and 1,024 high: its colour above, its height below. It is a tile of four metres that
-wraps at every edge, 128 texels to the metre, about a pixel of the picture each at the investigator's own feet (640×360). The height is what the lantern,
-the lamps and the moon are turned by, what the near field cuts the land's form from, and where the rain stands (docs/SURFACE_MAPS.md).
+One file to a ground, `public/ground/<name>.webp`, 1,024 texels wide and 2,048 high (`SCAN_SIZE`): its colour above, its height below. It is a tile of four
+metres that wraps at every edge, so a texel is four millimetres of ground. The height is what the lantern, the lamps and the moon are turned by, what the
+near field cuts the land's form from, and where the rain stands (docs/SURFACE_MAPS.md).
+
+**It is read as the photograph it is** (2027-01-01): blended between its texels and between its mips, and by four samples along a glancing look, so that a road
+running off keeps its stones. Its relief, which is made at 128 texels a tile as every surface's is, is blended the same way. What is painted in code stays as crisp as it was, a texel a square; the game's own filter does
+the rest to both.
 
 `src/data/groundScans.ts` names them all. Each says three things of itself besides:
 
@@ -88,8 +93,9 @@ The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md)
 | `src/render/groundScans.ts` | Reads a file into its colour and its height |
 | `src/render/madeWorker.ts`, `madeAhead.ts` | The files are read on the threads that make every other surface, before the menu opens, and each one's form is made there too |
 | `src/render/textures.ts`, `reliefForm.ts` | `generateTexture` and the relief's forms answer from the file, or from the stand-in |
-| `src/render/worldMaterial.ts` `pairTexture` | A realm's two patches in one picture, the one above the other, so that the second costs the shader no sampler |
-| `src/render/shaders/patches.ts` | Where each patch lies, said once for the pixels and for the near field's points |
+| `src/render/worldMaterial.ts` | `smooth`: how a photograph is read. `pairTexture`: a realm's two patches in one picture, the one above the other, so that the second costs the shader no sampler |
+| `src/render/shaders/relief.ts` `reliefTexel` | One array holds every relief; a slope told below nothing (`reliefAtlas.ts`) is a photograph's, and blended, and any other is read a texel at a time |
+| `src/render/shaders/patches.ts` | Where each patch lies, said once for the pixels and for the near field's points; and `inRow`, which keeps what is blended at the edge of the one tile of a pair from taking in the other |
 | `src/render/terrainMesh.ts` | Lays them on the land |
 
 Three things to know before changing it:
@@ -106,7 +112,8 @@ Three things to know before changing it:
 - `node tools/ground_studio.mjs <out.png> [--views feet,eye,over,slope,road,shore] <region ...|all>`: the land alone, in seconds. `over` is where repeats show.
   `--nth 1,2,3` other places of the kind, `--wet 1` in the rain, `--phase` the hour.
 - `node tools/ground_shots.mjs <out> --views floor,near,field,far --quick <region ...>`: in the running game, with all that stands and grows there.
-- `tests/groundScans.test.ts`: a file, a recipe, a stand-in and a use for each; a ground of its own for every realm and no two alike; every photograph credited.
+- `tests/groundScans.test.ts`: a file of its size, a recipe, a stand-in and a use for each; that they are read smoothly and the painted ones not; a ground of its own for every realm
+  and no two alike; every photograph credited.
   `tests/groundFaces.test.ts`: nothing of a room, a wall or a body underfoot, and no paved strand. `tests/madeAhead.test.ts`: how a file is read, what happens where there
   is none, and how one that comes late takes its place. `tests/demo/grounds.test.ts`: only the demo's own in the demo.
 
@@ -114,6 +121,8 @@ Measured: 45 files, 9.2 MB in all; the demo ships ten of them, 2.0 MB. They are 
 
 ## What was settled, and why
 
+- **Smooth, not crisp.** For a day they were 512 texels a tile and shown a texel a square, as all the world is. That made of a photograph
+  something it is not. They have four times as many texels now, and are blended.
 - **Three ways of hiding repeats, not one.** Turned a quarter, ribbed sand crosses itself in plaids and paving's courses run into each other's sides. Hence the two lists above.
 - **A patch's edge is nibbled.** Cut by the land's broad noise alone it ran straight for metres. A finer noise puts a leaf here and a tuft there past it, and where the
   two patches would meet, the land's own ground lies between.

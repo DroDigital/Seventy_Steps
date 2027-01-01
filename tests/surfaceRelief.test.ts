@@ -83,20 +83,18 @@ describe('surface relief sets (2026-12-20)', () => {
     }
   });
 
-  it("keeps a wall's light on average: the slopes sum to nothing and the cavity averages 1, never under its floor", () => {
-    for (const kind of KINDS) {
-      const tune = SURFACE_RELIEF.kinds[kind]!;
-      for (const seed of SEEDS) {
-        const s = set(kind, seed);
-        const { u, v } = slopesOf(s);
-        const mean = (f: Float32Array): number => f.reduce((a, x) => a + x, 0) / f.length;
-        expect(Math.abs(mean(u)), `${kind} u`).toBeLessThan(s.scale * 0.01 + 0.002);
-        expect(Math.abs(mean(v)), `${kind} v`).toBeLessThan(s.scale * 0.01 + 0.002);
-        const cav = Array.from({ length: s.data.length / 4 }, (_, i) => s.data[i * 4 + 2] / 128);
-        expect(Math.abs(cav.reduce((a, x) => a + x, 0) / cav.length - 1), kind).toBeLessThan(0.01);
-        expect(Math.min(...cav), kind).toBeGreaterThanOrEqual(tune.floor - 0.01);
-        expect(Math.min(...cav), kind).toBeLessThan(0.99); // (there are hollows)
-      }
+  it.each(KINDS)("%s keeps a wall's light on average: the slopes sum to nothing and the cavity averages 1, never under its floor", (kind) => { // (2027-01-01: a test to a kind, as above: the photographed grounds doubled them)
+    const tune = SURFACE_RELIEF.kinds[kind]!;
+    for (const seed of SEEDS) {
+      const s = set(kind, seed);
+      const { u, v } = slopesOf(s);
+      const mean = (f: Float32Array): number => f.reduce((a, x) => a + x, 0) / f.length;
+      expect(Math.abs(mean(u)), 'u').toBeLessThan(s.scale * 0.01 + 0.002);
+      expect(Math.abs(mean(v)), 'v').toBeLessThan(s.scale * 0.01 + 0.002);
+      const cav = Array.from({ length: s.data.length / 4 }, (_, i) => s.data[i * 4 + 2] / 128);
+      expect(Math.abs(cav.reduce((a, x) => a + x, 0) / cav.length - 1)).toBeLessThan(0.01);
+      expect(Math.min(...cav)).toBeGreaterThanOrEqual(tune.floor - 0.01);
+      expect(Math.min(...cav)).toBeLessThan(0.99); // (there are hollows)
     }
   });
 

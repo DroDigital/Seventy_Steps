@@ -1,7 +1,7 @@
 # Surface relief maps: Phase 1 audit (2026-12-20)
 
-> **Since then (2026-12-31).** The open land's grounds are photographed now, and not painted: 512 texels to a tile of four metres, 128 to the metre, each with its height in its own file
-> (docs/GROUNDS.md). Where this audit says that all the world's surfaces are procedural, that the ground has 32 texels to the metre, or what its grounds' forms are made from, it says what was so on
+> **Since then (2026-12-31).** The open land's grounds are photographed now, and not painted: 1,024 texels to a tile of four metres, each with its height in its own file
+> (docs/GROUNDS.md), and they and their relief are read smoothly, where D3 below chose a facet to a texel: that is still so of all that is painted. Where this audit says that all the world's surfaces are procedural, that the ground has 32 texels to the metre, or what its grounds' forms are made from, it says what was so on
 > 20 December. The relief itself works as told here: a photographed ground's form is read from its file where a painted one's came from what it was painted with.
 
 This audit covers adding height, normal and cavity-AO data to the world's procedural textures. It is read-only: no code was changed. Measurements came from Node (Vitest) and from the running game in Chromium SwiftShader (`?fresh&debug`, 640 × 360) at `53194d4`. File references are `path:line` at that commit.
