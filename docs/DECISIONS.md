@@ -9409,6 +9409,12 @@ The author: "Please ensure the lantern does not clip through the character's coa
 - **Tests changed**: the coat's tests swing the lantern before they lay the coat, as the game does (`tests/clothes.ts`). The one on his knees leaves out the cloth under the lantern, where the breeches give way with it. A blow that holds him lets the cloth under the lantern go by up to 4 mm, since the lantern swings on. The oil's is measured against the lantern's own lean.
 - **What falls short**: his left hand may still pass through the lantern's hood for a moment, as it did before; for about a tenth of a second as the rapier's hand lights it (67 mm, 6 before), and a little more than before as he pours with the razor. To put the lantern off his hand would shake it.
 
+## 2027-01-01 — "Fix all 6 issues in Security and quality"
+
+- Code scanning alerts 9, 10 and 14 shared one source. The worker now takes the names it passes to the shot, colour and relief builders from `SHOT_FORMS` and `TEXTURE_KINDS`. It skips malformed tasks and finishes the batch. The test in `madeAhead.test.ts` puts a valid shot after unknown and inherited names and checks the reply and the end marker.
+- Dependabot alerts 33 and 34 affected the SDL installer's separate `node-tar` alias. It now requires tar 8.2.4 or later in 8.x. For alert 36, `@electron/asar` 4.3.4 still asks for glob 14, so its override selects glob 15.0.21. Remove that override when ASAR takes a patched version itself.
+- Both TypeScript checks and all 32 worker and packaging tests passed. After a clean install with scripts disabled, both npm audits reported zero vulnerabilities. The Linux SDL archive unpacked with its library links flattened, and a nested file was packed into an ASAR and read back.
+
 ## 2027-01-01, the helper beside the game on a Mac (the author: "Can you remove the seventy steps helper window without sacrificing quality or performance?", "I think its an electron helper", "does this helper only opens on Mac or windows and linux too ?")
 
 - **What it was.** The process that reads the controllers (`desktop/padWorker.js`, round 36) runs in Electron's helper app, which asks macOS for no icon (`LSUIElement`). SDL (2.32.8, `SDL_cocoaevents.m`) undoes that as it starts: `Cocoa_RegisterApp` makes the process an ordinary app (an icon in the Dock, a menu bar, a place in Cmd+Tab),
