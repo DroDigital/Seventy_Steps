@@ -116,6 +116,7 @@ export const ARKHAM: Planting = {
     up: [
       { on: 'ruin', form: 'bittersweet', share: 0.8, tall: [0.8, 2.6] },
       { on: 'wall', form: 'bittersweet', share: 0.55, tall: [0.5, 1.2] },
+      { on: 'house', form: 'bittersweet', share: 0.3, tall: [3, 6.5], rich: 0.6 },
       { on: 'house', form: 'bittersweet', share: 0.3, tall: [1.6, 4.4] },
       { on: 'pillar', form: 'bittersweet', share: 0.7, tall: [1, 3] },
       { on: 'tree', form: 'bittersweet', share: 0.4, tall: [1.2, 3.6] },

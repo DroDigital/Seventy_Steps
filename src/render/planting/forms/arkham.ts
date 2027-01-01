@@ -20,13 +20,14 @@ const RUST: Tones = [hex('#38221b'), hex('#7c4f3a'), hex('#b98f66')];
 const OCHRE: Tones = [hex('#5c4a26'), hex('#a98a48'), hex('#dcc78c')];
 const SEDGE: Tones = [hex('#33311f'), hex('#7c7546'), hex('#c6b980')];
 const CABBAGE: Tones = [hex('#2a301e'), hex('#66703f'), hex('#adae74')];
-const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#a58c48'), hex('#d6c284'), hex('#d3c89f'), hex('#96746a')];
+const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#93793f'), hex('#c9b47c'), hex('#d3c89f'), hex('#96746a')];
 const [MAROON, LIVER, SPADIX] = [hex('#54302e'), hex('#7e5148'), hex('#d8c48a')];
 const [RAY, RAYDARK, DIMEYE] = [hex('#c6c2b0'), hex('#8c897a'), hex('#8a7440')];
 const [CANE, CANESICK, THORN] = [hex('#6b4438'), hex('#a09178'), hex('#b08a6c')];
 const [ASH, CINDER, ROT] = [hex('#99968e'), hex('#5b5852'), hex('#4c3a2a')];
 const [MOSS, MOSSTIP] = [hex('#3c4226'), hex('#8b8f54')];
 const [WOOD, BERRY, BERRYHUSK] = [hex('#57493c'), hex('#b5532f'), hex('#d9b25c')];
+const DOWN = hex('#a49b82');
 const DARK: RGB = [0.045, 0.045, 0.04];
 
 const rank = leafOf(RANK);
@@ -160,13 +161,14 @@ function rods(p: Pen, r: Rng, state: State): void {
     }
     p.stroke(plume, tapered(1.3, 0.6), () => lit(body, m * 0.7));
     const florets = state === 'husk' ? 34 : 88;
+    const over = state === 'rank' ? [0.1, 0.95, 0.25, 0.7, 0.15, 0.5][k % 6]! : 0; // (late October: some of the plumes have gone over into grey down)
     for (let i = 0; i < florets; i++) {
       const t = (i + r()) / florets;
       const q = along(plume, t);
       const wide = (state === 'sick' ? 9 : 15) * (1 - t) ** 0.6 + 3;
       const up = -s * (0.2 + 1.5 * r()); // (they stand on the outer side of its bow)
       const at: Point = [q.at[0] + Math.sin(q.way + up) * wide * r(), q.at[1] + Math.cos(q.way + up) * wide * r()];
-      p.petal(at, q.way + up * 0.8 + (r() - 0.5), between(r, 5, 8.5), 2.1, () => lit(mixed(body, tip, r()), m * between(r, 0.84, 1.12)));
+      p.petal(at, q.way + up * 0.8 + (r() - 0.5), between(r, 5, 8.5), 2.1, () => lit(mixed(mixed(body, tip, r()), DOWN, over * between(r, 0.6, 1)), m * between(r, 0.82, 1.1)));
     }
   }
 }
