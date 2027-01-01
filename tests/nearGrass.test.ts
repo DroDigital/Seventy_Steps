@@ -5,7 +5,7 @@
  * horse's instanced bones to the patch that places their own.
  */
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getRegion } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
 import { createNearGrass, NEAR_GRASS } from '../src/render/nearGrass';
@@ -17,6 +17,9 @@ import { contactsOf, edgeDistance } from '../src/world/groundContact';
 import { roadShare } from '../src/world/regionPlan';
 import { surface } from '../src/world/terrain';
 import { chunkOf } from '../src/world/worldMap';
+
+// How a land is strewn where no realm is planted (data/plantings.ts): here none is, or there would be no strewn wood left to measure (2027-01-01).
+vi.mock('../src/data/plantings', async (whole) => ({ ...(await whole<typeof import('../src/data/plantings')>()), PLANTINGS: {}, isPlanted: () => false }));
 
 /** An open spot in the middle of a region's tile (no prop within 6 m). */
 function openIn(id: string): { x: number; z: number } {
