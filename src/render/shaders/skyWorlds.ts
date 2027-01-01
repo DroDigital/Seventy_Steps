@@ -109,14 +109,13 @@ vec3 neighbour(vec3 d, vec3 col, float t) {
 
 // What is seen through the arch that stands over the place (the arch itself is a thing of the far land, and is drawn there): another sky, no part of this one. Metres, on the plane it stands in.
 #define GATE_WIDE ${GATE.wide.toFixed(1)}
-#define GATE_SPRING ${GATE.spring.toFixed(1)}
 vec2 gateOf(vec3 d, out float far) {
   far = length(uPlace.xz);
   float off = turnTo(atan(d.x, d.z), atan(uPlace.x, uPlace.z));
   if (abs(off) > 1.4) return vec2(1e5);
   return vec2(tan(off) * far, d.y / max(length(d.xz), 0.05) / max(cos(off), 0.1) * far);
 }
-float gateFrom(vec2 p) { return p.y > GATE_SPRING ? length(vec2(p.x, p.y - GATE_SPRING)) : abs(p.x); } // how far from its middle, as a round arch measures it
+float gateFrom(vec2 p) { return p.y > uPlace.y ? length(vec2(p.x, p.y - uPlace.y)) : abs(p.x); } // how far from its middle, as a round arch measures it: the place is where the round of it springs
 float gateHides(vec3 d) {
   float far;
   return step(gateFrom(gateOf(d, far)), GATE_WIDE);
@@ -127,7 +126,7 @@ vec3 gated(vec3 d, vec3 col, float t) {
   if (abs(p.x) > 1e4 || d.y < -0.05) return col;
   float px = skyPx * far;
   float r = gateFrom(p);
-  vec2 q = vec2(p.x, p.y - GATE_SPRING * 0.9) / GATE_WIDE;
+  vec2 q = vec2(p.x, p.y - uPlace.y) / GATE_WIDE + vec2(0.0, 0.15);
   float s = length(q);
   float deep = exp(-s * s * 2.2);
   vec2 w = spun(1.9 * exp(-s * 1.1) + t * 0.011) * q; // wound in toward what is at the end of it
