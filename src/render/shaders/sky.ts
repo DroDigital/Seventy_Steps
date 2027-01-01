@@ -141,9 +141,10 @@ void main() {
     return;
   }
   float level = d.y; // how high the pixel itself looks
-  float seam;
-  float tint;
-  d = trueWay(d, seam, tint);
+  vec3 looked = d;
+  vec2 cut;
+  float pane;
+  d = trueWay(d, cut, pane);
   float h = d.y;
   vec3 m = normalize(uMoonDir);
   float rise = max(h, 0.0);
@@ -183,7 +184,9 @@ void main() {
   float washed = 1.0 - 0.8 * exp(-a * 2.5) * step(0.001, uMoon); // the moon washes out what is faint near itself
   if (uGalaxy.a > 0.001 && seen > 0.0) col += milkyRoad(d) * clear * washed;
   if (uZodiac.y > 0.001) col += zodiacal(d);
+  if (uNebulae > 0.001) col += nebulae(d) * uNebulae * clear;
   if (uAurora > 0.001 && seen > 0.0) col += curtains(d, uTime) * uAurora;
+  if (uBeams > 0.001) col += beams(d, uTime) * uBeams;
   if (uInfall > 0.001) col += infall(d, uTime) * uInfall;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
   if (uWorldA.x > 0.001) col = mix(col, vaulted(d, col, uTime), uWorldA.x);
@@ -205,11 +208,22 @@ void main() {
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
+  if (uWorldA.w > 0.001 && uMoon > 0.0) for (int i = 0; i < 2; i++) { // the moons that the miasma makes of it: pressed out of round, each split where a cut goes through
+    vec3 f = falseMoon(i, m);
+    if (dot(d, f) < 0.8) continue;
+    vec3 t1 = normalize(cross(f, vec3(0.0, 1.0, 0.0)));
+    vec3 t2 = cross(t1, f);
+    float fr = uMoon * FALSE_MOONS[i].w * (1.0 + uMoonSwell);
+    vec2 fp = vec2(dot(d, t1), dot(d, t2)) / fr;
+    fp = (fp + fp.yx * vec2(0.3, 0.12)) * vec2(0.86, 1.2);
+    float off = length(fp);
+    col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, 1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off));
+    col += mc * FALSE_MOONS[i].z * 0.16 * exp(-max(off - 1.0, 0.0) * 0.9) * step(1.0, off) * (1.0 - ov) * (1.0 - paneClear(looked));
+  }
   if (uShaft > 0.001) col += shafted(d) * uShaft * (1.0 - ov);
   col = col * (1.0 - own.a) + own.rgb;
   if (uDeckA.y > 0.001) col += ringedFire(d) * uDeckA.y * (1.0 - 0.7 * ov);
   col = col * (1.0 - weather.a) + weather.rgb;
-  if (uMirage > 0.001) col = mirage(d, col, uTime);
   if (uWorldA.z > 0.001) col = mix(col, gated(d, col, uTime), uWorldA.z);
   if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
   if (uHeat.y > 0.001) {
@@ -218,7 +232,7 @@ void main() {
     col += vec3(0.7, 0.78, 1.0) * uHeat.y * bank * (0.4 + 1.1 * smoothstep(0.3, 0.7, fbm(vec2(away * 6.0, h * 16.0) + 3.0))); // lit from within, in sheets
   }
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
-  col = col * tint + (vec3(0.5, 0.62, 0.56) * exp(-seam / 0.0035) * 0.11 + vec3(0.03, 0.045, 0.036) * exp(-seam / 0.06)) * uWorldA.w; // where two planes of a broken sky meet
+  if (uWorldA.w > 0.001) col = mix(miasma(looked, cut, pane, col, uTime), col, 0.8 * ov);
   col += vec3(0.8, 0.85, 1.0) * uFlash * (0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov);
   col = mix(col, uFogColor, 1.0 - smoothstep(-0.09, 0.03, level)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
   gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);

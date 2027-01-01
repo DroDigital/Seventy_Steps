@@ -21,6 +21,7 @@ import { darkOf, NIGHT } from '../../src/systems/clock';
 import { signPlace, teleport } from '../../src/systems/checkpoints';
 import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
+import { CLEAR_PANE } from '../../src/data/skies';
 import { surface } from '../../src/world/terrain';
 import { createWonders } from '../../src/render/wonders';
 
@@ -93,14 +94,17 @@ function stand(s: SkyShot): THREE.Vector3 {
   return new THREE.Vector3(p.x, y, p.z);
 }
 
+/** What a mind so far gone does to the sky (render/fx.ts). */
+const madOf = (mind: number): { strange: number; spin: number } => computeFx({ ...state, sanity: 100 * (1 - mind), cap: 1 });
+
 function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
   clock += dt;
   camera.updateMatrixWorld();
   const time = clock;
   look.update(time, s.region, false, camera.position, true, darkOf(s.phase));
   sky.update(camera, time, s.region, false);
-  const spin = 0;
-  sky.strange(s.mind, spin);
+  const mad = madOf(s.mind);
+  sky.strange(mad.strange, mad.spin);
   skyline.update(camera, time, s.region, false);
   if (s.wonder) wonders.update(camera, time, false);
   mist.snap();
@@ -133,6 +137,11 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
   Object.assign(g.overworld!.weather, { kind: s.weather, want: s.weather, amount: s.weather === 'clear' ? 0 : 1 });
   // the game's clock is held at the hour asked, and the pictures follow one another in its own seconds
   clock += 5;
+  if (s.mind > 0) { // (the stars take their time to come up to their pace)
+    const mad = madOf(s.mind);
+    sky.strange(mad.strange, mad.spin);
+    for (let k = 0; k < 60; k++) sky.update(camera, (clock += 0.05), s.region, false);
+  }
   const at = clock;
   NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - at) % CLOCK.night) + CLOCK.night) % CLOCK.night;
   for (let k = 0; k < 2; k++) frame(s, foot, 1 / 60);
@@ -205,7 +214,9 @@ function place(s: Pick<SkyShot, 'region' | 'at'>): [number, number] {
   camera.position.set(foot.x, foot.y + 3.2, foot.z);
   camera.updateMatrixWorld();
   sky.update(camera, clock, s.region, false);
-  const at = (sky.mesh.userData.forms as { place: THREE.Vector3 }).place;
+  const forms = sky.mesh.userData.forms as { place: THREE.Vector3; now: { miasma: number } };
+  if (forms.now.miasma) return [(CLEAR_PANE.bearing * 180) / Math.PI, (CLEAR_PANE.up * 180) / Math.PI]; // (what its form turns about)
+  const at = forms.place;
   return [(Math.atan2(at.x, at.z) * 180) / Math.PI, Math.min(38, (Math.atan2(at.y, Math.hypot(at.x, at.z)) * 180) / Math.PI)];
 }
 
