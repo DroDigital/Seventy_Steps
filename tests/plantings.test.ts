@@ -39,7 +39,7 @@ const grown = (plan: Plan, level: Level, x0: number, z0: number, side: number): 
   return out;
 };
 const told = (g: Growth): string => `${g.form} ${g.x.toFixed(3)},${g.z.toFixed(3)} ${g.tall.toFixed(3)}`;
-const all = (p: Planting): Grown[] => [...p.places.flatMap((q) => [...q.floor, ...(q.drifts ?? []), ...(q.runs ?? []).flat(), ...(q.tall?.of ?? [])]), ...(p.glades ? [...p.glades.floor, ...p.glades.rim, ...p.glades.hearts] : [])];
+const all = (p: Planting): Grown[] => [...p.places.flatMap((q) => [...q.floor, ...(q.drifts ?? []), ...(q.runs ?? []).flat(), ...(q.beds ?? []).flatMap((b) => [...b.floor, ...(b.stand ?? [])]), ...(q.tall?.of ?? [])]), ...(p.glades ? [...p.glades.floor, ...p.glades.rim, ...p.glades.hearts] : [])];
 
 /** The ground as its mesh lies, two triangles to a square metre (render/terrainMesh.ts): at the edge of a sunken bed a third of a metre off what the land's own function says between those points. */
 function drawnGround(x: number, z: number): number {
