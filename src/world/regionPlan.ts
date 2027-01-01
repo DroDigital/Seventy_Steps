@@ -327,3 +327,17 @@ function nearSegment(x: number, z: number, a: XZ, b: XZ, reach: number): boolean
   return x >= Math.min(a.x, b.x) - reach && x <= Math.max(a.x, b.x) + reach &&
     z >= Math.min(a.z, b.z) - reach && z <= Math.max(a.z, b.z) + reach;
 }
+
+/**
+ * How far the middle of a road is from (x, z), as a cart road's vertices tell it (2027-01-01; render/shaders/cartRoad.ts): 1 upon it, 0 at `reach` and past it.
+ * From a road of another breadth it is so told that the road's edge, `half` from the middle of this realm's own, lies where it does lie.
+ */
+export function roadWay(segs: readonly RoadSeg[] | undefined, x: number, z: number, half: number, reach: number): number {
+  let way = 0;
+  for (const s of segs ?? []) {
+    const wider = s.width / 2 - half;
+    if (!nearSegment(x, z, s.a, s.b, reach + wider)) continue;
+    way = Math.max(way, 1 - Math.max(0, segmentDistance(x, z, s.a, s.b) - wider) / reach);
+  }
+  return Math.min(1, way);
+}

@@ -216,6 +216,77 @@ def strew(g, colours, count, size, seed, long=1.6, lift=0.12, where=None):
     return out
 
 
+def _petal(rng, n):
+    """One fallen petal from above, `n` texels a side, by eight times as many: narrow and deep-coloured at its root, broad and pale at its notched lip, one side of it curled up into the light."""
+    k = 8
+    t = (np.arange(n * k) + 0.5) / (n * k) * 2 - 1
+    xx, yy = np.meshgrid(t, t)
+    a, slim, bend = rng.random() * 2 * np.pi, 0.60 + 0.28 * rng.random(), 0.35 * (rng.random() - 0.5)
+    u, v = xx * np.cos(a) + yy * np.sin(a), yy * np.cos(a) - xx * np.sin(a)
+    along = (u + 0.95) / 1.85  # 0 its root, 1 its lip
+    v = v - bend * (along - 0.5) ** 2 * 1.6
+    half = slim * np.sqrt(np.clip(along, 0, 1)) * np.clip(1 - np.clip(along - 0.52, 0, 1) ** 2 * 2.9, 0, 1) ** 0.5
+    notch = (0.13 - 0.5 * np.abs(v)).clip(0)
+    inside = (np.abs(v) < half) & (along > 0) & (along < 1 - notch)
+    w = np.clip(v / np.maximum(half, 1e-3), -1, 1)
+    curl = rng.choice([-1, 1])
+    light = (0.70 + 0.42 * along) * (1 + 0.20 * curl * w) * (1 - 0.13 * np.exp(-(w / 0.13) ** 2)) * (1 - 0.06 * (np.sin(w * 17) > 0.6))
+    deep = np.clip(0.95 - along * 1.25, 0, 1)  # how much of its root's own colour
+    lift = 0.35 + 0.65 * np.clip(curl * w, 0, 1) * along
+    cell = lambda m: m.reshape(n, k, n, k).mean((1, 3))
+    share = cell(inside.astype(float))
+    part = lambda m: cell(m * inside) / np.maximum(share, 1e-3)
+    return share, part(light), part(deep), part(lift)
+
+
+def _flower(rng, n, petals=5):
+    """One small flower that looks up: its petals about a golden eye, each darker toward it and creased, lapping over the next."""
+    k = 8
+    t = (np.arange(n * k) + 0.5) / (n * k) * 2 - 1
+    xx, yy = np.meshgrid(t, t)
+    r, a = np.hypot(xx, yy), np.arctan2(yy, xx) + rng.random() * 6.283
+    lean = rng.random() * 6.283
+    f = (a * petals / (2 * np.pi)) % 1.0 - 0.5
+    rim = 0.94 * (0.40 + 0.60 * np.sqrt(np.clip(1 - (2 * f) ** 2, 0, 1)))
+    inside = r < rim
+    light = (0.62 + 0.42 * np.clip(r / 0.8, 0, 1)) * (1 - 0.16 * np.exp(-(f / 0.07) ** 2)) * (1 + 0.16 * f * 2) * (1 + 0.10 * np.cos(a - lean))
+    eye = np.clip((0.25 - r) / 0.06, 0, 1)
+    lift = 0.45 + 0.55 * r
+    cell = lambda m: m.reshape(n, k, n, k).mean((1, 3))
+    share = cell(inside.astype(float))
+    part = lambda m: cell(m * inside) / np.maximum(share, 1e-3)
+    return share, part(light), part(eye), part(lift)
+
+
+def fallen(g, colours, root, count, size, seed, where=None, kind='petal', lift=0.10, shade=0.42, apart=0.0):
+    """Petals or flowers on it (2027-01-01), each drawn as one: `root` the colour at a petal's root or of a flower's eye; `apart`: the metres no two of this strewing stand nearer than."""
+    rng = np.random.default_rng(seed)
+    out = g.copy()
+    make = _petal if kind == 'petal' else _flower
+    bank = []
+    for _ in range(40):
+        n = max(5, int(round(size * (0.72 + 0.56 * rng.random()) / METRES * SIZE)))
+        bank.append((n, *make(rng, n)))
+    at = []
+    for _ in range(count):
+        x, y = (int(c) for c in rng.integers(0, SIZE, 2))
+        if where is not None and where[y, x] < 0.5:
+            continue
+        if apart and any(min(abs(x - p), SIZE - abs(x - p)) ** 2 + min(abs(y - q), SIZE - abs(y - q)) ** 2 < (apart / METRES * SIZE) ** 2 for p, q in at):
+            continue
+        at.append((x, y))
+        n, share, light, deep, up = bank[rng.integers(len(bank))]
+        c = np.asarray(colours[rng.integers(len(colours))]) * (0.90 + 0.18 * rng.random())
+        jj, ii = np.meshgrid((np.arange(n) + y) % SIZE, (np.arange(n) + x) % SIZE, indexing='ij')
+        # its shadow, a texel down and across of it
+        js, is_ = (jj + 1) % SIZE, (ii + 1) % SIZE
+        out.c[js, is_] = out.c[js, is_] * (1 - shade * share)[..., None]
+        paint = np.clip((c * (1 - deep[..., None]) + np.asarray(root) * deep[..., None]) * light[..., None], 0, 1)
+        out.c[jj, ii] = out.c[jj, ii] * (1 - share[..., None]) + paint * share[..., None]
+        out.h[jj, ii] = np.maximum(out.h[jj, ii], (out.h[jj, ii] + lift * up) * (share > 0.4))
+    return out
+
+
 # ---- what hands laid: blocks, drawn here, whose faces are photographed stone
 
 def courses(seed, rows, across, chip=0.02, uneven=0.35):
@@ -298,6 +369,13 @@ def engrave(g, line, deep=0.5, dark=0.45):
     return Ground(g.c * (1 - dark * line)[..., None], g.h * (1 - deep * line))
 
 
+def from_middle(x, ids, n):
+    """How many texels each texel lies along `x` from the middle of its own block, also where that block goes on over the tile's edge (by the mean itself, its canted face was broken there in a line)."""
+    a = x * (2 * np.pi / SIZE)
+    sin, cos = [np.bincount(ids.ravel(), w.ravel(), n)[ids] for w in (np.sin(a), np.cos(a))]
+    return np.angle(np.exp(1j * (a - np.arctan2(sin, cos)))) * SIZE / (2 * np.pi)
+
+
 def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.12, sunk=0.0):
     """Blocks with the faces of `stone`, each cut from another place of it and turned its own way, some higher and some canted; `joint` lies between them; `sunk`: the share of them it has covered."""
     ids, edge = blocks
@@ -314,8 +392,7 @@ def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.1
     warm = (rng.random(n) - 0.5) * vary * 0.5
     c = c * (tone_[inv][..., None] * (1 + warm[inv][..., None] * np.array([1.0, 0.1, -1.0])))
     a, cant = rng.random(n) * 2 * np.pi, rng.random(n) * uneven
-    mx, my = [np.bincount(inv.ravel(), w.ravel())[inv] / np.bincount(inv.ravel())[inv] for w in (xx.astype(float), yy.astype(float))]
-    lean = (np.cos(a)[inv] * (xx - mx) + np.sin(a)[inv] * (yy - my)) / SIZE * cant[inv] * 2.2
+    lean = (np.cos(a)[inv] * from_middle(xx, inv, n) + np.sin(a)[inv] * from_middle(yy, inv, n)) / SIZE * cant[inv] * 2.2
     top = 0.80 + (rng.random(n) - 0.5)[inv] * uneven + lean
     face = smooth(gap * 0.4, gap * 0.4 + bevel, edge)
     h2 = top * face ** 0.6 * (1 - 0.16 * (1 - h)) + 0.12 * (1 - face)
@@ -366,7 +443,7 @@ def cap(g, u, v, size, colour, rng):
     i, j = int(x), int(y)
     yy, xx = np.mgrid[-n:n + 1, -n:n + 1]
     a = np.arctan2(yy, xx)
-    wave = 1 + 0.07 * np.sin(a * rng.integers(2, 6) + rng.random() * 6) + 0.04 * np.sin(a * rng.integers(5, 10) + rng.random() * 6)
+    wave = 1 + 0.05 * np.sin(a * rng.integers(1, 4) + rng.random() * 6) + 0.018 * np.sin(a * rng.integers(5, 10) + rng.random() * 6)
     d = np.hypot(xx - (x - i), yy - (y - j)) / (r * wave)
     jj, ii = (yy + j) % SIZE, (xx + i) % SIZE
     under = np.clip((1.32 - d) / 0.32, 0, 1) * 0.55
