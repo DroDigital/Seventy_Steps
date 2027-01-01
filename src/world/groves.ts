@@ -46,7 +46,8 @@ function standing(props: readonly Prop[]) {
   const cells = new Map<number, Contact[]>();
   const key = (i: number, j: number): number => i * 65536 + j;
   const add = (p: Prop): void => {
-    for (const c of contactsOf([p])) {
+    const fence: readonly Contact[] = p.kind === 'fence' ? [{ x: p.x, z: p.z, hx: p.w, hz: Math.max(p.d, 0.1), yaw: p.yaw, round: false, reach: 0 }] : []; // (it has no contact of its own: grass grows through it, but no trunk)
+    for (const c of [...contactsOf([p]), ...fence]) {
       const r = c.round ? c.hx : Math.hypot(c.hx, c.hz);
       for (let i = Math.floor((c.x - r) / K.cell); i <= Math.floor((c.x + r) / K.cell); i++) for (let j = Math.floor((c.z - r) / K.cell); j <= Math.floor((c.z + r) / K.cell); j++) {
         const at = cells.get(key(i, j));

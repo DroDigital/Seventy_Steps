@@ -82,6 +82,13 @@ export function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
 /** A plant's points as the builders lay them, for the program that is asked for ahead (render/kindsAhead.ts). */
 export const plantPoints = (): THREE.BufferGeometry => geometryOf({ place: new Int16Array(12), root: new Int16Array(12), uv: new Uint16Array(6), normal: new Int8Array(12), tint: new Uint8Array(12), wind: new Uint8Array(12), index: new Uint16Array(3), casts: new Uint16Array(3), count: 3, plants: 1, low: 0, high: 1 }, 1);
 
+/** What of a square's points the moon's maps are drawn with (the same buffers; its index is its own). */
+export function throwing(of: THREE.BufferGeometry): THREE.BufferGeometry {
+  const thrown = new THREE.BufferGeometry();
+  for (const name of ['position', 'aSway', 'aRoot', 'uv', 'normal', 'aWind'] as const) thrown.setAttribute(name, of.attributes[name]!);
+  return thrown;
+}
+
 export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'set'>): PlantField {
   const group = new THREE.Group();
   group.name = 'plants';
@@ -147,8 +154,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
     s.plants = cut.plants;
     s.mesh = place(new THREE.Mesh(geo, plantMaterial(planting.region, s.level)));
     if (s.level < 2 && cut.casts.length) {
-      const thrown = new THREE.BufferGeometry();
-      for (const name of ['position', 'aSway', 'aRoot', 'uv', 'normal', 'aWind'] as const) thrown.setAttribute(name, geo.attributes[name]!);
+      const thrown = throwing(geo);
       thrown.setIndex(new THREE.BufferAttribute(cut.casts, 1));
       thrown.boundingSphere = geo.boundingSphere;
       s.shade = place(new THREE.Mesh(thrown, plantDepth(planting.region, s.level)));
