@@ -4,11 +4,11 @@
  * to a distance, the game's own low-resolution frame enlarged about the creature's head. Needs Playwright with a Chromium (`PLAYWRIGHT_MODULE`,
  * `CHROMIUM`, as tools/store_shots.mjs) and the dev server running (`npm run dev`).
  *
- *   node tools/eye_shots.mjs <out dir> [--dists 5,12,25,40] [--region arkham] [--mist 1] [--hour gloaming] [--turn 0] [--unaware] [--dark]
+ *   node tools/eye_shots.mjs <out dir> [--dists 5,12,25,40] [--region arkham] [--mist 1] [--hour gloaming] [--turn 0] [--unaware] [--dark] [--rain] [--phase 1]
  *        [--strip 12 --every 6] [--crop 160] [--zoom 3] [--full] [--url http://127.0.0.1:5173] [--quick] <creature[#variant]> ...
  *
  * `--mist` multiplies the realm's own mist (0: clear air); `--turn` turns the creature so many radians from the lens; `--unaware`: it has not seen the
- * investigator; `--dark`: his lantern is hooded; `--strip n`: so many pictures of each distance, `--every` frames of the game apart, side by side, for
+ * investigator; `--dark`: his lantern is hooded; `--rain`: in heavy rain; `--phase n`: a horror in that phase of its fight (0 the first); `--strip n`: so many pictures of each distance, `--every` frames of the game apart, side by side, for
  * what moves (blinks, heads turning, banks of mist going by); `--crop`: how many pixels of the frame across; `--full`: the whole frame too.
  */
 
@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const out = args[0];
 if (!out || out.startsWith('--')) throw new Error('usage: eye_shots.mjs <out dir> [--dists 5,12,25] [--region arkham] [--mist 1] <creature[#variant]> ...');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const VALUED = ['--dists', '--region', '--mist', '--hour', '--turn', '--strip', '--every', '--crop', '--zoom', '--url', '--sanity', ...PAGE_FLAGS];
+const VALUED = ['--dists', '--region', '--mist', '--hour', '--turn', '--strip', '--every', '--crop', '--zoom', '--url', '--sanity', '--phase', ...PAGE_FLAGS];
 const taken = new Set(VALUED.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const who = args.filter((a, i) => i > 0 && !a.startsWith('--') && !taken.has(i));
 const dists = flag('--dists', '5,12,25,40').split(',').map(Number);
@@ -28,7 +28,7 @@ const page0 = pageOptions(args);
 mkdirSync(out, { recursive: true });
 
 const { browser, page } = await openGame(flag('--url', 'http://127.0.0.1:5173'), { ...page0, errors: true });
-const place = await page.evaluate(async ({ region, mist, hour, sanity, far, dark }) => {
+const place = await page.evaluate(async ({ region, mist, hour, sanity, far, dark, rain }) => {
   const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
   for (const id of HINT_IDS) window.game.overworld.told.add(HINT_KEPT + id);
   const { FOGS } = await import('/src/data/fogs.ts');
@@ -41,7 +41,7 @@ const place = await page.evaluate(async ({ region, mist, hour, sanity, far, dark
     if (!g.overworld) return;
     const need = (HOUR_FROM[hour] + 0.03 - CLOCK.start) * CLOCK.night - g.frame / SIM.hz;
     g.overworld.hurried = ((need % CLOCK.night) + CLOCK.night) % CLOCK.night;
-    if (g.overworld.weather) g.overworld.weather.amount = 0;
+    if (g.overworld.weather) Object.assign(g.overworld.weather, rain ? { kind: 'rain', want: 'rain', amount: 1, until: g.frame + 216000 } : { amount: 0 });
     if (sanity !== null) g.mind.sanity = sanity;
     if (dark) g.player.lantern.hooded = true;
   }, 100);
@@ -82,7 +82,7 @@ const place = await page.evaluate(async ({ region, mist, hour, sanity, far, dark
     if (!best || score < best.score) best = { x, z, score };
   }
   return best;
-}, { region: flag('--region', 'arkham'), mist, hour: flag('--hour', 'gloaming'), sanity: args.includes('--sanity') ? Number(flag('--sanity', '100')) : null, far: Math.max(...dists), dark: args.includes('--dark') });
+}, { region: flag('--region', 'arkham'), mist, hour: flag('--hour', 'gloaming'), sanity: args.includes('--sanity') ? Number(flag('--sanity', '100')) : null, far: Math.max(...dists), dark: args.includes('--dark'), rain: args.includes('--rain') });
 if (!place) throw new Error('no open ground so long in that realm: nearer --dists');
 lap(`place found (${place.x.toFixed(0)}, ${place.z.toFixed(0)}; ${place.score.toFixed(1)})`);
 
@@ -96,7 +96,7 @@ await page.evaluate(async ({ x, z }) => {
 }, place);
 await settle(page, page0.settle);
 
-const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, turn, aware }) => {
+const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, turn, aware, phase }) => {
   const g = window.game;
   const c = g.ecs.c;
   const [id, variant] = spec.split('#');
@@ -106,7 +106,8 @@ const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, tu
     const { spawnCreature } = await import('/src/systems/creatures.ts');
     for (const other of c.brain.keys()) if (other !== g.player.id) c.transform.get(other).pos = { x: place.x + 900, y: 0, z: place.z };
     window.__it = spawnCreature(g, id, { x, y, z, yaw: Math.PI + turn }, variant);
-    c.fight.delete(window.__it); // (a horror not roused is not drawn, and one with a fight is kept to its own place by it)
+    if (phase && c.fight.get(window.__it)) Object.assign(c.fight.get(window.__it), { active: true, phase });
+    else c.fight.delete(window.__it); // (a horror not roused is not drawn, and one with a fight is kept to its own place by it)
     const hides = c.unseen.get(window.__it);
     if (hides) hides.revealed = 1;
     window.fxlab.hold(true);
@@ -132,7 +133,7 @@ const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, tu
   const tall = (await import('/src/data/bodies.ts')).bodyOf((await import('/src/data/registry.ts')).getEntity(id)).height;
   window.__cam.at = [x, y + (tall > 7 ? tall * 0.9 : tall * 0.85), z];
   return tall;
-}, { spec, d, first, place, turn, aware: !args.includes('--unaware') });
+}, { spec, d, first, place, turn, aware: !args.includes('--unaware'), phase: Number(flag('--phase', '0')) });
 
 /** So many frames of the game gone by, drawn at the end of them. */
 const pass = async (n) => {
