@@ -46,8 +46,8 @@ export const ARKHAM: Planting = {
     },
     {
       id: 'sick', weight: 5, likes: { off: [94, 104, 136, 150] }, toward: true,
-      floor: [pale(0.52), mould(0.14), pale(0.34, 0.24, 0.36)],
-      drifts: [open(0.16), { form: 'swollenbrier', share: 0.2, tall: [0.55, 1.05] }, open(0.12), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.2, tall: [0.6, 1.1] }],
+      floor: [pale(0.46), mould(0.2), pale(0.34, 0.24, 0.36)],
+      drifts: [open(0.12), { form: 'swollenbrier', share: 0.24, tall: [0.6, 1.15] }, open(0.1), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.22, tall: [0.6, 1.1] }],
       tall: { share: 0.3, of: [HOLLYHOCKS] },
     },
     {
@@ -97,7 +97,7 @@ export const ARKHAM: Planting = {
   },
   groves: [
     { // "The trees grew too thickly, and their trunks were too big for any healthy New England wood"
-      groves: 105, lone: 260, radius: [10, 19], apart: 5.4, off: [132, 156],
+      groves: 330, lone: 700, radius: [11, 21], apart: 4.7, off: [132, 156],
       kinds: [
         { kind: 'tree', form: 'oak', weight: 0.6, tall: [7, 11], stout: 1.9 },
         { kind: 'tree', form: 'elm', weight: 0.25, tall: [7, 10], stout: 1.6 },

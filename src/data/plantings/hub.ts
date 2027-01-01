@@ -76,7 +76,7 @@ export const HUB: Planting = {
     hearts: [{ ...YEWS, share: 0.5, many: [1] }, { form: 'mums', share: 0.5, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
   },
   groves: {
-    groves: 75, lone: 230, radius: [11, 20], apart: 5.8,
+    groves: 130, lone: 420, radius: [11, 20], apart: 5.4,
     kinds: [
       { kind: 'tree', form: 'elm', weight: 0.5, tall: [7.5, 11.5], stout: 1.15 },
       { kind: 'tree', form: 'oak', weight: 0.3, tall: [6, 9], stout: 1.3 },
