@@ -79,8 +79,9 @@ void main() {
   if (dimmed <= 0.01) return;
   vec3 tone = skyTone(d);
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, d.y), 0.0, 1.0);
+  if (ov >= 1.0) return; // (not through a storm's ceiling, however thin it is there)
   float cloud = 1.0 - (1.0 - skyWeather(d, m, a, vec3(0.0)).a) * (1.0 - skyCover(d, m, tone, uMoonColor, a).a * (1.0 - 0.9 * ov));
-  float through = pow(max(1.0 - cloud, 0.0), 1.6);
+  float through = pow(max(1.0 - cloud, 0.0), 1.6) * (1.0 - ov);
   float low = smoothstep(0.02, 0.34, d.y); // the thick air near the horizon dims and reddens it, and it twinkles there the more
   float light = pow(2.512, -0.54 * (mag - 1.9)) * uStarLook.x; // (as the eye has it: not by the light but by its root)
   float beat = sin(uTime * (2.3 + 3.1 * star.z) + star.z * 60.0) * 0.6 + sin(uTime * (5.1 + 2.0 * star.z) + star.z * 23.0) * 0.4;
