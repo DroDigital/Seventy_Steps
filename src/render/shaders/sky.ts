@@ -154,7 +154,7 @@ void main() {
   vec3 tone = skyTone(d); // the gradient and the moon's quarter shining low on it (shaders/skyTone.ts: the far silhouettes melt into the same light)
   vec3 hours = skyHours(d); // the hour's own light low on the sky
   vec3 col = tone + hours;
-  if (uNebula > 0.001) col += nebula(d, uTime) * uNebula * smoothstep(-0.02, 0.3, h); // gas behind the stars (the Outer Dark)
+  if (uNebula > 0.001) col += nebula(d, uTime) * uNebula * smoothstep(-0.02, 0.3, h) * (1.0 - 0.3 * smoothstep(0.5, 1.0, h)); // gas behind the stars (the Outer Dark)
 
   float lift = smoothstep(0.0, 0.18, h); // cloud and stars thin out toward the horizon
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, rise), 0.0, 1.0);
@@ -186,6 +186,7 @@ void main() {
   if (uZodiac.y > 0.001) col += zodiacal(d);
   if (uNebulae > 0.001) col += nebulae(d) * uNebulae * clear;
   if (uAurora > 0.001 && seen > 0.0) col += curtains(d, uTime) * uAurora;
+  if (uBeams > 0.001) col += beams(d, uTime) * uBeams;
   if (uInfall > 0.001) col += infall(d, uTime) * uInfall;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
   if (uWorldA.x > 0.001) col = mix(col, vaulted(d, col, uTime), uWorldA.x);
@@ -207,23 +208,22 @@ void main() {
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
-  if (uWorldA.w > 0.001) for (int i = 0; i < 2; i++) { // the moons that the miasma makes of it: pressed out of round, each split where a cut goes through
+  if (uWorldA.w > 0.001 && uMoon > 0.0) for (int i = 0; i < 2; i++) { // the moons that the miasma makes of it: pressed out of round, each split where a cut goes through
     vec3 f = falseMoon(i, m);
+    if (dot(d, f) < 0.8) continue;
     vec3 t1 = normalize(cross(f, vec3(0.0, 1.0, 0.0)));
     vec3 t2 = cross(t1, f);
     float fr = uMoon * FALSE_MOONS[i].w * (1.0 + uMoonSwell);
     vec2 fp = vec2(dot(d, t1), dot(d, t2)) / fr;
     fp = (fp + fp.yx * vec2(0.3, 0.12)) * vec2(0.86, 1.2);
     float off = length(fp);
-    if (dot(d, f) < 0.8 || uMoon <= 0.0) continue;
     col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, 1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off));
-    col += mc * FALSE_MOONS[i].z * 0.16 * exp(-max(off - 1.0, 0.0) * 0.9) * step(1.0, off) * (1.0 - ov);
+    col += mc * FALSE_MOONS[i].z * 0.16 * exp(-max(off - 1.0, 0.0) * 0.9) * step(1.0, off) * (1.0 - ov) * (1.0 - paneClear(looked));
   }
   if (uShaft > 0.001) col += shafted(d) * uShaft * (1.0 - ov);
   col = col * (1.0 - own.a) + own.rgb;
   if (uDeckA.y > 0.001) col += ringedFire(d) * uDeckA.y * (1.0 - 0.7 * ov);
   col = col * (1.0 - weather.a) + weather.rgb;
-  if (uMirage > 0.001) col = mirage(d, col, uTime);
   if (uWorldA.z > 0.001) col = mix(col, gated(d, col, uTime), uWorldA.z);
   if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
   if (uHeat.y > 0.001) {

@@ -1,13 +1,13 @@
 /**
  * Cumulus round the horizon (2026-12-31; docs/SKIES.md): towers heaped of round billows, each billow a ball that takes the moon on one side and the low light on its belly, as the painters of about 1900 had
- * them (Parrish's evenings are the pattern). One bank behind another. On one of them the pink marble city of the clouds; and high over them, small and black, the galleys that row up to the moon.
+ * them (Parrish's evenings are the pattern). One bank behind another. And high over them, small and black, the galleys that row up to the moon.
  */
 export const SKY_HEAPS_GLSL = /* glsl */ `
 uniform vec3 uHeapLit;
 uniform vec3 uHeapShade;
 uniform vec3 uHeapUnder;
 uniform vec4 uHeapLook; // how tall, how high their feet, how many go round, the lightning in them
-uniform vec3 uCloudCity; // the city's strength and bearing, and the galleys'
+uniform float uShips; // the galleys
 // The small billows a cloud is made of, as a cauliflower is: the way each faces (xy) and how far it stands out (z).
 #define ROUND_15 14.9606
 #define ROUND_37 36.9239
@@ -111,42 +111,6 @@ vec4 heaped(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   return vec4(light, 1.0 - through);
 }
 
-// The city on the cloud: slim towers and domes of pale rose marble on a bank with a flat foot, a lamp in a window here and there.
-vec4 cloudCity(vec3 d, vec3 tone, vec3 m) {
-  float el = asin(clamp(d.y, -1.0, 1.0));
-  vec2 p = vec2(turnTo(atan(d.x, d.z), uCloudCity.y) * cos(el), el - 0.37) / 0.16;
-  if (abs(p.x) > 2.1 || p.y < -0.9 || p.y > 1.15) return vec4(0.0);
-  float city = 0.0;
-  float shade = 0.0;
-  float gold = 0.0;
-  for (int i = 0; i < 11; i++) {
-    float fi = float(i);
-    float h = hash(vec3(fi, 3.0, 6.0));
-    float x = (fi - 5.0) * 0.135 + 0.05 * (h - 0.5);
-    float crown = 1.0 - pow(abs(fi - 5.0) / 6.4, 1.6);
-    float tall = (0.24 + 0.62 * h) * crown;
-    float w = 0.032 + 0.04 * hash(vec3(fi, 8.0, 1.0));
-    vec2 e = vec2(p.x - x, p.y);
-    float body = step(abs(e.x), w) * step(e.y, tall) * step(-0.1, e.y);
-    float cap = h > 0.45 ? step(abs(e.x), w * 1.25 * (1.0 - (e.y - tall) / (0.1 + 0.12 * h))) * step(tall, e.y) * step(e.y, tall + 0.1 + 0.12 * h) : step(length(vec2(e.x, (e.y - tall) * 0.9)), w * 1.2) * step(tall, e.y); // a spire, or a dome
-    float hit = max(body, cap);
-    if (hit > 0.0) {
-      city = 1.0;
-      shade = 0.62 + 0.38 * smoothstep(-w, w, e.x * sign(turnTo(atan(m.x, m.z), uCloudCity.y))) + 0.06 * crown;
-      gold = body * step(0.8, hash(vec3(floor(e.y * 34.0), fi, 2.0))) * step(abs(e.x), w * 0.45);
-    }
-  }
-  float foot = 0.1 * sf(vec2(p.x * 2.4, 1.0), 4.0) - 0.03 + 0.12 * exp(-p.x * p.x * 1.4);
-  float drop = 0.2 + 0.24 * (1.0 - p.x * p.x / 4.4) * sf(vec2(p.x * 3.0, 4.0), 2.0);
-  float bank = smoothstep(foot + 0.05, foot - 0.03, p.y) * smoothstep(-drop, -drop + 0.16, p.y) * smoothstep(2.1, 1.3, abs(p.x));
-  float puffs = sf(p * vec2(3.0, 5.0), 6.0);
-  vec3 marble = vec3(0.86, 0.62, 0.62) * shade * 0.78 + vec3(1.0, 0.8, 0.46) * gold * 0.7;
-  vec3 cloud = mix(uHeapShade * 1.25, uHeapLit * 0.72, smoothstep(0.35, 0.7, puffs + 0.4 * (p.y - foot) + 0.25)) + uHeapUnder * 0.35 * smoothstep(0.0, -drop, p.y);
-  float op = max(city * smoothstep(-0.12, 0.02, p.y) * 0.92, bank);
-  vec3 c = mix(marble, cloud, bank);
-  return vec4(mix(c, tone, 0.24) * op, op);
-}
-
 // The galleys: small and high, black, two in company and one a long way behind them; they go up by a great bow from the west to the moon, and into her light, their oars going, and the dark is a little silvered where they have been.
 vec4 galleys(vec3 d, vec3 m) {
   vec4 outc = vec4(0.0);
@@ -162,7 +126,7 @@ vec4 galleys(vec3 d, vec3 m) {
     vec3 y = normalize(vec3(0.0, 1.0, 0.0) - at * at.y);
     vec3 side = normalize(cross(y, at));
     float ahead = sign(dot(x, side) + 1e-4);
-    float size = mix(0.044, 0.011, smoothstep(0.0, 1.0, go));
+    float size = mix(0.027, 0.0095, smoothstep(0.0, 1.0, go));
     float px = skyPx / size;
     vec2 p = vec2(dot(d, side) * ahead, dot(d - at * dot(d, at), y)) / size;
     p *= spun(-0.7 * dot(x, y) - 0.05 * sin(uTime * 0.6 + fi * 2.0)); // it pitches a little, as on a swell

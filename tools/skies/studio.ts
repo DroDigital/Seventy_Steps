@@ -21,6 +21,7 @@ import { darkOf, NIGHT } from '../../src/systems/clock';
 import { signPlace, teleport } from '../../src/systems/checkpoints';
 import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
+import { CLEAR_PANE } from '../../src/data/skies';
 import { surface } from '../../src/world/terrain';
 import { createWonders } from '../../src/render/wonders';
 
@@ -118,7 +119,12 @@ function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
   (sky.mesh.userData.atm as { force: Record<string, unknown> }).force = { snap: true, phase: s.phase, veil: s.veil ?? 0 };
   pass.update(camera, time, false, 1);
   const u = (sky.mesh.material as THREE.ShaderMaterial).uniforms;
-  for (const [k, v] of Object.entries(s.set ?? {})) if (u[k]) u[k]!.value = v;
+  for (const [k, v] of Object.entries(s.set ?? {})) {
+    const [name, part] = k.split('.'); // (`uRays.x`: one number of a vector)
+    if (!u[name!]) continue;
+    if (part) (u[name!]!.value as Record<string, number>)[part] = v;
+    else u[name!]!.value = v;
+  }
   updateWorldUniforms(fx, time, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, time, pipeline.size);
   if (s.bare) (pipeline.post.uniforms.uFogAir!.value as THREE.Vector4).x = 0;
@@ -213,7 +219,9 @@ function place(s: Pick<SkyShot, 'region' | 'at'>): [number, number] {
   camera.position.set(foot.x, foot.y + 3.2, foot.z);
   camera.updateMatrixWorld();
   sky.update(camera, clock, s.region, false);
-  const at = (sky.mesh.userData.forms as { place: THREE.Vector3 }).place;
+  const forms = sky.mesh.userData.forms as { place: THREE.Vector3; now: { miasma: number } };
+  if (forms.now.miasma) return [(CLEAR_PANE.bearing * 180) / Math.PI, (CLEAR_PANE.up * 180) / Math.PI]; // (what its form turns about)
+  const at = forms.place;
   return [(Math.atan2(at.x, at.z) * 180) / Math.PI, Math.min(38, (Math.atan2(at.y, Math.hypot(at.x, at.z)) * 180) / Math.PI)];
 }
 

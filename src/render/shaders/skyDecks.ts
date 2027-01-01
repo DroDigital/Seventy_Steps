@@ -6,7 +6,6 @@
 export const SKY_DECKS_GLSL = /* glsl */ `
 uniform vec4 uDeckA; // mares' tails, rings, scales, lenses
 uniform vec4 uDeckB; // the lid, the bars, the wheel, cumulus
-uniform vec3 uPlace; // where the sky's great form stands, from the eye (metres)
 #define PI 3.14159265
 
 // How moonlit cloud is: a: how far off the moon, thick: how thick it is there, edge: how much of the moon's side it shows.
@@ -127,8 +126,8 @@ vec4 lensed(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
     float seam = exp(-pow((f - 0.02) / 0.12, 2.0)) * smoothstep(0.55, 0.05, in1 / max(wide, 0.1)); // between two plates, and only toward the rim
     float grain = 0.5 + 0.5 * sin(y * 17.0 + 2.0 * sn(vec2(q.x * 1.8, fi), 3.0));
     vec3 c = tone * (0.42 + 0.34 * back + 0.07 * grain);
-    c += mc * 0.3 * mix(1.0, 0.3, before) * back * back * mix(0.45, 1.0, toward) * (0.88 + 0.16 * grain);
-    c *= 1.0 - 0.42 * seam;
+    c += mc * 0.42 * mix(1.0, 0.3, before) * back * back * mix(0.45, 1.0, toward) * (0.88 + 0.16 * grain);
+    c *= 1.0 - 0.6 * seam;
     c += mc * (0.07 + 0.72 * exp(-a * 2.4)) * smoothstep(0.16, 0.0, in1) * (0.35 + 0.65 * back) * (0.5 + 0.5 * rim); // the silver of its edge
     light += through * op * c;
     through *= 1.0 - op;
@@ -203,23 +202,25 @@ vec3 shafted(vec3 d) {
   return (vec3(1.0, 0.8, 0.6) * exp(-off * off / (wide * wide)) * exp(-el * 1.9) * 0.3 + vec3(0.7, 0.16, 0.1) * exp(-off * off / 0.018) * exp(-el * 4.2) * smoothstep(0.3, 0.75, reek) * 0.32) * beat * smoothstep(-0.01, 0.03, el);
 }
 
-// Cloud that turns about an eye over the place, wound in.
+// Cloud that turns about an eye, wound in: the eye is the clear window of a broken sky, and it stands there wherever one goes (it is measured round that, not over the land).
 vec4 wheeling(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   if (d.y < 0.0) return vec4(0.0);
-  vec2 q = d.xz * (uPlace.y / (d.y + 0.06)) - uPlace.xz;
-  float r = length(q);
+  float from = acos(clamp(dot(d, PANE_TO), -1.0, 1.0));
+  vec2 q = vec2(dot(d, PANE_BY), dot(d, PANE_ON));
+  float r = 75.0 * pow(from / 0.6, 1.55); // (so the further out, the broader)
+  q *= r / max(length(q), 1e-4);
   float wind = 3.1 * log(max(r, 12.0) / 60.0);
   vec2 s = spun(wind - uTime * 0.018) * q;
   float n = sf(s / 170.0 + 3.0, 2.0);
   float arm = 0.5 + 0.5 * cos(2.0 * (atan(s.y, s.x)) + 5.0 * (n - 0.5));
   float dens = 0.62 * sf(s / 120.0 + 1.6 * n, 5.0) + 0.42 * arm * exp(-r / 1300.0);
-  float eye = smoothstep(46.0, 74.0, r + 22.0 * (n - 0.5));
+  float eye = smoothstep(52.0, 82.0, r + 22.0 * (n - 0.5));
   float body = smoothstep(0.4, 0.72, dens) * eye;
-  vec2 l = normalize(m.xz + 1e-4) * 26.0;
+  vec2 l = spun(0.6) * vec2(0.0, -26.0); // the light is the moon's, from below
   float slope = 0.62 * (sf((s + spun(wind) * l) / 120.0 + 1.6 * n, 5.0) - sf(s / 120.0 + 1.6 * n, 5.0));
   float day = clamp(0.45 - slope * 3.4, 0.0, 1.0);
   float opacity = body * 0.94 * smoothstep(0.0, 0.08, d.y);
-  vec3 c = tone * (0.3 + 1.25 * day + 0.4 * (1.0 - body)) + mc * (0.09 + 0.6 * exp(-a * 2.6)) * day + vec3(0.42, 0.52, 0.42) * exp(-abs(r - 74.0) / 26.0) * 0.5 * eye;
+  vec3 c = tone * (0.3 + 1.25 * day + 0.4 * (1.0 - body)) + mc * (0.15 + 0.6 * exp(-a * 2.6)) * day + vec3(0.42, 0.52, 0.42) * exp(-abs(r - 84.0) / 26.0) * 0.4 * eye;
   return vec4(c * opacity, opacity);
 }
 `;

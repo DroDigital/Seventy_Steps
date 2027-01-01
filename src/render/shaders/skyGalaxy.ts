@@ -75,7 +75,7 @@ vec3 nebulae(vec3 d) {
       tint = mix(vec3(0.72, 0.8, 0.98), vec3(0.98, 0.82, 0.72), smoothstep(0.35, 0.7, rag));
     }
     float dust = sparks(p * 150.0 + fi * 13.0, min(dens * 2.2, 0.85), skyPx * 150.0, 3.0 + fi) + 0.7 * sparks(p * 236.0 + fi * 29.0, min(dens * 2.6, 0.9), skyPx * 236.0, 11.0 + fi);
-    light += tint * (glow * 0.75 + dust * (0.4 + 0.5 * dens)) * N.w;
+    light += tint * (glow * 0.95 + dust * (0.5 + 0.6 * dens)) * N.w;
   }
   return light;
 }

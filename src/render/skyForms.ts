@@ -52,12 +52,14 @@ const formUniforms = () => ({
   uHeapShade: v3(),
   uHeapUnder: v3(),
   uHeapLook: v4(),
-  uCloudCity: v3(),
+  uShips: num(),
   uCurtainLow: v3(),
   uCurtainHigh: v3(),
-  uCurtainHem: v4(),
+  uCurtainHem: v3(),
+  uBands: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  uRays: v3(),
+  uBeams: num(),
   uWorldA: v4(),
-  uMirage: num(),
   uInfall: num(),
 });
 
@@ -96,12 +98,14 @@ export function createSkyForms(): SkyForms {
     u.uHeapShade.value.set(...f.heapShade);
     u.uHeapUnder.value.set(...f.heapUnder);
     u.uHeapLook.value.set(...f.heapLook);
-    u.uCloudCity.value.set(f.city * show, f.cityAt, f.ships * show);
+    u.uShips.value = f.ships * show;
     u.uCurtainLow.value.set(...f.curtainLow);
     u.uCurtainHigh.value.set(...f.curtainHigh);
-    u.uCurtainHem.value.set(...f.curtainHem, f.curtainTurn);
+    u.uCurtainHem.value.set(...f.curtainHem);
+    u.uBands.value.forEach((v, i) => void (f.bands[i] ? v.set(f.bands[i][0], f.bands[i][1], f.bands[i][2], f.bands[i][3] * show) : v.set(0, 0, 0, 0)));
+    u.uRays.value.set(...f.rays);
+    u.uBeams.value = f.beams * show;
     u.uWorldA.value.set(f.vault, f.globe, f.gate, f.miasma).multiplyScalar(show);
-    u.uMirage.value = f.mirage * show;
     u.uInfall.value = f.infall * show;
   };
   return {
