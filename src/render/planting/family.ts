@@ -8,6 +8,8 @@ import type { Rng } from '../../core/rng';
 import type { Level } from '../../world/planting';
 import type { Brush, RGB, Sheet } from './brush';
 import { DREAMLAND_FORMS } from './forms/dreamlands';
+import { INNSMOUTH_FORMS } from './forms/innsmouth';
+import { VERMONT_FORMS } from './forms/vermont';
 import type { Sprout } from './sprout';
 
 export interface Form {
@@ -35,5 +37,5 @@ export interface Family {
 }
 
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS }),
 };

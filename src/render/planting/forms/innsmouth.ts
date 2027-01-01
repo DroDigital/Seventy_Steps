@@ -9,7 +9,7 @@ import { createRng, type Rng } from '../../../core/rng';
 import { bow, hex, layOut, lit, mixed, tapered, type Brush, type Pen, type Point, type RGB } from '../brush';
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
-import { bearing, cross, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
+import { bearing, cross, plus, stemLine, unit, v, type Make } from '../sprout';
 import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type Tones } from './handful';
 
 const SALT: Tones = [hex('#63573f'), hex('#ad9d76'), hex('#e6dbb8')]; // the salt hay, and all that is cured and bleached
@@ -454,7 +454,7 @@ const salthay: Form = {
 const blackrush: Form = {
   variants: [3, 2, 2], bows: true, uneven: 0.1,
   make(b, level, r) {
-    stand(b, r, ['rush'], by(level, 4, 3, 3), by(level, 0.66, 1.2, 3), 1, 0.34, by(level, 2, 1, 1), { light: [0.5, 1.06], flutter: 0.08 }, by(level, 0.4, 0.6, 1.8));
+    stand(b, r, ['rush'], by(level, 4, 3, 2), by(level, 0.66, 1.2, 3), 1, 0.34, by(level, 2, 1, 1), { light: [0.5, 1.06], flutter: 0.08 }, by(level, 0.4, 0.6, 1.8));
   },
 };
 
@@ -462,7 +462,7 @@ const blackrush: Form = {
 const glasswort: Form = {
   variants: [3, 2, 2], uneven: 0.12,
   make(b, level, r) {
-    b.face(v(0, 0.42, 0), v((r() - 0.5) * 0.2, 1, (r() - 0.5) * 0.2), by(level, 1.9, 3.1, 11.5), 'glassmat', { light: [0.86, 0.86], flex: 0 }, r() * 3);
+    b.face(v(0, 0.42, 0), v((r() - 0.5) * by(level, 0.2, 0.1, 0.02), 1, (r() - 0.5) * by(level, 0.2, 0.1, 0.02)), by(level, 1.9, 3.1, 11.5), 'glassmat', { light: [0.86, 0.86], flex: 0 }, r() * 3);
     for (let k = 0; k < by(level, 6, 3, 2); k++) b.card(plus(v(0, -0.08, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.6, 1.7) * by(level, 1, 1.4, 3)), k * 1.3, between(r, 0.74, 1.05), 0.05, by(level, 0.66, 1.1, 5), 'glass', 1, { light: [0.6, 1.08], flex: 0.2 });
   },
 };
@@ -479,7 +479,7 @@ const wrack: Form = {
 const statice: Form = {
   variants: [3, 3, 2], uneven: 0.08,
   make(b, level, r) {
-    stand(b, r, ['statice'], by(level, 4, 3, 3), by(level, 0.62, 0.8, 1.7), 1, 0.16, by(level, 2, 1, 1), { light: [0.6, 1.04], flutter: 0.16 }, by(level, 0.3, 0.5, 1.3));
+    stand(b, r, ['statice'], by(level, 4, 3, 2), by(level, 0.62, 0.8, 1.8), 1, 0.16, by(level, 2, 1, 1), { light: [0.6, 1.04], flutter: 0.16 }, by(level, 0.3, 0.5, 1.3));
   },
 };
 

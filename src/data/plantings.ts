@@ -6,6 +6,8 @@
 
 import type { StandId } from './stands';
 import { DREAMLANDS } from './plantings/dreamlands';
+import { INNSMOUTH } from './plantings/innsmouth';
+import { VERMONT } from './plantings/vermont';
 
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
@@ -153,7 +155,7 @@ export const PLANTED = {
 
 /** The realms that are planted. */
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH }),
 };
 
 /** Whether a realm is planted: it then needs none of the strewn cover (render/groundCover.ts, baseCover.ts, nearGrass.ts). */

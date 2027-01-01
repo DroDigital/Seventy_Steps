@@ -17,6 +17,8 @@ const woodfern = (share: number, high = 0.42): Grown => ({ form: 'woodfern', sha
 const royal = (share: number, high = 1.25): Grown => ({ form: 'royal', share, tall: [0.75, high] });
 const asters = (share: number, high = 0.8): Grown => ({ form: 'asters', share, tall: [0.48, high] });
 const hobble = (share: number, high = 1.5): Grown => ({ form: 'hobblebush', share, tall: [0.85, high], thick: 0.5 });
+/** Young trees in a thicket, each with room about it. */
+const young = (form: 'hemlock' | 'beech', share: number, high = 2.7, thick = 0.11): Grown => ({ form, share, tall: [1, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
 
 const BIRCHES: Group = { form: 'birches', share: 1, tall: [3, 4.8], many: [1, 3], spread: 1.9 };
@@ -27,7 +29,7 @@ const HOBBLES: Group = { form: 'hobblebush', share: 1, tall: [1.2, 1.9], many: [
 
 export const VERMONT: Planting = {
   region: 'vermont',
-  bands: { floor: 24, drift: 42, rise: 0.17 },
+  bands: { floor: 26, drift: 46, rise: 0.1 },
   places: [
     { // the old sheep pastures, gone to hay-scented fern: a pale sea, with the junipers in it like rocks
       id: 'pasture', weight: 0.5, likes: {},
@@ -38,20 +40,20 @@ export const VERMONT: Planting = {
     { // "precipices of fragrant brier and meadow-grass"
       id: 'steep', weight: 0.95, likes: { slope: [0.3, 0.5] },
       floor: [grass(0.55, 0.3, 0.5), hummocks(0.2), grass(0.25)],
-      drifts: [{ form: 'brier', share: 0.4, tall: [0.6, 1.15], thick: 0.62 }, open(0.16), hayfern(0.3, 0.4, 0.62), open(0.14)],
+      drifts: [{ form: 'brier', share: 0.3, tall: [0.6, 1.15], thick: 0.6 }, open(0.16), hayfern(0.3, 0.4, 0.62), young('hemlock', 0.14, 2.4, 0.09), open(0.1)],
       tall: { share: 0.12, of: [{ ...HEMLOCKS, share: 0.6 }, { ...JUNIPERS, share: 0.4 }] },
     },
     { // where the boughs end: "edged with gay autumnal blossoms"
       id: 'hem', weight: 1.02, likes: { shade: [0.01, 0.05, 0.16, 0.26] },
       floor: [grass(0.4), litter(0.35), berries(0.25)],
-      drifts: [asters(0.34), { form: 'goldenrod', share: 0.14, tall: [0.65, 1] }, royal(0.24), { form: 'blueasters', share: 0.1, tall: [0.45, 0.7] }, hayfern(0.18)],
+      drifts: [asters(0.32), { form: 'goldenrod', share: 0.13, tall: [0.65, 1] }, royal(0.2), young('beech', 0.12), { form: 'blueasters', share: 0.09, tall: [0.45, 0.7] }, hayfern(0.14)],
       tall: { share: 0.24, of: [{ ...BEECHES, share: 0.4 }, { ...HOBBLES, share: 0.3 }, { ...BIRCHES, share: 0.3 }] },
     },
     { // "solid, luxuriant masses of forest"
       id: 'wood', weight: 1.25, likes: { shade: [0.14, 0.34] },
       floor: [moss(0.3, 0.2), litter(0.2), berries(0.14), hummocks(0.14), firs(0.12), litter(0.1)],
-      drifts: [woodfern(0.34), open(0.14), hobble(0.2), open(0.08), hayfern(0.14, 0.34, 0.54), open(0.1)],
-      tall: { share: 0.5, of: [{ ...HEMLOCKS, share: 0.5 }, { ...BEECHES, share: 0.32 }, { ...HOBBLES, share: 0.18 }] },
+      drifts: [woodfern(0.28), young('hemlock', 0.16), woodfern(0.12), hobble(0.15), open(0.05), young('beech', 0.13), hayfern(0.11, 0.34, 0.54)],
+      tall: { share: 0.4, of: [{ ...HEMLOCKS, share: 0.5 }, { ...BEECHES, share: 0.32 }, { ...HOBBLES, share: 0.18 }] },
     },
     { // "the endless trickle of brooks": one hears them, and sees the tussocks that stand in them
       id: 'spring', weight: 1.34, likes: { hollow: [0.55, 1] },
@@ -86,7 +88,7 @@ export const VERMONT: Planting = {
     hearts: [{ ...BIRCHES, share: 0.55, many: [3] }, { ...BEECHES, share: 0.25 }, { ...JUNIPERS, share: 0.2 }],
   },
   groves: {
-    groves: 250, lone: 300, radius: [14, 27], apart: 4.6,
+    groves: 400, lone: 320, radius: [15, 29], apart: 4,
     kinds: [
       { kind: 'pine', form: 'hemlock', weight: 0.42, tall: [8, 14] },
       { kind: 'tree', form: 'birch', weight: 0.3, tall: [7, 11] },

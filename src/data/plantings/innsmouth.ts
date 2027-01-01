@@ -52,14 +52,14 @@ export const INNSMOUTH: Planting = {
       drifts: [open(0.7), statice(0.3, 0.3)],
     },
     { // the lines the tides have left, one over another
-      id: 'tideline', weight: 1.34, likes: { high: [4.3, 4.34, 4.4, 4.44] },
+      id: 'tideline', weight: 1.34, likes: { high: [4.32, 4.35, 4.39, 4.42] },
       floor: [wrack(1)],
     },
-    { id: 'springtide', weight: 1.34, likes: { high: [4.98, 5.02, 5.08, 5.12] }, floor: [wrack(1, 0.18)] },
+    { id: 'springtide', weight: 1.34, likes: { high: [5, 5.03, 5.07, 5.1] }, floor: [wrack(1, 0.18)] },
     { // "tidal creeks that wound far inland": the mud of one, and what stands along it
-      id: 'creek', weight: 1.55, likes: { creek: [8, 5.4] },
+      id: 'creek', weight: 1.55, likes: { creek: [9, 6.6] },
       floor: [glass(0.3), hay(0.4, 0.14, 0.24), rush(0.3)],
-      by: { of: 'creek', from: 1.5, to: 7 },
+      by: { of: 'creek', from: 2.2, to: 8 },
       runs: [
         [cord(0.3, 1), reed(0.56), open(0.14)],
         [cord(0.5, 0.95), open(0.5)],
@@ -67,7 +67,7 @@ export const INNSMOUTH: Planting = {
         [open(0.36), statice(0.4, 0.5), open(0.24)],
       ],
     },
-    { id: 'bed', weight: 2.1, likes: { creek: [1.8, 1.2] }, floor: [open(0.72), wrack(0.1, 0.1), open(0.18)] },
+    { id: 'bed', weight: 2.1, likes: { creek: [2.7, 2] }, floor: [open(0.72), wrack(0.1, 0.1), open(0.18)] },
     { // "weed-grown doorsteps", "barren gardens"
       id: 'wall', weight: 1.7, likes: { wall: [0.3, 0.62] },
       floor: [hay(0.5, 0.14, 0.26), wrack(0.14), wormwood(0.2), glass(0.16)],

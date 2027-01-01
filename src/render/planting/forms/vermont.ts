@@ -623,8 +623,9 @@ const bunchberry: Form = {
   variants: [3, 2, 2], uneven: 0.1,
   make(b, level, r) {
     if (level > 0) {
-      b.face(v(0, 0.6, 0), v(0.06, 1, 0.1), by(level, 1, 2.9, 7.4), 'whorlmat', { light: [0.94, 0.94], flex: 0.2 }, r() * 3);
-      b.card(v(0, -0.05, 0), r() * 3, 1, 0.2, by(level, 1, 2, 4), 'mossside', 1, { light: [0.5, 0.9], flex: 0.1 });
+      b.face(v(0, 0.6, 0), v(0.02, 1, 0.03), by(level, 1, 2.9, 7.4), 'whorlmat', { light: [0.94, 0.94], flex: 0.2 }, r() * 3);
+      if (level === 1) for (const a of [0, 2.1]) b.face(plus(v(0, 0.8, 0), bearing(a), 1.5), plus(UP, bearing(a), 0.3), 1, 'whorl', { light: [0.9, 1.02], flex: 0.5 }, r() * 3);
+      else b.card(v(0, -0.05, 0), r() * 3, 1, 0.2, 4, 'mossside', 1, { light: [0.5, 0.9], flex: 0.1 });
       return;
     }
     for (let k = 0; k < 6; k++) {
@@ -639,7 +640,7 @@ const litter: Form = {
   variants: [3, 2, 1], uneven: 0.12,
   make(b, level, r) {
     dome(b, r, 'litter', by(level, 3.4, 4.6, 12), 0.8, { light: [1, 1] }, level === 0);
-    for (let k = 0; k < by(level, 2, 1, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.4, 3.4, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
+    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.4, 3.4, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
   },
 };
 
