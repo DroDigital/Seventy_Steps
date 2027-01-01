@@ -1802,7 +1802,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..277b61ed4 100644
+index 7c60fc975..194a3f437 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1891,7 +1891,7 @@ index 7c60fc975..277b61ed4 100644
 +  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
 +  const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
 +  const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-+  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...wields, ...staffs, ...named(motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
++  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...wields, ...named(motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
 +  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -3614,10 +3614,10 @@ index 000000000..2ad04b2e5
 +});
 diff --git a/tests/bossDeathFall.test.ts b/tests/bossDeathFall.test.ts
 new file mode 100644
-index 000000000..296672c2e
+index 000000000..ac0b58971
 --- /dev/null
 +++ b/tests/bossDeathFall.test.ts
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,102 @@
 +/**
 + * How a great adversary dies (docs/BOSS_MOTION.md; 2027-01-01): what of it has come down on the ground lies there. A clip sways the body to
 + * and fro, and folds it up in its own middle; on the ground that was a body that slid about on ice: Medusa went more than half her height
@@ -3631,7 +3631,7 @@ index 000000000..296672c2e
 +import { staffsOf } from '../src/render/models/life/rig';
 +import { placeOn } from '../src/render/models/life/stand';
 +import { createPose, sampleClip } from '../src/render/models/modelPose';
-+import { ADVERSARIES, living, loadedOf, type Living, type Tick } from './lifeRig';
++import { ADVERSARIES, living, loadedOf, sharpest, type Living, type Tick } from './lifeRig';
 +
 +/** Its death, and a while of it lying there, tick after tick. */
 +function dies(l: Living): Tick[] {
@@ -3690,6 +3690,13 @@ index 000000000..296672c2e
 +    if (goesUnder(living(id, false))) return;
 +    const [now, clip] = [slid(living(id)), slid(living(id, false))];
 +    expect(now, `${(100 * now).toFixed(1)} % of its height, and ${(100 * clip).toFixed(1)} as its clip has it`).toBeLessThan(Math.max(0.05, 0.5 * clip));
++  });
++
++  it.each(DYING)('of %s no arm and no leg is thrown over in one picture', (id) => {
++    const [l, bare] = [living(id), living(id, false)];
++    const limbs = [...new Set([...l.rig.legs.flatMap(({ bones }) => bones.slice(0, -1)), ...l.rig.arms.flatMap(({ upper, fore }) => [upper, fore])])].filter((b) => b >= 0);
++    const [now, clip] = [sharpest(l, dies(l), limbs), sharpest(bare, dies(bare), limbs)];
++    expect(now.much, `${now.bone}@${now.at}, and ${clip.much.toFixed(0)} as its clip has it`).toBeLessThan(Math.max(60, 1.3 * clip.much)); // (a hand that strikes the floor stops there; a knee that went over was 115)
 +  });
 +
 +  /** What has come off `id` at the end of its death, and is not where it was made. */
