@@ -623,19 +623,23 @@ const drowned: Form = {
     }
     const stem = Array.from({ length: 6 }, (_, q) => v(0.02 * Math.sin(q * 2 + r()), (q / 5) * 0.99 - 0.02, 0.16 * (q / 5) ** 1.5));
     b.tube(stem, tapered(0.019, 0.003), by(level, 5, 3, 3), 'pole', { light: [0.74, 1.06], flex: 0.4 });
-    for (let k = 0; k < by(level, 13, 7, 0); k++) {
-      const t = 0.24 + 0.7 * (k / by(level, 13, 7, 1));
+    for (let k = 0; k < by(level, 21, 11, 0); k++) {
+      const t = 0.16 + 0.8 * (k / by(level, 21, 11, 1));
       const at = stem[Math.round(t * 5)]!;
       const from = v(at.x, t * 0.97, 0.16 * t ** 1.5);
       const yaw = (k % 3 === 0 ? Math.PI : 0) + between(r, -1.3, 1.3);
-      const reach = between(r, 0.14, 0.3) * (1.15 - t) * (Math.cos(yaw) > 0 ? 1.1 : 0.6);
+      const reach = between(r, 0.13, 0.42) * (1.12 - t) ** 0.8 * (Math.cos(yaw) > 0 ? 1.1 : 0.62); // (longest to the lee)
       const end = plus(plus(from, bearing(yaw * 0.7), reach), UP, reach * between(r, 0, 0.5));
       const mid = plus(v((from.x + end.x) / 2, (from.y + end.y) / 2, (from.z + end.z) / 2), UP, -0.02);
       const [phase, side] = [r(), unit(plus(UP, bearing(yaw + 1.57), 0.5))];
-      b.strip([from, mid, end], tapered(0.008, 0.003), side, 'pole', { light: [0.8, 1.04], flex: 0.4, bough: [0, 0.03], phase });
-      if (r() < 0.62) {
-        const hang = between(r, 0.1, 0.24);
-        b.strip([plus(end, UP, -hang), plus(end, UP, -hang * 0.5), end], () => 0.045, bearing(r() * 3), 'rags', { v: [0.3, 1], light: [1.06, 0.9], flex: 0.4, bough: [0.3, 0.03], phase, normal: unit(v(0.3, 1, 0.2)) });
+      b.strip([from, mid, end], tapered(0.009, 0.003), side, 'pole', { light: [0.8, 1.04], flex: 0.4, bough: [0, 0.03], phase });
+      if (level === 0) for (const s of [-1, 1]) { // (its own twigs, as bare)
+        const at2 = plus(v((mid.x + end.x) / 2, (mid.y + end.y) / 2, (mid.z + end.z) / 2), UP, s * 0.004);
+        b.strip([at2, plus(plus(at2, bearing(yaw * 0.7 + s * between(r, 0.5, 1)), reach * 0.42), UP, reach * between(r, -0.1, 0.42))], tapered(0.005, 0.002), UP, 'pole', { light: [0.84, 1.06], flex: 0.4, bough: [0.03, 0.05], phase });
+      }
+      if (r() < 0.46) {
+        const hang = between(r, 0.08, 0.26);
+        b.strip([plus(end, UP, -hang), plus(end, UP, -hang * 0.34), end], (t) => (t > 0.9 ? 0.012 : 0.05), bearing(r() * 3), 'rags', { v: [0.3, 1], light: [1.06, 0.9], flex: 0.4, bough: [0.3, 0.03], phase, normal: unit(v(0.3, 1, 0.2)) });
       }
     }
   },
