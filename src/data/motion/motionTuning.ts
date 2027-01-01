@@ -346,6 +346,7 @@ export const SCUTTLE = {
   over: 0.13, // how long a step of one takes, at leisure...
   quick: 0.065, // ...and at the quickest
   lift: 0.03, // how high it is taken
+  sinks: 0.03, // one that its clip has lower than it was made by less than this lies on the ground all the same (as one clip goes over into the next it is swung past the ground)
   still: 0.03, // a body that goes no faster than this a second stands
   wanders: 0.22, // of its reach: how far from where its clip has it one may lie as the body stands...
   rests: 1.6, // ...for about so many seconds

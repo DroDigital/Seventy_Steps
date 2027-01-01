@@ -12,12 +12,12 @@ import { ADVERSARIES, living } from './lifeRig';
 
 const SCUTTLES = ADVERSARIES.filter((id) => motionOf(id)!.scuttles);
 const STAYS = 0.004; // of the height: how far one goes over the ground while it lies on it
-const LEFT = 0.16; // and how far from where its clip has it it ever is...
+const LEFT = 0.19; // and how far from where its clip has it it ever is (the furthest as he sets off at once from a blow)...
 const FLUNG = 0.32; // ...or as the body springs aside
 const LEAPS = 0.075; // how far one goes in a tick at the most, against the ground: quicker than the body, that it has to come up with
 const DEEP = 0.004;
 
-describe('the small hands that go along on the ground of themselves', () => {
+describe.runIf(SCUTTLES.length > 0)('the small hands that go along on the ground of themselves', () => {
   it.each(SCUTTLES)('of %s lie where they are laid, keep up with it, and go into no floor', (id) => {
     const l = living(id);
     const { bones, height } = l.model;

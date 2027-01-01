@@ -71,7 +71,7 @@ export function createScuttle(model: CreatureModel, which: RegExp, root: number)
   const Q = new Float32Array(4);
   const pace = [0, 0, 0]; // how fast the body goes: to its left, ahead, round
   let live = false;
-  let [clock, rests] = [0, 1]; // seconds; and how far the body stands
+  let [clock, eased] = [0, 1]; // seconds; and how far the body stands
 
   return {
     lay(pose, clip, stand, { went, dt, fresh, dies, amount }) {
@@ -81,7 +81,7 @@ export function createScuttle(model: CreatureModel, which: RegExp, root: number)
       const [left, ahead, spin] = pace;
       const goes = Math.hypot(left, ahead) > SCUTTLE.still * height || Math.abs(spin) > 0.2;
       clock += dt / root;
-      rests += ((goes || dies ? 0 : 1) - rests) * near(0.15 * root, dt);
+      eased += ((goes || dies ? 0 : 1) - eased) * near(0.15 * root, dt);
       let up = 0;
       for (const hand of hands) if (hand.step >= 0) up++;
       for (let i = 0; i < hands.length; i++) {
@@ -131,7 +131,8 @@ export function createScuttle(model: CreatureModel, which: RegExp, root: number)
         }
         // and so it is drawn: no higher than it lies but in its steps, for its clip's pats are at places it has never been
         solveBone(model, pose, stand, bone);
-        const lies = Math.min(clip.p[o + 1], bones[bone].at[1]);
+        const rests = bones[bone].at[1];
+        const lies = rests - Math.max(0, rests - clip.p[o + 1] - SCUTTLE.sinks * height); // (but as he dies, and goes down into the ground with all of them)
         stand.p[o] += (at[0] - stand.p[o]) * amount;
         stand.p[o + 1] += (lies + high - stand.p[o + 1]) * amount;
         stand.p[o + 2] += (at[1] - stand.p[o + 2]) * amount;
@@ -142,7 +143,7 @@ export function createScuttle(model: CreatureModel, which: RegExp, root: number)
         toward(stand.q, bone * 4, Q, amount);
         putBone(model, pose, stand, bone);
         digits.forEach((d, k) => { // (as they were made, for the same reason; and as it lies there one or another of them is lifted, and tapped)
-          const tap = SCUTTLE.taps[1] * (Math.PI / 360) * rests * Math.max(0, Math.sin(2 * Math.PI * (clock / SCUTTLE.taps[0] + i * 0.618 + k * 0.27))) ** 6;
+          const tap = SCUTTLE.taps[1] * (Math.PI / 360) * eased * Math.max(0, Math.sin(2 * Math.PI * (clock / SCUTTLE.taps[0] + i * 0.618 + k * 0.27))) ** 6;
           const [ox, oz] = hand.out;
           Q.set([-oz * Math.sin(tap), 0, ox * Math.sin(tap), Math.cos(tap)]);
           toward(pose.rot, d * 4, Q, amount);
