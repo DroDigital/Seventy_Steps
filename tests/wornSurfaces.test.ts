@@ -1,10 +1,12 @@
 /**
  * The surfaces painted before the menu opens (render/wornSurfaces.ts, 2026-12-28) are the ones the world wears: one that is worn and not listed is
- * painted where it is first seen, and that frame stands still for a tenth of a second or two.
+ * painted where it is first seen, and that frame stands still for a tenth of a second or two. 2026-12-31: the photographed grounds (data/groundScans.ts)
+ * are all read with them, in the one seed there is of a photograph (tests/madeAhead.test.ts).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import type * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { SCAN_KINDS } from '../src/data/groundScans';
 import { START_SIGN } from '../src/data/sites';
 import { TEXTURE_KINDS } from '../src/render/textures';
 import { WORN } from '../src/render/wornSurfaces';
@@ -18,7 +20,7 @@ vi.mock('../src/render/textures', async (from) => { // (what is worn is asked he
 });
 vi.mock('../src/render/relief', async (from) => ({ ...await from<typeof import('../src/render/relief')>(), packHeight: () => undefined }));
 
-const listed = new Set(WORN.flatMap(([surface, ...seeds]) => seeds.map((seed) => `${surface}:${seed}`)));
+const listed = new Set([...WORN.flatMap(([surface, ...seeds]) => seeds.map((seed) => `${surface}:${seed}`)), ...SCAN_KINDS.map((kind) => `${kind}:1`)]);
 
 describe('the list', () => {
   it('names each surface once, with its seeds in order, and no surface that is not one', () => {
@@ -35,7 +37,7 @@ describe('the list', () => {
     const missing: string[] = [];
     for (const file of files) {
       for (const [spec, kind] of readFileSync(`src/render/${file}`, 'utf8').matchAll(/\{[^{}]*?\btexture: '(\w+)'[^{}]*\}/g)) {
-        if (!(TEXTURE_KINDS as readonly string[]).includes(kind!) || /foliage: true/.test(spec)) continue;
+        if (![...TEXTURE_KINDS, ...SCAN_KINDS].some((k) => k === kind) || /foliage: true/.test(spec)) continue;
         if (kind === 'cloth' && /neutralCloth|surface:|emissive|panes|opacity/.test(spec)) continue; // (plain cloth, a millisecond's work)
         const worn = `${kind}:${/\bseed: (\d+)/.exec(spec)?.[1] ?? 1}`;
         if (!listed.has(worn)) missing.push(`${worn} in ${file}`);
@@ -67,7 +69,8 @@ describe('the world', () => {
       for (const m of [(o as THREE.Mesh).material ?? []].flat()) {
         for (const u of Object.values((m as THREE.ShaderMaterial).uniforms ?? {})) {
           const name = (u?.value as THREE.Texture | null)?.isTexture ? (u.value as THREE.Texture).name : '';
-          if (/^\w+:\d+$/.test(name)) worn.add(name);
+          const [, kinds, seed] = /^(\w+(?:\+\w+)*):(\d+)$/.exec(name) ?? []; // (two grounds in one picture: render/worldMaterial.ts pairTexture)
+          for (const kind of kinds?.split('+') ?? []) worn.add(`${kind}:${seed}`);
         }
       }
     });
