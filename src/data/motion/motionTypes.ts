@@ -452,6 +452,8 @@ export interface Motion {
   lies?: RegExp;
   /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
   belly?: MotionBelly;
+  /** The bones, from its trunk to its very end, of one whose body goes down into the ground behind it: where it does it is held as a foot is (render/models/life/plunge.ts). */
+  plunges?: RegExp;
   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
   strewn?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */

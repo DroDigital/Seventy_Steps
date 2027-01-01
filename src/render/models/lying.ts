@@ -20,12 +20,12 @@ export interface Lying {
   kept: Uint8Array; // whether it was kept from going as it would when it was last drawn: 1 bent no further, 2 on the ground
   way: Float32Array; // which way it was drawn then, in the world
   round: Float32Array; // how fast its end was coming round on the ground then, radians a second
-  off: Float32Array; // how far that was from the way it would have pointed with no ground under it...
-  goes: Float32Array; // ...and how fast that changed
+  was: Float32Array; // which way it would have pointed then with no ground under it...
+  goes: Float32Array; // ...and how fast it went from that, up and round: the sine of it and radians a second
   free: Float32Array; // and how it would be turned with no ground under it: what it bears goes on from that (a tail raised at its root does not stand up)
 }
 
-const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
+const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
 
 /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
 export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
@@ -60,7 +60,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
     }
     had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
   }
-  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
+  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4) };
 }
 
 /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
@@ -95,8 +95,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const over = high - l.over[i] * scale;
   l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
   if (l.kept[i] < 2) l.round[i] = 0;
-  if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
   if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
+  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
+  l.was[o] = ux;
+  l.was[o + 1] = uy;
+  l.was[o + 2] = uz;
   const [x, y, z] = [V.x, V.y, V.z];
   way[o] = x;
   way[o + 1] = y;
@@ -193,24 +196,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
   [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
 }
 
-/** What the ground makes of it comes on and goes off again in a moment and not at once: `V`, which would have pointed the way (ux, uy, uz), and no lower than `least`. */
-function eased(l: Lying, o: number, ux: number, uy: number, uz: number, least: number, dt: number): void {
-  const { off, goes } = l;
-  const e = Math.exp(-LIES.eases * dt);
-  const to = [V.x - ux, V.y - uy, V.z - uz];
-  for (const c of [0, 1, 2]) {
-    const far = off[o + c] - to[c];
-    const by = (goes[o + c] + LIES.eases * far) * dt;
-    off[o + c] = to[c] + (far + by) * e;
-    goes[o + c] = (goes[o + c] - LIES.eases * by) * e;
+/** Into `C`: the direction at `o` of `v`, turned by the least that brings the direction at `o` of `from` to (x, y, z). */
+const C: [number, number, number] = [0, 0, 0];
+export function carriedOn(v: Float32Array, from: Float32Array, o: number, x: number, y: number, z: number): typeof C {
+  const [ax, ay, az] = [from[o], from[o + 1], from[o + 2]];
+  const [vx, vy, vz] = [v[o], v[o + 1], v[o + 2]];
+  const far = 1 + ax * x + ay * y + az * z;
+  if (far < 1e-3) [C[0], C[1], C[2]] = [vx, vy, vz]; // (straight back: there is no least turn)
+  else {
+    const [bx, by, bz] = [ax + x, ay + y, az + z]; // (turned half round about the line between the two, and half round about where it ends)
+    const m = (bx * vx + by * vy + bz * vz) / far;
+    const [hx, hy, hz] = [bx * m - vx, by * m - vy, bz * m - vz];
+    const n = 2 * (x * hx + y * hy + z * hz);
+    [C[0], C[1], C[2]] = [x * n - hx, y * n - hy, z * n - hz];
   }
-  const [x, y, z] = [ux + off[o], uy + off[o + 1], uz + off[o + 2]];
-  const n = Math.hypot(x, y, z);
-  if (n < 0.2) return; // (from the one way to the very other: there is no way between)
-  [V.x, V.y, V.z] = [x / n, y / n, z / n];
-  if (V.y >= least) return;
-  const flat = Math.hypot(V.x, V.z);
-  if (flat < 1e-4) return;
-  const on = Math.sqrt(1 - least * least) / flat;
-  [V.x, V.y, V.z] = [V.x * on, least, V.z * on];
+  return C;
+}
+
+/**
+ * What the ground makes of it comes on and goes off again in a moment and not at once: `V`, where it is to be, that would have pointed the way
+ * (ux, uy, uz) and may be no lower than `least`. From where it was, carried on by as much as it moves of itself, it goes up or down, and round
+ * over the ground, each by itself: never through the ground from the one side of it to the other, and no faster than such a thing is swept
+ * round. (Till 2026-12-31 it went there straight, and a lash that hung down over the place it had lain on was thrown right over in one frame.)
+ * What hangs loose (`swings`) has its own weight to ease it (modelPose.ts): it is only kept from being thrown over.
+ */
+function eased(l: Lying, i: number, ux: number, uy: number, uz: number, least: number, dt: number, swings: boolean): void {
+  const { goes } = l;
+  const g = i * 2;
+  const [toX, toY, toZ] = [V.x, V.y, V.z];
+  const [x, y, z] = carriedOn(l.way, l.was, i * 3, ux, uy, uz);
+  const to = Math.atan2(toX, toZ);
+  let off = Math.atan2(x, z) - to;
+  off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
+  const e = swings ? 0 : Math.exp(-LIES.eases * dt);
+  const up = y - toY;
+  const rises = (goes[g] + LIES.eases * up) * dt;
+  const high = Math.min(1, Math.max(-1, Math.max(least, toY + (up + rises) * e)));
+  goes[g] = (goes[g] - LIES.eases * rises) * e;
+  const flat = Math.sqrt(1 - high * high);
+  const most = LIES.sweeps / Math.max(0.05, flat, Math.hypot(x, z)); // (the more upright it is, the less there is of it to bring round)
+  const runs = (goes[g + 1] + LIES.eases * off) * dt;
+  const left = off + Math.max(-most * dt, Math.min(most * dt, (off + runs) * e - off));
+  goes[g + 1] = Math.max(-most, Math.min(most, (goes[g + 1] - LIES.eases * runs) * e));
+  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
 }

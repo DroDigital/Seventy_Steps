@@ -48,6 +48,7 @@ import { mendClips, mendNext } from './mend';
 import { createOffFloor } from './offFloor';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { createPlace, type InPlace } from './place';
+import { createPlunge } from './plunge';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { keepShape, layRiders, ridersOf } from './ride';
 import { rigOf, underneath } from './rig';
@@ -208,6 +209,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
+  const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
   const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
@@ -552,6 +554,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (beside) layBeside(beside, model, pose, clipStand, stand);
       air?.lay(pose, clipStand, stand, airing);
       belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
+      plunge?.lay(pose, stand, gone, dt, alive * (1 - strike), fresh);
       if (bound) sitsUp(bound, model, rig, stand);
       legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       hands?.lay(pose, stand, dt);
