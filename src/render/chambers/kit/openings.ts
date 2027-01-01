@@ -29,6 +29,7 @@ export interface FaceOptions {
   course?: number; // metres to a stone of the jambs (0.34)
   proud?: number; // how far its face stands before the wall's (0.015)
   quoins?: boolean; // every other stone of the jambs runs on into the wall (so where the face is plain)
+  close?: boolean; // false: its joints are not cut and its rounds are coarser, for an arch that is never nearer than a few metres
   legs?: false; // the arch alone, springing from what stands under it: an arcade's (arcade.ts)
 }
 
@@ -60,10 +61,10 @@ export interface Opening {
 const LAP = 0.025; // metres a stone runs on behind its neighbour, so that no line of light is ever between them
 
 /** The outline of one order: its hidden outer edge, its face, its arris, its soffit going back. x away from the opening, y out of the wall. */
-function orderLine(wide: number, deep: number, arris: Arris, last: boolean, behind: boolean): Profile {
+function orderLine(wide: number, deep: number, arris: Arris, last: boolean, behind: boolean, close = true): Profile {
   const c = Math.min(wide, deep) * 0.32;
-  const great = Math.min(wide, deep) > 0.3 ? 3 : 0; // (a church door's rolls are as thick as an arm)
-  const p: Pen = last ? pen(wide, -LAP * 2, 3 + great).to(wide, 0) : pen(wide + LAP, 0, 3 + great);
+  const great = !close ? -2 : Math.min(wide, deep) > 0.3 ? 3 : 0; // (a church door's rolls are as thick as an arm)
+  const p: Pen = last ? pen(wide, -LAP * 2, Math.max(3, 3 + great)).to(wide, 0) : pen(wide + LAP, 0, Math.max(3, 3 + great));
   switch (arris) {
     case 'square': p.to(0.008, 0).to(0, -0.008); break;
     case 'chamfer': p.to(c, 0).to(0, -c); break;
@@ -77,7 +78,7 @@ function orderLine(wide: number, deep: number, arris: Arris, last: boolean, behi
     case 'gothic': {
       // Out of the face a hollow, a filleted roll on the arris, a second hollow into the soffit.
       const q = Math.min(wide, deep) * 0.62;
-      p.to(q, 0).to(q, -0.01).roll(q * 0.56, -q * 0.12, -q * 0.2, 3 + (great && 2)).roll(q * 0.12, -q * 0.56, q * 0.34, 5 + great).roll(0.01, -q, -q * 0.2, 3 + (great && 2)).to(0, -q);
+      p.to(q, 0).to(q, -0.01).roll(q * 0.56, -q * 0.12, -q * 0.2, Math.max(2, 3 + Math.sign(great) * 2)).roll(q * 0.12, -q * 0.56, q * 0.34, 5 + great).roll(0.01, -q, -q * 0.2, Math.max(2, 3 + Math.sign(great) * 2)).to(0, -q);
       break;
     }
   }
@@ -119,7 +120,8 @@ function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: numb
   const sill = head.sill ?? 0;
   const foot = 0.04; // into the floor
   const arched = !['flat', 'trapezoid', 'slab', 'broken', 'corbelled'].includes(head.kind);
-  const base: SweepOptions = { slot, tone: o.tone, proud: 0.006, joint: 0.007, deep: 0.012 };
+  const close = o.close !== false;
+  const base: SweepOptions = { slot, tone: o.tone, proud: 0.006, joint: close ? 0.007 : 0, deep: 0.012, vary: close ? 0.1 : 0.14 };
   for (let k = 0; k < n; k++) { // from the innermost out
     const off = k * step;
     const z = proud - (n - 1 - k) * recess;
@@ -128,8 +130,8 @@ function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: numb
     const seed = o.seed * 7 + k * 3;
     const nook = !!o.shafts && k > 0;
     const inner = (p: Profile): Profile => (k || !check ? p : { closed: false, knots: [...p.knots, { x: check + LAP, y: -deep, soft: false }] });
-    const jamb = inner(nook ? nookLine(step, deep, last, k > 0) : orderLine(step, deep, o.impost && arris === 'gothic' ? 'chamfer' : arris, last, k > 0));
-    const arch = inner(orderLine(step, deep, arris, last, k > 0));
+    const jamb = inner(nook ? nookLine(step, deep, last, k > 0) : orderLine(step, deep, o.impost && arris === 'gothic' ? 'chamfer' : arris, last, k > 0, close));
+    const arch = inner(orderLine(step, deep, arris, last, k > 0, close));
     const [whole, course] = [headLine(head, off, 8, foot), o.course ?? 0.34];
     if (arched) {
       const top = archLine(head, off, Math.max(6, Math.round(8 * Math.sqrt(head.wide / 1.6))));

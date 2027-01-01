@@ -8,6 +8,7 @@ import { bellOf } from './openings';
 import { clamp, dim, lerp, noise2, Parts, PLAIN, stream, type Slot, type Tone, type V3 } from './mesh';
 import { bar, pen, rod, type Knot, type Profile } from './profile';
 import { block, lump, stone } from './stone';
+import { corbel } from './vaults';
 import { freeTrack, ringTrack, sweep, type SweepOptions } from './sweep';
 
 export type PierForm = 'round' | 'square' | 'octagon' | 'cluster' | 'fluted' | 'fivefold' | 'twisted' | 'cyclopean' | 'brick' | 'stems' | 'basalt' | 'onepiece';
@@ -261,5 +262,15 @@ export function fallenDrums(o: { r: number; n: number; seed?: number; slot?: Slo
     out.add(own, { at: [x, o.r - sunk, (g() - 0.5) * o.r * 1.6], yaw: Math.PI / 2 + (g() - 0.5) * 1.1, pitch: (g() - 0.5) * 0.12, roll: g() * 6 });
     x += long * (1 + g() * 0.5) + o.r * 0.25;
   }
+  return out;
+}
+
+/** What a vault comes down on where no pier runs up to it: three shafts bound together, from a corbel in the wall (or from `y0` = 0, the floor) to the capital it springs from at `y1`. The wall's face is z = 0. */
+export function respond(o: { y0: number; y1: number; r?: number; corbel?: boolean; slot?: Slot; seed?: number; tone?: Tone }): Parts {
+  const out = new Parts();
+  const r = o.r ?? 0.24;
+  const hung = o.corbel ?? o.y0 > 0.3;
+  out.add(pier({ form: 'cluster', shafts: 3, r, high: o.y1 - o.y0, part: 'half', base: hung ? null : 'gothic', slot: o.slot, seed: o.seed, tone: o.tone }), { at: [0, o.y0, 0.01] });
+  if (hung) corbel(out, [0, o.y0 + 0.03, 0], { wide: r * 2.5, out: r * 1.5, high: r * 2.6, seed: o.seed, slot: o.slot, tone: o.tone });
   return out;
 }

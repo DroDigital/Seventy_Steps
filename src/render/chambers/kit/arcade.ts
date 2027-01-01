@@ -3,12 +3,12 @@
  * z = 0, its floor at y = 0, its middle the origin.
  */
 
-import { archLine, headLine, springOf, type Head, type HeadKind } from './curve';
+import { archLine, headLine, springOf, widen, type Head, type HeadKind } from './curve';
 import { Parts, type Slot, type Tone, type V2, type V3 } from './mesh';
 import { opening, shaft, type FaceOptions } from './openings';
 import { pier, type PierOptions } from './piers';
 import { moulding, type MouldingName } from './profile';
-import { loft } from './stone';
+import { block, loft } from './stone';
 import { archTrack, runTrack, sweep } from './sweep';
 import { wall } from './wall';
 
@@ -47,7 +47,7 @@ export function arcade(o: ArcadeOptions): Parts {
   const [front, back]: [V2[][], V2[][]] = [[], []];
   for (let i = 0; i < o.bays; i++) {
     const x = -long / 2 + o.bay * (i + 0.5);
-    const w = opening({ ...o, head, thick: o.thick, orders, step, recess, legs: false, back: { ...o, orders, step, recess }, threshold: null, impost: null, hood: o.hood ?? null, rebate: 0, seed: seed * 7 + i, foot: 0.3, inner: 'trim' });
+    const w = opening({ close: o.spring < 3, ...o, head, thick: o.thick, orders, step, recess, legs: false, back: { ...o, orders, step, recess }, threshold: null, impost: null, hood: o.hood ?? null, rebate: 0, seed: seed * 7 + i, foot: 0.3, inner: 'trim' });
     out.add(w.parts, { at: [x, 0, 0] });
     front.push(w.front.map(([a, b]): V2 => [a + x, b]));
     back.push(w.back.map(([a, b]): V2 => [a + x, b]));
@@ -127,4 +127,26 @@ export function blindArcade(o: BlindOptions): { parts: Parts; holes: V2[][] } {
     for (let i = 0; i <= o.bays; i++) out.add(shaft({ r, high: spring - up, seed: seed * 9 + i, slot: o.slot, tone: o.tone, square: r * 2.7 }), { at: [-long / 2 + o.bay * i, up, r * 0.35] });
   }
   return { parts: out, holes };
+}
+
+export interface NicheOptions extends FaceOptions {
+  head: Head; // its sill and all
+  deep: number;
+  splay?: number;
+  slot?: Slot;
+  back?: Slot; // what its back is of ('wall')
+  seed?: number;
+  tone?: Tone;
+}
+
+/** A hole that does not go through: a saint's niche, a loculus for the dead, a cupboard in the wall. Its back and its sill are drawn. */
+export function niche(o: NicheOptions): { parts: Parts; front: V2[] } {
+  const sill = o.head.sill ?? 0;
+  const { back, ...face } = o;
+  const w = opening({ orders: 1, step: 0.16, recess: 0.1, arris: 'chamfer', quoins: false, ...face, thick: o.deep, back: null, threshold: null, rebate: 0, foot: sill > 0 ? 0 : 0.3 });
+  const line = headLine(widen(o.head, (o.splay ?? 0) + 0.02), 0, 8, 0.02);
+  w.parts.sheet(back ?? 'wall').face(line.map(([x, y]): V3 => [x, y, -o.deep + 0.02]), [0, 0, 1], o.tone, 0.7);
+  const a = o.head.wide / 2 + (o.step ?? 0.16);
+  if (sill > 0) block(w.parts, [0, sill - 0.14, -o.deep / 2 + 0.02], [a * 2, 0.14, o.deep + 0.08], { slot: o.slot ?? 'trim', seed: (o.seed ?? 1) + 7, tone: o.tone, bevel: 0.012, skip: ['-x', '+x', '-z'] });
+  return { parts: w.parts, front: w.front };
 }

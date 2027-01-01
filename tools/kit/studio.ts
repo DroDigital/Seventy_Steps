@@ -23,6 +23,7 @@ import { Parts, type Slot, type V3 } from '../../src/render/chambers/kit/mesh';
 import { SCENES, type KitScene } from './scenes';
 import './scenesOpenings';
 import './scenesVaults';
+import './scenesStairs';
 import { skinOf } from './skins';
 
 const pipeline = createPipeline(document.body);

@@ -16,7 +16,7 @@ import { archTrack, ringTrack, runTrack, sweep, type End, type Track } from './s
 export type RibKind = 'square' | 'chamfer' | 'roll' | 'moulded';
 
 /** A rib as its end shows it: x to its sides, its back at y = 0 against the web, hanging down. */
-export function ribLine(kind: RibKind, wide: number, deep: number): Profile {
+export function ribLine(kind: RibKind, wide: number, deep: number, close = true): Profile {
   const [a, up] = [wide / 2, 0.05];
   const mirror = (p: (s: 1 | -1) => V2[], mid: V2[] = []): Profile => {
     return { closed: false, knots: [...p(-1), ...mid, ...p(1).reverse()].map(([x, y]) => ({ x, y, soft: false })) };
@@ -26,14 +26,14 @@ export function ribLine(kind: RibKind, wide: number, deep: number): Profile {
   const r = wide * (kind === 'roll' ? 0.32 : 0.24);
   const left = pen(-a, up, 3).to(-a, -deep * 0.34);
   if (kind === 'roll') left.to(-r, -deep * 0.52);
-  else left.roll(-r * 1.02, -deep * 0.62, -wide * 0.09, 4);
+  else left.roll(-r * 1.02, -deep * 0.62, -wide * 0.09, close ? 4 : 2);
   const y0 = kind === 'roll' ? -deep * 0.52 : -deep * 0.62;
   const down = deep + y0;
   // the round beneath, more than half of a circle
   const c: V2 = [0, -deep + Math.max(r, down * 0.5)];
   const q = Math.max(r, down * 0.5);
   const from = Math.asin(clamp((y0 - c[1]) / q, -0.6, 0.9));
-  const belly = arc(0, c[1], q, Math.PI - from, Math.PI * 2 + from, kind === 'roll' ? 9 : 8);
+  const belly = arc(0, c[1], q, Math.PI - from, Math.PI * 2 + from, close ? 8 : 5);
   const knots = [...left.knots, ...belly.map(([x, y], i) => ({ x, y, soft: i > 0 && i < belly.length - 1 }))];
   const right = left.knots.map((k) => ({ x: -k.x, y: k.y, soft: k.soft })).reverse();
   return { closed: false, knots: [...knots, ...right] };
@@ -85,6 +85,7 @@ export interface VaultOptions {
   slot?: Slot; // the ribs' ('trim')
   web?: Slot; // the cells' ('web')
   holes?: readonly { x: number; z: number; r: number }[]; // where it has fallen in
+  close?: boolean; // the joints of its ribs are cut (true where it springs under 4 m: higher up no eye can tell)
   fine?: number;
   seed?: number;
   tone?: Tone;
@@ -109,6 +110,7 @@ export function vault(o: VaultOptions): Parts {
   const [X, Z, D] = [halfArch(w / 2, side, pointed, n), halfArch(d / 2, side, pointed, n), halfArch(diagonal, o.rise, pointed, n)];
   const fallen = (p: V3): boolean => (o.holes ?? []).some((h) => Math.hypot(p[0] - h.x, p[2] - h.z) < h.r * (0.72 + noise2(p[0] * 1.7, p[2] * 1.7, seed + 77) * 0.62));
   const slot = o.slot ?? 'trim';
+  const close = o.close ?? o.y < 4;
   let made = 0;
   /** A rib along a line; where the vault has fallen it breaks off and hangs. */
   const rib = (line: readonly V3[], across: V3, wide: number, deep: number, stones: number, kind: RibKind = o.rib ?? 'moulded'): void => {
@@ -125,7 +127,7 @@ export function vault(o: VaultOptions): Parts {
     for (const r of runs) {
       if (r.length < 2) continue;
       const end = (p: V3): End => (p === line[0] || p === line[line.length - 1] ? 'open' : 'broken');
-      sweep(out, ribLine(kind, wide * k, deep * k), ribTrack(r, across), { slot, stones: stones * Math.sqrt(k), seed: seed * 13 + made, wall: false, start: end(r[0]), end: end(r[r.length - 1]), tone: o.tone, proud: 0.003 });
+      sweep(out, ribLine(kind, wide * k, deep * k, close), ribTrack(r, across), { slot, stones: stones * Math.sqrt(k), joint: close ? undefined : 0, vary: close ? undefined : 0.14, seed: seed * 13 + made, wall: false, start: end(r[0]), end: end(r[r.length - 1]), tone: o.tone, proud: 0.003 });
     }
     made++;
   };
@@ -287,6 +289,7 @@ export interface BarrelOptions {
   slot?: Slot;
   web?: Slot;
   holes?: VaultOptions['holes'];
+  close?: boolean;
   seed?: number;
   tone?: Tone;
   fine?: number;
@@ -346,7 +349,7 @@ export function barrel(o: BarrelOptions): Parts {
       const z = lerp(-o.long / 2, o.long / 2, i / (o.ribs + 1));
       const at = line.map((p): V3 => [p[0], o.y + p[1], z]);
       if (o.holes && at.some((p) => fallen(p[0], p[2]))) continue;
-      sweep(out, ribLine(o.rib ?? 'chamfer', 0.42 * k, 0.26 * k), ribTrack(at, [0, 0, 1]), { slot, stones: 0.42 * Math.sqrt(k), seed: seed * 11 + i, wall: false, tone: o.tone });
+      sweep(out, ribLine(o.rib ?? 'chamfer', 0.42 * k, 0.26 * k, o.close ?? o.y < 4), ribTrack(at, [0, 0, 1]), { slot, joint: o.close ?? o.y < 4 ? undefined : 0, stones: 0.42 * Math.sqrt(k), seed: seed * 11 + i, wall: false, tone: o.tone });
     }
   }
   if (o.cornice) {

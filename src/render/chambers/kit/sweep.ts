@@ -77,7 +77,7 @@ export interface SweepOptions {
   slot?: Slot; // 'trim'
   seed?: number;
   stones?: number | readonly number[]; // about how long each stone is; or where along the line the joints lie. None: one piece
-  joint?: number; // half a joint's breadth at its mouth (0.008)
+  joint?: number; // half a joint's breadth at its mouth (0.008). 0: no groove, only the change from stone to stone, for what is never nearer than a few metres
   deep?: number; // how deep it is cut (0.012)
   proud?: number; // how far a stone may stand before or behind its fellows (0.004)
   vary?: number; // how far a stone's shade may be off (0.1)
@@ -114,7 +114,7 @@ export function sweep(out: Parts, profile: Profile, track: Track, o: SweepOption
   const all = stationsOf(track, o.step);
   const total = all[all.length - 1].s;
   const [b, deep] = [o.joint ?? 0.008, o.deep ?? 0.012];
-  const joints = jointsOf(o.stones, total, b, r);
+  const joints = jointsOf(o.stones, total, b || 0.02, r);
   const along = grained(slot);
   const size = (s: number): number => o.size?.(s, s / total) ?? 1;
 
@@ -150,12 +150,12 @@ export function sweep(out: Parts, profile: Profile, track: Track, o: SweepOption
   const closed = track.closed;
   for (let i = 0; i + 1 < bounds.length; i++) {
     const [from, to] = [bounds[i], bounds[i + 1]];
-    const cutA = i > 0 || (closed && joints.length > 0);
-    const cutB = i + 2 < bounds.length || (closed && joints.length > 0);
+    const cutA = b > 0 && (i > 0 || (closed && joints.length > 0));
+    const cutB = b > 0 && (i + 2 < bounds.length || (closed && joints.length > 0));
     const [sa, sb] = [cutA ? from + b : from, cutB ? to - b : to];
     if (sb <= sa) continue;
     const tone = scaleTone(o.tone ?? PLAIN, toneOf(r, o.stones ? o.vary ?? 0.1 : (o.vary ?? 0.1) * 0.4));
-    const grow = o.stones ? (r() - 0.5) * 2 * (o.proud ?? 0.004) : 0;
+    const grow = o.stones && b > 0 ? (r() - 0.5) * 2 * (o.proud ?? 0.004) : 0;
     const off: V2 = [r() * 4, r() * 4];
     const mid = (from + to) / 2;
     const inner = all.filter((st) => st.s > sa + 1e-4 && st.s < sb - 1e-4);
@@ -282,7 +282,7 @@ function ending(out: Parts, slot: Slot, profile: Profile, lines: Lines, st: Stat
     const mids: V2 = [ks.reduce((t, q) => t + q.x, 0) / ks.length, ks.reduce((t, q) => t + q.y, 0) / ks.length];
     const span = Math.max(...ks.map((q) => Math.hypot(q.x - mids[0], q.y - mids[1])));
     const seed = Math.floor(r() * 1e6);
-    const rough = (q: V2): number => (noise2(q[0], q[1], seed, span * 0.7) - 0.5) * span * 1.5 + (noise2(q[0], q[1], seed + 5, span * 0.25) - 0.5) * span * 0.5;
+    const rough = (q: V2): number => (noise2(q[0], q[1], seed, span * 0.9) - 0.5) * span * 1.1 + (noise2(q[0], q[1], seed + 5, span * 0.34) - 0.5) * span * 0.2;
     const jag = ks.map((q) => at(q.x, q.y, rough([q.x, q.y])));
     const inner = ks.map((q): V2 => [lerp(q.x, mids[0], 0.45), lerp(q.y, mids[1], 0.45)]);
     const jin = inner.map((q) => at(q[0], q[1], rough(q)));

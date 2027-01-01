@@ -1,11 +1,11 @@
-import { arcade, blindArcade } from '../../src/render/chambers/kit/arcade';
+import { arcade, blindArcade, niche } from '../../src/render/chambers/kit/arcade';
 import { Parts, type V2, type V3 } from '../../src/render/chambers/kit/mesh';
 import { opening } from '../../src/render/chambers/kit/openings';
-import { fallenDrums, pier, type PierForm } from '../../src/render/chambers/kit/piers';
+import { fallenDrums, pier, respond, type PierForm } from '../../src/render/chambers/kit/piers';
 import { moulding } from '../../src/render/chambers/kit/profile';
 import { weather } from '../../src/render/chambers/kit/shade';
 import { runTrack, sweep } from '../../src/render/chambers/kit/sweep';
-import { area, barrel, barrelHead, circle, corbel, corbelled, dome, fallenVault, slabRoof, squinch, vault, vaultHead, type VaultOptions } from '../../src/render/chambers/kit/vaults';
+import { barrel, barrelHead, circle, corbel, corbelled, dome, fallenVault, slabRoof, squinch, vault, vaultHead, type VaultOptions } from '../../src/render/chambers/kit/vaults';
 import { wall } from '../../src/render/chambers/kit/wall';
 import { windowIn } from '../../src/render/chambers/kit/windows';
 import { figure, SCENES, slab } from './scenes';
@@ -14,8 +14,6 @@ import { figure, SCENES, slab } from './scenes';
 export const sideWall = (out: Parts, side: 'n' | 's' | 'w' | 'e', wide: number, long: number, y1: number | ((u: number) => number), kinks: readonly number[] = [], holes: readonly (readonly V2[])[] = [], more?: Parts, near?: { x: number; y: number }[]): void => {
   const own = new Parts();
   const half = (side === 'n' || side === 's' ? wide : long) / 2;
-  const flip = side === 's' || side === 'w';
-  void flip;
   wall(own, { x0: -half, x1: half, y1, kinks, holes, near });
   if (more) own.add(more);
   out.add(own, { n: { at: [0, 0, -long / 2] as V3, yaw: 0 }, s: { at: [0, 0, long / 2] as V3, yaw: Math.PI }, w: { at: [-wide / 2, 0, 0] as V3, yaw: Math.PI / 2 }, e: { at: [wide / 2, 0, 0] as V3, yaw: -Math.PI / 2 } }[side]);
@@ -38,10 +36,7 @@ SCENES.nave = () => {
     wall(one, { ...upper, y1: head.y1, kinks: head.kinks, holes: windows.map(({ x, w: o }) => o.front.map(([a, b]): V2 => [a + x, b])) });
     for (const { x, w: o } of windows) one.add(o.parts, { at: [x, 0, 0] });
     // the responds of the vault: a triple shaft from the pier's capital
-    for (let i = 0; i <= bays; i++) {
-      one.add(pier({ form: 'cluster', shafts: 3, r: 0.3, high: high - 3.9, part: 'half', base: null, seed: 30 + i }), { at: [-long / 2 + bay * i, 3.9, 0.02] });
-      corbel(one, [-long / 2 + bay * i, 3.95, 0], { wide: 0.7, out: 0.42, high: 0.8, seed: i });
-    }
+    for (let i = 0; i <= bays; i++) one.add(respond({ y0: 5.3, y1: high, r: 0.26, seed: 30 + i }), { at: [-long / 2 + bay * i, 0, 0] });
     parts.add(one, { at: [(s * w) / 2, 0, 0], yaw: (-s * Math.PI) / 2 });
     // the aisle beyond
     const aisle = 3.6;
@@ -100,10 +95,9 @@ SCENES.crypt = () => {
   sideWall(parts, 'n', w, l, h.y1, h.kinks, [ends.front], ends.parts);
   sideWall(parts, 's', w, l, h.y1, h.kinks);
   for (const s of ['w', 'e'] as const) {
-    const nich = [...Array(3).keys()].flatMap((i) => [0, 1].map((k) => opening({ head: { kind: 'segment', wide: 2.1, high: 0.72, rise: 0.16, sill: 0.35 + k * 0.95 }, thick: 1, orders: 1, step: 0.14, recess: 0.12, arris: 'chamfer', back: null, threshold: null, rebate: 0, foot: 0, quoins: false, seed: i + k * 4, voussoir: 0.2 })).map((n) => ({ n, x: -3 + i * 3 })));
+    const nich = [...Array(3).keys()].flatMap((i) => [0, 1].map((k) => ({ x: -3 + i * 3, n: niche({ head: { kind: 'segment', wide: 2.1, high: 0.72, rise: 0.16, sill: 0.35 + k * 0.95 }, deep: 0.9, seed: i + k * 4, voussoir: 0.2 }) })));
     const own = new Parts();
     for (const { n, x } of nich) own.add(n.parts, { at: [x, 0, 0] });
-    for (const { x } of nich) own.add(slab('wall', [x, 0, -1.02], [2.3, 2.3, 0.06]));
     sideWall(parts, s, w, l, 2.25, [], nich.map(({ n, x }) => n.front.map(([a, c]): V2 => [a + x, c])), own);
   }
   parts.add(slab('floor', [0, -0.3, 0], [w, 0.3, l]));
@@ -164,7 +158,6 @@ SCENES.tholos = () => {
   wall(own, { x0: -round / 2, x1: round / 2, y1: 2.62, cell: 0.7, holes: [d.front.map(([x, y]): V2 => [x, y])] });
   own.bend(([x, y, z]) => [Math.sin(x / r) * (r - z), y, -Math.cos(x / r) * (r - z)]);
   parts.add(own);
-  void area;
   parts.add(d.parts, { at: [0, 0, -r + 0.14] });
   parts.add(slab('floor', [0, -0.3, 0], [10, 0.3, 10]));
   parts.add(figure(), { at: [1, 0, -1.4] });
