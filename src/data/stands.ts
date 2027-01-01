@@ -7,6 +7,8 @@
 import type { PropKind } from './regions';
 
 export interface StandDef {
+  /** The realm it was made for (and so what of them the demo knows: tools/demo/rules). */
+  readonly realm: string;
   /** Metres from its foot to its top, as it lies in its file. */
   readonly high: number;
   /** As what the world holds it (its tread, its sound, what a blow strikes) and how much room it fills, in shares of its height: half its breadth, half its depth (none: it is round), how high. None: it yields. */
@@ -21,29 +23,29 @@ export interface StandDef {
 
 export const STANDS = {
   /** Arkham: the skunk-cabbages by the Gardner place, of a size and a colour that had no right to be. */
-  skunk_cabbage: { high: 1.1, sway: 0.02 },
+  skunk_cabbage: { realm: 'arkham', high: 1.1, sway: 0.02 },
   /** Vermont: a great trunk long down, its heart red rot, its back a garden. */
-  nurse_log: { high: 1.25, solid: { kind: 'log', w: 0.95, d: 0.3, h: 0.8 }, coat: 0.5 },
+  nurse_log: { realm: 'vermont', high: 1.25, solid: { kind: 'log', w: 0.95, d: 0.3, h: 0.8 }, coat: 0.5 },
   /** R'lyeh: what grew on its stones in the deep, and dries on them now. */
-  abyss_garden: { high: 1.5, solid: { kind: 'rock', w: 0.4, h: 0.42 } },
+  abyss_garden: { realm: 'rlyeh', high: 1.5, solid: { kind: 'rock', w: 0.4, h: 0.42 } },
   /** Pnakotus: the stumps of its cycads, turned to stone. */
-  cycad_stump: { high: 1.5, solid: { kind: 'stump', w: 0.26, h: 0.98 } },
+  cycad_stump: { realm: 'pnakotus', high: 1.5, solid: { kind: 'stump', w: 0.26, h: 0.98 } },
   /** Pnakotus: a calamite's trunk, ribbed and ringed. */
-  calamite: { high: 4.6, solid: { kind: 'tree', w: 0.055, h: 1 }, reach: 60 },
+  calamite: { realm: 'pnakotus', high: 4.6, solid: { kind: 'tree', w: 0.055, h: 1 }, reach: 60 },
   /** K'n-yan: the pale tree-fungi of its caverns. */
-  cave_grove: { high: 9, solid: { kind: 'pillar', w: 0.13, h: 1 }, reach: 46 },
+  cave_grove: { realm: 'kn_yan', high: 9, solid: { kind: 'pillar', w: 0.13, h: 1 }, reach: 46 },
   /** Yuggoth: what stands in its gardens beside the great fungi. */
-  fungus_rods: { high: 1.7, sway: 0.008 },
+  fungus_rods: { realm: 'yuggoth', high: 1.7, sway: 0.008 },
   /** The Dreamlands: ferns that have not unrolled since the world was young. */
-  croziers: { high: 2.1, sway: 0.035 },
+  croziers: { realm: 'dreamlands', high: 2.1, sway: 0.035 },
   /** Innsmouth: a drowned cedar, hung with wrack, barnacled to where the tide comes. */
-  wrack_cedar: { high: 2.4, solid: { kind: 'stump', w: 0.2, h: 0.95 } },
+  wrack_cedar: { realm: 'innsmouth', high: 2.4, solid: { kind: 'stump', w: 0.2, h: 0.95 } },
   /** R'lyeh: sea-lilies that stand in the air as they stood in the water. */
-  sea_lilies: { high: 2, sway: 0.03 },
+  sea_lilies: { realm: 'rlyeh', high: 2, sway: 0.03 },
   /** The Mountains of Madness: a crag with the wind's own ice on it, a hundred years of it. */
-  rime_crag: { high: 2.9, solid: { kind: 'rock', w: 0.28, h: 0.96 }, coat: 0, reach: 60 },
+  rime_crag: { realm: 'mountains', high: 2.9, solid: { kind: 'rock', w: 0.28, h: 0.96 }, coat: 0, reach: 60 },
   /** The Black Wood: a root that has stood up out of the ground on its own. */
-  black_roots: { high: 1.5, solid: { kind: 'log', w: 0.7, d: 0.3, h: 0.9 } },
+  black_roots: { realm: 'black_wood', high: 1.5, solid: { kind: 'log', w: 0.7, d: 0.3, h: 0.9 } },
 } as const satisfies Record<string, StandDef>;
 
 export type StandId = keyof typeof STANDS;

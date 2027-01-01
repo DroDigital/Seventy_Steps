@@ -40,7 +40,7 @@ The libraries' own files are fetched by the tool and never committed. This list 
 | [mud_forest](https://polyhaven.com/a/mud_forest) | Poly Haven | mould |
 | [red_mud_stones](https://polyhaven.com/a/red_mud_stones) | Poly Haven | gibber |
 | [rock_boulder_cracked](https://polyhaven.com/a/rock_boulder_cracked) | Poly Haven | blocks |
-| [rock_pitted_mossy](https://polyhaven.com/a/rock_pitted_mossy) | Poly Haven | titan |
+| [rock_pitted_mossy](https://polyhaven.com/a/rock_pitted_mossy) | Poly Haven | titan, jet |
 | [rocks_ground_02](https://polyhaven.com/a/rocks_ground_02) | Poly Haven | gibber |
 | [rocks_ground_03](https://polyhaven.com/a/rocks_ground_03) | Poly Haven | stony |
 | [sandstone_cracks](https://polyhaven.com/a/sandstone_cracks) | Poly Haven | blocks |
@@ -55,12 +55,12 @@ The libraries' own files are fetched by the tool and never committed. This list 
 | [Ground055S](https://ambientcg.com/view?id=Ground055S) | ambientCG | dune |
 | [Ground068](https://ambientcg.com/view?id=Ground068) | ambientCG | moss |
 | [Ground080](https://ambientcg.com/view?id=Ground080) | ambientCG | dune, claypan |
-| [Ground094C](https://ambientcg.com/view?id=Ground094C) | ambientCG | ooze, shells, nacre, slag, sands, silt |
+| [Ground094C](https://ambientcg.com/view?id=Ground094C) | ambientCG | ooze, shells, nacre, sands, silt |
 | [Ground099](https://ambientcg.com/view?id=Ground099) | ambientCG | nacre, cells |
 | [Ground110](https://ambientcg.com/view?id=Ground110) | ambientCG | scree, spawn, caps, clinker, slag, blocks |
 | [Moss001](https://ambientcg.com/view?id=Moss001) | ambientCG | lawn, moss, mould, tor, pave, meadow, petals, cobbles |
 | [Rock031](https://ambientcg.com/view?id=Rock031) | ambientCG | clinker, slag |
 | [Rock035](https://ambientcg.com/view?id=Rock035) | ambientCG | jet |
-| [Rock058](https://ambientcg.com/view?id=Rock058) | ambientCG | pave, jet, cells |
+| [Rock058](https://ambientcg.com/view?id=Rock058) | ambientCG | pave, cells |
 | [Rocks006](https://ambientcg.com/view?id=Rocks006) | ambientCG | pebbles |
 | [Rocks011](https://ambientcg.com/view?id=Rocks011) | ambientCG | scarp |
