@@ -1,8 +1,8 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index f757733ff..661b46ea1 100644
+index f757733ff..805136ad0 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
-@@ -51,8 +51,12 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
+@@ -51,9 +51,14 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
     after the arm, the hand after it, the head after the chest. One clip goes over into the next with the speed of both: an arm that swung goes on a little and
     comes back. **The jolts are drawn out** (`steady.ts`): how fast a joint turns may change by only so much from frame to frame (12 degrees a frame in an act, 3 in a loop), and where it changes by more, that turn is spread over the few
     frames about it. Not near a frame that must be as it was made (what strikes, what is thrown, a hand that lands), not in the legs of a gait, and not where a bone is put elsewhere on purpose at that very frame.
@@ -11,11 +11,28 @@ index f757733ff..661b46ea1 100644
 +   legs, and in a gait are left as legs are.
  2. **Which way it goes** (`pace.ts`, `gait.ts`, `course.ts`, `feet.ts`, `legs.ts`, `limb.ts`, `roll.ts`). Each foot's line over the ground is turned to the way the body truly goes, and
     the foot stays where it comes down until its next step, whichever way that is ([The feet](#the-feet), below). Backward is walked backward.
+-   **Turning on the spot** (`wheel.ts`) is stepped too, at a pace that fits the size: what the simulation asks is made up half by quicker steps and half by longer ones, never more than 2.2 times as quick as the clip was made.
 +   A leg of six joints or more is no thigh and shin: it has no knee, and every joint of it takes its share of what it is bent or drawn out by (Yeb's, Mother Hydra's, Rhan-Tegoth's).
-    **Turning on the spot** (`wheel.ts`) is stepped too, at a pace that fits the size: what the simulation asks is made up half by quicker steps and half by longer ones, never more than 2.2 times as quick as the clip was made.
++   **Turning on the spot** (`wheel.ts`) is stepped too, at a pace that fits the size: what the simulation asks is made up half by quicker steps and half by longer ones, never more than 2.2 times as quick as the clip was made. A beast whose strides round would set one forepaw
++   on the other goes round in shorter and quicker ones (`roomOf`, `WHEEL.hurries`): the Colossus took 94 degrees in a stride, and has room for 64.
  3. **Weight** (`heft.ts`). The hips are left behind as it starts and ride on past as it stops; it leans into what it gathers. When it turns its look leads, the chest
     follows and the hips come last. The swing of a walk does not stop with it, but swings out.
-@@ -71,12 +75,36 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
+ 4. **The step aside** (`slip.ts`): it sinks, the foot behind drives it off, both feet leave the ground while the body flies, the one in front takes the landing and the body goes on over it
+@@ -61,29 +66,56 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
+ 5. **The walk carried through the trunk** (`carriage.ts`): pelvis with the leading leg, chest against it, the hip dropped on the side whose foot is in the air, the arms
+    against the legs. Only what the clip lacks is added. The numbers are a living walk's (pelvis 4 to 8 degrees, chest 5 to 7 against it, arms 20 to 25; a run two to three times that).
+ 6. **It stands alive** (`still.ts`, `wave.ts`, `swell.ts`, `surge.ts`, `habit.ts`): breath, deeper when it is winded; the weight taken from one foot to the other; slow waves down tentacles and tails;
+-   a mass that is never of one shape and rolls the way it goes. The same goes on under a pose held in a blow.
++   a mass that is never of one shape and rolls the way it goes. The same goes on under a pose held in a blow. Of the small things it does of its own accord no two ever have hold of one limb at a time (they
++   added up on it), and none begins while it speaks.
+ 7. **It looks at you** (`gaze.ts`): eyes first, then the neck, then a little of the chest, up and down as far as such a neck goes, and now and then a hair aside.
++   In a blow or an act it is drawn to you as well, and so a head thrown back to howl, or to look up at what it calls down, was brought half of the way down again: those who do that say so (`gaze.throws`).
+ 8. **The body behind a blow** (`drive.ts`): each clip is measured for how much its hips and trunk go into it, and is lent what it lacks before the strike and after it.
+    **And behind a cast** (`cast.ts`, `data/motion/casts.ts`, `castPoses.ts`): nine kinds of them, by what the simulation says the blow does (a throw, a ray held, a call, a cry, a stare, something drawn in, a stamp, a passing away, a storm), each a
+    course of the whole body: gathered, let go of, spent. It is lent only while the clip's own body does little, and a boss may have its own for any kind or any one blow (`casts`).
+    What a single clip still leaves frozen (a long arrival, a speech, an arm held up for forty frames) is given strokes of its own laid over it (`adds`), and so may a loop be (`round: true`, `loops.ts`): a Mi-Go is hauled up by each beat of its wings.
++   What is laid over a loop comes on from rest, also where an act ends and the loop is there at once. What is said of a blow in `casts.blows` is said of it in every phase, though the later phase's clip be called `name@1`.
+ 9. **The wound** (`hurt.ts` and what follows below).
  10. **What follows on** (`soft.ts`): heads, hands, fingers, tails' ends are weights on springs; they are left behind, swing past and settle.
  11. **What lies in a hand** (`held.ts`, `holds` in the data): Wilbur's book hangs from his breast, the High Priest's flute from the floor and Hastur's Sign from the mantle, and each clip was made so that the hand is there. Since the arm goes
      its own way now, the thing goes with the hand wherever the clip has it in one, and a blow on it is a blow on the hand that holds it.
@@ -53,7 +70,27 @@ index f757733ff..661b46ea1 100644
  14. **Skin hangs on the bones it belongs to** (`skinStray.ts`, `skin` in the data): a model's maker had hung some of it by nearness alone, so that Dagon's tail was dragged about by his thighs and Nug's flank by its forelegs. It is let go as the model is loaded,
      not in the files; and between Nug's raised foreleg and its flank the hide gives in one broad fold.
  15. **What is set in its place stays in it** (`place` in the data; `place.ts`, `grips.ts`; `systems/placed.ts`, `systems/wardrobe.ts`). Five of them cannot walk, and the game yet turned them where they stood as if on a turntable, with the floor they are part of, and let the
-@@ -124,6 +152,8 @@ while it lies there, nor under it.
+     investigator push them metres through their own rooms. Now nothing pushes a body that cannot walk; and the way it was set down, what of it is up out of the ground and how it stands on its corners are kept by the simulation (`Body.placed`), so that the picture and
+     the blade that looks for it go by the same. What each does about being turned is its own: the nitre on a cellar's floor lies as it lay and only the vapour over it comes round, and the elbow stays where it broke the earth (`lies`, `heaves`); a Shape's stone does not turn under
+     it, and its cloth trails after (`trails`); a window is walked round on its lower corners as a wardrobe is, heard at each, and is true again by the time a blow of its strikes (`walks`); a chair rocks on its feet the way it was struck (`stands`); what lies down a well
+-    hauls itself round by its hands, one always bearing (`grips`). The numbers are in `data/motion/placeTuning.ts`.
++    hauls itself round by its hands, one always bearing (`grips`), elbows up over the brick; as it dies they give way and sink out to the sides. The numbers are in `data/motion/placeTuning.ts`.
+ 16. **The foot of a mass stays where it is set down** (`skinSole.ts`, `creep.ts`, `sole` in the data; its own section below): the seven that have no feet, or haul themselves along, slid over the floor like a skirt on wheels.
+ 17. **What drags is held by the ground** (`dragged.ts`, `trails` in the data, and all that `lies`): Hastur's train of rags, the tails, ropes and lashes of the others, what the Colour lets run out of it. The far end of each link stays where it is in the world while its body
+     turns and goes, until it is pulled further than it gives; then it comes after. What a blow beats with, or what is lifted, is let go. The hem that lies on the floor all round the many-handed Nyarlathotep is cloth, and drags there as cloth does (`cloth: true`, `modelDrape.ts`).
+@@ -111,7 +143,10 @@ while it lies there, nor under it.
+ - **Nothing pulls at a standing foot.** Some models hung half of a sole on the shin or the thigh, so that it crept with the leg that went over it (the rat 47 %, the Colossus' hind feet 46). What lies under an ankle hangs on that foot as the model is loaded (`skinFoot.ts`; `skin: apart` for
+   Medusa's boots, each of which hung on both feet); the Black Man's train, which lay on his heels, on his toes (`skinTrain.ts`).
+ - **It rolls over its edge, not over its middle** (`roll.ts`): the heel comes up over the ball whichever way the body goes; a cane has no heel. In the air the toes are picked up at the ankle (20 degrees) before the whole leg is lifted, and it is carried so high that the lowest of it clears the floor.
+-- **It leaves from where it stood**, and one that is taken up out of its turn has its knee drawn in and not snapped. At the end of a leg's reach it takes a step of its own.
++- **It leaves from where it stood**, and one that is taken up out of its turn has its knee drawn in and not snapped. At the end of a leg's reach it takes a step of its own. Such a step cut short (a blow begins, a
++  wound comes) is not dropped: the foot comes down from where it was in a tenth of a second (`FEET.cut`), or the Other Gods' thigh turned over by 68 degrees in one picture.
++- **What a blow leaves in the air is set down where its pose brings it home**, and not where it comes near the floor on the way there (`rakes` in `feet.ts`): the Terrible Old Man's cane stuck fast before his belly after each cutlass.
++- **In an act that says it moves the whole body** (`whole`: an arrival, a change) the feet stay where the clip has them, though the strokes laid over it move the hips.
+ - **A body is held up by its legs** (`legs.ts`). It comes up out of the ground if a sole would go into it. It is not hoisted for a foot on its way through the air: that foot is carried lower under its own hip, as far as there is room beneath its sole, and only what is
+   left over by a leg that can fold no further raises the body. (Before that Rhan-Tegoth and Tsathoggua hopped at every step as they stopped or came round, by 8 % of their height.) A foot that its clip leaves hanging a little over the ground, though it bears weight, is let down onto it (`FEET.sits`); one that a
+   leap or a whole act of the body left is set down where it is drawn. What a blow drags over the ground is picked up the higher the bigger the body is.
+@@ -124,6 +159,8 @@ while it lies there, nor under it.
    again once it lies still. It is never pressed lower than its clip has it, and where a clip throws the belly itself on the ground (its own `land` marks) it comes down there. Bokrug's belly slid 19 % of his height a second as he went and slides 5 now, 15 and 1 as he turns.
  - **So have the arms Ghatanothoa has strewn about him** (`strewn.ts`, `strewnArm.ts`, `strewnClock.ts`, `strewn`): sixteen in a ring, that went over the floor with him like the spokes of a wheel. What of one lies on the ground has hold of it and stays; between that and the body it is drawn out, or thrown up in
    an arch; pulled further it is peeled off from the body outward, swung over, its end last, and laid down again ahead. What his clips do with them off the ground, the ring reared up and flung down, is as it was made. As he turns they slid 34 % of his height a second, and now less than 1.
@@ -62,7 +99,7 @@ index f757733ff..661b46ea1 100644
  - **What a paw holds is no part of it** (`things`): the High Priest's flute and lamp had been taken for his sole.
  
  Not held, and meant so: what glides by the tale's own words (Hastur "goes over the ground", the High Priest "glides and pads" under his silk), what hangs in the air, a mouth or claw that rakes the ground in a blow, and what is under the ground or the sea already.
-@@ -139,7 +169,7 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
+@@ -139,7 +176,7 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
    ahead, behind they trail, at the sides and in a turn they go along the rim. While the body is over one it swells: it has the weight.
  - **All of it comes of need, and none of it of a clock.** Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
    at any speed, being shoved by a wound or carried by a blow are all the one thing.
@@ -71,7 +108,15 @@ index f757733ff..661b46ea1 100644
  - **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down. What a clip has shrunk away, a body that is not there yet, has no foot to be seen either.
  - **A blow that throws all of it, or whirls it round, faster than a foot could be set down** (`SWEPT`: the Unnamable's rush and maw, the Shoggoth's train, the Pipers' whirl) tears it loose: it is flung clear of the floor in its clip's own shape, and takes hold again where it comes to rest. Held to
    the ground it was drawn out into a needle three bodies long, or wrung like a cloth.
-@@ -267,8 +297,8 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -180,6 +217,7 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
+    - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
+    - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
+      shoulder no further than an arm can be (95 degrees in, 70 out).
++   - An arm that is held is held: the knuckles come to lie on it, and the fingers close round it (`HANDS.closes`, `HANDS.shuts`).
+    - Which hand goes is whichever has the shorter way, but the head is held by the hand of its own side; a heavy blow in the trunk takes both, the second a little after the first.
+ 6. **What this one alone does** (`hurt.own`): the table below.
+ 7. **What is not made like a man says so in its `rig`** (`made.ts`), and is struck as the thing it is:
+@@ -267,20 +305,21 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
  - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
  - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
@@ -81,8 +126,24 @@ index f757733ff..661b46ea1 100644
 +- `upheld`: what it holds up off the ground of its own strength (a trunk), and how far clear of it. `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `limp`: what of that is a rope, and the blows in which it is thrown. `plunges`: the length of a body that goes down into the ground behind it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
  - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
  - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
- - `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
-@@ -290,13 +320,20 @@ wound how many pixels of the game's picture the struck place and the whole body
+-- `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
++- `bends`: how far a link of what hangs in a chain may stand bent against the one before it; `falls`: how much longer than all else it takes to go over from one clip's hanging to the next one's (a mantle that hangs in one and flies in the other).
++- `gaze.throws`: how much of a head thrown back in a blow or an act is left it.
+ - `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
+ - `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise (its springs, `soft`, too).
+ 
+-A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored. One with `along` is said for a blow from in front, and turned to the way each came;
++A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored, and with it what is said for the `far` arm: that is the right one, which goes out from the body with a z below 0. One with `along` is said for a blow from in front, and turned to the way each came;
+ one with `toward` is said for what is struck at the front, and turned to where the struck part is. `morph` draws the model's own shapes and `size` its bones.
+ 
+ **Look at it as you write.** `tools/motion_strips.mjs` draws any row of any body in a few seconds, without a browser: `node tools/motion_strips.mjs out.png simon_orne stand:6 aside blow:orne_thrust chest:front:heavy --pair` is each of these by its
+ clips alone and then with its life; `--was <file or folder>` sets it beside an older file of its motion; `--measure` says it in numbers: how far each part goes, what never moves, how far the feet slide, the sharpest jerk and where it is, and for a
+-wound how many pixels of the game's picture the struck place and the whole body go. What it does not draw is the game's light, its mist, and how a vapour parts: `tools/life_shots.mjs` films those in the running game.
++wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one that comes at another moment) how many pixels of the game's picture the struck place and the whole body go. What it does not draw is the game's light, its mist, and how a vapour parts: `tools/life_shots.mjs` films those in the running game.
+ 
+ ## What holds it
+ 
+@@ -290,13 +329,21 @@ wound how many pixels of the game's picture the struck place and the whole body
    than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
  - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
  - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
@@ -102,6 +163,7 @@ index f757733ff..661b46ea1 100644
  - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
 +- `tests/bossCloth.test.ts`: a leg that a wound lifts comes through the cloth of none of them, no cloth goes under the floor as its wearer falls, and what has come off lies on the floor where it fell; what is stiff in a hand, or leant on, goes into no floor, and does not change sides in one picture; a cane stands where a dying man put it.
  - `tests/bossTrails.test.ts`: a serpent goes along his line and not across it, and is folded back upon himself nowhere; what drags over the ground is held by it, and lies still once its body does.
++- `tests/bossTogether.test.ts`: where two things want one limb, or one ends as another begins: habits, loops, casts of a later phase, whole acts' feet, a head thrown back, a step cut short, a hand round an arm, hands let go of a rim.
  - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.
 diff --git a/docs/MAP.md b/docs/MAP.md
 index 01d799483..da27a7791 100644
@@ -356,7 +418,7 @@ index 64ab04f5f..5a360b1b0 100644
      guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
      dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },
 diff --git a/src/data/motion/bosses/keziah_mason.ts b/src/data/motion/bosses/keziah_mason.ts
-index df3f03474..1b9337eb6 100644
+index df3f03474..d5bba0c4d 100644
 --- a/src/data/motion/bosses/keziah_mason.ts
 +++ b/src/data/motion/bosses/keziah_mason.ts
 @@ -218,6 +218,7 @@ export const MOTION: Motion = {
@@ -367,6 +429,15 @@ index df3f03474..1b9337eb6 100644
    hurt: { // old and light: a blow goes far with her. She screeches, and wards with both arms: what she carries she never lets go of
      give: 1.15, back: 1.1, looks: 0.5, knock: { far: 0.045, hz: 2, damp: 0.9 },
      own: [
+@@ -295,7 +296,7 @@ export const MOTION: Motion = {
+         { bones: HIPS, turn: [0, 0, 7], move: [0.02, -0.055, 0], hold: 0.35 },
+         { bones: TRUNK, turn: [5, 0, 7], hold: 0.35 },
+         { bones: /^arm[LR]$/, turn: [-14, 0, 30], from: 0.04 },
+-        { bones: /^arm[LR]$/, turn: [-30, 0, 8], side: 'far', from: 0.08 },
++        { bones: /^arm[LR]$/, turn: [-26, 0, -44], side: 'far', from: 0.08 },
+         { bones: FORE, turn: [-20, 0, 0], side: 'pair', from: 0.1 },
+       ] },
+       { at: /^shin[LR]$/, over: 1.1, does: [ // she claws after it with both hands, bent to the floor
 diff --git a/src/data/motion/bosses/lilith.ts b/src/data/motion/bosses/lilith.ts
 index 32b9dba1d..94b4ee632 100644
 --- a/src/data/motion/bosses/lilith.ts
@@ -496,9 +567,18 @@ index 62ec1820b..2410d18e0 100644
      give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
      own: [
 diff --git a/src/data/motion/bosses/wilbur_whateley.ts b/src/data/motion/bosses/wilbur_whateley.ts
-index 360997914..dadc64d79 100644
+index 360997914..bccd0afee 100644
 --- a/src/data/motion/bosses/wilbur_whateley.ts
 +++ b/src/data/motion/bosses/wilbur_whateley.ts
+@@ -122,7 +122,7 @@ const LIMBS: NonNullable<MotionHurt['own']> = [
+       { bones: TRUNK, turn: [5, 0, -12], from: 0.05, to: 0.9, hold: 0.3 },
+       { bones: HEAD, turn: [2, 0, 17], from: 0.12, hold: 0.35 },
+       { bones: ARM, turn: [-6, 0, 24], from: 0.05, to: 0.86, hold: 0.3 },
+-      { bones: ARM, turn: [-10, 0, 40], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
++      { bones: ARM, turn: [-10, 0, -20], side: 'far', from: 0.08, to: 0.92, hold: 0.3 },
+       { bones: FORE, turn: [-14, 0, 0], side: 'pair', from: 0.12, to: 0.96, hold: 0.3 },
+     ],
+   },
 @@ -153,7 +153,7 @@ export const MOTION: Motion = {
    carriage: { hips: 7, chest: 8.5, list: 6, sway: 0.023, bob: 0.015, arms: 15, elbow: 10 },
    breath: { every: 4, chest: 4.6, shoulders: 5, belly: 1.6, winded: 1.1 },
@@ -530,7 +610,7 @@ index 1021be85d..d825c5f08 100644
    },
    waves: [
 diff --git a/src/data/motion/bosses/zkauba.ts b/src/data/motion/bosses/zkauba.ts
-index 2fb9f20b5..f9f084b32 100644
+index 2fb9f20b5..451728a4d 100644
 --- a/src/data/motion/bosses/zkauba.ts
 +++ b/src/data/motion/bosses/zkauba.ts
 @@ -34,6 +34,7 @@ export const MOTION: Motion = {
@@ -541,6 +621,15 @@ index 2fb9f20b5..f9f084b32 100644
    sets: { bone: 'clock', door: [-0.1, 0.45], far: 0.15, leaf: { bone: 'door', back: 85 } }, // the coffin-shaped clock: he comes round after who he fights as he comes out at its door
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
+@@ -169,7 +170,7 @@ export const MOTION: Motion = {
+           { bones: SPINE, turn: [2, 0, -15], from: 0.03, to: 0.82, hold: 0.4 },
+           { bones: CHEST, turn: [4, 8, -11], from: 0.1, to: 0.88, hold: 0.4 },
+           { bones: HEAD, turn: [-4, 0, 26], from: 0.16, to: 0.9, hold: 0.4 },
+-          { bones: ARM, turn: [-12, 0, 12], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
++          { bones: ARM, turn: [-12, 0, -26], side: 'far', from: 0.12, to: 0.9, hold: 0.4 },
+         ],
+       },
+     ],
 diff --git a/src/data/motion/bosses/zkauba_eldritch.ts b/src/data/motion/bosses/zkauba_eldritch.ts
 index 3726aaf99..e75689837 100644
 --- a/src/data/motion/bosses/zkauba_eldritch.ts
@@ -787,7 +876,7 @@ index 7d31a77c9..d7ca0fccf 100644
  export const HOLD = {
    dying: 0.25,
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab98773..e17e46743 100644
+index 66ab98773..e29fa7476 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
 @@ -120,6 +120,7 @@ export interface MotionGaze {
@@ -819,7 +908,17 @@ index 66ab98773..e17e46743 100644
  /** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
  export interface MotionBorne {
    high: number; // how far it is borne up as it goes (a share of the height)
-@@ -270,6 +278,8 @@ export interface MotionAdd {
+@@ -249,7 +257,8 @@ export interface MotionStroke {
+   late?: number; // of the gesture's time, how much later each bone is than the one of these that bears it: it runs to the tip
+   /**
+    * Whose: `struck` (the side it is done on: the wound's, or the one a habit happens to choose; what lies in the middle as well), `far` (the
+-   * other), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
++   * other: said as it is for a wound on the left, and so for the right arm, which goes out from the body with a z below 0 and across it with one
++   * above), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
+    */
+   side?: 'struck' | 'far' | 'pair' | 'own';
+   move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand
+@@ -270,6 +279,8 @@ export interface MotionAdd {
    does: readonly MotionStroke[]; // the times of each are shares of that
    /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
    round?: boolean;
@@ -828,7 +927,7 @@ index 66ab98773..e17e46743 100644
  }
  
  /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
-@@ -375,9 +385,10 @@ export interface MotionSerpent {
+@@ -375,9 +386,10 @@ export interface MotionSerpent {
   * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
   * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
   * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
@@ -841,7 +940,7 @@ index 66ab98773..e17e46743 100644
  
  /**
   * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
-@@ -420,6 +431,9 @@ export interface MotionSole {
+@@ -420,6 +432,9 @@ export interface MotionSole {
    clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
  }
  
@@ -851,7 +950,7 @@ index 66ab98773..e17e46743 100644
  export interface Motion {
    rig?: MotionRig;
    steps?: MotionSteps | null; // null: it has no feet, or none that show
-@@ -441,6 +455,10 @@ export interface Motion {
+@@ -441,6 +456,10 @@ export interface Motion {
    swells?: readonly MotionSwell[];
    habits?: readonly MotionHabit[];
    holds?: readonly MotionHold[];
@@ -862,7 +961,7 @@ index 66ab98773..e17e46743 100644
    hurt?: MotionHurt | null;
    /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
    late?: { head: number; fore: number; hand: number; digits: number } | null;
-@@ -450,10 +468,18 @@ export interface Motion {
+@@ -450,10 +469,18 @@ export interface Motion {
    trembles?: RegExp;
    /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
    lies?: RegExp;
@@ -881,7 +980,7 @@ index 66ab98773..e17e46743 100644
    /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
    place?: MotionPlace;
    /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
-@@ -462,8 +488,8 @@ export interface Motion {
+@@ -462,8 +489,8 @@ export interface Motion {
    trails?: MotionTrail;
    /** What of it is a serpent's body on the ground. */
    serpent?: MotionSerpent;
