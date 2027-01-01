@@ -1,0 +1,44 @@
+# shoggoth_boss: 6.30 m tall, goes at 3.6 m/s; as far off as he fights it, a metre is about 49 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The same, 6.3 m, many more pods. Blows land on the core (83 %). Never filmed struck. The cast shog_tekeli (its cry) is modest: the mass swells by itself, more of it could heave.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H6.3: root>belly [core [chest [crown [eye2 x9] crestL [eye1 x7 podL0_0>..6..>podL0_5] crestR [eye0 x7 podR0_0>..6..>podR0_5]] flankFL [eye11 podL1_0>..6..>podL1_5 x2] flankFR [eye8 x2 podR1_0>..6..>podR1_5 x2] flankL [podL3_0>..6..>podL3_5 x3] flankR [eye23 podR3_0>..6..>podR3_5 x3] mawBase [mawLipU mawLipD mawLipL mawLipR mawThroat]] skirtF [eye12 x3] skirtB skirtL>eye18 skirtR>eye17]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[belly core chest +11] -0.9..6.9 | maw[mawBase mawLipU mawLipD +3] 2.4..3.7 | eyes[eye0 eye1 eye2 +29] 0.5..5.7 | podL0[podL0_0 podL0_1 podL0_2 +3] 4.2..5.3 | podL1[podL1_0 podL1_1 podL1_2 +3] 2.8..3.7 | podL2[podL2_0 podL2_1 podL2_2 +3] 1.4..2.3 | podL3[podL3_0 podL3_1 podL3_2 +3] 3.3..4.2 | podL4[podL4_0 podL4_1 podL4_2 +3] 1.4..2.3 | podL5[podL5_0 podL5_1 podL5_2 +3] 2.6..3.3 | podR0[podR0_0 podR0_1 podR0_2 +3] 3.9..5.2 | podR1[podR1_0 podR1_1 podR1_2 +3] 3.1..3.7 | podR2[podR2_0 podR2_1 podR2_2 +3] 1.5..2.4 | podR3[podR3_0 podR3_1 podR3_2 +3] 3.2..4.0 | podR4[podR4_0 podR4_1 podR4_2 +3] 1.7..2.3 | podR5[podR5_0 podR5_1 podR5_2 +3] 2.6..3.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  shoggoth_pseudopods          94f strikes 40-52
+  shoggoth_engulf              92f strikes 40-46
+  shoggoth_crush              108f strikes 56-61
+  shoggoth_eyes                90f strikes 40-46
+  shoggoth_maw                 77f cast: draw, goes off 30-76
+  shoggoth_train              173f strikes 66-121
+  shoggoth_tekeli              80f cast: cry, goes off 20-40
+  shoggoth_ripple              89f cast: stamp, goes off 40
+  shoggoth_maw_burst           79f strikes 22-28
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            240f loop still -   []
+  hurt_front       20f      still -   []
+  hurt_back        20f      still -   []
+  hurt_left        20f      still -   []
+  hurt_right       20f      still -   []
+  stagger          34f      still -   []
+  phase           150f      still -   [cry:40 swap:112]
+  idle@1          240f loop still -   []
+  hurt_front@1     20f      still -   []
+  hurt_back@1      20f      still -   []
+  hurt_left@1      20f      still -   []
+  hurt_right@1     20f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still -   []
+  arrive          372f      still -   [whole:6 cry:262]
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - never yet looked at when struck

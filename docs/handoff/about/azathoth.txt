@@ -1,0 +1,56 @@
+# azathoth: 30.00 m tall, goes at 0.5 m/s; as far off as he fights it, a metre is about 14 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+The daemon sultan: a boiling mass, mouths, ropes, no hips: `lean`/`move` do nothing for him, only `waves`, `swells`, `adds`, `dent`. NEVER filmed struck; blows land on the rims 80 %. Arrival 0-48, phase@3 20-84 frozen.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H30.0: root [core [crown [knob0 x9 whirl dome_2 rope7_0>..8..>rope7_7 x5] lobe0 x9 lobe1>mouth_7 [lip_7 jaw_7 throat_7] x8 dome_0 x3 rope0_0>..8..>rope0_7 x7] rim0 x12]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  root[root core lobe0 +16] -7.4..19.8 | rim[rim0 rim1 rim2 +9] -4.3..7.0 | crown[crown knob0 knob1 +7] 0.7..20.7 | whirl[whirl] 1000000000.0..-1000000000.0 | domes[dome_0 dome_1 dome_2 +1] -2.7..19.8 | ropes[rope0_0 rope0_1 rope0_2 +93] 0.3..34.5 | mouth_0[mouth_0 lip_0 jaw_0 +1] 0.1..6.8 | mouth_1[mouth_1 lip_1 jaw_1 +1] 0.1..8.1 | mouth_2[mouth_2 lip_2 jaw_2 +1] 0.2..6.4 | mouth_3[mouth_3 lip_3 jaw_3 +1] 1.1..7.3 | mouth_4[mouth_4 lip_4 jaw_4 +1] 1.4..8.5 | mouth_5[mouth_5 lip_5 jaw_5 +1] 2.1..8.6 | mouth_6[mouth_6 lip_6 jaw_6 +1] 1.3..8.2 | mouth_7[mouth_7 lip_7 jaw_7 +1] 1.0..7.2
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  guardBreak                   70f neither (not used in the fight)
+  parried                      64f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  blind_rays                  276f cast: ray, goes off 96-196
+  rift_tentacles              174f cast: call, goes off 78
+  dirge                        71f cast: stamp, goes off 48
+  dance                        97f cast: call, goes off 46
+  drumbeat                     91f cast: call, goes off 44
+  seethe                       85f cast: call, goes off 40
+  miasma                       95f cast: call, goes off 46
+  chaos_rays                  310f cast: ray, goes off 100-225
+  rift_cascade                245f cast: call, goes off 84
+  maelstrom                   127f cast: draw, goes off 36-126
+  crescendo                    45f cast: call, goes off 40
+  dirge_2                      37f cast: stamp, goes off 14
+  dirge_3                      51f cast: stamp, goes off 14
+  maelstrom_burst              66f strikes 10-16
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            480f loop still -   []
+  idle@1          480f loop still -   []
+  idle@2          480f loop still -   []
+  idle@3          480f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  stagger          34f      still -   []
+  guardBreak       70f      still -   []
+  parried          64f      still -   []
+  speak           120f loop still -   []
+  arrive          330f      still 0-48   [rises:0]
+  phase           150f      still -   [whole:10 swap:110]
+  phase@2         180f      still -   [whole:10 swap:122]
+  phase@3         168f      still 20-84   [whole:10 swap:100]
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - has no hips (no `move`), never yet looked at when struck; its casts carry nothing of the body yet
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - its rim is parted into lobes that stand (`sole`); its domes and mouths lie in the skin about them (`rides`); a dome is hard and does not turn (`rigid`)

@@ -1,0 +1,38 @@
+# the_hound: 1.32 m tall, goes at 5.4 m/s; as far off as he fights it, a metre is about 107 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A winged, skeletal hound, quick, low; NO breath (dead). Struck in the spine 35 %, wing fingers 50 %. Phase 24-70, death 54-80 frozen. hound_snap: armL 45 deg/frame2 at 33.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H1.32: root>hips [spine>chest [neck [head [jaw earL~ earR~] amulet~] scapL>armL>foreL>pawL wingL1>wingL2 [wingL3 x3] scapR>armR>foreR>pawR wingR1>wingR2 [wingR3 x3]] thighL>shinL>metaL>footL thighR>shinR>metaR>footR tail1>..6..>tail6~]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  hips[hips] 0.8..1.1 | body[spine chest scapL +1] 0.8..1.3 | neck[neck amulet] 0.9..1.3 | head[head earL earR] 1.1..1.5 | jaw[jaw] 1.0..1.2 | foreL[armL foreL pawL] -0.1..0.9 | foreR[armR foreR pawR] -0.1..0.9 | hindL[thighL shinL metaL +1] -0.0..1.0 | hindR[thighR shinR metaR +1] -0.0..1.0 | wingL[wingL1 wingL2 wingL3 +2] 0.8..1.7 | wingR[wingR1 wingR2 wingR3 +2] 0.9..1.7 | tail[tail1 tail2 tail3 +3] 0.4..0.9
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  hound_snap                   58f strikes 33-38
+  hound_pounce                 84f strikes 40-50
+  hound_wings                 113f strikes 44-62
+  hound_dive                  116f strikes 56-66
+  hound_maul                   45f strikes 33-39
+  hound_bay                    94f cast: cry, goes off 32-50
+  hound_snap_2                 67f strikes 18-23
+  hound_worry                  72f strikes 18-28
+  hound_maul_2                 32f strikes 18-24
+  hound_maul_3                 84f strikes 28-33
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            240f loop still -   []
+  hurt_front       20f      still -   []
+  hurt_back        20f      still -   []
+  hurt_left        20f      still -   []
+  hurt_right       20f      still -   []
+  stagger          34f      still -   []
+  death            80f      still 54-80   []
+  phase            96f      still 24-70   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - its forelegs answer a wound with a jerk in the first 3 frames (code: known)

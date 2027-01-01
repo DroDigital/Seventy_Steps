@@ -1,0 +1,35 @@
+# shoggoth: 2.94 m tall, goes at 3.6 m/s; as far off as he fights it, a metre is about 77 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+A mass without a bone: it boils, flows, puts out pods, eyes and a maw. Blows land on its core (78 %). Its idle, before, was good (it seethes); with life a little more. Never filmed struck: do so for mass, maw, eyes, podL0, podR1 from front, left and heavy.
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H2.94: root>core [belly [skirtF [eye10 x2] skirtB skirtL skirtR] crown [eye0 x10] flankL [eye9 x2 podL0_0>..5..>podL0_4 x3] flankR [eye8 x2 podR0_0>..5..>podR0_4 x3] mawBase [mawLipU mawLipD mawLipL mawLipR mawThroat]]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  mass[core belly crown +6] -0.4..3.3 | maw[mawBase mawLipU mawLipD +3] 1.1..1.7 | eyes[eye0 eye1 eye2 +13] 0.7..2.6 | podL0[podL0_0 podL0_1 podL0_2 +2] 1.5..2.0 | podL1[podL1_0 podL1_1 podL1_2 +2] 0.9..1.3 | podL2[podL2_0 podL2_1 podL2_2 +2] 1.2..1.6 | podR0[podR0_0 podR0_1 podR0_2 +2] 1.5..2.0 | podR1[podR1_0 podR1_1 podR1_2 +2] 0.9..1.3 | podR2[podR2_0 podR2_1 podR2_2 +2] 1.2..1.5
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  shog_lash                    38f strikes 22-30
+  shog_engulf                  76f strikes 28-34
+  shog_slam                    73f strikes 34-39
+  shog_pustules                78f strikes 36-42
+  shog_slime                   81f cast: throw, goes off 44
+  shog_pipe                   102f cast: cry, goes off 46-70
+  shog_lash_2                  56f strikes 18-24
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            180f loop still -   []
+  hurt_front       18f      still -   []
+  hurt_back        18f      still -   []
+  hurt_left        18f      still -   []
+  hurt_right       18f      still -   []
+  stagger          34f      still -   []
+  death            80f      still -   []
+
+STILL WEAK (known before you began; look at these too, not at these alone)
+  - never yet looked at when struck; its eyes and pods stray up to 4-8 % of its height in a blow's hit frames (they may: they are loose, but look)
+  - dodge: eye4 jerks at frame 10

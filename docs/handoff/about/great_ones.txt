@@ -1,0 +1,44 @@
+# great_ones: 4.22 m tall, goes at 3.4 m/s; as far off as he fights it, a metre is about 63 pixels of the game's 360 lines (without a pull back of the lens)
+
+KNOWN
+Carved mild gods of Kadath, 4.2 m, long ears and beards (a file of dancers): dance on one leg, sway to a measure (`walk@1`, `run@1` in the sky). Death 46-80 frozen. Mantle's end snaps when struck (32 deg/frame2). Blows on the shins 97 %. trunk~armL alike (.48).
+
+BONES (a>b: b hangs from a; [ ] several; x n: how many of that name; ..k..: so many between)
+H4.21875: root>hips [spine>chest [neck>head [jaw lockA~>lockA2~>lockA3~>lockA4~ lockB~>lockB2~>lockB3~>lockB4~ lockC~>lockC2~>lockC3~>lockC4~ lockD~>lockD2~>lockD3~>lockD4~ lockE~>lockE2~>lockE3~>lockE4~ lockF~>lockF2~>lockF3~>lockF4~ lockG~>lockG2~>lockG3~>lockG4~ lobeL~ lobeR~ crown halo lightL lightR] clavL>armL>foreL>handL [thL f1L x2 th1L>th2L>th3L in1L>in2L>in3L mi1L>mi2L>mi3L ri1L>ri2L>ri3L pi1L>pi2L>pi3L] clavR>armR>foreR>handR [thR f1R x2 th1R>th2R>th3R in1R>in2R>in3R mi1R>mi2R>mi3R ri1R>ri2R>ri3R pi1R>pi2R>pi3R] mantleA~>mantleA2~>mantleA3~>mantleA4~ mantleB~>mantleB2~>mantleB3~>mantleB4~ mantleC~>mantleC2~>mantleC3~>mantleC4~ mantleD~>mantleD2~>mantleD3~>mantleD4~] thighL>shinL>footL>toeL thighR>shinR>footR>toeR tailF=>tailF2= tailFL=>tailFL2= tailL=>tailL2= tailBL=>tailBL2= tailB=>tailB2= tailBR=>tailBR2= tailR=>tailR2= tailFR=>tailFR2= sashA~>sashA2~>sashA3~ sashB~>sashB2~>sashB3~]
+
+PARTS (what can be struck: name[its bones] from which height to which)
+  head[neck head jaw +4] 3.4..4.4 | crown[crown] 3.9..4.4 | halo[halo] 1000000000.0..-1000000000.0 | hair[lockA lockA2 lockA3 +25] 1000000000.0..-1000000000.0 | body[hips spine chest +2] 2.2..3.8 | mantle[mantleA mantleA2 mantleA3 +13] 1000000000.0..-1000000000.0 | sash[sashA sashA2 sashA3 +3] 1000000000.0..-1000000000.0 | hem[tailF tailF2 tailFL +13] 1000000000.0..-1000000000.0 | armL[armL] 2.6..3.4 | armR[armR] 2.6..3.5 | foreL[foreL] 2.0..2.8 | foreR[foreR] 2.0..2.8 | handL[handL thL f1L +16] 1.5..2.2 | handR[handR thR f1R +16] 1.5..2.2 | thighL[thighL] 1.2..2.5 | thighR[thighR] 1.2..2.5 | shinL[shinL] 0.2..1.5 | shinR[shinR] 0.2..1.4 | footL[footL toeL] -0.0..0.4 | footR[footR toeR] -0.0..0.4
+
+
+BLOWS (frames of 60 a second)
+  stagger                      34f neither (not used in the fight)
+  death                        80f neither (not used in the fight)
+  greatones_stamp             116f strikes 66-71
+  greatones_reap              110f strikes 45-51
+  greatones_cloud              67f cast: pass, goes off 46-47
+  greatones_dance             138f cast: call, goes off 83
+  greatones_stars              99f cast: call, goes off 44
+  greatones_glance            132f cast: ray, goes off 48-92
+  greatones_descent           130f strikes 51-77
+
+ACTS (its other clips; "still a-b": hardly a joint moves in those frames of the clip alone; [ ] its markers)
+  idle            640f loop still -   []
+  speak            96f loop still -   []
+  hurt_front       34f      still -   []
+  hurt_back        34f      still -   []
+  hurt_left        34f      still -   []
+  hurt_right       34f      still -   []
+  stagger          34f      still -   []
+  arrive          440f      still -   []
+  phase           164f      still -   [swap:116]
+  idle@1          560f loop still -   []
+  hurt_front@1     40f      still -   []
+  hurt_back@1      40f      still -   []
+  hurt_left@1      40f      still -   []
+  hurt_right@1     40f      still -   []
+  stagger@1        34f      still -   []
+  death            80f      still 46-80   []
+
+SINCE THIS SHEET WAS WRITTEN (known, and to be looked at with your own eyes)
+  - from half their life on they float (`later`, `floats`): their feet hang clear on purpose
+  - mantle and trunk: trunk and left arm answer much alike

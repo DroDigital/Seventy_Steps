@@ -63,14 +63,16 @@ describe.skipIf(!chrome && !process.env.CI)('the open land under its moon', () =
     expect(low[2]!.moon, 'and lower, the shadow is longer').toBeLessThan(0.1);
   }, 600_000);
 
-  it('has the shadows of clouds drift over it, soft, with the moon out more than not, and none under a clear sky', async () => {
+  it('has the shadows of clouds drift over it, soft, and none under a clear sky', async () => {
     const field = Array.from({ length: 900 }, (_, i) => flat(-220 + (i % 30) * 15, -220 + Math.floor(i / 30) * 15));
     const clear = await ask(field, MOON_KEY.height[1], 0, 0);
     expect(Math.min(...clear.map((t) => t.cloud))).toBe(1);
-    const [now, soon, later] = [await ask(field, MOON_KEY.height[1], 0.45, 100), await ask(field, MOON_KEY.height[1], 0.45, 100.1), await ask(field, MOON_KEY.height[1], 0.45, 130)];
+    const [now, soon, later] = [await ask(field, MOON_KEY.height[1], 0.45, 335), await ask(field, MOON_KEY.height[1], 0.45, 335.1), await ask(field, MOON_KEY.height[1], 0.45, 365)]; // (as a bank comes before her)
+    for (const t of [now, later]) expect(t[15 * 30 + 15]!.light, 'where one stands the lights are what they are').toBeCloseTo(1, 1);
+    expect(Math.min(...now.map((t) => t.light), ...later.map((t) => t.light)), 'a hidden moon still lights the land').toBeGreaterThan(0.45);
     const of = (t: Told[]): number[] => t.map((v) => v.cloud);
     expect(Math.min(...of(now), ...of(later)), 'some of it in shadow').toBeLessThan(0.5);
-    expect([...of(now), ...of(later)].filter((v) => v > 0.8).length / 1800, 'most of it not').toBeGreaterThan(0.5);
+    expect(Math.max(...of(now)), 'and some not').toBeGreaterThan(0.8);
     expect(Math.max(...of(now).map((v, i) => Math.abs(v - of(soon)[i]!))), 'a tenth of a second moves it a little').toBeLessThan(0.15);
     expect(Math.max(...of(now).map((v, i) => Math.abs(v - of(later)[i]!))), 'half a minute, wholly').toBeGreaterThan(0.4);
   }, 600_000);

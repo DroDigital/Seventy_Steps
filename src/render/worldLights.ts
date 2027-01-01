@@ -25,6 +25,7 @@ import { movedPoint, type Move } from './motion';
 import { createFlames } from './flames';
 import { createHalos } from './halos';
 import { KEY_LIGHT, layFlashes } from './flashLights';
+import { createLampTurns } from './lampTurns';
 import { kindled } from './looseFires';
 import type { Collider } from '../world/colliders';
 import { createLightSight, type Home } from './lightSight';
@@ -126,6 +127,8 @@ export interface Lit {
   s: LightSpot;
   d: number;
   v: number;
+  by?: number; // of the moon through a window: how far its light in the room is, and not the window it comes in at
+  w?: number; // its share of a lamp's strength, as its turn among the shader's lamps goes (render/lampTurns.ts)
 }
 
 /**
@@ -161,7 +164,7 @@ function toneOf(s: LightSpot): readonly [number, number, number] {
 /** Metres farther off than its kind that a light is chosen from: a wide one's, that has as much more to light (2026-12-25). */
 const farther = (s: LightSpot): number => LIGHTS.kinds[s.kind].range * ((s.wide ?? 1) - 1) * LIGHTS.farther;
 /** How near a light is for the choosing: its place in the line for the shader's lamps, whether it is in reach, and how much of it shows go by this one measure, or a wide one is put out at its whole strength by a nearer lamp come into line. */
-const nearness = (n: Lit): number => n.d - farther(n.s);
+const nearness = (n: Lit): number => (n.by ?? n.d) - farther(n.s);
 
 /** The lamps, torches and fires about (x, z) that something in the hall has put out: `left`, how much of each is still lit (render/pharaohLights.ts; 1: nobody has). */
 export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
@@ -190,6 +193,15 @@ export function pourWay({ in: [x, z], aside }: Pour): V3 {
   return { x: (x - z * aside) / n, y: -MOON_PANE.falls / n, z: (z + x * aside) / n };
 }
 
+/** How far `at` is from the moon's light through a window, between its glass and the floor: standing in it one may be ten metres from the window (2026-12-31: it gave way to torches farther off than its light was). */
+function toPour(s: LightSpot, pour: Pour, at: V3): number {
+  const way = pourWay(pour);
+  const long = Math.min(MOON_PANE.range, (s.home ? Math.max(0, s.y - s.home.y) : MOON_PANE.range) / -way.y);
+  const [x, y, z] = [at.x - s.x, at.y - s.y, at.z - s.z];
+  const t = Math.min(long, Math.max(0, x * way.x + y * way.y + z * way.z));
+  return Math.hypot(x - way.x * t, y - way.y * t, z - way.z * t);
+}
+
 /** The moon through a window in the shader's slot `i`, `share` of it showing: as bright however far in it falls, for it comes from no nearer than the moon. */
 function layPour(s: LightSpot, pour: Pour, share: number, i: number, casters: Caster[]): void {
   const { uLamps, uLampColors, uLampPlane } = worldUniforms;
@@ -211,7 +223,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
   flameBatch.mesh.add(beds.mesh); // (drawn with the solids, before any flame)
   const sight = createLightSight(world);
   const haloSight = createLightSight(world);
-  const near: { s: LightSpot; d: number; v: number }[] = []; // in reach of the investigator, nearest first
+  const turns = createLampTurns();
+  const near: Lit[] = []; // in reach of the investigator, nearest first
   const visible: typeof near = []; // halo visibility belongs to the eye; lighting belongs to the investigator
   const seen: typeof near = [];
   const casters: Caster[] = [];
@@ -260,7 +273,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       const consider = (s: LightSpot): void => {
         const d = Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z);
         if (room && s.kind === 'moon' && !s.pour && d > LIGHTS.kinds.moon.range * (s.wide ?? 1)) return; // (2026-12-31: a scene's moon out on the land, wide as it is, took a place among the lamps from the room one stands in)
-        if (d - Math.max(0, farther(s)) < LIGHTS.haloReach && s.power !== 0) near.push({ s, d, v: 1 }); // (what lights nothing takes no lamp)
+        if (d - Math.max(0, farther(s)) < LIGHTS.haloReach && s.power !== 0) near.push({ s, d, v: 1, ...(s.pour && { by: toPour(s, s.pour, at) }) }); // (what lights nothing takes no lamp)
         const hd = Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z);
         if (hd < LIGHTS.haloReach) visible.push({ s, d: hd, v: 1 });
       };
@@ -282,6 +295,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       }
       const reach = Math.min(LIGHTS.reach, seen.length > LAMP_SLOTS ? nearness(seen[LAMP_SLOTS]) : Infinity); // the next in line is at nothing
       const fade = Math.max(1, 0.3 * Math.abs(reach)); // metres over which the last of them go out (never none: among many wide ones the next in line may be nearer than nothing)
+      turns.take(seen, (n) => (n.s.key ? 1 : 1 - THREE.MathUtils.smoothstep(nearness(n), reach - fade, reach)), LAMP_SLOTS, time, at); // (2026-12-31: by and by, whatever comes into line at once)
       casters.length = 0;
       const lamps = worldUniforms.uLamps.value;
       const colors = worldUniforms.uLampColors.value;
@@ -295,7 +309,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           layKey(n.s, n.s.key, n.v * stillLit(n.s), i, time, casters);
           continue;
         }
-        const weight = n && k ? 1 - THREE.MathUtils.smoothstep(nearness(n), reach - fade, reach) : 0;
+        const weight = n?.w ?? 0;
         if (n?.s.pour) {
           layPour(n.s, n.s.pour, n.v * weight, i, casters);
           continue;
