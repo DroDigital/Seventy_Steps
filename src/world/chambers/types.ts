@@ -55,6 +55,13 @@ export interface PitLayout {
   edges: DeckEdge[];
 }
 
+/** A doorway's head carried on into a chamber whose roof is lower than it at the wall (a dormer in a garret, a lunette in a vault): the roof over `plan` is cut up to the way's own head. */
+export interface Lunette {
+  way: number;
+  plan: Poly; // from the wall's line in to where the roof has come over the head
+  deep: number;
+}
+
 export interface LadderLayout {
   deck: number;
   x: number; // the middle of its foot
@@ -63,8 +70,8 @@ export interface LadderLayout {
   y0: number;
   y1: number;
   look: LadderLook;
-  foot: XZ; // where one stands before getting on, below...
-  head: XZ; // ...and above
+  foot: XZ; // where one stands before getting on, below: behind it, or to a side of it...
+  head: XZ; // ...and above: beyond it, or to a side, or behind, wherever there is a floor to step off on to
 }
 
 export interface LiftLayout {
@@ -165,6 +172,7 @@ export interface ChamberLayout {
   ladders: LadderLayout[];
   lifts: LiftLayout[];
   mouths: Mouth[];
+  lunettes: Lunette[]; // where its roof is cut up about a doorway's head
   hatches: { way: number; up: boolean; hole: Poly }[]; // the holes in its floor (`up` false) and in its roof (true)
   columns: ColumnLayout[];
   masses: MassLayout[];

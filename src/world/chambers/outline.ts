@@ -98,11 +98,9 @@ function smooth(points: readonly UV[], piece: number): UV[] {
   const corner = points.map((p, i) => {
     const [o, q] = [points[(i + n - 1) % n]!, points[(i + 1) % n]!];
     const forward = ((p[0] - o[0]) * (q[1] - p[1]) - (p[1] - o[1]) * (q[0] - p[0])) * hand < 0;
-    const toward = (to: UV): UV => {
-      const l = Math.hypot(to[0] - p[0], to[1] - p[1]) || 1;
-      const d = Math.min(l * 0.48, forward ? ROUND.in : ROUND.out) / l;
-      return [p[0] + (to[0] - p[0]) * d, p[1] + (to[1] - p[1]) * d];
-    };
+    const far = (to: UV): number => Math.hypot(to[0] - p[0], to[1] - p[1]) || 1;
+    const d = Math.min(far(o) * 0.45, far(q) * 0.45, forward ? ROUND.in : ROUND.out);
+    const toward = (to: UV): UV => [p[0] + ((to[0] - p[0]) * d) / far(to), p[1] + ((to[1] - p[1]) * d) / far(to)];
     return { from: toward(o), to: toward(q) };
   });
   for (let i = 0; i < n; i++) {
@@ -134,6 +132,16 @@ function roughen(line: readonly UV[], by: number): UV[] {
   });
 }
 
+/** A cave's line. Where its rock would run into itself (the tail of a narrow one) it is hewn smoother. */
+function hewn(points: readonly UV[], rough: number): UV[] {
+  const line = smooth(points, CHAMBER.cavePiece);
+  for (const by of [rough, rough / 2, rough / 4]) {
+    const own = roughen(line, by);
+    if (!crossing(own.map(([x, z]) => ({ x, z })))) return own;
+  }
+  return line;
+}
+
 /** A shape's corners in its own frame, clockwise seen from above. */
 export function shapePoints(s: Shape): UV[] {
   switch (s.kind) {
@@ -160,7 +168,7 @@ export function shapePoints(s: Shape): UV[] {
     }
     case 'poly':
     case 'cave': {
-      const own = s.kind === 'cave' ? roughen(smooth(s.points, CHAMBER.cavePiece), s.rough ?? CHAMBER.rough) : [...s.points];
+      const own = s.kind === 'cave' ? hewn(s.points, s.rough ?? CHAMBER.rough) : [...s.points];
       return turning(own) > 0 ? own.reverse() : own;
     }
   }

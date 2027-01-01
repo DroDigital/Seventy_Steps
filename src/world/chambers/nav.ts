@@ -155,7 +155,7 @@ function roomFor(c: ChamberLayout, lowRoof: number, x: number, z: number, found:
   }
 }
 
-const lowRoofOf = (c: ChamberLayout): number => (c.def.roof?.kind === 'slant' ? c.floor + Math.min(c.def.high, c.def.roof.low) : c.spring);
+const lowRoofOf = (c: ChamberLayout): number => (c.def.roof?.kind === 'slant' ? c.floor + Math.min(c.def.high, c.def.roof.low) : c.def.roof?.kind === 'follow' ? -Infinity : c.spring);
 
 /** The colliders that may stop a body, by squares of 2 m, for the few places that are not on the grid. */
 function squares(list: readonly Collider[]): (x: number, z: number) => readonly Collider[] {
@@ -458,7 +458,7 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     const to = under(w.x, w.sill, w.z);
     if (to < 0) continue;
     w.throat.forEach((a, i) => {
-      const b = w.throat[(i + 1) % 4]!;
+      const b = w.throat[(i + 1) % w.throat.length]!;
       const [x, z] = [(a.x + b.x) / 2, (a.z + b.z) / 2];
       const off = Math.hypot(x - w.x, z - w.z) || 1;
       const from = beside(x + ((x - w.x) / off) * 0.5, w.sill, z + ((z - w.z) / off) * 0.5, 0.7)[0];

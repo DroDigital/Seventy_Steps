@@ -104,5 +104,16 @@ export function roomsOf(p: Pick<DungeonPlan, 'chambers' | 'ways'>): { rooms: Roo
   };
 }
 
+/** A hatch the way the rules know it, from the chamber whose floor it is in; whoever climbs up through one writes it from beneath. */
+function downward(w: WayDef, byId: ReadonlyMap<string, ChamberDef>, dungeon: string): WayDef {
+  const [a, b] = [byId.get(w.a), w.b === null ? undefined : byId.get(w.b)];
+  if (w.kind !== 'hatch' || !a || !b || a.at[1] >= b.at[1]) return w;
+  return { ...w, a: b.id, b: a.id, id: w.id ?? `${dungeon}:${a.id}>${b.id}` };
+}
+
 /** A plan as the game reads a dungeon. */
-export const gathered = (p: DungeonPlan): DungeonDef => ({ ...p, ...roomsOf(p) });
+export function gathered(p: DungeonPlan): DungeonDef {
+  const byId = new Map(p.chambers.map((c) => [c.id, c]));
+  const plan = { ...p, ways: p.ways.map((w) => downward(w, byId, p.id)) };
+  return { ...plan, ...roomsOf(plan) };
+}

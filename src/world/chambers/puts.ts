@@ -4,6 +4,7 @@
  * drawn from its seed and its outline. Pure.
  */
 
+import type { XZ } from '../../core/geom';
 import { createRng } from '../../core/rng';
 import type { OnWall, Put, UV } from '../../data/chambers';
 import { runsOn } from './features';
@@ -16,6 +17,24 @@ export interface PutPlace {
   y: number;
   z: number;
   yaw: number;
+}
+
+/**
+ * Where a thing drawn at a place of a chamber stands. In a cave, whose rock comes in from the line its author drew by a hand here and an arm there, what was set against that line is moved in until its
+ * middle is `clear` of the rock; everything of a cave is placed by this, its foes and its finds too.
+ */
+export function placed(c: ChamberLayout, at: UV, clear = 0.15): XZ {
+  const p = toWorld(c.frame, at[0], at[1]);
+  if (c.def.shape.kind !== 'cave') return p;
+  for (let k = 0; k < 3; k++) { // (more than once, for a place in a corner)
+    const on = nearestOn(c.outline, p.x, p.z);
+    const out = !inside(c.outline, p.x, p.z);
+    if (!out && on.d >= clear) break;
+    if (on.d > 1.5) break; // (that is no matter of the rock's: the validator says it)
+    const o = wayOut(c.outline, on.edge);
+    [p.x, p.z] = [on.x - o.x * (clear + 0.01), on.z - o.z * (clear + 0.01)];
+  }
+  return p;
 }
 
 /** The floor a thing stands on where its plan does not say: the highest not over a step above the chamber's own. */
@@ -75,7 +94,7 @@ function alongWall(c: ChamberLayout, ways: readonly WayLayout[], on: OnWall, gap
 
 /** Where a put's things stand, in the world. */
 export function placesOf(c: ChamberLayout, ways: readonly WayLayout[], p: Put): PutPlace[] {
-  const one = (at: UV, face: number): PutPlace => ({ ...toWorld(c.frame, at[0], at[1]), y: 0, yaw: yawIn(c.frame, face) });
+  const one = (at: UV, face: number): PutPlace => ({ ...placed(c, at), y: 0, yaw: yawIn(c.frame, face) });
   let out: PutPlace[];
   if ('at' in p) out = [one(p.at, p.face ?? 0)];
   else if ('row' in p) {

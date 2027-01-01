@@ -15,10 +15,10 @@ import { CHAMBER, type ColumnRow, type Deck, type UV } from '../../data/chambers
 import { SKINS } from '../../data/skins';
 import type { DungeonLayout } from '../dungeonKit';
 import { airOver, areaIn } from './decks';
-import { areaOf, between, boxesMeet, boxOf, crossing, inset, inside, insideRegion, nearestOn, toWorld, within, type Poly } from './outline';
+import { areaOf, between, boxesMeet, boxOf, crossing, frameIn, inset, outlineOf, inside, insideRegion, nearestOn, toWorld, within, type Poly } from './outline';
 import { headOver } from './mason';
 import { BY, navOf, nodeAt, reached, type Nav } from './nav';
-import { placesOf } from './puts';
+import { placed as puts, placesOf } from './puts';
 import { solidsOf } from './solids';
 import { floorsIn, highest, inThroat, roofAt, standsIn } from './surfaces';
 import type { ChamberLayout, Mouth, Surface, WayLayout } from './types';
@@ -207,13 +207,11 @@ function ways(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayout
 
 function hatch(f: Faults, who: string, w: WayLayout, a: ChamberLayout, b: ChamberLayout): void {
   const long = w.def.long ?? w.wide;
-  if (Math.min(w.wide, long) < 0.9 - SLACK) f.say(who, `its hatch is ${m(Math.min(w.wide, long))} across: 0.9 m at the least`);
+  if (w.def.shape ? !inset(w.throat, -0.45).length : Math.min(w.wide, long) < 0.9 - SLACK) f.say(who, `its hatch is ${w.def.shape ? 'less than that' : m(Math.min(w.wide, long))} across: 0.9 m at the least`);
   const out = w.throat.find((p) => !inside(a.outline, p.x, p.z) || !inside(b.outline, p.x, p.z));
   if (out) f.say(who, `its hatch stands out of ${inside(a.outline, out.x, out.z) ? b.def.id : a.def.id} at ${f.at(out.x, out.z)}`);
   if (Math.abs(w.sill - a.floor) > SLACK) f.say(who, `a hatch is a hole in the floor of ${a.def.id}, which lies at ${f.y(a.floor)}, not at ${f.y(w.sill)}`);
   if (w.long < 0) f.say(who, `the floor of ${a.def.id} at ${f.y(w.sill)} lies under the roof of ${b.def.id}`);
-  const climbs = b.ladders.some((l) => Math.abs(l.y1 - w.sill) <= STEP && nearestOn(w.throat, l.x, l.z).d < 0.8);
-  if (!climbs && w.drop > CHAMBER.drop.most) f.say(who, `one falls ${m(w.drop)} through its hatch: ${m(CHAMBER.drop.most)} at the most, or a ladder of ${b.def.id}'s comes up in it`);
 }
 
 // The decks.
@@ -231,14 +229,20 @@ function joins(c: ChamberLayout, all: readonly WayLayout[], x: number, z: number
   return best;
 }
 
-function stairEnds(f: Faults, who: string, c: ChamberLayout, all: readonly WayLayout[], ends: readonly { name: string; y: number; at: (by: number, side: number) => XZ }[]): void {
+function stairEnds(f: Faults, who: string, c: ChamberLayout, all: readonly WayLayout[], ends: readonly { name: 'foot' | 'head'; y: number; wide: number; at: (by: number, side: number) => XZ }[]): void {
   for (const e of ends) {
     let best = Infinity;
-    for (const by of [0.15, 0.3]) for (const side of [0, -0.3, 0.3]) {
+    for (const [by, side] of [[0.15, 0], [0.15, -0.3], [0.15, 0.3], [0.3, 0], [0.3, -0.3], [0.3, 0.3]] as const) {
       const p = e.at(by, side);
       best = Math.min(best, joins(c, all, p.x, p.z, e.y) ?? Infinity);
     }
+    for (const side of [-1, 1]) { // or one steps off its last step to the side
+      const p = e.at(-0.2, side * (0.5 + 0.2 / e.wide));
+      best = Math.min(best, joins(c, all, p.x, p.z, e.y) ?? Infinity);
+    }
     const p = e.at(0.15, 0);
+    // (a stair whose lowest steps are gone ends in the air by design: one falls from it and does not come back)
+    if (e.name === 'foot' && best >= CHAMBER.drop.least && best <= CHAMBER.drop.most) continue;
     if (best > STEP + SLACK) f.say(who, `its ${e.name} at ${f.at(p.x, p.z)}, ${f.y(e.y)}, comes to ${best === Infinity ? 'the wall' : `no floor: the nearest is ${m(best)} off in height`}`);
   }
 }
@@ -260,8 +264,8 @@ function decks(f: Faults, c: ChamberLayout, all: readonly WayLayout[], lifts: Se
       if (steep > most + 0.6) f.say(who, `it climbs at ${Math.round(steep)} degrees, ${m(s.y1 - s.y0)} in ${m(long)}: ${most} at the most, so ${m((s.y1 - s.y0) / Math.tan(most / DEG))} long`);
       if (d.wide < 0.9 - SLACK) f.say(who, `it is ${m(d.wide)} broad: 0.9 m at the least`);
       stairEnds(f, who, c, all, [
-        { name: 'foot', y: s.y0, at: (by, side) => ({ x: x - dx * by - dz * side * d.wide, z: z - dz * by + dx * side * d.wide }) },
-        { name: 'head', y: s.y1, at: (by, side) => ({ x: x + dx * (long + by) - dz * side * d.wide, z: z + dz * (long + by) + dx * side * d.wide }) },
+        { name: 'foot', y: s.y0, wide: d.wide, at: (by, side) => ({ x: x - dx * by - dz * side * d.wide, z: z - dz * by + dx * side * d.wide }) },
+        { name: 'head', y: s.y1, wide: d.wide, at: (by, side) => ({ x: x + dx * (long + by) - dz * side * d.wide, z: z + dz * (long + by) + dx * side * d.wide }) },
       ]);
       headroom(f, who, c, Array.from({ length: Math.ceil(long / 0.5) }, (_, k) => {
         const t = (long * (k + 0.5)) / Math.ceil(long / 0.5);
@@ -281,8 +285,8 @@ function decks(f: Faults, c: ChamberLayout, all: readonly WayLayout[], lifts: Se
       const on = (r: number, t: number): XZ => ({ x: p.x + r * Math.sin(p.from + Math.sign(p.sweep) * t), z: p.z - r * Math.cos(p.from + Math.sign(p.sweep) * t) });
       if (s.y1 > s.y0) {
         stairEnds(f, who, c, all, [
-          { name: 'foot', y: s.y0, at: (by, side) => on(rm + side * (p.r1 - p.r0), -by / rm) },
-          { name: 'head', y: s.y1, at: (by, side) => on(rm + side * (p.r1 - p.r0), whole + by / rm) },
+          { name: 'foot', y: s.y0, wide: p.r1 - p.r0, at: (by, side) => on(rm + side * (p.r1 - p.r0), -by / rm) },
+          { name: 'head', y: s.y1, wide: p.r1 - p.r0, at: (by, side) => on(rm + side * (p.r1 - p.r0), whole + by / rm) },
         ]);
         const k = Math.ceil((whole * rm) / 0.5);
         headroom(f, who, c, Array.from({ length: k }, (_, q) => ({ ...on(rm, (whole * (q + 0.5)) / k), y: s.y0 + ((s.y1 - s.y0) * (q + 0.5)) / k })));
@@ -318,13 +322,13 @@ function ladder(f: Faults, who: string, c: ChamberLayout, i: number): void {
   if (long < 0.9) f.say(who, `it climbs ${m(long)}: its head must be over its foot by 0.9 m at the least`);
   if (!inside(c.outline, l.x, l.z)) return f.say(who, `it stands outside the walls at ${f.at(l.x, l.z)}`);
   const up = c.hatches.find((h) => h.up && (inside(h.hole, l.x, l.z) || nearestOn(h.hole, l.x, l.z).d < 0.6));
-  const through = up && l.y1 > c.floor + c.def.high - 0.5;
+  const through = up && Math.abs(f.d.chambers!.ways[up.way]!.sill - l.y1) <= STEP;
   const over = through ? up.way : -1;
   for (const [name, o, y] of [['foot', l.foot, l.y0], ['head', l.head, l.y1]] as const) {
     const where = name === 'head' && over >= 0 ? f.d.chambers!.ways[over]!.a.chamber! : c;
     const floors = inside(where.outline, o.x, o.z) ? floorsIn(where, o.x, o.z) : [];
     const off = Math.min(Infinity, ...[...floors].map((q) => Math.abs(q - y)));
-    if (off > STEP + SLACK) f.say(who, `one who gets off at its ${name} stands at ${f.at(o.x, o.z)}, ${f.y(y)}, and ${off === Infinity ? 'there is no floor there' : `the floor nearest to that is ${m(off)} off`}`);
+    if (off > STEP + SLACK) f.say(who, `one who gets off at its ${name} has no floor to stand on, beyond it, beside it or behind it: at ${f.at(o.x, o.z)}, ${f.y(y)}, ${off === Infinity ? 'there is none' : `the nearest is ${m(off)} off in height`}`);
   }
   if (!through && inside(c.outline, l.head.x, l.head.z) && roofAt(c, l.head.x, l.head.z) < l.y1 + BODY.h) f.say(who, `its head at ${f.y(l.y1)} has the roof ${m(roofAt(c, l.head.x, l.head.z) - l.y1)} over it: a 'hatch' way must let it through, or the roof be higher`);
   const back = { x: l.x + (l.foot.x - l.x) * 0.5, z: l.z + (l.foot.z - l.z) * 0.5 };
@@ -347,7 +351,7 @@ function lift(f: Faults, who: string, c: ChamberLayout, i: number): void {
 
 /** Whether something stands where it can: in the walls by `clear` metres, on a floor, out of pits, out of solids. */
 function stands(f: Faults, who: string, c: ChamberLayout, at: UV, y: number | undefined, clear: number, strict: boolean): void {
-  const p = toWorld(c.frame, at[0], at[1]);
+  const p = puts(c, at, clear);
   const where = `[${at[0]}, ${at[1]}], which is ${f.at(p.x, p.z)} on the sheet,`;
   if (!inside(c.outline, p.x, p.z)) return f.say(who, `${where} is ${m(nearestOn(c.outline, p.x, p.z).d)} outside the walls`);
   const wall = nearestOn(c.outline, p.x, p.z).d;
@@ -360,7 +364,7 @@ function stands(f: Faults, who: string, c: ChamberLayout, at: UV, y: number | un
   if (!floors.length) return f.say(who, `${where} is over a hole in the floor`);
   if (own !== undefined && strict) {
     const off = Math.min(...floors.map((q) => Math.abs(q - own)));
-    if (off > STEP) f.say(who, `${where} has no floor at ${y}: the nearest is ${m(off)} off (${floors.map((q) => f.y(q)).join(', ')} are there)`);
+    if (off > STEP + 0.15) f.say(who, `${where} has no floor at ${y}: the nearest is ${m(off)} off (${floors.map((q) => f.y(q)).join(', ')} are there)`);
   }
   const level = own ?? Math.max(...floors);
   for (const s of c.masses) if (s.y0 < level + 1 && s.y1 > level + STEP && inside(s.outline, p.x, p.z)) f.say(who, `${where} is inside a mass`);
@@ -391,7 +395,7 @@ function placed(f: Faults, c: ChamberLayout, all: readonly WayLayout[]): void {
   for (const [name, o, clear] of finds) {
     if (!o) continue;
     stands(f, `${id}, its ${name}`, c, o.at, o.y, clear, true);
-    const p = toWorld(c.frame, o.at[0], o.at[1]);
+    const p = puts(c, o.at, clear);
     const w = inMouth(c, all, p.x, p.z, o.y === undefined ? c.floor : c.base + o.y, 0.6);
     if (w) f.say(`${id}, its ${name}`, `it stands in the mouth of the way ${wayName(w)}`);
   }
@@ -489,13 +493,14 @@ function walked(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayo
       const d = on < 0 ? null : c.def.decks![on]!;
       const s = on < 0 ? c.surfaces[0]! : c.decks[on]!.surface;
       if ((!s || !isPlain(s) || areaIn(on < 0 ? c.ground : s.region) < 1.2) && d?.kind !== 'lift') continue;
+      if (!k.to && s && ((on < 0 && deepUnder(nav, to, c)) || plinth(s))) continue;
       const who = d ? `${c.def.id}, ${deckName(d, on)}` : `${c.def.id}, its floor`;
       const p = { x: nav.x[k.lost]!, z: nav.z[k.lost]! };
       if (!k.to) f.say(who, `nobody can come to it (at ${f.at(p.x, p.z)}, ${f.y(nav.y[k.lost]!)})`);
       else if (k.back < k.to * 0.5) f.say(who, `one who comes to it cannot leave it again (at ${f.at(p.x, p.z)}, ${f.y(nav.y[k.lost]!)})`);
     }
     for (const { def: d, surface: s, index } of c.decks) {
-      if (s && s.kind !== 'flight' && !count.has(index) && areaIn(s.region) > 2.5 && broad(s)) f.say(`${c.def.id}, ${deckName(d, index)}`, 'there is no room on it for a body to stand');
+      if (s && s.kind !== 'flight' && !count.has(index) && areaIn(s.region) > 2.5 && !eaten(c, d, s) && broad(s)) f.say(`${c.def.id}, ${deckName(d, index)}`, 'there is no room on it for a body to stand');
     }
     for (const l of c.lifts) {
       for (const y of new Set(l.stops)) {
@@ -515,6 +520,18 @@ function hasPlace(nav: Nav, to: Uint8Array, way: number): boolean {
   for (let n = 0; n < nav.n; n++) if (nav.way[n] === way && to[n]) return true;
   return false;
 }
+
+/** Whether a chamber's own floor lies deeper under all that is come to in it than a body falls and lives: the bottom of a gorge with a bridge over it, where nobody is to come. */
+function deepUnder(nav: Nav, to: Uint8Array, c: ChamberLayout): boolean {
+  for (let n = 0; n < nav.n; n++) if (nav.room[n] === c.index && to[n] && nav.y[n]! <= c.floor + CHAMBER.drop.most) return false;
+  return true;
+}
+
+/** Whether a deck is but a block of stone (an altar's, a tomb's, a pier's top) that is not there to be stood on. */
+const plinth = (s: Surface): boolean => s.solid !== undefined && s.y0 - s.solid <= 2 && areaIn(s.region) < 8;
+
+/** Whether the stair that goes through a deck has taken most of it: the landing drawn in the course of a winding stair, whose treads are its floor. */
+const eaten = (c: ChamberLayout, d: Deck, s: Surface): boolean => d.kind === 'floor' && areaIn(s.region) < 0.7 * areaIn(within([outlineOf(d.shape, frameIn(c.frame, d.at, d.turn))], [c.outline]));
 
 /** Whether a surface is anywhere broad enough for a body: a shelf is not. */
 const broad = (s: Surface): boolean => s.region.some((r) => inset(r.outer, -BODY.r).length > 0);

@@ -22,6 +22,7 @@ import type { Mouth } from './types';
 
 /** A passage found, but for its heights. */
 export interface Passage {
+  wide: number;
   x: number;
   z: number;
   out: XZ;
@@ -63,6 +64,15 @@ function along(p: Poly, edge: number, s: number, far: number): XZ {
 /** Which way a wall faces (out of its chamber) about the place on it nearest to `at`, over a breadth of `wide`. */
 export function facing(p: Poly, at: XZ, wide: number): XZ {
   const on = nearestOn(p, at.x, at.z);
+  if (on.d > 0.05 && !inside(p, at.x, at.z)) { // at the very point of a corner (a star's, a prow's) it faces as the corner points
+    const edge = p[(on.edge + 1) % p.length]!;
+    const s = Math.hypot(on.x - p[on.edge]!.x, on.z - p[on.edge]!.z);
+    const turn = s < 0.02 ? on.edge : Math.hypot(on.x - edge.x, on.z - edge.z) < 0.02 ? (on.edge + 1) % p.length : -1;
+    if (turn >= 0) {
+      const [m, o] = [wayOut(p, (turn + p.length - 1) % p.length), wayOut(p, turn)];
+      if (m.x * o.x + m.z * o.z < SHARP) return unit(m.x + o.x, m.z + o.z);
+    }
+  }
   const [a, b] = [along(p, on.edge, on.s, -wide / 2), along(p, on.edge, on.s, wide / 2)];
   return Math.hypot(b.x - a.x, b.z - a.z) < 1e-6 ? wayOut(p, on.edge) : unit(b.z - a.z, a.x - b.x);
 }
@@ -148,7 +158,7 @@ const SLIDE = 1.5; // metres along the wall that a way may be moved to fit it
 
 /**
  * The passage of a way between two outlines, or out of one; or in words why there is none. A way drawn a little too near a corner is moved along the wall until it fits, by as little as does:
- * whoever drew it meant a doorway at that end of the wall, not half of one.
+ * whoever drew it meant a doorway at that end of the wall, not half of one. Where the wall is not broad enough for it at all (the gnawed end of a burrow), it is as broad as the wall lets it be.
  */
 export function passage(a: Poly, b: Poly | null, at: XZ, wide: number, outer: number): Passage | string {
   const first = through(a, b, at, wide, outer);
@@ -159,6 +169,10 @@ export function passage(a: Poly, b: Poly | null, at: XZ, wide: number, outer: nu
       const p = through(a, b, { x: at.x - mine.z * s, z: at.z + mine.x * s }, wide, outer);
       if (typeof p !== 'string') return p;
     }
+  }
+  for (let w = wide - 0.1; w >= Math.max(CHAMBER.way.leastWide, wide * 0.6); w -= 0.1) {
+    const p = through(a, b, at, w, outer);
+    if (typeof p !== 'string') return p;
   }
   return first;
 }
@@ -181,7 +195,7 @@ function through(a: Poly, b: Poly | null, at: XZ, wide: number, outer: number): 
     const end = Math.max(0, Math.max(ma.tl, ma.tr, ma.t) + outer);
     const [el, er] = [{ x: pl.x + out.x * end, z: pl.z + out.z * end }, { x: pr.x + out.x * end, z: pr.z + out.z * end }];
     return {
-      x: at.x + (out.x * (ma.t + end)) / 2, z: at.z + (out.z * (ma.t + end)) / 2, out, long: end - ma.t,
+      wide, x: at.x + (out.x * (ma.t + end)) / 2, z: at.z + (out.z * (ma.t + end)) / 2, out, long: end - ma.t,
       throat: wound([...ma.line, er, el]),
       jambs: [[ma.line[0]!, el], [ma.line[ma.line.length - 1]!, er]],
       mouths: [ma, null],
@@ -195,7 +209,7 @@ function through(a: Poly, b: Poly | null, at: XZ, wide: number, outer: number): 
   const long = -mb.t - ma.t;
   if (-mb.tr < ma.tl - 1e-6 || -mb.tl < ma.tr - 1e-6 || long < -1e-6) return 'the two chambers lie in one another there';
   return {
-    x: at.x + (out.x * (ma.t - mb.t)) / 2, z: at.z + (out.z * (ma.t - mb.t)) / 2, out, long,
+    wide, x: at.x + (out.x * (ma.t - mb.t)) / 2, z: at.z + (out.z * (ma.t - mb.t)) / 2, out, long,
     throat: wound([...ma.line, ...mb.line]),
     jambs: [[ma.line[0]!, bl], [ma.line[ma.line.length - 1]!, br]],
     mouths: [ma, mb],

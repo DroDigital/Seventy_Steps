@@ -19,8 +19,8 @@ import type { LinkLayout } from '../dungeonLinks';
 import { OPPOSITE, type Rect } from '../worldMap';
 import { columnsOf, featuresOf, massesOf } from './features';
 import { boxAbout, edgesOf, ladderOf, liftOf, rimOf, surfaceOf } from './decks';
-import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, outlineOf, shapePoints, toWorld, within, without, wound, type Poly, type Region } from './outline';
-import { biteInto, headFor, landings } from './mason';
+import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, nearestOn, outlineOf, within, without, wound, type Poly, type Region } from './outline';
+import { biteInto, headFor, landings, lunetteOf, standsBy, withLunettes } from './mason';
 import { crownOf, roofOver } from './roofs';
 import { floorsIn, highest } from './surfaces';
 import type { ChamberCells, ChamberLayout, Chambers, Mouth, PitLayout, Surface, WayLayout } from './types';
@@ -31,13 +31,11 @@ const CELL = 4; // metres of a square of the plan's index
 
 function chamberOf(def: ChamberDef, index: number, door: XZ, base: number, cars: Map<string, number>): ChamberLayout {
   const frame = frameAt(door.x + def.at[0], door.z + def.at[2], def.turn);
-  const own = shapePoints(def.shape);
-  const outline = own.map(([u, v]) => toWorld(frame, u, v));
-  const roof = def.roof ?? { kind: 'flat' as const };
+  const outline = outlineOf(def.shape, frame);
   const floor = base + def.at[1];
   return {
-    def, skin: skinOf(def.skin), index, frame, base, floor, outline, box: boxOf(outline), ground: [], surfaces: [], decks: [], pits: [], ladders: [], lifts: [], mouths: [], hatches: [],
-    columns: [], masses: [], features: [], low: floor, spring: floor + def.high, top: floor + crownOf(roof, def.high), open: roof.kind === 'sky', roof: roofOver(roof, def.high, own), cars,
+    def, skin: skinOf(def.skin), index, frame, base, floor, outline, box: boxOf(outline), ground: [], surfaces: [], decks: [], pits: [], ladders: [], lifts: [], mouths: [], lunettes: [], hatches: [],
+    columns: [], masses: [], features: [], low: floor, spring: floor + def.high, top: floor + crownOf(def), open: def.roof?.kind === 'sky', roof: roofOver(def), cars,
   };
 }
 
@@ -66,14 +64,13 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
   if (kind === 'hatch') {
     if (!cb || !b) return 'a hatch leads down into a chamber';
     const o = at ?? { x: cb.frame.x, z: cb.frame.z };
-    const [w, l] = [wide / 2, (def.long ?? wide) / 2];
-    const throat = ([[-w, l], [w, l], [w, -l], [-w, -l]] as const).map(([u, v]) => toWorld({ ...ca.frame, x: o.x, z: o.z }, u, v));
+    const throat = outlineOf(def.shape ?? { kind: 'rect', wide, long: def.long ?? wide }, { ...ca.frame, x: o.x, z: o.z });
     const sill = def.y === undefined ? ca.floor : base + def.y;
     const [u, v] = [cb.frame.cos * (o.x - cb.frame.x) + cb.frame.sin * (o.z - cb.frame.z), cb.frame.sin * (o.x - cb.frame.x) - cb.frame.cos * (o.z - cb.frame.z)];
     const roof = Math.min(cb.floor + cb.roof(u, v), cb.top);
     return {
       def, index, id, kind, head: 'flat', a, b, x: o.x, z: o.z, out: { x: 0, z: 0 }, yaw: 0, sill, wide, high: 0, long: sill - roof, throat, reach: throat, box: boxOf(throat),
-      jambs: [[throat[0]!, throat[3]!], [throat[1]!, throat[2]!]], mouths: [NO_MOUTH, null], walked: true, drop: sill - cb.floor,
+      jambs: [[throat[0]!, throat[throat.length - 1]!], [throat[1]!, throat[2]!]], mouths: [NO_MOUTH, null], walked: true, drop: sill - cb.floor,
     };
   }
   if (!at && !cb) return 'a way to the open air must say where it is';
@@ -85,9 +82,9 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
   const reach = inset(p.throat, 0.01)[0]?.outer ?? p.throat;
   const mouths = [mouth(p.mouths[0], a)!, mouth(p.mouths[1], b)] as const;
   const head = def.head ?? 'flat';
-  const high = headFor([[ca, mouths[0]], ...(cb ? [[cb, mouths[1]!] as const] : [])], sill, head, wide, drawn, looked ? 0.5 : CHAMBER.way.leastHigh);
+  const high = headFor([[ca, mouths[0]], ...(cb ? [[cb, mouths[1]!] as const] : [])], sill, head, p.wide, drawn, looked ? 0.5 : CHAMBER.way.leastHigh);
   return {
-    def, index, id, kind, head, a, b, x: p.x, z: p.z, out: p.out, yaw: Math.atan2(p.out.x, p.out.z), sill, wide, high, long: p.long, throat: p.throat, reach, box: boxOf(reach),
+    def, index, id, kind, head, a, b, x: p.x, z: p.z, out: p.out, yaw: Math.atan2(p.out.x, p.out.z), sill, wide: p.wide, high, long: p.long, throat: p.throat, reach, box: boxOf(reach),
     jambs: p.jambs, mouths, walked: !looked, drop: 0,
   };
 }
@@ -215,7 +212,23 @@ export function layChambers(def: DungeonDef, door: XZ, base: number): DungeonLay
       if (b) b.chamber!.mouths.push(laid.mouths[1]!);
     }
   }
+  for (const w of ways) {
+    for (const m of w.kind === 'hatch' ? [] : w.mouths) {
+      const c = m && list[m.room]!;
+      const cut = c && lunetteOf(c, m, w.index, w.sill, w.head, w.wide, w.high);
+      if (cut) c.lunettes.push(cut);
+    }
+  }
+  for (const c of list) if (c.lunettes.length) c.roof = withLunettes(c, ways);
   for (const c of list) furnish(c, ways);
+  for (const c of list) {
+    for (const l of c.ladders) {
+      const up = c.hatches.find((h) => h.up && Math.abs(ways[h.way]!.sill - l.y1) <= CHAMBER.step && nearestOn(h.hole, l.x, l.z).d < 1);
+      const over = up && ways[up.way]!.a.chamber!;
+      l.foot = standsBy(l, false, (x, z) => floorsIn(c, x, z));
+      l.head = standsBy(l, true, (x, z) => floorsIn(over ?? c, x, z));
+    }
+  }
   for (const w of ways) w.drop = w.kind === 'hatch' ? fallUnder(w) : w.b && w.walked ? fallInto(w) : 0;
   for (const c of list) for (const l of c.lifts) cars.set(l.id, l.stops[0]!);
 

@@ -189,12 +189,15 @@ export function surfaceOf(c: ChamberLayout, d: Deck, index: number): Surface | n
 }
 
 export function ladderOf(c: ChamberLayout, d: Extract<Deck, { kind: 'ladder' }>, index: number): LadderLayout {
-  const p = toWorld(c.frame, d.at[0], d.at[1]);
+  const drawn = toWorld(c.frame, d.at[0], d.at[1]);
   const to = toWorld(c.frame, ...around(d.at, 1, d.face));
-  const [dx, dz] = [to.x - p.x, to.z - p.z];
-  const { off } = CHAMBER.ladder;
+  const [dx, dz] = [to.x - drawn.x, to.z - drawn.z];
+  const wall = nearestOn(c.outline, drawn.x, drawn.z);
+  const o = wayOut(c.outline, wall.edge);
+  const p = wall.d < 0.6 && !inside(c.outline, drawn.x, drawn.z) ? { x: wall.x - o.x * 0.12, z: wall.z - o.z * 0.12 } : drawn; // (one drawn a little outside leans on the wall)
+  const { off } = CHAMBER.ladder; // (where its floors are is found when they are all made: lay.ts, mason.ts `standsBy`)
   return {
-    deck: index, x: p.x, z: p.z, yaw: Math.atan2(dx, dz), y0: c.base + d.y0, y1: c.base + d.y1, look: d.look ?? 'iron',
+    deck: index, x: p.x, z: p.z, yaw: Math.atan2(dx, dz), y0: c.base + Math.min(d.y0, d.y1), y1: c.base + Math.max(d.y0, d.y1), look: d.look ?? 'iron',
     foot: { x: p.x - dx * off, z: p.z - dz * off }, head: { x: p.x + dx * off, z: p.z + dz * off },
   };
 }
@@ -350,6 +353,10 @@ export function edgesOf(c: ChamberLayout, ways: readonly WayLayout[], d: Deck, s
         const forward = inner !== p.sweep > 0; // the tread on the right hand
         out.push(...edgeAlong(c, ways, forward ? q0 : q1, forward ? q1 : q0, { y, sloped: true, rail: () => rails[inner ? 0 : 1] }));
       }
+    }
+    for (const [t, height, way] of [[0, s.y0, -1], [long, s.y1, 1]] as const) { // its foot and its head, where they end in the air
+      const [a, b] = way * p.sweep > 0 ? [at(p.r1, t), at(p.r0, t)] : [at(p.r0, t), at(p.r1, t)];
+      out.push(...edgeAlong(c, ways, a, b, { y: () => height, rail: () => null }).filter((e) => e.is === 'open'));
     }
     return out;
   }

@@ -25,7 +25,8 @@ import { CHAMBER, RAILS } from '../../data/chambers';
 import type { Collider, CollisionWorld, OrientedBoxCollider } from '../colliders';
 import { colliderBounds } from '../colliders';
 import type { DungeonLayout } from '../dungeonKit';
-import { inside, linesOf, toFrame, toWorld, without, type Frame, type Poly, type Region } from './outline';
+import { frameIn, inset, inside, linesOf, toFrame, toWorld, without, type Frame, type Poly, type Region } from './outline';
+import { slopeOf } from './roofs';
 import { floorAt, floorsIn, highest, inThroat, roofAt } from './surfaces';
 import type { ChamberLayout, Chambers, DeckEdge, Surface, WayLayout } from './types';
 import { halfAt, riseOf } from './ways';
@@ -501,18 +502,30 @@ function standing(m: Making): void {
   }
   if (c.open) return;
   const holes = c.hatches.filter((h) => h.up).map((h) => h.hole);
-  const over = without([c.outline], holes);
-  const level = 'rise' in (c.def.roof ?? {}) || c.def.roof?.kind === 'slant' ? 1.5 : 12;
-  for (const q of strips(over, c.frame, Math.min(level, 6), level, 0.35)) {
-    const o = toWorld(c.frame, q.u, q.v);
+  const over = without([c.outline], [...holes, ...c.lunettes.map((k) => inset(k.plan, 0.06)[0]?.outer ?? k.plan)]);
+  // (a roof that slopes one way is laid in strips across its slope, narrow enough that none hangs a hand below it; one that curves both ways in squares)
+  const slope = slopeOf(c.def);
+  const f = slope === 'u' ? frameIn(c.frame, [0, 0], 90) : c.frame;
+  const curved = !slope && 'rise' in (c.def.roof ?? {});
+  const [wide, long] = slope ? [0.45, c.def.roof?.kind === 'follow' && c.def.roof.rise ? 1.5 : 12] : curved ? (c.def.high < 2.6 ? [0.8, 0.8] : [1.5, 1.5]) : [6, 12];
+  for (const q of strips(over, f, wide, long, c.lunettes.length ? 0.1 : 0.35)) {
+    const o = toWorld(f, q.u, q.v);
     let [low, high] = [Infinity, -Infinity];
     for (const [s, t] of CORNERS) { // (every roof here is lowest at the edge of a piece of it)
-      const h = c.roof(q.u + q.hu * s, q.v + q.hv * t);
+      const p = toWorld(f, q.u + q.hu * s, q.v + q.hv * t);
+      const h = roofAt(c, p.x, p.z) - c.floor;
       low = Math.min(low, h);
       high = Math.max(high, Number.isFinite(h) ? h : -Infinity);
     }
     if (!Number.isFinite(low)) continue; // (a dome's eye)
-    parts.push({ what: 'roof', room: c.index, collider: box(o.x, o.z, q.hu + 0.05, q.hv + 0.05, c.frame.sin, -c.frame.cos, c.floor + low, c.floor + Math.max(low, high) + 0.4) });
+    parts.push({ what: 'roof', room: c.index, collider: box(o.x, o.z, q.hu + 0.05, q.hv + 0.05, f.sin, -f.cos, c.floor + low, c.floor + Math.max(low, high) + 0.4) });
+  }
+  for (const k of c.lunettes) {
+    const w = m.q.ways[k.way]!;
+    for (const q of strips([{ outer: k.plan, holes: [] }], c.frame, 6, 12, 0.1)) {
+      const o = toWorld(c.frame, q.u, q.v);
+      parts.push({ what: 'roof', room: c.index, collider: box(o.x, o.z, q.hu, q.hv, c.frame.sin, -c.frame.cos, w.sill + w.high, w.sill + w.high + 0.4) });
+    }
   }
 }
 

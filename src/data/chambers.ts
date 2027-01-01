@@ -95,6 +95,7 @@ export type Roof =
   | { kind: 'slabs' }
   | { kind: 'cave'; rise: number }
   | { kind: 'slant'; low: number; toward: Side } // `high` at one side, falling to `low` at the side it goes toward: a garret's, or the vault over a long straight stair
+  | { kind: 'follow'; rise?: number } // it goes up and down with the stairs and ramps beneath it, `high` metres over their treads and landings: the vault over a stair in a passage
   | { kind: 'night' } // walls that go up into the dark: no roof is seen, the lens is held under `high`
   | { kind: 'sky' }; // open
 
@@ -105,7 +106,8 @@ export type HeadForm = 'flat' | 'round' | 'pointed' | 'segment' | 'trapezoid' | 
 /**
  * How two chambers are joined. 'open': a doorway. 'shortcut': shut by a door that opens only from `a`, the far side, and stays open once opened. 'drop': from `a` one steps
  * down out of the wall into `b`, and cannot climb back. 'window': looked and shot through, not passed. 'balcony': the same, a wide opening over a parapet. 'hatch': a hole in the
- * **floor** of `a` through the roof of `b`, which lies under it: one drops through it, or a ladder of `b`'s comes up in it, and then it is a way both up and down.
+ * **floor** of `a` through the roof of `b`, which lies under it (written the other way about, it is turned): one drops through it, or a ladder of `b`'s comes up in it, and then it is a way both up and down. One that is
+ * deeper than a body falls and lives through is no way at all, but a hole into the dark with a room at its bottom.
  */
 export type WayKind = 'open' | 'shortcut' | 'drop' | 'window' | 'balcony' | 'hatch';
 
@@ -116,7 +118,8 @@ export interface WayDef {
   y?: number; // its sill, over the entrance's floor; default: the higher of the two floors there (a window's and a balcony's: that and 1 m)
   wide?: number; // 2.4 unless said...
   high?: number; // ...and 3; a portal may be 9 by 14. Lowered by itself to go under the roofs on both sides
-  long?: number; // a hatch only: its other measure (`wide` unless said)
+  long?: number; // a hatch only: its other measure (`wide` unless said)...
+  shape?: Shape; // ...or its outline, in the frame of the chamber it is the floor of: a fallen grave, a well's mouth
   head?: HeadForm;
   kind?: WayKind;
   leaf?: string; // a door standing in it: a model, or a shortcut's look
@@ -208,7 +211,7 @@ export interface ChamberDef {
   at: readonly [x: number, y: number, z: number]; // its middle in the dungeon's frame
   turn?: number;
   shape: Shape;
-  high: number; // metres from its floor to where its roof springs
+  high: number; // metres from its floor to where its roof springs (with a roof that follows a stair: from the stair)
   roof?: Roof; // default { kind: 'flat' }
   skin: SkinId;
   walls?: readonly WallFeature[];
