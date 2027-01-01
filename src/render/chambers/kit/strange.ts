@@ -245,15 +245,9 @@ export function wrongPortal(o: WrongPortalOptions): { parts: Parts; front: V2[];
     const [A, B] = [quads[i], quads[i + 1]];
     const [z, back] = [-i * deep + (i ? 0 : 0.06), -(i + 1) * deep];
     const c = 0.035;
-    // three stones: two jambs and a lintel over them
-    const faces: V2[][] = [[A[0], B[0], B[1], A[1]], [B[3], A[3], A[2], B[2]], [A[1], B[1], B[2], A[2]]];
-    if (i === 0) {
-      // the outermost laps over the wall's edge, and goes into the ground
-      const lap = (p: V2): V2 => [p[0] + Math.sign(p[0]) * 0.1, p[1] > 1 ? p[1] + 0.1 : p[1]];
-      faces[0] = [lap(A[0]), B[0], B[1], lap(A[1])];
-      faces[1] = [B[3], lap(A[3]), lap(A[2]), B[2]];
-      faces[2] = [lap(A[1]), B[1], B[2], lap(A[2])];
-    }
+    // Three stones: two jambs and a lintel over them. The outermost laps over the wall's edge, each other goes on behind the one before it.
+    const lap = (p: V2): V2 => [p[0] + Math.sign(p[0]) * 0.1, p[1] > 1 ? p[1] + 0.1 : p[1]];
+    const faces: V2[][] = [[lap(A[0]), B[0], B[1], lap(A[1])], [B[3], lap(A[3]), lap(A[2]), B[2]], [lap(A[1]), B[1], B[2], lap(A[2])]];
     faces.forEach((f, q) => {
       const mid: V2 = [(f[0][0] + f[1][0] + f[2][0] + f[3][0]) / 4, (f[0][1] + f[1][1] + f[2][1] + f[3][1]) / 4];
       const shrunk = f.map((p): V2 => [p[0] + Math.sign(mid[0] - p[0]) * c * 0.25, p[1] + Math.sign(mid[1] - p[1]) * c * 0.25]);
