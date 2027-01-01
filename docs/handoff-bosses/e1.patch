@@ -437,7 +437,7 @@ index 3726aaf99..128ef9fc2 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..8d67ebdf7 100644
+index 7d31a77c9..d81060fc6 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -487,7 +487,7 @@ index 7d31a77c9..8d67ebdf7 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -328,13 +345,86 @@ export const HELD = {
+@@ -328,13 +345,87 @@ export const HELD = {
  /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
  export const LIES = {
    sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
@@ -572,11 +572,12 @@ index 7d31a77c9..8d67ebdf7 100644
 +  eases: 0.004, // of the height: how softly it comes to rest on that
 +  out: 0.15, // of its own length: how far what hangs straight down leans out from the body, so that it knows which way to go...
 +  goesOn: 0.4, // ...and how far the way it was turned up last
++  slides: 0.2, // of its own length: how far a staff somebody leans on goes up through his hands before it is turned for that
 +  passes: 3,
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -355,6 +445,26 @@ export const DRAGS = {
+@@ -355,6 +446,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -603,7 +604,7 @@ index 7d31a77c9..8d67ebdf7 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
-@@ -363,7 +473,7 @@ export const SERPENT = {
+@@ -363,7 +474,7 @@ export const SERPENT = {
    bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
    free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
    bears: 0.07, // and how high they are held
@@ -2060,9 +2061,18 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..9aa521883 100644
+index 7c60fc975..1ef02e9b7 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
+@@ -10,7 +10,7 @@
+  */
+ 
+ import type { Cast } from '../../../data/motion/casts';
+-import { BLEND, BOUNDS, FEET, GAZE, HOLD, PACE, SLIP, STRIKE, SWUNG } from '../../../data/motion/motionTuning';
++import { BLEND, BOUNDS, FEET, GAZE, HOLD, PACE, SLIP, STRIKE, SWUNG, WIELDS } from '../../../data/motion/motionTuning';
+ import type { Motion, MotionManner } from '../../../data/motion/motionTypes';
+ import { ANSWER } from '../../../data/motion/woundTuning';
+ import { clipBase } from '../../../data/modelStages';
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
  import { soleOf } from '../skinSole';
  import { createAir, type Airing } from './air';
@@ -2149,7 +2159,7 @@ index 7c60fc975..9aa521883 100644
 +  const staffs = staffsOf(rig).map(({ bones }) => bones[bones.length - 1]); // what it leans on is kept where it stands as a leg is, till it dies...
 +  const wields = named(motion.wields).filter((b) => !staffs.includes(b)); // ...and what is stiff in its hand
 +  const wielded = wields.length ? createWielded(model, wields, rig.hips) : null;
-+  const leant = staffs.length ? createWielded(model, staffs, rig.hips) : null;
++  const leant = staffs.length ? createWielded(model, staffs, rig.hips, WIELDS.slides) : null;
    const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
    const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
    const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -2986,10 +2996,10 @@ index 000000000..468537694
 +}
 diff --git a/src/render/models/life/wielded.ts b/src/render/models/life/wielded.ts
 new file mode 100644
-index 000000000..8ad180910
+index 000000000..f0760da37
 --- /dev/null
 +++ b/src/render/models/life/wielded.ts
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,79 @@
 +/**
 + * What is stiff and held in a hand does not go through the floor (docs/BOSS_MOTION.md; 2027-01-01): a flute, a knife, a sword. A wound that
 + * bowed the High Priest over his paw drove the flute in it a tenth of his height into the ground, and Keziah Mason fell with her knife in
@@ -3003,7 +3013,7 @@ index 000000000..8ad180910
 +import { lifted } from './clear';
 +import { endsOf } from './offFloor';
 +import { underneath } from './rig';
-+import { placeOn, product, solveBone, writeLocal, type Stand } from './stand';
++import { carryBone, placeOn, product, solveBone, writeLocal, type Stand } from './stand';
 +
 +interface Thing {
 +  bone: number; // its joint is where the hand has hold of it
@@ -3012,8 +3022,11 @@ index 000000000..8ad180910
 +  way: [x: number, z: number]; // the way over the ground it was turned up when it was last drawn, of length one (nought: it was not)
 +}
 +
-+/** Keeps the things `held`, bones of `model`, out of the floor, in the pose about to be drawn, whose joints are in `stand`; `hips`: the bone they are out from. */
-+export function createWielded(model: CreatureModel, held: readonly number[], hips: number): (pose: Pose, stand: Stand) => void {
++/**
++ * Keeps the things `held`, bones of `model`, out of the floor, in the pose about to be drawn, whose joints are in `stand`. `hips`: the bone
++ * they are out from; `slides`: of its own length, how far each first goes up through the hand (a staff, whose foot stays where it stands).
++ */
++export function createWielded(model: CreatureModel, held: readonly number[], hips: number, slides = 0): (pose: Pose, stand: Stand) => void {
 +  const { bones, height } = model;
 +  const things = held.flatMap((bone): Thing[] => {
 +    if (held.includes(bones[bone].parent)) return [];
@@ -3036,11 +3049,18 @@ index 000000000..8ad180910
 +          placeOn(model, stand, end.bone, end.at, at, 0);
 +          if (at[1] < low[1]) low.set(at);
 +        }
-+        const up = lifted(-low[1], eases);
++        let up = lifted(-low[1], eases);
 +        if (up <= 1e-5 * height) break;
 +        const [x, y, z] = [low[0] - p[o], low[1] - p[o + 1], low[2] - p[o + 2]];
 +        const long = Math.hypot(x, y, z);
 +        if (long < 1e-4 * height) break;
++        if (!pass && slides && y < 0) {
++          const by = Math.min(up / -y, slides);
++          carryBone(model, pose, stand, bone, -x * by, -y * by, -z * by);
++          for (const b of [bone, ...below]) solveBone(model, pose, stand, b);
++          up += y * by;
++          if (up <= 1e-5 * height) break;
++        }
 +        // what hangs straight down swings out from the body, for want of another way; and what is turned up already goes on the way it went
 +        const lean = WIELDS.out * long;
 +        const [ox, oz] = [p[o] - p[hips * 3], p[o + 2] - p[hips * 3 + 2]];
