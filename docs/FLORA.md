@@ -360,7 +360,7 @@ hidden fountains in the shadowy woods"; "a level stretch of marshy and sparsely 
 arching cane and the dead spire; the Dreamlands the bowed stem and the star).
 
 **The palette.** What stays green is cold and nearly black, its saturation under .3 (`#1f2822`, `#48574a`, tip `#9ca78d`): under this realm's green air and a lantern any livelier green is a lime. What has died
-is *bleached straw* (`#b7a077` to `#eadcb4`: the hay-scented fern, the hill grass) and *copper paper* (`#b88c66` to `#ecd6b2`: the beech, whose leaves hang on all winter); the shrubs are *wine* (`#774539`);
+is *bleached straw* (`#a1875f` to `#cdb286`: the hay-scented fern, the hill grass; any paler and it is white in the lantern) and *copper paper* (`#b88c66` to `#ecd6b2`: the beech, whose leaves hang on all winter); the shrubs are *wine* (`#6f3c2c`);
 birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a blue one, the white of the last asters. The whole is *pale pastures between dark woods*, and in the dark woods pale copper.
 
 **The family.**
@@ -372,10 +372,10 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | *Hay-scented fern* | single fronds out of a running root, all turned one way, lying level: the pale sea | 0.35–0.7 | the pastures in drifts of tens of metres, a wood's gaps, verges |
 | *Wood fern* | dark leathery fronds in a low round, green under the snow | 0.24–0.46 | the wood's floor |
 | *Royal fern* | tall stems gone gold, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
-| *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.07–0.36 | the wood, springs, the foot of walls |
+| *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.1–0.36 | the wood, springs, the foot of walls |
 | *Club-moss* | little firs with pale candles | 0.12–0.22 | the wood |
-| *Bunchberry* | flat whorls, half of them gone wine, red berries in their middle | 0.1–0.18 | the wood and its edge |
-| *Leaf-fall* | maple, beech, birch, straw and copper: where the wind left them, thick in the middle and one by one at the rim | 0.07–0.12 | the wood, verges, glades |
+| *Bunchberry* | flat whorls, a whole plant green or a whole plant gone wine, red berries in their middle | 0.13–0.2 | the wood and its edge |
+| *Leaf-fall* | maple, beech, birch, straw and copper: where the wind left them, thick in the middle and one by one at the rim | 0.11–0.18 | the wood, verges, glades |
 | *Hobblebush* | canes that go up and then out, and plates of wine-dark leaves in pairs along them | 0.85–1.9 | the wood, verges |
 | *Hemlock*, *beech* (saplings) | tiers of dark drooping spray; tiers of copper paper | 1.5–3.4 | the wood by threes and fives; the beech where a wood ends |
 | *Birches* | three white stems from one foot, a few coins of gold on them | 3–4.8 | pastures, glades' hearts, roads |
@@ -409,7 +409,7 @@ grass-grown line of the abandoned railway, with leaning telegraph-poles"; "dense
 **One shape language, three strokes.** *The cowlick*: what the tides have laid, in locks and whorls, as hair lies on a drowned head. *The comb*: what the wind off the sea has thrown all one way: marram, reed and its
 plumes, shrubs shorn into wedges. *The rag*: weed left on the ground, hung on a stone to the height the water comes to, in a dead tree, and the bindweed over what nobody has lifted.
 
-**The palette.** *Bleached blond* (`#9c7d5a` to `#d2b088`: redder than it should look, since this realm's grade turns what is pale to a yellow green), *olive-brown* (`#5f5c42`), *oxblood* (`#8a3224`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
+**The palette.** *Bleached blond* (`#927453` to `#c6a47c`: redder than it should look, since this realm's grade turns what is pale to a yellow green), *olive-brown* (`#5f5c42`), *oxblood* (`#7c3326`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
 and no green that could be called one. From a height: a blond land with dark swards and red pans in it, black lines winding over it at two heights, and the creeks.
 
 **The family.**
@@ -418,8 +418,8 @@ and no green that could be called one. From a height: a blond land with dark swa
 | --- | --- | --- | --- |
 | *Salt hay* | a sward of fine hair combed one way, loose locks lifted out of it, here and there a crown where an eddy turned | 0.12–0.3 | the whole marsh |
 | *Black rush* | dark needles, small brown heads | 0.24–0.46 | swards in the hay; pans' rims |
-| *Glasswort* | joints and no leaves, dark red | 0.08–0.17 | the pans, the creeks' lips |
-| *Wrack* | bladdered weed and eel-grass, heaped | 0.07–0.18 | in lines, at the height of two tides |
+| *Glasswort* | joints and no leaves, dark red | 0.1–0.18 | the pans, the creeks' lips |
+| *Wrack* | bladdered weed and eel-grass, heaped | 0.1–0.18 | in lines, at the height of two tides |
 | *Sea-lavender* | dried as it stood: a flat cloud of bone | 0.28–0.48 | the marsh, thin; pans' rims |
 | *Cord-grass* | coarse, broad, its ears pale | 0.6–1.1 | the creeks' banks |
 | *Reed* | a stand of stems, every leaf and plume thrown to one side | 1.3–2.6 | along the creeks, with gaps; by fives |
@@ -435,8 +435,8 @@ lines*, each a band a few centimetres of height deep, so they wind round every i
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
 *Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
 
-**How it moves.** The wind is always off the sea, and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
+**How it moves.** The wind is always off the sea (`combed`: all that bows is bowed down it, from the town to the last dune), and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
 rags in the dead trees swing longest. The pans and the wrack do not move at all.
 
 **Traps of this realm.** Its grade gives whatever is pale an algae green: blond has to be painted half way to orange. Hay made of broad locks read as lettuce; it is a sward first (the cell `lain`, a few hundred hairs
-combed one way, a third of them still olive) and only then a few loose locks. Nothing round may end in a clean edge: every mat is thick in its middle and single at its rim.
+combed one way, a third of them still olive) and only then a few loose locks. The low mats are told a tenth of a metre at the least: lower, they are narrower than the step they stand at, and the ground shows between them in black cracks. Nothing round may end in a clean edge: every mat is thick in its middle and single at its rim.
