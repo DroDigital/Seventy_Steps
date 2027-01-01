@@ -1,4 +1,4 @@
-import { Parts, type V2, type V3 } from '../../src/render/chambers/kit/mesh';
+import { Parts, type V2 } from '../../src/render/chambers/kit/mesh';
 import { opening } from '../../src/render/chambers/kit/openings';
 import { pier } from '../../src/render/chambers/kit/piers';
 import { fallenRail, rail, type RailKind } from '../../src/render/chambers/kit/rails';

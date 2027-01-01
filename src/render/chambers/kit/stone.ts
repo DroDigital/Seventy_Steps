@@ -60,6 +60,7 @@ export function stone(out: Parts, corners: readonly V3[], o: BlockOptions = {}):
   const hidden = (a: number, i: number): boolean => skip.has(SIDES[a * 2 + (i & STEP[a] ? 1 : 0)]);
   // Of each corner, a point on each of the three faces that meet there, drawn in from the arrises.
   const ids = new Map<number, number>();
+  const places = new Map<number, readonly [u: number, v: number, p: V3]>(); // where each lies on the picture
   const normals: V3[] = [];
   for (let f = 0; f < 6; f++) {
     const a = f >> 1;
@@ -74,16 +75,20 @@ export function stone(out: Parts, corners: readonly V3[], o: BlockOptions = {}):
     const g = grained(slot) ? (long === a ? (spans[u] > spans[v] ? u : v) : long) : u === 1 ? u : v;
     const h = g === u ? v : u;
     const from = [r() * 4, r() * 4];
+    // By where a corner truly lies on its face, so that a stone that tapers keeps its picture's size.
+    const t = norm3(edge(base, g));
+    const q = cross3(n, t);
+    const s = norm3(dot3(q, edge(base, h)) < 0 ? mul3(q, -1) : q);
     for (const bu of [0, 1]) {
       for (const bv of [0, 1]) {
         const i = base | (bu ? STEP[u] : 0) | (bv ? STEP[v] : 0);
         let p = c[i];
         if (!hidden(u, i)) p = mad3(p, norm3(edge(i, u)), bevel);
         if (!hidden(v, i)) p = mad3(p, norm3(edge(i, v)), bevel);
-        const s = [0, 0, 0];
-        s[u] = bu ? spans[u] : 0;
-        s[v] = bv ? spans[v] : 0;
-        ids.set(i * 6 + f, sheet.corner(p, n, s[h] + from[0], s[g] + from[1], tone, o.shade?.(p, n) ?? 1));
+        const d = sub3(p, p0);
+        const place = [dot3(d, s) + from[0], dot3(d, t) + from[1], p] as const;
+        places.set(i * 6 + f, place);
+        ids.set(i * 6 + f, sheet.corner(p, n, place[0], place[1], tone, o.shade?.(p, n) ?? 1));
       }
     }
   }
@@ -103,7 +108,22 @@ export function stone(out: Parts, corners: readonly V3[], o: BlockOptions = {}):
         const i = (bu ? STEP[u] : 0) | (bv ? STEP[v] : 0);
         const [fu, fv] = [u * 2 + bu, v * 2 + bv];
         const q = [at(i, fu), at(i, fv), at(i | STEP[a], fv), at(i | STEP[a], fu)];
-        if (q.every((x) => x !== undefined)) sheet.quad(q[0]!, q[1]!, q[2]!, q[3]!);
+        if (!q.every((x) => x !== undefined)) continue;
+        if (bevel < 0.007) {
+          sheet.quad(q[0]!, q[1]!, q[2]!, q[3]!);
+          continue;
+        }
+        // A broad arris goes on with the picture of one of its faces, where a narrow one may smear from the one to the other.
+        const [w0, w3, inner] = [places.get(i * 6 + fu)!, places.get((i | STEP[a]) * 6 + fu)!, places.get((i ^ STEP[v]) * 6 + fu)!];
+        const along = Math.hypot(w3[0] - w0[0], w3[1] - w0[1]) || 1;
+        const m = [(w3[1] - w0[1]) / along, -(w3[0] - w0[0]) / along];
+        const sign = m[0] * (w0[0] - inner[0]) + m[1] * (w0[1] - inner[1]) < 0 ? -1 : 1;
+        const over = (k: number, w: typeof w0): number => {
+          const p = places.get(k * 6 + fv)![2];
+          const d = len3(sub3(p, w[2])) * sign;
+          return sheet.corner(p, normals[fv], w[0] + m[0] * d, w[1] + m[1] * d, tone, o.shade?.(p, normals[fv]) ?? 1);
+        };
+        sheet.quad(q[0]!, over(i, w0), over(i | STEP[a], w3), q[3]!);
       }
     }
   }

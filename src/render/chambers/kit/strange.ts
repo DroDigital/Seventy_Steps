@@ -9,7 +9,14 @@ import { loft, stone } from './stone';
 import { archTrack, runTrack, sweep } from './sweep';
 import { area } from './vaults';
 
-export interface Gate { x?: number; sill?: number; wide: number; high: number; head?: number } // `head`: its breadth at the lintel, if it narrows
+/** An opening through fitted blocks: so broad at its foot, so broad at its `head` if it narrows; or `line`, any four corners (left foot, left head, right head, right foot), as `wrongPortal` gives them. */
+export type Gate = { x?: number; sill?: number; wide: number; high: number; head?: number } | { line: readonly V2[] };
+interface Cut { lo: number; hi: number; x: (y: number, side: -1 | 1) => number }
+function cutOf(g: Gate): Cut {
+  const a = 'line' in g ? g.line : ((x = g.x ?? 0, y = g.sill ?? 0, h = (g.head ?? g.wide) / 2): V2[] => [[x - g.wide / 2, y], [x - h, y + g.high], [x + h, y + g.high], [x + g.wide / 2, y]])();
+  const [lo, hi] = [Math.max(a[0][1], a[3][1]), Math.min(a[1][1], a[2][1])];
+  return { lo, hi, x: (y, side) => { const [p, q] = side < 0 ? [a[0], a[1]] : [a[3], a[2]]; return lerp(p[0], q[0], clamp((y - p[1]) / (q[1] - p[1]))); } };
+}
 
 export interface CyclopeanOptions {
   x0: number;
@@ -40,8 +47,8 @@ export function cyclopean(o: CyclopeanOptions): Parts {
   const course = o.course ?? size * 0.62;
   const y0 = o.y0 ?? 0;
   const sheer = o.finish === 'sheer';
-  const gates = (o.gates ?? []).map((g) => ({ x: g.x ?? 0, lo: g.sill ?? 0, hi: (g.sill ?? 0) + g.high, a: g.wide / 2, b: (g.head ?? g.wide) / 2 }));
-  const halfAt = (g: (typeof gates)[number], y: number): number => lerp(g.a, g.b, clamp((y - g.lo) / (g.hi - g.lo)));
+  const gates = (o.gates ?? []).map(cutOf);
+  const within = (g: Cut, x: number, y: number, more = 0): boolean => x > g.x(y, -1) - more && x < g.x(y, 1) + more;
   // The beds' mean heights: the nearest is moved to each lintel and each sill.
   const rows = Math.max(2, Math.round((o.y1 - y0) / course));
   const beds = [...Array(rows + 1).keys()].map((j) => y0 + ((o.y1 - y0) * j) / rows + (j && j < rows ? (r() - 0.5) * course * 0.3 : 0));
@@ -60,19 +67,20 @@ export function cyclopean(o: CyclopeanOptions): Parts {
   beds.sort((a, b) => a - b);
   const on = (j: number, y: number): boolean => Math.abs(beds[j] - y) < 1e-6;
   // The upright joints of each row: [x at its bed, x at the bed over it].
-  interface Joint { lo: number; hi: number; gate?: number; side?: number }
+  interface Joint { lo: number; hi: number }
   const joints: Joint[][] = [];
   for (let j = 0; j < rows; j++) {
     const mid = (beds[j] + beds[j + 1]) / 2;
     const row: Joint[] = [{ lo: o.x0, hi: o.x0 }];
     const fixed: Joint[] = [];
     const lintels: [number, number][] = [];
-    gates.forEach((g, k) => {
-      if (mid > g.lo && mid < g.hi) for (const s of [-1, 1]) fixed.push({ lo: g.x + s * halfAt(g, beds[j]), hi: g.x + s * halfAt(g, beds[j + 1]), gate: k, side: s });
+    gates.forEach((g) => {
+      if (mid > g.lo && mid < g.hi) for (const s of [-1, 1] as const) fixed.push({ lo: g.x(beds[j], s), hi: g.x(beds[j + 1], s) });
       else if (on(j, g.hi)) {
-        const q = halfAt(g, g.hi) + size * (0.34 + r() * 0.2);
-        lintels.push([g.x - q, g.x + q]);
-        fixed.push({ lo: g.x - q, hi: g.x - q * (0.9 + r() * 0.15) }, { lo: g.x + q, hi: g.x + q * (0.9 + r() * 0.15) });
+        const q = size * (0.34 + r() * 0.2);
+        const [a, b] = [g.x(g.hi, -1) - q, g.x(g.hi, 1) + q];
+        lintels.push([a, b]);
+        fixed.push({ lo: a, hi: a + q * (r() - 0.3) * 0.5 }, { lo: b, hi: b - q * (r() - 0.3) * 0.5 });
       }
     });
     fixed.sort((a, b) => a.lo - b.lo);
@@ -81,12 +89,12 @@ export function cyclopean(o: CyclopeanOptions): Parts {
     for (const stop of stops) {
       const span = stop.lo - last.lo;
       const c = (last.lo + stop.lo) / 2;
-      const whole = lintels.some(([p, q]) => c > p && c < q) || gates.some((g) => mid > g.lo && mid < g.hi && Math.abs(c - g.x) < halfAt(g, mid));
-      const m = whole ? 1 : Math.max(1, Math.round(span / (size * (0.75 + r() * 0.5))));
+      const whole = lintels.some(([p, q]) => c > p && c < q) || gates.some((g) => mid > g.lo && mid < g.hi && within(g, c, mid));
+      const m = whole ? 1 : Math.max(1, Math.round(span / (size * (0.7 + r() * 0.75))));
       const shift = j % 2 ? 0.5 : 0;
       for (let i = 1; i < m; i++) {
-        const x = last.lo + (span * clamp((i + (shift - 0.25) * 0.5 + (r() - 0.5) * 0.5) / m, 0.16 / m, 1 - 0.16 / m));
-        row.push({ lo: x, hi: x + (r() - 0.5) * course * 0.34 * (o.wild ?? 0.7) });
+        const x = last.lo + (span * clamp((i + (shift - 0.25) * 0.5 + (r() - 0.5) * 0.75) / m, 0.16 / m, 1 - 0.16 / m));
+        row.push({ lo: x, hi: x + (r() - 0.5) * course * 0.62 * (o.wild ?? 0.7) });
       }
       row.push(stop);
       last = stop;
@@ -94,16 +102,16 @@ export function cyclopean(o: CyclopeanOptions): Parts {
     joints.push(row);
   }
   // Each bed as a line, stepping where a joint meets it from over or under.
-  const wild = (o.wild ?? 0.7) * course * 0.36;
+  const wild = (o.wild ?? 0.7) * course * 0.48;
   const lines: V2[][] = beds.map((y, j) => {
-    const keeps = (x: number): boolean => gates.some((g) => (on(j, g.hi) || on(j, g.lo)) && Math.abs(x - g.x) < halfAt(g, y) + size * 0.6);
+    const keeps = (x: number): boolean => gates.some((g) => (on(j, g.hi) || on(j, g.lo)) && within(g, x, y, size * 0.6));
     if (j === 0 || j === rows) return [[o.x0, y], [o.x1, y]];
     const xs = [...joints[j].map((q) => q.lo), ...joints[j - 1].map((q) => q.hi)].sort((a, b) => a - b);
     const line: V2[] = [];
     let level = 0;
     xs.forEach((x, i) => {
       const wall0 = i === 0 || i === xs.length - 1;
-      const gate = gates.some((g) => y > g.lo + 0.01 && y < g.hi - 0.01 && Math.abs(Math.abs(x - g.x) - halfAt(g, y)) < 0.02);
+      const gate = gates.some((g) => y > g.lo + 0.01 && y < g.hi - 0.01 && (Math.abs(x - g.x(y, -1)) < 0.02 || Math.abs(x - g.x(y, 1)) < 0.02));
       const room = Math.min(i ? x - xs[i - 1] : 9, i + 1 < xs.length ? xs[i + 1] - x : 9);
       const next = keeps(x) || keeps(xs[Math.min(xs.length - 1, i + 1)]) ? 0 : (r() - 0.5) * 2 * wild;
       if (wall0 || gate || room < 0.3) line.push([x, y + level]);
@@ -127,7 +135,7 @@ export function cyclopean(o: CyclopeanOptions): Parts {
     const [a, b] = [joints[j][i], joints[j][i + 1]];
     const mid = (beds[j] + beds[j + 1]) / 2;
     const c = (a.lo + b.lo) / 2;
-    if (gates.some((g) => mid > g.lo && mid < g.hi && Math.abs(c - g.x) < halfAt(g, mid))) continue;
+    if (gates.some((g) => mid > g.lo && mid < g.hi && within(g, c, mid))) continue;
     const low = lines[j].filter((p) => p[0] > a.lo + 1e-4 && p[0] < b.lo - 1e-4);
     const top = lines[j + 1].filter((p) => p[0] > a.hi + 1e-4 && p[0] < b.hi - 1e-4);
     const poly: V2[] = [[a.lo, bedAt(j, a.lo)], ...low, [b.lo, bedAt(j, b.lo)], [b.hi, bedAt(j + 1, b.hi)], ...[...top].reverse(), [a.hi, bedAt(j + 1, a.hi)]];
@@ -135,20 +143,20 @@ export function cyclopean(o: CyclopeanOptions): Parts {
   }
   // Within each gate: its sides, its head, its sill, as deep as the wall, of the same few blocks.
   for (const g of gates) {
-    const ring: V2[] = [[g.x - halfAt(g, g.hi), g.hi], [g.x - g.a, g.lo], [g.x + g.a, g.lo], [g.x + halfAt(g, g.hi), g.hi]];
+    const ring: V2[] = [[g.x(g.hi, -1), g.hi], [g.x(g.lo, -1), g.lo], [g.x(g.lo, 1), g.lo], [g.x(g.hi, 1), g.hi]];
     const t = o.thick ?? 1.2;
     const edges = g.lo > y0 + 0.01 ? [0, 1, 2, 3] : [0, 2, 3];
     for (const e of edges) {
       const [p, q] = [ring[e], ring[(e + 1) % 4]];
       const m = e === 1 || e === 3 ? 1 : Math.max(1, Math.round((g.hi - g.lo) / course));
       const cuts = Math.max(1, Math.round(t / (size * 0.9)));
-      const n = norm3([p[1] - q[1], q[0] - p[0], 0]);
-      const inward: V3 = [e === 0 ? Math.abs(n[0]) : e === 2 ? -Math.abs(n[0]) : 0, e === 1 ? 1 : e === 3 ? -1 : -Math.abs(n[1]) * Math.sign(g.a - g.b || 1), 0];
+      // round by left head, left foot, right foot, right head: the open way is on the left hand
+      const inward = norm3([p[1] - q[1], q[0] - p[0], 0]);
       for (let u = 0; u < m; u++) for (let v = 0; v < cuts; v++) {
         const at = (s: number, z: number): V3 => [lerp(p[0], q[0], s), lerp(p[1], q[1], s), z];
         const [z0, z1] = [-deep - ((t - deep) * v) / cuts, -deep - ((t - deep) * (v + 1)) / cuts];
         const f = [at(u / m, z0), at((u + 1) / m, z0), at((u + 1) / m, z1), at(u / m, z1)];
-        out.sheet(slot).face(f, norm3(inward), dim(o.tone ?? PLAIN, 0.84 + r() * 0.1), (w) => (w[2] < -t + 0.01 ? 0.7 : 1));
+        out.sheet(slot).face(f, inward, dim(o.tone ?? PLAIN, 0.84 + r() * 0.1), (w) => (w[2] < -t + 0.01 ? 0.7 : 1));
       }
     }
   }
@@ -227,7 +235,7 @@ export function wrongPortal(o: WrongPortalOptions): { parts: Parts; front: V2[];
     const top = (x: number): number => h + Math.tan(t) * x;
     const left = -a + Math.tan(l) * h;
     const right = a - Math.tan(q) * h;
-    return [[-a, 0], [left, top(left)], [right, top(right)], [a, 0]];
+    return [[-a, -0.3], [left, top(left)], [right, top(right)], [a, -0.3]];
   };
   const quads = [...Array(n + 1).keys()].map(quad);
   // none may cross the one before it
@@ -239,6 +247,13 @@ export function wrongPortal(o: WrongPortalOptions): { parts: Parts; front: V2[];
     const c = 0.035;
     // three stones: two jambs and a lintel over them
     const faces: V2[][] = [[A[0], B[0], B[1], A[1]], [B[3], A[3], A[2], B[2]], [A[1], B[1], B[2], A[2]]];
+    if (i === 0) {
+      // the outermost laps over the wall's edge, and goes into the ground
+      const lap = (p: V2): V2 => [p[0] + Math.sign(p[0]) * 0.1, p[1] > 1 ? p[1] + 0.1 : p[1]];
+      faces[0] = [lap(A[0]), B[0], B[1], lap(A[1])];
+      faces[1] = [B[3], lap(A[3]), lap(A[2]), B[2]];
+      faces[2] = [lap(A[1]), B[1], B[2], lap(A[2])];
+    }
     faces.forEach((f, q) => {
       const mid: V2 = [(f[0][0] + f[1][0] + f[2][0] + f[3][0]) / 4, (f[0][1] + f[1][1] + f[2][1] + f[3][1]) / 4];
       const shrunk = f.map((p): V2 => [p[0] + Math.sign(mid[0] - p[0]) * c * 0.25, p[1] + Math.sign(mid[1] - p[1]) * c * 0.25]);
@@ -391,9 +406,9 @@ export function flags(o: { wide: number; long: number; kind?: 'octagon' | 'hexag
   const [w, l] = [o.wide / nx, o.long / nz];
   const r = stream(seed * 17);
   const [A, B] = [o.wide / 2, o.long / 2];
-  const flag = (poly: V2[], k: number): void => {
-    const c: V2 = [poly.reduce((q, p) => q + p[0], 0) / poly.length, poly.reduce((q, p) => q + p[1], 0) / poly.length];
+  const flag = (poly: V2[]): void => {
     const cut = poly.map((p): V2 => [clamp(p[0], -A, A), clamp(p[1], -B, B)]).filter((p, i, all) => Math.hypot(p[0] - all[(i + 1) % all.length][0], p[1] - all[(i + 1) % all.length][1]) > 0.01);
+    const c: V2 = [cut.reduce((q, p) => q + p[0], 0) / cut.length, cut.reduce((q, p) => q + p[1], 0) / cut.length];
     if (cut.length < 3 || Math.abs(area(cut)) < 0.01 || o.gone?.(c[0], c[1])) return;
     const sink = (o.worn ?? 0.3) * 0.03 * Math.exp(-((c[0] / (o.wide * 0.2)) ** 2)) + r() * 0.006;
     const [tx, tz] = [(r() - 0.5) * 0.006, (r() - 0.5) * 0.006];
@@ -403,18 +418,17 @@ export function flags(o: { wide: number; long: number; kind?: 'octagon' | 'hexag
     const off: V2 = [r() * 6, r() * 6];
     out.sheet(o.slot ?? 'floor').face(top, [0, 1, 0], tone, 1, off);
     loft(out, o.slot ?? 'floor', top, low, { closed: true, facing: (p) => [p[0] - c[0], 0.02, p[2] - c[1]], tone: dim(tone, 0.55) });
-    void k;
   };
   for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) {
     const [x, z] = [-A + i * w, -B + k * l];
-    if (kind === 'square') flag([[x, z], [x + w, z], [x + w, z + l], [x, z + l]].map(([p, q]): V2 => [p + (k % 2 ? w / 2 : 0) - (k % 2 ? w : 0), q]), i);
+    if (kind === 'square') flag([[x, z], [x + w, z], [x + w, z + l], [x, z + l]].map(([p, q]): V2 => [p - (k % 2 ? w / 2 : 0), q]));
     else if (kind === 'hexagon') {
       const c = x + (k % 2 ? w / 2 : 0);
-      flag([0, 1, 2, 3, 4, 5].map((m): V2 => [c + Math.sin((m / 6) * Math.PI * 2) * w * 0.5774, z + Math.cos((m / 6) * Math.PI * 2) * l * 0.6667]), i);
+      flag([0, 1, 2, 3, 4, 5].map((m): V2 => [c + Math.sin((m / 6) * Math.PI * 2) * w * 0.5774, z + Math.cos((m / 6) * Math.PI * 2) * l * 0.6667]));
     } else {
       const e = 0.2929;
-      flag([[x + w * e, z], [x + w * (1 - e), z], [x + w, z + l * e], [x + w, z + l * (1 - e)], [x + w * (1 - e), z + l], [x + w * e, z + l], [x, z + l * (1 - e)], [x, z + l * e]], i);
-      flag([[x - w * e, z], [x, z - l * e], [x + w * e, z], [x, z + l * e]], i);
+      flag([[x + w * e, z], [x + w * (1 - e), z], [x + w, z + l * e], [x + w, z + l * (1 - e)], [x + w * (1 - e), z + l], [x + w * e, z + l], [x, z + l * (1 - e)], [x, z + l * e]]);
+      flag([[x - w * e, z], [x, z - l * e], [x + w * e, z], [x, z + l * e]]);
     }
   }
   out.sheet('core').face([[-A, -0.03, B], [A, -0.03, B], [A, -0.03, -B], [-A, -0.03, -B]], [0, 1, 0], [0.22, 0.21, 0.2]);
@@ -440,9 +454,13 @@ export function onepiece(o: { line: readonly V2[]; high: number; foot?: number; 
   const out = new Parts();
   const slot = o.slot ?? 'trim';
   const line = area(o.line) > 0 ? [...o.line] : [...o.line].reverse();
-  const c = o.cove ?? Math.min(1.2, o.high * 0.3);
   const f = o.foot ?? 0.1;
   const l = o.lean ?? 0;
+  // The hollow may be no broader than its corners are round, or it would cross itself there.
+  const way = line.map((p, i): V3 => norm3([line[(i + 1) % line.length][0] - p[0], line[(i + 1) % line.length][1] - p[1], 0]));
+  const turn = way.map((d, i) => { const e = way[(i + line.length - 1) % line.length]; return Math.tan(Math.atan2(e[0] * d[1] - e[1] * d[0], e[0] * d[0] + e[1] * d[1]) / 2); });
+  const most = line.reduce((s, p, i) => { const q = line[(i + 1) % line.length]; const k = turn[i] + turn[(i + 1) % line.length]; return k > 1e-3 ? Math.min(s, Math.hypot(q[0] - p[0], q[1] - p[1]) / k) : s; }, Infinity);
+  const c = Math.max(0.05, Math.min(o.cove ?? Math.min(1.2, o.high * 0.3), most * 0.96 - l));
   const p = pen(f, 0, 7).cove(0, f).to(l * 0.5, (o.high - c) * 0.5).to(l, o.high - c).cove(l + c, o.high).done();
   const knots = [...p.knots];
   // the hollow over the wall must curve away from it, not over it: laid by hand

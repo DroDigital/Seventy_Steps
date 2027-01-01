@@ -9,7 +9,7 @@ import { boards, ceiling, fallenPlaster, frameWall, mineway, post, wainscot } fr
 import { gableHead, garret, timberRoof, type TrussKind } from '../../src/render/chambers/kit/trusses';
 import { wall } from '../../src/render/chambers/kit/wall';
 import { sash, windowIn } from '../../src/render/chambers/kit/windows';
-import { figure, SCENES, slab } from './scenes';
+import { figure, SCENES, slab, type KitScene } from './scenes';
 import { sideWall } from './scenesVaults';
 
 /** The keeping room of a house of 1690: summer beam, joists, flared posts, a framed wall, one of panels, one whose plaster is down. */
@@ -81,7 +81,7 @@ SCENES.greathall = () => {
   return { parts, moon: [0.45, 0.62, 0.5], fires: [{ x: -2, y: 0.8, z: -2, kind: 'fire' }], views: { along: { eye: [-0.8, 1.7, 7], to: [0, 4.6, -5], fov: 76 }, up: { eye: [0.6, 1.6, 4.6], to: [-0.4, 9, -3], fov: 80 } } };
 };
 
-const barn = (kind: TrussKind) => () => {
+const barn = (kind: TrussKind) => (): KitScene => {
   const parts = new Parts();
   const [w, l, h] = [7, 9, 3.2];
   parts.add(timberRoof({ wide: w, long: l, y: h, rise: 3.6, kind, every: 3, seed: 5, skin: kind === 'king' ? 'battens' : 'boards' }));

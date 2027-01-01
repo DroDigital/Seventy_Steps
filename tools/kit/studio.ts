@@ -25,6 +25,8 @@ import './scenesOpenings';
 import './scenesVaults';
 import './scenesStairs';
 import './scenesTimber';
+import './scenesOutside';
+import './scenesStrange';
 import { skinOf } from './skins';
 
 const pipeline = createPipeline(document.body);

@@ -40,7 +40,11 @@ SCENES.nave = () => {
     parts.add(one, { at: [(s * w) / 2, 0, 0], yaw: (-s * Math.PI) / 2 });
     // the aisle beyond
     const aisle = 3.6;
-    parts.add(vault({ wide: aisle, long, y: 3.9, rise: 2.5, bays: [1, bays], seed: 8 + s, rib: 'chamfer' }), { at: [s * (w / 2 + t + aisle / 2), 0, 0] });
+    const side: VaultOptions = { wide: aisle, long, y: 3.9, rise: 2.5, bays: [1, bays], seed: 8 + s, rib: 'chamfer' };
+    const ends = new Parts().add(vault(side));
+    const head2 = vaultHead(side, 'x');
+    for (const q of ['n', 's'] as const) sideWall(ends, q, aisle, long, head2.y1, head2.kinks);
+    parts.add(ends, { at: [s * (w / 2 + t + aisle / 2), 0, 0] });
     const a = new Parts();
     wall(a, { x0: -long / 2, x1: long / 2, y1: 7 });
     parts.add(a, { at: [s * (w / 2 + t + aisle), 0, 0], yaw: (-s * Math.PI) / 2 });

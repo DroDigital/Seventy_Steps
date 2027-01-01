@@ -19,7 +19,7 @@ const HUNG: Record<CoverKind, Hung> = {
   shingle: { wide: 0.15, show: 0.14, thick: 0.013, vary: 0.2, slot: 'roof' },
   stoneslate: { wide: 0.5, show: 0.34, thick: 0.032, vary: 0.15, slot: 'roof' },
   tile: { wide: 0.18, show: 0.11, thick: 0.016, vary: 0.17, slot: 'roof' },
-  clapboard: { wide: 3.4, show: 0.115, thick: 0.014, vary: 0.1, slot: 'board' },
+  clapboard: { wide: 3.4, show: 0.13, thick: 0.014, vary: 0.05, slot: 'board' },
   lead: { wide: 0.7, show: 2.4, thick: 0.006, vary: 0.05, slot: 'lead' },
 };
 
@@ -83,7 +83,7 @@ export function cover(out: Parts, a: V3, b: V3, c: V3, d: V3, o: CoverOptions = 
       const tone = dim(o.tone ?? [1, 1, 1], 1 + (r() - 0.5) * 2 * k.vary);
       const moss = k.slot === 'roof' ? clamp((noise2(u, v0, seed + 3, 1.6) - 0.62) * 3) : 0;
       const t: Tone = [tone[0] * lerp(1, 0.78, moss), tone[1] * lerp(1, 0.96, moss), tone[2] * lerp(1, 0.66, moss)];
-      const lift = k.thick * (1.7 + r() * 0.9) * Math.sqrt(big);
+      const lift = k.thick * (wood ? 1.9 : 1.7 + r() * 0.9) * Math.sqrt(big);
       const off: V2 = [r() * 4, r() * 4];
       for (const [s0, s1] of spans) {
         const mid = (s0 + s1) / 2;
