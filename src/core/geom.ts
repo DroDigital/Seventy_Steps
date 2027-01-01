@@ -98,8 +98,8 @@ export function segmentBox(o: V3, d: V3, min: V3, max: V3, padding = 0): number 
   return t0;
 }
 
-/** Same for a vertical cylinder (axis along y from y0 to y1), including its caps: the top, and the underside of one that begins over the ray. */
-export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number, y0: number, y1: number): number {
+/** Same for a vertical cylinder (axis along y from y0 to y1), including its top cap and, asked `beneath`, its underside (a thing that hangs: a ray that goes up into it from straight below). */
+export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number, y0: number, y1: number, beneath = false): number {
   const ox = o.x - cx;
   const oz = o.z - cz;
   const c = ox * ox + oz * oz - r * r;
@@ -121,7 +121,7 @@ export function segmentCylinder(o: V3, d: V3, cx: number, cz: number, r: number,
     const pz = oz + d.z * tc;
     if (tc >= t && tc <= 1 && px * px + pz * pz <= r * r) return tc;
   }
-  if (y < y0 && d.y > 0) {
+  if (beneath && y < y0 && d.y > 0) {
     // Enters from beneath.
     const tc = (y0 - o.y) / d.y;
     const px = ox + d.x * tc;

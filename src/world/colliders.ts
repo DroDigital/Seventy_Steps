@@ -230,7 +230,7 @@ export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3,
     }
     let hit: number;
     if (c.kind === 'box') hit = boxHit(from, d, c.min, c.max, padding);
-    else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius + padding, c.y0 - padding, c.y1 + padding);
+    else if (c.kind === 'cylinder') hit = segmentCylinder(from, d, c.x, c.z, c.radius + padding, c.y0 - padding, c.y1 + padding, d.y > 0 && from.y < c.y0 && !!w.tiers?.at(c.x, c.z)); // (what hangs in the places that were before 2026-12-31 lets a look up into it, as it did)
     else {
       const o = toBoxFrame(c, from.x, from.z);
       const e = toBoxFrame(c, from.x + d.x, from.z + d.z);

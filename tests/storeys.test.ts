@@ -303,6 +303,12 @@ describe('the solids of a place with storeys', () => {
     expect([pushed({ under: true }, -1.5), pushed({ under: true }, -0.5)]).toEqual([true, false]);
     expect([pushed({ side: true }, 0), pushed({ side: true }, 0, -0.3)]).toEqual([true, false]);
   });
+
+  it('stops a look that goes up into what hangs over it', () => {
+    const at = w.at(-6, 0, w.low);
+    const hung: CollisionWorld = { ...only({}), tiers: g.world.tiers, colliders: [{ kind: 'cylinder', x: at.x, z: at.z, radius: 1, y0: w.low + 3, y1: w.low + 3.3 }] };
+    expect(hasLineOfSight(hung, { ...at, y: w.low + 1 }, { x: at.x + 0.5, y: w.low + 3.2, z: at.z })).toBe(false);
+  });
 });
 
 describe('a save comes back to its floor', () => {
