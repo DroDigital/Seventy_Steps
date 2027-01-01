@@ -22,9 +22,10 @@ export interface Acts {
   rides: boolean; // on spread wings, not beating
   until: number; // when it changes from the one to the other
   calls: boolean; // it has cried, and has yet to be seen to
+  frame: number; // where the clip of what it does was when it was last looked at
 }
 
-export const createActs = (rng: Rng): Acts => ({ rng, rest: 'sit', rested: false, rides: false, until: 0, calls: false });
+export const createActs = (rng: Rng): Acts => ({ rng, rest: 'sit', rested: false, rides: false, until: 0, calls: false, frame: Infinity });
 
 const between = (rng: Rng, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * rng();
 
@@ -147,6 +148,9 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
   if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
     a.rested = false;
     play.play(l.act, play.name === 'walk' || play.name === 'run' ? 0.3 : 0.45, l.act === 'alert' || !play.clipOf(l.act)?.loop ? 0 : a.rng() * 600);
+    const now = play.clip!.frames ? play.frame % play.clip!.frames : 0;
+    if (l.def.slaps?.some((at) => a.frame < at && now >= at)) l.splash = true; // (it throws itself flat on the water)
+    a.frame = now;
     return 1;
   }
   if (!a.rested) {

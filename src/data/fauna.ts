@@ -42,6 +42,7 @@ export interface Critter {
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
   sidles?: boolean; // it goes sideways, in starts (render/sidleLife.ts)
   dares?: boolean; // it turns to whoever it has seen, and faces them
+  slaps?: readonly number[]; // the frames of what it does where it is at which it strikes the water
   digs?: number; // seconds it takes to be under, where it goes to ground
   spreads?: number; // seconds to each metre from the first that takes fright to this one (none: HERD_LIFE's)
   leap?: { long: number; takes: number; enters: number; deep?: number }; // it goes to the water in leaps: metres, seconds, how far through the last of them it is in the water, and the water it must have (none: 0.1)
@@ -68,7 +69,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] }, cry: 'croak', sings: 0.6 },
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
   crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
-  fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
+  fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'], slaps: [107, 127, 229] },
   seal: { habit: 'herd', size: 0.62, speed: 1, reach: 0, startle: 4.8, watch: 11, goes: 'dives', flight: 16, turns: 2.4, rests: ['sleep', 'sleep', 'wake'], lasts: { wake: 16 }, feeds: [12, 34], spreads: 0.22, slow: 0.75, leap: { long: 0.62, takes: 0.7, enters: 0.7, deep: 0.3 }, back: { beyond: 40, after: [25, 70] } },
   grazer: { habit: 'herd', size: 0.4, speed: 0, reach: 0, startle: 4.6, watch: 0, pace: 0.06, goes: 'shuts', spreads: 0.17 },
   lizard: { habit: 'bask', size: 0.16, speed: 2.7, reach: 0, startle: 4.4, watch: 7.5, rests: ['bask', 'bask', 'bob', 'bask', 'cock'], lasts: { bob: 4.4, cock: 3.2 }, feeds: [5, 17], back: { beyond: 11, after: [9, 26] } },

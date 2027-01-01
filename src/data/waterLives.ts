@@ -30,19 +30,19 @@ export const SHOAL = {
 export const LAKE_FISH = {
   region: 'dreamlands',
   near: 75, // they are seen within this
-  each: 34, // square metres of water to one of them...
+  each: 17, // square metres of water to one of them...
   most: 60, // ...and no more than so many to a water
   deep: 0.28, // the least water they keep to
   speed: [0.28, 0.62] as const,
   trail: 4.4, // how long a line is...
   steps: 18, // ...in so many pieces
-  wide: 0.09, // how broad it is to either side
+  wide: 0.12, // how broad it is to either side
   long: 0.5, // how long the one that draws it is
   tint: [[0.52, 0.72, 1], [0.62, 0.66, 1], [0.94, 0.83, 0.6]] as const, // most are blue as the moon is; one in some is gold
   golds: 0.14,
-  strong: 1.3,
+  strong: 2.1,
   breathes: [5, 11] as const, // it pales and brightens in so long
-  shy: 5, // whoever stands this near the water's edge has them go dark, those by them...
+  shy: 3.2, // whoever stands this near the water's edge has them go dark, those by them...
   light: 0.3, // what one lays on the water about it
 } as const;
 
@@ -61,6 +61,7 @@ export const PACK = {
   rises: 0.21, // ...and it comes up by so much and goes down again, its fin through the surface and never its brow...
   each: [5.5, 9] as const, // ...in so many seconds
   size: [0.9, 1.25] as const,
-  night: [1.7, 1.9] as const,
+  night: [2.6, 3] as const, // (wet backs)
   rings: 32, // those this near leave a ring where a fin comes through
+  wake: { far: 95, long: 6.5, every: 0.5, opens: 0.17, half: 0.16, rgb: [0.46, 0.66, 0.62], strong: 0.5 }, // the thin line of it a fin draws on the sea, to either side, and how long it is seen: one sees them go by that, where a back is black on black
 } as const;

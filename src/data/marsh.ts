@@ -30,6 +30,8 @@ export const MARSHES: Readonly<Partial<Record<string, MarshRule>>> = __DEMO__ ? 
   dunwich: { brim: 0.13, filled: 0.86, deep: 0.36, least: 16, most: 170, road: 1.6, pad: 1, wall: 1.2, place: 5, tint: [0.1, 0.105, 0.07], foam: [0.3, 0.32, 0.2], murk: 14 },
   // R'lyeh has come up out of the sea, and what the sea left stands in the hollows of its slabs (Dagon: "putrid with the carcasses of decaying fish" is the plain that rose before it)
   rlyeh: { brim: 0.14, filled: 0.8, deep: 0.3, least: 20, most: 90, road: 1.2, pad: 1, wall: 0.4, place: 4, tint: [0.06, 0.1, 0.095], foam: [0.34, 0.42, 0.38], murk: 5 },
+  // the Dreamlands are full of small still waters, and there is light in them (wonders/lakeFish.ts). The Dream-Quest: "Some phosphorescent fish"
+  dreamlands: { brim: 0.42, filled: 0.9, deep: 0.6, least: 84, most: 300, road: 2, pad: 1.5, wall: 1.2, place: 6, tint: [0.07, 0.05, 0.12], foam: [0.4, 0.36, 0.5], murk: 6 },
   // the Mountains' ice is cracked through to the sea under it, and in the hollows of it the water stands black and does not freeze: the seals see to that (At the Mountains of Madness: "fat seals")
   mountains: { brim: 0.16, filled: 0.88, deep: 0.5, least: 24, most: 190, road: 3, pad: 2, wall: 1, place: 6, tint: [0.03, 0.055, 0.075], foam: [0.66, 0.75, 0.82], murk: 10 },
 };
