@@ -4,6 +4,7 @@
  * not the paint.
  */
 import { describe, expect, it } from 'vitest';
+import { SCAN_KINDS } from '../src/data/groundScans';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import { formField, hasForm } from '../src/render/reliefForm';
 import { deriveRelief, reliefSet, slopesOf, type ReliefSet } from '../src/render/reliefMaps';
@@ -31,7 +32,7 @@ const transpose = (f: Float32Array, n: number): Float32Array => f.map((_, i) => 
 
 describe('surface relief sets (2026-12-20)', () => {
   it('every kind has a set but hide, water and cloth, and every kind with a set has a form to read', () => {
-    expect([...KINDS, ...NONE].sort()).toEqual([...TEXTURE_KINDS].sort());
+    expect([...KINDS, ...NONE].sort()).toEqual([...TEXTURE_KINDS, ...SCAN_KINDS].sort()); // (2026-12-31: and every photographed ground)
     for (const kind of NONE) expect(reliefSet(kind, 1), kind).toBeNull();
     for (const kind of KINDS) expect(hasForm(kind), kind).toBe(true);
   });

@@ -208,7 +208,7 @@ def scree():
     return done(over(g, d, noise(85, 1.0, 0.6) < 0.5, 0.3), 0.27, 0.65)
 
 
-# ---- the Dreamlands: "the scented jungles", "the perfumed hills"
+# ---- the Dreamlands: "Down the hill amid scented grasses and brilliant flowers walked Kuranes"
 
 BLOSSOM = [(0.80, 0.72, 0.62), (0.78, 0.60, 0.60), (0.66, 0.70, 0.84), (0.86, 0.80, 0.52)]
 
@@ -268,7 +268,7 @@ def barnacle():
     return done(over(b, c, noise(105, 1.0, 0.7) < 0.45, 0.3), 0.31, 0.6)
 
 
-# ---- Yuggoth: "dark fungoid gardens", and the black pavements of its towns
+# ---- Yuggoth: "that dark world of fungoid gardens and windowless cities", and the black pavements of its towns
 
 def loam_():
     """Yuggoth's soil: black, and the pale threads and crusts of what grows in it."""
