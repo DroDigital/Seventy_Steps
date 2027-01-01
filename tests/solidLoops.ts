@@ -11,15 +11,19 @@ import { LOOPS_BAKE, WAYS, type LoopData, type Way } from '../src/data/solid/loo
 import { staged } from '../src/data/modelStages';
 import { assetAt } from '../src/data/modelAssets';
 import { motionOf } from '../src/data/motion/bossMotion';
+import { castOf } from '../src/data/motion/casts';
+import type { MoveDef, MoveSet } from '../src/data/moves';
 import { ENTITIES, type Variant } from '../src/data/registry';
 import { gaitOf } from '../src/render/models/life/gait';
 import { rigOf } from '../src/render/models/life/rig';
 import { livingChains, livingPlayer } from '../src/render/models/modelLiving';
 import type { CreatureModel } from '../src/render/models/modelFormat';
-import { stoopSeconds } from '../src/render/models/modelPlayer';
-import { boneMatrices, createScratch } from '../src/render/models/modelPose';
+import { stoopSeconds, type ModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { boneMatrices, createScratch, type Pose } from '../src/render/models/modelPose';
 import { resolveCreature } from '../src/systems/creatures';
+import { phaseAttacks } from '../src/systems/fightPhase';
 import { hurtShape } from '../src/systems/hurtParts';
+import { stepAt } from '../src/systems/travel';
 import { bossGame } from './bossHelpers';
 import { capsulesDrawn } from './drawnBody';
 import { loadedOf } from './lifeRig';
@@ -28,10 +32,20 @@ const TICK = 1 / 60;
 const BEATS = 24; // points of a loop: a stride of a second is read every 42 ms
 const SEED = 0.3; // (which of its kind it is)
 const TOL = 0.02; // metres a stored end may stand from where it was seen, for a body up to two metres; as much more as a taller one is taller
+const LOOSER = 2; // in a blow, where all of it is quick, so many times that
+const EVERY = 2; // frames from one look at a blow to the next
+const REACTS = new Set(['stagger', 'guardBreak', 'parried', 'burst']);
 const Q = 0.005; // metres a step, for the same
 
 /** A horror in one of its forms, and how it goes about its fight. */
-export interface Goer { asset: string; height: number; speed: number; ways: Partial<Record<Way, number>>; phases: number }
+export interface Goer { asset: string; height: number; speed: number; ways: Partial<Record<Way, number>>; phases: number; moves: MoveSet; used: readonly (readonly string[])[] }
+
+/** These moves, and all they run on into. */
+function led(moves: MoveSet, from: readonly string[]): string[] {
+  const all = new Set(from);
+  for (const m of all) if (moves[m]?.then) all.add(moves[m].then!);
+  return [...all];
+}
 
 /** Every body a fight is fought with that has parts to be met at, by its model's file: the ways it goes, and how fast each (systems/tactics.ts `fight`). */
 export function goers(): Goer[] {
@@ -54,7 +68,9 @@ export function goers(): Goer[] {
           if (range[0] > 0) ways.back = v * 0.6;
           if (strafe > 0 || range[0] > 0) ways.left = ways.right = v * Math.max(strafe, 0.5);
         }
-        out.set(asset, { asset, height: g.ecs.c.body.get(boss)!.height, speed: v, ways, phases });
+        const moves = g.ecs.c.actor.get(boss)!.moves;
+        const used = Array.from({ length: phases }, (_, p) => led(moves, phaseAttacks(def, p).map((a) => a.id)));
+        out.set(asset, { asset, height: g.ecs.c.body.get(boss)!.height, speed: v, ways, phases, moves, used });
       }
     }
   }
@@ -67,26 +83,38 @@ const HEADING: Record<Way, readonly [left: number, ahead: number]> = { ahead: [0
 
 interface Seen { poses: Float32Array[]; per: number; first: number }
 
-/** The body in its fight's phase `stage`, going `way` at `speed` (its own size), or standing: its ends in its own frame, by beat; metres to a turn of its loop, and where in it it set off. */
-function watched(asset: string, size: number, stage: number, way: Way | null, speed: number): Seen {
+/** A body as the picture has it, and what reads its parts off it: its ends in its own frame, once it has gone `left` and `ahead` more. */
+function body(asset: string, size: number): { player: ModelPlayer; at(time: number, left: number, ahead: number, pose: Pose): Float32Array } {
   const model = loadedOf(asset);
-  const player = livingPlayer(model, size, SEED);
   const chains = livingChains(model, SEED);
   const n = model.bones.length;
   const [scratch, mats] = [createScratch(n), new Float32Array(n * 12)];
   const ends = model.parts.reduce((s, p) => s + p.capsules.length, 0) * 6;
-  let [time, x, z] = [1, 0, 0];
+  let [x, z] = [0, 0];
+  return {
+    player: livingPlayer(model, size, SEED),
+    at(time, left, ahead, pose) {
+      x += left;
+      z += ahead;
+      boneMatrices(model, pose, { x, y: 0, z, yaw: 0, scale: 1 }, scratch, mats, 0, chains, TICK, time);
+      const caps = capsulesDrawn(model, pose, mats, 1);
+      const own = new Float32Array(ends);
+      for (let i = 0; i < ends / 6; i++) for (let k = 0; k < 6; k++) own[i * 6 + k] = caps[i * 7 + k] - (k % 3 === 0 ? x : k % 3 === 2 ? z : 0);
+      return own;
+    },
+  };
+}
+
+/** The body in its fight's phase `stage`, going `way` at `speed` (its own size), or standing: its ends in its own frame, by beat; metres to a turn of its loop, and where in it it set off. */
+function watched(asset: string, size: number, stage: number, way: Way | null, speed: number): Seen {
+  const model = loadedOf(asset);
+  const { player, at } = body(asset, size);
+  const ends = model.parts.reduce((s, p) => s + p.capsules.length, 0) * 6;
   const quarry = { left: 0, up: 1.45 * (model.height / size), ahead: model.radius + 3 };
+  let time = 1;
   const tick = (left: number, ahead: number): Float32Array => {
     time += TICK;
-    x += left;
-    z += ahead;
-    const pose = player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.hypot(left, ahead) * (size / model.height), moved: { left, ahead }, quarry, turned: 0, seed: SEED, voice: 0, stage });
-    boneMatrices(model, pose, { x, y: 0, z, yaw: 0, scale: 1 }, scratch, mats, 0, chains, TICK, time);
-    const caps = capsulesDrawn(model, pose, mats, 1);
-    const own = new Float32Array(ends);
-    for (let i = 0; i < ends / 6; i++) for (let k = 0; k < 6; k++) own[i * 6 + k] = caps[i * 7 + k] - (k % 3 === 0 ? x : k % 3 === 2 ? z : 0);
-    return own;
+    return at(time, left, ahead, player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.hypot(left, ahead) * (size / model.height), moved: { left, ahead }, quarry, turned: 0, seed: SEED, voice: 0, stage }));
   };
   const mean = (r: Float32Array[]): Float32Array => Float32Array.from({ length: ends }, (_, k) => r.reduce((s, row) => s + row[k], 0) / r.length);
   const middle = (rows: Float32Array[]): Float32Array => Float32Array.from({ length: ends }, (_, k) => median(rows.map((r) => r[k])));
@@ -128,9 +156,35 @@ function watched(asset: string, size: number, stage: number, way: Way | null, sp
   return read(per, (((first - step / per) % 1) + 1) % 1);
 }
 
-/** The keys a capsule needs: only where a straight line between two of them would leave what was seen. */
-function keysOf(poses: readonly Float32Array[], c: number, q: number, tol: number): number[] {
-  const n = poses.length === 1 ? 0 : poses.length;
+/** The body in its fight's phase `stage` through its move `name`, from standing and alone: its ends in its own frame, every `EVERY` frames. */
+function struck(asset: string, size: number, stage: number, name: string, move: MoveDef): Float32Array[] {
+  const model = loadedOf(asset);
+  const { player, at } = body(asset, size);
+  const k = model.height / size;
+  const quarry = { left: 0, up: 1.45 * k, ahead: model.radius + 1.5 };
+  const reacts = REACTS.has(name);
+  let time = 1;
+  const tick = (input: Partial<PlayInput>, ahead: number): Float32Array => {
+    time += TICK;
+    quarry.ahead = Math.max(model.radius * 0.5, quarry.ahead - ahead);
+    return at(time, 0, ahead, player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.abs(ahead) / k, moved: { left: 0, ahead }, quarry, turned: 0, seed: SEED, voice: 0, stage, ...input }));
+  };
+  for (let f = 0; f < 120; f++) tick({}, 0);
+  const rows: Float32Array[] = [];
+  for (let f = 0; f <= move.frames; f++) {
+    const went = move.motion ? stepAt(move.motion, f) * (move.motion.dir === 'back' ? -1 : 1) * k : 0;
+    const row = tick({
+      kind: reacts ? 'reaction' : 'attack', move: name, frame: f, frames: move.frames, window: move.hit?.window, cast: reacts ? null : castOf(move),
+      stoop: model.clips.has('stoop') && (name === 'stagger' || name === 'parried' || (move.open !== undefined && f >= move.open)),
+    }, went);
+    if (f % EVERY === 0) rows.push(row);
+  }
+  return rows;
+}
+
+/** The keys a capsule needs: only where a straight line between two of them would leave what was seen. `ring`: the last goes over into the first; `unit`, how far apart they lie in the clip's own time. */
+function keysOf(poses: readonly Float32Array[], c: number, q: number, tol: number, ring: boolean, unit: number): number[] {
+  const n = ring && poses.length > 1 ? poses.length : poses.length - 1;
   const at = (b: number): number[] => Array.from(poses[b % poses.length].subarray(c * 6, c * 6 + 6));
   const round = (b: number): number[] => at(b).map((v) => Math.round(v / q));
   const [times, values] = [[0], [round(0)]];
@@ -147,14 +201,14 @@ function keysOf(poses: readonly Float32Array[], c: number, q: number, tol: numbe
       if (!holds) break;
       j = t;
     }
-    times.push(j);
+    times.push(j * unit);
     values.push(round(j));
     i = j;
   }
   return [times.length, ...times, ...values.flat()];
 }
 
-export function bakeLoops({ asset, height, ways, phases }: Goer): LoopData {
+export function bakeLoops({ asset, height, ways, phases, moves, used }: Goer): LoopData {
   const model = loadedOf(asset);
   const much = Math.max(1, model.height / 2);
   const [q, tol] = [Q * much, TOL * much];
@@ -166,13 +220,22 @@ export function bakeLoops({ asset, height, ways, phases }: Goer): LoopData {
   const count = model.parts.reduce((s, p) => s + p.capsules.length, 0);
   for (let stage = 0; stage < phases; stage++) {
     const own = (name: string): boolean => model.clips.has(stage ? `${name}@${stage}` : name);
-    const later = motion?.later?.some((l) => l.from === stage);
-    if (stage && !later && !own('idle') && !own('walk') && !own('run')) continue; // (it stands and goes as in the phase before)
+    const fresh = !stage || !!motion?.later?.some((l) => l.from === stage) || own('idle') || own('walk') || own('run');
     const tag = stage ? `@${stage}` : '';
+    for (const [name, def] of Object.entries(moves)) { // (as it strikes, and as it reels: from standing. A stage's own where it stands otherwise, or strikes that blow otherwise)
+      const clip = [name, model.borrows[name], REACTS.has(name) ? 'stagger' : undefined].find((n) => n && staged((x) => model.clips.get(x), n, stage));
+      if (!clip || name === 'death' || name === 'evade' || def.frames < 2) continue;
+      if (stage && !REACTS.has(name) && !used.slice(stage).some((u) => u.includes(name))) continue;
+      if (!fresh && !own(clip)) continue;
+      const poses = struck(asset, height, stage, name, def);
+      clips[name + tag] = [(poses.length - 1) * EVERY, out.length];
+      for (let c = 0; c < count; c++) out.push(...keysOf(poses, c, q, tol * LOOSER, false, EVERY));
+    }
+    if (!fresh) continue; // (it stands and goes as in the phase before)
     const put = (name: string, seen: Seen, speed: number): void => {
       clips[name + tag] = [seen.poses.length === 1 ? 0 : seen.poses.length, out.length];
       if (seen.per) goes[name + tag] = [Math.round(seen.per * 1000) / 1000, Math.round(seen.first * 1000) / 1000, Math.round(speed * (model.height / height) * 1000) / 1000];
-      for (let c = 0; c < count; c++) out.push(...keysOf(seen.poses, c, q, tol));
+      for (let c = 0; c < count; c++) out.push(...keysOf(seen.poses, c, q, tol, true, 1));
     };
     put('stand', watched(asset, height, stage, null, 0), 0);
     for (const way of WAYS) if (ways[way]) put(way, watched(asset, height, stage, way, ways[way]!), ways[way]!);

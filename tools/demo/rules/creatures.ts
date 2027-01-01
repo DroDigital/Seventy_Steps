@@ -28,6 +28,8 @@ const tier = (file: string, decl: string): PruneRule[] => [
 
 export const rules: readonly PruneRule[] = [
   byEntity('src/data/hurt/index.ts', 'HURT_DATA'), // the baked hurt shapes (tools/creatures/hurt_bake.mjs): only those of the creatures the demo keeps
+  byEntity('src/data/solid/index.ts', 'LOOP_DATA'), // (2026-12-31: how each horror stands, goes and strikes as it is drawn: tools/creatures/solid_bake.mjs)
+  byEntity('src/data/solidTuning.ts', 'ROUNDS'),
   ...tier('src/data/entities/lesser.ts', 'LESSER'),
   ...tier('src/data/entities/greater.ts', 'GREATER'),
   ...tier('src/data/entities/named.ts', 'NAMED'),

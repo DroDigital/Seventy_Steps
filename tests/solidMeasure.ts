@@ -82,7 +82,7 @@ export interface Solid {
 }
 
 /** The horror alone in the clear, still but for what it is told, the investigator past harm. */
-function set(id: string, variant?: Variant): { g: Game; boss: Entity } {
+export function set(id: string, variant?: Variant): { g: Game; boss: Entity } {
   const b = bossGame(id, variant, 40);
   const { g, boss } = b;
   g.world.colliders = [];
@@ -95,7 +95,7 @@ function set(id: string, variant?: Variant): { g: Game; boss: Entity } {
 }
 
 /** Nothing of its fight but the body: no harm, no stagger, no gaze, no dark, none of its servants, and it stands where it is put. */
-function hush(g: Game, boss: Entity, still = true): void {
+export function hush(g: Game, boss: Entity, still = true): void {
   const c = g.ecs.c;
   const [hp, po] = [c.health.get(g.player.id)!, c.poise.get(g.player.id)!];
   hp.hp = hp.max = 1e9;
@@ -109,7 +109,7 @@ function hush(g: Game, boss: Entity, still = true): void {
 }
 
 /** Turns the lens so that forward goes along (x, z). */
-function ahead(g: Game, x: number, z: number): InputFrame {
+export function ahead(g: Game, x: number, z: number): InputFrame {
   g.camera.yaw = g.camera.prevYaw = Math.atan2(x, z);
   const f = emptyInput();
   f.moveY = 1;
@@ -117,7 +117,7 @@ function ahead(g: Game, x: number, z: number): InputFrame {
 }
 
 /** Puts him down at `d` metres and `a` radians off its front, his moves done. */
-function put(g: Game, boss: Entity, a: number, d: number): void {
+export function put(g: Game, boss: Entity, a: number, d: number): void {
   const [tr, me] = [g.ecs.c.transform.get(boss)!, g.ecs.c.transform.get(g.player.id)!];
   const yaw = tr.yaw + a;
   me.pos = { x: tr.pos.x + Math.sin(yaw) * d, y: 0, z: tr.pos.z + Math.cos(yaw) * d };
@@ -142,7 +142,7 @@ export function skinAt(g: Game, boss: Entity, a: number, circle = false): number
 }
 
 /** The blows it has of its own, and what holds it: a stagger, its stance broken. */
-const actsOf = (g: Game, boss: Entity): string[] => {
+export const actsOf = (g: Game, boss: Entity): string[] => {
   const moves = g.ecs.c.actor.get(boss)!.moves;
   return [...new Set(g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string).concat('stagger'))].filter((m) => moves[m]);
 };
@@ -153,7 +153,7 @@ const nameOf = (g: Game, boss: Entity, which: number): string => {
 };
 
 /** Runs `each` for as long as `move` and all it runs into last (or `least` frames), and `after` frames more. */
-function through(g: Game, boss: Entity, move: string | null, least: number, after: number, each: (f: number) => void): void {
+export function through(g: Game, boss: Entity, move: string | null, least: number, after: number, each: (f: number) => void): void {
   const a = g.ecs.c.actor.get(boss)!;
   if (move) startMove(a, move);
   else Object.assign(a, { move: null, frame: 0 });

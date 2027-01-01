@@ -17,6 +17,7 @@ import { morphNames } from '../src/render/models/modelMorphs';
 import type { ModelPlayer, MoveKind } from '../src/render/models/modelPlayer';
 import { boneMatrices, createScratch, pointOn, type ChainState, type Pose, type PoseScratch } from '../src/render/models/modelPose';
 import { moveDef } from '../src/systems/actions';
+import { aloftLift } from '../src/systems/aloft';
 import { hoverOf, type Game } from '../src/systems/components';
 import { resolveCreature } from '../src/systems/creatures';
 import { actBegins } from '../src/systems/fightPhase';
@@ -106,7 +107,7 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant): Dr
         on = { model, player: livingPlayer(model, height, seed), chains: livingChains(model, seed), scratch: createScratch(n), mats: new Float32Array(n * 12) };
       }
       const { model, player, chains, scratch, mats } = on;
-      const at = { x: tr.pos.x, y: tr.pos.y + hoverOf(c.brain.get(e)), z: tr.pos.z, yaw: tr.yaw };
+      const at = { x: tr.pos.x, y: tr.pos.y + hoverOf(c.brain.get(e)) + aloftLift(c.actor.get(e)), z: tr.pos.z, yaw: tr.yaw };
       const from = was ?? at;
       const a = c.actor.get(e);
       const move = a ? moveDef(a) : undefined;

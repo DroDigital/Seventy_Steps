@@ -77,5 +77,8 @@ export function strikesWith(part: string, by: string | undefined, parts: readonl
   return told.includes(part) || told.some((t) => KIN.some((k) => k.test(t) && k.test(part)) && (!side(t) || !side(part) || side(t) === side(part)));
 }
 
-/** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres. */
-export const ROUNDS: Readonly<Record<string, number>> = {};
+/** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres: as far out as they are drawn at a man's height, in the mean of all sides. */
+export const ROUNDS: Readonly<Record<string, number>> = {
+  the_unnamable: 1.35, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
+  colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
+};

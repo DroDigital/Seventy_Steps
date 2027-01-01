@@ -1,7 +1,7 @@
 /**
  * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), in the pose it is
- * seen in. In a blow, a stagger or its fall they are where its clip has them. Out of one a blade finds each where it mostly is; who walks into
- * it meets it where it is drawn, so here it stands and goes as the picture has it (data/solid/loops.ts, baked from the living body): its stride goes round by
+ * seen in. A blade finds each where its clip has it, and out of a blow where it mostly is; who walks into it meets it where it is drawn, so here it stands,
+ * goes and strikes as the picture has it, with the life that is laid over its clips (data/solid/loops.ts, baked from the living body): its stride goes round by
  * the ground it has covered, and it goes ahead, back or to a side as it does. From one clip to another, into its stoop and out of it, its parts go over in
  * the time the picture takes, where a blade finds them in the new pose at once; and the act of a change of phase is laid over it.
  * Pure: no Three.js.
@@ -17,6 +17,7 @@ import { readLoops, type Loop, type Loops, type Way } from '../data/solid/loops'
 import { isLimb, POSING, ROUNDS, SOLID, strikesWith } from '../data/solidTuning';
 import { SIM } from '../data/tuning';
 import { moveDef } from './actions';
+import { aloftLift } from './aloft';
 import { hoverOf, type Actor, type Body, type Fight, type Game } from './components';
 import { actBegins } from './fightPhase';
 import { hurtPose, hurtShape, shapeOf, stand } from './hurtParts';
@@ -185,7 +186,11 @@ function pose(g: Game, e: Entity, k: Kept, s: HurtShape, a: Actor | undefined, f
   const swap = s.swaps?.[phase] ?? s.swap;
   const stage = acting && swap !== undefined && acted < swap ? phase - 1 : phase; // (till its act gives it its new shape it goes as in the phase before)
   let plays = name;
-  if (loops) {
+  const blow = k.loops && a?.move && a.move !== 'evade' && a.move !== 'death' && def ? staged((n) => k.loops!.loops.get(n), a.move, stage) : undefined;
+  if (blow) { // (its stoop as it recovers is in it)
+    plays = a!.move!;
+    capsulesAt(k.loops!.shape, blow, a!.frame, spare);
+  } else if (loops) {
     const at = stageOf(loops, stage);
     const on = k.going && a?.move !== 'evade' ? between(loops, at, k.way) : undefined;
     plays = (on ? 'go' : 'stand') + at;
@@ -203,12 +208,12 @@ function pose(g: Game, e: Entity, k: Kept, s: HurtShape, a: Actor | undefined, f
   } else capsulesAt(s, clip, frame, spare);
   if (acting) overlay(s, act!, acted, swap !== undefined && acted >= swap, acted / SIM.hz, k.n);
 
-  if (k.plays !== plays) {
+  if (k.plays !== plays || (blow && a!.frame < k.frame)) { // (or the same blow again)
     if (k.plays) {
       for (let i = 0; i < k.n; i++) for (let w = 0; w < 6; w++) k.off[i * 6 + w] = k.pose[i * 7 + w] - spare[i * 7 + w];
       const stoop = k.loops?.stoop[phase] ?? k.loops?.stoop[0];
       const strikes = !carried && def?.hit ? (Math.max(1, def.hit.window[0] - a!.frame) / SIM.hz) * POSING.before : Infinity;
-      k.takes = stoops && stoop ? stoop[0] * POSING.bows : k.plays === 'stoop' && stoop ? stoop[1] * POSING.bows : Math.min(strikes, Math.min(POSING.over[1], Math.max(POSING.over[0], POSING.man * Math.sqrt((s.height * k.tall) / 1.8))));
+      k.takes = stoops && !blow && stoop ? stoop[0] * POSING.bows : k.plays === 'stoop' && stoop ? stoop[1] * POSING.bows : Math.min(strikes, Math.min(POSING.over[1], Math.max(POSING.over[0], POSING.man * Math.sqrt((s.height * k.tall) / 1.8))));
       k.left = k.takes;
     }
     k.plays = plays;
@@ -277,7 +282,7 @@ export function solidParts(g: Game, e: Entity): SolidParts | null {
     stepParts(g, e);
     k = kept.get(body)!;
   }
-  const y = tr.pos.y + hoverOf(g.ecs.c.brain.get(e));
+  const y = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)) + aloftLift(g.ecs.c.actor.get(e));
   const s = k.shape;
   if (!s) {
     round(k, body, tr.pos.x, y, tr.pos.z);

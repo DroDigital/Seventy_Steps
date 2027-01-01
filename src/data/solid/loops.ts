@@ -1,9 +1,9 @@
 /**
- * How a great adversary stands, and how it goes, as it is drawn (2026-12-31, the author: "Every part of the boss should have collision, so the investigator can't
- * clip through"; docs/BOSS_SOLID.md). Its hurt shape (data/hurt/shape.ts) has its blows frame by frame, but of its standing and its walk one pose each,
- * the clip's own: a blade needs no more. What stands in the investigator's way has to be where he sees it: each foot where it is in its stride, a hem trailing
- * behind, a hand held as its life has it (docs/BOSS_MOTION.md). So its standing pose and the loops of its going, one for each way it goes, are taken from the
- * body as the picture plays it, and lie here: the same capsules as its hurt shape's, in the same order and the same frame. Written by
+ * How a great adversary stands, goes and strikes, as it is drawn (2026-12-31, the author: "Every part of the boss should have collision, so the investigator can't
+ * clip through"; docs/BOSS_SOLID.md). Its hurt shape (data/hurt/shape.ts) has its clips as they were made, and of its standing and its walk one pose
+ * each: a blade needs no more. What stands in the investigator's way has to be where he sees it: each foot where it is in its stride, a hem trailing behind, a
+ * coat swung out, a hand held as its life has it (docs/BOSS_MOTION.md). So its standing loop, the loops of its going, one for each way it goes, and every
+ * blow and stagger are taken from the body as the picture plays it, and lie here: the same capsules as its hurt shape's, in the same order and the same frame. Written by
  * tools/creatures/solid_bake.mjs, read by systems/solidPose.ts. Pure: no Three.js.
  */
 
@@ -11,7 +11,7 @@ import { unpackValues } from '../hurt/pack';
 import type { HurtClip, HurtShape } from '../hurt/shape';
 
 /** The bake's version: raised when what it writes changes. */
-export const LOOPS_BAKE = 1;
+export const LOOPS_BAKE = 2;
 
 /** The ways a body goes, by how far its way is off the way it faces. */
 export const WAYS = ['ahead', 'left', 'back', 'right'] as const;
@@ -26,7 +26,7 @@ export interface LoopData {
   mids: readonly number[]; // the middle of each foot's line over the ground, to its left and ahead: metres, two numbers a foot
   stoop: Readonly<Record<string, readonly [down: number, up: number]>>; // seconds it takes into its stoop and out of it, by its fight's phase
   goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size). Of `stand`: the frames it takes, by the clock
-  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, and the ways it goes (`ahead`...); from a later phase on, `@1`
+  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, the ways it goes (`ahead`...), and its moves by their names, these in the move's own frames; from a later phase on, `@1`
   size: number;
   data: string;
 }
