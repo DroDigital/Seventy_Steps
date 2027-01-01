@@ -1,0 +1,238 @@
+/**
+ * Where the companies of the ground keep (2027-01-01; data/herds.ts, docs/FAUNA_REALMS.md): a square of the land at a time, the first piece of it that is what
+ * they ask for, and well away from foes, sites and whoever keeps a camp. The same every time. The growth about them is bitten down (`grazedIn`), or nobody would see
+ * them in the land as it is overgrown now (world/plantSheet.ts). Pure: no Three.js.
+ */
+
+import type { V3, XZ } from '../core/geom';
+import { createRng, hash2 } from '../core/rng';
+import { CRITTERS, type Habit } from '../data/fauna';
+import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds';
+import { WORLD } from '../data/tuning';
+import { chunkContent } from './chunks';
+import { nestsOf, type Nest } from './haunts';
+import { marshIn, standingWater, type MarshPool } from './marsh';
+import { worldLayout } from './placements';
+import { roadsAbout, type Opening } from './plantSheet';
+import { regionPlan } from './regionPlan';
+import { segmentDistance } from './roads';
+import { padDistance } from './sitePads';
+import { inDungeon, standable, strandAt, surface } from './terrain';
+import { wayClear } from './wayClear';
+import { chunkKey, chunkOf } from './worldMap';
+
+/** A company's piece of ground. */
+export interface Herd extends V3 {
+  readonly rule: HerdRule;
+  readonly region: string;
+  readonly seed: number;
+  /** Where the water is that they are by, if they asked for it. */
+  readonly water: XZ | null;
+  readonly nests: readonly Nest[];
+}
+
+const TRIES = 26; // places of a square that are looked at
+const AROUND = 8; // ways one looks for water, and for how the ground lies
+const CREST = 15; // metres off that a rise is measured from
+
+/** The ground at a point, the strand's past the border of the land. */
+const lie = (x: number, z: number): number => strandAt(x, z)?.y ?? surface(x, z);
+
+/** How deep the water is at a point: the sea's as it lies, or what stands on the land; below zero, how high the ground is over it. */
+export const waterOver = (x: number, z: number): number => (standingWater(x, z) ?? WORLD.seaLevel) - lie(x, z);
+
+/** The nearest water within `most` metres, by looking about. */
+function waterBy(x: number, z: number, most: number): { at: XZ; d: number } | null {
+  for (let r = 0; r <= most; r += 1) for (let k = 0; k < (r ? AROUND * 2 : 1); k++) {
+    const a = (k * Math.PI) / AROUND;
+    const at = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };
+    if (waterOver(at.x, at.z) > 0.05) return { at, d: r };
+  }
+  return null;
+}
+
+/** Whether one that wades may stand at a point: in so much water as it stands in, on a bed that is no cliff; one that does not, where anybody may. */
+export function foothold(x: number, z: number, depth?: readonly [least: number, most: number]): boolean {
+  if (!depth) return standable(x, z);
+  const s = strandAt(x, z);
+  return (s ? !s.face && !s.foot : standable(x, z)) && waterOver(x, z) < depth[1];
+}
+
+/** The ground it goes on: as `surface`, and the strand's past the border of the land. */
+export const ground = (x: number, z: number): number => lie(x, z);
+
+const within = (d: number, span: readonly [number, number] | undefined): boolean => !span || (d >= span[0] && d <= span[1]);
+
+const TREES: ReadonlySet<string> = new Set(['tree', 'pine']);
+const WALLS: ReadonlySet<string> = new Set(['house', 'wall', 'ruin', 'steeple', 'tower', 'monolith', 'obelisk', 'pillar']);
+
+/** Whether a piece of ground is what they ask for; the water it is by, where they asked. */
+export function fits(x: number, z: number, region: string, g: HerdGround, spread: number): { water: XZ | null } | null {
+  const [cx, cz] = [chunkOf(x), chunkOf(z)];
+  const here = chunkContent(cx, cz);
+  if ((here.region ?? here.coast)?.id !== region || inDungeon(x, z) || !foothold(x, z, g.depth)) return null;
+  const y = lie(x, z);
+  if (!within(y - WORLD.seaLevel, g.height ?? (g.depth ? undefined : [0.3, 1e3]))) return null;
+  const r = Math.min(4, spread);
+  for (let k = 0; k < 6; k++) if (Math.abs(lie(x + Math.cos(k * 1.047) * r, z + Math.sin(k * 1.047) * r) - y) > g.slope * r) return null;
+  if (g.crest) {
+    let about = 0;
+    for (let k = 0; k < AROUND; k++) about += lie(x + Math.cos((k * Math.PI * 2) / AROUND) * CREST, z + Math.sin((k * Math.PI * 2) / AROUND) * CREST) / AROUND;
+    if (!within(y - about, g.crest)) return null;
+  }
+  const road = roadsAbout(cx, cz).reduce((d, s) => Math.min(d, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
+  if (road < 1.5 || !within(road, g.road)) return null;
+  const clear = HERD_CLEAR;
+  if (worldLayout().padsNear(x, z, clear.pad + spread).some((p) => padDistance(p, x, z) < clear.pad + spread * 0.5)) return null;
+  const plan = regionPlan((here.region ?? here.coast)!);
+  const taken = [...plan.features.filter((f) => f.kind === 'camp' || f.kind === 'graveyard'), ...plan.traders, ...plan.shutIns.map((s) => s.step)];
+  if (taken.some((f) => Math.hypot(f.x - x, f.z - z) < clear.place + ('r' in f ? (f.r as number) : 0))) return null;
+  let [wood, wall] = [Infinity, Infinity];
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const c = chunkContent(cx + i, cz + j);
+    if (c.spawns.some((s) => Math.hypot(s.at.x - x, s.at.z - z) < clear.post)) return null;
+    for (const p of c.props) {
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (TREES.has(p.kind)) wood = Math.min(wood, d);
+      else if (WALLS.has(p.kind)) wall = Math.min(wall, d - Math.hypot(p.w, p.d));
+    }
+  }
+  if (!within(wood, g.wood) || !within(wall, g.wall)) return null;
+  const deep = waterOver(x, z);
+  if (g.depth ? !within(deep, g.depth) : deep > -0.1) return null;
+  if (!g.water) return { water: null };
+  const by = waterBy(x, z, g.water[1]);
+  return by && by.d >= g.water[0] ? { water: by.at } : null;
+}
+
+/** Where each of them stands, none in another's way. */
+function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
+  const rng = createRng(seed);
+  const n = rule.count[0] + Math.floor(rng() * (rule.count[1] - rule.count[0] + 1));
+  const out: Nest[] = [];
+  const apart = rule.ways?.apart ?? Math.min(1.6, rule.spread * 0.55);
+  for (let i = 0; i < n * 9 && out.length < n; i++) {
+    const [a, r] = [rng() * Math.PI * 2, rule.spread * 0.85 * Math.sqrt(rng())];
+    const at = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };
+    if (out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < apart) || (out.length > 0 && !wayClear(x, z, at.x, at.z)) || !foothold(at.x, at.z, rule.ground.depth)) continue;
+    if (rule.ground.depth ? !within(waterOver(at.x, at.z), rule.ground.depth) : waterOver(at.x, at.z) > -0.05) continue;
+    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: rng() * Math.PI * 2 });
+  }
+  let last = out.length;
+  for (const other of rule.with ?? []) for (let k = 0; k < other.most && last > 1; k++) if (rng() < other.share) out[--last] = { ...out[last]!, critter: other.critter };
+  return out;
+}
+
+/** Where each of them sits along the brink of a pool: out of the water, or in it to the chin, and most with their faces to it. */
+function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
+  const rng = createRng(seed);
+  const n = Math.min(rule.count[1], Math.round(rule.count[0] + (rule.count[1] - rule.count[0]) * rng() * Math.min(1, p.area / 90)));
+  const [dry, wet] = rule.ground.depth!;
+  const out: Nest[] = [];
+  for (let i = 0; i < n * 8 && out.length < n; i++) {
+    const a = rng() * Math.PI * 2;
+    const want = rng() < 0.3 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()); // (three in ten sit in it)
+    let r = 0.4;
+    const over = (d: number): number => p.y - lie(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
+    while (r < rule.spread - 0.5 && over(r) > want) r += 0.1;
+    const at = { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r };
+    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.75) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
+    const aside = (rng() - 0.5) * (rng() < 0.25 ? 4.5 : 1.7);
+    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: a + Math.PI + aside });
+  }
+  return out;
+}
+
+/** The company of a pool of the marsh, if it has one: none by a foe's post. */
+function atPool(region: string, n: number, p: MarshPool): Herd | null {
+  const key = `${region}:${n}:pool:${p.x},${p.z}`;
+  const known = found.get(key);
+  if (known !== undefined) return known;
+  const rule = HERDS[region]![n]!;
+  const [cx, cz] = [chunkOf(p.x), chunkOf(p.z)];
+  let out: Herd | null = null;
+  let quiet = hash2(p.x, p.z, 7001 + n * 97) < rule.share;
+  for (let i = -1; i <= 1 && quiet; i++) for (let j = -1; j <= 1; j++) if (chunkContent(cx + i, cz + j).spawns.some((s) => Math.hypot(s.at.x - p.x, s.at.z - p.z) < HERD_CLEAR.post)) quiet = false;
+  if (quiet) {
+    const seed = Math.floor(hash2(p.x, p.z, 7002 + n * 97) * 1e9);
+    const nests = brink(rule, p, seed);
+    if (nests.length >= rule.count[0]) {
+      const herd: Herd = { rule, region, seed, x: p.x, y: lie(p.x, p.z), z: p.z, water: { x: p.x, z: p.z }, nests: [] };
+      (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
+      out = herd;
+    }
+  }
+  found.set(key, out);
+  return out;
+}
+
+const found = new Map<string, Herd | null>();
+
+/** The company of square (i, j) of a realm, by its `n`th rule, if there is one. */
+function herdOf(region: string, n: number, i: number, j: number): Herd | null {
+  const key = `${region}:${n}:${i},${j}`;
+  const known = found.get(key);
+  if (known !== undefined) return known;
+  if (found.size > 6000) found.clear();
+  const rule = HERDS[region]![n]!;
+  const salt = 7001 + n * 97;
+  let out: Herd | null = null;
+  if (hash2(i, j, salt) < rule.share) for (let t = 0; t < TRIES && !out; t++) {
+    const [x, z] = [(i + hash2(i, j, salt + 2 + t * 2)) * rule.every, (j + hash2(i, j, salt + 3 + t * 2)) * rule.every];
+    const ok = fits(x, z, region, rule.ground, rule.spread);
+    if (!ok) continue;
+    const seed = Math.floor(hash2(i, j, salt + 1) * 1e9);
+    const nests = company(rule, x, z, seed);
+    if (nests.length < rule.count[0]) continue;
+    const herd: Herd = { rule, region, seed, x, y: lie(x, z), z, water: ok.water, nests: [] };
+    (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
+    out = herd;
+  }
+  found.set(key, out);
+  return out;
+}
+
+const about = new Map<number, readonly Herd[]>();
+
+/** The companies whose ground has its middle in chunk (cx, cz). */
+export function herdsIn(cx: number, cz: number): readonly Herd[] {
+  const key = chunkKey(cx, cz);
+  const known = about.get(key);
+  if (known) return known;
+  const c = chunkContent(cx, cz);
+  const region = (c.region ?? c.coast)?.id;
+  const out: Herd[] = [];
+  const S = WORLD.chunk;
+  for (const [n, rule] of (region ? (HERDS[region] ?? []) : []).entries()) {
+    if (rule.ground.pool) {
+      for (const p of marshIn(cx, cz)) {
+        const h = atPool(region!, n, p);
+        if (h) out.push(h);
+      }
+      continue;
+    }
+    const to = (v: number): number => Math.floor(v / rule.every);
+    for (let i = to(cx * S); i <= to((cx + 1) * S - 0.01); i++) for (let j = to(cz * S); j <= to((cz + 1) * S - 0.01); j++) {
+      const h = herdOf(region!, n, i, j);
+      if (h && chunkOf(h.x) === cx && chunkOf(h.z) === cz && !out.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < o.rule.spread + h.rule.spread + 3)) out.push(h);
+    }
+  }
+  about.set(key, out);
+  return out;
+}
+
+/** Where a small life of the ground has its own place in what grows: it sits or runs about on what it has trodden flat, and is seen there. */
+const TRODDEN: Partial<Record<Habit, Omit<Opening, 'x' | 'z'>>> = { prowl: { r: 0.9, tall: 0.1, past: 0.22 }, scurry: { r: 1.3, tall: 0.08, past: 0.2 } };
+
+/** What they have bitten down in chunk (cx, cz) and about it, and what a cat or the rats have trodden at the foot of a house, for what grows there to be laid by (render/planting/field.ts). */
+export function grazedIn(cx: number, cz: number): Opening[] {
+  const out: Opening[] = [];
+  for (const n of nestsOf(cx, cz)) {
+    const low = TRODDEN[CRITTERS[n.critter].habit];
+    if (low && Math.abs(n.y - surface(n.x, n.z)) < 0.3) out.push({ x: n.x, z: n.z, ...low });
+  }
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const h of herdsIn(cx + i, cz + j)) {
+    if (h.rule.bitten !== undefined) out.push({ x: h.x, z: h.z, r: h.rule.spread, tall: h.rule.bitten, past: 0.16 });
+  }
+  return out;
+}
