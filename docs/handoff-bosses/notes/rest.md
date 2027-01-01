@@ -23,3 +23,4 @@
 - NEXT: tests file tests/lifeRest.test.ts; measure compare n3; BOSS_MOTION; repair.md marks; final tests
 - DONE tests/bossTogether.test.ts (70, all fail on the engine as taken over). n3.jsonl vs m_now/b2: looking at dodge feet (charles footR@38 19>41), bokrug phase feet 12>36
 - MENDED my own fault: foot.tip accumulated over skim's heel (dodge footR 50/41, colossus jaws 68, turn 41): foot.heel. n3 killed; to be measured anew (n4)
+- DONE pit thing's elbows at letting go (stand 50>11, turn 45>17; grips.ts straighten; test in bossTogether), film pit2.png. n4 measure runs (pid 2862)
