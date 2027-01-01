@@ -45,7 +45,7 @@ const DT = 1 / 60;
 const CLIPS: Readonly<Record<string, readonly string[]>> = {
   crow_perch: ['sit', 'call', 'spring'], gull_perch: ['sit', 'call', 'spring'], whippoorwill_perch: ['sit', 'call', 'spring'],
   crow_fly: ['flap', 'glide', 'rise'], gull_fly: ['flap', 'glide', 'rise'], whippoorwill_fly: ['flap', 'glide', 'rise'],
-  bat: ['flap'], bat_hang: ['hang'], rabbit: ['sit', 'graze', 'alert', 'walk', 'run'], rabbit_far: ['sit', 'graze', 'alert', 'walk', 'run'], moth: ['flap'], rat: ['sit', 'walk', 'run'], cat: ['sit', 'stand', 'lie', 'walk', 'run', 'down', 'up', 'leap'],
+  bat: ['flap'], bat_hang: ['hang'], rabbit: ['sit', 'graze', 'alert', 'walk', 'run'], rabbit_far: ['sit', 'graze', 'alert', 'walk', 'run'], fox: ['stand', 'look', 'listen', 'pounce', 'sit', 'scratch', 'down', 'up', 'glanceL', 'glanceR', 'walk', 'trot', 'run'], moth: ['flap'], rat: ['sit', 'walk', 'run'], cat: ['sit', 'stand', 'lie', 'walk', 'run', 'down', 'up', 'leap'],
 };
 
 function read(path: string): CreatureModel {

@@ -55,7 +55,7 @@ const TREES: ReadonlySet<string> = new Set(['tree', 'pine']);
 const WALLS: ReadonlySet<string> = new Set(['house', 'wall', 'ruin', 'steeple', 'tower', 'monolith', 'obelisk', 'pillar']);
 
 /** Whether a piece of ground is what they ask for; the water it is by, where they asked. */
-function fits(x: number, z: number, region: string, g: HerdGround, spread: number): { water: XZ | null } | null {
+export function fits(x: number, z: number, region: string, g: HerdGround, spread: number): { water: XZ | null } | null {
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   const here = chunkContent(cx, cz);
   if ((here.region ?? here.coast)?.id !== region || inDungeon(x, z) || !standable(x, z)) return null;

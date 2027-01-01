@@ -69,8 +69,21 @@ export function onWing(l: Life, a: Acts, play: ClipPlay, life: LifeModel, t: num
   return a.rides ? 1 : 1 + Math.max(-0.25, Math.min(0.3, l.vy * 0.12));
 }
 
+/** One whose own life says what it does and how it goes (roundLife.ts). */
+function asTold(l: Life, play: ClipPlay, scale: number): number {
+  if (l.mode !== 'rest' && l.gait) {
+    play.play(l.gait, 0.18, play.clip?.stride ? (play.frame / play.clip.frames) * (play.clipOf(l.gait)?.frames ?? 0) : 0); // (from one gait into the other in step)
+    return strideRate(play, l.gait, Math.hypot(l.vx, l.vz), scale);
+  }
+  const act = l.act && play.has(l.act) ? l.act : 'stand';
+  const moves = !play.clipOf(act)?.loop; // (a move that is played through is come to at once: what it begins in is what was)
+  play.play(act, moves ? 0.16 : play.clip && !play.clip.loop ? 0.22 : 0.34, 0);
+  return 1;
+}
+
 /** On its feet, sat down or lying. */
 export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number {
+  if (l.rover) return asTold(l, play, scale);
   if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts)
     a.rested = false;
     play.play(l.act, 0.1, 0);

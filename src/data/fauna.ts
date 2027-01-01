@@ -11,11 +11,11 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
-/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts). */
-export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd';
+/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
+export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd' | 'round';
 
 export interface Critter {
   habit: Habit;
@@ -47,6 +47,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2] },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6 },
+  fox: { habit: 'round', size: 0.6, speed: 5.4, reach: 0, startle: 8.5, watch: 18, pace: 1.95, flight: 7 },
 };
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */
