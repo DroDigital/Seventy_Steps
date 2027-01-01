@@ -6,13 +6,14 @@
 
 import { valueNoise } from '../core/noise';
 import { WORLD } from '../data/tuning';
-import { measures, PLANTED, PLANTINGS, type Planting } from '../data/plantings';
+import { liked, measures, PLANTED, PLANTINGS, type Planting } from '../data/plantings';
 import { chunkContent } from './chunks';
 import { dungeonContactsNear } from './dungeonContacts';
 import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { houseHalf } from './houseAddons';
 import { inlandWater } from './inlandWater';
+import { FAR_OFF, heartOf, offHeart } from './landHeart';
 import { worldLayout } from './placements';
 import type { Prop } from './props';
 import { regionPlan, type RoadSeg } from './regionPlan';
@@ -54,6 +55,8 @@ export interface PlantSheet {
   /** Where the realm asks for them (data/plantings.ts `Measure`). */
   readonly hollow: Float32Array | null;
   readonly creek: Float32Array | null;
+  /** Metres from the realm's heart, where it has one. */
+  readonly off: Float32Array | null;
   readonly glades: readonly Glade[];
   /** What stands solid, by squares of `BIN` metres. */
   readonly solid: readonly (readonly Contact[] | undefined)[];
@@ -153,6 +156,7 @@ function gladeOf(planting: Planting, i: number, j: number): Glade | null {
     if (c.region?.id !== planting.region || inDungeon(q.x, q.z)) return false;
     const y = surface(q.x, q.z);
     if (y < WORLD.seaLevel + 1) return false;
+    if (g.off && liked(g.off, offHeart(planting, q.x, q.z)) < 0.5) return false;
     for (let k = 0; k < 6; k++) if (Math.abs(surface(q.x + Math.cos(k * 1.047) * q.r, q.z + Math.sin(k * 1.047) * q.r) - y) > g.slope * q.r) return false;
     if (roadAway(roadsAbout(cx, cz), q.x, q.z) < q.r + 2.5) return false;
     if (worldLayout().padsNear(q.x, q.z, q.r + 2).some((p) => padDistance(p, q.x, q.z) < q.r + 1.5)) return false;
@@ -338,7 +342,9 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   }
   const hollow = measures(planting, 'hollow') ? yield* hollowsOf(x0, z0, y) : null;
   const creek = measures(planting, 'creek') ? yield* creeksOf(x0, z0) : null;
-  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
+  const off = heartOf(planting) ? new Float32Array(size) : null;
+  if (off) for (let k = 0; k < size; k++) off[k] = offHeart(planting, x0 + (k % S), z0 + Math.floor(k / S));
+  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, off, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
 }
 
 /** What a sheet says of a point (written over by each asking: `sampleSheet`). */
@@ -356,8 +362,9 @@ export interface Sample {
   high: number;
   hollow: number;
   creek: number;
+  off: number;
 }
-export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99 });
+export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99, off: FAR_OFF });
 
 /** Reads a sheet at (x, z) into `out`: the ground as its two triangles to a square metre lie (render/terrainMesh.ts), the rest between its four points. */
 export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): Sample {
@@ -386,5 +393,6 @@ export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): S
   out.over = s.over[a]! * wa + s.over[b]! * wb + s.over[c]! * wc + s.over[d]! * wd;
   if (s.hollow) out.hollow = s.hollow[a]! * wa + s.hollow[b]! * wb + s.hollow[c]! * wc + s.hollow[d]! * wd;
   if (s.creek) out.creek = s.creek[a]! * wa + s.creek[b]! * wb + s.creek[c]! * wc + s.creek[d]! * wd;
+  out.off = s.off ? s.off[a]! * wa + s.off[b]! * wb + s.off[c]! * wc + s.off[d]! * wd : FAR_OFF;
   return out;
 }
