@@ -198,24 +198,30 @@ function paint(b: Brush): void {
     }
     for (let k = 0; k < 9; k++) letFall(q, r, [between(r, 50, 200), between(r, 50, 200)], r() * 6.28, between(r, 15, 21));
   }
-  for (const [name, many] of [['seedA', 15], ['seedB', 11]] as const) { // bent-grass gone to seed: each stem a haze of seeds
+  for (const [name, many] of [['seedA', 13], ['seedB', 10]] as const) { // bent-grass gone to seed: a sward, straw over what is still green in it, and over that the stems, each with a haze of seeds
     const p = b.pen(name);
-    blades(p, r, 30, 80, 3, [0.24, 0.62], 0.46, (k) => seed(k * 0.9, 0, 0.72), 0.2);
+    for (let k = 0; k < 92; k++) {
+      const front = k / 92;
+      const x = 256 * ((r() + r()) / 2 * 0.5 + r() * 0.5);
+      const reach = (r() - 0.32) * 74; // (all of it leans a little the one way)
+      const high = between(r, 62, 148) * (1 - 0.25 * front);
+      p.stroke(bow([x, -2], [x + reach, high], (reach > 0 ? -1 : 1) * between(r, 0.08, 0.26), 9), (t) => 2.9 * (1 - t) ** 0.6 + 0.35, (r() < 0.3 ? lawn : seed)((0.62 + 0.44 * front) * between(r, 0.84, 1.1), 0.05, between(r, 0.55, 0.92)));
+    }
     for (let k = 0; k < many; k++) {
-      const side = (r() * 2 - 1);
-      const top: Point = [128 + side * 92 + 14, between(r, 150, 250)];
-      const line = bow([128 + side * 52, -2], top, -side * 0.1 - 0.05, 14);
-      const m = 0.76 + 0.3 * (k / many);
-      p.stroke(line, tapered(1.3, 0.6), () => lit(SEED[1], m));
-      for (let i = 0; i < 22; i++) { // (each of its branches thinner than a hair, and a grain at the end of it)
-        const t = 0.56 + 0.44 * ((i + r() * 0.8) / 22);
+      const x = 14 + 228 * ((k + r()) / many);
+      const top: Point = [Math.min(238, x + between(r, 2, 34)), between(r, 138, 226)];
+      const line = bow([x - 6, -2], top, -0.07, 14);
+      const m = between(r, 0.84, 1.1);
+      p.stroke(line, tapered(1.2, 0.6), () => lit(SEED[1], m));
+      for (let i = 0; i < 17; i++) { // (each of its branches thinner than a hair, and a grain at the end of it)
+        const t = 0.54 + 0.46 * ((i + r() * 0.8) / 17);
         const { at, way } = along(line, t);
         const s = r() < 0.5 ? 1 : -1;
-        const long = (46 * (1.04 - t) * 1.7 + 4) * between(r, 0.6, 1.15);
-        const turn = way + s * between(r, 0.5, 1.15);
+        const long = (40 * (1.04 - t) * 1.6 + 4) * between(r, 0.6, 1.15);
+        const turn = way + s * between(r, 0.4, 0.95);
         const end: Point = [at[0] + Math.sin(turn) * long, at[1] + Math.cos(turn) * long];
-        p.stroke(bow(at, end, s * -0.15, 4), () => 0.55, () => lit(SEED[2], m * 0.8));
-        for (const u of [1, 0.66]) p.petal([at[0] + (end[0] - at[0]) * u, at[1] + (end[1] - at[1]) * u], turn + (r() - 0.5), between(r, 5, 8.5), 1.9, () => lit(SEED[2], m * between(r, 0.86, 1.1)));
+        p.stroke(bow(at, end, s * -0.15, 4), () => 0.5, () => lit(SEED[1], m * 0.95));
+        for (const u of [1, 0.66]) p.petal([at[0] + (end[0] - at[0]) * u, at[1] + (end[1] - at[1]) * u], turn + (r() - 0.5), between(r, 5, 8), 1.6, () => lit(mixed(SEED[2], RUSSET, between(r, 0.1, 0.42)), m * between(r, 0.84, 1.06)));
       }
     }
   }
