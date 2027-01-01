@@ -27,6 +27,12 @@ const leaf = (k = 1, from = 0, to = 1): Paint => (t, s) => {
   const vein = a > 0.2 && Math.abs(((t * 7.3 - a * 0.9 + 9) % 1) - 0.5) < 0.13 ? 0.84 : 1; // (its side veins, darker, each drawn on toward the tip)
   return lit(c, k * rib * vein * (a > 0.86 ? 0.8 : 1));
 };
+/** A leaf that shows its breadth to the lantern (a fern's): half of its colour taken from it, or it glares. */
+const sober = (paint: Paint, k = 1): Paint => (t, s) => {
+  const c = paint(t, s);
+  const grey = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  return lit(mixed(c, [grey, grey, grey], 0.5), k);
+};
 /** A petal's: its throat warm a good way up, its blade pale with fine veins drawn from it and an edge a shade darker. */
 const petal = (throat: RGB, body: RGB, edge: RGB, k = 1): Paint => (t, s) => {
   const a = Math.abs(s);
@@ -183,10 +189,10 @@ function paint(b: Brush): void {
       const long = 61 * Math.sin(Math.PI * (0.12 + 0.85 * (i / 40))) ** 0.8 + 3;
       for (const s of [-1, 1]) {
         const torn = r() < 0.05;
-        p.petal([64, (t + (r() - 0.5) * 0.013) * 508], s * (1.24 - 0.42 * t + (r() - 0.5) * 0.26), long * (torn ? 0.45 : between(r, 0.84, 1.06)), 5.6 * between(r, 0.8, 1.16), leaf((s > 0 ? 1.02 : 0.86) * between(r, 0.84, 1.12), 0.2 + 0.25 * t, 0.75 + 0.25 * t), s * between(r, 0.02, 0.3), 0.3, 0.6);
+        p.petal([64, (t + (r() - 0.5) * 0.013) * 508], s * (1.24 - 0.42 * t + (r() - 0.5) * 0.26), long * (torn ? 0.45 : between(r, 0.84, 1.06)), 5.6 * between(r, 0.8, 1.16), sober(leaf((s > 0 ? 1.02 : 0.86) * between(r, 0.84, 1.12), 0.2 + 0.25 * t, 0.7 + 0.2 * t), 0.86), s * between(r, 0.02, 0.3), 0.3, 0.6);
       }
     }
-    p.stroke(line, tapered(2.6, 0.8), leaf(1.15, 0.35, 0.9));
+    p.stroke(line, tapered(2.6, 0.8), sober(leaf(1.1, 0.35, 0.9), 0.9));
   }
   { // a crozier: the frond still coiled
     const p = b.pen('fiddle');
@@ -198,7 +204,7 @@ function paint(b: Brush): void {
       line.push([c[0] + Math.cos(a) * q * 1.02, c[1] - Math.sin(a) * q]);
     }
     const back: RGB = mixed(MID, TIP, 0.35);
-    p.stroke(line, (t) => 6.2 - 2.6 * t, (t, s) => lit(mixed(back, TIP, t * 0.9), (s > 0 ? 1.06 : 0.72) * (0.8 + 0.25 * Math.abs(Math.sin(t * 90)))));
+    p.stroke(line, (t) => 6.2 - 2.6 * t, sober((t, s) => lit(mixed(back, TIP, t * 0.9), (s > 0 ? 1.06 : 0.72) * (0.8 + 0.25 * Math.abs(Math.sin(t * 90)))), 0.92));
   }
   b.pen('strap').stroke(bow([32, -2], [34, 510], 0.012, 16), pointed(27, 0.4, 0.5), (t, s) => mixed(lit(leaf(1, 0.05, 1)(t, s), 0.92 + 0.1 * Math.sin(s * 22)), WOOD, t > 0.93 || (s > 0.72 && t > 0.5 && t < 0.62) ? 0.7 : 0), 1,
     { bites: [[56, 236, 8], [57, 250, 6], [6, 352, 7]] });
