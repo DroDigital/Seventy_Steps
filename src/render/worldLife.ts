@@ -96,7 +96,7 @@ export interface LifeParts {
 }
 
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
-  const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
+  const fauna = createFauna(scene, g, (voice, at, who, going) => audio.cry(voice, at, 1, who, going));
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
