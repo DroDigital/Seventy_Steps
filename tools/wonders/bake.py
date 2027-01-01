@@ -412,7 +412,9 @@ def stand(name):
         dulled(s, 0.07, 0.07, 0.62)
     box = np.r_[s.skin.min(0), s.skin.max(0)]
     size = high / (box[4] - box[1])
-    s.skin = (s.skin - [(box[0] + box[3]) / 2, box[1], (box[2] + box[5]) / 2]) * size  # its foot's middle where it stands
+    at = s.skin[s.skin[:, 1] < box[1] + 0.1 * (box[4] - box[1])] if give or name in ('calamite', 'cave_grove') else s.skin  # it is turned about its foot, if it stands on one, and about its middle if it lies
+    middle = (at.min(0) + at.max(0)) / 2
+    s.skin = (s.skin - [middle[0], box[1], middle[2]]) * size
     s.points = s.skin[s.one]
     own = np.zeros((s.count, 4))
     own[:, 0] = give * (yields if name == 'croziers' else (s.skin[:, 1] / high) ** 2)

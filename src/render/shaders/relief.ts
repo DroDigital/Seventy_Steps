@@ -17,7 +17,7 @@
  * shaders/parallax.ts finds its ray), so it needs no tangents and is as steep on a face of any texture scale.
  */
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
-import { TEXTURE_SIZE } from '../textures';
+import { RELIEF_SIZE, TEXTURE_SIZE } from '../textures';
 import { LAMP_SLOTS } from './common';
 
 const f = (x: number): string => x.toFixed(3);
@@ -53,7 +53,7 @@ float heightShareAbout(float w, float ha, float ma, float hb, float mb) {
 // a slot's form averaged over its tile: the array's last mip, one texel (a layer not yet made is level at its top, 1; a slot with none, 1, as
 // formMix counts it)
 float reliefMean(vec4 slot) {
-  return slot.x > -0.5 ? textureLod(uReliefMaps, vec3(0.5, 0.5, slot.x), ${Math.log2(TEXTURE_SIZE).toFixed(1)}).a : 1.0;
+  return slot.x > -0.5 ? textureLod(uReliefMaps, vec3(0.5, 0.5, slot.x), ${Math.log2(RELIEF_SIZE).toFixed(1)}).a : 1.0;
 }
 
 // how much of a form a matter filling its hollows to \`level\` (a share of the form) covers at \`h\`: all below the level, none above
@@ -73,7 +73,7 @@ vec2 reliefKey = vec2(0.0); // the uv the key light's ray moves for each metre i
 const vec4 RELIEF_NONE = vec4(0.0, 0.0, 1.0, 1.0); // no slope, a cavity of 1, all the key light
 
 // a set's four bytes at \`uv\`. 2027-01-01: a photographed ground's are blended between its texels, as its colour is (its slope is told below nothing, which says so:
-// render/reliefAtlas.ts); any other's are taken a texel at a time, each a facet on its colour's own grid
+// render/reliefAtlas.ts); any other's are taken a texel at a time, each a facet on its colour's own grid, which is the layer's first mip (reliefAtlas.ts layerOf)
 vec4 reliefTexel(vec4 slot, vec2 uv, vec2 gx, vec2 gy) {
   if (slot.y < 0.0) return textureGrad(uReliefMaps, vec3(uv, slot.x), gx, gy);
 #ifdef NEAR_SHADE
@@ -81,7 +81,7 @@ vec4 reliefTexel(vec4 slot, vec2 uv, vec2 gx, vec2 gy) {
 #endif
   float lod = max(floor(0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)) * ${(TEXTURE_SIZE * TEXTURE_SIZE).toFixed(1)}, 1e-12)) + 0.5), 0.0);
   float n = max(${TEXTURE_SIZE.toFixed(1)} * exp2(-lod), 1.0);
-  return textureLod(uReliefMaps, vec3((floor(uv * n) + 0.5) / n, slot.x), lod);
+  return textureLod(uReliefMaps, vec3((floor(uv * n) + 0.5) / n, slot.x), lod + 1.0);
 }
 
 // slope along u and v, the cavity (1 the tile's mean), the form

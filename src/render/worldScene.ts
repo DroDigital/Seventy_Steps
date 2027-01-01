@@ -16,6 +16,7 @@ import { WORLD } from '../data/tuning';
 import { solidsOf } from '../systems/breakables';
 import { breakablesIn } from '../world/breakables';
 import { chunkContent } from '../world/chunks';
+import { coastOf } from '../world/coast';
 import { worldLayout } from '../world/placements';
 import { chunkSpan, streamDiff } from '../world/streaming';
 import { chunkKey, chunkOf, keyChunk, type Rect } from '../world/worldMap';
@@ -29,6 +30,7 @@ import { climbersJob } from './planting/climbers';
 import { createPlantField, type PlantField } from './planting/field';
 import { wondersIn } from './planting/openings';
 import { createStands, standsOf, type Stands } from './planting/stands';
+import { landFaceOf, strandFace } from './groundFaces';
 import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
@@ -106,10 +108,13 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
   // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23). And so have the lands of snow, theirs
   // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts). 2026-12-28: its points lie as the land's do; they had
   // their places alone, and since three.js makes another program for points with no normal, what was compiled here was never what a coast was drawn with.
-  const snowy = REGIONS.some((r) => r.biome.texture === 'snow') ? [
-    groundMaterial('snow', 'snow'), groundMaterial('snow', 'snow', undefined, { texture: 'rock', road: 'snow' }), laidMaterial({ texture: 'snow', over: 'snow', patches: 0 }), laidMaterial({ texture: 'rock', over: 'snow', patches: 0 }),
+  // 2027-01-01: each of them in grounds the land does wear (render/groundFaces.ts): a painted rock and a painted sand were made for these faces and for nothing else.
+  const [home, snow] = [REGIONS[0]!, REGIONS.find((r) => r.biome.texture === 'snow')];
+  const [turf, beach] = [landFaceOf(home), strandFace(home.id, coastOf(home.id).beach)];
+  const snowy = snow ? [
+    groundMaterial('snow', 'snow'), groundMaterial('snow', 'snow', undefined, { texture: turf, road: 'snow' }), laidMaterial({ texture: 'snow', over: 'snow', patches: 0 }), laidMaterial({ texture: 'scarp', over: 'snow', patches: 0 }),
   ] : [];
-  for (const material of [laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }), ...snowy]) {
+  for (const material of [laidMaterial({ texture: 'scarp', over: beach, patches: 0 }), ...snowy]) {
     const ahead = new THREE.Mesh(landFace(), material);
     ahead.position.y = -1e4;
     ahead.visible = false;

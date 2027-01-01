@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RAIN, RINGS } from '../data/rainTuning';
 import { createRng } from '../core/rng';
 import type { DungeonLayout } from '../world/dungeonKit';
+import { anyOverMist, overMist, tellOverMist } from './overMist';
 import { createRainShelter } from './rainShelter';
 import { rainState } from './rainState';
 import { RAIN_DRIP_VERT, RAIN_FALL_FRAG, RAIN_FALL_VERT, RAIN_LAND_FRAG, RAIN_LAND_VERT } from './shaders/rain';
@@ -204,7 +205,7 @@ export function createRainPass(depth: THREE.DepthTexture, post: Uniforms, width:
   };
 
   return {
-    scenes: [scene],
+    scenes: [scene, overMist],
     texture: target.texture,
     get shown() {
       return shown;
@@ -220,32 +221,39 @@ export function createRainPass(depth: THREE.DepthTexture, post: Uniforms, width:
       then = now;
       const { fall: rain, wet } = rainState;
       const drops = wet > 0.12 && w.uShelter.value.x > 0.5;
-      shown = rain > 0.01 || drops;
+      const falls = rain > 0.01 || drops;
+      const laid = anyOverMist(); // (2027-01-01: whatever else hangs in the air before the mist is in the same picture: render/overMist.ts)
+      shown = falls || laid;
       post.uRainLaid!.value = shown || under ? 1 : 0;
-      if (!shown) last.x = NaN;
+      if (!falls) last.x = NaN;
       if (!shown && !under) return;
+      if (falls) {
+        eye.setFromMatrixPosition(camera.matrixWorld);
+        camera.getWorldDirection(way);
+        carry(dt);
+        last.copy(eye);
+        tell();
+        fall.visible = lands.visible = rain > 0.01;
+        drips.visible = drops;
+        falling.value = rain;
+        dripping.value = THREE.MathUtils.lerp(drip.every[1], drip.every[0], Math.min(1, Math.max(rain, (wet - 0.12) * 0.8)));
+        (shared.uCamPos!.value as THREE.Vector3).copy(eye);
+        (shared.uPixels!.value as THREE.Vector2).y = 0.5 * target.height * camera.projectionMatrix.elements[5]!;
+      }
       renderer.getClearColor(cleared);
       const alpha = renderer.getClearAlpha();
       renderer.setClearColor(black, 0);
       renderer.setRenderTarget(target);
       renderer.clear();
       renderer.setClearColor(cleared, alpha);
-      under?.();
-      if (!shown) return;
-      eye.setFromMatrixPosition(camera.matrixWorld);
-      camera.getWorldDirection(way);
-      carry(dt);
-      last.copy(eye);
-      tell();
-      fall.visible = lands.visible = rain > 0.01;
-      drips.visible = drops;
-      falling.value = rain;
-      dripping.value = THREE.MathUtils.lerp(drip.every[1], drip.every[0], Math.min(1, Math.max(rain, (wet - 0.12) * 0.8)));
-      (shared.uCamPos!.value as THREE.Vector3).copy(eye);
-      (shared.uPixels!.value as THREE.Vector2).y = 0.5 * target.height * camera.projectionMatrix.elements[5]!;
       const clear = renderer.autoClear;
       renderer.autoClear = false;
-      renderer.render(scene, camera);
+      if (laid) {
+        tellOverMist(depth, post, camera);
+        renderer.render(overMist, camera);
+      }
+      under?.(); // (the lights of eyes over what hangs in the air: they add to it, and would be dulled by it)
+      if (falls) renderer.render(scene, camera);
       renderer.autoClear = clear;
     },
     setSize(a, b) {

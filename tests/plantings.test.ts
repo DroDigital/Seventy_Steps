@@ -100,7 +100,7 @@ describe.each(realms)('how %s is planted', (id) => {
       for (const g of plants) {
         const away = roads.reduce((least, s) => Math.min(least, segmentDistance(g.x, g.z, s.a, s.b) - s.width / 2), Infinity);
         if (away < -0.6 || (away < 0 && g.tall > 0.2)) expect.fail(`${told(g)} on a road`);
-        if (away < 1 && g.tall > PLANTED.room.road + 0.35) expect.fail(`${told(g)} at a road's edge`);
+        if (away < 1 && g.tall > PLANTED.room.road[0] + 0.35) expect.fail(`${told(g)} at a road's edge`);
         for (const p of worldLayout().padsNear(g.x, g.z, 0)) if (padDistance(p, g.x, g.z) < -0.5) expect.fail(`${told(g)} on a site`);
       }
     }
