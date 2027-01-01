@@ -13,6 +13,8 @@ export const SHOAL = {
   first: [3, 8] as const, // seconds on the shore before the first...
   every: [9, 26] as const, // ...and from the end of one to the next
   off: [9, 42] as const, // how far from the investigator it comes up
+  loud: 1.12, // the size from which on one is heard to fall back...
+  heard: 90, // ...metres away
   deep: 0.7, // the least water it comes up in
   wide: [1.5, 3.1] as const, // from its middle to its edge
   lasts: [5, 9] as const,

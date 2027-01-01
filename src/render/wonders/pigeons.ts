@@ -13,6 +13,7 @@ import { PIGEONS } from '../../data/wondersFaunaWing';
 import type { Game } from '../../systems/components';
 import type { Prop } from '../../world/props';
 import { chunkOf } from '../../world/worldMap';
+import type { GameAudio } from '../audio/gameAudio';
 import { ClipPlay } from '../models/clipPlay';
 import { createLentKind, leanPose, type LentBody, type LentKind } from '../models/lentBodies';
 import { lifeModel, lifeShown } from '../models/lifeLoad';
@@ -31,7 +32,7 @@ const ease = (a: number, b: number, x: number): number => {
 /** What one is drawn in: its two bodies, and where each is in its clips. */
 interface Worn { still: LentBody; wing: LentBody; stands: ClipPlay; flies: ClipPlay; kinds: readonly [LentKind, LentKind]; flew: boolean; beats: number }
 
-export function createPigeons(scene: THREE.Scene, g: Game): Wonder {
+export function createPigeons(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'beast'>): Wonder {
   const rng = createRng(7207);
   const kinds = new Map<string, LentKind>();
   const worn = new WeakMap<Bird, Worn>();
@@ -131,7 +132,9 @@ export function createPigeons(scene: THREE.Scene, g: Game): Wonder {
       return d > P.goes[0] && d < P.goes[1] && (!from || Math.hypot(o.at.x - from.x, o.at.z - from.z) > 30);
     });
     const to = others[Math.floor(rng() * others.length)] ?? null;
-    flocks.push(goUp(r, to, to ? Math.min(r.birds.length, freeSeats(to).length) : r.birds.length, rng, from));
+    const up = goUp(r, to, to ? Math.min(r.birds.length, freeSeats(to).length) : r.birds.length, rng, from);
+    flocks.push(up);
+    audio.beast('pigeon', 'go', r.at, P.claps, 0.45 + 0.55 * Math.min(1, up.birds.length / 12)); // (their wings clap as they go up)
     return true;
   };
 
@@ -156,6 +159,7 @@ export function createPigeons(scene: THREE.Scene, g: Game): Wonder {
   return {
     names: ['pigeons', 'flight', 'church'],
     regions: [P.region],
+    heard: ['pigeon'],
     places(name) {
       if (name === 'church') return church ? [church.at] : [];
       if (name === 'flight' && flocks.length) return flocks.map((f) => f.middle);
@@ -189,7 +193,13 @@ export function createPigeons(scene: THREE.Scene, g: Game): Wonder {
           crosses(me);
         }
       }
-      for (const r of roosts.values()) if (r) restAll(r, f.dt, rng);
+      for (const r of roosts.values()) {
+        if (!r) continue;
+        const bowed = r.birds.find((b) => b.act === 'bow');
+        restAll(r, f.dt, rng);
+        const bows = r.birds.find((b) => b.act === 'bow');
+        if (bows && bows !== bowed) audio.beast('pigeon', 'call', bows, P.coos); // (he coos as he bows)
+      }
       for (const k of flocks) {
         for (const b of k.birds) b.seen = Math.min(1, b.seen + f.dt * 0.8);
         fly(k, f.dt, rng);
