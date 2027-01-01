@@ -291,7 +291,7 @@ ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) a
 /**
  * What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1.
  * On a Mac, also that the game alone stands in the Dock (dock.js), asked from when the worker has started to the end: an icon seen once is a no. `helper` says what the worker costs: how often it wakes in a second (it reads the pads every 8 ms:
- * padWorker.js) and its share of a processor.
+ * padWorker.js) and its share of the whole machine, in the last second.
  * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_UNTIL whatever either is waiting for, and says when each last
  * came; if it is a no, the last picture is kept at SMOKE_PICTURE.
  */
