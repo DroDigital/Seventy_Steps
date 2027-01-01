@@ -6,13 +6,12 @@
 
 import type { V3 } from '../../../core/geom';
 import { createRng, type Rng } from '../../../core/rng';
-import { bow, hex, layOut, lit, mixed, pointed, tapered, type Brush, type Paint, type Pen, type Point, type RGB } from '../brush';
+import { bow, hex, layOut, lit, mixed, pointed, tapered, type Brush, type Pen, type Point, type RGB } from '../brush';
 import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, cross, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
+import { between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
 
-/** A leaf's three colours: at its foot, in its middle, at its tip. */
-type Tones = readonly [RGB, RGB, RGB];
 const EVER: Tones = [hex('#1f2822'), hex('#48574a'), hex('#9ca78d')]; // what the frost does not touch
 const STRAW: Tones = [hex('#6c5b40'), hex('#b7a077'), hex('#eadcb4')]; // the hay-scented fern and the hill grass
 const COPPER: Tones = [hex('#6b432b'), hex('#b88c66'), hex('#ecd6b2')]; // the beech's leaves, which hang on all winter
@@ -24,20 +23,6 @@ const [BLUE, NIGHT] = [hex('#8fa9d2'), hex('#4c6394')];
 const [HIP, CORAL] = [hex('#a83a2a'), hex('#e07a4e')];
 const [RUST, PEEL] = [hex('#c06a30'), hex('#efcf9a')]; // a bracket's back, and its rim
 const [WOOD, BARK] = [hex('#6b5b4b'), hex('#332b26')];
-
-const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
-const last = <T>(list: readonly T[]): T => list[list.length - 1]!;
-
-/** A leaf's colour along it, its rib light, its side veins dark and one half in its own shade. */
-const leaf = (of: Tones, k = 1, from = 0, to = 1, veins = 7.3): Paint => (t, s) => {
-  const h = from + (to - from) * t;
-  const c = h < 0.5 ? mixed(of[0], of[1], h / 0.5) : mixed(of[1], of[2], (h - 0.5) / 0.5);
-  const a = Math.abs(s);
-  const rib = a < 0.17 ? 1.14 : s > 0 ? 1.03 : 0.87;
-  const vein = a > 0.17 && Math.abs(((t * veins - a * 0.8 + 9) % 1) - 0.5) < 0.12 ? 0.86 : 1;
-  return lit(c, k * rib * vein * (a > 0.86 ? 0.82 : 1));
-};
-const plain = (of: Tones, k = 1, from = 0, to = 1): Paint => (t, s) => lit(mixed(mixed(of[0], of[1], (from + (to - from) * t) * 2), of[2], (from + (to - from) * t) * 2 - 1), k * (s > 0 ? 1.04 : 0.88));
 
 const SIZES = {
   hayA: [256, 256], hayB: [256, 256], tussock: [256, 256],
@@ -589,30 +574,6 @@ function paint(b: Brush): void {
   }
   b.pen('twig').stroke([[16, -4], [16, 260]], () => 20, (t, s) => lit(mixed(BARK, WOOD, 0.55 + 0.3 * Math.sin(t * 46) * Math.sin(s * 5 + t * 9)), 1.12 - 0.42 * Math.abs(s + 0.3)));
   b.mottle();
-}
-
-const UP = v(0, 1, 0);
-const CROWD: readonly [number, number] = [0.42, 1.04];
-/** Each of the three drawings' own number. */
-const by = <T>(level: 0 | 1 | 2, a: T, b: T, c: T): T => [a, b, c][level]!;
-
-/** Cards that stand in one foot, each turned its own way and bowed toward `yaw`. */
-function stand(b: Sprout, r: Rng, cells: readonly string[], n: number, half: number, high: number, reach: number, steps: number, o: Make = {}, wide = 0.25): void {
-  const from = r() * Math.PI;
-  for (let k = 0; k < n; k++) {
-    const turn = from + (k * Math.PI) / n + (r() - 0.5) * 0.4;
-    b.card(plus(v(0, -0.05, 0), bearing(turn + 1.57), (r() - 0.5) * wide), (r() - 0.5) * 0.9, high * between(r, 0.84, 1.05), reach * between(r, 0.7, 1.2), half * between(r, 0.88, 1.1), cells[k % cells.length]!, steps, { light: CROWD, flutter: 0.1, ...o }, turn);
-  }
-}
-
-/** A low dome, of two strips that cross over it. */
-function dome(b: Sprout, r: Rng, cell: string, wide: number, high: number, o: Make = {}, two = true): void {
-  const turn = r() * 3;
-  for (const k of two ? [0, 1] : [0]) {
-    const yaw = turn + k * 1.57;
-    const line = [-1, -0.5, 0.05, 0.55, 1].map((t) => plus(v(0, high * (1 - 0.06 * k) * Math.sqrt(Math.max(0, 1 - t * t * 0.96)) - 0.1, 0), bearing(yaw), t * wide));
-    b.strip(line, (t) => wide * (0.72 + 0.28 * Math.sin(Math.PI * t)), bearing(yaw + Math.PI / 2), cell, { normal: unit(plus(UP, bearing(yaw), 0.12)), flex: 0, light: [0.94, 0.94], ...o });
-  }
 }
 
 /** Hill grass: it has lain over the one way since the rains of September. */
