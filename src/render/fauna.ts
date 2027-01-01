@@ -27,6 +27,7 @@ import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
+import { warmPlace } from './warmStones';
 import { birth, live, passing, startle, type Life } from './critterLife';
 import { companyOf, forebode, scare, type Company } from './herdLife';
 import { omenBy } from './forebodings';
@@ -128,7 +129,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       const { life, base, region } = unseated.splice(k, 1)[0];
       if (!seated.has(base)) {
         const others = (base.on && sitting.get(base.on)) ?? [];
-        const sits = seatOf(base, region, others);
+        const sits = life.def.habit === 'bask' ? warmPlace(base, region, others, worldUniforms.uLightDir.value as THREE.Vector3) : seatOf(base, region, others);
         seated.set(base, sits);
         if (sits && base.on) sitting.set(base.on, [...others, sits]);
       }

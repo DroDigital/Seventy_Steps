@@ -128,15 +128,16 @@ function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
   const rng = createRng(seed);
   const n = Math.min(rule.count[1], Math.round(rule.count[0] + (rule.count[1] - rule.count[0]) * rng() * Math.min(1, p.area / 90)));
   const [dry, wet] = rule.ground.depth!;
+  const steep = (x: number, z: number): boolean => rule.ground.slope < 1 && [[1, 0], [0, 1]].some(([a, b]) => Math.abs(lie(x + a!, z + b!) - lie(x - a!, z - b!)) > 2 * rule.ground.slope);
   const out: Nest[] = [];
   for (let i = 0; i < n * 8 && out.length < n; i++) {
     const a = rng() * Math.PI * 2;
-    const want = rng() < 0.3 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()); // (three in ten sit in it)
+    const want = rng() < 0.3 && wet > 0 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()) + Math.min(0, wet) * 0.15; // (three in ten sit in it)
     let r = 0.4;
     const over = (d: number): number => p.y - lie(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
     while (r < rule.spread - 0.5 && over(r) > want) r += 0.1;
     const at = { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r };
-    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.75) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
+    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < (rule.apart ?? 0.75)) || steep(at.x, at.z) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
     const aside = (rng() - 0.5) * (rng() < 0.25 ? 4.5 : 1.7);
     out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: a + Math.PI + aside });
   }

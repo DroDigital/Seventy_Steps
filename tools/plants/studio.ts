@@ -14,6 +14,9 @@ import { createSkyPass } from '../../src/render/atm/sky';
 import { startle, type Life } from '../../src/render/critterLife';
 import { createNearField } from '../../src/render/displaceField';
 import { createFauna } from '../../src/render/fauna';
+import { createParticles } from '../../src/render/particles';
+import { createSplashFx } from '../../src/render/splashFx';
+import { createWonders, type Wonders } from '../../src/render/wonders';
 import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
@@ -69,7 +72,10 @@ setRelief(true);
 const near = createNearField(scene, { threaded: false, rows: () => 360 });
 pipeline.nearField(near);
 const world = createWorldScene(undefined, scene);
-const fauna = createFauna(scene, g, () => {});
+const particles = createParticles(scene, (x, z) => strandAt(x, z)?.y ?? surface(x, z));
+const splash = createSplashFx(g, particles);
+const fauna = createFauna(scene, g, () => {}, splash.plop);
+let wonders: Wonders | undefined; // (made once somebody asks for what lives by them: the water of a marsh, a shoal, the lit fish)
 const man = buildFigure('player').root; // (he stands as he was built: for his height, and for what he hides)
 scene.add(man);
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
@@ -186,35 +192,49 @@ export interface LifeShot {
   from: number; away: number; round: number;
   /** The picture at which it takes fright, as of somebody coming (below 0: never). */
   fright: number;
+  /** Which of a company, from its middle out; metres over it the lens is (below 0: as far off as it is, so high), and how far over it that looks. */
+  who: number; over: number; look: number;
+  /** He comes up to it from the picture `fright` on, so many metres a second, and it does of itself what it does (0: he stands, and is not minded). */
+  comes: number;
+  /** The lens stays by the place it set out from (not with it as it goes), or is on the middle of them all. */
+  holds: boolean; middle: boolean;
 }
 
 /** A small life where it keeps, as the game would have it live: `s` says the light and how many pictures, `want` which and from where. */
 async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: string; mean: number }[]; info: unknown } | { error: string }> {
   const r = regionRect(REGIONS.find((q) => q.id === want.region)!);
   const spots: { x: number; z: number; seed: number }[] = [];
-  for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) {
-    for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) {
-      spots.push(...nestsOf(cx, cz).filter((n) => n.critter === want.critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === want.critter));
+  const coast: typeof spots = []; // (those on its strand, past its own border, have the numbers after them)
+  for (let cx = chunkOf(r.x0) - 2; cx < chunkOf(r.x1) + 2; cx++) {
+    for (let cz = chunkOf(r.z0) - 2; cz < chunkOf(r.z1) + 2; cz++) {
+      const own = cx >= chunkOf(r.x0) && cx < chunkOf(r.x1) && cz >= chunkOf(r.z0) && cz < chunkOf(r.z1);
+      (own ? spots : coast).push(...nestsOf(cx, cz).filter((n) => own && n.critter === want.critter), ...herdsIn(cx, cz).filter((h) => h.region === want.region && h.rule.critter === want.critter));
     }
   }
+  spots.push(...coast);
   const spot = spots[want.which];
   if (!spot) return { error: `${want.region} has ${spots.length} of ${want.critter}` };
   const a = (spot.seed % 628) / 100 + want.round * D;
   const shy = CRITTERS[want.critter] as { startle: number };
   const was = shy.startle;
-  shy.startle = 0; // (it is looked at, and does not go until it is told to)
+  if (!want.comes) shy.startle = 0; // (it is looked at, and does not go until it is told to)
+  walk = undefined;
   const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6))
     .sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
-  const run = (seconds: number): void => { for (let t = 0; t < seconds - 1e-6; t += 1 / 30) fauna.update(camera, (clock += 1 / 30), false); };
+  let seen!: Seen;
+  const run = (seconds: number): void => lived(s, seen, seconds);
   let told: unknown;
+  let kept: Life | undefined;
   try {
     const at = [spot.x + Math.sin(a) * want.from, spot.z + Math.cos(a) * want.from, a / D + 180] as const;
-    const got = await shoot({ ...s, at, gap: 0 }, (f) => {
+    const got = await shoot({ ...s, at, gap: 0 }, (f, v) => {
+      seen = v;
       if (!f) run(3);
       for (let k = 0; !f && k < 40 && !about().length; k++) run(0.5);
-      const [l] = about();
+      const l = (kept ??= about()[want.who]);
       if (!l) return void (told = 'none is about');
-      if (f === want.fright) {
+      if (f === want.fright && want.comes) walk = { to: { x: spot.x, z: spot.z }, pace: want.comes };
+      else if (f === want.fright) {
         shy.startle = 6;
         startle(l, { x: at[0], y: l.y, z: at[1] }, clock);
         shy.startle = 0;
@@ -222,16 +242,87 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       if (f) run(s.gap / 1000);
       told = { x: l.x - r.x0, z: l.z - r.z0, of: spots.length, mode: l.mode, company: about().length };
       if (!want.away) return;
-      camera.position.set(l.x + Math.sin(a + 0.35) * want.away, l.y + want.away * 0.16 + 0.15, l.z + Math.cos(a + 0.35) * want.away);
-      camera.position.y = Math.max(camera.position.y, surface(camera.position.x, camera.position.z) + 0.35);
-      camera.lookAt(l.x, l.y + 0.2, l.z);
+      const mid = want.middle ? { x: about().reduce((m, q) => m + q.nest.x, 0) / about().length, y: l.nest.y, z: about().reduce((m, q) => m + q.nest.z, 0) / about().length } : want.holds ? l.nest : l;
+      const over = want.over < 0 ? want.away * 0.16 + 0.15 : want.over;
+      camera.position.set(mid.x + Math.sin(a + 0.35) * want.away, mid.y + over, mid.z + Math.cos(a + 0.35) * want.away);
+      camera.position.y = Math.max(camera.position.y, (strandAt(camera.position.x, camera.position.z)?.y ?? surface(camera.position.x, camera.position.z)) + Math.min(0.35, over));
+      camera.lookAt(mid.x, mid.y + (want.over < 0 ? 0.2 : want.look), mid.z);
       camera.updateMatrixWorld();
-      fauna.update(camera, clock, false); // (they are laid out for the lens they are seen by)
+      run(1 / 30); // (they are laid out for the lens they are seen by)
     });
     return { ...got, info: { ...(got.info as object), life: told } };
   } finally {
+    walk = undefined;
     shy.startle = was;
   }
+}
+
+export interface WonderShot {
+  /** What `wonders.places()` names, and which of them, the nearest first. */
+  name: string; which: number;
+  /** The lens: metres from it, over it, and degrees about it from where the investigator stands; how far over its place it looks. */
+  away: number; over: number; bear: number; look: number;
+  /** Seconds that go by before the first picture; m/s he comes up to it at while they are taken. */
+  run: number; comes: number;
+}
+
+/** Where the investigator goes meanwhile, and how fast (m/s): up to somebody, to see what they do. */
+let walk: { to: { x: number; z: number }; pace: number } | undefined;
+
+/** Seconds of the world's lives and wonders with nothing drawn: `s` says what light he carries. */
+function lived(s: PlantShot, v: Seen, seconds: number): void {
+  wonders ??= createWonders(scene, g, { sampleAt: () => undefined, recipe: () => undefined } as never, splash);
+  worldUniforms.uLanternPos.value.set(v.foot.x + Math.cos(v.yaw) * LANTERN.side, v.foot.y + LANTERN.height, v.foot.z - Math.sin(v.yaw) * LANTERN.side);
+  worldUniforms.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity * s.lantern);
+  for (let t = 0; t < seconds - 1e-6; t += 1 / 30) {
+    clock += 1 / 30;
+    worldUniforms.uTime.value = clock;
+    if (walk) {
+      const [dx, dz] = [walk.to.x - v.foot.x, walk.to.z - v.foot.z];
+      const on = Math.min(1, walk.pace / 30 / Math.max(0.01, Math.hypot(dx, dz)));
+      const [x, z] = [v.foot.x + dx * on, v.foot.z + dz * on];
+      v.foot.set(x, strandAt(x, z)?.y ?? surface(x, z), z);
+      man.position.copy(v.foot);
+      man.updateMatrixWorld(true);
+      Object.assign(g.ecs.c.transform.get(g.player.id)!.pos, { x, y: v.foot.y, z });
+      worldUniforms.uLanternPos.value.set(x + Math.cos(v.yaw) * LANTERN.side, v.foot.y + LANTERN.height, z - Math.sin(v.yaw) * LANTERN.side);
+    }
+    fauna.update(camera, clock, false);
+    wonders.update(camera, clock, false);
+    particles.update(clock, camera);
+  }
+}
+
+/** A wonder where it is (render/wonders/), from an eye of its own: `s` says where the investigator stands, and the light. */
+async function wonder(s: PlantShot, want: WonderShot): Promise<{ shots: { png: string; mean: number }[]; info: unknown }> {
+  let told: unknown = 'it is not about';
+  walk = undefined;
+  let spot: { x: number; y: number; z: number } | undefined;
+  let way: number | undefined;
+  const got = await shoot({ ...s, gap: 0 }, (f, v) => {
+    if (!f) lived(s, v, want.run);
+    for (let k = 0; !f && k < 60 && !spot; k++) {
+      spot = wonders!.places()[want.name]?.[want.which];
+      if (spot) spot = { ...spot };
+      else {
+        wonders!.call(want.name);
+        lived(s, v, 0.5);
+      }
+    }
+    if (!f && want.name === 'shoal') wonders!.call(want.name), lived(s, v, 2.2);
+    if (spot && want.comes) walk = { to: spot, pace: want.comes };
+    if (f) lived(s, v, s.gap / 1000);
+    if (!spot) return;
+    const a = way ??= Math.atan2(v.foot.x - spot.x, v.foot.z - spot.z) + want.bear * D;
+    told = { at: spot, off: Math.hypot(v.foot.x - spot.x, v.foot.z - spot.z), all: wonders!.places()[want.name]?.length };
+    if (!want.away) return;
+    camera.position.set(spot.x + Math.sin(a) * want.away, spot.y + want.over, spot.z + Math.cos(a) * want.away);
+    camera.position.y = Math.max(camera.position.y, (strandAt(camera.position.x, camera.position.z)?.y ?? surface(camera.position.x, camera.position.z)) + 0.25);
+    camera.lookAt(spot.x, spot.y + want.look, spot.z);
+    camera.updateMatrixWorld();
+    lived(s, v, 1 / 30); // (laid out for the lens they are seen by)
+  });
+  return { ...got, info: { ...(got.info as object), wonder: told } };
 }
 
 /** The plants of a realm by themselves, on bare ground: each of `forms` in its three drawings and its variants, `tall` metres high. */
@@ -293,4 +384,4 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   return { ...p, told: told.join('\n') };
 }
 
-Object.assign(window, { plants: { shoot, life, row, world, fauna, camera, pipeline, worldUniforms, plantUniforms }, plantsReady: true });
+Object.assign(window, { plants: { shoot, life, wonder, row, world, fauna, camera, pipeline, worldUniforms, plantUniforms }, plantsReady: true });

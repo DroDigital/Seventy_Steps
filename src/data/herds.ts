@@ -57,6 +57,8 @@ export interface HerdRule {
   share: number;
   /** Metres about its middle they keep to. */
   spread: number;
+  /** Metres from one of them to the next, where they are larger than what a company's own ground says. */
+  apart?: number;
   /** How high the growth is where they feed: they have bitten it down (none: they stand in it as it is, and it hides them). */
   bitten?: number;
   ground: HerdGround;
@@ -84,8 +86,9 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   rlyeh: [
     { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
     { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [-0.01, 0.06], slope: 1 } }, // (left there by the sea as the city rose)
-    { critter: 'crab_pale', count: [2, 6], every: 40, share: 0.7, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
+    { critter: 'crab_pale', count: [2, 6], every: 52, share: 0.5, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],
+  mountains: [{ critter: 'seal', count: [2, 6], every: 64, share: 0.62, spread: 15, apart: 2.5, ground: { pool: true, depth: [-0.55, -0.1], slope: 0.4 } }], // by the black water in the ice
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
   providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-4, 5], wall: [1.5, 11], slope: 0.16 } }], // on the stones before the houses
   vermont: [{

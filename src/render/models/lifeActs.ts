@@ -97,6 +97,13 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
     play.frame = l.through * play.clip!.frames;
     return 0;
   }
+  if (l.def.habit === 'bask' && (l.mode === 'flee' || l.mode === 'move')) { // a lizard: over the stone in a flash, or up again by starts
+    a.rested = false;
+    const pace = Math.hypot(l.vx, l.vz);
+    if (l.mode === 'flee' ? l.t < 0 : pace < 0.05) return play.play('alert', 0.07), 1;
+    play.play('run', 0.05);
+    return strideRate(play, 'run', l.def.speed * (l.mode === 'flee' ? 1 : 0.34), scale);
+  }
   if (l.def.sidles && (l.mode === 'flee' || l.mode === 'move')) { // a crab: in starts, its legs going the way it goes, and stock still between
     a.rested = false;
     const pace = Math.hypot(l.vx, l.vz);

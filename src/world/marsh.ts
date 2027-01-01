@@ -57,6 +57,25 @@ function filling(h: Float32Array, n: number, from: number): { cells: number[]; b
   return { cells, brim: level };
 }
 
+/** The cells of a water, and those about them, where its bank comes up through it. */
+function about(wet: readonly number[], n: number): Set<number> {
+  const own = new Set<number>();
+  for (const k of wet) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) own.add(k + b * n + a);
+  return own;
+}
+
+/** The lowest the land is along the edge of all that is its own. */
+function bankOf(own: ReadonlySet<number>, n: number, x0: number, z0: number): number {
+  const S = MARSH.cell;
+  let low = Infinity;
+  for (const k of own) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    if (own.has(k + j * n + i)) continue;
+    const [x, z] = [x0 + (k % n) * S + (i * S) / 2, z0 + Math.floor(k / n) * S + (j * S) / 2];
+    for (let t = -2; t <= 2; t++) low = Math.min(low, surface(x + (j * t * S) / 4, z + (i * t * S) / 4));
+  }
+  return low;
+}
+
 function poolsOf(cx: number, cz: number): MarshPool[] {
   const content = chunkContent(cx, cz);
   const rule = content.region && MARSHES[content.region.id];
@@ -83,7 +102,14 @@ function poolsOf(cx: number, cz: number): MarshPool[] {
     let level = bottom + Math.min(rule.deep, (brim - bottom) * rule.filled);
     const wetAt = (y: number): number[] => cells.filter((k) => h[k]! < y);
     while (wetAt(level).length * S * S > rule.most) level -= 0.02;
-    const wet = wetAt(level);
+    let wet = wetAt(level);
+    let own = about(wet, n);
+    for (let t = 0; t < 12 && wet.length * S * S >= rule.least; t++) { // the land between the cells may lie lower than they do: the water is let down till its bank holds it all round
+      const bank = bankOf(own, n, x0, z0);
+      if (bank >= level) break;
+      level = bank - 0.005;
+      [wet, own] = [wetAt(level), about(wetAt(level), n)];
+    }
     if (wet.length * S * S < rule.least || level - bottom < 0.09) continue;
     const spoilt = wet.some((k) => {
       const { x, z } = at(k);
@@ -91,8 +117,6 @@ function poolsOf(cx: number, cz: number): MarshPool[] {
         || walls.some((p) => Math.hypot(p.x - x, p.z - z) < Math.hypot(p.w, p.d) * 0.5 + rule.wall) || places.some((f) => Math.hypot(f.x - x, f.z - z) < rule.place + ('r' in f ? (f.r as number) : 0));
     });
     if (spoilt) continue;
-    const own = new Set<number>(); // its cells, and those about them, where its bank comes up through it
-    for (const k of wet) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) own.add(k + b * n + a);
     const of = [...own].map(at);
     const bounds = { x0: Math.min(...of.map((p) => p.x)), z0: Math.min(...of.map((p) => p.z)), x1: Math.max(...of.map((p) => p.x)), z1: Math.max(...of.map((p) => p.z)) };
     out.push({ ...at(low), y: level, deep: level - bottom, area: wet.length * S * S, bounds, rule, within: (x, z) => own.has(Math.round((z - z0) / S) * n + Math.round((x - x0) / S)) });
