@@ -1101,10 +1101,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..21d844b97
+index 000000000..f48b5dc31
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,739 @@
+@@ -0,0 +1,740 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1681,7 +1681,8 @@ index 000000000..21d844b97
 +  }
 +  const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
 +  if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
-+  const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
++  const sudden = h.deep <= 0 && deep > 2 * borne; // it did not come to where he is, it is there: a limb that has struck and is a body again, one he was let into. He is eased out of it, and not with a jolt
++  const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
 +  const haste = 1 + SOLID.deeper * Math.min(1, deep);
 +  h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
 +  const go = h.pace + comes;
@@ -2004,7 +2005,7 @@ index 000000000..9081df8a4
 +  return k;
 +}
 diff --git a/src/systems/stance.ts b/src/systems/stance.ts
-index 83e0e49c5..a45e5e178 100644
+index 83e0e49c5..01893c0d0 100644
 --- a/src/systems/stance.ts
 +++ b/src/systems/stance.ts
 @@ -11,9 +11,11 @@
@@ -2021,7 +2022,7 @@ index 83e0e49c5..a45e5e178 100644
  
  /** The parts a body stands on (legs, feet, grounded forepaws, and the arched tendrils Mother Hydra stands on, 2026-12-20): what keeps another out from under a colossus. */
  const LEG = /^(shin|foot|paw|stalk)/;
-@@ -93,14 +95,58 @@ const away = (x: number, z: number): [number, number] => {
+@@ -93,14 +95,60 @@ const away = (x: number, z: number): [number, number] => {
    return d > 1e-6 ? [x / d, z / d] : [1, 0];
  };
  
@@ -2033,10 +2034,11 @@ index 83e0e49c5..a45e5e178 100644
 - * Where one standing at `from` turns to strike a body, and how far its skin is: a colossus with a model at the nearest of its parts
 - * to a blade swung at his waist (STANCE.blade), and how far that blade's line is from its skin (a lock or a blade's assist that turned him to its middle, standing among its
 - * legs, faced him at nothing); any other body at its place, its skin its radius off.
-+ * Where one standing at `from` turns to strike a body, and how far its skin is there. A horror with a model (2026-12-31: every part of it holds him off now, solid.ts): its middle, as
-+ * long as something of it lies before him on the way there that his blade comes to, from his knee to his waist; else the part that is nearest, a tail, a wing, an arm laid on the
-+ * ground, a leg of one he stands under (a lock or a blade's assist that turned him to a colossus's middle faced him at nothing), and the further round it is the nearer it has to be.
-+ * What he has turned to he keeps to till it is well out of reach, or he would look from one of its ropes to the next as they swing. Any other body: its place, its skin its radius off.
++ * Where one standing at `from` turns to strike a body, and how far its skin is there. A colossus with a model: the part of it that is nearest to his blade, from his knee to his waist
++ * (a lock or a blade's assist that turned him to its middle, standing among its legs, faced him at nothing). Any other horror with one (2026-12-31: every part of it holds him off now,
++ * solid.ts): its middle, as long as something of it lies before him on the way there that his blade comes to; else the nearest part too, a tail, a wing, an arm laid on the ground, and
++ * the further round it is the nearer it has to be. What he has turned to he keeps to till another is well nearer, or he would look from one of its ropes to the next as they swing. Any
++ * other body: its place, its skin its radius off.
   */
  export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
    const at = g.ecs.c.transform.get(e)?.pos;
@@ -2047,24 +2049,25 @@ index 83e0e49c5..a45e5e178 100644
 +  const [mx, mz] = [at.x - from.x, at.z - from.z];
 +  const far = Math.hypot(mx, mz);
 +  const gap = far - (b?.radius ?? 0);
-+  const p = b && (b.solid || hasStance(g, e)) ? partsNow(g, e) : null;
++  const stands = hasStance(g, e);
++  const p = b && (b.solid || stands) ? partsNow(g, e) : null;
 +  if (!b || !p) return { x: at.x, z: at.z, gap };
 +  const last = turned.get(b) ?? MIDDLE;
-+  const under = far < b.radius; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
++  const among = stands || far < b.radius; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
 +  let before = Infinity;
 +  const beside = { x: at.x, z: at.z, gap: Infinity };
 +  let [least, part] = [Infinity, MIDDLE];
 +  for (let i = 0; i < p.n; i++) {
 +    for (const y of AIMED) {
 +      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z);
-+      const off = under ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
-+      if (!under && off < SOLID.before && near < before) before = near;
++      const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
++      if (!among && off < SOLID.before && near < before) before = near;
 +      const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
 +      if (cost < least) [least, part, beside.x, beside.z, beside.gap] = [cost, i, AT.x, AT.z, near];
 +    }
 +  }
 +  const comes = (to: number, was: boolean): boolean => to < SOLID.reaches + (was ? SOLID.keepsTo : 0);
-+  if (under || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
++  if (among || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
 +    turned.set(b, part);
 +    return beside;
 +  }
