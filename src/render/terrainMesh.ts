@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { fbm } from '../core/noise';
+import { LAID_SCANS, SCAN_KINDS } from '../data/groundScans';
 import { REGION_LAYOUTS, type RoadTexture } from '../data/regionFeatures';
 import type { RegionDef } from '../data/regions';
 import { coastOf } from '../world/coast';
@@ -30,7 +31,7 @@ import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { LAND_CASTER } from './landCaster';
 import { localStone } from './localStone';
-import { groundFace, laidFace, strandFace } from './groundFaces';
+import { landFaceOf, laidFace, patchFaceOf, roadFaceOf, strandFace, type PatchKind } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -39,7 +40,7 @@ export const GAIN = 2; // textures average about half brightness; tints are doub
 const ROWS_PER_STEP = 8;
 
 const materials = new Map<string, THREE.ShaderMaterial>();
-const ORGANIC = new Set<TextureKind>(['rot', 'grass', 'mud', 'sand', 'snow', 'flesh', 'water', 'dirt', 'gravel', 'leaves', 'lava', 'fungus', 'sinew', 'mere', 'crag']);
+const ORGANIC = new Set<TextureKind>(['rot', 'grass', 'mud', 'sand', 'snow', 'flesh', 'water', 'dirt', 'gravel', 'leaves', 'lava', 'fungus', 'sinew', 'mere', 'crag', ...SCAN_KINDS.filter((k) => !LAID_SCANS.has(k))]);
 
 /**
  * One shared material per ground, road and patch texture: varied in world space, (organic ground)
@@ -48,9 +49,9 @@ const ORGANIC = new Set<TextureKind>(['rot', 'grass', 'mud', 'sand', 'snow', 'fl
  * style cross-fade with this one's, and a patch of a different ground fades out.
  */
 const NO_WEAR = [0, 0, 0, 0] as const;
-export interface Beside { texture: TextureKind; road: RoadTexture | TextureKind; patch?: TextureKind }
+export interface Beside { texture: TextureKind; road: RoadTexture | TextureKind; patch?: PatchKind }
 
-export function groundMaterial(texture: TextureKind, road: RoadTexture | TextureKind = 'cobble', patch?: TextureKind, beside?: Beside, realm: string | null = null): THREE.ShaderMaterial {
+export function groundMaterial(texture: TextureKind, road: RoadTexture | TextureKind = 'cobble', patch?: PatchKind, beside?: Beside, realm: string | null = null): THREE.ShaderMaterial {
   const roadBeside = beside && beside.road !== road ? beside.road : undefined; // a road meets another road's style at a border: the two cross-fade, as the ground does
   const fade = !!beside && beside.patch !== patch; // and a patch of another ground than the one beside fades out toward the border, so its edge is not cut there
   const wear = realm === null ? NO_WEAR : (MATERIAL.roads[realm] ?? MATERIAL.road); // 2026-12-12: the realm's roads worn as it wears them (shaders/material.ts); none on an arena's floor, which lies in the road's slot
@@ -63,9 +64,9 @@ export function groundMaterial(texture: TextureKind, road: RoadTexture | Texture
 /** Grounds laid over one another with no road among them (2026-12-22): a coast's, a cliff's, and those of four realms about a corner. */
 export interface Laid {
   texture: TextureKind;
-  patch?: TextureKind;
+  patch?: PatchKind;
   over: TextureKind; // laid over it by aSplat: its beach, or the ground of the realm across a line of z
-  beside?: { texture: TextureKind; over: TextureKind; patch?: TextureKind }; // the same two of the realm across a line of x, by aEdge
+  beside?: { texture: TextureKind; over: TextureKind; patch?: PatchKind }; // the same two of the realm across a line of x, by aEdge
   patches: number; // how its patches give way to what is laid over it: -1 as to a beach; 0 or 1 as toward a border whose other side has the same patches, or others
   vary?: number;
 }
@@ -90,7 +91,7 @@ export function landFace(): THREE.BufferGeometry {
   return geo.setIndex([0, 1, 2]);
 }
 
-const roadOf = (r: RegionDef): TextureKind => laidFace((REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
+const roadOf = (r: RegionDef): TextureKind => roadFaceOf(r.id, (REGION_LAYOUTS[r.id] ?? REGION_LAYOUTS.hub).road);
 const NEITHER = [0, 0] as const;
 interface Marked { k: number; tint: Rgb } // the ground of an arena, over the land's
 const bilinear = (c: readonly Rgb[], e: number, s: number): Rgb => mixRgb(mixRgb(c[0]!, c[1]!, e), mixRgb(c[2]!, c[3]!, e), s);
@@ -263,8 +264,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
     done(mesh);
   };
   // 2026-12-23: each drawn with the ground painted for it (render/groundFaces.ts)
-  const face = (r: RegionDef): TextureKind => groundFace(r.id, r.biome.texture);
-  const patchOf = (r: RegionDef): TextureKind | undefined => r.biome.patch && groundFace(r.id, r.biome.patch);
+  const [face, patchOf] = [landFaceOf, patchFaceOf];
   const [texture, patch] = [face(region), patchOf(region)];
   if (past) {
     const sandOf = (r: RegionDef): TextureKind => strandFace(r.id, coastOf(r.id).beach);
@@ -281,7 +281,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
         x0, z0, cells: cliffs, rock, normal: corner, beds: coastOf(region.id).beds,
         ground: (x, z, sand) => ground(x, z, sand, beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER, null),
         stone: (x, z) => (beside.x || beside.z ? bilinear(stone, ...sharesAt(beside, x, z)) : stone[0]!),
-        material: () => laidMaterial({ texture: 'rock', over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
+        material: () => laidMaterial({ texture: 'scarp', over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
       }, done);
     }
     return;

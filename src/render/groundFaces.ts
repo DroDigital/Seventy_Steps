@@ -3,28 +3,52 @@
  * A realm's ground in data/regions.ts says what is underfoot: what it sounds like, what it prints, what grows. Where that name is a floor's or a
  * wall's (slab, stone), a body's (flesh) or the sea's (water), the land wears a ground painted for it (render/textureGroundFar.ts); the towns'
  * cobbles wear the finer setts. The rooms, the houses and the creatures keep the old ones. Render only.
+ * 2026-12-31 (docs/GROUNDS.md): every realm has grounds of its own, photographed (data/groundScans.ts), three to a realm: the land's, and two that lie
+ * over it, the second of them on its slopes.
  */
 
+import type { ScanKind } from '../data/groundScans';
+import type { RegionDef } from '../data/regions';
 import type { TextureKind } from './textures';
+
+/** What lies over the land in patches: one ground, or two (`first+second`: shaders/patches.ts). */
+export type PatchKind = TextureKind | `${ScanKind}+${ScanKind}`;
+/** The grounds a patch is of. */
+export const pairOf = (kind: PatchKind | undefined): readonly [first?: TextureKind, second?: TextureKind] => (kind ? (kind.split('+') as [TextureKind, TextureKind?]) : []);
 
 /** What every realm's roads and arenas' floors are drawn with. */
 const LAID: Readonly<Partial<Record<TextureKind, TextureKind>>> = { cobble: 'setts', slab: 'flag', rock: 'crag' };
 
-const REALM: Readonly<Record<string, Readonly<Partial<Record<TextureKind, TextureKind>>>>> = {
-  kn_yan: { slab: 'flag' }, // the paved plains under the blue light, older than the people on them
-  rlyeh: { stone: 'cyclops' },
-  yuggoth: { flesh: 'fungus' }, // its fungous gardens
-  beyond: { water: 'mere' },
-  black_wood: { flesh: 'sinew' },
-  pale_lattice: { slab: 'lattice' },
-  piping_dark: { slab: 'flag' },
-  spheres: { water: 'mere' },
-  court_centre: { slab: 'lava' },
+interface Land { ground: TextureKind; patch?: PatchKind; road?: TextureKind; strand?: TextureKind }
+const LANDS: Readonly<Record<string, Land>> = {
+  hub: { ground: 'sod', patch: 'drift+tread', road: 'cobbles', strand: 'pebbles' },
+  arkham: { ground: 'wither', patch: 'ash+char', road: 'cobbles', strand: 'silt' },
+  dunwich: { ground: 'rank', patch: 'stony+ledge', road: 'ruts', strand: 'pebbles' },
+  innsmouth: { ground: 'ooze', patch: 'weed+shells', road: 'cobbles', strand: 'shells' },
+  providence: { ground: 'lawn', patch: 'litter+moss', road: 'cobbles', strand: 'pebbles' },
+  vermont: { ground: 'mould', patch: 'moss+tor', road: 'ruts', strand: 'pebbles' },
+  mountains: { ground: 'snow', strand: 'pebbles' },
+  pnakotus: { ground: 'dune', patch: 'claypan+gibber', road: 'blocks', strand: 'sands' },
+  kn_yan: { ground: 'pave', patch: 'veld+scree', road: 'blocks', strand: 'pebbles' }, // the paved plains under the blue light, older than the people on them
+  dreamlands: { ground: 'meadow', patch: 'petals+loam', road: 'cobbles', strand: 'sands' },
+  rlyeh: { ground: 'titan', patch: 'slime+barnacle', road: 'blocks', strand: 'silt' },
+  yuggoth: { ground: 'spawn', patch: 'caps+jet', road: 'blocks', strand: 'jet' }, // its fungous gardens
+  beyond: { ground: 'nacre', patch: 'shoal', strand: 'nacre' },
+  black_wood: { ground: 'pall', patch: 'sinew', road: 'ruts', strand: 'silt' },
+  pale_lattice: { ground: 'cells', road: 'cells', strand: 'cells' },
+  piping_dark: { ground: 'clinker', patch: 'flag', strand: 'clinker' },
+  spheres: { ground: 'nacre', patch: 'shoal', strand: 'nacre' },
+  court_centre: { ground: 'slag', strand: 'slag' },
 };
 
-/** What `kind` of `region`'s own ground (its texture or its patch) is drawn with. */
-export const groundFace = (region: string | null | undefined, kind: TextureKind): TextureKind => REALM[region ?? '']?.[kind] ?? kind;
+type Realm = Pick<RegionDef, 'id' | 'biome'>;
+/** What a realm's open land is drawn with. */
+export const landFaceOf = (r: Realm): TextureKind => LANDS[r.id]?.ground ?? r.biome.texture;
+/** What lies over it in patches. */
+export const patchFaceOf = (r: Realm): PatchKind | undefined => LANDS[r.id]?.patch ?? r.biome.patch;
 /** What a road or an arena's floor of `kind` is drawn with. */
 export const laidFace = (kind: TextureKind): TextureKind => LAID[kind] ?? kind;
+/** What a realm's roads are, laid with `kind`. */
+export const roadFaceOf = (region: string, kind: TextureKind): TextureKind => LANDS[region]?.road ?? laidFace(kind);
 /** What a strand of `kind` is drawn with (data/coasts.ts): a shore of slab is bare rock the sea has worn, and nothing anyone laid. */
-export const strandFace = (region: string, kind: TextureKind): TextureKind => (kind === 'slab' ? (REALM[region]?.slab === 'lattice' ? 'lattice' : 'crag') : kind);
+export const strandFace = (region: string, kind: TextureKind): TextureKind => LANDS[region]?.strand ?? (kind === 'slab' ? 'crag' : kind);

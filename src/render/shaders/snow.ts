@@ -143,12 +143,14 @@ float snowBlown(vec2 p, float blow) {
 /** In the lighting (shaders/world.ts), once the layers of the ground are met: `snow`, how much of what a pixel shows is snow. */
 export const SNOW_APPLY_GLSL = /* glsl */ `
 #ifdef SNOW
-  float snowSpark = 0.0;
+  float snowSpark = 0.0, snowIce = 0.0;
   float span = max(length(dpx), length(dpy));
   if (snow > 0.003) {
     vec4 wide = snowOut(vWorld.xz) < min(uSnowBox.w, ${f(L.far[1])}) ? snowTap(vWorld.xz, 1.0) : vec4(0.0);
     vec3 key = wide.a > 0.0 ? reliefKeyLight(n, lanternVis, 1.0 - (1.0 - moonVis) * uShadow.x, 0.92) : vec3(0.0, 1.0, 0.0);
     Snow s = snowAt(vWorld.xz, span, wide, normalize(key + vec3(0.0, 1e-5, 0.0)), snowFirm);
+    snowIce = smoothstep(${f(L.glaze.from)}, ${f(L.glaze.to)}, 0.55 * vnoise(vWorld.xz * 0.04 + 8.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 21.0) + 0.15 * vnoise(vWorld.xz * 0.9 + 3.0)) * (1.0 - s.firm) * (1.0 - smoothstep(0.0, 0.02, s.deep)) * snow;
+    s.rise *= 1.0 - ${f(1 - L.glaze.drifts)} * snowIce;
     vec3 slope = vec3(s.rise.x, 0.0, s.rise.y);
     slope -= n * dot(slope, n);
     grad = mix(grad, slope, snow);
@@ -159,7 +161,7 @@ export const SNOW_APPLY_GLSL = /* glsl */ `
     float hole = clamp(s.deep / ${f(F.down)}, 0.0, 1.0);
     cav = mix(cav, clamp(1.0 + 0.16 * s.stands, 0.8, 1.2) * (1.0 - ${f(L.hollow)} * sqrt(hole)), snow);
     float shade = clamp(max((1.0 - s.lit) * 0.9, 0.75 * sqrt(hole)) - 0.35 * min(s.stands, 0.0), 0.0, 1.0);
-    vec3 look = mix(mix(vec3(1.0), ${v3(L.packed)}, s.firm * (1.0 - 0.7 * s.loose)), ${v3(L.trail.tint)}, snowFirm) * mix(vec3(1.0), ${v3(L.blue)}, shade) * (1.0 + 0.05 * clamp(s.stands, -1.0, 1.0));
+    vec3 look = mix(mix(vec3(1.0), ${v3(L.packed)}, s.firm * (1.0 - 0.7 * s.loose)), ${v3(L.trail.tint)}, snowFirm) * mix(vec3(1.0), ${v3(L.blue)}, shade) * (1.0 + 0.09 * clamp(s.stands, -1.0, 1.0)) * mix(vec3(1.0), ${v3(L.glaze.tint)}, snowIce);
     float blown = snowBlown(vWorld.xz, clamp((uWind - 1.0) * 0.5, 0.0, 1.0)) * (1.0 - hole);
     tex = mix(tex, mix(tex * look, vec3(${f(0.6)}, ${f(0.65)}, ${f(0.73)}), blown), snow);
     snowSpark = snow * (1.0 - smoothstep(${f(L.glint.fades[0])}, ${f(L.glint.fades[1])}, distance(cameraPosition, vWorld))) * (1.0 - 0.8 * s.firm) * (1.0 - blown);
@@ -170,6 +172,11 @@ export const SNOW_APPLY_GLSL = /* glsl */ `
 /** And with the highlights: the glitter of it, by the moon and by the lantern. */
 export const SNOW_GLINT_GLSL = /* glsl */ `
 #ifdef SNOW
+  if (snow > 0.003) { // (as film takes it: past a light the white grows slower, so the brightest of it is still a surface)
+    float white = max(max(col.r, col.g), max(col.b, 1e-4));
+    float held = white > ${f(L.white.from)} ? ${f(L.white.from)} + ${f(L.white.room)} * (1.0 - exp((${f(L.white.from)} - white) / ${f(L.white.room)})) : white;
+    col = mix(col, mix(col * held / white, vec3(held), 0.75 * (1.0 - held / white)), snow); // (and paler, not yellower)
+  }
   if (snowSpark > 0.01) {
     vec3 spark = uLightColor * moonVis * snowGlint(vWorld.xz, span, uLightDir, toEye) * 2.0;
     if (falloff > 0.0) spark += uLanternColor * falloff * lanternVis * snowGlint(vWorld.xz, span, toLamp / max(ld, 0.001), toEye);

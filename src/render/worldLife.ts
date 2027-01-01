@@ -60,6 +60,7 @@ import { createWading } from './wading';
 import { worldUniforms } from './worldMaterial';
 import { createTentacles } from './tentacles';
 import { createWayFx } from './wayFx';
+import { createWonders, type Wonders } from './wonders';
 import { createVigilMarks } from './vigilMarks';
 import { createWayViews } from './wayViews';
 import { createTrapViews } from './trapViews';
@@ -77,6 +78,8 @@ export interface WorldLife {
   readonly foeLoot: FoeLootViews;
   /** The sky's flash and its thunder (a horror's death may call it down: render/bossDeathFx.ts). */
   readonly lightning: Lightning;
+  /** The realms' living wonders (render/wonders/). */
+  readonly wonders: Wonders;
 }
 
 export interface LifeParts {
@@ -139,8 +142,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
+  const wonders = createWonders(scene, g, audio); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
   return {
     fauna,
+    wonders,
     foeLoot,
     lightning,
     update(camera, time, enclosed, alpha, gloom) {
@@ -151,6 +156,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
       sky.update(camera, time, !seen);
+      wonders.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
       beacons.update(camera, time, !seen);
       poiFx.update(camera, time, !seen);

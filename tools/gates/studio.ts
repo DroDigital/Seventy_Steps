@@ -8,7 +8,7 @@ import { RENDER } from '../../src/data/tuning';
 import { GATE_FRAME, gateModel } from '../../src/data/gateFrames';
 import { buildFigure } from '../../src/render/figures';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
-import { groundFace } from '../../src/render/groundFaces';
+import { landFaceOf } from '../../src/render/groundFaces';
 import { fovOf, placeCamera } from '../../src/render/followCamera';
 import { lightNight, placeLantern } from '../../src/render/lantern';
 import { createLooseFires } from '../../src/render/looseFires';
@@ -77,7 +77,7 @@ function stand(id: string): (typeof gates)[number] {
   const uv = geo.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 160 / 4, uv.getY(i) * 160 / 4);
   geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0).map((_, k) => realm.biome.tint[k % 3]!), 3));
-  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: groundFace(region, realm.biome.texture), vertexColors: true, vary: 0.95 }));
+  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: landFaceOf(realm), vertexColors: true, vary: 0.95 }));
   ground.position.set(t.x, t.y, t.z);
   stood = [fig.root, ground];
   scene.add(...stood);

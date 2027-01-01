@@ -7,7 +7,9 @@
 
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
+import { isScan, SCAN_SIZE, SCANS, type ScanKind } from '../data/groundScans';
 import { GROUND_SIZE } from './groundPaint';
+import { scanPixels } from './groundScans';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { bark } from './textureBark';
 import { dirt, grass, gravel, leaves, mud, rot, sand, snow } from './textureGround';
@@ -29,7 +31,10 @@ export const TEXTURE_KINDS = [
   'flag', 'cyclops', 'lattice', 'lava', 'fungus', 'sinew', 'mere', 'crag', 'setts', // (2026-12-23: the far realms' open land and the towns' roads, textureGroundFar.ts)
   'joinery', // (2026-12-31: what a house's door is made of, textureBuilt.ts)
 ] as const;
-export type TextureKind = (typeof TEXTURE_KINDS)[number];
+/** What is painted here, in code. */
+export type PaintedKind = (typeof TEXTURE_KINDS)[number];
+/** And (2026-12-31) the open land's photographed grounds, which are read from files (data/groundScans.ts). */
+export type TextureKind = PaintedKind | ScanKind;
 /** A texture's colour at (u, v), 0..1 over its tile. */
 export type TexelFn = (u: number, v: number, seed: number) => Rgb;
 
@@ -80,7 +85,7 @@ export const paintedForm = (kind: TextureKind): ((u: number, v: number, seed: nu
 const TEXELS = {
   ...(Object.fromEntries(Object.entries(PAINTED).map(([kind, f]) => [kind, f.texel])) as Record<keyof typeof PAINTED, TexelFn>),
   rot, hide, water, cloth, grass, mud, sand, snow, dirt, gravel, leaves, libraryCrest, libraryRunner, bark,
-} satisfies Record<TextureKind, TexelFn>;
+} satisfies Record<PaintedKind, TexelFn>;
 
 /**
  * How far along its own pattern a kind may be shifted, in shares of its tile across and up, for its joints to fall on its joints: a world material
@@ -109,11 +114,20 @@ const profileOf = (kind: TextureKind): SurfaceDetailProfile => DETAIL_PROFILE[ki
 /** The few still at the old size, 128 texels over four metres; the rest have twice as many (2026-12-23: render/groundPaint.ts). */
 const COARSE: ReadonlySet<TextureKind> = new Set<TextureKind>(['hide', 'water', 'cloth', 'libraryCrest', 'libraryRunner', 'bark']);
 /** The texels a side a kind's texture has. */
-export const texelsOf = (kind: TextureKind): number => (COARSE.has(kind) ? TEXTURE_SIZE : GROUND_SIZE);
+export const texelsOf = (kind: TextureKind): number => (isScan(kind) ? SCAN_SIZE : COARSE.has(kind) ? TEXTURE_SIZE : GROUND_SIZE);
 const FINE_DETAIL = 0.4; // the share of the baked detail a painted kind takes: it has its own grain
+
+/** A picture drawn out to `size` texels a side, each of its own made several. */
+function enlarged(pixels: Uint8Array, size: number): Uint8Array {
+  const [from, to] = [new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.length / 4), new Uint32Array(size * size)];
+  const [n, k] = [Math.sqrt(from.length), size / Math.sqrt(from.length)];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) to[y * size + x] = from[Math.floor(y / k) * n + Math.floor(x / k)]!;
+  return new Uint8Array(to.buffer);
+}
 
 /** RGBA8 pixels, `texelsOf(kind)` a side, row-major. Detail is baked before mipmaps are made. */
 export function generateTexture(kind: TextureKind, seed: number, detail = true): Uint8Array {
+  if (isScan(kind)) return scanPixels(kind) ?? enlarged(generateTexture(SCANS[kind].like, seed, detail), SCAN_SIZE);
   const s = texelsOf(kind);
   const out = new Uint8Array(s * s * 4);
   const texel = TEXELS[kind];

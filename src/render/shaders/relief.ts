@@ -27,7 +27,7 @@ const D = SURFACE_RELIEF.deep;
 export const RELIEF_SHARED_GLSL = /* glsl */ `
 uniform highp sampler2DArray uReliefMaps;
 uniform vec4 uReliefOn; // on (1), the debug view, the near fade (metres)
-uniform vec4 uReliefSlot[5]; // each map slot's layer (-1: none), the slope a byte of 1 means there, its form's depth (metres), the share of the wettest level its hollows hold
+uniform vec4 uReliefSlot[6]; // each map slot's (and last that of the second of its two patches) layer (-1: none), the slope a byte of 1 means there, its form's depth (metres), the share of the wettest level its hollows hold
 float reliefK = 0.0; // how much of the slopes and the cavity shows at this pixel: 0 takes no tap at all (the near field's vertices: 1, shaders/displace.ts)
 // 2026-12-21, the review: where two layers meet at b's share \`w\`, the share of b by how far b's form stands over a's (\`d\`, shares of the
 // form) at the point the eye sees: the higher shows, over a band \`blend\` deep, and w alone settles it at either end; eased in by the

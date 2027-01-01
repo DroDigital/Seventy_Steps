@@ -19,6 +19,7 @@
  *  - What sways (a tree's bark) is carried by the wind as its flat face is: that goes at its own corners alone, and straight between them.
  *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
  */
+import { PATCHES_GLSL } from './patches';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LEAN_MOST } from '../displaceMesh';
 import { TEXTURE_SIZE } from '../textures';
@@ -41,8 +42,9 @@ export const TILE_OFFSETS: readonly (readonly [number, number])[] = Array.from({
 export const TILE_GLSL = /* glsl */ `
 const vec2 TILE_OFF[10] = vec2[10](${TILE_OFFSETS.map(([u, v]) => `vec2(${u.toFixed(4)}, ${v.toFixed(4)})`).join(', ')});
 vec2 tileOff(float i) { return TILE_OFF[int(clamp(i, 0.0, 9.0))]; }
+float bombed; // 1: what is sampled now is organic (uBomb, or a laid ground's own; shaders/world.ts sampleMap); 2 (2026-12-31): and combed one way, as wind or a tide leaves sand: its copies are turned right about, never across
 mat2 tileTurn(float i) {
-  float r = mod(i, 4.0);
+  float r = bombed > 1.5 ? 2.0 * mod(i, 2.0) : mod(i, 4.0);
   return r < 1.0 ? mat2(1.0, 0.0, 0.0, 1.0) : r < 2.0 ? mat2(0.0, 1.0, -1.0, 0.0) : r < 3.0 ? mat2(-1.0, 0.0, 0.0, -1.0) : mat2(0.0, -1.0, 1.0, 0.0);
 }
 `;
@@ -200,14 +202,12 @@ uniform float uHasMap3;
 uniform float uHasMap4;
 uniform float uHasMap5;
 uniform float uPatchFade;
-uniform vec2 uPatch;
 uniform float uBomb;
 #ifdef LAID_GROUND
 uniform sampler2D uMap2;
 uniform sampler2D uMap5;
 uniform vec2 uLaid;
 #endif
-float bombed; // (shaders/world.ts sampleMap)
 uniform vec2 uPatternOffset;
 attribute uvec2 nearCell; // the patch's block in the table; each side's count (four bits each, by the ladder), then whether its grid is turned a quarter
 const int NEAR_LADDER[${LADDER.length}] = int[${LADDER.length}](${LADDER.join(', ')});
@@ -218,6 +218,7 @@ ${PUDDLE_LEVEL_GLSL}
 ${RELIEF_SHARED_GLSL}
 ${SNOW_SHARED_GLSL}
 ${TILE_GLSL}
+${PATCHES_GLSL}
 vec3 nearPosition, nearNormal, nearFlat;
 vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
@@ -304,6 +305,7 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
     float i = floor(idx);
     vec2 ua = tileTurn(i) * uv + tileOff(i), ub = tileTurn(i + 1.0) * uv + tileOff(i + 1.0);
     float ha = nearForm(slot.x, ua, lod), hb = nearForm(slot.x, ub, lod);
+    if (tileRow > -0.5) ua = inRow(ua), ub = inRow(ub);
     vec3 ca = textureLod(map, ua, lod).rgb, cb = textureLod(map, ub, lod).rgb;
     h = mix(ha, hb, heightShare(smoothstep(0.2, 0.8, idx - i - 0.1 * dot(ca - cb, vec3(1.0))), ha, hb));
   }
@@ -383,14 +385,16 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
   }
 #endif
   if (uHasMap3 > 0.5) {
-    float pn = 0.5 * vnoise(p.xz * 0.045 + 17.0) + 0.3 * vnoise(p.xz * 0.13 + 3.0) + 0.2 * vnoise(p.xz * 0.5);
-    float pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
+    float pm = patchShare(p, up, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
-      vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), uReliefSlot[2], max(lod - 0.152, 0.0), p);
-      float lay = heightShareAbout(pm, relH, relMean, b.x, reliefMean(uReliefSlot[2]));
+      vec4 slot = tileRow > 0.5 ? uReliefSlot[5] : uReliefSlot[2];
+      if (tileRow > -0.5) bombed = patchCombed();
+      vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), slot, max(lod - 0.152, 0.0), p);
+      float lay = heightShareAbout(pm, relH, relMean, b.x, reliefMean(slot));
       sink = mix(sink, b.y, lay);
-      ground = mix(ground, uReliefSlot[2].zw, lay);
+      ground = mix(ground, slot.zw, lay);
     }
+    tileRow = -1.0;
   }
   if (max(max(uWet, uSoak), max(uDamp, rut)) > 0.01) sink = min(sink, ground.x * (1.0 - clamp(puddleLevel(p.xz, up, ground.y, rut), 0.0, 1.0)));
   return sink;

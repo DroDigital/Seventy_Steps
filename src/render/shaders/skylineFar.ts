@@ -34,7 +34,7 @@ export function farAirShare(dist: number, h: number, haze: number, fogFar: numbe
 }
 
 export const FAR_UNIFORMS = /* glsl */ `
-uniform vec3 uZenith; uniform vec3 uMoonColor; uniform vec3 uMoonDir; uniform float uHaze; uniform vec3 uFogColor; // the sky's own (sky.ts)
+uniform vec3 uZenith; uniform vec4 uSkyMid; uniform vec4 uSide; uniform vec2 uSideShape; uniform vec3 uMoonColor; uniform vec3 uMoonDir; uniform float uHaze; uniform vec3 uFogColor; // the sky's own (sky.ts)
 uniform vec4 uHour; uniform vec3 uHourGlow; uniform vec3 uHourDawn; uniform float uFlash; uniform float uOver;
 uniform vec3 uLightColor; uniform float uMoonRound; uniform vec3 uAmbient; // the moon's light on the land, and the night's ambient (worldMaterial.ts)
 uniform vec3 uMoonRef; // the moon's light this hour in this realm, before the weather and the dark take any (realmLook.ts)

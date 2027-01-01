@@ -7,6 +7,8 @@ import type { GateFrame } from '../data/gateFrames';
 import type { ShotForm } from '../data/shotForms';
 import { farNumbers, type FarNumbers } from './farShapes';
 import { everyOpening, type OutlineField } from './portalOutline';
+import type { ScanKind } from '../data/groundScans';
+import { dropScan, readScan } from './groundScans';
 import { packHeight } from './relief';
 import { reliefSet } from './reliefMaps';
 import { numbersIn, sculptedOf, type Sculpted } from './sculpted';
@@ -17,6 +19,7 @@ import { wavesTile } from './waterWaves';
 
 export type Task =
   | { leaves: true } | { waves: true } | { surface: TextureKind; seeds: readonly number[] }
+  | { scan: ScanKind; base: string } // (2026-12-31: a photographed ground, read from its file: render/groundScans.ts)
   | { body: ShotForm }
   | { far: true } | { openings: true };
 
@@ -34,7 +37,7 @@ export type Made =
 
 const port = self as unknown as { onmessage: ((e: MessageEvent<readonly Task[]>) => void) | null; postMessage(m: Made, transfer?: Transferable[]): void };
 
-function make(task: Task): Made {
+function make(task: Exclude<Task, { scan: ScanKind }>): Made {
   if ('leaves' in task) return { leaves: generateFoliage() };
   if ('waves' in task) return { waves: wavesTile() };
   if ('surface' in task) {
@@ -61,9 +64,17 @@ function numbersOf(made: NonNullable<Made>): Transferable[] {
   return [...new Set(arrays.map((a) => a.buffer as ArrayBuffer))];
 }
 
-port.onmessage = ({ data }) => {
+/** A photographed ground with its form; if its file cannot be read, the painted one that stands in for it. */
+async function read({ scan, base }: Extract<Task, { scan: ScanKind }>): Promise<Made> {
+  await readScan(scan, base).catch((e: unknown) => console.warn('a ground could not be read', e));
+  const made = make({ surface: scan, seeds: [1] });
+  dropScan(scan);
+  return made;
+}
+
+port.onmessage = async ({ data }) => {
   for (const task of data) {
-    const made = make(task)!;
+    const made = ('scan' in task ? await read(task) : make(task))!;
     port.postMessage(made, numbersOf(made));
   }
   port.postMessage(null);

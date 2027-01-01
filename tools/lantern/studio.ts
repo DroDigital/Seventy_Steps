@@ -11,7 +11,7 @@ import { loadFigureModels } from '../../src/render/figureModels';
 import { buildFigure } from '../../src/render/figures';
 import { loadFireBook } from '../../src/render/fireBook';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
-import { groundFace } from '../../src/render/groundFaces';
+import { landFaceOf } from '../../src/render/groundFaces';
 import { lightNight, throwLight } from '../../src/render/lantern';
 import { loadLanternModel } from '../../src/render/lanternModel';
 import { newSwing, swingLantern } from '../../src/render/lanternSwing';
@@ -94,7 +94,7 @@ function stage(region: string): { x: number; y: number; z: number } {
   const uv = geo.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 60 / 4, uv.getY(i) * 60 / 4);
   geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).map((_, k) => realm.biome.tint[k % 3]!), 3));
-  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: groundFace(realm.id, realm.biome.texture), vertexColors: true, vary: 0.95 }));
+  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: landFaceOf(realm), vertexColors: true, vary: 0.95 }));
   ground.position.set(at.x, at.y, at.z);
   const wallGeo = new THREE.BoxGeometry(9, 3, 0.4, 18, 6, 1);
   wallGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(wallGeo.getAttribute('position').count * 3).fill(0.62), 3));

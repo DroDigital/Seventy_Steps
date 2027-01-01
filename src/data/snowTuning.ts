@@ -40,8 +40,8 @@ export const SNOW = {
    * lie under one, within three degrees: data/fogs.ts); and how long a pixel's reach over the ground is (metres) as each is eased out, so that nothing crawls.
    */
   drift: {
-    tile: 512, metres: 13.1, of: { swell: 0.03, carved: 0.045, ripple: 0.0045, ripples: 41, wander: 0.9, stands: 0.03 }, slope: 0.5,
-    fine: 3.7, share: 0.3, wind: [0.965, 0.262], fades: [0.16, 0.7], finer: [0.05, 0.2],
+    tile: 512, metres: 13.1, of: { swell: 0.05, carved: 0.085, ripple: 0.0055, ripples: 41, wander: 0.9, stands: 0.045 }, slope: 0.85, // (2026-12-31: the ridges twice as high: a field of them was one flat white)
+    fine: 3.7, share: 0.3, wind: [0.965, 0.262], fades: [0.3, 1.3], finer: [0.05, 0.2],
   },
   /** How it is drawn (render/shaders/snow.ts). */
   look: {
@@ -56,6 +56,9 @@ export const SNOW = {
     trail: { tint: [0.74, 0.82, 0.93], step: 0.44, deep: 0.045, dark: 0.8, fades: [0.05, 0.17] }, // a road through it: what many feet have made of it: its colour, how far apart their old prints lie, how deep, how blue, and where they are too small to see
     glint: { cell: 0.007, share: 0.012, power: 90, strength: 1.1, fades: [4, 11] }, // the facets that catch a light: how large, how many, how sharp, how bright, and where they are lost to the eye
     blown: { long: 7, wide: 0.55, speed: 5.5, share: 0.34 }, // powder racing over it with the wind: the streaks' length and breadth, metres a second, how plainly at a gale's height
+    // 2026-12-31: where the wind has scoured it to a crust, glazed and blue: from what of a slow noise to what, its colour, how much of the drifts is left on it, its polish
+    glaze: { from: 0.55, to: 0.72, tint: [0.66, 0.82, 0.97], drifts: 0.45, polish: 0.42 },
+    white: { from: 0.72, room: 0.27 }, // and the light past which it no longer grows whiter by as much, and what is left over that: the brightest reach of it keeps its ridges
     spare: 0.35, // the share of the land's own unevenness of tone snow keeps
   },
 } as const;

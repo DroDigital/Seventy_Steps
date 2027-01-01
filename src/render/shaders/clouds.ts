@@ -33,24 +33,6 @@ float airDistance(float dy, float altitude) {
   return sqrt(b * b + altitude * (2.0 * planet + altitude)) - b;
 }
 
-// Light scattered into the sky below the cloud deck. Leave the far silhouettes'
-// horizon colour intact where the two meet.
-vec3 airAlong(vec3 d, vec3 sky, float toCloud, float phase) {
-  if (d.y <= 0.0 || uHaze <= 0.0) return sky;
-  float ds = toCloud / 6.0;
-  float through = 1.0;
-  vec3 scatter = vec3(0.0);
-  for (int i = 0; i < 6; i++) {
-    float h = altitudeAt(d * ((float(i) + 0.5) * ds));
-    float haze = exp(-h * 4.5);
-    float keep = exp(-ds * uHaze * (0.055 + 0.24 * haze));
-    vec3 source = mix(uZenith, uHorizon, haze) + 0.12 * uMoonColor * phase * step(0.001, uMoon);
-    scatter += through * (1.0 - keep) * source;
-    through *= keep;
-  }
-  return mix(sky, sky * through + scatter, smoothstep(0.0, 0.14, d.y));
-}
-
 float billows(vec3 p, float cover) {
   return billowsFrom(p, cover, cameraPosition.xz, 0.0);
 }
@@ -58,7 +40,7 @@ float billows(vec3 p, float cover) {
 // RGB is premultiplied in-scattering, alpha the integrated opacity. March a second,
 // short path toward the moon for the lit rims and shadowed undersides.
 vec4 cloudsAlong(vec3 d, vec3 m, float start, float over, float bank, float phase, vec3 hours) {
-  float cover = mix(uClouds, 1.0, max(over, bank));
+  float cover = max(over, bank); // (2026-12-31: the weather's cloud and the bank across the moon alone: a clear night has its realm's own kinds, shaders/skyDecks.ts)
   if (cover <= 0.001 || d.y <= 0.0) return vec4(0.0);
   float ds = (airDistance(d.y, topHeight) - start) / 14.0;
   float t = start + ds * 0.5;

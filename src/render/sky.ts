@@ -7,6 +7,7 @@
  * they crowd in and flicker; and they spin (2026-11-25: `spin`, wild only at the last, a fast star streaked behind),
  * the turn summed here at a pace the mind sets, so a change in it changes the pace and never leaps the sky round. 2026-11-29: about the pole the night
  * wheels on, in the anomaly colours, the great stars kindling among them with a long arc behind each (`uSweep`; shaders/skyWrong.ts).
+ * 2026-12-31: every realm's sky has a form of its own (skyForms.ts, data/skies.ts; docs/SKIES.md), and the true stars are drawn over the dome (starField.ts).
  */
 
 import * as THREE from 'three';
@@ -15,7 +16,10 @@ import { cosmosOf } from '../data/cosmos';
 import { GREAT_STARS, OMEN, WRONG_STARS } from '../data/skyAir';
 import { FX, LIGHT, RENDER, SKY, type SkyDef } from '../data/tuning';
 import type { RealmLook } from './realmLook';
+import { createSkyForms } from './skyForms';
+import { createStarField } from './starField';
 import { SKY_FRAG, SKY_VERT } from './shaders/sky';
+import { phaseOf } from '../systems/clock';
 import { driftAt } from './warpWaves';
 
 export interface Sky {
@@ -30,7 +34,9 @@ const skyOf = (region: string | null): SkyDef => ({ ...SKY.base, ...(region ? SK
 
 export function createSky(look: RealmLook): Sky {
   const start = skyOf(null);
+  const forms = createSkyForms();
   const u = {
+    ...forms.uniforms,
     tMist: { value: mistNoise() },
     uTime: { value: 0 },
     uFogColor: { value: new THREE.Vector3(...FX.fogColor) },
@@ -42,19 +48,16 @@ export function createSky(look: RealmLook): Sky {
     uStars: { value: start.stars },
     uClouds: { value: start.clouds },
     uHaze: { value: start.haze },
-    uMilky: { value: start.milky },
     uAurora: { value: start.aurora },
     uMeteors: { value: start.meteors },
     uNebula: { value: 0 },
     uNebA: { value: new THREE.Vector3() },
     uNebB: { value: new THREE.Vector3() },
-    uStorm: { value: 0 },
     uCanopy: { value: 0 },
     uLattice: { value: 0 },
     uStaff: { value: 0 },
     uOrbs: { value: 0 },
     uHole: { value: 0 },
-    uAuroraTint: { value: new THREE.Vector3(1, 1, 1) },
     uOpen: { value: 1 },
     uAbove: { value: 1 }, // (no shader's: whether the lens itself is under it, for what falls from it on whoever stands there: overcast.ts, skyHours.ts)
     uWrong: { value: 0 },
@@ -81,6 +84,9 @@ export function createSky(look: RealmLook): Sky {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(RENDER.far * 0.8, 32, 16), material);
   mesh.renderOrder = -1000;
   mesh.frustumCulled = false;
+  const field = createStarField(u);
+  mesh.add(field.points);
+  mesh.userData.forms = forms; // (render/atm/sky.ts: how much of its own colours the picture leaves it)
   let last = 0;
   let clock = 0; // the sky's own time: it runs slower where time is stopped (the Pale Lattice), and does not jump when it does
   let still = 0;
@@ -108,26 +114,24 @@ export function createSky(look: RealmLook): Sky {
       ease(u.uStars, want.stars * (1 + clear * 0.9), k);
       ease(u.uClouds, want.clouds, k);
       ease(u.uHaze, want.haze * look.now.glow, k);
-      ease(u.uMilky, want.milky, k);
       ease(u.uAurora, want.aurora, k);
       ease(u.uMeteors, want.meteors, k);
+      forms.update(dt, mesh.position, region, look.dark ?? 0, k);
       const cosmos = cosmosOf(region);
       ease(u.uNebula, cosmos.nebula, k);
       easeVec(u.uNebA, cosmos.nebA, k);
       easeVec(u.uNebB, cosmos.nebB, k);
-      ease(u.uStorm, cosmos.storm, k);
       ease(u.uCanopy, cosmos.canopy, k);
       ease(u.uLattice, cosmos.lattice, k);
       ease(u.uStaff, cosmos.staff, k);
       ease(u.uOrbs, cosmos.orbs, k);
       ease(u.uHole, cosmos.hole, k);
-      easeVec(u.uAuroraTint, cosmos.aurora, k);
       still += (cosmos.still - still) * k;
       ease(u.uOpen, seen ? 1 : 0, Math.min(1, dt / SKY.close));
       ease(u.uAbove, enclosed ? 0 : 1, Math.min(1, dt / SKY.close));
       u.uFogColor.value.set(...look.now.haze); // the realm's, already eased (render/realmLook.ts)
       u.uHorizon.value.set(...look.now.horizon);
-      u.uZenith.value.set(...look.now.zenith);
+      u.uZenith.value.set(...look.now.zenith).multiplyScalar(forms.lift);
       u.uMoonColor.value.set(...look.now.moonColor);
       clock += dt * (1 - still);
       u.uTime.value = clock;
@@ -138,6 +142,7 @@ export function createSky(look: RealmLook): Sky {
       u.uCrawl.value = (u.uCrawl.value + pace * run) % (Math.PI * 2); // summed, never time × wrongness: that leapt the whole sky round, and set every star flickering, whenever the mind moved
       u.uTrail.value = Math.min(WRONG_STARS.streak, pace * WRONG_STARS.shutter);
       u.uSweep.value = Math.min(GREAT_STARS.sweep, pace * GREAT_STARS.shutter); // a great star's arc: a longer exposure (shaders/skyWrong.ts)
+      field.update(forms.now, forms.show, phaseOf(time), forms.place, u.uTurn.value - u.uCrawl.value);
       u.uFlicker.value = (u.uFlicker.value + run * u.uWrong.value * WRONG_STARS.flicker) % (Math.PI * 2);
     },
   };

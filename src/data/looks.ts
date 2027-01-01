@@ -138,7 +138,7 @@ export const LOOKS: Record<string, Look> = {
   // The Dreamlands: violet and lilac, gold on the spires.
   dreamlands: look({
     grade: ['#1a0a28', '#6a3a82', '#c8a4cc', '#ffe0a0'], native: 0.58, accents: ['#b890b0', '#e4c070'], mist: '#9c80c8',
-    sky: ['#a894c8', '#38364c'], ambient: ['#a090c8', 0.6], moon: ['#e0d0ff', 1.1], far: '#403c54', glow: 1.2, lamp: '#ffe0f0', pane: '#ffdca0', leaf: ['#fff0c0', 0.5],
+    sky: ['#d8b0a8', '#2c4cb0'], ambient: ['#a090c8', 0.6], moon: ['#e0d0ff', 1.1], far: '#403c54', glow: 1.2, lamp: '#ffe0f0', pane: '#ffdca0', leaf: ['#fff0c0', 0.5],
   }),
   // R'lyeh: viridian stone, wet and wrong, a sick lime in the light.
   rlyeh: look({

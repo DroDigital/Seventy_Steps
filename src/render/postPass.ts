@@ -131,6 +131,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uGamma: { value: brightnessGamma(1) }, // the default brightness until the first frame
     tPalette: { value: palette },
     uTones: { value: 0 },
+    uSkyOwn: { value: 0 }, // how much of its own colours the sky keeps (2026-12-31: render/atm/sky.ts)
   };
 }
 

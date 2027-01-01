@@ -46,7 +46,7 @@ import { hillWorks } from './hillWorks';
 import { LANTERN_CASTER } from './casterScene';
 import { casting, shadowMesh } from './moonShadow';
 import { groundMaterial } from './terrainMesh';
-import { groundFace } from './groundFaces';
+import { landFaceOf, patchFaceOf } from './groundFaces';
 import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
 import { BARE_REACH, motifPieces, NICHE, nicheStops, roomShade, wallMotifOf, type WallMotif } from './wallMotifs';
 import { piercedBox, type Opening } from './wallOpenings';
@@ -587,7 +587,7 @@ export function* dungeonJob(d: Dungeon, done: (meshes: THREE.Mesh[], lights: Lig
   const inHand = built.length;
   const region = getRegion(d.layout.region);
   if (region && hill.length) {
-    const ground = groundMaterial(groundFace(region.id, region.biome.texture), 'rock', region.biome.patch && groundFace(region.id, region.biome.patch)); // (the very ground of the land about it: render/groundFaces.ts)
+    const ground = groundMaterial(landFaceOf(region), 'rock', patchFaceOf(region)); // (the very ground of the land about it: render/groundFaces.ts)
     for (const geo of hill) built.push(new THREE.Mesh(geo, ground)); // (its tiles each a mesh of their own: hillMesh.ts)
     const { groups: works, hung, lights: lamps } = hillWorks(d.layout, hillOf(d.layout)!);
     yield;

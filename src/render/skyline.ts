@@ -35,7 +35,7 @@ const R = RENDER.far * 0.7; // metres from the camera they were drawn at (a lamp
 const OBLIQUE = (FAR.oblique * Math.PI) / 180;
 const GLOWS = { amber: [1, 0.78, 0.46], cyan: [0.5, 0.95, 1], gold: [1, 0.86, 0.5] } as const;
 /** The sky's uniforms a silhouette reads (sky.ts), so the air laid over it is the light of the sky behind it. */
-const SKY_KEYS = ['uHorizon', 'uZenith', 'uMoonColor', 'uMoonDir', 'uHaze', 'uFogColor', 'uHour', 'uHourGlow', 'uHourDawn', 'uFlash', 'uOver'] as const;
+const SKY_KEYS = ['uHorizon', 'uZenith', 'uSkyMid', 'uSide', 'uSideShape', 'uMoonColor', 'uMoonDir', 'uHaze', 'uFogColor', 'uHour', 'uHourGlow', 'uHourDawn', 'uFlash', 'uOver'] as const;
 type SkyUniforms = Record<(typeof SKY_KEYS)[number], THREE.IUniform>;
 
 interface Far {
@@ -81,10 +81,13 @@ interface Shared {
   sky: SkyUniforms;
 }
 
+/** The colour halfway up a plain sky, which has only the horizon's and the zenith's. */
+const midOf = (a: readonly number[], b: readonly number[]): [number, number, number] => [(a[0]! + b[0]!) / 2, (a[1]! + b[1]!) / 2, (a[2]! + b[2]!) / 2];
+
 /** The sky's uniforms for a skyline made without a sky (the tests): its own, set from the realm's look each frame. */
 function ownSky(look: RealmLook): SkyUniforms {
   const v3 = (c: readonly number[]): { value: THREE.Vector3 } => ({ value: new THREE.Vector3(c[0], c[1], c[2]) });
-  return { uHorizon: v3(look.now.horizon), uZenith: v3(look.now.zenith), uMoonColor: v3(look.now.moonColor), uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, uHaze: { value: 1 }, uFogColor: v3(look.now.haze), uHour: { value: new THREE.Vector4() }, uHourGlow: v3([0, 0, 0]), uHourDawn: v3([0, 0, 0]), uFlash: { value: 0 }, uOver: { value: 0 } };
+  return { uHorizon: v3(look.now.horizon), uZenith: v3(look.now.zenith), uSkyMid: { value: new THREE.Vector4(...midOf(look.now.horizon, look.now.zenith), 0.3) }, uSide: { value: new THREE.Vector4() }, uSideShape: { value: new THREE.Vector2(6, 2) }, uMoonColor: v3(look.now.moonColor), uMoonDir: { value: new THREE.Vector3(...LIGHT.nightMoonDir).normalize() }, uHaze: { value: 1 }, uFogColor: v3(look.now.haze), uHour: { value: new THREE.Vector4() }, uHourGlow: v3([0, 0, 0]), uHourDawn: v3([0, 0, 0]), uFlash: { value: 0 }, uOver: { value: 0 } };
 }
 
 /** The shader material a silhouette of `region` is drawn with: its realm's far colour in the night's light, melted into the sky behind it (round 117); its windows aglow in `glow`, its glow over the sky and its lamp's light (round 80). */
@@ -185,6 +188,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       if (own) {
         own.uHorizon.value.set(...look.now.horizon);
         own.uZenith.value.set(...look.now.zenith);
+        own.uSkyMid.value.set(...midOf(look.now.horizon, look.now.zenith), 0.3);
         own.uFogColor.value.set(...look.now.haze);
       }
       if (madness < 0.55 || enclosed) fake.value = 0;

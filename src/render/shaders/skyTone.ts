@@ -3,7 +3,8 @@
  * moon's quarter shining low on it, and the hour's glows (the dusk's afterglow, the false dawn). The sky draws it (shaders/sky.ts), and the far
  * silhouettes melt into it (shaders/skylineFar.ts): what the air between lays over a far shape is the same light the sky behind it shows, so a
  * far range is never a cut-out lighter than the sky on one side and darker on the other. Each shader declares the uniforms it reads:
- * uHorizon, uZenith, uMoonColor, uMoonDir, uHaze, uHour, uHourGlow, uHourDawn.
+ * uHorizon, uZenith, uSkyMid, uSide, uSideShape, uMoonColor, uMoonDir, uHaze, uHour, uHourGlow, uHourDawn.
+ * 2026-12-31 (docs/SKIES.md): a third colour stands between the horizon's and the zenith's, at a height of its own, and a light may lie low along one side of a realm's sky (data/skies.ts).
  */
 
 import { HOURS } from '../../data/hours';
@@ -27,7 +28,11 @@ vec3 skyTone(vec3 d) {
   vec3 m = normalize(uMoonDir);
   float toward = 0.5 + 0.5 * dot(normalize(d.xz + 1e-4), normalize(m.xz + 1e-4)); // 1 on the moon's side
   float glow = exp(-rise * 7.0) * (0.35 + 0.65 * toward * toward);
-  vec3 col = mix(uHorizon, uZenith, pow(smoothstep(0.0, 0.85, rise), 0.7));
+  float low = clamp(rise / uSkyMid.w, 0.0, 1.0);
+  float high = clamp((rise - uSkyMid.w) / (0.92 - uSkyMid.w), 0.0, 1.0);
+  vec3 col = rise < uSkyMid.w ? mix(uHorizon, uSkyMid.rgb, low * (1.7 - 0.7 * low)) : mix(uSkyMid.rgb, uZenith, high * (1.35 - 0.35 * high));
+  float off = 0.5 + 0.5 * cos(atan(d.x, d.z) - uSide.w);
+  col += uSide.rgb * exp(-rise * uSideShape.x) * pow(off, uSideShape.y);
   return col + uMoonColor * (0.16 * uHaze) * glow;
 }
 `;

@@ -1,74 +1,132 @@
 /**
  * The skies of the Outer Dark (round 73; data/cosmos.ts says which hangs where): the GLSL that shaders/sky.ts takes in. Each feature is a function of the direction alone, so
  * it is the same from every place in its dimension and costs the sphere nothing but its own pixels, and each is scaled by its uniform, which render/sky.ts eases as a gate is
- * crossed. Gas behind the stars; a wall of storm on the horizon; black limbs and eyes overhead; a scaffold of crystal hung overhead; a pipe's open end and the ribbons of sound that wind out of it; iridescent globes; a black
- * hole and its ring of fire. Where a feature draws a colour it keeps it pale or dim, so the post pass's 64 colours take it whole and no anomaly hue is made by accident. Render only.
+ * crossed. Gas behind the stars; a wood that closes overhead with eyes in it; a scaffold of crystal hung overhead; a pipe's open end and the ribbons of sound that wind out of it; iridescent globes; a black
+ * hole, its ring of fire and the stars it draws in (2026-12-31: the gas, the wood, the globes and the infall were made anew; the wall of storm is cumulus now, skyHeaps.ts). Where a feature draws a colour it keeps it pale or dim, so the post pass's 64 colours take it whole and no anomaly hue is made by accident. Render only.
  */
 
 export const COSMOS_GLSL = /* glsl */ `
 uniform float uNebula;
 uniform vec3 uNebA;
 uniform vec3 uNebB;
-uniform float uStorm;
 uniform float uCanopy;
 uniform float uLattice;
 uniform float uStaff;
 uniform float uOrbs;
 uniform float uHole;
-uniform vec3 uAuroraTint;
+uniform float uInfall;
 
-float skyPx; // how wide a pixel of this picture is, in radians: set first of all in main()
 
 // A circle of direction about the vertical, for noise that has no seam at the back of the sky.
 vec2 around(vec3 d) { return normalize(d.xz + 1e-4); }
 
-// Gas: two layers of slow noise folded over each other, in two colours, brightest where they agree.
+// Gas: folded over itself till it draws out in threads, in two colours, with lanes of dust across it and knots where threads cross.
 vec3 nebula(vec3 d, float t) {
-  vec2 p = vec2(d.x * 2.2 + d.y * 1.4, d.z * 2.2 - d.y * 1.9);
-  float a = fbm(p * 1.1 + vec2(t * 0.004, 0.0));
-  float b = fbm(p * 2.3 + 11.0 - vec2(0.0, t * 0.006) + a * 1.4);
-  float dens = smoothstep(0.36, 0.86, a * 0.6 + b * 0.55);
-  return mix(uNebA, uNebB, smoothstep(0.3, 0.8, b)) * dens * dens;
+  vec2 p = vec2(d.x * 1.7 + d.y * 1.1, d.z * 1.7 - d.y * 1.5);
+  vec2 w = vec2(sf(p * 0.9 + vec2(t * 0.003, 0.0), 2.0), sf(p * 0.9 + 7.0 - vec2(0.0, t * 0.004), 4.0)) - 0.5;
+  float a = sf(p * 1.15 + 2.4 * w, 1.0);
+  float b = sf(p * 2.4 - 1.9 * w + 11.0, 6.0);
+  float thread = pow(1.0 - abs(2.0 * sf(p * 1.7 + 3.1 * w + 3.0, 8.0) - 1.0), 6.0);
+  float knot = pow(1.0 - abs(2.0 * sf(p * 3.9 - 2.2 * w, 3.0) - 1.0), 11.0);
+  float dens = smoothstep(0.36, 0.76, a);
+  float dust = 1.0 - 0.75 * smoothstep(0.5, 0.68, sf(p * 2.0 + 1.6 * w + 23.0, 9.0));
+  vec3 gas = mix(uNebA, uNebB, smoothstep(0.38, 0.68, b));
+  return gas * (dens * (0.32 + 0.6 * b) + (thread * 0.62 + knot * 0.5) * (0.2 + dens)) * dust;
 }
 
-// A wall of storm along the horizon with a light inside it, the cloud-sea's edge, and sheet lightning in a place now and then.
-vec3 storm(vec3 d, float t, vec3 col) {
-  vec2 c = around(d);
-  float n = fbm(c * 2.6 + 3.0);
-  float top = 0.05 + 0.34 * n * n;
-  float body = 1.0 - smoothstep(top - 0.025, top + 0.004, d.y);
-  float inner = fbm(c * 5.5 + vec2(d.y * 8.0, t * 0.05));
-  float turn = floor(t / 2.9);
-  float phase = fract(t / 2.9);
-  float az = hash(vec3(turn, 5.0, 8.0)) * 6.2832;
-  float where = exp(-pow(length(c - vec2(cos(az), sin(az))) / 0.7, 2.0));
-  float flash = exp(-phase * 6.0) * step(0.3, hash(vec3(turn, 2.0, 3.0))) * where;
-  vec3 gold = vec3(1.0, 0.82, 0.48);
-  vec3 wall = mix(vec3(0.05, 0.045, 0.09), gold * 0.34, smoothstep(0.35, 0.85, inner) * (0.4 + 0.6 * smoothstep(0.0, top, d.y)));
-  wall += gold * flash * (0.5 + 0.9 * inner);
-  float rim = exp(-pow((d.y - top) / 0.02, 2.0)) * 0.5; // the top of the wall caught by the moon
-  return mix(col, wall + gold * rim * n, body);
+// A canopy: the trunks of a wood that lean in from every side, and fork, and fork again, until they close overhead; three rows of them, the farther the redder with the light behind. An eye opens in it now and
+// then, with a goat's pupil, level whichever way the limb runs.
+float limbs(vec2 p, float seed, float t, float px) {
+  float hit = 0.0;
+  float wide = 0.062 + 0.03 * seed;
+  float len = 0.36 + 0.1 * fract(seed * 5.1);
+  p.x += 0.045 * sin(p.y * 6.0 + seed * 9.0) + 0.02 * sin(p.y * 15.0 + seed * 4.0);
+  float bark = sn(p * vec2(26.0, 9.0) + seed * 17.0, 3.0) - 0.5;
+  for (int i = 0; i < 7; i++) {
+    float y = clamp(p.y / len, 0.0, 1.0);
+    float w = wide * (1.0 - 0.42 * y) * (1.0 + 0.5 * bark) + (i == 0 ? 0.07 * exp(-max(p.y, 0.0) * 16.0) : 0.0); // it spreads at the root
+    float dist = length(vec2(p.x, p.y - y * len));
+    hit = max(hit, smoothstep(w + px, w - px, dist));
+    if (hit > 0.99) break;
+    p.y -= len * (0.7 + 0.2 * fract(seed * 7.3));
+    float h = hash(vec3(seed, float(i), sign(p.x)));
+    float side = p.x < 0.0 ? -1.0 : 1.0;
+    seed = fract(seed * 1.7 + 0.31 * side + 0.13);
+    p.x = abs(p.x);
+    p = spun(0.36 + 0.4 * h + 0.015 * sin(t * 0.31 + seed * 20.0)) * p;
+    p.x += 0.09 * sin(p.y * 9.0 / len + seed * 40.0) * len;
+    wide *= 0.6;
+    len *= 0.76;
+  }
+  return hit;
 }
-
-// A canopy: limbs of a black wood drawn across the vault as ridged noise, leaf between them, and here and there an eye that opens and shuts.
+const vec4 EYES[7] = vec4[7](vec4(0.18, 0.5, 0.05, 0.0), vec4(-0.62, 0.36, 0.034, 2.0), vec4(1.5, 0.6, 0.044, 4.1), vec4(2.5, 0.42, 0.036, 1.0), vec4(-1.7, 0.55, 0.052, 5.2), vec4(-2.7, 0.33, 0.03, 3.3), vec4(0.9, 0.9, 0.04, 2.7));
 vec3 canopy(vec3 d, float t, vec3 col) {
-  float up = smoothstep(0.1, 0.55, d.y);
-  vec2 p = d.xz / (d.y + 0.4) * 1.5;
-  float warp = fbm(p * 0.8 + t * 0.003);
-  float limb = pow(1.0 - abs(2.0 * fbm(p * 1.2 + warp * 1.6) - 1.0), 5.0);
-  float leaf = smoothstep(0.35, 0.75, fbm(p * 3.6 + 7.0 - warp));
-  float cover = smoothstep(0.3, 0.62, limb * 1.35 + leaf * 0.5) * up; // crisp, so a limb reads as a limb
-  vec3 dark = vec3(0.012, 0.004, 0.006);
-  float lit = 0.35 + 0.65 * fbm(p * 0.7 + 3.0 + warp); // the red of the sky between the limbs, thickest where the leaf is thin
-  vec3 back = col + vec3(0.5, 0.11, 0.07) * lit * up;
-  vec3 c = mix(back, dark, cover * 0.96);
-  vec2 cell = floor(p * 2.4);
-  float h = hash(vec3(cell, 4.0));
-  vec2 inCell = (fract(p * 2.4) - 0.5) * vec2(0.55, 1.0); // a slit, wider than it is tall
-  float open = smoothstep(0.45, 0.75, 0.5 + 0.5 * sin(t * (0.5 + h) + h * 40.0));
-  float eye = step(0.9, h) * (1.0 - smoothstep(0.05, 0.12, length(inCell))) * open * up;
-  c += vec3(1.0, 0.5, 0.22) * eye * (0.9 + 0.6 * cover);
-  return c;
+  float el = asin(clamp(d.y, -1.0, 1.0));
+  if (el < 0.0) return col;
+  float az = atan(d.x, d.z);
+  float glow = 0.4 + 0.75 * sf(vec2(d.x, d.z) * 1.9 + 3.0, 2.0 + t * 0.01);
+  col += vec3(0.34, 0.075, 0.045) * glow * (0.35 + 0.65 * smoothstep(1.3, 0.1, el));
+  for (int k = 2; k >= 0; k--) { // the farthest row first
+    float fk = float(k);
+    float count = 7.0 + 6.0 * fk;
+    float u = (az + fk * 0.7) / 6.2832 * count;
+    float shut = 0.0;
+    for (int j = 0; j < 2; j++) {
+      float cell = floor(u) + (j == 0 ? 0.0 : (fract(u) < 0.5 ? -1.0 : 1.0));
+      float id = mod(cell + count, count);
+      float h = hash(vec3(id, fk, 3.0));
+      float dphi = (u - cell - 0.5 - 0.5 * (h - 0.5)) / count * 6.2832;
+      float far = 1.0 + 0.42 * fk;
+      vec2 p = vec2(dphi * cos(el) * 0.92, el / 1.5708 * 1.15 - 0.02 + 0.05 * fk) * far;
+      p.x += (h - 0.5) * 0.5 * p.y; // it leans
+      shut = max(shut, limbs(p / (1.0 + 0.3 * h), h, t, skyPx * 1.1 * far));
+    }
+    vec3 dark = mix(vec3(0.01, 0.004, 0.005), vec3(0.15, 0.03, 0.022), fk * 0.42);
+    col = mix(col, dark, shut * (0.985 - 0.06 * fk));
+    if (k == 1) for (int i = 0; i < 7; i++) { // between the rows, so that limbs cross them
+      vec4 E = EYES[i];
+      vec2 q = vec2(turnTo(az, E.x) * cos(el), el - E.y) / E.z;
+      if (dot(q, q) > 6.0) continue;
+      float life = sin(t * (0.21 + 0.03 * float(i)) + E.w * 2.0);
+      float open = smoothstep(-0.1, 0.25, life) * (1.0 - smoothstep(0.93, 1.0, sin(t * 0.9 + E.w * 7.0)));
+      float lid = open * 0.62 * (1.0 - q.x * q.x);
+      float ball = smoothstep(lid, lid - 0.14, abs(q.y)) * step(abs(q.x), 1.0) * step(0.02, open);
+      float r = length(q * vec2(0.9, 1.0));
+      vec2 pq = q - vec2(0.16 * sin(t * 0.17 + E.w), 0.0);
+      float slot = smoothstep(0.03, -0.03, max(abs(pq.x) - 0.46, abs(pq.y) - 0.13 - 0.03 * cos(pq.x * 6.0)));
+      vec3 iris = mix(vec3(1.0, 0.62, 0.24), vec3(0.62, 0.17, 0.07), smoothstep(0.1, 0.85, r)) * (0.8 + 0.4 * sn(vec2(atan(q.y, q.x) * 6.0, r * 2.0), 3.0));
+      col = mix(col, iris * (1.0 - 0.96 * slot) + vec3(0.7) * exp(-dot(q - vec2(-0.3, 0.22), q - vec2(-0.3, 0.22)) * 90.0) * open, ball);
+      col += vec3(0.5, 0.17, 0.06) * exp(-dot(q, q) * 1.1) * 0.16 * open * (1.0 - ball);
+    }
+  }
+  return col;
+}
+
+// The stars themselves drawn in to the black centre: long arcs of their light, wound the way it turns, quicker and closer as they near it.
+vec3 infall(vec3 d, float t) {
+  vec3 c = normalize(vec3(-0.18, 0.3, 1.0));
+  float a = acos(clamp(dot(d, c), -1.0, 1.0));
+  vec3 t1 = normalize(cross(c, vec3(0.0, 1.0, 0.0)));
+  vec3 t2 = cross(t1, c);
+  float phi = atan(dot(d, t2) * 1.7, dot(d, t1)) / 6.2832;
+  float k = log(max(a, 0.05));
+  vec3 light = vec3(0.0);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float lanes = 34.0 + 26.0 * fi;
+    float s = (phi + k * (0.42 + 0.05 * fi)) * lanes; // across the arcs
+    float lane = floor(s);
+    float own = hash(vec3(mod(lane, lanes), fi, 4.0));
+    float run = k * (2.4 + 1.3 * own) + t * (0.05 + 0.07 * own) + own * 19.0; // along them, inward
+    float seg = floor(run);
+    float f = fract(run);
+    float lit = step(0.62, hash(vec3(mod(lane, lanes), seg, 7.0 + fi)));
+    float thin = exp(-pow((fract(s) - 0.5) / (0.1 + 0.05 * own), 2.0));
+    float tail = f * f * (1.0 - smoothstep(0.93, 1.0, f));
+    light += mix(vec3(1.0, 0.86, 0.78), vec3(1.0, 0.5, 0.42), own * 0.8) * lit * thin * tail * (0.2 + 0.5 * own);
+  }
+  return light * smoothstep(0.24, 0.6, a) * smoothstep(2.9, 1.2, a) * smoothstep(0.0, 0.14, d.y) * (0.35 + 0.6 * exp(-a * 0.9));
 }
 
 // uLattice, THE GLASS ROOF (2026-12-24; no realm is named here: a comment in a shader is shipped, in the demo too): a net of clear panes, joint to joint, roofs the whole land over, and from its joints hang spires of crystal, each a true body of six sides cut to a
@@ -307,31 +365,35 @@ vec3 staff(vec3 d, float t, vec3 col) {
   return col;
 }
 
-// Globes: nine of them, slow in their orbits, each a clear sphere with a film on it that runs through the colours of oil.
+// Globes: a congeries of them, one great one with its lesser about it and others strewn round the sky, each a clear sphere with a film on it that runs through the colours of oil, and in each, small and upside
+// down, the sky behind it and the lights of the rest.
 vec3 orbs(vec3 d, float t, vec3 col) {
-  for (int i = 0; i < 9; i++) {
+  for (int i = 0; i < GLOBES; i++) {
     float fi = float(i);
     float h1 = hash(vec3(fi, 1.3, 7.1));
-    float h2 = hash(vec3(fi, 4.7, 2.9));
-    float h3 = hash(vec3(fi, 9.1, 5.3));
-    float az = fi * 0.7 + h1 * 6.0 + t * (0.004 + 0.01 * h2);
-    float el = 0.14 + 0.7 * h2 + 0.03 * sin(t * 0.07 + fi);
-    vec3 c = normalize(vec3(sin(az) * cos(el), sin(el), cos(az) * cos(el)));
-    float r = 0.035 + 0.15 * h3 * h3;
+    vec4 O = globeAt(i, t);
+    vec3 c = O.xyz;
+    float r = O.w;
     float a = acos(clamp(dot(d, c), -1.0, 1.0));
-    col += vec3(0.5, 0.62, 0.7) * exp(-a / (r * 1.6)) * 0.07; // a glow about it
+    col += vec3(0.42, 0.58, 0.66) * exp(-a / (r * 1.3)) * 0.06;
     if (a < r) {
       vec3 t1 = normalize(cross(c, vec3(0.0, 1.0, 0.0)));
       vec3 t2 = cross(t1, c);
       vec2 q = vec2(dot(d, t1), dot(d, t2)) / r;
       float z = sqrt(max(1.0 - dot(q, q), 0.0));
       vec3 n = vec3(q, z);
-      float film = fract(dot(n, vec3(1.7, 2.3, 1.1)) + t * 0.03 + h1);
-      vec3 irid = 0.62 + 0.2 * cos(6.2832 * (film + vec3(0.0, 0.33, 0.67)));
-      float rim = pow(1.0 - z, 2.4);
-      vec3 body = mix(col * 0.55 + vec3(0.03, 0.05, 0.07), irid * 0.8, 0.28 + 0.72 * rim);
-      body += vec3(0.95) * pow(max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0), 22.0) * 0.5;
-      col = mix(col, body, 1.0 - smoothstep(r * 0.94, r, a));
+      float drain = sf(q * vec2(1.3, 2.2) * (1.4 - 0.4 * z) + vec2(h1 * 9.0, t * 0.03), 3.0); // the film runs down it and is thinner at the crown
+      float film = 1.7 * drain + 0.9 * (1.0 - z) - 0.55 * q.y + t * 0.02;
+      vec3 irid = 0.56 + 0.3 * cos(6.2832 * (film * vec3(1.0, 1.12, 1.27) + h1));
+      irid = mix(vec3(dot(irid, vec3(0.33))), irid, 0.62); // pearl, not paint
+      float rim = pow(1.0 - z, 1.9);
+      vec3 back = normalize(c - (t1 * q.x + t2 * q.y) * (1.2 - 0.4 * z)); // what lies behind it, upside down
+      vec3 seen = col * 0.45 + nebula(back, t) * 0.75 + vec3(0.02, 0.035, 0.05);
+      float sparks = step(0.9945, hash(floor(back * 60.0))) * z;
+      vec3 body = mix(seen + vec3(0.7) * sparks, irid * 0.74, 0.12 + 0.74 * rim);
+      body += vec3(0.95, 0.98, 1.0) * (pow(max(dot(n, normalize(vec3(-0.42, 0.6, 0.68))), 0.0), 60.0) * 0.8 + pow(max(dot(n, normalize(vec3(0.5, -0.62, 0.6))), 0.0), 14.0) * 0.16); // two lights on it: a window's, and its image from within
+      body += irid * exp(-pow((z - 0.2) / 0.1, 2.0)) * 0.2;
+      col = mix(col, body, 1.0 - smoothstep(r * 0.96, r, a));
     }
   }
   return col;

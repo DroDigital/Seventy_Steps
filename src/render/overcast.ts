@@ -40,6 +40,9 @@ export const flashOf = (flash: number): number => flash / (0.085 * LIGHTNING.sky
 
 const take = (v: THREE.Vector3, k: number, added: number): void => void v.addScalar(-added).multiplyScalar(k).addScalar(added);
 
+/** A colour that carries a fourth number (its height, its bearing), dimmed. */
+const dimmed = (c: THREE.Vector4 | undefined, k: number): void => void c?.set(c.x * k, c.y * k, c.z * k, c.w);
+
 export interface Overcast {
   /** Each drawn frame, after the lightning has added its flash: `enclosed`, under a roof. */
   update(time: number, enclosed: boolean): void;
@@ -74,6 +77,7 @@ export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       if (k > 0) {
         take(worldUniforms.uAmbient.value, 1 - OVERCAST.ambient * atm.over * above, LIGHTNING.light * 0.5 * f);
         for (const c of [u.uHorizon, u.uZenith, u.uFogColor]) (c.value as THREE.Vector3).multiplyScalar(mist); // the sky is darker, and so is what the land fades into
+        for (const c of [u.uSkyMid, u.uSide]) dimmed(c?.value as THREE.Vector4 | undefined, mist);
         worldUniforms.uFogColor.value.multiplyScalar(mist);
         take(post.uniforms.uFogColor.value, mist, LIGHTNING.mist * f);
       }

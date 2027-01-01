@@ -13,6 +13,7 @@ import { createOvercast } from '../overcast';
 import { createSkyHours } from '../skyHours';
 import { newAtm } from '../skyForce';
 import { createSkyOmen } from '../skyOmen';
+import type { SkyForms } from '../skyForms';
 
 export function createSkyPass({ g, parts }: AtmContext): AtmPart {
   const { sky, post } = parts;
@@ -33,6 +34,8 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
       hours.update(time, region, enclosed, was.distanceToSquared(now) > SKY.jump * SKY.jump);
       heat.update(camera, time, region, enclosed);
       omen.update(camera, time, enclosed);
+      const own = post.uniforms.uSkyOwn as THREE.IUniform<number> | undefined;
+      if (own) own.value = ((sky.userData.forms as SkyForms | undefined)?.own ?? 0) * ((sky.material as THREE.ShaderMaterial).uniforms.uOpen!.value as number); // 2026-12-31: the sky keeps its own colours (shaders/post.ts)
       eclipse.update(time); // last: a blow's dark is laid over whatever the night and the weather have made of it
     },
   };

@@ -1,3 +1,4 @@
+import { PATCHES_GLSL } from './patches';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
@@ -409,7 +410,7 @@ uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by.
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
 uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, how it wanders, how pale the salt on it is
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
-uniform float uHasMap3; uniform vec2 uPatch; // 1: uMap3 is laid over the ground in patches of the land's own noise, from uPatch.x, softly over uPatch.y (round 32: a field is not one ground)
+uniform float uHasMap3; // 1: uMap3 is laid over the ground in patches of the land's own noise (shaders/patches.ts; round 32: a field is not one ground)
 
 #ifdef NEAR_SHADE
 #define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
@@ -444,6 +445,7 @@ ${PARALLAX_GLSL}
 ${NEAR_SOFT_GLSL}
 ${RELIEF_GLSL}
 ${TILE_GLSL}
+${PATCHES_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
@@ -465,6 +467,21 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
+// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): texels are never blended into those beside them but
+// near the lens, and there by the tile's own, so the two never run together
+vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
+  if (tileRow < -0.5) return texelAt(map, uv, gx, gy).rgb;
+#ifdef NEAR_SHADE
+  if (nearSoft > 0.0) {
+    vec2 a;
+    vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
+    return mix(mix(textureLod(map, inRow(a), s.w).rgb, textureLod(map, inRow(a + vec2(s.z, 0.0)), s.w).rgb, s.x),
+      mix(textureLod(map, inRow(a + vec2(0.0, s.z)), s.w).rgb, textureLod(map, inRow(a + s.zz), s.w).rgb, s.x), s.y);
+  }
+#endif
+  return textureGrad(map, inRow(uv), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
+}
+
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
 // One of eight copies of a tile, each shifted and turned its own way (2026-11-29: the ground's texture, two metres a repeat, showed its grid
 // across every field and court, the one turned second sample that was laid over it in patches doing little to hide it).
@@ -483,14 +500,13 @@ vec3 tileCopy(sampler2D map, vec2 uv, vec2 gx, vec2 gy, float i, vec4 slot, vec2
     form = rel.w;
   }
   rel.w = m.z;
-  return texelAt(map, m.xy, tgx, tgy).rgb;
+  return tileTexel(map, m.xy, tgx, tgy);
 }
 
 // \`rel\`: the slot's relief, sampled and blended as the colour is: its slope and cavity (none where the slot has no layer or reliefK is 0)
 // and the key light's share its form lets through (2026-12-21: all of it where the form's shadow does not reach); \`key\`: the key light's
 // ray (shaders/relief.ts reliefRays) in this slot's uv; \`form\` (2026-12-21, the review): the form the eye sees, -1 where the slot has none. Two copies
 // blended are parted by their forms (heightShare): the higher shows, so the two are never seen at once, each moved its own way
-float bombed; // 1: what is sampled now is organic (uBomb, or a laid ground's own)
 vec3 sampleMap(sampler2D map, vec2 uv, vec2 gx, vec2 gy, vec4 slot, vec2 key, out vec4 rel, out float form) {
   rel = RELIEF_NONE;
   form = -1.0;
@@ -882,19 +898,23 @@ ${FIGURE_STONE_FRAG}
   }
 #endif
   if (uHasMap3 > 0.5) {
-    float pn = 0.5 * vnoise(vWorld.xz * 0.045 + 17.0) + 0.3 * vnoise(vWorld.xz * 0.13 + 3.0) + 0.2 * vnoise(vWorld.xz * 0.5), pm = smoothstep(uPatch.x, uPatch.x + uPatch.y, pn) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
+    float pm = patchShare(vWorld, n.y, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
     if (pm > 0.01) {
-      vec3 patchTex = sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9, uReliefSlot[2], reliefKey * 0.9, slotRel, slotH);
-      pm = heightShareAbout(pm, relH, relMean, slotH, reliefK > 0.0 ? reliefMean(uReliefSlot[2]) : 1.0); // (2026-12-21, the review: a patch lies in the ground's hollows first)
+      bool second = tileRow > 0.5;
+      vec4 slot = second ? uReliefSlot[5] : uReliefSlot[2];
+      if (tileRow > -0.5) bombed = patchCombed(); // (the two of a pair are the land's own matter: they never repeat)
+      vec3 patchTex = sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9, slot, reliefKey * 0.9, slotRel, slotH);
+      pm = heightShareAbout(pm, relH, relMean, slotH, reliefK > 0.0 ? reliefMean(slot) : 1.0); // (2026-12-21, the review: a patch lies in the ground's hollows first)
       tex = mix(tex, patchTex, pm);
       if (relief) rel = mix(rel, slotRel, pm);
       relH = formMix(relH, slotH, pm);
-      relPool = mix(relPool, uReliefSlot[2].w, pm);
+      relPool = mix(relPool, slot.w, pm);
       shift = mix(shift, glossShift(patchTex, uGlossVariation[2]), pm);
 #ifdef SNOW
-      snow = mix(snow, float(uReliefSlot[2].x < -1.5), pm);
+      snow = mix(snow, float(slot.x < -1.5), pm);
 #endif
     }
+    tileRow = -1.0;
   }
 #endif
   if (uVary > 0.0) {
@@ -1127,7 +1147,11 @@ ${GLOBE_ORB}
 #endif
     col += streak * gloss * floorish * min(vTint.r + vTint.g + vTint.b, 1.5) * 0.45;
   }
-  float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
+  float glossSnow = 0.0;
+#ifdef SNOW
+  glossSnow = ${SNOW.look.glaze.polish.toFixed(3)} * snowIce;
+#endif
+  float glossy = (uGloss.x + glossSnow + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
   float glint = 1.0 - self; // the investigator's own cloth keeps no glint of the flame they carry
 ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;

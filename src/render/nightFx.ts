@@ -67,6 +67,8 @@ export function createNightFx(g: Game, sky: THREE.Mesh, post: PostPass): NightFx
       worldUniforms.uLightColor.value.multiplyScalar(1 + 0.4 * dawn);
       (mat.uniforms.uHorizon.value as THREE.Vector3).addScalar(0.07 * dawn); // the sky's haze lifts (sky.ts sets these anew each frame; it was once uHazeColor, which the realms' skies no longer have, and the last hour crashed the game)
       (mat.uniforms.uZenith.value as THREE.Vector3).addScalar(0.035 * dawn);
+      const mid = mat.uniforms.uSkyMid?.value as THREE.Vector4 | undefined; // and what lies between them
+      mid?.set(mid.x + 0.05 * dawn, mid.y + 0.05 * dawn, mid.z + 0.05 * dawn, mid.w);
       post.uniforms.uFogColor.value.addScalar(0.035 * dawn);
     },
   };

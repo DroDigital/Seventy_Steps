@@ -52,6 +52,7 @@ uniform vec2 uChar; // a character (alpha 0.75: render/shaders/world.ts and spri
 uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
+uniform float uSkyOwn; // 0..1: how much of its own colours the open sky keeps through the grade and the palette (data/skies.ts)
 uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
 uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold), and in its alpha the noise of the gaze's dust (stoneGaze.ts)
 ${TONE_GLSL}
@@ -214,6 +215,14 @@ vec3 trueStep(vec3 c, vec2 cell) {
   return min(c * (s * s / l), 1.0);
 }
 
+// The open sky keeps its own colours too, a little over the horizon and above (2026-12-31): graded, every realm's was one hue from the ground to the zenith, and in the palette's few darks
+// its gradients, its stars' colours and all its cloud came out as three flat greys. Along the horizon it is the land's again, so that the two meet.
+float openSky(vec3 p, float depth) {
+  if (depth < 0.99999 || uSkyOwn <= 0.0) return 0.0;
+  vec3 way = normalize((uCamWorld * vec4(p, 0.0)).xyz);
+  return uSkyOwn * smoothstep(0.0, 0.11, way.y);
+}
+
 void main() {
   vec2 cell = floor(gl_FragCoord.xy);
   vec2 uv = (cell + 0.5) / uRes;
@@ -276,15 +285,17 @@ void main() {
     a = mix(a, b, k);
     e = mix(e, b, k);
   }
+  float depth = texture(tDepth, uv).r;
+  vec3 p = contactView(uv, depth);
+  float skyKeeps = person || flame ? 0.0 : openSky(p, depth);
   if (uIsolate > 0.5) {
-    float share = person ? uChar.x : flame ? clamp((uDesat - KEEP_MOST) / (1.0 - KEEP_MOST), 0.0, 1.0) / max(uDesat, 1e-3) : 1.0; // (a failing mind drains the fire too, as it does all lamplight: shaders/lightKeep.ts)
+    float drained = clamp((uDesat - KEEP_MOST) / (1.0 - KEEP_MOST), 0.0, 1.0) / max(uDesat, 1e-3);
+    float share = person ? uChar.x : flame ? drained : mix(1.0, drained, skyKeeps); // (a failing mind drains the fire too, as it does all lamplight: shaders/lightKeep.ts)
     a = isolate(a, share);
     b = isolate(b, share);
     e = isolate(e, share);
   }
   float jitter = bayer4(cell) + 0.5;
-  float depth = texture(tDepth, uv).r;
-  vec3 p = contactView(uv, depth);
   // Keep outdoor mist independent of the palette's dither and stable between frames.
   float fogJitter = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
   vec4 fog = fogAlong(p, uFogAir.w > 0.0 ? fogJitter : jitter);
@@ -322,7 +333,7 @@ void main() {
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) {
     if (person || stone) col = posterize(col, cell);
-    else if (!flame && bayer4(cell.yx + vec2(1.0, 2.0)) + 0.5 < inLantern(p, depth)) col = trueStep(col, cell);
+    else if (!flame && bayer4(cell.yx + vec2(1.0, 2.0)) + 0.5 < max(inLantern(p, depth), smoothstep(0.0, 0.6, skyKeeps))) col = trueStep(col, cell);
     else col = quantize(col, cell, flame);
   }
   gl_FragColor = vec4(col, 1.0);

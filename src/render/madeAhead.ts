@@ -5,6 +5,7 @@
  * the gates. Some seventeen seconds' work, dealt out among as many threads as the machine can spare (render/madeWorker.ts). What is wanted before it has
  * come is made where it is wanted, as all of it would be with no thread to be had.
  */
+import { SCAN_KINDS } from '../data/groundScans';
 import { SHOT_FORMS } from '../data/shotForms';
 import { keepFar } from './farShapes';
 import type { Made, Task } from './madeWorker';
@@ -18,10 +19,11 @@ import { WORN } from './wornSurfaces';
 
 const MOST = 4; // threads
 /** About how long each takes, in tenths of a second: a surface is painted once, and finished for each of its seeds. */
-const costOf = (task: Task): number => ('leaves' in task ? 8 : 'waves' in task || 'far' in task ? 3 : 'surface' in task ? 1 + 0.3 * task.seeds.length : 0.8);
+const costOf = (task: Task): number => ('leaves' in task ? 8 : 'waves' in task || 'far' in task ? 3 : 'surface' in task ? 1 + 0.3 * task.seeds.length : 'scan' in task ? 1 : 0.8);
 
 const [FIRST, ...OTHERS] = WORN.map(([surface, ...seeds]): Task => ({ surface, seeds }));
-const SURFACES: readonly Task[] = [FIRST!, { leaves: true }, { waves: true }, ...OTHERS]; // (the leaves are the longest of them)
+const SCANNED = SCAN_KINDS.map((scan): Task => ({ scan, base: new URL(import.meta.env.BASE_URL, typeof document === 'undefined' ? 'http://localhost' : document.baseURI).href }));
+const SURFACES: readonly Task[] = [FIRST!, { leaves: true }, { waves: true }, ...SCANNED, ...OTHERS]; // (the leaves are the longest of them)
 const BODIES: readonly Task[] = SHOT_FORMS.map((body) => ({ body }));
 const REST: readonly Task[] = [{ far: true }, { openings: true }]; // (nobody waits for these)
 

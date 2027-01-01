@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
+import { isCombed, isScan } from '../data/groundScans';
 import { CAST_JOINTS } from '../data/lanternLook';
 import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
@@ -9,6 +10,7 @@ import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
 import { ANOMALY, ANOMALY_HUES } from './palette';
 import { LAMP_SLOTS, WORLD_FRAG, WORLD_VERT } from './shaders/world';
+import { pairOf, type PatchKind } from './groundFaces';
 import { generateTexture, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
 import { FOLIAGE_UV, foliageSheet } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
@@ -182,12 +184,12 @@ export interface WorldMaterialOptions {
   bomb?: boolean; // organic textures never repeat: eight shifted, turned copies blended by the world's noise (shaders/world.ts sampleMap)
   patternOffset?: readonly [number, number]; // blend a second sample shifted along a material's pattern, in units of one texture repeat
   texture2?: TextureKind; // a second texture blended in by the geometry's aSplat attribute (roads)
-  texture3?: TextureKind; // a third laid over the ground in patches of world-space noise (shaders/world.ts; round 32)
+  texture3?: PatchKind; // a third laid over the ground in patches of world-space noise (shaders/patches.ts; round 32); 2026-12-31: or two of them, `a+b`, the second where that noise is low and on slopes
   texture4?: TextureKind; // the ground of the region beside, blended in by the geometry's aEdge toward their border (terrainMesh.ts; round 55)
   texture5?: TextureKind; // its road's, cross-faded with `texture2` by the same share, where the two regions' roads differ
   laid?: { bomb: boolean; patches: number }; // 2026-12-22: `texture2` and `texture5` are no roads but grounds laid over this one by aSplat (a beach, or the region across a corner): organic or not, and how this ground's patches give way to them (-1 as to a beach; 0 or 1 as `patchFade` does)
   patchFade?: boolean; // `texture3`'s patches fade out toward that border (where the region beside has other patches)
-  patch?: readonly [begin: number, soft: number]; // where those patches begin in the noise (0.5 is the middle of it) and how soft their edge is
+  patch?: readonly [begin: number, soft: number, second?: number, slope?: number]; // where those patches begin in the noise (0.5 is the middle of it) and how soft their edge is; and below what of it the second of a pair lies, and how much a slope adds to that
   eldritch?: number; // 0..1: how far the body refuses to hold its shape (shaders/eldritch.ts)
   bodyScale?: number; // metres: the body's height, which that is measured in
   shore?: boolean; // the ground is washed by the sea where it meets it: a wet band and lace of foam, breathing with the swell (round 30)
@@ -244,7 +246,51 @@ const painted = new Map<string, Uint8Array>(); // off the page's thread, and not
 /** A surface's picture painted elsewhere (render/madeAhead.ts), its height in it: kept unless it was wanted before it came. */
 export function keepTexture(kind: TextureKind, seed: number, pixels: Uint8Array): void {
   const key = `${kind}:${seed}`;
-  if (!textures.has(key)) painted.set(key, pixels);
+  const worn = textures.get(key);
+  if (!worn) return void painted.set(key, pixels);
+  if (!isScan(kind)) return;
+  (worn.image.data as Uint8Array).set(pixels); // (2026-12-31: a photographed ground wanted before its file was read has worn the painted one that stands in for it)
+  worn.needsUpdate = true;
+  for (const p of pairs) if (p.seed === seed && (p.a === kind || p.b === kind)) {
+    p.again();
+    p.tex.needsUpdate = true;
+  }
+}
+
+/** The pictures of two grounds one above the other, each a tile of its own (2026-12-31; shaders/patches.ts): a realm's two patches, for the price of one slot. */
+export function pairTexture(a: TextureKind, b: TextureKind, seed: number): THREE.DataTexture {
+  const key = `${a}+${b}:${seed}`;
+  const cached = textures.get(key);
+  if (cached) return cached;
+  const both = (): Uint8Array => {
+    const [up, down] = [a, b].map((kind) => createTexture(kind, seed).image.data as Uint8Array) as [Uint8Array, Uint8Array];
+    const out = new Uint8Array(up.length + down.length);
+    out.set(up);
+    out.set(down, up.length);
+    return out;
+  };
+  const size = texelsOf(a);
+  if (size !== texelsOf(b)) throw new Error(`${key}: two tiles of different sizes`);
+  const tex = crispTexture(key, both(), size, 2 * size);
+  textures.set(key, tex);
+  pairs.push({ a, b, seed, again: () => (tex.image.data as Uint8Array).set(both()), tex });
+  return tex;
+}
+const pairs: { a: TextureKind; b: TextureKind; seed: number; again: () => void; tex: THREE.DataTexture }[] = [];
+
+/** How a ground hides that it is a tile (shaders/world.ts `bombed`). */
+const bombOf = (organic: boolean | undefined, kind: TextureKind | undefined): number => (organic ? (isCombed(kind) ? 2 : 1) : 0);
+
+function crispTexture(name: string, pixels: Uint8Array, width: number, height: number): THREE.DataTexture {
+  const tex = new THREE.DataTexture(pixels, width, height);
+  tex.name = name; // the glitch hunts name what they find by it
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
@@ -259,14 +305,7 @@ export function createTexture(kind: TextureKind, seed: number, detail = true): T
     packHeight(pixels, kind, seed);
   }
   const size = texelsOf(kind);
-  const tex = new THREE.DataTexture(pixels, size, size);
-  tex.name = key; // the glitch hunts name what they find by it
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestMipmapNearestFilter;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
+  const tex = crispTexture(key, pixels, size, size);
   textures.set(key, tex);
   return tex;
 }
@@ -328,10 +367,12 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   const neutralCloth = !!o.neutralCloth || !!o.surface || !!o.emissive || !!o.panes || (o.opacity ?? 1) < 1;
   const map = (kind: TextureKind): THREE.DataTexture => createTexture(kind, o.seed ?? 1, kind !== 'cloth' || !neutralCloth);
   const solid = !o.foliage && !o.figure && !o.character && !o.surface && !o.panes && (o.emissive ?? 0) <= SHEEN && !o.eldritch && (o.opacity ?? 1) >= 1;
+  const patches = pairOf(o.texture3);
+  const layers = [o.texture, o.texture2, patches[0], o.texture4, o.texture5, patches[1]] as const; // as the shader's slots stand, and the second of its patches last
   const variation = new Float32Array(10); // (mean, amplitude) for each of the five map slots
   const finish = o.finish;
   if (solid && !o.gloss && !o.wake && !o.tread && finish !== 'polished' && (!o.neutralCloth || finish)) {
-    [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
+    [o.texture, o.texture2, patches[0], o.texture4, o.texture5].forEach((kind, i) => {
       if (!kind) return;
       const amplitude = VARIATION[i === 0 && finish ? finish : kind];
       if (amplitude) variation.set([meanValue(map(kind)), amplitude], i * 2);
@@ -339,10 +380,10 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
   }
   const relief = solid && !o.bomb ? RELIEF[o.texture] ?? 0 : 0;
   // 2026-12-20: each slot's surface relief (render/reliefAtlas.ts): its layer, the slope a byte means and its form's depth, or -1 where it has none
-  const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
+  const reliefSlots = new Float32Array([-1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0]);
   const blades = o.sway && o.texture === 'grass'; // leaves and grass: a tint and no ground
   if (solid && !o.carving && !o.tread && !o.wake && !blades && !o.gloss && !o.neutralCloth && finish !== 'polished' && finish !== 'metal') { // (a carved face has the carving's relief)
-    [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => {
+    layers.forEach((kind, i) => {
       const slot = kind && reliefSlot(kind, o.seed ?? 1, () => map(kind).image.data as Uint8Array);
       if (!slot) return;
       reliefSlots.set(slot, i * 4);
@@ -351,10 +392,10 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
     });
   }
   // 2026-12-23: a layer of the land that is snow has -2 there: no relief of its own, but the snow's (shaders/snow.ts)
-  const snow = !!o.snow && [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].includes('snow');
-  if (snow) [o.texture, o.texture2, o.texture3, o.texture4, o.texture5].forEach((kind, i) => kind === 'snow' && reliefSlots.set([-2, 0, 0, 0], i * 4));
+  const snow = !!o.snow && layers.includes('snow');
+  if (snow) layers.forEach((kind, i) => kind === 'snow' && reliefSlots.set([-2, 0, 0, 0], i * 4));
   const trodden = snow && o.texture2 === 'snow' && !o.laid && !!o.roadWear?.some((x) => x > 0); // a road through it
-  const alone = snow && [o.texture2, o.texture3, o.texture4, o.texture5].every((kind) => kind === undefined || kind === 'snow') && o.texture === 'snow'; // nothing but snow in any of its layers: the shader leaves out all that other grounds need
+  const alone = snow && layers.slice(1).every((kind) => kind === undefined || kind === 'snow') && o.texture === 'snow'; // nothing but snow in any of its layers: the shader leaves out all that other grounds need
   const alike = trodden && o.texture === 'snow' && !o.texture5; // of the land's own snow: nothing of it is looked up again
   const roadRelief = solid && o.texture2 ? RELIEF[o.texture2] ?? 0 : 0;
   // 2026-12-21: a face with a form, drawn by the near field up close as patches displaced by it (render/displaceField.ts): not what moves
@@ -373,17 +414,17 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       uMap2: { value: map(o.texture2 ?? o.texture) },
       uHasMap2: { value: o.texture2 && !alike ? 1 : 0 },
       ...(snow && { uSnowRoad: { value: trodden ? 1 : 0 } }),
-      uMap3: { value: map(o.texture3 ?? o.texture) },
+      uMap3: { value: patches[1] ? pairTexture(patches[0]!, patches[1], o.seed ?? 1) : map(patches[0] ?? o.texture) },
       uHasMap3: { value: o.texture3 ? 1 : 0 },
       uMap4: { value: map(o.texture4 ?? o.texture) },
       uHasMap4: { value: o.texture4 ? 1 : 0 },
       uMap5: { value: map(o.texture5 ?? o.texture2 ?? o.texture) },
       uHasMap5: { value: o.texture5 ? 1 : 0 },
       uPatchFade: { value: o.patchFade ? 1 : 0 },
-      uPatch: { value: new THREE.Vector2(...(o.patch ?? [0.54, 0.08])) },
+      uPatch: { value: new THREE.Vector4(o.patch?.[0] ?? 0.54, (o.patch?.[1] ?? (patches[1] ? 0.1 : 0.08)) + (patches[1] ? (isCombed(patches[0]) ? 1 : 0) + (isCombed(patches[1]) ? 2 : 0) : 0), patches[1] ? (o.patch?.[2] ?? 0.42) : -2, o.patch?.[3] ?? 0.7) },
       uVary: { value: o.vary ?? 0 },
-      uBomb: { value: o.bomb ? 1 : 0 },
-      ...(o.laid && { uLaid: { value: new THREE.Vector2(o.laid.bomb ? 1 : 0, o.laid.patches) } }),
+      uBomb: { value: bombOf(o.bomb, o.texture) },
+      ...(o.laid && { uLaid: { value: new THREE.Vector2(bombOf(o.laid.bomb, o.texture2), o.laid.patches) } }),
       uPatternOffset: { value: new THREE.Vector2(...(o.patternOffset ?? [0, 0])) },
       uUvScale: { value: new THREE.Vector2(su, sv) },
       uUvScroll: { value: new THREE.Vector2(du, dv) },

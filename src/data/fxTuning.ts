@@ -261,7 +261,7 @@ export const HDR = {
   keep: 0.8, // the share of its own colour a lamp's light keeps through the realm's grade (0: graded as the moonlight is, as before)
   keepMost: 0.7, // ...the grade's share past which no more is taken back (a failing mind drains the lamplight with the rest)
   // how much brighter than its drawn colour a thing that shines is (1: as before)
-  emit: { flame: 2.6, pane: 1.7, halo: 1.3, moon: 2.2, lit: 1.6 }, // a flame's pixels, a lit window's glass, a lamp's halo, the moon's disc, and whatever else is lit of itself (a lamp's glass, a rune, the lantern's wick)
+  emit: { flame: 2.6, pane: 1.7, halo: 1.3, moon: 1.3, lit: 1.6 }, // a flame's pixels, a lit window's glass, a lamp's halo, the moon's disc, and whatever else is lit of itself (a lamp's glass, a rune, the lantern's wick)
 };
 
 /**

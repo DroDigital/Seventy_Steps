@@ -5,6 +5,7 @@
  * takes it; hide, water and cloth do not, and are drawn as they always were.
  */
 import type { TextureKind } from '../render/textures';
+import { SCAN_KINDS, SCANS, type ScanKind } from './groundScans';
 
 export interface ReliefTune {
   strength: number; // how far the slopes turn the normal the lantern and the lamps light (1: as made)
@@ -18,6 +19,12 @@ export interface ReliefTune {
   deep: number; // 2026-12-21: metres from the form's lowest to its highest: how far a face up close is sunk where its form is lowest (render/shaders/displace.ts), and what the form's shadow is cast by (render/shaders/relief.ts reliefMarch)
   pool?: number; // how much standing water the ground holds, 0..1 (data/rainTuning.ts PUDDLE: how readily a puddle stands on it, and how full a drowned hall's joints are): what is laid or hard holds it, what is soft drinks it (none given: 0, never any)
 }
+
+// 2026-12-31: the photographed grounds (data/groundScans.ts), their form read whole, fine and broad alike
+const scanned = Object.fromEntries(SCAN_KINDS.map((kind) => {
+  const [strength, deep, pool] = SCANS[kind].relief;
+  return [kind, { strength, depth: 2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.45, 0.3], invert: false, deep, pool }];
+})) as unknown as Record<ScanKind, ReliefTune>;
 
 export const SURFACE_RELIEF = {
   on: false, // the switch before the game reads its settings, and in the tests and tools (render/reliefAtlas.ts `setRelief`); main.ts then follows Settings › Display
@@ -140,5 +147,6 @@ export const SURFACE_RELIEF = {
     crag: { strength: 1, depth: 2.6, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1.25, scales: [1, 0.5, 0.3], invert: false, deep: 0.09, pool: 1 },
     setts: { strength: 1, depth: 2.2, range: 0.9, cavity: 0.5, floor: 0.6, bevel: 1.25, scales: [1, 0.35, 0.2], invert: false, deep: 0.05, pool: 1 },
     // none for hide, water and cloth: a horse's coat, the water's own surface and a figure's cloth are not this work's (docs/SURFACE_MAPS.md)
+    ...scanned,
   } as Partial<Record<TextureKind, ReliefTune>>,
 };
