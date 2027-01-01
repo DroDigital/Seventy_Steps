@@ -58,7 +58,7 @@ interface Foot {
   y: number; // ...how high its point was drawn...
   off: number; // ...how far it yet is, since that changed, from where it is to be, metres up (or a foot, since its own step was cut short)...
   rose: number; tip: number; // ...how fast it rose, metres a second, and how far its heel was up of itself...
-  sinks: number; falls: number; // ...of a foot whose own step was cut short: how fast `off` changes, and the seconds till there is nothing left of it...
+  sinks: number; falls: number; heel: number; // ...of a foot whose own step was cut short: how fast `off` changes, the seconds till there is nothing left of it, and how far its heel is yet up besides what it does now...
   over: number; // ...how high over the ground the lowest of it is kept as it goes along...
   sx: number; sz: number; // ...and where its clip had it, in the body's own space
   led: boolean; // its loop had it on the ground
@@ -126,7 +126,7 @@ const rise = (u: number): number => 1 - Math.abs(2 * Math.min(1, Math.max(0, u))
 export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | null, stood: Gait, root: number): Feet {
   const n = rig.legs.length;
   const staffs = staffsOf(rig);
-  const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, rose: 0, tip: 0, sinks: 0, falls: 0, over: 0, sx: 0, sz: 0, led: false }));
+  const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, rose: 0, heel: 0, tip: 0, sinks: 0, falls: 0, over: 0, sx: 0, sz: 0, led: false }));
   const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
   const held = new Float32Array(n).fill(1);
@@ -396,10 +396,11 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         }
         else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
           if (begun) foot.falls = 0;
-          else if (stepped && !foot.step && foot.y > sy + lift) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
+          else if (stepped && !foot.step && foot.y > sy + lift) [foot.off, foot.sinks, foot.falls, foot.heel] = [foot.y - (sy + lift), foot.rose, FEET.cut * root, foot.tip - tip];
           if (foot.falls > 0) {
-            fade(E, foot.tip, 0, foot.falls, dt);
-            tip += E[0];
+            fade(E, foot.heel, 0, foot.falls, dt);
+            foot.heel = E[0];
+            tip += foot.heel;
             fade(E, foot.off, foot.sinks, foot.falls, dt);
             [foot.off, foot.sinks] = E;
             foot.falls -= dt;
