@@ -21,8 +21,8 @@ import { SEA_FRAG, SEA_VERT } from './shaders/sea';
 import { wavesTexture } from './waterWaves';
 import { worldUniforms } from './worldMaterial';
 
-/** How hard the wind drives the sea: 1 as it lies, raised by weather and by the realm (worldLife.ts). */
-export const SEA = { chop: { value: 1 } };
+/** How hard the wind drives the sea: 1 as it lies, raised by weather and by the realm (worldLife.ts); and the cold light it gives where it is stirred (render/wonders/seaGlow.ts; 0 0 0: none). */
+export const SEA = { chop: { value: 1 }, fire: { value: new THREE.Vector3() } };
 
 const LEVELS = 4;
 const CELLS = 48;
@@ -80,6 +80,7 @@ export function createSea(rooms: readonly Rect[] = []): Sea {
     uniforms: {
       ...worldUniforms,
       uChop: SEA.chop,
+      uSeaFire: SEA.fire,
       uSeaLevel: { value: WORLD.seaLevel },
       uSeaMask: { value: mask.texture },
       uSeaMaskBounds: { value: mask.bounds },
