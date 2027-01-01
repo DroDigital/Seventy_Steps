@@ -137,7 +137,7 @@ function gladeAt(plan: Plan, x: number, z: number): typeof inGlade {
   inGlade.ring = null;
   const of = plan.sheet.planting.glades;
   const deep = of?.deep ?? 0;
-  const wild = of?.rings ? 0.5 : 1.6; // (what is laid in rings was laid out by someone)
+  const wild = of?.rings ? 0.22 : 1.6; // (what is laid in rings was laid out by someone)
   for (const q of plan.sheet.glades) {
     const [dx, dz] = [x - q.x, z - q.z];
     if (Math.abs(dx) > q.r + deep + 1 || Math.abs(dz) > q.r + deep + 1) continue;
