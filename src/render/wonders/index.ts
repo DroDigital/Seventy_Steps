@@ -118,7 +118,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createSeaLice(scene, g),
       createShoal(scene, water, audio),
       createLakeFish(scene, lights),
-      createPack(scene),
+      createPack(scene, flecks),
       createShapes4(scene, lights),
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),

@@ -32,8 +32,8 @@ export const MARSHES: Readonly<Partial<Record<string, MarshRule>>> = __DEMO__ ? 
   rlyeh: { brim: 0.14, filled: 0.8, deep: 0.3, least: 20, most: 90, road: 1.2, pad: 1, wall: 0.4, place: 4, tint: [0.06, 0.1, 0.095], foam: [0.34, 0.42, 0.38], murk: 5 },
   // the Mountains' ice is cracked through to the sea under it, and in the hollows of it the water stands black and does not freeze: the seals see to that (At the Mountains of Madness: "fat seals")
   mountains: { brim: 0.16, filled: 0.88, deep: 0.5, least: 24, most: 190, road: 3, pad: 2, wall: 1, place: 6, tint: [0.03, 0.055, 0.075], foam: [0.66, 0.75, 0.82], murk: 10 },
-  // The Dreamlands' drinking places, under the eaves of its woods (The Dream-Quest of Unknown Kadath: "quaint lumbering buopoths come shyly out of that wood to drink"): clear, and the sky in them
-  dreamlands: { brim: 0.34, filled: 0.88, deep: 0.5, least: 84, most: 300, road: 2.5, pad: 2, wall: 2, place: 7, tint: [0.09, 0.125, 0.19], foam: [0.5, 0.52, 0.6], murk: 2.6 },
+  // The Dreamlands' drinking places, under the eaves of its woods (The Dream-Quest of Unknown Kadath: "quaint lumbering buopoths come shyly out of that wood to drink"), and in the dark of them its lit fish ("Some phosphorescent fish"; render/wonders/lakeFish.ts)
+  dreamlands: { brim: 0.34, filled: 0.88, deep: 0.5, least: 84, most: 300, road: 2.5, pad: 2, wall: 2, place: 7, tint: [0.075, 0.08, 0.15], foam: [0.45, 0.44, 0.55], murk: 5 },
 };
 
 /** How its pools are found and drawn. */
