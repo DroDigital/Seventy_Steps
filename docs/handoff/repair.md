@@ -20,3 +20,14 @@
 15. nug: nug_roll 57-97 a held pose in the hit frames: what hangs loose should go on moving through a long hit window.
 16. yeb: lying.ts `down` (LIES.swings): a link coming down nearly upright flips to its other side, up to 96 degrees in a frame (lashL6@49 in cleft:back:heavy); trunk tip 6 % under the floor in death.
 Seen by me on the sheets: zkauba leg wounds draw a big dark hole in the coat; ghatanothoa mass:front:heavy trunk's end on the floor.
+
+# What the tuners of the last 24 found in the engine (2026-12-31), for the repair round
+1. Two habits at once add up on the same arm: `layHabits` (life/habit.ts) lets a second begin whatever bones it turns, and while the body speaks. Let none begin whose bones another is using. (Charles le Sorcier's first version)
+2. A loop's `adds` come on at their steepest as an act ends (`layLoops`, life/loops.ts, a first-order `near`): an eased start. (the Black Man, arrive to idle)
+3. A guarding hand goes past the arm it should hold: hypnos@1 `armL:left`, `foreL:left`, frames 19-43, with no `own` at all (life/hold.ts or guard.ts).
+4. `casts.blows` is found by the clip's exact name (life/cast.ts:302) and says nothing when a later phase's clip is called `name@1`: fall back to the base name as `layAdds` does; look at every boss with `later.casts`.
+5. The Other Gods' right thigh turns over by 58 to 68 degrees in one frame when that foot is snatched up (footR:front:heavy 7-8, chest:left:heavy, legR:left:heavy): the knee's side chosen anew for a leg folded short (life/legs.ts, limb.ts). The left does not.
+6. `side: 'far'` is said for the struck side and is not mirrored as `pair` is: motionTypes.ts does not say so; look for wrong signs in the files that use it.
+7. The film tool's voice starts at once (`loud` in tools/motion/rows.mjs: .55 in one tick) where the game eases it in (bossPresence.ts `voiceAttack`).
+8. Wilbur Whateley: his hide and the pink of the eyes on his hips show through the coat in the first phase (`stand:1 --view near,front --size 460`, in the clips too). See whether the game shows it.
+9. `hurt.own` cannot be limited to the side a blow came from.
