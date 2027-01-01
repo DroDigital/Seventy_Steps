@@ -34,6 +34,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
+await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
 await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html${args.includes('--coded') ? '?coded' : ''}`, { timeout: 180_000 });
 await page.waitForFunction(() => window.studioReady, null, { timeout: 180_000 });
 const shots = [];

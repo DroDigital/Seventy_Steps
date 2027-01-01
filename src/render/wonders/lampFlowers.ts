@@ -8,7 +8,7 @@ import type { V3 } from '../../core/geom';
 import { LAMP_FLOWERS as F } from '../../data/wonders';
 import { FLOWER_PART as PART, LAMP_FLOWER_FRAG, LAMP_FLOWER_VERT } from '../shaders/lampFlower';
 import { worldUniforms } from '../worldMaterial';
-import { bloomBatch, bloomMaterial, type BloomBatch } from './bloom';
+import { bloomBatch, bloomMaterial } from './bloom';
 import { chunksWithin, spotsOf, type Spot } from './beds';
 import type { GlowLights } from './glowLights';
 import type { Seen } from './medusaLife';
@@ -75,16 +75,11 @@ export function stir(f: Flower, dt: number, seen: Seen, over: readonly V3[]): vo
 
 export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): LampFlowers {
   const uTints = { value: F.tints.flatMap((row) => row.map((c) => new THREE.Vector3(...c))) };
-  let stems: BloomBatch | null = null;
-  let heads: readonly BloomBatch[] = []; // the sculpt's: whole, and thinned out
-  const make = (): BloomBatch => {
-    const from = sculptOf('lamp_flower');
-    if (from) {
-      const skin = bloomMaterial(from, uTints, { petal: F.petal });
-      heads = from.lods.map((l) => bloomBatch(scene, sculptGeometry(l, new THREE.InstancedBufferGeometry()) as THREE.InstancedBufferGeometry, skin, CAPACITY));
-    }
-    return bloomBatch(scene, lampFlowerGeometry(!from), new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTints }, vertexShader: LAMP_FLOWER_VERT, fragmentShader: LAMP_FLOWER_FRAG, side: THREE.DoubleSide }), CAPACITY);
-  };
+  // (made with the world, the sculpts having been read before it: none of its shaders is built as the first of them is seen)
+  const from = sculptOf('lamp_flower');
+  const skin = from && bloomMaterial(from, uTints, { petal: F.petal });
+  const heads = from && skin ? from.lods.map((l) => bloomBatch(scene, sculptGeometry(l, new THREE.InstancedBufferGeometry()) as THREE.InstancedBufferGeometry, skin, CAPACITY)) : []; // the sculpt's: whole, and thinned out
+  const stems = bloomBatch(scene, lampFlowerGeometry(!from), new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTints }, vertexShader: LAMP_FLOWER_VERT, fragmentShader: LAMP_FLOWER_FRAG, side: THREE.DoubleSide }), CAPACITY);
 
   const about = new Map<string, Flower[]>();
   let looked = 0;
@@ -110,10 +105,9 @@ export function createLampFlowers(scene: THREE.Object3D, lights: GlowLights): La
       if (hidden) {
         about.clear();
         looked = 0;
-        for (const b of stems ? [stems, ...heads] : []) b.begin(), b.end();
+        for (const b of [stems, ...heads]) b.begin(), b.end();
         return;
       }
-      stems ??= make();
       const all_ = [stems, ...heads];
       for (const b of all_) b.begin();
       if ((looked -= dt) <= 0) gather(eye), (looked = 0.7);
