@@ -3,7 +3,7 @@
  * (lying.ts); but a trunk pressed down for a leap, or thrown over on its side by a blow, went where that took it: the rat's breast, his
  * elbows and his face through the floor by up to a quarter of his height. So of the trunk, the neck and the head the skin that comes lowest
  * is looked for in every picture, and the whole body borne up by what it would be under the ground: it lies on that, as a thing thrown down
- * does, and rolls over its own flank. Where its own clip has it lower, there it may be.
+ * does, and rolls over its own flank. As deep as its own clip has any of that, it may be.
  * And an elbow or a knee that would go under it is turned up and out about the line from the shoulder to the hand, as that of any beast that
  * crouches is. Pure numbers, no Three.js; nothing is allocated a frame.
  */
@@ -75,11 +75,12 @@ export function createUpheld(model: CreatureModel, rig: Rig, motion: Motion, idl
   if (!flesh.length) return null;
   const eases = UPHELD.eases * height;
   return (pose, clip, stand, amount) => {
-    let short = -Infinity;
+    let [low, own] = [Infinity, 0];
     for (const f of flesh) {
-      if (stand.p[f.bone * 3 + 1] > f.reach + eases) continue;
-      short = Math.max(short, Math.min(0, lowestOf(model, f.ends, clip, pose.scl)) - lowestOf(model, f.ends, stand, pose.scl));
+      if (stand.p[f.bone * 3 + 1] <= f.reach + eases) low = Math.min(low, lowestOf(model, f.ends, stand, pose.scl));
+      if (clip.p[f.bone * 3 + 1] <= f.reach) own = Math.min(own, lowestOf(model, f.ends, clip, pose.scl)); // (where the ground gives way to one part of it, it does to the rest)
     }
+    const short = own - low;
     const up = lifted(short, eases) * amount;
     if (!(up > 1e-5)) return;
     carryBone(model, pose, stand, rig.hips, 0, up, 0);
