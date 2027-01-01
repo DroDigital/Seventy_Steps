@@ -123,7 +123,8 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
   let [least, part] = [Infinity, MIDDLE];
   for (let i = 0; i < p.n; i++) {
     for (const y of AIMED) {
-      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z);
+      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z, among ? least + SOLID.keepsTo : Math.max(least + SOLID.keepsTo, before));
+      if (near === Infinity) continue; // (further than what he has: a body of sixty parts is looked at three times a frame)
       const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
       if (!among && off < SOLID.before && near < before) before = near;
       const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
@@ -141,14 +142,17 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
 
 const AIMED = [COMBAT.knee, STANCE.blade] as const;
 const AT = { x: 0, z: 0 }; // the point of its line that the part last asked is nearest at
-/** How far (x, y, z) is from the skin of the capsule at `o`. */
-function towards(c: Float32Array, o: number, x: number, y: number, z: number): number {
+/** How far (x, y, z) is from the skin of the capsule at `o`; Infinity where that is further than `most`. */
+function towards(c: Float32Array, o: number, x: number, y: number, z: number, most: number): number {
   const [dx, dy, dz] = [c[o + 3] - c[o], c[o + 4] - c[o + 1], c[o + 5] - c[o + 2]];
   const span = dx * dx + dy * dy + dz * dz;
   const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - c[o]) * dx + (y - c[o + 1]) * dy + (z - c[o + 2]) * dz) / span)) : 0;
-  AT.x = c[o] + dx * t;
-  AT.z = c[o + 2] + dz * t;
-  return Math.max(0, Math.hypot(x - AT.x, y - c[o + 1] - dy * t, z - AT.z) - c[o + 6]);
+  const [nx, ny, nz] = [c[o] + dx * t, c[o + 1] + dy * t, c[o + 2] + dz * t];
+  const past = most + c[o + 6] + 1e-6;
+  if ((x - nx) * (x - nx) + (y - ny) * (y - ny) + (z - nz) * (z - nz) > past * past) return Infinity;
+  AT.x = nx;
+  AT.z = nz;
+  return Math.max(0, Math.hypot(x - nx, y - ny, z - nz) - c[o + 6]);
 }
 /** The angle between two ways across the ground, radians. */
 const aside = (ax: number, az: number, bx: number, bz: number): number => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
