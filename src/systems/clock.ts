@@ -24,8 +24,11 @@ const smooth = (a: number, b: number, x: number): number => {
  */
 export const NIGHT = { hurried: 0 };
 
+/** How many nights have gone by at `seconds` of play, and where in this one it is (the part after the point). */
+export const nightOf = (seconds: number): number => (seconds + NIGHT.hurried) / CLOCK.night + CLOCK.start;
+
 /** Where in the night `seconds` of play are (0..1). */
-export const phaseOf = (seconds: number): number => ((((seconds + NIGHT.hurried) / CLOCK.night + CLOCK.start) % 1) + 1) % 1;
+export const phaseOf = (seconds: number): number => ((nightOf(seconds) % 1) + 1) % 1;
 
 /** Where in the night an hour begins. */
 export const HOUR_FROM: Readonly<Record<Hour, number>> = { gloaming: 0, deep: 0.14, waning: 0.7 };
