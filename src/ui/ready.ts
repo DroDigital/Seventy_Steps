@@ -15,6 +15,7 @@ import { isWeapon } from '../data/weapons';
 import { ASSETS, asset, type Asset } from '../render/assets';
 import { bufferTheme } from '../render/audio/music';
 import { modelQuality } from '../render/autoQuality';
+import { groundsAbout } from '../render/groundsSent';
 import { makeAhead } from '../render/madeAhead';
 import { MODELS } from '../render/models/modelSwitch';
 import { reliefHeld, setRelief } from '../render/reliefAtlas';
@@ -55,7 +56,7 @@ export function prepare(shell: Shell): Promise<void> {
     const pause = rest();
     if (pause) await pause;
   };
-  const ahead = makeAhead();
+  const ahead = makeAhead(groundsAbout(kept?.at));
   const stage = (shell.stage = createStage(rest, () => behind));
   Object.assign(MODELS, modelQuality(settings.resolution));
 

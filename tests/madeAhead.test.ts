@@ -13,12 +13,13 @@ import { lampFor } from '../src/render/horizonGlow';
 import { deal, makeAhead } from '../src/render/madeAhead';
 import type { Made, Task } from '../src/render/madeWorker';
 import { everyOpening, keepOpening, openingOf, outlineField } from '../src/render/portalOutline';
-import { keepForm, reliefFinish, reliefSlot, reliefStats, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
+import { groundsOf } from '../src/render/groundFaces';
+import { keepForm, layerOf, reliefFinish, reliefSlot, reliefStats, reliefUniforms, setRelief } from '../src/render/reliefAtlas';
 import { bodyOf, keepBody } from '../src/render/shotBodies';
 import { SHAPES } from '../src/render/shotShapes';
 import { keepFoliage } from '../src/render/textureFoliage';
 import { wavesTexture, wavesTile } from '../src/render/waterWaves';
-import { generateTexture, TEXTURE_SIZE } from '../src/render/textures';
+import { generateTexture, RELIEF_SIZE } from '../src/render/textures';
 import { createTexture, keepTexture, pairTexture } from '../src/render/worldMaterial';
 import { WORN } from '../src/render/wornSurfaces';
 
@@ -57,7 +58,8 @@ describe('what the thread makes', () => {
       expect(pixels).toEqual(map.image.data);
       const [layer] = reliefSlot('hewn', seed, () => map.image.data as Uint8Array)!;
       reliefFinish();
-      expect(form).toEqual((reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(layer * form!.length, (layer + 1) * form!.length));
+      const laid = layerOf(form!); // (2027-01-01: a painted kind's is laid in its layer twice as large)
+      expect(laid).toEqual((reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(layer * laid.length, (layer + 1) * laid.length));
     }
     setRelief(false);
     const own = SHAPES[SHOT_FORMS[0]]();
@@ -82,7 +84,11 @@ describe('a photographed ground (2026-12-31)', () => {
     for (let i = 0; i < N * N; i++) data.set([10, 20, 30], i * 4);
     for (let i = N * N; i < 2 * N * N; i++) data.set(i % N < N / 2 ? [0, 0, 0] : [255, 255, 255], i * 4);
     vi.stubGlobal('createImageBitmap', async () => ({ width: wide, height: 2 * N, close: () => undefined }));
-    vi.stubGlobal('OffscreenCanvas', class { getContext = () => ({ drawImage: () => undefined, getImageData: () => ({ data }) }); });
+    // (a canvas holds what of the file was last drawn on it: each of the two tiles is drawn by itself)
+    vi.stubGlobal('OffscreenCanvas', class {
+      from = 0;
+      getContext = () => ({ drawImage: (_file: unknown, _x: number, y: number) => void (this.from = -y * N * 4), getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: data.slice(this.from, this.from + w * h * 4) }) });
+    });
   };
 
   it('is read from its file, its picture and the form it is lit by, and is kept as a surface is', async () => {
@@ -97,8 +103,8 @@ describe('a photographed ground (2026-12-31)', () => {
     const [{ pixels, form }] = ground.painted as unknown as [{ pixels: Uint8Array; form: Uint8Array }];
     expect(pixels).toHaveLength(N * N * 4);
     expect([...pixels.slice(0, 4), ...pixels.slice(-4)]).toEqual([10, 20, 30, 255, 10, 20, 30, 255]);
-    const high = (x: number): number => form[((TEXTURE_SIZE / 2) * TEXTURE_SIZE + x) * 4 + 3]!;
-    expect([high(TEXTURE_SIZE / 4), high((TEXTURE_SIZE * 3) / 4)]).toEqual([0, 255]); // (the height is the file's, not that of the sand painted in code)
+    const high = (x: number): number => form[((RELIEF_SIZE / 2) * RELIEF_SIZE + x) * 4 + 3]!;
+    expect([high(RELIEF_SIZE / 4), high((RELIEF_SIZE * 3) / 4)]).toEqual([0, 255]); // (the height is the file's, not that of the sand painted in code)
   });
 
   it.each([
@@ -123,7 +129,7 @@ describe('a photographed ground (2026-12-31)', () => {
     const [layer] = reliefSlot('drift', 1, () => alone.image.data as Uint8Array)!;
     reliefFinish();
     const versions = [alone.version, pair.version];
-    const [pixels, form] = [new Uint8Array(N * N * 4).fill(7), new Uint8Array(TEXTURE_SIZE * TEXTURE_SIZE * 4).fill(9)];
+    const [pixels, form] = [new Uint8Array(N * N * 4).fill(7), new Uint8Array(RELIEF_SIZE * RELIEF_SIZE * 4).fill(9)];
     const other = (pair.image.data as Uint8Array).slice(pixels.length);
     keepTexture('drift', 1, pixels);
     keepForm('drift', 1, form);
@@ -153,21 +159,21 @@ describe('what is kept of it', () => {
   it('a form is laid in its layer at once, whether it came before that was asked for or while it waited, and never over one already made', () => {
     setRelief(true);
     reliefFinish();
-    const size = 128 * 128 * 4;
-    const layerOf = (i: number): Uint8Array => (reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(i * size, (i + 1) * size);
+    const size = RELIEF_SIZE * RELIEF_SIZE * 4;
+    const layerAt = (i: number): Uint8Array => (reliefUniforms.uReliefMaps.value.image.data as Uint8Array).slice(i * size, (i + 1) * size);
     const colour = vi.fn(() => { throw new Error('nothing is left to make'); });
     const [first, second, third] = [1, 2, 3].map((v) => new Uint8Array(size).fill(v));
     keepForm('stone', 4242, first!);
     const [before] = reliefSlot('stone', 4242, colour)!;
     expect(reliefStats.pending).toBe(0);
-    expect(layerOf(before)).toEqual(first);
+    expect(layerAt(before)).toEqual(first);
     const [waited] = reliefSlot('stone', 4243, colour)!;
     expect(reliefStats.pending).toBe(1);
     keepForm('stone', 4243, second!);
     expect(reliefStats.pending).toBe(0);
-    expect(layerOf(waited)).toEqual(second);
+    expect(layerAt(waited)).toEqual(second);
     keepForm('stone', 4242, third!);
-    expect(layerOf(before)).toEqual(first);
+    expect(layerAt(before)).toEqual(first);
     expect(reliefFinish()).toBe(0);
     setRelief(false);
   });
@@ -257,17 +263,19 @@ describe('those who wait for it', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('hear how much of the surfaces has come, and go on when all of them have, the thrown things still to come', async () => {
-    const { surfaces, bodies } = makeAhead();
+    const near = new Set<string>(groundsOf('hub')); // (2027-01-01: of the photographed grounds, those of the land one wakes on; the others are read behind the menu)
+    const { surfaces, bodies } = makeAhead(groundsOf('hub'));
     expect(Hand.all).toHaveLength(3); // (one core is left to the page)
     const shares: number[] = [];
     const done = { surfaces: false, bodies: false };
     void surfaces((s) => void shares.push(s)).then(() => (done.surfaces = true));
     void bodies().then(() => (done.bodies = true));
-    const awaited = (task: Task): boolean => 'surface' in task || 'scan' in task || 'leaves' in task || 'waves' in task;
+    const awaited = (task: Task): boolean => 'surface' in task || ('scan' in task && near.has(task.scan)) || 'leaves' in task || 'waves' in task;
     for (const hand of Hand.all) for (const task of hand.tasks) if (awaited(task)) hand.onmessage!({ data: made(task) });
     await settle();
     expect(shares).toEqual([...shares].sort((a, b) => a - b));
     expect(shares.at(-1)).toBe(1);
+    expect(Hand.all.flatMap((hand) => hand.tasks).filter((task) => 'scan' in task && awaited(task))).toHaveLength(near.size);
     expect(done).toEqual({ surfaces: true, bodies: false });
     for (const hand of Hand.all) {
       expect(hand.tasks.map(awaited)).toEqual(hand.tasks.map(awaited).sort((a, b) => Number(b) - Number(a))); // (what the menu waits for, first)
