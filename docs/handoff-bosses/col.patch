@@ -126,10 +126,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..a978dfaa1
+index 000000000..63dec7248
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,86 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -141,7 +141,8 @@ index 000000000..a978dfaa1
 +  ramp: 0.018, // metres a frame it gains each frame it goes on
 +  deeper: 1, // and by how much more of both for each metre he stands within a part, up to one metre: what has come down about him, a colossus's foot, has him out again the sooner
 +  bears: 0.1, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
-+  strides: 0.2, // ...a colossus's, whose foot comes down further off at one step than he walks in a second, up to this...
++  strides: 0.2, // ...one of a body that towers, whose foot comes down further off at one step than he walks in a second, and whose rim sways as far, up to this...
++  towers: 10, // (metres: such a body is higher than this)
 +  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
 +  ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
 +  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
@@ -165,8 +166,8 @@ index 000000000..a978dfaa1
 +  // The way out.
 +  jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
 +  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
-+  waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
-+  maze: { cell: 0.3, most: 2000, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
++  waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
++  maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
 +  lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
 +
 +  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
@@ -964,10 +965,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..a200529c7
+index 000000000..21d844b97
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,730 @@
+@@ -0,0 +1,739 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1136,10 +1137,19 @@ index 000000000..a200529c7
 +  }
 +}
 +
++/** Whether the part at `o` of those about him is near enough to (x, z) to be measured. */
++function beside(o: number, x: number, z: number, radius: number): boolean {
++  const reach = near[o + 6] + radius;
++  const [ax, bx] = [near[o], near[o + 3]];
++  if ((ax < bx ? ax : bx) - reach > x || (ax > bx ? ax : bx) + reach < x) return false;
++  const [az, bz] = [near[o + 2], near[o + 5]];
++  return (az < bz ? az : bz) - reach <= z && (az > bz ? az : bz) + reach >= z;
++}
++
 +/** The deepest he stands in what is about him, past what each part is allowed; not in what is of the kind `but`. */
 +function worst(x: number, y: number, z: number, radius: number, height: number, but = 0): number {
 +  let deep = 0;
-+  for (let k = 0; k < count; k++) if (!(kinds[k] & but)) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
++  for (let k = 0; k < count; k++) if (!(kinds[k] & but) && beside(k * 7, x, z, radius)) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
 +  return deep;
 +}
 +
@@ -1151,6 +1161,7 @@ index 000000000..a200529c7
 +    let [k, bx, bz] = [-1, 0, 0];
 +    deep = 0;
 +    for (let j = 0; j < count; j++) {
++      if (!beside(j * 7, atX, atZ, radius)) continue;
 +      const over = depthOf(near, j * 7, atX, y, atZ, radius, height, midX[j], midZ[j]) - allow[j];
 +      if (over > deep) [deep, k, bx, bz] = [over, j, outX, outZ];
 +    }
@@ -1197,7 +1208,7 @@ index 000000000..a200529c7
 +const BEGUN = CELLS * 2 * CELLS + CELLS; // his own place in it
 +const acrossOf = (cell: number): number => Math.floor(cell / (2 * CELLS)) - CELLS;
 +const alongOf = (cell: number): number => (cell % (2 * CELLS)) - CELLS;
-+const BESIDE = [2 * CELLS, -2 * CELLS, 1, -1];
++const STEPS = [2 * CELLS, -2 * CELLS, 1, -1];
 +
 +/**
 + * Whether the place `begun` is in the open: a way leads from there on foot, clear of all that is about him, to out past `reach` metres from (cx, cz), or over
@@ -1218,7 +1229,7 @@ index 000000000..a200529c7
 +    }
 +    if (far > reach * reach || ++wide > most) return true;
 +    const here = next.splice(best, 1)[0];
-+    for (const by of BESIDE) {
++    for (const by of STEPS) {
 +      const there = here + by;
 +      if (been.has(there)) continue;
 +      been.add(there);
@@ -1229,15 +1240,14 @@ index 000000000..a200529c7
 +}
 +
 +/**
-+ * The shortest way from where he stands, in a pocket, to the open, through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
++ * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
 + * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket.
 + */
 +function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>): number[] | null {
 +  const { cell, most, cone } = SOLID.maze;
 +  const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
-+  const next: number[] = [BEGUN];
-+  for (let i = 0; i < next.length && came.size < most; i++) {
-+    const here = next[i];
++  const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
++  for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
 +    const [x, z] = [acrossOf(here) * cell, alongOf(here) * cell];
 +    const on = x * goX + z * goZ;
 +    if (!shut.has(here) && on > cone * Math.hypot(x, z) && stands(g, at.x + x, at.y, at.z + z, radius, height) && inOpen(g, at, here, cx, cz, reach, radius, height, shut)) {
@@ -1246,11 +1256,12 @@ index 000000000..a200529c7
 +      return way;
 +    }
 +    if (on < -2 * cell) continue; // (not back the way he comes from)
-+    for (const by of BESIDE) {
++    for (const by of STEPS) {
 +      const there = here + by;
 +      if (came.has(there)) continue;
 +      came.set(there, here);
-+      if (stands(g, at.x + acrossOf(there) * cell, at.y, at.z + alongOf(there) * cell, radius, height, but)) next.push(there);
++      const [nx, nz] = [at.x + acrossOf(there) * cell, at.z + alongOf(there) * cell];
++      if (stands(g, nx, at.y, nz, radius, height, but)) (next[hard + 1 + Math.ceil(worst(nx, at.y, nz, radius, height) * 10)] ??= []).push(there);
 +    }
 +  }
 +  return null;
@@ -1374,9 +1385,8 @@ index 000000000..a200529c7
 +      if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
 +      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
 +    } else if (begun < count && stage === 'holds') {
-+      const great = hasStance(g, id);
-+      ram = Math.max(ram, flies ? SOLID.ram : great ? SOLID.strides : 0);
-+      if (!flies && !ba?.move && great && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
++      ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
++      if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
 +      const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
 +      if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
 +    }

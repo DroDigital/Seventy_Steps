@@ -8,7 +8,7 @@
 import { MAN } from '../motionKinds';
 import { COLLAR, HEAD, man, TRUNK } from '../motionRigs';
 import { shaped } from '../motionShapes';
-import type { Motion, MotionStroke } from '../motionTypes';
+import type { Motion, MotionHurt, MotionStroke } from '../motionTypes';
 
 const HIPS = /^hips$/;
 const NECK = /^neck$/;
@@ -85,10 +85,155 @@ const dog = (beats: number): readonly MotionStroke[] => [
   { bones: HEAD, turn: [1, -2, 6], side: 'own', from: 0.2, to: 0.95, hold: 0.5 },
 ];
 
+/** The young body's own flinch, quick and out of his hands; and then he has hold of it again. `late`: once it is his for good, he is as slow about it as he is old,
+ * and spares no hand for her wounds. */
+const hurtOf = (late: boolean): MotionHurt => ({
+  give: late ? 1.2 : 1.1, back: late ? 1 : 1.15, pain: 0.9, guard: late ? 0.2 : 1.15, looks: 0.35, slow: late ? 1.05 : 0.92, clip: 0.4, knock: { far: 0.03, hz: late ? 1.2 : 1.4, damp: 0.6, tilt: 3.5 },
+  own: [
+    // At first it is his face that the blow brings up in hers; at the last, for as long as it hurts, it is hers again.
+    { over: 1.2, does: [late ? his(-0.9, { to: 0.7, hold: 0.5 }) : his(1, { from: 0.35, to: 1, hold: 0.5 })] },
+    { // the head stays where it was knocked to, the eyes on you; and is put back with a jerk
+      at: /^head$/, not: JAW, over: 1.35,
+      does: [
+        { bones: HEAD, turn: [0, 4, 13], from: 0.04, to: 0.8, hold: 0.62 },
+        { bones: HEAD, turn: [-4, 0, -6], from: 0.66, to: 1, hold: 0.2 },
+        { bones: JAW, turn: [13, 0, 0], to: 0.4, hold: 0.3 },
+        ...(late ? reach('L', [[-55, -9, -8], [-25, -57, -47], [-17, -22, -9]], { from: 0.1, to: 0.85, hold: 0.45 }) : []), // (at the last it is her own hand that goes to it)
+      ],
+    },
+    { // the jaw hangs; and is shut
+      at: JAW, over: 1.1,
+      does: [
+        { bones: JAW, turn: [20, 10, 0], to: 0.72, hold: 0.6 },
+        { bones: HEAD, turn: [-9, -8, 0], to: 0.6, hold: 0.4 },
+        { bones: HEAD, turn: [6, 3, 0], from: 0.55, to: 1, hold: 0.3 },
+      ],
+    },
+    { // the breath goes out of her, her shoulders come in over it; and he draws her up taller than she was. An old man coughs it out
+      at: /^chest$/, over: 1.3,
+      does: [
+        { bones: TRUNK, turn: [5, 0, 0], along: true, from: 0.05, to: 0.6, hold: 0.45 },
+        { bones: COLLAR, turn: [0, -11, 6], side: 'pair', from: 0.03, to: 0.58, hold: 0.45 },
+        { bones: JAW, turn: [14, 0, 0], from: 0.02, to: 0.5, hold: 0.45 },
+        ...(late
+          ? [
+            ...reach('R', [[-8, 25, 12], [4, 31, 50], [3, 33, -2]], { from: 0.08, to: 0.95, hold: 0.5 }),
+            { bones: TRUNK, turn: [4, 0, 0], beats: 2, from: 0.44, to: 0.96 } as const,
+            { bones: HEAD, turn: [7, 0, 0], beats: 2, from: 0.47, to: 1 } as const,
+          ]
+          : [
+            { bones: TRUNK, turn: [-5, 0, 0], from: 0.56, to: 1, hold: 0.3 } as const,
+            { bones: HEAD, turn: [-5, 0, 0], from: 0.6, to: 1, hold: 0.3 } as const,
+          ]),
+      ],
+    },
+    { // she is doubled up, her knees together, an arm across
+      at: /^hips$/, over: 1.25,
+      does: [
+        { bones: TRUNK, turn: [13, 0, 0], along: true, from: 0.04, to: 0.9, hold: 0.45 },
+        { bones: HEAD, turn: [-5, 0, 5], from: 0.1, to: 0.94, hold: 0.45 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0, -0.045, -0.03], along: true, to: 0.9, hold: 0.45 },
+        ...(late ? reach('R', [[-8, 24, 12], [-2, 24, 20], [5, 23, 2]], { from: 0.06, to: 0.94, hold: 0.5 }) : []),
+      ],
+    },
+    { // the cloth is twitched back out of your reach
+      at: /^coat$/, over: 1,
+      does: [
+        { bones: TRUNK, turn: [0, 9, 0], from: 0.05, to: 0.85, hold: 0.4 },
+        { bones: HEAD, turn: [8, 0, 5], from: 0.1, to: 0.8, hold: 0.4 },
+      ],
+    },
+    { // the left is hers, and nothing to him: the shoulder drops, the arm swings dead from it, and he has not looked away
+      at: /^armL$/, over: 1.3,
+      does: [
+        ...(late ? [] : reach('L', [[11, 2, -3], [31, 37, 49], [-6, 27, 10]], { from: 0.02, to: 0.96, hold: 0.55 })),
+        { bones: CLAVL, turn: [0, 9, -16], side: 'own', from: 0.03, to: 0.9, hold: 0.5 },
+        { bones: ARML, turn: [16, 0, 0], side: 'own', beats: 2, from: 0.1, to: 0.96 },
+        { bones: TRUNK, turn: [0, 9, -8], side: 'own', from: 0.02, to: 0.88, hold: 0.45 },
+        { bones: ARMR, turn: [0, 0, late ? 16 : 0], side: 'own', from: 0.03, to: 0.9, hold: 0.45 },
+        { bones: HEAD, turn: [0, -7, 9], side: 'own', from: 0.08, to: 0.92, hold: 0.5 },
+      ],
+    },
+    { // the right he needs: it is snatched behind her, and she stands between you and it
+      at: /^armR$/, over: 1.3,
+      does: [
+        { bones: CLAVR, turn: [0, -12, -6], side: 'own', to: 0.8, hold: 0.5 },
+        { bones: TRUNK, turn: [2, -17, 0], side: 'own', from: 0.01, to: 0.9, hold: 0.55 },
+        { bones: HIPS, turn: [0, 0, 0], move: [0.02, -0.02, -0.02], side: 'own', to: 0.9, hold: 0.45 },
+        { bones: ARMR, turn: [32, 0, 4], side: 'own', from: 0.06, to: 0.88, hold: 0.5 },
+        { bones: FORER, turn: [-14, 0, 0], side: 'own', from: 0.12, to: 0.88, hold: 0.45 },
+        { bones: HEAD, turn: [0, 17, 4], side: 'own', from: 0.05, to: 0.94, hold: 0.5 },
+      ],
+    },
+    { // knocked off what it held, it flaps back
+      at: /^foreL$/, over: 1.1,
+      does: [
+        { bones: FOREL, turn: [-8, 22, 16], side: 'own', from: 0.02, to: 0.8, hold: 0.4 },
+        { bones: FOREL, turn: [-10, 0, 9], side: 'own', beats: 2, from: 0.2, to: 0.98 },
+        { bones: TRUNK, turn: [2, 9, 0], side: 'own', to: 0.85, hold: 0.45 },
+        { bones: HEAD, turn: [3, -6, -7], side: 'own', from: 0.08, hold: 0.45 },
+      ],
+    },
+    { // it is hugged to her breast, and she bends over it
+      at: /^foreR$/, over: 1.4,
+      does: [
+        { bones: ARMR, turn: [14, 0, -16], side: 'own', to: 0.3, hold: 0.2 },
+        ...reach('R', [[-22, 11, 9], [-22, 42, 73], [-1, 29, -3]], { from: 0.12, to: 0.97, hold: 0.52 }),
+        { bones: TRUNK, turn: [7, 9, 0], side: 'own', from: 0.02, to: 0.9, hold: 0.5 },
+        { bones: HEAD, turn: [6, 0, 7], side: 'own', from: 0.08, to: 0.86, hold: 0.5 },
+      ],
+    },
+    { // her fingers sting, and she shakes them; he looks on, as at somebody else's
+      at: /^handL$/, over: 1.1,
+      does: [
+        { bones: FOREL, turn: [-24, 16, 8], side: 'own', from: 0.02, to: 0.9, hold: 0.4 },
+        { bones: HANDL, turn: [26, 0, 0], side: 'own', beats: 3, from: 0.06, to: 0.95 },
+        { bones: HEAD, turn: [7, 9, 0], side: 'own', from: 0.08, to: 0.8, hold: 0.4 },
+        { bones: TRUNK, turn: [3, 5, 4], side: 'own', to: 0.8, hold: 0.4 },
+      ],
+    },
+    { // held up before her eyes, and every finger tried: what else would he raise storms with?
+      at: /^handR$/, over: 1.55,
+      does: [
+        { bones: ARMR, turn: [16, 0, -18], side: 'own', to: 0.28, hold: 0.2 },
+        ...reach('R', [[-38, -8, 12], [-38, 28, 68], [-15, 31, 10]], { from: 0.13, to: 0.98, hold: 0.52 }),
+        { bones: HANDR, turn: [9, 0, 12], side: 'own', beats: 3, from: 0.3, to: 0.86 },
+        { bones: HEAD, turn: [7, -6, 5], side: 'own', from: 0.1, to: 0.9, hold: 0.5 },
+        { bones: TRUNK, turn: [4, 6, 0], side: 'own', to: 0.85, hold: 0.45 },
+      ],
+    },
+    { // that knee goes from under her
+      at: /^thigh[LR]$/, over: 1.2,
+      does: [
+        { bones: HIPS, turn: [0, 0, -4], move: [0.025, -0.06, -0.01], to: 0.9, hold: 0.42 },
+        { bones: TRUNK, turn: [7, 6, -4], from: 0.04, to: 0.92, hold: 0.45 },
+        { bones: HEAD, turn: [-3, 0, 6], from: 0.1, hold: 0.4 },
+      ],
+    },
+    { // she is off it at once, over onto the other, an arm flung out for balance
+      at: /^shin[LR]$/, over: 1.1,
+      does: [
+        { bones: HIPS, turn: [0, 0, 5], move: [-0.05, -0.02, 0], to: 0.9, hold: 0.42 },
+        { bones: TRUNK, turn: [1, 0, 8], from: 0.03, to: 0.9, hold: 0.42 },
+        { bones: /^arm[LR]$/, turn: [0, 0, -40], side: 'far', from: 0.06, to: 0.88, hold: 0.4 },
+        { bones: HEAD, turn: [3, 4, -10], from: 0.08, to: 0.94, hold: 0.4 },
+      ],
+    },
+    { // and draws the foot in under the coat, and looks down for what did it
+      at: /^foot[LR]$/, over: 1.1,
+      does: [
+        { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.01, -0.04], to: 0.9, hold: 0.42 },
+        { bones: TRUNK, turn: [9, 0, 0], from: 0.04, to: 0.88, hold: 0.45 },
+        { bones: HEAD, turn: [13, 6, 0], from: 0.06, to: 0.8, hold: 0.45 },
+      ],
+    },
+  ],
+});
+
 export const MOTION: Motion = {
   ...MAN,
   skin: [{ of: /^(arm|chest)/, not: /^thigh/ }],
-  rig: man([0.12, 0.3]),
+  rig: man([0.12, 0.5]), // (her left is not free for anything: it is his right that goes to a wound)
   carriage: { hips: 8, chest: 6, list: 4.5, sway: 0.013, bob: 0.01, arms: 16, elbow: 14 },
   breath: { every: 4.6, chest: 2.1, shoulders: 2.4, winded: 1.1 },
   shift: { every: [4, 8.5], over: 1.4, far: 0.024, list: 3.8, turn: 3.2 },
@@ -181,7 +326,7 @@ export const MOTION: Motion = {
       },
     ],
     phase: [
-      { from: 0, to: 110, does: reach('L', [[11, 2, -3], [31, 37, 49], [-6, 27, 10]], { hold: 0.92 }) }, // (the coat is let go)
+      { from: 0, to: 110, does: reach('L', [[6, 1, -2], [18, 22, 29], [-4, 16, 6]], { hold: 0.92 }) }, // (the coat is let go)
       { // what has hold of her head wrings all of her with it
         from: 10, to: 46,
         does: [
@@ -296,114 +441,7 @@ export const MOTION: Motion = {
       },
     ],
   },
-  hurt: { // the young body's own flinch, quick and out of his hands; and then he has hold of it again
-    give: 1.1, back: 1.15, pain: 0.9, guard: 0.8, looks: 0.35, slow: 0.9, clip: 0.4, knock: { far: 0.03, hz: 1.4, damp: 0.6, tilt: 3.5 },
-    own: [
-      { over: 1.2, does: [his(1, { from: 0.35, to: 1, hold: 0.5 })] },
-      { // the head stays where it was knocked to, the eyes on you; and is put back with a jerk
-        at: /^head$/, not: JAW, over: 1.2,
-        does: [
-          { bones: HEAD, turn: [0, 4, 13], from: 0.04, to: 0.78, hold: 0.62 },
-          { bones: HEAD, turn: [-4, 0, -6], from: 0.64, to: 1, hold: 0.2 },
-          { bones: JAW, turn: [13, 0, 0], to: 0.4, hold: 0.3 },
-        ],
-      },
-      { // the jaw hangs; and is shut
-        at: JAW, over: 1.1,
-        does: [
-          { bones: JAW, turn: [20, 10, 0], to: 0.72, hold: 0.6 },
-          { bones: HEAD, turn: [-9, -8, 0], to: 0.6, hold: 0.4 },
-          { bones: HEAD, turn: [6, 3, 0], from: 0.55, to: 1, hold: 0.3 },
-        ],
-      },
-      { // the breath goes out of her, her shoulders come in over it; and he draws her up taller than she was
-        at: /^chest$/, over: 1.3,
-        does: [
-          { bones: TRUNK, turn: [5, 0, 0], along: true, from: 0.05, to: 0.6, hold: 0.45 },
-          { bones: COLLAR, turn: [0, -11, 6], side: 'pair', from: 0.03, to: 0.58, hold: 0.45 },
-          { bones: JAW, turn: [14, 0, 0], from: 0.02, to: 0.5, hold: 0.45 },
-          { bones: TRUNK, turn: [-5, 0, 0], from: 0.56, to: 1, hold: 0.3 },
-          { bones: HEAD, turn: [-5, 0, 0], from: 0.6, to: 1, hold: 0.3 },
-        ],
-      },
-      { // she is doubled up, her knees together
-        at: /^hips$/, over: 1.25,
-        does: [
-          { bones: TRUNK, turn: [13, 0, 0], along: true, from: 0.04, to: 0.9, hold: 0.45 },
-          { bones: HEAD, turn: [-5, 0, 5], from: 0.1, to: 0.94, hold: 0.45 },
-          { bones: HIPS, turn: [0, 0, 0], move: [0, -0.045, -0.03], along: true, to: 0.9, hold: 0.45 },
-        ],
-      },
-      { // the cloth is twitched back out of your reach
-        at: /^coat$/, over: 1,
-        does: [
-          { bones: TRUNK, turn: [0, 9, 0], from: 0.05, to: 0.85, hold: 0.4 },
-          { bones: HEAD, turn: [8, 0, 5], from: 0.1, to: 0.8, hold: 0.4 },
-        ],
-      },
-      { // the left is hers, and nothing to him: the shoulder drops, the arm swings dead from it, and he has not looked away
-        at: /^armL$/, over: 1.3,
-        does: [
-          { bones: CLAVL, turn: [0, 8, -15], side: 'own', from: 0.04, to: 0.85, hold: 0.5 },
-          { bones: TRUNK, turn: [0, 6, -6], side: 'own', from: 0.03, to: 0.85, hold: 0.45 },
-          { bones: HEAD, turn: [0, -5, 7], side: 'own', from: 0.08, to: 0.9, hold: 0.5 },
-        ],
-      },
-      { // the right he needs: it is snatched behind her, and she stands between you and it
-        at: /^armR$/, over: 1.25,
-        does: [
-          { bones: TRUNK, turn: [1, -13, 0], side: 'own', from: 0.04, to: 0.88, hold: 0.5 },
-          { bones: ARMR, turn: [26, 0, 6], side: 'own', from: 0.12, to: 0.86, hold: 0.5 },
-          { bones: FORER, turn: [-20, 0, 0], side: 'own', from: 0.14, to: 0.86, hold: 0.45 },
-          { bones: HEAD, turn: [0, 12, 4], side: 'own', from: 0.06, to: 0.92, hold: 0.5 },
-        ],
-      },
-      { at: /^foreL$/, over: 1.1, does: [{ bones: FOREL, turn: [-10, 0, 14], side: 'own', beats: 2, from: 0.06, to: 0.95 }, { bones: TRUNK, turn: [2, 8, 0], side: 'own', to: 0.85, hold: 0.45 }, { bones: HEAD, turn: [3, -4, -6], side: 'own', from: 0.08, hold: 0.45 }] },
-      { // it is hugged to her breast, and she bends over it
-        at: /^foreR$/, over: 1.35,
-        does: [
-          ...reach('R', [[-25, 11, 9], [-28, 42, 73], [-1, 29, -3]], { from: 0.12, to: 0.96, hold: 0.5 }),
-          { bones: TRUNK, turn: [6, 7, 0], side: 'own', from: 0.04, to: 0.9, hold: 0.5 },
-          { bones: HEAD, turn: [6, 0, 6], side: 'own', from: 0.08, to: 0.86, hold: 0.5 },
-        ],
-      },
-      { at: /^handL$/, over: 1.1, does: [{ bones: FOREL, turn: [-26, 0, 0], side: 'own', from: 0.04, to: 0.9, hold: 0.4 }, { bones: HANDL, turn: [26, 0, 0], side: 'own', beats: 3, from: 0.06, to: 0.95 }, { bones: HEAD, turn: [7, 9, 0], side: 'own', from: 0.08, to: 0.8, hold: 0.4 }] },
-      { // held up before her eyes, and every finger tried: what would he raise storms with?
-        at: /^handR$/, over: 1.5,
-        does: [
-          ...reach('R', [[-38, -8, 12], [-38, 28, 68], [-15, 31, 10]], { from: 0.1, to: 0.97, hold: 0.52 }),
-          { bones: HANDR, turn: [9, 0, 12], side: 'own', beats: 3, from: 0.3, to: 0.86 },
-          { bones: HEAD, turn: [7, -6, 5], side: 'own', from: 0.12, to: 0.9, hold: 0.5 },
-          { bones: TRUNK, turn: [3, 4, 0], side: 'own', to: 0.85, hold: 0.45 },
-        ],
-      },
-      { // that knee goes from under her
-        at: /^thigh[LR]$/, over: 1.2,
-        does: [
-          { bones: HIPS, turn: [0, 0, -4], move: [0.025, -0.06, -0.01], to: 0.9, hold: 0.42 },
-          { bones: TRUNK, turn: [7, 6, -4], from: 0.04, to: 0.92, hold: 0.45 },
-          { bones: HEAD, turn: [-3, 0, 6], from: 0.1, hold: 0.4 },
-        ],
-      },
-      { // she is off it at once, over onto the other, an arm flung out for balance
-        at: /^shin[LR]$/, over: 1.1,
-        does: [
-          { bones: HIPS, turn: [0, 0, 5], move: [-0.05, -0.02, 0], to: 0.9, hold: 0.42 },
-          { bones: TRUNK, turn: [3, 0, 7], from: 0.03, to: 0.9, hold: 0.42 },
-          { bones: /^arm[LR]$/, turn: [0, 0, -34], side: 'far', from: 0.06, to: 0.88, hold: 0.4 },
-          { bones: HEAD, turn: [5, 4, -9], from: 0.08, to: 0.94, hold: 0.4 },
-        ],
-      },
-      { // and draws the foot in under the coat, and looks down for what did it
-        at: /^foot[LR]$/, over: 1.1,
-        does: [
-          { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.01, -0.04], to: 0.9, hold: 0.42 },
-          { bones: TRUNK, turn: [9, 0, 0], from: 0.04, to: 0.88, hold: 0.45 },
-          { bones: HEAD, turn: [13, 6, 0], from: 0.06, to: 0.8, hold: 0.45 },
-        ],
-      },
-    ],
-  },
+  hurt: hurtOf(false),
   habits: [
     { // what his hands are about, one after the other and never two at once: the beard, her own left hand, the motions that make dogs howl
       every: [1.5, 4], over: 17, until: 1,
@@ -451,5 +489,6 @@ export const MOTION: Motion = {
     breath: { every: 3.4, chest: 3.2, shoulders: 4.4, belly: 0.8, winded: 1.3 },
     shift: { every: [3, 6.5], over: 1.5, far: 0.028, list: 4.6, turn: 3.6 },
     gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 1.4, keep: 0.15 },
+    hurt: hurtOf(true),
   }],
 };
