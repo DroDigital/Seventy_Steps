@@ -25,6 +25,7 @@ import { actBegins } from '../../systems/fightPhase';
 import { stooped } from '../../systems/hurt';
 import { roomOf } from '../../systems/squeeze';
 import { heldAt, shownFrame } from '../../systems/heldBlows';
+import { strideOf } from '../../systems/solidPose';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
@@ -352,6 +353,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const input: PlayInput = {
         time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
         frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
+        stride: strideOf(g, d.id),
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         moved: movedOf(body, d, model, bodyOf(d.def).height), quarry: quarryOf(g, d.id, d, model, bodyOf(d.def).height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),

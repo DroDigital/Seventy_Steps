@@ -118,7 +118,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
  * Stands `n` capsules, posed in the body's own frame, in the world where the body is; answers the top of them. This and `nearestPart` run for every
  * part of every body several times a frame: they make no object or array for a part (2026-12-30: that was a third of all the time a fight took).
  */
-function stand(caps: Float32Array, n: number, atX: number, atY: number, atZ: number, yaw: number, scale: number): number {
+export function stand(caps: Float32Array, n: number, atX: number, atY: number, atZ: number, yaw: number, scale: number): number {
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
   let top = -Infinity;

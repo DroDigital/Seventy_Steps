@@ -31,9 +31,21 @@ export const SOLID = {
   maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
   lets: 40, // frames for which, where there is none, he is let out: through limbs first, and if that does not free him, through anything
 
-  blend: 9, // frames a body takes from the pose it was in to a new clip's, as the picture does (render/models/modelPlayer.ts `MODEL_PLAY.blend`)
   front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
   aim: 0.6, // metres nearer than its middle's skin a part must be before one who strikes turns to the part
+};
+
+/** How the parts of a body go from one pose to another (systems/solidPose.ts): the picture's own times (render/models/modelPlayer.ts `MODEL_PLAY`, render/models/life `BLEND`), held to them by tests/bossSolidPose.test.ts. */
+export const POSING = {
+  sets: [0.25, 0.12] as const, // metres a second over which it goes, and under which it has stopped
+  stays: 40, // frames after it stopped within which it goes on in its stride from where it was
+  veers: 0.2, // how much of a change of the way it goes its stride takes up a frame
+  man: 0.17, // seconds a body of a man's height takes from the pose it was in to a new clip's, a larger one longer as it is...
+  over: [0.15, 0.5] as const, // ...within these
+  before: 0.85, // and into a blow no more than this much of the time until it strikes
+  bows: 1, // of the seconds its stoop takes (down, and up again)
+  act: [0.12, 0.3] as const, // seconds the act of a change of phase is laid on over, and taken off at its end
+  trails: 1, // metres (of its model's) that what hangs from it may trail past its own reach as it goes
 };
 
 /**

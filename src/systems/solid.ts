@@ -21,7 +21,7 @@ import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, isUnroused, type Body, type Game, type Transform } from './components';
 import { awaitsIntroduction } from './npcIntroduction';
-import { LIMB, THIN, solidParts, strikersOf, type SolidParts } from './solidPose';
+import { LIMB, THIN, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
 import { hasStance } from './stance';
 
 /** Whether a body's parts are solid to the investigator now: one that fights as a horror does, roused, for as long as it is there. As it falls it is till half of it has gone. */
@@ -264,6 +264,7 @@ export function solidSystem(g: Game): void {
   bodies.length = 0;
   for (const [id, b] of g.ecs.c.body) if (b.solid && isSolid(g, id)) bodies.push(id);
   if (!bodies.length) return;
+  for (const id of bodies) stepParts(g, id);
   hold(g, g.player.id);
   if (g.coop) hold(g, g.coop.seat.id);
 }

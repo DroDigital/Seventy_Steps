@@ -47,6 +47,7 @@ export const MODEL_PLAY = {
 
 export const OWN_STEP = 'step'; // the clip a foot is said to be of that comes down in a step no clip takes (life/feet.ts)
 const TURNS = 2.7; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
+const KEEPS = { near: 0.03, pull: 6 }; // (2026-12-31) how far off the stride the simulation has (in turns of it) the one that is drawn may be, and how fast it is brought back within that, 1/s
 const WHOLE = '+act'; // marks the carried state in which an act has the whole body
 
 export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
@@ -63,6 +64,7 @@ export interface PlayInput {
   cast?: Cast | null; // (2026-12-28) of a blow that strikes at nothing of itself: what it is, and the frames of the move it goes off over (data/motion/casts.ts)
   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
   travelled: number; // metres of ground covered since it was last drawn
+  stride?: number; // (2026-12-31) where in its stride the simulation has it, of a body whose every part is in the investigator's way (systems/solidPose.ts `strideOf`): it sets off there, and is held to it
   moved?: { left: number; ahead: number } | null; // (2026-12-27) the same by the way it faces now, to its left and ahead, in the model's own size: which way it goes (null: it was put somewhere else); without it, it goes ahead
   quarry?: { left: number; up: number; ahead: number } | null; // and where who it fights is, from its feet: what it looks at (life/gaze.ts)
   turned: number; // radians turned since then, signed
@@ -119,6 +121,13 @@ export function clipFrame(clip: ModelClip, frame: number, frames: number, window
 }
 
 /** `life`, if given, is laid over all that its clips do: its feet set down where they stay, its weight, its look, its breath (life/modelLife.ts; docs/BOSS_MOTION.md: the great adversaries have one). Without it a pose is its clips' alone. */
+/** How much is laid on `cycle` for it to keep to the stride `to`: all of it as it sets off, and a little at a time after. */
+function strideTo(cycle: number, to: number, setsOff: boolean, dt: number): number {
+  const off = to - cycle - Math.round(to - cycle);
+  if (setsOff) return off;
+  return Math.sign(off) * Math.max(0, Math.abs(off) - KEEPS.near) * (1 - Math.exp(-KEEPS.pull * dt));
+}
+
 export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlayer {
   const n = model.bones.length;
   const [target, mixed, layer, from, out] = Array.from({ length: 5 }, () => createPose(n));
@@ -309,6 +318,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         if (!life) cycle += input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
         else {
           cycle = life.tread(went ?? { left: 0, ahead: 0, yaw: 0 }, dt, moving > 0, walk, run, wRun, cycle, cadence, input.kind === 'evade');
+          if (input.stride !== undefined && moving) cycle += strideTo(cycle, input.stride, Math.abs(cycle - was) > 0.25 || !key.startsWith('carried:'), dt);
           if (Math.abs(cycle - was) > 0.25) was = cycle; // (it has set off, or gone over to walking backward: no foot has come down in between)
         }
         const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
