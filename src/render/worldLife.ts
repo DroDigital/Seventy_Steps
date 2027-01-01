@@ -167,7 +167,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       fauna.update(camera, time, !seen);
       if (time - listened > 1.5 || time < listened) {
         listened = time;
-        audio.livesAbout(fauna.voices());
+        audio.livesAbout([...fauna.voices(), ...wonders.voices()]);
       }
       sky.update(camera, time, !seen);
       wonders.update(camera, time, !seen);

@@ -51,7 +51,7 @@ const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
 if (!new URLSearchParams(location.search).has('coded')) await loadSculpts();
-const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true });
+const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true, beast: () => {} }, { plop: () => {}, seethe: () => {} });
 let ground: THREE.Mesh | null = null;
 let clock = 0;
 
@@ -162,7 +162,7 @@ function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
   updateWorldUniforms(fx, time, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, time, pipeline.size);
   if (s.bare) (pipeline.post.uniforms.uFogAir!.value as THREE.Vector4).x = 0;
-  pipeline.render(scene, camera, foot, true);
+  pipeline.render(scene, camera, foot, 1);
 }
 
 function shoot(s: SkyShot): { png: string; mean: number; ms: number } {

@@ -43,6 +43,7 @@ const FAR = { x: 1e5, y: 0, z: 1e5 };
 const DT = 1 / 60;
 
 const DEER = ['stand', 'browse', 'graze', 'alert', 'stamp', 'walk', 'run'];
+const BUOPOTH = ['stand', 'peer', 'alert', 'kneel', 'drink', 'rise', 'shake', 'walk', 'run'];
 const CLIPS: Readonly<Record<string, readonly string[]>> = {
   crow_perch: ['sit', 'call', 'spring'], gull_perch: ['sit', 'call', 'spring'], whippoorwill_perch: ['sit', 'call', 'spring'],
   crow_fly: ['flap', 'glide', 'rise'], gull_fly: ['flap', 'glide', 'rise'], whippoorwill_fly: ['flap', 'glide', 'rise'],
@@ -72,6 +73,8 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   lizard: ['bask', 'bob', 'cock', 'alert', 'run'],
   seal: ['sleep', 'wake', 'alert', 'leap', 'dive'],
   grazer: ['graze', 'sit', 'walk', 'shut', 'open'],
+  buopoth: BUOPOTH,
+  buopoth_young: BUOPOTH,
 };
 
 function read(path: string): CreatureModel {

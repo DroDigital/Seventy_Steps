@@ -37,7 +37,7 @@ function goesOn(c: Company, l: Life, time: number): void {
   for (const q of c.all) q.start = time + Math.abs(q.nest.along! - first) * R.wave + q.rng() * 0.3;
 }
 
-/** One moment of one of a row. True as it is the first the light falls on. */
+/** One moment of one of a row. True as it shuts. */
 export function liveInRow(l: Life, c: Company, dt: number, time: number, me: V3): boolean {
   const go = (c.row ??= { shift: 0, way: l.rng() < 0.5 ? 1 : -1, at: time + between(l, R.feeds) * l.rng(), lit: -Infinity, holds: R.holds[0] });
   l.seen = Math.min(1, l.seen + dt / 1.2);
@@ -48,7 +48,7 @@ export function liveInRow(l: Life, c: Company, dt: number, time: number, me: V3)
     l.act = l.t < 0 ? 'graze' : 'shut';
     const opens = go.lit + go.holds + (c.from ? 1 / (0.35 + 0.12 * Math.hypot(l.x - c.from.x, l.z - c.from.z)) : 0);
     if (l.t > R.shuts && time > opens) Object.assign(l, { mode: 'rest', act: 'open', t: 0, wait: R.opens });
-    return false;
+    return l.t >= 0 && l.t - dt < 0; // (it is heard as it shuts, and then the next)
   }
   if (touched && scare(c, me, time)) return c.first === l;
   const quiet = c.all.every((q) => q.mode !== 'flee' && q.act !== 'open');

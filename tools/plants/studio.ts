@@ -12,6 +12,7 @@ import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { asset } from '../../src/render/assets';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { startle, type Life } from '../../src/render/critterLife';
+import { setThem } from '../../src/render/drinkLife';
 import { createNearField } from '../../src/render/displaceField';
 import { createFauna } from '../../src/render/fauna';
 import { createParticles } from '../../src/render/particles';
@@ -42,7 +43,9 @@ import { teleport } from '../../src/systems/checkpoints';
 import { darkOf, NIGHT } from '../../src/systems/clock';
 import { createWorldGame } from '../../src/systems/game';
 import { nestsOf } from '../../src/world/haunts';
+import { drinkPlacesBy } from '../../src/world/drinkPlaces';
 import { herdsIn } from '../../src/world/herds';
+import { roundsBy } from '../../src/world/rounds';
 import type { Level } from '../../src/world/planting';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, realmAt, regionRect } from '../../src/world/worldMap';
@@ -63,7 +66,8 @@ const scene = new THREE.Scene();
 const look = createRealmLook(pipeline.post);
 const sky = createSky(look);
 scene.add(sky.mesh);
-const pass = createSkyPass({ g, parts: { sky: sky.mesh, post: pipeline.post }, scene, audio: {} } as never);
+const unheard = new Proxy({}, { get: () => () => undefined }); // (a picture makes no sound)
+const pass = createSkyPass({ g, parts: { sky: sky.mesh, post: pipeline.post }, scene, audio: unheard } as never);
 const nightFx = createNightFx(g, sky.mesh, pipeline.post);
 const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
@@ -124,7 +128,7 @@ function light(s: PlantShot, v: Seen, steps: number, from: THREE.Scene): void {
     updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
     near.tick(camera.position, camera, performance.now() / 1000);
     world.stands.update(camera.position, camera);
-    pipeline.render(from, camera, v.foot, true);
+    pipeline.render(from, camera, v.foot, 1);
   }
 }
 
@@ -198,6 +202,10 @@ export interface LifeShot {
   comes: number;
   /** The lens stays by the place it set out from (not with it as it goes), or is on the middle of them all. */
   holds: boolean; middle: boolean;
+  /** What one that keeps a round or comes to drink is at, in the first picture: a clip of its own, or `comes`, `goes`, `peers`, `kneels`, `drinks`, `rises` (data/rounds.ts, data/drinkers.ts). */
+  does: string;
+  /** Metres from the water it is then, if it is on its way. */
+  along: number;
 }
 
 /** A small life where it keeps, as the game would have it live: `s` says the light and how many pictures, `want` which and from where. */
@@ -212,6 +220,15 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
     }
   }
   spots.push(...coast);
+  const habit = CRITTERS[want.critter].habit;
+  if (habit === 'drinks' || habit === 'round') {
+    const all = new Map<string, { x: number; z: number; seed: number }>();
+    for (let x = r.x0 + 30; x < r.x1; x += 60) for (let z = r.z0 + 30; z < r.z1; z += 60) {
+      for (const p of habit === 'drinks' ? drinkPlacesBy(x, z, 45) : roundsBy(x, z, 45)) all.set(`${p.x},${p.z}`, { x: p.x, z: p.z, seed: p.seed });
+      if (all.size > want.which + 6) break;
+    }
+    spots.push(...all.values());
+  }
   const spot = spots[want.which];
   if (!spot) return { error: `${want.region} has ${spots.length} of ${want.critter}` };
   const sun = worldUniforms.uLightDir.value as THREE.Vector3;
@@ -220,7 +237,7 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
   const was = shy.startle;
   if (!want.comes) shy.startle = 0; // (it is looked at, and does not go until it is told to)
   walk = undefined;
-  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && (l.company ? l.company.herd === (spot as unknown) : Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < 6))
+  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && (l.rover ? l.rover.round.seed === spot.seed : l.company ? l.company.herd === (spot as unknown) : Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < 6))
     .sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
   let seen!: Seen;
   const run = (seconds: number): void => lived(s, seen, seconds);
@@ -234,6 +251,15 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       for (let k = 0; !f && k < 40 && !about().length; k++) run(0.5);
       const l = (kept ??= about()[want.who]);
       if (!l) return void (told = 'none is about');
+      if (!f && l.drinker) setThem(fauna.lives().filter((o) => o.drinker?.place === l.drinker!.place), (want.does || 'drinks') as 'drinks', want.along);
+      if (!f && l.rover && want.does) {
+        Object.assign(l, { mode: 'rest', t: 0, act: want.does, wait: 60, seen: 1, gait: undefined });
+        const k = l.rover.round.stops.reduce((best, q, i, all) => (Math.hypot(q.x - spot.x, q.z - spot.z) < Math.hypot(all[best]!.x - spot.x, all[best]!.z - spot.z) ? i : best), 0);
+        const q = l.rover.round.stops[k]!;
+        Object.assign(l, { x: q.x, y: q.y, z: q.z, face: a + 0.9 });
+        Object.assign(l.rover, { at: k, from: k, plan: [], todo: [], saw: 1e12 });
+      }
+      if (!f && (l.drinker || l.rover)) run(0.7);
       if (f === want.fright && want.comes) walk = { to: { x: spot.x, z: spot.z }, pace: want.comes };
       else if (f === want.fright) {
         shy.startle = 6;
@@ -245,9 +271,10 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       if (!want.away) return;
       const mid = want.middle ? { x: about().reduce((m, q) => m + q.nest.x, 0) / about().length, y: l.nest.y, z: about().reduce((m, q) => m + q.nest.z, 0) / about().length } : want.holds ? l.nest : l;
       const over = want.over < 0 ? want.away * 0.16 + 0.15 : want.over;
-      camera.position.set(mid.x + Math.sin(a + 0.35) * want.away, mid.y + over, mid.z + Math.cos(a + 0.35) * want.away);
+      const tall = CRITTERS[want.critter].size > 0.7 ? CRITTERS[want.critter].size : 0; // (a great beast is looked at higher up)
+      camera.position.set(mid.x + Math.sin(a + 0.35) * want.away, mid.y + over + tall * 0.2, mid.z + Math.cos(a + 0.35) * want.away);
       camera.position.y = Math.max(camera.position.y, (strandAt(camera.position.x, camera.position.z)?.y ?? surface(camera.position.x, camera.position.z)) + Math.min(0.35, over));
-      camera.lookAt(mid.x, mid.y + (want.over < 0 ? 0.2 : want.look), mid.z);
+      camera.lookAt(mid.x, mid.y + (want.over < 0 ? Math.max(0.2, tall * 0.33) : want.look), mid.z);
       camera.updateMatrixWorld();
       run(1 / 30); // (they are laid out for the lens they are seen by)
     });

@@ -90,7 +90,7 @@ function asTold(l: Life, play: ClipPlay, scale: number): number {
 
 /** On its feet, sat down or lying. */
 export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): number {
-  if (l.rover) return asTold(l, play, scale);
+  if (l.rover || l.drinker) return asTold(l, play, scale);
   if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts; or it leaps, and is as far through its leap as it has come)
     a.rested = false;
     play.play(l.act, 0.06, 0);
