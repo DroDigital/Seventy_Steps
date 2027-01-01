@@ -2,7 +2,9 @@
  * One clip gone over to from another (docs/BOSS_MOTION.md). What the pose last drawn is off the new one is taken away over a moment, as
  * render/inertia.ts does it (the least jerk from where it is, as it goes, to nothing), but with the speed of both poses: an arm that swung
  * goes on a little and comes back, as the weight of it must, and a leg that is wanted in the middle of a step starts from rest. How far
- * anything goes past the new pose is held to `BLEND.past`: what is quicker than that allows is stopped sooner. Pure numbers, no Three.js.
+ * anything goes past the new pose is held to `BLEND.past`: what is quicker than that allows is stopped sooner. A size is held harder
+ * (`BLEND.swells`): what comes out of nothing in five frames, as the globes of Yog-Sothoth do in his last phase, would go on to several times
+ * itself, or through nothing and out again inside out (till 2027-01-01 it did). Pure numbers, no Three.js.
  */
 
 import { BLEND } from '../../../data/motion/motionTuning';
@@ -23,6 +25,12 @@ export interface Blend {
 }
 
 const PAST = 0.17; // how far past the end the least jerk carries a thing, of its speed times the time it is given
+
+/** The speed (times its time) a size `e` off the new one may go on at: so that it goes past neither of the two by more than `BLEND.swells`. */
+const held = (v: number, e: number): number => {
+  const [on, back] = [BLEND.swells / PAST, (BLEND.swells + Math.abs(e)) / PAST]; // (on, away from the new size; and back to it)
+  return e < 0 ? Math.max(-on, Math.min(back, v)) : Math.max(-back, Math.min(on, v));
+};
 
 /** What is left at `s` (0 to 1) of an error `e` whose speed times its time is `v`. */
 const left = (e: number, v: number, s: number): number => {
@@ -79,16 +87,17 @@ export function createBlend(bones: number): Blend {
         longest = Math.max(longest, lasting);
       }
       slidesFor = slides;
-      const take = (at: number, a: Float32Array, b: Float32Array, i: Float32Array, n: Float32Array | null): void => {
+      const take = (at: number, a: Float32Array, b: Float32Array, i: Float32Array, n: Float32Array | null, sizes = false): void => {
         for (let k = 0; k < i.length; k++) {
           const on = n ? n[k] - i[k] : 0;
           slid[at + k] = a[k] - i[k] + on;
-          sliding[at + k] = (a[k] - b[k] - on) * per * slides;
+          const going = (a[k] - b[k] - on) * per * slides;
+          sliding[at + k] = sizes ? held(going, slid[at + k]) : going;
         }
       };
       take(0, was.pos, before.pos, is.pos, next?.pos ?? null);
-      take(bones * 3, was.scl, before.scl, is.scl, next?.scl ?? null);
-      take(bones * 6, was.morph, before.morph, is.morph, next?.morph ?? null);
+      take(bones * 3, was.scl, before.scl, is.scl, next?.scl ?? null, true);
+      take(bones * 6, was.morph, before.morph, is.morph, next?.morph ?? null, true);
       since = 0;
     },
     lay(pose, dt) {
@@ -108,6 +117,7 @@ export function createBlend(bones: number): Blend {
       };
       lay(0, pose.pos);
       lay(bones * 3, pose.scl);
+      for (let k = 0; k < pose.scl.length; k++) pose.scl[k] = Math.max(0, pose.scl[k]);
       lay(bones * 6, pose.morph);
     },
   };

@@ -316,6 +316,7 @@ export const BLEND = {
   ends: 1.4, // fingers, tails
   strike: 0.85, // of the time to its strike, the most a blow's beginning is blended over
   past: 10 * DEG, // how far any part goes on past the new pose by the speed it had in the old
+  swells: 0.08, // and a size, of the whole of it
 } as const;
 
 /** What lies in a hand (render/models/life/held.ts). */

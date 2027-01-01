@@ -31,3 +31,25 @@ Seen by me on the sheets: zkauba leg wounds draw a big dark hole in the coat; gh
 7. The film tool's voice starts at once (`loud` in tools/motion/rows.mjs: .55 in one tick) where the game eases it in (bossPresence.ts `voiceAttack`).
 8. Wilbur Whateley: his hide and the pink of the eyes on his hips show through the coat in the first phase (`stand:1 --view near,front --size 460`, in the clips too). See whether the game shows it.
 9. `hurt.own` cannot be limited to the side a blow came from.
+
+## Found by the tuners of 2027-01-01, second half
+- DONE Yog-Sothoth in his last phase: a globe turned inside out as a move began (a hollow shell): the sizes are held in the blend (`BLEND.swells`, tests/bossSizes).
+- DONE, no fault: after a move one dark globe covers most of him on the strips only (an after-image, `echo_0`, drawn there as a solid ball). Seen in the running game it is not there.
+- NOT OURS (main's falls, render/physics/doll.ts): `tests/ragdoll.test.ts` "winged_hybrid falls, and is not thrown" fails by chance: in 10 of 363 falls with chances of their own, limb 7 (bone 11) goes 9.3 to 10.4 m/s in one picture, .38 s after the blow, as it meets the floor; the test lets it go 9.25. The middle of them is 3.8.
+- OPEN hips moved in the `adds` of an act marked `whole` (arrival, phase) slide the feet, and nothing says so: Charles Le Sorcier .34 m, Keziah Mason .17 m. `node tools/motion_strips.mjs - <id> act:arrive --measure` shows it. To be run for every body.
+- OPEN the film tool's rows `before` and `--was` take `bends` from the file as it now is (`chainsOf` keeps them by the model).
+- KNOWN an arm whose rig `swing` is under 0.5 counts as carrying, and its free hand never goes to a wound (`HANDS.free`); a loop's `adds` go on at 0.65 under an act (`HOLD.act`).
+- NOT OURS Umr at-Tawil: the end of a fold is hollow in the model, and shows as a dark ragged opening as it leaves the sphere.
+
+## Found by the tuners of 2027-01-01, the last eight
+- OPEN the Terrible Old Man's cane comes down in the wrong place after the first and second cutlass (planted before his belly; the arm stretched wide, hand at the shoulder's height, tip off the floor): the clips alone have it at his side in 8 frames. `blow:oldman_cutlass#36-65`, `blow:oldman_cutlass_2#24-52`, `--pair --view front`.
+- OPEN the same: toeL@24 snaps 29 in `turn:own` (clips 15).
+- OPEN Shub-Niggurath: the ropes' ends are thrown round as she turns on the spot (rope0_11@58 183, rope3_11@51 202): thought to be the hold that folds a rope to its limit and lets it over (dragged.ts `DRAGS.folds`). `turn:own turn:-90 turn:90 --measure`. Hooves set down at about 40 in shub_birth 20 and shub_hoof 18. chin1@91 4.7 % under the floor in death.
+- OPEN the Great Ones: the bent left knee comes through the gown as a white sliver, in the clips too (modelDrape.ts, drapeLegs.ts): `thighL:front:heavy shinL:front:heavy --pair --view near,front --size 260 --fit thigh,shin,foot`.
+- OPEN `bends` knows no greatest speed over a change of clip: a mantle that hangs in one clip and flies in the next goes over in 8 frames. `great_ones@1 'blow:greatones_dance#134-170' --view side`.
+- OPEN the Daemon Pipers' `dodge` draws the foot out to 3.5 m under a body 1.2 m across (`POURS.trails/leads`, soleTuning.ts): a limit by the body's own width. Also shoggoth_boss.
+- OPEN Dr Munoz: a small dip of the hips flips the trailing foot in one frame as he walks backward (`'walk@1'` `move: [0, -0.014, 0]`, from .42 to 1.42: footL@103 snap 40). A finger 1.9 % under the floor in death 50.
+- OPEN Zkauba out of it: a finger of the upper left claw 2.7 % under the floor in `react:stagger` (f1L2@16).
+- OPEN the gaze takes back part of a clip's own head pitch during a blow, and `gaze.keep` does next to nothing there (life/gaze.ts): a clip that looks up at something has to be given it again with `adds` (high_priest).
+- KNOWN `still.share` scales `habits` too (modelLife.ts): hand poses in the habits of a still one come short.
+- KNOWN the film tool starts every standing wound at the same tick of the idle: judge a wound on `<part>:<side>:ahead` too.

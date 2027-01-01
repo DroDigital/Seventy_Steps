@@ -23,9 +23,11 @@ Asked 2027-01-01: "Implement glowing eyes for appropriate creatures or even boss
 
 Each line carries the sentence it stands on. A creature with no line has no lit eyes: where a tale is silent, so is the game.
 
-**They live.** An eye blinks, each creature at times of its own; those the tales call unwinking never do. A lid that comes down puts the light out (Hypnos asleep,
+**They live.** An eye blinks, each creature at times of its own; those the tales call unwinking never do. A lid that comes down takes the light with it (Hypnos, who holds his half shut until he wakes,
 Tsathoggua half awake, Rhan-Tegoth's three), a shoggoth's eyes light as they form and go as they unform, and what burned in a creature goes out as it dies
-(`EYE_LIGHT.dies`). `render/models/modelEyes.ts` reads all of that from the bones and the face's shapes as they stand.
+(`EYE_LIGHT.dies`). `render/models/modelEyes.ts` reads all of that from the bones and the face's shapes as they stand; where an eye has a bone of its own its light
+stands on the middle of the ball that hangs on it, and `proud` puts a deep one's that much nearer the lens.
+A model's mark that hangs in the air is set back on the skin; one that is in the wrong place has its own in `places`. `slit` is how tall an eye stands of its width.
 
 ## The light in the mist (`render/eyeLights.ts`, `render/shaders/eyeLight.ts`)
 
@@ -48,16 +50,3 @@ The pairs of eyes in the dark beyond the lantern (`darkEyes.ts`), the carriage h
 
 `node tools/eye_shots.mjs <out dir> --dists 5,12,25,40 --region arkham ghoul gug ...` (its head says the rest: `--mist`, `--turn`, `--dark` for the hooded lantern, `--strip`
 for what moves). `tests/eyeLightWebGL.test.ts` measures the light in the mist; `tests/eyeLights.test.ts` holds the data to the models.
-
-## Where the work stands (in progress; this section goes when it is done)
-
-Branch `claude/serene-thompson-k127cg`. Saved as it goes, at the author's word, so a commit here may not have passed `npm run check`.
-
-- **The pull requests**: 568, merged on 1 January 2027 before the look was settled; what came after is in a second one from the same branch.
-- **Done**: the data, the shader and its pass, the models' eyes, the lids and blinks, the horse's and the dark's pairs moved over, `tools/eye_shots.mjs`, the sheets' stale lines, CHANGELOG, MAP, TOOLS.
-- **Looked at so far** (Arkham's mist, 5, 12, 25, 40 m, each against the game as it was): the ghoul three rounds (now two hard points at 5 and 12 m, a dim pair in a small haze at 25, nothing at 40; before: faint at 12, gone at 25), the Martense two
-  (one blue, one brown; before: amber). Settled for now: `burn` 4, `spent` 0.62, `mist.gain` 0.42, `least` 0.8, `pair` 3.4 px and at most 2.8 times.
-- **Passed**: both typechecks, the 39 test files nearest to the change (1,021 tests), the demo's leak check, `tests/eyeLights.test.ts` and `eyeLightWebGL.test.ts`. Not run: `npm run check`.
-- **Next**: look at gug, the_hound, deep_one, zoog, ghast; then the horrors (`node tools/eye_shots.mjs <out> --quick --dists 9,20,38 tsathoggua hypnos shoggoth haunter_of_the_dark cthulhu father_dagon`) and the rest of the table; then `--dark`, `--turn 1.5`,
-  `--strip 6`, `--mist 0`, `--sanity 20`, rain, water, the bestiary's portraits, the horse, the pairs in the dark; what it costs (`?perf`); `npm run check`; finish the entry in `docs/DECISIONS.md` (what was measured, what fell short); merge `main`; the pull request's text
-  and title; take this section out.

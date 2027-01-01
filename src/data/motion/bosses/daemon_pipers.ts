@@ -60,7 +60,7 @@ const second = {
   nods: piping([[/^neck_b[4-7]$/, [3, 0, 0]], ...arm('b1', [6, 4, -1], [-3, -10, 3], [3, 6, -2]), ...arm('b2', [13, 10, -8], [-22, -22, 13], [15, 12, -5])]),
   buckles: piping([ // it gives in the middle, and the top of it comes down upon the rest
     [/^neck_b[1-3]$/, [-9, 0, -3]], [/^neck_b[4-7]$/, [11, 0, 0]],
-    ...arm('b1', [25, 14, -7], [-11, -33, 8], [8, 18, -5]), ...arm('b2', [16, 20, -21], [-51, -29, 38], [41, 21, -13]),
+    ...arm('b1', [27, 9, -8], [-19, -22, 5], [10, 19, -4]), ...arm('b2', [22, 10, -13], [-54, -10, 17], [47, 20, -13]),
   ]),
   hauls: piping([ // the flute dragged in to it by both paws, and its neck shut over that
     [/^neck_b[1-3]$/, [5, -4, 0]], [/^neck_b[4-7]$/, [8, 0, 0]],
@@ -76,7 +76,7 @@ const breath = (who: 'a' | 'b', much: number, more: More = {}): MotionStroke => 
 const HURT: MotionHurt = {
   guard: 0, give: 0.62, pain: 0.6, draws: 0.1, clip: 0.3, slow: 0.9,
   knock: { far: 0.03, hz: 1.4, damp: 0.5, tilt: 5 },
-  dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.05, girth: 0.16, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
+  dent: { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, push: 0.1, girth: 0.24, reach: 0.35, speed: 1.8, hz: 1.8, damp: 0.19 },
   own: [
     { at: /^(neck_[ab]|mass)$/, over: 0.5, does: heaved(-11, 0, 0, { along: true, hold: 0.2 }) }, // (the jolt of it goes through the heap to both)
     { at: /^neck_a$/, over: 1.2, does: [ // the first chokes on its note: doubled up, it hacks at what is stuck in it; and the second, left to play alone, leans off from it
@@ -84,7 +84,7 @@ const HURT: MotionHurt = {
       ...first.chokes({ hold: 0.6, along: true }, 0.3), // (struck from behind it is thrown down over the flute as it is)
       breath('a', 0.32, { from: 0.02, to: 0.7, hold: 0.5, late: 0.015 }),
       ...heaved(9, 0, 0, { from: 0.3, beats: 2 }),
-      ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.8),
+      ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.55),
     ] },
     { at: /^neck_b$/, over: 1.25, does: [ // the second is the taller: it gives in the middle, and goes down by half; and the first goes on, and nods it up again by the beat
       ...second.buckles({ hold: 0.55 }),
@@ -154,9 +154,13 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
-  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.2 },
+  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.34 }, // (all of the heap is drawn out as it pours itself aside, and not a plank of it under the rest)
   waves: [{ bones: /^heap[12]$/, deg: 1.8, every: 5.4, late: 0.2, axes: [0.8, 1] }],
-  swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 }],
+  swells: [
+    { bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 },
+    { bones: /^(neck_a\d|lip_a)$/, much: 0.14, every: 3.1, late: 0.12 }, // each has a breath of its own, that comes up its neck to the flute...
+    { bones: /^(neck_b\d|lip_b)$/, much: 0.14, every: 4.3, late: 0.12 }, // ...and only by chance do the two come up together
+  ],
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],
   casts: { much: 0.8, step: 0, blows: { pipers_hush: null } }, // (the worst they do is to stop: nothing moves)
@@ -186,7 +190,11 @@ export const MOTION: Motion = {
     run: [{ from: 0, to: 64, round: true, does: heaved(0, 7, 7, { beats: 1 }) }],
   },
   hurt: HURT,
-  later: [{ from: 1, hurt: { ...HURT, own: IN_STEP } }],
+  later: [{
+    from: 1,
+    swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d|neck_[ab]\d|lip_[ab])$/, much: 0.1, every: 3.1, late: 0.08 }], // (one breath between them now, and the heap draws it with them)
+    hurt: { ...HURT, own: IN_STEP },
+  }],
   habits: [
     { until: 1, every: [3, 7], over: 3.4, does: [...first.standsUp({ hold: 0.4 }), breath('a', 0.22, { to: 0.5 })] }, // a longer breath than it has had yet, and the first is drawn up by it
     { until: 1, every: [3, 7], over: 3, does: second.leansOut({ hold: 0.4 }, 0.85) }, // the second is carried off by its own line: they never look at one another
