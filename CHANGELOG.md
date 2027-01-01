@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The dead fall without a jerk.** Now and then a foot or a claw was flung out from under a body as it came down, most often a winged hybrid's, or the whole of it slid metres aside. It no longer happens, also on a machine that draws only thirty pictures a second.
 - **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
 - **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
 - **One bell for an Elder Sign.** Finding one tolls the old bell alone, with no second bell over it.
