@@ -86,7 +86,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
   const eyes = createLifeShine(scene, FLOCKS + MOST);
   let now = 0;
 
-  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number, look: { skin?: string; shade?: number } = {}): Kind => {
+  const kindOf = (key: string, model: () => CreatureModel, most: number, tone: number, look: { skin?: string; shade?: number; night?: LifeModel['night'] } = {}): Kind => {
     let kind = kinds.get(key);
     if (!kind) {
       const m = model();
@@ -104,10 +104,10 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
     if (l.nest.set?.pose === 'hang' && life.hung) return kindOf(life.hung, () => lifeModel(life.hung!)!, MOST, life.tone, { shade: VAULT_SHADE });
     if (!life.still) return undefined;
     const model = lifeModel(life.still)!;
-    if (!life.coats) return kindOf(life.still, () => model, l.nest.critter === 'whippoorwill' ? FLOCKS : MOST, life.tone);
+    if (!life.coats) return kindOf(life.still, () => model, l.nest.critter === 'whippoorwill' ? FLOCKS : MOST, life.tone, { night: life.night });
     const names = Object.keys(life.coats);
     const coat = l.nest.set?.coat ?? names[l.nest.seed % names.length];
-    return kindOf(`${life.still}:${coat}`, () => coated(model, life.coats![coat] ?? 'own', coat), MOST, life.tone);
+    return kindOf(`${life.still}:${coat}`, () => coated(model, life.coats![coat] ?? 'own', coat), MOST, life.tone, { night: life.night });
   };
 
   const raise = (l: Life): Body => {
@@ -121,7 +121,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
     return {
       life, scale, seed, acts: createActs(rng), gaze: createGaze(),
       still: still && wear(still, seed),
-      wing: life.wing && set?.pose !== 'hang' ? wear(kindOf(life.wing, () => lifeModel(life.wing!)!, MOST, life.tone), seed) : undefined,
+      wing: life.wing && set?.pose !== 'hang' ? wear(kindOf(life.wing, () => lifeModel(life.wing!)!, MOST, life.tone, { night: life.night }), seed) : undefined,
       yaw: l.face, turning: 0, climb: 0, bank: 0, slope: l.nest.slope ?? 0, hop: undefined, cried: -Infinity, drawn: -Infinity,
     };
   };
@@ -191,7 +191,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
     let up = 0;
     if (bird) up = perch(l, b, dt);
     else b.yaw = l.face;
-    const rate = bird ? onPerch(l, b.acts, w.play) : onLegs(l, b.acts, w.play, b.scale);
+    const rate = bird ? onPerch(l, b.acts, w.play) : onLegs(l, b.acts, w.play, b.scale, t);
     w.play.step(dt, rate * (l.mode === 'rest' ? w.lent.pace : 1), pose);
     follow(b.gaze, lookedAt(l, b, me, t, model.height * b.scale * 0.8), { most: bird ? 1.9 : 1.25, jerks: bird }, dt, t, b.seed);
     lookPose(model, w.kind.neck, pose, b.gaze, w.play.name);

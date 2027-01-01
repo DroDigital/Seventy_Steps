@@ -51,6 +51,8 @@ export interface Life extends V3 {
   turned?: number; // how far what stood in its way has turned it from the others'
   looked?: number; // seconds to its next look ahead
   splash?: boolean; // it has gone into the water, this moment
+  through?: number; // 0..1: how far it is through what it does, where that is not its clip's to say (a leap)
+  leap?: { from: V3; to: V3; of: number; wet: boolean }; // its way to the water: where it set out, where it goes in, in how many leaps, and whether it has gone in
 }
 
 const GOLDEN = 0.6180339887;

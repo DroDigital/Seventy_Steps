@@ -7,6 +7,7 @@
 import type { LifeModel } from '../../data/lifeModels';
 import { SIM } from '../../data/tuning';
 import type { Rng } from '../../core/rng';
+import { noteAt } from '../chorus';
 import type { Life } from '../critterLife';
 import type { ClipPlay } from './clipPlay';
 
@@ -70,11 +71,13 @@ export function onWing(l: Life, a: Acts, play: ClipPlay, life: LifeModel, t: num
 }
 
 /** On its feet, sat down or lying. */
-export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number {
-  if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts)
+export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): number {
+  if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts; or it leaps, and is as far through its leap as it has come)
     a.rested = false;
-    play.play(l.act, 0.1, 0);
-    return 1;
+    play.play(l.act, 0.06, 0);
+    if (l.through === undefined) return 1;
+    play.frame = l.through * play.clip!.frames;
+    return 0;
   }
   if (l.mode === 'flee') {
     a.rested = false;
@@ -99,6 +102,14 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number 
     const gait = runs || !play.has('walk') ? 'run' : 'walk';
     play.play(gait, 0.16);
     return strideRate(play, gait, pace, scale);
+  }
+  if (l.act === 'pipe' && play.has('pipe')) { // a bull-frog: its throat is filled by the fireflies' clock, and between its notes it sits
+    a.rested = false;
+    const note = noteAt(t, l.x, l.z, (l.phase * 0.618) % 1);
+    if (note === undefined) return play.play('sit', 0.25, a.rng() * 600), 1;
+    play.play('pipe', 0.1, 0);
+    play.frame = note * play.clip!.frames;
+    return 0;
   }
   if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
     a.rested = false;

@@ -13,6 +13,7 @@ import { contactsOf, edgeDistance } from '../../world/groundContact';
 import { roadShare } from '../../world/regionPlan';
 import { inDungeon, surface } from '../../world/terrain';
 import { chunkOf, regionAt } from '../../world/worldMap';
+import { chorusAt } from '../chorus';
 import { FLECK, type Flecks } from './flecks';
 import type { GlowLights } from './glowLights';
 import type { Wonder } from './wonder';
@@ -49,21 +50,13 @@ export function swarmAt(i: number, j: number): Swarm | null {
   return flies.length > S.of / 3 ? { x, z, y: surface(x, z), flies, seed: rng() } : null;
 }
 
-/** The way the wave runs over that country. */
-const [WX, WZ] = [Math.sin(0.7), Math.cos(0.7)];
-
-/** How bright a firefly at (x, z) is at `time`: 0..1; and how far through its flash it is. One wave goes over all the land, whoever's swarm they are of. */
+/** How bright a firefly at (x, z) is at `time`: 0..1; and how far through its flash it is. One wave goes over all the land, whoever's swarm they are of, and the bull-frogs pipe to it (chorus.ts). */
 export function flashAt(time: number, x: number, z: number, seed: number): { bright: number; through: number } {
   const S = SWARMS;
-  const t = time - (x * WX + z * WZ) / S.runs - S.loose * (seed - 0.5);
-  const round = S.beat * (S.flashes + S.rests);
-  const at = ((t % round) + round) % round;
-  const nth = Math.floor(at / S.beat);
-  if (nth >= S.flashes) return { bright: 0, through: 0 };
-  const u = (at - nth * S.beat) / S.beat;
-  const through = Math.min(1, u / S.lasts);
-  const grows = [0.35, 0.7, 1, 1, 1, 0.8, 0.5][nth] ?? 1; // (a few begin it, and a few are left at the end)
-  return { bright: seed * 0.999 < grows ? smooth(0, 0.16, through) * (1 - smooth(0.35, 1, through)) : 0, through };
+  const beat = chorusAt(time, x, z, seed, S.loose * (seed - 0.5));
+  if (beat.nth >= S.flashes) return { bright: 0, through: 0 };
+  const through = Math.min(1, beat.through / S.lasts);
+  return { bright: beat.on ? smooth(0, 0.16, through) * (1 - smooth(0.35, 1, through)) : 0, through };
 }
 
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

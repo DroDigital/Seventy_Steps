@@ -23,6 +23,7 @@ import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusaRing } from './medusaRing';
 import { createLotos } from './lotos';
+import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createShapes4 } from './shapes4';
@@ -99,6 +100,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createWoodShine(scene, lights, 'oaks', 'oaks'),
       createLotos(scene, lights, flecks),
       createSwarms(flecks, lights),
+      createMarsh(scene),
       createSeaGlow(g, flecks),
       createThrong(scene, flecks, lights),
       createUpWater(scene, g),

@@ -11,7 +11,7 @@ import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
 import { nestsOf, type Nest } from './haunts';
-import { inlandWater } from './inlandWater';
+import { marshIn, standingWater, type MarshPool } from './marsh';
 import { worldLayout } from './placements';
 import { roadsAbout, type Opening } from './plantSheet';
 import { regionPlan } from './regionPlan';
@@ -38,7 +38,7 @@ const AROUND = 8; // ways one looks for water, and for how the ground lies
 const lie = (x: number, z: number): number => strandAt(x, z)?.y ?? surface(x, z);
 
 /** How deep the water is at a point: the sea's as it lies, or what stands on the land; below zero, how high the ground is over it. */
-export const waterOver = (x: number, z: number): number => (inlandWater(x, z) ?? WORLD.seaLevel) - lie(x, z);
+export const waterOver = (x: number, z: number): number => (standingWater(x, z) ?? WORLD.seaLevel) - lie(x, z);
 
 /** The nearest water within `most` metres, by looking about. */
 function waterBy(x: number, z: number, most: number): { at: XZ; d: number } | null {
@@ -105,6 +105,49 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
   return out;
 }
 
+/** Where each of them sits along the brink of a pool: out of the water, or in it to the chin, and most with their faces to it. */
+function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
+  const rng = createRng(seed);
+  const n = Math.min(rule.count[1], Math.round(rule.count[0] + (rule.count[1] - rule.count[0]) * rng() * Math.min(1, p.area / 90)));
+  const [dry, wet] = rule.ground.depth!;
+  const out: Nest[] = [];
+  for (let i = 0; i < n * 8 && out.length < n; i++) {
+    const a = rng() * Math.PI * 2;
+    const want = rng() < 0.3 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()); // (three in ten sit in it)
+    let r = 0.4;
+    const over = (d: number): number => p.y - lie(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
+    while (r < rule.spread - 0.5 && over(r) > want) r += 0.1;
+    const at = { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r };
+    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.75) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
+    const aside = (rng() - 0.5) * (rng() < 0.25 ? 4.5 : 1.7);
+    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: a + Math.PI + aside });
+  }
+  return out;
+}
+
+/** The company of a pool of the marsh, if it has one: none by a foe's post. */
+function atPool(region: string, n: number, p: MarshPool): Herd | null {
+  const key = `${region}:${n}:pool:${p.x},${p.z}`;
+  const known = found.get(key);
+  if (known !== undefined) return known;
+  const rule = HERDS[region]![n]!;
+  const [cx, cz] = [chunkOf(p.x), chunkOf(p.z)];
+  let out: Herd | null = null;
+  let quiet = hash2(p.x, p.z, 7001 + n * 97) < rule.share;
+  for (let i = -1; i <= 1 && quiet; i++) for (let j = -1; j <= 1; j++) if (chunkContent(cx + i, cz + j).spawns.some((s) => Math.hypot(s.at.x - p.x, s.at.z - p.z) < HERD_CLEAR.post)) quiet = false;
+  if (quiet) {
+    const seed = Math.floor(hash2(p.x, p.z, 7002 + n * 97) * 1e9);
+    const nests = brink(rule, p, seed);
+    if (nests.length >= rule.count[0]) {
+      const herd: Herd = { rule, region, seed, x: p.x, y: lie(p.x, p.z), z: p.z, water: { x: p.x, z: p.z }, nests: [] };
+      (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
+      out = herd;
+    }
+  }
+  found.set(key, out);
+  return out;
+}
+
 const found = new Map<string, Herd | null>();
 
 /** The company of square (i, j) of a realm, by its `n`th rule, if there is one. */
@@ -143,6 +186,13 @@ export function herdsIn(cx: number, cz: number): readonly Herd[] {
   const out: Herd[] = [];
   const S = WORLD.chunk;
   for (const [n, rule] of (region ? (HERDS[region] ?? []) : []).entries()) {
+    if (rule.ground.pool) {
+      for (const p of marshIn(cx, cz)) {
+        const h = atPool(region!, n, p);
+        if (h) out.push(h);
+      }
+      continue;
+    }
     const to = (v: number): number => Math.floor(v / rule.every);
     for (let i = to(cx * S); i <= to((cx + 1) * S - 0.01); i++) for (let j = to(cz * S); j <= to((cz + 1) * S - 0.01); j++) {
       const h = herdOf(region!, n, i, j);

@@ -18,7 +18,8 @@ import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
-import { herdsIn, type Herd } from '../world/herds';
+import { herdsIn, waterOver, type Herd } from '../world/herds';
+import { surface } from '../world/terrain';
 import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
@@ -48,7 +49,7 @@ export interface Fauna {
   flock(kind: CritterId, count: number, at: V3, yaw: number, speed: number, seconds: number): void;
 }
 
-export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId) => void): Fauna {
+export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId) => void, plop: (at: V3, size: number) => void = () => {}): Fauna {
   const fog = { value: 1 }; // their own share of the world's fog
   const sprites = createCritterSprites(scene, fog);
   const bodies = createLifeBodies(scene, fog);
@@ -206,7 +207,12 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
           if (foe && scare(c, foe, time) && c.first) heard(c.first);
         }
       }
-      if (dt > 0) for (const list of lives.values()) for (const l of list) if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
+      if (dt > 0) for (const list of lives.values()) for (const l of list) {
+        if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
+        if (!l.splash) continue;
+        l.splash = false;
+        if (!hidden) plop({ x: l.leap?.to.x ?? l.x, y: Math.max(l.y, surface(l.x, l.z) + waterOver(l.x, l.z)), z: l.leap?.to.z ?? l.z }, l.def.size);
+      }
       if (dt > 0 && p && !hidden) for (const list of lives.values()) for (const l of list) if (idles(l) && Math.random() < dt / l.def.idle!) heard(l);
       const flying = lives.get(NaN)!;
       if (flying.some((l) => l.mode === 'gone')) lives.set(NaN, flying.filter((l) => l.mode !== 'gone')); // a flock over, gone for good
