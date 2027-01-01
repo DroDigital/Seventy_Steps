@@ -7,6 +7,7 @@
  */
 
 import type { V3 } from '../src/core/geom';
+import { REGIONS } from '../src/data/regions';
 import { WORLD } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
@@ -15,7 +16,8 @@ import type { DungeonLayout, RoomLayout } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { setStoreys, type Storeys } from '../src/world/storeys';
 import { surface } from '../src/world/terrain';
-import { chunkOf, regionAt } from '../src/world/worldMap';
+import { createWorldCollision } from '../src/world/worldCollision';
+import { chunkKey, chunkOf, regionAt, regionRect } from '../src/world/worldMap';
 
 export const DEEP = 6; // metres from the land down to the lower floor and the crypt's
 const HALF = 12;
@@ -36,30 +38,40 @@ export interface StoreyWorld {
   clear(): void;
 }
 
-/** Level, dry land with a chunk of its own in the layout, far from anything placed. */
+/** Level, dry land where nothing is placed and nothing stands. */
 function openLand(): { x: number; z: number } {
   const w = worldLayout();
-  const stands = [...w.signs.map((s) => s.rest), ...w.gates, ...w.arenas, ...w.spawns.map((s) => s.at), ...w.dungeons.map((d) => ({ x: (d.layout.rect.x0 + d.layout.rect.x1) / 2, z: (d.layout.rect.z0 + d.layout.rect.z1) / 2 }))];
-  for (const { at: s } of w.spawns) {
-    for (let k = 0; k < 16; k++) {
-      const p = { x: s.x + Math.sin((k * Math.PI) / 8) * 48, z: s.z + Math.cos((k * Math.PI) / 8) * 48 };
-      if (!regionAt(p.x, p.z) || surface(p.x, p.z) < WORLD.seaLevel + 8) continue;
-      const corners = [[-HALF, -HALF], [HALF, HALF], [-HALF, HALF], [CRYPT.u1, CRYPT.half], [CRYPT.u1, -CRYPT.half]];
-      if (corners.some(([u, v]) => Math.abs(surface(p.x + u, p.z + v) - surface(p.x, p.z)) > 1.5)) continue;
-      const chunks = chunksOf(p);
-      if (chunks.some((c) => !Object.isExtensible(c.dungeons) || c.dungeons === w.chunk(-9999, -9999).dungeons || c.dungeons.length || c.colliders.length)) continue;
-      if (stands.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 44)) continue;
-      return p;
+  const world = createWorldCollision();
+  const middle = (d: DungeonLayout): { x: number; z: number } => ({ x: (d.rect.x0 + d.rect.x1) / 2, z: (d.rect.z0 + d.rect.z1) / 2 });
+  const stands = [...w.signs.map((s) => s.rest), ...w.gates, ...w.arenas, ...w.spawns.map((s) => s.at), ...w.dungeons.map((d) => middle(d.layout))];
+  const corners = [[-HALF, -HALF], [HALF, HALF], [-HALF, HALF], [HALF, -HALF], [CRYPT.u1, CRYPT.half], [CRYPT.u1, -CRYPT.half]];
+  for (const r of REGIONS) {
+    const { x0, z0, x1, z1 } = regionRect(r);
+    for (let x = x0 + 40; x < x1 - 60; x += 12) {
+      for (let z = z0 + 40; z < z1 - 40; z += 12) {
+        if (!regionAt(x, z) || surface(x, z) < WORLD.seaLevel + 8) continue;
+        if (corners.some(([u, v]) => !regionAt(x + u, z + v) || Math.abs(surface(x + u, z + v) - surface(x, z)) > 1.5)) continue;
+        if (stands.some((t) => Math.hypot(t.x - x - 12, t.z - z) < 44)) continue;
+        if (world.near!(x - HALF - 1, z - HALF - 1, x + CRYPT.u1 + 1, z + HALF + 1).length) continue;
+        return { x, z };
+      }
     }
   }
   throw new Error('no open land to lay the made-up place in');
 }
 
-const chunksOf = (p: { x: number; z: number }): ReturnType<ReturnType<typeof worldLayout>['chunk']>[] => {
-  const out = [];
-  for (let i = chunkOf(p.x - HALF); i <= chunkOf(p.x + CRYPT.u1); i++) for (let j = chunkOf(p.z - HALF); j <= chunkOf(p.z + HALF); j++) out.push(worldLayout().chunk(i, j));
-  return out;
-};
+/** Puts the layout among the world's dungeons, and returns what takes it out again. */
+function among(layout: DungeonLayout): () => void {
+  const w = worldLayout();
+  const was = w.chunk;
+  const mine = new Map<number, ReturnType<typeof was>>();
+  const r = layout.rect;
+  for (let i = chunkOf(r.x0); i <= chunkOf(r.x1); i++) {
+    for (let j = chunkOf(r.z0); j <= chunkOf(r.z1); j++) mine.set(chunkKey(i, j), { ...was(i, j), dungeons: [...was(i, j).dungeons, layout] });
+  }
+  w.chunk = (i, j) => mine.get(chunkKey(i, j)) ?? was(i, j);
+  return () => void (w.chunk = was);
+}
 
 export function storeyWorld(): StoreyWorld {
   const c = openLand();
@@ -114,8 +126,7 @@ export function storeyWorld(): StoreyWorld {
   ];
 
   setStoreys(layout, storeys);
-  const chunks = chunksOf(c);
-  for (const k of chunks) k.dungeons.push(layout);
+  const takeOut = among(layout);
   const g = createWorldGame();
   g.world.colliders.push(...colliders);
   return {
@@ -123,7 +134,7 @@ export function storeyWorld(): StoreyWorld {
     at: (u, v, y) => ({ x: c.x + u, y: g.world.ground(c.x + u, c.z + v, y), z: c.z + v }),
     clear() {
       setStoreys(layout, null);
-      for (const k of chunks) k.dungeons.splice(k.dungeons.indexOf(layout), 1);
+      takeOut();
     },
   };
 }

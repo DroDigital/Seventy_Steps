@@ -19,7 +19,7 @@ export interface BoxCollider {
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
   low?: boolean; // knee-high: a mount goes over it (2026-12-23), a body on foot does not
   deck?: boolean; // its top is a floor (storeys.ts): feet within a step of it go up onto it, and are not stopped by its edge
-  edge?: boolean; // an open edge of a floor over a floor: the investigator goes over it and comes down on the floor beneath, everyone else is pushed back
+  edge?: boolean; // an open edge of a floor over a floor: the investigator goes over it and comes down on the floor beneath, everyone else is pushed back. Nothing is there: a look, a shot and a falling thing go through it
 }
 
 export interface CylinderCollider {
@@ -210,7 +210,7 @@ export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3,
   const x0 = Math.min(from.x, from.x + d.x), x1 = Math.max(from.x, from.x + d.x);
   const z0 = Math.min(from.z, from.z + d.z), z1 = Math.max(from.z, from.z + d.z);
   for (const c of list) {
-    if (w.off.has(c) || (accept && !accept(c))) continue;
+    if (c.edge || w.off.has(c) || (accept && !accept(c))) continue; // (an open edge is air to all but a foe's feet)
     // In a turned box padding grows both local axes, so allow it twice.
     if (c.kind === 'box') {
       if (x1 < c.min.x - padding || x0 > c.max.x + padding || z1 < c.min.z - padding || z0 > c.max.z + padding) continue;

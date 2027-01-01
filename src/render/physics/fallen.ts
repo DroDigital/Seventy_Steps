@@ -299,7 +299,7 @@ export function createFallen(g: Game): Fallen {
     }
     // The world is asked once for each place, and only what stands there is held against each limb: every limb asked of every wall of a town was the dearest look of all (2026-12-30).
     for (const { x0, z0, x1, z1, feels } of places) for (const list of [g.world.colliders, g.world.near?.(x0, z0, x1, z1) ?? []]) for (const c of list) {
-      if (c.fall || g.world.off.has(c) || wantWalls.has(c)) continue;
+      if (c.fall || c.edge || g.world.off.has(c) || wantWalls.has(c)) continue;
       if (c.kind === 'box') {
         const { min, max } = c;
         if (x1 <= min.x || x0 >= max.x || z1 <= min.z || z0 >= max.z) continue;

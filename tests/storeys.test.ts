@@ -9,7 +9,7 @@ import { emptyInput } from '../src/core/input';
 import type { V3 } from '../src/core/geom';
 import { STOREY } from '../src/data/storeyTuning';
 import { startMove } from '../src/systems/actions';
-import { lensPosition } from '../src/systems/camera';
+import { clearBoom, lensPosition } from '../src/systems/camera';
 import { teleport } from '../src/systems/checkpoints';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
@@ -206,14 +206,15 @@ describe('nothing passes a floor', () => {
   });
 
   it('no lens: the camera stays between the floor and the ceiling of its own storey', () => {
+    const lensAt = (pivot: V3, pitch: number): V3 => lensPosition(g.world, pivot, 0.4, pitch, clearBoom(g.world, pivot, 0.4, pitch, 6));
     for (const u of [-8, 0]) {
       const pivot = { ...w.at(u, 0, w.low), y: w.low + 1.5 };
       for (const pitch of [-0.6, 0, 0.6, 1.2]) {
-        const lens = lensPosition(g.world, pivot, 0.4, pitch, 6);
+        const lens = lensAt(pivot, pitch);
         expect(lens.y).toBeGreaterThan(w.low);
         expect(lens.y).toBeLessThan(w.top - 0.4);
       }
-      const up = lensPosition(g.world, { ...pivot, y: w.top + 1.5 }, 0.4, -0.6, 6);
+      const up = lensAt({ ...pivot, y: w.top + 1.5 }, -0.6);
       expect(up.y).toBeGreaterThan(w.top);
     }
   });

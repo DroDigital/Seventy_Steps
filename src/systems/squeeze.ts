@@ -57,7 +57,7 @@ function solids(w: CollisionWorld, at: V3): Collider[] {
   solid.length = 0;
   for (const list of [w.colliders, w.near?.(at.x - r, at.z - r, at.x + r, at.z + r) ?? []]) {
     for (const c of list) {
-      if (w.off.has(c) || c.fall) continue;
+      if (w.off.has(c) || c.fall || c.edge) continue;
       const [y0, y1] = c.kind === 'box' ? [c.min.y, c.max.y] : [c.y0, c.y1];
       if (y1 < at.y + SQUEEZE.low || y0 > at.y + SQUEEZE.tall) continue;
       const b = colliderBounds(c);

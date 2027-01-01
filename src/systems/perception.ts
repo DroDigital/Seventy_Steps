@@ -14,7 +14,7 @@ import { distXZ, wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { ArchetypeParams } from '../data/schema';
 import { AI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
-import { soundGap, wayGap } from '../world/storeys';
+import { heardShare, soundGap, wayGap } from '../world/storeys';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
@@ -65,11 +65,12 @@ export function noiseOf(g: Game): number {
   return r * quietOf(g); // lost in rain and in a gale (round 26)
 }
 
-/** Whether `self` hears a sound from `at` that carries `radius` metres (a wall between halves it). */
+/** Whether `self` hears a sound from `at` that carries `radius` metres (a wall between halves it, a floor leaves a third). */
 export function hears(g: Game, self: Entity, at: V3, radius: number): boolean {
   if (radius <= 0) return false;
   const d = soundGap(g.world, g.ecs.c.transform.get(self)!.pos, at);
   if (d > radius || fogBetween(g, g.ecs.c.transform.get(self)!.pos, at)) return false;
+  if (heardShare(g.world, g.ecs.c.transform.get(self)!.pos, at) < 1) return true; // (the floor between has taken its share already: it is not muffled twice)
   return d <= radius * AI.muffle || hasLineOfSight(g.world, eye(g, self), { x: at.x, y: at.y + 1.2, z: at.z });
 }
 

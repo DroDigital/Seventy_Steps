@@ -40,7 +40,7 @@ export function shadesAbout(g: Game, eye: V3, ground: number): Shade[] {
   const near = [...g.world.colliders, ...(g.world.near?.(eye.x - r, eye.z - r, eye.x + r, eye.z + r) ?? [])];
   const found: Shade[] = [];
   for (const c of near) {
-    if (g.world.off.has(c) || c.fall) continue;
+    if (g.world.off.has(c) || c.fall || c.edge) continue;
     const [foot, top] = c.kind === 'box' ? [c.min.y, c.max.y] : [c.y0, c.y1];
     if (top < ground + HIDES.low || foot > ground + HIDES.high) continue;
     const { x0, z0, x1, z1 } = colliderBounds(c);
