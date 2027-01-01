@@ -40,6 +40,7 @@ import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { MOON_DISC_GLSL, MOON_FALLS_GLSL } from './moonFalls';
 import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
+import { PLANTED_FRAG, PLANTED_VERT } from './planted';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
@@ -170,6 +171,9 @@ vec3 swayed(vec3 at, vec3 from, float sway, vec4 wind, vec3 facing, out float gu
 ${BLAST_BEND_GLSL}
   return wp.xyz;
 }
+#ifdef PLANTED
+${PLANTED_VERT}
+#endif
 #endif
 ${NEAR_VERT}
 #if defined(SWAY) && defined(FOLIAGE)
@@ -275,12 +279,19 @@ ${BEYOND_VERT_LAID}${GLEAM_VERT_LAID}  float gusted = 0.0; // the gust on this p
   vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // round 116: the near field's clumps sink into the ground toward its edge, where the chunks' own cover goes on (render/nearGrass.ts)
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
+#ifdef PLANTED
+  if (!plantedAt(wp.xyz, wn, gusted)) { // 2027-01-01: a planted realm's growth, each plant as one (shaders/planted.ts); and one that is not there is drawn nowhere
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    return;
+  }
+#else
   wp.xyz = swayed(wp.xyz, position, abs(aSway), aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it
 #ifdef FOLIAGE
 #ifdef NEAR_FIELD
   wp.y -= drowns(root.xz, aSway, aWind.x, aLie.x, aLie.y); // 2026-12-31: a puddle stands over the grass, and not under it (shaders/puddle.ts)
 #else
   if (aSway < 0.0) wp.y -= drowns(vWorld.xz, aSway, aWind.x, 1.0, PUDDLE_TURF); // (the land's own low cover, where it lies level: render/groundCover.ts)
+#endif
 #endif
 #endif
 #endif
@@ -338,6 +349,9 @@ ${UNDER_COAT_PLACE}
   vec3 tint = vec3(1.0);
 #ifdef USE_COLOR
   tint = color;
+#ifdef PLANTED
+  tint *= PLANT_TINT; // (written at a share of itself: render/planting/stamp.ts)
+#endif
 #endif
 #ifdef USE_INSTANCING_COLOR
   tint *= instanceColor; // (round 116: each clump of the near field its own green)
@@ -472,19 +486,11 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
-// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): texels are never blended into those beside them but
-// near the lens, and there by the tile's own, so the two never run together
+// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): the two never run
+// together: what is blended at the one's edge is its own
 vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
   if (tileRow < -0.5) return texelAt(map, uv, gx, gy).rgb;
-#ifdef NEAR_SHADE
-  if (nearSoft > 0.0) {
-    vec2 a;
-    vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
-    return mix(mix(textureLod(map, inRow(a), s.w).rgb, textureLod(map, inRow(a + vec2(s.z, 0.0)), s.w).rgb, s.x),
-      mix(textureLod(map, inRow(a + vec2(0.0, s.z)), s.w).rgb, textureLod(map, inRow(a + s.zz), s.w).rgb, s.x), s.y);
-  }
-#endif
-  return textureGrad(map, inRow(uv), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
+  return textureGrad(map, inRow(uv, gx, gy), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
 }
 
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
@@ -604,6 +610,9 @@ ${BAYER_GLSL}
 #ifdef FOLIAGE
 ${FOLIAGE_FRAG}
 #endif
+#ifdef PLANTED
+${PLANTED_FRAG}
+#endif
 ${SURFACE_UNIFORMS}
 ${MATERIAL_UNIFORMS}
 ${MATERIAL_FRAG}
@@ -690,6 +699,9 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
 #endif
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
+#ifdef PLANTED
+  leaf.a = plantCover(leaf.a);
+#endif
   foliageCut(leaf.a * foliageEdge(dpx, dpy, vWorld, vCard));
 #endif
   // 2026-12-21 (the review's second look): what of each light the solid between lets reach this point, looked up once and here, before the
@@ -1142,7 +1154,9 @@ ${GLOBE_ORB}
     col += vTint * uWakeGlow * ${GLYPH_WAKE.glow.toFixed(3)} * near * pulse * clamp(uEmissive * 2.0, 0.0, 1.0); // as lit as its own state lets it be: a house gate with none of its acts done stays quiet
   }
 #endif
-#ifdef FOLIAGE
+#ifdef PLANTED
+  col += tex * vTint * heartLight(vWorld);
+#elif defined(FOLIAGE)
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
 #endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints

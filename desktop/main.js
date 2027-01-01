@@ -16,11 +16,14 @@
  */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, screen, shell, utilityProcess } from 'electron';
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { lookForTitle, wordsIn } from './atTitle.js';
+import { appTypes, inDock } from './dock.js';
 import { startGraphics } from './graphics.js';
 import { iconPng } from './icon.js';
 import { importItchAutomobileDlc, importOffered, ITCH_DLC_EXTENSION, ownsItchAutomobileDlc } from './itchDlc.js';
@@ -35,6 +38,7 @@ const SMOKE_UNTIL = Number(process.env.SMOKE_UNTIL) || Date.now() + 150_000; // 
 const SMOKE_HOLD = Number(process.env.SMOKE_HOLD) || 0; // seconds it stays open before it says how it did (past the first look for controllers, say: padRescan.js)
 const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
+const PADS = 'Seventy Steps controllers'; // the controllers' worker, as the system's list of processes names it
 const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // the theme sounds at once
@@ -236,7 +240,7 @@ let rescanTimer = null;
 let rescanMs; // the last wait before a look (padRescan.js)
 app.on('before-quit', () => void (quitting = true));
 /** No controller heard: ask the living worker to list SDL again after a wait (round 54, padRescan.js).
- * The worker is not killed. Closing and opening that helper makes the macOS dock take the app, and the game pauses. */
+ * The worker is not killed: that was a process's start at every look, and on macOS each start took the focus from the game, which paused, until SDL was told not to (2027-01-01: padWorker.js). */
 function scheduleRescan() {
   clearTimeout(rescanTimer ?? undefined);
   if (quitting || padState.startsWith('unavailable')) return; // (without SDL a start over finds nothing)
@@ -250,7 +254,7 @@ function restartPads() {
   worker.postMessage({ type: 'rescan' }); // the next empty pads reply waits again; a crash still restarts the process, below
 }
 function startPads() {
-  const w = utilityProcess.fork(fileURLToPath(new URL('./padWorker.js', import.meta.url)), [], { serviceName: 'Seventy Steps controllers', stdio: 'inherit' });
+  const w = utilityProcess.fork(fileURLToPath(new URL('./padWorker.js', import.meta.url)), [], { serviceName: PADS, stdio: 'inherit' });
   worker = w;
   const began = Date.now();
   scheduleRescan();
@@ -286,6 +290,8 @@ ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) a
 
 /**
  * What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1.
+ * On a Mac, also that the game alone stands in the Dock (dock.js), asked from when the worker has started to the end: an icon seen once is a no. `helper` says what the worker costs: how often it wakes in a second (it reads the pads every 8 ms:
+ * padWorker.js) and its share of the whole machine, in the last second.
  * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_UNTIL whatever either is waiting for, and says when each last
  * came; if it is a no, the last picture is kept at SMOKE_PICTURE.
  */
@@ -300,6 +306,11 @@ function smoke(win) {
   let title = false; // whether the line's letters were in the last picture
   let drawnBy = ''; // the graphics card, or what stands in for one
   const at = { page: 0, menu: 0, picture: 0, pictures: 0 }; // the seconds at which the page last answered, "New game" first stood and the last picture came, and how many have come
+  /** @type {{ game: string, helper: string, strays: number[] } | null} */
+  let dock = null; // macOS: how the game and the controllers' worker are known to it, and whatever else of the game's has stood in the Dock
+  /** @type {Electron.ProcessMetric[]} */
+  let processes = [];
+  const helper = () => processes.find((p) => p.name === PADS);
   const askCard = () => void app.getGPUInfo('complete').then((/** @type {any} */ gpu) => (drawnBy = String(gpu.auxAttributes?.glRenderer ?? '')), () => undefined); // (known once something has been drawn)
   const again = (/** @type {() => Promise<void>} */ look) => void look().catch(() => undefined).then(() => setTimeout(again, 1000, look)); // (the page may still be loading)
   again(async () => {
@@ -317,9 +328,19 @@ function smoke(win) {
     if (!drawnBy) askCard();
     title = !!line && wordsIn(came.crop(line).toBitmap());
   });
+  if (process.platform === 'darwin') again(async () => {
+    const started = helper() ? padState !== 'starting' : padState.startsWith('unavailable'); // (as it stood when macOS was asked: the worker makes itself known to it as SDL starts)
+    const { stdout } = await promisify(execFile)('/usr/bin/lsappinfo', ['list'], { maxBuffer: 1 << 24 });
+    if (!started) return;
+    const types = appTypes(stdout);
+    const strays = inDock(types, processes.map((p) => p.pid).filter((pid) => pid !== process.pid));
+    dock = { game: types.get(process.pid) ?? 'unknown', helper: types.get(helper()?.pid ?? -1) ?? 'unknown', strays: [...new Set([...(dock?.strays ?? []), ...strays])] };
+  });
   const timer = setInterval(() => {
-    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: seconds(), title: !!page?.line && title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState, at, drawnBy };
-    const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45);
+    processes = app.getAppMetrics();
+    const cpu = helper()?.cpu;
+    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: seconds(), title: !!page?.line && title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState, helper: cpu && { wakes: Math.round(cpu.idleWakeupsPerSecond), cpu: Math.round(cpu.percentCPUUsage * 10) / 10 }, dock, at, drawnBy };
+    const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45) && (process.platform !== 'darwin' || !!dock);
     const late = Date.now() > SMOKE_UNTIL;
     if ((!settled || report.seconds < SMOKE_HOLD) && !late) return;
     clearInterval(timer);
@@ -329,6 +350,8 @@ function smoke(win) {
       report.dlcImport !== canImportAutomobileDlc && 'the DLC import bridge does not match the release channel and edition',
       report.packaged && report.bundleEdition !== report.edition && `the bundle is "${report.bundleEdition}", not "${report.edition}"`,
       needs.includes('steam') && !report.steamBinding && 'the Steam binding did not load',
+      process.platform === 'darwin' && dock?.game !== 'Foreground' && `macOS does not say that the game stands in the Dock (${dock ? dock.game : 'no answer'})`,
+      !!dock?.strays.length && `something of the game's stands in the Dock beside it (the controllers' worker is ${dock.helper})`,
       needs.includes('pads') && padState !== 'ready' && `the controllers' worker is ${padState}`,
     ].filter(Boolean);
     if (missing.length && picture && process.env.SMOKE_PICTURE) writeFileSync(process.env.SMOKE_PICTURE, picture.resize({ width: 480 }).toJPEG(60));
