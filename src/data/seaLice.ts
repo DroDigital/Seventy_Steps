@@ -7,13 +7,13 @@ export const SEA_LICE = {
   region: 'rlyeh',
   square: 8, // one company is looked for in each square of so many metres...
   often: 0.62, // ...and there is one in this share of them
-  count: [34, 78] as const,
+  count: [44, 96] as const,
   spread: 1.9, // how far from its middle the company reaches...
   heaps: 3, // ...in so many heaps
   slope: 0.4, // the steepest they are on: metres up to a metre along
   near: 24, // they are drawn within this
   most: 1100, // at once
-  size: [0.034, 0.062] as const, // how long one is
+  size: [0.046, 0.082] as const, // how long one is
   // the light: as far as the lantern carries now, this share of it is what they cannot bear; with it out, they feel a foot this near
   bears: 0.56,
   foot: 0.85,
@@ -27,7 +27,7 @@ export const SEA_LICE = {
   back: [3, 15] as const, // after the light has gone it is so long before one comes up again
   strolls: [2, 14] as const, // undisturbed, so long between the little ways it goes...
   ambles: 0.11, // ...m/s
-  skin: [0.50, 0.52, 0.47] as const,
+  skin: [0.66, 0.68, 0.61] as const,
   seam: [0.19, 0.21, 0.22] as const, // between its plates
-  glint: 1.5, // how brightly the lantern stands in its back
+  glint: 2.6, // how brightly the lantern stands in its back
 } as const;

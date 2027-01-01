@@ -9,6 +9,7 @@ import { CITY_MEMORY, DISPERSED } from '../../src/data/wondersFar';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { lightNight } from '../../src/render/lantern';
+import { loadLifeModels } from '../../src/render/models/lifeLoad';
 import { loadCreatureModels } from '../../src/render/models/modelLoad';
 import { createNightFx, moonDir } from '../../src/render/nightFx';
 import { createPipeline } from '../../src/render/pipeline';
@@ -51,7 +52,7 @@ const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
 if (!new URLSearchParams(location.search).has('coded')) await loadSculpts();
-const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true, beast: () => {} }, { plop: () => {}, seethe: () => {} });
+const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true, beast: () => undefined }, { plop: () => {}, seethe: () => {} });
 let ground: THREE.Mesh | null = null;
 let clock = 0;
 
@@ -219,6 +220,7 @@ function raise(x: number, z: number): void {
 async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; mean: number; ms: number }[]> {
   if (w.land) await Promise.all([asset('flora'), asset('models'), asset('fires')]);
   await loadCreatureModels([CITY_MEMORY, DISPERSED].filter((d) => d.region === s.region).map((d) => d.asset)); // (the game has read them at its start)
+  await loadLifeModels(); // (and the small lives that some wonders are companies of)
   pipeline.resize(true, s.scale);
   s = { ...s, wonder: true };
   let foot = stand(s);

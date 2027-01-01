@@ -80,7 +80,7 @@ export const byRoad = (p: Prop): boolean => roadside.has(p);
  * wood is a dead one. `clear`: whether nothing that was placed there keeps (x, z) for itself to so many metres about.
  */
 export function layNurseLogs(region: string, props: Prop[], roads: readonly Road[], clear: (x: number, z: number, m: number) => boolean): Prop[] {
-  if (region !== N.region) return [];
+  if (__DEMO__ || region !== N.region) return []; // (the demo has no such wood)
   const rng = createRng(0x6e757273);
   const solid = standDef('nurse_log').solid!;
   const signs = worldLayout().signs.filter((s) => s.region === region);

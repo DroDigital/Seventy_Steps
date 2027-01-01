@@ -49,8 +49,12 @@
   "deer": -2,
   "pigeon": -4,
   "magah": -2,
+  "penguin": -3,
   "fish": -2,
-  "kangaroo": -2
+  "kangaroo": -2,
+  "seal": -2,
+  "buopoth": 3,
+  "grazer": -5
  },
  "sounds": {
   "deep_one.call": {
@@ -9873,6 +9877,122 @@
      "date": "2027-01-01",
      "length": 1.56,
      "loud": -15.8
+    }
+   ]
+  },
+  "seal.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "tKEDuAlCFvx4rAFe3K8r",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.66,
+     "loud": -15.0
+    },
+    {
+     "id": "sRElnFJa8dVPKQdFmHSw",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.49,
+     "loud": -15.0
+    },
+    {
+     "id": "gKjg5lzkrY3Domtx3tZ1",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.78,
+     "loud": -15.0
+    },
+    {
+     "id": "5frF9j0pT686Q6lODKEX",
+     "prompt": "A fat seal asleep on the ice wakes: a long low groaning yawn and a wet snort through the nostrils. Close, clean recording, nothing else, no music",
+     "seconds": 2.4,
+     "date": "2027-01-01",
+     "length": 1.67,
+     "loud": -15.0
+    }
+   ]
+  },
+  "buopoth.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "BE6fHuXFLVcGpdPvYGOM",
+     "prompt": "A huge, gentle, shy beast lets out its breath: a very low soft rumbling sigh from a great chest, warm, a little tremble at its end. Close, clean recording, no growl, no music",
+     "seconds": 2.8,
+     "date": "2027-01-01",
+     "length": 2.44,
+     "loud": -15.0
+    },
+    {
+     "id": "F7yEDdnJ7B0aFwfB1D4L",
+     "prompt": "A huge, gentle, shy beast lets out its breath: a very low soft rumbling sigh from a great chest, warm, a little tremble at its end. Close, clean recording, no growl, no music",
+     "seconds": 2.8,
+     "date": "2027-01-01",
+     "length": 2.46,
+     "loud": -15.0
+    }
+   ]
+  },
+  "grazer.go": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "NVfxWSRo1f0IBCvvnbBm",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.87,
+     "loud": -15.0
+    },
+    {
+     "id": "VhIQyKHza7KFSkLe7o22",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.63,
+     "loud": -15.0
+    },
+    {
+     "id": "RdcvwlspW4NYoF5CrW8m",
+     "prompt": "A small armoured creature shuts its overlapping horn plates one after another: a quick dry soft run of six clacks, like a wooden fan closed slowly. Close, clean recording, nothing else, no music",
+     "seconds": 1,
+     "date": "2027-01-01",
+     "length": 0.87,
+     "loud": -15.0
+    }
+   ]
+  },
+  "penguin.call": {
+   "kind": "voice",
+   "takes": [
+    {
+     "id": "fqiPgSK2e17aO3heFof8",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.63,
+     "loud": -15.0
+    },
+    {
+     "id": "TLjKdCOOPr7FfgOAp8Nj",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.61,
+     "loud": -15.0
+    },
+    {
+     "id": "bUTLRabspZ2KJHmDLksP",
+     "prompt": "An Adelie penguin squawks on the ice, one harsh, grating, braying call with its beak to the sky. Cold open air, clean recording, nothing else, no music",
+     "seconds": 1.8,
+     "date": "2027-01-01",
+     "length": 1.76,
+     "loud": -15.0
     }
    ]
   }

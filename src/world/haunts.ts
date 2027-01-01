@@ -27,6 +27,11 @@ export interface Nest extends V3 {
   /** Which way it faces as it sits (radians), and how the place it sits on slopes up ahead of it. */
   yaw?: number;
   slope?: number;
+  /** Of one that lies on a stone (render/warmStones.ts): how the stone rises there along x and along z, and the ways it has from there into hiding. */
+  rises?: { x: number; z: number };
+  ways?: readonly (readonly V3[])[];
+  /** Of one of a row (world/bedRows.ts): metres along the line of it. */
+  along?: number;
   /** The company it is one of, and the ground they keep to (world/herds.ts). */
   herd?: Herd;
   /** One that a scene or a room has where it is, and how it is there (world/sceneLives.ts, render/roomLives.ts). */
@@ -127,7 +132,7 @@ function place(cx: number, cz: number): Nest[] {
         const at = spot(p, h.critter, rng);
         const seed = Math.floor(rng() * 1e9);
         if (inDungeon(at.x, at.z) || at.y < WORLD.seaLevel + 0.4 || (perches(CRITTERS[h.critter]) && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
-        const up = perches(CRITTERS[h.critter]) || (CRITTERS[h.critter].habit === 'prowl' && at.y > surface(at.x, at.z) + 0.01);
+        const up = perches(CRITTERS[h.critter]) || CRITTERS[h.critter].habit === 'bask' || (CRITTERS[h.critter].habit === 'prowl' && at.y > surface(at.x, at.z) + 0.01);
         out.push({ critter: h.critter, ...at, seed, ...(up ? { on: p } : {}) });
       }
     }
