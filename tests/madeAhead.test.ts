@@ -21,9 +21,9 @@ import { createTexture, keepTexture } from '../src/render/worldMaterial';
 import { WORN } from '../src/render/wornSurfaces';
 
 /** The thread itself, told `tasks` here: what it posts. */
-async function posted(tasks: readonly Task[]): Promise<Made[]> {
+async function posted(tasks: unknown): Promise<Made[]> {
   const said: Made[] = [];
-  const port = { onmessage: null as ((e: { data: readonly Task[] }) => void) | null, postMessage: (m: Made) => void said.push(m) };
+  const port = { onmessage: null as ((e: { data: unknown }) => void) | null, postMessage: (m: Made) => void said.push(m) };
   vi.stubGlobal('self', port);
   vi.resetModules();
   await import('../src/render/madeWorker');
@@ -33,6 +33,17 @@ async function posted(tasks: readonly Task[]): Promise<Made[]> {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('what the thread makes', () => {
+  it('skips unknown names and malformed tasks, then finishes the rest of the batch', async () => {
+    const invalid = ['constructor', 'toString', '__proto__', 'unknown', ['shard'], ['hewn']].flatMap((name) => [
+      { body: name }, { surface: name, seeds: [1] },
+    ]);
+    expect(await posted({ body: 'shard' })).toEqual([]);
+    const replies = await posted([
+      ...invalid, null, {}, { surface: 'hewn' }, { surface: 'hewn', seeds: [NaN] }, { body: 'shard' },
+    ]);
+    expect(replies).toEqual([expect.objectContaining({ body: 'shard' }), null]);
+  });
+
   it('is what the page would have made: a surface in every seed it is worn with, its form, a thrown thing, the waves; and it says when it is done', async () => {
     const [surface, body, waves, end, ...more] = await posted([{ surface: 'hewn', seeds: [5, 8] }, { body: SHOT_FORMS[0] }, { waves: true }]);
     if (!surface || !('surface' in surface) || !body || !('body' in body) || !waves || !('waves' in waves)) throw new Error('not in the order they were asked for');
