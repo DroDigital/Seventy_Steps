@@ -72,7 +72,7 @@ function star(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, n = 6): void {
 /** A wild rose from the front: five pointed petals with the dark between them, about a hollow. */
 function rose5(p: Pen, c: Point, long: number, half: number, turn: number, k: number, r: Rng): void {
   const bent = Math.floor(r() * 5);
-  for (let i = 0; i < 5; i++) p.petal(c, turn + ((i + (r() - 0.5) * 0.24) / 5) * Math.PI * 2, long * (i === bent ? 0.78 : between(r, 0.88, 1)), half * between(r, 0.88, 1.12), rosy(k * between(r, 0.88, 1.06)), i === bent ? 0.3 : (r() - 0.5) * 0.12, 0.56, 0.34);
+  for (let i = 0; i < 5; i++) p.petal(c, turn + ((i + (r() - 0.5) * 0.24) / 5) * Math.PI * 2, long * (i === bent ? 0.78 : between(r, 0.88, 1)), half * between(r, 0.88, 1.12), rosy(k * between(r, 0.84, 1.06)), i === bent ? 0.3 : (r() - 0.5) * 0.12, 0.42, 0.26);
   p.disc(c, long * 0.17, (out) => lit(HOLLOW, 1 - 0.2 * out));
   p.disc(c, long * 0.1, (out) => lit(HEART, 1 - 0.35 * out));
 }
@@ -269,10 +269,10 @@ function paint(b: Brush): void {
   { // a leaf like a heart: two round lobes, and a point that bows
     const p = b.pen('heart');
     const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(mixed(DEEP, MID, 0.34), MID, 0.3 * out), k);
-    p.disc([64 - 24, 31], 26, lobe(0.84));
-    p.disc([64 + 24, 31], 26, lobe(1.02));
+    p.disc([64 - 27, 29], 24, lobe(0.84));
+    p.disc([64 + 27, 29], 24, lobe(1.02));
     const half = (t: number): number => 50 * (t < 0.1 ? 0.96 + 0.4 * t : Math.cos((Math.PI / 2) * ((t - 0.1) / 0.9) ** 1.12) ** 0.94) * (1 - 0.16 * Math.sin(Math.PI * t));
-    p.stroke(bow([64, 30], [67, 126], 0.03), half, (t, s) => {
+    p.stroke(bow([64, 37], [67, 126], 0.03), half, (t, s) => {
       const a = Math.abs(s);
       const vein = a < 0.045 ? 1.16 : Math.abs(((a * 0.5 + t * 1.2) * 4.5) % 1 - 0.5) < 0.07 ? 1.07 : 1; // (faint: it is the leaf one is to see)
       const own = mixed(mixed(DEEP, MID, 0.3 + 0.5 * t), TIP, 0.34 * Math.max(0, t - 0.55) / 0.45);
