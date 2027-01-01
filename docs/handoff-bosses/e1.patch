@@ -840,7 +840,7 @@ index 00000000..46853769
 +  q[r + 3] = w;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..04a6e8bb 100644
+index e5e0b46b..a0602739 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -881,7 +881,7 @@ index e5e0b46b..04a6e8bb 100644
 -  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
 +  const drawn = !swings && !l.first[i]; // (after the one before it)
 +  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
-+  if (!swings && dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
++  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
 +  if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS)); // (each of them swept round at its own pace, the one would be folded back flat upon the other)
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;

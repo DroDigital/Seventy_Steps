@@ -42,12 +42,14 @@ const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about s
       { bones: ROD, turn: [6, 0, 5], side: 'own', beats: 3, to: 0.7 },
       ...LIFTS(20, { to: 0.45, hold: 0.25 }, 0.012),
     ] },
-    { at: /^cloth$/, over: 1.1, does: [ // it goes in at the place, and what is above that stays where it was; on the other side something comes up under the cloth
+    { at: /^cloth$/, over: 1.1, does: [ // it goes in at the place, and what is above that sinks straight down with it; on the other side something comes up under the cloth
+      { bones: SEAT, turn: [0, 7, 0], move: [0, -0.05, 0], to: 0.8, hold: 0.6 },
+      ...LIFTS(9, { from: 0.03, to: 0.7, hold: 0.45 }),
       { bones: LOW, turn: [-10, 0, 0], along: true, to: 0.75, hold: 0.62 },
       { bones: HIGH, turn: [10, 0, 0], along: true, to: 0.85, hold: 0.55 },
       { bones: /^spine[23]$/, turn: [0, 0, 0], size: [-0.16, 0, -0.16], to: 0.7, hold: 0.62 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.6, 0.5, 0.6], side: 'far', from: 0.08, hold: 0.4 },
-      { bones: FOLD, turn: [0, 0, -9], side: 'own', from: 0.06, to: 0.8, hold: 0.3 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.08, hold: 0.4 },
+      { bones: ROD, turn: [17, 0, 0], along: true, side: 'own', to: 0.78, hold: 0.58 }, // (the sceptre stays upright: borne back, it would be about to fall)
     ] },
     { at: /^hood$/, over: 1.25, does: [ // there is no head in it: it shuts over the blade like a sack, and the mitre comes down ahead; then it is filled again
       { bones: NECK, turn: [-14, 0, 0], along: true, to: 0.84, hold: 0.66 },
@@ -98,16 +100,18 @@ const SLEPT: NonNullable<Motion['hurt']> = {
       ...LIFTS(13, { to: 0.5, hold: 0.1 }, 0.012),
     ] },
     { at: /^cloth$/, over: 1.2, does: [ // it is driven in, and for a while sits lower than it did
+      { bones: SEAT, turn: [0, -6, 0], move: [0, -0.035, 0], hold: 0.6 },
       { bones: LOW, turn: [-9, 0, 0], along: true, to: 0.6, hold: 0.55 },
       { bones: HIGH, turn: [3, 0, 0], from: 0.1, hold: 0.45 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.6, 0.5, 0.6], side: 'far', from: 0.08, hold: 0.4 },
+      { bones: ROD, turn: [18, 0, 0], along: true, side: 'own', to: 0.65, hold: 0.55 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.08, hold: 0.4 },
     ] },
     { at: /^(hood|nimbus)$/, over: 1.5, does: [ // it hangs, and swings as what hangs does
       { bones: NECK, turn: [-9, 0, 0], along: true, to: 0.5, hold: 0.5 },
       { bones: HOOD, turn: [-22, 0, 0], along: true, beats: 1.5, hold: 0.4 },
       { bones: CAPES, turn: [0, 0, 9], beats: 1.5, from: 0.05 },
     ] },
-    { at: /^mitre$/, over: 1.5, does: [
+    { at: /^mitre$/, over: 1.25, does: [
       { bones: HOOD, turn: [0, -30, -20], beats: 1.5, hold: 0.4 },
       { bones: MITRE, turn: [-11, 0, 0], along: true, beats: 2, hold: 0.4, late: 0.03 },
     ] },
@@ -184,6 +188,13 @@ export const MOTION: Motion = {
       { bones: SPINE, turn: [2.2, 0, 0], beats: 1.5, side: 'own', late: 0.02, to: 0.85 },
       { bones: HOOD, turn: [12, 0, 4], beats: 1.5, side: 'own', from: 0.08 },
     ] }],
+    stagger: [{ from: 0, to: 34, does: [ // the rite is broken off for as long as a breath: the light is out, and the sceptre goes over the other way
+      LIGHT(-0.9, { hold: 0.6 }),
+      { bones: FOLD, turn: [0, 0, 12], side: 'own', hold: 0.35 },
+      { bones: ROD, turn: [0, 0, 14], side: 'own', hold: 0.35, from: 0.05 },
+      { bones: HOOD, turn: [0, 0, -16], side: 'own', hold: 0.35, from: 0.04 },
+      ...LIFTS(20, { to: 0.85, hold: 0.25 }, 0.01),
+    ] }],
     ancients_sceptre: [
       { from: 3, to: 30, does: [{ bones: SPINE, turn: [-1.5, 0, -2], side: 'own', hold: 0.3, late: 0.02, to: 0.9 }] }, // it is heavy: the Shape goes over the other way as it comes up
       { from: 44, to: 75, does: [{ bones: SPINE, turn: [0.6, 0, 2.6], side: 'own', hold: 0.3, late: 0.02, to: 0.9 }, { bones: HOOD, turn: [6, 0, -12], side: 'own', hold: 0.3, from: 0.06 }] }, // and is drawn after it until it is up again
@@ -203,7 +214,7 @@ export const MOTION: Motion = {
       { bones: SEAT, turn: [0, 0, 0], move: [0, 0.035, 0], hold: 0.5, to: 0.9 },
       { bones: /^spine4$/, turn: [0, 0, 0], size: [0.24, 0.1, 0.08], hold: 0.5, from: 0.04 },
       { bones: /^spine[35]$/, turn: [0, 0, 0], size: [0.12, 0, 0.04], hold: 0.5, from: 0.04 },
-      { bones: ROD, turn: [13, 0, 0], side: 'own', hold: 0.5, late: 0.02, to: 0.9 }, // (the sceptre stays upright: borne back, it would be about to fall)
+      { bones: ROD, turn: [13, 0, 0], side: 'own', hold: 0.5, late: 0.02, to: 0.9 }, // (and the sceptre stays upright)
     ] },
     { every: [5, 9], over: 2.8, until: 1, does: [ // the sceptre is inclined to you, and it with it
       { bones: ROD, turn: [17, 0, -5], side: 'own', hold: 0.4, from: 0.05 },

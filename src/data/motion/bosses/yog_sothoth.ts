@@ -6,16 +6,18 @@
  * How he carries himself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
-import type { Motion, MotionAdd, MotionStroke, MotionWince } from '../motionTypes';
+import type { Motion, MotionAdd, MotionHurt, MotionStroke, MotionWince } from '../motionTypes';
 
 type More = Partial<MotionStroke>;
 type Turn = MotionStroke['turn'];
 const NONE = [0, 0, 0] as const;
 
+const ALL = /^(globe_\d|echo_\d|middle|small_[ab]\d+)$/;
+
 /** How large each of the great ones is, metres: the topmost, two at its shoulders, the greatest, two low at the sides, and the one at the foot that stands before the rest. */
 const GREAT = [1.84, 3.5, 3.3, 4.36, 3.6, 3.68, 2.14];
 const FIRST = [0, 9, 18, 27, 35, 43, 51, 60]; // the small ones about each of them are numbered on from here
-const LARGEST = 2.4; // (what comes of a greater one than that is no greater: they would no longer be small ones)
+const LARGEST = 1.9; // (what comes of a greater one than that is no greater: they would no longer be small ones)
 const SMALL = [0.92, 0.36, 0.62, 0.28, 0.48, 0.78, 0.24, 0.56, 0.33]; // and are so large, one after the other, metres (those of the topmost and of the foot three quarters of it)
 
 /** One of the great ones fills by so much of its width, or (less than nought) empties; and so much more light is in it, or less. */
@@ -72,21 +74,76 @@ const wheels = (deg: number, more: More = {}): MotionStroke => {
 /** The small ones that were struck are gone, as bubbles are, and what was in them has run over into those between them; then they bud again. `who`: which of them, by their numbers; `host`: the great one most of them keep about. */
 const popped = (row: 'a' | 'b', part: number, who: string, host: number): MotionWince => ({ at: new RegExp(`^small_${row}${part}$`), over: 0.8, does: [
   { bones: new RegExp(`^small_${row}(${who})$`), turn: NONE, size: [-0.95, 0, 0], side: 'own', to: 0.8, hold: 0.4 },
-  { bones: new RegExp(`^small_${row === 'a' ? 'b' : 'a'}(${who})$`), turn: NONE, size: [1, 0.3, 0], side: 'own', from: 0.06, hold: 0.35 },
+  { bones: new RegExp(`^small_${row === 'a' ? 'b' : 'a'}(${who})$`), turn: NONE, size: [0.7, 0.3, 0], side: 'own', from: 0.06, hold: 0.35 },
   fills(host, 0.13, 0.3, { from: 0.2, hold: 0.2 }),
   bows([-7, 0, 0], { along: true, to: 0.7 }),
 ] });
+
+/**
+ * A wound. The one that is struck is driven in among the rest, that make way for it one after another (`dent`); and then each does what it can, by where it
+ * hangs: the topmost bursts, as a bubble does that has come up; a shoulder runs over into the other shoulder, and the top of him is wrung round by it; the
+ * greatest is pressed in, and comes out again over the others; one of the two low ones is struck out from under him, and he goes down over that
+ * side; the one at the foot breaks into small ones and runs together again, and the rest hang over it while it does; and in the midst of him all
+ * of them go dark and shrink from one another.
+ */
+const wounds = (own: readonly MotionWince[] = []): MotionHurt => ({
+  guard: 0, pain: 0, slow: 0.5, knock: { far: 0.03, hz: 0.7, damp: 0.4, tilt: 3 },
+  dent: { bones: ALL, push: 0.13, girth: 0, reach: 0.22, speed: 2, hz: 1.5, damp: 0.22, size: 0.16, out: 0.5, ball: 0.3 },
+  own: [
+    { at: /^globe_0$/, over: 0.8, does: [...breaks(0, 0.75, { hold: 0.35 }), bows([-18, 0, 0], { along: true, to: 0.6, hold: 0.3 }), bows([8, 0, 0], { along: true, from: 0.5 })] },
+    { at: /^globe_[12]$/, over: 0.85, does: [
+      { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [-0.45, -0.5, 0], hold: 0.35 },
+      { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [0.28, 0.3, 0], from: 0.1, hold: 0.3, side: 'far' },
+      bows([0, -22, -8], { side: 'struck', to: 0.7, hold: 0.3 }),
+      bows([0, 9, 4], { side: 'struck', from: 0.55 }),
+    ] },
+    { at: /^globe_3$/, over: 0.9, does: [
+      fills(3, -0.25, -0.6, { to: 0.35, hold: 0.3 }),
+      fills(3, 0.22, 0.4, { from: 0.28, to: 0.85, hold: 0.2 }),
+      ...runs([1, 2, 4, 5, 0, 6], -0.16, -0.3, 0.03, { from: 0.25, to: 0.95 }),
+      goes([0, 0, -0.05], { along: true, to: 0.7, hold: 0.3 }),
+    ] },
+    { at: /^globe_[45]$/, over: 0.9, does: [
+      { bones: /^(globe|echo)_[45]$/, turn: NONE, size: [-0.4, -0.5, 0], hold: 0.35 },
+      tips([0, 0, -12], { side: 'struck', to: 0.7, hold: 0.35 }),
+      tips([0, 0, 4], { side: 'struck', from: 0.55 }),
+      bows([0, 0, 8], { side: 'struck', from: 0.1, to: 0.8 }),
+    ] },
+    { at: /^globe_6$/, over: 0.8, does: [
+      ...breaks(6, 0.6, { hold: 0.35 }),
+      bows([-6, 0, 0], { along: true, to: 0.3, hold: 0.2 }),
+      bows([17, 0, 0], { from: 0.12, to: 0.95, hold: 0.35 }),
+    ] },
+    { at: /^middle$/, over: 0.9, does: [...runs([3, 6, 4, 5, 1, 2, 0], -0.28, -0.85, 0.02, { to: 0.75, hold: 0.35 }), ...runs([3, 6, 4, 5, 1, 2, 0], 0.12, 0.2, 0.02, { from: 0.55 })] },
+    popped('a', 0, '[0-7]', 1), popped('b', 0, '[0-7]', 0),
+    popped('a', 1, '[89]|1[0-5]', 2), popped('b', 1, '[89]|1[0-5]', 3),
+    popped('a', 2, '1[6-9]|2[0-3]', 5), popped('b', 2, '1[6-9]|2[0-3]', 4),
+    popped('a', 3, '2[4-9]', 6), popped('b', 3, '2[4-9]', 6),
+    ...own,
+  ],
+});
+
+/** When he is in more places than one the blade finds a globe that is not there any more: it is gone, and where it will be stands as it stood; then it is there, and gone, and there. */
+const elsewhere: readonly MotionWince[] = GREAT.map((_, k) => ({ at: new RegExp(`^globe_${k}$`), over: 0.85, does: [[0, 0.44], [0.5, 0.72]].map(([from, to]) => (
+  { bones: new RegExp(`^globe_${k}$`), turn: NONE, size: [-0.9, 0, 0], side: 'own', from, to, hold: 0.55 }
+)) }));
 
 export const MOTION: Motion = {
   steps: null,
   rig: { hips: 'root', trunk: ['middle'], beside: /^(globe_\d|echo_\d|small_[ab]\d+|ring)$/ }, // (the smallest, in the midst of them, is all the waist he has)
   hover: { far: 0.006, up: 0.008, every: 9, lift: 0.036 }, // (its clips have its lowest globes a hair off the floor: they rolled over it)
   borne: { high: 0.01, clear: 0.042 },
-  swells: [{ bones: /^(globe_\d|middle|small_[ab]\d+)$/, much: 0.045, every: 1.9, late: 0.1, tall: 1, still: 0.4 }],
+  swells: [{ bones: ALL, much: 0.045, every: 1.9, late: 0.1, tall: 1, still: 0.4 }],
   soft: [{ bones: /^middle$/, hz: 1.3, damp: 0.3, share: 0.5, most: 14 }], // (what is above comes round after what is below, and swings past it)
   adds: {
     idle: hangs(262, 440, 1),
     'idle@1': hangs(246, 460, 1.1),
+    // (and when he is not one place any more he has bowed already, to the one side and to the other, before he is seen to)
+    'idle@2': [
+      { from: 0, to: 480, round: true, does: [bows([0, 11, 0], { beats: 2 }), bows([0, 0, 5], after(0.2, { beats: 1 }))] },
+      { from: 100, to: 212, does: [bows([13, 0, 9], { hold: 0.62 })] },
+      { from: 284, to: 420, does: [bows([15, 0, -8], { hold: 0.66 })] },
+    ],
     // "Prodigious waves that smote and burned and thundered" (Through the Gates of the Silver Key): what he says goes up through him from globe to globe.
     speak: [{ from: 0, to: 120, round: true, does: [...UP.map((k, i) => fills(k, 0.15, 0.25, after(0.07 * i, { beats: 2 }))), bows([4, 0, 0], after(0.3, { beats: 2 })), bows([0, 0, 3], { beats: 1 })] }],
     // What is to go out of the one in front is drawn into it from all the others, and they are thrown back by it, and fill again.
@@ -152,32 +209,7 @@ export const MOTION: Motion = {
       { from: 4, to: 80, does: [bows([14, 0, 9], { hold: 0.4 })] },
     ],
   },
-  hurt: {
-    guard: 0, pain: 0, slow: 0.5, knock: { far: 0.03, hz: 0.7, damp: 0.4, tilt: 3 },
-    dent: { bones: /^(globe_\d|echo_\d|middle|small_[ab]\d+)$/, push: 0.13, girth: 0, reach: 0.22, speed: 2, hz: 1.5, damp: 0.22, size: 0.16, out: 0.5, ball: 0.3 },
-    own: [
-      { at: /^globe_0$/, over: 0.8, does: [...breaks(0, 0.75, { hold: 0.35 }), bows([-18, 0, 0], { along: true, to: 0.6, hold: 0.3 }), bows([8, 0, 0], { along: true, from: 0.5 })] },
-      { at: /^globe_[12]$/, over: 0.85, does: [
-        { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [-0.45, -0.5, 0], hold: 0.35, side: 'struck' },
-        { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [0.28, 0.3, 0], from: 0.1, hold: 0.3, side: 'far' },
-        bows([0, -22, -8], { side: 'struck', to: 0.7, hold: 0.3 }), bows([0, 9, 4], { side: 'struck', from: 0.55 }),
-      ] },
-      { at: /^globe_3$/, over: 0.9, does: [
-        fills(3, -0.25, -0.6, { to: 0.35, hold: 0.3 }), fills(3, 0.22, 0.4, { from: 0.28, to: 0.85, hold: 0.2 }),
-        ...runs([1, 2, 4, 5, 0, 6], -0.16, -0.3, 0.03, { from: 0.25, to: 0.95 }), goes([0, 0, -0.05], { along: true, to: 0.7, hold: 0.3 }),
-      ] },
-      { at: /^globe_[45]$/, over: 0.9, does: [
-        { bones: /^(globe|echo)_[45]$/, turn: NONE, size: [-0.4, -0.5, 0], hold: 0.35, side: 'struck' },
-        tips([0, 0, -11], { side: 'struck', to: 0.7, hold: 0.35 }), tips([0, 0, 4], { side: 'struck', from: 0.55 }), bows([0, 0, 8], { side: 'struck', from: 0.1, to: 0.8 }),
-      ] },
-      { at: /^globe_6$/, over: 0.8, does: [...breaks(6, 0.6, { hold: 0.35 }), bows([14, 0, 0], { from: 0.08, to: 0.9, hold: 0.3 }), fills(6, 0.14, 0.3, { from: 0.72, to: 1.1 })] },
-      { at: /^middle$/, over: 0.9, does: [...runs([3, 6, 4, 5, 1, 2, 0], -0.28, -0.85, 0.02, { to: 0.75, hold: 0.35 }), ...runs([3, 6, 4, 5, 1, 2, 0], 0.12, 0.2, 0.02, { from: 0.55 })] },
-      popped('a', 0, '[0-7]', 1), popped('b', 0, '[0-7]', 0),
-      popped('a', 1, '[89]|1[0-5]', 2), popped('b', 1, '[89]|1[0-5]', 3),
-      popped('a', 2, '1[6-9]|2[0-3]', 5), popped('b', 2, '1[6-9]|2[0-3]', 4),
-      popped('a', 3, '2[4-9]', 6), popped('b', 3, '2[4-9]', 6),
-    ],
-  },
+  hurt: wounds(),
   // One of them comes apart and runs together again; the one shoulder of him empties into the other; the topmost goes, as the last breath of one
   // under water does, and there is another; and something goes up through all of them.
   habits: [
@@ -186,5 +218,8 @@ export const MOTION: Motion = {
     { every: [1.8, 4], over: 1.2, does: [{ bones: /^(globe|echo)_[12]$/, turn: NONE, size: [-0.5, -0.3, 0], hold: 0.35, side: 'struck' }, { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [0.28, 0.2, 0], from: 0.05, hold: 0.35, side: 'far' }, bows([0, 0, -8], { side: 'struck', from: 0.1, hold: 0.3 })] },
     { every: [1.8, 4], over: 0.9, does: breaks(0, 0.8, { hold: 0.2 }) },
     { every: [2, 4], over: 1.3, does: runs(UP, 0.16, 0.3, 0.09) },
+  ],
+  later: [
+    { from: 2, swells: [{ bones: ALL, much: 0.06, every: 1.3, late: 0.1, tall: 1, still: 0.4 }], hurt: wounds(elsewhere) },
   ],
 };

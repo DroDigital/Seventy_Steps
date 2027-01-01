@@ -275,10 +275,10 @@ index a0d10a88..11b721c9 100644
      },
 diff --git a/src/render/models/life/limp.ts b/src/render/models/life/limp.ts
 new file mode 100644
-index 00000000..b7ef3af4
+index 00000000..f9384a3d
 --- /dev/null
 +++ b/src/render/models/life/limp.ts
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,56 @@
 +/**
 + * A rope has no strength of its own (docs/BOSS_MOTION.md; 2027-01-01). The hawser the Horror at Martin's Beach has in its teeth was made lying
 + * on the sand before it, and went with the head as a stick would: each time that reared or sank, six metres of wet rope stood up off the
@@ -302,11 +302,12 @@ index 00000000..b7ef3af4
 +
 +const T = new Float32Array(4);
 +
-+export function createLimp(model: CreatureModel, { of, but }: MotionLimp, root: number): Limp {
++/** `lies`: what of it lies on the ground besides; `root`: the time its size takes, against a man's. */
++export function createLimp(model: CreatureModel, { of, but }: MotionLimp, lies: RegExp | undefined, root: number): Limp {
 +  const { bones } = model;
 +  const links = bones.flatMap((b, i) => {
 +    const next = bones.findIndex((c, k) => k > i && c.parent === i);
-+    return of.test(b.name) && next >= 0 ? [{ bone: i, next, below: underneath(model, i), lies: Math.min(b.at[1], bones[next].at[1]) }] : [];
++    return of.test(b.name) && next >= 0 ? [{ bone: i, next, below: underneath(model, i), lying: !!lies?.test(b.name), lies: Math.min(b.at[1], bones[next].at[1]) }] : [];
 +  });
 +  const rests = Math.min(...links.map((l) => l.lies)); // how high its middle is as it lies on the ground
 +  let hangs = 1;
@@ -317,14 +318,14 @@ index 00000000..b7ef3af4
 +      const much = hangs * amount;
 +      if (much < 1e-3) return;
 +      const { p, q } = stand;
-+      for (const { bone, next, below } of links) {
++      for (const { bone, next, below, lying } of links) {
 +        const [a, b] = [bone * 3, next * 3];
 +        const [x, y, z] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
 +        const [flat, long] = [Math.hypot(x, z), Math.hypot(x, y, z)];
 +        if (flat < 1e-4 * long) continue; // (straight down, or straight up on its end: it goes over no way more than another)
 +        const least = -Math.min(1, Math.max(0, (p[a + 1] - rests) / long));
 +        const falls = Math.atan2(y, flat) - Math.asin(least);
-+        if (falls <= 1e-4) continue;
++        if (falls <= 1e-4 && (lying || falls >= -1e-4)) continue; // (less than nought: it went down through the ground. What lies on that lying.ts brings up to it again, and this the rest)
 +        turnOf(T, 0, (falls * much * z) / flat, 0, (-falls * much * x) / flat);
 +        const r = bone * 4;
 +        product(q, r, T[0], T[1], T[2], T[3], q[r], q[r + 1], q[r + 2], q[r + 3]);
@@ -335,7 +336,7 @@ index 00000000..b7ef3af4
 +  };
 +}
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..7050402b 100644
+index 7c60fc97..17f56711 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -42,12 +42,14 @@ import { heldOf, holderOf, layHeld } from './held';
@@ -365,7 +366,7 @@ index 7c60fc97..7050402b 100644
    const slip = createSlip(rig);
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
-+  const limp = motion.limp ? createLimp(model, motion.limp, root) : null; // the rope it has in its teeth
++  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
 +  const upheld = motion.steps && !motion.serpent ? createUpheld(model, rig, motion, idle) : null; // what of it is not to go into the ground
 +  const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
@@ -786,10 +787,10 @@ index e5e0b46b..bbb3954e 100644
 +  [V.x, V.y, V.z] = [Math.sin(to + left) * flat, high, Math.cos(to + left) * flat];
  }
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
-index 12b599ea..22a9d511 100644
+index 12b599ea..d32bbbd3 100644
 --- a/tests/bossGround.test.ts
 +++ b/tests/bossGround.test.ts
-@@ -8,14 +8,17 @@ import { readFileSync } from 'node:fs';
+@@ -8,18 +8,22 @@ import { readFileSync } from 'node:fs';
  import { describe, expect, it } from 'vitest';
  import { motionOf } from '../src/data/motion/bossMotion';
  import type { Variant } from '../src/data/registry';
@@ -809,26 +810,29 @@ index 12b599ea..22a9d511 100644
  import { modelOf } from './modelRig';
  
  const TICK = 1 / 60;
-@@ -75,14 +78,16 @@ const LYING = ADVERSARIES.filter((id) => motionOf(id)?.lies);
- describe('what of a great adversary comes down to the ground', () => {
-   it.each(LYING)('of %s lies on it, bent and wrung no more than flesh is', (id) => {
+ const WALKED = 120; // ticks of each way it goes
++const DRAWN = 4; // ticks that what lies on the ground takes to come up out of it after what bears it
+ const DEG = Math.PI / 180;
+ 
+ /** Its joints as they are drawn, in the world, and which of them the ground holds up. */
+@@ -77,12 +81,15 @@ describe('what of a great adversary comes down to the ground', () => {
      const model = modelOf(id);
--    const { lies } = motionOf(id)!;
-+    const { lies, limp } = motionOf(id)!;
+     const { lies } = motionOf(id)!;
      const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
-+    let bears = model.bones[limb[0]!]!.parent; // (what bears it, and is no part of it: where that goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
-+    while (limp?.of.test(model.bones[bears]!.name)) bears = model.bones[bears]!.parent;
++    const bears = model.bones[limb[0]!]!.parent; // (where what bears it goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
      const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
      expect(limb.length).toBeGreaterThan(1);
      const [low, bent, wrung] = [new Worst(), new Worst(), new Worst()];
++    let up = 0; // (ticks since that was last in the ground: what it took along is drawn out of there after it)
      for (const [where, { at, turn, held }] of drawn(id)) for (const i of limb) {
        const { parent, name, at: rest } = model.bones[i]!;
 -      low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
-+      if (at[bears * 3 + 1]! > 0) low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
++      if (i === limb[0]) up = at[bears * 3 + 1]! > 0 ? up + 1 : 0;
++      if (up > DRAWN) low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
        if (held[i]! < 2) continue;
        const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
        if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
-@@ -104,6 +109,110 @@ describe('what of a great adversary comes down to the ground', () => {
+@@ -104,6 +111,110 @@ describe('what of a great adversary comes down to the ground', () => {
    });
  });
  
