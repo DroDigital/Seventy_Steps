@@ -454,6 +454,8 @@ export interface Motion {
   belly?: MotionBelly;
   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
   strewn?: RegExp;
+  /** Small hands on the ground that hang on no arm of it, each by the bone all of it goes with: one that lies there stays there, and goes on in quick steps of its own (render/models/life/scuttle.ts). */
+  scuttles?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
   /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */

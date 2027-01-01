@@ -336,6 +336,24 @@ export const LIES = {
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 } as const;
 
+/** Small hands that go along on the ground of themselves (`Motion.scuttles`: render/models/life/scuttle.ts). Seconds are a man's, lengths shares of the height. */
+export const SCUTTLE = {
+  reach: 0.09, // how far behind its place under the body one may be left before it is taken up, and how far ahead of that it is laid...
+  turns: 24, // ...and, degrees, how far round
+  early: 0.4, // of these, by how much more it may lie ahead of it
+  late: 1.4, // and at so many times as much it goes, whatever those beside it do
+  stays: 0.4, // for how long one is laid ahead at the most, however slowly the body goes
+  over: 0.13, // how long a step of one takes, at leisure...
+  quick: 0.065, // ...and at the quickest
+  lift: 0.03, // how high it is taken
+  still: 0.03, // a body that goes no faster than this a second stands
+  wanders: 0.22, // of its reach: how far from where its clip has it one may lie as the body stands...
+  rests: 1.6, // ...for about so many seconds
+  most: 2, // and so many go at once then
+  evens: 0.05, // over how long the body's pace is told
+  taps: [2.6, 16] as const, // as the body stands each finger is lifted once in so many seconds, by so many degrees at the most
+} as const;
+
 /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
 export const DRAGS = {
   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie

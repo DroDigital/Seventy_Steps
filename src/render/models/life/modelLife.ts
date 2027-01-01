@@ -51,6 +51,7 @@ import { createPlace, type InPlace } from './place';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { keepShape, layRiders, ridersOf } from './ride';
 import { rigOf, underneath } from './rig';
+import { createScuttle } from './scuttle';
 import { createSerpent } from './serpent';
 import { createStrewn } from './strewn';
 import { createSetDown } from './setDown';
@@ -202,6 +203,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const scale = size / model.height;
   const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
   const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
+  const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -566,6 +568,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         const does = now.clip ? { clip: now.clip, frame: now.frame } : now.act;
         strewn.lay(pose, clipStand, stand, { went: gone, dt, loop: goes, act: does, soon: now.strikes && (!cast || cast.kind === 'stamp') ? soonOf(moments, now.frame) : Infinity, rests: !goes && !does && !now.whole && !now.dying, amount: now.aloft ? 0 : 1, fresh });
       }
+      scuttle?.lay(pose, clipStand, stand, { went: gone, dt, fresh, dies: now.dying, amount: now.aloft ? 0 : 1 });
       if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike); // (in the skin as it lies now, its foot and all)
       bears?.(pose, stand);
       keepSwing(manner.softs, stand);
