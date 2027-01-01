@@ -229,12 +229,12 @@ def paint(s, who: Who):
     patch, spot = fbm(s.p / 0.42, 5), fbm(s.p / 0.13, 9)
     up, ahead = s.n[:, 1], s.n[:, 2]
     rag = 0.10 * (lock - 0.5) + 0.10 * (patch - 0.5)
-    upper = s.on('arm', 'thigh') * ramp(0.90, 1.06, y + 0.3 * rag)  # (where a limb comes out of it, it is the trunk's own coat)
+    upper = s.on('arm', 'thigh') * ramp(0.70, 0.90, y + 0.3 * rag)  # (where a limb comes out of it, it is the trunk's own coat)
     trunk = s.on('hips', 'spine', 'chest', 'neck', 'neck2') + upper
     skirt = s.on('skirt')
     rgb = mix(DOVE, FAWN, 0.75 * ramp(0.38, 0.66, patch))
     rgb = mix(rgb, DEEP, 0.55 * trunk * ramp(0.10, 0.90, up + rag))
-    rgb = mix(rgb, FAWN, 0.55 * trunk * ramp(1.35, 0.95, y + rag) * ramp(0.6, 0.0, up))
+    rgb = mix(rgb, FAWN, 0.55 * np.clip(trunk + skirt, 0, 1) * ramp(1.35, 0.95, y + rag) * ramp(0.6, 0.0, up))
     rgb = mix(rgb, CREAM, np.clip(skirt + trunk, 0, 1) * ramp(0.98, 0.68, y + 1.1 * rag) * 0.80)  # the ends of its wool
     rgb = mix(rgb, CREAM, 0.85 * trunk * ramp(-0.45, -0.85, up + rag))
     # the limbs: dark trousers, the pads pale with dark nails
