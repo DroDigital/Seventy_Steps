@@ -25,6 +25,21 @@ interface Eyes {
 const EYE_ANCHOR = /^eye([LRM]?\d*|[A-Z])$/; // (`eyes`, the middle of the two, is none)
 const cache = new WeakMap<CreatureModel, Map<EyeLight, Eyes>>();
 
+/** The middle of the ball that hangs on a bone: a bone stands at its root, and the eye beside it. The bone's own place if nothing is wholly its own. */
+function ballOn(model: CreatureModel, bone: number): readonly [number, number, number] {
+  const lod = model.lods[0];
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let v = 0; v < (lod?.verts ?? 0); v++) {
+    let own = 0;
+    for (let k = v * 4; k < v * 4 + 4; k++) if (lod!.bones[k] === bone) own += lod!.weights[k]!;
+    if (own < 200) continue;
+    for (let c = 0; c < 3; c++) sum[c]! += lod!.pos[v * 3 + c]!;
+    count++;
+  }
+  return count < 4 ? model.bones[bone]!.at : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
+}
+
 /** The eyes of `model` that `def` lights. */
 export function litEyesOf(model: CreatureModel, def: EyeLight): Eyes {
   let of = cache.get(model);
@@ -36,7 +51,7 @@ export function litEyesOf(model: CreatureModel, def: EyeLight): Eyes {
   const places = own
     ? own.map((p) => ({ name: p.at[0] < 0 ? 'eyeR' : 'eyeL', bone: named(p.bone), at: p.at }))
     : def.bones
-      ? model.bones.flatMap((b, bone) => (EYE_ANCHOR.test(b.name) ? [{ name: b.name, bone, at: b.at as readonly [number, number, number] }] : []))
+      ? model.bones.flatMap((b, bone) => (EYE_ANCHOR.test(b.name) ? [{ name: b.name, bone, at: ballOn(model, bone) }] : []))
       : model.anchors.filter((n) => EYE_ANCHOR.test(n.name)).map((n) => ({ name: n.name, bone: n.bone, at: n.at as readonly [number, number, number] }));
   const lidOf = (i: number): Eye['lid'] => {
     if (!def.lids) return null;

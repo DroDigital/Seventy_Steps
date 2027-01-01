@@ -130,7 +130,7 @@ const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, tu
   hold();
   window.__hold = hold;
   const tall = (await import('/src/data/bodies.ts')).bodyOf((await import('/src/data/registry.ts')).getEntity(id)).height;
-  window.__cam.at = [x, y + Math.min(tall * 0.85, 6), z];
+  window.__cam.at = [x, y + (tall > 7 ? tall * 0.9 : tall * 0.85), z];
   return tall;
 }, { spec, d, first, place, turn, aware: !args.includes('--unaware') });
 
