@@ -119,7 +119,7 @@ export const MOTION: Motion = {
     ] }],
     shub_ropes: [
       { from: 0, to: 60, does: [...boils(0.18, { to: 0.9 }), ...bleats(1, 20, { from: 0.1, to: 0.8 }, 5)] },
-      { from: 132, to: 175, does: [...leans(0, 12, 7, { hold: 0.1 }), streams(0, 4, 4, { from: 0.1, hold: 0.1 }), { bones: /^lobe/, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.05 }] }, // the whole cloud is dragged round after what it flung, and comes back
+      { from: 132, to: 175, does: [...leans(0, 7, 5, { hold: 0.1 }), streams(0, 4, 4, { from: 0.1, hold: 0.1 }), { bones: /^lobe/, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.05 }] }, // the whole cloud is dragged round after what it flung, and comes back
     ],
     shub_stampede: [
       { from: 4, to: 74, does: [...leans(-10, 0, 0, { hold: 0.3 }), streams(-3, 0, 0, { from: 0.06 }), ...boils(0.2, { from: 0.1 }), ...gapes(1, 20, { from: 0.3, to: 0.95 }), { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.02, -0.02], side: 'own', hold: 0.3 }] }, // she rears up and back before she comes, as a goat does
@@ -244,15 +244,15 @@ export const MOTION: Motion = {
       { at: /^ropes$/, over: 1, does: [{ bones: /^rope\d_([3-9]|1[01])$/, turn: [0, 9, 0], hold: 0.4, late: 0.02, to: 0.75 }, ...leans(0, 0, 4, { side: 'far', hold: 0.3 })] }, // it writhes; she does not care
       { at: /^roots$/, over: 0.9, does: [...splays(17, { beats: 2 })] }, // they knock together as boughs do
       { at: /^leg_\d$/, over: 0.95, does: [ // the leg gives, and the weight of her comes down on that side
-        { bones: /^low$/, turn: [5, 0, 0], move: [0, -0.03, 0.015], side: 'own', toward: true, hold: 0.45 },
-        ...splays(12, { hold: 0.5 }),
+        { bones: /^low$/, turn: [4, 0, 0], move: [0, -0.03, 0.015], side: 'own', toward: true, hold: 0.45 },
+        ...splays(16, { hold: 0.5 }),
         { bones: /^top$/, turn: [9, 0, 0], side: 'own', toward: true, hold: 0.4, from: 0.08 },
         { bones: /^lobe/, turn: [0, 0, 0], size: [0.1, -0.08, 0.1], side: 'own', beats: 2, from: 0.2 },
         ...gapes(1, 26, { from: 0.04, to: 0.7 }), ...gapes(2, 24, { from: 0.14, to: 0.8 }), ...gapes(7, 24, { from: 0.1, to: 0.78 }),
       ] },
       { at: /^hoof_\d$/, over: 0.95, does: [ // the hoof rings: it goes up the leg of her and out at the top, and she comes down on it again hard
         { bones: /^low$/, turn: [-4, 0, 0], move: [0, 0.025, -0.02], side: 'own', toward: true, hold: 0.3, to: 0.55 },
-        { bones: /^top$/, turn: [-9, 0, 0], side: 'own', toward: true, to: 0.6 },
+        { bones: /^(mid|top)$/, turn: [-4, 0, 0], side: 'own', toward: true, to: 0.6 }, // (no more: the crown of her would be drawn off the shoulders of her)
         { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.025, 0], side: 'own', from: 0.5, hold: 0.1 },
         ...boils(0.11, { from: 0.4 }),
         ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),

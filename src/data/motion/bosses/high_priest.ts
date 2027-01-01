@@ -63,30 +63,32 @@ export const MOTION: Motion = {
   carriage: { hips: 5, chest: 4, list: 4, sway: 0.016, bob: 0.004, arms: 5, elbow: 4 },
   breath: { every: 5.6, chest: 1.6, shoulders: 0, belly: 1, winded: 0.8 },
   shift: { every: [7, 13], over: 3, far: 0.008, list: 1.6, turn: 1.4 },
-  gaze: { chest: 0.2, yaw: 42, up: 18, down: 24, hz: 0.7 },
+  gaze: { chest: 0.2, yaw: 42, up: 18, down: 3, hz: 0.7 }, // (there are no eyes to be levelled at one, and where the head is bowed to look, the silk behind it stands off its neck)
   lean: { start: 0.3, pace: 2.5, most: 5 },
   drive: { back: 0.012, down: 0.004, pitch: 4, twist: 6 },
   late: { head: 1.6, fore: 1.6, hand: 3, digits: 0 },
   soft: [
     { bones: /^head$/, hz: 1.6, damp: 0.5, share: 0.3, most: 7 },
-    { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.4, most: 14 },
+    { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.3, most: 9 },
   ],
   bends: [ // (a mask is there to hide what is under it: as light as it was it blew up over his crown at every step, every note and every wound, and there was a hole where his face is)
     { bones: /^maskF1$/, most: 7 },
     { bones: /^maskF[2-4]$/, most: 9 },
-    { bones: /^maskB[1-3]$/, most: 6 },
+    { bones: /^maskB[1-3]$/, most: 4 },
     { bones: /^capeB[12]$/, most: 9 },
   ],
   casts: {
     much: 0.5, step: 0,
     poses: { stare: null }, // (the piping stops, and nothing of him moves but what is under the mask)
-    blows: { priest_monastery: [ // he pipes up at the dome with his head laid back, so that the mask lies over the flute and not behind it
-      { at: 0.6, nod: -14 },
-      { at: 0.9, nod: -40 },
-      { at: 2, nod: -40 },
-      { at: 2.3, nod: -34 },
-      { at: 2.6, nod: -6 },
-    ] },
+    blows: {
+      priest_monastery: [ // he pipes up at the dome with his head laid back, so that the mask lies over the flute and not behind it
+        { at: 0.6, nod: -14 },
+        { at: 0.9, nod: -40 },
+        { at: 2, nod: -40 },
+        { at: 2.3, nod: -34 },
+        { at: 2.6, nod: -6 },
+      ],
+    },
   },
   adds: {
     // He fills himself for the note, and it goes out of him into the mask as well.
@@ -205,7 +207,7 @@ export const MOTION: Motion = {
         { bones: /^(hips|spine|chest)$/, turn: [-1, 8, 2], from: 0.02, to: 0.95, hold: 0.5, late: 0.03 },
         { bones: HEAD, turn: [0, -7, 5], from: 0.08, to: 1, hold: 0.45, late: 0.04 },
         { bones: /^cape[FS][LR]$/, turn: [0, 0, -14], from: 0.05, to: 0.9, hold: 0.45 },
-        ...bothArms(14, -20, { from: 0.06, to: 0.92, hold: 0.5 }),
+        ...bothArms(12, -17, { from: 0.06, to: 0.92, hold: 0.5 }),
       ] },
       { at: /^mask$/, over: 1.4, does: [ // that must stay where it is: it goes down and away from you with it, and holds the silk to its breast with both sleeves
         { bones: HEAD, turn: [-8, 0, 0], along: true, to: 0.24, hold: 0.2 },

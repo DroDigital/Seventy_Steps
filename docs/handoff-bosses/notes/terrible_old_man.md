@@ -13,3 +13,6 @@
 - w0a/w0b judged: 18 parts distinct; mended: skull-only view (heads too bowed), arm flung to sky at shinL/cane, habits begin later. Next w1 (@1 wounds).
 - wounds v3: all parts distinct in both phases, pixel table printed in v3_wounds.txt; chest back strengthened. Next: player view, death close, phase@1, then tests, finals.
 - FAIRNESS: bottle/cough/hand-look habits resembled the summon & pendulum wind-ups: bottle now low on the palm, cough with hand on breast, @1 hand-look replaced by a look back at his crew (hand-look stays as a wound).
+- finals filmed; look at them, run tests, write report.
+- ENGINE fault found: after cutlass/_2 the cane is set down where it fell (before his belly / arm flung wide, tip off floor): film q3. Same with first sketch. Report it. Now: hand-to-back elbow, recheck shade/speak/arrive front (q1).
+- shade lowered to brow, speak hand counts out (judged good). Last: separate handL from coat/armL; then tests, refilm final_life/blows/wounds, report.

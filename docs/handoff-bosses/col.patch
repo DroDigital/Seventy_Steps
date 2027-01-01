@@ -110,7 +110,7 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..10c98f8b8
+index 000000000..21af3a844
 --- /dev/null
 +++ b/src/data/solidTuning.ts
 @@ -0,0 +1,85 @@
@@ -196,7 +196,7 @@ index 000000000..10c98f8b8
 +
 +/** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres: as far out as they are drawn at a man's height, in the mean of all sides. */
 +export const ROUNDS: Readonly<Record<string, number>> = {
-+  the_unnamable: 1.35, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
++  the_unnamable: 1.5, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
 +  colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
 +};
 diff --git a/src/render/aloft.ts b/src/render/aloft.ts
@@ -260,10 +260,10 @@ index aa00f44e8..e4badf321 100644
    const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..82d4049de
+index 000000000..078dca3ba
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,208 @@
 +/**
 + * The bodies of the great adversaries as they are drawn, for the investigator to be held off by (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he sees it: each foot where it was set down, a head that looks round at
@@ -434,6 +434,10 @@ index 000000000..82d4049de
 +      if (b.frame === g.frame) return b.caps;
 +      for (const id of bodies.keys()) if (!g.ecs.c.transform.has(id)) bodies.delete(id);
 +      const { model, chains, scratch, mats, caps } = b;
++      if (g.frame - b.frame > 6) { // (nobody was near it for a while: however far it has gone since, it takes that up from a stand)
++        [b.x, b.z, b.yaw] = [tr.pos.x, tr.pos.z, tr.yaw];
++        chains.live = chains.drape.live = false;
++      }
 +      const post = g.ecs.c.body.get(e)!.post;
 +      const at = {
 +        id: e, def: b.def, x: tr.pos.x, y: tr.pos.y + hoverOf(g.ecs.c.brain.get(e)) + aloftLift(g.ecs.c.actor.get(e)), z: tr.pos.z,
