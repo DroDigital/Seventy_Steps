@@ -6,6 +6,7 @@
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS } from '../../../src/data/fauna.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
+import { groundsOf } from '../../../src/render/groundFaces.ts';
 
 type Kind = keyof typeof KEEP;
 
@@ -94,4 +95,13 @@ export const realmsNotKept = (): ((id: string) => boolean) => {
   const keptRealms = new Set<string>(KEEP.regions);
   const realms = new Set<string>(ALL_REALMS);
   return (id) => keptRealms.has(id) || !realms.has(id);
+};
+
+/** The demo's land, by what it is called in the tables of it: its realms, and the bare land past them (data/regions.ts EDGE, FAR). */
+export const DEMO_LANDS: readonly string[] = [...KEEP.regions, 'd_edge', 'i_edge', 'p_edge', 'v_edge', 'full_game'];
+
+/** The photographed grounds of the demo (data/groundScans.ts, public/ground; 2026-12-31): what its own land wears, and no other realm's. */
+export const groundKept = (): ((kind: string) => boolean) => {
+  const worn = new Set<string>(DEMO_LANDS.flatMap(groundsOf));
+  return (kind) => worn.has(kind);
 };
