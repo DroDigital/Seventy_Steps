@@ -7,6 +7,7 @@ export interface SkyForce {
   snap?: boolean; // take the ceiling and the hours at once, not eased (a software-rendered photograph has frames of seconds)
   over?: number; // the cloud ceiling, 0..1
   veil?: number; // a bank over the moon, 0..1
+  moon?: number; // the share of her light that comes through whatever cloud is before her, 0..1 (render/moonOut.ts), whatever the sky shows
   phase?: number; // the night's phase, 0..1 (the afterglow, the false dawn)
   heat?: { az: number; level: number }; // heat lightning at a bearing, held at a brightness
   omen?: { amount: number; yaw?: number }; // the Alignment, held, at a bearing (default: where the eye looks)

@@ -14,6 +14,7 @@ import { SHADOW } from '../data/tuning';
 import { DEPTH_ONLY, LANTERN_CASTER } from './casterScene';
 import { box } from './meshKit';
 import { moonFrame } from './moonFrame';
+import { MOON_OUT } from './moonOut';
 import { castSilhouettes } from './silhouetteCasters';
 import { castFoliage } from './foliageShadow';
 import { castLand } from './landCaster';
@@ -123,7 +124,8 @@ export function createMoonShadow(): MoonShadow {
     render(renderer, scene) {
       toMoon.copy(u.uLightDir.value).normalize();
       const on = shadow.enabled && toMoon.y > LOW;
-      u.uShadow.value.x = on ? SHADOW.strength * Math.max(shadow.share, 1e-3) : 0;
+      u.uShadow.value.x = on ? SHADOW.strength * Math.max(shadow.share * MOON_OUT.casts, 1e-3) : 0;
+      if (u.uShadowFar.value.x > 0) u.uShadowFar.value.x = 1 + THREE.MathUtils.lerp(1, MOON_OUT.casts, shadow.share); // (shaders/shadow.ts moonDisc; a room's light under a roof is not the sky's)
       const wasOn = lit;
       lit = on;
       if (!on) return;
@@ -188,6 +190,6 @@ function createFarShadow(): (renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     castFoliage(renderer, scene, camera);
     castSilhouettes.draw(renderer, camera, { x: toMoon.x, y: toMoon.y, z: toMoon.z, point: false });
     u.uShadowFarMap.value = depthTexture;
-    u.uShadowFar.value.x = 1;
+    u.uShadowFar.value.x = Math.max(1, u.uShadowFar.value.x); // (and over that, how much of the moon is out: below)
   };
 }
