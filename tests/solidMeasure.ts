@@ -8,11 +8,14 @@
 import type { Entity } from '../src/core/ecs';
 import { emptyInput, type InputFrame } from '../src/core/input';
 import { PLAYER } from '../src/data/tuning';
+import { SOLID } from '../src/data/solidTuning';
 import { ENTITIES, type Variant } from '../src/data/registry';
-import { startMove } from '../src/systems/actions';
+import { moveDef, startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
+import { resolveCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
-import { hurtShape, partsNow, shapeOf } from '../src/systems/hurtParts';
+import { hurtShape, shapeOf } from '../src/systems/hurtParts';
+import { solidParts } from '../src/systems/solidPose';
 import { bossGame, engage } from './bossHelpers';
 import { driveBot } from './botHelpers';
 import { drawnBody, type Drawn } from './drawnBody';
@@ -21,9 +24,11 @@ export const SIDES = 16;
 const STEP = PLAYER.walkSpeed / 60;
 const DEEP = 0.1; // metres within a part that is seen as within it: his capsule is that much broader than he is drawn
 
-/** Every fight there is: each horror, in the form it is met in. */
-export const FIGHTS: readonly { key: string; id: string; variant?: Variant }[] = ENTITIES.flatMap((d) =>
-  d.bossScript ? [{ key: d.id, id: d.id }] : d.bossVariant ? [{ key: `${d.id}#boss`, id: d.id, variant: 'boss' as const }] : []);
+/** Every fight there is: each horror, in the form it is met in, and in the one it takes on under way. */
+export const FIGHTS: readonly { key: string; id: string; variant?: Variant }[] = ENTITIES.flatMap((d) => [
+  ...(d.bossScript ? [{ key: d.id, id: d.id }] : d.bossVariant ? [{ key: `${d.id}#boss`, id: d.id, variant: 'boss' as const }] : []),
+  ...(d.eldritchVariant && resolveCreature(d.id, 'eldritch')?.bossScript ? [{ key: `${d.id}#eldritch`, id: d.id, variant: 'eldritch' as const }] : []),
+]);
 
 /** How deep one standing at (x, y, z) is in the capsule at `o`: metres his own upright one overlaps it, the shortest way; none if he is clear. */
 export function depthIn(c: Float32Array, o: number, x: number, y: number, z: number, r: number = PLAYER.radius, h: number = PLAYER.height): number {
@@ -72,7 +77,7 @@ export interface Solid {
   jerk: number; // and the most that changed from one frame to the next
   stuck: number; // frames: the longest he pressed to be gone and got nowhere
   inside: number; // the share of the places among its parts from which he could not walk out within four seconds
-  blows: Record<string, string>; // of each blow, how many of eight that stood at its skin about its front it struck
+  blows: Record<string, string>; // of each blow, how many it struck of eight that stood about its front, at its skin or as near as it makes that blow at
   bot: Within & { dealt: number; taken: number; most: number }; // a bot's fight of forty seconds: against the parts, and the most it was moved in one frame past its own step
 }
 
@@ -127,7 +132,7 @@ export function skinAt(g: Game, boss: Entity, a: number, circle = false): number
   const c = g.ecs.c;
   const [tr, b] = [c.transform.get(boss)!, c.body.get(boss)!];
   const s = shapeOf(b);
-  const p = partsNow(g, boss);
+  const p = solidParts(g, boss);
   if (!s || !p || circle) return b.radius + PLAYER.radius;
   const [sin, cos] = [Math.sin(tr.yaw + a), Math.cos(tr.yaw + a)];
   for (let d = s.reach * (b.height / s.height) + 1; d > 0; d -= 0.05) {
@@ -173,9 +178,14 @@ export function measureSolid(key: string, quick = false): Solid {
     him.prev = { ...from };
     c.shove.delete(boss);
   };
+  const strikes = (): boolean => { // (what strikes him goes into him: that is its blow, not its body in his way)
+    const a = c.actor.get(boss)!;
+    const hit = moveDef(a)?.hit;
+    return !!hit && a.frame >= hit.window[0] - SOLID.lead && a.frame < hit.window[1];
+  };
   const sees = (w: Within): void => {
     const caps = watch.step();
-    if (!caps) return;
+    if (!caps || strikes()) return;
     const { deep, which } = deepest(caps, caps.length / 7, me.pos);
     note(w, deep, nameOf(g, boss, which));
   };
@@ -195,9 +205,9 @@ export function measureSolid(key: string, quick = false): Solid {
       through(g, boss, act, 40, 12, () => {
         hush(g, boss);
         stepGame(g, ahead(g, him.pos.x - me.pos.x, him.pos.z - me.pos.z));
-        const p = partsNow(g, boss);
+        const p = solidParts(g, boss);
         const { deep, which } = p ? deepest(p.caps, p.n, me.pos) : { deep: 0, which: -1 };
-        note(out.press, deep, nameOf(g, boss, which));
+        if (!strikes()) note(out.press, deep, nameOf(g, boss, which));
         if (side % 5 === 0) sees(out.drawn);
       });
     }
@@ -211,7 +221,9 @@ export function measureSolid(key: string, quick = false): Solid {
       hush(g, boss);
       home();
       Object.assign(c.actor.get(boss)!, { move: null, frame: 0 });
-      put(g, boss, a, skinAt(g, boss, a) + 0.05);
+      const skin = skinAt(g, boss, a);
+      const from0 = c.brain.get(boss)!.def.attacks.find((x) => x.move === act)?.range[0] ?? 0;
+      put(g, boss, a, Math.max(skin + 0.05, from0 > 0 ? from0 + 0.3 + Math.max(0, skin - c.body.get(boss)!.radius - PLAYER.radius) : 0)); // (a blow it makes only at one further off, at the nearest it makes it)
       let hit = false;
       const off = g.events.on('Hit', (e) => void (e.target === g.player.id && e.attacker === boss && (hit = true)));
       let was = 0;
@@ -296,7 +308,7 @@ export function measureSolid(key: string, quick = false): Solid {
       get: () => frame,
       set: (v: number) => {
         frame = v;
-        const p = partsNow(b.g, b.boss);
+        const p = solidParts(b.g, b.boss);
         const { deep, which } = p && !b.g.ecs.c.dead.has(b.boss) ? deepest(p.caps, p.n, mine.pos) : { deep: 0, which: -1 };
         note(out.bot, deep, nameOf(b.g, b.boss, which));
         const own = b.g.ecs.c.actor.get(b.g.player.id)!.move !== null || b.g.ecs.c.shove.has(b.g.player.id);

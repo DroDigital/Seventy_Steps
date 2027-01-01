@@ -299,6 +299,9 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
     const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
     const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
+    const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
+    const step = Math.hypot(stepX, stepZ);
+    const flies = !!bdef?.motion && step > 1e-4 && step < 3 && inWindow(bdef.motion.window, ba!.frame);
     let passed = h.passed.get(id);
     if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
     const now = passed;
@@ -309,7 +312,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
         within ||= stood(i);
         return true;
       }
-      if (dodging && kind & THIN) {
+      if (dodging && (kind & THIN || flies)) { // (a body that throws itself at him goes by over him, all of it)
         now[i] = 1;
         return true;
       }
@@ -318,13 +321,16 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
       now[i] = 0;
       return false;
     };
-    const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
-    const step = Math.hypot(stepX, stepZ);
     const begun = count;
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     if (first && begun < count) {
-      if (ba?.move) ram = SOLID.ram;
-      else if (!hasStance(g, id)) {
+      if (ba?.move) {
+        ram = SOLID.ram;
+        if (flies && halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba.hits.has(who) ? SOLID.ram : 0)) {
+          count = begun;
+          gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
+        }
+      } else if (!hasStance(g, id)) {
         if (stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0)) { // it stands otherwise than it did: its parts are gathered again
           count = begun;
           gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
@@ -377,6 +383,24 @@ function hold(g: Game, who: Entity): void {
   if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
   h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
   press(g, h, who, tr, from, radius, height);
+}
+
+/**
+ * A body that throws itself at him in a blow comes no further than his skin till the blow has met him: a lunge went by him at point-blank range, and struck the air
+ * behind him. A great one bears him before it, as fast as `bears` says. Answers whether it was held back.
+ */
+function halted(t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, bears: number): boolean {
+  if (body.placed || body.fixed) return false;
+  let [deep, nx, nz] = [SOLID.skin, 0, 0];
+  for (let k = first; k < count; k++) {
+    const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
+    if (d > deep) [deep, nx, nz] = [d, outX, outZ];
+  }
+  const back = Math.min(deep, (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz - bears);
+  if (back <= 1e-4) return false;
+  t.pos.x -= nx * back;
+  t.pos.z -= nz * back;
+  return true;
 }
 
 /**
