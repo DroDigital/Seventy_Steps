@@ -11,7 +11,7 @@ import { unpackValues } from '../hurt/pack';
 import type { HurtClip, HurtShape } from '../hurt/shape';
 
 /** The bake's version: raised when what it writes changes. */
-export const LOOPS_BAKE = 3;
+export const LOOPS_BAKE = 4;
 
 /** The ways a body goes, by how far its way is off the way it faces. */
 export const WAYS = ['ahead', 'left', 'back', 'right'] as const;
@@ -21,12 +21,13 @@ export interface LoopData {
   id: string;
   v: number; // the bake's own version
   hash: string; // of the `.s7m` it was made from
+  from: string; // and of all else it was made from: its life (data/motion), its blows, how fast it goes each way
   q: number; // metres a step
   beats: number; // the points a loop is read at, its own frames
   mids: readonly number[]; // the middle of each foot's line over the ground, to its left and ahead: metres, two numbers a foot
   stoop: Readonly<Record<string, readonly [down: number, up: number]>>; // seconds it takes into its stoop and out of it, by its fight's phase
   goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size). Of `stand`: the frames it takes, by the clock. Of `roundL` and `roundR`: radians a second
-  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, the ways it goes (`ahead`...), and its moves by their names, these in the move's own frames; `roundL` and `roundR`, how far its ends are from where they stand as it comes round to its left and to its right; from a later phase on, `@1`
+  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // (a capsule with no keys in a later phase's clip stands there as in that clip of the phase before) `stand`, the ways it goes (`ahead`...), and its moves by their names, these in the move's own frames; `roundL` and `roundR`, how far its ends are from where they stand as it comes round to its left and to its right; from a later phase on, `@1`
   size: number;
   data: string;
 }
@@ -42,15 +43,26 @@ export interface Loops {
   loops: ReadonlyMap<string, Loop>;
 }
 
+/** The clip of the phase before `name`'s that it stood by till then. */
+function phaseBefore(loops: ReadonlyMap<string, Loop>, name: string): Loop | undefined {
+  const [clip, phase] = name.split('@');
+  for (let p = Number(phase ?? 0) - 1; p >= 0; p--) {
+    const l = loops.get(p ? `${clip}@${p}` : clip);
+    if (l) return l;
+  }
+  return undefined;
+}
+
 /** Reads a body's loops for the hurt shape `s` of the same model. */
 export function readLoops(d: LoopData, s: HurtShape): Loops {
   const values = unpackValues(d.data, d.size);
   const loops = new Map<string, Loop>();
   for (const [name, [frames, start]] of Object.entries(d.clips)) {
     const at = new Int32Array(s.radius.length);
+    const before = phaseBefore(loops, name);
     let o = start;
     for (let c = 0; c < at.length; c++) {
-      at[c] = o;
+      at[c] = values[o] || !before ? o : before.at[c];
       o += 1 + values[o] * 7;
     }
     const [per, first, speed] = d.goes[name] ?? [0, 0, 0];

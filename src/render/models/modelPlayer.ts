@@ -120,7 +120,6 @@ export function clipFrame(clip: ModelClip, frame: number, frames: number, window
   return (frame / Math.max(1, frames)) * clip.frames;
 }
 
-/** `life`, if given, is laid over all that its clips do: its feet set down where they stay, its weight, its look, its breath (life/modelLife.ts; docs/BOSS_MOTION.md: the great adversaries have one). Without it a pose is its clips' alone. */
 /** How much is laid on `cycle` for it to keep to the stride `to`: all of it as it sets off, and a little at a time after. */
 function strideTo(cycle: number, to: number, setsOff: boolean, dt: number): number {
   const off = to - cycle - Math.round(to - cycle);
@@ -128,6 +127,7 @@ function strideTo(cycle: number, to: number, setsOff: boolean, dt: number): numb
   return Math.sign(off) * Math.max(0, Math.abs(off) - KEEPS.near) * (1 - Math.exp(-KEEPS.pull * dt));
 }
 
+/** `life`, if given, is laid over all that its clips do: its feet set down where they stay, its weight, its look, its breath (life/modelLife.ts; docs/BOSS_MOTION.md: the great adversaries have one). Without it a pose is its clips' alone. */
 export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlayer {
   const n = model.bones.length;
   const [target, mixed, layer, from, out] = Array.from({ length: 5 }, () => createPose(n));

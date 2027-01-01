@@ -15,6 +15,7 @@
 import type { Entity } from '../core/ecs';
 import { wrapAngle, yawOf } from '../core/geom';
 import { dissolved } from '../data/creatureFx';
+import type { HitDef, MoveDef } from '../data/moves';
 import { SIM, PLAYER } from '../data/tuning';
 import { SOLID } from '../data/solidTuning';
 import { resolveCapsule } from '../world/colliders';
@@ -271,6 +272,7 @@ export function solidSystem(g: Game): void {
 
 // what was found as the parts about him were gathered
 let [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
+let [blowX, blowZ, blowFar] = [0, 0, Infinity]; // the middle of a body that is about to strike him, and how far from there its blow comes
 
 /**
  * Gathers what is solid to him now of every body near him, `margin` metres about his step. Not the limbs that are about to strike him or that draw him in,
@@ -285,6 +287,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
   const y = tr.pos.y;
   count = 0;
   [ram, wide, cx, cz, walkX, walkZ, offX, offZ, within] = [SOLID.bears, 0, 0, 0, 0, 0, 0, 0, false];
+  blowFar = Infinity;
   for (const id of bodies) {
     const t = c.transform.get(id)!;
     const body = c.body.get(id)!;
@@ -297,6 +300,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const bdef = ba && moveDef(ba);
     const hit = bdef?.hit;
     const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
+    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
     const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
     const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
     const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
@@ -325,7 +329,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     if (first && begun < count) {
       if (ba?.move) {
-        ram = SOLID.ram;
+        if (flies) ram = SOLID.ram;
         if (flies && halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba.hits.has(who) ? SOLID.ram : 0)) {
           count = begun;
           gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
@@ -341,6 +345,12 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     }
     if (whole.reach > wide) [wide, cx, cz] = [whole.reach, t.pos.x, t.pos.z];
   }
+}
+
+/** How far from a body's middle, as it stands now, the blow it is about comes: with what of its own way it has yet to go till it is over. */
+function comesTo(hit: HitDef, motion: MoveDef['motion'], frame: number): number {
+  const on = motion && motion.dir !== 'back' ? Math.max(0, Math.min(motion.window[1], hit.window[1]) - Math.max(frame, motion.window[0])) : 0;
+  return hit.reach + hit.radius + (on ? (motion!.distance * on) / (motion!.window[1] - motion!.window[0]) : 0);
 }
 
 function hold(g: Game, who: Entity): void {
@@ -426,6 +436,7 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
       done = true;
     }
   }
+  if (body.post !== undefined) return done; // (it stands as it was set down, whichever way its head turns)
   const turn = wrapAngle(t.yaw - t.prevYaw);
   const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
   const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
@@ -475,8 +486,14 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
   const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
   h.pace = Math.min(SOLID.give, h.pace + SOLID.ramp);
   const k = Math.min(1, (h.pace + comes) / Math.hypot(dx, dz));
+  const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
   tr.pos.x += dx * k;
   tr.pos.z += dz * k;
+  const now = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
+  if (now <= blowFar || now <= was) return;
+  const to = Math.max(was, blowFar) / now; // (the limbs of one that draws back for its blow do not put him out of its reach: they come round him till it is struck)
+  tr.pos.x = blowX + (tr.pos.x - blowX) * to;
+  tr.pos.z = blowZ + (tr.pos.z - blowZ) * to;
 }
 
 /** A body that has him against a wall gives him room, if it can move at all. */
