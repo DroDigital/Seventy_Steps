@@ -38,7 +38,9 @@ import { carried, carryMove, isMoving } from './motion';
 import { pavingOf } from './floors/lay';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { courtPlaysFor } from './courtPlays';
+import { lifeShown } from './models/lifeLoad';
 import { seatsItself } from './models/modelSeated';
+import { ALL_ALIVE } from '../world/sceneLives';
 import { breakablesOf } from '../world/breakables';
 import { markThings } from './breaks/drawnThings';
 
@@ -203,6 +205,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     if (!__DEMO__ && p.set?.plays && courtPlaysFor(p.set.plays.of)) continue; // (it is moved as it plays: render/courtPlays.ts)
     const [s, cs] = [Math.sin(p.yaw), Math.cos(p.yaw)];
     const id = p.set?.id;
+    if (id && id in ALL_ALIVE && lifeShown(ALL_ALIVE[id])) continue; // (the cat, or the row of birds, lives there itself: render/fauna.ts)
     const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));
     const batch = p.laid ? laid : wall ? walls : groups;
     const around = BURNS_THROUGH.has(id ?? p.kind) ? ownNumber() : undefined;
