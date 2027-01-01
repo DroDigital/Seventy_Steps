@@ -144,14 +144,15 @@ function paint(b: Brush): void {
     painted(b, 'crusts', (x, y) => crustAt(x, y, big, 31 + k, CRUSTS[k % 3]!, 6 + (k % 4)), [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], big * 1.1);
   }
   pinsOn(b.pen('pins'), r, 120, 104, [0.34, 0.97], 0.47, 4.4);
-  painted(b, 'folds', (x, y) => { // the folds of it run as a brain's do, deep between, and worn pale on their crowns
-    const [d, a] = [Math.hypot(x, y) / 126, Math.atan2(x, y)];
-    const cover = ramp(0.99, 0.95, d + 0.04 * Math.sin(a * 7));
-    if (cover <= 0) return null;
-    const [wx, wy] = [x + 300 + 46 * cloud(x + 300, y + 300, 38, 5), y + 300 + 46 * cloud(x + 300, y + 300, 38, 7)];
-    const fold = Math.abs(Math.sin(5.2 * clouds(wx, wy, 52, 9) * Math.PI + 0.9 * d));
-    const fine = cloud(x + 300, y + 300, 6, 13);
-    return [lit(along(PINK, ROSE, BLUSH, ramp(0.05, 0.95, fold) * 0.92 + 0.1 * fine), (0.5 + 0.56 * ramp(0, 0.4, fold)) * (1 - 0.3 * ramp(0.7, 1, d)) * (0.88 + 0.24 * clouds(x + 300, y + 300, 40, 15))), cover];
+  painted(b, 'folds', (x, y) => { // lobes that have grown against each other, as a brain's: round and worn pale on their crowns, deep and narrow between
+    const d = Math.hypot(x, y) / 127;
+    if (d > 1) return null;
+    const [u, w] = [x + 400, y + 400];
+    const [wx, wy] = [u + 62 * (cloud(u, w, 46, 5) - 0.5) + 18 * (cloud(u, w, 15, 6) - 0.5), w + 62 * (cloud(u, w, 46, 7) - 0.5) + 18 * (cloud(u, w, 15, 8) - 0.5)];
+    const run = cloud(u, w, 90, 9) * 5; // (which way they run, here)
+    const fold = Math.abs(Math.sin((wx * Math.cos(run) + wy * Math.sin(run)) * 0.118));
+    const crown = Math.sqrt(fold);
+    return [lit(along(PINK, ROSE, BLUSH, 0.1 + 0.85 * crown * (0.75 + 0.4 * clouds(u, w, 60, 11))), (0.36 + 0.68 * crown) * (1 - 0.34 * ramp(0.72, 1, d)) * (0.88 + 0.24 * clouds(u, w, 12, 15))), 1];
   }, [128, 128], 128);
   for (const [name, n, colours] of [['coral', 6, [UMBER, OCHRE, mixed(GOLD, CREAM, 0.6)]], ['antler', 5, [PINK, ROSE, CREAM]]] as const) {
     const p = b.pen(name);
@@ -208,9 +209,9 @@ function paint(b: Brush): void {
   painted(b, 'puff', (x, y) => { // a round skin, warted, with a pore in its crown
     const d = Math.hypot(x, y) / 62;
     if (d > 1.03) return null;
-    const c = cells(x + 200, y + 200, 7 + 5 * d, 3, 0.8);
-    const wart = ramp(0.55, 0.15, c.near);
-    return [lit(mixed(mixed(BONE, CREAM, 0.5 * wart + 0.4 * (1 - d)), HORN, 0.5 * ramp(0.66, 1, d)), (d < 0.1 ? 0.35 : 1) * (0.84 + 0.2 * wart + 0.14 * clouds(x + 200, y + 200, 20, 5))), ramp(1.03, 0.99, d)];
+    const c = cells(x + 200, y + 200, 9, 3, 0.85);
+    const wart = ramp(0.6, 0.2, c.near);
+    return [lit(mixed(mixed(hex('#a8937c'), CREAM, 0.55 * wart + 0.3 * (1 - d)), HORN, 0.6 * ramp(0.6, 1, d)), (d < 0.09 ? 0.3 : 1) * (0.82 + 0.24 * wart + 0.14 * clouds(x + 200, y + 200, 20, 5))), ramp(1.03, 0.99, d)];
   }, [64, 64], 64);
   painted(b, 'pitch', (x, y) => { // it creeps, and its skin is drawn into ropes across its way
     const d = Math.hypot(x, y) / 126;
@@ -281,7 +282,7 @@ const crust: Form = {
       const off = k === 0 ? 0 : big * 0.75;
       const at = plus(v(0, 0.28 + 0.3 * k, 0), bearing(turn), off);
       const tilt = plus(v(0, 1, 0), bearing(turn + r() - 0.5), 0.06 + 0.1 * r());
-      turned(b, SHEET, at, [[big, -0.22], [big * 0.7, 0.1], [0, 0.02]], level === 0 ? 8 : 6, { cell: k % 2 ? 'pans' : 'crust', disc: true, axis: unit(tilt), flex: 0, light: (_, t) => 0.98 - 0.12 * t });
+      turned(b, SHEET, at, [[big, -0.2], [0, 0.08]], level === 0 ? 8 : 6, { cell: k % 2 ? 'pans' : 'crust', disc: true, axis: unit(tilt), flex: 0, light: (_, t) => 0.98 - 0.12 * t });
     }
   },
 };
@@ -302,11 +303,11 @@ const puffs: Form = {
   make(b, level, r) {
     const n = [4, 2, 2][level]!;
     for (let k = 0; k < n; k++) {
-      const big = (k === 0 ? 1 : between(r, 0.42, 0.78)) * [1, 1.25, 1][level]!;
+      const big = (k === 0 ? 1 : between(r, 0.36, 0.74)) * [1, 1.25, 1][level]!;
       const wide = big * [0.6, 0.75, 1.9][level]!;
       const at = k === 0 ? v(0, 0, 0) : plus(v(0, 0, 0), bearing(k * 2.2 + r()), (0.5 + 0.34 * r()) * (1 + [0, 0.6, 2.4][level]!));
-      const rings: readonly Ring[] = level === 2 ? [[wide, -0.05], [wide * 0.66, big * 0.8], [0, big]] : [[wide * 0.86, -0.06], [wide, big * 0.42], [wide * 0.64, big * 0.88], [0, big]];
-      turned(b, SHEET, at, rings, [6, 5, 5][level]!, { cell: 'puff', disc: true, flex: 0, light: (_, t) => 0.6 + 0.44 * t });
+      const rings: readonly Ring[] = level === 2 ? [[wide, -0.05], [wide * 0.66, big * 0.8], [0, big]] : [[wide * 0.9, -0.06], [wide * 0.96, big * 0.5], [wide * 0.6, big * 0.9], [0, big]];
+      turned(b, SHEET, at, rings, [k === 0 ? 7 : 5, 5, 5][level]!, { cell: 'puff', disc: 'along', flex: 0, light: (_, t) => 0.6 + 0.44 * t });
     }
   },
 };
@@ -322,7 +323,7 @@ const folds: Form = {
       const p = r() * 9;
       const wave = (a: number, t: number): number => 1 + (1 - t) * (0.14 * Math.sin(a * TURN * 3 + p) + 0.08 * Math.sin(a * TURN * 5 + p * 2));
       const rings: readonly Ring[] = level === 0 ? [[wide * 0.9, -0.05], [wide, 0.34 * big], [wide * 0.72, 0.8 * big], [0, big]] : [[wide, -0.05], [wide * 0.76, 0.72 * big], [0, big]];
-      turned(b, SHEET, at, rings, [10, 7, 6][level]!, { cell: 'folds', disc: true, flex: 0, wave, light: (_, t) => 0.56 + 0.5 * t });
+      turned(b, SHEET, at, rings, [k === 0 ? 9 : 7, 7, 6][level]!, { cell: 'folds', disc: 'along', flex: 0, wave, light: (_, t) => 0.56 + 0.5 * t });
     }
   },
 };
@@ -364,7 +365,7 @@ const rods: Form = {
 
 /** A goblet: ribbed without, black within. */
 function urn(b: Sprout, r: Rng, level: Level_, foot: V3, tall: number, lean: V3): void {
-  const sides = [12, 7, 5][level]!;
+  const sides = [tall > 0.8 ? 11 : 8, 7, 5][level]!;
   const [w, axis] = [tall * between(r, 0.34, 0.44), unit(plus(v(0, 1, 0), lean, 0.16))];
   const phase = r() * 9;
   const wave = (a: number, t: number): number => 1 + ramp(0.5, 1, t) * (0.05 * Math.sin(a * TURN * 4 + phase));

@@ -61,8 +61,8 @@ export interface Turned extends Skin {
   readonly axis?: V3;
   /** What its breadth is there, of what it is given as: `a` the way round (0..1), `v` along it. */
   readonly wave?: (a: number, v: number) => number;
-  /** Its picture is the thing seen from above (or beneath): the cell's middle on its axis, its rim on the cell's. */
-  readonly disc?: boolean;
+  /** Its picture is the thing seen from above (or beneath): the cell's middle on its axis, its rim on the cell's; `along`: laid over it as a cloth would be, by the length of its side. */
+  readonly disc?: boolean | 'along';
   /** Only this much of the round, from this bearing (0..1). */
   readonly arc?: readonly [from: number, to: number];
 }
@@ -78,6 +78,11 @@ export function turned(b: Sprout, sheet: Sheet, at: V3, rings: readonly Ring[], 
   const last = rings.length - 1;
   const wide = Math.max(...rings.map((r) => r[0]));
   const [a0, a1] = o.arc ?? [0, 1];
+  const lengths = rings.map((_, k) => rings.slice(k).reduce((sum, r, n, of) => (n ? sum + Math.hypot(r[0] - of[n - 1]![0], r[1] - of[n - 1]![1]) : 0), 0)); // (from each ring on to the crown)
+  const spread = (v: number): number => {
+    const k = Math.min(last - 1, Math.floor(v * last));
+    return (lengths[k]! + (lengths[k + 1]! - lengths[k]!) * (v * last - k)) / lengths[0]!;
+  };
   const ring = (v: number): Ring => {
     const t = v * last;
     const k = Math.min(last - 1, Math.floor(t));
@@ -92,7 +97,7 @@ export function turned(b: Sprout, sheet: Sheet, at: V3, rings: readonly Ring[], 
   }, {
     ...o,
     map: o.disc ? (u, v) => {
-      const [r, a] = [(ring(v)[0] / wide) * 0.5, (a0 + (a1 - a0) * u) * Math.PI * 2];
+      const [r, a] = [(o.disc === 'along' ? spread(v) : ring(v)[0] / wide) * 0.5, (a0 + (a1 - a0) * u) * Math.PI * 2];
       return [0.5 + Math.sin(a) * r, 0.5 + Math.cos(a) * r];
     } : o.map,
   });
