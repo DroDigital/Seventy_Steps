@@ -53,7 +53,7 @@ vec4 skyCover(vec3 d, vec3 m, vec3 tone, vec3 mc, float a) {
   if (uDeckA.w > 0.001) c = behind(c, lensed(d, tone, mc, m, a) * uDeckA.w);
   if (uDeckA.z > 0.001) c = behind(c, scaled(d, tone, mc, m, a) * uDeckA.z);
   if (uDeckA.x > 0.001) c = behind(c, mareTails(d, tone, mc, a) * uDeckA.x);
-  return c;
+  return c * (1.0 - 0.6 * step(0.001, uMoon) * exp(-a * a / 0.014)); // she burns through what is high and thin: only the weather's cloud and the bank hide her, and it is by those that the land has its shadows (render/moonOut.ts)
 }
 // and the weather's before it
 vec4 skyWeather(vec3 d, vec3 m, float a, vec3 hours) {

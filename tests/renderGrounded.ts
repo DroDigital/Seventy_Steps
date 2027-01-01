@@ -14,6 +14,7 @@ import { createDecals } from '../src/render/decals';
 import { Builder } from '../src/render/groundCover';
 import { casting } from '../src/render/moonShadow';
 import { moving } from '../src/render/motion';
+import { MOON_OUT } from '../src/render/moonOut';
 import { createPipeline, type Pipeline } from '../src/render/pipeline';
 import { clump } from '../src/render/plantForms';
 import { createWorldMaterial, worldUniforms as w } from '../src/render/worldMaterial';
@@ -47,6 +48,7 @@ export interface Grounded {
   grass: { leaves: number; relief: number; ground: number; lit: number; under: number; seen: number };
   /** The share of its light that a thing in a doorway keeps a hand's breadth from the jamb, once the dark where things meet is laid on it: a horror's wall of mist, a pane lit from behind, and a slab of stone. */
   door: Record<'mist' | 'pane' | 'stone', number>;
+  disc: number[];
   /** The same of the brightest there is on the floor within a hand's breadth of the pillar's foot: with the mark of a coming blow drawn there, and with none. */
   warned: Record<'mark' | 'floor', number>;
 }
@@ -263,7 +265,15 @@ export function renderGrounded(): Grounded {
   }
   const spread = (one: number, two: number): number => Math.sqrt(Math.max(0, two / sums.n - (one / sums.n) ** 2)) / (one / sums.n);
   const [a, aa, b, bb] = sums.leaf as [number, number, number, number];
-  return { shadow, beside, hollow, bare, lone, turned, still, door, warned, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
+  // With the outdoor map already warm, cross a sill into a sealed room and back under a hidden moon.
+  const casts = MOON_OUT.casts;
+  MOON_OUT.casts = 0;
+  const disc = [1, 0.5, null, 1].map((moon) => {
+    pipe.render(scene, camera, { x: FROM.x, y: 0, z: FROM.z }, moon);
+    return w.uShadowFar.value.x - 1; // moonDisc() with the far map initialized
+  });
+  MOON_OUT.casts = casts;
+  return { disc, shadow, beside, hollow, bare, lone, turned, still, door, warned, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
 }
 
 /** Which pixels of the last picture are marked a leaf's (red: 255), rows from the bottom. */

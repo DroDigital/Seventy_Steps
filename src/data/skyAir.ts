@@ -12,19 +12,18 @@ export const OVERCAST = {
   gather: 0.6, // the spell's amount at which its ceiling is whole: the sky closes before the rain is at its hardest
   rise: 6, // seconds for the ceiling to close
   fall: 40, // seconds for the stars to come back after the spell
-  moon: 0.6, // the share of the moon's light a full overcast takes: the moon is never dimmed below 0.4 of itself
-  ambient: 0.12, // the share of the ambient light it takes
+  moon: 0.2, // the share of the moon's light a full overcast takes over what any cloud before her does (data/moonlight.ts MOON_VEIL): 0.56 of it is left
+  ambient: 0.05, // the share of the ambient light it takes, over the same
   sky: 0.14, // the share of the sky's haze, its horizon and the mist's own light it takes
   lobe: 1, // the share of the mist's pale lobe on the moon's side that a full overcast puts out
 };
 
 /** The bank of cloud that crosses the moon now and then on a clear night (and the thin cloud's ring about it). */
 export const VEIL = {
-  slot: 260, // seconds: the night is laid in slots, each with (by chance) a bank somewhere in it
+  slot: 120, // seconds: the night is laid in slots, each with (by chance) a bank somewhere in it (it was 260, when a clear night's own cloud hid her as well: 2026-12-31)
   chance: 0.85,
-  last: [24, 48] as Pair, // seconds a bank takes to cross
-  light: 0.65, // the share of a full overcast's dimming a bank at its thickest does to the moonlight on the ground
-  mist: 0.6, // and the share of the mist's lobe it puts out
+  last: [56, 84] as Pair, // seconds a bank takes to cross (it was 24 to 48: the moon went out within a second, and her shadows with her)
+  mist: 0.6, // the share of the mist's lobe that a cloud before the moon puts out, a bank or any other
   clouds: [0.15, 0.5] as Pair, // a realm's cloud cover (data SKY) from which it has no bank to where it has the whole: the Mountains, Pnakotus and Yuggoth have none
 };
 

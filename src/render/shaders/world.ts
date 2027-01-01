@@ -38,6 +38,7 @@ import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
+import { MOON_DISC_GLSL, MOON_FALLS_GLSL } from './moonFalls';
 import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
@@ -98,8 +99,11 @@ uniform float uEmissive;
 #else
 uniform vec3 uNightSky; // what it takes of the night's sky and of its moon over what the stones do (render/nightRead.ts)
 uniform vec3 uNightMoon;
-uniform float uMoonRound; // (the share of the moon's light that what is not told from its side takes)
 #endif
+uniform float uMoonRound; // (the share of the moon's light that what is not told from its side takes)
+uniform vec4 uShadowFar; // (of it, how much of the moon is out: shaders/moonFalls.ts)
+${MOON_DISC_GLSL}
+${MOON_FALLS_GLSL}
 ${GOURAUD_UNIFORMS}
 ${MATERIAL_UNIFORMS}
 ${FILL_VERT}
@@ -326,10 +330,10 @@ ${UNDER_COAT_PLACE}
 #ifdef FOLIAGE
   vec3 moon = foliageMoon(wn, wp.xyz); // round 125: wrapped about the crown, and through it against the moon (shaders/foliage.ts)
 #elif defined(CREATURE_MODEL)
-  float sidelong = 0.58 * max(dot(wn, uLightDir), 0.0);
+  float sidelong = 0.58 * moonFalls(wn);
   vec3 moon = (uLightColor * (0.42 * uMoonRound + sidelong) + uNightMoon * (0.42 + sidelong)) * 0.85; // a creature is read by the moon from any side, as its picture was (shaders/bodyLight.ts), with the form the moon's side gives it
 #else
-  vec3 moon = uLightColor * max(dot(wn, uLightDir), 0.0);
+  vec3 moon = uLightColor * moonFalls(wn);
 #endif
   vec3 tint = vec3(1.0);
 #ifdef USE_COLOR
@@ -441,6 +445,7 @@ ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
 ${SHADOW_GLSL}
+${MOON_FALLS_GLSL}
 ${PARALLAX_GLSL}
 ${NEAR_SOFT_GLSL}
 ${RELIEF_GLSL}
@@ -702,7 +707,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #else
   fn = figureForm(n, uv, gx, gy, sheen);
 #endif
-  gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
+  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
 #endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;
@@ -727,7 +732,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
     }
 #endif
   }
-  float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
+  float moonVis = dot(n, uLightDir) > 0.0 || vMoon.r + vMoon.g + vMoon.b > 0.003 ? 1.0 - uShadow.x * (1.0 - moonLit(vWorld, n, max(dot(n, uLightDir), 0.0))) : 0.0; // shared by diffuse light and gloss (2026-12-31: what faces away from a low moon hides it from itself, and its maps are not asked)
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
   vec3 tex = uBomb < 0.5 && uPatternOffset == vec2(0.0) ? leaf.rgb : sampleMap(uMap, uv, gx, gy, vec4(-1.0, 0.0, 0.0, 0.0), vec2(0.0), slotRel, slotH);
@@ -745,7 +750,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   if (relief) {
     reliefK = reliefShare(gx, gy);
     if (max(max(max(uReliefSlot[0].z, uReliefSlot[1].z), max(uReliefSlot[2].z, uReliefSlot[3].z)), uReliefSlot[4].z) > 0.0) // 2026-12-21: the form's own shadow
-      reliefRays(gx, gy, dpx, dpy, reliefKeyLight(n, lanternVis, 1.0 - (1.0 - moonVis) * uShadow.x, 0.92 * (1.0 - character))); // (each light as the lighting below takes it)
+      reliefRays(gx, gy, dpx, dpy, reliefKeyLight(n, lanternVis, moonVis, 0.92 * (1.0 - character))); // (each light as the lighting below takes it)
   }
   // the colour's alpha as a height (render/relief.ts), the parallax of before the surface relief: only while that is switched off
   bool oldBase = uRelief.x > 0.0 && uReliefOn.x <= 0.0;
@@ -1053,8 +1058,8 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
   lamp *= (1.0 - uEmissive) * vTint;
-  vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
-  if (relief) lit += vMoon * (1.0 - (1.0 - moonVis) * uShadow.x) * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0); // 2026-12-21: and its relief takes the moon's as the lantern's
+  vec3 lit = vLight - vMoon * (1.0 - moonVis) + lamp; // what stands between a point and the moon takes the moon's light
+  if (relief) lit += vMoon * moonVis * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0) * max(moonDisc(), smoothstep(0.0, 0.3, dot(n, uLightDir))); // 2026-12-21: and its relief takes the moon's as the lantern's (2026-12-31: a face turned from a hidden moon has light without a side)
   if (hollowed) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
 #ifndef CREATURE_MODEL
 ${LANTERN_OVER}
@@ -1065,7 +1070,7 @@ ${EMBER_FRAG}
     // 2026-12-25 (asked for): moonlight along the edge the moon is on, and the sky's on what faces up. It ran the whole way round him by how
     // aslant he was seen, moon or no moon, and drew a thin pale line about him.
     float aslant = pow(1.0 - max(dot(fn, toEye), 0.0), 2.4);
-    lit += uLightColor * 0.4 * aslant * smoothstep(0.1, 0.8, dot(fn, uLightDir)) * moonVis;
+    lit += uLightColor * 0.4 * aslant * smoothstep(0.1, 0.8, dot(fn, uLightDir)) * moonVis * moonDisc();
     lit += uFogColor * 0.2 * aslant * smoothstep(0.35, 0.95, fn.y);
 #ifdef FIGURE_LIT
     lit += uLanternColor * falloff * PLAYER_BOUNCE * (0.5 - 0.5 * fn.y) * self; // (the pool he stands in, thrown back up at him)
@@ -1155,14 +1160,14 @@ ${GLOBE_ORB}
   float glint = 1.0 - self; // the investigator's own cloth keeps no glint of the flame they carry
 ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
-    vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
+    vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * moonDisc() * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
     if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
 #ifdef FIGURE_LIT
   if (sheen.x > 0.02) { // 2026-12-23: leather, brass and steel catch the moon and the flames (shaders/playerShade.ts)
-    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * 1.4 + streak;
+    vec3 spec = uLightColor * glossAt(fn, uLightDir, toEye, sheen.y) * moonVis * moonDisc() * 1.4 + streak;
     vec3 toFlame = (self > 0.5 ? uFlamePos : uLanternPos) - vWorld;
     spec += uLanternColor * falloff * lanternVis * glossAt(fn, normalize(toFlame), toEye, sheen.y) * mix(1.0, PLAYER_GLINT, self);
     col += spec * PLAYER_GLOSS * sheen.x * sheen.x * (1.0 - uEmissive) * mix(vec3(1.0), tex * vTint * 2.4, smoothstep(PLAYER_METAL, sheen.x));
@@ -1186,7 +1191,7 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     vec3 low = (uFogColor * ${PUDDLE.haze.low[0].toFixed(3)} + uAmbient * ${PUDDLE.haze.low[1].toFixed(3)}) * PUDDLE_MIRROR.z;
     col += low * ${PUDDLE.crest.sky.toFixed(3)} * max(dot(slope, v.xz), 0.0) * pud;
     if (falloff > 0.0) col += uLanternColor * falloff * lanternVis * ${PUDDLE.crest.lantern.toFixed(3)} * max(-dot(slope, toLamp.xz) / max(ld, 0.01), 0.0) * pud;
-    float glit = glitter(v, face, uLightDir, s2) * moonVis;
+    float glit = glitter(v, face, uLightDir, s2) * moonVis * moonDisc();
     col += heldGlitter(uLightColor * glit * PUDDLE_GLINT.x, PUDDLE_GLINT.z) * pud;
     vec3 flames = lampsInWater(vWorld, v, face, s2);
     if (falloff > 0.0) flames += uLanternColor * lanternVis * lampImage(v, face, toLamp, ld, s2);

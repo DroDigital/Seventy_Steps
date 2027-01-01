@@ -227,7 +227,7 @@ void main() {
   float far2 = dot(toFlame, toFlame);
   float spread = clamp(rough + 0.006 / sqrt(far2), 0.0, 1.0); // (the flame is broad where it is near)
   vec3 hot = uFire * ${f(M.glint[0])} * smoothstep(0.02, 0.35, lit.r) * glintOf(own, toFlame / sqrt(far2), look, spread) * near2 / (far2 + near2 * 0.6);
-  vec3 moonGlint = uLightColor * ${f(M.glint[1])} * glintOf(n, uLightDir, eye, rough) * moon * smoothstep(0.1, 0.6, open);
+  vec3 moonGlint = uLightColor * ${f(M.glint[1])} * glintOf(n, uLightDir, eye, rough) * moon * moonDisc() * smoothstep(0.1, 0.6, open);
 
   float shows = mix(1.0, ${f(M.takes)}, metal);
   vec3 coldCol = tex * cold * shows + f0 * (round * smoothstep(0.0, 0.02, bright) + moonGlint);

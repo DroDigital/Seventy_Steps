@@ -144,7 +144,7 @@ void main() {
   vec3 haze = mix(uFogColor * 1.5 + uAmbient * 0.6, uFogColor * 0.25 + uAmbient * 0.5, pow(clamp(reflect(-v, n).y, 0.0, 1.0), 0.45));
   vec3 body = mix(stuff * (uAmbient * 1.4 + uLightColor * (0.12 * uMoonRound + 0.88 * moonward) * (uPool.w > 0.0 ? open : 0.2) + 0.02), haze, fres);
   vec3 lamps = lampLight(vWorld, face, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - vWorld)) * lantern;
-  float moon = open > 0.0 ? glitter(v, n, normalize(uLightDir), spread + 0.0003) * open * ${f(SPAT.gleam)} : 0.0;
+  float moon = open > 0.0 ? glitter(v, n, normalize(uLightDir), spread + 0.0003) * open * moonDisc() * ${f(SPAT.gleam)} : 0.0;
   vec3 cold = heldGlitter(mix(uLightColor, vec3(dot(uLightColor, vec3(0.2126, 0.7152, 0.0722))), 0.85) * moon, ${f(SPAT.most * 0.7)});
   vec3 warm = heldGlitter(lampGlints(vWorld, v, n, face, lantern, spread, 0.003) * ${f(SPAT.gleam)}, ${f(SPAT.most)});
 

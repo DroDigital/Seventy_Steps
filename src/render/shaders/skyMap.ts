@@ -4,7 +4,7 @@
  * (shaders/grounding.ts) and the mist's (shaders/fogShaft.ts) read it alike, so an alley is dark and so is the mist in it. Pure GLSL.
  */
 
-import { CLOUD_SHADE, SKY_REACH } from '../../data/moonlight';
+import { SKY_REACH } from '../../data/moonlight';
 
 const f = (n: number): string => n.toFixed(5);
 const [low, high] = SKY_REACH.high;
@@ -12,7 +12,7 @@ const [low, high] = SKY_REACH.high;
 export const SKY_MAP_GLSL = /* glsl */ `
 #ifndef SKY_MAP
 #define SKY_MAP
-uniform highp sampler2D uSkyMap; // its left half: how much of the sky is seen at the ground, and at ${low.toFixed(0)} m over it, how tall what stands there is, and the ground's height; its right: the share of the moon the clouds let through
+uniform highp sampler2D uSkyMap; // its left half: how much of the sky is seen at the ground, and at ${low.toFixed(0)} m over it, how tall what stands there is, and the ground's height; its right: the share of the moon that comes straight through the clouds, and how much more or less of her light, of the sky's and of the mist's there is there than where one stands
 uniform vec4 uSkyAt; // where the left half begins (x, z), 1 / its span, and how far any of it is laid (0: there is no map)
 uniform vec4 uCloudAt; // the same of the right one
 uniform vec4 uCloudWay; // how far the clouds' shadow slides along x and along z with every metre up, and the heights the two halves are told from
@@ -31,24 +31,22 @@ float skySeen(vec3 p) {
   return mix(open, 1.0, max(smoothstep(0.4, 0.49, e), 1.0 - uSkyAt.w));
 }
 
-// The share of the moon's light that the clouds let through to a point (1: a clear sky).
-float moonThrough(vec3 p) {
-  if (uCloudAt.w <= 0.0) return 1.0;
+// What the clouds leave a point of the moon: the share of her light that comes straight from her (1: a bare moon), and how much of all her light, of the sky's
+// and of the mist's there is there for each of where one stands (render/moonOut.ts has taken from the lights what the cloud over oneself does).
+vec4 cloudsLeave(vec3 p) {
+  if (uCloudAt.w <= 0.0) return vec4(1.0);
   vec2 at = (p.xz - uCloudWay.xy * (p.y - uCloudWay.z) - uCloudAt.xy) * uCloudAt.z;
   float e = max(abs(at.x - 0.5), abs(at.y - 0.5));
-  if (e >= 0.495) return 1.0;
-  float through = textureLod(uSkyMap, vec2(0.5 + at.x * 0.5, at.y), 0.0).r;
-  return mix(through, 1.0, max(smoothstep(0.4, 0.49, e), 1.0 - uCloudAt.w));
+  if (e >= 0.495) return vec4(1.0);
+  vec4 through = textureLod(uSkyMap, vec2(0.5 + at.x * 0.5, at.y), 0.0);
+  return mix(through, vec4(1.0), max(smoothstep(0.4, 0.49, e), 1.0 - uCloudAt.w));
 }
 #endif
 `;
 
-/** What the light from all round keeps where so much of the sky is seen, and the mist's own; and the moon's light, and what it lends the sky and the mist, where the clouds let so much of it through. */
+/** What the light from all round keeps where so much of the sky is seen, and the mist's own. */
 export const SKY_KEEPS_GLSL = /* glsl */ `
 float skyKeeps(float seen, float least) {
   return mix(least, 1.0, pow(clamp(seen, 0.0, 1.0), ${f(SKY_REACH.power)}));
-}
-vec2 cloudKeeps(float through) {
-  return mix(vec2(${f(CLOUD_SHADE.least[0])}, ${f(CLOUD_SHADE.least[1])}), vec2(1.0), through);
 }
 `;
