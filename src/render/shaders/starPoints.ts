@@ -23,6 +23,9 @@ uniform float uCrawl;
 uniform float uTrail;
 uniform float uOpen;
 uniform float uOrbs;
+uniform float uOmen; // the figure the stars fall into (shaders/skyOmen.ts): round it they go out, so that it is read
+uniform vec3 uOmenAt;
+uniform float uOmenSize;
 uniform float uTall; // rows of the picture
 varying vec3 vTint;
 varying vec2 vSize; // its point's pixels across, and how bright its cross is
@@ -82,6 +85,7 @@ void main() {
     vec2 p = faceAt(at);
     if (length(p) < 1.0) dimmed *= 1.0 - 0.9 * min(1.0, 1.6 * faceHides(p, faceSoft(p)) * uFaceIn);
   }
+  if (uOmen > 0.001) dimmed *= 1.0 - 0.85 * uOmen * (1.0 - smoothstep(0.85, 1.45, acos(clamp(dot(at, normalize(uOmenAt)), -1.0, 1.0)) / uOmenSize));
   if (dimmed <= 0.01) return;
   vec3 tone = skyTone(d);
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, d.y), 0.0, 1.0);
