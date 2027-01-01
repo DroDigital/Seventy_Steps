@@ -4,7 +4,7 @@
  * Development only: nothing of the game reads it. Driven by tools/sky_studio.mjs.
  */
 import * as THREE from 'three';
-import { CLOCK, RENDER } from '../../src/data/tuning';
+import { CLOCK, RENDER, SANITY } from '../../src/data/tuning';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { landFaceOf } from '../../src/render/groundFaces';
@@ -23,6 +23,9 @@ import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
 import { surface } from '../../src/world/terrain';
 import { createWonders } from '../../src/render/wonders';
+import { propJob } from '../../src/render/propMeshes';
+import { chunkContent } from '../../src/world/chunks';
+import { chunksWithin } from '../../src/render/wonders/beds';
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
@@ -59,6 +62,8 @@ export interface SkyShot {
   bare: boolean;
   /** One of the realm's wonders is in the picture (`shootWonder`). */
   wonder?: boolean;
+  /** ...and what stands about it on the land: the trees, the stones, the houses. */
+  props?: boolean;
   /** Uniforms of the sky set by hand. */
   set?: Record<string, number>;
 }
@@ -93,6 +98,26 @@ function stand(s: SkyShot): THREE.Vector3 {
   return new THREE.Vector3(p.x, y, p.z);
 }
 
+const things = new THREE.Group();
+scene.add(things);
+let thingsAt = '';
+/** Stands the land's own things about (x, z), as the game does. */
+function standThings(s: SkyShot, x: number, z: number): void {
+  const key = s.props ? `${s.region},${Math.round(x / 8)},${Math.round(z / 8)}` : '';
+  if (key === thingsAt) return;
+  thingsAt = key;
+  for (const m of things.children as THREE.Mesh[]) m.geometry.dispose();
+  things.clear();
+  if (!key) return;
+  for (const [cx, cz] of chunksWithin(x, z, 46)) {
+    const near = chunkContent(cx, cz).props.filter((p) => Math.hypot(p.x - x, p.z - z) < 64);
+    const job = propJob(near, getRegion(s.region)!, (meshes) => {
+      for (const m of meshes) if (!(m.material as THREE.Material).name.includes('cast')) things.add(m);
+    });
+    while (!job.next().done);
+  }
+}
+
 function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
   clock += dt;
   camera.updateMatrixWorld();
@@ -101,6 +126,7 @@ function frame(s: SkyShot, foot: THREE.Vector3, dt: number): void {
   sky.update(camera, time, s.region, false);
   const spin = 0;
   sky.strange(s.mind, spin);
+  g.mind.sanity = s.mind > 0 ? SANITY.bands[1] * (1 - s.mind) : SANITY.max; // (what the wonders go by)
   skyline.update(camera, time, s.region, false);
   if (s.wonder) wonders.update(camera, time, false);
   mist.snap();
@@ -132,6 +158,11 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
   camera.lookAt(camera.position.x + Math.sin(s.yaw * D) * Math.cos(s.pitch * D), camera.position.y + Math.sin(s.pitch * D), camera.position.z + Math.cos(s.yaw * D) * Math.cos(s.pitch * D));
   Object.assign(g.overworld!.weather, { kind: s.weather, want: s.weather, amount: s.weather === 'clear' ? 0 : 1 });
   // the game's clock is held at the hour asked, and the pictures follow one another in its own seconds
+  if (s.wonder) {
+    standThings(s, foot.x, foot.z);
+    g.mind.sanity = s.mind > 0 ? SANITY.bands[1] * (1 - s.mind) : SANITY.max;
+    for (let k = 0; k < 300; k++) wonders.update(camera, (clock += 1 / 30), false);
+  }
   clock += 5;
   const at = clock;
   NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - at) % CLOCK.night) + CLOCK.night) % CLOCK.night;
@@ -155,6 +186,7 @@ function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms
   let foot = stand(s);
   camera.position.set(foot.x, foot.y + 2, foot.z);
   camera.updateMatrixWorld();
+  g.mind.sanity = s.mind > 0 ? SANITY.bands[1] * (1 - s.mind) : SANITY.max;
   const run = (seconds: number): void => {
     for (let k = 0; k < seconds * 30; k++) wonders.update(camera, (clock += 1 / 30), false);
   };
@@ -183,6 +215,7 @@ function shootWonder(s: SkyShot, w: WonderShot): { png: string; mean: number; ms
     ground.position.set(it.x, g.world!.ground(it.x, it.z), it.z);
     scene.add(ground);
   }
+  standThings(s, me.x, me.z);
   run(w.run);
   const out: { png: string; mean: number; ms: number }[] = [];
   for (let f = 0; f < w.frames; f++) {
