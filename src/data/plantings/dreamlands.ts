@@ -57,7 +57,7 @@ export const DREAMLANDS: Planting = {
     },
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.5, 6.5] },
-      floor: [stars(0.42), silverfall(0.38, 0.14, 0.3), hearts(0.2, 0.26)],
+      floor: [stars(0.34), silverfall(0.46, 0.24, 0.38), hearts(0.2, 0.26)],
       by: { of: 'road', from: 0.5, to: 6 },
       runs: [
         [open(0.24), { form: 'sleepers', share: 0.34, tall: [0.45, 0.7] }, { form: 'rose', share: 0.42, tall: [0.65, 1.1] }],

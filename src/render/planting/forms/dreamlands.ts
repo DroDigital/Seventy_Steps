@@ -237,11 +237,11 @@ function paint(b: Brush): void {
       const edge = d / 112;
       p.petal([128 + Math.sin(a) * d, 128 + Math.cos(a) * d], a + (r() - 0.5) * 1.6, between(r, 12, 21), 4.6, leaf(between(r, 0.62, 1.05) * (1.05 - 0.2 * edge), 0.2, 0.85));
     }
-    for (let k = 0; k < 15; k++) {
-      const [a, d] = [k * 2.399 + r() * 0.5, Math.sqrt((k + 0.5) / 15) * 98];
+    for (let k = 0; k < 11; k++) { // (few, unequal and by twos and threes: a carpet of them is one white sheet in the lantern)
+      const [a, d] = [k * 2.399 + r() * 1.1, Math.sqrt((k + 0.5) / 11) * 98];
       const c: Point = [128 + Math.sin(a) * d, 128 + Math.cos(a) * d];
-      const long = between(r, 12, 20);
-      const [turn, m] = [r() * 2, between(r, 0.85, 1.05)];
+      const long = between(r, 9, 20);
+      const [turn, m] = [r() * 2, between(r, 0.62, 0.92)];
       p.blossom(c, 6, long, long * 0.22, turn, petal(HEART, WHITE, PALE, m));
       p.disc(c, 2.2, () => HEART);
     }
@@ -252,10 +252,10 @@ function paint(b: Brush): void {
       const x = between(r, 12, 244);
       p.petal([x, -2], (r() - 0.5) * 1.5, between(r, 22, 74), 5.4, leaf(between(r, 0.7, 1.05), 0.1, 0.9));
     }
-    for (let k = 0; k < 9; k++) {
-      const c: Point = [24 + k * 26 + (r() - 0.5) * 14, between(r, 62, 106)];
+    for (let k = 0; k < 7; k++) {
+      const c: Point = [26 + k * 33 + (r() - 0.5) * 20, between(r, 56, 106)];
       p.stroke(bow([c[0] + (r() - 0.5) * 24, 0], c, 0.1), () => 1.2, leaf(0.9, 0.3, 0.8));
-      p.blossom(c, 6, 18, 4.2, r(), petal(HEART, WHITE, PALE, between(r, 0.88, 1.05)));
+      p.blossom(c, 6, 18, 4.2, r(), petal(HEART, WHITE, PALE, between(r, 0.7, 0.95)));
       p.disc(c, 2.4, () => HEART);
     }
   }
