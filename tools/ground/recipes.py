@@ -1,7 +1,7 @@
 """Each ground of the open land, and what it is made of (docs/GROUNDS.md says why). Means are display sRGB, beside the realm's tint (data/regions.ts)."""
 import numpy as np
 
-from scan import SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
+from scan import METRES, SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, fallen, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
 
 
 # ---- Miskatonic
@@ -42,8 +42,9 @@ def wither():
 
 def ash():
     """The heath itself: ash, sunk and crusted, that nothing has trodden."""
-    fine = tone(scan('ground_grey', 2), (0.40, 0.42, 0.435), sat=0.1, sd=0.055)
-    crust = tone(scan('dry_ground_01', 2), (0.36, 0.38, 0.395), sat=0.15, sd=0.085)
+    # (bluer than ash is: the lantern's own colour and the realm's yellow night would else make sand of it)
+    fine = tone(scan('ground_grey', 2), (0.365, 0.42, 0.50), sat=0.1, sd=0.055)
+    crust = tone(scan('dry_ground_01', 2), (0.325, 0.38, 0.455), sat=0.15, sd=0.085)
     return done(over(fine, crust, noise(21, 1.2, 0.6) < 0.45, 0.5), 0.41, sharp=0.7)
 
 
@@ -189,7 +190,7 @@ def pave():
     m = tone(scan('Moss001', 2), (0.18, 0.24, 0.185), sat=0.5, sd=0.08)
     g = laid(courses(81, 3, 3, 0.022), stone, m, 81, gap=0.06, bevel=0.035, vary=0.13, sunk=0.12)
     g = over(g, m, noise(82, 0.5, 0.9) < 0.14, 0.12, lift=0.12)
-    return done(g, 0.33, 0.6, sharp=0.7)
+    return done(g, 0.375, 0.55, sharp=0.7)
 
 
 def veld():
@@ -215,22 +216,22 @@ BLOSSOM = [(0.80, 0.72, 0.62), (0.78, 0.60, 0.60), (0.66, 0.70, 0.84), (0.86, 0.
 
 def meadow():
     """A lawn of small flowers, as thick as stars."""
-    g = tone(scan('Ground037', 2), (0.255, 0.32, 0.20), sat=0.6, sd=0.08)
-    m = tone(scan('Moss001', 2), (0.235, 0.31, 0.20), sat=0.55, sd=0.09)
-    g = depth(over(g, m, noise(91, 1.0, 0.7) < 0.5, 0.35), 0.55)
-    g = strew(g, BLOSSOM[:2] + BLOSSOM[3:], 520, 0.06, 91, long=1.15, lift=0.2, where=noise(92, 0.7, 0.8) < 0.42)
-    g = strew(g, BLOSSOM[2:3], 380, 0.055, 93, long=1.1, lift=0.2, where=noise(94, 0.6, 0.8) < 0.3)
-    return done(g, 0.315, 0.1)
+    g = tone(scan('Ground037', 2), (0.245, 0.315, 0.20), sat=0.5, sd=0.06)
+    m = tone(scan('Moss001', 2), (0.225, 0.30, 0.20), sat=0.5, sd=0.07)
+    g = depth(over(g, m, noise(91, 1.0, 0.7) < 0.5, 0.35), 0.45)
+    g = fallen(g, BLOSSOM[:2] + BLOSSOM[3:], (0.74, 0.55, 0.20), 520, 0.088, 91, noise(92, 0.7, 0.8) < 0.42, 'flower', 0.16, apart=0.085)
+    g = fallen(g, BLOSSOM[2:3], (0.80, 0.72, 0.42), 400, 0.078, 93, noise(94, 0.6, 0.8) < 0.3, 'flower', 0.16, apart=0.07)
+    return done(g, 0.305, 0.1, sharp=0.35)
 
 
 def petals():
-    """Where the trees have let their blossom fall."""
-    g = depth(tone(scan('Moss001', 2, seed=6), (0.22, 0.285, 0.18), sat=0.6, sd=0.085), 0.6)
-    pink = [(0.80, 0.62, 0.60), (0.86, 0.74, 0.68), (0.72, 0.52, 0.52), (0.84, 0.80, 0.74)]
-    thick, thin = noise(95, 1.1, 0.5) < 0.5, noise(95, 1.1, 0.5) < 0.85
-    for k in range(2):
-        g = strew(g, pink, 1300, 0.07, 96 + k, long=1.5, lift=0.10, where=thick)
-    return done(strew(g, pink, 420, 0.065, 99, long=1.5, lift=0.10, where=thin), 0.35, 0.3, sharp=0.5)
+    """Where the trees have let their blossom fall: thick where the air left it, each petal paler toward its lip."""
+    g = depth(tone(scan('Moss001', 2, seed=6), (0.21, 0.27, 0.18), sat=0.5, sd=0.065), 0.5)
+    pink, root = [(0.86, 0.70, 0.67), (0.90, 0.80, 0.74), (0.80, 0.60, 0.60), (0.90, 0.86, 0.80)], (0.66, 0.36, 0.38)
+    drift = noise(95, 1.1, 0.6)
+    g = fallen(g, [tuple(0.62 * c for c in p) for p in pink], tuple(0.62 * c for c in root), 2600, 0.082, 96, drift < 0.50)  # (those that lay there before, in the shade of the rest)
+    g = fallen(g, pink, root, 1500, 0.088, 97, drift < 0.56)
+    return done(fallen(g, pink, root, 520, 0.084, 99, drift < 0.88), 0.325, 0.25, sharp=0.35)
 
 
 def loam():
@@ -238,7 +239,7 @@ def loam():
     g = tone(scan('flower_scattered_dirt', 2), (0.37, 0.31, 0.235), sat=0.6, sd=0.08)
     p = tone(scan('grass_path_3', 2), (0.38, 0.34, 0.26), sat=0.5, sd=0.075)
     g = over(g, p, noise(97, 1.2, 0.5) < 0.45, 0.4)
-    return done(strew(g, BLOSSOM[:2], 160, 0.06, 98, long=1.5), 0.34, sharp=0.7)
+    return done(fallen(g, [(0.86, 0.70, 0.67), (0.90, 0.82, 0.76)], (0.66, 0.38, 0.38), 170, 0.082, 98), 0.34, sharp=0.5)
 
 
 # ---- R'lyeh: "a coast-line of mingled mud, ooze, and weedy Cyclopean masonry"
@@ -314,8 +315,8 @@ def caps():
 
 def jet():
     """The planet's black rock."""
-    r = scan('Rock058', 4, flat=0.6)
-    g = dye(r, [(0, (0.07, 0.065, 0.08)), (0.6, (0.17, 0.155, 0.175)), (0.93, (0.29, 0.26, 0.27)), (1, (0.46, 0.38, 0.34))], keep=0.5)
+    r = scan('rock_pitted_mossy', 4, flat=0.8)
+    g = dye(r, [(0, (0.05, 0.047, 0.058)), (0.5, (0.15, 0.14, 0.158)), (0.9, (0.25, 0.23, 0.245)), (1, (0.38, 0.33, 0.32))], keep=0.25)
     b = tone(scan('Rock035', 4), (0.14, 0.125, 0.14), sat=0.2, sd=0.065)
     return done(over(g, b, noise(115, 1.4, 0.4) < 0.5, 0.4), 0.215, 0.6, sharp=0.7)
 
@@ -362,10 +363,10 @@ def cells():
     rings = np.max([cut(r - k) for k in (0.18, 0.40, 0.62)], 0)
     nest = np.max([cut(six - k) for k in (0.30, 0.52, 0.74)], 0)
     cube = np.maximum(cut(six - 0.62), cut(spoke(3), 0.035) * (r < 0.62))
-    star = cut(spoke(5) - 0.0, 0.04) * (r < 0.66) * (r > 0.08)
-    branch = np.max([cut(spoke(5) - (r - k) * 0.55, 0.03) * (r > k) * (r < k + 0.22) for k in (0.25, 0.42)], 0)
+    twig = lambda at, way: cut((q - at) - way * 0.9 * p, 0.045) * (np.sign(way) * p > 0) * (np.abs(p) < 0.34)
+    branch = np.maximum(cut(p) * (np.abs(q) < 0.66), np.max([twig(k, w) for k, w in ((-0.28, 1), (-0.05, -1), (0.18, 1), (0.36, -1))], 0))  # a stem and its twigs
     coil = cut(np.mod(r - a_ / (2 * np.pi) * 0.2, 0.2) - 0.1, 0.035) * (r < 0.66) * (r > 0.06)
-    line = np.select([sign == 0, sign == 1, sign == 2, sign == 3, sign == 4], [rings, nest, cube, np.maximum(star, branch), coil], 0.0)
+    line = np.select([sign == 0, sign == 1, sign == 2, sign == 3, sign == 4], [rings, nest, cube, branch, coil], 0.0)
     return done(engrave(g, line * smooth(0.03, 0.08, edge), 0.45, 0.42), 0.40, 0.55, sharp=0.6)
 
 
@@ -377,28 +378,40 @@ def clinker():
 
 
 def slag():
-    """Before the throne: what has melted and set in ropes, and cracked, and melted, and set."""
-    v = scan('Ground094C', 2, quilt=False, flat=0.9)
-    w = noise(152, 1.0, 0.2) * 34
-    w2 = noise(153, 0.8, 0.2) * 34
-    jj, ii = np.mgrid[0:SIZE, 0:SIZE]
-    at = lambda a: a[(jj + w.astype(int)) % SIZE, (ii + w2.astype(int)) % SIZE]
-    v = Ground(at(v.c), at(v.h))
-    ropes = dye(v, [(0, (0.24, 0.245, 0.26)), (0.4, (0.33, 0.34, 0.355)), (0.85, (0.41, 0.42, 0.43)), (1, (0.52, 0.51, 0.49))], by='h', keep=0.3)
+    """Before the throne: what has melted and run and set in ropes, each skin of it dragged into folds by what still ran beneath, and cracked, and melted, and set."""
+    blocks = rubble(151, 8, 0.07)
+    ids = blocks[0]
+    rng = np.random.default_rng(152)
+    jj, ii = np.mgrid[0:SIZE, 0:SIZE] / SIZE * 2 * np.pi
+    n = ids.max() + 1
+    mean = lambda x: np.bincount(ids.ravel(), x.ravel(), n) / np.maximum(np.bincount(ids.ravel(), minlength=n), 1)
+    off = lambda x: (np.angle(np.exp(1j * (x - np.arctan2(mean(np.sin(x)), mean(np.cos(x)))[ids]))) / (2 * np.pi)) * METRES  # metres from the middle of its own slab
+    x, y = off(ii), off(jj)
+    a = (rng.random(n) * 2 * np.pi)[ids]
+    wide = (0.10 + 0.07 * rng.random(n))[ids]
+    f, l = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
+    wander = (noise(153, 0.55, 0.3) - 0.5) * 0.24 + (noise(154, 0.17, 0.2) - 0.5) * 0.035
+    fold = (f + 0.55 * l * l / (0.35 + np.abs(l)) + wander) / wide  # (drawn out in bows, the middle of a stream running before its sides)
+    rope = np.abs(np.cos(np.pi * fold)) ** 0.55
+    strands = 0.5 + 0.5 * np.cos(2 * np.pi * (l * 9 + fold * 2.2 + 3 * noise(155, 0.3)))  # each rope twisted of finer ones
+    much = np.clip((noise(156, 0.9, 0.3) - 0.18) / 0.3, 0.12, 1)  # (here and there it set smooth)
+    h = 0.30 + much * (0.55 * rope + 0.10 * strands * rope) + 0.10 * noise(157, 0.5)
     grain = scan('Rock031', 2)
-    ropes = Ground(np.clip(ropes.c * (0.6 + 0.4 * luma(grain.c) / luma(grain.c).mean())[..., None], 0, 1), ropes.h * 0.8 + grain.h * 0.2)
-    cinder = tone(scan('Ground110', 2), (0.15, 0.15, 0.16), sat=0.1, sd=0.05)
-    return done(laid(rubble(151, 7, 0.045), ropes, cinder, 151, gap=0.035, bevel=0.10, uneven=0.35, vary=0.14), 0.47, 0.45, 0.15, 0.4)
+    h = np.clip(h * 0.86 + 0.14 * grain.h, 0, 1)
+    ropes = dye(Ground(np.repeat(h[..., None], 3, 2), h), [(0, (0.20, 0.205, 0.225)), (0.45, (0.30, 0.305, 0.32)), (0.85, (0.385, 0.39, 0.40)), (1, (0.47, 0.465, 0.455))], by='h', keep=0.0)
+    ropes = Ground(np.clip(ropes.c * (0.72 + 0.28 * luma(grain.c) / luma(grain.c).mean())[..., None], 0, 1), blur(ropes.h, 0.7))
+    cinder = tone(scan('Ground110', 2), (0.13, 0.13, 0.145), sat=0.1, sd=0.05)
+    return done(laid(blocks, ropes, cinder, 151, gap=0.03, bevel=0.12, uneven=0.4, vary=0.16), 0.42, 0.35, 0.10, 0.15)
 
 
 # ---- what more than one realm has: its roads and shores
 
 def ruts():
-    """A dirt road: packed, wet in its lows, stones trodden into it."""
-    m = tone(scan('forest_ground_04', 2), (0.235, 0.19, 0.14), sat=0.6, sd=0.07)
-    b = tone(scan('brown_mud_02', 4), (0.20, 0.165, 0.125), sat=0.6, sd=0.07)
+    """A dirt road's earth, pale and packed, stones trodden into it: "the ruts of the dusty, curving road". (The ruts themselves are the shader's: src/render/shaders/cartRoad.ts.)"""
+    m = tone(scan('forest_ground_04', 2), (0.375, 0.325, 0.255), sat=0.5, sd=0.075)
+    b = tone(scan('brown_mud_02', 4), (0.335, 0.285, 0.22), sat=0.5, sd=0.07)
     g = over(m, b, noise(161, 1.3, 0.5) < 0.5, 0.4)
-    return done(wet(g, 0.2, (0.085, 0.075, 0.065), 0.7), 0.215, 0.5)
+    return done(g, 0.33, 0.5)
 
 
 def cobbles():
@@ -418,7 +431,7 @@ def blocks():
     k = tone(scan('rock_boulder_cracked', 2), (0.30, 0.295, 0.285), sat=0.2, sd=0.08)
     stone = over(r, k, noise(176, 1.0, 0.5) < 0.5, 0.4)
     s = tone(scan('Ground110', 2), (0.20, 0.19, 0.18), sat=0.2, sd=0.06)
-    return done(laid(courses(177, 4, 3, 0.03, 0.5), stone, s, 177, gap=0.05, bevel=0.06, uneven=0.3, vary=0.16, sunk=0.14), 0.29, 0.65)
+    return done(laid(courses(177, 4, 3, 0.03, 0.5), stone, s, 177, gap=0.05, bevel=0.06, uneven=0.3, vary=0.16, sunk=0.14), 0.335, 0.6)
 
 
 def pebbles():
