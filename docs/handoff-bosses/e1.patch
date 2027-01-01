@@ -72,7 +72,7 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..7f3b2649 100644
+index f2bf0b13..7c5aee11 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -104,6 +104,7 @@ export const LEANS = {
@@ -109,6 +109,15 @@ index f2bf0b13..7f3b2649 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
+@@ -362,7 +380,7 @@ export const SERPENT = {
+   bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
+   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
+   bears: 0.07, // and how high they are held
+-  eases: 14, // how quickly that span is drawn straight as he goes off another way, a second
++  eases: 24, // how quickly that span is drawn straight as he goes off another way, a second
+   sinks: 0.008, // and how far below where it lies he may be drawn
+   drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
+   lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
 index 66ab9877..88b21b95 100644
 --- a/src/data/motion/motionTypes.ts
@@ -831,7 +840,7 @@ index 00000000..46853769
 +  q[r + 3] = w;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..a0602739 100644
+index e5e0b46b..04a6e8bb 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -872,7 +881,7 @@ index e5e0b46b..a0602739 100644
 -  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
 +  const drawn = !swings && !l.first[i]; // (after the one before it)
 +  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
-+  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
++  if (!swings && dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
 +  if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS)); // (each of them swept round at its own pace, the one would be folded back flat upon the other)
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;

@@ -5,7 +5,7 @@
 
 import type { Motion, MotionStroke } from '../motionTypes';
 
-const [SPINE, LOW, HIGH] = [/^spine[1-6]$/, /^spine[1-3]$/, /^spine[4-6]$/];
+const [SEAT, SPINE, LOW, HIGH] = [/^seat$/, /^spine[1-6]$/, /^spine[1-3]$/, /^spine[4-6]$/];
 const [NECK, HOOD, MITRE, CAPES] = [/^spine[56]$/, /^head$/, /^mitre[12]$/, /^cape[FLBR]$/];
 const [HALO, KNOT, ROD] = [/^nimbus$/, /^knot$/, /^sceptre$/];
 const [FOLD, SLEEVE] = [/^fold1$/, /^fold[23]$/]; // (it is on its right: z less than nought raises it, and more lets it down)
@@ -50,8 +50,8 @@ const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about s
       { bones: FOLD, turn: [0, 0, -9], side: 'own', from: 0.06, to: 0.8, hold: 0.3 },
     ] },
     { at: /^hood$/, over: 1.25, does: [ // there is no head in it: it shuts over the blade like a sack, and the mitre comes down ahead; then it is filled again
-      { bones: NECK, turn: [-14, 0, 0], along: true, to: 0.8, hold: 0.66 },
-      { bones: HOOD, turn: [64, 0, 0], along: true, to: 0.82, hold: 0.64 },
+      { bones: NECK, turn: [-14, 0, 0], along: true, to: 0.84, hold: 0.66 },
+      { bones: HOOD, turn: [60, 0, 0], along: true, to: 0.8, hold: 0.66 },
       { bones: HOOD, turn: [0, 0, 0], size: [-0.14, -0.16, -0.14], to: 0.6, hold: 0.66 },
       { bones: CAPES, turn: [0, 12, 0], beats: 1.5, from: 0.05 },
     ] },
@@ -63,7 +63,8 @@ const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about s
       { bones: HIGH, turn: [3, 0, 0], along: true, to: 0.5, hold: 0.4 },
     ] },
     { at: /^fold$/, over: 1.3, does: [ // what it holds is long, and of stone: the fold is beaten down under it, all of the Shape goes over to that side, and it is heaved up again
-      { bones: FOLD, turn: [0, 0, 24], side: 'own', hold: 0.62, to: 0.85 },
+      { bones: FOLD, turn: [0, 0, 20], side: 'own', hold: 0.62, to: 0.85 },
+      { bones: ROD, turn: [0, 0, -9], side: 'own', from: 0.05, hold: 0.5, to: 0.9 }, // (the knot holds on to it, and it does not lie down)
       { bones: SLEEVE, turn: [0, 0, 7], side: 'own', hold: 0.45, from: 0.04, to: 0.9 },
       { bones: SPINE, turn: [0, 0, 3.6], side: 'own', from: 0.06, hold: 0.5, late: 0.02, to: 0.88 },
       { bones: HOOD, turn: [0, 0, -14], side: 'own', from: 0.12, hold: 0.45 },
@@ -75,8 +76,8 @@ const HURT: NonNullable<Motion['hurt']> = { // the cloth caves and stirs about s
       { bones: SPINE, turn: [0, -4, 0], side: 'own', from: 0.08, hold: 0.4, late: 0.02, to: 0.88 },
     ] },
     { at: /^hem$/, over: 1.2, does: [ // it is flung off the stone, and a wave of it goes all the way round and comes to rest
-      { bones: HEM, turn: [-20, 0, 0], along: true, beats: 1.5, hold: 0.3, to: 0.8 },
-      ...LIFTS(22, { to: 0.45, hold: 0.2 }, 0.03),
+      { bones: HEM, turn: [18, 0, 0], along: true, beats: 1.5, hold: 0.3, to: 0.8 },
+      ...LIFTS(22, { to: 0.42, hold: 0.4 }, 0.03),
       { bones: SPINE, turn: [1.6, 0, 0], along: true, from: 0.1, hold: 0.3, late: 0.03, to: 0.85 },
     ] },
     { at: /^nimbus$/, over: 1.5, does: [ // steel goes through a light: it is out; the Shape is bowed under where it was, and it comes again
@@ -192,15 +193,17 @@ export const MOTION: Motion = {
   later: [{ from: 1, still: { share: 0, why: 'the swaying slows and stops: they have gone further in' }, hurt: SLEPT, casts: { much: 1, step: 0, blows: { // what it dreams strikes now: the sceptre does it, and the sleeper goes with that as a sleeper is moved
     'ancients_regard@1': [{ at: 0.7, lean: -3, nod: 3 }, { at: 1, nod: -2 }, { at: 2, lean: 5, nod: -14, cock: 7 }, { at: 2.5, lean: 2, nod: 5 }], // (it is turned to you, and never lifted)
     'ancients_chant@1': [{ at: 0.5, tilt: 5 }, { at: 1, tilt: -5, nod: -3 }, { at: 2, lean: 3, tilt: 4, nod: 7 }, { at: 2.5, tilt: -3 }],
-    'ancients_pillar@1': [{ at: 0.5, lean: -4, tilt: -4 }, { at: 1, lean: 9, tilt: 7, nod: 4 }, { at: 2, lean: -6, tilt: 2, nod: -10 }, { at: 2.4, lean: 5, tilt: 3, nod: 5 }, { at: 2.7, lean: -2, nod: -3 }],
-    'ancients_pedestals@1': [{ at: 0.8, lean: -6, nod: -5, tilt: -3 }, { at: 1, lean: 2, up: -0.008, nod: 2 }, { at: 2, lean: 7, up: -0.012, nod: 8 }, { at: 2.4, lean: 2, nod: 0 }],
+    ancients_pillar: [{ at: 0.5, lean: -4, tilt: -4 }, { at: 1, lean: 9, tilt: 7, nod: 4 }, { at: 2, lean: -6, tilt: 2, nod: -10 }, { at: 2.4, lean: 5, tilt: 3, nod: 5 }, { at: 2.7, lean: -2, nod: -3 }],
+    ancients_pedestals: [{ at: 0.8, lean: -6, nod: -5, tilt: -3 }, { at: 1, lean: 2, up: -0.008, nod: 2 }, { at: 2, lean: 7, up: -0.012, nod: 8 }, { at: 2.4, lean: 2, nod: 0 }],
   } } }],
   habits: [
     { every: [5, 9], over: 3.2, until: 1, does: [ // "as They sat more erect, Their outlines became more like those of men": it is drawn up out of its cloth, and has shoulders
       { bones: SPINE, turn: [-3, 0, 0], hold: 0.5, late: 0.02, to: 0.9 },
       { bones: HOOD, turn: [13, 0, 0], hold: 0.5, from: 0.06 },
-      { bones: /^spine4$/, turn: [0, 0, 0], size: [0.3, 0.12, 0.1], hold: 0.5, from: 0.04 },
-      { bones: ROD, turn: [13, 0, 0], side: 'own', hold: 0.5, late: 0.02, to: 0.9 }, // (the sceptre stays upright: borne back, it would be about to fall),
+      { bones: SEAT, turn: [0, 0, 0], move: [0, 0.035, 0], hold: 0.5, to: 0.9 },
+      { bones: /^spine4$/, turn: [0, 0, 0], size: [0.24, 0.1, 0.08], hold: 0.5, from: 0.04 },
+      { bones: /^spine[35]$/, turn: [0, 0, 0], size: [0.12, 0, 0.04], hold: 0.5, from: 0.04 },
+      { bones: ROD, turn: [13, 0, 0], side: 'own', hold: 0.5, late: 0.02, to: 0.9 }, // (the sceptre stays upright: borne back, it would be about to fall)
     ] },
     { every: [5, 9], over: 2.8, until: 1, does: [ // the sceptre is inclined to you, and it with it
       { bones: ROD, turn: [17, 0, -5], side: 'own', hold: 0.4, from: 0.05 },
@@ -208,8 +211,9 @@ export const MOTION: Motion = {
       ...NODS(20, { from: 0.12, hold: 0.3 }),
     ] },
     { every: [4, 8], over: 3, until: 1, does: [ // what it sits with is moved under the cloth, where no knee would be
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.6, 0.6, 0.7], to: 0.6, hold: 0.35 },
-      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [0.6, 0.6, 0.7], side: 'far', from: 0.4, hold: 0.35 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], to: 0.6, hold: 0.35 },
+      { bones: /^knee[LR]$/, turn: [0, 0, 0], size: [1, 0.9, 1], side: 'far', from: 0.4, hold: 0.35 },
+      { bones: SEAT, turn: [0, 0, 0], move: [0.028, 0, 0], beats: 1 },
       { bones: LOW, turn: [0, 0, -4], beats: 1, late: 0.03 },
       { bones: HIGH, turn: [0, 0, 5], beats: 1, late: 0.03, from: 0.05 },
     ] },
