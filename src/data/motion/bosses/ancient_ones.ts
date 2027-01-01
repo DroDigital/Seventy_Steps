@@ -204,7 +204,7 @@ export const MOTION: Motion = {
   },
   hurt: HURT,
   later: [{ from: 1, still: { share: 0, why: 'the swaying slows and stops: they have gone further in' }, hurt: SLEPT, casts: { much: 1, step: 0, blows: { // what it dreams strikes now: the sceptre does it, and the sleeper goes with that as a sleeper is moved
-    'ancients_regard@1': [{ at: 0.7, lean: -3, nod: 3 }, { at: 1, nod: -2 }, { at: 2, lean: 5, nod: -14, cock: 7 }, { at: 2.5, lean: 2, nod: 5 }], // (it is turned to you, and never lifted)
+    'ancients_regard@1': [{ at: 0.7, lean: -3, nod: 3 }, { at: 1, lean: 2, cock: 4 }, { at: 2, lean: 9, nod: -14, cock: 15 }, { at: 2.5, lean: 2, nod: 5, cock: 3 }], // (it is turned to you, and never lifted)
     'ancients_chant@1': [{ at: 0.5, tilt: 5 }, { at: 1, tilt: -5, nod: -3 }, { at: 2, lean: 3, tilt: 4, nod: 7 }, { at: 2.5, tilt: -3 }],
     ancients_pillar: [{ at: 0.5, lean: -4, tilt: -4 }, { at: 1, lean: 9, tilt: 7, nod: 4 }, { at: 2, lean: -6, tilt: 2, nod: -10 }, { at: 2.4, lean: 5, tilt: 3, nod: 5 }, { at: 2.7, lean: -2, nod: -3 }],
     ancients_pedestals: [{ at: 0.8, lean: -6, nod: -5, tilt: -3 }, { at: 1, lean: 2, up: -0.008, nod: 2 }, { at: 2, lean: 7, up: -0.012, nod: 8 }, { at: 2.4, lean: 2, nod: 0 }],

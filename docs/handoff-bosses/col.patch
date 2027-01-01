@@ -753,10 +753,10 @@ index 00000000..a962fb5f
 +export default loops;
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 00000000..cac662d0
+index 00000000..322d698f
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,81 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -768,6 +768,7 @@ index 00000000..cac662d0
 +  ramp: 0.012, // metres a frame it gains each frame it goes on
 +  bears: 0.08, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
 +  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
++  ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
 +  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
 +  herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
 +  aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
@@ -999,10 +1000,10 @@ index 9fda6932..4d46d361 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 00000000..cf63ec03
+index 00000000..e7473349
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,556 @@
+@@ -0,0 +1,580 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1304,6 +1305,9 @@ index 00000000..cf63ec03
 +    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
 +    const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
 +    const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
++    const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
++    const step = Math.hypot(stepX, stepZ);
++    const flies = !!bdef?.motion && step > 1e-4 && step < 3 && inWindow(bdef.motion.window, ba!.frame);
 +    let passed = h.passed.get(id);
 +    if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
 +    const now = passed;
@@ -1314,7 +1318,7 @@ index 00000000..cf63ec03
 +        within ||= stood(i);
 +        return true;
 +      }
-+      if (dodging && kind & THIN) {
++      if (dodging && (kind & THIN || flies)) { // (a body that throws itself at him goes by over him, all of it)
 +        now[i] = 1;
 +        return true;
 +      }
@@ -1323,13 +1327,16 @@ index 00000000..cf63ec03
 +      now[i] = 0;
 +      return false;
 +    };
-+    const [stepX, stepZ] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
-+    const step = Math.hypot(stepX, stepZ);
 +    const begun = count;
 +    gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
 +    if (first && begun < count) {
-+      if (ba?.move) ram = SOLID.ram;
-+      else if (!hasStance(g, id)) {
++      if (ba?.move) {
++        ram = SOLID.ram;
++        if (flies && halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba.hits.has(who) ? SOLID.ram : 0)) {
++          count = begun;
++          gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
++        }
++      } else if (!hasStance(g, id)) {
 +        if (stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0)) { // it stands otherwise than it did: its parts are gathered again
 +          count = begun;
 +          gather(id, solidParts(g, id)!, tr.pos, from, radius, height, margin, lets);
@@ -1382,6 +1389,24 @@ index 00000000..cf63ec03
 +  if (Math.hypot(tr.pos.x - px, tr.pos.z - pz) > 1e-4 && worst(tr.pos.x, y, tr.pos.z, radius, height) > SOLID.meets) giveRoom(g, tr, y, radius, height);
 +  h.deep = worst(tr.pos.x, y, tr.pos.z, radius, height);
 +  press(g, h, who, tr, from, radius, height);
++}
++
++/**
++ * A body that throws itself at him in a blow comes no further than his skin till the blow has met him: a lunge went by him at point-blank range, and struck the air
++ * behind him. A great one bears him before it, as fast as `bears` says. Answers whether it was held back.
++ */
++function halted(t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, bears: number): boolean {
++  if (body.placed || body.fixed) return false;
++  let [deep, nx, nz] = [SOLID.skin, 0, 0];
++  for (let k = first; k < count; k++) {
++    const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
++    if (d > deep) [deep, nx, nz] = [d, outX, outZ];
++  }
++  const back = Math.min(deep, (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz - bears);
++  if (back <= 1e-4) return false;
++  t.pos.x -= nx * back;
++  t.pos.z -= nz * back;
++  return true;
 +}
 +
 +/**
@@ -2238,10 +2263,10 @@ index 00000000..00923f41
 +}
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 00000000..b42a284f
+index 00000000..61a4d161
 --- /dev/null
 +++ b/tests/solidMeasure.ts
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,327 @@
 +/**
 + * How solid a great adversary is to the investigator (docs/BOSS_SOLID.md), measured: a walker who presses into it from sixteen sides while it goes
 + * through every one of its blows, one who stands still at its skin, one who walks away from it, and a bot that fights it. The measure is its own:
@@ -2321,7 +2346,7 @@ index 00000000..b42a284f
 +  jerk: number; // and the most that changed from one frame to the next
 +  stuck: number; // frames: the longest he pressed to be gone and got nowhere
 +  inside: number; // the share of the places among its parts from which he could not walk out within four seconds
-+  blows: Record<string, string>; // of each blow, how many of eight that stood at its skin about its front it struck
++  blows: Record<string, string>; // of each blow, how many it struck of eight that stood about its front, at its skin or as near as it makes that blow at
 +  bot: Within & { dealt: number; taken: number; most: number }; // a bot's fight of forty seconds: against the parts, and the most it was moved in one frame past its own step
 +}
 +
@@ -2465,7 +2490,9 @@ index 00000000..b42a284f
 +      hush(g, boss);
 +      home();
 +      Object.assign(c.actor.get(boss)!, { move: null, frame: 0 });
-+      put(g, boss, a, skinAt(g, boss, a) + 0.05);
++      const skin = skinAt(g, boss, a);
++      const from0 = c.brain.get(boss)!.def.attacks.find((x) => x.move === act)?.range[0] ?? 0;
++      put(g, boss, a, Math.max(skin + 0.05, from0 > 0 ? from0 + 0.3 + Math.max(0, skin - c.body.get(boss)!.radius - PLAYER.radius) : 0)); // (a blow it makes only at one further off, at the nearest it makes it)
 +      let hit = false;
 +      const off = g.events.on('Hit', (e) => void (e.target === g.player.id && e.attacker === boss && (hit = true)));
 +      let was = 0;

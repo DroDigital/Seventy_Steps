@@ -94,8 +94,9 @@ const wounds = (own: readonly MotionWince[] = []): MotionHurt => ({
     { at: /^globe_[12]$/, over: 0.85, does: [
       { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [-0.45, -0.5, 0], hold: 0.35 },
       { bones: /^(globe|echo)_[12]$/, turn: NONE, size: [0.28, 0.3, 0], from: 0.1, hold: 0.3, side: 'far' },
-      bows([0, -22, -8], { side: 'struck', to: 0.7, hold: 0.3 }),
-      bows([0, 9, 4], { side: 'struck', from: 0.55 }),
+      bows([0, 24, 0], { side: 'struck', along: true, to: 0.7, hold: 0.3 }),
+      bows([0, 0, -8], { side: 'struck', from: 0.05, to: 0.75, hold: 0.3 }),
+      bows([0, -10, 0], { side: 'struck', along: true, from: 0.55 }),
     ] },
     { at: /^globe_3$/, over: 0.9, does: [
       fills(3, -0.25, -0.6, { to: 0.35, hold: 0.3 }),
@@ -202,7 +203,7 @@ export const MOTION: Motion = {
       { from: 138, to: 180, does: [bows([0, -22, 0], { hold: 0.15 }), ...runs([0, 1, 2, 3, 4, 5, 6], 0.15, 0.2, 0.05)] },
     ],
     // "Past, present, future, all are one": one after the other is gone, and there again, and none of them waits for the last.
-    'phase@2': [{ from: 4, to: 132, does: [...runs([1, 5, 0, 4, 2, 6, 3], -0.85, 0, 0.09, { hold: 0.35 }), bows([0, 20, 0], { beats: 2 }), bows([8, 0, 0], { beats: 3 })] }],
+    'phase@2': [{ from: 4, to: 132, does: [...runs([1, 5, 0, 4, 2, 6, 3], -0.85, 0, 0.11, { hold: 0.3 }), bows([0, 20, 0], { beats: 2 }), bows([8, 0, 0], { beats: 3 })] }],
     // Each fills before it goes out, and the rest hang over where it was.
     death: [
       ...([[6, 12], [4, 21], [1, 30], [0, 38], [5, 45], [2, 52], [3, 60]] as const).map(([k, at]): MotionAdd => ({ from: at - 12, to: at + 6, does: [fills(k, 0.22, 0.3, { hold: 0.2 })] })),

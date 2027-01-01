@@ -7,3 +7,6 @@
 - v1 written (arms 0-3 as rig.arms; habits PRAY, CROWN read well in h_all.png). Finger drumming on the floor is not to be seen: thrown away. Rubbing hands rejected unfilmed: looks like the start of nyar_fist. Instead a hand turned over and looked at (RING, arm 0). try.mjs <k> films one habit at once.
 - Wounds v1 (w1.png): each part its own courtesy, reads strongly. Too slow (peak at frame 30): over x .78. Robe: open arms looked like the howl, made a shrug (elbows in, forearms up).
 - w2.png, w3.png: wounds of all arms very good. Mended: shrug higher; creeps = bends sideways to look under its hem; hands on the floor (4589) get their own (looked at, another hand wags). Next: adds over blows/unmask/stagger/death, walk/run groping hands, casts.
+- !! rig.arms for 0-3 makes the body vanish (NaN) in the casts (howl, maw, stars): finding out why, else back to limbs
+- a posture holds two arms only: four in rig.arms = NaN. Back to limbs. SIDES of legs mended stay.
+- Going aside the whole body hops up once a stride (frames 98, 154; was there in the first version too; not lean/carriage/stride/adds). Trying steps.turn/any/lift. nyar_howl after the cry: adds seem not to show: cause not found yet.

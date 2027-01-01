@@ -61,10 +61,18 @@ index 8bf85b72..236f3e04 100644
    `dart.ts` (out of the way of a blow), `loops.ts` (strokes over a loop); `data/motion/airTuning.ts`; `tests/bossAir.test.ts`. What it sets down and steps into, Zkauba's clock: `life/setDown.ts`; that, and one that is gone and there again somewhere else (`modelViews.ts`, on `Teleported`): `tests/bossElsewhere.test.ts`.
  - 2026-12-28, a struck body that is not made like a man (docs/BOSS_MOTION.md, "A wound", 7): `render/models/life/made.ts` (what is one thing, what is wood, what stands beside it), `life/hinge.ts` (casements and shutters), `life/ride.ts` (eyes, domes and horns that lie in the skin about them), `render/models/modelBend.ts` (how far the links of a chain may bend), `data/motion/motionShapes.ts` (a mouth that gapes, an eye that goes out); `tests/bossMade.test.ts`.
 diff --git a/src/data/motion/bosses/high_priest_eldritch.ts b/src/data/motion/bosses/high_priest_eldritch.ts
-index 64ab04f5..206e7ae4 100644
+index 64ab04f5..ddb3950d 100644
 --- a/src/data/motion/bosses/high_priest_eldritch.ts
 +++ b/src/data/motion/bosses/high_priest_eldritch.ts
-@@ -31,6 +31,8 @@ export const MOTION: Motion = {
+@@ -19,6 +19,7 @@ const STIRS = /^stir[123]$/;
+ export const MOTION: Motion = {
+   ...BEAST,
+   rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*'), things: /^(flute|lamp|flame)$/ },
++  skin: [{ of: /^head$/, not: /^neck$/ }], // (its crown hung in part on its neck: as that bowed deep, the skull was drawn out through the silk that goes with the head)
+   sole: { // the silk it lies in and its haunch in that: they stay where they lie as its paws reach out, and are heaved after them as those pull
+     of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.32, rim: 0.09, far: 1.4,
+     pulled: { by: /^foot[LR]$/ },
+@@ -31,6 +32,8 @@ export const MOTION: Motion = {
    gaze: { chest: 0.12, yaw: 48, up: 30, down: 26, hz: 1.2 },
    waves: [{ bones: /^spine[1-3]$/, deg: 1.4, every: 4.6, late: 0.2 }],
    swells: [{ bones: /^(haunch|belly|flank[LR]|hump|throat)$/, much: 0.045, every: 3.4, late: 0.14 }],
@@ -73,6 +81,42 @@ index 64ab04f5..206e7ae4 100644
    hurt: { // a hide with too much in it: the blow goes round it in a wave; the paw that was struck is held up off the floor, and the silk mask is knocked from its place and settles again
      guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
      dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },
+diff --git a/src/data/motion/bosses/keziah_mason.ts b/src/data/motion/bosses/keziah_mason.ts
+index df3f0347..4879cd87 100644
+--- a/src/data/motion/bosses/keziah_mason.ts
++++ b/src/data/motion/bosses/keziah_mason.ts
+@@ -218,6 +218,7 @@ export const MOTION: Motion = {
+       ] },
+     ],
+   },
++  wields: /^(knife|bowl)$/, // (she falls on her hands, and what she holds lies on the floor and is not driven into it)
+   hurt: { // old and light: a blow goes far with her. She screeches, and wards with both arms: what she carries she never lets go of
+     give: 1.15, back: 1.1, looks: 0.5, knock: { far: 0.045, hz: 2, damp: 0.9 },
+     own: [
+diff --git a/src/data/motion/bosses/simon_orne.ts b/src/data/motion/bosses/simon_orne.ts
+index 0dc049de..cad170aa 100644
+--- a/src/data/motion/bosses/simon_orne.ts
++++ b/src/data/motion/bosses/simon_orne.ts
+@@ -15,6 +15,7 @@ export const MOTION: Motion = {
+   breath: { every: 4.4, chest: 2.5, shoulders: 2.8, belly: 0.4, winded: 1 },
+   shift: { every: [3, 7], over: 1.1, far: 0.027, list: 3.4, turn: 4 },
+   gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 2.2 },
++  wields: /^sword$/, // (he falls on his hand, and it lies on the floor and is not driven into that)
+   hurt: { // a fencer hit: he gives ground, and that is all he gives. The sword stays between you; beaten aside, it comes back to its line
+     give: 0.9, back: 1.25, pain: 0.85, looks: 0.35, slow: 0.85, knock: { far: 0.045, hz: 1.7, damp: 1 },
+     own: [
+diff --git a/src/data/motion/bosses/terrible_old_man.ts b/src/data/motion/bosses/terrible_old_man.ts
+index 24f9e2ea..1e9bf16d 100644
+--- a/src/data/motion/bosses/terrible_old_man.ts
++++ b/src/data/motion/bosses/terrible_old_man.ts
+@@ -15,6 +15,7 @@ export const MOTION: Motion = {
+   breath: { every: 3.4, chest: 2.6, shoulders: 3.6, winded: 1.1 },
+   shift: { every: [3.2, 7], over: 1.5, far: 0.025, list: 3.8, turn: 3.2 },
+   gaze: { chest: 0.14, yaw: 54, up: 40, down: 28, hz: 0.9 },
++  wields: /^cane$/, // (as he falls: it lies on the floor, and is not driven into it)
+   hurt: { // it goes through him into the cane: he hangs on that, bent over it and shaking, until he has his breath
+     give: 1.05, looks: 0.5, slow: 1.15,
+     own: [
 diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
 index 62ec1820..2410d18e 100644
 --- a/src/data/motion/bosses/whisperer.ts
@@ -902,10 +946,10 @@ index 604ebff6..1ede868e 100644
        const slides = 1 - steep * (1 - SLIDES), along = own + steep * (Math.max(own, HARD) - own) - own * slides;
 diff --git a/tests/bossCloth.test.ts b/tests/bossCloth.test.ts
 new file mode 100644
-index 00000000..ba7bf44b
+index 00000000..e20d7ce6
 --- /dev/null
 +++ b/tests/bossCloth.test.ts
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,196 @@
 +/**
 + * What a great adversary wears, and what comes off it (docs/BOSS_MOTION.md; 2027-01-01), drawn as the game draws it: a leg that a wound
 + * lifts, as no clip ever lifted it, pushes the cloth before it and does not go through (until 2026-12-31 Zkauba's knee stood out of his
@@ -1037,6 +1081,13 @@ index 00000000..ba7bf44b
 +  }
 +}
 +
++/** The points of the skin of `id` that hang on `bone` alone, or all but. */
++function skinOf(id: string, bone: number): number[][] {
++  const { pos, bones, weights, verts } = loadedOf(id).lods[0]!;
++  const hangs = (v: number): boolean => [0, 1, 2, 3].some((k) => bones[v * 4 + k] === bone && weights[v * 4 + k]! > 200);
++  return Array.from({ length: verts }, (_, v) => v).filter(hangs).map((v) => [...pos.subarray(v * 3, v * 3 + 3)]);
++}
++
 +const FALLS = ADVERSARIES.filter((id) => motionOf(id)!.falls);
 +
 +describe('what comes off a great adversary', () => {
@@ -1045,8 +1096,7 @@ index 00000000..ba7bf44b
 +    const model = loadedOf(id);
 +    const things = model.bones.flatMap((b, i) => (motionOf(id)!.falls!.test(b.name) ? [i] : []));
 +    expect(things.length).toBeGreaterThan(0);
-+    const { pos, bones, weights, verts } = model.lods[0]!;
-+    const skins = things.map((b) => Array.from({ length: verts }, (_, v) => v).filter((v) => [0, 1, 2, 3].some((k) => bones[v * 4 + k] === b && weights[v * 4 + k]! > 200)).map((v) => [...pos.subarray(v * 3, v * 3 + 3)]));
++    const skins = things.map((b) => skinOf(id, b));
 +    const clip = createPose(model.bones.length);
 +    let fell = 0;
 +    for (const [name, k] of ends(id, body)) {
@@ -1059,6 +1109,29 @@ index 00000000..ba7bf44b
 +      });
 +    }
 +    expect(fell).toBeGreaterThan(20);
++  });
++
++  it.each(ADVERSARIES.filter((id) => motionOf(id)!.wields))('of %s and is stiff in its hand goes into no floor, wherever it is struck and as it dies', (id) => {
++    const body = drawnOf(id);
++    const l = living(id);
++    const still = l.play(30).at(-1)!;
++    const { model } = l;
++    const held = model.bones.flatMap((b, i) => (motionOf(id)!.wields!.test(b.name) ? [{ bone: i, skin: skinOf(id, i) }] : []));
++    let worst = { low: 0, where: '' };
++    const look = (where: string): void => held.forEach(({ bone, skin }) => skin.forEach((v) => {
++      const low = body.at(bone, v)[1] / model.height;
++      if (low < worst.low) worst = { low, where: `${model.bones[bone]!.name} ${where}` };
++    }));
++    for (const part of model.parts.filter((q) => q.capsules.length)) for (const from of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
++      body.player.wound?.({ ...blowOn(l, still, part.capsules[0]![0], from, true), part: part.name });
++      for (let k = 0; k < 90; k++) {
++        body.tick();
++        look(`${part.name} from ${from}@${k}`);
++      }
++    }
++    for (const [name, k] of ends(id, body)) look(`${name}@${k}`);
++    expect(held.length).toBeGreaterThan(0);
++    expect(worst.low, worst.where).toBeGreaterThan(-0.006);
 +  });
 +
 +  it.each(ROBED)('no cloth of %s goes under the floor as it changes or dies', (id) => {

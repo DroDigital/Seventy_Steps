@@ -63,13 +63,10 @@ const LEGS = (numbers: readonly number[]): LegRig[] => many('palm#', 'up_#', 'ha
 
 export const MOTION: Motion = {
   ...BEAST,
-  rig: {
-    hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: LEGS([4, 5, 8, 9]), limbs: /^(up|fore|hand)_[67]$/,
-    arms: [0, 1, 2, 3].map((k) => ({ bones: [null, `up_${k}`, `fore_${k}`, `hand_${k}`] as const, side: k % 2 ? -1 : 1, swing: 0.5 })),
-  },
-  steps: { turn: { hips: 0.25, chest: 0.08, feet: 0.45 }, stride: [0.72, 1.32], lift: 0.09 },
+  rig: { hips: 'hips', trunk: ['spine', 'chest'], head: 'hood', legs: LEGS([4, 5, 8, 9]), limbs: /^(up|fore|hand)_[012367]$/ },
+  steps: { turn: { hips: 0, chest: 0, feet: 0 }, stride: [0.72, 1.32], lift: 0.09, any: true }, // (with hands to go on it goes any way alike, the hollow on you: turned into its way as a beast is, it crossed them, and was hoisted up over them at each stride)
   trails: { bones: /^tail[A-Z]+2$/, cloth: true }, // (the hem of what it wears lies on the floor all round it)
-  carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 8, elbow: 4 },
+  carriage: { hips: 5, chest: 5, list: 3.5, sway: 0.016, bob: 0.013, arms: 0, elbow: 0 },
   breath: { every: 4.2, chest: 1.4, shoulders: 0, belly: 0.8, winded: 0.8 },
   gaze: { chest: 0.14, yaw: 46, up: 20, down: 44, hz: 0.85 },
   waves: [{ bones: /^(up|fore|hand)_[012367]$/, deg: 2.4, every: 3.8, late: 0.17, still: 0.1 }],
@@ -107,7 +104,7 @@ export const MOTION: Motion = {
     nyar_maw_burst: [{ from: 60, to: 93, does: [body(HOOD, [-5, 0, 15], { hold: 0.45 }), body(TRUNK, [-3, 7, 0], { hold: 0.4 }), ...SWAYS(1)] }],
     nyar_stars: [{ // it has its hand out for you to look at them
       from: 56, to: 95,
-      does: [...PRAY({ hold: 0.4 }), ...arm(0, [-6, 0, 16], [-44, 20, 0], NONE, { from: 0.06, hold: 0.4 }), body(HOOD, [-12, 9, 8], { from: 0.04, hold: 0.45 })],
+      does: [...arm(1, [-4, 10, -4], [-52, 14, 0], [14, 0, 0], { hold: 0.4 }), ...arm(0, [-4, -10, 4], [-62, -14, 0], [14, 0, 0], { from: 0.07, hold: 0.4 }), body(HOOD, [-12, 9, 8], { from: 0.04, hold: 0.45 })],
     }],
     nyar_fist: [{ // four hands that were one come apart, and are shaken out
       from: 80, to: 113,
