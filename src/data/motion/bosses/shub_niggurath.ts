@@ -103,7 +103,7 @@ export const MOTION: Motion = {
     { bones: /^lobe\d+$/, much: 0.07, every: 2.6, late: 0.3 },
   ],
   soft: [
-    { bones: /^rope\d_[1-7]$/, hz: 2.4, damp: 0.5, share: 0.28, most: 9 }, // (not their ends: those lie on the ground, and would be thrown about; but with none at all the ropes stand out from her as she turns, and are swept round)
+    { bones: /^rope\d_([1-9]|1[01])$/, hz: 2.4, damp: 0.32, share: 0.28, most: 9 }, // (not their ends: those lie on the ground, and would be thrown about; but with none at all the ropes stand out from her as she turns, and are swept round)
     { bones: /^horn[LR][1-4]$/, hz: 0.9, damp: 0.3, share: 0.3, most: 8 },
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
@@ -225,7 +225,8 @@ export const MOTION: Motion = {
       ] },
       { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-9, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^top$/, turn: [-5, 9, 0], along: true, hold: 0.4 }] }, // they are torn aside as smoke is, and curl up again
       { at: /^mouths$/, over: 0.95, does: [ // that side of her cries out at once; the others take it up after
-        { bones: /^mid$/, turn: [-7, 9, 0], along: true, hold: 0.4 },
+        { bones: /^mid$/, turn: [-3, 4, 0], along: true, hold: 0.4 },
+        { bones: /^top$/, turn: [-5, 7, 0], along: true, hold: 0.4 },
         ...bleats(1, 34, { to: 0.75, hold: 0.55 }), ...bleats(7, 30, { from: 0.16, to: 0.85 }), ...bleats(2, 30, { from: 0.28, to: 0.92 }), ...bleats(3, 30, { from: 0.36 }), ...bleats(6, 30, { from: 0.4 }), ...bleats(4, 30, { from: 0.48 }), ...bleats(5, 30, { from: 0.44 }),
       ] },
       { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
@@ -252,8 +253,7 @@ export const MOTION: Motion = {
       ] },
       { at: /^hoof_\d$/, over: 0.95, does: [ // the hoof rings: it goes up the leg of her and out at the top, and she comes down on it again hard
         { bones: /^(top|belly)$/, turn: [-5, 0, 0], move: [0, 0.03, -0.015], side: 'own', toward: true, hold: 0.3, to: 0.55 }, // (not the trunk of her: her ropes hang from it, and would be jerked up off the ground and thrown down)
-        { bones: /^mid$/, turn: [-4, 0, 0], side: 'own', toward: true, to: 0.6 },
-        { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.025, 0], side: 'own', from: 0.5, hold: 0.1 },
+        { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.02, 0], side: 'own', from: 0.05, to: 0.8, hold: 0.2 },
         ...boils(0.11, { from: 0.4 }),
         ...bleats(2, 28, { from: 0.1, to: 0.7 }, 4),
       ] },

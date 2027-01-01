@@ -211,6 +211,15 @@ export const MOTION: Motion = {
         { bones: FOREL, turn: [-26, 0, 0], side: 'own', from: 0.16, hold: 0.35 },
       ],
     }],
+    'munoz_touch@1': [{ // (the arm is loose by now, and would sink behind his head: he holds it out from him, where it is seen)
+      from: 3, to: 30,
+      does: [
+        { bones: HEAD, turn: [2, 4, 5], side: 'own', hold: 0.45 },
+        { bones: FORER, turn: [13, 0, 15], side: 'own', from: 0.25, hold: 0.55 },
+        { bones: ARML, turn: [-6, 0, 8], side: 'own', from: 0.1, hold: 0.4 },
+        { bones: FOREL, turn: [-16, 0, 0], side: 'own', from: 0.16, hold: 0.35 },
+      ],
+    }],
     munoz_chest: [
       { // the hand lies where it struck, and he lays his ear to it: he "sounded my chest"
         from: 38, to: 66,

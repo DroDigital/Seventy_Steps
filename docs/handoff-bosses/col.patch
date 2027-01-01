@@ -121,10 +121,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..669979bc9
+index 000000000..c3336e91b
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,86 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -136,6 +136,7 @@ index 000000000..669979bc9
 +  ramp: 0.018, // metres a frame it gains each frame it goes on
 +  deeper: 1, // and by how much more of both for each metre he stands within a part, up to one metre: what has come down about him, a colossus's foot, has him out again the sooner
 +  bears: 0.1, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
++  strides: 0.2, // ...a colossus's, whose foot comes down further off at one step than he walks in a second, up to this...
 +  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
 +  ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
 +  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
@@ -959,10 +960,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..7789296b8
+index 000000000..5df6d5ed2
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,657 @@
+@@ -0,0 +1,656 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1329,10 +1330,9 @@ index 000000000..7789296b8
 +      if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
 +      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
 +    } else if (begun < count && stage === 'holds') {
-+      if (flies) ram = SOLID.ram;
-+      else if (hasStance(g, id)) ram = Math.max(ram, Number(process.env.FOOT ?? SOLID.bears));
-+      if (flies) ;
-+      else if (!ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
++      const great = hasStance(g, id);
++      ram = Math.max(ram, flies ? SOLID.ram : great ? SOLID.strides : 0);
++      if (!flies && !ba?.move && great && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
 +      const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
 +      if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
 +    }
@@ -1879,10 +1879,10 @@ index 000000000..f65ef3e23
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..28367bd26
+index 000000000..78d181aa8
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,252 @@
+@@ -0,0 +1,259 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -1901,7 +1901,7 @@ index 000000000..28367bd26
 +import { hasStance } from '../src/systems/stance';
 +import { isSolid, partsPush } from '../src/systems/solid';
 +import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
-+import { actsOf, ahead, deepest, depthIn, FIGHTS, hush, put, set, skinAt, through } from './solidMeasure';
++import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
 +
 +const at = (key: string): ReturnType<typeof set> => {
 +  const f = FIGHTS.find((x) => x.key === key)!;
@@ -1911,35 +1911,37 @@ index 000000000..28367bd26
 +/** It is in no move of its own: what `hush` lets it end. */
 +const stand = (g: Game, boss: number): void => void Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
 +const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
-+const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.bears + 1e-6; // metres a frame: the most a part that comes into him moves him
++const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.strides + 1e-6; // metres a frame: the most a part that comes into him moves him
 +const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
-+const LONG = 30; // frames: what comes at him faster than he may be moved has been by, or has him out of it, in less
++const LONG = 24; // frames: what comes at him faster than he may be moved has gone by, or has him out of it, in less
 +const KEYS = FIGHTS.map((f) => f.key);
 +
 +describe('every part of every horror is solid to the investigator', () => {
 +  it.each(KEYS)('%s: no way into it from any side, standing or on the run', (key) => {
 +    const { g, boss } = at(key);
 +    const him = g.ecs.c.transform.get(boss)!;
-+    for (let side = 0; side < 8; side++) {
++    /** He comes at it from side `side` of eight: how deep he stands in it at the most, and how many frames on end more than a hand's breadth. */
++    const comes = (side: number): { deep: number; long: number } => {
 +      hush(g, boss);
 +      stand(g, boss);
 +      put(g, boss, (side / 8) * Math.PI * 2, skinAt(g, boss, (side / 8) * Math.PI * 2) + 0.6);
-+      let [spell, longest] = [0, 0]; // frames on end that a part that has come to him is well within him
++      let [deep, long, spell] = [0, 0, 0];
 +      for (let f = 0; f < 70; f++) {
 +        hush(g, boss);
-+        const was = { ...me(g).pos };
-+        const go = ahead(g, him.pos.x - was.x, him.pos.z - was.z);
++        const go = ahead(g, him.pos.x - me(g).pos.x, him.pos.z - me(g).pos.z);
 +        go.held.dodge = side % 2 === 0; // (held: he runs)
 +        stepGame(g, go);
 +        const p = solidParts(g, boss)!;
-+        const now = me(g).pos;
-+        const [before, after] = [deepest(p.caps, p.n, was).deep, deepest(p.caps, p.n, now).deep]; // where the parts stand now: what is between the two is his own doing
-+        expect(after, `side ${side}, frame ${f}: he has gone further into it`).toBeLessThan(Math.max(DEEP, before + 0.02));
-+        spell = after > 0.15 ? spell + 1 : 0;
-+        longest = Math.max(longest, spell);
++        const now = deepest(p.caps, p.n, me(g).pos).deep;
++        deep = Math.max(deep, now);
++        spell = now > 0.1 ? spell + 1 : 0;
++        long = Math.max(long, spell);
 +      }
-+      expect(longest, `side ${side}: frames on end in a part that has come to him`).toBeLessThan(LONG);
-+    }
++      return { deep, long };
++    };
++    for (let side = 0; side < 8; side++) expect(comes(side).long, `side ${side}: frames on end within a part that has come to him`).toBeLessThan(LONG); // (it breathes, sways and looks round at him)
++    freeze(g, boss);
++    for (let side = 0; side < 8; side++) expect(comes(side).deep, `side ${side}: he has walked into it`).toBeLessThan(DEEP);
 +  });
 +
 +  it.each(KEYS)('%s: moves him only where a part is, at his own height, and lets him walk out from among its parts', (key) => {
@@ -1958,22 +1960,25 @@ index 000000000..28367bd26
 +      if (deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.03); // (a part that breathes may have come to him in that step)
 +      expect(moved, `${k}`).toBeLessThanOrEqual(PUSHED);
 +    }
-+    for (let k = 0; k < 5; k++) { // straight out, and where something is in the way round it to one side
++    for (let k = 0; k < 5; k++) { // straight away from it, and where he gets nowhere round what is in the way, by one side and then by the other
 +      hush(g, boss);
++      stand(g, boss);
 +      put(g, boss, k * 2.399963, Math.min(wide, 14) * Math.sqrt((k + 0.5) / 5));
 +      const him = c.transform.get(boss)!;
-+      const away = Math.atan2(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z); // (as he stands now: it turns to him as he goes)
-+      const from = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z);
++      const off = (): number => Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z);
++      const from = off();
 +      const most = Math.ceil((((wide + 1 - from) * 3) / PLAYER.walkSpeed) * 60) + 300;
-+      let f = 0;
-+      let out = false;
-+      for (; f < most && !out; f++) {
++      let [f, round, side, last] = [0, 0, 1, from];
++      for (; f < most && off() <= wide + 0.5; f++) {
 +        hush(g, boss);
-+        const yaw = away + ([0, 1, 2, -1, -2][Math.floor(f / 70) % 5]) * 0.8;
-+        stepGame(g, ahead(g, Math.sin(yaw), Math.cos(yaw)));
-+        out = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z) > wide + 0.5;
++        if (f % 20 === 19) {
++          if (round <= 0 && off() - last < (PLAYER.walkSpeed / 60) * 5) [round, side] = [60, -side];
++          last = off();
++        }
++        const away = Math.atan2(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z) + (round-- > 0 ? side * 1.2 : 0);
++        stepGame(g, ahead(g, Math.sin(away), Math.cos(away)));
 +      }
-+      expect(out, `${k}: not out of it after ${most} frames, from ${from.toFixed(1)} of ${wide.toFixed(1)} metres`).toBe(true);
++      expect(f, `${k}: not out of it, ${off().toFixed(1)} of ${wide.toFixed(1)} metres, from ${from.toFixed(1)}`).toBeLessThan(most);
 +    }
 +  });
 +
@@ -2051,6 +2056,7 @@ index 000000000..28367bd26
 +        const { g, boss } = at(key);
 +        hush(g, boss);
 +        stepGame(g, emptyInput());
++        freeze(g, boss);
 +        const limb = limbOf(g, boss)!;
 +        expect(limb, `${key}: no thin limb`).not.toBeNull();
 +        const t = me(g);
@@ -2089,6 +2095,7 @@ index 000000000..28367bd26
 +      const { g, boss } = at(key);
 +      if (!hasStance(g, boss)) continue;
 +      hush(g, boss);
++      freeze(g, boss);
 +      put(g, boss, 0, 0);
 +      const was = { ...me(g).pos };
 +      for (let f = 0; f < 60; f++) {
@@ -2331,10 +2338,10 @@ index cd26a74cb..2ce8fc0e9 100644
  }
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 000000000..e9e2bc6b4
+index 000000000..143b281d8
 --- /dev/null
 +++ b/tests/solidMeasure.ts
-@@ -0,0 +1,336 @@
+@@ -0,0 +1,343 @@
 +/**
 + * How solid a great adversary is to the investigator (docs/BOSS_SOLID.md), measured: a walker who presses into it from sixteen sides while it goes
 + * through every one of its blows, one who stands still at its skin, one who walks away from it, and a bot that fights it. The measure is its own:
@@ -2352,8 +2359,8 @@ index 000000000..e9e2bc6b4
 +import { resolveCreature } from '../src/systems/creatures';
 +import { stepGame } from '../src/systems/game';
 +import { hurtShape, shapeOf } from '../src/systems/hurtParts';
-+import { solidParts } from '../src/systems/solidPose';
-+import { asDrawn } from './asDrawn';
++import { holdAsDrawn, solidParts } from '../src/systems/solidPose';
++import { asDrawn, picturesOf } from './asDrawn';
 +import { bossGame, engage } from './bossHelpers';
 +import { driveBot } from './botHelpers';
 +import { drawnBody, type Drawn } from './drawnBody';
@@ -2445,6 +2452,13 @@ index 000000000..e9e2bc6b4
 +  if (br) br.cooldown = 1e6;
 +  if (br && still) br.speed = 0;
 +  for (const m of [...c.minion.keys(), ...c.hazard.keys(), ...c.phantom.keys()]) if (m !== boss) g.ecs.despawn(m);
++}
++
++/** From now on its body is drawn no further: every part of it stays where it stands at this moment, so that whoever is then found in one has walked into it. */
++export function freeze(g: Game, boss: Entity): void {
++  const pose = picturesOf(g).step(boss)?.slice() ?? null;
++  holdAsDrawn(g, { step: (e) => (e === boss ? pose : null) });
++  g.ecs.c.body.get(boss)!.post = g.ecs.c.transform.get(boss)!.yaw; // (nor does it turn)
 +}
 +
 +/** Turns the lens so that forward goes along (x, z). */
