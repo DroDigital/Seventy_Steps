@@ -878,14 +878,15 @@ index 922f444be..db00025be 100644
  }
 diff --git a/src/render/models/hangsOn.ts b/src/render/models/hangsOn.ts
 new file mode 100644
-index 000000000..d80195826
+index 000000000..bc931a1b7
 --- /dev/null
 +++ b/src/render/models/hangsOn.ts
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,75 @@
 +/**
 + * Which points of a body's skin hang on which of its bones, and which of those stand out the furthest (docs/BOSS_MOTION.md; 2027-01-01).
 + * Whatever is kept out of the ground or lies on it is felt for by a few points of its skin, and each that asked went over all of that again
-+ * for every bone of it: a quarter of a second for Cthulhu, as he was made. It is gone over once for a model. Pure numbers, no Three.js.
++ * for every bone of it: a quarter of a second for Cthulhu, as he was made. It is gone over once for a model, and what was found is kept. Pure
++ * numbers, no Three.js.
 + */
 +
 +import type { CreatureModel } from './modelFormat';
@@ -918,15 +919,43 @@ index 000000000..d80195826
 +export function furthest(model: CreatureModel, of: readonly number[]): number[] {
 +  const { pos } = model.lods[0];
 +  const out = new Set<number>();
-+  for (const [x, y, z, long] of WAYS) {
-+    let [far, at] = [-Infinity, -1];
-+    for (const v of of) {
-+      const d = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / long;
-+      if (d > far) [far, at] = [d, v];
++  const points = of.length;
++  for (let w = 0; w < WAYS.length; w++) { // (every point of the skin, each way there is: nothing is made in here)
++    const [x, y, z, long] = WAYS[w];
++    let far = -Infinity;
++    let at = -1;
++    for (let i = 0; i < points; i++) {
++      const o = of[i] * 3;
++      const d = (x * pos[o] + y * pos[o + 1] + z * pos[o + 2]) / long;
++      if (d > far) {
++        far = d;
++        at = of[i];
++      }
 +    }
 +    if (at >= 0) out.add(at);
 +  }
 +  return [...out];
++}
++
++/** A point of the skin, as it is at rest, and the bone it goes with. */
++export interface Felt { bone: number; at: readonly [number, number, number] }
++
++const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
++
++const ends = new WeakMap<CreatureModel, Map<number, readonly Felt[]>>(); // (the same are asked for by more than one, and another of its kind may come)
++
++/** The furthest points of the skin of `model` that goes with `bone`. */
++export function endsOf(model: CreatureModel, bone: number): readonly Felt[] {
++  let of = ends.get(model);
++  if (!of) ends.set(model, (of = new Map()));
++  let all = of.get(bone);
++  if (!all) {
++    const lod = model.lods[0];
++    const mostly = (v: number): boolean => Math.max(lod.weights[v * 4], lod.weights[v * 4 + 1], lod.weights[v * 4 + 2], lod.weights[v * 4 + 3]) >= MOSTLY;
++    const skin = (hangsOn(model).get(bone) ?? []).filter(mostly);
++    of.set(bone, (all = skin.length ? furthest(model, skin).map((v): Felt => ({ bone, at: [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]] })) : []));
++  }
++  return all;
 +}
 diff --git a/src/render/models/life/bound.ts b/src/render/models/life/bound.ts
 index c02c06aa3..2fc6cc441 100644
@@ -944,10 +973,10 @@ index c02c06aa3..2fc6cc441 100644
  }
 diff --git a/src/render/models/life/buried.ts b/src/render/models/life/buried.ts
 new file mode 100644
-index 000000000..0884edff6
+index 000000000..7e01525be
 --- /dev/null
 +++ b/src/render/models/life/buried.ts
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,70 @@
 +/**
 + * What of a body is in the ground (docs/BOSS_MOTION.md; 2026-12-31). Some come up out of it, or go down into it, with all they have: the
 + * Colossus lies under the sand with nothing but its paws out, and Cthulhu sinks to his brow. What the ground is about cannot turn in it. So
@@ -976,13 +1005,20 @@ index 000000000..0884edff6
 +function girthsOf(model: CreatureModel, bones: readonly number[]): number[] {
 +  const skin = model.lods.at(-1);
 +  if (!skin) return bones.map(() => 0);
-+  return bones.map((b) => {
++  const far = bones.map((b) => {
 +    const { at, parent } = model.bones[b];
 +    const from = model.bones[Math.max(0, parent)].at;
-+    const far: number[] = [0.5 * Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2])];
-+    for (let v = 0; v < skin.verts; v++) if ([0, 1, 2, 3].some((k) => skin.bones[v * 4 + k] === b && skin.weights[v * 4 + k] > MOSTLY)) far.push(Math.hypot(skin.pos[v * 3] - at[0], skin.pos[v * 3 + 1] - at[1], skin.pos[v * 3 + 2] - at[2]));
-+    return far.sort((x, y) => x - y)[far.length >> 1];
++    return [0.5 * Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2])];
 +  });
++  for (let o = 0; o < skin.verts * 4; o++) {
++    if (skin.weights[o] <= MOSTLY) continue;
++    const k = bones.indexOf(skin.bones[o]);
++    if (k < 0) continue;
++    const { at } = model.bones[bones[k]];
++    const v = (o >> 2) * 3;
++    far[k].push(Math.hypot(skin.pos[v] - at[0], skin.pos[v + 1] - at[1], skin.pos[v + 2] - at[2]));
++  }
++  return far.map((of) => of.sort((x, y) => x - y)[of.length >> 1]);
 +}
 +
 +export function createBuried(model: CreatureModel, rig: Rig): Buried {
@@ -1066,10 +1102,10 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..6ce144db5
+index 000000000..c31110f44
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,218 @@
 +/**
 + * How one that dies goes down on the ground (docs/BOSS_MOTION.md; 2027-01-01). Its death was made about the middle of it: the hips stayed
 + * where they were and all the rest went round them, so that one who fell on his face had his feet drawn out backward from under him, half
@@ -1081,7 +1117,7 @@ index 000000000..6ce144db5
 + */
 +
 +import { DEATH_FALL } from '../../../data/motion/motionTuning';
-+import { furthest, hangsOn } from '../hangsOn';
++import { endsOf, hangsOn, type Felt } from '../hangsOn';
 +import type { CreatureModel } from '../modelFormat';
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
@@ -1090,30 +1126,8 @@ index 000000000..6ce144db5
 +import { staffsOf, underneath, type Rig } from './rig';
 +import { placeOn, type Stand } from './stand';
 +
-+type Point = readonly [number, number, number];
-+interface Felt { bone: number; at: Point }
-+
-+const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
-+
-+const felts = new WeakMap<CreatureModel, Map<number, readonly Felt[]>>(); // (its feet are asked for twice, and another of its kind may come)
-+
-+/** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
-+function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
-+  const lod = model.lods[0];
-+  if (!lod) return [];
-+  const { pos, weights } = lod;
-+  const mostly = (v: number): boolean => Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) >= MOSTLY;
-+  let felt = felts.get(model);
-+  if (!felt) felts.set(model, (felt = new Map()));
-+  const out: Felt[] = [];
-+  for (const [bone, skin] of hangsOn(model)) {
-+    if (!which(bone)) continue;
-+    let all = felt.get(bone);
-+    if (!all) felt.set(bone, (all = furthest(model, skin.filter(mostly)).map((v): Felt => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] }))));
-+    out.push(...all);
-+  }
-+  return out;
-+}
++/** The furthest points, each way, of the skin that goes with each bone of `model` that `which` holds of. */
++const skinOf = (model: CreatureModel, which: (bone: number) => boolean): Felt[] => (model.lods.length ? [...hangsOn(model).keys()].filter(which).flatMap((bone) => endsOf(model, bone)) : []);
 +
 +/** A hand or a foot. */
 +interface End {
@@ -1312,7 +1326,7 @@ index 000000000..6ce144db5
 +const Q = new Float32Array(4);
 diff --git a/src/render/models/life/fallen.ts b/src/render/models/life/fallen.ts
 new file mode 100644
-index 000000000..196801b0a
+index 000000000..1b38abdfc
 --- /dev/null
 +++ b/src/render/models/life/fallen.ts
 @@ -0,0 +1,90 @@
@@ -1326,18 +1340,18 @@ index 000000000..196801b0a
 + */
 +
 +import { FALLEN } from '../../../data/motion/motionTuning';
++import { endsOf, type Felt } from '../hangsOn';
 +import type { CreatureModel } from '../modelFormat';
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
 +import { smooth } from './drift';
-+import { endsOf } from './offFloor';
 +import { underneath } from './rig';
 +import { placeOn, putBone, solveBone, type Stand } from './stand';
 +
 +interface Thing {
 +  bone: number;
 +  below: readonly number[]; // what goes with it: the fingers of a mitten
-+  ends: ReturnType<typeof endsOf>; // and the furthest points of its skin
++  ends: readonly Felt[]; // and the furthest points of its skin
 +  gone: number; // how far it has left that for good, 0 to 1
 +  x: number; z: number; // how far the whole body was moved off its clip's place when this was let go of
 +}
@@ -1617,7 +1631,7 @@ index 60a623a06..05f0b6b70 100644
          const end = bones[bones.length - 1] * 4;
 diff --git a/src/render/models/life/leant.ts b/src/render/models/life/leant.ts
 new file mode 100644
-index 000000000..2c1c14479
+index 000000000..77f66e092
 --- /dev/null
 +++ b/src/render/models/life/leant.ts
 @@ -0,0 +1,81 @@
@@ -1629,12 +1643,12 @@ index 000000000..2c1c14479
 + */
 +
 +import { LEANT } from '../../../data/motion/motionTuning';
++import { endsOf } from '../hangsOn';
 +import type { CreatureModel } from '../modelFormat';
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
 +import { smooth } from './drift';
 +import { least } from './limb';
-+import { endsOf } from './offFloor';
 +import { underneath } from './rig';
 +import { carryBone, placeOn, product, solveBone, writeLocal, type Stand } from './stand';
 +
@@ -2420,18 +2434,48 @@ index 7c60fc975..62223ef74 100644
    };
  }
 diff --git a/src/render/models/life/offFloor.ts b/src/render/models/life/offFloor.ts
-index 3ff69eb5e..ccfb8299f 100644
+index 3ff69eb5e..1a1b0a16c 100644
 --- a/src/render/models/life/offFloor.ts
 +++ b/src/render/models/life/offFloor.ts
-@@ -21,7 +21,7 @@ interface Shape {
- const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
+@@ -6,35 +6,13 @@
+  */
  
- /** The furthest points of the skin that hangs most on `bone`, one in each direction there is. */
+ import { SOLE } from '../../../data/motion/soleTuning';
++import { endsOf, type Felt } from '../hangsOn';
+ import type { CreatureModel } from '../modelFormat';
+ import type { Pose } from '../modelPose';
+ import { carryBone, placeOn, type Stand } from './stand';
+ 
+-type Point = readonly [number, number, number];
+-
+-/** One shape: its bones, which hang from one place, and the furthest points of the skin of each, as they are at rest. */
+-interface Shape {
+-  bones: readonly number[];
+-  ends: readonly { bone: number; at: Point }[];
+-}
+-
+-const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
+-
+-/** The furthest points of the skin that hangs most on `bone`, one in each direction there is. */
 -function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
-+export function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
-   const { pos, bones, weights, verts } = lods[0];
-   const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
-   for (let v = 0; v < verts; v++) {
+-  const { pos, bones, weights, verts } = lods[0];
+-  const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
+-  for (let v = 0; v < verts; v++) {
+-    let share = 0;
+-    for (let k = 0; k < 4; k++) if (bones[v * 4 + k] === bone) share += weights[v * 4 + k];
+-    if (share < 128) continue;
+-    WAYS.forEach(([x, y, z], i) => {
+-      const out = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / Math.hypot(x, y, z);
+-      if (out > far[i].out) far[i] = { out, v };
+-    });
+-  }
+-  return [...new Set(far.map(({ v }) => v))].filter((v) => v >= 0).map((v) => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] as const }));
+-}
++/** One shape: its bones, which hang from one place, and the furthest points of the skin of each. */
++interface Shape { bones: readonly number[]; ends: readonly Felt[] }
+ 
+ /** Bears the shapes of `model` whose bones are called `names` up off the floor, on the pose about to be drawn, whose joints are in `stand`. */
+ export function createOffFloor(model: CreatureModel, names: RegExp): (pose: Pose, stand: Stand) => void {
 diff --git a/src/render/models/life/onLegs.ts b/src/render/models/life/onLegs.ts
 new file mode 100644
 index 000000000..5f63931ba
@@ -3131,7 +3175,7 @@ index 000000000..468537694
 +}
 diff --git a/src/render/models/life/wielded.ts b/src/render/models/life/wielded.ts
 new file mode 100644
-index 000000000..853b8d3fc
+index 000000000..9531aa9e5
 --- /dev/null
 +++ b/src/render/models/life/wielded.ts
 @@ -0,0 +1,69 @@
@@ -3143,17 +3187,17 @@ index 000000000..853b8d3fc
 + */
 +
 +import { WIELDS } from '../../../data/motion/motionTuning';
++import { endsOf, type Felt } from '../hangsOn';
 +import type { CreatureModel } from '../modelFormat';
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
-+import { endsOf } from './offFloor';
 +import { underneath } from './rig';
 +import { placeOn, product, solveBone, writeLocal, type Stand } from './stand';
 +
 +interface Thing {
 +  bone: number; // its joint is where the hand has hold of it
 +  below: readonly number[];
-+  ends: ReturnType<typeof endsOf>; // the furthest points of its skin
++  ends: readonly Felt[]; // the furthest points of its skin
 +  way: [x: number, z: number]; // the way over the ground it was turned up when it was last drawn, of length one (nought: it was not)
 +}
 +
