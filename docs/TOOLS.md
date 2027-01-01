@@ -60,6 +60,8 @@ each needs and the doc that explains it.
 - `node tools/test_times.mjs <run id> [run id ...]` (2026-12-30; needs `gh`): writes how long each longer test file took in those runs of *Creature integration checks* into
   `tests/times.json`, by which the tests are divided between GitHub's machines and begun, the longest first (`tests/shares.ts`). Worth doing again when the same share takes much longer than the others run after run; each machine's own slowness is taken out of its times.
   To have more or fewer machines, change `share` and the number after `--shard` in `.github/workflows/creature-art.yml`: nothing else.
+- `PLAYWRIGHT_MODULE=… node tools/eye_shots.mjs <out> <creature[#variant]> … [--dists 5,12,25,40] [--region arkham] [--mist 1] [--turn 0] [--unaware] [--dark] [--sanity n] [--strip n --every 6] [--full] [--quick]` (2027-01-01,
+  docs/EYES.md): a creature at each distance in a realm's mist, on the flattest open ground it has, as one sheet: what is seen of its eyes. `--turn` turns it away, `--dark` hoods the lantern, `--strip` takes a row of frames as the banks go by.
 - `PLAYWRIGHT_MODULE=… node tools/fx_shots.mjs <out> <creature> [--moves a,b | --phase-change [--every n]]` (2026-12-25,
   docs/FX_FIDELITY.md; `npm run dev` running): every blow photographed in the game at six moments, from the investigator's shoulder and
   from the side, and the change of phase from its first frame to its last, with the particles, marks, sheets and trails alive at each
