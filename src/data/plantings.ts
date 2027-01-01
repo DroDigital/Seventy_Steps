@@ -147,8 +147,8 @@ export const PLANTED = {
   seen: { reach: 1.5, tall: 0.3, within: 26 },
   /** Between the lens and the investigator: this far to either side nothing stands higher. */
   lens: { half: 0.9, soft: 1.1, tall: 0.45 },
-  /** How much of a lamp's hue a leaf takes, and how much of its brightness. */
-  lamp: { hue: 0.3, share: 0.62 },
+  /** How much of a lamp's hue a plant takes, where it has a colour of its own and where it is pale; and how much of its brightness. */
+  lamp: { hue: [0.06, 0.34], share: 0.6 },
 } as const;
 
 /** The realms that are planted. */
