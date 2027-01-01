@@ -21,6 +21,7 @@ import { trodden } from '../world/shutInAt';
 import { uprightAt } from '../world/puddles';
 import { inDungeon, lieAt, surface } from '../world/terrain';
 import { padDistance } from '../world/sitePads';
+import { isPlanted } from '../data/plantings';
 import { chunkKey, walkableChunk } from '../world/worldMap';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
@@ -34,6 +35,9 @@ import { underAt } from './understory';
 
 type Rgb = readonly [number, number, number];
 export type Kind = 'tuft' | 'reed' | 'dry' | 'litter' | 'pebble' | 'nodule' | 'fern' | 'tallgrass' | 'flower' | 'mushroom' | 'bramble';
+
+/** What lies on the ground and was never planted there: it is strewn in a planted realm too (data/plantings.ts). */
+export const LIES: ReadonlySet<Kind> = new Set<Kind>(['pebble', 'litter', 'nodule']);
 
 /** What is low and soft enough for a puddle to stand over it (2026-12-31): a fern, a bramble and a reed stand out of one. */
 const LOW: ReadonlySet<Kind> = new Set<Kind>(['tuft', 'tallgrass', 'dry']);
@@ -128,6 +132,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
   const clear = (x: number, z: number, margin: number): boolean => !solid.some((c) => edgeDistance(c, x, z) < margin);
   const [leaf, stone] = [new Builder(true), new Builder()];
   const own = region.id in REGION_COVER;
+  const planted = isPlanted(region.id); // 2027-01-01: what grows there is planted (render/planting/): only stones and what lies about are strewn
   const count = Math.round(cover.count * (climate?.cover ?? 1));
   const [past, coast] = [!walkableChunk(cx, cz), coastOf(region.id)]; // past the land's border
   /** What was laid into `leaf` since `from`, at (x, z): on level land it goes under where a puddle stands, and says so by its sway's sign (shaders/puddle.ts `drowns`). */
@@ -150,12 +155,13 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
       continue;
     }
     if (own && regionPiece(region.id, rng(), leaf, stone, rng, x, y, z)) continue; // round 80: the region's own litter in place of a share of the ground's (data/coverKinds.ts)
+    if (planted && !LIES.has(kind)) continue;
     const from = leaf.sway.length;
     plantAt(kind, leaf, stone, rng, x, y, z, look);
     if (LOW.has(kind)) mayDrown(from, x, z);
   }
   const under = createRng(chunkKey(cx, cz) * 6007 + 911); // round 116: the undergrowth on a stream of its own, so the cover's own draws are as they were
-  for (let k = 0; k < (climate?.under ?? 0); k++) {
+  for (let k = 0; k < (planted ? 0 : (climate?.under ?? 0)); k++) {
     const [x, z] = [(cx + under()) * WORLD.chunk, (cz + under()) * WORLD.chunk];
     let roll = under();
     const kind = climate.kinds.find(([, w]) => (roll -= w) < 0)?.[0] ?? climate.kinds[0][0];
