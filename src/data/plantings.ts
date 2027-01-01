@@ -109,7 +109,7 @@ export interface Planting {
   readonly groves?: Groves;
   readonly solids?: readonly Solid[];
   readonly climbs?: Climbs;
-  /** What lets go of its petals in a gust (a form), what colours they are, and how many to a plant in a minute of wind. */
+  /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. */
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
 }
 

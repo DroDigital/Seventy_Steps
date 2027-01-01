@@ -15,6 +15,7 @@ import { chunkKey } from '../../world/worldMap';
 import { FAMILIES } from './family';
 import { BANDS, PLANT_CASTER, plantDepth, plantMaterial, plantUniforms } from './material';
 import { sheetCome } from './sheets';
+import { CROWNS, type Crown } from './petals';
 import { makeForms, Plot, UNITS, type Cut } from './stamp';
 import type { Stands, Stood } from './stands';
 
@@ -211,15 +212,20 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
       stale = true;
       // What was sculpted stands by itself, in its own three drawings (stands.ts).
       const stood: Stood[] = [];
+      const crowns: Crown[] = [];
+      const sheds = sheet.planting.sheds?.form;
       const [x0, z0] = [cx * WORLD.chunk, cz * WORLD.chunk];
       growIn(plan, { x0, z0, x1: x0 + WORLD.chunk, z1: z0 + WORLD.chunk }, 2, (g) => {
         if (isStand(g.form)) stood.push({ id: g.form, x: g.x, y: g.y - 0.04 * g.tall, z: g.z, tall: g.tall, yaw: g.yaw, seed: g.seed });
+        else if (g.form === sheds) crowns.push({ x: g.x, y: g.y, z: g.z, tall: g.tall });
       });
       stands.set(`plants:${key}`, stood);
+      CROWNS.set(key, crowns);
     },
     drop(key) {
       if (!plans.delete(key)) return;
       stands.set(`plants:${key}`, []);
+      CROWNS.delete(key);
       if (job?.square.chunk === key) job = null;
       for (const s of [...squares.values()]) if (s.chunk === key) letGo(s);
       stale = true;

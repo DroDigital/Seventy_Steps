@@ -3,7 +3,7 @@
  * plants alone. The first picture of a place takes the time its land takes to be made, the next ones a few seconds. In the running game: tools/plant_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the
  * dev server (`npm run dev`).
  *
- *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--cols 3] [--width 640] [--scale 1] [--each <dir>] [--url u]
+ *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 1.4] [--up 1] [--down 8] [--away 4] [--round 0] <form> ...
  *
@@ -36,7 +36,7 @@ const shots = [];
 if (args.includes('--alone')) {
   const shot = await page.evaluate((s) => window.plants.row(s).catch((e) => ({ error: String(e.stack) })), {
     region: flag('--alone'), forms: wants, tall: num('--tall', 1), levels: String(flag('--levels', '0,1,2')).split(',').map(Number), many: num('--many', 1), gap: num('--space', 1.4), phase: num('--phase', 0.3), bright: num('--bright', 0),
-    up: num('--up', 1), down: num('--down', 8), away: num('--away', 4), fov: num('--fov', 60), scale: num('--scale', 1), lantern: num('--lantern', 1), round: num('--round', 0),
+    up: num('--up', 1), down: num('--down', 8), away: num('--away', 4), fov: num('--fov', 60), scale: num('--scale', 1.6), lantern: num('--lantern', 1), round: num('--round', 0),
   });
   if (shot.error) console.log(shot.error);
   else {
@@ -48,7 +48,7 @@ if (args.includes('--alone')) {
   const [where, back, up, down, fov] = rest.split(':');
   const got = await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
     at: where.split(',').map(Number), back: Number(back || 4.2), up: Number(up || 1.9), down: Number(down || 7), fov: Number(fov || 66), phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1),
-    bright: num('--bright', 0), scale: num('--scale', 1), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200),
+    bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', 200),
   });
   lap(want);
   if (got.error) { console.log(got.error); continue; }

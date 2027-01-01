@@ -5,6 +5,8 @@
  * thread of its own: render/madeWorker.ts).
  */
 
+import { createRng, hash2, type Rng } from '../../core/rng';
+
 export type RGB = readonly [number, number, number];
 
 /** A cell of the sheet, in its texels. */
@@ -65,6 +67,27 @@ export function bow(a: Point, b: Point, bend: number, n = 12): Point[] {
 export const pointed = (wide: number, full = 0.35, foot = 0.35) => (t: number): number => (t < full ? wide * (foot + (1 - foot) * Math.sin((Math.PI / 2) * (t / full))) : wide * Math.cos((Math.PI / 2) * ((t - full) / (1 - full))) ** 0.85);
 export const tapered = (foot: number, tip: number) => (t: number): number => foot + (tip - foot) * t;
 
+/**
+ * What makes a drawn leaf one that grew (2027-01-01: the sheet read as drawn with a ruler beside the photographed ground): of all leaves and petals the share that something has eaten of, that are browned at
+ * the tip or along one rim, and that are folded on their rib, the pale of their underside showing. And how uneven the colour of every one is.
+ */
+export interface Hand {
+  readonly bitten: number;
+  readonly browned: number;
+  readonly folded: number;
+  readonly mottled: number;
+}
+export const HAND: Hand = { bitten: 0.16, browned: 0.2, folded: 0.12, mottled: 0.14 };
+/** A leaf smaller than this (texels long) is whole: nobody would see. */
+const WHOLE = 15;
+
+/** What a stroke is without: rounds eaten out of it, and how much of the width of each of its halves there is. */
+interface Worn {
+  readonly bites?: readonly (readonly [x: number, y: number, r: number])[];
+  readonly left?: number;
+  readonly right?: number;
+}
+
 /** A pen that draws in one cell: x from its left, y up from its foot, in texels. */
 export class Pen {
   private best: Float32Array;
@@ -81,7 +104,8 @@ export class Pen {
   get h(): number { return this.cell.h; }
 
   /** A stroke along `pts`, `half` texels wide to each side at each point of it. */
-  stroke(pts: readonly Point[], half: (t: number) => number, paint: Paint, alpha = 1): this {
+  stroke(pts: readonly Point[], half: (t: number) => number, paint: Paint, alpha = 1, worn: Worn = {}): this {
+    const [onLeft, onRight] = [worn.left ?? 1, worn.right ?? 1];
     const { w, h } = this.cell;
     let [bx0, by0, bx1, by1] = [w, h, 0, 0];
     const last = pts.length - 1;
@@ -101,26 +125,68 @@ export class Pen {
         const [qx, qy] = [px - dx * u, py - dy * u];
         const wide = wa + (wb - wa) * u;
         const d = Math.hypot(qx, qy);
-        const in_ = wide - d;
+        const left = dx * py - dy * px > 0;
+        const in_ = wide * (left ? onLeft : onRight) - d;
         const i = y * w + x;
         if (in_ <= this.best[i]!) continue;
         this.best[i] = in_;
         this.along[i] = (k + u) / last;
-        this.side[i] = Math.min(1, d / Math.max(wide, 0.3)) * (dx * py - dy * px > 0 ? -1 : 1);
+        this.side[i] = Math.min(1, d / Math.max(wide, 0.3)) * (left ? -1 : 1);
       }
     }
     for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
       const i = y * w + x;
-      const cover = Math.min(1, Math.max(0, this.best[i]! + 0.5)) * alpha;
+      let cover = Math.min(1, Math.max(0, this.best[i]! + 0.5)) * alpha;
+      if (worn.bites && cover > 0) for (const [ox, oy, r] of worn.bites) cover *= Math.min(1, Math.max(0, Math.hypot(x + 0.5 - ox, y + 0.5 - oy) - r + 0.5));
       if (cover > 0) this.of.over(this.cell.x + x, this.cell.y + y, paint(this.along[i]!, this.side[i]!), cover);
       this.best[i] = -1e9;
     }
     return this;
   }
 
-  /** A pointed petal or leaf from `at`, `turn` radians from straight up (to the right), bowing a little. */
+  /** A pointed petal or leaf from `at`, `turn` radians from straight up (to the right), bowing a little; now and then eaten of, browned or folded (`HAND`). */
   petal(at: Point, turn: number, long: number, wide: number, paint: Paint, bend = 0, full = 0.42, foot = 0.3): this {
-    return this.stroke(bow(at, [at[0] + Math.sin(turn) * long, at[1] + Math.cos(turn) * long], bend, long > 60 ? 10 : 5), pointed(wide, full, foot), paint);
+    const line = bow(at, [at[0] + Math.sin(turn) * long, at[1] + Math.cos(turn) * long], bend, long > 60 ? 10 : 5);
+    const half = pointed(wide, full, foot);
+    const { hand, life: r, wither } = this.of;
+    if (long < WHOLE) return this.stroke(line, half, paint);
+    const worn: { bites?: [number, number, number][]; left?: number; right?: number } = {};
+    let wears = paint;
+    if (r() < hand.bitten) { // from its rim inward, one bite or two beside each other
+      const [t, s] = [0.3 + 0.55 * r(), r() < 0.5 ? -1 : 1];
+      const k = Math.min(line.length - 2, Math.floor(t * (line.length - 1)));
+      const [a, b] = [line[k]!, line[k + 1]!];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const [nx, ny] = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len];
+      const w = half(t);
+      const first = wide * (0.42 + 0.3 * r());
+      worn.bites = [[a[0] + nx * s * w, a[1] + ny * s * w, first]];
+      if (r() < 0.45) worn.bites.push([a[0] + nx * s * w * 0.92 + ((b[0] - a[0]) / len) * first * 1.25, a[1] + ny * s * w * 0.92 + ((b[1] - a[1]) / len) * first * 1.25, first * 0.72]);
+    }
+    if (r() < hand.folded) { // one half turned over onto the other: narrower there, and pale
+      const s = r() < 0.5 ? -1 : 1;
+      if (s < 0) worn.left = 0.42;
+      else worn.right = 0.42;
+      const was = wears;
+      wears = (t, q) => (q * s > 0 ? lit(mixed(was(t, q), was(1, 0), 0.5), 1.1) : lit(was(t, q), 0.94));
+    }
+    if (r() < hand.browned) {
+      const [tip, s, from] = [r() < 0.6, r() < 0.5 ? -1 : 1, 0.58 + 0.25 * r()];
+      const was = wears;
+      wears = (t, q) => mixed(was(t, q), wither, 0.85 * (tip ? smooth((t - from) / 0.2) : smooth((q * s - 0.3) / 0.5) * smooth((t - 0.2) / 0.2) * smooth((from + 0.1 - t) / 0.15)));
+    }
+    return this.stroke(line, half, wears, 1, worn);
+  }
+
+  /** A little blossom of pointed petals seen from the front: none quite as long as the next, and one of them bent. */
+  blossom(c: Point, n: number, long: number, wide: number, turn: number, paint: Paint): this {
+    const r = this.of.life;
+    const bent = Math.floor(r() * n);
+    for (let q = 0; q < n; q++) {
+      const own = turn + ((q + (r() - 0.5) * 0.26) / n) * Math.PI * 2;
+      this.petal(c, own, long * (q === bent ? 0.7 : 0.86 + 0.24 * r()), wide * (0.86 + 0.28 * r()), paint, q === bent ? (r() < 0.5 ? -0.42 : 0.42) : (r() - 0.5) * 0.16);
+    }
+    return this;
   }
 
   disc(at: Point, r: number, paint: (out: number, turn: number) => RGB, flat = 1): this {
@@ -135,9 +201,18 @@ export class Pen {
   }
 }
 
+const smooth = (t: number): number => {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+};
+
 export class Brush {
   readonly rgb: Float32Array; // (its colour times its cover)
   readonly cover: Float32Array;
+  /** How worn the leaves are, what a browned one turns to, and the chances of it (apart from those a realm's own drawing takes). */
+  hand = HAND;
+  wither: RGB = hex('#6a5a4a');
+  readonly life: Rng = createRng(40961);
   constructor(readonly sheet: Sheet) {
     this.rgb = new Float32Array(sheet.w * sheet.h * 3);
     this.cover = new Float32Array(sheet.w * sheet.h);
@@ -153,6 +228,25 @@ export class Brush {
     const i = y * this.sheet.w + x;
     for (let k = 0; k < 3; k++) this.rgb[i * 3 + k] = c[k]! * a + this.rgb[i * 3 + k]! * (1 - a);
     this.cover[i] = a + this.cover[i]! * (1 - a);
+  }
+
+  /** Lays an unevenness over all that is painted, in its own colours: clouds of it the breadth of a leaf, and a grain as fine as a vein. To be called once, when all is drawn. */
+  mottle(k = this.hand.mottled): void {
+    const { w, h } = this.sheet;
+    const wave = (x: number, y: number, size: number, salt: number): number => {
+      const [fx, fy] = [x / size, y / size];
+      const [i, j] = [Math.floor(fx), Math.floor(fy)];
+      const [u, v] = [smooth(fx - i), smooth(fy - j)];
+      const [a, b, c, d] = [hash2(i, j, salt), hash2(i + 1, j, salt), hash2(i, j + 1, salt), hash2(i + 1, j + 1, salt)];
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (this.cover[i]! < 0.02) continue;
+      const m = 1 + k * (1.1 * (wave(x, y, 13, 71) - 0.5) + 0.9 * (wave(x, y, 4, 73) - 0.5) + 0.5 * (hash2(x, y, 79) - 0.5)) * 2;
+      const pale = Math.min(1, (this.rgb[i * 3]! + this.rgb[i * 3 + 1]! + this.rgb[i * 3 + 2]!) / (3 * this.cover[i]!)); // (a white petal shows a stain that a leaf would not)
+      for (let c = 0; c < 3; c++) this.rgb[i * 3 + c] = this.rgb[i * 3 + c]! * (1 + (m - 1) * (1 - 0.65 * pale));
+    }
   }
 
   /** The sheet and its smaller copies, each half the last, down to where a cell is four texels. */

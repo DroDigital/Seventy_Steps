@@ -20,8 +20,10 @@ const [WOOD, BARK] = [hex('#6a5f59'), hex('#3a3433')];
 const leaf = (k = 1, from = 0, to = 1): Paint => (t, s) => {
   const h = from + (to - from) * t;
   const c = h < 0.55 ? mixed(DEEP, MID, h / 0.55) : mixed(MID, TIP, (h - 0.55) / 0.45);
-  const rib = Math.abs(s) < 0.22 ? 1.16 : s > 0 ? 1.03 : 0.86;
-  return lit(c, k * rib * (Math.abs(s) > 0.86 ? 0.8 : 1));
+  const a = Math.abs(s);
+  const rib = a < 0.2 ? 1.16 : s > 0 ? 1.03 : 0.86;
+  const vein = a > 0.2 && Math.abs(((t * 7.3 - a * 0.9 + 9) % 1) - 0.5) < 0.13 ? 0.84 : 1; // (its side veins, darker, each drawn on toward the tip)
+  return lit(c, k * rib * vein * (a > 0.86 ? 0.8 : 1));
 };
 /** A petal's: its throat warm, its blade pale with a faint rib and an edge a shade darker. */
 const petal = (throat: RGB, body: RGB, edge: RGB, k = 1): Paint => (t, s) => {
@@ -51,7 +53,8 @@ function star(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, n = 6): void {
   const long = p.w * 0.475;
   const turn = r() * 0.6;
   for (const [k0, reach, k] of [[0.5, 0.7, 0.74], [0, 1, 1]] as const) for (let i = 0; i < n; i++) {
-    p.petal(c, turn + ((i + k0) / n) * Math.PI * 2, long * reach * between(r, 0.94, 1), long * 0.2, petal(throat, body, edge, k), (r() - 0.5) * 0.12, 0.4, 0.45);
+    const bent = k0 === 0 && i === 2; // (one has not opened as the others have)
+    p.petal(c, turn + ((i + k0 + (r() - 0.5) * 0.22) / n) * Math.PI * 2, long * reach * (bent ? 0.8 : between(r, 0.86, 1.02)), long * 0.2 * between(r, 0.86, 1.14), petal(throat, body, edge, k * between(r, 0.94, 1.03)), bent ? 0.34 : (r() - 0.5) * 0.2, 0.4, 0.45);
   }
   p.disc(c, p.w * 0.052, (out) => lit(HEART, 1.1 - 0.4 * out));
 }
@@ -59,7 +62,7 @@ function star(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, n = 6): void {
 /** A star that hangs half shut, from the side: its petals drawn down and out at their points. */
 function hanging(p: Pen, r: Rng, throat: RGB, body: RGB, edge: RGB, at: Point, long: number): void {
   for (const [k, spread] of [[0.72, 0.5], [0.72, -0.5], [0.86, 0.62], [0.86, -0.62], [1, 0.22], [1, -0.24], [1.05, 0]] as const) {
-    p.petal(at, Math.PI + spread * between(r, 0.85, 1.05), long * (1 - 0.12 * Math.abs(spread)), long * 0.19, petal(throat, body, edge, k), spread * -0.28, 0.45, 0.4);
+    p.petal(at, Math.PI + spread * between(r, 0.85, 1.05), long * (1 - 0.12 * Math.abs(spread)) * between(r, 0.88, 1.04), long * 0.155, (t, s) => lit(petal(throat, body, edge, k)(t, s), Math.abs(s) > 0.8 ? 0.72 : s > 0.3 ? 0.92 : 1), spread * -0.28, 0.5, 0.36);
   }
   p.disc([at[0], at[1] + long * 0.02], long * 0.11, (out) => lit(MID, 1 - 0.3 * out));
 }
@@ -75,16 +78,20 @@ const SHEET = layOut(SIZES);
 function twig(p: Pen, r: Rng, line: readonly Point[], leaves: number, long: number, wide: number, k: number): void {
   p.stroke(line, tapered(1.6, 0.7), () => lit(WOOD, 0.8 * k));
   for (let i = 1; i <= leaves; i++) {
-    const t = i / leaves;
+    const t = Math.min(1, (i + (r() - 0.5) * 0.7) / leaves);
     const at = line[Math.min(line.length - 1, Math.round(t * (line.length - 1)))]!;
     const before = line[Math.max(0, Math.round(t * (line.length - 1)) - 1)]!;
     const way = Math.atan2(at[0] - before[0], at[1] - before[1]);
-    for (const s of i === leaves ? [0] : [-1, 1]) p.petal(at, way + s * between(r, 0.7, 1.05), long * (1 - 0.35 * t) * between(r, 0.85, 1.1), wide, leaf(k * between(r, 0.85, 1.12), 0.25, 1), s * -0.16);
+    for (const s of i === leaves ? [0] : [-1, 1]) {
+      if (s && r() < 0.1) continue; // (one has fallen)
+      p.petal(at, way + s * between(r, 0.55, 1.2), long * (1 - 0.35 * t) * between(r, 0.66, 1.16), wide * between(r, 0.82, 1.14), leaf(k * between(r, 0.82, 1.14), 0.25, 1), s * between(r, -0.3, 0.02));
+    }
   }
 }
 
 function paint(b: Brush): void {
   const r = createRng(90217);
+  b.wither = mixed(WOOD, MID, 0.15);
   clump(b.pen('grassA'), r, 40, 92, 4.2, [0.5, 0.97], 0.5);
   clump(b.pen('grassB'), r, 32, 84, 5.2, [0.4, 0.94], 0.52);
   { // tall grass that ends in plumes, all drawn over to one side
@@ -125,7 +132,7 @@ function paint(b: Brush): void {
       else {
         const k = between(r, 0.82, 1.08);
         const turn = r() * 2;
-        for (let q = 0; q < 6; q++) p.petal(c, turn + (q * Math.PI) / 3, long, long * 0.19, petal(HEART, WHITE, PALE, k));
+        p.blossom(c, 6, long, long * 0.19, turn, petal(HEART, WHITE, PALE, k));
         p.disc(c, 2.8, () => HEART);
       }
     }
@@ -144,7 +151,10 @@ function paint(b: Brush): void {
     for (let i = 0; i < 40; i++) {
       const t = 0.03 + 0.95 * (i / 40);
       const long = 61 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.84)) ** 0.8 + 3;
-      for (const s of [-1, 1]) p.petal([64, t * 508], s * (1.24 - 0.42 * t), long, 5.6, leaf((s > 0 ? 1.02 : 0.86) * between(r, 0.9, 1.1), 0.2 + 0.25 * t, 0.75 + 0.25 * t), s * 0.16, 0.3, 0.6);
+      for (const s of [-1, 1]) {
+        const torn = r() < 0.05;
+        p.petal([64, (t + (r() - 0.5) * 0.013) * 508], s * (1.24 - 0.42 * t + (r() - 0.5) * 0.26), long * (torn ? 0.45 : between(r, 0.84, 1.06)), 5.6 * between(r, 0.8, 1.16), leaf((s > 0 ? 1.02 : 0.86) * between(r, 0.84, 1.12), 0.2 + 0.25 * t, 0.75 + 0.25 * t), s * between(r, 0.02, 0.3), 0.3, 0.6);
+      }
     }
     p.stroke(line, tapered(2.6, 0.8), leaf(1.15, 0.35, 0.9));
   }
@@ -160,7 +170,8 @@ function paint(b: Brush): void {
     const back: RGB = mixed(MID, TIP, 0.35);
     p.stroke(line, (t) => 6.2 - 2.6 * t, (t, s) => lit(mixed(back, TIP, t * 0.9), (s > 0 ? 1.06 : 0.72) * (0.8 + 0.25 * Math.abs(Math.sin(t * 90)))));
   }
-  b.pen('strap').stroke(bow([32, -2], [32, 510], 0, 16), pointed(27, 0.4, 0.5), (t, s) => lit(leaf(1, 0.05, 1)(t, s), 0.92 + 0.1 * Math.sin(s * 22)));
+  b.pen('strap').stroke(bow([32, -2], [34, 510], 0.012, 16), pointed(27, 0.4, 0.5), (t, s) => mixed(lit(leaf(1, 0.05, 1)(t, s), 0.92 + 0.1 * Math.sin(s * 22)), WOOD, t > 0.93 || (s > 0.72 && t > 0.5 && t < 0.62) ? 0.7 : 0), 1,
+    { bites: [[56, 236, 8], [57, 250, 6], [6, 352, 7]] });
   b.pen('stem').stroke([[16, -4], [16, 260]], () => 20, (t, s) => lit(mixed(MID, TIP, 0.15 + 0.35 * t), 1.05 - 0.45 * Math.abs(s + 0.25)));
   { // a tree-fern's trunk, and the arbour's wood: scarred where its leaves were
     const p = b.pen('trunk');
@@ -180,7 +191,7 @@ function paint(b: Brush): void {
       const long = between(r, 17, 27);
       const body = mixed(ROSE, BLUSH, r() * 0.8);
       const [turn, m] = [r() * 2, between(r, 0.85, 1.08)];
-      for (let q = 0; q < 6; q++) p.petal(c, turn + (q * Math.PI) / 3, long, long * 0.25, petal(hex('#efd2a2'), body, DUSK, m));
+      p.blossom(c, 6, long, long * 0.25, turn, petal(hex('#efd2a2'), body, DUSK, m));
       p.disc(c, 3, () => HEART);
     }
   }
@@ -196,7 +207,7 @@ function paint(b: Brush): void {
       const c: Point = [128 + Math.sin(a) * d, 128 + Math.cos(a) * d];
       const long = between(r, 12, 20);
       const [turn, m] = [r() * 2, between(r, 0.85, 1.05)];
-      for (let q = 0; q < 6; q++) p.petal(c, turn + (q * Math.PI) / 3, long, long * 0.22, petal(HEART, WHITE, PALE, m));
+      p.blossom(c, 6, long, long * 0.22, turn, petal(HEART, WHITE, PALE, m));
       p.disc(c, 2.2, () => HEART);
     }
   }
@@ -209,7 +220,7 @@ function paint(b: Brush): void {
     for (let k = 0; k < 9; k++) {
       const c: Point = [24 + k * 26 + (r() - 0.5) * 14, between(r, 62, 106)];
       p.stroke(bow([c[0] + (r() - 0.5) * 24, 0], c, 0.1), () => 1.2, leaf(0.9, 0.3, 0.8));
-      for (let q = 0; q < 6; q++) p.petal(c, (q * Math.PI) / 3 + r() * 0.3, 18, 4.2, petal(HEART, WHITE, PALE, between(r, 0.88, 1.05)));
+      p.blossom(c, 6, 18, 4.2, r(), petal(HEART, WHITE, PALE, between(r, 0.88, 1.05)));
       p.disc(c, 2.4, () => HEART);
     }
   }
@@ -225,10 +236,11 @@ function paint(b: Brush): void {
     const p = b.pen('heart');
     const half = (t: number): number => 46 * Math.min(1, (t * 5.5) ** 0.55) * (1 - t) ** 0.72 * 1.28;
     for (const s of [-1, 1]) p.petal([64 + s * 20, 30], Math.PI + s * 0.3, 26, 19, () => lit(mixed(DEEP, MID, 0.45), s > 0 ? 1.05 : 0.88), 0, 0.4, 0.9);
-    p.stroke(bow([64, 4], [64, 125], 0), half, (t, s) => {
+    p.stroke(bow([62, 4], [66, 125], 0.02), half, (t, s) => {
       const vein = Math.abs(((Math.abs(s) * 0.55 + t * 1.25) * 6) % 1 - 0.5) < 0.09 || Math.abs(s) < 0.05;
-      return lit(mixed(mixed(DEEP, MID, 0.35 + 0.5 * t), TIP, 0.25 * t + 0.35 * Math.abs(s) ** 3), (vein ? 1.35 : 1) * (s > 0 ? 1.05 : 0.88));
-    });
+      const own = mixed(mixed(DEEP, MID, 0.35 + 0.5 * t), TIP, 0.25 * t + 0.35 * Math.abs(s) ** 3);
+      return lit(mixed(own, WOOD, t > 0.9 || (s < -0.7 && t > 0.3 && t < 0.46) ? 0.6 : 0), (vein ? 1.3 : 1) * (s > 0 ? 1.05 : 0.88));
+    }, 1, { bites: [[103, 62, 7], [99, 74, 5]] });
   }
   { // pale caps, by threes
     const p = b.pen('caps');
@@ -272,7 +284,7 @@ function paint(b: Brush): void {
     }
     for (let k = 0; k < 9; k++) {
       const c: Point = [between(r, 50, 206), between(r, 40, 420)];
-      for (let q = 0; q < 6; q++) p.petal(c, (q * Math.PI) / 3 + 0.2, 17, 4, petal(HEART, WHITE, PALE, between(r, 0.85, 1)));
+      p.blossom(c, 6, 17, 4, r(), petal(HEART, WHITE, PALE, between(r, 0.85, 1)));
       p.disc(c, 2.4, () => HEART);
     }
   }
@@ -280,10 +292,10 @@ function paint(b: Brush): void {
     const p = b.pen('garland');
     p.stroke(bow([64, 514], [64, 20], 0.02), tapered(1.8, 0.8), () => WOOD);
     for (let k = 0; k < 64; k++) {
-      const y = 506 - k * 7.6;
-      const s = k % 2 ? 1 : -1;
+      const y = 506 - (k + (r() - 0.5) * 0.9) * 7.6;
+      const s = (k % 2 ? 1 : -1) * (r() < 0.12 ? -1 : 1);
       const big = 0.35 + 0.65 * (y / 512);
-      p.petal([64, y], Math.PI - s * between(r, 0.5, 1.15), 44 * big, 9.5 * big, leaf(between(r, 0.72, 1.08), 0.2, 1), s * 0.15);
+      p.petal([64, y], Math.PI - s * between(r, 0.5, 1.15), 44 * big * between(r, 0.7, 1.12), 9.5 * big, leaf(between(r, 0.72, 1.08), 0.2, 1), s * between(r, 0, 0.3));
     }
     for (let k = 0; k < 30; k++) {
       const y = 490 - k * 15.6;
@@ -291,7 +303,7 @@ function paint(b: Brush): void {
       const c: Point = [64 + (r() * 2 - 1) * 30 * big, y];
       const body = mixed(ROSE, BLUSH, r() * 0.9);
       const [turn, m] = [r(), between(r, 0.85, 1.05)];
-      for (let q = 0; q < 6; q++) p.petal(c, turn + (q * Math.PI) / 3, 21 * big, 5 * big, petal(hex('#efd2a2'), body, DUSK, m));
+      p.blossom(c, 6, 21 * big, 5 * big, turn, petal(hex('#efd2a2'), body, DUSK, m));
       p.disc(c, 2.3, () => HEART);
     }
   }
@@ -306,7 +318,7 @@ function paint(b: Brush): void {
   { // a rose's cane, leaved
     const p = b.pen('cane');
     const line = bow([64, -2], [64, 506], 0.02, 30);
-    for (let k = 1; k < 24; k++) for (const s of [-1, 1]) p.petal([64, k * 21], s * between(r, 0.75, 1.2), 52 * (1 - 0.4 * (k / 24)) * between(r, 0.8, 1.05), 12, leaf(between(r, 0.74, 1.1), 0.15, 0.95), s * -0.14, 0.38, 0.4);
+    for (let k = 1; k < 24; k++) for (const s of [-1, 1]) if (r() > 0.08) p.petal([64, (k + (r() - 0.5) * 0.6) * 21], s * between(r, 0.6, 1.35), 52 * (1 - 0.4 * (k / 24)) * between(r, 0.66, 1.1), 12 * between(r, 0.8, 1.12), leaf(between(r, 0.74, 1.1), 0.15, 0.95), s * -0.14, 0.38, 0.4);
     p.stroke(line, tapered(3.2, 1), () => lit(mixed(WOOD, MID, 0.4), 0.9));
   }
   { // a few sleepers, as one sees them from afar
@@ -321,6 +333,7 @@ function paint(b: Brush): void {
       hanging(p, r, HEART, WHITE, PALE, [x + s * 18, high - 8], 50);
     }
   }
+  b.mottle();
 }
 
 const UP = v(0, 1, 0);

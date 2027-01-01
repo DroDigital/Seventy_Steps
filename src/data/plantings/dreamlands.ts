@@ -106,5 +106,5 @@ export const DREAMLANDS: Planting = {
       { form: 'greyhair', share: 0.45, many: 9, long: [0.7, 2] },
     ],
   },
-  sheds: { form: 'arbour', colours: [[0.79, 0.52, 0.53], [0.88, 0.68, 0.66], [0.93, 0.88, 0.78]], rate: 5 },
+  sheds: { form: 'arbour', colours: [[0.79, 0.52, 0.53], [0.88, 0.68, 0.66], [0.93, 0.88, 0.78]], rate: 3 },
 };
