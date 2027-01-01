@@ -7,3 +7,4 @@
 - rig swing must be >= .5 for the free hand to go to wounds (HANDS.free); carriage arms halved for it. Solved arm poses with film/simon_orne/reach.mjs (t: base turns add up).
 - 04:31 round 3 done: guard habit in phase 1 good; hips = folded, sword level; satchel = hand over the flap; death sword stays planted. Next: thrust recovery, head close, light/back/in-blow wounds, tests.
 - 04:33 head/chest wounds mended (round 4); running tests, then finals + reports/simon_orne.md
+- final films written, 04:37
