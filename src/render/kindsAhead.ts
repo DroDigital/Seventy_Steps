@@ -24,6 +24,7 @@ import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
 import type { Ask, Drawn, Into } from './programsAhead';
+import { standMaterial } from './planting/stands';
 import { propMaterial } from './propMeshes';
 import { material as siteMaterial } from './siteMaterials';
 import { spriteBatch } from './sprites/batch';
@@ -176,6 +177,7 @@ export function* kindsAhead(): Generator<Ask> {
   const wet = createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 0.75, character: 'creature' });
   for (const m of grassMaterials()) yield { like: crowd([...WIND, 'aLie'], true), wears: m, into: SEEN };
   yield { like: crowd(FACE, false), wears: instanced, into: SEEN };
+  for (const sways of [false, true]) yield { like: crowd(sways ? WIND : FACE, true), wears: standMaterial(sways), into: SEEN }; // (what was sculpted among the plants: render/planting/stands.ts)
   yield { like: shape(FACE), wears: paper, into: SEEN };
   for (const m of [flesh, wet]) yield { like: shape(['position', 'uv', 'color']), wears: m, into: SEEN };
   // The creatures' and the critters' pictures; the strips and sheets of matter that blows throw off, what flies and what is spilt; and the light in the air.

@@ -19,6 +19,7 @@ import { driveLantern, newLanternState } from '../../src/render/lanternView';
 import { createLooseFires } from '../../src/render/looseFires';
 import { createParticles } from '../../src/render/particles';
 import { createPipeline } from '../../src/render/pipeline';
+import { createPlayerCloth } from '../../src/render/playerCloth';
 import { pose } from '../../src/render/poses';
 import { updatePostUniforms } from '../../src/render/postPass';
 import { createRealmLook, night } from '../../src/render/realmLook';
@@ -123,7 +124,7 @@ async function shoot(s: Shot): Promise<string[]> {
   const region = s.region ?? 'hub';
   const at = stage(region);
   const f = man(s.who ?? 'player');
-  const [swing, lamp] = [newSwing(), newLanternState(0.37, s.oil ?? null)];
+  const [swing, lamp, cloth] = [newSwing(), newLanternState(0.37, s.oil ?? null), createPlayerCloth(f)];
   let [stride, yaw, speed, x, z] = [0, 0, s.speed ?? 0, at.x, at.z];
   const dt = 1 / 60;
   const step = (): void => {
@@ -136,6 +137,7 @@ async function shoot(s: Shot): Promise<string[]> {
     f.root.rotation.set(0, yaw, 0);
     pose(f, { move: null, def: undefined, frame: 0, speed, stride, guard: false, flinch: 0, rollYaw: 0, time: clock, weapon: 'cane', travelX: 0, travelZ: 1 } as never);
     swingLantern(f, swing, clock, false, at.y);
+    cloth?.(clock, false, !s.wind);
     driveLantern(f, lamp, clock, { wind: { x: 0, z: -(s.wind ?? 0) }, rain: s.rain ?? 0, gain: s.gain ?? 1, hood: s.hood ?? 0, oil: s.oil ?? null, left: s.left ?? 1, floor: at.y });
   };
   pipeline.resize(true, s.scale ?? 1.6);
@@ -209,8 +211,12 @@ function shootPage(s: Shot): string[] {
   const got: string[] = [];
   const { x, lit } = standing(s.who === 'companion' ? 'companion' : 'investigator', 'cane', 'whole', { oil: s.oil ?? null, left: s.left ?? 1, hood: s.hood ?? 0, gain: s.gain ?? 1 });
   for (let n = 0; n < (s.frames ?? 1); n++) {
-    for (let k = 0; k < 60; k++) x.tick?.((clock += 1 / 60));
-    paint(cv.getContext('2d')!, x, cv.width, cv.height, s.view[0], clock, lit);
+    const by = s.turn ? (s.every ?? 4) : 60; // sixtieths of a second between two pictures; `turn`: as the reader drags him round
+    for (let k = 0; k < by; k++) {
+      x.tick?.((clock += 1 / 60));
+      if (k < by - 1) x.hang?.(clock);
+    }
+    paint(cv.getContext('2d')!, x, cv.width, cv.height, s.view[0] + ((s.turn ?? 0) * n * by) / 60, clock, lit);
     const zoom = s.view[1] ?? 1; // (the page's own ground behind him; `zoom` times nearer about his lantern)
     const page = Object.assign(document.createElement('canvas'), { width: 720, height: 900 });
     const ctx = page.getContext('2d')!;
