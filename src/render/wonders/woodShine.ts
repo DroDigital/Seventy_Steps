@@ -105,9 +105,13 @@ function onLog(p: Prop, def: WoodShineDef, yaw: number, rng: Rng): Troop[] {
   const front = sin * Math.sin(yaw) + cos * Math.cos(yaw) >= 0;
   if (p.form === 'nurse_log') {
     const scale = p.h / 0.8 / LOG.high;
-    const row = (at: readonly number[], turned: boolean): Troop[] => at.map((u) => {
-      const k = (u + 0.1 * (rng() - 0.5)) * scale;
-      return lying(p.x + cos * k, p.y - 0.05 * p.h + LOG.axis * scale, p.z - sin * k, p.yaw + (turned ? Math.PI : 0), (0.66 + 0.24 * rng()) * scale, rng(), LOG.radius * scale, 0);
+    const first = rng() < 0.5 ? 0 : 1;
+    const row = (at: readonly number[], turned: boolean): Troop[] => at.map((u, n) => {
+      const k = (u + 0.14 * (rng() - 0.5)) * scale;
+      const [y, r, high] = [p.y - 0.05 * p.h + LOG.axis * scale, LOG.radius * scale, n % 2 === first];
+      const size = (high ? 0.5 + 0.16 * rng() : 0.78 + 0.2 * rng()) * scale;
+      // (a small one high on the bark and a broad one low, turn about: two alike side by side are a pair of eyes in the dark)
+      return lying(p.x + cos * k, y, p.z - sin * k, p.yaw + (turned ? Math.PI : 0), size, rng(), r, 0, y + (high ? 0.34 : 0.02) * r - 0.62 * size);
     });
     return [...row(front ? LOG.front : LOG.back, !front), ...row((front ? LOG.back : LOG.front).slice(0, 1 + Math.floor(2 * rng())), front)];
   }

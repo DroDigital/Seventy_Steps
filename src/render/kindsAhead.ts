@@ -99,7 +99,7 @@ function* cast(o: Drawn): Generator<Ask> {
   const on = (layer: number): boolean => o.layers.isEnabled(layer);
   if (on(CASTER)) yield { like: o, wears: DEPTH_ONLY, into: ['moon'] };
   if (on(FOLIAGE_CASTER)) yield { like: o, wears: leafDepth(), into: ['moon'] };
-  if (on(PLANT_CASTER)) yield { like: o, into: ['moon'] }; // (it wears what it throws its shadow with)
+  if (on(PLANT_CASTER)) yield { like: o, wears: materialOf(o as THREE.Mesh) ?? undefined, into: ['moon'] }; // (it wears what it throws its shadow with)
   if (on(LANTERN_CASTER)) yield { like: o, wears: SOLID, into: ['lantern', 'lamps'] };
   else if (on(LAMP_CASTER)) yield { like: o, wears: SOLID, into: ['lamps'] };
 }

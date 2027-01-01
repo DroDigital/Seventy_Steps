@@ -187,9 +187,9 @@ export interface WoodShineDef {
 }
 export const WOOD_SHINE: Readonly<Record<'foxfire' | 'oaks', WoodShineDef>> = {
   foxfire: {
-    region: 'vermont', way: 'passing', tone: [0.47, 0.8, 1], dim: 0.8, bright: 1.15, near: 62, shines: [1.15, 0.13], size: [0.56, 0.86], fallen: 0.6, gaps: 0.35,
+    region: 'vermont', way: 'passing', tone: [0.47, 0.8, 1], dim: 0.8, bright: 1.1, near: 62, shines: [1.1, 0.3], size: [0.56, 0.86], fallen: 0.6, gaps: 0.35,
     dead: { often: 0.85, troops: [2, 3], high: [0.25, 3] }, living: {}, wet: 0.25,
-    breath: { reach: 0.85, strong: 0.16 }, light: { reach: 2.1, gain: 1.6, near: 40, most: 40 },
+    breath: { reach: 1.15, strong: 0.34 }, light: { reach: 2.4, gain: 2.2, near: 40, most: 40 },
     shy: { near: 4, from: 5.5, to: 0.16, off: 0.9, still: 1.6, back: 3.5 },
   },
   oaks: {
