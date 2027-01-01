@@ -65,6 +65,7 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   pigeon_fly: ['flap', 'glide', 'rise'],
   magah_perch: ['sit', 'sing', 'alert', 'spring'],
   magah_fly: ['flap', 'glide', 'rise'],
+  penguin: ['sit', 'alert', 'call', 'huddle', 'walk', 'run', 'shuffle', 'drop', 'coast', 'sled', 'rise'],
   deer: DEER,
   deer_buck: DEER,
   deer_young: DEER,

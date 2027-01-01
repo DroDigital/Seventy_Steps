@@ -22,6 +22,7 @@ const WHERE = {
   lice: ['rlyeh_door', 20, 0], marsh: [-300, 840], shoal: [1046, 714], lakefish: [894 + 0, 800], dolphins: ['rlyeh_door', 20, 0], devils: ['mountains_camp', 20, 0], memory: ['pnakotus_camp', 20, 0], dispersed: ['knyan_serpents', 20, 0],
   pigeons: [864, 200], flight: [864, 200], church: [852, 200], magah: ['dream_hatheg', 20, 0], magahflight: ['dream_hatheg', 20, 0],
   cloaks: [-306, 130], whites: ['dream_hatheg', 20, 0],
+  penguins: ['mountains_camp', 40, 0], sledging: ['mountains_camp', 40, 0], peering: ['mountains_camp', 40, 0], highbirds: ['knyan_serpents', 20, 0],
 };
 
 const args = process.argv.slice(2);

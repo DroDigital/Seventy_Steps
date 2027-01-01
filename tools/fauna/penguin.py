@@ -400,7 +400,7 @@ def clips(sk):
     of = lambda name, n, fn, **more: small.solved(sk, name, n, lambda f: BIRD.posed(fn(f)), **more)  # noqa: E731
     return [
         of('sit', REST, sit, loop=True), of('alert', PEER, alert, loop=True), of('call', CALL, call), of('huddle', COLD, huddle, loop=True),
-        of('walk', WALK, walk, loop=True, stride=STRIDE), of('run', HURRY, run, loop=True, stride=LONG), of('shuffle', TURNS, shuffle, loop=True, stride=0.05),
+        of('walk', WALK, walk, loop=True, stride=STRIDE, markers={'stepL': [1], 'stepR': [1 + WALK // 2]}), of('run', HURRY, run, loop=True, stride=LONG, markers={'stepL': [1], 'stepR': [1 + HURRY // 2]}), of('shuffle', TURNS, shuffle, loop=True, stride=0.05),
         of('drop', DROP, drop), of('coast', GLIDE, coast, loop=True), of('sled', ROWS, sled, loop=True, stride=FAR), of('rise', RISE, rise),
     ]
 

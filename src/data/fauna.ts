@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'penguin', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
@@ -69,6 +69,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9], cry: 'flutter', idle: 55, carries: 18 },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
+  penguin: { habit: 'herd', size: 0.8, speed: 1, reach: 0, startle: 0 }, // (so does this one: render/wonders/penguins.ts)
   deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96, cry: 'bay' },
   deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
   deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
