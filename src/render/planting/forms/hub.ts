@@ -568,14 +568,14 @@ const groundivy: Form = {
   variants: [4, 3, 2], uneven: 0.1,
   make(b, level, r) {
     const w = [1.9, 3.1, 8.6][level]!;
-    b.face(v(0, 0.3, 0), v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), w, 'ivymat', { light: [0.8, 0.86], flex: 0 }, r() * 6);
+    b.face(v(0, 0.3, 0), v(((r() - 0.5) * 0.5) / w, 1, ((r() - 0.5) * 0.5) / w), w, 'ivymat', { light: [0.8, 0.86], flex: 0 }, r() * 6);
     const n = [8, 4, 2][level]!;
     for (let k = 0; k < n; k++) {
       const yaw = k * 2.4 + r() * 0.8;
       const out = bearing(yaw);
       const size = [0.66, 1.1, 3][level]! * between(r, 0.75, 1.2);
       const at = plus(v(0, between(r, 0.4, 0.78), 0), out, w * Math.sqrt((k + 0.4) / n) * 0.84);
-      b.face(at, plus(UP, out, between(r, 0.2, 1.1)), size, 'ivyleaf', { light: [0.9, 1.12], flex: 0.3, flutter: 0.12, phase: r() }, yaw + Math.PI + (r() - 0.5));
+      b.face(at, plus(UP, out, between(r, 0.2, 1.1) / (1 + level)), size, 'ivyleaf', { light: [0.9, 1.12], flex: 0.3, flutter: 0.12, phase: r() }, yaw + Math.PI + (r() - 0.5));
     }
   },
 };

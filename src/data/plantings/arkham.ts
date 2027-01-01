@@ -9,7 +9,7 @@ import type { Group, Grown, Planting } from '../plantings';
 const mat = (share: number, low = 0.26, high = 0.5): Grown => ({ form: 'matgrass', share, tall: [low, high] });
 const pale = (share: number, low = 0.32, high = 0.46): Grown => ({ form: 'palegrass', share, tall: [low, high] });
 const mould = (share: number): Grown => ({ form: 'mould', share, tall: [0.07, 0.15] });
-const ash = (share: number): Grown => ({ form: 'ash', share, tall: [0.045, 0.07] });
+const ash = (share: number): Grown => ({ form: 'ash', share, tall: [0.18, 0.28] });
 const brier = (share: number, low = 0.55, high = 1.1): Grown => ({ form: 'brier', share, tall: [low, high] });
 const rod = (share: number, high = 1.15): Grown => ({ form: 'goldenrod', share, tall: [0.6, high] });
 const dock = (share: number, high = 0.95): Grown => ({ form: 'burdock', share, tall: [0.5, high] });
