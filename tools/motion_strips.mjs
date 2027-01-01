@@ -1,7 +1,7 @@
 /**
  * Films how the great adversaries move and take a wound, as rows of pictures on a sheet, in a few seconds and without a browser
  * (2026-12-28; docs/BOSS_MOTION.md): the game's own player, life, chains and blows, a small renderer in place of the game's. What only the
- * running game has (its light, its effects, the lens as it moves) is tools/life_shots.mjs's.
+ * running game has (its light, its effects, the lens as it moves) is tools/boss_life_shots.mjs's.
  *
  *   node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file or folder>] [--measure]
  *                                [--view near[,side ...]] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head]

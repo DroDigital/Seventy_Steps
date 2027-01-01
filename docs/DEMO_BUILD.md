@@ -48,7 +48,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (441 of them: world 125, creatures 132, story 114, assets 28, render 11, ui 6, oils 25). A rule
+   name. The rules are in `tools/demo/rules/` (450 of them: world 134, creatures 130, story 114, assets 30, render 11, ui 6, oils 25). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule. Vite builds each worker as a bundle of its own, which the page's plugins never see:
@@ -62,7 +62,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's, and of the effects in `audio/made` those of what it has (`hasEffect` in `tools/demo/rules/keep.ts`) (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
    cut down to them; the menus' views of its signs, of every mount its page offers and of the settings
-   (`tests/demo/plates.test.ts`: every view a page asks for ships); and the creature art in `tools/demo/art/`. Every
+   (`tests/demo/plates.test.ts`: every view a page asks for ships); the bodies of the far land its realms show, and the picture each of them wears (`public/far`); and the creature art in `tools/demo/art/`. Every
    CREDITS.md of the full game is left out, since their texts name what it holds; the fonts' licence texts ship with the fonts.
 5. **Creature art.** `tools/demo/pack_art.py` (needs `pip install pillow`) repacks the kept creatures from the full atlases
    (`public/creatures/reviewed` and `allies`) into `tools/demo/art/creatures/`, in the same schema. Each frame is copied pixel for

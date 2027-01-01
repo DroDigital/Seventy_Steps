@@ -321,7 +321,7 @@ one with `toward` is said for what is struck at the front, and turned to where t
 
 **Look at it as you write.** `tools/motion_strips.mjs` draws any row of any body in a few seconds, without a browser: `node tools/motion_strips.mjs out.png simon_orne stand:6 aside blow:orne_thrust chest:front:heavy --pair` is each of these by its
 clips alone and then with its life; `--was <file or folder>` sets it beside an older file of its motion; `--measure` says it in numbers: how far each part goes, what never moves, how far the feet slide, the sharpest jerk and where it is, and for a
-wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one that comes at another moment) how many pixels of the game's picture the struck place and the whole body go. What it does not draw is the game's light, its mist, and how a vapour parts: `tools/life_shots.mjs` films those in the running game.
+wound (`<part>:<side>:heavy`, and `:ahead`, `:turning`, `:after=<ticks>` for one that comes at another moment) how many pixels of the game's picture the struck place and the whole body go. What it does not draw is the game's light, its mist, and how a vapour parts: `tools/boss_life_shots.mjs` films those in the running game.
 
 ## What holds it
 
