@@ -126,10 +126,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..c3336e91b
+index 000000000..f0b5eb1a1
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,85 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -167,8 +167,7 @@ index 000000000..c3336e91b
 +  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
 +  waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
 +  maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
-+  opens: 4, // metres along the way he presses within which, where there is none, the limbs in it let him out; if that does not free him, whatever stands there does...
-+  lets: 40, // ...for so many frames, and till he is clear of them
++  lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
 +
 +  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
 +
@@ -965,10 +964,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..15a27828a
+index 000000000..7c96f2a07
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,668 @@
+@@ -0,0 +1,711 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1009,7 +1008,7 @@ index 000000000..15a27828a
 +  pace: number;
 +  deep: number; // how deep he still stood in a part as the last step ended
 +  pressed: number;
-+  out: number; // 0: he is held; 1: the limbs that stand in the way he presses let him out; 2: whatever stands there does...
++  out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
 +  opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
 +  left: number; // ...for so many frames yet, and till he is clear of it...
 +  through: boolean; // ...as he was not when the last step ended...
@@ -1036,6 +1035,7 @@ index 000000000..15a27828a
 +let allow = new Float32Array(256);
 +let whose = new Int32Array(256);
 +let which = new Int32Array(256);
++let kinds = new Uint8Array(256);
 +let [midX, midZ] = [new Float32Array(256), new Float32Array(256)];
 +let count = 0;
 +
@@ -1051,10 +1051,11 @@ index 000000000..15a27828a
 +  allow = grow(allow, 1);
 +  midX = grow(midX, 1);
 +  midZ = grow(midZ, 1);
-+  const [w, i] = [new Int32Array(size), new Int32Array(size)];
++  const [w, i, k] = [new Int32Array(size), new Int32Array(size), new Uint8Array(size)];
 +  w.set(whose);
 +  i.set(which);
-+  [whose, which] = [w, i];
++  k.set(kinds);
++  [whose, which, kinds] = [w, i, k];
 +}
 +
 +let [outX, outZ] = [0, 0]; // the way out of the part last measured
@@ -1127,6 +1128,7 @@ index 000000000..15a27828a
 +    for (let k = 0; k < 7; k++) near[w + k] = caps[o + k];
 +    whose[count] = id;
 +    which[count] = i;
++    kinds[count] = p.kind[i];
 +    midX[count] = p.x;
 +    midZ[count] = p.z;
 +    allow[count] = 0;
@@ -1134,10 +1136,10 @@ index 000000000..15a27828a
 +  }
 +}
 +
-+/** The deepest he stands in what is about him, past what each part is allowed. */
-+function worst(x: number, y: number, z: number, radius: number, height: number): number {
++/** The deepest he stands in what is about him, past what each part is allowed; not in what is of the kind `but`. */
++function worst(x: number, y: number, z: number, radius: number, height: number, but = 0): number {
 +  let deep = 0;
-+  for (let k = 0; k < count; k++) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
++  for (let k = 0; k < count; k++) if (!(kinds[k] & but)) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
 +  return deep;
 +}
 +
@@ -1161,9 +1163,9 @@ index 000000000..15a27828a
 +
 +const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
 +const trial = { x: 0, y: 0, z: 0 };
-+/** Whether one could stand at (x, z): clear of the parts about him, and of the walls. */
-+function stands(g: Game, x: number, y: number, z: number, radius: number, height: number): boolean {
-+  if (worst(x, y, z, radius, height) > SOLID.skin) return false;
++/** Whether one could stand at (x, z): clear of the parts about him (but for those of the kind `but`), and of the walls. */
++function stands(g: Game, x: number, y: number, z: number, radius: number, height: number, but = 0): boolean {
++  if (worst(x, y, z, radius, height, but) > SOLID.skin) return false;
 +  trial.x = x;
 +  trial.y = y;
 +  trial.z = z;
@@ -1191,31 +1193,43 @@ index 000000000..15a27828a
 +  }
 +}
 +
-+/** Whether there is a way on foot from where he stands to out past `reach` metres from (cx, cz), over ground clear of what is about him. */
-+function wayOut(g: Game, at: { x: number; y: number; z: number }, cx: number, cz: number, reach: number, radius: number, height: number): boolean {
++const CELLS = 4096; // either way, of the ground that is looked over for a way out
++const cellOf = (ix: number, iz: number): number => (ix + CELLS) * 2 * CELLS + iz + CELLS;
++const acrossOf = (cell: number): number => Math.floor(cell / (2 * CELLS)) - CELLS;
++const alongOf = (cell: number): number => (cell % (2 * CELLS)) - CELLS;
++
++/**
++ * The way on foot from where he stands to out past `reach` metres from (cx, cz), over ground clear of what is about him, but for the parts of the kind
++ * `but`: the places it goes by, each the cell of a net laid about him, from the last back to his own. None: there is no such way.
++ */
++function wayOut(g: Game, at: { x: number; y: number; z: number }, cx: number, cz: number, reach: number, radius: number, height: number, but = 0): number[] | null {
 +  const { cell, most } = SOLID.maze;
-+  const seen = new Set<number>([0]);
-+  const next: number[] = [0, 0];
-+  while (next.length && seen.size < most) {
++  const begun = cellOf(0, 0);
++  const came = new Map<number, number>([[begun, begun]]); // each place that was come to, and where from
++  const next: number[] = [begun];
++  while (next.length && came.size < most) {
 +    // the furthest out first: where there is a way, it is soon found
 +    let best = 0;
 +    let far = -1;
-+    for (let i = Math.max(0, next.length - 80); i < next.length; i += 2) {
-+      const d = (at.x + next[i] * cell - cx) ** 2 + (at.z + next[i + 1] * cell - cz) ** 2;
++    for (let i = Math.max(0, next.length - 40); i < next.length; i++) {
++      const d = (at.x + acrossOf(next[i]) * cell - cx) ** 2 + (at.z + alongOf(next[i]) * cell - cz) ** 2;
 +      if (d > far) [far, best] = [d, i];
 +    }
-+    const [ix, iz] = [next[best], next[best + 1]];
-+    next.splice(best, 2);
-+    if (far > reach * reach) return true;
++    const here = next.splice(best, 1)[0];
++    if (far > reach * reach) {
++      const way = [here];
++      while (way[way.length - 1] !== begun) way.push(came.get(way[way.length - 1])!);
++      return way;
++    }
 +    for (let k = 0; k < 4; k++) {
-+      const [jx, jz] = [ix + (k === 0 ? 1 : k === 1 ? -1 : 0), iz + (k === 2 ? 1 : k === 3 ? -1 : 0)];
-+      const key = (jx + 4096) * 8192 + jz + 4096;
-+      if (seen.has(key)) continue;
-+      seen.add(key);
-+      if (stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height)) next.push(jx, jz);
++      const [jx, jz] = [acrossOf(here) + (k === 0 ? 1 : k === 1 ? -1 : 0), alongOf(here) + (k === 2 ? 1 : k === 3 ? -1 : 0)];
++      const key = cellOf(jx, jz);
++      if (came.has(key) || !stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height, but)) continue;
++      came.set(key, here);
++      next.push(key);
 +    }
 +  }
-+  return seen.size >= most;
++  return came.size >= most ? [begun] : null; // (a field that wide shuts nobody in)
 +}
 +
 +/** Whether `who` is where the parts of a body are to be met: on his feet, and neither walked, carried nor falling. */
@@ -1553,26 +1567,54 @@ index 000000000..15a27828a
 +  h.pressed = 0;
 +  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
 +  gatherAll(g, h, who, tr, from, radius, height, wide * 2, 'looks');
-+  if (h.out === 0) {
-+    if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;
-+  }
-+  h.out = Math.min(2, h.out + 1);
++  const way = (but: number): number[] | null => wayOut(g, tr.pos, cx, cz, wide + radius, radius, height, but);
++  if (h.out === 0 && way(0)) return;
 +  h.left = SOLID.lets;
-+  open(g, h, tr.pos, m.vx, m.vz, radius, height);
++  while (++h.out < 3) { // through the thinnest that lets him by: between two ropes, and not through a foot
++    const kind = h.out === 1 ? THIN : LIMB;
++    const by = way(kind);
++    if (by && opened(g, h, tr.pos, by, kind, radius, height)) return;
++  }
++  h.out = 3;
++  openAll(g, h, tr.pos, m.vx, m.vz, radius, height);
 +}
 +
-+/** Opens to him what of the parts about him stands in the way he goes: nothing else of it, and nothing that comes at him after. */
-+function open(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
++const letBy = (g: Game, h: Hold, k: number): void => {
++  const n = solidParts(g, whose[k])!.n;
++  let on = h.opens.get(whose[k]);
++  if (!on || on.length !== n) h.opens.set(whose[k], (on = new Uint8Array(n)));
++  on[which[k]] = 1;
++};
++
++/** Opens to him the limbs of the kind `kind` that the way `way` leads through, and nothing else, and sends him past the first of them; false where it leads through none. */
++function opened(g: Game, h: Hold, at: { x: number; y: number; z: number }, way: readonly number[], kind: number, radius: number, height: number): boolean {
++  const { cell } = SOLID.maze;
++  let [through, past, to] = [false, false, way[0]];
++  for (let i = way.length - 1; i >= 0; i--) {
++    const [x, z] = [at.x + acrossOf(way[i]) * cell, at.z + alongOf(way[i]) * cell];
++    let clear = true;
++    for (let k = 0; k < count; k++) {
++      if (!(kinds[k] & kind) || depthOf(near, k * 7, x, at.y, z, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
++      letBy(g, h, k);
++      [clear, through] = [false, true];
++    }
++    if (clear && through && !past) [past, to] = [true, way[i]];
++  }
++  const far = Math.hypot(acrossOf(to), alongOf(to));
++  if (!through || far === 0) return false;
++  [h.goX, h.goZ] = [acrossOf(to) / far, alongOf(to) / far];
++  return true;
++}
++
++/** Opens to him all that stands in the way he goes: nothing else of it, and nothing that comes at him after. */
++function openAll(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
 +  const pace = Math.hypot(vx, vz) || 1;
 +  [h.goX, h.goZ] = [vx / pace, vz / pace];
-+  const far = h.out > 1 ? wide * 2 : SOLID.opens;
 +  for (let k = 0; k < count; k++) {
-+    const p = solidParts(g, whose[k])!;
-+    if (h.out < 2 && !(p.kind[which[k]] & LIMB)) continue;
-+    let on = h.opens.get(whose[k]);
-+    if (!on || on.length !== p.n) h.opens.set(whose[k], (on = new Uint8Array(p.n)));
-+    for (let d = 0; d <= far && !on[which[k]]; d += radius / 2) {
-+      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) > 0) on[which[k]] = 1;
++    for (let d = 0; d <= wide * 2; d += radius / 2) {
++      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
++      letBy(g, h, k);
++      break;
 +    }
 +  }
 +}
