@@ -14,6 +14,7 @@ const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
 const [ROSE, DUSK, BLUSH] = [hex('#c98486'), hex('#8a575c'), hex('#dfb5ae')];
 const HOLLOW = hex('#5c3639'); // (a rose's throat)
+const [DULL, DIM, GREY] = [hex('#1f2c2c'), hex('#485957'), hex('#96a5a0')]; // (the hearts', greyer than all the rest: a broad leaf shows its colour as no blade does)
 const [BLUE, NIGHT] = [hex('#7c9fd0'), hex('#3f5a92')];
 const [WOOD, BARK] = [hex('#6a5f59'), hex('#3a3433')];
 
@@ -268,14 +269,14 @@ function paint(b: Brush): void {
   }
   { // a leaf like a heart: two round lobes, and a point that bows
     const p = b.pen('heart');
-    const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(mixed(DEEP, MID, 0.34), MID, 0.3 * out), k);
+    const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(DULL, DIM, 0.34 + 0.2 * out), k);
     p.disc([64 - 27, 29], 24, lobe(0.84));
     p.disc([64 + 27, 29], 24, lobe(1.02));
     const half = (t: number): number => 50 * (t < 0.1 ? 0.96 + 0.4 * t : Math.cos((Math.PI / 2) * ((t - 0.1) / 0.9) ** 1.12) ** 0.94) * (1 - 0.16 * Math.sin(Math.PI * t));
     p.stroke(bow([64, 37], [67, 126], 0.03), half, (t, s) => {
       const a = Math.abs(s);
       const vein = a < 0.045 ? 1.16 : Math.abs(((a * 0.5 + t * 1.2) * 4.5) % 1 - 0.5) < 0.07 ? 1.07 : 1; // (faint: it is the leaf one is to see)
-      const own = mixed(mixed(DEEP, MID, 0.3 + 0.5 * t), TIP, 0.34 * Math.max(0, t - 0.55) / 0.45);
+      const own = mixed(mixed(DULL, DIM, 0.3 + 0.5 * t), GREY, 0.34 * Math.max(0, t - 0.55) / 0.45);
       return lit(mixed(own, WOOD, t > 0.94 ? 0.5 : 0), vein * (s > 0 ? 1.04 : 0.8));
     }, 1, { bites: [[108, 62, 7]] });
   }
