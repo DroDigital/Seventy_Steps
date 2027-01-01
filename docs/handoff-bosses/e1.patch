@@ -668,7 +668,7 @@ index 3726aaf99..e75689837 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..d7ca0fccf 100644
+index 7d31a77c9..97c32ae04 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,9 +45,12 @@ export const FEET = {
@@ -697,7 +697,7 @@ index 7d31a77c9..d7ca0fccf 100644
    eases: 26 * DEG, // ...and so near to that it hardly rolls at all: it is taken up instead
    under: 0.1, // of the leg: how much further ahead of the ankle than it is the hip is reckoned: a leg straight over its foot stands up on its toes
 -  picks: { most: 20 * DEG, over: 0.18 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; and how much of that way it takes to do so, and to let them down
-+  picks: { most: 20 * DEG, over: 0.18, toes: 0.1 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; how much of that way it takes to do so, and to let them down; and how far ahead of its ankle they are to be for that, of the leg
++  picks: { most: 20 * DEG, over: 0.18, toes: 0.45 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; how much of that way it takes to do so, and to let them down; and how much of their own length ahead of its ankle they are to be for that
    loose: 4 * DEG, // rolled no further than this it may roll any other way at once...
    comes: 200 * DEG, // ...and further, the way it rolls comes round by no more than this in a second
  } as const;
@@ -2563,7 +2563,7 @@ index 000000000..77f66e092
 +  };
 +}
 diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
-index a0d10a883..6f0deb4e8 100644
+index a0d10a883..8b204ae95 100644
 --- a/src/render/models/life/legs.ts
 +++ b/src/render/models/life/legs.ts
 @@ -7,21 +7,22 @@
@@ -2592,7 +2592,19 @@ index a0d10a883..6f0deb4e8 100644
    /** Nothing is known of how it stood. */
    forget(): void;
  }
-@@ -59,6 +60,9 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -51,6 +52,11 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+   const lows = lowsOf(model, legs, treads, clips);
+   const floors = lows.map((low) => Math.min(0, Math.max(-FEET.sunk * model.height, low))); // what each sole stands on: the ground, or a little in it, where its maker has it so
+   const hovers = lows.map((low, i) => (!legs[i].hand && low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
++  const toed = legs.map(({ bones }, i) => { // how far ahead of its ankle the toes of each are
++    const { felt, ahead: [x, z] } = treads[i];
++    const [ax, , az] = model.bones[bones[bones.length - 1]].at;
++    return Math.max(1e-3, ...felt.map(({ at }) => (at[0] - ax) * x + (at[2] - az) * z));
++  });
+   let drop = 0; // how far the hips are brought down...
+   let props = 0; // ...and how far the body is held up over a leg that can fold no further
+   const straights = new Float32Array(legs.length); // how near straight each leg was let be...
+@@ -59,6 +65,9 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
    const lowered = new Float32Array(legs.length); // ...how much lower it was...
    const least = new Float32Array(legs.length); // ...how near is too near...
    const sits = new Float32Array(legs.length); // ...and how far each is let down, where its clip has it hang a little over the ground it bears on
@@ -2602,7 +2614,7 @@ index a0d10a883..6f0deb4e8 100644
  
    /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
    const L: [number, number, number] = [0, 0, 0];
-@@ -172,10 +176,10 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -172,10 +181,10 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
      const [ux, uz] = [on[0] / level, on[2] / level];
      const a = legs[i].bones[legs[i].bones.length - 1] * 3;
      const along = (v[0] - stand.p[a]) * ux + (v[2] - stand.p[a + 2]) * uz;
@@ -2611,11 +2623,11 @@ index a0d10a883..6f0deb4e8 100644
      const u = feet.through[i];
      const goes = feet.drawn[i] ? feet.clear[i] / (FEET.skims * model.height) : Math.min(u, 1 - u) / over; // (how well it is on its way)
 -    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(goes) : 0;
-+    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * legs[i].length)) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
++    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * toed[i])) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
      if (by < 1e-3) return false;
      rolled(-by, ux, uz, v, 0, turn, 0);
      return true;
-@@ -229,8 +233,25 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -229,8 +238,25 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
      leg.below.forEach(bring);
    };
  
@@ -2641,7 +2653,7 @@ index a0d10a883..6f0deb4e8 100644
        drop = 0;
        props = 0;
        hangs.fill(0);
-@@ -241,7 +262,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -241,7 +267,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
        spins.fill(0);
        falls.fill(0);
      },
@@ -2650,7 +2662,7 @@ index a0d10a883..6f0deb4e8 100644
        const { p } = stand;
        let lacks = 0;
        let crowds = 0;
-@@ -281,7 +302,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -281,7 +307,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
        lacks *= much;
        drop += (lacks - drop) * near((lacks > drop ? DROP.down : DROP.up) * root, dt);
        props += (crowds * much - props) * near((crowds * much > props ? DROP.holds : DROP.frees) * root, dt);
@@ -2659,7 +2671,7 @@ index a0d10a883..6f0deb4e8 100644
        if (Math.abs(up) > 1e-4 && hips >= 0) {
          carryBone(model, pose, stand, hips, 0, up, 0);
          p[hips * 3 + 1] += up;
-@@ -330,6 +351,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -330,6 +356,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
            lays(); // (its toes are already turned as they are to be)
          }
          if (knees && Math.abs(knees[i] * knocked * lets) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked * lets, turn, 0);
@@ -3169,7 +3181,7 @@ index e401fa62e..86f109dcf 100644
    const clips = [...model.clips.values()];
    for (const clip of clips) menders.set(clip, mender);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..3d994d408 100644
+index 7c60fc975..501b14c52 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -3320,7 +3332,7 @@ index 7c60fc975..3d994d408 100644
 -      wheelAt(clip, pace.yaw, wheel);
 -      const from = begins && feet ? wheelsFrom(gaitOf(model, rig, clip, false), rig, Math.sign(wheel.round) || 1) : cycle;
 +      const gait = gaitOf(model, rig, clip, false);
-+      wheelAt(clip, pace.yaw, roomOf(model, rig, gait), wheel);
++      wheelAt(clip, pace.yaw, bound ? Infinity : roomOf(model, rig, gait), wheel); // (who goes in bounds comes round in them, and sets no paw beside the other)
 +      const from = begins && feet ? wheelsFrom(gait, rig, Math.sign(wheel.round) || 1) : cycle;
        return from + Math.sign(wheel.round) * wheel.rate * dt;
      },
