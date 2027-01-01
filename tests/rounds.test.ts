@@ -93,10 +93,10 @@ describe('those that keep a round', () => {
     for (const r of all.slice(0, 3)) {
       const l = raise(r);
       const acts = new Set<string>();
-      let [went, was] = [0, { x: l.x, z: l.z }];
+      let [went, about, was] = [0, false, { x: l.x, z: l.z }];
       pass(l, 0, 240, FAR, 0, () => {
-        if (l.mode === 'gone') {
-          was = { x: l.x, z: l.z };
+        if (l.mode === 'gone' || !about) { // (it begins at whichever place it likes)
+          [about, was] = [l.mode !== 'gone', { x: l.x, z: l.z }];
           return;
         }
         expect(l.mode).not.toBe('flee');
@@ -124,10 +124,11 @@ describe('those that keep a round', () => {
       t = pass(l, t, 1.2, at((def.startle + def.watch!) / 2), 1.5, () => void (looked ||= l.mode === 'rest' && /look|glance/.test(l.act ?? '')));
       expect(looked || l.mode === 'rest').toBe(true);
       const me = at(def.startle * 0.7);
-      let [fled, past, was] = [false, 0, { x: l.x, z: l.z }];
+      let [fled, past, was, last] = [false, 0, { x: l.x, z: l.z }, { x: l.x, z: l.z }];
       t = pass(l, t, (def.flight ?? 7) + 4, me, 1.5, () => {
         fled ||= l.mode === 'flee';
         if (l.mode === 'gone') return;
+        last = l.seen > 0.3 ? { x: l.x, z: l.z } : last;
         const d = Math.hypot(l.x - was.x, l.z - was.z);
         past = Math.max(past, Math.hypot(l.x - me.x, l.z - me.z));
         if (d < 0.5) return;
@@ -136,6 +137,7 @@ describe('those that keep a round', () => {
       });
       expect(fled).toBe(true);
       expect(past).toBeGreaterThan(def.startle);
+      expect(!sightClear(me.x, me.z, last.x, last.z) || Math.hypot(last.x - me.x, last.z - me.z) > 20, 'never gone before their eyes').toBe(true);
       expect(l.mode === 'gone' || l.seen < 1 || !sightClear(me.x, me.z, l.x, l.z) || Math.hypot(l.x - me.x, l.z - me.z) > def.startle).toBe(true);
     }
   });

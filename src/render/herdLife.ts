@@ -38,10 +38,13 @@ const TAU = Math.PI * 2;
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
 const between = (l: Life, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * l.rng();
 
+const GREAT = 0.7; // metres: what is larger needs more room to go through...
+const GIRTH = 0.24; // ...a share of its size to either side
+
 /** Its ground a way `to` is open to it: nothing stands in it, it is no cliff and no water (unless that is where it lives). */
 function open(l: Life, x: number, z: number): boolean {
   const wades = l.nest.herd!.rule.ground.depth;
-  return foothold(x, z, wades) && (!!wades || waterOver(x, z) < 0) && wayClear(l.x, l.z, x, z);
+  return foothold(x, z, wades) && (!!wades || waterOver(x, z) < 0) && wayClear(l.x, l.z, x, z, l.def.size > GREAT ? l.def.size * GIRTH : undefined);
 }
 
 /** What one does where it stands: of its kind's own ways one, or else it grazes, or sits (`share`: how often it grazes). */
@@ -98,7 +101,8 @@ export function scare(c: Company, from: XZ, time: number): boolean {
     if (l.def.goes === 'flies') {
       const turn = best + (l.rng() - 0.5) * 0.7;
       [l.vx, l.vz, l.vy] = [Math.sin(turn) * l.def.speed, Math.cos(turn) * l.def.speed, l.def.climb ? l.def.climb[0] * (0.8 + 0.4 * l.rng()) : 1.5 + l.rng() * 1.2];
-    } else [l.vx, l.vz] = [Math.sin(best) * l.def.speed, Math.cos(best) * l.def.speed];
+    } else if (c.herd.rule.ways) [l.vx, l.vz] = [0, 0]; // (a great beast has yet to gather way)
+    else [l.vx, l.vz] = [Math.sin(best) * l.def.speed, Math.cos(best) * l.def.speed];
   }
   return true;
 }
@@ -130,7 +134,13 @@ const settle = (l: Life): void => void (l.y = ground(l.x, l.z));
 /** Running: along the company's way by a path of its own, round what stands in it. */
 function runs(l: Life, c: Company, dt: number, def: Critter): void {
   const zig = def.zig ? Math.sin(l.t * def.zig[1] + l.phase) * def.zig[0] * Math.min(1, l.t * 1.5) : 0;
-  let want = l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way + (l.phase / TAU - 0.5) * 0.5 + zig + (l.turned ?? 0);
+  let want = l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way + (((l.phase / TAU) % 1) - 0.5) * 0.5 + zig + (l.turned ?? 0);
+  if (!l.to && c.from) { // never at whoever it runs from, though the others' way leads by them
+    const off = Math.hypot(l.x - c.from.x, l.z - c.from.z);
+    const clear = Math.atan2(l.x - c.from.x, l.z - c.from.z);
+    const aside = wrap(want - clear);
+    if (off < def.startle * 1.5 && Math.abs(aside) > H.aside) want = clear + Math.sign(aside) * H.aside;
+  }
   if ((l.looked = (l.looked ?? 0) - dt) <= 0) { // what is ahead of it, looked at now and then
     l.looked = 0.14;
     const ahead = Math.max(H.ahead, def.speed * H.sees);
@@ -141,8 +151,16 @@ function runs(l: Life, c: Company, dt: number, def: Critter): void {
       want += turn;
     } else if (!l.to) l.turned = (l.turned ?? 0) * 0.9;
   }
-  const square = steer(l, want, c.herd.rule.ways?.turns[1] ?? H.turn, dt);
-  const pace = def.speed * Math.min(1, 0.35 + l.t * 2.2) * Math.max(0.35, square);
+  const ways = c.herd.rule.ways;
+  const square = steer(l, want, (ways?.turns[1] ?? H.turn) * (ways ? 1 + H.whirls * Math.max(0, 1 - l.t / 0.9) : 1), dt); // (it comes round on its haunches, and then goes)
+  let pace = def.speed * Math.min(1, 0.35 + l.t * 2.2) * Math.max(0.35, square);
+  if (ways) {
+    const now = Math.hypot(l.vx, l.vz);
+    const bar = !l.to && !open(l, l.x + Math.sin(l.face) * def.size, l.z + Math.cos(l.face) * def.size); // (something before its very breast)
+    const will = def.speed * (bar ? 0 : Math.max(0.06, square));
+    pace = now + Math.max(-26 * dt, Math.min(H.gathers * dt, will - now));
+    if (bar) pace = Math.min(pace, 0.4);
+  }
   [l.vx, l.vz] = [Math.sin(l.face) * pace, Math.cos(l.face) * pace];
   [l.x, l.z] = [l.x + l.vx * dt, l.z + l.vz * dt];
   settle(l);
@@ -252,7 +270,11 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     else if (!def.sidles) {
       const walk = def.pace ?? 0.9;
       const square = steer(l, Math.atan2(dx, dz), ways?.turns[0] ?? def.turns ?? 2.4, dt);
-      const now = walk * Math.max(0.1, square) * Math.min(1, 0.3 + l.t * 1.4) * Math.min(1, 0.35 + left);
+      let now = walk * Math.max(0.1, square) * Math.min(1, 0.3 + l.t * 1.4) * Math.min(1, 0.35 + left);
+      if (ways && (left > 0.7 || square < 0.95) && !open(l, l.x + Math.sin(l.face) * 0.6, l.z + Math.cos(l.face) * 0.6)) { // (coming round it would go into something: it turns where it stands)
+        now = 0;
+        if (square > 0.99) l.t = 99;
+      }
       [l.vx, l.vz] = [Math.sin(l.face) * now, Math.cos(l.face) * now];
       [l.x, l.z] = [l.x + l.vx * dt, l.z + l.vz * dt];
       settle(l);
