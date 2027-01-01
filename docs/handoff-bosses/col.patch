@@ -82,7 +82,7 @@ index 000000000..3e59bcb8f
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +- a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index e2daf6106..ebf34e531 100644
+index 01d799483..cd2cee4d3 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -1002,6 +1002,12 @@ New work adds its line here, not to CLAUDE.md.

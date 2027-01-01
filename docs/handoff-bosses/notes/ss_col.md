@@ -14,3 +14,7 @@
   b5.jsonl = before measure, bd_before.jsonl = before bots, bd_live = after bots (interim). press.mjs + shots.json = picture script (servers 5190 mine/5191 before, pids in col/dev519x.pid).
 - 10:25 DONE: one living body per horror (livingBodies.ts `shown`/`step`), modelViews draws it between its last two steps: 60 Hz exact 0, 30/144 Hz mean <= 1.5 cm. Committed. bd_final.log: bots clip 0.0 % in most fights; left: ghatanothoa 14.5 (face, roots), cthulhu 6.9 (feet), dagon 4.9, shub 3.9, colossus 2.6, azathoth 2.3 (root 4.75 m). Next: look at those (botwhy.ts), then the 9 failing cases of tests/bossSolid (t2.log), then v5 measure.
 - 11:05 tests/bossSolid rewritten (freeze() in solidMeasure: a body drawn no further; walk-out walker; SOLID.strides .2 for a colossus's limbs) and green; running v5 measure (all.sh -> col/v5.jsonl). Then: bossSolidPose umr_at_tawil .009, covering tests, pictures, bands, cost, merge, docs, commit.
+
+# ss_col (fifth helper)
+- 13:57 taken up at 8ed244708 + nine uncommitted files. Reading, then commit them, merge base, look at v5 against b5.
+- committed the nine files, merged base (a51a67e7), tsc clean. Reading v5 against b5; next: blows that stopped landing (yog_quarters 4>1, azathoth dance 4>0, umr_veil 1>0), ghatanothoa bot 15 %, azathoth walks 4 m.
