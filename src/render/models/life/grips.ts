@@ -68,6 +68,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
   const hinge = new Float32Array([1, 0, 0, 1]);
   const [Q, V, P] = [new Float32Array(4), new Float32Array(3), new Float32Array(3)];
   let [speed, apart, since, last, fresh, landed, needed] = [0, 0, 0, -1, true, false, false];
+  let dead = 0; // seconds it has been dying
 
   /** How far the wrist of `h` is from its shoulder. */
   const long = ({ p }: Stand, { limb: { bones } }: Hand): number => {
@@ -163,7 +164,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
       return landed;
     },
     forget() {
-      [speed, apart, last, fresh, landed] = [0, 0, -1, true, false];
+      [speed, apart, last, fresh, landed, dead] = [0, 0, -1, true, false, 0];
     },
     step(lay, turned, dt, dying, busy) {
       landed = false;
@@ -172,6 +173,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
       speed += (turned / dt - speed) * near(GRIPS.feels, dt);
       needed = !busy && !dying && Math.abs(speed) > GRIPS.needs;
       apart += dt;
+      dead = dying ? dead + dt : 0;
       let [hauls, leans] = [0, 0];
       for (const h of hands) {
         h.at[0] = wrap(h.at[0] - turned);
@@ -191,6 +193,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
     },
     hold(pose, stand, thrown) {
       const { p, q } = stand;
+      const gives = smooth((dead - GRIPS.dies[0]) / (GRIPS.dies[1] - GRIPS.dies[0]));
       for (const h of hands) {
         const { bones } = h.limb;
         const [hip, end] = [bones[0], bones[bones.length - 1]];
@@ -223,10 +226,11 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         P[0] = Math.sin(h.at[0]) * h.at[1];
         P[1] = h.at[2] + (h.free ? GRIPS.lifts * height * smooth(2 * (1 - h.holds)) : 0); // (let go of, it is off the floor before it goes anywhere)
         P[2] = Math.cos(h.at[0]) * h.at[1];
-        // its elbow stands up over the brick, and out
+        // its elbow stands up over the brick, and out; and falls out to the side as it dies
         const [tx, ty, tz] = [P[0] - p[s], P[1] - p[s + 1], P[2] - p[s + 2]];
-        const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1], Math.cos(h.at[0]) * GRIPS.elbow[1]];
-        const dy = GRIPS.elbow[0];
+        const falls = h.side * GRIPS.falls[1] * gives;
+        const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1] + Math.cos(h.at[0]) * falls, Math.cos(h.at[0]) * GRIPS.elbow[1] - Math.sin(h.at[0]) * falls];
+        const dy = GRIPS.elbow[0] + (GRIPS.falls[0] - GRIPS.elbow[0]) * gives;
         const r = hip * 4;
         turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [dy * tz - dz * ty, dz * tx - dx * tz, dx * ty - dy * tx], V);
         const by1 = 1 / (Math.hypot(V[0], V[1], V[2]) || 1);
