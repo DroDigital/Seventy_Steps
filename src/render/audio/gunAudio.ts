@@ -1,5 +1,5 @@
 /**
- * The revolver heard (2026-12-28; docs/IMPACT.md §6): the hammer drawn on its frame, then at the shot the crack, the push and the slap of the
+ * The revolver heard (2026-12-28; docs/IMPACT.md §6): the hammer drawn on its frame, then the shot, a whole recording of one, and the slap of the
  * iron, the answer of the place he stands in (a moor, a wood, a street, a room, a cellar, a cave), and what the ball found, as late as it
  * flew and its sound came back; the bed and the music give way a moment (audio/engine.ts `duck`), the one-shots never. The reload is each
  * thing his hands do, on the frame they do it (data/gunSounds.ts), the empties on the ground he stands on, a cartridge for each he has.
@@ -54,8 +54,8 @@ export function gunPlace(g: Game, at: V3): GunPlace {
 
 const layer = (set: SampleSetId, gain: number, carry: BlowLayer['carry'], delay = 0, pitch = 1): BlowLayer => ({ set, gain, pitch, delay, carry });
 
-/** The shot itself: the crack, the push, the slap of the iron. */
-export const shotLayers = (): BlowLayer[] => [layer('gunCrack', MIX.crack, 'crack'), layer('gunBody', MIX.body, 'body'), layer('gunDry', MIX.slap.gain, 'crack', 0.001, MIX.slap.pitch)];
+/** The shot itself, and the slap of the iron. */
+export const shotLayers = (): BlowLayer[] => [layer('gunShot', MIX.shot, 'body'), layer('gunDry', MIX.slap.gain, 'crack', 0.001, MIX.slap.pitch)];
 
 const FOUND: Readonly<Record<StruckSurface, SampleSetId>> = { wood: 'shotWood', stone: 'shotStone', earth: 'shotEarth', water: 'shotWater' };
 
@@ -123,7 +123,7 @@ export function createGunAudio(d: { g: Game; ear: ImpactEar; duck: (amount: numb
       return ear.ready('gunRound');
     },
     shot(e) {
-      if (!isPilot(g, e.shooter) || !ear.ready('gunCrack')) return false;
+      if (!isPilot(g, e.shooter) || !ear.ready('gunShot')) return false;
       const mine = e.shooter === hostId(g);
       const gain = mateOf(e.shooter);
       const tail = GUN_TAIL[gunPlace(g, e.from)];
