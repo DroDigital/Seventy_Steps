@@ -83,7 +83,7 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   bullfrog: { still: 'bullfrog', scale: 1, spread: 0.16, tone: 0.2, watches: 0, night: [1.6, 1.5], shine: { rgb: [0.62, 0.86, 0.5], size: 0.006, power: 0.7, own: 0, aside: 0.95 } },
   crab: { still: 'crab', scale: 1, spread: 0.24, tone: 0.2, watches: 0, night: [1.5, 1.4] },
   fish: { still: 'fish', scale: 1, spread: 0.2, tone: 0.12, watches: 0, night: [3, 2.8] },
-  seal: { still: 'seal', scale: 1.05, spread: 0.13, tone: 0.2, watches: 17, lies: [0.8, 0.3], night: [1.35, 1.25] },
+  seal: { still: 'seal', scale: 1.05, spread: 0.13, tone: 0.2, watches: 17, lies: [0.8, 0.3], night: [1.95, 1.75] },
   grazer: { still: 'grazer', scale: 1, spread: 0.16, tone: 0.2, watches: 0, lies: [0.18, 0.1], night: [2.9, 2.5] },
   lizard: { still: 'lizard', scale: 1, spread: 0.2, tone: 0.2, watches: 0, night: [1.6, 1.5] },
   crab_pale: { still: 'crab_pale', scale: 1.04, spread: 0.26, tone: 0.12, watches: 0, night: [3, 2.6] },
