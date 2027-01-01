@@ -37,7 +37,7 @@ vec3 vaulted(vec3 d, vec3 col, float t) {
   float v3 = 1.0 - abs(2.0 * sf(p * 4.4 + 3.1 * w + vec2(0.0, t * 0.03), 2.0 + t * 0.07) - 1.0);
   float veins = 0.8 * pow(v1, 9.0) * (0.3 + 0.8 * gust) + 0.6 * pow(v2, 13.0) * (0.15 + gust) + 0.35 * pow(v3, 12.0) * gust;
   float body = smoothstep(0.3, 0.78, seethe);
-  vec3 c = mix(vec3(0.006, 0.014, 0.05), vec3(0.028, 0.092, 0.25), body) * (0.55 + 0.65 * gust);
+  vec3 c = mix(vec3(0.005, 0.012, 0.042), vec3(0.024, 0.078, 0.212), body) * (0.55 + 0.65 * gust);
   c += vec3(0.2, 0.46, 0.78) * veins * flick * 0.54 + vec3(0.6, 0.85, 1.0) * pow(veins, 2.6) * flick * 0.34;
   c += vec3(0.1, 0.24, 0.42) * exp(-up * 6.0) * 0.14;
   float off = turnTo(atan(d.x, d.z), atan(uPlace.x, uPlace.z));
@@ -107,23 +107,6 @@ vec3 neighbour(vec3 d, vec3 col, float t) {
   return mix(col + sun, body, in1) + air;
 }
 
-// Light that comes down out of a sky in directions that contradict one another: five shafts, each from a side of its own.
-vec3 crossed(vec3 d, float t) {
-  vec3 light = vec3(0.0);
-  for (int i = 0; i < 5; i++) {
-    float fi = float(i);
-    float az = fi * 1.9 + 0.5 + 0.07 * sin(t * 0.05 + fi * 2.0);
-    float tip = 0.42 + 0.5 * hash(vec3(fi, 2.0, 7.0));
-    vec3 n = normalize(vec3(sin(az) * sin(tip), 0.28 * cos(fi * 2.3), cos(az) * sin(tip))); // a plane through the eye: a straight shaft across the sky
-    float off = dot(d, n);
-    vec3 way = normalize(cross(n, vec3(0.0, 1.0, 0.0)));
-    float along = dot(d, way) * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0);
-    float wide = 0.02 + 0.09 * smoothstep(-0.6, 1.0, along); // it widens one way or the other
-    float dust = 0.55 + 0.7 * sf(vec2(along * 5.0 + t * 0.02, off * 16.0 + fi * 5.0), 3.0);
-    light += mix(vec3(0.42, 0.42, 0.62), vec3(0.62, 0.55, 0.5), hash(vec3(fi, 4.0, 4.0))) * exp(-off * off / (wide * wide)) * dust * smoothstep(-0.9, 0.2, along) * 0.13;
-  }
-  return light * smoothstep(0.0, 0.2, d.y);
-}
 // What is seen through the arch that stands over the place (the arch itself is a thing of the far land, and is drawn there): another sky, no part of this one. Metres, on the plane it stands in.
 #define GATE_WIDE ${GATE.wide.toFixed(1)}
 #define GATE_SPRING ${GATE.spring.toFixed(1)}
@@ -139,7 +122,6 @@ float gateHides(vec3 d) {
   return step(gateFrom(gateOf(d, far)), GATE_WIDE);
 }
 vec3 gated(vec3 d, vec3 col, float t) {
-  col += crossed(d, t);
   float far;
   vec2 p = gateOf(d, far);
   if (abs(p.x) > 1e4 || d.y < -0.05) return col;

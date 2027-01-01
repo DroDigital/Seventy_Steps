@@ -78,7 +78,7 @@ describe('the skies (data/skies.ts)', () => {
   it('keep their numbers in their bounds', () => {
     for (const id of [null, ...Object.keys(SKIES)]) {
       const f = skyFormOf(id);
-      for (const [k, v] of Object.entries(f)) for (const n of Array.isArray(v) ? (v as number[]) : typeof v === 'number' ? [v] : []) expect(Number.isFinite(n), `${id} ${k}`).toBe(true);
+      for (const [k, v] of Object.entries(f)) for (const n of Array.isArray(v) ? (v.flat() as number[]) : typeof v === 'number' ? [v] : []) expect(Number.isFinite(n), `${id} ${k}`).toBe(true);
       for (const k of ['ring', 'dogs', 'pillar', 'corona', 'cirrus', 'rings', 'scales', 'lens', 'lid', 'bars', 'shaft', 'vortex', 'heaps', 'ships', 'vault', 'globe', 'gate', 'infall', 'nebulae', 'nova', 'own', 'keeps', 'beams'] as const satisfies readonly (keyof SkyForm)[]) {
         expect(f[k], `${id} ${k}`).toBeGreaterThanOrEqual(0);
         expect(f[k], `${id} ${k}`).toBeLessThanOrEqual(1);
