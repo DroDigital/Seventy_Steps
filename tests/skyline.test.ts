@@ -159,14 +159,16 @@ describe('the far land (round 19; made over 2026-12-31: render/skyline.ts, docs/
 
   it('takes the sky\'s light after all that changes it: what the night\'s end, a storm or the lightning made of it, in the same frame', () => {
     const scene = new THREE.Scene();
-    const sky = { ...Object.fromEntries(['uHorizon', 'uZenith', 'uMoonColor', 'uFogColor', 'uHourGlow', 'uHourDawn'].map((k) => [k, { value: new THREE.Vector3(0.1, 0.1, 0.1) }])), uMoonDir: { value: new THREE.Vector3(0, 0.6, 0.8) }, uHaze: { value: 1 }, uHour: { value: new THREE.Vector4() }, uFlash: { value: 0 }, uOver: { value: 0 } } as Record<string, THREE.IUniform>;
+    const sky = { ...Object.fromEntries(['uHorizon', 'uZenith', 'uMoonColor', 'uFogColor', 'uHourGlow', 'uHourDawn'].map((k) => [k, { value: new THREE.Vector3(0.1, 0.1, 0.1) }])), uSkyMid: { value: new THREE.Vector4(0.1, 0.1, 0.1, 0.3) }, uSide: { value: new THREE.Vector4() }, uSideShape: { value: new THREE.Vector2(6, 2) }, uMoonDir: { value: new THREE.Vector3(0, 0.6, 0.8) }, uHaze: { value: 1 }, uHour: { value: new THREE.Vector4() }, uFlash: { value: 0 }, uOver: { value: 0 } } as Record<string, THREE.IUniform>;
     const skyline = createSkyline(scene, realmLook(), sky);
     const camera = new THREE.PerspectiveCamera(58, 16 / 9);
     skyline.update(camera, 1, null, false);
     (sky.uHorizon!.value as THREE.Vector3).set(0.7, 0.2, 0.3);
+    (sky.uSide!.value as THREE.Vector4).set(3, 1, 0.4, 2);
     sky.uFlash!.value = 0.8;
     skyline.shade({} as THREE.WebGLRenderer);
     expect(farShared.uHorizon.value.x).toBeCloseTo(0.7, 5);
+    expect(farShared.uSide.value.toArray(), 'and the light that lies along one side of it').toEqual([3, 1, 0.4, 2]);
     expect(farShared.uFlash.value).toBeCloseTo(0.8, 5);
     const main = readFileSync(new URL('../src/main.ts', import.meta.url).pathname, 'utf8');
     expect(main.indexOf('skyline.shade(')).toBeGreaterThan(main.indexOf('life.update(camera')); // (the overcast, the eclipse and the lightning are laid on the sky there: render/worldLife.ts)
@@ -227,6 +229,35 @@ describe('the far land (round 19; made over 2026-12-31: render/skyline.ts, docs/
       }
       for (const def of SKYLINES.hub!.bodies) expect((scene.children.find((o) => o.name === def.id) as THREE.Mesh).visible, def.id).toBe(false);
     }
+  });
+
+  it('gives the card its memory back when it is well behind, and stands again as it was when one comes back to it', () => {
+    const scene = new THREE.Scene();
+    const skyline = createSkyline(scene, realmLook());
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9);
+    const bodies = (): THREE.Mesh[] => scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.visible && o.renderOrder >= FAR_ORDER.body && o.renderOrder < FAR_ORDER.sea);
+    let t = 0;
+    const stand = (region: string, seconds: number): void => {
+      const r = rectOf(region);
+      camera.position.set((r.x0 + r.x1) / 2, 30, (r.z0 + r.z1) / 2);
+      camera.updateMatrixWorld();
+      for (let i = 0; i < seconds * 10; i++) {
+        skyline.update(camera, (t += 0.1), region, false);
+        draw(scene);
+      }
+    };
+    const given = new Set<string>();
+    stand('rlyeh', 12);
+    const were = bodies().length;
+    for (const m of scene.children) if (m instanceof THREE.Mesh && m.renderOrder >= FAR_ORDER.body && m.renderOrder < FAR_ORDER.sea) m.geometry.addEventListener('dispose', () => given.add(m.uuid));
+    stand('rlyeh', 3);
+    expect(given.size, 'nothing of it while one is there').toBe(0);
+    stand('dreamlands', 20);
+    expect(given.size).toBeGreaterThan(0);
+    expect(skyline.stands('rlyeh')).toBe(false);
+    stand('rlyeh', 12);
+    expect(skyline.stands('rlyeh')).toBe(true);
+    expect(bodies().length).toBe(were);
   });
 
   it('what is seen through, and the ground itself, throw no shadow on it', () => {

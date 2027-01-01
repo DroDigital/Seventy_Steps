@@ -15,6 +15,7 @@ import { createElmo, hueAt, surgeAt } from '../src/render/wonders/elmo';
 import { FLECK, type Flecks } from '../src/render/wonders/flecks';
 import type { GlowLights } from '../src/render/wonders/glowLights';
 import { darkOver, newPass, shineOf } from '../src/render/wonders/growthWays';
+import { CREATURE_SETS } from '../src/data/creatureSets';
 import { createWonders, fought, skyOf } from '../src/render/wonders/index';
 import { companyAt, drift, type Company, type Medusa, type Seen, squaresAbout } from '../src/render/wonders/medusaLife';
 import { createMedusaRing, noteOf } from '../src/render/wonders/medusaRing';
@@ -440,7 +441,8 @@ describe('all of them', () => {
   it('are made with the world, so that no shader is built as one is first seen', () => {
     const scene = new THREE.Scene();
     const g = createWorldGame({ demo: false } as never);
-    const wonders = createWonders(scene, g, { sampleAt: () => false, recipe: () => false }, { plop: () => {}, seethe: () => {} });
+    const heard = new Set<string>();
+    const wonders = createWonders(scene, g, { sampleAt: () => false, recipe: () => false, beast: (who, what, _, range) => void heard.add(`${who}.${what}:${range}`) }, { plop: () => {}, seethe: () => {} });
     const before = scene.children.length;
     const camera = new THREE.PerspectiveCamera();
     const at = g.ecs.c.transform.get(g.player.id)!.pos;
@@ -449,7 +451,10 @@ describe('all of them', () => {
       [at.x, at.y, at.z] = [x, surface(x, z), z];
       camera.position.set(x, at.y + 1.7, z);
       for (let t = 0; t < 3; t += 0.1) wonders.update(camera, 100 + t, false);
+      for (const who of wonders.voices()) expect(Object.keys((CREATURE_SETS as Record<string, object>)[who] ?? {}).length, `${region}: ${who} has recordings of its own`).toBeGreaterThan(0);
+      if (region === 'dreamlands') expect(wonders.voices()).toContain('magah');
     }
+    for (const h of heard) expect(Object.keys((CREATURE_SETS as Record<string, object>)[h.split('.')[0]!]!), h).toContain(h.split(/[.:]/)[1]);
     expect(scene.children.length).toBe(before);
   });
 });

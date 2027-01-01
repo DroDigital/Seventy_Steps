@@ -138,6 +138,16 @@ describe('the lit fish of the lakes', () => {
     });
     expect(of).toBeGreaterThan(6);
   });
+  it("the land's own small waters have them too", () => {
+    const r = regionRect(REGIONS.find((q) => q.id === LAKE_FISH.region)!);
+    let [waters, lit] = [0, 0];
+    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x0) + 8; cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) for (const p of marshIn(cx, cz)) {
+      waters++;
+      if (lakeOf(p, 9109 + Math.round(p.x * 31 + p.z * 17)).fish.length > 2) lit++;
+    }
+    expect(waters).toBeGreaterThan(3);
+    expect(lit).toBeGreaterThan(waters * 0.7);
+  });
   it('are one draw, made with the world', () => {
     const scene = new THREE.Scene();
     createLakeFish(scene, { mesh: new THREE.Mesh(), begin() {}, put() {}, end() {} } as never);
@@ -154,7 +164,7 @@ describe('the dolphins about the island', () => {
     expect(long).toBeGreaterThan(1500);
     for (let s = 0; s < long; s += 4) {
       const p = onRing(ring, s);
-      expect(regionAt(p.x, p.z), `at ${s}`).toBeNull();
+      expect(regionAt(p.x, p.z), `at ${s}`).toBeUndefined();
       const bed = strandAt(p.x, p.z);
       expect(!bed || bed.y < WORLD.seaLevel - 1.2, `deep at ${s}`).toBe(true);
       const on = onRing(ring, s + PACK.speed / 60);

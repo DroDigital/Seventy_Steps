@@ -302,7 +302,7 @@ def _walk(f, n, strides):
     return drape(s, [-62 + 22.0 * (1 - over), -50 + 16.0 * (1 - over), -24, -6, 0])
 
 
-OFF = 0.30  # of a bound: when its feet leave the ground
+OFF = 0.23  # of a bound: when its feet leave the ground
 
 
 def _run(f, n, strides):
@@ -315,7 +315,7 @@ def _run(f, n, strides):
     t = np.clip((q - OFF) / (1 - OFF), 0, 1)
     rise = 0.30 * own * 4 * t * (1 - t)
     # the feet: set down flat well ahead, run back under it, off the toe; behind it in the air, then drawn up and swung forward
-    half = 0.5 * pace * OFF * 0.86
+    half = 0.5 * pace * OFF * 0.90
     for side, late in (('L', 0.0), ('R', 0.012)):
         v = (q - late) % 1.0
         if v < OFF:
@@ -331,8 +331,8 @@ def _run(f, n, strides):
         s.add('foot' + side, (0.0, y, z)).add('heelfoot' + side, (heel, 0, 0)).add('rollfoot' + side, (roll, 0, 0))
     keys = [(0.0, 0.55), (0.14, 1.0), (0.32, 0.1), (0.52, -1.0), (0.78, -0.35)]  # down as it lands, up as it floats
     bob, lag = cyc(q, keys), cyc(q - 0.10, keys)
-    press = small.swing(q / OFF)
-    s.add('at', (0.0, 0.165 + rise - 0.080 * press, 0.0)).add('hips', (29.0 + 7.0 * bob, 0, 0)).add('spine', (5.0 - 4.0 * lag, 0, 0)).add('chest', (2.0 - 3.0 * lag, 0, 0))
+    press = small.swing(((q + 0.07) % 1.0) / (OFF + 0.12))
+    s.add('at', (0.0, 0.140 + rise - 0.095 * press, 0.0)).add('hips', (29.0 + 7.0 * bob, 0, 0)).add('spine', (5.0 - 4.0 * lag, 0, 0)).add('chest', (2.0 - 3.0 * lag, 0, 0))
     s.add('neck', (-4.0 - 5.0 * bob, 0, 0)).add('look', (3.0 * wander(u, 0.5), 8.0 + 3.0 * bob, 0))
     s.add('ears', (-10.0 - 9.0 * lag, 6.0, 0)).add('tips', (-4.0 - 6.0 * lag, 0, 0))
     arms(s, -0.020 - 0.018 * lag, -0.008)

@@ -38,7 +38,8 @@ const STILL: FarMotion = { sways: [] };
 const STIR = 1.2; // seconds between two looks of the moon at what moves
 const SHIFT = 2.5; // seconds out of the picture before what shifts has shifted
 const FRESH = 1.5; // seconds after a journey in which what comes of a realm stands there at once
-const AHEAD = 150; // metres from a realm's border at which its far land is sent for
+const AHEAD = 150; // metres from a realm's border at which its far land is sent for...
+const BEHIND = 600; // ...and at which the graphics card has its memory of it back
 /** A globe is seen through, and the ground has nothing under it: neither is drawn into the map of the moon's shadows. */
 const throwsShadow = (f: Far): boolean => !f.def.film && !f.def.flat;
 const SHADED = 1.5; // seconds the moon's shadows take to come over a realm's far land
@@ -52,6 +53,7 @@ interface Far {
   alpha: { value: number }; // ...and how much of it is drawn, at the ends of its walk too
   pose: Float32Array | null;
   stirs: boolean; // whether it ever moves while it is looked at
+  asleep: boolean; // it is far behind: the card holds nothing of it (it is woken as it was first stood: one a frame)
   sent: boolean; // truly drawn once, so the card has it (not merely let be seen: under a journey's veil nothing is drawn until the warm-up)
   look: Look;
   motion: FarMotion;
@@ -128,7 +130,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
     const { mesh, u, pose, cast: seen } = farBodyMesh(region, foot, mist, def, shape, alpha, light);
     const cast = farCaster(shape, seen);
     const motion = FAR_MOTION[def.id] ?? STILL;
-    return { def, mesh, cast, shape, shown: 0, alpha, pose, stirs: motion.sways.length > 0 || (!!motion.gaze && !motion.gaze.unseen), sent: false, look: { yaw: 0, nod: 0 }, motion, reach: shape.geometry.boundingSphere!.radius * (def.size ?? 1), u, lamps: [], unseen: 0, fires: shape.model.marks.some((m) => m.name === 'fire') };
+    return { def, mesh, cast, shape, shown: 0, alpha, pose, stirs: motion.sways.length > 0 || (!!motion.gaze && !motion.gaze.unseen), asleep: false, sent: false, look: { yaw: 0, nod: 0 }, motion, reach: shape.geometry.boundingSphere!.radius * (def.size ?? 1), u, lamps: [], unseen: 0, fires: shape.model.marks.some((m) => m.name === 'fire') };
   }
 
   const realms = new Map<string, Realm>();
@@ -152,7 +154,14 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
     const rc = realm.rect;
     const fresh = realm.fresh > 0;
     SKYLINES[realm.id]!.bodies.some((def, i) => {
-      if (realm.fars[i]) return false;
+      const was = realm.fars[i];
+      if (was?.asleep) {
+        was.asleep = false;
+        if (fresh) was.shown = 1 - (def.veiled ?? 0);
+        if (shown === realm) shown = null;
+        return !fresh;
+      }
+      if (was) return false;
       const shape = farShape(def.id);
       if (!shape) return false;
       const b = bodyOf(realm.id, realm.foot, { value: realm.drift }, def, shape, realm.light);
@@ -177,6 +186,18 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       if (shown === realm) shown = null; // (the moon looks again)
       return !fresh;
     });
+  }
+
+  /** Gives the card back what it holds of a realm's far land that is well behind, but for what a nearer one wears too: fifteen great pictures are a third of a gigabyte. They are kept here, and sent again as they are drawn again. */
+  function letGo(realm: Realm): void {
+    const worn = new Set([...realms.values()].filter((r) => r !== realm).flatMap((r) => r.fars.flatMap((f) => (f && !f.asleep ? [f.shape.geometry, f.shape.page] : []))));
+    for (const f of realm.fars) {
+      if (!f) continue;
+      [f.asleep, f.sent] = [true, false];
+      if (!worn.has(f.shape.geometry)) f.shape.geometry.dispose();
+      if (f.shape.page && !worn.has(f.shape.page)) f.shape.page.dispose();
+    }
+    if (shown === realm) shown = null;
   }
 
   const [cam, was, to, spot] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -261,7 +282,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
   }
 
   return {
-    stands: (region) => realms.get(region)?.fars.every(Boolean) ?? true,
+    stands: (region) => realms.get(region)?.fars.every((f) => f && !f.asleep) ?? true,
     ready(region, most) {
       const bodies = SKYLINES[region]?.bodies;
       return bodies ? Promise.race([fetchFar(bodies.map((b) => b.id)), new Promise<void>((done) => setTimeout(done, most * 1000))]) : Promise.resolve();
@@ -307,6 +328,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       if (jumped || crossed || time - lastAhead > 1 || time < lastAhead) { // what stands over the next border is sent for before it is crossed; and at a journey's end at once, while it is dark
         lastAhead = time;
         for (const realm of realms.values()) if (realm.id === region || (!enclosed && rectDistance(realm.rect, cam.x, cam.z) < AHEAD)) void fetchFar(SKYLINES[realm.id]!.bodies.map((b) => b.id));
+        for (const realm of realms.values()) if (realm.id !== region && realm.alpha.value < 0.01 && rectDistance(realm.rect, cam.x, cam.z) > BEHIND && realm.fars.some((f) => f && !f.asleep) && realm.fars.every((f) => !f || f.shown < 0.01)) letGo(realm);
       }
       for (const realm of realms.values()) {
         const here = !enclosed && realm.id === region;
@@ -322,7 +344,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
         for (const v of realm.veils) v.mesh.visible = veiled;
         any ||= veiled && realm.veils.length > 0;
         for (const f of realm.fars) {
-          if (!f) continue;
+          if (!f || f.asleep) continue;
           f.shown += ((here ? 1 - (f.def.veiled ?? 0) : 0) - f.shown) * k;
           const d = Math.hypot(f.home.x - cam.x, f.home.z - cam.z);
           const there = f.shown > 0.01;
@@ -389,7 +411,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       const holds = shown && shown.alpha.value > 0.02 ? shown : near && near.fars.some(Boolean) ? near : null;
       for (const r of realms.values()) if (r !== holds) r.light.uFarShadow.value.x = 0;
       if (!holds) return;
-      const fars = holds.fars.filter((f): f is Far => !!f && !f.def.upside && !f.def.stark && !f.def.roof);
+      const fars = holds.fars.filter((f): f is Far => !!f && !f.asleep && !f.def.upside && !f.def.stark && !f.def.roof);
       if (holds !== mapped || !shown) {
         if (holds !== mapped) holds.light.uFarShadow.value.x = holds.fresh > 0 ? 1 : 0;
         shown = mapped = holds;

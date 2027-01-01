@@ -34,7 +34,7 @@ vec4 ringed(vec3 d, vec3 tone, vec3 mc, float a) {
   float r = length(q);
   float ang = atan(q.y, q.x);
   float warp = sf(q / 170.0 + 3.0, uTime * 0.012) - 0.5;
-  float k = pow((r + 90.0 * warp) / 58.0, 0.86) + uTime * 0.009; // closer together the nearer the eye
+  float k = pow(max(r + 90.0 * warp, 0.0) / 58.0, 0.86) + uTime * 0.009; // closer together the nearer the eye
   float id = floor(k);
   float f = fract(k);
   float own = hash(vec3(mod(id, 17.0), 3.0, 5.0));

@@ -22,7 +22,7 @@ import { HDR } from '../../data/fxTuning';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
 import { SKY_CURTAINS_GLSL } from './skyCurtains';
-import { FACE_GLSL } from './skyFace';
+import { FACE_AT_GLSL, FACE_GLSL } from './skyFace';
 import { SKY_GALAXY_GLSL } from './skyGalaxy';
 import { SKY_MOON_GLSL } from './skyMoon';
 import { OMEN_GLSL } from './skyOmen';
@@ -35,7 +35,7 @@ export const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
 void main() {
   vDir = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); // (no lens is nearer to one side of it: in the water's mirror too it stands where the stars and the far land do)
 }
 `;
 
@@ -96,6 +96,7 @@ ${SKY_GALAXY_GLSL}
 ${SKY_CURTAINS_GLSL}
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
+${FACE_AT_GLSL}
 ${FACE_GLSL}
 ${WRONG_GLSL}
 
@@ -183,7 +184,7 @@ void main() {
   vec3 starColor = mix(plain, wrongHue(hash(cell + 2.3), ${F(WRONG_STARS.pale)} * (1.0 - tail)), gone); // ...pale at the head, the colour itself down the streak
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
-  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
+  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h) * (1.0 - ov);
 
   col += (vec3(0.74, 0.84, 0.78) * face.x * 0.72 + mix(uHorizon, uZenith, 0.3) * face.y * 0.8) * lift * (1.0 - ov);
 
@@ -213,8 +214,8 @@ void main() {
     float held = min(1.0, mix(${F(MOON_FACE.small)}, ${F(MOON_FACE.great)}, smoothstep(${F(MOON_FACE.from[0])}, ${F(MOON_FACE.from[1])}, uMoon)) / (${F(HDR.emit.moon)} * bright)); // and its face is never burnt out
     float lit = (0.55 + 0.45 * cos(uMoonLook.y)) * pales; // less of it lit, less of its light
     col += moonAir(d, m, a, mr, mp, mc) * (1.0 - ov) * (1.0 - disc);
-    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc); // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
-    col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
+    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc * (1.0 - ov)); // (not through a storm's ceiling, however thin it is there; 2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
+    col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) * (1.0 - ov) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc * (1.0 - ov)); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
@@ -227,7 +228,7 @@ void main() {
     vec2 fp = vec2(dot(d, t1), dot(d, t2)) / fr;
     fp = (fp + fp.yx * vec2(0.3, 0.12)) * vec2(0.86, 1.2);
     float off = length(fp);
-    col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, 1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off));
+    col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, (1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off)) * (1.0 - ov));
     col += mc * FALSE_MOONS[i].z * 0.16 * exp(-max(off - 1.0, 0.0) * 0.9) * step(1.0, off) * (1.0 - ov) * (1.0 - paneClear(looked));
   }
   if (uShaft > 0.001) col += shafted(d) * uShaft * (1.0 - ov);

@@ -177,7 +177,7 @@ function draw(region: string, lamp: ReturnType<typeof newLanternState>, me: { x:
   looseFires.update(camera.position, clock);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, me, true);
+  pipeline.render(scene, camera, me, 1);
 }
 
 /** As a page of the menus shows the lantern by itself: burning `oil`, or, with `hood`, at that second of its hood's coming down and going up. */

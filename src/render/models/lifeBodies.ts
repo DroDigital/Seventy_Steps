@@ -185,7 +185,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     if (l.fall !== undefined && l.mode === 'flee' && l.t < l.fall) return 0;
     if (l.mode === 'rest' && l.nest.slope !== undefined) return l.nest.slope;
     if (l.high && l.mode !== 'flee') return 0;
-    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), l.def.size > 0.7 ? l.def.size * 0.35 : 0.16];
+    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), b.life.lies ? b.life.lies[0] * b.scale : l.def.size > 0.7 ? l.def.size * 0.35 : 0.16];
     return Math.atan2(surface(l.x + s * r, l.z + c * r) - surface(l.x - s * r, l.z - c * r), 2 * r);
   };
 
@@ -194,8 +194,8 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     const at = l.company?.eyes ?? me; // (something they know of, that nobody sees yet)
     const [dx, dz] = [at.x - l.x, at.z - l.z];
     const d = at === me ? Math.hypot(dx, dz) : Math.min(b.life.watches, Math.hypot(dx, dz));
-    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert') || (l.rover && !HEEDING.has(l.act ?? ''))) return undefined; // (one that feeds has its nose in the grass, till it hears them)
-    if (l.nest.critter !== 'whippoorwill' && !l.company && !l.rover && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
+    if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert') || (l.rover && !HEEDING.has(l.act ?? '')) || (l.drinker && l.act !== 'alert')) return undefined; // (one that feeds has its nose in the grass, till it hears them)
+    if (l.nest.critter !== 'whippoorwill' && !l.company && !l.rover && !l.drinker && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
     return { yaw: wrap(Math.atan2(dx, dz) - b.yaw), pitch: Math.atan2(at.y + EYES - l.y - up, d) - b.slope };
   };
 
@@ -206,16 +206,23 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     if (bird) up = perch(l, b, dt);
     else b.yaw = l.face;
     const rate = bird ? onPerch(l, b.acts, w.play) : onLegs(l, b.acts, w.play, b.scale, t);
-    w.play.step(dt, rate * (l.mode === 'rest' && !l.rover ? w.lent.pace : 1), pose);
+    w.play.step(dt, rate * (l.mode === 'rest' && !l.rover && !l.drinker ? w.lent.pace : 1), pose);
     if (w.play.passed('ring')) rings(l.x, l.z, 0.35);
     if (w.play.passed('strike')) rings(l.x + Math.sin(b.yaw) * STRIKES * b.scale, l.z + Math.cos(b.yaw) * STRIKES * b.scale, 1);
+    if (l.drinker && w.play.passed('sip')) rings(l.x + Math.sin(b.yaw) * l.drinker.place.rule.lip[0] * b.scale, l.z + Math.cos(b.yaw) * l.drinker.place.rule.lip[0] * b.scale, 0.5);
     follow(b.gaze, lookedAt(l, b, me, t, model.height * b.scale * 0.8), { most: bird ? 1.9 : 1.25, jerks: bird }, dt, t, b.seed);
     lookPose(model, w.kind.neck, pose, b.gaze, w.play.name);
     const cry = (t - b.cried) / CRY;
     if (cry >= 0 && cry < 1) gape(w.kind.neck, pose, Math.sin(Math.PI * Math.sqrt(cry)));
     const slope = bird ? (l.nest.slope ?? 0) : slopeUnder(l, b);
-    b.slope += (slope - b.slope) * Math.min(1, dt * 9);
-    if (Math.abs(b.slope) > 1e-3) leanPose(pose, b.slope, 0);
+    if (l.tilt) [b.slope, b.bank] = l.tilt; // (on a stone, and as that lies)
+    else b.slope += (slope - b.slope) * Math.min(1, dt * 9);
+    if (b.life.lies && !bird) { // over to the side the ground falls to, and as high as the whole of what it lies on is
+      const [s, c, r] = [Math.cos(b.yaw), -Math.sin(b.yaw), b.life.lies[1] * b.scale];
+      const over = Math.atan2(surface(l.x + s * r, l.z + c * r) - surface(l.x - s * r, l.z - c * r), 2 * r);
+      b.bank += (over - b.bank) * Math.min(1, dt * 7);
+    }
+    if (Math.abs(b.slope) > 1e-3 || ((b.life.lies || l.tilt) && Math.abs(b.bank) > 1e-3)) leanPose(pose, b.slope, b.life.lies || l.tilt ? b.bank : 0);
     place.y = l.y + up;
   };
 
