@@ -24,6 +24,7 @@ import { SCENES, type KitScene } from './scenes';
 import './scenesOpenings';
 import './scenesVaults';
 import './scenesStairs';
+import './scenesTimber';
 import { skinOf } from './skins';
 
 const pipeline = createPipeline(document.body);
