@@ -25,6 +25,8 @@ export interface EyeLight {
   reach?: number;
   /** An eye that only shines: the share of its light it has by the night alone, with no lantern on it. */
   own?: number;
+  /** How tall it stands open against its width, if it is a slit. */
+  slit?: number;
   /** It never closes: a fish's, a snake's, or one the tale calls unwinking. */
   lidless?: true;
   /** Where the eyes are, if not at the anchors named `eye...`: the bones so named, each as wide as its bone stands (one not open has none), or places on a bone, in the model's own rest, by the model's name. */
@@ -57,7 +59,7 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
     hypnos: { kind: 'burn', rgb: [0.72, 0.8, 0.86], size: 0.014, power: 0.6, lids: { shapes: ['lids'] } }, // "immense, sunken, and wildly luminous black eyes", "its burning eyes" (Hypnos): a cold light in the black, and none while he sleeps
     ephraim_waite: { kind: 'burn', rgb: [0.95, 0.86, 0.62], size: 0.011, power: 0.75 }, // "the blaze of his eyes ... was phenomenal" (The Thing on the Doorstep)
     joseph_curwen: { kind: 'burn', rgb: [0.98, 0.62, 0.3], size: 0.011, power: 0.6 }, // "a monster with burning eyes" (The Case of Charles Dexter Ward)
-    tsathoggua: { kind: 'burn', rgb: [0.72, 0.9, 0.34], size: 0.1, power: 0.85, reach: 70, lidless: true, lids: { bones: ['lidL', 'lidR'], shut: 34 } }, // "two slits of oozing phosphor in the black, browless face" (The Seven Geases)
+    tsathoggua: { kind: 'burn', rgb: [0.72, 0.9, 0.34], size: 0.12, power: 0.95, slit: 0.5, reach: 70, lidless: true, lids: { bones: ['lidL', 'lidR'], shut: 34 } }, // "two slits of oozing phosphor in the black, browless face" (The Seven Geases)
     cthulhu: { kind: 'burn', rgb: [1, 0.68, 0.26], size: 0.34, power: 0.7, reach: 130, lidless: true, lids: { bones: ['lidL1', 'lidL2', 'lidL3', 'lidR1', 'lidR2', 'lidR3'], shut: 42 } }, // "luminous eyes"; "a glimpse of shining eyes and a mountainous white bulk beyond the remotest trees" (The Call of Cthulhu)
     martins_beach_horror: { kind: 'burn', rgb: [0.86, 0.92, 0.8], size: 0.16, power: 0.9, reach: 70, lidless: true }, // "a single eye, equally alight" (The Horror at Martin's Beach)
     shunned_house_entity: { kind: 'burn', rgb: [0.98, 0.84, 0.3], size: 0.035, power: 0.7, lidless: true }, // "It was all eyes—wolfish and mocking" (The Shunned House)

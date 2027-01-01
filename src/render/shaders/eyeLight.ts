@@ -46,12 +46,13 @@ float mistTo(vec3 to) {
 export const EYE_LIGHT_VERT = /* glsl */ `
 attribute vec4 aEye; // where it is, and the lit eye's radius
 attribute vec4 aLight; // its colour, and how bright it is, in whites
-attribute vec2 aGlow; // the soft glow about it: its radius, metres, and how bright
+attribute vec3 aGlow; // the soft glow about it: its radius, metres, and how bright; and how tall the eye stands open against its width
 uniform float uPixel; // how large a pixel is a metre off, metres
 varying vec2 vAt; // metres from its middle, across the eye's sight
 varying vec3 vSize; // the radii drawn: the eye, its glare, the aureole in the mist
 varying vec4 vPower; // how bright each is: the eye, its glare, its soft glow, the aureole
 varying vec3 vTint;
+varying float vTall; // how tall it stands open, 1 as wide
 varying float vNear; // 0..1: how far it is near enough to be seen as an eye, and not as a point of light
 varying vec3 vDeep; // how far before the lens it is, the soft glow's radius, and how soft the eye's edge is: a pixel at the least, or it would wink as it crossed from one to the next
 ${FOG_GLSL}
@@ -72,6 +73,7 @@ void main() {
   // The eye itself may be brighter than white; what is scattered about it is not.
   float shed = min(whole, ${n(EYE_LIGHT.burn)} * 1.3);
   vNear = smoothstep(${n(EYE_LIGHT.shape.from)}, ${n(EYE_LIGHT.shape.to)}, aEye.w / max(pixel, 1e-4));
+  vTall = mix(1.0, aGlow.z, vNear);
   vPower = vec4(whole * through * mix(1.0, ${n(EYE_LIGHT.shape.power)}, vNear), shed * through * ${n(glare.share)}, aGlow.y * through * nigh, shed * ${n(mist.gain)} * veil * sqrt(through));
   vTint = aLight.rgb;
   float glow = max(aGlow.x, 1.2 * pixel);
@@ -93,6 +95,7 @@ varying vec3 vSize;
 varying vec4 vPower;
 varying vec3 vTint;
 varying float vNear;
+varying float vTall;
 varying vec3 vDeep;
 // The share of a ball of light, this thick about its middle, that is before what stands at the pixel.
 float before(float metres, float thick) {
@@ -107,8 +110,9 @@ void main() {
     vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     metres = depth >= 0.99999 ? 1e6 : -v.z / v.w;
   }
-  float eye = vPower.x * (1.0 - smoothstep(0.81 * vSize.x - vDeep.z, 0.81 * vSize.x + vDeep.z, r)) * before(metres, vSize.x + 0.045);
-  eye *= mix(1.0, pow(max(0.0, 1.0 - r / vSize.x), 0.7), vNear); // (near by it burns from within: its own painted ball is seen through the light, not a disc of it)
+  float lidded = length(vAt / vec2(1.0, max(vTall, 0.15)));
+  float eye = vPower.x * (1.0 - smoothstep(0.81 * vSize.x - vDeep.z, 0.81 * vSize.x + vDeep.z, lidded)) * before(metres, vSize.x + 0.045);
+  eye *= mix(1.0, pow(max(0.0, 1.0 - lidded / vSize.x), 0.7), vNear); // (near by it burns from within: its own painted ball is seen through the light, not a disc of it)
   float glare = vPower.y * pow(max(0.0, 1.0 - r / vSize.y), 2.0) * before(metres, vSize.y + 0.045);
   float a = max(0.0, 1.0 - r / vDeep.y);
   float soft = vPower.z * (pow(a, 2.5) * 0.85 + pow(a, 6.0) * 0.35) * before(metres, vDeep.y * sqrt(max(0.0, 1.0 - r * r / (vDeep.y * vDeep.y))));

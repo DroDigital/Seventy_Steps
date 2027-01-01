@@ -53,7 +53,7 @@ for what moves). `tests/eyeLightWebGL.test.ts` measures the light in the mist; `
 
 Branch `claude/serene-thompson-k127cg`. Saved as it goes, at the author's word, so a commit here may not have passed `npm run check`.
 
-- **The pull request**: 568.
+- **The pull requests**: 568, merged on 1 January 2027 before the look was settled; what came after is in a second one from the same branch.
 - **Done**: the data, the shader and its pass, the models' eyes, the lids and blinks, the horse's and the dark's pairs moved over, `tools/eye_shots.mjs`, the sheets' stale lines, CHANGELOG, MAP, TOOLS.
 - **Looked at so far** (Arkham's mist, 5, 12, 25, 40 m, each against the game as it was): the ghoul three rounds (now two hard points at 5 and 12 m, a dim pair in a small haze at 25, nothing at 40; before: faint at 12, gone at 25), the Martense two
   (one blue, one brown; before: amber). Settled for now: `burn` 4, `spent` 0.62, `mist.gain` 0.42, `least` 0.8, `pair` 3.4 px and at most 2.8 times.
