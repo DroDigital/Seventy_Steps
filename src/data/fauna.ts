@@ -72,15 +72,26 @@ export const FAUNA: Readonly<Record<string, readonly Haunt[]>> = {
 /** At most this many critters are kept to one chunk. */
 export const CHUNK_CRITTERS = 20;
 
+/** How a great winged thing wanders off the straight line it crosses by (render/skyCourse.ts). */
+export interface SkyWander {
+  side: number; // metres to either side...
+  rise: number; // ...and up and down
+  every: number; // seconds from one swing to the next
+  lean: number; // how far it leans into a turn: 1 as far as the turn asks, more for a light body that throws itself about
+}
+
 /**
  * What crosses the sky now and then (round 18): a flock of the region's birds, or one of the great
- * winged things of the realm (a roster creature's sprite), high over the investigator and gone
- * into the dark again, with a cry as it passes nearest.
+ * winged things of the realm (a roster creature, in the body it is fought in: render/models/flownBodies.ts),
+ * high over the investigator and gone into the dark again, with a cry as it passes nearest.
  */
 export interface SkyVisitor {
   flock?: CritterId; // a flock of these (render/fauna.ts draws them)...
-  shape?: string; // ...or one of these roster creatures, drawn from its sprite...
-  size?: number; // ...this many metres across
+  shape?: string; // ...or one of these roster creatures...
+  size?: number; // ...this many metres across where its sprite is drawn (`?models=off`)...
+  grown?: number; // ...and in its own body, this many times the size of the one that is fought (1)
+  night?: readonly [sky: number, moon: number]; // how many times over that body takes the night's light, no lantern reaching it (render/nightRead.ts)
+  wander?: SkyWander;
   count: readonly [min: number, max: number];
   every: readonly [min: number, max: number]; // seconds between
   height: readonly [min: number, max: number]; // metres over the investigator
@@ -90,14 +101,16 @@ export interface SkyVisitor {
 
 const flock = (kind: CritterId, every: readonly [number, number], count: readonly [number, number] = [5, 9]): SkyVisitor => ({ flock: kind, count, every, height: [5, 9], speed: 8, cry: CRITTERS[kind].cry });
 
+const UNGAINLY: SkyWander = { side: 1.7, rise: 0.9, every: 4.6, lean: 1.3 }; // the Mi-Go: their wings are made for the ether, and serve them ill in air (The Whisperer in Darkness)
+
 export const SKY_VISITORS: Readonly<Record<string, readonly SkyVisitor[]>> = {
   hub: [flock('crow', [60, 130])],
   arkham: [flock('crow', [50, 110])],
   dunwich: [flock('whippoorwill', [40, 90], [7, 12])], // they gather where a soul is passing
   innsmouth: [flock('gull', [35, 80], [4, 8])],
   providence: [flock('crow', [55, 120])],
-  vermont: [flock('crow', [70, 140]), { shape: 'mi_go', size: 3.4, count: [1, 3], every: [45, 110], height: [8, 14], speed: 11, cry: 'buzz' }],
-  yuggoth: [{ shape: 'mi_go', size: 3.4, count: [2, 5], every: [25, 60], height: [8, 16], speed: 12 }], // (round 68: they pass unheard; their buzz every half-minute was the buzzing the ambience was complained of)
-  dreamlands: [{ shape: 'night_gaunt', size: 3.6, count: [1, 3], every: [40, 90], height: [7, 13], speed: 9 }, { shape: 'shantak', size: 6.5, count: [1, 1], every: [100, 200], height: [12, 18], speed: 13, cry: 'squawk' }],
+  vermont: [flock('crow', [70, 140]), { shape: 'mi_go', size: 3.4, grown: 1.7, night: [4, 3.2], wander: UNGAINLY, count: [1, 3], every: [45, 110], height: [8, 14], speed: 11, cry: 'buzz' }],
+  yuggoth: [{ shape: 'mi_go', size: 3.4, grown: 1.7, night: [4, 3.2], wander: UNGAINLY, count: [2, 5], every: [25, 60], height: [8, 16], speed: 12 }], // (round 68: they pass unheard; their buzz every half-minute was the buzzing the ambience was complained of)
+  dreamlands: [{ shape: 'night_gaunt', size: 3.6, grown: 1.6, night: [5, 6], wander: { side: 2.6, rise: 1.4, every: 6.5, lean: 1.5 }, count: [1, 3], every: [40, 90], height: [7, 13], speed: 9 }, { shape: 'shantak', size: 6.5, wander: { side: 4, rise: 1.6, every: 11, lean: 1.7 }, count: [1, 1], every: [100, 200], height: [12, 18], speed: 13, cry: 'squawk' }],
   rlyeh: [flock('gull', [60, 130], [3, 6])],
 };

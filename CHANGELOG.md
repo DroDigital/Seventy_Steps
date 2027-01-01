@@ -5,6 +5,12 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **What crosses the night sky is really there.** The Night-gaunts, the Shantak and the Mi-Go that pass over you now and then have the bodies you fight them in. They beat their wings, swing about on the wind, lean into their turns, and go out of one side of the dark into the other.
+- **Birds, bats, moths, rats and cats with bodies of their own.** No more flat pictures. Crows look about, preen and shake themselves out on their perches, bow into each caw, then crouch and spring away. Gulls fling back their heads to call. Rats sit up to try the air. Bats sleep hanging in their wings. Cats wash, lie down, get up and stroll, in the five coats of the tale, and turn their heads after you.
+- **Cats sit on things.** No cat hangs in the air any more: each lies along its wall or its roof with all four feet on it, or sits in the street. Startle one on a wall, and it leaps down beside it.
+- **Dunwich's whippoorwills are alive,** and so are the cats about the brazier in Ulthar, those of its lane, and Saturn's on their black stair.
+- **Eyes shine back at you.** When a cat or a whippoorwill turns its head to you in the dark, its eyes catch the light. They blink, and go out as it looks away.
+- **What stands on tables stands on them.** Books, bowls, lamps, bottles and candles in the strange places of the world no longer float over what they were put on.
 - **A night lit by the moon.** The moon used to stand so high that you never saw it, and the land lay in an even grey. It hangs low now, over the roofs and the ridges, and everything it touches throws a long shadow: houses, trees, stones, you, and the hills themselves. Look toward it and the land stands black against the shining mist; turn round and it is lit. A new night opens with it over the Quad.
 - **Dark places are dark.** An alley, a porch or a wood sees less of the sky than an open square, and is darker for it, and so is the mist that lies there.
 - **Clouds cross the moon.** Their shadows drift over the fields and through the mist.

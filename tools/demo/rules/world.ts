@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { hasPlaceSound, kept, realmsOrOther } from './keep.ts';
+import { hasPlaceSound, kept, livesThere, realmsOrOther } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -39,6 +39,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/placeNames.ts', decl: 'TOLD', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
+  { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },

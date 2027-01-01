@@ -34,15 +34,14 @@ export const PERCH = {
 interface Seat { x: number; y: number; z: number }
 
 /** A prop as drawn: its faces in world coordinates (nine numbers a face), how far each faces up (-1..1, by its drawn normals), and which are leaves. */
-interface Drawn { pts: Float32Array; up: Float32Array; leaf: Uint8Array; grid: Map<number, number[]> }
+export interface Drawn { pts: Float32Array; up: Float32Array; leaf: Uint8Array; grid: Map<number, number[]> }
 
 /** Metres a side of the cells the faces are filed in by where they lie on the ground, so a look straight up or down reads only those over it. */
 const CELL = 0.5;
 const cellOf = (x: number, z: number): number => (Math.floor(z / CELL) + 32768) * 65536 + Math.floor(x / CELL) + 32768;
 
 /** The faces of a prop's solid pieces as drawn by propMeshes: dropped, turned, set down and settled on the land. */
-function drawnOf(n: Nest, region: string | undefined): Drawn {
-  const p = n.on!;
+function build(p: Prop, region: string | undefined): Drawn {
   const pieces = p.kind === 'house' ? housePieces(p, GREY, region) : propPieces(p, GREY, region);
   const keep = pieces.map((q) => (q.geo && !NO_SEAT.has(q.mat) && !isMoving(q.geo) ? { mat: q.mat, geo: q.geo } : undefined));
   const put = keep.map((q) => q?.geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z));
@@ -109,19 +108,19 @@ function heightIn(x: number, z: number): number | null {
 const seatable = (d: Drawn, k: number, leaves: boolean): boolean => d.up[k] >= PERCH.up && (leaves || !d.leaf[k]);
 
 /** The highest seat straight under (x, z) within the band about `y`, or null. */
-function under(d: Drawn, x: number, z: number, y: number, leaves: boolean): number | null {
+export function under(d: Drawn, x: number, z: number, y: number, leaves: boolean, band: { below: number; above: number } = PERCH): number | null {
   let best: number | null = null;
   for (const k of d.grid.get(cellOf(x, z)) ?? []) {
     if (!seatable(d, k, leaves)) continue;
     load(d, k);
     const h = heightIn(x, z);
-    if (h !== null && h >= y - PERCH.below && h <= y + PERCH.above && (best === null || h > best)) best = h;
+    if (h !== null && h >= y - band.below && h <= y + band.above && (best === null || h > best)) best = h;
   }
   return best;
 }
 
 /** Nothing solid of the prop drawn just over (x, y, z): a seat under a bough, an eave or its own top is no seat. */
-function open(d: Drawn, x: number, y: number, z: number): boolean {
+export function open(d: Drawn, x: number, y: number, z: number): boolean {
   for (const k of d.grid.get(cellOf(x, z)) ?? []) {
     if (d.leaf[k]) continue; // leaves over a bough are where a bird sits
     load(d, k);
@@ -139,6 +138,11 @@ function fits(d: Drawn, n: Nest, s: Seat): boolean {
 
 /** The middle of the nearest seatable face within `reach` of the planned perch that fits, nearest first (so few are tried). */
 function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean): Seat | null {
+  return seatsNear(d, n, reach, leaves).slice(0, PERCH_TRIES).find((s) => fits(d, n, s)) ?? null;
+}
+
+/** The middles of the faces within `reach` of `n` that may be sat on, nearest first. */
+export function seatsNear(d: Drawn, n: Seat, reach: number, leaves: boolean): Seat[] {
   const near: { d2: number; s: Seat }[] = [];
   for (let k = 0; k < d.up.length; k++) {
     if (!seatable(d, k, leaves)) continue;
@@ -147,14 +151,22 @@ function nearest(d: Drawn, n: Nest, reach: number, leaves: boolean): Seat | null
     const d2 = (s.x - n.x) ** 2 + (s.y - n.y) ** 2 + (s.z - n.z) ** 2;
     if (d2 < reach * reach) near.push({ d2, s });
   }
-  near.sort((p, q) => p.d2 - q.d2);
-  for (let i = 0; i < Math.min(near.length, PERCH_TRIES); i++) if (fits(d, n, near[i].s)) return near[i].s;
-  return null;
+  return near.sort((p, q) => p.d2 - q.d2).map((q) => q.s);
 }
 
 /** The props last drawn here, kept a while: a murder of crows shares one tree, and its pieces are built once for them all. */
-const RECENT = 8;
+const RECENT = 16;
 const recent = new Map<Prop, Drawn>();
+
+/** Prop `p` as it is drawn in `region`'s forms. */
+export function drawnOf(p: Prop, region: string | undefined): Drawn {
+  let d = recent.get(p);
+  if (!d) {
+    recent.set(p, (d = build(p, region)));
+    if (recent.size > RECENT) recent.delete(recent.keys().next().value!);
+  }
+  return d;
+}
 
 /** Seats tried, nearest first, before a pass gives up (each is a scan of the prop's faces). */
 const PERCH_TRIES = 64;
@@ -163,12 +175,7 @@ const PERCH_TRIES = 64;
  *  else the nearest anywhere on the prop, else the same among its leaves; one on no prop, or on one with no seat that fits, is as it was. */
 export function perchOf(n: Nest, region: string | undefined): Nest {
   if (!n.on) return n;
-  let d = recent.get(n.on);
-  if (!d) {
-    d = drawnOf(n, region);
-    recent.set(n.on, d);
-    if (recent.size > RECENT) recent.delete(recent.keys().next().value!);
-  }
+  const d = drawnOf(n.on, region);
   for (const leaves of [false, true]) {
     const y = under(d, n.x, n.z, n.y, leaves);
     if (y !== null && fits(d, n, { x: n.x, y, z: n.z })) return { ...n, y };

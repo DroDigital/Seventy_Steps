@@ -15,6 +15,10 @@ Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball mo
 too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
 `tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
 
+Since 2026-12-31 (asked for: "Utilize Tripo to replace all other fauna (e.g., birds and bats)") the world's small lives are files too, `public/creatures/life/*.s7m`: nine sculpts made with
+Tripo Studio on the author's account from words alone, in the Studio's own pictures, jointed, moved and thinned by `tools/fauna/bake.py`, and the cat of the Cats of Ulthar beside them.
+`tools/fauna/sources.json` has each one's model and task, docs/FAUNA_MODELS.md its words, `public/creatures/life/CREDITS.md` the credit. Their commercial use hangs on the same plan.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
