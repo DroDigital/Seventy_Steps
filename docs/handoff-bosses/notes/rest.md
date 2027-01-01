@@ -15,3 +15,4 @@
 - ropes of shub at turn struck off: 27/15/27 now, ropes.png; fingers under floor zkauba stagger, munoz death, zkauba phase mitten: gone from the numbers
 - yig slither upright: the clip's own in its strike frames: not ours
 - cthulhu@2 shinL turning armR 146@99: elbow under body, film a2: not seen
+- Great Ones' knee: a speck of 2 px where the leg fills 300 px; a wider margin (.03) took it away but made the High Priest's hem lumpy (drape.png): not worth it, struck off (b2.png)
