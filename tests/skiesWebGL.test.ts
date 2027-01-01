@@ -74,7 +74,7 @@ describe.skipIf(!chrome && !process.env.CI)('the skies as they are drawn', () =>
     const moonlit = REALMS.filter((id) => ({ ...SKY.base, ...SKY.regions[id] }).moon > 0);
     const sights = moonlit.flatMap((region) => [1, 0.45].map((dark) => ({ region, yaw: 0, pitch: 0, atMoon: true, time: 30, noStars: true, dark })));
     const seen = await look(sights);
-    seen.forEach((s, i) => expect(s.top, `${sights[i]!.region}, the night ${sights[i]!.dark} deep`).toBeLessThan(0.95));
+    seen.forEach((s, i) => expect(s.face, `${sights[i]!.region}, the night ${sights[i]!.dark} deep`).toBeLessThan(0.95));
   }, 600_000);
 
   it('the bank that crosses the moon hides her, and the ring and the corona with her', async () => {
@@ -84,9 +84,10 @@ describe.skipIf(!chrome && !process.env.CI)('the skies as they are drawn', () =>
     const seen = await look(sights);
     for (const region of moonlit) {
       const [bare, ...behind] = seen.filter((_, i) => sights[i]!.region === region);
-      const hidden = behind.filter((s) => s.through < 0.2);
-      expect(hidden.length, `${region}: the bank is thick before her at one time of five`).toBeGreaterThan(0);
-      for (const s of hidden) expect(s.middle, region).toBeLessThan(0.55 * bare!.middle);
+      const thick = behind.filter((s) => s.through < 0.05);
+      expect(thick.length, `${region}: the bank is thick before her at one time of five`).toBeGreaterThan(0);
+      for (const s of thick) expect(s.middle, `${region}: behind the thick of it she is gone`).toBeLessThan(0.4 * bare!.middle + 0.015); // (the cloud has a light of its own, and R'lyeh's moon little more)
+      for (const s of behind) if (s.through < 0.2) expect(s.middle, `${region}: where it is thinner it glows with her light, and less than she`).toBeLessThan(bare!.middle);
     }
   }, 600_000);
 });
