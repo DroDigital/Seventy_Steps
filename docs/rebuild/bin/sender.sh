@@ -3,7 +3,7 @@
 # to the job's branch: every 25 minutes, and at once when the usage limit falls. Game files and working papers only; never a record of a conversation.
 #   start: setsid nohup bash sender.sh > sender.log 2>&1 &     stop: kill $(cat $S/sender.pid)     once: bash sender.sh now
 # Each time one bundle, docs/rebuild/wip/<stamp>.bundle, holds all that was not in the ones before it. All of it back, in a fresh checkout of this branch:
-#   for f in docs/rebuild/wip.bundle $(ls docs/rebuild/wip/*.bundle | sort); do git fetch -q "$f" '+refs/*:refs/back/*'; done      (then git checkout -b wip/<name> refs/back/saves/<name>)
+#   for f in docs/rebuild/wip.bundle $(ls docs/rebuild/wip/*.bundle | sort); do git fetch -q "$f" '+refs/*:refs/back/*'; done      (then git checkout -b wip/<name> refs/back/sending/<name>)
 S=$S
 R=/home/user/Seventy_Steps
 B=claude/busy-ritchie-urt4uf
