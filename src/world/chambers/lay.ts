@@ -19,7 +19,7 @@ import type { LinkLayout } from '../dungeonLinks';
 import { OPPOSITE, type Rect } from '../worldMap';
 import { columnsOf, featuresOf, massesOf } from './features';
 import { boxAbout, edgesOf, ladderOf, liftOf, rimOf, surfaceOf } from './decks';
-import { boxesMeet, boxOf, frameAt, frameIn, inset, linesOf, outlineOf, shapePoints, toWorld, within, without, type Poly, type Region } from './outline';
+import { boxesMeet, boxOf, frameAt, frameIn, inset, insideRegion, linesOf, outlineOf, shapePoints, toWorld, within, without, type Poly, type Region } from './outline';
 import { crownOf, roofOver } from './roofs';
 import { floorsIn, highest } from './surfaces';
 import type { ChamberCells, ChamberLayout, Chambers, Mouth, PitLayout, Surface, WayLayout } from './types';
@@ -88,12 +88,24 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
 
 const NO_MOUTH: Mouth = { way: -1, room: -1, left: { edge: 0, s: 0, x: 0, z: 0 }, right: { edge: 0, s: 0, x: 0, z: 0 }, line: [], out: { x: 0, z: 0 }, x: 0, z: 0 };
 
-/** Metres from a way's sill down to the floor before its far opening, where that is more than a step. */
+/** Metres from a way's sill down to the floor before its far opening, where that is more than a step. A lift that stops there is a floor. */
 function fallInto(w: WayLayout): number {
   const m = w.mouths[1]!;
-  const floors = floorsIn(w.b!.chamber!, m.x - m.out.x * 0.3, m.z - m.out.z * 0.3);
+  const [x, z] = [m.x - m.out.x * 0.3, m.z - m.out.z * 0.3];
+  if (liftStops(w.b!.chamber!, x, z, w.sill)) return 0;
+  const floors = floorsIn(w.b!.chamber!, x, z);
   const y = highest(floors, w.sill);
   return w.sill - y > CHAMBER.step ? w.sill - y : 0;
+}
+
+/** Whether a lift's car stands at a height over a place, or within a hand's breadth of it, when it is at one of its stops. */
+export const liftStops = (c: ChamberLayout, x: number, z: number, y: number): boolean =>
+  c.lifts.some((l) => l.reach.some((r) => insideRegion(r, x, z)) && l.stops.some((s) => Math.abs(s - y) <= CHAMBER.step));
+
+/** Metres from a hatch down to the highest floor under it. */
+function fallUnder(w: WayLayout): number {
+  const y = highest(floorsIn(w.b!.chamber!, w.x, w.z), w.sill - w.long - 0.5);
+  return w.sill - (Number.isNaN(y) ? w.b!.chamber!.floor : y);
 }
 
 /** Everything that stands in a chamber, once its ways are cut. */
@@ -192,7 +204,7 @@ export function layChambers(def: DungeonDef, door: XZ, base: number): DungeonLay
     }
   }
   for (const c of list) furnish(c, ways);
-  for (const w of ways) if (w.kind !== 'hatch') w.drop = w.b && w.walked ? fallInto(w) : 0;
+  for (const w of ways) w.drop = w.kind === 'hatch' ? fallUnder(w) : w.b && w.walked ? fallInto(w) : 0;
   for (const c of list) for (const l of c.lifts) cars.set(l.id, l.stops[0]!);
 
   const doors: DoorLayout[] = [];

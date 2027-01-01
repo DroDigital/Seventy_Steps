@@ -26,21 +26,23 @@ import type { ChamberLayout, Chambers, Surface, WayLayout } from './types';
 const TURN = 2 * Math.PI;
 
 /** What stands at a height: `foot` is how far down it is solid (its own height where it is only a slab), `under` the height of its underside. */
-interface Stand {
+export interface Stand {
   y: number;
   foot: number;
   under: number;
+  of: Surface | null; // whose height it is; null, a lift's car or a passage's sill
 }
 
 const stands: Stand[] = [];
 let count = 0;
-function stand(y: number, foot: number, under: number): void {
+function stand(y: number, foot: number, under: number, of: Surface | null = null): void {
   const s = stands[count];
   if (s) {
     s.y = y;
     s.foot = foot;
     s.under = under;
-  } else stands.push({ y, foot, under });
+    s.of = of;
+  } else stands.push({ y, foot, under, of });
   count++;
 }
 
@@ -65,7 +67,7 @@ function standsOf(s: Surface, x: number, z: number): void {
     for (; t <= whole + 1e-6; t += TURN) {
       const y = s.y0 + ((s.y1 - s.y0) * Math.max(0, t)) / whole;
       const full = s.solid !== undefined && t <= (s.closed ?? Infinity);
-      stand(y, full ? s.solid! : y, full ? s.solid! : y - s.thick);
+      stand(y, full ? s.solid! : y, full ? s.solid! : y - s.thick, s);
     }
     return;
   }
@@ -75,17 +77,17 @@ function standsOf(s: Surface, x: number, z: number): void {
     const t = Math.min(c.long, Math.max(0, (x - c.x) * c.dx + (z - c.z) * c.dz));
     const y = s.y0 + ((s.y1 - s.y0) * t) / c.long;
     const full = s.solid !== undefined && t <= (s.closed ?? Infinity);
-    stand(y, full ? s.solid! : y, full ? s.solid! : y - s.thick);
+    stand(y, full ? s.solid! : y, full ? s.solid! : y - s.thick, s);
     return;
   }
-  stand(s.y0, s.solid ?? s.y0, s.solid ?? s.y0 - s.thick);
+  stand(s.y0, s.solid ?? s.y0, s.solid ?? s.y0 - s.thick, s);
 }
 
 /** All that can be stood on in a chamber over a place of its plan, into `stands`; what is buried is left there, its height NaN. */
-function gather(c: ChamberLayout, x: number, z: number): void {
+function gather(c: ChamberLayout, x: number, z: number, cars = true): void {
   const from = count;
   for (const s of c.surfaces) standsOf(s, x, z);
-  for (const l of c.lifts) {
+  if (cars) for (const l of c.lifts) {
     if (!inBox(l.box, x, z) || !l.reach.some((r) => insideRegion(r, x, z))) continue;
     const y = c.cars.get(l.id) ?? l.stops[0]!;
     stand(y, y, y - 0.2);
@@ -109,6 +111,13 @@ export function floorsIn(c: ChamberLayout, x: number, z: number): readonly numbe
   count = 0;
   if (inBox(c.box, x, z) && inside(c.outline, x, z)) gather(c, x, z);
   return collect();
+}
+
+/** The same as they stand, without the lifts' cars, whose places change: what the walking grid and the checks are made from. What is buried has the height NaN. Used again at the next call. */
+export function standsIn(c: ChamberLayout, x: number, z: number, each: (s: Readonly<Stand>) => void): void {
+  count = 0;
+  if (inBox(c.box, x, z) && inside(c.outline, x, z)) gather(c, x, z, false);
+  for (let i = 0; i < count; i++) each(stands[i]!);
 }
 
 const NONE: readonly number[] = [];
