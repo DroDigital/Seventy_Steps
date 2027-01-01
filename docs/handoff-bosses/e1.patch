@@ -550,10 +550,10 @@ index 3726aaf99..e75689837 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..678eaebd7 100644
+index 7d31a77c9..19c88945b 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -45,6 +45,8 @@ export const FEET = {
+@@ -45,9 +45,12 @@ export const FEET = {
    drawn: [0.06, 0.03] as const, // ...and it is picked up for that: so high at the most, of the leg, and so many metres for each it goes a second
    under: [0.1, 0.35] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
    deep: [0.03, 0.1] as const, // ...and metres, at the least: a rat's paw a centimetre deep does not come up out of the ground
@@ -562,7 +562,11 @@ index 7d31a77c9..678eaebd7 100644
    loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
    air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
    longest: 0.6, // and the longest it ever takes
-@@ -104,6 +106,7 @@ export const LEANS = {
++  cut: 0.1, // and the seconds in which one at a step of its own, that its clip takes over, comes down from as high as it was
+   sets: { at: 0.28, late: 0.5, crossed: 0.02 }, // where in its swing a foot is best taken up as it sets off, how much that weighs against a standing foot left behind, and against stepping across itself
+   twist: 50 * DEG, // the most a foot is left turned from where its leg would have it, before it is taken up
+   rest: 0.1, // seconds it stands before it sets its feet right
+@@ -104,6 +107,7 @@ export const LEANS = {
    high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
    raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
    rakes: 1.2, // a second: a blow that has a hand go along the ground quicker than this means to
@@ -570,7 +574,16 @@ index 7d31a77c9..678eaebd7 100644
    wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
    drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
    lands: 0.05, // seconds a hand takes to be quite down, or up...
-@@ -137,7 +140,8 @@ export const BOUNDS = {
+@@ -122,7 +126,7 @@ export const ROLL = {
+   turns: 122 * DEG, // the body going further round from the way it points than this, it is over its heel...
+   eases: 26 * DEG, // ...and so near to that it hardly rolls at all: it is taken up instead
+   under: 0.1, // of the leg: how much further ahead of the ankle than it is the hip is reckoned: a leg straight over its foot stands up on its toes
+-  picks: { most: 20 * DEG, over: 0.18 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; and how much of that way it takes to do so, and to let them down
++  picks: { most: 20 * DEG, over: 0.18, toes: 0.1 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; how much of that way it takes to do so, and to let them down; and how far ahead of its ankle they are to be for that, of the leg
+   loose: 4 * DEG, // rolled no further than this it may roll any other way at once...
+   comes: 200 * DEG, // ...and further, the way it rolls comes round by no more than this in a second
+ } as const;
+@@ -137,7 +141,8 @@ export const BOUNDS = {
    trails: [0.3, 0.94] as const, // of a foot's way over the ground: from when on it is brought forward under the body, and when it is there
    high: 0.22, // of the leg: how high it is drawn up for that...
    tucks: 2.4, // ...and how soon: the more, the sooner, and the longer
@@ -580,7 +593,7 @@ index 7d31a77c9..678eaebd7 100644
    gathers: 0.96, // and its back most gathered
    gathered: 0.3, // how high it goes with its back gathered, between its hands and its hind feet, against the leap between those and its hands
    unlike: 0.4, // how much higher or lower than the others a bound may be
-@@ -167,6 +171,19 @@ export const DROP = {
+@@ -167,6 +172,19 @@ export const DROP = {
    frees: 0.1, // ...and in which it sinks again as that leg has room
  } as const;
  
@@ -600,7 +613,7 @@ index 7d31a77c9..678eaebd7 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -229,6 +246,7 @@ export const GAZE = {
+@@ -229,6 +247,7 @@ export const GAZE = {
    busy: 0.4, // in a move of its own its head does what the move has it do, and is drawn this much of the way to its quarry
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
@@ -608,7 +621,7 @@ index 7d31a77c9..678eaebd7 100644
    gathers: 14400 * DEG, // how quickly a head can be set turning or stopped for its look, a second each second (four degrees a frame each frame)
    plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
  } as const;
-@@ -314,6 +332,7 @@ export const BLEND = {
+@@ -314,6 +333,7 @@ export const BLEND = {
    head: 0.8,
    arms: 1.15,
    ends: 1.4, // fingers, tails
@@ -616,7 +629,7 @@ index 7d31a77c9..678eaebd7 100644
    strike: 0.85, // of the time to its strike, the most a blow's beginning is blended over
    past: 10 * DEG, // how far any part goes on past the new pose by the speed it had in the old
    swells: 0.08, // and a size, of the whole of it
-@@ -328,13 +347,93 @@ export const HELD = {
+@@ -328,13 +348,93 @@ export const HELD = {
  /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
  export const LIES = {
    sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
@@ -712,7 +725,7 @@ index 7d31a77c9..678eaebd7 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -355,6 +454,26 @@ export const DRAGS = {
+@@ -355,6 +455,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -739,7 +752,7 @@ index 7d31a77c9..678eaebd7 100644
  /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
-@@ -429,6 +548,12 @@ export const STRAY = {
+@@ -429,6 +549,12 @@ export const STRAY = {
    gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
  } as const;
  
@@ -1603,7 +1616,7 @@ index 000000000..1b38abdfc
 +  return { off: offs, see, lay };
 +}
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cca..e8260d963 100644
+index 255bd1cca..7d61f157f 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,10 +11,10 @@ import type { CreatureModel } from '../modelFormat';
@@ -1715,7 +1728,7 @@ index 255bd1cca..e8260d963 100644
          }
 +        else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
 +          if (begun) foot.falls = 0;
-+          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.air * root];
++          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
 +          if (foot.falls > 0) {
 +            fade(E, foot.tip, 0, foot.falls, dt);
 +            tip += E[0];
@@ -1933,6 +1946,18 @@ index 31fe6b796..ec67896bb 100644
 +    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
    }
  }
+diff --git a/src/render/models/life/guard.ts b/src/render/models/life/guard.ts
+index 097a1ca36..739c9c496 100644
+--- a/src/render/models/life/guard.ts
++++ b/src/render/models/life/guard.ts
+@@ -275,6 +275,7 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
+       writeLocal(model, pose, stand, f);
+       writeLocal(model, pose, stand, a);
+     }
++    if ((globalThis as any).LEGDBG !== undefined) console.log('   at', k, 'on', on.toFixed(2), 'over', h.over.toFixed(2), 'now', [...NOW].map((v) => v.toFixed(2)).join(), 'out', [...OUT].map((v) => v.toFixed(2)).join(), 'wrist', [p[o], p[o + 1], p[o + 2]].map((v) => v.toFixed(2)).join(), 'sh', [p[s], p[s + 1], p[s + 2]].map((v) => v.toFixed(2)).join(), 'was', [...WAS].map((v) => v.toFixed(2)).join(), 'round', (h.round * 57.3).toFixed(0), h.to ? 'bone ' + h.to.bone : 'drawn', 'long', h.long.toFixed(2), h.all.toFixed(2), 'struck', h.to ? [0, 1, 2].map((c) => stand.p[h.to!.bone * 3 + c].toFixed(2)).join() : '');
+     // where it is now, off the chest
+     turnedBy([-q[chest * 4], -q[chest * 4 + 1], -q[chest * 4 + 2], q[chest * 4 + 3]], 0, [p[o] - p[chest * 3], p[o + 1] - p[chest * 3 + 1], p[o + 2] - p[chest * 3 + 2]], V);
+     const went = h.along[0] || h.along[1] || h.along[2] || h.is[0] || h.is[1] || h.is[2] ? 1 / Math.max(1e-4, dt) : 0;
 diff --git a/src/render/models/life/habit.ts b/src/render/models/life/habit.ts
 index 522d1a3f8..97257842e 100644
 --- a/src/render/models/life/habit.ts
@@ -2137,7 +2162,7 @@ index 000000000..77f66e092
 +  };
 +}
 diff --git a/src/render/models/life/legs.ts b/src/render/models/life/legs.ts
-index a0d10a883..0e68839bf 100644
+index a0d10a883..6f0deb4e8 100644
 --- a/src/render/models/life/legs.ts
 +++ b/src/render/models/life/legs.ts
 @@ -7,21 +7,22 @@
@@ -2176,6 +2201,19 @@ index a0d10a883..0e68839bf 100644
  
    /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
    const L: [number, number, number] = [0, 0, 0];
+@@ -172,10 +176,10 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+     const [ux, uz] = [on[0] / level, on[2] / level];
+     const a = legs[i].bones[legs[i].bones.length - 1] * 3;
+     const along = (v[0] - stand.p[a]) * ux + (v[2] - stand.p[a + 2]) * uz;
+-    const { most, over } = ROLL.picks;
++    const { most, over, toes } = ROLL.picks;
+     const u = feet.through[i];
+     const goes = feet.drawn[i] ? feet.clear[i] / (FEET.skims * model.height) : Math.min(u, 1 - u) / over; // (how well it is on its way)
+-    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(goes) : 0;
++    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * legs[i].length)) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
+     if (by < 1e-3) return false;
+     rolled(-by, ux, uz, v, 0, turn, 0);
+     return true;
 @@ -229,8 +233,25 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
      leg.below.forEach(bring);
    };
@@ -2220,16 +2258,14 @@ index a0d10a883..0e68839bf 100644
        if (Math.abs(up) > 1e-4 && hips >= 0) {
          carryBone(model, pose, stand, hips, 0, up, 0);
          p[hips * 3 + 1] += up;
-@@ -330,7 +351,9 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
+@@ -330,6 +351,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
            lays(); // (its toes are already turned as they are to be)
          }
          if (knees && Math.abs(knees[i] * knocked * lets) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked * lets, turn, 0);
 +        keepsUp(pose, clip, stand, i, dt);
          if (feet.loose[i] || feet.comes[i]) lies(stand, i);
-+        if ((globalThis as any).LEGDBG === i) console.log('   at', [0, 1, 2].map((c) => feet.at[i * 3 + c].toFixed(2)).join(), 'ank', [0, 1, 2].map((c) => p[a * 3 + c].toFixed(2)).join(), 'held', holds.toFixed(3), 'down', feet.down[i], 'loose', feet.loose[i], 'deep', feet.deep[i].toFixed(2), 'clear', feet.clear[i].toFixed(3), 'sinks', sinks.toFixed(3), 'hangs', hangs[i].toFixed(2), 'roll', rolls[i].by.toFixed(2), rolls[i].way.toFixed(2), 'low', lowered[i].toFixed(2), 'drop', drop.toFixed(3), 'props', props.toFixed(3), 'L', L.map((v) => v.toFixed(2)).join(), 'far', far.toFixed(2), 'sits', sits[i].toFixed(3), 'kn', knees ? (knees[i] * knocked).toFixed(2) : '-', 'up', ups[i].toFixed(2));
        });
      },
-   };
 diff --git a/src/render/models/life/limb.ts b/src/render/models/life/limb.ts
 index 0fd098b2f..472d73254 100644
 --- a/src/render/models/life/limb.ts
