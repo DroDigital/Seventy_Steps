@@ -197,7 +197,7 @@ export const MOTION: Motion = {
       ] },
       { at: /^cape$/, over: 1.1, does: [ // it draws in its neck like a tortoise, that shoulder goes down, and the cape stands up round it
         { bones: /^cape[FS][LR]$/, turn: [0, 0, 30], side: 'pair', to: 0.8, hold: 0.45 },
-        { bones: /^capeB[LR12]$/, turn: [-16, 0, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.4 },
+        { bones: /^capeB[LR12]$/, turn: [-7, 0, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.4 },
         { bones: CHEST, turn: [4, 0, -10], to: 0.95, hold: 0.5 },
         { bones: /^slv[LR]$/, turn: [0, 0, 24], from: 0.02, to: 0.85, hold: 0.45 },
         { bones: /^neck$/, turn: [16, 0, 0], from: 0.03, to: 0.95, hold: 0.5 },
@@ -211,7 +211,7 @@ export const MOTION: Motion = {
       ] },
       { at: /^mask$/, over: 1.4, does: [ // that must stay where it is: it goes down and away from you with it, and holds the silk to its breast with both sleeves
         { bones: HEAD, turn: [-8, 0, 0], along: true, to: 0.24, hold: 0.2 },
-        { bones: HEAD, turn: [-1, -4, -5], from: 0.12, to: 1, hold: 0.55, late: 0.03 },
+        { bones: HEAD, turn: [3, -4, -5], from: 0.12, to: 1, hold: 0.55, late: 0.03 },
         { bones: HEAP, turn: [5, -4, 0], from: 0.08, to: 0.97, hold: 0.55, late: 0.03 },
         ...bothArms(-10, -22, { from: 0.1, to: 0.92, hold: 0.5 }),
         stirs(4, { from: 0.05, to: 0.8 }),

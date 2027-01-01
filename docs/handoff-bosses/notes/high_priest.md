@@ -13,3 +13,4 @@
 - bossHands failed: the flute is carried by BOTH paws (averaged): a paw that leaves it alone makes it float. So: arms only ever both the same way (side own, no y/z), rest by trunk. Reworking sleeve/mask/cape/flute answers, the finger habit (tips only), monastery arms.
 - r9 wounds good; hands test mended; running all tests then final films
 - gaze.down 3 (mask over flute, neck silk lies); maskB bends 20 worse -> 4. casts nod for priest_mask had no effect, removed.
+- final tests + final_* films made; look at them, write report
