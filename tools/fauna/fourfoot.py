@@ -7,7 +7,8 @@ nothing is stretched, and a clip is written in what an animal does.
 
 Parts of a stance: `at` (metres its hips are carried); `hips`, `spine`, `chest`, `neck`, `neck2` (pitch, yaw, roll in degrees, each on the one before; above
 zero the pitch takes what is ahead down); `look` (yaw, pitch, tilt of the head in the world) and `nod` (pitch, yaw, roll laid on that); `jaw`; `ears`, `earL`,
-`earR`, `tip` + those (the ears' ends); `tail1`..; for each foot (`footL`, `footR` behind, `pawL`, `pawR` before): its name (metres it is carried from where it
+`earR`, `tip` + those (the ears' ends); `tail1`.., or `way1`..: where each piece of the tail points in the world, whatever its body does (degrees aside to
+its left from straight behind, above the level, roll); for each foot (`footL`, `footR` behind, `pawL`, `pawR` before): its name (metres it is carried from where it
 stands), `roll` + name (toes down above zero, turned out), `heel` + name (degrees its heel is up off where it is at rest).
 """
 
@@ -81,8 +82,11 @@ class Frame:
                     out[bone + side] = euler(said[0], m * said[1], m * said[2])
             for foot in LEGS:
                 self._leg(s, foot, side, m, q, at, out, off)
-        for i in range(len(self.tail)):
-            out[f'tail{i + 1}'] = euler(*s[f'tail{i + 1}'])
+        if 'way1' in s:
+            self._tail(s, q['hips'], out)
+        else:
+            for i in range(len(self.tail)):
+                out[f'tail{i + 1}'] = euler(*s[f'tail{i + 1}'])
         for name, _, _ in self.more:
             for side, m in ((('L', 1.0), ('R', -1.0)) if name.endswith('L') else (('', 1.0),)):
                 own = name[:-1] + side if side else name
@@ -92,6 +96,17 @@ class Frame:
                 off[own] = way * (m, 1.0, 1.0)
         out['at'] = off
         return out
+
+    def _tail(self, s, by, out):
+        """Its tail laid as it is told to point in the world: each piece turned the shortest way from how it was made."""
+        for i in range(len(self.tail)):
+            here = np.asarray(self.tail[i], float)
+            lies = np.asarray(self.tail[i + 1], float) - here if i + 1 < len(self.tail) else here - np.asarray(self.tail[i - 1], float)
+            aside, up, roll = np.radians(s[f'way{i + 1}'])
+            to = np.array([np.sin(aside) * np.cos(up), np.sin(up), -np.cos(aside) * np.cos(up)])
+            own = qmul(between(lies, to), euler(0.0, 0.0, np.degrees(roll)))
+            out[f'tail{i + 1}'] = qmul(qinv(by), own)
+            by = own
 
     def _leg(self, s, foot, side, m, q, at, out, off):
         a, b, c, on = (n + side if n not in self.back else n for n in LEGS[foot])
@@ -240,9 +255,22 @@ def shake(s: Stance, f, at, far=1.0):
     s.add('nod', (0.0, 4.0 * a, 13.0 * a)).add('earL', (10.0 * abs(a), 0.0, -26.0 * small.rung(f - 3, at, 9, 10) * far)).add('earR', (10.0 * abs(a), 0.0, 26.0 * small.rung(f - 3, at, 9, 10) * far))
 
 
+def mirrored(s: Stance) -> Stance:
+    """The same moment the other way about: left for right."""
+    out = Stance()
+    for part, v in s.items():
+        side = part[-1:] in 'LR' and part[-2:-1] != '' and not part.startswith('way')
+        name = part[:-1] + ('R' if part[-1] == 'L' else 'L') if side else part
+        foot = part in ('footL', 'footR', 'pawL', 'pawR', 'at')
+        ear = part.startswith(('ear', 'tip')) or part.startswith(('roll', 'heel'))
+        turn = (-v[0], v[1], v[2]) if foot else (-v[0], v[1], -v[2]) if part == 'look' or part.startswith('way') else tuple(v) if ear else (v[0], -v[1], -v[2])
+        out[name] = np.array(turn, float)
+    return out
+
+
 def still(f, n, poses, turn):
     """`poses` [(frame, three numbers)] held one after another over a loop (small.looks), each come to in `turn` frames."""
     return small.looks(f, n, poses, turn)
 
 
-__all__ = ['Frame', 'Step', 'Leap', 'Stance', 'step', 'leap', 'cyc', 'breath', 'flick', 'shake', 'still', 'IDENT', 'TAU', 'ramp']
+__all__ = ['Frame', 'Step', 'Leap', 'Stance', 'step', 'leap', 'cyc', 'breath', 'flick', 'shake', 'still', 'mirrored', 'IDENT', 'TAU', 'ramp']

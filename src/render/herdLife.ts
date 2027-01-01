@@ -9,8 +9,7 @@ import type { V3, XZ } from '../core/geom';
 import type { Critter } from '../data/fauna';
 import { HERD_LIFE as H } from '../data/lifeTuning';
 import type { Herd } from '../world/herds';
-import { waterOver } from '../world/herds';
-import { standable, surface } from '../world/terrain';
+import { foothold, ground, waterOver } from '../world/herds';
 import { wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
 import { goToGround, sidle, turnTo } from './sidleLife';
@@ -35,9 +34,8 @@ const between = (l: Life, [lo, hi]: readonly [number, number]): number => lo + (
 
 /** Its ground a way `to` is open to it: nothing stands in it, it is no cliff and no water (unless that is where it lives). */
 function open(l: Life, x: number, z: number): boolean {
-  const deep = waterOver(x, z);
   const wades = l.nest.herd!.rule.ground.depth;
-  return standable(x, z) && (wades ? deep < wades[1] : deep < 0) && wayClear(l.x, l.z, x, z);
+  return foothold(x, z, wades) && (!!wades || waterOver(x, z) < 0) && wayClear(l.x, l.z, x, z);
 }
 
 /** The whole company takes fright at `from`, now: the nearest first, and the others as it reaches them. */
@@ -53,7 +51,7 @@ export function scare(c: Company, from: XZ, time: number): boolean {
     const turn = ((k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.9) / (H.ways / 2);
     const [s, o] = [Math.sin(away + turn), Math.cos(away + turn)];
     let far = 0;
-    while (far < H.look && open(one[0]!, c.herd.x + s * (far + 4), c.herd.z + o * (far + 4))) far += 4;
+    while (far < H.look && (one[0]!.def.goes === 'flies' || open(one[0]!, c.herd.x + s * (far + 4), c.herd.z + o * (far + 4)))) far += 4;
     const worth = far - Math.abs(turn) * 5;
     if (worth > most) [best, most] = [away + turn, worth];
   }
@@ -69,7 +67,7 @@ export function scare(c: Company, from: XZ, time: number): boolean {
     [l.act, l.down, l.start, l.goes] = [undefined, undefined, 0, false];
     if (l.def.goes === 'flies') {
       const turn = best + (l.rng() - 0.5) * 0.7;
-      [l.vx, l.vz, l.vy] = [Math.sin(turn) * l.def.speed, Math.cos(turn) * l.def.speed, 1.5 + l.rng() * 1.2];
+      [l.vx, l.vz, l.vy] = [Math.sin(turn) * l.def.speed, Math.cos(turn) * l.def.speed, l.def.climb ? l.def.climb[0] * (0.8 + 0.4 * l.rng()) : 1.5 + l.rng() * 1.2];
     } else [l.vx, l.vz] = [Math.sin(best) * l.def.speed, Math.cos(best) * l.def.speed];
   }
   return true;
@@ -96,7 +94,7 @@ function steer(l: Life, to: number, rate: number, dt: number): number {
   return Math.cos(off - step);
 }
 
-const settle = (l: Life): void => void (l.y = l.nest.herd!.rule.ground.depth ? Math.max(surface(l.x, l.z), l.y - 1) && surface(l.x, l.z) : surface(l.x, l.z));
+const settle = (l: Life): void => void (l.y = ground(l.x, l.z));
 
 /** Running: along the company's way by a path of its own, round what stands in it. */
 function runs(l: Life, c: Company, dt: number, def: Critter): void {
@@ -126,7 +124,7 @@ function wayIn(l: Life, to: XZ, long: number): NonNullable<Life['leap']> {
   while (d < far && waterOver(l.x + way.x * d, l.z + way.z * d) < 0.1) d += 0.1;
   d = Math.min(far, d + 0.3);
   const end = { x: l.x + way.x * d, z: l.z + way.z * d };
-  return { from: { x: l.x, y: l.y, z: l.z }, to: { ...end, y: surface(end.x, end.z) + Math.max(0, waterOver(end.x, end.z)) }, of: Math.max(1, Math.round(d / long)), wet: false };
+  return { from: { x: l.x, y: l.y, z: l.z }, to: { ...end, y: ground(end.x, end.z) + Math.max(0, waterOver(end.x, end.z)) }, of: Math.max(1, Math.round(d / long)), wet: false };
 }
 
 /** Leaping to the water: the ground between its leaps is where it sits for a moment, and the last of them ends under the surface. Whether it has gone in. */
@@ -140,8 +138,8 @@ function leaps(l: Life, c: Company, { long, takes, enters }: NonNullable<Critter
   const carried = (nth + Math.min(1, Math.max(0, (l.through - 0.18) / 0.66))) / way.of; // (it gathers itself, goes, and lands: it is carried on only while it is in the air)
   l.face = Math.atan2(way.to.x - way.from.x, way.to.z - way.from.z);
   [l.x, l.z] = [way.from.x + (way.to.x - way.from.x) * carried, way.from.z + (way.to.z - way.from.z) * carried];
-  const ground = surface(l.x, l.z);
-  l.y = last ? Math.max(ground, way.to.y) : ground;
+  const floor = ground(l.x, l.z);
+  l.y = last ? Math.max(floor, way.to.y) : floor;
   if (!last || l.through < enters) return false;
   if (!way.wet) l.splash = way.wet = true; // (whoever draws it makes its ring: render/fauna.ts)
   return l.t >= way.of * takes;
@@ -176,7 +174,7 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     if (def.goes === 'flies') {
       const turn = (l.phase % 1 < 0.5 ? -0.16 : 0.16) * dt;
       [l.vx, l.vz] = [l.vx * Math.cos(turn) - l.vz * Math.sin(turn), l.vx * Math.sin(turn) + l.vz * Math.cos(turn)];
-      l.vy = Math.max(0.35, l.vy - 0.3 * dt);
+      l.vy = Math.max(def.climb?.[1] ?? 0.35, l.vy - 0.3 * dt);
       const way = 0.3 + 0.7 * Math.min(1, l.t / 0.7);
       [l.x, l.y, l.z, l.face] = [l.x + l.vx * way * dt, l.y + l.vy * dt, l.z + l.vz * way * dt, Math.atan2(l.vx, l.vz)];
     } else runs(l, c, dt, def);
@@ -215,10 +213,10 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     const [dx, dz] = [l.to.x - l.x, l.to.z - l.z];
     const left = Math.hypot(dx, dz);
     const there = def.sidles && sidle(l, l.to, def.pace ?? 0.3, false, dt);
-    if (there || left < 0.12 || l.t > 9) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, H.feeds), l.rng() < 0.75 ? 'graze' : 'sit'];
+    if (there || left < 0.12 || l.t > 9) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, def.feeds ?? H.feeds), l.rng() < 0.75 ? 'graze' : 'sit'];
     else if (!def.sidles) {
       const walk = def.pace ?? 0.9;
-      const square = steer(l, Math.atan2(dx, dz), 2.4, dt);
+      const square = steer(l, Math.atan2(dx, dz), def.turns ?? 2.4, dt);
       const now = walk * Math.max(0.1, square) * Math.min(1, 0.3 + l.t * 1.4) * Math.min(1, 0.35 + left);
       [l.vx, l.vz] = [Math.sin(l.face) * now, Math.cos(l.face) * now];
       [l.x, l.z] = [l.x + l.vx * dt, l.z + l.vz * dt];
@@ -231,6 +229,6 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
   if ((l.wait -= dt) > 0) return false;
   const to = (!rests || def.pace) && l.rng() < 0.7 ? elsewhere(l, c) : null;
   if (to) [l.mode, l.t, l.to, l.act] = ['move', -0.35, to, undefined];
-  else [l.act, l.wait] = [rests ? rests[Math.floor(l.rng() * rests.length)] : l.rng() < 0.6 ? 'graze' : 'sit', between(l, H.feeds)];
+  else [l.act, l.wait] = [rests ? rests[Math.floor(l.rng() * rests.length)] : l.rng() < 0.6 ? 'graze' : 'sit', between(l, def.feeds ?? H.feeds)];
   return false;
 }

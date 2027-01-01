@@ -149,9 +149,12 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
      along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+     Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
+   - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
-     (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
+     (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks (several to one kind
+     of thing if you like, each with its share; on a house `rich` gives it the whole of a face), what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
    - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
@@ -176,7 +179,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
   (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares.
 - *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
 - *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one.
-- *Names.* A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
+- *Names.* No form of a family may bear a sculpt's name (`data/stands.ts`): the sculpt stands in its place, and only as thick as the farthest drawing (the Dreamlands' ferns were missing so for a day). A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
 - *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
 - *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
 
@@ -246,7 +249,8 @@ petals strewn on this ground have fallen from these plants). Accent, few: a clea
 | *Undying rose* | low arching canes with leaf between, and along them sprays of two or three pointed dusk-rose stars, dark in their hollows, some half shut and some spent | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
 | *Asphodel* | a spire of white stars opening from below, its tip bowed, over sword leaves | of no tale: the flower of the meadow where the dead walk, in the old poets he dreamed by | 1.0–1.6 | hillsides, in long bands along the slope |
 | *Skai-bells* | a slender bowed spire of blue bells | the accent: the stream under the moon | 0.7–1.1 | by threes and fives, near water and in glades |
-| *Croziers* | fern heads rolled tight on tall bowed necks, and the open fern about them, each frond's end rolled | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Ferns* | the open fern, each frond's end rolled, and over it the young ones still asleep, rolled tight on bowed necks | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Croziers* | the sculpt: ferns that never unrolled, high as a man | the "perfumed jungles" | 1.5–2.1 | by twos and threes in the wood, a glade's heart |
 | *Dome-caps* | small pale fungi, round as domes, in rings and troops | the "strange fungi" (those that shine are the wonders') | 0.08–0.3 | the wood's floor |
 | *Kled lily* | a broad-leaved stalk as tall as a man or taller, three great nodding stars at its head | the "perfumed jungles" | 1.8–2.6 | by threes at the rim of a glade, the water's edge, temple ruins |
 | *Tree-crozier* | a tree-fern: a dark trunk, a crown of long fronds that arch and roll at the end, one or two still furled | the "perfumed jungles" | 2.6–4.2 | the wood's glades, ruins, hollows, by threes |
@@ -262,13 +266,14 @@ petals strewn on this ground have fallen from these plants). Accent, few: a clea
   drift in six has a tall accent at its thick end (three or five skai-bells, or a rose).
 - *Hill* (steeper than one in five, or high): moonfeather as the sea, asphodel in it in bands along the slope, each band its own; the crest left low, so that the sky is cut by grass and not by a
   hedge.
-- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, croziers to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
+- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, ferns to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
   the crowns part. More trees, the great oaks above all, in groves that can be walked through; grey-hair and garlands on their boughs; vine up some.
 - *Verge*: both sides alike for tens of metres: ankle-high stars and moss at the stones, hearts and sleepers behind, then a drift of rose or asphodel rising to the waist four to six metres off. A road
   reads as a road from any hill, by its own pale lines.
-- *Water*: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps.
+- *Water*: half of the shore is sand and half marsh (`marsh`), by stretches: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps. The lake of Ib lies within
+  Bokrug's court and is left as it was made; about that court the land comes back to the wall's foot.
 - *Ruins, pillars, monuments*: roses at their feet, moss and hearts on the shaded side, vine up what stands, a tree-crozier behind one in three; what is carved or can be read is left clear.
-- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of croziers or of sleepers
+- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of ferns or of sleepers
   rising outward. About one to a hectare, more in the wood.
 - *Ulthar's and the towns' edge*: roses along fences and under windows, hearts at the walls; no wildness in the streets.
 
@@ -309,10 +314,11 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 | *Hips* | rose canes strung with hips, a few leaves left | 0.7–1.9 | walls, fields, by threes |
 | *Honesty*, *snowberry*, *funkia* | pennies; berries; great leaves gone down gold | 0.3–1 | walls and hedges; under trees; borders |
 | *Ringcaps* | toadstools, in a ring | 0.09–0.22 | the rings |
-| *Ivy*, *creeper* | climb | to 5 m | ivy on what is stone, the dark red creeper on houses, ivy on one tree in three |
+| *Ivy*, *creeper* | climb: tiles of leaves, and where the ivy has come up into the air its pale round flowers | to the eaves | ivy on what is stone and on half the houses, the dark red creeper on a third of them, ivy on one tree in three |
 
 **The places.** *Verge*: turf at the stones, then for tens of metres on both sides alike a hedge with asters over it, or chrysanthemums before tansy and copper beech, or only the leaves that blew there. *Kept* (to thirteen metres from a way): short lawn and
-leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
+leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Houses*: most are given over (`rich`): the climber has a whole side and the back from corner to corner, up to the eaves at the one end and low at the other, closed round each window and over none, and the
+front keeps its door and has it at its two corners. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
 the slope, white and blue beside each other, hips, and one dark yew or beech in six. *Glades* are fairy rings: a round of short turf inside a ring of toadstools, a yew or a cushion of chrysanthemums in its middle.
 
 **How it moves.** The seeding grass and the asters run with the wind and the clipped rounds hardly stir but for their whips; leaves let go of the beeches in a gust.
@@ -332,7 +338,7 @@ That edge is the picture.
 
 | Metres from the well | What | Grass | Canes | Plumes | Rounds and towers |
 | --- | --- | --- | --- | --- | --- |
-| over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod* | *burdock*, *thicket*, *hoods* |
+| over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod*, a third of its plumes gone over into grey down | *burdock*, *thicket*, *hoods* |
 | 95–140 | *sick*: taller, pale, twisted | *palegrass* | *swollenbrier* | *crookrod*, its plume wound up | *greyaster*, *hollyhock* |
 | 75–100 | *husk*: grey, broken, **bent to the well, and no wind moves it** | *huskgrass* | *huskbrier* | *huskrod* | *huskstalk*; dead trunks |
 | under 80 | *ash*: nothing | grey dust | | | |
@@ -342,7 +348,7 @@ That edge is the picture.
 **The palette.** Rank: a sour green held under .3 saturation, ochre, rust, goldenrod's dull gold, the hoods' liver red. It drains to straw and bone, and then to one grey. **Nothing shines** beyond what shines there already.
 
 **The places outside the heath.** *Meadow*: lodged grass, goldenrod and briers in bands, thickets higher than a man. *Wood's eaves* and *wood*: mould and moss, skunk-cabbage hoods, burdock; the sculpted `skunk_cabbage` by twos and threes, and in the
-glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks; wild grape from the boughs. More trees, too stout for their height,
+glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks, and over the back of one house in three; wild grape from the boughs. More trees, too stout for their height,
 outside; dead and blasted ones by the score at the rim.
 
 ### Vermont's planting plan
@@ -367,13 +373,14 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
 | *Hill grass* | cured pale grass, lain over one way since September | 0.26–0.5 | the pastures, the steep |
+| *Copper grass* | stiff red-brown stems, a curl of dry leaf at each joint: where the hill grass has lain down, this stands | 0.3–0.56 | the pastures and the steep, in bands through the pale |
 | *Hay-scented fern* | single fronds out of a running root, all turned one way, lying level: the pale sea | 0.35–0.7 | the pastures in drifts of tens of metres, a wood's gaps, verges |
 | *Wood fern* | dark leathery fronds in a low round, green under the snow | 0.24–0.46 | the wood's floor |
 | *Royal fern* | tall stems gone gold, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
 | *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.07–0.36 | the wood, springs, the foot of walls |
 | *Club-moss* | little firs with pale candles | 0.12–0.22 | the wood |
 | *Bunchberry* | flat whorls, half of them gone wine, red berries in their middle | 0.1–0.18 | the wood and its edge |
-| *Leaf-fall* | maple, beech, birch: where the wind left them | 0.05–0.1 | the wood, verges, glades |
+| *Leaf-fall* | maple, beech, birch, straw and copper: where the wind left them, thick in the middle and one by one at the rim | 0.07–0.12 | the wood, verges, glades |
 | *Hobblebush* | canes that go up and then out, and plates of wine-dark leaves in pairs along them | 0.85–1.9 | the wood, verges |
 | *Hemlock*, *beech* (saplings) | tiers of dark drooping spray; tiers of copper paper | 1.5–3.4 | the wood by threes and fives; the beech where a wood ends |
 | *Birches* | three white stems from one foot, a few coins of gold on them | 3–4.8 | pastures, glades' hearts, roads |
@@ -384,11 +391,17 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | *Sleeve*, *creeper*, *old-man's-beard* | moss up a trunk or a stone with tiers of brackets out of it; the five-fingered vine, dark red; grey-green hair | climbs to 4.8, hangs to 1 | trunks, stones, walls; houses and ruins; boughs |
 
 **The places.** *Pasture*: grass, the fern in long seas, junipers by threes and fives, now and then the birches. *The steep* (a rise of one in three or more): meadow-grass and brier in belts along the slope. *The
-hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
+precipice* (steeper than one in two, in the wood or out of it: "crowded green precipices"): moss mounds, long grass and fern hung over each other, nothing bare. *The hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
 hemlock and beech standing in tiers under the great trees. *The spring* (wherever the land lies half a metre or more under what is about it: the measure `hollow`): wet moss, tussocks and royal fern down the
 line a brook takes. *The verge*: leaf-fall at the ruts, level fern or aster behind, hobblebush and young trees four to six metres off, so that the road runs between shelves. *The glade*: the tale's "curious
 circle", worn to the ground, ferns and asters about it, birches in its middle. *The groves*: hemlock, birch, maple and spruce, the densest wood of the waking world. *The sculpted stand*, `nurse_log`: a great log in
 the wood with a young hemlock on it, one to a few hundred metres.
+
+**How it moves.** A deep wood hardly does: cushions and fallen leaves lie still, a frond lifts and settles at its tip, the tiers of a young hemlock sway one after another, and the beech's paper leaves shiver when nothing
+else stirs. Out on the pastures a gust is seen coming, as a pale line that runs up the hill through the fern and the copper grass. In it the birches let a few coins go.
+
+**Traps of this realm.** Its grade is green, and turns a mid brown to mauve and a half wine, half green leaf to pink: what has fallen is painted in straw and copper, and the frost takes a whole bunchberry and never
+every second leaf of it. A low wide form (the leaf-fall) has to be told taller and made narrower, or it leaves the ground on a steep hill (`tests/plantForms.test.ts`, "what their points can hold").
 
 ### Innsmouth's planting plan
 
@@ -401,14 +414,14 @@ grass-grown line of the abandoned railway, with leaning telegraph-poles"; "dense
 **One shape language, three strokes.** *The cowlick*: what the tides have laid, in locks and whorls, as hair lies on a drowned head. *The comb*: what the wind off the sea has thrown all one way: marram, reed and its
 plumes, shrubs shorn into wedges. *The rag*: weed left on the ground, hung on a stone to the height the water comes to, in a dead tree, and the bindweed over what nobody has lifted.
 
-**The palette.** *Bleached blond* (`#ad9d76` to `#e6dbb8`), *olive-brown* (`#5f5c42`), *oxblood* (`#6a3430`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
+**The palette.** *Bleached blond* (`#9c7d5a` to `#d2b088`: redder than it should look, since this realm's grade turns what is pale to a yellow green), *olive-brown* (`#5f5c42`), *oxblood* (`#8a3224`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
 and no green that could be called one. From a height: a blond land with dark swards and red pans in it, black lines winding over it at two heights, and the creeks.
 
 **The family.**
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Salt hay* | locks of fine hair lying one over the next, in whorls | 0.12–0.3 | the whole marsh |
+| *Salt hay* | a sward of fine hair combed one way, loose locks lifted out of it, here and there a crown where an eddy turned | 0.12–0.3 | the whole marsh |
 | *Black rush* | dark needles, small brown heads | 0.24–0.46 | swards in the hay; pans' rims |
 | *Glasswort* | joints and no leaves, dark red | 0.08–0.17 | the pans, the creeks' lips |
 | *Wrack* | bladdered weed and eel-grass, heaped | 0.07–0.18 | in lines, at the height of two tides |
@@ -426,3 +439,92 @@ and no green that could be called one. From a height: a blond land with dark swa
 lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
 *Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
+
+**How it moves.** The wind is always off the sea, and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
+rags in the dead trees swing longest. The pans and the wrack do not move at all.
+
+**Traps of this realm.** Its grade gives whatever is pale an algae green: blond has to be painted half way to orange. Hay made of broad locks read as lettuce; it is a sward first (the cell `lain`, a few hundred hairs
+combed one way, a third of them still olive) and only then a few loose locks. Nothing round may end in a clean edge: every mat is thick in its middle and single at its rim.
+
+### K'n-yan's planting plan
+
+What it was: a bare pavement under a blue roof, a few grey stalks on it, and nothing the tale told of.
+
+**The words** (*The Mound*). "On every side the grassy level extended, with here and there a clump of trees or shrubbery, and with unidentifiable bluish flowers growing irregularly over the whole area"; "a grove of old and alien-looking evergreen-trees"
+about each shrine, and the temples standing "each in its embowering grove according to the custom of K'n-yan"; "forcing his way through briers above a moss-crusted tessellated walk lined with huge trees and low monolithic pillars"; "this hushed green
+twilight"; "the great vine-draped pylons"; "an enormous plain covered like a chess board with planted trees"; "the gorse-grown plain of Nith".
+
+**The idea: nothing here has known a sun or a wind.** The light comes down evenly from a whole roof, and the air has never moved. So no plant leans, none bows, none has a side it turns to anything: each stands plumb and is the same all round, and what
+its people planted ages ago still stands square in its rows. It is the one realm where growth does not run with the wind.
+
+**One shape language, three strokes.** *The wheel*: leaves in level whorls, one over the other up a stem; the same wheel is the bough of the evergreen and the crown of the cycad. *The flute*: a ribbed column, jointed, a pale ring at each joint. *The dish*: a flower
+that looks straight up and holds itself level.
+
+**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#8799bd` to `#d2dce6`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
+what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
+of that light (`heart` .09) so that its rivers are still seen at forty metres.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Sward* | what does for grass: threads, two or three wheels on each | 0.12–0.34 | the whole level |
+| *Moss* | cushions of star-heads, as in the joints of the old pavements | 0.06–0.13 | groves, kerbs, walls' feet; narrow lines between the bands |
+| *Bluets* | the bluish flower low down: a few dishes over one wheel | 0.2–0.32 | with the dials, along both banks of them |
+| *Dials* | the same flower grown tall: a jointed stem, two wheels, one dish held up to the roof | 0.45–1.05 | in rivers over the level, in ranks along the roads |
+| *Tails* | jointed rushes older than any leaf, cups of wires, a pale cone | 0.4–1.15 | along one bank of the flowers; on the crests |
+| *Gorse* | straight shoots, all thorns, gold from the middle up | 0.55–1.7 | the slopes, in steps |
+| *Briers* | canes that leave the ground and go back to it, hoop over hoop | 0.5–1 | the groves, walls, the gardens' rims |
+| *Cycads* | a scarred bole and one wheel of stiff fronds, turned up at the ends | 1.5–3 | by ones and threes, under the groves and in the open |
+| *Spires* | whorl on whorl as high as two men, a ring of the blue flower in each | 2–3.8 | by threes and fives; the hearts of the gardens |
+| *Evergreen* (`candelabra`, `tools/flora`) | a bare ribbed column, and wheel over wheel of level boughs at its head | 8–14 | the groves and avenues |
+| *Cave-grove* (sculpted) | the pale tree-fungi | 6–10.5 | singly and by threes on level ground |
+| *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, monoliths, ruins, walls; the evergreens |
+
+**The places.** *The level*: pale sward, and through it the blue flower runs as a river does, in bands of six or eight metres that wind along the contour, rushes on one bank, the gorse far off; from a hill one sees blue rivers on a grey plain. *The slopes*:
+gorse in steps, moss between. *The crests*: short sward, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
+has walked since, cycads. There is one about each pyramid and altar of the land, and some on the open plain. *The road*: an avenue of the same trees, a pair to ten metres, moss on the kerb, the flower or the rush in a rank behind it. *The gardens*: a wheel of beds
+with six ways in: rushes outermost, dials, bluets, moss between them, spires in the middle.
+
+**How it moves.** Hardly. All of it has under a third of a plant's common lean, and no leaf of it shivers: a slow breath. What is walked through parts and closes again, and in a land so still that is seen from far.
+
+### Yuggoth's planting plan
+
+What it was: crust on the ground, and a hundred metres off the same crust.
+
+**The words** (*The Whisperer in Darkness*). "That dark world of fungoid gardens and windowless cities"; "the black rivers of pitch that flow under those mysterious Cyclopean bridges"; "great tiers of terraced towers built of black stone"; its makers "need no light.
+They have other, subtler senses, and put no windows in their great houses and temples."
+
+**The idea: gardens, and the gardeners have no eyes.** Somebody keeps all this, and it was never meant to be looked at. So it is laid out by touch: every bed is of one thing, lies between two runnels of pitch, and rises from its kerb to its middle; along a hill each bed is a
+step of a terrace; where the ground is level a garden stands in rings about one great growth, with three straight ways in. It is orderly and it means nothing to us.
+
+**One shape language, three strokes.** *The pleat*: gills, fans, a ribbed bowl. *The cup*: whatever has a mouth, goblets and pipes. *The lobe*: crusts that grow in rings, folds, coral. Nothing has a leaf, and nothing a green.
+
+**The palette.** Terracotta rose (`#5c2f2c` to `#dfa98e`), ochre (`#5c3718` to `#ecbb62`), bone (`#c2ad92`, `#f2e6cd`), and **black** (`#151014`): the browns are the photographed ground's own, for the crusts are that ground grown up out of itself. The sky and the mist are purple;
+the growth is kept warm, so that it stands off them and nothing of it reads as an anomaly.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Pitch* | it creeps, its skin drawn into ropes | flat | the runnel between two beds; the ways into a garden |
+| *Puffs* | warted beads of bone | 0.07–0.17 | the kerb of every bed |
+| *Crust* | lobed shells that have grown a ring at a time | 0.05–0.12 | the floor of most beds |
+| *Pins* | black hairs, each with a bead on it | 0.14–0.38 | the floor of the black beds; crests |
+| *Folds* | lobes grown against each other, as a brain's | 0.14–0.3 | under the parasols; at the foot of what was built |
+| *Urns* | ribbed goblets | 0.3–0.72 | the low rank before a bed; a bed of their own |
+| *Coral* | branched, gold or rose, its tips pale | 0.3–0.85 | beds |
+| *Rods* | black clubs, ashen where they have ripened | 0.3–1.05 | beds; the crests, in hundreds, against the sky |
+| *Parasols* | caps on black stalks, pleated beneath | 0.35–1.35 | beds; the inmost ring of a garden |
+| *Fans* | pleated shells, standing | 0.5–1.2 | beds |
+| *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.8–4.8 | singly and by threes; gardens' hearts |
+| *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
+| *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |
+| *The great fungi* (`fungal`, the flora library's) | | 5–10 | in small groves |
+| *Shelves* | brackets, one over the other | climb to 3.4 | pillars, monoliths, walls, rocks, trunks |
+
+**The places.** *The beds* (`beds`: the next along the slope has the next planting): gold coral behind goblets; black rods on pins; bone parasols; a low bed with goblets in it, where the eye rests; ochre fans. So dark lies against pale, whatever way one
+looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: one great growth in the midst on a cushion of folds; about it a
+belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
+
+**How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.

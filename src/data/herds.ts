@@ -46,7 +46,10 @@ export const HERD_CLEAR = { post: 15, pad: 5, place: 9 } as const;
 export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   hub: [{ critter: 'rabbit', count: [2, 5], every: 46, share: 0.75, spread: 5, bitten: 0.11, ground: { road: [2.5, 15], wall: [4, 60], slope: 0.2 } }],
   dunwich: [{ critter: 'bullfrog', count: [3, 11], every: 64, share: 0.85, spread: 12, ground: { pool: true, depth: [-0.13, 0.075], slope: 1 } }],
-  innsmouth: [{ critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } }],
+  innsmouth: [
+    { critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'heron', count: [1, 2], every: 34, share: 0.8, spread: 3.2, ground: { depth: [0.05, 0.2], slope: 0.2 } }, // along the whole of the shore, where the tide is out
+  ],
   rlyeh: [
     { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
     { critter: 'fish', count: [1, 1], every: 64, share: 0.2, spread: 9, ground: { pool: true, depth: [-0.01, 0.06], slope: 1 } }, // (left there by the sea as the city rose)

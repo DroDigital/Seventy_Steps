@@ -8,9 +8,9 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const grass = (share: number, low = 0.26, high = 0.46): Grown => ({ form: 'hillgrass', share, tall: [low, high] });
 const copper = (share: number, high = 0.56): Grown => ({ form: 'coppergrass', share, tall: [0.3, high] });
-const moss = (share: number, high = 0.16): Grown => ({ form: 'moss', share, tall: [0.07, high] });
-const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.07, 0.12] });
-const berries = (share: number): Grown => ({ form: 'bunchberry', share, tall: [0.1, 0.18] });
+const moss = (share: number, high = 0.18): Grown => ({ form: 'moss', share, tall: [0.105, high] });
+const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.115, 0.175] });
+const berries = (share: number): Grown => ({ form: 'bunchberry', share, tall: [0.13, 0.2] });
 const firs = (share: number): Grown => ({ form: 'clubmoss', share, tall: [0.12, 0.22] });
 const hummocks = (share: number): Grown => ({ form: 'hummock', share, tall: [0.18, 0.36] });
 const hayfern = (share: number, low = 0.4, high = 0.66): Grown => ({ form: 'hayfern', share, tall: [low, high] });

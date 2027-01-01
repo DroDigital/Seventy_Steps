@@ -145,7 +145,8 @@ def _stroke(u):
     return np.cos(TAU * (u / 1.12 if u < 0.56 else 0.5 + (u - 0.56) / 0.88))
 
 
-def flap(k, sk):
+def flap(k, sk, more=None):
+    """`more`(its stance, beats, place in the loop 0..1): what else of it moves, where it has more to move than these have (fowl.py)."""
     n = k.beat * k.beats
 
     def pose(f):
@@ -168,11 +169,13 @@ def flap(k, sk):
             for side, m in (('L', 1.0), ('R', -1.0)):
                 out['hind' + side] = (k.twist * 0.8 * (falling - 0.8 * rising), m * 2, m * (level + a * 0.80 * _stroke(u - 0.035)))
         out['at'] = {'body': (0.0, k.heave * k.span * lift * own, 0.0)}
+        if more:
+            more(out, u, f / n)
         return out
     return small.solved(sk, 'flap', n, pose, loop=True)
 
 
-def glide(k, sk):
+def glide(k, sk, more=None):
     n = 300
     arm, hand, ends = k.glide
 
@@ -190,11 +193,13 @@ def glide(k, sk):
         out['neck'] = (0.0, 5.0 * wander(u, 3.1), -2.0 * tip)
         out['head'] = (-1.5 * wander(u, 2.2), 9.0 * wander(u, 3.1), -2.0 * tip)
         out['tail'] = (2.0 * wander(u, 4.1), 0.0, 9.0 * wander(u, 5.2, ((1, 1.0), (3, 0.8))))
+        if more:
+            more(out, 0.0, u)
         return out
     return small.solved(sk, 'glide', n, pose, loop=True)
 
 
-def rise(k, sk, beat):
+def rise(k, sk, beat, more=None):
     """The first strokes off a perch: out of the fold, down hard and far, and up into the beat at its top."""
     n = 16
     first = beat['rot'][0]
@@ -209,6 +214,8 @@ def rise(k, sk, beat):
         out['tail'] = (-16 * (1 - up), 0, 0)
         out['neck'] = (-6 * (1 - up), 0, 0)
         out['head'] = (10 * (1 - up), 0, 0)
+        if more:
+            more(out, 0.0, 0.0)
         return out
 
     c = small.solved(sk, 'rise', n, pose)

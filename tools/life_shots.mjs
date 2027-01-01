@@ -10,6 +10,10 @@
  * One of a company of the ground (data/herds.ts: a rabbit, a deer) is the n-th company of its kind; `--game` looks at it as the one who plays does, over the
  * investigator's shoulder, from `--back` metres off.
  *
+ * One that keeps a round (data/rounds.ts: a fox): `round:<region>:<critter>:<n>:<what>`, the n-th of its rounds there, the investigator `--back` metres from a place of
+ * it. `what` is what it does there: a clip it has (`sit`), `go` (the eye goes along beside it), `bolt` (it is come upon, and goes: the eye follows), or `live` (nobody
+ * tells it anything: what it does by itself with somebody standing there).
+ *
  *   node tools/life_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--phase 0.35] [--fov 40] [--frames 6] [--every 0.35] [--from 6.2] [--quick]
  *        [--away 2.2] [--back 4] [--round 0] [--wary 1] [--fright 2] [--game] [--eye 0.5] [--look 0.22] [--who 0] <subject> ...
  * `--wary`: from which picture on those of a company have seen whoever is there (and do not go). `--eye`: metres over it the eye is, `--look`: how far up it that looks (both less for what is small and low), `--who`: which of a company, from its middle out.
@@ -26,7 +30,7 @@ const base = flag('--url', 'http://127.0.0.1:5173');
 const [phase, fov, frames, every, from] = [['--phase', 0.35], ['--fov', 40], ['--frames', 6], ['--every', 0.35], ['--from', 6.2]].map(([n, v]) => Number(flag(n, v)));
 const [away, back, round, fright, wary] = [['--away', 2.2], ['--back', 4], ['--round', 0], ['--fright', 99], ['--wary', 99]].map(([n, v]) => Number(flag(n, v)));
 const [eyeUp, lookUp, who] = [['--eye', 0.5], ['--look', 0.22], ['--who', 0]].map(([n, v]) => Number(flag(n, v)));
-const subjects = args.slice(1).filter((a) => /^sky:\w+:[\d.]+:[\d.]+:\w+$/.test(a) || /^low:\w+:\w+:[\d.,]+$/.test(a));
+const subjects = args.slice(1).filter((a) => /^sky:\w+:[\d.]+:[\d.]+:\w+$/.test(a) || /^low:\w+:\w+:[\d.,]+$/.test(a) || /^round:\w+:\w+:\d+:\w+(@\d+)?$/.test(a));
 const page0 = pageOptions(args); // --near, --settle, --quick (tools/shot_page.mjs)
 mkdirSync(out, { recursive: true });
 
@@ -123,10 +127,16 @@ async function low(subject) {
     CRITTERS[critter].startle = 0;
     const r = regionRect(REGIONS.find((q) => q.id === region));
     const nests = [];
-    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
+    for (let cx = chunkOf(r.x0) - 2; cx < chunkOf(r.x1) + 2; cx++) for (let cz = chunkOf(r.z0) - 2; cz < chunkOf(r.z1) + 2; cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
     const spot = which.includes(',') ? { x: r.x0 + Number(which.split(',')[0]), z: r.z0 + Number(which.split(',')[1]) } : nests[Number(which)];
     if (!spot) return undefined;
-    const a = ((spot.seed ?? 0) % 628) / 100 + (round * Math.PI) / 180;
+    let a = ((spot.seed ?? 0) % 628) / 100;
+    if (spot.rule?.ground.depth) { // one that wades is looked at from the land
+      const { ground } = await import('/src/world/herds.ts');
+      const ways = Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8);
+      a = ways.reduce((p, q) => (ground(spot.x + Math.sin(q) * back, spot.z + Math.cos(q) * back) > ground(spot.x + Math.sin(p) * back, spot.z + Math.cos(p) * back) ? q : p));
+    }
+    a += (round * Math.PI) / 180;
     const from = { x: spot.x + Math.sin(a) * back, z: spot.z + Math.cos(a) * back };
     window.__cam = undefined;
     teleport(g, { ...from, yaw: a + Math.PI });
@@ -194,5 +204,104 @@ async function low(subject) {
   await blind(page, false);
 }
 
-for (const subject of subjects) await (subject.startsWith('sky:') ? overhead(subject) : low(subject));
+/** One that keeps a round, at a place of it. */
+async function onRound(subject) {
+  const [, region, critter, which, told] = subject.split(':');
+  const [what, stop] = told.split('@');
+  const name = `${region}_${critter}_${which}_${told.replace('@', '_')}`;
+  const found = await page.evaluate(async ({ region, critter, which, stop, back }) => {
+    const g = window.game;
+    const { REGIONS } = await import('/src/data/regions.ts');
+    const { regionRect } = await import('/src/world/worldMap.ts');
+    const { teleport } = await import('/src/systems/checkpoints.ts');
+    const { roundsBy } = await import('/src/world/rounds.ts');
+    const { sightClear, wayClear } = await import('/src/world/wayClear.ts');
+    const { standable } = await import('/src/world/terrain.ts');
+    const r = regionRect(REGIONS.find((q) => q.id === region));
+    const rounds = new Set();
+    for (let x = r.x0 + 20; x < r.x1; x += 40) for (let z = r.z0 + 20; z < r.z1; z += 40) for (const q of roundsBy(x, z, 30)) if (q.rule.critter === critter) rounds.add(q);
+    const q = [...rounds][Number(which)];
+    if (!q) return undefined;
+    const k = stop === undefined ? Math.floor(q.stops.length / 2) : Number(stop) % q.stops.length;
+    const spot = q.stops[k];
+    let a = 0;
+    for (let n = 0; n < 24; n++) { // stood where it is seen from
+      a = (n * Math.PI) / 12;
+      const [x, z] = [spot.x + Math.sin(a) * back, spot.z + Math.cos(a) * back];
+      if (standable(x, z) && sightClear(x, z, spot.x, spot.z) && wayClear(x, z, x + 0.01, z)) break;
+    }
+    window.__cam = undefined;
+    teleport(g, { x: spot.x + Math.sin(a) * back, z: spot.z + Math.cos(a) * back, yaw: a + Math.PI });
+    g.ecs.c.health.get(g.player.id).immortal = true;
+    window.__round = { q, k, spot, a };
+    return { x: spot.x - r.x0, z: spot.z - r.z0, of: rounds.size, stops: q.stops.length };
+  }, { region, critter, which, stop, back });
+  if (!found) return console.log(`${subject}: no such one`);
+  await settle(page, page0.settle);
+  await blind(page, true);
+  const kept = await page.evaluate(async ({ what, critter, fov, away, game }) => {
+    const { q, k, spot, a } = window.__round;
+    const { CRITTERS } = await import('/src/data/fauna.ts');
+    window.__startle ??= CRITTERS[critter].startle;
+    CRITTERS[critter].startle = what === 'live' || what === 'bolt' ? window.__startle : 0;
+    window.__now ??= performance.now() / 1000 + 1e5;
+    if (!window.__held) {
+      const own = window.life.update.bind(window.life);
+      window.__held = true;
+      window.life.update = (camera, _time, hidden, ...more) => own(camera, window.__now, hidden, ...more);
+    }
+    const mine = () => window.life.fauna.lives().find((l) => l.rover?.round === q || (l.rover && Math.hypot(l.rover.round.x - q.x, l.rover.round.z - q.z) < 1));
+    for (let i = 0; i < 600 && !mine(); i++) window.life.update(window.camera, (window.__now += 1 / 60), false, 1);
+    const l = mine();
+    if (!l) return undefined;
+    const clip = !['go', 'bolt', 'live'].includes(what);
+    Object.assign(l, { x: spot.x, y: spot.y, z: spot.z, vx: 0, vz: 0, seen: 1, mode: 'rest', t: 0, act: clip ? what : 'stand', wait: clip ? 60 : what === 'bolt' ? 2 : 0.05, gait: undefined, face: a + (what === 'pounce' || what === 'bolt' ? 1.5 : 0.9), minded: what === 'go' });
+    Object.assign(l.rover, { at: k, from: k, plan: [], todo: what === 'pounce' ? [] : [], pace: 0, saw: what === 'live' ? -1e9 : 1e12, wary: -1e9, glanced: false });
+    window.__aim = () => {
+      if (game) return;
+      const goes = what === 'go' || what === 'live' || (what === 'bolt' && l.mode !== 'flee' && !l.act?.startsWith('glance'));
+      const held = window.__cam && !goes && !clip;
+      const b = goes && l.mode !== 'rest' ? l.face + 1.35 : a + 0.35;
+      const eye = held ? window.__cam.pos : [l.x + Math.sin(b) * away, l.y + 0.5, l.z + Math.cos(b) * away];
+      eye[1] = Math.max(eye[1], window.game.world.ground(eye[0], eye[2]) + 0.45);
+      window.__cam = { pos: eye, at: [l.x, l.y + 0.22, l.z], fov };
+    };
+    window.__it = l;
+    for (let i = 0; i < (what === 'pounce' ? 14 : 30); i++) {
+      window.life.update(window.camera, (window.__now += 1 / 30), false, 1);
+      if (what === 'go') l.minded = true;
+    }
+    window.__aim();
+    return { x: l.x, y: l.y, z: l.z, mode: l.mode, act: l.act };
+  }, { what, critter, fov, away, game: args.includes('--game') });
+  if (!kept) {
+    await blind(page, false);
+    return console.log(`${subject}: none is about`);
+  }
+  console.log(subject, JSON.stringify(found), JSON.stringify(kept));
+  for (let i = 0; i < frames; i++) {
+    const at = await page.evaluate(async ({ every, what, startled }) => {
+      const l = window.__it;
+      if (startled && what === 'bolt') {
+        const { bolt } = await import('/src/render/roundLife.ts');
+        bolt(l, window.game.ecs.c.transform.get(window.game.player.id).pos, window.__now);
+      }
+      for (let t = 0; t < every - 1e-6; t += 1 / 60) {
+        if (what === 'go') l.minded = true;
+        window.life.update(window.camera, (window.__now += 1 / 60), false, 1);
+      }
+      window.__aim();
+      const me = window.game.ecs.c.transform.get(window.game.player.id).pos;
+      return [l.mode, l.act ?? l.gait, Math.hypot(l.vx, l.vz).toFixed(2), `${Math.hypot(l.x - me.x, l.z - me.z).toFixed(1)} m off`, `seen ${l.seen.toFixed(2)}`].join(' ');
+    }, { every: i ? every : 0, what, startled: i === Math.min(fright, 1) });
+    await blind(page, false);
+    await drawn(page, 1);
+    await blind(page, true);
+    await page.screenshot({ path: `${out}/${name}_${i}.png`, timeout: 300000 });
+    console.log(`${name}_${i}.png: ${at}`);
+  }
+  await blind(page, false);
+}
+
+for (const subject of subjects) await (subject.startsWith('sky:') ? overhead(subject) : subject.startsWith('round:') ? onRound(subject) : low(subject));
 await browser.close();

@@ -7,6 +7,7 @@ import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
 import { HERDS } from '../../../src/data/herds.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
+import { ROUNDS } from '../../../src/data/rounds.ts';
 import { STANDS } from '../../../src/data/stands.ts';
 import { groundsOf } from '../../../src/render/groundFaces.ts';
 
@@ -22,7 +23,7 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
 
 /** Whether a small life keeps about a realm of the demo's, or crosses its sky in flocks (2026-12-31): the others' bodies (data/lifeModels.ts) are cut, and their models not shipped. */
-export const livesThere = (critter: string): boolean => KEEP.regions.some((r) => (FAUNA[r] ?? []).some((h) => h.critter === critter) || (SKY_VISITORS[r] ?? []).some((v) => v.flock === critter) || (HERDS[r] ?? []).some((h) => h.critter === critter));
+export const livesThere = (critter: string): boolean => KEEP.regions.some((r) => (FAUNA[r] ?? []).some((h) => h.critter === critter) || (SKY_VISITORS[r] ?? []).some((v) => v.flock === critter) || (HERDS[r] ?? []).some((h) => h.critter === critter) || (ROUNDS[r] ?? []).some((h) => h.critter === critter));
 
 /**
  * Whether the demo has the recordings of the place `who` (public/audio/places/<who>): a dungeon it keeps, the hall or the arena of a horror it

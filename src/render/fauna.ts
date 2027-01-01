@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import type { CritterId } from '../data/fauna';
-import { FAUNA, HERD_LIFE } from '../data/tuning';
+import { FAUNA, HERD_LIFE, ROUND_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
 import type { Game } from '../systems/components';
@@ -19,6 +19,7 @@ import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
 import { herdsIn, waterOver, type Herd } from '../world/herds';
+import { roundsBy, type Round } from '../world/rounds';
 import { surface } from '../world/terrain';
 import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
@@ -27,17 +28,20 @@ import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
 import { birth, live, passing, startle, type Life } from './critterLife';
 import { companyOf, scare, type Company } from './herdLife';
+import { bolt, roverOf } from './roundLife';
 import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
 import { hunterBy } from './hunters';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
+import { addRipple } from './seaRipples';
 import { worldUniforms } from './worldMaterial';
 
 const ROOMS = 45; // metres from the lens a room's own are drawn
 const GLOWS = 120;
 const FIREFLY = [0.9, 0.86, 0.52] as const;
+const ROUNDS_KEY = Infinity; // those that keep a round, of no chunk
 const SEAT_MS = 2; // ms a frame given to carrying perched critters onto their drawn props (render/beds.ts)
 
 export interface Fauna {
@@ -49,22 +53,25 @@ export interface Fauna {
   flock(kind: CritterId, count: number, at: V3, yaw: number, speed: number, seconds: number): void;
 }
 
-export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId) => void, plop: (at: V3, size: number) => void = () => {}): Fauna {
+export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId, going: boolean) => void, plop: (at: V3, size: number) => void = () => {}): Fauna {
   const fog = { value: 1 }; // their own share of the world's fog
   const sprites = createCritterSprites(scene, fog);
-  const bodies = createLifeBodies(scene, fog);
+  const bodies = createLifeBodies(scene, fog, (x, z, hard) => { // (only one that wades has feet in the water)
+    if (waterOver(x, z) > 0.02) addRipple(x, z, worldUniforms.uTime.value, FAUNA.ring * hard);
+  });
   const glows = createHalos(GLOWS, 0.5);
   scene.add(glows.mesh);
 
   const lives = new Map<number, Life[]>(); // by chunk
   lives.set(NaN, []); // flocks crossing the sky, of no chunk
+  lives.set(ROUNDS_KEY, []);
   const me = { x: 0, y: 0, z: 0 };
   let [here, last, now, lastCry, pace] = [NaN, -1, 0, -Infinity, 0];
   const heard = (l: Life): void => {
     if (!l.def.cry || now - lastCry < FAUNA.cryGap) return;
     lastCry = now;
     bodies.cried(l);
-    cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.nest.critter);
+    cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, l.mode === 'flee');
   };
   /** Whether it is about, near the investigator, and one that cries now and then of itself. */
   const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < FAUNA.idle ** 2;
@@ -140,6 +147,18 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     })];
   };
 
+  const rovers = new Map<Round, Life>();
+  /** Those that keep a round: about while the investigator is near some of it. */
+  const rove = (): void => {
+    for (const [round, l] of rovers) if (round.stops.every((s) => Math.hypot(s.x - me.x, s.z - me.z) > ROUND_LIFE.far) && Math.hypot(l.x - me.x, l.z - me.z) > FAUNA.draw) rovers.delete(round);
+    for (const round of roundsBy(me.x, me.z, ROUND_LIFE.near)) if (!rovers.has(round) && lifeShown(round.rule.critter)) {
+      const born = birth({ critter: round.rule.critter, x: round.stops[0]!.x, y: round.stops[0]!.y, z: round.stops[0]!.z, seed: round.seed });
+      const rover = roverOf(round, born.rng);
+      rovers.set(round, Object.assign(born, { rover, high: false, mode: 'gone' as const, wait: 0, seen: 0 })); // (it comes into it where it is not seen to: roundLife.ts)
+    }
+    lives.set(ROUNDS_KEY, [...rovers.values()]);
+  };
+
   /** The chunks about the investigator's own: those that come into it are peopled, those left behind emptied. */
   const gather = (cx: number, cz: number): void => {
     const keep = new Set<number>();
@@ -150,7 +169,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         if (!lives.has(key)) lives.set(key, lived(cx + dx, cz + dz));
       }
     }
-    for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key)) {
+    for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key) && key !== ROUNDS_KEY) {
       for (const l of lives.get(key)!) if (l.company) companies.delete(l.company.herd);
       lives.delete(key);
     }
@@ -197,6 +216,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         if (key !== here) {
           here = key;
           gather(chunkOf(p.x), chunkOf(p.z));
+          rove();
         }
       }
       seat(SEAT_MS);
@@ -205,6 +225,10 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         for (const c of companies.values()) {
           const foe = hunterBy(g, c.herd, HERD_LIFE.foe + c.herd.rule.spread);
           if (foe && scare(c, foe, time) && c.first) heard(c.first);
+        }
+        for (const l of rovers.values()) {
+          const foe = l.mode === 'gone' || l.mode === 'flee' ? undefined : hunterBy(g, l, HERD_LIFE.foe);
+          if (foe && bolt(l, foe, time)) heard(l);
         }
       }
       if (dt > 0) for (const list of lives.values()) for (const l of list) {

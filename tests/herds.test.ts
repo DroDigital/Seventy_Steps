@@ -12,9 +12,9 @@ import { HERD_LIFE } from '../src/data/tuning';
 import { birth, live, startle, type Life } from '../src/render/critterLife';
 import { companyOf, type Company } from '../src/render/herdLife';
 import { chunkContent } from '../src/world/chunks';
-import { grazedIn, herdsIn, waterOver, type Herd } from '../src/world/herds';
+import { foothold, grazedIn, ground, herdsIn, waterOver, type Herd } from '../src/world/herds';
 import { nestsOf } from '../src/world/haunts';
-import { inDungeon, standable, surface } from '../src/world/terrain';
+import { inDungeon, surface } from '../src/world/terrain';
 import { wayClear } from '../src/world/wayClear';
 import { chunkOf, regionRect } from '../src/world/worldMap';
 
@@ -26,6 +26,7 @@ function herdsOf(id: string): Herd[] {
   const r = regionRect(REGIONS.find((q) => q.id === id)!);
   const out: Herd[] = [];
   for (let cx = chunkOf(r.x0); cx < Math.min(chunkOf(r.x0) + 9, chunkOf(r.x1)); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) out.push(...herdsIn(cx, cz));
+  if (HERDS[id]!.some((rule) => rule.ground.depth)) for (let cx = chunkOf(r.x1) - 1; cx < chunkOf(r.x1) + 2; cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) out.push(...herdsIn(cx, cz)); // those that wade are in the shallows off the shore, past the border of the land
   return out;
 }
 const realms = Object.keys(HERDS);
@@ -57,9 +58,10 @@ describe('the companies of the ground', () => {
         expect(inDungeon(h.x, h.z), where).toBe(false);
         for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of chunkContent(chunkOf(h.x) + i, chunkOf(h.z) + j).spawns) expect(Math.hypot(s.at.x - h.x, s.at.z - h.z), where).toBeGreaterThanOrEqual(HERD_CLEAR.post);
         for (const n of h.nests) {
-          expect(standable(n.x, n.z), where).toBe(true);
+          expect(foothold(n.x, n.z, h.rule.ground.depth), where).toBe(true);
           expect(Math.hypot(n.x - h.x, n.z - h.z), where).toBeLessThanOrEqual(h.rule.spread);
-          if (!h.rule.ground.depth) expect(waterOver(n.x, n.z), where).toBeLessThan(0);
+          if (h.rule.ground.depth) expect(waterOver(n.x, n.z), where).toBeLessThanOrEqual(h.rule.ground.depth[1]);
+          else expect(waterOver(n.x, n.z), where).toBeLessThan(0);
         }
       }
     }
@@ -97,7 +99,8 @@ describe('the companies of the ground', () => {
       const c = raise(some.get(id)!.find((h) => h.rule === rule)!);
       let went = 0;
       const was = new Map(c.all.map((l) => [l, { x: l.x, z: l.z }]));
-      pass(c, 0, 70, FAR, 0, (l) => {
+      const patient = CRITTERS[rule.critter].feeds; // (one that stands half a minute in one place is watched for longer)
+      pass(c, 0, patient ? patient[1] * 6 : 70, FAR, 0, (l) => {
         const w = was.get(l)!;
         const d = Math.hypot(l.x - w.x, l.z - w.z);
         went += d;
@@ -106,7 +109,8 @@ describe('the companies of the ground', () => {
           Object.assign(w, { x: l.x, z: l.z });
         } else went -= d;
         expect(Math.hypot(l.x - c.herd.x, l.z - c.herd.z), rule.critter).toBeLessThan(rule.spread + 0.6);
-        if (l.mode === 'move') expect(l.y, rule.critter).toBeCloseTo(surface(l.x, l.z), 3);
+        if (l.mode === 'move') expect(l.y, rule.critter).toBeCloseTo(rule.ground.depth ? ground(l.x, l.z) : surface(l.x, l.z), 3);
+        if (rule.ground.depth && l.mode !== 'gone') expect(waterOver(l.x, l.z), rule.critter).toBeLessThan(rule.ground.depth[1] + 0.05);
       });
       expect(went, rule.critter).toBeGreaterThan(1.5);
     }

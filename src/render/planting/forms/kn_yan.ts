@@ -14,9 +14,10 @@ import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { turned, type Ring, type Turned } from '../turned';
 
 const [DEEP, MID, TIP] = [hex('#26312d'), hex('#57695c'), hex('#a3b39c')];
-const [NIGHT, BLUE, SKY] = [hex('#34487c'), hex('#7794cc'), hex('#c3d6ee')];
+const [NIGHT, BLUE, SKY] = [hex('#414f74'), hex('#8799bd'), hex('#d2dce6')];
 const BONE = hex('#d6d2bd');
-const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#b18f45'), hex('#e2cb8c')];
+const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#bf861f'), hex('#e6c878')];
+const BLOOM = hex('#ecc65a'); // (the roof's blue takes half the yellow out of it)
 
 const TURN = Math.PI * 2;
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
@@ -204,7 +205,7 @@ function far(b: Brush, r: Rng): void {
     for (let t = 0.18; t < 1; t += 0.075) for (const w of [-1, 1]) {
       const at: Point = [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t];
       gorse.petal(at, w * between(r, 0.6, 1), 11, 2.2, (q) => lit(mixed(MID, TIP, q), m * (w > 0 ? 1.04 : 0.8)), 0, 0.2, 0.9);
-      if (t > 0.4 && r() < 0.62) gorse.disc([at[0] + w * 4, at[1] + 3], between(r, 3.6, 6.4), (out) => lit(mixed(STRAW, GOLD, out * 1.1 - 0.1), m * 1.08), 0.85);
+      if (t > 0.46 && r() < 0.4 + 0.5 * t) gorse.disc([at[0] + w * between(r, 1, 7), at[1] + between(r, -4, 9)], between(r, 4, 7.6), (out) => lit(mixed(BLOOM, GOLD, out * 1.3 - 0.1), m * between(r, 0.86, 1.24)), 0.85);
     }
   }
   const cycads = b.pen('cycads');
@@ -279,18 +280,19 @@ const moss: Form = {
 const bluets: Form = {
   variants: [6, 4, 3], uneven: 0.08,
   make(b, level, r) {
-    const n = [5, 3, 4][level]!;
+    const n = [5, 4, 4][level]!;
     const wide = [1, 1.35, 3][level]!;
     if (level < 2) flat(b, v(0, 0.3, 0), 0.95 * wide, 'wheel', r() * 6, 0.78);
     else b.face(v(0, 0.35, 0), LIT, 3.2, 'mat', { flex: 0, light: [0.8, 0.8] }, r() * 6);
     for (let k = 0; k < n; k++) {
       const [turn, out] = [k * 2.399 + r() * 0.5, k === 0 ? 0.1 : between(r, 0.4, 0.85) * (level === 2 ? 2.6 : wide)];
       const at = plus(v(0, k === 0 ? 1 : between(r, 0.55, 0.95), 0), bearing(turn), out);
-      const half = (level === 0 ? 0.34 : level === 1 ? 0.5 : 0.9) * between(r, 0.8, 1.15);
+      const half = (level === 0 ? 0.34 : level === 1 ? 0.5 : 0.9) * between(r, 0.66, 1.2);
+      const cell = r() < 0.3 ? 'star' : 'dish'; // (the younger ones, paler)
       if (level === 0) {
-        wheelAt(b, at, half, half * 0.34, 6, 'dish', r(), 1.02, { heart: 0.05 });
+        wheelAt(b, at, half, half * 0.34, 6, cell, r(), 1.02, { heart: 0.05 });
         b.strip([v(at.x * 0.7, 0.05, at.z * 0.7), at], () => 0.018, bearing(turn + 1.5), 'reed', { ...STILL, light: [0.5, 0.9] });
-      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, 'dish', { ...STILL, light: [1, 1], heart: [0.05, 0.05] }, r() * 6);
+      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, cell, { ...STILL, light: level === 1 ? [1.1, 1.1] : [1.28, 1.28], heart: level === 1 ? [0.06, 0.06] : [0.09, 0.09] }, r() * 6);
     }
   },
 };
@@ -300,7 +302,8 @@ const dials: Form = {
   variants: [5, 3, 2], casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 1, 'dials', 1, { ...STILL, light: [0.5, 1.04], heart: [0, 0.03] });
+      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 1, 'dials', 1, { ...STILL, light: [0.5, 1.3], heart: [0, 0.07] });
+      b.face(v(0, 0.86, 0), LIT, 0.34, 'dish', { ...STILL, light: [1.28, 1.28], heart: [0.09, 0.09] }, r() * 6);
       return;
     }
     const n = level === 0 ? 5 : 3;
@@ -350,7 +353,7 @@ const gorse: Form = {
     for (let k = 0; k < n; k++) {
       const yaw = ((k + (r() - 0.5) * 0.4) / n) * TURN;
       const mid = k % 3 === 0;
-      b.card(plus(v(0, -0.06, 0), bearing(yaw), mid ? 0.03 : 0.16 * (level === 2 ? 3 : 1)), yaw, mid ? between(r, 0.94, 1.05) : between(r, 0.66, 0.88), mid ? 0.06 : 0.3, half * between(r, 0.88, 1.1), 'gorse', level === 0 ? 2 : 1, { ...STILL, light: [0.42, 1.06] }, (r() - 0.5) * 0.5);
+      b.card(plus(v(0, -0.06, 0), bearing(yaw), mid ? 0.03 : 0.16 * (level === 2 ? 3 : 1)), yaw, mid ? between(r, 0.94, 1.05) : between(r, 0.66, 0.88), mid ? 0.06 : 0.3, half * between(r, 0.88, 1.1), 'gorse', level === 0 ? 2 : 1, { ...STILL, light: [0.36, 1.26] }, (r() - 0.5) * 0.5);
     }
   },
 };

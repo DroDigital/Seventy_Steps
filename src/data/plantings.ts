@@ -134,7 +134,14 @@ export interface Solid {
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
 export interface Climbs {
   /** Up a pillar, a ruin, a garden wall, a house's side, a trunk. */
-  readonly up: readonly { readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock'; readonly form: string; readonly share: number; readonly tall: readonly [number, number] }[];
+  readonly up: readonly {
+    readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock' | 'monolith' | 'obelisk';
+    readonly form: string;
+    readonly share: number;
+    readonly tall: readonly [number, number];
+    /** On a house: the share of its faces that are hung with it from corner to corner, clear of their windows, and the front's two corners. Without it there is one mass, on one side. */
+    readonly rich?: number;
+  }[];
   /** From a tree's boughs: how many strings at the most, how long. */
   readonly down: readonly { readonly form: string; readonly share: number; readonly many: number; readonly long: readonly [number, number] }[];
 }
@@ -144,6 +151,8 @@ export interface Planting {
   /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
   readonly heart?: { readonly boss: string; readonly uneven: number };
   readonly places: readonly Place[];
+  /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
+  readonly combed?: { readonly to: number; readonly wander: number };
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
    * bands of what stands in it, so that each is a bed.
@@ -154,6 +163,8 @@ export interface Planting {
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
   readonly climbs?: Climbs;
+  /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
+  readonly marsh?: number;
   /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. */
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
 }
@@ -194,7 +205,7 @@ export const PLANTED = {
   /** Between the lens and the investigator: this far to either side nothing stands higher. */
   lens: { half: 0.9, soft: 1.1, tall: 0.45 },
   /** How much of a lamp's hue a plant takes, where it has a colour of its own and where it is pale; and how much of its brightness. */
-  lamp: { hue: [0.06, 0.34], share: 0.6 },
+  lamp: { hue: [0.06, 0.34], share: 0.52 },
 } as const;
 
 /** The realms that are planted. */

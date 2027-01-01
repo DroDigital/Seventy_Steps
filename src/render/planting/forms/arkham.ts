@@ -20,13 +20,14 @@ const RUST: Tones = [hex('#38221b'), hex('#7c4f3a'), hex('#b98f66')];
 const OCHRE: Tones = [hex('#5c4a26'), hex('#a98a48'), hex('#dcc78c')];
 const SEDGE: Tones = [hex('#33311f'), hex('#7c7546'), hex('#c6b980')];
 const CABBAGE: Tones = [hex('#2a301e'), hex('#66703f'), hex('#adae74')];
-const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#a58c48'), hex('#d6c284'), hex('#d3c89f'), hex('#96746a')];
+const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#93793f'), hex('#c9b47c'), hex('#d3c89f'), hex('#96746a')];
 const [MAROON, LIVER, SPADIX] = [hex('#54302e'), hex('#7e5148'), hex('#d8c48a')];
 const [RAY, RAYDARK, DIMEYE] = [hex('#c6c2b0'), hex('#8c897a'), hex('#8a7440')];
 const [CANE, CANESICK, THORN] = [hex('#6b4438'), hex('#a09178'), hex('#b08a6c')];
 const [ASH, CINDER, ROT] = [hex('#99968e'), hex('#5b5852'), hex('#4c3a2a')];
 const [MOSS, MOSSTIP] = [hex('#3c4226'), hex('#8b8f54')];
 const [WOOD, BERRY, BERRYHUSK] = [hex('#57493c'), hex('#b5532f'), hex('#d9b25c')];
+const DOWN = hex('#a49b82');
 const DARK: RGB = [0.045, 0.045, 0.04];
 
 const rank = leafOf(RANK);
@@ -160,13 +161,14 @@ function rods(p: Pen, r: Rng, state: State): void {
     }
     p.stroke(plume, tapered(1.3, 0.6), () => lit(body, m * 0.7));
     const florets = state === 'husk' ? 34 : 88;
+    const over = state === 'rank' ? [0.1, 0.95, 0.25, 0.7, 0.15, 0.5][k % 6]! : 0; // (late October: some of the plumes have gone over into grey down)
     for (let i = 0; i < florets; i++) {
       const t = (i + r()) / florets;
       const q = along(plume, t);
       const wide = (state === 'sick' ? 9 : 15) * (1 - t) ** 0.6 + 3;
       const up = -s * (0.2 + 1.5 * r()); // (they stand on the outer side of its bow)
       const at: Point = [q.at[0] + Math.sin(q.way + up) * wide * r(), q.at[1] + Math.cos(q.way + up) * wide * r()];
-      p.petal(at, q.way + up * 0.8 + (r() - 0.5), between(r, 5, 8.5), 2.1, () => lit(mixed(body, tip, r()), m * between(r, 0.84, 1.12)));
+      p.petal(at, q.way + up * 0.8 + (r() - 0.5), between(r, 5, 8.5), 2.1, () => lit(mixed(mixed(body, tip, r()), DOWN, over * between(r, 0.6, 1)), m * between(r, 0.82, 1.1)));
     }
   }
 }
@@ -475,11 +477,11 @@ function paint(b: Brush): void {
         const { at, way } = along(line, 0.06 + 0.93 * (i / 24));
         const s = i % 2 ? 1 : -1;
         const own = r();
-        if (own < 0.56) laid(p, at, way + s * between(r, 0.8, 2.2), between(r, 26, 40), between(r, 10, 15), (own < 0.4 ? ochre : rank)(between(r, 0.7, 1.04), 0.1, 0.95), 0, 0.5, 0.45);
+        if (own < 0.6) laid(p, at, way + s * between(r, 0.8, 2.2), between(r, 26, 42), between(r, 11, 16), (own < 0.5 ? ochre : rank)(between(r, 0.84, 1.34), 0.1, 0.95), 0, 0.5, 0.45);
         else if (own < 0.84) for (let q = 0; q < 4; q++) { // the yellow husk thrown open, the red within
           const c: Point = [at[0] + s * between(r, 6, 24), at[1] + between(r, -10, 16)];
           p.stroke([at, c], () => 0.8, () => WOOD);
-          for (const a of [0.5, 2.6, 4.7]) p.petal(c, a + r() * 0.5, 8, 3.2, () => lit(BERRYHUSK, between(r, 0.8, 1.05)), 0, 0.5, 0.6);
+          for (const a of [0.5, 2.6, 4.7]) p.petal(c, a + r() * 0.5, 8, 3.2, () => lit(mixed(BERRYHUSK, PALEGOLD, 0.4), between(r, 0.9, 1.2)), 0, 0.5, 0.6);
           p.disc(c, 3.7, (out) => lit(mixed(hex('#d98a5c'), BERRY, Math.min(1, out * 1.6)), 1));
         }
       }
@@ -529,10 +531,11 @@ const mat = (front: string, sweep: string, over: number, o: Make = {}, foot = 0.
   },
 });
 
+/** Dust in a sheet, no thicker than a hand. (Its one unit is as broad as the others' are, so that it lies on a slope as they do.) */
 const ash: Form = {
-  variants: [4, 3, 2], uneven: 0.035,
+  variants: [4, 3, 2], uneven: 0.03,
   make(b, level, r) {
-    b.face(v(0, between(r, 0.15, 0.95), 0), v((r() - 0.5) * 0.03, 1, (r() - 0.5) * 0.03), [8.6, 15, 42][level]!, 'ash', { flex: 0, light: [0.98, 0.98], normal: UP }, r() * 6);
+    b.face(v(0, between(r, 0.04, 0.24), 0), v((r() - 0.5) * 0.03, 1, (r() - 0.5) * 0.03), [2.15, 3.75, 10.5][level]!, 'ash', { flex: 0, light: [0.98, 0.98], normal: UP }, r() * 6);
   },
 };
 
@@ -540,7 +543,7 @@ const mould: Form = {
   variants: [4, 3, 2], uneven: 0.1,
   make(b, level, r) {
     const w = [2.6, 4.4, 12][level]!;
-    b.face(v(0, 0.24, 0), v((r() - 0.5) * 0.24, 1, (r() - 0.5) * 0.24), w, 'mould', { flex: 0, light: [0.94, 0.94] }, r() * 6);
+    b.face(v(0, 0.24, 0), v(((r() - 0.5) * 0.3) / w, 1, ((r() - 0.5) * 0.3) / w), w, 'mould', { flex: 0, light: [0.94, 0.94] }, r() * 6);
     for (let k = 0; k < [3, 1, 1][level]!; k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2.2 + r()), w * 0.3), r() * 3, between(r, 0.7, 1.1), 0.1, [1.05, 1.9, 5][level]!, 'cushion', 1, { flex: 0.2, light: [0.66, 1.06] });
   },
 };
@@ -698,7 +701,7 @@ const bittersweet: Form = {
   make(b) {
     this.drape!(b, [0, 0.34, 0.68, 1].map((t) => v(0, t, 0)), [0, 1, 2, 3].map(() => v(0, 0, 1)), createRng(5));
   },
-  drape: draped({ cell: 'bittersweet', half: [0.4, 0.26], sprays: 2.6, out: 0.22, part: { u: [0.3, 0.66], v: [0.3, 0.46] } }),
+  drape: draped({ cell: 'bittersweet', half: [0.42, 0.34], sprays: 3, out: 0.28, part: { u: [0.3, 0.66], v: [0.3, 0.46] } }),
 };
 
 const grapevine: Form = {

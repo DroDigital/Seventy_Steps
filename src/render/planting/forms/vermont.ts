@@ -13,9 +13,9 @@ import { bearing, cross, plus, stemLine, unit, v, type Make, type Sprout } from 
 import { between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
 
 const EVER: Tones = [hex('#1f2822'), hex('#48574a'), hex('#9ca78d')]; // what the frost does not touch
-const STRAW: Tones = [hex('#6c5b40'), hex('#b7a077'), hex('#eadcb4')]; // the hay-scented fern and the hill grass
+const STRAW: Tones = [hex('#66543a'), hex('#ad936a'), hex('#dfc79b')]; // the hay-scented fern and the hill grass
 const COPPER: Tones = [hex('#6b432b'), hex('#b88c66'), hex('#ecd6b2')]; // the beech's leaves, which hang on all winter
-const WINE: Tones = [hex('#3a2120'), hex('#774539'), hex('#b98a6c')]; // the hobblebush, the creeper
+const WINE: Tones = [hex('#381f1b'), hex('#6f3c2c'), hex('#ab7a56')]; // the hobblebush, the creeper
 const GOLD: Tones = [hex('#62461f'), hex('#b18a42'), hex('#e8cf8e')];
 const DRAB: Tones = [hex('#45341f'), hex('#8f7043'), hex('#cdaa6c')]; // leaves a month on the ground
 const [WHITE, CREAM, EYE] = [hex('#eeeade'), hex('#cdc8b4'), hex('#b9843c')];
@@ -269,10 +269,11 @@ function paint(b: Brush): void {
   }
   const whorled = (p: Pen, c: Point, size: number, k: number, berries: boolean): void => {
     const turn = r() * 2;
+    const gone = r() < 0.66 ? 0.92 : 0.16; // (the frost takes a plant, not a leaf of each)
     for (let q = 0; q < 6; q++) {
       const a = turn + ((q + (r() - 0.5) * 0.2) / 6) * Math.PI * 2;
-      const of = r() < 0.55 ? WINE : EVER;
-      p.petal(c, a, size * between(r, 0.84, 1.05), size * 0.31, leaf(of, k * between(r, 0.86, 1.1), 0.2, 0.86, 3), (r() - 0.5) * 0.12, 0.45, 0.25);
+      const of = r() < gone ? WINE : EVER;
+      p.petal(c, a, size * between(r, 0.84, 1.05), size * 0.31, leaf(of, k * between(r, 0.74, 1.02), 0.1, 0.76, 3), (r() - 0.5) * 0.12, 0.45, 0.25);
     }
     if (berries) for (let q = 0; q < 6; q++) {
       const a = q * 2.4;
@@ -669,8 +670,8 @@ const bunchberry: Form = {
 const litter: Form = {
   variants: [3, 2, 1], uneven: 0.12,
   make(b, level, r) {
-    dome(b, r, 'litter', by(level, 4.6, 5.8, 12.5), 0.74, { light: [1, 1] }, level === 0);
-    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.7, 3.6, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
+    dome(b, r, 'litter', by(level, 3.1, 4, 8.8), 0.52, { light: [1, 1] }, level === 0);
+    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 0.8)), k * 1.7 + r(), 0.92, 0.22, by(level, 1.9, 2.5, 5.6), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
   },
 };
 

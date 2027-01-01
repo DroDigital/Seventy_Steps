@@ -8,7 +8,7 @@
 
 import type { V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
-import { CHUNK_CRITTERS, CRITTERS, FAUNA, type CritterId } from '../data/fauna';
+import { CHUNK_CRITTERS, CRITTERS, FAUNA, perches, type CritterId } from '../data/fauna';
 import { WORLD } from '../data/tuning';
 import { chunkContent } from './chunks';
 import type { Herd } from './herds';
@@ -126,8 +126,8 @@ function place(cx: number, cz: number): Nest[] {
       for (let i = 0; i < n && out.length < CHUNK_CRITTERS; i++) {
         const at = spot(p, h.critter, rng);
         const seed = Math.floor(rng() * 1e9);
-        if (inDungeon(at.x, at.z) || at.y < WORLD.seaLevel + 0.4 || (CRITTERS[h.critter].habit === 'perch' && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
-        const up = CRITTERS[h.critter].habit === 'perch' || (CRITTERS[h.critter].habit === 'prowl' && at.y > surface(at.x, at.z) + 0.01);
+        if (inDungeon(at.x, at.z) || at.y < WORLD.seaLevel + 0.4 || (perches(CRITTERS[h.critter]) && at.y - surface(at.x, at.z) < PERCH_UP)) continue; // a perch sits up on its prop, not on the ground that rises beside a low wall
+        const up = perches(CRITTERS[h.critter]) || (CRITTERS[h.critter].habit === 'prowl' && at.y > surface(at.x, at.z) + 0.01);
         out.push({ critter: h.critter, ...at, seed, ...(up ? { on: p } : {}) });
       }
     }

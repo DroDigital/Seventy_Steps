@@ -15,12 +15,13 @@
 
 import type { V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
-import { CRITTERS, type Critter } from '../data/fauna';
+import { CRITTERS, perches, type Critter } from '../data/fauna';
 import { FAUNA } from '../data/tuning';
 import type { Nest } from '../world/haunts';
 import { surface } from '../world/terrain';
 import { wayClear } from '../world/wayClear';
 import { liveInCompany, scare, type Company } from './herdLife';
+import { bolt, liveOnRound, type Rover } from './roundLife';
 
 export type Mode = 'rest' | 'move' | 'flee' | 'gone';
 
@@ -51,7 +52,11 @@ export interface Life extends V3 {
   turned?: number; // how far what stood in its way has turned it from the others'
   looked?: number; // seconds to its next look ahead
   splash?: boolean; // it has gone into the water, this moment
-  // of one that goes sideways (sidleLife.ts): seconds to the end of this start or stop, whether it goes, which side is to the fore (1: its left), and how long it has been going to ground
+  // Of one that keeps a round (roundLife.ts):
+  rover?: Rover;
+  gait?: 'walk' | 'trot' | 'run'; // how it goes, where its own life says so
+  minded?: boolean; // it has thought of what it will do where it is going
+  // Of one that goes sideways (sidleLife.ts): seconds to the end of this start or stop, whether it goes, which side is to the fore (1: its left), and how long it has been going to ground
   start?: number;
   goes?: boolean;
   side?: 1 | -1;
@@ -108,15 +113,16 @@ function wayOff(l: Life, ux: number, uz: number): { x: number; z: number } | nul
 /** Sends it off, away from `from`, if it minds such things and is not already going: true if it went. */
 export function startle(l: Life, from: V3, time = l.company?.seen ?? 0): boolean {
   if (l.company) return scare(l.company, from, time) && l.company.first === l;
+  if (l.rover) return bolt(l, from, time);
   if (!l.def.startle || l.mode === 'flee' || l.mode === 'gone' || (l.nest.set?.minds === 'nothing' && !l.homeless)) return false;
   const d = Math.hypot(l.x - from.x, l.z - from.z) || 1;
   const away = { x: (l.x - from.x) / d, z: (l.z - from.z) / d };
   let way = away;
-  if (l.def.habit === 'perch') {
+  if (perches(l.def)) {
     const turn = (l.rng() - 0.5) * 1.1; // not quite straight away
     const [s, c] = [Math.sin(turn), Math.cos(turn)];
     way = { x: away.x * c - away.z * s, z: away.x * s + away.z * c };
-    l.vy = 1.6 + l.rng() * 1.4;
+    l.vy = l.def.climb ? l.def.climb[0] * (0.8 + 0.4 * l.rng()) : 1.6 + l.rng() * 1.4;
   } else {
     const off = wayOff(l, away.x, away.z);
     if (!off && l.high && !l.homeless) return false; // up on a roof with no way down: it looks at whoever is there, and stays
@@ -159,7 +165,7 @@ const PASS_FADE = 1.5; // seconds one that goes takes to be lost in the dark
 /** Seconds one that takes fright is in sight. */
 function sightOf(l: Life): number {
   if (l.pass) return l.pass;
-  if (l.def.habit === 'perch') return FAUNA.flight;
+  if (perches(l.def)) return l.def.flight ?? FAUNA.flight;
   return l.def.habit === 'prowl' ? 1.9 + (l.fall ?? 0) : 1.1;
 }
 
@@ -175,10 +181,10 @@ function flee(l: Life, dt: number): void {
     l.vy = 0.3 * Math.sin(l.t * 1.3 + l.phase); // it rides the air
     [l.x, l.y, l.z] = [l.x + l.vx * dt, l.y + l.vy * dt, l.z + l.vz * dt];
     l.seen = Math.min(1, l.t / fade); // out of the dark...
-  } else if (l.def.habit === 'perch') {
+  } else if (perches(l.def)) {
     const turn = (l.phase % 1 < 0.5 ? -0.25 : 0.25) * dt; // it banks as it goes
     [l.vx, l.vz] = [l.vx * Math.cos(turn) - l.vz * Math.sin(turn), l.vx * Math.sin(turn) + l.vz * Math.cos(turn)];
-    l.vy = Math.max(0.4, l.vy - 0.35 * dt);
+    l.vy = Math.max(l.def.climb?.[1] ?? 0.4, l.vy - 0.35 * dt);
     const way = 0.35 + 0.65 * Math.min(1, l.t / GATHER);
     [l.x, l.y, l.z] = [l.x + l.vx * way * dt, l.y + l.vy * (0.6 + 0.4 * way) * dt, l.z + l.vz * way * dt];
     l.face = Math.atan2(l.vx, l.vz);
@@ -233,7 +239,7 @@ function idle(l: Life, dt: number): void {
   else {
     const turns = l.rng() < 0.4;
     [l.look, l.wait] = [turns ? (-l.look as 1 | -1) : l.look, between(l.rng, [1.5, 5])]; // it looks the other way
-    if (turns && l.def.habit === 'perch' && !l.nest.slope) l.face = l.nest.yaw === undefined ? l.face + l.look * (0.6 + l.rng() * 1.5) : l.nest.yaw + l.look * l.rng() * 0.35;
+    if (turns && perches(l.def) && !l.nest.slope) l.face = l.nest.yaw === undefined ? l.face + l.look * (0.6 + l.rng() * 1.5) : l.nest.yaw + l.look * l.rng() * 0.35;
   }
 }
 
@@ -241,6 +247,7 @@ function idle(l: Life, dt: number): void {
 export function live(l: Life, dt: number, time: number, me: V3, pace: number): boolean {
   l.t += dt;
   if (l.company) return liveInCompany(l, l.company, dt, time, me, pace);
+  if (l.rover) return liveOnRound(l, dt, time, me, pace);
   const habit = l.def.habit;
   if (habit === 'orbit' || habit === 'drift' || (habit === 'flit' && l.nest.set?.pose !== 'hang')) return wander(l, time, dt), false; // (one that hangs is asleep)
   if (l.mode === 'gone') {
@@ -261,7 +268,7 @@ export function gait(l: Life): { moving: boolean; fps: number } {
   const h = l.def.habit;
   if (h === 'flit' && l.nest.set?.pose !== 'hang') return { moving: true, fps: 12 };
   if (h === 'orbit') return { moving: true, fps: 16 };
-  if (l.mode === 'flee' && l.t >= 0) return { moving: true, fps: h === 'perch' ? 9 : 10 };
+  if (l.mode === 'flee' && l.t >= 0) return { moving: true, fps: perches(l.def) ? 9 : 10 };
   if (l.mode === 'move') return { moving: true, fps: h === 'scurry' ? 10 : 5 };
   return { moving: false, fps: h === 'scurry' ? 1.5 : 0.45 };
 }
