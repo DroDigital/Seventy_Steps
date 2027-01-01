@@ -65,6 +65,7 @@ import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
 import { layWaves, wavesOf, type Wave } from './wave';
 import { wheelAt, wheelsFrom, type Wheel } from './wheel';
+import { createWielded } from './wielded';
 import { shortOf } from './withdraw';
 
 /** What the player has just made its pose of. */
@@ -206,6 +207,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
   const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
   const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
+  const wielded = motion.wields ? createWielded(model, motion.wields, rig.hips) : null; // what is stiff in its hand
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -577,6 +579,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
       fallen?.(pose, clipStand, stand);
+      wielded?.(pose, stand);
     },
   };
 }

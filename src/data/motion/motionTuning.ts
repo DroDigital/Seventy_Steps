@@ -361,6 +361,13 @@ export const FALLEN = {
   eases: 0.008, // and how softly it comes to lie on the ground
 } as const;
 
+/** What is stiff in a hand is turned up in it where it would go into the floor (`Motion.wields`: render/models/life/wielded.ts). */
+export const WIELDS = {
+  eases: 0.004, // of the height: how softly it comes to rest on that
+  out: 0.15, // of its own length: how far what hangs straight down leans out from the body, so that it knows which way to go
+  passes: 3,
+} as const;
+
 /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
 export const DRAGS = {
   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie

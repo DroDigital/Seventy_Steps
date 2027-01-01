@@ -129,6 +129,13 @@ function* ends(id: string, body: Body): Generator<[string, number]> {
   }
 }
 
+/** The points of the skin of `id` that hang on `bone` alone, or all but. */
+function skinOf(id: string, bone: number): number[][] {
+  const { pos, bones, weights, verts } = loadedOf(id).lods[0]!;
+  const hangs = (v: number): boolean => [0, 1, 2, 3].some((k) => bones[v * 4 + k] === bone && weights[v * 4 + k]! > 200);
+  return Array.from({ length: verts }, (_, v) => v).filter(hangs).map((v) => [...pos.subarray(v * 3, v * 3 + 3)]);
+}
+
 const FALLS = ADVERSARIES.filter((id) => motionOf(id)!.falls);
 
 describe('what comes off a great adversary', () => {
@@ -137,8 +144,7 @@ describe('what comes off a great adversary', () => {
     const model = loadedOf(id);
     const things = model.bones.flatMap((b, i) => (motionOf(id)!.falls!.test(b.name) ? [i] : []));
     expect(things.length).toBeGreaterThan(0);
-    const { pos, bones, weights, verts } = model.lods[0]!;
-    const skins = things.map((b) => Array.from({ length: verts }, (_, v) => v).filter((v) => [0, 1, 2, 3].some((k) => bones[v * 4 + k] === b && weights[v * 4 + k]! > 200)).map((v) => [...pos.subarray(v * 3, v * 3 + 3)]));
+    const skins = things.map((b) => skinOf(id, b));
     const clip = createPose(model.bones.length);
     let fell = 0;
     for (const [name, k] of ends(id, body)) {
@@ -151,6 +157,29 @@ describe('what comes off a great adversary', () => {
       });
     }
     expect(fell).toBeGreaterThan(20);
+  });
+
+  it.each(ADVERSARIES.filter((id) => motionOf(id)!.wields))('of %s and is stiff in its hand goes into no floor, wherever it is struck and as it dies', (id) => {
+    const body = drawnOf(id);
+    const l = living(id);
+    const still = l.play(30).at(-1)!;
+    const { model } = l;
+    const held = model.bones.flatMap((b, i) => (motionOf(id)!.wields!.test(b.name) ? [{ bone: i, skin: skinOf(id, i) }] : []));
+    let worst = { low: 0, where: '' };
+    const look = (where: string): void => held.forEach(({ bone, skin }) => skin.forEach((v) => {
+      const low = body.at(bone, v)[1] / model.height;
+      if (low < worst.low) worst = { low, where: `${model.bones[bone]!.name} ${where}` };
+    }));
+    for (const part of model.parts.filter((q) => q.capsules.length)) for (const from of [[0, 1], [1, 0], [0, -1], [-1, 0]] as const) {
+      body.player.wound?.({ ...blowOn(l, still, part.capsules[0]![0], from, true), part: part.name });
+      for (let k = 0; k < 90; k++) {
+        body.tick();
+        look(`${part.name} from ${from}@${k}`);
+      }
+    }
+    for (const [name, k] of ends(id, body)) look(`${name}@${k}`);
+    expect(held.length).toBeGreaterThan(0);
+    expect(worst.low, worst.where).toBeGreaterThan(-0.006);
   });
 
   it.each(ROBED)('no cloth of %s goes under the floor as it changes or dies', (id) => {
