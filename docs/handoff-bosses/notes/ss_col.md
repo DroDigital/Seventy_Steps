@@ -18,3 +18,4 @@
 # ss_col (fifth helper)
 - 13:57 taken up at 8ed244708 + nine uncommitted files. Reading, then commit them, merge base, look at v5 against b5.
 - committed the nine files, merged base (a51a67e7), tsc clean. Reading v5 against b5; next: blows that stopped landing (yog_quarters 4>1, azathoth dance 4>0, umr_veil 1>0), ghatanothoa bot 15 %, azathoth walks 4 m.
+- ghatanothoa's 14.5 % in botdrawn = frames he lies dead (turned to stone): leave those out of the measure (solidMeasure bot, botdrawn).

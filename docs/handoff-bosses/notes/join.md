@@ -14,3 +14,6 @@
 - onLegs tells legs how much room the trunk has (nug 3.09%); test: what a blow took into the ground comes up with its weight; raised() only under the ground itself + LIES.gives 1%; dragged: never folded past LIES.folds by the lag; soft 'open' for Hastur's streamers with lies [5-7] back; staff-leaners (tom) both hands let be in deathFall
 - test bossDeathFall.test.ts (slides, limbs not thrown over, fallen things); deathFall: stays vs goes (alike/more); knees turned up eased (ON_LEGS.turns); staffsOf in rig.ts; sunk limbs not dragged; fallen 'gone'
 - (second helper) 13:57: taken up; machine restarted. Next: merge branch, tests, films, cost
+- (2nd) merged the branch (4dd4f5db4), key line in zkauba_eldritch; tom's cane needs no `wields` line (staffsOf finds it: turned up as he dies; the line would be dead). tests: join/t10.{a,b}.txt. films: join/films.sh -> film/join/*.png, films.log. Trial copy: join/try (remove at end).
+- fault of the joining: onLegs lifted the Colossus 4.8% out of the sand in arrive 60-190 (his head bows in the ground by `adds`): ON_LEGS.drowns fades it (in join/try; to be copied to ss_e1 when the tests are through)
+- cthulhu@2 death feelerR5_4@52 snap 47 (was 20): to look at
