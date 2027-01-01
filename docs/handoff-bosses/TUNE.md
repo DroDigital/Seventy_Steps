@@ -81,3 +81,7 @@ If a command fails on a syntax error in a file that is not yours, another is in 
 A helper before you was cut off. If `git diff 6645db19 -- src/data/motion/bosses/<id>.ts` shows work, it is theirs, unfinished: their films are in the film folder, their own notes (their words and commands) in `/tmp/claude-0/s/943920240105/scratchpad/brief/prev/`.
 Judge it with your own eyes, keep what is good, finish it. The version before any tuning is `git show 6645db19:src/data/motion/bosses/<id>.ts`: compare with that (`--was`), not with HEAD. The file is saved by a script every ten minutes; you need not commit.
 Your scratch scripts go into your own film folder, never beside others'. Keep the machine free: a film of 8 rows costs some 8 seconds of a core; film what you need to see, not everything every time.
+
+## Keep your notes on file as you go
+The usage limit may cut you off at any moment, and what you have only worked out is then lost. From your first finding on, add two or three lines to a notes file of your own, `/tmp/claude-0/s/943920240105/scratchpad/notes/<your boss or worktree>.md`, after each finding, decision, thing tried and thrown away, and step finished: what you found, what you chose and why, what comes next.
+Write code and data to their files early and leave them whole. A script keeps every file every five seconds and sends it to GitHub every three minutes: you need not commit for that. If a notes file of yours is there already, another was cut off before you: read it first and go on from it.

@@ -272,7 +272,7 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [1, 5, 0], side: 'own', hold: 0.4 },
         ],
       },
-      { from: 80, to: 164, does: [...LOOKS_IN(0, 1), { bones: TRUNK, turn: [0, -4, 0], side: 'own', hold: 0.4 }] },
+      { from: 80, to: 164, does: [...LOOKS_IN(0, 1).filter(({ bones }) => bones !== WORKS), { bones: TRUNK, turn: [0, -4, 0], side: 'own', hold: 0.4 }] }, // (its rings are let be: they would jerk from word to word)
     ],
     arrive: [
       { // what he has put together is turned about before his eyes, and the rest of him is bent to it a little

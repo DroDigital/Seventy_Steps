@@ -1,8 +1,24 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index ac11b938..661a92d2 100644
+index ac11b938..5996ae40 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
-@@ -124,6 +124,8 @@ while it lies there, nor under it.
+@@ -71,10 +71,15 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
+ 10. **What follows on** (`soft.ts`): heads, hands, fingers, tails' ends are weights on springs; they are left behind, swing past and settle.
+ 11. **What lies in a hand** (`held.ts`, `holds` in the data): Wilbur's book hangs from his breast, the High Priest's flute from the floor and Hastur's Sign from the mantle, and each clip was made so that the hand is there. Since the arm goes
+     its own way now, the thing goes with the hand wherever the clip has it in one, and a blow on it is a blow on the hand that holds it.
++    **And what has come off lies where it fell** (`fallen.ts`, `falls` in the data; 2027-01-01): Zkauba's mittens, face and hat, the whisperer's waxen hands, the High Priest's mask and flute hang in the model from the limb that bore them. Whatever the
++    life did with that limb it did with them as well, at the end of a long lever, and the mitten on the floor went up and down through it as he breathed (13.9 % of his height under it; the whisperer's hands 10.3 %). As far as a clip has such a thing off its
++    joint it goes as the clip has it, and no deeper than it is thick.
+ 
+ 12. **What hangs is cloth, and falls** (`modelDrape.ts`, `drapeLegs.ts`; the sixteen robed and coated ones, and the four ordinary creatures that wear the same). Each fold keeps to its own side of the legs, is pushed ahead by a knee that comes up under it and
+     gathers over it, is laid back by the way the body goes through the air, and hangs again as it hung a second and a half after a stop. Before, a leg stepped through a skirt and the skirt stayed on the wrong side of it: for the Black Man in 38 % of the
+     frames as he goes aside and in 88 % as he backs away, for Medusa, Curwen and Hypnos in nearly all. In none of these now.
++    Zkauba's maker had hung his coat as a robe is hung and not said that it is cloth: a knee that a wound drew up stood out through the front of it. `coat` in his data says so (`skinCoat.ts`). And cloth that falls in a heap lies on the floor: a clip may lay it
++    under that only as its wearer goes down into the ground himself.
+ 13. **What reaches the ground lies on it** (`lying.ts`, `lies` in the data): the rat's tail, the Hound's, Dagon's, Bokrug's, Shub-Niggurath's ropes, Yeb's lashes, Wilbur's feelers. A link that would go under the ground is laid along it, bent no more than such a link bends
+     (48 degrees at a joint) and not wrung round, and is drawn after by what goes before it. Before, the rat's tail was under the floor in half of all pictures and Dagon's in a tenth.
+ 14. **Skin hangs on the bones it belongs to** (`skinStray.ts`, `skin` in the data): a model's maker had hung some of it by nearness alone, so that Dagon's tail was dragged about by his thighs and Nug's flank by its forelegs. It is let go as the model is loaded,
+@@ -124,6 +129,8 @@ while it lies there, nor under it.
    again once it lies still. It is never pressed lower than its clip has it, and where a clip throws the belly itself on the ground (its own `land` marks) it comes down there. Bokrug's belly slid 19 % of his height a second as he went and slides 5 now, 15 and 1 as he turns.
  - **So have the arms Ghatanothoa has strewn about him** (`strewn.ts`, `strewnArm.ts`, `strewnClock.ts`, `strewn`): sixteen in a ring, that went over the floor with him like the spokes of a wheel. What of one lies on the ground has hold of it and stays; between that and the body it is drawn out, or thrown up in
    an arch; pulled further it is peeled off from the body outward, swung over, its end last, and laid down again ahead. What his clips do with them off the ground, the ring reared up and flung down, is as it was made. As he turns they slid 34 % of his height a second, and now less than 1.
@@ -11,16 +27,16 @@ index ac11b938..661a92d2 100644
  - **What a paw holds is no part of it** (`things`): the High Priest's flute and lamp had been taken for his sole.
  
  Not held, and meant so: what glides by the tale's own words (Hastur "goes over the ground", the High Priest "glides and pads" under his silk), what hangs in the air, a mouth or claw that rakes the ground in a blow, and what is under the ground or the sea already.
-@@ -267,7 +269,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -267,7 +274,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
  - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
  - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
 -- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground.
-+- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground. `scuttles`: hands on no arm, that go along under it of themselves.
++- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground. `scuttles`: hands on no arm, that go along under it of themselves. `falls`: what comes off it in a change of phase or in its death, and lies. `coat`: what it wears over its legs, where its model does not say that it is cloth.
  - `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
  - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
  - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
-@@ -294,6 +296,7 @@ wound how many pixels of the game's picture the struck place and the whole body
+@@ -294,9 +301,11 @@ wound how many pixels of the game's picture the struck place and the whole body
  - `tests/bossFeet.test.ts`: every point of a sole that touches the ground stays where it came down for as long as it lies there, to 2.2 % of the height: standing, going every way, coming round as fast as the simulation turns it, in each of its blows, struck as it goes; and a giant's hands with it.
  - `tests/bossBelly.test.ts`: a belly goes over the ground on nothing it touches, is pressed no lower than its clip has it, and is let down where its body stays.
  - `tests/bossStrewn.test.ts`: an arm strewn on the ground stays where it was laid, neither under the ground nor longer than its clip draws it; and none of it leaps.
@@ -28,6 +44,34 @@ index ac11b938..661a92d2 100644
  - `tests/bossAir.test.ts`: what is borne up is up before it is out from over its toes, nothing of it drags, and it comes down on them one by one.
  - `tests/bossElsewhere.test.ts`: one that is gone and there again stands on its feet there; the clock stands where it was set down however he comes round, he strikes where he was made to, and neither his back nor an arm goes through it.
  - `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
+ - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
++- `tests/bossCloth.test.ts`: a leg that a wound lifts comes through the cloth of none of them, no cloth goes under the floor as its wearer falls, and what has come off lies on the floor where it fell.
+ - `tests/bossTrails.test.ts`: a serpent goes along his line and not across it, and is folded back upon himself nowhere; what drags over the ground is held by it, and lies still once its body does.
+ - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.
+diff --git a/src/data/motion/bosses/high_priest_eldritch.ts b/src/data/motion/bosses/high_priest_eldritch.ts
+index 64ab04f5..4c479192 100644
+--- a/src/data/motion/bosses/high_priest_eldritch.ts
++++ b/src/data/motion/bosses/high_priest_eldritch.ts
+@@ -31,6 +31,7 @@ export const MOTION: Motion = {
+   gaze: { chest: 0.12, yaw: 48, up: 30, down: 26, hz: 1.2 },
+   waves: [{ bones: /^spine[1-3]$/, deg: 1.4, every: 4.6, late: 0.2 }],
+   swells: [{ bones: /^(haunch|belly|flank[LR]|hump|throat)$/, much: 0.045, every: 3.4, late: 0.14 }],
++  falls: /^(mask|flute|lamp)$/, // (as it dies: what it held, and what it hid behind)
+   hurt: { // a hide with too much in it: the blow goes round it in a wave; the paw that was struck is held up off the floor, and the silk mask is knocked from its place and settles again
+     guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
+     dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },
+diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
+index 62ec1820..2410d18e 100644
+--- a/src/data/motion/bosses/whisperer.ts
++++ b/src/data/motion/bosses/whisperer.ts
+@@ -90,6 +90,7 @@ export const MOTION: Motion = {
+       ] },
+     ],
+   },
++  falls: /^(mask|shed[LR])$/, // (as it comes out: the waxen face, and the hands that were gloves)
+   hurt: { // wax, and gloves, and a dressing gown on what is not a man: it is knocked about as things are, and set to rights, some while after, by what works it from elsewhere
+     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
+     own: [
 diff --git a/src/data/motion/bosses/zkauba.ts b/src/data/motion/bosses/zkauba.ts
 index 2fb9f20b..f9f084b3 100644
 --- a/src/data/motion/bosses/zkauba.ts
@@ -40,6 +84,18 @@ index 2fb9f20b..f9f084b3 100644
    sets: { bone: 'clock', door: [-0.1, 0.45], far: 0.15, leaf: { bone: 'door', back: 85 } }, // the coffin-shaped clock: he comes round after who he fights as he comes out at its door
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
+diff --git a/src/data/motion/bosses/zkauba_eldritch.ts b/src/data/motion/bosses/zkauba_eldritch.ts
+index de3c95f6..cfb2e86b 100644
+--- a/src/data/motion/bosses/zkauba_eldritch.ts
++++ b/src/data/motion/bosses/zkauba_eldritch.ts
+@@ -28,6 +28,7 @@ export const MOTION: Motion = {
+     { bones: /^(th|f1|f2)(L|R|LL|LR)2?$/, hz: 6, damp: 0.4, share: 0.4, most: 16 },
+   ],
+   still: { share: 0.5, why: 'he stops dead between his steps, as insects do' },
++  falls: /^key$/, // (as he dies: the silver key)
+   hurt: { // an insect's answer: four claws snatched in to it and the snout curled under; and then for a moment nothing of it moves at all
+     give: 1.25, back: 1.4, damp: 1.2, pain: 1.25, guard: 0, looks: 0.8, slow: 0.7, knock: { far: 0.06, hz: 2.4, damp: 1 },
+     shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.6 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
 index f2bf0b13..f4d250b4 100644
 --- a/src/data/motion/motionTuning.ts

@@ -18,3 +18,7 @@ For each body answer:
 3. A mark from 1 to 10, for the better way of each pair and for wounds and blows as a whole, for: life in waiting; weight and gait; arrivals, changes of phase and death; wounds; blows. 10 is the best soulslikes there are; 5 is what a player shrugs at.
 4. The faults you see, worst first, each with its sheet, row and frame numbers, in concrete words (a limb through the body, a foot that slides on the grid, a frozen stretch, a pop between two frames, a hand that points nowhere, a pose that reads as nothing, cloth in two pieces, something under the floor), and what a fine animator would do instead.
    Do not invent any to fill the list, and say when a thing is good.
+
+## Keep your notes on file as you go
+The usage limit may cut you off at any moment, and what you have only worked out is then lost. From your first finding on, add two or three lines to a notes file of your own, `/tmp/claude-0/s/943920240105/scratchpad/notes/<your boss or worktree>.md`, after each finding, decision, thing tried and thrown away, and step finished: what you found, what you chose and why, what comes next.
+Write code and data to their files early and leave them whole. A script keeps every file every five seconds and sends it to GitHub every three minutes: you need not commit for that. If a notes file of yours is there already, another was cut off before you: read it first and go on from it.

@@ -126,7 +126,7 @@ index 00000000..13a6f44b
 +};
 diff --git a/src/data/solid/loops.ts b/src/data/solid/loops.ts
 new file mode 100644
-index 00000000..7c222bad
+index 00000000..7fcff6f9
 --- /dev/null
 +++ b/src/data/solid/loops.ts
 @@ -0,0 +1,60 @@
@@ -157,7 +157,7 @@ index 00000000..7c222bad
 +  beats: number; // the points a loop is read at, its own frames
 +  mids: readonly number[]; // the middle of each foot's line over the ground, to its left and ahead: metres, two numbers a foot
 +  stoop: Readonly<Record<string, readonly [down: number, up: number]>>; // seconds it takes into its stoop and out of it, by its fight's phase
-+  goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size)
++  goes: Readonly<Record<string, readonly [per: number, first: number, speed: number]>>; // of each loop: metres of ground to a turn of it (less than nothing: it goes round backwards), where in it it sets off from standing, and the speed it was taken at (the model's own size). Of `stand`: the frames it takes, by the clock
 +  clips: Readonly<Record<string, readonly [beats: number, at: number]>>; // `stand`, and the ways it goes (`ahead`...); from a later phase on, `@1`
 +  size: number;
 +  data: string;
@@ -753,10 +753,10 @@ index 00000000..0a28322b
 +export default loops;
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 00000000..abf229e4
+index 00000000..cac662d0
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,80 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -797,6 +797,7 @@ index 00000000..abf229e4
 +/** How the parts of a body go from one pose to another (systems/solidPose.ts): the picture's own times (render/models/modelPlayer.ts `MODEL_PLAY`, render/models/life `BLEND`), held to them by tests/bossSolidPose.test.ts. */
 +export const POSING = {
 +  sets: [0.25, 0.12] as const, // metres a second over which it goes, and under which it has stopped
++  stays: 40, // frames after it stopped within which it goes on in its stride from where it was
 +  veers: 0.2, // how much of a change of the way it goes its stride takes up a frame
 +  man: 0.17, // seconds a body of a man's height takes from the pose it was in to a new clip's, a larger one longer as it is...
 +  over: [0.15, 0.5] as const, // ...within these
@@ -836,6 +837,68 @@ index 00000000..abf229e4
 +
 +/** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres. */
 +export const ROUNDS: Readonly<Record<string, number>> = {};
+diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
+index 58bfd70d..a6f35798 100644
+--- a/src/render/models/modelPlayer.ts
++++ b/src/render/models/modelPlayer.ts
+@@ -47,6 +47,7 @@ export const MODEL_PLAY = {
+ 
+ export const OWN_STEP = 'step'; // the clip a foot is said to be of that comes down in a step no clip takes (life/feet.ts)
+ const TURNS = 2.7; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
++const KEEPS = { near: 0.03, pull: 6 }; // (2026-12-31) how far off the stride the simulation has (in turns of it) the one that is drawn may be, and how fast it is brought back within that, 1/s
+ const WHOLE = '+act'; // marks the carried state in which an act has the whole body
+ 
+ export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
+@@ -63,6 +64,7 @@ export interface PlayInput {
+   cast?: Cast | null; // (2026-12-28) of a blow that strikes at nothing of itself: what it is, and the frames of the move it goes off over (data/motion/casts.ts)
+   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
+   travelled: number; // metres of ground covered since it was last drawn
++  stride?: number; // (2026-12-31) where in its stride the simulation has it, of a body whose every part is in the investigator's way (systems/solidPose.ts `strideOf`): it sets off there, and is held to it
+   moved?: { left: number; ahead: number } | null; // (2026-12-27) the same by the way it faces now, to its left and ahead, in the model's own size: which way it goes (null: it was put somewhere else); without it, it goes ahead
+   quarry?: { left: number; up: number; ahead: number } | null; // and where who it fights is, from its feet: what it looks at (life/gaze.ts)
+   turned: number; // radians turned since then, signed
+@@ -119,6 +121,13 @@ export function clipFrame(clip: ModelClip, frame: number, frames: number, window
+ }
+ 
+ /** `life`, if given, is laid over all that its clips do: its feet set down where they stay, its weight, its look, its breath (life/modelLife.ts; docs/BOSS_MOTION.md: the great adversaries have one). Without it a pose is its clips' alone. */
++/** How much is laid on `cycle` for it to keep to the stride `to`: all of it as it sets off, and a little at a time after. */
++function strideTo(cycle: number, to: number, setsOff: boolean, dt: number): number {
++  const off = to - cycle - Math.round(to - cycle);
++  if (setsOff) return off;
++  return Math.sign(off) * Math.max(0, Math.abs(off) - KEEPS.near) * (1 - Math.exp(-KEEPS.pull * dt));
++}
++
+ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlayer {
+   const n = model.bones.length;
+   const [target, mixed, layer, from, out] = Array.from({ length: 5 }, () => createPose(n));
+@@ -309,6 +318,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
+         if (!life) cycle += input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
+         else {
+           cycle = life.tread(went ?? { left: 0, ahead: 0, yaw: 0 }, dt, moving > 0, walk, run, wRun, cycle, cadence, input.kind === 'evade');
++          if (input.stride !== undefined && moving) cycle += strideTo(cycle, input.stride, Math.abs(cycle - was) > 0.25 || !key.startsWith('carried:'), dt);
+           if (Math.abs(cycle - was) > 0.25) was = cycle; // (it has set off, or gone over to walking backward: no foot has come down in between)
+         }
+         const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
+diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
+index ef2e7d3d..fa67f57b 100644
+--- a/src/render/models/modelViews.ts
++++ b/src/render/models/modelViews.ts
+@@ -25,6 +25,7 @@ import { actBegins } from '../../systems/fightPhase';
+ import { stooped } from '../../systems/hurt';
+ import { roomOf } from '../../systems/squeeze';
+ import { heldAt, shownFrame } from '../../systems/heldBlows';
++import { strideOf } from '../../systems/solidPose';
+ import type { Look } from '../creatureLook';
+ import { drawnMatter, modelMatter } from '../creatureMatter';
+ import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
+@@ -352,6 +353,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+       const input: PlayInput = {
+         time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
+         frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
++        stride: strideOf(g, d.id),
+         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
+         moved: movedOf(body, d, model, bodyOf(d.def).height), quarry: quarryOf(g, d.id, d, model, bodyOf(d.def).height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
+         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
 diff --git a/src/systems/components.ts b/src/systems/components.ts
 index 1e31a1fc..09ee5c88 100644
 --- a/src/systems/components.ts
@@ -1498,10 +1561,10 @@ index 00000000..cf63ec03
 +}
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 new file mode 100644
-index 00000000..7b85855a
+index 00000000..996adb05
 --- /dev/null
 +++ b/src/systems/solidPose.ts
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,301 @@
 +/**
 + * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), in the pose it is
 + * seen in. In a blow, a stagger or its fall they are where its clip has them. Out of one a blade finds each where it mostly is; who walks into
@@ -1527,6 +1590,7 @@ index 00000000..7b85855a
 +import { standsAt, turnApart } from './placed';
 +import { roomOf } from './squeeze';
 +import { pressCaps } from './squeezeLimbs';
++import { seaTimeOf } from './waterFall';
 +
 +const TRUNK = 0;
 +/** A part it strikes with. */
@@ -1557,6 +1621,7 @@ index 00000000..7b85855a
 +  going: boolean;
 +  way: number; // radians off its front that it goes, to its left
 +  cycle: number; // where in its stride it is
++  rests: number; // the frame it was last seen to go in
 +  x0: number; // where it stood as the step before this one began
 +  z0: number;
 +  yaw0: number;
@@ -1588,7 +1653,7 @@ index 00000000..7b85855a
 +  if (s) for (let i = 0; i < n; i++) kind[i] = isLimb(s.parts[s.part[i]], s.radius[i] * tall) ? LIMB | (s.radius[i] * tall <= SOLID.thin ? THIN : 0) : TRUNK;
 +  return {
 +    caps: new Float32Array(n * 7), n, kind, x: 0, y: 0, z: 0, yaw: 0, reach: 0, asset: body.hurt, shape: s, loops: loopsOf(body.hurt), pose: new Float32Array(n * 7), plays: '', off: new Float32Array(n * 6),
-+    takes: 0, left: 0, going: false, way: 0, cycle: 0, x0: 0, z0: 0, yaw0: 0, step: -9, move: null, frame: 0, tall,
++    takes: 0, left: 0, going: false, way: 0, cycle: 0, rests: -9, x0: 0, z0: 0, yaw0: 0, step: -9, move: null, frame: 0, tall,
 +  };
 +}
 +
@@ -1641,7 +1706,7 @@ index 00000000..7b85855a
 +}
 +
 +/** Takes a body on by a step: how it has gone since the last one, and how far round its stride that takes it. */
-+function goOn(k: Kept, tr: { prev: { x: number; z: number }; prevYaw: number }, phase: number): void {
++function goOn(k: Kept, now: number, tr: { prev: { x: number; z: number }; prevYaw: number }, phase: number): void {
 +  const [gx, gz] = [tr.prev.x - k.x0, tr.prev.z - k.z0];
 +  const turned = wrapAngle(tr.prevYaw - k.yaw0);
 +  const went = Math.hypot(gx, gz);
@@ -1658,7 +1723,8 @@ index 00000000..7b85855a
 +  if (!on) return;
 +  const { near, far, share } = on;
 +  const per = far ? near.per * (1 - share) + far.per * share : near.per;
-+  if (!was) k.cycle = near.first;
++  if (now > k.rests + POSING.stays) k.cycle = near.first; // (one that stopped a moment only goes on with the foot it was about to lift)
++  k.rests = now;
 +  if (!per || Math.abs(per) < 0.05) return;
 +  // the ground its feet have gone over: what it turned takes those out at its sides over more of it, or less
 +  const mids = k.loops.mids;
@@ -1696,7 +1762,11 @@ index 00000000..7b85855a
 +        capsulesAt(loops.shape, on.far, k.cycle * loops.beats, other);
 +        for (let i = 0; i < k.n * 7; i++) spare[i] += (other[i] - spare[i]) * on.share;
 +      }
-+    } else capsulesAt(loops.shape, loops.loops.get(`stand${at}`)!, 0, spare);
++    } else {
++      const stand = loops.loops.get(`stand${at}`)!;
++      const clock = (seaTimeOf(g) + ((e * 0.6180339887) % 1) * 2.5) * SIM.hz; // (as the picture has it: render/models/modelPlayer.ts, each of a kind at a place of its own in it)
++      capsulesAt(loops.shape, stand, ((clock / stand.per) % 1) * loops.beats, spare);
++    }
 +  } else capsulesAt(s, clip, frame, spare);
 +  if (acting) overlay(s, act!, acted, swap !== undefined && acted >= swap, acted / SIM.hz, k.n);
 +
@@ -1744,7 +1814,7 @@ index 00000000..7b85855a
 +  if (!k.shape || k.step === g.frame) return;
 +  if (g.frame > k.step + 2) [k.step, k.plays, k.left] = [-9, '', 0]; // (out of sight, or long unasked: it has no pose to come out of)
 +  const fight = g.ecs.c.fight.get(e);
-+  goOn(k, tr, fight?.phase ?? 0);
++  goOn(k, g.frame, tr, fight?.phase ?? 0);
 +  k.step = g.frame;
 +  k.left = Math.max(0, k.left - 1 / SIM.hz);
 +  ready(k.n);
@@ -1755,6 +1825,13 @@ index 00000000..7b85855a
 +  if (spare.length >= n * 7) return;
 +  spare = new Float32Array(n * 7);
 +  other = new Float32Array(n * 7);
++}
++
++/** Where in its stride a body that goes is, for the picture to go by too (render/models/modelPlayer.ts `stride`); undefined for one that stands, or is not followed here. */
++export function strideOf(g: Game, e: Entity): number | undefined {
++  const body = g.ecs.c.body.get(e);
++  const k = body?.solid ? kept.get(body) : undefined;
++  return k?.going && k.loops && g.frame <= k.step + 2 ? k.cycle : undefined;
 +}
 +
 +/** How the parts of `e` stand now; the arrays are the body's own, read them before it is asked again. Null for a thing with no body. */
@@ -1852,10 +1929,10 @@ index c7dafaf0..b24d48fc 100644
      else if (p.strafe > 0 || (d < near && cornered)) {
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
-index cd26a74c..e7caf927 100644
+index cd26a74c..152af084 100644
 --- a/tests/drawnBody.ts
 +++ b/tests/drawnBody.ts
-@@ -6,14 +6,16 @@
+@@ -6,25 +6,75 @@
  
  import type { Entity } from '../src/core/ecs';
  import { bodyOf } from '../src/data/bodies';
@@ -1874,7 +1951,13 @@ index cd26a74c..e7caf927 100644
  import { moveDef } from '../src/systems/actions';
  import { hoverOf, type Game } from '../src/systems/components';
  import { resolveCreature } from '../src/systems/creatures';
-@@ -25,6 +27,52 @@ import { loadedOf } from './lifeRig';
+ import { actBegins } from '../src/systems/fightPhase';
+ import { heldAt, shownFrame } from '../src/systems/heldBlows';
+ import { stooped } from '../src/systems/hurt';
++import { strideOf } from '../src/systems/solidPose';
++import { seaTimeOf } from '../src/systems/waterFall';
+ import { loadedOf } from './lifeRig';
+ 
  const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']);
  const TICK = 1 / 60;
  
@@ -1927,7 +2010,32 @@ index cd26a74c..e7caf927 100644
  export interface Drawn {
    /** Its parts' capsules as they are drawn after this step, seven floats each, in the shape's own order; undefined for a body with no model. */
    step(): Float32Array | undefined;
-@@ -71,7 +119,7 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant): Dr
+@@ -36,7 +86,7 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant): Dr
+   const c = g.ecs.c;
+   const height = bodyOf(def).height;
+   const seed = (e * 0.6180339887) % 1;
+-  let time = 1;
++  let time = seaTimeOf(g);
+   let on: { model: CreatureModel; player: ModelPlayer; chains: ChainState; scratch: PoseScratch; mats: Float32Array } | undefined;
+   let was: { x: number; z: number; yaw: number } | undefined;
+   g.events.on('BossPhase', ({ entity }) => {
+@@ -49,7 +99,7 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant): Dr
+       const fight = c.fight.get(e);
+       const asset = assetAt(def, fight?.phase);
+       if (!tr || !asset) return undefined;
+-      time += TICK;
++      time = seaTimeOf(g);
+       if (on?.model.id !== asset) {
+         const model = loadedOf(asset);
+         const n = model.bones.length;
+@@ -65,13 +115,13 @@ export function drawnBody(g: Game, e: Entity, id: string, variant?: Variant): Dr
+       const pose = player.update({
+         time, dt: TICK, kind, move: a?.move ?? null,
+         frame: a && move ? Math.min(move.frames, shownFrame(a, 0)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, 0) : undefined,
+-        travelled: stepped < 4 ? stepped : 0, moved: movedOf(from, at, model, height), quarry: quarryOf(g, e, at, model, height),
++        stride: strideOf(g, e), travelled: stepped < 4 ? stepped : 0, moved: movedOf(from, at, model, height), quarry: quarryOf(g, e, at, model, height),
+         turned: Math.atan2(Math.sin(at.yaw - from.yaw), Math.cos(at.yaw - from.yaw)), seed, voice: 0, placed: inPlace(g, e, tr.yaw, 1),
+         aloft: hoverOf(c.brain.get(e)) > 0, stoop: model.clips.has('stoop') && stooped(g, e), stage: fight?.phase ?? 0,
        });
        boneMatrices(model, pose, { ...at, scale: height / model.height }, scratch, mats, 0, chains, TICK, time);
        was = at;
@@ -1938,10 +2046,10 @@ index cd26a74c..e7caf927 100644
  }
 diff --git a/tests/solidLoops.ts b/tests/solidLoops.ts
 new file mode 100644
-index 00000000..068d0d95
+index 00000000..00923f41
 --- /dev/null
 +++ b/tests/solidLoops.ts
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,186 @@
 +/**
 + * How a great adversary stands and goes, taken from the body as the picture plays it (data/solid/loops.ts says what for): its player with its life laid over
 + * its clips (docs/BOSS_MOTION.md) stands a while, then goes each way it goes in its fight, at the speed it goes there, and where its parts' capsules
@@ -1959,6 +2067,7 @@ index 00000000..068d0d95
 +import { gaitOf } from '../src/render/models/life/gait';
 +import { rigOf } from '../src/render/models/life/rig';
 +import { livingChains, livingPlayer } from '../src/render/models/modelLiving';
++import type { CreatureModel } from '../src/render/models/modelFormat';
 +import { stoopSeconds } from '../src/render/models/modelPlayer';
 +import { boneMatrices, createScratch } from '../src/render/models/modelPose';
 +import { resolveCreature } from '../src/systems/creatures';
@@ -1969,6 +2078,7 @@ index 00000000..068d0d95
 +
 +const TICK = 1 / 60;
 +const BEATS = 24; // points of a loop: a stride of a second is read every 42 ms
++const SEED = 0.3; // (which of its kind it is)
 +const TOL = 0.02; // metres a stored end may stand from where it was seen, for a body up to two metres; as much more as a taller one is taller
 +const Q = 0.005; // metres a step, for the same
 +
@@ -2003,6 +2113,7 @@ index 00000000..068d0d95
 +  return [...out.values()].sort((a, b) => a.asset.localeCompare(b.asset));
 +}
 +
++const idleOf = (model: CreatureModel, stage: number): number => staged((n) => model.clips.get(n), 'idle', stage)!.frames;
 +const median = (of: number[]): number => of.sort((a, b) => a - b)[of.length >> 1];
 +const HEADING: Record<Way, readonly [left: number, ahead: number]> = { ahead: [0, 1], left: [1, 0], back: [0, -1], right: [-1, 0] };
 +
@@ -2011,8 +2122,8 @@ index 00000000..068d0d95
 +/** The body in its fight's phase `stage`, going `way` at `speed` (its own size), or standing: its ends in its own frame, by beat; metres to a turn of its loop, and where in it it set off. */
 +function watched(asset: string, size: number, stage: number, way: Way | null, speed: number): Seen {
 +  const model = loadedOf(asset);
-+  const player = livingPlayer(model, size, 0.3);
-+  const chains = livingChains(model, 0.3);
++  const player = livingPlayer(model, size, SEED);
++  const chains = livingChains(model, SEED);
 +  const n = model.bones.length;
 +  const [scratch, mats] = [createScratch(n), new Float32Array(n * 12)];
 +  const ends = model.parts.reduce((s, p) => s + p.capsules.length, 0) * 6;
@@ -2022,22 +2133,34 @@ index 00000000..068d0d95
 +    time += TICK;
 +    x += left;
 +    z += ahead;
-+    const pose = player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.hypot(left, ahead) * (size / model.height), moved: { left, ahead }, quarry, turned: 0, seed: 0.3, voice: 0, stage });
++    const pose = player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.hypot(left, ahead) * (size / model.height), moved: { left, ahead }, quarry, turned: 0, seed: SEED, voice: 0, stage });
 +    boneMatrices(model, pose, { x, y: 0, z, yaw: 0, scale: 1 }, scratch, mats, 0, chains, TICK, time);
 +    const caps = capsulesDrawn(model, pose, mats, 1);
 +    const own = new Float32Array(ends);
 +    for (let i = 0; i < ends / 6; i++) for (let k = 0; k < 6; k++) own[i * 6 + k] = caps[i * 7 + k] - (k % 3 === 0 ? x : k % 3 === 2 ? z : 0);
 +    return own;
 +  };
++  const mean = (r: Float32Array[]): Float32Array => Float32Array.from({ length: ends }, (_, k) => r.reduce((s, row) => s + row[k], 0) / r.length);
 +  const middle = (rows: Float32Array[]): Float32Array => Float32Array.from({ length: ends }, (_, k) => median(rows.map((r) => r[k])));
 +  for (let f = 0; f < 120; f++) tick(0, 0);
-+  if (!way) {
-+    const rows: Float32Array[] = [];
-+    for (let f = 0; f < 720; f++) {
++  const rows: Float32Array[][] = Array.from({ length: BEATS }, () => []);
++  const all: Float32Array[] = [];
++  const read = (per: number, from: number): Seen => {
++    const poses: Float32Array[] = [];
++    for (let b = 0; b < BEATS; b++) poses.push(rows[b].length ? mean(rows[b]) : poses[b - 1] ?? middle(all)); // (a beat it never was seen at, so quick is it: as the one before)
++    return { poses, per, first: from };
++  };
++  const keep = (row: Float32Array, at: number): void => {
++    rows[((Math.round(at * BEATS) % BEATS) + BEATS) % BEATS].push(row);
++    all.push(row);
++  };
++  if (!way) { // its standing loop goes round by the clock (modelPlayer.ts): four turns of it, for what its life lays over it goes by others
++    const long = idleOf(model, stage);
++    for (let f = 0; f < long * 4; f++) {
 +      const row = tick(0, 0);
-+      if (f % 6 === 0) rows.push(row);
++      keep(row, ((time + SEED * 2.5) * 60) / long);
 +    }
-+    return { poses: [middle(rows)], per: 0, first: 0 };
++    return read(long, 0);
 +  }
 +  const step = (speed * (model.height / size)) / 60;
 +  const [left, ahead] = [HEADING[way][0] * step, HEADING[way][1] * step];
@@ -2045,23 +2168,16 @@ index 00000000..068d0d95
 +  const first = player.state.frame;
 +  for (let f = 0; f < 150; f++) tick(left, ahead); // (its hem and its tail have come round behind it)
 +  const from = player.state.frame;
-+  const rows: Float32Array[][] = Array.from({ length: BEATS }, () => []);
-+  const all: Float32Array[] = [];
 +  let f = 0;
 +  while (f < 2400 && (f < 300 || Math.abs(player.state.frame - from) < 5)) {
 +    const row = tick(left, ahead);
-+    const at = player.state.frame * BEATS;
-+    rows[((Math.round(at) % BEATS) + BEATS) % BEATS].push(row);
-+    all.push(row);
++    keep(row, player.state.frame);
 +    f++;
 +  }
 +  const turns = player.state.frame - from;
 +  if (Math.abs(turns) < 1) return { poses: [middle(all)], per: 0, first: 0 }; // (nothing of it goes round: a thing that slides)
-+  const mean = (r: Float32Array[]): Float32Array => Float32Array.from({ length: ends }, (_, k) => r.reduce((s, row) => s + row[k], 0) / r.length);
-+  const poses: Float32Array[] = [];
-+  for (let b = 0; b < BEATS; b++) poses.push(rows[b].length ? mean(rows[b]) : poses[b - 1] ?? middle(all)); // (a beat it never was seen at, so quick is it: as the one before)
 +  const per = (step * f) / turns; // (less than nothing: its stride goes round the other way, as it backs)
-+  return { poses, per, first: (((first - step / per) % 1) + 1) % 1 };
++  return read(per, (((first - step / per) % 1) + 1) % 1);
 +}
 +
 +/** The keys a capsule needs: only where a straight line between two of them would leave what was seen. */
@@ -2107,7 +2223,7 @@ index 00000000..068d0d95
 +    const tag = stage ? `@${stage}` : '';
 +    const put = (name: string, seen: Seen, speed: number): void => {
 +      clips[name + tag] = [seen.poses.length === 1 ? 0 : seen.poses.length, out.length];
-+      if (speed) goes[name + tag] = [Math.round(seen.per * 1000) / 1000, Math.round(seen.first * 1000) / 1000, Math.round(speed * (model.height / height) * 1000) / 1000];
++      if (seen.per) goes[name + tag] = [Math.round(seen.per * 1000) / 1000, Math.round(seen.first * 1000) / 1000, Math.round(speed * (model.height / height) * 1000) / 1000];
 +      for (let c = 0; c < count; c++) out.push(...keysOf(seen.poses, c, q, tol));
 +    };
 +    put('stand', watched(asset, height, stage, null, 0), 0);

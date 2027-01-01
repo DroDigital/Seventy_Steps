@@ -46,3 +46,7 @@ Two limits of the engine that the tuners met (e3, if time is left; only if it ma
 
 You may edit the data files of the bosses in your own part of this list; not those of the 24 named above.
 Save a short report after each fault to `/tmp/claude-0/s/943920240105/scratchpad/reports/<worktree>.md`, and commit.
+
+## Keep your notes on file as you go
+The usage limit may cut you off at any moment, and what you have only worked out is then lost. From your first finding on, add two or three lines to a notes file of your own, `/tmp/claude-0/s/943920240105/scratchpad/notes/<your boss or worktree>.md`, after each finding, decision, thing tried and thrown away, and step finished: what you found, what you chose and why, what comes next.
+Write code and data to their files early and leave them whole. A script keeps every file every five seconds and sends it to GitHub every three minutes: you need not commit for that. If a notes file of yours is there already, another was cut off before you: read it first and go on from it.

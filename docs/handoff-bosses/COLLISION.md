@@ -72,3 +72,7 @@ Commit in steps, early: if you are cut off, only what is written in the worktree
 ## The state now (second cut)
 Another worked on it for forty minutes: `git log 818c6bf1..HEAD` in the worktree, the last commit `wip: ... cut off in the middle of the work`. There are `src/systems/solid.ts`, `solidPose.ts`, `src/data/solidTuning.ts`, `tests/solidMeasure.ts`, and scratch scripts in the `col/` folder (run.mjs, trace.ts, diag.ts ...; a frozen copy of the code as it was before is there too); notes in `brief/prev/ss_col_build.md`.
 Read that diff with fresh eyes, as if you had to answer for it: keep what is good, throw out what is not. Then finish: the whole of "What it must be", the tests, the numbers for every boss, the pictures. Save a short state of things to `/tmp/claude-0/s/943920240105/scratchpad/reports/col.md` as you go, and commit often.
+
+## Keep your notes on file as you go
+The usage limit may cut you off at any moment, and what you have only worked out is then lost. From your first finding on, add two or three lines to a notes file of your own, `/tmp/claude-0/s/943920240105/scratchpad/notes/<your boss or worktree>.md`, after each finding, decision, thing tried and thrown away, and step finished: what you found, what you chose and why, what comes next.
+Write code and data to their files early and leave them whole. A script keeps every file every five seconds and sends it to GitHub every three minutes: you need not commit for that. If a notes file of yours is there already, another was cut off before you: read it first and go on from it.

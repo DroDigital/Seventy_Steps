@@ -831,7 +831,7 @@ index 00000000..46853769
 +  q[r + 3] = w;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..5adc81c8 100644
+index e5e0b46b..a0602739 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -859,13 +859,21 @@ index e5e0b46b..5adc81c8 100644
  }
  
  /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
-@@ -95,15 +95,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +93,25 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+   const long = l.long[i] * scale;
+   const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
-   l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
+-  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
++  const bends = bendable(own, dir, o);
++  [V.x, V.y, V.z] = [ux, uy, uz];
++  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o, bends) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
    if (l.kept[i] < 2) l.round[i] = 0;
 -  if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
-   if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
+-  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
++  const drawn = !swings && !l.first[i]; // (after the one before it)
++  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
++  if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS)); // (each of them swept round at its own pace, the one would be folded back flat upon the other)
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
 +  l.was[o + 2] = uz;
@@ -882,7 +890,7 @@ index e5e0b46b..5adc81c8 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +115,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +119,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -902,7 +910,60 @@ index e5e0b46b..5adc81c8 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -193,24 +210,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+@@ -135,19 +156,26 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+   V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
+ }
+ 
+-const BENDS = [Math.cos(LIES.bends * DEG), Math.sin(LIES.bends * DEG)] as const;
++const BENDS = Math.cos(LIES.bends * DEG);
++const FOLDS = Math.cos(100 * DEG);
+ 
+-/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
+-function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
++/** The cosine of how far the joint at `o` may be bent: as far as any bends, or as it is curled of itself (`own`), if that is further. */
++function bendable(own: Turn, dir: Float32Array, o: number): number {
++  pointed(own, dir, o);
++  return Math.min(BENDS, V.x * dir[o] + V.y * dir[o + 1] + V.z * dir[o + 2]);
++}
++
++/** Brings `V` no further round than it bends at one joint (`bends`) from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
++function unfold(borne: Turn, dir: Float32Array, o: number, bends: number): boolean {
+   const { x, y, z } = V;
+   pointed(borne, dir, o);
+   const [ux, uy, uz] = [V.x, V.y, V.z];
+   const dot = ux * x + uy * y + uz * z;
+   const [ox, oy, oz] = [x - ux * dot, y - uy * dot, z - uz * dot];
+   const n = Math.hypot(ox, oy, oz);
+-  const past = dot < BENDS[0] && n > 1e-4;
+-  if (!past) [V.x, V.y, V.z] = [x, y, z];
+-  else [V.x, V.y, V.z] = [ux * BENDS[0] + (ox * BENDS[1]) / n, uy * BENDS[0] + (oy * BENDS[1]) / n, uz * BENDS[0] + (oz * BENDS[1]) / n];
++  const past = dot < bends - 1e-4 && n > 1e-4;
++  const by = Math.sqrt(1 - bends * bends) / n;
++  [V.x, V.y, V.z] = past ? [ux * bends + ox * by, uy * bends + oy * by, uz * bends + oz * by] : [x, y, z];
+   return past;
+ }
+ 
+@@ -176,41 +204,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+ }
+ 
+ /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */
+-function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
++function drawnRound(borne: Turn, dir: Float32Array, o: number, bends: number): void {
+   const { x, y, z } = V;
+   pointed(borne, dir, o);
+   const [ux, uy, uz] = [V.x, V.y, V.z];
+   [V.x, V.y, V.z] = [x, y, z];
+-  if (ux * x + uy * y + uz * z >= BENDS[0]) return;
++  if (ux * x + uy * y + uz * z >= bends) return;
+   const [level, flat] = [Math.hypot(ux, uz), Math.hypot(x, z)];
+   if (level < 1e-3 || flat < 1e-3) return;
+   const to = Math.atan2(ux, uz);
+   let off = Math.atan2(x, z) - to;
+   off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
+-  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS[0] - uy * y) / (level * flat))));
++  const most = Math.acos(Math.min(1, Math.max(-1, (bends - uy * y) / (level * flat))));
+   if (Math.abs(off) <= most) return;
+   const at = to + Math.sign(off) * most;
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
  }
  
