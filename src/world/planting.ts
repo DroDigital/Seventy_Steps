@@ -71,6 +71,10 @@ function pick(list: readonly Grown[], t: number): number {
 /** Low at the edge of a drift, high from a quarter of the way in. */
 const mound = (u: number): number => smooth(Math.min(u, 1 - u) * 3.4);
 
+/** Where a point at height `y` lies in the bands its drifts follow: each whole number a list run through, there or back again. (A band bends a little of itself, so that no two edges of it run alike.) */
+export const bandAt = ({ bands }: Pick<Planting, 'bands'>, x: number, z: number, y: number): number => valueNoise(x / bands.drift, z / bands.drift, 97) * 2.3 + y * bands.rise + bendAt(x, z);
+const bendAt = (x: number, z: number): number => valueNoise(x / 9, z / 9, 83) * 0.16;
+
 /** What is worked out of a sheet once: which place has each metre, and where it lies in the bands. */
 export interface Plan {
   readonly sheet: PlantSheet;
@@ -105,10 +109,8 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
         const v = hold(places[p]!, s) * (0.8 + 0.4 * valueNoise(x / 5.5, z / 5.5, 71 + p));
         if (v > best) [best, out.place[k]] = [v, p];
       }
-      // (A band bends a little of itself, so that no two edges of it run alike.)
-      const bend = valueNoise(x / 9, z / 9, 83) * 0.16;
-      out.drift[k] = valueNoise(x / bands.drift, z / bands.drift, 97) * 2.3 + s.y * bands.rise + bend;
-      out.floor[k] = bands.one ? out.drift[k]! : valueNoise(x / bands.floor, z / bands.floor, 89) * 2.3 + s.y * bands.rise * 0.7 + bend;
+      out.drift[k] = bandAt(planting, x, z, s.y);
+      out.floor[k] = bands.one ? out.drift[k]! : valueNoise(x / bands.floor, z / bands.floor, 89) * 2.3 + s.y * bands.rise * 0.7 + bendAt(x, z);
     }
     if (j % 12 === 11) yield;
   }

@@ -22,9 +22,10 @@ export interface Acts {
   rides: boolean; // on spread wings, not beating
   until: number; // when it changes from the one to the other
   calls: boolean; // it has cried, and has yet to be seen to
+  frame: number; // where the clip of what it does was when it was last looked at
 }
 
-export const createActs = (rng: Rng): Acts => ({ rng, rest: 'sit', rested: false, rides: false, until: 0, calls: false });
+export const createActs = (rng: Rng): Acts => ({ rng, rest: 'sit', rested: false, rides: false, until: 0, calls: false, frame: Infinity });
 
 const between = (rng: Rng, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * rng();
 
@@ -89,13 +90,20 @@ function asTold(l: Life, play: ClipPlay, scale: number): number {
 
 /** On its feet, sat down or lying. */
 export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): number {
-  if (l.rover) return asTold(l, play, scale);
+  if (l.rover || l.drinker) return asTold(l, play, scale);
   if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts; or it leaps, and is as far through its leap as it has come)
     a.rested = false;
     play.play(l.act, 0.06, 0);
     if (l.through === undefined) return 1;
     play.frame = l.through * play.clip!.frames;
     return 0;
+  }
+  if (l.def.habit === 'bask' && (l.mode === 'flee' || l.mode === 'move')) { // a lizard: over the stone in a flash, or up again by starts
+    a.rested = false;
+    const pace = Math.hypot(l.vx, l.vz);
+    if (l.mode === 'flee' ? l.t < 0 : pace < 0.05) return play.play('alert', 0.07), 1;
+    play.play('run', 0.05);
+    return strideRate(play, 'run', l.def.speed * (l.mode === 'flee' ? 1 : 0.34), scale);
   }
   if (l.def.sidles && (l.mode === 'flee' || l.mode === 'move')) { // a crab: in starts, its legs going the way it goes, and stock still between
     a.rested = false;
@@ -127,7 +135,7 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
     const runs = play.has('run') && (play.name === 'run' ? pace > RUNS[0] : pace > RUNS[1]);
     const gait = runs || !play.has('walk') ? 'run' : 'walk';
     play.play(gait, 0.16);
-    return strideRate(play, gait, pace, scale);
+    return strideRate(play, gait, pace, scale) * (l.company?.herd.line ? (l.side ?? 1) : 1); // (one of a row goes either way, and never turns)
   }
   if (l.act === 'pipe' && play.has('pipe')) { // a bull-frog: its throat is filled by the fireflies' clock, and between its notes it sits
     a.rested = false;
@@ -140,6 +148,9 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
   if (l.act && play.has(l.act)) { // what one of a company does: it feeds, listens, sits
     a.rested = false;
     play.play(l.act, play.name === 'walk' || play.name === 'run' ? 0.3 : 0.45, l.act === 'alert' || !play.clipOf(l.act)?.loop ? 0 : a.rng() * 600);
+    const now = play.clip!.frames ? play.frame % play.clip!.frames : 0;
+    if (l.def.slaps?.some((at) => a.frame < at && now >= at)) l.splash = true; // (it throws itself flat on the water)
+    a.frame = now;
     return 1;
   }
   if (!a.rested) {

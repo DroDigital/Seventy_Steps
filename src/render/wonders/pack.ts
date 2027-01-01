@@ -19,6 +19,7 @@ import { sampleClip } from '../models/modelPose';
 import { SEA } from '../sea';
 import { addRipple } from '../seaRipples';
 import { worldUniforms } from '../worldMaterial';
+import { FLECK, type Flecks } from './flecks';
 import type { Wonder } from './wonder';
 
 const TAU = Math.PI * 2;
@@ -88,7 +89,7 @@ export function onRing(ring: readonly { x: number; z: number; s: number }[], s: 
 
 interface Dolphin { s: number; aside: number; each: number; size: number; seed: number; body: LentBody; yaw: number | null; through: boolean }
 
-export function createPack(scene: THREE.Scene): Wonder {
+export function createPack(scene: THREE.Scene, flecks: Pick<Flecks, 'put'>): Wonder {
   const walk = ringWalk();
   const eye = new THREE.Vector3();
   /** Their body, once it is read: made with the world, so that nothing is built as they are first seen. */
@@ -146,6 +147,16 @@ export function createPack(scene: THREE.Scene): Wonder {
         const through = up > -P.under + P.rises * 0.35;
         if (through && !q.through && d < P.rings) addRipple(x, z, clock, 0.26);
         q.through = through;
+        const [W, sx, cx] = [P.wake, Math.sin(q.yaw), Math.cos(q.yaw)];
+        for (let back = 0.1; d < W.far && back < W.long; back += W.every) { // (where it was a moment ago its fin was so far through)
+          const was = Math.sin(w - ((back / P.speed) * TAU) / q.each);
+          const strong = W.strong * Math.max(0, Math.min(1, was * 1.6 + 0.35)) * (1 - back / W.long) ** 1.5 * Math.min(1, (W.far - d) / 20);
+          for (const side of back < 0.3 ? [0] : [-1, 1]) {
+            const wide = side * (0.05 + back * W.opens + 0.05 * Math.sin(back * 7 + q.seed * 40));
+            const [px, pz] = [x - sx * back * q.size + cx * wide, z - cx * back * q.size - sx * wide];
+            flecks.put(FLECK.sheen, px, WORLD.seaLevel + seaHeight(px, pz, clock, SEA.chop.value) + 0.04, pz, W.half * (1 + back * 0.35), W.rgb, strong, (q.seed * 9 + back) % 1);
+          }
+        }
         near.push({ x, y: WORLD.seaLevel + swell, z });
       }
       kind.finish();

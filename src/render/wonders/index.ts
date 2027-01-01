@@ -21,6 +21,7 @@ import { createFlecks, type Flecks } from './flecks';
 import { createFlock } from './flock';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
+import { createHighBirds } from './highBirds';
 import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createMagah } from './magah';
@@ -30,6 +31,7 @@ import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
 import { createPack } from './pack';
+import { createPenguins } from './penguins';
 import { createPigeons } from './pigeons';
 import { createSeaGlow } from './seaGlow';
 import { createSeaLice } from './seaLice';
@@ -46,6 +48,8 @@ export interface Wonders {
   update(camera: THREE.Camera, time: number, hidden: boolean): void;
   /** Where each kind of them is now, nearest first (tools/wonder_shots.mjs). */
   readonly places: () => Readonly<Record<string, readonly V3[]>>;
+  /** Whose recordings are wanted where he stands (data/creatureSets.ts). */
+  voices(): readonly string[];
   /** Has one that comes but now and then come now (the same). */
   call(name: string): void;
 }
@@ -92,7 +96,7 @@ const growing = (scene: THREE.Object3D, lights: GlowLights, flecks: Flecks): rea
   return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
 });
 
-export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>, water: Pick<SplashFx, 'plop' | 'seethe'>): Wonders {
+export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe' | 'beast'>, water: Pick<SplashFx, 'plop' | 'seethe'>): Wonders {
   let last = -1;
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
@@ -114,28 +118,31 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createThrong(scene, flecks, lights),
       createUpWater(scene, g),
       createSeaLice(scene, g),
-      createShoal(scene, water),
+      createShoal(scene, water, audio),
       createLakeFish(scene, lights),
-      createPack(scene),
+      createPack(scene, flecks),
       createShapes4(scene, lights),
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),
       createDispersed(scene, g, lights, flecks),
-      createPigeons(scene, g),
-      createMagah(scene),
+      createPigeons(scene, g, audio),
+      createMagah(scene, audio),
       createWhites(scene),
+      createPenguins(scene, g, audio),
+      createHighBirds(scene),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),
   ];
 
-  const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1 };
+  const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1, region: null as string | null };
   return {
     places: () => {
       const off = (p: V3): number => Math.hypot(p.x - seen.me.x, p.z - seen.me.z);
       return Object.fromEntries(all.flatMap((w) => w.names.map((name) => [name, [...w.places(name)].sort((p, q) => off(p) - off(q))])));
     },
-    call: (name) => all.find((w) => w.names.includes(name))?.call?.(),
+    voices: () => all.flatMap((w) => (w.heard && seen.region !== null && w.regions.includes(seen.region) ? w.heard : [])),
+    call: (name) => all.find((w) => w.names.includes(name))?.call?.(name),
     update(camera, time, hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
@@ -148,6 +155,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       const quiet = !fought(g, seen.me);
       seen.peace = Math.min(1, Math.max(0, seen.peace + (quiet ? dt / PEACE.back : -dt / PEACE.off)));
       const region = hidden ? null : g.overworld?.region ?? null;
+      seen.region = region;
       const m = camera.matrixWorld.elements;
       const f = { eye: camera.position, ahead: Math.atan2(-m[8]!, -m[10]!), dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(g.mind.sanity), region };
       lights.begin();

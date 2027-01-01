@@ -15,6 +15,7 @@ import type { Nest } from '../../world/haunts';
 import { inDungeon, surface } from '../../world/terrain';
 import { wayClear } from '../../world/wayClear';
 import { chunkOf, regionAt } from '../../world/worldMap';
+import type { GameAudio } from '../audio/gameAudio';
 import { ClipPlay } from '../models/clipPlay';
 import { createLentKind, leanPose, type LentBody, type LentKind } from '../models/lentBodies';
 import { lifeModel, lifeShown } from '../models/lifeLoad';
@@ -39,7 +40,7 @@ interface Worn { still: LentBody; wing: LentBody; stands: ClipPlay; flies: ClipP
 /** A grove that is being looked over: the trees of it still to be asked for a bough. */
 interface Sought { grove: Grove; asks: Nest[] }
 
-export function createMagah(scene: THREE.Scene): Wonder {
+export function createMagah(scene: THREE.Scene, audio: Pick<GameAudio, 'beast'>): Wonder {
   const rng = createRng(70707);
   const tails = createTails(scene, MOST * T.long.length);
   const groves = new Map<string, Sought | null>(); // (null: nothing there to sing from)
@@ -162,6 +163,7 @@ export function createMagah(scene: THREE.Scene): Wonder {
   return {
     names: ['magah', 'magahflight'],
     regions: [M.region],
+    heard: ['magah'],
     places: (name) => [...groves.values()].flatMap((s) => s?.grove.birds.filter((b) => b.seen > 0.5 && (name === 'magah' ? b.act !== 'fly' : b.act === 'fly')) ?? []),
     call() {
       for (const s of groves.values()) for (const b of s?.grove.birds ?? []) b.stays = Math.min(b.stays, 0.3 + 3 * b.seed);
@@ -206,7 +208,10 @@ export function createMagah(scene: THREE.Scene): Wonder {
       for (const s of groves.values()) {
         if (!s?.grove.birds.length) continue;
         live(s.grove, f.dt, f.seen.me, f.seen.peace, Math.max(f.rain, f.storm), rng, lowAt as (a: V3, b: V3) => number);
-        for (const b of s.grove.birds) draw(b, f.eye, f.dt, f.time);
+        for (const b of s.grove.birds) {
+          if (b.act === 'sing' && f.dt > 0 && b.t <= f.dt) audio.beast('magah', 'call', b, M.carries); // (it has this moment begun: one song, and another answers it)
+          draw(b, f.eye, f.dt, f.time);
+        }
       }
       tails.end();
       for (const k of [kinds.still, kinds.wing]) k.finish();

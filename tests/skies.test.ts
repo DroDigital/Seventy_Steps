@@ -4,9 +4,11 @@ import { cosmosOf } from '../src/data/cosmos';
 import { HOURS } from '../src/data/hours';
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { CLEAR_PANE, FIGURES, GATE, NOVA, SKIES, skyFormOf, type SkyForm } from '../src/data/skies';
+import { SKYLINES } from '../src/data/skylines';
 import { starCatalogue, type Star } from '../src/data/starCatalogue';
 import { SKY, type Vec3 } from '../src/data/tuning';
 import { createSkyPass } from '../src/render/atm/sky';
+import { FEEL } from '../src/render/feel';
 import { ANOMALY_HUES, rgbToHsv } from '../src/render/palette';
 import { createPostPass } from '../src/render/postPass';
 import { createRealmLook } from '../src/render/realmLook';
@@ -93,7 +95,6 @@ describe('the skies (data/skies.ts)', () => {
       expect(Number.isInteger(f.heapLook[2]), `${id}: a whole number of heaps goes round, or there is a seam behind one`).toBe(true);
       for (const n of [...f.mid, ...f.curtainLow, ...f.curtainHigh, ...f.curtainHem, ...f.heapLit, ...f.heapShade, ...f.heapUnder]) expect(n).toBeLessThanOrEqual(1);
     }
-    expect(GATE.spring).toBeGreaterThan(GATE.wide * 0.5);
     for (const id of Object.keys(SKIES)) {
       const f = skyFormOf(id);
       expect(f.bands.length, `${id}: the shader draws three bands of rays`).toBeLessThanOrEqual(3);
@@ -115,6 +116,17 @@ describe('the skies (data/skies.ts)', () => {
       expect(Boolean(place.poi) !== Boolean(place.at), `${id}: by the name of a place, or by metres`).toBe(true);
       if (place.poi) expect(poiSite(place.poi), place.poi).toBeDefined();
     }
+  });
+
+  it('what the sky hangs on a far body hangs on the solid one: the crown over Kadath, the other sky in the arch', () => {
+    const standing = (region: string, id: string) => SKYLINES[region]!.bodies.find((b) => b.id === id)!;
+    const arch = standing('beyond', 'beyond_arch');
+    const gate = skyFormOf('beyond').place!;
+    expect(gate.at).toEqual(arch.at);
+    expect(Math.abs(gate.high - 300 * arch.size!), 'the round of it springs where the stone does (tools/far/forms/cities.py)').toBeLessThan(6);
+    expect(GATE.wide / (150 * arch.size!), 'it fills the opening, and is behind the stone at its edge').toBeGreaterThan(1);
+    expect(GATE.wide / (150 * arch.size!)).toBeLessThan(1.2);
+    expect(skyFormOf('dreamlands').place!.at).toEqual(standing('dreamlands', 'kadath').at);
   });
 });
 
@@ -262,6 +274,44 @@ describe('a sky\'s form (render/skyForms.ts)', () => {
     };
     for (const id of ALL) expect(light(id, 1), id).toBeLessThan(0.5 * light(id, 0));
     expect(light('dreamlands', 1) / light('dreamlands', 0)).toBeGreaterThan(light('hub', 1) / light('hub', 0));
+  });
+
+  it('goes with the sky of an open horror\'s court as that is entered: no third colour and no lit side of the realm\'s stands in it', () => {
+    const eye = new THREE.Vector3(0, 20, 0);
+    const forms = createSkyForms();
+    const court = { horizon: [0.4, 0.5, 0.6], zenith: [0.1, 0.1, 0.2] } as const;
+    const at = (share: number): { mid: number[]; side: number } => {
+      forms.update(1 / 60, eye, 'dreamlands', 0, 1, { ...court, share });
+      return { mid: forms.uniforms.uSkyMid.value.toArray().slice(0, 3), side: forms.uniforms.uSide.value.x };
+    };
+    const [out, half, within] = [at(0), at(0.5), at(1)];
+    expect(out.side).toBeGreaterThan(0);
+    expect(within.side).toBe(0);
+    [0.25, 0.3, 0.4].forEach((c, i) => {
+      expect(within.mid[i]!).toBeCloseTo(c, 4);
+      expect(half.mid[i]!).toBeCloseTo((out.mid[i]! + c) / 2, 4);
+    });
+  });
+
+  it('the moon turns her face from realm to realm by degrees, and the lightning in the towers of cloud keeps to the Flashes setting', () => {
+    const eye = new THREE.Vector3(0, 20, 0);
+    const forms = createSkyForms();
+    const phase = (): number => forms.uniforms.uMoonLook.value.y;
+    forms.update(1 / 60, eye, 'arkham', 0, 1);
+    let [was, most] = [phase(), 0];
+    for (let i = 0; i < 600; i++) {
+      forms.update(1 / 60, eye, 'dunwich', 0, 1 / 60 / SKY.fade);
+      most = Math.max(most, Math.abs(phase() - was));
+      was = phase();
+    }
+    expect(most).toBeLessThan(0.03);
+    expect(was).toBeCloseTo(skyFormOf('dunwich').moonPhase, 1);
+    FEEL.flashes = 0;
+    forms.update(1 / 60, eye, 'cloud_summit', 0, 1);
+    const none = forms.uniforms.uHeapLook.value.w;
+    FEEL.flashes = 1;
+    forms.update(1 / 60, eye, 'cloud_summit', 0, 1);
+    expect([none, forms.uniforms.uHeapLook.value.w > 0]).toEqual([0, true]);
   });
 
   it('is dimmed by a ceiling of rain and storm, with everything else that is the sky\'s', () => {
