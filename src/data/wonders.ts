@@ -73,6 +73,7 @@ export const LAMP_FLOWERS = {
   shuts: 0.12,
   turns: 0.9, // how fast the head comes round
   leans: 0.55, // and how far over
+  petal: 0.42, // the longest of its petals, of its height
   light: { reach: 2.4, gain: 1.5, most: 40 },
   /** Its petals at their foot and at their tips, and its lamp. */
   tints: [
@@ -80,6 +81,28 @@ export const LAMP_FLOWERS = {
     [[0.46, 0.56, 0.74], [0.24, 0.42, 0.88], [0.8, 0.9, 1]],
     [[0.62, 0.36, 0.22], [0.9, 0.7, 0.42], [1, 0.7, 0.34]],
   ] as readonly (readonly [Vec3, Vec3, Vec3])[],
+} as const;
+
+/**
+ * The white lotos that goes out on the Dreamlands' sea (render/wonders/lotos.ts). What the Moon Brings: "white lotos-blossoms fluttered one by one in the opiate night-wind and dropped despairingly
+ * into the stream, swirling away horribly under the arched, carven bridge, and staring back with the sinister resignation of calm, dead faces." They open in the shallows, go out turning on the
+ * tide, close and go under; and each that is near him keeps its face to him as it goes.
+ */
+export const LOTOS = {
+  region: 'dreamlands',
+  near: 74,
+  shallow: [0.12, 1.3] as readonly [number, number], // metres of water where one comes up
+  of: 7, // the most of one square of 16 m
+  size: [0.5, 0.95] as readonly [number, number],
+  petal: 0.5, // the longest of its petals, of its size
+  broad: 1.7, // and how much broader they are than the lamp-flower's
+  life: 150, // seconds from the shallows till it goes under
+  out: 26, // metres it goes in that time
+  swirl: 2.2, // and how far it is carried to either side of its way
+  spins: 0.16, // radians a second it turns
+  stares: 13, // metres within which it looks back
+  tint: [1, 0.94, 0.86] as Vec3, // the light in it
+  light: { reach: 2.6, gain: 1.1, most: 24, sheen: 0.2 },
 } as const;
 
 /**
@@ -92,6 +115,8 @@ export const LAMP_FLOWERS = {
  */
 export interface GrowthDef extends BedDef {
   form: 'troop' | 'shelf';
+  sculpt?: 'dream_fungi' | 'foxfire' | 'gardens'; // what stands there in that form's place, if it has been read (render/wonders/sculpts.ts)
+  shines?: readonly [gills: number, caps: number];
   tone: Vec3; // its light
   skin: Vec3; // and its own colour by the moon
   soil: Vec3;
@@ -102,9 +127,9 @@ export interface GrowthDef extends BedDef {
   light: { reach: number; gain: number; most: number };
 }
 export const GROWTHS: Readonly<Record<'dream' | 'foxfire' | 'gardens', GrowthDef>> = {
-  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.28, 0.72], at: 'trunk', form: 'troop', tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
-  foxfire: { region: 'vermont', beds: 0.34, count: [3, 7], spread: 0.35, size: [0.6, 1.3], at: 'trunk', form: 'shelf', tone: [0.5, 0.84, 1], skin: [0.42, 0.4, 0.36], soil: [0.16, 0.13, 0.1], way: 'passing', dim: 0.5, bright: 0.85, near: 70, light: { reach: 1.8, gain: 1, most: 40 } },
-  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', form: 'troop', tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
+  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.34, 0.95], at: 'trunk', form: 'troop', sculpt: 'dream_fungi', shines: [1.2, 0.62], tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
+  foxfire: { region: 'vermont', beds: 0.34, count: [3, 7], spread: 0.35, size: [0.6, 1.3], at: 'trunk', form: 'shelf', sculpt: 'foxfire', shines: [1.1, 0.42], tone: [0.5, 0.84, 1], skin: [0.42, 0.4, 0.36], soil: [0.16, 0.13, 0.1], way: 'passing', dim: 0.5, bright: 0.85, near: 70, light: { reach: 1.8, gain: 1, most: 40 } },
+  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', form: 'troop', sculpt: 'gardens', shines: [1.1, 0.35], tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
 };
 /** How the light goes over them: metres from one wave to the next and seconds it takes to go by; the dark that passes over a wood, how wide, how fast (m/s) and every how many seconds; how long one cap's turn is. */
 export const GROWTH_WAYS = { wave: 34, lap: 9, dark: { wide: 13, speed: 15, every: 46 }, turn: 2.6, answers: 7 } as const;
