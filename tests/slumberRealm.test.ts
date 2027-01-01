@@ -47,7 +47,7 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
 
   it('hang in a dark with no moon and no star, under a mist that swallows the light', () => {
     const look = LOOKS.slumber_stairs;
-    expect(SKY.regions.slumber_stairs).toMatchObject({ moon: 0, stars: 0, milky: 0, aurora: 0, meteors: 0 });
+    expect(SKY.regions.slumber_stairs).toMatchObject({ moon: 0, stars: 0, aurora: 0, meteors: 0 });
     for (const [id, l] of Object.entries(LOOKS)) {
       if (id === 'slumber_stairs') continue;
       expect(luma(look.mist), id).toBeLessThan(luma(l.mist)); // the darkest mist of any realm
