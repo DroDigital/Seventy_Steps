@@ -473,6 +473,23 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
+#ifdef SHORE
+// The walls between the bubbles of foam at p (bubbles of one unit): 1 on a wall, 0 in a bubble's middle. The sea's own lace by the same rule (render/waterWaves.ts foamLace), which this program has no sampler for.
+float foamCells(vec2 p) {
+  vec2 i = floor(p), f = p - i;
+  float first = 9.0, second = 9.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 c = vec2(float(x), float(y));
+      vec2 to = c + vec2(hash12(i + c), hash12(i + c + 57.0)) - f;
+      float d = length(to);
+      second = min(second, max(d, first));
+      first = min(first, d);
+    }
+  }
+  return max(0.0, 1.0 - (second - first) / 0.55);
+}
+#endif
 // a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): the two never run
 // together: what is blended at the one's edge is its own
 vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
@@ -1227,21 +1244,26 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
   if (vWorld.y - uSeaLevel < 1.05) {
     float h = vWorld.y - uSeaLevel;
     // The water runs up the shore and slips back: the waterline breathes about a quarter of a metre.
-    float surge = 0.22 + 0.2 * sin(uTime * 0.55 + vWorld.x * 0.07 + vWorld.z * 0.05) + 0.07 * sin(uTime * 1.3 + vWorld.z * 0.2);
+    float phase = uTime * 0.55 + vWorld.x * 0.07 + vWorld.z * 0.05;
+    float surge = 0.22 + 0.2 * sin(phase) + 0.07 * sin(uTime * 1.3 + vWorld.z * 0.2);
     float wet = 1.0 - smoothstep(surge, surge + 0.55, h); // the ground the water has just left, darker
     col *= mix(1.0, 0.6, wet * step(-0.8, h));
-    // Its foam (2027-01-01: two noises filled in at a height made white blots metres wide, blown out under the lantern): a thin broken line where the water's edge is now, and
-    // behind it the web the last ones left, its threads coming apart as it sinks into the sand. As bright as the sea's own (shaders/sea.ts), and never brighter than its light lets white be.
+    // Its foam (2027-01-01: two noises filled in at a height made white blots metres wide, blown out under the lantern): a brim of froth where the water's edge is now, the web of the bubbles behind it,
+    // and above it, as it slips back, the web it leaves on the sand, whose walls wear thin and part until the next one comes. All of it by metres along the ground, so that a flat shore has no more than a steep.
+    float steep = clamp(length(n.xz) / max(n.y, 0.2), 0.06, 0.8);
     float breath = vnoise(vWorld.xz * 0.37 + vec2(uTime * 0.11, 3.0));
-    vec2 drift = vWorld.xz + 0.35 * vec2(breath, -breath);
-    float web = abs(vnoise(drift * 1.7 + vec2(uTime * 0.05, 0.0)) - 0.5), fine = abs(vnoise(drift * 4.3 - uTime * 0.04) - 0.5);
-    float thread = max(1.0 - smoothstep(0.02, 0.085, web), 0.75 * (1.0 - smoothstep(0.03, 0.12, fine)));
-    thread = mix(thread, 0.3, smoothstep(0.12, 0.5, length(dpx.xz) + length(dpy.xz))); // (finer than a pixel: its mean)
-    float from = h - surge - 0.05 * (breath - 0.5) - 0.03 * (vnoise(vWorld.xz * 3.1 + 9.0) - 0.5); // metres of height past the water's edge
-    float brim = (1.0 - smoothstep(0.012, 0.05, abs(from))) * smoothstep(0.25, 0.6, breath + 0.35 * thread);
-    float left = smoothstep(-0.34, -0.03, from) * (1.0 - smoothstep(0.0, 0.03, from)) * smoothstep(0.3, 0.62, breath);
-    float foam = max(0.85 * brim, 0.8 * thread * left);
-    col = mix(col, min(lit, vec3(0.85)) * vec3(0.72, 0.78, 0.76), clamp(foam, 0.0, 0.78));
+    float past = (h - surge) / steep - 0.5 * (breath - 0.5) - 0.16 * (vnoise(vWorld.xz * 2.9 + 9.0) - 0.5); // metres up the ground from the water's edge
+    if (past > -2.4 && h < 0.62) {
+      float since = mod(phase - 1.5708, 6.2832); // since it stood highest here, in turns of its breath
+      float width = length(dpx.xz) + length(dpy.xz);
+      float lace = mix(0.62 * foamCells(vWorld.xz * 3.1 + 0.25 * breath) + 0.38 * foamCells(vWorld.xz * 7.7 + 5.0), 0.3, smoothstep(0.05, 0.22, width)); // (finer than a pixel: its mean)
+      float age = past < 0.0 ? -past / (1.1 + 1.3 * breath) : 0.3 + 0.5 * since / 2.4 + 0.12 * past;
+      float web = smoothstep(0.1 + 0.62 * age, 0.34 + 0.72 * age, lace) * (1.0 - smoothstep(0.55, 1.1, age));
+      float stranded = past < 0.0 ? 1.0 : (1.0 - smoothstep(0.36, 0.46, h)) * smoothstep(0.0, 0.35, since) * 0.75;
+      float brim = (1.0 - smoothstep(0.02, 0.05 + 0.07 * breath + width, abs(past + 0.04))) * smoothstep(0.02, 0.3, lace + 0.3 * breath);
+      float foam = max(0.9 * brim, 0.85 * web * stranded) * smoothstep(0.22, 0.5, breath + 0.15 * brim);
+      col = mix(col, min(lit, vec3(0.85)) * vec3(0.72, 0.78, 0.76), clamp(foam, 0.0, 0.78));
+    }
   }
 #endif
   float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
