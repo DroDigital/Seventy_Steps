@@ -41,6 +41,14 @@ const grown = (plan: Plan, level: Level, x0: number, z0: number, side: number): 
 const told = (g: Growth): string => `${g.form} ${g.x.toFixed(3)},${g.z.toFixed(3)} ${g.tall.toFixed(3)}`;
 const all = (p: Planting): Grown[] => [...p.places.flatMap((q) => [...q.floor, ...(q.drifts ?? []), ...(q.runs ?? []).flat(), ...(q.tall?.of ?? [])]), ...(p.glades ? [...p.glades.floor, ...p.glades.rim, ...p.glades.hearts] : [])];
 
+/** The ground as its mesh lies, two triangles to a square metre (render/terrainMesh.ts): at the edge of a sunken bed a third of a metre off what the land's own function says between those points. */
+function drawnGround(x: number, z: number): number {
+  const [i, j] = [Math.floor(x), Math.floor(z)];
+  const [u, v] = [x - i, z - j];
+  const [a, b, c, d] = [surface(i, j), surface(i + 1, j), surface(i, j + 1), surface(i + 1, j + 1)];
+  return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
+}
+
 describe.each(realms)('how %s is planted', (id) => {
   const planting = PLANTINGS[id]!;
   const plans: { cx: number; cz: number; plan: Plan; plants: Growth[] }[] = [];
@@ -102,7 +110,15 @@ describe.each(realms)('how %s is planted', (id) => {
         const away = roads.reduce((least, s) => Math.min(least, segmentDistance(g.x, g.z, s.a, s.b) - s.width / 2), Infinity);
         if (away < -0.6 || (away < 0 && g.tall > 0.2)) expect.fail(`${told(g)} on a road`);
         if (away < 1 && g.tall > PLANTED.room.road[0] + 0.35) expect.fail(`${told(g)} at a road's edge`);
-        for (const p of worldLayout().padsNear(g.x, g.z, 0)) if (padDistance(p, g.x, g.z) < -0.5) expect.fail(`${told(g)} on a site`);
+        for (const p of worldLayout().padsNear(g.x, g.z, 0)) {
+          if (padDistance(p, g.x, g.z) >= -0.5) continue;
+          const house = worldLayout().arenas.find((a) => a.house && padDistance(p, a.x, a.z) < 0)?.house;
+          if (!house) expect.fail(`${told(g)} on a site`);
+          const [dx, dz] = [g.x - house.gate.x, g.z - house.gate.z]; // (about an open boss's court the land comes back to the wall's foot, but not into its gate's way)
+          const out = dx * house.front.x + dz * house.front.z;
+          if (house.gap(g) < 1) expect.fail(`${told(g)} in a court`);
+          if (out > 0 && out < PLANTED.room.court.way - 1 && Math.abs(dx * house.front.z - dz * house.front.x) < PLANTED.room.court.half - 1) expect.fail(`${told(g)} before a court's gate`);
+        }
       }
     }
   }, 60_000);
@@ -114,8 +130,8 @@ describe.each(realms)('how %s is planted', (id) => {
     }
   });
 
-  it('stands on the ground', () => {
-    for (const { plants } of plans) for (const g of plants) if (Math.abs(g.y - surface(g.x, g.z)) > 0.35) expect.fail(`${told(g)} at ${g.y.toFixed(2)}, the ground at ${surface(g.x, g.z).toFixed(2)}`);
+  it('stands on the ground as it is drawn', () => {
+    for (const { plants } of plans) for (const g of plants) if (Math.abs(g.y - drawnGround(g.x, g.z)) > 0.05) expect.fail(`${told(g)} at ${g.y.toFixed(2)}, the ground at ${drawnGround(g.x, g.z).toFixed(2)}`);
   }, 60_000);
 
   it('has its glades on open ground', () => {

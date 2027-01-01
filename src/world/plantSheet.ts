@@ -266,11 +266,23 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   // The sites: what has ground of its own.
   const [mx, mz] = [x0 + S / 2, z0 + S / 2];
   const near = raised ? [] : worldLayout().padsNear(mx, mz, S * 0.75 + 8).filter((p) => !p.grows);
+  const courts = raised ? [] : worldLayout().arenas.filter((a) => a.house && Math.hypot(a.x - mx, a.z - mz) < S + 150);
   for (const p of near) {
     const b = padBounds(p, 8);
+    const court = courts.find((a) => padDistance(p, a.x, a.z) < 0);
     about(b.x0, b.z0, b.x1, b.z1, 0, (k, x, z) => {
       const d = padDistance(p, x, z);
-      if (d < 8) cap(k, d < 0.8 ? 0 : R.pad[0] + R.pad[1] * (d - 0.8));
+      if (d >= 8) return;
+      if (court) cap(k, R.court.past * (court.house!.gap({ x, z }) - R.court.clear)); // (the level ground is thirty metres wider than its wall: the land comes back to the wall's foot)
+      else cap(k, d < 0.8 ? 0 : R.pad[0] + R.pad[1] * (d - 0.8));
+    });
+  }
+  for (const a of courts) { // the way up to its gate
+    const { gate, front } = a.house!;
+    about(gate.x, gate.z, gate.x, gate.z, R.court.way + 6, (k, x, z) => {
+      const [dx, dz] = [x - gate.x, z - gate.z];
+      const out = dx * front.x + dz * front.z;
+      if (out > 0) cap(k, Math.max(R.court.past * (Math.abs(dx * front.z - dz * front.x) - R.court.half), 0.3 * (out - R.court.way)));
     });
   }
   yield;
@@ -337,6 +349,10 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   for (const c of dungeonContactsNear(cx, cz)) {
     hold(c);
     byWall(c);
+  }
+  for (const a of courts) for (const c of contactsOf(a.decor)) if (Math.abs(c.x - mx) < S && Math.abs(c.z - mz) < S) { // a court's wall and towers, and what lies about them
+    hold(c);
+    if (a.house!.gap(c) > -2) byWall(c);
   }
   // Water that stands on the land, and its banks.
   const wet: number[] = [];

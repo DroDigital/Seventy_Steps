@@ -14,6 +14,7 @@ const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
 const [ROSE, DUSK, BLUSH] = [hex('#c98486'), hex('#8a575c'), hex('#dfb5ae')];
 const HOLLOW = hex('#5c3639'); // (a rose's throat)
+const [DULL, DIM, GREY] = [hex('#1f2c2c'), hex('#485957'), hex('#96a5a0')]; // (the hearts', greyer than all the rest: a broad leaf shows its colour as no blade does)
 const [BLUE, NIGHT] = [hex('#7c9fd0'), hex('#3f5a92')];
 const [WOOD, BARK] = [hex('#6a5f59'), hex('#3a3433')];
 
@@ -268,14 +269,14 @@ function paint(b: Brush): void {
   }
   { // a leaf like a heart: two round lobes, and a point that bows
     const p = b.pen('heart');
-    const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(mixed(DEEP, MID, 0.34), MID, 0.3 * out), k);
+    const lobe = (k: number): ((out: number, turn: number) => RGB) => (out) => lit(mixed(DULL, DIM, 0.34 + 0.2 * out), k);
     p.disc([64 - 27, 29], 24, lobe(0.84));
     p.disc([64 + 27, 29], 24, lobe(1.02));
     const half = (t: number): number => 50 * (t < 0.1 ? 0.96 + 0.4 * t : Math.cos((Math.PI / 2) * ((t - 0.1) / 0.9) ** 1.12) ** 0.94) * (1 - 0.16 * Math.sin(Math.PI * t));
     p.stroke(bow([64, 37], [67, 126], 0.03), half, (t, s) => {
       const a = Math.abs(s);
       const vein = a < 0.045 ? 1.16 : Math.abs(((a * 0.5 + t * 1.2) * 4.5) % 1 - 0.5) < 0.07 ? 1.07 : 1; // (faint: it is the leaf one is to see)
-      const own = mixed(mixed(DEEP, MID, 0.3 + 0.5 * t), TIP, 0.34 * Math.max(0, t - 0.55) / 0.45);
+      const own = mixed(mixed(DULL, DIM, 0.3 + 0.5 * t), GREY, 0.34 * Math.max(0, t - 0.55) / 0.45);
       return lit(mixed(own, WOOD, t > 0.94 ? 0.5 : 0), vein * (s > 0 ? 1.04 : 0.8));
     }, 1, { bites: [[108, 62, 7]] });
   }
@@ -428,7 +429,7 @@ const moonmoss: Form = {
 const hearts: Form = {
   variants: [5, 3, 2], uneven: 0.34,
   make(b, level, r) {
-    const rounds = ([[[5, 1, 0.3, -0.06], [4, 0.68, 0.16, 0.34], [3, 0.42, 0.06, 0.95]], [[4, 1.35, 0.4, 0], [3, 0.9, 0.16, 0.5]], [[4, 3.6, 1.5, 0]]] as const)[level]!;
+    const rounds = ([[[5, 0.82, 0.5, -0.02], [4, 0.6, 0.28, 0.36], [3, 0.4, 0.1, 0.95]], [[4, 1.12, 0.58, 0], [3, 0.78, 0.26, 0.5]], [[4, 3.6, 1.5, 0]]] as const)[level]!;
     let k = Math.floor(r() * 3);
     for (const [n, long0, ring, tilt] of rounds) for (let q = 0; q < n; q++, k++) {
       const yaw = k * 2.4 + (r() - 0.5) * 0.7;
@@ -441,8 +442,8 @@ const hearts: Form = {
       const side = bearing(yaw + Math.PI / 2);
       const roll = k % 3 === 0 ? (r() < 0.5 ? -1 : 1) * between(r, 0.75, 1.25) : 0;
       if (roll && level < 2) b.strip(line, () => long * 0.46, plus({ x: side.x * Math.cos(roll), y: 0, z: side.z * Math.cos(roll) }, UP, Math.sin(roll)), 'heart', { ...o, normal: unit(plus(side, UP, 0.5)) });
-      else if (level === 0) b.vee(line, () => long * 0.48, side, 'heart', 0.5, { ...o, normal: unit(plus(UP, out, 0.35)) });
-      else b.strip(line, () => long * 0.47, side, 'heart', { ...o, normal: unit(plus(UP, out, 0.35)) });
+      else if (level === 0) b.vee(line, () => long * 0.56, side, 'heart', 0.32, { ...o, normal: unit(plus(UP, out, 0.35)) });
+      else b.strip(line, () => long * 0.53, side, 'heart', { ...o, normal: unit(plus(UP, out, 0.35)) });
       if (level === 0) b.strip([v(0, 0, 0), plus(foot, out, long * 0.14)], () => 0.028, side, 'stem', { light: [0.3, 0.62] });
     }
   },

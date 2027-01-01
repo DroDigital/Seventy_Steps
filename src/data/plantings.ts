@@ -166,6 +166,7 @@ export const PLANTED = {
   room: {
     road: [0.05, 0.3], // beside a way
     pad: [0.1, 0.45], // beside a site's own ground
+    court: { clear: 1.8, past: 0.42, half: 5, way: 24 }, // about an open boss's court: bare so far from its wall's middle line, higher by so much a metre; and the way up to its gate, half as wide and as long as this
     post: { radius: 5, tall: 0.5, past: 0.5 }, // about a foe's post
     camp: { tall: 0.35, past: 0.5 }, // about a camp
     thing: { radius: 1.4, tall: 0.1, past: 0.5 }, // about what is to be found or read
