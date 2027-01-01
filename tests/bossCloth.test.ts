@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { motionOf } from '../src/data/motion/bossMotion';
 import { createLife } from '../src/render/models/life/modelLife';
+import { staffsOf } from '../src/render/models/life/rig';
 import { livingChains } from '../src/render/models/modelLiving';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
@@ -159,12 +160,18 @@ describe('what comes off a great adversary', () => {
     expect(fell).toBeGreaterThan(20);
   });
 
-  it.each(ADVERSARIES.filter((id) => motionOf(id)!.wields))('of %s and is stiff in its hand goes into no floor, wherever it is struck and as it dies', (id) => {
+  /** The bones of what `id` holds stiffly in its hand, or leans on. */
+  const heldBy = (id: string): number[] => {
+    const { model, rig, motion } = living(id);
+    return [...new Set([...model.bones.flatMap((b, i) => (motion.wields?.test(b.name) ? [i] : [])), ...staffsOf(rig).map(({ bones }) => bones[bones.length - 1]!)])];
+  };
+
+  it.each(ADVERSARIES.filter((id) => heldBy(id).length))('of %s and is stiff in its hand goes into no floor, wherever it is struck and as it dies', (id) => {
     const body = drawnOf(id);
     const l = living(id);
     const still = l.play(30).at(-1)!;
     const { model } = l;
-    const held = model.bones.flatMap((b, i) => (motionOf(id)!.wields!.test(b.name) ? [{ bone: i, skin: skinOf(id, i) }] : []));
+    const held = heldBy(id).map((bone) => ({ bone, skin: skinOf(id, bone) }));
     let worst = { low: 0, where: '' };
     const look = (where: string): void => held.forEach(({ bone, skin }) => skin.forEach((v) => {
       const low = body.at(bone, v)[1] / model.height;

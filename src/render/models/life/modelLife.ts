@@ -56,7 +56,7 @@ import { createPlace, type InPlace } from './place';
 import { createPlunge } from './plunge';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { keepShape, layRiders, ridersOf } from './ride';
-import { rigOf, underneath } from './rig';
+import { rigOf, staffsOf, underneath } from './rig';
 import { createScuttle } from './scuttle';
 import { createSerpent } from './serpent';
 import { createStrewn } from './strewn';
@@ -137,6 +137,7 @@ export interface Life {
   landed(tell: (foot: string) => void): void;
 }
 
+const STAYS = [0, 0] as const;
 const IDLE: Went = { left: 0, ahead: 0, yaw: 0 };
 const WALKS = new Set(['walk', 'run']); // the loops that carry it over the ground
 
@@ -171,6 +172,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const tall = rig.legs.length ? Math.max(...rig.legs.map((l) => l.length)) : 0; // how long its legs are
   const sheets = new Set(model.drapes.flatMap((d) => d.columns.flat()));
   const hangs = new Set([...model.chains.flatMap((c) => [...c.bones]), ...sheets]); // (what hangs loose has its own way of following: modelPose.ts, modelDrape.ts)
+  const named = (...which: readonly (RegExp | undefined)[]): number[] => model.bones.flatMap(({ name }, i) => (which.some((w) => w?.test(name)) ? [i] : []));
+  const drags = named(motion.lies, motion.trails?.bones, motion.limp?.of); // (and what the ground has the end of is laid on it last: lying.ts, dragged.ts)
   const softs = softsOf(model, motion.soft ?? [], root, hangs);
   const springs = new Set([softs, ...(motion.later ?? []).flatMap(({ soft }) => (soft ? [softsOf(model, soft, root, hangs)] : []))].flatMap(({ list }) => list.map(({ bone }) => bone))); // (all that ever swings on a spring)
   const surge = motion.surges ? surgeOf(model, idle, motion.surges) : null;
@@ -212,16 +215,19 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
   const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
   const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
-  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
-  const wielded = motion.wields ? createWielded(model, motion.wields, rig.hips) : null; // what is stiff in its hand
+  const staffs = staffsOf(rig).map(({ bones }) => bones[bones.length - 1]); // what it leans on is kept where it stands as a leg is, till it dies...
+  const wields = named(motion.wields).filter((b) => !staffs.includes(b)); // ...and what is stiff in its hand
+  const wielded = wields.length ? createWielded(model, wields, rig.hips) : null;
+  const leant = staffs.length ? createWielded(model, staffs, rig.hips) : null;
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
+  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
   const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
   const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
-  const deathFall = place ? null : createDeathFall(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
+  const deathFall = place ? null : createDeathFall(model, rig, new Set([...hangs, ...drags, ...wields, ...named(motion.falls)]), !serpent, fallen?.off ?? null, root); // it dies, and lies where it comes down
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
   const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
   const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
@@ -395,6 +401,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
       solveStand(model, pose, clipStand);
       buried.see(clipStand);
+      fallen?.see(pose, dt);
       if (fresh) {
         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
         manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
@@ -575,8 +582,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
       plunge?.lay(pose, stand, gone, dt, alive * (1 - strike), fresh);
       if (bound) sitsUp(bound, model, rig, stand);
-      onLegs?.(pose, clipStand, stand, alive);
-      legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
+      const room = onLegs?.(pose, clipStand, stand, alive) ?? Infinity;
+      legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
       hands?.lay(pose, stand, dt);
       place?.hold(pose, stand, hurt.live ? clipStand : null);
       if (creep) {
@@ -599,8 +606,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
       else deathFall?.forget();
       if (things) layHeld(things, model, pose, clipStand, stand);
-      fallen?.(pose, clipStand, stand);
+      fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
       wielded?.(pose, stand);
+      if (now.dying) leant?.(pose, stand);
       limp?.lay(pose, stand, now.clip, strike, dt, fresh);
     },
   };

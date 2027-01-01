@@ -14,7 +14,7 @@ import { fade, near, smooth } from './drift';
 import { carries, landsIn, rakes, swept, type Footwork } from './footwork';
 import { BEATS, type Gait } from './gait';
 import { wrap, type Pace, type Went } from './pace';
-import type { Rig } from './rig';
+import { staffsOf, type Rig } from './rig';
 import type { Skim } from './slip';
 import { placeOn, type Stand } from './stand';
 import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './tread';
@@ -122,6 +122,7 @@ const rise = (u: number): number => 1 - Math.abs(2 * Math.min(1, Math.max(0, u))
 
 export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | null, stood: Gait, root: number): Feet {
   const n = rig.legs.length;
+  const staffs = staffsOf(rig);
   const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, over: 0, sx: 0, sz: 0, led: false }));
   const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
@@ -446,7 +447,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const sinks = leg.hand ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : smooth((floor - sy - from) / (whole - from));
         const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
         const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
-        deep[i] = footing.falls ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself)
+        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff is turned up in its hand: wielded.ts)
         held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
         comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
       }

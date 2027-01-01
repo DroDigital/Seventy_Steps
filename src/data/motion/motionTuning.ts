@@ -179,7 +179,8 @@ export const ON_LEGS = {
   eases: 0.012, // of its height: from so near the ground on it is borne up, little by little
   stands: 0.03, // what is deeper in the ground than this as it stands belongs there
   about: 0.3, // of the bones to both sides of a knee: how far its skin is felt for how thick it is there
-  most: 100 * DEG, // the furthest an elbow is turned up for it
+  most: 100 * DEG, // the furthest an elbow is turned up for it...
+  turns: 34, // ...and how soon, radians a second of a man's: not in one picture (a dying man's knee went over from side to side as he rolled on it)
 } as const;
 
 /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
@@ -347,20 +348,25 @@ export const LIES = {
   rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
   bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
   bends: 48, // and the most it is bent at any one joint, if it does not curl further of itself...
-  folds: 58, // ...and the most one that is swept round is left behind the one that draws it
+  folds: 56, // ...and the most one that is swept round is left behind the one that draws it
   follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
   swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second...
+  gives: 0.01, // of the height: how far under the ground the end of one may come for that, in the moment it is thrown down
   sweeps: 7, // ...but none is swept round over it faster than this, radians a second, more than it moves of itself
+  hauls: 8, // how quickly one that comes up out of the ground is drawn out of it, a second, of a limb a metre long (a longer one takes its time)
 } as const;
 
 /** One that dies and goes down on the ground (render/models/life/deathFall.ts). Shares are of its height. */
 export const DEATH_FALL = {
   near: 0.012, // what of its skin is nearer the ground than this touches it...
-  under: 0.12, // ...and what is deeper in it than this has gone down into it
+  under: 0.12, // ...and what is deeper in it than this has gone down into it...
+  sinks: 0.2, // ...and with so much of its skin all of it has: nothing holds it there
   feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
   still: 0.002, // a second: what slides no faster than this does not slide
   passes: 6, // how often the middle of all that slides is looked for again
+  alike: 0.06, // a second: what slides so much otherwise than the rest counts half as much as what slides with it...
+  more: 0.3, // ...and by how much more of its skin is to slide one way than stays, for all of it to slide
   takes: 0.026, // seconds, a man's, in which the whole of it is got going by that
   eases: 0.015, // how near the floor a hand is before it is borne up
   goes: 0.03, // and how high a shoulder is that is out of the ground
@@ -405,7 +411,8 @@ export const SCUTTLE = {
 
 /** What has come off it lies where it fell (`Motion.falls`: render/models/life/fallen.ts), shares of the height. */
 export const FALLEN = {
-  off: [0.03, 0.08] as const, // how far its clip has it off the joint it was made on: from here on it is less its bearer's, and from here none of it
+  off: [0.03, 0.08] as const, // how far its clip has it off the joint it was made on: from here on it is less its bearer's, and from here none of it...
+  goes: 0.12, // ...as it is, these seconds later, of one that has come half as far and lies there
   eases: 0.008, // and how softly it comes to lie on the ground
 } as const;
 
@@ -508,7 +515,7 @@ export const SERPENT = {
     speed: 3.5, // how fast the bend goes round him, radians a second
     hurries: 1.6, // and how much faster as a blow comes
     turns: 0.3, // seconds the coil takes to come round after him
-    opens: 0.8, // seconds a loop takes to open about the trunk
+    opens: 0.05, // seconds a loop takes to open about the trunk
     round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
     bend: 1.25, // how wide the bend is, metres
     grows: 1.2, // radians it goes in which it grows to that

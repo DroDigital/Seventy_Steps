@@ -12,6 +12,7 @@ import { lowestOf, type Point } from '../src/render/models/life/clear';
 import { createLife } from '../src/render/models/life/modelLife';
 import { createOnLegs } from '../src/render/models/life/onLegs';
 import { rigOf } from '../src/render/models/life/rig';
+import { createStand, solveStand } from '../src/render/models/life/stand';
 import { parseModel, type CreatureModel, type ModelLod } from '../src/render/models/modelFormat';
 import { livingChains } from '../src/render/models/modelLiving';
 import { createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
@@ -189,6 +190,38 @@ describe('a limb that lies on the ground', () => {
   });
 });
 
+describe('what has gone under with its body', () => {
+  it('hangs there as its clip has it, and does not stand up through the ground', () => {
+    const id = 'cthulhu'; // (his feelers stood on his face like weeds while he was yet under the sea)
+    const model = modelOf(id);
+    const { lies } = motionOf(id)!;
+    const player = createModelPlayer(model, createLife(model, motionOf(id)!, model.height, 0.3));
+    const chains = livingChains(model, 0.3);
+    const scratch = createScratch(model.bones.length);
+    const mats = new Float32Array(model.bones.length * 12);
+    const stand = createStand(model.bones.length);
+    const { first, reach, root } = chains.lying!;
+    const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
+    const worst = new Worst();
+    let seen = 0;
+    player.act('arrive', 1);
+    for (let k = 0; k < model.clips.get('arrive')!.frames; k++) {
+      const time = 1 + k * TICK;
+      const pose = player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, moved: { left: 0, ahead: 0 }, turned: 0, seed: 0.3, stage: 0, quarry: null });
+      boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0, chains, TICK, time);
+      solveStand(model, pose, stand);
+      for (const i of limb) {
+        if (first[i] || scratch.wp[root[i]! * 3 + 1]! > -reach[root[i]!]!) continue;
+        seen++;
+        const o = i * 3;
+        worst.of(Math.hypot(...[0, 1, 2].map((c) => scratch.wp[o + c]! - stand.p[o + c]!)) / model.height, `${model.bones[i]!.name}@${k}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
+    expect(worst.much, worst.where).toBeLessThan(0.005);
+  });
+});
+
 /** The skin of `model` that hangs on its trunk, its neck and its head more than on anything else, of its coarsest body: what is not to go into the ground. */
 function trunkOf({ model, rig }: Living): readonly Point[] {
   const line = new Set([rig.hips, ...rig.trunk]);
@@ -210,12 +243,14 @@ describe('what goes on legs', () => {
     const low = ({ p, q }: Tick): number => Math.min(0, lowestOf(l.model, skin, { p, q }, even)) / l.model.height;
     const { moves } = toCombatant(resolveCreature(/^(.+?)(?:_(eldritch|boss))?$/.exec(id)![1]!, /_(eldritch|boss)$/.exec(id)?.[1] as Variant | undefined)!);
     const worst = new Worst();
-    const see = (name: string, [now, clip]: readonly (readonly Tick[])[]): void => now!.forEach((t, k) => worst.of(low(clip![k]!) - low(t), `${name}@${k}`));
+    const see = (name: string, [now, clip]: readonly (readonly Tick[])[], sunk = 0): void => now!.forEach((t, k) => worst.of(Math.min(sunk, low(clip![k]!)) - low(t), `${name}@${k}`));
     for (const [name, { frames, hit }] of Object.entries(moves)) {
       if (!hit || !l.model.clips.has(name)) continue;
       const blow = (f: number): Partial<PlayInput> => ({ kind: 'attack', move: name, frame: f, frames, window: hit.window });
       see(name, [l, bare].map((b) => b.play(frames, blow)));
-      see(`after ${name}`, [l, bare].map((b) => b.play(12)));
+      const sunk = low(l.play(1)[0]!); // (what its blow took into the ground comes up again with the weight it has)
+      bare.play(1);
+      see(`after ${name}`, [l, bare].map((b) => b.play(12)), sunk);
     }
     for (const from of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       l.player.wound!(blowOn(l, l.play(1)[0]!, l.rig.hips, from, true));

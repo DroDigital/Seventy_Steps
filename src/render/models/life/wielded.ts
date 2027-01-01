@@ -19,11 +19,11 @@ interface Thing {
   ends: ReturnType<typeof endsOf>; // the furthest points of its skin
 }
 
-/** Keeps the things `which` names in `model` out of the floor, in the pose about to be drawn, whose joints are in `stand`; `hips`: the bone they are out from. */
-export function createWielded(model: CreatureModel, which: RegExp, hips: number): (pose: Pose, stand: Stand) => void {
+/** Keeps the things `held`, bones of `model`, out of the floor, in the pose about to be drawn, whose joints are in `stand`; `hips`: the bone they are out from. */
+export function createWielded(model: CreatureModel, held: readonly number[], hips: number): (pose: Pose, stand: Stand) => void {
   const { bones, height } = model;
-  const things = bones.flatMap((b, bone): Thing[] => {
-    if (!which.test(b.name) || (b.parent >= 0 && which.test(bones[b.parent].name))) return [];
+  const things = held.flatMap((bone): Thing[] => {
+    if (held.includes(bones[bone].parent)) return [];
     const below = underneath(model, bone);
     return [{ bone, below, ends: [bone, ...below].flatMap((i) => endsOf(model, i)) }];
   });

@@ -8,7 +8,7 @@
  * crouches is. Pure numbers, no Three.js; nothing is allocated a frame.
  */
 
-import { ON_LEGS } from '../../../data/motion/motionTuning';
+import { DROP, ON_LEGS } from '../../../data/motion/motionTuning';
 import type { Motion } from '../../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip, type Pose } from '../modelPose';
@@ -50,8 +50,8 @@ function fleshOf(model: CreatureModel, most: Uint16Array, bone: number): Flesh |
   return ends.length ? { bone, ends, reach: Math.max(...ends.map(({ at }) => Math.hypot(...at.map((v, c) => v - joint[c])))) } : null;
 }
 
-/** Bears the body up by what of its trunk would be under the ground: `pose`, laid but for its legs (`stand`), where its clips have it as `clip` says; `amount` of it. */
-export type OnLegs = (pose: Pose, clip: Stand, stand: Stand, amount: number) => void;
+/** Bears the body up by what of its trunk would be under the ground: `pose`, laid but for its legs (`stand`), where its clips have it as `clip` says; `amount` of it. How much lower its legs may still bring it. */
+export type OnLegs = (pose: Pose, clip: Stand, stand: Stand, amount: number) => number;
 
 /** What of `model` is held up over the ground: of one that goes on legs its trunk and its head, and no limb, no tail, nothing that hangs loose and nothing that is in the ground as it stands (`idle`). Null: it has none. */
 export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idle: ModelClip | undefined): OnLegs | null {
@@ -74,18 +74,20 @@ export function createOnLegs(model: CreatureModel, rig: Rig, motion: Motion, idl
   const flesh = [rig.hips, ...rig.trunk, ...borne].filter((b, i, all) => all.indexOf(b) === i && held(b)).flatMap((b) => fleshOf(model, most, b) ?? []).filter((f) => lowestOf(model, f.ends, stood, rest.scl) > -ON_LEGS.stands * height);
   if (!flesh.length) return null;
   const eases = ON_LEGS.eases * height;
+  const drops = Math.max(eases, DROP.most * Math.max(...rig.legs.map((l) => l.length))); // (from higher than this its legs bring it down to nothing)
   return (pose, clip, stand, amount) => {
     let [low, own] = [Infinity, 0];
     for (const f of flesh) {
-      if (stand.p[f.bone * 3 + 1] <= f.reach + eases) low = Math.min(low, lowestOf(model, f.ends, stand, pose.scl));
+      if (stand.p[f.bone * 3 + 1] <= f.reach + drops) low = Math.min(low, lowestOf(model, f.ends, stand, pose.scl));
       if (clip.p[f.bone * 3 + 1] <= f.reach) own = Math.min(own, lowestOf(model, f.ends, clip, pose.scl)); // (where the ground gives way to one part of it, it does to the rest)
     }
     const short = own - low;
     const up = lifted(short, eases) * amount;
-    if (!(up > 1e-5)) return;
+    if (!(up > 1e-5)) return -short;
     carryBone(model, pose, stand, rig.hips, 0, up, 0);
     stand.p[rig.hips * 3 + 1] += up;
     for (const b of borne) stand.p[b * 3 + 1] += up;
+    return Math.max(0, up - short);
   };
 }
 

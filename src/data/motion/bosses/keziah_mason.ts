@@ -218,6 +218,7 @@ export const MOTION: Motion = {
       ] },
     ],
   },
+  wields: /^(knife|bowl)$/, // (neither goes through the floor, however low she is bowed over it)
   hurt: { // old and light: a blow goes far with her. She screeches, and wards with both arms: what she carries she never lets go of
     give: 1.15, back: 1.1, looks: 0.5, knock: { far: 0.045, hz: 2, damp: 0.9 },
     own: [
