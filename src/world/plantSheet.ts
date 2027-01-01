@@ -197,6 +197,13 @@ export interface Raised {
   room(x: number, z: number): number;
 }
 
+/** How high a marsh of the shore lets it grow at (x, z): nothing where the shore is sand there. */
+function marshAt(planting: Planting, x: number, z: number): number {
+  if (!planting.marsh) return 0;
+  const edge = 1 - planting.marsh;
+  return 2 * Math.min(1, Math.max(0, (valueNoise(x / 46, z / 46, 131) - edge) * 6 + 0.5));
+}
+
 /**
  * Works out a chunk's sheet; null where its realm is not planted. `open`: what else must not be grown over (the living wonders' own beds: render/wonders/). `raised`: the sheet is that of a dungeon's hill, and
  * nothing grows past its bounds.
@@ -223,7 +230,7 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
       if (st) {
         y[k] = st.y;
         if (st.face || st.foot) room[k] = 0;
-        else if (st.beach > 0.1) room[k] = Math.max(0, 1.4 * (1 - st.beach * 1.5)); // (what grows thins out into the sand)
+        else if (st.beach > 0.1) room[k] = Math.max(0, 1.4 * (1 - st.beach * 1.5), marshAt(planting, x, z)); // (what grows thins out into the sand, or goes down into the shallows)
       } else y[k] = heights && a >= 0 && b >= 0 && a < inner && b < inner ? heights[b * inner + a]! : surface(x, z);
       over[k] = y[k]! - WORLD.seaLevel;
     }

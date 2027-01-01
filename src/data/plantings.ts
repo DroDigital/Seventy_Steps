@@ -141,6 +141,8 @@ export interface Planting {
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
   readonly climbs?: Climbs;
+  /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
+  readonly marsh?: number;
   /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. */
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
 }
@@ -179,7 +181,7 @@ export const PLANTED = {
   /** Between the lens and the investigator: this far to either side nothing stands higher. */
   lens: { half: 0.9, soft: 1.1, tall: 0.45 },
   /** How much of a lamp's hue a plant takes, where it has a colour of its own and where it is pale; and how much of its brightness. */
-  lamp: { hue: [0.06, 0.34], share: 0.6 },
+  lamp: { hue: [0.06, 0.34], share: 0.52 },
 } as const;
 
 /** The realms that are planted. */
