@@ -134,3 +134,6 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
 };
+
+/** Whether a realm is planted: it then needs none of the strewn cover (render/groundCover.ts, baseCover.ts, nearGrass.ts). */
+export const isPlanted = (region: string | undefined): boolean => region !== undefined && region in PLANTINGS;

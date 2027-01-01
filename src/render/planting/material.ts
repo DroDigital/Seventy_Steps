@@ -10,44 +10,13 @@ import type { Level } from '../../world/planting';
 import { CLEARINGS, PLANTED_PLACE } from '../shaders/planted';
 import { WIND_GLSL } from '../shaders/wind';
 import { createWorldMaterial, worldUniforms } from '../worldMaterial';
-import { Brush, type Copy } from './brush';
-import { FAMILIES } from './family';
+import { sheetOf } from './sheets';
 
 export const plantUniforms = {
   uPlantClear: { value: Array.from({ length: CLEARINGS }, () => new THREE.Vector4(0, 0, 0, 20)) },
   uPlantLens: { value: new THREE.Vector4() },
   uPlantFocus: { value: new THREE.Vector3(0, 0, 1) },
 };
-
-/** What was painted on the other thread, until it is worn (render/madeAhead.ts). */
-const painted = new Map<string, Copy[]>();
-export const keepPlants = (region: string, copies: Copy[]): void => void painted.set(region, copies);
-export function paintPlants(region: string): Copy[] {
-  const f = FAMILIES[region]!;
-  const b = new Brush(f.sheet);
-  f.paint(b);
-  return b.copies();
-}
-
-const sheets = new Map<string, THREE.DataTexture>();
-/** A realm's painted sheet. Smooth between its points, since it is a picture and not a pattern: what makes the game's own points of it is the last pass. */
-export function plantSheetTexture(region: string): THREE.DataTexture {
-  let tex = sheets.get(region);
-  if (tex) return tex;
-  const copies = painted.get(region) ?? paintPlants(region);
-  painted.delete(region);
-  const [whole] = copies;
-  tex = new THREE.DataTexture(whole!.data as Uint8Array<ArrayBuffer>, whole!.w, whole!.h, THREE.RGBAFormat);
-  tex.name = `plants:${region}`;
-  tex.mipmaps = copies.map((c) => ({ data: c.data, width: c.w, height: c.h })) as never;
-  tex.generateMipmaps = false;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  sheets.set(region, tex);
-  return tex;
-}
 
 /** The edges of the drawings (metres from where it is seen): 3 is what climbs and hangs, which has one drawing. */
 export const BANDS: readonly THREE.Vector4[] = [
@@ -64,7 +33,7 @@ export function plantMaterial(region: string, level: Level | 3): THREE.ShaderMat
   if (m) return m;
   m = createWorldMaterial({ texture: 'grass', foliage: true, sway: true, vertexColors: true, vertexSnap: false });
   m.defines = { ...m.defines, PLANTED: '' };
-  Object.assign(m.uniforms, plantUniforms, { uMap: { value: plantSheetTexture(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
+  Object.assign(m.uniforms, plantUniforms, { uMap: { value: sheetOf(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
   m.name = `plants:${key}`;
   materials.set(key, m);
   return m;
@@ -81,7 +50,7 @@ export function plantDepth(region: string, level: Level | 3): THREE.ShaderMateri
   const u = worldUniforms;
   m = new THREE.ShaderMaterial({
     name: `plants:depth:${key}`,
-    uniforms: { ...plantUniforms, uPlantBand: { value: BANDS[level] }, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: plantSheetTexture(region) } },
+    uniforms: { ...plantUniforms, uPlantBand: { value: BANDS[level] }, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: sheetOf(region) } },
     vertexShader: /* glsl */ `
 uniform float uTime;
 uniform float uWind;

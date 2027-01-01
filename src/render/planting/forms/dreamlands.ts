@@ -223,7 +223,7 @@ function paint(b: Brush): void {
   { // a leaf like a heart, long-pointed
     const p = b.pen('heart');
     const half = (t: number): number => 46 * Math.min(1, (t * 5.5) ** 0.55) * (1 - t) ** 0.72 * 1.28;
-    for (const s of [-1, 1]) p.petal([64 + s * 20, 30], Math.PI + s * 0.3, 26, 19, (t) => lit(mixed(DEEP, MID, 0.45), s > 0 ? 1.05 : 0.88), 0, 0.4, 0.9);
+    for (const s of [-1, 1]) p.petal([64 + s * 20, 30], Math.PI + s * 0.3, 26, 19, () => lit(mixed(DEEP, MID, 0.45), s > 0 ? 1.05 : 0.88), 0, 0.4, 0.9);
     p.stroke(bow([64, 4], [64, 125], 0), half, (t, s) => {
       const vein = Math.abs(((Math.abs(s) * 0.55 + t * 1.25) * 6) % 1 - 0.5) < 0.09 || Math.abs(s) < 0.05;
       return lit(mixed(mixed(DEEP, MID, 0.35 + 0.5 * t), TIP, 0.25 * t + 0.35 * Math.abs(s) ** 3), (vein ? 1.35 : 1) * (s > 0 ? 1.05 : 0.88));

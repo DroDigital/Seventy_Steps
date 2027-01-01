@@ -7,7 +7,6 @@
 import { hash2 } from '../core/rng';
 import { WORLD } from '../data/tuning';
 import { PLANTED, PLANTINGS, type Glades, type Planting } from '../data/plantings';
-import { getRegion } from '../data/regions';
 import { chunkContent } from './chunks';
 import { dungeonContactsNear } from './dungeonContacts';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
@@ -331,6 +330,3 @@ export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): S
   out.over = s.over[a]! * wa + s.over[b]! * wb + s.over[c]! * wc + s.over[d]! * wd;
   return out;
 }
-
-/** Whether a realm is planted, and so needs none of the strewn cover (render/groundCover.ts, nearGrass.ts). */
-export const isPlanted = (region: string | undefined): boolean => region !== undefined && region in PLANTINGS && !!getRegion(region);
