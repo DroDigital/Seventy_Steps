@@ -185,7 +185,8 @@ export function createThrong(scene: THREE.Object3D, flecks: Flecks, lights: Glow
         if (w.flame < 0.03) continue;
         const shown = w.flame * (1 - smooth(T.near - T.rise - 6, T.near - 4, d));
         bodies.flameOf(w, w, at);
-        flecks.put(FLECK.pip, at.x, at.y, at.z, T.lamp.pip * (0.95 + 0.1 * w.flame), T.lamp.tint, T.lamp.strong * shown, w.seed);
+        const near = Math.min(0.5, T.lamp.before / Math.max(0.5, d)); // (its glow lies before the tin and the hand, not within)
+        flecks.put(FLECK.pip, at.x + (f.eye.x - at.x) * near, at.y + (f.eye.y - at.y) * near, at.z + (f.eye.z - at.z) * near, T.lamp.pip * (0.95 + 0.1 * w.flame), T.lamp.tint, T.lamp.strong * shown, w.seed);
         if (lamps < T.lamp.most && lights.put(at.x, at.y - 0.1, at.z, T.lamp.reach, T.lamp.tint, T.lamp.gain * shown)) lamps++;
       }
       bodies.end();

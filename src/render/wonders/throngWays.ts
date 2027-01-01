@@ -80,11 +80,12 @@ function spaced(line: readonly XZ[]): XZ[] {
 }
 
 /** The line made easy: its corners rounded, and held off what stands beside it. Its first `keep` points and its last stay where they are. */
-function eased(line: XZ[], solid: readonly Contact[], keep: number): XZ[] {
+function* eased(line: XZ[], solid: readonly Contact[], keep: number): Generator<void, XZ[]> {
   const x = line.map((p) => p.x);
   const z = line.map((p) => p.z);
   let by: Contact[][] = [];
   for (let round = 0; round < 72; round++) {
+    if (round % 6 === 0) yield;
     if (round % 12 === 0) by = x.map((_, i) => solid.filter((c) => near(c, x[i]!, z[i]!))); // (what is near enough to each point to be asked)
     for (let i = keep; i < x.length - 3; i++) {
       let px = x[i]! + (x[i - 1]! + x[i + 1]! - 2 * x[i]!) * 0.3;
@@ -126,29 +127,32 @@ function laid(line: XZ[], solid: readonly Contact[], door: boolean, sill: number
 }
 
 /** What stands about the church that they would have to go round. */
-function standing(c: CivicSite, reach: number): { solid: Contact[]; props: Prop[] } {
+function* standing(c: CivicSite, reach: number): Generator<void, { solid: Contact[]; props: Prop[] }> {
   const solid: Contact[] = [];
   const props: Prop[] = [];
-  for (const [cx, cz] of chunksWithin(c.x, c.z, reach)) for (const p of chunkContent(cx, cz).props) {
-    props.push(p);
-    for (const s of worldColliders(p)) {
-      const least = s.kind === 'cylinder' ? s.radius : s.kind === 'obox' ? Math.max(s.hx, s.hz) : 0;
-      if (s.kind === 'cylinder' || (s.kind === 'obox' && least < 1)) solid.push({ x: s.x, z: s.z, hx: least, hz: least, yaw: 0, round: true, reach: T.clear }); // (a gravestone stood across the way is gone round, as a post is)
-      else if (s.kind === 'obox') solid.push({ x: s.x, z: s.z, hx: s.hx, hz: s.hz, yaw: s.yaw, round: false, reach: T.clear });
+  for (const [cx, cz] of chunksWithin(c.x, c.z, reach)) {
+    for (const p of chunkContent(cx, cz).props) {
+      props.push(p);
+      for (const s of worldColliders(p)) {
+        const least = s.kind === 'cylinder' ? s.radius : s.kind === 'obox' ? Math.max(s.hx, s.hz) : 0;
+        if (s.kind === 'cylinder' || (s.kind === 'obox' && least < 1)) solid.push({ x: s.x, z: s.z, hx: least, hz: least, yaw: 0, round: true, reach: T.clear }); // (a gravestone stood across the way is gone round, as a post is)
+        else if (s.kind === 'obox') solid.push({ x: s.x, z: s.z, hx: s.hx, hz: s.hz, yaw: s.yaw, round: false, reach: T.clear });
+      }
     }
+    yield;
   }
   for (const s of worldLayout().signs) if (off(s, c) < reach) solid.push({ x: s.x, z: s.z, hx: 0.6, hz: 0.6, yaw: 0, round: true, reach: T.sign });
   return { solid, props };
 }
 
-/** The ways of the throng, worked out a piece at a time (a frame each, as he comes into their land); null where the land has no such town. */
+/** The ways of the throng, worked out a piece at a time (a frame each, as he comes near them); null where the land has no such town. */
 export function* layTown(): Generator<void, Town | null> {
   const region = getRegion(T.region);
   const plan = region && regionPlan(region);
   const church = plan?.civics.find((c) => c.def.id === T.church);
   if (!plan || !church) return null;
   const reach = 92;
-  const { solid, props } = standing(church, reach);
+  const { solid, props } = yield* standing(church, reach);
   const tower = props.filter((p) => p.kind === 'steeple').sort((a, b) => off(a, church) - off(b, church))[0];
   const [sin, cos] = [Math.sin(church.yaw), Math.cos(church.yaw)];
   const face = tower ? { x: tower.x + sin * tower.d, z: tower.z + cos * tower.d } : { x: church.x + sin * 8, z: church.z + cos * 8 };
@@ -170,7 +174,7 @@ export function* layTown(): Generator<void, Town | null> {
   const mains: Way[] = [];
   for (const w of T.ways) {
     const l = line(w.streets, w.from);
-    if (l) mains.push(laid(eased(spaced(l), solid, 3), solid, false, sill));
+    if (l) mains.push(laid(yield* eased(spaced(l), solid, 3), solid, false, sill));
     yield;
   }
   if (!mains.length) return null;
@@ -180,6 +184,7 @@ export function* layTown(): Generator<void, Town | null> {
   const doors: { way: Way; d: number }[] = [];
   for (const h of props) {
     if (h.kind !== 'house' || h.civic === 'nave' || shut.has(h)) continue;
+    yield;
     const [at, [, deep]] = [houseFrame(h), houseHalf(h)];
     const [inside, out] = [at(0, deep - 0.5), at(0, deep + 2.2)];
     const best = mains.map((w) => {
@@ -192,10 +197,9 @@ export function* layTown(): Generator<void, Town | null> {
     const join = Math.min(w.n - 12, on.i + 6 + Math.round(on.d / STEP));
     const own = solid.filter((c) => off(c, h) > 0.5 + Math.hypot(h.w, h.d)); // (its own walls and steps do not hold it back)
     const raw = spaced([inside, out, pts[join]!]);
-    const way = laid(eased([...raw, ...pts.slice(join + 1)], own, 4), own, true, sill);
+    const way = laid(yield* eased([...raw, ...pts.slice(join + 1)], own, 4), own, true, sill);
     if (Array.from({ length: Math.round(raw.length) }, (_, i) => way.room[i]!).some((r, i) => i > 5 && r < 0.35)) continue;
     doors.push({ way, d: on.d });
-    yield;
   }
   doors.sort((a, b) => a.d - b.d);
   const graves = props.filter((p) => (p.kind === 'grave' || p.kind === 'cross') && off(p, church) < church.r + 4).map((p) => ({ x: p.x, y: p.y + p.h, z: p.z }));

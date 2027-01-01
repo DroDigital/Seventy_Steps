@@ -124,7 +124,7 @@ export function createBodies(scene: THREE.Object3D): Bodies {
   const batches: Batch[] = [];
   if (sculpt && told && flame) {
     const material = new THREE.ShaderMaterial({
-      uniforms: { ...worldUniforms, ...lamps, uPicture: { value: sculpt.skin }, uBright: { value: T.sculpt.bright }, uRing: { value: told.ring }, uFlame: { value: flame } },
+      uniforms: { ...worldUniforms, ...lamps, uPicture: { value: sculpt.skin }, uBright: { value: T.sculpt.bright }, uRing: { value: told.ring }, uFlame: { value: flame }, uLarge: { value: T.sculpt.large }, uLampOwn: { value: new THREE.Vector2(T.sculpt.own, T.lamp.horn) } },
       vertexShader: CELEBRANT_VERT, fragmentShader: CELEBRANT_FRAG, side: THREE.DoubleSide,
     });
     for (const l of sculpt.lods.slice(0, 2)) batches.push(batch(withFlame(l, flame), material, (b) => (b.stoop - T.sculpt.bowed) * T.sculpt.bows, (b, hand, n) => void hand.setXYZW(n, b.side, b.stout, b.seed, b.lamp ? 1 : 0), T.sculpt.cloths));
@@ -147,12 +147,15 @@ export function createBodies(scene: THREE.Object3D): Bodies {
       for (const b of batches) b.end();
     },
     hide() {
-      for (const b of batches) b.mesh.visible = false;
+      for (const b of batches) {
+        b.begin();
+        b.end();
+      }
     },
     flameOf(b, s, out) {
       // (as the shader has it: where the ring is, bent with the rest of the body, and the lantern swung about it)
       const h = told ? told.ring.y : 0.47 + 0.22 * b.high;
-      const hangs = told && flame ? told.ring.y - flame.y : 0.135;
+      const hangs = told && flame ? (told.ring.y - flame.y) * T.sculpt.large : 0.135;
       const wave = s.wave - h * 3.1;
       const low = (1 - h) * (1 - h);
       const x = (told ? told.ring.x : 0.175) * b.side + 0.022 * Math.sin(wave * 0.5 + 1.7) - s.turning * 0.13 * low + hangs * Math.sin(s.over);

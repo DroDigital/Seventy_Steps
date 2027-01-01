@@ -53,8 +53,8 @@ export const FLOCK = {
   least: 3.4, // and never fewer points across than this
   skin: [0.23, 0.21, 0.19] as Vec3, // dead leaves and bark
   bar: [0.52, 0.5, 0.48] as Vec3, // the pale bar near the tip of its wing
-  catches: [0.7, 0.99] as readonly [number, number], // how full it must be turned to the moon before it pales, and when it is palest (the cosine)...
-  sheen: 2.1, // ...and how brightly: a slow band of it runs through the cloud as it folds, and the rest is dark
+  catches: [0.65, 0.98] as readonly [number, number], // how full it must be turned to the moon before it pales, and when it is palest (the cosine)...
+  sheen: 2.6, // ...and how brightly: a slow band of it runs through the cloud as it folds, and the rest is dark
 } as const;
 
 /** One street after another from where its `from` end lies (0 the first of its points, 1 the last) to the church. */
@@ -99,14 +99,16 @@ export const THRONG = {
   /** The celebrant sculpted for it (public/wonders/celebrant.s7m). Its picture is its own; the cloths only lean it a little, one from the next. */
   sculpt: {
     fine: 21, // metres within which it is drawn in all its folds
-    bright: 1.55, // its picture is of dark cloth, and the night is dark
+    large: 1.4, // how much larger its lantern is than it was sculpted: it is what is seen of it from afar
+    own: 3.1, // how strongly that lights its cloth
+    bright: 1.4, // its picture is of dark cloth, and the night is dark
     bowed: 0.42, bows: 0.58, // it was sculpted bowed so far (0 upright, 1 down); and how far the gait bends it from there
     flame: [0.027, 0.05, 0.31] as readonly [number, number, number], // in its lantern: half as broad, as high, and how far up it stands
     cloths: [[1.05, 1, 0.94], [0.94, 0.98, 1.08], [0.86, 0.82, 0.78], [1.16, 1.08, 1.02], [0.98, 0.9, 0.86], [0.8, 0.82, 0.88]] as readonly Vec3[],
   },
   /** The one made in code, for want of that one: undyed wool, slate, peat, rust. */
   cloaks: [[0.33, 0.31, 0.28], [0.26, 0.275, 0.3], [0.25, 0.22, 0.19], [0.29, 0.235, 0.205], [0.21, 0.21, 0.225]] as readonly Vec3[],
-  lamp: { tint: [1, 0.6, 0.24] as Vec3, reach: 3.3, gain: 1.15, own: 1.9, horn: 1.15, pip: 0.17, strong: 0.95, most: 46 },
+  lamp: { tint: [1, 0.6, 0.24] as Vec3, reach: 3.3, gain: 1.15, own: 1.9, horn: 1.15, pip: 0.2, strong: 0.95, before: 0.2, most: 46 },
   porch: { shuts: 12, opens: 3.2, closes: 1.3 }, // the church's door: metres from it at which it is shut to him, and the seconds it takes
   /** "Death-fires danced over the tombs, revealing gruesome vistas, though queerly failing to cast any shadows": over the graves by that church. */
   fires: { tint: [0.42, 0.66, 1] as Vec3, size: 0.34, strong: 0.5, reach: 1.9, gain: 0.5, of: 0.75, every: 9 },

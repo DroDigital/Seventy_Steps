@@ -136,12 +136,13 @@ attribute float aPart; // 0 itself, 1 its lantern, 2 the flame in that
 attribute vec4 aHand; // which hand its lantern is in (1 or -1), how stout it is, a chance, whether it holds one
 uniform vec3 uRing; // where the lantern hangs from
 uniform vec3 uFlame; // and where its flame is
+uniform float uLarge; // how much larger the lantern is than it was sculpted
 varying vec2 vAt;
 varying vec2 vKind; // what it is of, how open the sky is there
 ${GAIT_GLSL}
 void main() {
   vec3 p = position, n = normal;
-  vec3 ring = uRing + bent(uRing.y) * vec3(aHand.x, 1.0, 1.0), flame = ring + swung((uFlame - uRing));
+  vec3 ring = uRing + bent(uRing.y) * vec3(aHand.x, 1.0, 1.0), flame = ring + swung((uFlame - uRing) * uLarge);
   if (aPart < 0.5) {
     float h = clamp(p.y, 0.0, 1.0), low = 1.0 - h, a = atan(p.x, p.z), hangs = aOwn.x * aOwn.x;
     float swell = 0.045 * sin(aWay.w - h * 3.1 + 1.3) * smoothstep(0.06, 0.3, h) * (1.0 - smoothstep(0.55, 0.78, h));
@@ -152,7 +153,7 @@ void main() {
     p.x -= aWay.z * aHand.x * 0.4 * max(-p.z, 0.0) * hangs; // (its train swings out of a turn last of all)
     p += bent(h) * vec3(aHand.x, 1.0, 1.0);
   } else {
-    p = mix(ring, ring + swung(p - uRing), step(0.5, aHand.w));
+    p = mix(ring, ring + swung((p - uRing) * uLarge), step(0.5, aHand.w));
     n = swung(n);
   }
   p.x *= aHand.x;
@@ -175,7 +176,7 @@ void main() {
   float foot = there(worn);
   vec3 skin = vec3(0.0), own = vec3(0.0);
   if (vKind.x > 1.5) own = uLampTint * vOwn.y * uLampOwn.y + vec3(0.03, 0.022, 0.014);
-  else skin = texture2D(uPicture, vAt).rgb * (worn ? vCloth * uBright : vec3(0.8)) * mix(0.3, 1.0, vKind.y) * vKind.y;
+  else skin = texture2D(uPicture, vAt).rgb * (worn ? vCloth * uBright : vec3(0.8)) * mix(0.35, 1.0, vKind.y) * vKind.y;
   gl_FragColor = seen(skin, normalize(vN), own, foot, worn);
 }
 `;
