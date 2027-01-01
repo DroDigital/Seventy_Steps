@@ -331,6 +331,7 @@ export const BLEND = {
   head: 0.8,
   arms: 1.15,
   ends: 1.4, // fingers, tails
+  hangs: [2.6, 1.1] as const, // what hangs and is held near to its clip (`Motion.bends`): that much longer, and no longer than so many seconds
   strike: 0.85, // of the time to its strike, the most a blow's beginning is blended over
   past: 10 * DEG, // how far any part goes on past the new pose by the speed it had in the old
   swells: 0.08, // and a size, of the whole of it

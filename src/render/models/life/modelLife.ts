@@ -288,6 +288,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       set(underneath(model, a.hand), BLEND.ends);
     }
     set(softs.list.filter((s) => /tail|tress|lock/i.test(model.bones[s.bone].name)).map((s) => s.bone), BLEND.ends);
+    for (const b of named(...(motion.bends ?? []).map(({ bones }) => bones))) over[b] = Math.min(BLEND.hangs[1], base * BLEND.hangs[0]); // (what may not be left behind by its clip is not to be snatched after it: from flying out to hanging down takes the time it takes to fall)
   }
 
   /** How far a beast's hips go aside for its chest to stay where it is as they come round by `turn` and the chest by `chest`. */
