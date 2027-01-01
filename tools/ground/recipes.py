@@ -85,17 +85,17 @@ def ooze():
     """Tidal mud, slick and worked by the water, the marsh's black under its skin."""
     m = tone(scan('brown_mud_03', 4), (0.20, 0.185, 0.145), sat=0.7, sd=0.07)
     s = tone(scan('Ground094C', 4), (0.225, 0.21, 0.165), sat=0.5, sd=0.06)
-    g = over(m, s, noise(41, 1.5, 0.4) < 0.4, 0.5)
+    g = over(m, s, noise(41, 1.5, 1.3) < 0.4, 0.9)
     g = strew(g, [(0.42, 0.41, 0.36), (0.33, 0.33, 0.30), (0.5, 0.47, 0.40)], 90, 0.055, 41, long=1.3)
-    return done(wet(g, 0.3, (0.075, 0.085, 0.07), 0.75), 0.20, 0.45)
+    return done(wet(g, 0.3, (0.075, 0.085, 0.07), 0.75), 0.225, 0.45)
 
 
 def weed():
     """Shingle under wrack and green weed, as the tide leaves it."""
-    s = tone(scan('ganges_river_pebbles', 2), (0.27, 0.27, 0.24), sat=0.5, sd=0.10)
+    s = tone(scan('ganges_river_pebbles', 2), (0.35, 0.35, 0.315), sat=0.5, sd=0.125)
     w = tone(scan('coast_sand_rocks_02', 2), (0.165, 0.205, 0.10), sat=0.9, sd=0.07)
-    g = over(s, w, noise(43, 0.7, 0.9) < 0.6, 0.2, lift=0.05)
-    return done(g, 0.225)
+    g = over(s, w, noise(43, 0.7, 0.9) < 0.5, 0.2, lift=0.05)
+    return done(g, 0.275)
 
 
 def shells():
@@ -446,16 +446,17 @@ def sands():
     """A shore of sand, the tide's ribs and its wrack-line of shell on it."""
     r = tone(scan('Ground094C', 4), (0.52, 0.45, 0.33), sat=0.35, sd=0.06)
     f = tone(scan('coast_sand_03', 2), (0.54, 0.47, 0.35), sat=0.5, sd=0.065)
-    g = over(r, f, noise(173, 1.4, 0.4) < 0.5, 0.6)
+    g = over(r, f, noise(173, 1.4, 1.1) < 0.5, 0.9)
     g = strew(g, [(0.75, 0.70, 0.60), (0.40, 0.35, 0.28), (0.66, 0.58, 0.48)], 150, 0.04, 173, long=1.25, where=noise(174, 0.9, 0.5) < 0.5)
     return done(g, None, 0.5, 0.3, 0.8)
 
 
 def silt():
     """A shore of mud."""
-    m = tone(scan('brown_mud_02', 4), (0.205, 0.185, 0.155), sat=0.5, sd=0.065)
-    s = tone(scan('Ground094C', 4), (0.225, 0.205, 0.175), sat=0.3, sd=0.06)
-    g = over(m, s, noise(175, 1.4, 0.4) < 0.45, 0.5)
+    # (greyer than mud is, for the reason the ash is bluer: at 0.205, 0.185, 0.155 the lantern and a yellow night made gold of it)
+    m = tone(scan('brown_mud_02', 4), (0.188, 0.192, 0.188), sat=0.4, sd=0.065)
+    s = tone(scan('Ground094C', 4), (0.208, 0.212, 0.207), sat=0.25, sd=0.06)
+    g = over(m, s, noise(175, 1.4, 1.3) < 0.4, 0.9)
     return done(wet(g, 0.26, (0.09, 0.088, 0.08), 0.7), 0.20, 0.5)
 
 
