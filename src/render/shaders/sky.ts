@@ -22,7 +22,7 @@ import { HDR } from '../../data/fxTuning';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
 import { SKY_CURTAINS_GLSL } from './skyCurtains';
-import { FACE_GLSL } from './skyFace';
+import { FACE_AT_GLSL, FACE_GLSL } from './skyFace';
 import { SKY_GALAXY_GLSL } from './skyGalaxy';
 import { SKY_MOON_GLSL } from './skyMoon';
 import { OMEN_GLSL } from './skyOmen';
@@ -96,6 +96,7 @@ ${SKY_GALAXY_GLSL}
 ${SKY_CURTAINS_GLSL}
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
+${FACE_AT_GLSL}
 ${FACE_GLSL}
 ${WRONG_GLSL}
 
