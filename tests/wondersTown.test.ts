@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
@@ -5,10 +6,13 @@ import { getRegion } from '../src/data/regions';
 import { FLOCK, THRONG } from '../src/data/wondersTown';
 import { ANOMALY_HUES, rgbToHsv, type Rgb } from '../src/render/palette';
 import { createFlecks } from '../src/render/wonders/flecks';
+import { parseModel } from '../src/render/models/modelFormat';
+import { sculptTold } from '../src/render/wonders/sculpts';
 import { birdGeometry, roostAt } from '../src/render/wonders/flock';
 import { fly, makeOff, newFlock, type Flock, type Sky } from '../src/render/wonders/flockLife';
 import { createGlowLights } from '../src/render/wonders/glowLights';
 import { createThrong } from '../src/render/wonders/throng';
+import { createBodies, type Build, type Stance } from '../src/render/wonders/throngBodies';
 import { throngForm } from '../src/render/wonders/throngForm';
 import { shareAt, STEP, townOf, type Way } from '../src/render/wonders/throngWays';
 import { moonDir } from '../src/render/nightFx';
@@ -227,5 +231,34 @@ describe('the throng', () => {
     const face = Array.from({ length: pos.count }, (_, i) => i).filter((i) => part.getX(i) === 0 && pos.getY(i) > 0.81 && pos.getY(i) < 0.9 && pos.getZ(i) < 0.07 && Math.abs(pos.getX(i)) < 0.035 && pos.getZ(i) > -0.03);
     expect(face.length).toBeGreaterThan(3);
     for (const i of face) expect(part.getZ(i), 'the dark of the hood').toBeLessThan(0.15);
+  });
+
+  it('the celebrant sculpted for it bears a lantern before it, with room in that for a flame', () => {
+    const file = readFileSync('public/wonders/celebrant.s7m');
+    const model = parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+    const { ring, lantern } = sculptTold('celebrant', model);
+    const [half, high, up] = THRONG.sculpt.flame;
+    const [x0, y0, z0, x1, y1, z1] = lantern!;
+    expect(ring![2], 'before it').toBeGreaterThan(0.15);
+    expect(half * 2, 'the flame is narrower than the lantern').toBeLessThan(Math.min(x1 - x0, z1 - z0));
+    expect(y0 + (y1 - y0) * up - high / 2).toBeGreaterThan(y0);
+    expect(y0 + (y1 - y0) * up + high / 2).toBeLessThan(ring![1]);
+    expect(model.lods.length).toBeGreaterThan(1);
+    for (const l of model.lods.slice(0, 2)) expect(new Set(l.part), 'the body, and the lantern').toEqual(new Set([0, 1]));
+  });
+
+  it('its flame is where its lantern hangs, before it and on the side of the hand that bears it', () => {
+    const bodies = createBodies(new THREE.Group());
+    const out = { x: 0, y: 0, z: 0 };
+    for (const side of [1, -1] as const) for (const tall of THRONG.tall) for (let wave = 0; wave < 12; wave += 0.5) {
+      const b: Build = { tall, stout: 1, stoop: 0.5, side, high: 0.5, cloth: 0, lamp: true, seed: 0.3 };
+      const s: Stance = { x: 10, y: 5, z: -4, yaw: Math.PI / 2, turning: 0, wave, gone: 0, flame: 1, fore: 0.15, over: 0.1 };
+      bodies.flameOf(b, s, out);
+      expect(out.x - s.x, 'before it (it goes along +x)').toBeGreaterThan(0.2);
+      expect(Math.hypot(out.x - s.x, out.z - s.z)).toBeLessThan(0.8);
+      expect((out.y - s.y) / tall).toBeGreaterThan(0.25);
+      expect((out.y - s.y) / tall).toBeLessThan(0.65);
+      expect(Math.sign(s.z - out.z), 'the side').toBe(side);
+    }
   });
 });
