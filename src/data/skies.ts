@@ -34,6 +34,7 @@ export interface SkyForm {
   galaxyTint: Vec3;
   zodiac: readonly [bearing: number, strength: number]; // the cone of light that leans up out of the west after dusk
   figure: 0 | 1 | 2; // stars that hang about the place itself: 1 the Swan in the hole, 2 the double crown
+  nebulae: number; // the globular nebulae and the two clouds of Magellan, great over a land that has no air
   nova: number; // the new star near Algol
   moonFace: number; // 0 the earth's own; 1 another's, with seas we do not know; 2 one blotched like a fungus
   moonPhase: number; // radians its light comes round from in front of it (0 full; the horns to the left if under 0)
@@ -58,10 +59,13 @@ export interface SkyForm {
   cityAt: number; // ...and its bearing
   ships: number; // the galleys that row to the moon
   curtainLow: Vec3; // the aurora's colour at its hem...
-  curtainHigh: Vec3; // ...and up its rays (its strength is `SKY`'s)
+  curtainHigh: Vec3; // ...and up its rays (its strength is `SKY`'s)...
+  curtainHem: Vec3; // ...and the last of it, below, where it ends
+  curtainSoft: number; // how soft that end is, of its height over the horizon: a sheet with an edge, or a veil that has none
+  curtainTurn: number; // how far round the sky its curtains hang from where the Mountains' do (radians), and how else they are folded
   vault: number; // the seething roof of the world under the world
   globe: number; // a neighbour world, and the sun a star
-  gate: number; // the arch
+  gate: number; // the other sky, seen through the arch that stands over the place (`GATE`)
   miasma: number; // the sky broken in planes that do not meet
   mirage: number; // towers on their heads over the ice
   infall: number; // the stars drawn in to the black centre
@@ -69,9 +73,9 @@ export interface SkyForm {
 }
 
 const NONE: SkyForm = {
-  own: 0.86, keeps: 0.17, mid: [0, 0, 0], midAt: 0.25, side: [0, 0, 0], sideAt: 0, sideShape: [6, 2], stars: 'none', hour: 0, bright: 1.15, large: 1, galaxy: 0, galaxyTint: [0.6, 0.64, 0.78], zodiac: [0, 0], figure: 0, nova: 0,
+  own: 0.86, keeps: 0.17, mid: [0, 0, 0], midAt: 0.25, side: [0, 0, 0], sideAt: 0, sideShape: [6, 2], stars: 'none', hour: 0, bright: 1.15, large: 1, galaxy: 0, galaxyTint: [0.6, 0.64, 0.78], zodiac: [0, 0], figure: 0, nebulae: 0, nova: 0,
   moonFace: 0, moonPhase: 0, ring: 0, dogs: 0, pillar: 0, corona: 0, cirrus: 0, rings: 0, scales: 0, lens: 0, lid: 0, bars: 0, shaft: 0, vortex: 0, heaps: 0,
-  heapLit: [0.8, 0.78, 0.8], heapShade: [0.2, 0.2, 0.3], heapUnder: [0, 0, 0], heapLook: [1, 0, 1, 0], city: 0, cityAt: 0, ships: 0, curtainLow: [0.4, 0.75, 0.95], curtainHigh: [0.55, 0.55, 0.8],
+  heapLit: [0.8, 0.78, 0.8], heapShade: [0.2, 0.2, 0.3], heapUnder: [0, 0, 0], heapLook: [1, 0, 1, 0], city: 0, cityAt: 0, ships: 0, curtainLow: [0.4, 0.75, 0.95], curtainHigh: [0.55, 0.55, 0.8], curtainHem: [0.5, 0.6, 0.8], curtainSoft: 0.16, curtainTurn: 0,
   vault: 0, globe: 0, gate: 0, miasma: 0, mirage: 0, infall: 0, place: null,
 };
 
@@ -91,24 +95,27 @@ export const SKIES: Readonly<Record<string, Partial<SkyForm>>> = {
   providence: { mid: [0.17, 0.21, 0.4], midAt: 0.3, side: [3.6, 1.3, 0.42], sideAt: DUSK_AT, sideShape: [6.2, 2.6], stars: 'north', hour: 3.4, bright: 1.1, galaxy: 0.5, bars: 1, shaft: 1, moonPhase: -0.45 },
   // The clouds that do not move, and the road of stars.
   vermont: { mid: [0.13, 0.2, 0.21], midAt: 0.3, stars: 'north', hour: 21.2, galaxy: 1, galaxyTint: [0.6, 0.7, 0.74], lens: 1, moonPhase: 0.08 },
-  mountains: { mid: [0.2, 0.31, 0.5], midAt: 0.28, stars: 'south', hour: 12.4, bright: 1.1, galaxy: 0.6, ring: 0.9, dogs: 1, pillar: 0.8, moonPhase: -0.3, curtainLow: [0.36, 0.74, 0.92], curtainHigh: [0.62, 0.52, 0.72], mirage: 1 },
+  mountains: { mid: [0.2, 0.31, 0.5], midAt: 0.28, stars: 'south', hour: 12.4, bright: 1.1, galaxy: 0.6, ring: 0.9, dogs: 1, pillar: 0.8, moonPhase: -0.3, curtainLow: [0.3, 0.7, 0.92], curtainHigh: [0.46, 0.46, 0.76], curtainHem: [0.95, 0.5, 0.52], curtainSoft: 0.016, mirage: 0 },
   pnakotus: { mid: [0.36, 0.27, 0.33], midAt: 0.24, side: [0.34, 0.14, 0.05], sideAt: DUSK_AT, sideShape: [8, 1.5], stars: 'south', hour: 17.6, bright: 1.15, galaxy: 1.35, galaxyTint: [0.78, 0.7, 0.66], zodiac: [2.0, 0.8], moonFace: 2, moonPhase: 0.75 },
   kn_yan: { mid: [0.08, 0.2, 0.44], midAt: 0.3, vault: 1, place: { at: [300, 800], high: 120 } },
   dreamlands: {
     own: 0.94, keeps: 0.3, mid: [0.62, 0.6, 0.84], midAt: 0.26, side: [1.1, 0.6, 0.24], sideAt: 1.9, sideShape: [6, 1.3], stars: 'strange', hour: 6, bright: 1.15, large: 1.5, galaxy: 0.9, galaxyTint: [0.7, 0.68, 0.82], moonFace: 1, moonPhase: 0.9,
-    heaps: 1, heapLit: [1, 0.82, 0.68], heapShade: [0.15, 0.2, 0.4], heapUnder: [0.72, 0.4, 0.17], heapLook: [1.2, 0.0, 12, 0], city: 1, cityAt: 1.35, ships: 1, figure: 2, place: { at: [520, 1500], high: 560 },
+    heaps: 1, heapLit: [1, 0.82, 0.68], heapShade: [0.15, 0.2, 0.4], heapUnder: [0.72, 0.4, 0.17], heapLook: [1.2, 0.0, 12, 0], city: 0, cityAt: 1.35, ships: 1, figure: 2, curtainTurn: 0.45, place: { at: [520, 1500], high: 560 },
   },
   rlyeh: { mid: [0.12, 0.21, 0.2], midAt: 0.3, stars: 'south', hour: 11, bright: 0.9, galaxy: 0.3, vortex: 1, miasma: 1.6, moonPhase: 0.9, place: { at: [352, 336], high: 210 } },
-  yuggoth: { mid: [0.09, 0.05, 0.09], midAt: 0.16, stars: 'north', hour: 17, bright: 1.8, galaxy: 1.4, galaxyTint: [0.78, 0.68, 0.74], globe: 1 },
-  beyond: { mid: [0.1, 0.1, 0.24], midAt: 0.25, stars: 'strange', hour: 13, bright: 0.8, galaxy: 0, gate: 1, place: { at: [400, 760], high: 420 } },
-  cloud_summit: { mid: [0.27, 0.25, 0.28], midAt: 0.3, stars: 'strange', hour: 2, galaxy: 0.4, moonFace: 1, moonPhase: -0.5, heaps: 1, heapLit: [0.86, 0.78, 0.58], heapShade: [0.17, 0.15, 0.2], heapUnder: [0.1, 0.07, 0.03], heapLook: [0.8, -0.02, 17, 1], curtainLow: [0.95, 0.72, 0.3], curtainHigh: [0.72, 0.5, 0.36] },
+  yuggoth: { mid: [0.09, 0.05, 0.09], midAt: 0.16, stars: 'north', hour: 17, bright: 1.8, galaxy: 1.4, galaxyTint: [0.78, 0.68, 0.74], globe: 1, nebulae: 1 },
+  beyond: { mid: [0.1, 0.1, 0.24], midAt: 0.25, stars: 'strange', hour: 13, bright: 0.8, galaxy: 0, gate: 1, curtainTurn: -1.3, place: { at: [400, 760], high: 420 } },
+  cloud_summit: { mid: [0.27, 0.25, 0.28], midAt: 0.3, stars: 'strange', hour: 2, galaxy: 0.4, moonFace: 1, moonPhase: -0.5, heaps: 1, heapLit: [0.86, 0.78, 0.58], heapShade: [0.17, 0.15, 0.2], heapUnder: [0.1, 0.07, 0.03], heapLook: [0.8, -0.02, 17, 1], curtainLow: [0.95, 0.72, 0.3], curtainHigh: [0.72, 0.5, 0.36], curtainHem: [1, 0.5, 0.2], curtainSoft: 0.05, curtainTurn: 0.9 },
   black_wood: { mid: [0.3, 0.07, 0.04], midAt: 0.35, stars: 'none', moonFace: 2, moonPhase: 0.4 },
   pale_lattice: { mid: [0.36, 0.35, 0.44], midAt: 0.3, stars: 'strange', hour: 9, bright: 0.8, moonFace: 1, moonPhase: 0 },
   piping_dark: { mid: [0.06, 0.07, 0.03], midAt: 0.3, stars: 'none' },
-  spheres: { mid: [0.08, 0.17, 0.24], midAt: 0.3, stars: 'strange', hour: 16, bright: 0.9, galaxy: 0.5, curtainLow: [0.3, 0.6, 0.7], curtainHigh: [0.4, 0.4, 0.55] },
+  spheres: { mid: [0.08, 0.17, 0.24], midAt: 0.3, stars: 'strange', hour: 16, bright: 0.9, galaxy: 0.5, curtainLow: [0.3, 0.6, 0.7], curtainHigh: [0.4, 0.4, 0.55], curtainHem: [0.5, 0.62, 0.7], curtainTurn: 2.2 },
   court_centre: { mid: [0.1, 0.03, 0.04], midAt: 0.3, stars: 'none', infall: 1 },
   slumber_stairs: { mid: [0.02, 0.018, 0.03], midAt: 0.3 },
 };
+
+/** The opening of the arch over the Shore Beyond, as the other sky fills it (metres): half its width, and how high the round of it springs. */
+export const GATE = { wide: 150, spring: 190 } as const;
 
 /** A realm's sky (null: the plain night of the arena and the look test, the college's). */
 export const skyFormOf = (region: string | null): SkyForm => ({ ...NONE, ...(SKIES[region ?? 'hub'] ?? {}) });
