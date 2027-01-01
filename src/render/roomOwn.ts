@@ -28,6 +28,7 @@ import type { Lamp } from './lampForms';
 import type { Move } from './motion';
 import { ROOM_OWN } from './lore/index';
 import { RoomLedger } from './roomLedger';
+import { emptyRoom } from './roomLives';
 import { vaultOf } from './vaults/vaultPieces';
 import type { Rgb } from './palette';
 import type { Niche } from './siteMeshes';
@@ -83,6 +84,7 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),
     hang: (l, p, m, turn = 0, more) => hangLamp(out, lamps, l, p, m, { x: o.x, y: floor, z: o.z, yaw: Math.atan2(ahead.x - o.x, ahead.z - o.z) + turn }, more),
   };
+  emptyRoom(x);
   fn?.(x);
   const all = (): THREE.BufferGeometry[] => Object.values(out).flat().filter((g) => !isWash(g));
   const own = all();
