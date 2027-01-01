@@ -57,3 +57,4 @@
 - 20:15 CAUSE of Yig's third coil going by: his tail lies across before him and pushed the man round as he turned to bite. SOLID.slips 5 (push(): out along the limb while a body turns for a blow): coils_3 14/37 > 42/42 (28/34 before the rule), fangs 119/119. full_after2 running anew with it (started ~20:15, fa.pid). dbg/top.ts + top.py draw the parts from above.
 - Looked at c_cthulhu_foot_c, c_colossus_paw_c, c_shub_ropes_c, c_ghatanothoa_roots_c (.png, before above, after below): fine, small gain (he stands beside the claw, paw, root, not in it).
 - 20:20 committed the trail/slips/edgeOf change + BOSS_SOLID rule 3. Next: wait full_after2, v8 (all.sh), health factors, tests.
+- 20:22 committed strikeAt speed-up (bit-identical) and chain test. t_a.log: first test batch (timeouts at 30 s under load: rerun with --testTimeout 400000)

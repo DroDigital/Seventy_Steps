@@ -2260,7 +2260,7 @@ index e550636a1..2bac7fc0c 100644
  });
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..0a3e4f4fe
+index 000000000..3439f0097
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
 @@ -0,0 +1,426 @@
@@ -2557,12 +2557,12 @@ index 000000000..0a3e4f4fe
 +  });
 +
 +  it('the next blow of a chain finds him: what it turns to is not swept round before it', () => {
-+    for (const [key, blow, next] of [['yig', 'yig_coils_2', 'yig_coils_3'], ['medusa_gorgon', 'gorgon_dance', 'gorgon_dance_2']] as const) {
++    for (const [key, blow, next] of [['yig', 'yig_coils', 'yig_coils_3'], ['medusa_gorgon', 'gorgon_dance', 'gorgon_dance_2']] as const) {
 +      const missed: number[] = [];
-+      for (let side = -3; side <= 3; side++) {
++      for (let side = -9; side <= 9; side++) {
 +        const { g, boss } = at(key);
 +        hush(g, boss);
-+        put(g, boss, side * 0.35, skinAt(g, boss, side * 0.35) + 0.05);
++        put(g, boss, side * 0.2, skinAt(g, boss, side * 0.2) + 0.05);
 +        const struck = new Set<string>();
 +        g.events.on('Hit', (e) => void (e.target === g.player.id && e.attacker === boss && struck.add(g.ecs.c.actor.get(boss)!.move!)));
 +        startMove(g.ecs.c.actor.get(boss)!, blow);
