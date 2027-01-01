@@ -4,3 +4,4 @@
 - Plan: a pillar. Hands each in the other's sleeve as he waits/walks (Curwen: waistcoat, Orne: hip); phase 2: hands out, held apart before him as round a light. Casts UPRIGHT (own poses, no crouch). Habits: talks over his shoulder to someone not there (jaw, nod; "3 Talkes with What was therein inhum'd"), draws himself up once, a hand comes out of a sleeve, looks at it, back. Wounds: goes over as a pillar does, each part own.
 - film/edward_hutchinson/reach.mjs solves arm turns.
 - idle fold SOLVED and looks excellent (a1.png): hands crossed on each other's sleeve. Next: wounds/habits poses solved on top of the fold (solve.sh), then v1 of the whole file.
+- (second helper) MOTIF beside the fold: "digg deeper", "Legions from Underneath": the free hand, palm down, feels for / keeps down / draws up what lies under the floor. Nobody else has it. Casts upright, step 0. @1 stance by a habit from:1 (loops cannot have a phase). Now writing v1 whole.

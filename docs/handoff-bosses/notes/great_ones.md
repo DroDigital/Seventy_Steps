@@ -7,3 +7,6 @@ Round 2 data: adds for phase/stagger/death/blow closes, phase-1 thigh/foot/hand 
 Round 3: glance pose larger, stars haul, phase-1 jolt + bigger sway; film g1
 Tests pass (13). Round 4: film wounds from behind/in blows/on the run (h1,h2)
 walk add fell back onto walk@1 (84 on 120 frames: jolt 47) -> own walk@1/run@1 given. Next: k1, tests, finals, report
+great_ones: taken up again by another Fri Jan  1 09:03:04 UTC 2027
+Filmed again l1-l7. Found: mantle swings through the breast after turns/as it backs away (in the clips alone too): trying bends; head bent far back in arrive ~171; speak nods down. Mend these, then wounds again, then tests/finals.
+bends mantle most 20 WORKS (mantle hangs behind; --was shows same as bends is the body's).

@@ -9,3 +9,6 @@
 - phase 1: single neck strokes crumple the wound necks; gave it later.hurt (IN_STEP) with heap/flute/all-paws strokes only
 - adds for arrive, phase, stagger, walk, run written and seen (r3_acts.png): better. Next: blows (hush null), dodge, wounds in blows, tests.
 - adds for the blows (phrase, phrase_3, drone, whirl, echo, chord, chord_2) written and seen; wind-ups keep their shape, goes +1..4 %. Next: wounds in blows/ahead, @1 again, tests.
+- 09:03 second helper took over: read all; refilming whole state now (r4_*).
+- phase-1 wounds re-filmed close (r4_p1.png): good, the 'spikes' in small pictures are only the coarse level of detail. Next: phase 0 life, dodge, turn.
+- dodge: foot drawn to a plank by the engine's pour (POURS, 3 m in 14 frames). --was does not show changes of sole (skin is read by the live file). Trying sole.high .36 live.

@@ -154,7 +154,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
-  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.2 },
+  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.36 },
   waves: [{ bones: /^heap[12]$/, deg: 1.8, every: 5.4, late: 0.2, axes: [0.8, 1] }],
   swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.06, every: 3.8, late: 0.16 }],
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")

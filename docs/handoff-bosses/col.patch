@@ -65,10 +65,10 @@ index 000000000..c645180e0
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +
 diff --git a/docs/MAP.md b/docs/MAP.md
-index 8bf85b72d..00f7f135c 100644
+index e2daf6106..77b69c4ff 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
-@@ -1000,3 +1000,8 @@ New work adds its line here, not to CLAUDE.md.
+@@ -1002,6 +1002,11 @@ New work adds its line here, not to CLAUDE.md.
    the grass; the drops' cells and rings, which the sea, the pools, the flood and the post pass's mirror read too) and `world/puddles.ts` (the same outside the shaders: `puddleUnder` for a boot, a hoof, a splash), on `world/shaderNoise.ts` (`cellHash`:
    whole numbers, alike on every card); `render/shaders/glitter.ts` (a light's image on water), `render/shaders/mistMirror.ts` (the lit mist as a pool mirrors it, for the post pass); the rain itself in `render/rainPass.ts` and `render/shaders/rain.ts` (streaks, landings and eaves' drips in a picture of their own, laid over the mist by the post
    pass), `render/rainShelter.ts` and `render/shaders/shelter.ts` (what stands between the ground and the rain), `render/rainState.ts` (what the weather tells it). `tools/rain_shots.mjs`; `tests/puddles.test.ts`, `rain.test.ts`, `rainWebGL.test.ts`.
@@ -77,8 +77,11 @@ index 8bf85b72d..00f7f135c 100644
 +  are drawn: `solidParts`, its stride `strideOf`, which the picture keeps to: `stride` in `render/models/modelPlayer.ts`), `systems/aloft.ts`, `data/solidTuning.ts`, and `data/solid/` (each body's
 +  loops and blows as they are drawn: `loops.ts` what is stored, `shapes/<id>.ts` baked by `tools/creatures/solid_bake.mjs` from `tests/solidLoops.ts`). `Body.solid` marks the bodies it is for. Measured by
 +  `tools/solid.mjs` (`tests/solidMeasure.ts`, `tests/drawnBody.ts`: a body as the picture poses it, without a picture); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
+ - 2027-01-01, the main story searched whole: `tests/storyStates.ts` (`searchStory`: every situation the main line can come to, by the game's own quests, lead, doors and saves; its moves are the main quests' goals and its ways
+   the world's gates and veils, all read from the data), `tests/storySearch.test.ts` (no fault in any of them, and faults made on purpose that it must find).
+ - 2027-01-01, the eyes that are lit (docs/EYES.md): `data/eyeLights.ts` (`EYE_LIGHTS`: whose, in what colour, burning of themselves or throwing the lantern back, each by its tale's sentence; `EYE_LIGHT`: every number of how they are drawn; `blinkOpen`, `thrownBack`);
 diff --git a/docs/TOOLS.md b/docs/TOOLS.md
-index e204d98b7..153de0a5e 100644
+index 1e84d2dd0..9308941d2 100644
 --- a/docs/TOOLS.md
 +++ b/docs/TOOLS.md
 @@ -30,6 +30,10 @@ each needs and the doc that explains it.
@@ -1011,7 +1014,7 @@ index 58bfd70db..a6f357987 100644
          }
          const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
-index ef2e7d3d0..fa67f57b5 100644
+index 31ee77e79..b21545ede 100644
 --- a/src/render/models/modelViews.ts
 +++ b/src/render/models/modelViews.ts
 @@ -25,6 +25,7 @@ import { actBegins } from '../../systems/fightPhase';
@@ -1019,10 +1022,10 @@ index ef2e7d3d0..fa67f57b5 100644
  import { roomOf } from '../../systems/squeeze';
  import { heldAt, shownFrame } from '../../systems/heldBlows';
 +import { strideOf } from '../../systems/solidPose';
+ import type { EyeNow } from '../creatureGlow';
  import type { Look } from '../creatureLook';
  import { drawnMatter, modelMatter } from '../creatureMatter';
- import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
-@@ -352,6 +353,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+@@ -357,6 +358,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
        const input: PlayInput = {
          time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
          frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
@@ -3209,7 +3212,7 @@ index 000000000..65af9ae76
 +if (process.argv[2] === '--worker') await work(process.argv[3]);
 +else await main();
 diff --git a/tools/demo/rules/creatures.ts b/tools/demo/rules/creatures.ts
-index d9afa26a0..608f63356 100644
+index ddd561f3e..2998a3ad9 100644
 --- a/tools/demo/rules/creatures.ts
 +++ b/tools/demo/rules/creatures.ts
 @@ -28,6 +28,8 @@ const tier = (file: string, decl: string): PruneRule[] => [

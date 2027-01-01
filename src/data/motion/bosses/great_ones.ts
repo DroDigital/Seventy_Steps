@@ -69,6 +69,7 @@ export const MOTION: Motion = {
       ],
     },
   },
+  bends: [{ bones: /^mantle[A-D]\d?$/, most: 12 }], // (it hangs from the shoulders behind it, and is no scarf to be blown through the breast)
   adds: {
     idle: [{ from: 0, to: 640, round: true, does: measure(4, 1.35) }],
     'idle@1': [{ from: 0, to: 560, round: true, does: [ // it hangs by the left wrist: its body goes to and fro under that, its legs the last of it
