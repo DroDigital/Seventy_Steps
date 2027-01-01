@@ -12,8 +12,8 @@ import { cells, cloud, clouds, painted, ramp } from '../grain';
 import { bearing, cross, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { skinned, turned, type Ring, type Turned } from '../turned';
 
-const [PINK, ROSE, BLUSH] = [hex('#6b3d39'), hex('#b0756c'), hex('#e3b8a8')];
-const [UMBER, OCHRE, GOLD] = [hex('#5c3a1e'), hex('#ad7b3e'), hex('#e0b877')];
+const [PINK, ROSE, BLUSH] = [hex('#5c2f2c'), hex('#a96453'), hex('#dfa98e')];
+const [UMBER, OCHRE, GOLD] = [hex('#5c3718'), hex('#bd7c2c'), hex('#ecbb62')];
 const [HORN, BONE, CREAM] = [hex('#7c6857'), hex('#c2ad92'), hex('#f2e6cd')];
 const [PITCH, COAL, SHEEN] = [hex('#151014'), hex('#2e252b'), hex('#80707a')];
 
@@ -127,11 +127,11 @@ function fanAt(x: number, y: number, long: number, open: number, way: number, sa
 
 /** The crusts wear the ground's own browns: they are it, grown up out of itself. */
 const CRUSTS: readonly (readonly RGB[])[] = [
-  [hex('#a9714f'), hex('#8a5740'), hex('#c99a72'), hex('#7a4b3a')],
-  [hex('#b07b70'), hex('#8f5c55'), hex('#d0a08c'), hex('#6f4642')],
-  [hex('#b9915c'), hex('#94683f'), hex('#d8bb8a'), hex('#7c5334')],
+  [hex('#b36c3c'), hex('#874c2b'), hex('#d69c60'), hex('#6c3a25')],
+  [hex('#a9624a'), hex('#7e4335'), hex('#cf9272'), hex('#5d302a')],
+  [hex('#bd8b43'), hex('#8c5b2a'), hex('#e0b973'), hex('#6c4320')],
 ];
-const FANS: readonly [RGB, RGB, RGB] = [UMBER, hex('#b5794f'), hex('#e0b690')];
+const FANS: readonly [RGB, RGB, RGB] = [UMBER, hex('#bd7438'), hex('#e8b67e')];
 
 function paint(b: Brush): void {
   const r = createRng(70211);
@@ -152,7 +152,7 @@ function paint(b: Brush): void {
     const run = cloud(u, w, 90, 9) * 5; // (which way they run, here)
     const fold = Math.abs(Math.sin((wx * Math.cos(run) + wy * Math.sin(run)) * 0.118));
     const crown = Math.sqrt(fold);
-    return [lit(along(PINK, ROSE, BLUSH, 0.1 + 0.85 * crown * (0.75 + 0.4 * clouds(u, w, 60, 11))), (0.36 + 0.68 * crown) * (1 - 0.34 * ramp(0.72, 1, d)) * (0.88 + 0.24 * clouds(u, w, 12, 15))), 1];
+    return [lit(along(PINK, ROSE, BLUSH, 0.1 + 0.85 * crown * (0.75 + 0.4 * clouds(u, w, 60, 11))), (0.2 + 0.74 * crown) * (1 - 0.34 * ramp(0.72, 1, d)) * (0.88 + 0.24 * clouds(u, w, 12, 15))), 1];
   }, [128, 128], 128);
   for (const [name, n, colours] of [['coral', 6, [UMBER, OCHRE, mixed(GOLD, CREAM, 0.6)]], ['antler', 5, [PINK, ROSE, CREAM]]] as const) {
     const p = b.pen(name);
@@ -181,8 +181,8 @@ function paint(b: Brush): void {
     const [d, a] = [Math.hypot(x, y) / 62, Math.atan2(x, y)];
     return d > 1.03 ? null : [lit(mixed(PITCH, mixed(PINK, ROSE, ramp(0.6, 1, d)), ramp(0.2, 0.95, d)), (0.8 + 0.3 * Math.abs(Math.sin(a * 12))) * (1 + 0.9 * ramp(0.93, 0.98, d))), ramp(1.03, 0.99, d)];
   }, [64, 64], 64);
-  painted(b, 'cap', (x, y) => capAt(x, y, 127, 51, UMBER, hex('#a87a5c'), hex('#dcc0a2')), [128, 128], 128);
-  painted(b, 'skin', (x, y) => capAt(x, y, 127, 67, PINK, hex('#a86f66'), hex('#d8a898')), [128, 128], 128);
+  painted(b, 'cap', (x, y) => capAt(x, y, 127, 51, UMBER, hex('#b28050'), hex('#e6c795')), [128, 128], 128);
+  painted(b, 'skin', (x, y) => capAt(x, y, 127, 67, PINK, hex('#a8614e'), hex('#dba188')), [128, 128], 128);
   painted(b, 'gills', (x, y) => {
     const [d, a] = [Math.hypot(x, y) / 126, Math.atan2(x, y)];
     const many = d > 0.52 ? 88 : 44; // (a shorter one between each two, toward the rim)

@@ -31,9 +31,9 @@ const blade = (k = 1, from = 0, to = 1): Paint => (t, s) => {
 /** A petal of the blue flower: night in its throat, its veins drawn from it, its rim pale. */
 const petal = (k = 1, pale = 0): Paint => (t, s) => {
   const a = Math.abs(s);
-  const c = mixed(mixed(NIGHT, BLUE, Math.min(1, 0.1 + t * 1.7)), SKY, Math.min(1, pale + 0.85 * Math.max(0, t - 0.45) + 0.2 * a));
+  const c = mixed(mixed(NIGHT, BLUE, Math.min(1, t * 1.35)), SKY, Math.min(1, pale + 1.25 * Math.max(0, t - 0.5) + 0.35 * Math.max(0, a - 0.35)));
   const vein = a < 0.08 || Math.abs(a - 0.4) < 0.06 ? 0.86 : 1;
-  return lit(c, k * vein * (s > 0 ? 1.03 : 0.93));
+  return lit(c, k * vein * (s > 0 ? 1.06 : 0.86) * (a > 0.9 && t < 0.86 ? 0.7 : 1));
 };
 /** A column's side: ribs and grooves, a dark ring and a pale one at each joint. */
 const flute = (joints: number, ribs: number, foot: RGB, top: RGB, k = 1): Paint => (t, s) => {
@@ -62,7 +62,7 @@ function dishOn(p: Pen, r: Rng, at: Point, n: number, long: number, k = 1, pale 
   for (const row of [1, 0.66]) for (let q = 0; q < n; q++) {
     p.petal(at, turn + ((q + (row < 1 ? 0.5 : 0) + (r() - 0.5) * 0.14) / n) * TURN, long * row * between(r, 0.9, 1), long * row * 0.36 * between(r, 0.9, 1.08), petal(k * between(r, 0.92, 1.05) * (row < 1 ? 1.04 : 0.94), pale), 0, 0.62, 0.4);
   }
-  p.disc(at, long * 0.15, (out, a) => lit(mixed(BONE, RUST, 0.75 * out ** 2), k * (0.92 + 0.16 * Math.sin(a * 9))));
+  p.disc(at, long * 0.19, (out, a) => lit(mixed(BONE, RUST, 0.7 * out ** 3), k * (1.02 + 0.14 * Math.sin(a * 9))));
 }
 /** A whorl seen from its side: a shallow cup of leaves. */
 function cup(p: Pen, r: Rng, x: number, y: number, half: number, rise: number, k: number, n = 7): void {
@@ -204,7 +204,7 @@ function far(b: Brush, r: Rng): void {
     for (let t = 0.18; t < 1; t += 0.075) for (const w of [-1, 1]) {
       const at: Point = [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t];
       gorse.petal(at, w * between(r, 0.6, 1), 11, 2.2, (q) => lit(mixed(MID, TIP, q), m * (w > 0 ? 1.04 : 0.8)), 0, 0.2, 0.9);
-      if (t > 0.5 && r() < 0.4) gorse.disc([at[0] + w * 4, at[1] + 3], between(r, 3, 5.2), (out) => lit(mixed(STRAW, GOLD, 0.25 + out), m * 1.02), 0.85);
+      if (t > 0.4 && r() < 0.62) gorse.disc([at[0] + w * 4, at[1] + 3], between(r, 3.6, 6.4), (out) => lit(mixed(STRAW, GOLD, out * 1.1 - 0.1), m * 1.08), 0.85);
     }
   }
   const cycads = b.pen('cycads');
@@ -334,8 +334,10 @@ const tails: Form = {
       const joints = level === 0 ? 6 : 4;
       for (let j = 1; j <= joints; j++) {
         const t = j / (joints + 0.8);
-        wheelAt(b, plus(foot, LIT, high * (0.06 + 0.86 * t)), high * (0.23 - 0.15 * t) * (level === 0 ? 1 : 1.15), high * (0.11 - 0.03 * t), level === 0 ? 6 : 4, 'spokes', r(), 0.64 + 0.44 * t, { flex: 0.5 });
+        wheelAt(b, plus(foot, LIT, high * (0.06 + 0.86 * t)), high * (0.23 - 0.15 * t) * (level === 0 ? 1 : 1.15), high * (0.11 - 0.03 * t), level === 0 ? 6 : 4, 'spokes', r(), 0.7 + 0.5 * t, { flex: 0.5 });
       }
+      const cone = high * between(r, 0.12, 0.17);
+      turned(b, SHEET, plus(foot, LIT, high * 0.97), [[0.018, 0], [0.036, cone * 0.35], [0.027, cone * 0.75], [0, cone]], level === 0 ? 5 : 3, upright({ cell: 'bole', light: (_, t) => 1.05 + 0.45 * t, tint: [1.28, 1.3, 1.22], up: 0.5 }));
     }
   },
 };

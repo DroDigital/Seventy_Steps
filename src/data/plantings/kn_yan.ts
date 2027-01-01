@@ -21,19 +21,24 @@ const GORSE: Group = { form: 'gorse', share: 1, tall: [1.1, 1.7], many: [3, 5], 
 
 export const KN_YAN: Planting = {
   region: 'kn_yan',
-  bands: { floor: 24, drift: 34, rise: 0.5 },
+  bands: { floor: 30, drift: 30, rise: 0.42, one: true },
   places: [
-    { // "on every side the grassy level extended"
+    { // "on every side the grassy level extended": pale and low, and through it the blue flower runs as a river does, with dark rushes along its one bank
       id: 'level', weight: 0.5, likes: {},
-      floor: [sward(0.5), bluets(0.16), sward(0.24, 0.14, 0.26), moss(0.1)],
-      drifts: [open(0.26), dials(0.24), open(0.14), tails(0.18), open(0.1), dials(0.08, 0.5, 0.8)],
-      tall: { share: 0.13, of: [{ ...SPIRES, share: 0.5 }, { ...CYCADS, share: 0.3 }, { ...GORSE, share: 0.2 }] },
+      floor: [moss(0.1), sward(0.3), sward(0.14, 0.12, 0.22), bluets(0.22), moss(0.08), sward(0.16)],
+      drifts: [open(0.34), tails(0.17), dials(0.2, 0.5, 0.95, 0.9), open(0.13), gorse(0.16)],
+      runs: [
+        [open(0.34), tails(0.17), dials(0.2, 0.5, 0.95, 0.9), open(0.13), gorse(0.16)],
+        [open(0.5), dials(0.24, 0.45, 0.85, 0.9), open(0.26)],
+        [tails(0.2), open(0.3), dials(0.22, 0.55, 1.05, 0.9), open(0.28)],
+      ],
+      tall: { share: 0.24, of: [{ ...SPIRES, share: 0.5 }, { ...CYCADS, share: 0.35 }, { ...GORSE, share: 0.15 }] },
     },
     { // the gorse of Nith, in steps along every slope
       id: 'slope', weight: 0.95, likes: { slope: [0.12, 0.26] },
-      floor: [sward(0.56, 0.14, 0.28), moss(0.3), sward(0.14)],
-      drifts: [gorse(0.34), open(0.22), tails(0.14, 0.4, 0.8), gorse(0.16, 0.9), open(0.14)],
-      tall: { share: 0.1, of: [{ ...CYCADS, share: 0.6 }, { ...GORSE, share: 0.4 }] },
+      floor: [moss(0.3), sward(0.4, 0.14, 0.28), moss(0.1), sward(0.2)],
+      drifts: [open(0.3), gorse(0.42), open(0.16), tails(0.12, 0.4, 0.8)],
+      tall: { share: 0.16, of: [{ ...CYCADS, share: 0.6 }, { ...GORSE, share: 0.4 }] },
     },
     { // the long crest west of Tsath: short grass, and what stands against the light
       id: 'heads', weight: 1.1, likes: { high: [9.5, 12] },
@@ -57,6 +62,7 @@ export const KN_YAN: Planting = {
         [dials(0.5, 0.5, 0.85), open(0.5)],
         [open(0.4), gorse(0.6, 1)],
       ],
+      tall: { share: 0.14, of: [{ ...SPIRES, share: 0.5 }, { ...CYCADS, share: 0.5 }] },
     },
     { // the ancient road: moss on its kerb, and the flower standing in ranks behind, as it was set
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.2, 6] },
@@ -88,6 +94,7 @@ export const KN_YAN: Planting = {
   groves: [
     { groves: 0, lone: 0, radius: [17, 24], apart: 5.6, rows: true, about: ['pyramid', 'altar'], kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [9, 13] }] },
     { groves: 90, lone: 0, radius: [13, 22], apart: 6, rows: true, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 12.5] }] },
+    { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.7, every: 10 }, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [9, 12] }] }, // "lined with huge trees"
     { groves: 0, lone: 90, radius: [8, 12], apart: 7, kinds: [{ kind: 'tree', form: 'candelabra', weight: 1, tall: [8, 14] }] },
   ],
   solids: [{ form: 'cave_grove', per: 90, many: [1, 3, 3], tall: [6, 10.5], likes: { slope: [0.5, 0.2] } }],
