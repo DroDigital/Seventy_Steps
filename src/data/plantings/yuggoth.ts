@@ -10,7 +10,7 @@ const g = (form: string, share: number, tall?: readonly [number, number], thick?
 const bare = (share: number): Grown => ({ form: '', share });
 
 /** A bed from its runnel to its middle, ten shares in all: the pitch, the kerb of pale beads, and what closes the rest of it. */
-const bed = (...rest: readonly Grown[]): readonly Grown[] => [g('pitch', 1.3, [0.02, 0.035], 0.6), g('puffs', 0.7, [0.07, 0.14]), ...rest];
+const bed = (...rest: readonly Grown[]): readonly Grown[] => [g('pitch', 1.3, [0.022, 0.036], 1), g('puffs', 0.7, [0.07, 0.14]), ...rest];
 
 export const YUGGOTH: Planting = {
   region: 'yuggoth',
@@ -30,13 +30,14 @@ export const YUGGOTH: Planting = {
         { form: 'terraces', share: 4, tall: [2.1, 4.2], many: [1, 3, 3, 4], spread: 1.5 },
         { form: 'pipes', share: 2.4, tall: [1.5, 2.8], many: [2, 3, 4], spread: 1.3 },
         { form: 'fungus_rods', share: 1.6, tall: [1.3, 2.1], many: [1, 2, 3], spread: 1.5 },
+        { form: 'nets', share: 1.5, tall: [0.7, 1.6], many: [2, 3, 5], spread: 1.1 },
       ] },
     },
     { // at the foot of whatever was built or has fallen
       id: 'stones', weight: 1.1, likes: { wall: [0.3, 0.62] },
       floor: [g('folds', 1.2, [0.14, 0.27]), g('puffs', 0.8, [0.08, 0.17]), g('crust', 3, [0.06, 0.12]), g('pins', 1.6, [0.2, 0.34])],
       drifts: [g('parasols', 2, [0.35, 0.85], 0.7), bare(1), g('coral', 1.6, [0.34, 0.7], 0.8), bare(1), g('urns', 1.2, [0.3, 0.6], 0.7)],
-      tall: { share: 0.24, of: [{ form: 'pipes', share: 1, tall: [1.3, 2.4], many: [2, 3], spread: 1.1 }, { form: 'terraces', share: 1, tall: [1.8, 3.2], many: [1, 3], spread: 1.3 }] },
+      tall: { share: 0.24, of: [{ form: 'pipes', share: 1, tall: [1.3, 2.4], many: [2, 3], spread: 1.1 }, { form: 'terraces', share: 1, tall: [1.8, 3.2], many: [1, 3], spread: 1.3 }, { form: 'nets', share: 1.3, tall: [0.7, 1.5], many: [1, 3], spread: 0.9 }] },
     },
     { // along a way: a kerb of bone beads, a rank of goblets, and the fans behind them
       id: 'verge', weight: 1.5, likes: { road: [-0.5, 0.2, 3, 4.2] },
@@ -50,7 +51,7 @@ export const YUGGOTH: Planting = {
     },
     { // on the heads of the hills, against the sky
       id: 'heads', weight: 0.95, likes: { high: [12, 14.5] },
-      floor: [g('pitch', 1, [0.02, 0.035], 0.5), g('crust', 3, [0.05, 0.1]), g('pins', 5, [0.2, 0.38]), g('folds', 1, [0.16, 0.3])],
+      floor: [g('pitch', 1, [0.022, 0.036], 0.9), g('crust', 3, [0.05, 0.1]), g('pins', 5, [0.2, 0.38]), g('folds', 1, [0.16, 0.3])],
       drifts: [bare(1.6), g('rods', 4, [0.5, 1.05], 0.85), g('fans', 2, [0.6, 1.2], 0.8), g('rods', 2.4, [0.6, 1.1], 0.8)],
       tall: { share: 0.5, of: [
         { form: 'pipes', share: 3, tall: [1.7, 3], many: [2, 3, 4], spread: 1.5 },

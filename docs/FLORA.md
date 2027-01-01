@@ -466,7 +466,7 @@ its people planted ages ago still stands square in its rows. It is the one realm
 **One shape language, three strokes.** *The wheel*: leaves in level whorls, one over the other up a stem; the same wheel is the bough of the evergreen and the crown of the cycad. *The flute*: a ribbed column, jointed, a pale ring at each joint. *The dish*: a flower
 that looks straight up and holds itself level.
 
-**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#8799bd` to `#d2dce6`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
+**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7f95c1` to `#c8d6e9`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
 what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
 of that light (`heart` .09) so that its rivers are still seen at forty metres.
 
@@ -488,7 +488,7 @@ of that light (`heart` .09) so that its rivers are still seen at forty metres.
 | *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, monoliths, ruins, walls; the evergreens |
 
 **The places.** *The level*: pale sward, and through it the blue flower runs as a river does, in bands of six or eight metres that wind along the contour, rushes on one bank, the gorse far off; from a hill one sees blue rivers on a grey plain. *The slopes*:
-gorse in steps, moss between. *The crests*: short sward, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
+gorse in steps, moss between. *The crests*: short sward, the blue flower lying in one band across it, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
 has walked since, cycads. There is one about each pyramid and altar of the land, and some on the open plain. *The road*: an avenue of the same trees, a pair to ten metres, moss on the kerb, the flower or the rush in a rank behind it. *The gardens*: a wheel of beds
 with six ways in: rushes outermost, dials, bluets, moss between them, spires in the middle.
 
@@ -513,7 +513,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Pitch* | it creeps, its skin drawn into ropes | flat | the runnel between two beds; the ways into a garden |
+| *Pitch* | it creeps, its skin drawn into ropes; it lies close, for where the ground shows through it in the lantern it is a field of embers | flat | the runnel between two beds; where the land is level it stands in a tarn; the ways into a garden |
 | *Puffs* | warted beads of bone | 0.07–0.17 | the kerb of every bed |
 | *Crust* | lobed shells that have grown a ring at a time | 0.05–0.12 | the floor of most beds |
 | *Pins* | black hairs, each with a bead on it | 0.14–0.38 | the floor of the black beds; crests |
@@ -523,6 +523,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 | *Rods* | black clubs, ashen where they have ripened | 0.3–1.05 | beds; the crests, in hundreds, against the sky |
 | *Parasols* | caps on black stalks, pleated beneath | 0.35–1.35 | beds; the inmost ring of a garden |
 | *Fans* | pleated shells, standing | 0.5–1.2 | beds |
+| *Nets* | a ball of one skin that is all pores: one sees through it | 0.7–1.6 | by twos, threes and fives in the beds and at the foot of walls |
 | *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.8–4.8 | singly and by threes; gardens' hearts |
 | *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
 | *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |
