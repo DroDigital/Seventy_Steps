@@ -22,13 +22,13 @@ const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) 
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const browser = await chromium.launch({ timeout: 240_000, executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
 await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
 const began = Date.now();
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html`);
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html`, { timeout: 240_000 });
 await page.waitForFunction(() => window.plantsReady, null, { timeout: 180_000 });
 const lap = (what) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${what}`);
 lap('ready');

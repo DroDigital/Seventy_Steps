@@ -1,6 +1,6 @@
 /**
  * Where a planted realm's growth lies low (2027-01-01; docs/FLORA.md, "Planting a realm"): about a fight, from its middle outward in a second, and risen again after it in three; about every foe that is not
- * yet after anyone, so that none is hidden from whoever looks; and between the lens and the investigator. The shader lays each plant down as far as these say (shaders/planted.ts `plantCap`), and what was
+ * yet after anyone, and what the fallen have left, so that none is hidden from whoever looks; and between the lens and the investigator. The shader lays each plant down as far as these say (shaders/planted.ts `plantCap`), and what was
  * sculpted goes by the same (stands.ts). It reads the game and writes none of it. Render only.
  */
 
@@ -12,6 +12,7 @@ import { plantUniforms } from './material';
 
 const HIGH = 20; // metres: as high as it may grow
 const F = PLANTED.fight;
+const LEFT = 0.9; // metres about what was left lying
 const LENS = 12; // metres: farther from him than this it is no lens of his
 
 /** How high a plant may stand at (x, z), as the shader has it (the lens's own way apart). */
@@ -29,6 +30,16 @@ export function createClearings(g: Game): Clearings {
   const fight = { x: 0, z: 0, r: 0, cap: HIGH, since: 0 };
   const near = Array.from({ length: CLEARINGS - 1 }, () => ({ id: -1, d: Infinity, x: 0, z: 0, r: 0 }));
   let last = -1;
+  let kept = 0;
+
+  /** Among the nearest that are laid low for, if it is one of them. */
+  const keep = (id: number, d: number, x: number, z: number, r: number): void => {
+    if (d >= PLANTED.seen.within) return;
+    let k = kept < near.length ? kept++ : near.length - 1;
+    if (near[k]!.d <= d) return;
+    for (; k > 0 && near[k - 1]!.d > d; k--) Object.assign(near[k]!, near[k - 1]!);
+    Object.assign(near[k]!, { id, d, x, z, r });
+  };
 
   return {
     update(camera, time, alpha) {
@@ -40,7 +51,8 @@ export function createClearings(g: Game): Clearings {
       if (!tr) return;
       const [mx, mz] = [tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, tr.prev.z + (tr.pos.z - tr.prev.z) * alpha];
       // Who is in the fight, and who is not.
-      let [n, sx, sz, kept] = [1, mx, mz, 0];
+      let [n, sx, sz] = [1, mx, mz];
+      kept = 0;
       for (const s of near) [s.id, s.d] = [-1, Infinity];
       for (const [id, brain] of c.brain) {
         if (c.dead.has(id) || isAbsent(g, id) || isUnroused(g, id)) continue;
@@ -51,12 +63,11 @@ export function createClearings(g: Game): Clearings {
           sx += p.x;
           sz += p.z;
           n++;
-        } else if (d < PLANTED.seen.within && brain.state !== 'hidden') {
-          let k = kept < near.length ? kept++ : near.length - 1;
-          if (near[k]!.d <= d) continue;
-          for (; k > 0 && near[k - 1]!.d > d; k--) Object.assign(near[k]!, near[k - 1]!);
-          Object.assign(near[k]!, { id, d, x: p.x, z: p.z, r: (c.body.get(id)?.radius ?? 0.5) + PLANTED.seen.reach });
-        }
+        } else if (brain.state !== 'hidden') keep(id, d, p.x, p.z, (c.body.get(id)?.radius ?? 0.5) + PLANTED.seen.reach);
+      }
+      for (const left of [c.drop, c.loot]) for (const id of left.keys()) {
+        const p = c.transform.get(id)?.pos;
+        if (p) keep(id, Math.hypot(p.x - mx, p.z - mz), p.x, p.z, LEFT);
       }
       if (n > 1) {
         const [x, z] = [sx / n, sz / n];
