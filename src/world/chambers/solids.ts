@@ -411,7 +411,7 @@ function deckParts(m: Making): void {
         const shut = t <= (s.closed ?? 0);
         put('stair', box(x + dx * t, z + dz * t, wide, long / n / 2, dx, dz, shut ? s.solid! : ya - s.thick, (ya + yb) / 2 - HAIR, { under: true }));
       }
-      if (s.closed !== undefined && s.closed < long - 0.05) endFace(m, k.index, { x: x + dx * s.closed, z: z + dz * s.closed }, dx, dz, wide, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / long - s.thick);
+      if (s.closed !== undefined && s.closed > 0 && s.closed < long - 0.05) endFace(m, k.index, { x: x + dx * s.closed, z: z + dz * s.closed }, dx, dz, wide, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / long - s.thick);
       edgeParts(m, k.edges, k.index, [], (e) => {
         const t = ((e.a.x + e.b.x) / 2 - x) * dx + ((e.a.z + e.b.z) / 2 - z) * dz;
         return t <= (s.closed ?? 0) ? s.solid! : Math.min(e.ya, e.yb) - s.thick;
@@ -435,7 +435,7 @@ function deckParts(m: Making): void {
       }
       const d = k.def as { r0: number; core?: 'newel' | 'open' };
       if (p.r0 > 0.01 && d.core !== 'open' && p.r0 < 0.7) put('newel', { kind: 'cylinder', x: p.x, z: p.z, radius: p.r0, y0: s.y0 - 0.02, y1: s.y1 + 1 });
-      if (s.closed !== undefined && s.closed < whole - 0.02) {
+      if (s.closed !== undefined && s.closed > 0 && s.closed < whole - 0.02) {
         const o = place(rm, s.closed);
         const a = p.from + by * s.closed;
         endFace(m, k.index, o, Math.cos(a) * by, Math.sin(a) * by, hr, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / whole - s.thick);

@@ -142,6 +142,9 @@ function hewn(points: readonly UV[], rough: number): UV[] {
   return line;
 }
 
+/** How many sides a round wall has: so many that none is longer than a man and a half lying down, and a middle of one toward each quarter, where doorways are. */
+const sidesFor = (r: number): number => Math.max(CHAMBER.sides, 4 * Math.ceil((2 * Math.PI * r) / CHAMBER.side / 4));
+
 /** A shape's corners in its own frame, clockwise seen from above. */
 export function shapePoints(s: Shape): UV[] {
   switch (s.kind) {
@@ -152,9 +155,9 @@ export function shapePoints(s: Shape): UV[] {
       return [[-w + c, l], [w - c, l], [w, l - c], [w, -l + c], [w - c, -l], [-w + c, -l], [-w, -l + c], [-w, l - c]];
     }
     case 'round':
-      return sided(s.sides ?? CHAMBER.sides, 0).map(([u, v]) => [u * s.r, v * s.r]);
+      return sided(s.sides ?? sidesFor(s.r), 0).map(([u, v]) => [u * s.r, v * s.r]);
     case 'oval':
-      return sided(s.sides ?? CHAMBER.sides, 0).map(([u, v]) => [(u * s.wide) / 2, (v * s.long) / 2]);
+      return sided(s.sides ?? sidesFor(Math.max(s.wide, s.long) / 2), 0).map(([u, v]) => [(u * s.wide) / 2, (v * s.long) / 2]);
     case 'ngon':
       return sided(s.n, 180).map(([u, v]) => [u * s.r, v * s.r]);
     case 'apse': {

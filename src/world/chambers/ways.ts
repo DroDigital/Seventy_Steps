@@ -36,6 +36,7 @@ const unit = (x: number, z: number): XZ => {
   const l = Math.hypot(x, z) || 1;
   return { x: x / l, z: z / l };
 };
+const DEEP = 5; // metres that the wall's line may stand forward or back within an opening: a star's point does
 const SHARP = Math.cos((35 * Math.PI) / 180); // two sides that turn more than this are a corner, not a curve
 
 /** The place `far` metres along a wall from a place on it (clockwise, or against it if `far` is under 0), stopping at a true corner. */
@@ -108,6 +109,7 @@ function mouth(p: Poly, at: XZ, out: XZ, half: number, near: number): (Omit<Mout
       const q = p[i]!;
       const side = (q.x - at.x) * right.x + (q.z - at.z) * right.z;
       if (Math.abs(side) > half + 0.02) return null; // the wall leaves the opening: it goes round a corner, or the other way about
+      if (Math.abs((q.x - at.x) * out.x + (q.z - at.z) * out.z - (l.t + r.t) / 2) > DEEP) return null; // the opening is as broad as a whole arm of the chamber, and the line goes round that
       if (Math.hypot(q.x - line[line.length - 1]!.x, q.z - line[line.length - 1]!.z) > 1e-6) line.push({ x: q.x, z: q.z });
       if (i === r.edge) break;
     }

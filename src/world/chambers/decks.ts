@@ -21,6 +21,7 @@ import { floorsIn, inThroat, roofAt } from './surfaces';
 import type { ChamberLayout, DeckEdge, LadderLayout, LiftLayout, Surface, WayLayout } from './types';
 
 const DEG = Math.PI / 180;
+const SHORT = 3; // metres by which a ladder may be drawn short of the hatch over it
 const CRAWL = 1.2; // metres of air under a stair, with less than which it is closed beneath
 
 export const boxAbout = (r: readonly Region[]): Surface['box'] => boxOf(r.flatMap((q) => q.outer));
@@ -122,7 +123,7 @@ function ringDeck(c: ChamberLayout, d: RingDeck, index: number): Surface | null 
 
 /** How far from its foot an open stair is closed beneath: `clear(t)` is the air under it at `t`. */
 function closedTo(long: number, step: number, clear: (t: number) => number): number {
-  for (let t = 0; t < long; t += step) if (clear(t) > CRAWL) return t;
+  for (let t = 0; t < long; t += step) if (clear(t) > CRAWL) return t || -1; // (-1: nowhere; its foot is a landing's edge in the air)
   return long;
 }
 
@@ -188,16 +189,19 @@ export function surfaceOf(c: ChamberLayout, d: Deck, index: number): Surface | n
   }
 }
 
-export function ladderOf(c: ChamberLayout, d: Extract<Deck, { kind: 'ladder' }>, index: number): LadderLayout {
+/** A ladder; one that is drawn to end under a hatch in the roof goes on up through it. */
+export function ladderOf(c: ChamberLayout, ways: readonly WayLayout[], d: Extract<Deck, { kind: 'ladder' }>, index: number): LadderLayout {
   const drawn = toWorld(c.frame, d.at[0], d.at[1]);
   const to = toWorld(c.frame, ...around(d.at, 1, d.face));
   const [dx, dz] = [to.x - drawn.x, to.z - drawn.z];
   const wall = nearestOn(c.outline, drawn.x, drawn.z);
   const o = wayOut(c.outline, wall.edge);
   const p = wall.d < 0.6 && !inside(c.outline, drawn.x, drawn.z) ? { x: wall.x - o.x * 0.12, z: wall.z - o.z * 0.12 } : drawn; // (one drawn a little outside leans on the wall)
+  const head = c.base + Math.max(d.y0, d.y1);
+  const through = c.hatches.filter((h) => h.up && nearestOn(h.hole, p.x, p.z).d < 1).map((h) => ways[h.way]!.sill).find((y) => y > head && y - head < SHORT);
   const { off } = CHAMBER.ladder; // (where its floors are is found when they are all made: lay.ts, mason.ts `standsBy`)
   return {
-    deck: index, x: p.x, z: p.z, yaw: Math.atan2(dx, dz), y0: c.base + Math.min(d.y0, d.y1), y1: c.base + Math.max(d.y0, d.y1), look: d.look ?? 'iron',
+    deck: index, x: p.x, z: p.z, yaw: Math.atan2(dx, dz), y0: c.base + Math.min(d.y0, d.y1), y1: through ?? head, look: d.look ?? 'iron',
     foot: { x: p.x - dx * off, z: p.z - dz * off }, head: { x: p.x + dx * off, z: p.z + dz * off },
   };
 }
@@ -229,7 +233,8 @@ export function beyond(c: ChamberLayout, ways: readonly WayLayout[], x: number, 
     if (!w.walked || y >= w.sill + w.high || y < w.sill - CHAMBER.step) continue;
     return y - w.sill <= CHAMBER.step ? { is: 'join', drop: Math.max(0, y - w.sill) } : { is: 'open', drop: y - w.sill };
   }
-  const solid = (qx: number, qz: number): boolean => !inside(c.outline, qx, qz) || c.masses.some((m) => m.y0 <= y + 0.1 && m.y1 > y + 0.5 && inside(m.outline, qx, qz));
+  const solid = (qx: number, qz: number): boolean => !inside(c.outline, qx, qz) || c.masses.some((m) => m.y0 <= y + 0.1 && m.y1 > y + 0.5 && inside(m.outline, qx, qz))
+    || c.surfaces.some((s) => !s.climb && !s.spiral && s.solid !== undefined && s.solid <= y + 0.1 && s.y0 > y + CHAMBER.step && s.region.some((r) => insideRegion(r, qx, qz))); // (the flank of a solid floor, in which a stair's well is cut)
   if (solid(px, pz)) return { is: 'wall', drop: 0 };
   let below = -Infinity;
   let level = Infinity;
@@ -239,6 +244,7 @@ export function beyond(c: ChamberLayout, ways: readonly WayLayout[], x: number, 
   }
   if (level < Infinity) return { is: 'join', drop: Math.max(0, level) };
   if (solid(x + nx * CRACK, z + nz * CRACK)) return { is: 'wall', drop: 0 };
+  for (const far of [CRACK / 2, CRACK]) if (floorsIn(c, x + nx * far, z + nz * far).some((f) => Math.abs(f - y) <= CHAMBER.step)) return { is: 'join', drop: 0 }; // (two decks drawn a hand apart)
   return { is: 'open', drop: y - (below > -Infinity ? below : c.low) };
 }
 

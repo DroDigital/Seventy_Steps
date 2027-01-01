@@ -15,7 +15,7 @@ import { CHAMBER, type ColumnRow, type Deck, type UV } from '../../data/chambers
 import { SKINS } from '../../data/skins';
 import type { DungeonLayout } from '../dungeonKit';
 import { airOver, areaIn } from './decks';
-import { areaOf, between, boxesMeet, boxOf, crossing, frameIn, inset, outlineOf, inside, insideRegion, nearestOn, toWorld, within, type Poly } from './outline';
+import { areaOf, between, boxesMeet, boxOf, crossing, frameIn, inset, outlineOf, inside, insideRegion, nearestOn, toWorld, within, type Poly, type Region } from './outline';
 import { headOver } from './mason';
 import { BY, navOf, nodeAt, reached, type Nav } from './nav';
 import { placed as puts, placesOf } from './puts';
@@ -256,7 +256,10 @@ function decks(f: Faults, c: ChamberLayout, all: readonly WayLayout[], lifts: Se
       lifts.add(d.id);
       return lift(f, who, c, i);
     }
-    if (!s) return f.say(who, 'it lies wholly outside the walls');
+    if (!s) {
+      if (d.kind !== 'floor' || !planOf(c, d).length) f.say(who, 'it lies wholly outside the walls');
+      return;
+    }
     if (d.kind === 'flight' && s.climb) {
       const { x, z, dx, dz, long } = s.climb;
       const steep = Math.atan2(s.y1 - s.y0, long) * DEG;
@@ -471,7 +474,9 @@ function walked(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayo
     stood.add(nav.room[n]!);
     if (to[n]) come.add(nav.room[n]!);
   }
-  const lost = list.filter((c) => stood.has(c.index) && !come.has(c.index));
+  // (a chamber that is only looked into, through windows and over balconies or down a well nobody lives to the bottom of, is there to be seen)
+  const only = (c: ChamberLayout): boolean => !all.some((w) => w.walked && (w.a.chamber === c || w.b?.chamber === c) && !(w.kind === 'hatch' && w.drop > CHAMBER.drop.most && !c.ladders.length));
+  const lost = list.filter((c) => stood.has(c.index) && !come.has(c.index) && !only(c));
   if (lost.length) { // said once, and by the ways at which one is stopped: the rest follow from them
     const stops = all.filter((w) => w.b && come.has(w.a.index) !== come.has(w.b.index) && stood.has(w.a.index) && stood.has(w.b.index) && w.walked);
     f.say(lost.map((c) => c.def.id).join(', '), `nobody can come there from the entrance${stops.length ? `; it ends at the way${stops.length > 1 ? 's' : ''} ${stops.map((w) => `${wayName(w)} at ${f.at(w.x, w.z)}`).join(', ')}` : ', by any way'}`);
@@ -493,10 +498,10 @@ function walked(f: Faults, list: readonly ChamberLayout[], all: readonly WayLayo
       const d = on < 0 ? null : c.def.decks![on]!;
       const s = on < 0 ? c.surfaces[0]! : c.decks[on]!.surface;
       if ((!s || !isPlain(s) || areaIn(on < 0 ? c.ground : s.region) < 1.2) && d?.kind !== 'lift') continue;
-      if (!k.to && s && ((on < 0 && deepUnder(nav, to, c)) || plinth(s))) continue;
+      if (!k.to && s && ((on < 0 && deepUnder(nav, to, c)) || plinth(s) || (on >= 0 && (c.decks[on]!.laid || (d?.kind === 'floor' && d.seen))))) continue;
       const who = d ? `${c.def.id}, ${deckName(d, on)}` : `${c.def.id}, its floor`;
       const p = { x: nav.x[k.lost]!, z: nav.z[k.lost]! };
-      if (!k.to) f.say(who, `nobody can come to it (at ${f.at(p.x, p.z)}, ${f.y(nav.y[k.lost]!)})`);
+      if (!k.to) f.say(who, `nobody can come to it (at ${f.at(p.x, p.z)}, ${f.y(nav.y[k.lost]!)})${on < 0 || !s ? '' : s.solid === undefined ? '; if it is only to be looked at, say `seen: true`' : '; if nobody is to, make it a mass'}`);
       else if (k.back < k.to * 0.5) f.say(who, `one who comes to it cannot leave it again (at ${f.at(p.x, p.z)}, ${f.y(nav.y[k.lost]!)})`);
     }
     for (const { def: d, surface: s, index } of c.decks) {
@@ -531,7 +536,10 @@ function deepUnder(nav: Nav, to: Uint8Array, c: ChamberLayout): boolean {
 const plinth = (s: Surface): boolean => s.solid !== undefined && s.y0 - s.solid <= 2 && areaIn(s.region) < 8;
 
 /** Whether the stair that goes through a deck has taken most of it: the landing drawn in the course of a winding stair, whose treads are its floor. */
-const eaten = (c: ChamberLayout, d: Deck, s: Surface): boolean => d.kind === 'floor' && areaIn(s.region) < 0.7 * areaIn(within([outlineOf(d.shape, frameIn(c.frame, d.at, d.turn))], [c.outline]));
+const eaten = (c: ChamberLayout, d: Deck, s: Surface): boolean => d.kind === 'floor' && areaIn(s.region) < 0.7 * areaIn(planOf(c, d));
+
+/** What of a flat deck lies within the walls, as it was drawn. */
+const planOf = (c: ChamberLayout, d: Extract<Deck, { kind: 'floor' }>): Region[] => within([outlineOf(d.shape, frameIn(c.frame, d.at, d.turn))], [c.outline]);
 
 /** Whether a surface is anywhere broad enough for a body: a shelf is not. */
 const broad = (s: Surface): boolean => s.region.some((r) => inset(r.outer, -BODY.r).length > 0);

@@ -26,7 +26,7 @@ import { halfAt } from './ways';
 
 const DEG = Math.PI / 180;
 const HEAD = CHAMBER.body.h + 0.15; // metres over a tread in which a climber's head is
-const STRIDE = 1.5; // the widest gap between a stair's end and a deck, or a doorway and the stair it opens by, that is floored over...
+const STRIDE = 1.8; // the widest gap between a stair's end and a deck, or a doorway and the stair it opens by, that is floored over...
 const REACH = 3.2; // ...and between a stair's end and the doorway it leads to
 
 type Flight = Extract<Deck, { kind: 'flight' }>;
@@ -158,7 +158,7 @@ export function landings(c: ChamberLayout, ways: readonly WayLayout[]): Deck[] {
     const level = (x: number, z: number): boolean => near(x, z, e.y) || c.mouths.some((m) => ways[m.way]!.walked && Math.abs(ways[m.way]!.sill - e.y) <= CHAMBER.step && !inside(c.outline, x, z) && inThroat(ways[m.way]!, x, z));
     const joined = [0.2, 0.5, 0.8].filter((t) => {
       const p = mid(e.a, e.b, t);
-      return level(p.x + e.on.x * 0.2, p.z + e.on.z * 0.2);
+      return level(p.x + e.on.x * 0.03, p.z + e.on.z * 0.03);
     }).length;
     const m = mid(e.a, e.b);
     const strip = (far: number): Poly => [e.a, e.b, { x: e.b.x + e.on.x * far, z: e.b.z + e.on.z * far }, { x: e.a.x + e.on.x * far, z: e.a.z + e.on.z * far }];
@@ -171,8 +171,8 @@ export function landings(c: ChamberLayout, ways: readonly WayLayout[]): Deck[] {
     });
     if (steps.length) wanted.push({ plan: hull([e.a, e.b, ...steps.flatMap((k) => k.line)]), y: e.y });
     if (joined >= 2) continue;
-    let far = 0.3;
-    while (far <= STRIDE && !level(m.x + e.on.x * far, m.z + e.on.z * far)) far += 0.1;
+    let far = 0.05;
+    while (far <= STRIDE && !level(m.x + e.on.x * far, m.z + e.on.z * far)) far += 0.05;
     if (far <= STRIDE) wanted.push({ plan: strip(far + 0.05), y: e.y });
     else if (doors.length && !steps.length) { // a doorway beside its last steps, and nothing beyond them but the wall: the stair's head is floored to that
       far = 0.3;
@@ -221,7 +221,7 @@ export function standsBy(l: LadderLayout, head: boolean, floors: (x: number, z: 
   const way = head ? 1 : -1;
   const tries: [ahead: number, aside: number][] = [];
   for (const far of [off, 0.55, 0.9, 1.1]) tries.push([far * way, 0]);
-  for (const far of [off, 0.9, 1.1]) tries.push([0, far], [0, -far]);
+  for (const far of [off, 0.9, 1.1, 1.3, 1.5]) tries.push([0, far], [0, -far]);
   for (const far of head ? [off, 0.9, 1.1, 1.3, 1.45] : [off, 0.9]) tries.push([-far * way, 0]);
   for (const room of [0.3, 0.12]) { // (first a place with a floor all about it)
     for (const [a, s] of tries) {
@@ -247,7 +247,8 @@ export function headOver(c: ChamberLayout, m: Mouth, sill: number, head: HeadFor
   let most = -Infinity;
   for (const s of [-0.97, -0.75, -0.4, 0, 0.4, 0.75, 0.97]) {
     const side = (s * wide) / 2;
-    const [x, z] = [m.x - m.out.x * 0.08 - m.out.z * side, m.z - m.out.z * 0.08 + m.out.x * side];
+    let [x, z] = [m.x - m.out.x * 0.08 - m.out.z * side, m.z - m.out.z * 0.08 + m.out.x * side];
+    for (let k = 0; k < 40 && !inside(c.outline, x, z); k++) [x, z] = [x - m.out.x * 0.08, z - m.out.z * 0.08]; // (a round wall, or a star's arm, stands farther in at the sides)
     most = Math.max(most, sill + risesTo(head, wide, high, Math.abs(side)) - roofAt(c, x, z));
   }
   return most;
@@ -264,7 +265,9 @@ export function headFor(at: readonly (readonly [ChamberLayout, Mouth])[], sill: 
   const fits = (high: number): boolean => at.every(([c, m]) => headOver(c, m, sill, head, wide, high) <= 0.011);
   if (fits(drawn)) return drawn;
   for (let high = Math.floor((drawn - 0.01) * 20) / 20; high >= Math.max(least, drawn - LOWER) - 1e-6; high -= 0.05) if (fits(high)) return Math.round(high * 100) / 100;
-  if (at.every(([c, m]) => headOver(c, m, sill, head, wide, drawn) <= 0.011 || lunetteOf(c, m, -1, sill, head, wide, drawn))) return drawn;
+  for (let high = drawn; high >= Math.max(least, drawn - LOWER) - 1e-6; high -= 0.05) {
+    if (at.every(([c, m]) => headOver(c, m, sill, head, wide, high) <= 0.011 || lunetteOf(c, m, -1, sill, head, wide, high))) return Math.round(high * 100) / 100;
+  }
   for (let high = Math.floor((drawn - 0.01) * 20) / 20; high >= least - 1e-6; high -= 0.05) if (fits(high)) return Math.round(high * 100) / 100;
   return drawn;
 }
@@ -274,7 +277,7 @@ export function lunetteOf(c: ChamberLayout, m: Mouth, way: number, sill: number,
   if (headOver(c, m, sill, head, wide, high) <= 0.011) return null;
   const right = { x: -m.out.z, z: m.out.x };
   const inward = (p: XZ): number => (m.x - p.x) * m.out.x + (m.z - p.z) * m.out.z; // how far in from the doorway's middle the wall's line stands at its sides
-  for (let deep = Math.max(0.1, ...m.line.map(inward)) + 0.05; deep <= DORMER; deep += 0.1) {
+  for (let deep = Math.max(0, ...m.line.map(inward)) + 0.3; deep <= DORMER; deep += 0.1) {
     const at = { ...m, x: m.x - m.out.x * deep, z: m.z - m.out.z * deep };
     if (!inside(c.outline, at.x, at.z)) return null;
     if (headOver(c, at, sill, head, wide, high) > 0.011) continue;

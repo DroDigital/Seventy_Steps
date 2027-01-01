@@ -26,7 +26,7 @@ export type PlanXZ = readonly [x: number, z: number];
 
 export type Shape =
   | { kind: 'rect'; wide: number; long: number; cut?: number } // `wide` along u, `long` along v; `cut`: its corners cut off by so much
-  | { kind: 'round'; r: number; sides?: number } // (24 sides unless said; `r` is to the middle of a side, so that a doorway in it lies where one measures it)
+  | { kind: 'round'; r: number; sides?: number } // (24 sides unless said, or as many as keep each under 2.6 m; `r` is to the middle of a side, so that a doorway in it lies where one measures it)
   | { kind: 'oval'; wide: number; long: number; sides?: number }
   | { kind: 'ngon'; n: number; r: number } // a flat side toward v-; `r` to the middle of a side
   | { kind: 'apse'; wide: number; long: number; at?: 'far' | 'both'; sides?: number } // `long` is the whole length, its end (v+) a half round of `sides` (11); 3 or 5 make a choir's polygon
@@ -62,8 +62,8 @@ export interface Hole {
 }
 
 export type Deck =
-  /** A flat floor of any outline, cut to the chamber's walls where it is drawn past them. `under`: solid down to what it stands on, or open beneath; unless said, solid under 1.2 m of height and open above it. */
-  | { kind: 'floor'; at: UV; turn?: number; shape: Shape; y: number; under?: 'solid' | 'open'; rail?: Edge | readonly Edge[]; thick?: number; holes?: readonly Hole[] }
+  /** A flat floor of any outline, cut to the chamber's walls where it is drawn past them. `seen`: what is left of a broken one, only to be looked at. `under`: solid down to what it stands on, or open beneath; unless said, solid under 1.2 m of height and open above it. */
+  | { kind: 'floor'; at: UV; turn?: number; shape: Shape; y: number; under?: 'solid' | 'open'; rail?: Edge | readonly Edge[]; thick?: number; holes?: readonly Hole[]; seen?: true }
   /** A gallery along all the walls, `inner` metres deep, but for the `gap`s: from one place of the wall clockwise to another, each said as an angle about the middle or as the place itself. */
   | { kind: 'ring'; inner: number; y: number; rail?: Edge; gap?: readonly (readonly [from: number | UV, to: number | UV])[]; thick?: number }
   /** A straight stair or ramp from the middle of its foot to the middle of its head. `rail`: left and right of one who climbs it. */
@@ -247,7 +247,8 @@ export const CHAMBER = {
   apart: 0.9, // metres of solid between two chambers' walls at the least: each keeps its half (that and a hand's breadth of slack for walls drawn to 0.05)
   over: 0.5, // metres of solid kept over a roof and under a floor, so that two chambers over one another have a metre between them
   outer: 0.8, // a wall that stands over the land, unless `outside` says
-  sides: 24, // of a round chamber
+  sides: 24, // of a round chamber at the least...
+  side: 2.6, // ...and the longest that one of them is, metres: a great rotunda has more
   rough: 0.35, // a cave wall's: metres it stands in from its line, give or take as much
   cavePiece: 1.1, // metres between the points a cave's line is cut into
   way: { wide: 2.4, high: 3, leastWide: 1.1, leastHigh: 2, sill: 1, longest: 9, skew: 50 }, // (a window's sill over the floor; the longest passage through the solid; degrees a wall may lie askew to its way)

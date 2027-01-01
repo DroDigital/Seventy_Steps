@@ -64,7 +64,8 @@ function wayOf(def: WayDef, index: number, dungeon: string, a: RoomLayout, b: Ro
   if (kind === 'hatch') {
     if (!cb || !b) return 'a hatch leads down into a chamber';
     const o = at ?? { x: cb.frame.x, z: cb.frame.z };
-    const throat = outlineOf(def.shape ?? { kind: 'rect', wide, long: def.long ?? wide }, { ...ca.frame, x: o.x, z: o.z });
+    const drawn = outlineOf(def.shape ?? { kind: 'rect', wide, long: def.long ?? wide }, { ...ca.frame, x: o.x, z: o.z });
+    const throat = def.shape ? (within(linesOf(within([drawn], linesOf(inset(ca.outline, -0.12)))), linesOf(inset(cb.outline, -0.12)))[0]?.outer ?? drawn) : drawn; // (a hole broken through goes no farther than the two rooms it joins)
     const sill = def.y === undefined ? ca.floor : base + def.y;
     const [u, v] = [cb.frame.cos * (o.x - cb.frame.x) + cb.frame.sin * (o.z - cb.frame.z), cb.frame.sin * (o.x - cb.frame.x) - cb.frame.cos * (o.z - cb.frame.z)];
     const roof = Math.min(cb.floor + cb.roof(u, v), cb.top);
@@ -124,7 +125,7 @@ function furnish(c: ChamberLayout, ways: readonly WayLayout[]): void {
     c.low = Math.min(c.low, p.floor);
   }
   drawn.forEach((d, i) => { if (d.kind === 'lift') c.lifts.push(liftOf(c, d, i)); });
-  drawn.forEach((d, i) => { if (d.kind === 'ladder') c.ladders.push(ladderOf(c, d, i)); });
+  drawn.forEach((d, i) => { if (d.kind === 'ladder') c.ladders.push(ladderOf(c, ways, d, i)); });
   c.masses = massesOf(c);
   const surfaces: (Surface | null)[] = [];
   const stand = (d: Deck): void => {

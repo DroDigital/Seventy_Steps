@@ -24,7 +24,7 @@ export interface Surface {
   spiral?: { x: number; z: number; r0: number; r1: number; from: number; sweep: number }; // radians: the world's angle of its foot (0 looks to -z, clockwise) and how far round it goes, signed
   solid?: number; // it is solid beneath, down to this height
   thick: number; // of what is under one's feet, where it is not solid
-  closed?: number; // a flight's or a spiral's: metres (radians) from its foot in which there is no room under it for a body, and it is closed beneath
+  closed?: number; // a flight's or a spiral's: metres (radians) from its foot in which there is no room under it for a body, and it is closed beneath; under 0, nowhere
 }
 
 /** One stretch of a deck's, a flight's or a spiral's edge, or of a pit's rim. `a` → `b` goes with the surface on the right hand, seen from above. */
