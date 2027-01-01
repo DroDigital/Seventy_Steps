@@ -27,11 +27,11 @@ const leaf = (k = 1, from = 0, to = 1): Paint => (t, s) => {
   const vein = a > 0.2 && Math.abs(((t * 7.3 - a * 0.9 + 9) % 1) - 0.5) < 0.13 ? 0.84 : 1; // (its side veins, darker, each drawn on toward the tip)
   return lit(c, k * rib * vein * (a > 0.86 ? 0.8 : 1));
 };
-/** A leaf that shows its breadth to the lantern (a fern's): half of its colour taken from it, or it glares. */
+/** A leaf that shows its breadth to the lantern (a fern's): a third of its colour taken from it, or it glares. */
 const sober = (paint: Paint, k = 1): Paint => (t, s) => {
   const c = paint(t, s);
   const grey = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-  return lit(mixed(c, [grey, grey, grey], 0.5), k);
+  return lit(mixed(c, [grey, grey, grey], 0.36), k);
 };
 /** A petal's: its throat warm a good way up, its blade pale with fine veins drawn from it and an edge a shade darker. */
 const petal = (throat: RGB, body: RGB, edge: RGB, k = 1): Paint => (t, s) => {
@@ -612,10 +612,10 @@ const ferns: Form = {
       else if (level === 1) b.vee(line, () => 0.2, side, 'frond', 0.42, o);
       else b.strip(line, () => 0.32, side, 'frond', o);
     }
-    for (let k = 0; k < [3, 2, 1][level]!; k++) { // the young ones, still asleep
+    for (let k = 0; k < [2, 1, 1][level]!; k++) { // the young ones, still asleep: few, and no paler than the rest, or a slope of them is a page of curls
       const yaw = k * 2.1 + r();
       const high = between(r, 0.78, 1.08);
-      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.16 * t * t)), () => high * (level === 2 ? 0.3 : 0.21), bearing(yaw + 0.6), 'fiddle', { light: [0.44, 0.96], flex: 0.6, heart: [0, 0.05] });
+      b.strip([0, 0.5, 1].map((t) => plus(v(0, high * t - 0.02, 0), bearing(yaw), 0.16 * t * t)), () => high * (level === 2 ? 0.3 : 0.21), bearing(yaw + 0.6), 'fiddle', { light: [0.34, 0.74], flex: 0.6, heart: [0, 0.05] });
     }
   },
 };
