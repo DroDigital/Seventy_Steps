@@ -129,8 +129,18 @@ export function gladesOver(planting: Planting, r: Rect): Glade[] {
 /** The ground's height at each point of a chunk as it is drawn, if it has been worked out (render/terrainMesh.ts): a metre apart, row by row along z. */
 export type Heights = ArrayLike<number>;
 
-/** Works out a chunk's sheet; null where its realm is not planted. `open`: what else must not be grown over (the living wonders' own beds: render/wonders/). */
-export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] = [], heights?: Heights): Generator<void, PlantSheet | null> {
+/** Ground that is not the land's but a hill's over a dungeon (render/planting/hillGrowth.ts): its bounds, how high it lies, and how high it may be grown over. */
+export interface Raised {
+  readonly rect: Rect;
+  height(x: number, z: number): number;
+  room(x: number, z: number): number;
+}
+
+/**
+ * Works out a chunk's sheet; null where its realm is not planted. `open`: what else must not be grown over (the living wonders' own beds: render/wonders/). `raised`: the sheet is that of a dungeon's hill, and
+ * nothing grows past its bounds.
+ */
+export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] = [], heights?: Heights, raised?: Raised): Generator<void, PlantSheet | null> {
   const content = chunkContent(cx, cz);
   const realm = content.region ?? content.coast;
   const planting = realm && PLANTINGS[realm.id];
@@ -157,6 +167,13 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
       over[k] = y[k]! - WORLD.seaLevel;
     }
     if (j % 6 === 5) yield;
+  }
+  if (raised) for (let k = 0; k < size; k++) {
+    const [x, z] = [x0 + (k % S), z0 + Math.floor(k / S)];
+    const { rect: q } = raised;
+    const on = x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1;
+    if (on) y[k] = raised.height(x, z);
+    room[k] = on ? raised.room(x, z) : 0;
   }
   /** Every point of the sheet within `reach` metres of a box. */
   const about = (bx0: number, bz0: number, bx1: number, bz1: number, reach: number, see: (k: number, x: number, z: number) => void): void => {
@@ -186,7 +203,7 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   }
   // The sites: what has ground of its own.
   const [mx, mz] = [x0 + S / 2, z0 + S / 2];
-  const near = worldLayout().padsNear(mx, mz, S * 0.75 + 8).filter((p) => !p.grows);
+  const near = raised ? [] : worldLayout().padsNear(mx, mz, S * 0.75 + 8).filter((p) => !p.grows);
   for (const p of near) {
     const b = padBounds(p, 8);
     about(b.x0, b.z0, b.x1, b.z1, 0, (k, x, z) => {
@@ -195,9 +212,9 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
     });
   }
   yield;
-  for (const d of worldLayout().dungeons) {
+  if (!raised) for (const d of worldLayout().dungeons) {
     const r = d.layout.rect;
-    about(r.x0, r.z0, r.x1, r.z1, 1, (k) => cap(k, 0)); // (its hill and its yards are grown over by themselves: render/hillCover.ts)
+    about(r.x0, r.z0, r.x1, r.z1, 1, (k) => cap(k, 0)); // (its hill and its yards are grown over by themselves: render/planting/hillGrowth.ts)
   }
   // The foes' posts and camps, and what is to be found.
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of chunkContent(cx + i, cz + j).spawns) opening({ x: s.at.x, z: s.at.z, r: R.post.radius, tall: R.post.tall, past: R.post.past });

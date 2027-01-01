@@ -383,14 +383,14 @@ const moonmoss: Form = {
 const hearts: Form = {
   variants: [4, 2, 2], uneven: 0.14,
   make(b, level, r) {
-    const n = [8, 5, 4][level]!;
-    const big = [1, 1.7, 4.4][level]!;
+    const n = [12, 6, 4][level]!;
+    const big = [0.72, 1.5, 4.4][level]!;
     for (let k = 0; k < n; k++) {
       const yaw = k * 2.4 + r() * 0.5;
       const ring = (k + 0.6) / n;
       const out = bearing(yaw);
-      const foot = plus(v(0, 0.52 + 0.42 * (1 - ring), 0), out, (0.1 + 0.34 * ring) * (level === 2 ? 3.2 : big));
-      const long = 0.95 * big * between(r, 0.8, 1.15);
+      const foot = plus(v(0, 0.5 + 0.44 * (1 - ring) * between(r, 0.7, 1.1), 0), out, (0.1 + 0.42 * ring) * (level === 2 ? 3.2 : 0.3 + 0.75 * big));
+      const long = 0.95 * big * between(r, 0.66, 1.2);
       const tilt = 0.28 - 0.75 * ring;
       const line = [0, 0.5, 1].map((t) => plus(plus(foot, out, long * t * 0.94), UP, Math.max(-0.5, long * (tilt * t - 0.32 * t * t) / (level === 2 ? 4 : 1))));
       b.strip(line, () => long * 0.47, bearing(yaw + Math.PI / 2), 'heart', { normal: unit(plus(UP, out, 0.35)), light: [0.7 - 0.2 * ring, 1], flex: 0.5, flutter: 0.12, phase: r() });
