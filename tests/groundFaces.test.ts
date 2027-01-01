@@ -57,8 +57,10 @@ describe("the open land's grounds", () => {
     expect(pairOf(undefined)).toEqual([]);
   });
 
-  it('is painted at twice the grain of a wall, and photographed at twice that', () => {
-    expect([GROUND_SIZE, SCAN_SIZE]).toEqual([2 * TEXTURE_SIZE, 4 * TEXTURE_SIZE]);
+  it('is painted at twice the grain of a wall, and photographed finer still', () => { // (2027-01-01: at 1,024 texels a tile, asked: "don't decimate them into that retro style"; it was 512 for a day)
+    expect(GROUND_SIZE).toBe(2 * TEXTURE_SIZE);
+    expect(SCAN_SIZE).toBeGreaterThan(GROUND_SIZE);
+    expect(SCAN_SIZE % TEXTURE_SIZE).toBe(0); // (its form is the mean of a whole number of its texels: render/groundScans.ts scanField)
     for (const k of GROUNDS) expect(texelsOf(k), k).toBe(isScan(k) ? SCAN_SIZE : GROUND_SIZE);
   });
 

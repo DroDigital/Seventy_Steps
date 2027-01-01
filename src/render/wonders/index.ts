@@ -63,21 +63,27 @@ function drifting(scene: THREE.Object3D, g: Game, lights: GlowLights): readonly 
   ];
 }
 
+/** What glows where it grows, each kind in its own realm. */
+const growing = (scene: THREE.Object3D, lights: GlowLights): readonly Wonder[] => (Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((kind) => {
+  const view = createGlowGrowths(scene, lights, kind);
+  return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
+});
+
 export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
   const flecks = createFlecks(2600);
   scene.add(flecks.mesh);
-  // (what lives in realms the demo has not is made by nobody there, and so its code, its shaders and its numbers are left out of it whole: docs/DEMO_BUILD.md)
   const all: Wonder[] = [
-    ...(__DEMO__ ? [] : drifting(scene, g, lights)),
-    ...(__DEMO__ ? [] : (Object.keys(GROWTHS) as (keyof typeof GROWTHS)[])).map((kind): Wonder => {
-      const view = createGlowGrowths(scene, lights, kind);
-      return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
-    }),
-    createLotos(scene, lights, flecks),
     createElmo(flecks, lights),
-    ...(__DEMO__ ? [] : [createSwarms(flecks, lights), createSeaGlow(g, flecks)]),
+    // what lives in a realm the demo has not stands in here: nobody makes it there, and so its code, its shaders and its numbers are left out of it whole (docs/DEMO_BUILD.md)
+    ...(__DEMO__ ? [] : [
+      ...drifting(scene, g, lights),
+      ...growing(scene, lights),
+      createLotos(scene, lights, flecks),
+      createSwarms(flecks, lights),
+      createSeaGlow(g, flecks),
+    ]),
   ];
   void audio;
 

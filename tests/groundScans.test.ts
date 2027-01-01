@@ -3,12 +3,15 @@
  * it and a place where it is worn, every realm has grounds of its own, and every photograph is credited. Rules, and not one look: a recipe or a realm's choice may change freely under them.
  */
 import { readdirSync, readFileSync } from 'node:fs';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { isCombed, isScan, LAID_SCANS, SCAN_KINDS, SCAN_SIZE, SCANS } from '../src/data/groundScans';
+import { isCombed, isScan, LAID_SCANS, SCAN_ANISOTROPY, SCAN_KINDS, SCAN_SIZE, SCANS, type ScanKind } from '../src/data/groundScans';
 import { LANDLESS, REGIONS } from '../src/data/regions';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import { CLIFF_FACE, groundsOf, landFaceOf, pairOf, patchFaceOf, roadFaceOf, strandFace } from '../src/render/groundFaces';
-import { TEXTURE_KINDS } from '../src/render/textures';
+import { reliefSlot } from '../src/render/reliefAtlas';
+import { TEXTURE_KINDS, type TextureKind } from '../src/render/textures';
+import { createTexture, pairTexture } from '../src/render/worldMaterial';
 
 const files = readdirSync('public/ground').filter((f) => f.endsWith('.webp'));
 const recipes = readFileSync('tools/ground/recipes.py', 'utf8');
@@ -63,6 +66,29 @@ describe('the grounds (data/groundScans.ts)', () => {
   it('are each worn somewhere', () => {
     const worn = new Set<string>(OPEN.flatMap((r) => groundsOf(r.id)));
     expect(SCAN_KINDS.filter((kind) => !worn.has(kind))).toEqual([]);
+  });
+});
+
+describe('how they are read (2027-01-01, asked: "don\'t decimate them into that retro style")', () => {
+  const filters = (t: THREE.Texture): readonly unknown[] => [t.magFilter, t.minFilter, t.generateMipmaps, t.anisotropy];
+  const SMOOTH = [THREE.LinearFilter, THREE.LinearMipmapLinearFilter, true, SCAN_ANISOTROPY];
+
+  it('as the photographs they are, blended between their texels and their mips, alone and two in one picture', () => {
+    const [first, second] = pairOf(OPEN.map(patchFaceOf).find((kind) => pairOf(kind).length > 1)) as [ScanKind, ScanKind];
+    expect([first, second].every(isScan)).toBe(true);
+    expect(filters(createTexture(first, 1))).toEqual(SMOOTH);
+    expect(filters(pairTexture(first, second, 1))).toEqual(SMOOTH);
+    expect(SCAN_ANISOTROPY).toBeGreaterThan(1);
+  });
+
+  it('and what is painted stays as crisp as it was', () => {
+    for (const kind of ['setts', 'brick'] as const) expect(filters(createTexture(kind, 1)).slice(0, 3), kind).toEqual([THREE.NearestFilter, THREE.NearestMipmapNearestFilter, true]);
+  });
+
+  it('their relief with them: the slope\'s sign says which of the two it is (shaders/relief.ts reliefTexel)', () => {
+    const slope = (kind: TextureKind): number => reliefSlot(kind, 1, () => new Uint8Array())![1];
+    for (const kind of SCAN_KINDS) expect(slope(kind), kind).toBeLessThan(0);
+    for (const kind of TEXTURE_KINDS) if (SURFACE_RELIEF.kinds[kind]) expect(slope(kind), kind).toBeGreaterThan(0);
   });
 });
 
