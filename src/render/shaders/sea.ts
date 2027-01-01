@@ -6,7 +6,9 @@
  * (the bed shows through), washes up the shore in foam that advances and slips back, with a lace left behind it in the shallows; and the rain
  * pocks it with rings, a body that meets it throws rings (render/seaRipples.ts), and the shallows are calmer than the open sea. 2026-12-23
  * (docs/WATER.md): its small waves, its glitter, its mirror and its lamplight are all the water's (shaders/water.ts); its foam is torn along
- * the wind, and rollers break in lines where the bed comes up. Colours are display sRGB, as everything; the sea is dark, as ever. Render only.
+ * the wind, and rollers break in lines where the bed comes up. 2026-12-31: where a realm's sea has a cold fire in it (`uSeaFire`; render/wonders/seaGlow.ts), it is lit where the water is
+ * stirred, and nowhere else: along the lip of a roller as it breaks, in the threads of its lace, at the edge that runs up the sand, round a body in it, under the rain. Colours are display
+ * sRGB, as everything; the sea is dark, as ever. Render only.
  */
 
 import { WORLD } from '../../data/tuning';
@@ -59,6 +61,7 @@ uniform vec4 uSeaMaskBounds; // world XZ origin and size of the dungeon room mas
 uniform sampler2D uSeabed; // the seabed's heights about the investigator (render/seabed.ts; round 55)
 uniform vec4 uSeabedWin; // its window: the world cell it begins at (x, z), its size in cells, a cell's size in metres
 uniform float uSeabedOn;
+uniform vec3 uSeaFire; // the light it gives where it is stirred (none: nothing)
 varying vec3 vWorld;
 varying vec3 vN;
 varying float vHigh;
@@ -92,6 +95,24 @@ float rollers(vec2 p, float depth, float t, float lace) {
   float front = smoothstep(0.0, 0.03, k) * (1.0 - smoothstep(0.05, 0.2, k)) * smoothstep(0.25, 0.55, lace + 0.25);
   float trail = (1.0 - smoothstep(0.1, 0.75, k)) * smoothstep(0.42, 0.72, lace) * 0.6;
   return max(front, trail) * smoothstep(2.5, 1.3, depth) * smoothstep(0.3, 0.55, vnoise(p * 0.21 + floor(phase) * 5.7));
+}
+
+// The sea's own fire in a place that is stirred: how much of it there is, of 1. Threads along the lip of a roller and the edge of the water, what goes out slowly in the lace behind them, a ring
+// about a body, a spark where a drop falls.
+float seaFire(vec2 p, float depth, float t, float lace, float fine, float edge, float ring, float breaks, float drops) {
+  float thread = smoothstep(0.34, 0.6, lace) * (0.45 + 0.9 * smoothstep(0.35, 0.7, fine));
+  float f = 0.0;
+  if (depth < 3.0) {
+    float phase = depth * 0.62 + t * 0.14 + vnoise(p * 0.13) * 1.6, k = fract(phase); // (rollers, above: the same)
+    float here = smoothstep(3.0, 1.6, depth) * smoothstep(0.24, 0.5, vnoise(p * 0.21 + floor(phase) * 5.7));
+    float lip = smoothstep(0.0, 0.012, k) * (1.0 - smoothstep(0.02, 0.075, k));
+    f = here * (lip * (0.3 + 1.1 * thread) + exp(-k * 5.0) * smoothstep(0.0, 0.03, k) * thread * 0.42);
+    float rim = 1.0 - smoothstep(0.0, 0.07, abs(depth - edge));
+    f = max(f, rim * (0.22 + 0.9 * thread));
+    f = max(f, (1.0 - smoothstep(edge, edge + 0.5, depth)) * thread * 0.16);
+  }
+  f = max(f, smoothstep(0.8, 1.1, breaks) * thread * 0.3);
+  return f + ring * (0.35 + 0.9 * thread) + drops;
 }
 
 void main() {
@@ -142,15 +163,24 @@ void main() {
     foam = max(foam, rollers(vWorld.xz, depth, uTime, shoreLace) * (0.5 + 0.35 * uChop));
   }
   foam = clamp(max(foam, rings.z * 0.9), 0.0, 0.78); // the splash's rings
+  float fire = 0.0;
+  if (uSeaFire.b > 0.0) {
+    float edge = 0.1 + 0.12 * sin(uTime * 0.7 + vWorld.x * 0.11 + vWorld.z * 0.07) + 0.05 * sin(uTime * 1.7 + vWorld.z * 0.3); // (the surge, above)
+    float fine = foamLace(vWorld.xz - uTime * 0.12, 1.5, wind, 1.0);
+    float drops = smoothstep(0.1, 0.5, length(rain)) * 0.35;
+    fire = seaFire(vWorld.xz, uSeabedOn > 0.5 ? depth : 8.0, uTime, lace, fine, max(edge, 0.03), rings.z, breaks, drops);
+  }
 
   vec3 cold, warm;
   float fres;
   shadeWater(vWorld, v, n, vN, s2, 1.0, body, vec3(0.05, 0.075, 0.07) + shallow * 0.35 * exp(-depth * 0.6), foam, vec3(0.7, 0.76, 0.74), cold, warm, fres);
 
+  warm += uSeaFire * fire * (1.0 + 0.5 * fire) + (1.0 - uSeaFire) * step(0.001, uSeaFire.b) * 0.3 * fire * fire * fire; // (whiter where it is brightest)
+
   // Thinner in the shallows, where the bed shows through, and nothing at the waterline itself.
   float edge = smoothstep(0.0, 0.16, depth);
   float see = mix(0.34, 1.0, smoothstep(0.1, 1.7, depth));
-  float alpha = uSeabedOn > 0.5 ? clamp(max(max(see, fres), foam * 0.9) * edge, 0.0, 1.0) : 1.0;
+  float alpha = uSeabedOn > 0.5 ? clamp(max(max(see, fres), max(foam * 0.9, fire)) * edge, 0.0, 1.0) : 1.0;
   gl_FragColor = vec4(mix(keepWhole(cold, warm, 0.0), uFogColor, vFog * uFogAmount), alpha);
 }
 `;
