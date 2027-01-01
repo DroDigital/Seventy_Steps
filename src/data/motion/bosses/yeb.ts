@@ -44,7 +44,7 @@ const FEELS: readonly MotionStroke[] = [
 
 export const MOTION: Motion = {
   ...BEAST,
-  lies: /^lash[LR][0-5]$/, // (the claw goes as the limb behind it does: come down steep, it would be flipped over on the ground from one side to the other)
+  lies: /^lash[LR]\d$/,
   rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
   steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
   carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
@@ -110,6 +110,7 @@ export const MOTION: Motion = {
         horns(-22, { from: 0.1, hold: 0.3 }),
         { bones: LASHES, turn: [13, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, { bones: ENDS, turn: [-15, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, // (they fall, and lie along the ground)
       ] },
+      { from: 20, to: 240, does: [{ bones: /^trunk[0-2]$/, turn: [-26, 0, 0], side: 'own', hold: 0.5 }] }, // (and what hangs under it is laid out along that too, and not let down into it)
     ],
   },
   waves: [

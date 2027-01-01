@@ -339,6 +339,7 @@ export const HELD = {
 /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
 export const LIES = {
   sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
+  keel: 0.85, // and of how far its own skin hangs down under that, where that is more
   least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
   rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
   bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
