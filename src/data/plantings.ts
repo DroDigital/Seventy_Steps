@@ -6,6 +6,7 @@
 
 import type { StandId } from './stands';
 import { DREAMLANDS } from './plantings/dreamlands';
+import { YUGGOTH } from './plantings/yuggoth';
 
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
@@ -48,7 +49,7 @@ export interface Place {
   readonly drifts?: readonly Grown[];
   /**
    * In place of `drifts`, where a place is a long edge (a road's, a wall's, the water's): rows, the first at the edge itself and the last `by.to` metres (of the measure) from it. Each of `runs` is one such
-   * planting, and holds for some tens of metres along it, on both sides of a road alike.
+   * planting, and holds for some tens of metres along it, on both sides of a road alike. Runs without a `by` stand beside `drifts`, each of them in its stead for some tens of metres.
    */
   readonly runs?: readonly (readonly Grown[])[];
   readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
@@ -56,11 +57,20 @@ export interface Place {
   readonly tall?: { readonly share: number; readonly of: readonly Group[] };
 }
 
+/** A bed of a glade that is laid in rings: its breadth (a share of the glade's radius), what closes its ground, and what stands on it in ranks. */
+export interface GladeRing {
+  readonly wide: number;
+  readonly floor: readonly Grown[];
+  readonly stand?: readonly Grown[];
+}
+
 /** A round of low flowers with one thing in its middle and tall growth about it, open on one side. */
 export interface Glades {
   /** The land is looked over by squares of this many metres; this share of them has one, if its middle is fit for it. */
   readonly every: number;
   readonly share: number;
+  /** How many places are looked at for it in its square before there is none (1). */
+  readonly tries?: number;
   readonly radius: readonly [number, number];
   /** Steeper than this the ground is no glade's. */
   readonly slope: number;
@@ -69,6 +79,9 @@ export interface Glades {
   /** How wide that rim is. */
   readonly deep: number;
   readonly hearts: readonly Group[];
+  /** Laid out instead in beds round its middle, told from there outward, their breadths 1 together; `floor` is then what its `ways` in are made of, which run straight to the middle and part the rim too. */
+  readonly rings?: readonly GladeRing[];
+  readonly ways?: number;
 }
 
 /** Real trees, over those the realm's plan has (world/groves.ts): they have trunks that stop one, and stand where nothing else does. */
@@ -103,8 +116,11 @@ export interface Climbs {
 export interface Planting {
   readonly region: string;
   readonly places: readonly Place[];
-  /** How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. */
-  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number };
+  /**
+   * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
+   * bands of what stands in it, so that each is a bed.
+   */
+  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number; readonly one?: true };
   readonly glades?: Glades;
   readonly groves?: Groves;
   readonly solids?: readonly Solid[];
@@ -145,7 +161,7 @@ export const PLANTED = {
 
 /** The realms that are planted. */
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, yuggoth: YUGGOTH }),
 };
 
 /** Whether a realm is planted: it then needs none of the strewn cover (render/groundCover.ts, baseCover.ts, nearGrass.ts). */

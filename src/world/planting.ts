@@ -7,7 +7,7 @@
 
 import { valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { PLANTED, type Group, type Grown, type Like, type Measure, type Place, type Planting } from '../data/plantings';
+import { PLANTED, type GladeRing, type Group, type Grown, type Like, type Measure, type Place, type Planting } from '../data/plantings';
 import { edgeDistance } from './groundContact';
 import { SHEET, sample, sampleSheet, solidAt, type PlantSheet, type Sample } from './plantSheet';
 import type { Glade } from './gladeSpots';
@@ -102,8 +102,8 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
       }
       // (A band bends a little of itself, so that no two edges of it run alike.)
       const bend = valueNoise(x / 9, z / 9, 83) * 0.16;
-      out.floor[k] = valueNoise(x / bands.floor, z / bands.floor, 89) * 2.3 + s.y * bands.rise * 0.7 + bend;
       out.drift[k] = valueNoise(x / bands.drift, z / bands.drift, 97) * 2.3 + s.y * bands.rise + bend;
+      out.floor[k] = bands.one ? out.drift[k]! : valueNoise(x / bands.floor, z / bands.floor, 89) * 2.3 + s.y * bands.rise * 0.7 + bend;
     }
     if (j % 12 === 11) yield;
   }
@@ -126,24 +126,48 @@ export interface Growing {
 const g: Growth = { form: '', x: 0, y: 0, z: 0, tall: 0, yaw: 0, lean: 0, gx: 0, gz: 0, seed: 0, tone: 0 };
 const s: Sample = sample();
 
-/** The glade a point lies in or on the rim of, and how far from its middle. */
-const inGlade = { glade: null as Glade | null, d: 0, rim: false };
+/** The glade a point lies in or on the rim of, and how far from its middle; and, where it is laid in rings, in which, how far across it (0..1), and whether on a way in (then in none). */
+const inGlade = { glade: null as Glade | null, d: 0, rim: false, ring: null as GladeRing | null, across: 0 };
 function gladeAt(plan: Plan, x: number, z: number): typeof inGlade {
   inGlade.glade = null;
-  const deep = plan.sheet.planting.glades?.deep ?? 0;
+  inGlade.ring = null;
+  const of = plan.sheet.planting.glades;
+  const deep = of?.deep ?? 0;
+  const wild = of?.rings ? 0.5 : 1.6; // (what is laid in rings was laid out by someone)
   for (const q of plan.sheet.glades) {
     const [dx, dz] = [x - q.x, z - q.z];
     if (Math.abs(dx) > q.r + deep + 1 || Math.abs(dz) > q.r + deep + 1) continue;
-    const d = Math.hypot(dx, dz) + 1.6 * (valueNoise(x / 2.6, z / 2.6, 107) - 0.5);
+    const d = Math.hypot(dx, dz) + wild * (valueNoise(x / 2.6, z / 2.6, 107) - 0.5);
     if (d > q.r + deep) continue;
-    const off = Math.abs(((Math.atan2(dx, dz) - q.way + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    const round = Math.PI * 2;
+    const off = Math.abs(((Math.atan2(dx, dz) - q.way + Math.PI * 3) % round) - Math.PI);
     inGlade.glade = q;
     inGlade.d = d;
-    inGlade.rim = d > q.r && off > 0.55;
+    if (!of?.rings) {
+      inGlade.rim = d > q.r && off > 0.55;
+      return inGlade;
+    }
+    const step = round / (of.ways ?? 1);
+    const on = d > WAY && Math.abs(off - step * Math.round(off / step)) * d < WAY;
+    inGlade.rim = d > q.r && !on;
+    if (d > q.r || on) return inGlade;
+    let from = 0;
+    for (const ring of of.rings) {
+      const wide = ring.wide * q.r;
+      if (d < from + wide || ring === of.rings[of.rings.length - 1]) {
+        inGlade.ring = ring;
+        inGlade.across = Math.min(0.999, (d - from) / wide);
+        break;
+      }
+      from += wide;
+    }
     return inGlade;
   }
   return inGlade;
 }
+
+/** Half the width of a way into a glade that is laid in rings. */
+const WAY = 0.62;
 
 /** Whether a thing of `r` metres has room at (x, z) beside what stands. */
 function clear(sheet: PlantSheet, x: number, z: number, r: number): boolean {
@@ -169,6 +193,9 @@ function put(form: string, x: number, z: number, tall: number, seed: number, yaw
   see(g);
 }
 
+/** How often the kinds of a ring's list come round in it, for each radian. */
+const RING_TURNS = 3 / Math.PI;
+
 /** The least of its height a plant is cut down to where there is not the room; less, and it does not stand there. */
 const LEAST = 0.62;
 
@@ -185,8 +212,8 @@ function floorIn(plan: Plan, r: Rect, step: number, see: (g: Growth) => void): v
     const seed = hash2(i, j, 7);
     const k = nearest(sheet, x + (seed - 0.5) * 1.4, z + (a - 0.5) * 1.4);
     const q = gladeAt(plan, x, z);
-    const list = q.glade && !q.rim ? glades!.floor : places[plan.place[k]!]!.floor;
-    const t = wander((plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07);
+    const list = q.glade && !q.rim ? (q.ring?.floor ?? glades!.floor) : places[plan.place[k]!]!.floor;
+    const t = q.ring ? wander(Math.atan2(x - q.glade!.x, z - q.glade!.z) * RING_TURNS + q.glade!.seed * 9 + (seed - 0.5) * 0.07) : wander((plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07);
     const grown = list[pick(list, t)]!;
     if (!grown.form || !clear(sheet, x, z, 0.02)) continue;
     const tall = between(grown.tall!, mound(at.u) * 0.7 + 0.3 * b) * (0.88 + 0.24 * a);
@@ -202,13 +229,25 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
   for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
     if (level === 1 ? (i + j) % 2 !== 0 : level === 2 ? i % step !== 0 || j % step !== 0 : false) continue;
     const [a, b] = [hash2(i, j, 11), hash2(i, j, 13)];
-    const [x, z] = [(i + 0.5 + (a - 0.5) * 0.86) * DRIFT, (j + 0.5 + (b - 0.5) * 0.86) * DRIFT];
+    let [x, z] = [(i + 0.5 + (a - 0.5) * 0.86) * DRIFT, (j + 0.5 + (b - 0.5) * 0.86) * DRIFT];
     sampleSheet(sheet, x, z, s);
     if (s.room < 0.26 || s.slope > 0.95) continue;
     const seed = hash2(i, j, 17);
     const q = gladeAt(plan, x, z);
     let grown: Grown | undefined;
-    if (q.glade) {
+    if (q.ring) { // it stands in ranks round the middle, tallest in the midst of its ring
+      const { stand, wide } = q.ring;
+      if (!stand) continue;
+      const [dx, dz] = [x - q.glade!.x, z - q.glade!.z];
+      const broad = wide * q.glade!.r;
+      const ranks = Math.max(1, Math.round(broad / DRIFT));
+      const to = (Math.floor(q.across * ranks) + 0.5) / ranks;
+      const far = 1 + ((to - q.across) * broad * 0.88) / Math.max(0.3, Math.hypot(dx, dz));
+      [x, z] = [q.glade!.x + dx * far, q.glade!.z + dz * far];
+      sampleSheet(sheet, x, z, s);
+      grown = stand[pick(stand, wander(Math.atan2(dx, dz) * RING_TURNS + q.glade!.seed * 9 + seed * 0.05))];
+      at.u = 0.5 - 0.3 * Math.abs(to * 2 - 1);
+    } else if (q.glade) {
       if (!q.rim) continue;
       const turn = Math.atan2(x - q.glade.x, z - q.glade.z) / (Math.PI * 2);
       grown = glades!.rim[pick(glades!.rim, wander(turn * 4 + q.glade.seed * 9 + seed * 0.12))];
@@ -216,14 +255,15 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
     } else {
       const k = nearest(sheet, x + (seed - 0.5) * 1.2, z + (a - 0.5) * 1.2);
       const place = places[plan.place[k]!]!;
-      if (place.runs && place.by) {
+      if (place.by && place.runs) {
         const v = (s[place.by.of] - place.by.from) / (place.by.to - place.by.from) + (seed - 0.5) * 0.14;
         if (v < 0 || v > 1) continue;
         const run = runAt(place, x, z);
         grown = run[pick(run, v)];
-      } else if (place.drifts) {
+      } else if (place.drifts) { // (or, for some tens of metres, one of the runs in its stead)
         const v = plan.drift[k] || plan.drift[nearest(sheet, x, z)]!;
-        grown = place.drifts[pick(place.drifts, wander(v + (seed - 0.5) * 0.06))];
+        const list = place.runs ? runAt(place, x, z) : place.drifts;
+        grown = list[pick(list, wander(v + (seed - 0.5) * 0.06))];
       }
     }
     if (!grown?.form || seed * 7.7 - Math.floor(seed * 7.7) > (grown.thick ?? 1)) continue;
@@ -290,6 +330,10 @@ export function formsOf(p: Planting): string[] {
     q.runs?.forEach(take);
     take(q.tall?.of);
   }
+  p.glades?.rings?.forEach((q) => {
+    take(q.floor);
+    take(q.stand);
+  });
   for (const list of [p.glades?.floor, p.glades?.rim, p.glades?.hearts, p.climbs?.up, p.climbs?.down] as readonly (readonly { form: string }[] | undefined)[]) list?.forEach((w) => void (w.form && out.add(w.form)));
   return [...out];
 }
