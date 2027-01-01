@@ -147,7 +147,7 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..40bb78934
+index 000000000..5f56dd3f0
 --- /dev/null
 +++ b/src/data/solidTuning.ts
 @@ -0,0 +1,92 @@
@@ -173,7 +173,7 @@ index 000000000..40bb78934
 +
 +  // A blow is a hit, not a push.
 +  lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
-+  trail: 14, // ...and for which, once it can strike no more, they go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the blow that follows
++  trail: 14, // ...and for which, once it can strike no more, those of a blow that another follows in the same breath go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the next
 +
 +  keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
 +
@@ -1125,10 +1125,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..78aa47a8d
+index 000000000..d771c9c14
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,772 @@
+@@ -0,0 +1,773 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1512,7 +1512,8 @@ index 000000000..78aa47a8d
 +    const ba = c.actor.get(id);
 +    const bdef = ba && moveDef(ba);
 +    const hit = bdef?.hit;
-+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
++    const goesOn = !!bdef?.then; // (one blow of several: what has struck him goes on past him, and does not drag him round out of the way of the next)
++    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && (goesOn ? ba!.frame < hit.window[1] + SOLID.trail : ba!.frame < hit.window[1] && !ba!.hits.has(who)) ? strikersOf(body, ba!.move!) : undefined;
 +    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) {
 +      [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
 +      blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces;
@@ -2739,6 +2740,44 @@ index 000000000..9e7d8b233
 +    for (let i = 0; i < p.n * 7; i++) expect(p.caps[i]).toBeCloseTo(blade.caps[i], 3);
 +  });
 +});
+diff --git a/tests/botHelpers.ts b/tests/botHelpers.ts
+index fc278aee3..953c3e5bc 100644
+--- a/tests/botHelpers.ts
++++ b/tests/botHelpers.ts
+@@ -13,7 +13,8 @@ import { callsForLaudanum } from '../src/ui/mindHud';
+ import { applyLevels } from '../src/systems/levels';
+ import { stepGame } from '../src/systems/game';
+ import { setLock } from '../src/systems/lockOn';
+-import { strikeAt } from '../src/systems/stance';
++import { shapeOf } from '../src/systems/hurtParts';
++import { hasStance, strikeAt } from '../src/systems/stance';
+ import { minionsOf } from '../src/systems/specials';
+ import { setSanity } from '../src/systems/sanity';
+ import { equip } from '../src/systems/arms';
+@@ -87,6 +88,14 @@ const WIDE = 3;
+ /** Nearer than this to a body's middle, and still out of reach of any part of it, the bot stands between its legs (metres; 2026-12-23, Cthulhu: his shins are 1.7 m off there). */
+ const UNDER = 3;
+ 
++/**
++ * How far past the edge `strikeAt` gives a bot counts itself off one it fights, in the metres its distances are kept in. That edge is the circle a body stands in, which its arms and its
++ * hem reach past; but of a horror, whose every part holds him off (2026-12-31: systems/solid.ts), it is the skin itself, the point of Simon Orne's sword and the ends of Ghatanothoa's
++ * roots too. Kept as far from that as from a circle it stood and struck out of its blade's reach (60 swings in a hundred found Orne, 84 before), where a person sees that, and takes half a
++ * step more. (A colossus was always measured to its skin, and so are its fights' numbers.)
++ */
++export const edgeOf = (g: Game, e: Entity): number => (g.ecs.c.body.get(e)?.solid && shapeOf(g.ecs.c.body.get(e)) && !hasStance(g, e) ? 0.9 : 0.5);
++
+ /**
+  * A colossus fights in a clear ring (round 60): among the Phase 1 arena's free-standing pillars, low walls, Elder Sign
+  * and training dummy a body this wide finds no place to stand, and was thrown metres to and fro between them every
+@@ -196,7 +205,7 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
+     if (!at || (style.resources && ending) || c.dead.has(boss) || (stopAtHit && dealt > 0) || (style.floor && hp && hp.hp <= 1.01) || (style.resources && me.hp <= 0)) break;
+     const part = c.body.has(focus) ? strikeAt(g, focus, from.pos) : null;
+     const edge = part?.gap ?? Math.hypot(at.pos.x - from.pos.x, at.pos.z - from.pos.z) - (c.body.get(focus)?.radius ?? 0.5); // to the edge of the body (a colossus with a model: of its nearest part, which the investigator turns to, stance.ts)
+-    const reach = edge + 0.5;
++    const reach = edge + edgeOf(g, focus);
+     nearest = Math.min(nearest, reach);
+     const aim = part && reach > 2.1 && dist(at.pos, from.pos) < UNDER ? part : at.pos; // beneath a body so wide its middle is empty air, it steps to the leg, as a person does
+     g.camera.yaw = g.camera.prevYaw = Math.atan2(aim.x - from.pos.x, aim.z - from.pos.z);
 diff --git a/tests/colossusStance.test.ts b/tests/colossusStance.test.ts
 index 0aac47da3..17df609bf 100644
 --- a/tests/colossusStance.test.ts
@@ -2916,6 +2955,28 @@ index cd26a74cb..2ce8fc0e9 100644
      },
    };
  }
+diff --git a/tests/personas.ts b/tests/personas.ts
+index bb7567b82..c0d897dbe 100644
+--- a/tests/personas.ts
++++ b/tests/personas.ts
+@@ -25,7 +25,7 @@ import { spentShare } from '../src/systems/measure';
+ import { bossRung } from '../src/systems/ngPlus';
+ import { callsForLaudanum } from '../src/ui/mindHud';
+ import { bossGame } from './bossHelpers';
+-import { clearFor } from './botHelpers';
++import { clearFor, edgeOf } from './botHelpers';
+ import { aroundBoss, foulAhead, groundEscape, lampCover } from './botMechanics';
+ import { quietFor, showers, threats, type Threat } from './threats';
+ 
+@@ -216,7 +216,7 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
+   focusOn(g, boss, m);
+   const at = (c.transform.get(m.focus) ?? c.transform.get(boss)!).pos;
+   const part = c.body.has(m.focus) ? strikeAt(g, m.focus, me) : null;
+-  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + 0.5;
++  const reach = (part?.gap ?? distXZ(at, me) - (c.body.get(m.focus)?.radius ?? 0.5)) + edgeOf(g, m.focus);
+   const aim = part && reach > REACH.close && distXZ(at, me) < UNDER ? part : at;
+   const yaw = Math.atan2(aim.x - me.x, aim.z - me.z);
+   g.camera.yaw = g.camera.prevYaw = yaw;
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
 index 000000000..7b72b774f

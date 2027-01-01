@@ -19,3 +19,5 @@
 - DONE colossus' forepaws crossing in turn:own (wheel.ts roomOf, WHEEL.hurries 1.6): 94 deg of the 64 between its paws; also brown_jenkin, dunwich_horror, the_hound; no others. film turns.png. jenkin foreL 144@54 there: looking
 - Outsider's elbow: a man holding his ribs, elbow out behind, film out.png: no fault, struck off. Jenkin forearm as he runs: 10 ticks a stride, nothing seen in jen.png: struck off
 - DONE film tool: voice eased (play.mjs, BOSS_PRESENCE), bends by body state and not by model (ChainState.most, createChains 5th arg), wounds :after=<ticks>. film tool.png
+- FILM tool commit done. Struck off by film: hydra trailing arm/ghatanothoa trunk/nug roll/zkauba knee/rhan throne/martin rope/priest silk (d1,d2.png), colossus dunes & tsathoggua right hand (e1.png), death slides all smaller than clips.
+- NEXT: tests file tests/lifeRest.test.ts; measure compare n3; BOSS_MOTION; repair.md marks; final tests
