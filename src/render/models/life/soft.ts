@@ -6,7 +6,7 @@
 
 import type { MotionSoft } from '../../../data/motion/motionTypes';
 import type { CreatureModel } from '../modelFormat';
-import { near } from './drift';
+import { near, smooth } from './drift';
 import type { Went } from './pace';
 import { product, vectorOf, type Lay, type Stand } from './stand';
 
@@ -29,6 +29,7 @@ interface Loose {
   damp: number;
   share: number;
   most: number;
+  open: number; // metres over the ground: lower than this it swings the less (0: wherever it is)
   off: Float32Array; // how far it is off, a rotation vector about the body's axes
   v: Float32Array;
   spun: Float32Array; // how its parent turns, as that has come through to it
@@ -60,7 +61,7 @@ export function softsOf(model: CreatureModel, specs: readonly MotionSoft[], root
     const square = Math.max(long, (HELD * model.height) / MAN) ** 2;
     by[i] = list.length;
     const v = (): Float32Array => new Float32Array(3);
-    list.push({ bone: i, parent: b.parent, arm, square, hz: spec.hz / root, damp: spec.damp, share: spec.share, most: spec.most * DEG, off: v(), v: v(), spun: v(), went: v() });
+    list.push({ bone: i, parent: b.parent, arm, square, hz: spec.hz / root, damp: spec.damp, share: spec.share, most: spec.most * DEG, open: (spec.open ?? 0) * model.height, off: v(), v: v(), spun: v(), went: v() });
   });
   return { list, by, q: new Float32Array(n * 4), p: new Float32Array(n * 3), live: false };
 }
@@ -110,7 +111,8 @@ export function swingOn(s: Softs, stand: Stand, i: number, lay: Lay, went: Went,
   } else {
     for (const v of [b.off, b.v, b.spun, b.went]) v.fill(0);
   }
-  const by = within(Math.hypot(b.off[0], b.off[1], b.off[2]) / b.most) * amount;
+  const free = b.open ? smooth(stand.p[i * 3 + 1] / b.open) : 1;
+  const by = within(Math.hypot(b.off[0], b.off[1], b.off[2]) / b.most) * amount * free;
   for (let c = 0; c < 3; c++) lay.turn[i * 3 + c] += b.off[c] * by;
 }
 

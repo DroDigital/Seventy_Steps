@@ -11,12 +11,17 @@ import type { CreatureModel } from './modelFormat';
 const DEG = Math.PI / 180;
 
 export interface Lying {
+  tall: number; // how high its body is, metres
   on: Uint8Array; // which bones are of such a limb...
   first: Uint8Array; // ...and which is the first of its limb
   dir: Float32Array; // which way each one's link goes on from its joint at rest, a unit vector
   long: Float32Array; // how long that link is, metres
   over: Float32Array; // how high over the ground its far end lies on it
   up: Int16Array; // what bears it
+  root: Int16Array; // the first bone of its limb
+  reach: Float32Array; // how long the limb is from there to its end, metres
+  under: Uint8Array; // whether it has gone down into the ground with its body, or comes up out of it...
+  sunk: Float32Array; // ...and how far it is there as its clip has it
   kept: Uint8Array; // whether it was kept from going as it would when it was last drawn: 1 bent no further, 2 on the ground
   way: Float32Array; // which way it was drawn then, in the world
   round: Float32Array; // how fast its end was coming round on the ground then, radians a second
@@ -25,7 +30,7 @@ export interface Lying {
   free: Float32Array; // and how it would be turned with no ground under it: what it bears goes on from that (a tail raised at its root does not stand up)
 }
 
-const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
+const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free' | 'sunk' | 'under'>>>();
 
 /** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
 function hangsBelow({ bones, lods }: CreatureModel, b: number, way: readonly number[]): number {
@@ -77,9 +82,14 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
       const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)), LIES.keel * hangsBelow(model, next[i] >= 0 ? next[i] : i, way));
       over[i] = Math.min(lies0, Math.max(LIES.least * height, from[1] + way[1])); // (never higher than it lies at rest)
     }
-    had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
+    const up = Int16Array.from(bones, (b) => b.parent);
+    const root = Int16Array.from(bones, (_, i) => i);
+    for (let i = 0; i < n; i++) if (on[i] && !first[i]) root[i] = root[up[i]];
+    const reach = long.slice();
+    for (let i = n - 1; i >= 0; i--) if (next[i] >= 0) reach[i] += reach[next[i]];
+    had.set(lies.source, (set = { tall: height, on, first, dir, long, over, up, root, reach }));
   }
-  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4) };
+  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), was: new Float32Array(n * 3), goes: new Float32Array(n * 2), free: new Float32Array(n * 4), sunk: new Float32Array(n), under: new Uint8Array(n) };
 }
 
 /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
@@ -113,12 +123,16 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const [ux, uy, uz] = [V.x, V.y, V.z];
   const over = high - l.over[i] * scale;
   const bends = l.first[i] ? BENDS : bendable(l, i);
-  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o, bends) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
+  const least = -steepest(over, long);
+  const sunk = sinks(l, i, high, scale, least, dt);
+  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o, bends) ? 1 : 0) + (down(l, i, least, dt) ? 2 : 0);
   if (l.kept[i] < 2) l.round[i] = 0;
   const drawn = !swings && !l.first[i]; // (after the one before it)
   if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
   if (dt >= 0) eased(l, i, ux, uy, uz, -straight(over, long), dt, swings);
-  if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS)); // (each of them swept round at its own pace, the one would be folded back flat upon the other)
+  // (each of them swept round at its own pace, the one would be folded back flat upon the other; and under one that comes down steeply there is the ground)
+  if (drawn && unfold(borne, dir, o, Math.min(bends, FOLDS))) raised(-straight(high + LIES.gives * l.tall * scale, long));
+  if (sunk) astray(ux, uy, uz, sunk);
   l.was[o] = ux;
   l.was[o + 1] = uy;
   l.was[o + 2] = uz;
@@ -135,6 +149,21 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const qz = pw * lz + px * ly - py * lx + pz * lw;
   const qw = pw * lw - px * lx - py * ly - pz * lz;
   return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
+}
+
+/**
+ * How far bone `i` is still down in the ground, 0 to 1. One whose whole limb is further down than it is long has gone under with its body, and
+ * hangs there as its clip has it till it comes up again; once the limb begins in the open it is let down on the
+ * ground as it gets clear of that (`least`), or is drawn out. (Till 2027-01-01 Cthulhu's feelers stood up like weeds on his face under the sea, and came out of it before him.)
+ */
+function sinks(l: Lying, i: number, high: number, scale: number, least: number, dt: number): number {
+  const { sunk } = l;
+  const root = l.root[i];
+  const under = l.first[i] ? high < (l.under[i] ? 0 : -l.reach[i] * scale) : l.under[root] === 1;
+  l.under[i] = under ? 1 : 0;
+  if (under) sunk[i] = 1; // (at once: so deep down it is seen by nobody)
+  else if (sunk[i]) sunk[i] = dt < 0 || V.y >= least || sunk[i] < 1e-3 ? 0 : sunk[i] * Math.exp((-LIES.hauls * dt) / Math.sqrt(l.reach[root] * scale));
+  return sunk[i];
 }
 
 /** How much of the turn is about what lies along `dir` at `o`. */
@@ -199,6 +228,21 @@ function unfold(borne: Turn, dir: Float32Array, o: number, bends: number): boole
   const by = Math.sqrt(1 - bends * bends) / n;
   [V.x, V.y, V.z] = past ? [ux * bends + ox * by, uy * bends + oy * by, uz * bends + oz * by] : [x, y, z];
   return past;
+}
+
+/** `V` brought up to the level `least` the way it goes over the ground. */
+function raised(least: number): void {
+  const flat = Math.hypot(V.x, V.z);
+  if (V.y >= least || flat < 1e-4) return;
+  const by = Math.sqrt(1 - least * least) / flat;
+  [V.x, V.y, V.z] = [V.x * by, least, V.z * by];
+}
+
+/** `V` brought so far (`share`, 0 to 1) to (x, y, z). */
+function astray(x: number, y: number, z: number, share: number): void {
+  const [ax, ay, az] = [V.x + (x - V.x) * share, V.y + (y - V.y) * share, V.z + (z - V.z) * share];
+  const n = Math.hypot(ax, ay, az);
+  [V.x, V.y, V.z] = n < 1e-3 ? [x, y, z] : [ax / n, ay / n, az / n];
 }
 
 /** Raises `V` to the level `least` the ground has it at (the sine of it). Whether it had to. */

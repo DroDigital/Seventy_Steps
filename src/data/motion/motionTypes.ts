@@ -130,6 +130,7 @@ export interface MotionSoft {
   damp: number; // 1: without swinging past
   share: number; // how much of what moves its parent it is left behind by
   most: number; // degrees, at the most
+  open?: number; // of the height: so high over the ground it swings as it will, the less the lower its joint is, and on the ground not at all (left out: wherever it is)
 }
 
 /** A slow stirring that travels down a chain of bones, or through a mass. */
@@ -383,9 +384,10 @@ export interface MotionSerpent {
  * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
  * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
  * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
- * they are single points, and hang as those about them do on the bones `of`.
+ * they are single points, and hang as those about them do on the bones `of`. `grows`: those of them that are borne by one of the bones `not`
+ * grow out of it, and from their joint on their skin is their own, however thick what bears them is (a skull on a thick neck).
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean; grows?: boolean }
 
 /**
  * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
@@ -454,7 +456,7 @@ export interface Motion {
   holds?: readonly MotionHold[];
   /** What comes off it and falls (a mitten, a mask, a flute let go of): as far as a clip has one off the joint it was made on, it goes as the clip has it and lies on the floor there, whatever the limb it hung from does (render/models/life/fallen.ts). */
   falls?: RegExp;
-  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). */
+  /** What is stiff and held in a hand (a flute, a knife): turned up in its grip where that brings it down into the floor (render/models/life/wielded.ts). A staff that is one of its legs is so of itself, as it dies. */
   wields?: RegExp;
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */

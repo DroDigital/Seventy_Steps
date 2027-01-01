@@ -81,10 +81,13 @@ const LOOSE: readonly MotionSoft[] = [
   { bones: /^f\d[ab][LR]$/, hz: 3.4, damp: 0.36, share: 0.4, most: 15 },
 ];
 
-/** The rags, once they are spread out in the air about him: each is a streamer, left behind as he comes round, and its end the longest. */
+/**
+ * The rags, once they are spread out in the air about him: each is a streamer, left behind as he comes round, and its end the longest.
+ * Low down, where they trail, the floor has them, and they swing the less the nearer it is (`open`: as he strides out of the King's shape they were thrown down into it).
+ */
 const STREAMS: readonly MotionSoft[] = [
-  { bones: /^s\d\d[1-3]$/, hz: 0.9, damp: 0.5, share: 0.3, most: 9 },
-  { bones: /^s\d\d[4-6]$/, hz: 0.7, damp: 0.42, share: 0.4, most: 14 },
+  { bones: /^s\d\d[1-3]$/, hz: 0.9, damp: 0.5, share: 0.3, most: 9, open: 0.5 },
+  { bones: /^s\d\d[4-6]$/, hz: 0.7, damp: 0.42, share: 0.4, most: 14, open: 0.5 },
 ];
 
 export const MOTION: Motion = {
