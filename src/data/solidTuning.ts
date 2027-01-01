@@ -9,7 +9,8 @@ export const SOLID = {
   ramp: 0.012, // metres a frame it gains each frame it goes on
   bears: 0.08, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
   ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
-  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round
+  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
+  herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
   aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
   skin: 0.004, // metres he may be within a part and count as clear of it
 

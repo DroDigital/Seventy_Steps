@@ -11,6 +11,7 @@
 
 import type { Entity } from '../core/ecs';
 import { STANCE, ZONES } from '../data/bossTuning';
+import { SOLID } from '../data/solidTuning';
 import type { HurtShape } from '../data/hurt/shape';
 import type { Game } from './components';
 import { nearestPart, partsNow, shapeOf } from './hurtParts';
@@ -96,11 +97,16 @@ const away = (x: number, z: number): [number, number] => {
 /**
  * Where one standing at `from` turns to strike a body, and how far its skin is: a colossus with a model at the nearest of its parts
  * to a blade swung at his waist (STANCE.blade), and how far that blade's line is from its skin (a lock or a blade's assist that turned him to its middle, standing among its
- * legs, faced him at nothing); any other body at its place, its skin its radius off.
+ * legs, faced him at nothing), and so a horror of which a part stands well nearer him than its middle does (2026-12-31: its tail, a wing, an arm laid on the
+ * ground, which hold him off now: solid.ts); any other body at its place, its skin its radius off.
  */
 export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
   const at = g.ecs.c.transform.get(e)?.pos;
   if (!at) return null;
-  const part = hasStance(g, e) ? nearestPart(g, e, { x: from.x, y: from.y + STANCE.blade, z: from.z }) : null;
-  return part ? { x: part.x, z: part.z, gap: part.gap } : { x: at.x, z: at.z, gap: Math.hypot(at.x - from.x, at.z - from.z) - (g.ecs.c.body.get(e)?.radius ?? 0) };
+  const b = g.ecs.c.body.get(e);
+  const gap = Math.hypot(at.x - from.x, at.z - from.z) - (b?.radius ?? 0);
+  const stands = hasStance(g, e);
+  const part = stands || b?.solid ? nearestPart(g, e, { x: from.x, y: from.y + STANCE.blade, z: from.z }) : null;
+  if (part && (stands || part.gap < gap - SOLID.aim)) return { x: part.x, z: part.z, gap: part.gap };
+  return { x: at.x, z: at.z, gap: part ? Math.min(gap, part.gap) : gap };
 }

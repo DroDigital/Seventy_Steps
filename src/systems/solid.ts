@@ -380,7 +380,8 @@ function hold(g: Game, who: Entity): void {
 
 /**
  * A body that walks at him walks no further than his skin: what of its step went into him is taken back. Nor does it turn a part against him once he is
- * before it: it stands turned as it is, and does not herd him round with the side of its head. Answers whether it was stopped.
+ * before it: it stands turned as it is, and does not herd him round with the side of its head; behind it he is put aside no faster than he can be moved,
+ * and it comes round as slowly. Answers whether it was stopped or held back.
  */
 function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: number; z: number }, y: number, radius: number, height: number, step: number): boolean {
   let [deep, nx, nz] = [SOLID.meets, 0, 0];
@@ -402,9 +403,13 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
   }
   const turn = wrapAngle(t.yaw - t.prevYaw);
   const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
-  if (Math.abs(turn) > 1e-5 && turn * (az * nx - ax * nz) > 0 && Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces) {
-    t.yaw = t.prevYaw;
-    done = true;
+  const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
+  if (into > 1e-5) {
+    const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : SOLID.herds * Math.max(0.3, 1 - deep);
+    if (into > most) {
+      t.yaw = t.prevYaw + (turn * most) / into;
+      done = true;
+    }
   }
   return done;
 }
@@ -531,4 +536,20 @@ export function standOff(g: Game, id: Entity, at: { x: number; y: number; z: num
     }
   }
   return far;
+}
+
+/**
+ * How far off one who fights it counts as to a body that chooses its blow, or comes on: from its middle, as its blows are measured, but where its parts keep
+ * him further out before it than its circle would (a head held low, a skirt of arms), as much nearer as they do. So a blow made for one who stands against
+ * it is still struck at one who stands against its skin, and it does not walk on at him for ever.
+ */
+export function fightDistance(g: Game, id: Entity, who: Entity): number {
+  const c = g.ecs.c;
+  const [t, w, b] = [c.transform.get(id)!, c.transform.get(who)!, c.body.get(id)];
+  const [dx, dz] = [w.pos.x - t.pos.x, w.pos.z - t.pos.z];
+  const d = Math.hypot(dx, dz);
+  const wide = (b?.radius ?? 0) + PLAYER.radius;
+  if (!b?.solid || d <= wide || !keptBySolid(g, who, id) || Math.abs(wrapAngle(yawOf(dx, dz) - t.yaw)) > SOLID.front) return d;
+  const over = standOff(g, id, w.pos) - wide;
+  return over > 0 ? Math.max(wide, d - over) : d;
 }
