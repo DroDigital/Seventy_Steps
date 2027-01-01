@@ -59,6 +59,24 @@ export const MOTION: Motion = {
         { at: 1, ahead: 0.026, up: -0.07, lean: 14, nod: 16, raise: -7, off: 16, reach: 12 },
         { at: 2, ahead: 0.014, up: -0.05, lean: 9, nod: 6, raise: -6, off: 6 },
       ],
+      // "Viscous, uncouth clouds or vapours": all of him is filled with it from the hips up, and he breathes it out over the ground to the one side and slowly to the other, till there is nothing in him.
+      hypnos_slumber: [
+        { at: 0.3, up: -0.02, lean: 5, nod: 6, raise: -4 },
+        { at: 0.84, ahead: -0.012, up: 0.014, lean: -8, nod: -8, raise: 12 },
+        { at: 1, ahead: 0.02, up: -0.02, lean: 4, turn: 8, raise: 4 },
+        { at: 2.3, ahead: 0.03, up: -0.045, lean: 12, turn: 15, tilt: 5, nod: 4, raise: -6 },
+        { at: 2.62, ahead: 0.02, up: -0.05, lean: 12, turn: -14, tilt: -6, nod: 7, raise: -7 },
+        { at: 2.84, up: -0.02, lean: 5, turn: -5, nod: 9, raise: -2 },
+      ],
+      // Corona Borealis: he goes over after the one hand and then the other as each draws its half of the ring, and hangs from it a moment by both.
+      hypnos_crown: [
+        { at: 0.27, up: 0.004, aside: -0.024, tilt: -9, nod: -4, cock: 5, raise: 3 },
+        { at: 0.56, up: 0.01, aside: 0.024, tilt: 9, nod: -7, cock: -5, raise: 6 },
+        { at: 0.86, ahead: -0.014, up: 0.016, lean: -7, nod: -8, raise: 10 },
+        { at: 1, ahead: 0.02, up: -0.02, lean: 5, raise: 2 },
+        { at: 2.24, ahead: 0.024, up: -0.05, lean: 12, tilt: 4, nod: 8, raise: -6 },
+        { at: 2.6, up: -0.022, lean: 6, tilt: -4, nod: 12, cock: 6, raise: -3 },
+      ],
       // "Clocks, time, space, infinity": drawn up to his full height for twelve, and from there he goes as a pendulum does, slower each time.
       hypnos_hours: [
         { at: 0.6, up: 0.014, lean: -5, nod: -7, raise: 8 },
@@ -72,8 +90,8 @@ export const MOTION: Motion = {
   },
   adds: {
     speak: [{ from: 0, to: 96, round: true, does: [ // "Come, and I will show you the border": a hand is held out to you, and he nods over the words as over sleep
-      { bones: /^armR$/, turn: [-22, 0, -4], side: 'own' },
-      { bones: /^foreR$/, turn: [-26, 0, 0], side: 'own' },
+      { bones: /^armR$/, turn: [-10, 0, -4], side: 'own' },
+      { bones: /^foreR$/, turn: [-32, 0, 24], side: 'own' },
       { bones: /^foreR$/, turn: [-9, 0, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
       { bones: /^handR$/, turn: [-16, 0, 0], side: 'own', beats: 1, from: 0.2, to: 1.2 },
       { bones: HEAD, turn: [4, 0, 3], side: 'own', beats: 1 },
@@ -98,8 +116,8 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [-4, 0, 0], side: 'own', hold: 0.4 },
           { bones: COLLAR, turn: [0, 0, 6], side: 'pair', to: 0.8, hold: 0.4 },
           goes(0, 0.004, 0.02, { side: 'own', from: 0.2, hold: 0.4 }),
-          { bones: /^armR$/, turn: [-18, 0, -8], side: 'own', from: 0.1, hold: 0.45 },
-          { bones: /^foreR$/, turn: [-20, 0, 0], side: 'own', from: 0.18, hold: 0.45 },
+          { bones: /^armR$/, turn: [-4, 0, -6], side: 'own', from: 0.1, hold: 0.45 },
+          { bones: /^foreR$/, turn: [-24, 0, 22], side: 'own', from: 0.18, hold: 0.45 },
           { bones: /^handR$/, turn: [-26, 0, 0], side: 'own', from: 0.26, hold: 0.45 },
         ],
       },
@@ -109,6 +127,38 @@ export const MOTION: Motion = {
         goes(-0.022, -0.01, 0.012, { side: 'own', to: 0.95, hold: 0.4 }),
       ] },
     ],
+    stagger: [{ from: 3, to: 34, does: [ // it does not wake him: his head rolls round after the blow, and a hand goes up as if to turn over
+      { bones: HEAD, turn: [0, 0, 13], side: 'own', beats: 1, from: 0.05, to: 0.98 },
+      { bones: TRUNK, turn: [0, 0, 6], side: 'own', beats: 1, to: 0.95 },
+      { bones: /^armL$/, turn: [-14, 0, 14], side: 'own', from: 0.2, to: 0.98, hold: 0.3 },
+    ] }],
+    'stagger@1': [{ from: 4, to: 34, does: [
+      { bones: FORE, turn: [9, 0, 0], side: 'pair', beats: 3, from: 0.15 },
+      { bones: TRUNK, turn: [0, 9, 4], side: 'own', from: 0.1, to: 0.95, hold: 0.35 },
+      { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 2, from: 0.2 },
+    ] }],
+    death: [{ // he goes down as one goes under water: this side and that, his arms the last of him to sink. (From 44 on he is marble, and still.)
+      from: 1, to: 43,
+      does: [
+        { bones: TRUNK, turn: [0, 0, 7], side: 'own', beats: 1 },
+        { bones: HEAD, turn: [0, 0, 11], side: 'own', beats: 1, from: 0.08 },
+        { bones: HEAD, turn: [7, 0, 0], side: 'own', from: 0.2, to: 0.86, hold: 0.35 },
+        { bones: ARM, turn: [-10, 0, 24], side: 'pair', from: 0.08, to: 0.94, hold: 0.3 },
+        { bones: HAND, turn: [12, 0, -18], side: 'pair', from: 0.06, to: 0.6, hold: 0.3 },
+      ],
+    }],
+    'death@1': [{ // his arms are up against the sky till his knees are gone; then it lets him go
+      from: 2, to: 43,
+      does: [
+        { bones: TRUNK, turn: [-4, 6, -4], side: 'own', to: 0.6, hold: 0.4 },
+        { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 2, from: 0.04, to: 0.62 },
+        { bones: /^armR$/, turn: [-26, 0, 0], side: 'own', from: 0.12, to: 0.7, hold: 0.4 },
+        { bones: /^foreR$/, turn: [-22, 0, 0], side: 'own', from: 0.16, to: 0.74, hold: 0.4 },
+        { bones: FORE, turn: [8, 0, 0], side: 'pair', beats: 4, from: 0.05, to: 0.7 },
+        { bones: HEAD, turn: [11, 0, 5], side: 'own', from: 0.5, to: 1, hold: 0.25 },
+        { bones: TRUNK, turn: [6, 0, 0], side: 'own', from: 0.48, to: 0.98, hold: 0.25 },
+      ],
+    }],
     phase: [
       { // something has him by the hands, and it is not a dream
         from: 16, to: 62,
@@ -217,17 +267,19 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [4, -13, 5], from: 0.02, to: 0.93, hold: 0.4 },
           { bones: HEAD, turn: [5, 14, 4], to: 0.75, hold: 0.35 },
           { bones: ARM, turn: [-40, 0, 16], from: 0.03, to: 0.96, hold: 0.35 },
-          { bones: ARM, turn: [38, 0, 18], side: 'far', from: 0.03, to: 0.96, hold: 0.35 },
+          { bones: ARM, turn: [38, 0, -10], side: 'far', from: 0.03, to: 0.96, hold: 0.35 },
         ],
       },
-      { // the whole length of him leans over the other foot, as a stalk does that is cut at the root, and does not fall
-        at: /^foot[LR]$/, over: 2.4,
+      { // the whole length of him leans over the other foot, as a stalk does that is cut at the root, his arms hanging straight down from him; he goes round with it, and does not fall
+        at: /^foot[LR]$/, over: 2.5,
         does: [
-          goes(-0.075, -0.012, 0, { to: 0.94, hold: 0.45 }),
-          { bones: TRUNK, turn: [0, 0, 12], to: 0.94, hold: 0.45 },
-          { bones: HEAD, turn: [0, 0, -13], from: 0.06, hold: 0.45 },
-          { bones: ARM, turn: [0, 0, 20], from: 0.04, to: 0.96, hold: 0.4 },
-          { bones: ARM, turn: [0, 0, 34], side: 'far', from: 0.08, hold: 0.4 },
+          goes(-0.085, -0.014, 0, { to: 0.84, hold: 0.35 }),
+          goes(0.012, -0.01, 0.045, { from: 0.4, to: 1, hold: 0.25 }),
+          { bones: TRUNK, turn: [0, 0, 11], to: 0.84, hold: 0.35 },
+          { bones: TRUNK, turn: [6, 0, -2], from: 0.42, to: 1, hold: 0.25 },
+          { bones: HEAD, turn: [0, 0, 8], from: 0.05, to: 0.9, hold: 0.4 },
+          { bones: ARM, turn: [0, 0, -16], from: 0.03, to: 0.88, hold: 0.35 },
+          { bones: ARM, turn: [0, 0, -24], side: 'far', from: 0.03, to: 0.88, hold: 0.35 },
         ],
       },
     ],
@@ -244,6 +296,30 @@ export const MOTION: Motion = {
     casts: {
       much: 1,
       blows: {
+        // He turns on you from what hunts him, and hangs on you with both hands as he implored his friend; and it is behind him again.
+        'hypnos_eyes@1': [
+          { at: 0.42, ahead: -0.026, up: -0.012, lean: -6, turn: -10, nod: -6, raise: 8 },
+          { at: 1, ahead: 0.036, up: -0.03, lean: 9, turn: 7, nod: -6, off: 6, shake: 0.6 },
+          { at: 1.5, ahead: 0.046, up: -0.045, lean: 13, tilt: 5, nod: -8, cock: 7, shake: 1.2 },
+          { at: 2, ahead: 0.05, up: -0.055, lean: 15, tilt: -5, nod: -8, cock: -7, shake: 1.6 },
+          { at: 2.36, ahead: -0.02, up: -0.02, lean: 0, turn: -14, nod: 0, raise: 9 },
+          { at: 2.66, up: -0.012, lean: 3, turn: 4, nod: 6, raise: 3 },
+        ],
+        // Sleep has him by the head, and he wrings himself from side to side to be out of it before it takes him.
+        'hypnos_drift@1': [
+          { at: 0.4, up: -0.02, lean: 7, turn: 10, tilt: 7, nod: 5, raise: 6, shake: 0.8 },
+          { at: 0.72, up: -0.03, aside: -0.02, lean: 6, turn: -12, tilt: -8, nod: 4, raise: 9, shake: 1.6 },
+          { at: 1, up: -0.06, lean: 13, nod: 14, raise: -4 },
+          { at: 2, up: -0.045, lean: 9, tilt: 3, nod: 6 },
+        ],
+        // All there is comes in to him, and it is sleep: he sways as he did before he woke, wider and slower, and his head goes down.
+        hypnos_abyss: [
+          { at: 0.6, ahead: 0.03, up: -0.024, lean: 7, nod: -4, raise: -3 },
+          { at: 1, ahead: -0.012, up: -0.004, lean: -3, nod: -5, raise: 8 },
+          { at: 1.3, ahead: -0.012, aside: 0.022, lean: -4, tilt: 6, nod: -3, cock: 5, raise: 4 },
+          { at: 1.65, aside: -0.024, up: -0.008, lean: -1, tilt: -7, nod: 6, cock: -7, raise: -2 },
+          { at: 2, up: -0.02, lean: 4, tilt: 2, nod: 13, cock: 3, raise: -5 },
+        ],
         // "A shaft of horrible red-gold light" comes down on his head: he is beaten down under it, stood up on it by the face, and it goes out of him.
         hypnos_ray: [
           { at: 0.14, ahead: -0.012, up: -0.05, lean: 5, nod: 9, raise: 10, off: 6 },
@@ -261,11 +337,11 @@ export const MOTION: Motion = {
         { // both arms are up over it, and he goes down under them
           at: /^head$/, not: /^crown$/, over: 1.5,
           does: [
-            goes(-0.012, -0.055, -0.02, { to: 0.85, hold: 0.4 }),
-            { bones: TRUNK, turn: [9, 0, 4], to: 0.82, hold: 0.4 },
-            { bones: HEAD, turn: [9, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
-            { bones: ARM, turn: [-74, 0, -12], side: 'far', from: 0.04, to: 0.86, hold: 0.45 },
-            { bones: FORE, turn: [-48, 0, 0], side: 'far', from: 0.06, to: 0.86, hold: 0.45 },
+            goes(-0.012, -0.08, -0.03, { to: 0.85, hold: 0.4 }),
+            { bones: TRUNK, turn: [1, 0, 4], to: 0.82, hold: 0.4 },
+            { bones: HEAD, turn: [2, 0, 0], from: 0.04, to: 0.7, hold: 0.4 },
+            { bones: ARM, turn: [-46, 0, 12], side: 'far', from: 0.04, to: 0.8, hold: 0.45 }, // (no higher: over a bowed head it stood up by itself)
+            { bones: FORE, turn: [-10, 0, 0], side: 'far', from: 0.06, to: 0.8, hold: 0.45 },
           ],
         },
         { // he clutches at the flowers with both hands, and wrings his head from side to side in them
@@ -281,8 +357,11 @@ export const MOTION: Motion = {
         { // he breaks over it like an old man, for he is one; struck from behind he is flung open, and claws at the air before him
           at: /^(body|coat|trunk)$/, over: 1.7,
           does: [
-            { bones: TRUNK, turn: [9, 0, 0], along: true, to: 0.66, hold: 0.4 },
-            { bones: HEAD, turn: [9, 0, 0], along: true, from: 0.05, to: 0.62, hold: 0.4 },
+            { bones: TRUNK, turn: [13, 0, 0], along: true, to: 0.7, hold: 0.4 },
+            { bones: TRUNK, turn: [-4, 0, 0], to: 0.7, hold: 0.4 }, // (he stands bowed as it is: thrown back, it takes more to be seen)
+            { bones: HEAD, turn: [13, 0, 0], along: true, from: 0.05, to: 0.66, hold: 0.4 },
+            { bones: HEAD, turn: [-4, 0, 0], from: 0.05, to: 0.66, hold: 0.4 },
+            { bones: ARM, turn: [18, 0, 0], along: true, side: 'own', from: 0.03, to: 0.8, hold: 0.4 },
             { bones: COLLAR, turn: [0, -8, 9], side: 'pair', to: 0.7, hold: 0.45 },
             goes(0, -0.045, 0, { to: 0.7, hold: 0.4 }),
           ],
@@ -290,20 +369,23 @@ export const MOTION: Motion = {
         { // the shoulder is wrenched away, and he is half turned to run
           at: /^arm[LR]$/, over: 1.6,
           does: [
-            { bones: HIPS, turn: [0, 8, 0], move: [-0.02, -0.02, -0.02], to: 0.85, hold: 0.4 },
-            { bones: TRUNK, turn: [3, 11, -5], from: 0.02, to: 0.86, hold: 0.4 },
+            { bones: HIPS, turn: [0, 12, 0], move: [-0.03, -0.03, -0.03], to: 0.85, hold: 0.4 },
+            { bones: TRUNK, turn: [0, 14, -7], from: 0.02, to: 0.86, hold: 0.4 },
+            { bones: HEAD, turn: [-4, -15, 0], from: 0.05, to: 0.7, hold: 0.45 }, // (and looks back at you over it)
             { bones: COLLAR, turn: [0, 10, 14], to: 0.8, hold: 0.45 },
             { bones: ARM, turn: [18, 0, -8], from: 0.03, to: 0.8, hold: 0.4 },
           ],
         },
-        { // it is brought up before his eyes, and he sees how old the hand is
+        { // he sinks, and brings it up before his eyes, and sees how old the hand is
           at: /^fore[LR]$/, over: 1.9,
           does: [
-            { bones: ARM, turn: [-56, 0, 4], from: 0.03, to: 0.76, hold: 0.5 },
-            { bones: FORE, turn: [-52, -8, 0], from: 0.05, to: 0.78, hold: 0.5 },
-            { bones: HAND, turn: [0, 26, 0], beats: 3, from: 0.12, to: 0.8 },
-            { bones: HEAD, turn: [7, 6, -4], from: 0.06, to: 0.62, hold: 0.5 },
-            { bones: TRUNK, turn: [-4, 3, 0], to: 0.7, hold: 0.4 },
+            { bones: ARM, turn: [-50, 0, 6], from: 0.03, to: 0.6, hold: 0.5 },
+            { bones: FORE, turn: [-6, 0, 0], from: 0.05, to: 0.62, hold: 0.5 },
+            { bones: HAND, turn: [0, 26, 0], beats: 2.5, from: 0.1, to: 0.64 },
+            { bones: HEAD, turn: [9, 4, -5], from: 0.05, to: 0.62, hold: 0.5 },
+            { bones: TRUNK, turn: [1, 3, 0], to: 0.62, hold: 0.45 },
+            { bones: COLLAR, turn: [0, 0, 8], side: 'pair', from: 0.02, to: 0.62, hold: 0.45 },
+            goes(0, -0.04, -0.012, { to: 0.62, hold: 0.45 }),
           ],
         },
         { // snatched in and wrung
@@ -331,16 +413,16 @@ export const MOTION: Motion = {
             goes(-0.02, -0.03, -0.045, { to: 0.86, hold: 0.35 }),
             { bones: TRUNK, turn: [-9, 6, 5], from: 0.02, to: 0.86, hold: 0.3 },
             { bones: ARM, turn: [-34, 0, 30], from: 0.02, to: 0.7, hold: 0.2 },
-            { bones: ARM, turn: [-34, 0, 30], side: 'far', from: 0.22, to: 0.92, hold: 0.2 },
+            { bones: ARM, turn: [-34, 0, -30], side: 'far', from: 0.22, to: 0.92, hold: 0.2 },
           ],
         },
         { // he hops off it, bent sideways over the other
           at: /^foot[LR]$/, over: 1.4,
           does: [
             goes(-0.05, 0.004, 0, { to: 0.88, hold: 0.4 }),
-            { bones: TRUNK, turn: [6, 6, -11], from: 0.02, to: 0.88, hold: 0.4 },
+            { bones: TRUNK, turn: [0, 6, -10], from: 0.02, to: 0.88, hold: 0.4 },
             { bones: HEAD, turn: [8, 5, 4], from: 0.06, to: 0.62, hold: 0.4 },
-            { bones: ARM, turn: [-6, 0, 38], side: 'far', from: 0.04, to: 0.86, hold: 0.35 },
+            { bones: ARM, turn: [4, 0, -34], side: 'far', from: 0.04, to: 0.86, hold: 0.35 },
           ],
         },
       ],

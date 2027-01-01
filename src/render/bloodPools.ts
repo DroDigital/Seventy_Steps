@@ -196,7 +196,7 @@ void main() {
   }
   gl_FragDepth = gl_FragCoord.z - vStands * deep * gl_FragCoord.w * gl_FragCoord.w;
   vec3 n = normalize(vNormal);
-  float moon = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0));
+  float moon = mix(1.0, moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)), uShadow.x);
   vec3 toLamp = uLanternPos - vWorld;
   float lantern = lanternAt(toLamp) * lanternReaches(vWorld, n);
   vec3 light = uAmbient + uLightColor * moon * max(dot(n, uLightDir), 0.0) + (uLanternColor * lantern + lampLight(vWorld, n, 1.0)) * uCharacterLight;
@@ -209,7 +209,7 @@ void main() {
   vec3 top = normalize(n + ${POOL.stirs.toFixed(3)} * (vec3(hash12(cell), 0.5, hash12(cell + 17.0)) - 0.5)); // (nothing spilt lies quite as flat as glass)
   float gleam = wet * (1.0 - vAge);
   col += uLanternColor * min(lantern, 1.0) * pow(max(dot(top, normalize(normalize(toLamp) + eye)), 0.0), ${POOL.keen.toFixed(1)}) * ${POOL.glint.toFixed(2)} * deep * gleam; // the wet gives back the lantern as one small broken spark, not as a glow
-  col += uLightColor * moon * pow(max(dot(top, normalize(uLightDir + eye)), 0.0), ${POOL.keen.toFixed(1)}) * ${POOL.glint.toFixed(2)} * deep * gleam; // and the moon
+  col += uLightColor * moon * moonDisc() * pow(max(dot(top, normalize(uLightDir + eye)), 0.0), ${POOL.keen.toFixed(1)}) * ${POOL.glint.toFixed(2)} * deep * gleam; // and the moon
   col += uAmbient * 0.22 * deep * gleam * pow(1.0 - max(dot(n, eye), 0.0), 3.0); // and at a low glance the sky
   gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), uMarkCharacters > 0.5 ? 0.75 : 1.0); // (0.75: keeps its colour through the realm's grade, as a creature does)
 }
