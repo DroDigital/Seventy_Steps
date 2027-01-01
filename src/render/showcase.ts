@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { PLAYER_EYES_FRAG } from './shaders/figureSkin';
-import { LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './shaders/looseCoat';
+import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './shaders/looseCoat';
 import { SKIN_BLEND } from './shaders/skin';
 import { showRenderer } from './showRenderer';
 import { UV_PER_TEXTURE } from './textures';
@@ -73,6 +73,7 @@ void main() {
 #ifdef FIGURE_SKIN
   ${LOOSE_COAT_PLACE}
   skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, at, n);
+  ${HOLLOW_PLACE('at')}
 #endif
   vec4 wp = modelMatrix * vec4(at, 1.0);
   vP = wp.xyz;
