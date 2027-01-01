@@ -231,7 +231,8 @@ function next(l: Life, d: Drinker): void {
 /** It has drunk: it turns and goes home. A young one waits till she does. */
 function leaves(l: Life, d: Drinker): void {
   const her = d.young ? d.with!.drinker! : undefined;
-  if (her && d.with!.mode !== 'gone' && (her.at !== 'goes' || her.along < D.trails * 0.8)) return does(l, d, 'peers', 'stand', 1);
+  const hers = (k: number): boolean => k * STEP > her!.along && k * STEP < 10; // (where she has yet to go by)
+  if (her && d.with!.mode !== 'gone' && (her.at !== 'goes' || off(d.with!, l) < D.trails * 1.2 || d.place.way.some((p, k) => hers(k) && off(p, l) < D.trails))) return does(l, d, 'peers', 'stand', 1);
   d.along = 0;
   turnsFrom(l, d);
   goes(l, d, 'goes');
@@ -249,7 +250,7 @@ function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
   const mate = d.with?.drinker;
   const [walks, runs] = [def.pace ?? 0.8, def.speed];
   if (hastes && d.away) { // its way is shut: off, straight
-    if (off(l, d.away) < 1.5 || l.t > 9) d.away = straightOff(l, d.from ?? me, 0.7);
+    if (off(l, d.away) < 1.5 || l.t > 9) d.away = straightOff(l, me, 0.7);
     if (d.away) lumbers(l, d, d.away, runs, true, dt);
     l.gait = d.pace > walks * 1.8 ? 'run' : 'walk';
     const far = off(l, me);
@@ -259,6 +260,14 @@ function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
     return;
   }
   findItself(l, d);
+  if (hastes && (d.eyes -= dt) <= 0) { // whoever it runs from goes about, too
+    d.eyes = 0.2;
+    if (shut(l, d, me)) {
+      d.from = { x: me.x, z: me.z };
+      d.away = straightOff(l, me, 0.7);
+      if (d.away) return;
+    }
+  }
   if (d.at === 'there') { // the last steps, to where it drinks
     const [s, c] = [Math.sin(d.own.face), Math.cos(d.own.face)];
     const left = (d.own.x - l.x) * s + (d.own.z - l.z) * c;
@@ -283,7 +292,7 @@ function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
   else if (l.mode === 'rest') [l.mode, l.act] = [hastes ? 'flee' : 'move', undefined];
   const eaves = d.place.eaves * STEP;
   if (d.at === 'comes') {
-    if (!d.young && eaves > 5 && d.along <= eaves && d.along > eaves - 1 && l.minded !== true) {
+    if (!d.young && eaves > 5 && eaves < long(d) - D.trails && d.along <= eaves && d.along > eaves - 1 && l.minded !== true) {
       l.minded = true;
       return does(l, d, 'eaves', 'peer', between(l, D.eaves));
     }
@@ -294,7 +303,7 @@ function onWay(l: Life, d: Drinker, dt: number, me: XZ): void {
     return;
   }
   if (long(d) - d.along < (hastes ? 3 : 1.6) && l.seen === 1) { // it is among its trees: and on, if it is still to be seen there
-    if (hastes && off(l, me) < D.lost && sightClear(me.x, me.z, l.x, l.z)) d.away = straightOff(l, d.from ?? me, 0.7);
+    if (hastes && off(l, me) < D.lost && sightClear(me.x, me.z, l.x, l.z)) d.away = straightOff(l, me, 0.7);
     if (d.away) l.t = 2;
     else l.seen = 0.99;
   }
@@ -309,7 +318,7 @@ function follows(l: Life, d: Drinker, dt: number): void {
     return (d.due -= dt) <= 0;
   };
   if (d.at === 'home') {
-    if ((her.at === 'comes' && her.along < long(her) - D.trails) || (her.at !== 'home' && her.at !== 'comes' && her.at !== 'goes' && her.at !== 'flees' && her.at !== 'caught')) setsOut(l, d);
+    if (her.at !== 'home' && her.at !== 'goes' && her.at !== 'flees' && her.at !== 'caught' && her.along < long(her) - D.trails) setsOut(l, d);
     return;
   }
   if (her.at === 'caught' && !GOING.has(d.at) && d.at !== 'caught' && !KNEELING.has(d.at) && d.at !== 'rises' && late([0.15, 0.4])) return stares(l, d, her.from!);

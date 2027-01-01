@@ -121,15 +121,17 @@ describe('those that come out of a wood to drink', () => {
       const way = n * 2.4 + begins.length;
       const [s, c] = [Math.sin(way), Math.cos(way)];
       const me = { x: p.x + s * 70, y: 0, z: p.z + c * 70 };
-      let [stared, last]: [boolean, { d: number; seen: boolean }] = [false, { d: Infinity, seen: false }];
-      pass(ls, 0, 38, me, 1.9, () => {
+      let [stared, least, last]: [boolean, number, { d: number; seen: boolean }] = [false, Infinity, { d: Infinity, seen: false }];
+      pass(ls, 0, 60, me, 1.9, () => {
         const d = Math.max(9, off(me, p) - 1.9 * DT);
         [me.x, me.z] = [p.x + s * d, p.z + c * d];
         stared ||= at(ls[0]!) === 'caught' || (at(ls[0]!) === 'rises' && ls[0]!.drinker!.seen);
+        if (at(ls[0]!) === 'flees') least = Math.min(least, off(ls[0]!, me));
         if (ls[0]!.seen > 0.3) last = { d: off(ls[0]!, me), seen: sightClear(me.x, me.z, ls[0]!.x, ls[0]!.z) };
       });
       expect(stared, `${p.x}, ${p.z} ${begins}`).toBe(true);
       expect(at(ls[0]!), `${p.x}, ${p.z} ${begins}`).toBe('home');
+      expect(least, `${p.x}, ${p.z} ${begins}`).toBeGreaterThan(6); // (it does not run them down)
       expect(!last.seen || last.d > 14, `${p.x}, ${p.z} ${begins}: ${last.d}`).toBe(true);
     }
   });

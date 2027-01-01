@@ -60,6 +60,7 @@ function kneelsAt(x: number, z: number, face: number, rule: DrinkerRule, scale: 
 }
 
 const BESIDE = [2.8, 7.5] as const; // metres from the water its young one goes beside her own way, and where it has come into it
+const CLEAR = 1.4; // metres from the middle of the one to the middle of the other, at the least
 /** How far aside of her way its young one's own runs, so many metres from the water: 1, as far as they drink from one another. */
 export const besideWay = (along: number): number => {
   const t = Math.max(0, Math.min(1, (BESIDE[1] - along) / (BESIDE[1] - BESIDE[0])));
@@ -214,12 +215,13 @@ function* placeJob(pool: MarshPool, region: string): Generator<void, DrinkPlace 
       if (hash2(pool.x, pool.z, 9404) < rule.families) {
         const small = LIFE_MODELS[rule.young]!.scale;
         const first = hash2(pool.x, pool.z, 9405) < 0.5 ? 1 : -1;
-        for (const [side, off, in_] of [1.6, 2, 2.5].flatMap((off) => [0.14, -0.1].flatMap((in_) => [[first, off, in_], [-first, off, in_]] as const))) {
+        for (const [side, off, in_] of [1.6, 2, 2.5, 3.1, 3.8].flatMap((off) => [0.14, -0.1, 0.4].flatMap((in_) => [[first, off, in_], [-first, off, in_]] as const))) {
           const [x, z] = [brink.x + c * side * off - s * 0.6, brink.z - s * side * off - c * 0.6];
           const own = kneelsAt(x, z, brink.face - side * in_, rule, small); // (turned a little toward her, or from her)
           if (!own || own.off > 0.3 || Math.hypot(own.x - brink.x, own.z - brink.z) < 1.45) continue;
           const by = way.slice(0, BESIDE[1] / STEP + 1).map((p, i) => ({ x: p.x + (own.x - way[0]!.x) * besideWay(i * STEP), z: p.z + (own.z - way[0]!.z) * besideWay(i * STEP) }));
           if (by.some((p, i) => !standable(p.x, p.z) || waterOver(p.x, p.z) > -0.03 || (i > 0 && !wayClear(by[i - 1]!.x, by[i - 1]!.z, p.x, p.z, 0.45)))) continue;
+          if (by.some((p) => Math.hypot(p.x - brink.x, p.z - brink.z) < CLEAR) || way.slice(0, by.length).some((p) => Math.hypot(p.x - own.x, p.z - own.z) < CLEAR)) continue; // (neither comes to its place through the other)
           beside = { x: own.x, y: own.y, z: own.z, face: own.face };
           break;
         }
