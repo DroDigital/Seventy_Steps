@@ -431,15 +431,16 @@ function paint(b: Brush): void {
   { // juniper: awls about an upright spray, each with a white line down it, and its berries
     const p = b.pen('awls');
     const JUNIPER: Tones = [hex('#1f2a28'), hex('#4a5b57'), hex('#a4b2a8')];
-    for (const [x, high, m] of [[40, 150, 0.8], [92, 170, 0.86], [64, 246, 1]] as const) {
+    for (const [x, high, m] of [[24, 128, 0.7], [104, 140, 0.74], [40, 186, 0.8], [92, 204, 0.86], [64, 246, 1]] as const) {
       const line = bow([64, -2], [x, high], (x - 64) * 0.002, 20);
+      p.stroke(line, (t) => 11 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)) ** 0.7, plain(JUNIPER, m * 0.62, 0, 0.5)); // (the dark of it: needles alone wear away to dots at ten metres)
       for (let i = 0; i < high / 2.6; i++) {
         const t = (i * 2.6) / high;
         const at = line[Math.round(t * 20)]!;
         for (const s of [-1, 1]) {
           const a = s * between(r, 0.4, 1.15);
           const l = between(r, 11, 20) * (1 - 0.4 * t);
-          p.stroke([at, [at[0] + Math.sin(a) * l, at[1] + Math.cos(a) * l]], (u) => 1.5 * (1 - u) + 0.4, plain(JUNIPER, m * (s > 0 ? 1.05 : 0.86), 0.2 + 0.3 * t, 0.7 + 0.3 * t));
+          p.stroke([at, [at[0] + Math.sin(a) * l, at[1] + Math.cos(a) * l]], (u) => 1.9 * (1 - u) + 0.5, plain(JUNIPER, m * (s > 0 ? 1.05 : 0.86), 0.2 + 0.3 * t, 0.7 + 0.3 * t));
         }
       }
     }
@@ -714,7 +715,7 @@ const hobblebush: Form = {
       stand(b, r, ['hobbleside'], 3, 0.72, 1, 0.1, 1, { light: [0.5, 1], flutter: 0 }, 0.3);
       return;
     }
-    const n = by(level, 7, 5, 0);
+    const n = by(level, 8, 5, 0);
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.6) / n) * Math.PI * 2;
       const high = between(r, 0.42, 0.96);
@@ -724,11 +725,11 @@ const hobblebush: Form = {
       const phase = r();
       b.strip(line, tapered(0.012, 0.006), bearing(yaw + Math.PI / 2), 'twig', { light: [0.55, 0.95], bough: [0, 0.1], phase });
       b.strip(line, tapered(0.012, 0.006), UP, 'twig', { light: [0.55, 0.95], bough: [0, 0.1], phase });
-      const pairs = by(level, 4, 2, 0);
+      const pairs = by(level, 5, 2, 0);
       for (let q = 0; q < pairs; q++) for (const s of [-1, 1]) {
         const at = line[Math.round(steps * (0.45 + (0.55 * (q + 1)) / pairs))]!;
         const turn = yaw + s * (q === pairs - 1 ? 0.62 : between(r, 1.1, 1.5));
-        const size = by(level, 0.082, 0.14, 0) * between(r, 0.84, 1.2);
+        const size = by(level, 0.063, 0.13, 0) * between(r, 0.8, 1.3);
         const c = plus(at, bearing(turn), size * 1.05);
         b.strip([at, plus(plus(c, UP, size * 0.18), bearing(turn), 0), plus(plus(at, bearing(turn), size * 2.1), UP, -size * between(r, 0.1, 0.7))], () => size, unit(plus(bearing(turn + 1.57), UP, (r() - 0.5) * 0.7)), 'round', { light: [0.66 + 0.1 * q, 1.06], normal: unit(plus(UP, bearing(turn), 0.25)), bough: [0.1, 0.14], phase, flutter: 0.16 });
       }
@@ -811,15 +812,15 @@ const juniper: Form = {
       for (const turn of [0, 1.05, 2.1]) b.card(v(0, -0.06, 0), turn, 1, 0.1, 1.5, 'juniperside', 1, { light: [0.6, 1.06], flex: 0.3 });
       return;
     }
-    const n = by(level, 26, 13, 0);
+    for (let k = 0; k < by(level, 3, 2, 0); k++) b.card(v(0, -0.08, 0), k * 1.05 + r() * 0.3, 0.82, 0.06, 1.2, 'juniperside', 1, { light: [0.4, 0.8], flex: 0.3 }); // (what one sees between its sprays: more of it)
+    const n = by(level, 30, 15, 0);
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n;
       const yaw = k * 2.399;
-      const out = Math.sqrt(t) * 1.15;
-      const size = by(level, 0.62, 0.8, 0) * between(r, 0.84, 1.1);
-      const at = plus(v(0, 0.36 * (1 - t) - 0.05, 0), bearing(yaw), out * 0.72);
-      const up = between(r, 0.72, 1) * (1 - 0.3 * t);
-      b.strip([at, plus(plus(at, bearing(yaw), size * 0.34), UP, size * up * 0.62), plus(plus(at, bearing(yaw), size * 0.86), UP, size * up * 0.86)], () => size * 0.34, unit(plus(bearing(yaw + 1.57), UP, (r() - 0.5) * 0.6)), 'awls', { light: [0.5, 1.08], flex: 0.35, bough: [0, 0.07], phase: r(), normal: unit(plus(UP, bearing(yaw), 0.5)) });
+      const size = by(level, 0.74, 0.94, 0) * between(r, 0.8, 1.16);
+      const at = plus(v(0, 0.3 * (1 - t) - 0.06, 0), bearing(yaw), Math.sqrt(t) * 0.84);
+      const up = between(r, 0.74, 1) * (1 - 0.36 * t);
+      b.strip([at, plus(plus(at, bearing(yaw), size * 0.34), UP, size * up * 0.56), plus(plus(at, bearing(yaw), size * 0.86), UP, size * up * 0.74)], () => size * 0.42, unit(plus(bearing(yaw + 1.57), UP, (r() - 0.5) * 0.7)), 'awls', { light: [0.52, 1.14], flex: 0.35, bough: [0, 0.07], phase: r(), normal: unit(plus(UP, bearing(yaw), 0.5)) });
     }
   },
 };
