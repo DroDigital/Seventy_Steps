@@ -120,6 +120,8 @@ export interface GroundShot {
   up: number; down: number; fov: number; round: number;
   phase: number;
   wet: number;
+  /** Seconds past the studio's own moment, for a row of frames; left out, each picture is five seconds after the last. */
+  time?: number;
   lantern: number;
   /** Metres the investigator, who carries the light, stands before the eye. */
   out: number;
@@ -145,7 +147,7 @@ async function shoot(s: GroundShot): Promise<{ png: string; mean: number; at: st
   const foot = new THREE.Vector3(me.x, surface(me.x, me.z), me.z);
   teleport(g, { ...me, yaw });
   g.overworld!.region = s.region;
-  clock += 5;
+  clock = s.time === undefined ? clock + 5 : 600 + s.time;
   NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - clock) % CLOCK.night) + CLOCK.night) % CLOCK.night;
   snowAbout(p.x, p.z, s.region === 'mountains' || s.region === 'cloud_summit', 0, 1);
   snowTick(Infinity);
