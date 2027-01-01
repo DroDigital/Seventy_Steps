@@ -364,8 +364,9 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
       else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
     } else if (begun < count && stage === 'holds') {
-      if (flies) ram = SOLID.ram;
-      else if (!ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
+      const great = hasStance(g, id);
+      ram = Math.max(ram, flies ? SOLID.ram : great ? SOLID.strides : 0);
+      if (!flies && !ba?.move && great && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
       const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
       if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
     }

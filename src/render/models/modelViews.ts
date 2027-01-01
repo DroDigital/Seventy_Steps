@@ -329,7 +329,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       let body = bodies.get(d.id);
       const spec = swarmOf(model);
       const pin = pins.get(d.id);
-      const live = pin ? undefined : living?.shown(d, time, hear); // (the same model: it is told apart by the same creature and phase)
+      const live = pin ? undefined : living?.shown(d, time, hear);
       if (!body || body.model !== model) {
         bodies.set(d.id, (body = { player: live?.player ?? livingPlayer(model, bodyOf(d.def).height, seedOf(d.id)), chains: live?.chains ?? livingChains(model, seedOf(d.id)), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
         if (!live && fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)

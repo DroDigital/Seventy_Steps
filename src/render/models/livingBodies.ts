@@ -266,7 +266,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
       const b = livingOf(d.id);
       if (!b) return undefined;
       b.voice = d.voice ?? 0;
-      if (time > b.now.time + SAME) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still)
+      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
       const w = share(b, time);
       mixPose(b.was.pose, b.now.pose, w, b.pose);
       for (const m of b.marks.splice(0)) if (time - m.at < STALE) marker(m.name, m.clip, m.rest);

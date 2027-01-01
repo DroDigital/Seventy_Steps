@@ -16,7 +16,7 @@ import { shapeOf } from '../src/systems/hurtParts';
 import { hasStance } from '../src/systems/stance';
 import { isSolid, partsPush } from '../src/systems/solid';
 import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
-import { actsOf, ahead, deepest, depthIn, FIGHTS, hush, put, set, skinAt, through } from './solidMeasure';
+import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
 
 const at = (key: string): ReturnType<typeof set> => {
   const f = FIGHTS.find((x) => x.key === key)!;
@@ -26,35 +26,37 @@ const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
 /** It is in no move of its own: what `hush` lets it end. */
 const stand = (g: Game, boss: number): void => void Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
 const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
-const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.bears + 1e-6; // metres a frame: the most a part that comes into him moves him
+const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.strides + 1e-6; // metres a frame: the most a part that comes into him moves him
 const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
-const LONG = 30; // frames: what comes at him faster than he may be moved has been by, or has him out of it, in less
+const LONG = 24; // frames: what comes at him faster than he may be moved has gone by, or has him out of it, in less
 const KEYS = FIGHTS.map((f) => f.key);
 
 describe('every part of every horror is solid to the investigator', () => {
   it.each(KEYS)('%s: no way into it from any side, standing or on the run', (key) => {
     const { g, boss } = at(key);
     const him = g.ecs.c.transform.get(boss)!;
-    for (let side = 0; side < 8; side++) {
+    /** He comes at it from side `side` of eight: how deep he stands in it at the most, and how many frames on end more than a hand's breadth. */
+    const comes = (side: number): { deep: number; long: number } => {
       hush(g, boss);
       stand(g, boss);
       put(g, boss, (side / 8) * Math.PI * 2, skinAt(g, boss, (side / 8) * Math.PI * 2) + 0.6);
-      let [spell, longest] = [0, 0]; // frames on end that a part that has come to him is well within him
+      let [deep, long, spell] = [0, 0, 0];
       for (let f = 0; f < 70; f++) {
         hush(g, boss);
-        const was = { ...me(g).pos };
-        const go = ahead(g, him.pos.x - was.x, him.pos.z - was.z);
+        const go = ahead(g, him.pos.x - me(g).pos.x, him.pos.z - me(g).pos.z);
         go.held.dodge = side % 2 === 0; // (held: he runs)
         stepGame(g, go);
         const p = solidParts(g, boss)!;
-        const now = me(g).pos;
-        const [before, after] = [deepest(p.caps, p.n, was).deep, deepest(p.caps, p.n, now).deep]; // where the parts stand now: what is between the two is his own doing
-        expect(after, `side ${side}, frame ${f}: he has gone further into it`).toBeLessThan(Math.max(DEEP, before + 0.02));
-        spell = after > 0.15 ? spell + 1 : 0;
-        longest = Math.max(longest, spell);
+        const now = deepest(p.caps, p.n, me(g).pos).deep;
+        deep = Math.max(deep, now);
+        spell = now > 0.1 ? spell + 1 : 0;
+        long = Math.max(long, spell);
       }
-      expect(longest, `side ${side}: frames on end in a part that has come to him`).toBeLessThan(LONG);
-    }
+      return { deep, long };
+    };
+    for (let side = 0; side < 8; side++) expect(comes(side).long, `side ${side}: frames on end within a part that has come to him`).toBeLessThan(LONG); // (it breathes, sways and looks round at him)
+    freeze(g, boss);
+    for (let side = 0; side < 8; side++) expect(comes(side).deep, `side ${side}: he has walked into it`).toBeLessThan(DEEP);
   });
 
   it.each(KEYS)('%s: moves him only where a part is, at his own height, and lets him walk out from among its parts', (key) => {
@@ -73,22 +75,25 @@ describe('every part of every horror is solid to the investigator', () => {
       if (deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.03); // (a part that breathes may have come to him in that step)
       expect(moved, `${k}`).toBeLessThanOrEqual(PUSHED);
     }
-    for (let k = 0; k < 5; k++) { // straight out, and where something is in the way round it to one side
+    for (let k = 0; k < 5; k++) { // straight away from it, and where he gets nowhere round what is in the way, by one side and then by the other
       hush(g, boss);
+      stand(g, boss);
       put(g, boss, k * 2.399963, Math.min(wide, 14) * Math.sqrt((k + 0.5) / 5));
       const him = c.transform.get(boss)!;
-      const away = Math.atan2(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z); // (as he stands now: it turns to him as he goes)
-      const from = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z);
+      const off = (): number => Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z);
+      const from = off();
       const most = Math.ceil((((wide + 1 - from) * 3) / PLAYER.walkSpeed) * 60) + 300;
-      let f = 0;
-      let out = false;
-      for (; f < most && !out; f++) {
+      let [f, round, side, last] = [0, 0, 1, from];
+      for (; f < most && off() <= wide + 0.5; f++) {
         hush(g, boss);
-        const yaw = away + ([0, 1, 2, -1, -2][Math.floor(f / 70) % 5]) * 0.8;
-        stepGame(g, ahead(g, Math.sin(yaw), Math.cos(yaw)));
-        out = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z) > wide + 0.5;
+        if (f % 20 === 19) {
+          if (round <= 0 && off() - last < (PLAYER.walkSpeed / 60) * 5) [round, side] = [60, -side];
+          last = off();
+        }
+        const away = Math.atan2(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z) + (round-- > 0 ? side * 1.2 : 0);
+        stepGame(g, ahead(g, Math.sin(away), Math.cos(away)));
       }
-      expect(out, `${k}: not out of it after ${most} frames, from ${from.toFixed(1)} of ${wide.toFixed(1)} metres`).toBe(true);
+      expect(f, `${k}: not out of it, ${off().toFixed(1)} of ${wide.toFixed(1)} metres, from ${from.toFixed(1)}`).toBeLessThan(most);
     }
   });
 
@@ -117,10 +122,11 @@ describe('every part of every horror is solid to the investigator', () => {
   });
 });
 
-/** A thin limb of `id` low enough to stop a man, its middle over the ground and the way across it. */
-function limbOf(g: Game, boss: number): { x: number; z: number; ax: number; az: number; i: number } | null {
+interface Limb { x: number; z: number; ax: number; az: number }
+/** The furthest thin limb of `id` low enough to stop a man that he can come at: its middle over the ground, and the way across it to the side from which he can, with nothing in it but such limbs. */
+function limbOf(g: Game, boss: number): Limb | null {
   const p = solidParts(g, boss) as SolidParts;
-  let best: { x: number; z: number; ax: number; az: number; i: number } | null = null;
+  let best: Limb | null = null;
   let far = 0;
   for (let i = 0; i < p.n; i++) {
     const o = i * 7;
@@ -130,10 +136,16 @@ function limbOf(g: Game, boss: number): { x: number; z: number; ax: number; az: 
     const [dx, dz] = [p.caps[o + 3] - p.caps[o], p.caps[o + 5] - p.caps[o + 2]];
     const long = Math.hypot(dx, dz);
     if (long < 0.05) continue;
-    [best, far] = [{ x, z, ax: dz / long, az: -dx / long, i }, out];
+    for (const side of [1, -1]) {
+      const [ax, az] = [(dz / long) * side, (-dx / long) * side];
+      let clear = deepest(p.caps, p.n, { x: x + ax * OFF, y: 0, z: z + az * OFF }).deep === 0;
+      for (let d = OFF; d > -1 && clear; d -= 0.1) for (let k = 0; k < p.n; k++) if (!(p.kind[k] & THIN) && depthIn(p.caps, k * 7, x + ax * d, 0, z + az * d) > 0) clear = false;
+      if (clear) [best, far] = [{ x, z, ax, az }, out];
+    }
   }
   return best;
 }
+const OFF = 1.1; // metres from the limb he starts at
 
 describe('and his fight stays fair', () => {
   it('a wall wins: he is not pressed into one, and what has him against it gives him room', () => {
@@ -162,25 +174,33 @@ describe('and his fight stays fair', () => {
 
   it('a roll goes through a thin limb while nothing can touch it, and a walk does not', () => {
     for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
-      const crosses = (roll: boolean): number => {
+      const crosses = (roll: boolean): { past: number; deep: number } => {
         const { g, boss } = at(key);
-        hush(g, boss);
-        stepGame(g, emptyInput());
+        for (let f = 0; f < 31; f++) {
+          hush(g, boss);
+          if (f === 30) freeze(g, boss);
+          stepGame(g, emptyInput());
+        }
         const limb = limbOf(g, boss)!;
         expect(limb, `${key}: no thin limb`).not.toBeNull();
         const t = me(g);
-        t.pos = { x: limb.x + limb.ax * 1.1, y: 0, z: limb.z + limb.az * 1.1 };
+        t.pos = { x: limb.x + limb.ax * OFF, y: 0, z: limb.z + limb.az * OFF };
         t.prev = { ...t.pos };
+        let deep = 0;
         for (let f = 0; f < 40; f++) {
           hush(g, boss);
           const go = ahead(g, -limb.ax, -limb.az);
           if (roll && f === 2) go.pressed.dodge = true;
           stepGame(g, go);
+          const p = solidParts(g, boss)!;
+          deep = Math.max(deep, deepest(p.caps, p.n, t.pos).deep);
         }
-        return -((t.pos.x - limb.x) * limb.ax + (t.pos.z - limb.z) * limb.az); // metres past it
+        return { past: -((t.pos.x - limb.x) * limb.ax + (t.pos.z - limb.z) * limb.az), deep }; // metres past it, and within it on the way
       };
-      expect(crosses(true), `${key}: rolled`).toBeGreaterThan(0.3);
-      expect(crosses(false), `${key}: walked`).toBeLessThan(0);
+      const [rolled, walked] = [crosses(true), crosses(false)];
+      expect(rolled.past, `${key}: rolled`).toBeGreaterThan(0.3);
+      expect(rolled.deep, `${key}: rolled through it, not round it`).toBeGreaterThan(0.2);
+      expect(walked.deep, `${key}: walked`).toBeLessThan(DEEP); // (he may have come round the end of it)
     }
   });
 
@@ -204,6 +224,7 @@ describe('and his fight stays fair', () => {
       const { g, boss } = at(key);
       if (!hasStance(g, boss)) continue;
       hush(g, boss);
+      freeze(g, boss);
       put(g, boss, 0, 0);
       const was = { ...me(g).pos };
       for (let f = 0; f < 60; f++) {

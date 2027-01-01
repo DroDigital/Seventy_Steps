@@ -15,8 +15,8 @@ import type { Game } from '../src/systems/components';
 import { resolveCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
 import { hurtShape, shapeOf } from '../src/systems/hurtParts';
-import { solidParts } from '../src/systems/solidPose';
-import { asDrawn } from './asDrawn';
+import { holdAsDrawn, solidParts } from '../src/systems/solidPose';
+import { asDrawn, picturesOf } from './asDrawn';
 import { bossGame, engage } from './bossHelpers';
 import { driveBot } from './botHelpers';
 import { drawnBody, type Drawn } from './drawnBody';
@@ -108,6 +108,13 @@ export function hush(g: Game, boss: Entity, still = true): void {
   if (br) br.cooldown = 1e6;
   if (br && still) br.speed = 0;
   for (const m of [...c.minion.keys(), ...c.hazard.keys(), ...c.phantom.keys()]) if (m !== boss) g.ecs.despawn(m);
+}
+
+/** From now on its body is drawn no further: every part of it stays where it stands at this moment, so that whoever is then found in one has walked into it. */
+export function freeze(g: Game, boss: Entity): void {
+  const pose = picturesOf(g).step(boss)?.slice() ?? null;
+  holdAsDrawn(g, { step: (e) => (e === boss ? pose : null) });
+  g.ecs.c.body.get(boss)!.post = g.ecs.c.transform.get(boss)!.yaw; // (nor does it turn)
 }
 
 /** Turns the lens so that forward goes along (x, z). */
