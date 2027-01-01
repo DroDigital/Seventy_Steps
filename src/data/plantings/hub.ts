@@ -13,6 +13,8 @@ const ivy = (share: number): Grown => ({ form: 'groundivy', share, tall: [0.1, 0
 const heaps = (share: number, high = 0.42): Grown => ({ form: 'leafheap', share, tall: [0.2, high] });
 const white = (share: number, high = 0.95): Grown => ({ form: 'asterwhite', share, tall: [0.55, high] });
 const blue = (share: number, high = 0.85): Grown => ({ form: 'asterblue', share, tall: [0.5, high] });
+const tansy = (share: number, high = 1.05): Grown => ({ form: 'tansy', share, tall: [0.6, high] });
+const honesty = (share: number, high = 1): Grown => ({ form: 'honesty', share, tall: [0.6, high], thick: 0.4 });
 const open = (share: number): Grown => ({ form: '', share });
 
 const YEWS: Group = { form: 'yew', share: 1, tall: [1.7, 2.7], many: [1, 2, 3], spread: 1.9 };
@@ -24,12 +26,23 @@ export const HUB: Planting = {
   bands: { floor: 30, drift: 42, rise: 0.2 },
   places: [
     {
-      id: 'field', weight: 0.5, likes: {},
-      floor: [seeding(0.52), leaves(0.12), turf(0.14), seeding(0.22, 0.26, 0.42)],
-      drifts: [
-        open(0.24), white(0.13), blue(0.09), open(0.12), { form: 'honesty', share: 0.12, tall: [0.65, 1.05] }, open(0.1), { form: 'hips', share: 0.1, tall: [0.8, 1.35] }, heaps(0.1),
+      id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.8, 6.8] },
+      floor: [turf(0.72), leaves(0.28)],
+      by: { of: 'road', from: 0.5, to: 6.5 },
+      runs: [
+        [open(0.38), { form: 'box', share: 0.24, tall: [0.84, 0.95] }, open(0.1), white(0.16), blue(0.12, 0.7)],
+        [open(0.28), { form: 'mums', share: 0.2, tall: [0.34, 0.5] }, open(0.06), tansy(0.24, 0.85), { form: 'beech', share: 0.22, tall: [1.05, 1.3] }],
+        [open(0.5), heaps(0.22, 0.5), open(0.28)],
+        [open(0.38), { form: 'funkia', share: 0.14, tall: [0.28, 0.42] }, { form: 'box', share: 0.24, tall: [0.88, 1] }, honesty(0.24)],
       ],
-      tall: { share: 0.16, of: [{ ...HIPS, share: 0.4 }, { ...BEECHES, share: 0.34 }, { ...YEWS, share: 0.26 }] },
+    },
+    {
+      id: 'field', weight: 0.5, likes: {},
+      floor: [seeding(0.5), leaves(0.1), turf(0.1), seeding(0.3, 0.26, 0.42)],
+      drifts: [
+        open(0.2), tansy(0.2), open(0.1), blue(0.06), white(0.07), open(0.14), { form: 'hips', share: 0.12, tall: [0.8, 1.35] }, honesty(0.05), heaps(0.06),
+      ],
+      tall: { share: 0.18, of: [{ ...HIPS, share: 0.36 }, { ...BEECHES, share: 0.36 }, { ...YEWS, share: 0.28 }] },
     },
     {
       id: 'kept', weight: 0.9, likes: { road: [-1, 0, 9, 13] },
@@ -40,7 +53,7 @@ export const HUB: Planting = {
     {
       id: 'elms', weight: 1.25, likes: { shade: [0.16, 0.42] },
       floor: [leaves(0.56), ivy(0.34), { form: 'ringcaps', share: 0.1, tall: [0.09, 0.17] }],
-      drifts: [{ form: 'snowberry', share: 0.3, tall: [0.7, 1.35] }, open(0.26), heaps(0.24, 0.5), open(0.2)],
+      drifts: [{ form: 'snowberry', share: 0.18, tall: [0.55, 0.95], thick: 0.5 }, open(0.3), heaps(0.26, 0.5), open(0.26)],
       tall: { share: 0.14, of: [{ ...YEWS, share: 1 }] },
     },
     {
@@ -50,19 +63,8 @@ export const HUB: Planting = {
       runs: [
         [heaps(0.3, 0.55), { form: 'funkia', share: 0.3, tall: [0.3, 0.46] }, open(0.4)],
         [{ form: 'box', share: 0.3, tall: [0.66, 0.9] }, { form: 'mums', share: 0.32, tall: [0.34, 0.52] }, open(0.38)],
-        [{ form: 'honesty', share: 0.3, tall: [0.6, 0.9] }, { form: 'funkia', share: 0.26, tall: [0.26, 0.4] }, open(0.44)],
+        [honesty(0.3, 0.9), { form: 'funkia', share: 0.26, tall: [0.26, 0.4] }, open(0.44)],
         [{ form: 'hips', share: 0.4, tall: [0.7, 1.15] }, heaps(0.3), open(0.3)],
-      ],
-    },
-    {
-      id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.8, 6.8] },
-      floor: [turf(0.72), leaves(0.28)],
-      by: { of: 'road', from: 0.5, to: 6.5 },
-      runs: [
-        [open(0.38), { form: 'box', share: 0.2, tall: [0.78, 1] }, open(0.16), white(0.26)],
-        [open(0.3), { form: 'mums', share: 0.16, tall: [0.34, 0.5] }, blue(0.2, 0.75), { form: 'beech', share: 0.2, tall: [1, 1.4] }, open(0.14)],
-        [open(0.5), heaps(0.22, 0.5), open(0.28)],
-        [open(0.38), { form: 'funkia', share: 0.14, tall: [0.28, 0.42] }, { form: 'box', share: 0.2, tall: [0.8, 1.05] }, { form: 'honesty', share: 0.28, tall: [0.7, 1.05] }],
       ],
     },
   ],

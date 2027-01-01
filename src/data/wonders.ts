@@ -73,6 +73,8 @@ export interface BedDef {
   size: readonly [number, number];
   /** On open ground, or about the feet of trees. */
   at: 'open' | 'trunk';
+  /** They grow in troops: a great one and lesser ones about it, close together. */
+  troop?: true;
 }
 
 /**
@@ -140,8 +142,8 @@ export interface GrowthDef extends BedDef {
   light: { reach: number; gain: number; most: number };
 }
 export const GROWTHS: Readonly<Record<'dream' | 'gardens', GrowthDef>> = {
-  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.34, 0.95], at: 'trunk', sculpt: 'dream_fungi', shines: [1.2, 0.62], tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
-  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', sculpt: 'gardens', shines: [1.1, 0.35], tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
+  dream: { region: 'dreamlands', beds: 0.42, count: [4, 9], spread: 1, size: [0.24, 0.95], at: 'trunk', troop: true, sculpt: 'dream_fungi', shines: [1.2, 0.62], tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
+  gardens: { region: 'yuggoth', beds: 1.5, count: [5, 9], spread: 1.8, size: [0.45, 1.9], at: 'open', troop: true, sculpt: 'gardens', shines: [1.4, 0.45], tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
 };
 /**
  * How the light goes over them (render/wonders/growthWays.ts): metres from one wave to the next and seconds it takes to go by; how long one cap's turn is, and how many have theirs in a round;
@@ -153,11 +155,16 @@ export const GROWTH_WAYS = { wave: 34, lap: 9, turn: 2.6, answers: 7, dark: { wi
 /** What the gardens let go of when somebody comes within `near` metres of a cap: so many spores, and the seconds they drift and the metres a second they rise, and seconds before it has more. */
 export const SPORES = { near: 2.8, count: 16, life: [3.5, 7], rise: 0.3, size: 0.035, strong: 0.9, again: 14 } as const;
 
-/** One way some of a wood shines: how many of the trees, how strongly, over how much of the wood, on limbs no thinner than `least` metres (their radius) and up to `top` metres high. */
-export interface ShineWay { often: number; strong: number; share: number; least: number; top: number }
+/** How far dead wood has to be in sight, for what shines on it to be worth having (world/deadwood.ts): metres from a path; or, with no path, the metres of a gap, looked for so many ways about. */
+export const SIGHT = { path: 20, gap: 11, ways: 16 } as const;
+/** The great mossed trunks by Vermont's roads (world/deadwood.ts): metres from the road's edge, metres from an Elder Sign for the first ones, how many at the most and how far apart, and how high each is. */
+export const NURSE_LOGS = { region: 'vermont', off: [3, 8], sign: [14, 70], most: 12, apart: 85, tall: [1.15, 1.5] } as const;
+
+/** One way some trees of a wood have shelves on them: how many of the trees, how many troops of six to each, and how high up, metres. */
+export interface ShelfWay { often: number; troops: readonly [number, number]; high: readonly [number, number]; boughs?: number }
 /**
- * The wood that shines (render/wonders/woodShine.ts): `foxfire` in Vermont's dead and fallen trees (`fallen`: how many of its stumps and logs), and the phosphorescence on the enchanted wood's oaks.
- * Foxfire as it is, a green at 525 nm, is the hue that an anomaly has here; what is told of it is that it is cold, pale and dim, so it is a white with a little straw green in it, as old paint shines.
+ * The wood that shines (render/wonders/woodShine.ts): shelves of fungus in tiers, their gills alight and their caps dark, and their light on the bark and the moss below. `foxfire` on Vermont's dead and
+ * fallen trees, and on the enchanted wood's oaks the phosphorescence they are told of. Foxfire as it is, a green at 525 nm, is the hue that an anomaly has here; what is told of it is that it is cold.
  */
 export interface WoodShineDef {
   region: string;
@@ -166,26 +173,29 @@ export interface WoodShineDef {
   dim: number;
   bright: number;
   near: number; // metres from the eye
-  most: number; // stretches of wood at once
-  fallen: number;
-  dead: ShineWay;
-  living: Readonly<Record<string, ShineWay>>; // by the tree's form; `other`: any not named
+  shines: readonly [gills: number, caps: number];
+  size: readonly [number, number]; // of a troop: its largest shelf is half as wide, metres
+  fallen: number; // how many of the stumps and logs that are seen from a path
+  gaps: number; // and of all that is seen out of a gap alone, so much of that
+  dead?: ShelfWay;
+  living: Readonly<Record<string, ShelfWay>>; // by the tree's form
   wet: number; // how much the more it shines in rain
-  /** The shelves that grow on some of its trunks, in troops: how many trunks, how many troops to one, how large, how high up; `shines` as a growth's. */
-  shelves?: { sculpt: 'foxfire'; often: number; troops: readonly [number, number]; size: readonly [number, number]; top: number; shines: readonly [gills: number, caps: number]; near: number };
-  light: { near: number; reach: number; gain: number; most: number };
+  breath: { reach: number; strong: number }; // the light about a troop, on its bark
+  light: { reach: number; gain: number; near: number; most: number }; // and on the ground under it
+  /** It goes dim when somebody comes within `near` metres (from `from` on), in so many seconds, to so much of it; and comes back once they have stood still for so long. */
+  shy?: { near: number; from: number; to: number; off: number; still: number; back: number };
 }
 export const WOOD_SHINE: Readonly<Record<'foxfire' | 'oaks', WoodShineDef>> = {
   foxfire: {
-    region: 'vermont', way: 'passing', tone: [0.76, 0.95, 0.66], dim: 0.34, bright: 0.56, near: 74, most: 900, fallen: 0.85,
-    dead: { often: 0.9, strong: 1, share: 0.75, least: 0.05, top: 5 }, living: { other: { often: 0.24, strong: 0.8, share: 0.5, least: 0.09, top: 1.3 } }, wet: 0.35,
-    shelves: { sculpt: 'foxfire', often: 0.75, troops: [2, 5], size: [0.26, 0.6], top: 2.3, shines: [1.15, 0.45], near: 44 },
-    light: { near: 46, reach: 2.4, gain: 1.1, most: 26 },
+    region: 'vermont', way: 'passing', tone: [0.47, 0.8, 1], dim: 0.8, bright: 1.1, near: 62, shines: [1.1, 0.3], size: [0.56, 0.86], fallen: 0.6, gaps: 0.35,
+    dead: { often: 0.85, troops: [2, 3], high: [0.25, 3] }, living: {}, wet: 0.25,
+    breath: { reach: 1.15, strong: 0.34 }, light: { reach: 2.4, gain: 2.2, near: 40, most: 40 },
+    shy: { near: 4, from: 5.5, to: 0.16, off: 0.9, still: 1.6, back: 3.5 },
   },
   oaks: {
-    region: 'dreamlands', way: 'waves', tone: [0.44, 0.74, 1], dim: 0.1, bright: 0.5, near: 64, most: 900, fallen: 0.5,
-    dead: { often: 0, strong: 0, share: 0, least: 1, top: 0 }, living: { greatoak: { often: 0.8, strong: 1, share: 0.5, least: 0.09, top: 6 }, oak: { often: 0.5, strong: 0.85, share: 0.42, least: 0.08, top: 5 } }, wet: 0,
-    light: { near: 40, reach: 3, gain: 0.8, most: 16 },
+    region: 'dreamlands', way: 'waves', tone: [0.42, 0.72, 1], dim: 0.22, bright: 0.85, near: 56, shines: [1, 0.2], size: [0.4, 0.72], fallen: 0.4, gaps: 0.8,
+    living: { greatoak: { often: 0.6, troops: [2, 3], high: [0.3, 3], boughs: 3 }, oak: { often: 0.24, troops: [1, 2], high: [0.3, 2.4], boughs: 2 } }, wet: 0,
+    breath: { reach: 0.8, strong: 0.11 }, light: { reach: 2.4, gain: 1, near: 36, most: 24 },
   },
 };
 
@@ -195,30 +205,31 @@ export const ELMO = {
   near: 52, // metres from the eye
   full: 150, // metres from the well within which every bare tree burns
   out: 300, // ...and beyond which none does
-  tips: 64, // of one tree, the ends of its twigs first and then the wood next to them...
-  apart: 0.24, // ...no two nearer than this, metres
+  tips: 120, // of one tree, the ends of its twigs first and then the wood next to them...
+  apart: 0.25, // ...no two nearer than this, metres
   dead: { all: 80, none: 210 }, // metres from the well: nearer than the first every tree is dead (world/deadHeath.ts), beyond the second no more than elsewhere
-  size: 0.17,
-  strong: 1.15,
-  light: 0.9,
+  size: 0.27,
+  strong: 1.45,
+  light: 2,
   lit: 34, // metres from the eye within which a tree lights what is about it
   every: 13, // seconds between two surges
   runs: 95, // metres from one to the next
-  rest: 0.16, // what is left of it between them...
-  stormRest: 0.5, // ...and in a thunderstorm
-  tints: [[0.66, 0.86, 1], [1, 0.9, 0.62], [0.93, 0.8, 0.86]] as readonly Vec3[],
+  breath: { every: 31, takes: 9 }, // and a whole tree by itself, now and then, brightens and sinks together, slowly, as if something under it breathed: seconds from one to the next, and for one
+  rest: 0.42, // what is left of it between them...
+  stormRest: 0.7, // ...and in a thunderstorm
+  tints: [[0.56, 0.82, 1], [1, 0.87, 0.55], [1, 0.72, 0.66]] as readonly Vec3[],
 } as const;
 
 /** The fireflies of Dunwich's hollows (render/wonders/swarms.ts). */
 export const SWARMS = {
   region: 'dunwich',
   square: 40, // metres: the land is laid out in such squares, and so many of them have a swarm...
-  often: 0.6,
-  of: 150, // ...of so many
+  often: 0.72,
+  of: 300, // ...of so many
   wide: 19, // metres from its middle to its farthest
   high: [0.2, 2.4] as readonly [number, number], // over the ground
   near: 76, // metres from the eye
-  size: 0.1,
+  size: 0.12,
   strong: 2,
   tint: [0.95, 1, 0.36] as Vec3,
   beat: 1.25, // seconds from one flash to the next
@@ -226,7 +237,7 @@ export const SWARMS = {
   loose: 0.24, // seconds one may be before or behind another
   flashes: 7,
   rests: 4, // beats of dark after them
-  runs: 24, // m/s the wave goes over the land
+  runs: 34, // m/s the wave goes over the land
   stroke: 30, // metres from the eye within which its stroke is drawn, and not its point alone
   lit: 30, // ...and within which it lights the grass; so many at once, metres each reaches, how strongly
   lights: 60,

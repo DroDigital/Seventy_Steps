@@ -120,7 +120,7 @@ export const GATE = { wide: 150, spring: 190 } as const;
  * it truly is, with no cut through it and no second moon; from `soft` inward the cloud thins to a tenth. All in radians: `bearing` from the north (atan2 of x over z), `up` over the horizon.
  */
 export const CLEAR_PANE = {
-  bearing: 0.1, up: 0.56, clear: 0.5, soft: 0.6, thins: 0.1,
+  bearing: 0.44, up: 0.47, clear: 0.5, soft: 0.6, thins: 0.1,
   // the planes that break the sky: each passes `off` from the window's middle, on the side `way` (round from the east, upward); `bend`: 0 a great circle, else the sine of how far from one
   cuts: [{ way: 0.16, off: 0.65, bend: 0 }, { way: 3.3, off: 0.63, bend: 0 }, { way: 1.9, off: 0.72, bend: 0 }, { way: 0.95, off: 0.86, bend: 0.12 }, { way: -2.4, off: 1.35, bend: -0.3 }],
   // the moons that are not there: how far round from it, how much higher (and three tenths of the true one's height besides), how bright, how large

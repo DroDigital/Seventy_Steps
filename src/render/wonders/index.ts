@@ -8,6 +8,7 @@ import type { V3 } from '../../core/geom';
 import { GROWTHS, MEDUSAE, PEACE } from '../../data/wonders';
 import type { Weather } from '../../systems/weather';
 import { darkOf, phaseOf } from '../../systems/clock';
+import { hunterBy } from '../hunters';
 import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
@@ -41,14 +42,7 @@ export interface Wonders {
 }
 
 /** Whether a foe within `PEACE.reach` metres of `me` is after somebody. */
-export function fought(g: Game, me: V3): boolean {
-  for (const [id, brain] of g.ecs.c.brain) {
-    if (brain.state !== 'engage' || g.ecs.c.dead.has(id)) continue;
-    const p = g.ecs.c.transform.get(id)?.pos;
-    if (p && Math.hypot(p.x - me.x, p.z - me.z) < PEACE.reach) return true;
-  }
-  return false;
-}
+export const fought = (g: Game, me: V3): boolean => !!hunterBy(g, me, PEACE.reach);
 
 /** How much of each of the weather's ways there is. */
 export function skyOf(w: Pick<Weather, 'kind' | 'amount'> | undefined): { rain: number; storm: number; gale: number } {

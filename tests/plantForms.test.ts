@@ -21,6 +21,15 @@ const hueOf = (r: number, g: number, b: number): [hue: number, saturation: numbe
   return [h / 6, d / high];
 };
 
+/** How tall the tallest of each form is set in a realm: a mat a hand high is as wide as a bush is when it is set three metres tall, and reaches as far down a slope. */
+function tallest(of: unknown, out: Record<string, number> = {}): Record<string, number> {
+  if (typeof of !== 'object' || of === null) return out;
+  const { form, tall } = of as { form?: unknown; tall?: readonly number[] };
+  if (typeof form === 'string' && tall) out[form] = Math.max(out[form] ?? 0, ...tall);
+  for (const part of Object.values(of)) tallest(part, out);
+  return out;
+}
+
 it('every planted realm has a family, and every family a planting', () => {
   expect(Object.keys(FAMILIES).sort()).toEqual(Object.keys(PLANTINGS).sort());
 });
@@ -62,7 +71,8 @@ describe.each(Object.entries(FAMILIES))('the plants of %s', (_, family) => {
     drain(makeForms(family!));
     const plot = new Plot();
     plot.begin(family!, 0, 100, 20, 200);
-    for (const form of Object.keys(forms)) if (!hangs.has(form)) plot.set({ form, x: 108, y: 26, z: 192, tall: 3, yaw: 1, lean: 0.4, gx: 0.3, gz: -0.3, seed: 0.37, tone: 0.5 });
+    const high = tallest(PLANTINGS[family!.region]);
+    for (const form of Object.keys(forms)) if (!hangs.has(form)) plot.set({ form, x: 108, y: 26, z: 192, tall: high[form] ?? 3, yaw: 1, lean: 0.4, gx: 0.3, gz: -0.3, seed: 0.37, tone: 0.5 });
     const cut = plot.cut()!;
     expect(cut.plants).toBe(Object.keys(forms).length - hangs.size);
     expect(Math.max(...cut.place.filter((__, i) => i % 4 < 3).map(Math.abs))).toBeLessThan(32 * UNITS);

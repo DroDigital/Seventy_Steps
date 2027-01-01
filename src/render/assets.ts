@@ -10,6 +10,7 @@ import { loadFlora } from './floraData';
 import { loadEyeModels } from './instrument/eyeModels';
 import { loadLanternModel } from './lanternModel';
 import { loadModels } from './modelKit';
+import { loadLifeModels } from './models/lifeLoad';
 import { loadCreatureModels } from './models/modelLoad';
 import { MODELS } from './models/modelSwitch';
 import { loadMountModels } from './mountModels';
@@ -21,7 +22,7 @@ const FILES = {
   people: () => loadFigureModels(),
   mounts: () => loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined),
   fires: loadFireBook,
-  creatures: async () => (MODELS.on ? loadCreatureModels() : undefined),
+  creatures: async () => (MODELS.on ? void (await Promise.all([loadCreatureModels(), loadLifeModels()])) : undefined),
   eyes: loadEyeModels,
   lantern: loadLanternModel,
   wonders: async () => (__DEMO__ ? undefined : loadSculpts()), // (none of them stands in a land of the demo's)

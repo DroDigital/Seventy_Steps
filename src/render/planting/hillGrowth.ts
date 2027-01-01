@@ -15,7 +15,7 @@ import { surface } from '../../world/terrain';
 import { rectDistance } from '../../world/worldMap';
 import { hillHeight } from '../hillMesh';
 import { FAMILIES } from './family';
-import { geometryOf } from './field';
+import { geometryOf, thrownOf } from './field';
 import { PLANT_CASTER, plantDepth, plantMaterial } from './material';
 import { makeForms, Plot, UNITS } from './stamp';
 
@@ -76,7 +76,7 @@ export function* hillGrowth(d: Dungeon, region: string): Generator<void, THREE.M
       const geo = geometryOf(cut, SIDE * 0.7072 + 1.5);
       const meshes = [new THREE.Mesh(geo, plantMaterial(region, 3))];
       if (cut.casts.length) {
-        const shade = new THREE.Mesh(geo, plantDepth(region, 3));
+        const shade = new THREE.Mesh(thrownOf(geo), plantDepth(region, 3));
         shade.layers.set(PLANT_CASTER);
         meshes.push(shade);
       }
