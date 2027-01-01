@@ -6,17 +6,17 @@
  */
 
 import { WIELDS } from '../../../data/motion/motionTuning';
+import { endsOf, type Felt } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
-import { endsOf } from './offFloor';
 import { underneath } from './rig';
 import { placeOn, product, solveBone, writeLocal, type Stand } from './stand';
 
 interface Thing {
   bone: number; // its joint is where the hand has hold of it
   below: readonly number[];
-  ends: ReturnType<typeof endsOf>; // the furthest points of its skin
+  ends: readonly Felt[]; // the furthest points of its skin
   way: [x: number, z: number]; // the way over the ground it was turned up when it was last drawn, of length one (nought: it was not)
 }
 

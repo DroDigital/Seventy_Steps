@@ -26,13 +26,20 @@ const MOSTLY = 100; // of 255: skin that hangs by so much on a bone is that bone
 function girthsOf(model: CreatureModel, bones: readonly number[]): number[] {
   const skin = model.lods.at(-1);
   if (!skin) return bones.map(() => 0);
-  return bones.map((b) => {
+  const far = bones.map((b) => {
     const { at, parent } = model.bones[b];
     const from = model.bones[Math.max(0, parent)].at;
-    const far: number[] = [0.5 * Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2])];
-    for (let v = 0; v < skin.verts; v++) if ([0, 1, 2, 3].some((k) => skin.bones[v * 4 + k] === b && skin.weights[v * 4 + k] > MOSTLY)) far.push(Math.hypot(skin.pos[v * 3] - at[0], skin.pos[v * 3 + 1] - at[1], skin.pos[v * 3 + 2] - at[2]));
-    return far.sort((x, y) => x - y)[far.length >> 1];
+    return [0.5 * Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2])];
   });
+  for (let o = 0; o < skin.verts * 4; o++) {
+    if (skin.weights[o] <= MOSTLY) continue;
+    const k = bones.indexOf(skin.bones[o]);
+    if (k < 0) continue;
+    const { at } = model.bones[bones[k]];
+    const v = (o >> 2) * 3;
+    far[k].push(Math.hypot(skin.pos[v] - at[0], skin.pos[v + 1] - at[1], skin.pos[v + 2] - at[2]));
+  }
+  return far.map((of) => of.sort((x, y) => x - y)[of.length >> 1]);
 }
 
 export function createBuried(model: CreatureModel, rig: Rig): Buried {

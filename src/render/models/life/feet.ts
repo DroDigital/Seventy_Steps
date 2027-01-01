@@ -447,7 +447,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const sinks = leg.hand ? 1 - smooth((stand.p[leg.bones[0] * 3 + 1] / long - LEANS.high[0]) / (LEANS.high[1] - LEANS.high[0])) : smooth((floor - sy - from) / (whole - from));
         const under = sunk ? 1 : loop || skim ? 0 : sinks; // (one that comes up out of the ground, or goes down into it, stands on nothing; nor does the hand of a shoulder that lies there itself)
         const holds = loose[i] || grown < 0.5 ? 0 : rears * (1 - under) * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - floor) / long - lifts[0]) / (lifts[1] - lifts[0])));
-        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff is turned up in its hand: wielded.ts)
+        deep[i] = footing.falls && !staffs.includes(leg) ? Math.max(smooth(((floor - sy) / long - FEET.drowns[0]) / (FEET.drowns[1] - FEET.drowns[0])), 1 - smooth(stand.p[leg.bones[0] * 3 + 1] / (FEET.falls * long))) : footing.free && !loop ? 1 : under; // (one that falls dead has its feet in the ground only as it goes down into it itself; its staff goes up through its hands: leant.ts)
         held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
         comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
       }

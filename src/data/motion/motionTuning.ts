@@ -480,7 +480,7 @@ export const SERPENT = {
   bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
   bears: 0.07, // and how high they are held
-  eases: 24, // how quickly that span is drawn straight as he goes off another way, a second
+  eases: 14, // how quickly that span is drawn straight as he goes off another way, a second
   sinks: 0.008, // and how far below where it lies he may be drawn
   drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
   lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether

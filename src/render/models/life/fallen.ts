@@ -8,18 +8,18 @@
  */
 
 import { FALLEN } from '../../../data/motion/motionTuning';
+import { endsOf, type Felt } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
 import { smooth } from './drift';
-import { endsOf } from './offFloor';
 import { underneath } from './rig';
 import { placeOn, putBone, solveBone, type Stand } from './stand';
 
 interface Thing {
   bone: number;
   below: readonly number[]; // what goes with it: the fingers of a mitten
-  ends: ReturnType<typeof endsOf>; // and the furthest points of its skin
+  ends: readonly Felt[]; // and the furthest points of its skin
   gone: number; // how far it has left that for good, 0 to 1
   x: number; z: number; // how far the whole body was moved off its clip's place when this was let go of
 }

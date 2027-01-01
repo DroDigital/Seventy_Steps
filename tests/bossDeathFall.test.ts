@@ -79,6 +79,17 @@ describe('a great adversary that dies', () => {
     expect(now.much, `${now.bone}@${now.at}, and ${clip.much.toFixed(0)} as its clip has it`).toBeLessThan(Math.max(60, 1.3 * clip.much)); // (a hand that strikes the floor stops there; a knee that went over was 115)
   });
 
+  it.each(DYING)('%s lies where it lay when it was not drawn for a while', (id) => { // (a picture that took too long, as it lay there: all of it was back in the middle of its clip, and its flute a metre off)
+    const l = living(id);
+    const ticks = dies(l);
+    const frames = l.model.clips.get('death')!.frames;
+    const [before] = ticks.slice(-1);
+    const [after] = l.play(1, () => ({ kind: 'death', move: 'death', frame: frames, frames, time: 1 + (60 + ticks.length) / 60 + 0.5 }));
+    const { bones, height } = l.model;
+    const lies = new Set([Math.max(0, l.rig.hips), ...staffsOf(l.rig).map((staff) => staff.bones.at(-1)!), ...bones.flatMap((b, i) => (l.motion.falls?.test(b.name) ? [i] : []))]);
+    for (const b of lies) expect(Math.hypot(...[0, 1, 2].map((c) => before!.p[b * 3 + c]! - after!.p[b * 3 + c]!)) / height, bones[b]!.name).toBeLessThan(0.02);
+  });
+
   const ropy = ({ rig }: Living): (readonly number[])[] => rig.legs.map(({ bones }) => bones).filter((l) => l.length > 5);
 
   it.each(DYING.filter((id) => ropy(living(id)).length))('of %s no leg that is a rope gets a knee, for all that it is kept where it came down', (id) => {

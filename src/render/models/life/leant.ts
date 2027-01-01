@@ -6,12 +6,12 @@
  */
 
 import { LEANT } from '../../../data/motion/motionTuning';
+import { endsOf } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
 import { smooth } from './drift';
 import { least } from './limb';
-import { endsOf } from './offFloor';
 import { underneath } from './rig';
 import { carryBone, placeOn, product, solveBone, writeLocal, type Stand } from './stand';
 

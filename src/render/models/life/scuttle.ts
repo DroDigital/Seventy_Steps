@@ -31,7 +31,7 @@ interface Hand {
 }
 
 export interface Scuttle {
-  /** `whole`: it is about something its whole body goes into; `dies`: it falls dead, and takes no more steps; `amount`: none of this, up in the air. */
+  /** `fresh`: it was put where it is; `dies`: it falls dead, and takes no more steps; `amount`: none of this, up in the air. */
   lay(pose: Pose, clip: Stand, stand: Stand, on: { went: Went; dt: number; fresh: boolean; dies: boolean; amount: number }): void;
 }
 

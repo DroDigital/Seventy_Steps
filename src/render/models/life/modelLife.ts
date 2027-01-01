@@ -399,7 +399,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
       place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
-      setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
+      setDown?.lay(pose, now.clip, now.frame, fresh && !now.dying ? null : gone, dt); // (one that dies goes nowhere: a picture that took too long does not put him by another)
       solveStand(model, pose, clipStand);
       buried.see(clipStand);
       fallen?.see(pose, dt);
@@ -604,12 +604,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
       layHands(hurt, model, rig, pose, stand, dt, minds);
       // (its hands are where they are to be from here on, in death as well: and now what they hold)
-      if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
+      if (now.dying) deathFall?.lay(pose, stand, 1 - alive, dt, fresh);
       else deathFall?.forget();
       if (things) layHeld(things, model, pose, clipStand, stand);
       fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
       wielded?.(pose, stand);
-      if (!fresh && (now.dying || hurt.live)) leant?.lay(pose, stand, now.dying);
+      if (now.dying || hurt.live) leant?.lay(pose, stand, now.dying);
       else leant?.forget();
       limp?.lay(pose, stand, now.clip, strike, dt, fresh);
     },

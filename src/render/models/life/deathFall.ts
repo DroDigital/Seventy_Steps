@@ -9,7 +9,7 @@
  */
 
 import { DEATH_FALL } from '../../../data/motion/motionTuning';
-import { furthest, hangsOn } from '../hangsOn';
+import { endsOf, hangsOn, type Felt } from '../hangsOn';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { lifted } from './clear';
@@ -18,30 +18,8 @@ import { hingesOf, reach, type Limb } from './limb';
 import { staffsOf, underneath, type Rig } from './rig';
 import { placeOn, type Stand } from './stand';
 
-type Point = readonly [number, number, number];
-interface Felt { bone: number; at: Point }
-
-const MOSTLY = 128; // of 255: how much of a point of the skin has to hang on a bone to go with it
-
-const felts = new WeakMap<CreatureModel, Map<number, readonly Felt[]>>(); // (its feet are asked for twice, and another of its kind may come)
-
-/** The furthest points, each way, of the skin that hangs mostly on each bone that `which` holds of. */
-function skinOf(model: CreatureModel, which: (bone: number) => boolean): Felt[] {
-  const lod = model.lods[0];
-  if (!lod) return [];
-  const { pos, weights } = lod;
-  const mostly = (v: number): boolean => Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) >= MOSTLY;
-  let felt = felts.get(model);
-  if (!felt) felts.set(model, (felt = new Map()));
-  const out: Felt[] = [];
-  for (const [bone, skin] of hangsOn(model)) {
-    if (!which(bone)) continue;
-    let all = felt.get(bone);
-    if (!all) felt.set(bone, (all = furthest(model, skin.filter(mostly)).map((v): Felt => ({ bone, at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]] }))));
-    out.push(...all);
-  }
-  return out;
-}
+/** The furthest points, each way, of the skin that goes with each bone of `model` that `which` holds of. */
+const skinOf = (model: CreatureModel, which: (bone: number) => boolean): Felt[] => (model.lods.length ? [...hangsOn(model).keys()].filter(which).flatMap((bone) => endsOf(model, bone)) : []);
 
 /** A hand or a foot. */
 interface End {
@@ -60,8 +38,11 @@ interface End {
 export interface DeathFall {
   /** How far all of it has been moved by that, metres of its model. */
   readonly moved: readonly [x: number, z: number];
-  /** All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead. */
-  lay(pose: Pose, stand: Stand, amount: number, dt: number): void;
+  /**
+   * All of it moved by what would have slid, and what has come down kept there, in `pose` and `stand`: last of all, when it is posed as it is to be drawn. `amount`: how far it is dead.
+   * `fresh`: it was not drawn for a while. How it came to lie so nobody saw; but it lies where it lay, and what it let go of is not left without it.
+   */
+  lay(pose: Pose, stand: Stand, amount: number, dt: number, fresh: boolean): void;
   /** It lives: nothing of that is left. */
   forget(): void;
 }
@@ -179,7 +160,12 @@ export function createDeathFall(model: CreatureModel, rig: Rig, swings: Readonly
       moved[0] = moved[1] = vx = vz = toX = toZ = 0;
       for (const end of ends) [end.down, end.x, end.z, end.short, end.gets] = [false, 0, 0, 0, 0];
     },
-    lay(pose, stand, amount, dt) {
+    lay(pose, stand, amount, dt, fresh) {
+      if (fresh) {
+        known = false;
+        [vx, vz, toX, toZ] = [0, 0, ...moved];
+        for (const end of ends) end.down = false;
+      }
       for (let i = 0; i < felt.length; i++) placeOn(model, stand, felt[i].bone, felt[i].at, now, i * 3);
       if (known && dt > 0) {
         const held = slides(dt);

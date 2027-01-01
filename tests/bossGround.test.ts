@@ -82,6 +82,7 @@ describe('what of a great adversary comes down to the ground', () => {
     const model = modelOf(id);
     const { lies, limp } = motionOf(id)!;
     const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
+    const grows = id === 'cthulhu'; // (from a face that he beats into the ground as he falls on it: there they begin; and as far as they curl of themselves they may)
     const bears = model.bones[limb[0]!]!.parent; // (where what bears it goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
     const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
     const first = (i: number): number => (lies!.test(model.bones[model.bones[i]!.parent]!.name) ? first(model.bones[i]!.parent) : i);
@@ -92,7 +93,7 @@ describe('what of a great adversary comes down to the ground', () => {
     for (const [where, { at, turn, own: itself, held }] of drawn(id)) for (const [k, i] of limb.entries()) {
       const { parent, name, at: rest } = model.bones[i]!;
       if (!k) goes.push({ in: at[bears * 3 + 1]! <= 0, low: new Worst() });
-      const from = Math.min(0, rest[1], at[roots[k]! * 3 + 1]!); // (what grows from a face that is beaten into the ground begins there)
+      const from = Math.min(0, rest[1], grows ? at[roots[k]! * 3 + 1]! : 0);
       goes[goes.length - 1]!.low.of((from - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
       if (held[i]! < 2 || limp?.of.test(name)) continue; // (a rope has no shape of its own: it is bent as it falls)
       const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
@@ -108,9 +109,9 @@ describe('what of a great adversary comes down to the ground', () => {
       const across = Math.hypot(...v.map((u, c) => u - about * d[c]!));
       const [ox, oy, oz, ow] = [itself[i * 4]!, itself[i * 4 + 1]!, itself[i * 4 + 2]!, itself[i * 4 + 3]!];
       const along = ox * d[0]! + oy * d[1]! + oz * d[2]!;
-      const curled = Math.atan2(Math.hypot(ox - along * d[0]!, oy - along * d[1]!, oz - along * d[2]!), Math.hypot(ow, along)); // (as far as it curls of itself it may)
+      const curled = Math.atan2(Math.hypot(ox - along * d[0]!, oy - along * d[1]!, oz - along * d[2]!), Math.hypot(ow, along));
       const far = Math.atan2(across, Math.hypot(own, about));
-      if (far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
+      if (!grows || far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
       wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
     }
     goes.forEach(({ low: { much, where } }, k) => {
