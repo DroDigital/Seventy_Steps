@@ -5,7 +5,7 @@
  *
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
- *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 1] [--down 8] [--away 0] [--round 0] <form> ...
+ *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
  * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (4.2), `up` metres over his feet (1.9), looking `down` degrees (7). `--frames` takes a row
  * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--alone` lays the named forms of a realm side by side on bare ground, each of its
@@ -22,13 +22,13 @@ const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) 
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+const browser = await chromium.launch({ timeout: 240_000, executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
 await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
 const began = Date.now();
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html`);
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html`, { timeout: 240_000 });
 await page.waitForFunction(() => window.plantsReady, null, { timeout: 180_000 });
 const lap = (what) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${what}`);
 lap('ready');
@@ -36,7 +36,7 @@ const shots = [];
 if (args.includes('--alone')) {
   const shot = await page.evaluate((s) => window.plants.row(s).catch((e) => ({ error: String(e.stack) })), {
     region: flag('--alone'), forms: wants, tall: num('--tall', 1), levels: String(flag('--levels', '0,1,2')).split(',').map(Number), many: num('--many', 1), gap: num('--space', 0.15), phase: num('--phase', 0.3), bright: num('--bright', 0),
-    up: num('--up', 1), down: num('--down', 8), away: num('--away', 0), fov: num('--fov', 60), scale: num('--scale', 1.6), lantern: num('--lantern', 1), round: num('--round', 0),
+    up: num('--up', 0), down: num('--down', 8), away: num('--away', 0), fov: num('--fov', 60), scale: num('--scale', 1.6), lantern: num('--lantern', 1), round: num('--round', 0),
   });
   if (shot.error) console.log(shot.error);
   else {

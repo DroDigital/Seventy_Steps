@@ -10,7 +10,7 @@ import { BEHIND_GLSL, CLEAR_FAR_GLSL } from './overMist';
 
 const f = (x: number): string => x.toFixed(5);
 /** Which of its parts a vertex is of (`aPart.x`). */
-export const INK_PART = { bell: 0, bag: 1, rope: 2 } as const;
+export const INK_PART = { bell: 0, bag: 1, rope: 2 } as const; // (3, in the fragment stage: a rope that is a tatter)
 
 export const INK_VERT = /* glsl */ `
 precision highp float;
@@ -32,10 +32,11 @@ const float TAU = 6.28318530718;
 float pull(float late) { float x = fract(aUp.w - late); return smoothstep(0.0, 0.2, x) * (1.0 - smoothstep(0.24, 0.9, x)); }
 vec3 bellAt(float s, float phi, float bag) {
   float own = aOwn * 40.0, w = uTime * 0.37 + own, c = pull(s * 0.12);
-  float psi = s * 1.86, r = pow(max(sin(psi), 0.0), 0.8) * 0.9, y = (cos(psi) + 0.28) / 1.28 * (0.5 + 0.16 * sin(own * 1.7));
+  float psi = s * 2.15, r = pow(max(sin(psi), 0.0), 0.8) * 0.9, y = (cos(psi) + 0.5) / 1.5 * (0.58 + 0.2 * sin(own * 1.7));
   float lobe = sin(phi * 3.0 + own) * 0.6 + sin(phi * 5.0 - own * 2.3 + 0.3 * sin(w)) * 0.4;
   float slack = smoothstep(0.35, 1.0, s);
   r *= 1.0 + 0.17 * sin(phi + own * 3.1 + 0.3 * sin(w * 0.7)) + 0.07 * sin(phi * 2.0 - w * 0.9) * s; // lopsided, and that goes slowly about
+  r *= 1.0 + 0.11 * sin(phi * 2.0 + s * 5.0 + w * 1.3) * smoothstep(0.1, 0.6, s) + 0.06 * sin(phi * 4.0 - s * 7.0 - w * 1.9 + own); // (lumps, that go about in it)
   r *= 1.0 - 0.24 * c * s;
   y += 0.12 * c * (1.0 - 0.4 * s) + 0.09 * sin(phi - own * 2.0) * (1.0 - s);
   y -= slack * slack * (0.13 + 0.15 * lobe) * (1.0 - 0.5 * c); // the hem hangs, here more and there less
@@ -57,12 +58,13 @@ mat3 way() {
   vec3 x = normalize(cross(vec3(cos(a), 0.0, sin(a)), up));
   return mat3(x, up, cross(x, up));
 }
+// What hangs from it: thick ropes, and (the first three) wide tatters, as ink hangs in water.
 vec3 ropeAt(mat3 m, float u, float id, float chance) {
-  float phi = (id + 0.6 * chance) / 7.0 * TAU, w = uTime * 0.33 + aOwn * 30.0, len = 0.55 + 0.95 * chance;
-  vec3 p = bellAt(0.93, phi, 0.0) * vec3(0.74, 1.0, 0.74);
-  p.xz *= 1.0 - 0.3 * u;
+  float phi = (id * 2.4 + 0.6 * chance + aOwn * 5.0), w = uTime * 0.33 + aOwn * 30.0, len = 0.6 + 0.9 * chance;
+  vec3 p = bellAt(0.82, phi, 0.0) * vec3(0.72, 1.0, 0.72);
+  p.xz *= 1.0 - 0.25 * u;
   float shake = uQuiver.x * sin(uQuiver.y - 2.0 - u * 5.0 + id) * ${f(INK.quiver.deep)} * 1.4 * u;
-  vec3 sway = vec3(sin(u * 3.1 + id * 1.9 - w) + 0.4 * sin(u * 6.3 - w * 1.7 + id), 0.0, cos(u * 2.7 + id * 2.3 - w * 0.9) + 0.4 * cos(u * 5.7 - w * 1.5 - id)) * 0.19 * u;
+  vec3 sway = vec3(sin(u * 3.1 + id * 1.9 - w) + 0.4 * sin(u * 6.3 - w * 1.7 + id), 0.0, cos(u * 2.7 + id * 2.3 - w * 0.9) + 0.4 * cos(u * 5.7 - w * 1.5 - id)) * 0.21 * u;
   return m * p * aAt.w + (sway + shake) * aAt.w + aTrail.xyz * pow(u, 1.2) - vec3(0.0, u * len * aAt.w, 0.0);
 }
 void main() {
@@ -88,10 +90,12 @@ void main() {
     vec3 q = (viewMatrix * vec4(aAt.xyz + ropeAt(m, s + 0.05, floor(aPart.z), aPart.w), 1.0)).xyz;
     vec2 t = q.xy / -q.z - mv.xy / metres;
     t = dot(t, t) < 1e-12 ? vec2(0.0, -1.0) : normalize(t);
-    float own = aAt.w * (0.075 * (1.0 - 0.75 * s) + 0.016 * sin(s * 17.0 + aPart.w * 40.0 - uTime * 0.6) * (1.0 - s)), wide = max(own, 0.7 * pixel), side = fract(aPart.z) > 0.25 ? 1.0 : -1.0;
+    bool tatter = aPart.z < 3.0;
+    float own = aAt.w * (tatter ? 0.3 * (0.55 + 0.45 * sin(s * 2.6 + 0.4)) + 0.05 * sin(s * 9.0 - uTime * 0.5 + aPart.w * 30.0) : 0.085 * (1.0 - 0.7 * s) + 0.016 * sin(s * 17.0 + aPart.w * 40.0 - uTime * 0.6) * (1.0 - s)), wide = max(own, 0.7 * pixel), side = fract(aPart.z) > 0.25 ? 1.0 : -1.0;
     share = min(1.0, own / wide + 0.2);
     mv.xy += vec2(-t.y, t.x) * side * wide;
     vPart.z = side;
+    if (tatter) vPart.x = 3.0;
   }
   gl_Position = projectionMatrix * mv;
   gl_Position.z = min(gl_Position.z, gl_Position.w * 0.9999);
@@ -120,20 +124,24 @@ void main() {
   float shown = vSeen.x * exp(-max(into, 0.0) * 1.9);
   if (shown < 0.006 || into > 3.0) discard;
   float kind = vPart.x, s = vPart.y, takes, edge;
-  float clouds = vnoise(vec2(vPart.z * 9.0 + vPart.w * 7.0, s * 3.0 - uTime * 0.09)) + 0.5 * vnoise(vec2(vPart.z * 23.0, s * 7.0 + uTime * 0.13));
-  if (kind < 1.5) {
+  float clouds = (vnoise(vec2(vPart.z * 9.0 + vPart.w * 7.0, s * 3.0 - uTime * 0.09)) + 0.5 * vnoise(vec2(vPart.z * 23.0, s * 7.0 + uTime * 0.13))) / 1.5;
+  if (kind < 1.5) { // it has no outline: it is thick where one looks along it, and thins away at its very edge, as what is half fluid does
     float face = min(1.0, abs(dot(vN, vV)) / max(sqrt(dot(vN, vN) * dot(vV, vV)), 1e-9)), x = 1.0 - face;
-    float thin = min(1.0 / max(face, 0.2), 4.0);
-    takes = ${f(INK.film.flat)} * thin * (0.55 + 0.75 * clouds) + ${f(INK.film.edge)} * x * x * x;
-    edge = pow(x, 4.5) * smoothstep(0.0, 0.1, face) * (0.55 + 0.6 * clouds);
+    float soft_ = smoothstep(0.0, 0.42, face), thin = min(1.0 / max(face, 0.25), 3.0);
+    takes = (${f(INK.film.flat)} * thin * (0.35 + 1.1 * clouds) + ${f(INK.film.edge)} * x * x) * soft_;
+    edge = x * x * x * smoothstep(0.02, 0.3, face) * (0.25 + 1.1 * clouds);
     if (kind > 0.5) {
-      takes *= 1.7;
-      edge *= 0.25;
-    } else takes *= mix(0.75, 1.0, smoothstep(0.0, 0.5, s));
+      takes *= 1.5;
+      edge *= 0.15;
+    }
+  } else if (kind < 2.5) {
+    float round_ = 1.0 - vPart.z * vPart.z;
+    takes = 0.3 * round_ * (1.0 - smoothstep(0.5, 1.0, s)) * (0.5 + 0.8 * clouds);
+    edge = 0.2 * round_ * smoothstep(0.3, 0.8, abs(vPart.z)) * (1.0 - s) * (1.0 - s);
   } else {
-    float round_ = sqrt(max(0.0, 1.0 - vPart.z * vPart.z));
-    takes = (0.12 + 0.2 * round_) * (1.0 - smoothstep(0.55, 1.0, s)) * (0.7 + 0.4 * clouds);
-    edge = 0.3 * smoothstep(0.45, 0.95, abs(vPart.z)) * (1.0 - s) * (1.0 - s);
+    float round_ = 1.0 - vPart.z * vPart.z, torn = vnoise(vec2(vPart.z * 2.6 + vPart.w * 31.0, s * 6.0 - uTime * 0.16)) * 0.6 + vnoise(vec2(vPart.z * 6.1 - uTime * 0.05, s * 13.0 - uTime * 0.3)) * 0.4;
+    takes = 0.3 * round_ * smoothstep(0.25 + 0.3 * s, 0.75 + 0.2 * s, torn) * (1.0 - smoothstep(0.35, 1.0, s));
+    edge = 0.0;
   }
   vec3 night = ${`vec3(${INK.cold.map(f).join(', ')})`} * (dot(uAmbient + uFogColor, vec3(0.3, 0.5, 0.2)) + 0.25 * uMoonRound * dot(uLightColor, vec3(0.3, 0.5, 0.2)));
   float a = min(takes, ${f(INK.film.most)}) * shown;

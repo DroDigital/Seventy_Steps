@@ -19,7 +19,7 @@ import { chunkOf, regionRect, toWorld } from '../src/world/worldMap';
 
 const sat = (c: readonly number[]): number => (Math.max(...c) - Math.min(...c)) / Math.max(...c, 1e-6);
 const long = (v: V4): number => Math.hypot(...v);
-const frame = (region: string | null, more: Partial<WonderFrame> = {}): WonderFrame => ({ eye: { x: 0, y: 6, z: 0 }, dt: 1 / 60, time: 100, seen: { me: { x: 0, y: 4, z: 0 }, still: 0, peace: 1 }, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region, ...more });
+const frame = (region: string | null, more: Partial<WonderFrame> = {}): WonderFrame => ({ eye: { x: 0, y: 6, z: 0 }, dt: 1 / 60, time: 100, seen: { me: { x: 0, y: 4, z: 0 }, still: 0, peace: 1 }, ahead: 0, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region, ...more });
 const seenOf = (w: Wonder, name: string): number => w.places(name).length;
 
 describe('the colours of the three', () => {
@@ -29,7 +29,7 @@ describe('the colours of the three', () => {
 
   it('nor is any a film shows between two of its lights', () => { // (shaders/shapes4.ts `soap`)
     for (let k = 0; k < 60; k++) {
-      const w = [0, 1, 2].map((i) => (0.5 + 0.5 * Math.cos(Math.PI * 2 * (k / 60 - i / 3))) ** 2);
+      const w = [0, 1, 2].map((i) => (0.5 + 0.5 * Math.cos(Math.PI * 2 * (k / 60 - i / 3))) ** 3);
       const c = [0, 1, 2].map((i) => SHAPES.tints.reduce((sum, t, n) => sum + t[i]! * w[n]!, 0) / (w[0]! + w[1]! + w[2]!)) as [number, number, number];
       expect(sat(c) > FX.minSaturation && anomalyNear(c) > 0, c.join(' ')).toBe(false);
     }
