@@ -204,7 +204,9 @@ describe('the companies of the ground', () => {
       expect(goes, kind).toBeGreaterThan(30);
       expect(stands, kind).toBeGreaterThan(30);
       expect(aside, `${kind}: never the way it faces`).toBeLessThan(1e-3);
-      const me = { x: c.herd.x + 4.6, y: c.herd.y, z: c.herd.z };
+      const def = CRITTERS[kind]; // (they have gone about for a minute: a place near enough to be looked at by one, and too near to none)
+      const by = (me: { x: number; z: number }): number => Math.min(...c.all.map((l) => Math.hypot(l.x - me.x, l.z - me.z)));
+      const me = Array.from({ length: 400 }, (_, i) => ({ x: c.herd.x + Math.sin(i * 2.4) * (2 + i * 0.03), y: c.herd.y, z: c.herd.z + Math.cos(i * 2.4) * (2 + i * 0.03) })).find((q) => Math.abs(by(q) - (def.startle * 0.55 + def.watch! * 0.45)) < 0.2)!;
       t = pass(c, t, 2.5, me, 1.5);
       const up = c.all.filter((l) => l.act === 'alert');
       expect(up.length, kind).toBeGreaterThan(0);
