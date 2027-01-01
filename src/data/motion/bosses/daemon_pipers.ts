@@ -160,6 +160,31 @@ export const MOTION: Motion = {
   lean: { start: -0.7, pace: -5, most: 12 }, // ("the base goes and the two necks are dragged along, still playing")
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],
   casts: { much: 0.8, step: 0, blows: { pipers_hush: null } }, // (the worst they do is to stop: nothing moves)
+  adds: {
+    pipers_phrase: [{ from: 0, to: 34, does: heaved(0, -20, 9, { hold: 0.35 }) }], // the side that is going to play is drawn back, heap and all
+    pipers_phrase_3: [{ from: 20, to: 53, does: [...heaved(0, 14, -10, { beats: 1 }), ...second.nods({ beats: 1, from: 0.1 }, 1.5)] }], // (the three notes go on in it after they are out)
+    pipers_drone: [{ from: 64, to: 93, does: heaved(0, 16, 12, { beats: 1 }) }], // out of breath, it rolls
+    pipers_whirl: [{ from: 112, to: 156, does: heaved(0, 0, 24, { beats: 1.5 }) }], // and giddy, when the ground under them has stopped
+    pipers_echo: [{ from: 52, to: 91, does: heaved(0, 24, 10, { beats: 1 }) }],
+    pipers_chord: [{ from: 2, to: 37, does: heaved(-6, 26, 0, { hold: 0.4 }) }], // wound up, the two of them on the one heap
+    pipers_chord_2: [{ from: 30, to: 63, does: heaved(0, -24, 10, { beats: 1 }) }],
+    arrive: [
+      { from: 20, to: 196, does: [...heaved(0, 16, 12, { beats: 2 }), { bones: /^arm_a3_[1-4]$/, turn: [0, 4, 5], side: 'own', beats: 3, late: 0.02, to: 0.9 }] }, // there is one of them, and it rocks itself to its own piping
+      { from: 34, to: 78, does: [breath('a', 0.28)] },
+      { from: 92, to: 134, does: [breath('a', 0.28)] },
+      { from: 142, to: 186, does: [breath('a', 0.28)] },
+      { from: 190, to: 262, does: heaved(0, 0, 14, { hold: 0.3 }) }, // it is pushed over by what comes up beside it
+      { from: 262, to: 306, does: [breath('b', 0.4)] }, // the first breath that the second has ever drawn
+      { from: 296, to: 398, does: [...second.leansOut({ hold: 0.3 }, 0.9), ...first.nods({ beats: 2 }, 1.3)] }, // and it has its own line from the first note on
+    ],
+    phase: [
+      { from: 2, to: 40, does: second.leansOut({ hold: 0.2 }, 0.6) }, // (once more on its own, and then it has the beat)
+      { from: 104, to: 143, does: heaved(14, 0, 0, { hold: 0.15 }) }, // the first note that is one note: all of the heap goes down with it
+    ],
+    stagger: [{ from: 3, to: 34, does: heaved(0, 22, 14, { beats: 1, hold: 0.2 }) }],
+    walk: [{ from: 0, to: 96, round: true, does: heaved(0, 7, 7, { beats: 1 }) }], // (it is hauled along now by this side of its foot, now by that)
+    run: [{ from: 0, to: 64, round: true, does: heaved(0, 7, 7, { beats: 1 }) }],
+  },
   hurt: HURT,
   later: [{ from: 1, hurt: { ...HURT, own: IN_STEP } }],
   habits: [

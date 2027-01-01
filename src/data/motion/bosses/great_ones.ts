@@ -89,6 +89,23 @@ export const MOTION: Motion = {
       { bones: HAND_R, turn: [12, 0, 0], side: 'own', beats: 1, from: 0.2, to: 1.2 },
       ...measure(1, 0.6),
     ] }],
+    'walk@1': [{ from: 0, to: 120, round: true, does: [ // and is drawn along by the wrist, all of it a little behind that and its legs the most, rolling as it comes
+      { bones: HIPS, turn: [0, 5, -5], move: [0.018, 0.008, 0], side: 'own', beats: 1 },
+      { bones: TRUNK, turn: [0, 3, 6], side: 'own', beats: 1, from: 0.06, to: 1.06 },
+      { bones: HEAD, turn: [0, 0, -6], side: 'own', beats: 1, from: 0.14, to: 1.14 },
+      { bones: THIGH, turn: [7, 0, -7], side: 'own', beats: 1, from: 0.12, to: 1.12 },
+      { bones: SHIN, turn: [9, 0, 0], side: 'own', beats: 1, from: 0.2, to: 1.2 },
+      { bones: ARM_R, turn: [-10, 0, -12], side: 'own', beats: 1, from: 0.1, to: 1.1 },
+      { bones: FORE_R, turn: [-12, 0, 0], side: 'own', beats: 1, from: 0.2, to: 1.2 },
+    ] }],
+    'run@1': [{ from: 0, to: 96, round: true, does: [
+      { bones: HIPS, turn: [0, 6, -4], move: [0.016, 0.01, 0], side: 'own', beats: 1 },
+      { bones: TRUNK, turn: [0, 0, 7], side: 'own', beats: 1, from: 0.07, to: 1.07 },
+      { bones: HEAD, turn: [0, 0, -6], side: 'own', beats: 1, from: 0.15, to: 1.15 },
+      { bones: /^thighL$/, turn: [11, 0, 0], side: 'own', beats: 1, from: 0.08, to: 1.08 },
+      { bones: /^thighR$/, turn: [-11, 0, 0], side: 'own', beats: 1, from: 0.14, to: 1.14 },
+      { bones: SHIN, turn: [9, 0, 0], side: 'own', beats: 1, from: 0.24, to: 1.24 },
+    ] }],
     speak: [{ from: 0, to: 96, round: true, does: [ // "high and wild" are their voices: each word is given with the breast and the right arm, and not one of them is said to you
       { bones: ARM_R, turn: [-9, 0, -14], side: 'own', beats: 1 },
       { bones: FORE_R, turn: [-16, 0, -8], side: 'own', beats: 1, from: 0.06, to: 1.06 },
@@ -284,7 +301,7 @@ export const MOTION: Motion = {
           { bones: FORE, turn: [-30, -22, 0], side: 'far', from: 0.08, to: 0.98, hold: 0.4 },
         ],
       },
-      { // it is gathered in to its breast, as a wing is, and all that side of it bends down over it; the other arm stays out for its balance
+      { // it is gathered in to its breast, as a wing is, and all that side of it bends over it; the other arm is left behind it, for its balance
         at: /^fore[LR]$/, over: 1.12,
         does: [
           { bones: ARM, turn: [-20, -34, -10], to: 0.92, hold: 0.55 },
@@ -293,8 +310,8 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [4, 5, -7], from: 0.02, to: 0.94, hold: 0.5 },
           { bones: HEAD, turn: [2, 9, -5], from: 0.06, hold: 0.5 },
           goes(-0.022, -0.012, 0, { to: 0.94, hold: 0.45 }),
-          { bones: ARM, turn: [0, 0, -32], side: 'far', from: 0.05, to: 0.96, hold: 0.45 },
-          { bones: FORE, turn: [0, 0, 26], side: 'far', from: 0.08, to: 0.97, hold: 0.45 },
+          { bones: ARM, turn: [22, 0, -24], side: 'far', from: 0.05, to: 0.96, hold: 0.45 },
+          { bones: FORE, turn: [42, 0, 0], side: 'far', from: 0.08, to: 0.97, hold: 0.45 },
         ],
       },
       { // the hand flies up over its head and hangs there from the wrist: and its look goes up after it, as it does when it dances
@@ -327,8 +344,8 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [3, 0, 13], to: 0.58, hold: 0.45 },
           { bones: TRUNK, turn: [0, 0, -7], from: 0.48, to: 0.98, hold: 0.25 },
           { bones: HEAD, turn: [0, 0, -12], from: 0.03, to: 0.7, hold: 0.45 },
-          { bones: ARM, turn: [-4, 0, 66], from: 0.02, to: 0.74, hold: 0.45 },
-          { bones: FORE, turn: [0, 0, -34], from: 0.04, to: 0.78, hold: 0.45 },
+          { bones: ARM, turn: [0, 0, 44], from: 0.02, to: 0.74, hold: 0.45 },
+          { bones: FORE, turn: [0, 0, -30], from: 0.04, to: 0.78, hold: 0.45 },
           { bones: ARM, turn: [-8, 0, -24], side: 'far', from: 0.02, to: 0.6, hold: 0.4 },
           { bones: ARM, turn: [-8, 0, -58], side: 'far', from: 0.48, to: 1, hold: 0.25 },
         ],

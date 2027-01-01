@@ -6,3 +6,4 @@ Round 1 seen (d1-d4): idle S-curve at much 1.35 good; wounds distinct; `over` cu
 Round 2 data: adds for phase/stagger/death/blow closes, phase-1 thigh/foot/hand split. film f1,f2
 Round 3: glance pose larger, stars haul, phase-1 jolt + bigger sway; film g1
 Tests pass (13). Round 4: film wounds from behind/in blows/on the run (h1,h2)
+walk add fell back onto walk@1 (84 on 120 frames: jolt 47) -> own walk@1/run@1 given. Next: k1, tests, finals, report

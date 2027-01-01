@@ -114,7 +114,7 @@ index d17110fb..787f8b30 100644
        { from: 146, to: 173, does: [{ bones: /^core$/, turn: [0, -10, 11], side: 'own', beats: 1 }, { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 10], side: 'pair', beats: 2.5 }] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index 1021be85..8ec0cfc2 100644
+index 1021be85..d825c5f0 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -44,7 +44,7 @@ const FEELS: readonly MotionStroke[] = [
@@ -126,8 +126,16 @@ index 1021be85..8ec0cfc2 100644
    rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
    steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
    carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
+@@ -110,6 +110,7 @@ export const MOTION: Motion = {
+         horns(-22, { from: 0.1, hold: 0.3 }),
+         { bones: LASHES, turn: [13, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, { bones: ENDS, turn: [-15, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, // (they fall, and lie along the ground)
+       ] },
++      { from: 20, to: 240, does: [{ bones: /^trunk[0-2]$/, turn: [-26, 0, 0], side: 'own', hold: 0.5 }] }, // (and what hangs under it is laid out along that too, and not let down into it)
+     ],
+   },
+   waves: [
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..3e5f971c 100644
+index f2bf0b13..df8dcb40 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -137,7 +137,8 @@ export const BOUNDS = {
@@ -158,7 +166,14 @@ index f2bf0b13..3e5f971c 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -333,7 +345,8 @@ export const LIES = {
+@@ -327,13 +339,15 @@ export const HELD = {
+ /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
+ export const LIES = {
+   sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
++  keel: 0.85, // and of how far its own skin hangs down under that, where that is more
+   least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
+   rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
+   bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
    bends: 48, // and the most it is bent at any one joint
    follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
@@ -168,7 +183,7 @@ index f2bf0b13..3e5f971c 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -354,6 +367,26 @@ export const DRAGS = {
+@@ -354,6 +368,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -823,10 +838,10 @@ index 00000000..c61ae520
 +  return (was ? was > 0 : left <= -right) ? left : right;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..98b66fd6 100644
+index e5e0b46b..dfe95f06 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -20,12 +20,12 @@ export interface Lying {
+@@ -20,12 +20,30 @@ export interface Lying {
    kept: Uint8Array; // whether it was kept from going as it would when it was last drawn: 1 bent no further, 2 on the ground
    way: Float32Array; // which way it was drawn then, in the world
    round: Float32Array; // how fast its end was coming round on the ground then, radians a second
@@ -839,10 +854,35 @@ index e5e0b46b..98b66fd6 100644
  
 -const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
 +const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
++
++/** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
++function hangsBelow({ bones, lods }: CreatureModel, b: number, way: readonly number[]): number {
++  const skin = lods[0];
++  if (!skin) return 0;
++  const { pos, bones: on, weights, verts } = skin;
++  const { at } = bones[b];
++  const long2 = way[0] ** 2 + way[1] ** 2 + way[2] ** 2 || 1;
++  const down: number[] = [];
++  for (let v = 0; v < verts; v++) {
++    const o = v * 4;
++    const mine = [0, 1, 2, 3].reduce((sum, k) => sum + (on[o + k] === b ? weights[o + k] : 0), 0);
++    if (mine < 128) continue;
++    const [x, y, z] = [pos[v * 3] - at[0], pos[v * 3 + 1] - at[1], pos[v * 3 + 2] - at[2]];
++    down.push((way[1] * (x * way[0] + y * way[1] + z * way[2])) / long2 - y);
++  }
++  return down.length ? down.sort((p, q) => p - q)[Math.floor(0.9 * (down.length - 1))] : 0;
++}
  
  /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
  export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -60,14 +60,14 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -55,19 +73,20 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+       if (Math.hypot(...way) < LIES.least * height && up >= 0) way = from.map((v, c) => 0.8 * (v - bones[up].at[c]));
+       long[i] = Math.hypot(...way);
+       way.forEach((v, c) => (dir[i * 3 + c] = v / (long[i] || 1)));
+-      const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)));
++      // (a fin or a keel under it is no part of any volume, and lies on the ground before the rest of it does)
++      const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)), LIES.keel * hangsBelow(model, next[i] >= 0 ? next[i] : i, way));
+       over[i] = Math.min(lies0, Math.max(LIES.least * height, from[1] + way[1])); // (never higher than it lies at rest)
      }
      had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
    }
@@ -859,7 +899,7 @@ index e5e0b46b..98b66fd6 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -95,8 +95,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -95,8 +114,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const over = high - l.over[i] * scale;
    l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
    if (l.kept[i] < 2) l.round[i] = 0;
@@ -872,7 +912,7 @@ index e5e0b46b..98b66fd6 100644
    const [x, y, z] = [V.x, V.y, V.z];
    way[o] = x;
    way[o + 1] = y;
-@@ -193,24 +196,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+@@ -193,24 +215,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
  }
  

@@ -7,3 +7,5 @@
 - 1st full version written to the data file (helpers arm/piping/breath, fitted arms in fits.json via gestures.mjs+gen.mjs). Round 1 wounds: all 7 distinct, paws mostly hold. To do: answers start late (frame 11+) and last too long; neck_a a2 paw off; then habits, adds, phase 1 `later`.
 - round 2: habits good (front view r2_stand.png), wounds all told apart at game pixels (r2_player.png). lean now negative (dragged behind its foot), good. Mending: mass heavy splays too low, neck_a:back:heavy flute into floor, paw_b elbow bulges like a snake's head. Next: phase 1 `later.hurt`, arrive/phase adds, tests.
 - phase 1: single neck strokes crumple the wound necks; gave it later.hurt (IN_STEP) with heap/flute/all-paws strokes only
+- adds for arrive, phase, stagger, walk, run written and seen (r3_acts.png): better. Next: blows (hush null), dodge, wounds in blows, tests.
+- adds for the blows (phrase, phrase_3, drone, whirl, echo, chord, chord_2) written and seen; wind-ups keep their shape, goes +1..4 %. Next: wounds in blows/ahead, @1 again, tests.

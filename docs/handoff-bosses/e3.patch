@@ -225,17 +225,21 @@ index de3c95f6..cfb2e86b 100644
      give: 1.25, back: 1.4, damp: 1.2, pain: 1.25, guard: 0, looks: 0.8, slow: 0.7, knock: { far: 0.06, hz: 2.4, damp: 1 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.6 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..ce0c52b2 100644
+index f2bf0b13..f3e5343e 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -336,6 +336,38 @@ export const LIES = {
+@@ -333,9 +333,42 @@ export const LIES = {
+   bends: 48, // and the most it is bent at any one joint
+   follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
+   swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
++  turns: 5, // radians a second: how much faster than it goes of itself it is turned by the ground (flung over from being bent to the one side to being bent to the other)
    eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
  } as const;
  
 +/** Small hands that go along on the ground of themselves (`Motion.scuttles`: render/models/life/scuttle.ts). Seconds are a man's, lengths shares of the height. */
 +export const SCUTTLE = {
 +  reach: 0.09, // how far behind its place under the body one may be left before it is taken up, and how far ahead of that it is laid...
-+  turns: 24, // ...and, degrees, how far round
++  turns: 5, // ...and, degrees, how far round
 +  early: 0.4, // of these, by how much more it may lie ahead of it
 +  late: 1.4, // and at so many times as much it goes, whatever those beside it do
 +  stays: 0.4, // for how long one is laid ahead at the most, however slowly the body goes
@@ -819,35 +823,45 @@ index 00000000..0f5006d2
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..7e9a04b1 100644
+index e5e0b46b..061cb485 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -85,18 +85,23 @@ export type Turn = readonly [x: number, y: number, z: number, w: number];
-  * turned in the world with no ground under it; `borne`, how what bears it is turned as that is drawn; `own`, its own turn from there; `dt`:
-  * the seconds since it was last drawn (less than nought: it was not); `swings`: it hangs loose, and goes on from how it was drawn (modelPose.ts).
-  */
-+const zz = (n: string): void => { (globalThis as any).ZZ?.push(`${n} ${(Math.atan2(V.x, V.z) * 57.3).toFixed(0)}/${(Math.asin(Math.max(-1, Math.min(1, V.y))) * 57.3).toFixed(0)}`); };
- export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, high: number, scale: number, dt: number, swings: boolean): Turn {
-   const { dir, way } = l;
-   const o = i * 3;
-   for (const c of [0, 1, 2, 3]) l.free[i * 4 + c] = free[c];
-   pointed(free, dir, o);
-+  zz('free');
+@@ -23,9 +23,10 @@ export interface Lying {
+   off: Float32Array; // how far that was from the way it would have pointed with no ground under it...
+   goes: Float32Array; // ...and how fast that changed
+   free: Float32Array; // and how it would be turned with no ground under it: what it bears goes on from that (a tail raised at its root does not stand up)
++  was: Float32Array; // and which way that pointed when it was last drawn
+ }
+ 
+-const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
++const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free' | 'was'>>>();
+ 
+ /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
+ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -60,7 +61,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+     }
+     had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
+   }
+-  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
++  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4), was: new Float32Array(n * 3) };
+ }
+ 
+ /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
+@@ -93,10 +94,12 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
 -  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
 +  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(l, i, borne) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
-+  zz(`kept${l.kept[i]}`);
    if (l.kept[i] < 2) l.round[i] = 0;
    if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
-+  zz('eased');
    if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
-+  zz('round');
++  if (dt >= 0) goesOver(l, o, ux, uy, uz, -straight(over, long), dt);
++  for (const [c, u] of [ux, uy, uz].entries()) l.was[o + c] = u;
    const [x, y, z] = [V.x, V.y, V.z];
    way[o] = x;
    way[o + 1] = y;
-@@ -135,19 +140,28 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,19 +138,28 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
@@ -882,7 +896,7 @@ index e5e0b46b..7e9a04b1 100644
    return past;
  }
  
-@@ -181,13 +195,13 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+@@ -181,13 +193,13 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
    pointed(borne, dir, o);
    const [ux, uy, uz] = [V.x, V.y, V.z];
    [V.x, V.y, V.z] = [x, y, z];
@@ -898,6 +912,45 @@ index e5e0b46b..7e9a04b1 100644
    if (Math.abs(off) <= most) return;
    const at = to + Math.sign(off) * most;
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
+@@ -208,9 +220,38 @@ function eased(l: Lying, o: number, ux: number, uy: number, uz: number, least: n
+   const n = Math.hypot(x, y, z);
+   if (n < 0.2) return; // (from the one way to the very other: there is no way between)
+   [V.x, V.y, V.z] = [x / n, y / n, z / n];
++  atLeast(least);
++}
++
++/** `V`, no lower than `least`. */
++function atLeast(least: number): void {
+   if (V.y >= least) return;
+   const flat = Math.hypot(V.x, V.z);
+   if (flat < 1e-4) return;
+   const on = Math.sqrt(1 - least * least) / flat;
+   [V.x, V.y, V.z] = [V.x * on, least, V.z * on];
+ }
++
++const between = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): number => Math.acos(Math.min(1, Math.max(-1, ax * bx + ay * by + az * bz)));
++
++/**
++ * What lies held on the ground while the limb behind it goes on round is bent ever further to one side, and past straight back it is on a
++ * sudden bent as far to the other: `V` comes over to that from how it was last drawn, and no faster than so far more than it goes of itself
++ * (the way (ux, uy, uz), and before that `was`). (Till 2027-01-01 the end of a rope of Shub-Niggurath's flew over in one picture as she turned.)
++ */
++function goesOver(l: Lying, o: number, ux: number, uy: number, uz: number, least: number, dt: number): void {
++  const { way, was } = l;
++  const [ax, ay, az] = [way[o], way[o + 1], way[o + 2]];
++  const far = between(ax, ay, az, V.x, V.y, V.z);
++  const most = LIES.turns * dt + between(was[o], was[o + 1], was[o + 2], ux, uy, uz);
++  if (far <= most) return;
++  const over = Math.sin(far);
++  if (over < 0.05) { // (straight back: round over the ground, and not up over itself)
++    const [s, c] = [Math.sin(most), Math.cos(most)];
++    [V.x, V.y, V.z] = [ax * c + az * s, ay, az * c - ax * s];
++  } else {
++    const [a, b] = [Math.sin(far - most) / over, Math.sin(most) / over];
++    [V.x, V.y, V.z] = [ax * a + V.x * b, ay * a + V.y * b, az * a + V.z * b];
++  }
++  atLeast(least);
++}
 diff --git a/src/render/models/modelDrape.ts b/src/render/models/modelDrape.ts
 index 604ebff6..1ede868e 100644
 --- a/src/render/models/modelDrape.ts
@@ -1095,26 +1148,6 @@ index 604ebff6..1ede868e 100644
        const wx = HOMES.way[o], wy = HOMES.way[o + 1], wz = HOMES.way[o + 2];
        const own = m.nx * wx + m.ny * wy + m.nz * wz;
        const slides = 1 - steep * (1 - SLIDES), along = own + steep * (Math.max(own, HARD) - own) - own * slides;
-diff --git a/src/render/models/modelPose.ts b/src/render/models/modelPose.ts
-index 9f52b9e6..f911715d 100644
---- a/src/render/models/modelPose.ts
-+++ b/src/render/models/modelPose.ts
-@@ -235,6 +235,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
-       const most = p < 0 ? 0 : chainsOf(model).most[i];
-       if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
-     }
-+    if ((globalThis as any).ZZ && lying?.on[i]) (globalThis as any).ZZ.push(`\n${b.name}`);
-     if (lying?.on[i]) {
-       [qx, qy, qz, qw] = laid(lying, i, [qx, qy, qz, qw], p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], wp[t + 1] - place.y, s0, chains!.live ? dt : -1, isChain(model, i));
-     }
-@@ -244,6 +245,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
-       const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
-       const now: Turn = [qx, qy, qz, qw];
-       round = dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : now, now, on, wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live ? dt : -1, !!pose.strikes);
-+      (globalThis as any).ZZ?.push(`drag ${(round * 57.3).toFixed(0)} held ${drags.held[i].toFixed(2)}`);
-       if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
-       if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
-     }
 diff --git a/tests/bossCloth.test.ts b/tests/bossCloth.test.ts
 new file mode 100644
 index 00000000..e20d7ce6
