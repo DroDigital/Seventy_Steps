@@ -10,7 +10,7 @@
  */
 
 import { createRng, type Rng } from '../core/rng';
-import { blot, leaf, path, polar, sheet, stroke, type Canvas, type LeafKind, type Shade } from './foliageRaster';
+import { blot, canvas, leaf, path, polar, sheet, SPAN, stroke, type Canvas, type LeafKind, type Shade } from './foliageRaster';
 
 export const CELL = 128; // texels a side
 type Draw = (c: Canvas, rng: Rng) => void;
@@ -119,6 +119,9 @@ function fineLeaves(c: Canvas, rng: Rng, forks: readonly number[], hang: number)
 const small: Draw = (c, rng) => fineLeaves(c, rng, [-1.25, -0.88, -0.55, -0.22, 0.12, 0.42, 0.72, 1.05, 1.35], 0.35);
 const small2: Draw = (c, rng) => fineLeaves(c, rng, [-1.4, -1.05, -0.68, -0.36, -0.06, 0.26, 0.58, 0.95, 1.35], 0.8);
 
+/** Where the bare twigs' ends are put as they are drawn, if somebody asks (`bareEnds`). */
+let ends: [number, number][] | null = null;
+
 /** Bare twigs: forks of forks, fine at their ends, a dry leaf left here and there. */
 const bare: Draw = (c, rng) => {
   const grow = (x: number, y: number, a: number, len: number, w: number, depth: number): void => {
@@ -126,6 +129,7 @@ const bare: Draw = (c, rng) => {
     const [ex, ey] = twig(c, mid[0], mid[1], a + span(rng, -0.25, 0.25), len * 0.5, w * 0.8, span(rng, 0.34, 0.5));
     blot(c, mid[0], mid[1], w * 0.6, (_u, v) => 0.36 + 0.14 * v); // the knot where it bent
     if (depth === 0) {
+      ends?.push([ex / SPAN, ey / SPAN]);
       if (rng() < 0.16) leaf(c, ex, ey, a + span(rng, -0.8, 0.8), 3, 1.9, 'elm', { tone: 0.62, brown: 1 });
       return;
     }
@@ -631,4 +635,17 @@ export const WHOLE: ReadonlySet<FoliageCell> = new Set<FoliageCell>(['solid', 'b
 /** Draws cell `name` into a fresh canvas, from its own fixed seed. */
 export function drawCell(name: FoliageCell, c: Canvas): void {
   DRAW[name](c, createRng(9127 + FOLIAGE_CELLS.indexOf(name) * 131));
+}
+
+let outermost: readonly (readonly [number, number])[] | null = null;
+/** 2026-12-31: where the twigs of the `bare` cell end, in its own u and v (0..1, its foot at the bottom): the outermost of them, no two near each other (what burns at a twig's tip sits there: render/wonders/elmo.ts). */
+export function bareEnds(): readonly (readonly [number, number])[] {
+  if (outermost) return outermost;
+  ends = [];
+  drawCell('bare', canvas(8, 1));
+  const out = ([u, v]: readonly [number, number]): number => Math.hypot((u - 0.5) * 1.3, v);
+  const kept: [number, number][] = [];
+  for (const e of ends.filter(([u, v]) => u > 0.02 && u < 0.98 && v > 0.25 && v < 0.99).sort((a, b) => out(b) - out(a))) if (kept.length < 9 && kept.every((k) => Math.hypot(k[0] - e[0], k[1] - e[1]) > 0.17)) kept.push(e);
+  ends = null;
+  return (outermost = kept);
 }
