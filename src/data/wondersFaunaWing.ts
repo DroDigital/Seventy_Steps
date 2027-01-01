@@ -1,6 +1,7 @@
 /**
  * What goes on wings in numbers, and is not a small life by itself but a company that goes as one (2027-01-01, asked for: "consider adding more variation for all the different
- * biomes/regions"; docs/FAUNA_REALMS.md): the pigeons of Providence, the magah birds of the Dreamlands. Render only (render/wonders/): they read the game and write none of it.
+ * biomes/regions"; docs/FAUNA_REALMS.md): the pigeons of Providence, the magah birds of the Dreamlands, the butterflies, the high
+ * birds of K'n-yan; and the penguins of the Mountains, which go on everything but their wings. Render only (render/wonders/): they read the game and write none of it.
  */
 
 /**
@@ -29,6 +30,8 @@ export const PIGEONS = {
   bows: [14, 50] as readonly [number, number], // seconds between one's bows on one roof, and how long he goes on
   bowing: [5, 11] as readonly [number, number],
   turns: 0.55, // radians a second he treads round at
+  coos: 26, // metres his cooing is heard from...
+  claps: 70, // ...and the wings of a whole roof of them going up
 
   // how they fly
   every: [34, 80] as readonly [number, number], // seconds from one roof's going up to the next's, by the light of evening
@@ -81,6 +84,7 @@ export const MAGAH = {
   sits: [4, 13] as readonly [number, number], // seconds to one thing
   goes: [14, 40] as readonly [number, number], // seconds on one bough
   sings: 7.67, // seconds its song is (its clip's: tools/fauna/magah.py)
+  carries: 58, // metres it is heard from
   answers: [0.6, 3.2] as readonly [number, number], // from the end of one's song to the next one's
   shy: 3.6, // metres from it the investigator may come before it goes to another bough
   looks: 8.5, // ...and before it looks at him
@@ -166,4 +170,126 @@ export const WHITES = {
   beat: 8.5,
   flits: [9, 50] as readonly [number, number], // seconds until one goes to another flower by itself
   stirs: [5, 22] as readonly [number, number], // and until one half opens its wings in its sleep
+} as const;
+
+/**
+ * The penguins of the Mountains of Madness. "At the Mountains of Madness": "On the barren shore, and on the lofty ice barrier in the background, myriads of grotesque penguins squawked and flapped
+ * their fins". They go in files over the snow, each with its own waddle; down a slope they go on their breasts; before a squall they stand with their backs to it; and they have never learnt to
+ * be afraid of a man. To the way into the city under the ice none of them goes.
+ */
+export const PENGUINS = {
+  region: 'mountains',
+  every: 92, // metres to a side of the squares a file is looked for in, in `share` of which there is one
+  share: 0.97,
+  of: [8, 15] as readonly [number, number],
+  near: 96, // metres from the eye within which they are there...
+  rises: 16, // ...and over how many they come in
+
+  // the round a file goes
+  corners: 9,
+  ring: [13, 34] as readonly [number, number], // metres from its middle they are at
+  steep: 0.5,
+  road: 1.6, // metres it keeps from the edge of a way
+  doors: 58, // metres from the door of the city under the ice, and from any part of it, that none of them goes...
+  court: 24, // ...and from a horror's court
+  turnsBack: 74, // ...and from which they look at it as they go
+
+  // how they go along it
+  gap: [0.84, 1.16] as readonly [number, number], // metres from one to the next, each its own
+  aside: 0.13, // metres to either side of the line each keeps
+  elbow: 0.44, // metres two of them keep from one another, whatever they are at
+  pace: 0.54, // m/s
+  quick: 1.02, // ...at the most, where one has fallen behind
+  lags: 4.2, // metres behind its place from which it lies down and goes sledging after them
+  waits: 7, // metres the last may be behind before the first stops for it
+  turns: 2.7, // radians a second
+  // ...on their breasts
+  down: 0.12, // how steep a slope is that they go down so (metres to a metre)...
+  long: 4.5, // ...and how long
+  flats: [8, 15] as readonly [number, number], // and a stretch of the flat they do so for the sake of it
+  slides: 0.62, // the share of its weight a slope gives one
+  rubs: 0.5, // m/s² the snow takes...
+  air: 0.3, // ...and by the speed
+  fastest: 3.6, // m/s
+  rows: 1.12, // m/s it kicks itself along at on the flat
+  gets: 0.55, // m/s under which one that lies gets up
+
+  // and stand about
+  walks: [30, 62] as readonly [number, number], // metres between two stops
+  stops: [20, 52] as readonly [number, number], // seconds
+  room: 0.44, // metres from one to the next where they stand, times the root of how many
+  acts: [3, 11] as readonly [number, number], // seconds to one thing
+  calls: 0.16, // the share of them that is somebody saying what it thinks...
+  answers: 0.42, // ...and the share of those about it who have something to say to that
+
+  carries: 46, // metres one is heard from that says what it thinks
+
+  // the wind
+  squall: [0.42, 0.18] as readonly [number, number], // how much of a gale there is as they turn their backs to it, and as they go on
+  packed: 0.4, // metres, as `room`
+  leans: 0.2, // radians into a wind in their faces
+
+  // and whoever comes
+  sees: 15, // metres
+  calm: 3.1, // m/s: who goes faster is not gone up to
+  bold: 3, // how many of a file go up to him at the most
+  comes: [1.75, 2.35] as readonly [number, number], // metres from him they stop
+  follows: 1.1, // metres he may go before they come after him
+  far: 26, // metres from the others they come with him
+  stays: [14, 30] as readonly [number, number], // seconds...
+  again: [26, 60] as readonly [number, number], // ...and how long till they wonder about him again
+  close: 1.2, // metres he may come before one steps back
+  rushed: [3.4, 4] as readonly [number, number], // metres and m/s: run at, they run...
+  runs: 5.5, // ...so many metres
+  parts: 1.15, // metres a file on its way leaves about him
+
+  // a fight
+  fled: 11, // metres they are gone after
+  back: [14, 42] as readonly [number, number], // seconds, and metres from the investigator, before they are about again
+} as const;
+
+/**
+ * The high birds of K'n-yan. "The Mound": "the flocks of high-soaring birds, whose nature he could not clearly make out". A few pixels each, very high under the blue light, wheeling without a stroke.
+ * Going straight on they might be birds. As one lies over into its turn it is seen that its wings are not where a bird's are. They never come down.
+ */
+export const HIGH_BIRDS = {
+  region: 'kn_yan',
+  every: 210, // metres to a side of the squares a flock is looked for in, in `share` of which there is one
+  share: 0.82,
+  of: [8, 17] as readonly [number, number],
+  reach: [330, 430] as readonly [number, number], // metres from the eye over which they are lost in the murk
+
+  high: [78, 122] as readonly [number, number], // metres over the land the middle of one flock is at...
+  deep: 15, // ...and as much over and under that its birds are
+  ring: [30, 62] as readonly [number, number], // metres from its middle each has its own round at
+  speed: [6.6, 9.2] as readonly [number, number], // m/s
+  size: [9, 15] as readonly [number, number], // metres from tip to tip
+  least: 7, // points of the picture one is across at the least
+  eases: 0.75, // how soon one lies over, of a second
+  lies: [6, 22] as readonly [number, number], // seconds between one's tight turns...
+  tight: [2.6, 5.2] as readonly [number, number], // ...how long one is...
+  rate: 0.46, // ...and how fast it comes round in it, radians a second
+  leans: 2.15, // radians it lies over for each of those
+  most: 1.12, // radians at the most
+  drifts: 1.5, // m/s the nearest flock comes his way at, as long as he is about...
+  over: 200, // ...till it is this near, and stands in his sky: whoever looks up after a while finds them there
+  flees: [64, 7] as readonly [number, number], // metres up that they go from a fight, and seconds
+
+  // what is wrong with them
+  shows: [0.6, 0.9] as readonly [number, number], // how far over one lies as its wings begin to go to where they are, and as they are there
+  /** Where its wings come out of it, by kinds: along its body (of its span; a bird's are at `bird`, its head is at 0.5) and how far round it each is turned (radians), the left one's and the right one's; and how many in so many are of that kind. */
+  bird: 0.1,
+  forms: [
+    { roots: [-0.37, -0.37], turns: [0, 0], of: 4 }, // both at the hinder end
+    { roots: [0.36, -0.35], turns: [0, 0], of: 4 }, // one at the neck, one at the tail
+    { roots: [0.12, -0.3], turns: [2.75, 0], of: 2 }, // both on one side
+    { roots: [0.34, -0.1], turns: [-0.5, -1.35], of: 2 }, // one out of its side, one out of its back
+  ] as readonly { roots: readonly [number, number]; turns: readonly [number, number]; of: number }[],
+
+  // how they are seen
+  skin: [0.018, 0.026, 0.05] as readonly [number, number, number],
+  from: [0.36, 0.8, 0.48] as readonly [number, number, number], // where the light comes from: there is no moon down there, but the roof itself
+  sheen: [0.5, 0.74, 1] as readonly [number, number, number],
+  caught: 0.92, // how bright one is that lies full to it...
+  catches: [0.63, 0.98] as readonly [number, number], // ...and how full that is, from where it begins (the cosine): level they are dark, and pale on one side of their round
 } as const;

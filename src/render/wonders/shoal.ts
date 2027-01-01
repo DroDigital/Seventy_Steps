@@ -10,6 +10,7 @@ import { WORLD } from '../../data/tuning';
 import { seaHeight } from '../../world/seaSurface';
 import { strandAt } from '../../world/terrain';
 import { regionAt } from '../../world/worldMap';
+import type { GameAudio } from '../audio/gameAudio';
 import { lifeModel } from '../models/lifeLoad';
 import { createLentKind, leanPose, type LentBody, type LentKind } from '../models/lentBodies';
 import { sampleClip } from '../models/modelPose';
@@ -32,7 +33,7 @@ const wet = (x: number, z: number): boolean => {
   return !bed || (!bed.face && bed.y < WORLD.seaLevel - S.deep);
 };
 
-export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | 'seethe'>): Wonder {
+export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | 'seethe'>, audio: Pick<GameAudio, 'beast'>): Wonder {
   /** Their body, once it is read: made with the world, so that nothing is built as they are first seen. */
   const made = (): LentKind | undefined => {
     const model = lifeModel('fish');
@@ -91,6 +92,7 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
   return {
     names: ['shoal'],
     regions: [S.region],
+    heard: ['fish'],
     places: () => (up ? [{ x: up.x, y: WORLD.seaLevel, z: up.z }] : next ? [next] : []),
     call: () => void (wait = 0),
     update(f, here) {
@@ -122,7 +124,9 @@ export function createShoal(scene: THREE.Scene, water: Pick<SplashFx, 'plop' | '
         leap(l, u.t, f.dt, f.time);
         if (u.t + f.dt <= l.at + l.takes) continue;
         const end = { x: l.from.x + l.vx * l.takes, z: l.from.z + l.vz * l.takes };
-        water.plop({ ...end, y: level(end.x, end.z) }, 0.34 * l.size);
+        const wet = { ...end, y: level(end.x, end.z) };
+        water.plop(wet, 0.34 * l.size);
+        if (l.size > S.loud) audio.beast('fish', 'go', wet, S.heard); // (the great ones are heard as they fall back; the rest are the water's own boiling)
       }
       kind.finish();
       if (u.t >= u.lasts) [up, next, wait] = [null, null, between(S.every)];

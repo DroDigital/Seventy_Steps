@@ -10,7 +10,7 @@ import { RENDER, WORLD } from '../../src/data/tuning';
 import { farShape } from '../../src/render/far/farLibrary';
 import { farShared } from '../../src/render/far/farShared';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
-import { groundFace } from '../../src/render/groundFaces';
+import { landFaceOf } from '../../src/render/groundFaces';
 import { lightNight } from '../../src/render/lantern';
 import { createNightFx } from '../../src/render/nightFx';
 import { adapted } from '../../src/world/gloom';
@@ -77,7 +77,7 @@ function land(region: string, x: number, z: number): void {
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).map((_, k) => biome.tint[k % 3]!), 3));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: groundFace(region, biome.texture), vertexColors: true, vary: 0.95 }));
+  const ground = new THREE.Mesh(geo, createWorldMaterial({ texture: landFaceOf(getRegion(region)!), vertexColors: true, vary: 0.95 }));
   ground.position.set(x, 0, z);
   stood = [ground];
   scene.add(ground);
@@ -114,7 +114,7 @@ function frame(time: number, region: string, s: Shot): void {
 live(time, s);
   pipeline.reflection.enabled = s.mirror !== false;
   skyline.shade(pipeline.renderer);
-  pipeline.render(scene, camera, at, true);
+  pipeline.render(scene, camera, at, 1);
 }
 
 /** What goes by on the sea, carried on to `time`. */

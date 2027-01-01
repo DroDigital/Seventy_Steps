@@ -23,6 +23,8 @@ export interface Wonder {
   readonly regions: readonly string[];
   update(f: WonderFrame, here: boolean): void;
   places(name: string): readonly V3[];
-  /** One that comes but now and then is to come now (the photographs: tools/wonder_shots.mjs). */
-  call?(): void;
+  /** Whose recordings it may call for (data/creatureSets.ts): fetched while one is in its realm, so that the first of them is heard as itself. */
+  readonly heard?: readonly string[];
+  /** One that comes but now and then is to come now, or what of it is called `name` (the photographs: tools/wonder_shots.mjs). */
+  call?(name: string): void;
 }

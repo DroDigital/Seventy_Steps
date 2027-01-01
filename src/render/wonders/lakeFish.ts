@@ -6,9 +6,12 @@
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import type { V3 } from '../../core/geom';
+import { WORLD } from '../../data/tuning';
 import { LAKE_FISH as L } from '../../data/waterLives';
 import { watersOf, type StandingWater } from '../../world/inlandWater';
+import { marshIn, type MarshPool } from '../../world/marsh';
 import { surface } from '../../world/terrain';
+import { chunkOf } from '../../world/worldMap';
 import { ADDED } from '../blend';
 import { LAKE_FISH_FRAG, LAKE_FISH_VERT } from '../shaders/lakeFish';
 import { worldUniforms } from '../worldMaterial';
@@ -73,17 +76,30 @@ export function createLakeFish(scene: THREE.Object3D, lights: GlowLights): Wonde
   mesh.visible = false;
   mesh.renderOrder = 3; // (over the sheet of the water)
   scene.add(mesh);
-  let lakes: Lake[] | null = null;
-  const lakesNow = (): Lake[] => (lakes ??= watersOf(L.region).map((w, i) => lakeOf(w, 9109 + i * 31)).filter((l) => l.fish.length));
+  let courts: Lake[] | null = null;
+  const tarns = new Map<MarshPool, Lake>();
+  let lakes: Lake[] = [];
+  let looked = 0;
+  /** Those within sight: the courts' lakes, and the small waters of the land. */
+  const lakesBy = (x: number, z: number): Lake[] => {
+    const out = [...(courts ??= watersOf(L.region).map((w, i) => lakeOf(w, 9109 + i * 31)))];
+    const r = Math.ceil(L.near / WORLD.chunk);
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const p of marshIn(chunkOf(x) + i, chunkOf(z) + j)) {
+      if (!tarns.has(p)) tarns.set(p, lakeOf(p, 9109 + Math.round(p.x * 31 + p.z * 17)));
+      out.push(tarns.get(p)!);
+    }
+    return out.filter((l) => l.fish.length);
+  };
 
   return {
     names: ['lakefish'],
     regions: [L.region],
-    places: () => (lakes ?? []).map((l): V3 => ({ x: l.x, y: l.water.y, z: l.z })),
+    places: () => lakes.map((l): V3 => ({ x: l.x, y: l.water.y, z: l.z })),
     update(f, here) {
       if (!here) return void (mesh.visible = false);
+      if ((looked -= f.dt) <= 0) [lakes, looked] = [lakesBy(f.eye.x, f.eye.z), 0.7];
       let n = 0;
-      for (const l of lakesNow()) {
+      for (const l of lakes) {
         const { x0, z0, x1, z1 } = l.water.bounds;
         const [ox, oz] = [Math.max(x0 - f.eye.x, 0, f.eye.x - x1), Math.max(z0 - f.eye.z, 0, f.eye.z - z1)];
         const share = Math.min(1, (L.near - Math.hypot(ox, oz)) / 15);

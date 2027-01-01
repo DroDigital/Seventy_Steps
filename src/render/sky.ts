@@ -121,7 +121,7 @@ export function createSky(look: RealmLook): Sky {
       ease(u.uHaze, want.haze * look.now.glow, k);
       ease(u.uAurora, want.aurora, k);
       ease(u.uMeteors, want.meteors, k);
-      forms.update(dt, mesh.position, region, look.dark ?? 0, k);
+      forms.update(dt, mesh.position, region, look.dark ?? 0, k, look.courtSky);
       const cosmos = cosmosOf(region);
       ease(u.uNebula, cosmos.nebula, k);
       easeVec(u.uNebA, cosmos.nebA, k);

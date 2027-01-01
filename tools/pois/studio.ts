@@ -128,7 +128,7 @@ function frame(dt: number, t: Place, bright: number): void {
   if (bright) worldUniforms.uAmbient.value.addScalar(bright);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, at, true);
+  pipeline.render(scene, camera, at, 1);
 }
 
 export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean; knock?: number }
