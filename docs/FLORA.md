@@ -372,13 +372,14 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
 | *Hill grass* | cured pale grass, lain over one way since September | 0.26–0.5 | the pastures, the steep |
+| *Copper grass* | stiff red-brown stems, a curl of dry leaf at each joint: where the hill grass has lain down, this stands | 0.3–0.56 | the pastures and the steep, in bands through the pale |
 | *Hay-scented fern* | single fronds out of a running root, all turned one way, lying level: the pale sea | 0.35–0.7 | the pastures in drifts of tens of metres, a wood's gaps, verges |
 | *Wood fern* | dark leathery fronds in a low round, green under the snow | 0.24–0.46 | the wood's floor |
 | *Royal fern* | tall stems gone gold, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
 | *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.07–0.36 | the wood, springs, the foot of walls |
 | *Club-moss* | little firs with pale candles | 0.12–0.22 | the wood |
 | *Bunchberry* | flat whorls, half of them gone wine, red berries in their middle | 0.1–0.18 | the wood and its edge |
-| *Leaf-fall* | maple, beech, birch: where the wind left them | 0.05–0.1 | the wood, verges, glades |
+| *Leaf-fall* | maple, beech, birch, straw and copper: where the wind left them, thick in the middle and one by one at the rim | 0.07–0.12 | the wood, verges, glades |
 | *Hobblebush* | canes that go up and then out, and plates of wine-dark leaves in pairs along them | 0.85–1.9 | the wood, verges |
 | *Hemlock*, *beech* (saplings) | tiers of dark drooping spray; tiers of copper paper | 1.5–3.4 | the wood by threes and fives; the beech where a wood ends |
 | *Birches* | three white stems from one foot, a few coins of gold on them | 3–4.8 | pastures, glades' hearts, roads |
@@ -389,11 +390,17 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | *Sleeve*, *creeper*, *old-man's-beard* | moss up a trunk or a stone with tiers of brackets out of it; the five-fingered vine, dark red; grey-green hair | climbs to 4.8, hangs to 1 | trunks, stones, walls; houses and ruins; boughs |
 
 **The places.** *Pasture*: grass, the fern in long seas, junipers by threes and fives, now and then the birches. *The steep* (a rise of one in three or more): meadow-grass and brier in belts along the slope. *The
-hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
+precipice* (steeper than one in two, in the wood or out of it: "crowded green precipices"): moss mounds, long grass and fern hung over each other, nothing bare. *The hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
 hemlock and beech standing in tiers under the great trees. *The spring* (wherever the land lies half a metre or more under what is about it: the measure `hollow`): wet moss, tussocks and royal fern down the
 line a brook takes. *The verge*: leaf-fall at the ruts, level fern or aster behind, hobblebush and young trees four to six metres off, so that the road runs between shelves. *The glade*: the tale's "curious
 circle", worn to the ground, ferns and asters about it, birches in its middle. *The groves*: hemlock, birch, maple and spruce, the densest wood of the waking world. *The sculpted stand*, `nurse_log`: a great log in
 the wood with a young hemlock on it, one to a few hundred metres.
+
+**How it moves.** A deep wood hardly does: cushions and fallen leaves lie still, a frond lifts and settles at its tip, the tiers of a young hemlock sway one after another, and the beech's paper leaves shiver when nothing
+else stirs. Out on the pastures a gust is seen coming, as a pale line that runs up the hill through the fern and the copper grass. In it the birches let a few coins go.
+
+**Traps of this realm.** Its grade is green, and turns a mid brown to mauve and a half wine, half green leaf to pink: what has fallen is painted in straw and copper, and the frost takes a whole bunchberry and never
+every second leaf of it. A low wide form (the leaf-fall) has to be told taller and made narrower, or it leaves the ground on a steep hill (`tests/plantForms.test.ts`, "what their points can hold").
 
 ### Innsmouth's planting plan
 
@@ -406,14 +413,14 @@ grass-grown line of the abandoned railway, with leaning telegraph-poles"; "dense
 **One shape language, three strokes.** *The cowlick*: what the tides have laid, in locks and whorls, as hair lies on a drowned head. *The comb*: what the wind off the sea has thrown all one way: marram, reed and its
 plumes, shrubs shorn into wedges. *The rag*: weed left on the ground, hung on a stone to the height the water comes to, in a dead tree, and the bindweed over what nobody has lifted.
 
-**The palette.** *Bleached blond* (`#ad9d76` to `#e6dbb8`), *olive-brown* (`#5f5c42`), *oxblood* (`#6a3430`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
+**The palette.** *Bleached blond* (`#9c7d5a` to `#d2b088`: redder than it should look, since this realm's grade turns what is pale to a yellow green), *olive-brown* (`#5f5c42`), *oxblood* (`#8a3224`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
 and no green that could be called one. From a height: a blond land with dark swards and red pans in it, black lines winding over it at two heights, and the creeks.
 
 **The family.**
 
 | Name | Shape | Height | Where |
 | --- | --- | --- | --- |
-| *Salt hay* | locks of fine hair lying one over the next, in whorls | 0.12–0.3 | the whole marsh |
+| *Salt hay* | a sward of fine hair combed one way, loose locks lifted out of it, here and there a crown where an eddy turned | 0.12–0.3 | the whole marsh |
 | *Black rush* | dark needles, small brown heads | 0.24–0.46 | swards in the hay; pans' rims |
 | *Glasswort* | joints and no leaves, dark red | 0.08–0.17 | the pans, the creeks' lips |
 | *Wrack* | bladdered weed and eel-grass, heaped | 0.07–0.18 | in lines, at the height of two tides |
@@ -431,3 +438,9 @@ and no green that could be called one. From a height: a blond land with dark swa
 lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
 *Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
+
+**How it moves.** The wind is always off the sea, and everything that stands is thrown the one way and comes back late: the reeds nod from the plume down, the marram ripples, the sward under it only breathes, and the
+rags in the dead trees swing longest. The pans and the wrack do not move at all.
+
+**Traps of this realm.** Its grade gives whatever is pale an algae green: blond has to be painted half way to orange. Hay made of broad locks read as lettuce; it is a sward first (the cell `lain`, a few hundred hairs
+combed one way, a third of them still olive) and only then a few loose locks. Nothing round may end in a clean edge: every mat is thick in its middle and single at its rim.

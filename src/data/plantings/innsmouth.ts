@@ -8,8 +8,8 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const hay = (share: number, low = 0.14, high = 0.27): Grown => ({ form: 'salthay', share, tall: [low, high] });
 const rush = (share: number, high = 0.42): Grown => ({ form: 'blackrush', share, tall: [0.24, high] });
-const glass = (share: number): Grown => ({ form: 'glasswort', share, tall: [0.08, 0.17] });
-const wrack = (share: number, high = 0.16): Grown => ({ form: 'wrack', share, tall: [0.07, high] });
+const glass = (share: number): Grown => ({ form: 'glasswort', share, tall: [0.105, 0.18] });
+const wrack = (share: number, high = 0.16): Grown => ({ form: 'wrack', share, tall: [0.095, high] });
 const statice = (share: number, thick = 0.5): Grown => ({ form: 'statice', share, tall: [0.28, 0.48], thick });
 const wormwood = (share: number): Grown => ({ form: 'wormwood', share, tall: [0.18, 0.36] });
 const cord = (share: number, high = 1.1): Grown => ({ form: 'cordgrass', share, tall: [0.6, high] });
@@ -27,6 +27,7 @@ const HEAPS: Group = { form: 'bindheap', share: 1, tall: [0.4, 0.8], many: [1, 3
 export const INNSMOUTH: Planting = {
   region: 'innsmouth',
   bands: { floor: 30, drift: 40, rise: 0.3 },
+  combed: { to: 1.25, wander: 1.1 }, // (the wind is off the sea, always: data/fogs.ts)
   places: [
     { // the level marsh: blond hay in its whorls, with dark swards of rush in it and red pans
       id: 'marsh', weight: 0.5, likes: {},
@@ -70,7 +71,7 @@ export const INNSMOUTH: Planting = {
     { id: 'bed', weight: 2.1, likes: { creek: [2.7, 2] }, floor: [open(0.72), wrack(0.1, 0.1), open(0.18)] },
     { // "weed-grown doorsteps", "barren gardens"
       id: 'wall', weight: 1.7, likes: { wall: [0.3, 0.62] },
-      floor: [hay(0.5, 0.14, 0.26), wrack(0.14), wormwood(0.2), glass(0.16)],
+      floor: [hay(0.3, 0.14, 0.26), rush(0.18, 0.36), wrack(0.14), wormwood(0.18), glass(0.2)],
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
         [{ form: 'bindheap', share: 0.5, tall: [0.3, 0.62], thick: 0.5 }, open(0.5)],
@@ -80,7 +81,7 @@ export const INNSMOUTH: Planting = {
     },
     { // along a road the weed is thrown out by the spring tides, and the reed comes up to it
       id: 'verge', weight: 1.9, likes: { road: [-1, 0, 4.6, 6.6] },
-      floor: [hay(0.5, 0.12, 0.22), wrack(0.22), glass(0.14), hay(0.14)],
+      floor: [hay(0.34, 0.12, 0.22), rush(0.2, 0.34), wrack(0.16), glass(0.18), hay(0.12)],
       by: { of: 'road', from: 0.6, to: 6.4 },
       runs: [
         [open(0.3), statice(0.3), cord(0.4, 0.95)],

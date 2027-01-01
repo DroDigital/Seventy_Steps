@@ -118,11 +118,11 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
 const between = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
 
 /** What the wind and the light have made of a whole drift: the way it bows, its tone. */
-const leanAt = (x: number, z: number): number => (valueNoise(x / 46, z / 46, 101) - 0.5) * 3.2;
+const leanAt = (p: Planting, x: number, z: number): number => (p.combed?.to ?? 0) + (valueNoise(x / 46, z / 46, 101) - 0.5) * (p.combed?.wander ?? 3.2);
 /** Or, in a place that bows to the realm's heart, the way there. */
 function leanOf(p: Planting, place: Place | null, x: number, z: number): number {
   const at = place?.toward ? heartOf(p) : null;
-  return at ? Math.atan2(at.x - x, at.z - z) + (valueNoise(x / 4, z / 4, 113) - 0.5) * 0.9 : leanAt(x, z);
+  return at ? Math.atan2(at.x - x, at.z - z) + (valueNoise(x / 4, z / 4, 113) - 0.5) * 0.9 : leanAt(p, x, z);
 }
 
 /** The run of a place that holds along (x, z): the same over some tens of metres. */
