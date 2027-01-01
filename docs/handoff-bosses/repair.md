@@ -40,3 +40,16 @@ Seen by me on the sheets: zkauba leg wounds draw a big dark hole in the coat; gh
 - OPEN the film tool's rows `before` and `--was` take `bends` from the file as it now is (`chainsOf` keeps them by the model).
 - KNOWN an arm whose rig `swing` is under 0.5 counts as carrying, and its free hand never goes to a wound (`HANDS.free`); a loop's `adds` go on at 0.65 under an act (`HOLD.act`).
 - NOT OURS Umr at-Tawil: the end of a fold is hollow in the model, and shows as a dark ragged opening as it leaves the sphere.
+
+## Found by the tuners of 2027-01-01, the last eight
+- OPEN the Terrible Old Man's cane comes down in the wrong place after the first and second cutlass (planted before his belly; the arm stretched wide, hand at the shoulder's height, tip off the floor): the clips alone have it at his side in 8 frames. `blow:oldman_cutlass#36-65`, `blow:oldman_cutlass_2#24-52`, `--pair --view front`.
+- OPEN the same: toeL@24 snaps 29 in `turn:own` (clips 15).
+- OPEN Shub-Niggurath: the ropes' ends are thrown round as she turns on the spot (rope0_11@58 183, rope3_11@51 202): thought to be the hold that folds a rope to its limit and lets it over (dragged.ts `DRAGS.folds`). `turn:own turn:-90 turn:90 --measure`. Hooves set down at about 40 in shub_birth 20 and shub_hoof 18. chin1@91 4.7 % under the floor in death.
+- OPEN the Great Ones: the bent left knee comes through the gown as a white sliver, in the clips too (modelDrape.ts, drapeLegs.ts): `thighL:front:heavy shinL:front:heavy --pair --view near,front --size 260 --fit thigh,shin,foot`.
+- OPEN `bends` knows no greatest speed over a change of clip: a mantle that hangs in one clip and flies in the next goes over in 8 frames. `great_ones@1 'blow:greatones_dance#134-170' --view side`.
+- OPEN the Daemon Pipers' `dodge` draws the foot out to 3.5 m under a body 1.2 m across (`POURS.trails/leads`, soleTuning.ts): a limit by the body's own width. Also shoggoth_boss.
+- OPEN Dr Munoz: a small dip of the hips flips the trailing foot in one frame as he walks backward (`'walk@1'` `move: [0, -0.014, 0]`, from .42 to 1.42: footL@103 snap 40). A finger 1.9 % under the floor in death 50.
+- OPEN Zkauba out of it: a finger of the upper left claw 2.7 % under the floor in `react:stagger` (f1L2@16).
+- OPEN the gaze takes back part of a clip's own head pitch during a blow, and `gaze.keep` does next to nothing there (life/gaze.ts): a clip that looks up at something has to be given it again with `adds` (high_priest).
+- KNOWN `still.share` scales `habits` too (modelLife.ts): hand poses in the habits of a still one come short.
+- KNOWN the film tool starts every standing wound at the same tick of the idle: judge a wound on `<part>:<side>:ahead` too.
