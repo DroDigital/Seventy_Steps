@@ -99,6 +99,16 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
   };
   const wear = (kind: Kind, seed: number): Worn => ({ kind, lent: kind.lent.raise(seed), play: new ClipPlay(kind.lent.model) });
 
+  /** Body `asset` in the plumage its own number gives it, where its kind go in several. */
+  const plumed = (asset: string, l: Life, life: LifeModel): Kind => {
+    const model = lifeModel(asset)!;
+    const all = Object.entries(life.plumages ?? {});
+    if (!all.length) return kindOf(asset, () => model, l.nest.critter === 'whippoorwill' ? FLOCKS : MOST, life.tone);
+    let n = (l.nest.seed * 0.6180339887 % 1) * all.reduce((sum, [, of]) => sum + of, 0);
+    const skin = (all.find(([, of]) => (n -= of) < 0) ?? all[0]!)[0];
+    return kindOf(`${asset}:${skin}`, () => model, MOST, life.tone, { skin });
+  };
+
   const stillOf = (l: Life, life: LifeModel): Kind | undefined => {
     const own = l.nest.set?.body;
     const fought = own ? loadedModel(own) : undefined;
@@ -106,7 +116,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     if (l.nest.set?.pose === 'hang' && life.hung) return kindOf(life.hung, () => lifeModel(life.hung!)!, MOST, life.tone, { shade: VAULT_SHADE });
     if (!life.still) return undefined;
     const model = lifeModel(life.still)!;
-    if (!life.coats) return kindOf(life.still, () => model, l.nest.critter === 'whippoorwill' ? FLOCKS : MOST, life.tone);
+    if (!life.coats) return plumed(life.still, l, life);
     const names = Object.keys(life.coats);
     const coat = l.nest.set?.coat ?? names[l.nest.seed % names.length];
     return kindOf(`${life.still}:${coat}`, () => coated(model, life.coats![coat] ?? 'own', coat), MOST, life.tone);
@@ -123,7 +133,7 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     return {
       life, scale, seed, acts: createActs(rng), gaze: createGaze(),
       still: still && wear(still, seed),
-      wing: life.wing && set?.pose !== 'hang' ? wear(kindOf(life.wing, () => lifeModel(life.wing!)!, MOST, life.tone), seed) : undefined,
+      wing: life.wing && set?.pose !== 'hang' ? wear(plumed(life.wing, l, life), seed) : undefined,
       yaw: l.face, turning: 0, climb: 0, bank: 0, slope: l.nest.slope ?? 0, hop: undefined, cried: -Infinity, drawn: -Infinity,
     };
   };

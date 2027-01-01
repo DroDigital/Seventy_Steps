@@ -228,8 +228,9 @@ def _laid(plate: Plate, tris, st, of):
 class Body:
     """A body of clay and plates, as bake.py takes a sculpt: P, T, UV, tex; and the weights of any points of it (`weights`)."""
 
-    def __init__(self, clay: Clay, paint, *, plates=(), step=0.005, base=14000, page=1024, charts=None, boost=None, smooth=3, soft=0.018, rounds=6, seed=0):
+    def __init__(self, clay: Clay, paint, *, coats=None, plates=(), step=0.005, base=14000, page=1024, charts=None, boost=None, smooth=3, soft=0.018, rounds=6, seed=0):
         """
+        `coats`: {a name: another painter}, the other coats its kind go in: each a page of its own, laid out as the first.
         `charts`: {a bone's name: a label}, which bones' clay is laid flat as one piece (none: each bone's own, and both halves of a limb together).
         `boost`: {bone: times the texels}, as a head's. `soft`: metres over which one bone's hold goes over into the next one's; `rounds`: how far that is
         then evened along the skin.
@@ -265,7 +266,10 @@ class Body:
         self.UV = mo.pack(self.P, self.T, uv, 3.0 / page, gain)
         self.mark, self.st = np.concatenate(marks), np.concatenate(st)
         self.marks = [''] + [q.mark for q in self.plates]
+        self._texels = None
         self.tex = self._painted(paint, page)
+        self.coats = {name: self._painted(other, page) for name, other in (coats or {}).items()}
+        self._texels = None
         log(f'painted ({time.time() - t0:.1f} s)')
 
     def _held(self, p):
@@ -328,7 +332,8 @@ class Body:
         w /= np.maximum(w.sum(1, keepdims=True), 1e-9)
         return soft_skin.softened(w, t, self.rounds, np.ones(len(p))) if self.rounds else w
 
-    def _painted(self, paint, page):
+    def _seen(self, page):
+        """Every texel that is some of the body, and where on it that is."""
         p, t, uv = self.P, self.T, self.UV
         n = mo.normals(p, t)
         ao = mo.occlusion(p, n, t, rays=40, reach=0.3 * float(np.ptp(p, axis=0).min()))
@@ -356,9 +361,14 @@ class Body:
         sn /= np.maximum(np.linalg.norm(sn, axis=1, keepdims=True), 1e-9)
         bone, flow = self._held(sp)
         s = Skin(p=sp, n=sn, ao=over(ao)[:, 0], flow=flow, bone=bone, names=self.names, mark=self.mark[tri[:, 0]], marks=self.marks, st=over(self.st))
+        log(f'{on.mean():.0%} of the page is used')
+        return s, on
+
+    def _painted(self, paint, page):
+        self._texels = self._texels or self._seen(page)
+        s, on = self._texels
         out = np.zeros((page, page, 3), np.float32)
         out[on] = np.clip(paint(s), 0.0, 1.0)
-        log(f'{on.mean():.0%} of the page is used')
         from scipy.ndimage import distance_transform_edt
         _, (iy, ix) = distance_transform_edt(~on, return_indices=True)
         out = out[iy, ix]

@@ -36,6 +36,8 @@ export interface LifeModel {
   spread: number;
   /** The coats its kind go in, by name; `own` is the sculpt's. */
   coats?: Readonly<Record<string, Coat | 'own'>>;
+  /** The coats its body was painted in, each a page of its own (tools/fauna/coded.py), and how many of its kind in every so many wear each (`base`: the first). */
+  plumages?: Readonly<Record<string, number>>;
   /** The share of its realm's colour it takes, of a creature's (data/creatureFx.ts MODEL_TONE_SHARE). */
   tone: number;
   /** Seconds it beats its wings for, and then rides on them, by turns (a body with no `glide` of its own never does). */
@@ -75,4 +77,6 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   rabbit: { still: 'rabbit', scale: 1, spread: 0.12, tone: 0.2, watches: 15, night: [1.5, 1.4] },
   rabbit_far: { still: 'rabbit_far', scale: 1.05, spread: 0.16, tone: 0.2, watches: 18, night: [1.5, 1.4] },
   heron: { still: 'heron_perch', wing: 'heron_fly', scale: 1, spread: 0.07, tone: 0.2, beats: [5, 9], rides: [0.8, 1.8], watches: 19, lean: 0.9, night: [1.4, 1.3] },
+  pigeon: { still: 'pigeon_perch', wing: 'pigeon_fly', scale: 1.22, spread: 0.07, plumages: { base: 9, chequered: 7, dusky: 3, pale: 1 }, tone: 0.2, beats: [2.4, 5], rides: [0.5, 1.3], watches: 9, lean: 1, night: [1.25, 1.15] },
+  magah: { still: 'magah_perch', wing: 'magah_fly', scale: 1.3, spread: 0.06, tone: 0.12, beats: [0.6, 1.2], rides: [0.4, 0.8], watches: 9, lean: 1, night: [1.5, 1.4] },
 };

@@ -119,6 +119,18 @@ export function under(d: Drawn, x: number, z: number, y: number, leaves: boolean
   return best;
 }
 
+/** The highest of it over (x, z) and how far that faces up, leaves and what hangs face down apart; null where there is none of it. */
+export function topsOver(d: Drawn, x: number, z: number): { y: number; up: number } | null {
+  let best: { y: number; up: number } | null = null;
+  for (const k of d.grid.get(cellOf(x, z)) ?? []) {
+    if (d.leaf[k] || d.up[k] < 0.12) continue;
+    load(d, k);
+    const y = heightIn(x, z);
+    if (y !== null && (!best || y > best.y)) best = { y, up: d.up[k] };
+  }
+  return best;
+}
+
 /** Nothing solid of the prop drawn just over (x, y, z): a seat under a bough, an eave or its own top is no seat. */
 export function open(d: Drawn, x: number, y: number, z: number): boolean {
   for (const k of d.grid.get(cellOf(x, z)) ?? []) {

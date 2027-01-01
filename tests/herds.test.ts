@@ -135,7 +135,7 @@ describe('the companies of the ground', () => {
         expect(off(), `${rule.critter}: away`).toBeGreaterThan(before + 2);
         c.all.forEach((l, i) => expect(Math.hypot(l.x - was[i]!.x, l.z - was[i]!.z), `${rule.critter}: each of them`).toBeGreaterThan(3));
       }
-      t = pass(c, t, 6, me);
+      t = pass(c, t, Math.max(6, def.flight ?? 0), me); // (one that rows away low is in sight for longer)
       expect(c.all.every((l) => l.mode === 'gone' && l.seen === 0), `${rule.critter}: gone`).toBe(true);
       t = pass(c, t, 100, me);
       expect(c.all.every((l) => l.mode === 'gone'), `${rule.critter}: not back before one's eyes`).toBe(true);

@@ -21,9 +21,11 @@ import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
 import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
+import { createMagah } from './magah';
 import { createMedusaRing } from './medusaRing';
 import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
+import { createPigeons } from './pigeons';
 import { createSeaGlow } from './seaGlow';
 import { createShapes4 } from './shapes4';
 import { createSnowDevils } from './snowDevils';
@@ -83,7 +85,7 @@ const growing = (scene: THREE.Object3D, lights: GlowLights, flecks: Flecks): rea
   return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
 });
 
-export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
+export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
   let last = -1;
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
@@ -106,6 +108,8 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),
       createDispersed(scene, g, lights, flecks),
+      createPigeons(scene, g),
+      createMagah(scene),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),
