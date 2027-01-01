@@ -426,3 +426,85 @@ and no green that could be called one. From a height: a blond land with dark swa
 lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
 and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
 *Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
+
+### K'n-yan's planting plan
+
+What it was: a bare pavement under a blue roof, a few grey stalks on it, and nothing the tale told of.
+
+**The words** (*The Mound*). "On every side the grassy level extended, with here and there a clump of trees or shrubbery, and with unidentifiable bluish flowers growing irregularly over the whole area"; "a grove of old and alien-looking evergreen-trees"
+about each shrine, and the temples standing "each in its embowering grove according to the custom of K'n-yan"; "forcing his way through briers above a moss-crusted tessellated walk lined with huge trees and low monolithic pillars"; "this hushed green
+twilight"; "the great vine-draped pylons"; "an enormous plain covered like a chess board with planted trees"; "the gorse-grown plain of Nith".
+
+**The idea: nothing here has known a sun or a wind.** The light comes down evenly from a whole roof, and the air has never moved. So no plant leans, none bows, none has a side it turns to anything: each stands plumb and is the same all round, and what
+its people planted ages ago still stands square in its rows. It is the one realm where growth does not run with the wind.
+
+**One shape language, three strokes.** *The wheel*: leaves in level whorls, one over the other up a stem; the same wheel is the bough of the evergreen and the crown of the cycad. *The flute*: a ribbed column, jointed, a pale ring at each joint. *The dish*: a flower
+that looks straight up and holds itself level.
+
+**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7794cc` to `#c3d6ee`, hue .6, night blue in its throat, a boss of bone). Accent: the **old gold** of the gorse (`#b18f45`), few. Bone for
+what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Sward* | what does for grass: threads, two or three wheels on each | 0.12–0.34 | the whole level |
+| *Moss* | cushions of star-heads, as in the joints of the old pavements | 0.06–0.13 | groves, kerbs, walls' feet; narrow lines between the bands |
+| *Bluets* | the bluish flower low down: a few dishes over one wheel | 0.2–0.32 | with the dials, along both banks of them |
+| *Dials* | the same flower grown tall: a jointed stem, two wheels, one dish held up to the roof | 0.45–1.05 | in rivers over the level, in ranks along the roads |
+| *Tails* | jointed rushes older than any leaf, cups of wires, a pale cone | 0.4–1.15 | along one bank of the flowers; on the crests |
+| *Gorse* | straight shoots, all thorns, gold from the middle up | 0.55–1.7 | the slopes, in steps |
+| *Briers* | canes that leave the ground and go back to it, hoop over hoop | 0.5–1 | the groves, walls, the gardens' rims |
+| *Cycads* | a scarred bole and one wheel of stiff fronds, turned up at the ends | 1.5–3 | by ones and threes, under the groves and in the open |
+| *Spires* | whorl on whorl as high as two men, a ring of the blue flower in each | 2–3.8 | by threes and fives; the hearts of the gardens |
+| *Evergreen* (`candelabra`, `tools/flora`) | a bare ribbed column, and wheel over wheel of level boughs at its head | 8–14 | the groves and avenues |
+| *Cave-grove* (sculpted) | the pale tree-fungi | 6–10.5 | singly and by threes on level ground |
+| *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, ruins, walls; the evergreens |
+
+**The places.** *The level*: pale sward, and through it the blue flower runs as a river does, in bands of six or eight metres that wind along the contour, rushes on one bank, the gorse far off; from a hill one sees blue rivers on a grey plain. *The slopes*:
+gorse in steps, moss between. *The crests*: short sward, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
+has walked since, cycads. There is one about each pyramid and altar of the land, and some on the open plain. *The road*: an avenue of the same trees, a pair to ten metres, moss on the kerb, the flower or the rush in a rank behind it. *The gardens*: a wheel of beds
+with six ways in: rushes outermost, dials, bluets, moss between them, spires in the middle.
+
+**How it moves.** Hardly. All of it has under a third of a plant's common lean, and no leaf of it shivers: a slow breath. What is walked through parts and closes again, and in a land so still that is seen from far.
+
+### Yuggoth's planting plan
+
+What it was: crust on the ground, and a hundred metres off the same crust.
+
+**The words** (*The Whisperer in Darkness*). "That dark world of fungoid gardens and windowless cities"; "the black rivers of pitch that flow under those mysterious Cyclopean bridges"; "great tiers of terraced towers built of black stone"; its makers "need no light.
+They have other, subtler senses, and put no windows in their great houses and temples."
+
+**The idea: gardens, and the gardeners have no eyes.** Somebody keeps all this, and it was never meant to be looked at. So it is laid out by touch: every bed is of one thing, lies between two runnels of pitch, and rises from its kerb to its middle; along a hill each bed is a
+step of a terrace; where the ground is level a garden stands in rings about one great growth, with three straight ways in. It is orderly and it means nothing to us.
+
+**One shape language, three strokes.** *The pleat*: gills, fans, a ribbed bowl. *The cup*: whatever has a mouth, goblets and pipes. *The lobe*: crusts that grow in rings, folds, coral. Nothing has a leaf, and nothing a green.
+
+**The palette.** Terracotta rose (`#5c2f2c` to `#dfa98e`), ochre (`#5c3718` to `#ecbb62`), bone (`#c2ad92`, `#f2e6cd`), and **black** (`#151014`): the browns are the photographed ground's own, for the crusts are that ground grown up out of itself. The sky and the mist are purple;
+the growth is kept warm, so that it stands off them and nothing of it reads as an anomaly.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Pitch* | it creeps, its skin drawn into ropes | flat | the runnel between two beds; the ways into a garden |
+| *Puffs* | warted beads of bone | 0.07–0.17 | the kerb of every bed |
+| *Crust* | lobed shells that have grown a ring at a time | 0.05–0.12 | the floor of most beds |
+| *Pins* | black hairs, each with a bead on it | 0.14–0.38 | the floor of the black beds; crests |
+| *Folds* | lobes grown against each other, as a brain's | 0.14–0.3 | under the parasols; at the foot of what was built |
+| *Urns* | ribbed goblets | 0.3–0.72 | the low rank before a bed; a bed of their own |
+| *Coral* | branched, gold or rose, its tips pale | 0.3–0.85 | beds |
+| *Rods* | black clubs, ashen where they have ripened | 0.3–1.05 | beds; the crests, in hundreds, against the sky |
+| *Parasols* | caps on black stalks, pleated beneath | 0.35–1.35 | beds; the inmost ring of a garden |
+| *Fans* | pleated shells, standing | 0.5–1.2 | beds |
+| *Terraces* | cap over cap on one stalk, each smaller: the cities' towers, grown | 1.8–4.8 | singly and by threes; gardens' hearts |
+| *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
+| *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |
+| *The great fungi* (`fungal`, the flora library's) | | 5–10 | in small groves |
+| *Shelves* | brackets, one over the other | climb to 3.4 | pillars, walls, rocks, trunks |
+
+**The places.** *The beds* (`beds`: the next along the slope has the next planting): gold coral behind goblets; black rods on pins; bone parasols; a low bed with goblets in it, where the eye rests; ochre fans. So dark lies against pale, whatever way one
+looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: seven rings from the middle out,
+each lower than the one within, black pitch between, three ways in.
+
+**How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
