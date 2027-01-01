@@ -198,7 +198,6 @@ uniform sampler2D uMap;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
 uniform float uHasMap2;
-uniform float uHasMap3;
 uniform float uHasMap4;
 uniform float uHasMap5;
 uniform float uPatchFade;
@@ -384,7 +383,7 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     ground = mix(ground, over, lay);
   }
 #endif
-  if (uHasMap3 > 0.5) {
+  if (patched()) {
     float pm = patchShare(p, up, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
       vec4 slot = tileRow > 0.5 ? uReliefSlot[5] : uReliefSlot[2];

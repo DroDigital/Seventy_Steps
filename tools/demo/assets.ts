@@ -11,6 +11,7 @@
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
+ *   - the photographed grounds (public/ground) that the demo's own land wears (`groundKept`, tools/demo/rules/keep.ts), and no other realm's;
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
  *     other: a model's file is named for the creature it is.
@@ -24,7 +25,7 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
-import { hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
+import { groundKept, hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
 
 /** The fonts the interface loads (src/ui/fonts.ts), and the licence texts that go with them. */
 const FONTS = [
@@ -57,6 +58,12 @@ const EYES = ['lucid', 'uneasy', 'fractured', 'unmoored'].map((band) => `eye/${b
 
 /** The menus' views of the game (src/ui/plates.ts, src/ui/settingViews.ts): the demo's own signs, the mounts offered (src/ui/mounts.ts shows a row of each), and the settings' (all taken on its road). */
 const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), ...OFFERED_MOUNT_IDS.map((id) => `plates/mount_${id}.webp`), ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
+
+/** The photographed grounds its land wears (src/data/groundScans.ts). */
+const grounds = (pub: string): string[] => {
+  const kept = groundKept();
+  return listed(join(pub, 'ground'), /\.webp$/).filter((f) => kept(f.slice(0, -5))).map((f) => `ground/${f}`);
+};
 
 /** The sounds of what the demo has not (the motor car: tools/mount_sounds.py; the axe, the cutlass and the rapier: src/data/impactSamples.ts), which nothing in it asks for. */
 const FULL_SOUNDS = /^(car_|ride_engine|hit_(?:axe|cutlass|rapier)\d)/;
@@ -105,6 +112,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     LANTERN,
     ...EYES,
     ...plates(pub),
+    ...grounds(pub),
     'RENDERER-LICENSES.txt',
     TITLE,
     ...KEEP.realmTracks.map((id) => `music/realms/${dashed(id)}.mp3`),
