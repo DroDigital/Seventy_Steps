@@ -212,35 +212,42 @@ def scree():
 
 # ---- the Dreamlands: "Down the hill amid scented grasses and brilliant flowers walked Kuranes"
 
-BLOSSOM = [(0.80, 0.72, 0.62), (0.78, 0.60, 0.60), (0.66, 0.70, 0.84), (0.86, 0.80, 0.52)]
+# What grows here is silvered, a blue-green with moon-white and dusk-rose stars in it (2027-01-01), and the ground under it is the same and quieter. The lantern takes three fifths of
+# the blue out of whatever it falls on, so the rose is cooler here than it is seen: one true to life came out coral, on turf gone yellow.
+MOONWHITE = [(0.66, 0.725, 0.80), (0.62, 0.69, 0.77)]
+DUSKROSE = [(0.60, 0.535, 0.625), (0.63, 0.575, 0.66), (0.55, 0.475, 0.565), (0.60, 0.555, 0.65)]
+
+
+def turf_(seed, mean, sd=0.05):
+    """The silvered moss that all of it grows in."""
+    return tone(scan('Moss001', 2, seed=seed), mean, sat=0.3, sd=sd, tint=0.55)
 
 
 def meadow():
     """A lawn of small flowers, as thick as stars."""
-    g = tone(scan('Ground037', 2), (0.245, 0.315, 0.20), sat=0.5, sd=0.06)
-    m = tone(scan('Moss001', 2), (0.225, 0.30, 0.20), sat=0.5, sd=0.07)
-    g = depth(over(g, m, noise(91, 1.0, 0.7) < 0.5, 0.35), 0.45)
-    g = fallen(g, BLOSSOM[:2] + BLOSSOM[3:], (0.74, 0.55, 0.20), 520, 0.088, 91, noise(92, 0.7, 0.8) < 0.42, 'flower', 0.16, apart=0.085)
-    g = fallen(g, BLOSSOM[2:3], (0.80, 0.72, 0.42), 400, 0.078, 93, noise(94, 0.6, 0.8) < 0.3, 'flower', 0.16, apart=0.07)
-    return done(g, 0.305, 0.1, sharp=0.35)
+    g = tone(scan('Ground037', 2), (0.228, 0.325, 0.315), sat=0.3, sd=0.05, tint=0.55)
+    g = depth(over(g, turf_(1, (0.215, 0.315, 0.302)), noise(91, 1.0, 0.7) < 0.5, 0.35), 0.45)
+    g = fallen(g, MOONWHITE, (0.66, 0.60, 0.42), 520, 0.080, 91, noise(92, 0.7, 0.8) < 0.36, 'flower', 0.16, apart=0.095)
+    g = fallen(g, DUSKROSE, (0.64, 0.58, 0.42), 300, 0.072, 93, noise(94, 0.6, 0.8) < 0.22, 'flower', 0.16, apart=0.085)
+    return done(g, 0.31, 0.1, sharp=0.35)
 
 
 def petals():
-    """Where the trees have let their blossom fall: thick where the air left it, each petal paler toward its lip."""
-    g = depth(tone(scan('Moss001', 2, seed=6), (0.21, 0.27, 0.18), sat=0.5, sd=0.065), 0.5)
-    pink, root = [(0.86, 0.70, 0.67), (0.90, 0.80, 0.74), (0.80, 0.60, 0.60), (0.90, 0.86, 0.80)], (0.66, 0.36, 0.38)
-    drift = noise(95, 1.1, 0.6)
-    g = fallen(g, [tuple(0.62 * c for c in p) for p in pink], tuple(0.62 * c for c in root), 2600, 0.082, 96, drift < 0.50)  # (those that lay there before, in the shade of the rest)
-    g = fallen(g, pink, root, 1500, 0.088, 97, drift < 0.56)
-    return done(fallen(g, pink, root, 520, 0.084, 99, drift < 0.88), 0.325, 0.25, sharp=0.35)
+    """Where the trees have let their blossom fall: thick where the air left it, bare turf between, each petal paler toward its lip."""
+    g = depth(turf_(6, (0.220, 0.318, 0.306)), 0.5)
+    both, root = MOONWHITE + DUSKROSE, (0.47, 0.385, 0.47)  # (a third of them moon-white)
+    drift = noise(95, 1.25, 0.75)
+    g = fallen(g, [tuple(0.66 * c for c in p) for p in both], tuple(0.66 * c for c in root), 2600, 0.072, 96, drift < 0.20)  # (those that lay there before, in the shade of the rest)
+    g = fallen(g, both, root, 1500, 0.076, 97, drift < 0.25)
+    return done(fallen(g, both, root, 300, 0.072, 99, drift < 0.52), 0.315, 0.25, sharp=0.35)
 
 
 def loam():
-    """Pale warm earth between, soft underfoot, a few petals on it."""
-    g = tone(scan('flower_scattered_dirt', 2), (0.37, 0.31, 0.235), sat=0.6, sd=0.08)
-    p = tone(scan('grass_path_3', 2), (0.38, 0.34, 0.26), sat=0.5, sd=0.075)
+    """Pale earth between, soft underfoot, grey with the same silver, a few petals on it."""
+    g = tone(scan('flower_scattered_dirt', 2), (0.290, 0.322, 0.325), sat=0.25, sd=0.065, tint=0.75)
+    p = tone(scan('grass_path_3', 2), (0.280, 0.330, 0.330), sat=0.25, sd=0.06, tint=0.6)
     g = over(g, p, noise(97, 1.2, 0.5) < 0.45, 0.4)
-    return done(fallen(g, [(0.86, 0.70, 0.67), (0.90, 0.82, 0.76)], (0.66, 0.38, 0.38), 170, 0.082, 98), 0.34, sharp=0.5)
+    return done(fallen(g, MOONWHITE + DUSKROSE, (0.47, 0.385, 0.47), 130, 0.072, 98, noise(100, 0.8, 0.6) < 0.5), 0.325, sharp=0.5)
 
 
 # ---- R'lyeh: "a coast-line of mingled mud, ooze, and weedy Cyclopean masonry"

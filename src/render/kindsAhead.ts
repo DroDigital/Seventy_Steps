@@ -26,7 +26,7 @@ import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
 import { FAMILIES } from './planting/family';
-import { plantPoints } from './planting/field';
+import { plantPoints, plantShadowPoints } from './planting/field';
 import { PLANT_CASTER, plantDepth, plantMaterial } from './planting/material';
 import type { Ask, Drawn, Into } from './programsAhead';
 import { standMaterial } from './planting/stands';
@@ -99,7 +99,7 @@ function* cast(o: Drawn): Generator<Ask> {
   const on = (layer: number): boolean => o.layers.isEnabled(layer);
   if (on(CASTER)) yield { like: o, wears: DEPTH_ONLY, into: ['moon'] };
   if (on(FOLIAGE_CASTER)) yield { like: o, wears: leafDepth(), into: ['moon'] };
-  if (on(PLANT_CASTER)) yield { like: o, into: ['moon'] }; // (it wears what it throws its shadow with)
+  if (on(PLANT_CASTER)) yield { like: o, wears: materialOf(o as THREE.Mesh) ?? undefined, into: ['moon'] }; // (it wears what it throws its shadow with)
   if (on(LANTERN_CASTER)) yield { like: o, wears: SOLID, into: ['lantern', 'lamps'] };
   else if (on(LAMP_CASTER)) yield { like: o, wears: SOLID, into: ['lamps'] };
 }
@@ -190,7 +190,7 @@ export function* kindsAhead(): Generator<Ask> {
   const planted = Object.keys(FAMILIES)[0];
   if (planted) {
     yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantMaterial(planted, 0), into: SEEN };
-    yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
+    yield { like: new THREE.Mesh(plantShadowPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
   }
   // The creatures' and the critters' pictures; the strips and sheets of matter that blows throw off, what flies and what is spilt; and the light in the air.
   const loose = new THREE.Scene();

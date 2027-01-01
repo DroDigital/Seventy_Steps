@@ -20,7 +20,7 @@ import { isMoving } from '../motion';
 import { propPieces } from '../propShapes';
 import { twigsOf } from '../wonders/twigs';
 import { FAMILIES } from './family';
-import { geometryOf } from './field';
+import { geometryOf, thrownOf } from './field';
 import { PLANT_CASTER, plantDepth, plantMaterial } from './material';
 import { Plot, UNITS } from './stamp';
 
@@ -253,7 +253,7 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
     if (!cut) continue;
     const geo = geometryOf(cut, SIDE * 0.72 + 2);
     const mesh = new THREE.Mesh(geo, plantMaterial(region, 3));
-    const shade = new THREE.Mesh(geo, plantDepth(region, 3));
+    const shade = new THREE.Mesh(thrownOf(geo), plantDepth(region, 3));
     shade.layers.set(PLANT_CASTER);
     for (const m of [mesh, shade]) {
       m.position.set(x, y, z);

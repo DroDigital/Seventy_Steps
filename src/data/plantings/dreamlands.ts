@@ -8,7 +8,7 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const silverfall = (share: number, low = 0.24, high = 0.46): Grown => ({ form: 'silverfall', share, tall: [low, high] });
 const moss = (share: number): Grown => ({ form: 'moonmoss', share, tall: [0.06, 0.15] });
-const hearts = (share: number, high = 0.36): Grown => ({ form: 'hearts', share, tall: [0.14, high], thick: 0.62 });
+const hearts = (share: number, high = 0.36): Grown => ({ form: 'hearts', share, tall: [0.12, high], thick: 0.56 });
 const stars = (share: number): Grown => ({ form: 'stars', share, tall: [0.12, 0.22] });
 const open = (share: number): Grown => ({ form: '', share });
 
@@ -41,13 +41,13 @@ export const DREAMLANDS: Planting = {
     },
     {
       id: 'wood', weight: 1.25, likes: { shade: [0.16, 0.42] },
-      floor: [moss(0.42), hearts(0.34, 0.4), moss(0.14), { form: 'domecaps', share: 0.1, tall: [0.1, 0.26] }],
+      floor: [moss(0.34), hearts(0.13, 0.34), moss(0.3), { form: 'domecaps', share: 0.1, tall: [0.1, 0.26] }, hearts(0.13, 0.3)],
       drifts: [{ form: 'croziers', share: 0.42, tall: [0.6, 1.35] }, open(0.3), { form: 'croziers', share: 0.16, tall: [0.5, 0.9] }, open(0.12)],
       tall: { share: 0.3, of: [{ ...TREE_CROZIERS, share: 0.7 }, { ...LILIES, share: 0.3 }] },
     },
     {
       id: 'wall', weight: 1.35, likes: { wall: [0.25, 0.6] },
-      floor: [hearts(0.4, 0.34), moss(0.35), stars(0.25)],
+      floor: [hearts(0.2, 0.28), moss(0.3), stars(0.3), hearts(0.2, 0.28)],
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
         [{ form: 'rose', share: 0.55, tall: [0.6, 1.1] }, open(0.2), { form: 'sleepers', share: 0.25, tall: [0.45, 0.65] }],
@@ -57,7 +57,7 @@ export const DREAMLANDS: Planting = {
     },
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.5, 6.5] },
-      floor: [stars(0.4), silverfall(0.3, 0.14, 0.3), hearts(0.3, 0.3)],
+      floor: [stars(0.42), silverfall(0.38, 0.14, 0.3), hearts(0.2, 0.26)],
       by: { of: 'road', from: 0.5, to: 6 },
       runs: [
         [open(0.24), { form: 'sleepers', share: 0.34, tall: [0.45, 0.7] }, { form: 'rose', share: 0.42, tall: [0.65, 1.1] }],

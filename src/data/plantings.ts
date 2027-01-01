@@ -4,11 +4,13 @@
  * forms (render/planting/forms/). Every realm has a file of its own in data/plantings/, and a line here. Metres throughout. Data only.
  */
 
+import type { PropKind } from './regions';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
+import { KN_YAN } from './plantings/kn_yan';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -60,6 +62,11 @@ export interface Place {
    */
   readonly runs?: readonly (readonly Grown[])[];
   readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
+  /**
+   * In place of `floor` and `drifts`, where the land's bands are one (`Planting.bands`): each band is a bed, planted whole from its edge to its middle, and the next along the slope has the next of these, so
+   * that one kind lies against another.
+   */
+  readonly beds?: readonly { readonly floor: readonly Grown[]; readonly stand?: readonly Grown[] }[];
   /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
   readonly tall?: { readonly share: number; readonly of: readonly Group[] };
   /** What of it bows to the wind bows to the realm's `heart` instead. */
@@ -107,6 +114,12 @@ export interface Groves {
   readonly kinds: readonly { readonly kind: 'tree' | 'pine'; readonly form: string; readonly weight: number; readonly tall: readonly [number, number]; readonly stout?: number }[];
   /** How far from the realm's `heart` they stand. */
   readonly off?: Like;
+  /** Planted by a rule and not by the wind: trunk behind trunk and beside trunk, square, all of a height, `apart` metres between them. */
+  readonly rows?: true;
+  /** Each such thing of the land has a grove of these about it, besides those that lie by chance. */
+  readonly about?: readonly PropKind[];
+  /** And they stand by pairs along every road of the land, this far from its edge (metres), two to each so many metres of it. */
+  readonly avenue?: { readonly off: number; readonly every: number };
 }
 
 /** What was sculpted and is solid (data/stands.ts), and stands among the land's trees and stones: how many to a square kilometre, by how many together, how tall, and where it likes to be. */
@@ -173,10 +186,13 @@ export const PLANTED = {
   room: {
     road: [0.05, 0.3], // beside a way
     pad: [0.1, 0.45], // beside a site's own ground
+    court: { clear: 1.8, past: 0.42, half: 5, way: 24 }, // about an open boss's court: bare so far from its wall's middle line, higher by so much a metre; and the way up to its gate, half as wide and as long as this
     post: { radius: 5, tall: 0.5, past: 0.5 }, // about a foe's post
     camp: { tall: 0.35, past: 0.5 }, // about a camp
     thing: { radius: 1.4, tall: 0.1, past: 0.5 }, // about what is to be found or read
     door: { half: 1.3, deep: 4, tall: 0.1 }, // before a door
+    wood: { radius: 0.7, tall: 0.34, past: 0.6 }, // about a stump or a fallen trunk, past its own length: it lies in the growth, and is not lost in it
+    trunk: { half: 1.3, deep: 10, wider: 0.3, tall: 0.13, past: 0.4 }, // before a great one laid by a road, as far as the road: what shines on it at night is seen from there (world/deadwood.ts)
   },
   /** What a fight does to it: laid to this height, from its middle outward at this pace (metres a second), to this reach past the farthest of those in it, and risen again over this many seconds. */
   fight: { tall: 0.17, pace: 15, reach: 7, most: 17, rise: 3.2 },
@@ -192,7 +208,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, yuggoth: YUGGOTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

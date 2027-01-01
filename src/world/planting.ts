@@ -128,6 +128,9 @@ function leanOf(p: Planting, place: Place | null, x: number, z: number): number 
 /** The run of a place that holds along (x, z): the same over some tens of metres. */
 const runAt = (p: Place, x: number, z: number): readonly Grown[] => p.runs![Math.min(p.runs!.length - 1, Math.floor(wander(valueNoise(x / 72, z / 72, 103) * 4) * p.runs!.length))]!;
 
+/** The bed of a place that a point of its bands lies in (`Place.beds`). */
+const bedAt = (p: Place, v: number): NonNullable<Place['beds']>[number] => p.beds![((Math.floor(v / 2) % p.beds!.length) + p.beds!.length) % p.beds!.length]!;
+
 export interface Growing {
   /** Everything that grows in `r`, which lies in the plan's chunk, as drawing `level` has it. */
   (plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): void;
@@ -223,8 +226,9 @@ function floorIn(plan: Plan, r: Rect, step: number, see: (g: Growth) => void): v
     const k = nearest(sheet, x + (seed - 0.5) * 1.4, z + (a - 0.5) * 1.4);
     const q = gladeAt(plan, x, z);
     const place = q.glade && !q.rim ? null : places[plan.place[k]!]!;
-    const list = place ? place.floor : (q.ring?.floor ?? glades!.floor);
-    const t = q.ring ? wander(Math.atan2(x - q.glade!.x, z - q.glade!.z) * RING_TURNS + q.glade!.seed * 9 + (seed - 0.5) * 0.07) : wander((plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07);
+    const v = (plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07;
+    const list = place ? (place.beds ? bedAt(place, v).floor : place.floor) : (q.ring?.floor ?? glades!.floor);
+    const t = q.ring ? wander(Math.atan2(x - q.glade!.x, z - q.glade!.z) * RING_TURNS + q.glade!.seed * 9 + (seed - 0.5) * 0.07) : wander(v);
     const grown = list[pick(list, t)]!;
     if (!grown.form || !clear(sheet, x, z, 0.02)) continue;
     const tall = between(grown.tall!, mound(at.u) * 0.7 + 0.3 * b) * (0.88 + 0.24 * a);
@@ -272,10 +276,10 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
         if (v < 0 || v > 1) continue;
         const run = runAt(place, x, z);
         grown = run[pick(run, v)];
-      } else if (place.drifts) { // (or, for some tens of metres, one of the runs in its stead)
-        const v = plan.drift[k] || plan.drift[nearest(sheet, x, z)]!;
-        const list = place.runs ? runAt(place, x, z) : place.drifts;
-        grown = list[pick(list, wander(v + (seed - 0.5) * 0.06))];
+      } else if (place.drifts || place.beds) { // (or, for some tens of metres, one of the runs in its stead)
+        const v = (plan.drift[k] || plan.drift[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.06;
+        const list = place.beds ? bedAt(place, v).stand : place.runs ? runAt(place, x, z) : place.drifts!;
+        grown = list?.[pick(list, wander(v))];
       }
     }
     if (!grown?.form || seed * 7.7 - Math.floor(seed * 7.7) > (grown.thick ?? 1)) continue;
@@ -341,6 +345,10 @@ export function formsOf(p: Planting): string[] {
     take(q.floor);
     take(q.drifts);
     q.runs?.forEach(take);
+    q.beds?.forEach((b) => {
+      take(b.floor);
+      take(b.stand);
+    });
     take(q.tall?.of);
   }
   p.glades?.rings?.forEach((q) => {

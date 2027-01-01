@@ -7,8 +7,9 @@
 import type { Group, Grown, Planting } from '../plantings';
 
 const grass = (share: number, low = 0.26, high = 0.46): Grown => ({ form: 'hillgrass', share, tall: [low, high] });
+const copper = (share: number, high = 0.56): Grown => ({ form: 'coppergrass', share, tall: [0.3, high] });
 const moss = (share: number, high = 0.16): Grown => ({ form: 'moss', share, tall: [0.07, high] });
-const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.05, 0.1] });
+const litter = (share: number): Grown => ({ form: 'litter', share, tall: [0.07, 0.12] });
 const berries = (share: number): Grown => ({ form: 'bunchberry', share, tall: [0.1, 0.18] });
 const firs = (share: number): Grown => ({ form: 'clubmoss', share, tall: [0.12, 0.22] });
 const hummocks = (share: number): Grown => ({ form: 'hummock', share, tall: [0.18, 0.36] });
@@ -33,7 +34,7 @@ export const VERMONT: Planting = {
   places: [
     { // the old sheep pastures, gone to hay-scented fern: a pale sea, with the junipers in it like rocks
       id: 'pasture', weight: 0.5, likes: {},
-      floor: [grass(0.62), moss(0.1), grass(0.2, 0.3, 0.5), berries(0.08)],
+      floor: [grass(0.34), copper(0.2), grass(0.2, 0.3, 0.5), moss(0.12), copper(0.08), berries(0.06)],
       drifts: [open(0.16), hayfern(0.34), open(0.1), hayfern(0.2, 0.36, 0.56), { form: 'goldenrod', share: 0.1, tall: [0.6, 0.95] }, open(0.1)],
       tall: { share: 0.24, of: [{ ...JUNIPERS, share: 0.66 }, { ...BIRCHES, share: 0.2 }, { ...HEMLOCKS, share: 0.14 }] },
     },
@@ -42,6 +43,12 @@ export const VERMONT: Planting = {
       floor: [grass(0.55, 0.3, 0.5), hummocks(0.2), grass(0.25)],
       drifts: [{ form: 'brier', share: 0.3, tall: [0.6, 1.15], thick: 0.6 }, open(0.16), hayfern(0.3, 0.4, 0.62), young('hemlock', 0.14, 2.4, 0.09), open(0.1)],
       tall: { share: 0.12, of: [{ ...HEMLOCKS, share: 0.6 }, { ...JUNIPERS, share: 0.4 }] },
+    },
+    { // "crowded green precipices": where nothing can be mown or grazed, and what takes root hangs
+      id: 'precipice', weight: 1.32, likes: { slope: [0.52, 0.72] },
+      floor: [hummocks(0.36), grass(0.26, 0.34, 0.54), copper(0.16), moss(0.22, 0.22)],
+      drifts: [woodfern(0.34, 0.5), { form: 'brier', share: 0.2, tall: [0.6, 1.1], thick: 0.6 }, hayfern(0.26, 0.4, 0.62), young('hemlock', 0.12, 2.2, 0.08), open(0.08)],
+      tall: { share: 0.14, of: [{ ...HEMLOCKS, share: 0.7 }, { ...HOBBLES, share: 0.3 }] },
     },
     { // where the boughs end: "edged with gay autumnal blossoms"
       id: 'hem', weight: 1.02, likes: { shade: [0.01, 0.05, 0.16, 0.26] },

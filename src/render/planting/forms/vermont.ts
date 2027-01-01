@@ -17,7 +17,7 @@ const STRAW: Tones = [hex('#6c5b40'), hex('#b7a077'), hex('#eadcb4')]; // the ha
 const COPPER: Tones = [hex('#6b432b'), hex('#b88c66'), hex('#ecd6b2')]; // the beech's leaves, which hang on all winter
 const WINE: Tones = [hex('#3a2120'), hex('#774539'), hex('#b98a6c')]; // the hobblebush, the creeper
 const GOLD: Tones = [hex('#62461f'), hex('#b18a42'), hex('#e8cf8e')];
-const DRAB: Tones = [hex('#3c3024'), hex('#7c6548'), hex('#b59c72')]; // leaves a month on the ground
+const DRAB: Tones = [hex('#45341f'), hex('#8f7043'), hex('#cdaa6c')]; // leaves a month on the ground
 const [WHITE, CREAM, EYE] = [hex('#eeeade'), hex('#cdc8b4'), hex('#b9843c')];
 const [BLUE, NIGHT] = [hex('#8fa9d2'), hex('#4c6394')];
 const [HIP, CORAL] = [hex('#a83a2a'), hex('#e07a4e')];
@@ -25,7 +25,7 @@ const [RUST, PEEL] = [hex('#c06a30'), hex('#efcf9a')]; // a bracket's back, and 
 const [WOOD, BARK] = [hex('#6b5b4b'), hex('#332b26')];
 
 const SIZES = {
-  hayA: [256, 256], hayB: [256, 256], tussock: [256, 256],
+  hayA: [256, 256], hayB: [256, 256], copper: [256, 256], tussock: [256, 256],
   moss: [128, 128], mossside: [128, 128], clubmoss: [128, 128], whorl: [128, 128], whorlmat: [256, 256], litter: [256, 256], litterside: [256, 128],
   hayfrond: [256, 512], fernbank: [256, 256], evergreen: [128, 512], royal: [256, 512], pinna: [128, 256],
   round: [128, 128], hobbleside: [256, 256], spray: [256, 256], hemlock: [256, 512], papery: [256, 256], beech: [256, 512],
@@ -128,9 +128,9 @@ function needled(p: Pen, r: Rng, line: readonly Point[], of: Tones, twigs: numbe
 
 /** A fallen leaf, its colour its own: a maple's with five points, a beech's, a birch's. */
 function fallen(p: Pen, r: Rng, c: Point, size: number, k: number, flat = 1): void {
-  const of = ([DRAB, DRAB, COPPER, WINE, GOLD] as const)[Math.floor(r() * 5)]!;
+  const of = ([DRAB, DRAB, COPPER, COPPER, GOLD, GOLD, WINE] as const)[Math.floor(r() * 7)]!;
   const turn = r() * Math.PI * 2;
-  const own = leaf(of, k, between(r, 0.1, 0.35), between(r, 0.6, 0.9), 5);
+  const own = leaf(of, k, between(r, 0.14, 0.4), between(r, 0.66, 0.98), 5);
   const at = (way: number, l: number): Point => [c[0] + Math.sin(way) * l, c[1] + Math.cos(way) * l * flat];
   if (r() < 0.55) for (const [a, l] of [[-2, 0.5], [2, 0.5], [-1, 0.82], [1, 0.82], [0, 1]] as const) {
     p.stroke([c, at(turn + a * 0.98, size * l * 0.5), at(turn + a * 0.94, size * l)], pointed(size * 0.24 * (0.6 + 0.4 * flat), 0.45, 0.8), own);
@@ -194,6 +194,25 @@ function paint(b: Brush): void {
       p.stroke(line, tapered(1.4, 1), plain(STRAW, 0.96, 0.3, 0.9));
       const [a, e] = [line[8]!, line[10]!];
       p.stroke([a, [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], e], (t) => 3.5 * Math.sin(Math.PI * (0.12 + 0.8 * t)), (t, s) => lit(mixed(DRAB[2], STRAW[2], 0.5), (s > 0 ? 1.02 : 0.8) * (0.86 + 0.2 * Math.abs(Math.sin(t * 40)))));
+    }
+  }
+  { // the copper grass of a worn-out pasture: stiff stems that go red at the first frost, a curl of dry leaf at every joint, and up each of them white tufts of seed
+    const p = b.pen('copper');
+    clump(p, r, [WINE[0], mixed(WINE[1], COPPER[1], 0.4), COPPER[1]], 40, 66, 3.1, [0.34, 0.76], 0.3);
+    for (let k = 0; k < 24; k++) {
+      const s = (r() * 2 - 1) * (0.5 + 0.5 * r());
+      const back = k / 24;
+      const line = bow([128 + s * 52, -2], [128 + s * 104, between(r, 176, 250) * (1 - 0.1 * Math.abs(s))], -s * 0.07, 14);
+      p.stroke(line, tapered(1.7, 0.8), plain([WINE[1], COPPER[1], COPPER[1]], 0.74 + 0.34 * back, 0.1, 0.9));
+      for (const q of [3, 5, 7]) if (r() < 0.7) {
+        const way = r() < 0.5 ? -1 : 1;
+        p.stroke(bow(line[q]!, [line[q]![0] + way * between(r, 14, 26), line[q]![1] + between(r, 20, 44)], way * -0.3, 8), (t) => 2.2 * (1 - t) ** 0.6 + 0.4, plain(COPPER, 0.72 + 0.34 * back, 0.2, between(r, 0.5, 0.8)));
+      }
+      if (r() < 0.55) for (let q = 9; q < 15; q++) {
+        const c = line[q]!;
+        const way = q % 2 ? 1 : -1;
+        for (let i = 0; i < 2; i++) p.stroke([c, [c[0] + way * between(r, 2, 7), c[1] + between(r, 2, 7)]], () => 0.8, () => lit(mixed(CREAM, COPPER[2], 0.5), 0.9 + 0.12 * back), 0.9);
+      }
     }
   }
   { // the tussock of a wet place: a fountain of narrow leaves that falls to the ground again on every side
@@ -271,17 +290,17 @@ function paint(b: Brush): void {
   }
   {
     const p = b.pen('litter');
-    for (let k = 0; k < 150; k++) {
-      const [a, d] = [r() * Math.PI * 2, Math.sqrt(r()) * 106];
-      fallen(p, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 11, 22), 0.66 + 0.4 * (k / 150));
+    for (let k = 0; k < 96; k++) { // (thick in the middle; at its rim one leaf here and one there, so that no two heaps show where they meet)
+      const [a, d] = [r() * Math.PI * 2, 104 * r() ** 0.66];
+      fallen(p, r, [128 + Math.sin(a) * d, 128 + Math.cos(a) * d], between(r, 15, 29), 0.7 + 0.4 * (k / 96));
     }
   }
   {
     const p = b.pen('litterside');
-    for (let k = 0; k < 120; k++) {
-      const x = between(r, 14, 242);
-      const top = 78 * Math.sin((Math.PI * x) / 256) ** 0.8;
-      fallen(p, r, [x, top * (1 - k / 130) * between(r, 0.2, 1) + 4], between(r, 12, 20), 0.66 + 0.38 * (k / 120), between(r, 0.28, 0.7));
+    for (let k = 0; k < 74; k++) {
+      const x = between(r, 18, 238);
+      const top = 78 * Math.sin((Math.PI * x) / 256) ** 1.2;
+      fallen(p, r, [x, top * (1 - k / 80) * between(r, 0.2, 1) + 6], between(r, 15, 26), 0.7 + 0.38 * (k / 74), between(r, 0.28, 0.7));
     }
   }
   lace(b.pen('hayfrond'), r, STRAW, 1);
@@ -431,15 +450,16 @@ function paint(b: Brush): void {
   { // juniper: awls about an upright spray, each with a white line down it, and its berries
     const p = b.pen('awls');
     const JUNIPER: Tones = [hex('#1f2a28'), hex('#4a5b57'), hex('#a4b2a8')];
-    for (const [x, high, m] of [[40, 150, 0.8], [92, 170, 0.86], [64, 246, 1]] as const) {
+    for (const [x, high, m] of [[24, 128, 0.7], [104, 140, 0.74], [40, 186, 0.8], [92, 204, 0.86], [64, 246, 1]] as const) {
       const line = bow([64, -2], [x, high], (x - 64) * 0.002, 20);
+      p.stroke(line, (t) => 11 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)) ** 0.7, plain(JUNIPER, m * 0.62, 0, 0.5)); // (the dark of it: needles alone wear away to dots at ten metres)
       for (let i = 0; i < high / 2.6; i++) {
         const t = (i * 2.6) / high;
         const at = line[Math.round(t * 20)]!;
         for (const s of [-1, 1]) {
           const a = s * between(r, 0.4, 1.15);
           const l = between(r, 11, 20) * (1 - 0.4 * t);
-          p.stroke([at, [at[0] + Math.sin(a) * l, at[1] + Math.cos(a) * l]], (u) => 1.5 * (1 - u) + 0.4, plain(JUNIPER, m * (s > 0 ? 1.05 : 0.86), 0.2 + 0.3 * t, 0.7 + 0.3 * t));
+          p.stroke([at, [at[0] + Math.sin(a) * l, at[1] + Math.cos(a) * l]], (u) => 1.9 * (1 - u) + 0.5, plain(JUNIPER, m * (s > 0 ? 1.05 : 0.86), 0.2 + 0.3 * t, 0.7 + 0.3 * t));
         }
       }
     }
@@ -586,6 +606,16 @@ const hillgrass: Form = {
   },
 };
 
+/** The copper grass: it stands where the hill grass has lain down. */
+const coppergrass: Form = {
+  variants: [4, 3, 2], bows: true, uneven: 0.12,
+  make(b, level, r) {
+    if (level === 0) stand(b, r, ['copper'], 4, 0.6, 1, 0.26, 2);
+    else if (level === 1) stand(b, r, ['copper'], 3, 1, 1, 0.24, 1, { flutter: 0 });
+    else stand(b, r, ['copper'], 3, 2.4, 1, 0.24, 1, { flutter: 0, light: [0.58, 1] }, 1.3);
+  },
+};
+
 const moss: Form = {
   variants: [3, 2, 2], uneven: 0.14,
   make(b, level, r) {
@@ -639,8 +669,8 @@ const bunchberry: Form = {
 const litter: Form = {
   variants: [3, 2, 1], uneven: 0.12,
   make(b, level, r) {
-    dome(b, r, 'litter', by(level, 3.4, 4.6, 12), 0.8, { light: [1, 1] }, level === 0);
-    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.4, 3.4, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
+    dome(b, r, 'litter', by(level, 4.6, 5.8, 12.5), 0.74, { light: [1, 1] }, level === 0);
+    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.7, 3.6, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
   },
 };
 
@@ -714,7 +744,7 @@ const hobblebush: Form = {
       stand(b, r, ['hobbleside'], 3, 0.72, 1, 0.1, 1, { light: [0.5, 1], flutter: 0 }, 0.3);
       return;
     }
-    const n = by(level, 7, 5, 0);
+    const n = by(level, 8, 5, 0);
     for (let k = 0; k < n; k++) {
       const yaw = ((k + r() * 0.6) / n) * Math.PI * 2;
       const high = between(r, 0.42, 0.96);
@@ -724,11 +754,11 @@ const hobblebush: Form = {
       const phase = r();
       b.strip(line, tapered(0.012, 0.006), bearing(yaw + Math.PI / 2), 'twig', { light: [0.55, 0.95], bough: [0, 0.1], phase });
       b.strip(line, tapered(0.012, 0.006), UP, 'twig', { light: [0.55, 0.95], bough: [0, 0.1], phase });
-      const pairs = by(level, 4, 2, 0);
+      const pairs = by(level, 5, 2, 0);
       for (let q = 0; q < pairs; q++) for (const s of [-1, 1]) {
         const at = line[Math.round(steps * (0.45 + (0.55 * (q + 1)) / pairs))]!;
         const turn = yaw + s * (q === pairs - 1 ? 0.62 : between(r, 1.1, 1.5));
-        const size = by(level, 0.082, 0.14, 0) * between(r, 0.84, 1.2);
+        const size = by(level, 0.063, 0.13, 0) * between(r, 0.8, 1.3);
         const c = plus(at, bearing(turn), size * 1.05);
         b.strip([at, plus(plus(c, UP, size * 0.18), bearing(turn), 0), plus(plus(at, bearing(turn), size * 2.1), UP, -size * between(r, 0.1, 0.7))], () => size, unit(plus(bearing(turn + 1.57), UP, (r() - 0.5) * 0.7)), 'round', { light: [0.66 + 0.1 * q, 1.06], normal: unit(plus(UP, bearing(turn), 0.25)), bough: [0.1, 0.14], phase, flutter: 0.16 });
       }
@@ -811,15 +841,15 @@ const juniper: Form = {
       for (const turn of [0, 1.05, 2.1]) b.card(v(0, -0.06, 0), turn, 1, 0.1, 1.5, 'juniperside', 1, { light: [0.6, 1.06], flex: 0.3 });
       return;
     }
-    const n = by(level, 26, 13, 0);
+    for (let k = 0; k < by(level, 3, 2, 0); k++) b.card(v(0, -0.08, 0), k * 1.05 + r() * 0.3, 0.82, 0.06, 1.2, 'juniperside', 1, { light: [0.4, 0.8], flex: 0.3 }); // (what one sees between its sprays: more of it)
+    const n = by(level, 30, 15, 0);
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n;
       const yaw = k * 2.399;
-      const out = Math.sqrt(t) * 1.15;
-      const size = by(level, 0.62, 0.8, 0) * between(r, 0.84, 1.1);
-      const at = plus(v(0, 0.36 * (1 - t) - 0.05, 0), bearing(yaw), out * 0.72);
-      const up = between(r, 0.72, 1) * (1 - 0.3 * t);
-      b.strip([at, plus(plus(at, bearing(yaw), size * 0.34), UP, size * up * 0.62), plus(plus(at, bearing(yaw), size * 0.86), UP, size * up * 0.86)], () => size * 0.34, unit(plus(bearing(yaw + 1.57), UP, (r() - 0.5) * 0.6)), 'awls', { light: [0.5, 1.08], flex: 0.35, bough: [0, 0.07], phase: r(), normal: unit(plus(UP, bearing(yaw), 0.5)) });
+      const size = by(level, 0.74, 0.94, 0) * between(r, 0.8, 1.16);
+      const at = plus(v(0, 0.3 * (1 - t) - 0.06, 0), bearing(yaw), Math.sqrt(t) * 0.84);
+      const up = between(r, 0.74, 1) * (1 - 0.36 * t);
+      b.strip([at, plus(plus(at, bearing(yaw), size * 0.34), UP, size * up * 0.56), plus(plus(at, bearing(yaw), size * 0.86), UP, size * up * 0.74)], () => size * 0.42, unit(plus(bearing(yaw + 1.57), UP, (r() - 0.5) * 0.7)), 'awls', { light: [0.52, 1.14], flex: 0.35, bough: [0, 0.07], phase: r(), normal: unit(plus(UP, bearing(yaw), 0.5)) });
     }
   },
 };
@@ -942,7 +972,7 @@ export const VERMONT_FORMS: Family = {
   paint,
   tones: [[0.9, 0.96, 0.98], [1.08, 1.02, 0.94]],
   forms: {
-    hillgrass, moss, hummock, clubmoss, bunchberry, litter, hayfern, woodfern, royal, hobblebush, hemlock, beech, birches, juniper,
+    hillgrass, coppergrass, moss, hummock, clubmoss, bunchberry, litter, hayfern, woodfern, royal, hobblebush, hemlock, beech, birches, juniper,
     asters: clouds('asterside', 'aster', 9), blueasters: clouds('blueside', 'blue', 8), goldenrod, brier, tussock, sleeve, creeper, beard,
   },
 };
