@@ -6,7 +6,7 @@
  */
 
 import { motionOf } from '../../data/motion/bossMotion';
-import type { MotionManner, MotionStroke, MotionTrail } from '../../data/motion/motionTypes';
+import type { Motion, MotionManner, MotionStroke, MotionTrail } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { bentLess } from './modelBend';
 import { writeBone } from './modelBones';
@@ -170,13 +170,13 @@ export const rowLength = (model: CreatureModel): number => (SKIN_HEADER + model.
 /** Whether `model` is a body of globes: a bone's first swell alone is its size, the others its light and what it shows (shaders/globes.ts). */
 export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !== undefined;
 
-/** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
-export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
-export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail): ChainState => {
+/** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); by bone, how far it may stand bent against the one before it, radians (0: as far as any); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
+export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; most: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
+export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail, bends: Motion['bends'] = motionOf(model.id)?.bends): ChainState => {
   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
   const hems = trails?.cloth ? trails.bones : undefined;
   const drags = hems || !trails ? lies && { bones: lies } : trails;
-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
+  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), most: Float32Array.from(model.bones, (b) => ((bends?.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
 };
 
 const GRAVITY = 9.8;
@@ -232,7 +232,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       // to one inside the body, ride every bone of its chain, and a swing far down it carried them out through what hides them
       [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own, put > 0 && pose.morph[put - 1] >= 0.5);
       chainAt++;
-      const most = p < 0 ? 0 : chainsOf(model).most[i];
+      const most = p < 0 ? 0 : chains.most[i];
       if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
     }
     if (lying?.on[i]) {
@@ -290,18 +290,16 @@ function hiddenBy(model: CreatureModel): Uint8Array {
   return by;
 }
 
-/** Each bone's chain (or -1), how far down it it hangs (0 for the first), its child (or -1), and how far it may stand bent against the one before it, radians (0: as far as any). */
-export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; most: Float32Array; longer: number }
+/** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
+export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; longer: number }
 const chainSets = new WeakMap<CreatureModel, ChainSet>();
 export function chainsOf(model: CreatureModel): ChainSet {
   let set = chainSets.get(model);
   if (!set) {
     const n = model.bones.length;
-    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), most: new Float32Array(n), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
+    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
     model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
     for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
-    const bends = motionOf(model.id)?.bends ?? [];
-    model.bones.forEach((b, i) => (s.most[i] = ((bends.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180));
     chainSets.set(model, (set = s));
   }
   return set;

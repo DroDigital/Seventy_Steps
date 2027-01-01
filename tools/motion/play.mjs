@@ -59,7 +59,7 @@ export function played(body, row, motion, kept = new Set()) {
   const { game, model } = body;
   const n = model.bones.length;
   const player = game.createModelPlayer(model, motion ? game.createLife(model, motion, model.height, SEED) : undefined);
-  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails);
+  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails, motion?.bends ?? []);
   const scratch = game.createScratch(n);
   const mats = new Float32Array(n * 12);
   const place = { x: 0, y: body.hover, z: 0, yaw: 0, scale: 1 }; // (one that flies is drawn as high as it flies)
@@ -68,6 +68,7 @@ export function played(body, row, motion, kept = new Set()) {
   const poses = new Map();
   let faced = 0; // the way it was put down where it is
   let time = 1;
+  let voice = 0; // how loud it is in the picture: that comes and goes as render/bossPresence.ts has it, and not in one tick
   let stage = row.stage ?? body.stage;
   let k = 0;
   for (const beat of row.beats) {
@@ -91,9 +92,11 @@ export function played(body, row, motion, kept = new Set()) {
       if (f === 0 && beat.wound) player.hurt(beat.wound.side, time);
       const [hx, hz] = [him.x - place.x, him.z - place.z];
       const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
+      const loud = beat.voice?.(f) ?? 0;
+      voice += (loud - voice) * Math.min(1, DT / game.BOSS_PRESENCE[loud > voice ? 'voiceAttack' : 'voiceRelease']);
       const pose = player.update({
         time, dt: DT, kind: beat.kind ?? 'carried', move: beat.move ?? null, frame: beat.move ? (beat.from ?? 0) + f : 0, frames: beat.move ? beat.frames ?? beat.ticks : 1, window: beat.window, cast: beat.cast ?? null,
-        travelled: Math.hypot(dx, dz), moved: gone ? null : { left, ahead }, turned: turn, seed: SEED, voice: beat.voice?.(f) ?? 0, stage,
+        travelled: Math.hypot(dx, dz), moved: gone ? null : { left, ahead }, turned: turn, seed: SEED, voice, stage,
         quarry: { left: hx * c - hz * s, up: EYES - place.y, ahead: hx * s + hz * c },
       });
       game.boneMatrices(model, pose, place, scratch, mats, 0, chains, DT, time);

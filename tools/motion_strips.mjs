@@ -18,9 +18,10 @@
  *   speak[:seconds]           it talks
  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
  *   death
- *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>]
+ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:after=<ticks>]
  *                             it is struck there, `share` of the way along the part (0 to 1), from its front, left, back or right; the last words: the
- *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own. `round:<part>`: from
+ *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own; and
+ *                             so many ticks later than it would be (each wound else meets its idle, or its walk, at the same tick: see it at another too). `round:<part>`: from
  *                             all four; `parts`: every part, from the front; `whole:front`: the blow goes by over all of it
  *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70
  * `--pair`: each row twice, first its clips alone (as it was before it had a life). `--was <file>`: a row between them, by an older file of its

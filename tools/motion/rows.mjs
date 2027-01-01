@@ -84,13 +84,14 @@ function woundRow(body, text, slow) {
   const way = WAYS.find((w) => said.includes(w));
   const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
-  const first = amid ? BEFORE + Number(amid[1]) : going ? STRIDES : BEFORE;
+  const waits = Number(said.find((w) => w.startsWith('after='))?.slice(6) ?? 0);
+  const first = (amid ? BEFORE + Number(amid[1]) : going ? STRIDES : BEFORE) + waits;
   const at = WOUND.map((f) => first + Math.round(f * slow));
   const ends = at.at(-1) + 2;
   if (amid) { // (its own blow goes on under it)
     const { beats: [, blow], stage } = blowRow(body, amid[0], 2);
-    const rest = Math.max(1, ends - BEFORE - blow.ticks);
-    return { beats: [{ ticks: BEFORE }, { ...blow, frames: blow.ticks, ticks: Number(amid[1]) }, { ...blow, frames: blow.ticks, from: Number(amid[1]), ticks: blow.ticks - Number(amid[1]), wound, go: (f) => blow.go(f + Number(amid[1])) }, { ticks: rest }], at, first, stage };
+    const rest = Math.max(1, ends - BEFORE - waits - blow.ticks);
+    return { beats: [{ ticks: BEFORE + waits }, { ...blow, frames: blow.ticks, ticks: Number(amid[1]) }, { ...blow, frames: blow.ticks, from: Number(amid[1]), ticks: blow.ticks - Number(amid[1]), wound, go: (f) => blow.go(f + Number(amid[1])) }, { ticks: rest }], at, first, stage };
   }
   return { beats: [{ ticks: first, go: going }, { ticks: ends - first, wound, go: going }], at, first };
 }
