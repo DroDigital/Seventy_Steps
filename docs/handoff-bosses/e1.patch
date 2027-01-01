@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index ac11b938..6c6adcd3 100644
+index ac11b938e..6c6adcd36 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -51,6 +51,8 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -46,7 +46,7 @@ index ac11b938..6c6adcd3 100644
  - `tests/bossFeet.test.ts`: every point of a sole that touches the ground stays where it came down for as long as it lies there, to 2.2 % of the height: standing, going every way, coming round as fast as the simulation turns it, in each of its blows, struck as it goes; and a giant's hands with it.
  - `tests/bossBelly.test.ts`: a belly goes over the ground on nothing it touches, is pressed no lower than its clip has it, and is let down where its body stays.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index 8bf85b72..ef4fe4b5 100644
+index 8bf85b72d..ef4fe4b58 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -886,7 +886,7 @@ New work adds its line here, not to CLAUDE.md.
@@ -59,7 +59,7 @@ index 8bf85b72..ef4fe4b5 100644
  - 2026-12-28, the great adversaries' feet, that never slide (docs/BOSS_MOTION.md, "The feet"): beside `feet`, `legs`, `limb`, `roll`, `course`, `wheel` and `slip` in `render/models/life`: `tread.ts` (what of a sole comes nearest the ground, read off the skin), `bound.ts` (Brown Jenkin's leaps),
    `hands.ts` (a giant's hands that come down on the ground); as a model is loaded `render/models/skinFoot.ts` (a sole hangs on its own foot) and `skinTrain.ts` (the train of a robe on the toes); `FEET`, `ROLL`, `SLIP`, `BOUNDS`, `LEANS` in `data/motion/motionTuning.ts`; `tests/bossFeet.test.ts` (what it has them do: `tests/lifeDeeds.ts`).
 diff --git a/src/data/motion/bosses/cthulhu.ts b/src/data/motion/bosses/cthulhu.ts
-index fc2be07a..db19c529 100644
+index fc2be07a8..db19c529e 100644
 --- a/src/data/motion/bosses/cthulhu.ts
 +++ b/src/data/motion/bosses/cthulhu.ts
 @@ -21,6 +21,7 @@ export const MOTION: Motion = {
@@ -71,7 +71,7 @@ index fc2be07a..db19c529 100644
    waves: [
      { bones: /^feeler[LR]\d_\d$/, deg: 2.6, every: 2.6, late: 0.09, deeper: 1.06, still: 0.4 },
 diff --git a/src/data/motion/bosses/ghatanothoa.ts b/src/data/motion/bosses/ghatanothoa.ts
-index 4d1656eb..f2882811 100644
+index 4d1656eb7..f2882811f 100644
 --- a/src/data/motion/bosses/ghatanothoa.ts
 +++ b/src/data/motion/bosses/ghatanothoa.ts
 @@ -186,6 +186,7 @@ export const MOTION: Motion = {
@@ -83,7 +83,7 @@ index 4d1656eb..f2882811 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..d910da58 100644
+index f2bf0b135..d910da584 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -158,7 +158,7 @@ index f2bf0b13..d910da58 100644
    drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
    lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab9877..88b21b95 100644
+index 66ab98773..88b21b95d 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
 @@ -164,6 +164,12 @@ export interface MotionHover {
@@ -184,7 +184,7 @@ index 66ab9877..88b21b95 100644
    strewn?: RegExp;
    /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
 diff --git a/src/render/models/dragged.ts b/src/render/models/dragged.ts
-index 326fe864..de5c3604 100644
+index 326fe864e..de5c36040 100644
 --- a/src/render/models/dragged.ts
 +++ b/src/render/models/dragged.ts
 @@ -8,7 +8,7 @@
@@ -253,7 +253,7 @@ index 326fe864..de5c3604 100644
  }
 diff --git a/src/render/models/life/buried.ts b/src/render/models/life/buried.ts
 new file mode 100644
-index 00000000..0366cac8
+index 000000000..0366cac81
 --- /dev/null
 +++ b/src/render/models/life/buried.ts
 @@ -0,0 +1,63 @@
@@ -322,7 +322,7 @@ index 00000000..0366cac8
 +}
 diff --git a/src/render/models/life/falls.ts b/src/render/models/life/falls.ts
 new file mode 100644
-index 00000000..115d5dcc
+index 000000000..115d5dcc1
 --- /dev/null
 +++ b/src/render/models/life/falls.ts
 @@ -0,0 +1,190 @@
@@ -517,7 +517,7 @@ index 00000000..115d5dcc
 +
 +const Q = new Float32Array(4);
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cc..97042947 100644
+index 255bd1cca..970429471 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
@@ -607,7 +607,7 @@ index 255bd1cc..97042947 100644
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }
 diff --git a/src/render/models/life/footwork.ts b/src/render/models/life/footwork.ts
-index c936959c..7bb15d3f 100644
+index c936959c6..7bb15d3f2 100644
 --- a/src/render/models/life/footwork.ts
 +++ b/src/render/models/life/footwork.ts
 @@ -5,6 +5,7 @@
@@ -668,7 +668,7 @@ index c936959c..7bb15d3f 100644
  export function rakes(x: number, z: number, most: number, left: number, ahead: number): boolean {
    const fast = Math.hypot(x, z);
 diff --git a/src/render/models/life/mend.ts b/src/render/models/life/mend.ts
-index e401fa62..ff27ce3d 100644
+index e401fa62e..ff27ce3d4 100644
 --- a/src/render/models/life/mend.ts
 +++ b/src/render/models/life/mend.ts
 @@ -7,7 +7,9 @@
@@ -806,7 +806,7 @@ index e401fa62..ff27ce3d 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..9df8d25f 100644
+index 7c60fc975..9df8d25f3 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -899,7 +899,7 @@ index 7c60fc97..9df8d25f 100644
    };
  }
 diff --git a/src/render/models/life/strike.ts b/src/render/models/life/strike.ts
-index 9d6fcbd9..3a6839f7 100644
+index 9d6fcbd9f..3a6839f7a 100644
 --- a/src/render/models/life/strike.ts
 +++ b/src/render/models/life/strike.ts
 @@ -5,9 +5,9 @@
@@ -935,7 +935,7 @@ index 9d6fcbd9..3a6839f7 100644
    let most = 0;
 diff --git a/src/render/models/life/upheld.ts b/src/render/models/life/upheld.ts
 new file mode 100644
-index 00000000..46853769
+index 000000000..468537694
 --- /dev/null
 +++ b/src/render/models/life/upheld.ts
 @@ -0,0 +1,168 @@
@@ -1108,7 +1108,7 @@ index 00000000..46853769
 +  q[r + 3] = w;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..584786bd 100644
+index e5e0b46b9..584786bd1 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -1309,7 +1309,7 @@ index e5e0b46b..584786bd 100644
  }
 diff --git a/tests/bossBuried.test.ts b/tests/bossBuried.test.ts
 new file mode 100644
-index 00000000..874b970f
+index 000000000..874b970f3
 --- /dev/null
 +++ b/tests/bossBuried.test.ts
 @@ -0,0 +1,73 @@
@@ -1387,7 +1387,7 @@ index 00000000..874b970f
 +  });
 +});
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
-index 12b599ea..db4d4a83 100644
+index 12b599ea7..db4d4a833 100644
 --- a/tests/bossGround.test.ts
 +++ b/tests/bossGround.test.ts
 @@ -22,8 +22,8 @@ const TICK = 1 / 60;
@@ -1441,7 +1441,7 @@ index 12b599ea..db4d4a83 100644
      }
      expect(low.much, `under the ground: ${low.where}`).toBeLessThan(0.02);
 diff --git a/tests/bossSmooth.test.ts b/tests/bossSmooth.test.ts
-index 146876d1..10a2c801 100644
+index 146876d1b..10a2c8012 100644
 --- a/tests/bossSmooth.test.ts
 +++ b/tests/bossSmooth.test.ts
 @@ -10,9 +10,9 @@ import { motionOf } from '../src/data/motion/bossMotion';
@@ -1520,7 +1520,7 @@ index 146876d1..10a2c801 100644
  /** How fast the simulation brings a body round where it stands, radians a second. */
 diff --git a/tests/bossUpheld.test.ts b/tests/bossUpheld.test.ts
 new file mode 100644
-index 00000000..c2d30d85
+index 000000000..c2d30d851
 --- /dev/null
 +++ b/tests/bossUpheld.test.ts
 @@ -0,0 +1,68 @@
@@ -1594,7 +1594,7 @@ index 00000000..c2d30d85
 +});
 diff --git a/tests/bossWades.test.ts b/tests/bossWades.test.ts
 new file mode 100644
-index 00000000..ba141959
+index 000000000..ba141959c
 --- /dev/null
 +++ b/tests/bossWades.test.ts
 @@ -0,0 +1,64 @@

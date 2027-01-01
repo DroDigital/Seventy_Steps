@@ -1,6 +1,6 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 00000000..c645180e
+index 000000000..c645180e0
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
 @@ -0,0 +1,60 @@
@@ -65,7 +65,7 @@ index 00000000..c645180e
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +
 diff --git a/docs/MAP.md b/docs/MAP.md
-index 8bf85b72..00f7f135 100644
+index 8bf85b72d..00f7f135c 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -1000,3 +1000,8 @@ New work adds its line here, not to CLAUDE.md.
@@ -78,7 +78,7 @@ index 8bf85b72..00f7f135 100644
 +  loops and blows as they are drawn: `loops.ts` what is stored, `shapes/<id>.ts` baked by `tools/creatures/solid_bake.mjs` from `tests/solidLoops.ts`). `Body.solid` marks the bodies it is for. Measured by
 +  `tools/solid.mjs` (`tests/solidMeasure.ts`, `tests/drawnBody.ts`: a body as the picture poses it, without a picture); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
 diff --git a/docs/TOOLS.md b/docs/TOOLS.md
-index e204d98b..153de0a5 100644
+index e204d98b7..153de0a5e 100644
 --- a/docs/TOOLS.md
 +++ b/docs/TOOLS.md
 @@ -30,6 +30,10 @@ each needs and the doc that explains it.
@@ -93,7 +93,7 @@ index e204d98b..153de0a5 100644
    `creatures/<id>_paint.py` and the Tripo pieces in `build/`, and keeps the skin, the bones and every clip as they are; about 40 s a creature. It writes the
    record of the self-hit pass and the hurt shape's mark anew with it (their measures do not change). `--out` leaves the shipped file alone and writes the
 diff --git a/src/data/bossMoveKit.ts b/src/data/bossMoveKit.ts
-index 53dea23c..3ecb9168 100644
+index 53dea23cf..3ecb91683 100644
 --- a/src/data/bossMoveKit.ts
 +++ b/src/data/bossMoveKit.ts
 @@ -19,7 +19,7 @@ export type OwnOver = Partial<Omit<AttackDef, 'kind' | 'follow' | Nested>> & { [
@@ -107,7 +107,7 @@ index 53dea23c..3ecb9168 100644
  
 diff --git a/src/data/solid/index.ts b/src/data/solid/index.ts
 new file mode 100644
-index 00000000..13a6f44b
+index 000000000..13a6f44ba
 --- /dev/null
 +++ b/src/data/solid/index.ts
 @@ -0,0 +1,107 @@
@@ -220,7 +220,7 @@ index 00000000..13a6f44b
 +};
 diff --git a/src/data/solid/loops.ts b/src/data/solid/loops.ts
 new file mode 100644
-index 00000000..9e2d924d
+index 000000000..9e2d924d4
 --- /dev/null
 +++ b/src/data/solid/loops.ts
 @@ -0,0 +1,60 @@
@@ -286,7 +286,7 @@ index 00000000..9e2d924d
 +}
 diff --git a/src/data/solid/shapes/ancient_ones.ts b/src/data/solid/shapes/ancient_ones.ts
 new file mode 100644
-index 00000000..92346346
+index 000000000..923463463
 --- /dev/null
 +++ b/src/data/solid/shapes/ancient_ones.ts
 @@ -0,0 +1,5 @@
@@ -297,7 +297,7 @@ index 00000000..92346346
 +export default loops;
 diff --git a/src/data/solid/shapes/azathoth.ts b/src/data/solid/shapes/azathoth.ts
 new file mode 100644
-index 00000000..00de6396
+index 000000000..00de6396c
 --- /dev/null
 +++ b/src/data/solid/shapes/azathoth.ts
 @@ -0,0 +1,5 @@
@@ -308,7 +308,7 @@ index 00000000..00de6396
 +export default loops;
 diff --git a/src/data/solid/shapes/black_man.ts b/src/data/solid/shapes/black_man.ts
 new file mode 100644
-index 00000000..5c8a97bf
+index 000000000..5c8a97bfd
 --- /dev/null
 +++ b/src/data/solid/shapes/black_man.ts
 @@ -0,0 +1,5 @@
@@ -319,7 +319,7 @@ index 00000000..5c8a97bf
 +export default loops;
 diff --git a/src/data/solid/shapes/bokrug.ts b/src/data/solid/shapes/bokrug.ts
 new file mode 100644
-index 00000000..ab2d90a1
+index 000000000..ab2d90a11
 --- /dev/null
 +++ b/src/data/solid/shapes/bokrug.ts
 @@ -0,0 +1,5 @@
@@ -330,7 +330,7 @@ index 00000000..ab2d90a1
 +export default loops;
 diff --git a/src/data/solid/shapes/brown_jenkin.ts b/src/data/solid/shapes/brown_jenkin.ts
 new file mode 100644
-index 00000000..75c690a7
+index 000000000..75c690a74
 --- /dev/null
 +++ b/src/data/solid/shapes/brown_jenkin.ts
 @@ -0,0 +1,5 @@
@@ -341,7 +341,7 @@ index 00000000..75c690a7
 +export default loops;
 diff --git a/src/data/solid/shapes/charles_le_sorcier.ts b/src/data/solid/shapes/charles_le_sorcier.ts
 new file mode 100644
-index 00000000..20d82d3b
+index 000000000..20d82d3b0
 --- /dev/null
 +++ b/src/data/solid/shapes/charles_le_sorcier.ts
 @@ -0,0 +1,5 @@
@@ -352,7 +352,7 @@ index 00000000..20d82d3b
 +export default loops;
 diff --git a/src/data/solid/shapes/colossus_pyramids.ts b/src/data/solid/shapes/colossus_pyramids.ts
 new file mode 100644
-index 00000000..df8f0da2
+index 000000000..df8f0da25
 --- /dev/null
 +++ b/src/data/solid/shapes/colossus_pyramids.ts
 @@ -0,0 +1,5 @@
@@ -363,7 +363,7 @@ index 00000000..df8f0da2
 +export default loops;
 diff --git a/src/data/solid/shapes/cthulhu.ts b/src/data/solid/shapes/cthulhu.ts
 new file mode 100644
-index 00000000..6b48c805
+index 000000000..6b48c8057
 --- /dev/null
 +++ b/src/data/solid/shapes/cthulhu.ts
 @@ -0,0 +1,5 @@
@@ -374,7 +374,7 @@ index 00000000..6b48c805
 +export default loops;
 diff --git a/src/data/solid/shapes/daemon_pipers.ts b/src/data/solid/shapes/daemon_pipers.ts
 new file mode 100644
-index 00000000..b1d01b83
+index 000000000..b1d01b83f
 --- /dev/null
 +++ b/src/data/solid/shapes/daemon_pipers.ts
 @@ -0,0 +1,5 @@
@@ -385,7 +385,7 @@ index 00000000..b1d01b83
 +export default loops;
 diff --git a/src/data/solid/shapes/dr_munoz.ts b/src/data/solid/shapes/dr_munoz.ts
 new file mode 100644
-index 00000000..320a1e0e
+index 000000000..320a1e0e4
 --- /dev/null
 +++ b/src/data/solid/shapes/dr_munoz.ts
 @@ -0,0 +1,5 @@
@@ -396,7 +396,7 @@ index 00000000..320a1e0e
 +export default loops;
 diff --git a/src/data/solid/shapes/dunwich_horror.ts b/src/data/solid/shapes/dunwich_horror.ts
 new file mode 100644
-index 00000000..7dfa3f7a
+index 000000000..7dfa3f7a2
 --- /dev/null
 +++ b/src/data/solid/shapes/dunwich_horror.ts
 @@ -0,0 +1,5 @@
@@ -407,7 +407,7 @@ index 00000000..7dfa3f7a
 +export default loops;
 diff --git a/src/data/solid/shapes/edward_hutchinson.ts b/src/data/solid/shapes/edward_hutchinson.ts
 new file mode 100644
-index 00000000..f0e52474
+index 000000000..f0e52474e
 --- /dev/null
 +++ b/src/data/solid/shapes/edward_hutchinson.ts
 @@ -0,0 +1,5 @@
@@ -418,7 +418,7 @@ index 00000000..f0e52474
 +export default loops;
 diff --git a/src/data/solid/shapes/ephraim_waite.ts b/src/data/solid/shapes/ephraim_waite.ts
 new file mode 100644
-index 00000000..2aceffa5
+index 000000000..2aceffa54
 --- /dev/null
 +++ b/src/data/solid/shapes/ephraim_waite.ts
 @@ -0,0 +1,5 @@
@@ -429,7 +429,7 @@ index 00000000..2aceffa5
 +export default loops;
 diff --git a/src/data/solid/shapes/father_dagon.ts b/src/data/solid/shapes/father_dagon.ts
 new file mode 100644
-index 00000000..8e5e1662
+index 000000000..8e5e16623
 --- /dev/null
 +++ b/src/data/solid/shapes/father_dagon.ts
 @@ -0,0 +1,5 @@
@@ -440,7 +440,7 @@ index 00000000..8e5e1662
 +export default loops;
 diff --git a/src/data/solid/shapes/flying_polyp_boss.ts b/src/data/solid/shapes/flying_polyp_boss.ts
 new file mode 100644
-index 00000000..424ed3cf
+index 000000000..424ed3cf8
 --- /dev/null
 +++ b/src/data/solid/shapes/flying_polyp_boss.ts
 @@ -0,0 +1,5 @@
@@ -451,7 +451,7 @@ index 00000000..424ed3cf
 +export default loops;
 diff --git a/src/data/solid/shapes/ghatanothoa.ts b/src/data/solid/shapes/ghatanothoa.ts
 new file mode 100644
-index 00000000..a77b8f5c
+index 000000000..a77b8f5c9
 --- /dev/null
 +++ b/src/data/solid/shapes/ghatanothoa.ts
 @@ -0,0 +1,5 @@
@@ -462,7 +462,7 @@ index 00000000..a77b8f5c
 +export default loops;
 diff --git a/src/data/solid/shapes/great_ones.ts b/src/data/solid/shapes/great_ones.ts
 new file mode 100644
-index 00000000..1f6038d8
+index 000000000..1f6038d83
 --- /dev/null
 +++ b/src/data/solid/shapes/great_ones.ts
 @@ -0,0 +1,5 @@
@@ -473,7 +473,7 @@ index 00000000..1f6038d8
 +export default loops;
 diff --git a/src/data/solid/shapes/hastur.ts b/src/data/solid/shapes/hastur.ts
 new file mode 100644
-index 00000000..fa97aa02
+index 000000000..fa97aa02a
 --- /dev/null
 +++ b/src/data/solid/shapes/hastur.ts
 @@ -0,0 +1,5 @@
@@ -484,7 +484,7 @@ index 00000000..fa97aa02
 +export default loops;
 diff --git a/src/data/solid/shapes/haunter_of_the_dark.ts b/src/data/solid/shapes/haunter_of_the_dark.ts
 new file mode 100644
-index 00000000..6d1451f5
+index 000000000..6d1451f5f
 --- /dev/null
 +++ b/src/data/solid/shapes/haunter_of_the_dark.ts
 @@ -0,0 +1,5 @@
@@ -495,7 +495,7 @@ index 00000000..6d1451f5
 +export default loops;
 diff --git a/src/data/solid/shapes/high_priest.ts b/src/data/solid/shapes/high_priest.ts
 new file mode 100644
-index 00000000..d18a402e
+index 000000000..d18a402ef
 --- /dev/null
 +++ b/src/data/solid/shapes/high_priest.ts
 @@ -0,0 +1,5 @@
@@ -506,7 +506,7 @@ index 00000000..d18a402e
 +export default loops;
 diff --git a/src/data/solid/shapes/high_priest_eldritch.ts b/src/data/solid/shapes/high_priest_eldritch.ts
 new file mode 100644
-index 00000000..dda7d140
+index 000000000..dda7d140e
 --- /dev/null
 +++ b/src/data/solid/shapes/high_priest_eldritch.ts
 @@ -0,0 +1,5 @@
@@ -517,7 +517,7 @@ index 00000000..dda7d140
 +export default loops;
 diff --git a/src/data/solid/shapes/hypnos.ts b/src/data/solid/shapes/hypnos.ts
 new file mode 100644
-index 00000000..12a6d11e
+index 000000000..12a6d11ec
 --- /dev/null
 +++ b/src/data/solid/shapes/hypnos.ts
 @@ -0,0 +1,5 @@
@@ -528,7 +528,7 @@ index 00000000..12a6d11e
 +export default loops;
 diff --git a/src/data/solid/shapes/joseph_curwen.ts b/src/data/solid/shapes/joseph_curwen.ts
 new file mode 100644
-index 00000000..02c906ca
+index 000000000..02c906cab
 --- /dev/null
 +++ b/src/data/solid/shapes/joseph_curwen.ts
 @@ -0,0 +1,5 @@
@@ -539,7 +539,7 @@ index 00000000..02c906ca
 +export default loops;
 diff --git a/src/data/solid/shapes/keziah_mason.ts b/src/data/solid/shapes/keziah_mason.ts
 new file mode 100644
-index 00000000..2f0b81d8
+index 000000000..2f0b81d8b
 --- /dev/null
 +++ b/src/data/solid/shapes/keziah_mason.ts
 @@ -0,0 +1,5 @@
@@ -550,7 +550,7 @@ index 00000000..2f0b81d8
 +export default loops;
 diff --git a/src/data/solid/shapes/lilith.ts b/src/data/solid/shapes/lilith.ts
 new file mode 100644
-index 00000000..7ac98b14
+index 000000000..7ac98b140
 --- /dev/null
 +++ b/src/data/solid/shapes/lilith.ts
 @@ -0,0 +1,5 @@
@@ -561,7 +561,7 @@ index 00000000..7ac98b14
 +export default loops;
 diff --git a/src/data/solid/shapes/martins_beach_horror.ts b/src/data/solid/shapes/martins_beach_horror.ts
 new file mode 100644
-index 00000000..236b8b96
+index 000000000..236b8b964
 --- /dev/null
 +++ b/src/data/solid/shapes/martins_beach_horror.ts
 @@ -0,0 +1,5 @@
@@ -572,7 +572,7 @@ index 00000000..236b8b96
 +export default loops;
 diff --git a/src/data/solid/shapes/medusa_gorgon.ts b/src/data/solid/shapes/medusa_gorgon.ts
 new file mode 100644
-index 00000000..8c065903
+index 000000000..8c0659039
 --- /dev/null
 +++ b/src/data/solid/shapes/medusa_gorgon.ts
 @@ -0,0 +1,5 @@
@@ -583,7 +583,7 @@ index 00000000..8c065903
 +export default loops;
 diff --git a/src/data/solid/shapes/mother_hydra.ts b/src/data/solid/shapes/mother_hydra.ts
 new file mode 100644
-index 00000000..f4ee94a3
+index 000000000..f4ee94a32
 --- /dev/null
 +++ b/src/data/solid/shapes/mother_hydra.ts
 @@ -0,0 +1,5 @@
@@ -594,7 +594,7 @@ index 00000000..f4ee94a3
 +export default loops;
 diff --git a/src/data/solid/shapes/nug.ts b/src/data/solid/shapes/nug.ts
 new file mode 100644
-index 00000000..1808d440
+index 000000000..1808d4402
 --- /dev/null
 +++ b/src/data/solid/shapes/nug.ts
 @@ -0,0 +1,5 @@
@@ -605,7 +605,7 @@ index 00000000..1808d440
 +export default loops;
 diff --git a/src/data/solid/shapes/nyarlathotep.ts b/src/data/solid/shapes/nyarlathotep.ts
 new file mode 100644
-index 00000000..fb6cef43
+index 000000000..fb6cef43b
 --- /dev/null
 +++ b/src/data/solid/shapes/nyarlathotep.ts
 @@ -0,0 +1,5 @@
@@ -616,7 +616,7 @@ index 00000000..fb6cef43
 +export default loops;
 diff --git a/src/data/solid/shapes/nyarlathotep_eldritch.ts b/src/data/solid/shapes/nyarlathotep_eldritch.ts
 new file mode 100644
-index 00000000..88c05a26
+index 000000000..88c05a26b
 --- /dev/null
 +++ b/src/data/solid/shapes/nyarlathotep_eldritch.ts
 @@ -0,0 +1,5 @@
@@ -627,7 +627,7 @@ index 00000000..88c05a26
 +export default loops;
 diff --git a/src/data/solid/shapes/other_gods.ts b/src/data/solid/shapes/other_gods.ts
 new file mode 100644
-index 00000000..e05c60de
+index 000000000..e05c60de4
 --- /dev/null
 +++ b/src/data/solid/shapes/other_gods.ts
 @@ -0,0 +1,5 @@
@@ -638,7 +638,7 @@ index 00000000..e05c60de
 +export default loops;
 diff --git a/src/data/solid/shapes/rhan_tegoth.ts b/src/data/solid/shapes/rhan_tegoth.ts
 new file mode 100644
-index 00000000..f1deb881
+index 000000000..f1deb8818
 --- /dev/null
 +++ b/src/data/solid/shapes/rhan_tegoth.ts
 @@ -0,0 +1,5 @@
@@ -649,7 +649,7 @@ index 00000000..f1deb881
 +export default loops;
 diff --git a/src/data/solid/shapes/shoggoth_boss.ts b/src/data/solid/shapes/shoggoth_boss.ts
 new file mode 100644
-index 00000000..c5ceb833
+index 000000000..c5ceb8334
 --- /dev/null
 +++ b/src/data/solid/shapes/shoggoth_boss.ts
 @@ -0,0 +1,5 @@
@@ -660,7 +660,7 @@ index 00000000..c5ceb833
 +export default loops;
 diff --git a/src/data/solid/shapes/shub_niggurath.ts b/src/data/solid/shapes/shub_niggurath.ts
 new file mode 100644
-index 00000000..02fead03
+index 000000000..02fead035
 --- /dev/null
 +++ b/src/data/solid/shapes/shub_niggurath.ts
 @@ -0,0 +1,5 @@
@@ -671,7 +671,7 @@ index 00000000..02fead03
 +export default loops;
 diff --git a/src/data/solid/shapes/shunned_house_entity.ts b/src/data/solid/shapes/shunned_house_entity.ts
 new file mode 100644
-index 00000000..e1efd1fd
+index 000000000..e1efd1fdb
 --- /dev/null
 +++ b/src/data/solid/shapes/shunned_house_entity.ts
 @@ -0,0 +1,5 @@
@@ -682,7 +682,7 @@ index 00000000..e1efd1fd
 +export default loops;
 diff --git a/src/data/solid/shapes/simon_orne.ts b/src/data/solid/shapes/simon_orne.ts
 new file mode 100644
-index 00000000..5d3941ee
+index 000000000..5d3941eee
 --- /dev/null
 +++ b/src/data/solid/shapes/simon_orne.ts
 @@ -0,0 +1,5 @@
@@ -693,7 +693,7 @@ index 00000000..5d3941ee
 +export default loops;
 diff --git a/src/data/solid/shapes/terrible_old_man.ts b/src/data/solid/shapes/terrible_old_man.ts
 new file mode 100644
-index 00000000..a2d4757c
+index 000000000..a2d4757c4
 --- /dev/null
 +++ b/src/data/solid/shapes/terrible_old_man.ts
 @@ -0,0 +1,5 @@
@@ -704,7 +704,7 @@ index 00000000..a2d4757c
 +export default loops;
 diff --git a/src/data/solid/shapes/the_hound.ts b/src/data/solid/shapes/the_hound.ts
 new file mode 100644
-index 00000000..ed2f19c6
+index 000000000..ed2f19c62
 --- /dev/null
 +++ b/src/data/solid/shapes/the_hound.ts
 @@ -0,0 +1,5 @@
@@ -715,7 +715,7 @@ index 00000000..ed2f19c6
 +export default loops;
 diff --git a/src/data/solid/shapes/the_outsider.ts b/src/data/solid/shapes/the_outsider.ts
 new file mode 100644
-index 00000000..12ae3a5f
+index 000000000..12ae3a5f8
 --- /dev/null
 +++ b/src/data/solid/shapes/the_outsider.ts
 @@ -0,0 +1,5 @@
@@ -726,7 +726,7 @@ index 00000000..12ae3a5f
 +export default loops;
 diff --git a/src/data/solid/shapes/tsathoggua.ts b/src/data/solid/shapes/tsathoggua.ts
 new file mode 100644
-index 00000000..f460850f
+index 000000000..f460850f4
 --- /dev/null
 +++ b/src/data/solid/shapes/tsathoggua.ts
 @@ -0,0 +1,5 @@
@@ -737,7 +737,7 @@ index 00000000..f460850f
 +export default loops;
 diff --git a/src/data/solid/shapes/umr_at_tawil.ts b/src/data/solid/shapes/umr_at_tawil.ts
 new file mode 100644
-index 00000000..05498781
+index 000000000..05498781c
 --- /dev/null
 +++ b/src/data/solid/shapes/umr_at_tawil.ts
 @@ -0,0 +1,5 @@
@@ -748,7 +748,7 @@ index 00000000..05498781
 +export default loops;
 diff --git a/src/data/solid/shapes/whisperer.ts b/src/data/solid/shapes/whisperer.ts
 new file mode 100644
-index 00000000..ac2ee745
+index 000000000..ac2ee745a
 --- /dev/null
 +++ b/src/data/solid/shapes/whisperer.ts
 @@ -0,0 +1,5 @@
@@ -759,7 +759,7 @@ index 00000000..ac2ee745
 +export default loops;
 diff --git a/src/data/solid/shapes/whisperer_eldritch.ts b/src/data/solid/shapes/whisperer_eldritch.ts
 new file mode 100644
-index 00000000..68cf405b
+index 000000000..68cf405b7
 --- /dev/null
 +++ b/src/data/solid/shapes/whisperer_eldritch.ts
 @@ -0,0 +1,5 @@
@@ -770,7 +770,7 @@ index 00000000..68cf405b
 +export default loops;
 diff --git a/src/data/solid/shapes/wilbur_whateley.ts b/src/data/solid/shapes/wilbur_whateley.ts
 new file mode 100644
-index 00000000..5c2f5aaa
+index 000000000..5c2f5aaa0
 --- /dev/null
 +++ b/src/data/solid/shapes/wilbur_whateley.ts
 @@ -0,0 +1,5 @@
@@ -781,7 +781,7 @@ index 00000000..5c2f5aaa
 +export default loops;
 diff --git a/src/data/solid/shapes/yeb.ts b/src/data/solid/shapes/yeb.ts
 new file mode 100644
-index 00000000..4d27dcd7
+index 000000000..4d27dcd75
 --- /dev/null
 +++ b/src/data/solid/shapes/yeb.ts
 @@ -0,0 +1,5 @@
@@ -792,7 +792,7 @@ index 00000000..4d27dcd7
 +export default loops;
 diff --git a/src/data/solid/shapes/yig.ts b/src/data/solid/shapes/yig.ts
 new file mode 100644
-index 00000000..b1a772cf
+index 000000000..b1a772cf8
 --- /dev/null
 +++ b/src/data/solid/shapes/yig.ts
 @@ -0,0 +1,5 @@
@@ -803,7 +803,7 @@ index 00000000..b1a772cf
 +export default loops;
 diff --git a/src/data/solid/shapes/yog_sothoth.ts b/src/data/solid/shapes/yog_sothoth.ts
 new file mode 100644
-index 00000000..f027e40f
+index 000000000..f027e40fb
 --- /dev/null
 +++ b/src/data/solid/shapes/yog_sothoth.ts
 @@ -0,0 +1,5 @@
@@ -814,7 +814,7 @@ index 00000000..f027e40f
 +export default loops;
 diff --git a/src/data/solid/shapes/zann_window_thing.ts b/src/data/solid/shapes/zann_window_thing.ts
 new file mode 100644
-index 00000000..2e3480c0
+index 000000000..2e3480c07
 --- /dev/null
 +++ b/src/data/solid/shapes/zann_window_thing.ts
 @@ -0,0 +1,5 @@
@@ -825,7 +825,7 @@ index 00000000..2e3480c0
 +export default loops;
 diff --git a/src/data/solid/shapes/zkauba.ts b/src/data/solid/shapes/zkauba.ts
 new file mode 100644
-index 00000000..d5313125
+index 000000000..d53131254
 --- /dev/null
 +++ b/src/data/solid/shapes/zkauba.ts
 @@ -0,0 +1,5 @@
@@ -836,7 +836,7 @@ index 00000000..d5313125
 +export default loops;
 diff --git a/src/data/solid/shapes/zkauba_eldritch.ts b/src/data/solid/shapes/zkauba_eldritch.ts
 new file mode 100644
-index 00000000..bcf32ff0
+index 000000000..bcf32ff04
 --- /dev/null
 +++ b/src/data/solid/shapes/zkauba_eldritch.ts
 @@ -0,0 +1,5 @@
@@ -847,7 +847,7 @@ index 00000000..bcf32ff0
 +export default loops;
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 00000000..874c8460
+index 000000000..874c8460b
 --- /dev/null
 +++ b/src/data/solidTuning.ts
 @@ -0,0 +1,86 @@
@@ -938,7 +938,7 @@ index 00000000..874c8460
 +  colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
 +};
 diff --git a/src/render/aloft.ts b/src/render/aloft.ts
-index 07db4c2d..6222cfe2 100644
+index 07db4c2dc..6222cfe2f 100644
 --- a/src/render/aloft.ts
 +++ b/src/render/aloft.ts
 @@ -4,22 +4,11 @@
@@ -969,7 +969,7 @@ index 07db4c2d..6222cfe2 100644
  /** (2026-12-04) How high a creature that cannot fly where it is (`Brain.hover` 0, its archetype's above it: the Mi-Go on Earth) is drawn as it goes:
   * on the ground, but moving it hops, a clumsy hop-flight of its poor wings, each hop its own height and a pause between. */
 diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
-index 58bfd70d..a6f35798 100644
+index 58bfd70db..a6f357987 100644
 --- a/src/render/models/modelPlayer.ts
 +++ b/src/render/models/modelPlayer.ts
 @@ -47,6 +47,7 @@ export const MODEL_PLAY = {
@@ -1011,7 +1011,7 @@ index 58bfd70d..a6f35798 100644
          }
          const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
-index ef2e7d3d..fa67f57b 100644
+index ef2e7d3d0..fa67f57b5 100644
 --- a/src/render/models/modelViews.ts
 +++ b/src/render/models/modelViews.ts
 @@ -25,6 +25,7 @@ import { actBegins } from '../../systems/fightPhase';
@@ -1032,7 +1032,7 @@ index ef2e7d3d..fa67f57b 100644
          turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
 diff --git a/src/systems/aloft.ts b/src/systems/aloft.ts
 new file mode 100644
-index 00000000..dd74782d
+index 000000000..dd74782d6
 --- /dev/null
 +++ b/src/systems/aloft.ts
 @@ -0,0 +1,20 @@
@@ -1057,7 +1057,7 @@ index 00000000..dd74782d
 +  return ALOFT.height * Math.min(up, 1 - (1 - down) * (1 - down));
 +}
 diff --git a/src/systems/components.ts b/src/systems/components.ts
-index 1e31a1fc..09ee5c88 100644
+index 1e31a1fc5..09ee5c886 100644
 --- a/src/systems/components.ts
 +++ b/src/systems/components.ts
 @@ -50,6 +50,7 @@ export interface Body {
@@ -1069,7 +1069,7 @@ index 1e31a1fc..09ee5c88 100644
  }
  
 diff --git a/src/systems/creatures.ts b/src/systems/creatures.ts
-index 92c3bf6f..19021365 100644
+index 92c3bf6f0..19021365b 100644
 --- a/src/systems/creatures.ts
 +++ b/src/systems/creatures.ts
 @@ -158,6 +158,7 @@ export function spawnCreature(g: Game, id: string, at: Place, variant?: Variant,
@@ -1081,7 +1081,7 @@ index 92c3bf6f..19021365 100644
    if (foe) g.ecs.c.journey.set(e, home);
    g.ecs.c.dread.set(e, dreadOf(def, land));
 diff --git a/src/systems/hurtParts.ts b/src/systems/hurtParts.ts
-index 615e122f..afb26a6f 100644
+index 615e122fe..afb26a6f1 100644
 --- a/src/systems/hurtParts.ts
 +++ b/src/systems/hurtParts.ts
 @@ -118,7 +118,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
@@ -1094,7 +1094,7 @@ index 615e122f..afb26a6f 100644
    const cos = Math.cos(yaw);
    let top = -Infinity;
 diff --git a/src/systems/mountGround.ts b/src/systems/mountGround.ts
-index cae8de0b..b9fa9258 100644
+index cae8de0b1..b9fa92588 100644
 --- a/src/systems/mountGround.ts
 +++ b/src/systems/mountGround.ts
 @@ -7,6 +7,7 @@ import { worldLayout } from '../world/placements';
@@ -1118,7 +1118,7 @@ index cae8de0b..b9fa9258 100644
      const d = Math.hypot(dx, dz);
      if (d >= least) continue;
 diff --git a/src/systems/movement.ts b/src/systems/movement.ts
-index 9fda6932..4d46d361 100644
+index 9fda69324..4d46d3610 100644
 --- a/src/systems/movement.ts
 +++ b/src/systems/movement.ts
 @@ -19,6 +19,7 @@ import { portalVeil } from './mountPortal';
@@ -1156,7 +1156,7 @@ index 9fda6932..4d46d361 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 00000000..e7473349
+index 000000000..e74733490
 --- /dev/null
 +++ b/src/systems/solid.ts
 @@ -0,0 +1,580 @@
@@ -1742,7 +1742,7 @@ index 00000000..e7473349
 +}
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 new file mode 100644
-index 00000000..f8354321
+index 000000000..f83543212
 --- /dev/null
 +++ b/src/systems/solidPose.ts
 @@ -0,0 +1,318 @@
@@ -2065,7 +2065,7 @@ index 00000000..f8354321
 +  return k;
 +}
 diff --git a/src/systems/stance.ts b/src/systems/stance.ts
-index 83e0e49c..5114be82 100644
+index 83e0e49c5..5114be824 100644
 --- a/src/systems/stance.ts
 +++ b/src/systems/stance.ts
 @@ -11,6 +11,7 @@
@@ -2097,7 +2097,7 @@ index 83e0e49c..5114be82 100644
 +  return { x: at.x, z: at.z, gap: part ? Math.min(gap, part.gap) : gap };
  }
 diff --git a/src/systems/tactics.ts b/src/systems/tactics.ts
-index c7dafaf0..b24d48fc 100644
+index c7dafaf0a..b24d48fc9 100644
 --- a/src/systems/tactics.ts
 +++ b/src/systems/tactics.ts
 @@ -28,6 +28,7 @@ import { chooseAttack, remember, type Situation } from './attackChoice';
@@ -2128,7 +2128,7 @@ index c7dafaf0..b24d48fc 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 00000000..28eda68a
+index 000000000..28eda68af
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
 @@ -0,0 +1,241 @@
@@ -2374,7 +2374,7 @@ index 00000000..28eda68a
 +  });
 +});
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
-index cd26a74c..b88c43ea 100644
+index cd26a74cb..b88c43ea6 100644
 --- a/tests/drawnBody.ts
 +++ b/tests/drawnBody.ts
 @@ -6,25 +6,76 @@
@@ -2500,7 +2500,7 @@ index cd26a74c..b88c43ea 100644
  }
 diff --git a/tests/solidLoops.ts b/tests/solidLoops.ts
 new file mode 100644
-index 00000000..4c8cbeed
+index 000000000..4c8cbeed2
 --- /dev/null
 +++ b/tests/solidLoops.ts
 @@ -0,0 +1,279 @@
@@ -2785,7 +2785,7 @@ index 00000000..4c8cbeed
 +}
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 00000000..f496e0b2
+index 000000000..f496e0b29
 --- /dev/null
 +++ b/tests/solidMeasure.ts
 @@ -0,0 +1,333 @@
@@ -3124,7 +3124,7 @@ index 00000000..f496e0b2
 +export const hasParts = (asset: string | undefined): boolean => hurtShape(asset) !== null;
 diff --git a/tools/creatures/solid_bake.mjs b/tools/creatures/solid_bake.mjs
 new file mode 100644
-index 00000000..65af9ae7
+index 000000000..65af9ae76
 --- /dev/null
 +++ b/tools/creatures/solid_bake.mjs
 @@ -0,0 +1,80 @@
@@ -3209,7 +3209,7 @@ index 00000000..65af9ae7
 +if (process.argv[2] === '--worker') await work(process.argv[3]);
 +else await main();
 diff --git a/tools/demo/rules/creatures.ts b/tools/demo/rules/creatures.ts
-index d9afa26a..608f6335 100644
+index d9afa26a0..608f63356 100644
 --- a/tools/demo/rules/creatures.ts
 +++ b/tools/demo/rules/creatures.ts
 @@ -28,6 +28,8 @@ const tier = (file: string, decl: string): PruneRule[] => [
@@ -3223,7 +3223,7 @@ index d9afa26a..608f6335 100644
    ...tier('src/data/entities/named.ts', 'NAMED'),
 diff --git a/tools/solid.mjs b/tools/solid.mjs
 new file mode 100644
-index 00000000..917f373b
+index 000000000..917f373b6
 --- /dev/null
 +++ b/tools/solid.mjs
 @@ -0,0 +1,80 @@
