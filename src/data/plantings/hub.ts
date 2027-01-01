@@ -40,7 +40,7 @@ export const HUB: Planting = {
       id: 'field', weight: 0.5, likes: {},
       floor: [seeding(0.5), leaves(0.1), turf(0.1), seeding(0.3, 0.26, 0.42)],
       drifts: [
-        open(0.2), tansy(0.2), open(0.1), blue(0.06), white(0.07), open(0.14), { form: 'hips', share: 0.12, tall: [0.8, 1.35] }, honesty(0.05), heaps(0.06),
+        open(0.2), tansy(0.2), open(0.1), blue(0.06), white(0.07), open(0.2), { form: 'hips', share: 0.06, tall: [0.8, 1.35], thick: 0.34 }, honesty(0.05), heaps(0.06),
       ],
       tall: { share: 0.18, of: [{ ...HIPS, share: 0.36 }, { ...BEECHES, share: 0.36 }, { ...YEWS, share: 0.28 }] },
     },
@@ -64,7 +64,7 @@ export const HUB: Planting = {
         [heaps(0.3, 0.55), { form: 'funkia', share: 0.3, tall: [0.3, 0.46] }, open(0.4)],
         [{ form: 'box', share: 0.3, tall: [0.66, 0.9] }, { form: 'mums', share: 0.32, tall: [0.34, 0.52] }, open(0.38)],
         [honesty(0.3, 0.9), { form: 'funkia', share: 0.26, tall: [0.26, 0.4] }, open(0.44)],
-        [{ form: 'hips', share: 0.4, tall: [0.7, 1.15] }, heaps(0.3), open(0.3)],
+        [{ form: 'hips', share: 0.3, tall: [0.7, 1.15], thick: 0.34 }, heaps(0.3), open(0.4)],
       ],
     },
   ],

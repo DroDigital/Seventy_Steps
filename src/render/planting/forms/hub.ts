@@ -23,7 +23,7 @@ const SAGE: Tones = [hex('#2b3326'), hex('#5f6a4c'), hex('#a5a982')];
 const [PALEGOLD, OLDGOLD, RUSSET, DUN] = [hex('#dcc283'), hex('#b98c3e'), hex('#8f5433'), hex('#6d503a')];
 const [WHITE, SHADE, BLUE, DUSKBLUE, EYE] = [hex('#f1eee2'), hex('#b9b8b2'), hex('#a6b9de'), hex('#6c80b0'), hex('#c4923a')];
 const [BRONZE, AMBER, WINE, CREAM] = [hex('#a8632f'), hex('#d39b50'), hex('#74302a'), hex('#eddcb2')];
-const [HIP, HIPDARK, HIPLIGHT] = [hex('#954234'), hex('#5a2a22'), hex('#d8a68c')];
+const [HIP, HIPDARK, HIPLIGHT] = [hex('#8c3f2a'), hex('#54281e'), hex('#cf9c6c')];
 const [PEARL, PEARLDARK] = [hex('#eae8de'), hex('#a5a598')];
 const [STEM, TWIG, BARK] = [hex('#8a7a58'), hex('#5d4c3c'), hex('#453a33')];
 
@@ -383,14 +383,14 @@ function paint(b: Brush): void {
       const stalk = bow(at, [at[0] + Math.sin(way + s * 1.05) * 46, at[1] + Math.cos(way + s * 1.05) * 46], s * -0.1, 6);
       p.stroke(stalk, () => 0.9, () => TWIG);
       const own = r();
-      const leaf = own < 0.5 ? gold : own < 0.86 ? sage : ember;
+      const leaf = own < 0.5 ? gold : own < 0.92 ? sage : ember;
       for (const [t, side] of [[0.5, -1], [0.5, 1], [0.8, -1], [0.8, 1], [1, 0]] as const) {
         const q = along(stalk, t);
         if (r() > 0.14) laid(p, q.at, q.way + side * 1.05, between(r, 19, 26), 6.6, leaf(between(r, 0.7, 1), 0.15, 0.8));
       }
     }
-    for (let k = 0; k < 8; k++) {
-      const { at, way } = along(line, 0.36 + 0.64 * (k / 8));
+    for (let k = 0; k < 5; k++) {
+      const { at, way } = along(line, 0.44 + 0.56 * (k / 5));
       const s = k % 2 ? 1 : -1;
       for (let q = 0; q < 2 + Math.floor(r() * 2); q++) {
         const end: Point = [at[0] + s * between(r, 12, 34), at[1] + between(r, 2, 26)];
@@ -656,7 +656,7 @@ const hips: Form = {
       const phase = r();
       b.strip(line, () => [0.105, 0.14, 0.24][level]!, bearing(yaw + Math.PI / 2), 'hipcane', { light: [0.5, 1.04], bough: [0, 0.14], phase, flutter: 0.06 });
       if (level === 0) b.strip(line, () => 0.085, v(0, 1, 0), 'hipcane', { light: [0.46, 0.94], bough: [0, 0.14], phase });
-      for (let q = 0; q < [3, 1, 0][level]!; q++) {
+      for (let q = 0; q < [2, 1, 0][level]!; q++) {
         const at = line[Math.min(line.length - 1, Math.round(between(r, 0.5, 1) * (line.length - 1)))]!;
         const size = level === 0 ? between(r, 0.05, 0.075) : 0.1;
         const side = bearing(yaw + r() * 3);
