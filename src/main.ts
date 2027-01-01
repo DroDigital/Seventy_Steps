@@ -112,6 +112,7 @@ import { startBestiary } from './ui/bestiary';
 import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/debugHooks';
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
+import { createGroundsSent } from './render/groundsSent';
 import { snowClear, snowSend, snowTick } from './render/snow';
 import { snowField } from './render/snowField';
 import { createSnowPrints } from './render/snowPrints';
@@ -257,6 +258,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   await made(0.1);
   const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : stage?.world ?? createWorldScene(lights);
+  const groundsSent = world && createGroundsSent(pipeline.renderer);
   const scene = world?.scene ?? createArenaScene(true);
   let debris: { update(time: number): void } | undefined;
   // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
@@ -617,6 +619,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
+        groundsSent?.update(at.x, at.z, veil.covered); // and the grounds of the realms about, before they are seen
         veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, outward ? 1 - under : null), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         walkers.take(time); // (after the world, whose shadows lie on them; and while nothing of it shows as well)
