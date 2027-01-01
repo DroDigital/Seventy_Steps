@@ -31,7 +31,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html`);
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html`, { timeout: 180_000 });
 await page.waitForFunction(() => window.studioReady, null, { timeout: 180_000 });
 const shots = [];
 for (const region of regions) for (const phase of nums('--phase', 0.35)) for (const mind of nums('--mind', 0)) for (const t of nums('--t', 30)) for (const view of views) {
