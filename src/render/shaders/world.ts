@@ -41,6 +41,7 @@ import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { MOON_DISC_GLSL, MOON_FALLS_GLSL } from './moonFalls';
 import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
+import { PLANTED_FRAG, PLANTED_VERT } from './planted';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
@@ -171,6 +172,9 @@ vec3 swayed(vec3 at, vec3 from, float sway, vec4 wind, vec3 facing, out float gu
 ${BLAST_BEND_GLSL}
   return wp.xyz;
 }
+#ifdef PLANTED
+${PLANTED_VERT}
+#endif
 #endif
 ${NEAR_VERT}
 #if defined(SWAY) && defined(FOLIAGE)
@@ -276,12 +280,19 @@ ${BEYOND_VERT_LAID}${GLEAM_VERT_LAID}  float gusted = 0.0; // the gust on this p
   vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // round 116: the near field's clumps sink into the ground toward its edge, where the chunks' own cover goes on (render/nearGrass.ts)
   wp.xyz = root + (wp.xyz - root) * (1.0 - smoothstep(NEAR_FIELD * 0.7, NEAR_FIELD, length(root.xz - uBodies[0].xz)));
 #endif
+#ifdef PLANTED
+  if (!plantedAt(wp.xyz, wn, gusted)) { // 2027-01-01: a planted realm's growth, each plant as one (shaders/planted.ts); and one that is not there is drawn nowhere
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    return;
+  }
+#else
   wp.xyz = swayed(wp.xyz, position, abs(aSway), aWind, wn, gusted); // after vWorld: lit and shadowed where it stands, drawn where the wind has it
 #ifdef FOLIAGE
 #ifdef NEAR_FIELD
   wp.y -= drowns(root.xz, aSway, aWind.x, aLie.x, aLie.y); // 2026-12-31: a puddle stands over the grass, and not under it (shaders/puddle.ts)
 #else
   if (aSway < 0.0) wp.y -= drowns(vWorld.xz, aSway, aWind.x, 1.0, PUDDLE_TURF); // (the land's own low cover, where it lies level: render/groundCover.ts)
+#endif
 #endif
 #endif
 #endif
@@ -339,6 +350,9 @@ ${UNDER_COAT_PLACE}
   vec3 tint = vec3(1.0);
 #ifdef USE_COLOR
   tint = color;
+#ifdef PLANTED
+  tint *= PLANT_TINT; // (written at a share of itself: render/planting/stamp.ts)
+#endif
 #endif
 #ifdef USE_INSTANCING_COLOR
   tint *= instanceColor; // (round 116: each clump of the near field its own green)
@@ -415,7 +429,6 @@ uniform vec3 uCoatStain; // ...what a stained surface's colour is multiplied by.
 uniform vec4 uCoatA; // ...how much of what faces up, what faces the wind and what lies below the line it covers; and how much of it there is now (0: none)
 uniform vec4 uCoatLine; // ...the stain's line (metres), how it thins above it, how it wanders, how pale the salt on it is
 uniform vec4 uStep[${FOOT_RINGS.slots}]; // round 80: where and when a boot last landed (x, z, the time, its strength): a ring in a puddle (render/bodyPush.ts)
-uniform float uHasMap3; // 1: uMap3 is laid over the ground in patches of the land's own noise (shaders/patches.ts; round 32: a field is not one ground)
 
 #ifdef NEAR_SHADE
 #define FROM_VERTEX // (2026-12-22: the near field's pixels find these themselves: shaders/displace.ts nearResolve)
@@ -614,6 +627,9 @@ ${BAYER_GLSL}
 #ifdef FOLIAGE
 ${FOLIAGE_FRAG}
 #endif
+#ifdef PLANTED
+${PLANTED_FRAG}
+#endif
 ${SURFACE_UNIFORMS}
 ${MATERIAL_UNIFORMS}
 ${MATERIAL_FRAG}${CART_ROAD_GLSL}${TONE_GLSL}
@@ -701,6 +717,9 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
 #endif
 #ifdef FOLIAGE
   vec4 leaf = textureGrad(uMap, uv, gx, gy);
+#ifdef PLANTED
+  leaf.a = plantCover(leaf.a);
+#endif
   foliageCut(leaf.a * foliageEdge(dpx, dpy, vWorld, vCard));
 #endif
   // 2026-12-21 (the review's second look): what of each light the solid between lets reach this point, looked up once and here, before the
@@ -927,7 +946,7 @@ ${FIGURE_STONE_FRAG}
     rut = carts ? cart.water * on : uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
 #endif
-  if (uHasMap3 > 0.5) {
+  if (patched()) { // uMap3 laid over the ground in patches of the land's own noise (shaders/patches.ts; round 32: a field is not one ground)
     float pm = patchShare(vWorld, n.y, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * vEdge * (1.0 - vEdge)); // never over a road; and fading out toward a border (the same in whichever region's chunk: vEdge and its complement give one 4e(1-e))
     if (pm > 0.01) {
       bool second = tileRow > 0.5;
@@ -1087,10 +1106,17 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
   lamp = mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, uSpriteWarm); // all of a light's brightness and a share of its hue, as the drawn creatures took it (round 87)
   lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
 #else
+#ifdef PLANTED
+  vec3 flame = lampOnLeaf(lamp, tex) * (1.0 - uEmissive) * vTint;
+#else
   vec3 flame = lamp * (1.0 - uEmissive) * vTint; // the lantern's own, on this
+#endif
   lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+#ifdef PLANTED
+  lamp = lampOnLeaf(lamp, tex);
+#endif
 #endif
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
@@ -1179,7 +1205,9 @@ ${GLOBE_ORB}
     col += vTint * uWakeGlow * ${GLYPH_WAKE.glow.toFixed(3)} * near * pulse * clamp(uEmissive * 2.0, 0.0, 1.0); // as lit as its own state lets it be: a house gate with none of its acts done stays quiet
   }
 #endif
-#ifdef FOLIAGE
+#ifdef PLANTED
+  col += tex * vTint * heartLight(vWorld);
+#elif defined(FOLIAGE)
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
 #endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints

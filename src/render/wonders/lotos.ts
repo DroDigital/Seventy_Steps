@@ -11,7 +11,7 @@ import { LOTOS as L } from '../../data/wonders';
 import { seaHeight } from '../../world/seaSurface';
 import { inDungeon, surface } from '../../world/terrain';
 import { worldUniforms } from '../worldMaterial';
-import { bloomBatch, bloomMaterial, type BloomBatch } from './bloom';
+import { bloomBatch, bloomMaterial } from './bloom';
 import { FLECK, type Flecks } from './flecks';
 import type { GlowLights } from './glowLights';
 import { sculptGeometry, sculptOf } from './sculpts';
@@ -59,26 +59,23 @@ export function lotosAt(r: Rises, time: number): { x: number; z: number; grown: 
 }
 
 export function createLotos(scene: THREE.Object3D, lights: GlowLights, flecks: Flecks): Wonder {
-  let heads: readonly BloomBatch[] | null = null;
+  // (made with the world, as the lamp-flowers' are: lampFlowers.ts)
+  const from = sculptOf('lamp_flower');
+  const skin = from && bloomMaterial(from, { value: Array.from({ length: 9 }, () => new THREE.Vector3(...L.tint)) }, { petal: L.petal, broad: L.broad, afloat: true });
+  const heads = from && skin ? from.lods.map((l, k) => bloomBatch(scene, sculptGeometry(l, new THREE.InstancedBufferGeometry()) as THREE.InstancedBufferGeometry, skin, k ? 480 : 60)) : [];
   const about = new Map<string, readonly Rises[]>();
   let seen: V3[] = [];
   const clear = (): void => {
     about.clear();
     seen = [];
-    for (const h of heads ?? []) h.begin(), h.end();
+    for (const h of heads) h.begin(), h.end();
   };
   return {
     names: ['lotos'],
     regions: [L.region],
     places: () => seen,
     update(f, here) {
-      if (!here) return clear();
-      if (!heads) {
-        const from = sculptOf('lamp_flower');
-        if (!from) return;
-        const skin = bloomMaterial(from, { value: Array.from({ length: 9 }, () => new THREE.Vector3(...L.tint)) }, { petal: L.petal, broad: L.broad, afloat: true });
-        heads = from.lods.map((l, k) => bloomBatch(scene, sculptGeometry(l, new THREE.InstancedBufferGeometry()) as THREE.InstancedBufferGeometry, skin, k ? 480 : 60));
-      }
+      if (!here || !heads.length) return clear();
       const reach = Math.ceil((L.near + L.out) / SQUARE);
       const [ci, cj] = [Math.floor(f.eye.x / SQUARE), Math.floor(f.eye.z / SQUARE)];
       const keep = new Set<string>();

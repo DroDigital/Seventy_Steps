@@ -6,7 +6,8 @@
  *        [--each <dir>] [--url u] <region> ... | all
  *
  * The views: `feet` down at open ground from a man's height, `eye` over it as he sees it, `over` from nine metres up, where repeats would show, `slope`, `road` and `shore` as he sees
- * those; or `<kind>:<up>:<down>[:<fov>[:<round>]]` of any of `open, slope, road, shore`, metres up and degrees down. `--nth` other places of the same kind. Several `--nth`, `--phase`,
+ * those; or `<kind>:<up>:<down>[:<fov>[:<round>]]` of any of `open, slope, road, shore`, metres up and degrees down; or `s:<id>[:<out>[:<up>[:<many>[:<fov>]]]]`, what was sculpted for the
+ * plantings (data/stands.ts), `many` in a row (3), `out` metres off and the eye `up` metres high (both by its height). `--nth` other places of the same kind. Several `--nth`, `--phase`,
  * `--wet` or `--time` (seconds: a row of frames, of the foam on a shore or of what the wind moves), with commas, take each view at each. `--bright` adds to the sky's light: to see form by, never how it looks.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,14 +28,21 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
+await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
 await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/ground/studio.html`);
 await page.waitForFunction(() => window.groundReady, null, { timeout: 180_000 });
 const shots = [];
 for (const region of regions) for (const nth of nums('--nth', 0)) for (const phase of nums('--phase', 0.35)) for (const wet of nums('--wet', 0)) for (const time of args.includes('--time') ? nums('--time') : [undefined]) for (const view of flag('--views', 'feet,eye,over').split(',')) {
   const parts = view.split(':');
+  const sculpt = parts[0] === 's' && { id: parts[1], many: Number(parts[4] ?? 3) };
+  if (sculpt) {
+    const tall = await page.evaluate(async (id) => (await import('/src/data/stands.ts')).standDef(id).high, sculpt.id);
+    sculpt.away = Number(parts[2] || 1.2 + tall * 1.9);
+    parts.splice(0, 5, 'open', parts[3] || Math.min(1.7, 0.5 + tall * 0.6), 5, parts[5] ?? 58);
+  }
   const [kind, up, down, fov, away] = VIEWS[view] ?? [parts[0], Number(parts[1]), Number(parts[2]), Number(parts[3] ?? 66), 1.8];
   const shot = await page.evaluate((s) => window.ground.shoot(s).catch((e) => ({ error: String(e) })), {
-    region, kind, nth, up, down, fov, round: Number(parts[4] ?? 0), phase, wet, time, lantern: Number(flag('--lantern', 1)), out: away, scale: Number(flag('--scale', 1.6)), reach: up > 5 ? 3 : 2, bright: Number(flag('--bright', 0)),
+    region, kind, nth, up, down, fov, round: Number(parts[4] ?? 0), phase, wet, time, lantern: Number(flag('--lantern', 1)), out: away, scale: Number(flag('--scale', 1.6)), reach: up > 5 ? 3 : 2, bright: Number(flag('--bright', 0)), stand: sculpt || undefined,
   });
   if (shot.error) { console.log(region, view, shot.error); continue; }
   const name = [region, view.replace(/[^\w.-]+/g, '_'), nums('--nth', 0).length > 1 && `${nth}`, nums('--phase', 0.35).length > 1 && `p${phase}`, nums('--wet', 0).length > 1 && `w${wet}`, time !== undefined && `t${time}`].filter(Boolean).join('-');

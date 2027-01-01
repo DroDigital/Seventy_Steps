@@ -31,7 +31,7 @@ import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { LAND_CASTER } from './landCaster';
 import { localStone } from './localStone';
-import { landFaceOf, laidFace, patchFaceOf, roadFaceOf, strandFace, type PatchKind } from './groundFaces';
+import { CLIFF_FACE, landFaceOf, laidFace, patchFaceOf, roadFaceOf, strandFace, type PatchKind } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -286,7 +286,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
         x0, z0, cells: cliffs, rock, normal: corner, beds: coastOf(region.id).beds,
         ground: (x, z, sand) => ground(x, z, sand, beside.x || beside.z ? sharesAt(beside, x, z) : NEITHER, null),
         stone: (x, z) => (beside.x || beside.z ? bilinear(stone, ...sharesAt(beside, x, z)) : stone[0]!),
-        material: () => laidMaterial({ texture: 'scarp', over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
+        material: () => laidMaterial({ texture: CLIFF_FACE, over: texture, beside: { texture: sandOf(region), over: texture }, patches: 0, vary: 0.6 }),
       }, done);
     }
     return;

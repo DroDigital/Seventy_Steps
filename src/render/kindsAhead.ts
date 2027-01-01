@@ -25,7 +25,11 @@ import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
+import { FAMILIES } from './planting/family';
+import { plantPoints } from './planting/field';
+import { PLANT_CASTER, plantDepth, plantMaterial } from './planting/material';
 import type { Ask, Drawn, Into } from './programsAhead';
+import { standMaterial } from './planting/stands';
 import { propMaterial } from './propMeshes';
 import { material as siteMaterial } from './siteMaterials';
 import { spriteBatch } from './sprites/batch';
@@ -95,6 +99,7 @@ function* cast(o: Drawn): Generator<Ask> {
   const on = (layer: number): boolean => o.layers.isEnabled(layer);
   if (on(CASTER)) yield { like: o, wears: DEPTH_ONLY, into: ['moon'] };
   if (on(FOLIAGE_CASTER)) yield { like: o, wears: leafDepth(), into: ['moon'] };
+  if (on(PLANT_CASTER)) yield { like: o, into: ['moon'] }; // (it wears what it throws its shadow with)
   if (on(LANTERN_CASTER)) yield { like: o, wears: SOLID, into: ['lantern', 'lamps'] };
   else if (on(LAMP_CASTER)) yield { like: o, wears: SOLID, into: ['lamps'] };
 }
@@ -178,8 +183,15 @@ export function* kindsAhead(): Generator<Ask> {
   const wet = createWorldMaterial({ texture: 'cloth', vertexColors: true, emissive: 0.75, character: 'creature' });
   for (const m of grassMaterials()) yield { like: crowd([...WIND, 'aLie'], true), wears: m, into: SEEN };
   yield { like: crowd(FACE, false), wears: instanced, into: SEEN };
+  for (const sways of [false, true]) yield { like: crowd(sways ? WIND : FACE, true), wears: standMaterial(sways), into: SEEN }; // (what was sculpted among the plants: render/planting/stands.ts)
   yield { like: shape(FACE), wears: paper, into: SEEN };
   for (const m of [flesh, wet]) yield { like: shape(['position', 'uv', 'color']), wears: m, into: SEEN };
+  // What a planted realm grows (render/planting/field.ts), before the eye and in the moon's maps: every realm's wears the one program.
+  const planted = Object.keys(FAMILIES)[0];
+  if (planted) {
+    yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantMaterial(planted, 0), into: SEEN };
+    yield { like: new THREE.Mesh(plantPoints(), bare), wears: plantDepth(planted, 0), into: ['moon'] };
+  }
   // The creatures' and the critters' pictures; the strips and sheets of matter that blows throw off, what flies and what is spilt; and the light in the air.
   const loose = new THREE.Scene();
   spriteBatch(loose, new THREE.DataTexture(new Uint8Array(4), 1, 1), 1);

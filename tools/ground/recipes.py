@@ -210,7 +210,7 @@ def scree():
     return done(over(g, d, noise(85, 1.0, 0.6) < 0.5, 0.3), 0.27, 0.65)
 
 
-# ---- the Dreamlands: "the scented jungles", "the perfumed hills"
+# ---- the Dreamlands: "Down the hill amid scented grasses and brilliant flowers walked Kuranes"
 
 # What grows here is silvered, a blue-green with moon-white and dusk-rose stars in it (2027-01-01), and the ground under it is the same and quieter. The lantern takes three fifths of
 # the blue out of whatever it falls on, so the rose is cooler here than it is seen: one true to life came out coral, on turf gone yellow.
@@ -279,7 +279,7 @@ def barnacle():
     return done(over(b, c, noise(105, 1.0, 0.7) < 0.45, 0.3), 0.31, 0.6)
 
 
-# ---- Yuggoth: "dark fungoid gardens", and the black pavements of its towns
+# ---- Yuggoth: "that dark world of fungoid gardens and windowless cities", and the black pavements of its towns
 
 def loam_():
     """Yuggoth's soil: black, and the pale threads and crusts of what grows in it."""

@@ -542,7 +542,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
-        world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
+        world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget, camera);
         journeys.update(world?.pending ?? 0, world?.farther(at.x, at.z));
         views.update(alpha, time, enclosed, journeys.budget);
         finale?.update(time, game);
