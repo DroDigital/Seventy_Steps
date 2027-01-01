@@ -2614,7 +2614,7 @@ index 000000000..0f5006d23
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..48f027c67 100644
+index e5e0b46b9..6c924edf4 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -17,15 +17,37 @@ export interface Lying {
@@ -2688,7 +2688,7 @@ index e5e0b46b9..48f027c67 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -93,17 +121,29 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +121,30 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
@@ -2704,8 +2704,9 @@ index e5e0b46b9..48f027c67 100644
 +  if (drawn && l.kept[i]) drawnRound(borne, dir, o, bends);
 +  const level = -straight(over, long);
 +  if (dt >= 0) eased(l, i, ux, uy, uz, level, dt, swings);
-+  // (each of them swept round at its own pace, the one would be folded back flat upon the other; but under one that comes down from above there is the ground)
-+  if (drawn && unfold(borne, dir, o, Math.min(bends, FOLDS))) raised(level);
++  // (each of them swept round at its own pace, the one would be folded back flat upon the other: it is drawn round after that, on the ground, or through the air)
++  if (drawn && l.kept[i] > 1) drawnRound(borne, dir, o, Math.min(bends, FOLDS));
++  else if (drawn) unfold(borne, dir, o, Math.min(bends, FOLDS));
 +  if (sunk) astray(ux, uy, uz, sunk);
 +  l.was[o] = ux;
 +  l.was[o + 1] = uy;
@@ -2723,7 +2724,7 @@ index e5e0b46b9..48f027c67 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +151,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +152,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -2758,14 +2759,16 @@ index e5e0b46b9..48f027c67 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,22 +203,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,22 +204,40 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
 -const BENDS = [Math.cos(LIES.bends * DEG), Math.sin(LIES.bends * DEG)] as const;
 +const BENDS = Math.cos(LIES.bends * DEG);
 +const FOLDS = Math.cos(LIES.folds * DEG);
-+
+ 
+-/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
+-function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
 +/** The cosine of how far the joint of bone `i` may be bent: as far as any bends, or as it is of itself with no ground under either link (it curls, or is flung out through the air: `V`), if that is further. */
 +function bendable(l: Lying, i: number): number {
 +  const { x, y, z } = V;
@@ -2775,9 +2778,7 @@ index e5e0b46b9..48f027c67 100644
 +  [V.x, V.y, V.z] = [x, y, z];
 +  return Math.min(BENDS, own);
 +}
- 
--/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
--function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
++
 +/** Brings `V` no further round than it bends at one joint (`bends`) from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
 +function unfold(borne: Turn, dir: Float32Array, o: number, bends: number): boolean {
    const { x, y, z } = V;
@@ -2795,14 +2796,6 @@ index e5e0b46b9..48f027c67 100644
    return past;
  }
  
-+/** `V` no lower than `least`, the way it goes over the ground. */
-+function raised(least: number): void {
-+  const flat = Math.hypot(V.x, V.z);
-+  if (V.y >= least || flat < 1e-4) return;
-+  const by = Math.sqrt(1 - least * least) / flat;
-+  [V.x, V.y, V.z] = [V.x * by, least, V.z * by];
-+}
-+
 +/** `V` brought so far (`share`, 0 to 1) to (x, y, z). */
 +function astray(x: number, y: number, z: number, share: number): void {
 +  const [ax, ay, az] = [V.x + (x - V.x) * share, V.y + (y - V.y) * share, V.z + (z - V.z) * share];
@@ -2813,7 +2806,7 @@ index e5e0b46b9..48f027c67 100644
  /** Raises `V` to the level `least` the ground has it at (the sine of it). Whether it had to. */
  function down(l: Lying, i: number, least: number, dt: number): boolean {
    if (V.y >= least) return false;
-@@ -176,41 +270,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+@@ -176,41 +263,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
  }
  
  /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */

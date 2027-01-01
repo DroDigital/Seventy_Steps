@@ -153,9 +153,9 @@ export const MOTION: Motion = {
       { // he wipes that eye, as a fly does: the head laid down to the claw, and the claw drawn over it, twice
         at: /^head$/, not: /^snout$/, over: 1.8,
         does: [
-          { bones: HEAD, turn: [11, 6, -17], from: 0.1, to: 0.94, hold: 0.65 },
-          { bones: UPPER, turn: [-30, 0, 0], from: 0.22, to: 0.96, hold: 0.58 },
-          { bones: UPPER_FORE, turn: [-36, -20, 0], from: 0.24, to: 0.98, hold: 0.58 },
+          { bones: HEAD, turn: [3, 6, -18], from: 0.1, to: 0.94, hold: 0.65 },
+          { bones: UPPER, turn: [-24, 0, 0], from: 0.2, to: 0.96, hold: 0.58 },
+          { bones: UPPER_FORE, turn: [-31, -20, 0], from: 0.22, to: 0.98, hold: 0.58 },
           { bones: UPPER_FORE, turn: [13, 0, 0], beats: 2, from: 0.44, to: 0.9 },
           { bones: HEAD, turn: [-4, 0, 3], beats: 2, from: 0.44, to: 0.9 },
         ],
@@ -279,10 +279,10 @@ export const MOTION: Motion = {
     { // he wipes his snout, as a fly does: it is bowed to a lower claw and drawn through it
       every: [5, 11], over: 2.5,
       does: [
-        own(HEAD, [11, 4, -4], { hold: 0.66 }),
+        own(HEAD, [12, 4, -4], { hold: 0.66 }),
         own(SNOUT, [-9, 4, 0], { from: 0.06, hold: 0.6 }),
-        own(/^armLL$/, [-44, 0, 0], { from: 0.03, hold: 0.62 }),
-        own(/^foreLL$/, [-72, -22, 0], { from: 0.06, hold: 0.58 }),
+        own(/^armLL$/, [-62, 0, 0], { from: 0.03, hold: 0.62 }),
+        own(/^foreLL$/, [4, -8, 0], { from: 0.06, hold: 0.58 }),
         own(/^foreLL$/, [20, 0, 0], { beats: 2, from: 0.26, to: 0.84 }),
         own(SNOUT, [6, 0, 0], { beats: 2, from: 0.3, to: 0.88 }),
       ],

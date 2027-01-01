@@ -9,3 +9,5 @@
 - rays: poses did not show over the clip; put into adds (lies down along the key). Walk/run: scuttles().
 - round 2 looked at (b2,b3,g2): blows, gait, unmask good. Next: wounds heavy/behind/player/in blows, stand, tests.
 - round 3: trunk arms now along:true (back = fly open), leg softened, head-wipe arm lowered for heavy. Now player view + stand + tests.
+- head wipe settled (arm -24/fore -31, late .2). Snout wipe habit: forearm must not go past upright (arm -62, fore +4).
+- tests pass (18). Now finals.

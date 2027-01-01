@@ -1,3 +1,6 @@
 # terrible_old_man notes
 - Previous helper left no work in the file (diff with 6645db19 empty), only first films a1..a4. Starting: reading tale, filming.
 - (second helper, Jan 1) File untouched still. Base numbers in film/terrible_old_man/base_moves.txt, base_wounds.txt. Tall (@1) wounds move whole body only ~1 px: nearly nothing to see. R hand/forearm wounds: struck place 0.2-0.5 px (arm pinned to cane).
+- film/terrible_old_man/reach.mjs solves left-arm turns (palm target). Solved: cane top, cupped ear, cough, bottle, shade eyes(@1), hand behind back(@1).
+- PLAN. Bent (0): robbers' mistake; left hand trembles in waxing bouts (round add, two near beat counts); habits: both hands onto the cane, goes still, head aside, smile; lifts a bottle that is not there, names it, cups ear for the answer; coughs. Wounds: pitiful folding onto the cane, each part own, then the head comes up at you, still. Tall (1): captain: left hand BEHIND HIS BACK as stance (idle@1/walk@1/turn@1 adds), shades his eyes at the horizon, rocks on a deck; wounds cold but must be >=3 px: head knocked aside stays there, comes back slowly; looks at his hand that no longer shakes; sea legs.
+  arrive: bottle lifted + listened to; then hand on cane, cackle. phase end: hand goes behind back. Casts own poses (summon whispers, not thrown back).
