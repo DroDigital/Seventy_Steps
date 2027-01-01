@@ -74,4 +74,5 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   cat: { still: 'cat', scale: 1.08, spread: 0.12, coats: CAT_COATS, tone: 0.2, watches: 7, shine: { rgb: [0.72, 0.88, 0.42], size: 0.011, power: 1, own: 0.3, aside: 0.25 } },
   rabbit: { still: 'rabbit', scale: 1, spread: 0.12, tone: 0.2, watches: 15, night: [1.5, 1.4] },
   rabbit_far: { still: 'rabbit_far', scale: 1.05, spread: 0.16, tone: 0.2, watches: 18, night: [1.5, 1.4] },
+  heron: { still: 'heron_perch', wing: 'heron_fly', scale: 1, spread: 0.07, tone: 0.2, beats: [5, 9], rides: [0.8, 1.8], watches: 19, lean: 0.9, night: [1.4, 1.3] },
 };

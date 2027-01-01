@@ -88,6 +88,7 @@ export const FAUNA = {
   fog: 0.4, // share of the world's fog they take: a bird against the night sky is a dark shape, not a pale fleck like a star
   pass: 16, // seconds a flock or a great winged thing takes to cross the sky (data/fauna.ts SKY_VISITORS)...
   passBy: [10, 24] as const, // ...passing this far from the investigator at its nearest, low enough to cross the horizon's haze
+  ring: 0.3, // how strong a ring a wader's bill leaves on the water, of a body's splash (render/seaRipples.ts)
 };
 
 /** How a company of the ground lives (2027-01-01: data/herds.ts, render/herdLife.ts). Metres and seconds. */

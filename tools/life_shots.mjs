@@ -121,10 +121,16 @@ async function low(subject) {
     CRITTERS[critter].startle = 0;
     const r = regionRect(REGIONS.find((q) => q.id === region));
     const nests = [];
-    for (let cx = chunkOf(r.x0); cx < chunkOf(r.x1); cx++) for (let cz = chunkOf(r.z0); cz < chunkOf(r.z1); cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
+    for (let cx = chunkOf(r.x0) - 2; cx < chunkOf(r.x1) + 2; cx++) for (let cz = chunkOf(r.z0) - 2; cz < chunkOf(r.z1) + 2; cz++) nests.push(...nestsOf(cx, cz).filter((n) => n.critter === critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === critter));
     const spot = which.includes(',') ? { x: r.x0 + Number(which.split(',')[0]), z: r.z0 + Number(which.split(',')[1]) } : nests[Number(which)];
     if (!spot) return undefined;
-    const a = ((spot.seed ?? 0) % 628) / 100 + (round * Math.PI) / 180;
+    let a = ((spot.seed ?? 0) % 628) / 100;
+    if (spot.rule?.ground.depth) { // one that wades is looked at from the land
+      const { ground } = await import('/src/world/herds.ts');
+      const ways = Array.from({ length: 16 }, (_, k) => (k * Math.PI) / 8);
+      a = ways.reduce((p, q) => (ground(spot.x + Math.sin(q) * back, spot.z + Math.cos(q) * back) > ground(spot.x + Math.sin(p) * back, spot.z + Math.cos(p) * back) ? q : p));
+    }
+    a += (round * Math.PI) / 180;
     const from = { x: spot.x + Math.sin(a) * back, z: spot.z + Math.cos(a) * back };
     window.__cam = undefined;
     teleport(g, { ...from, yaw: a + Math.PI });

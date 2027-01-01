@@ -395,8 +395,8 @@ def spring(f):
 
 def still_clips(sk):
     made = lambda fn: (lambda f: BIRD.posed(fn(f)))  # noqa: E731
-    return [small.solved(sk, 'sit', REST, made(sit), loop=True), small.solved(sk, 'graze', FISH, made(graze), loop=True), small.solved(sk, 'alert', ALERT, made(alert), loop=True),
-            small.solved(sk, 'walk', WALK, made(walk), loop=True, stride=STRIDE), small.solved(sk, 'call', CALL, made(call)), small.solved(sk, 'spring', SPRING, made(spring))]
+    return [small.solved(sk, 'sit', REST, made(sit), loop=True), small.solved(sk, 'graze', FISH, made(graze), loop=True, markers={'strike': [478], 'ring': [778]}), small.solved(sk, 'alert', ALERT, made(alert), loop=True),
+            small.solved(sk, 'walk', WALK, made(walk), loop=True, stride=STRIDE, markers={'ring': [1, 53]}), small.solved(sk, 'call', CALL, made(call)), small.solved(sk, 'spring', SPRING, made(spring))]
 
 
 # ---- on the wing ----

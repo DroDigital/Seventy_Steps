@@ -18,7 +18,7 @@ import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
 import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
-import { herdsIn, type Herd } from '../world/herds';
+import { herdsIn, waterOver, type Herd } from '../world/herds';
 import type { Prop } from '../world/props';
 import { chunkContent } from '../world/chunks';
 import { sceneLivesOf } from '../world/sceneLives';
@@ -32,6 +32,7 @@ import { hunterBy } from './hunters';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
+import { addRipple } from './seaRipples';
 import { worldUniforms } from './worldMaterial';
 
 const ROOMS = 45; // metres from the lens a room's own are drawn
@@ -51,7 +52,9 @@ export interface Fauna {
 export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId, going: boolean) => void): Fauna {
   const fog = { value: 1 }; // their own share of the world's fog
   const sprites = createCritterSprites(scene, fog);
-  const bodies = createLifeBodies(scene, fog);
+  const bodies = createLifeBodies(scene, fog, (x, z, hard) => { // (only one that wades has feet in the water)
+    if (waterOver(x, z) > 0.02) addRipple(x, z, worldUniforms.uTime.value, FAUNA.ring * hard);
+  });
   const glows = createHalos(GLOWS, 0.5);
   scene.add(glows.mesh);
 

@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { CRITTERS, ROOM } from '../data/fauna';
+import { CRITTERS, perches, ROOM } from '../data/fauna';
 import { PERCH_UP, type Nest } from '../world/haunts';
 import { propDrop } from '../world/propDrop';
 import type { Prop } from '../world/props';
@@ -136,7 +136,7 @@ export const roomFor = (n: Nest, s: Seat, taken: readonly Nest[]): boolean => ta
 /** A seat a critter of its kind may take: a perching bird's up off the ground, as the haunts would have it, open above, and no other's. */
 function fits(d: Drawn, n: Nest, s: Seat, taken: readonly Nest[]): boolean {
   if (!roomFor(n, s, taken)) return false;
-  if (CRITTERS[n.critter].habit === 'perch' && s.y - surface(s.x, s.z) < PERCH_UP) return false;
+  if (perches(CRITTERS[n.critter]) && s.y - surface(s.x, s.z) < PERCH_UP) return false;
   return open(d, s.x, s.y, s.z);
 }
 

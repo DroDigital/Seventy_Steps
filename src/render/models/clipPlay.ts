@@ -14,6 +14,7 @@ export class ClipPlay {
   private readonly now: Pose;
   private blend = 1; // ...and how far it is out of that (1: all the way)
   private over = 0.2; // seconds
+  private was = 0; // the frame it stood at before the last step
 
   constructor(private readonly model: CreatureModel) {
     [this.from, this.now] = [createPose(model.bones.length), createPose(model.bones.length)];
@@ -51,9 +52,17 @@ export class ClipPlay {
     [this.clip, this.frame] = [clip, frame % (clip.frames + 1)];
   }
 
+  /** Whether the last step has gone past one of its clip's marks called `mark`. */
+  passed(mark: string): boolean {
+    const at = this.clip?.markers[mark];
+    if (!at) return false;
+    return this.was <= this.frame ? at.some((f) => f > this.was && f <= this.frame) : at.some((f) => f > this.was || f <= this.frame); // (round the loop's end)
+  }
+
   /** The pose `dt` seconds on, the clip going at `rate` times its pace, into `out`. */
   step(dt: number, rate: number, out: Pose): void {
     if (!this.clip) return;
+    this.was = this.frame;
     this.frame += dt * SIM.hz * rate;
     this.frame = this.clip.loop ? ((this.frame % this.clip.frames) + this.clip.frames) % this.clip.frames : Math.max(0, Math.min(this.clip.frames, this.frame));
     this.blend = Math.min(1, this.blend + dt / this.over);

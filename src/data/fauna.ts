@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'heron'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts). */
@@ -32,6 +32,10 @@ export interface Critter {
   pace?: number; // m/s as it strolls from one place to the next
   goes?: 'runs' | 'flies' | 'dives' | 'shuts'; // what it does in a fright (none: it runs)
   flight?: number; // seconds it is in sight as it goes (or stays shut)
+  climb?: readonly [off: number, on: number]; // m/s it goes up as it takes wing, and the least it does after that (none: as a crow, steeply)
+  turns?: number; // radians a second it turns at as it strolls (none: a rabbit's)
+  rests?: readonly string[]; // what it does where it is, undisturbed: each as often as it is named (none: it feeds, and now and then sits)
+  feeds?: readonly [least: number, most: number]; // seconds it keeps to one of them, in one place (none: HERD_LIFE's)
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
 }
 
@@ -48,7 +52,11 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   // The companies of the ground, each of its own realm (2027-01-01: docs/FAUNA_REALMS.md).
   rabbit: { habit: 'herd', size: 0.36, speed: 5.6, reach: 0, startle: 7, watch: 14, pace: 0.8, flight: 3.2, zig: [0.75, 5.2], cry: 'scurry' },
   rabbit_far: { habit: 'herd', size: 0.46, speed: 6.4, reach: 0, startle: 9, watch: 17, pace: 1.35, flight: 4.6, cry: 'scurry', says: 'rabbit' },
+  heron: { habit: 'herd', size: 0.68, speed: 5.4, reach: 0, startle: 8, watch: 18, pace: 0.21, goes: 'flies', flight: 9, climb: [1.15, 0.12], turns: 0.8, rests: ['sit', 'sit', 'graze'], feeds: [16, 46] },
 };
+
+/** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */
+export const perches = (c: Critter): boolean => c.habit === 'perch' || c.goes === 'flies';
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */
 export interface Haunt {
@@ -71,7 +79,7 @@ export const FAUNA: Readonly<Record<string, readonly Haunt[]>> = {
   hub: [crows, bats, rats, moths],
   arkham: [crows, bats, rats, moths, fireflies],
   dunwich: [haunt('whippoorwill', ['tree', 'wall', 'rock', 'monolith'], 0.08, [1, 3]), haunt('crow', ['tree', 'grave', 'cross'], 0.05, [1, 3]), bats, moths, haunt('firefly', ['bush', 'stump', 'log'], 0.45, [3, 8])],
-  innsmouth: [haunt('gull', ['ruin', 'rock', 'pillar', 'house'], 0.14, [1, 3]), haunt('rat', ['house', 'ruin', 'wall'], 0.22, [1, 3]), haunt('bat', ['ruin', 'house'], 0.04, [1, 2]), moths],
+  innsmouth: [haunt('heron', ['stump', 'pillar'], 0.1), haunt('gull', ['ruin', 'rock', 'pillar', 'house'], 0.14, [1, 3]), haunt('rat', ['house', 'ruin', 'wall'], 0.22, [1, 3]), haunt('bat', ['ruin', 'house'], 0.04, [1, 2]), moths],
   providence: [crows, bats, rats, moths],
   vermont: [haunt('crow', ['tree', 'pine'], 0.06, [1, 3]), haunt('bat', ['tree', 'pine'], 0.04, [1, 3]), moths, fireflies],
   kn_yan: [haunt('bat', ['pillar', 'monolith', 'rock'], 0.06, [2, 4])],
@@ -114,7 +122,7 @@ const flock = (kind: CritterId, every: readonly [number, number], count: readonl
 const UNGAINLY: SkyWander = { side: 1.7, rise: 0.9, every: 4.6, lean: 1.3 }; // the Mi-Go: their wings are made for the ether, and serve them ill in air (The Whisperer in Darkness)
 
 /** Metres from the middle of one to the middle of the next of its kind where several sit on one thing: about its length, for each turns as it likes. */
-export const ROOM: Readonly<Partial<Record<CritterId, number>>> = { crow: 0.42, gull: 0.55, whippoorwill: 0.27, cat: 0.62 };
+export const ROOM: Readonly<Partial<Record<CritterId, number>>> = { crow: 0.42, gull: 0.55, heron: 0.9, whippoorwill: 0.27, cat: 0.62 };
 
 export const SKY_VISITORS: Readonly<Record<string, readonly SkyVisitor[]>> = {
   hub: [flock('crow', [60, 130])],
