@@ -45,6 +45,8 @@ export const FEET = {
   drawn: [0.06, 0.03] as const, // ...and it is picked up for that: so high at the most, of the leg, and so many metres for each it goes a second
   under: [0.1, 0.35] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
   deep: [0.03, 0.1] as const, // ...and metres, at the least: a rat's paw a centimetre deep does not come up out of the ground
+  falls: 0.08, // of the leg: how high the hip of one that falls dead is, for its foot to be out of the ground altogether...
+  drowns: [0.4, 0.7] as const, // ...but for one its clip has so deep in it, of the leg: it goes down into it, feet first
   loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
   air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
   longest: 0.6, // and the longest it ever takes
@@ -337,6 +339,20 @@ export const LIES = {
   swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second...
   sweeps: 7, // ...but none is swept round over it faster than this, radians a second, more than it moves of itself
+} as const;
+
+/** One that dies and goes down on the ground (render/models/life/falls.ts). Shares are of its height. */
+export const FALLS = {
+  near: 0.012, // what of its skin is nearer the ground than this touches it...
+  under: 0.12, // ...and what is deeper in it than this has gone down into it
+  feet: 6, // how much more than any other of its skin what it stood on says of where it lies: a beast that sinks down over its feet is not pushed off them
+  still: 0.002, // a second: what slides no faster than this does not slide
+  passes: 6, // how often the middle of all that slides is looked for again
+  takes: 0.026, // seconds, a man's, in which the whole of it is got going by that
+  eases: 0.015, // how near the floor a hand is before it is borne up
+  goes: 0.03, // and how high a shoulder is that is out of the ground
+  keeps: 0.55, // of its limb: how far off where its clip has it a hand or a foot is kept where it came down
+  lets: 0.12, // and the seconds, a man's, in which it goes back to that, lifted
 } as const;
 
 /** One that comes up out of the ground, or goes down into it (render/models/life/buried.ts). */

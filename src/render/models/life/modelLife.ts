@@ -31,6 +31,7 @@ import { createDart, layDart, stepDart } from './dart';
 import { layDrive } from './drive';
 import { near } from './drift';
 import type { Swung } from './course';
+import { createFalls } from './falls';
 import { createFeet, type Footing } from './feet';
 import { createHands } from './hands';
 import { footworkOf } from './footwork';
@@ -211,6 +212,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
   const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
   const upheld = motion.upheld ? createUpheld(model, motion.upheld) : null; // what it holds up off the ground of its own strength
+  const falls = place ? null : createFalls(model, rig, hangs, !serpent, root); // it dies, and lies where it comes down
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
@@ -523,7 +525,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
         const footing: Footing = {
           loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
-          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), begun: legsDo !== legsAre, swung,
+          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), falls: now.dying && !!falls, begun: legsDo !== legsAre, swung,
         };
         legsAre = legsDo;
         feet.place(clipStand, footing, pace, gone, dt);
@@ -578,6 +580,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
+      if (now.dying && !fresh) falls?.lay(pose, stand, 1 - alive, dt);
+      else falls?.forget();
     },
   };
 }
