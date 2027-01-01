@@ -25,9 +25,8 @@ import { CHAMBER, RAILS } from '../../data/chambers';
 import type { Collider, CollisionWorld, OrientedBoxCollider } from '../colliders';
 import { colliderBounds } from '../colliders';
 import type { DungeonLayout } from '../dungeonKit';
-import { closedPlan } from './lay';
-import { inside, insideRegion, linesOf, nearestOn, toFrame, toWorld, without, type Frame, type Poly, type Region } from './outline';
-import { floorAt, floorsIn, highest, roofAt } from './surfaces';
+import { inside, linesOf, toFrame, toWorld, without, type Frame, type Poly, type Region } from './outline';
+import { floorAt, floorsIn, highest, inThroat, roofAt } from './surfaces';
 import type { ChamberLayout, Chambers, DeckEdge, Surface, WayLayout } from './types';
 import { halfAt, riseOf } from './ways';
 import { standsOut } from './features';
@@ -528,7 +527,7 @@ export function solidsOf(d: DungeonLayout): Solids {
     deckParts(m);
     pitParts(m);
     standing(m);
-    for (const l of c.lifts) for (const y of new Set(l.stops)) gates(c, l, y, shutters);
+    for (const l of c.lifts) for (const y of new Set(l.stops)) gates(q, c, l, y, shutters);
     return facesOf(m).walls;
   });
   for (const w of q.ways) wayParts({ d, q, parts, shutters }, w, [...all[w.a.index]!, ...(w.b ? all[w.b.index]! : [])]);
@@ -536,20 +535,17 @@ export function solidsOf(d: DungeonLayout): Solids {
 }
 
 /** A lift's gates at one of its stops: across each side of its car beyond which there is a floor to step on to. */
-function gates(c: ChamberLayout, l: ChamberLayout['lifts'][number], y: number, out: Shutter[]): void {
-  const p = l.floor;
-  const mouths = c.mouths;
-  p.forEach((a, i) => {
-    const b = p[(i + 1) % p.length]!;
+function gates(q: Chambers, c: ChamberLayout, l: ChamberLayout['lifts'][number], y: number, out: Shutter[]): void {
+  l.floor.forEach((a, i) => {
+    const b = l.floor[(i + 1) % l.floor.length]!;
     const long = Math.hypot(b.x - a.x, b.z - a.z);
     if (long < 0.05) return;
     const [nx, nz] = [(b.z - a.z) / long, (a.x - b.x) / long];
-    const [mx, mz] = [(a.x + b.x) / 2, (a.z + b.z) / 2];
-    const level = [0.1, 0.45].some((o) => {
-      const [x, z] = [mx + nx * o, mz + nz * o];
-      return floorsIn(c, x, z).some((f) => Math.abs(f - y) <= CHAMBER.step) || mouths.some((k) => Math.hypot(k.x - x, k.z - z) < long && nearestOn(k.line, x, z).d < 0.5 && Math.abs(c.base + 0 - c.base) < 1);
-    });
-    if (level) out.push({ what: 'gate', room: c.index, lift: l.id, stop: y, collider: box(mx, mz, long / 2, 0.05, nx, nz, y, y + 2.2, { sheer: true, lightPass: true }) });
+    const level = [0.25, 0.5, 0.75].some((s) => [0.1, 0.45].some((o) => {
+      const [x, z] = [a.x + (b.x - a.x) * s + nx * o, a.z + (b.z - a.z) * s + nz * o];
+      return floorsIn(c, x, z).some((f) => Math.abs(f - y) <= CHAMBER.step) || c.mouths.some((k) => Math.abs(q.ways[k.way]!.sill - y) <= CHAMBER.step && inThroat(q.ways[k.way]!, x, z));
+    }));
+    if (level) out.push({ what: 'gate', room: c.index, lift: l.id, stop: y, collider: box((a.x + b.x) / 2, (a.z + b.z) / 2, long / 2, 0.05, nx, nz, y, y + 2.2, { sheer: true, lightPass: true }) });
   });
 }
 
@@ -583,5 +579,3 @@ export function worldOf(d: DungeonLayout, s: Solids, shut = false): CollisionWor
     contain: () => undefined,
   };
 }
-
-export { closedPlan, insideRegion };

@@ -282,6 +282,28 @@ export function onSheet(c: Pick<ChamberDef, 'at' | 'turn'>, x: number, z: number
   return [dx * Math.cos(t) + dz * Math.sin(t), dx * Math.sin(t) - dz * Math.cos(t)];
 }
 
+/** A long outline of one breadth about a line through some places: a passage that winds. Its two ends are square to it. */
+export function band(line: readonly UV[], wide: number): Shape {
+  const h = wide / 2;
+  const side = (i: number, by: number): UV => {
+    const p = line[i]!;
+    const [a, b] = [line[Math.max(0, i - 1)]!, line[Math.min(line.length - 1, i + 1)]!];
+    const unit = (q: UV, r: UV): UV => {
+      const l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1;
+      return [(r[0] - q[0]) / l, (r[1] - q[1]) / l];
+    };
+    const [d0, d1] = [i > 0 ? unit(a, p) : unit(p, b), i < line.length - 1 ? unit(p, b) : unit(a, p)];
+    const [mu, mv] = [d0[0] + d1[0], d0[1] + d1[1]];
+    const l = Math.hypot(mu, mv) || 1;
+    const out = h / Math.max(0.35, (mu * d0[0] + mv * d0[1]) / l); // (a bend's corner: mitred, but not drawn out to a spike)
+    return [p[0] + ((mv / l) * out * by), p[1] - ((mu / l) * out * by)];
+  };
+  return { kind: 'poly', points: [...line.map((_, i) => side(i, 1)), ...line.map((_, i) => side(i, -1)).reverse()] };
+}
+
+/** A curved landing of a winding stair: a flat piece of its ring. */
+export const landing = (at: UV, r0: number, r1: number, y: number, from: number, sweep: number, more: Partial<Omit<Extract<Deck, { kind: 'spiral' }>, 'kind' | 'at' | 'r0' | 'r1' | 'y0' | 'y1' | 'from' | 'sweep'>> = {}): Deck => ({ kind: 'spiral', at, r0, r1, y0: y, y1: y, from, sweep, core: 'open', ...more });
+
 /** A floor deck between two corners of the chamber's own frame. */
 export const slab = (u0: number, v0: number, u1: number, v1: number, y: number, more: Partial<Omit<Extract<Deck, { kind: 'floor' }>, 'kind' | 'at' | 'shape' | 'y'>> = {}): Deck => ({
   kind: 'floor',
