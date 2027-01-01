@@ -24,8 +24,8 @@ export interface RainPass {
   readonly shown: boolean;
   /** Before the world is drawn: the map of what keeps it off. */
   shelter(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
-  /** After it: the rain, against the world's depth. */
-  draw(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera): void;
+  /** After it: the rain, against the world's depth; `under`, what else is laid over the mist, drawn into the same picture first (2027-01-01: the lights of eyes, eyeLights.ts; the post pass has no room for another picture to read). */
+  draw(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, under?: (() => void) | null): void;
   /** Asks where the dungeons are, whose roofs keep it off. */
   roofs(all: () => readonly { layout: DungeonLayout }[]): void;
   setSize(w: number, h: number): void;
@@ -214,18 +214,24 @@ export function createRainPass(depth: THREE.DepthTexture, post: Uniforms, width:
       eye.setFromMatrixPosition(camera.matrixWorld);
       shelter.update(renderer, world, eye, rainState.fall > 0.01 || rainState.wet > 0.03);
     },
-    draw(renderer, camera) {
+    draw(renderer, camera, under = null) {
       const now = w.uTime.value;
       const dt = Math.min(0.1, Math.max(0, now - then));
       then = now;
       const { fall: rain, wet } = rainState;
       const drops = wet > 0.12 && w.uShelter.value.x > 0.5;
       shown = rain > 0.01 || drops;
-      post.uRainLaid!.value = shown ? 1 : 0;
-      if (!shown) {
-        last.x = NaN;
-        return;
-      }
+      post.uRainLaid!.value = shown || under ? 1 : 0;
+      if (!shown) last.x = NaN;
+      if (!shown && !under) return;
+      renderer.getClearColor(cleared);
+      const alpha = renderer.getClearAlpha();
+      renderer.setClearColor(black, 0);
+      renderer.setRenderTarget(target);
+      renderer.clear();
+      renderer.setClearColor(cleared, alpha);
+      under?.();
+      if (!shown) return;
       eye.setFromMatrixPosition(camera.matrixWorld);
       camera.getWorldDirection(way);
       carry(dt);
@@ -237,12 +243,10 @@ export function createRainPass(depth: THREE.DepthTexture, post: Uniforms, width:
       dripping.value = THREE.MathUtils.lerp(drip.every[1], drip.every[0], Math.min(1, Math.max(rain, (wet - 0.12) * 0.8)));
       (shared.uCamPos!.value as THREE.Vector3).copy(eye);
       (shared.uPixels!.value as THREE.Vector2).y = 0.5 * target.height * camera.projectionMatrix.elements[5]!;
-      renderer.getClearColor(cleared);
-      const alpha = renderer.getClearAlpha();
-      renderer.setClearColor(black, 0);
-      renderer.setRenderTarget(target);
+      const clear = renderer.autoClear;
+      renderer.autoClear = false;
       renderer.render(scene, camera);
-      renderer.setClearColor(cleared, alpha);
+      renderer.autoClear = clear;
     },
     setSize(a, b) {
       target.setSize(a, b);
