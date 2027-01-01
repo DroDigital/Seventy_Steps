@@ -48,6 +48,8 @@ export interface Make {
   /** Which part of its cell's width and height it takes. */
   u?: readonly [number, number];
   v?: readonly [number, number];
+  /** The half width at which a strip takes the whole of `u`: where it is narrower it takes as much less, and `v` goes by its length and not by its pieces, so that what is drawn on it is nowhere drawn out (a round's crown, where its staves run together). */
+  even?: number;
 }
 
 /** Metres a point is blown at a gust's height, for each metre it stands over the foot: what bends most is highest. */
@@ -92,13 +94,16 @@ export class Sprout implements Template {
     const [u0, u1] = o.u ?? [0, 1];
     const [v0, v1] = o.v ?? [0, 1];
     const last = line.length - 1;
+    const gone = [0];
+    if (o.even) for (let k = 1; k <= last; k++) gone.push(gone[k - 1]! + Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y, line[k]!.z - line[k - 1]!.z));
     line.forEach((p, k) => {
       const t = k / last;
       const s = typeof side === 'function' ? side(t) : side;
       const w = half(t);
-      const at = v0 + (v1 - v0) * t;
-      const a = this.point(plus(p, s, -w), u0, at, cell, t, o);
-      const b = this.point(plus(p, s, w), u1, at, cell, t, o);
+      const at = v0 + (v1 - v0) * (o.even ? gone[k]! / gone[last]! : t);
+      const part = o.even ? Math.min(1, w / o.even) / 2 : 0.5;
+      const a = this.point(plus(p, s, -w), u0 + (u1 - u0) * (0.5 - part), at, cell, t, o);
+      const b = this.point(plus(p, s, w), u0 + (u1 - u0) * (0.5 + part), at, cell, t, o);
       if (k > 0) this.index.push(a - 2, b - 2, a, a, b - 2, b);
     });
     return this;
