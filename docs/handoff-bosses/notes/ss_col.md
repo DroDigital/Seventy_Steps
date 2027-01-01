@@ -35,3 +35,4 @@
 - v6 done: table6.txt (before|after). Next: lands drumbeat/umr_arch, tests, cost, pictures, bands, docs, merge, report
 - lands: same 20-spot counts before/after for drumbeat, dance, umr_*, yog_*, yeb_*, cthulhu_*; merging base 36b4d4b4a
 - servers: mine 5190 (now, pid in col/dev5190.pid), 5191 (col/before, dev5191.pid): stop at the end. wide1.log = the wide test run. pictures: node press.mjs pics_after http://localhost:5190 shots.json
+- FOUND: yig bands (by clips) masher standing 0% before > 67% now (struck .59/s > .44/s): Yig lands less on one who stands at him. Looking why (bands.mjs yig --who masher --at standing --blows; before in col/before). ALSO: demo rule ROUNDS in tools/demo/rules/creatures.ts stale: remove once pictures are done (it restarts vite)
