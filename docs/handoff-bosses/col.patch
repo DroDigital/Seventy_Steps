@@ -965,10 +965,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..5df6d5ed2
+index 000000000..15a27828a
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,656 @@
+@@ -0,0 +1,668 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1159,6 +1159,7 @@ index 000000000..5df6d5ed2
 +  return worst(atX, y, atZ, radius, height);
 +}
 +
++const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
 +const trial = { x: 0, y: 0, z: 0 };
 +/** Whether one could stand at (x, z): clear of the parts about him, and of the walls. */
 +function stands(g: Game, x: number, y: number, z: number, radius: number, height: number): boolean {
@@ -1167,7 +1168,7 @@ index 000000000..5df6d5ed2
 +  trial.y = y;
 +  trial.z = z;
 +  resolveCapsule(g.world, trial, radius, height, !!g.overworld);
-+  return Math.hypot(trial.x - x, trial.z - z) < 0.02;
++  return Math.hypot(trial.x - x, trial.z - z) < WALLED;
 +}
 +
 +/** How far off the ring `i` is that is looked at for a free place: the further, the further apart. */
@@ -1458,7 +1459,17 @@ index 000000000..5df6d5ed2
 +  const [borne, onX, onZ, awayX, awayZ] = [ram, walkX, walkZ, offX, offZ];
 +  [atX, atZ] = [tr.pos.x, tr.pos.z];
 +  let left = clear(y, radius, height);
-+  if (left > SOLID.jammed) { // between two of them, or with one all about him
++  for (let i = 0; i < 4 && left <= SOLID.jammed; i++) { // the short way may lead into a wall: then along it, if that frees him too
++    [trial.x, trial.y, trial.z] = [atX, y, atZ];
++    resolveCapsule(g.world, trial, radius, height, who === g.player.id && !!g.overworld);
++    if (Math.hypot(trial.x - atX, trial.z - atZ) < WALLED) break;
++    if (i === 3) left = Infinity;
++    else {
++      [atX, atZ] = [trial.x, trial.z];
++      left = clear(y, radius, height);
++    }
++  }
++  if (left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
 +    if (--h.sought <= 0) {
 +      h.sought = SOLID.seek.every;
 +      gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -1479,9 +1490,10 @@ index 000000000..5df6d5ed2
 +    dx += onZ * side * far * SOLID.aside;
 +    dz -= onX * side * far * SOLID.aside;
 +  }
-+  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs
-+    dx += awayX * far;
-+    dz += awayZ * far;
++  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
++    const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
++    dx += awayX * off;
++    dz += awayZ * off;
 +  }
 +  const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
 +  if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];

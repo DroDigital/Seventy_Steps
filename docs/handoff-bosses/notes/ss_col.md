@@ -19,3 +19,5 @@
 - 13:57 taken up at 8ed244708 + nine uncommitted files. Reading, then commit them, merge base, look at v5 against b5.
 - committed the nine files, merged base (a51a67e7), tsc clean. Reading v5 against b5; next: blows that stopped landing (yog_quarters 4>1, azathoth dance 4>0, umr_veil 1>0), ghatanothoa bot 15 %, azathoth walks 4 m.
 - ghatanothoa's 14.5 % in botdrawn = frames he lies dead (turned to stone): leave those out of the measure (solidMeasure bot, botdrawn).
+- 14:10 solid tests green after the merge (222). FOUND two faults by col/dbg/spell.ts (instrumented copy col/dbg/root, dbg/make.sh): (1) push(): 'away' (a turning body puts him off) can cancel a push that leads inward -> Cthulhu's feelers held him half a second, shaking: weight it by 1+cos; (2) colossus_grasp pulls him while its paw pushes: equilibrium 0.35 m deep for 40 frames.
+- mended in solid.ts push(): walls are asked of the way out (then along it, else seek), 'away' weighted; cthulhu/colossus spells far fewer. Next: cthulhu f554 (51 frames in feelers/foot).
