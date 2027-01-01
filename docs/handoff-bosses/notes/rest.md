@@ -2,3 +2,4 @@
 - merged claude/adoring-newton-mm0rmd into work/e1 (3ed2f8ac0). Scratch: scratchpad/rest/. Measure of the bodies not yet measured running: rest/b2.jsonl (base) against rest/n2.jsonl (work/e1 as taken over).
 - scripts: rest/ab.sh <name> <strips args> (rest/was = work/e1 as taken over, film -> film/rest/), rest/hab.mjs, loopend.mjs, blows.mjs
 - DONE habits (shared a bone up to 86 % of the time, other_gods; now 0, the longest due first; none begun while it speaks); loops eased (black_man arrive end 4.6 -> 3.5 deg/f2); casts.blows falls back to the base name (ancient_ones had its own @1; really hit: dr_munoz ammonia@1, ephraim stare+storm@1, nyarlathotep pharaoh@1, shub birth/summon/musk@1; films casts2, casts3). TEST TO WRITE for the three.
+- DONE hips in adds of whole acts: footing.whole, feet kept where the clip has them (charles arrive .31>.00 m over its own, keziah .16>.06, nyar phase@1 .35>.17, medusa .17>.11); rest/whole.mjs; film whole1. TEST TO WRITE.
