@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { emptyInput } from '../src/core/input';
 import type { V3 } from '../src/core/geom';
+import { LOOT_IDS } from '../src/data/foeLoot';
 import { STOREY } from '../src/data/storeyTuning';
 import { startMove } from '../src/systems/actions';
 import { clearBoom, lensPosition } from '../src/systems/camera';
@@ -15,11 +16,15 @@ import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame, stepGame } from '../src/systems/game';
+import { blast } from '../src/systems/blasts';
+import { leaveLoot } from '../src/systems/foeLoot';
+import { spawnPool } from '../src/systems/hazards';
+import { layMark } from '../src/systems/strikes';
 import { hears, perceive } from '../src/systems/perception';
 import { loose } from '../src/systems/projectiles';
 import { parseSave, snapshot } from '../src/systems/save';
 import { spawnDrop } from '../src/systems/spawn';
-import { hasLineOfSight, raycast } from '../src/world/colliders';
+import { hasLineOfSight, raycast, resolveCapsule, type CollisionWorld, type OrientedBoxCollider } from '../src/world/colliders';
 import { floorBetween, planGap, soundGap } from '../src/world/storeys';
 import { dungeonRoomAt, ground, inDungeon, landCut, roofedAt } from '../src/world/terrain';
 import { DEEP, storeyWorld, type StoreyWorld } from './storeyWorld';
@@ -109,6 +114,23 @@ describe('a body keeps to its own floor', () => {
     expect(me().y).toBeCloseTo(w.low, 2);
   });
 
+  it('is held at an open edge if it is a foe, and not by the edge of a floor over its head', () => {
+    const far = w.at(3, 0, w.top);
+    for (const [from, past] of [[w.at(2, 0, w.top), false], [w.at(2, 0, w.low), true]] as const) {
+      const e = stander(from);
+      const m = g.ecs.c.mover.get(e)!;
+      for (let i = 0; i < 120; i++) {
+        m.vx = 3;
+        m.vz = 0;
+        stepGame(g, emptyInput());
+      }
+      const { pos } = g.ecs.c.transform.get(e)!;
+      expect(pos.y).toBeCloseTo(from.y, 3);
+      expect(pos.x > far.x + 1.5).toBe(past);
+      g.ecs.despawn(e);
+    }
+  });
+
   it('comes up the ramp from the lower floor to the upper', () => {
     put(w.at(10.8, -10.5, w.low + 1));
     walk(-EAST, 200);
@@ -170,6 +192,46 @@ describe('nothing passes a floor', () => {
     expect(g.ecs.c.health.get(g.player.id)!.hp).toBeLessThan(hp);
   });
 
+  it('no burst, wave, pool or blast of a horror on another floor', () => {
+    const owner = stander(w.at(-6, 5, w.low));
+    const hp = (): number => g.ecs.c.health.get(g.player.id)!.hp;
+    const pool = { radius: 3, life: 60, tick: 10, damage: 5 };
+    const harm = (y: number): number => {
+      g.ecs.c.health.get(g.player.id)!.hp = g.ecs.c.health.get(g.player.id)!.max;
+      const was = hp();
+      const at = { x: me().x, y, z: me().z };
+      layMark(g, owner, at, { radius: 3, delay: 10, damage: 10, poise: 0 });
+      spawnPool(g, owner, 'enemy', at, pool);
+      blast(g, at, 3, { player: 10, foe: [1, 0, 1], poise: 0 });
+      run(g, 90);
+      return was - hp();
+    };
+    put(w.at(-6, 0, w.low));
+    expect(harm(w.top)).toBe(0);
+    expect(harm(w.low)).toBeGreaterThan(0);
+    put(w.at(-6, 0, w.top));
+    expect(harm(w.low)).toBe(0);
+  });
+
+  it('no foe that wakes for one it cannot reach: for ten seconds over its head it keeps to its post', () => {
+    const e = foeAt(w.at(-4, 2, w.low), Math.PI);
+    put(w.at(-4, 0, w.top));
+    run(g, 600);
+    expect(g.ecs.c.brain.get(e)!.state).not.toBe('engage');
+    put(w.at(-4, -2, w.low));
+    run(g, 120);
+    expect(g.ecs.c.brain.get(e)!.state).toBe('engage');
+  });
+
+  it('nothing that is left behind: a thing dropped on one floor lies there, and is taken up from there alone', () => {
+    const at = w.at(-6, 1, w.top);
+    const e = leaveLoot(g, { id: LOOT_IDS[0]!, n: 1 } as Parameters<typeof leaveLoot>[1], { ...at }, { rng: () => 0.5 });
+    expect(g.ecs.c.transform.get(e)!.pos.y).toBeCloseTo(w.top, 1);
+    put(w.at(-6, 1, w.low));
+    run(g, 120);
+    expect(g.ecs.c.loot.has(e)).toBe(true);
+  });
+
   it('no look: a floor stands between two who are over one another, an open edge does not', () => {
     const [up, down] = [{ ...w.at(0, 0, w.top), y: w.top + 1.5 }, { ...w.at(0, 0, w.low), y: w.low + 1.5 }];
     expect(hasLineOfSight(g.world, up, down)).toBe(false);
@@ -217,6 +279,29 @@ describe('nothing passes a floor', () => {
       const up = lensAt({ ...pivot, y: w.top + 1.5 }, -0.6);
       expect(up.y).toBeGreaterThan(w.top);
     }
+  });
+});
+
+describe('the solids of a place with storeys', () => {
+  const only = (c: Partial<OrientedBoxCollider>): CollisionWorld =>
+    ({ colliders: [{ kind: 'obox', x: 0, z: 0, hx: 2, hz: 0.2, yaw: 0, y0: 0, y1: 1, ...c }], off: new Set(), ground: () => -10, contain: () => undefined });
+  const pushed = (c: Partial<OrientedBoxCollider>, y: number, z = 0.3, openEdge = false): boolean => {
+    const p = { x: 0, y, z };
+    resolveCapsule(only(c), p, 0.4, 1.8, openEdge);
+    return p.z !== z;
+  };
+  const seen = (c: Partial<OrientedBoxCollider>): boolean => hasLineOfSight(only(c), { x: 0, y: 0.5, z: 3 }, { x: 0, y: 0.5, z: -3 });
+
+  it('a wall stops all, a rail stops bodies and not looks, an open edge the feet of a foe alone', () => {
+    expect([pushed({}, 0), seen({})]).toEqual([true, false]);
+    expect([pushed({ sheer: true }, 0), seen({ sheer: true })]).toEqual([true, true]);
+    expect([pushed({ edge: true }, 0), pushed({ edge: true }, 0, 0.3, true), pushed({ edge: true }, -1), seen({ edge: true })]).toEqual([true, false, false, true]);
+  });
+
+  it('a deck is stepped onto, its thickness holds a head and not climbing feet, a stair\'s side only who comes at it', () => {
+    expect([pushed({ deck: true }, 0), pushed({ deck: true }, 0.6)]).toEqual([true, false]);
+    expect([pushed({ under: true }, -1.5), pushed({ under: true }, -0.5)]).toEqual([true, false]);
+    expect([pushed({ side: true }, 0), pushed({ side: true }, 0, -0.3)]).toEqual([true, false]);
   });
 });
 

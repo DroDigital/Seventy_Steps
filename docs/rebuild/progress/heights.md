@@ -13,6 +13,7 @@ Steps:
 - [x] systems: movement, falls, drops, camera; every other ground call
 - [x] systems: near rules, perception, sounds
 - [x] render, ui, main
-- [ ] saves
-- [ ] tests (tests/storeys*.test.ts, tests/groundCalls.test.ts)
+- [x] saves
+- [x] tests (tests/storeys.test.ts in tests/storeyWorld.ts, tests/groundCalls.test.ts)
+- [ ] the old tests run
 - [ ] docs: CHAMBERS.md, MAP.md, DECISIONS.md

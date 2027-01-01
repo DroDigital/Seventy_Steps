@@ -207,8 +207,8 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
   const blown = new WeakSet<Wave>();
   let [last, seen, motes] = [-1, 0, 0];
 
-  const powder = (x: number, z: number, n: number, vx: number, vz: number, up: number): void => {
-    const P = PUFFS.snow, y = g.world.ground(x, z);
+  const powder = (x: number, z: number, from: number | undefined, n: number, vx: number, vz: number, up: number): void => {
+    const P = PUFFS.snow, y = g.world.ground(x, z, from);
     for (; n > 0 && motes >= 1; n--, motes--) {
       const a = Math.random() * Math.PI * 2, out = 0.2 + 0.7 * Math.random();
       particles.spawn({
@@ -246,7 +246,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
       const [ax, az] = [(e[8]! / flat) * 0.13, (e[10]! / flat) * 0.13];
       const tilt = (e[9]! / flat) * 0.13;
       const slack = 1 - smooth(B.drag[0], B.drag[1], pace); // (a boot swinging through it hardly marks it)
-      const [heel, toe] = [(g.world.ground(at.x - ax, at.z - az) - at.y + tilt) * slack, (g.world.ground(at.x + ax, at.z + az) - at.y - tilt) * slack];
+      const [heel, toe] = [(g.world.ground(at.x - ax, at.z - az, at.y) - at.y + tilt) * slack, (g.world.ground(at.x + ax, at.z + az, at.y) - at.y - tilt) * slack];
       if (Math.max(heel, toe) < 0.012) continue;
       const most = 0.17 * share;
       pressBoot(at.x, at.z, Math.atan2(e[8]!, e[10]!), Math.min(most, heel), Math.min(most, toe), f.root.scale.x);
@@ -256,10 +256,10 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     for (const joint of [f.kneeR, f.kneeL]) low(joint, 0, P.knee);
     for (const joint of [f.handR, f.handL]) low(joint, -0.06, P.hand);
     const speed = Math.hypot(vx, vz);
-    if (down > 0.02 && speed > 1.5) powder(f.root.position.x, f.root.position.z, Math.round(Math.random() * 2), vx * 0.35, vz * 0.35, 1); // (a roll goes through it in a cloud)
+    if (down > 0.02 && speed > 1.5) powder(f.root.position.x, f.root.position.z, f.root.position.y, Math.round(Math.random() * 2), vx * 0.35, vz * 0.35, 1); // (a roll goes through it in a cloud)
   };
 
-  const creature = (id: Entity, x: number, z: number, radius: number, moving: boolean, look: Silhouette | undefined): void => {
+  const creature = (id: Entity, x: number, y: number, z: number, radius: number, moving: boolean, look: Silhouette | undefined): void => {
     const s = strides.get(id);
     if (!s) return void strides.set(id, { x, z, side: 1 });
     const [dx, dz] = [x - s.x, z - s.z];
@@ -267,14 +267,14 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
     if (gone > 6 || (!moving && look && !CRAWLS.has(look))) return void Object.assign(s, { x, z });
     const crawls = !!look && CRAWLS.has(look);
     if (gone < (crawls ? 0.12 : 0.45 + 1.1 * radius)) return;
-    const deep = Math.min(C.most, C.depth[0] + C.depth[1] * radius) * crustAt(x, z) * snowAt(g, x, z);
+    const deep = Math.min(C.most, C.depth[0] + C.depth[1] * radius) * crustAt(x, z) * snowAt(g, x, z, y);
     if (deep > 0) {
       const yaw = Math.atan2(dx, dz);
       if (crawls) pressLane(s, { x, z }, Math.max(0.12, radius * C.belly), deep, { wall: Math.max(C.wall, radius * 0.25), lip: C.lip * 1.6, spill: C.spill * 1.5, firm: 0.7, rough: 0.03 });
       else {
         const off = (C.off[0] + C.off[1] * radius) * s.side;
         pressOval(x - Math.cos(yaw) * off, z + Math.sin(yaw) * off, yaw, C.along[0] + C.along[1] * radius, C.across[0] + C.across[1] * radius, deep, C.lip, C.spill);
-        if (radius > 0.9) powder(x, z, 2, 0, 0, 0.8);
+        if (radius > 0.9) powder(x, z, y, 2, 0, 0, 0.8);
       }
     }
     Object.assign(s, { x, z, side: -s.side });
@@ -333,12 +333,12 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
             continue;
           }
           if (MODEL_STEPS.own.has(id) && !(look && CRAWLS.has(look))) continue; // (its own feet press it, below)
-          creature(id, mix(tr.prev.x, tr.pos.x, alpha), mix(tr.prev.z, tr.pos.z, alpha), body.radius, Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz > 0.4, look);
+          creature(id, mix(tr.prev.x, tr.pos.x, alpha), tr.pos.y, mix(tr.prev.z, tr.pos.z, alpha), body.radius, Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz > 0.4, look);
         }
         for (const s of contacts(time)) {
           const [body, look] = [c.body.get(s.id), defOf(g, s.id)?.sprite?.silhouette];
           if (!body || leavesNone(g, s.id) || (look && (DRIFTS.has(look) || CRAWLS.has(look))) || Math.hypot(s.x - me.x, s.z - me.z) > SNOW.look.far[1]) continue;
-          const deep = Math.min(C.most, C.depth[0] + C.depth[1] * body.radius) * crustAt(s.x, s.z) * snowAt(g, s.x, s.z);
+          const deep = Math.min(C.most, C.depth[0] + C.depth[1] * body.radius) * crustAt(s.x, s.z) * snowAt(g, s.x, s.z, c.transform.get(s.id)?.pos.y);
           if (deep > 0) pressOval(s.x, s.z, s.yaw, C.along[0] + C.along[1] * s.radius, C.across[0] + C.across[1] * s.radius, deep, C.lip, C.spill);
         }
         for (const id of strides.keys()) if (!c.body.has(id)) strides.delete(id);
@@ -347,12 +347,12 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
         for (const wave of BLASTS.waves) {
           if (blown.has(wave)) continue;
           blown.add(wave);
-          const share = wave.s < SNOW.blast.from ? 0 : snowAt(g, wave.x, wave.z);
+          const share = wave.s < SNOW.blast.from ? 0 : snowAt(g, wave.x, wave.z, wave.y);
           if (!share) continue;
           const k = smooth(SNOW.blast.from, 1, wave.s);
           const r = mix(SNOW.blast.radius[0], SNOW.blast.radius[1], k);
           pressBlast(wave.x, wave.z, r, mix(SNOW.blast.depth[0], SNOW.blast.depth[1], k) * share);
-          powder(wave.x, wave.z, 4 + Math.round(8 * k), 0, 0, 1.4 + 1.6 * k);
+          powder(wave.x, wave.z, wave.y, 4 + Math.round(8 * k), 0, 0, 1.4 + 1.6 * k);
         }
         for (const [id, h] of c.hazard) {
           const p = h.fire && c.transform.get(id)?.pos;

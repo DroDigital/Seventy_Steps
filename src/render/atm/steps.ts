@@ -39,7 +39,7 @@ export function createFootsteps(ctx: AtmContext): AtmPart {
         n++;
         const print = printOn(f.ground, wetness.value, Math.max(0, Math.min(1, (dripUntil - time) / STEPS.afterWater.seconds)));
         if (print) for (const l of laid(f, print, followed(g.mind.band, FOOT_MIND.stress) && !fighting(g), n, Math.sin(n * 12.9898))) {
-          const share = snowAt(g, l.x, l.z); // (2026-12-23: in snow the boots press their own, render/snowPrints.ts, and what follows presses its own too)
+          const share = snowAt(g, l.x, l.z, f.y); // (2026-12-23: in snow the boots press their own, render/snowPrints.ts, and what follows presses its own too)
           if (!share) prints.lay(l, time);
           else if (l.bare) pressBoot(l.x, l.z, l.yaw, SNOW.boots.stand * share * 0.8, SNOW.boots.stand * share, l.scale, true);
         }

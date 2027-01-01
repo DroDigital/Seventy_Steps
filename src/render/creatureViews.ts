@@ -236,7 +236,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const flash = FEEDBACK.flashLevel * Math.max(0, 1 - (time - (hitAt.get(id) ?? -Infinity)) / FEEDBACK.flashSeconds);
         const [voice, deep] = [presence.voice(id, time), presence.deep(id)]; // a horror's voice and how far into its fight it is, worn by its picture (round 83)
         const post = g.ecs.c.body.get(id)?.post; // (2026-12-14) a body held at its post: drawn at it, its head turned to its facing (render/models/modelTrack.ts)
-        if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw: def.model.rooted ? 0 : post ?? yaw, facing: post === undefined ? undefined : yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z), time), realm, out: glow.mistLook(id, time), wade: grounds.of(id, x, y, z, hover)[0], voice })) { // a body, not a picture (docs/CREATURE_MODELS.md); the sea it wades in, as the picture is told it
+        if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw: def.model.rooted ? 0 : post ?? yaw, facing: post === undefined ? undefined : yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z, y), time), realm, out: glow.mistLook(id, time), wade: grounds.of(id, x, y, z, hover)[0], voice })) { // a body, not a picture (docs/CREATURE_MODELS.md); the sea it wades in, as the picture is told it
           roofSeen.add(id);
           const drawn = models.size(id);
           painted.set(id, drawn?.across ?? 1);
