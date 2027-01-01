@@ -23,6 +23,7 @@ interface Eyes {
 }
 
 const EYE_ANCHOR = /^eye([LRM]?\d*|[A-Z])$/; // (`eyes`, the middle of the two, is none)
+const PROUD = 0.15; // how far of its own size a light may stand before the skin
 const cache = new WeakMap<CreatureModel, Map<EyeLight, Eyes>>();
 
 /** The middle of the ball that hangs on a bone: a bone stands at its root, and the eye beside it. The bone's own place if nothing is wholly its own. */
@@ -40,6 +41,16 @@ function ballOn(model: CreatureModel, bone: number): readonly [number, number, n
   return count < 4 ? model.bones[bone]!.at : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
 }
 
+/** A place marked before the face, set back on the skin behind it: a light that hangs in the air leaves the head as soon as it is seen from the side. */
+function seated(model: CreatureModel, at: readonly [number, number, number], size: number): readonly [number, number, number] {
+  const lod = model.lods[0];
+  let skin = -Infinity;
+  for (let v = 0; v < (lod?.verts ?? 0); v++) {
+    if (Math.hypot(lod!.pos[v * 3]! - at[0], lod!.pos[v * 3 + 1]! - at[1]) < size) skin = Math.max(skin, lod!.pos[v * 3 + 2]!);
+  }
+  return Number.isFinite(skin) ? [at[0], at[1], Math.min(at[2], skin + size * PROUD)] : at; // (every head is built looking along +z)
+}
+
 /** The eyes of `model` that `def` lights. */
 export function litEyesOf(model: CreatureModel, def: EyeLight): Eyes {
   let of = cache.get(model);
@@ -49,10 +60,10 @@ export function litEyesOf(model: CreatureModel, def: EyeLight): Eyes {
   const named = (name: string): number => model.bones.findIndex((b) => b.name === name);
   const own = def.places?.[model.id];
   const places = own
-    ? own.map((p) => ({ name: p.at[0] < 0 ? 'eyeR' : 'eyeL', bone: named(p.bone), at: p.at }))
+    ? own.map((p) => ({ name: p.at[0] < 0 ? 'eyeR' : 'eyeL', bone: named(p.bone), at: seated(model, p.at, def.size) }))
     : def.bones
       ? model.bones.flatMap((b, bone) => (EYE_ANCHOR.test(b.name) ? [{ name: b.name, bone, at: ballOn(model, bone) }] : []))
-      : model.anchors.filter((n) => EYE_ANCHOR.test(n.name)).map((n) => ({ name: n.name, bone: n.bone, at: n.at as readonly [number, number, number] }));
+      : model.anchors.filter((n) => EYE_ANCHOR.test(n.name)).map((n) => ({ name: n.name, bone: n.bone, at: seated(model, n.at as readonly [number, number, number], def.size) }));
   const lidOf = (i: number): Eye['lid'] => {
     if (!def.lids) return null;
     if ('shapes' in def.lids) {
