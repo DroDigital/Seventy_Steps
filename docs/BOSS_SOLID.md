@@ -18,11 +18,13 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
    at one step than he walks in a second: taller than `SOLID.towers`) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
    own move go on. Where a limb becomes solid that he already stands in (its blow is over, he was let into it) he is eased out from nothing, with no jolt. The way out never leads into a wall:
    then it is along it, or to the nearest place that is free.
-3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until `SOLID.trail` frames after it can land no
-   more, the limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, it finds whom it found before, and its follow-through
-   does not drag him round to the body's side. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who
-   stands before it is borne straight back (`SOLID.back`), not round. (Without the last two the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and
-   the second turn of Medusa's dance 48 in 68; now 34 in 55, for one who stands in the crook of the coil is beside the bite, and 66 in 67.)
+3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until it has met him, or can land no more, the
+   limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Of a blow that another follows in
+   the same breath (`MoveDef.then`) they go by him for `SOLID.trail` frames more, or its follow-through would drag him round to the body's side, out of the way of the next; of any other they are
+   solid again at once. Nor do the limbs of one that draws back put him out of the blow's reach before it is struck (`SOLID.keeps`), nor out of its line: one who stands before it is borne
+   straight back (`SOLID.back`), not round, and one it has yet to turn to, with a limb of its own between them, slides out along that limb and past the end of it (`SOLID.slips`), and is not
+   carried round before it. (Without these the next blow of a chain went by him: Yig's bite after his coils struck 7 times in 40, and the second turn of Medusa's dance 48 in 68. His tail lies
+   across before him as he turns to bite, and swept the man round with it. Now the bite strikes 42 in 42, and the dance 38 in 41.)
 4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
    him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
 5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its

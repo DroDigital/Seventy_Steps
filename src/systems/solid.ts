@@ -381,7 +381,8 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     const ba = c.actor.get(id);
     const bdef = ba && moveDef(ba);
     const hit = bdef?.hit;
-    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
+    const goesOn = !!bdef?.then; // (one blow of several: what has struck him goes on past him, and does not drag him round out of the way of the next)
+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && (goesOn ? ba!.frame < hit.window[1] + SOLID.trail : ba!.frame < hit.window[1] && !ba!.hits.has(who)) ? strikersOf(body, ba!.move!) : undefined;
     if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) {
       [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
       blowAt = Math.abs(wrapAngle(yawOf(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z) - t.yaw)) < SOLID.faces;
@@ -600,7 +601,7 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
     dx = outX;
     dz = outZ;
   } else if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
-    const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
+    const off = far * (blowFar < Infinity ? SOLID.slips : 1) * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz)); // (one that comes round for a blow: he slides out along the limb and past the end of it, or it would push him round before it and never have him before its face)
     dx += awayX * off;
     dz += awayZ * off;
   }

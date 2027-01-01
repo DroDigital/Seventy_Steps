@@ -20,11 +20,12 @@ export const SOLID = {
 
   // A blow is a hit, not a push.
   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
-  trail: 14, // ...and for which, once it can strike no more, they go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the blow that follows
+  trail: 14, // ...and for which, once it can strike no more, those of a blow that another follows in the same breath go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the next
 
   keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
 
   back: 4, // one who stands before a body whose blow is on its way is borne straight back before it, and not round to its side where the blow goes by him, if that frees him within this many times the shortest way
+  slips: 5, // and one it turns to for a blow, with a limb between them (Yig's tail, laid across before him), goes so many times as far out along that limb as it puts him aside: round the end of it, and is not carried round before it
 
   // What a dodge goes through while nothing can touch it: limbs, and only such as a man could be thrown past. Never the trunk, never a colossus's leg.
   thin: 0.6, // metres: the radius of a part he may roll through
