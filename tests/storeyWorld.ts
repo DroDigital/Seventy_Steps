@@ -87,21 +87,31 @@ export function storeyWorld(): StoreyWorld {
 
   const inHall = (u: number, v: number): boolean => Math.abs(u) <= HALF && Math.abs(v) <= HALF;
   const inCrypt = (u: number, v: number): boolean => u >= CRYPT.u0 && u <= CRYPT.u1 && Math.abs(v) <= CRYPT.half;
+  const told: number[] = []; // one array for every answer, written over at the next question, as the chambers' own is (world/chambers/surfaces.ts)
+  const tell = (...floors: number[]): readonly number[] => {
+    told.length = 0;
+    told.push(...floors);
+    return told;
+  };
   const storeys: Storeys = {
     floorsAt(x, z) {
       const [u, v] = [x - c.x, z - c.z];
-      if (inCrypt(u, v)) return [low];
-      if (!inHall(u, v)) return [];
-      if (u <= LIP) return [low, top];
-      return v <= RAMP ? [low, top - (DEEP * (u - LIP)) / (HALF - LIP)] : [low];
+      if (inCrypt(u, v)) return tell(low);
+      if (!inHall(u, v)) return tell();
+      if (u <= LIP) return tell(low, top);
+      return v <= RAMP ? tell(low, top - (DEEP * (u - LIP)) / (HALF - LIP)) : tell(low);
     },
     roomAt(x, z, y) {
+      tell(NaN);
       const [u, v] = [x - c.x, z - c.z];
       if (inCrypt(u, v)) return y > low - 0.45 && y < low + CRYPT.high ? rooms.crypt : undefined;
       if (!inHall(u, v) || y < low - 0.45 || y > top + ROOF) return undefined;
       return u <= LIP && y > top - 0.45 ? rooms.upper : rooms.lower;
     },
-    cut: (x, z) => inHall(x - c.x, z - c.z),
+    cut(x, z) {
+      tell(NaN);
+      return inHall(x - c.x, z - c.z);
+    },
     ceilingAt(x, z, y) {
       const [u, v] = [x - c.x, z - c.z];
       if (inCrypt(u, v)) return y < low + CRYPT.high ? low + CRYPT.high : Infinity;

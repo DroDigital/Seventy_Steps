@@ -81,9 +81,9 @@ export function ground(x: number, z: number, y?: number): number {
   for (const d of worldLayout().chunk(chunkOf(x), chunkOf(z)).dungeons) {
     const s = storeysOf(d);
     if (s) {
+      const whole = !s.cut(x, z); // (asked first: the floors may be told in an array that the next question writes over)
       const floors = s.floorsAt(x, z);
       if (!floors.length) continue;
-      const whole = !s.cut(x, z);
       const land = whole || y === undefined ? landGround(x, z) : 0;
       if (y === undefined) return whole ? land : nearestTo(floors, land);
       return highestUnder(floors, whole ? land : null, y);

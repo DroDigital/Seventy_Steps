@@ -15,7 +15,7 @@ import type { DungeonLayout, RoomLayout } from './dungeonKit';
 
 /** What a layout with floors over floors answers. All heights are the world's. Every answer may be asked thousands of times a frame. */
 export interface Storeys {
-  /** Every surface feet can stand on at (x, z), in any order: floors, decks, treads, a ramp's slope, a way's sill and its passage, a lift's car where it is now. The land is not among them. May be one array used again at each call; empty where there is none. */
+  /** Every surface feet can stand on at (x, z), in any order: floors, decks, treads, a ramp's slope, a way's sill and its passage, a lift's car where it is now. The land is not among them. May be one array written over at the next question of any kind; empty where there is none. */
   floorsAt(x: number, z: number): readonly number[];
   /** The room whose volume holds the point; from a step (STOREY.step) under its floor to its roof, so that feet on the floor are in it. */
   roomAt(x: number, z: number, y: number): RoomLayout | undefined;

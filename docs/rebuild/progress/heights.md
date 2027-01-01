@@ -16,4 +16,4 @@ Steps:
 - [x] saves
 - [x] tests (tests/storeys.test.ts in tests/storeyWorld.ts, tests/groundCalls.test.ts)
 - [ ] the old tests run
-- [ ] docs: CHAMBERS.md, MAP.md, DECISIONS.md
+- [x] docs: CHAMBERS.md, MAP.md, DECISIONS.md

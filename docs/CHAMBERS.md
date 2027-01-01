@@ -113,14 +113,23 @@ colliders and as parts), `nav.ts` (the walkable grid), `validate.ts`.
 
 - **Colliders.** One `obox` a stretch of wall, half a metre thick or more, behind its face, left, right, over and under every opening; a deck is a slab;
   a rail is thin and waist high; an open edge stops a foe and lets the investigator fall (`fall`-like, but to the floor below, not to death).
+  In `colliders.ts` these are flags of any solid: `deck` (its top is a floor, stepped onto), `under` (a deck's thickness: it holds a head, not feet that climb), `sheer` (a rail: bodies, not
+  looks or shots), `edge` (an open edge: the feet of a foe alone, and only of one on that floor), `side` (an `obox` that stops only what comes at its front).
 - **Ground.** `HeightFn = (x, z, y?)`. Every call in `src/systems` and `src/render` passes the height it asks from; without one, the answer is the land's
   where the land is whole, else the floor nearest the land's height. A lift's car is a floor that moves, and carries who stands on it.
+  **The seam** is `src/world/storeys.ts`: a layout with floors over floors hands in its answers (`Storeys`: `floorsAt`, `roomAt`, `cut`, `ceilingAt`, `roofed`) with `setStoreys(layout, storeys)`, and
+  `terrain.ts` (`ground`, `dungeonRoomAt`, `roofedAt`, `hallAt`, `inDungeon`, `landCut`) and `CollisionWorld.tiers` (`world/tiers.ts`) tell everybody else. A layout that hands in none is asked as the square rooms
+  always were, and the height changes nothing there. Feet ask with `ground(x, z, y)`, which goes up a step; a lens, a ray and a thing in the air with `floorUnder`, which does not.
+  `tests/groundCalls.test.ts` holds the files that may ask without a height, each with its reason.
+- **Near.** Two things whose feet are more than 2.2 m apart in height (`STOREY.apart`), and more than the height of the lower where that is given, are not near each other, in the plan of a place with storeys and
+  nowhere else: `planGap` for what is near or not (hands, prompts, pushes), `wayGap` for how far apart two are (a leash, the nearest foe), `soundGap` for what is heard, `onLevel` for a fight's ring, `floorBetween` for
+  whether a blow, a wave, a pool or a burst would have to pass a floor (`strike` asks it of every blow that is not a shot; a shot meets the floor on its way). A colossus in a tall chamber still reaches its gallery.
 - **The land.** It is cut only where a chamber stands through it. The hole's edge is closed by an apron of the land's own ground to the chamber's outer
   wall. The site's `rect` stays what it was wherever it can: the roads, props and places about it are laid from it.
 - **Which chamber.** `dungeonRoomAt(x, z, y?)`: the one whose volume holds the point.
 - **Foes find their way.** A grid of half metres over every floor and deck, joined by flights and spirals; a foe that has no straight line to its quarry, or to its
   post, follows it. Ladders and lifts are the investigator's alone (and a friend's). A foe senses along ways, not through floors: a call, a step or a shot is
-  heard through one storey's floor at a third of its reach.
+  heard through one storey's floor at a third of its reach, and through two not at all. (That it finds its way is the grid's work: until it has one, a foe that is told of somebody on another floor goes as straight as it can.)
 - **The lens** stays under `ceilingAt` and out of the walls and decks.
 - **A ladder** (E): the investigator turns to it, climbs at 2.2 m/s with their hands and feet on its rungs, up or down by the stick, off at either end; struck on it, they
   drop. **A lift** (E at its lever, or at a call lever on a landing): its gate closes, it runs at 3 m/s with a start and a stop, and is heard through the shaft. Foes may stand
@@ -128,7 +137,7 @@ colliders and as parts), `nav.ts` (the walkable grid), `validate.ts`.
 - **What is seen.** Each chamber's meshes are its own. What the lens sees is found through the ways, from its own chamber outward, each way cutting the view to its
   own opening; the rest is not drawn. Lamps cast from what stands in their own chamber and the next.
 - **The map** draws the storey one stands on, with the ones over and under it faint, and a key to turn through them.
-- **Saves** keep `y` beside `x` and `z`; a save without one is set down on the floor nearest the land.
+- **Saves** keep `y` beside `x` and `z`; a save without one is set down on the floor nearest the land. What a place puts into the world (a sign's rest, a gate's arrival, a foe's post, a thing to take up, a fight's ring) says its `y` too.
 
 ## 4. How it is drawn
 
