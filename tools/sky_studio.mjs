@@ -9,7 +9,9 @@
  * `--mind`, with commas, take each view at each. `--bare` leaves out the mist and the ground. `--veil` lays a bank of cloud across the moon. `--set` holds uniforms of the sky. `--each` writes each picture by itself too.
  *
  * A view may also be one of the realm's living wonders (render/wonders/; docs/SKIES.md, Part II): `w:<name>[:<out>[:<bear>[:<up>[:<fov>[:<nth>]]]]]`, `out` metres from it (6), from `bear` degrees round it, the eye `up`
- * metres higher than it, over the land as it lies there (with nothing that stands on it). `--run` seconds (4) go by before; `--frames` takes so many, `--gap` seconds of its life apart. In the game: tools/wonder_shots.mjs.
+ * metres higher than it, over the land as it lies there (with nothing that stands on it; `--land`: with all that stands and grows there, and the sea). `--run` seconds (4) go by before; `--frames` takes so many,
+ * `--gap` seconds of its life apart; `--walk` m/s he goes toward it meanwhile. `--at sign:out:bear` or `--at x:z`: where it is looked for. `--coded` leaves the sculpts out (render/wonders/sculpts.ts), for the
+ * forms made in code in their place. In the game: tools/wonder_shots.mjs.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -17,13 +19,14 @@ import { SPOTS } from './skies/spots.mjs';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--views', '--phase', '--weather', '--mind', '--t', '--cols', '--width', '--scale', '--set', '--veil', '--each', '--url', '--frames', '--gap', '--run'];
+const FLAGS = ['--views', '--phase', '--weather', '--mind', '--t', '--cols', '--width', '--scale', '--set', '--veil', '--each', '--url', '--frames', '--gap', '--run', '--walk', '--at'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 const regions = wants.includes('all') || !wants.length ? Object.keys(SPOTS) : wants;
 const views = flag('--views', 'n,e,s,w,up').split(',').flatMap((v) => (v === 'ring' ? ['n', 'e', 's', 'w'] : [v]));
 const nums = (name, fallback) => String(flag(name, fallback)).split(',').map(Number);
+const spotOf = (region) => (flag('--at') ? flag('--at').split(':').map((v) => (Number.isFinite(Number(v)) ? Number(v) : v)) : SPOTS[region]);
 const set = Object.fromEntries(flag('--set', '').split(',').filter(Boolean).map((p) => [p.split('=')[0], Number(p.split('=')[1])]));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -31,7 +34,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)));
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html`);
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/skies/studio.html${args.includes('--coded') ? '?coded' : ''}`);
 await page.waitForFunction(() => window.studioReady, null, { timeout: 180_000 });
 const shots = [];
 for (const region of regions) for (const phase of nums('--phase', 0.35)) for (const mind of nums('--mind', 0)) for (const t of nums('--t', 30)) for (const view of views) {
@@ -41,8 +44,8 @@ for (const region of regions) for (const phase of nums('--phase', 0.35)) for (co
   if (view.startsWith('w:')) {
     const [name, away = 6, bear = 0, up = 0.5, fov = 66, nth = 0] = view.slice(2).split(':').map((v, i) => (i ? Number(v) : v));
     const all = await page.evaluate(([s, w]) => window.studio.shootWonder(s, w), [
-      { region, at: SPOTS[region], phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: false, veil: Number(flag('--veil', 0)), set },
-      { name, out: away, bear, up, fov, nth, run: Number(flag('--run', 4)), frames: Number(flag('--frames', 1)), gap: Number(flag('--gap', 0.5)) },
+      { region, at: spotOf(region), phase, weather: flag('--weather', 'clear'), mind, t, scale: Number(flag('--scale', 1.6)), bare: false, veil: Number(flag('--veil', 0)), set },
+      { name, out: away, bear, up, fov, nth, run: Number(flag('--run', 4)), frames: Number(flag('--frames', 1)), gap: Number(flag('--gap', 0.5)), land: args.includes('--land'), walk: Number(flag('--walk', 0)) },
     ]);
     if (!all.length) console.log(`${region} ${name}: none about`);
     for (const [k, shot] of all.entries()) {
