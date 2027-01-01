@@ -669,8 +669,8 @@ const bunchberry: Form = {
 const litter: Form = {
   variants: [3, 2, 1], uneven: 0.12,
   make(b, level, r) {
-    dome(b, r, 'litter', by(level, 4.6, 5.8, 12.5), 0.74, { light: [1, 1] }, level === 0);
-    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 1)), k * 1.7 + r(), 1.3, 0.3, by(level, 2.7, 3.6, 8), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
+    dome(b, r, 'litter', by(level, 3.1, 4, 8.8), 0.52, { light: [1, 1] }, level === 0);
+    for (let k = 0; k < by(level, 2, 2, 1); k++) b.card(plus(v(0, -0.1, 0), bearing(k * 2 + r()), between(r, 0.3, 0.8)), k * 1.7 + r(), 0.92, 0.22, by(level, 1.9, 2.5, 5.6), 'litterside', 1, { light: [0.7, 1], flex: 0, flutter: 0.05 });
   },
 };
 
