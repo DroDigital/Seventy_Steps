@@ -18,6 +18,9 @@ too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from wor
 Since 2027-01-01 (asked for: "Both sessions can utilize Tripo AI connector for better models", "but only use the tripo model if it really looks better than doing it by code") some of the lands' living wonders
 are files too, `public/wonders/*.s7m`: made with Tripo Studio on the author's account (the Max plan) from words alone, in the Studio's own pictures, taken apart, reshaped and thinned by `tools/wonders/bake.py`.
 `tools/wonders/sources.json` has each one's words, model and task; `public/wonders/CREDITS.md` what was made of which.
+Since 2026-12-31 (asked for: "Utilize Tripo to replace all other fauna (e.g., birds and bats)") the world's small lives are files too, `public/creatures/life/*.s7m`: nine sculpts made with
+Tripo Studio on the author's account from words alone, in the Studio's own pictures, jointed, moved and thinned by `tools/fauna/bake.py`, and the cat of the Cats of Ulthar beside them.
+`tools/fauna/sources.json` has each one's model and task, docs/FAUNA_MODELS.md its words, `public/creatures/life/CREDITS.md` the credit. Their commercial use hangs on the same plan.
 
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.

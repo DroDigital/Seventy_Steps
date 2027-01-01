@@ -12,12 +12,13 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { BOSS_PRESENCE } from '../data/fxTuning';
 import { REVIEWED_EYES } from '../data/reviewedLook';
-import { EYE_LIGHT, type EyeLight, thrownBack } from '../data/eyeLights';
-import { FOG_EYES, LANTERN, LIGHT } from '../data/tuning';
+import { EYE_LIGHT, type EyeLight } from '../data/eyeLights';
+import { FOG_EYES, LIGHT } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { sight } from '../systems/perception';
 import type { Look } from './creatureLook';
 import { createEyeLights } from './eyeLights';
+import { lanternThrown } from './eyeShine';
 import { createHalos } from './halos';
 import { CELL, type SpriteAtlas } from './sprites/atlas';
 import { MIST } from './volumetricFog';
@@ -88,13 +89,7 @@ export function createCreatureGlow(g: Game, atlas: SpriteAtlas, flat: THREE.Vect
       const reached = Math.max(1 - smooth(d, far * from, far), out * (1 - smooth(d, far, far * 1.4)));
       power = EYE_LIGHT.burn * (0.72 + 0.28 * out) * reached;
     } else {
-      const { uLanternPos, uLanternColor } = worldUniforms;
-      const [lx, ly, lz] = [uLanternPos.value.x - px, uLanternPos.value.y - py, uLanternPos.value.z - pz];
-      const away = Math.hypot(lx, ly, lz) || 1;
-      const flame = Math.min(1.4, Math.max(uLanternColor.value.x, uLanternColor.value.y, uLanternColor.value.z) / (LANTERN.intensity * Math.max(...LANTERN.color)));
-      const turned = (ahead.x * lx + ahead.z * lz) / (Math.hypot(lx, lz) || 1);
-      const aside = Math.acos(Math.min(1, Math.max(-1, (lx * dx + ly * dy + lz * dz) / (away * d))));
-      power = EYE_LIGHT.shine * flame * thrownBack(away, turned, aside) + EYE_LIGHT.burn * 0.3 * (def.own ?? 0) * sees;
+      power = EYE_LIGHT.shine * lanternThrown(px, py, pz, ahead, eye) + EYE_LIGHT.burn * 0.3 * (def.own ?? 0) * sees;
     }
     power *= whole * (1 + EYES_MIND.gain * mind);
     const gain = Math.min(1, power) * LIGHT.eyeGlow.gain * 0.5;

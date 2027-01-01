@@ -63,6 +63,9 @@ export function lightsInMist(post: Uniforms): void {
 /** How large a pixel a metre off is, for a picture so many pixels high. */
 export const pixelAt = (camera: THREE.Camera, height: number): number => 2 / (height * camera.projectionMatrix.elements[5]!);
 
+/** That of the picture last drawn. */
+export const pixelNow = (): number => shared.uPixel!.value as number;
+
 const stage = new THREE.Scene(); // holds them for their own draw alone: each keeps its place in the world's scene
 stage.matrixWorldAutoUpdate = false;
 
