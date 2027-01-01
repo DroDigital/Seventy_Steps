@@ -52,6 +52,11 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const lows = lowsOf(model, legs, treads, clips);
   const floors = lows.map((low) => Math.min(0, Math.max(-FEET.sunk * model.height, low))); // what each sole stands on: the ground, or a little in it, where its maker has it so
   const hovers = lows.map((low, i) => (!legs[i].hand && low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
+  const toed = legs.map(({ bones }, i) => { // how far ahead of its ankle the toes of each are
+    const { felt, ahead: [x, z] } = treads[i];
+    const [ax, , az] = model.bones[bones[bones.length - 1]].at;
+    return Math.max(1e-3, ...felt.map(({ at }) => (at[0] - ax) * x + (at[2] - az) * z));
+  });
   let drop = 0; // how far the hips are brought down...
   let props = 0; // ...and how far the body is held up over a leg that can fold no further
   const straights = new Float32Array(legs.length); // how near straight each leg was let be...
@@ -179,7 +184,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     const { most, over, toes } = ROLL.picks;
     const u = feet.through[i];
     const goes = feet.drawn[i] ? feet.clear[i] / (FEET.skims * model.height) : Math.min(u, 1 - u) / over; // (how well it is on its way)
-    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * legs[i].length)) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
+    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * toed[i])) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
     if (by < 1e-3) return false;
     rolled(-by, ux, uz, v, 0, turn, 0);
     return true;

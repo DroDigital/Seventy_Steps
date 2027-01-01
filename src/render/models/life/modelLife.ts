@@ -359,7 +359,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
     },
     wheel(clip, cycle, dt, begins) {
       const gait = gaitOf(model, rig, clip, false);
-      wheelAt(clip, pace.yaw, roomOf(model, rig, gait), wheel);
+      wheelAt(clip, pace.yaw, bound ? Infinity : roomOf(model, rig, gait), wheel); // (who goes in bounds comes round in them, and sets no paw beside the other)
       const from = begins && feet ? wheelsFrom(gait, rig, Math.sign(wheel.round) || 1) : cycle;
       return from + Math.sign(wheel.round) * wheel.rate * dt;
     },
@@ -592,7 +592,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
       plunge?.lay(pose, stand, gone, dt, alive * (1 - strike), fresh);
       if (bound) sitsUp(bound, model, rig, stand);
-      const room = onLegs?.(pose, clipStand, stand, alive) ?? Infinity;
+      const room = Math.min(onLegs?.(pose, clipStand, stand, alive) ?? Infinity, belly?.room ?? Infinity);
       legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
       hands?.lay(pose, stand, dt);
       place?.hold(pose, stand, hurt.live ? clipStand : null);

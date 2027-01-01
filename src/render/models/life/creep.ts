@@ -395,7 +395,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         up++;
       }
 
-      const late = clamp(Math.max(...need), 1, CREEP.hurries); // through how much of its stand the one furthest behind is: it can only go when another has come down
+      const late = 1 + (clamp(Math.max(...need), 1, CREEP.hurries) - 1) * smooth(way.speed / (0.5 * radius)); // through how much of its stand the one furthest behind a body that goes is: it can only go when another has come down
 
       // where each is
       for (let i = 0; i < n; i++) {
