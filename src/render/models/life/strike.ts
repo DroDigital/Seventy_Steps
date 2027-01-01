@@ -5,9 +5,9 @@
  */
 
 import { STRIKE } from '../../../data/motion/motionTuning';
-import type { ModelClip } from '../modelFormat';
+import type { CreatureModel, ModelClip } from '../modelFormat';
 import { smooth } from './drift';
-import type { Rig } from './rig';
+import { underneath, type Rig } from './rig';
 
 export type Moment = readonly [from: number, to: number];
 
@@ -42,6 +42,18 @@ export function strikesOf(rig: Rig, clip: ModelClip): readonly Moment[] {
   strikes = momentsOf(rig, clip).filter(([a, b]) => !falls.has(a) || a !== b || from.some((f, i) => a >= f && a <= (to[i] ?? f)));
   struck.set(clip, strikes);
   return strikes;
+}
+
+/** Each frame at which something of `model` comes down on the ground in `clip`, and what that concerns: the bone that does, what bears it and what it bears (or all of it, where the mark names none). */
+export function fallsOf(model: CreatureModel, clip: ModelClip): { at: Moment; bones: ReadonlySet<number> }[] {
+  const { bones } = model;
+  return Object.entries(clip.markers).flatMap(([name, frames]) => {
+    if (!FALLS.test(name)) return [];
+    const bone = bones.findIndex((b) => b.name === name.replace(/^land\d*_?/, ''));
+    const all = new Set<number>(bone < 0 ? bones.keys() : underneath(model, bone));
+    for (let b = bone; b >= 0; b = bones[b].parent) all.add(b);
+    return frames.map((f) => ({ at: [f, f] as const, bones: all }));
+  });
 }
 
 /** How near frame `f` is to a strike: 1 in it, 0 clear of it. `root`: the time its size takes, against a man's (a giant has further to come back to its clip). */
