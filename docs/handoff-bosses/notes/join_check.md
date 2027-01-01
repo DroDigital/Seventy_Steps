@@ -9,3 +9,8 @@
 - bossGround "lies on it": the two excuses nobody asked for (root under the floor, own curl) held to Cthulhu, who alone needs them.
 - words: scuttle.ts `whole`, feet.ts wielded -> leant.
 - looked at and fine: Jenkin back, Charles's death, Bokrug arrive, Cthulhu arrive/surge/wings, Munoz's death (knees bent, feet stay), Colossus arrive.
+
+## 19:02 (by the lead)
+- The checker was cut off by the usage limit. What it had mended is committed on work/e1 ("A death that was not drawn for a while ..."): tsc clean, 2429 of 2429 of boss*, model*, life* pass.
+- Its measure over all bodies (jc/meas.mjs; base = old engine + new data, now = 9b0dbfe5a) got as far as other_gods in the alphabet; `python3 cmpm.py m_base.jsonl m_now.jsonl [who]` in jc/. Not measured yet: outsider, rhan_tegoth, shoggoth*, shub, simon, terrible, the_*, tsathoggua, umr, whisperer, wilbur, yeb, yig, yog, zann, zkauba*.
+- Worth a look among what rose: brown_jenkin `back` shinR 70>120 @56, thighR 74>115 @83 (clip frame = @ - 30), dodge tail5/footL slide; charles death armL/armR 13>42 @100, feet 18>36 @87; cthulhu_surge feelerL5_7/8 12>75 @130; bokrug arrive beards 1>8 % under @129.

@@ -43,3 +43,7 @@
 - Added to push(): SOLID.back (4): one before a body whose blow is on its way is borne straight back, not round to its side (backFrom). Medusa's dance_2 48/68 > 66/67; yig coils_3 stays 34/55 (he stands in the crook of the coil: accepted). bb_after3.json: masher mean won .02>.07; still easier for him: yog 0>88 (he lands more swings: 61 in 137 s > 74 in 113 s), dagon 25>75, cthulhu 0>38. wip commit made, to be amended into a real one.
 - COST (cost2.ts, processor time, a second of a fight; without > with): a picture at 30/60/144: outsider .87>1.39 / .42>.47 / .20>.12 ms; yig .62>1.10/.29>.30/.20>.13; cthulhu 3.85>4.38/2.05>1.74/1.35>.67; shub 2.49>3.30/1.05>.95/.79>.55; azathoth 1.24>1.96/.78>.74/.52>.31. The way-out search: no dearer than the machine's own noise (cost4.ts GO=0/1 same 99.9th)
 - HP: blades find now what he stands at: yog swings 77>96 %, dagon 75>88 % => too easy; trying health yog 1.3, dagon+hydra 1.2, cthulhu 1.08 after full_before/full_after
+
+# ss_col (sixth helper)
+- 2027-01-01 18:59 taken up at 54d89ff63 + cost table uncommitted. Commit it, merge base, run full_after/full_before in the background, read the diff meanwhile.
+- merged base (13573447b). mkbefore.sh anew. Running full_before/full_after .json/.txt (bands 12 fights, 3 players, standing+cap), pids fa.pid fb.pid (started 18:59).
