@@ -12,9 +12,9 @@ import type { Family, Form } from '../family';
 import { bearing, cross, plus, stemLine, unit, v, type Make } from '../sprout';
 import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type Tones } from './handful';
 
-const SALT: Tones = [hex('#63573f'), hex('#ad9d76'), hex('#e6dbb8')]; // the salt hay, and all that is cured and bleached
+const SALT: Tones = [hex('#5e4a35'), hex('#a68661'), hex('#dcb98f')]; // the salt hay, and all that is cured and bleached
 const OLIVE: Tones = [hex('#29291d'), hex('#5f5c42'), hex('#a8a07a')]; // what is still alive
-const OX: Tones = [hex('#331a1b'), hex('#6a3430'), hex('#b07a66')]; // the glasswort, and a leaf that has turned
+const OX: Tones = [hex('#431a17'), hex('#96382a'), hex('#cb7450')]; // the glasswort, and a leaf that has turned
 const WEED: Tones = [hex('#15140f'), hex('#37311f'), hex('#84743f')]; // what the tide has left, wet
 const FELT: Tones = [hex('#5d625c'), hex('#969b90'), hex('#d6d8c9')]; // the wormwood of the dunes
 const BONE: Tones = [hex('#857d6e'), hex('#bfb8a3'), hex('#ebe5d3')]; // dry, and dead
@@ -24,7 +24,7 @@ const [WAX, SLOE, BLOOM] = [hex('#c3c6bd'), hex('#3f4a66'), hex('#a6b4cb')];
 const [PITCH, GREY] = [hex('#2a2623'), hex('#8d887c')];
 
 const SIZES = {
-  lock: [128, 512], lockB: [128, 512], whorl: [256, 256], lockside: [256, 128],
+  lock: [128, 512], lockB: [128, 512], whorl: [256, 256], lain: [256, 256], lockside: [256, 128],
   rush: [256, 256], glass: [128, 128], glassmat: [256, 256], wrack: [256, 256], wrackside: [256, 128],
   statice: [256, 256], felt: [128, 256], feltside: [256, 128], cord: [256, 256], marram: [256, 256], marramfront: [256, 256],
   reed: [128, 512], reedfront: [128, 512], reedbank: [256, 512], dock: [256, 256],
@@ -46,21 +46,18 @@ function trail(a: Point, turn: number, long: number, bend: number, n = 10): Poin
   return out;
 }
 
-/** A lock of hay as the ebb has left it: hundreds of hairs laid one way, in strands that part and close again. */
+/** A lock of hay as the ebb has left it: loose hairs laid one way, none beginning or ending where the next one does. */
 function lock(p: Pen, r: Rng, sway: number): void {
-  for (let k = 0; k < 190; k++) {
-    const back = k / 190;
-    const side = r() * 2 - 1;
-    const from = r() < 0.42 ? 2 + 74 * (0.25 * Math.abs(side) + 0.75 * r()) * (0.5 + 0.5 * Math.sin(side * 9 + sway)) : between(r, 30, 330); // (no lock begins in a straight line)
-    const long = between(r, 150, 300) * (1 - 0.25 * Math.abs(side));
-    const a: Point = [64 + side * 40, from];
+  for (let k = 0; k < 96; k++) {
+    const back = k / 96;
+    const side = (r() * 2 - 1) * (0.5 + 0.5 * r());
+    const from = between(r, 0, 250) * (0.4 + 0.6 * r());
+    const long = between(r, 120, 268);
     const line = Array.from({ length: 12 }, (_, q): Point => {
-      const t = q / 11;
-      const y = from + long * t;
-      return [a[0] + sway * 22 * Math.sin((y / 512) * Math.PI * 1.7) - side * 26 * Math.max(0, y / 512 - 0.3) ** 1.2 + (r() - 0.5) * 3, Math.min(506, y)];
+      const y = from + long * (q / 11);
+      return [64 + side * 46 + sway * 20 * Math.sin((y / 512) * Math.PI * 1.7) - side * 8 * (y / 512) + (r() - 0.5) * 2.4, Math.min(508, y)];
     });
-    const strand = 0.84 + 0.24 * Math.sin(side * 13 + sway * 3);
-    p.stroke(line, (t) => 2.1 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.66 + 0.42 * back) * strand, 0.1 + 0.5 * (from / 512), between(r, 0.66, 1)), 0.97);
+    p.stroke(line, (t) => 1.9 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.72 + 0.34 * back) * (0.88 + 0.2 * Math.sin(side * 13 + sway * 3)), 0.14 + 0.4 * (from / 512), between(r, 0.6, 1)), 0.97);
   }
 }
 
@@ -148,6 +145,20 @@ function paint(b: Brush): void {
       p.stroke(trail(at, a + 0.9, between(r, 26, 50), 1.1, 6), (t) => 1.9 * (1 - t) + 0.5, plain(SALT, (0.72 + 0.34 * back) * strand, 0.15, between(r, 0.7, 1)));
     }
   }
+  { // and the sward from above, combed one way, in strands that close on each other and part again
+    const p = b.pen('lain');
+    for (let k = 0; k < 430; k++) {
+      const back = k / 430;
+      const [u, t0] = [r() * 2 - 1, between(r, -0.95, 0.62)];
+      const wide = 100 * Math.sqrt(Math.max(0, 1 - t0 * t0)) * (0.8 + 0.2 * r());
+      const long = between(r, 46, 96);
+      const line = Array.from({ length: 8 }, (_, q): Point => {
+        const y = 128 + t0 * 112 + long * (q / 7);
+        return [128 + u * wide + 15 * Math.sin(y * 0.021 + 1) + 6 * Math.sin(y * 0.05 + u * 4), Math.min(252, y)];
+      });
+      p.stroke(line, (t) => 1.9 * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.66 + 0.34 * back) * (0.86 + 0.2 * Math.sin(u * 11 + line[3]![1] * 0.02)), 0.1, between(r, 0.6, 1)));
+    }
+  }
   {
     const p = b.pen('lockside');
     for (let k = 0; k < 190; k++) {
@@ -159,12 +170,12 @@ function paint(b: Brush): void {
   }
   { // the black rush: needles, with a small brown head a hand from the tip
     const p = b.pen('rush');
-    for (let k = 0; k < 92; k++) {
-      const s = (r() * 2 - 1) * (0.4 + 0.6 * r());
-      const high = between(r, 130, 236) * (1 - 0.2 * Math.abs(s));
-      const line = bow([128 + s * 84, -2], [128 + s * 112 + 16, high], -s * 0.08 - 0.05, 9);
-      p.stroke(line, (t) => 2 * (1 - t) + 0.5, plain(OLIVE, 0.6 + 0.4 * (k / 92), 0, between(r, 0.6, 1)));
-      if (r() < 0.42) for (let q = 0; q < 5; q++) p.disc([line[7]![0] + (r() - 0.5) * 7, line[7]![1] + r() * 13], between(r, 1.6, 2.6), (out) => lit(DOCK[2], 0.86 - 0.4 * out));
+    for (let k = 0; k < 66; k++) {
+      const s = r() * 2 - 1;
+      const high = between(r, 84, 240) * (1 - 0.16 * Math.abs(s));
+      const line = bow([128 + s * 104, -2], [128 + s * 112 + between(r, -4, 26), high], -s * 0.05 - 0.05, 9);
+      p.stroke(line, (t) => 1.7 * (1 - t) + 0.5, plain(OLIVE, 0.66 + 0.4 * (k / 66), 0, between(r, 0.6, 1)));
+      if (r() < 0.4) for (let q = 0; q < 5; q++) p.disc([line[7]![0] + (r() - 0.5) * 7, line[7]![1] + r() * 13], between(r, 1.6, 2.6), (out) => lit(DOCK[2], 0.86 - 0.4 * out));
     }
   }
   const jointed = (p: Pen, a: Point, turn: number, long: number, k: number, forks: number): void => {
@@ -178,10 +189,11 @@ function paint(b: Brush): void {
   }
   {
     const p = b.pen('glassmat');
-    for (let k = 0; k < 130; k++) {
-      const [a, d] = [k * 2.399, Math.sqrt(1 - k / 131) * 96];
+    for (let k = 0; k < 150; k++) { // (thick in the middle, a sprig here and there at its rim)
+      const [a, d] = [r() * Math.PI * 2, 104 * r() ** 0.62];
       const at: Point = [128 + Math.sin(a) * d, 128 + Math.cos(a) * d];
-      for (let q = 0; q < 4; q++) jointed(p, at, a + (r() - 0.5) * 3.4, between(r, 14, 24), 0.74 + 0.34 * (k / 130), 0);
+      const n = d > 74 ? 2 : 4;
+      for (let q = 0; q < n; q++) jointed(p, at, a + (r() - 0.5) * 4, between(r, 15, 28), (0.66 + 0.42 * (k / 150)) * between(r, 0.86, 1.1), 0);
     }
   }
   {
@@ -429,39 +441,46 @@ function paint(b: Brush): void {
   b.mottle();
 }
 
-/** Salt hay: one lock over the next, as the last tide combed it. */
+/** Salt hay: a sward the last tide combed one way, loose locks lifted out of it, and now and then a crown where an eddy turned. */
 const salthay: Form = {
-  variants: [4, 3, 2], bows: true, uneven: 0.13,
-  make(b, level, r) {
+  variants: [5, 4, 2], bows: true, uneven: 0.13,
+  make(b, level, r, n) {
     if (level === 2) {
       dome(b, r, 'whorl', 11, 0.8, { light: [0.98, 0.98] }, false);
-      for (const turn of [0.3, 1.9]) b.card(plus(v(0, -0.1, 0), bearing(turn), 2), turn, 1.05, 0.3, 7.5, 'lockside', 1, { light: [0.66, 1.02], flex: 0.1 });
+      for (const turn of [0.3, 1.9]) b.card(plus(v(0, -0.1, 0), bearing(turn), 2), turn, 1.05, 0.3, 7.5, 'lockside', 1, { light: [0.74, 1.02], flex: 0.1 });
       return;
     }
+    const wide = by(level, 2.3, 3.5, 0);
+    const crown = n === 0;
+    for (let k = 0; k < by(level, 2, 1, 0); k++) { // the sward: it swells a little in the middle
+      const yaw = (r() - 0.5) * 0.9;
+      const at = plus(v(0, 0, 0), bearing(r() * 6.28), k * 0.9);
+      const line = [-1, -0.4, 0.3, 1].map((t) => plus(plus(at, UP, (crown ? 0.5 : 0.42) * (1 - t * t * 0.9) + 0.06 * k), bearing(yaw), t * wide));
+      b.strip(line, (t) => wide * (0.84 + 0.2 * Math.sin(Math.PI * t)), bearing(yaw + 1.57), crown ? 'whorl' : 'lain', { light: [0.9, 1], normal: unit(plus(UP, bearing(yaw), 0.15)), flex: 0.15 });
+    }
     const curl = r() < 0.5 ? 1 : -1;
-    for (let k = 0; k < by(level, 5, 3, 0); k++) {
-      const yaw = (r() - 0.5) * 1.1;
-      const foot = plus(v(0, -0.1, 0), bearing(k * 2.4), k === 0 ? 0 : between(r, 0.5, 1.5));
-      const long = between(r, 2.7, 4.2);
-      const high = between(r, 0.62, 1.05);
-      const n = by(level, 5, 3, 1);
+    for (let k = 0; k < by(level, 4, 2, 0); k++) {
+      const yaw = crown ? k * 1.57 + r() : (r() - 0.5) * 0.9;
+      const foot = plus(v(0, 0.1, 0), bearing(k * 2.4), k === 0 ? 0.2 : between(r, 0.5, 1.7));
+      const long = between(r, 2.6, 4.4);
+      const high = between(r, 0.5, 1.05);
+      const steps = by(level, 5, 3, 1);
       let p = foot;
       const line = [p];
-      for (let q = 1; q <= n; q++) {
-        const t = q / n;
-        p = plus(p, bearing(yaw + curl * 0.9 * t * t), long / n);
-        line.push(v(p.x, high * Math.sin(Math.PI * Math.min(1, 0.06 + t * 0.86)) ** 0.8 + 0.04, p.z));
+      for (let q = 1; q <= steps; q++) {
+        const t = q / steps;
+        p = plus(p, bearing(yaw + curl * 0.8 * t * t), long / steps);
+        line.push(v(p.x, high * Math.sin(Math.PI * Math.min(1, 0.06 + t * 0.84)) ** 0.8 + 0.1, p.z));
       }
-      b.strip(line, (t) => by(level, 0.72, 1.15, 1) * (0.8 + 0.3 * Math.sin(Math.PI * t)), unit(plus(bearing(yaw + 1.57 + curl * 0.5), UP, (r() - 0.5) * 0.5)), k % 2 ? 'lock' : 'lockB', { light: [0.62, 1.04], normal: unit(plus(UP, bearing(yaw), 0.3)), flex: 0.5, flutter: 0.08, bough: [0, 0.03], phase: r() });
+      b.strip(line, () => by(level, 0.66, 1.1, 1), unit(plus(bearing(yaw + 1.57 + curl * 0.5), UP, (r() - 0.5) * 0.5)), k % 2 ? 'lock' : 'lockB', { light: [0.8, 1.06], normal: unit(plus(UP, bearing(yaw), 0.3)), flex: 0.5, flutter: 0.08, bough: [0, 0.03], phase: r() });
     }
-    if (level === 0) b.card(v(0, -0.08, 0), 0.2, 1, 0.9, 1.5, 'lockside', 2, { light: [0.5, 1], flex: 0.5 }, r() * 1.2);
   },
 };
 
 const blackrush: Form = {
   variants: [3, 2, 2], bows: true, uneven: 0.1,
   make(b, level, r) {
-    stand(b, r, ['rush'], by(level, 4, 3, 2), by(level, 0.66, 1.2, 3), 1, 0.34, by(level, 2, 1, 1), { light: [0.5, 1.06], flutter: 0.08 }, by(level, 0.4, 0.6, 1.8));
+    stand(b, r, ['rush'], by(level, 4, 3, 2), by(level, 0.92, 1.4, 3), 1, 0.34, by(level, 2, 1, 1), { light: [0.5, 1.06], flutter: 0.08 }, by(level, 0.8, 0.9, 1.8));
   },
 };
 
@@ -469,8 +488,8 @@ const blackrush: Form = {
 const glasswort: Form = {
   variants: [3, 2, 2], uneven: 0.12,
   make(b, level, r) {
-    b.face(v(0, 0.42, 0), v((r() - 0.5) * by(level, 0.2, 0.1, 0.02), 1, (r() - 0.5) * by(level, 0.2, 0.1, 0.02)), by(level, 1.9, 3.1, 11.5), 'glassmat', { light: [0.86, 0.86], flex: 0 }, r() * 3);
-    for (let k = 0; k < by(level, 6, 3, 2); k++) b.card(plus(v(0, -0.08, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.6, 1.7) * by(level, 1, 1.4, 3)), k * 1.3, between(r, 0.74, 1.05), 0.05, by(level, 0.66, 1.1, 5), 'glass', 1, { light: [0.6, 1.08], flex: 0.2 });
+    b.face(v(0, 0.34, 0), v((r() - 0.5) * by(level, 0.2, 0.1, 0.02), 1, (r() - 0.5) * by(level, 0.2, 0.1, 0.02)), by(level, 1.9, 3.1, 11.5), 'glassmat', { light: [0.86, 0.86], flex: 0 }, r() * 3);
+    for (let k = 0; k < by(level, 9, 4, 2); k++) b.card(plus(v(0, -0.08, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.5, 1.9) * by(level, 1, 1.4, 3)), k * 1.3, between(r, 0.74, 1.05), 0.05, by(level, 0.66, 1.1, 5), 'glass', 1, { light: [0.6, 1.08], flex: 0.2 });
   },
 };
 
