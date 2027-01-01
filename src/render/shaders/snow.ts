@@ -147,7 +147,7 @@ export const SNOW_APPLY_GLSL = /* glsl */ `
   float span = max(length(dpx), length(dpy));
   if (snow > 0.003) {
     vec4 wide = snowOut(vWorld.xz) < min(uSnowBox.w, ${f(L.far[1])}) ? snowTap(vWorld.xz, 1.0) : vec4(0.0);
-    vec3 key = wide.a > 0.0 ? reliefKeyLight(n, lanternVis, 1.0 - (1.0 - moonVis) * uShadow.x, 0.92) : vec3(0.0, 1.0, 0.0);
+    vec3 key = wide.a > 0.0 ? reliefKeyLight(n, lanternVis, moonVis, 0.92) : vec3(0.0, 1.0, 0.0);
     Snow s = snowAt(vWorld.xz, span, wide, normalize(key + vec3(0.0, 1e-5, 0.0)), snowFirm);
     vec3 slope = vec3(s.rise.x, 0.0, s.rise.y);
     slope -= n * dot(slope, n);
@@ -171,7 +171,7 @@ export const SNOW_APPLY_GLSL = /* glsl */ `
 export const SNOW_GLINT_GLSL = /* glsl */ `
 #ifdef SNOW
   if (snowSpark > 0.01) {
-    vec3 spark = uLightColor * moonVis * snowGlint(vWorld.xz, span, uLightDir, toEye) * 2.0;
+    vec3 spark = uLightColor * moonVis * moonDisc() * snowGlint(vWorld.xz, span, uLightDir, toEye) * 2.0;
     if (falloff > 0.0) spark += uLanternColor * falloff * lanternVis * snowGlint(vWorld.xz, span, toLamp / max(ld, 0.001), toEye);
     col += spark * keyLit * snowSpark * ${f(L.glint.strength)};
   }

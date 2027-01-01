@@ -23,7 +23,7 @@ export function createMistLight(ctx: AtmContext): AtmPart {
   return {
     update(camera, time) {
       const world = !!ctx.g.overworld; // the arena keeps its own light, and so does a room under a roof
-      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.open, ctx.g.overworld?.weather, world && seesOut(camera.position.x, camera.position.z));
+      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.open, world && seesOut(camera.position.x, camera.position.z));
       aims.update(world);
       spill.update(time, world);
     },

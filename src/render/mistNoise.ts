@@ -1,21 +1,9 @@
 import * as THREE from 'three';
+import { MIST_SIZE, mistValues } from './mistLattice';
 
-export const MIST_SIZE = 32;
+export { MIST_SIZE, mistValues };
+
 let shared: THREE.Data3DTexture | undefined;
-let lattice: Uint8Array | undefined;
-
-/** The lattice's values (x fastest, then y, then z), the same bytes the texture holds: the CPU reads them too (fogBankField.ts). */
-export function mistValues(): Uint8Array {
-  if (lattice) return lattice;
-  const values = new Uint8Array(MIST_SIZE ** 3);
-  let seed = 7163;
-  for (let i = 0; i < values.length; i++) {
-    seed = Math.imul(seed, 1664525) + 1013904223;
-    values[i] = seed >>> 24;
-  }
-  lattice = values;
-  return values;
-}
 
 /** A repeating lattice for the fog march. Hardware interpolation replaces eight hashes
  * per octave. A fixed seed keeps the banks in place across scene and renderer rebuilds. */
