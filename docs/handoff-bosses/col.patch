@@ -82,7 +82,7 @@ index 000000000..3e59bcb8f
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +- a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index e2daf6106..ebf34e531 100644
+index 01d799483..cd2cee4d3 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -1002,6 +1002,12 @@ New work adds its line here, not to CLAUDE.md.
@@ -126,10 +126,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..c3336e91b
+index 000000000..c7b04cf15
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,89 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -141,7 +141,8 @@ index 000000000..c3336e91b
 +  ramp: 0.018, // metres a frame it gains each frame it goes on
 +  deeper: 1, // and by how much more of both for each metre he stands within a part, up to one metre: what has come down about him, a colossus's foot, has him out again the sooner
 +  bears: 0.1, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
-+  strides: 0.2, // ...a colossus's, whose foot comes down further off at one step than he walks in a second, up to this...
++  strides: 0.2, // ...one of a body that towers, whose foot comes down further off at one step than he walks in a second, and whose rim sways as far, up to this...
++  towers: 10, // (metres: such a body is higher than this)
 +  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
 +  ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
 +  faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
@@ -165,15 +166,17 @@ index 000000000..c3336e91b
 +  // The way out.
 +  jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
 +  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
-+  waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
-+  maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
-+  opens: 4, // metres along the way he presses within which, where there is none, the limbs in it let him out; if that does not free him, whatever stands there does...
-+  lets: 40, // ...for so many frames, and till he is clear of them
++  waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
++  maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
++  lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
 +
 +  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
 +
 +  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
-+  aim: 0.6, // metres nearer than its middle's skin a part must be before one who strikes turns to the part
++  before: 0.35, // radians off the way to its middle within which what of it he is nearest to is before him: he faces its middle then, as he does any other foe...
++  reaches: 1.1, // ...if it is no further off than this many metres, which his blade comes to; else he turns to what is nearest (systems/stance.ts `strikeAt`)...
++  beside: 1, // ...so many metres nearer for each radian that it is further round...
++  keepsTo: 0.8, // ...and what he has turned to he keeps to for so many metres more
 +};
 +
 +/** How the parts of a body that is not drawn as its model go from one clip's pose to another's (systems/solidPose.ts): in about the time the picture takes (data/motion/motionTuning.ts `BLEND`). */
@@ -216,6 +219,18 @@ index 000000000..c3336e91b
 +  the_unnamable: 1.5, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
 +  colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
 +};
+diff --git a/src/data/tuning.ts b/src/data/tuning.ts
+index 2287bc6f8..8208fec1a 100644
+--- a/src/data/tuning.ts
++++ b/src/data/tuning.ts
+@@ -156,6 +156,7 @@ export const COMBAT = {
+   muzzleHeight: 1.35,
+   shotRadius: 0.2, // revolver bullet radius for the hit test
+   limb: 2.5, // metres: a blow reaching further sweeps all it passes over, from the body out (round 19: a colossus's tentacle swept over one who stood close in)
++  knee: 0.25, // metres over the ground the attacker stands on: a blow over what lies low is brought down no lower
+   foot: 0.5, // metres: a hurt capsule's lower cap is centred no higher than this, so a wide body stands on a flat foot and is struck along its whole base (round 24: a colossus's was a sphere touching the ground at a point, and no blade reached it)
+ };
+ 
 diff --git a/src/render/aloft.ts b/src/render/aloft.ts
 index 07db4c2dc..6222cfe2f 100644
 --- a/src/render/aloft.ts
@@ -248,14 +263,14 @@ index 07db4c2dc..6222cfe2f 100644
  /** (2026-12-04) How high a creature that cannot fly where it is (`Brain.hover` 0, its archetype's above it: the Mi-Go on Earth) is drawn as it goes:
   * on the ground, but moving it hops, a clumsy hop-flight of its poor wings, each hop its own height and a pause between. */
 diff --git a/src/render/creatureViews.ts b/src/render/creatureViews.ts
-index aa00f44e8..998a24bdc 100644
+index aa00f44e8..47381505a 100644
 --- a/src/render/creatureViews.ts
 +++ b/src/render/creatureViews.ts
 @@ -21,6 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
  import { hoverOf, isUnroused, type Game } from '../systems/components';
  import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
  import { stooped } from '../systems/hurt';
-+import { holdAsDrawn } from '../systems/solidPose';
++import { holdAsDrawn } from '../systems/drawnPose';
  import { seaTimeOf } from '../systems/waterFall';
  import { roofedAt } from '../world/terrain';
  import { attackLook } from './attackLook';
@@ -288,7 +303,7 @@ index aa00f44e8..998a24bdc 100644
    };
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..940d10b3c
+index 000000000..c4a4c9a25
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
 @@ -0,0 +1,284 @@
@@ -297,7 +312,7 @@ index 000000000..940d10b3c
 + * docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he
 + * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
 + * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
-+ * time with the simulation (systems/solidPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
++ * time with the simulation (systems/drawnPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
 + * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
 + */
 +
@@ -313,7 +328,7 @@ index 000000000..940d10b3c
 +import { hoverOf, type Game } from '../../systems/components';
 +import { MODEL_PREFIX, resolveCreature } from '../../systems/creatures';
 +import { actBegins } from '../../systems/fightPhase';
-+import type { DrawnBodies } from '../../systems/solidPose';
++import type { DrawnBodies } from '../../systems/drawnPose';
 +import { roomOf } from '../../systems/squeeze';
 +import { seaTimeOf } from '../../systems/waterFall';
 +import { beyondOf, pastSill } from './modelBeyond';
@@ -865,6 +880,38 @@ index 000000000..dd74782d6
 +  const down = Math.min(1, (w[1] - f) / ALOFT.fall);
 +  return ALOFT.height * Math.min(up, 1 - (1 - down) * (1 - down));
 +}
+diff --git a/src/systems/combat.ts b/src/systems/combat.ts
+index 5def8c704..110feb017 100644
+--- a/src/systems/combat.ts
++++ b/src/systems/combat.ts
+@@ -214,7 +214,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
+ }
+ 
+ const SHOVE_FRAMES = 12;
+-const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
++const KNEE = COMBAT.knee;
+ 
+ /** Pushes a body `metres` straight away from `from`, over a few frames (movement.ts moves it). */
+ export function shove(g: Game, target: Entity, from: V3, metres: number): void {
+@@ -239,7 +239,8 @@ export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
+ /**
+  * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
+  * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
+- * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
++ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee; so is one that passes over what of a horror lies before
++ * him on the ground (2027-01-01: its ropes, its tail and its hem hold his feet off it now, solid.ts, and he stood at them and struck the air over them).
+  */
+ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
+   const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
+@@ -247,7 +248,7 @@ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1:
+   const hand = { x: from.x, y: s1.y, z: from.z };
+   const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
+   const best = swept.gap2 < tip.gap2 ? swept : tip;
+-  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
++  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !(liesLow(g, t) || g.ecs.c.body.get(t)?.solid)) return best;
+   const knee = from.y + KNEE;
+   return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
+ }
 diff --git a/src/systems/components.ts b/src/systems/components.ts
 index 1e31a1fc5..09ee5c886 100644
 --- a/src/systems/components.ts
@@ -889,11 +936,100 @@ index 92c3bf6f0..19021365b 100644
    setDown(g.ecs.c.body.get(e)!, def, at.yaw); // (2026-12-28) and one that cannot walk stays where it was set
    if (foe) g.ecs.c.journey.set(e, home);
    g.ecs.c.dread.set(e, dreadOf(def, land));
+diff --git a/src/systems/drawnPose.ts b/src/systems/drawnPose.ts
+new file mode 100644
+index 000000000..5d7fc7cb1
+--- /dev/null
++++ b/src/systems/drawnPose.ts
+@@ -0,0 +1,40 @@
++/**
++ * The great adversaries' bodies as they are drawn, for the simulation (docs/BOSS_SOLID.md): the picture's side plays each of them along with it, a step at a time
++ * (render/models/livingBodies.ts), and hands its parts in here. What he walks into (solidPose.ts) and what his blade and his ball find (hurtParts.ts) is then the
++ * body he sees. Where a body is drawn as its sprite, or nothing is drawn (the bots' fights, most of the tests), or it is too far off to be followed, there is
++ * nothing here, and its clips stand in. Pure: no Three.js.
++ */
++
++import type { Entity } from '../core/ecs';
++import type { Body, Game } from './components';
++
++/** The bodies of a game as they are drawn. */
++export interface DrawnBodies {
++  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
++  step(e: Entity): Float32Array | null;
++}
++const drawn = new WeakMap<Game, DrawnBodies>();
++/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
++export const holdAsDrawn = (g: Game, bodies: DrawnBodies): void => void drawn.set(g, bodies);
++
++export interface DrawnPose {
++  pose: Float32Array;
++  frame: number; // the step it is of
++}
++const last = new WeakMap<Body, DrawnPose>();
++
++/** Takes the body of `e` on by a step, and answers its parts as it is drawn then; null for one that is not. */
++export function stepDrawn(g: Game, e: Entity, body: Body): Float32Array | null {
++  const pose = drawn.get(g)?.step(e) ?? null;
++  const was = last.get(body);
++  if (!pose) last.delete(body);
++  else if (was) [was.pose, was.frame] = [pose, g.frame];
++  else last.set(body, { pose, frame: g.frame });
++  return pose;
++}
++
++/** Its `n` parts as it was drawn in this step or in the one before (it is taken on once its blows are judged); null for one that is not followed. */
++export function drawnPose(g: Game, body: Body, n: number): DrawnPose | null {
++  const k = last.get(body);
++  return k && g.frame - k.frame <= 1 && k.pose.length === n * 7 ? k : null;
++}
 diff --git a/src/systems/hurtParts.ts b/src/systems/hurtParts.ts
-index 615e122fe..afb26a6f1 100644
+index 615e122fe..d179e7b1b 100644
 --- a/src/systems/hurtParts.ts
 +++ b/src/systems/hurtParts.ts
-@@ -118,7 +118,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
+@@ -20,6 +20,7 @@ import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from
+ import { SIM } from '../data/tuning';
+ import { moveDef } from './actions';
+ import { hoverOf, type Body, type Game } from './components';
++import { drawnPose } from './drawnPose';
+ import { actBegins } from './fightPhase';
+ import { stooped } from './hurt';
+ import { standsAt, turnApart } from './placed';
+@@ -81,18 +82,32 @@ const posed = new WeakMap<Body, Posed>();
+ 
+ /**
+  * Its parts' capsules in the world now, seven floats each (two ends and a radius), and how many; null for a body with no shape.
+- * The array is the body's own: read it before the body is asked again.
++ * The array is the body's own: read it before the body is asked again. `frame`: the step its pose is of, where it is the body as it is drawn.
+  */
+ export function partsNow(g: Game, e: Entity): Posed | null {
+   const body = g.ecs.c.body.get(e);
+   const s = shapeOf(body);
+   const tr = g.ecs.c.transform.get(e);
+   if (!body || !s || !tr) return null;
+-  const { clip, frame } = hurtPose(g, e, s);
+   const scale = body.height / s.height;
+   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
+   let p = posed.get(body);
+   if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, felt: 0, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
++  const seen = drawnPose(g, body, p.n);
++  if (seen) { // (2027-01-01) a great adversary near him is struck where it is drawn, as it holds him off where it is drawn (solid.ts): by its clip alone a blade went by the arm he stood against
++    const faces = body.post ?? tr.yaw;
++    if (p.clip === null && p.frame === seen.frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === faces) return p;
++    p.caps.set(seen.pose);
++    p.top = stand(p.caps, p.n, tr.pos.x, y0, tr.pos.z, faces, scale);
++    p.clip = null;
++    p.frame = seen.frame;
++    p.x = tr.pos.x;
++    p.y = y0;
++    p.z = tr.pos.z;
++    p.yaw = faces;
++    return p;
++  }
++  const { clip, frame } = hurtPose(g, e, s);
+   const { x: x0, z: z0, yaw } = standsAt(body, tr); // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone); (2026-12-28) one walked round on its corners, as it stands on them
+   const risen = body.placed?.risen; // (2026-12-28) and what of it is part of the floor, or came up through it, where that is (placed.ts)
+   const room = roomOf(body); // (2026-12-22) the walls about a body with no bones in it (squeeze.ts)
+@@ -118,7 +133,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   * Stands `n` capsules, posed in the body's own frame, in the world where the body is; answers the top of them. This and `nearestPart` run for every
   * part of every body several times a frame: they make no object or array for a part (2026-12-30: that was a third of all the time a fight took).
   */
@@ -965,10 +1101,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..5df6d5ed2
+index 000000000..01b492763
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,656 @@
+@@ -0,0 +1,740 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1009,7 +1145,7 @@ index 000000000..5df6d5ed2
 +  pace: number;
 +  deep: number; // how deep he still stood in a part as the last step ended
 +  pressed: number;
-+  out: number; // 0: he is held; 1: the limbs that stand in the way he presses let him out; 2: whatever stands there does...
++  out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
 +  opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
 +  left: number; // ...for so many frames yet, and till he is clear of it...
 +  through: boolean; // ...as he was not when the last step ended...
@@ -1036,6 +1172,7 @@ index 000000000..5df6d5ed2
 +let allow = new Float32Array(256);
 +let whose = new Int32Array(256);
 +let which = new Int32Array(256);
++let kinds = new Uint8Array(256);
 +let [midX, midZ] = [new Float32Array(256), new Float32Array(256)];
 +let count = 0;
 +
@@ -1051,10 +1188,11 @@ index 000000000..5df6d5ed2
 +  allow = grow(allow, 1);
 +  midX = grow(midX, 1);
 +  midZ = grow(midZ, 1);
-+  const [w, i] = [new Int32Array(size), new Int32Array(size)];
++  const [w, i, k] = [new Int32Array(size), new Int32Array(size), new Uint8Array(size)];
 +  w.set(whose);
 +  i.set(which);
-+  [whose, which] = [w, i];
++  k.set(kinds);
++  [whose, which, kinds] = [w, i, k];
 +}
 +
 +let [outX, outZ] = [0, 0]; // the way out of the part last measured
@@ -1127,6 +1265,7 @@ index 000000000..5df6d5ed2
 +    for (let k = 0; k < 7; k++) near[w + k] = caps[o + k];
 +    whose[count] = id;
 +    which[count] = i;
++    kinds[count] = p.kind[i];
 +    midX[count] = p.x;
 +    midZ[count] = p.z;
 +    allow[count] = 0;
@@ -1134,10 +1273,19 @@ index 000000000..5df6d5ed2
 +  }
 +}
 +
-+/** The deepest he stands in what is about him, past what each part is allowed. */
-+function worst(x: number, y: number, z: number, radius: number, height: number): number {
++/** Whether the part at `o` of those about him is near enough to (x, z) to be measured. */
++function beside(o: number, x: number, z: number, radius: number): boolean {
++  const reach = near[o + 6] + radius;
++  const [ax, bx] = [near[o], near[o + 3]];
++  if ((ax < bx ? ax : bx) - reach > x || (ax > bx ? ax : bx) + reach < x) return false;
++  const [az, bz] = [near[o + 2], near[o + 5]];
++  return (az < bz ? az : bz) - reach <= z && (az > bz ? az : bz) + reach >= z;
++}
++
++/** The deepest he stands in what is about him, past what each part is allowed; not in what is of the kind `but`. */
++function worst(x: number, y: number, z: number, radius: number, height: number, but = 0): number {
 +  let deep = 0;
-+  for (let k = 0; k < count; k++) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
++  for (let k = 0; k < count; k++) if (!(kinds[k] & but) && beside(k * 7, x, z, radius)) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
 +  return deep;
 +}
 +
@@ -1149,6 +1297,7 @@ index 000000000..5df6d5ed2
 +    let [k, bx, bz] = [-1, 0, 0];
 +    deep = 0;
 +    for (let j = 0; j < count; j++) {
++      if (!beside(j * 7, atX, atZ, radius)) continue;
 +      const over = depthOf(near, j * 7, atX, y, atZ, radius, height, midX[j], midZ[j]) - allow[j];
 +      if (over > deep) [deep, k, bx, bz] = [over, j, outX, outZ];
 +    }
@@ -1159,15 +1308,16 @@ index 000000000..5df6d5ed2
 +  return worst(atX, y, atZ, radius, height);
 +}
 +
++const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
 +const trial = { x: 0, y: 0, z: 0 };
-+/** Whether one could stand at (x, z): clear of the parts about him, and of the walls. */
-+function stands(g: Game, x: number, y: number, z: number, radius: number, height: number): boolean {
-+  if (worst(x, y, z, radius, height) > SOLID.skin) return false;
++/** Whether one could stand at (x, z): clear of the parts about him (but for those of the kind `but`), and of the walls. */
++function stands(g: Game, x: number, y: number, z: number, radius: number, height: number, but = 0): boolean {
++  if (worst(x, y, z, radius, height, but) > SOLID.skin) return false;
 +  trial.x = x;
 +  trial.y = y;
 +  trial.z = z;
 +  resolveCapsule(g.world, trial, radius, height, !!g.overworld);
-+  return Math.hypot(trial.x - x, trial.z - z) < 0.02;
++  return Math.hypot(trial.x - x, trial.z - z) < WALLED;
 +}
 +
 +/** How far off the ring `i` is that is looked at for a free place: the further, the further apart. */
@@ -1190,31 +1340,67 @@ index 000000000..5df6d5ed2
 +  }
 +}
 +
-+/** Whether there is a way on foot from where he stands to out past `reach` metres from (cx, cz), over ground clear of what is about him. */
-+function wayOut(g: Game, at: { x: number; y: number; z: number }, cx: number, cz: number, reach: number, radius: number, height: number): boolean {
++const CELLS = 4096; // either way, of the net that is laid about him to look for a way out
++const BEGUN = CELLS * 2 * CELLS + CELLS; // his own place in it
++const acrossOf = (cell: number): number => Math.floor(cell / (2 * CELLS)) - CELLS;
++const alongOf = (cell: number): number => (cell % (2 * CELLS)) - CELLS;
++const STEPS = [2 * CELLS, -2 * CELLS, 1, -1];
++
++/**
++ * Whether the place `begun` is in the open: a way leads from there on foot, clear of all that is about him, to out past `reach` metres from (cx, cz), or over
++ * ground too wide to be called a pocket (within the walls of a hall no way may lead further out than a giant's arms). `been` has every place that was looked at.
++ */
++function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number, cx: number, cz: number, reach: number, radius: number, height: number, been: Set<number>): boolean {
 +  const { cell, most } = SOLID.maze;
-+  const seen = new Set<number>([0]);
-+  const next: number[] = [0, 0];
-+  while (next.length && seen.size < most) {
++  const next: number[] = [begun];
++  let wide = 0;
++  been.add(begun);
++  while (next.length) {
 +    // the furthest out first: where there is a way, it is soon found
 +    let best = 0;
 +    let far = -1;
-+    for (let i = Math.max(0, next.length - 80); i < next.length; i += 2) {
-+      const d = (at.x + next[i] * cell - cx) ** 2 + (at.z + next[i + 1] * cell - cz) ** 2;
++    for (let i = Math.max(0, next.length - 40); i < next.length; i++) {
++      const d = (at.x + acrossOf(next[i]) * cell - cx) ** 2 + (at.z + alongOf(next[i]) * cell - cz) ** 2;
 +      if (d > far) [far, best] = [d, i];
 +    }
-+    const [ix, iz] = [next[best], next[best + 1]];
-+    next.splice(best, 2);
-+    if (far > reach * reach) return true;
-+    for (let k = 0; k < 4; k++) {
-+      const [jx, jz] = [ix + (k === 0 ? 1 : k === 1 ? -1 : 0), iz + (k === 2 ? 1 : k === 3 ? -1 : 0)];
-+      const key = (jx + 4096) * 8192 + jz + 4096;
-+      if (seen.has(key)) continue;
-+      seen.add(key);
-+      if (stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height)) next.push(jx, jz);
++    if (far > reach * reach || ++wide > most) return true;
++    const here = next.splice(best, 1)[0];
++    for (const by of STEPS) {
++      const there = here + by;
++      if (been.has(there)) continue;
++      been.add(there);
++      if (stands(g, at.x + acrossOf(there) * cell, at.y, at.z + alongOf(there) * cell, radius, height)) next.push(there);
 +    }
 +  }
-+  return seen.size >= most;
++  return false;
++}
++
++/**
++ * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
++ * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket.
++ */
++function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>): number[] | null {
++  const { cell, most, cone } = SOLID.maze;
++  const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
++  const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
++  for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
++    const [x, z] = [acrossOf(here) * cell, alongOf(here) * cell];
++    const on = x * goX + z * goZ;
++    if (!shut.has(here) && on > cone * Math.hypot(x, z) && stands(g, at.x + x, at.y, at.z + z, radius, height) && inOpen(g, at, here, cx, cz, reach, radius, height, shut)) {
++      const way = [here];
++      while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
++      return way;
++    }
++    if (on < -2 * cell) continue; // (not back the way he comes from)
++    for (const by of STEPS) {
++      const there = here + by;
++      if (came.has(there)) continue;
++      came.set(there, here);
++      const [nx, nz] = [at.x + acrossOf(there) * cell, at.z + alongOf(there) * cell];
++      if (stands(g, nx, at.y, nz, radius, height, but)) (next[hard + 1 + Math.ceil(worst(nx, at.y, nz, radius, height) * 10)] ??= []).push(there);
++    }
++  }
++  return null;
 +}
 +
 +/** Whether `who` is where the parts of a body are to be met: on his feet, and neither walked, carried nor falling. */
@@ -1335,9 +1521,8 @@ index 000000000..5df6d5ed2
 +      if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
 +      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
 +    } else if (begun < count && stage === 'holds') {
-+      const great = hasStance(g, id);
-+      ram = Math.max(ram, flies ? SOLID.ram : great ? SOLID.strides : 0);
-+      if (!flies && !ba?.move && great && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
++      ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
++      if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
 +      const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
 +      if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
 +    }
@@ -1458,7 +1643,17 @@ index 000000000..5df6d5ed2
 +  const [borne, onX, onZ, awayX, awayZ] = [ram, walkX, walkZ, offX, offZ];
 +  [atX, atZ] = [tr.pos.x, tr.pos.z];
 +  let left = clear(y, radius, height);
-+  if (left > SOLID.jammed) { // between two of them, or with one all about him
++  for (let i = 0; i < 4 && left <= SOLID.jammed; i++) { // the short way may lead into a wall: then along it, if that frees him too
++    [trial.x, trial.y, trial.z] = [atX, y, atZ];
++    resolveCapsule(g.world, trial, radius, height, who === g.player.id && !!g.overworld);
++    if (Math.hypot(trial.x - atX, trial.z - atZ) < WALLED) break;
++    if (i === 3) left = Infinity;
++    else {
++      [atX, atZ] = [trial.x, trial.z];
++      left = clear(y, radius, height);
++    }
++  }
++  if (left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
 +    if (--h.sought <= 0) {
 +      h.sought = SOLID.seek.every;
 +      gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -1479,13 +1674,15 @@ index 000000000..5df6d5ed2
 +    dx += onZ * side * far * SOLID.aside;
 +    dz -= onX * side * far * SOLID.aside;
 +  }
-+  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs
-+    dx += awayX * far;
-+    dz += awayZ * far;
++  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
++    const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
++    dx += awayX * off;
++    dz += awayZ * off;
 +  }
 +  const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
 +  if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
-+  const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
++  const sudden = h.deep <= 0 && deep > 1.5 * borne; // it did not come to where he is, it is there: a limb that has struck and is a body again, one he was let into. He is eased out of it, and not with a jolt
++  const comes = sudden ? 0 : Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
 +  const haste = 1 + SOLID.deeper * Math.min(1, deep);
 +  h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
 +  const go = h.pace + comes;
@@ -1541,28 +1738,51 @@ index 000000000..5df6d5ed2
 +  h.pressed = 0;
 +  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
 +  gatherAll(g, h, who, tr, from, radius, height, wide * 2, 'looks');
-+  if (h.out === 0) {
-+    if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;
-+  }
-+  h.out = Math.min(2, h.out + 1);
++  const pace = Math.hypot(m.vx, m.vz);
++  [h.goX, h.goZ] = [m.vx / pace, m.vz / pace];
++  const pocket = new Set<number>();
++  if (h.out === 0 && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return;
 +  h.left = SOLID.lets;
-+  open(g, h, tr.pos, m.vx, m.vz, radius, height);
-+}
-+
-+/** Opens to him what of the parts about him stands in the way he goes: nothing else of it, and nothing that comes at him after. */
-+function open(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
-+  const pace = Math.hypot(vx, vz) || 1;
-+  [h.goX, h.goZ] = [vx / pace, vz / pace];
-+  const far = h.out > 1 ? wide * 2 : SOLID.opens;
++  while (++h.out < 3) { // by the thinnest that lets him out: between two ropes, and not through a foot
++    const kind = h.out === 1 ? THIN : LIMB;
++    const way = wayOut(g, tr.pos, h.goX, h.goZ, cx, cz, wide + radius, radius, height, kind, pocket);
++    if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
++  }
++  h.out = 3; // (or straight on, whatever stands there)
 +  for (let k = 0; k < count; k++) {
-+    const p = solidParts(g, whose[k])!;
-+    if (h.out < 2 && !(p.kind[which[k]] & LIMB)) continue;
-+    let on = h.opens.get(whose[k]);
-+    if (!on || on.length !== p.n) h.opens.set(whose[k], (on = new Uint8Array(p.n)));
-+    for (let d = 0; d <= far && !on[which[k]]; d += radius / 2) {
-+      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) > 0) on[which[k]] = 1;
++    for (let d = 0; d <= wide * 2; d += radius / 2) {
++      if (depthOf(near, k * 7, tr.pos.x + h.goX * d, tr.pos.y, tr.pos.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
++      letBy(g, h, k);
++      break;
 +    }
 +  }
++}
++
++const letBy = (g: Game, h: Hold, k: number): void => {
++  const n = solidParts(g, whose[k])!.n;
++  let on = h.opens.get(whose[k]);
++  if (!on || on.length !== n) h.opens.set(whose[k], (on = new Uint8Array(n)));
++  on[which[k]] = 1;
++};
++
++/** Opens to him the limbs of the kind `kind` that the way `way` leads through, and nothing else, and sends him past the first of them; false where it leads through none. */
++function opened(g: Game, h: Hold, at: { x: number; y: number; z: number }, way: readonly number[], kind: number, radius: number, height: number): boolean {
++  const { cell } = SOLID.maze;
++  let [through, past, to] = [false, false, way[0]];
++  for (let i = way.length - 1; i >= 0; i--) {
++    const [x, z] = [at.x + acrossOf(way[i]) * cell, at.z + alongOf(way[i]) * cell];
++    let clear = true;
++    for (let k = 0; k < count; k++) {
++      if (!(kinds[k] & kind) || depthOf(near, k * 7, x, at.y, z, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
++      letBy(g, h, k);
++      [clear, through] = [false, true];
++    }
++    if (clear && through && !past) [past, to] = [true, way[i]];
++  }
++  const far = Math.hypot(acrossOf(to), alongOf(to));
++  if (!through || far === 0) return false;
++  [h.goX, h.goZ] = [acrossOf(to) / far, alongOf(to) / far];
++  return true;
 +}
 +
 +/**
@@ -1627,16 +1847,15 @@ index 000000000..5df6d5ed2
 +}
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 new file mode 100644
-index 000000000..296eee4e6
+index 000000000..9081df8a4
 --- /dev/null
 +++ b/src/systems/solidPose.ts
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,153 @@
 +/**
-+ * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. A blade finds each where
-+ * the clip of its blow has it, and out of a blow where it mostly is. Who walks into it meets what he sees: its feet where they were set down, its head turned to him, its tail and its
-+ * hem behind it in a turn. All of that is the body's life, laid over its clips as it is drawn (docs/BOSS_MOTION.md), so the picture's side plays each such body along with the
-+ * simulation and hands its parts in (`holdAsDrawn`: render/models/livingBodies.ts), and nothing here knows how. Where a body is drawn as its sprite, or nothing is drawn (the bots'
-+ * fights, most of the tests), its clips stand in, and its parts go over from one pose to the next where a blade finds them in the new one at once. Pure: no Three.js.
++ * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. Who walks into it meets
++ * what he sees: its feet where they were set down, its head turned to him, its tail and its hem behind it in a turn. All of that is the body's life, laid over its clips as it is
++ * drawn (docs/BOSS_MOTION.md), and is handed in from the picture's side (drawnPose.ts). Where nothing of it is drawn its clips stand in, and its parts go over from one pose to the
++ * next where a blade finds them in the new one at once. Pure: no Three.js.
 + */
 +
 +import type { Entity } from '../core/ecs';
@@ -1646,6 +1865,7 @@ index 000000000..296eee4e6
 +import { SIM } from '../data/tuning';
 +import { aloftLift } from './aloft';
 +import { hoverOf, type Body, type Game } from './components';
++import { stepDrawn } from './drawnPose';
 +import { hurtPose, shapeOf, stand } from './hurtParts';
 +import { standsAt, turnApart } from './placed';
 +import { roomOf } from './squeeze';
@@ -1667,15 +1887,6 @@ index 000000000..296eee4e6
 +  yaw: number;
 +  reach: number; // metres from there past which no part of it is
 +}
-+
-+/** The bodies of a game as they are drawn. */
-+export interface DrawnBodies {
-+  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
-+  step(e: Entity): Float32Array | null;
-+}
-+const drawn = new WeakMap<Game, DrawnBodies>();
-+/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
-+export const holdAsDrawn = (g: Game, bodies: DrawnBodies): void => void drawn.set(g, bodies);
 +
 +interface Kept extends SolidParts {
 +  asset: string | undefined;
@@ -1753,10 +1964,10 @@ index 000000000..296eee4e6
 +  if (!k.shape || k.step === g.frame) return;
 +  if (g.frame > k.step + 2) [k.plays, k.left] = ['', 0]; // (long unasked: it has no pose to come out of)
 +  k.step = g.frame;
-+  const seen = near ? drawn.get(g)?.step(e) : undefined;
-+  k.seen = !!seen && seen.length === k.pose.length;
-+  if (k.seen) {
-+    k.pose.set(seen!);
++  const seen = near ? stepDrawn(g, e, body) : null;
++  k.seen = seen?.length === k.pose.length;
++  if (seen && k.seen) {
++    k.pose.set(seen);
 +    k.plays = '';
 +  } else byClips(g, e, k, k.shape, true);
 +}
@@ -1794,24 +2005,40 @@ index 000000000..296eee4e6
 +  return k;
 +}
 diff --git a/src/systems/stance.ts b/src/systems/stance.ts
-index 83e0e49c5..5114be824 100644
+index 83e0e49c5..7896dac85 100644
 --- a/src/systems/stance.ts
 +++ b/src/systems/stance.ts
-@@ -11,6 +11,7 @@
+@@ -11,9 +11,11 @@
  
  import type { Entity } from '../core/ecs';
  import { STANCE, ZONES } from '../data/bossTuning';
 +import { SOLID } from '../data/solidTuning';
++import { COMBAT } from '../data/tuning';
  import type { HurtShape } from '../data/hurt/shape';
- import type { Game } from './components';
- import { nearestPart, partsNow, shapeOf } from './hurtParts';
-@@ -96,11 +97,16 @@ const away = (x: number, z: number): [number, number] => {
+-import type { Game } from './components';
+-import { nearestPart, partsNow, shapeOf } from './hurtParts';
++import type { Body, Game } from './components';
++import { partsNow, shapeOf } from './hurtParts';
+ 
+ /** The parts a body stands on (legs, feet, grounded forepaws, and the arched tendrils Mother Hydra stands on, 2026-12-20): what keeps another out from under a colossus. */
+ const LEG = /^(shin|foot|paw|stalk)/;
+@@ -93,14 +95,60 @@ const away = (x: number, z: number): [number, number] => {
+   return d > 1e-6 ? [x / d, z / d] : [1, 0];
+ };
+ 
++const MIDDLE = -1;
++/** What of a horror was turned to last: its middle, or a part. */
++const turned = new WeakMap<Body, number>();
++
  /**
-  * Where one standing at `from` turns to strike a body, and how far its skin is: a colossus with a model at the nearest of its parts
-  * to a blade swung at his waist (STANCE.blade), and how far that blade's line is from its skin (a lock or a blade's assist that turned him to its middle, standing among its
+- * Where one standing at `from` turns to strike a body, and how far its skin is: a colossus with a model at the nearest of its parts
+- * to a blade swung at his waist (STANCE.blade), and how far that blade's line is from its skin (a lock or a blade's assist that turned him to its middle, standing among its
 - * legs, faced him at nothing); any other body at its place, its skin its radius off.
-+ * legs, faced him at nothing), and so a horror of which a part stands well nearer him than its middle does (2026-12-31: its tail, a wing, an arm laid on the
-+ * ground, which hold him off now: solid.ts); any other body at its place, its skin its radius off.
++ * Where one standing at `from` turns to strike a body, and how far its skin is there. A colossus with a model: the part of it that is nearest to his blade, from his knee to his waist
++ * (a lock or a blade's assist that turned him to its middle, standing among its legs, faced him at nothing). Any other horror with one (2026-12-31: every part of it holds him off now,
++ * solid.ts): its middle, as long as something of it lies before him on the way there that his blade comes to; else the nearest part too, a tail, a wing, an arm laid on the ground, and
++ * the further round it is the nearer it has to be. What he has turned to he keeps to till another is well nearer, or he would look from one of its ropes to the next as they swing. Any
++ * other body: its place, its skin its radius off.
   */
  export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
    const at = g.ecs.c.transform.get(e)?.pos;
@@ -1819,12 +2046,48 @@ index 83e0e49c5..5114be824 100644
 -  const part = hasStance(g, e) ? nearestPart(g, e, { x: from.x, y: from.y + STANCE.blade, z: from.z }) : null;
 -  return part ? { x: part.x, z: part.z, gap: part.gap } : { x: at.x, z: at.z, gap: Math.hypot(at.x - from.x, at.z - from.z) - (g.ecs.c.body.get(e)?.radius ?? 0) };
 +  const b = g.ecs.c.body.get(e);
-+  const gap = Math.hypot(at.x - from.x, at.z - from.z) - (b?.radius ?? 0);
++  const [mx, mz] = [at.x - from.x, at.z - from.z];
++  const far = Math.hypot(mx, mz);
++  const gap = far - (b?.radius ?? 0);
 +  const stands = hasStance(g, e);
-+  const part = stands || b?.solid ? nearestPart(g, e, { x: from.x, y: from.y + STANCE.blade, z: from.z }) : null;
-+  if (part && (stands || part.gap < gap - SOLID.aim)) return { x: part.x, z: part.z, gap: part.gap };
-+  return { x: at.x, z: at.z, gap: part ? Math.min(gap, part.gap) : gap };
++  const p = b && (b.solid || stands) ? partsNow(g, e) : null;
++  if (!b || !p) return { x: at.x, z: at.z, gap };
++  const last = turned.get(b) ?? MIDDLE;
++  const among = stands || far < b.radius / 2; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
++  let before = Infinity;
++  const beside = { x: at.x, z: at.z, gap: Infinity };
++  let [least, part] = [Infinity, MIDDLE];
++  for (let i = 0; i < p.n; i++) {
++    for (const y of AIMED) {
++      const near = towards(p.caps, i * 7, from.x, from.y + y, from.z);
++      const off = among ? 0 : aside(AT.x - from.x, AT.z - from.z, mx, mz);
++      if (!among && off < SOLID.before && near < before) before = near;
++      const cost = near + off * SOLID.beside - (i === last ? SOLID.keepsTo : 0);
++      if (cost < least) [least, part, beside.x, beside.z, beside.gap] = [cost, i, AT.x, AT.z, near];
++    }
++  }
++  const comes = (to: number, was: boolean): boolean => to < SOLID.reaches + (was ? SOLID.keepsTo : 0);
++  if (among || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
++    turned.set(b, part);
++    return beside;
++  }
++  turned.set(b, MIDDLE);
++  return { x: at.x, z: at.z, gap: Math.min(before, Math.max(gap, beside.gap)) };
++}
++
++const AIMED = [COMBAT.knee, STANCE.blade] as const;
++const AT = { x: 0, z: 0 }; // the point of its line that the part last asked is nearest at
++/** How far (x, y, z) is from the skin of the capsule at `o`. */
++function towards(c: Float32Array, o: number, x: number, y: number, z: number): number {
++  const [dx, dy, dz] = [c[o + 3] - c[o], c[o + 4] - c[o + 1], c[o + 5] - c[o + 2]];
++  const span = dx * dx + dy * dy + dz * dz;
++  const t = span > 1e-9 ? Math.min(1, Math.max(0, ((x - c[o]) * dx + (y - c[o + 1]) * dy + (z - c[o + 2]) * dz) / span)) : 0;
++  AT.x = c[o] + dx * t;
++  AT.z = c[o + 2] + dz * t;
++  return Math.max(0, Math.hypot(x - AT.x, y - c[o + 1] - dy * t, z - AT.z) - c[o + 6]);
  }
++/** The angle between two ways across the ground, radians. */
++const aside = (ax: number, az: number, bx: number, bz: number): number => Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
 diff --git a/src/systems/tactics.ts b/src/systems/tactics.ts
 index c7dafaf0a..b24d48fc9 100644
 --- a/src/systems/tactics.ts
@@ -1857,7 +2120,7 @@ index c7dafaf0a..b24d48fc9 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
 diff --git a/tests/asDrawn.ts b/tests/asDrawn.ts
 new file mode 100644
-index 000000000..f65ef3e23
+index 000000000..5750003de
 --- /dev/null
 +++ b/tests/asDrawn.ts
 @@ -0,0 +1,21 @@
@@ -1868,7 +2131,7 @@ index 000000000..f65ef3e23
 +
 +import { livingBodies, type LivingBodies } from '../src/render/models/livingBodies';
 +import type { Game } from '../src/systems/components';
-+import { holdAsDrawn } from '../src/systems/solidPose';
++import { holdAsDrawn } from '../src/systems/drawnPose';
 +import { loadedOf } from './lifeRig';
 +
 +const played = new WeakMap<Game, LivingBodies>();
@@ -1884,10 +2147,10 @@ index 000000000..f65ef3e23
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..8ecf80138
+index 000000000..99f0ee0b3
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,406 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -1901,11 +2164,14 @@ index 000000000..8ecf80138
 +import { SOLID } from '../src/data/solidTuning';
 +import { moveDef, startMove } from '../src/systems/actions';
 +import type { Game } from '../src/systems/components';
++import { joinCompanion } from '../src/systems/coop';
 +import { stepGame } from '../src/systems/game';
 +import { shapeOf } from '../src/systems/hurtParts';
-+import { hasStance } from '../src/systems/stance';
-+import { isSolid, partsPush } from '../src/systems/solid';
++import { setLock } from '../src/systems/lockOn';
++import { hasStance, strikeAt } from '../src/systems/stance';
++import { isSolid, partsPush, solidSystem } from '../src/systems/solid';
 +import { solidParts, THIN, type SolidParts } from '../src/systems/solidPose';
++import { press } from './helpers';
 +import { actsOf, ahead, deepest, depthIn, FIGHTS, freeze, hush, put, set, skinAt, through } from './solidMeasure';
 +
 +const at = (key: string): ReturnType<typeof set> => {
@@ -2037,6 +2303,74 @@ index 000000000..8ecf80138
 +}
 +const OFF = 1.1; // metres from the limb he starts at
 +
++describe('and he can strike what holds him off', () => {
++  it.each(KEYS)('%s: a blow struck at its skin, from wherever he comes up to it, finds it', (key) => {
++    const { g, boss } = at(key);
++    const c = g.ecs.c;
++    let hit = false;
++    g.events.on('Hit', (e) => void (e.attacker === g.player.id && e.target === boss && (hit = true)));
++    c.brain.delete(boss); // (it neither steps out of his blow's way nor strikes first)
++    stand(g, boss);
++    for (let f = 0; f < 31; f++) {
++      hush(g, boss);
++      if (f === 30) freeze(g, boss);
++      stepGame(g, emptyInput());
++    }
++    const him = c.transform.get(boss)!.pos;
++    let struck = 0;
++    for (let side = 0; side < 8; side++) {
++      const a = (side / 8) * Math.PI * 2;
++      put(g, boss, a, skinAt(g, boss, a) + 0.1);
++      for (let f = 0; f < 20; f++) { // he walks at it until it stops him
++        hush(g, boss);
++        stepGame(g, ahead(g, him.x - me(g).pos.x, him.z - me(g).pos.z));
++      }
++      if (strikeAt(g, boss, me(g).pos)!.gap > 1.2) continue; // (he has come in under it, where nothing of it is within his reach)
++      setLock(g, boss);
++      hit = false;
++      for (let f = 0; f < 45; f++) {
++        hush(g, boss);
++        stepGame(g, f === 0 ? press('light') : emptyInput());
++      }
++      setLock(g, null);
++      expect(hit, `side ${side}, ${Math.hypot(him.x - me(g).pos.x, him.z - me(g).pos.z).toFixed(1)} off, skin at ${strikeAt(g, boss, me(g).pos)!.gap.toFixed(2)}`).toBe(true);
++      struck++;
++    }
++    expect(struck, 'sides of eight from which it stopped him').toBeGreaterThanOrEqual(hasStance(g, boss) || key === 'yog_sothoth' ? 2 : 4); // (he comes in among the globes, too)
++  });
++
++  it('he turns to its middle while something of it is before him within his reach, and else to what of it is', () => {
++    for (const key of ['the_outsider', 'wilbur_whateley', 'yig', 'hastur', 'nyarlathotep']) {
++      const { g, boss } = at(key);
++      hush(g, boss);
++      stepGame(g, emptyInput());
++      put(g, boss, 0, skinAt(g, boss, 0) + 0.1);
++      const him = g.ecs.c.transform.get(boss)!.pos;
++      const aim = strikeAt(g, boss, me(g).pos)!;
++      expect([aim.x, aim.z], `${key}: before it`).toEqual([him.x, him.z]);
++    }
++    const { g, boss } = at('ghatanothoa'); // about one whose roots lie far out on the ground
++    hush(g, boss);
++    stepGame(g, emptyInput());
++    const him = g.ecs.c.transform.get(boss)!.pos;
++    let aside = 0;
++    for (let k = 0; k < 64; k++) {
++      const a = (k / 64) * Math.PI * 2;
++      for (const off of [0.1, -1, -2]) {
++        const d = skinAt(g, boss, a) + off;
++        const spot = { x: him.x + Math.sin(a) * d, y: 0, z: him.z + Math.cos(a) * d };
++        const p = solidParts(g, boss)!;
++        if (deepest(p.caps, p.n, spot).deep > 0) continue;
++        const aim = strikeAt(g, boss, spot)!;
++        if (aim.x === him.x && aim.z === him.z) continue;
++        aside++;
++        expect(aim.gap, 'what he turns to is within his reach').toBeLessThan(SOLID.reaches + SOLID.keepsTo);
++      }
++    }
++    expect(aside, 'places where he turns to a root beside him').toBeGreaterThan(0);
++  });
++});
++
 +describe('and his fight stays fair', () => {
 +  it('a wall wins: he is not pressed into one, and what has him against it gives him room', () => {
 +    for (const key of ['the_outsider', 'yig', 'rhan_tegoth']) {
@@ -2160,6 +2494,68 @@ index 000000000..8ecf80138
 +    a.frame = a.moves.death.frames;
 +    expect(isSolid(g, boss)).toBe(false);
 +  });
++
++  it('who plays beside him is held off as he is, and a scene holds nobody', () => {
++    const { g, boss } = at('yig');
++    hush(g, boss);
++    joinCompanion(g);
++    const id = g.coop!.seat.id;
++    const c = g.ecs.c;
++    const a = Math.PI / 2;
++    put(g, boss, a + 0.4, skinAt(g, boss, a + 0.4) + 3);
++    const [him, them] = [c.transform.get(boss)!, c.transform.get(id)!];
++    const far = skinAt(g, boss, a) + 0.4;
++    them.pos = { x: him.pos.x + Math.sin(him.yaw + a) * far, y: 0, z: him.pos.z + Math.cos(him.yaw + a) * far };
++    them.prev = { ...them.pos };
++    freeze(g, boss);
++    const inOf = (): number => {
++      const p = solidParts(g, boss)!;
++      return deepest(p.caps, p.n, them.pos).deep;
++    };
++    for (let f = 0; f < 90; f++) {
++      hush(g, boss);
++      g.coop!.input = ahead(g, him.pos.x - them.pos.x, him.pos.z - them.pos.z);
++      stepGame(g, emptyInput());
++      expect(inOf(), `frame ${f}`).toBeLessThan(DEEP);
++    }
++    expect(Math.hypot(them.pos.x - him.pos.x, them.pos.z - him.pos.z), 'he came up to it').toBeLessThan(far);
++    put(g, boss, 0, 0);
++    g.cutscene = { id: 'test', frame: 0 } as unknown as Game['cutscene'];
++    const was = { ...me(g).pos };
++    solidSystem(g);
++    expect([me(g).pos.x, me(g).pos.z], 'in a scene').toEqual([was.x, was.z]);
++  });
++
++  it('a limb that becomes solid about him, when its blow is over, eases him out of it, and does not jolt him', () => {
++    for (const key of ['azathoth', 'cthulhu', 'shub_niggurath', 'ghatanothoa', 'tsathoggua', 'father_dagon']) {
++      const { g, boss } = at(key);
++      g.ecs.c.brain.delete(boss);
++      stand(g, boss);
++      hush(g, boss);
++      stepGame(g, emptyInput());
++      freeze(g, boss);
++      let deep = 0;
++      for (let k = 0; k < 40; k++) {
++        put(g, boss, 0, skinAt(g, boss, 0) + 3);
++        for (let f = 0; f < 15; f++) stepGame(g, emptyInput()); // (clear of it, he comes to rest)
++        put(g, boss, k * 2.399963, skinAt(g, boss, k * 2.399963) * Math.sqrt((k + 0.5) / 40));
++        const p = solidParts(g, boss)!;
++        const into = deepest(p.caps, p.n, me(g).pos).deep;
++        if (into < 0.5) continue;
++        deep++;
++        let pace = 0;
++        for (let f = 0; f < 20; f++) {
++          hush(g, boss);
++          const was = { ...me(g).pos };
++          stepGame(g, emptyInput());
++          const now = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
++          expect(now - pace, `${key}, ${k}, ${into.toFixed(1)} deep, frame ${f}`).toBeLessThan(SOLID.ramp * (1 + SOLID.deeper) + 0.005);
++          pace = now;
++        }
++      }
++      expect(deep, `${key}: nowhere to stand within it`).toBeGreaterThan(2);
++    }
++  });
 +});
 diff --git a/tests/bossSolidPose.test.ts b/tests/bossSolidPose.test.ts
 new file mode 100644
@@ -2238,6 +2634,65 @@ index 000000000..9e7d8b233
 +    for (let i = 0; i < p.n * 7; i++) expect(p.caps[i]).toBeCloseTo(blade.caps[i], 3);
 +  });
 +});
+diff --git a/tests/colossusStance.test.ts b/tests/colossusStance.test.ts
+index 0aac47da3..17df609bf 100644
+--- a/tests/colossusStance.test.ts
++++ b/tests/colossusStance.test.ts
+@@ -1,19 +1,21 @@
+ /**
+  * Among a colossus's legs (systems/stance.ts, 2026-12-07): a colossus with a model is struck only at its parts, and keeps the
+  * investigator off its shins and feet only, so he may stand between and under them; a foot that comes down on him slides him
+- * out no faster than STANCE.give a frame; two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
++ * out gathering pace, no faster than STANCE.give a frame, or up to twice that from deep within it (2026-12-31: docs/BOSS_SOLID.md); two colossi still keep their radii apart; one who strikes at it turns to its nearest part; and no blow of the sea pair leaves the ground
+  * under the body safe.
+  */
+ import { describe, expect, it } from 'vitest';
+ import { STANCE } from '../src/data/bossTuning';
+ import { DEEP_MOVES } from '../src/data/bossMovesDeep';
+ import { DREAM_MOVES } from '../src/data/bossMovesDream';
++import { SOLID } from '../src/data/solidTuning';
+ import { emptyInput } from '../src/core/input';
+ import { PLAYER } from '../src/data/tuning';
+ import { startMove } from '../src/systems/actions';
+ import { spawnCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+ import { setLock } from '../src/systems/lockOn';
++import { partsPush } from '../src/systems/solid';
+ import { hasStance, stancePush, strikeAt } from '../src/systems/stance';
+ import { yawOf, wrapAngle } from '../src/core/geom';
+ import { bossGame, engage } from './bossHelpers';
+@@ -64,7 +66,7 @@ describe('a colossus with a model lets the investigator in among its legs', () =
+     }
+   });
+ 
+-  it('slides him out of a foot or forepaw he is put in, no faster than STANCE.give a frame, until no leg holds him', () => {
++  it('slides him out of a foot or forepaw he is put in, gathering to STANCE.give a frame and from deep within it up to twice that, until no leg holds him', () => {
+     const feet: Record<(typeof STANCED)[number], [number, number]> = {
+       father_dagon: [2.1, -0.3],
+       mother_hydra: [2.1, -0.3],
+@@ -77,15 +79,18 @@ describe('a colossus with a model lets the investigator in among its legs', () =
+       g.ecs.c.brain.delete(boss);
+       const me = () => ({ ...g.ecs.c.transform.get(g.player.id)!.pos });
+       expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).not.toBeNull();
+-      let worst = 0;
++      let [worst, pace] = [0, 0];
+       for (let f = 0; f < 40; f++) {
+         const was = me();
+         stepGame(g, emptyInput());
+-        worst = Math.max(worst, Math.hypot(me().x - was.x, me().z - was.z));
++        const now = Math.hypot(me().x - was.x, me().z - was.z);
++        expect(now - pace, `${id}, frame ${f}: no jolt`).toBeLessThan(0.05);
++        worst = Math.max(worst, pace = now);
+       }
+-      expect(worst, id).toBeLessThanOrEqual(STANCE.give + 1e-9);
++      expect(worst, id).toBeLessThanOrEqual(STANCE.give * (1 + SOLID.deeper) + 1e-6);
+       expect(worst, id).toBeGreaterThan(0);
+-      expect(stancePush(g, boss, me(), PLAYER.radius, PLAYER.height), id).toBeNull();
++      const left = partsPush(g, boss, me().x, me().y, me().z, PLAYER.radius, PLAYER.height); // (what holds him now: `stancePush`, which counts a leg's round end over his head or under his feet, keeps the other creatures out)
++      expect(Math.hypot(left?.x ?? 0, left?.z ?? 0), id).toBeLessThan(0.01);
+     }
+   });
+ 
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
 index cd26a74cb..2ce8fc0e9 100644
 --- a/tests/drawnBody.ts
@@ -2358,10 +2813,10 @@ index cd26a74cb..2ce8fc0e9 100644
  }
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 000000000..143b281d8
+index 000000000..7b72b774f
 --- /dev/null
 +++ b/tests/solidMeasure.ts
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,344 @@
 +/**
 + * How solid a great adversary is to the investigator (docs/BOSS_SOLID.md), measured: a walker who presses into it from sixteen sides while it goes
 + * through every one of its blows, one who stands still at its skin, one who walks away from it, and a bot that fights it. The measure is its own:
@@ -2379,7 +2834,8 @@ index 000000000..143b281d8
 +import { resolveCreature } from '../src/systems/creatures';
 +import { stepGame } from '../src/systems/game';
 +import { hurtShape, shapeOf } from '../src/systems/hurtParts';
-+import { holdAsDrawn, solidParts } from '../src/systems/solidPose';
++import { holdAsDrawn } from '../src/systems/drawnPose';
++import { solidParts } from '../src/systems/solidPose';
 +import { asDrawn, picturesOf } from './asDrawn';
 +import { bossGame, engage } from './bossHelpers';
 +import { driveBot } from './botHelpers';
@@ -2690,7 +3146,7 @@ index 000000000..143b281d8
 +        frame = v;
 +        const p = solidParts(b.g, b.boss);
 +        const { deep, which } = p && !b.g.ecs.c.dead.has(b.boss) ? deepest(p.caps, p.n, mine.pos) : { deep: 0, which: -1 };
-+        note(out.bot, deep, nameOf(b.g, b.boss, which));
++        if (b.g.ecs.c.actor.get(b.g.player.id)!.move !== 'death') note(out.bot, deep, nameOf(b.g, b.boss, which)); // (what stands over him as he lies dead does not go through him)
 +        const own = b.g.ecs.c.actor.get(b.g.player.id)!.move !== null || b.g.ecs.c.shove.has(b.g.player.id);
 +        const went = Math.hypot(mine.pos.x - last.x, mine.pos.z - last.z);
 +        if (!own && went < 3) out.bot.most = Math.max(out.bot.most, went - PLAYER.sprintSpeed / 60);
