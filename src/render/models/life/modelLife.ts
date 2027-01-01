@@ -211,8 +211,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
   const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
-  const limp = motion.limp ? createLimp(model, motion.limp, root) : null; // the rope it has in its teeth
-  const upheld = motion.steps && !motion.serpent ? createUpheld(model, rig, motion, idle) : null; // what of it is not to go into the ground
+  const limp = motion.limp ? createLimp(model, motion.limp, motion.lies, root) : null; // the rope it has in its teeth
+  const upheld = motion.steps && !motion.serpent && !motion.sole ? createUpheld(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
   const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
@@ -500,8 +500,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
       if (adds) {
         const { act, words } = now;
-        const bids = strikes ? alive * within * (1 - strikeAt(strikes, now.frame, root)) * (1 - now.bowed) : able; // (nothing hushes it but what it strikes at)
-        if (now.clip) layAdds(adds, now.clip, now.frame, now.dying ? 1 : bids, lay, posture.move);
+        const always = strikes ? alive * within * (1 - now.bowed) : able;
+        const bids = strikes ? always * (1 - strikeAt(strikes, now.frame, root)) : able; // (nothing hushes it but what it strikes at)
+        if (now.clip) layAdds(adds, now.clip, now.frame, now.dying ? 1 : bids, lay, posture.move, now.dying ? 1 : always);
         if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
         if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
         layLoops(rounds, adds, now.loops, dt, able, lay, posture.move, root);
@@ -579,7 +580,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       keepSwing(manner.softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
-      limp?.lay(pose, stand, now.clip, dt, 1, fresh);
+      limp?.lay(pose, stand, now.clip, strike, dt, fresh);
     },
   };
 }

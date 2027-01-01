@@ -53,7 +53,7 @@ function fleshOf(model: CreatureModel, most: Uint16Array, bone: number): Flesh |
 /** Bears the body up by what of its trunk would be under the ground: `pose`, laid but for its legs (`stand`), where its clips have it as `clip` says; `amount` of it. */
 export type Upheld = (pose: Pose, clip: Stand, stand: Stand, amount: number) => void;
 
-/** What of `model` is held up over the ground: of one that goes on legs its trunk and its head, and no limb, no tail, nothing that hangs loose, and nothing that is in the ground as it stands (`idle`). Null: it has none. */
+/** What of `model` is held up over the ground: of one that goes on legs its trunk and its head, and no limb, no tail, nothing that hangs loose and nothing that is in the ground as it stands (`idle`). Null: it has none. */
 export function createUpheld(model: CreatureModel, rig: Rig, motion: Motion, idle: ModelClip | undefined): Upheld | null {
   if (rig.hips < 0 || !rig.legs.some((l) => l.bones.length > 2) || !model.lods.length) return null;
   const { bones, height } = model;
@@ -62,7 +62,11 @@ export function createUpheld(model: CreatureModel, rig: Rig, motion: Motion, idl
     ...model.chains.flatMap((c) => [...c.bones]), ...model.drapes.flatMap((d) => d.columns.flat()),
     ...rig.legs.flatMap((l) => [l.bones[0], ...underneath(model, l.bones[0])]), ...rig.arms.flatMap((a) => [a.upper, ...underneath(model, a.upper)]),
   ]);
-  const held = (b: number): boolean => !loose.has(b) && ![motion.lies, motion.trails?.bones, motion.belly?.of, motion.plunges, rig.limbs].some((names) => names?.test(bones[b].name));
+  // the line from its hips to its head, and what stands out from that no further than a jaw does: a feeler or a wing is no thing to be borne up by
+  const line = new Set([rig.hips, ...rig.trunk]);
+  for (let b = rig.head; b >= 0 && b !== rig.hips; b = bones[b].parent) line.add(b);
+  const own = (b: number): boolean => line.has(b) || (line.has(bones[b].parent) && underneath(model, b).every((c) => bones[c].parent === b));
+  const held = (b: number): boolean => own(b) && !loose.has(b) && ![motion.lies, motion.trails?.bones, motion.belly?.of, motion.plunges, rig.limbs].some((names) => names?.test(bones[b].name));
   const most = mostOf(model);
   const [rest, stood] = [createPose(bones.length), createStand(bones.length)];
   if (idle) sampleClip(idle, 0, rest);

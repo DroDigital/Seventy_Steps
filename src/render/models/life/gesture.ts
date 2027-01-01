@@ -121,18 +121,20 @@ export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number
 }
 
 /** What is laid over a clip: from which of its frames to which, or round with it. */
-export interface Added { from: number; to: number; round: boolean; gesture: Gesture }
+export interface Added { from: number; to: number; round: boolean; loose: boolean; gesture: Gesture }
 export type Adds = ReadonlyMap<string, readonly Added[]>;
 
 export const addsOf = (model: CreatureModel, adds: Readonly<Record<string, readonly MotionAdd[]>>): Adds =>
-  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, does }) => ({ from, to, round: !!rounds, gesture: gestureOf(model, does, 1) }))]));
+  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, loose, does }) => ({ from, to, round: !!rounds, loose: !!loose, gesture: gestureOf(model, does, 1) }))]));
 
-/** Lays what `clip` is given at its frame `f`, `amount` of it. */
-export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array): void {
+/** Lays what `clip` is given at its frame `f`, `amount` of it, and `always` of what strikes nothing. */
+export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array, always = amount): void {
   const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
-  if (!list || amount <= 0) return;
-  for (const { from, to, round: rounds, gesture } of list) {
-    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move, rounds ? round : far);
-    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
+  if (!list) return;
+  for (const { from, to, round: rounds, loose, gesture } of list) {
+    const much = loose ? always : amount;
+    if (much <= 0) continue;
+    layGesture(gesture, (f - from) / (to - from), 1, much, lay, move, rounds ? round : far);
+    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, much, lay, move); // (what comes late at a loop's end goes on into its next round)
   }
 }

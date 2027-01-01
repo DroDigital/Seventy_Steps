@@ -67,7 +67,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
 const straight = (high: number, long: number): number => Math.max(-LIES.rises, Math.min(1, high / long));
 
 /** And how far it may, that comes down to it in a bow. */
-function steepest(high: number, long: number): number {
+export function steepest(high: number, long: number): number {
   const level = straight(high, long);
   const round = long / (LIES.bows * DEG); // the bow it comes down in
   const x = high / round;
@@ -229,7 +229,7 @@ function eased(l: Lying, i: number, ux: number, uy: number, uz: number, least: n
   let off = Math.atan2(x, z) - to;
   off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
   const e = swings ? 0 : Math.exp(-LIES.eases * dt);
-  const up = y - toY;
+  const up = Math.min(y, Math.max(toY, l.way[i * 3 + 1])) - toY; // (as what bears it comes down it would turn up, and lies where it lay: it is not carried on up off the ground by that)
   const rises = (goes[g] + LIES.eases * up) * dt;
   const high = Math.min(1, Math.max(-1, Math.max(least, toY + (up + rises) * e)));
   goes[g] = (goes[g] - LIES.eases * rises) * e;

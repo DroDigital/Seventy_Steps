@@ -168,8 +168,8 @@ export const DROP = {
   frees: 0.1, // ...and in which it sinks again as that leg has room
 } as const;
 
-/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds in which it falls slack, and is flung up again. */
-export const LIMP = { falls: 0.14, flies: 0.05 } as const;
+/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds, about, in which it falls slack again after it was thrown. */
+export const LIMP = { falls: 0.14 } as const;
 
 /** What goes on legs is not pressed into the ground, nor thrown into it (render/models/life/upheld.ts). */
 export const UPHELD = {

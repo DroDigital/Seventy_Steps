@@ -270,6 +270,8 @@ export interface MotionAdd {
   does: readonly MotionStroke[]; // the times of each are shares of that
   /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
   round?: boolean;
+  /** Of a blow: it is of parts that strike nothing (feelers, rags, a lip), and goes on through the frames that strike too, where all else is as its clip has it. A strike that lasts for half a second is no held breath. */
+  loose?: boolean;
 }
 
 /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
