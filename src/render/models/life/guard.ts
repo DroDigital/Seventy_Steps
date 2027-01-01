@@ -43,8 +43,11 @@ export function palmOf(model: CreatureModel, hand: number, side: 1 | -1): Palm |
   return { middle: middle.map((v) => v * 0.62) as [number, number, number], along, out: [n[0] / wide, n[1] / wide, n[2] / wide] };
 }
 
+interface Knuckle { bone: number; from: number; long: number } // a joint of a finger: how far from the middle of the palm the last one is, and how long it is to the next, metres
+
 interface Hand {
   limb: Limb;
+  knuckles: readonly Knuckle[];
   long: number; // the arm, shoulder to wrist
   all: number; // and to the middle of its palm
   free: boolean;
@@ -68,6 +71,22 @@ interface Hand {
   over: number; // how far it has gone over from there, 0 to 1 (1: it came from no other place)
 }
 
+/** The joints of the fingers of `hand`, the thumb's left out, each after the one that bears it. */
+function knucklesOf(model: CreatureModel, hand: number, palm: Palm | null): Knuckle[] {
+  if (!palm) return [];
+  const span = (a: number, b: number): number => Math.hypot(...[0, 1, 2].map((c) => model.bones[a].at[c] - model.bones[b].at[c]));
+  const all: Knuckle[] = [];
+  for (const b of underneath(model, hand)) {
+    const { name, parent } = model.bones[b];
+    const on = all.find((k) => k.bone === parent);
+    if (!on && (parent !== hand || !DIGIT.test(name) || THUMB.test(name))) continue;
+    const next = model.bones.findIndex((n) => n.parent === b);
+    const from = on ? on.long : 0.6 * span(b, hand); // (the palm's middle is that much short of the knuckle)
+    all.push({ bone: b, from, long: next >= 0 ? span(next, b) : on ? on.long : 0.5 * span(b, hand) });
+  }
+  return all;
+}
+
 export interface Guard { hands: readonly Hand[]; hinges: readonly Float32Array[]; bulk: readonly ModelPart['capsules'][number][]; live: boolean; bears: Float32Array } // (`bears`: how far each lies on the ground with the body's weight on it, 0 to 1: that one is not free, hands.ts)
 
 export function createGuard(model: CreatureModel, rig: Rig, clips: readonly ModelClip[]): Guard | null {
@@ -79,6 +98,7 @@ export function createGuard(model: CreatureModel, rig: Rig, clips: readonly Mode
     const long = bones.slice(1).reduce((sum, _, i) => sum + span(i + 1), 0);
     return {
       limb: { bones, knee: Math.max(1, bones.indexOf(a.fore)), below: underneath(model, a.hand), point: { bone: a.hand, at: model.bones[a.hand].at } },
+      knuckles: knucklesOf(model, a.hand, palm),
       long, all: long + (palm ? Math.hypot(...palm.middle) : 0), free: a.swing >= HANDS.free, girdle: a.shoulder >= 0 ? [a.shoulder, ...underneath(model, a.shoulder)] : [], palm, on: 0, v: 0, much: 0, waits: 0, stays: 0, slow: 1, elbow: [0, 0], roll: [0, 0], turn: new Float32Array(6), to: null, round: NaN, beside: false, along: new Float32Array(3), is: new Float32Array(6), from: new Float32Array(6), over: 1,
     };
   });
@@ -267,6 +287,7 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
       product(T, 0, Q[0], Q[1], Q[2], Q[3], own[0], own[1], own[2], own[3]);
       product(T, 0, L[0], L[1], L[2], L[3], T[0], T[1], T[2], T[3]);
       if (h.to) turnedBy(T, 0, h.palm.middle, V);
+      if (h.to?.region.of === 'arm') for (let c = 0; c < 3; c++) V[c] *= HANDS.grips;
       bring(h.to ? V : NONE, T);
       // (half the roll is the forearm's own, from the elbow on)
       const f = h.limb.bones[h.limb.bones.length - 2];
@@ -274,6 +295,7 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
       product(q, f * 4, Q[0], Q[1], Q[2], Q[3], q[f * 4], q[f * 4 + 1], q[f * 4 + 2], q[f * 4 + 3]);
       writeLocal(model, pose, stand, f);
       writeLocal(model, pose, stand, a);
+      if (h.to?.region.of === 'arm') closes(model, pose, stand, h, h.palm, h.to.round, smooth((on - HANDS.closes) / (1 - HANDS.closes)) * amount);
     }
     // where it is now, off the chest
     turnedBy([-q[chest * 4], -q[chest * 4 + 1], -q[chest * 4 + 2], q[chest * 4 + 3]], 0, [p[o] - p[chest * 3], p[o + 1] - p[chest * 3 + 1], p[o + 2] - p[chest * 3 + 2]], V);
@@ -281,6 +303,27 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
     for (let c = 0; c < 3; c++) [h.is[c], h.is[c + 3]] = [V[c], (V[c] - h.is[c]) * went];
   }
   if (!any) g.live = false;
+}
+
+/** The fingers of `h` closed round an arm `round` metres thick, `much` of it: laid flat across one they stood out past it, and the hand held nothing. */
+function closes(model: CreatureModel, pose: Pose, stand: Stand, h: Hand, { along, out }: Palm, round: number, much: number): void {
+  if (much < 1e-3) return;
+  const [x, y, z] = [along[1] * out[2] - along[2] * out[1], along[2] * out[0] - along[0] * out[2], along[0] * out[1] - along[1] * out[0]];
+  const n = 1 / (Math.hypot(x, y, z) || 1);
+  for (const { bone, from, long } of h.knuckles) {
+    const bends = Math.min(HANDS.shuts * DEG, (from + long) / (2 * round)) * n; // (a finger laid round a thing turns at each joint by what of the round of it lies between the middles of the two links)
+    turnOf(L, 0, x * bends, y * bends, z * bends);
+    const r = bone * 4;
+    const same = L[0] * pose.rot[r] + L[1] * pose.rot[r + 1] + L[2] * pose.rot[r + 2] + L[3] * pose.rot[r + 3] < 0 ? -1 : 1;
+    let long2 = 0;
+    for (let c = 0; c < 4; c++) {
+      pose.rot[r + c] += (L[c] * same - pose.rot[r + c]) * much;
+      long2 += pose.rot[r + c] ** 2;
+    }
+    const by = 1 / Math.sqrt(long2);
+    for (let c = 0; c < 4; c++) pose.rot[r + c] *= by;
+  }
+  for (const b of h.limb.below) solveBone(model, pose, stand, b);
 }
 
 /** The turn of `angle` about the line of its forearm, from the elbow to the wrist, into `Q`. */

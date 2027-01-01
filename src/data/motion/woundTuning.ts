@@ -164,6 +164,9 @@ export const HANDS = {
   turns: 70, // and degrees the wrist is turned for it...
   bends: 66, // ...with the hand no further off the forearm's line than this
   round: { own: 100, across: 48, face: 55, inner: -8, over: 0.5 }, // how far round its chest from straight ahead the flesh may face that a hand is laid on, degrees: on the hand's own side, on the other, the other side of its head, and of its other arm the side that is turned to the body (so much short of straight ahead); and how much rather that is taken from above
+  closes: 0.55, // how far on its way a hand is that goes to hold an arm as its fingers begin to close round it...
+  grips: 1.5, // ...how much nearer to its knuckles than to the middle of its palm that arm lies in it...
+  shuts: 62, // ...and degrees, the most each joint of them bends for that
   beside: 18, // degrees further round, on its own side, where another hand lies on the spot already
   keeps: 0.3, // how much its fingers keep to the way they lie already, against the way its forearm points
   gathers: 14000, // degrees a second, each second: how quickly its turning may change (four a frame each frame)
