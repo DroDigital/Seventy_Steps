@@ -24,6 +24,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baseCoverJob, mergeCover } from './baseCover';
 import { dungeonContactsNear } from '../world/dungeonContacts';
 import { groundCoverJob } from './groundCover';
+import { createStands, standsOf, type Stands } from './planting/stands';
 import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
@@ -41,7 +42,9 @@ export interface WorldScene {
   /** World-space terrain and closed solids of the current chunks, for cosmetic debris only. */
   readonly debrisSurfaces: ReadonlySet<THREE.BufferGeometry>;
   /** Streams around the investigator at (x, z) and spends this frame's generation budget (ms; more while the veil hides the world). */
-  update(x: number, z: number, budgetMs?: number): void;
+  update(x: number, z: number, budgetMs?: number, lens?: THREE.Camera): void;
+  /** What was sculpted among the plants and stones (render/planting/stands.ts). */
+  readonly stands: Stands;
   /** Synchronously finishes the 3 × 3 chunks and sites about (x, z) so the veil never lifts onto a missing chunk edge. */
   ensureNear(x: number, z: number): void;
   /** Builds again the loaded chunks of `keys` (all, unsaid) and the sites that touch them: the world editor's edits shown (round 110). */
@@ -82,6 +85,7 @@ function sites(): Site[] {
 /** `scene`: where it is raised, if anything stands there already (render/stage.ts). */
 export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()): WorldScene {
   const culling = streamCulling(scene);
+  const stands = createStands(scene); // 2027-01-01: what was sculpted of what stands on the land (docs/FLORA.md), whoever placed it
   const debrisSurfaces = new Set<THREE.BufferGeometry>();
   const slicer = createSlicer(() => performance.now());
   const chunks = new Map<number, THREE.Mesh[]>(); // loaded chunks and the meshes built for them so far
@@ -145,7 +149,9 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
     let ground: Partial<Record<PropMat, THREE.BufferGeometry>> = {};
     yield* groundCoverJob(content.cx, content.cz, realm, content.roads, content.props, (c) => (ground = c)); // (round 116: as thick as the realm grows it, a slice at a time)
     const cover = mergeCover(ground, base, (g) => mergeGeometries(g));
-    yield* propJob(content.props, realm, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
+    const [sculpted, built] = standsOf(content.props);
+    stands.set(`chunk:${chunkKey(cx, cz)}`, sculpted);
+    yield* propJob(built, realm, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
   }
 
   const load = (cx: number, cz: number, key: number): void => {
@@ -155,6 +161,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
   };
   const unload = (key: number): void => {
     slicer.cancel(key);
+    stands.set(`chunk:${key}`, []);
     drop(chunks.get(key) ?? []);
     chunks.delete(key);
     lights?.remove(key);
@@ -227,7 +234,8 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
       }
       for (const k of nearJobs(cx, cz)) slicer.finish(k);
     },
-    update(x, z, budgetMs = WORLD.sliceMs) {
+    stands,
+    update(x, z, budgetMs = WORLD.sliceMs, lens) {
       const [cx, cz] = [chunkOf(x), chunkOf(z)];
       const key = chunkKey(cx, cz);
       if (key !== at) {
@@ -243,6 +251,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
           all.forEach((s, k) => s.chunks.includes(key) && slicer.finish(-1 - k));
         }
       }
+      if (lens) stands.update(lens.position, lens);
       sea.update(x, z);
       waters.update(x, z);
       roofs.update(x, z, worldLayout().dungeons);
