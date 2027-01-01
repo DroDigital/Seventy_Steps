@@ -12,6 +12,7 @@ import { DREAMLAND_FORMS } from './forms/dreamlands';
 import { HUB_FORMS } from './forms/hub';
 import { INNSMOUTH_FORMS } from './forms/innsmouth';
 import { VERMONT_FORMS } from './forms/vermont';
+import { YUGGOTH_FORMS } from './forms/yuggoth';
 import type { Sprout } from './sprout';
 
 export interface Form {
@@ -41,5 +42,5 @@ export interface Family {
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
   hub: HUB_FORMS,
   arkham: ARKHAM_FORMS,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, yuggoth: YUGGOTH_FORMS }),
 };

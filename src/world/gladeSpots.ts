@@ -16,10 +16,11 @@ export interface Glade {
   readonly seed: number;
 }
 
-/** Where square (i, j) of a realm would have its glade, if its ground were fit for one. */
-export function gladeSpot(g: Glades, i: number, j: number): Glade | null {
+/** Where square (i, j) of a realm would have its glade, if its ground were fit for one; `n`: where else it is looked for there, the how-manieth time. */
+export function gladeSpot(g: Glades, i: number, j: number, n = 0): Glade | null {
   if (hash2(i, j, 611) >= g.share) return null;
-  const r = g.radius[0] + (g.radius[1] - g.radius[0]) * hash2(i, j, 613);
+  const more = n * 50;
+  const r = g.radius[0] + (g.radius[1] - g.radius[0]) * hash2(i, j, 613 + more);
   const room = g.every - 2 * (r + g.deep);
-  return { x: i * g.every + r + g.deep + room * hash2(i, j, 617), z: j * g.every + r + g.deep + room * hash2(i, j, 619), r, way: hash2(i, j, 631) * Math.PI * 2, seed: hash2(i, j, 641) };
+  return { x: i * g.every + r + g.deep + room * hash2(i, j, 617 + more), z: j * g.every + r + g.deep + room * hash2(i, j, 619 + more), r, way: hash2(i, j, 631) * Math.PI * 2, seed: hash2(i, j, 641) };
 }

@@ -10,6 +10,7 @@ import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
 import { VERMONT } from './plantings/vermont';
+import { YUGGOTH } from './plantings/yuggoth';
 
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
@@ -55,7 +56,7 @@ export interface Place {
   readonly drifts?: readonly Grown[];
   /**
    * In place of `drifts`, where a place is a long edge (a road's, a wall's, the water's): rows, the first at the edge itself and the last `by.to` metres (of the measure) from it. Each of `runs` is one such
-   * planting, and holds for some tens of metres along it, on both sides of a road alike.
+   * planting, and holds for some tens of metres along it, on both sides of a road alike. Runs without a `by` stand beside `drifts`, each of them in its stead for some tens of metres.
    */
   readonly runs?: readonly (readonly Grown[])[];
   readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
@@ -65,11 +66,20 @@ export interface Place {
   readonly toward?: boolean;
 }
 
+/** A bed of a glade that is laid in rings: its breadth (a share of the glade's radius), what closes its ground, and what stands on it in ranks. */
+export interface GladeRing {
+  readonly wide: number;
+  readonly floor: readonly Grown[];
+  readonly stand?: readonly Grown[];
+}
+
 /** A round of low flowers with one thing in its middle and tall growth about it, open on one side. */
 export interface Glades {
   /** The land is looked over by squares of this many metres; this share of them has one, if its middle is fit for it. */
   readonly every: number;
   readonly share: number;
+  /** How many places are looked at for it in its square before there is none (1). */
+  readonly tries?: number;
   readonly radius: readonly [number, number];
   /** Steeper than this the ground is no glade's. */
   readonly slope: number;
@@ -80,6 +90,9 @@ export interface Glades {
   readonly hearts: readonly Group[];
   /** How far from the realm's `heart` they lie. */
   readonly off?: Like;
+  /** Laid out instead in beds round its middle, told from there outward, their breadths 1 together; `floor` is then what its `ways` in are made of, which run straight to the middle and part the rim too. */
+  readonly rings?: readonly GladeRing[];
+  readonly ways?: number;
 }
 
 /** Real trees, over those the realm's plan has (world/groves.ts): they have trunks that stop one, and stand where nothing else does. */
@@ -118,8 +131,11 @@ export interface Planting {
   /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
   readonly heart?: { readonly boss: string; readonly uneven: number };
   readonly places: readonly Place[];
-  /** How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. */
-  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number };
+  /**
+   * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
+   * bands of what stands in it, so that each is a bed.
+   */
+  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number; readonly one?: true };
   readonly glades?: Glades;
   /** One planting of trees, or several of different kinds and places. */
   readonly groves?: Groves | readonly Groves[];
@@ -169,7 +185,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, yuggoth: YUGGOTH }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

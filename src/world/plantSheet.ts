@@ -149,7 +149,6 @@ function gladeOf(planting: Planting, i: number, j: number): Glade | null {
   if (known !== undefined) return known;
   if (spots.size > 4000) spots.clear();
   const g = planting.glades!;
-  const at = gladeSpot(g, i, j);
   const fit = (q: Glade): boolean => {
     const [cx, cz] = [chunkOf(q.x), chunkOf(q.z)];
     const c = chunkContent(cx, cz);
@@ -167,7 +166,12 @@ function gladeOf(planting: Planting, i: number, j: number): Glade | null {
     }
     return true;
   };
-  const out = at && fit(at) ? at : null;
+  let out: Glade | null = null;
+  for (let n = 0; n < (g.tries ?? 1) && !out; n++) {
+    const at = gladeSpot(g, i, j, n);
+    if (!at) break;
+    if (fit(at)) out = at;
+  }
   spots.set(key, out);
   return out;
 }
