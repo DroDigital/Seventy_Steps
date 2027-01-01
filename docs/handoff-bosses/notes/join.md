@@ -12,3 +12,4 @@
 - hastur lies s[2-7] (was [5-7]: 19% under in stride@2, springs). film/join/hastur_rags.png good.
 - t1 failures to mend: bossGround cthulhu (bent 62.9; onLegs after drown_burst), nug onLegs 3.09%.
 - onLegs tells legs how much room the trunk has (nug 3.09%); test: what a blow took into the ground comes up with its weight; raised() only under the ground itself + LIES.gives 1%; dragged: never folded past LIES.folds by the lag; soft 'open' for Hastur's streamers with lies [5-7] back; staff-leaners (tom) both hands let be in deathFall
+- test bossDeathFall.test.ts (slides, limbs not thrown over, fallen things); deathFall: stays vs goes (alike/more); knees turned up eased (ON_LEGS.turns); staffsOf in rig.ts; sunk limbs not dragged; fallen 'gone'
