@@ -93,6 +93,11 @@ SPECIES = {
         trunk=dict(length=0.78, radius=0.3, tip=0.75, segs=6, gnarl=0.07, tropism=0.02, lean=0.12, flare=0.6, lobes=7, roots=0),
         levels=[], caps=dict(tiers=(2, 3), radius=(0.32, 0.42), drop=0.5),
         leaves=[]),
+    'tree.candelabra': dict(CONE, wild=0, variants=4, height=10.5, tubeLevels=1, minTube=0.03, bark='stalk', knots=0.03,  # K'n-yan's "old and alien-looking evergreen-trees" (The Mound): of a bare ribbed column and, over it, wheel upon wheel of boughs, each level, each turning straight up at its end, as the pines do that are older than flowers; there is no sun there, and no side to lean to
+        trunk=dict(length=0.98, radius=0.4, tip=0.3, segs=8, gnarl=0.008, tropism=0.35, flare=0.55, lobes=9, roots=0),
+        levels=[dict(count=30, whorl=10, exact=True, start=0.52, top=0.965, ragged=0.04, down=91, downVar=2, length=0.33, shape='tapered', ratio=0.3, tip=0.45, gnarl=0.015, tropism=0.0, droopTip=0.22, step=0.6)],
+        leaves=[dict(mode='spray', cell='fir', on=(1,), per=5, from_=0.26, size=(1.25, 1.7), slots='needle', flatten=0.3, droop=0.0, roll=(0.04, 0.3), aspect=1.0),
+                dict(cell='pine', on=(1,), per=1.8, from_=0.93, size=(0.7, 0.95), slots='needle', lift=2.2, along=0.1, spread=0.15)]),
     'tree.sinew': dict(HARD, variants=4, height=6.5, crown=0.6, knots=0.16,
         trunk=dict(length=0.78, radius=0.34, tip=0.35, segs=9, gnarl=0.14, tropism=0.04, twist=0.9, flare=1.0, lobes=4, roots=5, fork=dict(chance=0.4, at=(0.5, 0.75), stems=(2, 2), spread=(14, 26))),
         levels=[dict(count=6, start=0.5, down=74, downVar=12, length=0.5, shape='spherical', ratio=0.5, tip=0.2, gnarl=0.25, tropism=0.05, droopTip=-0.9, step=0.6),
