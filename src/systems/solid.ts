@@ -38,7 +38,7 @@ interface Hold {
   pace: number;
   deep: number; // how deep he still stood in a part as the last step ended
   pressed: number;
-  out: number; // 0: he is held; 1: the limbs that stand in the way he presses let him out; 2: whatever stands there does...
+  out: number; // 0: he is held; 1: thin limbs let him out, where the way leads through them; 2: other limbs do; 3: whatever stands in the way he presses...
   opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
   left: number; // ...for so many frames yet, and till he is clear of it...
   through: boolean; // ...as he was not when the last step ended...
@@ -65,6 +65,7 @@ let near = new Float32Array(256 * 7);
 let allow = new Float32Array(256);
 let whose = new Int32Array(256);
 let which = new Int32Array(256);
+let kinds = new Uint8Array(256);
 let [midX, midZ] = [new Float32Array(256), new Float32Array(256)];
 let count = 0;
 
@@ -80,10 +81,11 @@ function room(n: number): void {
   allow = grow(allow, 1);
   midX = grow(midX, 1);
   midZ = grow(midZ, 1);
-  const [w, i] = [new Int32Array(size), new Int32Array(size)];
+  const [w, i, k] = [new Int32Array(size), new Int32Array(size), new Uint8Array(size)];
   w.set(whose);
   i.set(which);
-  [whose, which] = [w, i];
+  k.set(kinds);
+  [whose, which, kinds] = [w, i, k];
 }
 
 let [outX, outZ] = [0, 0]; // the way out of the part last measured
@@ -156,6 +158,7 @@ function gather(id: Entity, p: SolidParts, a: { x: number; y: number; z: number 
     for (let k = 0; k < 7; k++) near[w + k] = caps[o + k];
     whose[count] = id;
     which[count] = i;
+    kinds[count] = p.kind[i];
     midX[count] = p.x;
     midZ[count] = p.z;
     allow[count] = 0;
@@ -163,10 +166,19 @@ function gather(id: Entity, p: SolidParts, a: { x: number; y: number; z: number 
   }
 }
 
-/** The deepest he stands in what is about him, past what each part is allowed. */
-function worst(x: number, y: number, z: number, radius: number, height: number): number {
+/** Whether the part at `o` of those about him is near enough to (x, z) to be measured. */
+function beside(o: number, x: number, z: number, radius: number): boolean {
+  const reach = near[o + 6] + radius;
+  const [ax, bx] = [near[o], near[o + 3]];
+  if ((ax < bx ? ax : bx) - reach > x || (ax > bx ? ax : bx) + reach < x) return false;
+  const [az, bz] = [near[o + 2], near[o + 5]];
+  return (az < bz ? az : bz) - reach <= z && (az > bz ? az : bz) + reach >= z;
+}
+
+/** The deepest he stands in what is about him, past what each part is allowed; not in what is of the kind `but`. */
+function worst(x: number, y: number, z: number, radius: number, height: number, but = 0): number {
   let deep = 0;
-  for (let k = 0; k < count; k++) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
+  for (let k = 0; k < count; k++) if (!(kinds[k] & but) && beside(k * 7, x, z, radius)) deep = Math.max(deep, depthOf(near, k * 7, x, y, z, radius, height, midX[k], midZ[k]) - allow[k]);
   return deep;
 }
 
@@ -178,6 +190,7 @@ function clear(y: number, radius: number, height: number): number {
     let [k, bx, bz] = [-1, 0, 0];
     deep = 0;
     for (let j = 0; j < count; j++) {
+      if (!beside(j * 7, atX, atZ, radius)) continue;
       const over = depthOf(near, j * 7, atX, y, atZ, radius, height, midX[j], midZ[j]) - allow[j];
       if (over > deep) [deep, k, bx, bz] = [over, j, outX, outZ];
     }
@@ -188,15 +201,16 @@ function clear(y: number, radius: number, height: number): number {
   return worst(atX, y, atZ, radius, height);
 }
 
+const WALLED = 0.02; // metres a wall may move one who stands at a place for it to be free
 const trial = { x: 0, y: 0, z: 0 };
-/** Whether one could stand at (x, z): clear of the parts about him, and of the walls. */
-function stands(g: Game, x: number, y: number, z: number, radius: number, height: number): boolean {
-  if (worst(x, y, z, radius, height) > SOLID.skin) return false;
+/** Whether one could stand at (x, z): clear of the parts about him (but for those of the kind `but`), and of the walls. */
+function stands(g: Game, x: number, y: number, z: number, radius: number, height: number, but = 0): boolean {
+  if (worst(x, y, z, radius, height, but) > SOLID.skin) return false;
   trial.x = x;
   trial.y = y;
   trial.z = z;
   resolveCapsule(g.world, trial, radius, height, !!g.overworld);
-  return Math.hypot(trial.x - x, trial.z - z) < 0.02;
+  return Math.hypot(trial.x - x, trial.z - z) < WALLED;
 }
 
 /** How far off the ring `i` is that is looked at for a free place: the further, the further apart. */
@@ -219,31 +233,67 @@ function seek(g: Game, h: Hold, at: { x: number; y: number; z: number }, radius:
   }
 }
 
-/** Whether there is a way on foot from where he stands to out past `reach` metres from (cx, cz), over ground clear of what is about him. */
-function wayOut(g: Game, at: { x: number; y: number; z: number }, cx: number, cz: number, reach: number, radius: number, height: number): boolean {
+const CELLS = 4096; // either way, of the net that is laid about him to look for a way out
+const BEGUN = CELLS * 2 * CELLS + CELLS; // his own place in it
+const acrossOf = (cell: number): number => Math.floor(cell / (2 * CELLS)) - CELLS;
+const alongOf = (cell: number): number => (cell % (2 * CELLS)) - CELLS;
+const STEPS = [2 * CELLS, -2 * CELLS, 1, -1];
+
+/**
+ * Whether the place `begun` is in the open: a way leads from there on foot, clear of all that is about him, to out past `reach` metres from (cx, cz), or over
+ * ground too wide to be called a pocket (within the walls of a hall no way may lead further out than a giant's arms). `been` has every place that was looked at.
+ */
+function inOpen(g: Game, at: { x: number; y: number; z: number }, begun: number, cx: number, cz: number, reach: number, radius: number, height: number, been: Set<number>): boolean {
   const { cell, most } = SOLID.maze;
-  const seen = new Set<number>([0]);
-  const next: number[] = [0, 0];
-  while (next.length && seen.size < most) {
+  const next: number[] = [begun];
+  let wide = 0;
+  been.add(begun);
+  while (next.length) {
     // the furthest out first: where there is a way, it is soon found
     let best = 0;
     let far = -1;
-    for (let i = Math.max(0, next.length - 80); i < next.length; i += 2) {
-      const d = (at.x + next[i] * cell - cx) ** 2 + (at.z + next[i + 1] * cell - cz) ** 2;
+    for (let i = Math.max(0, next.length - 40); i < next.length; i++) {
+      const d = (at.x + acrossOf(next[i]) * cell - cx) ** 2 + (at.z + alongOf(next[i]) * cell - cz) ** 2;
       if (d > far) [far, best] = [d, i];
     }
-    const [ix, iz] = [next[best], next[best + 1]];
-    next.splice(best, 2);
-    if (far > reach * reach) return true;
-    for (let k = 0; k < 4; k++) {
-      const [jx, jz] = [ix + (k === 0 ? 1 : k === 1 ? -1 : 0), iz + (k === 2 ? 1 : k === 3 ? -1 : 0)];
-      const key = (jx + 4096) * 8192 + jz + 4096;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height)) next.push(jx, jz);
+    if (far > reach * reach || ++wide > most) return true;
+    const here = next.splice(best, 1)[0];
+    for (const by of STEPS) {
+      const there = here + by;
+      if (been.has(there)) continue;
+      been.add(there);
+      if (stands(g, at.x + acrossOf(there) * cell, at.y, at.z + alongOf(there) * cell, radius, height)) next.push(there);
     }
   }
-  return seen.size >= most;
+  return false;
+}
+
+/**
+ * The easiest way from where he stands, in a pocket, to the open (round a limb, or over the end of it, before through the thick of it), through the limbs of the kind `but` and nothing else, toward where he presses (goX, goZ):
+ * the places it goes by, from the last back to his own. Null: there is none. `shut`: the places of his pocket.
+ */
+function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, goZ: number, cx: number, cz: number, reach: number, radius: number, height: number, but: number, shut: Set<number>): number[] | null {
+  const { cell, most, cone } = SOLID.maze;
+  const came = new Map<number, number>([[BEGUN, BEGUN]]); // each place that was come to, and where from
+  const next: number[][] = [[BEGUN]]; // the places yet to be gone on from, by how hard each is to come to: a step, and for each ten centimetres it is within a limb as much again
+  for (let hard = 0; hard < next.length && came.size < most; hard++) for (const here of next[hard] ?? []) {
+    const [x, z] = [acrossOf(here) * cell, alongOf(here) * cell];
+    const on = x * goX + z * goZ;
+    if (!shut.has(here) && on > cone * Math.hypot(x, z) && stands(g, at.x + x, at.y, at.z + z, radius, height) && inOpen(g, at, here, cx, cz, reach, radius, height, shut)) {
+      const way = [here];
+      while (way[way.length - 1] !== BEGUN) way.push(came.get(way[way.length - 1])!);
+      return way;
+    }
+    if (on < -2 * cell) continue; // (not back the way he comes from)
+    for (const by of STEPS) {
+      const there = here + by;
+      if (came.has(there)) continue;
+      came.set(there, here);
+      const [nx, nz] = [at.x + acrossOf(there) * cell, at.z + alongOf(there) * cell];
+      if (stands(g, nx, at.y, nz, radius, height, but)) (next[hard + 1 + Math.ceil(worst(nx, at.y, nz, radius, height) * 10)] ??= []).push(there);
+    }
+  }
+  return null;
 }
 
 /** Whether `who` is where the parts of a body are to be met: on his feet, and neither walked, carried nor falling. */
@@ -364,9 +414,8 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
       else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
     } else if (begun < count && stage === 'holds') {
-      const great = hasStance(g, id);
-      ram = Math.max(ram, flies ? SOLID.ram : great ? SOLID.strides : 0);
-      if (!flies && !ba?.move && great && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
+      ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
+      if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
       const away = Math.hypot(tr.pos.x - t.pos.x, tr.pos.z - t.pos.z);
       if (away > 0.1 && Math.abs(wrapAngle(t.yaw - t.prevYaw)) > 1e-3) [offX, offZ] = [(tr.pos.x - t.pos.x) / away, (tr.pos.z - t.pos.z) / away];
     }
@@ -487,7 +536,17 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
   const [borne, onX, onZ, awayX, awayZ] = [ram, walkX, walkZ, offX, offZ];
   [atX, atZ] = [tr.pos.x, tr.pos.z];
   let left = clear(y, radius, height);
-  if (left > SOLID.jammed) { // between two of them, or with one all about him
+  for (let i = 0; i < 4 && left <= SOLID.jammed; i++) { // the short way may lead into a wall: then along it, if that frees him too
+    [trial.x, trial.y, trial.z] = [atX, y, atZ];
+    resolveCapsule(g.world, trial, radius, height, who === g.player.id && !!g.overworld);
+    if (Math.hypot(trial.x - atX, trial.z - atZ) < WALLED) break;
+    if (i === 3) left = Infinity;
+    else {
+      [atX, atZ] = [trial.x, trial.z];
+      left = clear(y, radius, height);
+    }
+  }
+  if (left > SOLID.jammed) { // between two of them, or one and a wall, or with one all about him
     if (--h.sought <= 0) {
       h.sought = SOLID.seek.every;
       gatherAll(g, h, who, tr, from, radius, height, ringAt(SOLID.seek.steps), 'looks');
@@ -508,9 +567,10 @@ function push(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; y
     dx += onZ * side * far * SOLID.aside;
     dz -= onX * side * far * SOLID.aside;
   }
-  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs
-    dx += awayX * far;
-    dz += awayZ * far;
+  if (awayX || awayZ) { // a body that turns: he is put off from it, out of the way of what goes by, and not carried round with it between two of its limbs; but where the way out leads in under it he goes that way
+    const off = far * Math.min(1, 1 + (dx * awayX + dz * awayZ) / Math.hypot(dx, dz));
+    dx += awayX * off;
+    dz += awayZ * off;
   }
   const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
   if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
@@ -570,28 +630,51 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; 
   h.pressed = 0;
   if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
   gatherAll(g, h, who, tr, from, radius, height, wide * 2, 'looks');
-  if (h.out === 0) {
-    if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;
-  }
-  h.out = Math.min(2, h.out + 1);
+  const pace = Math.hypot(m.vx, m.vz);
+  [h.goX, h.goZ] = [m.vx / pace, m.vz / pace];
+  const pocket = new Set<number>();
+  if (h.out === 0 && inOpen(g, tr.pos, BEGUN, cx, cz, wide + radius, radius, height, pocket)) return;
   h.left = SOLID.lets;
-  open(g, h, tr.pos, m.vx, m.vz, radius, height);
-}
-
-/** Opens to him what of the parts about him stands in the way he goes: nothing else of it, and nothing that comes at him after. */
-function open(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
-  const pace = Math.hypot(vx, vz) || 1;
-  [h.goX, h.goZ] = [vx / pace, vz / pace];
-  const far = h.out > 1 ? wide * 2 : SOLID.opens;
+  while (++h.out < 3) { // by the thinnest that lets him out: between two ropes, and not through a foot
+    const kind = h.out === 1 ? THIN : LIMB;
+    const way = wayOut(g, tr.pos, h.goX, h.goZ, cx, cz, wide + radius, radius, height, kind, pocket);
+    if (way && opened(g, h, tr.pos, way, kind, radius, height)) return;
+  }
+  h.out = 3; // (or straight on, whatever stands there)
   for (let k = 0; k < count; k++) {
-    const p = solidParts(g, whose[k])!;
-    if (h.out < 2 && !(p.kind[which[k]] & LIMB)) continue;
-    let on = h.opens.get(whose[k]);
-    if (!on || on.length !== p.n) h.opens.set(whose[k], (on = new Uint8Array(p.n)));
-    for (let d = 0; d <= far && !on[which[k]]; d += radius / 2) {
-      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) > 0) on[which[k]] = 1;
+    for (let d = 0; d <= wide * 2; d += radius / 2) {
+      if (depthOf(near, k * 7, tr.pos.x + h.goX * d, tr.pos.y, tr.pos.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
+      letBy(g, h, k);
+      break;
     }
   }
+}
+
+const letBy = (g: Game, h: Hold, k: number): void => {
+  const n = solidParts(g, whose[k])!.n;
+  let on = h.opens.get(whose[k]);
+  if (!on || on.length !== n) h.opens.set(whose[k], (on = new Uint8Array(n)));
+  on[which[k]] = 1;
+};
+
+/** Opens to him the limbs of the kind `kind` that the way `way` leads through, and nothing else, and sends him past the first of them; false where it leads through none. */
+function opened(g: Game, h: Hold, at: { x: number; y: number; z: number }, way: readonly number[], kind: number, radius: number, height: number): boolean {
+  const { cell } = SOLID.maze;
+  let [through, past, to] = [false, false, way[0]];
+  for (let i = way.length - 1; i >= 0; i--) {
+    const [x, z] = [at.x + acrossOf(way[i]) * cell, at.z + alongOf(way[i]) * cell];
+    let clear = true;
+    for (let k = 0; k < count; k++) {
+      if (!(kinds[k] & kind) || depthOf(near, k * 7, x, at.y, z, radius * 1.25, height, midX[k], midZ[k]) <= 0) continue;
+      letBy(g, h, k);
+      [clear, through] = [false, true];
+    }
+    if (clear && through && !past) [past, to] = [true, way[i]];
+  }
+  const far = Math.hypot(acrossOf(to), alongOf(to));
+  if (!through || far === 0) return false;
+  [h.goX, h.goZ] = [acrossOf(to) / far, alongOf(to) / far];
+  return true;
 }
 
 /**
