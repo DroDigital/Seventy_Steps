@@ -1,0 +1,18 @@
+name: Pace of the controllers' worker (temporary)
+on:
+  pull_request:
+    paths: ['tools/tmp_pace/**']
+permissions:
+  contents: read
+jobs:
+  pace:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: PACE_SECONDS=45 PACE_ORDER=ABBAAB npx electron tools/tmp_pace/main.mjs
