@@ -17,6 +17,7 @@ export interface WallOptions {
   back?: number; // draws its other face too, so far behind
   shade?: (p: V3, n: V3) => number;
   tone?: Tone;
+  near?: readonly { x: number; y: number; r?: number }[]; // where its faces are to be small, for soot over a flame or a shadow in a nook
   from?: V2; // where its picture begins: give the metres already run along the room, and the courses go round it unbroken
 }
 
@@ -33,8 +34,7 @@ export function wall(out: Parts, o: WallOptions): void {
     const last = xs[xs.length - 1];
     if (last !== undefined && x - last < EPS) continue;
     if (last !== undefined) {
-      const n = Math.max(1, Math.round((x - last) / cell));
-      for (let k = 1; k < n; k++) xs.push(last + ((x - last) * k) / n);
+      xs.push(...cuts1(last, x, cell, (o.near ?? []).map((p) => [p.x, p.r ?? 0.8])));
     }
     xs.push(x);
   }
@@ -77,12 +77,11 @@ export function wall(out: Parts, o: WallOptions): void {
   }
   const rows: number[] = [];
   const tallest = Math.max(...xs.map(head));
-  const n = Math.max(1, Math.round((tallest - y0) / cell));
-  for (let k = 1; k < n; k++) rows.push(y0 + ((tallest - y0) * k) / n);
+  rows.push(...cuts1(y0, tallest, cell, (o.near ?? []).map((p) => [p.y + (p.r ?? 0.8), (p.r ?? 0.8) * 1.6])));
   const cuts = on.map((list, i) => {
     const own = [...new Set(list.map((y) => Math.round(y * 1e5) / 1e5))].sort((a, b) => a - b);
     const all = [...own];
-    for (const y of rows) if (y < head(xs[i]) - 0.02 && own.every((q) => Math.abs(q - y) > cell * 0.22)) all.push(y);
+    for (const y of rows) if (y < head(xs[i]) - 0.02 && own.every((q) => Math.abs(q - y) > (o.near ? 0.05 : cell * 0.22))) all.push(y);
     return all.sort((a, b) => a - b);
   });
   const sheet = out.sheet(o.slot ?? 'wall');
@@ -119,4 +118,18 @@ export function wall(out: Parts, o: WallOptions): void {
       }
     });
   }
+}
+
+/** What lies between a and b cut in lengths of about `cell`, and of a third of a metre where it comes near one of the places given. */
+function cuts1(a: number, b: number, cell: number, near: readonly (readonly [at: number, r: number])[]): number[] {
+  const out: number[] = [];
+  const n = Math.max(1, Math.round((b - a) / cell));
+  for (let k = 0; k < n; k++) {
+    const [p, q] = [a + ((b - a) * k) / n, a + ((b - a) * (k + 1)) / n];
+    if (k) out.push(p);
+    if (!near.some(([x, r]) => q > x - r && p < x + r)) continue;
+    const m = Math.ceil((q - p) / 0.34);
+    for (let j = 1; j < m; j++) out.push(p + ((q - p) * j) / m);
+  }
+  return out;
 }

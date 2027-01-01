@@ -10,7 +10,7 @@ import { archLine, headLine, lineLength, riseOf, springOf, widen, type Head } fr
 import { clamp, dim, lerp, noise2, Parts, stream, type Slot, type Tone, type V2, type V3 } from './mesh';
 import { moulding, pen, rod, type MouldingName, type Pen, type Profile } from './profile';
 import { block, loft, lump, stone } from './stone';
-import { archTrack, freeTrack, runTrack, sweep, type SweepOptions } from './sweep';
+import { archTrack, freeTrack, ringTrack, runTrack, sweep, type SweepOptions } from './sweep';
 
 /** How an order's arris is worked. */
 export type Arris = 'square' | 'chamfer' | 'round' | 'roll' | 'hollow' | 'gothic';
@@ -29,6 +29,7 @@ export interface FaceOptions {
   course?: number; // metres to a stone of the jambs (0.34)
   proud?: number; // how far its face stands before the wall's (0.015)
   quoins?: boolean; // every other stone of the jambs runs on into the wall (so where the face is plain)
+  legs?: false; // the arch alone, springing from what stands under it: an arcade's (arcade.ts)
 }
 
 export interface OpeningOptions extends FaceOptions {
@@ -132,7 +133,7 @@ function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: numb
     const [whole, course] = [headLine(head, off, 8, foot), o.course ?? 0.34];
     if (arched) {
       const top = archLine(head, off, Math.max(6, Math.round(8 * Math.sqrt(head.wide / 1.6))));
-      const straight = !o.impost && !nook;
+      const straight = !o.impost && !nook && o.legs !== false;
       const rise = spring - sill + foot;
       const x = head.wide / 2 + off;
       const shoulder = Math.abs(Math.abs(top[0][0]) - x) > 1e-3; // a segment's skewback
@@ -145,6 +146,7 @@ function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: numb
         sweep(out, arch, archTrack(line, z), { ...base, seed, stones: all });
       } else {
         sweep(out, arch, archTrack(top, z), { ...base, seed, stones: cuts, start: 'flat', end: 'flat' });
+        if (o.legs === false) continue;
         // A flat arch leans on its jambs aslant: the last stone of each is cut to it.
         const skew = shoulder && (head.kind === 'segment' || head.kind === 'round');
         const r = (head.wide / 2) ** 2 / (2 * riseOf(head)) + riseOf(head) / 2;
@@ -189,9 +191,9 @@ function faceWork({ out, head, o, check }: FaceWork): { deep: number; wide: numb
     }
   }
   const wide = n * step;
-  if (o.quoins ?? (arris !== 'gothic' && !o.shafts && n < 3 && head.kind !== 'corbelled')) quoins(out, head, wide, proud, o, spring);
-  if (o.shafts && n > 1) nookShafts(out, head, n, step, recess, proud, o, spring, sill);
-  if (arched && o.impost) imposts(out, head, n, step, recess, proud, o, spring);
+  if (o.legs !== false && (o.quoins ?? (arris !== 'gothic' && !o.shafts && n < 3 && head.kind !== 'corbelled'))) quoins(out, head, wide, proud, o, spring);
+  if (o.shafts && n > 1 && o.legs !== false) nookShafts(out, head, n, step, recess, proud, o, spring, sill);
+  if (arched && o.impost && o.legs !== false) imposts(out, head, n, step, recess, proud, o, spring);
   if (o.hood) {
     const p = moulding(o.hood);
     const turned: Profile = { closed: false, knots: [...p.knots].reverse().map((q) => ({ x: q.y, y: q.x, soft: q.soft })) }; // its foot to the arch, its back to the wall
@@ -323,7 +325,7 @@ export function shaft(o: ShaftOptions): Parts {
   const [plinth, base] = [w * 0.42, r * 1.0];
   const [bell, slab] = [r * 2.3, r * 0.62];
   block(out, [0, -0.04, 0], [w, plinth + 0.04, w], { slot, seed, bevel: 0.01, skip: ['-y'], tone: o.tone });
-  const turned = (p: Profile, y: number): void => sweep(out, p, runTrack(ringOf(r * 0.98, n + 2), y, true, 1, 40), { slot, seed: seed + 1, tone: o.tone, wall: false, stones: undefined });
+  const turned = (p: Profile, y: number): void => sweep(out, p, ringTrack(r * 0.98, y, n + 2), { slot, seed: seed + 1, tone: o.tone, wall: false, stones: undefined });
   const k = (w / 2 - r) * 0.94;
   turned(pen(0, 0, 4).to(k * 0.9, 0).roll(k * 0.75, base * 0.42, base * 0.2, 5).to(k * 0.5, base * 0.46).scotia(k * 0.38, base * 0.72, base * 0.08).roll(0.0, base, base * 0.12, 5).done(), plinth);
   const from = plinth + base * 0.92;
@@ -335,8 +337,6 @@ export function shaft(o: ShaftOptions): Parts {
   block(out, [0, o.high - slab, 0], [w * 1.04, slab, w * 1.04], { slot, seed: seed + 4, bevel: Math.min(0.02, slab * 0.25), tone: o.tone });
   return out;
 }
-
-const ringOf = (r: number, n: number): V2[] => [...Array(n).keys()].map((i): V2 => [Math.sin((-i / n) * Math.PI * 2) * -r, Math.cos((i / n) * Math.PI * 2) * -r]);
 
 /** From a round neck to a square head, by a swelling line: the block capital every mason could cut. */
 export function bellOf(out: Parts, slot: Slot, r: number, half: number, y: number, high: number, seed: number, tone?: Tone): void {
@@ -375,7 +375,7 @@ export function opening(o: OpeningOptions): Opening {
   let backWide = 0;
   if (back) {
     const behind = new Parts();
-    const w = faceWork({ out: behind, head: widen(head, check + splay), check: 0, o: { ...back, slot, seed: seed + 400, tone: o.tone } });
+    const w = faceWork({ out: behind, head: widen(head, check + splay), check: 0, o: { ...back, legs: o.legs, slot, seed: seed + 400, tone: o.tone } });
     out.add(behind, { at: [0, 0, -thick], yaw: Math.PI });
     end = -thick + w.deep;
     backWide = w.wide;
@@ -383,7 +383,8 @@ export function opening(o: OpeningOptions): Opening {
   const from = -face.deep;
   if (from - end > 0.01) {
     // The passage: its own wall between the two faces.
-    const [a, b] = [headLine(widen(head, check), 0, 8, 0.04), headLine(widen(head, check + splay), 0, 8, 0.04)];
+    const line = (by: number): V2[] => (o.legs === false ? archLine(widen(head, by), 0, 8) : headLine(widen(head, by), 0, 8, 0.04));
+    const [a, b] = [line(check), line(check + splay)];
     const mid = springOf(head);
     loft(out, o.inner ?? 'wall', a.map((p): V3 => [p[0], p[1], from + 0.012]), b.map((p): V3 => [p[0], p[1], end - 0.012]), {
       facing: (p) => [-p[0], mid * 0.6 - p[1], 0], across: Math.max(1, Math.round((from - end) / 0.8)), shade: (p) => lerp(1, 0.86, clamp((p[1] - mid) / Math.max(0.3, head.high - mid))), tone: o.tone, swap: true,

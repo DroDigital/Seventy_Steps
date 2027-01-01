@@ -11,7 +11,7 @@ import {
 } from './mesh';
 import { moulding, pen, type MouldingName, type Profile } from './profile';
 import { beam, block, lump } from './stone';
-import { archTrack, runTrack, sweep, type End, type Track } from './sweep';
+import { archTrack, ringTrack, runTrack, sweep, type End, type Track } from './sweep';
 
 export type RibKind = 'square' | 'chamfer' | 'roll' | 'moulded';
 
@@ -19,10 +19,7 @@ export type RibKind = 'square' | 'chamfer' | 'roll' | 'moulded';
 export function ribLine(kind: RibKind, wide: number, deep: number): Profile {
   const [a, up] = [wide / 2, 0.05];
   const mirror = (p: (s: 1 | -1) => V2[], mid: V2[] = []): Profile => {
-    const right = p(1);
-    void right;
-    const left = p(-1);
-    return { closed: false, knots: [...left, ...mid, ...p(1).reverse()].map(([x, y]) => ({ x, y, soft: false })) };
+    return { closed: false, knots: [...p(-1), ...mid, ...p(1).reverse()].map(([x, y]) => ({ x, y, soft: false })) };
   };
   if (kind === 'square') return mirror((s) => [[s * a, up], [s * a, -deep + 0.012], [s * (a - 0.012), -deep]]);
   if (kind === 'chamfer') return mirror((s) => [[s * a, up], [s * a, -deep * 0.42], [s * a * 0.42, -deep]]);
@@ -159,8 +156,6 @@ export function vault(o: VaultOptions): Parts {
       }
       if (o.boss !== false && !fallen([c[0], up(o.rise), c[1]])) bossOf(out, [c[0], up(o.rise) - 0.27 * k * 0.55, c[1]], (o.boss ?? 0.42) * k, seed + ix * 7 + iz, slot, o.tone);
       if (o.ridge) {
-        const half = 0.5;
-        void half;
         const at = (p: V3, q: V3): V3[] => [...Array(7).keys()].map((i) => {
           const t = i / 6;
           return mad3(mix3(p, q, t), [0, 1, 0], swell(o, len3(sub3(q, p)), t));
@@ -252,10 +247,9 @@ function web(out: Parts, diag: readonly V3[], edge: readonly V3[], o: VaultOptio
 function bossOf(out: Parts, at: V3, wide: number, seed: number, slot: Slot, tone?: Tone): void {
   const r = wide / 2;
   const n = 14;
-  const ring: V2[] = [...Array(n).keys()].map((i) => [at[0] + Math.sin((i / n) * Math.PI * 2) * r * 0.55, at[2] - Math.cos((i / n) * Math.PI * 2) * r * 0.55]);
   const k = r * 0.45;
   const p = pen(-r * 0.55, -r * 0.62, 3).to(0, -r * 0.55).ovolo(k * 0.7, -r * 0.3).to(k * 0.7, -r * 0.22).roll(k * 0.5, 0, k * 0.35, 5).to(k * 0.3, r * 0.5).done();
-  sweep(out, p, runTrack(ring, at[1], true, 1, 60), { slot, seed, wall: false, tone });
+  sweep(out, p, ringTrack(r * 0.55, at[1], n, [at[0], at[2]]), { slot, seed, wall: false, tone });
 }
 
 /** Where a wall at the end (`x`: one that runs across) or the side (`z`) of a vaulted room meets it: its head over each metre along it from its middle, and where that turns. */
@@ -445,15 +439,13 @@ export function dome(o: DomeOptions): Parts {
       const l = len3(sub3(at(0, 0, j), at(0, 0, i)));
       const put = (s: V2, q: number, kk: number, u: number, v: number): number => {
         const nn = lit(kk, q, i);
-        return sheet.corner(mad3(at(...s, q), nn, drop), nn, u * (1 - s[0]) + round * 0, v, tone, lerp(0.66, 1, clamp(s[1] * 1.6)));
+        return sheet.corner(mad3(at(...s, q), nn, drop), nn, u * (1 - s[0]), v, tone, lerp(0.66, 1, clamp(s[1] * 1.6)));
       };
       const [p0, p1, p2, p3] = [put(a, i, k, round, run), put(a, j, k, round + l, run), put(b, j, k + 1, round + l, run + high), put(b, i, k + 1, round, run + high)];
       sheet.quad(p0, p1, p2, p3);
       if (o.courses && k) { // the lip between two rings
         const [q0, q1] = [at(...a, i), at(...a, j)];
         const [n0, n1] = [lit(k, i, i), lit(k, j, i)];
-        const down: V3 = drop ? [0, -1, 0] : [0, 1, 0];
-        void down;
         const f = norm3(sub3(at(...a, i), at(...b, i)));
         out.sheet(o.web ?? 'web').face([mad3(q0, n0, 0), mad3(q1, n1, 0), mad3(q1, n1, step), mad3(q0, n0, step)], drop ? f : mul3(f, -1), tone, 0.55);
       }

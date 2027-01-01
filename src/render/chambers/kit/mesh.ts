@@ -255,6 +255,29 @@ export class Parts {
     return this;
   }
 
+  /** Leaves out every face of which `gone` says so at all three corners (what stands buried in a wall), and the corners nothing uses any more. */
+  cull(gone: (p: V3, slot: Slot) => boolean): this {
+    for (const [slot, s] of this.sheets) {
+      const n = s.count;
+      const out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) out[i] = gone([s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]], slot) ? 1 : 0;
+      const keep: number[] = [];
+      for (let i = 0; i < s.idx.length; i += 3) if (!(out[s.idx[i]] && out[s.idx[i + 1]] && out[s.idx[i + 2]])) keep.push(s.idx[i], s.idx[i + 1], s.idx[i + 2]);
+      if (keep.length === s.idx.length) continue;
+      const to = new Int32Array(n).fill(-1);
+      const lay = new Sheet();
+      for (const i of keep) {
+        if (to[i] < 0) {
+          to[i] = lay.count;
+          for (const [a, b, size] of [[s.pos, lay.pos, 3], [s.nor, lay.nor, 3], [s.uv, lay.uv, 2], [s.col, lay.col, 3]] as const) for (let k = 0; k < size; k++) b.push(a[i * size + k]);
+        }
+        lay.idx.push(to[i]);
+      }
+      this.sheets.set(slot, lay);
+    }
+    return this;
+  }
+
   get triangles(): number {
     let n = 0;
     for (const s of this.sheets.values()) n += s.idx.length / 3;

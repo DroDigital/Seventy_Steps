@@ -50,6 +50,11 @@ export function archTrack(points: readonly V2[], z = 0, closed = false, soft = 2
   return { at, x, y, closed, soft };
 }
 
+/** Round an upright round of `n` sides: the profile's x stands out from its middle. For turned mouldings, rings, discs. */
+export function ringTrack(r: number, y: number, n: number, at: V2 = [0, 0], soft = n <= 8 ? 20 : 50, from = 0): Track {
+  return runTrack([...Array(n).keys()].map((i): V2 => [at[0] + Math.sin(from + (i / n) * Math.PI * 2) * r, at[1] - Math.cos(from + (i / n) * Math.PI * 2) * r]), y, true, -1, soft);
+}
+
 /** Any line through space: the profile's y keeps as near to `up` as it can, its x lies to the right of the way it goes. */
 export function freeTrack(at: readonly V3[], up: V3 | ((i: number) => V3) = [0, 1, 0], closed = false, soft = 24): Track {
   const n = closed ? at.length : at.length - 1;
