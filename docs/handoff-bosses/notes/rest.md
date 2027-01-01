@@ -7,3 +7,5 @@
 - DONE gaze: gaze.throws on bokrug cthulhu great_ones lilith mother_hydra the_hound wilbur zkauba_eldritch (film gz1-3); bends.falls 2.6 on great_ones, high_priest only (wilbur's feelers tangled with it).
 - DONE flips: (a) feet.ts: a step cut by a clip lost its height and its heel's tip in one tick (other_gods thighR 68/62/58 > 12/13/10), now foot.off/sinks/falls/tip fade over FEET.air; (b) legs.ts picks: toes right under the ankle gave the most turn (munoz -.014 dip footL 40 > 11), ROLL.picks.toes .1; (c) old man toeL@24 turn:own 29 is the foot's own swing round as he whips about (290 deg/s), film oldturn.png: struck off. film ogfoot.png
 - DONE guarding hand past the arm: the palm lay right but flat, fingers stuck out past a thin arm; guard.ts closes() + HANDS.grips/shuts/closes. film grip.png. All bodies with fingers.
+- DONE cane after cutlasses: it was set down as its tip came near the floor still going 10 m/s on its way home (feet.ts: rakes check for any foot after a blow). film cane.png
+- measuring all bodies at this commit: rest/n3.jsonl, log n3.log; compare with m_now (first half) and n2 (second)

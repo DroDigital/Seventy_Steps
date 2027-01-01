@@ -872,10 +872,18 @@ index 66ab98773..e17e46743 100644
    skin?: readonly SkinStray[];
    train?: SkinTrain;
 diff --git a/src/data/motion/soleTuning.ts b/src/data/motion/soleTuning.ts
-index dc1344ea4..4bad33f19 100644
+index dc1344ea4..5a7cc1e97 100644
 --- a/src/data/motion/soleTuning.ts
 +++ b/src/data/motion/soleTuning.ts
-@@ -73,6 +73,7 @@ export const POURS = {
+@@ -31,6 +31,7 @@ export const CREEP = {
+   swings: 0.24, // seconds a lobe is off the ground...
+   quickest: 0.115, // ...and the least
+   share: 0.62, // of the time it will stand: no longer than this it is off the ground, unless that is less than the least
++  hurries: 2, // times as quick, at the most, those in the air come down when another has stood too long and has to wait for it: else it is drawn out behind the body as a flat strip
+   rests: 0.09, // seconds it stands at the least, whatever the body does over it
+   soon: 0.8, // of its stand: from there on it goes before it must, if one beside it will have to go too
+   off: 0.4, // of all the lobes: no more are off the ground at once...
+@@ -73,6 +74,7 @@ export const POURS = {
    trails: 0.3, // the lobe furthest behind stays where it is till the body has come so far, and is drawn out after it...
    leads: 0.32, // ...and the one furthest before is put out at once to where it is to stay, and is there while the body has yet so far to come
    after: 0.09, // seconds behind the body that the last of it comes in
@@ -1257,7 +1265,7 @@ index 9ad8196da..200479187 100644
    const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
    if (!poses || amount <= 0) return 0;
 diff --git a/src/render/models/life/creep.ts b/src/render/models/life/creep.ts
-index 81434e95a..12f5a778d 100644
+index 81434e95a..49e7c9c45 100644
 --- a/src/render/models/life/creep.ts
 +++ b/src/render/models/life/creep.ts
 @@ -93,6 +93,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
@@ -1292,7 +1300,23 @@ index 81434e95a..12f5a778d 100644
            continue;
          }
          const least = (CREEP.least * radius) / (CREEP.stands * slow);
-@@ -399,6 +408,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
+@@ -386,19 +395,22 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
+         up++;
+       }
+ 
++      const late = clamp(Math.max(...need), 1, CREEP.hurries); // through how much of its stand the one furthest behind is: it can only go when another has come down
++
+       // where each is
+       for (let i = 0; i < n; i++) {
+         const t = i * 3;
+         let [air, grows] = [0, 1];
+         if (!stands[i]) {
+           wayOf(i);
+-          if (!pours && !pulls) takes[i] = Math.min(takes[i], swingOf(i)); // (the body has set off, or turns on quicker, since it was let go)
++          if (!pours && !pulls) takes[i] = Math.min(takes[i], Math.max(quickest, swingOf(i) / late)); // (the body has set off, or turns on quicker, since it was let go; or others are left behind till it is down)
+           through[i] = Math.min(1, through[i] + dt / takes[i]);
+           const w = through[i];
+           if (w < 0.72) aim(i, (1 - w) * takes[i], pours);
            const goes = smooth((w - CREEP.goes[0]) / (CREEP.goes[1] - CREEP.goes[0]));
            at[i * 2] = from[t] + (to[t] - from[t]) * goes;
            at[i * 2 + 1] = from[t + 1] + (to[t + 1] - from[t + 1]) * goes;
@@ -1300,7 +1324,7 @@ index 81434e95a..12f5a778d 100644
            turn[i] = from[t + 2] + wrap(to[t + 2] - from[t + 2]) * goes;
            air = Math.sin(Math.PI * w ** 0.85);
            tips[i] = CREEP.peels * Math.sin(2 * Math.PI * w) * (high[i] / lifts);
-@@ -547,7 +557,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
+@@ -547,7 +559,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole,
    /** Seconds a lobe is off the ground as it is carried aside, one that leads by `out`: it is down again where it is to stay when the body has yet so far to come. */
    function pourFor(out: number, { past, left, soon }: { past: number; left: number; soon: number }): number {
      const u = (1 + out) / 2;
@@ -1630,7 +1654,7 @@ index 000000000..1b38abdfc
 +  return { off: offs, see, lay };
 +}
 diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
-index 255bd1cca..b3c70facc 100644
+index 255bd1cca..66dfd6299 100644
 --- a/src/render/models/life/feet.ts
 +++ b/src/render/models/life/feet.ts
 @@ -11,10 +11,10 @@ import type { CreatureModel } from '../modelFormat';
@@ -1710,24 +1734,17 @@ index 255bd1cca..b3c70facc 100644
          } else {
            if (foot.high !== null && foot.high < FEET.touches * long && !loose[i]) [foot.step, foot.bears] = [null, FEET.bears]; // (a body in a leap comes down on it here)
            foot.bears -= dt;
-@@ -282,6 +290,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -280,8 +288,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+           if (foot.down && Math.hypot(went.left, went.ahead) * FEET.swift[was ? 0 : 1] * (1 / 60 / Math.max(dt, 1e-4)) > most) foot.down = false;
+           if (!was && !footing.clip && !stood.feet[i].bears && (leg.hand || foot.bears <= 0)) foot.down = false; // (one it had in the air as it stopped goes home to its side: it only passes over the ground)
            const [left, ahead] = [went.left / dt, went.ahead / dt];
++          if (foot.down && !was && !begun && !footing.clip && !leg.hand && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, FEET.carried * long, left, ahead)) foot.down = false; // (a blow that left it in the air is over, and its pose brings it home low over the ground: it comes down there, and not on the way)
            if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
              if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
 +            else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
            } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
          }
          let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
-@@ -309,7 +318,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
-             if (stops) { // it is set down a little further on than where it is to stand, and put right after
-               const fast = Math.hypot(foot.vx, foot.vz);
-               const on = Math.min(FEET.on[0], (FEET.on[1] * long) / Math.max(1e-3, fast));
--              foot.step = { at: 0, over: (footing.clip ? FEET.quick : FEET.lands) * (spec?.quick ?? 1) * root, high: Math.max(0.5, Math.min(1.5, Math.hypot(foot.ex, foot.ez) / (0.5 * long))) * (spec?.lift ?? FEET.lift) * long, was: through[i], on: footing.clip ? [0, 0] : [foot.vx * on, foot.vz * on] };
-+              foot.step = { at: 0, over: (footing.clip ? FEET.quick : FEET.lands) * (spec?.quick ?? 1) * root, high: Math.max(0.5, Math.min(1.5, Math.hypot(foot.ex, foot.ez) / (0.5 * long))) * (spec?.lift ?? FEET.lift) * long, was: through[i], on: footing.clip || treads[i].stick ? [0, 0] : [foot.vx * on, foot.vz * on] };
-+              if (treads[i].stick) [foot.vx, foot.vz, foot.spin] = [0, 0, 0]; // (one that was swung, and did not bear: its arm brings it home from that, and given its way a second time it came down before his belly, or as far off as he could reach)
-             }
-           } else if (foot.down && !foot.step) { // it stands where it stood
-             const [heldX, heldZ] = touching(i, stand, sx, sz, wasYaw - foot.faces);
 @@ -334,7 +344,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
              s.at = Math.min(1, s.at + dt / s.over);
              if (s.at >= 1) {
@@ -1752,7 +1769,7 @@ index 255bd1cca..b3c70facc 100644
          }
 +        else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
 +          if (begun) foot.falls = 0;
-+          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
++          else if (stepped && !foot.step && foot.y > sy + lift) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
 +          if (foot.falls > 0) {
 +            fade(E, foot.tip, 0, foot.falls, dt);
 +            tip += E[0];
@@ -1784,7 +1801,7 @@ index 255bd1cca..b3c70facc 100644
          tipped.fill(0);
          if (tip) tipOver(model, stand, leg, treads[i], foot.faces, tip, tipped);
          const turned = points - foot.faces + foot.turn;
-@@ -439,14 +463,15 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+@@ -439,11 +463,11 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
          left[i] = down[i] ? 0 : foot.step ? (1 - foot.step.at) * foot.step.over : loop ? ((1 - swung) * course.air) / Math.max(1e-3, loop.rate) : skim ? skim.left[i] : FEET.air * root;
          const lifts = leg.hand ? LEANS.raised : FEET.raised;
          const rears = leg.fore && !loop && !skim ? 1 - smooth((strain[i] - FEET.rears[0]) / (FEET.rears[1] - FEET.rears[0])) : 1; // (a forepaw is let go of the ground by a trunk that has risen away from it)
@@ -1800,10 +1817,6 @@ index 255bd1cca..b3c70facc 100644
          held[i] = begun || thrown > 0 || foot.bears > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
          comes[i] = foot.down && !foot.step && holds > held[i] + 1e-3 ? 1 : 0;
        }
-+      if ((globalThis as any).LEGDBG !== undefined) { const i = (globalThis as any).LEGDBG; const f = feet[i]; console.log('   at', 'ex', f.ex.toFixed(2), f.ez.toFixed(2), 'x', f.x.toFixed(2), f.z.toFixed(2), 's', f.sx.toFixed(2), f.sz.toFixed(2), 'y', f.y.toFixed(2), 'v', f.vx.toFixed(1), f.vz.toFixed(1), 'step', f.step?.at.toFixed(2), f.step?.over.toFixed(2), 'down', f.down, 'begun', footing.begun, 'clip', !!footing.clip, footing.clip?.frame, 'loop', !!footing.loop, 'held', held[i].toFixed(2), 'loose', loose[i], 'free', footing.free, 'stick', treads[i].stick, 'from', f.from, 'off', f.off.toFixed(2), 'out', JSON.stringify(f.out), 'hand', rig.legs[i].hand, 'falls', f.falls, 'does', f.does); }
-       thrown -= dt;
-       if (needy >= 0 && stepping < abreast && spec) {
-         const foot = feet[needy];
 diff --git a/src/render/models/life/footwork.ts b/src/render/models/life/footwork.ts
 index c936959c6..7bb15d3f2 100644
 --- a/src/render/models/life/footwork.ts
