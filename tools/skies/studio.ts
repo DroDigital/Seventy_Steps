@@ -147,6 +147,10 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
     sky.strange(mad.strange, mad.spin);
     for (let k = 0; k < 60; k++) sky.update(camera, (clock += 0.05), s.region, false);
   }
+  for (let k = 0; k < 40; k++) { // (a moon that comes back after a sky without one sinks to its place: nightFx.ts)
+    sky.update(camera, (clock += 0.1), s.region, false);
+    nightFx.update(clock);
+  }
   const at = clock;
   NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - at) % CLOCK.night) + CLOCK.night) % CLOCK.night;
   for (let k = 0; k < 2; k++) frame(s, foot, 1 / 60);

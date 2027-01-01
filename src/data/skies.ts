@@ -93,8 +93,8 @@ export const SKIES: Readonly<Record<string, Partial<SkyForm>>> = {
   providence: { mid: [0.17, 0.21, 0.4], midAt: 0.3, side: [3.6, 1.3, 0.42], sideAt: DUSK_AT, sideShape: [6.2, 2.6], stars: 'north', hour: 3.4, bright: 1.1, galaxy: 0.5, bars: 1, shaft: 1, moonPhase: -0.45 },
   // The clouds that do not move, and the road of stars.
   vermont: { mid: [0.15, 0.2, 0.21], midAt: 0.3, stars: 'north', hour: 21.2, galaxy: 1, galaxyTint: [0.6, 0.7, 0.74], lens: 1, moonPhase: 0.08 },
-  mountains: { mid: [0.2, 0.31, 0.5], midAt: 0.28, stars: 'south', hour: 12.4, bright: 1.1, galaxy: 0.6, ring: 0.9, dogs: 1, pillar: 0.8, moonPhase: -0.3, curtainLow: [0.3, 0.7, 0.92], curtainHigh: [0.42, 0.5, 0.78], curtainHem: [0.95, 0.56, 0.46], bands: [[0.35, 1.3, 0.36, 1], [-1.55, 1.15, 0.5, 0.85], [1.7, 2.6, 1.02, 0.7]], rays: [1, 0.42, 1] },
-  pnakotus: { mid: [0.42, 0.32, 0.37], midAt: 0.24, side: [0.34, 0.14, 0.05], sideAt: DUSK_AT, sideShape: [8, 1.5], stars: 'south', hour: 17.6, bright: 1.15, galaxy: 1.35, galaxyTint: [0.78, 0.7, 0.66], zodiac: [2.0, 0.8], moonFace: 2, moonPhase: 0.75 },
+  mountains: { mid: [0.2, 0.31, 0.5], midAt: 0.28, stars: 'south', hour: 12.4, bright: 1.1, galaxy: 0.6, ring: 0.9, dogs: 1, pillar: 0.8, moonPhase: -0.3, curtainLow: [0.3, 0.7, 0.92], curtainHigh: [0.6, 0.53, 0.72], curtainHem: [0.95, 0.5, 0.44], bands: [[0.35, 1.3, 0.27, 1], [-1.55, 1.15, 0.42, 0.85], [1.7, 2.6, 0.95, 0.7]], rays: [1, 0.42, 1] },
+  pnakotus: { mid: [0.42, 0.32, 0.37], midAt: 0.24, side: [0.34, 0.14, 0.05], sideAt: DUSK_AT, sideShape: [8, 1.5], stars: 'south', hour: 17.6, bright: 1.15, galaxy: 1.35, galaxyTint: [0.78, 0.7, 0.66], zodiac: [2.0, 1.3], moonFace: 2, moonPhase: 0.75 },
   kn_yan: { mid: [0.08, 0.2, 0.44], midAt: 0.3, vault: 1, place: { at: [300, 800], high: 120 } },
   dreamlands: {
     own: 0.94, keeps: 0.3, mid: [0.62, 0.6, 0.84], midAt: 0.26, side: [1.1, 0.6, 0.24], sideAt: 1.9, sideShape: [6, 1.3], stars: 'strange', hour: 6, bright: 1.15, large: 1.5, galaxy: 0.9, galaxyTint: [0.7, 0.68, 0.82], moonFace: 1, moonPhase: 0.9,
@@ -103,7 +103,7 @@ export const SKIES: Readonly<Record<string, Partial<SkyForm>>> = {
   rlyeh: { mid: [0.145, 0.2, 0.2], midAt: 0.3, stars: 'south', hour: 11, bright: 0.9, galaxy: 0.3, vortex: 1, miasma: 1.6, moonPhase: 0.9 },
   yuggoth: { mid: [0.085, 0.062, 0.078], midAt: 0.16, stars: 'north', hour: 17, bright: 1.8, galaxy: 1.4, galaxyTint: [0.78, 0.68, 0.74], globe: 1, nebulae: 1 },
   beyond: { mid: [0.09, 0.11, 0.24], midAt: 0.25, stars: 'strange', hour: 13, bright: 0.8, galaxy: 0, gate: 1, beams: 1, place: { at: [400, 760], high: 420 } },
-  cloud_summit: { mid: [0.27, 0.25, 0.28], midAt: 0.3, stars: 'strange', hour: 2, galaxy: 0.4, moonFace: 1, moonPhase: -0.5, heaps: 1, heapLit: [0.86, 0.78, 0.58], heapShade: [0.17, 0.15, 0.2], heapUnder: [0.1, 0.07, 0.03], heapLook: [0.8, -0.02, 17, 1], curtainLow: [0.95, 0.72, 0.3], curtainHigh: [0.72, 0.5, 0.36], curtainHem: [1, 0.5, 0.2], bands: [[-1.9, 1.3, 0.44, 0.8], [0.9, 2.6, 0.98, 1]], rays: [1.5, 0.42, 0.6] },
+  cloud_summit: { mid: [0.27, 0.25, 0.28], midAt: 0.3, stars: 'strange', hour: 2, galaxy: 0.4, moonFace: 1, moonPhase: -0.5, heaps: 1, heapLit: [0.86, 0.78, 0.58], heapShade: [0.17, 0.15, 0.2], heapUnder: [0.1, 0.07, 0.03], heapLook: [0.8, -0.02, 17, 1], curtainLow: [0.95, 0.72, 0.3], curtainHigh: [0.72, 0.5, 0.36], curtainHem: [1, 0.5, 0.2], bands: [[-1.9, 1.3, 0.44, 0.8], [0.9, 2.6, 0.98, 1]], rays: [1.1, 0.42, 0.6] },
   black_wood: { mid: [0.3, 0.07, 0.04], midAt: 0.35, stars: 'none', moonFace: 2, moonPhase: 0.4 },
   pale_lattice: { mid: [0.36, 0.35, 0.44], midAt: 0.3, stars: 'strange', hour: 9, bright: 0.8, moonFace: 1, moonPhase: 0 },
   piping_dark: { mid: [0.06, 0.07, 0.03], midAt: 0.3, stars: 'none' },

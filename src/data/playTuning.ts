@@ -244,7 +244,7 @@ export interface SkyDef {
   stars: number; // their density
   clouds: number; // cover
   haze: number; // the horizon's moonlit glow
-  aurora: number; // curtains of cold light low in the north (round 34)
+  aurora: number; // how bright its aurora is (round 34; its bands, rays and colours: skies.ts)
   meteors: number; // falling stars: how many of the turns that come every eleven seconds have one (round 34)
 }
 
@@ -253,7 +253,7 @@ export const SKY = {
   base: { moon: 0.034, stars: 1, clouds: 0.5, haze: 1, aurora: 0, meteors: 1 } as SkyDef,
   regions: {
     innsmouth: { clouds: 0.7 }, // sea mist
-    mountains: { stars: 1.6, clouds: 0.15, haze: 0.8, aurora: 1 }, // the cold air, and lights over the pole
+    mountains: { stars: 1.6, clouds: 0.15, haze: 0.8, aurora: 1.3 }, // the cold air, and lights over the pole
     pnakotus: { stars: 1.4, clouds: 0.1 }, // desert air
     kn_yan: { moon: 0, stars: 0, clouds: 0, haze: 0.35, meteors: 0 }, // under the earth
     dreamlands: { moon: 0.075, stars: 1.3, clouds: 0.3, haze: 1.3, aurora: 0.3, meteors: 1.6 }, // the Dreamlands' moon hangs near, and the sky is busier than it should be
@@ -261,7 +261,7 @@ export const SKY = {
     yuggoth: { moon: 0, stars: 1.8, clouds: 0, haze: 0.3, meteors: 0.6 }, // no moon over Yuggoth: the sun a star among the rest
     beyond: { moon: 0, stars: 0.5, clouds: 0, haze: 0, aurora: 0, meteors: 0.3 },
     // The Outer Dark (round 73; data/cosmos.ts has what hangs in each besides)
-    cloud_summit: { moon: 0.11, stars: 0.9, clouds: 0, haze: 1.7, aurora: 1.5, meteors: 0.8 }, // a huge gold moon over the cloud-sea, and the Other Gods' light
+    cloud_summit: { moon: 0.11, stars: 0.9, clouds: 0, haze: 1.7, aurora: 1.15, meteors: 0.8 }, // a huge gold moon over the cloud-sea, and the Other Gods' light
     black_wood: { moon: 0.045, stars: 0.35, clouds: 0, haze: 0.7, aurora: 0, meteors: 0 }, // a small dull moon through the limbs, few stars
     pale_lattice: { moon: 0.16, stars: 1.1, clouds: 0, haze: 1.2, aurora: 0, meteors: 0 }, // a white moon too near; nothing moves
     piping_dark: { moon: 0, stars: 0.3, clouds: 0, haze: 0, aurora: 0, meteors: 0 }, // no moon: the dark is a sound

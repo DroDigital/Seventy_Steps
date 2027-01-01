@@ -180,10 +180,10 @@ void main() {
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
 
-  float clear = lift * smoothstep(0.0, 0.2, h);
+  float clear = lift * smoothstep(0.0, 0.2, h) * (1.0 - 0.9 * ov); // (a storm's ceiling has thin places, and no light of these comes through them)
   float washed = 1.0 - 0.8 * exp(-a * 2.5) * step(0.001, uMoon); // the moon washes out what is faint near itself
   if (uGalaxy.a > 0.001 && seen > 0.0) col += milkyRoad(d) * clear * washed;
-  if (uZodiac.y > 0.001) col += zodiacal(d);
+  if (uZodiac.y > 0.001) col += zodiacal(d) * (1.0 - 0.9 * ov);
   if (uNebulae > 0.001) col += nebulae(d) * uNebulae * clear;
   if (uAurora > 0.001 && seen > 0.0) col += curtains(d, uTime) * uAurora;
   if (uBeams > 0.001) col += beams(d, uTime) * uBeams;
