@@ -5,6 +5,9 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
+- **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
+- **One bell for an Elder Sign.** Finding one tolls the old bell alone, with no second bell over it.
 - **The lantern hangs on his coat, not in it.** Half of it used to be sunk in the cloth at his hip. All of it hangs outside now, whether he walks, sprints, rolls or strikes, and the coat gives way where it lies. It still swings behind him as he sets off and on as he stops, without a jerk, and it no longer flips over in a roll. The same on the pause page: turn him about and it swings with him.
 - **A night lit by the moon.** The moon used to stand so high that you never saw it, and the land lay in an even grey. It hangs low now, over the roofs and the ridges, and everything it touches throws a long shadow: houses, trees, stones, you, and the hills themselves. Look toward it and the land stands black against the shining mist; turn round and it is lit. A new night opens with it over the Quad.
 - **Dark places are dark.** An alley, a porch or a wood sees less of the sky than an open square, and is darker for it, and so is the mist that lies there.
