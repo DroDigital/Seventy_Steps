@@ -79,6 +79,15 @@ export interface Plan {
   readonly drift: Float32Array;
 }
 
+/** Whether anything may grow within two metres of a metre where nothing may: what stands on the very edge of a way asks that metre what place it is in. */
+function nearRoom(sheet: PlantSheet, i: number, j: number): boolean {
+  for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+    const [q, w] = [i + a, j + b];
+    if (q >= 0 && q < SHEET && w >= 0 && w < SHEET && sheet.room[w * SHEET + q]! > 0) return true;
+  }
+  return false;
+}
+
 export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
   const { planting, x0, z0 } = sheet;
   const { bands, places } = planting;
@@ -88,7 +97,7 @@ export function* planJob(sheet: PlantSheet): Generator<void, Plan> {
   for (let j = 0; j < SHEET; j++) {
     for (let i = 0; i < SHEET; i++) {
       const k = j * SHEET + i;
-      if (sheet.room[k]! <= 0) continue;
+      if (sheet.room[k]! <= 0 && !nearRoom(sheet, i, j)) continue;
       const [x, z] = [x0 + i, z0 + j];
       sampleSheet(sheet, x, z, s);
       let best = -1;

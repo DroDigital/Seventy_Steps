@@ -7,7 +7,7 @@
 import type { Group, Grown, Planting } from '../plantings';
 
 const mat = (share: number, low = 0.26, high = 0.5): Grown => ({ form: 'matgrass', share, tall: [low, high] });
-const pale = (share: number, low = 0.22, high = 0.44): Grown => ({ form: 'palegrass', share, tall: [low, high] });
+const pale = (share: number, low = 0.32, high = 0.46): Grown => ({ form: 'palegrass', share, tall: [low, high] });
 const mould = (share: number): Grown => ({ form: 'mould', share, tall: [0.07, 0.15] });
 const ash = (share: number): Grown => ({ form: 'ash', share, tall: [0.045, 0.07] });
 const brier = (share: number, low = 0.55, high = 1.1): Grown => ({ form: 'brier', share, tall: [low, high] });
@@ -25,7 +25,7 @@ export const ARKHAM: Planting = {
   region: 'arkham',
   heart: { boss: 'colour_out_of_space', uneven: 15 },
   bands: { floor: 24, drift: 38, rise: 0.22 },
-  places: [ // (the verge first: what the plan has not looked at, on the very edge of a way, is the first's)
+  places: [
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.6, 6.6] },
       floor: [mat(0.8, 0.14, 0.34), mould(0.2)],
@@ -45,8 +45,8 @@ export const ARKHAM: Planting = {
       tall: { share: 0.34, of: [STALKS] },
     },
     {
-      id: 'sick', weight: 5, likes: { off: [94, 104, 136, 150] },
-      floor: [pale(0.52), mould(0.14), pale(0.34, 0.18, 0.32)],
+      id: 'sick', weight: 5, likes: { off: [94, 104, 136, 150] }, toward: true,
+      floor: [pale(0.52), mould(0.14), pale(0.34, 0.24, 0.36)],
       drifts: [open(0.16), { form: 'swollenbrier', share: 0.2, tall: [0.55, 1.05] }, open(0.12), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.2, tall: [0.6, 1.1] }],
       tall: { share: 0.3, of: [HOLLYHOCKS] },
     },

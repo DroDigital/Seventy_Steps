@@ -55,8 +55,9 @@ function grass(p: Pen, r: Rng, state: State, sweep: boolean): void {
     const paint = tone((0.6 + 0.5 * front) * between(r, 0.86, 1.12), 0, between(r, 0.7, 1));
     const wide = between(r, 2, 3.8);
     const half = (t: number): number => wide * (1 - t) ** 0.55 + 0.35;
-    const x = sweep ? between(r, 8, 176) : between(r, 20, 236);
-    const edge = 1 - 0.62 * Math.abs((x - (sweep ? 92 : 128)) / (sweep ? 84 : 108)) ** 2.4; // (low at both ends of it, or it stands like a box)
+    const u = (r() + r()) / 2; // (thinner toward both ends and only a little lower, so that one runs into the next: low at its ends each was a knob by itself)
+    const x = sweep ? 4 + 176 * u : 10 + 236 * u;
+    const edge = 1 - 0.3 * Math.abs(u * 2 - 1) ** 2;
     const high = p.h * between(r, 0.3, 0.86) * (1 - 0.3 * front) * edge;
     if (state === 'husk') { // broken: up, and then over at an angle
       const at: Point = [x + between(r, -6, 10), high * between(r, 0.5, 1)];
@@ -73,7 +74,7 @@ function grass(p: Pen, r: Rng, state: State, sweep: boolean): void {
       }
       p.stroke(line, half, paint);
     }
-    if (state !== 'husk' && k % (state === 'sick' ? 17 : 11) === 0) { // a seed head, ragged
+    if (state !== 'husk' && k % (state === 'sick' ? 44 : 31) === 0) { // a seed head, ragged
       const top: Point = [x + between(r, -8, 26), p.h * between(r, 0.6, 0.94) * (0.5 + 0.5 * edge)];
       const line = bow([x, -2], top, -0.06, 8);
       p.stroke(line, tapered(1.3, 0.7), () => lit(GRASS[state][2], 0.8));
@@ -515,15 +516,15 @@ function paint(b: Brush): void {
 const STILL: Make = { flex: 0, flutter: 0 };
 
 /** Grass that lies all one way, in heaps and hollows. */
-const mat = (front: string, sweep: string, over: number, o: Make = {}): Form => ({
+const mat = (front: string, sweep: string, over: number, o: Make = {}, foot = 0.44, wide = 1): Form => ({
   variants: [4, 3, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
-    const half = [0.84, 1.3, 2.9][level]!;
+    const half = [0.84, 1.3, 2.9][level]! * wide;
     const n = [2, 2, 1][level]!;
     for (let k = 0; k < n; k++) {
       const z = (k - (n - 1) / 2) * 0.5;
-      b.card(v((r() - 0.5) * 0.3, -0.05, z), (r() - 0.5) * 0.5, between(r, 0.8, 1.05), over * between(r, 0.7, 1.25), half * between(r, 0.86, 1.1), front, level === 2 ? 1 : 2, { light: [0.44, 1.05], flutter: level === 0 ? 0.1 : 0, ...o });
-      b.card(v(z * 0.9, -0.05, -0.1), 0.2 * (r() - 0.5), between(r, 0.82, 1.06), over * 0.3, half * between(r, 0.86, 1.1), sweep, level === 2 ? 1 : 2, { light: [0.44, 1.05], flutter: level === 0 ? 0.1 : 0, ...o }, -Math.PI / 2 + (r() - 0.5) * 0.5);
+      b.card(v((r() - 0.5) * 0.3, -0.05, z), (r() - 0.5) * 0.5, between(r, 0.8, 1.05), over * between(r, 0.7, 1.25), half * between(r, 0.86, 1.1), front, level === 2 ? 1 : 2, { light: [foot, 1.05], flutter: level === 0 ? 0.1 : 0, ...o });
+      b.card(v(z * 0.9, -0.05, -0.1), 0.2 * (r() - 0.5), between(r, 0.82, 1.06), over * 0.3, half * between(r, 0.86, 1.1), sweep, level === 2 ? 1 : 2, { light: [foot, 1.05], flutter: level === 0 ? 0.1 : 0, ...o }, -Math.PI / 2 + (r() - 0.5) * 0.5);
     }
   },
 });
@@ -714,7 +715,7 @@ export const ARKHAM_FORMS: Family = {
   paint,
   tones: [[0.94, 0.96, 0.9], [1.08, 1.02, 0.94]],
   forms: {
-    matgrass: mat('matB', 'matA', 0.62), palegrass: mat('paleB', 'paleA', 0.4), huskgrass: mat('huskB', 'huskA', 0.42, STILL), ash, mould,
+    matgrass: mat('matB', 'matA', 0.62, {}, 0.52, 1.2), palegrass: mat('paleB', 'paleA', 0.74, {}, 0.64, 1.35), huskgrass: mat('huskB', 'huskA', 0.8, STILL, 0.62, 1.15), ash, mould,
     brier: canes('cane', false), swollenbrier: canes('canesick', false), huskbrier: canes('canehusk', true), thicket,
     goldenrod: sheaf('rod', 0.5), crookrod: sheaf('rodsick', 0.5), huskrod: sheaf('rodhusk', 0.5, true), greyaster: sheaf('aster', 0.48, false, 'wrongdaisy'),
     burdock, hoods, tussock, hollyhock: tower('spire', false, 'wrongbloom'), huskstalk: tower('spirehusk', true), bittersweet, grapevine,
