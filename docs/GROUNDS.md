@@ -20,7 +20,7 @@ metres that wraps at every edge, so a texel is four millimetres of ground. The h
 near field cuts the land's form from, and where the rain stands (docs/SURFACE_MAPS.md).
 
 **It is read as the photograph it is** (2027-01-01): blended between its texels and between its mips, and by four samples along a glancing look, so that a road
-running off keeps its stones. Its relief, which is made at 128 texels a tile as every surface's is, is blended the same way. What is painted in code stays as crisp as it was, a texel a square; the game's own filter does
+running off keeps its stones. Its relief is made at 256 texels a tile, twice a painted surface's (`RELIEF_SIZE`), and blended the same way. What is painted in code stays as crisp as it was, a texel a square; the game's own filter does
 the rest to both.
 
 `src/data/groundScans.ts` names them all. Each says three things of itself besides:
@@ -49,7 +49,7 @@ python3 -I tools/ground/credits.py                                              
 4. **Two or three are laid over one another** (`over`) along a noise, and at the edge the higher of the two shows: leaves lie on turf, and turf stands out of
    cracks. Blended by share alone, both would only be thinned.
 5. **Some are cut or strewn.** `laid` cuts stone into courses, rubble or six-sided cells, each block from another place of the photograph, turned its own
-   way, some sunk and some canted; `strew` lets petals, shells or stones fall; `wet` lets water or slime stand in its lows; `shelf` and `cap` grow Yuggoth's fungi.
+   way, some sunk and some canted; `strew` lets shells or stones fall, and `fallen` petals and flowers, each drawn as one; `wet` lets water or slime stand in its lows; `shelf` and `cap` grow Yuggoth's fungi.
 6. **It is finished** (`done`): its hollows a little darker and its crests lighter, since a photograph taken on an overcast day has neither; its grain brought out; its mean light set.
 
 To add one: a function in `recipes.py` and its name in `GROUNDS`; bake it; an entry in `DEFS` of `data/groundScans.ts`; its name where it is worn, in
@@ -82,6 +82,10 @@ hillside shows its bones. *Cliffs* are `scarp` everywhere, in the colours of the
 | The Gate of Spheres | `shoal` | `nacre` | `flag` | `shoal` | The shore beyond turned about: the hard pan itself, in plates, and the ribs laid on it here and there |
 | The Court at the Centre | `slag` | none | `flag` | `slag` | What has melted and set in ropes, and cracked, and melted, and set |
 
+**Roads of earth.** Dunwich's and Vermont's have been worn by carts ("the ruts of the dusty, curving road", *The Dunwich Horror*): two ruts a cart's wheels apart, pressed down and
+smooth, here and there an older pair beside them, the mud they pushed up along their sides, the land's own growth left between, and water that stays in them in stretches long after the
+rain. `ruts` is only the earth; the wheels' work is the shader's (`shaders/cartRoad.ts`), since a tile would have laid them across every bend. Numbers: `MATERIAL.cart` in `data/fxTuning.ts`.
+
 The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md) wears Miskatonic's and Arkham's.
 
 ## The code
@@ -96,6 +100,7 @@ The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md)
 | `src/render/worldMaterial.ts` | `smooth`: how a photograph is read. `pairTexture`: a realm's two patches in one picture, the one above the other, so that the second costs the shader no sampler |
 | `src/render/shaders/relief.ts` `reliefTexel` | One array holds every relief; a slope told below nothing (`reliefAtlas.ts`) is a photograph's, and blended, and any other is read a texel at a time |
 | `src/render/shaders/patches.ts` | Where each patch lies, said once for the pixels and for the near field's points; and `inRow`, which keeps what is blended at the edge of the one tile of a pair from taking in the other |
+| `src/render/shaders/cartRoad.ts` | What carts have made of a road of earth, for the pixels and for the near field's points |
 | `src/render/terrainMesh.ts` | Lays them on the land |
 
 Three things to know before changing it:
@@ -110,14 +115,14 @@ Three things to know before changing it:
 ## How it is checked
 
 - `node tools/ground_studio.mjs <out.png> [--views feet,eye,over,slope,road,shore] <region ...|all>`: the land alone, in seconds. `over` is where repeats show.
-  `--nth 1,2,3` other places of the kind, `--wet 1` in the rain, `--phase` the hour.
+  `--nth 1,2,3` other places of the kind, `--wet 1` in the rain, `--phase` the hour, `--time 0,1,2` a row of frames.
 - `node tools/ground_shots.mjs <out> --views floor,near,field,far --quick <region ...>`: in the running game, with all that stands and grows there.
 - `tests/groundScans.test.ts`: a file of its size, a recipe, a stand-in and a use for each; that they are read smoothly and the painted ones not; a ground of its own for every realm
   and no two alike; every photograph credited.
   `tests/groundFaces.test.ts`: nothing of a room, a wall or a body underfoot, and no paved strand. `tests/madeAhead.test.ts`: how a file is read, what happens where there
   is none, and how one that comes late takes its place. `tests/demo/grounds.test.ts`: only the demo's own in the demo.
 
-Measured: 45 files, 9.2 MB in all; the demo ships ten of them, 2.0 MB. They are made of 54 photographs.
+Measured on 2027-01-01: 45 files, 31.5 MB in all, out of 54 photographs; the demo ships ten of them, 6.9 MB.
 
 ## What was settled, and why
 
