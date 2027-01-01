@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { drain } from '../../src/core/slicer';
+import { PLANTINGS } from '../../src/data/plantings';
 import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { asset } from '../../src/render/assets';
 import { createSkyPass } from '../../src/render/atm/sky';
@@ -39,6 +40,9 @@ import { readScan } from '../../src/render/groundScans';
 
 await Promise.all((['flora', 'people', 'models'] as const).map((a) => asset(a).catch((e: unknown) => console.warn(String(e)))));
 await Promise.all(SCAN_KINDS.map((kind) => readScan(kind, '/').catch((e: unknown) => console.warn(String(e)))));
+
+// (`?unplanted`: the land as it is strewn where no realm is planted, as all were before: for the picture beside)
+if (new URLSearchParams(location.search).has('unplanted')) for (const id of Object.keys(PLANTINGS)) delete (PLANTINGS as Record<string, unknown>)[id];
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);

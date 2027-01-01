@@ -45,22 +45,22 @@ describe.skipIf(!chrome && !process.env.CI)('the skies as they are drawn', () =>
   }, 600_000);
 
   it('none has an anomaly\'s hue where it is strong', async () => {
-    const sights = REALMS.flatMap((region) => RING.map((yaw) => ({ region, yaw, pitch: 0.35, time: 30, noStars: true })));
+    const sights = REALMS.flatMap((region) => RING.map((yaw) => ({ region, yaw, pitch: 0.62, time: 30, noStars: true }))); // (over the land's mist, whose colour is the realm's: data/looks.ts)
     const seen = await look(sights);
-    for (const region of REALMS) {
-      const share = Math.max(...seen.filter((_, i) => sights[i]!.region === region).map((s) => s.odd));
-      expect(share, `${region}: ${(share * 100).toFixed(2)} of a hundred`).toBeLessThan(0.01);
-    }
+    const wrong = seen.flatMap((s, i) => (s.odd >= 0.01 ? [`${sights[i]!.region} toward ${sights[i]!.yaw.toFixed(1)}: ${(s.odd * 100).toFixed(2)} of a hundred`] : []));
+    expect(wrong).toEqual([]);
   }, 600_000);
 
   it('a storm closes over every form and puts out the stars: what is under the ceiling is the same sky, whatever was over it', async () => {
     const sights = STORMY.flatMap((region) => RING.flatMap((yaw) => [{ region, yaw, pitch: 0.55, time: 30, over: 1 }, { region, yaw, pitch: 0.55, time: 30, over: 1, plain: true, noStars: true }]));
     const seen = await look(sights);
+    const shown: string[] = [];
     for (let i = 0; i < seen.length; i += 2) {
-      const [full, plain] = [seen[i]!, seen[i + 1]!];
-      const most = Math.max(...full.squares.map((v, k) => Math.abs(v - plain.squares[k]!)));
-      expect(most, `${sights[i]!.region} toward ${sights[i]!.yaw.toFixed(1)}`).toBeLessThan(0.05);
+      const apart = seen[i]!.squares.map((v, k) => Math.abs(v - seen[i + 1]!.squares[k]!));
+      const most = Math.max(...apart);
+      if (most >= 0.05) shown.push(`${sights[i]!.region} toward ${sights[i]!.yaw.toFixed(1)}: ${most.toFixed(3)} in square ${apart.indexOf(most)}`);
     }
+    expect(shown).toEqual([]);
     expect(ceilingAt(1, 0.9)).toBe(1);
   }, 600_000);
 
@@ -70,10 +70,23 @@ describe.skipIf(!chrome && !process.env.CI)('the skies as they are drawn', () =>
     for (let i = 0; i < seen.length; i += 2) expect(seen[i + 1]!.mean, sights[i]!.region).toBeGreaterThan(seen[i]!.mean + 0.06);
   }, 600_000);
 
+  it('her face is to be read at every hour: nothing of it burns out as the dark lifts (2027-01-01: the near moons of two realms were white blots at the false dawn)', async () => {
+    const moonlit = REALMS.filter((id) => ({ ...SKY.base, ...SKY.regions[id] }).moon > 0);
+    const sights = moonlit.flatMap((region) => [1, 0.45].map((dark) => ({ region, yaw: 0, pitch: 0, atMoon: true, time: 30, noStars: true, dark })));
+    const seen = await look(sights);
+    seen.forEach((s, i) => expect(s.top, `${sights[i]!.region}, the night ${sights[i]!.dark} deep`).toBeLessThan(0.95));
+  }, 600_000);
+
   it('the bank that crosses the moon hides her, and the ring and the corona with her', async () => {
     const moonlit = REALMS.filter((id) => ({ ...SKY.base, ...SKY.regions[id] }).moon > 0 && ({ ...SKY.base, ...SKY.regions[id] }).clouds > 0.2);
-    const sights = moonlit.flatMap((region) => [0, 1].map((veil) => ({ region, yaw: 0, pitch: 0, atMoon: true, time: 30, veil })));
+    const times = [30, 62, 94, 126, 158]; // (the bank has gaps, and they drift across her)
+    const sights = moonlit.flatMap((region) => [{ veil: 0, time: 30 }, ...times.map((time) => ({ veil: 1, time }))].map((s) => ({ ...s, region, yaw: 0, pitch: 0, atMoon: true })));
     const seen = await look(sights);
-    for (let i = 0; i < seen.length; i += 2) expect(seen[i + 1]!.middle, sights[i]!.region).toBeLessThan(0.55 * seen[i]!.middle);
+    for (const region of moonlit) {
+      const [bare, ...behind] = seen.filter((_, i) => sights[i]!.region === region);
+      const hidden = behind.filter((s) => s.through < 0.2);
+      expect(hidden.length, `${region}: the bank is thick before her at one time of five`).toBeGreaterThan(0);
+      for (const s of hidden) expect(s.middle, region).toBeLessThan(0.55 * bare!.middle);
+    }
   }, 600_000);
 });

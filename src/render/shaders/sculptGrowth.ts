@@ -15,7 +15,9 @@ attribute float aPart; // which of its fungi it is of (0: the root)
 attribute vec4 aAt; // where it stands, and its size
 attribute vec4 aWay; // which way it is turned (the sine and the cosine), how bright it is now, a chance of its own
 #ifdef ON_WOOD
-attribute vec4 aWood; // the trunk's radius at their foot, and for each metre up how much that changes and how far the trunk leans
+/** What they grow on. A trunk: its radius at their foot, and for each metre up how much that changes and how far it leans. A fallen one, or a bough: less than nothing, its radius; how high over
+ * their foot its middle lies; and how it slopes along. */
+attribute vec4 aWood;
 #endif
 uniform vec4 uFeet[${FEET}]; // where each fungus has its foot, and how high it stands
 uniform float uWind;
@@ -38,14 +40,25 @@ void main() {
     vec2 lean = vec2(cos(a), sin(a)) * 0.2 * (fract(chance * 7.7) - 0.3) + vec2(sin(stir), cos(stir * 0.83)) * (0.016 + 0.03 * uWind);
     q.xz += lean * u * u * foot.w * grown;
     n.xz -= lean * 1.4 * u * n.y;
+#else
+    float rise = 0.1 + 0.34 * chance; // (its hem stands up, more or less, as an oyster's does, and shows its gills to who comes by)
+    q = vec3(q.x, cos(rise) * q.y + sin(rise) * q.z, cos(rise) * q.z - sin(rise) * q.y);
+    n = vec3(n.x, cos(rise) * n.y + sin(rise) * n.z, cos(rise) * n.z - sin(rise) * n.y);
 #endif
     p = foot.xyz + q;
   }
   p *= aAt.w * (1.0 + 0.012 * sin(uTime * 0.8 + aWay.w * 25.0) * aOwn.x);
 #ifdef ON_WOOD
-  float thick = max(aWood.x + aWood.y * p.y, 0.05), bend = clamp(p.x / thick, -1.9, 1.9), deep = thick * 0.94 + p.z;
-  p = vec3(sin(bend) * deep, p.y, cos(bend) * deep);
-  n.xz = vec2(cos(bend) * n.x + sin(bend) * n.z, cos(bend) * n.z - sin(bend) * n.x);
+  float foot_ = uFeet[k].y * aAt.w; // (each shelf sits where its own foot is)
+  if (aWood.x < 0.0) {
+    float up = clamp(foot_ - aWood.y, 0.93 * aWood.x, -0.93 * aWood.x);
+    p.z += 0.95 * sqrt(aWood.x * aWood.x - up * up);
+    p.y += aWood.z * p.x;
+  } else {
+    float thick = max(aWood.x + aWood.y * foot_, 0.05), bend = clamp(p.x / thick, -1.9, 1.9), deep = thick * 0.94 + p.z;
+    p = vec3(sin(bend) * deep, p.y, cos(bend) * deep);
+    n.xz = vec2(cos(bend) * n.x + sin(bend) * n.z, cos(bend) * n.z - sin(bend) * n.x);
+  }
 #endif
   mat3 turn = mat3(aWay.y, 0.0, -aWay.x, 0.0, 1.0, 0.0, aWay.x, 0.0, aWay.y);
   vN = turn * n;
@@ -54,7 +67,7 @@ void main() {
   vObj = position;
   vec3 to = aAt.xyz + turn * p;
 #ifdef ON_WOOD
-  to.xz += aWood.zw * p.y;
+  if (aWood.x > 0.0) to.xz += aWood.zw * p.y;
 #endif
   wonderLight(to);
 }
@@ -77,7 +90,11 @@ void main() {
   float grain = 0.45 + 0.9 * tone; // (the ribs and the folds of its skin lie dark upon the light that comes through)
   float rim = (1.0 - f) * (1.0 - f), crown = smoothstep(0.35, 0.95, N.y); // (thick at its crown, and thin toward its hem)
   vec3 own = uTone * lit * grain * (gill * uShines.x + cap * (1.0 - gill) * uShines.y * (0.5 + 1.1 * rim) * (1.0 - 0.62 * crown) + 0.05 * (1.0 - cap) * dark);
+#ifdef ON_WOOD
+  own = mix(own, vec3(max(own.r, max(own.g, own.b))), 0.5 * gill); // (all but white in its gills)
+#else
   own += (vec3(1.0) - uTone) * 0.35 * own * own; // (whiter where it is brightest)
+#endif
   gl_FragColor = wonderShade(skin * dark, N, 0.5 * cap, own);
 }
 `;

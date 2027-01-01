@@ -29,7 +29,7 @@ const COSMOS: Readonly<Record<string, Partial<Cosmos>>> = {
   pale_lattice: { nebula: 0.35, nebA: [0.55, 0.5, 0.68], nebB: [0.7, 0.7, 0.8], lattice: 1, still: 0.97 },
   piping_dark: { nebula: 0.45, nebA: [0.3, 0.38, 0.12], nebB: [0.16, 0.2, 0.1], staff: 1 },
   spheres: { nebula: 0.42, nebA: [0.1, 0.36, 0.42], nebB: [0.44, 0.46, 0.58], orbs: 1 },
-  court_centre: { nebula: 0.6, nebA: [0.6, 0.14, 0.1], nebB: [0.16, 0.18, 0.38], hole: 1 },
+  court_centre: { nebula: 0.6, nebA: [0.6, 0.14, 0.1], nebB: [0.24, 0.25, 0.3], hole: 1 },
 };
 
 /** The cosmic strengths of a region's sky (none where the sky is the earth's or the dream's). */

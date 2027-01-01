@@ -179,10 +179,13 @@ export const PLANTED = {
   room: {
     road: [0.05, 0.3], // beside a way
     pad: [0.1, 0.45], // beside a site's own ground
+    court: { clear: 1.8, past: 0.42, half: 5, way: 24 }, // about an open boss's court: bare so far from its wall's middle line, higher by so much a metre; and the way up to its gate, half as wide and as long as this
     post: { radius: 5, tall: 0.5, past: 0.5 }, // about a foe's post
     camp: { tall: 0.35, past: 0.5 }, // about a camp
     thing: { radius: 1.4, tall: 0.1, past: 0.5 }, // about what is to be found or read
     door: { half: 1.3, deep: 4, tall: 0.1 }, // before a door
+    wood: { radius: 0.7, tall: 0.34, past: 0.6 }, // about a stump or a fallen trunk, past its own length: it lies in the growth, and is not lost in it
+    trunk: { half: 1.3, deep: 10, wider: 0.3, tall: 0.13, past: 0.4 }, // before a great one laid by a road, as far as the road: what shines on it at night is seen from there (world/deadwood.ts)
   },
   /** What a fight does to it: laid to this height, from its middle outward at this pace (metres a second), to this reach past the farthest of those in it, and risen again over this many seconds. */
   fight: { tall: 0.17, pace: 15, reach: 7, most: 17, rise: 3.2 },
