@@ -66,7 +66,8 @@ const scene = new THREE.Scene();
 const look = createRealmLook(pipeline.post);
 const sky = createSky(look);
 scene.add(sky.mesh);
-const pass = createSkyPass({ g, parts: { sky: sky.mesh, post: pipeline.post }, scene, audio: {} } as never);
+const unheard = new Proxy({}, { get: () => () => undefined }); // (a picture makes no sound)
+const pass = createSkyPass({ g, parts: { sky: sky.mesh, post: pipeline.post }, scene, audio: unheard } as never);
 const nightFx = createNightFx(g, sky.mesh, pipeline.post);
 const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
