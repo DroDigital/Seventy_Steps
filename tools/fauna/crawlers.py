@@ -21,12 +21,17 @@ class Crawler:
     legs: dict  # {name ending in L: (hip, knee, point)}, metres, the left ones
     more: list = field(default_factory=list)  # (bone, what it hangs on, where), as small.skeleton takes them
     lift: tuple = (0.45, 1.0, 0.0)  # which way a knee goes: out, up, ahead
+    on: dict = field(default_factory=dict)  # {leg: the bone of `more` it hangs on}, of those that are not the body's own
 
     def __post_init__(self):
         out = [('stand', None, (0.0, 0.0, 0.0)), ('body', 'stand', self.body)]
         for name, (hip, knee, _) in self.legs.items():
-            out += [('hip' + name, 'body', hip), ('leg' + name, 'hip' + name, knee)]
-        self.sk = small.skeleton(out + self.more)
+            out += [] if name in self.on else [('hip' + name, 'body', hip), ('leg' + name, 'hip' + name, knee)]
+        out += self.more
+        for name in self.on:
+            hip, knee, _ = self.legs[name]
+            out += [('hip' + name, self.on[name], hip), ('leg' + name, 'hip' + name, knee)]
+        self.sk = small.skeleton(out)
 
     def at(self, bone):
         return self.sk.head[self.sk.index(bone)]
@@ -35,11 +40,27 @@ class Crawler:
         q = euler(*s['body'])
         here = self.at('body') + s['at']
         out, off = {'body': q}, {'body': np.array(s['at'], float)}
+        for name, _, _ in self.more:
+            for side, m in ((('L', 1.0), ('R', -1.0)) if name.endswith('L') else (('', 1.0),)):
+                own = name[:-1] + side if side else name
+                turn = s[own] + (s[name[:-1]] if side else 0.0)
+                out[own] = euler(turn[0], m * turn[1], m * turn[2])
+        hung = {name: above for name, above, _ in self.more}
+
+        def borne(bone):
+            """How a bone of the trunk is turned, and where it has come to."""
+            if bone == 'body':
+                return q, here
+            q_, at_ = borne(hung[bone])
+            return qmul(q_, out[bone]), at_ + qrot(q_, self.at(bone) - self.at(hung[bone]))
+
         for name, (hip, knee, point) in self.legs.items():
+            girdle = self.on.get(name, 'body')
+            held, from_ = borne(girdle)
             for side, m in (('L', 1.0), ('R', -1.0)):
                 own = name[:-1] + side
                 hip_, knee_, tip_ = (np.array(v, float) * (m, 1, 1) for v in (hip, knee, point))
-                root = here + qrot(q, hip_ - self.at('body'))
+                root = from_ + qrot(held, hip_ - self.at(girdle))
                 to = tip_ + s['leg' + own]
                 a, b = np.linalg.norm(knee_ - hip_), np.linalg.norm(tip_ - knee_)
                 far = to - root
@@ -51,13 +72,8 @@ class Crawler:
                 side_ /= max(np.linalg.norm(side_), 1e-6)
                 mid, tip = two_bone(root, a, b, to, side_ * out_ + np.array([0.0, up, ahead]))
                 upper = between(knee_ - hip_, mid - root)
-                out['hip' + own] = qmul(qinv(q), upper)
+                out['hip' + own] = qmul(qinv(held), upper)
                 out['leg' + own] = qmul(qinv(upper), between(tip_ - knee_, tip - mid))
-        for name, _, _ in self.more:
-            for side, m in ((('L', 1.0), ('R', -1.0)) if name.endswith('L') else (('', 1.0),)):
-                own = name[:-1] + side if side else name
-                turn = s[own] + (s[name[:-1]] if side else 0.0)
-                out[own] = euler(turn[0], m * turn[1], m * turn[2])
         out['at'] = off
         return out
 
