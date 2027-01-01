@@ -41,7 +41,7 @@ function createUniforms() {
     uReachedGreat: { value: contact.lamps },
     uSeat: { value: new THREE.Vector3(ao.strength, ao.direct, ao.power) },
     // the world's own lights and their maps (render/worldMaterial.ts): one set of objects, so what is told the walls is told here
-    uLightDir: w.uLightDir, uLightColor: w.uLightColor, uAmbient: w.uAmbient, uHemi: w.uHemi, uFill: w.uFill,
+    uLightDir: w.uLightDir, uLightColor: w.uLightColor, uMoonRound: w.uMoonRound, uAmbient: w.uAmbient, uHemi: w.uHemi, uFill: w.uFill,
     uShadowMap: w.uShadowMap, uShadowMat: w.uShadowMat, uShadow: w.uShadow,
     uShadowFarMap: w.uShadowFarMap, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar,
     uLanternPos: w.uLanternPos, uLanternColor: w.uLanternColor, uLanternRange: w.uLanternRange, uLanternDecay: w.uLanternDecay, uLanternFacing: w.uLanternFacing,

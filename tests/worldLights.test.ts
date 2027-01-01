@@ -157,10 +157,10 @@ describe("the world's lights (render/worldLights.ts)", () => {
     for (const lampsBy of [0, 40]) {
       const lights = createWorldLights();
       lights.add(1, [moon, ...Array.from({ length: lampsBy }, (_, i): LightSpot => ({ x: -4 + (i % 5) * 2, y: 3, z: 2 + i * 0.9, kind: 'lamp' }))]);
-      let last = 0, most = 0, brightest = 0;
+      let last = 0, most = 0, brightest = 0, time = 0;
       for (let z = 170; z >= 0; z -= 0.2) {
         const at = { x: 0, y: 1.25, z };
-        lights.update(new THREE.Vector3(0, 1.25, z), 0, null, at);
+        lights.update(new THREE.Vector3(0, 1.25, z), (time += 0.05), null, at); // (four metres a second)
         const slot = lamps.findIndex((l) => l.w > 0 && l.x === moon.x && l.y === moon.y && l.z === moon.z);
         const now = slot < 0 ? 0 : glow(slot);
         most = Math.max(most, Math.abs(now - last));
@@ -230,7 +230,7 @@ describe("the world's lights (render/worldLights.ts)", () => {
     expect(worldUniforms.uLampPlane.value[0].toArray()).toEqual([0, 0, 1, -2]);
     lights.remove(1);
     lights.add(2, [{ x: 0, y: 2, z: 2.52, kind: 'lamp' }]);
-    lights.update(eye, 0, null);
+    lights.update(eye, 1, null);
     expect(worldUniforms.uLampPlane.value[0].toArray()).toEqual([0, 0, 0, 0]);
     expect(glow(0)).toBeGreaterThan(0.5);
   });

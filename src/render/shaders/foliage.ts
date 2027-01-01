@@ -23,7 +23,8 @@ vec3 foliageMoon(vec3 wn, vec3 at) {
   float wrapped = max((nl + ${f(L.wrap)}) / ${f(1 + L.wrap)}, 0.0);
   vec3 look = normalize(at - cameraPosition);
   float through = pow(max(dot(look, uLightDir), 0.0), ${f(L.throughPower)}) * (1.0 - max(nl, 0.0) * 0.6);
-  return uLightColor * (wrapped + ${f(L.through)} * through);
+  float disc = moonDisc();
+  return uLightColor * (mix(1.3 * moonVeiled(wn), wrapped, disc) + ${f(L.through)} * through * disc); // (2026-12-31: behind a cloud she lights a crown from above, and not through it: shaders/moonFalls.ts)
 }
 `;
 
