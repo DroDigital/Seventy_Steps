@@ -55,8 +55,9 @@ Branch `claude/serene-thompson-k127cg`. Saved as it goes, at the author's word, 
 
 - **The pull request**: 568.
 - **Done**: the data, the shader and its pass, the models' eyes, the lids and blinks, the horse's and the dark's pairs moved over, `tools/eye_shots.mjs`, the sheets' stale lines, CHANGELOG, MAP, TOOLS.
-- **First look** (ghoul, Arkham, 5, 12, 25, 40 m): before, its eyes were faint at 12 m and gone at 25; after, they carry, but the aureole was as wide as a lamp's and the pair ran into one at 25 m.
-  So: `mist.gain` 1.3 to 0.42, `mist.wide` and `most` narrower, `least` 0.8 px with an edge a pixel soft, `pair` 3.4 px and at most 2.8 times. Not yet seen in the game.
-- **Next**: photograph again (`node tools/eye_shots.mjs <out> --quick --dists 5,12,25,40 ghoul martense_degenerate gug the_hound deep_one tsathoggua hypnos zoog ghast`, then shoggoth, haunter_of_the_dark, cthulhu, zkauba and the rest),
-  three rounds at least; `--dark`, `--turn`, `--strip`, clear air, a failing mind, rain, water, the bestiary's portraits, the horse, the pairs in the dark; set the thresholds of `tests/eyeLightWebGL.test.ts`
-  to the settled look (its first one fails now: 0.68 where 0.75 is asked); what it costs; `npm run check`; the entry in `docs/DECISIONS.md`; merge `main`; the pull request's text.
+- **Looked at so far** (Arkham's mist, 5, 12, 25, 40 m, each against the game as it was): the ghoul three rounds (now two hard points at 5 and 12 m, a dim pair in a small haze at 25, nothing at 40; before: faint at 12, gone at 25), the Martense two
+  (one blue, one brown; before: amber). Settled for now: `burn` 4, `spent` 0.62, `mist.gain` 0.42, `least` 0.8, `pair` 3.4 px and at most 2.8 times.
+- **Passed**: both typechecks, the 39 test files nearest to the change (1,021 tests), the demo's leak check, `tests/eyeLights.test.ts` and `eyeLightWebGL.test.ts`. Not run: `npm run check`.
+- **Next**: look at gug, the_hound, deep_one, zoog, ghast; then the horrors (`node tools/eye_shots.mjs <out> --quick --dists 9,20,38 tsathoggua hypnos shoggoth haunter_of_the_dark cthulhu father_dagon`) and the rest of the table; then `--dark`, `--turn 1.5`,
+  `--strip 6`, `--mist 0`, `--sanity 20`, rain, water, the bestiary's portraits, the horse, the pairs in the dark; what it costs (`?perf`); `npm run check`; finish the entry in `docs/DECISIONS.md` (what was measured, what fell short); merge `main`; the pull request's text
+  and title; take this section out.
