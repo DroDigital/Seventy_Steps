@@ -7,13 +7,14 @@
  * brushes over it. Pure numbers, no Three.js.
  */
 
-import { DROP, FEET, ROLL } from '../../../data/motion/motionTuning';
+import { DROP, FEET, ON_LEGS, ROLL } from '../../../data/motion/motionTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip, type Pose } from '../modelPose';
 import { fade, near, smooth } from './drift';
 import type { Feet } from './feet';
 import { eased, hingesOf, reach, shortest, twist } from './limb';
 import { wrap } from './pace';
+import { thickAt, turnedUp } from './onLegs';
 import { underneath, type Rig } from './rig';
 import { keepToes, rolled, rollFor, wayOf, type Roll } from './roll';
 import { carryBone, createStand, placeOn, solveBone, solveStand, turnedBy, type Stand } from './stand';
@@ -59,6 +60,8 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const lowered = new Float32Array(legs.length); // ...how much lower it was...
   const least = new Float32Array(legs.length); // ...how near is too near...
   const sits = new Float32Array(legs.length); // ...and how far each is let down, where its clip has it hang a little over the ground it bears on
+  const thick = legs.map((l) => (l.bones.length < 3 ? 0 : thickAt(model, l)));
+  const ups = new Float32Array(legs.length); // how far each elbow or knee was turned up off the ground
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
   const L: [number, number, number] = [0, 0, 0];
@@ -229,8 +232,20 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     leg.below.forEach(bring);
   };
 
+  /** The elbow (or the knee) of leg `i` turned up and out, where it would go into the ground and its clip has it over that. */
+  const keepsUp = (pose: Pose, clip: Stand, stand: Stand, i: number): void => {
+    const { bones, knee } = legs[i];
+    const [h, k, a] = [bones[0], bones[knee], bones[bones.length - 1]];
+    const up = turnedUp(stand.p, h * 3, k * 3, a * 3, Math.min(thick[i], clip.p[k * 3 + 1]), ups[i]);
+    ups[i] = Math.max(-ON_LEGS.most, Math.min(ON_LEGS.most, up));
+    if (Math.abs(ups[i]) < 1e-4) return;
+    for (let c = 0; c < 4; c++) turn[c] = stand.q[a * 4 + c];
+    twist(model, pose, stand, legs[i], ups[i], turn, 0);
+  };
+
   return {
     forget() {
+      ups.fill(0);
       drop = 0;
       props = 0;
       hangs.fill(0);
@@ -330,6 +345,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           lays(); // (its toes are already turned as they are to be)
         }
         if (knees && Math.abs(knees[i] * knocked * lets) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked * lets, turn, 0);
+        keepsUp(pose, clip, stand, i);
         if (feet.loose[i] || feet.comes[i]) lies(stand, i);
       });
     },

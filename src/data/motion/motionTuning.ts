@@ -140,7 +140,8 @@ export const BOUNDS = {
   trails: [0.3, 0.94] as const, // of a foot's way over the ground: from when on it is brought forward under the body, and when it is there
   high: 0.22, // of the leg: how high it is drawn up for that...
   tucks: 2.4, // ...and how soon: the more, the sooner, and the longer
-  rears: 0.17, // when its nose is highest
+  rears: 0.17, // when its nose is highest...
+  rocks: 0.05, // ...and how gently it goes over from its haunches to its hands between the two (the sine of its slope)
   gathers: 0.96, // and its back most gathered
   gathered: 0.3, // how high it goes with its back gathered, between its hands and its hind feet, against the leap between those and its hands
   unlike: 0.4, // how much higher or lower than the others a bound may be
@@ -168,6 +169,17 @@ export const DROP = {
   up: 0.16,
   holds: 0.02, // seconds in which a leg folded right up stops it...
   frees: 0.1, // ...and in which it sinks again as that leg has room
+} as const;
+
+/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds, about, in which it falls slack again after it was thrown. */
+export const LIMP = { falls: 0.14 } as const;
+
+/** What goes on legs is not pressed into the ground, nor thrown into it (render/models/life/onLegs.ts). */
+export const ON_LEGS = {
+  eases: 0.012, // of its height: from so near the ground on it is borne up, little by little
+  stands: 0.03, // what is deeper in the ground than this as it stands belongs there
+  about: 0.3, // of the bones to both sides of a knee: how far its skin is felt for how thick it is there
+  most: 100 * DEG, // the furthest an elbow is turned up for it
 } as const;
 
 /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
@@ -330,6 +342,7 @@ export const HELD = {
 /** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
 export const LIES = {
   sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
+  keel: 0.85, // and of how far its own skin hangs down under that, where that is more
   least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
   rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
   bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
@@ -387,6 +400,26 @@ export const DRAGS = {
   takes: 0.08, // seconds the ground takes to have hold of what comes down to it
   lets: 0.14, // and to let go of what is lifted
   lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
+} as const;
+
+/** Where a body goes down into the ground (`Motion.plunges`: render/models/life/plunge.ts), that is held there as a foot is. Seconds are a man's, and longer for what is larger. */
+export const PLUNGES = {
+  gives: 0.26, // of the height: how far off where its life would have it the ground holds it...
+  wrings: 0.6, // ...and by how many radians its back is wrung: then it is heaved round
+  most: 1.25, // of either: and no quicker thing than a turn on its heel draws it out further than this
+  leads: 0.4, // of either: so far past where it would be it is brought, for the body to go on over it
+  goes: 0.03, // of its height a second (or radians): from here it goes, and does not only stand and stir
+  heaves: 0.07, // seconds, about, it takes to be brought there...
+  grips: 0.035, // ...and the ground to let go of it, and to have hold of it again
+  there: 0.12, // of either: as near as this it has come there
+  rests: 0.6, // of either: further off than this it does not stay when the body stands...
+  waits: 0.5, // ...so many seconds
+  steep: [0.35, 0.7] as const, // it is not held where it goes in flatter than the first of these (1: straight down), and altogether from the second...
+  stands: [0.22, 0.4] as const, // ...nor with its back lower than this over the ground, of the height, and altogether from here: it is diving
+  lets: 0.05, // seconds in which that comes on and goes off
+  near: 0.16, // of the height: a joint nearer than this to the place bends the less for it
+  passes: 3, // how many times over its joints are bent to reach the place
+  each: 0.5, // and by how much of what is wanting, each of them
 } as const;
 
 /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */

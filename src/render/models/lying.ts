@@ -27,6 +27,24 @@ export interface Lying {
 
 const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free'>>>();
 
+/** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
+function hangsBelow({ bones, lods }: CreatureModel, b: number, way: readonly number[]): number {
+  const skin = lods[0];
+  if (!skin) return 0;
+  const { pos, bones: on, weights, verts } = skin;
+  const { at } = bones[b];
+  const long2 = way[0] ** 2 + way[1] ** 2 + way[2] ** 2 || 1;
+  const down: number[] = [];
+  for (let v = 0; v < verts; v++) {
+    const o = v * 4;
+    const mine = [0, 1, 2, 3].reduce((sum, k) => sum + (on[o + k] === b ? weights[o + k] : 0), 0);
+    if (mine < 128) continue;
+    const [x, y, z] = [pos[v * 3] - at[0], pos[v * 3 + 1] - at[1], pos[v * 3 + 2] - at[2]];
+    down.push((way[1] * (x * way[0] + y * way[1] + z * way[2])) / long2 - y);
+  }
+  return down.length ? down.sort((p, q) => p - q)[Math.floor(0.9 * (down.length - 1))] : 0;
+}
+
 /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
 export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
   const { bones, height } = model;
@@ -55,7 +73,8 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
       if (Math.hypot(...way) < LIES.least * height && up >= 0) way = from.map((v, c) => 0.8 * (v - bones[up].at[c]));
       long[i] = Math.hypot(...way);
       way.forEach((v, c) => (dir[i * 3 + c] = v / (long[i] || 1)));
-      const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)));
+      // (a fin or a keel under it is no part of any volume, and lies on the ground before the rest of it does)
+      const lies0 = Math.max(LIES.least * height, LIES.sinks * (thick[next[i] >= 0 ? next[i] : i] || thick[i] || (up >= 0 ? thick[up] : 0)), LIES.keel * hangsBelow(model, next[i] >= 0 ? next[i] : i, way));
       over[i] = Math.min(lies0, Math.max(LIES.least * height, from[1] + way[1])); // (never higher than it lies at rest)
     }
     had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
@@ -67,7 +86,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
 const straight = (high: number, long: number): number => Math.max(-LIES.rises, Math.min(1, high / long));
 
 /** And how far it may, that comes down to it in a bow. */
-function steepest(high: number, long: number): number {
+export function steepest(high: number, long: number): number {
   const level = straight(high, long);
   const round = long / (LIES.bows * DEG); // the bow it comes down in
   const x = high / round;
@@ -254,7 +273,7 @@ function eased(l: Lying, i: number, ux: number, uy: number, uz: number, least: n
   let off = Math.atan2(x, z) - to;
   off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
   const e = swings ? 0 : Math.exp(-LIES.eases * dt);
-  const up = y - toY;
+  const up = Math.min(y, Math.max(toY, l.way[i * 3 + 1])) - toY; // (as what bears it comes down it would turn up, and lies where it lay: it is not carried on up off the ground by that)
   const rises = (goes[g] + LIES.eases * up) * dt;
   const high = Math.min(1, Math.max(-1, Math.max(least, toY + (up + rises) * e)));
   goes[g] = (goes[g] - LIES.eases * rises) * e;

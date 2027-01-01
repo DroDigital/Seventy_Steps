@@ -276,6 +276,8 @@ export interface MotionAdd {
   does: readonly MotionStroke[]; // the times of each are shares of that
   /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
   round?: boolean;
+  /** Of a blow: it is of parts that strike nothing (feelers, rags, a lip), and goes on through the frames that strike too, where all else is as its clip has it. A strike that lasts for half a second is no held breath. */
+  loose?: boolean;
 }
 
 /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
@@ -426,6 +428,9 @@ export interface MotionSole {
   clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
 }
 
+/** A rope: its bones, and the clips it is thrown in. */
+export interface MotionLimp { of: RegExp; but?: RegExp }
+
 export interface Motion {
   rig?: MotionRig;
   steps?: MotionSteps | null; // null: it has no feet, or none that show
@@ -456,10 +461,14 @@ export interface Motion {
   trembles?: RegExp;
   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
   lies?: RegExp;
+  /** What of that is a rope, and holds itself up by nothing: it hangs down to the ground from what bears it (render/models/life/limp.ts). */
+  limp?: MotionLimp;
   /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
   belly?: MotionBelly;
   /** What it holds up off the ground: whatever its body is bowed to, that is borne up over it. */
   upheld?: MotionUpheld;
+  /** The bones, from its trunk to its very end, of one whose body goes down into the ground behind it: where it does it is held as a foot is (render/models/life/plunge.ts). */
+  plunges?: RegExp;
   /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
   strewn?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */

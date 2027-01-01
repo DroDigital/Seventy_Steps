@@ -73,7 +73,15 @@ export const MOTION: Motion = {
       ] },
       { from: 50, to: 67, does: [{ bones: EGG, side: 'own', turn: [3, 0, 0], late: 0.06, to: 0.8 }] },
     ],
-    dunwich_crash: [{ from: 98, to: 153, does: LANDED }],
+    dunwich_crash: [
+      { from: 98, to: 153, does: LANDED },
+      // As long as it bears down on you its trunks and its ropes stream and lash, and every mouth on them works.
+      { from: 54, to: 110, loose: true, does: [
+        { bones: /^trunkL\d_[1-6]$/, turn: [7, 0, 5], side: 'own', beats: 3.5, late: 0.035, hold: 0.7 }, { bones: /^trunkR\d_[1-6]$/, turn: [7, 0, -5], side: 'own', beats: 3.5, from: 0.06, late: 0.035, hold: 0.7 },
+        { bones: /^maw[LR]\d$/, turn: [14, 0, 0], side: 'own', beats: 5, hold: 0.7 }, { bones: /^jaw$/, turn: [7, 0, 0], beats: 3, hold: 0.7 },
+        { bones: /^rope\d*[02468]_[1-3]$/, turn: [13, 0, 8], side: 'own', beats: 4, late: 0.05, hold: 0.7 }, { bones: /^rope\d*[13579]_[1-3]$/, turn: [-12, 0, 9], side: 'own', beats: 3.5, late: 0.05, hold: 0.7 },
+      ] },
+    ],
     dunwich_furrow: [{ from: 45, to: 97, does: LANDED }],
     // The breath for it blows it up and back; it is cried out with all of it, and every trunk stands out from it.
     dunwich_cry: [

@@ -8,18 +8,22 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { motionOf } from '../src/data/motion/bossMotion';
 import type { Variant } from '../src/data/registry';
+import { lowestOf, type Point } from '../src/render/models/life/clear';
 import { createLife } from '../src/render/models/life/modelLife';
+import { createOnLegs } from '../src/render/models/life/onLegs';
+import { rigOf } from '../src/render/models/life/rig';
 import { parseModel, type CreatureModel, type ModelLod } from '../src/render/models/modelFormat';
 import { livingChains } from '../src/render/models/modelLiving';
 import { createModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
-import { boneMatrices, createScratch } from '../src/render/models/modelPose';
+import { boneMatrices, createChains, createScratch } from '../src/render/models/modelPose';
 import { tidied } from '../src/render/models/skinStray';
 import { attacksOf, resolveCreature, toCombatant } from '../src/systems/creatures';
-import { ADVERSARIES, living, sharpest } from './lifeRig';
+import { ADVERSARIES, blowOn, living, sharpest, type Living, type Tick } from './lifeRig';
 import { modelOf } from './modelRig';
 
 const TICK = 1 / 60;
 const WALKED = 120; // ticks of each way it goes
+const DRAWN = 4; // ticks in which what bears a limb that lies on the ground goes into it, and takes that along, or comes up again and draws it out
 const DEG = Math.PI / 180;
 
 /** Its joints as they are drawn, in the world, how each is turned there of itself (on what bears it), and which of them the ground holds up. */
@@ -75,18 +79,21 @@ const LYING = ADVERSARIES.filter((id) => motionOf(id)?.lies);
 describe('what of a great adversary comes down to the ground', () => {
   it.each(LYING)('of %s lies on it, bent and wrung no more than flesh is', (id) => {
     const model = modelOf(id);
-    const { lies } = motionOf(id)!;
+    const { lies, limp } = motionOf(id)!;
     const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
+    const bears = model.bones[limb[0]!]!.parent; // (where what bears it goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
     const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
     const first = (i: number): number => (lies!.test(model.bones[model.bones[i]!.parent]!.name) ? first(model.bones[i]!.parent) : i);
     const roots = limb.map(first);
     expect(limb.length).toBeGreaterThan(1);
     const [low, bent, wrung] = [new Worst(), new Worst(), new Worst()];
+    const goes: { in: boolean; low: Worst }[] = [];
     for (const [where, { at, turn, own: itself, held }] of drawn(id)) for (const [k, i] of limb.entries()) {
       const { parent, name, at: rest } = model.bones[i]!;
+      if (!k) goes.push({ in: at[bears * 3 + 1]! <= 0, low: new Worst() });
       const from = Math.min(0, rest[1], at[roots[k]! * 3 + 1]!); // (what grows from a face that is beaten into the ground begins there)
-      low.of((from - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
-      if (held[i]! < 2) continue;
+      goes[goes.length - 1]!.low.of((from - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
+      if (held[i]! < 2 || limp?.of.test(name)) continue; // (a rope has no shape of its own: it is bent as it falls)
       const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
       if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
       // how far it is bent off how it rests on what bears it, and turned about its own length
@@ -105,9 +112,116 @@ describe('what of a great adversary comes down to the ground', () => {
       if (far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
       wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
     }
+    goes.forEach(({ low: { much, where } }, k) => {
+      if (!goes.slice(Math.max(0, k - DRAWN), k + DRAWN + 1).some((g) => g.in)) low.of(much, where);
+    });
     expect(low.much, `under the ground: ${low.where}`).toBeLessThan(0.02);
     expect(bent.much, `bent: ${bent.where}`).toBeLessThan(62);
     expect(wrung.much, `wrung: ${wrung.where}`).toBeLessThan(25);
+  });
+});
+
+/** The blows that threw a limb over on the ground (till 2026-12-31): the part of it that was struck, and from where (x its left, z ahead). */
+const STRUCK: Readonly<Record<string, readonly (readonly [part: string, x: number, z: number])[]>> = {
+  yeb: [['cleft', 0, -1], ['cleft', 0, 1], ['cleft', 1, 0]],
+  the_hound: [['jaw', 1, 0], ['hips', 0, -1], ['hips', 0, 1], ['head', 1, 0]],
+  other_gods: [['snout', 1, 0]],
+  brown_jenkin: [['body', 1, 0], ['hips', 1, 0]],
+  bokrug: [['forefootL', 1, 0]],
+};
+
+/** Which way each link of `limb` points, and how high its joint is, tick after tick: standing, going each way, coming round, and struck. `ground`: that is under it. */
+function pointing(id: string, limb: readonly { bone: number; dir: readonly number[] }[], ground: boolean): [string, Float32Array][] {
+  const l = living(id);
+  const { model } = l;
+  const { speed, brain } = toCombatant(resolveCreature(/^(.+?)(?:_(eldritch|boss))?$/.exec(id)![1]!, /_(eldritch|boss)$/.exec(id)?.[1] as Variant | undefined)!);
+  const chains = ground ? livingChains(model, 0.3) : createChains(model, 0.3);
+  const scratch = createScratch(model.bones.length);
+  const mats = new Float32Array(model.bones.length * 12);
+  const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+  const out: [string, Float32Array][] = [];
+  let time = 1;
+  const tick = (name: string, left: number, ahead: number, turned: number): void => {
+    const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
+    place.x += left * c + ahead * s;
+    place.z += ahead * c - left * s;
+    place.yaw += turned;
+    const pose = l.player.update({ time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: Math.hypot(left, ahead), moved: { left, ahead }, turned, seed: 0.3, stage: 0, quarry: { left: 0, up: 1.45, ahead: 2 + 0.7 * model.height } });
+    boneMatrices(model, pose, place, scratch, mats, 0, chains, TICK, time);
+    time += TICK;
+    const ways = new Float32Array(limb.length * 4);
+    limb.forEach(({ bone, dir: [x, y, z] }, k) => {
+      const [a, b, d, w] = scratch.wq.subarray(bone * 4, bone * 4 + 4);
+      const [p, q, r] = [b! * z! - d! * y!, d! * x! - a! * z!, a! * y! - b! * x!];
+      ways.set([x! + 2 * (w! * p + b! * r - d! * q), y! + 2 * (w! * q + d! * p - a! * r), z! + 2 * (w! * r + a! * q - b! * p), scratch.wp[bone * 3 + 1]!], k * 4);
+    });
+    out.push([name, ways]);
+  };
+  const step = speed * TICK;
+  const turn = brain!.params.turnRate * TICK;
+  for (const [name, left, ahead, turned] of [['stand', 0, 0, 0], ['ahead', 0, step, 0], ['stand', 0, 0, 0], ['back', 0, -step * 0.6, 0], ['turn', 0, 0, turn], ['stand', 0, 0, 0], ['turn', 0, 0, -turn]] as const) for (let k = 0; k < 90; k++) tick(`${name}@${k}`, left, ahead, turned);
+  for (const [part, x, z] of STRUCK[id] ?? []) {
+    const { capsules } = model.parts.find(({ name }) => name === part)!;
+    l.player.wound!(blowOn(l, l.play(1)[0]!, capsules[0]![0], [x, z], true));
+    for (let k = 0; k < 90; k++) tick(`${part} struck@${k}`, 0, 0, 0);
+  }
+  return out;
+}
+
+describe('a limb that lies on the ground', () => {
+  it.each(LYING)('of %s is turned over by it in no one frame', (id) => {
+    const model = modelOf(id);
+    const { lies } = motionOf(id)!;
+    const limb = model.bones.flatMap(({ name, at }, bone) => {
+      const next = model.bones.find((b) => b.parent === bone && lies!.test(b.name));
+      if (!lies!.test(name) || !next) return [];
+      const long = Math.hypot(...next.at.map((v, c) => v - at[c]!));
+      return [{ bone, long, dir: next.at.map((v, c) => (v - at[c]!) / long) }];
+    });
+    const [lying, hanging] = [pointing(id, limb, true), pointing(id, limb, false)];
+    const turns = (ways: readonly [string, Float32Array][], k: number, o: number): number => 2 * Math.asin(Math.min(1, Math.hypot(...[0, 1, 2].map((c) => ways[k]![1][o + c]! - ways[k - 1]![1][o + c]!)) / 2));
+    const worst = new Worst();
+    for (let k = 1; k < lying.length; k++) limb.forEach(({ bone, long }, i) => {
+      const falls = Math.abs(lying[k]![1][i * 4 + 3]! - lying[k - 1]![1][i * 4 + 3]!) / long; // (one whose joint comes down has to lie down by as much)
+      worst.of((turns(lying, k, i * 4) - turns(hanging, k, i * 4) - falls) / DEG, `${model.bones[bone]!.name} ${lying[k]![0]}`);
+    });
+    expect(worst.much, worst.where).toBeLessThan(20);
+  });
+});
+
+/** The skin of `model` that hangs on its trunk, its neck and its head more than on anything else, of its coarsest body: what is not to go into the ground. */
+function trunkOf({ model, rig }: Living): readonly Point[] {
+  const line = new Set([rig.hips, ...rig.trunk]);
+  for (let b = rig.head; b >= 0 && b !== rig.hips; b = model.bones[b]!.parent) line.add(b);
+  const { bones, weights, pos, verts } = model.lods[model.lods.length - 1]!;
+  return Array.from({ length: verts }, (_, v): Point => ({
+    at: [pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!],
+    on: [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? [[bones[v * 4 + k]!, weights[v * 4 + k]! / 255] as const] : [])),
+  })).filter(({ on }) => line.has([...on].sort((a, b) => b[1] - a[1])[0]![0]));
+}
+
+const LEGGED = ADVERSARIES.filter((id) => motionOf(id)?.steps && !motionOf(id)!.serpent && !motionOf(id)!.sole && createOnLegs(modelOf(id), rigOf(modelOf(id), motionOf(id)!), motionOf(id)!, modelOf(id).clips.get('idle')));
+
+describe('what goes on legs', () => {
+  it.each(LEGGED)('of %s is not pressed into the ground, nor thrown into it', (id) => {
+    const [l, bare] = [living(id), living(id, false)];
+    const skin = trunkOf(l);
+    const even = new Float32Array(l.model.bones.length * 3).fill(1);
+    const low = ({ p, q }: Tick): number => Math.min(0, lowestOf(l.model, skin, { p, q }, even)) / l.model.height;
+    const { moves } = toCombatant(resolveCreature(/^(.+?)(?:_(eldritch|boss))?$/.exec(id)![1]!, /_(eldritch|boss)$/.exec(id)?.[1] as Variant | undefined)!);
+    const worst = new Worst();
+    const see = (name: string, [now, clip]: readonly (readonly Tick[])[]): void => now!.forEach((t, k) => worst.of(low(clip![k]!) - low(t), `${name}@${k}`));
+    for (const [name, { frames, hit }] of Object.entries(moves)) {
+      if (!hit || !l.model.clips.has(name)) continue;
+      const blow = (f: number): Partial<PlayInput> => ({ kind: 'attack', move: name, frame: f, frames, window: hit.window });
+      see(name, [l, bare].map((b) => b.play(frames, blow)));
+      see(`after ${name}`, [l, bare].map((b) => b.play(12)));
+    }
+    for (const from of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      l.player.wound!(blowOn(l, l.play(1)[0]!, l.rig.hips, from, true));
+      see(`struck from ${from}`, [l, bare].map((b) => b.play(90)));
+    }
+    expect(worst.much, worst.where).toBeLessThan(0.03);
   });
 });
 

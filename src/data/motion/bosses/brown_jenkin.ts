@@ -169,7 +169,7 @@ export const MOTION: Motion = {
     jenkin_gnaw_2: [{ from: 0, to: 17, does: TUGS }],
     jenkin_gnaw_3: [{ from: 0, to: 17, does: WORRIES }],
     phase: [{ from: 10, to: 60, does: GLOATS }],
-    stagger: [{ from: 3, to: 26, does: SPRAWLS }],
+    stagger: [{ from: 3, to: 26, does: SPRAWLS }, { from: 2, to: 24, does: [{ bones: /^hips$/, turn: [0, 0, 0], move: [0, 0.075, 0], hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-17, 0, 0], hold: 0.55 }] }], // (down on his chin, and neither that nor his elbows through the floor)
     death: [{ from: 14, to: 78, does: KICKS }],
   },
   hurt: { // no blow takes a part of him: it takes him. He is thrown his own length, over on his side with his legs going, and is on them again squealing; and where he was struck shows in how he comes up
