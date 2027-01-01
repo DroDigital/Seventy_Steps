@@ -41,6 +41,7 @@ import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
 import { hillOver } from './moundHill';
+import { deadenHeath } from './deadHeath';
 import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
@@ -188,6 +189,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
+  deadenHeath(region.id, props); // (2026-12-31: the trees about the Colour's well)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour

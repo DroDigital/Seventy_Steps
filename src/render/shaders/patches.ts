@@ -24,4 +24,9 @@ float patchShare(vec3 p, float up, out float row) {
 
 float patchCombed() { return 1.0 + step(0.5, tileRow > 0.5 ? floor(uPatch.y * 0.5) : mod(floor(uPatch.y), 2.0)); }
 vec2 inRow(vec2 uv) { return vec2(uv.x, (fract(uv.y) + tileRow) * 0.5); }
+// the same, held as far inside its own tile as the pixel's reading of it reaches (\`gx\`, \`gy\`: its uv's derivatives): blended, the one tile's edge would take in the other's
+vec2 inRow(vec2 uv, vec2 gx, vec2 gy) {
+  float e = clamp(max(length(gx), length(gy)), 0.0005, 0.5);
+  return vec2(uv.x, (clamp(fract(uv.y), e, 1.0 - e) + tileRow) * 0.5);
+}
 `;
