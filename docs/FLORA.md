@@ -368,7 +368,7 @@ hidden fountains in the shadowy woods"; "a level stretch of marshy and sparsely 
 arching cane and the dead spire; the Dreamlands the bowed stem and the star).
 
 **The palette.** What stays green is cold and nearly black, its saturation under .3 (`#1f2822`, `#48574a`, tip `#9ca78d`): under this realm's green air and a lantern any livelier green is a lime. What has died
-is *bleached straw* (`#a1875f` to `#cdb286`: the hay-scented fern, the hill grass; any paler and it is white in the lantern) and *copper paper* (`#b88c66` to `#ecd6b2`: the beech, whose leaves hang on all winter); the shrubs are *wine* (`#6f3c2c`);
+is *bleached straw* (`#a1875f` to `#cdb286`: the hill grass; the hay-scented fern a shade warmer and darker, `#957548` to `#c3a16d`, or the moon makes snow of it and the lantern cream) and *copper paper* (`#b88c66` to `#ecd6b2`: the beech, whose leaves hang on all winter); the shrubs are *wine* (`#6f3c2c`);
 birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a blue one, the white of the last asters. The whole is *pale pastures between dark woods*, and in the dark woods pale copper.
 
 **The family.**
@@ -379,10 +379,10 @@ birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a bl
 | *Copper grass* | stiff red-brown stems, a curl of dry leaf at each joint: where the hill grass has lain down, this stands | 0.3–0.56 | the pastures and the steep, in bands through the pale |
 | *Hay-scented fern* | single fronds out of a running root, all turned one way, lying level: the pale sea | 0.35–0.7 | the pastures in drifts of tens of metres, a wood's gaps, verges |
 | *Wood fern* | dark leathery fronds in a low round, green under the snow | 0.24–0.46 | the wood's floor |
-| *Royal fern* | tall stems gone gold, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
-| *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.1–0.36 | the wood, springs, the foot of walls |
+| *Royal fern* | tall stems gone amber and brown, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
+| *Moss*, *hummock* | pillows pressed together, pale on their crowns and black in the seams; and mounds of it over a stone or a stump, with a fern taken root on it | 0.1–0.36 | the wood, springs, the foot of walls |
 | *Club-moss* | little firs with pale candles | 0.12–0.22 | the wood |
-| *Bunchberry* | flat whorls, a whole plant green or a whole plant gone wine, red berries in their middle | 0.13–0.2 | the wood and its edge |
+| *Bunchberry* | flat whorls nearly black, one in six with its red berries; the frost has come to a patch from one side and made it wine | 0.13–0.2 | the wood and its edge |
 | *Leaf-fall* | maple, beech, birch, straw and copper: where the wind left them, thick in the middle and one by one at the rim | 0.11–0.18 | the wood, verges, glades |
 | *Hobblebush* | canes that go up and then out, and plates of wine-dark leaves in pairs along them | 0.85–1.9 | the wood, verges |
 | *Hemlock*, *beech* (saplings) | tiers of dark drooping spray; tiers of copper paper | 1.5–3.4 | the wood by threes and fives; the beech where a wood ends |
@@ -404,7 +404,8 @@ the wood with a young hemlock on it, one to a few hundred metres.
 else stirs. Out on the pastures a gust is seen coming, as a pale line that runs up the hill through the fern and the copper grass. In it the birches let a few coins go.
 
 **Traps of this realm.** Its grade is green, and turns a mid brown to mauve and a half wine, half green leaf to pink: what has fallen is painted in straw and copper, and the frost takes a whole bunchberry and never
-every second leaf of it. A low wide form (the leaf-fall) has to be told taller and made narrower, or it leaves the ground on a steep hill (`tests/plantForms.test.ts`, "what their points can hold").
+every second leaf of it; nor does it take all of a drift, or thirty metres of wood floor are one salmon carpet with red dots. What is dark below makes the pale fern above it seen: moss and bunchberry are
+kept darker than they look right alone. Gold in a whole sea (the royal fern) is brass by lantern: it is painted amber. A low wide form (the leaf-fall) has to be told taller and made narrower, or it leaves the ground on a steep hill (`tests/plantForms.test.ts`, "what their points can hold").
 
 ### Innsmouth's planting plan
 
@@ -430,8 +431,8 @@ and no green that could be called one. From a height: a blond land with dark swa
 | *Wrack* | bladdered weed and eel-grass, heaped | 0.1–0.18 | in lines, at the height of two tides |
 | *Sea-lavender* | dried as it stood: a flat cloud of bone | 0.28–0.48 | the marsh, thin; pans' rims |
 | *Cord-grass* | coarse, broad, its ears pale | 0.6–1.1 | the creeks' banks |
-| *Reed* | a stand of stems, every leaf and plume thrown to one side | 1.3–2.6 | along the creeks, with gaps; by fives |
-| *Marram*, *wormwood* | blades thrown over from the sea; felted grey leaves | 0.5–0.95, 0.18–0.36 | islets, the blown sand |
+| *Reed* | a stand of stems, long leaves hanging, every one and every plume thrown to one side | 1.3–2.6 | along the creeks, with gaps; by fives |
+| *Marram*, *wormwood* | blades thrown over from the sea; felted grey leaves that creep, only the youngest standing | 0.5–0.95, 0.18–0.36 | islets, the blown sand |
 | *Bayberry*, *beach plum* | shrubs shorn by the wind, lowest to the sea: wax-grey berries; crooked black wood with blue fruit | 0.9–2 | the islets and dunes, by threes |
 | *Dock* | rods of rust over dark red leaves | 0.6–1.2 | doorsteps, yards, roads |
 | *Bindweed* | heaps of yellowed heart-leaves with a last white trumpet; and up walls | 0.3–0.8, climbs to 4 | gardens, roads, houses |

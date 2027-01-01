@@ -14,9 +14,11 @@ import { among, between, by, dome, leaf, plain, stand, UP, type Tones } from './
 
 const EVER: Tones = [hex('#1f2822'), hex('#48574a'), hex('#9ca78d')]; // what the frost does not touch
 const STRAW: Tones = [hex('#604e35'), hex('#a1875f'), hex('#cdb286')];
+const FERN: Tones = [hex('#533e28'), hex('#957548'), hex('#c3a16d')]; // the hay-scented fern: a shade warmer than the grass, or the moon makes snow of it
 const COPPER: Tones = [hex('#6b432b'), hex('#b88c66'), hex('#ecd6b2')]; // the beech's leaves, which hang on all winter
 const WINE: Tones = [hex('#381f1b'), hex('#6f3c2c'), hex('#ab7a56')]; // the hobblebush, the creeper
 const GOLD: Tones = [hex('#62461f'), hex('#b18a42'), hex('#e8cf8e')];
+const AMBER: Tones = [hex('#4d3519'), hex('#926d36'), hex('#bf9d61')]; // the royal fern: gold as it stands in a wood, not as it is in the hand (a whole sea of it by lantern was brass)
 const DRAB: Tones = [hex('#45341f'), hex('#8f7043'), hex('#cdaa6c')]; // leaves a month on the ground
 const [WHITE, CREAM, EYE] = [hex('#eeeade'), hex('#cdc8b4'), hex('#b9843c')];
 const [BLUE, NIGHT] = [hex('#8fa9d2'), hex('#4c6394')];
@@ -315,7 +317,7 @@ function paint(b: Brush): void {
       fallen(p, r, [x, top * (1 - k / 80) * between(r, 0.2, 1) + 6], between(r, 15, 26), 0.7 + 0.38 * (k / 74), between(r, 0.28, 0.7));
     }
   }
-  lace(b.pen('hayfrond'), r, STRAW, 0.88);
+  lace(b.pen('hayfrond'), r, FERN, 0.94);
   { // a bed of it from beside: its fronds lie level, one shelf behind another
     const p = b.pen('fernbank');
     for (let k = 0; k < 22; k++) {
@@ -327,7 +329,7 @@ function paint(b: Brush): void {
         const t = q / 12;
         return [x + s * 76 * t ** 1.7, -2 + high * Math.sin((Math.PI / 2) * Math.min(1, t * 1.25)) - 18 * Math.max(0, t - 0.7) ** 1.5];
       });
-      frond(p, r, line, STRAW, 17, 29, 3.5, 0.62 + 0.44 * back, 0.55, 1.15);
+      frond(p, r, line, FERN, 17, 29, 3.5, 0.6 + 0.42 * back, 0.55, 1.15);
     }
   }
   frond(b.pen('evergreen'), r, bow([64, -2], [64, 506], 0.006, 30), [hex('#22302a'), hex('#4d6053'), hex('#a3b098')], 27, 54, 7.4, 1, 0.34, 1.32); // (its leaflets have a thumb at the foot: broad there)
@@ -340,7 +342,7 @@ function paint(b: Brush): void {
       const turn = s * (1.2 - 0.3 * t + (r() - 0.5) * 0.26);
       const reach = 122 * (1 - 0.4 * t) * between(r, 0.84, 1);
       const own = bow(at, [at[0] + Math.sin(turn) * reach, at[1] + Math.cos(turn) * reach], s * 0.05, 10);
-      frond(p, r, own, GOLD, 7, 30, 5.6, between(r, 0.84, 1.06), 0.5, 1.2);
+      frond(p, r, own, r() < 0.28 ? DRAB : AMBER, 7, 30, 5.6, between(r, 0.78, 1.04), 0.5, 1.2);
     }
     for (let k = 0; k < 60; k++) {
       const t = 0.84 + 0.16 * (k / 60);
@@ -350,7 +352,7 @@ function paint(b: Brush): void {
     }
     p.stroke(line, tapered(2.8, 1), plain(DRAB, 1.05, 0.3, 0.9));
   }
-  frond(b.pen('pinna'), r, bow([64, -2], [64, 250], 0.02, 16), GOLD, 8, 60, 10.5, 1, 0.45, 1.2);
+  frond(b.pen('pinna'), r, bow([64, -2], [64, 250], 0.02, 16), AMBER, 8, 60, 10.5, 1, 0.45, 1.2);
   { // the hobblebush's leaf, round as a plate, its veins as deep as a washboard's
     const p = b.pen('round');
     const half = (t: number): number => 56 * Math.min(1, (t * 6) ** 0.6) * (1 - t ** 2.6) ** 0.7;

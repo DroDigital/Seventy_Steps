@@ -33,19 +33,19 @@ export const INNSMOUTH: Planting = {
       id: 'marsh', weight: 0.5, likes: {},
       floor: [hay(0.5), rush(0.2), hay(0.12, 0.12, 0.2), glass(0.18)],
       drifts: [open(0.3), statice(0.2, 0.42), open(0.3), cord(0.1, 0.85), open(0.1)],
-      tall: { share: 0.16, of: [{ ...REEDS, share: 0.5 }, { ...DROWNED, share: 0.34 }, { ...DOCKS, share: 0.16 }] },
+      tall: { share: 0.2, of: [{ ...REEDS, share: 0.44 }, { ...DROWNED, share: 0.42 }, { ...DOCKS, share: 0.14 }] },
     },
     { // "islets of higher and dryer scrub-grown land"
       id: 'islet', weight: 1.05, likes: { hollow: [0.1, -0.2] },
       floor: [hay(0.34, 0.16, 0.3), wormwood(0.26), hay(0.4, 0.14, 0.24)],
       drifts: [marram(0.44), open(0.2), marram(0.2, 0.8), open(0.16)],
-      tall: { share: 0.5, of: [{ ...BAYBERRIES, share: 0.5 }, { ...PLUMS, share: 0.38 }, { ...DROWNED, share: 0.12 }] },
+      tall: { share: 0.74, of: [{ ...BAYBERRIES, share: 0.52 }, { ...PLUMS, share: 0.38 }, { ...DROWNED, share: 0.1 }] },
     },
     { // the sand that has blown in, and what holds it
       id: 'dune', weight: 1.2, likes: { high: [5.9, 6.7] },
       floor: [open(0.22), wormwood(0.3), hay(0.3, 0.14, 0.22), open(0.18)],
       drifts: [marram(0.6), open(0.14), marram(0.2, 0.8), open(0.06)],
-      tall: { share: 0.34, of: [{ ...BAYBERRIES, share: 0.56 }, { ...PLUMS, share: 0.44 }] },
+      tall: { share: 0.56, of: [{ ...BAYBERRIES, share: 0.56 }, { ...PLUMS, share: 0.44 }] },
     },
     { // where the water stands longest: nothing but glasswort, and the mud
       id: 'pan', weight: 1.1, likes: { hollow: [0.14, 0.34] },
