@@ -14,13 +14,13 @@ const statice = (share: number, thick = 0.5): Grown => ({ form: 'statice', share
 const wormwood = (share: number): Grown => ({ form: 'wormwood', share, tall: [0.18, 0.36] });
 const cord = (share: number, high = 1.1): Grown => ({ form: 'cordgrass', share, tall: [0.6, high] });
 const reed = (share: number, high = 2.4, thick = 0.62): Grown => ({ form: 'reed', share, tall: [1.3, high], thick });
-const marram = (share: number, high = 0.95): Grown => ({ form: 'marram', share, tall: [0.5, high] });
+const marram = (share: number, high = 1.05): Grown => ({ form: 'marram', share, tall: [0.42, high], thick: 0.86 });
 const open = (share: number): Grown => ({ form: '', share });
 
 const BAYBERRIES: Group = { form: 'bayberry', share: 1, tall: [0.9, 1.6], many: [3, 5], spread: 1.35 };
 const PLUMS: Group = { form: 'beachplum', share: 1, tall: [1.1, 2], many: [3, 5, 1], spread: 1.5 };
 const DROWNED: Group = { form: 'drowned', share: 1, tall: [2.1, 3.7], many: [1, 3], spread: 2.2 };
-const REEDS: Group = { form: 'reed', share: 1, tall: [1.8, 2.6], many: [5], spread: 0.7 };
+const REEDS: Group = { form: 'reed', share: 1, tall: [1.7, 2.7], many: [5, 7, 9], spread: 1.1 };
 const DOCKS: Group = { form: 'dock', share: 1, tall: [0.75, 1.2], many: [3, 5], spread: 0.6 };
 const HEAPS: Group = { form: 'bindheap', share: 1, tall: [0.4, 0.8], many: [1, 3], spread: 1.3 };
 
@@ -32,7 +32,7 @@ export const INNSMOUTH: Planting = {
       id: 'marsh', weight: 0.5, likes: {},
       floor: [hay(0.5), rush(0.2), hay(0.12, 0.12, 0.2), glass(0.18)],
       drifts: [open(0.3), statice(0.2, 0.42), open(0.3), cord(0.1, 0.85), open(0.1)],
-      tall: { share: 0.1, of: [{ ...REEDS, share: 0.4 }, { ...DROWNED, share: 0.3 }, { ...DOCKS, share: 0.3 }] },
+      tall: { share: 0.16, of: [{ ...REEDS, share: 0.5 }, { ...DROWNED, share: 0.34 }, { ...DOCKS, share: 0.16 }] },
     },
     { // "islets of higher and dryer scrub-grown land"
       id: 'islet', weight: 1.05, likes: { hollow: [0.1, -0.2] },
@@ -57,13 +57,13 @@ export const INNSMOUTH: Planting = {
     },
     { id: 'springtide', weight: 1.34, likes: { high: [5, 5.03, 5.07, 5.1] }, floor: [wrack(1, 0.18)] },
     { // "tidal creeks that wound far inland": the mud of one, and what stands along it
-      id: 'creek', weight: 1.55, likes: { creek: [9, 6.6] },
+      id: 'creek', weight: 1.55, likes: { creek: [10.5, 8] },
       floor: [glass(0.3), hay(0.4, 0.14, 0.24), rush(0.3)],
-      by: { of: 'creek', from: 2.2, to: 8 },
+      by: { of: 'creek', from: 2.2, to: 9.5 },
       runs: [
-        [cord(0.3, 1), reed(0.56), open(0.14)],
+        [cord(0.24, 1), reed(0.62, 2.6), cord(0.14, 0.9)],
         [cord(0.5, 0.95), open(0.5)],
-        [cord(0.2, 0.9), open(0.1), reed(0.46, 2.2), open(0.24)],
+        [cord(0.2, 0.9), open(0.08), reed(0.5, 2.3), open(0.22)],
         [open(0.36), statice(0.4, 0.5), open(0.24)],
       ],
     },

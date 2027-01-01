@@ -51,7 +51,7 @@ function lock(p: Pen, r: Rng, sway: number): void {
   for (let k = 0; k < 190; k++) {
     const back = k / 190;
     const side = r() * 2 - 1;
-    const from = r() < 0.42 ? -4 : between(r, 0, 330);
+    const from = r() < 0.42 ? 2 + 74 * (0.25 * Math.abs(side) + 0.75 * r()) * (0.5 + 0.5 * Math.sin(side * 9 + sway)) : between(r, 30, 330); // (no lock begins in a straight line)
     const long = between(r, 150, 300) * (1 - 0.25 * Math.abs(side));
     const a: Point = [64 + side * 40, from];
     const line = Array.from({ length: 12 }, (_, q): Point => {
@@ -60,7 +60,7 @@ function lock(p: Pen, r: Rng, sway: number): void {
       return [a[0] + sway * 22 * Math.sin((y / 512) * Math.PI * 1.7) - side * 26 * Math.max(0, y / 512 - 0.3) ** 1.2 + (r() - 0.5) * 3, Math.min(506, y)];
     });
     const strand = 0.84 + 0.24 * Math.sin(side * 13 + sway * 3);
-    p.stroke(line, (t) => 2.1 * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.66 + 0.42 * back) * strand, 0.1 + 0.5 * (from / 512), between(r, 0.66, 1)), 0.97);
+    p.stroke(line, (t) => 2.1 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.66 + 0.42 * back) * strand, 0.1 + 0.5 * (from / 512), between(r, 0.66, 1)), 0.97);
   }
 }
 
@@ -95,15 +95,22 @@ function trumpet(p: Pen, r: Rng, c: Point, size: number, k: number): void {
   p.disc(c, size, (out, a) => lit(mixed(hex('#a9a583'), hex('#eae6d8'), Math.min(1, out * 2.1)), k * (0.9 + 0.1 * Math.cos(a * 5)) * (out > 0.9 ? 0.86 : 1)), flat);
 }
 
-/** A plume of reed, all its hair blown to the right of it. */
+/** A plume of reed: thin branches one over the next, longest below, each hung with silk, and all of it blown to the right. */
 function plume(p: Pen, r: Rng, line: readonly Point[], long: number, way: number, k: number): void {
   const n = line.length - 1;
-  for (let q = 0; q < 190; q++) {
-    const t = q / 190;
+  const SILK: Tones = [DOCK[1], mixed(BONE[0], DOCK[2], 0.3), BONE[2]];
+  for (let q = 0; q < 34; q++) {
+    const t = q / 34;
     const at = line[Math.min(n, Math.floor(t * (n + 1)))]!;
-    const reach = long * (0.35 + 0.9 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.12))) * between(r, 0.5, 1.05);
-    const turn = way * between(r, 0.5, 1.5) + (way ? 0 : (r() - 0.5) * 2.4);
-    p.stroke(trail(at, turn, reach, way * 0.5, 5), (u) => 1.5 * (1 - u) + 0.5, plain([DOCK[1], mixed(BONE[0], DOCK[2], 0.3), BONE[2]], k * between(r, 0.74, 1.05), 0.2, between(r, 0.66, 1)), 0.9);
+    const reach = long * (0.3 + 1.2 * (1 - t) ** 0.8 * Math.min(1, 0.6 + t * 2)) * between(r, 0.6, 1.12);
+    const s = way || (q % 2 ? 1 : -1);
+    const branch = trail(at, s * between(r, 0.05, 0.42), reach, s * (way ? between(r, 0.5, 1.4) : between(r, 0.2, 0.8)), 7);
+    const own = k * between(r, 0.72, 1.06) * (0.84 + 0.2 * t);
+    p.stroke(branch, () => 0.9, plain(SILK, own * 0.9, 0.1, 0.7), 0.95);
+    for (let i = 1; i < 8; i++) for (const e of [-1, 1]) {
+      const hair = s * between(r, 0.2, 1.1) + e * between(r, 0.15, 0.5);
+      p.stroke(trail(branch[i]!, hair, between(r, 4, 9.5) * (1 - 0.05 * i), s * 0.5, 3), (u) => 1.1 * (1 - u) + 0.4, plain(SILK, own * between(r, 0.84, 1.1), 0.34, between(r, 0.72, 1)), 0.92);
+    }
   }
 }
 
@@ -121,7 +128,7 @@ function reedStem(p: Pen, r: Rng, x0: number, x1: number, high: number, way: num
   }
   p.stroke(line, tapered(2.5 * wide, 1.3), plain(SALT, k * 0.94, 0.15, 0.7));
   const top = line[24]!;
-  plume(p, r, bow(line[20]!, [top[0] + way * 12, top[1] + 22], way * 0.16, 12), 34 * wide, way, k);
+  plume(p, r, bow(line[17]!, [top[0] + way * 16, top[1] + 20], way * 0.14, 14), 44 * wide, way, k);
 }
 
 function paint(b: Brush): void {
