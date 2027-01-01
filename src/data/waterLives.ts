@@ -17,13 +17,13 @@ export const SHOAL = {
   wide: [1.5, 3.1] as const, // from its middle to its edge
   lasts: [5, 9] as const,
   goes: [0.5, 1.5] as const, // m/s it is driven on at
-  leaps: [3.2, 5.6] as const, // fish to a second that go clear, at its height
+  leaps: [6.5, 11] as const, // fish to a second that go clear, at its height
   up: [2.3, 4.1] as const, // m/s they leave the water at...
   on: [0.7, 2.1] as const, // ...and go over it
   turns: 1.15, // a whole turn about itself, and so much more or less, from the one side of its leap to the other
   size: [0.85, 1.35] as const, // times the body as it is made
   most: 40,
-  night: [2.1, 2.2] as const, // how many times over they take the night's sky and its moon: wet silver
+  night: [3.8, 3] as const, // how many times over they take the night's sky and its moon: wet silver
 } as const;
 
 /** The lit ones of the lakes: each draws a slow line under the water, and never comes up. */

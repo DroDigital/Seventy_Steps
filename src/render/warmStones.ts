@@ -64,6 +64,13 @@ function wayFrom(d: Drawn, at: V3, yaw: number): V3[] {
   return out;
 }
 
+/** How near a place is to one that lies there already, all of them lying along `yaw`: as far as it is, and before it or behind it by so much less as it is longer than broad. */
+function besideOne(o: Nest, f: Face, yaw: number): number {
+  const along = (f.x - o.x) * Math.sin(yaw) + (f.z - o.z) * Math.cos(yaw);
+  const across = Math.sqrt(Math.max(0, (f.x - o.x) ** 2 + (f.y - o.y) ** 2 + (f.z - o.z) ** 2 - along * along));
+  return Math.hypot((along * BASK.apart[0]) / BASK.long, across);
+}
+
 /** Where one of them lies on its stone, `taken` lying there already; none if there is no room for it, or nothing it could hide behind. `light`: the way the light is. */
 export function warmPlace(n: Nest, region: string | undefined, taken: readonly Nest[], light: { x: number; y: number; z: number }): Nest | null {
   const p = n.on!;
@@ -71,7 +78,7 @@ export function warmPlace(n: Nest, region: string | undefined, taken: readonly N
   const ground = surface(p.x, p.z);
   let [best, most]: [Face | null, number] = [null, -Infinity];
   for (const f of facesOf(p, d)) {
-    const beside = taken.reduce((m, o) => Math.min(m, Math.hypot(o.x - f.x, o.y - f.y, o.z - f.z)), Infinity);
+    const beside = taken.reduce((m, o) => Math.min(m, besideOne(o, f, taken[0]!.yaw!)), Infinity);
     if (beside < BASK.apart[0]) continue;
     const long = Math.hypot(f.dx, 1, f.dz);
     const warm = (light.y - f.dx * light.x - f.dz * light.z) / long;

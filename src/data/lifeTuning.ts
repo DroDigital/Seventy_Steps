@@ -137,6 +137,7 @@ export const BASK = {
   steep: 1.15, // metres a metre, the steepest it holds on to
   up: [0.12, 2.1] as const, // over the ground: no lower, and no higher than one sees on to
   apart: [0.27, 0.95] as const, // from one of a row to the next: no nearer, and no farther
+  long: 0.52, // from nose to tail, and a little: so far is one before another
   askew: 0.5, // how far from the way of the others one may lie
   ways: 10, // ways off that are looked at...
   step: 0.07, // ...by steps of so much...
