@@ -178,7 +178,7 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
     if (p.kind !== 'tree') continue;
     const kind = climbs.down.find(((t) => (d: Climbs['down'][number]) => (t -= d.share) < 0)(r()));
     if (!kind) continue;
-    const { tips } = twigsOf(p, region, kind.many + 3, 0.7);
+    const tips = twigsOf(p, region, kind.many + 3, 0.7);
     for (const tip of tips) {
       const over = tip.y - surface(tip.x, tip.z) - HEADROOM;
       const long = Math.min(over, kind.long[0] + (kind.long[1] - kind.long[0]) * r() ** 1.4);

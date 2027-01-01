@@ -42,6 +42,7 @@ import { civicsLaid, type CivicSite } from './civics';
 import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
 import { hillOver } from './moundHill';
+import { deadenHeath } from './deadHeath';
 import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
 import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
@@ -194,6 +195,7 @@ function buildPlan(region: RegionDef): RegionPlan {
     ...traders.map((t) => ({ x: t.x, z: t.z, r: 7 })), ...shutIns.map((s) => ({ x: s.house.x, z: s.house.z, r: 14 })), ...scenes.map((s) => ({ x: s.x, z: s.z, r: s.radius + 4 })),
     ...monuments.map((m) => ({ x: m.x, z: m.z, r: m.radius + 4 })), ...monuments.flatMap((m) => m.path ?? []).map((s) => ({ x: (s.a.x + s.b.x) / 2, z: (s.a.z + s.b.z) / 2, r: Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z) / 2 + 2 })),
   ], open: (x, z, m) => roadClear(x, z, m) && offSites(x, z, m) && !inHarbourWay(x, z, m) && landings.every((s) => segmentDistance(x, z, s.a, s.b) > s.width / 2 + m) && ways.every((way) => !nearPath(way, x, z, way.width / 2 + m)) && hillOver(w.dungeons, x, z) <= 0 }));
+  deadenHeath(region.id, props); // (2026-12-31: the trees about the Colour's well, those of the groves among them)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour
