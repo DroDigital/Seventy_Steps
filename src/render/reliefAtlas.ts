@@ -100,12 +100,15 @@ function want(i: number): void {
   reliefStats.pending = queue.length;
 }
 
-/** The set of `kind` with `seed` as it was made elsewhere (render/madeAhead.ts), kept for the layer it is, and laid in it at once where that waits. */
+/**
+ * The set of `kind` with `seed` as it was made elsewhere (render/madeAhead.ts), kept for the layer it is, and laid in it at once where that waits. One made here first is the same set, and
+ * stays; but a photographed ground's (2026-12-31), made before its file was read, is that of the painted one in its place, and gives way as its picture does (worldMaterial.ts `keepTexture`).
+ */
 export function keepForm(kind: TextureKind, seed: number, bytes: Uint8Array): void {
   const key = `${kind}:${seed}`;
   const i = byKey.get(key);
   const l = i === undefined ? undefined : layers[i];
-  if (l?.made) return;
+  if (l?.made) return isScan(kind) ? put(i!, bytes) : undefined;
   if (!l?.queued) return void ahead.set(key, bytes);
   queue.splice(queue.indexOf(i!), 1);
   reliefStats.pending = queue.length;
