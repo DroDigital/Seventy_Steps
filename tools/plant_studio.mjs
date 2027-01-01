@@ -6,6 +6,7 @@
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
+ *        [--does <clip> | comes | goes | peers | kneels | drinks | rises] [--along 8]   (one that keeps a round or comes to drink: what it is at as the first is taken, and how far from the water)
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
  * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (5.4), `up` metres over his feet (3.1), looking `down` degrees (14): as the game's own does. `--frames` takes a row
@@ -18,7 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near'];
+const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--does', '--along', '--from', '--fright', '--away', '--fov', '--round', '--near'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const num = (name, fallback) => Number(flag(name, fallback));
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
@@ -52,7 +53,7 @@ if (args.includes('--alone')) {
   const [name, rest] = !beast && want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
   const [where, back, up, down, fov] = beast ? [want] : rest.split(':');
   const got = beast ? await page.evaluate(([s, w]) => window.plants.life(s, w).catch((e) => ({ error: String(e.stack) })), [{ ...common, at: [0, 0, 0], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 66) }, {
-    region: want.split(':')[0], critter: want.split(':')[1], which: Number(want.split(':')[2]), from: num('--from', 12), away: num('--away', 5), round: num('--round', 0), fright: num('--fright', -1),
+    region: want.split(':')[0], critter: want.split(':')[1], which: Number(want.split(':')[2]), from: num('--from', 12), away: num('--away', 5), round: num('--round', 0), fright: num('--fright', -1), does: flag('--does', ''), along: num('--along', 8),
   }]) : await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
     ...common, at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66),
   });

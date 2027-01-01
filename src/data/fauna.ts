@@ -11,11 +11,11 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo', 'buopoth', 'buopoth_young'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
-export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd' | 'round';
+export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd' | 'round' | 'drinks';
 
 export interface Critter {
   habit: Habit;
@@ -73,6 +73,9 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96 },
   deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96 },
   kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.2, far: 130 },
+  // The Dreamlands' (data/drinkers.ts): two tons of shyness, and her young one.
+  buopoth: { habit: 'drinks', size: 3, speed: 4.9, reach: 0, startle: 20, watch: 33, pace: 0.8, far: 125 },
+  buopoth_young: { habit: 'drinks', size: 1.5, speed: 4.9, reach: 0, startle: 20, watch: 33, pace: 0.8, far: 125 },
 };
 
 /** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */

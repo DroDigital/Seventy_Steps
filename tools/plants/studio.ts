@@ -12,6 +12,7 @@ import { CLOCK, LANTERN, RENDER, WORLD } from '../../src/data/tuning';
 import { asset } from '../../src/render/assets';
 import { createSkyPass } from '../../src/render/atm/sky';
 import { startle, type Life } from '../../src/render/critterLife';
+import { setThem } from '../../src/render/drinkLife';
 import { createNearField } from '../../src/render/displaceField';
 import { createFauna } from '../../src/render/fauna';
 import { buildFigure } from '../../src/render/figures';
@@ -39,7 +40,9 @@ import { teleport } from '../../src/systems/checkpoints';
 import { darkOf, NIGHT } from '../../src/systems/clock';
 import { createWorldGame } from '../../src/systems/game';
 import { nestsOf } from '../../src/world/haunts';
+import { drinkPlacesBy } from '../../src/world/drinkPlaces';
 import { herdsIn } from '../../src/world/herds';
+import { roundsBy } from '../../src/world/rounds';
 import type { Level } from '../../src/world/planting';
 import { strandAt, surface } from '../../src/world/terrain';
 import { chunkOf, regionAt, regionRect } from '../../src/world/worldMap';
@@ -186,6 +189,10 @@ export interface LifeShot {
   from: number; away: number; round: number;
   /** The picture at which it takes fright, as of somebody coming (below 0: never). */
   fright: number;
+  /** What one that keeps a round or comes to drink is at, in the first picture: a clip of its own, or `comes`, `goes`, `peers`, `kneels`, `drinks`, `rises` (data/rounds.ts, data/drinkers.ts). */
+  does: string;
+  /** Metres from the water it is then, if it is on its way. */
+  along: number;
 }
 
 /** A small life where it keeps, as the game would have it live: `s` says the light and how many pictures, `want` which and from where. */
@@ -197,13 +204,22 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       spots.push(...nestsOf(cx, cz).filter((n) => n.critter === want.critter), ...herdsIn(cx, cz).filter((h) => h.rule.critter === want.critter));
     }
   }
+  const habit = CRITTERS[want.critter].habit;
+  if (habit === 'drinks' || habit === 'round') {
+    const all = new Map<string, { x: number; z: number; seed: number }>();
+    for (let x = r.x0 + 30; x < r.x1; x += 60) for (let z = r.z0 + 30; z < r.z1; z += 60) {
+      for (const p of habit === 'drinks' ? drinkPlacesBy(x, z, 45) : roundsBy(x, z, 45)) all.set(`${p.x},${p.z}`, { x: p.x, z: p.z, seed: p.seed });
+      if (all.size > want.which + 6) break;
+    }
+    spots.push(...all.values());
+  }
   const spot = spots[want.which];
   if (!spot) return { error: `${want.region} has ${spots.length} of ${want.critter}` };
   const a = (spot.seed % 628) / 100 + want.round * D;
   const shy = CRITTERS[want.critter] as { startle: number };
   const was = shy.startle;
   shy.startle = 0; // (it is looked at, and does not go until it is told to)
-  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6))
+  const about = (): Life[] => fauna.lives().filter((l) => l.nest.critter === want.critter && !l.pass && !l.waiting && (l.rover ? l.rover.round.seed === spot.seed : Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6)))
     .sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
   const run = (seconds: number): void => { for (let t = 0; t < seconds - 1e-6; t += 1 / 30) fauna.update(camera, (clock += 1 / 30), false); };
   let told: unknown;
@@ -214,6 +230,15 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       for (let k = 0; !f && k < 40 && !about().length; k++) run(0.5);
       const [l] = about();
       if (!l) return void (told = 'none is about');
+      if (!f && l.drinker) setThem(fauna.lives().filter((o) => o.drinker?.place === l.drinker!.place), (want.does || 'drinks') as 'drinks', want.along);
+      if (!f && l.rover && want.does) {
+        Object.assign(l, { mode: 'rest', t: 0, act: want.does, wait: 60, seen: 1, gait: undefined });
+        const k = l.rover.round.stops.reduce((best, q, i, all) => (Math.hypot(q.x - spot.x, q.z - spot.z) < Math.hypot(all[best]!.x - spot.x, all[best]!.z - spot.z) ? i : best), 0);
+        const q = l.rover.round.stops[k]!;
+        Object.assign(l, { x: q.x, y: q.y, z: q.z, face: a + 0.9 });
+        Object.assign(l.rover, { at: k, from: k, plan: [], todo: [], saw: 1e12 });
+      }
+      if (!f && (l.drinker || l.rover)) run(0.7);
       if (f === want.fright) {
         shy.startle = 6;
         startle(l, { x: at[0], y: l.y, z: at[1] }, clock);
@@ -222,9 +247,9 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
       if (f) run(s.gap / 1000);
       told = { x: l.x - r.x0, z: l.z - r.z0, of: spots.length, mode: l.mode, company: about().length };
       if (!want.away) return;
-      camera.position.set(l.x + Math.sin(a + 0.35) * want.away, l.y + want.away * 0.16 + 0.15, l.z + Math.cos(a + 0.35) * want.away);
+      camera.position.set(l.x + Math.sin(a + 0.35) * want.away, l.y + want.away * 0.16 + 0.15 + (CRITTERS[want.critter].size > 0.7 ? CRITTERS[want.critter].size * 0.2 : 0), l.z + Math.cos(a + 0.35) * want.away);
       camera.position.y = Math.max(camera.position.y, surface(camera.position.x, camera.position.z) + 0.35);
-      camera.lookAt(l.x, l.y + 0.2, l.z);
+      camera.lookAt(l.x, l.y + (CRITTERS[want.critter].size > 0.7 ? CRITTERS[want.critter].size * 0.33 : 0.2), l.z);
       camera.updateMatrixWorld();
       fauna.update(camera, clock, false); // (they are laid out for the lens they are seen by)
     });

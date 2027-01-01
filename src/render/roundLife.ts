@@ -126,14 +126,14 @@ function wayOff(l: Life, r: Rover, from: XZ): number[] {
   return plan;
 }
 
-/** Straight off from `from` over open ground, as far as a run of it goes; none, if it is shut in. */
-function straightOff(l: Life, from: XZ): XZ | undefined {
+/** Straight off from `from` over open ground, as far as a run of it goes, for one that needs `body` metres to either side; none, if it is shut in. */
+export function straightOff(l: Life, from: XZ, body = 0.3): XZ | undefined {
   const away = Math.atan2(l.x - from.x, l.z - from.z);
   let [best, most]: [XZ | undefined, number] = [undefined, 0];
   for (const turn of R.straight.turns) {
     const [s, c] = [Math.sin(away + turn), Math.cos(away + turn)];
     let far = 0;
-    while (far < R.straight.far && standable(l.x + s * (far + 3), l.z + c * (far + 3)) && wayClear(l.x, l.z, l.x + s * (far + 3), l.z + c * (far + 3), 0.3)) far += 3;
+    while (far < R.straight.far && standable(l.x + s * (far + 3), l.z + c * (far + 3)) && wayClear(l.x, l.z, l.x + s * (far + 3), l.z + c * (far + 3), body)) far += 3;
     const worth = far - Math.abs(turn) * 4;
     if (far > 0 && worth > most) [best, most] = [{ x: l.x + s * far, z: l.z + c * far }, worth];
   }

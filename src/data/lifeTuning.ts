@@ -143,6 +143,36 @@ export const ROUND_LIFE = {
   sits: [7, 18] as const,
 } as const;
 
+/** How one comes out of the wood to drink, and goes back (2027-01-02; render/drinkLife.ts). Seconds, metres. */
+export const DRINK_LIFE = {
+  near: 128, // those whose water is this near the investigator are about...
+  far: 150, // ...and are let go this far off
+  hushed: 0.62, // times as near one who stands still may come before they are seen...
+  loud: 1.45, // ...and one who runs
+  first: { home: 0.12, comes: 0.34, peers: 0.3 }, // what it is at as the investigator first comes near: the share of the times it is at home, on its way, looking about; else it drinks
+  waits: [24, 65] as const, // it is at home for so long...
+  hides: [70, 130] as const, // ...and so long if it was seen
+  clear: 38, // nobody is nearer its way than this as it comes out
+  turns: { walks: 0.75, runs: 1.9 }, // radians a second it turns at
+  gathers: { walks: 0.5, runs: 3.2 }, // m/s² it comes to its pace at, and loses it at
+  ahead: { walks: 1.1, runs: 1.9 }, // metres along its way it looks as it goes
+  eaves: [5, 11] as const, // it stands at the wood's edge and looks about so long...
+  peers: [9, 17] as const, // ...and so long over the water before it goes down to it
+  again: [5, 9] as const,
+  drinks: [11, 20] as const,
+  more: 0.45, // the share of the times it goes down a second time
+  kneels: 128 / 60, // the clips (tools/fauna/buopoth.py)
+  rises: 112 / 60,
+  shakes: 2,
+  scared: 1.5, // times as fast it gets up in a fright
+  caught: [1.3, 2.6] as const, // it is seen: so long it stands as if that helped
+  eased: [5, 10] as const, // they have gone off again: so long it is before it believes it
+  trails: 2.7, // the young one is so far behind...
+  after: [0.5, 2.2] as const, // ...and so long after her in all she does
+  shuts: 6, // whoever stands this near its way home has shut it...
+  lost: 34, // ...and it goes off straight, as far as this
+} as const;
+
 /** How a crab goes (2027-01-02; render/sidleLife.ts). Seconds, metres. */
 export const SIDLE = {
   strolls: [[0.35, 1.1], [0.3, 1.6]] as const, // it goes for so long, and stands for so long, of its own will...
