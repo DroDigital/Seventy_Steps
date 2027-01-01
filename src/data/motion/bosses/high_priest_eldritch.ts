@@ -19,7 +19,7 @@ const STIRS = /^stir[123]$/;
 export const MOTION: Motion = {
   ...BEAST,
   rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*'), things: /^(flute|lamp|flame)$/ },
-  skin: [{ of: /^head$/, not: /^neck$/ }], // (its crown hung in part on its neck: as that bowed deep, the skull was drawn out through the silk that goes with the head)
+  skin: [{ of: /^head$/, not: /^neck$/, grows: true }], // (its crown hung in part on its neck: as that bowed deep, the skull was drawn out through the silk that goes with the head)
   sole: { // the silk it lies in and its haunch in that: they stay where they lie as its paws reach out, and are heaved after them as those pull
     of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.32, rim: 0.09, far: 1.4,
     pulled: { by: /^foot[LR]$/ },
