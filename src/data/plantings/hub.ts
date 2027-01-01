@@ -68,12 +68,17 @@ export const HUB: Planting = {
       ],
     },
   ],
-  glades: {
-    every: 56, share: 0.55, radius: [3.6, 6.4], slope: 0.3,
+  glades: { // a round lawn with a clipped tree in its middle, and the ring that has come up in it: toadstools, where the grass stops being his who mowed it
+    every: 56, share: 0.6, tries: 2, radius: [3.8, 6.6], slope: 0.3,
     floor: [turf(1)],
-    rim: [{ form: 'ringcaps', share: 0.7, tall: [0.13, 0.22] }, { form: 'ringcaps', share: 0.3, tall: [0.09, 0.16] }],
-    deep: 1.1,
-    hearts: [{ ...YEWS, share: 0.5, many: [1] }, { form: 'mums', share: 0.5, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
+    rings: [
+      { wide: 0.74, floor: [turf(0.8), leaves(0.2)] },
+      { wide: 0.14, floor: [{ form: 'ringcaps', share: 1, tall: [0.16, 0.3] }] },
+      { wide: 0.12, floor: [turf(1)] },
+    ],
+    rim: [white(0.4, 0.85), blue(0.36, 0.75), { form: 'mums', share: 0.24, tall: [0.36, 0.5] }],
+    deep: 1.5,
+    hearts: [{ ...YEWS, share: 0.7, many: [1] }, { form: 'mums', share: 0.3, tall: [0.42, 0.6], many: [5, 7], spread: 0.7 }],
   },
   groves: [
     { // the college's walks, under elms, a pair and a pair, as along any such college's

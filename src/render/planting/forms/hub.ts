@@ -483,10 +483,10 @@ function paint(b: Brush): void {
       const wide = between(r, 13, 21);
       const tilt = (r() - 0.5) * 0.5;
       const top: Point = [x + tilt * 30, high];
-      p.stroke(bow([x, -2], top, tilt * 0.2), tapered(2.8, 2), (_, s) => lit(CREAM, 0.72 - 0.16 * s));
-      const m = between(r, 0.8, 1.05);
-      p.stroke([[top[0] - wide * Math.cos(tilt), top[1] + wide * Math.sin(tilt) - 2], [top[0] + wide * Math.cos(tilt), top[1] - wide * Math.sin(tilt) - 2]], () => 3.4, (t) => lit(CREAM, (Math.sin(t * 46) > 0 ? 0.42 : 0.62) * m));
-      p.stroke([[top[0] - Math.sin(tilt) * 1, top[1] - 1], [top[0] + Math.sin(tilt) * wide * 0.9, top[1] + Math.cos(tilt) * wide * 0.9]], (t) => wide * (1 - t ** 2.2) ** 0.8 * (t > 0.72 ? 0.7 : 1), (t, s) => lit(mixed(mixed(CREAM, AMBER, 0.35), DUN, 0.6 * (1 - t) * Math.abs(s) + (t > 0.72 ? 0.35 : 0)), m * (1.02 - 0.2 * s)));
+      p.stroke(bow([x, -2], top, tilt * 0.2), tapered(2.8, 2), (_, s) => lit(CREAM, 0.86 - 0.16 * s));
+      const m = between(r, 0.96, 1.16);
+      p.stroke([[top[0] - wide * Math.cos(tilt), top[1] + wide * Math.sin(tilt) - 2], [top[0] + wide * Math.cos(tilt), top[1] - wide * Math.sin(tilt) - 2]], () => 3.4, (t) => lit(CREAM, (Math.sin(t * 46) > 0 ? 0.5 : 0.74) * m));
+      p.stroke([[top[0] - Math.sin(tilt) * 1, top[1] - 1], [top[0] + Math.sin(tilt) * wide * 0.9, top[1] + Math.cos(tilt) * wide * 0.9]], (t) => wide * (1 - t ** 2.2) ** 0.8 * (t > 0.72 ? 0.7 : 1), (t, s) => lit(mixed(mixed(CREAM, AMBER, 0.2), DUN, 0.6 * (1 - t) * Math.abs(s) + (t > 0.72 ? 0.35 : 0)), m * (1.02 - 0.2 * s)));
     }
   }
   for (const name of ['ivy', 'creeper'] as const) { // what goes up walls: leaves laid like slates, each over the one below

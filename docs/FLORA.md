@@ -309,13 +309,15 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 | *Mums* | cushions of bronze, gold and cream | 0.34–0.6 | borders, a ring's middle |
 | *Hips* | rose canes strung with hips, a few leaves left | 0.7–1.9 | walls, fields, by threes |
 | *Honesty*, *snowberry*, *funkia* | pennies; berries; great leaves gone down gold | 0.3–1 | walls and hedges; under trees; borders |
-| *Ringcaps* | toadstools, in a ring | 0.09–0.22 | the rings |
+| *Ringcaps* | toadstools, in a ring | 0.09–0.3 | the rings; under the elms |
 | *Ivy*, *creeper* | climb: tiles of leaves, and where the ivy has come up into the air its pale round flowers | to the eaves | ivy on what is stone and on half the houses, the dark red creeper on a third of them, ivy on one tree in three |
 
 **The places.** *Verge*: turf at the stones, then for tens of metres on both sides alike a hedge with asters over it, or chrysanthemums before tansy and copper beech, or only the leaves that blew there. *Kept* (to thirteen metres from a way): short lawn and
 leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Houses*: most are given over (`rich`): the climber has a whole side and the back from corner to corner, up to the eaves at the one end and low at the other, closed round each window and over none, and the
 front keeps its door and has it at its two corners. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
-the slope, white and blue beside each other, hips, and one dark yew or beech in six. *Glades* are fairy rings: a round of short turf inside a ring of toadstools, a yew or a cushion of chrysanthemums in its middle.
+the slope, white and blue beside each other, hips, and one dark yew or beech in six. *Glades* are round lawns somebody laid out: a clipped yew (or a
+cushion of chrysanthemums) in the middle, turf about it with a way in on one side, white and blue asters all round; and in the turf, where it is his no more who mowed it, a fairy ring of pale toadstools. *The walks* go under elms, a pair every thirteen
+metres (`avenue`); other elms, oaks and maples stand in groves.
 
 **How it moves.** The seeding grass and the asters run with the wind and the clipped rounds hardly stir but for their whips; leaves let go of the beeches in a gust.
 
@@ -345,7 +347,7 @@ That edge is the picture.
 
 **The places outside the heath.** *Meadow*: lodged grass, goldenrod and briers in bands, thickets higher than a man. *Wood's eaves* and *wood*: mould and moss, skunk-cabbage hoods, burdock; the sculpted `skunk_cabbage` by twos and threes, and in the
 glades. *Bank*: tussock sedge along the reservoir and the Black Man's water. *Verge*: briers over the old road's edge, or goldenrod behind burdock. Bittersweet on ruins, walls and trunks, and over the back of one house in three; wild grape from the boughs. More trees, too stout for their height,
-outside; dead and blasted ones by the score at the rim.
+outside; at the rim Nahum's orchard, apple behind apple in rows as he set them (`rows`), dying, and dead and blasted trunks by the score.
 
 ### Vermont's planting plan
 
