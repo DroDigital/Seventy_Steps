@@ -1,0 +1,15 @@
+# join (e1+e2+e3+branch -> work/e1): started 09:03
+- scratch scripts: /tmp/claude-0/s/943920240105/scratchpad/join/. Read all briefs, reports, diaries. Merge order: branch, e2, e3.
+- merged all three (commits on work/e1). Names: e1's upheld.ts stays (data key upheld); e2's upheld.ts -> onLegs.ts (ON_LEGS); e1's falls.ts -> deathFall.ts (DEATH_FALL; 'falls' in the data is e3's: what comes off).
+- lying.ts: e1's eased/fold + e2's hangsBelow/keel + e3's unfold (own bend measured from the free links, springs too); e3's goesOver left out: to be proved on Shub's ropes.
+- e1 as it was at the cut: /tmp/claude-0/s/943920240105/scratchpad/join/e1was (worktree, remove at the end: git worktree remove --force)
+- data lines of keziah/orne/nyar_eldritch put in. Order in the life: keepSwing, upheld (trunk), hands to wounds, deathFall (moves the whole, keeps hands/feet), held things, fallen, wielded, limp rope.
+- fallen.ts now remembers how far the dying body had been moved when a thing came off (stays there, does not slide along); what is off is not felt by deathFall.
+- measuring: join/lies.mjs + lies.sh (now/was/e1/e2/e3) -> l_*.jsonl, cmp.py; cost.mjs; sheet.sh (before/after film -> film/join/). tests.sh <prefix> runs all tests in two halves (t0.* = first run after the merge).
+- lying.ts: proved without goesOver (shub worst snap 15, ss_check 236, e3 48). Added: a limb whose whole root is further down than it is long is as its clip has it (`under`/`sunk`, LIES.hauls): Cthulhu's arrival had his feelers stand up on his face under the sea. Last unfold may not push below ground (`raised`, LIES.gives): Martin's rope 9% under in undertow_burst.
+- skinStray: new flag `grows` (head out of a thick neck), high_priest_eldritch's skin line: test passes as it stands.
+- deathFall: lies/trails/limp bones not felt; body that goes down into ground (DEATH_FALL.sinks) held by nothing (cthulhu, martins, nyar_eldritch).
+- hastur lies s[2-7] (was [5-7]: 19% under in stride@2, springs). film/join/hastur_rags.png good.
+- t1 failures to mend: bossGround cthulhu (bent 62.9; onLegs after drown_burst), nug onLegs 3.09%.
+- onLegs tells legs how much room the trunk has (nug 3.09%); test: what a blow took into the ground comes up with its weight; raised() only under the ground itself + LIES.gives 1%; dragged: never folded past LIES.folds by the lag; soft 'open' for Hastur's streamers with lies [5-7] back; staff-leaners (tom) both hands let be in deathFall
+- test bossDeathFall.test.ts (slides, limbs not thrown over, fallen things); deathFall: stays vs goes (alike/more); knees turned up eased (ON_LEGS.turns); staffsOf in rig.ts; sunk limbs not dragged; fallen 'gone'

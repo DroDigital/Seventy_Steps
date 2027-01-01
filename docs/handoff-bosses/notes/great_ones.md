@@ -7,3 +7,13 @@ Round 2 data: adds for phase/stagger/death/blow closes, phase-1 thigh/foot/hand 
 Round 3: glance pose larger, stars haul, phase-1 jolt + bigger sway; film g1
 Tests pass (13). Round 4: film wounds from behind/in blows/on the run (h1,h2)
 walk add fell back onto walk@1 (84 on 120 frames: jolt 47) -> own walk@1/run@1 given. Next: k1, tests, finals, report
+great_ones: taken up again by another Fri Jan  1 09:03:04 UTC 2027
+Filmed again l1-l7. Found: mantle swings through the breast after turns/as it backs away (in the clips alone too): trying bends; head bent far back in arrive ~171; speak nods down. Mend these, then wounds again, then tests/finals.
+bends mantle most 20 WORKS (mantle hangs behind; --was shows same as bends is the body's).
+ed5: bends 12; arrive/reap/speak head strokes eased
+ed6: arrive and reap good. Next wounds o1 (phase 0) o2 (phase 1)
+ed7: wounds eased (head, fore, arm, foot, thigh@1, jolt quicker). ENGINE FAULT: knee pokes through gown between columns even in clips alone (p2.png: thighL:front:heavy --pair --fit thigh,shin,foot)
+ed8/9 done; running tests then finals
+Tests pass (13). Final films running, then report
+bends 12 kept over 20/30/180 (tu.png): mantle clear of body; costs a quick rise of it where a blow's clip goes back into idle@1
+Report written: reports/great_ones.md. DONE.
