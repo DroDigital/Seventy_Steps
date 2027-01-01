@@ -48,6 +48,22 @@ export const MEDUSAE = {
 /** And a great one, alone and slow, high over the land: one to a square of `cell` metres. */
 export const GREAT_MEDUSA = { cell: 256, share: 0.8, size: [2.6, 3.8], height: [15, 24], roam: 60, lap: 900, beat: 12.5, near: 190, rise: 50 } as const;
 
+/**
+ * How a medusa sounds when it is touched (render/wonders/medusaRing.ts): a glass rubbed at its rim, and under it a bowl struck once, both out of the game's own recordings. Each has the note of its
+ * size, out of one row of five to the octave, so that whatever two ring together agree; and as the light comes to each of the others it answers, fainter.
+ */
+export const MEDUSA_RING = {
+  row: [392, 440, 494, 587, 659, 784], // Hz, the largest's first
+  glass: { set: 'medusaGlass', hz: 489, gain: 0.34 }, // the recordings' own pitch, and how loud
+  bowl: { set: 'medusaBowl', hz: 574, gain: 0.2 },
+  answer: 0.3, // of that, one that is only answering
+  late: 0.07, // seconds the glass comes after the bowl
+  range: 26, // metres it is heard over
+  holds: 2.4, // seconds a note is taken: no other sounds it meanwhile
+  /** The great one's: the lowest glass, far down, once in so many of its beats, as it draws its hem in. */
+  great: { set: 'medusaDeep', rate: 0.42, gain: 0.1, range: 90, every: 2 },
+} as const;
+
 /** Where the growing ones are looked for (render/wonders/beds.ts): so many beds to a chunk of the land, each of so many plants strewn about its middle, on ground nobody has built or walked bare. */
 export interface BedDef {
   region: string;
@@ -86,28 +102,64 @@ export const LAMP_FLOWERS = {
  * What shines of itself among the trees and stones (render/wonders/glowGrowths.ts):
  * - `dream`: the enchanted wood, whose "low prodigious oaks twine groping boughs and shine dim with the phosphorescence of strange fungi" (The Dream-Quest of Unknown Kadath). Their light goes
  *   slowly over the wood in waves, and gathers a little where someone stands.
- * - `foxfire`: Vermont's dead wood, which shines cold at night. No tale tells of it; what does is told by it: now and then a darkness goes over the hill, tree after tree, as if something flew
- *   there (The Whisperer in Darkness).
- * - `gardens`: Yuggoth's "fungoid gardens" (the same): their caps light by turns, one answering another, and let go their spores when someone comes near.
+ * - `gardens`: Yuggoth's "fungoid gardens" (The Whisperer in Darkness): their caps light by turns, one answering another, and let go their spores when someone comes near.
  */
 export interface GrowthDef extends BedDef {
-  form: 'troop' | 'shelf';
   tone: Vec3; // its light
   skin: Vec3; // and its own colour by the moon
   soil: Vec3;
-  way: 'waves' | 'passing' | 'turns';
+  way: 'waves' | 'turns';
   dim: number; // how bright it is between
   bright: number;
   near: number;
   light: { reach: number; gain: number; most: number };
 }
-export const GROWTHS: Readonly<Record<'dream' | 'foxfire' | 'gardens', GrowthDef>> = {
-  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.28, 0.72], at: 'trunk', form: 'troop', tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
-  foxfire: { region: 'vermont', beds: 0.34, count: [3, 7], spread: 0.35, size: [0.6, 1.3], at: 'trunk', form: 'shelf', tone: [0.5, 0.84, 1], skin: [0.42, 0.4, 0.36], soil: [0.16, 0.13, 0.1], way: 'passing', dim: 0.5, bright: 0.85, near: 70, light: { reach: 1.8, gain: 1, most: 40 } },
-  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', form: 'troop', tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
+export const GROWTHS: Readonly<Record<'dream' | 'gardens', GrowthDef>> = {
+  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.28, 0.72], at: 'trunk', tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
+  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
 };
-/** How the light goes over them: metres from one wave to the next and seconds it takes to go by; the dark that passes over a wood, how wide, how fast (m/s) and every how many seconds; how long one cap's turn is. */
-export const GROWTH_WAYS = { wave: 34, lap: 9, dark: { wide: 13, speed: 15, every: 46 }, turn: 2.6, answers: 7 } as const;
+/**
+ * How the light goes over them (render/wonders/growthWays.ts): metres from one wave to the next and seconds it takes to go by; how long one cap's turn is, and how many have theirs in a round;
+ * and the dark that passes over a wood: metres to either side of its way that it puts out, how soft its front is, how fast it goes (m/s), how far off it begins, how far aside of somebody it may
+ * go, every how many seconds one comes, and how many the light takes to come back.
+ */
+export const GROWTH_WAYS = { wave: 34, lap: 9, turn: 2.6, answers: 7, dark: { wide: 34, edge: 3.5, speed: 15, from: 95, aside: 22, every: 48, back: 3.4 } } as const;
+
+/** What the gardens let go of when somebody comes within `near` metres of a cap: so many spores, and the seconds they drift and the metres a second they rise, and seconds before it has more. */
+export const SPORES = { near: 2.8, count: 16, life: [3.5, 7], rise: 0.3, size: 0.035, strong: 0.9, again: 14 } as const;
+
+/** One way some of a wood shines: how many of the trees, how strongly, over how much of the wood, on limbs no thinner than `least` metres (their radius) and up to `top` metres high. */
+export interface ShineWay { often: number; strong: number; share: number; least: number; top: number }
+/**
+ * The wood that shines (render/wonders/woodShine.ts): `foxfire` in Vermont's dead and fallen trees (`fallen`: how many of its stumps and logs), and the phosphorescence on the enchanted wood's oaks.
+ * Foxfire as it is, a green at 525 nm, is the hue that an anomaly has here; what is told of it is that it is cold, pale and dim, so it is a white with a little straw green in it, as old paint shines.
+ */
+export interface WoodShineDef {
+  region: string;
+  way: 'passing' | 'waves';
+  tone: Vec3;
+  dim: number;
+  bright: number;
+  near: number; // metres from the eye
+  most: number; // stretches of wood at once
+  fallen: number;
+  dead: ShineWay;
+  living: Readonly<Record<string, ShineWay>>; // by the tree's form; `other`: any not named
+  wet: number; // how much the more it shines in rain
+  light: { near: number; reach: number; gain: number; most: number };
+}
+export const WOOD_SHINE: Readonly<Record<'foxfire' | 'oaks', WoodShineDef>> = {
+  foxfire: {
+    region: 'vermont', way: 'passing', tone: [0.76, 0.95, 0.66], dim: 0.34, bright: 0.56, near: 74, most: 900, fallen: 0.85,
+    dead: { often: 0.9, strong: 1, share: 0.75, least: 0.05, top: 5 }, living: { other: { often: 0.24, strong: 0.8, share: 0.5, least: 0.09, top: 1.3 } }, wet: 0.35,
+    light: { near: 46, reach: 2.4, gain: 1.1, most: 26 },
+  },
+  oaks: {
+    region: 'dreamlands', way: 'waves', tone: [0.44, 0.74, 1], dim: 0.1, bright: 0.5, near: 64, most: 900, fallen: 0.5,
+    dead: { often: 0, strong: 0, share: 0, least: 1, top: 0 }, living: { greatoak: { often: 0.8, strong: 1, share: 0.5, least: 0.09, top: 6 }, oak: { often: 0.5, strong: 0.85, share: 0.42, least: 0.08, top: 5 } }, wet: 0,
+    light: { near: 40, reach: 3, gain: 0.8, most: 16 },
+  },
+};
 
 /** St Elmo's fire on the heath about the Colour's well (render/wonders/elmo.ts). Its hue wanders between these three, all pale. */
 export const ELMO = {
@@ -115,45 +167,55 @@ export const ELMO = {
   near: 52, // metres from the eye
   full: 150, // metres from the well within which every bare tree burns
   out: 300, // ...and beyond which none does
-  tips: 34, // of one tree
+  tips: 64, // of one tree, the ends of its twigs first and then the wood next to them...
+  apart: 0.24, // ...no two nearer than this, metres
+  dead: { all: 80, none: 210 }, // metres from the well: nearer than the first every tree is dead (world/deadHeath.ts), beyond the second no more than elsewhere
   size: 0.17,
   strong: 1.15,
   light: 0.9,
+  lit: 34, // metres from the eye within which a tree lights what is about it
   every: 13, // seconds between two surges
   runs: 95, // metres from one to the next
-  rest: 0.16, // what is left of it between them
+  rest: 0.16, // what is left of it between them...
+  stormRest: 0.5, // ...and in a thunderstorm
   tints: [[0.66, 0.86, 1], [1, 0.9, 0.62], [0.93, 0.8, 0.86]] as readonly Vec3[],
 } as const;
 
 /** The fireflies of Dunwich's hollows (render/wonders/swarms.ts). */
 export const SWARMS = {
   region: 'dunwich',
-  square: 40,
-  often: 0.55,
-  of: 74,
-  wide: 15,
-  high: [0.25, 2.6] as readonly [number, number],
-  near: 72,
+  square: 40, // metres: the land is laid out in such squares, and so many of them have a swarm...
+  often: 0.6,
+  of: 150, // ...of so many
+  wide: 19, // metres from its middle to its farthest
+  high: [0.2, 2.4] as readonly [number, number], // over the ground
+  near: 76, // metres from the eye
   size: 0.1,
-  strong: 1.7,
-  light: 1.4,
-  tint: [1, 0.86, 0.3] as Vec3,
-  beat: 1.05, // seconds from one flash to the next
-  flashes: 6,
-  rests: 5, // beats of dark after them
-  runs: 17, // m/s the wave goes over the meadow
+  strong: 2,
+  tint: [0.95, 1, 0.36] as Vec3,
+  beat: 1.25, // seconds from one flash to the next
+  lasts: 0.5, // of that, a flash
+  loose: 0.24, // seconds one may be before or behind another
+  flashes: 7,
+  rests: 4, // beats of dark after them
+  runs: 24, // m/s the wave goes over the land
+  stroke: 30, // metres from the eye within which its stroke is drawn, and not its point alone
+  lit: 30, // ...and within which it lights the grass; so many at once, metres each reaches, how strongly
+  lights: 60,
+  casts: 1.9,
+  light: 1.5,
   shy: 2.6,
   still: 3, // seconds he must stand still for them to come back about him
 } as const;
 
-/** The light in Innsmouth's shallows (render/wonders/seaGlow.ts). */
+/** The light in Innsmouth's sea (render/wonders/seaGlow.ts, shaders/sea.ts). */
 export const SEA_GLOW = {
   region: 'innsmouth',
-  near: 52,
-  deep: 0.75, // metres: the shore's threads lie where it is shallower
+  near: 52, // metres from the eye: whoever wades nearer than this strikes sparks
+  deep: 0.75, // metres: where the photographs look for its edge
   most: 260,
   tint: [0.3, 0.8, 1] as Vec3,
-  strong: 1.1,
-  shore: 0.75,
-  lap: 6.5, // seconds between two waves of it
+  sea: 0.85, // how brightly the water itself burns where it breaks...
+  comes: 8, // ...and the seconds it takes to come up as they come to that coast
+  strong: 1.1, // and the sparks
 } as const;

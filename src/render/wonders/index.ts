@@ -6,6 +6,7 @@
 import type * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { GROWTHS, MEDUSAE, PEACE } from '../../data/wonders';
+import type { Weather } from '../../systems/weather';
 import { darkOf, phaseOf } from '../../systems/clock';
 import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
@@ -15,10 +16,12 @@ import { createFlecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
+import { createMedusaRing } from './medusaRing';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createSwarms } from './swarms';
 import type { Wonder } from './wonder';
+import { createWoodShine } from './woodShine';
 
 export interface Wonders {
   update(camera: THREE.Camera, time: number, hidden: boolean): void;
@@ -36,14 +39,22 @@ export function fought(g: Game, me: V3): boolean {
   return false;
 }
 
+/** How much of each of the weather's ways there is. */
+export function skyOf(w: Pick<Weather, 'kind' | 'amount'> | undefined): { rain: number; storm: number; gale: number } {
+  const of = (...kinds: string[]): number => (w && kinds.includes(w.kind) ? w.amount : 0);
+  return { rain: of('rain', 'storm'), storm: of('storm'), gale: of('gale', 'storm') };
+}
+
 const middle = (all: readonly V3[]): V3 => ({ x: all.reduce((s, m) => s + m.x, 0) / all.length, y: all.reduce((s, m) => s + m.y, 0) / all.length, z: all.reduce((s, m) => s + m.z, 0) / all.length });
 
 export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
+  let last = -1;
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
-  const flecks = createFlecks(2600);
+  const flecks = createFlecks(4000);
   scene.add(flecks.mesh);
-  const medusae = createMedusae(scene, lights, () => undefined);
+  const rings = createMedusaRing(audio);
+  const medusae = createMedusae(scene, lights, (m, what) => (what === 'pulls' ? rings.breath(m) : rings.ring(m, last, what === 'answers')));
   const flowers = createLampFlowers(scene, lights);
   const all: Wonder[] = [
     {
@@ -57,14 +68,15 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       places: flowers.beds,
     },
     ...(Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((kind): Wonder => {
-      const view = createGlowGrowths(scene, lights, kind);
+      const view = createGlowGrowths(scene, lights, kind, kind === 'gardens' ? flecks : undefined);
       return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
     }),
+    createWoodShine(scene, lights, 'foxfire', 'foxfire'),
+    createWoodShine(scene, lights, 'oaks', 'oaks'),
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
   ];
-  void audio;
   g.events.on('Shot', ({ from }) => medusae.start(from));
   g.events.on('Hit', ({ target, outcome }) => {
     const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
@@ -72,7 +84,6 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
   });
   g.events.on('Broke', ({ at }) => medusae.start(at));
 
-  let last = -1;
   const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1 };
   return {
     places: () => {
@@ -91,7 +102,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const quiet = !fought(g, seen.me);
       seen.peace = Math.min(1, Math.max(0, seen.peace + (quiet ? dt / PEACE.back : -dt / PEACE.off)));
       const region = hidden ? null : g.overworld?.region ?? null;
-      const f = { eye: camera.position, dt, time, seen, dark: darkOf(phaseOf(time)), mind: madnessOf(g.mind.sanity), region };
+      const f = { eye: camera.position, dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(g.mind.sanity), region };
       lights.begin();
       flecks.begin();
       for (const w of all) w.update(f, region !== null && w.regions.includes(region));
