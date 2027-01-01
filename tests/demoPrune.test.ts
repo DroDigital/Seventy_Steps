@@ -46,6 +46,14 @@ describe('the demo build prunes a data table by id (tools/demo/prune.ts)', () =>
     expect(out).not.toMatch(/drop: 2|also-drop/);
   });
 
+  it('reads the id of a record\'s property from the value it has, where that says whose it is (2026-12-31)', () => {
+    const out = run(`export const R = { low: { region: 'a', n: 1 }, high: { region: 'b', n: 2 }, plain: { n: 3 }, ...rest };`, { file: 'x', decl: 'R', shape: 'properties', by: { prop: 'region' }, keep: ['a'] });
+    expect(out).toMatch(/low: .*n: 1/);
+    expect(out).not.toMatch(/high|n: 2/);
+    expect(out).toContain('n: 3'); // (one that does not say is kept)
+    expect(out).toContain('...rest');
+  });
+
   it('finds the table inside a call, a `new`, or an exported default', () => {
     expect(run(`export const A = tier('lesser', [{ id: 'a' }, { id: 'b' }]);`, { file: 'x', decl: 'A', shape: 'elements', keep: ['a'] })).not.toContain(`'b'`);
     expect(run(`export const M = new Map([['a', 1], ['b', 2]]);`, { file: 'x', decl: 'M', shape: 'elements', by: 'tuple0', keep: ['a'] })).not.toContain(`'b'`);

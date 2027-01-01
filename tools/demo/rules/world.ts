@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { hasPlaceSound, kept, realmsOrOther } from './keep.ts';
+import { DEMO_LANDS, groundKept, hasPlaceSound, kept, realmsOrOther } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -49,7 +49,14 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
   { file: 'src/data/coverKinds.ts', decl: 'REGION_COVER', shape: 'properties', keep: regions },
-  { file: 'src/render/groundFaces.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: the ground each realm's open land wears)
+  { file: 'src/render/groundFaces.ts', decl: 'LANDS', shape: 'properties', keep: (id) => DEMO_LANDS.includes(id) }, // (2026-12-23: the ground each realm's open land wears)
+  // (2026-12-31: the photographed grounds themselves: what is not in these is neither read by the demo nor shipped with it, tools/demo/assets.ts)
+  { file: 'src/data/groundScans.ts', decl: 'DEFS', shape: 'properties', keep: groundKept() },
+  { file: 'src/data/groundScans.ts', decl: 'LAID_SCANS', shape: 'elements', by: 'self', keep: groundKept() },
+  { file: 'src/data/groundScans.ts', decl: 'COMBED', shape: 'elements', by: 'self', keep: groundKept() },
+  { file: 'src/data/skies.ts', decl: 'SKIES', shape: 'properties', keep: regions }, // (2026-12-31: each realm's sky...)
+  { file: 'src/render/wonders/index.ts', decl: 'REALM_WONDERS', shape: 'properties', keep: realmsOrOther() }, // (...and what lives in its open land: a wonder nobody makes is dropped whole, its shader and its numbers with it)
+  { file: 'src/data/wonders.ts', decl: 'GROWTHS', shape: 'properties', by: { prop: 'region' }, keep: regions }, // (what grows and shines there, each told by the realm it says)
   { file: 'src/render/localStone.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: what each realm's stone is, and each horror's place's)
   { file: 'src/render/localStone.ts', decl: 'PLACE', shape: 'properties', keep: kept('bosses') },
   { file: 'src/data/coasts.ts', decl: 'COASTS', shape: 'properties', keep: regions }, // (2026-12-22: the land's edge in the way of each realm)

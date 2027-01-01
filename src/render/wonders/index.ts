@@ -11,9 +11,9 @@ import type { Game } from '../../systems/components';
 import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
 import { createElmo } from './elmo';
-import { createFlecks } from './flecks';
+import { createFlecks, type Flecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
-import { createGlowLights } from './glowLights';
+import { createGlowLights, type GlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
@@ -38,14 +38,26 @@ export function fought(g: Game, me: V3): boolean {
 
 const middle = (all: readonly V3[]): V3 => ({ x: all.reduce((s, m) => s + m.x, 0) / all.length, y: all.reduce((s, m) => s + m.y, 0) / all.length, z: all.reduce((s, m) => s + m.z, 0) / all.length });
 
-export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
-  const lights = createGlowLights(200);
-  scene.add(lights.mesh);
-  const flecks = createFlecks(2600);
-  scene.add(flecks.mesh);
+/** What a wonder is made with: where it is hung, the game it reads, and the sparks and the small lights they all share. */
+interface Made {
+  scene: THREE.Object3D;
+  g: Game;
+  audio: Pick<GameAudio, 'sampleAt' | 'recipe'>;
+  lights: GlowLights;
+  flecks: Flecks;
+}
+
+/** The Dreamlands' company: the medusae, and the lamp-flowers that open under them. */
+function drifting({ scene, g, lights }: Made): readonly Wonder[] {
   const medusae = createMedusae(scene, lights, () => undefined);
   const flowers = createLampFlowers(scene, lights);
-  const all: Wonder[] = [
+  g.events.on('Shot', ({ from }) => medusae.start(from));
+  g.events.on('Hit', ({ target, outcome }) => {
+    const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
+    if (at) medusae.start(at);
+  });
+  g.events.on('Broke', ({ at }) => medusae.start(at));
+  return [
     {
       names: ['medusae', 'great'], regions: [MEDUSAE.region],
       update: (f, here) => medusae.update(f.eye, f.dt, f.time, f.seen, !here),
@@ -56,21 +68,34 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       update: (f, here) => flowers.update(f.eye, f.dt, f.seen, medusae.companies().flatMap((c) => (c.great ? [] : c.members)), !here),
       places: flowers.beds,
     },
-    ...(Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((kind): Wonder => {
-      const view = createGlowGrowths(scene, lights, kind);
-      return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
-    }),
-    createElmo(flecks, lights),
-    createSwarms(flecks, lights),
-    createSeaGlow(g, flecks),
   ];
-  void audio;
-  g.events.on('Shot', ({ from }) => medusae.start(from));
-  g.events.on('Hit', ({ target, outcome }) => {
-    const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
-    if (at) medusae.start(at);
-  });
-  g.events.on('Broke', ({ at }) => medusae.start(at));
+}
+
+/** What grows and shines of itself in a realm. */
+function growing({ scene, lights }: Made, kind: keyof typeof GROWTHS): Wonder {
+  const view = createGlowGrowths(scene, lights, kind);
+  return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
+}
+
+/**
+ * The wonders by the realm whose they are, each made when the world is. A new one goes to its realm here (one of several realms: under a word that is no realm's), for the demo's build cuts this
+ * table by its keys, and with a wonder that nobody makes go its code, its shader and its numbers (tools/demo/rules/world.ts, docs/DEMO_BUILD.md).
+ */
+const REALM_WONDERS: Readonly<Record<string, (m: Made) => readonly Wonder[]>> = {
+  arkham: (m) => [createElmo(m.flecks, m.lights)],
+  dunwich: (m) => [createSwarms(m.flecks, m.lights)],
+  innsmouth: (m) => [createSeaGlow(m.g, m.flecks)],
+  vermont: (m) => [growing(m, 'foxfire')],
+  dreamlands: (m) => [...drifting(m), growing(m, 'dream')],
+  yuggoth: (m) => [growing(m, 'gardens')],
+};
+
+export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
+  const lights = createGlowLights(200);
+  scene.add(lights.mesh);
+  const flecks = createFlecks(2600);
+  scene.add(flecks.mesh);
+  const all: readonly Wonder[] = Object.values(REALM_WONDERS).flatMap((make) => make({ scene, g, audio, lights, flecks }));
 
   let last = -1;
   const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1 };

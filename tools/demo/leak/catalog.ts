@@ -33,8 +33,10 @@ import { ARENA_HOUSES } from '../../../src/data/arenaHousesAll.ts';
 import { ARENA_STYLES } from '../../../src/data/arenaStyles.ts';
 import { ROOM_SETS } from '../../../src/data/roomSets.ts';
 import { KITS } from '../../../src/data/kits.ts';
+import { SCAN_KINDS } from '../../../src/data/groundScans.ts';
 import { CAST } from '../../../src/data/speechCast.ts';
 import { ENDING_IDS } from '../../../src/data/endings.ts';
+import { groundKept } from '../rules/keep.ts';
 import { VOCABULARY } from './vocabulary.ts';
 import type { Forbidden } from '../leak.ts';
 
@@ -62,6 +64,7 @@ const siteIds = (): string[] => sites().map((x) => x.id);
 /** Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. */
 function universe(): { ids: [label: string, id: string][]; names: Named[] } {
   const by = (label: string, ids: readonly string[]): [string, string][] => ids.map((id) => [label, id]);
+  const worn = groundKept();
   const ids = [
     ...by('ROSTER', ROSTER_IDS),
     ...by('REGIONS', [...REGIONS.map((r) => r.id), ...OUTER_DARK]),
@@ -87,6 +90,7 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('ARENA_STYLES', Object.keys(ARENA_STYLES)),
     ...by('ROOM_SETS', Object.keys(ROOM_SETS)),
     ...by('KITS', Object.keys(KITS)),
+    ...by('GROUNDS', SCAN_KINDS.filter((kind) => !worn(kind))),
     ...by('CAST', Object.keys(CAST).filter((k) => !KEEP.voices.includes(k as never)).map((k) => k.slice(k.indexOf(':') + 1))),
     ...by('ENDINGS', ENDING_IDS),
   ];

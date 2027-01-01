@@ -23,9 +23,9 @@ export interface PruneRule {
   decl: string;
   /** Property keys to follow from the declaration's object to the table: `SKY = { regions: { ... } }` is path ['regions']. */
   path?: readonly string[];
-  /** The entries are the elements of an array literal, or the properties of an object literal (the key is the id). */
+  /** The entries are the elements of an array literal, or the properties of an object literal (the key is the id, unless `by` says another). */
   shape: 'elements' | 'properties';
-  /** For elements: where the id is read from (default 'id'). An element whose id cannot be read is kept. */
+  /** For elements: where the id is read from (default 'id'); for properties, it is read from the property's value the same way. An entry whose id cannot be read is kept. */
   by?: IdOf;
   /**
    * Instead of cutting entries, cut the strings of an array that each entry holds under this property (a kept creature's
@@ -128,7 +128,8 @@ function entriesOf(table: Node, rule: PruneRule): Entry[] {
     const by = rule.by ?? 'id';
     return (table.elements as (Node | null)[]).filter((e): e is Node => !!e).map((node) => ({ node, id: node.type === 'SpreadElement' ? undefined : elementId(node, by) }));
   }
-  return (table.properties as Node[]).map((node) => ({ node, id: propertyKey(node) }));
+  const by = rule.by;
+  return (table.properties as Node[]).map((node) => ({ node, id: by === undefined ? propertyKey(node) : node.type === 'Property' ? elementId(node.value, by) : undefined }));
 }
 
 /** A table's source with only the entries `kept` (in order), rebuilt from their own text so no comment, hole or parenthesis of a removed neighbour survives. */
