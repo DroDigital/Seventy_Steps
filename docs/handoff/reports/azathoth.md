@@ -1,4 +1,4 @@
-# azathoth (src/data/motion/bosses/azathoth.ts): done, its tests and the typecheck pass
+# azathoth (src/data/motion/bosses/azathoth.ts): done. 15 of its tests pass and the typecheck is clean (bossFeet, bossHands, bossGround and bossTrails have nothing on him and are skipped)
 
 ## What was wrong
 - stand: a pile on which five ropes waved a little, the pile itself as still as a rock: no sign of the piping he is lulled by.
@@ -26,14 +26,14 @@
 ## Numbers (clips alone -> now; goes %, sharpest jerk)
 stand 5.7 -> 15.2 (2 -> 1) | @3 7.5 -> 13.4 (3, 3) | speak 7.8 -> 15.3 (18, 17) | arrive 5.4 -> 16.1 (2, 2) | phase@1 9.6 -> 20.4 (20, 16) | phase@2 8.3 -> 14.0 (8, 5) | phase@3 9.2 -> 17.0 (30, 24), still 23 % -> 0 | death 23.2 -> 25.7 (162, 61)
 blind_rays 10.7 -> 15.5 (59, 24) | rift_tentacles 16.9 -> 21.9 (95, 44) | dirge 5.5 -> 13.7 (10, 13) | dirge_2 4.7 -> 9.3 | dirge_3 8.1 -> 14.7 | dance 7.5 -> 13.1 | drumbeat 5.2 -> about 12 (18, 23) | seethe 5.5 -> 9.4 | miasma 5.6 -> 12.5 (8, 4) | chaos_rays 11.2 -> 16.7 (48, 25) | cascade 7.9 -> 14.4 | maelstrom 12.6 -> 15.8 (86, 42) | burst 12.0 -> 15.1 (128, 66) | crescendo 6.1 -> 13.3 (14, 16)
-Dead bones: 1 % in the clips alone, 6 % with the life on, before this tuning as after it (they count the added `sole` lobes, as he never walks).
+Dead bones: 1 % in the clips alone, 6 % with the life on, before this tuning as after it (I did not look into which those are).
 Wounds, pixels (first sketch -> now), struck place soon / whole body at most: bulk 3.0 / 3.7 -> 4.5 / 14.2; rim 4.0 / 3.2 -> 7.1 / 21.3; crown 9.9 / 4.8 -> 23.4 / 34.5; blister 13.6 / 6.4 -> 29.4 / 18.4; rope 13.0 / 1.1 -> 23.6 / 12.9; mouth_0 4.8 / 2.1 -> 5.9 / 8.7; mouth_1 4.1 / 1.8 -> 5.2 / 9.9; mouth_2 24.4 / 1.7 -> 22.4 / 13.3; mouth_7 13.4 / 1.6 -> 28.9 / 9.1; crown from behind 26.5 / 7.1 -> 69.6 / 37.0; blister from behind 16.3 / 4.3 -> 21.8 / 8.6
 
 ## What falls short
 - The bulk itself shows its blow at 4.5 pixels in the first frames, under the 5 asked for: he is 30 m, and that dent is a metre or so.
-- The clip's own first jolt of a rope's tip remains (maelstrom 42 at 50, burst 66 at 14, rift_tentacles 44 at 157, death 61 at 32): each half or less of what the clip has, and in or by the blow's own frames.
+- The clip's own first jolt of a rope's tip remains (maelstrom 42 at 50, burst 66 at 14, rift_tentacles 44 at 157, death 61 at 32): each about half of what the clip has, or less, and in or by the blow's own frames.
 - phase@2: where the heap is wrung open its skin is drawn in strands. That is in the clip.
-- rift_tentacles: ropes 16 % under the floor: they go down through it on purpose. crescendo: the blister dome_3 4.6 % under it at frame 9 (the clip 1.0), low on him behind, not seen in the films.
+- rift_tentacles: ropes 16 % under the floor: they go down through it on purpose. crescendo: the blister dome_3 4.6 % under it at frame 9 (the clip 1.0), low on him, which I did not notice in the films.
 
 ## Engine
 - The flat slabs of skin at his rim as he turns (turn:own, 7 to 50) and after a step aside (dodge, 8 to 25: lobes stand up as boards). `node tools/motion_strips.mjs out.png azathoth dodge turn:own --view near,front --size 260 --per 9`. His data says `mobile: false`, so the step aside is a matter for the film only, as far as I can see (not run in the game).

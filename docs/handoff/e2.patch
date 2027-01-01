@@ -23,20 +23,21 @@ index e90f011b..fbc60d5f 100644
    },
    hurt: { // no blow takes a part of him: it takes him. He is thrown his own length, over on his side with his legs going, and is on them again squealing; and where he was struck shows in how he comes up
 diff --git a/src/data/motion/bosses/martins_beach_horror.ts b/src/data/motion/bosses/martins_beach_horror.ts
-index bd6cb0bb..baa2391b 100644
+index bd6cb0bb..8dda9e8a 100644
 --- a/src/data/motion/bosses/martins_beach_horror.ts
 +++ b/src/data/motion/bosses/martins_beach_horror.ts
-@@ -35,6 +35,8 @@ export const MOTION: Motion = {
+@@ -35,6 +35,9 @@ export const MOTION: Motion = {
    ...BEAST,
    skin: [{ of: /^foot/, not: /^spine/ }],
    rig: { hips: 'root', trunk: ['spine1'], head: 'head', legs: legs('foot*', 'foreleg*', 'foot*'), rides: /^rope1$/, sits: [{ bones: /^rope1$/, by: [0, -0.05, -0.1] }] },
 +  lies: /^rope[3-6]$/, // (the hawser hangs from between its teeth to the sand, and goes on over that)
++  limp: { of: /^rope[2-6]$/, but: /^martin_(rope|sweep|spray)/ }, // (and it is six metres of wet rope: but where it is thrown, it stands up off the sand nowhere)
 +  plunges: REAR, // (it stands on its forelegs and on the length of it, that goes down into the sand behind)
    steps: { turn: { hips: 0.3, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06 },
    carriage: { hips: 3, chest: 5, list: 5, sway: 0.022, bob: 0.016, arms: 0, elbow: 0 },
    breath: { every: 3.4, chest: 2.8, shoulders: 0, belly: 0.8, winded: 1 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b13..368fbc1b 100644
+index f2bf0b13..3d53c301 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -137,7 +137,8 @@ export const BOUNDS = {
@@ -49,10 +50,13 @@ index f2bf0b13..368fbc1b 100644
    gathers: 0.96, // and its back most gathered
    gathered: 0.3, // how high it goes with its back gathered, between its hands and its hind feet, against the leap between those and its hands
    unlike: 0.4, // how much higher or lower than the others a bound may be
-@@ -167,6 +168,14 @@ export const DROP = {
+@@ -167,6 +168,17 @@ export const DROP = {
    frees: 0.1, // ...and in which it sinks again as that leg has room
  } as const;
  
++/** A rope in its teeth (`Motion.limp`: render/models/life/limp.ts): the seconds in which it falls slack, and is flung up again. */
++export const LIMP = { falls: 0.14, flies: 0.05 } as const;
++
 +/** What goes on legs is not pressed into the ground, nor thrown into it (render/models/life/upheld.ts). */
 +export const UPHELD = {
 +  eases: 0.012, // of its height: from so near the ground on it is borne up, little by little
@@ -64,7 +68,7 @@ index f2bf0b13..368fbc1b 100644
  /** How far what is held still wanders of itself, degrees: a chest, a head, a hand (render/models/life/still.ts). */
  export const UNREST = 1.5;
  
-@@ -333,7 +342,8 @@ export const LIES = {
+@@ -333,7 +345,8 @@ export const LIES = {
    bends: 48, // and the most it is bent at any one joint
    follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
@@ -74,7 +78,7 @@ index f2bf0b13..368fbc1b 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -354,6 +364,26 @@ export const DRAGS = {
+@@ -354,6 +367,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
  
@@ -102,11 +106,25 @@ index f2bf0b13..368fbc1b 100644
  export const SERPENT = {
    gap: 0.12, // metres between the points of the track he goes
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab9877..83d23279 100644
+index 66ab9877..9ede7bcb 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
-@@ -452,6 +452,8 @@ export interface Motion {
+@@ -420,6 +420,9 @@ export interface MotionSole {
+   clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
+ }
+ 
++/** A rope: its bones, and the clips it is thrown in. */
++export interface MotionLimp { of: RegExp; but?: RegExp }
++
+ export interface Motion {
+   rig?: MotionRig;
+   steps?: MotionSteps | null; // null: it has no feet, or none that show
+@@ -450,8 +453,12 @@ export interface Motion {
+   trembles?: RegExp;
+   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
    lies?: RegExp;
++  /** What of that is a rope, and holds itself up by nothing: it hangs down to the ground from what bears it (render/models/life/limp.ts). */
++  limp?: MotionLimp;
    /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
    belly?: MotionBelly;
 +  /** The bones, from its trunk to its very end, of one whose body goes down into the ground behind it: where it does it is held as a foot is (render/models/life/plunge.ts). */
@@ -255,11 +273,79 @@ index a0d10a88..11b721c9 100644
          if (feet.loose[i] || feet.comes[i]) lies(stand, i);
        });
      },
+diff --git a/src/render/models/life/limp.ts b/src/render/models/life/limp.ts
+new file mode 100644
+index 00000000..b7ef3af4
+--- /dev/null
++++ b/src/render/models/life/limp.ts
+@@ -0,0 +1,55 @@
++/**
++ * A rope has no strength of its own (docs/BOSS_MOTION.md; 2027-01-01). The hawser the Horror at Martin's Beach has in its teeth was made lying
++ * on the sand before it, and went with the head as a stick would: each time that reared or sank, six metres of wet rope stood up off the
++ * ground on their end. So each length of it is let down till its end is on the ground, or hangs straight, whatever the life and the clip
++ * do with what bears it; but for the blows in which it is thrown. What the ground then makes of it is lying.ts's and dragged.ts's. Pure
++ * numbers, no Three.js; nothing is allocated a frame.
++ */
++
++import { LIMP } from '../../../data/motion/motionTuning';
++import type { MotionLimp } from '../../../data/motion/motionTypes';
++import type { CreatureModel, ModelClip } from '../modelFormat';
++import type { Pose } from '../modelPose';
++import { near } from './drift';
++import { underneath } from './rig';
++import { product, solveBone, turnOf, writeLocal, type Stand } from './stand';
++
++export interface Limp {
++  /** Lets it hang in `pose` (`stand`: its joints, true of it and left so), `amount` of it. `clip`: the blow or the act it is about. */
++  lay(pose: Pose, stand: Stand, clip: ModelClip | null, dt: number, amount: number, fresh: boolean): void;
++}
++
++const T = new Float32Array(4);
++
++export function createLimp(model: CreatureModel, { of, but }: MotionLimp, root: number): Limp {
++  const { bones } = model;
++  const links = bones.flatMap((b, i) => {
++    const next = bones.findIndex((c, k) => k > i && c.parent === i);
++    return of.test(b.name) && next >= 0 ? [{ bone: i, next, below: underneath(model, i), lies: Math.min(b.at[1], bones[next].at[1]) }] : [];
++  });
++  const rests = Math.min(...links.map((l) => l.lies)); // how high its middle is as it lies on the ground
++  let hangs = 1;
++  return {
++    lay(pose, stand, clip, dt, amount, fresh) {
++      const to = clip && but?.test(clip.name) ? 0 : 1;
++      hangs = fresh ? to : hangs + (to - hangs) * near((to > hangs ? LIMP.falls : LIMP.flies) * root, dt);
++      const much = hangs * amount;
++      if (much < 1e-3) return;
++      const { p, q } = stand;
++      for (const { bone, next, below } of links) {
++        const [a, b] = [bone * 3, next * 3];
++        const [x, y, z] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
++        const [flat, long] = [Math.hypot(x, z), Math.hypot(x, y, z)];
++        if (flat < 1e-4 * long) continue; // (straight down, or straight up on its end: it goes over no way more than another)
++        const least = -Math.min(1, Math.max(0, (p[a + 1] - rests) / long));
++        const falls = Math.atan2(y, flat) - Math.asin(least);
++        if (falls <= 1e-4) continue;
++        turnOf(T, 0, (falls * much * z) / flat, 0, (-falls * much * x) / flat);
++        const r = bone * 4;
++        product(q, r, T[0], T[1], T[2], T[3], q[r], q[r + 1], q[r + 2], q[r + 3]);
++        writeLocal(model, pose, stand, bone);
++        for (const c of below) solveBone(model, pose, stand, c);
++      }
++    },
++  };
++}
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc97..a75dec83 100644
+index 7c60fc97..7050402b 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
-@@ -48,6 +48,7 @@ import { mendClips, mendNext } from './mend';
+@@ -42,12 +42,14 @@ import { heldOf, holderOf, layHeld } from './held';
+ import { hingesOf, swingLeaf } from './hinge';
+ import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
+ import { createLegs } from './legs';
++import { createLimp } from './limp';
+ import { createRounds, layLoops, type Looping } from './loops';
+ import { follow, gather, led, madeOf, standApart } from './made';
+ import { mendClips, mendNext } from './mend';
  import { createOffFloor } from './offFloor';
  import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
  import { createPlace, type InPlace } from './place';
@@ -267,7 +353,7 @@ index 7c60fc97..a75dec83 100644
  import { clearPosture, createPosture, layPosture } from './posture';
  import { keepShape, layRiders, ridersOf } from './ride';
  import { rigOf, underneath } from './rig';
-@@ -61,6 +62,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
+@@ -61,6 +63,7 @@ import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layU
  import { clearOf, momentsOf, soonOf, strikeAt, strikesOf } from './strike';
  import { surgeOf, turnSurge } from './surge';
  import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
@@ -275,16 +361,17 @@ index 7c60fc97..a75dec83 100644
  import { layWaves, wavesOf, type Wave } from './wave';
  import { wheelAt, wheelsFrom, type Wheel } from './wheel';
  import { shortOf } from './withdraw';
-@@ -208,6 +210,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -208,6 +211,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const slip = createSlip(rig);
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
    const belly = motion.belly && rig.hips >= 0 ? createBelly(model, rig.hips, motion.belly, root) : null; // what goes low over the ground, and is lifted off it as it goes
++  const limp = motion.limp ? createLimp(model, motion.limp, root) : null; // the rope it has in its teeth
 +  const upheld = motion.steps && !motion.serpent ? createUpheld(model, rig, motion, idle) : null; // what of it is not to go into the ground
 +  const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
-@@ -552,7 +556,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -552,7 +558,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
        belly?.lay(pose, clipStand, stand, gone, dt, now.clip ? { clip: now.clip, frame: now.frame } : null, alive, fresh);
@@ -294,6 +381,14 @@ index 7c60fc97..a75dec83 100644
        legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
        place?.hold(pose, stand, hurt.live ? clipStand : null);
+@@ -571,6 +579,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       keepSwing(manner.softs, stand);
+       layHands(hurt, model, rig, pose, stand, dt, minds);
+       if (things) layHeld(things, model, pose, clipStand, stand);
++      limp?.lay(pose, stand, now.clip, dt, 1, fresh);
+     },
+   };
+ }
 diff --git a/src/render/models/life/plunge.ts b/src/render/models/life/plunge.ts
 new file mode 100644
 index 00000000..f7e1bace

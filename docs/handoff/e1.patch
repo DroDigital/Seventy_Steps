@@ -831,7 +831,7 @@ index 00000000..46853769
 +  q[r + 3] = w;
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b..bbb3954e 100644
+index e5e0b46b..5adc81c8 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
 @@ -20,12 +20,12 @@ export interface Lying {
@@ -859,7 +859,7 @@ index e5e0b46b..bbb3954e 100644
  }
  
  /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
-@@ -95,8 +95,11 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -95,15 +95,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const over = high - l.over[i] * scale;
    l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
    if (l.kept[i] < 2) l.round[i] = 0;
@@ -872,7 +872,37 @@ index e5e0b46b..bbb3954e 100644
    const [x, y, z] = [V.x, V.y, V.z];
    way[o] = x;
    way[o + 1] = y;
-@@ -193,24 +196,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+   way[o + 2] = z;
+-  // carried by what bears it, and turned from there by the least that brings it to lie so: it is not wrung about its own length
++  // carried by what bears it, with the twist its clip gives it about its own length, and turned from there by the least that brings it to lie so:
++  // it is not wrung. (From how its clip turns it there is no least turn to the other side: till 2027-01-01 a tip that curled that way was spun round.)
++  const [lx, ly, lz, lw] = twist(own, dir, o);
+   const [px, py, pz, pw] = borne;
+-  const [lx, ly, lz, lw] = own;
+   const qx = pw * lx + px * lw + py * lz - pz * ly;
+   const qy = pw * ly - px * lz + py * lw + pz * lx;
+   const qz = pw * lz + px * ly - py * lx + pz * lw;
+@@ -111,6 +115,19 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+   return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
+ }
+ 
++/** How much of the turn is about what lies along `dir` at `o`. */
++const TWIST: [number, number, number, number] = [0, 0, 0, 1];
++function twist([x, y, z, w]: Turn, dir: Float32Array, o: number): Turn {
++  const along = x * dir[o] + y * dir[o + 1] + z * dir[o + 2];
++  const n = Math.hypot(along, w);
++  const by = n < 1e-4 ? 0 : along / n;
++  TWIST[0] = dir[o] * by;
++  TWIST[1] = dir[o + 1] * by;
++  TWIST[2] = dir[o + 2] * by;
++  TWIST[3] = n < 1e-4 ? 1 : w / n;
++  return TWIST;
++}
++
+ /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
+ export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
+   pointed([qx, qy, qz, qw], dir, o);
+@@ -193,24 +210,47 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
    [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
  }
  
