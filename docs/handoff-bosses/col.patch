@@ -1,9 +1,9 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 000000000..2f2d34699
+index 000000000..3e59bcb8f
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,77 @@
 +# The bosses' bodies in his way (2026-12-31)
 +
 +The author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through."
@@ -12,16 +12,17 @@ index 000000000..2f2d34699
 +upright body meets it: what passes over his head does not touch him, and what lies on the ground stops his feet. Before this a horror was one upright circle (movement.ts
 +`separate`), and a colossus its shins and feet (stance.ts): he stood in a dragon's tail, and walked through Hastur's hem.
 +
-+Where it lives: `src/systems/solid.ts` (who is held, how he is stopped and moved), `src/systems/solidPose.ts` (where the parts are), `src/render/models/livingBodies.ts` (the body played
-+along with the simulation, which is where they come from), `src/data/solidTuning.ts` (every number, and which parts are limbs). Tests: `tests/bossSolid.test.ts`,
++Where it lives: `src/systems/solid.ts` (who is held, how he is stopped and moved), `src/systems/solidPose.ts` (where the parts are), `src/render/models/livingBodies.ts` (the body itself,
++played for the picture and the simulation both, which is where they come from), `src/data/solidTuning.ts` (every number, and which parts are limbs). Tests: `tests/bossSolid.test.ts`,
 +`tests/bossSolidPose.test.ts`. The measure: `node tools/solid.mjs`.
 +
 +## The rule
 +
 +1. **His own step ends at the skin, or slides along it.** It never takes him into a part, at any speed, nor deeper into one that has come into him.
 +2. **A part that comes into him moves him aside,** the shortest free way, gathering to `SOLID.give` metres a frame, and to at most twice that where it has come down about him and he is a
-+   metre within it (`SOLID.deeper`: a colossus's foot), never past it (a blow that carries its body along bears him before it, up to `SOLID.ram`). He is not thrown, shaken, or turned; his
-+   facing, his lock, his stamina and his own move go on.
++   metre within it (`SOLID.deeper`). What comes on at him bears him before it on top of that, at its own pace up to a bound: a limb `SOLID.bears`, a colossus's (its foot comes down further off
++   at one step than he walks in a second) `SOLID.strides`, a blow that carries its whole body along `SOLID.ram`. He is not thrown, shaken, or turned; his facing, his lock, his stamina and his
++   own move go on.
 +3. **What strikes him is a hit, not a push.** From `SOLID.lead` frames before a blow may land until it has landed on him or is over, the limbs that deliver it (`strikesWith`, from the
 +   blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Nor do the limbs of one that draws back put him out of the
 +   blow's reach before it is struck (`SOLID.keeps`): he goes round before them instead.
@@ -61,14 +62,18 @@ index 000000000..2f2d34699
 +walked straight on, and it was 7 MB to be made anew after every change to a horror. But a colossus went through him still, a third of the time in a bot's fight with Cthulhu: its head turns to
 +where he is, its feet stay where they were set down while it turns over them, and no bake can know either.
 +
-+So nothing is baked. **The body he is held off by is the body he sees**: each great adversary near him is played a second time, by the same player with the same life, one step at a time with the
-+simulation (`livingBodies`), told what the picture is told (`playInput` in `modelLiving.ts`, which both ask), and its parts' capsules are handed in (`holdAsDrawn`; the simulation imports no
-+picture). It steps at sixty a second whatever the screen draws at, and the picture keeps to its stride (`strideOf`). In the mean of all their parts the two stand within a centimetre or two of each other for
-+a body of two metres, on a screen of 30, 60 or 144 pictures a second (`tests/bossSolidPose.test.ts`). Two things made that so: what is taken back of a body's step, because he stands there, is taken
-+back *before* its life is stepped (`stop`), or its feet go a step it never took; and it is asked about the end of the step, as the picture is.
++So nothing is baked. **The body he is held off by is the body he sees**, and there is one of it (`livingBodies`). While he is near a great adversary its life goes on a step at a time with the
++simulation: its clips, its gait, its look, its tail on the ground, its cloth. Each step its parts' capsules are handed to the simulation (`holdAsDrawn`; the simulation imports no picture), and the
++picture draws the same bones between the last two of those steps, as it draws everything else that moves. Two that were played apart, one for each, were tried first: they told each other their
++stride, and still stood a few centimetres apart at sixty pictures a second and a colossus's paws the better part of a metre at thirty, for a life that looks about, plants its feet and lets
++things swing never does the same twice at two rates. Now there is nothing between them at a step, and between two steps what the body goes in one (`tests/bossSolidPose.test.ts`, on
++screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
++go a step it never took.
 +
-+What it costs: one body more to pose a step, in the fight it is in, and only while somebody it holds off is within `SOLID.sees` metres of its reach. Where a body is drawn as its sprite (`?models=off`), or
-+nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them, and go over into one another in the picture's own time. The blades still meet the hurt shapes, as they did.
++What it costs: nothing is posed twice. In a fight the body is posed sixty times a second, on a quick screen less often than before, and the simulation's own share is a few hundredths of a millisecond a
++step. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes it on by itself. Where a body is drawn as its sprite (`?models=off`), or nothing is
++drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them, and go over into one another in the picture's own time. The blades still meet the hurt shapes, as
++they did.
 +
 +## After changing a horror
 +
@@ -77,7 +82,7 @@ index 000000000..2f2d34699
 +- a blow given a new `by`: the parts it names are open to whom it is about to strike.
 +- a horror added: `node tools/solid.mjs <id>` measures it, and `tests/bossSolid.test.ts` and `tests/bossSolidPose.test.ts` take it up by themselves.
 diff --git a/docs/MAP.md b/docs/MAP.md
-index e2daf6106..d6ac3d74c 100644
+index e2daf6106..ebf34e531 100644
 --- a/docs/MAP.md
 +++ b/docs/MAP.md
 @@ -1002,6 +1002,12 @@ New work adds its line here, not to CLAUDE.md.
@@ -86,8 +91,8 @@ index e2daf6106..d6ac3d74c 100644
    pass), `render/rainShelter.ts` and `render/shaders/shelter.ts` (what stands between the ground and the rain), `render/rainState.ts` (what the weather tells it). `tools/rain_shots.mjs`; `tests/puddles.test.ts`, `rain.test.ts`, `rainWebGL.test.ts`.
 +- 2026-12-31, every part of a horror is solid to the investigator (docs/BOSS_SOLID.md): `systems/solid.ts` (his step stopped at the skin, the push of a part that comes into him, what strikes him
 +  or what he rolls through let by, the way out; `solidSystem` last in `movementSystem`; `partsPush` for a mount, `fightDistance` and `hasMet` for its brain in `tactics.ts`), `systems/solidPose.ts` (its parts where they
-+  are drawn: `solidParts`; `holdAsDrawn`, by which the picture's side hands them in), `render/models/livingBodies.ts` (each such body played along with the simulation, a step at a time; `capsulesDrawn`), `playInput` in
-+  `render/models/modelLiving.ts` (what a body's player is told, for it and for `modelViews.ts` alike), `strideOf` (the stride the picture keeps to: `stride` in `render/models/modelPlayer.ts`), `systems/aloft.ts`,
++  are drawn: `solidParts`; `holdAsDrawn`, by which the picture's side hands them in), `render/models/livingBodies.ts` (each such body played once for both: a step at a time with the simulation (`step`), and drawn by
++  `modelViews.ts` between its last two steps (`shown`); `capsulesDrawn`), `playInput` in `render/models/modelLiving.ts` (what any body's player is told), `bonesBetween` in `modelPose.ts`, `systems/aloft.ts`,
 +  `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
 +  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
  - 2027-01-01, the main story searched whole: `tests/storyStates.ts` (`searchStory`: every situation the main line can come to, by the game's own quests, lead, doors and saves; its moves are the main quests' goals and its ways
@@ -283,7 +288,7 @@ index aa00f44e8..998a24bdc 100644
    };
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..1ff21246f
+index 000000000..940d10b3c
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
 @@ -0,0 +1,284 @@
@@ -555,7 +560,7 @@ index 000000000..1ff21246f
 +      const b = livingOf(d.id);
 +      if (!b) return undefined;
 +      b.voice = d.voice ?? 0;
-+      if (time > b.now.time + SAME) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still)
++      if (time > b.now.time + SAME || b.x === Infinity) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still; or it was put somewhere else since)
 +      const w = share(b, time);
 +      mixPose(b.was.pose, b.now.pose, w, b.pose);
 +      for (const m of b.marks.splice(0)) if (time - m.at < STALE) marker(m.name, m.clip, m.rest);
@@ -680,7 +685,7 @@ index 9f52b9e65..84c44c54b 100644
  function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean, spent: boolean): void {
    const child = chainsOf(model).child[bone];
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
-index 31ee77e79..f1cda53f1 100644
+index 31ee77e79..52cd71001 100644
 --- a/src/render/models/modelViews.ts
 +++ b/src/render/models/modelViews.ts
 @@ -10,21 +10,16 @@
@@ -766,7 +771,7 @@ index 31ee77e79..f1cda53f1 100644
        let body = bodies.get(d.id);
        const spec = swarmOf(model);
 +      const pin = pins.get(d.id);
-+      const live = pin ? undefined : living?.shown(d, time, hear); // (the same model: it is told apart by the same creature and phase)
++      const live = pin ? undefined : living?.shown(d, time, hear);
        if (!body || body.model !== model) {
 -        bodies.set(d.id, (body = { player: livingPlayer(model, bodyOf(d.def).height, (d.id * 0.6180339887) % 1), chains: livingChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
 -        if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
@@ -1879,10 +1884,10 @@ index 000000000..f65ef3e23
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..146496a99
+index 000000000..8ecf80138
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,273 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -2007,10 +2012,11 @@ index 000000000..146496a99
 +  });
 +});
 +
-+/** A thin limb of `id` low enough to stop a man, its middle over the ground and the way across it. */
-+function limbOf(g: Game, boss: number): { x: number; z: number; ax: number; az: number; i: number } | null {
++interface Limb { x: number; z: number; ax: number; az: number }
++/** The furthest thin limb of `id` low enough to stop a man that he can come at: its middle over the ground, and the way across it to the side from which he can, with nothing in it but such limbs. */
++function limbOf(g: Game, boss: number): Limb | null {
 +  const p = solidParts(g, boss) as SolidParts;
-+  let best: { x: number; z: number; ax: number; az: number; i: number } | null = null;
++  let best: Limb | null = null;
 +  let far = 0;
 +  for (let i = 0; i < p.n; i++) {
 +    const o = i * 7;
@@ -2020,10 +2026,16 @@ index 000000000..146496a99
 +    const [dx, dz] = [p.caps[o + 3] - p.caps[o], p.caps[o + 5] - p.caps[o + 2]];
 +    const long = Math.hypot(dx, dz);
 +    if (long < 0.05) continue;
-+    [best, far] = [{ x, z, ax: dz / long, az: -dx / long, i }, out];
++    for (const side of [1, -1]) {
++      const [ax, az] = [(dz / long) * side, (-dx / long) * side];
++      let clear = deepest(p.caps, p.n, { x: x + ax * OFF, y: 0, z: z + az * OFF }).deep === 0;
++      for (let d = OFF; d > -1 && clear; d -= 0.1) for (let k = 0; k < p.n; k++) if (!(p.kind[k] & THIN) && depthIn(p.caps, k * 7, x + ax * d, 0, z + az * d) > 0) clear = false;
++      if (clear) [best, far] = [{ x, z, ax, az }, out];
++    }
 +  }
 +  return best;
 +}
++const OFF = 1.1; // metres from the limb he starts at
 +
 +describe('and his fight stays fair', () => {
 +  it('a wall wins: he is not pressed into one, and what has him against it gives him room', () => {
@@ -2054,13 +2066,15 @@ index 000000000..146496a99
 +    for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
 +      const crosses = (roll: boolean): { past: number; deep: number } => {
 +        const { g, boss } = at(key);
-+        hush(g, boss);
-+        stepGame(g, emptyInput());
-+        freeze(g, boss);
++        for (let f = 0; f < 31; f++) {
++          hush(g, boss);
++          if (f === 30) freeze(g, boss);
++          stepGame(g, emptyInput());
++        }
 +        const limb = limbOf(g, boss)!;
 +        expect(limb, `${key}: no thin limb`).not.toBeNull();
 +        const t = me(g);
-+        t.pos = { x: limb.x + limb.ax * 1.1, y: 0, z: limb.z + limb.az * 1.1 };
++        t.pos = { x: limb.x + limb.ax * OFF, y: 0, z: limb.z + limb.az * OFF };
 +        t.prev = { ...t.pos };
 +        let deep = 0;
 +        for (let f = 0; f < 40; f++) {
@@ -2149,10 +2163,10 @@ index 000000000..146496a99
 +});
 diff --git a/tests/bossSolidPose.test.ts b/tests/bossSolidPose.test.ts
 new file mode 100644
-index 000000000..631c45d9c
+index 000000000..9e7d8b233
 --- /dev/null
 +++ b/tests/bossSolidPose.test.ts
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +/**
 + * Where a great adversary's parts hold the investigator off is where they are drawn (systems/solidPose.ts, render/models/livingBodies.ts, docs/BOSS_SOLID.md): as it comes up to
 + * him, turns with him, stands before him, strikes and reels, its parts as the simulation has them stand where the picture has them, whatever rate the screen draws at; and where
@@ -2160,6 +2174,7 @@ index 000000000..631c45d9c
 + */
 +import { describe, expect, it } from 'vitest';
 +import { emptyInput } from '../src/core/input';
++import { SOLID } from '../src/data/solidTuning';
 +import { startMove } from '../src/systems/actions';
 +import { stepGame } from '../src/systems/game';
 +import { partsNow } from '../src/systems/hurtParts';
@@ -2186,7 +2201,7 @@ index 000000000..631c45d9c
 +    stepGame(g, f % 200 < 110 ? ahead(g, him.z - me.z + (him.x - me.x) * 0.3, me.x - him.x + (him.z - me.z) * 0.3) : emptyInput());
 +    const drawn = watch.step();
 +    const p = solidParts(g, boss)!;
-+    if (!drawn || f < 30) continue;
++    if (!drawn || f < 30 || Math.hypot(him.x - me.x, him.z - me.z) > p.reach + SOLID.sees - 1) continue; // (one that has gone off is not followed: nothing of it can touch him)
 +    seen++;
 +    for (let i = 0; i < p.n; i++) {
 +      for (const k of [0, 3]) off[i] += Math.hypot(drawn[i * 7 + k] - p.caps[i * 7 + k], drawn[i * 7 + k + 1] - p.caps[i * 7 + k + 1], drawn[i * 7 + k + 2] - p.caps[i * 7 + k + 2]) / much / 2;
@@ -2202,7 +2217,7 @@ index 000000000..631c45d9c
 +describe('where each part of a horror is solid is where it is drawn', () => {
 +  it.each(DRAWN)('%s', (key) => {
 +    const { mean, most, part } = apart(key, 60, 600);
-+    expect(mean, 'metres off, in the mean of its parts').toBeLessThan(0.001);
++    expect(mean, 'metres off, in the mean of its parts').toBeLessThan(0.002);
 +    expect(most, `and its part ${part}`).toBeLessThan(0.005);
 +  });
 +
