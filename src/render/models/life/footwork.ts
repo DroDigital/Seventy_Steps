@@ -5,6 +5,7 @@
  * for a tap of a few frames to be where it is going by then. Pure numbers, no Three.js.
  */
 
+import { FEET, LEANS } from '../../../data/motion/motionTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip } from '../modelPose';
 import type { Rig } from './rig';
@@ -16,6 +17,7 @@ const PICKED = 0.05; // of the leg: a foot that goes no higher than this in a cl
 export interface Footwork {
   goes: Float32Array; // for each measure, for each leg: how fast its foot goes, metres a second to the body's left and ahead
   lands: Float32Array; // and, of one it truly picks up, in how many frames it is on the ground again (Infinity: not again, or it is never well off it)
+  sweeps: Uint8Array; // and whether it is on the ground there only to be swept along it (1), from where it comes down to where it is taken up: the hands of one that wades with them, that rakes the floor
 }
 
 const works = new WeakMap<Rig, WeakMap<ModelClip, Footwork>>();
@@ -62,7 +64,26 @@ export function footworkOf(model: CreatureModel, rig: Rig, clip: ModelClip, over
       goes[(k * n + i) * 2 + 1] = (at[b + 2] - at[a + 2]) * per;
     }
   }
-  work = { goes, lands };
+  const sweeps = new Uint8Array(beats * n);
+  for (let i = 0; i < n; i++) {
+    const { length } = rig.legs[i];
+    const lies = (k: number): boolean => highs[k * n + i] < FEET.low * length;
+    for (let from = 0; from < beats; from++) {
+      if (!lies(from)) continue;
+      let to = from + 1;
+      while (to < beats && lies(to)) to++;
+      const fast = Array.from({ length: to - from }, (_, k) => Math.hypot(goes[((from + k) * n + i) * 2], goes[((from + k) * n + i) * 2 + 1])).sort((a, b) => a - b); // (by the middling of it: where it turns about it is all but still)
+      if (fast[fast.length >> 1] > LEANS.sweeps * length) {
+        const near = (k: number): boolean => k >= 0 && k < beats && highs[k * n + i] < PICKED * length; // (as it comes to it and leaves it as well: a clip is blended with the last, and its hands come late in it)
+        let [a, b] = [from, to];
+        while (near(a - 1)) a--;
+        while (near(b)) b++;
+        for (let k = a; k < b; k++) sweeps[k * n + i] = 1;
+      }
+      from = to;
+    }
+  }
+  work = { goes, lands, sweeps };
   known.set(clip, work);
   return work;
 }
@@ -79,6 +100,12 @@ export function landsIn(work: Footwork, n: number, frame: number, i: number): nu
 export function carries(work: Footwork, n: number, frame: number, i: number, most: number, left: number, ahead: number): boolean {
   const k = measureAt(work, n, frame);
   return rakes(work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1], most, left, ahead);
+}
+
+/** Whether, at `frame`, foot `i` of `n` is on the ground only to be swept along it, and not left there by a body that goes over it at (`left`, `ahead`), metres a second. */
+export function swept(work: Footwork, n: number, frame: number, i: number, left: number, ahead: number): boolean {
+  const k = measureAt(work, n, frame);
+  return !!work.sweeps[k * n + i] && rakes(work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1], 0, left, ahead);
 }
 
 /** Whether what goes at (`x`, `z`), metres a second to the body's left and ahead, is carried along the ground: faster than `most`, and not only back under a body that goes over it at (`left`, `ahead`). */

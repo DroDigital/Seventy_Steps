@@ -104,6 +104,7 @@ export const LEANS = {
   high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
   raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
   rakes: 1.2, // a second: a blow that has a hand go along the ground quicker than this means to
+  sweeps: 0.8, // a second: and one that goes along it as quick as this all the while it is down is never set down there at all, however slow it is as it turns about
   wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
   drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
   lands: 0.05, // seconds a hand takes to be quite down, or up...

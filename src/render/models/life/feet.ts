@@ -11,7 +11,7 @@ import type { CreatureModel } from '../modelFormat';
 import type { Bound } from './bound';
 import { createCourses, type Swung } from './course';
 import { fade, near, smooth } from './drift';
-import { carries, landsIn, rakes, type Footwork } from './footwork';
+import { carries, landsIn, rakes, swept, type Footwork } from './footwork';
 import { BEATS, type Gait } from './gait';
 import { wrap, type Pace, type Went } from './pace';
 import type { Rig } from './rig';
@@ -282,6 +282,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           const [left, ahead] = [went.left / dt, went.ahead / dt];
           if (foot.down && leg.hand) { // (what a blow does with a hand is measured as it is played: a giant stoops into the same blow, to what stands at his feet)
             if (!begun && rakes((sx - foot.sx) / dt, (sz - foot.sz) / dt, LEANS.rakes * long, left, ahead)) foot.down = false;
+            else if (footing.clip && swept(footing.clip.work, n, footing.clip.frame, i, left, ahead)) foot.down = false; // (nor is one that wades held where it turns about)
           } else if (foot.down && footing.clip && carries(footing.clip.work, n, footing.clip.frame, i, FEET.carried * long, left, ahead)) foot.down = false;
         }
         let [ex, ez, turn] = [foot.ex * cos - foot.ez * sin, foot.ex * sin + foot.ez * cos, foot.turn];
