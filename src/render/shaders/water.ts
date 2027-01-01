@@ -42,7 +42,7 @@ float moonOnWater(vec3 p) {
   float lit = near > 0.0 ? textureLod(uShadowMap, vec3(c.xy, c.z - uShadow.z), 0.0) : 1.0;
   if (near < 1.0) {
     vec3 far = (uShadowFarMat * vec4(p, 1.0)).xyz;
-    float w = cascadeWeight(far, 0.7) * uShadowFar.x;
+    float w = cascadeWeight(far, 0.7) * step(0.5, uShadowFar.x);
     lit = mix(w > 0.0 ? mix(1.0, textureLod(uShadowFarMap, vec3(far.xy, far.z - uShadowFar.z), 0.0), w) : 1.0, lit, near);
   }
   return mix(1.0, lit, uShadow.x);
@@ -119,7 +119,7 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
   float glit = open > 0.0 ? glitter(v, n, normalize(uLightDir), spread) : 0.0;
   vec3 moonlight = mix(uLightColor, vec3(dot(uLightColor, vec3(0.2126, 0.7152, 0.0722))), ${f(WATER_LIGHT.pale)});
   vec3 moon = heldGlitter(moonlight / max(1.0, 1.6 * max(uLightColor.g, uLightColor.b)) * glit * open * ${f(WATER_LIGHT.moon)}, ${f(WATER_LIGHT.most[0])}); // (a flash is the whole sky's, not a second moon)
-  if (glit > 0.01) moon *= moonOnWater(p);
+  if (glit > 0.01) moon *= moonOnWater(p) * moonDisc();
 
   float lantern = lanternReaches(p, flat0);
   vec3 lamp = lampLight(p, flat0, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - p)) * lantern;

@@ -24,6 +24,7 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
     await page.addScriptTag({ content: result.output[0].code });
     const r = await page.evaluate<ReturnType<typeof renderGrounded>>('fixture.renderGrounded()');
     expect(errors).toEqual([]);
+    expect(r.disc, 'moon disc outdoors, at the sill, inside a sealed room and back outside').toEqual([0, 0.5, 1, 0]);
     for (const [light, most] of [['moon', 0.6], ['lantern', 0.16], ['lamp', 0.16]] as const) { // (the moon leaves what the lit mist gives)
       const out = r.shadow[light];
       expect(out[0], `the ${light}'s shadow at the stone's very foot`).toBeLessThan(out.at(-1)! + 0.01);

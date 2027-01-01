@@ -7,7 +7,7 @@ uniform mat4 uShadowMat;
 uniform vec4 uShadow; // strength, texel, depth bias, normal offset (m)
 uniform highp sampler2DShadow uShadowFarMap;
 uniform mat4 uShadowFarMat;
-uniform vec4 uShadowFar;
+uniform vec4 uShadowFar; // the same of the far map, but for the first: 0 while it is not drawn, and 1 and how much of the moon herself is out (shaders/shadow.ts moonDisc)
 
 float cascadeWeight(vec3 c, float start) {
   vec2 edge = abs(c.xy * 2.0 - 1.0);

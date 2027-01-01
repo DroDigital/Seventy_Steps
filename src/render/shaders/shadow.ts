@@ -3,6 +3,7 @@ import { LANTERN_SHADOW as L } from '../../data/fxTuning';
 import { MOON_EDGE as M } from '../../data/moonlight';
 import { LANTERN_CAST_GLSL } from './lanternCast';
 import { MOON_MAPS } from './moonMaps';
+import { MOON_DISC_GLSL } from './moonFalls';
 import { SOFT_SHADOW_GLSL } from './softShadow';
 
 const f = (n: number): string => n.toFixed(4);
@@ -61,6 +62,8 @@ float softMoon(highp sampler2DShadow map, mat4 to, vec3 c, vec3 n, vec4 setup, f
   return lit / 12.0;
 }
 
+// How much of the moon herself is out (0: hidden by cloud, and none of what comes straight from her is there: a glint, a path on the water: render/moonOut.ts). It rides on the far map's switch, for the land's program has room for no more.
+${MOON_DISC_GLSL}
 float moonLitFar(vec3 wp, vec3 n, float ndl) {
   if (uShadowFar.x <= 0.0) return 1.0;
   float slope = 1.0 + 2.0 * (1.0 - ndl);
