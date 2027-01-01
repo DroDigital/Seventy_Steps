@@ -279,7 +279,7 @@ const moss: Form = {
 const bluets: Form = {
   variants: [6, 4, 3], uneven: 0.08,
   make(b, level, r) {
-    const n = [5, 3, 4][level]!;
+    const n = [5, 4, 4][level]!;
     const wide = [1, 1.35, 3][level]!;
     if (level < 2) flat(b, v(0, 0.3, 0), 0.95 * wide, 'wheel', r() * 6, 0.78);
     else b.face(v(0, 0.35, 0), LIT, 3.2, 'mat', { flex: 0, light: [0.8, 0.8] }, r() * 6);
