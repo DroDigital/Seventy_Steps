@@ -10,7 +10,15 @@ import { STOREY } from '../data/storeyTuning';
 import type { HeightFn } from './heightfield';
 import type { Tiers } from './storeys';
 
-export interface BoxCollider {
+/** Of the places whose floors lie over floors (2026-12-31, docs/CHAMBERS.md §3): how a solid that a body stands on, climbs or looks over differs from a wall. */
+interface Storeyed {
+  deck?: boolean; // its top is a floor (storeys.ts): feet within a step of it go up onto it, and are not stopped by its edge
+  sheer?: boolean; // it stops bodies, not eyes, shots or the lens: a rail's balusters, a window's bars
+  edge?: boolean; // the unseen stop of an open edge: it holds a foe that stands at its height, and nothing else. The investigator goes over it and comes down on the floor beneath; a look, a shot and a falling thing go through it
+  under?: boolean; // the thickness of a deck or a stair: a ray meets it, and a head that comes under it, but not feet that are climbing on to it (any that are not UNDER beneath it)
+}
+
+export interface BoxCollider extends Storeyed {
   kind: 'box';
   min: V3;
   max: V3;
@@ -18,11 +26,9 @@ export interface BoxCollider {
   stands?: boolean; // it only stands in its place, as a pillar, a statue or a tree does, and parts it from no other, as a wall does: a light beyond it still shows (render/lightSight.ts)
   fall?: boolean; // a drop: the investigator falls through; everyone else is still pushed out
   low?: boolean; // knee-high: a mount goes over it (2026-12-23), a body on foot does not
-  deck?: boolean; // its top is a floor (storeys.ts): feet within a step of it go up onto it, and are not stopped by its edge
-  edge?: boolean; // an open edge of a floor over a floor: the investigator goes over it and comes down on the floor beneath, everyone else is pushed back. Nothing is there: a look, a shot and a falling thing go through it
 }
 
-export interface CylinderCollider {
+export interface CylinderCollider extends Storeyed {
   kind: 'cylinder';
   x: number;
   z: number;
@@ -33,13 +39,11 @@ export interface CylinderCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
-  deck?: boolean;
-  edge?: boolean;
   slim?: boolean; // a porch's post or a portico's column: the lens looks past it and is not pulled in by it (systems/camera.ts; 2026-12-28)
 }
 
 /** A box turned about the vertical axis: walls, fences and houses at any angle. */
-export interface OrientedBoxCollider {
+export interface OrientedBoxCollider extends Storeyed {
   kind: 'obox';
   x: number; // centre
   z: number;
@@ -52,8 +56,7 @@ export interface OrientedBoxCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
-  deck?: boolean;
-  edge?: boolean;
+  side?: boolean; // it stops only what comes at it from the front (its own +z): the side of a stair or a deck, which must not hold those who stand on that
 }
 
 export type Collider = BoxCollider | CylinderCollider | OrientedBoxCollider;
@@ -138,6 +141,8 @@ export function pushOutOfRect(pos: V3, r: number, x0: number, z0: number, x1: nu
 const NONE: readonly Collider[] = [];
 
 const GROUND_STEPS = 12;
+const UNDER = 1; // metres: nearer than this under a deck's underside a body is on its way up on to it, and is not held (its low corner is closed: world/chambers/solids.ts)
+const EDGE = 0.5; // metres: feet lower than this under an open edge's stop are not on its floor
 
 /** The floor under a point that must not be taken up a step, as feet are: a lens, a ray, a thing in the air. Where the ground has one height, that. */
 export const floorUnder = (w: Pick<CollisionWorld, 'ground'>, x: number, z: number, y: number): number => w.ground(x, z, y - STOREY.step);
@@ -145,8 +150,12 @@ export const floorUnder = (w: Pick<CollisionWorld, 'ground'>, x: number, z: numb
 function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: number, h: number, openEdge: boolean, over: boolean): void {
   for (const c of list) {
     if (over && c.low) continue;
-    if (openEdge && c.edge) continue;
-    if (c.deck && pos.y >= (c.kind === 'box' ? c.max.y : c.y1) - STOREY.step) continue; // (a tread, or a dais: it is stepped onto)
+    if (c.deck || c.edge || c.under) {
+      const [y0, y1] = c.kind === 'box' ? [c.min.y, c.max.y] : [c.y0, c.y1];
+      if (c.edge && (openEdge || pos.y < y0 - EDGE)) continue;
+      if (c.deck && pos.y >= y1 - STOREY.step) continue; // (a tread, or a dais: it is stepped onto)
+      if (c.under && pos.y > y0 - UNDER) continue;
+    }
     if (c.kind === 'box') {
       if (pos.x < c.min.x - r || pos.x > c.max.x + r || pos.z < c.min.z - r || pos.z > c.max.z + r) continue;
       if (pos.y + h <= c.min.y || pos.y >= c.max.y || w.off.has(c) || (openEdge && c.fall)) continue;
@@ -159,6 +168,7 @@ function pushOut(w: CollisionWorld, list: readonly Collider[], pos: V3, r: numbe
       if (Math.abs(pos.x - c.x) > reach || Math.abs(pos.z - c.z) > reach) continue;
       if (w.off.has(c) || (openEdge && c.fall)) continue;
       const l = toBoxFrame(c, pos.x, pos.z);
+      if (c.side && l.z <= c.hz) continue;
       const q = { x: l.x, y: 0, z: l.z };
       pushOutOfRect(q, r, -c.hx, -c.hz, c.hx, c.hz);
       if (q.x === l.x && q.z === l.z) continue;
@@ -210,7 +220,7 @@ export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3,
   const x0 = Math.min(from.x, from.x + d.x), x1 = Math.max(from.x, from.x + d.x);
   const z0 = Math.min(from.z, from.z + d.z), z1 = Math.max(from.z, from.z + d.z);
   for (const c of list) {
-    if (c.edge || w.off.has(c) || (accept && !accept(c))) continue; // (an open edge is air to all but a foe's feet)
+    if (c.edge || c.sheer || w.off.has(c) || (accept && !accept(c))) continue; // (an open edge is air to all but a foe's feet, a rail to all but a body)
     // In a turned box padding grows both local axes, so allow it twice.
     if (c.kind === 'box') {
       if (x1 < c.min.x - padding || x0 > c.max.x + padding || z1 < c.min.z - padding || z0 > c.max.z + padding) continue;

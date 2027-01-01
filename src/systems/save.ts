@@ -19,6 +19,7 @@ import { FREE_MOUNT, isMount, type MountId } from '../data/mounts';
 import { DEFAULT_DIFFICULTY, GUN, isDifficulty, LEVELS, MARKER, NEW_GAME_PLUS, REAGENT, REINFORCE, UPGRADES, WORLD, type LevelId, type UpgradeId } from '../data/tuning';
 import { realmAt } from '../world/worldMap';
 import { dungeonRoomAt } from '../world/terrain';
+import { planGap } from '../world/storeys';
 import { signPlace, teleport } from './checkpoints';
 import { beginPeace } from './peace';
 import { footingSafe } from './falls';
@@ -351,7 +352,7 @@ export function applySave(g: Game, s: SaveData): void {
   const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z, s.at.y), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint
   const at = standing ? s.at : g.player.checkpoint;
   teleport(g, at);
-  if (distXZ(at, g.player.checkpoint) <= WORLD.signReach) beginPeace(g); // a game continued at its stone begins at peace, as every arrival does; one left out in the world, a fight or a hall is continued as it was (round 88: peace.ts)
+  if (planGap(g.world, at, g.player.checkpoint) <= WORLD.signReach) beginPeace(g); // a game continued at its stone begins at peace, as every arrival does; one left out in the world, a fight or a hall is continued as it was (round 88: peace.ts)
 }
 
 /** Save slots (round 12): three, the first under the old key so a save from before slots is its. */

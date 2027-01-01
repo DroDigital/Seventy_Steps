@@ -222,7 +222,7 @@ export function createSnowPrints(g: Game, figures: () => Iterable<readonly [Enti
   const low = (joint: THREE.Object3D, off: number, radius: number): number => {
     const e = joint.matrixWorld.elements;
     const [x, y, z] = [e[12]! + e[4]! * off, e[13]! + e[5]! * off, e[14]! + e[6]! * off];
-    const deep = g.world.ground(x, z) - (y - radius);
+    const deep = g.world.ground(x, z, y) - (y - radius);
     if (deep < 0.012 || deep > radius * 2) return 0;
     const share = snowAt(g, x, z, y);
     if (share) pressBall(x, z, radius, Math.min(deep, 0.16 * share));

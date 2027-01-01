@@ -95,7 +95,7 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
   } else if (br.state === 'idle' || br.state === 'follow' || br.state === 'alert' || br.state === 'search') {
     if (seen !== null) br.state = 'engage';
     else if (p.hide === 'ambush' || p.hide === 'burrow') br.state = 'hidden';
-    else if (ally && (br.state === 'follow' || distXZ(tr.pos, anchor) <= p.aggro)) {
+    else if (ally && (br.state === 'follow' || wayGap(g.world, tr.pos, anchor) <= p.aggro)) {
       br.state = 'follow'; // an ally waits where it stands until the investigator comes within sight
       if (!br.joined) announce(g, id, br);
       if (catchUp(g, id, br)) return; // (round 123: left behind, one that steps through the dream is at their back again)
@@ -105,7 +105,7 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
   } else if (br.state === 'engage') {
     if (ally && catchUp(g, id, br, true)) return void ([br.state, br.target] = ['follow', null]); // (round 123: a fight left far behind is let go of)
     const lose = arena ? BOSS.grace : LOSE_FRAMES;
-    if (target === null || !tp || br.lost > lose || (!ally && !arena && distXZ(tr.pos, anchor) > p.leash)) {
+    if (target === null || !tp || br.lost > lose || (!ally && !arena && wayGap(g.world, tr.pos, anchor) > p.leash)) {
       [br.state, br.target] = [ally ? 'follow' : 'return', null];
       return;
     }
@@ -181,12 +181,12 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   if (br.state === 'engage' && tp) m.face = yawOf(tp.x - tr.pos.x, tp.z - tr.pos.z); // also steers wind-ups
   if (a.move !== null) return;
   if (br.cooldown > 0 && !stupefied(g, id)) br.cooldown--; // (2026-12-28: in the light of the oil of Dothur it stares, and is slower to strike again)
-  if (shunsLight(g, id, br, m, tr, distXZ(tr.pos, anchor) <= p.leash)) return; // (2026-12-28: what fears the light keeps out of the sanctuary oil's: lightShy.ts)
+  if (shunsLight(g, id, br, m, tr, wayGap(g.world, tr.pos, anchor) <= p.leash)) return; // (2026-12-28: what fears the light keeps out of the sanctuary oil's: lightShy.ts)
   if (br.state === 'hidden') {
     if (springs(g, id, br, p.reveal, quarry, tp, tr.pos)) [br.state, br.cooldown] = ['engage', 0]; // (round 127: one lying in wait springs at its own reach: ambush.ts)
     return;
   }
-  const home = distXZ(tr.pos, anchor);
+  const home = wayGap(g.world, tr.pos, anchor);
   const rounds = g.overworld && post && p.mobile && p.hide === 'none' ? p.roam : 0; // how far it strays on its rounds
   if (br.state !== 'engage' && (br.aware ?? 0) >= 1 && br.target !== null && (br.state !== 'return' || home < p.leash * 0.8)) {
     if (p.rears && br.state !== 'search') { // (not again when it finds what it had lost)
