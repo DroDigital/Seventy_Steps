@@ -16,3 +16,4 @@ ed7: wounds eased (head, fore, arm, foot, thigh@1, jolt quicker). ENGINE FAULT: 
 ed8/9 done; running tests then finals
 Tests pass (13). Final films running, then report
 bends 12 kept over 20/30/180 (tu.png): mantle clear of body; costs a quick rise of it where a blow's clip goes back into idle@1
+Report written: reports/great_ones.md. DONE.

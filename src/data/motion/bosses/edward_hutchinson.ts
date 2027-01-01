@@ -56,8 +56,8 @@ export const MOTION: Motion = {
   ...MAN,
   rig: man([0.06, 0.06]),
   carriage: { hips: 5, chest: 3.5, list: 3, sway: 0.012, bob: 0.008, arms: 10, elbow: 0 },
-  breath: { every: 5.4, chest: 1.3, shoulders: 1.4, winded: 0.9 },
-  shift: { every: [7, 13], over: 2, far: 0.011, list: 1.4, turn: 1.3 },
+  breath: { every: 5.4, chest: 1.7, shoulders: 1.8, winded: 0.9 },
+  shift: { every: [7, 13], over: 2, far: 0.014, list: 1.8, turn: 1.6 },
   gaze: { chest: 0.08, yaw: 60, up: 38, down: 34, hz: 0.75 },
   casts: {
     much: 1,
