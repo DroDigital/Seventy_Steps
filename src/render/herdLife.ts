@@ -13,6 +13,7 @@ import { waterOver } from '../world/herds';
 import { standable, surface } from '../world/terrain';
 import { wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
+import { goToGround, sidle, turnTo } from './sidleLife';
 
 /** What those of one piece of ground have in common. */
 export interface Company {
@@ -21,11 +22,12 @@ export interface Company {
   /** When somebody was last seen near, and by which of them; when they took fright, and the way they went. */
   seen: number;
   first: Life | null;
+  from: XZ | null;
   fled: number;
   way: number;
 }
 
-export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, fled: -Infinity, way: 0 });
+export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, from: null, fled: -Infinity, way: 0 });
 
 const TAU = Math.PI * 2;
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
@@ -59,11 +61,12 @@ export function scare(c: Company, from: XZ, time: number): boolean {
   const near = (l: Life): number => Math.hypot(l.x - from.x, l.z - from.z);
   const first = one.reduce((a, b) => (near(b) < near(a) ? b : a));
   c.first = first;
+  c.from = { x: from.x, z: from.z };
   for (const l of one) {
     l.mode = 'flee';
     l.t = -(l === first ? 0.06 : 0.12 + Math.hypot(l.x - first.x, l.z - first.z) * (l.def.spreads ?? H.spreads) + l.rng() * 0.28);
     l.to = l.def.goes === 'dives' ? c.herd.water : null;
-    l.act = undefined;
+    [l.act, l.down, l.start, l.goes] = [undefined, undefined, 0, false];
     if (l.def.goes === 'flies') {
       const turn = best + (l.rng() - 0.5) * 0.7;
       [l.vx, l.vz, l.vy] = [Math.sin(turn) * l.def.speed, Math.cos(turn) * l.def.speed, 1.5 + l.rng() * 1.2];
@@ -149,7 +152,7 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
   const def = l.def;
   if (l.mode === 'gone') {
     const quiet = Math.hypot(me.x - c.herd.x, me.z - c.herd.z) > (def.back?.beyond ?? H.backBeyond);
-    if (quiet && time - c.fled > l.wait) Object.assign(l, { leap: undefined, through: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
+    if (quiet && time - c.fled > l.wait) Object.assign(l, { leap: undefined, through: undefined, down: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
     return false;
   }
   if (l.mode === 'flee') {
@@ -158,10 +161,15 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
       l.act = l.t >= 0 && l.mode === 'flee' ? 'shut' : undefined;
       return false;
     }
+    if (l.t < 0 && def.goes === 'digs') return false;
     if (l.t < 0) return steer(l, l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way, 9, dt), false;
     if (def.leap && l.to) {
       if (!leaps(l, c, def.leap)) return false;
       [l.mode, l.wait, l.seen, l.act, l.through] = ['gone', between(l, def.back?.after ?? H.goneFor), 0, undefined, undefined];
+      return false;
+    }
+    if (def.goes === 'digs') {
+      if (goToGround(l, c.from ?? me, def.digs ?? 1, dt)) [l.mode, l.wait, l.seen, l.act, l.through] = ['gone', between(l, def.back?.after ?? H.goneFor), 0, undefined, undefined];
       return false;
     }
     const out = def.flight ?? H.flight;
@@ -199,14 +207,16 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     [l.mode, l.to, l.vx, l.vz] = ['rest', null, 0, 0];
     l.act = 'alert';
     l.wait = 1 + l.rng() * 2.5;
+    if (def.dares) turnTo(l, Math.atan2(me.x - l.x, me.z - l.z), 4, dt);
     return false;
   }
   if (l.mode === 'move' && l.to) {
     if (l.t < 0) return false;
     const [dx, dz] = [l.to.x - l.x, l.to.z - l.z];
     const left = Math.hypot(dx, dz);
-    if (left < 0.12 || l.t > 9) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, H.feeds), l.rng() < 0.75 ? 'graze' : 'sit'];
-    else {
+    const there = def.sidles && sidle(l, l.to, def.pace ?? 0.3, false, dt);
+    if (there || left < 0.12 || l.t > 9) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, H.feeds), l.rng() < 0.75 ? 'graze' : 'sit'];
+    else if (!def.sidles) {
       const walk = def.pace ?? 0.9;
       const square = steer(l, Math.atan2(dx, dz), 2.4, dt);
       const now = walk * Math.max(0.1, square) * Math.min(1, 0.3 + l.t * 1.4) * Math.min(1, 0.35 + left);

@@ -111,6 +111,17 @@ export const HERD_LIFE = {
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
+/** How a crab goes (2027-01-02; render/sidleLife.ts). Seconds, metres. */
+export const SIDLE = {
+  strolls: [[0.35, 1.1], [0.3, 1.6]] as const, // it goes for so long, and stands for so long, of its own will...
+  bolts: [[0.3, 0.85], [0.05, 0.28]] as const, // ...and when it is frightened
+  turns: [3, 8] as const, // radians a second it comes round at, in the one and the other
+  there: 0.06, // it has come to where it goes
+  nook: 4.5, // a stone this near is what it goes under...
+  off: 1.7, // ...or it goes so far, and into the ground there
+  gives: 5, // running this long without coming there, it digs where it is
+} as const;
+
 /** Lightning where storms roll (round 18: render/lightning.ts): now and then the sky flashes, and the thunder follows. */
 export const LIGHTNING = {
   every: { dunwich: [35, 100], innsmouth: [50, 140], rlyeh: [20, 60], mountains: [70, 170] } as Readonly<Record<string, readonly [number, number]>>, // the old regions' strikes in rain and gale (a thunderstorm, any region, is stormEvery)

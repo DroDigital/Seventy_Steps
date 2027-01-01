@@ -46,5 +46,10 @@ export const HERD_CLEAR = { post: 15, pad: 5, place: 9 } as const;
 export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   hub: [{ critter: 'rabbit', count: [2, 5], every: 46, share: 0.75, spread: 5, bitten: 0.11, ground: { road: [2.5, 15], wall: [4, 60], slope: 0.2 } }],
   dunwich: [{ critter: 'bullfrog', count: [3, 11], every: 64, share: 0.85, spread: 12, ground: { pool: true, depth: [-0.13, 0.075], slope: 1 } }],
+  innsmouth: [{ critter: 'crab', count: [3, 8], every: 21, share: 0.85, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } }],
+  rlyeh: [
+    { critter: 'crab_pale', count: [3, 8], every: 26, share: 0.8, spread: 4.5, ground: { water: [0.4, 13], depth: [-5, 0.06], slope: 0.6 } },
+    { critter: 'crab_pale', count: [2, 6], every: 40, share: 0.7, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
+  ],
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
 };

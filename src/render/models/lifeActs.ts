@@ -32,6 +32,7 @@ export function strideRate(play: ClipPlay, name: string, pace: number, scale: nu
 }
 
 const WILD_RESTS = { high: ['sit', 'sit', 'lie', 'lie', 'stand'], low: ['sit', 'sit', 'sit', 'lie', 'stand'] } as const;
+const SIDLES = 0.6; // m/s a crab runs from
 const RUNS = [1.1, 1.5] as const; // m/s: below the first it walks, past the second it runs
 
 /** On its perch: the rate its clip goes at. */
@@ -78,6 +79,14 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
     if (l.through === undefined) return 1;
     play.frame = l.through * play.clip!.frames;
     return 0;
+  }
+  if (l.def.sidles && (l.mode === 'flee' || l.mode === 'move')) { // a crab: in starts, its legs going the way it goes, and stock still between
+    a.rested = false;
+    const pace = Math.hypot(l.vx, l.vz);
+    if (pace < 0.03) return play.play(l.mode === 'flee' && l.t < 0 ? 'alert' : 'sit', 0.09), 1;
+    const gait = pace > SIDLES ? 'run' : 'walk';
+    play.play(gait, 0.07);
+    return strideRate(play, gait, pace, scale) * (l.side ?? 1);
   }
   if (l.mode === 'flee') {
     a.rested = false;

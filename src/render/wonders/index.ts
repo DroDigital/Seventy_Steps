@@ -26,6 +26,7 @@ import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
+import { createSeaLice } from './seaLice';
 import { createShapes4 } from './shapes4';
 import { createSnowDevils } from './snowDevils';
 import { createSwarms } from './swarms';
@@ -104,6 +105,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       createSeaGlow(g, flecks),
       createThrong(scene, flecks, lights),
       createUpWater(scene, g),
+      createSeaLice(scene, g),
       createShapes4(scene, lights),
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),
