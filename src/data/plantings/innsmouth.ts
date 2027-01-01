@@ -8,8 +8,8 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const hay = (share: number, low = 0.14, high = 0.27): Grown => ({ form: 'salthay', share, tall: [low, high] });
 const rush = (share: number, high = 0.42): Grown => ({ form: 'blackrush', share, tall: [0.24, high] });
-const glass = (share: number): Grown => ({ form: 'glasswort', share, tall: [0.08, 0.17] });
-const wrack = (share: number, high = 0.16): Grown => ({ form: 'wrack', share, tall: [0.07, high] });
+const glass = (share: number): Grown => ({ form: 'glasswort', share, tall: [0.105, 0.18] });
+const wrack = (share: number, high = 0.16): Grown => ({ form: 'wrack', share, tall: [0.095, high] });
 const statice = (share: number, thick = 0.5): Grown => ({ form: 'statice', share, tall: [0.28, 0.48], thick });
 const wormwood = (share: number): Grown => ({ form: 'wormwood', share, tall: [0.18, 0.36] });
 const cord = (share: number, high = 1.1): Grown => ({ form: 'cordgrass', share, tall: [0.6, high] });
@@ -27,6 +27,7 @@ const HEAPS: Group = { form: 'bindheap', share: 1, tall: [0.4, 0.8], many: [1, 3
 export const INNSMOUTH: Planting = {
   region: 'innsmouth',
   bands: { floor: 30, drift: 40, rise: 0.3 },
+  combed: { to: 1.25, wander: 1.1 }, // (the wind is off the sea, always: data/fogs.ts)
   places: [
     { // the level marsh: blond hay in its whorls, with dark swards of rush in it and red pans
       id: 'marsh', weight: 0.5, likes: {},
