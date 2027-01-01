@@ -44,7 +44,7 @@ most every card promises.)
 - Where an eye is most of a pixel's light the pixel keeps its own colour (`trueStep`), not the nearest of the realm's few.
 
 The pairs of eyes in the dark beyond the lantern (`darkEyes.ts`), the carriage horse's (`draftEyes.ts`), the eyes of the drawn sprites, and the lights a few models carry
-(`FAR_READ`) had the same fault and are on the same layer.
+(`FAR_READ`) had the same fault and are on the same layer. So are the eyes of the small lives (cats, rats, whippoorwills: `models/lifeShine.ts`, docs/FAUNA_MODELS.md), which shine by the same rule (`eyeShine.ts`).
 
 ## Seeing them
 

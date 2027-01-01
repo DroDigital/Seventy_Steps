@@ -5,6 +5,12 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **What crosses the night sky is really there.** The Night-gaunts, the Shantak and the Mi-Go that pass over you now and then have the bodies you fight them in. They beat their wings, swing about on the wind, lean into their turns, and go out of one side of the dark into the other.
+- **Birds, bats, moths, rats and cats with bodies of their own.** No more flat pictures. Crows look about, preen and shake themselves out on their perches, bow into each caw, then crouch and spring away. Gulls fling back their heads to call. Several on one stone stand side by side, each with room. Rats sit up to try the air. Bats sleep hanging in their wings. Cats wash, lie down, get up and stroll, in the five coats of the tale, and turn their heads after you.
+- **Cats sit on things.** No cat hangs in the air any more: each lies along its wall or its roof with all four feet on it, or sits in the street. Startle one on a wall, and it leaps down beside it.
+- **Dunwich's whippoorwills are alive,** and so are the cats about the brazier in Ulthar, those of its lane, and Saturn's on their black stair.
+- **Small eyes in your lantern.** A cat, a rat or a whippoorwill that turns its head to your light throws it back, blinks, and goes dark as it looks away.
+- **What stands on tables stands on them.** Books, bowls, lamps, bottles and candles in the strange places of the world no longer float over what they were put on.
 - **The revolver sounds like a revolver.** A hard crack and a punch, and the place answers: a moor rolls it away, a street slaps it back, a cellar rings. You hear the bullet strike again, too.
 - **Your weapons cut the air again.** Each has its own swish back, which had gone missing.
 - **One bell for an Elder Sign.** Finding one tolls the old bell alone, with no second bell over it.
