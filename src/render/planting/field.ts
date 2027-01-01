@@ -80,11 +80,11 @@ export function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
 }
 
 /** A plant's points as the builders lay them, for the program that is asked for ahead (render/kindsAhead.ts). */
-/** What of a square's points throws the moon's shadow: the same points, by the numbers that shadow's shader reads. */
-function thrownOf(geo: THREE.BufferGeometry, casts: Cut['casts']): THREE.BufferGeometry {
+/** What of some plants' points throws the moon's shadow (`casts`; all, when it is not said): the same points, by the numbers that shadow's shader reads. */
+export function thrownOf(geo: THREE.BufferGeometry, casts?: Cut['casts']): THREE.BufferGeometry {
   const thrown = new THREE.BufferGeometry();
   for (const name of ['position', 'aSway', 'aRoot', 'uv', 'normal', 'aWind'] as const) thrown.setAttribute(name, geo.attributes[name]!);
-  thrown.setIndex(new THREE.BufferAttribute(casts, 1));
+  thrown.setIndex(casts ? new THREE.BufferAttribute(casts, 1) : geo.index);
   thrown.boundingSphere = geo.boundingSphere;
   return thrown;
 }
