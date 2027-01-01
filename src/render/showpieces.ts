@@ -23,6 +23,7 @@ import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
 import { buildLantern, wearLantern } from './lanternBody';
 import { lanternModel } from './lanternModel';
+import { newSwing, swingLantern } from './lanternSwing';
 import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
@@ -197,7 +198,7 @@ export type Who = 'investigator' | 'companion';
 
 /** How a person is framed: whole, or from the waist up. */
 const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: number]>> = { whole: [0, 1.9], bust: [0.86, 1.93] };
-const people = new Map<string, { f: Figure; x: Exhibit; weapon: string; lamp: LanternState }>();
+const people = new Map<string, { f: Figure; x: Exhibit; weapon: string; lamp: LanternState; hangs: (time: number) => void }>();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
 const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
 
@@ -253,14 +254,14 @@ export type Burns = Pick<LanternAir, 'gain' | 'hood' | 'oil' | 'left'>;
 
 /** What his clothes go by on a page: they hang as they do on him, out of the wind (2026-12-30), and hang already when the page opens; a slow picture's time goes by in steps they can follow. */
 const HUNG = {
-  before: 1.2, step: 0.1, away: 1, // seconds: gone by before the first picture, the most at once, and how long unseen before they are hung anew
+  before: 1.2, step: 0.05, away: 1, // seconds: gone by before the first picture, the most at once, and how long unseen before they are hung anew
   feels: 0.4, // of a turn on the page, how much his clothes feel: it is the reader who turns him, not he who spins about
 };
 const UP = new THREE.Vector3(0, 1, 0);
-/** `f`: whose clothes they are, stood in `turner`, which the page turns about its upright. */
+/** `f`: whose clothes they are, stood in `turner`, which the page turns about its upright; and the lantern at his belt, which swings as it does in play, and which his skirts are laid about (2026-12-31: it hung as stiff as a rod there, through his coat). */
 export function hung(cloth: ReturnType<typeof createPlayerCloth>, f: Figure, turner: THREE.Object3D): (time: number) => void {
   let [was, faced, felt, laid] = [-Infinity, 0, 0, 0]; // when they last moved, how he faced then, how much of all his turning they have felt, and how he faces as his skirts lie
-  const node = new THREE.Vector3();
+  const node = new THREE.Vector3(), swing = newSwing();
   return (time) => {
     const faces = 2 * Math.atan2(turner.quaternion.y, turner.quaternion.w);
     if (!(time >= was && time - was < HUNG.away)) [was, faced] = [time - HUNG.before, faces];
@@ -268,8 +269,10 @@ export function hung(cloth: ReturnType<typeof createPlayerCloth>, f: Figure, tur
     if (steps) {
       const more = Math.atan2(Math.sin(faces - faced), Math.cos(faces - faced)) * HUNG.feels;
       for (let i = 1; i <= steps; i++) { // (a picture that was long in coming is not one jerk)
+        const at = was + ((time - was) * i) / steps;
         turner.quaternion.setFromAxisAngle(UP, felt + (more * i) / steps);
-        cloth?.(was + ((time - was) * i) / steps, false, true);
+        swingLantern(f, swing, at);
+        cloth?.(at, false, true);
       }
       turner.quaternion.setFromAxisAngle(UP, faces);
       turner.updateMatrixWorld(true);
@@ -292,11 +295,10 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: -0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
-    p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37) };
+    p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37), hangs: hung(createPlayerCloth(f), f, x.holder) };
     people.set(key, p);
-    x.hang = hung(createPlayerCloth(f), f, x.holder);
   }
-  const { f, x, lamp } = p;
+  const { f, x, lamp, hangs } = p;
   if (p.weapon !== weaponId) {
     p.weapon = weaponId;
     for (const [w, m] of Object.entries(f.arms ?? {})) m.visible = w === weaponId;
@@ -310,7 +312,9 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
       if (f.lamp) burnt = false;
     }
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
-    f.root.updateWorldMatrix(true, true);
+  };
+  x.hang = (time) => {
+    hangs(time);
     (burnt ? driveLantern : settleLantern)(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)
     burnt = true;
     if (f.lamp) f.lamp.clock.value = time;
