@@ -3,13 +3,13 @@
  * plants alone. The first picture of a place takes the time its land takes to be made, the next ones a few seconds. In the running game: tools/plant_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the
  * dev server (`npm run dev`).
  *
- *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
+ *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--timed] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
  * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (5.4), `up` metres over his feet (3.1), looking `down` degrees (14): as the game's own does. `--frames` takes a row
- * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--unplanted`: as the land was strewn before it was planted, for the picture beside. `--alone` lays the named forms of a realm side by side on bare ground, each of its
+ * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--timed` tells how long a frame takes with the plants and without them. `--unplanted`: as the land was strewn before it was planted, for the picture beside. `--alone` lays the named forms of a realm side by side on bare ground, each of its
  * `--levels` and as many of its variants as `--many`. `--bright` adds to the sky's light: to see form by, never how it looks.
  * `--life`: the small lives of a realm where they keep among what grows (data/fauna.ts, data/herds.ts): the nth nest or company of a kind, the investigator `--from` metres off, the lens `--away` metres from
  * it (0: the game's own lens, behind him), `--round` degrees about it; at picture number `--fright` it takes fright.
@@ -47,7 +47,7 @@ if (args.includes('--alone')) {
     shots.push({ name: '', url: shot.png });
   }
 } else for (const want of wants) {
-  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') ? 300 : 200), near: num('--near', 2) };
+  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') ? 300 : 200), near: num('--near', 2), timed: args.includes('--timed') };
   const beast = args.includes('--life');
   const [name, rest] = !beast && want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
   const [where, back, up, down, fov] = beast ? [want] : rest.split(':');

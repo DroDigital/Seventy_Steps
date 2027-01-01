@@ -88,6 +88,8 @@ export interface PlantShot {
   frames: number; gap: number;
   /** Chunks about him that are made. */
   near: number;
+  /** Whether to measure how long a frame takes. */
+  timed?: boolean;
 }
 
 const D = Math.PI / 180;
@@ -175,7 +177,24 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
     shots.push(picture());
   }
   const r = pipeline.renderer.info.render;
-  return { shots, info: { calls: r.calls, triangles: r.triangles, plants: world.plants.info() } };
+  const info = { calls: r.calls, triangles: r.triangles, plants: world.plants.info() };
+  return { shots, info: s.timed ? { ...info, ms: timed(s, v) } : info };
+}
+
+/** What a frame takes here (milliseconds, the middle of nine), with the plants and with them hidden, by turns, so that what else the machine does falls on both alike. */
+function timed(s: PlantShot, v: Seen): { whole: number; without: number } {
+  const gl = pipeline.renderer.getContext();
+  const took: [number[], number[]] = [[], []];
+  for (let k = 0; k < 20; k++) {
+    world.plants.group.visible = k % 2 === 0;
+    const began = performance.now();
+    light(s, v, 1, scene);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    if (k > 1) took[k % 2]!.push(performance.now() - began);
+  }
+  world.plants.group.visible = true;
+  const [whole, without] = took.map((t) => t.sort((a, b) => a - b)[4]!) as [number, number];
+  return { whole, without };
 }
 
 export interface LifeShot {
