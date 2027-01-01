@@ -127,8 +127,11 @@ export function squaresAbout(x: number, z: number, great = false): readonly (rea
   return out;
 }
 
-/** One moment of a company's life; `rang` is told of each that is touched. */
-export function drift(c: Company, dt: number, time: number, seen: Seen, rang: (m: Medusa) => void): void {
+/** What is told of a medusa: it has been touched; the light has come to it from one that was; a great one draws its hem in. */
+export type Told = (m: Medusa, what: 'touched' | 'answers' | 'pulls') => void;
+
+/** One moment of a company's life. */
+export function drift(c: Company, dt: number, time: number, seen: Seen, told: Told): void {
   const a = c.phase + (c.way * time * TAU) / c.lap;
   const cx = c.x + Math.sin(a) * c.roam * (0.8 + 0.2 * Math.sin(a * 3 + c.phase));
   const cz = c.z + Math.cos(a) * c.roam * (0.8 + 0.2 * Math.cos(a * 2 + c.phase));
@@ -187,6 +190,7 @@ export function drift(c: Company, dt: number, time: number, seen: Seen, rang: (m
     // the beat, and the throw of it while the hem comes in
     const was = m.beat;
     m.beat = (m.beat + (dt / m.period) * (m.starts > 0 ? 2.6 : 1)) % 1;
+    if (c.great && m.beat < was) told(m, 'pulls');
     const thrown = Math.max(0, drawnIn(m.beat) - (m.beat < was ? 0 : drawnIn(was)));
     const higher = Math.min(1, Math.max(-0.75, (m.floor + over - m.y) * 0.55));
     const force = thrown * MEDUSAE.push * (0.5 + m.size) * (1 + higher) * (m.starts > 0 ? 1.5 : 1);
@@ -205,12 +209,15 @@ export function drift(c: Company, dt: number, time: number, seen: Seen, rang: (m
     m.flare = Math.max(0, m.flare - dt * (0.35 + 0.5 * m.flare));
     m.rests = Math.max(0, m.rests - dt);
     m.starts = Math.max(0, m.starts - dt);
-    if (m.lights >= 0 && (m.lights -= dt) < 0) m.flare = Math.max(m.flare, 0.6);
+    if (m.lights >= 0 && (m.lights -= dt) < 0) {
+      m.flare = Math.max(m.flare, 0.6);
+      told(m, 'answers');
+    }
     const reach = Math.hypot(off, m.y - (me.y + 1.3));
     if (m.rests <= 0 && reach < m.size + MEDUSAE.touch) {
       [m.flare, m.rests] = [1, MEDUSAE.rest];
       for (const n of c.members) if (n !== m && n.lights < 0) n.lights = Math.hypot(n.x - m.x, n.y - m.y, n.z - m.z) / MEDUSAE.answer;
-      rang(m);
+      told(m, 'touched');
     }
   }
 }
