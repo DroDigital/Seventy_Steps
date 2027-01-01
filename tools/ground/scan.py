@@ -369,6 +369,13 @@ def engrave(g, line, deep=0.5, dark=0.45):
     return Ground(g.c * (1 - dark * line)[..., None], g.h * (1 - deep * line))
 
 
+def from_middle(x, ids, n):
+    """How many texels each texel lies along `x` from the middle of its own block, also where that block goes on over the tile's edge (by the mean itself, its canted face was broken there in a line)."""
+    a = x * (2 * np.pi / SIZE)
+    sin, cos = [np.bincount(ids.ravel(), w.ravel(), n)[ids] for w in (np.sin(a), np.cos(a))]
+    return np.angle(np.exp(1j * (a - np.arctan2(sin, cos)))) * SIZE / (2 * np.pi)
+
+
 def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.12, sunk=0.0):
     """Blocks with the faces of `stone`, each cut from another place of it and turned its own way, some higher and some canted; `joint` lies between them; `sunk`: the share of them it has covered."""
     ids, edge = blocks
@@ -385,8 +392,7 @@ def laid(blocks, stone, joint, seed, gap=0.03, bevel=0.05, uneven=0.16, vary=0.1
     warm = (rng.random(n) - 0.5) * vary * 0.5
     c = c * (tone_[inv][..., None] * (1 + warm[inv][..., None] * np.array([1.0, 0.1, -1.0])))
     a, cant = rng.random(n) * 2 * np.pi, rng.random(n) * uneven
-    mx, my = [np.bincount(inv.ravel(), w.ravel())[inv] / np.bincount(inv.ravel())[inv] for w in (xx.astype(float), yy.astype(float))]
-    lean = (np.cos(a)[inv] * (xx - mx) + np.sin(a)[inv] * (yy - my)) / SIZE * cant[inv] * 2.2
+    lean = (np.cos(a)[inv] * from_middle(xx, inv, n) + np.sin(a)[inv] * from_middle(yy, inv, n)) / SIZE * cant[inv] * 2.2
     top = 0.80 + (rng.random(n) - 0.5)[inv] * uneven + lean
     face = smooth(gap * 0.4, gap * 0.4 + bevel, edge)
     h2 = top * face ** 0.6 * (1 - 0.16 * (1 - h)) + 0.12 * (1 - face)

@@ -1,7 +1,7 @@
 """Each ground of the open land, and what it is made of (docs/GROUNDS.md says why). Means are display sRGB, beside the realm's tint (data/regions.ts)."""
 import numpy as np
 
-from scan import METRES, SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, fallen, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
+from scan import METRES, SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, fallen, from_middle, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
 
 
 # ---- Miskatonic
@@ -382,11 +382,9 @@ def slag():
     blocks = rubble(151, 8, 0.07)
     ids = blocks[0]
     rng = np.random.default_rng(152)
-    jj, ii = np.mgrid[0:SIZE, 0:SIZE] / SIZE * 2 * np.pi
     n = ids.max() + 1
-    mean = lambda x: np.bincount(ids.ravel(), x.ravel(), n) / np.maximum(np.bincount(ids.ravel(), minlength=n), 1)
-    off = lambda x: (np.angle(np.exp(1j * (x - np.arctan2(mean(np.sin(x)), mean(np.cos(x)))[ids]))) / (2 * np.pi)) * METRES  # metres from the middle of its own slab
-    x, y = off(ii), off(jj)
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+    x, y = [from_middle(w, ids, n) / SIZE * METRES for w in (xx, yy)]
     a = (rng.random(n) * 2 * np.pi)[ids]
     wide = (0.10 + 0.07 * rng.random(n))[ids]
     f, l = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
