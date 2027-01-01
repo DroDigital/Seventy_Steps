@@ -1,7 +1,7 @@
 /**
  * The shining growths of three realms (2026-12-31; data/wonders.ts GROWTHS): the fungi at the feet of the enchanted wood's oaks, the foxfire on Vermont's trunks, the gardens of Yuggoth. Where
  * they stand is worked out from the land (beds.ts); how brightly each burns, moment by moment, is their way of telling something: a wave that goes over the wood, a dark that passes over it, a
- * light that is handed on. Forms from render/growths.ts, a few of each, drawn instanced; the nearest lay a little light about them. Render only.
+ * light that is handed on. Those of the wood and the gardens are sculpts (sculpts.ts), the rest forms from render/growths.ts, a few of each; all are drawn instanced, and the nearest lay a little light about them. Render only.
  */
 
 import * as THREE from 'three';
@@ -9,14 +9,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../../core/geom';
 import { GROWTH_WAYS as W, GROWTHS, type GrowthDef } from '../../data/wonders';
 import { bracket, troop } from '../growths';
+import { FEET, SCULPT_GROWTH_FRAG, SCULPT_GROWTH_VERT } from '../shaders/sculptGrowth';
 import { GLOW_GROWTH_FRAG, GLOW_GROWTH_VERT } from '../shaders/glowGrowth';
 import { worldUniforms } from '../worldMaterial';
 import { chunksWithin, spotsOf, type Spot } from './beds';
 import type { GlowLights } from './glowLights';
 import type { Seen } from './medusaLife';
+import { sculptGeometry, sculptOf, type Sculpt } from './sculpts';
 
 const CAPACITY = 420; // of each form
 const FORMS = 4;
+const NEAR = 15; // metres within which a sculpt is drawn whole
 const WHITE = [1, 1, 1] as const;
 
 const fract = (v: number): number => v - Math.floor(v);
@@ -78,13 +81,29 @@ export interface GlowGrowths {
 export function createGlowGrowths(scene: THREE.Object3D, lights: GlowLights, kind: keyof typeof GROWTHS, near: (s: Spot) => void = () => undefined): GlowGrowths {
   const def = GROWTHS[kind];
   const salt = 0x67726f77 ^ kind.length * 7919;
+  let sculpt: Sculpt | null = null;
   let meshes: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; way: THREE.InstancedBufferAttribute }[] | null = null;
   const material = new THREE.ShaderMaterial({
     uniforms: { ...worldUniforms, uTone: { value: new THREE.Vector3(...def.tone) }, uSkin: { value: new THREE.Vector3(...def.skin) }, uSoil: { value: new THREE.Vector3(...def.soil) } },
     vertexShader: GLOW_GROWTH_VERT, fragmentShader: GLOW_GROWTH_FRAG, side: THREE.DoubleSide,
   });
-  const make = (): NonNullable<typeof meshes> => Array.from({ length: FORMS }, (_, k) => {
-    const from = growthGeometry(def.form, 31 + k * 17);
+  const sculpted = (from: Sculpt): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+    uniforms: {
+      ...worldUniforms, uTone: { value: new THREE.Vector3(...def.tone) }, uPicture: { value: from.skin }, uShines: { value: new THREE.Vector2(...(def.shines ?? [1, 0.5])) },
+      uFeet: { value: Array.from({ length: FEET }, (_, k) => new THREE.Vector4(...(from.told.feet?.[k] ?? [0, 0, 0]), from.told.tops?.[k] ?? 1)) },
+    },
+    vertexShader: SCULPT_GROWTH_VERT, fragmentShader: SCULPT_GROWTH_FRAG,
+  });
+  const make = (): NonNullable<typeof meshes> => {
+    sculpt = def.sculpt ? sculptOf(def.sculpt) : null;
+    const from = sculpt;
+    if (from) {
+      const skin = sculpted(from);
+      return from.lods.map((l) => batch(sculptGeometry(l), skin));
+    }
+    return Array.from({ length: FORMS }, (_, k) => batch(growthGeometry(def.form, 31 + k * 17), material));
+  };
+  const batch = (from: THREE.BufferGeometry, skin: THREE.ShaderMaterial): NonNullable<typeof meshes>[number] => {
     const geo = new THREE.InstancedBufferGeometry();
     geo.index = from.index;
     for (const [name, a] of Object.entries(from.attributes)) geo.setAttribute(name, a);
@@ -92,12 +111,12 @@ export function createGlowGrowths(scene: THREE.Object3D, lights: GlowLights, kin
     geo.setAttribute('aAt', at);
     geo.setAttribute('aWay', way);
     geo.instanceCount = 0;
-    const mesh = new THREE.Mesh(geo, material);
+    const mesh = new THREE.Mesh(geo, skin);
     mesh.frustumCulled = false;
     mesh.visible = false;
     scene.add(mesh);
     return { mesh, geo, at, way };
-  });
+  };
   const about = new Map<string, readonly Spot[]>();
   const met = new Set<Spot>();
   let looked = 0;
@@ -131,7 +150,7 @@ export function createGlowGrowths(scene: THREE.Object3D, lights: GlowLights, kin
       const counts = meshes.map(() => 0);
       let lit = 0;
       for (const { s, d } of near_) {
-        const k = Math.floor(s.seed * FORMS) % FORMS;
+        const k = sculpt ? Math.min(meshes.length - 1, d < NEAR ? 0 : 1) : Math.floor(s.seed * FORMS) % FORMS;
         if (counts[k]! >= CAPACITY) continue;
         const off = Math.hypot(s.x - seen.me.x, s.z - seen.me.z);
         if (off < 2.6 + s.size) { if (!met.has(s)) met.add(s), near(s); } else if (off > 7) met.delete(s);
