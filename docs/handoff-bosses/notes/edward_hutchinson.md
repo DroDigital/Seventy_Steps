@@ -8,3 +8,5 @@
 - v1 whole written; life row looks excellent (fold in walk/aside/turn). @1 hands-round-light too close: widen.
 - v2: blows done (recoveries: both hands palm down over the ground, `overL/overR`, in place of the clip's gunman's hooks). FOUND: `still.share` .7 scales HABITS too, so a hand pose got only 70 % there: still dropped, breath/shift lowered by as much instead.
 - v3 wounds filmed (v3_w.png): all distinct, but late (14-25) -> shorter, more hold; jaw was caught by region head (not: jaw); hood hand overshoots above the hood (a heavy blow scales strokes): aim lower; arm = hangs dead, forearm = flung open then clasped; far arm of `thigh` wanted the R signs. habits play at .7-1.0 at random: @1 stance solved wider.
+- v4_w: wounds right in kind; toned down arm/thigh arms for heavy blows. Next: :in=, :ahead, back, player view, @1.
+- @1 hands round a light THROWN AWAY: it is the ray's own wind-up (unfair). @1 is now both palms over the ground. Then tests, finals.
