@@ -1258,7 +1258,7 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
       float width = length(dpx.xz) + length(dpy.xz);
       float lace = mix(0.62 * foamCells(vWorld.xz * 3.1 + 0.25 * breath) + 0.38 * foamCells(vWorld.xz * 7.7 + 5.0), 0.3, smoothstep(0.05, 0.22, width)); // (finer than a pixel: its mean)
       float age = past < 0.0 ? -past / (1.1 + 1.3 * breath) : 0.3 + 0.5 * since / 2.4 + 0.12 * past;
-      float web = smoothstep(0.1 + 0.62 * age, 0.34 + 0.72 * age, lace) * (1.0 - smoothstep(0.55, 1.1, age));
+      float web = smoothstep(0.15 + 0.6 * age, 0.4 + 0.68 * age, lace) * (1.0 - smoothstep(0.55, 1.1, age));
       float stranded = past < 0.0 ? 1.0 : (1.0 - smoothstep(0.36, 0.46, h)) * smoothstep(0.0, 0.35, since) * 0.75;
       float brim = (1.0 - smoothstep(0.02, 0.05 + 0.07 * breath + width, abs(past + 0.04))) * smoothstep(0.02, 0.3, lace + 0.3 * breath);
       float foam = max(0.9 * brim, 0.85 * web * stranded) * smoothstep(0.22, 0.5, breath + 0.15 * brim);
