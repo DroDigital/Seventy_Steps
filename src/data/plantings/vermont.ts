@@ -36,7 +36,7 @@ export const VERMONT: Planting = {
       id: 'pasture', weight: 0.5, likes: {},
       floor: [grass(0.34), copper(0.2), grass(0.2, 0.3, 0.5), moss(0.12), copper(0.08), berries(0.06)],
       drifts: [open(0.16), hayfern(0.34), open(0.1), hayfern(0.2, 0.36, 0.56), { form: 'goldenrod', share: 0.1, tall: [0.6, 0.95] }, open(0.1)],
-      tall: { share: 0.24, of: [{ ...JUNIPERS, share: 0.66 }, { ...BIRCHES, share: 0.2 }, { ...HEMLOCKS, share: 0.14 }] },
+      tall: { share: 0.36, of: [{ ...JUNIPERS, share: 0.56 }, { ...BIRCHES, share: 0.34 }, { ...HEMLOCKS, share: 0.1 }] },
     },
     { // "precipices of fragrant brier and meadow-grass"
       id: 'steep', weight: 0.95, likes: { slope: [0.3, 0.5] },
@@ -54,13 +54,13 @@ export const VERMONT: Planting = {
       id: 'hem', weight: 1.02, likes: { shade: [0.01, 0.05, 0.16, 0.26] },
       floor: [grass(0.4), litter(0.35), berries(0.25)],
       drifts: [asters(0.32), { form: 'goldenrod', share: 0.13, tall: [0.65, 1] }, royal(0.2), young('beech', 0.12), { form: 'blueasters', share: 0.09, tall: [0.45, 0.7] }, hayfern(0.14)],
-      tall: { share: 0.24, of: [{ ...BEECHES, share: 0.4 }, { ...HOBBLES, share: 0.3 }, { ...BIRCHES, share: 0.3 }] },
+      tall: { share: 0.42, of: [{ ...BEECHES, share: 0.32 }, { ...HOBBLES, share: 0.22 }, { ...BIRCHES, share: 0.46 }] },
     },
     { // "solid, luxuriant masses of forest"
       id: 'wood', weight: 1.25, likes: { shade: [0.14, 0.34] },
       floor: [moss(0.3, 0.2), litter(0.2), berries(0.14), hummocks(0.14), firs(0.12), litter(0.1)],
       drifts: [woodfern(0.28), young('hemlock', 0.16), woodfern(0.12), hobble(0.15), open(0.05), young('beech', 0.13), hayfern(0.11, 0.34, 0.54)],
-      tall: { share: 0.4, of: [{ ...HEMLOCKS, share: 0.5 }, { ...BEECHES, share: 0.32 }, { ...HOBBLES, share: 0.18 }] },
+      tall: { share: 0.44, of: [{ ...HEMLOCKS, share: 0.46 }, { ...BEECHES, share: 0.28 }, { ...HOBBLES, share: 0.12 }, { ...BIRCHES, share: 0.14 }] },
     },
     { // "the endless trickle of brooks": one hears them, and sees the tussocks that stand in them
       id: 'spring', weight: 1.34, likes: { hollow: [0.55, 1] },

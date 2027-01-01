@@ -27,7 +27,7 @@ const SIZES = {
   lock: [128, 512], lockB: [128, 512], whorl: [256, 256], lain: [256, 256], lockside: [256, 128],
   rush: [256, 256], glass: [128, 128], glassmat: [256, 256], wrack: [256, 256], wrackside: [256, 128],
   statice: [256, 256], felt: [128, 256], feltside: [256, 128], cord: [256, 256], marram: [256, 256], marramfront: [256, 256],
-  reed: [128, 512], reedfront: [128, 512], reedbank: [256, 512], dock: [256, 256],
+  reed: [256, 512], reedfront: [128, 512], reedbank: [256, 512], dock: [256, 256],
   baytwig: [256, 256], bayside: [256, 256], plumtwig: [256, 256], plumside: [256, 256],
   heap: [256, 256], heapside: [256, 128], bindweed: [256, 512], rags: [128, 512], drowned: [256, 512], pole: [32, 256],
 } as const;
@@ -99,7 +99,7 @@ function plume(p: Pen, r: Rng, line: readonly Point[], long: number, way: number
   for (let q = 0; q < 34; q++) {
     const t = q / 34;
     const at = line[Math.min(n, Math.floor(t * (n + 1)))]!;
-    const reach = long * (0.3 + 1.2 * (1 - t) ** 0.8 * Math.min(1, 0.6 + t * 2)) * between(r, 0.6, 1.12);
+    const reach = long * (0.3 + 1.2 * (1 - t) ** 0.8 * Math.min(1, 0.6 + t * 2)) * between(r, 0.6, 1.12) * (way ? 1 : 0.56); // (from before it is blown at one, or away)
     const s = way || (q % 2 ? 1 : -1);
     const branch = trail(at, s * between(r, 0.05, 0.42), reach, s * (way ? between(r, 0.5, 1.4) : between(r, 0.2, 0.8)), 7);
     const own = k * between(r, 0.72, 1.06) * (0.84 + 0.2 * t);
@@ -114,14 +114,14 @@ function plume(p: Pen, r: Rng, line: readonly Point[], long: number, way: number
 /** One reed from foot to plume. `way` 1: as the wind has it, from the side; 0: from before. */
 function reedStem(p: Pen, r: Rng, x0: number, x1: number, high: number, way: number, k: number, wide = 1): void {
   const line = bow([x0, -3], [x1, high], way * -0.05, 24);
-  for (let q = between(r, 2, 4); q < 19; q += between(r, 1.1, 2.2)) {
+  for (let q = between(r, 2, 4); q < 19; q += way ? between(r, 1.1, 2.2) : between(r, 2, 3.6)) { // (from before they come at one: few are seen for what they are)
     const at = line[Math.floor(q)]!;
     const s = way || (r() < 0.5 ? 1 : -1);
-    const long = between(r, 46, 96) * wide;
-    const bent = r() < 0.2;
-    const a = s * between(r, 0.3, 0.85);
-    const blade = trail(at, a, long, s * (bent ? 2.2 : between(r, 0.4, 1.3)), 9);
-    p.stroke(blade, (t) => 4.2 * wide * Math.min(1, 0.4 + t * 3) * (1 - t) ** 0.7 + 0.4, leaf(r() < 0.72 ? SALT : DOCK, k * between(r, 0.72, 1.04), 0.15, 0.95, 2));
+    const long = (way ? between(r, 84, 158) * (1 - 0.3 * Math.abs(q / 11 - 1)) : between(r, 54, 104)) * wide;
+    const bent = r() < 0.22;
+    const a = s * (way ? between(r, 0.42, 0.9) : between(r, 0.16, 0.4));
+    const blade = trail(at, a, long, s * (bent ? 2.4 : way ? between(r, 0.5, 1.5) : between(r, 0.9, 2.2)), 12);
+    p.stroke(blade, (t) => 4.4 * wide * Math.min(1, 0.4 + t * 3) * (1 - t) ** 0.6 + 0.4, leaf(r() < 0.72 ? SALT : DOCK, k * between(r, 0.72, 1.04), 0.15, 0.95, 2));
   }
   p.stroke(line, tapered(2.5 * wide, 1.3), plain(SALT, k * 0.94, 0.15, 0.7));
   const top = line[24]!;
@@ -286,7 +286,7 @@ function paint(b: Brush): void {
       p.stroke(line, (t) => 2.6 * (1 - t) ** 0.55 + 0.4, plain(r() < 0.3 ? OLIVE : SALT, 0.6 + 0.46 * (k / 76), 0.02, between(r, 0.72, 1)));
     }
   }
-  reedStem(b.pen('reed'), r, 34, 62, 436, 1, 1);
+  reedStem(b.pen('reed'), r, 66, 98, 436, 1, 1);
   reedStem(b.pen('reedfront'), r, 62, 66, 440, 0, 1);
   {
     const p = b.pen('reedbank');
@@ -389,10 +389,10 @@ function paint(b: Brush): void {
   }
   {
     const p = b.pen('heapside');
-    for (let k = 0; k < 84; k++) {
-      const x = between(r, 18, 238);
-      const high = 100 * Math.sin((Math.PI * x) / 256) ** 0.6 * (1 - 0.66 * (k / 84)) * between(r, 0.72, 1);
-      heart(p, r, [x, high], Math.PI + (r() - 0.5) * 1.6, between(r, 18, 27), 0.64 + 0.4 * (k / 84));
+    for (let k = 0; k < 118; k++) { // (from its foot up, each row over the last)
+      const x = between(r, 16, 240);
+      const high = 106 * Math.sin((Math.PI * x) / 256) ** 0.5 * (0.12 + 0.88 * (k / 118)) * between(r, 0.78, 1.04);
+      heart(p, r, [x, high], Math.PI + (r() - 0.5) * 1.6, between(r, 18, 27), 0.5 + 0.5 * (k / 118));
       if (r() < 0.07) trumpet(p, r, [x, high], between(r, 6, 9), 0.94);
     }
   }
@@ -516,10 +516,12 @@ const wormwood: Form = {
       stand(b, r, ['feltside'], 3, 2.2, 1, 0.2, 1, { light: [0.66, 1.02], flutter: 0 }, 1);
       return;
     }
-    for (let k = 0; k < by(level, 9, 5, 0); k++) {
-      const yaw = k * 2.399 + r();
-      const line = stemLine(yaw, between(r, 0.6, 1.05), between(r, 0.3, 1.1), 0.1, by(level, 3, 2, 1), plus(v(0, -0.05, 0), bearing(yaw), 0.2));
-      b.strip(line, () => by(level, 0.34, 0.5, 0), bearing(yaw + 1.57), 'felt', { light: [0.55, 1.04], normal: unit(plus(UP, bearing(yaw), 0.5)), bough: [0, 0.04], phase: r() });
+    const n = by(level, 15, 8, 0);
+    for (let k = 0; k < n; k++) { // (it creeps: what is old lies out flat, and only the youngest, in the middle, stand)
+      const yaw = k * 2.399 + r() * 0.8;
+      const out = Math.sqrt((k + 0.5) / n);
+      const line = stemLine(yaw, between(r, 0.86, 1.05) * (1 - 0.62 * out), 0.3 + 1.25 * out * between(r, 0.8, 1.1), 0.34 * out, by(level, 3, 2, 1), plus(v(0, -0.05, 0), bearing(yaw), 0.1 + 0.3 * out));
+      b.strip(line, () => by(level, 0.23, 0.38, 0), bearing(yaw + 1.57), 'felt', { light: [0.55, 1.04], normal: unit(plus(UP, bearing(yaw), 0.5)), bough: [0, 0.04], phase: r() });
     }
   },
 };
@@ -550,13 +552,13 @@ const reed: Form = {
       b.card(v(0, -0.02, 0), 0, 0.94, 0.14, by(level, 0.24, 0.3, 1), 'reedbank', 1, { light: [0.5, 1.03] });
       return;
     }
-    for (let k = 0; k < 5; k++) {
-      const at = plus(v(0, -0.02, 0), bearing(k * 2.4), k === 0 ? 0 : between(r, 0.06, 0.2));
+    for (let k = 0; k < 7; k++) {
+      const at = plus(v(0, -0.02, 0), bearing(k * 2.4), k === 0 ? 0 : between(r, 0.06, 0.24));
       const yaw = (r() - 0.5) * 0.7;
-      const high = between(r, 0.78, 1.02);
+      const high = between(r, 0.66, 1.02);
       const [phase, lean] = [r(), between(r, 0.02, 0.12)];
       const o: Make = { light: [0.45, 1.05], phase, bough: [0, 0.05], flutter: 0.14 };
-      sheer(b, at, yaw, high, 0.125, 'reed', 4, o, lean);
+      sheer(b, plus(at, bearing(yaw), 0.07), yaw, high, 0.25, 'reed', 4, o, lean);
       b.card(at, yaw, high * 0.97, 0.12, 0.11, 'reedfront', 3, o);
     }
   },
@@ -603,9 +605,9 @@ const bindheap: Form = {
   make(b, level, r) {
     const wide = by(level, 1.3, 1.6, 3.2);
     dome(b, r, 'heap', wide, 0.9, { light: [0.9, 0.9] }, level < 2);
-    for (let k = 0; k < by(level, 6, 4, 2); k++) {
-      const a = k * ((Math.PI * 2) / by(level, 6, 4, 2)) + r() * 0.4;
-      b.card(plus(v(0, -0.08, 0), bearing(a), wide * 0.74), a + Math.PI, by(level, 0.78, 0.8, 0.9), -0.28, by(level, 0.92, 1.4, 3), 'heapside', 1, { light: [0.52, 1.04], flex: 0.1, normal: unit(plus(UP, bearing(a), 0.8)) });
+    for (let k = 0; k < by(level, 7, 5, 2); k++) {
+      const a = k * ((Math.PI * 2) / by(level, 7, 5, 2)) + r() * 0.4;
+      b.card(plus(v(0, -0.08, 0), bearing(a), wide * 0.86), a, 1, -0.3, by(level, 0.96, 1.4, 3), 'heapside', 1, { light: [0.52, 1.04], flex: 0.1, normal: unit(plus(UP, bearing(a), 0.8)) });
     }
     if (level === 0) for (let k = 0; k < 5; k++) {
       const a = r() * 6.28;
