@@ -93,8 +93,8 @@ vec4 scaled(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   return vec4(light, 1.0 - through) * fade;
 }
 
-// Lenses: smooth cloud that stands over hills and does not drift, plate upon plate. (bearing, height, half its width, how thick it is for that)
-const vec4 LENSES[7] = vec4[7](vec4(-0.05, 0.42, 0.4, 0.5), vec4(0.86, 0.3, 0.27, 0.6), vec4(-1.0, 0.36, 0.33, 0.5), vec4(2.35, 0.4, 0.42, 0.42), vec4(-2.3, 0.3, 0.3, 0.56), vec4(1.6, 0.56, 0.26, 0.44), vec4(-1.65, 0.72, 0.36, 0.4));
+// Lenses: smooth cloud that stands over hills and does not drift, a pile of plates with their rims turned to the moon. (bearing, height, half its width, how thick it is for that)
+const vec4 LENSES[7] = vec4[7](vec4(0.1, 0.5, 0.42, 0.3), vec4(1.02, 0.36, 0.34, 0.34), vec4(-1.12, 0.4, 0.36, 0.3), vec4(2.35, 0.42, 0.44, 0.27), vec4(-2.3, 0.36, 0.36, 0.32), vec4(1.7, 0.68, 0.28, 0.28), vec4(-1.72, 0.76, 0.34, 0.27));
 vec4 lensed(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   if (d.y < 0.05) return vec4(0.0);
   float az = atan(d.x, d.z);
@@ -106,27 +106,32 @@ vec4 lensed(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   for (int i = 0; i < 7; i++) {
     vec4 L = LENSES[i];
     float fi = float(i);
-    float breath = 1.0 + 0.04 * sin(uTime * 0.05 + fi * 2.0);
-    vec2 q = vec2(turnTo(az, L.x) * cos(el), el - L.y) / (L.z * breath);
-    if (abs(q.x) > 1.2 || abs(q.y) > 0.8) continue;
-    q.y += 0.03 * (sn(vec2(q.x * 1.7 + fi, uTime * 0.02), fi) - 0.5) + 0.07 * q.x * sin(fi * 2.1);
-    for (int k = 0; k < 3; k++) { // the plates, the lowest the widest
+    vec2 q = vec2(turnTo(az, L.x) * cos(el), el - L.y) / (L.z * (1.0 + 0.03 * sin(uTime * 0.05 + fi * 2.0)));
+    if (abs(q.x) > 1.15 || abs(q.y) > 0.62) continue;
+    float px = skyPx / (L.z * L.w);
+    q.y += 0.035 * (sn(vec2(q.x * 1.6 + fi, uTime * 0.012), fi) - 0.5) + 0.05 * q.x * sin(fi * 2.1); // the wave of air it stands in
+    float moonward = turnTo(maz, L.x);
+    float behind = 0.5 + 0.5 * cos(moonward); // 1: it stands before her
+    for (int k = 0; k < 4; k++) { // the plates, the lowest first, for it lies before the rest
       float fk = float(k);
-      float w = 1.0 - 0.2 * fk - 0.08 * sin(fi * 5.0 + fk);
-      vec2 e = vec2((q.x - 0.1 * fk * sin(fi * 3.0)) / w, (q.y - L.w * (0.4 * fk - 0.34)) / L.w);
+      float w = (k == 0 ? 0.72 : k == 1 ? 1.0 : k == 2 ? 0.84 : 0.5) + 0.06 * sin(fi * 5.0 + fk * 2.0);
+      float mid = 0.52 * fk - 0.78; // they lie so close that each rests in the next
+      vec2 e = vec2((q.x - 0.09 * sin(fi * 3.0 + fk * 1.7)) / w, q.y / L.w - mid);
       if (abs(e.x) >= 1.0) continue;
-      float thick = pow(1.0 - e.x * e.x, 0.72) * (0.36 - 0.04 * fk);
-      float y = e.y > 0.0 ? e.y : e.y * 2.6; // flat beneath, domed over
-      float in1 = smoothstep(thick, thick - 0.05 - 0.05 * abs(e.x), abs(y));
-      if (in1 <= 0.0) continue;
-      vec3 n = normalize(vec3(e.x * 0.8, y / max(thick, 0.04), 0.6));
-      vec3 l = normalize(vec3(sin(maz - az), 0.45 + 0.5 * (mel - el), 0.25 - 0.5 * cos(maz - az))); // from the moon: from behind it, from its side, or from behind the eye
-      float day = smoothstep(-0.35, 0.95, dot(n, l));
-      float band = 0.5 + 0.5 * sin(y * 46.0 / (0.5 + thick) + fi + 2.6 * sn(vec2(e.x * 2.4, fk), fi)); // the laminae in it
-      float rim = smoothstep(thick - 0.12, thick - 0.02, abs(y));
-      float under = smoothstep(0.1, -0.9, y / max(thick, 0.04));
-      vec3 c = tone * (0.55 + 0.6 * band * day - 0.35 * under) + mc * (0.2 + 0.7 * exp(-a * 1.7)) * day * (0.4 + 0.3 * band) + mc * 0.5 * exp(-a * 2.6) * rim * smoothstep(0.55, 0.0, dot(n, l) - 0.3);
-      float op = in1 * (0.95 - 0.35 * smoothstep(0.7, 1.0, abs(e.x)));
+      float fall = 1.0 - e.x * e.x;
+      float over = 0.62 * pow(fall, 0.85); // domed over...
+      float under = 0.14 * pow(fall, 0.6); // ...and nearly flat beneath
+      if (e.y > over || e.y < -under) continue;
+      float v = (e.y + under) / max(over + under, 0.01); // 0 at its belly, 1 at its back
+      float ragged = 0.12 * (sn(vec2(e.x * 5.0 + fi * 3.0, fk + uTime * 0.01), 7.0) - 0.3);
+      float tip = smoothstep(1.0, 0.72 + ragged, abs(e.x)); // its ends run out to nothing
+      float op = smoothstep(0.0, 1.6 * px + 0.06, over - e.y) * smoothstep(0.0, 1.2 * px + 0.02, e.y + under) * tip * 0.96;
+      float toward = smoothstep(-1.0, 1.0, e.x * sign(moonward)); // the end of it that is on her side
+      float grain = 0.5 + 0.5 * sin(v * 15.0 + 1.6 * sn(vec2(e.x * 1.8, fk + fi), 3.0)); // the layers of it
+      float back = smoothstep(0.25, 1.0, v);
+      vec3 c = tone * (0.34 + 0.62 * v + 0.12 * grain);
+      c += mc * (0.05 + 0.24 * exp(-a * 1.1)) * (0.25 + 0.75 * back) * mix(0.55, 1.0, toward) * (0.86 + 0.2 * grain) * (1.0 - 0.55 * behind * (1.0 - v));
+      c += mc * 0.62 * exp(-a * 2.3) * smoothstep(0.8, 1.0, v) * (0.4 + 0.6 * toward); // the silver of its edge
       light += through * op * c;
       through *= 1.0 - op;
     }
@@ -163,31 +168,32 @@ vec4 lidded(vec3 d, vec3 tone, vec3 mc, vec3 m, float a) {
   float worn = exp(-a * a / 0.03); // where the moon stands it is worn thin
   float opacity = (0.95 - 0.5 * worn * (1.0 - 0.5 * h)) * smoothstep(R - 1.0, R + 5.0, r) * smoothstep(0.0, 0.07, d.y);
   vec3 c = tone * (0.42 + 1.05 * h * (0.35 + 0.9 * day)) + mc * (0.42 * exp(-a * 3.4) + 0.03) * (0.25 + 0.75 * day) * (1.0 - 0.4 * h);
-  c += vec3(0.5, 0.52, 0.36) * lip * (0.32 + 0.4 * day) + vec3(0.16, 0.17, 0.11) * exp(-(r - R) / 60.0);
+  c += vec3(0.5, 0.52, 0.36) * lip * (0.2 + 0.34 * day) + vec3(0.12, 0.13, 0.085) * exp(-(r - R) / 44.0) * (0.5 + 0.7 * h);
   return vec4(c * opacity, opacity);
 }
 
-// Stratus that bars the lit side of the sky: long level banks, black before the light, their lower edges burning.
+// Stratus that bars the lit side of the sky: long level banks, black before the light, their bellies burning: gold low down, and up through red to a dull rose.
 float barsAt(vec2 p) {
   float w = sn(p * vec2(1.3, 5.0) + 3.0, 2.0) - 0.5;
   float y = p.y + 0.02 * w;
-  return 0.62 * sf(vec2(p.x * 0.85 + uTime * 0.0012, y * 11.0), 5.0) + 0.38 * sf(vec2(p.x * 2.4 + uTime * 0.0018, y * 34.0 + 3.0), 8.0);
+  return 0.6 * sf(vec2(p.x * 0.85 + uTime * 0.0012, y * 11.0), 5.0) + 0.4 * sf(vec2(p.x * 2.4 + uTime * 0.0018, y * 34.0 + 3.0), 8.0);
 }
 vec4 barred(vec3 d, vec3 tone, vec3 mc, float a) {
   float el = asin(clamp(d.y, -1.0, 1.0));
-  if (el < 0.0) return vec4(0.0);
-  float az = atan(d.x, d.z);
-  float off = turnTo(az, uSide.w);
+  if (el < 0.0 || el > 0.7) return vec4(0.0);
+  float off = turnTo(atan(d.x, d.z), uSide.w);
   vec2 p = vec2(off, el);
   float n = barsAt(p);
-  float cut = 0.455 + 0.22 * smoothstep(0.12, 0.6, el) + 0.07 * smoothstep(1.0, 2.4, abs(off));
-  float body = smoothstep(cut - 0.01, cut + 0.055, n);
+  float cut = 0.455 + 0.24 * smoothstep(0.1, 0.6, el) + 0.3 * smoothstep(1.3, 2.7, abs(off)); // (none at the back of the sky)
+  float body = smoothstep(cut - 0.012, cut + 0.06, n);
   if (body <= 0.0) return vec4(0.0);
-  float below = smoothstep(cut - 0.01, cut + 0.055, barsAt(p - vec2(0.0, 0.012)));
-  float lit = clamp(body - below, 0.0, 1.0) + 0.35 * body * (1.0 - body);
-  float glow = exp(-off * off / 0.9) * exp(-el * 2.4);
-  vec3 c = tone * mix(0.3, 0.62, smoothstep(0.15, 0.6, el)) + vec3(0.95, 0.36, 0.14) * lit * 0.62 * glow + vec3(0.1, 0.03, 0.035) * glow + mc * 0.24 * exp(-a * 3.5);
-  float opacity = body * 0.92 * smoothstep(0.0, 0.03, el) * smoothstep(0.75, 0.45, el);
+  float under = smoothstep(0.0, 0.075, n - barsAt(p - vec2(0.0, 0.016))); // it is its belly where there is less of it lower down
+  float thin = 1.0 - smoothstep(cut + 0.02, cut + 0.15, n);
+  float broken1 = smoothstep(0.34, 0.62, sf(vec2(off * 3.1 + 5.0, el * 9.0), 4.0)); // and the light does not find all of it
+  float glow = exp(-off * off / 0.8) * exp(-el * 3.4);
+  vec3 fire = mix(vec3(1.0, 0.56, 0.2), vec3(0.72, 0.17, 0.14), smoothstep(0.02, 0.24, el));
+  vec3 c = tone * mix(0.26, 0.6, smoothstep(0.15, 0.6, el)) + fire * under * thin * (0.2 + 0.8 * broken1) * 0.8 * glow + vec3(0.1, 0.03, 0.035) * glow + mc * 0.24 * exp(-a * 3.5);
+  float opacity = body * 0.92 * smoothstep(0.0, 0.03, el) * smoothstep(0.7, 0.4, el) * (1.0 - 0.5 * thin * smoothstep(0.14, 0.4, el));
   return vec4(c * opacity, opacity);
 }
 // the light that stands up out of it: a shaft, and the red reek about its foot
