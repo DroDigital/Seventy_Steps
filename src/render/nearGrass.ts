@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { CLIMATES } from '../data/foliage';
+import { isPlanted } from '../data/plantings';
 import { lookOf } from '../data/propLooks';
 import type { GroundTexture, RegionDef } from '../data/regions';
 import type { Game } from '../systems/components';
@@ -146,7 +147,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     held[s * 2 + 1] = wj;
     const [x, z] = [(wi + 0.15 + 0.7 * cellHash(wi, wj, 1)) * cell, (wj + 0.15 + 0.7 * cellHash(wi, wj, 2)) * cell];
     const gr = groundOf(x, z);
-    const climate = gr.region ? CLIMATES[gr.region.id] : undefined;
+    const climate = gr.region && !isPlanted(gr.region.id) ? CLIMATES[gr.region.id] : undefined; // (2027-01-01: a planted realm has its own carpet: render/planting/)
     const texture = gr.region && (gr.region.biome.patch && patchAt(x, z) ? gr.region.biome.patch : gr.region.biome.texture);
     const ground = texture ? NEAR_GROUND[texture] : undefined;
     const lie = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? lieAt(x, z) : null; // (2026-12-22: over the coast too, giving way to its strand)
