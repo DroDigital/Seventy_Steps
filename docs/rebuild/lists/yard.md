@@ -33,3 +33,4 @@ New England 1880 to 1930 unless said. Fences and walls are ONE STRAIGHT PIECE th
 - skiff_a — an old clinker-built rowing boat, bilge down, tilted, one strake stove in — 1.5×.7×3.8 — set:rowboat, work_skiff
 - lobster_pots_a — five old lath lobster pots stacked, rope and cork floats — 1.6×1.1×1.1 — new; harbours — B
 - net_rack_a — a drying rack of poles with a tarred net over it, hanging in folds — 2.6×1.7×.9 — set:sc_net_rack
+- skiff_stove_a — the same kind of boat, wrecked: heeled over on its bilge on dry land, one side stove in, ribs bare (split from skiff_a, which came out whole and upright, fit for the water) — 1.9×1.0×3.8 — set:work_skiff

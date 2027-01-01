@@ -45,7 +45,7 @@ x 0 to 90 (left to right) at z 0; one character = 1 m across, one line = 1 m up;
         ....  ..........................
         ..1.  ..........................           ....................
      2  ....  ..........................   ......  ....................
-        ....  ..........................   ..14..  ........15..........
+        ....  ..........................   ..14..  .........15.........
         ....  ..........................   ......  ....................
        ############################################################################################
     -2 ############################################################################...............#
@@ -201,7 +201,7 @@ and a groove worn in its edge by one hand taking one coin at a time. Take: Echoe
 
 **14 `front_hall`** (old). `hall`; x 34.6 to 41.4, z −17 to 5 (6.8 by 22); middle (38, −6); floor 0; 3 high. Words: THE TERRIBLE OLD MAN (kept). Across the whole front, 6.8 deep: settle, a barometer at STORM, a rack for canes with one place empty, the oaken door with its bar (shortcut); the window, whose lamp stands on its sill, so that all of Water Street may see it. A stone lies on the floor where a boy threw it, on a folded cloth, dusted. The plain boarded door stands open, and the mist.
 
-**15 `bottles`** (old; the boss). `hall`; x 42.6 to 62.8, z −13 to 7 (20.2 by 20); middle (52.7, −3); floor 0; 4 high. See 6.
+**15 `bottles`** (old; the boss). `hall`; x 42.6 to 63.4, z −13 to 7 (20.8 by 20); middle (53, −3); floor 0; 4 high. See 6.
 
 ## 4. The ways
 | From, to | At (x, z), sill | Broad, high | Kind | Form and leaf |
@@ -234,15 +234,15 @@ and a groove worn in its edge by one hand taking one coin at a time. Take: Echoe
 **The rest**: none, as today.
 
 ## 6. The fight
-**"A bare room on the ground floor."** Let it be bare: 20.2 by 20, and only 4.0 to the beams, the lowest and plainest of all the horrors' halls. Deck plank, holystoned white, running away from one; whitewashed board walls; seven beams across, each a ship's rib, with hooks and nothing on them. And at the far end **one table**, eight metres of plank on trestles, and on it the bottles: forty or so, squat, long, onion-shaped, case bottles, each with a thread from its cork and a lead at the end of the thread; two at the near end cleaner than
+**"A bare room on the ground floor."** Let it be bare: 20.8 by 20, and only 4.0 to the beams, the plainest of all the horrors' halls. Deck plank, holystoned white, running away from one; whitewashed board walls; seven beams across, each a ship's rib, with hooks and nothing on them. And at the far end **one table**, eight metres of plank on trestles, and on it the bottles: forty or so, squat, long, onion-shaped, case bottles, each with a thread from its cork and a lead at the end of the thread; two at the near end cleaner than
 the rest. One chair before it, with its back to one. He is in it.
-**Ring** r 9.5 about (52.7, −3): his tread's wave runs from 3 to 11 and dies on the walls; he walks slowly, and comes out of his own fog at any side; nothing stands in the ring, for his shipmates need all of it. The table stands beyond it, against the +x wall; it is not to be broken, nor walked behind.
+**Ring** r 9.5 about (52.3, −3): his tread's wave runs from 3 to 11 and dies on the walls; he walks slowly, and comes out of his own fog at any side; nothing stands in the ring, for his shipmates need all of it. The table (62.5 to 63.4) and the chair stand beyond it, by the +x wall; it is not to be broken, nor walked behind.
 **Light**: one lamp, on the table *behind the bottles*. It is the beam and the fire in one: it throws them down the white floor toward one, forty tall shadows with forty small ones swinging in them, slowly, not together. Moon in three small-paned windows over the table (the harbour, masts). Two others: the front hall's yellow behind one, a red ember in his pipe on the chair's arm. The rest dusk. No ring of hanging bottles, no carpet (what stands there today).
 **The leads tell the fight.** Before each of the shipmates comes, one lead begins to swing hard, and its shadow with it, on that side of the floor where he will stand: fair, to be read by whoever looks down. At the change of phase they all stop. Then all swing one way, and the lamp too, and the beams creak: the house rolls, once, like a ship that feels the sea (the picture leans two degrees and rights itself; nothing slides).
 **When he is dead** the leads hang still.
 
 ## 7. The outside
-On Water Street 24 m of old stone wall, 2.4 high, a wooden gate at (0, 0); behind it gnarled crowns, and under them the house: x 33 to 64, z −18 to 23, one storey, shingled roof coming down to a man's reach, silver-black, sagging, ridge at 10, one square chimney; no line in it straight. Small-paned windows, all dark but the one. On the ridge a vane, a brass whale. The painted stones show over the wall: a brow, a white eye. Rear wall on Ship Street (z 36, x 5 to 32): 3.4 high, ivy, the narrow oaken gate, one street lamp, the car standing at the kerb with
+On Water Street 24 m of old stone wall, 2.4 high, a wooden gate at (0, 0); behind it gnarled crowns, and under them the house: x 33 to 65, z −18 to 23, with a low covered way to x 71 at its −z corner; one storey and a loft under two shingled roofs that come down to a man's reach, silver-black, sagging, ridge at 10, one square chimney; no line in it straight. Small-paned windows, all dark but the one. On the ridge a vane, a brass whale. The painted stones show over the wall: a brow, a white eye. Rear wall on Ship Street (z 36, x 5 to 32): 3.4 high, ivy, the narrow oaken gate, one street lamp, the car standing at the kerb with
 its hood up and leaves on its seat. Harbour side: a bank of rock and old piles with a wet hole in it that nobody has gone into. From a hundred metres: the lowest roof of the street and the only one with a light.
 
 ## 8. Kept

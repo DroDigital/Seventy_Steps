@@ -233,7 +233,7 @@
    1.75,
    0.45
   ],
-  "count": 70,
+  "count": 63,
   "where": "cells: in the niches of the two long walls",
   "breaks": false,
   "moves": null,
@@ -249,7 +249,7 @@
    1.7,
    0.45
   ],
-  "count": 40,
+  "count": 34,
   "where": "cells: among the others",
   "breaks": false,
   "moves": null,
@@ -342,7 +342,7 @@
  },
  {
   "id": "grave_tablet_a",
-  "count": 3,
+  "count": 5,
   "where": "slab: leaning; reeds: two, to the shoulders in water"
  },
  {
@@ -367,7 +367,7 @@
  },
  {
   "id": "coffin_pine_a",
-  "count": 10,
+  "count": 8,
   "where": "sunken_door: on the shelves; reeds: two, afloat on end; bone_pit: two, broken"
  },
  {
@@ -412,7 +412,7 @@
  },
  {
   "id": "wall_tumbled_a",
-  "count": 8,
+  "count": 7,
   "where": "slab: the wall at the gap"
  },
  {

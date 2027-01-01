@@ -1,0 +1,30 @@
+export const meta = {
+  name: 'the-bench',
+  description: 'A bench in Blender where existing Tripo models are cut, joined, heaped and bent into new ones, with their own textures',
+  phases: [{ title: 'Bench' }],
+}
+const S = '$S'
+phase('Bench')
+return await agent(`You build **the bench**: the tool by which things this game already has as Tripo models become other, individual things, in Blender, without spending a credit. S=${S}
+
+The author's word (2027-01-01): "You may also edit some in blender to reuse them somewhere else and make them unique instead of relying too much on code based assets." And their standing rule: a model from Tripo wears Tripo's own textures: not repainted, not evened out, not made dull, their highlights left in; the parts of one thing matched in colour. The whole job has at most 300 Tripo generations; forty-eight dungeons and arenas and the open world want well over a thousand different things. So this bench is what makes the difference between a world of copies and a world of things.
+
+Read first, in one message: ${S}/notes/HANDBOOK.md (whole), ${S}/notes/ASSET_GUIDE.md, docs/FINISH.md in your copy, ${S}/bin/split_row.py (reads a raw model, tells its pieces, packs the islands of its unwrap onto a page of its own, writes a plain glb: take over what serves), tools/props/{glb,bake,parts,pages}.py in your copy (the bake that reads what you write), and three entries of tools/props/sources/yard.json. Your working copy: ${S}/wt/variants (branch wip/variants, made for you from wip/finish; if \`node_modules\` is missing you do not need it). The raw models lie in ${S}/raw/<id>/ (whole_plain.glb; parts_plain.glb where Tripo split them, each part a named node); which there are and what they are: \`${S}/venv/bin/python -I ${S}/bin/models.py status all\`, the sheets in ${S}/assets/sheets/. Blender is the Python module \`bpy\` in ${S}/venv/bin/python; run through \`${S}/bin/slot.sh blender ...\`.
+
+**What it must do.** One file of plain data describes each new thing (tools/props/variants/<group>.json; you decide the grouping), and \`tools/props/variants.py <group|id ...>\` makes it: ${S}/raw/<new id>/whole_plain.glb (and parts_plain.glb, if it breaks or moves), and its record in tools/props/sources/variants.json, in the shape the other records have, with what it was made from, so that the bake, the listing and the credits take it like any other. The deeds it knows:
+- **take** a whole model, or only some of its parts, or all but some (by the numbers a sheet of parts shows: make such a sheet, numbers readable on it);
+- **put** it: place, turn about any axis, one even scale, mirrored;
+- **cut**: by a plane or by a rough break (a plane thrown up by noise, the grain of wood longer than that of stone), keeping one side or both as two pieces; the wound closed and given a skin from the thing's own picture (the inside of a broken plank looks like raw wood, of a stone like its freshest face), never a flat colour;
+- **bend**: lean, sag, twist, taper, warp, so that two of a kind are two;
+- **heap**: let many pieces fall and come to rest with Blender's rigid bodies (chairs thrown on one another, coffins, bones, headstones, books, rubble), then frozen;
+- **drape**: a cloth simulated over things (dust sheets, a pall, a tarpaulin, a net), with a photographed linen or canvas from public/textures or ${S}/dl/surfaces (say which; its licence is CC0), worn and stained as such a cloth is;
+- **row/stack/ring** along a line, a circle or a height, with small differences of turn and place from a seed;
+- **match**: where parts of several models meet in one thing, a gentle multiplication that brings their colours to one light; nothing stronger.
+The islands of all sources go onto one page with even fineness (texels to the metre), nothing stretched, at the size the thing will stand at; what will never be seen (inside, under the heap) is dropped, by rays from outside, so that the triangles go where the eye is.
+
+**Prove it on real needs.** The designers' lists of what the places want are in ${S}/assets/needs/*.json (fields id, what, words, size, count, where, weight). Choose about twenty of them which can honestly be made from what is there now, of many kinds, and make them, for instance: a rank of pulled headstones leaned together, a stack of them lying flat, a coffin standing out of the clay by its foot, a handcart with a long box on it, two chairs face to face with their arms bound, a heap of chairs, a bier, a table on its side with a leg off, a fallen bookcase with its books, a shrouded heap of furniture, a broken column in three drums, a well without its roof, a burst barrel, a barricade of pews or planks, two crates and a trunk under a tarpaulin, one halberd alone, three leaning in a corner, a kettle hat on the floor. Each must be what its words say, else take another.
+Draw them on sheets (\`${S}/assets/store_look.py\`, from five sides; and for the best six a proper render in Blender from eye height in a dim warm light), open every sheet, and judge with the eyes of someone who knows the sources: does one see at once that it is the same barrel? Do things rest on one another, or float, or sink in? Is every wound believable? Three rounds.
+
+**Then write it down**: docs/BENCH.md (how to describe a thing, all deeds with an example of each, how long one takes, what does not work), a line for each new file in docs/MAP.md and for the command in docs/TOOLS.md, and a test that holds what can break silently (tests in this repository are vitest; a small one that checks the data files: every source exists in the records, every id is unique and not one of the library's; no Blender in it).
+
+Save as the handbook says: progress note docs/rebuild/progress/variants.md early, commits in small steps. End your commit messages with the two attribution lines of the handbook. Do not push. Your last message is for the lead alone: what stands, how one describes a thing in ten lines, the sheets to look at, what falls short, which of the needs you made (ids).`, { label: 'bench', phase: 'Bench', effort: 'high' })

@@ -96,6 +96,22 @@
   "weight": 2
  },
  {
+  "id": "window_barred_ash",
+  "what": "the front of Nabby's room with the small barred window, that goes to dust",
+  "words": "One piece of an attic wall of a New England farmhouse of 1730, front view, flat, standing level, about twice as broad as high: four wide pine boards laid across, between two hewn studs, in their middle one small square window, two hands broad, half covered by four crude wooden bars nailed over it on the inside with bent hand-forged nails, two dim old panes behind them. All the wood one matt ash grey, dry as cinder, its edges crumbling, hair cracks running out from the window's corners, a little loose ash along its foot; the nails rust brown. Photographic realism, true wood grain under fine ash, every board and bar readable as its own piece.",
+  "not": "cartoon, stylised, toy, glowing, text, letters, ground plane, pedestal, base plate, light through window, glow, whole room, curtain, face, brick, iron grille",
+  "size": [
+   3.0,
+   1.6,
+   0.2
+  ],
+  "count": 1,
+  "where": "nabby: in the west wall",
+  "breaks": true,
+  "moves": null,
+  "weight": 2
+ },
+ {
   "id": "front_door_bar",
   "what": "the front door with the heavy extra bar",
   "words": "One front door of a New England farmhouse of about 1700, seen from the inside, standing upright by itself, about twice as high as it is wide: heavy double boards studded with rows of rose-head nails, two long strap hinges, an iron latch, and across its middle one heavy square oak bar, longer than the door is wide, resting in two wrought iron hooks. All its wood ash grey and dry, corners crumbled, the iron dark and sound. Photographic realism, true wood grain, every board and the bar readable as their own pieces.",

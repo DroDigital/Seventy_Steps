@@ -24,91 +24,100 @@ Dunwich. Tale: "The Dunwich Horror" (H. P. Lovecraft, written 1928, Weird Tales,
 A house that is a lid on three low rooms. From the yard it is the biggest thing in the valley, and it has no windows: every one is boarded, every lower door barred. Its one open door is where no door should be, high in the gable, close against the hill, at the top of a ramp with cleats for hooves; and one sees it in the first minute, through the bars of a gate that is locked from the other side.
 What was driven up there was driven in from the sheds. One goes the way of the cattle, as far as the gap in the slats; then over all of it, by the hayloft and the field above the roof; then down through the torn lean-to into the rock, and from the rock up into the shut rooms, where the ceiling drips. Out of them one steps on the ramp's own ground.
 
-x from -40 (left) to 24; one sign 1.5 m, one line 3.0 m
+The numbers: 1 `yard`, 2 `toolhouse`, 3 `shed`, 4 `garret`, 5 `penrow`, 6 `hayloft`, 7 `stalls`, 8 `hay_stair`, 9 `barn`, 10 `pasture`, 11 `loft`, 12 `goldcellar`, 13 `kitchen`, 14 `boarded`, 15 `bookroom`, 16 `backhall`, 17 `landing`, 18 `upstairs`. A letter is 1.5 m, a line 3 m in the plans and 1.5 m in the section.
+
 ```
-15     ---------------------------------
-12     |                   ||          |
- 9  ---|upstairs: one void ||          |-hay-
- 6  |  |                   || landing  |=====
- 3  lof|kitche===board=bh===|          |-pen-
- 0  |  |=gold============== =================
--3  ============
--6
+
+    ---------------------
+    |                   ||          |
+    |                   ||          |
+    |                   ||          |
+    |                   ||          |
+----|                   ||          |-----
+|  ||         18        ||          || 6 |
+=H==_____________________\          |_____
+|H |-------------------- |\\        |-----
+|H ||   13  ||  14 | 16| |  \\17    || 5 |
+=H==____________________ ______\\\________
+|H |---------
+|H11|   12  |
+_H___________
 ```
 
 West is left. From north to south the ground goes: field +4.7 to +8.4, against the house's back; house; yard 0.
 
-The ground (`kitch` the kitchen; `boa` the old man's room, `boo` the books, `b` the back hall; `lof` the lean-to; `landing` is the court of the runway):
+The ground (north is up; `landing` is the court of the runway, `boarded` the old man's room, `loft` the lean-to):
 
-x -40 (left) to 25 (right), z -102 (top, north) to 2; one sign is 1.5 m across, one line 3.0 m
 ```
-                           ..##########
-                           ###........#
-                          hay#........#
-                           #+#........#
-                             #.stalls.#
-                             #........#
-                             #........#
-                             ##########
-                                     +
-...          #########   ########### ####
-###          #boo.##.#   #.........# #..#
-lof+#######  #####+#.#   #.........# #..#
-... #.....#  ##+####b#   #.........# #..#
-    #kitch#+ #boa.##.#   #.landing.#=pen#
-    #######  ######### + #.........# #..#
-       +                 #.........# #..#
-   ##################### ########### #..#
- ##....................#     +       ####
-#.......................###########   +
-#.................................# #####
-#.................................# #...#
-#.................................#+#she#
-#.................................# #...#
-#...............yard..............# #####
-#####.............................#
-     #............................#
-#### #............................#
-#too+#............................#
-     ##...........................#
-       ####.......................#
-           ####..................##
-               #######.......####
-                      ###+###
+                           ###...........#
+                          #..............#
+                          #..............#
+                          #./+++.........#
+                          #.8+++...7.....#
+                           ###...........#
+                             #...........#
+                             #...........#
+                             #........++.#
+#####       ##############...........#++...#
+#====#      #...........##...........#.....#
+#=11=...........15.+++..##......//...#.....#
+#==+++..........++....16##......//...#.....#
+#==+++...13.....++......##.....17....#.....#
+    #...12..+++.14.....++++..........#..5..#
+    #...++..............##...........#.....#
+   #....++...........................#.....#
+ #...........................+++.....#.....#
+#............................+++.....#.++..#
+#.............................++.......++..#
+#......................................++..#
+#..................................+++.....#
+#..................................+++.3...#
+#..................................//......#
+#...................1......................#
+#....................................######
+#....................................#
+#..2+++..............................#
+#....................................#
+#....................................#
+      #..............................#
+         ##..........................#
+             #.....................##
+                   ##....++++..##
 ```
 
 Above (+4.5, +4.7; the field):
 
-x -40 (left) to 25 (right), z -114 (top, north) to -24; one sign is 1.5 m across, one line 3.0 m
 ```
-########################################
-#......................................#
-#........................###############
-#.......................#      +
-#.......................#    ##########
-#...........pasture.....#    #........#
-#.......................#    #........#
-#.......................#    #........#
-#.......................#    #..barn..#
-#.......................#    #........#
-#.......................#    #........#
-#########################    ##########
-                                      +
-    ####################             ####
-    #..................#             #..#
-    #..................#             #..#
-    #....upstairs......#             #..#
-    #..................#             lof#
-    ####################             #..#
-                                     #..#
-                                     #..#
-                                     ####
-                                      +
-                                    #####
-                                    #...#
-                                    #gar#
-                                    #...#
-                                    #####
+#.........::::::::://////////.............#
+#....//////:::::::://////////.............#
+#....//////:::::::://////////.............#
+#....//////:::::::://////////..++++.......#
+#....//////:::::::://///////...++++.......#
+#....//////:::::::::.......::8++.........#
+#....//////:::::10::.......://...........#
+#....//////:::::::::.......###...........#
+#....//////:::::::::.......###.....9.....#
+#....//////:::::::::.......###...........#
+#....//////:::::::::.......# #...........#
+#....//////:::::::::.......# #...........#
+#.+.////////::::::::.......# #.........++#
+#.++////////..............#   ########.++..#
+#=11=.....................#         ##.....#
+##===...................+++         ##.....#
+####...........18.........#         ##.....#
+####......................#         ##.....#
+   #......................#         ##..6..#
+   #......................#         ##.....#
+   ########################         ##.....#
+ ##########################         ##.....#
+######################################.++..#
+#####################################..++..#
+###################################==..++..#
+###################################1++.....#
+#####################################..4...#
+#####################################......#
+#####################################......#
+###########################################
 ```
 
 **Vast and close.** The yard, 50 m; a tool-house; a low cow-run; the byre, under three metres; the barn, eleven metres to its ridge; the field and the whole sky; a lean-to one goes down by ladder; a hole in the rock; three rooms where a tall man stoops, with twelve metres of black over them; the ramp; and then that black itself, thirty metres long.
@@ -119,90 +128,108 @@ x -40 (left) to 25 (right), z -114 (top, north) to -24; one sign is 1.5 m across
 
 ## 3. The chambers
 
-| id | kind | outline (m) | middle (x, z) | turn | floor | springs | top | foes |
-|---|---|---|---|---|---|---|---|---|
-| `yard` | court | poly −2.5,−0.5 2.5,−0.5 14,−6 14,−44.8 −2.4,−44.8 −2.6,−51 −33.8,−51 −38,−44 −38,−25 −31,−24 −31,−12 −18,−5 | | 0 | 0 | 14 | 14 | 1 |
-| `toolhouse` | hall | rect 6 × 8 | −35.6, −18 | 0 | 0 | 2.6 | 4.4 | 1 |
-| `shed` | hall | rect 8 × 14 | 19.2, −34 | 0 | 0 | 3 | 3.3 | 1 |
-| `garret` | hall | rect 8 × 14 | 19.2, −34 | 0 | 4.7 | 6 | 8.2 | 0 |
-| `penrow` | passage | rect 6 × 28.4 | 19.6, −58.6 | 0 | 0 | 3 | 3.3 | 1 |
-| `hayloft` | hall | rect 6 × 28.4 | 19.6, −58.6 | 0 | 4.7 | 6 | 8.6 | 0 |
-| `stalls` | hall | rect 15 × 24 | 13, −87 | 0 | 0 | 3 | 3.4 | 3 |
-| `hay_stair` | stair | rect 2.8 × 11 | 2.8, −92 | 0 | 0 | 7.4 | 7.8 | 0 |
-| `barn` | hall | rect 15 × 24 | 13, −87 | 0 | 4.7 | 10 | 15.5 | 2 |
-| `pasture` | court | poly 22,−100.6 22,−111 −38.5,−111 −38.5,−73.6 −30,−75.6 −1,−75.6 −1,−100.6 | | 0 | 4.7 | 17 | 17 | 2 |
-| `loft` | shaft | rect 4.6 × 9 | −36.4, −66 | 0 | −3.6 | 6 | 7.6 | 0 |
-| `goldcellar` | cave | cave −32.5,−61 −32.5,−55.5 −29,−54.6 −22,−54.6 −21.5,−59 −25,−62 | | 0 | −3.6 | −1.6 | −1.1 | 1 |
-| `kitchen` | hall | rect 11 × 12 | −27, −59.6 | 0 | 0 | 3.2 | 3.4 | 1 |
-| `boarded` | hall | rect 9 × 8 | −15.4, −57.6 | 0 | 0 | 3.2 | 3.4 | 0 |
-| `bookroom` | hall | rect 9 × 7.6 | −15.4, −66.8 | 0 | 0 | 3.2 | 3.4 | 1 |
-| `backhall` | passage | rect 4.6 × 16 | −7.4, −62.6 | 0 | 0 | 3.2 | 3.4 | 0 |
-| `landing` | court | poly −1.4,−46.6 14.8,−46.6 14.8,−72 −1.4,−72 | | 0 | 0 | 14 | 14 | 0 |
-| `upstairs` | hall | rect 30 × 19 | −18, −62.6 | 0 | 4.5 | 8 | 15 | 0 |
-
 All twelve old ids are kept; `landing` is now what one lands on: the runway's own court. New: `toolhouse`, `garret`, `penrow`, `pasture`, `bookroom`, `backhall`, `goldcellar`.
 
-- **`yard`**: hard mud, dock and burdock, a well with a sweep; to the left the hill's foot and a tool-house, to the right a long grey shed, ahead the house: weathered clapboards, a roof with a back like an old horse's, a tin stovepipe wired to its corner. Its west end is burst: the gable gone, ribs of rafters standing against the sky, and the timbers scattered over the yard “like they’d ben dynamite inside”: beams, sheathing, a whole window with its
+- **`yard`** *court; poly, about 52 × 50 (x × z); high 14, roof sky; floor 0; middle (-10.6, -27.3).* Corners (x, z): (-2.5, -0.5); (2.5, -0.5); (14, -6); (14, -44.8); (-2.4, -44.8); (-2.6, -51); (-33.8, -51); (-38, -44); (-38, -25); (-31, -24); (-31, -12); (-18, -5). Decks: flight 1.4 broad from (13, -30.2) at 0 to (13, -36.8) at +4.7 (35°): the outside stair of the shed; floor at +4.7 (open under), x 12.3 to 14, z -38 to -36.8: its head.
+  hard mud, dock and burdock, a well with a sweep; to the left the hill's foot and a tool-house, to the right a long grey shed, ahead the house: weathered clapboards, a roof with a back like an old horse's, a tin stovepipe wired to its corner. Its west end is burst: the gable gone, ribs of rafters standing against the sky, and the timbers scattered over the yard “like they’d ben dynamite inside”: beams, sheathing, a whole window with its
   boards still nailed on. Black tar has run down the clapboards from the edge. Between them round prints a man could sit in. The strip goes off over the wall to the west. Foe: a **martense_degenerate** goes along the front wall, trying boards. Light: the moon; one yellow window, high in the shed's gable, right: somebody is in. From the gate: lit window, barred gate, ramp, high door, burst roof, from right to left, and the birds loud on the ridge.
-- **`toolhouse`**: windowless, sound, clapboarded tighter than the house: the first room it was kept in. The door swings; in the staple a stout lock, burst from inside. Scraped floor, polished boards to the height of a man's waist, all round, as a calf-pen's are; a ring in the wall; a trough; and marks of small teeth, not in rows. A **rat_swarm** under the trough. Nothing to take. The stench: here no more than a breath of it.
-- **`shed`**: tools, a cutter sleigh, harness for beasts there are none of, a grindstone, a row of eleven cow-bells on nails, each with a dab of the same tar. A **martense_degenerate** sits in the sleigh. Over it the garret floor, with the lamp's light through the joints.
-- **`penrow`**: the way to the slaughter: a run for cattle 28 m long under the hay, six stalls a side with chains, floor worn in one groove down the middle. Its west wall is slats, and between them stands, twelve steps off, the runway, its foot in the mud, its cleats black. It leads from the last stall: a door to it is nailed over. One **martense_degenerate** crouches in the fourth stall on the left, with a chain round its own ankle, long enough.
-- **`stalls`**: the byre in the barn's stone foot: low beams on posts, 3 m; the walls field-stone. A thin red cow lies dead in the only bedded stall, with small sores set about its throat, a white one beside it. Two **rat_swarms** in the bedding; a **thousand_young** stands where the bull's box is, in the dark, taller than its rails, its back pressed to the beams. Light: the hatch over the manger, a grey square with straw in it.
-- **`hay_stair`**: a boxed plank stair along the outside of the stone wall, slits of moon between the boards. Nobody.
-- **`barn`**: after the byre, height: threshing floor, two mows, tie-beams, a swallows' ridge eleven metres above. It is here that he read aloud. In the middle a chopping block as a desk, with a candle end; the four mow posts carry chalk: angles and curves, a boy's hand low down, the same hand higher, the same hand higher than the door. A **martense_degenerate** forks old hay from one mow to the other, and then back; another sleeps in the hay it is moving.
+  *Stands*: `timbers_burst` × 3 at (−30, −47.6), (−22, −39), (−33, −36): under the burst west end, and flung across the yard; `well_sweep` at (−9, −26): left of the way to the house; `cart_broken_a` at (9, −7.4): by the wall; `wall_tumbled_a` × 4 at (−30.4, −14), (−30.4, −20), (−37.4, −30), (−37.4, −37): the west wall, where the strip leaves.
+  *Foes*: `martense_degenerate` at (-14, -48, y 0): goes along the front wall, trying boards.
+- **`toolhouse`** *hall; rect 6 × 8; high 2.6, roof slant +1.8; floor 0; middle (-35.6, -18).*
+  windowless, sound, clapboarded tighter than the house: the first room it was kept in. The door swings; in the staple a stout lock, burst from inside. Scraped floor, polished boards to the height of a man's waist, all round, as a calf-pen's are; a ring in the wall; a trough; and marks of small teeth, not in rows. A **rat_swarm** under the trough (trough and pen are one piece). Nothing to take. The stench: here no more than a breath of it.
+  *Stands*: `pen_broken` at (−36, −21.4): smaller, in its corner.
+  *Foes*: `rat_swarm` at (-36.6, -20.4, y 0): under the trough.
+- **`shed`** *hall; rect 8 × 14; high 3, roof beams +0.3; floor 0; middle (19.2, -34).*
+  tools, a cutter sleigh, harness for beasts there are none of, a grindstone, a row of eleven cow-bells on nails, each with a dab of the same tar. A **martense_degenerate** sits in the sleigh. Over it the garret floor, with the lamp's light through the joints.
+  *Stands*: `sleigh_cutter` at (20.8, −29): its north end; `cowbells_nails` at (17, −40.7): on the wall by the cow-run's door, 1.8 m up; `tools_a` at (22.9, −34): on the east wall; `barrel_oak_a` × 3 at (15.8, −29), (15.8, −30.2), (16.8, −28.4): at the wall.
+  *Foes*: `martense_degenerate` at (19.6, -30, y 0): sits in the sleigh.
+- **`penrow`** *passage; rect 6 × 28.4; high 3, roof beams +0.3; floor 0; middle (19.6, -58.6).*
+  the way to the slaughter: a run for cattle 28 m long under the hay, six stalls a side with chains, floor worn in one groove down the middle. Its west wall is slats, and between them stands, twelve steps off, the runway, its foot in the mud, its cleats black. It leads from the last stall: a door to it is nailed over. One **martense_degenerate** crouches in the fourth stall on the left, with a chain round its own ankle, long enough.
+  *Stands*: `stall_chain_row` × 3 at (17.8, −49), (17.8, −59), (17.8, −69): the west side, their backs of slats toward the runway; `stall_chain_row` × 3 at (21.4, −49), (21.4, −59), (21.4, −69): the east side.
+  *Foes*: `martense_degenerate` at (19, -61.6, y 0): crouches in the fourth stall on the left, a chain round its own ankle, long enough.
+- **`stalls`** *hall; rect 15 × 24; high 3, roof beams +0.4; floor 0; middle (13, -87).*
+  the byre in the barn's stone foot: low beams on posts, 3 m; the walls field-stone. A thin red cow lies dead in the only bedded stall, with small sores set about its throat, a white one beside it. Two **rat_swarms** in the bedding; a **thousand_young** stands where the bull's box is, in the dark, taller than its rails, its back pressed to the beams. Light: the hatch over the manger, a grey square with straw in it.
+  *Stands*: `stall_chain_row` × 2 at (7.4, −78), (7.4, −83): the bedded stall and the next; `cow_dead_sores` × 2 at (8.8, −78), (9, −80.6): the red one, and the white beside it.
+  *Foes*: `rat_swarm` at (16, -80, y 0): in the bedding. `rat_swarm` at (10, -92, y 0): in the bedding. `thousand_young` at (17.4, -95.4, y 0): where the bull's box is, its back pressed to the beams.
+- **`hay_stair`** *stair; rect 2.8 × 11; high 7.4, roof slant +0.4; floor 0; middle (2.8, -92).* Decks: flight 2.4 broad from (2.8, -88) at 0 to (2.8, -94.8) at +4.7 (35°); floor at +4.7 (solid under), x 1.4 to 4.2, z -97.5 to -94.8: the head.
+  a boxed plank stair along the outside of the stone wall, slits of moon between the boards. Nobody.
+- **`barn`** *hall; rect 15 × 24; high 5.3, roof truss +5.5; floor +4.7; middle (13, -87).*
+  after the byre, height: threshing floor, two mows, tie-beams, a swallows' ridge eleven metres above. It is here that he read aloud. In the middle a chopping block as a desk, with a candle end; the four mow posts carry chalk: angles and curves, a boy's hand low down, the same hand higher, the same hand higher than the door. A **martense_degenerate** forks old hay from one mow to the other, and then back; another sleeps in the hay it is moving.
   Great doors stand open north to a field that lies level with this floor.
-- **`hayloft`**: loose hay to the knee under the slope of the roof, twenty-eight metres; barrels of nails, a hoist wheel. Trap: the boulder's, kept, "Something unseen shoves things down the loft.": barrels, one after another, down the middle; one stands aside in the bays. Half way the hay door, open, with its beam and rope: across from it, sixteen metres off, level with the eye, is the high plank door, ajar.
-- **`garret`**: he “was living in one of the sheds”. Under the slope a room with a lamp lit. Two beds end to end, made up as one; under them a pair of boots that are not made for feet; clothes cut and let out and let out again, all with a fringe of coarse black hair inside the waist; on a nail, the coat. An old bureau for a desk, ruled ledgers, ink still wet. Birds' feathers on the sill. Nobody. He is over there, with the lamp burning here, as he has always gone. Echo casket (`cache`)
+  *Stands*: `block_reading` at (12.4, −88): the middle of the threshing floor; `hay_bale_a` × 4 at (7, −78), (18.8, −78), (7.4, −82), (19, −86): in the mows; `tools_a` at (6.2, −97.6): by the great doors; `sacks_a` × 2 at (19.4, −96), (6.6, −86): by the mow.
+  *Foes*: `martense_degenerate` at (9, -81, y 4.7): forks old hay from one mow to the other, and then back. `martense_degenerate` at (17.6, -82, y 4.7): asleep in the hay that is being moved.
+- **`hayloft`** *hall; rect 6 × 28.4; high 1.3, roof truss +2.6; floor +4.7; middle (19.6, -58.6).*
+  loose hay to the knee under the slope of the roof, twenty-eight metres; barrels of nails, a hoist wheel. Trap: the boulder's, kept, "Something unseen shoves things down the loft.": barrels, one after another, down the middle; one stands aside in the bays. Half way the hay door, open, with its beam and rope: across from it, sixteen metres off, level with the eye, is the high plank door, ajar.
+  *Stands*: `keg_a` × 6 at (19, −71.6), (19.8, −71.6), (20.6, −71.6), (19.4, −70.6), (20.2, −70.6), (18.4, −70.8): the nail-kegs that are pushed down; `hay_bale_a` × 6 at (17.4, −68), (21.8, −64), (17.4, −60), (21.8, −56), (17.4, −52), (21.8, −48): at the sides, with bays between.
+- **`garret`** *hall; rect 8 × 14; high 1.3, roof truss +2.2; floor +4.7; middle (19.2, -34).*
+  he “was living in one of the sheds”. Under the slope a room with a lamp lit. Two beds end to end, made up as one; under them a pair of boots that are not made for feet; clothes cut and let out and let out again, all with a fringe of coarse black hair inside the waist; on a nail, the coat. An old bureau for a desk, ruled ledgers, ink still wet. Birds' feathers on the sill. Nobody. He is over there, with the lamp burning here, as he has always gone. Echo casket (`cache`)
   beneath the bureau. A door on an outside stair to the yard, bolted within: first way back.
-- **`pasture`**: out of the barn's upper doors into air: a stony field that climbs west behind the barn and along the back of the house, whose roof comes down into the hill there like an eyelid: one can lay a hand on the shingles. From its height (+8.4) one looks over ridge and yard to the gate; and at the west end down into the burst roof: black, and something in it goes in and out like a small sea on a beach. Two rows of hides on a fence, with holes. A **mi_go** stands on the wall at the top,
+  *Stands*: `bed_double_long` at (22.4, −34.6): under the slope of the roof; `bureau_ledgers` at (18.4, −27.6): under the lit window of the south gable, the lamp on it; `lamp_oil_a` at (18.4, −27.7): lit; `coat_enormous` at (22.8, −40): on its nail; `casket_echo_a` at (18.6, −27.9): beneath the bureau.
+  *Finds*: an Echo casket at (18.6, -28, y 4.7): beneath the bureau.
+- **`pasture`** *court; poly, about 60 × 37 (x × z); high 12.3, roof sky; floor +4.7; middle (-15.2, -95.1).* Corners (x, z): (22, -100.6); (22, -111); (-38.5, -111); (-38.5, -73.6); (-30, -75.6); (-1, -75.6); (-1, -100.6). Decks: floor at +8.4 (solid under), x -24 to -11, z -111 to -75.6: the height of the field, level with the eaves; ramp 9.6 broad from (2, -105.8) at +4.7 to (-11, -105.8) at +8.4 (16°): the field climbs west; ramp 34 broad from (-24, -91) at +8.4 to (-33, -91) at +4.7 (22°): and falls to the lean-to at the corner of the house.
+  out of the barn's upper doors into air: a stony field that climbs west behind the barn and along the back of the house, whose roof comes down into the hill there like an eyelid: one can lay a hand on the shingles. From its height (+8.4) one looks over ridge and yard to the gate; and at the west end down into the burst roof: black, and something in it goes in and out like a small sea on a beach. Two rows of hides on a fence, with holes. A **mi_go** stands on the wall at the top,
   looking at the house also; a **martense_degenerate** digs. Below, at the corner, the lean-to's roof is torn.
-- **`loft`**: down through it: a lean-to between house and rock, three floors of a ladder: the torn top (+4.7), a deck (0), a cut in the rock (−3.6). Slab wood, old doors, eel-pots. From the deck a cupboard's back can be kicked through into the kitchen. If one does not see that, there is the cut.
-- **`goldcellar`**: under the kitchen hearth, hacked out of the hill, 2 m high at the best: crocks, a cradle with the bottom out, and at the end four small chests, three empty, the fourth with the old gold: big thin coins, foreign, bitten: the spoil (`hoard` small: 600). A **rat_swarm** keeps it.
-- **`kitchen`**: the first of the “three least-ruined ground-floor rooms”. 11 by 12 m, low, soot-brown; where the great chimney was, a square of raw floor, patched, and before it the rusty range, its tin pipe going out through a pane; on it a pot of paste with a skin on it. A black-letter leaf lies weighted with a spoon, half mended. The *Woodsman's Axe* (`weapon`) in the block by the wood-box. The ceiling is black, sags, and drops one drop in a while. The only door of the ground floor, with a timber across: take it off:
+  *Stands*: `hides_fence` × 2 at (13.6, −104), (18.6, −104.4): along the barn's back; `timbers_burst` at (−34.6, −78): flung on the hill side; `rock_granite_ledge_a` × 4 at (−14, −98), (−21.6, −92), (−13, −88), (−19, −103), y 8.4: in the slope; `wall_tumbled_a` × 2 at (−13, −110), (−20, −110), y 8.4: its top; `fence_rail_a` × 5 at (−12.4, −76.4), (−14.8, −76.4), (−17.2, −76.4), (−19.6, −76.4), (−22, −76.4), y 8.4: along the edge over the roof; `fence_rail_a` × 4 at (12.4, −101.4), (14.8, −101.4), (17.2, −101.4), (19.6, −101.4): along the barn.
+  *Foes*: `mi_go` at (-16, -108.6, y 8.4): stands on the wall at the top, looking at the house also. `martense_degenerate` at (-20, -82, y 8.4): digs.
+- **`loft`** *shaft; rect 4.6 × 9; high 9.6, roof slant +1.6; floor -3.6; middle (-36.4, -66).* Decks: floor at 0 (open under), x -38.7 to -34.1, z -70.5 to -61.5: a deck at the kitchen's height; floor at +4.7 (open under), x -38.7 to -34.1, z -70.5 to -67.4: what is left of the upper floor; ladder at (-37.9, -67.2) from 0 to +4.7: wood; ladder at (-37.9, -63.8) from -3.6 to 0: wood.
+  down through it: a lean-to between house and rock, three floors of a ladder: the torn top (+4.7), a deck (0), a cut in the rock (−3.6). Slab wood, old doors, eel-pots. From the deck a cupboard's back can be kicked through into the kitchen. If one does not see that, there is the cut.
+  *Stands*: `ladder_wood_a` at (−37.9, −67.2), y 0: from deck to deck; `ladder_wood_a` at (−37.9, −63.8): the same; `barrel_oak_a` at (−35, −69.6), y 0; `sacks_a` at (−36.4, −69.8), y 0.
+- **`goldcellar`** *cave; cave, about 11 × 7 (x × z); high 2, roof cave +0.5; floor -3.6; middle (-27.2, -58).* Corners (x, z): (-32.5, -61); (-32.5, -55.5); (-29, -54.6); (-22, -54.6); (-21.5, -59); (-25, -62).
+  under the kitchen hearth, hacked out of the hill, 2 m high at the best: crocks, a cradle with the bottom out, and at the end four small chests, three empty, the fourth with the old gold: big thin coins, foreign, bitten: the spoil (`hoard` small: 600). A **rat_swarm** keeps it.
+  *Stands*: `gold_chest_old` × 4 at (−24.6, −55.2), (−23.8, −55.2), (−22.6, −56.6), (−23, −55.4): its end; the last still has coin in it; `cradle_gnawed` at (−31.6, −57.4): by the entrance; `jar_stoneware_a` × 6 at (−31.6, −60.4), (−30.48, −60.5), (−29.36, −60.6), (−28.24, −60.7), (−27.12, −60.8), (−26, −60.9): along the rock.
+  *Foes*: `rat_swarm` at (-25, -57.6, y -3.6): keeps the gold.
+  *Finds*: the old gold: 600 Echoes at (-23, -55.6, y -3.6): in the fourth chest.
+- **`kitchen`** *hall; rect 11 × 12; high 3.2, roof beams +0.2; floor 0; middle (-27, -59.6).*
+  the first of the “three least-ruined ground-floor rooms”. 11 by 12 m, low, soot-brown; where the great chimney was, a square of raw floor, patched, and before it the rusty range, its tin pipe going out through a pane; on it a pot of paste with a skin on it. A black-letter leaf lies weighted with a spoon, half mended. The *Woodsman's Axe* (`weapon`) in the block by the wood-box. The ceiling is black, sags, and drops one drop in a while. The only door of the ground floor, with a timber across: take it off:
   second way back, on the yard. A **martense_degenerate** stands on the table with its ear against the ceiling.
-- **`boarded`** (words: THE BOARDED ROOMS): where the old man died. A bed, a chair at each side: a high one, a low one; a doctor's bottle; the clock stopped; one window, planked. It is quiet enough here to hear it: right over the bed, a breath long, in; and out. No foe. The cartridges (`box`) in the drawer of the night-stand.
-- **`bookroom`**: three walls of tall firm shelves, plank and square nails, and in them, in careful order, rotting books and parts of books; the fourth wall is the hill, living rock, sweating. Slips in two hands. On the reading-shelf at the height of a man's chest a place worn bright by elbows; and a second, at the height of a very tall man's. A **rat_swarm** in the lowest shelf, in a nest of black-letter. Behind the last case, not flush with the wall, a door.
-- **`backhall`**: a passage 16 m long on the house's east side, all its doors and windows closed with planks from this side, one over another, by someone who did not know when to stop. Between two boards: the runway. A door with four planks to break.
-- **`landing`** (words: THE BOARDED UPSTAIRS): the runway's court: mud between the back hall, the slats and the hill, 16 by 25 m. Nothing in it but the ramp: 2.6 m broad and 12 long, heavy planks on trestles, cleats, brown and polished in the middle by hooves going up. None ever came down: the cleats are worn on one side. At the south the barred gate: lift the bar: third way back, the short one. No foe, no trap; the birds are silent all at once as one sets foot on it.
-- **`upstairs`**: see 6.
-
+  *Stands*: `range_rusty_pipe` at (−27, −65): against the north wall, on the patch where the great chimney stood; `table_plank_a` at (−29.4, −59): the table one stands on; `chair_ladderback_a` × 2 at (−28, −60.4), (−31, −58); `axe_a` at (−31, −54.6): in the block by the wood-box; `planks_a` at (−23.6, −54): over the window.
+  *Foes*: `martense_degenerate` at (-29.4, -59, y 0): stands on the table, its ear against the ceiling.
+  *Finds*: the *Woodsman's Axe* at (-31, -54.6, y 0): in the block by the wood-box.
+- **`boarded`** (words: THE BOARDED ROOMS) *hall; rect 9 × 8; high 3.2, roof beams +0.2; floor 0; middle (-15.4, -57.6).*
+  where the old man died. A bed, a chair at each side: a high one, a low one; a doctor's bottle; the clock stopped; one window, planked. It is quiet enough here to hear it: right over the bed, a breath long, in; and out. No foe. The cartridges (`box`) in the drawer of the night-stand.
+  *Stands*: `bed_iron_a` at (−16.4, −59.4): the old man's; `chair_ladderback_a` at (−14.6, −60): the high one; `stool_a` at (−18, −58.4): the low one; `clock_longcase_a` at (−12, −61.2): stopped; `drawers_a` at (−18.8, −60.8): the night-stand; `cartridge_box_a` at (−18.8, −60.6): in its drawer.
+  *Finds*: a box of cartridges at (-18.8, -60.6, y 0): in the drawer of the night-stand.
+- **`bookroom`** *hall; rect 9 × 7.6; high 3.2, roof beams +0.2; floor 0; middle (-15.4, -66.8).*
+  three walls of tall firm shelves, plank and square nails, and in them, in careful order, rotting books and parts of books; the fourth wall is the hill, living rock, sweating. Slips in two hands. On the reading-shelf at the height of a man's chest a place worn bright by elbows; and a second, at the height of a very tall man's. A **rat_swarm** in the lowest shelf, in a nest of black-letter. Behind the last case, not flush with the wall, a door.
+  *Stands*: `shelving_books_rot` × 3 at (−19.5, −64.6), (−19.5, −66.8), (−19.5, −69): the west wall; `shelving_books_rot` × 2 at (−18, −63.4), (−12.4, −63.4): the south wall, to both sides of the door; `shelving_books_rot` × 2 at (−11.3, −67.6), (−11.3, −69.6): the east wall; the last stands out from it; `shelving_books_rot` × 2 at (−18.4, −70.1), (−12.6, −70.1): the corners before the rock; `table_plank_a` at (−15.4, −68.6): under the reading-shelf.
+  *Foes*: `rat_swarm` at (-17.6, -68.6, y 0): in the lowest shelf, in a nest of black-letter.
+- **`backhall`** *passage; rect 4.6 × 16; high 3.2, roof beams +0.2; floor 0; middle (-7.4, -62.6).*
+  a passage 16 m long on the house's east side, all its doors and windows closed with planks from this side, one over another, by someone who did not know when to stop. Between two boards: the runway. A door with four planks to break.
+  *Stands*: `planks_a` × 5 at (−5.6, −57), (−5.6, −62), (−5.6, −67), (−9.4, −58), (−7.4, −55): over doors and windows.
+- **`landing`** (words: THE BOARDED UPSTAIRS) *court; poly, about 16 × 25 (x × z); high 14, roof sky; floor 0; middle (6.7, -59.3).* Corners (x, z): (-1.4, -46.6); (14.8, -46.6); (14.8, -72); (-1.4, -72). Decks: ramp 2.6 broad from (10.4, -66) at 0 to (-1.4, -66) at +4.5 (21°): the cleated runway.
+  the runway's court: mud between the back hall, the slats and the hill, 16 by 25 m. Nothing in it but the ramp: 2.6 m broad and 12 long, heavy planks on trestles, cleats, brown and polished in the middle by hooves going up. None ever came down: the cleats are worn on one side. At the south the barred gate: lift the bar: third way back, the short one. No foe, no trap; the birds are silent all at once as one sets foot on it.
+  *Stands*: `door_plank_high` at (−1.1, −66), y 4.5: at the head of the runway; `runway_cleated` × 3 at (8.4, −66), (4.5, −66), (0.6, −66): end to end, each on higher trestles than the last (y is the foot of the trestles); `gate_barred_cattle` at (5, −47): the bar toward the court.
+- **`upstairs`** *hall; rect 30 × 19; high 3.5, roof truss +7; floor +4.5; middle (-18, -62.6).*
+  see 6.
+  *Stands*: `rafters_stub` × 4 at (−30, −71.85), (−23, −71.85), (−16, −71.85), (−9, −71.85): the north wall; `rafters_stub` × 4 at (−30, −53.35), (−23, −53.35), (−16, −53.35), (−9, −53.35): the south wall; `trough_doors` at (−31, −60): under the ribs; `pen_broken` at (−28, −66.4): broken outward.
+  *Finds*: the *Silver Vial of the Boarded Rooms* at (-14, -62.6, y 4.5): on the boards, in the moon, when he is dead.
 ## 4. The ways
 
-| from | to | at (x, z) | sill | wide × high | state | what it is |
-|---|---|---|---|---|---|---|
-| `yard` | the open air | 0, −0.4 | 0 | 4 × 3.4, flat | open | the farm's gate, off its hinges |
-| `yard` | `toolhouse` | −31.8, −18 | 0 | 1.5 × 2.2, flat | open | a sound new door, its padlock burst outward |
-| `yard` | `shed` | 14.6, −34 | 0 | 2.6 × 2.6, flat | open | a sliding door, half back |
-| `garret` | `yard` | 14.6, −37.2 | 4.7 | 1.2 × 2.2, flat | shortcut | a door at the head of an outside stair, bolted within |
-| `shed` | `penrow` | 19.2, −42.7 | 0 | 1.6 × 2.3, flat | open | |
-| `penrow` | `stalls` | 18, −73.9 | 0 | 1.8 × 2.4, flat | open | |
-| `penrow` | `landing` | 15.7, −58 | 1.1 | 3 × 1 | window | a slatted cattle-window |
-| `stalls` | `hay_stair` | 4.8, −89 | 0 | 1.4 × 2.3, flat | open | the ground passage of the barn's west side |
-| `hay_stair` | `barn` | 4.8, −96 | 4.7 | 1.6 × 2.4, flat | open | up on the threshing floor |
-| `barn` | `hayloft` | 19.6, −73.8 | 4.7 | 1.6 × 2.4, flat | open | |
-| `hayloft` | `garret` | 19.4, −42.7 | 4.7 | 1.4 × 2.2, flat | open | under the same roof, a plank door |
-| `hayloft` | `landing` | 15.7, −66 | 5.6 | 1.8 × 1.8 | window | the hay door: hoist beam and empty air |
-| `barn` | `pasture` | 9, −99.8 | 4.7 | 4 × 4, flat | open | the great doors, uphill side: a cart drives in from the field |
-| `pasture` | `loft` | −36.4, −72.1 | 4.7 | 1.5 × 2.2, broken | open | where the lean-to roof is torn |
-| `loft` | `goldcellar` | −33.3, −61.8 | −3.6 | 1.3 × 2.2, broken | open | behind a stack of boards |
-| `loft` | `kitchen` | −33.3, −64.4 | 0 | 1.3 × 2.2, flat | shortcut | a cupboard's back, nailed from the kitchen, kicked out from the loft |
-| `kitchen` | `yard` | −27, −52.3 | 0 | 1.5 × 2.3, flat | shortcut | the only ground-floor door: a timber across it, inside |
-| `kitchen` | `boarded` | −20.7, −57.6 | 0 | 1.3 × 2.2, flat | open | |
-| `boarded` | `bookroom` | −15.4, −62.3 | 0 | 1.3 × 2.2, flat | open | |
-| `bookroom` | `backhall` | −10.3, −66 | 0 | 1.2 × 2.2, flat | open | behind the last bookcase |
-| `backhall` | `landing` | −3.2, −57 | 0 | 1.2 × 2.2, flat | open | nailed up from inside with four planks (they break) |
-| `landing` | `yard` | 5, −45.7 | 0 | 3 × 2.6 | shortcut | the barred gate of the runway's court |
-| `landing` | `upstairs` | −2.2, −66 | 4.5 | 1.8 × 2.6, flat | open, the mist | the plank door in the rear of the east gable end |
-
-| chamber | climb | from | to | run (m) | what |
+| from | to | at (x, z) | sill | broad × high, head | kind and leaf |
 |---|---|---|---|---|---|
-| `yard` | flight | 0 | 4.7 | 6.8 | the outside stair of the shed, along its west wall, z −30.2 to −37 |
-| `hay_stair` | flight | 0 | 4.7 | 7 | plank treads, one side open to the wall's cracks |
-| `pasture` | ramp | 4.7 | 8.4 | 14 | the field, rising west behind the barn |
-| `pasture` | ramp | 8.4 | 4.7 | 14 | and down again to the lean-to's roof at the house's north-west corner |
-| `loft` | ladder wood | 4.7 | 0 | | from the torn roof to the deck at the kitchen's height |
-| `loft` | ladder wood | 0 | −3.6 | | and into the cut in the rock |
-| `landing` | ramp | 0 | 4.5 | 11.8 | the cleated runway, 2.6 m broad, up from the east, x 10.4 to −1.4 |
+| `yard` | the open air | (0, -0.4) | 0 | 4 × 3.4, flat | the farm's gate, off its hinges |
+| `yard` | `toolhouse` | (-31.8, -18) | 0 | 1.5 × 2.2, flat | a sound new door, its padlock burst outward |
+| `yard` | `shed` | (14.6, -34) | 0 | 2.6 × 2.6, flat | a sliding door, half back |
+| `garret` | `yard` | (14.6, -37.2) | +4.7 | 1.2 × 2.2, flat | shortcut; a door at the head of an outside stair, bolted within |
+| `shed` | `penrow` | (19.2, -42.7) | 0 | 1.6 × 2.3, flat | open |
+| `penrow` | `stalls` | (18, -73.9) | 0 | 1.8 × 2.4, flat | open |
+| `penrow` | `landing` | (15.7, -58) | +1.1 | 3 × 1, flat | window; a slatted cattle-window |
+| `stalls` | `hay_stair` | (4.8, -89) | 0 | 1.4 × 2.3, flat | the ground passage of the barn's west side |
+| `hay_stair` | `barn` | (4.8, -96) | +4.7 | 1.6 × 2.4, flat | up on the threshing floor |
+| `barn` | `hayloft` | (19.6, -73.8) | +4.7 | 1.6 × 2.4, flat | open |
+| `hayloft` | `garret` | (19.4, -42.7) | +4.7 | 1.4 × 2.2, flat | under the same roof, a plank door |
+| `hayloft` | `landing` | (15.7, -66) | +5.6 | 1.8 × 1.8, flat | window; the hay door: hoist beam and empty air |
+| `barn` | `pasture` | (9, -99.8) | +4.7 | 4 × 4, flat | the great doors, uphill side: a cart drives in from the field |
+| `pasture` | `loft` | (-36.4, -72.1) | +4.7 | 1.5 × 2.2, broken | where the lean-to roof is torn |
+| `loft` | `goldcellar` | (-33.3, -61.8) | -3.6 | 1.3 × 2.2, broken | behind a stack of boards |
+| `loft` | `kitchen` | (-33.3, -64.4) | 0 | 1.3 × 2.2, flat | shortcut; a cupboard's back, nailed from the kitchen, kicked out from the loft |
+| `kitchen` | `yard` | (-27, -52.3) | 0 | 1.5 × 2.3, flat | shortcut; the only ground-floor door: a timber across it, inside |
+| `kitchen` | `boarded` | (-20.7, -57.6) | 0 | 1.3 × 2.2, flat | open |
+| `boarded` | `bookroom` | (-15.4, -62.3) | 0 | 1.3 × 2.2, flat | open |
+| `bookroom` | `backhall` | (-10.3, -66) | 0 | 1.2 × 2.2, flat | behind the last bookcase |
+| `backhall` | `landing` | (-3.2, -57) | 0 | 1.2 × 2.2, flat | nailed up from inside with four planks (they break) |
+| `landing` | `yard` | (5, -45.7) | 0 | 3 × 2.6, flat | shortcut; the barred gate of the runway's court |
+| `landing` | `upstairs` | (-2.2, -66) | +4.5 | 1.8 × 2.6, flat | the mist; the plank door in the rear of the east gable end |
 
 ## 5. The walk
 
@@ -215,7 +242,7 @@ All twelve old ids are kept; `landing` is now what one lands on: the runway's ow
 7. The planks of the back hall; the ramp from beneath; the bar off the gate.
 8. Up the runway.
 
-About 380 m on foot: seven to nine minutes the first time. By the gate: 46 m of yard, 9 of court, 12 of ramp: under half a minute. **Side ways**: tool-house; hayloft and garret; gold. **Rest**: no Elder Sign of its own, as today: the nearest is the hills' own, a hundred and fifty metres north-west.
+261 m on foot by the main way, about 380 with the side ways: seven to nine minutes the first time. By the gate: 46 m of yard, 9 of court, 12 of ramp: under half a minute. **Side ways**: tool-house; hayloft and garret; gold. **Rest**: no Elder Sign of its own, as today: the nearest is the hills' own, a hundred and fifty metres north-west.
 
 ## 6. The fight
 

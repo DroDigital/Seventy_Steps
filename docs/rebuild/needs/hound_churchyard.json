@@ -42,7 +42,7 @@
    0.4
   ],
   "count": 9,
-  "where": "museum: along both side walls between the daemons; one hides the door to the charnel; three charred to half their length in the west",
+  "where": "museum: four whole ones along both side walls between the daemons, one of them hiding the door to the charnel; five charred to half their length, west of the third pair",
   "breaks": false,
   "moves": "the whole cloth lifts and falls from its rod in a slow wave, one after another down the room",
   "weight": 3
@@ -424,7 +424,7 @@
  },
  {
   "id": "pew_a",
-  "count": 14,
+  "count": 12,
   "where": "church: thrown to the walls, four still in place before the pulpit"
  },
  {

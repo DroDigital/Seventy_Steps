@@ -3,7 +3,7 @@ Fetches what Tripo's tools just answered with, without anyone copying a signed l
 (tripo_get_model_asset for a view, tripo_get_model_export for a file), used once, and never printed. Call the tool first, then this. Run with python -I."""
 import glob, hashlib, json, os, re, subprocess, sys
 
-ROOT = '<the transcripts>
+ROOT = '/root/.claude/projects/-home-user-Seventy-Steps'
 HOSTS = ('tripo3d.com', 'tripo3d.ai')
 
 

@@ -1,0 +1,4656 @@
+{
+ "id": "akeley",
+ "chambers": [
+  {
+   "id": "porch",
+   "kind": "court",
+   "at": [
+    -18.4,
+    0.0,
+    -12.9
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -50.0,
+      -1.0
+     ],
+     [
+      2.5,
+      -0.5
+     ],
+     [
+      14.0,
+      -8.0
+     ],
+     [
+      16.0,
+      -22.0
+     ],
+     [
+      13.0,
+      -24.4
+     ],
+     [
+      -50.0,
+      -24.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -50.0,
+     -1.0
+    ],
+    [
+     2.5,
+     -0.5
+    ],
+    [
+     14.0,
+     -8.0
+    ],
+    [
+     16.0,
+     -22.0
+    ],
+    [
+     13.0,
+     -24.4
+    ],
+    [
+     -50.0,
+     -24.4
+    ]
+   ],
+   "y": 0.0,
+   "high": 12.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "one line of light between the blinds of the study's second window; the bell-pull does nothing"
+  },
+  {
+   "id": "barnyard",
+   "kind": "court",
+   "at": [
+    4.7,
+    0.0,
+    -32.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -12.6,
+      -25.6
+     ],
+     [
+      22.0,
+      -25.6
+     ],
+     [
+      22.0,
+      -38.4
+     ],
+     [
+      -12.6,
+      -38.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -12.6,
+     -25.6
+    ],
+    [
+     22.0,
+     -25.6
+    ],
+    [
+     22.0,
+     -38.4
+    ],
+    [
+     -12.6,
+     -38.4
+    ]
+   ],
+   "y": 0.0,
+   "high": 12.0,
+   "roof": [
+    "sky",
+    0.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "barn",
+   "kind": "hall",
+   "at": [
+    -3.0,
+    0.0,
+    -51.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    16.0,
+    22.0
+   ],
+   "poly": [
+    [
+     -11.0,
+     -40.0
+    ],
+    [
+     5.0,
+     -40.0
+    ],
+    [
+     5.0,
+     -62.0
+    ],
+    [
+     -11.0,
+     -62.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 5.0,
+   "roof": [
+    "truss",
+    5.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the stall at the west wall about (-10.4, -42.4) has a back of boards without a gap: it slides, from behind"
+  },
+  {
+   "id": "woodshed",
+   "kind": "hall",
+   "at": [
+    -16.9,
+    0.0,
+    -54.4
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    7.0,
+    8.4
+   ],
+   "poly": [
+    [
+     -20.4,
+     -50.2
+    ],
+    [
+     -13.4,
+     -50.2
+    ],
+    [
+     -13.4,
+     -58.6
+    ],
+    [
+     -20.4,
+     -58.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 2.8,
+   "roof": [
+    "slant",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the roof is low on the south"
+  },
+  {
+   "id": "kitchen",
+   "kind": "hall",
+   "at": [
+    -28.0,
+    -3.4,
+    -50.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    9.0,
+    13.0
+   ],
+   "poly": [
+    [
+     -32.5,
+     -44.1
+    ],
+    [
+     -23.5,
+     -44.1
+    ],
+    [
+     -23.5,
+     -57.1
+    ],
+    [
+     -32.5,
+     -57.1
+    ]
+   ],
+   "y": -3.4,
+   "high": 6.1,
+   "roof": [
+    "beams",
+    0.3
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the kitchen's own floor",
+     "poly": [
+      [
+       -32.5,
+       -44.1
+      ],
+      [
+       -23.5,
+       -44.1
+      ],
+      [
+       -23.5,
+       -57.1
+      ],
+      [
+       -25.2,
+       -57.1
+      ],
+      [
+       -25.2,
+       -55.7
+      ],
+      [
+       -32.5,
+       -55.7
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -25.2,
+      -56.4
+     ],
+     "b": [
+      -30,
+      -56.4
+     ],
+     "y0": 0,
+     "y1": -3.4,
+     "wide": 1.4,
+     "ramp": false,
+     "under": "solid",
+     "name": "the cellar stair, under a trap along the north wall"
+    }
+   ],
+   "pits": [],
+   "note": "every window has a mattress; the trap stands propped open over the stair at the north wall; the telephone on the west wall, its cord cut"
+  },
+  {
+   "id": "dining",
+   "kind": "hall",
+   "at": [
+    -40.8,
+    0.0,
+    -47.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    10.4,
+    9.0
+   ],
+   "poly": [
+    [
+     -46.0,
+     -43.1
+    ],
+    [
+     -35.6,
+     -43.1
+    ],
+    [
+     -35.6,
+     -52.1
+    ],
+    [
+     -46.0,
+     -52.1
+    ]
+   ],
+   "y": 0.0,
+   "high": 2.8,
+   "roof": [
+    "flat",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "hall",
+   "kind": "hall",
+   "at": [
+    -28.0,
+    0.0,
+    -33.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.4,
+    16.0
+   ],
+   "poly": [
+    [
+     -30.2,
+     -25.6
+    ],
+    [
+     -25.8,
+     -25.6
+    ],
+    [
+     -25.8,
+     -41.6
+    ],
+    [
+     -30.2,
+     -41.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 9.2,
+   "roof": [
+    "flat",
+    0.4
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 6.4,
+     "under": "open",
+     "name": "the upper landing",
+     "poly": [
+      [
+       -25.8,
+       -41.6
+      ],
+      [
+       -25.8,
+       -38.8
+      ],
+      [
+       -30.2,
+       -38.8
+      ],
+      [
+       -30.2,
+       -41.6
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 6.4,
+     "under": "open",
+     "name": "the gallery along the west wall",
+     "poly": [
+      [
+       -28.0,
+       -38.8
+      ],
+      [
+       -28.0,
+       -25.6
+      ],
+      [
+       -30.2,
+       -25.6
+      ],
+      [
+       -30.2,
+       -38.8
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -26.6,
+      -29.6
+     ],
+     "b": [
+      -26.6,
+      -38.8
+     ],
+     "y0": 0,
+     "y1": 6.4,
+     "wide": 1.6,
+     "ramp": false,
+     "under": "open",
+     "name": "the front stair, along the east wall"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "study",
+   "kind": "hall",
+   "at": [
+    -39.4,
+    0.0,
+    -33.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    16.0,
+    16.0
+   ],
+   "poly": [
+    [
+     -47.4,
+     -25.6
+    ],
+    [
+     -31.4,
+     -25.6
+    ],
+    [
+     -31.4,
+     -41.6
+    ],
+    [
+     -47.4,
+     -41.6
+    ]
+   ],
+   "y": 0.0,
+   "high": 5.0,
+   "roof": [
+    "flat",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "four tall windows in the south wall, x -45, -41, -37 and -33, blinds shut; one slat broken in the second from the seat: a blade of moon past the chair's arm to the middle; the door is in the east wall at z -36.4"
+  },
+  {
+   "id": "guest",
+   "kind": "hall",
+   "at": [
+    -37.4,
+    6.4,
+    -33.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    12.0,
+    12.0
+   ],
+   "poly": [
+    [
+     -43.4,
+     -27.6
+    ],
+    [
+     -31.4,
+     -27.6
+    ],
+    [
+     -31.4,
+     -39.6
+    ],
+    [
+     -43.4,
+     -39.6
+    ]
+   ],
+   "y": 6.4,
+   "high": 2.2,
+   "roof": [
+    "slant",
+    1.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "the roof is low on the west; the window in the north wall stands open over the ell; standing still on the floor one hears the voices below"
+  },
+  {
+   "id": "parlour",
+   "kind": "hall",
+   "at": [
+    -19.8,
+    0.0,
+    -30.8
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    9.6,
+    10.4
+   ],
+   "poly": [
+    [
+     -24.6,
+     -25.6
+    ],
+    [
+     -15.0,
+     -25.6
+    ],
+    [
+     -15.0,
+     -36.0
+    ],
+    [
+     -24.6,
+     -36.0
+    ]
+   ],
+   "y": 0.0,
+   "high": 3.0,
+   "roof": [
+    "flat",
+    0.2
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "buttery",
+   "kind": "passage",
+   "at": [
+    -23.0,
+    0.0,
+    -39.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    3.4,
+    4.4
+   ],
+   "poly": [
+    [
+     -24.7,
+     -37.4
+    ],
+    [
+     -21.3,
+     -37.4
+    ],
+    [
+     -21.3,
+     -41.8
+    ],
+    [
+     -24.7,
+     -41.8
+    ]
+   ],
+   "y": 0.0,
+   "high": 2.7,
+   "roof": [
+    "flat",
+    0.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "lift",
+   "kind": "shaft",
+   "at": [
+    -16.5,
+    -26.0,
+    -41.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    2.6
+   ],
+   "poly": [
+    [
+     -16.5,
+     -44.2
+    ],
+    [
+     -15.827,
+     -44.111
+    ],
+    [
+     -15.2,
+     -43.852
+    ],
+    [
+     -14.662,
+     -43.438
+    ],
+    [
+     -14.248,
+     -42.9
+    ],
+    [
+     -13.989,
+     -42.273
+    ],
+    [
+     -13.9,
+     -41.6
+    ],
+    [
+     -13.989,
+     -40.927
+    ],
+    [
+     -14.248,
+     -40.3
+    ],
+    [
+     -14.662,
+     -39.762
+    ],
+    [
+     -15.2,
+     -39.348
+    ],
+    [
+     -15.827,
+     -39.089
+    ],
+    [
+     -16.5,
+     -39.0
+    ],
+    [
+     -17.173,
+     -39.089
+    ],
+    [
+     -17.8,
+     -39.348
+    ],
+    [
+     -18.338,
+     -39.762
+    ],
+    [
+     -18.752,
+     -40.3
+    ],
+    [
+     -19.011,
+     -40.927
+    ],
+    [
+     -19.1,
+     -41.6
+    ],
+    [
+     -19.011,
+     -42.273
+    ],
+    [
+     -18.752,
+     -42.9
+    ],
+    [
+     -18.338,
+     -43.438
+    ],
+    [
+     -17.8,
+     -43.852
+    ],
+    [
+     -17.173,
+     -44.111
+    ]
+   ],
+   "y": -26.0,
+   "high": 28.8,
+   "roof": [
+    "flat",
+    0.2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "open",
+     "name": "the sill at the top",
+     "poly": [
+      [
+       -18.34,
+       -43.44
+      ],
+      [
+       -18.75,
+       -42.9
+      ],
+      [
+       -19.01,
+       -42.27
+      ],
+      [
+       -19.1,
+       -41.6
+      ],
+      [
+       -19.01,
+       -40.93
+      ],
+      [
+       -18.75,
+       -40.3
+      ],
+      [
+       -18.34,
+       -39.76
+      ],
+      [
+       -17.8,
+       -39.35
+      ],
+      [
+       -17.17,
+       -39.09
+      ],
+      [
+       -16.5,
+       -39.0
+      ],
+      [
+       -15.83,
+       -39.09
+      ],
+      [
+       -15.2,
+       -39.35
+      ],
+      [
+       -14.66,
+       -39.76
+      ],
+      [
+       -14.25,
+       -40.3
+      ],
+      [
+       -13.99,
+       -40.93
+      ],
+      [
+       -13.9,
+       -41.6
+      ],
+      [
+       -13.99,
+       -42.27
+      ],
+      [
+       -14.25,
+       -42.9
+      ],
+      [
+       -14.66,
+       -43.44
+      ],
+      [
+       -15.0,
+       -43.698
+      ],
+      [
+       -15.0,
+       -40.7
+      ],
+      [
+       -18.0,
+       -40.7
+      ],
+      [
+       -18.0,
+       -43.698
+      ]
+     ]
+    },
+    {
+     "k": "lift",
+     "at": [
+      -16.5,
+      -42.2
+     ],
+     "r": 1.4,
+     "stops": [
+      -26,
+      0
+     ],
+     "name": "the small lift"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cellar",
+   "kind": "hall",
+   "at": [
+    -28.0,
+    -3.8,
+    -63.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    11.0,
+    9.0
+   ],
+   "poly": [
+    [
+     -33.5,
+     -59.1
+    ],
+    [
+     -22.5,
+     -59.1
+    ],
+    [
+     -22.5,
+     -68.1
+    ],
+    [
+     -33.5,
+     -68.1
+    ]
+   ],
+   "y": -3.8,
+   "high": 2.6,
+   "roof": [
+    "beams",
+    0.3
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "root_cellar",
+   "kind": "cave",
+   "at": [
+    -28.0,
+    -4.0,
+    -73.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    5.0,
+    8.0
+   ],
+   "poly": [
+    [
+     -30.5,
+     -69.6
+    ],
+    [
+     -25.5,
+     -69.6
+    ],
+    [
+     -25.5,
+     -77.6
+    ],
+    [
+     -30.5,
+     -77.6
+    ]
+   ],
+   "y": -4.0,
+   "high": 2.0,
+   "roof": [
+    "cave",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "tunnel",
+   "kind": "cave",
+   "at": [
+    -30.9,
+    -6.4,
+    -86.4
+   ],
+   "turn": 0.0,
+   "shape": [
+    "poly",
+    [
+     [
+      -26.0,
+      -78.8
+     ],
+     [
+      -30.0,
+      -78.8
+     ],
+     [
+      -31.6,
+      -84.0
+     ],
+     [
+      -34.6,
+      -88.0
+     ],
+     [
+      -34.6,
+      -94.4
+     ],
+     [
+      -31.0,
+      -94.4
+     ],
+     [
+      -31.0,
+      -89.0
+     ],
+     [
+      -27.4,
+      -84.0
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -26.0,
+     -78.8
+    ],
+    [
+     -30.0,
+     -78.8
+    ],
+    [
+     -31.6,
+     -84.0
+    ],
+    [
+     -34.6,
+     -88.0
+    ],
+    [
+     -34.6,
+     -94.4
+    ],
+    [
+     -31.0,
+     -94.4
+    ],
+    [
+     -31.0,
+     -89.0
+    ],
+    [
+     -27.4,
+     -84.0
+    ]
+   ],
+   "y": -6.4,
+   "high": 5.0,
+   "roof": [
+    "cave",
+    0.2
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": -4,
+     "under": "solid",
+     "name": "its mouth",
+     "poly": [
+      [
+       -26.0,
+       -78.8
+      ],
+      [
+       -30.0,
+       -78.8
+      ],
+      [
+       -30.8,
+       -81.4
+      ],
+      [
+       -26.7,
+       -81.4
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -28.9,
+      -81.4
+     ],
+     "b": [
+      -32.8,
+      -90.6
+     ],
+     "y0": -4,
+     "y1": -6.4,
+     "wide": 4.6,
+     "ramp": true,
+     "under": "solid",
+     "name": "the burrow falls"
+    }
+   ],
+   "pits": [],
+   "note": "trap: the arc of the two nozzles across the tunnel at z -85.5, a hum a full second before the flame"
+  },
+  {
+   "id": "cave",
+   "kind": "cave",
+   "at": [
+    -20.4,
+    -7.0,
+    -102.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "oval",
+    20.0,
+    17.0
+   ],
+   "poly": [
+    [
+     -20.4,
+     -110.5
+    ],
+    [
+     -17.812,
+     -110.21
+    ],
+    [
+     -15.4,
+     -109.361
+    ],
+    [
+     -13.329,
+     -108.01
+    ],
+    [
+     -11.74,
+     -106.25
+    ],
+    [
+     -10.741,
+     -104.2
+    ],
+    [
+     -10.4,
+     -102.0
+    ],
+    [
+     -10.741,
+     -99.8
+    ],
+    [
+     -11.74,
+     -97.75
+    ],
+    [
+     -13.329,
+     -95.99
+    ],
+    [
+     -15.4,
+     -94.639
+    ],
+    [
+     -17.812,
+     -93.79
+    ],
+    [
+     -20.4,
+     -93.5
+    ],
+    [
+     -22.988,
+     -93.79
+    ],
+    [
+     -25.4,
+     -94.639
+    ],
+    [
+     -27.471,
+     -95.99
+    ],
+    [
+     -29.06,
+     -97.75
+    ],
+    [
+     -30.059,
+     -99.8
+    ],
+    [
+     -30.4,
+     -102.0
+    ],
+    [
+     -30.059,
+     -104.2
+    ],
+    [
+     -29.06,
+     -106.25
+    ],
+    [
+     -27.471,
+     -108.01
+    ],
+    [
+     -25.4,
+     -109.361
+    ],
+    [
+     -22.988,
+     -110.21
+    ]
+   ],
+   "y": -7.0,
+   "high": 6.0,
+   "roof": [
+    "cave",
+    6.0
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       -26.5,
+       -108.8
+      ],
+      [
+       -20.0,
+       -108.0
+      ],
+      [
+       -15.0,
+       -105.4
+      ],
+      [
+       -12.4,
+       -101.0
+      ],
+      [
+       -11.4,
+       -101.4
+      ],
+      [
+       -14.2,
+       -106.4
+      ],
+      [
+       -19.6,
+       -109.4
+      ],
+      [
+       -26.0,
+       -109.8
+      ]
+     ],
+     "what": "the stream: black water, shin-deep, out of the marsh along the north and east walls",
+     "y": -7.5,
+     "water": -7.15
+    }
+   ],
+   "note": "the boulder stops its mouth at (-16, -94); a thin ring of moon round it falls on the flat stone at (-20, -101)"
+  },
+  {
+   "id": "climb",
+   "kind": "stair",
+   "at": [
+    -33.4,
+    -7.0,
+    -118.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    3.0,
+    29.0
+   ],
+   "poly": [
+    [
+     -34.9,
+     -103.5
+    ],
+    [
+     -31.9,
+     -103.5
+    ],
+    [
+     -31.9,
+     -132.5
+    ],
+    [
+     -34.9,
+     -132.5
+    ]
+   ],
+   "y": -7.0,
+   "high": 20.0,
+   "roof": [
+    "cave",
+    1.0
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      -33.4,
+      -105
+     ],
+     "b": [
+      -33.4,
+      -116.9
+     ],
+     "y0": -7,
+     "y1": 2,
+     "wide": 3,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 2,
+     "under": "solid",
+     "name": "the landing with the slit",
+     "poly": [
+      [
+       -31.9,
+       -118.3
+      ],
+      [
+       -31.9,
+       -116.9
+      ],
+      [
+       -34.9,
+       -116.9
+      ],
+      [
+       -34.9,
+       -118.3
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -33.4,
+      -118.3
+     ],
+     "b": [
+      -33.4,
+      -130.2
+     ],
+     "y0": 2,
+     "y1": 11,
+     "wide": 3,
+     "ramp": false,
+     "under": "solid"
+    },
+    {
+     "k": "floor",
+     "y": 11,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       -31.9,
+       -132.5
+      ],
+      [
+       -31.9,
+       -130.2
+      ],
+      [
+       -34.9,
+       -130.2
+      ],
+      [
+       -34.9,
+       -132.5
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "hangar",
+   "kind": "cave",
+   "at": [
+    -16.5,
+    11.0,
+    -127.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "oval",
+    26.0,
+    20.0
+   ],
+   "poly": [
+    [
+     -16.5,
+     -137.0
+    ],
+    [
+     -13.135,
+     -136.659
+    ],
+    [
+     -10.0,
+     -135.66
+    ],
+    [
+     -7.308,
+     -134.071
+    ],
+    [
+     -5.242,
+     -132.0
+    ],
+    [
+     -3.943,
+     -129.588
+    ],
+    [
+     -3.5,
+     -127.0
+    ],
+    [
+     -3.943,
+     -124.412
+    ],
+    [
+     -5.242,
+     -122.0
+    ],
+    [
+     -7.308,
+     -119.929
+    ],
+    [
+     -10.0,
+     -118.34
+    ],
+    [
+     -13.135,
+     -117.341
+    ],
+    [
+     -16.5,
+     -117.0
+    ],
+    [
+     -19.865,
+     -117.341
+    ],
+    [
+     -23.0,
+     -118.34
+    ],
+    [
+     -25.692,
+     -119.929
+    ],
+    [
+     -27.758,
+     -122.0
+    ],
+    [
+     -29.057,
+     -124.412
+    ],
+    [
+     -29.5,
+     -127.0
+    ],
+    [
+     -29.057,
+     -129.588
+    ],
+    [
+     -27.758,
+     -132.0
+    ],
+    [
+     -25.692,
+     -134.071
+    ],
+    [
+     -23.0,
+     -135.66
+    ],
+    [
+     -19.865,
+     -136.659
+    ]
+   ],
+   "y": 11.0,
+   "high": 4.0,
+   "roof": [
+    "cave",
+    2.5
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "its south side is open for fourteen metres; the lip of rock is 1.1 m high; the scraped place by the edge at (-14, -119)"
+  },
+  {
+   "id": "shaft",
+   "kind": "shaft",
+   "at": [
+    -16.5,
+    -26.0,
+    -146.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    7.2
+   ],
+   "poly": [
+    [
+     -16.5,
+     -153.8
+    ],
+    [
+     -14.637,
+     -153.555
+    ],
+    [
+     -12.9,
+     -152.835
+    ],
+    [
+     -11.409,
+     -151.691
+    ],
+    [
+     -10.265,
+     -150.2
+    ],
+    [
+     -9.545,
+     -148.463
+    ],
+    [
+     -9.3,
+     -146.6
+    ],
+    [
+     -9.545,
+     -144.737
+    ],
+    [
+     -10.265,
+     -143.0
+    ],
+    [
+     -11.409,
+     -141.509
+    ],
+    [
+     -12.9,
+     -140.365
+    ],
+    [
+     -14.637,
+     -139.645
+    ],
+    [
+     -16.5,
+     -139.4
+    ],
+    [
+     -18.363,
+     -139.645
+    ],
+    [
+     -20.1,
+     -140.365
+    ],
+    [
+     -21.591,
+     -141.509
+    ],
+    [
+     -22.735,
+     -143.0
+    ],
+    [
+     -23.455,
+     -144.737
+    ],
+    [
+     -23.7,
+     -146.6
+    ],
+    [
+     -23.455,
+     -148.463
+    ],
+    [
+     -22.735,
+     -150.2
+    ],
+    [
+     -21.591,
+     -151.691
+    ],
+    [
+     -20.1,
+     -152.835
+    ],
+    [
+     -18.363,
+     -153.555
+    ]
+   ],
+   "y": -26.0,
+   "high": 41.0,
+   "roof": [
+    "cave",
+    3.0
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 11,
+     "under": "open",
+     "name": "the sill at the hangar",
+     "poly": [
+      [
+       -18.36,
+       -139.65
+      ],
+      [
+       -16.5,
+       -139.4
+      ],
+      [
+       -14.64,
+       -139.65
+      ],
+      [
+       -13.0,
+       -140.319
+      ],
+      [
+       -13.0,
+       -142.6
+      ],
+      [
+       -20.0,
+       -142.6
+      ],
+      [
+       -20.0,
+       -140.319
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": -8,
+     "under": "open",
+     "name": "the hidden sill",
+     "poly": [
+      [
+       -9.55,
+       -144.74
+      ],
+      [
+       -9.3,
+       -146.6
+      ],
+      [
+       -9.55,
+       -148.46
+      ],
+      [
+       -9.77,
+       -149.0
+      ],
+      [
+       -12.5,
+       -149.0
+      ],
+      [
+       -12.5,
+       -144.0
+      ],
+      [
+       -9.852,
+       -144.0
+      ]
+     ]
+    },
+    {
+     "k": "lift",
+     "at": [
+      -16.5,
+      -146.6
+     ],
+     "r": 3.6,
+     "stops": [
+      -26,
+      -8,
+      11
+     ],
+     "name": "the great lift; it stands at the top"
+    }
+   ],
+   "pits": [],
+   "note": "the disc stands at +11 the first time; it halts at -8 for a breath, with a plain wall before it, unless one has the insight"
+  },
+  {
+   "id": "span",
+   "kind": "passage",
+   "at": [
+    0.9,
+    -8.0,
+    -146.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    17.4,
+    5.0
+   ],
+   "poly": [
+    [
+     -7.8,
+     -144.1
+    ],
+    [
+     9.6,
+     -144.1
+    ],
+    [
+     9.6,
+     -149.1
+    ],
+    [
+     -7.8,
+     -149.1
+    ]
+   ],
+   "y": -8.0,
+   "high": 5.5,
+   "roof": [
+    "cave",
+    0.5
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       9.6,
+       -149.1
+      ],
+      [
+       9.6,
+       -147.8
+      ],
+      [
+       -7.8,
+       -147.8
+      ],
+      [
+       -7.8,
+       -149.1
+      ]
+     ],
+     "what": "the cleft, no bottom seen"
+    },
+    {
+     "poly": [
+      [
+       9.6,
+       -145.4
+      ],
+      [
+       9.6,
+       -144.1
+      ],
+      [
+       -7.8,
+       -144.1
+      ],
+      [
+       -7.8,
+       -145.4
+      ]
+     ],
+     "what": "the cleft, on the other side"
+    }
+   ],
+   "note": "on both sides of the beam a cleft without a bottom"
+  },
+  {
+   "id": "vault",
+   "kind": "cave",
+   "at": [
+    16.6,
+    -8.0,
+    -146.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    6.0
+   ],
+   "poly": [
+    [
+     16.6,
+     -152.6
+    ],
+    [
+     18.153,
+     -152.396
+    ],
+    [
+     19.6,
+     -151.796
+    ],
+    [
+     20.843,
+     -150.843
+    ],
+    [
+     21.796,
+     -149.6
+    ],
+    [
+     22.396,
+     -148.153
+    ],
+    [
+     22.6,
+     -146.6
+    ],
+    [
+     22.396,
+     -145.047
+    ],
+    [
+     21.796,
+     -143.6
+    ],
+    [
+     20.843,
+     -142.357
+    ],
+    [
+     19.6,
+     -141.404
+    ],
+    [
+     18.153,
+     -140.804
+    ],
+    [
+     16.6,
+     -140.6
+    ],
+    [
+     15.047,
+     -140.804
+    ],
+    [
+     13.6,
+     -141.404
+    ],
+    [
+     12.357,
+     -142.357
+    ],
+    [
+     11.404,
+     -143.6
+    ],
+    [
+     10.804,
+     -145.047
+    ],
+    [
+     10.6,
+     -146.6
+    ],
+    [
+     10.804,
+     -148.153
+    ],
+    [
+     11.404,
+     -149.6
+    ],
+    [
+     12.357,
+     -150.843
+    ],
+    [
+     13.6,
+     -151.796
+    ],
+    [
+     15.047,
+     -152.396
+    ]
+   ],
+   "y": -8.0,
+   "high": 4.0,
+   "roof": [
+    "cave",
+    2.5
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "outpost",
+   "kind": "cave",
+   "at": [
+    -16.5,
+    -26.0,
+    -124.6
+   ],
+   "turn": 0.0,
+   "shape": [
+    "round",
+    13.4
+   ],
+   "poly": [
+    [
+     -16.5,
+     -138.0
+    ],
+    [
+     -13.032,
+     -137.543
+    ],
+    [
+     -9.8,
+     -136.205
+    ],
+    [
+     -7.025,
+     -134.075
+    ],
+    [
+     -4.895,
+     -131.3
+    ],
+    [
+     -3.557,
+     -128.068
+    ],
+    [
+     -3.1,
+     -124.6
+    ],
+    [
+     -3.557,
+     -121.132
+    ],
+    [
+     -4.895,
+     -117.9
+    ],
+    [
+     -7.025,
+     -115.125
+    ],
+    [
+     -9.8,
+     -112.995
+    ],
+    [
+     -13.032,
+     -111.657
+    ],
+    [
+     -16.5,
+     -111.2
+    ],
+    [
+     -19.968,
+     -111.657
+    ],
+    [
+     -23.2,
+     -112.995
+    ],
+    [
+     -25.975,
+     -115.125
+    ],
+    [
+     -28.105,
+     -117.9
+    ],
+    [
+     -29.443,
+     -121.132
+    ],
+    [
+     -29.9,
+     -124.6
+    ],
+    [
+     -29.443,
+     -128.068
+    ],
+    [
+     -28.105,
+     -131.3
+    ],
+    [
+     -25.975,
+     -134.075
+    ],
+    [
+     -23.2,
+     -136.205
+    ],
+    [
+     -19.968,
+     -137.543
+    ]
+   ],
+   "y": -26.0,
+   "high": 9.0,
+   "roof": [
+    "cave",
+    5.0
+   ],
+   "decks": [],
+   "pits": [
+    {
+     "poly": [
+      [
+       -16.5,
+       -128.1
+      ],
+      [
+       -15.16,
+       -127.83
+      ],
+      [
+       -14.03,
+       -127.07
+      ],
+      [
+       -13.27,
+       -125.94
+      ],
+      [
+       -13.0,
+       -124.6
+      ],
+      [
+       -13.27,
+       -123.26
+      ],
+      [
+       -14.03,
+       -122.13
+      ],
+      [
+       -15.16,
+       -121.37
+      ],
+      [
+       -16.5,
+       -121.1
+      ],
+      [
+       -17.84,
+       -121.37
+      ],
+      [
+       -18.97,
+       -122.13
+      ],
+      [
+       -19.73,
+       -123.26
+      ],
+      [
+       -20.0,
+       -124.6
+      ],
+      [
+       -19.73,
+       -125.94
+      ],
+      [
+       -18.97,
+       -127.07
+      ],
+      [
+       -17.84,
+       -127.83
+      ]
+     ],
+     "what": "the mine: no bottom seen"
+    }
+   ],
+   "note": "the lamps are the two lattice globes: violet-grey, weak"
+  },
+  {
+   "id": "gallery",
+   "kind": "passage",
+   "at": [
+    -16.5,
+    -26.0,
+    -103.0
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    4.4,
+    13.4
+   ],
+   "poly": [
+    [
+     -18.7,
+     -96.3
+    ],
+    [
+     -14.3,
+     -96.3
+    ],
+    [
+     -14.3,
+     -109.7
+    ],
+    [
+     -18.7,
+     -109.7
+    ]
+   ],
+   "y": -26.0,
+   "high": 4.4,
+   "roof": [
+    "corbel",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "trap: the arc in three pairs, z -107, -103.4 and -99.8, sounding one after another toward one"
+  },
+  {
+   "id": "cylinders",
+   "kind": "hall",
+   "at": [
+    -16.5,
+    -26.0,
+    -70.8
+   ],
+   "turn": 0.0,
+   "shape": [
+    "rect",
+    8.0,
+    48.0
+   ],
+   "poly": [
+    [
+     -20.5,
+     -46.8
+    ],
+    [
+     -12.5,
+     -46.8
+    ],
+    [
+     -12.5,
+     -94.8
+    ],
+    [
+     -20.5,
+     -94.8
+    ]
+   ],
+   "y": -26.0,
+   "high": 6.0,
+   "roof": [
+    "barrel",
+    2.0
+   ],
+   "decks": [],
+   "pits": [],
+   "note": "all the way one steady yellow point, oil light: it comes down the small lift from the pantry's lamp"
+  }
+ ],
+ "ways": [
+  {
+   "a": "porch",
+   "b": null,
+   "at": [
+    0.0,
+    -0.4
+   ],
+   "y": 0.0,
+   "wide": 3.4,
+   "high": 3.0,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the drive's gap in the white stones"
+  },
+  {
+   "a": "porch",
+   "b": "barnyard",
+   "at": [
+    4.0,
+    -25.0
+   ],
+   "y": 0.0,
+   "wide": 5.0,
+   "high": 4.0,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "between two sheds"
+  },
+  {
+   "a": "hall",
+   "b": "porch",
+   "at": [
+    -28.0,
+    -25.0
+   ],
+   "y": 0.0,
+   "wide": 1.5,
+   "high": 2.6,
+   "head": "fan",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "hall",
+   "note": "the Georgian doorway, locked and barred within"
+  },
+  {
+   "a": "barnyard",
+   "b": "barn",
+   "at": [
+    -1.0,
+    -39.2
+   ],
+   "y": 0.0,
+   "wide": 3.6,
+   "high": 3.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the barn's great door, one leaf"
+  },
+  {
+   "a": "barn",
+   "b": "woodshed",
+   "at": [
+    -12.2,
+    -54.4
+   ],
+   "y": 0.0,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "woodshed",
+   "b": "kitchen",
+   "at": [
+    -21.9,
+    -54.4
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the arcade: one goes dry-shod to the kitchen"
+  },
+  {
+   "a": "kitchen",
+   "b": "dining",
+   "at": [
+    -34.0,
+    -47.6
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "kitchen",
+   "b": "hall",
+   "at": [
+    -28.0,
+    -42.8
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "hall",
+   "note": "the baize door, bolted on the hall's side"
+  },
+  {
+   "a": "kitchen",
+   "b": "cellar",
+   "at": [
+    -31.0,
+    -58.1
+   ],
+   "y": -3.4,
+   "wide": 1.3,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "at the foot of the cellar stair, which goes down under a trap along the kitchen's end wall"
+  },
+  {
+   "a": "cellar",
+   "b": "root_cellar",
+   "at": [
+    -28.0,
+    -68.8
+   ],
+   "y": -4.0,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "slab",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "root_cellar",
+   "b": "tunnel",
+   "at": [
+    -28.0,
+    -78.2
+   ],
+   "y": -4.0,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the back wall, broken in from outside"
+  },
+  {
+   "a": "tunnel",
+   "b": "cave",
+   "at": [
+    -30.4,
+    -96.4
+   ],
+   "y": -6.6,
+   "wide": 2.0,
+   "high": 2.6,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "cave",
+   "b": null,
+   "at": [
+    -16.0,
+    -94.0
+   ],
+   "y": 2.4,
+   "wide": 2.6,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "window",
+   "leaf": "",
+   "side": null,
+   "note": "high under the roof: its mouth, shut by a rounded boulder; the moon comes in round the boulder's edge"
+  },
+  {
+   "a": "cave",
+   "b": "climb",
+   "at": [
+    -31.2,
+    -104.4
+   ],
+   "y": -7.0,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "climb",
+   "b": "hangar",
+   "at": [
+    -30.2,
+    -131.2
+   ],
+   "y": 11.0,
+   "wide": 2.2,
+   "high": 2.8,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hangar",
+   "b": null,
+   "at": [
+    -16.5,
+    -116.8
+   ],
+   "y": 12.1,
+   "wide": 14.0,
+   "high": 4.0,
+   "head": "flat",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the hill's open mouth, over all the farm"
+  },
+  {
+   "a": "hangar",
+   "b": "shaft",
+   "at": [
+    -16.5,
+    -138.2
+   ],
+   "y": 11.0,
+   "wide": 3.6,
+   "high": 4.0,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "shaft",
+   "b": "span",
+   "at": [
+    -8.9,
+    -146.6
+   ],
+   "y": -8.0,
+   "wide": 2.0,
+   "high": 2.6,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "hidden (insight 14); a wall that is not one, at the lift's middle halt"
+  },
+  {
+   "a": "span",
+   "b": "vault",
+   "at": [
+    10.1,
+    -146.6
+   ],
+   "y": -8.0,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "shaft",
+   "b": "outpost",
+   "at": [
+    -16.5,
+    -138.7
+   ],
+   "y": -26.0,
+   "wide": 4.0,
+   "high": 5.0,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "outpost",
+   "b": "gallery",
+   "at": [
+    -16.5,
+    -110.5
+   ],
+   "y": -26.0,
+   "wide": 3.4,
+   "high": 3.8,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "gallery",
+   "b": "cylinders",
+   "at": [
+    -16.5,
+    -95.5
+   ],
+   "y": -26.0,
+   "wide": 3.4,
+   "high": 3.8,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "cylinders",
+   "b": "lift",
+   "at": [
+    -16.5,
+    -45.5
+   ],
+   "y": -26.0,
+   "wide": 2.0,
+   "high": 2.8,
+   "head": "trapezoid",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the light at the end"
+  },
+  {
+   "a": "lift",
+   "b": "barn",
+   "at": [
+    -12.4,
+    -42.4
+   ],
+   "y": 0.0,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "",
+   "side": "lift",
+   "note": "a stall's back wall, that slides"
+  },
+  {
+   "a": "lift",
+   "b": "buttery",
+   "at": [
+    -20.2,
+    -40.6
+   ],
+   "y": 0.0,
+   "wide": 1.4,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "behind the buttery's shelves"
+  },
+  {
+   "a": "buttery",
+   "b": "hall",
+   "at": [
+    -25.4,
+    -39.4
+   ],
+   "y": 0.0,
+   "wide": 1.1,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "under the stairs"
+  },
+  {
+   "a": "parlour",
+   "b": "hall",
+   "at": [
+    -25.2,
+    -27.6
+   ],
+   "y": 0.0,
+   "wide": 1.2,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hall",
+   "b": "guest",
+   "at": [
+    -30.8,
+    -30.0
+   ],
+   "y": 6.4,
+   "wide": 1.2,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "off the upper landing"
+  },
+  {
+   "a": "hall",
+   "b": "study",
+   "at": [
+    -30.8,
+    -36.4
+   ],
+   "y": 0.0,
+   "wide": 1.3,
+   "high": 2.3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the mist; the six-panelled white door on the left"
+  }
+ ],
+ "ring": {
+  "chamber": "study",
+  "x": -42,
+  "z": -31,
+  "r": 8
+ },
+ "foes": [
+  {
+   "chamber": "porch",
+   "id": "mi_go",
+   "x": -20,
+   "z": -14,
+   "y": 0,
+   "note": "on the path, sweeping out its own prints with a hemlock bough"
+  },
+  {
+   "chamber": "barnyard",
+   "id": "mi_go",
+   "x": -7,
+   "z": -31,
+   "y": 0,
+   "note": "stands against the windmill's dark side, its wings folded, very like part of it"
+  },
+  {
+   "chamber": "barnyard",
+   "id": "mi_go",
+   "x": 15,
+   "z": -32,
+   "y": 0,
+   "note": "at the Ford, taking something out of its engine"
+  },
+  {
+   "chamber": "barn",
+   "id": "martense_degenerate",
+   "x": 1.6,
+   "z": -57,
+   "y": 0,
+   "note": "goes through the feed-bins"
+  },
+  {
+   "chamber": "dining",
+   "id": "martense_degenerate",
+   "x": -39.2,
+   "z": -45.6,
+   "y": 0,
+   "note": "under the table, asleep, too soundly"
+  },
+  {
+   "chamber": "cellar",
+   "id": "rat_swarm",
+   "x": -31.4,
+   "z": -66,
+   "y": -3.8,
+   "note": "in the coal"
+  },
+  {
+   "chamber": "root_cellar",
+   "id": "rat_swarm",
+   "x": -28,
+   "z": -75.6,
+   "y": -4,
+   "note": "comes out of the hole and past one; it is not hunting"
+  },
+  {
+   "chamber": "tunnel",
+   "id": "mi_go",
+   "x": -32.8,
+   "z": -91.6,
+   "y": -6.4,
+   "note": "in the bend, mending the third nozzle"
+  },
+  {
+   "chamber": "cave",
+   "id": "mi_go",
+   "x": -22,
+   "z": -106.4,
+   "y": -7,
+   "note": "at the stream, speaking"
+  },
+  {
+   "chamber": "cave",
+   "id": "mi_go",
+   "x": -18.6,
+   "z": -105.6,
+   "y": -7,
+   "note": "at the stream, answering"
+  },
+  {
+   "chamber": "hangar",
+   "id": "mi_go",
+   "x": -14,
+   "z": -120,
+   "y": 11,
+   "note": "at the edge, its back to one"
+  },
+  {
+   "chamber": "hangar",
+   "id": "mi_go",
+   "x": -22,
+   "z": -131,
+   "y": 11,
+   "note": "sewing felt"
+  },
+  {
+   "chamber": "vault",
+   "id": "mi_go",
+   "x": 18.6,
+   "z": -148.4,
+   "y": -8,
+   "note": "the keeper, a jeweller's eyeglass in its nippers"
+  },
+  {
+   "chamber": "outpost",
+   "id": "mi_go",
+   "x": -21.6,
+   "z": -126,
+   "y": -26,
+   "note": "at the pit's edge"
+  },
+  {
+   "chamber": "outpost",
+   "id": "mi_go",
+   "x": -12,
+   "z": -121,
+   "y": -26,
+   "note": "at the hopper"
+  },
+  {
+   "chamber": "gallery",
+   "id": "mi_go",
+   "x": -16.5,
+   "z": -97.6,
+   "y": -26,
+   "note": "beyond the last pair of nozzles"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "mi_go",
+   "x": -18,
+   "z": -88,
+   "y": -26,
+   "note": "at a bench down the middle, with small bright tools"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "mi_go",
+   "x": -14,
+   "z": -74,
+   "y": -26,
+   "note": "shelving"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "mi_go",
+   "x": -17,
+   "z": -58,
+   "y": -26,
+   "note": "walks"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "kitchen",
+   "id": "the sign `vermont_farm`, \"Akeley Farmhouse\" (rest)",
+   "x": -28,
+   "z": -51,
+   "y": 0,
+   "note": "by the table"
+  },
+  {
+   "chamber": "dining",
+   "id": "rifle cartridges: small spoil",
+   "x": -45.4,
+   "z": -47.6,
+   "y": 0,
+   "note": "in the sideboard"
+  },
+  {
+   "chamber": "hangar",
+   "id": "an Echo casket",
+   "x": -27,
+   "z": -124.6,
+   "y": 11,
+   "note": "at the west wall"
+  },
+  {
+   "chamber": "hangar",
+   "id": "a box of cartridges",
+   "x": -27.4,
+   "z": -126.4,
+   "y": 11,
+   "note": "beside it"
+  },
+  {
+   "chamber": "vault",
+   "id": "the tome *Akeley's Phonograph Record*",
+   "x": 16.6,
+   "z": -151.6,
+   "y": -8,
+   "note": "on its own shelf"
+  },
+  {
+   "chamber": "vault",
+   "id": "the hoard, 2,600 Echoes and one star-stone",
+   "x": 20.8,
+   "z": -145,
+   "y": -8,
+   "note": "at the keeper's back"
+  },
+  {
+   "chamber": "parlour",
+   "id": "a purse",
+   "x": -17,
+   "z": -32,
+   "y": 0,
+   "note": "on the table, under the letters"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "porch",
+   "id": "doorway_georgian",
+   "x": -28,
+   "z": -24,
+   "y": 0,
+   "note": "in the house's front"
+  },
+  {
+   "chamber": "porch",
+   "id": "kennel_chain",
+   "x": -48.6,
+   "z": -10.0,
+   "y": 0,
+   "note": "along the west side, chains run out"
+  },
+  {
+   "chamber": "porch",
+   "id": "kennel_chain",
+   "x": -48.6,
+   "z": -13.67,
+   "y": 0,
+   "note": "along the west side, chains run out"
+  },
+  {
+   "chamber": "porch",
+   "id": "kennel_chain",
+   "x": -48.6,
+   "z": -17.33,
+   "y": 0,
+   "note": "along the west side, chains run out"
+  },
+  {
+   "chamber": "porch",
+   "id": "kennel_chain",
+   "x": -48.6,
+   "z": -21.0,
+   "y": 0,
+   "note": "along the west side, chains run out"
+  },
+  {
+   "chamber": "porch",
+   "id": "fence_picket_a",
+   "x": -49.4,
+   "z": -3.0,
+   "y": 0,
+   "note": "its west end"
+  },
+  {
+   "chamber": "porch",
+   "id": "fence_picket_a",
+   "x": -49.4,
+   "z": -7.0,
+   "y": 0,
+   "note": "its west end"
+  },
+  {
+   "chamber": "porch",
+   "id": "fence_picket_a",
+   "x": 15.0,
+   "z": -20.0,
+   "y": 0,
+   "note": "by the way to the yard"
+  },
+  {
+   "chamber": "porch",
+   "id": "fence_picket_a",
+   "x": 14.4,
+   "z": -23.0,
+   "y": 0,
+   "note": "by the way to the yard"
+  },
+  {
+   "chamber": "barnyard",
+   "id": "windmill_farm",
+   "x": -9.6,
+   "z": -35.4,
+   "y": 0,
+   "note": "between house and barn, at the back"
+  },
+  {
+   "chamber": "barnyard",
+   "id": "car_battered_ford",
+   "x": 18.6,
+   "z": -29,
+   "y": 0,
+   "note": "in the open shelter"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -42.6,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -46.08,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -49.56,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -53.04,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -56.52,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "hay_bale_a",
+   "x": 3.8,
+   "z": -60.0,
+   "y": 0,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "barn",
+   "id": "crate_stack_a",
+   "x": -9.6,
+   "z": -59.6,
+   "y": 0,
+   "note": "dog biscuit"
+  },
+  {
+   "chamber": "barn",
+   "id": "mattress_window",
+   "x": -10.6,
+   "z": -50,
+   "y": 0,
+   "note": "under a loophole"
+  },
+  {
+   "chamber": "barn",
+   "id": "sacks_a",
+   "x": 0,
+   "z": -61,
+   "y": 0,
+   "note": "at the bins"
+  },
+  {
+   "chamber": "barn",
+   "id": "sacks_a",
+   "x": 2,
+   "z": -61,
+   "y": 0,
+   "note": "at the bins"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -19.0,
+   "z": -51.0,
+   "y": 0,
+   "note": "the south side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -17.0,
+   "z": -51.0,
+   "y": 0,
+   "note": "the south side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -15.0,
+   "z": -51.0,
+   "y": 0,
+   "note": "the south side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -19.0,
+   "z": -58.0,
+   "y": 0,
+   "note": "the north side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -17.0,
+   "z": -58.0,
+   "y": 0,
+   "note": "the north side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "woodpile_a",
+   "x": -15.0,
+   "z": -58.0,
+   "y": 0,
+   "note": "the north side"
+  },
+  {
+   "chamber": "woodshed",
+   "id": "table_plank_a",
+   "x": -17,
+   "z": -54.4,
+   "y": 0,
+   "note": "the trestles, the tarpaulin, the outline"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "range_iron_a",
+   "x": -24.2,
+   "z": -47,
+   "y": 0,
+   "note": "warm"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "table_plank_a",
+   "x": -29,
+   "z": -49,
+   "y": 0,
+   "note": "the rifle in pieces on it"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "chair_ladderback_a",
+   "x": -30.4,
+   "z": -49,
+   "y": 0,
+   "note": "at the table"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "chair_ladderback_a",
+   "x": -29,
+   "z": -47.8,
+   "y": 0,
+   "note": "at the table"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "chair_ladderback_a",
+   "x": -27.4,
+   "z": -49.6,
+   "y": 0,
+   "note": "at the table"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "lamp_oil_a",
+   "x": -29.4,
+   "z": -49.2,
+   "y": 0,
+   "note": "on the table, turned low"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "crate_stack_a",
+   "x": -31.6,
+   "z": -54.8,
+   "y": 0,
+   "note": "shells, by size"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "mattress_window",
+   "x": -32.2,
+   "z": -51.4,
+   "y": 0,
+   "note": "every window"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "mattress_window",
+   "x": -32.2,
+   "z": -45.4,
+   "y": 0,
+   "note": "every window"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "mattress_window",
+   "x": -23.8,
+   "z": -50.6,
+   "y": 0,
+   "note": "every window"
+  },
+  {
+   "chamber": "kitchen",
+   "id": "mattress_window",
+   "x": -23.8,
+   "z": -45,
+   "y": 0,
+   "note": "every window"
+  },
+  {
+   "chamber": "dining",
+   "id": "table_laid_one",
+   "x": -40.8,
+   "z": -47.6,
+   "y": 0,
+   "note": "in the middle"
+  },
+  {
+   "chamber": "dining",
+   "id": "drawers_a",
+   "x": -45.6,
+   "z": -47.6,
+   "y": 0,
+   "note": "the sideboard"
+  },
+  {
+   "chamber": "cellar",
+   "id": "barrel_oak_a",
+   "x": -23.4,
+   "z": -61,
+   "y": -3.8,
+   "note": "cider"
+  },
+  {
+   "chamber": "cellar",
+   "id": "barrel_oak_a",
+   "x": -23.4,
+   "z": -62.2,
+   "y": -3.8,
+   "note": "cider"
+  },
+  {
+   "chamber": "cellar",
+   "id": "barrel_oak_a",
+   "x": -23.4,
+   "z": -63.4,
+   "y": -3.8,
+   "note": "cider"
+  },
+  {
+   "chamber": "cellar",
+   "id": "shelf_jars_a",
+   "x": -22.9,
+   "z": -66,
+   "y": -3.8,
+   "note": "the east wall"
+  },
+  {
+   "chamber": "cellar",
+   "id": "lamp_oil_a",
+   "x": -30.4,
+   "z": -59.6,
+   "y": -3.8,
+   "note": "on the bottom step"
+  },
+  {
+   "chamber": "root_cellar",
+   "id": "sacks_a",
+   "x": -30,
+   "z": -71,
+   "y": -4,
+   "note": "at the bins"
+  },
+  {
+   "chamber": "root_cellar",
+   "id": "sacks_a",
+   "x": -26,
+   "z": -72,
+   "y": -4,
+   "note": "at the bins"
+  },
+  {
+   "chamber": "tunnel",
+   "id": "nozzle_arc",
+   "x": -31.3,
+   "z": -92.6,
+   "y": -6.4,
+   "note": "the third, in the bend, under repair"
+  },
+  {
+   "chamber": "tunnel",
+   "id": "nozzle_arc",
+   "x": -31.6,
+   "z": -85.4,
+   "y": -5.2,
+   "note": "left of the way, 1.2 m up"
+  },
+  {
+   "chamber": "tunnel",
+   "id": "nozzle_arc",
+   "x": -29.4,
+   "z": -85.6,
+   "y": -5.2,
+   "note": "right of the way"
+  },
+  {
+   "chamber": "cave",
+   "id": "boulder_round",
+   "x": -16,
+   "z": -94.6,
+   "y": -7,
+   "note": "in the cave's mouth, high in the south wall: its middle 10.5 m over the floor"
+  },
+  {
+   "chamber": "cave",
+   "id": "stalagmite_cluster_a",
+   "x": -26.8,
+   "z": -106.8,
+   "y": -7,
+   "note": "by the stream"
+  },
+  {
+   "chamber": "cave",
+   "id": "stalagmite_cluster_a",
+   "x": -15.6,
+   "z": -103,
+   "y": -7,
+   "note": "by the stream"
+  },
+  {
+   "chamber": "cave",
+   "id": "stalagmite_cluster_a",
+   "x": -12.6,
+   "z": -99,
+   "y": -7,
+   "note": "by the stream"
+  },
+  {
+   "chamber": "hangar",
+   "id": "crates_felt",
+   "x": -18,
+   "z": -131,
+   "y": 11,
+   "note": "in rows"
+  },
+  {
+   "chamber": "hangar",
+   "id": "crates_felt",
+   "x": -14.4,
+   "z": -131,
+   "y": 11,
+   "note": "in rows"
+  },
+  {
+   "chamber": "hangar",
+   "id": "crates_felt",
+   "x": -10.8,
+   "z": -130,
+   "y": 11,
+   "note": "in rows"
+  },
+  {
+   "chamber": "hangar",
+   "id": "crates_felt",
+   "x": -11,
+   "z": -126.6,
+   "y": 11,
+   "note": "in rows"
+  },
+  {
+   "chamber": "hangar",
+   "id": "crates_felt",
+   "x": -8,
+   "z": -124,
+   "y": 11,
+   "note": "in rows"
+  },
+  {
+   "chamber": "hangar",
+   "id": "rack_wings",
+   "x": -5.8,
+   "z": -131.0,
+   "y": 11,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "hangar",
+   "id": "rack_wings",
+   "x": -5.4,
+   "z": -127.3,
+   "y": 11,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "hangar",
+   "id": "rack_wings",
+   "x": -5.0,
+   "z": -123.6,
+   "y": 11,
+   "note": "along the east wall"
+  },
+  {
+   "chamber": "hangar",
+   "id": "casket_echo_a",
+   "x": -27,
+   "z": -124.6,
+   "y": 11,
+   "note": "at the west wall"
+  },
+  {
+   "chamber": "hangar",
+   "id": "cartridge_box_a",
+   "x": -27.4,
+   "z": -126.4,
+   "y": 11,
+   "note": "beside it"
+  },
+  {
+   "chamber": "shaft",
+   "id": "disc_lift",
+   "x": -16.5,
+   "z": -146.6,
+   "y": -26,
+   "note": "7.2 m broad, fills the middle; it stands at the top the first time"
+  },
+  {
+   "chamber": "shaft",
+   "id": "lattice_globe",
+   "x": -21,
+   "z": -143,
+   "y": -26,
+   "note": "two at its foot, weak, violet-grey"
+  },
+  {
+   "chamber": "shaft",
+   "id": "lattice_globe",
+   "x": -12,
+   "z": -143,
+   "y": -26,
+   "note": "two at its foot, weak, violet-grey"
+  },
+  {
+   "chamber": "shaft",
+   "id": "crates_felt",
+   "x": -12.4,
+   "z": -150,
+   "y": -26,
+   "note": "by the disc's halt"
+  },
+  {
+   "chamber": "vault",
+   "id": "shelf_curiosities",
+   "x": 13,
+   "z": -142.2,
+   "y": -8,
+   "note": "round the wall"
+  },
+  {
+   "chamber": "vault",
+   "id": "shelf_curiosities",
+   "x": 19.6,
+   "z": -142.2,
+   "y": -8,
+   "note": "round the wall"
+  },
+  {
+   "chamber": "vault",
+   "id": "shelf_curiosities",
+   "x": 12.6,
+   "z": -150.4,
+   "y": -8,
+   "note": "round the wall"
+  },
+  {
+   "chamber": "vault",
+   "id": "lattice_globe",
+   "x": 21.4,
+   "z": -148.6,
+   "y": -8,
+   "note": ""
+  },
+  {
+   "chamber": "vault",
+   "id": "star_stone_a",
+   "x": 20.8,
+   "z": -145,
+   "y": -8,
+   "note": "with the hoard"
+  },
+  {
+   "chamber": "outpost",
+   "id": "hopper_pit",
+   "x": -16.5,
+   "z": -129.2,
+   "y": -26,
+   "note": "over the pit in its middle"
+  },
+  {
+   "chamber": "outpost",
+   "id": "clamps_stone",
+   "x": -7.6,
+   "z": -124.6,
+   "y": -26,
+   "note": "east of the pit"
+  },
+  {
+   "chamber": "outpost",
+   "id": "stone_black",
+   "x": -7.6,
+   "z": -124.6,
+   "y": -26,
+   "note": "in them, upright"
+  },
+  {
+   "chamber": "outpost",
+   "id": "lattice_globe",
+   "x": -20.6,
+   "z": -121.6,
+   "y": -26,
+   "note": "on the pit's edge"
+  },
+  {
+   "chamber": "outpost",
+   "id": "lattice_globe",
+   "x": -12.4,
+   "z": -127.6,
+   "y": -26,
+   "note": "on the pit's edge"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -119.0,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -120.9,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -122.8,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -124.7,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -126.6,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -128.5,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "outpost",
+   "id": "trough_sleeper",
+   "x": -26.6,
+   "z": -130.4,
+   "y": -26,
+   "note": "west of the pit, in a row, feet to the wall"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -18.4,
+   "z": -107,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -14.6,
+   "z": -107,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -18.4,
+   "z": -103.4,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -14.6,
+   "z": -103.4,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -18.4,
+   "z": -99.8,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "gallery",
+   "id": "nozzle_arc",
+   "x": -14.6,
+   "z": -99.8,
+   "y": -26,
+   "note": "three pairs, 1.2 m up"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -93.4,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -90.17,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -86.94,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -83.71,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -80.48,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -77.25,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -74.02,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -70.79,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -67.56,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -64.33,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -61.1,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -57.87,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -54.64,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -51.41,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -20.1,
+   "z": -48.18,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -93.4,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -90.17,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -86.94,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -83.71,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -80.48,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -77.25,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -74.02,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -70.79,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -67.56,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -64.33,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -61.1,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -57.87,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -54.64,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -51.41,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "shelf_cylinders",
+   "x": -12.9,
+   "z": -48.18,
+   "y": -26,
+   "note": "from end to end, a pier of rock between two and two"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -81.38,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -80.78,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -80.18,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -79.58,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -78.15,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -77.55,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -76.95,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -76.35,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -74.92,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -74.32,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -73.72,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -73.12,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -71.69,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -71.09,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -70.49,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -69.89,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -68.46,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -67.86,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -67.26,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -19.6,
+   "z": -66.66,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -81.38,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -80.78,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -80.18,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -79.58,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -78.15,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -77.55,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -76.95,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -76.35,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -74.92,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -74.32,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -73.72,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -73.12,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -71.69,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -71.09,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -70.49,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -69.89,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -68.46,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -67.86,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -67.26,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "cylinder_brain",
+   "x": -13.4,
+   "z": -66.66,
+   "y": -26,
+   "note": "the row at the height of the eye, 1.5 m up, before the shelves of the bays in the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -19.4,
+   "z": -90,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -13.6,
+   "z": -82,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -19.4,
+   "z": -74,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -13.6,
+   "z": -66,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -19.4,
+   "z": -58,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_lenses",
+   "x": -13.6,
+   "z": -50,
+   "y": -26,
+   "note": "at every tenth, joined to a cylinder; its lenses turn as one goes by"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_tubes",
+   "x": -16.5,
+   "z": -87,
+   "y": -26,
+   "note": "on the bench down the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_tubes",
+   "x": -16.5,
+   "z": -84,
+   "y": -26,
+   "note": "on the bench down the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_tubes",
+   "x": -16.5,
+   "z": -72,
+   "y": -26,
+   "note": "on the bench down the middle"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_disc",
+   "x": -16.5,
+   "z": -85.4,
+   "y": -26,
+   "note": "the same"
+  },
+  {
+   "chamber": "cylinders",
+   "id": "machine_disc",
+   "x": -16.5,
+   "z": -70.6,
+   "y": -26,
+   "note": "the same"
+  },
+  {
+   "chamber": "lift",
+   "id": "disc_lift",
+   "x": -16.5,
+   "z": -42.2,
+   "y": -26,
+   "note": "the smaller: the same disc at 2.8 m broad"
+  },
+  {
+   "chamber": "buttery",
+   "id": "shelf_jars_a",
+   "x": -21.7,
+   "z": -40.6,
+   "y": 0,
+   "note": "the first swings: the lift is behind it"
+  },
+  {
+   "chamber": "buttery",
+   "id": "shelf_jars_a",
+   "x": -24.2,
+   "z": -41.4,
+   "y": 0,
+   "note": "the first swings: the lift is behind it"
+  },
+  {
+   "chamber": "buttery",
+   "id": "shelf_jars_a",
+   "x": -22.6,
+   "z": -37.8,
+   "y": 0,
+   "note": "the first swings: the lift is behind it"
+  },
+  {
+   "chamber": "buttery",
+   "id": "lamp_oil_a",
+   "x": -23.6,
+   "z": -41.4,
+   "y": 0,
+   "note": "left lit"
+  },
+  {
+   "chamber": "hall",
+   "id": "clock_longcase_a",
+   "x": -29.8,
+   "z": -28,
+   "y": 0,
+   "note": "going"
+  },
+  {
+   "chamber": "hall",
+   "id": "trunk_steamer_a",
+   "x": -26.4,
+   "z": -26.4,
+   "y": 0,
+   "note": "the two valises on it"
+  },
+  {
+   "chamber": "hall",
+   "id": "rug_worn_a",
+   "x": -28.6,
+   "z": -31,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "parlour",
+   "id": "settle_a",
+   "x": -19.6,
+   "z": -35.2,
+   "y": 0,
+   "note": "the couch"
+  },
+  {
+   "chamber": "parlour",
+   "id": "table_round_a",
+   "x": -17,
+   "z": -32,
+   "y": 0,
+   "note": "the letters on it"
+  },
+  {
+   "chamber": "parlour",
+   "id": "rug_worn_a",
+   "x": -19.8,
+   "z": -31,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "parlour",
+   "id": "bookcase_walnut_a",
+   "x": -15.4,
+   "z": -28,
+   "y": 0,
+   "note": "the east wall"
+  },
+  {
+   "chamber": "guest",
+   "id": "bed_fourposter_a",
+   "x": -34,
+   "z": -37.6,
+   "y": 6.4,
+   "note": "turned down"
+  },
+  {
+   "chamber": "guest",
+   "id": "washstand_a",
+   "x": -42.8,
+   "z": -31,
+   "y": 6.4,
+   "note": ""
+  },
+  {
+   "chamber": "guest",
+   "id": "trunk_steamer_a",
+   "x": -36.6,
+   "z": -28.4,
+   "y": 6.4,
+   "note": "his valise on it"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -47.1,
+   "z": -40.0,
+   "y": 0,
+   "note": "along the west wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -47.1,
+   "z": -37.0,
+   "y": 0,
+   "note": "along the west wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -47.1,
+   "z": -34.0,
+   "y": 0,
+   "note": "along the west wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -47.1,
+   "z": -31.0,
+   "y": 0,
+   "note": "along the west wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -45.6,
+   "z": -41.3,
+   "y": 0,
+   "note": "along the north wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -43.6,
+   "z": -41.3,
+   "y": 0,
+   "note": "along the north wall"
+  },
+  {
+   "chamber": "study",
+   "id": "bookcase_walnut_a",
+   "x": -41.6,
+   "z": -41.3,
+   "y": 0,
+   "note": "along the north wall"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -40.4,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -39.95,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -39.5,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -39.05,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -38.6,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -38.15,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -37.7,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -37.25,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -36.8,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -36.35,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -35.9,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -35.45,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -35.0,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -34.55,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -34.1,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -33.65,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -33.2,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -32.75,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -32.3,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "cylinder_brain",
+   "x": -47.1,
+   "z": -31.85,
+   "y": 0,
+   "note": "in a neat row on the high shelf over the bookcases, 2.9 m up; the last is fresh and shiny"
+  },
+  {
+   "chamber": "study",
+   "id": "machine_lenses",
+   "x": -47.2,
+   "z": -31.3,
+   "y": 0,
+   "note": "behind the fresh cylinder, on the high shelf, 2.9 m up"
+  },
+  {
+   "chamber": "study",
+   "id": "machine_tubes",
+   "x": -47.2,
+   "z": -30.7,
+   "y": 0,
+   "note": "beside it, on the shelf"
+  },
+  {
+   "chamber": "study",
+   "id": "machine_disc",
+   "x": -32,
+   "z": -27,
+   "y": 0,
+   "note": "in the near corner, among cords"
+  },
+  {
+   "chamber": "study",
+   "id": "bust_poet_blind",
+   "x": -41.6,
+   "z": -41.2,
+   "y": 0,
+   "note": "on the last bookcase of the north wall"
+  },
+  {
+   "chamber": "study",
+   "id": "lamp_oil_a",
+   "x": -42.2,
+   "z": -41.2,
+   "y": 0,
+   "note": "beside it, turned low"
+  },
+  {
+   "chamber": "study",
+   "id": "phonograph_stand",
+   "x": -32.2,
+   "z": -40.8,
+   "y": 0,
+   "note": "the north-east corner"
+  },
+  {
+   "chamber": "study",
+   "id": "chimneypiece_marble_a",
+   "x": -38.6,
+   "z": -41.3,
+   "y": 0,
+   "note": "the north wall, cold"
+  },
+  {
+   "chamber": "study",
+   "id": "table_refectory_a",
+   "x": -35.2,
+   "z": -40.6,
+   "y": 0,
+   "note": "the great centre-table, pushed aside; letters and prints on it"
+  },
+  {
+   "chamber": "study",
+   "id": "rug_worn_a",
+   "x": -39.4,
+   "z": -33.4,
+   "y": 0,
+   "note": "worn to its string from door to chair"
+  }
+ ]
+}

@@ -1,0 +1,1923 @@
+{
+ "id": "medusa_gorgon",
+ "chambers": [
+  {
+   "id": "drive",
+   "kind": "court",
+   "at": [
+    0,
+    0,
+    17
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -4,
+      0.5
+     ],
+     [
+      4,
+      0.5
+     ],
+     [
+      8.6,
+      8
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      4.4,
+      24
+     ],
+     [
+      1.4,
+      30
+     ],
+     [
+      5,
+      35.4
+     ],
+     [
+      -6.4,
+      35.4
+     ],
+     [
+      -8.6,
+      29
+     ],
+     [
+      -5,
+      21
+     ],
+     [
+      -1,
+      14.6
+     ],
+     [
+      -1.6,
+      8.6
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -4.0,
+     0.5
+    ],
+    [
+     4.0,
+     0.5
+    ],
+    [
+     8.6,
+     8.0
+    ],
+    [
+     9.0,
+     16.0
+    ],
+    [
+     4.4,
+     24.0
+    ],
+    [
+     1.4,
+     30.0
+    ],
+    [
+     5.0,
+     35.4
+    ],
+    [
+     -6.4,
+     35.4
+    ],
+    [
+     -8.6,
+     29.0
+    ],
+    [
+     -5.0,
+     21.0
+    ],
+    [
+     -1.0,
+     14.6
+    ],
+    [
+     -1.6,
+     8.6
+    ]
+   ],
+   "y": 0,
+   "high": 7,
+   "roof": [
+    "sky"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "lawn",
+   "kind": "court",
+   "at": [
+    0,
+    0,
+    46
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -14,
+      37
+     ],
+     [
+      16,
+      36.6
+     ],
+     [
+      25,
+      42
+     ],
+     [
+      25,
+      56
+     ],
+     [
+      13.4,
+      56.4
+     ],
+     [
+      13.4,
+      53.4
+     ],
+     [
+      -13.4,
+      53.4
+     ],
+     [
+      -13.4,
+      56.4
+     ],
+     [
+      -25,
+      56
+     ],
+     [
+      -24,
+      42
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -14.0,
+     37.0
+    ],
+    [
+     16.0,
+     36.6
+    ],
+    [
+     25.0,
+     42.0
+    ],
+    [
+     25.0,
+     56.0
+    ],
+    [
+     13.4,
+     56.4
+    ],
+    [
+     13.4,
+     53.4
+    ],
+    [
+     -13.4,
+     53.4
+    ],
+    [
+     -13.4,
+     56.4
+    ],
+    [
+     -25.0,
+     56.0
+    ],
+    [
+     -24.0,
+     42.0
+    ]
+   ],
+   "y": 0,
+   "high": 13,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      0,
+      50.6
+     ],
+     "b": [
+      0,
+      53.2
+     ],
+     "y0": 0,
+     "y1": 1.6,
+     "wide": 14,
+     "ramp": false,
+     "under": "solid",
+     "name": "the broad stone steps"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "portico",
+   "kind": "hall",
+   "at": [
+    0,
+    1.6,
+    58
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    24.6,
+    7
+   ],
+   "poly": [
+    [
+     -12.3,
+     61.5
+    ],
+    [
+     12.3,
+     61.5
+    ],
+    [
+     12.3,
+     54.5
+    ],
+    [
+     -12.3,
+     54.5
+    ]
+   ],
+   "y": 1.6,
+   "high": 10.4,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 7.4,
+     "under": "open",
+     "name": "the upper balcony, what holds",
+     "poly": [
+      [
+       -3.0,
+       58.6
+      ],
+      [
+       -3.0,
+       61.4
+      ],
+      [
+       -12.2,
+       61.4
+      ],
+      [
+       -12.2,
+       58.6
+      ]
+     ]
+    },
+    {
+     "k": "ladder",
+     "at": [
+      -9.4,
+      57.9
+     ],
+     "y0": 1.6,
+     "y1": 7.4,
+     "name": "its fallen half, aslant, climbed as a ladder"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "hall",
+   "kind": "hall",
+   "at": [
+    0,
+    1.6,
+    72.8
+   ],
+   "turn": 180,
+   "shape": [
+    "apse",
+    11,
+    20
+   ],
+   "poly": [
+    [
+     5.5,
+     62.8
+    ],
+    [
+     -5.5,
+     62.8
+    ],
+    [
+     -5.5,
+     77.3
+    ],
+    [
+     -5.231,
+     79.0
+    ],
+    [
+     -4.45,
+     80.533
+    ],
+    [
+     -3.233,
+     81.75
+    ],
+    [
+     -1.7,
+     82.531
+    ],
+    [
+     0.0,
+     82.8
+    ],
+    [
+     1.7,
+     82.531
+    ],
+    [
+     3.233,
+     81.75
+    ],
+    [
+     4.45,
+     80.533
+    ],
+    [
+     5.231,
+     79.0
+    ],
+    [
+     5.5,
+     77.3
+    ]
+   ],
+   "y": 1.6,
+   "high": 10,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 7.4,
+     "under": "open",
+     "name": "the gallery over the door",
+     "poly": [
+      [
+       5.5,
+       62.8
+      ],
+      [
+       5.5,
+       65.6
+      ],
+      [
+       -5.5,
+       65.6
+      ],
+      [
+       -5.5,
+       62.8
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 7.4,
+     "under": "open",
+     "name": "the west gallery",
+     "poly": [
+      [
+       -3.0,
+       65.6
+      ],
+      [
+       -3.0,
+       77.0
+      ],
+      [
+       -5.5,
+       77.0
+      ],
+      [
+       -5.5,
+       65.6
+      ]
+     ]
+    },
+    {
+     "k": "floor",
+     "y": 7.4,
+     "under": "open",
+     "name": "the east gallery",
+     "poly": [
+      [
+       5.5,
+       65.6
+      ],
+      [
+       5.5,
+       77.3
+      ],
+      [
+       3.0,
+       77.3
+      ],
+      [
+       3.0,
+       65.6
+      ]
+     ]
+    },
+    {
+     "k": "spiral",
+     "at": [
+      0,
+      77.3
+     ],
+     "r0": 2.5,
+     "r1": 5.5,
+     "y0": 1.6,
+     "y1": 7.4,
+     "from": 270,
+     "sweep": -180,
+     "ramp": false,
+     "name": "the great curved staircase, half round the end of the hall under the Palladian window"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "parlour",
+   "kind": "hall",
+   "at": [
+    12,
+    1.6,
+    68.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    10.6,
+    11.6
+   ],
+   "poly": [
+    [
+     6.7,
+     74.4
+    ],
+    [
+     17.3,
+     74.4
+    ],
+    [
+     17.3,
+     62.8
+    ],
+    [
+     6.7,
+     62.8
+    ]
+   ],
+   "y": 1.6,
+   "high": 4.8,
+   "roof": [
+    "flat"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "marceline",
+   "kind": "hall",
+   "at": [
+    12,
+    7.4,
+    68.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    10.6,
+    11.6
+   ],
+   "poly": [
+    [
+     6.7,
+     74.4
+    ],
+    [
+     17.3,
+     74.4
+    ],
+    [
+     17.3,
+     62.8
+    ],
+    [
+     6.7,
+     62.8
+    ]
+   ],
+   "y": 7.4,
+   "high": 4.2,
+   "roof": [
+    "flat"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "corner_room",
+   "kind": "hall",
+   "at": [
+    -12,
+    7.4,
+    68
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    10.6,
+    10.4
+   ],
+   "poly": [
+    [
+     -17.3,
+     73.2
+    ],
+    [
+     -6.7,
+     73.2
+    ],
+    [
+     -6.7,
+     62.8
+    ],
+    [
+     -17.3,
+     62.8
+    ]
+   ],
+   "y": 7.4,
+   "high": 4.2,
+   "roof": [
+    "flat"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "back_stair",
+   "kind": "stair",
+   "at": [
+    -10.4,
+    -3.6,
+    81.4
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    5.4,
+    13.4
+   ],
+   "poly": [
+    [
+     -13.1,
+     88.1
+    ],
+    [
+     -7.7,
+     88.1
+    ],
+    [
+     -7.7,
+     74.7
+    ],
+    [
+     -13.1,
+     74.7
+    ]
+   ],
+   "y": -3.6,
+   "high": 19.6,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      -11.8,
+      77.4
+     ],
+     "b": [
+      -11.8,
+      85.4
+     ],
+     "y0": -3.6,
+     "y1": 1.6,
+     "wide": 2.5,
+     "ramp": false,
+     "under": "open",
+     "name": "cellar to ground"
+    },
+    {
+     "k": "floor",
+     "y": 1.6,
+     "under": "open",
+     "name": "the ground landing",
+     "poly": [
+      [
+       -7.7,
+       85.4
+      ],
+      [
+       -7.7,
+       88.1
+      ],
+      [
+       -13.1,
+       88.1
+      ],
+      [
+       -13.1,
+       85.4
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -9,
+      85.4
+     ],
+     "b": [
+      -9,
+      77.6
+     ],
+     "y0": 1.6,
+     "y1": 7.4,
+     "wide": 2.5,
+     "ramp": false,
+     "under": "open",
+     "name": "ground to second floor"
+    },
+    {
+     "k": "floor",
+     "y": 7.4,
+     "under": "open",
+     "name": "the upper landing",
+     "poly": [
+      [
+       -7.7,
+       74.7
+      ],
+      [
+       -7.7,
+       77.6
+      ],
+      [
+       -13.1,
+       77.6
+      ],
+      [
+       -13.1,
+       74.7
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      -11.8,
+      77.6
+     ],
+     "b": [
+      -11.8,
+      85.4
+     ],
+     "y0": 7.4,
+     "y1": 12.6,
+     "wide": 2.5,
+     "ramp": false,
+     "under": "open",
+     "name": "the attic steps, several treads missing"
+    },
+    {
+     "k": "floor",
+     "y": 12.6,
+     "under": "open",
+     "name": "the attic landing",
+     "poly": [
+      [
+       -7.7,
+       85.4
+      ],
+      [
+       -7.7,
+       88.1
+      ],
+      [
+       -13.1,
+       88.1
+      ],
+      [
+       -13.1,
+       85.4
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "back_passage",
+   "kind": "passage",
+   "at": [
+    -0.4,
+    1.6,
+    88
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    9.6,
+    7.8
+   ],
+   "poly": [
+    [
+     -5.2,
+     91.9
+    ],
+    [
+     4.4,
+     91.9
+    ],
+    [
+     4.4,
+     84.1
+    ],
+    [
+     -5.2,
+     84.1
+    ]
+   ],
+   "y": 1.6,
+   "high": 3.6,
+   "roof": [
+    "flat"
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "attic_corridor",
+   "kind": "passage",
+   "at": [
+    0,
+    12.6,
+    75.4
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    2.8,
+    25.2
+   ],
+   "poly": [
+    [
+     -1.4,
+     88.0
+    ],
+    [
+     1.4,
+     88.0
+    ],
+    [
+     1.4,
+     62.8
+    ],
+    [
+     -1.4,
+     62.8
+    ]
+   ],
+   "y": 12.6,
+   "high": 3,
+   "roof": [
+    "slant",
+    1
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "studio",
+   "kind": "hall",
+   "at": [
+    -9.2,
+    12.6,
+    68
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    13,
+    11
+   ],
+   "poly": [
+    [
+     -15.7,
+     73.5
+    ],
+    [
+     -2.7,
+     73.5
+    ],
+    [
+     -2.7,
+     62.5
+    ],
+    [
+     -15.7,
+     62.5
+    ]
+   ],
+   "y": 12.6,
+   "high": 2.6,
+   "roof": [
+    "slant",
+    4.4
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "marsh_room",
+   "kind": "hall",
+   "at": [
+    6.8,
+    12.6,
+    78.6
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    8,
+    7
+   ],
+   "poly": [
+    [
+     2.8,
+     82.1
+    ],
+    [
+     10.8,
+     82.1
+    ],
+    [
+     10.8,
+     75.1
+    ],
+    [
+     2.8,
+     75.1
+    ]
+   ],
+   "y": 12.6,
+   "high": 2.4,
+   "roof": [
+    "slant",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cellar",
+   "kind": "hall",
+   "at": [
+    4,
+    -3.6,
+    74
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -6.4,
+      64
+     ],
+     [
+      16,
+      63.4
+     ],
+     [
+      16,
+      74
+     ],
+     [
+      13.6,
+      74
+     ],
+     [
+      13.6,
+      82.4
+     ],
+     [
+      -6.4,
+      82.4
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -6.4,
+     64.0
+    ],
+    [
+     16.0,
+     63.4
+    ],
+    [
+     16.0,
+     74.0
+    ],
+    [
+     13.6,
+     74.0
+    ],
+    [
+     13.6,
+     82.4
+    ],
+    [
+     -6.4,
+     82.4
+    ]
+   ],
+   "y": -3.6,
+   "high": 3.4,
+   "roof": [
+    "beams",
+    0.8
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "bulkhead",
+   "kind": "stair",
+   "at": [
+    8,
+    -3.6,
+    87.7
+   ],
+   "turn": 0,
+   "shape": [
+    "rect",
+    3.4,
+    8.4
+   ],
+   "poly": [
+    [
+     6.3,
+     91.9
+    ],
+    [
+     9.7,
+     91.9
+    ],
+    [
+     9.7,
+     83.5
+    ],
+    [
+     6.3,
+     83.5
+    ]
+   ],
+   "y": -3.6,
+   "high": 6.6,
+   "roof": [
+    "flat"
+   ],
+   "decks": [
+    {
+     "k": "flight",
+     "a": [
+      8,
+      84.6
+     ],
+     "b": [
+      8,
+      90.2
+     ],
+     "y0": -3.6,
+     "y1": 0,
+     "wide": 3.4,
+     "ramp": false,
+     "under": "solid",
+     "name": "the bulkhead steps"
+    },
+    {
+     "k": "floor",
+     "y": 0,
+     "under": "solid",
+     "name": "the head",
+     "poly": [
+      [
+       9.7,
+       90.2
+      ],
+      [
+       9.7,
+       91.9
+      ],
+      [
+       6.3,
+       91.9
+      ],
+      [
+       6.3,
+       90.2
+      ]
+     ]
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "rear_yard",
+   "kind": "court",
+   "at": [
+    0,
+    0,
+    109
+   ],
+   "turn": 0,
+   "shape": [
+    "poly",
+    [
+     [
+      -24,
+      94
+     ],
+     [
+      -14,
+      92
+     ],
+     [
+      -6,
+      93.4
+     ],
+     [
+      14,
+      93.4
+     ],
+     [
+      22,
+      97
+     ],
+     [
+      23.6,
+      108
+     ],
+     [
+      21,
+      125.4
+     ],
+     [
+      -21,
+      125.4
+     ],
+     [
+      -25,
+      112
+     ]
+    ]
+   ],
+   "poly": [
+    [
+     -24.0,
+     94.0
+    ],
+    [
+     -14.0,
+     92.0
+    ],
+    [
+     -6.0,
+     93.4
+    ],
+    [
+     14.0,
+     93.4
+    ],
+    [
+     22.0,
+     97.0
+    ],
+    [
+     23.6,
+     108.0
+    ],
+    [
+     21.0,
+     125.4
+    ],
+    [
+     -21.0,
+     125.4
+    ],
+    [
+     -25.0,
+     112.0
+    ]
+   ],
+   "y": 0,
+   "high": 8,
+   "roof": [
+    "sky"
+   ],
+   "decks": [
+    {
+     "k": "floor",
+     "y": 1.6,
+     "under": "solid",
+     "name": "the back step",
+     "poly": [
+      [
+       3.0,
+       93.4
+      ],
+      [
+       3.0,
+       95.6
+      ],
+      [
+       -3.0,
+       95.6
+      ],
+      [
+       -3.0,
+       93.4
+      ]
+     ]
+    },
+    {
+     "k": "flight",
+     "a": [
+      0,
+      97.8
+     ],
+     "b": [
+      0,
+      95.6
+     ],
+     "y0": 0,
+     "y1": 1.6,
+     "wide": 3,
+     "ramp": false,
+     "under": "solid"
+    }
+   ],
+   "pits": [],
+   "note": ""
+  },
+  {
+   "id": "cabin",
+   "kind": "hall",
+   "at": [
+    30,
+    0.4,
+    108
+   ],
+   "turn": 90,
+   "shape": [
+    "rect",
+    8,
+    6.4
+   ],
+   "poly": [
+    [
+     26.8,
+     104.0
+    ],
+    [
+     26.8,
+     112.0
+    ],
+    [
+     33.2,
+     112.0
+    ],
+    [
+     33.2,
+     104.0
+    ]
+   ],
+   "y": 0.4,
+   "high": 2.5,
+   "roof": [
+    "slant",
+    1.6
+   ],
+   "decks": [],
+   "pits": [],
+   "note": ""
+  }
+ ],
+ "ways": [
+  {
+   "a": "drive",
+   "b": null,
+   "at": [
+    0,
+    0
+   ],
+   "y": 0,
+   "wide": 6,
+   "high": 5,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "between the carved stone pillars"
+  },
+  {
+   "a": "drive",
+   "b": "lawn",
+   "at": [
+    -0.6,
+    36.2
+   ],
+   "y": 0,
+   "wide": 8,
+   "high": 6,
+   "head": "broken",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "lawn",
+   "b": "portico",
+   "at": [
+    0,
+    54
+   ],
+   "y": 1.6,
+   "wide": 13,
+   "high": 9,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the open front, between the columns"
+  },
+  {
+   "a": "portico",
+   "b": "hall",
+   "at": [
+    0,
+    62.1
+   ],
+   "y": 1.6,
+   "wide": 2,
+   "high": 3.6,
+   "head": "round",
+   "kind": "open",
+   "leaf": "the six-panelled door under its fanlight",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "portico",
+   "b": "hall",
+   "at": [
+    -4.2,
+    62.1
+   ],
+   "y": 7.4,
+   "wide": 1.4,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the balcony door, its shutter nailed on the inside",
+   "side": "hall",
+   "note": ""
+  },
+  {
+   "a": "hall",
+   "b": "parlour",
+   "at": [
+    6.1,
+    70.6
+   ],
+   "y": 1.6,
+   "wide": 2.2,
+   "high": 3,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "two leaves, one off its hinge",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hall",
+   "b": "back_stair",
+   "at": [
+    -6.6,
+    76
+   ],
+   "y": 7.4,
+   "wide": 1.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hall",
+   "b": "corner_room",
+   "at": [
+    -6.1,
+    69
+   ],
+   "y": 7.4,
+   "wide": 1.4,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a door that is kept locked, and is not",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "hall",
+   "b": "marceline",
+   "at": [
+    6.1,
+    70.4
+   ],
+   "y": 7.4,
+   "wide": 1.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "back_stair",
+   "b": "back_passage",
+   "at": [
+    -6.6,
+    86.8
+   ],
+   "y": 1.6,
+   "wide": 1.6,
+   "high": 2.5,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "back_passage",
+   "b": "hall",
+   "at": [
+    0,
+    83.4
+   ],
+   "y": 1.6,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the service door under the great stair, bolted on the passage's side",
+   "side": "back_passage",
+   "note": ""
+  },
+  {
+   "a": "back_stair",
+   "b": "attic_corridor",
+   "at": [
+    -4.6,
+    86.6
+   ],
+   "y": 12.6,
+   "wide": 1.8,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "attic_corridor",
+   "b": "studio",
+   "at": [
+    -2,
+    66.4
+   ],
+   "y": 12.6,
+   "wide": 1.8,
+   "high": 2.5,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "the last door on the left",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "attic_corridor",
+   "b": "marsh_room",
+   "at": [
+    2.1,
+    78.6
+   ],
+   "y": 12.6,
+   "wide": 1.4,
+   "high": 2.4,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "studio",
+   "b": null,
+   "at": [
+    -10,
+    62
+   ],
+   "y": 13.5,
+   "wide": 5,
+   "high": 1.6,
+   "head": "segment",
+   "kind": "balcony",
+   "leaf": "",
+   "side": null,
+   "note": "the dormer lights to the north: the lawn and the drive"
+  },
+  {
+   "a": "back_stair",
+   "b": "cellar",
+   "at": [
+    -7,
+    76
+   ],
+   "y": -3.6,
+   "wide": 1.6,
+   "high": 2.4,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "cellar",
+   "b": "bulkhead",
+   "at": [
+    8,
+    83
+   ],
+   "y": -3.6,
+   "wide": 2.2,
+   "high": 2.6,
+   "head": "segment",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "bulkhead",
+   "b": "rear_yard",
+   "at": [
+    8,
+    92.6
+   ],
+   "y": 0,
+   "wide": 2.6,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "two sloping doors, thrown back",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "back_passage",
+   "b": "rear_yard",
+   "at": [
+    0,
+    92.7
+   ],
+   "y": 1.6,
+   "wide": 1.8,
+   "high": 2.6,
+   "head": "flat",
+   "kind": "shortcut",
+   "leaf": "the back door, a plank nailed across it on the yard's side",
+   "side": "rear_yard",
+   "note": ""
+  },
+  {
+   "a": "rear_yard",
+   "b": "cabin",
+   "at": [
+    25.4,
+    108
+   ],
+   "y": 0.2,
+   "wide": 1.4,
+   "high": 2.2,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "a plank door on leather hinges",
+   "side": null,
+   "note": ""
+  },
+  {
+   "a": "rear_yard",
+   "b": null,
+   "at": [
+    0,
+    126
+   ],
+   "y": 0,
+   "wide": 8,
+   "high": 4.6,
+   "head": "flat",
+   "kind": "open",
+   "leaf": "",
+   "side": null,
+   "note": "the arena's own gate"
+  }
+ ],
+ "ring": null,
+ "foes": [
+  {
+   "chamber": "drive",
+   "id": "martense_degenerate",
+   "x": 5.4,
+   "z": 13,
+   "y": 0,
+   "note": "out of the briers at the drive's second bend, close to the ground; it has been licking the pillar's foot"
+  },
+  {
+   "chamber": "lawn",
+   "id": "martense_degenerate",
+   "x": -9.6,
+   "z": 45,
+   "y": 0,
+   "note": "stands among the stone people as still as they, one arm up; it moves when it has been passed"
+  },
+  {
+   "chamber": "lawn",
+   "id": "martense_degenerate",
+   "x": 15,
+   "z": 50,
+   "y": 0,
+   "note": "the second, in another row, on all fours beside a stone dog"
+  },
+  {
+   "chamber": "parlour",
+   "id": "rat_swarm",
+   "x": 14.8,
+   "z": 66,
+   "y": 1.6,
+   "note": "in the sofa by the long window; comes out through its seat when one is under the stain"
+  },
+  {
+   "chamber": "attic_corridor",
+   "id": "rat_swarm",
+   "x": 0,
+   "z": 70.4,
+   "y": 12.6,
+   "note": "under the rotten carpet: the carpet runs"
+  },
+  {
+   "chamber": "studio",
+   "id": "reanimated_corpse",
+   "x": -6.6,
+   "z": 70.6,
+   "y": 12.6,
+   "note": "young, in a travelling coat, with the machete from the wall; stands with his face to the shrouded easel and guards it"
+  },
+  {
+   "chamber": "back_passage",
+   "id": "rat_swarm",
+   "x": 2.4,
+   "z": 89.4,
+   "y": 1.6,
+   "note": "in the fallen plaster under the bell board; a bell rings when it is roused"
+  },
+  {
+   "chamber": "cellar",
+   "id": "reanimated_corpse",
+   "x": 11,
+   "z": 79,
+   "y": -3.6,
+   "note": "out of the lime by the wine casks, thin, white with it, a black coil fast about him from throat to knee; he comes slowly, for it drags him back"
+  },
+  {
+   "chamber": "cellar",
+   "id": "reanimated_corpse",
+   "x": -3.6,
+   "z": 66,
+   "y": -3.6,
+   "note": "tall, old, burnt, on a spade: he turns only if the far grave is trodden on"
+  }
+ ],
+ "finds": [
+  {
+   "chamber": "parlour",
+   "id": "a box of cartridges",
+   "x": 8.4,
+   "z": 64.4,
+   "y": 1.6,
+   "note": "in the sewing table"
+  },
+  {
+   "chamber": "corner_room",
+   "id": "an Echo casket",
+   "x": -15.6,
+   "z": 71.6,
+   "y": 7.4,
+   "note": "in the planter's secretary, beside the revolver that is gone"
+  },
+  {
+   "chamber": "marsh_room",
+   "id": "an Echo casket",
+   "x": 9.6,
+   "z": 80.8,
+   "y": 12.6,
+   "note": "under the painter's cot"
+  },
+  {
+   "chamber": "cellar",
+   "id": "a box of cartridges",
+   "x": 14.4,
+   "z": 64.6,
+   "y": -3.6,
+   "note": "behind the casks"
+  },
+  {
+   "chamber": "cabin",
+   "id": "an Echo casket",
+   "x": 32.4,
+   "z": 105.4,
+   "y": 0.4,
+   "note": "under the bed, in a cloth, put there for someone"
+  },
+  {
+   "chamber": "rear_yard",
+   "id": "the page The Overseer's Letter",
+   "x": 3.4,
+   "z": 118,
+   "y": 0,
+   "note": "where it lies today, 8 m before the gate"
+  }
+ ],
+ "things": [
+  {
+   "chamber": "drive",
+   "id": "gate_pillar_carved",
+   "x": -3.3,
+   "z": 1.4,
+   "y": 0,
+   "note": "and its fellow at x 3.3"
+  },
+  {
+   "chamber": "drive",
+   "id": "linden_dying",
+   "x": 7.6,
+   "z": 12,
+   "y": 0,
+   "note": "one of seven along the bends"
+  },
+  {
+   "chamber": "lawn",
+   "id": "stone_guest_woman",
+   "x": -4.6,
+   "z": 44,
+   "y": 0,
+   "note": "the stone people: nine here, three of each kind, all with the head lifted to one window"
+  },
+  {
+   "chamber": "lawn",
+   "id": "stone_guest_man",
+   "x": 5.2,
+   "z": 42.6,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "lawn",
+   "id": "stone_guest_child",
+   "x": -3.4,
+   "z": 41.4,
+   "y": 0,
+   "note": ""
+  },
+  {
+   "chamber": "portico",
+   "id": "column_ionic_burnt",
+   "x": -9.8,
+   "z": 55.6,
+   "y": 1.6,
+   "note": "one of six, 4 m apart; the fifth lies on the lawn"
+  },
+  {
+   "chamber": "hall",
+   "id": "console_empire",
+   "x": 4.4,
+   "z": 66.6,
+   "y": 1.6,
+   "note": "with the small lamp, lit"
+  },
+  {
+   "chamber": "hall",
+   "id": "pier_glass_empire",
+   "x": -4.9,
+   "z": 68,
+   "y": 1.6,
+   "note": "turned to the wall"
+  },
+  {
+   "chamber": "parlour",
+   "id": "sofa_empire",
+   "x": 14.6,
+   "z": 66,
+   "y": 1.6,
+   "note": "under the long window"
+  },
+  {
+   "chamber": "parlour",
+   "id": "chimneypiece_marble_a",
+   "x": 12,
+   "z": 73.6,
+   "y": 1.6,
+   "note": ""
+  },
+  {
+   "chamber": "marceline",
+   "id": "mirror_long",
+   "x": 12.6,
+   "z": 73.4,
+   "y": 7.4,
+   "note": "against the chimney breast"
+  },
+  {
+   "chamber": "marceline",
+   "id": "dressing_table_marceline",
+   "x": 16.2,
+   "z": 67,
+   "y": 7.4,
+   "note": ""
+  },
+  {
+   "chamber": "corner_room",
+   "id": "secretary_planter",
+   "x": -15.8,
+   "z": 69,
+   "y": 7.4,
+   "note": ""
+  },
+  {
+   "chamber": "corner_room",
+   "id": "bed_fourposter_a",
+   "x": -14.6,
+   "z": 65.4,
+   "y": 7.4,
+   "note": ""
+  },
+  {
+   "chamber": "studio",
+   "id": "easel_shrouded",
+   "x": -9.4,
+   "z": 68.4,
+   "y": 12.6,
+   "note": "in the centre of the floor"
+  },
+  {
+   "chamber": "studio",
+   "id": "trophy_wall",
+   "x": -15,
+   "z": 71,
+   "y": 12.6,
+   "note": "on the west knee-wall"
+  },
+  {
+   "chamber": "marsh_room",
+   "id": "bed_iron_a",
+   "x": 9,
+   "z": 77,
+   "y": 12.6,
+   "note": ""
+  },
+  {
+   "chamber": "cellar",
+   "id": "cask_rack_a",
+   "x": 14.6,
+   "z": 70,
+   "y": -3.6,
+   "note": "three in a row by the wall"
+  },
+  {
+   "chamber": "cellar",
+   "id": "grave_lime",
+   "x": 10.8,
+   "z": 76.4,
+   "y": -3.6,
+   "note": "and hers beside it, 2 m to the north, open and empty"
+  },
+  {
+   "chamber": "rear_yard",
+   "id": "storehouse_lime_barrel",
+   "x": -16,
+   "z": 103,
+   "y": 0,
+   "note": "five before the storehouse's ruin"
+  },
+  {
+   "chamber": "rear_yard",
+   "id": "wash_kettle",
+   "x": 12,
+   "z": 101,
+   "y": 0,
+   "note": "over a dead fire"
+  },
+  {
+   "chamber": "cabin",
+   "id": "rocking_chair_cabin",
+   "x": 29,
+   "z": 106.4,
+   "y": 0.4,
+   "note": "by the cold hearth"
+  }
+ ]
+}

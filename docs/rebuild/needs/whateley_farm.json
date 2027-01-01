@@ -442,7 +442,7 @@
  },
  {
   "id": "fence_rail_a",
-  "count": 8,
+  "count": 9,
   "where": "pasture: along its edge above the yard"
  }
 ]

@@ -7,6 +7,9 @@ the words, the model's id, its parts and exports go into the family's record (to
                                                true proportions; draws each from four sides on one sheet (parts coloured apart)
   models.py set    <family> <id> key=json ...  size=[x,y,z] fit="height" turn=-90 page=1024 uses=["rock:boulder"] realms=["hub"] breaks=true moves={"lid":"..."} notes="..." model="<id of the take kept>"
   models.py what   <family> <id> ...           the record's entry, to read
+  models.py row    <family> <row> <id> ...     a ROW: several things made by one generation (key s7-<row>-t1), named from the left as its front shows them. Call it when tripo_get_model_export has answered for
+                                               the row (and, if the row was split into parts, for the parts too): fetches it, cuts it into its things, sets each straight, records, measures and draws them
+  models.py words  <family> [<id> ...]         what the list asks of each thing still to make, in full: what, size, count, words, not (for the places' own things)
 
 Keys it knows a model by: tripo_text_to_model with idempotency_key s7-<id>-t1 (t2, t3). Everything else is found from the model's id. Run with python -I. It never prints a link."""
 import glob, hashlib, json, os, re, subprocess, sys
@@ -85,6 +88,12 @@ def read_all():
 def plan_of(fam):
     got = {}
     p = f'{S}/assets/lists/{fam}.md'
+    needs = f'{S}/assets/needs/{fam}.json'
+    if os.path.exists(needs):
+        for x in json.load(open(needs, encoding='utf8')):
+            if x.get('words'):
+                got[x['id']] = dict(what=x['what'], size=x['size'], uses=[f'place:{fam}'], B=bool(x['breaks']), M=bool(x['moves']), rest=x['words'], need=x)
+        return got
     if not os.path.exists(p):
         return got
     for line in open(p, encoding='utf8'):
@@ -176,13 +185,36 @@ def export_of(model, seen):
     return next((x for x in reversed(got) if x in file), None), bool(got), any(x['source'] == model for x in exp)
 
 
+def sizes(said, by):
+    """What each thing measures, true to the one size it is scaled by. Tripo's x is the depth and its z the breadth, for its front looks along +x."""
+    for line in said.splitlines():
+        q = re.match(r'(\S+) .*?x ([\d.]+) y ([\d.]+) z ([\d.]+)', line)
+        if not q:
+            continue
+        m = by[q.group(1)]
+        x, y, z = (float(v) for v in q.groups()[1:])
+        box = [z, y, x] if abs(m['turn']) == 90 else [x, y, z]
+        if m['size'] and m['fit']:
+            k = ['width', 'height', 'depth'].index(m['fit'])
+            s = m['size'][k] / box[k]
+            true = [round(v * s, 3) for v in box]
+            off = [t / w for t, w in zip(true, m['size'])]
+            print(f"  {m['id']}: true to {m['fit']} it is {true}, asked {m['size']}" + ('' if all(.7 < o < 1.4 for o in off) else '   <-- LOOK: another proportion than asked: set size (and fit, turn) to what is right'))
+        else:
+            print(f"  {m['id']}: no size on record: proportions {[round(v / max(box), 3) for v in box]}: set size and fit")
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     cmd, fam, ids = sys.argv[1], sys.argv[2], sys.argv[3:]
+    word = S + '/notes/NEWEST_WORD.txt'  # the lead's, for hands already at work
+    if cmd in ('status', 'files') and os.path.exists(word):
+        print(open(word).read().strip() + '\n')
     seen = read_all()
     gen, seg, exp, task, view, file = seen
     if cmd == 'status':
+        print(f"generations so far, all families together: {sum(1 for g in gen.values() if task.get(g['task'], {}).get('model'))} of the 300 the author allows")
         fams = [fam] if fam != 'all' else sorted({os.path.basename(f)[:-3] for f in glob.glob(S + '/assets/lists/*.md')} - {'README'})
         for f in fams:
             d, plan = sync(f, seen)
@@ -194,6 +226,8 @@ def main():
                 asked = [k for k in gen if re.match(rf'^s7-{i}-(t\d+|tj)$', k)]
                 if not m:
                     s = 'RUNNING' if asked else 'to make'
+                elif m.get('row'):
+                    s = 'done' if os.path.exists(r + 'whole_plain.glb') and (m['parts'] or not (p.get('B') or p.get('M') or m['breaks'] or m['moves'])) else 'split its row into parts'
                 elif not m['sha256'] or not os.path.exists(r + 'whole_plain.glb'):
                     s = 'export the whole' if not export_of(m['model'], seen)[2] else 'fetch the whole'
                 elif (p.get('B') or p.get('M') or m['breaks'] or m['moves']) and not m['parts']:
@@ -212,6 +246,72 @@ def main():
     first = load('first')
     by = {m['id']: m for m in d['models']}
     by.update({m['id']: m for m in first['models'] if m['id'] not in by})
+    if cmd == 'words':
+        for i, p in plan.items():
+            if (i in ids) if ids else i not in by:
+                x = p.get('need') or {}
+                print(f"{i} [weight {x.get('weight', '-')}{', breaks' if p['B'] else ''}{', moves: ' + str(x.get('moves') or '') if p['M'] else ''}] {p['what']}; size {p['size']}; x{x.get('count', '-')}; {x.get('where', '')}\n    {p['rest']}\n    NOT {x.get('not', '-')}")
+        return
+    if cmd == 'row':
+        name, ids = ids[0], ids[1:]
+        made = sorted(((int(k.rsplit('-t', 1)[1]), g) for k, g in gen.items() if re.match(rf'^s7-{re.escape(name)}-t\d+$', k)), key=lambda x: x[0])
+        made = [(n, g, task.get(g['task'], {}).get('model')) for n, g in made if task.get(g['task'], {}).get('model')]
+        if not made:
+            sys.exit(f'{name}: no finished generation with the key s7-{name}-t1')
+        n, g, model = made[-1]
+        parts = next((task.get(x['task'], {}).get('model') for x in reversed(seg) if x['source'] == model and task.get(x['task'], {}).get('model')), None)
+        here = f'{S}/raw/{name}'
+        for kind, m in (('whole', model), ('parts', parts)):
+            if not m:
+                if os.path.exists(f'{here}/{kind}_plain.glb'):
+                    os.remove(f'{here}/{kind}_plain.glb')
+                continue
+            e, ready, asked = export_of(m, seen)
+            stamp = f'{here}/{kind}.of'
+            if os.path.exists(f'{here}/{kind}_plain.glb') and os.path.exists(stamp) and open(stamp).read() == m:
+                continue
+            if not e:
+                print(name, kind, 'call tripo_get_model_export first' if ready else 'its export is not ready' if asked else 'not exported yet', '(model ' + m + ')')
+                if kind == 'whole':
+                    return
+                parts = None
+                continue
+            bad = fetch(file[e], f'{here}/{kind}.glb')
+            if bad:
+                sys.exit(f'{name} {kind} {bad}')
+            r = subprocess.run(['node', 'tools/creatures/glb_plain.mjs', f'{here}/{kind}.glb', f'{here}/{kind}_plain.glb'], cwd=WT, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit(f'{name} {kind} could not be unpacked: {r.stderr[-300:]}')
+            open(stamp, 'w').write(m)
+        r = subprocess.run([PY, '-I', S + '/bin/split_row.py', here, S + '/raw', *ids], capture_output=True, text=True)
+        print(r.stdout.strip() or r.stderr[-600:])
+        if r.returncode:
+            return
+        rows = d.setdefault('rows', [])
+        rows[:] = [x for x in rows if x['name'] != name] + [dict(name=name, things=ids, words=g['words'], model=model, parts=parts, takes=len(made))]
+        rows[-1]['not'] = g['no']
+        for i in ids:
+            p = plan.get(i, {})
+            m = by.get(i)
+            if m is None:
+                s = p.get('size')
+                m = by[i] = dict(id=i, what=p.get('what', ''), size=s, fit=['width', 'height', 'depth'][s.index(max(s))] if s else None, turn=-90, page=1024, uses=p.get('uses', []), breaks=p.get('B', False), moves=None, notes='')
+                d['models'].append(m)
+            elif m.get('model') and not m.get('row'):
+                m.setdefault('others', []).append(dict(take=m.get('takes', 1), model=m['model'], words=m.get('words')))
+            has = os.path.exists(f'{S}/raw/{i}/parts_plain.glb') and bool(parts)
+            m.update(row=name, model=model, parts=parts if has else None, takes=len(made), made=m.get('made') or __import__('time').strftime('%Y-%m-%d', __import__('time').gmtime()), words=f'(one of a row: {name})',
+                     sha256=hashlib.sha256(open(f'{S}/raw/{i}/whole_plain.glb', 'rb').read()).hexdigest(), partsSha256=hashlib.sha256(open(f'{S}/raw/{i}/parts_plain.glb', 'rb').read()).hexdigest() if has else None)
+        save(fam, d)
+        for flag, kind in (([], 'whole'), (['--parts'], 'parts')):
+            if kind == 'parts' and not parts:
+                continue
+            n = len(glob.glob(f'{S}/assets/sheets/{fam}_s*.png')) + 1
+            r = subprocess.run([PY, '-I', S + '/assets/store_look.py', f'{S}/assets/sheets/{fam}_s{n}.png', *flag, *(f'{i}={S}/raw/{i}/{kind}_plain.glb' for i in ids)], capture_output=True, text=True)
+            print('sheet', f'{S}/assets/sheets/{fam}_s{n}.png', r.stderr[-300:])
+            if kind == 'whole':
+                sizes(r.stdout, by)
+        return
     if cmd == 'what':
         for i in ids:
             print(json.dumps(by.get(i), indent=1, ensure_ascii=False))
@@ -282,22 +382,8 @@ def main():
             r = subprocess.run([PY, '-I', S + '/assets/store_look.py', f'{S}/assets/sheets/{fam}_s{n}.png', *flag, *l], capture_output=True, text=True)
             print(r.stdout.strip() or r.stderr[-400:])
             print('sheet', f'{S}/assets/sheets/{fam}_s{n}.png')
-            if kind == 'whole':  # Tripo's x is the depth and its z the breadth, for its front looks along +x
-                for line in r.stdout.splitlines():
-                    q = re.match(r'(\S+) .*?x ([\d.]+) y ([\d.]+) z ([\d.]+)', line)
-                    if not q:
-                        continue
-                    m = by[q.group(1)]
-                    x, y, z = (float(v) for v in q.groups()[1:])
-                    box = [z, y, x] if abs(m['turn']) == 90 else [x, y, z]
-                    if m['size'] and m['fit']:
-                        k = ['width', 'height', 'depth'].index(m['fit'])
-                        s = m['size'][k] / box[k]
-                        true = [round(v * s, 3) for v in box]
-                        off = [t / w for t, w in zip(true, m['size'])]
-                        print(f"  {m['id']}: true to {m['fit']} it is {true}, asked {m['size']}" + ('' if all(.7 < o < 1.4 for o in off) else '   <-- LOOK: another proportion than asked: set size (and fit) to what is right'))
-                    else:
-                        print(f"  {m['id']}: no size on record: proportions {[round(v / max(box), 3) for v in box]}: set size and fit")
+            if kind == 'whole':
+                sizes(r.stdout, by)
         return
     sys.exit(__doc__)
 

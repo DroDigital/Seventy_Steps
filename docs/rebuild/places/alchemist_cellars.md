@@ -197,7 +197,7 @@ The stone is one: a warm grey limestone in courses a foot high, blackened by rai
 | `dungeon` | `vault` | (-62.2, 5), -6 | 2.2 × 2.6, round | open | a passage (4.5 m through the solid) |
 | `vault` | `armoury` | (-70.5, 10.5), -6 | 2.4 × 2.8, segment | open | two steps' breadth of wall (3.0 m through the solid) |
 | `armoury` | `cistern` | (-62.2, 17.6), -6 | 1.8 × 2.3, slab | open | a drain one walks in stooping by the look of it, though one need not (3.4 m through the solid) |
-| `cistern` | `dungeon` | (-52.5, 11.5), -6 | 2 × 2.4, round | open |  (3.0 m through the solid) |
+| `cistern` | `dungeon` | (-52.5, 11.5), -6 | 2 × 2.4, round | open | the way round: out of the water-walk into the back of the powder store (3.0 m through the solid) |
 | `hall` | `brink` | (-74.5, 23.2), +5 | 1.8 × 2.8, broken | open | the south-west tower's door, on to nothing much |
 | `brink` | `armoury` | (-73, 23.8), -6 | 1.8 × 2.4, round | open | at the foot of the broken floors |
 | `cistern` | `well_house` | (-53.8, 23.2), -6 | 1.2 × 2.2, round | open | through the well's side |

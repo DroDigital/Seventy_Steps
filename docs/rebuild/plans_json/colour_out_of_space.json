@@ -1188,10 +1188,10 @@
     ]
    ],
    "y": 7,
-   "high": 1.3,
+   "high": 2.1,
    "roof": [
     "slant",
-    1.6
+    0.8
    ],
    "decks": [],
    "pits": [],
@@ -2371,10 +2371,10 @@
   },
   {
    "a": "pasture",
-   "b": "orchard",
+   "b": null,
    "at": [
-    -76.2,
-    -8.5
+    -73.4,
+    -15.4
    ],
    "y": 9,
    "wide": 7,
@@ -2383,7 +2383,7 @@
    "kind": "balcony",
    "leaf": "",
    "side": null,
-   "note": "the brow: a tumbled wall one looks over"
+   "note": "the brow's north-west corner: a tumbled wall one looks over, through the gap between barn and house"
   },
   {
    "a": "orchard",
@@ -2552,14 +2552,14 @@
     -110.3,
     4
    ],
-   "y": 8.1,
-   "wide": 0.9,
-   "high": 0.9,
-   "head": "flat",
-   "kind": "window",
-   "leaf": "",
+   "y": 7.5,
+   "wide": 3,
+   "high": 1.6,
+   "head": "broken",
+   "kind": "balcony",
+   "leaf": "a panel of the ash wall with the small barred window in it; it stands until it is leaned on or struck, then goes to dust",
    "side": null,
-   "note": "small, barred: it looks over the dam and down on the well"
+   "note": "over the dam, down on the well"
   },
   {
    "a": "attic_hall",
@@ -2719,8 +2719,8 @@
   {
    "chamber": "pasture",
    "id": "reanimated_corpse",
-   "x": -69,
-   "z": -9,
+   "x": -74.2,
+   "z": -9.6,
    "y": 8,
    "note": "one of the reservoir's men, sitting against the brow wall with his back to the comer, looking at the farm; rises only when passed"
   },
@@ -2959,6 +2959,14 @@
    "z": 3.9,
    "y": 7,
    "note": ""
+  },
+  {
+   "chamber": "nabby",
+   "id": "window_barred_ash",
+   "x": -109.6,
+   "z": 4,
+   "y": 7,
+   "note": "fills the opening in the west wall until it falls"
   },
   {
    "chamber": "nabby",

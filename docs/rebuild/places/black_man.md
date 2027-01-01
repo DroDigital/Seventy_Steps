@@ -162,7 +162,7 @@ goods are ready: the goat's stake with its chewed halter, the crate with black f
 ### 7 `bald`: the white stone
 *court; round, r 14; high 13, roof sky; floor -2; middle (15.4, -94.6).*
 Round, level, and nothing grows: not a blade, not a lichen on the walls to the height of a man, no leaf lies. The floor is pale clay, dry, trodden hard in a ring and untouched inside it. In the middle the stone, bone white, 4.2 m high and a forearm thick, turned with its broad faces to the way in and the way out, so that from the one side one does not see that there is another. On its far face strokes of old brown-red: straight lines meeting at angles, one long curve. They are the
-ravine's own plan, for who has walked it. `white_stone` at (15.4, -94.6, y -2), in the middle, its broad faces to the way in and the way out. **What happened here**: the ring in the clay is dancers' feet, three hundred years of them; no foot ever went inside. **Light**: the sky's round, straight down; the stone is what is bright. No fire: they carry none in here. **Foes**: none. nobody, and it is the emptiest room on the way. **Finds**: none. **Sound**: none at all: drum, wind, water, one's own steps stop at the ring of feet; inside it only the breath is heard. **From the door**: the
+ravine's own plan, for who has walked it. `white_stone` at (15.4, -94.6, y -2), in the middle, its broad faces to the way in and the way out. **What happened here**: the ring in the clay is dancers' feet, three hundred years of them; no foot ever went inside. **Light**: the sky's round, straight down; the stone is what is bright. No fire: they carry none in here. **Foes**: nobody, and it is the emptiest room on the way. **Finds**: none. **Sound**: none at all: drum, wind, water, one's own steps stop at the ring of feet; inside it only the breath is heard. **From the door**: the
 stone, end of everything, dead ahead. The crack on the left behind one's shoulder, the way back up, is found on leaving.
 
 ### 8 `cleft`: the rock stair
@@ -176,12 +176,34 @@ The last reach, narrow on purpose (3.2 m between walls of 12), and its floor ris
 ### 10 `rows`: the bank, and the first of the stones
 *court; poly, about 40 × 24 (x × z); high 7, roof sky; floor 0; middle (0, -129).* Corners (x, z): (-20, -120); (-13, -118.2); (-1, -118.2); (8, -116.6); (17, -119); (20, -127); (20, -140.4); (-20, -140.4).
 The ravine lets one out on a shelf of tall grass over the ford. On either hand low banks of rock join the arena's own kerb; before one is the boulder in the ford, and past and over it the island. The nearest stones of two of the island's rows stand on this side of the water, for the lines do not mind the river. The grass is waist high, and in one place, off to the side, something small goes through it, close to the ground, and stops when one stops. It is never found. A path of
-bare white clay, one foot broad, goes from the strait's mouth to the ford: where the coven treads nothing grows any more. `row_stone_a` at (-9.6, -125, y 0), the first of the row that runs on over the water. `row_stone_b` at (7.4, -122.4, y 0). **Light**: the island's two fires on the water. **Foes**: none. none, and no trap. **Finds**: the page Goodwife Pickman's Deposition at (-3.4, -133, y 0): where it lies today, 9 m before the gate. **Sound**: river, reeds, and a light clicking, as of a shod hoof on stone, that is not on this bank. **From the door**: the river's breadth after the slot: the island whole.
+bare white clay, one foot broad, goes from the strait's mouth to the ford: where the coven treads nothing grows any more. `row_stone_a` at (-9.6, -125, y 0), the first of the row that runs on over the water. `row_stone_b` at (7.4, -122.4, y 0). **Light**: the island's two fires on the water. **Foes**: none, and no trap. **Finds**: the page Goodwife Pickman's Deposition at (-3.4, -133, y 0): where it lies today, 9 m before the gate. **Sound**: river, reeds, and a light clicking, as of a shod hoof on stone, that is not on this bank. **From the door**: the river's breadth after the slot: the island whole.
 
 ### 11 `look_out`: the skiff's cave
 *cave; cave, about 17 × 22 (x × z); high 5.4, roof cave +1.2; floor 0; middle (-30, -134).* Corners (x, z): (-21.6, -124.6); (-21.6, -131); (-24, -137); (-25, -144.6); (-36, -146); (-39, -138); (-36, -128); (-29, -123.6). Decks: ramp 2.6 broad from (-24.4, -129) at 0 to (-30.4, -133) at +2.2 (17°); floor at +2.2 (solid under), corners (-30.4, -129.6); (-28.6, -136); (-24.8, -141); (-25, -144.6); (-36, -146); (-39, -138); (-36, -128): the shelf over the water.
 A shelter under a leaning slab at the bank's west end, a shelf 2 m up inside it with its open side over the river. A skiff lies on two rollers: they came over that way before the boulder was moved. `skiff_a` at (-34.6, -142, y 2.2), drawn up on two rollers. **What happened here**: on the wall somebody drew the island's rows with a burnt stick, and has rubbed the drawing out with his sleeve. **Light**: the river's, moving on the roof. **Foes**: `moon_bog_wraith` at (-33, -141, y 2.2): at the shelf's edge, looking across at the island with its back to the cave.
 **Finds**: a box of cartridges at (-35.6, -143, y 2.2): in the skiff. **Sound**: water under the rock. **From the balcony**: the ring, its altar, a tall man by it with his back to one.
+
+### The things
+This place's own, to be made (broad × high × deep, m):
+
+| thing | what | size | how many | where |
+|---|---|---|---|---|
+| `white_stone` | the old white stone beyond Meadow Hill | 1.5 × 4.2 × 0.6 | 1 | bald: in the middle |
+| `row_stone_a` | a grey stone of the rows, wedge | 1.2 × 2.4 × 0.55 | 22 | rows: in two short rows that meet the arena's; the arena's eight rows, mixed with b and c |
+| `row_stone_b` | a grey stone of the rows, leaning | 0.95 × 2.1 × 0.7 | 22 | rows; the arena's rows |
+| `row_stone_c` | a grey stone of the rows, low and broad | 1.5 × 1.35 × 0.5 | 16 | rows; the arena's rows |
+| `slab_leaning_great` | a great fallen slab of the ravine | 6 × 7 × 3.2 | 7 | first_reach: three; leaning_room: its walls; strait: two; look_out: one |
+| `cauldron_tripod` | the coven's cauldron over its fire | 1.7 × 2.4 × 1.7 | 2 | black_yard: over the fire; the court: one, in place of the present one |
+| `balefire_stack` | a balefire laid and not yet lit, breaks | 2.4 × 3.6 × 2.4 | 3 | black_yard: one; the court: two, by the ring's back |
+| `fire_basket_stake` | a fire basket on a stake | 0.5 × 2.2 × 0.5 | 7 | first_reach 2, black_yard 2, strait 0, rows 1, the court 2: a fire on it only where the book says so |
+| `robe_tree` | the coven's coats hung up | 1.4 × 2 × 1.3 | 2 | coffin: the vestry, in the wide end |
+| `goat_stake` | the stake where the black goat stood | 1.2 × 0.95 × 1.2 | 1 | black_yard: under the pulpit |
+| `cock_crate` | the slatted crate for the black cock, breaks | 0.8 × 0.5 × 0.5 | 3 | black_yard: by the way out |
+| `altar_older` | the curious stone altar older than the Indians: the fight's, at the river's side of the ring | 2.2 × 1 × 1.3 | 1 | the court: in place of the altar stone, under the book |
+| `dark_lantern_police` | a constable's dark lantern, dropped | 0.16 × 0.24 × 0.18 | 2 | first_reach: dropped in the raid; strait: one |
+| `thorn_wind_bent` | a hawthorn of Meadow Hill | 4.2 × 3 × 2.6 | 9 | mouth: three; the brows above the ravine, seen against the sky; rows: two |
+
+From the common library: `skiff_a` 2 (look_out: on its rollers; rows: one on the bank); `firepit_a` 1 (mouth: the hunters' camp); `bedroll_a` 2 (mouth: the camp); `barricade_a` 1 (first_reach: the thorn hurdle's frame); `ladder_wood_a` 1 (mouth: stands for the rope ladder's rungs, if the builder wants a file; else code); `bones_limb_a` 3 (coffin: the leavings of the feast); `bones_skulls_a` 1 (coffin: animals' and not only); `table_plank_a` 1 (black_yard: the feast's board on two logs); `keg_a` 2 (black_yard); `jar_stoneware_a` 4 (black_yard, coffin); `candles_a` 3 (leaning_room; coffin; altar); `stump_cut_a` 2 (black_yard: the block; mouth); `woodpile_a` 1 (black_yard, under the slab); `log_plain_a` 5 (black_yard: seats about the fire); `log_rotten_a` 3 (mouth, first_reach); `rock_granite_split_a` 9 (every reach, at the feet of the walls); `rock_granite_cluster_a` 7 (coffin's mouth, boulders, look_out); `rock_granite_fang_a` 5 (the brows); `rock_granite_ledge_a` 6 (first_reach, cleft); `outcrop_granite_great_a` 4 (the hill's outside, and the ravine's foot); `rope_coil_a` 2 (mouth: on the ledge; look_out); `basket_a` 2 (coffin, black_yard); `stone_flat_a` 6 (cleft, strait: treads).
 
 ## 4. The ways
 | from | to | at (x, z) | sill | broad × high, head | kind and leaf |

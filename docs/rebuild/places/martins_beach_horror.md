@@ -103,7 +103,7 @@ The gallery floor, y 17, and the tower's head at 27.
 **Three shapes tried.** (a) *The beach*: huts, wharf, museum, the inn only a façade on its cliff. It is what stood here, flat, and the tale's height is lost. (b) *The museum ship as the whole*: down into a hull that grows larger; striking, and it forgets that the tale is told from a hotel. (c) *The arch*, taken: the tale's terror is of people watching from a comfortable place, and being drawn down from it.
 
 ## 3. The chambers
-The house is of 1895: shingles and granite outside; inside oak, plaster, brass, sea-damp and eight years of no guests.
+The house is of 1895: shingles and granite outside; inside oak, plaster, brass, sea-damp and years of no guests.
 
 ### 1 `porch`: the carriage porch
 *hall; rect 18 × 10; high 5.2, roof beams; floor 0; middle (0, -5.6).*
@@ -140,7 +140,7 @@ Granite steps straight down the headland's face toward the moon, a wall on eithe
 ### 8 `sands`: the bathing beach, before the wall
 *court; poly, about 47 × 36 (x × z); high 8, roof sky; floor 0; middle (4, -75).* Corners (x, z): (-19, -57); (-8, -55.4); (8, -56.4); (20, -55.6); (26.2, -58); (26.6, -80); (27, -91.4); (-20, -91.4); (-20, -74).
 Pale wet sand under the cliff. Seven bathing huts in a row and an eighth out at the tide's edge; the life guards' stand; and from its empty reel the rope goes along the sand, taut, straight, through the gate's foot into the arena, and thrums. The sea wall, 7 m of granite, closes the whole north side from the headland's one arm to the other. If one lays a hand on the rope (no sign asks it), one is held for one second. `bathing_hut` at (14, -60, y 0), seven in a row under the cliff, and one on its wheels at the tide mark. `lifeguard_station` at (6, -80, y 0). `rope_great` at (0, -86, y 0), from the station to the gate, and under it. **What happened here**: heel furrows, a dozen pairs, along the rope, going the way it goes. **Light**: the moon over the wall, the
-gate's joints bright. **Foes**: none. nothing, no trap. **Finds**: the page The Coastguard's Log at (-3.6, -85, y 0): where it lies today, 7 m before the gate. **Sound**: the rope. **From the door**: the row of huts, the stand, the line on the sand that leads the eye to the gate.
+gate's joints bright. **Foes**: nothing, no trap. **Finds**: the page The Coastguard's Log at (-3.6, -85, y 0): where it lies today, 7 m before the gate. **Sound**: the rope. **From the door**: the row of huts, the stand, the line on the sand that leads the eye to the gate.
 
 ### 9 `kitchens`
 *hall; rect 13 × 13; high 4, roof beams; floor +12; middle (-20, -37.3).*
@@ -152,10 +152,10 @@ Two steep flights in whitewashed rock, trays on the treads. One goes down it fro
 
 ### 11 `tower_suite`: Captain Orne's room
 *hall; rect 13 × 8; high 3.4, roof flat; floor +17; middle (-20.2, -34.6).*
-The best room in the house, taken by a fishing captain in the best summer of his life, and paid for in dimes: they stand in rolls on the washstand. His oilskins, his sea chest, a photograph frame with a hatched outline cut from paper: a man, for scale, beside something fifteen metres long.  **What happened here**: he went down to the beach with his dinner jacket on. **Light**: the moon by one window. **Foes**: none. **Finds**: an Echo casket at (-24.6, -31.8, y 17): in Captain Orne's sea chest. **Sound**: from over the ceiling, something heavy shifts its feet.
+The best room in the house, taken by a fishing captain in the best summer of his life, and paid for in dimes: they stand in rolls on the washstand. His oilskins, his sea chest, a photograph frame with a hatched outline cut from paper: a man, for scale, beside something fifteen metres long. **What happened here**: he went down to the beach with his dinner jacket on. **Light**: the moon by one window. **Foes**: none. **Finds**: an Echo casket at (-24.6, -31.8, y 17): in Captain Orne's sea chest. **Sound**: from over the ceiling, something heavy shifts its feet.
 
 ### 12 `tower`
-*shaft; round, r 4.8; high 14, roof dome +1.6; floor +17; middle (-33, -38).* Decks: spiral about (-33, -38), r 2.6 to 4.8, from +17 to +27, begins at bearing 100°, sweeps 330°: the winding stair; floor at +27 (open under), corners (-28.4895, -39.6417); (-28.9294, -40.5436); (-29.5472, -41.3344); (-30.3159, -41.9794); (-31.2019, -42.4505); (-32.1665, -42.7271); (-33.1675, -42.7971); (-34.1612, -42.6574); (-35.1042, -42.3142); (-35.9552, -41.7825); (-36.677, -41.0854); (-37.2381, -40.2535); (-37.6141, -39.3231); (-37.7883, -38.3348); (-37.7533, -37.332); (-37.5105, -36.3583); (-37.0706, -35.4564); (-36.4528, -34.6656); (-35.6841, -34.0206); (-34.7981, -33.5495); (-33.1103, -37.6155); (-32.6241, -38.1368): the lantern room.
+*shaft; round, r 4.8; high 14, roof dome +1.6; floor +17; middle (-33, -38).* Decks: spiral about (-33, -38), r 2.6 to 4.8, from +17 to +27, begins at bearing 100°, sweeps 330°: the winding stair; floor at +27 (open under), curved, within x -37.8 to -28.5, z -42.8 to -33.5: the lantern room, r .4 to 4.8, bearings -166° to 70° (0 = north, clockwise).
 A winding stair round the wall to a lantern room of glass, 27 m up: "imposing towers". Its telescope points past the arena to the black reefs; there is nothing on the reefs but, if one waits, a ripple that comes in along the moon's path and goes down before the shore. `telescope_brass` at (-35.4, -40.8, y 27). **Light**: moon on all sides. **Foes**: `dagon_priest` at (-34.6, -39.6, y 27): at the telescope, looking at the reefs; there is no one to call from up here, so he fights. (a glass room 9.6 m across, half of it stair-well: he has the rail behind him.) **Finds**: none but the sight. **Sound**: wind in the panes. **From the door**: up, a round of stars.
 
 ### 13 `smoking_room`: the scientific men
@@ -164,7 +164,7 @@ Leather chairs, a dead fire, a long table under a green-shaded lamp, and on it a
 
 ### 14 `cove`: the hotel wharf
 *court; poly, about 17 × 35 (x × z); high 8, roof sky; floor 0; middle (-29.5, -73).* Corners (x, z): (-37.6, -57); (-30, -55); (-21, -56.6); (-21.4, -76); (-21.4, -90); (-37.8, -90). Decks: floor at +1.2 (open under), x -37.7 to -34.4, z -86 to -62: the hotel wharf; floor at +1.2 (open under), x -34.4 to -28.4, z -64.6 to -62: its foot; flight 2.4 broad from (-26.4, -63.3) at 0 to (-28.4, -63.3) at +1.2 (31°). Deep water: about x -34.3 to -26.6, z -89.9 to -64.7.
-West round the rock's foot: a hand of deep water, a stout wharf along its far side, bollards, a booth in broad stripes; and at the wharf a vessel that was "lost forever" on the night of July 19: weed to the rail, no name on the stern, lines taut. She has come back to her moorings by herself. `ticket_booth` at (-33.2, -63.3, y 1.2), at the wharf's foot. **What happened here**: the lines were cut on the outer side; now they are made fast, by someone who does not know our knots. **Light**: moon; a light in the hull, low, by the hatch. **Foes**: `deep_one` at (-35.8, -82, y 1.2): on the end of the wharf, holding the vessel's stern line as one holds a dog. **Finds**: none. The water is deep: who steps in is
+West round the rock's foot: a hand of deep water, a stout wharf along its far side, bollards, a booth in broad stripes; and at the wharf a vessel that "vanished forever" on the night of July 19: weed to the rail, no name on the stern, lines taut. She has come back to her moorings by herself. `ticket_booth` at (-33.2, -63.3, y 1.2), at the wharf's foot. **What happened here**: the lines were cut on the outer side; now they are made fast, by someone who does not know our knots. **Light**: moon; a light in the hull, low, by the hatch. **Foes**: `deep_one` at (-35.8, -82, y 1.2): on the end of the wharf, holding the vessel's stern line as one holds a dog. **Finds**: none. The water is deep: who steps in is
 gone. **Sound**: timber on timber. **From the door**: a hull against the moon.
 
 ### 15 `museum`: the vessel's hold
@@ -174,7 +174,31 @@ hull: the ribs' shadows go up and down the walls like something breathing. **Foe
 
 ### 16 `sea_cave`
 *cave; cave, about 30 × 24 (x × z); high 6.4, roof cave +2.4; floor 0; middle (-22, -42).* Corners (x, z): (-7.4, -31); (-12, -30); (-22, -31.4); (-33, -35); (-37, -43); (-34, -51); (-27, -53.6); (-20, -51); (-16, -44); (-9.6, -37). The surge channel: about x -32.0 to -23.0, z -50.0 to -37.0.
-A cleft the sea goes in and out of under the inn, where fish and ice were landed for the kitchens, and other things before there was an inn. The surge channel fills and drains; the ledge round it is 4 m broad where one fights. The iron door is at its landward end, barred on this side.  **Light**: a hand lamp held up by the one, moon through the mouth. **Foes**: `deep_one` at (-18, -41, y 0): at the edge of the surge channel, hauling a net in. `innsmouth_hybrid` at (-31.6, -37, y 0): holding the lamp for it. **Finds**: a box of cartridges at (-13.4, -33, y 0): by the iron door. **Sound**: the draw and boom of the surge. **From the door**: a man with a lamp, who is not one.
+A cleft the sea goes in and out of under the inn, where fish and ice were landed for the kitchens, and other things before there was an inn. The surge channel fills and drains; the ledge round it is 4 m broad where one fights. The iron door is at its landward end, barred on this side. **Light**: a hand lamp held up by the one, moon through the mouth. **Foes**: `deep_one` at (-18, -41, y 0): at the edge of the surge channel, hauling a net in. `innsmouth_hybrid` at (-31.6, -37, y 0): holding the lamp for it. **Finds**: a box of cartridges at (-13.4, -33, y 0): by the iron door. **Sound**: the draw and boom of the surge. **From the door**: a man with a lamp, who is not one.
+
+### The things
+This place's own, to be made (broad × high × deep, m):
+
+| thing | what | size | how many | where |
+|---|---|---|---|---|
+| `cradle_monster` | the cradle in Captain Orne's vessel, that held the creature, empty | 3.6 × 1.9 × 15 | 1 | museum: along the keel |
+| `lift_cage` | the hotel's birdcage lift | 2.3 × 3.1 × 2.3 | 1 | lift_shaft: the car |
+| `omnibus_station` | the hotel's station omnibus | 1.8 × 2.7 × 4.6 | 1 | porch: at one side of the arch |
+| `luggage_cart` | a porter's cart, loaded, breaks | 0.9 × 1.5 × 1.6 | 3 | undercroft: two; lobby: one |
+| `reception_desk` | the reception desk with its key rack | 4.2 × 2.9 × 2 | 1 | lobby: against the east wall |
+| `palm_jardiniere` | a dead palm in its jar, breaks | 1.4 × 2.4 × 1.4 | 11 | lobby: six; ballroom: four; tower_suite: one |
+| `piano_grand` | the ballroom's piano | 1.55 × 1.75 × 2.6 | 1 | ballroom: on the orchestra's stand |
+| `ballroom_chandelier` | the ballroom's gasolier | 2.2 × 2.4 × 2.2 | 2 | ballroom: over the floor, from the vault; lobby: one |
+| `rocking_chair_veranda` | a rocking chair of the veranda, breaks | 0.72 × 1.2 × 0.95 | 20 | veranda: nineteen in one row; tower: one |
+| `lantern_veranda` | a lantern of the veranda | 0.42 × 0.8 × 0.42 | 14 | veranda: one in each bay; the lamp in it is the game's |
+| `cast_six_toed` | the naturalists' plaster cast of the infant's foot | 1 × 0.5 × 1.9 | 1 | smoking_room: on the long table |
+| `telescope_brass` | the tower's telescope | 0.9 × 1.7 × 1.7 | 1 | tower: at the sea window |
+| `ticket_booth` | Captain Orne's ticket booth, breaks | 1.3 × 2.7 × 1.3 | 1 | cove: at the wharf's foot |
+| `bathing_hut` | a bathing hut | 1.8 × 3.1 × 2.6 | 15 | sands: seven and one; the court: the cabins on both sides, seven |
+| `lifeguard_station` | the life guards' station | 1.7 × 3.4 × 1.9 | 2 | sands: where the rope begins; the court: one on the shore side |
+| `rope_great` | a length of the rope | 0.16 × 0.16 × 4 | 9 | sands: four lengths from the station to the gate and under it; the court: on to the ring's far side |
+
+From the common library: `trunk_steamer_a` 9 (undercroft: six; tower_suite: one; lobby: two); `crate_stack_a` 3 (undercroft); `crate_harbour_a` 4 (undercroft; sea_cave); `chair_dining_a` 14 (ballroom: along the wall; museum: gallery, one); `table_round_a` 3 (veranda; smoking_room); `chair_wing_a` 5 (smoking_room; lobby); `range_iron_a` 3 (kitchens); `table_plank_a` 2 (kitchens: the slab; smoking_room: the long table is table_refectory_a); `table_refectory_a` 1 (smoking_room); `barrel_oak_a` 4 (kitchens, sea_cave); `basket_a` 3 (kitchens); `shelf_jars_a` 2 (kitchens); `bed_iron_a` 2 (tower_suite; museum: the guard's bunk); `washstand_a` 1 (tower_suite); `wardrobe_a` 1 (tower_suite); `chest_iron_a` 1 (sea_cave); `clock_longcase_a` 1 (lobby: stopped); `rug_worn_a` 3 (lobby, smoking_room, tower_suite); `chimneypiece_marble_a` 1 (lobby: on the west wall under the stair's head); `bollard_a` 5 (cove: the wharf); `lobster_pots_a` 3 (sea_cave, cove); `net_rack_a` 2 (sea_cave); `skiff_a` 2 (sea_cave; sands); `anchor_a` 1 (cove); `rope_coil_a` 4 (cove, museum, sands); `lantern_hand_a` 2 (sea_cave; undercroft); `rock_granite_split_a` 8 (sands, cove, sea_cave: the cliff's foot); `rock_granite_cluster_a` 8 (the same); `outcrop_granite_great_a` 6 (the headland under the inn, seen from the court).
 
 ## 4. The ways
 | from | to | at (x, z) | sill | broad × high, head | kind and leaf |
@@ -217,7 +241,7 @@ The headland is a heap of granite over y 0, 12 m high from z -11 to -55, sheer o
 The court stays: sea wall, ring of 24, tide basin, the men on the line. What to rework:
 - **One vessel, one inn.** The museum hulk with its cradle goes from the court to the cove, and the inn from the back corner to the headland behind the gate, where it is seen from the ring as the tale has it, "cliff-perched", lit, its veranda full of empty chairs: the fight is played before the witnesses' seats. Whoever looks up in the fight sees chairs rocking.
 - **The far side** then is only sea: the causeway and derrick go; the reefs stand black "afar out", three teeth in the moon's path, and the horizon.
-- **The rope** comes in under the gate, crosses the court along the wall's foot and goes out into the basin with the men on it, "a sinister and gigantic centipede": more of them (a dozen), rhythm kept, waist deep.
+- **The rope** comes in under the gate, crosses the court along the wall's foot and goes out into the basin with the men on it, "some sinister and gigantic centipede": more of them (a dozen), rhythm kept, waist deep.
 - The two corner huts become the life guards' stand and one lit bathing hut; the cabins the true huts.
 **Light**: the moon's path is the beam, on the ring's middle; the veranda's row of lamps the warm fire, but behind; lightning in the last third of her life. **Floor**: hard wet sand, ripple-marked, the moon in it.
 

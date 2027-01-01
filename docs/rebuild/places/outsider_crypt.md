@@ -197,25 +197,25 @@ z   96 |                   HHHHHHHHHHHHHHHHHH      NNNNNNNNNNNNNNNNNN+kk
 | `door` | the open air | (0, 0), +0 | 3.4 × 3.6, slab | open | two uprights and a slab, older than the road |
 | `door` | `lane` | (-0.9, 18.6), -5 | 3 × 3.4, broken | open | where the roots close over |
 | `lane` | `bones` | (-5, 60.9), -13 | 2.4 × 3, segment | open | a broken wall: the road ran on, the crypt was dug across it |
-| `bones` | `catacomb` | (-14.1, 67.6), -13 | 2 × 2.4, round | open |  |
-| `catacomb` | `niches` | (-33.9, 44), -13 | 1.8 × 2.3, slab | open |  |
+| `bones` | `catacomb` | (-14.1, 67.6), -13 | 2 × 2.4, round | open | an arch with its last voussoirs held up by thigh-bones |
+| `catacomb` | `niches` | (-33.9, 44), -13 | 1.8 × 2.3, slab | open | under a slab one could touch: slate berths beyond, and a grey smear |
 | `niches` | `shaft` | (-39, 29.6), -13 | 1.8 × 2.4, broken | open | the back of the last shelf, fallen through (2.8 m through the solid) |
 | `shaft` | `wood` | (-39, 28.9), -25 | 2 × 2.8, broken | open | out among the roots, on to the bough |
 | `wood` | `hangings` | (-23.5, 78.2), -41 | 3.2 × 4.4, pointed | open, two leaves of black oak, one fallen on the bridge | the gate of the first castle (3.5 m through the solid) |
-| `hangings` | `black_arch` | (-9.2, 90), -41 | 3.6 × 4.6, round | open |  |
+| `hangings` | `black_arch` | (-9.2, 90), -41 | 3.6 × 4.6, round | open | a gap where the brown cloth has rotted from its rings |
 | `black_arch` | `nave` | (-2.7, 90), -41 | 4 × 5.4, round | open | the great arch, plain and black |
-| `nave` | `crypt_stair` | (26.6, 85), -41 | 1.8 × 2.5, pointed | open |  |
+| `nave` | `crypt_stair` | (26.6, 85), -41 | 1.8 × 2.5, pointed | open | in the corner behind the table, cold air at the ankles |
 | `crypt_stair` | `undercrypt` | (26.4, 96.8), -48.5 | 1.8 × 2.4, round | open | at the stair's foot |
-| `nave` | `library` | (20, 78.5), -41 | 2.4 × 3.4, pointed | open |  (3.0 m through the solid) |
+| `nave` | `library` | (20, 78.5), -41 | 2.4 × 3.4, pointed | open | rows of books closing to a point (3.0 m through the solid) |
 | `library` | `rise` | (21, 41.2), -41 | 1.8 × 2.8, pointed | open | the tower's foot (3.5 m through the solid) |
 | `rise` | `tomb` | (24.9, 32), -3.2 | 1.2 × 2.2, flat | hatch, the slab trap-door, pushed up with the head and falling shut | through the floor above |
-| `tomb` | `moon_steps` | (12.2, 33.5), -3.2 | 1.8 × 2.6, flat | open, a portal of stone, rough with strange chiselling, burst inward |  |
+| `tomb` | `moon_steps` | (12.2, 33.5), -3.2 | 1.8 × 2.6, flat | open, a portal of stone, rough with strange chiselling, burst inward | a bar of moonlight round it, then seventeen steps |
 | `moon_steps` | `churchyard` | (3.7, 33.5), +0 | 1.8 × 2.6, flat | open, the ornate grating of iron, ajar | at the head of the steps |
 | `churchyard` | `door` | (-3.2, 2.6), +0 | 1.4 × 2.5, flat | shortcut, an iron wicket, chained on the yard's side | **way back 1**: by the entrance |
 | `churchyard` | `park` | (-20, 54), +0 | 3 × 4.2, pointed | open | "under an arch out of that region of slabs and columns" (3.7 m through the solid) |
 | `park` | `gallery` | (-20, 78.4), +0.4 | 2.2 × 3.6, flat | open | the low window, its sashes thrown up (3.2 m through the solid) |
 | `gallery` | `cloister` | (-30, 101), +0.4 | 2.4 × 3.2, flat | open | glass doors, one broken |
-| `gallery` | `antechamber` | (-9.2, 90), +0.4 | 3.6 × 4.6, round | open |  |
+| `gallery` | `antechamber` | (-9.2, 90), +0.4 | 3.6 × 4.6, round | open | between two gold hangings, the black arch's own place and size |
 | `antechamber` | `mirror` | (-2.7, 90), +0.4 | 4 × 5.4, round | open, the mist | the golden arch, the same as the black one under it |
 | `antechamber` | `climb` | (-6, 85), +0.4 | 1.2 × 2.3, flat | open | a servants' door in the panelling |
 | `climb` | `bones` | (-6, 77.2), -13 | 1.4 × 2.4, round | shortcut, an old plank door barred on the stair | **way back 2**: to the crypt's first room (5.4 m through the solid) |
