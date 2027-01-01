@@ -89,6 +89,7 @@ export const LAMP_FLOWERS = {
   shuts: 0.12,
   turns: 0.9, // how fast the head comes round
   leans: 0.55, // and how far over
+  petal: 0.42, // the longest of its petals, of its height
   light: { reach: 2.4, gain: 1.5, most: 40 },
   /** Its petals at their foot and at their tips, and its lamp. */
   tints: [
@@ -99,12 +100,36 @@ export const LAMP_FLOWERS = {
 } as const;
 
 /**
+ * The white lotos that goes out on the Dreamlands' sea (render/wonders/lotos.ts). What the Moon Brings: "white lotos-blossoms fluttered one by one in the opiate night-wind and dropped despairingly
+ * into the stream, swirling away horribly under the arched, carven bridge, and staring back with the sinister resignation of calm, dead faces." They open in the shallows, go out turning on the
+ * tide, close and go under; and each that is near him keeps its face to him as it goes.
+ */
+export const LOTOS = {
+  region: 'dreamlands',
+  near: 74,
+  shallow: [0.12, 1.3] as readonly [number, number], // metres of water where one comes up
+  of: 7, // the most of one square of 16 m
+  size: [0.5, 0.95] as readonly [number, number],
+  petal: 0.5, // the longest of its petals, of its size
+  broad: 1.7, // and how much broader they are than the lamp-flower's
+  life: 150, // seconds from the shallows till it goes under
+  out: 26, // metres it goes in that time
+  swirl: 2.2, // and how far it is carried to either side of its way
+  spins: 0.16, // radians a second it turns
+  stares: 13, // metres within which it looks back
+  tint: [1, 0.94, 0.86] as Vec3, // the light in it
+  light: { reach: 2.6, gain: 1.1, most: 24, sheen: 0.2 },
+} as const;
+
+/**
  * What shines of itself among the trees and stones (render/wonders/glowGrowths.ts):
  * - `dream`: the enchanted wood, whose "low prodigious oaks twine groping boughs and shine dim with the phosphorescence of strange fungi" (The Dream-Quest of Unknown Kadath). Their light goes
  *   slowly over the wood in waves, and gathers a little where someone stands.
  * - `gardens`: Yuggoth's "fungoid gardens" (The Whisperer in Darkness): their caps light by turns, one answering another, and let go their spores when someone comes near.
  */
 export interface GrowthDef extends BedDef {
+  sculpt?: 'dream_fungi' | 'gardens'; // what stands there in the place of the forms made in code, if it has been read (render/wonders/sculpts.ts)
+  shines?: readonly [gills: number, caps: number];
   tone: Vec3; // its light
   skin: Vec3; // and its own colour by the moon
   soil: Vec3;
@@ -115,8 +140,8 @@ export interface GrowthDef extends BedDef {
   light: { reach: number; gain: number; most: number };
 }
 export const GROWTHS: Readonly<Record<'dream' | 'gardens', GrowthDef>> = {
-  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.28, 0.72], at: 'trunk', tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
-  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
+  dream: { region: 'dreamlands', beds: 0.4, count: [1, 4], spread: 1.1, size: [0.34, 0.95], at: 'trunk', sculpt: 'dream_fungi', shines: [1.2, 0.62], tone: [0.42, 0.72, 1], skin: [0.5, 0.52, 0.56], soil: [0.2, 0.17, 0.15], way: 'waves', dim: 0.3, bright: 0.95, near: 62, light: { reach: 2.6, gain: 1.3, most: 36 } },
+  gardens: { region: 'yuggoth', beds: 5, count: [2, 6], spread: 4, size: [0.55, 1.9], at: 'open', sculpt: 'gardens', shines: [1.1, 0.35], tone: [1, 0.56, 0.42], skin: [0.42, 0.34, 0.36], soil: [0.2, 0.15, 0.16], way: 'turns', dim: 0.16, bright: 1.05, near: 66, light: { reach: 4, gain: 1.4, most: 32 } },
 };
 /**
  * How the light goes over them (render/wonders/growthWays.ts): metres from one wave to the next and seconds it takes to go by; how long one cap's turn is, and how many have theirs in a round;
@@ -146,12 +171,15 @@ export interface WoodShineDef {
   dead: ShineWay;
   living: Readonly<Record<string, ShineWay>>; // by the tree's form; `other`: any not named
   wet: number; // how much the more it shines in rain
+  /** The shelves that grow on some of its trunks, in troops: how many trunks, how many troops to one, how large, how high up; `shines` as a growth's. */
+  shelves?: { sculpt: 'foxfire'; often: number; troops: readonly [number, number]; size: readonly [number, number]; top: number; shines: readonly [gills: number, caps: number]; near: number };
   light: { near: number; reach: number; gain: number; most: number };
 }
 export const WOOD_SHINE: Readonly<Record<'foxfire' | 'oaks', WoodShineDef>> = {
   foxfire: {
     region: 'vermont', way: 'passing', tone: [0.76, 0.95, 0.66], dim: 0.34, bright: 0.56, near: 74, most: 900, fallen: 0.85,
     dead: { often: 0.9, strong: 1, share: 0.75, least: 0.05, top: 5 }, living: { other: { often: 0.24, strong: 0.8, share: 0.5, least: 0.09, top: 1.3 } }, wet: 0.35,
+    shelves: { sculpt: 'foxfire', often: 0.75, troops: [2, 5], size: [0.26, 0.6], top: 2.3, shines: [1.15, 0.45], near: 44 },
     light: { near: 46, reach: 2.4, gain: 1.1, most: 26 },
   },
   oaks: {

@@ -26,6 +26,7 @@ import { asset } from '../../src/render/assets';
 import { createWading } from '../../src/render/wading';
 import { createWonders } from '../../src/render/wonders';
 import { createWorldScene, type WorldScene } from '../../src/render/worldScene';
+import { loadSculpts } from '../../src/render/wonders/sculpts';
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
@@ -40,6 +41,7 @@ const nightFx = createNightFx(g, sky.mesh, pipeline.post);
 const mist = createVolumetricFog(pipeline.post);
 const camera = new THREE.PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
+if (!new URLSearchParams(location.search).has('coded')) await loadSculpts();
 const wonders = createWonders(scene, g, { sampleAt: () => true, recipe: () => true });
 let ground: THREE.Mesh | null = null;
 let clock = 0;

@@ -17,6 +17,7 @@ import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusaRing } from './medusaRing';
+import { createLotos } from './lotos';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createSwarms } from './swarms';
@@ -73,6 +74,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
     }),
     createWoodShine(scene, lights, 'foxfire', 'foxfire'),
     createWoodShine(scene, lights, 'oaks', 'oaks'),
+    createLotos(scene, lights, flecks),
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),

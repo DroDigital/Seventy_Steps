@@ -3,7 +3,7 @@
  * fall, a breakage, the blows the investigator takes and the revolver. A set is placed by how loud it is to be, not by hand: `at` gives it
  * the gain that brings its takes' mean to that many dBFS (data/sampleLevels.ts), and no more than full scale; what plays it says how much of
  * that a given blow is worth (data/blowSounds.ts, struckSounds.ts, fallSounds.ts, gunSounds.ts). Cut by tools/impact_sounds.py; the
- * shot's body and its tails by tools/revolver_sounds.py. What a script had computed (the arms through the air, the shot's crack, the sear of
+ * shot and its tails by tools/revolver_sounds.py. What a script had computed (the arms through the air, the sear of
  * silver) is recorded since 2026-12-31 (`made`: tools/effect_sounds.py). Data only.
  */
 
@@ -86,9 +86,8 @@ export const IMPACT_SETS = {
   swingRazor,
   swingCutlass: __DEMO__ ? swingRazor : made('arms/swing_cutlass'),
   swingRapier: __DEMO__ ? swingRazor : made('arms/swing_rapier'),
-  // the revolver: the crack, the push, the place it rings in
-  gunCrack: made('arms/gun_crack', [0.97, 1.03]),
-  gunBody: at('gun_body', 5, -13.5, [0.96, 1.04]),
+  // the revolver: the shot, whole, and the place it rings in
+  gunShot: at('gun_shot', 5, -15, [0.97, 1.03]),
   gunOpen: at('gun_open', 3, -21, [0.95, 1.05]),
   gunWood: at('gun_wood', 3, -20, [0.95, 1.05]),
   gunStreet: at('gun_street', 3, -19, [0.95, 1.05]),

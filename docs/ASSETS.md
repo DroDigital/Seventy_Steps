@@ -15,6 +15,10 @@ Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball mo
 too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
 `tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
 
+Since 2027-01-01 (asked for: "Both sessions can utilize Tripo AI connector for better models", "but only use the tripo model if it really looks better than doing it by code") some of the lands' living wonders
+are files too, `public/wonders/*.s7m`: made with Tripo Studio on the author's account (the Max plan) from words alone, in the Studio's own pictures, taken apart, reshaped and thinned by `tools/wonders/bake.py`.
+`tools/wonders/sources.json` has each one's words, model and task; `public/wonders/CREDITS.md` what was made of which.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
