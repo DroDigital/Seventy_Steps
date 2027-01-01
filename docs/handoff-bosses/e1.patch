@@ -191,7 +191,7 @@ index 4d1656eb7..f2882811f 100644
    surges: /^(body|mass\d|crown|swell[LR]\d|(root|skirt)[LR]\d_\d)$/,
    lean: { start: 0.24, pace: 2.6, most: 7 },
 diff --git a/src/data/motion/bosses/hastur.ts b/src/data/motion/bosses/hastur.ts
-index 76f4c1255..b0f68df56 100644
+index 76f4c1255..e4070d1f3 100644
 --- a/src/data/motion/bosses/hastur.ts
 +++ b/src/data/motion/bosses/hastur.ts
 @@ -5,7 +5,7 @@
@@ -215,8 +215,8 @@ index 76f4c1255..b0f68df56 100644
 +
 +/** The rags, once they are spread out in the air about him: each is a streamer, left behind as he comes round, and its end the longest. */
 +const STREAMS: readonly MotionSoft[] = [
-+  { bones: /^s\d\d[1-3]$/, hz: 0.9, damp: 0.5, share: 0.3, most: 9 },
-+  { bones: /^s\d\d[4-6]$/, hz: 0.7, damp: 0.42, share: 0.4, most: 14 },
++  { bones: /^s\d\d[1-3]$/, hz: 0.9, damp: 0.5, share: 0.3, most: 9, open: 0.55 },
++  { bones: /^s\d\d[4-6]$/, hz: 0.7, damp: 0.42, share: 0.4, most: 14, open: 0.55 },
 +];
 +
  export const MOTION: Motion = {
@@ -226,7 +226,7 @@ index 76f4c1255..b0f68df56 100644
    hover: { far: 0.007, up: 0.011, every: 5 },
    gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
    trails: { bones: /^(c\d\d3|s\d\d[4-7])$/ }, // (the train it draws over the ground)
-+  lies: /^s\d\d[2-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
++  lies: /^s\d\d[5-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
    waves: [
      { bones: /^s\d\d[1-7]$/, deg: 1.1, every: 3.6, late: 0.12, deeper: 1.12, still: 0.4 },
      { bones: /^c\d\d[12]$/, deg: 1, every: 5.2, late: 0.2 },
@@ -576,10 +576,18 @@ index f2bf0b135..749a721fa 100644
    drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
    lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
-index 66ab98773..1ef476f09 100644
+index 66ab98773..7a5053fad 100644
 --- a/src/data/motion/motionTypes.ts
 +++ b/src/data/motion/motionTypes.ts
-@@ -164,6 +164,12 @@ export interface MotionHover {
+@@ -130,6 +130,7 @@ export interface MotionSoft {
+   damp: number; // 1: without swinging past
+   share: number; // how much of what moves its parent it is left behind by
+   most: number; // degrees, at the most
++  open?: number; // of the height: so high over the ground it swings as it will, the less the lower its joint is, and on the ground not at all (left out: wherever it is)
+ }
+ 
+ /** A slow stirring that travels down a chain of bones, or through a mass. */
+@@ -164,6 +165,12 @@ export interface MotionHover {
  /** The belly of one that goes low: the bones whose skin it is, and how far clear of the ground it is as it goes over that (a share of the height). */
  export interface MotionBelly { of: RegExp; clear: number }
  
@@ -592,7 +600,7 @@ index 66ab98773..1ef476f09 100644
  /** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
  export interface MotionBorne {
    high: number; // how far it is borne up as it goes (a share of the height)
-@@ -270,6 +276,8 @@ export interface MotionAdd {
+@@ -270,6 +277,8 @@ export interface MotionAdd {
    does: readonly MotionStroke[]; // the times of each are shares of that
    /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
    round?: boolean;
@@ -601,7 +609,7 @@ index 66ab98773..1ef476f09 100644
  }
  
  /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
-@@ -375,9 +383,10 @@ export interface MotionSerpent {
+@@ -375,9 +384,10 @@ export interface MotionSerpent {
   * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
   * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
   * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
@@ -614,7 +622,7 @@ index 66ab98773..1ef476f09 100644
  
  /**
   * A long garment that its maker hung on columns of two bones round the legs, as every robe is, but never told the game that it is cloth:
-@@ -420,6 +429,9 @@ export interface MotionSole {
+@@ -420,6 +430,9 @@ export interface MotionSole {
    clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
  }
  
@@ -624,7 +632,7 @@ index 66ab98773..1ef476f09 100644
  export interface Motion {
    rig?: MotionRig;
    steps?: MotionSteps | null; // null: it has no feet, or none that show
-@@ -441,6 +453,10 @@ export interface Motion {
+@@ -441,6 +454,10 @@ export interface Motion {
    swells?: readonly MotionSwell[];
    habits?: readonly MotionHabit[];
    holds?: readonly MotionHold[];
@@ -635,7 +643,7 @@ index 66ab98773..1ef476f09 100644
    hurt?: MotionHurt | null;
    /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
    late?: { head: number; fore: number; hand: number; digits: number } | null;
-@@ -450,10 +466,18 @@ export interface Motion {
+@@ -450,10 +467,18 @@ export interface Motion {
    trembles?: RegExp;
    /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
    lies?: RegExp;
@@ -2348,6 +2356,46 @@ index 000000000..75bd64855
 +    },
 +  };
 +}
+diff --git a/src/render/models/life/soft.ts b/src/render/models/life/soft.ts
+index 15f01d7fb..318616161 100644
+--- a/src/render/models/life/soft.ts
++++ b/src/render/models/life/soft.ts
+@@ -6,7 +6,7 @@
+ 
+ import type { MotionSoft } from '../../../data/motion/motionTypes';
+ import type { CreatureModel } from '../modelFormat';
+-import { near } from './drift';
++import { near, smooth } from './drift';
+ import type { Went } from './pace';
+ import { product, vectorOf, type Lay, type Stand } from './stand';
+ 
+@@ -29,6 +29,7 @@ interface Loose {
+   damp: number;
+   share: number;
+   most: number;
++  open: number; // metres over the ground: lower than this it swings the less (0: wherever it is)
+   off: Float32Array; // how far it is off, a rotation vector about the body's axes
+   v: Float32Array;
+   spun: Float32Array; // how its parent turns, as that has come through to it
+@@ -60,7 +61,7 @@ export function softsOf(model: CreatureModel, specs: readonly MotionSoft[], root
+     const square = Math.max(long, (HELD * model.height) / MAN) ** 2;
+     by[i] = list.length;
+     const v = (): Float32Array => new Float32Array(3);
+-    list.push({ bone: i, parent: b.parent, arm, square, hz: spec.hz / root, damp: spec.damp, share: spec.share, most: spec.most * DEG, off: v(), v: v(), spun: v(), went: v() });
++    list.push({ bone: i, parent: b.parent, arm, square, hz: spec.hz / root, damp: spec.damp, share: spec.share, most: spec.most * DEG, open: (spec.open ?? 0) * model.height, off: v(), v: v(), spun: v(), went: v() });
+   });
+   return { list, by, q: new Float32Array(n * 4), p: new Float32Array(n * 3), live: false };
+ }
+@@ -110,7 +111,8 @@ export function swingOn(s: Softs, stand: Stand, i: number, lay: Lay, went: Went,
+   } else {
+     for (const v of [b.off, b.v, b.spun, b.went]) v.fill(0);
+   }
+-  const by = within(Math.hypot(b.off[0], b.off[1], b.off[2]) / b.most) * amount;
++  const free = b.open ? smooth(stand.p[i * 3 + 1] / b.open) : 1;
++  const by = within(Math.hypot(b.off[0], b.off[1], b.off[2]) / b.most) * amount * free;
+   for (let c = 0; c < 3; c++) lay.turn[i * 3 + c] += b.off[c] * by;
+ }
+ 
 diff --git a/src/render/models/life/strike.ts b/src/render/models/life/strike.ts
 index 9d6fcbd9f..3a6839f7a 100644
 --- a/src/render/models/life/strike.ts

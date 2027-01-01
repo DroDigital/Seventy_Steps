@@ -4,3 +4,6 @@
 - All wounds alike (mask flying is all one sees). Cape horns out at walk.
 - bends on the mask (7/9) written: cures the whole mask fault; NB --was shares bends (read by model id), so compare mask with r0_* films. 
 - KEY: hips/spine/chest/neck/head have no skin; robe columns hang from root, so hips 'hips' tears body out of its robe. rig.hips='root', trunk [hips,spine,chest], beside robe[ABC]: whole heap goes together (p3b.png). Take it (check bossFeet/Ground). swells/dent on hips|spine|chest do nothing. stir1-3 carry ~5 verts each: old 'something stirs' habit was invisible.
+- Probes: turning robe columns shows nothing; 'size' on swF/swL/swR/swB (x1-3) = a visible thrust from under the robe; maskF1/2 turn x- = mask blown out from within; hemA turn = hem kick; mask[LR] size bad (wing). frames: in stand:12 idle frame 0 falls at film frame 195/495.
+- rig root adopted in the live file.
+- v1 full file written (habits, wounds of its own, casts). next: film wounds+stand, then adds for blows/acts.

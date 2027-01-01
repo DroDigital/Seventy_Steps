@@ -1,47 +1,132 @@
 /**
- * A lumpish thing under yellow silk that pads and never strides: it rocks from hip to hip, and is never still under there.
+ * "A lumpish figure robed in yellow silk figured with red and having a yellow silken mask over its face": it sits in its silk like a heap, and the
+ * heap is still. What is under it is not. It pads and never strides, and its mask never lifts from what it hides.
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
-import { arms, HEAD, legs, TRUNK } from '../motionRigs';
-import type { Motion } from '../motionTypes';
+import { arms, HEAD, legs } from '../motionRigs';
+import type { Motion, MotionStroke } from '../motionTypes';
+
+type More = Partial<MotionStroke>;
+
+const HEAP = /^(spine|chest)$/;
+const CHEST = /^chest$/;
+const FALL = /^maskF[1-3]$/; // the fall of the mask, from the brow down
+const STIRS = /^stir[123]$/;
+
+/** What is under the silk thrusts at it from within: before (`F`), behind (`B`), on its left and on its right. */
+const thrust = (where: RegExp, much: number, more: More = {}): MotionStroke => ({ bones: where, turn: [0, 0, 0], size: [much, much, much], side: 'own', hold: 0.3, ...more });
+
+/** It goes round under the robe, from behind by its left and its breast to its right, and the silk over it goes up and down again after it. */
+const goesRound = (much: number, more: More = {}): readonly MotionStroke[] => {
+  const { from = 0, to = 1 } = more;
+  const at = (a: number, b: number): More => ({ from: from + a * (to - from), to: from + b * (to - from) });
+  return [
+    thrust(/^swB$/, much, at(0, 0.34)),
+    thrust(/^swL$/, much, at(0.14, 0.54)),
+    { bones: /^cape[SF]L$/, turn: [0, 0, 9], side: 'own', hold: 0.2, ...at(0.2, 0.56) },
+    thrust(/^swF$/, much, at(0.36, 0.76)),
+    { bones: /^maskF[23]$/, turn: [-7, 0, 0], side: 'own', hold: 0.3, ...at(0.4, 0.8) },
+    thrust(/^swR$/, much, at(0.6, 1)),
+    { bones: /^cape[SF]R$/, turn: [0, 0, -9], side: 'own', hold: 0.2, ...at(0.62, 0.98) },
+  ];
+};
+
+/** A breath goes out of it, into the mask, which is blown out and drawn in again. */
+const breathes = (deg: number, more: More = {}): MotionStroke => ({ bones: FALL, turn: [-deg, 0, 0], side: 'own', hold: 0.25, late: 0.05, ...more });
+
+/** And what is behind it goes about there. */
+const stirs = (beats: number, more: More = {}): MotionStroke => ({ bones: STIRS, turn: [8, 12, 0], size: [2, 2, 2], side: 'own', beats, ...more });
+
+/** The heap of it inclined: ahead, round, aside. */
+const inclined = (turn: MotionStroke['turn'], more: More = {}): MotionStroke => ({ bones: HEAP, turn, side: 'own', late: 0.05, ...more });
 
 export const MOTION: Motion = {
-  rig: { // (its silk hangs from the very ground it stands on, and not from what wears it: driven by the hips, the heap went and left its robe standing there)
+  rig: { // (its silk hangs from the ground it stands on, and not from what wears it: driven by its hips, the heap of it went and left the robe standing there)
     hips: 'root', trunk: ['hips', 'spine', 'chest'], neck: ['neck'], head: 'head', beside: /^robe[ABC]\d\d$/,
     arms: arms(null, 'arm*', 'fore*', 'paw*', [0.4, 0.4]), legs: legs('foot*', 'pad*', 'pad*'),
   },
   steps: { turn: { hips: 0.4, chest: 0.15, feet: 0.5 }, stride: [0.75, 1.25], lift: 0.05 },
-  carriage: { hips: 6, chest: 4, list: 6, sway: 0.02, bob: 0.006, arms: 7, elbow: 5 },
-  breath: { every: 4.8, chest: 1.6, shoulders: 0, belly: 1.2, winded: 0.8 },
-  shift: { every: [3, 7], over: 1.8, far: 0.022, list: 3, turn: 1.8 },
-  gaze: { chest: 0.24, yaw: 42, up: 18, down: 26, hz: 0.9 },
-  lean: { start: 0.3, pace: 3, most: 8 },
-  drive: { back: 0.025, down: 0.02, pitch: 5, twist: 6 },
-  waves: [
-    { bones: /^(spine|chest|neck)$/, deg: 1.8, every: 5.6, late: 0.22 },
-    { bones: /^stir[123]$/, deg: 4, every: 2.6, late: 0 },
-  ],
-  swells: [{ bones: /^(hips|spine|chest)$/, much: 0.035, every: 4.8, late: 0.2 }],
+  carriage: { hips: 5, chest: 4, list: 4, sway: 0.016, bob: 0.004, arms: 5, elbow: 4 },
+  breath: { every: 5.6, chest: 1.6, shoulders: 0, belly: 1, winded: 0.8 },
+  shift: { every: [7, 13], over: 3, far: 0.008, list: 1.6, turn: 1.4 },
+  gaze: { chest: 0.2, yaw: 42, up: 18, down: 24, hz: 0.7 },
+  lean: { start: 0.3, pace: 2.5, most: 5 },
+  drive: { back: 0.012, down: 0.004, pitch: 4, twist: 6 },
   late: { head: 1.6, fore: 1.6, hand: 3, digits: 0 },
   soft: [
-    { bones: /^head$/, hz: 1.9, damp: 0.42, share: 0.3, most: 9 },
-    { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.4, most: 15 },
+    { bones: /^head$/, hz: 1.6, damp: 0.5, share: 0.3, most: 7 },
+    { bones: /^paw[LR]$/, hz: 2.8, damp: 0.38, share: 0.4, most: 14 },
   ],
-  bends: [{ bones: /^maskF1$/, most: 7 }, { bones: /^maskF[2-4]$/, most: 9 }, { bones: /^maskB[1-3]$/, most: 6 }, { bones: /^capeB[12]$/, most: 9 }],
-  hurt: { // under the silk there is no saying what was hit: the robe goes in, the fall of it runs out to the hem, and something stirs behind the mask; the mask itself is knocked askew
-    guard: 0, give: 1.2, pain: 1, looks: 0.35, slow: 1.15, clip: 0.8, knock: { far: 0.042, hz: 1.1, damp: 0.55, tilt: 4.5 },
-    dent: { bones: /^(rob[eA-C]*\d+|sw[FLRB]|slv[LR]|cape([FSB][LR])?|hips|spine|chest)$/, push: 0.034, girth: 0.14, reach: 0.25, speed: 1.6, hz: 1.7, damp: 0.24, over: true },
+  bends: [ // (a mask is there to hide what is under it: as light as it was it blew up over his crown at every step, every note and every wound, and there was a hole where his face is)
+    { bones: /^maskF1$/, most: 7 },
+    { bones: /^maskF[2-4]$/, most: 9 },
+    { bones: /^maskB[1-3]$/, most: 6 },
+    { bones: /^capeB[12]$/, most: 9 },
+  ],
+  casts: {
+    much: 0.5, step: 0,
+    poses: { stare: null }, // (the piping stops, and nothing of him moves but what is under the mask)
+  },
+  hurt: { // there is no saying what was hit: the silk goes in over the place, and what was there has gone somewhere else in it, and shows there
+    guard: 0, give: 1.1, pain: 0.8, looks: 0.25, slow: 1.1, clip: 0.25, knock: { far: 0.03, hz: 0.9, damp: 0.6, tilt: 3.5 },
+    dent: { bones: /^(rob[eA-C]*\d+|hem[AB]\d+|sw[FLRB]|slv[LR]|cape([FSB][LR])?)$/, push: 0.04, girth: 0.14, reach: 0.25, speed: 1.6, hz: 1.5, damp: 0.26, over: true },
     own: [
-      { over: 1.3, does: [{ bones: /^stir[123]$/, turn: [8, 12, 0], beats: 3 }] },
-      { at: /^head$/, over: 1.7, does: [{ bones: /^mask$/, turn: [3, -10, 10], hold: 0.45 }, { bones: /^(chest|neck)$/, turn: [-7, -6, 3], hold: 0.25 }] },
-      { at: /^arm$/, over: 1.2, does: [{ bones: /^(spine|chest)$/, turn: [4, 6, 4], hold: 0.25 }] },
+      { at: /^robe$/, over: 1.25, does: [ // the heap of it sinks in over the blow, and the thing starts out on the far side of it
+        { bones: HEAP, turn: [-4, 0, 0], along: true, to: 0.26, hold: 0.2 },
+        { bones: HEAP, turn: [6, 0, 0], along: true, from: 0.14, to: 1, hold: 0.5, late: 0.03 },
+        { bones: /^sw[LR]$/, turn: [0, 0, 0], size: [3.2, 3.2, 3.2], side: 'far', from: 0.08, to: 0.75, hold: 0.45 },
+        thrust(/^swB$/, 2.4, { from: 0.14, to: 0.8, hold: 0.4 }),
+        { bones: /^cape[FS][LR]$/, turn: [0, 0, -20], side: 'far', from: 0.08, to: 0.75, hold: 0.4 },
+        breathes(9, { from: 0.02, to: 0.4 }),
+      ] },
+      { at: /^cape$/, over: 1.1, does: [ // it draws in its neck like a tortoise, that shoulder goes down, and the cape stands up round it
+        { bones: /^cape[FS][LR]$/, turn: [0, 0, 30], side: 'pair', to: 0.8, hold: 0.45 },
+        { bones: /^capeB[LR12]$/, turn: [-16, 0, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.4 },
+        { bones: CHEST, turn: [4, 0, -10], to: 0.95, hold: 0.5 },
+        { bones: /^neck$/, turn: [16, 0, 0], from: 0.03, to: 0.95, hold: 0.5 },
+        { bones: /^head$/, turn: [-14, 0, 10], from: 0.05, to: 1, hold: 0.5 },
+      ] },
+      { at: /^sleeve[LR]$|^bare$/, over: 1.15, does: [ // the paw is snatched from the flute and drawn up into its sleeve: that is not to be seen
+        { bones: /^arm[LR]$/, turn: [26, 0, 20], from: 0.06, to: 0.9, hold: 0.5 },
+        { bones: /^fore[LR]$/, turn: [-26, 14, 0], from: 0.08, to: 0.93, hold: 0.5 },
+        { bones: /^paw[LR]$/, turn: [-16, 0, 0], beats: 2, from: 0.14, to: 0.85 },
+        { bones: HEAP, turn: [-1, 5, 5], from: 0.02, to: 0.95, hold: 0.5, late: 0.03 },
+        { bones: HEAD, turn: [0, -3, 7], from: 0.08, to: 1, hold: 0.45, late: 0.04 },
+      ] },
+      { at: /^mask$/, over: 1.4, does: [ // that must stay where it is: it goes down and away from you with it, and holds the silk to its breast with a sleeve
+        { bones: HEAD, turn: [-8, 0, 0], along: true, to: 0.24, hold: 0.2 },
+        { bones: HEAD, turn: [11, -4, -5], from: 0.12, to: 1, hold: 0.55, late: 0.03 },
+        { bones: HEAP, turn: [6, -4, 0], from: 0.08, to: 0.97, hold: 0.55, late: 0.03 },
+        { bones: /^arm[LR]$/, turn: [-28, -10, 0], from: 0.1, to: 0.9, hold: 0.5 },
+        { bones: /^fore[LR]$/, turn: [-36, -20, 0], from: 0.13, to: 0.94, hold: 0.5 },
+        stirs(4, { from: 0.05, to: 0.8 }),
+      ] },
+      { at: /^flute$/, over: 1.3, does: [ // that is hugged to it, and all the heap sits down over it; the mask looks out at you over it
+        { bones: /^arm[LR]$/, turn: [16, 0, -6], side: 'pair', from: 0.02, to: 0.9, hold: 0.55 },
+        { bones: /^fore[LR]$/, turn: [-34, -10, 0], side: 'pair', from: 0.04, to: 0.93, hold: 0.55 },
+        { bones: /^(hips|spine|chest)$/, turn: [7, 0, 0], from: 0.04, to: 0.96, hold: 0.55, late: 0.03 },
+        { bones: HEAD, turn: [-6, 0, 0], from: 0.08, to: 1, hold: 0.5, late: 0.04 },
+      ] },
     ],
   },
   holds: [{ thing: 'flute', by: ['pawL', 'pawR'] }, { thing: 'bare', by: ['pawL'] }], // (`bare`: the paw that shows out of its sleeve as he comes)
-  habits: [ // Something stirs behind the silk; it is inclined to you; and under the robe a thing goes over from one side to the other.
-    { every: [2.5, 5.5], over: 1.4, does: [{ bones: /^stir[123]$/, turn: [8, 12, 0], beats: 3 }] },
-    { every: [4, 9], over: 2.4, does: [{ bones: HEAD, turn: [7, 5, 10], hold: 0.5, late: 0.06 }, { bones: /^chest$/, turn: [3, 0, 0], hold: 0.4 }] },
-    { every: [4, 8], over: 1.5, does: [{ bones: TRUNK, turn: [0, 6, 6], beats: 1.5, late: 0.12 }] },
+  habits: [
+    // The thing goes round under the robe, and he takes no notice of it.
+    { every: [3, 6], over: 2.8, does: goesRound(1.7) },
+    // The mask is inclined to you, and stays so, longer than one likes; and is set upright again.
+    { every: [5, 10], over: 4.2, does: [
+      { bones: HEAD, turn: [2, 5, 9], hold: 0.6, late: 0.05 },
+      { bones: HEAP, turn: [1.5, 2, 2], from: 0.05, to: 0.95, hold: 0.55, late: 0.04 },
+    ] },
+    // It is breathed into from beneath; and there is more there than a breath.
+    { every: [4, 8], over: 2, does: [breathes(11, { to: 0.6 }), breathes(-4, { from: 0.55, to: 1 }), stirs(3, { from: 0.1, to: 0.9 })] },
+    // One paw is taken off the flute and laid to it again, lower down: through the silk it feels for the holes.
+    { every: [6, 11], over: 2, does: [
+      { bones: /^armL$/, turn: [-5, 0, 7], side: 'own', hold: 0.3 },
+      { bones: /^foreL$/, turn: [-13, 6, 0], side: 'own', from: 0.04, hold: 0.3 },
+      { bones: /^pawL$/, turn: [-18, 0, 0], side: 'own', beats: 1.5, from: 0.1 },
+      { bones: HEAD, turn: [5, 4, 0], side: 'own', from: 0.1, hold: 0.4 },
+    ] },
   ],
 };

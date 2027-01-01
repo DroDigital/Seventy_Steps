@@ -29,9 +29,9 @@ const TO_HIS_COAT: Reach = [[-27, -9, -13], [27, 9, 1], [-8, 0, -14]];
 const TO_HIS_KNEE: Reach = [[-19, -32, -27], [-9, -9, 20], [17, -18, -6]];
 const FLUNG_OUT: Reach = [[0, 12, 19], [-17, -8, 26], [8, -5, -7]];
 /** Tall: */
-const BEHIND_HIM: Reach = [[21, -9, -18], [-33, -43, -28], [1, -23, -34]];
+const BEHIND_HIM: Reach = [[21, -9, -18], [-33, -43, -28], [1, -23, -34]]; // as on a quarterdeck
 /** and from there: */
-const OVER_HIS_EYES: Reach = [[-74, -45, 86], [12, -25, -15], [8, -10, 43]];
+const OVER_HIS_EYES: Reach = [[-82, -37, 101], [21, -25, -4], [14, -15, 45]];
 const BEFORE_HIS_EYES: Reach = [[-78, -8, 12], [16, 39, 0], [-33, -23, -10]];
 const ACROSS_HIS_BEARD: Reach = [[-49, -49, 62], [-38, -29, 17], [4, 15, 40]];
 const TO_HIS_THIGH: Reach = [[-40, -33, 1], [24, 36, 66], [11, 2, 7]];
@@ -58,6 +58,12 @@ const keeps = ([arm, fore, palm]: Reach): MotionStroke[] => [
 const part = (from: number, to: number, does: readonly MotionStroke[]): MotionStroke[] =>
   does.map((stroke) => ({ ...stroke, from: from + (to - from) * (stroke.from ?? 0), to: from + (to - from) * (stroke.to ?? 1) }));
 
+/** What a walk swings that arm by is taken off it again: he has no strength to spare for it, or no need. */
+const stilled = (arm: number, fore: number): MotionStroke[] => [
+  { bones: ARML, turn: [arm, 0, 0], side: 'own', beats: 1, from: 0.25, to: 1.25 },
+  { bones: FOREL, turn: [fore, 0, 0], side: 'own', beats: 1, from: 0.25, to: 1.25 },
+];
+
 /** "Shook pitifully": two tremors of nearly one pace, that swell together and die away again, `rounds` to a loop. */
 const shakes = (a: number, b: number): MotionStroke[] => [
   { bones: HANDL, turn: [3.5, 0, 5], side: 'own', beats: a },
@@ -73,7 +79,7 @@ export const MOTION: Motion = {
   ...MAN,
   rig: { ...man([0.55, 0]), legs: [...legs('foot*', 'thigh*', 'foot*'), { foot: 'caneTip', from: 'armR', to: 'cane', knee: 'foreR', side: 0 }] },
   steps: { turn: { hips: 0.5, chest: 0.16, feet: 0.6 }, stride: [0.72, 1.28], lift: 0.05, quick: 0.95 },
-  carriage: { hips: 5, chest: 5, list: 5, sway: 0.016, bob: 0.01, arms: 6, elbow: 5 },
+  carriage: { hips: 5, chest: 5, list: 5, sway: 0.016, bob: 0.01, arms: 2, elbow: 2 },
   breath: { every: 3.4, chest: 2.8, shoulders: 4, winded: 1.1 },
   shift: { every: [3.2, 7], over: 1.5, far: 0.025, list: 3.8, turn: 3.2 },
   gaze: { chest: 0.14, yaw: 54, up: 40, down: 28, hz: 0.9 },
@@ -124,17 +130,24 @@ export const MOTION: Motion = {
       { bones: HIPS, turn: [0, 0, 0], move: [-0.006, -0.01, 0], side: 'own', beats: 1, from: -0.05, to: 0.95 },
       { bones: TRUNK, turn: [1.5, 0, 2.6], side: 'own', beats: 1, from: -0.02, to: 0.98 },
       { bones: HEAD, turn: [2.5, 0, -2.4], side: 'own', beats: 1, from: 0.06, to: 1.06 },
-      { bones: ARML, turn: [-14, 0, 6], side: 'own' }, // the other hand feels for something to hold by
-      { bones: FOREL, turn: [-20, -6, 0], side: 'own' },
+      ...stilled(5, 3),
       ...shakes(6, 7),
+    ] }],
+    run: [{ from: 0, to: 42, round: true, does: [
+      { bones: TRUNK, turn: [1.5, 0, 3], side: 'own', beats: 1, from: -0.02, to: 0.98 },
+      { bones: HEAD, turn: [3, 0, -3], side: 'own', beats: 1, from: 0.06, to: 1.06 },
+      ...stilled(9, 6),
+      ...shakes(5, 6),
     ] }],
     'idle@1': [{ from: 0, to: 480, round: true, does: keeps(BEHIND_HIM) }],
     'turn@1': [{ from: 0, to: 50, round: true, does: keeps(BEHIND_HIM) }],
     'walk@1': [{ from: 0, to: 60, round: true, does: [
       ...keeps(BEHIND_HIM),
+      ...stilled(12, 7),
       { bones: TRUNK, turn: [0, 0, 1.8], side: 'own', beats: 1, from: 0.2, to: 1.2 }, // a deck under him, still
       { bones: HEAD, turn: [0, 0, -1.8], side: 'own', beats: 1, from: 0.24, to: 1.24 },
     ] }],
+    'run@1': [{ from: 0, to: 42, round: true, does: [...keeps(BEHIND_HIM), ...stilled(16, 9)] }],
     speak: [{ from: 0, to: 48, round: true, does: [ // his head goes from side to side with it, and his shoulders with his wheezing
       { bones: HEAD, turn: [0, 3, 4], side: 'own', beats: 1 },
       { bones: HEAD, turn: [3, 0, 0], side: 'own', beats: 2, from: 0.1, to: 1.1 },
@@ -147,7 +160,7 @@ export const MOTION: Motion = {
       { // "at a table with bottles": one of them is taken up before his eyes and called by its name, and given a shake...
         from: 10, to: 58,
         does: [
-          ...hand([[-26, 6, 8], [-38, 2, 0], [-6, 0, 0]], 0, 1, 0.5),
+          ...hand([[-42, -18, -5], [5, 4, -18], [-6, -14, -1]], 0, 1, 0.5),
           { bones: HANDL, turn: [0, 0, 12], side: 'own', beats: 5, from: 0.3, to: 0.84 },
           { bones: TRUNK, turn: [3, 4, 0], side: 'own', hold: 0.45 },
           { bones: HEAD, turn: [0, 0, 6], side: 'own', beats: 2, from: 0.15, to: 0.9 },
@@ -157,7 +170,7 @@ export const MOTION: Motion = {
       { // ...and he lays his ear to it for the answer
         from: 46, to: 88,
         does: [
-          ...hand([[-22, 0, 12], [-70, -10, 30], [8, 12, 8]], 0, 1, 0.5),
+          ...hand([[-61, -19, 25], [-45, -16, 4], [10, 14, -4]], 0, 1, 0.5),
           { bones: HEAD, turn: [0, 4, -11], side: 'own', from: 0.08, hold: 0.55 },
           { bones: TRUNK, turn: [1, 3, -4], side: 'own', from: 0.04, hold: 0.5 },
         ],
@@ -200,9 +213,9 @@ export const MOTION: Motion = {
         { bones: HIPS, turn: [0, 0, 0], move: [0.01, -0.022, -0.034], side: 'own', to: 0.95, hold: 0.25 },
         { bones: TRUNK, turn: [-6, 6, -4], side: 'own', to: 0.8, hold: 0.25 },
         { bones: HEAD, turn: [-6, 0, 6], side: 'own', from: 0.05, to: 0.8, hold: 0.25 },
-        { bones: ARML, turn: [-22, 0, 36], side: 'own', from: 0.03, to: 0.9, hold: 0.3 },
-        { bones: FOREL, turn: [-24, 0, 14], side: 'own', from: 0.1, to: 0.96, hold: 0.3 },
-        { bones: HANDL, turn: [-16, 0, 0], side: 'own', from: 0.14, hold: 0.3 },
+        { bones: ARML, turn: [4, 0, 38], side: 'own', from: 0.03, to: 0.9, hold: 0.3 },
+        { bones: FOREL, turn: [-16, 0, 22], side: 'own', from: 0.1, to: 0.96, hold: 0.3 },
+        { bones: HANDL, turn: [14, 0, 0], side: 'own', from: 0.14, hold: 0.3 },
       ],
     }],
     death: [ // he does not die: the tale leaves him living
@@ -224,20 +237,25 @@ export const MOTION: Motion = {
       },
     ],
     summon: [
-      { // the lead in it answers him: he holds it to his ear, and it is that which makes him laugh
-        from: 50, to: 84,
+      { // the lead in it swings as he says the name
+        from: 12, to: 34,
+        does: [{ bones: HANDL, turn: [0, 0, 12], side: 'own', beats: 3 }, { bones: HEAD, turn: [0, 3, 4], side: 'own', beats: 1.5, from: 0.05 }],
+      },
+      { // he lays his ear to it, and it is the answer that makes him laugh
+        from: 46, to: 84,
         does: [
-          { bones: HEAD, turn: [0, 3, -7], side: 'own', to: 0.7, hold: 0.4 },
-          { bones: COLLAR, turn: [0, 0, 6], side: 'pair', beats: 4, from: 0.3, to: 0.95 },
-          { bones: TRUNK, turn: [2, 0, 0], side: 'own', beats: 4, from: 0.32, to: 0.97 },
-          { bones: JAW, turn: [8, 0, 0], side: 'own', from: 0.3, hold: 0.5 },
+          ...hand([[-23, 14, 6], [-44, -13, 20], [11, 14, 2]], 0, 0.84, 0.5),
+          { bones: HEAD, turn: [2, 4, -9], side: 'own', to: 0.72, hold: 0.5 },
+          { bones: COLLAR, turn: [0, 0, 7], side: 'pair', beats: 4, from: 0.4, to: 0.98 },
+          { bones: TRUNK, turn: [2.4, 0, 0], side: 'own', beats: 4, from: 0.42, to: 1 },
+          { bones: JAW, turn: [9, 0, 0], side: 'own', from: 0.4, hold: 0.5 },
         ],
       },
     ],
     oldman_tread: [{ // he hears them off over the boards, and shows them the way with his hand
       from: 52, to: 94,
       does: [
-        ...hand([[-44, 6, 4], [-20, 0, 6], [18, 0, 0]], 0.04, 0.96, 0.4),
+        ...hand([[-38, -39, 0], [-19, 21, 18], [3, -11, 2]], 0, 0.98, 0.45),
         { bones: HEAD, turn: [-5, 0, 7], side: 'own', from: 0.06, to: 0.95, hold: 0.45 },
         { bones: TRUNK, turn: [0, -5, 0], side: 'own', hold: 0.4 },
         { bones: JAW, turn: [6, 0, 0], side: 'own', from: 0.1, to: 0.9, hold: 0.5 },
@@ -251,11 +269,22 @@ export const MOTION: Motion = {
         { bones: HEAD, turn: [0, 0, 6], side: 'own', hold: 0.4 },
       ],
     }],
-    oldman_shipmates: [{ // his hand is behind his back again, and his chin goes from the one side of the deck to the other
-      from: 44, to: 90,
+    oldman_shipmates: [{ // and he shows them who it is
+      from: 42, to: 90,
       does: [
-        { bones: HEAD, turn: [0, 9, 0], side: 'own', beats: 1, from: 0.05, to: 0.98 },
-        { bones: TRUNK, turn: [0, 2, 0], side: 'own', beats: 1 },
+        ...hand([[-68, -59, 6], [-25, 32, 11], [12, -12, 5]], 0, 1, 0.5),
+        { bones: TRUNK, turn: [1, -6, 0], side: 'own', to: 0.95, hold: 0.45 },
+        { bones: HEAD, turn: [0, 5, 6], side: 'own', from: 0.1, hold: 0.45 },
+        { bones: JAW, turn: [8, 0, 0], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
+      ],
+    }],
+    oldman_pendulums: [{ // his hand goes to and fro with them, and his head after it
+      from: 58, to: 98,
+      does: [
+        { bones: HANDL, turn: [0, 15, 0], side: 'own', beats: 2, to: 0.9 },
+        { bones: FOREL, turn: [0, 9, 0], side: 'own', beats: 2, from: 0.02, to: 0.92 },
+        { bones: HEAD, turn: [0, 5, 5], side: 'own', beats: 2, from: 0.07 },
+        { bones: TRUNK, turn: [0, 2, 1.5], side: 'own', beats: 2, from: 0.03, to: 0.95 },
       ],
     }],
     oldman_cutlass_3: [{ // and that has caught him in the small of the back: a hand goes there, and he comes up in two hitches
@@ -420,7 +449,7 @@ export const MOTION: Motion = {
   },
   later: [{
     from: 1,
-    carriage: { hips: 6, chest: 4, list: 3.5, sway: 0.018, bob: 0.01, arms: 3, elbow: 2 },
+    carriage: { hips: 6, chest: 4, list: 3.5, sway: 0.018, bob: 0.01, arms: 0, elbow: 0 },
     breath: { every: 5, chest: 3.4, shoulders: 3, winded: 0.9 },
     shift: { every: [4, 8], over: 1.7, far: 0.028, list: 3, turn: 3.2 },
     gaze: { chest: 0.12, yaw: 60, up: 36, down: 36, hz: 1.6 },

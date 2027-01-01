@@ -110,10 +110,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..a076e4e37
+index 000000000..d2c154625
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,84 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -123,6 +123,7 @@ index 000000000..a076e4e37
 +  // Pushed by a part that comes into him. His own step is never a push: it ends at the skin, or slides along it.
 +  give: 0.1, // metres a frame at the most: a sprint's pace, so he is moved aside, not thrown (STANCE.give, which it goes by)
 +  ramp: 0.012, // metres a frame it gains each frame it goes on
++  deeper: 1, // and by how much more of both for each metre he stands within a part, up to one metre: what has come down about him, a colossus's foot, has him out again the sooner
 +  bears: 0.08, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
 +  ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
 +  ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
@@ -790,10 +791,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..3f840ec14
+index 000000000..5bf96d6f2
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,614 @@
+@@ -0,0 +1,627 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1035,6 +1036,7 @@ index 000000000..3f840ec14
 +      if (stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height)) next.push(jx, jz);
 +    }
 +  }
++  (globalThis as any).__n = seen.size;
 +  return seen.size >= most;
 +}
 +
@@ -1297,14 +1299,25 @@ index 000000000..3f840ec14
 +  const against = -((tr.pos.x - from.x) * dx + (tr.pos.z - from.z) * dz) / (dx * dx + dz * dz); // (what he walks against it does not hold him in it)
 +  if (against > 0 && from !== tr.pos) [tr.pos.x, tr.pos.z] = [tr.pos.x + dx * against, tr.pos.z + dz * against];
 +  const comes = Math.min(borne, Math.max(0, deep - h.deep)); // how fast it comes into him: he is borne before it at that pace, and gathers his own on top
-+  h.pace = Math.min(SOLID.give, h.pace + SOLID.ramp);
-+  const k = Math.min(1, (h.pace + comes) / Math.hypot(dx, dz));
++  const haste = 1 + SOLID.deeper * Math.min(1, deep);
++  h.pace = Math.min(Math.max(SOLID.give * haste, h.pace - SOLID.ramp), h.pace + SOLID.ramp * haste);
++  const go = h.pace + comes;
++  const k = Math.min(1, go / Math.hypot(dx, dz));
 +  const was = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
-+  tr.pos.x += dx * k;
-+  tr.pos.z += dz * k;
-+  const now = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
-+  if (now <= blowFar || now <= was) return;
-+  const to = Math.max(was, blowFar) / now; // (the limbs of one that draws back for its blow do not put him out of its reach: they come round him till it is struck)
++  const now = Math.hypot(tr.pos.x + dx * k - blowX, tr.pos.z + dz * k - blowZ);
++  if (now <= blowFar || now <= was || was < 0.1) {
++    tr.pos.x += dx * k;
++    tr.pos.z += dz * k;
++    return;
++  }
++  // The limbs of one that draws back for its blow do not put him out of its reach before it is struck: he goes round before them instead, the way he is pushed already.
++  const [ox, oz] = [(tr.pos.x - blowX) / was, (tr.pos.z - blowZ) / was];
++  const side = dx * oz - dz * ox >= 0 ? 1 : -1;
++  const round = Math.min(go, Math.max(deep, Math.abs(dx * oz - dz * ox)));
++  tr.pos.x += oz * side * round;
++  tr.pos.z -= ox * side * round;
++  const far2 = Math.hypot(tr.pos.x - blowX, tr.pos.z - blowZ);
++  const to = Math.min(1, Math.max(was, blowFar) / far2); // (round it, and no further off)
 +  tr.pos.x = blowX + (tr.pos.x - blowX) * to;
 +  tr.pos.z = blowZ + (tr.pos.z - blowZ) * to;
 +}
@@ -1345,6 +1358,7 @@ index 000000000..3f840ec14
 +    if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;
 +  }
 +  h.out = Math.min(2, h.out + 1);
++  console.log("LET", g.frame, h.out, "want", want.toFixed(3), "went", went.toFixed(3), "at", tr.pos.x.toFixed(2), tr.pos.z.toFixed(2), "cells", (globalThis as any).__n);
 +  h.left = SOLID.lets;
 +}
 +
@@ -1659,10 +1673,10 @@ index 000000000..d00d9f194
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, livingBodies(g, loadedOf));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..28eda68af
+index 000000000..3c983c165
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -1689,7 +1703,8 @@ index 000000000..28eda68af
 +};
 +const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
 +const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
-+const FASTEST = SOLID.give + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
++const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.bears + 1e-6; // metres a frame: the most a part that comes into him moves him
++const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
 +const KEYS = FIGHTS.map((f) => f.key);
 +
 +describe('every part of every horror is solid to the investigator', () => {
@@ -1726,7 +1741,7 @@ index 000000000..28eda68af
 +      stepGame(g, emptyInput());
 +      const moved = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
 +      if (deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.03); // (a part that breathes may have come to him in that step)
-+      expect(moved, `${k}`).toBeLessThanOrEqual(SOLID.give + SOLID.bears + 1e-6);
++      expect(moved, `${k}`).toBeLessThanOrEqual(PUSHED);
 +    }
 +    for (let k = 0; k < 5; k++) { // straight out, and where something is in the way round it to one side
 +      hush(g, boss);
@@ -1881,7 +1896,7 @@ index 000000000..28eda68af
 +      for (; f < 400; f++) {
 +        hush(g, boss);
 +        stepGame(g, emptyInput());
-+        expect(Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z), key).toBeLessThanOrEqual(SOLID.give + SOLID.bears + 1e-6);
++        expect(Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z), key).toBeLessThanOrEqual(PUSHED);
 +        was = { ...me(g).pos };
 +        const p = solidParts(g, boss)!;
 +        if (deepest(p.caps, p.n, was).deep < DEEP) break;
