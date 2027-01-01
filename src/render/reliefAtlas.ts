@@ -8,6 +8,7 @@
  * the veil lifts, `reliefFinish`, so the world is not flat for its first seconds); until it is ready its layer is level (slopes 128, cavity 128, form 255: all at the top, so nothing is sunk) and draws as no relief.
  */
 import * as THREE from 'three';
+import { isScan } from '../data/groundScans';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import { reliefSteps, type ReliefSet } from './reliefMaps';
 import { TEXTURE_SIZE, type TextureKind } from './textures';
@@ -17,8 +18,8 @@ const LAYER = TEXTURE_SIZE * TEXTURE_SIZE * 4;
 function arrayTexture(data: Uint8Array, depth: number): THREE.DataArrayTexture {
   const tex = new THREE.DataArrayTexture(data, TEXTURE_SIZE, TEXTURE_SIZE, depth);
   tex.name = 'relief';
-  tex.magFilter = THREE.NearestFilter; // texel-faceted, as the colour is: each lit texel a facet on the colour's own grid
-  tex.minFilter = THREE.NearestMipmapNearestFilter;
+  tex.magFilter = THREE.LinearFilter; // for the photographed grounds; what is painted is read at its texels' own middles, each lit texel a facet on the colour's own grid (shaders/relief.ts reliefTexel)
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.generateMipmaps = true;
@@ -169,7 +170,7 @@ export function reliefSlot(kind: TextureKind, seed: number, colour: () => Uint8A
     reliefStats.layers = layers.length;
   }
   if (on) want(i);
-  return [i, tune.range * tune.strength, tune.deep, tune.pool ?? 0];
+  return [i, tune.range * tune.strength * (isScan(kind) ? -1 : 1), tune.deep, tune.pool ?? 0]; // (below nothing: read smoothly)
 }
 
 /** A layer of bytes made elsewhere (a WebGL fixture's studs: tests/renderRelief.ts), and its slot, as `reliefSlot` gives one (its hollows hold water as laid stone's). */
