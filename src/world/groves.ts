@@ -7,13 +7,14 @@
 
 import type { XZ } from '../core/geom';
 import { createRng, hash2 } from '../core/rng';
-import { PLANTINGS, type Groves, type Like, type Solid } from '../data/plantings';
+import { grovesOf, liked, PLANTINGS, type Groves, type Solid } from '../data/plantings';
 import type { RegionDef } from '../data/regions';
 import { standDef } from '../data/stands';
 import { WORLD } from '../data/tuning';
 import { gladeSpot } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { inlandWater } from './inlandWater';
+import { offHeart } from './landHeart';
 import { makeProp, type Prop } from './props';
 import { strandAt, surface } from './terrain';
 import { regionAt, regionRect } from './worldMap';
@@ -65,12 +66,6 @@ function standing(props: readonly Prop[]) {
   return { add, clear };
 }
 
-const smooth = (t: number): number => {
-  const k = Math.min(1, Math.max(0, t));
-  return k * k * (3 - 2 * k);
-};
-const likes = (l: Like, v: number): number => smooth((v - l[0]) / (l[1] - l[0])) * (l.length === 4 ? 1 - smooth((v - l[2]) / (l[3] - l[2])) : 1);
-
 /** The trees and the solid stands a realm is planted with. */
 export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   const planting = PLANTINGS[region.id];
@@ -114,8 +109,9 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     return g.kinds.find((k) => (left -= k.weight) < 0) ?? g.kinds[g.kinds.length - 1]!;
   };
 
-  const g = planting.groves;
-  if (g) {
+  for (const g of grovesOf(planting)) {
+    /** Whether a tree of these stands so far from the realm's heart. */
+    const so = (x: number, z: number): boolean => !g.off || rng() < liked(g.off, offHeart(planting, x, z));
     const room = (rect.x1 - rect.x0 - 20), deep = (rect.z1 - rect.z0 - 20);
     for (let n = Math.round(g.groves * km2); n > 0; n--) {
       const [cx, cz, r] = [rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng(), range(g.radius, rng())];
@@ -129,12 +125,12 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
         const [p, q] = [Math.cos(a) * d * r * 1.35, Math.sin(a) * d * r * 0.74];
         const [x, z] = [cx + ux * p - uz * q, cz + uz * p + ux * q];
         const apart = g.apart * (0.72 + 0.5 * d + 0.3 * rng()); // (close in its middle, loose at its rim)
-        if (fit(x, z, 0.35, apart)) tree(rng() < 0.78 ? main : other, x, z, 1 - 0.8 * d);
+        if (fit(x, z, 0.35, apart) && so(x, z)) tree(rng() < 0.78 ? main : other, x, z, 1 - 0.8 * d);
       }
     }
     for (let n = Math.round(g.lone * km2); n > 0; n--) {
       const [x, z] = [rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng()];
-      if (fit(x, z, 0.35, g.apart * 1.3)) tree(draw(g, rng()), x, z, 0.35 + 0.65 * rng());
+      if (fit(x, z, 0.35, g.apart * 1.3) && so(x, z)) tree(draw(g, rng()), x, z, 0.35 + 0.65 * rng());
     }
   }
   const strew = (s: Solid): void => {
@@ -145,8 +141,8 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       const y = surface(x, z);
       const fall = slopeOf(x, z);
       const water = Math.max(WORLD.seaLevel, inlandWater(x, z) ?? -Infinity);
-      const wants = (s.likes?.slope ? likes(s.likes.slope, Math.hypot(fall.x, fall.z)) : 1) * (s.likes?.high ? likes(s.likes.high, y - WORLD.seaLevel) : 1) * (s.likes?.over ? likes(s.likes.over, y - water) : 1) *
-        (s.likes?.shade ? likes(s.likes.shade, solid.clear(x, z, 4) ? (solid.clear(x, z, 8) ? 0 : 0.5) : 0.9) : 1);
+      const wants = (s.likes?.slope ? liked(s.likes.slope, Math.hypot(fall.x, fall.z)) : 1) * (s.likes?.high ? liked(s.likes.high, y - WORLD.seaLevel) : 1) * (s.likes?.over ? liked(s.likes.over, y - water) : 1) * (s.likes?.off ? liked(s.likes.off, offHeart(planting, x, z)) : 1) *
+        (s.likes?.shade ? liked(s.likes.shade, solid.clear(x, z, 4) ? (solid.clear(x, z, 8) ? 0 : 0.5) : 0.9) : 1);
       if (rng() >= wants) continue;
       const many = s.many?.[Math.floor(rng() * s.many.length)] ?? 1;
       const turn = rng() * Math.PI * 2;

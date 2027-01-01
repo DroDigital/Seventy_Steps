@@ -7,8 +7,9 @@
 
 import { valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
-import { PLANTED, type Group, type Grown, type Like, type Measure, type Place, type Planting } from '../data/plantings';
+import { liked, PLANTED, type Group, type Grown, type Measure, type Place, type Planting } from '../data/plantings';
 import { edgeDistance } from './groundContact';
+import { heartOf } from './landHeart';
 import { SHEET, sample, sampleSheet, solidAt, type PlantSheet, type Sample } from './plantSheet';
 import type { Glade } from './gladeSpots';
 import type { Rect } from './worldMap';
@@ -43,11 +44,6 @@ export type Level = 0 | 1 | 2;
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Up and down again between 0 and 1, evenly. */
 const wander = (t: number): number => 1 - Math.abs(t - 2 * Math.floor(t / 2) - 1);
-
-export function liked(l: Like, v: number): number {
-  const up = smooth((v - l[0]) / (l[1] - l[0]));
-  return l.length === 4 ? up * (1 - smooth((v - l[2]) / (l[3] - l[2]))) : up;
-}
 
 /** How strongly a place holds a point. */
 export function hold(p: Place, s: Readonly<Record<Measure, number>>): number {
@@ -114,6 +110,11 @@ const between = ([lo, hi]: readonly [number, number], t: number): number => lo +
 
 /** What the wind and the light have made of a whole drift: the way it bows, its tone. */
 const leanAt = (x: number, z: number): number => (valueNoise(x / 46, z / 46, 101) - 0.5) * 3.2;
+/** Or, in a place that bows to the realm's heart, the way there. */
+function leanOf(p: Planting, place: Place | null, x: number, z: number): number {
+  const at = place?.toward ? heartOf(p) : null;
+  return at ? Math.atan2(at.x - x, at.z - z) + (valueNoise(x / 4, z / 4, 113) - 0.5) * 0.9 : leanAt(x, z);
+}
 
 /** The run of a place that holds along (x, z): the same over some tens of metres. */
 const runAt = (p: Place, x: number, z: number): readonly Grown[] => p.runs![Math.min(p.runs!.length - 1, Math.floor(wander(valueNoise(x / 72, z / 72, 103) * 4) * p.runs!.length))]!;
@@ -185,12 +186,13 @@ function floorIn(plan: Plan, r: Rect, step: number, see: (g: Growth) => void): v
     const seed = hash2(i, j, 7);
     const k = nearest(sheet, x + (seed - 0.5) * 1.4, z + (a - 0.5) * 1.4);
     const q = gladeAt(plan, x, z);
-    const list = q.glade && !q.rim ? glades!.floor : places[plan.place[k]!]!.floor;
+    const place = q.glade && !q.rim ? null : places[plan.place[k]!]!;
+    const list = place ? place.floor : glades!.floor;
     const t = wander((plan.floor[k] || plan.floor[nearest(sheet, x, z)]!) + (seed - 0.5) * 0.07);
     const grown = list[pick(list, t)]!;
     if (!grown.form || !clear(sheet, x, z, 0.02)) continue;
     const tall = between(grown.tall!, mound(at.u) * 0.7 + 0.3 * b) * (0.88 + 0.24 * a);
-    put(grown.form, x, z, Math.min(tall, s.room), seed, a * 7.3 + b, leanAt(x, z), see);
+    put(grown.form, x, z, Math.min(tall, s.room), seed, a * 7.3 + b, leanOf(sheet.planting, place, x, z), see);
   }
 }
 
@@ -208,6 +210,7 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
     const seed = hash2(i, j, 17);
     const q = gladeAt(plan, x, z);
     let grown: Grown | undefined;
+    let place: Place | null = null;
     if (q.glade) {
       if (!q.rim) continue;
       const turn = Math.atan2(x - q.glade.x, z - q.glade.z) / (Math.PI * 2);
@@ -215,7 +218,7 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
       at.u = Math.min(at.u, 1 - at.u) * 0.5 + 0.25 * (1 - Math.abs((q.d - q.glade.r) / glades!.deep - 0.5) * 2) + 0.12;
     } else {
       const k = nearest(sheet, x + (seed - 0.5) * 1.2, z + (a - 0.5) * 1.2);
-      const place = places[plan.place[k]!]!;
+      place = places[plan.place[k]!]!;
       if (place.runs && place.by) {
         const v = (s[place.by.of] - place.by.from) / (place.by.to - place.by.from) + (seed - 0.5) * 0.14;
         if (v < 0 || v > 1) continue;
@@ -229,12 +232,12 @@ function driftsIn(plan: Plan, r: Rect, level: Level, see: (g: Growth) => void): 
     if (!grown?.form || seed * 7.7 - Math.floor(seed * 7.7) > (grown.thick ?? 1)) continue;
     const tall = between(grown.tall!, mound(at.u)) * (0.84 + 0.3 * b);
     if (s.room < tall * LEAST || !clear(sheet, x, z, 0.16)) continue;
-    put(grown.form, x, z, Math.min(tall, s.room), seed, a * 5.1 + b, leanAt(x, z), see);
+    put(grown.form, x, z, Math.min(tall, s.room), seed, a * 5.1 + b, leanOf(sheet.planting, place, x, z), see);
   }
 }
 
 /** A group about its middle: the leader, and the rest round it, lower, leaning away from one another. */
-function groupAt(plan: Plan, of: Group, x: number, z: number, a: number, b: number, r: Rect, see: (g: Growth) => void): void {
+function groupAt(plan: Plan, of: Group, place: Place | null, x: number, z: number, a: number, b: number, r: Rect, see: (g: Growth) => void): void {
   const many = of.many[Math.floor(a * 0.999 * of.many.length)]!;
   const [i, j] = [Math.round(x * 16), Math.round(z * 16)];
   for (let n = 0; n < many; n++) {
@@ -246,7 +249,7 @@ function groupAt(plan: Plan, of: Group, x: number, z: number, a: number, b: numb
     const tall = between(of.tall!, n === 0 ? 0.55 + 0.45 * h : 0.35 * h) * (n === 0 ? 1 : 0.86);
     const fits = s.room >= tall * 0.9 && s.slope < 0.7 && clear(plan.sheet, px, pz, Math.min(0.9, tall * 0.24));
     if (!fits && n === 0) return;
-    if (fits && px >= r.x0 && px < r.x1 && pz >= r.z0 && pz < r.z1) put(of.form, px, pz, tall, h, n === 0 ? b : turn / (Math.PI * 2), n === 0 ? leanAt(px, pz) : turn, see);
+    if (fits && px >= r.x0 && px < r.x1 && pz >= r.z0 && pz < r.z1) put(of.form, px, pz, tall, h, n === 0 ? b : turn / (Math.PI * 2), n === 0 || place?.toward ? leanOf(plan.sheet.planting, place, px, pz) : turn, see);
   }
 }
 
@@ -267,11 +270,12 @@ function tallIn(plan: Plan, r: Rect, see: (g: Growth) => void): void {
     const [x, z] = [(i + 0.12 + 0.76 * a) * G, (j + 0.12 + 0.76 * b) * G];
     if (x < r.x0 - WIDE || x > r.x1 + WIDE || z < r.z0 - WIDE || z > r.z1 + WIDE || x < cx0 - WIDE || z < cz0 - WIDE) continue;
     if (gladeAt(plan, x, z).glade) continue;
-    const t = places[plan.place[nearest(sheet, x, z)]!]!.tall;
+    const place = places[plan.place[nearest(sheet, x, z)]!]!;
+    const t = place.tall;
     if (!t || c >= t.share) continue;
-    groupAt(plan, weigh(t.of, c / t.share), x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
+    groupAt(plan, weigh(t.of, c / t.share), place, x, z, hash2(i, j, 41), hash2(i, j, 43), r, see);
   }
-  for (const q of sheet.glades) if (q.x > r.x0 - WIDE && q.x < r.x1 + WIDE && q.z > r.z0 - WIDE && q.z < r.z1 + WIDE) groupAt(plan, weigh(glades!.hearts, q.seed), q.x, q.z, (q.seed * 7.3) % 1, (q.seed * 3.9) % 1, r, see);
+  for (const q of sheet.glades) if (q.x > r.x0 - WIDE && q.x < r.x1 + WIDE && q.z > r.z0 - WIDE && q.z < r.z1 + WIDE) groupAt(plan, weigh(glades!.hearts, q.seed), null, q.x, q.z, (q.seed * 7.3) % 1, (q.seed * 3.9) % 1, r, see);
 }
 
 export const growIn: Growing = (plan, r, level, see) => {

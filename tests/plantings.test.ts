@@ -5,7 +5,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { drain } from '../src/core/slicer';
-import { PLANTED, PLANTINGS, type Grown, type Planting } from '../src/data/plantings';
+import { grovesOf, PLANTED, PLANTINGS, type Grown, type Planting } from '../src/data/plantings';
 import { REGIONS } from '../src/data/regions';
 import { isStand, standDef } from '../src/data/stands';
 import { WORLD } from '../src/data/tuning';
@@ -129,7 +129,7 @@ describe.each(realms)('how %s is planted', (id) => {
     const region = regionOf(id);
     const plan = regionPlan(region);
     const props = basePropsOf(region);
-    const own = new Set([...(planting.groves?.kinds ?? []).map((k) => k.form), ...(planting.solids ?? []).map((s) => s.form as string)]);
+    const own = new Set([...grovesOf(planting).flatMap((g) => g.kinds).map((k) => k.form), ...(planting.solids ?? []).map((s) => s.form as string)]);
     let first = props.length;
     while (first > 0 && props[first - 1]!.form && own.has(props[first - 1]!.form!)) first--;
     const trees = props.slice(first);

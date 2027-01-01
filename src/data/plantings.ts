@@ -11,9 +11,10 @@ import { HUB } from './plantings/hub';
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
  * - `slope`: metres it rises in one; `shade`: how deep it lies under trees (0..1); `wall`: how near to what stands built (1 at its foot, 0 from `PLANTED.wall` metres);
- * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea.
+ * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea;
+ * - `off`: metres from the middle of what the whole realm is laid round (`Planting.heart`), where it is.
  */
-export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high';
+export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'off';
 
 /** How a place likes a measure: nothing at the first number, wholly at the second; and, where four are given, wholly up to the third and no more at the fourth. */
 export type Like = readonly [none: number, all: number] | readonly [none: number, all: number, still: number, over: number];
@@ -55,6 +56,8 @@ export interface Place {
   readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
   /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
   readonly tall?: { readonly share: number; readonly of: readonly Group[] };
+  /** What of it bows to the wind bows to the realm's `heart` instead. */
+  readonly toward?: boolean;
 }
 
 /** A round of low flowers with one thing in its middle and tall growth about it, open on one side. */
@@ -70,6 +73,8 @@ export interface Glades {
   /** How wide that rim is. */
   readonly deep: number;
   readonly hearts: readonly Group[];
+  /** How far from the realm's `heart` they lie. */
+  readonly off?: Like;
 }
 
 /** Real trees, over those the realm's plan has (world/groves.ts): they have trunks that stop one, and stand where nothing else does. */
@@ -82,6 +87,8 @@ export interface Groves {
   readonly apart: number;
   /** The forms of the library (render/floraKit.ts), by weight; how tall; how stout the trunk is for its height (the prop's own, 1). */
   readonly kinds: readonly { readonly kind: 'tree' | 'pine'; readonly form: string; readonly weight: number; readonly tall: readonly [number, number]; readonly stout?: number }[];
+  /** How far from the realm's `heart` they stand. */
+  readonly off?: Like;
 }
 
 /** What was sculpted and is solid (data/stands.ts), and stands among the land's trees and stones: how many to a square kilometre, by how many together, how tall, and where it likes to be. */
@@ -90,7 +97,7 @@ export interface Solid {
   readonly per: number;
   readonly many?: readonly number[];
   readonly tall: readonly [number, number];
-  readonly likes?: Readonly<Partial<Record<'slope' | 'shade' | 'over' | 'high', Like>>>;
+  readonly likes?: Readonly<Partial<Record<'slope' | 'shade' | 'over' | 'high' | 'off', Like>>>;
 }
 
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
@@ -103,11 +110,14 @@ export interface Climbs {
 
 export interface Planting {
   readonly region: string;
+  /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
+  readonly heart?: { readonly boss: string; readonly uneven: number };
   readonly places: readonly Place[];
   /** How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. */
   readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number };
   readonly glades?: Glades;
-  readonly groves?: Groves;
+  /** One planting of trees, or several of different kinds and places. */
+  readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
   readonly climbs?: Climbs;
   /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. */
@@ -149,6 +159,16 @@ export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
 };
+
+/** How much of a place's liking a measure of `v` has (0..1). */
+export function liked(l: Like, v: number): number {
+  const ease = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const up = ease((v - l[0]) / (l[1] - l[0]));
+  return l.length === 4 ? up * (1 - ease((v - l[2]) / (l[3] - l[2]))) : up;
+}
+
+/** A realm's plantings of trees. */
+export const grovesOf = (p: Planting): readonly Groves[] => (!p.groves ? [] : 'kinds' in p.groves ? [p.groves] : p.groves);
 
 /** Whether a realm is planted: it then needs none of the strewn cover (render/groundCover.ts, baseCover.ts, nearGrass.ts). */
 export const isPlanted = (region: string | undefined): boolean => region !== undefined && region in PLANTINGS;
