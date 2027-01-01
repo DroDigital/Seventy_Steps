@@ -48,7 +48,7 @@ export interface Fauna {
   flock(kind: CritterId, count: number, at: V3, yaw: number, speed: number, seconds: number): void;
 }
 
-export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId) => void): Fauna {
+export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, at: V3, who: CritterId, going: boolean) => void): Fauna {
   const fog = { value: 1 }; // their own share of the world's fog
   const sprites = createCritterSprites(scene, fog);
   const bodies = createLifeBodies(scene, fog);
@@ -63,7 +63,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     if (!l.def.cry || now - lastCry < FAUNA.cryGap) return;
     lastCry = now;
     bodies.cried(l);
-    cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.nest.critter);
+    cry(l.def.cry, { x: l.x, y: l.y, z: l.z }, l.def.says ?? l.nest.critter, l.mode === 'flee');
   };
   /** Whether it is about, near the investigator, and one that cries now and then of itself. */
   const idles = (l: Life): boolean => !!l.def.idle && !l.waiting && l.seen > 0.5 && (l.x - me.x) ** 2 + (l.z - me.z) ** 2 < FAUNA.idle ** 2;
