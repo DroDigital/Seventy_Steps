@@ -20,8 +20,9 @@ import type { FloraStretch } from '../floraKit';
 import { chunksWithin } from './beds';
 import { createGlowLights, type GlowLights } from './glowLights';
 import { createGrowthBatch, type Growing, type Trunk } from './growthBatch';
-import { darkOver, newPass, shineOf, type DarkPass } from './growthWays';
+import { darkAt, darkOver, newPass, shineOf, type DarkPass } from './growthWays';
 import { BARE, formOfTree, stretchesOf } from './twigs';
+import { tellOf } from '../forebodings';
 import type { Wonder } from './wonder';
 
 /** A troop of shelves on a piece of wood, and where its light is: a little before them, and under them. */
@@ -219,7 +220,11 @@ export function createWoodShine(scene: THREE.Object3D, lights: GlowLights, kind:
       const next = working?.left?.next();
       if (working && next?.done) working.left = null;
       else if (next?.value) working!.all.push(next.value);
-      if (def.way === 'passing' && (!pass || f.time > pass.next)) pass = newPass(f.seen.me.x, f.seen.me.z, f.time, Math.random);
+      if (def.way === 'passing' && (!pass || f.time > pass.next)) {
+        const over = (pass = newPass(f.seen.me.x, f.seen.me.z, f.time, Math.random));
+        const height = f.seen.me.y + 9;
+        tellOf({ who: 'dark', at: (t) => (t > over.next ? null : { ...darkAt(over, t), y: height }) }); // (2027-01-01: the deer know that it comes, and from where)
+      }
       const night = (0.6 + 0.4 * f.dark) * (1 + def.wet * f.rain) * (0.35 + 0.65 * f.seen.peace); // (wet wood shines the more; and it gives way to a fight)
       const shown = [...chunks.values()].flatMap((c) => c.all).map((s) => ({ s, d: Math.hypot(s.x - f.eye.x, s.z - f.eye.z) })).filter(({ d }) => d < def.near).sort((a, b) => a.d - b.d);
       let lit = 0;

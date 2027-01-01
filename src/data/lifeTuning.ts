@@ -108,7 +108,9 @@ export const HERD_LIFE = {
   apart: 1.1, // they keep so far from one another
   ways: 11, // ways off that are weighed as they take fright...
   look: 24, // ...each looked along this far
-  ahead: 2.6, // running, they look this far before them
+  ahead: 2.6, // running, they look this far before them...
+  sees: 0.42, // ...or as far as they come in so many seconds, if that is farther
+  stamps: { at: 1.5, takes: 1.6, every: 6.5 }, // the one that saw somebody strikes the ground: seconds after its head went up, how long that is, and then so often
   turn: 6.5, // radians a second they turn at, running
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;

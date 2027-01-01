@@ -10,7 +10,8 @@
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
-import type { CritterId } from '../data/fauna';
+import { CRITTERS, type CritterId } from '../data/fauna';
+import { HERDS } from '../data/herds';
 import { FAUNA, HERD_LIFE, ROUND_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
@@ -27,7 +28,8 @@ import { sceneLivesOf } from '../world/sceneLives';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { seatOf } from './beds';
 import { birth, live, passing, startle, type Life } from './critterLife';
-import { companyOf, scare, type Company } from './herdLife';
+import { companyOf, forebode, scare, type Company } from './herdLife';
+import { omenBy } from './forebodings';
 import { bolt, roverOf } from './roundLife';
 import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
@@ -42,6 +44,8 @@ import { worldUniforms } from './worldMaterial';
 const ROOMS = 45; // metres from the lens a room's own are drawn
 const GLOWS = 120;
 const FIREFLY = [0.9, 0.86, 0.52] as const;
+const FAR_CHUNKS = 2; // chunks about the investigator's own whose companies live, where they are of a kind that is seen a long way off
+const FAR_REALMS: ReadonlySet<string> = new Set(Object.entries(HERDS).filter(([, rules]) => rules.some((r) => (CRITTERS[r.critter].far ?? 0) > FAUNA.draw)).map(([id]) => id));
 const ROUNDS_KEY = Infinity; // those that keep a round, of no chunk
 const SEAT_MS = 2; // ms a frame given to carrying perched critters onto their drawn props (render/beds.ts)
 
@@ -138,7 +142,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   let sentry = 0;
   /** Those of a piece of ground, feeding on it (world/herds.ts): none, if their bodies were not read. */
   const ranging = (herd: Herd): Life[] => {
-    if (!lifeShown(herd.rule.critter)) return [];
+    if (!herd.nests.every((n) => lifeShown(n.critter))) return [];
     const company = companyOf(herd);
     companies.set(herd, company);
     company.all.push(...herd.nests.map((n) => ({ ...birth(n), company, high: false })));
@@ -155,7 +159,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
     const own = sceneLivesOf(cx, cz).filter((n) => lifeShown(n.critter)); // (as sprites are, a scene's are its own still shapes: render/propMeshes.ts)
     const twins = bases.slice(0, more).map(second);
-    return [...herdsIn(cx, cz).flatMap(ranging), ...[...bases, ...twins, ...own].map((base) => {
+    return [...herdsIn(cx, cz).filter((h) => !seenFar(h)).flatMap(ranging), ...[...bases, ...twins, ...own].map((base) => {
       const life = birth(seated.get(base) ?? base);
       if (base.on && !seated.has(base)) [life.waiting, life.seen] = [true, 0], unseated.push({ life, base, region, key: chunkKey(cx, cz) }); // unseen till it sits where it is drawn
       else if (base.on && !seated.get(base)) [life.waiting, life.seen] = [true, 0];
@@ -175,6 +179,8 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     lives.set(ROUNDS_KEY, [...rovers.values()]);
   };
 
+  /** Whether a company is drawn from so far off that the nine chunks about the investigator do not hold all of it that is to be seen. */
+  const seenFar = (h: Herd): boolean => (CRITTERS[h.rule.critter].far ?? 0) > FAUNA.draw;
   /** The chunks about the investigator's own: those that come into it are peopled, those left behind emptied. */
   const gather = (cx: number, cz: number): void => {
     const keep = new Set<number>();
@@ -184,6 +190,13 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         keep.add(key);
         if (!lives.has(key)) lives.set(key, lived(cx + dx, cz + dz));
       }
+    }
+    for (let dx = -FAR_CHUNKS; dx <= FAR_CHUNKS; dx++) for (let dz = -FAR_CHUNKS; dz <= FAR_CHUNKS; dz++) { // (beside the chunk's own, under a key that no chunk has)
+      const key = chunkKey(cx + dx, cz + dz) + 0.5;
+      const c = chunkContent(cx + dx, cz + dz);
+      if (!FAR_REALMS.has((c.region ?? c.coast)?.id ?? '')) continue;
+      keep.add(key);
+      if (!lives.has(key)) lives.set(key, herdsIn(cx + dx, cz + dz).filter(seenFar).flatMap(ranging));
     }
     for (const key of [...lives.keys()]) if (!keep.has(key) && !Number.isNaN(key) && key !== ROUNDS_KEY) {
       for (const l of lives.get(key)!) if (l.company) companies.delete(l.company.herd);
@@ -242,6 +255,8 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
         for (const c of companies.values()) {
           const foe = hunterBy(g, c.herd, HERD_LIFE.foe + c.herd.rule.spread);
           if (foe && scare(c, foe, time) && c.first) heard(c.first);
+          const omen = !foe && c.herd.rule.knows && omenBy(c.herd.x, c.herd.z, c.herd.rule.knows, time);
+          if (omen && forebode(c, omen.at, omen.off < omen.flees, time) && c.first) heard(c.first);
         }
         for (const l of rovers.values()) {
           const foe = l.mode === 'gone' || l.mode === 'flee' ? undefined : hunterBy(g, l, HERD_LIFE.foe);
@@ -266,7 +281,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
       sprites.begin(camera);
       bodies.begin(eye);
       const draw = (l: Life): void => {
-        if (l.waiting || l.seen <= 0.02 || (l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > FAUNA.draw ** 2) return;
+        if (l.waiting || l.seen <= 0.02 || (l.x - eye.x) ** 2 + (l.y - eye.y) ** 2 + (l.z - eye.z) ** 2 > (l.def.far ?? FAUNA.draw) ** 2) return;
         if (l.def.glow) glows.put(l.x, l.y, l.z, 0.42, FIREFLY, 1.3 * l.seen);
         else if (bodies.has(l)) bodies.draw(l, dt, time, me);
         else sprites.draw(l, time);

@@ -24,9 +24,11 @@ export interface Company {
   from: XZ | null;
   fled: number;
   way: number;
+  /** What they have their heads turned to, where that is not somebody (forebodings.ts). */
+  eyes: V3 | null;
 }
 
-export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, from: null, fled: -Infinity, way: 0 });
+export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, from: null, fled: -Infinity, way: 0, eyes: null });
 
 const TAU = Math.PI * 2;
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
@@ -38,12 +40,35 @@ function open(l: Life, x: number, z: number): boolean {
   return foothold(x, z, wades) && (!!wades || waterOver(x, z) < 0) && wayClear(l.x, l.z, x, z);
 }
 
+/** What one does where it stands: of its kind's own ways one, or else it grazes, or sits (`share`: how often it grazes). */
+function does(l: Life, c: Company, share: number): string {
+  let k = l.rng();
+  const own = l.def.rests;
+  if (own) return own[Math.floor(k * own.length)]!;
+  const rests = c.herd.rule.ways?.rests;
+  if (!rests) return k < share ? 'graze' : 'sit';
+  for (const [act, often] of rests) if ((k -= often) < 0) return act;
+  return rests[0]![0];
+}
+
+/** How long it keeps to what it does: its company's way, or its kind's. */
+const feedsOf = (l: Life, c: Company): readonly [number, number] => c.herd.rule.ways?.feeds ?? l.def.feeds ?? H.feeds;
+
+/** Something they know of is abroad (forebodings.ts): every head goes up, to that side; and they are off, if it is near. */
+export function forebode(c: Company, at: V3, near: boolean, time: number): boolean {
+  if (near) return scare(c, at, time);
+  if (!c.all.length || time - c.fled < H.calm) return false;
+  if (!c.eyes) c.first = c.all.reduce((a, b) => (Math.hypot(b.x - at.x, b.z - at.z) < Math.hypot(a.x - at.x, a.z - at.z) ? b : a));
+  [c.eyes, c.seen] = [at, time];
+  return false;
+}
+
 /** The whole company takes fright at `from`, now: the nearest first, and the others as it reaches them. */
 export function scare(c: Company, from: XZ, time: number): boolean {
   if (time - c.fled < H.calm || !c.all.length || !c.all[0]!.def.startle) return false;
   const one = c.all.filter((l) => l.mode === 'rest' || l.mode === 'move');
   if (!one.length) return false;
-  c.fled = time;
+  [c.fled, c.eyes] = [time, null];
   const away = Math.atan2(c.herd.x - from.x, c.herd.z - from.z);
   // Of the ways that lead off, the one that is open farthest, and least aside.
   let [best, most] = [away, -Infinity];
@@ -76,11 +101,12 @@ export function scare(c: Company, from: XZ, time: number): boolean {
 /** Somewhere on their ground that none of the others is at. */
 function elsewhere(l: Life, c: Company): XZ | null {
   const r = c.herd.rule.spread;
+  const { stroll, apart } = c.herd.rule.ways ?? H;
   for (let i = 0; i < 6; i++) {
     const a = l.face + (l.rng() - 0.5) * (i < 3 ? 2 : TAU); // (on ahead, by choice)
-    const d = H.stroll[0] + (H.stroll[1] - H.stroll[0]) * l.rng();
+    const d = stroll[0] + (stroll[1] - stroll[0]) * l.rng();
     const to = { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d };
-    if (Math.hypot(to.x - c.herd.x, to.z - c.herd.z) > r || c.all.some((o) => o !== l && Math.hypot((o.to ?? o).x - to.x, (o.to ?? o).z - to.z) < H.apart) || !open(l, to.x, to.z)) continue;
+    if (Math.hypot(to.x - c.herd.x, to.z - c.herd.z) > r || c.all.some((o) => o !== l && Math.hypot((o.to ?? o).x - to.x, (o.to ?? o).z - to.z) < apart) || !open(l, to.x, to.z)) continue;
     return to;
   }
   return null;
@@ -102,14 +128,15 @@ function runs(l: Life, c: Company, dt: number, def: Critter): void {
   let want = l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way + (l.phase / TAU - 0.5) * 0.5 + zig + (l.turned ?? 0);
   if ((l.looked = (l.looked ?? 0) - dt) <= 0) { // what is ahead of it, looked at now and then
     l.looked = 0.14;
-    const free = (a: number): boolean => open(l, l.x + Math.sin(a) * H.ahead, l.z + Math.cos(a) * H.ahead);
+    const ahead = Math.max(H.ahead, def.speed * H.sees);
+    const free = (a: number): boolean => open(l, l.x + Math.sin(a) * ahead, l.z + Math.cos(a) * ahead);
     if (!l.to && !free(want)) {
       const turn = [0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1].find((k) => free(want + k)) ?? Math.PI;
       l.turned = (l.turned ?? 0) + turn;
       want += turn;
     } else if (!l.to) l.turned = (l.turned ?? 0) * 0.9;
   }
-  const square = steer(l, want, H.turn, dt);
+  const square = steer(l, want, c.herd.rule.ways?.turns[1] ?? H.turn, dt);
   const pace = def.speed * Math.min(1, 0.35 + l.t * 2.2) * Math.max(0.35, square);
   [l.vx, l.vz] = [Math.sin(l.face) * pace, Math.cos(l.face) * pace];
   [l.x, l.z] = [l.x + l.vx * dt, l.z + l.vz * dt];
@@ -195,15 +222,19 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
   const watch = def.watch ?? def.startle * 2;
   if (def.startle && d < watch * loud) {
     if (time - c.seen > H.calm) c.first = l;
-    c.seen = time;
+    [c.seen, c.eyes] = [time, null];
   }
   const since = time - c.seen;
   const wary = since < H.wary;
   if (wary && !l.heeds) l.heeds = time + (c.first === l ? 0 : 0.25 + l.rng() * 0.9 + (c.first ? Math.hypot(l.x - c.first.x, l.z - c.first.z) * H.spreads : 0)); // the one that saw, and then the others
-  if (!wary) l.heeds = undefined;
+  if (!wary) {
+    if (l.heeds !== undefined) l.act = undefined;
+    [l.heeds, c.eyes] = [undefined, null];
+  }
   if (l.heeds !== undefined && time >= l.heeds) {
     [l.mode, l.to, l.vx, l.vz] = ['rest', null, 0, 0];
-    l.act = 'alert';
+    const t = (time - l.heeds) % H.stamps.every;
+    l.act = c.herd.rule.ways?.stamps && c.first === l && t > H.stamps.at && t < H.stamps.at + H.stamps.takes ? 'stamp' : 'alert';
     l.wait = 1 + l.rng() * 2.5;
     if (def.dares) turnTo(l, Math.atan2(me.x - l.x, me.z - l.z), 4, dt);
     return false;
@@ -212,11 +243,12 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     if (l.t < 0) return false;
     const [dx, dz] = [l.to.x - l.x, l.to.z - l.z];
     const left = Math.hypot(dx, dz);
+    const ways = c.herd.rule.ways;
     const there = def.sidles && sidle(l, l.to, def.pace ?? 0.3, false, dt);
-    if (there || left < 0.12 || l.t > 9) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, def.feeds ?? H.feeds), l.rng() < 0.75 ? 'graze' : 'sit'];
+    if (there || left < 0.12 || l.t > (ways ? 16 : 9)) [l.mode, l.t, l.to, l.vx, l.vz, l.wait, l.act] = ['rest', 0, null, 0, 0, between(l, feedsOf(l, c)), does(l, c, 0.75)];
     else if (!def.sidles) {
       const walk = def.pace ?? 0.9;
-      const square = steer(l, Math.atan2(dx, dz), def.turns ?? 2.4, dt);
+      const square = steer(l, Math.atan2(dx, dz), ways?.turns[0] ?? def.turns ?? 2.4, dt);
       const now = walk * Math.max(0.1, square) * Math.min(1, 0.3 + l.t * 1.4) * Math.min(1, 0.35 + left);
       [l.vx, l.vz] = [Math.sin(l.face) * now, Math.cos(l.face) * now];
       [l.x, l.z] = [l.x + l.vx * dt, l.z + l.vz * dt];
@@ -224,11 +256,10 @@ export function liveInCompany(l: Life, c: Company, dt: number, time: number, me:
     }
     return false;
   }
-  const rests = def.rests;
-  if (l.act === 'alert' || l.act === undefined) l.act = rests ? rests[Math.floor(l.rng() * rests.length)] : l.rng() < 0.8 ? 'graze' : 'sit';
+  if (l.act === undefined) l.act = does(l, c, 0.8);
   if ((l.wait -= dt) > 0) return false;
-  const to = (!rests || def.pace) && l.rng() < 0.7 ? elsewhere(l, c) : null;
+  const to = (!def.rests || def.pace) && l.rng() < 0.7 ? elsewhere(l, c) : null;
   if (to) [l.mode, l.t, l.to, l.act] = ['move', -0.35, to, undefined];
-  else [l.act, l.wait] = [rests ? rests[Math.floor(l.rng() * rests.length)] : l.rng() < 0.6 ? 'graze' : 'sit', between(l, def.feeds ?? H.feeds)];
+  else [l.act, l.wait] = [does(l, c, 0.6), between(l, feedsOf(l, c))];
   return false;
 }

@@ -392,24 +392,23 @@ DOWN_TO_SIT, UP_AGAIN = 48, 36
 def sits_down(f):
     """Down on its haunches: a hind foot drawn up under it and then the other, the rump let down between them, the brush brought round last of all."""
     u = f / DOWN_TO_SIT
-    return _between(u, ramp(0.10, 0.86, u), (ramp(0.02, 0.42, u), ramp(0.30, 0.70, u)), ramp(0.34, 1.0, u))
+    return _between(u, ramp(0.10, 0.86, u), (ramp(0.02, 0.42, u), ramp(0.30, 0.70, u)), ramp(0.34, 1.0, u), ramp(0.04, 0.56, u))
 
 
 def gets_up(f):
     """...and up off them, its weight thrown forward first."""
     u = f / UP_AGAIN
-    return _between(u, ramp(0.80, 0.04, u), (ramp(0.74, 0.30, u), ramp(1.0, 0.56, u)), ramp(0.90, 0.10, u))
+    return _between(u, ramp(0.80, 0.04, u), (ramp(0.74, 0.30, u), ramp(1.0, 0.56, u)), ramp(0.90, 0.10, u), ramp(0.96, 0.40, u))
 
 
-def _between(u, k, feet, round_):
+def _between(u, k, feet, round_, flat):
+    """Partly sat: the rump as far down as `k`, each hind foot as far under it, the brush as far round, and as far up off what it would lie in."""
     s = seated(Stance(), float(k), tuple(float(c) for c in feet))
     for side, c in zip('LR', feet):
         s.add('foot' + side, (0.0, 0.030 * np.sin(np.pi * c), 0.0))
     lean = float(np.sin(np.pi * k))
     s.add('at', (0.0, 0.0, 0.016), lean).add('neck', (9.0, 0, 0), lean).add('ears', (-10.0, 0, 0), lean)
-    laid = [HANGS[i][:] for i in range(2)]
-    to = SAT
-    return brush_(s, [laid[0][i] + (to[0][i] - laid[0][i]) * float(round_) for i in range(5)], [laid[1][i] + (to[1][i] - laid[1][i]) * float(round_) for i in range(5)])
+    return brush_(s, [a + (b - a) * float(round_) for a, b in zip(HANGS[0], SAT[0])], [a + (b - a) * float(flat) for a, b in zip(HANGS[1], SAT[1])])
 
 
 SCRATCH = 360

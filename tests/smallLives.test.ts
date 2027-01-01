@@ -42,6 +42,7 @@ const PUBLIC = join(import.meta.dirname, '..', 'public');
 const FAR = { x: 1e5, y: 0, z: 1e5 };
 const DT = 1 / 60;
 
+const DEER = ['stand', 'browse', 'graze', 'alert', 'stamp', 'walk', 'run'];
 const CLIPS: Readonly<Record<string, readonly string[]>> = {
   crow_perch: ['sit', 'call', 'spring'], gull_perch: ['sit', 'call', 'spring'], whippoorwill_perch: ['sit', 'call', 'spring'],
   crow_fly: ['flap', 'glide', 'rise'], gull_fly: ['flap', 'glide', 'rise'], whippoorwill_fly: ['flap', 'glide', 'rise'],
@@ -64,6 +65,10 @@ const CLIPS: Readonly<Record<string, readonly string[]>> = {
   pigeon_fly: ['flap', 'glide', 'rise'],
   magah_perch: ['sit', 'sing', 'alert', 'spring'],
   magah_fly: ['flap', 'glide', 'rise'],
+  deer: DEER,
+  deer_buck: DEER,
+  deer_young: DEER,
+  kangaroo: ['stand', 'alert', 'graze', 'walk', 'run'],
 };
 
 function read(path: string): CreatureModel {

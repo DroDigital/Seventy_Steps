@@ -20,10 +20,33 @@ export interface HerdGround {
   depth?: readonly [least: number, most: number];
   /** Over the sea. */
   height?: readonly [least: number, most: number];
+  /** Over the ground about it, some fifteen metres off on every side: a rise, a dune's crest. */
+  crest?: readonly [least: number, most: number];
   /** The steepest it may be: metres up to a metre along. */
   slope: number;
   /** They are of the marsh's pools (data/marsh.ts), and of no other ground: one company to a pool, strung along its brink, at the height over its water, or the depth in it, that `depth` says. */
   pool?: boolean;
+}
+
+/** Something a company knows of before it is to be seen (render/forebodings.ts): metres off at which its heads are up, and at which it goes. */
+export interface OmenKnown {
+  who: string;
+  hears: number;
+  flees: number;
+}
+
+/** What is the way of those that are not as the rabbits are (data/lifeTuning.ts HERD_LIFE has theirs). */
+export interface HerdWays {
+  /** What they do where they stand, as their bodies have it, and how often each. */
+  rests: readonly (readonly [act: string, share: number])[];
+  /** Seconds they stay at one place; metres to the next; metres they keep from one another. */
+  feeds: readonly [least: number, most: number];
+  stroll: readonly [least: number, most: number];
+  apart: number;
+  /** The one that saw somebody first strikes the ground with its foot, now and then. */
+  stamps?: boolean;
+  /** Radians a second they turn at as they stroll, and as they run. */
+  turns: readonly [strolling: number, running: number];
 }
 
 export interface HerdRule {
@@ -37,7 +60,15 @@ export interface HerdRule {
   /** How high the growth is where they feed: they have bitten it down (none: they stand in it as it is, and it hides them). */
   bitten?: number;
   ground: HerdGround;
+  /** Others of their kind that are with them: at the most so many, and in what share of the companies. */
+  with?: readonly { critter: CritterId; most: number; share: number }[];
+  ways?: HerdWays;
+  knows?: readonly OmenKnown[];
 }
+
+/** Does and a young one, and now and then a buck. */
+const DEER: HerdWays = { rests: [['browse', 0.42], ['graze', 0.3], ['stand', 0.28]], feeds: [9, 24], stroll: [2, 6], apart: 2.4, stamps: true, turns: [1.1, 3.2] };
+const KANGAROOS: HerdWays = { rests: [['stand', 0.45], ['graze', 0.38], ['alert', 0.17]], feeds: [10, 26], stroll: [1.5, 4.5], apart: 2.6, turns: [0.9, 2.6] };
 
 /** Metres a company keeps from the post of a foe, from a site's own ground, and from where somebody trades, camps or is buried. */
 export const HERD_CLEAR = { post: 15, pad: 5, place: 9 } as const;
@@ -57,4 +88,9 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
   ],
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
   providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-4, 5], wall: [1.5, 11], slope: 0.16 } }], // on the stones before the houses
+  vermont: [{
+    critter: 'deer', with: [{ critter: 'deer_young', most: 1, share: 0.8 }, { critter: 'deer_buck', most: 1, share: 0.4 }], count: [3, 6], every: 96, share: 0.9, spread: 8, bitten: 0.3, ways: DEER,
+    knows: [{ who: 'mi_go', hears: 120, flees: 34 }, { who: 'dark', hears: 70, flees: 16 }], ground: { road: [6, 30], wood: [3, 12], wall: [10, Infinity], slope: 0.32 },
+  }],
+  pnakotus: [{ critter: 'kangaroo', count: [2, 5], every: 72, share: 0.85, spread: 8, ways: KANGAROOS, ground: { road: [9, 110], wall: [5, Infinity], crest: [0.38, 30], slope: 0.34 } }],
 };

@@ -185,17 +185,18 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rin
     if (l.fall !== undefined && l.mode === 'flee' && l.t < l.fall) return 0;
     if (l.mode === 'rest' && l.nest.slope !== undefined) return l.nest.slope;
     if (l.high && l.mode !== 'flee') return 0;
-    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), 0.16];
+    const [s, c, r] = [Math.sin(b.yaw), Math.cos(b.yaw), l.def.size > 0.7 ? l.def.size * 0.35 : 0.16];
     return Math.atan2(surface(l.x + s * r, l.z + c * r) - surface(l.x - s * r, l.z - c * r), 2 * r);
   };
 
   /** Where the investigator is from straight ahead of it, if it looks at them now. */
   const lookedAt = (l: Life, b: Body, me: V3, t: number, up: number): { yaw: number; pitch: number } | undefined => {
-    const [dx, dz] = [me.x - l.x, me.z - l.z];
-    const d = Math.hypot(dx, dz);
+    const at = l.company?.eyes ?? me; // (something they know of, that nobody sees yet)
+    const [dx, dz] = [at.x - l.x, at.z - l.z];
+    const d = at === me ? Math.hypot(dx, dz) : Math.min(b.life.watches, Math.hypot(dx, dz));
     if (l.mode !== 'rest' || d > b.life.watches || d < 0.3 || (l.company && l.act !== 'alert') || (l.rover && !HEEDING.has(l.act ?? ''))) return undefined; // (one that feeds has its nose in the grass, till it hears them)
     if (l.nest.critter !== 'whippoorwill' && !l.company && !l.rover && Math.sin(t * (0.21 + b.seed * 0.12) + l.phase) < -0.25) return undefined; // (it minds its own business a while; those that wait for a soul do not)
-    return { yaw: wrap(Math.atan2(dx, dz) - b.yaw), pitch: Math.atan2(me.y + EYES - l.y - up, d) - b.slope };
+    return { yaw: wrap(Math.atan2(dx, dz) - b.yaw), pitch: Math.atan2(at.y + EYES - l.y - up, d) - b.slope };
   };
 
   const stand = (l: Life, b: Body, w: Worn, dt: number, t: number, me: V3): void => {

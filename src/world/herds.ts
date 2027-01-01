@@ -33,6 +33,7 @@ export interface Herd extends V3 {
 
 const TRIES = 26; // places of a square that are looked at
 const AROUND = 8; // ways one looks for water, and for how the ground lies
+const CREST = 15; // metres off that a rise is measured from
 
 /** The ground at a point, the strand's past the border of the land. */
 const lie = (x: number, z: number): number => strandAt(x, z)?.y ?? surface(x, z);
@@ -74,6 +75,11 @@ export function fits(x: number, z: number, region: string, g: HerdGround, spread
   if (!within(y - WORLD.seaLevel, g.height ?? (g.depth ? undefined : [0.3, 1e3]))) return null;
   const r = Math.min(4, spread);
   for (let k = 0; k < 6; k++) if (Math.abs(lie(x + Math.cos(k * 1.047) * r, z + Math.sin(k * 1.047) * r) - y) > g.slope * r) return null;
+  if (g.crest) {
+    let about = 0;
+    for (let k = 0; k < AROUND; k++) about += lie(x + Math.cos((k * Math.PI * 2) / AROUND) * CREST, z + Math.sin((k * Math.PI * 2) / AROUND) * CREST) / AROUND;
+    if (!within(y - about, g.crest)) return null;
+  }
   const road = roadsAbout(cx, cz).reduce((d, s) => Math.min(d, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
   if (road < 1.5 || !within(road, g.road)) return null;
   const clear = HERD_CLEAR;
@@ -104,7 +110,7 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
   const rng = createRng(seed);
   const n = rule.count[0] + Math.floor(rng() * (rule.count[1] - rule.count[0] + 1));
   const out: Nest[] = [];
-  const apart = Math.min(1.6, rule.spread * 0.55);
+  const apart = rule.ways?.apart ?? Math.min(1.6, rule.spread * 0.55);
   for (let i = 0; i < n * 9 && out.length < n; i++) {
     const [a, r] = [rng() * Math.PI * 2, rule.spread * 0.85 * Math.sqrt(rng())];
     const at = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };
@@ -112,6 +118,8 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
     if (rule.ground.depth ? !within(waterOver(at.x, at.z), rule.ground.depth) : waterOver(at.x, at.z) > -0.05) continue;
     out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: rng() * Math.PI * 2 });
   }
+  let last = out.length;
+  for (const other of rule.with ?? []) for (let k = 0; k < other.most && last > 1; k++) if (rng() < other.share) out[--last] = { ...out[last]!, critter: other.critter };
   return out;
 }
 

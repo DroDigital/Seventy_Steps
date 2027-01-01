@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
@@ -38,6 +38,7 @@ export interface Critter {
   turns?: number; // radians a second it turns at as it strolls (none: a rabbit's)
   rests?: readonly string[]; // what it does where it is, undisturbed: each as often as it is named (none: it feeds, and now and then sits)
   feeds?: readonly [least: number, most: number]; // seconds it keeps to one of them, in one place (none: HERD_LIFE's)
+  far?: number; // metres from the lens it is still drawn at (none: data/lifeTuning.ts FAUNA.draw): a great beast is seen a long way off
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
   sidles?: boolean; // it goes sideways, in starts (render/sidleLife.ts)
   dares?: boolean; // it turns to whoever it has seen, and faces them
@@ -68,6 +69,10 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9] },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
+  deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96 },
+  deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96 },
+  deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96 },
+  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.2, far: 130 },
 };
 
 /** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */

@@ -9,7 +9,8 @@ Parts of a stance: `at` (metres its hips are carried); `hips`, `spine`, `chest`,
 zero the pitch takes what is ahead down); `look` (yaw, pitch, tilt of the head in the world) and `nod` (pitch, yaw, roll laid on that); `jaw`; `ears`, `earL`,
 `earR`, `tip` + those (the ears' ends); `tail1`.., or `way1`..: where each piece of the tail points in the world, whatever its body does (degrees aside to
 its left from straight behind, above the level, roll); for each foot (`footL`, `footR` behind, `pawL`, `pawR` before): its name (metres it is carried from where it
-stands), `roll` + name (toes down above zero, turned out), `heel` + name (degrees its heel is up off where it is at rest).
+stands), `roll` + name (toes down above zero, turned out), `heel` + name (degrees its heel is up off where it is at rest), `borne` + name
+(0..1: how far it is no foot on the ground but a hand the body carries: what is said of it is then said in the breast's own axes).
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ class Frame:
     tail: list = field(default_factory=list)  # the tail's joints, root first
     poles: dict = field(default_factory=lambda: {'foot': (0.25, 0.1, 1.0), 'paw': (0.15, 0.1, -1.0)})  # which way a knee goes, and an elbow: out, up, ahead
     more: list = field(default_factory=list)  # bones of its own [(name, what it hangs on, where)]: each turned as its name says in a stance, and carried (metres, in its parent's axes) as its name + '@' does
+    either: bool = False  # whether a heel may be let down as well as up for a foot to reach where it is put (a long fore leg put out before it)
     sk: object = None
 
     def __post_init__(self):
@@ -122,8 +124,15 @@ class Frame:
         la, lb = np.linalg.norm(self.at(b) - self.at(a)), np.linalg.norm(self.at(c) - self.at(b))
         heel = float(s['heel' + f][0])
         facing = euler(0.0, m * turn, 0.0)
+        borne = float(s['borne' + f][0]) if 'borne' + f in s else 0.0
+        if borne > 0.0:
+            to = to + borne * (at[on] + qrot(by, self.at(f) + s[f] - self.at(on)) - to)
+            own = qmul(by, facing)
+            facing = facing + borne * (own * np.sign(float(facing @ own) or 1.0) - facing)
+            facing = facing / np.linalg.norm(facing)
         reach = 0.985 * (la + lb)
-        for more in range(0, 100, 4):  # the heel comes up as far as the leg must to reach
+        ways = [k for n in range(0, 100, 4) for k in ((n, -n) if self.either and heel - n > -8.0 else (n,))]
+        for more in ways:  # the heel comes up as far as the leg must to reach
             held = qmul(facing, euler(heel + more, 0.0, 0.0))
             ankle = to - qrot(held, cannon)
             if np.linalg.norm(ankle - root) <= reach:
