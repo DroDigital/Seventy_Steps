@@ -2441,7 +2441,7 @@ index cd26a74cb..2ce8fc0e9 100644
  }
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 000000000..143b281d8
+index 000000000..4be584ae7
 --- /dev/null
 +++ b/tests/solidMeasure.ts
 @@ -0,0 +1,343 @@
@@ -2773,7 +2773,7 @@ index 000000000..143b281d8
 +        frame = v;
 +        const p = solidParts(b.g, b.boss);
 +        const { deep, which } = p && !b.g.ecs.c.dead.has(b.boss) ? deepest(p.caps, p.n, mine.pos) : { deep: 0, which: -1 };
-+        note(out.bot, deep, nameOf(b.g, b.boss, which));
++        if (b.g.ecs.c.actor.get(b.g.player.id)!.move !== 'death') note(out.bot, deep, nameOf(b.g, b.boss, which)); // (what stands over him as he lies dead does not go through him)
 +        const own = b.g.ecs.c.actor.get(b.g.player.id)!.move !== null || b.g.ecs.c.shove.has(b.g.player.id);
 +        const went = Math.hypot(mine.pos.x - last.x, mine.pos.z - last.z);
 +        if (!own && went < 3) out.bot.most = Math.max(out.bot.most, went - PLAYER.sprintSpeed / 60);

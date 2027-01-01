@@ -130,7 +130,8 @@ const hurtOf = (late: boolean): MotionHurt => ({
     { // she is doubled up, her knees together, an arm across
       at: /^hips$/, over: 1.25,
       does: [
-        { bones: TRUNK, turn: [13, 0, 0], along: true, from: 0.04, to: 0.9, hold: 0.45 },
+        { bones: TRUNK, turn: [8, 0, 0], along: true, from: 0.04, to: 0.9, hold: 0.45 },
+        { bones: TRUNK, turn: [5, 0, 0], from: 0.05, to: 0.9, hold: 0.45 },
         { bones: HEAD, turn: [-5, 0, 5], from: 0.1, to: 0.94, hold: 0.45 },
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.045, -0.03], along: true, to: 0.9, hold: 0.45 },
         ...(late ? reach('R', [[-8, 24, 12], [-2, 24, 20], [5, 23, 2]], { from: 0.06, to: 0.94, hold: 0.5 }) : []),
@@ -143,13 +144,13 @@ const hurtOf = (late: boolean): MotionHurt => ({
         { bones: HEAD, turn: [8, 0, 5], from: 0.1, to: 0.8, hold: 0.4 },
       ],
     },
-    { // the left is hers, and nothing to him: the shoulder drops, the arm swings dead from it, and he has not looked away
+    { // the left is hers, and nothing to him: the shoulder drops, the arm swings dead from it, and he has not looked away. (At first he takes hold of it, lest it let go of the coat.)
       at: /^armL$/, over: 1.3,
       does: [
-        ...(late ? [] : reach('L', [[11, 2, -3], [31, 37, 49], [-6, 27, 10]], { from: 0.02, to: 0.96, hold: 0.55 })),
-        { bones: CLAVL, turn: [0, 9, -16], side: 'own', from: 0.03, to: 0.9, hold: 0.5 },
-        { bones: ARML, turn: [16, 0, 0], side: 'own', beats: 2, from: 0.1, to: 0.96 },
-        { bones: TRUNK, turn: [0, 9, -8], side: 'own', from: 0.02, to: 0.88, hold: 0.45 },
+        ...(late ? [] : reach('L', [[6, 1, -2], [14, 14, 18], [-4, 14, 6]], { from: 0.02, to: 0.96, hold: 0.55 })),
+        { bones: CLAVL, turn: late ? [0, 9, -16] : [0, -4, -9], side: 'own', from: 0.03, to: 0.9, hold: 0.5 },
+        { bones: ARML, turn: [late ? 16 : 4, 0, 0], side: 'own', beats: 2, from: 0.1, to: 0.96 },
+        { bones: TRUNK, turn: late ? [0, 9, -8] : [1, -6, -4], side: 'own', from: 0.02, to: 0.88, hold: 0.45 },
         { bones: ARMR, turn: [0, 0, late ? 16 : 0], side: 'own', from: 0.03, to: 0.9, hold: 0.45 },
         { bones: HEAD, turn: [0, -7, 9], side: 'own', from: 0.08, to: 0.92, hold: 0.5 },
       ],
@@ -178,7 +179,7 @@ const hurtOf = (late: boolean): MotionHurt => ({
       at: /^foreR$/, over: 1.4,
       does: [
         { bones: ARMR, turn: [14, 0, -16], side: 'own', to: 0.3, hold: 0.2 },
-        ...reach('R', [[-22, 11, 9], [-22, 42, 73], [-1, 29, -3]], { from: 0.12, to: 0.97, hold: 0.52 }),
+        ...reach('R', late ? [[-8, 25, 12], [4, 31, 50], [3, 33, -2]] : [[-22, 11, 9], [-22, 42, 73], [-1, 29, -3]], { from: 0.12, to: late ? 0.86 : 0.97, hold: 0.52 }),
         { bones: TRUNK, turn: [7, 9, 0], side: 'own', from: 0.02, to: 0.9, hold: 0.5 },
         { bones: HEAD, turn: [6, 0, 7], side: 'own', from: 0.08, to: 0.86, hold: 0.5 },
       ],
@@ -196,7 +197,7 @@ const hurtOf = (late: boolean): MotionHurt => ({
       at: /^handR$/, over: 1.55,
       does: [
         { bones: ARMR, turn: [16, 0, -18], side: 'own', to: 0.28, hold: 0.2 },
-        ...reach('R', [[-38, -8, 12], [-38, 28, 68], [-15, 31, 10]], { from: 0.13, to: 0.98, hold: 0.52 }),
+        ...reach('R', [[late ? -20 : -34, -8, 12], [-38, 28, 68], [-15, 31, 10]], { from: 0.13, to: late ? 0.84 : 0.94, hold: 0.5 }),
         { bones: HANDR, turn: [9, 0, 12], side: 'own', beats: 3, from: 0.3, to: 0.86 },
         { bones: HEAD, turn: [7, -6, 5], side: 'own', from: 0.1, to: 0.9, hold: 0.5 },
         { bones: TRUNK, turn: [4, 6, 0], side: 'own', to: 0.85, hold: 0.45 },
@@ -282,17 +283,19 @@ export const MOTION: Motion = {
       { bones: ARML, turn: [12, 15, -23], side: 'own' },
       { bones: FOREL, turn: [30, 17, -13], side: 'own' },
       { bones: HANDL, turn: [-2, 7, -17], side: 'own' },
-      { bones: ARMR, turn: [24, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
+      { bones: ARMR, turn: [9, 0, 0], side: 'own' },
+      { bones: ARMR, turn: [28, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
+      { bones: FORER, turn: [10, 0, 0], side: 'own', beats: 1, from: -0.25, to: 0.75 },
       { bones: TRUNK, turn: [3, 0, 0], side: 'own' },
       { bones: HEAD, turn: [-3, 0, 0], side: 'own' },
       { bones: TRUNK, turn: [1, 0, -3], side: 'own', beats: 1 },
       { bones: HEAD, turn: [2, 0, -5], side: 'own', beats: 1, from: 0.08, to: 1.08 },
     ] }],
     speak: [{ from: 0, to: 48, round: true, does: [ // he talks with the one hand; her head goes along with it a little late
-      { bones: ARMR, turn: [-4, 0, 0], side: 'own', beats: 1 },
-      { bones: FORER, turn: [-19, 12, 0], side: 'own', beats: 1, from: 0.05, to: 1.05 },
-      { bones: HANDR, turn: [12, 0, -9], side: 'own', beats: 1, from: 0.14, to: 1.14 },
-      { bones: HEAD, turn: [2, 0, 5], side: 'own', beats: 1, from: 0.2, to: 1.2 },
+      { bones: ARMR, turn: [-9, 0, 0], side: 'own', beats: 1 },
+      { bones: FORER, turn: [-26, 15, 0], side: 'own', beats: 1, from: 0.05, to: 1.05 },
+      { bones: HANDR, turn: [16, 0, -12], side: 'own', beats: 1, from: 0.14, to: 1.14 },
+      { bones: HEAD, turn: [2.5, 0, 7], side: 'own', beats: 1, from: 0.2, to: 1.2 },
       { bones: TRUNK, turn: [1.6, 2, 0], side: 'own', beats: 1, from: 0.1, to: 1.1 },
     ] }],
     arrive: [
