@@ -34,7 +34,7 @@ None in the Outer Dark but what is there (its Shapes, docs/SKIES.md), none on th
 
 ## How
 1. Their models: in code where the form is simple and far (birds on high, fish, butterflies, grazers, lizards), by Tripo where it is near and its body is the point: rabbit, fox, bull-frog, heron, deer, penguin, kangaroo, magah, buopoth,
-   crab. Tripo's own pictures on them, three tries at the most, and **fifty sculpts in all between the sessions**: 37 were spent before this. The Arkham rabbit is the university's, its bones drawn out.
+   crab. Tripo's own pictures on them, three tries at the most, and **fifty sculpts in all** (the author): 37 were spent by the skies and the horizon, and the small animals' session has made its own besides, so that the account stands at fifty or more. None is made for these until the author says so: they are built in Blender by code, as most of the creatures are (`tools/creatures/`), or out of sculpts there are. The Arkham rabbit is the university's, its bones drawn out.
 2. Their motion and their light by the other session's engine (docs/FAUNA_MODELS.md), with the habits it has not: to graze and bound in a herd, to hop, to wade, to walk in file, to swim under the surface.
 3. Their sound: each a few recordings, never a loop, never the chirping the author had taken out.
 4. Seen in the game, in three rounds, beside what they stand in.
