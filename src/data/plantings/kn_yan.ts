@@ -40,10 +40,10 @@ export const KN_YAN: Planting = {
       drifts: [open(0.3), gorse(0.42), open(0.16), tails(0.12, 0.4, 0.8)],
       tall: { share: 0.16, of: [{ ...CYCADS, share: 0.6 }, { ...GORSE, share: 0.4 }] },
     },
-    { // the long crest west of Tsath: short grass, and what stands against the light
+    { // the long crest west of Tsath: short grass, the blue flower lying across it, and what stands against the light
       id: 'heads', weight: 1.1, likes: { high: [9.5, 12] },
-      floor: [sward(0.7, 0.14, 0.24), moss(0.3)],
-      drifts: [open(0.5), tails(0.28, 0.6, 1.1), open(0.22)],
+      floor: [sward(0.44, 0.14, 0.24), bluets(0.26, 0.28), moss(0.3)],
+      drifts: [open(0.44), dials(0.2, 0.4, 0.75, 0.9), open(0.08), tails(0.28, 0.6, 1.1)],
       tall: { share: 0.3, of: [{ ...SPIRES, share: 0.75 }, { ...CYCADS, share: 0.25 }] },
     },
     { // "the green-blue twilight of the grove": moss, and briers where nobody has walked since

@@ -14,7 +14,7 @@ import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { turned, type Ring, type Turned } from '../turned';
 
 const [DEEP, MID, TIP] = [hex('#26312d'), hex('#57695c'), hex('#a3b39c')];
-const [NIGHT, BLUE, SKY] = [hex('#414f74'), hex('#8799bd'), hex('#d2dce6')];
+const [NIGHT, BLUE, SKY] = [hex('#3d4d76'), hex('#7f95c1'), hex('#c8d6e9')];
 const BONE = hex('#d6d2bd');
 const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#bf861f'), hex('#e6c878')];
 const BLOOM = hex('#ecc65a'); // (the roof's blue takes half the yellow out of it)

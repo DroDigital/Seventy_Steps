@@ -441,9 +441,10 @@ const nets: Form = {
     for (let k = 0; k < n; k++) {
       const big = k === 0 ? 1 : 0.62;
       const at = k === 0 ? v(0, 0, 0) : plus(v(0, 0, 0), bearing(r() * 6), 0.72);
+      const swell = r() * 9;
       turned(b, SHEET, at, [[0.13 * big, -0.03], [0.1 * big, 0.12 * big], [0.24 * big, 0.24 * big]], [6, 5, 3][level]!, firm({ cell: 'urn', light: () => 0.7 }));
-      const rings: readonly Ring[] = level === 2 ? [[0.12, 0.16], [0.46, 0.55], [0.06, 1]] : [[0.1, 0.15], [0.34, 0.27], [0.46, 0.52], [0.37, 0.8], [0.06, 1]];
-      turned(b, SHEET, at, rings.map(([o, h]): Ring => [o * big, h * big]), [11, 7, 5][level]!, firm({ cell: 'net', light: (_, t) => 0.72 + 0.36 * t, up: 0.4 }));
+      const rings: readonly Ring[] = level === 2 ? [[0.14, 0.16], [0.47, 0.5], [0.3, 0.88], [0, 0.99]] : level === 1 ? [[0.1, 0.15], [0.36, 0.28], [0.47, 0.54], [0.33, 0.86], [0, 1]] : [[0.1, 0.15], [0.3, 0.23], [0.45, 0.42], [0.47, 0.6], [0.37, 0.82], [0.2, 0.95], [0, 1]];
+      turned(b, SHEET, at, rings.map(([o, h]): Ring => [o * big, h * big]), [13, 8, 6][level]!, firm({ cell: 'net', wave: (a) => 1 + 0.05 * Math.sin(a * TURN * 2 + swell) + 0.03 * Math.sin(a * TURN * 3 + swell * 2), light: (_, t) => 0.66 + 0.4 * t, up: 0.4 }));
     }
   },
 };

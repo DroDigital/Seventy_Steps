@@ -30,13 +30,14 @@ export const YUGGOTH: Planting = {
         { form: 'terraces', share: 4, tall: [2.1, 4.2], many: [1, 3, 3, 4], spread: 1.5 },
         { form: 'pipes', share: 2.4, tall: [1.5, 2.8], many: [2, 3, 4], spread: 1.3 },
         { form: 'fungus_rods', share: 1.6, tall: [1.3, 2.1], many: [1, 2, 3], spread: 1.5 },
+        { form: 'nets', share: 1.5, tall: [0.55, 1.15], many: [2, 3, 5], spread: 1 },
       ] },
     },
     { // at the foot of whatever was built or has fallen
       id: 'stones', weight: 1.1, likes: { wall: [0.3, 0.62] },
       floor: [g('folds', 1.2, [0.14, 0.27]), g('puffs', 0.8, [0.08, 0.17]), g('crust', 3, [0.06, 0.12]), g('pins', 1.6, [0.2, 0.34])],
       drifts: [g('parasols', 2, [0.35, 0.85], 0.7), bare(1), g('coral', 1.6, [0.34, 0.7], 0.8), bare(1), g('urns', 1.2, [0.3, 0.6], 0.7)],
-      tall: { share: 0.24, of: [{ form: 'pipes', share: 1, tall: [1.3, 2.4], many: [2, 3], spread: 1.1 }, { form: 'terraces', share: 1, tall: [1.8, 3.2], many: [1, 3], spread: 1.3 }] },
+      tall: { share: 0.24, of: [{ form: 'pipes', share: 1, tall: [1.3, 2.4], many: [2, 3], spread: 1.1 }, { form: 'terraces', share: 1, tall: [1.8, 3.2], many: [1, 3], spread: 1.3 }, { form: 'nets', share: 1.3, tall: [0.6, 1.2], many: [1, 3], spread: 0.9 }] },
     },
     { // along a way: a kerb of bone beads, a rank of goblets, and the fans behind them
       id: 'verge', weight: 1.5, likes: { road: [-0.5, 0.2, 3, 4.2] },
