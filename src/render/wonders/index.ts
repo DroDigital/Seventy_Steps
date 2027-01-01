@@ -14,6 +14,7 @@ import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
 import type { SplashFx } from '../splashFx';
 import { createCityMemory } from './cityMemory';
+import { createCloaks, createWhites } from './butterflies';
 import { createDispersed } from './dispersed';
 import { createElmo } from './elmo';
 import { createFlecks, type Flecks } from './flecks';
@@ -22,12 +23,14 @@ import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
 import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
+import { createMagah } from './magah';
 import { createMedusaRing } from './medusaRing';
 import { createLakeFish } from './lakeFish';
 import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
 import { createPack } from './pack';
+import { createPigeons } from './pigeons';
 import { createSeaGlow } from './seaGlow';
 import { createSeaLice } from './seaLice';
 import { createShapes4 } from './shapes4';
@@ -97,6 +100,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
   scene.add(flecks.mesh);
   const all: Wonder[] = [
     createElmo(flecks, lights),
+    createCloaks(scene),
     // what lives in a realm the demo has not stands in here: nobody makes it there, and so its code, its shaders and its numbers are left out of it whole (docs/DEMO_BUILD.md)
     ...(__DEMO__ ? [] : [
       ...drifting(scene, g, lights, audio, () => last),
@@ -117,6 +121,9 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),
       createDispersed(scene, g, lights, flecks),
+      createPigeons(scene, g),
+      createMagah(scene),
+      createWhites(scene),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),

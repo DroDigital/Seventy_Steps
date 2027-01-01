@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
@@ -66,6 +66,8 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
   crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
   fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
+  pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9] },
+  magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
 };
 
 /** Whether it may be found up on something: a bird, whether it lives on its perch or walks about in company and only now and then stands on a post. */

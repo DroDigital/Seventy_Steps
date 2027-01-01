@@ -56,4 +56,5 @@ export const HERDS: Readonly<Record<string, readonly HerdRule[]>> = {
     { critter: 'crab_pale', count: [2, 6], every: 40, share: 0.7, spread: 4, ground: { wall: [0.6, 7], slope: 0.4 } },
   ],
   arkham: [{ critter: 'rabbit_far', count: [1, 4], every: 64, share: 0.7, spread: 7, bitten: 0.12, ground: { road: [3, 20], slope: 0.22 } }],
+  providence: [{ critter: 'pigeon', count: [5, 11], every: 52, share: 0.8, spread: 3.4, bitten: 0.05, ground: { road: [-4, 5], wall: [1.5, 11], slope: 0.16 } }], // on the stones before the houses
 };

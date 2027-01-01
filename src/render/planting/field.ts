@@ -16,6 +16,7 @@ import { FAMILIES } from './family';
 import { BANDS, PLANT_CASTER, plantDepth, plantMaterial, plantUniforms } from './material';
 import { sheetCome } from './sheets';
 import { CROWNS, type Crown } from './petals';
+import { LAID } from './seats';
 import { makeForms, Plot, UNITS, type Cut } from './stamp';
 import type { Stands, Stood } from './stands';
 
@@ -112,6 +113,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
 
   const letGo = (s: Square): void => {
     squares.delete(s.key);
+    LAID.delete(s.key);
     if (job?.square === s) job = null;
     if (s.mesh) {
       group.remove(s.mesh);
@@ -157,6 +159,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
     const geo = geometryOf(cut, side * 0.7072 + 1.5);
     s.plants = cut.plants;
     s.mesh = place(new THREE.Mesh(geo, plantMaterial(planting.region, s.level)));
+    if (s.level < 2) LAID.set(s.key, { x0: s.x0, z0: s.z0, side, region: planting.region, mesh: s.mesh }); // (something may sit on it: seats.ts)
     if (s.level < 2 && cut.casts.length) {
       s.shade = place(new THREE.Mesh(thrownOf(geo, cut.casts), plantDepth(planting.region, s.level)));
       s.shade.layers.set(PLANT_CASTER);

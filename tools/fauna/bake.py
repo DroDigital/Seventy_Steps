@@ -36,6 +36,7 @@ KINDS = {  # the module that knows each: `kind(name)` gives a Kind
     'cat': 'cat_kind', 'rat': 'rat', 'crow_fly': 'fliers', 'gull_fly': 'fliers', 'whippoorwill_fly': 'fliers', 'bat': 'fliers', 'moth': 'fliers',
     'rabbit': 'rabbit', 'rabbit_far': 'rabbit', 'fox': 'fox', 'heron_perch': 'heron', 'heron_fly': 'heron', 'bullfrog': 'bullfrog', 'crab': 'crab',
     'crab_pale': 'crab', 'fish': 'swimmers', 'dolphin': 'swimmers', 'seal': 'seal', 'lizard': 'lizard', 'grazer': 'grazer', 'grazer_a': 'grazer', 'grazer_c': 'grazer',
+    'pigeon_perch': 'pigeon', 'pigeon_fly': 'pigeon', 'magah_perch': 'magah', 'magah_fly': 'magah',
     'bat_hang': 'roost', 'crow_perch': 'perchers', 'gull_perch': 'perchers', 'whippoorwill_perch': 'perchers',
 }
 FIRST = 60000  # triangles its two million are brought down to first
@@ -147,7 +148,7 @@ def levels(kind, name, anew=False):
         of, u, tris = mo.split_corners(q, qt, quv)
         out.append(dict(pos=q[of], nrm=n[of], uv=u, ao=ao[of], bi=bi[of], bw=bw[of], part=np.zeros(len(of), np.uint8), tris=tris))
         log('level', i, len(of), 'points', len(tris), 'triangles')
-    return out, sculpt.tex
+    return out, {'base': sculpt.tex, **getattr(sculpt, 'coats', {})}
 
 
 def eyes(kind, lod, tex):
@@ -234,14 +235,14 @@ def drawn(p, tris, uv, tex, n, yaw, pitch, size, across=None, line=None, ground=
     return Image.fromarray(im)
 
 
-def sheet(out, lod, tex, sk, solved, at, grounded):
-    """Moments of its clips side by side, to look at: `at` [(clip, frame, how the eye looks (yaw, pitch))]."""
+def sheet(out, lod, tex, sk, solved, at, grounded, coats):
+    """Moments of its clips side by side, to look at: `at` [(clip, frame, how the eye looks (yaw, pitch), and the coat if not the first)]."""
     from PIL import ImageDraw
     size, tiles = 420, []
     across = 1.18 * float(np.ptp(lod['pos'], axis=0).max()) * (1.0 if grounded else 0.88)
     hangs = float(lod['pos'][:, 1].max()) < 0.25 * across  # (nearly all of it is under where it holds on)
     line = 0.86 if grounded else 0.08 if hangs and float(lod['pos'][:, 1].min()) < -0.5 * across else 0.5  # how far down the picture its y = 0 is
-    for name, frame, (yaw, pitch) in at:
+    for name, frame, (yaw, pitch), *coat in at:
         c = next(c for c in solved if c['name'] == name)
         f = min(frame, c['frames'])
         wq, wp = sk.world({b: c['rot'][f, i] for i, b in enumerate(sk.names)}, {b: c['pos'][f, i] for i, b in enumerate(sk.names)})
@@ -251,7 +252,7 @@ def sheet(out, lod, tex, sk, solved, at, grounded):
                 of = (lod['bi'][:, k] == i) & (lod['bw'][:, k] > 0)
                 if of.any():
                     p[of] += lod['bw'][of, k][:, None] * (turned_all(wq[i], lod['pos'][of] - sk.head[i]) + wp[i])
-        tile = drawn(p, lod['tris'], lod['uv'], tex, mo.normals(p, lod['tris']), yaw, pitch, size, across, line, grounded)
+        tile = drawn(p, lod['tris'], lod['uv'], coats[coat[0]] if coat else tex, mo.normals(p, lod['tris']), yaw, pitch, size, across, line, grounded)
         ImageDraw.Draw(tile).text((6, 4), f'{name} {f}', fill=(20, 20, 60))
         tiles.append(tile)
     cols = 5
@@ -284,11 +285,13 @@ def main(argv):
         kept = np.empty(2, object)
         kept[:] = [lods, tex]
         np.save(cache, kept, allow_pickle=True)
+    coats = tex if isinstance(tex, dict) else {'base': tex}
+    tex = coats.pop('base')
     sk = kind.skeleton()
     solved = kind.clips(sk)
     log(len(solved), 'clips')
     if '--sheet' in argv:
-        sheet(argv[argv.index('--sheet') + 1], lods[0], tex, sk, solved, kind.sheet, kind.grounded)
+        sheet(argv[argv.index('--sheet') + 1], lods[0], tex, sk, solved, kind.sheet, kind.grounded, coats)
         log('sheet')
     pos = np.concatenate([lod['pos'] for lod in lods])
     box = [round(float(v), 5) for v in (*(pos.min(0) - 0.002), *(pos.max(0) + 0.002))]
@@ -300,9 +303,10 @@ def main(argv):
         'chains': [{**c, 'bones': [sk.index(b) for b in c['bones']]} for c in kind.chains],
         'parts': [{'name': 'body', 'bones': list(range(len(sk.names))), 'capsules': []}],
         'lods': [s7m.mesh_block(blob, lod, box) for lod in lods],
-        'matter': matter(lods[0], tex), 'skins': {'base': [0]},
+        'matter': matter(lods[0], tex), 'skins': {'base': [0], **{n: [k + 1] for k, n in enumerate(coats)}},
     }
     meta['pages'] = [s7m.page_block(blob, 'base', *(page(tex, kind.page, eyes(kind, lods[0], tex), kind.eyes[1]) if kind.eyes else page(tex, kind.page)))]
+    meta['pages'] += [s7m.page_block(blob, n, *page(other, kind.page)) for n, other in coats.items()]
     meta['clips'] = [keykit.clip_block(blob, sk, c) for c in solved]
     DEST.mkdir(parents=True, exist_ok=True)
     data = s7m.pack(meta, blob)
