@@ -9,3 +9,5 @@
 - DONE guarding hand past the arm: the palm lay right but flat, fingers stuck out past a thin arm; guard.ts closes() + HANDS.grips/shuts/closes. film grip.png. All bodies with fingers.
 - DONE cane after cutlasses: it was set down as its tip came near the floor still going 10 m/s on its way home (feet.ts: rakes check for any foot after a blow). film cane.png
 - measuring all bodies at this commit: rest/n3.jsonl, log n3.log; compare with m_now (first half) and n2 (second)
+- DONE slabs of the shoggoth's foot (creep.ts `late`, CREEP.hurries 2): lobe behind stood till 1.34 r (boss ahead), 1.14 aside, 1.04 small one aside -> .89/.88/.85. film slabs.png. dodge: holdTo (POURS.draws .5) of an earlier commit already limits it; seen in dodge.png; struck off.
+- ropes: today's numbers turn:own 27 leg_4d@2, -90 15, 90 27: see ropes.png
