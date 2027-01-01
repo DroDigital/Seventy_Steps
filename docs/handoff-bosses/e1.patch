@@ -410,7 +410,7 @@ index 2fb9f20b5..f9f084b32 100644
    carriage: { hips: 8, chest: 5, list: 6, sway: 0.02, bob: 0.014, arms: 11, elbow: 4 },
    breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index f2bf0b135..9f356c1a2 100644
+index f2bf0b135..b79d26057 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -468,7 +468,7 @@ index f2bf0b135..9f356c1a2 100644
    bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
 -  bends: 48, // and the most it is bent at any one joint
 +  bends: 48, // and the most it is bent at any one joint, if it does not curl further of itself...
-+  folds: 58, // ...and the most one that is swept round is left behind the one that draws it
++  folds: 56, // ...and the most one that is swept round is left behind the one that draws it
    follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
    swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
 -  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
@@ -542,15 +542,6 @@ index f2bf0b135..9f356c1a2 100644
  } as const;
  
  /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
-@@ -342,7 +425,7 @@ export const DRAGS = {
-   bends: 0.9, // radians: and the furthest it is bent for that at one joint
-   folds: 0.95, // and with all else that bends it there
-   wrings: 0.95, // the cosine of how nearly straight back it is folded where there is no telling how it is wrung; bent square it is not wrung at all
--  opens: 0.05, // seconds in which one that is folded further than that, as what bears it is drawn round, is let out of it
-+  opens: 0.025, // seconds in which one that is folded further than that, as what bears it is drawn round, is let out of it
-   follows: 60, // a second: how soon it is drawn after where the ground has it
-   creeps: 0.3, // of the body's height a second: how fast that end is drawn along as it is pulled that far; at half of it, a thirtieth as fast
-   lifts: 0.025, // of the height: how far off the ground it is let go altogether
 @@ -354,6 +437,26 @@ export const DRAGS = {
    lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
  } as const;
@@ -592,7 +583,7 @@ index f2bf0b135..9f356c1a2 100644
      hurries: 1.6, // and how much faster as a blow comes
      turns: 0.3, // seconds the coil takes to come round after him
 -    opens: 0.8, // seconds a loop takes to open about the trunk
-+    opens: 0.025, // seconds a loop takes to open about the trunk
++    opens: 0.05, // seconds a loop takes to open about the trunk
      round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
      bend: 1.25, // how wide the bend is, metres
      grows: 1.2, // radians it goes in which it grows to that

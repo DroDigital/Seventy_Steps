@@ -6,3 +6,4 @@ Tools of mine: film/dr_munoz/pose.mjs (strokes from one clip pose to another), r
 Found: still.share .7 x habit size .85 = habits at .6 of what is written: set share ~.95. Pince-nez gesture idle 150-216 (right arm), collar gesture idle@1 150-245: habits must use the LEFT arm (right is busy half the time).
 Ammonia wind-up must not raise an arm (touch/clasp/chest do): hands low and open, head aside. Wounds @0 = rigor + sets himself (bonesetter); @1 = sags and has to be fetched up (slow slump, no swinging: that is the Outsider's).
 DECISION: phase 0 stance = hands before his waist, two fingers of the left on the right wrist (his own pulse, as in the arrival): idle/walk/turn adds (round), computed by reach.mjs/fold.mjs; phase 1 arms hang dead. carriage.arms 0 in phase 0. idle R arm stroke wraps from 214 to 512 so the pince-nez gesture keeps its hand.
+v1 written (fold stance, adds, habits, wounds @0; @1 wounds to come). Film r1_*.

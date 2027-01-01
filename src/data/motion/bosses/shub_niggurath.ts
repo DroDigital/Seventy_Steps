@@ -102,8 +102,8 @@ export const MOTION: Motion = {
     { bones: /^(low|mid|top|belly|womb)$/, much: 0.04, every: 2.6, late: 0.13 },
     { bones: /^lobe\d+$/, much: 0.07, every: 2.6, late: 0.3 },
   ],
-  soft: [ // (not the ropes: a spring in what the ground holds fights the ground, and throws the end of it about)
-    { bones: /^rope\d_([1-9]|1[01])$/, hz: 4, damp: 0.5, share: 0.35, most: 9 },
+  soft: [
+    { bones: /^rope\d_[1-7]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not the ends of them: those lie on the ground, and a spring there throws them about; but with none at all they stand out from her as she turns, and are swept round)
     { bones: /^horn[LR][1-4]$/, hz: 0.9, damp: 0.3, share: 0.3, most: 8 },
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
@@ -212,7 +212,7 @@ export const MOTION: Motion = {
   },
   hurt: { // a cloud has nothing to hurt: it opens about the blade and boils up from there. But under it is a goat's leg, and in it is a mother
     guard: 0, pain: 0.8, give: 1.2, clip: 0.25, slow: 0.65,
-    knock: { far: 0.01, hz: 0.8, damp: 0.35, tilt: 3 },
+    knock: { far: 0.01, hz: 0.8, damp: 0.6, tilt: 2 },
     dent: { bones: /^(low|mid|top|belly|womb|lobe\d+|bank\d[a-d])$/, push: 0.05, girth: 0.16, reach: 0.22, speed: 1, hz: 1.2, damp: 0.22 },
     shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
     light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],

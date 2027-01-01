@@ -242,7 +242,7 @@ index 07db4c2dc..6222cfe2f 100644
  /** (2026-12-04) How high a creature that cannot fly where it is (`Brain.hover` 0, its archetype's above it: the Mi-Go on Earth) is drawn as it goes:
   * on the ground, but moving it hops, a clumsy hop-flight of its poor wings, each hop its own height and a pause between. */
 diff --git a/src/render/creatureViews.ts b/src/render/creatureViews.ts
-index aa00f44e8..e4badf321 100644
+index aa00f44e8..998a24bdc 100644
 --- a/src/render/creatureViews.ts
 +++ b/src/render/creatureViews.ts
 @@ -21,6 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
@@ -261,30 +261,43 @@ index aa00f44e8..e4badf321 100644
  import { createModelViews, type ModelViews } from './models/modelViews';
  import { createBossPresence, type BossPresence } from './bossPresence';
  import { createServantRise } from './servantRise';
-@@ -111,6 +113,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
+@@ -110,7 +112,9 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
+   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
    scene.add(glow.mesh, glow.lights);
    let lens = new THREE.Vector3(); // the eye, this frame
-   const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics); // the creatures that are bodies, not pictures, while the switch shows them
-+  holdAsDrawn(g, livingBodies(g)); // (2027-01-01) and where the parts of a great adversary are drawn is where they hold the investigator off (systems/solid.ts)
+-  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics); // the creatures that are bodies, not pictures, while the switch shows them
++  const living = livingBodies(g); // the great adversaries' own bodies, which the picture and the simulation share (docs/BOSS_SOLID.md)
++  holdAsDrawn(g, living); // (2027-01-01) where a part of one is drawn is where it holds the investigator off (systems/solid.ts)
++  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics, living); // the creatures that are bodies, not pictures, while the switch shows them
    const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
    const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
    const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
+@@ -357,6 +361,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
+       castSilhouettes.end();
+       models.end();
+       models.forget(seen);
++      living.forget(seen);
+       glow.end();
+     },
+   };
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..078dca3ba
+index 000000000..1ff21246f
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,284 @@
 +/**
-+ * The bodies of the great adversaries as they are drawn, for the investigator to be held off by (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the
-+ * boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he sees it: each foot where it was set down, a head that looks round at
-+ * him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over (docs/BOSS_MOTION.md), by where the body has been and whom it fights. So each such body
-+ * is played here once more, by the same player with the same life, a step at a time with the simulation, and what its parts' capsules are then is what the simulation is given
-+ * (systems/solidPose.ts `holdAsDrawn`), in the body's own frame. Sixty steps a second whatever the picture's rate, so it does not hang on that. No Three.js.
++ * The bodies of the great adversaries, played once for both: for the picture, which draws them, and for the simulation, whose investigator they hold off (systems/solid.ts,
++ * docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he
++ * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
++ * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
++ * time with the simulation (systems/solidPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
++ * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
 + */
 +
 +import type { Entity } from '../../core/ecs';
 +import { bodyOf } from '../../data/bodies';
++import { motionOf } from '../../data/motion/bossMotion';
 +import { farBones } from '../../data/hurt/shape';
 +import { assetAt } from '../../data/modelAssets';
 +import type { Variant } from '../../data/registry';
@@ -299,13 +312,14 @@ index 000000000..078dca3ba
 +import { seaTimeOf } from '../../systems/waterFall';
 +import { beyondOf, pastSill } from './modelBeyond';
 +import type { CreatureModel } from './modelFormat';
-+import { livingChains, livingPlayer, playInput, seedOf } from './modelLiving';
++import { LEAPT, livingChains, livingPlayer, playInput, seedOf, type Standing } from './modelLiving';
 +import { loadedModel } from './modelLoad';
 +import { morphNames } from './modelMorphs';
 +import type { ModelPlayer } from './modelPlayer';
-+import { boneMatrices, createScratch, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
++import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
 +import { createPress, type Press } from './modelSqueeze';
-+import { showsModel } from './modelSwitch';
++import { swarmOf } from './modelSwarm';
++import { MODELS, showsModel } from './modelSwitch';
 +
 +type Point = readonly [x: number, y: number, z: number];
 +interface Caps {
@@ -364,22 +378,53 @@ index 000000000..078dca3ba
 +  return out;
 +}
 +
++/** How a body stands at one moment. */
++interface Stood { pose: Pose; bones: PoseScratch; mats: Float32Array; x: number; y: number; z: number; time: number }
++const stood = (bones: number): Stood => ({ pose: createPose(bones), bones: createScratch(bones), mats: new Float32Array(bones * 12), x: 0, y: 0, z: 0, time: -Infinity });
++
 +interface Living {
 +  model: CreatureModel;
 +  def: EntityDef;
 +  player: ModelPlayer;
 +  chains: ChainState;
-+  scratch: PoseScratch;
-+  mats: Float32Array;
-+  caps: Float32Array;
 +  press: Press | undefined;
-+  x: number;
++  was: Stood; // the last two moments it was posed at
++  now: Stood;
++  pose: Pose; // and how it is drawn between them
++  x: number; // where it was as it was last posed: what it has gone since is its step
 +  z: number;
 +  yaw: number;
-+  frame: number; // the step it was last posed in
++  frame: number; // the step of the simulation it was last posed in
++  caps: Float32Array;
++  voice: number; // how loud its voice sounds, as the picture last had it
++  marks: { name: string; clip: string; rest?: boolean; at: number }[]; // the markers it has passed since it was last drawn
++  mark(name: string, clip: string, rest?: boolean): void;
++}
++
++/** Told the name of each marker a body has passed, the clip it is of, and whether that is the loop it stands in. */
++export type Hears = NonNullable<Parameters<ModelPlayer['update']>[1]>;
++
++/** What the picture draws of one of them. */
++export interface Shown {
++  readonly model: CreatureModel;
++  readonly player: ModelPlayer;
++  readonly chains: ChainState;
++  readonly pose: Pose;
++  /** Its bones, for a body that is drawn with its feet at (x, y, z), into `bones` and `mats`. */
++  lay(x: number, y: number, z: number, bones: PoseScratch, mats: Float32Array): void;
++}
++
++export interface LivingBodies extends DrawnBodies {
++  /** Whether the body of `e` is played here: it is told here what its fight and its scenes bid it do. */
++  has(e: Entity): boolean;
++  /** The body of `d` at `time`; `marker` hears what it has passed since it was last asked for. Undefined for one that is not played here. */
++  shown(d: Standing, time: number, marker: Hears): Shown | undefined;
++  forget(live: ReadonlySet<Entity>): void;
 +}
 +
 +const TICK = 1 / SIM.hz;
++const SAME = 1e-4; // seconds: no later than it was posed at
++const STALE = 0.25; // seconds after which a step nobody saw is not heard any more
 +
 +/** The creature an entity is, by what it is drawn as (systems/creatures.ts `creatureModel`). */
 +function creatureOf(g: Game, e: Entity): EntityDef | undefined {
@@ -389,47 +434,48 @@ index 000000000..078dca3ba
 +  return resolveCreature(id, variant);
 +}
 +
-+/** The bodies of `g`, played with its steps. `modelOf`: a model by its file's name, once it is there. */
-+export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel | undefined = loadedModel): DrawnBodies {
++/** The bodies of `g`. `modelOf`: a model by its file's name, once it is there. */
++export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel | undefined = loadedModel): LivingBodies {
 +  const bodies = new Map<Entity, Living>();
 +  const begun = (e: Entity): number => {
 +    const fight = g.ecs.c.fight.get(e)!;
 +    return seaTimeOf(g) + (actBegins(fight) - fight.frames) * TICK;
 +  };
-+  // what the picture hears of it, too (modelViews.ts)
-+  g.events.on('Teleported', ({ entity }) => {
++  g.events.on('Teleported', ({ entity }) => { // however near it stands again it took no step there: its feet, its robe and what hangs from it begin anew where it was put (2026-12-29)
 +    const b = bodies.get(entity);
 +    if (!b) return;
 +    b.x = Infinity;
 +    b.chains.live = b.chains.drape.live = false;
 +  });
-+  g.events.on('BossPhase', ({ entity, phase }) => {
++  g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
 +    if (phase > 0 && g.ecs.c.fight.has(entity)) bodies.get(entity)?.player.act('phase', begun(entity), phase);
 +  });
-+  const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first posed here (Ghatanothoa comes up out of the floor as his scene opens)
++  const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first posed (Ghatanothoa comes up out of the floor as his scene opens, maybe on the frame he is made)
 +  g.events.on('BodyAct', ({ entity, act }) => {
 +    const b = bodies.get(entity);
 +    if (b) b.player.act(act, seaTimeOf(g));
 +    else if (g.ecs.c.body.get(entity)?.solid) bidden.set(entity, { act, at: seaTimeOf(g) });
 +  });
 +
-+  /** The body of `e` in the shape it has now; undefined for one that is not drawn as its model. */
-+  const bodyNow = (e: Entity): Living | undefined => {
++  /** The body of `e` in the shape it has now; undefined for one that is not drawn as its model, or has no life of its own (none of the great adversaries is without). */
++  const livingOf = (e: Entity): Living | undefined => {
++    if (!g.ecs.c.body.get(e)?.solid) return undefined;
 +    const had = bodies.get(e);
 +    const def = had?.def ?? creatureOf(g, e);
 +    const fight = g.ecs.c.fight.get(e);
 +    const asset = def && showsModel(def.model) ? assetAt(def, fight?.phase) : undefined;
 +    const model = asset ? modelOf(asset) : undefined;
-+    if (!def || !model || asset !== g.ecs.c.body.get(e)?.hurt) return undefined;
++    if (!def || !model || !MODELS.life || !motionOf(model.id) || swarmOf(model)) return undefined;
 +    if (had?.model === model) return had;
 +    const n = model.bones.length;
 +    const seed = seedOf(e);
-+    const tr = g.ecs.c.transform.get(e)!;
++    const marks: Living['marks'] = [];
 +    const b: Living = {
-+      model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), scratch: createScratch(n), mats: new Float32Array(n * 12), caps: new Float32Array(capsOf(model).part.length * 7),
-+      press: def.squeeze && createPress(model, def.squeeze), x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw, frame: -Infinity,
++      model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), press: def.squeeze && createPress(model, def.squeeze), was: stood(n), now: stood(n), pose: createPose(n),
++      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
++      mark: (name, clip, rest) => void marks.push({ name, clip, rest, at: b.now.time }),
 +    };
-+    if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // (an act begun in the body it leaves goes on in the new one)
++    if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
 +    const bid = bidden.get(e);
 +    if (bid) b.player.act(bid.act, bid.at);
 +    bidden.delete(e);
@@ -437,31 +483,59 @@ index 000000000..078dca3ba
 +    return b;
 +  };
 +
++  /** Poses it as it stands at `d`, at `time`. */
++  const goOn = (b: Living, d: Standing, time: number): void => {
++    const { model } = b;
++    const first = b.now.time === -Infinity;
++    const dt = first ? 0.1 : Math.min(0.1, Math.max(0, time - b.now.time));
++    if (!first && time - b.now.time > 0.2) { // (nobody has seen it for a while: however far it has gone since, it takes that up from a stand)
++      [b.x, b.z, b.yaw] = [d.x, d.z, d.yaw];
++      b.chains.live = b.chains.drape.live = false;
++    }
++    const leapt = first || Math.hypot(d.x - b.x, d.z - b.z) > LEAPT;
++    const from = b.x === Infinity ? { x: first ? d.x : Infinity, z: d.z, yaw: d.yaw } : b;
++    [b.was, b.now] = [b.now, b.was];
++    const { now, was } = b;
++    const input = playInput(g, d, from, model, time, dt);
++    now.time = time;
++    let pose = b.player.update(input, b.mark);
++    if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never what is not a number: begin again from its rest
++      if (import.meta.env?.DEV) console.warn('creature model: a pose that is not a number', model.id, JSON.stringify(input), JSON.stringify(b.player.state));
++      b.player = livingPlayer(model, bodyOf(b.def).height, input.seed);
++      pose = b.player.update(input, b.mark);
++    }
++    const scale = bodyOf(b.def).height / model.height;
++    if (b.press) pose = b.press.lay(pose, roomOf(g.ecs.c.body.get(d.id)), input.kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
++    boneMatrices(model, pose, { x: d.x, y: d.y, z: d.z, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale }, now.bones, now.mats, 0, b.chains, dt, time);
++    copyPose(pose, now.pose);
++    [now.x, now.y, now.z] = [d.x, d.y, d.z];
++    if (leapt) { // it was put there, and did not come: nothing is drawn of it on the way
++      copyPose(now.pose, was.pose);
++      for (const k of ['wq', 'wp', 'ws'] as const) was.bones[k].set(now.bones[k]);
++      was.mats.set(now.mats);
++      [was.x, was.y, was.z] = [d.x, d.y, d.z];
++    }
++    [b.x, b.z, b.yaw] = [d.x, d.z, d.yaw];
++  };
++  /** How far it is at `time` from the last but one of its moments to the last. */
++  const share = (b: Living, time: number): number => (b.now.time - b.was.time > SAME ? Math.min(1, Math.max(0, (time - b.was.time) / (b.now.time - b.was.time))) : 1);
++
 +  return {
 +    step(e) {
 +      const tr = g.ecs.c.transform.get(e);
-+      const b = tr && bodyNow(e);
++      const b = tr && livingOf(e);
 +      if (!b) return null;
 +      if (b.frame === g.frame) return b.caps;
-+      for (const id of bodies.keys()) if (!g.ecs.c.transform.has(id)) bodies.delete(id);
-+      const { model, chains, scratch, mats, caps } = b;
-+      if (g.frame - b.frame > 6) { // (nobody was near it for a while: however far it has gone since, it takes that up from a stand)
-+        [b.x, b.z, b.yaw] = [tr.pos.x, tr.pos.z, tr.yaw];
-+        chains.live = chains.drape.live = false;
-+      }
 +      const post = g.ecs.c.body.get(e)!.post;
 +      const at = {
 +        id: e, def: b.def, x: tr.pos.x, y: tr.pos.y + hoverOf(g.ecs.c.brain.get(e)) + aloftLift(g.ecs.c.actor.get(e)), z: tr.pos.z,
-+        yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1, voice: 0,
++        yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1, voice: b.voice,
 +      };
-+      const time = seaTimeOf(g) + TICK; // (this step's end: what the picture comes to as the next begins)
-+      const dt = Math.min(0.1, (g.frame - b.frame) * TICK);
-+      const input = playInput(g, at, b, model, time, dt);
-+      let pose = b.player.update(input);
++      goOn(b, at, seaTimeOf(g) + TICK); // (this step's end: what the picture comes to as the next begins)
++      b.frame = g.frame;
++      const { caps, model, now } = b;
 +      const scale = bodyOf(b.def).height / model.height;
-+      if (b.press) pose = b.press.lay(pose, roomOf(g.ecs.c.body.get(e)), input.kind === 'attack', scale, dt);
-+      boneMatrices(model, pose, { x: at.x, y: at.y, z: at.z, yaw: at.yaw, scale }, scratch, mats, 0, chains, dt, time);
-+      capsulesDrawn(model, pose, mats, scale, caps);
++      capsulesDrawn(model, now.pose, now.mats, scale, caps);
 +      // in its own frame, and its model's metres, as its hurt shape is
 +      const [sin, cos] = [Math.sin(at.yaw), Math.cos(at.yaw)];
 +      for (let o = 0; o < caps.length; o += 7) {
@@ -473,18 +547,31 @@ index 000000000..078dca3ba
 +        }
 +        caps[o + 6] /= scale;
 +      }
-+      [b.x, b.z, b.yaw, b.frame] = [at.x, at.z, at.yaw, g.frame];
 +      return caps;
 +    },
-+    stride(e) {
-+      const b = bodies.get(e);
-+      const clip = b && b.frame >= g.frame - 1 ? b.player.state.clip : '';
-+      return clip === 'walk' || clip === 'run' ? b!.player.state.frame : undefined;
++    has: (e) => bodies.has(e),
++    shown(d, time, marker) {
++      const b = livingOf(d.id);
++      if (!b) return undefined;
++      b.voice = d.voice ?? 0;
++      if (time > b.now.time + SAME) goOn(b, d, time); // (the simulation has not: it is far off, or the world stands still)
++      const w = share(b, time);
++      mixPose(b.was.pose, b.now.pose, w, b.pose);
++      for (const m of b.marks.splice(0)) if (time - m.at < STALE) marker(m.name, m.clip, m.rest);
++      const { was, now, model } = b;
++      return {
++        model, player: b.player, chains: b.chains, pose: b.pose,
++        lay: (x, y, z, bones, mats) => bonesBetween(model, was, now, w, x - was.x - (now.x - was.x) * w, y - was.y - (now.y - was.y) * w, z - was.z - (now.z - was.z) * w, bones, mats),
++      };
++    },
++    forget(live) {
++      for (const id of bodies.keys()) if (!live.has(id)) bodies.delete(id);
++      for (const id of bidden.keys()) if (!live.has(id)) bidden.delete(id);
 +    },
 +  };
 +}
 diff --git a/src/render/models/modelLiving.ts b/src/render/models/modelLiving.ts
-index 6d195cf93..6bde32957 100644
+index 6d195cf93..55f7951ef 100644
 --- a/src/render/models/modelLiving.ts
 +++ b/src/render/models/modelLiving.ts
 @@ -5,24 +5,35 @@
@@ -514,7 +601,8 @@ index 6d195cf93..6bde32957 100644
  import { MODELS } from './modelSwitch';
  
  const EYES = 1.45; // metres over its feet: what it looks at on who it fights
- const LEAPT = 4; // metres in one picture: it was put somewhere else, and took no step
+-const LEAPT = 4; // metres in one picture: it was put somewhere else, and took no step
++export const LEAPT = 4; // metres in one picture: it was put somewhere else, and took no step
 +const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
  
  interface Placed { x: number; z: number; yaw: number }
@@ -557,53 +645,44 @@ index 6d195cf93..6bde32957 100644
  type Point = readonly [x: number, y: number, z: number];
  
  /**
-diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
-index 58bfd70db..261320c35 100644
---- a/src/render/models/modelPlayer.ts
-+++ b/src/render/models/modelPlayer.ts
-@@ -47,6 +47,7 @@ export const MODEL_PLAY = {
- 
- export const OWN_STEP = 'step'; // the clip a foot is said to be of that comes down in a step no clip takes (life/feet.ts)
- const TURNS = 2.7; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
-+const KEEPS = { near: 0.03, pull: 6 }; // (2026-12-31) how far off the stride the simulation has (in turns of it) the one that is drawn may be, and how fast it is brought back within that, 1/s
- const WHOLE = '+act'; // marks the carried state in which an act has the whole body
- 
- export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
-@@ -63,6 +64,7 @@ export interface PlayInput {
-   cast?: Cast | null; // (2026-12-28) of a blow that strikes at nothing of itself: what it is, and the frames of the move it goes off over (data/motion/casts.ts)
-   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
-   travelled: number; // metres of ground covered since it was last drawn
-+  stride?: number; // (2026-12-31) where in its stride the simulation has it, of a body whose every part is in the investigator's way (systems/solidPose.ts `strideOf`): it sets off there, and is held to it
-   moved?: { left: number; ahead: number } | null; // (2026-12-27) the same by the way it faces now, to its left and ahead, in the model's own size: which way it goes (null: it was put somewhere else); without it, it goes ahead
-   quarry?: { left: number; up: number; ahead: number } | null; // and where who it fights is, from its feet: what it looks at (life/gaze.ts)
-   turned: number; // radians turned since then, signed
-@@ -118,6 +120,13 @@ export function clipFrame(clip: ModelClip, frame: number, frames: number, window
-   return (frame / Math.max(1, frames)) * clip.frames;
+diff --git a/src/render/models/modelPose.ts b/src/render/models/modelPose.ts
+index 9f52b9e65..84c44c54b 100644
+--- a/src/render/models/modelPose.ts
++++ b/src/render/models/modelPose.ts
+@@ -259,6 +259,28 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
+   if (chains) chains.live = true;
  }
  
-+/** How much is laid on `cycle` for it to keep to the stride `to`: all of it as it sets off, and a little at a time after. */
-+function strideTo(cycle: number, to: number, setsOff: boolean, dt: number): number {
-+  const off = to - cycle - Math.round(to - cycle);
-+  if (setsOff) return off;
-+  return Math.sign(off) * Math.max(0, Math.abs(off) - KEEPS.near) * (1 - Math.exp(-KEEPS.pull * dt));
++/** The bones of a body `w` of the way from how it stood at one moment to how it stands at the next, moved by (dx, dy, dz): as `boneMatrices` leaves them, into `s` and `out`. */
++export function bonesBetween(model: CreatureModel, a: { bones: PoseScratch; mats: Float32Array }, b: { bones: PoseScratch; mats: Float32Array }, w: number, dx: number, dy: number, dz: number, s: PoseScratch, out: Float32Array): void {
++  const n = model.bones.length;
++  const by = [dx, dy, dz];
++  for (let i = 0; i < n * 4; i += 4) {
++    const [p, q] = [a.bones.wq, b.bones.wq];
++    const sign = p[i] * q[i] + p[i + 1] * q[i + 1] + p[i + 2] * q[i + 2] + p[i + 3] * q[i + 3] < 0 ? -1 : 1;
++    let long = 0;
++    for (let k = i; k < i + 4; k++) {
++      s.wq[k] = p[k] + (sign * q[k] - p[k]) * w;
++      long += s.wq[k] * s.wq[k];
++    }
++    long = Math.sqrt(long) || 1;
++    for (let k = i; k < i + 4; k++) s.wq[k] /= long;
++  }
++  for (let i = 0; i < n * 3; i++) {
++    s.wp[i] = a.bones.wp[i] + (b.bones.wp[i] - a.bones.wp[i]) * w + by[i % 3];
++    s.ws[i] = a.bones.ws[i] + (b.bones.ws[i] - a.bones.ws[i]) * w;
++  }
++  for (let i = 0; i < n * 12; i++) out[i] = a.mats[i] + (b.mats[i] - a.mats[i]) * w + (i % 4 === 3 ? by[((i % 12) - 3) / 4] : 0);
 +}
 +
- /** `life`, if given, is laid over all that its clips do: its feet set down where they stay, its weight, its look, its breath (life/modelLife.ts; docs/BOSS_MOTION.md: the great adversaries have one). Without it a pose is its clips' alone. */
- export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlayer {
-   const n = model.bones.length;
-@@ -309,6 +318,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
-         if (!life) cycle += input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
-         else {
-           cycle = life.tread(went ?? { left: 0, ahead: 0, yaw: 0 }, dt, moving > 0, walk, run, wRun, cycle, cadence, input.kind === 'evade');
-+          if (input.stride !== undefined && moving) cycle += strideTo(cycle, input.stride, Math.abs(cycle - was) > 0.25 || !key.startsWith('carried:'), dt);
-           if (Math.abs(cycle - was) > 0.25) was = cycle; // (it has set off, or gone over to walking backward: no foot has come down in between)
-         }
-         const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
+ /** A chain's bone that lies on the ground (`lies`), or is bent no further, turned as `q` in the world: its tip is there, and what drove it on is spent. */
+ function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean, spent: boolean): void {
+   const child = chainsOf(model).child[bone];
 diff --git a/src/render/models/modelViews.ts b/src/render/models/modelViews.ts
-index 31ee77e79..a20521b94 100644
+index 31ee77e79..f1cda53f1 100644
 --- a/src/render/models/modelViews.ts
 +++ b/src/render/models/modelViews.ts
-@@ -10,21 +10,17 @@
+@@ -10,21 +10,16 @@
  import * as THREE from 'three';
  import type { Entity } from '../../core/ecs';
  import { bodyOf } from '../../data/bodies';
@@ -623,13 +702,14 @@ index 31ee77e79..a20521b94 100644
 -import { stooped } from '../../systems/hurt';
  import { roomOf } from '../../systems/squeeze';
 -import { heldAt, shownFrame } from '../../systems/heldBlows';
-+import { strideOf } from '../../systems/solidPose';
  import type { EyeNow } from '../creatureGlow';
  import type { Look } from '../creatureLook';
  import { drawnMatter, modelMatter } from '../creatureMatter';
-@@ -46,8 +42,8 @@ import type { CreatureModel } from './modelFormat';
+@@ -45,9 +40,10 @@ import { gleamOf, layGleam, type Shine } from './modelGleam';
+ import type { CreatureModel } from './modelFormat';
  import { createModelGlimpses } from './modelGlimpse';
  import { loadedModel } from './modelLoad';
++import type { LivingBodies } from './livingBodies';
  import { knockLoose } from './modelKnock';
 -import { inPlace, livingChains, livingPlayer, movedOf, quarryOf, woundOf } from './modelLiving';
 -import { OWN_STEP, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
@@ -646,16 +726,61 @@ index 31ee77e79..a20521b94 100644
  export { MODEL_LOD };
  const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
  
-@@ -332,7 +327,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+@@ -136,7 +131,8 @@ const HEAD = new Float32Array(16); // a row's first four texels, as the body bei
+ const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
+ const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
+ 
+-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
++/** `living`: the great adversaries' bodies that are played for the simulation as well (livingBodies.ts): those are drawn as they stand there, and every other is played here. */
++export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost, living?: LivingBodies): ModelViews {
+   const batches = batchesIn(scene);
+   const batchOf = batches.of;
+   const scratch = new Map<CreatureModel, PoseScratch>();
+@@ -183,20 +179,21 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+   const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
+   g.events.on('Teleported', ({ entity }) => { // however near it stands again it took no step there: its feet, its robe and what hangs from it begin anew where it was put (2026-12-29)
+     const body = bodies.get(entity);
+-    if (!body) return;
++    if (!body || living?.has(entity)) return;
+     body.x = Infinity;
+     body.chains.live = body.chains.drape.live = false;
+   });
+   g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
+     const fight = g.ecs.c.fight.get(entity);
+     if (phase > 0 && fight) {
+-      bodies.get(entity)?.player.act('phase', actsAt(fight), phase);
++      if (!living?.has(entity)) bodies.get(entity)?.player.act('phase', actsAt(fight), phase);
+       seated.act(entity, 'phase', actsAt(fight), phase);
+     }
+   });
+   const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first drawn
+   g.events.on('BodyAct', ({ entity, act }) => { // what a scene bids it do (data/cutscenes.ts `does`: the Hound's howl)
+     const body = bodies.get(entity);
++    if (living?.has(entity)) return;
+     if (body) body.player.act(act, time);
+     else bidden.set(entity, { act, at: time }); // (2026-12-22: Ghatanothoa comes up out of the floor as his scene opens, and it may open on the frame he is made: the act was lost, and he stood there whole)
+   });
+@@ -331,13 +328,16 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+       if (other && views.draw(other)) return sizes.set(d.id, sizes.get(other.id)!), true;
        let body = bodies.get(d.id);
        const spec = swarmOf(model);
++      const pin = pins.get(d.id);
++      const live = pin ? undefined : living?.shown(d, time, hear); // (the same model: it is told apart by the same creature and phase)
        if (!body || body.model !== model) {
 -        bodies.set(d.id, (body = { player: livingPlayer(model, bodyOf(d.def).height, (d.id * 0.6180339887) % 1), chains: livingChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
-+        bodies.set(d.id, (body = { player: livingPlayer(model, bodyOf(d.def).height, seedOf(d.id)), chains: livingChains(model, seedOf(d.id)), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
-         if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
+-        if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
++        bodies.set(d.id, (body = { player: live?.player ?? livingPlayer(model, bodyOf(d.def).height, seedOf(d.id)), chains: live?.chains ?? livingChains(model, seedOf(d.id)), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
++        if (!live && fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
          const bid = bidden.get(d.id);
-         if (bid) body.player.act(bid.act, bid.at);
-@@ -351,22 +346,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+-        if (bid) body.player.act(bid.act, bid.at);
++        if (bid && !live) body.player.act(bid.act, bid.at);
+         bidden.delete(d.id);
+       }
++      if (live) [body.player, body.chains] = [live.player, live.chains];
+       body.seen = true;
+       const down = fallen.of(d.id);
+       if (down && g.ecs.c.actor.get(d.id)?.move === 'death') { // it is the physics' now, and drawn with the rest that lie there
+@@ -351,30 +351,15 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
        if (down) fallen.release(d.id); // it stands again
        const dt = Math.min(0.1, Math.max(0, time - body.at));
        const a = g.ecs.c.actor.get(d.id);
@@ -675,12 +800,39 @@ index 31ee77e79..a20521b94 100644
 -        look: d.facing === undefined ? 0 : Math.atan2(Math.sin(d.facing - d.yaw), Math.cos(d.facing - d.yaw)),
 -        stage: fight?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
 -      };
+-      let pose = body.player.update(input, hear);
 +      const input = playInput(g, d, body, model, time, dt);
 +      const { kind } = input;
-+      input.stride = strideOf(g, d.id);
-       let pose = body.player.update(input, hear);
++      let pose = live ? live.pose : body.player.update(input, hear);
        seated.follow(d.id, d.cid, d.x, d.z, input);
        if (!Number.isFinite(pose.rot[3] + pose.rot[pose.rot.length - 1] + pose.pos[1])) { // never draw what is not a number: begin again from its rest
+         if (import.meta.env.DEV) console.warn('creature model: a pose that is not a number', JSON.stringify(input), JSON.stringify(body.player.state));
+         body.player = livingPlayer(model, bodyOf(d.def).height, input.seed);
+         pose = body.player.update(input, hear);
+       }
+-      const pin = pins.get(d.id);
+       if (pin && model.clips.has(pin.clip)) { // held at a frame, for a photograph
+         if (!pinned.has(model)) pinned.set(model, createPose(model.bones.length));
+         sampleClip(model.clips.get(pin.clip)!, pin.frame, (pose = pinned.get(model)!));
+@@ -473,7 +458,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+       const rows = batch.rows;
+       rows.set(HEAD, o);
+       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
+-      if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
++      if (d.def.squeeze && !live) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
+       if (struck && kind !== 'death' && comesApart(key)) {
+         lengths.want(model);
+         pages.want(meatOf(matterOf(key), goreOf(key)[1]));
+@@ -491,7 +476,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number,
+         wound(told);
+         knockLoose(model, body.chains, place, told);
+       });
+-      boneMatrices(model, struck && !wound ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
++      if (live) live.lay(px, py, pz, s, mats);
++      else boneMatrices(model, struck && !wound ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
+       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it (and what is cut from it keeps)
 diff --git a/src/systems/aloft.ts b/src/systems/aloft.ts
 new file mode 100644
 index 000000000..dd74782d6
@@ -1468,10 +1620,10 @@ index 000000000..8a4b64d5d
 +}
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 new file mode 100644
-index 000000000..89d3ea455
+index 000000000..296eee4e6
 --- /dev/null
 +++ b/src/systems/solidPose.ts
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,162 @@
 +/**
 + * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. A blade finds each where
 + * the clip of its blow has it, and out of a blow where it mostly is. Who walks into it meets what he sees: its feet where they were set down, its head turned to him, its tail and its
@@ -1513,8 +1665,6 @@ index 000000000..89d3ea455
 +export interface DrawnBodies {
 +  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
 +  step(e: Entity): Float32Array | null;
-+  /** Where in its stride it is, if it goes on its feet now. */
-+  stride(e: Entity): number | undefined;
 +}
 +const drawn = new WeakMap<Game, DrawnBodies>();
 +/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
@@ -1603,9 +1753,6 @@ index 000000000..89d3ea455
 +    k.plays = '';
 +  } else byClips(g, e, k, k.shape, true);
 +}
-+
-+/** Where in its stride a body that goes is, for the picture to keep to (render/models/modelViews.ts): the foot he is stopped by is the foot he sees. Undefined for one that stands, or is not followed here. */
-+export const strideOf = (g: Game, e: Entity): number | undefined => drawn.get(g)?.stride(e);
 +
 +/** How the parts of `e` stand now; the arrays are the body's own, read them before it is asked again. Null for a thing with no body. */
 +export function solidParts(g: Game, e: Entity): SolidParts | null {
@@ -1703,18 +1850,31 @@ index c7dafaf0a..b24d48fc9 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
 diff --git a/tests/asDrawn.ts b/tests/asDrawn.ts
 new file mode 100644
-index 000000000..d00d9f194
+index 000000000..f65ef3e23
 --- /dev/null
 +++ b/tests/asDrawn.ts
-@@ -0,0 +1,8 @@
-+/** The parts of the great adversaries of `g` where they are drawn (systems/solidPose.ts), as the game has them with its models loaded: the same living bodies, their models read from their files. */
+@@ -0,0 +1,21 @@
++/**
++ * The great adversaries of a game as the player sees them, in a test that draws nothing: the living bodies the picture and the simulation share
++ * (render/models/livingBodies.ts), their models read from their files.
++ */
 +
-+import { livingBodies } from '../src/render/models/livingBodies';
++import { livingBodies, type LivingBodies } from '../src/render/models/livingBodies';
 +import type { Game } from '../src/systems/components';
 +import { holdAsDrawn } from '../src/systems/solidPose';
 +import { loadedOf } from './lifeRig';
 +
-+export const asDrawn = (g: Game): void => holdAsDrawn(g, livingBodies(g, loadedOf));
++const played = new WeakMap<Game, LivingBodies>();
++
++/** The bodies of `g` as its picture has them. */
++export function picturesOf(g: Game): LivingBodies {
++  let p = played.get(g);
++  if (!p) played.set(g, (p = livingBodies(g, loadedOf)));
++  return p;
++}
++
++/** From now on the investigator of `g` is held off where they are drawn, as in the game with its models loaded; without this, by their clips, as where they are not. */
++export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
 index 000000000..3c983c165
@@ -1965,10 +2125,10 @@ index 000000000..3c983c165
 +});
 diff --git a/tests/bossSolidPose.test.ts b/tests/bossSolidPose.test.ts
 new file mode 100644
-index 000000000..f3cdd19c2
+index 000000000..59fb71ab5
 --- /dev/null
 +++ b/tests/bossSolidPose.test.ts
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,70 @@
 +/**
 + * Where a great adversary's parts hold the investigator off is where they are drawn (systems/solidPose.ts, render/models/livingBodies.ts, docs/BOSS_SOLID.md): as it comes up to
 + * him, turns with him, stands before him, strikes and reels, its parts as the simulation has them stand where the picture has them, whatever rate the screen draws at; and where
@@ -1979,7 +2139,7 @@ index 000000000..f3cdd19c2
 +import { startMove } from '../src/systems/actions';
 +import { stepGame } from '../src/systems/game';
 +import { partsNow } from '../src/systems/hurtParts';
-+import { solidParts, strideOf } from '../src/systems/solidPose';
++import { solidParts } from '../src/systems/solidPose';
 +import { drawnBody } from './drawnBody';
 +import { ahead, FIGHTS, hush, put, set } from './solidMeasure';
 +
@@ -2037,14 +2197,13 @@ index 000000000..f3cdd19c2
 +    }
 +    const [p, blade] = [solidParts(g, boss)!, partsNow(g, boss)!];
 +    for (let i = 0; i < p.n * 7; i++) expect(p.caps[i]).toBeCloseTo(blade.caps[i], 3);
-+    expect(strideOf(g, boss)).toBeUndefined();
 +  });
 +});
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
-index cd26a74cb..84f0e842f 100644
+index cd26a74cb..2ce8fc0e9 100644
 --- a/tests/drawnBody.ts
 +++ b/tests/drawnBody.ts
-@@ -1,77 +1,88 @@
+@@ -1,77 +1,58 @@
  /**
   * A great adversary's body as the player sees it while the game runs, for tests and measures of what is drawn against what the simulation knows
   * (render/models/modelViews.ts `draw`): its clips, its gait on the ground it covers, the life laid over them, what hangs from it. Asked once after
@@ -2054,31 +2213,30 @@ index cd26a74cb..84f0e842f 100644
  
  import type { Entity } from '../src/core/ecs';
  import { bodyOf } from '../src/data/bodies';
- import { assetAt } from '../src/data/modelAssets';
+-import { assetAt } from '../src/data/modelAssets';
 -import { castOf } from '../src/data/motion/casts';
  import type { Variant } from '../src/data/registry';
-+import { capsulesDrawn } from '../src/render/models/livingBodies';
- import type { CreatureModel } from '../src/render/models/modelFormat';
+-import type { CreatureModel } from '../src/render/models/modelFormat';
 -import { inPlace, livingChains, livingPlayer, movedOf, quarryOf } from '../src/render/models/modelLiving';
 -import { capsulesNow } from '../src/render/models/modelParts';
 -import type { ModelPlayer, MoveKind } from '../src/render/models/modelPlayer';
-+import { livingChains, livingPlayer, playInput, seedOf } from '../src/render/models/modelLiving';
-+import type { ModelPlayer } from '../src/render/models/modelPlayer';
- import { boneMatrices, createScratch, type ChainState, type PoseScratch } from '../src/render/models/modelPose';
+-import { boneMatrices, createScratch, type ChainState, type PoseScratch } from '../src/render/models/modelPose';
 -import { moveDef } from '../src/systems/actions';
++import { capsulesDrawn } from '../src/render/models/livingBodies';
++import { createScratch, type PoseScratch } from '../src/render/models/modelPose';
 +import { aloftLift } from '../src/systems/aloft';
  import { hoverOf, type Game } from '../src/systems/components';
  import { resolveCreature } from '../src/systems/creatures';
- import { actBegins } from '../src/systems/fightPhase';
+-import { actBegins } from '../src/systems/fightPhase';
 -import { heldAt, shownFrame } from '../src/systems/heldBlows';
 -import { stooped } from '../src/systems/hurt';
-+import { strideOf } from '../src/systems/solidPose';
-+import { seaTimeOf } from '../src/systems/waterFall';
- import { loadedOf } from './lifeRig';
- 
+-import { loadedOf } from './lifeRig';
+-
 -const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']);
 -const TICK = 1 / 60;
--
++import { seaTimeOf } from '../src/systems/waterFall';
++import { picturesOf } from './asDrawn';
+ 
  export interface Drawn {
 -  /** Its parts' capsules as they are drawn after this step, seven floats each, in the shape's own order; undefined for a body with no model. */
 +  /** Its parts' capsules as they were last drawn, seven floats each, in the shape's own order; undefined for a body with no model. */
@@ -2094,52 +2252,32 @@ index cd26a74cb..84f0e842f 100644
 -  const height = bodyOf(def).height;
 -  const seed = (e * 0.6180339887) % 1;
 -  let time = 1;
-+  const { height } = bodyOf(def);
-+  const seed = seedOf(e);
-   let on: { model: CreatureModel; player: ModelPlayer; chains: ChainState; scratch: PoseScratch; mats: Float32Array } | undefined;
-   let was: { x: number; z: number; yaw: number } | undefined;
+-  let on: { model: CreatureModel; player: ModelPlayer; chains: ChainState; scratch: PoseScratch; mats: Float32Array } | undefined;
+-  let was: { x: number; z: number; yaw: number } | undefined;
 -  g.events.on('BossPhase', ({ entity }) => {
+-    const f = c.fight.get(entity);
+-    if (entity === e && f) on?.player.act('phase', time + (actBegins(f) - f.frames) / 60, f.phase);
+-  });
++  const { height } = bodyOf(def);
++  const pictures = picturesOf(g);
++  let scratch: PoseScratch | undefined;
++  let mats = new Float32Array(0);
 +  let caps: Float32Array | undefined;
 +  let owed = 0; // pictures yet to be drawn, of the time that has gone by
-+  let drawnAt = -Infinity;
-+  g.events.on('BossPhase', ({ entity, phase }) => {
-     const f = c.fight.get(entity);
--    if (entity === e && f) on?.player.act('phase', time + (actBegins(f) - f.frames) / 60, f.phase);
-+    if (entity === e && f && phase > 0) on?.player.act('phase', seaTimeOf(g) + (actBegins(f) - f.frames) / 60, f.phase);
-+  });
-+  g.events.on('BodyAct', ({ entity, act }) => {
-+    if (entity === e) on?.player.act(act, seaTimeOf(g));
-   });
-+  g.events.on('Teleported', ({ entity }) => {
-+    if (entity !== e || !on) return;
-+    was = { x: Infinity, z: 0, yaw: 0 };
-+    on.chains.live = on.chains.drape.live = false;
-+  });
 +  const draw = (alpha: number): void => {
 +    const tr = c.transform.get(e)!;
-+    const asset = assetAt(def, c.fight.get(e)?.phase)!;
-+    const time = seaTimeOf(g) + alpha / 60; // (main.ts `render`)
-+    if (on?.model.id !== asset) {
-+      const model = loadedOf(asset);
-+      const n = model.bones.length;
-+      on = { model, player: livingPlayer(model, height, seed), chains: livingChains(model, seed), scratch: createScratch(n), mats: new Float32Array(n * 12) };
-+    }
-+    const { model, player, chains, scratch, mats } = on;
 +    const post = c.body.get(e)!.post;
-+    const k = alpha;
-+    const faces = tr.prevYaw + Math.atan2(Math.sin(tr.yaw - tr.prevYaw), Math.cos(tr.yaw - tr.prevYaw)) * k;
++    const faces = tr.prevYaw + Math.atan2(Math.sin(tr.yaw - tr.prevYaw), Math.cos(tr.yaw - tr.prevYaw)) * alpha;
 +    const at = {
-+      id: e, def, x: tr.prev.x + (tr.pos.x - tr.prev.x) * k, y: tr.prev.y + (tr.pos.y - tr.prev.y) * k + hoverOf(c.brain.get(e)) + aloftLift(c.actor.get(e)), z: tr.prev.z + (tr.pos.z - tr.prev.z) * k,
++      id: e, def, x: tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, y: tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + hoverOf(c.brain.get(e)) + aloftLift(c.actor.get(e)), z: tr.prev.z + (tr.pos.z - tr.prev.z) * alpha,
 +      yaw: post ?? faces, facing: post === undefined ? undefined : faces, alpha, voice: 0,
 +    };
-+    const dt = Math.min(0.1, Math.max(0, time - drawnAt));
-+    drawnAt = time;
-+    const input = playInput(g, at, was ?? at, model, time, dt);
-+    input.stride = strideOf(g, e);
-+    const pose = player.update(input);
-+    boneMatrices(model, pose, { x: at.x, y: at.y, z: at.z, yaw: at.yaw, scale: height / model.height }, scratch, mats, 0, chains, dt, time);
-+    was = { x: at.x, z: at.z, yaw: at.yaw };
-+    caps = capsulesDrawn(model, pose, mats, height / model.height);
++    const body = pictures.shown(at, seaTimeOf(g) + alpha / 60, () => undefined); // (main.ts `render`)
++    if (!body) return void (caps = undefined);
++    const bones = body.model.bones.length;
++    if (mats.length !== bones * 12) [scratch, mats] = [createScratch(bones), new Float32Array(bones * 12)];
++    body.lay(at.x, at.y, at.z, scratch!, mats);
++    caps = capsulesDrawn(body.model, body.pose, mats, height / body.model.height);
 +  };
    return {
      step() {
@@ -2170,7 +2308,7 @@ index cd26a74cb..84f0e842f 100644
 -      boneMatrices(model, pose, { ...at, scale: height / model.height }, scratch, mats, 0, chains, TICK, time);
 -      was = at;
 -      return capsulesNow(model, mats, height / model.height);
-+      if (!c.transform.has(e) || !assetAt(def, c.fight.get(e)?.phase)) return undefined;
++      if (!c.transform.has(e)) return undefined;
 +      owed += hz / 60;
 +      const n = Math.floor(owed + 1e-9);
 +      for (let i = 1; i <= n; i++) draw(Math.min(1, (i - (owed - hz / 60)) / (hz / 60)));
