@@ -61,13 +61,13 @@ const chambers: readonly ChamberDef[] = [
   },
   {
     id: 'tower', kind: 'stair', at: [-8.5, -6, -30.5], shape: { kind: 'round', r: 4.8 }, high: 22, roof: { kind: 'beams' }, skin: 'castle',
-    decks: [ // one turn and a half and more, always to the left as one climbs, with an open eye
+    decks: [ // two turns and a half, always to the left as one climbs, with an open eye
       { kind: 'spiral', at: [0, 0], r0: 2.2, r1: 4.8, y0: -6, y1: 0, from: 40, sweep: -190, core: 'open', rail: ['iron', null] },
       landing([0, 0], 2.2, 4.8, 0, 210, -60, { rail: ['iron', null] }),
       { kind: 'spiral', at: [0, 0], r0: 2.2, r1: 4.8, y0: 0, y1: 5, from: 150, sweep: -220, core: 'open', rail: ['iron', null] },
       landing([0, 0], 2.2, 4.8, 5, 290, -40, { rail: ['iron', null] }),
-      { kind: 'spiral', at: [0, 0], r0: 2.2, r1: 4.8, y0: 5, y1: 11.5, from: 250, sweep: -200, core: 'open', rail: ['iron', null] },
-      landing([0, 0], 2.2, 4.8, 11.5, 50, -190, { rail: ['iron', null] }),
+      { kind: 'spiral', at: [0, 0], r0: 2.2, r1: 4.8, y0: 5, y1: 11.5, from: 250, sweep: -500, core: 'open', rail: ['iron', null] }, // (more than a whole turn: it winds over itself)
+      landing([0, 0], 2.2, 4.8, 11.5, 110, -110, { rail: ['iron', null] }),
       { kind: 'floor', at: [0, 0], shape: { kind: 'round', r: 2.25 }, y: 11.5, rail: 'iron' }, // a table over the eye
       { kind: 'ladder', at: [0, 1.1], face: 0, y0: 11.5, y1: 17.2, look: 'wood' },
     ],

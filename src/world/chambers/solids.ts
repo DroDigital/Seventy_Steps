@@ -475,6 +475,8 @@ function pitParts(m: Making): void {
   }
 }
 
+const CORNERS = [[0, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]] as const;
+
 /** What stands in the chamber, and its roof. */
 function standing(m: Making): void {
   const { c, parts } = m;
@@ -504,12 +506,10 @@ function standing(m: Making): void {
   for (const q of strips(over, c.frame, Math.min(level, 6), level, 0.35)) {
     const o = toWorld(c.frame, q.u, q.v);
     let [low, high] = [Infinity, -Infinity];
-    for (const s of [-1, 0, 1]) {
-      for (const t of [-1, 0, 1]) {
-        const h = c.roof(q.u + q.hu * s, q.v + q.hv * t);
-        low = Math.min(low, h);
-        high = Math.max(high, Number.isFinite(h) ? h : -Infinity);
-      }
+    for (const [s, t] of CORNERS) { // (every roof here is lowest at the edge of a piece of it)
+      const h = c.roof(q.u + q.hu * s, q.v + q.hv * t);
+      low = Math.min(low, h);
+      high = Math.max(high, Number.isFinite(h) ? h : -Infinity);
     }
     if (!Number.isFinite(low)) continue; // (a dome's eye)
     parts.push({ what: 'roof', room: c.index, collider: box(o.x, o.z, q.hu + 0.05, q.hv + 0.05, c.frame.sin, -c.frame.cos, c.floor + low, c.floor + Math.max(low, high) + 0.4) });

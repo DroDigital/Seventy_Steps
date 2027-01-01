@@ -22,7 +22,7 @@ import type { V3, XZ } from '../../core/geom';
 import { CHAMBER } from '../../data/chambers';
 import { colliderBounds, toBoxFrame, type Collider } from '../colliders';
 import type { DungeonLayout } from '../dungeonKit';
-import { inBox, inside, insideRegion, toFrame } from './outline';
+import { inBox, inside, toFrame } from './outline';
 import type { Solids } from './solids';
 import { inThroat, standsIn } from './surfaces';
 import type { ChamberLayout, Surface } from './types';
@@ -53,6 +53,7 @@ export interface Nav {
   nz: number;
   first: Int32Array;
   at: Int32Array;
+  part: Int16Array; // the piece of the net it is in: one walks between two places of the same piece, and of no others
   marks: Float32Array[]; // from each landmark, the length to every place by any means
 }
 
@@ -63,7 +64,7 @@ export interface NavStep extends V3 {
 }
 
 const G = CHAMBER.nav;
-const REACH = 1.25; // metres to which a place knows its room about it
+const REACH = 1; // metres to which a place knows its room about it
 const NEAR = 0.27; // metres from a solid, nearer than which there is no place: two that are joined can have no wall between them
 const TALL = CHAMBER.body.h;
 const STEP = CHAMBER.step;
@@ -109,11 +110,29 @@ class Places {
   }
 }
 
-interface Link {
-  a: number;
-  b: number;
-  cost: number;
-  by: number;
+/** The links as they are found. */
+class Links {
+  n = 0;
+  a = new Int32Array(1 << 16);
+  b = new Int32Array(1 << 16);
+  cost = new Float32Array(1 << 16);
+  by = new Uint8Array(1 << 16);
+  push(a: number, b: number, cost: number, by: number): void {
+    if (this.n === this.a.length) {
+      const grown = <T extends Int32Array | Float32Array | Uint8Array>(from: T, to: T): T => {
+        to.set(from as never);
+        return to;
+      };
+      this.a = grown(this.a, new Int32Array(this.n * 2));
+      this.b = grown(this.b, new Int32Array(this.n * 2));
+      this.cost = grown(this.cost, new Float32Array(this.n * 2));
+      this.by = grown(this.by, new Uint8Array(this.n * 2));
+    }
+    this.a[this.n] = a;
+    this.b[this.n] = b;
+    this.cost[this.n] = cost;
+    this.by[this.n++] = by;
+  }
 }
 
 const over: { y: number; under: number; of: Surface | null }[] = [];
@@ -168,10 +187,8 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
   const spotZ = (j: number): number => z0 + (j + 0.5) * G;
 
   // The grid: every floor with room for a body over it.
-  const mine: number[][] = Array.from({ length: nx * nz }, () => NONE);
-  const put = (k: number, i: number): void => {
-    if (mine[k] === NONE) mine[k] = [i];
-    else mine[k]!.push(i);
+  const put = (k: number, y: number, x: number, z: number, room: number, way: number, of: Surface | null): void => {
+    p.add(x, y, z, room, way, of && of.kind !== 'floor' && !isPit(of) ? of.of : -1, of);
     cell.push(k);
   };
   for (const c of q.list) {
@@ -179,7 +196,7 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     for (let i = Math.floor((c.box.x0 - x0) / G); i <= (c.box.x1 - x0) / G; i++) {
       for (let j = Math.floor((c.box.z0 - z0) / G); j <= (c.box.z1 - z0) / G; j++) {
         const [x, z] = [spot(i), spotZ(j)];
-        roomFor(c, low, x, z, (y, of) => put(i * nz + j, p.add(x, y, z, c.index, -1, of && of.kind !== 'floor' && !isPit(of) ? of.of : -1, of)));
+        roomFor(c, low, x, z, (y, of) => put(i * nz + j, y, x, z, c.index, -1, of));
       }
     }
   }
@@ -189,41 +206,36 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
       for (let j = Math.floor((w.box.z0 - z0) / G); j <= (w.box.z1 - z0) / G; j++) {
         const [x, z] = [spot(i), spotZ(j)];
         if (!inThroat(w, x, z) || inside(w.a.chamber!.outline, x, z) || (w.b && inside(w.b.chamber!.outline, x, z))) continue;
-        put(i * nz + j, p.add(x, w.sill, z, w.a.index, w.index, -1, null));
+        put(i * nz + j, w.sill, x, z, w.a.index, w.index, null);
       }
     }
   }
   const onGrid = p.x.length;
+  const mine = bySquare(cell, nx * nz);
 
   // How far each is from the solids about it.
-  const stop = solids.parts.filter((s) => s.what !== 'roof').map((s) => s.collider);
-  for (const c of stop) {
-    const b = colliderBounds(c);
-    for (let i = Math.max(0, Math.floor((b.x0 - REACH - x0) / G)); i <= Math.min(nx - 1, (b.x1 + REACH - x0) / G); i++) {
-      for (let j = Math.max(0, Math.floor((b.z0 - REACH - z0) / G)); j <= Math.min(nz - 1, (b.z1 + REACH - z0) / G); j++) {
-        const here = mine[i * nz + j]!;
-        if (here === NONE) continue;
-        let gap = -1;
-        for (const n of here) {
-          if (!meetsBody(c, p.y[n]!)) continue;
-          if (gap < 0) gap = gapOf(c, spot(i), spotZ(j));
-          if (gap < p.clear[n]!) p.clear[n] = gap;
-        }
-      }
-    }
-  }
+  const stop: Collider[] = [];
+  for (const s of solids.parts) if (s.what !== 'roof') stop.push(s.collider);
+  for (const c of stop) measure(c, x0, z0, nx, nz, mine, p);
   const free = (n: number): boolean => p.clear[n]! >= NEAR;
 
   // Each joined to the one beside it.
-  const links: Link[] = [];
+  const links = new Links();
   const turnOf = (s: Surface): number => (s.spiral ? ((s.y1 - s.y0) * Math.PI) / Math.abs(s.spiral.sweep) : Infinity); // half of what it climbs in one turn
   const joined = (a: number, k: number): number => {
-    let [best, off] = [-1, Infinity];
-    for (const b of mine[k]!) {
+    let best = -1;
+    let off = Infinity;
+    for (let q = mine.first[k]!; q < mine.first[k + 1]!; q++) {
+      const b = mine.at[q]!;
       if (!free(b)) continue;
       const dy = Math.abs(p.y[a]! - p.y[b]!);
-      const s = p.of[a];
-      if (dy < off && (dy <= STEP || (!!s && s === p.of[b] && (s.climb || s.spiral) && dy <= Math.min(1.3, turnOf(s))))) [best, off] = [b, dy];
+      if (dy >= off) continue;
+      if (dy > STEP) {
+        const s = p.of[a];
+        if (!s || s !== p.of[b] || !(s.climb || s.spiral) || dy > Math.min(1.3, turnOf(s))) continue;
+      }
+      best = b;
+      off = dy;
     }
     return best;
   };
@@ -232,16 +244,22 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     const tight = Math.min(p.clear[a]!, p.clear[b]!);
     return Math.hypot(p.x[a]! - p.x[b]!, p.y[a]! - p.y[b]!, p.z[a]! - p.z[b]!) * (tight < 0.45 ? 1.7 : tight < 0.8 ? 1.25 : 1);
   };
-  const both = (a: number, b: number): void => void links.push({ a, b, cost: price(a, b), by: BY.walk }, { a: b, b: a, cost: price(a, b), by: BY.walk });
+  const both = (a: number, b: number): void => {
+    const cost = price(a, b);
+    links.push(a, b, cost, BY.walk);
+    links.push(b, a, cost, BY.walk);
+  };
   for (let a = 0; a < onGrid; a++) {
     if (!free(a)) continue;
     const k = cell[a]!;
-    const [e, n] = [joined(a, k + nz), joined(a, k + 1)];
+    const e = joined(a, k + nz);
+    const n = joined(a, k + 1);
     if (e >= 0 && joined(e, k) === a) both(a, (east[a] = e));
     if (n >= 0 && joined(n, k) === a) both(a, (north[a] = n));
   }
   for (let a = 0; a < onGrid; a++) { // and across the corners, where both ways round are free
-    const [e, n] = [east[a]!, north[a]!];
+    const e = east[a]!;
+    const n = north[a]!;
     if (e >= 0 && n >= 0 && north[e]! >= 0 && north[e] === east[n]) {
       both(a, north[e]!);
       both(e, n);
@@ -269,7 +287,8 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     const some: { n: number; d: number }[] = [];
     for (let i = Math.max(0, Math.floor((x - far - x0) / G)); i <= Math.min(nx - 1, (x + far - x0) / G); i++) {
       for (let j = Math.max(0, Math.floor((z - far - z0) / G)); j <= Math.min(nz - 1, (z + far - z0) / G); j++) {
-        for (const n of mine[i * nz + j]!) {
+        for (let q = mine.first[i * nz + j]!; q < mine.first[i * nz + j + 1]!; q++) {
+          const n = mine.at[q]!;
           const off = Math.hypot(p.x[n]! - x, p.z[n]! - z);
           if (free(n) && off <= far && Math.abs(p.y[n]! - y) <= STEP) some.push({ n, d: off });
         }
@@ -322,14 +341,17 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     let [best, top] = [-1, -Infinity];
     for (let i = Math.max(0, Math.floor((x - 0.6 - x0) / G)); i <= Math.min(nx - 1, (x + 0.6 - x0) / G); i++) {
       for (let j = Math.max(0, Math.floor((z - 0.6 - z0) / G)); j <= Math.min(nz - 1, (z + 0.6 - z0) / G); j++) {
-        for (const n of mine[i * nz + j]!) if (free(n) && p.y[n]! < y - STEP && p.y[n]! > top + 0.01) [best, top] = [n, p.y[n]!];
+        for (let q = mine.first[i * nz + j]!; q < mine.first[i * nz + j + 1]!; q++) {
+          const n = mine.at[q]!;
+          if (free(n) && p.y[n]! < y - STEP && p.y[n]! > top + 0.01) [best, top] = [n, p.y[n]!];
+        }
       }
     }
     return best;
   };
   const falls = (from: number, to: number): void => {
     const deep = p.y[from]! - p.y[to]!;
-    if (deep <= CHAMBER.drop.most) links.push({ a: from, b: to, cost: 1 + deep / 4, by: BY.drop });
+    if (deep <= CHAMBER.drop.most) links.push(from, to, 1 + deep / 4, BY.drop);
   };
 
   for (const w of q.ways) {
@@ -384,7 +406,8 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
       });
       if (ends[0]! < 0 || ends[1]! < 0) continue;
       const cost = 1 + ((l.y1 - l.y0) / CHAMBER.ladder.speed) * 3;
-      links.push({ a: ends[0]!, b: ends[1]!, cost, by: BY.ladder }, { a: ends[1]!, b: ends[0]!, cost, by: BY.ladder });
+      links.push(ends[0]!, ends[1]!, cost, BY.ladder);
+      links.push(ends[1]!, ends[0]!, cost, BY.ladder);
     }
     for (const l of c.lifts) {
       const cars = l.stops.map((y) => {
@@ -402,12 +425,15 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
             for (const g of near) if (!insideCar(l.floor, p.x[g]!, p.z[g]!)) seen.add(g);
           }
         });
-        for (const g of seen) links.push({ a: car, b: g, cost: 1, by: BY.lift }, { a: g, b: car, cost: 1, by: BY.lift });
+        for (const g of seen) {
+          links.push(car, g, 1, BY.lift);
+          links.push(g, car, 1, BY.lift);
+        }
         return car;
       });
       for (let i = 0; i < cars.length; i++) {
         for (let j = 0; j < cars.length; j++) {
-          if (i !== j) links.push({ a: cars[i]!, b: cars[j]!, cost: 6 + (Math.abs(l.stops[i]! - l.stops[j]!) / CHAMBER.lift.speed) * 3, by: BY.lift });
+          if (i !== j) links.push(cars[i]!, cars[j]!, 6 + (Math.abs(l.stops[i]! - l.stops[j]!) / CHAMBER.lift.speed) * 3, BY.lift);
         }
       }
     }
@@ -440,39 +466,121 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     });
   }
 
-  // All of it in flat arrays, without the places that came to nothing.
+  return flat(p, links, x0, z0, nx, nz);
+}
+
+/** How near a collider comes to the places about it. (Each square is asked thousands of times over, so what pushOut works out anew for every body is worked out once.) */
+function measure(c: Collider, x0: number, z0: number, nx: number, nz: number, mine: Squares, p: Places): void {
+  const b = colliderBounds(c);
+  const turned = c.kind === 'obox';
+  const sin = turned ? Math.sin(c.yaw) : 0;
+  const cos = turned ? Math.cos(c.yaw) : 0;
+  const j0 = Math.max(0, Math.floor((b.z0 - REACH - z0) / G));
+  const j1 = Math.min(nz - 1, Math.floor((b.z1 + REACH - z0) / G));
+  for (let i = Math.max(0, Math.floor((b.x0 - REACH - x0) / G)); i <= Math.min(nx - 1, (b.x1 + REACH - x0) / G); i++) {
+    const x = x0 + (i + 0.5) * G;
+    for (let j = j0; j <= j1; j++) {
+      const last = mine.first[i * nz + j + 1]!;
+      let gap = -1;
+      for (let q = mine.first[i * nz + j]!; q < last; q++) {
+        const n = mine.at[q]!;
+        if (!meetsBody(c, p.y[n]!)) continue;
+        if (gap < 0) {
+          const z = z0 + (j + 0.5) * G;
+          if (turned) {
+            const u = (x - c.x) * cos - (z - c.z) * sin;
+            const v = (x - c.x) * sin + (z - c.z) * cos;
+            const du = Math.max(0, Math.abs(u) - c.hx);
+            const dv = Math.max(0, Math.abs(v) - c.hz);
+            gap = c.side && v <= c.hz ? Infinity : Math.sqrt(du * du + dv * dv);
+          } else gap = gapOf(c, x, z);
+        }
+        if (gap < p.clear[n]!) p.clear[n] = gap;
+      }
+    }
+  }
+}
+
+/** All of it in flat arrays, without the places that came to nothing. */
+function flat(p: Places, links: Links, x0: number, z0: number, nx: number, nz: number): Nav {
   const kept = new Int32Array(p.x.length).fill(-1);
   const has = new Uint8Array(p.x.length);
-  for (const l of links) has[l.a] = has[l.b] = 1;
+  const many = links.n;
+  for (let i = 0; i < many; i++) {
+    has[links.a[i]!] = 1;
+    has[links.b[i]!] = 1;
+  }
   let n = 0;
   for (let i = 0; i < p.x.length; i++) if (has[i]) kept[i] = n++;
   const nav: Nav = {
     n, x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), clear: new Float32Array(n), room: new Int16Array(n), way: new Int16Array(n), on: new Int16Array(n),
-    start: new Int32Array(n + 1), to: new Int32Array(links.length), cost: new Float32Array(links.length), by: new Uint8Array(links.length),
-    x0, z0, nx, nz, first: new Int32Array(nx * nz + 1), at: new Int32Array(n), marks: [],
+    start: new Int32Array(n + 1), to: new Int32Array(many), cost: new Float32Array(many), by: new Uint8Array(many),
+    x0, z0, nx, nz, first: new Int32Array(0), at: new Int32Array(0), part: new Int16Array(n), marks: [],
   };
   for (let i = 0; i < p.x.length; i++) {
     const k = kept[i]!;
     if (k < 0) continue;
-    [nav.x[k], nav.y[k], nav.z[k], nav.clear[k], nav.room[k], nav.way[k], nav.on[k]] = [p.x[i]!, p.y[i]!, p.z[i]!, p.clear[i]!, p.room[i]!, p.way[i]!, p.on[i]!];
+    nav.x[k] = p.x[i]!;
+    nav.y[k] = p.y[i]!;
+    nav.z[k] = p.z[i]!;
+    nav.clear[k] = p.clear[i]!;
+    nav.room[k] = p.room[i]!;
+    nav.way[k] = p.way[i]!;
+    nav.on[k] = p.on[i]!;
   }
-  for (const l of links) nav.start[kept[l.a]! + 1]!++;
+  for (let i = 0; i < many; i++) nav.start[kept[links.a[i]!]! + 1]!++;
   for (let i = 0; i < n; i++) nav.start[i + 1]! += nav.start[i]!;
   const fill = nav.start.slice();
-  for (const l of links) {
-    const k = fill[kept[l.a]!]!++;
-    [nav.to[k], nav.cost[k], nav.by[k]] = [kept[l.b]!, l.cost, l.by];
+  for (let i = 0; i < many; i++) {
+    const k = fill[kept[links.a[i]!]!]!++;
+    nav.to[k] = kept[links.b[i]!]!;
+    nav.cost[k] = links.cost[i]!;
+    nav.by[k] = links.by[i]!;
   }
-  const square = (k: number): number => Math.floor((nav.x[k]! - x0) / G) * nz + Math.floor((nav.z[k]! - z0) / G);
-  for (let i = 0; i < n; i++) nav.first[square(i) + 1]!++;
-  for (let k = 0; k < nx * nz; k++) nav.first[k + 1]! += nav.first[k]!;
-  const next = nav.first.slice();
-  for (let i = 0; i < n; i++) nav.at[next[square(i)]!++] = i;
+  const square = new Int32Array(n);
+  for (let i = 0; i < n; i++) square[i] = Math.floor((nav.x[i]! - x0) / G) * nz + Math.floor((nav.z[i]! - z0) / G);
+  Object.assign(nav, bySquare(square, nx * nz));
+  pieces(nav);
   nav.marks = landmarks(nav);
   return nav;
 }
 
-const NONE: number[] = [];
+/** Numbers the pieces of the net that are joined by walking. */
+function pieces(nav: Nav): void {
+  const queue = new Int32Array(nav.n);
+  let part = 0;
+  for (let from = 0; from < nav.n; from++) {
+    if (nav.part[from]) continue;
+    nav.part[from] = ++part;
+    queue[0] = from;
+    for (let many = 1; many > 0; ) {
+      const a = queue[--many]!;
+      for (let k = nav.start[a]!; k < nav.start[a + 1]!; k++) {
+        const b = nav.to[k]!;
+        if (nav.by[k] !== BY.walk || nav.part[b]) continue;
+        nav.part[b] = part;
+        queue[many++] = b;
+      }
+    }
+  }
+}
+
+/** Which places each square of the grid holds: those of square k are at[first[k]] to at[first[k + 1]]. */
+interface Squares {
+  first: Int32Array;
+  at: Int32Array;
+}
+
+function bySquare(square: ArrayLike<number>, squares: number): Squares {
+  const first = new Int32Array(squares + 1);
+  const at = new Int32Array(square.length);
+  for (let i = 0; i < square.length; i++) first[square[i]! + 1]!++;
+  for (let k = 0; k < squares; k++) first[k + 1]! += first[k]!;
+  const next = first.slice();
+  for (let i = 0; i < square.length; i++) at[next[square[i]!]!++] = i;
+  return { first, at };
+}
+
 const isPit = (s: Surface): boolean => s.kind === 'basin' || s.kind === 'pool' || s.kind === 'chasm';
 const insideCar = (floor: readonly XZ[], x: number, z: number): boolean => inside(floor, x, z);
 
@@ -486,8 +594,9 @@ let cameBy = new Uint8Array(0);
 let seen = new Int32Array(0);
 let done = new Int32Array(0);
 let run = 0;
-const heapKey: number[] = [];
-const heapOf: number[] = [];
+let heapKey = new Float32Array(1024);
+let heapOf = new Int32Array(1024);
+let heap = 0; // how many are in it
 
 function ready(n: number): void {
   if (size < n) {
@@ -500,13 +609,18 @@ function ready(n: number): void {
     run = 0;
   }
   run++;
-  heapKey.length = heapOf.length = 0;
+  heap = 0;
 }
 
 function push(key: number, n: number): void {
-  let i = heapKey.length;
-  heapKey.push(key);
-  heapOf.push(n);
+  if (heap === heapKey.length) {
+    const [keys, of] = [new Float32Array(heap * 2), new Int32Array(heap * 2)];
+    keys.set(heapKey);
+    of.set(heapOf);
+    heapKey = keys;
+    heapOf = of;
+  }
+  let i = heap++;
   while (i > 0) {
     const up = (i - 1) >> 1;
     if (heapKey[up]! <= key) break;
@@ -520,22 +634,20 @@ function push(key: number, n: number): void {
 
 function pop(): number {
   const top = heapOf[0]!;
-  const [key, n] = [heapKey.pop()!, heapOf.pop()!];
-  const long = heapKey.length;
-  if (long) {
-    let i = 0;
-    for (;;) {
-      let k = 2 * i + 1;
-      if (k >= long) break;
-      if (k + 1 < long && heapKey[k + 1]! < heapKey[k]!) k++;
-      if (heapKey[k]! >= key) break;
-      heapKey[i] = heapKey[k]!;
-      heapOf[i] = heapOf[k]!;
-      i = k;
-    }
-    heapKey[i] = key;
-    heapOf[i] = n;
+  const key = heapKey[--heap]!;
+  const n = heapOf[heap]!;
+  let i = 0;
+  for (;;) {
+    let k = 2 * i + 1;
+    if (k >= heap) break;
+    if (k + 1 < heap && heapKey[k + 1]! < heapKey[k]!) k++;
+    if (heapKey[k]! >= key) break;
+    heapKey[i] = heapKey[k]!;
+    heapOf[i] = heapOf[k]!;
+    i = k;
   }
+  heapKey[i] = key;
+  heapOf[i] = n;
   return top;
 }
 
@@ -545,14 +657,14 @@ function spread(nav: Nav, from: number, by: number): Float32Array {
   ready(nav.n);
   out[from] = 0;
   push(0, from);
-  while (heapKey.length) {
+  while (heap) {
     const key = heapKey[0]!;
     const a = pop();
     if (key > out[a]!) continue;
     for (let k = nav.start[a]!; k < nav.start[a + 1]!; k++) {
       if (!(nav.by[k]! & by)) continue;
       const b = nav.to[k]!;
-      const g = Math.fround(out[a]! + nav.cost[k]!);
+      const g = Math.fround(key + nav.cost[k]!);
       if (g < out[b]!) {
         out[b] = g;
         push(g, b);
@@ -621,7 +733,7 @@ export interface Going {
 
 /** The places of the net from one to another by the shortest way; null where none leads. */
 export function nodesTo(nav: Nav, from: number, to: number, { by = BY.walk, r = CHAMBER.body.r, shut, most = Infinity }: Going = {}): { n: number; by: number }[] | null {
-  if (from < 0 || to < 0) return null;
+  if (from < 0 || to < 0 || (by === BY.walk && nav.part[from] !== nav.part[to])) return null;
   ready(nav.n);
   const [tx, ty, tz] = [nav.x[to]!, nav.y[to]!, nav.z[to]!];
   const guess = (n: number): number => {
@@ -636,7 +748,7 @@ export function nodesTo(nav: Nav, from: number, to: number, { by = BY.walk, r = 
   seen[from] = run;
   came[from] = -1;
   push(guess(from), from);
-  while (heapKey.length) {
+  while (heap) {
     const a = pop();
     if (a === to) break;
     if (done[a] === run) continue;
@@ -671,7 +783,8 @@ export function straight(nav: Nav, a: V3, b: V3, r: number = CHAMBER.body.r, shu
   for (let i = 1; i <= cuts; i++) {
     const [x, z] = [a.x + ((b.x - a.x) * i) / cuts, a.z + ((b.z - a.z) * i) / cuts];
     const k = Math.floor((x - nav.x0) / G) * nav.nz + Math.floor((z - nav.z0) / G);
-    let [best, off] = [-1, STEP];
+    let best = -1;
+    let off: number = STEP;
     for (let q = nav.first[k] ?? 0; q < (nav.first[k + 1] ?? 0); q++) {
       const n = nav.at[q]!;
       const dy = Math.abs(nav.y[n]! - y);
@@ -730,7 +843,7 @@ export function reached(nav: Nav, from: readonly number[], by: number, o: { back
       kinds[q] = nav.by[k]!;
     }
   }
-  const queue = from.filter((n) => n >= 0);
+  const queue = from.filter((m) => m >= 0);
   for (const n of queue) out[n] = 1;
   for (let a = queue.pop(); a !== undefined; a = queue.pop()) {
     for (let k = start[a]!; k < start[a + 1]!; k++) {
@@ -747,4 +860,3 @@ export function reached(nav: Nav, from: readonly number[], by: number, o: { back
 
 export const navPoint = (nav: Nav, n: number): V3 => ({ x: nav.x[n]!, y: nav.y[n]!, z: nav.z[n]! });
 
-export { insideRegion };
