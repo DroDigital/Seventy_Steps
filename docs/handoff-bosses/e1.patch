@@ -2022,37 +2022,35 @@ index 31fe6b796..ec67896bb 100644
    }
  }
 diff --git a/src/render/models/life/grips.ts b/src/render/models/life/grips.ts
-index 97a1e07b8..608a08455 100644
+index 97a1e07b8..618d13efb 100644
 --- a/src/render/models/life/grips.ts
 +++ b/src/render/models/life/grips.ts
-@@ -38,6 +38,8 @@ interface Hand {
+@@ -11,7 +11,7 @@ import { GRIPS } from '../../../data/motion/placeTuning';
+ import type { CreatureModel } from '../modelFormat';
+ import { createPose, sampleClip, type Pose } from '../modelPose';
+ import { near, smooth } from './drift';
+-import { reach, type Limb } from './limb';
++import { reach, straighten, type Limb } from './limb';
+ import { createStand, placeOn, product, solveBone, solveStand, turnedBy, type Lay, type Stand } from './stand';
+ 
+ const DEG = Math.PI / 180;
+@@ -38,6 +38,7 @@ interface Hand {
    wild: boolean; // it is brought down from where its clip had it
    free: boolean; // its clip, or a wound, has taken it off the floor...
    holds: number; // ...and has it: 0; 1: it is on the floor, or on its way along it
 +  heaves: number; // how much the body bows over the other arm for it, 0 to 1
-+  swings: number; // how far round the line from its shoulder to its hand its clip has its elbow, from where it stands as it holds on, radians
    still: number; // seconds it has lain there with nothing to come round for
    lacks: number; // how much further off it lies than its arm goes, of the height
    goes: number; // how far toward its shoulder of its own place its clip has it
-@@ -58,6 +60,7 @@ export interface Grips {
- }
- 
- const PRESSED = 1e-6; // metres
-+const STRAIGHT = 0.04; // of an arm's length: less than this its elbow stands out of its line, and it points nowhere
- const FRAMES = 40; // of its idle that are looked through for how a hand lies at its flattest
- 
- export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], hauled: number): Grips {
-@@ -67,7 +70,9 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
-   const clips = new Float32Array(Math.max(...hands.map((h) => h.all.length)) * 4);
+@@ -68,6 +69,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
    const hinge = new Float32Array([1, 0, 0, 1]);
    const [Q, V, P] = [new Float32Array(4), new Float32Array(3), new Float32Array(3)];
-+  const D = [0, 0, 0]; // which way an elbow stands
    let [speed, apart, since, last, fresh, landed, needed] = [0, 0, 0, -1, true, false, false];
 +  let dead = 0; // seconds it has been dying
  
    /** How far the wrist of `h` is from its shoulder. */
    const long = ({ p }: Stand, { limb: { bones } }: Hand): number => {
-@@ -163,7 +168,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+@@ -163,7 +165,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
        return landed;
      },
      forget() {
@@ -2061,7 +2059,7 @@ index 97a1e07b8..608a08455 100644
      },
      step(lay, turned, dt, dying, busy) {
        landed = false;
-@@ -172,14 +177,15 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+@@ -172,14 +174,15 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
        speed += (turned / dt - speed) * near(GRIPS.feels, dt);
        needed = !busy && !dying && Math.abs(speed) > GRIPS.needs;
        apart += dt;
@@ -2080,7 +2078,7 @@ index 97a1e07b8..608a08455 100644
        }
        if (!dying) choose(dt); // (one that dies lies as it lay)
        // the other arm takes the weight, the body sinks over it and is dragged round by it
-@@ -191,6 +197,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+@@ -191,6 +194,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
      },
      hold(pose, stand, thrown) {
        const { p, q } = stand;
@@ -2088,7 +2086,12 @@ index 97a1e07b8..608a08455 100644
        for (const h of hands) {
          const { bones } = h.limb;
          const [hip, end] = [bones[0], bones[bones.length - 1]];
-@@ -223,12 +230,15 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+@@ -218,15 +222,17 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
+         const s = hip * 3;
+         goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));
+         if (h.holds <= 0) continue;
+-        h.all.forEach((b, k) => clips.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
+-        turnOf(h);
          P[0] = Math.sin(h.at[0]) * h.at[1];
          P[1] = h.at[2] + (h.free ? GRIPS.lifts * height * smooth(2 * (1 - h.holds)) : 0); // (let go of, it is off the floor before it goes anywhere)
          P[2] = Math.cos(h.at[0]) * h.at[1];
@@ -2100,57 +2103,18 @@ index 97a1e07b8..608a08455 100644
 +        const falls = h.side * GRIPS.falls[1] * gives;
 +        const [dx, dz] = [Math.sin(h.at[0]) * GRIPS.elbow[1] + Math.cos(h.at[0]) * falls, Math.cos(h.at[0]) * GRIPS.elbow[1] - Math.sin(h.at[0]) * falls];
 +        const dy = GRIPS.elbow[0] + (GRIPS.falls[0] - GRIPS.elbow[0]) * gives;
-+        h.swings = swungTo(p, s, m, e, [dx, dy, dz], h.holds < 1 ? h.swings : 0);
-+        about([dx, dy, dz], [tx, ty, tz], h.swings * (1 - smooth(h.holds)), D); // (let go of, it comes round to where its clip has it)
++        h.all.forEach((b, k) => clips.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
++        straighten(model, pose, stand, h.limb); // (its clip may have it bent the other way, and half of each would be neither)
++        turnOf(h);
          const r = hip * 4;
--        turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [dy * tz - dz * ty, dz * tx - dx * tz, dx * ty - dy * tx], V);
-+        turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [D[1] * tz - D[2] * ty, D[2] * tx - D[0] * tz, D[0] * ty - D[1] * tx], V);
+         turnedBy([-q[r], -q[r + 1], -q[r + 2], q[r + 3]], 0, [dy * tz - dz * ty, dz * tx - dx * tz, dx * ty - dy * tx], V);
          const by1 = 1 / (Math.hypot(V[0], V[1], V[2]) || 1);
-         for (let c = 0; c < 3; c++) hinge[c] = V[c] * by1;
-         reach(model, pose, stand, h.limb, hinge, P[0], P[1], P[2], Q, 0, GRIPS.long, 0);
-@@ -258,6 +268,36 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
-   }
- }
- 
-+/** `v` turned `by` radians about the line `along`, into `out`. */
-+function about(v: readonly number[], along: readonly number[], by: number, out: number[]): void {
-+  const long = Math.hypot(along[0], along[1], along[2]) || 1;
-+  const [x, y, z] = [along[0] / long, along[1] / long, along[2] / long];
-+  const [s, c] = [Math.sin(by), Math.cos(by)];
-+  const on = (v[0] * x + v[1] * y + v[2] * z) * (1 - c);
-+  out[0] = v[0] * c + (y * v[2] - z * v[1]) * s + x * on;
-+  out[1] = v[1] * c + (z * v[0] - x * v[2]) * s + y * on;
-+  out[2] = v[2] * c + (x * v[1] - y * v[0]) * s + z * on;
-+}
-+
-+/**
-+ * How far round the line from the shoulder at `s` of `p` to the hand at `e` the elbow at `m` is from `pole`: that way round which is nearest
-+ * to `was`, for the two may be half a turn apart. Of an arm drawn straight, `was`.
-+ */
-+function swungTo(p: Float32Array, s: number, m: number, e: number, pole: readonly number[], was: number): number {
-+  const [x, y, z] = [p[e] - p[s], p[e + 1] - p[s + 1], p[e + 2] - p[s + 2]];
-+  const [a, b, c] = [p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]];
-+  const far = x * x + y * y + z * z;
-+  const long = Math.sqrt(far) || 1;
-+  const along = (a * x + b * y + c * z) / (far || 1);
-+  if (Math.hypot(a - x * along, b - y * along, c - z * along) < STRAIGHT * long) return was;
-+  // both of them as seen along that line
-+  const [i, j, k] = [y * pole[2] - z * pole[1], z * pole[0] - x * pole[2], x * pole[1] - y * pole[0]];
-+  const ahead = (i * (y * c - z * b) + j * (z * a - x * c) + k * (x * b - y * a)) / long;
-+  const aside = a * i + b * j + c * k;
-+  const by = Math.atan2(aside, ahead);
-+  return was + wrap(by - was);
-+}
-+
- /** How `g` lies on the floor in its idle, where it lies flattest there. */
- function handOf(model: CreatureModel, g: PlaceGrip, by: (name: string) => number): Hand {
-   const bones = g.limb.map(by);
-@@ -300,6 +340,6 @@ function handOf(model: CreatureModel, g: PlaceGrip, by: (name: string) => number
+@@ -300,6 +306,6 @@ function handOf(model: CreatureModel, g: PlaceGrip, by: (name: string) => number
      limb: { bones, knee: 1, below, point: { bone: end, at: model.bones[end].at } }, all: [...bones, ...below],
      side: Math.sign(hangs), hangs: Math.abs(hangs), behind: g.gives[0] * DEG, ahead: g.gives[1] * DEG,
      yaw, out, high: p[end * 3 + 1] - low, turn: q.slice(end * 4, end * 4 + 4), lies,
 -    at: [yaw, out, 0], from: [yaw, out, 0], aims: 0, lays: 0, through: 1, over: 1, wild: false, free: false, holds: 1, still: 0, lacks: 0, goes: 0, least: -g.gives[1] * DEG, most: g.gives[0] * DEG,
-+    at: [yaw, out, 0], from: [yaw, out, 0], aims: 0, lays: 0, through: 1, over: 1, wild: false, free: false, holds: 1, heaves: 0, swings: 0, still: 0, lacks: 0, goes: 0, least: -g.gives[1] * DEG, most: g.gives[0] * DEG,
++    at: [yaw, out, 0], from: [yaw, out, 0], aims: 0, lays: 0, through: 1, over: 1, wild: false, free: false, holds: 1, heaves: 0, still: 0, lacks: 0, goes: 0, least: -g.gives[1] * DEG, most: g.gives[0] * DEG,
    };
  }
 diff --git a/src/render/models/life/guard.ts b/src/render/models/life/guard.ts
@@ -2553,7 +2517,7 @@ index a0d10a883..6f0deb4e8 100644
        });
      },
 diff --git a/src/render/models/life/limb.ts b/src/render/models/life/limb.ts
-index 0fd098b2f..472d73254 100644
+index 0fd098b2f..3fbd21c8a 100644
 --- a/src/render/models/life/limb.ts
 +++ b/src/render/models/life/limb.ts
 @@ -1,7 +1,8 @@
@@ -2764,6 +2728,26 @@ index 0fd098b2f..472d73254 100644
    }
    // swung about the hip onto the foot
    const [tx, ty, tz] = [p[a] - p[h], p[a + 1] - p[h + 1], p[a + 2] - p[h + 2]];
+@@ -159,6 +249,19 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
+   for (const b of limb.below) solveBone(model, pose, stand, b);
+ }
+ 
++/** The limb's lower half brought into the line of its upper one: how it then bends is for `reach`'s hinge alone to say. */
++export function straighten(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb): void {
++  const { p } = stand;
++  const { bones, knee } = limb;
++  const [h, k, a] = [bones[0] * 3, bones[knee] * 3, bones[bones.length - 1] * 3];
++  const [ux, uy, uz] = [p[k] - p[h], p[k + 1] - p[h + 1], p[k + 2] - p[h + 2]];
++  const [lx, ly, lz] = [p[a] - p[k], p[a + 1] - p[k + 1], p[a + 2] - p[k + 2]];
++  const [upper, lower] = [1 / (Math.hypot(ux, uy, uz) || 1), 1 / (Math.hypot(lx, ly, lz) || 1)];
++  least(lx * lower, ly * lower, lz * lower, ux * upper, uy * upper, uz * upper, R);
++  swing(model, pose, stand, bones[knee]);
++  for (let i = knee + 1; i < bones.length; i++) solveBone(model, pose, stand, bones[i]);
++}
++
+ /** The limb turned by `angle` about the line from its hip to its ankle: its knee goes aside, and its foot stays as `q` at `o` says. */
+ export function twist(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb, angle: number, q: ArrayLike<number>, o: number): void {
+   const { p } = stand;
 diff --git a/src/render/models/life/limp.ts b/src/render/models/life/limp.ts
 new file mode 100644
 index 000000000..3e40fbb39
@@ -5659,10 +5643,10 @@ index b67916ffd..5fbf5b941 100644
      const { first, count, middle } = soleOf(now)!;
 diff --git a/tests/bossTogether.test.ts b/tests/bossTogether.test.ts
 new file mode 100644
-index 000000000..001c46c49
+index 000000000..f2efef9f2
 --- /dev/null
 +++ b/tests/bossTogether.test.ts
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,205 @@
 +/**
 + * What a body's life lays over its clips where two things want the same limb, or one ends as another begins (docs/BOSS_MOTION.md;
 + * 2027-01-01): each of these was seen in the game's own fights before it was mended, and is held here where it was seen.
@@ -5860,6 +5844,13 @@ index 000000000..001c46c49
 +  };
 +  for (const arm of ['hand', 'long']) expect(props(dead.at(-1)!, arm), arm).toBeLessThan(0.04);
 +  expect(between(stood.at(-1)!, dead.at(-1)!, named(l, 'handC'))).toBeLessThan(0.1 * l.model.height); // (the hands lie where they lay)
++});
++
++it('the thing in the pit lets go of the rim and takes hold of it again with no elbow of it thrown over', () => {
++  const l = living('curwen_pit_thing');
++  const ticks = l.play(600);
++  const arms = ['handA', 'handB', 'longA', 'longB'].map((name) => named(l, name));
++  expect(Math.max(...ticks.slice(1).map((t, k) => Math.max(...arms.map((b) => turnOf(ticks[k]!, t, b)))))).toBeLessThan(25);
 +});
 diff --git a/tests/bossUpheld.test.ts b/tests/bossUpheld.test.ts
 new file mode 100644
