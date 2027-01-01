@@ -61,7 +61,7 @@ export const MOTION: Motion = {
   carriage: { hips: 5, chest: 4, list: 2.5, sway: 0.008, bob: 0.004, arms: 8, elbow: 4 },
   breath: { every: 1.5, chest: 1.1, shoulders: 1, belly: 2.2, winded: 1 }, // it is the belly that goes in and out, as an insect's does
   shift: { every: [2.4, 6], over: 0.26, far: 0.02, list: 3, turn: 3 }, // he does not sway from foot to foot: he stands so, and then otherwise
-  gaze: { chest: 0.05, yaw: 66, up: 42, down: 42, hz: 3.4 },
+  gaze: { chest: 0.05, yaw: 66, up: 42, down: 42, hz: 3.4, throws: 1 },
   lean: { start: 0.22, pace: 3, most: 7 },
   waves: [{ bones: /^snout[0-2]$/, deg: 7, every: 1.9, late: 0.2, still: 0.3 }],
   soft: [

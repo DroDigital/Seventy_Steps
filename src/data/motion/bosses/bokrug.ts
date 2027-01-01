@@ -114,7 +114,7 @@ export const MOTION: Motion = {
   carriage: { hips: 8, chest: 6, list: 4, sway: 0.018, bob: 0.012, arms: 0, elbow: 0, arch: 6 },
   breath: { every: 3.4, chest: 2.6, shoulders: 0, belly: 2.2, winded: 1.2 },
   shift: { every: [2.5, 6], over: 1.6, far: 0.03, list: 3.2, turn: 2.6 },
-  gaze: { chest: 0.1, yaw: 60, up: 34, down: 34, hz: 1.3 },
+  gaze: { chest: 0.1, yaw: 60, up: 34, down: 34, hz: 1.3, throws: 1 },
   waves: [
     { bones: TAIL, deg: 4.6, every: 4, late: 0.13, deeper: 1.12, axes: [1, 0.1] },
     { bones: FIN, deg: 2.4, every: 3, late: 0.07 },

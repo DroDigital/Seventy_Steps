@@ -45,7 +45,7 @@ export const MOTION: Motion = {
   carriage: { hips: 9, chest: 7, list: 6, sway: 0.017, bob: 0.01, arms: 14, elbow: 12 },
   breath: { every: 5.4, chest: 2.4, shoulders: 1.6, belly: 1, winded: 0.5 }, // (they are gods, and not put out of breath)
   shift: { every: [7, 13], over: 2.6, far: 0.012, list: 2, turn: 3 }, // (the measure takes its weight from foot to foot)
-  gaze: { chest: 0.18, yaw: 50, up: 20, down: 46, hz: 0.95 },
+  gaze: { chest: 0.18, yaw: 50, up: 20, down: 46, hz: 0.95, throws: 1 },
   waves: [{ bones: /^(spine|chest|neck)$/, deg: 1.5, every: 5.6, late: 0.16 }],
   casts: {
     much: 0.8,
@@ -69,7 +69,7 @@ export const MOTION: Motion = {
       ],
     },
   },
-  bends: [{ bones: /^mantle[A-D]\d?$/, most: 12 }], // (it hangs from the shoulders behind it, and is no scarf to be blown through the breast)
+  bends: [{ bones: /^mantle[A-D]\d?$/, most: 12, falls: 2.6 }], // (it hangs from the shoulders behind it, and is no scarf to be blown through the breast)
   adds: {
     idle: [{ from: 0, to: 640, round: true, does: measure(4, 1.35) }],
     'idle@1': [{ from: 0, to: 560, round: true, does: [ // it hangs by the left wrist: its body goes to and fro under that, its legs the last of it

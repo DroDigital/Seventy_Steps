@@ -120,6 +120,7 @@ export interface MotionGaze {
   down: number;
   hz: number; // how quickly it follows
   keep?: number; // of the way its clip holds the head, what is left under it (what the clip moves it by is left it)
+  throws?: number; // in a blow or an act that throws its head back to howl, or to look up at what it calls down: how much of that it is left (0, without it: it is drawn to its quarry as in any other)
   plumb?: RegExp; // what hangs from the head by its own weight, and hangs so still as the head is bowed: a beard of feelers, a rope
 }
 
@@ -487,8 +488,8 @@ export interface Motion {
   trails?: MotionTrail;
   /** What of it is a serpent's body on the ground. */
   serpent?: MotionSerpent;
-  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). */
-  bends?: readonly { bones: RegExp; most: number }[];
+  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). `falls`: so many times as long as the rest of it from one clip to the next, where it hangs in one and flies in the other: what may not be left behind by its clip would else be snatched after it. */
+  bends?: readonly { bones: RegExp; most: number; falls?: number }[];
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;

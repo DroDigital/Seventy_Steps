@@ -246,6 +246,7 @@ export const GAZE = {
   busy: 0.4, // in a move of its own its head does what the move has it do, and is drawn this much of the way to its quarry
   aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
   aimed: 0.3, // ...and has so much of that left
+  thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
   gathers: 14400 * DEG, // how quickly a head can be set turning or stopped for its look, a second each second (four degrees a frame each frame)
   plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
 } as const;
@@ -331,7 +332,7 @@ export const BLEND = {
   head: 0.8,
   arms: 1.15,
   ends: 1.4, // fingers, tails
-  hangs: [2.6, 1.1] as const, // what hangs and is held near to its clip (`Motion.bends`): that much longer, and no longer than so many seconds
+  falls: 1.1, // the most seconds what hangs takes to come down where one clip becomes another (`Motion.bends`, `falls`)
   strike: 0.85, // of the time to its strike, the most a blow's beginning is blended over
   past: 10 * DEG, // how far any part goes on past the new pose by the speed it had in the old
   swells: 0.08, // and a size, of the whole of it

@@ -255,7 +255,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const wheel: Wheel = { rate: 0, round: 0 }; // and how its turning loop goes round, where it stands
   const strode: { clip: ModelClip | null; phase: number; rate: number } = { clip: null, phase: 0, rate: 0 }; // the loop it walks by, or walked by till now, and the turns a second that goes round
   let [surged, surges] = [0, 0]; // the way a mass surges, off its facing, and how far that is so
-  let [alive, held, within, still, eased, walks, runs, busy] = [1, 1, 1, 1, 1, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, and is about a move of its own
+  let [alive, held, within, still, eased, walks, runs, busy, acts] = [1, 1, 1, 1, 1, 0, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, is about a move of its own, and about any move or act
 
   // how late each bone comes in a clip, frames
   const late = new Float32Array(n);
@@ -288,7 +288,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       set(underneath(model, a.hand), BLEND.ends);
     }
     set(softs.list.filter((s) => /tail|tress|lock/i.test(model.bones[s.bone].name)).map((s) => s.bone), BLEND.ends);
-    for (const b of named(...(motion.bends ?? []).map(({ bones }) => bones))) over[b] = Math.min(BLEND.hangs[1], base * BLEND.hangs[0]); // (what may not be left behind by its clip is not to be snatched after it: from flying out to hanging down takes the time it takes to fall)
+    for (const { bones, falls } of motion.bends ?? []) for (const b of falls ? named(bones) : []) over[b] = Math.min(BLEND.falls, base * falls!); // (from flying out to hanging down takes the time it takes to fall)
   }
 
   /** How far a beast's hips go aside for its chest to stay where it is as they come round by `turn` and the chest by `chest`. */
@@ -411,7 +411,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       buried.see(clipStand);
       fallen?.see(pose, dt);
       if (fresh) {
-        [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
+        [alive, held, within, still, eased, walks, busy, acts] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0, now.clip || now.act ? 1 : 0];
         manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
         calm(hurt);
         stillSlip(slip);
@@ -438,6 +438,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       eased += (atEase - eased) * near(atEase ? 0.3 * root : 0.12 * root, dt);
       walks += ((now.gait ? 1 : 0) - walks) * near((now.gait || now.clip ? 0.1 : SWUNG.stops) * root, dt);
       busy += ((now.clip ? 1 : 0) - busy) * near(0.12 * root, dt);
+      acts += ((now.clip || now.act ? 1 : 0) - acts) * near(0.12 * root, dt);
       if (now.gait) {
         runs += ((clipBase(now.gait.clip.name) === 'run' ? 1 : 0) - runs) * (carriage.live ? near(0.16 * root, dt) : 1);
         [strode.clip, strode.phase, strode.rate] = [now.gait.clip, now.gait.phase, pace.back ? -rate : rate];
@@ -510,7 +511,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
       layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
       const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
-      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, root); // (it finds them as it comes up, and not before)
+      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able * (rig.head < 0 ? 1 : buried.out[rig.head]), about, acts, root); // (it finds them as it comes up, and not before)
       let heave = 0;
       if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
       if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);

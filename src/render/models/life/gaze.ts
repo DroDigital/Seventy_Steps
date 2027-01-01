@@ -53,8 +53,8 @@ const C: [number, number] = [0, 0];
 const own: [number, number] = [0, 0];
 const to: [number, number] = [0, 0];
 
-/** `busy`: how far it is about a move of its own, 0 to 1. */
-export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, dt: number, amount: number, busy: number, root: number): void {
+/** `busy`: how far it is about a move of its own, 0 to 1; `acts`: or about that or an act (a howl, a change of phase). */
+export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stand: Stand, quarry: Quarry | null, dt: number, amount: number, busy: number, acts: number, root: number): void {
   if (rig.head < 0) return;
   look.on += ((quarry ? 1 : 0) - look.on) * near(0.35 * root, dt);
   if (quarry) {
@@ -87,9 +87,10 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
   turnTo(Math.sin(look.yaw) * level, Math.sin(look.up), Math.cos(look.yaw) * level, to);
   const share = much * (1 + (GAZE.busy - 1) * busy);
   const lost = 1 - (spec.keep ?? GAZE.keep) * (1 - busy);
+  const thrown = (spec.throws ?? 0) * acts * smooth((to[0] - own[0] - GAZE.thrown[0]) / (GAZE.thrown[1] - GAZE.thrown[0])); // (a head its blow or its act throws back to howl, or to call on what is above, is not drawn down again)
   const { laid } = look;
   for (const c of [0, 1]) { // (where its clip flings its head about, tumbling out of the air or thrown back, its look cannot be kept against that from one picture to the next: it comes back to it as a neck can)
-    chase(C, laid[c], laid[c + 2], (to[c] - lost * own[c]) * share, GAZE.gathers / root, dt);
+    chase(C, laid[c], laid[c + 2], (to[c] - lost * own[c]) * share * (c ? 1 : 1 - thrown), GAZE.gathers / root, dt);
     [laid[c], laid[c + 2]] = C;
   }
   const [down, round] = laid;

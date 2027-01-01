@@ -153,7 +153,7 @@ export const MOTION: Motion = {
   carriage: { hips: 7, chest: 8.5, list: 6, sway: 0.023, bob: 0.015, arms: 15, elbow: 10 },
   breath: { every: 4, chest: 4.6, shoulders: 5, belly: 1.6, winded: 1.1 },
   shift: { every: [2.6, 5.5], over: 1.4, far: 0.036, list: 5.2, turn: 4.4 },
-  gaze: { chest: 0.2, yaw: 50, up: 26, down: 42, hz: 1.3 },
+  gaze: { chest: 0.2, yaw: 50, up: 26, down: 42, hz: 1.3, throws: 1 },
   lean: { start: 0.4, pace: 4.5, most: 10 },
   trembles: /^(feeler|lesser)/, // (the score of long tentacles that "protruded limply" from him writhe slowly: they do not shiver)
   casts: {
