@@ -22,10 +22,13 @@ export interface GlowGrowths {
   readonly places: () => readonly V3[];
 }
 
+/** What tells one kind's places from another's (beds.ts); a planted realm keeps low about them (render/planting/openings.ts). */
+export const growthSalt = (kind: keyof typeof GROWTHS): number => 0x67726f77 ^ kind.length * 7919;
+
 /** The growths of one kind. `flecks`: where their spores are drawn, for a kind that has any. */
 export function createGlowGrowths(scene: THREE.Object3D, lights: GlowLights, kind: keyof typeof GROWTHS, flecks?: Flecks): GlowGrowths {
   const def = GROWTHS[kind];
-  const salt = 0x67726f77 ^ kind.length * 7919;
+  const salt = growthSalt(kind);
   const batch = createGrowthBatch(scene, def, def.sculpt, { capacity: CAPACITY });
   const spores = flecks ? createSpores() : null;
   const about = new Map<string, readonly Spot[]>();

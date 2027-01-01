@@ -7,7 +7,7 @@ import type { GateFrame } from '../data/gateFrames';
 import { SHOT_FORMS, type ShotForm } from '../data/shotForms';
 import { farNumbers, type FarNumbers } from './farShapes';
 import { everyOpening, type OutlineField } from './portalOutline';
-import { isScan, type ScanKind } from '../data/groundScans';
+import { SCAN_KINDS, type ScanKind } from '../data/groundScans';
 import { dropScan, readScan } from './groundScans';
 import { packHeight } from './relief';
 import { reliefSet } from './reliefMaps';
@@ -43,6 +43,16 @@ function validSeeds(value: unknown): value is number[] {
   return true;
 }
 
+/** A ground or a wall's surface in each of `seeds`, with the form it is lit by. */
+const surfaceOf = (surface: TextureKind, seeds: readonly number[]): Made => ({
+  surface,
+  painted: seeds.map((seed) => {
+    const pixels = generateTexture(surface, seed);
+    packHeight(pixels, surface, seed);
+    return { seed, pixels, form: reliefSet(surface, seed, pixels)?.data ?? null };
+  }),
+});
+
 // Only names from the game's lists may select a builder, including the ones used for surface colour and relief.
 function make(task: unknown): Made {
   if (!task || typeof task !== 'object') return null;
@@ -51,11 +61,7 @@ function make(task: unknown): Made {
   if ('surface' in task) {
     const kind = TEXTURE_KINDS.find((name) => name === task.surface);
     if (!kind || !('seeds' in task) || !validSeeds(task.seeds)) return null;
-    return { surface: kind, painted: task.seeds.map((seed) => {
-      const pixels = generateTexture(kind, seed);
-      packHeight(pixels, kind, seed);
-      return { seed, pixels, form: reliefSet(kind, seed, pixels)?.data ?? null };
-    }) };
+    return surfaceOf(kind, task.seeds);
   }
   if ('body' in task) {
     const body = SHOT_FORMS.find((name) => name === task.body);
@@ -79,10 +85,10 @@ function numbersOf(made: NonNullable<Made>): Transferable[] {
 
 /** A photographed ground with its form, of a name from the game's list and from the game's own files; if its file cannot be read, the painted one that stands in for it. */
 async function read(task: { scan: unknown; base?: unknown }): Promise<Made> {
-  const kind = TEXTURE_KINDS.find((name) => name === task.scan);
-  if (!kind || !isScan(kind) || typeof task.base !== 'string') return null;
+  const kind = SCAN_KINDS.find((name) => name === task.scan); // (the painted kinds' list does not hold them)
+  if (!kind || typeof task.base !== 'string') return null;
   await readScan(kind, task.base).catch((e: unknown) => console.warn('a ground could not be read', e));
-  const made = make({ surface: kind, seeds: [1] });
+  const made = surfaceOf(kind, [1]);
   dropScan(kind);
   return made;
 }

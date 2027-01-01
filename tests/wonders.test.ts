@@ -47,7 +47,7 @@ function sparks(): Flecks & { all: { form: number; x: number; y: number; z: numb
 }
 const noLights: GlowLights = { mesh: new THREE.Mesh(), begin: () => undefined, put: () => true, end: () => undefined };
 const frameAt = (x: number, z: number, time: number, o: Partial<WonderFrame> & { peace?: number } = {}): WonderFrame => ({
-  eye: { x, y: surface(x, z) + 1.7, z }, dt: 0.1, time, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region: null, seen: { me: { x, y: surface(x, z), z }, still: 0, peace: o.peace ?? 1 }, ...o,
+  eye: { x, y: surface(x, z) + 1.7, z }, dt: 0.1, time, ahead: 0, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region: null, seen: { me: { x, y: surface(x, z), z }, still: 0, peace: o.peace ?? 1 }, ...o,
 });
 
 beforeAll(async () => void (await loadFlora()));

@@ -16,8 +16,10 @@ import { blind, drawn, frameInfo, lap, made, openGame, PAGE_FLAGS, pageOptions, 
 
 /** Where each is looked for: a sign, metres out from its stone, radians off the straight way out; or a place on the map, [x, z]. */
 const WHERE = {
-  medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0], dream: ['dream_wood', 20, 0],
+  medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0], flock: ['hub_quad', 0, 0], throng: ['prov_kingsport', 0, 0],
+  upwater: ['rlyeh_door', 20, 0], uppool: ['rlyeh_door', 20, 0], shapes: ['beyond_shore', 24, 0], smallshapes: ['beyond_shore', 24, 0], bubbles: ['beyond_shore', 24, 0], ink: ['hub_quad', 20, 0], dream: ['dream_wood', 20, 0],
   elmo: [-306, 130], fireflies: [-395, 765], oaks: ['dream_wood', 20, 0], seaglow: [1046, 714], foxfire: [145, 874], gardens: ['yuggoth_pitch', 20, 0],
+  devils: ['mountains_camp', 20, 0], memory: ['pnakotus_camp', 20, 0], dispersed: ['knyan_serpents', 20, 0],
 };
 
 const args = process.argv.slice(2);
@@ -128,6 +130,7 @@ for (const ask of asked) {
     return it;
   }, { wonder, kind, num });
   if (!found) { console.log(`${ask}: none about`); continue; }
+  await page.evaluate((name) => window.life.wonders.call(name), wonder); // (one that comes but now and then comes now)
   await page.waitForTimeout(run * 1000);
   await settle(page, page0.settle);
   if (goes) await press(true);

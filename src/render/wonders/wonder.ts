@@ -5,6 +5,7 @@ import type { Seen } from './medusaLife';
 
 export interface WonderFrame {
   eye: V3;
+  ahead: number; // the way the picture looks, radians (0: north)
   dt: number; // seconds since the last
   time: number;
   seen: Seen; // where the investigator is, how long they have stood still, and how much peace there is
@@ -22,4 +23,6 @@ export interface Wonder {
   readonly regions: readonly string[];
   update(f: WonderFrame, here: boolean): void;
   places(name: string): readonly V3[];
+  /** One that comes but now and then is to come now (the photographs: tools/wonder_shots.mjs). */
+  call?(): void;
 }
