@@ -150,14 +150,14 @@ export function timberRoof(o: TimberRoofOptions): Parts {
   if (skin !== 'none') for (const k of [-1, 1]) {
     const own = new Parts();
     if (skin === 'boards') {
-      own.add(boards({ wide: slope, long: o.long + 0.2, board: 0.21, thick: 0.024, seed: seed + 6 + k, tone: o.tone, gone: o.holes ? (x, z) => gone(k, x / slope + 0.5, z) : undefined }));
+      own.add(boards({ wide: slope, long: o.long + 0.2, board: 0.21, thick: 0.024, seed: seed + 6 + k, tone: o.tone, gone: o.holes ? (x, z) => gone(k, x / slope + 0.5, -k * z) : undefined }));
     } else {
       const q = Math.round(slope / 0.3);
       for (let i = 0; i <= q; i++) beam(own, [-slope / 2 + (slope * i) / q, -0.012, -o.long / 2 - 0.1], [-slope / 2 + (slope * i) / q, -0.012, o.long / 2 + 0.1], 0.045, 0.024, { slot: 'board', seed: seed + i, bevel: 0, tone: o.tone, skip: ['-z', '+z'] });
       for (let i = 0; i < q; i++) own.sheet('roof').face([[-slope / 2 + (slope * i) / q, 0.01, -o.long / 2 - 0.1], [-slope / 2 + (slope * (i + 1)) / q + 0.04, 0.03, -o.long / 2 - 0.1], [-slope / 2 + (slope * (i + 1)) / q + 0.04, 0.03, o.long / 2 + 0.1], [-slope / 2 + (slope * i) / q, 0.01, o.long / 2 + 0.1]], norm3([0.06, -1, 0]), o.tone, 0.62);
     }
     // its x goes up the slope from the eaves: laid over a's side by a turn about z
-    out.add(own, { at: [k * (a / 2), o.y + o.rise / 2, 0], roll: -k * Math.atan2(o.rise, a), yaw: k > 0 ? Math.PI : 0, scale: 1 });
+    out.add(own, { at: [k * (a / 2), o.y + o.rise / 2, 0], roll: Math.atan2(o.rise, a), yaw: k > 0 ? Math.PI : 0 });
   }
   return out;
 }

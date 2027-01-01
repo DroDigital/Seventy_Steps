@@ -16,7 +16,7 @@ import { sideWall } from './scenesVaults';
 SCENES.keeping = () => {
   const parts = new Parts();
   const [w, l, h] = [5.4, 5, 2.35];
-  parts.add(boards({ wide: w, long: l, seed: 2, under: false }));
+  parts.add(boards({ wide: w + 0.2, long: l + 0.2, seed: 2, under: false }));
   parts.add(ceiling({ wide: w, long: l, y: h, seed: 3, worn: 0.8, gone: (x, z) => Math.hypot(x - 1.5, z + 1.2) < 0.55 }));
   const t = 0.3;
   const win = sash({ wide: 0.85, high: 1.3, sill: 0.8, thick: t, seed: 4, broken: 0.3 });
@@ -25,7 +25,9 @@ SCENES.keeping = () => {
   north.add(win.parts, { at: [1.3, 0, 0] });
   north.add(frameWall({ wide: w, high: h, holes: [win.front.map(([x, y]): V2 => [x - 1.2, y]), win.front.map(([x, y]): V2 => [x + 1.3, y])], rails: [0.72], seed: 3, post: 1.35 }));
   parts.add(north, { at: [0, 0, -l / 2] });
-  parts.add(wainscot({ wide: l, high: h, seed: 2, panel: 0.8, cap: null }), { at: [w / 2, 0, 0], yaw: -Math.PI / 2 });
+  const east = wainscot({ wide: l, high: h, seed: 2, panel: 0.8, cap: null });
+  wall(east, { x0: -l / 2, x1: l / 2, y1: h, slot: 'plaster' });
+  parts.add(east, { at: [w / 2, 0, 0], yaw: -Math.PI / 2 });
   sweep(parts, moulding('corniceRich', 0.2), runTrack([[w / 2 - 0.028, -l / 2], [w / 2 - 0.028, l / 2]], h - 0.2, false, 1), { slot: 'board' });
   parts.add(fallenPlaster({ wide: l, high: h, spots: [{ x: -0.9, y: 1.2, r: 0.55 }, { x: 1.2, y: 1.7, r: 0.35 }, { x: 0.6, y: 0.3, r: 0.3 }], seed: 5 }), { at: [-w / 2, 0, 0], yaw: Math.PI / 2 });
   for (const sx of [-1, 1]) parts.add(post({ high: h, w: 0.2, flare: 0.1, seed: 4 + sx }), { at: [(sx * w) / 2 - sx * 0.1, 0, -l / 2 + 0.1] });
@@ -41,7 +43,7 @@ SCENES.garret = () => {
   const parts = new Parts();
   const [w, l] = [6.4, 8];
   parts.add(garret({ wide: w, long: l, y: 0.5, rise: 3.3, lathed: true, holes: [{ x: 1.5, z: -1.4, r: 0.7 }], seed: 3 }));
-  parts.add(boards({ wide: w, long: l, seed: 4, under: false }));
+  parts.add(boards({ wide: w + 0.2, long: l + 0.2, seed: 4, under: false }));
   for (const s of [-1, 1]) parts.add(slab('board', [s * (w / 2 + 0.01), 0, 0], [0.04, 0.56, l]));
   const g = gableHead(w, 0.5, 3.3);
   const win = sash({ wide: 0.75, high: 1.1, sill: 0.9, thick: 0.25, seed: 3, broken: 0.5 });

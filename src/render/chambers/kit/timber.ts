@@ -140,14 +140,15 @@ export function boards(o: BoardsOptions): Parts {
       const spans: [number, number][] = [];
       if (!o.gone) spans.push([cuts[k], cuts[k + 1]]);
       else {
-        const step = 0.22;
-        let from: number | null = null;
-        for (let q = cuts[k]; q <= cuts[k + 1] + 1e-6; q += step) {
-          const hole = o.gone((x + end) / 2, Math.min(q + step / 2, cuts[k + 1])) || q + 1e-6 >= cuts[k + 1];
-          if (!hole && from === null) from = q;
-          if (hole && from !== null) {
-            spans.push([from, Math.min(q, cuts[k + 1]) - (q + 1e-6 >= cuts[k + 1] ? 0 : r() * 0.1)]);
-            from = null;
+        const m = Math.max(1, Math.round((cuts[k + 1] - cuts[k]) / 0.22));
+        const at = (q: number): number => lerp(cuts[k], cuts[k + 1], q / m);
+        let from = -1;
+        for (let q = 0; q <= m; q++) {
+          const open = q === m || o.gone((x + end) / 2, at(q + 0.5));
+          if (!open && from < 0) from = q;
+          if (open && from >= 0) {
+            spans.push([at(from), at(q) - (q < m ? r() * 0.12 : 0)]);
+            from = -1;
           }
         }
       }
@@ -353,9 +354,9 @@ export function fallenPlaster(o: FallenPlasterOptions): Parts {
   const r = stream(seed * 47);
   const t = o.thick ?? 0.018;
   const slot = o.slot ?? 'plaster';
-  const ragged = o.spots.map((s, i) => [...Array(15).keys()].map((k): V2 => {
-    const a = (k / 15) * Math.PI * 2;
-    const q = s.r * (0.62 + noise2(Math.cos(a) * 2 + i * 9, Math.sin(a) * 2, seed + i, 0.8) * 0.72);
+  const ragged = o.spots.map((s, i) => [...Array(22).keys()].map((k): V2 => {
+    const a = ((k + (r() - 0.5) * 0.5) / 22) * Math.PI * 2;
+    const q = s.r * (0.42 + noise2(Math.cos(a) * 1.6 + i * 9, Math.sin(a) * 1.6, seed + i, 0.8) * 0.95 + (r() - 0.5) * 0.2);
     return [clamp(s.x + Math.cos(a) * q * 1.15, -o.wide / 2 + 0.03, o.wide / 2 - 0.03), clamp(s.y + Math.sin(a) * q * 0.9, 0.02, o.high - 0.02)];
   }));
   wall(out, { x0: -o.wide / 2, x1: o.wide / 2, y1: o.high, holes: [...(o.holes ?? []), ...ragged], slot, tone: o.tone });
