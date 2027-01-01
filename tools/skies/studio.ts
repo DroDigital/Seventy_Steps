@@ -21,6 +21,7 @@ import { darkOf, NIGHT } from '../../src/systems/clock';
 import { signPlace, teleport } from '../../src/systems/checkpoints';
 import { createWorldGame } from '../../src/systems/game';
 import { getRegion } from '../../src/data/regions';
+import { STAND_IDS } from '../../src/data/stands';
 import { surface } from '../../src/world/terrain';
 import { asset } from '../../src/render/assets';
 import { createWading } from '../../src/render/wading';
@@ -221,7 +222,10 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
     ground.position.set(it.x, g.world!.ground(it.x, it.z), it.z);
     scene.add(ground);
   }
-  if (w.land) raise(me.x, me.z);
+  if (w.land) { // (and what was sculpted among its plants, each in its file until somebody asks for it)
+    raise(me.x, me.z);
+    await loadSculpts(STAND_IDS.filter((id) => land!.stands.places(id).length));
+  }
   if (ground) ground.visible = !w.land;
   run(w.run);
   pace = w.walk;
@@ -230,6 +234,7 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
     if (f) run(w.gap);
     NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - clock) % CLOCK.night) + CLOCK.night) % CLOCK.night;
     aim();
+    if (w.land) land!.update(me.x, me.z, 1, camera);
     for (let k = 0; k < (f ? 1 : 3); k++) frame(s, foot, 1 / 60);
     const shot = pipeline.shot();
     const { data } = shot.getContext('2d')!.getImageData(0, 0, shot.width, shot.height);

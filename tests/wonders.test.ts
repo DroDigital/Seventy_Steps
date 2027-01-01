@@ -22,12 +22,15 @@ import { createSpores } from '../src/render/wonders/spores';
 import { createSwarms, flashAt, swarmAt } from '../src/render/wonders/swarms';
 import { BARE, formOfTree, stretchesOf, twigsOf } from '../src/render/wonders/twigs';
 import type { WonderFrame } from '../src/render/wonders/wonder';
-import { shines, shiningOf } from '../src/render/wonders/woodShine';
+import { mayShine, shiningIn, shyer, type Shining } from '../src/render/wonders/woodShine';
+import { layNurseLogs, outlookOf, openTo } from '../src/world/deadwood';
 import { createWorldGame } from '../src/systems/game';
-import { chunkContent } from '../src/world/chunks';
+import { getRegion } from '../src/data/regions';
+import { chunkContent, type Prop } from '../src/world/chunks';
 import { contactsOf, edgeDistance } from '../src/world/groundContact';
 import { worldLayout } from '../src/world/placements';
-import { roadShare } from '../src/world/regionPlan';
+import { roadShare, regionPlan } from '../src/world/regionPlan';
+import { segmentDistance } from '../src/world/roads';
 import { surface } from '../src/world/terrain';
 import { chunkOf, regionAt } from '../src/world/worldMap';
 
@@ -225,24 +228,72 @@ describe('what shines in a wood', () => {
     }
   });
 
-  it('is in the wood that is really there, and nowhere beside it', () => {
-    for (const [kind, x, z] of [['foxfire', 81, 987], ['oaks', -72, 3664]] as const) {
+  it('sits on the wood that is really there, on the side it is seen from', () => {
+    for (const [kind, x, z] of [['foxfire', 81, 987], ['foxfire', 177, 412], ['oaks', -72, 3664], ['oaks', -184, 3728]] as const) {
       const def = WOOD_SHINE[kind];
-      const props = chunkContent(chunkOf(x), chunkOf(z)).props;
-      const some = props.filter((p) => shines(p, def));
-      expect(some.length).toBeGreaterThan(5);
-      expect(some.every((p) => ['tree', 'pine', 'stump', 'log'].includes(p.kind))).toBe(true);
-      for (const p of some) {
-        const it_ = shiningOf(p, def)!;
-        expect(it_.stretches.length).toBeGreaterThan(0);
-        for (const { from, to } of it_.stretches) for (const e of [from, to]) {
-          expect(e.r).toBeGreaterThan(0);
-          expect(e.r).toBeLessThan(Math.max(p.w, p.d) * 2.2 + 0.05);
-          expect(Math.hypot(e.x - p.x, e.z - p.z)).toBeLessThan(p.h * 0.8 + p.w + 1.5);
-          expect(e.y - p.y).toBeGreaterThan(-1.2);
+      const some: Shining[] = [];
+      for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const s of shiningIn(chunkOf(x) + i, chunkOf(z) + j, def)) if (s) some.push(s);
+      expect(some.length, kind).toBeGreaterThan(0);
+      for (const s of some) {
+        const p = chunkContent(chunkOf(s.x), chunkOf(s.z)).props.find((q) => q.x === s.x && q.z === s.z && q.kind !== 'bush')!;
+        expect(['tree', 'pine', 'stump', 'log']).toContain(p.kind);
+        expect(mayShine(p, def)).toBe(true);
+        for (const t of s.troops) {
+          const r = Math.abs(t.trunk.r);
+          expect(r).toBeGreaterThan(0.09);
+          expect(r).toBeLessThan(Math.max(p.w, p.d) * 2.2 + 0.1);
+          expect(t.size).toBeLessThan(1.1);
+          expect(Math.hypot(t.x - p.x, t.z - p.z)).toBeLessThan(p.h + p.w);
+          const over = t.y + 0.26 * t.size - surface(t.light.x, t.light.z); // (the lowest of its shelves: out of the ground before it, and within reach of the eye)
+          expect(over, p.kind).toBeGreaterThan(-0.1);
+          expect(over, p.kind).toBeLessThan(7);
+          expect(Math.hypot(t.light.x - t.x, t.light.z - t.z)).toBeLessThan(r + 0.6); // (its light is right before it)
         }
       }
     }
+  });
+
+  it('is only where somebody can see it: with nothing between it and the path, or a gap before it', () => {
+    const pine = (x: number, z: number): Prop => ({ kind: 'pine', x, y: 0, z, w: 0.3, d: 0, h: 9, yaw: 0, seed: 1 });
+    const road = [{ a: { x: -30, z: 10 }, b: { x: 30, z: 10 }, width: 4 }];
+    expect(outlookOf(0, 0, road, [])).toMatchObject({ path: true });
+    expect(Math.abs(outlookOf(0, 0, road, [])!.yaw)).toBeLessThan(0.15);
+    const thicket = Array.from({ length: 24 }, (_, k) => pine(Math.sin(k * 0.2618) * 4, Math.cos(k * 0.2618) * 4));
+    expect(outlookOf(0, 0, road, thicket)).toBeNull();
+    expect(openTo(0, 0, 0, 1, 20, [pine(0, 8)])).toBeCloseTo(6.5, 1);
+    const gap = thicket.filter((p) => p.x < 1.8); // (a way out to +x)
+    const out = outlookOf(0, 0, [], gap);
+    expect(out?.path).toBe(false);
+    expect(Math.sin(out!.yaw)).toBeGreaterThan(0.8);
+  });
+
+  it('is shy: it goes dim before who comes up to it, and comes back to who stands still', () => {
+    const shy = WOOD_SHINE.foxfire.shy!;
+    const after = (off: number, still: number, from: number, seconds: number): number => {
+      let lit = from;
+      for (let t = 0; t < seconds; t += 1 / 60) lit = shyer(lit, off, still, 1 / 60, shy);
+      return lit;
+    };
+    expect(after(8, 0, 1, 5)).toBe(1); // (from eight metres it is plainly seen, walking or not)
+    expect(after(3, 0, 1, 2)).toBeCloseTo(shy.to, 2);
+    expect(after(3, 5, shy.to, 4)).toBe(1);
+    expect(after(3, 0, 1, 0.1)).toBeGreaterThan(0.8); // (and not at a blow)
+  });
+
+  it('has great trunks to grow on by Vermont\'s roads, near its signs, in nobody\'s way', () => {
+    const plan = regionPlan(getRegion('vermont')!);
+    const logs = [...plan.props.values()].flat().filter((p) => p.form === 'nurse_log');
+    expect(logs.length).toBeGreaterThan(5);
+    for (const p of logs) {
+      const off = Math.min(...plan.roads.flatMap((r) => r.pts.slice(1).map((b, i) => segmentDistance(p.x, p.z, r.pts[i]!, b) - r.width / 2)));
+      expect(off).toBeGreaterThan(1.5);
+      expect(off).toBeLessThan(9);
+      expect([...plan.spawns.values()].flat().every((s) => Math.hypot(s.at.x - p.x, s.at.z - p.z) > 3)).toBe(true);
+      for (const q of [...plan.props.values()].flat()) if (q !== p) expect(Math.hypot(q.x - p.x, q.z - p.z)).toBeGreaterThan(Math.max(q.w, q.d) + 0.6);
+      expect([...shiningIn(chunkOf(p.x), chunkOf(p.z), WOOD_SHINE.foxfire)].some((s) => s && s.x === p.x && s.z === p.z && s.troops.length > 2)).toBe(true);
+    }
+    expect(worldLayout().signs.filter((s) => s.region === 'vermont' && logs.some((p) => Math.hypot(p.x - s.x, p.z - s.z) < 60)).length).toBeGreaterThan(1); // (from the sign's fire it is a minute's walk)
+    expect(layNurseLogs('arkham', [], plan.roads, () => true)).toEqual([]);
   });
 
   it('a tree\'s trunk is found where its collider is', () => {

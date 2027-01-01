@@ -3,7 +3,7 @@
  * trees, buildings, and even such grass and herbage as had not been wholly changed [...] The boughs were all straining skyward, tipped with tongues of foul flame"; "a thousand tiny points of
  * faint and unhallowed radiance, tipping each bough like the fire of St Elmo". The yard's own trees burn in the Colour itself (render/lore/placesAColour.ts); this is what has gone out from it
  * over the heath: on every bare tree a small brush of cold light at the end of each twig, which goes where the twig goes in the wind. It comes in slow surges outward from the well, tree after
- * tree, and is brightest near it, and in a thunderstorm, as the sailors' was. Their hue is one nobody could settle on: pale, and never the same twice. Render only.
+ * tree, and is brightest near it, and in a thunderstorm, as the sailors' was; and now and then one tree brightens and sinks by itself, all of it together, slowly, as if something under it breathed. Their hue is one nobody could settle on: pale, and never the same twice. Render only.
  */
 
 import { ELMO } from '../../data/wonders';
@@ -29,6 +29,12 @@ export function surgeAt(from: number, time: number, seed: number, storm = 0): nu
   const rest = ELMO.rest + (ELMO.stormRest - ELMO.rest) * storm;
   return (rest + (1 - rest) * smooth(0, 0.12, t) * (1 - smooth(0.3, 0.85, t))) * smooth(ELMO.out, ELMO.full, from);
 }
+/** How far a whole tree has brightened by itself, 0..1. */
+export function breathAt(time: number, seed: number): number {
+  const { every, takes } = ELMO.breath;
+  const u = ((((time / every + seed * 5.7) % 1) + 1) % 1) * (every / takes);
+  return smooth(0, 0.45, u) * (1 - smooth(0.5, 1, u));
+}
 /** The hue of a tip, into `out`: it wanders, and stays pale. */
 export function hueAt(time: number, seed: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
   const t = time * 0.11 + seed * 6.28;
@@ -36,6 +42,8 @@ export function hueAt(time: number, seed: number, out: [number, number, number] 
   const s = a + b + c + 1e-6;
   const [p, q, r] = ELMO.tints;
   for (let k = 0; k < 3; k++) out[k] = (a * p[k]! + b * q[k]! + c * r[k]!) / s;
+  const most = Math.max(...out); // (two hues together would be duller than either)
+  for (let k = 0; k < 3; k++) out[k] = out[k]! / most;
   return out;
 }
 
@@ -81,13 +89,14 @@ export function createElmo(flecks: Flecks, lights: GlowLights): Wonder {
       for (const t of trees.values()) {
         if (!t) continue;
         const d = Math.hypot(t.x - f.eye.x, t.z - f.eye.z);
-        const burn = surgeAt(t.from, f.time, t.seed, f.storm) * there * Math.min(1, (ELMO.near - d) / 10);
+        const breath = breathAt(f.time, t.seed);
+        const burn = (1 - (1 - surgeAt(t.from, f.time, t.seed, f.storm)) * (1 - 0.9 * breath * smooth(ELMO.out, ELMO.full, t.from))) * there * Math.min(1, (ELMO.near - d) / 10);
         if (burn < 0.02) continue;
-        const step = d < 20 ? 1 : d < 34 ? 2 : 3; // (farther off than its twigs can be told apart, fewer)
+        const step = d < 13 ? 1 : d < 24 ? 2 : d < 36 ? 3 : 4; // (every twig of the tree one stands under; farther off than they can be told apart, fewer)
         for (let k = 0; k < t.tips.length; k += step) {
           const p = t.tips[k]!;
           const chance = (k * 0.6180339 + t.seed) % 1;
-          const mine = Math.min(1, Math.max(0, burn * 1.7 - 0.7 * chance)); // (a tree lights tip by tip)
+          const mine = Math.min(1, Math.max(0, burn * 1.7 - 0.7 * chance * (1 - breath))); // (a tree lights tip by tip; as it breathes, all of it at once)
           if (mine <= 0.01) continue;
           const flick = 0.66 + 0.34 * Math.sin(f.time * (5 + 4 * chance) + chance * 40) * Math.sin(f.time * 2.3 + chance * 90);
           blown(clock, p.x, p.y, p.z, p, wind, at);

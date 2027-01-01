@@ -17,7 +17,7 @@ import { blind, drawn, frameInfo, lap, made, openGame, PAGE_FLAGS, pageOptions, 
 /** Where each is looked for: a sign, metres out from its stone, radians off the straight way out; or a place on the map, [x, z]. */
 const WHERE = {
   medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0], dream: ['dream_wood', 20, 0],
-  elmo: [-306, 130], fireflies: [-395, 765], oaks: ['dream_wood', 20, 0], seaglow: [1046, 714], foxfire: ['vermont_dark', 20, 0], gardens: ['yuggoth_pitch', 20, 0],
+  elmo: [-306, 130], fireflies: [-395, 765], oaks: ['dream_wood', 20, 0], seaglow: [1046, 714], foxfire: [145, 874], gardens: ['yuggoth_pitch', 20, 0],
 };
 
 const args = process.argv.slice(2);
