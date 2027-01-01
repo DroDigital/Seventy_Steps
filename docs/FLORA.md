@@ -442,8 +442,9 @@ its people planted ages ago still stands square in its rows. It is the one realm
 **One shape language, three strokes.** *The wheel*: leaves in level whorls, one over the other up a stem; the same wheel is the bough of the evergreen and the crown of the cycad. *The flute*: a ribbed column, jointed, a pale ring at each joint. *The dish*: a flower
 that looks straight up and holds itself level.
 
-**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7794cc` to `#c3d6ee`, hue .6, night blue in its throat, a boss of bone). Accent: the **old gold** of the gorse (`#b18f45`), few. Bone for
-what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture.
+**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7794cc` to `#c3d6ee`, hue .6, night blue in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
+what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
+of that light (`heart` .09) so that its rivers are still seen at forty metres.
 
 **The family.**
 
@@ -505,7 +506,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 | *Shelves* | brackets, one over the other | climb to 3.4 | pillars, walls, rocks, trunks |
 
 **The places.** *The beds* (`beds`: the next along the slope has the next planting): gold coral behind goblets; black rods on pins; bone parasols; a low bed with goblets in it, where the eye rests; ochre fans. So dark lies against pale, whatever way one
-looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: seven rings from the middle out,
-each lower than the one within, black pitch between, three ways in.
+looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: one great growth in the midst on a cushion of folds; about it a
+belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
 **How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
