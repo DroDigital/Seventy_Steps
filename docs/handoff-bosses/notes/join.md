@@ -22,3 +22,5 @@
 - rope legs: limb.ts `bow` (every joint its share) in try, for limbs of >= ROPE joints
 - Yig's 4 tests in bossTrails: SERPENT.coil.opens had become 0.05 (a slip of the joining, 7fee019fb/40d0ff776; meant for DRAGS): put back to 0.8 in ss_e1 and try: 25/25
 - bow/buried/drowns mends are in ss_e1 (uncommitted) as well as in try
+- deathFall.ts (try): takes up the pace of what slides (feed-forward), takes 0.018; a bracing arm gives (`gives`, folds 0.008): Munoz 76 -> 45 deg, Other Gods slide 44 -> 15 %, Charles 2.8 -> .7. Films join/p_men.png, p_gods.png. mend.ts: strewn arms not chain-mended in a gait (Ghatanothoa test).
+- to do yet: keziah's skirt spike in new death?; tom's cane (bossCloth); flute flip (wielded.ts); then copy try->ss_e1, docs, tests all, cost, commit, ff e2/e3
