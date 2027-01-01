@@ -42,6 +42,7 @@ export interface SoftDepth {
   /** Copies the target's depth (the camera it was drawn with). */
   copy(renderer: THREE.WebGLRenderer, camera: THREE.Camera): void;
   setSize(w: number, h: number): void;
+  dispose(): void;
 }
 
 export function createSoftDepth(depth: THREE.DepthTexture, w: number, h: number): SoftDepth {
@@ -70,6 +71,11 @@ export function createSoftDepth(depth: THREE.DepthTexture, w: number, h: number)
     },
     setSize(width, height) {
       target.setSize(width, height);
+    },
+    dispose() {
+      target.dispose();
+      material.dispose();
+      triangle.dispose();
     },
   };
 }

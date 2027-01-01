@@ -17,6 +17,7 @@
 
 import type { Entity } from '../core/ecs';
 import { distXZ, type XZ } from '../core/geom';
+import { LANTERN_WORK } from '../data/lanternOils';
 import type { RealityHook } from '../data/schema';
 import { PLAYER, REALITY, SIM } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
@@ -26,6 +27,8 @@ import { edgeAlong, floorGap, inRing } from './bossArena';
 import { engagedFights } from './bossFight';
 import { strike } from './combat';
 import { isSheltered, type Fight, type Game, type Reality } from './components';
+import { flameAt, lampTo } from './lanternLight';
+import { darkenLantern } from './lanternOil';
 import { playerEye } from './lockOn';
 import { REALITY_TRICKS, type HookStep } from './realityTricks';
 import { loseSanity } from './sanity';
@@ -97,7 +100,7 @@ const platforms: HookStep = (g, fights) => {
   const [e, f] = fights.find(([, x]) => inRing(x.arena, pp)) ?? []; // the void is the ring, as it is drawn (fightViews `abyss`) and its platforms are laid
   if (e === undefined || !f || g.frame % REALITY.voidTick !== 0 || g.ecs.c.actor.get(g.player.id)!.move === 'death') return;
   if (platformsShown(g) && platformsOf(f).some((p) => distXZ(p, pp) <= REALITY.platformRadius)) return;
-  const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true };
+  const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, move: 'void' };
   if (strike(g, e, g.player.id, blow, { x: f.arena.x, y: pp.y, z: f.arena.z }) !== 'dodged' && g.player.steady <= 0) loseSanity(g, REALITY.voidSanity);
 };
 
@@ -129,9 +132,10 @@ const lightBound: HookStep = (g, fights) => {
   for (const [e, f] of fights) {
     const h = g.ecs.c.health.get(e)!;
     const lit = litNear(g, f, e);
-    if (lit && !wasLit.get(f)) g.events.emit('BodyAct', { entity: e, act: 'flinch' }); // the light finds it: its body shrinks from it (a model's `flinch`, render/models/modelPlayer.ts)
-    wasLit.set(f, lit);
-    h.ward = (h.ward ?? 1) * (lit ? REALITY.inLight : REALITY.inDark); // on top of any signature's (bossFight.ts clears it each step)
+    const lantern = !lit && lampTo(g, e); // (2026-12-28: sanctuary oil in the lantern is a lesser lamp to it, close by)
+    if ((lit || lantern) && !wasLit.get(f)) g.events.emit('BodyAct', { entity: e, act: 'flinch' }); // the light finds it: its body shrinks from it (a model's `flinch`, render/models/modelPlayer.ts)
+    wasLit.set(f, lit || lantern);
+    h.ward = (h.ward ?? 1) * (lit ? REALITY.inLight : lantern ? REALITY.inLight * LANTERN_WORK.lamp : REALITY.inDark); // on top of any signature's (bossFight.ts clears it each step)
     if (lit) h.hp = Math.max(1, h.hp - REALITY.lightBurn / SIM.hz);
   }
 };
@@ -164,6 +168,7 @@ export function registerReality(g: Game): void {
     const at = g.ecs.c.transform.get(by)!.pos;
     const lit = lampsOf(g, f).filter((l) => g.ecs.c.prop.get(l)!.lit);
     const lamp = lit.sort((a, b) => distXZ(g.ecs.c.transform.get(a)!.pos, at) - distXZ(g.ecs.c.transform.get(b)!.pos, at))[0];
+    if (distXZ(flameAt(g), at) < (lamp === undefined ? Infinity : distXZ(g.ecs.c.transform.get(lamp)!.pos, at)) && darkenLantern(g, by)) return; // (2026-12-28: the lantern's oil goes in the lamp's stead)
     if (lamp === undefined) return;
     g.ecs.c.prop.get(lamp)!.lit = false;
     g.events.emit('LampChanged', { lamp, lit: false });

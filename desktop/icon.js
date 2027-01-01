@@ -1,13 +1,9 @@
 /**
- * The window's and the package's icon (playtest round 12), drawn in code as everything else is: the
- * Elder Sign's five strokes (as render/signMeshes.ts carves them) in bone on near-black, a rim of
- * Cosmic Purple about them, on a rounded square. Encoded as a PNG with node's zlib; `npm run icon`
- * writes build/icon.png (Windows, Linux and the window), build/icon-mac.png (the Mac's: the square
- * set in from the edge with a soft shadow, as macOS icons are drawn) and build/avatar.png (a plain
- * square for a store's profile picture) for packaging and the stores (round 52).
+ * The window and the installed app use the title's Seventy Lights. The plain store avatar
+ * keeps its bone strokes and room for a circular crop. Both use the same PNG encoder.
  */
-
 import { deflateSync } from 'node:zlib';
+import { tilePixels } from './seventyLights.js';
 
 // Start x and y above the stem's foot, lean from upright (radians), length: the sign's strokes.
 const STROKES = [[0, 0, 0, 1.35], [0, 0.88, 0.65, 0.5], [0, 0.88, -0.65, 0.5], [0, 0.46, 0.8, 0.42], [0, 0.46, -0.8, 0.42]];
@@ -29,14 +25,10 @@ function segDist(px, py, [ax, ay, bx, by]) {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 
-/**
- * RGBA pixels of the icon, `size` square. `shape`: "round" (a rounded square to the edge), "mac" (the same, set in to 80% with a soft
- * shadow under it: Apple's template) or "plain" (no corners, the sign set in to 80%: the picture a store crops itself).
- */
+/** RGBA pixels for a desktop tile ('round'), inset Dock tile ('mac') or store avatar ('plain'). */
 export function iconPixels(size, shape = 'round') {
-  const mac = shape === 'mac';
-  const plain = shape === 'plain';
-  const inset = mac ? 0.805 : plain ? 0.8 : 1; // the square's side, of the canvas (a picture a store crops, perhaps round, keeps the sign well inside)
+  if (shape !== 'plain') return tilePixels(size, shape === 'mac');
+  const inset = 0.8;
   const segs = STROKES.map(([x0, y0, lean, len]) => {
     const [ax, ay] = [0.5 + (FOOT[0] - 0.5 + x0 * SCALE) * inset, 0.5 + (FOOT[1] - 0.5 - y0 * SCALE) * inset];
     return [ax, ay, ax + Math.sin(lean) * len * SCALE * inset, ay - Math.cos(lean) * len * SCALE * inset];
@@ -44,9 +36,6 @@ export function iconPixels(size, shape = 'round') {
   const width = WIDTH * inset;
   const out = new Uint8Array(size * size * 4);
   const px = 1 / size;
-  const half = inset / 2;
-  const radius = 0.225 * inset;
-  const box = (u, v) => Math.hypot(Math.max(0, Math.abs(u - 0.5) - (half - radius)), Math.max(0, Math.abs(v - 0.5) - (half - radius))) - radius; // < 0 inside
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const [u, v] = [(x + 0.5) * px, (y + 0.5) * px];
@@ -56,16 +45,13 @@ export function iconPixels(size, shape = 'round') {
       const core = Math.max(0, 1 - d / (width * 0.45)) * ink; // the stroke is lit along its middle
       const top = Math.max(0, Math.min(1, (v - 0.12) / 0.75)); // bone a little paler at the crown, as if lit from above
       const ground = 1 - 0.4 * Math.min(1, Math.hypot(u - 0.5, v - 0.46) / (0.62 * inset)) ** 2; // the ground is darker toward its corners
-      const inside = plain ? 1 : Math.max(0, Math.min(1, 0.5 - box(u, v) / px));
-      let a = inside;
-      if (mac) a = inside + (1 - inside) * Math.exp(-((Math.max(0, box(u, v - 0.012)) / 0.016) ** 2)) * 0.45; // the soft shadow under a Mac icon, a little below
       const i = (y * size + x) * 4;
       for (let k = 0; k < 3; k++) {
         const bone = BONE[k] * (1.06 - 0.16 * top) + 38 * core;
         const bg = BG[k] * ground;
-        out[i + k] = inside > 0 ? Math.round(Math.min(255, bg * (1 - ink) + bone * ink + PURPLE[k] * glow)) : 0; // (outside the square: only the shadow, black)
+        out[i + k] = Math.round(Math.min(255, bg * (1 - ink) + bone * ink + PURPLE[k] * glow));
       }
-      out[i + 3] = Math.round(255 * a);
+      out[i + 3] = 255;
     }
   }
   return out;
@@ -95,8 +81,11 @@ export function iconPng(size = 256, shape = 'round') {
   const rgba = iconPixels(size, shape);
   const rows = Buffer.alloc(size * (size * 4 + 1));
   for (let y = 0; y < size; y++) {
-    rows[y * (size * 4 + 1)] = 0; // no filter
-    Buffer.from(rgba.buffer, y * size * 4, size * 4).copy(rows, y * (size * 4 + 1) + 1);
+    const pos = y * size * 4;
+    // The PNG Sub filter compresses the gradual colour shifts in the iris.
+    const sub = shape !== 'plain';
+    rows[pos + y] = sub ? 1 : 0;
+    for (let b = 0; b < size * 4; b++) rows[pos + y + 1 + b] = rgba[pos + b] - (sub && b >= 4 ? rgba[pos + b - 4] : 0);
   }
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);

@@ -6,7 +6,8 @@
 
 import * as THREE from 'three';
 import { buildFigure, type Figure } from '../figures';
-import { dropApart, dropBound, piecesWith, tintFittedPage } from '../figureModels';
+import type { FigureSkin } from '../figureSkin';
+import { bodyModel, dropApart, dropBound, piecesWith, tintFittedPage } from '../figureModels';
 import { bodied, WOVEN } from './bodies';
 import { finer } from './finer';
 import { sleeveNet } from './clothCut';
@@ -81,9 +82,29 @@ function nearest(f: Figure): void {
   if (levels instanceof THREE.LOD) for (const { object } of levels.levels.splice(1)) levels.remove(object);
 }
 
-/** The investigator as a film has him: his own model, with the hands and the sleeves a near lens asks for. */
+/** His sleeves go with his arms, as his file has them: the world hangs them on some two hundred joints of a cloth of its own (sleeveRig.ts), of which the finer one here would find nothing left to cut. The rest of his coat goes on as it does there. */
+function asCut(skin: FigureSkin): void {
+  const [level] = bodyModel('investigator')!.lods;
+  const g = skin.mesh.geometry;
+  g.setAttribute('position', new THREE.BufferAttribute(level.pos, 3));
+  g.setAttribute('aSkinIndex', new THREE.BufferAttribute(level.bones, 4));
+  g.setAttribute('aSkinWeight', new THREE.BufferAttribute(level.weights, 4, true));
+  const { sleeves, top } = skin;
+  if (sleeves && top) skin.sleeves = { ...sleeves, step: top.step, wait: top.wait, drop: top.drop, lay() {} };
+}
+
+/** Takes off him what he has in his hands and at his belt, and all of him that is not shown: hidden, it would still be made ready to be drawn. (And the lantern is drawn by programs of its own, lanternBody.ts, which know nothing of a film's light.) */
+function bare({ root, arms, lantern, holstered, beltOil }: Figure): void {
+  const off: (THREE.Object3D | undefined)[] = [...Object.values(arms ?? {}), ...(lantern?.children ?? []), holstered, beltOil];
+  root.traverse((o) => !o.visible && off.push(o));
+  for (const thing of off) thing?.removeFromParent();
+}
+
+/** The investigator as a film has him: his own model, with nothing in his hands, and with the hands and the sleeves a near lens asks for. */
 function investigator(f: Figure, look: Look): { hands: Record<Side, Hand>; clothes: Clothes } {
   const skin = f.skin!;
+  bare(f);
+  asCut(skin);
   const nets = (['R', 'L'] as const).map((side) => sleeveNet(f, 'player', side, MOUTH)); // (before anything is taken off them)
   if (look.tint) tintFittedPage(skin, look.tint);
   dropBound(f, (name) => name === 'flask', 0.4); // (the loop at his belt that his oil hangs in: there is none in it)
@@ -110,7 +131,10 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
   if (look.worn) for (const o of f.torso.children) if (o instanceof THREE.Mesh) o.visible = false; // (a satchel's strap goes with the coat they wear in the world)
   nearest(f);
   const { hands, clothes } = who === 'player' ? investigator(f, look) : bodied(f, who, look);
+  const worn = new Set<unknown>();
+  f.root.traverse((o) => o instanceof THREE.Mesh && worn.add(o.material));
   for (const m of f.materials) {
+    if (!worn.has(m)) continue; // (of what was taken off him)
     if (m.uniforms.uCharacter) m.uniforms.uCharacter.value = 1; // lit by the set's lamps: the lantern's own share is not lit here
     m.defines.FIGURE_LIT = ''; // by the way they face each, as the investigator is in the world
     if (who !== 'player' && 'FIGURE_BIND' in m.defines) m.defines.FIGURE_HUNG = '';
@@ -185,9 +209,9 @@ export function createCast(root: THREE.Object3D): Cast {
         a.clothes?.lay(laid?.(name));
       }
     },
-    me: () => cast.on('me', emptyHanded),
+    me: () => cast.on('me', () => actor('player')),
     man: () => cast.on('man', () => {
-      const a = emptyHanded({ tint: goodCoat });
+      const a = actor('player', { tint: goodCoat });
       a.place.scale.setScalar(1.14);
       return a;
     }),
@@ -195,10 +219,3 @@ export function createCast(root: THREE.Object3D): Cast {
   return cast;
 }
 
-/** Him with nothing in his hands nor at his belt. */
-export function emptyHanded(look: Look = {}): Actor {
-  const a = actor('player', look);
-  for (const g of Object.values(a.f.arms ?? {})) g.visible = false;
-  for (const worn of [a.f.lantern, a.f.holstered, a.f.beltOil]) if (worn) worn.visible = false;
-  return a;
-}

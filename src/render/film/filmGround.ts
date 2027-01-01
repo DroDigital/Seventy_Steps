@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { FILM_GROUND } from '../../data/filmStock';
-import { LANTERN_CASTER } from '../colliderShadow';
+import { LANTERN_CASTER } from '../casterScene';
 import { VIEW_VERT } from '../shaders/filmView';
 import { GROUND_FRAG, UNDER_FRAG, UNDER_VERT } from '../shaders/filmGround';
 

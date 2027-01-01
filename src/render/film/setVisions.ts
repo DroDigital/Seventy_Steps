@@ -74,7 +74,6 @@ export function keyInTheDark(): FilmSet {
     haze: { tone: [0.004, 0.006, 0.012], near: 3, far: 12, most: 1 },
     grade: [[0.003, 0.004, 0.01], [0.09, 0.115, 0.18], [0.58, 0.63, 0.7], [1, 1, 1]],
     graded: 0.3,
-    bloom: 1.2,
     lamps: [
       { at: [0.42, 0.55, 0.36], range: 2.4, tone: [0.85, 0.95, 1.2], power: 0.5, shadow: true, aim: [-0.42, -0.55, -0.36], wide: 40, air: 0.6 },
       { at: [-0.6, 0.12, -0.4], range: 2.4, tone: [0.42, 0.66, 1.3], power: 1.1 },

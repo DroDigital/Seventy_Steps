@@ -59,7 +59,6 @@ export function court(): FilmSet {
     haze: { tone: [0.085, 0.014, 0.02], near: 9, far: 120, most: 0.8 },
     grade: [[0.012, 0.004, 0.01], [0.21, 0.09, 0.12], [0.68, 0.44, 0.4], [1.04, 0.94, 0.86]],
     graded: 0.22,
-    bloom: 1.25,
     lamps,
   });
   return {

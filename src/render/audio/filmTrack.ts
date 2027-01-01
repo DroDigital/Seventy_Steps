@@ -64,10 +64,10 @@ export function createFilmTrack(e: AudioEngine): FilmTrack {
     play(next, under = false) {
       if (!under) drop(on, GOES);
       [on, scene] = [null, next];
-      if (!held) begin(0, 0);
+      if (!held && e.ctx?.state === 'running') begin(0, 0);
     },
     follow(at) {
-      if (held || !e.ctx) return;
+      if (held || e.ctx?.state !== 'running') return; // (a page reloaded may be silent until a key: its clock stands, and nothing could be told by it)
       if (on && Math.abs(e.ctx.currentTime - on.began - at) < APART) return;
       if (!on && !(scene && sampler.buffer(path(scene)))) return; // (it has not come yet, or the scene has none)
       drop(on, PATCH);

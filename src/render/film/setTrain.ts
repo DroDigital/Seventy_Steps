@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { sentencesOf, type FilmScene, type V3 } from '../../data/film';
 import { createRng } from '../../core/rng';
 import { carriage, HIGH, LEFT, PANE } from './carriage';
-import { createCast, emptyHanded, type Actor } from './filmCast';
+import { actor, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { bend, lean, lids, lookAt, sit } from './filmPoses';
 import { sheetHold } from './filmHands';
@@ -178,7 +178,6 @@ export function train(): FilmSet {
     haze: { tone: [0.02, 0.02, 0.03], near: 30, far: 130, most: 1 },
     grade: [[0.016, 0.012, 0.022], [0.2, 0.16, 0.2], [0.64, 0.52, 0.42], [1, 0.94, 0.8]],
     graded: 0.3,
-    bloom: 1.1,
   });
   const lamps: FilmLamp[] = [
     { at: [0.12, 2.1, 0], range: 4.4, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.05, shadow: true, halo: 0.42, hood: [46, 74, 0.13] }, // (what is over its shade is dark)
@@ -209,6 +208,7 @@ export function train(): FilmSet {
     root: kit.root,
     cast,
     light,
+    beacon: MOON,
     panes: [pane],
     tick(m) {
       cast.begin(m);
@@ -229,7 +229,7 @@ export function train(): FilmSet {
       pane.share = 0.085 + 0.2 * deep;
       pane.looked = Math.max(m.k('glass'), ease(into, -0.5, 0.4));
 
-      const me = cast.on('me', () => emptyHanded());
+      const me = cast.on('me', () => actor('player'));
       const [fold, look] = [m.k('fold'), m.k('look')];
       seated(me, -1, time, look);
       const sheetAt: [number, number, number] = [-0.42, 0.85 - 0.143 * fold + jolt, -0.22 - 0.06 * fold];

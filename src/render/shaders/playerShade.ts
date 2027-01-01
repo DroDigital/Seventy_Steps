@@ -7,9 +7,11 @@
  * `FIGURE_LIT`: he and what he carries: the moon's, the sky's and the flames' light found at each pixel, and a glint on what is metal (a face's own, `aSplat`:
  * render/playerParts.ts). `FIGURE_FORM`: his body: which way each texel looks, its folds and seams and stitches with it, and its gloss, from the page of his forms
  * (tools/player/body/surface.py; render/playerBody.ts `formTexture`), which his bones have turned as they turn his skin.
+ * `MOUNT_FORM` (2026-12-27): the horse and the wagon he drives stand in the same light and take it the same way; their page says how each texel leans
+ * from its skin, along the page (render/mountPages.ts), and the page's own ways in the world are found from the pixels.
  */
 
-import { PLAYER_LIGHT } from '../../data/fxTuning';
+import { MOUNT_LEAN, MOUNT_MIRROR, PLAYER_LIGHT } from '../../data/fxTuning';
 import { FIGURE_GRAIN, FINE_PEOPLE, FINE_SLOPE, GRAIN, GRAIN_SLOPE, WOOL } from '../../data/filmMatter';
 
 const N = (v: number): string => v.toFixed(4);
@@ -25,8 +27,8 @@ varying vec3 vFormY;
 /** After \`skinBlend\` (shaders/figureSkin.ts), which leaves its turn in \`skinnedTurn\`. */
 export const PLAYER_SHADE_PLACE = /* glsl */ `
 #ifdef FIGURE_FORM
-  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0));
-  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0));
+  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0))); // (and the cloth's own lean: shaders/looseCoat.ts)
+  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
 #endif
 `;
 
@@ -77,12 +79,14 @@ vec3 filmPaint(vec2 uv, vec2 gx, vec2 gy) {
 #define PLAYER_GLOSS ${N(PLAYER_LIGHT.gloss)}
 #define PLAYER_METAL ${N(PLAYER_LIGHT.metal[0])}, ${N(PLAYER_LIGHT.metal[1])}
 #define PLAYER_GLINT ${N(PLAYER_LIGHT.glint)}
+#ifdef FIGURE_GRAIN
 #define GRAIN_SKIN ${N(1 / GRAIN.skin.metres)}
 #define GRAIN_SKIN_LAID ${N(FIGURE_GRAIN.skin[0] * GRAIN_SLOPE)}
 #define GRAIN_SKIN_TONE ${N(FIGURE_GRAIN.skin[1])}
 #define GRAIN_CLOTH ${N(1 / GRAIN.twill.metres)}
 #define GRAIN_CLOTH_LAID ${N(FIGURE_GRAIN.cloth[0] * GRAIN_SLOPE)}
 #define GRAIN_CLOTH_TONE ${N(FIGURE_GRAIN.cloth[1])}
+#endif
 vec3 vLight;
 vec3 vMoon;
 vec3 vGlow; // (found at the pixel: gouraud, in lit())
@@ -90,6 +94,8 @@ uniform vec3 uFlamePos; // his lantern's flame, where it swings (the light it th
 #ifdef FIGURE_FORM
 varying vec3 vFormX;
 varying vec3 vFormY;
+#endif
+#if defined(FIGURE_FORM) || defined(MOUNT_FORM)
 #define uForm uMap2 // a texel's way (rgb) and its gloss (a): it comes where the ground has its road's texture, which no body has (WebGL2 promises sixteen, and the shader declares as many)
 #endif
 
@@ -126,7 +132,9 @@ vec3 figureForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, out vec2 gloss) {
 #endif
 }
 
+#ifdef FILM
 vec3 reliefGradient(vec3 n, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy, vec2 s); // (shaders/relief.ts)
+#endif
 #ifdef FIGURE_FINE
 // How a skin and what grows on it lie, by the light and dark of the finer page: what is darker than what lies about it lies deeper. (The investigator has a page of his forms.)
 vec3 figureFine(vec3 n, vec2 uv, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy) {
@@ -192,9 +200,34 @@ vec3 figureGrain(inout vec3 n, vec4 painted, inout vec2 gloss, vec3 dpx, vec3 dp
 }
 #endif
 
+#ifdef MOUNT_FORM
+// The same of a mount: its page's right and up as they lie in the world here (\`px\`, \`py\`: the pixel's own steps over it), and the skin leaned along them.
+vec3 mountForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, vec3 px, vec3 py, out vec2 gloss) {
+  vec4 form = textureGrad(uForm, uv, gx, gy);
+  vec2 lean = (form.xy * 2.0 - 1.0) * ${N(MOUNT_LEAN)};
+  vec3 a = cross(py, n), b = cross(n, px);
+  float way = dot(px, a) < 0.0 ? -1.0 : 1.0;
+  vec3 u = a * gx.x + b * gy.x, v = a * gx.y + b * gy.y;
+  gloss = vec2(form.a, mix(PLAYER_POWER, form.a * form.a));
+  return normalize(n - way * (lean.x * u / max(length(u), 1e-12) + lean.y * v / max(length(v), 1e-12)));
+}
+
+// What it shows of the land about it, on its own colour \`tex\`: brass hardly anything else, enamel a film of it, dull cloth none (data/fxTuning.ts MOUNT_MIRROR).
+vec3 mountMirror(vec3 tex, vec3 n, vec3 toEye, float gloss) {
+  float up = reflect(-toEye, n).y;
+  float ground = mix(${N(MOUNT_MIRROR.ground[0])}, ${N(MOUNT_MIRROR.ground[1])}, smoothstep(-1.0, 0.0, up));
+  float sky = mix(${N(MOUNT_MIRROR.sky[0])}, ${N(MOUNT_MIRROR.sky[1])}, smoothstep(0.0, 0.9, up));
+  float seen = mix(ground, sky, smoothstep(${N(-MOUNT_MIRROR.soft)}, ${N(MOUNT_MIRROR.soft)}, up));
+  float metal = smoothstep(PLAYER_METAL, gloss) * ${N(MOUNT_MIRROR.metal)};
+  float aslant = pow(1.0 - max(dot(n, toEye), 0.0), 4.0);
+  vec3 own = tex * mix(vec3(1.0), tex / max(max(tex.r, tex.g), max(tex.b, 0.001)), metal * ${N(MOUNT_MIRROR.deeper)});
+  return own * mix(1.0, seen, metal) + seen * gloss * gloss * (1.0 - metal) * mix(${N(MOUNT_MIRROR.lacquer[0])}, ${N(MOUNT_MIRROR.lacquer[1])}, aslant);
+}
+#endif
+
 // What he carries shares one drawn pattern to a part, wood's or cloth's: what is lacquered or metal shows none of it.
 vec3 plainMetal(vec3 tex) {
-#ifdef FIGURE_FORM
+#if defined(FIGURE_FORM) || defined(MOUNT_FORM)
   return tex;
 #else
   return mix(tex, vec3(0.5), smoothstep(${N(PLAYER_LIGHT.plain[0])}, ${N(PLAYER_LIGHT.plain[1])}, vSplat));

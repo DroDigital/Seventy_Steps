@@ -16,6 +16,7 @@ import type { Beams } from './beams';
 import { boltPath } from './lightningPath';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
+import { tellSeen } from './seenPlays';
 
 export interface SignalFx {
   update(camera: V3, time: number, hidden: boolean): void;
@@ -69,7 +70,11 @@ export function createSignalFx(g: Game, particles: Particles, beams: Beams): Sig
           const [i, j] = [Math.floor(Math.random() * s.at.length), Math.floor(Math.random() * (s.at.length - 1))];
           const [a, b] = [s.at[i]!, s.at[j >= i ? j + 1 : j]!];
           thread(s, a, b, SIGNAL.arc);
-          if (s.puff) { puff(s.puff, a); puff(s.puff, b); }
+          if (s.puff) {
+            puff(s.puff, a);
+            puff(s.puff, b);
+          }
+          tellSeen('signal', a, Math.random());
           continue;
         }
         if (r.k < 0 && time >= r.next) [r.k, r.t0] = [0, time];
@@ -77,6 +82,7 @@ export function createSignalFx(g: Game, particles: Particles, beams: Beams): Sig
           const at = s.at[r.k]!;
           if (r.k > 0) thread(s, s.at[r.k - 1]!, at, SIGNAL.thread);
           if (s.puff) puff(s.puff, at);
+          tellSeen('signal', at, r.k / Math.max(1, s.at.length - 1));
           if (++r.k >= s.at.length) {
             if (s.last) puff(s.last, s.last.at);
             [r.k, r.next] = [-1, time + between(s.every)];

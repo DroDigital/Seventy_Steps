@@ -4,18 +4,21 @@
  * cut like stone: a lit lip along their top and left, a dark one along the bottom and right, grain,
  * pits and chipped edges, a shadow thrown down and to the right, a purple halo about each. A small Elder
  * Sign crowns the words (round 38: the flight of treads under them is gone). Each frame is written straight into the pixels.
+ * 2026-12-28: it says where in each letter the lights that bring its fire are to go (render/deep/seventy.ts). 2026-12-30: the light that goes by behind it
+ * with every beat of what hangs there catches its edges, and it throws a real shadow on that light, so that it is read as easily in front of it.
  */
 
 import { fbm } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { FELL_SERIF } from './hudKit';
-import { glitchAt, LOGO, letterLight, sigilLight } from './logoPlan';
+import { LOGO, letterLight, sigilLight } from './logoPlan';
 
 const [W, H] = LOGO.size;
 type Rgb = readonly [number, number, number];
 
 const STONE: Rgb = [217, 208, 184]; // the bone of the game's palette
 const GLOW: Rgb = [158, 56, 255]; // Cosmic Purple, brightened
+const CAUGHT: Rgb = [206, 138, 255]; // the light from behind, where an edge of the stone catches it
 
 interface Px {
   i: number;
@@ -27,6 +30,7 @@ interface Halo {
 }
 interface Cut {
   pixels: Px[]; // the stone
+  rim: number[]; // its edges
   shadow: number[]; // where it throws its shadow
   halo: Halo[]; // the glow about it
 }
@@ -61,12 +65,13 @@ function carve(mask: Uint8Array, seed: number): Cut {
   for (let i = 0; i < mask.length; i++) if (mask[i] === 2) mask[i] = 0;
   let [top, bottom]: [number, number] = [H, 0];
   for (let i = 0; i < mask.length; i++) if (mask[i]) [top, bottom] = [Math.min(top, Math.floor(i / W)), Math.max(bottom, Math.floor(i / W))];
-  const [pixels, shadow, seen] = [[] as Px[], [] as number[], new Uint8Array(W * H)];
+  const [pixels, edges, shadow, seen] = [[] as Px[], [] as number[], [] as number[], new Uint8Array(W * H)];
   const field = new Float32Array(W * H);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       if (!at(x, y)) continue;
       field[y * W + x] = 1;
+      if (rim(x, y)) edges.push(y * W + x);
       const grain = 0.72 + 0.32 * fbm(x * 0.4, y * 0.4, seed, 2);
       const [lit, dark] = [!at(x, y - 1) || !at(x - 1, y), !at(x, y + 1) || !at(x + 1, y)];
       const lip = lit && !dark ? 1.28 : dark && !lit ? 0.5 : 1;
@@ -86,7 +91,7 @@ function carve(mask: Uint8Array, seed: number): Cut {
   const soft = blur(field, 2);
   const halo: Halo[] = [];
   for (let i = 0; i < soft.length; i++) if (soft[i] > 0.03 && !at(i % W, Math.floor(i / W))) halo.push({ i, a: Math.min(1, soft[i] * 1.6) });
-  return { pixels, shadow, halo };
+  return { pixels, rim: edges, shadow, halo };
 }
 
 /** The wordmark's letters, word by word: each rasterised alone at its place and carved. */
@@ -136,15 +141,31 @@ function sigil(): { core: number[]; halo: Halo[] } {
   return { core: [...core], halo };
 }
 
+/** `n` places in a letter, each as far as can be from those before it: the lights spread over the whole of it, whatever its shape. */
+function spread(pixels: readonly Px[], n: number): (readonly [number, number])[] {
+  const at = pixels.map(({ i }) => [i % W, Math.floor(i / W)] as const);
+  const out = [at[Math.floor(at.length / 2)]];
+  const near = at.map(([x, y]) => (x - out[0][0]) ** 2 + (y - out[0][1]) ** 2);
+  while (out.length < n) {
+    const next = at[near.indexOf(Math.max(...near))];
+    out.push(next);
+    at.forEach(([x, y], i) => (near[i] = Math.min(near[i], (x - next[0]) ** 2 + (y - next[1]) ** 2)));
+  }
+  return out;
+}
+
 export interface LogoArt {
-  /** Writes the frame at `t` seconds into RGBA pixels (W × H). */
-  paint(data: Uint8ClampedArray, t: number): void;
+  /** `n` places spread over letter `k` of word `w`, in the picture's pixels. */
+  spots(w: 0 | 1, k: number, n: number): (readonly [number, number])[];
+  /** Writes the frame at `t` seconds into RGBA pixels (W × H). `behind`: how much light there is just now behind letter `k` of word `w` (0..1), where it stands in front of one. */
+  paint(data: Uint8ClampedArray, t: number, behind?: (w: 0 | 1, k: number) => number): void;
 }
 
 export function buildLogoArt(): LogoArt {
   const words = letters();
   const crown = sigil();
   const acc = new Float32Array(W * H * 3);
+  const shade = new Float32Array(W * H); // what it keeps of the light behind it
   const set = (i: number, c: Rgb, k: number): void => void ((acc[i * 3] = c[0] * k), (acc[i * 3 + 1] = c[1] * k), (acc[i * 3 + 2] = c[2] * k));
   const add = (i: number, c: Rgb, k: number): void => void ((acc[i * 3] += c[0] * k), (acc[i * 3 + 1] += c[1] * k), (acc[i * 3 + 2] += c[2] * k));
   const dim = (i: number, k: number): void => void ((acc[i * 3] *= k), (acc[i * 3 + 1] *= k), (acc[i * 3 + 2] *= k));
@@ -159,25 +180,29 @@ export function buildLogoArt(): LogoArt {
   }
 
   return {
-    paint(data, t) {
+    spots: (w, k, n) => spread(words[w][k].pixels, n),
+    paint(data, t, behind) {
       acc.fill(0);
-      const lit = Math.min(1, letterLight(0, 0, t) + letterLight(1, 0, t)); // the glow behind the words rises with the first letters
-      for (const a of ambient) add(a.i, GLOW, a.a * 0.16 * lit);
-      const shudder = glitchAt(t);
-      const stir = Math.ceil(2.4 * shudder); // pixels the colours part by
+      shade.fill(0);
+      const lights = words.map((word, w) => word.map((_, k) => letterLight(w as 0 | 1, k, t)));
+      const caught = lights.flat().reduce((sum, L) => sum + Math.min(1, L), 0) / lights.flat().length; // the glow behind the words rises as the letters catch, one by one
+      const middle = behind?.(0, 3) ?? 0;
+      for (const a of ambient) add(a.i, GLOW, a.a * 0.16 * caught * (1 + 1.2 * middle));
       words.forEach((word, w) =>
         word.forEach((cut, k) => {
-          const L = letterLight(w as 0 | 1, k, t);
+          const L = lights[w][k];
           if (L <= 0) return;
-          for (const h of cut.halo) add(h.i, GLOW, h.a * 0.55 * Math.min(1, L));
-          for (const s of cut.shadow) dim(s, 1 - 0.7 * Math.min(1, L));
-          for (const p of cut.pixels) {
-            if (stir > 0) {
-              add(p.i - stir, [p.c[0], 0, 0], 0.55);
-              add(p.i + stir, [0, 0, p.c[2]], 0.55);
-            }
-            set(p.i, p.c, Math.min(1.7, L));
+          const B = behind?.(w as 0 | 1, k) ?? 0;
+          for (const h of cut.halo) {
+            add(h.i, GLOW, h.a * (0.55 + 0.6 * B) * Math.min(1, L));
+            if (behind) shade[h.i] = Math.max(shade[h.i], Math.min(0.6, h.a) * Math.min(1, L));
           }
+          for (const s of cut.shadow) {
+            dim(s, 1 - 0.7 * Math.min(1, L));
+            if (behind) shade[s] = Math.max(shade[s], 0.72 * Math.min(1, L));
+          }
+          for (const p of cut.pixels) set(p.i, p.c, Math.min(1.7, L));
+          if (B > 0.03) for (const e of cut.rim) add(e, CAUGHT, 0.75 * B);
         }),
       );
       const seal = sigilLight(t);
@@ -188,7 +213,7 @@ export function buildLogoArt(): LogoArt {
       const flicker = 0.97 + 0.03 * hash2(Math.floor(t * 12), 5, 3);
       for (let i = 0; i < W * H; i++) {
         const [r, g, b] = [Math.min(255, acc[i * 3] * flicker), Math.min(255, acc[i * 3 + 1] * flicker), Math.min(255, acc[i * 3 + 2] * flicker)];
-        const alpha = Math.min(255, Math.max(r, g, b) * 1.4); // black is clear: the canvas is no box on the dark (round 38)
+        const alpha = Math.min(255, Math.max(Math.max(r, g, b) * 1.4, shade[i] * 255)); // black is clear: the canvas is no box on the dark (round 38)
         const lift = alpha > 0 ? 255 / alpha : 0; // straight colour, so that over black it is the colour it was
         data[i * 4] = Math.min(255, r * lift);
         data[i * 4 + 1] = Math.min(255, g * lift);

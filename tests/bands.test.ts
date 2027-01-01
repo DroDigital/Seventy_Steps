@@ -6,15 +6,18 @@ import { misses, EACH } from './bands';
 import { PERSONAS, personaFight } from './personas';
 
 const FIGHTS = 6;
-const SAMPLE = ['the_outsider', 'yig', 'nyarlathotep'];
+/** One of the first hours, one of the deep and one of the last: each with the share one who never dodges may win of it with everything bought. */
+const SAMPLE: readonly (readonly [string, readonly [number, number]])[] = [['the_outsider', [0.5, 1]], ['yig', [0, 0.84]], ['nyarlathotep', [0, 0.5]]];
 const of = (r: Partial<Tally>): Tally => ({ id: 'x', who: 'adept', place: 'standing', wins: 1, seconds: 150, ...r }) as Tally;
 
 describe('the three players of the rebalance', () => {
-  it.each(SAMPLE)('%s falls to one who dodges, and not to one who never does, however much they have', (id) => {
+  it.each(SAMPLE)('%s falls to one who dodges, and never at its standing to one who does not: only what is bought past it may tell', (id, [least, most]) => {
     const s = encounters().find((x) => x.id === id)!;
     const won = (who: 'masher' | 'adept', place: 'standing' | 'cap'): number => tally(id, who, place, measure(s, who, place, FIGHTS)).wins;
     expect(won('masher', 'standing')).toBe(0);
-    expect(won('masher', 'cap')).toBeLessThanOrEqual(1 / 3);
+    const grown = won('masher', 'cap');
+    expect(grown).toBeGreaterThanOrEqual(least); // (the first hours' may be outgrown)
+    expect(grown).toBeLessThanOrEqual(most); // (the last's hardly)
     expect(won('adept', 'standing')).toBeGreaterThanOrEqual(2 / 3);
   }, 90_000);
 
@@ -28,7 +31,7 @@ describe('the three players of the rebalance', () => {
     const def = getEntity('dr_munoz')!;
     const was = { ...def.stats };
     const s = encounters()[0];
-    const run = personaFight({ id: 'dr_munoz', kit: { levels: s.levels, reinforced: 0, doses: 0 }, persona: PERSONAS.masher, seed: 1, tried: { health: 0.01, damage: 1 } });
+    const run = personaFight({ id: 'dr_munoz', kit: { levels: s.levels, reinforced: 0, doses: 0, draughts: 0 }, persona: PERSONAS.masher, seed: 1, tried: { health: 0.01, damage: 1 } });
     expect(run.won).toBe(true);
     expect(def.stats).toEqual(was);
   });

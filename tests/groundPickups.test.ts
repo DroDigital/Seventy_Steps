@@ -5,10 +5,11 @@ import { poseGroundPickup, riseAt, heave } from '../src/render/lootPose';
 import { bubbleAt, heartbeat } from '../src/render/lootVial';
 import { hueOf, takeAt } from '../src/render/lootTake';
 import { CASKET } from '../src/render/lootCasket';
+import { ERRANDS } from '../src/data/errands';
 import { LOOT_TAKE } from '../src/data/lootTuning';
 import { ARMS } from '../src/render/armsMeshes';
 
-const LOOT = ['cache', 'shardCache', 'ammo', 'flask', 'keepsake', 'vial', ...Object.keys(ARMS).map((id) => `arm:${id}`)];
+const LOOT = ['cache', 'shardCache', 'ammo', 'flask', 'keepsake', 'vial', ...Object.keys(ARMS).map((id) => `arm:${id}`), ...Object.keys(ERRANDS).map((id) => `errand:${id}`)];
 
 function bounds(f: Figure, name?: string): THREE.Box3 {
   f.root.updateMatrixWorld(true);
@@ -39,7 +40,7 @@ describe('ground pickup figures (2026-12-10)', () => {
     for (const model of LOOT) {
       const b = bounds(buildFigure(model));
       expect(b.min.y, model).toBeGreaterThan(-0.03);
-      expect(b.min.y, model).toBeLessThan(0.02);
+      expect(b.min.y, model).toBeLessThan(model === 'vial' ? 0.07 : 0.02); // (a Silver Vial hangs; the light it draws under it lies over a hall's carpet, 4.5 cm thick)
       expect(b.max.y, model).toBeLessThan(1.5);
       expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z), model).toBeLessThan(1.4);
     }

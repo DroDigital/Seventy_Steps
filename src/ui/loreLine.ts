@@ -51,5 +51,14 @@ export function firstEpigraph(region: string | undefined, met = false): string |
   return t(key);
 }
 
+let named = ''; // the place's name that was last seen under the veil
+export const nameUnderVeil = (name: string): void => void (named = name);
+/** Whether that was this one, and is not to be said again as one arrives (and forgets it). */
+export const namedUnderVeil = (name: string): boolean => {
+  const was = named;
+  named = '';
+  return !!name && was === name;
+};
+
 /** Whether the veil has just said this realm's epigraph (and forgets it: the next time the card may say it). */
 export const saidUnderVeil = (region: string): boolean => said.delete(region);

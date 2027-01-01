@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { V3 } from '../../data/film';
 import { STROKES } from '../signMeshes';
 import type { Rgb } from '../palette';
-import { armitage, createCast, emptyHanded, type Actor } from './filmCast';
+import { actor, armitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { during, hung, track } from './filmMotion';
 import { bend, lids, lookAt, sit, stand } from './filmPoses';
@@ -148,7 +148,6 @@ export function desk(): FilmSet {
     haze: { tone: [0.03, 0.026, 0.034], near: 4, far: 16, most: 1 },
     grade: [[0.016, 0.012, 0.016], [0.21, 0.16, 0.16], [0.68, 0.53, 0.38], [1, 0.94, 0.78]],
     graded: 0.32,
-    bloom: 1.2,
     lamps,
   });
   const tip = new THREE.Vector3();
@@ -248,7 +247,7 @@ export function desk(): FilmSet {
   /** Whoever it is given to, whose eyes these are: their hand comes up open from under the table's edge, and closes round the lantern's foot. */
   const takes = (m: Moment): void => {
     const s = m.since('give');
-    const f = cast.on('own', () => emptyHanded({ own: true }));
+    const f = cast.on('own', () => actor('player', { own: true }));
     f.place.position.set(0.12, 0, 0.98);
     f.place.rotation.y = Math.PI;
     sit(f, m.time, { height: 0.48, lean: 0.12 });

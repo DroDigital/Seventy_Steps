@@ -27,7 +27,9 @@ const ASKS_MORE = ['cthulhu', 'ghatanothoa', 'shub_niggurath'];
 // 2026-12-25, eased after it was played: fewer enemies, fewer Echoes, so the standings are up to a level lower and this bot strikes a little lighter. Hypnos takes it 356 s, and 'Umr
 // 412 to 723 s by its dice (432 to 591 before, most of them past his old limit). The Black Man takes it 96 to 459 s by its dice, before and after: it fights spent, with no mind left,
 // and he circles it. A fifth or more over the longest seen, and still a kill.
-const SLOW: Record<string, number> = { yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 450, umr_at_tawil: 60 * 900, bokrug: 60 * 300, black_man: 60 * 600 }; // (2026-12-04: 'Umr, which keeps 4 to 14 m off, breathes after every fourth blow, and this bot, which never waits out the void, took longer than four minutes) // (2026-11-01: the Ancient Ones grew to meet this bot's capped build; 2026-11-29 they no longer do)
+// 2026-12-28: Joseph Curwen takes it 157 to 486 s by its dice (26 starts), 159 to 553 s before that day's work on the first hours (26 too): four minutes had only ever been a lucky deal, and any
+// change to a number deals his fight anew. Eleven minutes, a fifth over the longest seen, and still a kill.
+const SLOW: Record<string, number> = { yog_sothoth: 60 * 780, daemon_pipers: 60 * 300, hastur: 60 * 300, other_gods: 60 * 300, azathoth: 60 * 300, ancient_ones: 60 * 300, zkauba: 60 * 360, hypnos: 60 * 450, umr_at_tawil: 60 * 900, bokrug: 60 * 300, black_man: 60 * 600, joseph_curwen: 60 * 660 }; // (2026-12-04: 'Umr, which keeps 4 to 14 m off, breathes after every fourth blow, and this bot, which never waits out the void, took longer than four minutes) // (2026-11-01: the Ancient Ones grew to meet this bot's capped build; 2026-11-29 they no longer do)
 
 /**
  * The build it fights with (2026-11-29): a person a little ahead of the road (`AHEAD`: its standing's levels and reinforcement and a few more;

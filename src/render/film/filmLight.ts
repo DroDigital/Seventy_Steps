@@ -1,19 +1,19 @@
 /**
  * The light of a film's set (2026-12-25): the sun or the moon through its windows, what the air gives back, its lamps with their flames
  * and halos, the air they are seen in, the far haze and the grade of the picture. A set writes these numbers as its scene goes;
- * `apply` puts them where the game's own shaders read them (worldUniforms, the post pass), whose own values the stage keeps meanwhile
+ * `apply` puts them where the game's own shaders read them (worldUniforms), whose own values the stage keeps meanwhile
  * (filmStage.ts). Render only.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../../data/film';
+import { FILM_SHADOWS } from '../../data/filmStock';
 import { createFlames, type FlameForm, type FlameHue, type Flames } from '../flames';
 import { createHalos, type Halos } from '../halos';
-import type { Caster } from '../lampShadows';
 import type { FxParams } from '../fx';
-import type { PostPass } from '../postPass';
 import { LAMP_SLOTS } from '../shaders/common';
 import { worldUniforms } from '../worldMaterial';
+import type { FilmCaster } from './filmMaps';
 
 export interface FilmLamp {
   at: [number, number, number];
@@ -41,7 +41,6 @@ export interface FilmLight {
   haze: { tone: [number, number, number]; near: number; far: number; most: number };
   grade: [V3, V3, V3, V3]; // the picture's inks, from its darks to its lights...
   graded: number; // ...and the share of it they take
-  bloom: number; // over the game's own
 }
 
 export const newLight = (o: Partial<FilmLight> = {}): FilmLight => ({
@@ -53,7 +52,6 @@ export const newLight = (o: Partial<FilmLight> = {}): FilmLight => ({
   haze: { tone: [0.02, 0.02, 0.03], near: 30, far: 90, most: 1 },
   grade: [[0.012, 0.012, 0.024], [0.16, 0.17, 0.25], [0.56, 0.52, 0.5], [1, 0.95, 0.84]],
   graded: 0.35,
-  bloom: 1,
   ...o,
 });
 
@@ -70,6 +68,8 @@ export const waver = (time: number, seed: number, share: number): number => 1 - 
 export const lampAir = { value: new Array<number>(LAMP_SLOTS).fill(0) };
 /** Each lamp's shade: the cosines of the two angles its light ends between, and what comes through it (1: it has none). */
 export const lampHoods: readonly THREE.Vector3[] = Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3(-1, -2, 1));
+/** The way a lamp's map looks where nothing is said. */
+const DOWN: V3 = [0.01, -1, 0.02];
 const cosOf = (degrees: number): number => Math.cos((degrees * Math.PI) / 180);
 /** A lamp's light in the air, to what it throws on a wall: enough for a glow about it, and not so much that the darks of the room behind it are lost. */
 const AIR_GAIN = 0.012;
@@ -77,8 +77,8 @@ const AIR_GAIN = 0.012;
 export interface FilmLamps {
   readonly flames: Flames;
   readonly halos: Halos;
-  /** Lays this frame's light. Answers the lamps whose shadows are drawn. */
-  apply(l: FilmLight, time: number, camera: THREE.PerspectiveCamera, post: PostPass, bloom: number): Caster[];
+  /** Lays this frame's light. Answers the lamps whose shadows are drawn, in the order of their maps. */
+  apply(l: FilmLight, time: number, camera: THREE.PerspectiveCamera): FilmCaster[];
 }
 
 export function createFilmLamps(): FilmLamps {
@@ -86,7 +86,7 @@ export function createFilmLamps(): FilmLamps {
   return {
     flames,
     halos,
-    apply(l, time, camera, post, bloom) {
+    apply(l, time, camera) {
       const u = worldUniforms;
       u.uLightDir.value.set(...l.sun.to).normalize();
       u.uLightColor.value.set(...l.sun.tone);
@@ -96,7 +96,10 @@ export function createFilmLamps(): FilmLamps {
       u.uFogColor.value.set(...l.haze.tone);
       u.uGlowColor.value.set(0, 0, 0);
       u.uLanternColor.value.set(0, 0, 0);
-      const casters: Caster[] = [];
+      const casters: FilmCaster[] = [];
+      const maps = u.uLampSlot.value;
+      maps.fill(-1);
+      u.uFilmBeams.value.set(0, 0, 0);
       flames.begin(camera.position);
       halos.begin();
       let slot = 0;
@@ -120,7 +123,11 @@ export function createFilmLamps(): FilmLamps {
         else lampHoods[slot].set(-1, -2, 1);
         u.uLampPlane.value[slot].set(0, 0, 0, 0);
         u.uLampWindows.value[slot].set(0, 0, 0, 0);
-        if (lamp.shadow && power > 0.004) casters.push({ slot, x, y, z, key: `film:${i}`, aim: lamp.aim ? { x: lamp.aim[0], y: lamp.aim[1], z: lamp.aim[2] } : { x: 0.01, y: -1, z: 0.02 }, wide: lamp.wide, only: lamp.beam, far: lamp.range + 2 });
+        if (lamp.shadow && power > 0.004 && casters.length < FILM_SHADOWS.lamps.count) {
+          maps[slot] = casters.length;
+          if (lamp.beam) u.uFilmBeams.value.setComponent(casters.length, 1);
+          casters.push({ at: lamp.at, aim: lamp.aim ?? DOWN, wide: lamp.wide, beam: lamp.beam, far: lamp.range + 2 });
+        }
         slot++;
       });
       for (; slot < LAMP_SLOTS; slot++) {
@@ -129,18 +136,12 @@ export function createFilmLamps(): FilmLamps {
       }
       flames.end();
       halos.end();
-      const p = post.uniforms;
-      p.uInk.value.set(...l.grade[0]);
-      p.uShade.value.set(...l.grade[1]);
-      p.uMid.value.set(...l.grade[2]);
-      p.uHigh.value.set(...l.grade[3]);
-      p.uBloom.value.x = bloom * l.bloom;
       return casters;
     },
   };
 }
 
-/** What the picture is drawn with for a film: no madness in it, its grade the set's. */
-export function filmFx(fx: FxParams, l: FilmLight): FxParams {
-  return { ...fx, fogNear: l.haze.near, fogFar: l.haze.far, fogAmount: l.haze.most, isolate: true, desaturate: l.graded };
+/** What the world's shaders are told of a film's picture: no madness in it, its haze the set's. */
+export function filmFx(fx: FxParams, { haze }: FilmLight): FxParams {
+  return { ...fx, fogNear: haze.near, fogFar: haze.far, fogAmount: haze.most };
 }

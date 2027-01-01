@@ -14,6 +14,7 @@ import { washPhase, type Stain, type WashLook } from './wallWash';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
+import { HALL_LOOKS } from '../data/hallLooks';
 import type { DungeonKit } from '../data/kits';
 import { getRegion } from '../data/regions';
 import { DUNGEON } from '../data/tuning';
@@ -24,7 +25,10 @@ import { propJob, propMaterial } from './propMeshes';
 import { DIRS } from '../world/worldMap';
 import type { BoxPart, Part } from '../world/dungeonParts';
 import { drawn, roofsShort, shiedFrom } from '../world/wallJoins';
+import { breakKey } from '../world/breakables';
+import { markThings } from './breaks/drawnThings';
 import { dressRooms, kindlesBy } from './dungeonDressing';
+import type { StockThing } from './kitItems';
 import { giveWay, hungOn } from './reliefWay';
 import { ruinsOf } from './ruinTops';
 import { endAtRuins } from './ruinWay';
@@ -39,7 +43,8 @@ import { surface } from '../world/terrain';
 import { hillCover } from './hillCover';
 import { hillTiles } from './hillMesh';
 import { hillWorks } from './hillWorks';
-import { shadowMesh } from './moonShadow';
+import { LANTERN_CASTER } from './casterScene';
+import { casting, shadowMesh } from './moonShadow';
 import { groundMaterial } from './terrainMesh';
 import { groundFace } from './groundFaces';
 import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
@@ -400,16 +405,27 @@ function standing(geo: THREE.BufferGeometry): WaterSheet {
   return boxSheet({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, max.y, Math.min(max.x - min.x, max.z - min.z) > DUNGEON.well * 2 + 0.5);
 }
 
+/** Which groups of a dungeon stand in a flame's way (2026-12-27: the plain boxes of its walls and pillars did, and none of what was built on them): all but what is light, clear, water, or a sheet laid flat. What moves of itself (`~`) casts as it moves. */
+const STOPS_LIGHT = (t: Group): boolean => !/^(glow|faint|glassware|pool|paper|libraryRunner)|\^$/.test(t);
+
+/** Which of the crates, casks and coffins along the walls a piece is of (render/kitItems.ts `thing`; 2026-12-28, docs/IMPACT.md §5), if it is. */
+function stockKey(g: THREE.BufferGeometry): string | undefined {
+  const t = g.userData.thing as StockThing | undefined;
+  return t && breakKey(`stock:${t.form}`, t.x, t.y, t.z);
+}
+
 /** Merges geometry by material into meshes, one a step; those that are standing water go on `waters`, with where they lie. */
 function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.Mesh, WaterSheet[]>): Generator<void, THREE.Mesh[]> {
   const out: THREE.Mesh[] = [];
   for (const [t, g] of groups) {
     if (!g.length) continue;
-    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts)
+    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill' && geo.userData.by !== 'paint') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts, and paint is on the floor's own)
     const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t === 'pool+') waters.set(mesh, g.map(standing));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
+    if (STOPS_LIGHT(t)) mesh.layers.enable(LANTERN_CASTER);
+    markThings(mesh, t, g, stockKey);
     out.push(mesh);
     yield;
   }
@@ -436,6 +452,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     const r = roomAt(d.layout, x, z);
     return !!r && motifs[r.index] === 'niches' && kits[r.index].trim === 'masonry';
   };
+  const paleness = (r: RoomLayout): number => HALL_LOOKS[r.def.boss?.[0] ?? '']?.floor ?? 1; // (2026-12-27: a horror's hall whose floor is too pale for the light it is fought in: data/hallLooks.ts)
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
@@ -449,7 +466,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
     const ctx: Ctx = { ...wallContext(d.layout, hung[index].part, solids, kindles), stains, stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
-    const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
+    const lying = part.look === 'floor' || part.look === 'step' || part.look === 'inlay';
+    const shade = part.look === 'wall' ? colour(kit) : scaleRgb(roomShade(colour(kit), d.layout.def.id, part.room), lying ? paleness(room) : 1); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
     for (const { kind, geo: made, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[index].part)) {
       const geo = made && kind !== 'wall' && part.look === 'wall' ? endAtRuins(made, ruins) : made;
       if (geo) {
@@ -463,7 +481,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
-  const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9);
+  const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9 * paleness(r));
   for (const o of d.layout.doors) { // (2026-12-22: where two rooms' floors meet, a sill: doorSills.ts)
     if (crypt && (o.a === crypt || o.b === crypt)) continue; // (its own, in the thickness of its wall: yaddithGho/doorway.ts)
     const [n, off] = [DIRS[o.side], 0.25];
@@ -474,7 +492,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
   }
   const hangings: Piece[] = [];
-  for (const room of dressRooms(d.layout, colour, at, lights, d.decor)) {
+  const niches = [...groups.values()].flat().flatMap((g): Niche[] => g.userData.niches ?? []); // (2026-12-31: a house's windows keep clear of them: roomWindows.ts)
+  for (const room of dressRooms(d.layout, colour, at, lights, d.decor, undefined, niches)) {
     for (const { kind, kit, geo: made, light, stains: own, hung: things } of room) {
       const geo = made && endAtRuins(made, ruins); // (2026-12-22: a carved band ran on through the air where the wall had fallen)
       if (geo) {
@@ -612,7 +631,7 @@ export function* arenaJob(a: ArenaPlace, done: (meshes: THREE.Mesh[], lights: Li
   });
   yield;
   if (a.well) parts.push(...well(a.x, a.z, DUNGEON.well + 0.35, a.y + 0.9, c));
-  const out: THREE.Mesh[] = parts.length ? [new THREE.Mesh(mergeGeometries(parts), material('stone'))] : [];
+  const out: THREE.Mesh[] = parts.length ? [casting(new THREE.Mesh(mergeGeometries(parts), material('stone')))] : [];
   const lights: LightSpot[] = [];
   const region = getRegion(a.region);
   if (a.decor.length && region) yield* propJob(a.decor, region, (m, l) => void (out.push(...m), lights.push(...l))); // its style's ring, heart and braziers (round 13)

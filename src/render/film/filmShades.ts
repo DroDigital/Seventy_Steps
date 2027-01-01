@@ -5,13 +5,14 @@
 
 import * as THREE from 'three';
 import { FILM_GROUND, FILM_LIGHTING, FILM_SHADOWS } from '../../data/filmStock';
-import type { Drawn } from '../pipeline';
 import { LIT_FRAG } from '../shaders/filmLit';
 import { CALM_FRAG, FACING_FRAG, OPEN_FRAG } from '../shaders/filmShade';
 import { worldUniforms } from '../worldMaterial';
 import type { FilmGround } from './filmGround';
 import { lampHoods } from './filmLight';
+import { mapsRead } from './filmMaps';
 import { createPass, sheetOf, sized, type Pass, type Uniforms } from './filmPass';
+import type { Drawn } from './filmPicture';
 
 const value = <T>(v: T): { value: T } => ({ value: v });
 
@@ -42,7 +43,7 @@ export interface FilmShades {
 }
 
 export function createFilmShades(ground: FilmGround): FilmShades {
-  const [w, { sun, broad, touch }] = [worldUniforms, FILM_SHADOWS];
+  const [w, { lamps, sun, broad, touch }] = [worldUniforms, FILM_SHADOWS];
   const [view, eye] = [createView(), createEye()];
   const [facing, open, open2] = [0, 1, 2].map(() => sheetOf({ sharp: true }));
   const [lit, lit2] = [0, 1].map(() => sheetOf({ type: THREE.UnsignedByteType, sharp: true }));
@@ -50,8 +51,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
   const face = createPass(FACING_FRAG, { ...view });
   const around = createPass(OPEN_FRAG, { ...view, ...eye, tFacing, uRoom: value(new THREE.Vector3(...FILM_LIGHTING.shade.room)), tGround: value(ground.shade), uGroundFrom: value(ground.from), uGround: value(new THREE.Vector3(0, FILM_GROUND.tall, FILM_GROUND.strength)) });
   const lights = createPass(LIT_FRAG, {
-    ...view, ...eye, tFacing, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo, uLSBias: w.uLSBias, uHood: mapHoods,
-    uSunMap: w.uSunMap, uSunFarMap: w.uSunFarMap, uShadowMat: w.uShadowMat, uShadow: w.uShadow, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar, uLightDir: w.uLightDir,
+    ...view, ...eye, ...mapsRead, tFacing, uHood: mapHoods, uLampSet: value(new THREE.Vector3(lamps.bias, lamps.offset, lamps.breadth)), uLightDir: w.uLightDir,
     uSun: value(new THREE.Vector4(2 * sun.range, 2 * sun.far.range, sun.depth - 1, broad)), uTouch: value(new THREE.Vector2(...touch)),
   });
   const calm = createPass(CALM_FRAG, { ...view, tFacing, tFrom: value<THREE.Texture | null>(null), uStep: value(1) });
@@ -75,7 +75,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
       eye.uCamWorld.value.copy(camera.matrixWorld);
       eye.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
       around.uniforms.uGround.value.x = ground.floor.x;
-      (w.uLampSlot.value as number[]).forEach((map, slot) => map >= 0 && mapHoods.value[map].copy(lampHoods[slot]));
+      w.uLampSlot.value.forEach((map, slot) => map >= 0 && mapHoods.value[map].copy(lampHoods[slot]));
       face.draw(renderer, facing);
       around.draw(renderer, open);
       settle(renderer, open, open2);

@@ -4,6 +4,7 @@
  * share of wins was asked of it that said no more than that it had not changed.)
  */
 import { describe, expect, it } from 'vitest';
+import { KEEPSAKES } from '../src/data/keepsakes';
 import { GUN } from '../src/data/playTuning';
 import { ENTITIES } from '../src/data/registry';
 import { WEAPON_IDS } from '../src/data/weapons';
@@ -14,7 +15,8 @@ const FRAMES = 60 * 240;
 const SHOTS = GUN.chamber + GUN.carry; // a full carry: the cylinder and the spare rounds (the bot starts with them all)
 
 const style = (cycle: number, capped = false): BotStyle => ({
-  cycle, resources: true, levels: capped ? { vigour: 30, endurance: 30, might: 30 } : { ...SEASONED },
+  cycle, resources: true, spares: capped ? GUN.carry + KEEPSAKES.sextonBelt.rounds + KEEPSAKES.alertPouch.rounds : GUN.carry, // (who has everything has both keepsakes that make room)
+  levels: capped ? { vigour: 30, endurance: 30, might: 30 } : { ...SEASONED },
   reinforced: 5, reagentMax: 10, skill: 0.9, smart: true, mind: true, start: 10,
 });
 

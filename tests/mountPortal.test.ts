@@ -8,7 +8,8 @@ import { gatePlace, travel } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { gateStepSystem } from '../src/systems/gateWalk';
-import { PORTAL_RIDE } from '../src/systems/mountPortal';
+import { cyclesFor } from '../src/systems/mountGait';
+import { pacing, PORTAL_RIDE } from '../src/systems/mountPortal';
 import { setAutomobileEntitlement, setChariotEntitlement } from '../src/systems/mounts';
 import type { GatePlace } from '../src/world/placements';
 import { yawOfDir } from '../src/world/worldMap';
@@ -35,6 +36,7 @@ function breach(g: Game, gate: GatePlace, id: MountId, speed: number): void {
   if (id === 'automobile') setAutomobileEntitlement(g, true);
   const [a, b] = [near(gate, 1.5, 0), near(gate, 0.3, 0)];
   goTo(g, a.x, a.z);
+  Object.assign(g.player.levels, { vigour: 15, might: 14 }); // the realm beyond is within their strength: the gate does not hold them to say it is not (tests/guidance.test.ts)
   run(g, 1);
   Object.assign(g.player.mount, { selected: id, active: id, speed });
   const tr = g.ecs.c.transform.get(g.player.id)!;
@@ -66,6 +68,36 @@ describe('a chariot taken through a gate', () => {
     const along = Math.sin(yaw) * (pos(g).x - twin.arrive.x) + Math.cos(yaw) * (pos(g).z - twin.arrive.z);
     expect(along).toBeGreaterThan(0); // out of the gate, not back through it
     expect(Math.hypot(pos(g).x - gate.x, pos(g).z - gate.z)).toBeGreaterThan(20);
+  });
+
+  it('steps through it: the gait goes on with the ground it covers, at the pace it is seen to go, whatever pace is kept for the far side', () => { // (2026-12-30: the cycle stood still for the whole of the crossing, and the horse was drawn through with its legs held)
+    for (const id of MOUNT_IDS) {
+      const g = createWorldGame();
+      const speed = MOUNT_TRAVERSAL.gallop;
+      expect(pacing(g)).toBe(0);
+      breach(g, gatePlace('hub_australia')!, id, speed);
+      const tr = g.ecs.c.transform.get(g.player.id)!;
+      const from = g.player.mount.phase;
+      let [cycles, metres, still] = [0, 0, 0];
+      while (g.player.gatePass!.frame < g.player.gatePass!.frames - 1) {
+        const was = g.player.mount.phase;
+        stepGame(g, emptyInput());
+        const step = Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z);
+        expect(pacing(g)).toBeCloseTo(step * 60, 6);
+        expect(g.player.mount.phase - was).toBeCloseTo(cyclesFor(step, step * 60), 9); // a hoof that is down stays where it is
+        if (step > 0.002 && g.player.mount.phase === was) still++;
+        [cycles, metres] = [cycles + g.player.mount.phase - was, metres + step];
+      }
+      expect(still).toBe(0);
+      expect(metres).toBeGreaterThan(1.2);
+      expect(g.player.mount.phase - from).toBeCloseTo(cycles, 9);
+      expect(cycles).toBeGreaterThan(0.6);
+      expect(pacing(g)).toBeLessThan(3); // it walks in,
+      expect(g.player.mount.speed).toBe(speed); // and the pace it came at is kept for it
+      run(g, 2);
+      expect(g.player.gatePass).toBeNull();
+      expect(pacing(g)).toBe(speed);
+    }
   });
 
   it('keeps that pace while the stick stays taken, then rides on as an ordinary mount', () => {

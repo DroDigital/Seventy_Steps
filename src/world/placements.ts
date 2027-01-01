@@ -17,7 +17,7 @@ import { DREAM_DESCENT, SITES } from '../data/sites';
 import { GUN, WORLD } from '../data/tuning';
 import type { Enclosure } from './enclosure';
 import { placeArena, propCollide } from './arenaPlace';
-import { echoCaches, roundCaches } from './caches';
+import { echoCaches, roundCaches, silverRoom } from './caches';
 import type { Prop } from './props';
 import { applySpawn, editInPlace, siteAt, siteFace } from './edits/editApply';
 import { colliderBounds, type Collider } from './colliders';
@@ -28,7 +28,7 @@ import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
 import { landHeight } from './land';
 import { restPoint, shrineColliders, standingStones } from './shrine';
 import { furnish, type GateFn, type SignFn } from './roomFurnish';
-import { padBounds, type Pad } from './sitePads';
+import { padBounds, padGrid, type Pad } from './sitePads';
 import { chunkKey, chunkOf, DIRS, toWorld, yawOfDir, type Rect } from './worldMap';
 
 export interface SignPlace {
@@ -60,12 +60,14 @@ export interface TomePlace {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial, not a tome
+  after?: readonly string[]; // the horrors that keep it, by spawn id: it is not in the world until every one is slain (systems/keptVials.ts; 2026-12-28)
   note?: boolean; // a letter, clipping or report (documents.ts)
   echoes?: number; // an Echo cache, not a tome (caches.ts)
   stones?: number; // star-stones lying with the Echoes (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
   shard?: boolean; // ...and a shard of the Shining Trapezohedron
   weapon?: string; // a weapon lying where it was left (data/weapons.ts)
-  rounds?: number; // a box of cartridges for the revolver (round 22)
+  rounds?: number; // a box of cartridges for the revolver (round 22)...
+  silver?: boolean; // ...of silver (2026-12-27: caches.ts)
   region: string;
   at: Place;
 }
@@ -123,6 +125,8 @@ export interface WorldLayout {
   dungeons: Dungeon[];
   spawns: SpawnPoint[]; // the fixed ones; open ground adds more per chunk (chunks.ts)
   pads: Pad[];
+  /** Those of `pads` that can lie within `m` metres of a point (sitePads.ts `padGrid`). */
+  padsNear(x: number, z: number, m: number): readonly Pad[];
   pieces: HiddenPieceDef[];
   shortcuts: ShortcutPlace[]; // round 127: the dungeons' barred doors (shortcutPlan.ts)
   dream: Place | null; // where a dreamer arrives: the first room of the Stairs of Slumber
@@ -135,8 +139,9 @@ export interface WorldLayout {
 const EMPTY: ChunkStatics = { colliders: [], pads: [], dungeons: [], spawns: [] };
 const PAD = { sign: [4, 6], gate: [5, 6], tome: [2.5, 4], ally: [3, 4], dungeon: 12, skirt: 4 } as const; // (2026-11-29: a dungeon's ground is held level `skirt` past its rooms, under its banks, then eases out by `dungeon`: the land's hills rose over a sunk room's bank)
 
-function build(): WorldLayout {
-  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
+/** The land's sites, a piece at a time: it rests after every arena and every dungeon. */
+function* build(): Generator<void, WorldLayout> {
+  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], padsNear: () => [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
   const buckets = new Map<number, ChunkStatics>();
   const doorways: Collider[] = []; // what the dungeons' doors keep open: no collision, but nothing is set in them
   const bucket = (r: Rect, add: (b: ChunkStatics) => void): void => {
@@ -243,6 +248,7 @@ function build(): WorldLayout {
         pad(l.x, l.z, PAD.tome);
         w.tomes.push({ name: l.doc, insight: 0, note: true, region: region.id, at: { x: l.x, z: l.z, yaw: 0 } });
       }
+      yield;
     }
     for (const d of sites.dungeons) {
       const def = DUNGEONS.find((x) => x.id === d.id);
@@ -266,7 +272,7 @@ function build(): WorldLayout {
       addPad({ kind: 'rect', rect: layout.rect, blend: PAD.dungeon, level: layout.base, hold: PAD.skirt });
       bucket(layout.rect, (k) => k.dungeons.push(layout));
       const [caches, boxed] = [echoCaches(def), roundCaches(def)];
-      for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
+      for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id), silverRoom(def) === r.def.id));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
       for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
       for (const d of decor) propCollide(d, (c) => collide({ ...c, stands: true })); // (nothing stood in a room parts it from another)
@@ -274,10 +280,12 @@ function build(): WorldLayout {
       const first = layout.rooms[0];
       const on = first && layout.rooms.find((r) => r.def.from === first.def.id); // the way on: a sealed entrance's own axis faced its back wall (round 12)
       if (def.id === DREAM_DESCENT && first) w.dream = { x: first.x, z: first.z, yaw: on ? yawOf(on.x - first.x, on.z - first.z) : yawOfDir(first.axis) };
+      yield;
     }
   }
   w.lay = (p) => bucket(padBounds(p), (b) => b.pads.push(p)); // (not among `w.pads`, which the regions' plans keep off: a monument finds its ground last of all in its region, so nothing laid before it moves)
   w.chunk = (cx, cz) => buckets.get(chunkKey(cx, cz)) ?? EMPTY;
+  w.padsNear = padGrid(w.pads);
   return w;
 }
 
@@ -285,6 +293,29 @@ function build(): WorldLayout {
 export const isUnique = (spawnId: string): boolean => spawnId.startsWith('boss:');
 
 let cached: WorldLayout | undefined;
+let making: Generator<void, WorldLayout> | undefined;
+
+/**
+ * Makes one more piece of the world's sites; true once they are whole. All of them take most of a second in one go, and on a slow machine minutes
+ * (2026-12-30): what makes them ahead rests between the pieces (ui/ready.ts).
+ */
+export function layoutStep(): boolean {
+  if (cached) return true;
+  try {
+    const step = (making ??= build()).next();
+    if (step.done) [cached, making] = [step.value, undefined];
+  } catch (error) { // (begun anew by whoever asks next)
+    making = undefined;
+    throw error;
+  }
+  return cached !== undefined;
+}
+
+/** What is left of them, all at once. */
+function whole(): WorldLayout {
+  while (!layoutStep());
+  return cached!;
+}
 
 /** The world's sites, resolved once. */
-export const worldLayout = (): WorldLayout => (cached ??= build());
+export const worldLayout = (): WorldLayout => cached ?? whole();

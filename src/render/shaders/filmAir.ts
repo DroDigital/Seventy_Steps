@@ -5,11 +5,13 @@
  */
 
 import { LAMP_SLOTS } from './common';
+import { FILM_MAPS_GLSL } from './filmMaps';
 import { LIGHT_GLSL, VIEW_GLSL } from './filmView';
 
 export const AIR_FRAG = /* glsl */ `
 ${VIEW_GLSL}
 ${LIGHT_GLSL}
+${FILM_MAPS_GLSL}
 uniform mat4 uCamWorld;
 uniform vec3 uCamPos;
 uniform float uTime;
@@ -22,17 +24,6 @@ uniform vec3 uLampColors[${LAMP_SLOTS}];
 uniform float uLampSlot[${LAMP_SLOTS}];
 uniform float uLampAir[${LAMP_SLOTS}]; // how much of a lamp is seen in the air (none of one that only stands for a room's own light)
 uniform float uLanternDecay;
-uniform sampler2D uSunMap; // the sun's two maps, what is looked at and the whole of the room (render/moonShadow.ts)
-uniform sampler2D uSunFarMap;
-uniform mat4 uShadowMat;
-uniform vec4 uShadow;
-uniform mat4 uShadowFarMat;
-uniform vec4 uShadowFar;
-uniform sampler2D uLSMap[3];
-uniform mat4 uLSView[3];
-uniform mat4 uLSProj[3];
-uniform vec4 uLSInfo[3];
-uniform vec3 uHood[3]; // the shades over them (filmLit.ts)
 
 const int STEPS = 22;
 const float SUN_GAIN = 0.2; // the sun's light in the air, to what it throws on a wall: a beam is seen, and what lies beyond it is too
@@ -49,33 +40,27 @@ float cloud(vec3 p) {
              mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-float inMap(vec3 c, float from) {
-  if (c.z <= 0.0 || c.z >= 1.0) return 0.0;
-  vec2 e = abs(c.xy * 2.0 - 1.0);
-  return 1.0 - smoothstep(from, 0.98, max(e.x, e.y));
-}
 float sunReaches(vec3 p) {
-  if (uShadow.x <= 0.0) return 1.0;
-  vec3 c = (uShadowMat * vec4(p, 1.0)).xyz;
+  if (uSunSet.x <= 0.0) return 1.0;
+  vec3 c = (uSunMat * vec4(p, 1.0)).xyz;
   float weight = inMap(c, 0.8);
-  float near = weight > 0.0 ? step(c.z - uShadow.z, textureLod(uSunMap, c.xy, 0.0).r) : 1.0;
+  float near = weight > 0.0 ? step(c.z - uSunSet.y, textureLod(uSunMap, c.xy, 0.0).r) : 1.0;
   if (weight >= 1.0) return near;
-  vec3 f = (uShadowFarMat * vec4(p, 1.0)).xyz;
-  float far = inMap(f, 0.9) > 0.0 ? step(f.z - uShadowFar.z, textureLod(uSunFarMap, f.xy, 0.0).r) : 1.0;
+  vec3 f = (uSunFarMat * vec4(p, 1.0)).xyz;
+  float far = inMap(f, 0.9) > 0.0 ? step(f.z - uSunFarSet.y, textureLod(uSunFarMap, f.xy, 0.0).r) : 1.0;
   return mix(far, near, weight);
 }
 
 float lampReaches(int k, vec3 p) {
-  vec4 at = uLSView[k] * vec4(p, 1.0);
-  vec2 nf = uLSInfo[k].xy;
+  vec4 at = uLampView[k] * vec4(p, 1.0);
+  vec2 nf = uLampInfo[k].xy;
   float z = -at.z;
-  float beside = uLSInfo[k].w > 1.5 ? 0.0 : 1.0; // (a beam has no light beside its map)
+  float beside = uLampInfo[k].w > 1.5 ? 0.0 : 1.0; // (a beam has no light beside its map)
   if (z <= nf.x || z >= nf.y) return beside;
-  vec4 c = uLSProj[k] * at;
+  vec4 c = uLampProj[k] * at;
   vec2 uv = c.xy / c.w * 0.5 + 0.5;
   if (any(lessThan(uv, vec2(0.004))) || any(greaterThan(uv, vec2(0.996)))) return beside;
-  float d = k == 0 ? textureLod(uLSMap[0], uv, 0.0).r : k == 1 ? textureLod(uLSMap[1], uv, 0.0).r : textureLod(uLSMap[2], uv, 0.0).r;
-  return step(z - 0.02, nf.x * nf.y / (nf.y - d * (nf.y - nf.x))) * max(beside, 1.0 - smoothstep(0.7, 0.98, 2.0 * length(uv - 0.5)));
+  return step(z - 0.02, lampMetres(k, uv)) * max(beside, 1.0 - smoothstep(0.7, 0.98, 2.0 * length(uv - 0.5)));
 }
 
 // The share of a light that is thrown toward the eye, by how nearly the eye looks into it.

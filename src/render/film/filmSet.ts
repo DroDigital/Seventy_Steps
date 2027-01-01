@@ -2,7 +2,7 @@
 
 import type { Cast } from './filmCast';
 import type * as THREE from 'three';
-import { clockAt, markAt, type FilmScene } from '../../data/film';
+import { clockAt, markAt, type FilmScene, type V3 } from '../../data/film';
 import type { FilmLight } from './filmLight';
 import type { FilmPane } from './filmPane';
 
@@ -36,6 +36,8 @@ export interface FilmSet {
   readonly cast?: Cast;
   /** Under an open sky, or none: a wind goes through their clothes. */
   readonly windy?: boolean;
+  /** The way to a light that burns in its first picture, from the lens: what the light before a film becomes (ui/filmPlayer.ts `Water`). */
+  readonly beacon?: V3;
   /** Sets everything as it is at a moment: the same moment, the same picture. */
   tick(m: Moment): void;
   dispose(): void;

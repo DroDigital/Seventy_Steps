@@ -3,7 +3,7 @@
  * Three.js, and nothing said which of the systems no test had ever loaded). 2026-12-12: the limit of 300 lines to a file was taken
  * out at the author's word (docs/DECISIONS.md): a file is as long as its one responsibility needs.
  *
- * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §0).
+ * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §1).
  *   `src/world/testScene.ts` and `src/world/arenaScene.ts` build scenes and are render code living under world/: not asked here.
  * - No shader calls a built-in function that some cards answer wrongly.
  * - Every file of `src/systems` is loaded by some test: the list of those that are not may only shrink.
@@ -79,11 +79,14 @@ describe('the rules the code is written by (2026-12-08)', () => {
     const body = source.slice(from, source.indexOf('\n}', from));
     const order = [...body.matchAll(/\b([A-Za-z]\w*)\(g\b/g)].map((m) => m[1]);
     expect(order).toEqual([ // (2026-12-24: `measureSystem` out of it, taken away on 2026-12-04: every level bought counts in a horror's fight, docs/SPEC.md §4E)
+      // (2026-12-28: `foeLootSystem` into it, once everyone has moved and before the finds that lie in rooms: docs/LOOT.md)
+      // (2026-12-28: `lanternSystem` into it, after the hand's work at the flasks and before the horrors' own rules, which ask what its light does: docs/LANTERN.md)
+      // (2026-12-28: `bargeSystem` into it, before the bodies move, so that what a roll or a charge goes through does not stop it; `breakSystem`, once every blow, shot and burst has landed on whom it was meant for: docs/IMPACT.md)
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
-      'fightActionSystem', 'checkpointSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'movementSystem', 'fallSystem',
+      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'bargeSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
-      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'explorationSystem',
-      'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
+      'breakSystem', 'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'lanternSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'keptVialSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
+      'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'guidanceSystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'deathSystem', 'populationSystem',
     ]);
   });

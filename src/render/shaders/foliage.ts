@@ -10,6 +10,12 @@ import { FLORA_LIGHT as L } from '../../data/floraTuning';
 
 const f = (x: number): string => x.toFixed(4);
 
+/**
+ * What a leaf or a blade of grass adds to its pixel's mark in the picture's alpha (1.17 to 1.25, where a surface's is 0.92 to 1): what darkens the places where things meet has to know a tuft from
+ * a wall (shaders/grounding.ts). The last pass takes a leaf for a surface like another, and a dry one (shaders/post.ts).
+ */
+export const LEAF_MARK = 0.25;
+
 /** The moon on a leaf: wrapped about the crown, and through it when the eye looks toward the moon. */
 export const FOLIAGE_VERT = /* glsl */ `
 vec3 foliageMoon(vec3 wn, vec3 at) {
@@ -17,7 +23,8 @@ vec3 foliageMoon(vec3 wn, vec3 at) {
   float wrapped = max((nl + ${f(L.wrap)}) / ${f(1 + L.wrap)}, 0.0);
   vec3 look = normalize(at - cameraPosition);
   float through = pow(max(dot(look, uLightDir), 0.0), ${f(L.throughPower)}) * (1.0 - max(nl, 0.0) * 0.6);
-  return uLightColor * (wrapped + ${f(L.through)} * through);
+  float disc = moonDisc();
+  return uLightColor * (mix(1.3 * moonVeiled(wn), wrapped, disc) + ${f(L.through)} * through * disc); // (2026-12-31: behind a cloud she lights a crown from above, and not through it: shaders/moonFalls.ts)
 }
 `;
 

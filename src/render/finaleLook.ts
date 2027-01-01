@@ -16,6 +16,7 @@ import { crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finaleP
 import { modelPiecesOf, modelsReady } from './modelKit';
 import type { Rgb } from './palette';
 import type { PropMat } from './propShapes';
+import { casting } from './moonShadow';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 
 const STONE: Rgb = [0.56, 0.53, 0.5];
@@ -36,7 +37,8 @@ function model(look: SetLook, key: boolean): THREE.Group {
     const base = MAT[p.mat] ?? MAT.stone!;
     const face = !key && look.id === 'fn_clock' && p.mat === 'metal';
     const mat = createWorldMaterial({ ...base, emissive: key ? 0.62 : face ? 0.85 : base.emissive, coat: key || face ? false : undefined });
-    g.add(new THREE.Mesh(p.geo, mat));
+    const mesh = new THREE.Mesh(p.geo, mat);
+    g.add(key ? mesh : casting(mesh)); // (the key is its own light)
   }
   return g;
 }

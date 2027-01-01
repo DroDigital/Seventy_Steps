@@ -23,7 +23,9 @@ import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
 import type { Pad } from '../world/sitePads';
 import { padDistance } from '../world/sitePads';
-import { inDungeon, lieAt } from '../world/terrain';
+import { trodden } from '../world/shutInAt';
+import { holdOf, uprightAt } from '../world/puddles';
+import { inDungeon, lieAt, surface } from '../world/terrain';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { Builder, COLORS, GAIN, GRASS_LEAN, shade } from './groundCover';
 import { blades, clump } from './plantForms';
@@ -86,16 +88,22 @@ export interface NearGrass {
   readonly meshes: readonly THREE.InstancedMesh[];
   /** The blades close to, at the clumps' own places. */
   readonly close: THREE.InstancedMesh;
-  /** Each drawn frame: `enclosed`, under a roof (none is laid there). */
-  update(enclosed: boolean): void;
+  /** Each drawn frame: `hidden`, so far under a roof that none of it is to be seen. */
+  update(hidden: boolean): void;
 }
+
+/** How far the clumps go, and what a layer that ends `field` metres off wears: how far that is, is written into its shader. */
+const REACH = (NEAR_GRASS.span * NEAR_GRASS.cell) / 2 - NEAR_GRASS.cell;
+const worn = (field: number): THREE.ShaderMaterial => createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field, nearFade: true });
+/** What the clumps wear, and the blades close to: a program each, asked for before there is a game (render/kindsAhead.ts). */
+export const grassMaterials = (): THREE.ShaderMaterial[] => [REACH, NEAR_GRASS.close].map(worn);
 
 export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   const { cell, span: n, perFrame } = NEAR_GRASS;
-  const reach = (n * cell) / 2;
   const layer = (geo: THREE.BufferGeometry, field: number, room: number): THREE.InstancedMesh => {
-    const mesh = new THREE.InstancedMesh(geo, createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field, nearFade: true }), room);
+    const mesh = new THREE.InstancedMesh(geo, worn(field), room);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
+    geo.setAttribute('aLie', new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage)); // where a puddle may stand over it (shaders/puddle.ts drowns)
     mesh.frustumCulled = false; // (the clumps lie all about; the shader sinks those past the edge)
     mesh.visible = false;
     mesh.count = 0;
@@ -104,7 +112,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     scene.add(mesh);
     return mesh;
   };
-  const meshes = KINDS.map((make) => layer(built(make), reach - cell, n * n));
+  const meshes = KINDS.map((make) => layer(built(make), REACH, n * n));
   const within = Math.ceil(NEAR_GRASS.close / cell) + 1; // cells each way that may hold blades
   const close = layer(built(closeBlades), NEAR_GRASS.close, (2 * within + 1) ** 2);
   const all = [...meshes, close];
@@ -112,6 +120,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   // (depth ties between snapped blades must still resolve the same way).
   const matrices = new Float32Array(n * n * 16);
   const colours = new Float32Array(n * n * 3);
+  const lies = new Float32Array(n * n * 2); // how level the ground under each lies, and how much standing water it holds
   const kinds = new Uint8Array(n * n); // which clump each slot holds
   const held = new Int32Array(n * n * 2).fill(0x3fffffff); // the world cell each slot holds
   const queued = new Uint8Array(n * n);
@@ -141,7 +150,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const texture = gr.region && (gr.region.biome.patch && patchAt(x, z) ? gr.region.biome.patch : gr.region.biome.texture);
     const ground = texture ? NEAR_GROUND[texture] : undefined;
     const lie = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? lieAt(x, z) : null; // (2026-12-22: over the coast too, giving way to its strand)
-    if (!ground || !gr.region || !lie || lie.strand > 0.15 + 0.4 * cellHash(wi, wj, 10) || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1)) {
+    if (!ground || !gr.region || !lie || lie.strand > 0.15 + 0.4 * cellHash(wi, wj, 10) || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1) || trodden(gr.region, x, z)) {
       matrices[s * 16 + 15] = 0;
       return;
     }
@@ -154,15 +163,17 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const k = GAIN * (0.88 + 0.24 * cellHash(wi, wj, 9));
     const c = shade([base[0] + (green[0] - base[0]) * GRASS_LEAN, base[1] + (green[1] - base[1]) * GRASS_LEAN, base[2] + (green[2] - base[2]) * GRASS_LEAN], k);
     col.setRGB(c[0], c[1], c[2]).toArray(colours, s * 3);
+    lies[s * 2] = uprightAt(surface, x, z);
+    lies[s * 2 + 1] = ground.kind === 'reed' ? 0 : holdOf(texture!); // (a reed stands out of any puddle)
     kinds[s] = ground.kind === 'reed' ? REEDS : Math.min(REEDS - 1, Math.floor((cellHash(wi, wj, 10) * 0.55 + 0.45 * fract(cellHash(Math.floor(wi / 7), Math.floor(wj / 7), 11))) * REEDS)); // (a kind keeps company with its own)
   }
 
   return {
     meshes,
     close,
-    update(enclosed) {
+    update(hidden) {
       const tr = g.ecs.c.transform.get(g.player.id);
-      const shown = !!tr && !!g.overworld && !enclosed;
+      const shown = !!tr && !!g.overworld && !hidden;
       for (const mesh of all) mesh.visible = shown && mesh.count > 0;
       if (!shown || !tr) return;
       const [pi, pj] = [Math.floor(tr.pos.x / cell), Math.floor(tr.pos.z / cell)];
@@ -192,6 +203,8 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
         const [m, k] = [mesh.instanceMatrix.array as Float32Array, mesh.instanceColor!.array as Float32Array];
         for (let d = 0; d < 16; d++) m[mesh.count * 16 + d] = matrices[s * 16 + d];
         for (let d = 0; d < 3; d++) k[mesh.count * 3 + d] = colours[s * 3 + d];
+        const lie = mesh.geometry.getAttribute('aLie').array as Float32Array;
+        for (let d = 0; d < 2; d++) lie[mesh.count * 2 + d] = lies[s * 2 + d];
         mesh.count++;
       };
       for (let s = 0; s < n * n; s++) {
@@ -202,7 +215,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
       for (const mesh of all) {
         mesh.visible = mesh.count > 0;
         if (!mesh.count) continue;
-        for (const attr of [mesh.instanceMatrix, mesh.instanceColor!]) {
+        for (const attr of [mesh.instanceMatrix, mesh.instanceColor!, mesh.geometry.getAttribute('aLie') as THREE.InstancedBufferAttribute]) {
           attr.clearUpdateRanges();
           attr.addUpdateRange(0, mesh.count * attr.itemSize);
           attr.needsUpdate = true;

@@ -6,6 +6,8 @@ import { DUNGEON_LIGHT, NIGHT_DARK } from '../src/data/lifeTuning';
 import { LOOKS } from '../src/data/looks';
 import { OUTER_DARK } from '../src/data/regions';
 import { casing, courses, doorCase, glassDepth, quoins, recessOf, wear } from '../src/render/houseDetail';
+import { leafSpec } from '../src/render/houseDoor';
+import { houseLookOf } from '../src/data/houseLooks';
 import { createRng } from '../src/core/rng';
 import { LAMP_TINT, lampTint } from '../src/render/lampTint';
 import { REALM_LENS, applyRealmLens } from '../src/render/realmLens';
@@ -13,6 +15,7 @@ import { allEffectsOn, computeFx } from '../src/render/fx';
 import { glossOf, grimeOf } from '../src/render/worldMaterial';
 import { box as slab } from '../src/render/meshKit';
 import { propMaterial } from '../src/render/propMeshes';
+import { WORLD_FRAG } from '../src/render/shaders/world';
 import { darkShare, moonShare } from '../src/world/gloom';
 
 const hsv = ([r, g, b]: readonly number[]): [number, number, number] => {
@@ -50,6 +53,10 @@ describe('2026-12-12: the night shows what the world is made of', () => {
     expect(metal[2]).toBeGreaterThan(0.5);
     for (const texture of ['stone', 'rock', 'brick', 'cobble', 'plaster'] as const) expect(glossOf({ texture })[0], texture).toBe(0);
     expect(glossOf({ texture: 'cloth', character: 'creature' })[0]).toBe(0); // a coat is not polished
+    for (const texture of ['cloth', 'libraryRunner'] as const) expect(glossOf({ texture, vertexColors: true }), texture).toEqual(MATERIAL.woven); // (2026-12-28: a carpet in a boss's hall threw the lamps back as damp flags do, and glittered as one walked)
+    expect(WORLD_FRAG).toContain('float gloss = uSheen.x * step(0.5, uGloss.y) *'); // (its tightness, 0, is what tells the shader)
+    expect(MATERIAL.woven[1]).toBe(0);
+    expect(glossOf({ texture: 'stone' })[1]).toBeGreaterThan(0.5);
     expect(glossOf({ texture: 'wood', emissive: 1 })[0]).toBe(0);
     expect(glossOf({ texture: 'stone', gloss: [0.5, 9, 0] })).toEqual([0.5, 9, 0]);
     for (const [k, g] of Object.entries(MATERIAL.gloss)) expect(g[0], k).toBeLessThan(1), expect(g[1], k).toBeGreaterThan(1);
@@ -131,8 +138,9 @@ describe('2026-12-12: the night shows what the world is made of', () => {
       expect(b.max.z - 3, style).toBeGreaterThan(0.04); // its sill and lintel stand out of the face
       expect(b.max.z - 3, style).toBeLessThan(0.45);
       expect(b.max.x - b.min.x, style).toBeGreaterThan(0.9); // wider than its glass
-      const d = doorCase(6, style, [1, 1, 1], [1, 1, 1], [1, 1, 1]);
-      expect(d.trim.length, style).toBeGreaterThan(3);
+      const d = doorCase(6, style, leafSpec(houseLookOf('arkham'), style, [1, 1, 1], 7), [1, 1, 1], [1, 1, 1]);
+      expect(d.door.length, style).toBeGreaterThan(3); // (2026-12-31: its leaf and its case are of joinery now, its fittings of metal: tests/houseDoors.test.ts)
+      expect(d.metal.length, style).toBeGreaterThan(1);
       expect(d.stone.length, style).toBeGreaterThan(0); // a threshold
     }
     expect(quoins(8, 6, 5, 0, [1, 1, 1]).length).toBeGreaterThan(8);

@@ -24,6 +24,7 @@ import { gateRig, type GateRig } from './gateRig';
 import { modelsReady } from './modelKit';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
+import { casting } from './moonShadow';
 import type { PassageView } from './passageViews';
 import { propMaterial, regionStone } from './propMeshes';
 import { createWorldMaterial } from './worldMaterial';
@@ -56,9 +57,9 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
   let rig: GateRig | null = null;
   const nodes: THREE.Group[] = [];
 
-  /** The leaves, hung once the models are read (the world is built after them; this waits if not). */
+  /** The leaves, hung once the models are read and its court stands about it: nobody sees it before (2026-12-28: a game begun hung every gate in the world at once). */
   const hang = (): void => {
-    if (tried || !modelsReady()) return;
+    if (tried || !modelsReady() || !courtStands(door.style!)) return;
     tried = true;
     const region = regionAt(def.x, def.z);
     rig = gateRig(def, region ? regionStone(region) : STONE);
@@ -67,7 +68,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       node.position.set(...p.pivot);
       for (const piece of p.pieces) {
         if (piece.mat === 'leaf' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
-        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat === 'stone' ? 'hewn' : piece.mat, true)));
+        node.add(casting(new THREE.Mesh(piece.geo, propMaterial(piece.mat === 'stone' ? 'hewn' : piece.mat, true))));
       }
       if (p.glow) node.add(new THREE.Mesh(p.glow, glowMat));
       group.add(node);

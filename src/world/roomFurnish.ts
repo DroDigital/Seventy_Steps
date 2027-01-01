@@ -34,7 +34,7 @@ export function bossRing(r: RoomLayout, at: XZ): { x: number; z: number; radius:
 }
 
 /** What stands in a dungeon room: its Elder Sign, gate, tome or Echo cache, a weapon, bosses, allies and spawns. */
-export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: RoomLayout, sign: SignFn, gate: GateFn, spawn: (s: SpawnPoint) => void, parts: readonly Part[], cache?: number, boxed?: number): Prop[] {
+export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: RoomLayout, sign: SignFn, gate: GateFn, spawn: (s: SpawnPoint) => void, parts: readonly Part[], cache?: number, boxed?: number, silver = false): Prop[] {
   const s = roomSpots(r);
   const pt = ([u, v]: readonly [number, number]) => {
     const p = roomPoint(r, u, v);
@@ -64,15 +64,15 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
   }
   if (boxed) {
     const p = pt([s.tome[0], -s.tome[1]]);
-    w.tomes.push({ name: `Cartridges: ${dungeon}/${d.id}`, insight: 0, rounds: boxed, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+    w.tomes.push({ name: `Cartridges: ${dungeon}/${d.id}`, insight: 0, rounds: boxed, ...(silver && { silver }), region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   if (d.weapon && isWeapon(d.weapon)) {
     const p = pt([s.tome[0], -s.tome[1]]);
     w.tomes.push({ name: WEAPONS[d.weapon].name, insight: 0, weapon: d.weapon, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   if (d.vial) {
-    const p = pt(d.tome ? [s.tome[0], -s.tome[1]] : s.tome);
-    w.tomes.push({ name: d.vial, insight: 0, vial: true, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+    const p = pt(d.boss ? d.bossAt ?? s.centre : d.tome ? [s.tome[0], -s.tome[1]] : s.tome); // a horror's comes once it is slain, where it first stood: floor known to be clear, in the middle of the hall (2026-12-28; it lay off by a wall from the first)
+    w.tomes.push({ name: d.vial, insight: 0, vial: true, ...(d.boss && { after: d.boss.map((id) => `boss:${id}`) }), region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   const spread = r.size === 3 ? 6 : 2.5;
   (d.boss ?? []).forEach((id, k) => {

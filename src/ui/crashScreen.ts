@@ -9,8 +9,10 @@
 import { t } from '../core/i18n';
 import type { Key } from '../data/lang';
 import { crashReport } from './crashLog';
+import { ABYSS_GROUND } from '../data/abyss';
 import { desktop } from './desktop';
 import { DISPLAY, SERIF } from './hudKit';
+import { LIT_WORDS, pool, runningThread, threadMoves } from './lightLook';
 
 export type CrashKind = 'webgl' | 'lost' | 'error';
 
@@ -20,17 +22,19 @@ const WORDS: Record<CrashKind, { title: Key; line: Key }> = {
   error: { title: 'crash.error.title', line: 'crash.error.line' },
 };
 
-const LOOK = `
-.crash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 70% 60% at 50% 46%,#100d18,#050506 78%);color:#d2ccc0;font:18px/1.6 ${SERIF};text-align:center}
-.crash>div{zoom:var(--ui,1);width:min(640px,calc(88vw/var(--ui,1)))}
+const LOOK = `${threadMoves('crash-thread')}
+.crash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:${ABYSS_GROUND};color:#d2ccc0;font:18px/1.6 ${SERIF};text-align:center}
+.crash>div{isolation:isolate;zoom:var(--ui,1);width:min(640px,calc(88vw/var(--ui,1)))}
 .crash h1{margin:0;font:400 38px/1.15 ${DISPLAY};letter-spacing:1.4px;color:#f3eee2;text-shadow:0 0 34px #9a83cc55}
 .crash .rule{height:1px;margin:20px 0 22px;background:linear-gradient(90deg,transparent,#9a83cc99 50%,transparent)}
 .crash .says{margin-bottom:12px;text-wrap:balance}
 .crash .detail{margin-top:16px;font:13px/1.5 ui-monospace,Consolas,Menlo,monospace;color:#8f887c;word-break:break-word}
 .crash .ways{display:flex;flex-direction:column;align-items:center;margin-top:30px}
-.crash button{width:330px;padding:9px 20px;border:0;font:inherit;font-size:19px;letter-spacing:.3px;color:#d2ccc0;background:none;outline:none;cursor:pointer}
-.crash button:hover,.crash button:focus{color:#f3eee2}
-.crash button:focus{background:linear-gradient(90deg,transparent,#b9a8e473 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent,#b9a8e44a 50%,transparent) 0 100%/100% 1px no-repeat,radial-gradient(ellipse 50% 120% at 50% 50%,#9a83cc40,transparent)}
+.crash button{position:relative;width:330px;padding:9px 20px;border:0;font:inherit;font-size:19px;letter-spacing:.3px;color:#d2ccc0;background:none;outline:none;cursor:pointer;transition:color .42s ease}
+.crash button:hover,.crash button:focus{color:#f3eee2;text-shadow:${LIT_WORDS};transition-duration:.14s}
+.crash button::before{content:'';position:absolute;inset:0;z-index:-1;background:${pool()};opacity:0;transition:opacity .3s ease}
+.crash button::after{content:'';position:absolute;left:50%;bottom:3px;width:190px;margin-left:-95px;opacity:0;transition:opacity .3s ease;${runningThread('crash-thread')}}
+.crash button:focus::before,.crash button:focus::after{opacity:1}
 .crash button:disabled{color:#8f887c}`;
 
 let shown = false;
@@ -44,6 +48,7 @@ export function showCrash(kind: CrashKind, detail?: string): void {
   } catch {
     // Nothing held.
   }
+  document.getElementById('startup')?.remove(); // (nothing is being made ready any more: ui/ready.ts)
   const w = WORDS[kind];
   let report = crashReport(kind, detail);
   const root = document.createElement('div');

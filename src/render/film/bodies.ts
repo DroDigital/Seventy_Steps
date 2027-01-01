@@ -22,11 +22,13 @@ import { bareheaded } from './hair';
 import { necked } from './nape';
 import { combed, redress } from './redress';
 import { unshaded } from './sleevePage';
+import { stranded } from './strands';
 import { woollen } from './woollen';
 import { coated, marked, onNet, type OnNet } from './wornCoat';
 import { parted, yoked } from './yoke';
 
 export const WOVEN: Readonly<Record<string, WoolName | undefined>> = { peaslee: 'homespun', willett: 'serge' }; // whose clothes are of a wool of their own (woollen.ts); he is Dr. Armitage here
+const PAINTED: ReadonlySet<string> = new Set(['zamacona']); // who has no hair but what is painted on his head, and is seen from near by (strands.ts)
 const FOLDS = 0.013; // metres between two corners of a coat, at the most
 
 interface Body {
@@ -89,10 +91,11 @@ function cutOf(f: Figure, who: string, look: Look): { body: Body; hands: Record<
     skin.mesh.geometry = divided(skin.mesh.geometry, (v) => worn.getX(v) > 0, FOLDS);
   }
   skin.mesh.geometry = setIn(f, skin.mesh.geometry);
+  const strands = PAINTED.has(who) ? hungBy(f, () => stranded(f, bare)) : [];
   let sewn = Infinity;
   const shirt = hungBy(f, () => (sewn = cuffed(f, inLinen(look), look.cuff, look.table)));
   const on = net && onNet(skin.mesh.geometry, net, sewn);
-  return { body: { skin: skin.mesh.geometry, page: pageOf(f).value, hands: tone, hung: [...hair, ...shirt], coat: net && on && { net, on } }, hands };
+  return { body: { skin: skin.mesh.geometry, page: pageOf(f).value, hands: tone, hung: [...hair, ...strands, ...shirt], coat: net && on && { net, on } }, hands };
 }
 
 /** Whether they are in a nightshirt, and nothing under it. */

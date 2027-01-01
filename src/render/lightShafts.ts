@@ -4,11 +4,15 @@
  * to where the world stands behind it (render/softParticles.ts gives the depth), so one may walk into a shaft, round it, and stand a
  * horror in it. The dust in it drifts, and what it falls on is brighter there. Drawn after the world with the halos, in the game's own
  * picture alone. Render only.
+ *
+ * 2026-12-28: a cone ends square to its own way, and nearly every one of these comes down aslant, so it ended with half its foot still in the
+ * air: the pool it throws was cut in two along a hard edge on the floor, and the light over the far half was not there. It runs on
+ * (`runsPast`) until the whole of it has met the floor, and the world's own depth ends it.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
-import { KEY, STAGE_LIGHTS } from '../data/keyLights';
+import { KEY, STAGE_LIGHTS, type Shaft } from '../data/keyLights';
 import { stageAbout, type BossStage } from '../world/bossStages';
 import { softBatch } from './halos';
 import { stageLit } from './keyLights';
@@ -24,18 +28,21 @@ const MOST = 12;
 const VERT = /* glsl */ `
 attribute vec4 aFrom; // where it comes in, and its radius there
 attribute vec4 aTo; // where it falls, and its radius there
-attribute vec3 aTone;
+attribute vec4 aTone; // its light, and the metres it runs on past its foot
 uniform float uSoft;
 varying vec3 vAt;
 varying vec4 vFrom;
 varying vec4 vTo;
-varying vec3 vTone;
+varying vec4 vTone;
 void main() {
-  vec3 axis = normalize(aTo.xyz - aFrom.xyz);
+  vec3 axis = aTo.xyz - aFrom.xyz;
+  float len = length(axis);
+  axis /= len;
   vec3 side = normalize(cross(axis, abs(axis.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
   vec3 up = cross(side, axis);
-  float r = mix(aFrom.w, aTo.w, position.y) * 1.06;
-  vec3 at = mix(aFrom.xyz, aTo.xyz, position.y) + (side * position.x + up * position.z) * r + axis * (position.y - 0.5) * 0.3;
+  float s = position.y * (1.0 + aTone.w / len);
+  float r = mix(aFrom.w, aTo.w, s) * 1.06;
+  vec3 at = mix(aFrom.xyz, aTo.xyz, s) + (side * position.x + up * position.z) * r + axis * (position.y - 0.5) * 0.3;
   vAt = at;
   vFrom = aFrom;
   vTo = aTo;
@@ -49,9 +56,10 @@ const FRAG = /* glsl */ `
 varying vec3 vAt;
 varying vec4 vFrom;
 varying vec4 vTo;
-varying vec3 vTone;
+varying vec4 vTone;
 uniform float uTime;
 uniform float uShare;
+uniform float uPool; // how much brighter what it falls on is
 uniform vec3 uAhead; // the way the lens looks
 ${SOFT_GLSL}
 ${TONE_GLSL}
@@ -78,15 +86,16 @@ void main() {
   float off = dot(w, axis);
   vec3 wp = w - axis * off;
   vec3 dp = way - axis * along;
+  float end = len + vTone.w;
   float k = (vTo.w - vFrom.w) / len;
   float r0 = vFrom.w + k * off;
   float wall = sceneMetres() / max(dot(way, uAhead), 0.05);
   vec2 ends = vec2(0.0, wall);
   if (abs(along) > 1e-4) { // between its ends
     float e0 = -off / along;
-    float e1 = (len - off) / along;
+    float e1 = (end - off) / along;
     ends = vec2(max(0.0, min(e0, e1)), min(wall, max(e0, e1)));
-  } else if (off < 0.0 || off > len) discard;
+  } else if (off < 0.0 || off > end) discard;
   vec2 span = coneSpan(dot(dp, dp) - k * k * along * along, dot(wp, dp) - k * along * r0, dot(wp, wp) - r0 * r0, k * along, ends.x, ends.y);
   float t0 = span.x;
   float t1 = span.y;
@@ -105,7 +114,7 @@ void main() {
       vec2 across = vec2(dot(q, side), dot(q, up)) / r;
       float ray = grain(vec3(across * 3.4, uTime * 0.03 + vFrom.x)); // streaked along its length
       float dust = grain((p + vFrom.xyz) * 0.55 + vec3(uTime * 0.05, uTime * 0.03, uTime * 0.04));
-      lit += body * sqrt(body) * (0.45 + 0.75 * ray) * (0.55 + 0.9 * dust) * mix(1.15, 0.6, y / len);
+      lit += body * sqrt(body) * (0.45 + 0.75 * ray) * (0.55 + 0.9 * dust) * mix(1.15, 0.6, min(y / len, 1.0));
     }
     lit *= step1;
   }
@@ -113,33 +122,36 @@ void main() {
   float ty = dot(there, axis);
   vec3 tq = there - axis * ty;
   float tr = vFrom.w + k * ty;
-  float pool = ty > 0.0 && ty < len + 1.2 ? smoothstep(1.0, 0.45, length(tq) / tr) * smoothstep(0.3, 0.8, ty / len) : 0.0;
-  vec3 air = vTone * (1.0 - exp(-lit * 0.5)) * uShare;
-  gl_FragColor = vec4(keepWhole(vec3(0.0), air, 0.0), 1.0 + pool * 1.1 * uShare);
+  float pool = ty > 0.0 ? smoothstep(1.0, 0.3, length(tq) / tr) * smoothstep(0.3, 0.8, ty / len) * (1.0 - smoothstep(end - 0.3, end, ty)) : 0.0;
+  vec3 air = vTone.rgb * (1.0 - exp(-lit * 0.5)) * uShare;
+  gl_FragColor = vec4(keepWhole(vec3(0.0), air, 0.0), 1.0 + pool * uPool * uShare);
 }
 `;
 
-/** Bodies of light, laid one by one: `gain` is folded into the tone, the radii are metres at either end. */
-export interface ShaftBatch {
-  readonly mesh: THREE.Mesh;
-  readonly count: number;
-  begin(): void;
-  put(from: V3, fromRadius: number, to: V3, toRadius: number, r: number, g: number, b: number): void;
-  end(): void;
-  /** Each frame: the share of them that shows, the clock their dust drifts by, and the lens they are seen through. */
-  show(share: number, time: number, camera: THREE.Camera): void;
+/** Metres a shaft runs on past the middle of its foot before the whole of it has met a level floor there: the more aslant it comes and the wider it is, the farther. */
+export function runsPast(s: Shaft): number {
+  const [x, z, y] = [s.to[0] - s.from[0], s.to[1] - s.from[1], s.to[2] - s.from[2]];
+  const aslant = Math.hypot(x, z) / Math.max(Math.abs(y), 0.5);
+  const grows = (s.ends - s.wide) / 2 / Math.hypot(x, z, y); // by how much a metre of it widens
+  return Math.min(((s.ends / 2) * aslant) / Math.max(1 - grows * aslant, 0.3), 14) + 0.3;
 }
 
-export function createShaftBatch(capacity: number): ShaftBatch {
+export interface LightShafts {
+  readonly mesh: THREE.Mesh;
+  /** Those of the stage about `at`, each frame. */
+  update(at: V3, time: number, camera: THREE.Camera): void;
+}
+
+export function createLightShafts(): LightShafts {
   const geo = new THREE.InstancedBufferGeometry();
   geo.copy(new THREE.CylinderGeometry(1, 1, 1, 16).translate(0, 0.5, 0) as unknown as THREE.InstancedBufferGeometry);
-  const [from, to, tone] = [4, 4, 3].map((n) => new THREE.InstancedBufferAttribute(new Float32Array(capacity * n), n)) as [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
+  const [from, to, tone] = [4, 4, 4].map((n) => new THREE.InstancedBufferAttribute(new Float32Array(MOST * n), n)) as [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
   geo.setAttribute('aFrom', from);
   geo.setAttribute('aTo', to);
   geo.setAttribute('aTone', tone);
   geo.instanceCount = 0;
   const uniforms = {
-    uSoftDepth: { value: null as THREE.Texture | null }, uSoft: { value: 0 }, uTime: { value: 0 }, uShare: { value: 0 }, uAhead: { value: new THREE.Vector3(0, 0, -1) },
+    uSoftDepth: { value: null as THREE.Texture | null }, uSoft: { value: 0 }, uTime: { value: 0 }, uShare: { value: 0 }, uPool: { value: KEY.pool }, uAhead: { value: new THREE.Vector3(0, 0, -1) },
     uSpriteTints: worldUniforms.uSpriteTints, uGradeShare: worldUniforms.uGradeShare,
   };
   const material = new THREE.ShaderMaterial({
@@ -157,63 +169,32 @@ export function createShaftBatch(capacity: number): ShaftBatch {
   mesh.frustumCulled = false;
   mesh.renderOrder = 3; // under the halos
   softBatch(mesh);
-  let count = 0;
-  return {
-    mesh,
-    get count() {
-      return geo.instanceCount;
-    },
-    begin() {
-      count = 0;
-    },
-    put(p, fromRadius, q, toRadius, r, g, b) {
-      if (count >= capacity) return;
-      from.setXYZW(count, p.x, p.y, p.z, fromRadius);
-      to.setXYZW(count, q.x, q.y, q.z, toRadius);
-      tone.setXYZ(count, r, g, b);
-      count++;
-    },
-    end() {
-      geo.instanceCount = count;
-      for (const a of [from, to, tone]) a.needsUpdate = true;
-    },
-    show(share, time, camera) {
-      uniforms.uShare.value = share;
-      mesh.visible = share > 0.01 && geo.instanceCount > 0;
-      uniforms.uTime.value = time;
-      camera.getWorldDirection(uniforms.uAhead.value);
-    },
-  };
-}
-
-export interface LightShafts {
-  readonly mesh: THREE.Mesh;
-  /** Those of the stage about `at`, each frame. */
-  update(at: V3, time: number, camera: THREE.Camera): void;
-}
-
-export function createLightShafts(): LightShafts {
-  const batch = createShaftBatch(MOST);
   let shown: BossStage | null = null;
 
   const lay = (stage: BossStage | null): void => {
     shown = stage;
     const list = (stage && STAGE_LIGHTS[stage.boss]?.shafts) ?? [];
-    batch.begin();
-    for (const s of list) {
+    list.slice(0, MOST).forEach((s, i) => {
+      const [p, q] = [stage!.at(...s.from), stage!.at(...s.to)];
+      from.setXYZW(i, p.x, p.y, p.z, s.wide / 2);
+      to.setXYZW(i, q.x, q.y, q.z, s.ends / 2);
       const [r, g, b] = hexToRgb(s.tone);
-      batch.put(stage!.at(...s.from), s.wide / 2, stage!.at(...s.to), s.ends / 2, r * s.gain, g * s.gain, b * s.gain);
-    }
-    batch.end();
+      tone.setXYZW(i, r * s.gain, g * s.gain, b * s.gain, runsPast(s));
+    });
+    geo.instanceCount = Math.min(list.length, MOST);
+    for (const a of [from, to, tone]) a.needsUpdate = true;
   };
 
   return {
-    mesh: batch.mesh,
+    mesh,
     update(at, time, camera) {
       const stage = stageAbout(at, Math.max(KEY.door[0], KEY.court[0]));
       const over = stage && at.y < stage.mid.y + 30 && at.y > stage.mid.y - 10 ? stage : null;
       if (over !== shown) lay(over);
-      batch.show(over ? stageLit(over, at) : 0, time, camera);
+      uniforms.uShare.value = over ? stageLit(over, at) : 0;
+      mesh.visible = uniforms.uShare.value > 0.01 && geo.instanceCount > 0;
+      uniforms.uTime.value = time;
+      camera.getWorldDirection(uniforms.uAhead.value);
     },
   };
 }

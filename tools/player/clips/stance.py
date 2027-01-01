@@ -233,15 +233,26 @@ def standing(weapon, hips=(0.018, 0.905, 0.0), tilt=3.5):
     t.C = M.euler([(4, -2, tilt * 0.7)])
     t.H = M.euler([(2, 0, 0)])
     boots(t, (-0.15, 0.09, -24), (0.105, -0.045, 14), outR=0.35, outL=0.15)
-    wrist(t, 'L', (0.285, 0.985, 0.055), pole=(0.55, -0.1, -0.85))
-    return t
+    return hanging(t)
+
+
+HANG = np.array([0.182, -0.529, 0.075])  # metres from his left shoulder to that wrist as the arm hangs: out from the coat, with light between the two, the hand outside and before the lantern at his hip
+
+
+def hanging(t, late=0):
+    """The left arm let hang of its own weight, slack at the elbow and clear of his skirts, the thumb ahead and the palm to his thigh: nothing holds it up. In a loop it follows what his shoulder does `late` samples after."""
+    S = t.shoulder('L')
+    mean = S.mean(0)
+    at = mean + HANG + np.roll(S - mean, late, 0)
+    t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.repeat([[0.55, 0.0, -0.8]], t.n, 0)))
+    return t.put_wrist('L', at).loose('L', bend=(4.0, 14.0, -4.0))
 
 
 def ease_cane():
     """Leant a little on his stick, planted out before his right boot, his hand laid over the knob."""
     t = standing('cane', hips=(-0.004, 0.900, 0.0), tilt=1.5)
-    t.pole['R'] = np.einsum('nji,nj->ni', t.C, M.unit(np.array([[-0.75, -0.25, -0.6]])))
-    return t.lean_on((-0.43, 0.012, 0.37), (-0.325, 0.95, 0.185))
+    t.pole['R'] = np.einsum('nji,nj->ni', t.C, M.unit(np.array([[-0.55, -0.35, -0.75]])))
+    return t.lean_on((-0.40, 0.012, 0.42), (-0.32, 0.955, 0.265))
 
 
 def ease_axe():
@@ -264,10 +275,9 @@ def ease_cutlass():
 
 
 def ease_rapier():
-    """The long blade let down before his boot, the left hand at his hip."""
+    """The long blade let down before his boot."""
     t = standing('rapier')
     wrist(t, 'R', (-0.31, 0.940, 0.05), (20, -42), (200, -48), pole=(-0.6, -0.1, -0.8))
-    wrist(t, 'L', (0.225, 1.02, 0.035), pole=(0.95, 0.0, -0.3))
     return t.settle('R', roll=0.3)
 
 

@@ -2,9 +2,11 @@ import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACT_CUES } from '../src/data/actBeats';
 import { ACTS, CLASS_GAIN, HANDS, MIST_CLOSE, mistPass, STINGER_VARY, UI } from '../src/data/foleySounds';
-import { SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
+import { LOOT_LANDS, LOOT_LEVEL, LOOT_RARE, LOOT_TAKES } from '../src/data/foeLootSounds';
+import { fileOf, SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
 import { SAMPLE_LEVELS as levels } from '../src/data/sampleLevels';
 import { takeTrims, TRIM } from '../src/data/takeTrim';
+import { VIAL_COMES, VIAL_DROP, VIAL_LEVEL } from '../src/data/vialTuning';
 import { STINGERS, type Layer, type Sound } from '../src/data/sounds';
 import { render } from './soundRender';
 
@@ -41,6 +43,30 @@ describe('the mix: nothing too loud, nothing too quiet (round 40)', () => {
       expect(r.peak, `act ${id}`).toBeLessThan(-10);
     }
     for (const cues of Object.values(ACT_CUES)) for (const c of cues!) expect(c.gain ?? 1).toBeLessThanOrEqual(1);
+  });
+
+  it('what the slain leave falls and is pocketed in the level of a hand, and the rare two ring over it (2026-12-28)', () => {
+    for (const [where, of, gain] of [['lands', LOOT_LANDS, LOOT_LEVEL.lands], ['taken', LOOT_TAKES, LOOT_LEVEL.takes]] as const) {
+      for (const [id, { sound }] of Object.entries(of)) {
+        const r = render(scaled(sound, gain));
+        expect(r.rms, `${where} ${id}`).toBeGreaterThan(-42);
+        expect(r.rms, `${where} ${id}`).toBeLessThan(-24);
+        expect(r.peak, `${where} ${id}`).toBeLessThan(-8);
+      }
+    }
+    const rare = render(scaled(LOOT_RARE, LOOT_LEVEL.rare));
+    expect(rare.rms).toBeGreaterThan(-36);
+    expect(rare.rms).toBeLessThan(-24);
+  });
+
+  it("a Silver Vial's coming is heard over a hall, and the drops off it only by whoever stands by it (2026-12-28)", () => {
+    const [comes, drop] = [render(scaled(VIAL_COMES, VIAL_LEVEL.comes)), render(scaled(VIAL_DROP, VIAL_LEVEL.drop))];
+    expect(comes.rms).toBeGreaterThan(-34);
+    expect(comes.rms).toBeLessThan(-22);
+    expect(comes.peak).toBeLessThan(-6);
+    expect(drop.rms).toBeGreaterThan(-44);
+    expect(drop.rms).toBeLessThan(-28);
+    expect(drop.peak).toBeLessThan(-14);
   });
 
   it('the mist wall is felt before it is heard: in the level of a footfall, not a blow', () => {
@@ -81,7 +107,7 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
       const g = db(set.gain);
       const trim = takeTrims(set);
       for (const f of set.files) {
-        const l = levels[`sfx/${f}`];
+        const l = levels[fileOf(f)];
         expect(l, f).toBeDefined();
         expect(l.rms + g + trim[f], `${id}: ${f} is too quiet`).toBeGreaterThan(-45);
         expect(l.rms + g + trim[f], `${id}: ${f} is too loud`).toBeLessThan(-10);
@@ -93,8 +119,8 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
   it('the takes of one set are brought to one level as they play: within 4 dB of the others (they were up to 13 apart), the trim held back only by its caps', () => {
     for (const [id, set] of Object.entries(SAMPLE_SETS)) {
       const trim = takeTrims(set);
-      const at = set.files.map((f) => levels[`sfx/${f}`].rms + trim[f]);
-      const was = set.files.map((f) => levels[`sfx/${f}`].rms);
+      const at = set.files.map((f) => levels[fileOf(f)].rms + trim[f]);
+      const was = set.files.map((f) => levels[fileOf(f)].rms);
       expect(Math.max(...at) - Math.min(...at), `${id} (was ${(Math.max(...was) - Math.min(...was)).toFixed(1)} dB)`).toBeLessThanOrEqual(4);
     }
   });
@@ -108,7 +134,7 @@ describe('the recordings, measured (tools/audio_levels.py → data/sampleLevels.
         expect(t, f).toBeDefined();
         expect(t, `${id}: ${f}`).toBeLessThanOrEqual(TRIM.boost);
         expect(t, `${id}: ${f}`).toBeGreaterThanOrEqual(-TRIM.cut);
-        expect(levels[`sfx/${f}`].peak + g + t, `${id}: ${f}`).toBeLessThanOrEqual(-0.5 + 1e-9);
+        expect(levels[fileOf(f)].peak + g + t, `${id}: ${f}`).toBeLessThanOrEqual(-0.5 + 1e-9);
       }
     }
     expect(takeTrims({ files: ['boom1', 'boom2'], gain: 0.7 })['boom2']).toBeLessThan(-5); // the hot take is cut

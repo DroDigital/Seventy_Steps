@@ -1,6 +1,6 @@
 /**
  * The shadows of whoever is in a film (2026-12-25, asked for: "improve the lighting, shadows"): in the world a figure's shadow is a few blocks hung on its joints, which a room's
- * lamp a metre off shows for what they are. Here it is the body itself, bent on its bones as it is drawn, in every map (render/lampShadows.ts, moonShadow.ts), which draw it by
+ * lamp a metre off shows for what they are. Here it is the body itself, bent on its bones as it is drawn, in every map (filmMaps.ts), which draw it by
  * this material and not by their own. Its far side is what casts, so that nobody's near side is speckled by their own shadow. Render only.
  */
 
@@ -66,6 +66,15 @@ export function castsAsItLies(mesh: THREE.Mesh, uCloth: THREE.IUniform): THREE.O
   return castBy(mesh, CLOTH, material);
 }
 
+/** What casts for each of them. */
+const CASTS = new WeakMap<THREE.Mesh, readonly THREE.Mesh[]>();
+
+/** Gives somebody's skin another form, and their shadow the same: of a sleeper there is nothing under the blanket, and what was left there threw a leaf of dark on the sheet. */
+export function reshape(mesh: THREE.Mesh, form: THREE.BufferGeometry): void {
+  mesh.geometry = form;
+  for (const cast of CASTS.get(mesh) ?? []) cast.geometry = form;
+}
+
 /** What casts for `mesh`, by a vertex stage of its own, in the maps and to what looks up from under the floor (filmGround.ts). */
 function castBy(mesh: THREE.Mesh, vertex: string, material: THREE.ShaderMaterial, before?: THREE.Object3D['onBeforeRender']): THREE.Object3D {
   material.allowOverride = false; // (the maps' own material knows of no bones)
@@ -80,5 +89,6 @@ function castBy(mesh: THREE.Mesh, vertex: string, material: THREE.ShaderMaterial
     if (before) o.onBeforeRender = before;
   }
   mesh.parent!.add(cast, under);
+  CASTS.set(mesh, [cast, under]);
   return cast;
 }

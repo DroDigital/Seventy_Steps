@@ -9,6 +9,7 @@
  */
 
 import * as THREE from 'three';
+import type { BreakForm } from '../data/breakables';
 import type { WallItem } from '../data/dungeonLooks';
 import { alongSign, blob, BONE, books, DARK, IRON, lathe, onWall, radiusAt, round, staves, wb, type Frame } from './furnitureKit';
 import { clump, reef, type Growth } from './growths';
@@ -56,8 +57,27 @@ export function bookcase(f: Frame, s: number, w: number, h: number, rows: number
   }
 }
 
+/**
+ * What of a wall's things can be broken (docs/IMPACT.md §5; 2026-12-28): everything `build` lays is marked as one thing's own, so that it is
+ * drawn by itself (dungeonDressing.ts, siteMeshes.ts), and the thing is written down as it stands: its form, the middle of its foot, its
+ * turn, half its breadth and depth, and its height. tools/break_stock.mjs reads them off into data/breakableStock.ts, which the rules go by.
+ */
+export interface StockThing { form: BreakForm; x: number; y: number; z: number; yaw: number; hx: number; hz: number; h: number }
+function thing(f: Frame, form: BreakForm, [s, d, y]: readonly [number, number, number], [hx, hz, h]: readonly [number, number, number], build: () => void): void {
+  const lists = Object.values(f.out) as THREE.BufferGeometry[][];
+  const had = lists.map((l) => l.length);
+  build();
+  const [at, off] = [f.wall.at(f.s + s, d), f.wall.at(f.s + s, d + 1)];
+  const own: StockThing = { form, x: at.x, y: f.y + y, z: at.z, yaw: Math.atan2(off.x - at.x, off.z - at.z), hx, hz, h }; // (its own z off the wall, its x along it)
+  lists.forEach((l, i) => l.slice(had[i]).forEach((geo) => (geo.userData.thing = own)));
+}
+
 /** A crate of `z` metres a side at `s` along the wall, `d0` off it, its foot `y` up: its boards in one wood, battens on its edges and a brace across its face (relief). */
 function crate(f: Frame, s: number, d0: number, z: number, y: number, tone: number, open = false): void {
+  thing(f, 'crate', [s, d0 + z / 2, y], [z / 2, z / 2, z], () => boards(f, s, d0, z, y, tone, open));
+}
+
+function boards(f: Frame, s: number, d0: number, z: number, y: number, tone: number, open: boolean): void {
   const c = scaleRgb(DARK, tone);
   const bat = scaleRgb(c, 0.78);
   const [mid, front, t] = [d0 + z / 2, d0 + z + 0.012, 0.024];
@@ -99,15 +119,19 @@ function casks(f: Frame): void {
   const wood = scaleRgb(DARK, 0.95 + f.rng() * 0.15);
   const stood = (s: number, d: number): void => {
     const c = cask(r, h, wood);
-    f.out.wood.push(onWall(f, c.body, s, d));
-    for (const g of c.hoops) f.out.trim.push(onWall(f, g, s, d));
+    thing(f, 'cask', [s, d, 0], [r, r, h], () => {
+      f.out.wood.push(onWall(f, c.body, s, d));
+      for (const g of c.hoops) f.out.trim.push(onWall(f, g, s, d));
+    });
   };
   const laid = (s: number, d: number, y: number, tap: boolean): void => {
     const c = cask(r, h, wood);
     const turn = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.translate(0, -h / 2, 0).rotateZ(Math.PI / 2);
-    f.out.wood.push(onWall(f, turn(c.body), s, d, y + r));
-    for (const g of c.hoops) f.out.trim.push(onWall(f, turn(g), s, d, y + r));
-    if (tap) f.out.trim.push(onWall(f, tint(new THREE.BoxGeometry(0.05, 0.05, 0.16).translate(0, 0, r + 0.06), IRON), s, d, y + r)); // its tap, in its belly
+    thing(f, 'cask', [s, d, y], [h / 2, r, r * 2], () => {
+      f.out.wood.push(onWall(f, turn(c.body), s, d, y + r));
+      for (const g of c.hoops) f.out.trim.push(onWall(f, turn(g), s, d, y + r));
+      if (tap) f.out.trim.push(onWall(f, tint(new THREE.BoxGeometry(0.05, 0.05, 0.16).translate(0, 0, r + 0.06), IRON), s, d, y + r)); // its tap, in its belly
+    });
   };
   const chocks = (s: number, d: number, y: number): void => {
     for (const e of [-0.32, 0.32]) f.out.wood.push(wb(f, s + e, d, 0.14, r * 1.7, 0.16, y, scaleRgb(DARK, 0.8)));
@@ -125,8 +149,10 @@ function casks(f: Frame): void {
     const out = (s: number, y: number): void => {
       const c = cask(r, h, wood);
       const turn = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.translate(0, -h / 2, 0).rotateX(Math.PI / 2);
-      f.out.wood.push(onWall(f, turn(c.body), s, 0.55, y + r));
-      for (const g of c.hoops) f.out.trim.push(onWall(f, turn(g), s, 0.55, y + r));
+      thing(f, 'cask', [s, 0.55, y], [r, h / 2, r * 2], () => {
+        f.out.wood.push(onWall(f, turn(c.body), s, 0.55, y + r));
+        for (const g of c.hoops) f.out.trim.push(onWall(f, turn(g), s, 0.55, y + r));
+      });
     };
     out(-r, 0.06);
     out(r, 0.06);
@@ -140,15 +166,17 @@ function coffin(f: Frame): void {
   const v = pick(f, 4);
   if (v === 3) { // a wooden coffin, wider at the shoulder than at the foot, on two trestles, its lid set a little askew
     const wood = scaleRgb(DARK, 1.05);
-    for (const e of [-0.7, 0.7]) {
-      f.out.wood.push(wb(f, e, 0.55, 0.1, 0.7, 0.08, 0.42, wood));
-      for (const k of [-0.25, 0.25]) f.out.wood.push(wb(f, e, 0.55 + k, 0.08, 0.08, 0.42, 0, scaleRgb(wood, 0.9)));
-    }
-    const shape = new THREE.Shape(([[-1, -0.22], [-1, 0.22], [-0.55, 0.32], [1, 0.18], [1, -0.18], [-0.55, -0.32]] as const).map(([x, y]) => new THREE.Vector2(x, y))); // narrow at the head, widest at the shoulders
-    const body = new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2);
-    f.out.wood.push(onWall(f, tint(body, wood), 0, 0.55, 0.5));
-    const lid = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false }).rotateX(-Math.PI / 2).rotateY(0.1 * (f.rng() - 0.5));
-    f.out.beam.push(onWall(f, tint(lid, scaleRgb(wood, 1.12)), 0.08, 0.57, 0.86));
+    thing(f, 'coffin', [0, 0.55, 0], [1, 0.35, 0.91], () => {
+      for (const e of [-0.7, 0.7]) {
+        f.out.wood.push(wb(f, e, 0.55, 0.1, 0.7, 0.08, 0.42, wood));
+        for (const k of [-0.25, 0.25]) f.out.wood.push(wb(f, e, 0.55 + k, 0.08, 0.08, 0.42, 0, scaleRgb(wood, 0.9)));
+      }
+      const shape = new THREE.Shape(([[-1, -0.22], [-1, 0.22], [-0.55, 0.32], [1, 0.18], [1, -0.18], [-0.55, -0.32]] as const).map(([x, y]) => new THREE.Vector2(x, y))); // narrow at the head, widest at the shoulders
+      const body = new THREE.ExtrudeGeometry(shape, { depth: 0.36, bevelEnabled: false }).rotateX(-Math.PI / 2);
+      f.out.wood.push(onWall(f, tint(body, wood), 0, 0.55, 0.5));
+      const lid = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false }).rotateX(-Math.PI / 2).rotateY(0.1 * (f.rng() - 0.5));
+      f.out.beam.push(onWall(f, tint(lid, scaleRgb(wood, 1.12)), 0.08, 0.57, 0.86));
+    });
     return;
   }
   f.out.wall.push(wb(f, 0, 0.55, 2.5, 1.1, 0.18, 0, scaleRgb(stone, 0.88))); // its plinth

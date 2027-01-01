@@ -10,8 +10,8 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 
 ### Built
 
-- **Overcast** (`render/overcast.ts`, `shaders/sky.ts` `uOver`): rain, a thunderstorm and (half) a gale close a cloud ceiling from the horizon up as the spell gathers (full once it is 60% there, 6 s to close); the stars go out behind it, the cloud is mottled, darker than a drift, and the moon's silver is only a faint glow in it. The moonlight on the ground dims by up to 60% (never below 0.4 of itself), the ambient by 12%, the sky/horizon/the land's haze/the mist's own light by 14%, and the mist loses its pale lobe on the moon's side (`uFogAir.z`). After the spell the stars come back over about 40 s. Each lightning flash now lights the cloud's belly in its structure (the flat wash is cut by 60% under cloud); the dimming leaves the flash's own light whole (it is read back off the sky's `uFlash`; a test pins this to lightning.ts).
-- **Moon veil**: on a clear night a bank of cloud crosses the moon now and then (hashed slots of 260 s, 85% of them with a bank of 24 to 48 s, a function of the render clock so pause/replay agree), thickest at the moon, dimming its light by up to 39%; thin cloud draws a 22 degree ring about the moon while it comes and goes. None where the realm's cloud cover is under 0.15 (Mountains, Pnakotus, Yuggoth) or the realm has no moon.
+- **Overcast** (`render/overcast.ts`, `shaders/sky.ts` `uOver`): rain, a thunderstorm and (half) a gale close a cloud ceiling from the horizon up as the spell gathers (full once it is 60% there, 6 s to close); the stars go out behind it, the cloud is mottled, darker than a drift, and the moon's silver is only a faint glow in it. The moon's shadows go (2026-12-31), her light on the ground dims by up to 60% (never below 0.4 of itself), the ambient by 12%, the sky/horizon/the land's haze/the mist's own light by 14%, and the mist loses its pale lobe on the moon's side (`uFogAir.z`). After the spell the stars come back over about 40 s. Each lightning flash now lights the cloud's belly in its structure (the flat wash is cut by 60% under cloud); the dimming leaves the flash's own light whole (it is read back off the sky's `uFlash`; a test pins this to lightning.ts).
+- **Moon veil**: on a clear night a bank of cloud crosses the moon now and then (hashed slots of 260 s, 85% of them with a bank of 24 to 48 s, a function of the render clock so pause/replay agree), thickest at the moon (since 2026-12-31 it takes her shadows and half of her light, as any cloud before her does: `render/moonOut.ts`); thin cloud draws a 22 degree ring about the moon while it comes and goes. None where the realm's cloud cover is under 0.15 (Mountains, Pnakotus, Yuggoth) or the realm has no moon.
 - **Hours** (`render/skyHours.ts`, `data/hours.ts`, `systems/clock.ts` `afterglowOf`/`falseDawnOf`/`skyTurnOf`): a low afterglow along the horizon opposite where the moon rose (whole at the turn of the night, thinning over the gloaming, none in the deep, gathering again just before the turn); a pale false dawn wedge opposite where the moon sets in the waning hour, sinking back at the turn; each realm its own colour (10 realms; none for K'n-yan, Yuggoth, the Beyond, the Outer Dark). The stars wheel about a raised pole (0.6 rad per night; a vigil's called hour turned them at 90x until round 69 switched the vigils off); held still in the Pale Lattice. A hint of the glow warms the ambient light (0.01) and the mist (dawn).
 - **Heat lightning** (`render/heatLightning.ts`): clear nights, in regions that know thunderstorms, a low bank on a far horizon flickers silently (2 to 4 pulses, flicker() of lightning.ts so the Flashes setting melts them), every 45 to 130 s, at least 60 degrees off where the camera looks; never in rain/storm/under a roof/in a cutscene/with Flashes 0. Silent (the brief); the horizon builder's glow domes/windows are NOT built.
 - **Wrong moon and Alignment** (`render/skyOmen.ts`, `shaders/skyOmen.ts`): as the mind fails the moon swells (up to +30%, slow, different every night) and sours toward violet (50%); every few minutes (more often the worse the mind, or the more insight gathered, even steady) a patch of stars stops crawling and settles into the game's own Elder Sign, nine stars in dotted lines, 28 s (8 in, 12 held, 8 out), placed in front of where the eye looked when it began. Strength is read off the sky's `uWrong` (so the FX cap and the dread toggle govern it); the insight part is not capped (a still, quiet figure, no flicker). fx.ts, fxController.ts and main.ts are untouched.
@@ -19,7 +19,7 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 
 ### Knobs
 
-`src/data/skyAir.ts`: OVERCAST {kinds, gather 0.6, rise 6, fall 40, moon 0.6, ambient 0.12, sky 0.14, lobe 1}; VEIL {slot 260, chance 0.85, last [24,48], light 0.65, mist 0.6, clouds [0.15,0.5]}; HEAT {every [45,130], pulses [2,4], strength [0.35,0.8], away 1.05, width 0.9}; OMEN {slot 150, last 28, fade 8, hold 12, chance 0.75, know 0.5, elevation, lean 0.5, size 0.21, swell 0.3, period 90, sour 0.5}. `src/data/hours.ts`: HOURS {band 0.5, falloff 5.5, spread 2.5, cone {spread 5, lean 2.4, band 0.5}, turn 0.6, pole}, HOUR_COLOURS per realm.
+`src/data/skyAir.ts`: OVERCAST {kinds, gather 0.6, rise 6, fall 40, moon 0.2, ambient 0.05 (over what any cloud before the moon takes: `MOON_VEIL`), sky 0.14, lobe 1}; VEIL {slot 260, chance 0.85, last [24,48], mist 0.6, clouds [0.15,0.5]}; HEAT {every [45,130], pulses [2,4], strength [0.35,0.8], away 1.05, width 0.9}; OMEN {slot 150, last 28, fade 8, hold 12, chance 0.75, know 0.5, elevation, lean 0.5, size 0.21, swell 0.3, period 90, sour 0.5}. `src/data/hours.ts`: HOURS {band 0.5, falloff 5.5, spread 2.5, cone {spread 5, lean 2.4, band 0.5}, turn 0.6, pole}, HOUR_COLOURS per realm.
 
 
 ### Left out
@@ -43,16 +43,17 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 ### Built
 
 - **Moonlight shafts and shadow wedges in the mist.** The post pass (shaders/fog.ts, new shaders/fogShaft.ts) reads the moon's own 1536 px depth map (the world's `uShadowMap`/`uShadowMat`/`uShadow`, shared by reference) along each pixel's ray, 16 dithered taps over the first 34 m, in the air and not on a surface. What it finds is the mean, weighed by the mist there, of how far the moon reaches the mist, less 0.9 (the share it is taken to reach on average). The mist's own light within the shadows' reach is then dimmed (behind trunks, roofs, stones, the investigator) or lifted (in the gaps) by `uShaft.x` times that. Because it modulates the real mist's light (and not an added term) it can never go negative, it is nothing where the mist is thin, and the mean glow of round 58 is unchanged. The shader runs the march only when `uShaft.x > 0 && uShadow.x > 0` (no map under a roof, in the arena, with Shadows off, or with the moon lower than 0.14).
-  `render/moonShafts.ts`: pure `shaftStrength` (moon height 0.18 to 0.38 rises, from 0.62 to 0.95 falls to half; thick as the mist is: none at Fog 0; veiled by weather: rain 55 %, storm 100 %, gale 35 % at their fullest) eased over 1.4 s.
+  `render/moonShafts.ts`: pure `shaftStrength` (moon height 0.18 to 0.38 rises, from 0.62 to 0.95 falls to half; thick as the mist is: none at Fog 0; and by how much of the moon is out: `render/moonOut.ts`) eased over 1.4 s.
 - **The mist's bright quarter follows the moon.** `nightFx.ts` writes the sky's moon direction to the post pass's `uMoonDir` (it had stood where the night began, so the mist's moon lobe never moved).
 - **Lamps and windows throw their glow somewhere.** `glowAlong` takes an aim (xyz, sharpness): a lit window pours outward from its glass and none behind its wall (0.85), a street lamp's glow hangs downward (0.55); fires, torches, the lantern and the signs stay all round. `render/lampAim.ts` writes `uLampAim` slot for slot from the lights the world chose (`LIGHT_VIEW.seen`). The world shader's own lamps are untouched.
 - **Window spill on the ground.** `render/windowSpill.ts` (+ pure `spillPlan.ts`): one instanced additive draw (32 windows, nearest first, within 28 m of the eye) of a soft trapezoid of the window's colour running 3.6 to 6 m out from the wall (more for a higher window), 1.1 m wide at the wall to 3.4 m at its end, with the dark cross of its mullion and transom, flickering with the pane, gone as the window goes out in the waning hour (`paneLit`). Its length stops short of what stands in its way (a ray cast once per window, kept), it lies on the plane the ground makes there, fades by the world's fog, and is not drawn under a roof.
+- **No brighter than its realm has colours for (2026-12-29).** The mist's light is added after the tones are mapped, so `mistScale` (`shaders/fog.ts`, `FOG.bright`) eases it along a shoulder of its own: untouched to 1.1 times the realm's colour, then toward 1.3 (1.7 where the mist is pale of itself, as the Dreamlands'). Before, a stirred bank under a low moon came to twice its colour and was shown in rings of brown and white. The lamps' halos are laid on after, and a flash of lightning lifts the measure with it.
 - **A living mist.** `shaders/fog.ts`: the fine noise octave is carried 1.5x as fast as the banks and turned 25 degrees (the mist shears and flows instead of sliding as one sheet); the banks swell and thin by up to +-40 % over a 250 m wavelength, rolling over minutes (a few sines: no extra noise); a crypt's is still. `volumetricFog.ts`: after hard rain the mist rises by up to 60 % (follows `wetness`, so it settles as the puddles dry), never past the thickest it was (3.4 x); wind drives it up to 3x as fast in a gale (follows `uWind`); both are read from the weather itself, so `main.ts` is untouched.
 
 
 ### Knobs
 
-`SHAFT` {steps 16, reach 34, gain 1.1, floor 0.9, moonLow/Full/High, mistLeast/Full, cloud, ease}; `BEAM` {window.sharp .85, lamp.sharp .55}; `SPILL` {within 28, count 32, reach 4.8, tall .12, near 1.1, far 3.4, gain 1.05, fall 1.15, bars [...], margin .25}; `LIVING` {afterRain .6, thickMax 3.4, gale 2, gust 2.4, swell .5, fine {speed 1.5, turn 25 deg}}.
+`SHAFT` {steps 16, reach 34, gain 1.1, floor 0.9, moonLow/Full/High, mistLeast/Full, ease}; `BEAM` {window.sharp .85, lamp.sharp .55}; `SPILL` {within 28, count 32, reach 4.8, tall .12, near 1.1, far 3.4, gain 1.05, fall 1.15, bars [...], margin .25}; `LIVING` {afterRain .6, thickMax 3.4, gale 2, gust 2.4, swell .5, fine {speed 1.5, turn 25 deg}}.
 
 
 ### Left out
@@ -174,7 +175,7 @@ Verification, honestly: everything runs in a software renderer (a frame in secon
 - **Realm coats** (data/coats.ts, render/coat.ts, world shader). The matter of a realm lies on its props (stone, wood, cloth, roofs, the Elder Signs' stones, doors; not the terrain, the plants, the flesh, glass, lit things or the living): snow caps and rime on the windward faces in the Mountains of Madness (and a thinner hoar-frost on the Cloud Summit), drifted sand on tops and a film on the wind-facing sides at Pnakotus, a stain of brine that ends in a wandering tide line with a pale salt crust dried along it at Innsmouth (a darker, higher, greener slime, and slime on the tops, at R'lyeh), soot on the tops of Yuggoth's pillars. Snow, sand and salt hold a little of the sky's light (a `lit` lift), so they read in the dark. It is eased in as the investigator crosses between realms (3 s, at once on a journey) and taken off in 0.35 s under a roof. Nothing costs where there is no coat (`uCoatA.w` is 0: one uniform branch).
 - **The grass parts for bodies** (render/bodyPush.ts, vertex shader SWAY block). The investigator (a rig is wider) and the nearest three bodies awake within 14 m of the camera lean the blades, ferns, reeds and tall grass away and press them down; only what is low (below about 1.7 m above the body's feet) and has sway moves, so crowns and trunks stand. Excluded, as the blob shadows are: absent, unseen (the Dunwich Horror is deliberately kept out: the grass that bent for it would show where it stands), hidden, dead, `fx:` models and hovering things.
 - **A lane that stays** (render/trample.ts). A 64x64 half-metre toroidal field about the investigator: every body stamps its footprint (the investigator's swept along the way, so a slow frame leaves no gaps), it rises again over 8 s; the vertex shader reads it (bilinear, three more taps for the gradient) and lays stems flat away from the lane's middle, a random lean where it has none. Heights above 1.4 to 2.4 m over the investigator's feet are out of it (a tree's crown, a banner).
-- **Rings in puddles** (fragment shader `footRings`, bodyPush `step`). In soaked weather (`wetness` over 0.5) each stride lays a double ring, spreading 0.9 m/s and dying in 1.7 s, six at once, lit by the lantern it stands in; on a puddle bright, on other soaked flat ground a fainter one. Rigs ring at their hooves (1.6 m stride, wider).
+- **Rings in puddles** (fragment shader `footRings`, bodyPush `step`). In soaked weather (`wetness` over 0.5) each stride lays a double ring, spreading 0.9 m/s and dying in 1.7 s, six at once. (2026-12-31, docs/RAIN.md: on a puddle's open water only, as a wave that turns what the water mirrors; whole where the boot comes down in it, 0.3 of that beside it.) Rigs ring at their hooves (1.6 m stride, wider).
 - **Region cover** (data/coverKinds.ts, render/coverPieces.ts; groundCover and baseCover). A share of the ground's cover is the place's own: weed strands lying on Innsmouth's mud (13%), bleached ribs and potsherds in the Pnakotic sand (2.5% and 7%), pale fungus caps in K'n-yan (16%). Same merged geometries, no draw call added; faces: Innsmouth +14%, Pnakotus -9%, K'n-yan -3% on a measured chunk.
 
 
@@ -295,7 +296,7 @@ Debug (`?debug`): `(await import('/src/render/sleeperBreath.ts')).BREATH_DEBUG` 
 
 - The optional `watchers.ts` swell on a watcher's placing (dread-picture owns that file).
 - `Foley.stride` field and `follower.update` call from gameAudio (the follower is made by the hub part and keeps its own stride count: no foley.ts/gameAudio.ts hunk beyond the muffle line).
-- The always-on lantern hiss bed (-48 dBFS) and the tide's A/B on a real speaker: none of the audio could be heard here, only measured.
+- The always-on lantern hiss bed (-48 dBFS) and the tide's A/B on a real speaker: none of the audio could be heard here, only measured. (Plain oil is still silent. Since 2026-12-28 each other oil burns with a sound of its own: `docs/SOUND.md` "The lantern and its oils".)
 - The bed duck of the breath near a fight, a bed dip as the tread ends ("the night goes still"): the engine has no per-effect bed duck; the silence is the absence of the steps.
 - No Particles use; no draw calls added (post uniforms and one lantern uniform only).
 
@@ -470,3 +471,176 @@ back 1.1, lift .04, in 2.5, out .4, sanity 70, still .2, turn .25). Card look (s
 - Perf: none measurable (a few DOM spans per card; the tide adds two uniform writes; the calm adds one `raycast` per frame while its eased value is above .001, i.e. only in the quiet walk's camera draw-back)
 - Five of the Outer Dark's six epigraphs are cut from Lovecraft's prose poem *Nyarlathotep* (1920), the black wood's two sentences long, and the sixth (the Gate of Spheres) is from *The Call of Cthulhu*; the German, French and Spanish lines of all the new strings are mine, not a translator's.
 - Narrow screens: the realm card is sized for 960 px up and shrinks for names over 22 letters; checked at 960x540 only.
+
+
+## Through a door: the land's mist and a room's (2026-12-30)
+
+Asked: "Upon entering a dungeon, the fog immediately dissipates." The mist was one thing for the whole picture, the land's or a crypt's, by where the lens was.
+
+
+### Built
+
+- **Two mists, each where it is.** `render/volumetricFog.ts` keeps the land's (`uFog`, `uFogAir`, `uFogColor`) and the room's (`uCrypt`, `uCryptColor`) all the time, and the march (`shaders/fog.ts`) asks at every step which one it is in: `roofOver` reads a map of the roofs about the investigator
+  (`render/roofMap.ts`: how far under a roof, the roof's height, the floor's; 128 m a side, laid again every ten metres walked). Nothing is switched as the lens goes in at a door, so nothing can leap.
+- **It pours in.** `world/openings.ts` finds the doorways between a roofed room and the open air, and from them how far the land's mist has come (`inletsOf`: on through the doors within, by the shortest way; not through a hidden one). It thins over `THRESHOLD.spill` metres. The land's tall banks come in too, but
+  lie along the floor (`THRESHOLD.pour`), so that a hall is waded into and its far wall stands clear.
+- **What is out of doors goes on while it can be seen.** Within `THRESHOLD.sight` metres of a doorway (`seesOut`) the sky, the moon's shadows, the rain and the land's own mist are as they are outside; what of them would fall on whoever stands indoors is taken off by `uAbove` (`render/sky.ts`) and `indoors.ts`.
+- **Each is held to its own brightness.** What the mist's light may come to (`FOG.bright`, `mistScale`) is a share of its colour at full, and a room's is a third as bright as its land's: the march adds up how much of a ray lies in each, and the limit is weighed by that.
+- **A room's own mist is what it was**: twenty dungeons read before and after, none further apart than 2%.
+
+
+### Knobs
+
+`data/fogs.ts` `THRESHOLD`: `spill` (how far it reaches in), `pour` (how high the banks stand indoors), `tide` (the current about the feet, deep inside), `sight`.
+
+
+### Left out
+
+- A window lets no mist in, and shows the land only where it did. `render/skyOmen.ts` still goes by the lens alone: no omen is seen through a door.
+- The dungeons with no roof have the land's mist throughout, as before; so do the open bosses' courts.
+
+
+### Watch
+
+- **What can be told place by place must be; only what is one thing for the whole picture may be eased by where the lens is.** This fault was mended once by easing one number, and came back with the next thing that asked `enclosed`.
+- **The mist beyond a gap is what shows the gap.** The grate at the end of the marsh tomb's first passage was seen, after the old build's door, only against the land's bright mist wrongly standing in the room behind it.
+- A backtick in a GLSL comment ends the shader's string.
+
+
+## Light and shadow on the ground: what seats a thing where it stands (2026-12-28)
+
+Asked: "the absence of contact shadows … causes many assets, walls, props, etc. to appear detached and incongruous". How a boss's place is lit is in docs/BOSS_PLACES.md, what it costs in docs/PERFORMANCE.md.
+
+
+### Built
+
+- **Passes of their own over the world as it was just drawn** (`render/grounding.ts`, `shaders/grounding.ts`), before the halos, the particles, the bloom, the mist and the grade, so that those lie over them as over any shadow. HOLLOW: how much of the
+  light from all round is shut off from a point by what stands within 2.4 m of it, and what a lit floor gives back. REACHED: the last hand's breadth of the way to the lights that give that point the most (moon, lantern, lamp, fire, window, great light).
+  SEAT: both smoothed and laid on, each weighed by what its light gave there. Bare ground keeps its light.
+- **Shadow maps drawn of the things themselves**, moving as they move, by both their faces (`render/casterScene.ts`), and read against the point's own surface (`shaders/softShadow.ts`): the shadow starts at the very foot, is sharp there and widens with the
+  distance to what throws it. The moon's near and far (`moonShadow.ts`), the lantern's (`lanternShadow.ts`), and six faces round each of the eight nearest lamps (`lampShadows.ts`).
+- **The lamps' maps are drawn in two parts** (2026-12-30). Forty-eight faces are too many for one frame, so they were drawn in turns, bodies and all, and a body at a run walked into its own shadow of one to four frames ago: patches of dark flickering over the coat. What stands (`render/casterMotion.ts` tells it by watching) is
+  still drawn in turns, into a set of maps that is kept; every frame the kept ones are laid into the maps that are read (`render/lampPanes.ts`) and all that moves is drawn over them. A thing that starts to move has its face drawn anew that same frame, so it leaves no shadow behind.
+- **How soft a shadow is, is asked twice at every point** (`softLit`): at twelve places first, how far off what hides the light stands, the same from every pixel and most of them close about the point (what stands by the ground it shades is narrow in the map: a chair's leg under a hall's
+  great window fell between six even ones, and had half a shadow of sand); then at sixteen, turned in the order of the picture's own dithering, how much of the light comes past. None or all twelve hidden: it stops there. `tests/softShadowWebGL.test.ts` holds it against the exact share of the flame a bar covers.
+- **A new thing casts only if it is told to.** What is merged into a room's or a chunk's meshes does. What is made on its own goes through `casting(o)` (`render/moonShadow.ts`): the moon's map, the lantern's and the lamps'. Clear glass writes no depth and goes
+  through `render/glassGround.ts`. What a flame burns within is given a number (`ownNumber`), and throws no shadow of that flame. What must never cast: the investigator's own body for the lantern it carries.
+- **Under an ordinary room's roof the lamps, the fires and the lantern burn 15% higher** (`LAMP_SHADOWS.rooms`), which is what the shadows and the shaded corners take there, so that a room is as bright as it was and its dark parts are dark. A horror's hall does not get it.
+
+
+### Knobs
+
+`data/fxTuning.ts`: `LIGHTING.ao` (`strength` for the light from all round, `direct` for the lights that shine, `power`, `radius`), `LIGHTING.contact`, `LIGHTING.gi`, `GROUNDING` (`body`: what a creature or a person takes of it, so that a horror in a corner is still read;
+`leaf`: what grows), `LANTERN_SHADOW`, `LAMP_SHADOWS`, `CASTER_MOTION` (what counts as moving, and for how long), `SHADOW`. `window.pipeline.grounding.uniforms` holds the same live (`?debug`): put `uSeat` to 0 and back to see what the passes do.
+
+
+### Left out
+
+- No edge of light round a body: the author turned a rim light down three times.
+- A thing moved by its shader alone (`aMove`: a chandelier's slow swing) counts as standing, and its shadow is up to four frames old: it swings too slowly to show.
+- What is off the screen shades nothing in the passes (they read the picture's own depth); the maps carry that part.
+- A graphics card that cannot draw into half floats does without the passes.
+
+
+### Watch
+
+- **Judge it at the game's own size, and once without the mist over it**: at 640 by 360 a shadow of under a tenth of the light is not seen, and mist hides the rest.
+- **A still picture does not show what crawls.** Creep the camera past a place and follow points of its floor from frame to frame: chance from pixel to pixel in where a shadow is read (it was turned by noise) shows only then.
+- **What is woven throws no streak of a lamp** (`MATERIAL.woven`): a carpet had the streak of damp flags. Gilt is metal (`iron` in `render/floorInlay.ts`), and gleams.
+- **Leaves are marked in the picture's alpha** (`LEAF_MARK`), or a meadow turns to a grey smudge. A new shader for what grows must write the mark too.
+- **What shines of itself is marked too** (`OWN_MARK`, `shaders/common.ts`), or the passes take it for stone and dull it: a horror's wall of mist, a gate's window, a rift, the mark of a coming blow (`render/decals.ts`: it has to be read under the body that strikes), a pane that glows (the world's material writes it from `emissive`, over 0.3). A blended thing that writes depth has
+  no alpha to spare for it: give it a second mesh that writes the mark alone (`fogCurtain` in `render/bossFog.ts`).
+- **What is seen through and lies on the ground must not be named see-through.** Three draws whatever is `transparent` after every solid thing, and the marks of coming blows are solid (dithered): a pool so named lay over them. It has a blending of its own with `transparent: false`, which three honours, and its place among
+  the `LAYERS` of `render/groundLayers.ts`, between the floor and the marks; and what can lie over another of its kind at one height writes no depth while it is drawn, or each cuts holes into the other.
+- **What lies on the ground and lights itself has to ask for the shadows itself**: the lantern's light times `lanternReaches`, the moon's times `moonLit`, the lamps by `lampLight` with the ground's own normal (`FILM_LIGHT_GLSL` for a print or a track, whose light is found in the vertex shader). Without that it shines behind a pillar where the floor is dark. A new
+  one joins the row in `tests/renderShaded.ts`.
+- **Lifting the light from all round hardly brightens a room with lamps in it** (it is an eighth of its light), and brighter lamps dim the lantern (`render/dungeonLantern.ts`): the lift has to reach both.
+- WebGL keeps the resting value of an attribute a mesh was not given for the next program that asks: `asked` in `casterScene.ts` tells each mesh what it has. A caster shader that reads an attribute of its own must be told so there.
+
+
+## The moon as the one light, and every room by its own fires (2026-12-31)
+
+Asked: "Significantly Improve the overall lighting and shadows in every way, to dramatically improve the atmosphere."
+
+**What was wrong** (54 pictures of the game as it was, taken and measured with `tools/light_shots.mjs`). Out of doors the light that comes from all round was half as strong as the moon's own, the same in an alley as in a square, from a moon that stood sixty degrees high: no shadow
+was longer than half of what threw it, the houses were flat cut-outs, hills cast nothing, the mist was one even band, and nothing in the light ever moved. Under a roof an even light with no source lay on every floor, so that a roaring brazier lit no more than the stone two rooms on; tall
+moonlit windows threw nothing into the room; the corners were as light as the middle.
+
+**The rule**: light is moved, not added. Every place keeps about the mean brightness it had (the author has asked for darker nights, and for halls that are not bright, and has complained of a dark that hides the work); what is lit is lit by something one can point at, and what is not is dark.
+A film's night is lit so: one strong light from behind or aside, a fill four times weaker.
+
+**The plan, by part:**
+1. The moon stands lower and shines harder, and the fill from all round is cut to a third.
+2. Its shadows are sharp at the foot and soft where they fall far off, and the land itself casts.
+3. A map of how much of the sky each place sees: an alley, a porch and a wood are darker than a square, and so is the mist in them.
+4. Clouds' shadows drift over the land.
+5. Under a roof the even light goes down and the fires, torches and candles throw farther; windows throw the moon in; the corners go dark.
+6. The glow a lamp has in the mist is cut by what stands before it.
+
+**What was built.**
+- **The moon stands low** (`data/moonlight.ts` `MOON_KEY`): 11 degrees over the horizon as the night begins and ends, 20 at its height. It was 21 and 60, over the top of every picture, so that nobody ever saw what lit the land. It is in the picture now when one looks its way, over the roofs and the ridges, with a halo and a wide glow in the air (`MOON_GLOW`,
+  `shaders/sky.ts`), against which the land stands in silhouette. What stands throws a shadow three to five times its own height. Its course is turned so that a new game opens with it over the roofs of the Quad.
+- **Strong only where it falls aslant** (`uMoonRound`, set in `render/nightFx.ts`): a low moon must be 2.7 times as strong to lay on level ground what a high one did. What takes the moon's light without being told from which side it comes (smoke, sparks, chips, water's own body, a creature's dark side, the rim of a far ridge) takes `uLightColor * uMoonRound`, what it always had. **Any new shader that
+  reads `uLightColor` without a `dot(normal, uLightDir)` must do the same**, or it glares out of doors.
+- **Where there is no moon there is no low moon** (`MOON_KEY.aloft`): under a sky without one (K'n-yan, Yuggoth, the void) and in a ruin under the sea (`aloft` in `data/kits.ts`) the light comes from overhead, as weak and as even as it was.
+- **Snow keeps its blue in the shade** (`fill` in `data/looks.ts`): it throws back nearly all that falls on it, so the Mountains have nearly four times the light from all round that other lands have and the Cloud Summit half as much again. Their moon gives a little less of itself for it (`MOON_KEY.traded`), or the two would glare where they meet, and the mist over the snow keeps more of its light in the shade of a hill (`SHAFT.thrown`). An open ruin in the snow has a stone floor and takes less of it (`MOON_KEY.ruin`, `world/gloom.ts` `openPlace`).
+- **Its shadows have an edge** (`MOON_EDGE`, `shaders/shadow.ts` `softMoon`): sharp at a trunk's foot, soft where its crown falls across the road.
+- **The land casts** (`render/landCaster.ts`): hills and cliffs are drawn into both of the moon's maps, a little behind where they lie, along the moon's rays, so that no slope shades itself. The near map looks 150 m toward the moon (it was 80), or a hill's shadow would end at that map's edge.
+- **How much sky a place sees** (`render/skyMap.ts`, `shaders/skyMap.ts`, `SKY_REACH`): the heights of what stands, of leaves and of the ground are drawn from above, 144 m across, a part a frame as one walks, and from them the horizon is looked for in twelve directions. An alley, a porch and a wood lose the light from all round, and so does the mist in them.
+- **Clouds' shadows** (`CLOUD_SHADE`, the other half of the same map): they drift over the land and through the mist. (Later the same day they became the very clouds one sees: the next section but one.)
+- **A foe in the dark is seen** (`SKY_REACH.body`): a creature or a person never loses more than half of the light from all round to an alley or a cloud, whatever the ground at their feet loses.
+- **The mist is lit by what reaches it** (`shaders/fogShaft.ts`): cut by the land's, the houses' and the clouds' shadows. Its rays ask the moon's maps in three places of every step (`SHAFT.looks`); with one, the edges of the long shadows were drawn as a comb. Toward the moon its glow is bounded (`fogTint` in `shaders/fog.ts`): one looks along the horizon straight into the peak of a low moon, and the mist there burned out into flat plates of the palette.
+- **A lamp's glow is cut too** (`shaders/fogLamps.ts`, `LAMP_SHAFT`): what stands before a street lamp, a torch or a fire throws a wedge of dark through its glow in the mist, by the lamp's own shadow map.
+- **Under a roof** (`data/lifeTuning.ts` `DUNGEON_LIGHT.fires`): fires, torches and lamps reach half as far again and fall off more gently, so that a room is lit from them.
+- **The houses have windows with the moon in them** (`render/roomWindows.ts`; `windows` in `data/dungeonLooks.ts`: sashes, round heads, boards, blinds, curtains, each house its own). They stand only in walls that look out, clear of doors, torches, pictures and shelves. The moon comes in at one slant and lies on the floor, the furniture and whoever crosses it, in the shape of the panes
+  (`shaders/windowLight.ts` `moonPane`, a lamp's slot told apart by its `uLampWindows.w`), and stands in the dust of the air (`render/paneShafts.ts`). Clouds dim it (the ones one sees: `render/moonOut.ts`), a storm shuts it out, and lightning throws the whole window across the room (`render/moonIn.ts`).
+
+**Knobs.** All of the moon's are in `data/moonlight.ts`, the mist's in `data/mistLight.ts`, the rooms' in `DUNGEON_LIGHT`. `CAST.longest` (`data/fxTuning.ts`) must follow `MOON_KEY.height`: it is the longest shadow of the lowest moon, and a body whose shadow could be longer is dropped from the map while its shadow is still seen.
+
+**See it with** `tools/light_shots.mjs`: `moon:<sign>` looks toward the moon, `pane:<dungeon>/<room>` at a moonlit window.
+
+**What it costs**: no more than the light before it, measured without a graphics card (docs/DECISIONS.md, 2026-12-31). It stays so because a shadow map is asked only where the answer is open: `softMoon` stops where its first looks agree, the world's shader asks nothing for a face turned from the moon, `lampShades` nothing for a lamp too faint there to show, and the mist one look where a step holds little (`SHAFT.thin`).
+
+### Left out of the light
+
+- **No light round the edge of a body.** The author turned that down three times; a low moon behind a creature gives it one by itself, only where it is really there.
+- **No shadow for every street lamp's window glow, none for a gate's or a spell's light**: the atlas is read by the twelve lights that stand nearest, as before.
+- **A house's windows inside are not the windows of its front.** The rooms were never built to the plan of the house one sees from the street. The moon comes in at the rooms' own walls.
+- **No light thrown back from a wall onto the floor by the moon itself** (the lantern and the lamps have theirs, `LIGHTING.gi`): the fill stands for it.
+
+### Watch
+
+- **A test reads every shader for a bare `uLightColor`** (`tests/nightFx.test.ts`). If it stops a new one: tell it the side it is lit from, or give it `uMoonRound`.
+- **The mean brightness is the first thing to look at** after any change here: `light_shots --info` writes it for each place. Lit parts may be brighter and dark parts darker; the mean is what the author judged.
+- **Judge open ruins with the land** (the Elder City's plaza): they lie under the sky, have walls that face the moon, and take all of it.
+- **A room of a horror must not grow brighter** (the author: "excessively bright now, which diminishes the intended horror atmosphere"). Photograph the halls with every change to `DUNGEON_LIGHT` or `MOON_KEY.room`.
+
+
+## The moon behind a cloud, and a beam that stays (2026-12-31)
+
+Asked: "#559 improved the lighting and shadows; however, I identified two issues during gameplay: The accompanying video demonstrates the volumetric light abruptly disappearing when traversing the area. Although no video is available for this issue, buildings and trees continue to cast harsh shadows from the moon, even when the moon is obscured by clouds."
+
+**The beam that went out (the video: the library's reading room, its right window, on the way to the door).** Three causes, found by walking the same way with the numbers written down:
+1. **The box was inside out** (`render/paneShafts.ts`). A window's beam is a leaning box whose *far* faces are drawn, so that one may stand in it. Its frame (right, up, into the room) is a left-handed one, which turns every face about: the *near* faces were drawn. From outside that looks the same. As the lens stepped into the light there was no face before it any more, and the whole beam
+   went out in one picture, and came back in one as one stepped away. Its light, its place among the lamps and its shadow map had not changed at all. (Nobody had seen it from within, then, and there it was a white veil over the whole picture: the air just before the lens counts for little now, `MOON_PANE.shaft.near`.) The boss halls' shafts (`render/lightShafts.ts`) have a right-handed frame and never had the fault.
+2. **A light that came into line put the others out at once** (`render/worldLights.ts`). The shader has twelve lamps, the nearest have them, and the farthest fade out before the next in line. That is smooth for lights one walks up to; but one that a corner has hidden comes into line in one frame, wherever in it it stands. In the library's side room a window's moon went from 2.7 to 0.35 of its
+   strength between two pictures as the hall's torches came into sight. Now the line only says what a light goes *toward* (`render/lampTurns.ts`): it comes in over half a second and goes out over 0.6, one that is going out keeps its place till it is out, and the next waits for it.
+3. **A window was held to be as far off as its glass**. Its light lies up to ten metres into the room: standing in it, one was farther from the window than from the next room's torches, and lost it to them. It is measured to the light now (`toPour`). And a seventh window in sight had no beam at all; there is room for all twelve.
+
+**The moon behind a cloud.** The clouds that went before the moon in the sky and the shadows of clouds on the land had nothing to do with one another. The land's were 2.4 times smaller, went by with a wind of their own, and were capped, so that no cloud would take the moon from a whole town for minutes. What was dimmed in rain, or as the bank crossed the moon, was the light's strength alone: the shadows
+stayed as deep and as sharp as under a bare moon. The windows of the houses breathed by a third clock.
+
+**The rule now: one number for how much of the moon is out, and it is what one sees when one looks up** (`render/moonOut.ts` `MOON_OUT`, set in `render/overcast.ts`). The sky's own sum of the clouds along a sight (`shaders/clouds.ts`) is done once a frame on the CPU for the sight that ends at the moon, with the bank that crosses her and the ceiling a spell of rain closes. A hidden moon's light comes from the whole lit
+cloud and not from one place: seven tenths of it are left (`MOON_VEIL.glow`), and it throws no shadow. By that number go:
+- **the depth of every shadow she throws** (the strength of both maps: the land, houses, trees, bodies, sprites, prints, pools), the flat shadow under a body, which is round and no longer drawn out, and the short contact shadows (`shaders/grounding.ts`). In their place, what a hidden moon gives is less where little of the sky is seen (`skySeen`): an alley and the foot of a wall stay darker, with no edge;
+- **how her light falls on a face** (`shaders/moonFalls.ts`): from her side alone when she is bare, and softly from above on every side when she is not. With the shadows gone and this left as it was, the wall toward the hidden moon stood as white as ever beside a black one, and still told where she was. **Any new shader that lights a face with `max(dot(n, uLightDir), 0.0)` out of doors asks `moonFalls(n)` instead**;
+- **what mirrors her** (`moonDisc`): the path on the sea, the glint in a puddle, on snow, on wet blood, on the lantern's metal;
+- **the shafts in the mist** and the mist's bright quarter on her side; and **the panes and beams in the houses' windows**;
+- **her light and the sky's**, for everything that takes them. The map of the clouds' shadows (`render/skyMap.ts`) now holds what a place has more or less *than where one stands*: the far end of a street darkens before the near one as a cloud comes on.
+- **Lightning throws its own shadows**, from under any cloud.
+
+**What it does to the night, measured** (three nights of eighteen minutes, at the Quad): under the cover most realms have (0.5) she is hidden for about a third of the time, for half a minute as a rule and two minutes at the most, and it takes her two seconds or more to go. To keep it to that the clouds go by 1.4 times as fast as they did, in the sky too (`CLOUD_WIND`). In Innsmouth (0.7) she is hidden for nearly two thirds of the night, in
+R'lyeh (0.8) for three quarters; over the Mountains and Pnakotus never. A realm with no moon in its sky keeps its light, and only a ceiling of rain takes its shadows.
+
+**Knobs**: `MOON_VEIL`, `CLOUD_WIND` and `MOON_PANE.veiled` in `data/moonlight.ts`; `TURN` in `render/lampTurns.ts`. The debug handle `window.sky.mesh.userData.atm.force` takes `moon` (0..1, how much of her comes through) and `veil` (the bank, which the sky shows). **The sum of the clouds is written twice**, in `shaders/clouds.ts` and in `render/moonOut.ts`: change both. `tests/moonAirWebGL.test.ts` holds one to the other, and
+walks a lens into a beam from every side; `tests/lampTurns.test.ts` lets a row of torches into sight.

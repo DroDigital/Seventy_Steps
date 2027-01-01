@@ -5,6 +5,7 @@ import { BOSS, COMBAT } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { strike, type Blow } from '../src/systems/combat';
 import { createGame, stepGame } from '../src/systems/game';
+import { givenShare } from '../src/systems/measure';
 import { bossGame } from './bossHelpers';
 
 const blow: Blow = { damage: 44, poise: 34, guard: 36, hitstop: 4, parryable: true, interrupts: false };
@@ -28,10 +29,11 @@ describe('a parried or interrupted horror is a punish taken at once, not a free 
     expect(BOSS.riposte).toBeLessThanOrEqual(1.1);
     const { g, boss } = bossGame('dr_munoz');
     const h = g.ecs.c.health.get(boss)!;
+    const share = givenShare(g, boss); // (what a horror takes of a blow struck with nothing bought: systems/measure.ts)
     startMove(g.ecs.c.actor.get(boss)!, 'parried');
     const before = h.hp;
     expect(strike(g, g.player.id, boss, blow)).toBe('riposte');
-    expect(before - h.hp).toBeCloseTo(blow.damage * BOSS.riposte);
+    expect(before - h.hp).toBeCloseTo(Math.round(blow.damage * share) * BOSS.riposte);
     expect(g.ecs.c.actor.get(boss)!.move).toBe('stagger'); // and it reels, as a riposted foe does
     expect(strike(g, g.player.id, boss, blow)).not.toBe('riposte'); // once
     const a = createGame();

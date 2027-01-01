@@ -1,6 +1,6 @@
 /**
  * The curios as things one can turn in the hand (2026-12-23, asked for: every menu made to look better): the nine relics, the eleven
- * keepsakes, the three salts for the lamp oil, a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
+ * keepsakes, the three salts for the lamp oil, the six oils for the lantern (oilVessels.ts), a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
  * game. Each is modelled from its own name and line (data/relics.ts, data/keepsakes.ts), in code, out of the kit the loot on the ground
  * is built with (lootKit.ts), and shown by the menus' showcase (showcase.ts, showpieces.ts). About a hand high, standing at the origin.
  * Render only.
@@ -8,107 +8,16 @@
 
 import * as THREE from 'three';
 import type { KeepsakeId } from '../data/keepsakes';
+import { LANTERN_OIL_IDS, type LanternOilId } from '../data/lanternOils';
 import type { RelicId } from '../data/relics';
 import { SALTS, type SaltId } from '../data/salts';
+import { BLACK, BRASS, BRONZE, facets, GOLD, IRON, LEATHER, p, ROPE, round, SILVER, slab, SOAPSTONE, star, tube, V, type Curio, type CurioPart } from './curioKit';
 import { cyl, gem, jitter, lathe, merge, ring, rivet } from './lootKit';
 import { box, tint } from './meshKit';
+import { oilVessel } from './oilVessels';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
-import type { Matter, Pose } from './showcase';
 
-export interface CurioPart {
-  geo: THREE.BufferGeometry;
-  matter: Matter;
-  glow?: number;
-  clear?: number; // how much of what lies behind it a stone hides
-}
-export interface Curio {
-  parts: CurioPart[];
-  pose: Pose;
-}
-export type CurioId = RelicId | KeepsakeId | SaltId | 'star_stone' | 'shard' | 'echo';
-
-const BRASS: Rgb = [0.78, 0.58, 0.27];
-const GOLD: Rgb = [0.92, 0.7, 0.28];
-const BRONZE: Rgb = [0.5, 0.36, 0.2];
-const IRON: Rgb = [0.34, 0.34, 0.37];
-const SILVER: Rgb = [0.74, 0.76, 0.82];
-const SOAPSTONE: Rgb = [0.52, 0.66, 0.55]; // the star-stones' greenish grey, smooth to the thumb
-const LEATHER: Rgb = [0.36, 0.23, 0.15];
-const BLACK: Rgb = [0.12, 0.11, 0.13];
-const ROPE: Rgb = [0.62, 0.52, 0.36];
-const LEAD: Rgb = [0.5, 0.47, 0.44];
-const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
-
-const p = (matter: Matter, geos: THREE.BufferGeometry | readonly THREE.BufferGeometry[], glow?: number): CurioPart => ({ geo: Array.isArray(geos) ? merge(geos as THREE.BufferGeometry[]) : (geos as THREE.BufferGeometry), matter, glow });
-
-/** A tube along points; `thin`: its radius at the far end as a share of the near one's. */
-function tube(points: readonly THREE.Vector3[], r: number, c: Rgb, sides = 6, steps = points.length * 5, thin = 1, closed = false): THREE.BufferGeometry {
-  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...points], closed), steps, r, sides, closed);
-  if (thin !== 1) {
-    const pos = geo.getAttribute('position');
-    const curve = geo.parameters.path;
-    const at = new THREE.Vector3();
-    for (let i = 0; i <= steps; i++) {
-      curve.getPointAt(i / steps, at);
-      const k = 1 + (thin - 1) * (i / steps);
-      for (let j = 0; j <= sides; j++) {
-        const v = i * (sides + 1) + j;
-        pos.setXYZ(v, at.x + (pos.getX(v) - at.x) * k, at.y + (pos.getY(v) - at.y) * k, at.z + (pos.getZ(v) - at.z) * k);
-      }
-    }
-    geo.computeVertexNormals();
-  }
-  return tint(geo, c);
-}
-
-/** A flat outline given thickness, its edges bevelled, standing in the xy plane about z 0. */
-function slab(shape: THREE.Shape, depth: number, bevel: number, c: Rgb, segments = 1, curve = 10): THREE.BufferGeometry {
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: Math.max(1e-4, depth - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: segments, curveSegments: curve });
-  return tint(geo.translate(0, 0, -depth / 2 + bevel), c);
-}
-
-/** A five-pointed star cut like a gem: ridges from its heart to every point, front and back. */
-function star(r: number, waist: number, thick: number, c: Rgb): THREE.BufferGeometry {
-  const rim = Array.from({ length: 10 }, (_, i) => {
-    const a = Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r * waist : r;
-    return V(Math.cos(a) * rr, Math.sin(a) * rr, 0);
-  });
-  const [f, b] = [V(0, 0, thick), V(0, 0, -thick)];
-  const pos: number[] = [];
-  rim.forEach((a, i) => {
-    const n = rim[(i + 1) % 10];
-    for (const v of [f, a, n, b, n, a]) pos.push(v.x, v.y, v.z);
-  });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((_, i) => (i % 3 === 0 ? [pos[i] * 12, pos[i + 1] * 12] : [])), 2));
-  geo.computeVertexNormals();
-  return tint(geo, c);
-}
-
-/** A cartridge standing on its base, `k` its size: the case and the bullet. */
-function round(k = 1): [THREE.BufferGeometry, THREE.BufferGeometry] {
-  const at = (q: readonly (readonly [number, number])[]): [number, number][] => q.map(([r, y]) => [r * k, y * k]);
-  return [
-    lathe(at([[0, 0], [0.012, 0], [0.012, 0.004], [0.0102, 0.006], [0.0102, 0.046], [0.0095, 0.049]]), BRASS, 9),
-    lathe(at([[0.0095, 0.048], [0.0095, 0.056], [0.008, 0.064], [0.005, 0.07], [0, 0.072]]), LEAD, 9),
-  ];
-}
-
-/** Each facet lit of itself: a cut stone's vertices parted, its colour a shade apart face by face. */
-function facets(geo: THREE.BufferGeometry, c: Rgb, k = 0.2): THREE.BufferGeometry {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  g.computeVertexNormals();
-  const n = g.getAttribute('position').count;
-  const col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i += 3) {
-    const face = jitter(c, i / 3, k);
-    for (let j = 0; j < 3; j++) col.set(face, (i + j) * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
-}
+export type CurioId = RelicId | KeepsakeId | SaltId | LanternOilId | 'star_stone' | 'shard' | 'echo';
 
 /** The Yellow Sign as this game draws it (the relic's mark): three arms turned out of one heart, no two alike. */
 function yellowSign(c: Rgb): THREE.BufferGeometry {
@@ -649,7 +558,16 @@ const SALT_PAPERS: Record<SaltId, () => Curio> = {
   potash: () => paper(scaleRgb(hex(SALTS.potash.crystal), 0.72), 6.2, 1, 0.0044, 62, 3),
 };
 
-const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS };
+/** An oil for the lantern, standing in what it comes in: what it holds first, its glass over that. */
+function oilOnShow(id: LanternOilId): Curio {
+  const { parts } = oilVessel(id);
+  const out: CurioPart[] = [];
+  for (const matter of ['liquid', 'glow', 'cloth', 'metal', 'glass'] as const) if (parts[matter]) out.push(p(matter, parts[matter]!, matter === 'liquid' ? 0.42 : undefined));
+  return { parts: out, pose: { way: 'stand', spin: 'round', from: id === 'petrol' ? 0.35 : 0.2, pitch: 0.16, fill: 0.92 } };
+}
+const LANTERN_FLASKS = Object.fromEntries(LANTERN_OIL_IDS.map((id) => [id, () => oilOnShow(id)])) as Record<LanternOilId, () => Curio>;
+
+const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS, ...LANTERN_FLASKS };
 
 /** Every curio there is a form for. */
 export const CURIO_IDS = Object.keys(ALL) as CurioId[];

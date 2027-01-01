@@ -40,11 +40,12 @@ export const SHEET_FRAG = /* glsl */ `
 uniform vec3 uCamPos;
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uAmbient;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
 uniform float uTime;
-uniform float uWet;
+uniform float uRain;
 uniform vec3 uFoam; // the colour of its foam
 uniform float uGlow; // how much light it gives of itself
 uniform vec2 uDrift; // how fast that light goes along in it: one way and one pace for all of the sheet, though its current is slack at the bank (a pace of each point's own, by the time, sheared it into lines)
@@ -99,22 +100,22 @@ void main() {
   s2 *= stir * stir;
   float near = 1.0 - smoothstep(16.0, 44.0, dist);
   vec3 rings = rippleRings(p, uTime);
-  float wet = smoothstep(0.04, 0.5, uWet) * uOpen;
-  vec3 rain = wet > 0.0 && near > 0.0 ? rainRings(p, uTime) * wet * near : vec3(0.0);
-  s2 += 0.012 * wet * (1.0 - near);
-  vec3 n = normalize(vec3(-r.x - rings.x - rain.x * 0.5, 1.0, -r.y - rings.y - rain.y * 0.5));
+  float falling = uRain * uOpen;
+  vec2 rain = falling > 0.01 && near > 0.0 ? rainRings(p, foot, falling, s2) * near : vec2(0.0);
+  s2 += 0.012 * min(falling, 1.0) * (1.0 - near);
+  vec3 n = normalize(vec3(-r.x - rings.x - rain.x, 1.0, -r.y - rings.y - rain.y));
 
   // What it is of itself: its tint by what falls on it, darker as it deepens, and a slow light turning in it where it has one.
   float slope = 0.5 + 0.5 * dot(n, normalize(uLightDir));
   float veil = vnoise(p * 0.23 - uDrift * uTime) * 0.65 + vnoise(p * 0.61 + vec2(uTime * 0.17, -uTime * 0.11)) * 0.35;
-  vec3 body = vTint * (uAmbient * 1.5 + uLightColor * (0.15 + 0.75 * slope) * mix(0.3, 1.0, uOpen) + 0.05) * mix(1.25, 0.6, smoothstep(0.0, 0.9, depth));
+  vec3 body = vTint * (uAmbient * 1.5 + uLightColor * uMoonRound * (0.15 + 0.75 * slope) * mix(0.3, 1.0, uOpen) + 0.05) * mix(1.25, 0.6, smoothstep(0.0, 0.9, depth));
   body += vTint * uGlow * smoothstep(0.32, 0.8, veil) * (0.55 + 0.45 * smoothstep(0.0, 0.5, depth));
 
   // Its foam: a fringe where it frets at its bank, and the lines a current draws out along itself.
   float fringe = 1.0 - smoothstep(0.12, 0.75, edge + 0.16 * sin(uTime * 0.8 + p.x * 0.9 + p.y * 1.3) + 0.1 * sin(uTime * 1.7 - p.y * 2.1));
   float foam = fringe * smoothstep(0.2, 0.52, lace) * mix(0.4, 0.85, min(pace * ${f(SHEET.rush)}, 1.0));
   foam = max(foam, smoothstep(0.42, 0.75, streak) * smoothstep(0.42, 0.62, vnoise(p * 0.17 + 3.1)) * min(pace * ${f(SHEET.rush)}, 1.0) * 0.4);
-  foam = clamp(max(foam, max(rings.z, rain.z * 0.5) * 0.8), 0.0, 0.8);
+  foam = clamp(max(foam, rings.z * 0.8), 0.0, 0.8);
 
   vec3 cold, warm;
   float fres;

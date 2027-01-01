@@ -5,9 +5,10 @@
  */
 
 import { t } from '../../core/i18n';
+import { lampTo } from '../lanternLight';
 import { litNear } from '../reality';
 import type { Signature } from '../signatures';
 
 export const HAUNTER_SIGNATURE: Signature = {
-  status: (g, e, f) => (litNear(g, f, e) ? t('sig.lamplit') : t('sig.lure')),
+  status: (g, e, f) => (litNear(g, f, e) || lampTo(g, e) ? t('sig.lamplit') : t('sig.lure')),
 };

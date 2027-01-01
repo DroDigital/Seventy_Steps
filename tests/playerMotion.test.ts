@@ -77,6 +77,37 @@ describe('the investigator as he stands and goes', () => {
     }
   });
 
+  // the author, 2026-12-30: "the left arm is bent at an unnatural angle and should hang more loosely"; "the wrist resting on the cane appears to be bent unnaturally"; "his wrists exhibit excessive stiffness"
+  it('lets his free arm hang at his ease, and leans on the cane with a wrist that is not broken back', () => {
+    const f = buildFigure('player');
+    /** How far a joint is bent from straight, degrees. */
+    const bent = (above: THREE.Object3D, joint: THREE.Object3D, below: THREE.Vector3): number => THREE.MathUtils.radToDeg(at(joint).sub(at(above)).angleTo(below.clone().sub(at(joint))));
+    for (const weapon of WEAPON_IDS) {
+      for (let i = 0; i < 24; i++) {
+        walk(f, 0, 0, 0, 1, { weapon, time: 0.5 * i });
+        expect(bent(f.armL, f.elbowL, at(f.handL)), `${weapon}: his left elbow`).toBeLessThan(40);
+        expect(bent(f.elbowL, f.handL, f.handL.localToWorld(new THREE.Vector3(0, -0.1, 0))), `${weapon}: his left wrist`).toBeLessThan(25);
+        // 2026-12-31: "the character's free arm (left) remains tucked too far inward"
+        const out = f.root.worldToLocal(at(f.handL)).x - f.root.worldToLocal(at(f.armL)).x;
+        expect(out, `${weapon}: his left hand hangs clear of his coat`).toBeGreaterThan(0.14); // (0.10 before, the sleeve against his skirts)
+        expect(out, `${weapon}: and is not held out from him`).toBeLessThan(0.23);
+        if (weapon === 'cane') expect(bent(f.elbowR, f.handR, f.handR.localToWorld(new THREE.Vector3(0, -0.1, 0))), 'his wrist on the cane').toBeLessThan(22);
+      }
+    }
+  });
+
+  it('swings his free hand from a loose wrist at every pace, after his arm', () => {
+    const f = buildFigure('player');
+    for (const weapon of WEAPON_IDS) {
+      for (const speed of [1.4, 4.2, 6.4]) {
+        const down = Array.from({ length: 24 }, (_, i) => (walk(f, speed, i / 24, 0, 1, { weapon }), new THREE.Vector3(0, -1, 0).applyQuaternion(f.handL.quaternion)));
+        let most = 0;
+        for (const p of down) for (const q of down) most = Math.max(most, THREE.MathUtils.radToDeg(p.angleTo(q)));
+        expect(most, `${weapon}, ${speed} m/s`).toBeGreaterThan(9);
+      }
+    }
+  });
+
   it('holds his head steady at every pace, and still goes up and down on his legs', () => {
     const f = buildFigure('player');
     for (const speed of [0.45, 1.4, 2.2, 3, 4.2, 6.4]) {
@@ -231,6 +262,43 @@ describe('the skirts of his coat (render/coatCloth.ts, playerCloth.ts)', () => {
       }
     }
     expect(within / pictures, `${within} of ${pictures} pictures`).toBeLessThan(0.1);
+  });
+
+  /** How far his left cloth's front edge lies past the right's, toward his right, at the hem: metres, more than nothing where the coat is closed. */
+  const lapped = (f: Figure): number => {
+    const { now } = f.skin!.coat!, half = POINTS / 2, m = new THREE.Matrix4().copy(f.body.matrixWorld).invert();
+    const x = (i: number) => new THREE.Vector3().fromArray(now, 3 * i).applyMatrix4(m).x;
+    return x(half - 1) - x(half + NODES - 1);
+  };
+
+  // the author, 2026-12-30: "a clipping artifact is present on the lower portion of the coat"
+  it('is closed in front as he stands at his ease, whatever he carries, his left cloth over his right', () => {
+    for (const weapon of WEAPON_IDS) {
+      const f = buildFigure('player'), step = createPlayerCloth(f)!;
+      for (let i = 0; i < 180; i++) {
+        pose(f, { ...STILL, weapon, time: i / 60 });
+        step(i / 60, false, true);
+        if (i > 60) expect(lapped(f), `${weapon}, ${i}`).toBeGreaterThan(0.01);
+      }
+    }
+  });
+
+  it('lets no knee through as he goes: deeper than his trousers are drawn behind the coat', () => {
+    for (const [speed, share] of [[1.4, 0.001], [4.2, 0.04], [6.4, 0.11]]) {
+      let [pictures, within] = [0, 0];
+      for (const weapon of WEAPON_IDS) {
+        const f = buildFigure('player'), step = createPlayerCloth(f)!;
+        for (let i = 0; i < 360; i++) {
+          f.root.position.z += speed / 60;
+          pose(f, { ...STILL, weapon, speed, stride: (2 * Math.PI * cadence(speed) * i) / 60, time: i / 60 });
+          step(i / 60, false, true);
+          if (i < 60) continue;
+          pictures++;
+          if (inLegs(f) > 0.06) within++;
+        }
+      }
+      expect(within / pictures, `${speed} m/s: ${within} of ${pictures} pictures`).toBeLessThan(share);
+    }
   });
 
   it('comes down about his legs again after a roll or a leap back, with any weapon', () => {

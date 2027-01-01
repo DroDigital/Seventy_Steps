@@ -27,8 +27,9 @@ Two lookups, both in `core/i18n.ts`:
   | domain | what is shown |
   | --- | --- |
   | `intro` | the opening's cards |
-  | `people`, `rumors`, `overheard`, `fates` | what each person says, the rumour of a horror's fall, what they mutter, what became of them |
-  | `quests` | each quest's title, its stages and its line once done |
+  | `people`, `rumors`, `overheard`, `fates` | what each person says, the rumour of a horror's fall, what they mutter, what became of them (`people` has the shut-in's lines too, in a table of their own: `peopleShutIns.ts`) |
+  | `quests` | each quest's title, its stages and its line once done (the lit doors' in `questsShutIns.ts`) |
+  | `errands` | (2026-12-27) the things the side quests send one to fetch: the name of each, and what is seen of it as it is taken up (docs/SIDE_QUESTS.md) |
   | `documents` | every tome, note and letter |
   | `places` | the realms, their named places, Elder Signs, gates and dungeons |
   | `creatures` | names (and variants'), the tale each is from, field notes, epithets, epitaphs |
@@ -48,7 +49,8 @@ Two lookups, both in `core/i18n.ts`:
 
 - **Forms of address.** German says *Ihr/euch* to the player throughout (the interface, the journal, the bestiary, the endings);
   the people say *Sie*, Zadok and Curtis *Ihr*, the priests and the horrors *du*. French says *vous*; the priests and the horrors *tu*.
-  Spanish says *tú*; the people *usted*, the priests and the horrors *tú*.
+  Spanish says *tú*; the people *usted*, the priests and the horrors *tú*. Of those behind the lit doors Ammi and Mamie say *Ihr*, as the old
+  country people do, and Atal, who is a patriarch, speaks as the priests do; the priest of Ilarnek is too courteous for that and says *Sie* and *usted*.
 - **Fixed names** (kept the same everywhere; the clash test holds them): the Elder Sign is *Ältestes Zeichen*, *Signe des Anciens*,
   *Signo Arcano*; Echoes *Echos*, *Échos*, *Ecos*; Insight *Einsicht*, *discernement*, *discernimiento*; the Ancient Ones *die
   Uralten*, *les Très-Anciens*, *los Ancestrales*; the Old Ones *die Großen Alten*, *les Grands Anciens*, *los Primigenios*; the
@@ -87,5 +89,7 @@ the stack.
 
 - An interface line: replace the literal with `t('area.name')` (a new key in the English table; the compiler then asks for it in the
   others). Uppercase lines are kept uppercase in the table, not by `.toUpperCase()` (some letters change case oddly across languages).
+- A wind (north, west and so on) said of a place is the map's as it is drawn, in every language: `tests/winds.test.ts` holds each of them, and a new line
+  with one is listed there by hand. Those who speak from behind a door name none (docs/SIDE_QUESTS.md).
 - A line of the story: show it through `story(text)` where it is drawn, and have `tests/storyText.ts` list it under its domain; the
   test then names it as untranslated in every language until its table holds it.

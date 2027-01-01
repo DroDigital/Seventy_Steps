@@ -1,7 +1,7 @@
 /**
  * What the Brassbound Motor Car says beside its engine (moved out of data/mountSounds.ts on 2026-11-28, where the horse's voice is): the
  * crank and the catch, the stall, a pop of the exhaust as the foot lifts, a gear taken and the brakes. When each is heard is
- * render/audio/carAudio.ts's (data/rideTuning.ts `CAR_CUES`); the engine itself is a loop of firings (render/audio/rideTextures.ts).
+ * render/audio/carAudio.ts's (data/rideTuning.ts `CAR_CUES`); the engine itself is render/audio/carEngine.ts.
  */
 import type { Ground } from './mountSounds';
 import { noise, tone, type Sound } from './sounds';

@@ -2,9 +2,11 @@
  * The volumetric fog's frame (playtest round 16; the march is shaders/fog.ts, in the post pass): the
  * lens matrices are set at draw time in pipeline.ts. This tracks where the investigator's ground
  * lies (the low mist pools there, eased as they climb or descend); and the mist of the place, the
- * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds. A
+ * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds (after a journey: at once). A
  * failing mind thickens it, as it closes the far fog in; the Fog setting scales it (0: none). Round 80: it lives: it rises from ground
  * the rain has soaked and settles as the ground dries, a gale drives it past, and its banks swell and thin as they roll (shaders/fog.ts).
+ * 2026-12-30: the land's mist and a room's are both kept, all the time, and the march lays each where it is (render/roofMap.ts): the lens
+ * going through a dungeon's door changes neither.
  */
 
 import * as THREE from 'three';
@@ -12,13 +14,13 @@ import { getRegion } from '../data/regions';
 import { LIVING } from '../data/mistLight';
 import { strewn } from '../world/planFill';
 import { ARENA_MISTS } from '../data/arenaMists';
-import { dungeonFogOf, FOGS, type FogDef } from '../data/fogs';
+import { dungeonFogOf, FOGS, THRESHOLD, type FogDef } from '../data/fogs';
 import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
-import { FOG, SLUMBER } from '../data/tuning';
+import { FOG, SKY, SLUMBER } from '../data/tuning';
 import { descentGain, descentRise, flameCavern } from '../world/descent';
 import { NIGHT_DARK } from '../data/lifeTuning';
 import type { Court } from './courtMist';
@@ -39,7 +41,8 @@ export interface FogFrame {
   hall?: string | null; // the boss whose hall the camera is in, if that hall has a mist of its own (data/hallLooks.ts; 2026-12-22)
   descent?: number | null; // how far down the Stairs of Slumber the investigator is, 0 at their head and 1 on their deepest floor, null off them (world/descent.ts; round 105)
   at?: { x: number; z: number }; // where the investigator stands: the banks are held still about them as their span eases (2026-12-15; the camera when not given)
-  dark?: number; // 0–1: how deep the night is laid (render/realmLook.ts): under a roof, the mist has no light of its own to speak of in the deep of it (round 58)
+  dark?: number; // 0–1: how deep the night is laid where the camera is (render/realmLook.ts): under a roof, the mist has no light of its own to speak of in the deep of it (round 58)
+  night?: number; // 0–1: how deep it is laid out of doors, for the land's mist seen from under a roof (2026-12-30)
 }
 
 export interface VolumetricFog {
@@ -81,11 +84,13 @@ export function easeFog(from: FogDef, to: FogDef, k: number): FogDef {
   };
 }
 
-/** The banks and the ceiling wanted where the investigator stands (data/fogBanks.ts): none under a roof or on the arena's test ground, thinned to FORMATION.court in a horror's court. */
-export function banksOf(region: string | null, enclosed: boolean, court?: Court | null): BankDef {
+/** The banks and the ceiling wanted where the investigator stands (data/fogBanks.ts): none under a roof or on the arena's test ground, thinned to
+ * FORMATION.court where a horror is fought under the open sky: in its court, or in a boss's hall that has no roof (2026-12-28: the hilltop hall had
+ * the valley's banks whole, and so had the two courts whose own mist is the realm's; they stood before the light that falls there and hid its foot). */
+export function banksOf(region: string | null, enclosed: boolean, court?: Court | null, hall?: string | null): BankDef {
   if (enclosed || region === null) return NO_BANKS;
   const base = BANKS[region] ?? BANKS.hub;
-  const share = court && court.share > 0 && ARENA_MISTS[court.boss] ? court.share : 0;
+  const share = hall ? 1 : court?.share ?? 0;
   if (share <= 0) return base;
   const k = 1 + (FORMATION.court - 1) * share;
   return { ...base, density: base.density * k, deck: base.deck * k };
@@ -109,56 +114,80 @@ export const holdSpan = (drift: number, at: number, was: number, now: number): n
 const LEAP = 3;
 
 export function createVolumetricFog(post: PostPass): VolumetricFog {
-  let now: FogDef | null = null;
+  let now: FogDef | null = null; // the open air's
+  let room: FogDef | null = null; // and a roofed room's
   let banks: BankDef | null = null;
   let ceiling = 0; // the ground the ceiling hangs over: the investigator's, followed slowly, so a climb takes them up into it
   let [bx, bz, bt] = [0, 0, 0]; // how far the wind has carried the banks, and their own time
   const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number; rolls: number[] } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0, rolls: [0, 0] };
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
-  let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
+  const stood = { x: 0, z: 0 }; // ...and where they stood
+  let roof = 0; // how far the lens has come in under a roof, eased: the wind that carries the mist dies down there
+  const depth = { open: 0, room: 0 }; // how deep the night lies on each mist: eased, and held while the lens is with the other
+  let veil = 1; // the share of its own light it keeps: less where a horror is fought (FOG.stage), eased the same way
   let wood = 0; // woodOf can switch from zero to a full thicket when the region changes under the player
   let last = -1;
   let [dx, dz] = [0, 0]; // how far the wind has carried the mist
   return {
     snap() {
-      now = null;
+      now = room = null;
       banks = null;
       last = -1; // (and the ground and the ceiling are taken again as they are)
     },
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const want = fogOf(f.region, f.enclosed, f.court, f.hall);
+      if (f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump) now = room = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
+      if (f.at) [stood.x, stood.z] = [f.at.x, f.at.z];
+      const [under, bare] = f.enclosed ? [f.hall, null] : [null, f.hall]; // (a boss's hall has a roof or has none)
+      const want = fogOf(f.region, false, f.court, bare);
+      const wantRoom = fogOf(f.region, true, null, under);
       const fade = Math.min(1, dt * FOG.ease);
       roof = now ? mix(roof, f.enclosed ? 1 : 0, fade) : f.enclosed ? 1 : 0;
-      wood = now ? mix(wood, f.wood ?? 0, fade) : f.wood ?? 0;
+      wood = now ? mix(wood, f.enclosed ? wood : f.wood ?? 0, fade) : f.wood ?? 0; // (the wood about a cellar's door stands, whoever has gone down)
+      const kept = mix(1, FOG.stage, f.hall ? 1 : f.court?.share ?? 0);
+      veil = now ? mix(veil, kept, fade) : kept;
+      const deep = { open: f.enclosed ? f.night ?? depth.open : f.dark ?? 0, room: f.enclosed || !room ? f.dark ?? 0 : depth.room };
+      for (const k of ['open', 'room'] as const) depth[k] = now ? mix(depth[k], deep[k], fade) : deep[k];
       now = now ? easeFog(now, want, fade) : want; // the first frame takes the place's own at once
+      room = room ? easeFog(room, wantRoom, fade) : wantRoom;
       const leapt = Math.abs(f.ground - feet) > LEAP; // a journey: the low mist and the ceiling hang over the new ground at once, not a slow climb from the old
       feet = f.ground;
       ground = dt === 0 || leapt ? f.ground : mix(ground, f.ground, Math.min(1, dt * 2));
-      const [wet, drive] = f.enclosed ? [0, 1] : [f.wet ?? wetness.value, mistDrive(f.gust ?? worldUniforms.uWind.value)]; // (a roof has no rain, nor wind)
-      [dx, dz] = [dx + now.wind[0] * dt * drive, dz + now.wind[1] * dt * drive];
+      const [wet, drive] = [f.wet ?? wetness.land, mistDrive(f.gust ?? worldUniforms.uWind.value)];
+      const wind = [0, 1].map((i) => mix(now!.wind[i]! * drive, room!.wind[i]!, roof)); // (a roof has no wind)
+      [dx, dz] = [dx + wind[0]! * dt, dz + wind[1]! * dt];
       const u = post.uniforms;
       const cavern = f.descent != null && f.at ? flameCavern(f.at.x, f.at.z) : undefined;
       u.uFlameCavern?.value.set(cavern?.x ?? 0, cavern?.z ?? 0, cavern?.half ?? 0);
       const gain = descentGain(f.descent);
-      const thick = thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 1.1 * wood), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
+      const nerves = f.setting * (1 + FOG.madness * f.stress);
+      const thick = thickAfterRain(nerves * (1 + 1.1 * wood), wet) * gain; // a failing mind thickens it, and a wood, and rain (round 80), and the Stairs of Slumber (round 105; 120: from their head)
+      const close = nerves * (1 + 1.1 * wood) * gain; // (and a room's: no rain falls there, but what stands under a wood is as close as it always was: a marsh's tomb had half its mist without)
       u.uFogLantern.value = FOG.lantern / gain ** SLUMBER.mist.lantern; // (round 123: the stairs' thick mist is dark, not lit over the whole picture by the lantern)
       u.uFogGlow.value = FOG.glow / gain ** SLUMBER.mist.lamps;
       const rise = descentRise(f.descent); // (round 120: the stairs' mist rises and evens out as it thickens, most of it in the first third)
-      u.uFog.value.set(now.density * thick, now.height + SLUMBER.mist.height * rise, ground - 0.3, now.patchy * (1 - SLUMBER.mist.patchy * rise));
-      MIST.thickness = f.enclosed ? 0 : now.density * thick;
-      u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, f.enclosed ? 0 : LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
-      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof));
+      const [higher, evener] = [SLUMBER.mist.height * rise, 1 - SLUMBER.mist.patchy * rise];
+      u.uFog.value.set(now.density * thick, now.height + higher, ground - 0.3, now.patchy * evener);
+      u.uCrypt?.value.set(room.density * close, room.height + higher, room.haze * close, room.patchy * evener);
+      u.uCryptFloor?.value.set(f.descent == null ? 1 : 0, Math.max(...room.color)); // (the stairs' mist hangs about the investigator, and lies on no floor; and its colour at full, as the land's below)
+      MIST.open = now.density * thick;
+      MIST.thickness = f.enclosed ? 0 : MIST.open;
+      u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
+      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(depth.open, 0) * veil);
+      if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
+      const tone = mistTone(depth.room, 1) * veil;
+      u.uCryptColor?.value.set(room.color[0] * tone, room.color[1] * tone, room.color[2] * tone, THRESHOLD.tide);
       u.uFogDrift.value.set(dx, dz, time);
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
-      const wantBanks = banksOf(f.region, f.enclosed, f.court);
+      const wantBanks = banksOf(f.region, false, f.court, bare); // (they stand over the land all the while: the march lets them into no room)
       const scaleWas = banks ? 1 / banks.span : 0;
       banks = banks ? easeBanks(banks, wantBanks, fade) : wantBanks;
       const pivot = f.at ?? _camera.position; // (about the investigator, whom the low mist and the ceiling follow too: a cutscene's lens may stand far off)
       if (scaleWas > 0) [bx, bz] = [holdSpan(bx, pivot.x, scaleWas, 1 / banks.span), holdSpan(bz, pivot.z, scaleWas, 1 / banks.span)];
-      ceiling = dt === 0 || leapt ? f.ground : mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase));
+      if (dt === 0 || leapt) ceiling = f.ground;
+      else if (!f.enclosed) ceiling = mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase)); // (a crypt is gone down into, and not the sky)
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * wood), wet), f.setting * FORMATION.thickMax);
       field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
@@ -181,7 +210,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
 export const mistTone = (dark: number, roof: number | boolean = 0): number => 1 - Math.min(1, Math.max(0, dark)) * (1 - mix(NIGHT_DARK.openFog, NIGHT_DARK.fog, Math.min(1, Math.max(0, Number(roof)))));
 
 /** How thick the mist is about the investigator now (the density at the ground, as drawn: round 35, for what looks out of it). */
-export const MIST = { thickness: 0, bank: 0 }; // bank: the density of the banks and the ceiling about the investigator (2026-12-15)
+export const MIST = { thickness: 0, bank: 0, open: 0 }; // bank: the density of the banks and the ceiling about the investigator (2026-12-15); open: the open air's, wherever the lens is (2026-12-30)
 
 /** How wooded the land is where the camera stands (0 in a clearing, and on any ground but grass and leaves), for the mist that gathers among trees (round 35). */
 export function woodOf(region: string | null, x: number, z: number): number {

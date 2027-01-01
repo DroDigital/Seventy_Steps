@@ -29,6 +29,7 @@ export interface CylinderCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
+  slim?: boolean; // a porch's post or a portico's column: the lens looks past it and is not pulled in by it (systems/camera.ts; 2026-12-28)
 }
 
 /** A box turned about the vertical axis: walls, fences and houses at any angle. */
@@ -218,13 +219,27 @@ export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3,
 
 /** Fraction along from → to where the first obstacle starts, or 1 when clear. Padding expands solid colliders for the camera. */
 export function raycast(w: CollisionWorld, from: V3, to: V3, accept?: (c: Collider) => boolean, padding = 0): number {
+  return meets(w, from, to, false, accept, padding);
+}
+
+/** The same for what flies there and is seen and heard to end: `raycast` tells the ground only to the last twelfth of the way before it, which ends a revolver's ball up to two metres short. */
+export const landsAt = (w: CollisionWorld, from: V3, to: V3): number => meets(w, from, to, true);
+
+function meets(w: CollisionWorld, from: V3, to: V3, exact: boolean, accept?: (c: Collider) => boolean, padding = 0): number {
   const d = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
   let t = firstHit(w, w.colliders, from, d, 1, accept, padding);
   const near = w.near?.(Math.min(from.x, to.x) - padding, Math.min(from.z, to.z) - padding, Math.max(from.x, to.x) + padding, Math.max(from.z, to.z) + padding);
   if (near) t = firstHit(w, near, from, d, t, accept, padding);
+  const under = (s: number): boolean => from.y + d.y * s < w.ground(from.x + d.x * s, from.z + d.z * s);
   for (let i = 1; i <= GROUND_STEPS; i++) {
-    const s = (i / GROUND_STEPS) * t;
-    if (from.y + d.y * s < w.ground(from.x + d.x * s, from.z + d.z * s)) return ((i - 1) / GROUND_STEPS) * t;
+    if (!under((i / GROUND_STEPS) * t)) continue;
+    let [over, below] = [((i - 1) / GROUND_STEPS) * t, (i / GROUND_STEPS) * t];
+    for (let k = 0; exact && k < 10; k++) {
+      const middle = (over + below) / 2;
+      if (under(middle)) below = middle;
+      else over = middle;
+    }
+    return over;
   }
   return t;
 }

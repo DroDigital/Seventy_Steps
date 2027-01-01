@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOOKS } from '../src/data/looks';
+import { LANTERN_OIL_IDS, LANTERN_OILS } from '../src/data/lanternOils';
 import { LIGHTS } from '../src/data/tuning';
 import { FLAME_HUES, flameColour, flameShine, HUE_ORDER } from '../src/render/flameRamp';
 import { hsvToRgb, luma, rgbToHsv, type Rgb } from '../src/render/palette';
@@ -140,7 +141,8 @@ describe('what a flame lights keeps its colour through the realm\'s palette', ()
 });
 
 describe('a flame\'s ramp', () => {
-  it('brightens from its rim to its heart in every hue, black where it has gone out, and only the warm one is red', () => {
+  const STRANGE: readonly string[] = ['cold', 'sickly', 'violet', 'magenta', 'corpse'];
+  it('brightens from its rim to its heart in every hue, black where it has gone out, and only the strange ones are not red', () => {
     for (const hue of Object.keys(FLAME_HUES) as (keyof typeof FLAME_HUES)[]) {
       expect(luma(flameColour(hue, 0))).toBe(0);
       let last = -1;
@@ -150,7 +152,17 @@ describe('a flame\'s ramp', () => {
         last = l;
       }
       const body = flameColour(hue, 0.5);
-      expect(body[0] > 1.3 * Math.max(body[1], body[2]), hue).toBe(hue === 'warm'); // (a magenta one is as blue as it is red)
+      expect(body[0] > 1.3 * Math.max(body[1], body[2]), hue).toBe(!STRANGE.includes(hue)); // (a magenta one is as blue as it is red)
+    }
+  });
+
+  // 2026-12-28: what burns in the lantern is told by its flame (data/lanternOils.ts), a few pixels of it at his hip.
+  it('is told from every other that burns in the lantern, in its body and in its heart', () => {
+    const burnt = ['warm', ...LANTERN_OIL_IDS.map((id) => LANTERN_OILS[id].hue)] as (keyof typeof FLAME_HUES)[];
+    expect(new Set(burnt).size).toBe(burnt.length);
+    for (const a of burnt) for (const b of burnt) if (a < b) {
+      const apart = [0.42, 0.55, 0.7].map((heat) => tintOff(flameColour(a, heat), flameColour(b, heat)));
+      expect(Math.max(...apart), `${a} and ${b}`).toBeGreaterThan(0.03);
     }
   });
 });

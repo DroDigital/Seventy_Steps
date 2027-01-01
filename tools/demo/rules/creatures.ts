@@ -13,6 +13,7 @@ const halls = kept('halls');
 const npcs = kept('npcs');
 /** Who is seen in the demo, if only asleep in its opening. */
 const seen = (id: string): boolean => npcs(id) || (OPENING_CAST as readonly string[]).includes(id);
+const shutIns = kept('shutIns');
 const weapons = kept('weapons');
 const achievements = kept('achievements');
 const voices = kept('voices');
@@ -124,7 +125,11 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/npcsFar.ts', decl: 'FAR_NPCS', shape: 'elements', by: 'id', keep: npcs },
   { file: 'src/data/epilogues.ts', decl: 'FATES', shape: 'properties', keep: npcs },
   { file: 'src/data/npcActs.ts', decl: 'ACTS', shape: 'properties', keep: npcs },
-  { file: 'src/data/overheard.ts', decl: 'OVERHEARD', shape: 'properties', keep: npcs },
+  { file: 'src/data/overheard.ts', decl: 'OVERHEARD', shape: 'properties', keep: (id) => npcs(id) || shutIns(id) },
+  // those shut in behind the lit doors (data/shutIns.ts, 2026-12-27): the arrays of the realms the demo has not are cut whole, and those of its own two (HUB, ARKHAM) stand
+  ...['PROVIDENCE', 'COAST', 'HILLS', 'DREAM'].map((decl): PruneRule => ({ file: 'src/data/shutIns.ts', decl, shape: 'elements', by: 'id', keep: shutIns })),
+  { file: 'src/data/speechShutIns.ts', decl: 'NEAR_THROUGH', shape: 'properties', keep: shutIns },
+  { file: 'src/data/speechShutInsFar.ts', decl: 'FAR_THROUGH', shape: 'properties', keep: shutIns },
   // (the people's shops, and 'wayside': the lamp traders of data/npcs.ts sell from it, so a cut would leave them selling nothing)
   { file: 'src/data/wares.ts', decl: 'SHOPS', shape: 'properties', keep: (id) => npcs(id) || id === 'wayside' },
   // the things the player finds and keeps
@@ -149,7 +154,9 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/endings.ts', decl: 'ENDING_IDS', shape: 'elements', by: 'self', keep: () => false }, // (the endings are the rest of the game's)
   { file: 'src/render/sprites/reviewedMerge.ts', decl: 'ALLIED_ART_KEYS', shape: 'elements', by: 'self', keep: entities }, // (the allies the demo keeps: its art)
   { file: 'src/data/gore.ts', decl: 'GORE', shape: 'properties', keep: entities }, // (each creature's break and blood, round 113)
+  byEntity('src/data/foeLoot.ts', 'LOOT_OF'), // (whose purse each ordinary foe has, 2026-12-28)
   byEntity('src/data/gore.ts', 'CREEPS'), // (what is cut from it draws itself back, 2026-12-22)
+  byEntity('src/data/impact.ts', 'MATTERS'), // (what each is made of, to the ear and to the hand that strikes it, 2026-12-28)
   byEntity('src/data/bossDeathsWaking.ts', 'WAKING_DEATHS'), // (each horror's own death, 2026-11-23)
   byEntity('src/data/bossDeathsDeep.ts', 'DEEP_DEATHS'),
   { file: 'src/data/hallLore.ts', decl: 'EARTH_LORE', shape: 'properties', keep: halls }, // (a boss hall's lore, by its first boss: round 108)

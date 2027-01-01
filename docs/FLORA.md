@@ -21,6 +21,7 @@ it, and rustles as the gusts come through it. The theme is kept: low-poly, verte
 | A model stood as a prop: fitted to its height and collider, coloured in its realm | `src/render/floraKit.ts`, `floraColours.ts` |
 | The leaf atlas: 16 cells of 32 texels, cut out, coverage-keeping mips; 2026-12-23: 32 cells of 128, below | `src/render/textureFoliage.ts`, `foliageCells.ts`, `foliageRaster.ts` |
 | Leaf light (crown normals, wrapped moon, light through leaves, lantern wrap, dithered cut) | `src/render/shaders/foliage.ts` |
+| 2026-12-28: how what grows is seated (its pixels bear a mark, `LEAF_MARK`): no leaf darkens a leaf or throws a shadow on one, a wall darkens both, and a tuft darkens the ground it stands in by less than a stone would | `src/render/shaders/grounding.ts`, `GROUNDING.leaf` in `data/fxTuning.ts` |
 | The wind (gust fronts, a trunk's lean and ring, boughs' own phases, flutter, sheen) | `src/render/shaders/wind.ts`, `windField.ts` (the same gust on the CPU), `windKit.ts`, `data/windTuning.ts` |
 | Leaf shadows, cut out and blown | `src/render/foliageShadow.ts` (drawn by `moonShadow.ts`) |
 | The ground's growth: grass clumps, tall grass, reeds, ferns, brambles, fallen leaves; 2026-12-23: the forms themselves in one place | `src/render/plantForms.ts`, read by `groundCover.ts`, `coverPieces.ts`, `understory.ts`, `baseCover.ts`; `coverBuilder.ts`, `nearGrass.ts` |

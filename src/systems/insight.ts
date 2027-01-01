@@ -9,13 +9,16 @@
 import { t as tr } from '../core/i18n';
 import type { Entity } from '../core/ecs';
 import { dist3, distXZ } from '../core/geom';
+import { KEPT_VIAL } from '../data/vialTuning';
 import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
 import { giveStones, takeUp } from './arms';
+import { takeErrand } from './errands';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
+import { isBared } from './lanternLight';
 import { addVial } from './reagent';
 import { loseSanity, tollOnce } from './sanity';
 import { PASSAGE_NEED } from './veil';
@@ -43,7 +46,7 @@ export function changeInsight(g: Pick<Game, 'mind' | 'events'>, change: number, 
 export function inSight(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   if (isAbsent(g, id) || isConcealed(g, id) || isUnseen(g, id)) return false;
-  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null) return false;
+  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null && !isBared(g, id)) return false;
   const from = playerEye(g);
   const to = aimPoint(g, id)!;
   if (dist3(from, to) > SANITY.sightRange) return false;
@@ -73,6 +76,7 @@ export function insightSystem(g: Game): void {
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, t] of tome) {
     if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
+    if (t.rose !== undefined && g.frame - t.rose < KEPT_VIAL.ready) continue; // a vial still rising (keptVials.ts)
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
       if (!takeOil(g, t)) continue;
@@ -81,7 +85,9 @@ export function insightSystem(g: Game): void {
       continue;
     }
     takeAway(g, id, t);
-    if (t.keep) {
+    if (t.errand) {
+      takeErrand(g, t.errand);
+    } else if (t.keep) {
       grantKeepsake(g, t.keep);
       g.overworld?.read.add(t.name); // taken for good
     } else if (t.weapon) {
@@ -93,11 +99,11 @@ export function insightSystem(g: Game): void {
       g.player.echoes += t.echoes;
       g.overworld?.read.add(t.name); // taken for good
       g.events.emit('Echoes', { change: 'earned', amount: t.echoes, total: g.player.echoes });
-      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }) });
+      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }), mark: 'echo' });
       if (t.stones) giveStones(g, t.stones); // a reliquary's star-stones (2026-11-29)
       if (t.shard) { // a shard of the Shining Trapezohedron lay with them (2026-11-29): a weapon's level past its fifth, at an Elder Sign
         g.player.shards++;
-        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }) });
+        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }), mark: 'shard' });
       }
     } else if (!t.vial) {
       if (t.insight > 0) changeInsight(g, t.insight, 'tome', t.name);
@@ -106,7 +112,7 @@ export function insightSystem(g: Game): void {
     } else {
       const held = addVial(g);
       g.overworld?.read.add(t.name);
-      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }) });
+      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }), mark: 'reagent' });
     }
   }
 }
@@ -162,12 +168,12 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
   const n = t.oil ?? 0;
   if (n <= oilCarry(g) - g.player.oil) {
     g.player.oil += n;
-    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }) });
+    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }), mark: 'oil' });
     return true;
   }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr('n.oilFull') });
+    g.events.emit('Notice', { text: tr('n.oilFull'), mark: 'oil' });
   }
   return false;
 }
@@ -175,27 +181,45 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
 /** Takes a find off the ground; a thing of the loot (not a tome or a note) says so as it goes, for its picture to be drawn in (render/lootTake.ts; 2026-12-10). */
 function takeAway(g: Game, id: Entity, t: Tome): void {
   const at = g.ecs.c.transform.get(id);
-  const loot = !!(t.keep || t.weapon || t.rounds || t.echoes || t.vial || t.oil !== undefined);
+  const loot = !!(t.keep || t.errand || t.weapon || t.rounds || t.echoes || t.vial || t.oil !== undefined);
   if (loot && at) g.events.emit('Taken', { model: g.ecs.c.model.get(id) ?? '', at: { ...at.pos }, yaw: at.yaw, echoes: t.echoes });
   g.ecs.despawn(id);
 }
 
-/** A box of cartridges taken up if all its rounds can be carried; else it stays, and says so now and then. */
-function takeRounds(g: Game, t: { rounds?: number; warned?: number }): boolean {
-  if (giveRounds(g, t.rounds ?? 0)) return true;
+/** What was left in a box of cartridges they could not carry all of, among what was told (so the save holds it): this and how many. */
+const leftIn = (name: string): string => `left:${name}:`;
+
+/** The boxes some rounds were taken from before the save hold what was left in them. */
+export function boxesAsLeft(g: Game): void {
+  for (const t of g.ecs.c.tome.values()) {
+    for (let k = 1; k < (t.rounds ?? 0); k++) if (g.overworld?.told.has(leftIn(t.name) + k)) t.rounds = k;
+  }
+}
+
+/** As many rounds of a box as can be carried are taken; true once it is empty. What is left stays in it, and it says so now and then. */
+function takeRounds(g: Game, t: { name: string; rounds?: number; silver?: boolean; warned?: number }): boolean {
+  const all = t.rounds ?? 0;
+  const taken = giveRounds(g, all, t.silver);
+  if (taken === all) return true;
+  if (taken > 0) {
+    t.rounds = all - taken;
+    t.warned = g.frame;
+    g.overworld?.told.add(leftIn(t.name) + t.rounds);
+    return false;
+  }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr('n.rounds') });
+    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds'), mark: 'rounds' });
   }
   return false;
 }
 
 /** Puts a tome in the world. */
-export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; oil?: number; keep?: string }): Entity {
+export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; silver?: boolean; oil?: number; keep?: string; errand?: string }): Entity {
   const e = g.ecs.spawn();
   const pos = { x: t.x, y: g.world.ground(t.x, t.z), z: t.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: t.yaw, prevYaw: t.yaw });
-  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, oil: t.oil, keep: t.keep });
-  g.ecs.c.model.set(e, t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? 'ammo' : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
+  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver, oil: t.oil, keep: t.keep, errand: t.errand });
+  g.ecs.c.model.set(e, t.errand ? `errand:${t.errand}` : t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? (t.silver ? 'silverAmmo' : 'ammo') : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
   return e;
 }

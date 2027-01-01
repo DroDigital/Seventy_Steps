@@ -42,8 +42,12 @@ export const SIGNS = {
   deep: '\uE020',
   light: '\uE021',
   nightmare: '\uE022',
+  salts: '\uE023',
+  coins: '\uE024',
+  ruby: '\uE025',
+  leaf: '\uE026',
 } as const;
 export type SignName = keyof typeof SIGNS;
 
 /** The characters Seventy Signs is used for (CSS unicode-range): the marks above and those the game's words already have (arrows, lozenges, −, ✓). */
-export const SIGN_RANGE = 'U+2190-2193, U+2197, U+2212, U+2264-2265, U+25A0-25A1, U+25B2-25B3, U+25BC, U+25BE, U+25C6-25C8, U+25CB, U+2605, U+2713, U+2715, U+2726, U+E000-E022';
+export const SIGN_RANGE = 'U+2190-2193, U+2197, U+2212, U+2264-2265, U+25A0-25A1, U+25B2-25B3, U+25BC, U+25BE, U+25C6-25C8, U+25CB, U+2605, U+2713, U+2715, U+2726, U+E000-E026';

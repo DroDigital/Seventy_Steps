@@ -1,6 +1,6 @@
 /**
  * The films' fine materials (2026-12-25; data/filmMatter.ts, tools/film/materials.py): what a room is made of, seen from a hand's breadth. Each is the world's own
- * material (so the same lamps, shadows, bloom and air are on it as on the people) with a picture of its colour and one of its surface, both read smoothly where the
+ * material (so the same lamps, shadows and air are on it as on the people) with a picture of its colour and one of its surface, both read smoothly where the
  * world's textures are read by the texel. The pictures come as files, are asked for when a set first wears them, and are waited for before a film begins. Render only.
  */
 
@@ -82,6 +82,9 @@ export function detailed(m: THREE.ShaderMaterial, who: string): void {
   m.uniforms[its].value = 0;
   m.defines.FIGURE_FINE = '';
 }
+
+/** Lets go of what the graphics card has of them all: a film that shows one again sends it there again, from its image. */
+export const releasePictures = (): void => pictures.forEach((t) => t.dispose());
 
 /** Every picture asked for so far has come, or will not. */
 export const finePictures = async (): Promise<void> => void (await Promise.all(coming));

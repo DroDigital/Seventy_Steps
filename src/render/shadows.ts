@@ -12,7 +12,9 @@ import type { Entity } from '../core/ecs';
 import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
 import { aloftLift } from './aloft';
 import { blobShape, type Blob } from './blobShape';
+import { LAYERS } from './groundLayers';
 import { createGroundLie, tilt } from './groundLie';
+import { MOON_OUT } from './moonOut';
 import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 96;
@@ -60,7 +62,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
     uniforms: { ...worldUniforms },
     vertexShader: VERT,
     fragmentShader: FRAG,
-    transparent: true,
+    transparent: false, // (it is blended all the same: render/groundLayers.ts)
     depthWrite: false,
     blending: THREE.CustomBlending,
     blendSrc: THREE.SrcAlphaFactor,
@@ -73,6 +75,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
   batch.frustumCulled = false;
+  batch.renderOrder = LAYERS.shadow;
   batch.count = 0;
   scene.add(batch);
   const m4 = new THREE.Matrix4();
@@ -97,7 +100,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
         if (!tr) continue;
         const { x, z } = stands.get(id) ?? { x: tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, z: tr.prev.z + (tr.pos.z - tr.prev.z) * alpha };
         const hover = hoverOf(c.brain.get(id)) + aloftLift(c.actor.get(id), alpha); // (a body in the air through a blow's `aloft`: its shadow smaller, aloft.ts)
-        blobShape(body.radius, painted.get(id), hover, moon, blob);
+        blobShape(body.radius, painted.get(id), hover, moon, MOON_OUT.casts, blob);
         tilt(lie, x, z, Math.max(0.4, blob.across), blob.yaw, q); // (2026-12-23: along the slope, where a level one was half in the hill)
         at.set(0, 0, blob.shift).applyQuaternion(q);
         at.set(x + at.x, g.world.ground(x, z) + LIFT + at.y, z + at.z);

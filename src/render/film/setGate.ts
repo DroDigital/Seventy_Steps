@@ -108,7 +108,6 @@ export function gate(): FilmSet {
     haze: { tone: [0.075, 0.042, 0.095], near: 16, far: 120, most: 0.86 },
     grade: [[0.01, 0.008, 0.026], [0.17, 0.13, 0.27], [0.66, 0.52, 0.5], [1.05, 0.96, 0.82]],
     graded: 0.26,
-    bloom: 0.85,
     lamps,
   });
   const heart = new THREE.Vector3();
@@ -145,7 +144,6 @@ export function gate(): FilmSet {
       light.sun.to = ahead ? [0, 0.3, -1] : [0.95, 0.5, -0.62]; // (before them, what falls on them from the light they go to comes from beside the lens)
       const k = ahead ? 1 + 1.6 * swell : 0.8;
       light.sun.tone = [1.25 * k, 0.86 * k, 0.5 * k];
-      light.bloom = 0.85 + 0.6 * swell;
     },
     dispose() {
       sky.dispose();

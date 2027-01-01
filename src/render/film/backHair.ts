@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 
 const [ROUND, ROWS, STEP] = [120, 27, 0.004]; // places about a head, and down it, so many metres apart
-const SMOOTH = 16; // passes: what is narrower than a thumb lies under the hair
+const SMOOTH = 16; // passes: what is hollow and narrower than a thumb lies under the hair...
+const SUNK = 0.003; // ...and what stands out behind is no more than so many metres higher than it is laid (it came through: two dark notches in somebody's hair)
 const FAR = 0.135; // metres from the middle: what is farther is no head's
 const OUTER = 0.014; // ...nor what stands off so much more than its upper edge does
 const BACK = 2.27; // radians from the front: from there on there is nothing but hair or neck
@@ -96,11 +97,14 @@ export function underOf(g: THREE.BufferGeometry, page: Page, mine: (v: number) =
   const nape = top - (middle < 0.012 ? NAPE.usual : Math.min(NAPE.most, Math.max(NAPE.least, middle)));
   const usual = far.reduce((sum, x) => sum + x, 0) / Math.max(1, far.reduce((n, x) => n + (x ? 1 : 0), 0));
   for (let k = 0; k < far.length; k++) far[k] ||= usual;
+  const skin = far.slice();
   for (let pass = 0; pass < SMOOTH; pass++) { // hair is no truer to a skull than this
     const was = far.slice();
     for (let row = 0; row < ROWS; row++) for (let c = 0; c < ROUND; c++) {
       const at = (r: number, k: number): number => was[Math.min(ROWS - 1, Math.max(0, r)) * ROUND + ((k + ROUND) % ROUND)];
-      far[row * ROUND + c] = (4 * at(row, c) + at(row, c - 1) + at(row, c + 1) + at(row - 1, c) + at(row + 1, c)) / 8;
+      const even = (4 * at(row, c) + at(row, c - 1) + at(row, c + 1) + at(row - 1, c) + at(row + 1, c)) / 8;
+      const behind = Math.abs((c / ROUND) * Math.PI * 2 - Math.PI) > BACK; // (no ear)
+      far[row * ROUND + c] = behind ? Math.max(even, skin[row * ROUND + c] - SUNK) : even;
     }
   }
   return {

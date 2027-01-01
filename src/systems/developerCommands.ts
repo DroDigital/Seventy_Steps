@@ -3,6 +3,7 @@
 import type { Entity } from '../core/ecs';
 import { yawOf } from '../core/geom';
 import type { Place } from '../data/arena';
+import { isTreasure, LOOT_IDS, type LootId } from '../data/foeLoot';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../data/registry';
 import { resolveCapsule } from '../world/colliders';
 import { gatePlan } from '../world/gatePlan';
@@ -12,6 +13,7 @@ import { teleport } from './checkpoints';
 import type { Game } from './components';
 import { bodyOf, resolveCreature, spawnCreature } from './creatures';
 import { demoAllows } from './demo';
+import { leaveLoot, lootName } from './foeLoot';
 import { setLock } from './lockOn';
 
 export interface DeveloperCommand { command: string; description: string }
@@ -91,6 +93,8 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     { command: 'fly on', description: 'Enable free-flight camera' },
     { command: 'fly off', description: 'Return to the player camera' },
     { command: 'clear', description: 'Remove showcase creatures' },
+    { command: 'loot all', description: 'Drop one of everything an ordinary enemy may leave' },
+    ...LOOT_IDS.map((id) => ({ command: `loot ${id}`, description: `Drop ${lootName(g, id)}` })),
     ...[...places].flatMap(([id, place]) => (['entrance', 'room'] as const).map((part) => ({ command: `teleport ${id} ${part}`, description: `${place.name} · ${part}` }))),
     ...foes.flatMap((def) => [
       { command: `spawn ${def.id}`, description: `Spawn ${def.name}` },
@@ -111,10 +115,17 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     spawned.clear();
     return count;
   };
+  /** Things as a foe would leave them, thrown from a body three metres before the investigator, one after another. */
+  const drop = (ids: readonly LootId[]): void => {
+    const tr = g.ecs.c.transform.get(g.player.id)!;
+    const at = { x: tr.pos.x + Math.sin(tr.yaw) * 3, y: 0, z: tr.pos.z + Math.cos(tr.yaw) * 3 };
+    at.y = g.world.ground(at.x, at.z);
+    ids.forEach((id, i) => leaveLoot(g, { id, n: id === 'rounds' ? 3 : 1, worth: isTreasure(id) ? 60 : 0 }, at, { delay: i * 7 }));
+  };
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; fly [on|off]; where; clear. Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;
@@ -131,6 +142,12 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       return `Free-flight camera ${on ? 'enabled' : 'disabled'}.`;
     }
     if (cmd === 'clear' && !args.length) return `Removed ${clear()} showcase creature(s).`;
+    if (cmd === 'loot') {
+      const one = LOOT_IDS.find((id) => id === args[0]);
+      if (args.length !== 1 || (!one && args[0] !== 'all')) return `Usage: loot <item|all>. Items: ${LOOT_IDS.join(', ')}.`;
+      drop(one ? [one] : LOOT_IDS);
+      return one ? `Dropped: ${lootName(g, one)}.` : `Dropped one of each: ${LOOT_IDS.length}.`;
+    }
     if (cmd === 'teleport') {
       if (args.length < 1 || args.length > 2 || (args[1] && args[1] !== 'entrance' && args[1] !== 'room')) return 'Usage: teleport <boss_id> [entrance|room]';
       const dest = places.get(args[0]);

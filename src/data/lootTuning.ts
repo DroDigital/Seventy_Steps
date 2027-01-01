@@ -19,8 +19,10 @@ export const TAKE_HUES: Readonly<Record<string, Rgb>> = {
   cache: [0.35, 0.95, 0.55],
   shardCache: [0.95, 0.3, 0.75],
   keepsake: [0.98, 0.82, 0.5],
+  errand: [1, 0.95, 0.82],
   flask: [0.95, 0.62, 0.22],
   ammo: [0.95, 0.78, 0.42],
+  silverAmmo: [0.8, 0.9, 1],
   vial: [0.45, 1, 0.6],
   arm: [0.85, 0.9, 1],
 };

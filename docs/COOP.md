@@ -23,11 +23,15 @@ guards, parries, ripostes, backstabs, shoots, reloads and heals exactly as the i
 | Shared with the host | Its own |
 | --- | --- |
 | Levels (its health and stamina are the host's, as levels or a horror's measure change them) | The weapon in hand (d-pad → turns to the next the host owns) |
-| The weapons owned and their reinforcement, the revolver's levels, relics' and Might's weight on its blows | The revolver's cylinder and 12 spare rounds |
-| The purse: its kills pay the host's Echoes (`Died`'s killer is credited to the host) | West's Reagent: half the host's doses, at least one |
+| The weapons owned and their reinforcement, the revolver's levels, relics' and Might's weight on its blows | The revolver's cylinder, full again at every rest, and what cartridges it finds, of lead alone: silver is the investigator's |
+| The purse: its kills pay the host's Echoes (`Died`'s killer is credited to the host), and count for the hunts of the side quests (`systems/hunts.ts`, 2026-12-27) | West's Reagent: half the host's doses, at least one |
 | The mind: one dream, one sanity (its blows are weighed by it; nothing it suffers touches it) | Its lock-on (right stick flick to switch), which turns no camera |
 
-It touches no sign, door, person, page or chest; it carries no Laudanum and no oil.
+It touches no sign, door, person, page or chest; it carries no Laudanum and no oil. So the lit doors are the host's to knock at, and the things
+to fetch the host's to take up ([SIDE_QUESTS.md](SIDE_QUESTS.md)). What a slain foe leaves on the ground it can take up for both
+(2026-12-28, `docs/LOOT.md`): a dose or cartridges into its own pockets while they have room, everything else into the host's. With both
+over a thing, whoever has room takes it. Its blows and shots may be critical strikes as the host's are, each by the weapon in its own hand
+(`systems/keen.ts`).
 
 ## Its controller
 

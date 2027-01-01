@@ -17,6 +17,7 @@ import type { PlayerJoint } from '../src/data/player/playerIndex';
 import { armedMoves } from '../src/data/weapons';
 import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
+import { SLEEVE_POINTS } from '../src/render/sleeveCloth';
 import { actProps, showProps } from '../src/render/npcProps';
 import { KEEP, OPENING_CAST } from '../src/data/demoContent';
 import { figureAssets } from '../tools/demo/assets';
@@ -61,7 +62,7 @@ describe('the shipped people', () => {
       expect(b.names.slice(0, 20)).toEqual(own);
       expect(b.bones.slice(0, 20)).toEqual(own.map((n) => jointOf(f, n as PlayerJoint)));
       for (const n of own) expect(jointOf(f, n as PlayerJoint)!.position.toArray(), n).toEqual(jointOf(old, n as PlayerJoint)!.position.toArray());
-      expect(b.bones).toHaveLength(120);
+      expect(b.bones).toHaveLength(120 + 2 * SLEEVE_POINTS); // (the file's own, and one at each node of his sleeves: sleeveRig.ts)
     } else {
       expect(b.names.slice(0, a.bones.length)).toEqual(a.names.slice(0, a.bones.length));
       expect(b.inverseBind.slice(0, a.bones.length)).toEqual(a.inverseBind);

@@ -1,11 +1,14 @@
 /**
  * What the map marks, and how it reads (round 60): the figures that are shown, the words each has, and what the zoom holds.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from '../src/core/i18n';
+import { LANGS } from '../src/data/lang';
 import { NPCS } from '../src/data/npcs';
 import { REGIONS } from '../src/data/regions';
 import { explore } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
+import { addMarker } from '../src/systems/marker';
 import { reach } from '../src/ui/mapIcons';
 import { DETAIL, gatherMarks, markAt, type Mark } from '../src/ui/mapMarks';
 import type { MapView } from '../src/ui/mapView';
@@ -25,6 +28,8 @@ function scene() {
 const of = (marks: readonly Mark[], kind: Mark['kind']): Mark[] => marks.filter((m) => m.kind === kind);
 
 describe('what the map marks (round 60)', () => {
+  afterEach(() => setLocale(0));
+
   it('marks a sign that is seen but not found dim, and says so; found, it is lit, named and chosen for a journey', () => {
     const { g, first, realm, view } = scene();
     let [marks, labels] = ((r) => [r.marks, r.labels] as const)(gatherMarks(g, view(2), realm, true, 7, 1));
@@ -49,8 +54,9 @@ describe('what the map marks (round 60)', () => {
     for (const n of NPCS) ow.met.add(n.id);
     explore(ow.explored, first, 4000);
     const far = gatherMarks(g, view(DETAIL.people * 0.5), realm, true, 7, 1).marks;
-    expect(of(far, 'person')).toHaveLength(0);
+    expect(of(far, 'person').filter((m) => !m.state.door)).toHaveLength(0);
     expect(of(far, 'place')).toHaveLength(0);
+    expect(of(far, 'person').length).toBeGreaterThan(0); // (but for the lit doors, which are somewhere to go: 2026-12-27)
     const near = gatherMarks(g, view(DETAIL.placeNames * 1.5), realm, true, 7, 1);
     expect(of(near.marks, 'place').length + of(near.marks, 'person').length).toBeGreaterThan(0);
     const mini = gatherMarks(g, view(0.5), realm, false, 5, 1);
@@ -98,6 +104,17 @@ describe('what the map marks (round 60)', () => {
     expect(done.state.slain).toBe(true);
     expect(done.title).toMatch(/slain/i);
     expect(first).toBeDefined();
+  });
+
+  it('says how far a marker is in the language chosen, as the tracker under the minimap writes a distance', () => {
+    const g = createWorldGame();
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    expect(addMarker(g, { x: at.x, z: at.z + 262 })).toBe('added');
+    const said = LANGS.map((_, i) => {
+      setLocale(i);
+      return gatherMarks(g, { cx: at.x, cz: at.z, scale: 1, w: 1280, h: 720 }, realmOf('hub'), true, 7, 1).marks.find((m) => m.kind === 'marker')!.name;
+    });
+    expect(said).toEqual(['260 m away', '260 m entfernt', 'à 260 m', 'a 260 m']);
   });
 
   it('keeps a mark until it is wholly off the chart, however large it is drawn', () => {

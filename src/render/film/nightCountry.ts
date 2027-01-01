@@ -179,7 +179,7 @@ export function nightCountry(speed: number, moon: readonly [number, number, numb
   const near = strip(76, speed, (ctx, x, m, foot) => {
     const rng = createRng(1771);
     for (let i = 0; i < 26; i++) brush(ctx, rng, x(rng() * 76), foot, (2 + 4 * rng()) * m, (0.7 + 1.2 * rng()) * m);
-    for (const at of [9, 41, 47]) bare(ctx, rng, x(at), foot, (7 + 2 * rng()) * m, 0.4);
+    for (const at of [25, 41, 47]) bare(ctx, rng, x(at), foot, (7 + 2 * rng()) * m, 0.4); // (none of them before the moon in the film's first second and a half: setTrain.ts `beacon`)
   });
   const uniforms = {
     uTime: { value: 0 },

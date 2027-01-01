@@ -4,14 +4,14 @@
  * vignette on the side a blow came from, near death (round 23) a dark red edge that swells with the
  * heart and a colour that drains, and (round 22) a failing mind's soft focus at the edges of sight. It renders at the low-res size; the browser upscales the canvas nearest-neighbour. Scene alpha below 0.5 marks a hue outside the palette (the Colour Out of
  * Space), which is neither graded nor quantised. Round 16: volumetric fog (fog.ts) lies between the lens
- * and the scene, marched against the scene's depth. 2026-12-22: a petrifying gaze is a light with shadows, and plates of stone (stoneGaze.ts).
+ * and the scene, marched against the scene's depth. The dark where things meet and the shadows at their feet are in the scene by then (render/grounding.ts). 2026-12-22: a petrifying gaze is a light with shadows, and plates of stone (stoneGaze.ts).
  */
 
 import { FOG_GLSL } from './fog';
-import { CONTACT_GLSL } from './contact';
-import { INDIRECT_GLSL } from './indirect';
 import { LIGHTING_GLSL } from './lighting';
 import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
+import { VIEW_SPACE_GLSL } from './viewSpace';
+import { MIST_MIRROR_GLSL } from './mistMirror';
 import { WET_REFLECT_GLSL } from './wetReflect';
 import { TONE_GLSL } from './tone';
 
@@ -23,6 +23,8 @@ void main() {
 
 export const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
+uniform sampler2D tRain; // what falls, its colour weighed by its alpha (2026-12-31: render/rainPass.ts)
+uniform float uRainLaid; // whether there is any
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uRipple;
@@ -51,13 +53,13 @@ uniform float uQuantize;
 uniform float uDither;
 uniform float uGamma; // inverse of the scaled brightness setting: below 1 lifts the dark
 uniform int uTones; // how many tones of its own land the realm has (render/realmPalette.ts TONES)
-uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold)
+uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: they were uniforms, and with fire's own there are more of them than a device must hold), and in its alpha the noise of the gaze's dust (stoneGaze.ts)
 ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
-${CONTACT_GLSL}
-${INDIRECT_GLSL}
+${VIEW_SPACE_GLSL}
 ${WET_REFLECT_GLSL}
+${MIST_MIRROR_GLSL}
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -197,6 +199,21 @@ vec3 posterize(vec3 c, vec2 cell) {
   return pow(floor(s * n + 0.5) / n, vec3(2.0));
 }
 
+// How far what lies at \`p\` (view space) stands in the lantern's light: 1 about the flame, less toward the rim of its pool, 0 past it, in the sky, and as the flame goes out.
+float inLantern(vec3 p, float depth) {
+  if (depth > 0.99999) return 0.0;
+  float away = distance((uCamWorld * vec4(p, 1.0)).xyz, uLanternPos) / uLanternRange;
+  return (1.0 - smoothstep(OWN_RIM, 1.0, away)) * min(1.0, OWN_FROM * dot(uLanternColor, LUMA));
+}
+
+// What stands in the lantern's light keeps its own colour, as people do (2026-12-28), and is held to steps of brightness alone. In the realm's few colours a warm light over
+// cold ground wore rings of rose, tan and green: it passes through hundreds of colours, others on every ground and by every oil, and a palette has a handful for them.
+vec3 trueStep(vec3 c, vec2 cell) {
+  float l = max(dot(c, LUMA), 1e-5);
+  float s = floor(sqrt(l) * OWN_STEPS + 0.5 + bayer4(cell) * min(1.0, uDither * OWN_GRAIN)) / OWN_STEPS;
+  return min(c * (s * s / l), 1.0);
+}
+
 void main() {
   vec2 cell = floor(gl_FragCoord.xy);
   vec2 uv = (cell + 0.5) / uRes;
@@ -233,6 +250,7 @@ void main() {
   vec2 ghostAt = vec2(0.0045 + 0.0035 * sin(uTime * 0.31), 0.0012 * sin(uTime * 0.23 + 1.0)) * (0.55 + 0.9 * edge);
 
   vec4 centre = texture(tScene, uv);
+  if (centre.a > 1.1 && centre.a < 1.5) centre.a = 1.0; // (a leaf or a blade, LEAF_MARK in foliage.ts: here it is a surface like another, and a dry one. Rain or haze drawn over it leaves its mark somewhere between the two, so with the leaf's share taken off again it would read as a wet floor or a person)
   if (centre.a < 0.5) {
     gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;
@@ -264,7 +282,6 @@ void main() {
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  // Reconstruct the receiver once. All four surface effects use the same side of a depth edge.
   float jitter = bayer4(cell) + 0.5;
   float depth = texture(tDepth, uv).r;
   vec3 p = contactView(uv, depth);
@@ -274,16 +291,15 @@ void main() {
   vec3 lit = vec3(a.r, b.g, e.b);
   bool burning = abs(centre.a - ${BURNING}) < 0.006; // his lava, the fire in the joints (stoneGaze.ts)
   bool wet = !person && !burning && centre.a < 0.995 && uWetMirror.x > 0.0;
-  if (depth < 0.99999 && !flame && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame is light: nothing about it darkens it)
-    vec3 n = contactNormal(uv, p);
-    vec4 indirect = indirectLight(uv, p, n, jitter, person);
-    float crease = indirect.a;
-    if (!person) crease *= contactShadow(p, n, jitter);
-    lit *= crease;
-    lit += indirect.rgb * (0.32 + min(b, vec3(0.5))) * (1.0 - b);
-    if (wet) {
-      vec4 mirrored = wetReflect(p, n, (1.0 - centre.a) / 0.08, jitter);
-      lit = mix(lit, mirrored.rgb, mirrored.a);
+  if (wet && depth < 0.99999 && !flame) {
+    float shine = (1.0 - centre.a) / 0.08, reach, cosV;
+    vec3 way;
+    vec4 mirrored = wetReflect(p, contactNormal(uv, p), shine, jitter, way, reach, cosV);
+    lit = mix(lit, mirrored.rgb, mirrored.a);
+    float pool = smoothstep(0.55, 0.9, shine) * dot(way, way);
+    if (pool > 0.0) { // 2026-12-31: standing water shows the mist over it, and the lamps' halos in that (shaders/mistMirror.ts)
+      vec4 mist = mistFrom((uCamWorld * vec4(p, 1.0)).xyz, mat3(uCamWorld) * way, reach);
+      lit = mix(lit, lit * mist.a + mist.rgb, pool * puddleMirror(cosV));
     }
   }
   // And what shines spills over what is about it, as far as there is room under white: laid on whole, pale ground in the lantern's light (snow, marble, sand), which is
@@ -296,10 +312,19 @@ void main() {
     if (depth < 0.9999) lit = gazeLight(lit, uv, uCamPos + ray, person, burning || flame);
     gazed = gazeShafts(ray, jitter) + gazeBeams(ray, dot(lit, LUMA));
   }
-  vec3 seen = faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed, uv), uv);
+  vec3 air = lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed;
+  if (uRainLaid > 0.5) { // over the mist: a drop falls before it, and is dimmed by no more of it than lies between (shaders/rain.ts)
+    vec4 rain = texture(tRain, uv);
+    air = air * (1.0 - rain.a) + rain.rgb;
+  }
+  vec3 seen = faint(hurt(air, uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
-  if (uQuantize > 0.5) col = person || stone ? posterize(col, cell) : quantize(col, cell, flame);
+  if (uQuantize > 0.5) {
+    if (person || stone) col = posterize(col, cell);
+    else if (!flame && bayer4(cell.yx + vec2(1.0, 2.0)) + 0.5 < inLantern(p, depth)) col = trueStep(col, cell);
+    else col = quantize(col, cell, flame);
+  }
   gl_FragColor = vec4(col, 1.0);
 }
 `;

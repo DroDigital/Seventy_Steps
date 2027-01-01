@@ -15,7 +15,7 @@ import { GUN, MEASURE, REAGENT, SIM, type LevelId } from '../src/data/tuning';
 import { fightAction } from '../src/systems/fightActions';
 import type { Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
-import { applyLevels } from '../src/systems/levels';
+import { applyLevels, laudanumMax } from '../src/systems/levels';
 import { setArena } from '../src/systems/bossFight';
 import { spawnCreature } from '../src/systems/creatures';
 import { setLock } from '../src/systems/lockOn';
@@ -58,6 +58,8 @@ export interface Kit {
   levels: Readonly<Record<LevelId, number>>;
   reinforced: number;
   doses: number;
+  rounds?: number; // spare rounds past what is carried with no keepsake
+  draughts: number; // Laudanum past the start's doses
 }
 
 export type Waiver = 'petrify' | 'roots' | 'void';
@@ -288,7 +290,9 @@ function equipFor(g: Game, kit: Kit): void {
   applyLevels(g);
   g.player.reinforced[g.player.weapon] = kit.reinforced;
   g.player.reagent = g.player.reagentMax = kit.doses;
-  g.player.rounds = GUN.carry;
+  g.mind.upgrades.draught = kit.draughts;
+  g.player.laudanum = laudanumMax(g);
+  g.player.rounds = GUN.carry + (kit.rounds ?? 0);
   const h = g.ecs.c.health.get(g.player.id)!;
   h.hp = h.max;
 }
@@ -370,6 +374,7 @@ export function personaFight(run: FightRun): Outcome {
     const rng = createRng(run.seed * 7919 + 77);
     const { g, boss } = bossGame(run.id, run.variant, 6 + rng() * 8);
     g.rng = createRng(run.seed * 104729 + 5);
+    g.luck = createRng(run.seed * 15485863 + 11); // critical strikes fall in a measured fight as they do in the game (systems/keen.ts)
     clearFor(g, boss);
     equipFor(g, run.kit);
     hunts(g, boss);
@@ -408,6 +413,7 @@ function foeFightNow(run: FightRun & { count: number; land: number; flies?: bool
   const rng = createRng(run.seed * 7919 + 77);
   const { g, boss: first } = bossGame(run.id, run.variant, 7 + rng() * 3);
   g.rng = createRng(run.seed * 104729 + 5);
+  g.luck = createRng(run.seed * 15485863 + 11);
   const c = g.ecs.c;
   const at = c.transform.get(first)!.pos;
   const more = Array.from({ length: run.count - 1 }, (_, i) => spawnCreature(g, run.id, { x: at.x + (i % 2 ? -1 : 1) * (2 + i), z: at.z - 1.5, yaw: 0 }, run.variant)!);

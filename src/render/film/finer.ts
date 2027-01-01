@@ -131,7 +131,7 @@ export function cutAway(f: Figure, keep: (g: THREE.BufferGeometry) => (v: number
       let m = cuts.get(key);
       if (m === undefined) {
         cuts.set(key, (m = count + pairs.length));
-        pairs.push([low, high, worth(low) / (worth(low) - worth(high))]);
+        pairs.push([low, high, worth(low) / (worth(low) - worth(high)), worth(low) >= 0 ? low : high]);
       }
       return m;
     };
@@ -156,8 +156,8 @@ export function cutAway(f: Figure, keep: (g: THREE.BufferGeometry) => (v: number
   }
 }
 
-/** A point on the line from one corner to another, and how far along it (a half, if it is not said). */
-type Between = readonly [a: number, b: number, share?: number];
+/** A point on the line from one corner to another, and how far along it (a half, if it is not said); and, of a cut, which of the two stays. */
+type Between = readonly [a: number, b: number, share?: number, stays?: number];
 
 /** `g`'s corners, and after them these points between them; it has no faces yet. */
 export function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): THREE.BufferGeometry {
@@ -178,6 +178,7 @@ export function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): 
       const share = pair[2] ?? 0.5;
       const at = (count + i) * itemSize;
       for (let k = 0; k < itemSize; k++) array[at + k] = was.array[a + k] * (1 - share) + was.array[b + k] * share;
+      if (name === 'aLoose') onHisCoat(array, at, was.array, a, b, share);
     }
   }
   const n = out.getAttribute('normal');
@@ -186,7 +187,44 @@ export function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): 
     n.setXYZ(v, n.getX(v) / l, n.getY(v) / l, n.getZ(v) / l);
   }
   weigh(out, count, pairs);
+  if (out.hasAttribute('aFace')) onOneCloth(out, count, pairs);
   return out;
+}
+
+/**
+ * Where on a coat's net (clothFaces.ts) a point between two is. That is told by the four points of the mesh it lies on, and they have numbers for names: what is halfway between two such numbers is somewhere else altogether (a sleeper's nightshirt,
+ * cut at the blanket's edge, threw a leaf of itself over the sheet). So it lies on the mesh of one of the two, as that one does: of the one that is cloth at all, or that stays, or is nearer.
+ */
+function onOneCloth(g: THREE.BufferGeometry, count: number, pairs: readonly Between[]): void {
+  const [face, on, off, way] = ['aFace', 'aCloth', 'aOff', 'aWay'].map((name) => g.getAttribute(name) as THREE.BufferAttribute);
+  const SKIN = 3; // (the last number of aCloth: how much of it is skin)
+  pairs.forEach(([a, b, share = 0.5, stays = share < 0.5 ? a : b], i) => {
+    const its = on.getComponent(a, SKIN) >= 1 ? b : on.getComponent(b, SKIN) >= 1 ? a : stays;
+    const v = count + i;
+    const one = [0, 1, 2, 3].every((k) => face.getComponent(a, k) === face.getComponent(b, k));
+    for (let k = 0; k < 4; k++) {
+      face.setComponent(v, k, face.getComponent(its, k)); // (of one mesh too: a number that was halved comes back a hair less than it was, and was cut down to the next)
+      if (one) continue;
+      off.setComponent(v, k, off.getComponent(its, k));
+      if (k < SKIN) {
+        on.setComponent(v, k, on.getComponent(its, k));
+        way.setComponent(v, k, way.getComponent(its, k));
+      }
+    }
+  });
+}
+
+const ALL_ROUND = 65536; // (as `aLoose` counts it)
+/** Where on the cloth of his coat (`aLoose`, coatTopRig.ts) a point between two is: how far round him they are goes from the most to nought down his back, so it is told the short way round; and an end that is not of the cloth has no place there. */
+function onHisCoat(to: THREE.TypedArray, at: number, its: THREE.TypedArray, a: number, b: number, share: number): void {
+  const TAKES = 2;
+  if (!its[a + TAKES] || !its[b + TAKES]) {
+    const end = its[a + TAKES] ? a : b;
+    [to[at], to[at + 1]] = [its[end], its[end + 1]];
+  } else if (Math.abs(its[a] - its[b]) > ALL_ROUND / 2) {
+    const far = (x: number): number => (x < ALL_ROUND / 2 ? x + ALL_ROUND : x);
+    to[at] = (far(its[a]) * (1 - share) + far(its[b]) * share) % ALL_ROUND;
+  }
 }
 
 /** What holds a point between two: the bones of both, the four that hold it most. */

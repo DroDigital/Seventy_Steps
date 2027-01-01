@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { MOUNT_TRAVERSAL, MOUNT_TURNING, type MountId } from '../data/mounts';
 import { buildFigure, type Figure } from '../render/figures';
+import { driveLantern, newLanternState } from '../render/lanternView';
 import { createMount, riderCue, type MountVisual } from '../render/mounts';
 import { poseDriver, poseMate, REIN } from '../render/mountSeats';
 import { cyclesFor } from '../systems/mountGait';
@@ -32,6 +33,7 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
   const [driver, mate] = [buildFigure('player'), buildFigure('companion')];
   scene.add(visual.root, driver.root, mate.root);
   const reins = createReins();
+  const lamps = [newLanternState(0.37), newLanternState(0.71)] as const; // (their lanterns burn as in the game)
   let [time, speed, cycle, rate, seated, shown, along] = [0, 0, 0, 0, true, true, false];
   const hold = (hand: THREE.Object3D): [number, number, number] => { visual.root.worldToLocal(hand.localToWorld(fist.copy(REIN))); return [fist.x, fist.y, fist.z]; };
   const place = (): void => { visual.root.visible = shown; driver.root.visible = shown && seated; mate.root.visible = shown && along; };
@@ -53,11 +55,15 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
       if (along) {
         sit(mate, visual.mate.at);
         poseMate(mate, visual.mate, time, speed, lean, cycle);
+        driveLantern(mate, lamps[1], time);
+        mate.skin?.sleeves?.follow(time, mate.root);
       }
       if (!seated) return;
       sit(driver, visual.seat);
       poseDriver(driver, visual, id, time, speed, lean, cue, cycle);
       driver.root.updateMatrixWorld(true);
+      driveLantern(driver, lamps[0], time);
+      driver.skin?.sleeves?.follow(time, driver.root);
       visual.holdReins({ left: hold(driver.handL), right: hold(driver.handR) }, cue);
     },
     show(on) { shown = on; place(); },
@@ -67,7 +73,8 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
       visual.dispose();
       for (const f of [driver, mate]) {
         f.root.removeFromParent();
-        f.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+        f.lamp?.dispose();
+        f.root.traverse((o) => { if (o instanceof THREE.Mesh && !o.userData.lantern) o.geometry.dispose(); });
         for (const m of f.materials) m.dispose();
       }
     },

@@ -113,7 +113,7 @@ export function landEyes(x: number, z: number, r: number, heights = [1.5, 3]): E
 }
 
 /** Whether a group's depth is brought forward (render/siteMaterials.ts, propMeshes.ts): it wins a tie with what is not. */
-const laid = (tex: string): boolean => tex.includes('+') || tex === 'trim' || tex === 'dressing' || tex === 'pane';
+const laid = (tex: string): boolean => tex.includes('+') || tex === 'trim' || tex === 'dressing' || tex === 'pane' || tex === 'door';
 
 /** Whether a material is blended over what stands behind it and leaves no depth (propMeshes.ts: `opacity`): two such never fight, the later drawn lies over the earlier. */
 const clear = (tex: string): boolean => tex === 'glass' || tex === 'glassware' || tex === 'liquid';

@@ -4,52 +4,35 @@
  * size, and the last pass (present.ts, 2026-11-03) puts it on the canvas: with even pixels, a canvas as many pixels as the screen gives
  * its letterboxed 16:9 box, every picture pixel drawn the same size (evenPixels.ts); without, a canvas of the picture's size, which CSS
  * upscales nearest-neighbour (`image-rendering: pixelated`), as before.
+ * Between the two, while a journey is made, the picture comes apart or together (2026-12-28: render/passage.ts): it is clear where nothing stands, and
+ * the page shows the water that lies under the canvas.
  * The shaders a scene needs are compiled ahead, out of sight (playtest round 10: compiled on the
  * first frame drawn, they held the page on black): in parallel, where the browser can.
  */
 
 import * as THREE from 'three';
-import { FX, LIGHTING, RENDER, SETTINGS } from '../data/tuning';
+import { FX, RENDER, SETTINGS } from '../data/tuning';
 import { createBloom } from './bloom';
+import { createGrounding, type Grounding } from './grounding';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
+import { createCasterMotion } from './casterMotion';
+import { castersIn, solidAhead } from './casterScene';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
 import { createMoments } from './moments';
+import { createRainPass, type RainPass } from './rainPass';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
+import { createSkyMap } from './skyMap';
+import { createPassage, type Passage } from './passage';
 import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
 import { halosIn } from './halos';
 import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
+import type { StepThrough } from './stepThrough';
 import { worldUniforms } from './worldMaterial';
-
-/** A scene as it has been drawn. */
-export interface Drawn {
-  scene: THREE.Texture;
-  depth: THREE.Texture;
-  width: number;
-  height: number;
-}
-
-/** What finishes a picture in place of the world's own post pass, and what it is then shown as (render/film/filmFinish.ts). */
-export interface Finish {
-  readonly target: THREE.WebGLRenderTarget;
-  /** What must be drawn before the scene is, a picture `width` by `height`: its lights' shadows are there by then. */
-  first?(camera: THREE.Camera, renderer: THREE.WebGLRenderer, width: number, height: number): void;
-  /** Told the scene's depth alone, before it is lit (shaders/filmLook.ts). */
-  before(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
-  /** Made from the scene as it was lit. */
-  finish(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
-}
-
-/** How much finer than the game's a picture is drawn: so many times the player's own scale, and at most so many lines (and never more than the screen has); `edges`: at how many points of a pixel an edge is asked for. */
-export interface Finer {
-  times: number;
-  lines: number;
-  edges: number;
-}
 
 export interface Pipeline {
   renderer: THREE.WebGLRenderer;
@@ -60,9 +43,17 @@ export interface Pipeline {
   lantern: LanternShadow;
   /** The lamps' shadows (round 35): `update` is told the lamps that may cast before the frame is drawn. */
   lamps: LampShadows;
+  /** What seats things on their ground (2026-12-27): the dark where they meet and the shadows at their feet, laid on the world as it is drawn. */
+  grounding: Grounding;
   /** The sea's mirror (round 35): drawn before the frame when there is water about. */
   reflection: Reflection;
   mirror: MirrorView;
+  /** The world coming apart between two places, and together again (2026-12-28): what of it stands is said here, by the veil (ui/veil.ts). */
+  passage: Passage;
+  /** The rain, in a picture of its own laid over the mist (2026-12-31): told of the dungeons' roofs. */
+  rain: RainPass;
+  /** What it draws over the world's picture and out of it: scenes of its own. */
+  readonly passes: readonly THREE.Object3D[];
   /** Internal render size in pixels (low-res target, or full canvas when pixelation is off). */
   size: THREE.Vector2;
   /** `scale` multiplies the low-res target (the settings menu's resolution scale); `even`: the picture is spread over the screen's own pixels, each of its pixels drawn the same size (Settings › Display), or else blown up nearest-neighbour by the browser. */
@@ -71,20 +62,23 @@ export interface Pipeline {
   readonly dpr: number;
   /** The last frame as shown, before it is spread over the screen: a canvas the picture's size (P keeps it). */
   shot(): HTMLCanvasElement;
-  /** `shadowAt`: where the shadow maps are centred (the investigator), or null for none (the setting off, not in the world: round 34); `moon`: the moon is drawn over the open ground too, and not under a roof or in a dungeon. */
-  render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: boolean): void;
+  /** `shadowAt`: where the shadow maps are centred (the investigator), or null for none (the setting off, not in the world: round 34); `moon`: how far the moon's shadows are laid too (0..1), or null for no map of it: deep in a dungeon. */
+  render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: number | null): void;
   /** Softens the picture as it is put on the canvas, behind an open menu: the radius, as a share of its height (0: sharp). */
   soften(share: number): void;
-  /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed. */
+  /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed, and what stands of it. */
   again(): void;
+  /** Shows `picture` in place of the world's from the next `again` on, whatever its size (a film's: render/film/filmPicture.ts), on a canvas of the screen's own pixels; null: the world's. */
+  instead(picture: THREE.WebGLRenderTarget | null): void;
+  /** What such a picture is measured by: the canvas, in its own pixels, and how many times over the world's is drawn (0: as finely as the screen shows). */
+  readonly canvas: THREE.Vector2;
+  readonly scale: number;
   /** The particles' batch, drawn after the world and softened where they meet it (round 113: render/softParticles.ts); none: drawn with the world. */
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
   nearField(field: NearField): void;
-  /** Sets the world's own particles, near field, sea and mirrors aside, for a scene that is none of the world's (render/film), and has its picture finished by a pass of its own; the answer brings them back. */
-  alone(finish?: Finish, shadows?: { sun: MoonShadow; lamps: LampShadows }, finer?: Finer): () => void;
-  /** Draws such a scene with that share of the lines it would have (ui/filmEase.ts). The world's own picture is not touched by it. */
-  finely(share: number): void;
+  /** Who walks into a gate (2026-12-29: render/stepThrough.ts): what of them is past its pane is pictured before the world is drawn, for the gate's window to show. */
+  stepThrough(step: StepThrough): void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
@@ -93,6 +87,23 @@ export interface Pipeline {
   warm(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The last frame's low-res picture as the world drew it, before the post pass: RGBA bytes, rows from the bottom (the glitch hunts read it: round 21). */
   grab(): { data: Uint8Array; width: number; height: number };
+}
+
+/**
+ * What the world is drawn to. 2026-12-12: it holds more than white (half floats), so a flame, a lit pane and the moon are brighter than what they
+ * light, the bloom is gathered from their true brightness and the post pass rolls the highlights off with their hue kept (shaders/tone.ts). A device
+ * that cannot draw into one keeps the bytes it had: the picture is the same but for what is clipped at white.
+ */
+export function worldPicture(renderer: THREE.WebGLRenderer, width: number, height: number): THREE.WebGLRenderTarget {
+  const hdr = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
+  return new THREE.WebGLRenderTarget(width, height, {
+    type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    generateMipmaps: false,
+    depthBuffer: true,
+    depthTexture: new THREE.DepthTexture(width, height), // read by the volumetric fog (round 16)
+  });
 }
 
 export function createPipeline(parent: HTMLElement): Pipeline {
@@ -105,45 +116,40 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   renderer.info.autoReset = false;
   parent.appendChild(renderer.domElement);
 
-  // 2026-12-12: the world is drawn into a target that holds more than white (half floats), so a flame, a lit pane and the moon are brighter than
-  // what they light, the bloom is gathered from their true brightness and the post pass rolls the highlights off with their hue kept
-  // (shaders/tone.ts). A device that cannot draw into one keeps the bytes it had: the picture is the same but for what is clipped at white.
-  const hdr = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
-  const sceneType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
-  const target = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, {
-    type: sceneType,
-    minFilter: THREE.NearestFilter,
-    magFilter: THREE.NearestFilter,
-    generateMipmaps: false,
-    depthBuffer: true,
-    depthTexture: new THREE.DepthTexture(RENDER.width, RENDER.height), // read by the volumetric fog (round 16)
-  });
+  const target = worldPicture(renderer, RENDER.width, RENDER.height);
+  const sceneType = target.texture.type;
+  const hdr = sceneType === THREE.HalfFloatType;
   const post = createPostPass(target.texture, target.depthTexture);
   const bloom = createBloom(RENDER.width, RENDER.height, sceneType);
+  const grounding = createGrounding(RENDER.width, RENDER.height, sceneType);
   post.uniforms.tBloom.value = bloom.texture;
   post.uniforms.tBloomWide.value = bloom.wide;
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   let near: NearField | null = null;
-  let finish: Finish | null = null;
+  let step: StepThrough | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
   const present = createPresent(picture.texture);
+  const passage = createPassage(picture.texture, target.depthTexture, post.uniforms, RENDER.width, RENDER.height);
   const canvasSize = new THREE.Vector2(RENDER.width, RENDER.height);
   let dpr = 1;
   const shadow = createMoonShadow();
+  const skyMap = createSkyMap(hdr);
   const lantern = createLanternShadow();
   const lamps = createLampShadows();
-  let cast = { sun: shadow, lamps }; // the maps drawn now: the world's, or a film's
+  const apart = createCasterMotion();
   const reflection = createReflection();
   const mirror = createMirrorView();
   const moments = createMoments();
-  const drawn = (): Drawn => ({ scene: target.texture, depth: target.depthTexture!, width: target.width, height: target.height });
+  const rain = createRainPass(target.depthTexture!, post.uniforms, RENDER.width, RENDER.height);
+  post.uniforms.tRain.value = rain.texture;
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
-  const shown = new THREE.Vector2();
-  let spread = false; // the picture over the whole of the screen's own pixels
+  let other: THREE.WebGLRenderTarget | null = null; // what is shown in place of the world's picture
+  const otherSize = new THREE.Vector2();
+  let asked: Parameters<Pipeline['resize']> = [true]; // the size the game last asked for
 
-  const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon = true): void => {
+  const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon: number | null = 1): void => {
     renderer.info.reset();
     // Every pass sees the same pose. Three would otherwise rebuild the entire hierarchy
     // for every shadow layer, reflection and the main camera. Each camera still updates.
@@ -151,13 +157,17 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     if (auto) scene.updateMatrixWorld();
     scene.matrixWorldAutoUpdate = false;
     try {
-      if (shadowAt) cast.sun.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
-      cast.sun.enabled = !!shadowAt && moon;
-      cast.sun.render(renderer, scene);
+      if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
+      shadow.enabled = !!shadowAt && moon !== null;
+      shadow.share = moon ?? 0; // A sealed room has no outdoor light for clouds to attenuate.
+      shadow.render(renderer, scene);
+      skyMap.render(renderer, scene, shadow.focus, shadow.enabled ? shadow.share : 0); // (2026-12-31: how much of the sky each place sees, and the clouds' shadows)
       lantern.enabled = !!shadowAt;
-      lantern.render(renderer, scene, camera, shadowAt ?? cast.sun.focus);
-      cast.lamps.enabled = !!shadowAt;
-      cast.lamps.render(renderer, scene, shadowAt ?? cast.sun.focus);
+      const casters = castersIn(scene);
+      lantern.render(renderer, casters, camera, shadowAt ?? shadow.focus);
+      lamps.enabled = !!shadowAt;
+      if (lamps.enabled) lamps.render(renderer, apart(casters), camera);
+      rain.shelter(renderer, scene, camera);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
       const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
@@ -166,7 +176,6 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       worldUniforms.uReflectOn.value = watered;
       near?.aside(false);
       const pu = post.uniforms;
-      pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
       camera.updateMatrixWorld();
       // Capture the final camera after shake, breathing and projection skew.
       pu.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
@@ -175,32 +184,25 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uProj.value.copy(camera.projectionMatrix);
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
-      finish?.first?.(camera, renderer, target.width, target.height);
+      step?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
       drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => {
-        if (finish) { // twice: its depth, and then, lit by what is found from that, what is nearest and no more
-          worldUniforms.uDepthOnly.value = 1;
-          renderer.render(scene, camera);
-          worldUniforms.uDepthOnly.value = 0;
-          finish.before(drawn(), camera, renderer);
-          renderer.setRenderTarget(target);
-          renderer.autoClearDepth = false;
-        }
         renderer.render(scene, camera);
-        renderer.autoClearDepth = true;
+        grounding.render(renderer, target, camera, !!shadowAt); // (before the halos and the particles, which float before what it darkens; the shadows at things' feet go with the shadows)
       });
+      rain.draw(renderer, camera as THREE.PerspectiveCamera);
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
-    if (finish) {
-      finish.finish(drawn(), camera, renderer);
-      present.set(shown.set(finish.target.width, finish.target.height), canvasSize, spread); // (it may be finer than what was drawn: the screen's own)
-    } else {
-      moments.take(renderer, target.texture);
-      bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
-      renderer.setRenderTarget(picture);
-      renderer.render(post.scene, post.camera);
-    }
+    moments.take(renderer, target.texture);
+    bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
+    renderer.setRenderTarget(picture);
+    renderer.render(post.scene, post.camera);
+    show();
+  };
+  const show = (): void => {
+    if (other) present.set(otherSize.set(other.width, other.height), canvasSize, true);
+    present.shows(other ? other.texture : passage.render(renderer));
     renderer.setRenderTarget(null);
     renderer.render(present.scene, present.camera);
   };
@@ -209,37 +211,40 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
+  const passes = [lamps.scene, ...skyMap.scenes, ...grounding.scenes, ...rain.scenes, post.scene, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
-    await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(post.scene, post.camera), renderer.compileAsync(present.scene, present.camera), renderer.compileAsync(castSilhouettes.scene, camera)]); // (round 94: the foes' shapes in the shadow maps too)
-    for (const root of [scene, post.scene, present.scene, castSilhouettes.scene]) use(root);
+    const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
+    await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
+    for (const root of roots) use(root);
   };
 
-  let finer: Finer | null = null;
-  let eased = 1; // the share of a film's lines that are drawn
-  /** The world is drawn with one point to a pixel; its edges are its pixels'. */
-  const points = (n: number): void => {
-    if (target.samples === n) return;
-    target.samples = hdr ? Math.min(n, renderer.capabilities.maxSamples) : 0;
-    target.dispose(); // (it is made anew, with as many)
-  };
-  let asked: Parameters<Pipeline['resize']> | null = null; // the size the game last asked for
   const self: Pipeline = {
     renderer,
     post,
     shadow,
     lantern,
     lamps,
+    grounding,
     reflection,
     mirror,
+    rain,
+    passage,
+    passes,
     size,
     get dpr() {
       return dpr;
     },
     render,
     soften: present.soften,
-    again() {
-      renderer.setRenderTarget(null);
-      renderer.render(present.scene, present.camera);
+    again: show,
+    instead(picture) {
+      other = picture;
+      self.resize(...asked);
+    },
+    canvas: canvasSize,
+    get scale() {
+      const [lowRes, scale = SETTINGS.resolution[3]] = asked;
+      return lowRes ? scale : 0;
     },
     compile,
     prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
@@ -249,29 +254,8 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     nearField(field) {
       near = field;
     },
-    alone(finishing, shadows, detail) {
-      const [particles, field, sea] = [soft, near, reflection.enabled];
-      [soft, near, reflection.enabled] = [null, null, false];
-      finish = finishing ?? null;
-      cast = shadows ?? { sun: shadow, lamps };
-      finer = detail ?? null;
-      points(finer?.edges ?? 0);
-      if (finer && asked) self.resize(...asked);
-      present.show(finish?.target.texture ?? picture.texture);
-      return () => {
-        [soft, near, reflection.enabled] = [particles, field, sea];
-        finish = null;
-        points(0);
-        cast = { sun: shadow, lamps };
-        if (finer && ((finer = null), asked)) self.resize(...asked);
-        present.set(size, canvasSize, spread);
-        present.show(picture.texture);
-      };
-    },
-    finely(share) {
-      if (share === eased) return;
-      eased = share;
-      if (finer && asked) self.resize(...asked);
+    stepThrough(who) {
+      step = who;
     },
     async warm(scene, camera) {
       await compile(scene, camera);
@@ -290,7 +274,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return { data, width, height };
     },
     shot() {
-      const from = finish?.target ?? picture;
+      const from = other ?? picture;
       const { width, height } = from;
       const data = new Uint8Array(width * height * 4);
       renderer.readRenderTargetPixels(from, 0, 0, width, height, data);
@@ -308,10 +292,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       dpr = devicePixelRatio || 1;
       const screenW = Math.max(1, Math.round(cssW * dpr)); // the screen's pixels in the box
       const screenH = Math.max(1, Math.round(cssH * dpr));
-      const fine = finer ? Math.max(scale, eased * Math.min(scale * finer.times, finer.lines / RENDER.height, screenH / RENDER.height)) : scale;
-      const w = lowRes ? Math.round(RENDER.width * fine) : screenW;
-      const h = lowRes ? Math.round(RENDER.height * fine) : screenH;
-      spread = lowRes && even;
+      const w = lowRes ? Math.round(RENDER.width * scale) : screenW;
+      const h = lowRes ? Math.round(RENDER.height * scale) : screenH;
+      const spread = (lowRes && even) || !!other;
       canvasSize.set(spread ? screenW : w, spread ? screenH : h);
       renderer.setSize(canvasSize.x, canvasSize.y, false);
       renderer.domElement.style.width = `${spread ? screenW / dpr : cssW}px`; // spread: one canvas pixel to each of the screen's
@@ -320,8 +303,11 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       softDepth.setSize(w, h);
       picture.setSize(w, h);
       bloom.setSize(w, h);
+      grounding.setSize(w, h);
+      rain.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
+      passage.setSize(w, h);
       size.set(w, h);
       present.set(size, canvasSize, spread);
     },

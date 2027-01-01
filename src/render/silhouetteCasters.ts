@@ -12,6 +12,8 @@
 import * as THREE from 'three';
 import { CAST } from '../data/fxTuning';
 import { loomOf, reachOf } from './castPlan';
+import type { Ball } from './casterMotion';
+import { LANTERN_CASTER } from './casterScene';
 import { CAST_FRAG, CAST_VERT } from './shaders/castSprite';
 import { worldUniforms } from './worldMaterial';
 
@@ -36,10 +38,18 @@ export interface SilhouetteCasters {
    * (`reachOf`: as far as the moon's map, and as far again as the longest shadow it could throw).
    */
   put(slot: number, index: number, x: number, z: number, height: number, feet: number, deep: number, keep: number, from: { x: number; z: number }): void;
+  /** A body drawn as its model stands in this ball: its picture is one with others', which does not say where any of them is. */
+  stand(x: number, y: number, z: number, r: number): void;
   /** The frame's bodies are told. */
   end(): void;
   /** A body with depth of its own (a creature's model: render/models/modelBatch.ts) joins the pictures in every map; `shown` says, as each map is drawn, whether it has anything to cast. */
   join(mesh: THREE.Mesh, shown: () => boolean): void;
+  /** As `join`, for a body that comes and goes, and is left out of a map that does not look its way (a person's, a mount's: render/personCast.ts). `carries`: the lantern is theirs, and its map has them not. What it returns takes the body out again. */
+  enlist(mesh: THREE.Mesh, shown: () => boolean, carries: boolean): () => void;
+  /** Whether any body stands where `touches` says one would matter (the ball about it): one whose place is not known always does. */
+  within(touches: (b: Ball) => boolean): boolean;
+  /** How many frames have begun. */
+  readonly turn: number;
   /** Draws the bodies into the map being made, as `camera` sees it (the light's own), after its solids. */
   draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, light: CastLight): void;
 }
@@ -57,8 +67,12 @@ export function createSilhouetteCasters(): SilhouetteCasters {
   const scene = new THREE.Scene();
   const uniforms = { uCastLight: { value: new THREE.Vector4() }, uCastRight: { value: new THREE.Vector3(1, 0, 0) }, uCastBack: { value: 0 }, uTime: worldUniforms.uTime };
   let casts: Cast[] = [];
-  const bodies: { mesh: THREE.Mesh; shown: () => boolean }[] = [];
+  const bodies: { mesh: THREE.Mesh; shown: () => boolean; carries?: boolean }[] = [];
+  const balls: Ball[] = []; // where the frame's pictures and models stand
+  let told = false; // whether any model said where it stands
+  const sphere = new THREE.Sphere();
   let any = false;
+  let turn = 0;
   const loom = { tall: 1, wide: 1 };
 
   const forget = (): void => {
@@ -107,12 +121,26 @@ export function createSilhouetteCasters(): SilhouetteCasters {
       bodies.push({ mesh, shown });
       scene.add(mesh);
     },
+    enlist(mesh, shown, carries) {
+      const body = { mesh, shown, carries };
+      bodies.push(body);
+      scene.add(mesh);
+      return () => {
+        bodies.splice(bodies.indexOf(body), 1);
+        scene.remove(mesh);
+      };
+    },
+    get turn() {
+      return turn;
+    },
     begin(right) {
+      turn++;
       const [x, z] = [right.x, right.z];
       const len = Math.hypot(x, z) || 1;
       uniforms.uCastRight.value.set(x / len, 0, z / len);
       for (const c of casts) c.info.array.fill(0);
-      any = false;
+      any = told = false;
+      balls.length = 0;
     },
     put(slot, index, x, z, height, feet, deep, keep, from) {
       const c = casts[slot];
@@ -121,9 +149,25 @@ export function createSilhouetteCasters(): SilhouetteCasters {
       if (Math.hypot(x - from.x, z - from.z) > reachOf(height, loom)) return;
       c.info.setXYZW(index, 1, loom.tall, loom.wide, feet);
       any = true;
+      balls.push({ x, y: c.source.instanceMatrix.array[index * 16 + 13]!, z, r: 1.5 * height * Math.max(loom.tall, loom.wide) + CAST.back }); // (stood across the light, and leaned: no farther than this)
+    },
+    stand(x, y, z, r) {
+      told = true;
+      balls.push({ x, y, z, r });
     },
     end() {
       for (const c of casts) c.info.needsUpdate = true;
+    },
+    within(touches) {
+      if (balls.some(touches)) return true;
+      return bodies.some((b) => {
+        if (!b.shown()) return false;
+        if (!b.mesh.frustumCulled) return !told; // (its bones place it: `stand` has said where, or nobody has)
+        const geo = b.mesh.geometry;
+        if (!geo.boundingSphere) geo.computeBoundingSphere();
+        sphere.copy(geo.boundingSphere!).applyMatrix4(b.mesh.matrixWorld);
+        return touches({ x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius });
+      });
     },
     draw(renderer, camera, light) {
       let drawn = false;
@@ -134,7 +178,7 @@ export function createSilhouetteCasters(): SilhouetteCasters {
         c.mesh.layers.mask = camera.layers.mask; // whichever map this is, it looks at them
       }
       for (const b of bodies) {
-        b.mesh.visible = b.shown();
+        b.mesh.visible = b.shown() && !(b.carries && camera.layers.mask === 1 << LANTERN_CASTER);
         drawn ||= b.mesh.visible;
         b.mesh.layers.mask = camera.layers.mask;
       }

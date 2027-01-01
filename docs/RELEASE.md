@@ -28,10 +28,11 @@ machine of each platform; the second half is what only the author can do, becaus
   Electron Builder 27 is currently a prerelease; its native-binary check warns because Steamworks deliberately includes binaries for
   several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must
-  reach the title, find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
+  reach the title ("New game" stands with nothing over it, and its letters are seen in the picture: `desktop/atTitle.js`), find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
   temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
-  error box nobody could click away. `--arch x86_64` starts an Intel app under Rosetta, `--timeout` and `--verbose` (Chromium's log,
-  and on a Mac a stack sample of a start that never answers) are for finding out why one does not start.
+  error box nobody could click away. It says when the page last answered, when "New game" first stood and when
+  the last picture of the window came, and a start that fails prints that picture. `--arch x86_64` starts an Intel app under Rosetta, `--timeout` and `--verbose` (Chromium's log,
+  and on a Mac a stack sample of a start that never answers) are for finding out why one does not start. It gives up 30 seconds before `--timeout`, counted from when it was launched.
 - **CI does both on a machine of each platform** (`.github/workflows/release-builds.yml`: runs when the shell or packaging changes,
   by hand, and on a `v*` tag) and keeps the depots as artifacts for seven days. On GitHub's hosted runners it has packed and started
   (title reached, bridge, Steam binding and the controllers' worker all found): Windows Server 2025 (x64); Ubuntu (x64, a virtual
@@ -113,9 +114,9 @@ because a Steam build started outside Steam would relaunch itself through it.
   Hastur, the Colossus) into `store/itch/frames/`, 1920 × 1080, with no sanity distortion and no hint over them; you choose the best by eye, and
   `node tools/itch_art.mjs pack --hero <the best> <the others...>` makes the set: numbered screenshots, the cover (630 × 500), the social image
   (1200 × 630), the wide cover (21:9), a transparent logo and the profile picture (the Elder Sign, 512 square). A software renderer is a minute a
-  place and flatter than a GPU's: pictures of your own (photo mode, P) go through `pack` just as well. The icon of the .exe and the .app is the
-  Elder Sign too (`npm run icon`: `desktop/icon.js`; the Mac's is set in from the edge with a shadow, as macOS draws them), and CI prints what each
-  shipped file carries. There is no .dmg: the Mac build is the `.app` (itch's app runs it; a browser download gets it zipped).
+  place and flatter than a GPU's: pictures of your own (photo mode, P) go through `pack` just as well. The [desktop icons](desktop-icons.png) put the Elder Sign
+  inside the violet iris from the title. `npm run icon` draws each Windows and Mac size separately so the small strokes stay clear. CI prints
+  what each shipped file carries. There is no .dmg: the Mac build is the `.app` (itch's app runs it; a browser download gets it zipped).
 - **Not checked:** an actual push (it needs the key and the project), the itch app launching the universal `.app`, and a Mac download
   through a browser.
 

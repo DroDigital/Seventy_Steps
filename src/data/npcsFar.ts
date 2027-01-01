@@ -6,9 +6,20 @@
  */
 
 import { NPC_LOOKS } from './npcLooks';
-import type { NpcDef, When } from './npcs';
+import type { NpcDef } from './npcs';
+import { asks, at, beside, type Beside } from './topics';
 
-const at = (quest: string, stage: When['at']): When => ({ quest, at: stage });
+/** What Nathaniel says of the archives while they are on his mind, and what his diggers have met. */
+const READING_HALL: readonly string[] = ["The archives lie under the sand to the north-east. Look for the reading hall; they kept a sign there, like the ones outside."];
+const POLYPS: readonly string[] = [
+  "You found it? Then it's true, all of it. The things under the archives are the ones that finished the Great Race's cities. Polyps, they called them. They can't be seen all the time.",
+  'The worst of them is in the vault below the manuscripts. While it lives the others follow it. Please.',
+];
+const ARCHIVES: readonly Beside[] = __DEMO__ ? [] : [{ when: at('archives', 0), lines: READING_HALL }, { when: at('archives', 1), lines: POLYPS }];
+const CEILINGS: readonly string[] = [
+  "My diggers have put down their tools, and I can't blame them.",
+  "There's a city under the sand, and the ceilings are four feet high. We thought it was for economy. Then somebody thought to ask what shape the builders were. They crawl, and they've had three of my men. Stop five of them, and I can ask the others to go back down.",
+];
 
 /** Carter's word while 'Umr and Yog-Sothoth stand between the investigator and the Court, and once they are past. */
 const YOG: readonly string[] = ["Yog-Sothoth waits past 'Umr at-Tawil. Its spheres are gates. Step through them and you'll be somewhere else in the same place."];
@@ -18,6 +29,7 @@ export const FAR_NPCS: readonly NpcDef[] = [
   {
     id: 'nathaniel', name: 'Nathaniel Wingate Peaslee', title: 'Professor of Political Economy', sign: 'pnakotus_camp', side: 1,
     look: NPC_LOOKS.nathaniel,
+    thanks: { quest: 'archives', lines: ["It's quiet down there now. I remember more than I did. The scholar wasn't unkind. It only wanted to know.", 'Take these. The Great Race cut them for something. You will find a use.'] },
     topics: [
       { when: [at('archives', 'unstarted')], starts: 'archives', lines: [
         "Peaslee. Nathaniel. My son is at the university, I think; if you've met a Wingate Peaslee, he's mine. Don't tell him you saw me here.",
@@ -25,18 +37,17 @@ export const FAR_NPCS: readonly NpcDef[] = [
         "It wrote an account of our time for their archives. In my hand, in their script. It's down there, past the reading hall. I want to see it with my own eyes before I believe any of this.",
         "And listen for whistling. They kept something walled in under the archives. It's out.",
       ] },
-      { when: [at('archives', 0)], lines: ["The archives lie under the sand to the west. Look for the reading hall; they kept a sign there, like the ones outside."] },
-      { when: [at('archives', 1)], lines: [
-        "You found it? Then it's true, all of it. The things under the archives are the ones that finished the Great Race's cities. Polyps, they called them. They can't be seen all the time.",
-        'The worst of them is in the vault below the manuscripts. While it lives the others follow it. Please.',
-      ] },
-      { when: [at('archives', 'done')], lines: ["It's quiet down there now. I remember more than I did. The scholar wasn't unkind. It only wanted to know.", 'Take these. The Great Race cut them for something. You will find a use.'] },
-      { lines: ['The wind out of the desert carries sand into everything. Even here.'] },
+      { when: [at('archives', 1), at('low_ceilings', 'unstarted')], starts: 'low_ceilings', lines: [...POLYPS, ...CEILINGS] }, // (the account found comes first: he has waited longer for it)
+      ...asks('low_ceilings', CEILINGS),
+      ...beside(ARCHIVES, { when: [at('low_ceilings', 1)], lines: ['Five. Look low. One forgets to look low.', 'The wind out of the desert carries sand into everything. Even here.'] }),
+      { when: [at('low_ceilings', 2)], lines: ["Five. I'll tell the men. I'll tell them it was ten, I think."] },
+      ...beside(ARCHIVES, { lines: ["Listen to that. They're singing. I had forgotten that people do."] }),
     ],
   },
   {
     id: 'zamacona', name: 'Pánfilo de Zamacona', title: 'Of the company of Coronado, 1541', sign: 'knyan_depths', side: -1,
     look: NPC_LOOKS.zamacona,
+    thanks: { quest: 'zamacona', lines: ['It is quiet under Tsath now. I felt it go still.', "The espada is yours. It was made in Toledo, forty years before I was born. Don't let it rust."] },
     topics: [
       { when: [at('zamacona', 'unstarted')], starts: 'zamacona', lines: [
         "Pánfilo de Zamacona y Nuñez, of Luarca. I left Coronado's company to follow a story about a mound, and I found this.",
@@ -45,13 +56,13 @@ export const FAR_NPCS: readonly NpcDef[] = [
         "Go down through Tsath, past the temple, and kill it. I will give you my sword. I have not been able to lift it since I came here.",
       ] },
       { when: [at('zamacona', 0)], lines: ["Tsath is below us. The way into N'kai is past the temple stair and over the span. Take a light. The dark there is not only dark."] },
-      { when: [at('zamacona', 'done')], lines: ['It is quiet under Tsath now. I felt it go still.', "The espada is yours. It was made in Toledo, forty years before I was born. Don't let it rust."] },
       { lines: ['I dream of the plains sometimes. The grass was as high as a horse.'] },
     ],
   },
   {
     id: 'johansen', name: 'Gustaf Johansen', title: 'Second mate of the Emma, out of Auckland', sign: 'rlyeh_deck', side: 1,
     look: NPC_LOOKS.johansen,
+    thanks: { quest: 'alert', lines: ["You did it. I heard it go down. I'm going to try to sleep now.", 'These came up with the island. I kept them. I didn\'t want them in my pockets any more.'] },
     topics: [
       { when: [at('alert', 'unstarted')], starts: 'alert', lines: [
         'Johansen. I was second mate on the Emma. We fought the yacht Alert in March of \'25 and took her when the Emma sank.',
@@ -60,25 +71,24 @@ export const FAR_NPCS: readonly NpcDef[] = [
         "She's here, the Alert. She's at the island's edge where I left her. If you mean to stand where I stood, take the helm and do what I did. It doesn't die. But it goes down.",
       ] },
       { when: [at('alert', 0)], lines: ['Go past the great door. When it comes out, get to the Alert and take the wheel. Full ahead. Don\'t look at it more than you have to.'] },
-      { when: [at('alert', 'done')], lines: ["You did it. I heard it go down. I'm going to try to sleep now.", 'These came up with the island. I kept them. I didn\'t want them in my pockets any more.'] },
       { lines: ['The angles of the stones are wrong here. Walk where you can see the ground.'] },
     ],
   },
   {
     id: 'akeley', name: 'Henry Wentworth Akeley', title: 'Of Townshend, Vermont, as the Outer Ones keep him', sign: 'yuggoth_landing', side: -1,
     look: NPC_LOOKS.akeley,
+    thanks: { quest: 'cylinders', lines: ["They're opening. I can feel mine. Thank you.", 'Take the vial, and these stones. The Outer Ones thought them important. I never learned why.'] },
     topics: [
       { when: [at('cylinders', 'unstarted')], starts: 'cylinders', lines: [
         "Akeley. You've read my letters, perhaps. Wilmarth has. Whatever sits in my chair in Vermont, it isn't me.",
         'They took my brain out and carried it across space in a metal cylinder. I thought it would be marvellous. I was wrong. I can see and hear through their machines when they allow it, and that is all.',
         "The cylinders are kept in their cities here, in the fungus. Mine is one of hundreds. Find the cities; there's one of those signs inside.",
       ] },
-      { when: [at('cylinders', 0)], lines: ["The Fungoid Cities are east, past the landing. The Outer Ones won't stop to talk. Don't stop for them."] },
+      { when: [at('cylinders', 0)], lines: ["The Fungoid Cities are past the landing. The Outer Ones won't stop to talk. Don't stop for them."] },
       { when: [at('cylinders', 1)], lines: [
         'You found them. Then you have seen what they feed. Rhan-Tegoth. It was old before they came. They keep it fed so it will keep still.',
         "While it lives in the hall of cylinders, none of them will open. Kill it and they must. I think I'd like to stop.",
       ] },
-      { when: [at('cylinders', 'done')], lines: ["They're opening. I can feel mine. Thank you.", 'Take the vial, and these stones. The Outer Ones thought them important. I never learned why.'] },
       { lines: ['It is very cold on Yuggoth, and very dark. The sun is only a star from here.'] },
     ],
   },

@@ -3,7 +3,8 @@
  * fade to a colour and back, a line said low on the screen, a horror's name with a line beneath it,
  * and the small hint that a key skips it. All of it sits under the menus (z 5, the pause menu's 6
  * above), and none of it takes a click. The scene's timing is cinema.ts's; each call here starts a
- * transition of the browser's own.
+ * transition of the browser's own. A light that the screen has gone to may draw together again into
+ * one point of it, what is behind it by then seen about it (2026-12-31: the moon that the opening ends in becomes the flame that the world comes out of).
  */
 
 import { CAPTION_BAND, captionSize } from './captions';
@@ -25,12 +26,16 @@ const BAR = 11.5; // % of the screen's height, each
 const RISE = 1300; // ms a horror's name takes to come...
 const GO = 1000; // ...and any words to go, once they have been up their time
 const CUT = 280; // ms, and when they are cut short
+/** A light that draws together: how large it is against the screen's longer side as it begins and as it ends, and ms that it burns on then, and takes to go out. */
+const GATHERS = { from: 5.4, to: 0.03, stays: 140, goes: 420 } as const;
 
 export interface CinemaUi {
   /** The bars slide in (or out) over `seconds`. */
   bars(on: boolean, seconds?: number): void;
   /** The screen goes to `tint` (or, for clear, lifts) over `seconds`; a `seconds` of 0 is at once. */
   fade(tint: Tint, seconds: number): void;
+  /** The light that it has gone to draws together over `seconds` into a point at `at` (shares of the screen, from its top left), burns there a moment, and is out. */
+  gather?(at: readonly [number, number], seconds: number): void;
   caption(text: string, hold: number): void;
   /** Pause or resume the current caption while an action holds the scene. */
   holdCaption?(on: boolean): void;
@@ -98,6 +103,7 @@ export function createCinemaUi(): CinemaUi {
   const slide = (node: HTMLElement, edge: 'top' | 'bottom', on: boolean, seconds: number): void => {
     const [out, at] = [edge === 'top' ? '-100%' : '100%', 'translateY(0)'];
     const now = getComputedStyle(node).transform;
+    node.getAnimations().forEach((a) => a.cancel()); // (one that was still on its way in would show again once this one is over, and leave its bar there)
     to(node, [{ transform: now === 'none' ? (on ? `translateY(${out})` : at) : now }, { transform: on ? at : `translateY(${out})` }], seconds * 1000, 'ease-in-out');
   };
 
@@ -113,13 +119,33 @@ export function createCinemaUi(): CinemaUi {
     },
     fade(tint, seconds) {
       root.style.display = 'block';
-      const from = Number(getComputedStyle(veil).opacity) || 0;
+      const now = getComputedStyle(veil);
+      const [from, was] = [Number(now.opacity) || 0, now.backgroundColor];
       veilAnim?.cancel();
-      veil.style.opacity = String(from);
-      if (tint !== 'clear') veil.style.background = COLOURS[tint];
-      const goal = tint === 'clear' ? 0 : 1;
-      if (seconds <= 0.02) veil.style.opacity = String(goal);
-      else veilAnim = to(veil, [{ opacity: from }, { opacity: goal }], seconds * 1000, tint === 'clear' ? 'ease-out' : 'ease-in');
+      const [goal, colour] = tint === 'clear' ? [0, was] : [1, COLOURS[tint]];
+      const first = { opacity: String(from), backgroundColor: from > 0 ? was : colour }; // (from one colour to another it goes through what lies between them)
+      const last = { opacity: String(goal), backgroundColor: colour };
+      Object.assign(veil.style, seconds <= 0.02 ? last : first);
+      if (seconds > 0.02) veilAnim = to(veil, [first, last], seconds * 1000, tint === 'clear' ? 'ease-out' : 'ease-in');
+    },
+    gather([x, y], seconds) {
+      const all = seconds * 1000 + GATHERS.stays + GATHERS.goes;
+      const sphere = (light: string): HTMLDivElement => div(`position:absolute;left:${x * 100}%;top:${y * 100}%;width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;border-radius:50%;background:radial-gradient(closest-side,${light})`, root);
+      const seen = getComputedStyle(veil).backgroundColor;
+      // (as far off by every moment as it is by the one before, times as much: so a thing goes from us that goes at one pace. Its light warms on the way, from the moon's to a flame's.)
+      const steps = Array.from({ length: 25 }, (_, i) => i / 24);
+      const gone = steps.map((k) => ({ transform: `scale(${GATHERS.from * (GATHERS.to / GATHERS.from) ** (k * k * (3 - 2 * k))})`, offset: (k * seconds * 1000) / all }));
+      const last = gone[gone.length - 1];
+      const moon = sphere(`${seen} 0,${seen} 34%,rgb(196 184 255/.55) 47%,rgb(106 61 200/.22) 66%,transparent`);
+      const flame = sphere('#fff3d6 0,#ffd28a 22%,rgb(255 168 74/.5) 42%,rgb(150 70 160/.18) 68%,transparent');
+      const [to, out] = [{ duration: all, fill: 'forwards' } as const, GATHERS.goes / all];
+      moon.animate(gone.concat({ ...last, offset: 1 }), to);
+      flame.animate(gone.concat({ ...last, offset: 1 }), to);
+      moon.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 * (1 - out) }, { opacity: 0, offset: 0.92 * (1 - out) }, { opacity: 0 }], to);
+      flame.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 * (1 - out) }, { opacity: 1, offset: 0.86 * (1 - out) }, { opacity: 1, offset: 1 - out }, { opacity: 0 }], to).onfinish = () => [moon, flame].forEach((light) => light.remove());
+      veilAnim?.cancel();
+      veilAnim = undefined;
+      veil.style.opacity = '0'; // (the sphere of it covers the screen as it begins)
     },
     caption(text, hold) {
       const words = document.createElement('span'); // (the band, where asked for, follows each wrapped line)
@@ -129,7 +155,10 @@ export function createCinemaUi(): CinemaUi {
       shown(caption, hold, 900);
     },
     holdCaption(on) {
-      caption.getAnimations().forEach((a) => (on ? a.pause() : a.play()));
+      for (const a of caption.getAnimations()) {
+        if (on && a.playState === 'running') a.pause();
+        else if (!on && a.playState === 'paused') a.play(); // (one that is over would begin anew)
+      }
     },
     title(text, under, hold) {
       name.textContent = text;

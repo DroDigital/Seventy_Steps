@@ -125,19 +125,19 @@ describe('the dungeons as Souls levels (round 127)', () => {
     for (const d of DUNGEONS) expect(echoCaches(d).size, d.id).toBeGreaterThan(0);
   });
 
-  it('keeps what the people say of the places true', () => {
+  it('keeps what the people say of the places true', () => { // (the sides are the code's own, +x the east; the map draws +x to the left, so a player is told the other: tests/winds.test.ts)
     const side = (d: DungeonLayout, a: string, b: string): string => {
       const [ra, rb] = [roomOf(d, a), roomOf(d, b)];
       return Object.entries(DIRS).find(([, v]) => Math.sign(rb.x - ra.x) === v.x && Math.sign(rb.z - ra.z) === v.z)?.[0] ?? '?';
     };
-    const witch = laid.get('witch_house')!; // Peaslee: the sign on the stair landing, the closet off it to the west, the garret above it
+    const witch = laid.get('witch_house')!; // Gilman: the sign on the stair landing, the closet off it, the garret above it
     expect(roomOf(witch, 'landing').def.sign?.id).toBe('arkham_witch');
     expect(side(witch, 'landing', 'closet')).toBe('w');
     expect(roomOf(witch, 'closet').def.hidden?.minInsight).toBe(1);
     expect(roomOf(witch, 'garret').def.from).toBe('landing');
     const tsath = laid.get('tsath')!; // Zamacona: past the temple stair and over the span into N'kai
     expect([roomOf(tsath, 'span').def.from, roomOf(tsath, 'nkai').def.from]).toEqual(['temple_stair', 'span']);
-    const migo = laid.get('migo_cities')!; // Akeley: the cities east of the landing
+    const migo = laid.get('migo_cities')!; // Akeley: the cities past the landing
     expect(side(migo, 'landing', 'fungus')).toBe('e');
     const voidL = laid.get('ultimate_void')!; // the quest: across the span north of the First Gate
     expect(side(voidL, 'antechamber', 'span')).toBe('n');

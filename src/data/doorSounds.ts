@@ -9,6 +9,8 @@
  */
 
 import type { DoorLook } from './doors';
+import type { EffectId } from './effectSets';
+import { as } from './effectTag';
 import { noise, tone, type Layer, type Sound } from './sounds';
 import type { SampleSetId } from './samples';
 
@@ -50,6 +52,16 @@ export interface DoorSound {
  * room, a drape the lightest): measured, tests/soundMix.test.ts keeps each in its window. The recordings laid under share it.
  */
 export const DOOR_GAIN: Readonly<Record<DoorMaterial, number>> = { oak: 1.9, lacquer: 1.9, bronze: 1.9, iron: 2.2, timber: 2, stone: 0.47, grind: 0.47, flesh: 1.25, cloth: 2 };
+
+/** Knuckles on a lit door (2026-12-28, systems/knock.ts): the three raps, the last the firmest, each the crack of bone on oak over the hollow of the house behind it. */
+export const RAPS: readonly (readonly Under[])[] = [[0.62, 1.3], [0.55, 1.36], [0.8, 1.24]].map(([gain, pitch]) => [
+  { set: 'caneKnock', at: 0, gain, pitch },
+  { set: 'thud', at: 0.006, gain: gain * 0.28, pitch: pitch * 0.86 },
+]);
+
+/** The door each material's is recorded as (public/audio/made/door): a lacquered or a bronze one is hung as an oak one is, a timber gate as an iron one. */
+const RECORDED: Readonly<Record<DoorMaterial, 'oak' | 'iron' | 'stone' | 'flesh' | 'cloth'>> = { oak: 'oak', lacquer: 'oak', bronze: 'oak', iron: 'iron', timber: 'iron', stone: 'stone', grind: 'stone', flesh: 'flesh', cloth: 'cloth' };
+const BODY: Readonly<Partial<Record<DoorMaterial, { gain?: number; pitch?: number }>>> = { lacquer: { pitch: 1.12 }, bronze: { pitch: 0.88 }, iron: { gain: 1.17 }, timber: { gain: 0.85, pitch: 0.92 } }; // (a light leaf higher, a heavy one lower)
 
 const between = (rand: () => number, lo: number, hi: number): number => lo + (hi - lo) * rand();
 
@@ -170,5 +182,5 @@ export function doorSound(look: DoorLook, seconds: number, closing: boolean, ran
       break;
     }
   }
-  return { sound, under, tail };
+  return { sound: as(sound, `door/${RECORDED[m]}_${closing ? 'close' : 'open'}` satisfies EffectId, BODY[m]), under, tail };
 }

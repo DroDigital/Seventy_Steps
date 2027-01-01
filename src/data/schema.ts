@@ -119,7 +119,7 @@ export type RealityHook = (typeof REALITY_HOOKS)[number];
 export const ARENA_CHANGES = ['lamps', 'monoliths', 'ship', 'roots', 'spheres'] as const;
 export type ArenaChange = (typeof ARENA_CHANGES)[number];
 
-export const DAMAGE_TYPES = ['slash', 'blunt', 'shot', 'fire', 'light', 'arcane'] as const;
+export const DAMAGE_TYPES = ['slash', 'blunt', 'shot', 'fire', 'light', 'silver', 'arcane'] as const;
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
 /** Body plans the sprite generator can draw. */
@@ -310,6 +310,7 @@ export interface EntityDef {
   stats: Stats;
   resist?: readonly DamageType[];
   weak?: readonly DamageType[];
+  shunsLight?: boolean; // the tale says that light is hateful to it: it keeps out of the lantern's while sanctuary oil burns there (2026-12-28: systems/lightShy.ts)
   drops: { echoes: number };
   insightOnSight: number;
   eldritchVariant?: EntityOverride; // at Fractured sanity or lower (Phase 3)

@@ -39,7 +39,7 @@ it.skipIf(!chrome && !process.env.CI)('a brazier flows from picture to picture, 
       expect(r.most, `${from} s on: at its quickest`).toBeLessThan(0.45 * r.apart);
     }
   });
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)
 
 it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and orange (or its own hue) between dark crusts, the fire on them stands whole, and so does the ground a flask sets alight', async () => {
   await drawn(async (page, errors) => {
@@ -71,4 +71,4 @@ it.skipIf(!chrome && !process.env.CI)('coals glow as their fire does, red and or
     expect(r.black.marked).toEqual([]);
     expect(r.black.plain.length).toBeGreaterThan(1000);
   });
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

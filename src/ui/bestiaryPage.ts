@@ -6,7 +6,7 @@
  */
 
 import { story, t } from '../core/i18n';
-import { HABITS, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
+import { HABITS, leavesLine, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
 import { FIELD_NOTES } from '../data/bestiaryNotes';
 import { ENTITIES, variantOf } from '../data/registry';
 import { TIERS, type EntityDef } from '../data/schema';
@@ -39,6 +39,7 @@ export function shapesOf(g: Pick<Game, 'overworld'>, e: EntityDef): Shape[] {
 
 function creatureSpec({ e, key, how }: Shape): InspectSpec {
   const weak = weaknessLine(e);
+  const leaves = leavesLine(e.id);
   return {
     kicker: how ? `${tierKind(e.tier)} · ${how}` : tierKind(e.tier),
     title: story(e.name),
@@ -48,6 +49,8 @@ function creatureSpec({ e, key, how }: Shape): InspectSpec {
     body: (host) => {
       box(host, 'aside', t(HABITS[e.behavior.archetype]));
       if (weak) box(host, 'aside weak', weak);
+      if (e.shunsLight) box(host, 'aside', t('beast.shuns'));
+      if (leaves) box(host, 'aside', leaves);
       box(host, 'aside where', t('beast.metIn', { places: wherever(e) }));
     },
   };

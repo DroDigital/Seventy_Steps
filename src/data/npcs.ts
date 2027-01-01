@@ -7,6 +7,7 @@
 
 import { NPC_LOOKS, type NpcLook } from './npcLooks';
 import { FAR_NPCS } from './npcsFar';
+import { asks, at, beside, until, type Beside } from './topics';
 import { planTraders } from './traders';
 
 export type When = { quest: string; at: 'unstarted' | 'done' | number };
@@ -14,26 +15,46 @@ export type When = { quest: string; at: 'unstarted' | 'done' | number };
 export interface Topic {
   when?: readonly When[]; // every one must hold
   has?: 'laudanum'; // the investigator carries some
-  slain?: string; // a horror (its roster id) already put down: said by one who knows it (round 70: Keziah gone before Gilman was asked)
+  slain?: string | readonly string[]; // a horror (its roster id), or each of several, already put down: said by one who knows it (round 70: Keziah gone before Gilman was asked)
   starts?: string; // hearing it begins this quest
+  leaves?: string; // it is not the word this quest waits for: someone with two things to say comes to the second when spoken with again (2026-12-27)
+  unready?: { boss: string; lines: readonly string[] }; // said after it while this horror is still a hard fight for whoever asks, or worse (systems/threat.ts): where to grow first (2026-12-27)
   lines: readonly string[];
 }
 
-export interface NpcDef {
+/** Anyone who can be spoken with, seen or not: at an Elder Sign (`NpcDef`), or from behind their own door (data/shutIns.ts). */
+export interface Speaker {
   id: string;
   name: string;
   title: string;
+  topics: readonly Topic[];
+  thanks?: { quest: string; lines: readonly string[] }; // said once, before anything else, when they are next spoken with after this quest is done (2026-12-27: it was all they said from then on)
+  shop?: string; // a merchant: their wares (data/wares.ts) follow the talk (round 12)
+  voice?: string; // another person's recordings carry their words (the trader at the lamps speaks as Morgan: data/traders.ts)
+}
+
+export interface NpcDef extends Speaker {
   sign: string; // the Elder Sign they stand by
   side: 1 | -1; // which side of it
   look: NpcLook;
-  topics: readonly Topic[];
-  shop?: string; // a merchant: their wares (data/wares.ts) follow the talk (round 12)
   creature?: string; // a roster ally who speaks for them: no figure of their own (round 12, Nasht & Kaman-Thah)
-  voice?: string; // another person's recordings carry their words (the trader at the lamps speaks as Morgan: data/traders.ts)
   figure?: string; // and their figure is built as that person's (render/npcFigures.ts)
 }
 
-const at = (quest: string, stage: When['at']): When => ({ quest, at: stage });
+/** Everything they may ever say, in the order of their topics. */
+export const linesOf = (n: Speaker): readonly string[] => [...(n.thanks?.lines ?? []), ...n.topics.flatMap((t) => [...t.lines, ...(t.unready?.lines ?? [])])];
+
+/** The favours that three of them had asked before these (2026-12-27): what each says of it while it is still open stands beside whatever else is on their mind. */
+const AKELEY: readonly Beside[] = __DEMO__ ? [] : [{ when: at('akeley', 0), lines: ['The farmhouse is at the top of the road. If it offers to show you the stars, say no.'] }];
+const CURWEN: readonly Beside[] = __DEMO__ ? [] : [{ when: at('curwen', 0), lines: ['The catacombs are south-west of here, under the old farm. Bring a light. Bring two.'] }];
+const SHOGGOTH: readonly Beside[] = __DEMO__ ? [] : [{ when: at('elder_city', 0), lines: ['Tekeli-li. That\'s the sound it makes. If you hear it, it\'s already close.'] }];
+
+/** Willett, of the two whom Curwen wrote to: who they are, and who is left once Orne is dead. */
+const TWO_FRIENDS: readonly string[] = [
+  'There were two others. I ought to have told you at the start. Curwen had friends he wrote to, and they are as old as he is.',
+  "Simon Orne left Salem in 1720, because his neighbours had noticed that he didn't age. Edward Hutchinson took a castle in Transylvania. They trade the dead among themselves, as other men trade stamps.",
+];
+const HUTCHINSON_LEFT = "Hutchinson is left. He'll be sitting in state somewhere. They all want a castle in the end.";
 
 /** Gilman, once Keziah is gone: the key, and the way down to Kuranes. */
 const WAY_DOWN: readonly string[] = __DEMO__ ? [
@@ -44,6 +65,15 @@ const WAY_DOWN: readonly string[] = __DEMO__ ? [
   "I've been thinking about that key. Randolph Carter had one like it, the writer from Boston. He's gone missing, the papers said. The tall man must have taken it from him.",
   "There's a way down from here, into deeper dreams. Peaslee knows the sign. Go down the stair and ask for Kuranes. He's been dreaming longer than any of us. If anyone knows what a silver key opens, he does.",
 ];
+
+/** Gilman, to one who is not strong enough yet for the witch he sends them to: the lit doors of the town (data/shutIns.ts), whose favours lead up to her. */
+const NOT_YET = {
+  boss: 'keziah_mason',
+  lines: [
+    "You're not ready for her. I'm sorry. I can see it on you. I can see most things at the moment.",
+    "There are people shut in all over this town, with a lamp by the door. Do something for them first. They know where the lesser things live, and you'll come back stronger for it.",
+  ],
+} as const;
 
 /** What Morgan says at his stall, shared with the trader at the lamps, who has no words of his own (a line changed in a word has no recording: speech.test.ts). */
 const MORGAN_SHOWS = 'Here, see what I have. It all costs something, even here.';
@@ -57,9 +87,9 @@ const NEAR_NPCS: readonly NpcDef[] = [
         "You came in through the reading room, didn't you? Armitage sent you. He always did like sending other people.",
         "I'm Peaslee. I've been here since the first of the month, as near as I can tell. It's hard to keep time.",
         "If you die here, you wake at the last of those carved signs you rested at. It hurts, and you lose whatever you were carrying. I've done it more often than I like.",
-        'The others who fell asleep are out there somewhere. Walter Gilman was the second. He had a room in the old Witch House in Arkham, west of here. Find him. He talked with the tall man more than any of us.',
+        'The others who fell asleep are out there somewhere. Walter Gilman was the second. He had a room in the old Witch House in Arkham. Find him. He talked with the tall man more than any of us.',
       ] },
-      { when: [at('sleepers', 0)], lines: ["Gilman's in Arkham, west past the university grounds. Follow the road.", "Rest at the signs when you find them. Whatever you've killed will be back afterwards, but so will your strength."] },
+      { when: [at('sleepers', 0)], lines: ["Gilman's in Arkham, past the university grounds. Follow the road.", "Rest at the signs when you find them. Whatever you've killed will be back afterwards, but so will your strength."] },
       ...(__DEMO__ ? [] : [{ when: [at('kadath', 'done')], lines: ["You've been to the Gate. I can tell by the way you stand.", "If you find the man who did this, don't take anything he offers you."] }]),
       { when: [at('descent', 0)], lines: ["If Gilman says the way on is down, then it's down. Use the sign at the edge of the grounds, the one set apart from the others. Rest there and you'll find the stair."] },
       { lines: ['Go on. I\'ll be here. I\'m not sure I could leave if I wanted to.', 'I was reading when it happened. I remember turning a page, and then I was standing out here in the dark.'] },
@@ -70,7 +100,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
     look: NPC_LOOKS.gilman,
     topics: [
       { when: [at('sleepers', 'unstarted')], lines: [
-        "You're from the waking side? Then you want Professor Peaslee first. He's on the university grounds, east of here, by the carved sign on the quad.",
+        "You're from the waking side? Then you want Professor Peaslee first. He's on the university grounds, by the carved sign on the quad.",
         'He worked out how this place goes before any of us did. Come back once you have seen him.',
       ] },
       { when: [at('witch_house', 'unstarted')], slain: 'keziah_mason', starts: 'witch_house', lines: WAY_DOWN }, // she fell before he was asked (round 70): it is quieter in his head already, and the quest is done as it begins
@@ -81,19 +111,19 @@ const NEAR_NPCS: readonly NpcDef[] = [
         "She's still in that house, her and the rat thing with the little hands. While they're there I can't think straight. Please.",
         "But don't go in blind. The police were called to the house on the third. Officer Riley wrote it up and the report is lying somewhere in Arkham. Read it, and come back to me.",
       ] },
-      { when: [at('witch_house', 0)], lines: [
+      { when: [at('witch_house', 0)], unready: NOT_YET, lines: [
         "Riley's report is somewhere in Arkham. The police wrote it up and left it lying, like everything else here. Your map shows where.",
-        'The Witch House is on the south side of town. Mind the attic. The ceiling slopes the wrong way.',
+        'The Witch House is on the north side of town. Mind the attic. The ceiling slopes the wrong way.',
       ] },
-      { when: [at('witch_house', 1)], lines: [
+      { when: [at('witch_house', 1)], unready: NOT_YET, lines: [
         "Footprints like a rat's, with fingers, and a hole where the ceiling meets the wall. That is Brown Jenkin, and the hole is how she goes where she goes.",
         "She isn't only hiding in that house. She is using it: a sleeper's name, a knife, a candle lit from the tall man's flame, and the right angle on the right night. I have watched her do it from behind my own eyelids.",
         "She wrote it down, in a closet off the landing, behind a wall you can't see yet. Here. Look at the corner until it gives. Do you see it? It is one more corner than the room should have.",
         "Hold on to that. You can spend what you see at an Elder Sign, but then the corner shuts again, and the closet with it. Go to the landing. There is a sign there.",
       ] },
-      { when: [at('witch_house', 2)], lines: ["The stair landing is the last quiet place in that house. There's a sign on it. Rest there before the attic.", "Her formulae are in the closet off it. You will see the door if you are still holding what I showed you."] },
-      { when: [at('witch_house', 3)], lines: ['The closet is off the landing, to the west. Read what she wrote. It will say what she is waiting for.'] },
-      { when: [at('witch_house', 4)], lines: ["She is in the garret above the landing, with that thing. You know what she is doing now. Mind the ceiling."] },
+      { when: [at('witch_house', 2)], unready: NOT_YET, lines: ["The stair landing is the last quiet place in that house. There's a sign on it. Rest there before the attic.", "Her formulae are in the closet off it. You will see the door if you are still holding what I showed you."] },
+      { when: [at('witch_house', 3)], unready: NOT_YET, lines: ['The closet is off the landing, to the east. Read what she wrote. It will say what she is waiting for.'] },
+      { when: [at('witch_house', 4)], unready: NOT_YET, lines: ["She is in the garret above the landing, with that thing. You know what she is doing now. Mind the ceiling."] },
       { when: [at('witch_house', 'done'), at('descent', 0)], lines: WAY_DOWN },
       { lines: ['I keep counting the corners on this street. There are more of them than there should be.'] },
     ],
@@ -123,7 +153,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
       { when: [at('kadath', 0)], lines: ["Four of them must fall before Kadath's door opens. Your journal will keep the count. Try the places where the sleepers are worst: Innsmouth, Dunwich, the hills in Vermont."] },
       { when: [at('kadath', 1)], lines: ["The door is open. Ulthar first, then the mountains. When you reach the Gate there'll be a choice to make. Don't let anyone make it for you."] },
       ...(__DEMO__ ? [] : [{ when: [at('kadath', 'done')], lines: ["You've been there. I can see it on you. Whatever you chose, I hope it was your own choice."] }]),
-      { lines: ["Celephaïs is east of here, if you ever want to stop. People do."] },
+      { lines: ["Celephaïs, if you ever want to stop. People do."] },
     ],
   },
   {
@@ -148,40 +178,69 @@ const NEAR_NPCS: readonly NpcDef[] = [
   {
     id: 'wilmarth', name: 'Albert Wilmarth', title: 'Instructor of Folklore', sign: 'vermont_road', side: 1,
     look: NPC_LOOKS.wilmarth,
+    thanks: { quest: 'akeley', lines: [
+      "So it's done. I found his face and his hands in that chair once. They were a mask. I've never told anyone that.",
+      'Take these. Akeley kept notes on what came down from the mountains. They\'re better in your hands than in mine.',
+    ] },
     topics: [
-      { when: [at('akeley', 'unstarted')], starts: 'akeley', lines: [
+      { when: [at('akeley', 'unstarted')], starts: 'akeley', leaves: 'no_photographs', lines: [
         'Wilmarth. I teach folklore at the university, or I did. I came up here to see a man named Akeley, who wrote to me about things in these hills.',
         'His last letters didn\'t sound like him. The handwriting was right but the words were wrong. When I got to the farmhouse he was sitting in the dark with a blanket over his knees, and he wouldn\'t let me light a lamp.',
         "I don't think whatever was in that chair was Akeley. I think it's still there. Would you go up and look? The farmhouse is further up the road.",
       ] },
-      { when: [at('akeley', 0)], lines: ["The farmhouse is at the top of the road. If it offers to show you the stars, say no."] },
-      { when: [at('akeley', 'done')], lines: [
-        "So it's done. I found his face and his hands in that chair once. They were a mask. I've never told anyone that.",
-        'Take these. Akeley kept notes on what came down from the mountains. They\'re better in your hands than in mine.',
+      ...asks('no_photographs', [
+        "There's something else. It's a professional question. It is also a grudge.",
+        'Akeley\'s dogs killed one of the things once. He put it in his woodshed and photographed it, and when he developed the film there was the woodshed, and nothing else. In a few hours it was gone.',
+        "I should like to know what they do with their dead. Put down five of them, and I'll sit up with a notebook and see who comes.",
+      ]),
+      ...beside(AKELEY, { when: [at('no_photographs', 1)], lines: ['Five. They buzz before they come down. I used to think it was the telephone wires.'] }),
+      { when: [at('no_photographs', 2)], lines: [
+        "Nobody came for them. They went soft, and then they went. I've written it down, because I won't believe it tomorrow.",
+        'I said good evening to the trees just now, and nothing said it back. Thank you.',
       ] },
-      { lines: ['The buzzing in the woods stops when you walk near it. That\'s worse than the buzzing.'] },
+      ...beside(AKELEY, ...until('kittens', { when: [at('no_photographs', 'done')], lines: [
+        "I'm going to write a paper. No one will print it. It's the best I've felt since October.",
+        "If you go down into the dream lands, there's an old priest in Ulthar called Atal. He'll talk to you through his door. It belongs to a cat.",
+      ] })),
+      ...beside(AKELEY, { lines: ['The buzzing in the woods stops when you walk near it. That\'s worse than the buzzing.'] }),
     ],
   },
   {
     id: 'willett', name: 'Dr. Marinus Willett', title: 'Physician to the Ward family', sign: 'prov_benefit', side: -1,
     look: NPC_LOOKS.willett,
+    thanks: { quest: 'curwen', lines: [
+      "You've done what I couldn't. I don't know how to thank you.",
+      'Here is the formula I used on him. Read backwards, it puts a thing like Curwen back into dust. I pray you never need it.',
+    ] },
     topics: [
-      { when: [at('curwen', 'unstarted')], starts: 'curwen', lines: [
+      { when: [at('curwen', 'unstarted')], starts: 'curwen', leaves: 'correspondents', lines: [
         "Willett. I was the Ward family's doctor, for my sins. You've heard of young Charles Ward? No? Good. Nobody should have to.",
         'He dug up an ancestor of his, Joseph Curwen, and raised him from his salts. Curwen killed the boy and took his place. I thought I had put an end to him in April. It seems I did not.',
         "Curwen is down in the old catacombs under Pawtuxet. If you go, don't let him finish speaking. And if he calls up something he can't put down, run.",
       ] },
-      { when: [at('curwen', 0)], lines: ['The catacombs are south of here, under the old farm. Bring a light. Bring two.'] },
-      { when: [at('curwen', 'done')], lines: [
-        "You've done what I couldn't. I don't know how to thank you.",
-        'Here is the formula I used on him. Read backwards, it puts a thing like Curwen back into dust. I pray you never need it.',
-      ] },
-      { lines: ['Providence was a pleasant town when I was a boy. I suppose it still is, in the daytime.'] },
+      ...asks('correspondents', [
+        "Curwen had two old friends in this city, Orne and Hutchinson. I've been listening for them all night, and it's quiet. That was you? Then take this. Charles would have liked you.",
+      ]).map((topic) => ({ ...topic, slain: ['simon_orne', 'edward_hutchinson'] })),
+      ...asks('correspondents', [...TWO_FRIENDS, HUTCHINSON_LEFT]).map((topic) => ({ ...topic, slain: 'simon_orne' })),
+      ...asks('correspondents', [
+        ...TWO_FRIENDS,
+        "There's a letter of Orne's lying before his gate, here in Providence. Read it. If it says what I think, they are both here, in this city, with the lamps out.",
+        "They're apart tonight. Take Orne first, while they are. If either of them begins to chant, don't let him reach the end of it. And use silver, if you have it. They have been corpses longer than they were men.",
+      ]),
+      ...beside(CURWEN, { when: [at('correspondents', 1)], lines: ["Orne's letter. Old paper, a crisp hand, black wax. Your map should show where it fell."] }),
+      ...beside(CURWEN, { when: [at('correspondents', 2)], lines: ["Orne first. He writes a civil letter, and he'd put you in a jar."] }),
+      ...beside(CURWEN, { when: [at('correspondents', 3)], lines: [HUTCHINSON_LEFT] }),
+      ...beside(CURWEN, ...until('sixth_carboy', { when: [at('correspondents', 'done')], lines: [
+        "Then there's nobody left to answer the letters. I find that the most cheering thing I've heard in years.",
+        "I knew a Dr. Whipple, who sat up one night in the cellar of the Shunned House. His nephew sat up with him, and came out. He's been ordering acid by the carboy. Do see whether he's used it.",
+      ] })),
+      ...beside(CURWEN, { lines: ['Providence was a pleasant town when I was a boy. I suppose it still is, in the daytime.'] }),
     ],
   },
   {
     id: 'curtis', name: 'Curtis Whateley', title: 'Of the undecayed Whateleys', sign: 'dunwich_village', side: 1, shop: 'curtis',
     look: NPC_LOOKS.curtis,
+    thanks: { quest: 'dunwich', lines: ['The whippoorwills stopped. They do that when they miss what they come for.', 'Take this. Ma kept it for bad times. I reckon these are bad times.'] },
     topics: [
       { when: [at('dunwich', 'unstarted')], starts: 'dunwich', lines: [
         "You ain't from Dunwich. Nobody comes to Dunwich.",
@@ -190,22 +249,29 @@ const NEAR_NPCS: readonly NpcDef[] = [
         "Old Wizard Whateley's grandson kept somethin' in that farmhouse. After the boy died it got loose. If you got the stomach, go up the hill and finish it.",
       ] },
       { when: [at('dunwich', 0)], lines: ["Sentinel Hill's to the east. Listen for the whippoorwills. When they all start up at once, it's close."] },
-      ...(__DEMO__ ? [] : [{ when: [at('dunwich', 'done')], lines: ['The whippoorwills stopped. They do that when they miss what they come for.', 'Take this. Ma kept it for bad times. I reckon these are bad times.'] }]),
       { lines: ["Folks in the village won't open their doors. Can't say I blame 'em.", "Shells I've got, if you've the Echoes for 'em. Cartridges for that pistol of yours. Ain't much else worth spendin' on."] },
     ],
   },
   {
     id: 'dyer', name: 'William Dyer', title: 'Professor of Geology', sign: 'mountains_camp', side: -1, shop: 'dyer',
     look: NPC_LOOKS.dyer,
+    thanks: { quest: 'elder_city', lines: ["You came back. Danforth didn't, not all of him.", "I've been drawing the murals from memory. Take the pages. They show where the builders came from."] },
     topics: [
       { when: [at('elder_city', 'unstarted')], starts: 'elder_city', lines: [
         "Dyer, geology, Miskatonic. Don't ask me how I'm here. The university hasn't sent this expedition yet. I checked the date in my own notebook and it says 1931.",
         "Past the ridge there's a city. It isn't a human city, and it isn't a ruin in any ordinary sense. The things that built it were killed by their own servants.",
         "One of those servants is still in there, a black thing bigger than a railway carriage that talks in its masters' voices. If you go in, don't let it get between you and the way out.",
       ] },
-      { when: [at('elder_city', 0)], lines: ['Tekeli-li. That\'s the sound it makes. If you hear it, it\'s already close.'] },
-      { when: [at('elder_city', 'done')], lines: ["You came back. Danforth didn't, not all of him.", "I've been drawing the murals from memory. Take the pages. They show where the builders came from."] },
-      { lines: ['The wind comes down off the plateau every afternoon, and it sounds like piping.', 'The expedition stores are open to anyone who has come this far: cartridges, lamp oil. I will not say what I want for them.'] },
+      ...asks('sledge_dogs', [
+        "There's another thing. We lost fifty-five dogs on the first expedition. I told everyone it was the wind.",
+        "It's gnoph-kehs this time. Great white brutes, six legs when they care to use them, and they bring their own blizzard. They take the dog on the end of the line, every time. Put down five, and I'll open the reserve stores.",
+      ]),
+      ...beside(SHOGGOTH, { when: [at('sledge_dogs', 1)], lines: ["Five. If it starts to snow and you can hear breathing, that isn't the wind.", 'The wind comes down off the plateau every afternoon, and it sounds like piping.'] }),
+      { when: [at('sledge_dogs', 2)], lines: ["Five. I've told the others that the dogs were avenged. It's absurd how much better we all feel."] },
+      ...beside(SHOGGOTH, { lines: [
+        "Look at them. Asleep, the whole line. They haven't lain down since the landing.",
+        'The expedition stores are open to anyone who has come this far: cartridges, lamp oil. I will not say what I want for them.',
+      ] }),
     ],
   },
 ];

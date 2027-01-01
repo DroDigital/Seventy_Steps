@@ -106,6 +106,8 @@ function piece(m: Matter, first: number, last: number, over: number, thick: numb
 export interface Blanket {
   /** As it lies on `who` of its bed at a moment of a scene; `breath`: from -1, breathed out, to 1. */
   lay(scene: string, t: number, breath: number): void;
+  /** How far down the bed its upper edge lies now, `aside` of the middle; endlessly far where there is none of it. */
+  hem(aside: number): number;
 }
 
 /** One over a bed, on its holder: `who` lies there, as the cast has them, and fills so much of it (`size`: a child less); `seed`: whose folds. */
@@ -137,6 +139,15 @@ export function blanket(bed: THREE.Object3D, who: string, size: number, tone: Rg
       }
       drawn.draw(net);
       for (const p of pieces) p.write(drawn.at, drawn.out);
+    },
+    hem(aside) {
+      const { at } = drawn;
+      for (let u = 1; u < NU; u++) {
+        const [a, b] = [(u - 1) * 3, u * 3];
+        const k = (aside - at[a]) / (at[b] - at[a]);
+        if (k >= 0 && k <= 1) return at[a + 2] + (at[b + 2] - at[a + 2]) * k;
+      }
+      return Infinity;
     },
   };
 }

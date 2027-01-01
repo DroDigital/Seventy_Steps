@@ -246,6 +246,8 @@ function wander(x: number, seed: number): number {
   return at(i) + (at(i + 1) - at(i)) * f * f * (3 - 2 * f);
 }
 
+const BROW = { aside: 0.066, before: 0.055, from: 0.088, to: 0.048 }; // metres from the middle, before it, and under the crown between which there is a brow: the light painted on one has no more colour than white hair
+
 /**
  * White hair combed (a painted white crown is one flat white, and under a lamp reads as a cap): whatever on the head is painted light and
  * without colour turns iron grey going to white, in strands that run from the brow to the nape.
@@ -258,6 +260,7 @@ export function combed(skin: FigureSkin | undefined): void {
   const cloth = clothOf(skin); // (a collar goes with the head as well)
   repaint(skin, (head, face) => head.every((h) => h > 0.5) && !face.some(cloth), /^(head|hat|jaw)/, (was, x, y, z) => {
     const [most, least] = [Math.max(...was), Math.min(...was)];
+    if (z > BROW.before && Math.abs(x) < BROW.aside && y > top - BROW.from && y < top - BROW.to) return null;
     const plain = Math.min(1, Math.max(0, (0.3 - (most - least) / Math.max(0.01, most)) / 0.12)) * Math.min(1, Math.max(0, (most - 0.35) / 0.15));
     if (plain <= 0) return null;
     const round = Math.atan2(x, y - (top - 0.11)) * 0.1; // metres round the skull from the crown

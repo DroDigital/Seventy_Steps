@@ -31,7 +31,7 @@ const smooth = (x: number): number => {
 };
 
 /** Numbers that look like chance and are the same each time. */
-function chances(seed: number): () => number {
+export function chances(seed: number): () => number {
   let s = seed;
   return () => {
     s = (s + 0x6d2b79f5) | 0;

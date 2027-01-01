@@ -34,4 +34,4 @@ it.skipIf(!chrome && !process.env.CI)('what shines of itself has a body, and a g
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

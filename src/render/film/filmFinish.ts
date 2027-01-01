@@ -6,7 +6,6 @@
 import * as THREE from 'three';
 import type { FilmJoin } from '../../data/film';
 import { FILM_LIGHTING, FILM_STOCK } from '../../data/filmStock';
-import type { Finish } from '../pipeline';
 import { AIR_CALM_FRAG, AIR_FRAG } from '../shaders/filmAir';
 import { GATHER_FRAG, LEVEL_CALM_FRAG, LEVEL_EDGE_FRAG, LEVEL_FRAG, MIRROR_FRAG, PRINT_FRAG, SHOW_FRAG } from '../shaders/filmFinish';
 import { GLARE_DOWN_FRAG, GLARE_UP_FRAG } from '../shaders/filmGlare';
@@ -18,7 +17,9 @@ import { worldUniforms } from '../worldMaterial';
 import { GRAIN_SPREAD, grainSheet } from './filmGrain';
 import type { FilmGround } from './filmGround';
 import { lampAir, type FilmLight } from './filmLight';
+import { mapsRead } from './filmMaps';
 import { createPass, sheetOf, sized, type Pass, type Uniforms } from './filmPass';
+import type { Finish } from './filmPicture';
 import { createFilmRebuild } from './filmRebuild';
 import { createFilmShades, mapHoods } from './filmShades';
 
@@ -30,7 +31,6 @@ export interface Exposure {
 }
 
 export interface FilmFinish extends Finish {
-  first: NonNullable<Finish['first']>; // (the stage's to say, from shot to shot)
   /** For the frame about to be drawn, at `time` seconds, in a set lit so; `gamma`: the brightness the player asked for. */
   set(e: Exposure, light: FilmLight, time: number, gamma: number): void;
   /** What the next picture has to do with another scene's: it is `kept`, to lie under one that comes in over it; or it comes in over the one kept, `k` of the way; or nothing. */
@@ -90,9 +90,8 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
   const bounce = pass(BOUNCE_FRAG, { ...halfView, ...cam, tFacing, tLight: value(dim.texture), uRoom: value(new THREE.Vector3(...shade.room)) });
   const settle = pass(CALM_FRAG, { ...halfView, tFacing, tFrom: value(rough.texture), uStep: value(1) });
   const wax = pass(MIRROR_FRAG, { ...view, ...cam, tScene: scene, tFacing, tLight: value(dim.texture), uMirror: value(new THREE.Vector3(...mirror)) });
-  const air = pass(AIR_FRAG, { ...halfView, ...cam, uTime: w.uTime, uAir: value(new THREE.Vector4()), uAirTone: value(new THREE.Vector3()), uLightDir: w.uLightDir, uLightColor: w.uLightColor,
-    uSunMap: w.uSunMap, uShadowMat: w.uShadowMat, uShadow: w.uShadow, uSunFarMap: w.uSunFarMap, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar,
-    uLamps: w.uLamps, uLampColors: w.uLampColors, uLampSlot: w.uLampSlot, uLampAir: lampAir, uLanternDecay: w.uLanternDecay, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo, uHood: mapHoods });
+  const air = pass(AIR_FRAG, { ...halfView, ...cam, ...mapsRead, uHood: mapHoods, uTime: w.uTime, uAir: value(new THREE.Vector4()), uAirTone: value(new THREE.Vector3()), uLightDir: w.uLightDir, uLightColor: w.uLightColor,
+    uLamps: w.uLamps, uLampColors: w.uLampColors, uLampSlot: w.uLampSlot, uLampAir: lampAir, uLanternDecay: w.uLanternDecay });
   const airCalm = pass(AIR_CALM_FRAG, { ...halfView, tFrom: none(), uWay: v2() });
   const gather = pass(GATHER_FRAG, { ...view, tScene: scene, tRoom: value(bounced.texture), tMirror: value(mirrored.texture), tAir: value(airs.texture), uAirRes: halfRes, uKeep: value(new THREE.Vector2(...shade.back)) });
   const small = pass(HALVE_FRAG, { ...view, ...lens, tFrom: value(gathered.texture) });
@@ -148,7 +147,6 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
   return {
     target,
     passes,
-    first: () => {},
     set(e, light, time, gamma) {
       lens.uLens.value.set(e.focus, s.lens * e.open, s.deep);
       const u = print.uniforms;

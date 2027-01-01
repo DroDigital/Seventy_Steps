@@ -23,11 +23,11 @@ import { SKYLINES, type Silhouette } from '../data/skylines';
 import { LIGHT, RENDER, SKY } from '../data/tuning';
 import { phaseOf } from '../systems/clock';
 import { regionRect } from '../world/worldMap';
-import { beamAt, domeStrength, glowGeometry, glows, lampFor, lampPlace } from './horizonGlow';
+import { FALSE_CITY, farShape } from './farShapes';
+import { beamAt, domeStrength, glows, lampFor } from './horizonGlow';
 import { ANOMALY } from './palette';
 import { night, type RealmLook } from './realmLook';
 import { SKYLINE_FRAG, SKYLINE_VERT } from './skylineShader';
-import { layersOf, stripGeometry, veilsOf } from './skylineMesh';
 import { titanGlow, type TitanGlow } from './titanGlow';
 import { worldUniforms } from './worldMaterial';
 
@@ -37,20 +37,6 @@ const GLOWS = { amber: [1, 0.78, 0.46], cyan: [0.5, 0.95, 1], gold: [1, 0.86, 0.
 /** The sky's uniforms a silhouette reads (sky.ts), so the air laid over it is the light of the sky behind it. */
 const SKY_KEYS = ['uHorizon', 'uZenith', 'uMoonColor', 'uMoonDir', 'uHaze', 'uFogColor', 'uHour', 'uHourGlow', 'uHourDawn', 'uFlash', 'uOver'] as const;
 type SkyUniforms = Record<(typeof SKY_KEYS)[number], THREE.IUniform>;
-
-/** A silhouette's geometry, once for every skyline made (it never changes): its layers, veils, glow and lamp (round 80, 117). */
-const built = new Map<string, { geometry: THREE.BufferGeometry; lampAt: { x: number; y: number } | null }>();
-function shape(region: string, def: Silhouette, lamp?: LampDef): { geometry: THREE.BufferGeometry; lampAt: { x: number; y: number } | null } {
-  const key = `${region}:${def.kind}:${def.seed}:${def.width}:${def.height}:${lamp ? 1 : 0}`;
-  const had = built.get(key);
-  if (had) return had;
-  const look = farLookOf(region, def.kind);
-  const { main, layers } = layersOf(def, look);
-  const lampAt = lamp ? lampPlace(main, lamp) : null;
-  const made = { geometry: glowGeometry(stripGeometry(layers), glows(def), lampAt, veilsOf(def.width, def.height, look)), lampAt };
-  built.set(key, made);
-  return made;
-}
 
 interface Far {
   mesh: THREE.Mesh;
@@ -111,7 +97,7 @@ function silhouetteMaterial(tone: THREE.Vector3, region: string, alpha: { value:
       uWink: shared.wink, uNerves: shared.nerves, uHurried: worldUniforms.uHurried,
       uDome: { value: new THREE.Vector3(0, DOME.across, DOME.up) }, // its strength (set each frame), how far it spreads across and up
       uLamp: { value: new THREE.Vector4() }, uLampCol: { value: new THREE.Vector3(...(lamp?.colour ?? [1, 1, 1])) }, uLampBox: { value: new THREE.Vector2(...BEAM.box).multiplyScalar(lamp?.size ?? 1) }, uPer: { value: new THREE.Vector2(1, 1) },
-      uLightDir: worldUniforms.uLightDir, uLightColor: worldUniforms.uLightColor, uAmbient: worldUniforms.uAmbient, uMoonRef: { value: night.moon },
+      uLightDir: worldUniforms.uLightDir, uLightColor: worldUniforms.uLightColor, uMoonRound: worldUniforms.uMoonRound, uAmbient: worldUniforms.uAmbient, uMoonRef: { value: night.moon },
       uFogFar: worldUniforms.uFogFar, uFogAmount: worldUniforms.uFogAmount, // the world's fog: as it closes in, the far land recedes into the air (2026-11-25)
       uSize: { value: new THREE.Vector2(def.width, def.height) }, uHandoff: { value: new THREE.Vector2(...(def.kind === 'town' ? FAR.handoff : [0, 0])) }, uBand: { value: new THREE.Vector2(...(def.kind === 'peak' ? [2, 3] : [0.3, 0.85])) }, uWallFoot: { value: def.kind === 'peak' ? 0.7 : -1 },
       uAir: { value: new THREE.Vector4((FOGS[region]?.haze ?? 0.0035) * FAR.air, FAR.ground, FAR.groundRise, 0) },
@@ -153,7 +139,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
     const [cx, cz] = [(rc.x0 + rc.x1) / 2, (rc.z0 + rc.z1) / 2];
     for (const [index, def] of list.entries()) {
       const lamp = lampFor(id, index);
-      const outline = shape(id, def, lamp);
+      const outline = farShape(id, def, lamp);
       const material = silhouetteMaterial(tone, id, a, def, shared, outline.lampAt ? lamp : undefined);
       const mesh = new THREE.Mesh(outline.geometry, material);
       mesh.renderOrder = -999; // after the sky, before the world
@@ -167,12 +153,12 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       fars.push({ mesh, region: id, x, z, base: region.biome.base - 2, def, glow, lit: glows(def), lamp: outline.lampAt ? lamp : undefined, face: [(cx - x) / away, (cz - z) / away] });
     }
   }
-  const cam = new THREE.Vector3();
+  const [cam, from] = [new THREE.Vector3(), new THREE.Vector3()]; // where it is seen from, now and in the last frame
   let last = -1;
   // The false landmark: a city of towers where there is none, risen for a while at a bearing of its own.
   const fake = { value: 0 };
-  const fakeDef: Silhouette = { kind: 'towers', at: [0, 0], width: 700, height: 240, seed: 97 };
-  const fakeMesh = new THREE.Mesh(shape('beyond', fakeDef).geometry, silhouetteMaterial(tone, 'beyond', fake, fakeDef, shared));
+  const { region: fakeRegion, def: fakeDef } = FALSE_CITY;
+  const fakeMesh = new THREE.Mesh(farShape(fakeRegion, fakeDef).geometry, silhouetteMaterial(tone, fakeRegion, fake, fakeDef, shared));
   (fakeMesh.material as THREE.ShaderMaterial).uniforms.uFogAmount = { value: 0 }; // the fog a failing mind closes in does not hide what that mind sees
   fakeMesh.renderOrder = -999;
   fakeMesh.frustumCulled = false;
@@ -191,7 +177,9 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       shared.wink.value = time;
       const dt = last < 0 ? 1 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const k = Math.min(1, dt / SKY.fade);
+      from.copy(cam);
+      camera.getWorldPosition(cam);
+      const k = from.distanceToSquared(cam) > SKY.jump * SKY.jump ? 1 : Math.min(1, dt / SKY.fade); // (a journey: that land's far hills stand there as it is first seen)
       for (const [id, a] of alpha) a.value += ((!enclosed && id === region ? 1 : 0) - a.value) * k;
       tone.set(...look.now.far); // the realm's, already eased (render/realmLook.ts)
       if (own) {
@@ -199,7 +187,6 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
         own.uZenith.value.set(...look.now.zenith);
         own.uFogColor.value.set(...look.now.haze);
       }
-      camera.getWorldPosition(cam);
       if (madness < 0.55 || enclosed) fake.value = 0;
       else {
         if (time - turnAt > 14 + 10 * Math.random() && time - turnAt > 14) [turnAt, bearing] = [time, Math.random() * Math.PI * 2]; // a new one, somewhere else

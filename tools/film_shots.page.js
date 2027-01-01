@@ -17,7 +17,7 @@ export async function startFilmLab() {
   await Promise.all([loadFonts(), loadModels(), loadFigureModels(), loadFireBook()]); // (its faces too, as the game has them before anything is written)
   const sets = {}; // each set there is so far, by its id (for a look at what stands in it)
   const makers = Object.fromEntries(Object.entries(SETS).map(([id, maker]) => [id, { ...maker, make: () => (sets[id] = maker.make()) }]));
-  const stage = createFilmStage(pipeline, makers, params.get('print') !== 'off');
+  const stage = createFilmStage(pipeline, makers);
   const find = (id) => {
     for (const f of Object.values(FILMS)) for (const s of f.scenes) if (s.id === id) return { film: f, scene: s };
     throw new Error(`no scene ${id}`);

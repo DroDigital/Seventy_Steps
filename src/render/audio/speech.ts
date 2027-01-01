@@ -10,6 +10,7 @@
 import { clipOf, VOICE_BASE } from '../../data/speech';
 import { CAST } from '../../data/speechCast';
 import type { AudioEngine } from './engine';
+import { throughDoor } from './throughDoor';
 import { CHAMBER, roomBetween } from './voiceRoom';
 
 const KEEP = 10; // decoded recordings kept
@@ -138,6 +139,7 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
     src.connect(out);
     const room = !!CAST[speaker]?.room;
     if (room) hall.push(...roomBetween(ctx, out, speech)); // the voice goes through the room, not straight to the bus
+    else if (CAST[speaker]?.door) hall.push(...throughDoor(ctx, out, speech)); // or through the wood of a door
     else out.connect(speech);
     if (m.echo > 0) {
       const delay = ctx.createDelay(1);

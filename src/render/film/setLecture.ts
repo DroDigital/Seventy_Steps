@@ -60,7 +60,6 @@ export function lecture(): FilmSet {
     haze: { tone: [0.12, 0.095, 0.07], near: 8, far: 44, most: 0.6 },
     grade: [[0.014, 0.014, 0.018], [0.2, 0.165, 0.145], [0.68, 0.56, 0.43], [1.03, 0.97, 0.86]],
     graded: 0.28,
-    bloom: 1.05,
     lamps: [
       { at: [4.3, 2.9, -0.95], range: 6.5, tone: [0.62, 0.72, 0.9], power: 0.55 }, // the sky in the windows
       { at: [4.3, 2.9, 3.6], range: 7, tone: [0.62, 0.72, 0.9], power: 0.45 },
@@ -158,7 +157,7 @@ export function lecture(): FilmSet {
       sky.look.uTime.value = m.time;
       const s = m.since('draw');
       light.mist = [THICK[Math.min(m.shot, THICK.length - 1)], 0.5, 0.55, 14];
-      const near = m.shot === 1 ? 0.5 : 1; // (close by the board the sun on it would be all there is to see)
+      const near = m.shot === 0 ? 1 : 0.52; // (close by the board the sun on it would be all there is to see, and his coat in it one pale patch)
       light.sun.tone = [3.5 * near, 2.75 * near, 1.95 * near];
       lesson.show(s <= 0 ? 0 : lesson.at(s).done);
       professor(m);

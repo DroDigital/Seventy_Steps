@@ -25,7 +25,7 @@ const TRAIN: FilmScene = {
     { dur: 4.6, eye: [0.78, 1.5, 1.02], eyeTo: [0.62, 1.44, 0.86], at: [-0.62, 1.08, -0.62], atTo: [-0.66, 1.12, -0.62], fov: 46 },
     { dur: 5.0, eye: [0.52, 1.27, -0.3], eyeTo: [0.82, 1.3, 0.16], at: [-1, 1.24, -0.38], atTo: [-1, 1.22, 0.06], fov: 36, fovTo: 44, ease: 'settle' },
   ],
-  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }],
+  beats: [{ at: 0.1, fade: 'clear', secs: 2.2 }],
   score: [{ at: 0, level: 0.62, tone: 5000, secs: 1.4 }, { at: V - 0.5, level: 0.3, tone: 2200, secs: 1.6 }, { at: V + 11.7, level: 0.15, tone: 700, secs: 0.6 }, { at: V + 13.1, level: 0.25, tone: 480, secs: 1.6 }],
 };
 

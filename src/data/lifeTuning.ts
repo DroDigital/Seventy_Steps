@@ -155,6 +155,7 @@ export const DUNGEON_LIGHT = {
   moonFloor: 0.11, // what the night leaves of the moon under a roof at its darkest (round 58): the open land's is NIGHT_DARK.moon, 0.28 again, and a room's moon is made what it first was by world/gloom.ts `moonShare`, which takes the difference out
   refuge: 0.35, // the most gloom a room with an Elder Sign keeps: a place to rest, and to be seen resting (round 58)
   arena: 0.5, // and a horror's arena: a fight is read by what the horror throws and by its braziers (round 58)
+  fires: { reach: 1.45, spared: 0.55 }, // 2026-12-31: how much farther a torch, a lamp or a hearth carries under a roof than on the road, and the share of its falling off that is spared: walls throw it back, and it lights the room and not its own bracket (render/worldLights.ts)
   adapt: 0.15, // the eye widens without a lantern: the darkness, in a room or on the road, is this much less of what it was where the lantern has gone out (render/lanternLife.ts; round 58)
   ease: 1.3, // 1/s: how fast the room's light takes over from the open sky's (and back) as the camera passes a door
   faint: 0.14, // the share of its own light a faintly lit thing gives (2026-11-25: a jar of glowing fluid was wholly self-lit, as bright 20 m off in the dark as at hand; render/siteMeshes.ts `faint`)
@@ -189,6 +190,7 @@ export const WEATHER = {
   rainStorm: 680,
   soak: 0.3, // per second, how fast the ground takes the wet of a rain falling (render/weather.ts; round 34)...
   dry: 0.04, // ...and how slowly it dries once it has passed: puddles are gone in about a minute
+  sill: 4, // per second, how fast the wet leaves what is seen as the lens comes in under a roof, whose stone is dry (2026-12-30: it went in one frame, and the yard outside with it)
   haze: { rain: 0.32, storm: 0.5, gale: 0.12 } as Readonly<Record<string, number>>, // how much of the fog's reach a spell takes at its fullest: the rain closes the world in
 };
 
@@ -199,6 +201,18 @@ export const HEARD = {
   look: 30, // frames between looks for someone near
   seen: 1.55, // metres above the ground that the line of sight is taken at, both ends
   shown: 6, // seconds a line is shown
+};
+
+/** The people shut in behind their doors (2026-12-27; data/shutIns.ts, world/shutInPlan.ts). */
+export const SHUT_IN = {
+  clear: 0.75, // metres kept clear before their door and their window: nothing strewn stands in the way to either
+  arm: 0.56, // metres from the wood one stands to knock at it: as far as the knuckles come (`DOOR` in tools/player/clips/items.py)
+  pace: 2.6, // m/s, the last of the way up to it...
+  give: 200, // ...and frames after which he lets it be, if something has kept him from it: enough to go round a porch's post
+  stride: 0.33, // metres the stone at the door may stand over the land before it: where it is more, a lower one is laid before it
+  answer: 17, // frames from the last of the raps to the voice within
+  heard: 6, // metres from the door at which whoever is within hears somebody come, and stands still
+  peace: 14, // metres about a lit door that no foe keeps a post in: nobody is set upon while they talk
 };
 
 /** The sights that cross the dream (round 26; data/wanderers.ts, systems/wanderers.ts). */

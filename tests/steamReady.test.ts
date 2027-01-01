@@ -38,7 +38,7 @@ describe('save slots (round 12)', () => {
 });
 
 describe('the desktop icon (round 12)', () => {
-  it('is a PNG of the size asked, drawn in code: bone strokes on the dark, clear at the corners', () => {
+  it('draws the luminous Elder Sign on a PNG of the requested size with transparent corners', () => {
     const png = iconPng(64);
     expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     expect(png.readUInt32BE(16)).toBe(64);
@@ -48,7 +48,10 @@ describe('the desktop icon (round 12)', () => {
     const px = iconPixels(64);
     expect(px[3]).toBe(0); // a transparent corner
     const at = (x: number, y: number): number[] => [...px.subarray((y * 64 + x) * 4, (y * 64 + x) * 4 + 4)];
-    expect(at(32, 40)[0]).toBeGreaterThan(150); // the stem, in bone
+    const [red, green, blue] = at(32, 40);
+    expect(red).toBeGreaterThan(150);
+    expect(blue).toBeGreaterThan(green); // lavender core
+    expect(at(34, 40)[2]).toBeGreaterThan(at(34, 40)[1] + 30); // spill beyond the stem
   });
 
   it('has a Mac icon set in from the edge with a shadow, a plain square for a store, and a sign that is still there at 16 px (round 52)', () => {
@@ -61,15 +64,18 @@ describe('the desktop icon (round 12)', () => {
     expect(at(plain, 256, 0, 0)[3]).toBe(255); // no corners: the store crops it
     expect(Math.max(...at(plain, 256, 128, 110).slice(0, 3))).toBeGreaterThan(150); // the sign is in the middle
     const small = iconPixels(16);
-    expect(at(small, 16, 8, 8)[0]).toBeGreaterThan(120); // the stem is bone, not smeared into the dark, even at 16 px
+    expect(at(small, 16, 8, 8)[0]).toBeGreaterThan(120);
+    // At taskbar size the two upper tips and the stem still have water between them.
+    for (const x of [4, 7, 8, 11]) expect(at(small, 16, x, 3)[0]).toBeGreaterThan(180);
+    for (const x of [6, 9]) expect(at(small, 16, x, 3)[0]).toBeLessThan(80);
   });
 
   it('is what the Mac app, the Windows executable and the browser tab wear (round 52)', () => {
     const read = (path: string): string => readFileSync(path, 'utf8'); // (the tests run from the project's root)
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.build.icon).toBe('build/icon.png');
-    expect(pkg.build.mac.icon).toBe('build/icon-mac.png');
-    expect(read('desktop/makeIcon.js')).toMatch(/icon-mac\.png/);
+    expect(pkg.build.win.icon).toBe('build/icon.ico');
+    expect(pkg.build.mac.icon).toBe('build/icon.icns');
     const favicon = decodeURIComponent(read('index.html').match(/rel="icon" href="([^"]+)"/)![1]);
     expect(favicon.match(/M\d/g)).toHaveLength(5); // the Elder Sign's five strokes, not the old stair
   });

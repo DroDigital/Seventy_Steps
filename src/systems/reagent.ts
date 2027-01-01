@@ -24,7 +24,7 @@ export function reagentSystem(g: Game): void {
   h.hp += amount;
   g.player.mended = Math.round(REAGENT.mend * SIM.hz); // and holds: lingering hurts do no harm for a while (combat.ts)
   g.events.emit('Healed', { entity: id, amount });
-  if (share === MEASURE.dose) g.events.emit('Notice', { text: t('n.doseWanes') }); // the first that heals less says so
+  if (share === MEASURE.dose) g.events.emit('Notice', { text: t('n.doseWanes'), mark: 'reagent' }); // the first that heals less says so
 }
 
 /** Rising again refills the Reagent (resting does too: checkpoints.ts). */

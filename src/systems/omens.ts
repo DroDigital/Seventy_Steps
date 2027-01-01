@@ -13,23 +13,25 @@ import { worldLayout } from '../world/placements';
 import type { Game } from './components';
 
 /** The bosses each region holds (spawn ids: `boss:<id>`), and the tier of each. */
-const BOSSES = ((): Map<string, string[]> => {
+let known: Map<string, string[]> | undefined; // (asked for in a game, and not as this is loaded: it needs the whole land planned)
+const bosses = (): Map<string, string[]> => (known ??= holds());
+function holds(): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const s of worldLayout().spawns) if (s.id.startsWith('boss:')) out.set(s.region, [...(out.get(s.region) ?? []), s.id]);
   return out;
-})();
+}
 
 const GREAT = new Set(['great_old_one', 'outer_god']);
 
 /** How much of a region's horror is gone: the share of its bosses that have fallen (0 where it has none). */
 export function calmOf(g: Game, region: string | null): number {
-  const list = (region && BOSSES.get(region)) || [];
+  const list = (region && bosses().get(region)) || [];
   return list.length ? list.filter((id) => g.overworld?.slain.has(id)).length / list.length : 0;
 }
 
 /** How much lighter the whole dream is: the share of the great horrors (great old ones and outer gods) that have fallen. */
 export function reliefOf(g: Game): number {
-  const all = [...BOSSES.values()].flat().filter((id) => GREAT.has(getEntity(id.slice(5))?.tier ?? ''));
+  const all = [...bosses().values()].flat().filter((id) => GREAT.has(getEntity(id.slice(5))?.tier ?? ''));
   return all.length ? all.filter((id) => g.overworld?.slain.has(id)).length / all.length : 0;
 }
 

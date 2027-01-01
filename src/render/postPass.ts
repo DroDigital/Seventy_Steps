@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mistNoise } from './mistNoise';
 import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
+import { LANTERN_TRUE } from '../data/lanternLook';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
@@ -14,6 +15,8 @@ import { buildRealmPalette, gradeTints, PALETTE_DEFINES } from './realmPalette';
 import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
+import { ROOF_MAP } from './roofMap';
+import { SKY_MAP } from './skyMap';
 import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
@@ -22,12 +25,21 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
   const [ink, shade, mid, high] = gradeTints(LOOKS.hub); // until a realm's own is laid (render/realmLook.ts)
   return {
     tScene: { value: source },
+    tRain: { value: null as THREE.Texture | null }, // the rain, laid over the mist (render/rainPass.ts)
+    uRainLaid: { value: 0 },
+    uRain: w.uRain, // whose rings break what a puddle mirrors (shaders/wetReflect.ts)
     tDepth: { value: depth },
     tMist: { value: mistNoise() },
     tFlow: { value: flowTexture() },
     uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     tWaterMap: { value: WATER_MAP.texture }, // where water lies, which the mist is thin over (render/waterMap.ts; 2026-12-23)
     uWaterMap: WATER_MAP.window,
+    tRoofMap: { value: ROOF_MAP.texture }, // what is under a roof, whose mist is its own (render/roofMap.ts; 2026-12-30)
+    uRoofMap: ROOF_MAP.window,
+    ...SKY_MAP, // how much of the sky each place sees, and the clouds' shadows (render/skyMap.ts; 2026-12-31)
+    uCrypt: { value: new THREE.Vector4(0, 1, 0, 0) }, // that mist, as uFog and uFogAir are the open air's: none until a frame sets it (volumetricFog.ts)
+    uCryptColor: { value: new THREE.Vector4() },
+    uCryptFloor: { value: new THREE.Vector2(1, 1) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },
@@ -53,6 +65,11 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLamps: w.uLamps,
     uLampColors: w.uLampColors,
     uLampPlane: w.uLampPlane,
+    uLampSlot: w.uLampSlot, // 2026-12-31: which of the lamps' shadow maps is each one's, and those: their glow in the mist is cut by them (shaders/fogLamps.ts)
+    uLSAtlas: w.uLSAtlas,
+    uLSAt: w.uLSAt,
+    uLSInfo: w.uLSInfo,
+    uLSBias: w.uLSBias,
     uLampAim: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // where each of those lights throws its glow in the mist (render/lampAim.ts; round 80)
     uShadowMap: w.uShadowMap, // the moon's depth map, which the mist is lit by as the surfaces are (moonShadow.ts fills them; render/moonShafts.ts; round 80)
     uShadowMat: w.uShadowMat,
@@ -65,7 +82,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowMat: w.uLShadowMat,
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
-    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, LANTERN_SHAFT.brass, 0) },
+    uCageWay: w.uCageWay, // 2026-12-28: and the shadow of the lantern's own brass (render/lanternCast.ts fills them)
+    uCage: w.uCage,
     uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
@@ -93,7 +112,6 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uGazeEye: { value: new THREE.Vector3() },
     uGazeAim: { value: new THREE.Vector4(0, 0, 1, 0) },
     uGazeRound: { value: gazeRound() },
-    uGazeGrain: { value: gazeGrain() },
     uGazeMan: { value: new THREE.Vector4(0, 0, 0, 1.85) },
     uGazeBeam: { value: Array.from({ length: 3 }, () => new THREE.Vector4()) },
     uGazeTo: { value: new THREE.Vector4(0, 0, 0, 1) },
@@ -101,15 +119,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uBlur: { value: 0 }, // a failing mind: the edges of sight lose their focus (round 22)
     uAnomalyHues: { value: new THREE.Vector3(...ANOMALY_HUES) },
     uChar: { value: new THREE.Vector2(FX.charShare, FX.charLevels) }, // what a character keeps (round 34)
-    uGi: { value: new THREE.Vector2(LIGHTING.gi.strength, LIGHTING.gi.radius) },
-    uAo: { value: new THREE.Vector3(LIGHTING.ao.strength, LIGHTING.ao.radius, LIGHTING.ao.reach) },
-    uContact: { value: new THREE.Vector4(LIGHTING.contact.strength, LIGHTING.contact.reach, LIGHTING.contact.depth, LIGHTING.contact.far) }, // fine shadows (round 113: shaders/contact.ts); x 0 while the shadows are off
     uWetMirror: { value: new THREE.Vector4(LIGHTING.sheenMirror.strength, LIGHTING.sheenMirror.reach, LIGHTING.sheenMirror.depth, LIGHTING.sheenMirror.ripple) }, // wet ground mirrors (round 113: shaders/wetReflect.ts)
     uProj: { value: new THREE.Matrix4() },
     uView: { value: new THREE.Matrix4() },
-    uLightDir: w.uLightDir,
-    uLightColor: w.uLightColor,
-    uAmbient: w.uAmbient,
     uBloom: { value: new THREE.Vector4(LIGHTING.bloom.strength, LIGHTING.bloom.from, LIGHTING.bloom.knee, LIGHTING.bloom.wide) },
     tBloom: { value: null as THREE.Texture | null }, // what shines, gathered over several scales (render/bloom.ts; the pipeline sets it)
     tBloomWide: { value: null as THREE.Texture | null }, // its wider scales alone (render/bloom.ts wide): what the mist scatters a far light into (2026-12-15)
@@ -132,8 +144,19 @@ export function paletteTexture(palette: readonly Rgb[]): THREE.DataTexture {
 /** Lays another palette of as many colours in its place. */
 export function layPalette(t: THREE.DataTexture, palette: readonly Rgb[]): void {
   const data = t.image.data as unknown as Uint8Array;
-  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255], i * 4));
+  palette.forEach((c, i) => data.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255)], i * 4)); // (its alpha is another's: `keepPalette`)
   t.needsUpdate = true;
+}
+
+/**
+ * The palette as the post pass keeps it (2026-12-31): in the first row of the soft noise that breaks the dust of a petrifying gaze (gazeRound.ts), which is grey and
+ * needs the alpha alone. A picture may read sixteen textures at the least any card promises, and the rain and the map of the sky together made it seventeen.
+ */
+function keepPalette(palette: readonly Rgb[]): THREE.DataTexture {
+  const t = gazeGrain();
+  if (palette.length > t.image.width) throw new Error(`a palette of ${palette.length} colours is wider than the noise it lies in (${t.image.width})`);
+  layPalette(t, palette);
+  return t;
 }
 
 export interface PostPass {
@@ -144,9 +167,9 @@ export interface PostPass {
 
 export function createPostPass(source: THREE.Texture, depth: THREE.Texture | null = null): PostPass {
   const palette = buildRealmPalette(LOOKS.hub);
-  const uniforms = createUniforms(source, depth, paletteTexture(palette));
+  const uniforms = createUniforms(source, depth, keepPalette(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, OWN_RIM: LANTERN_TRUE.rim.toFixed(3), OWN_FROM: LANTERN_TRUE.from.toFixed(2), OWN_STEPS: LANTERN_TRUE.steps.toFixed(1), OWN_GRAIN: LANTERN_TRUE.grain.toFixed(1), KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, SHAFT_LOOKS: SHAFT.looks, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

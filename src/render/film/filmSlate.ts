@@ -1,11 +1,9 @@
 /**
- * The numbers a film starts from (2026-12-25). The world's shaders and the post pass read a hundred and more that whatever is in the world has set, and a
- * set needs them as they are where there is no world: the box the world's lamps are held to lay empty over a new game, and the opening's lamps
- * lit nothing. So a film clears all of them, lays its own, and puts back what it found. Render only.
+ * The numbers a film starts from (2026-12-25). The world's shaders read a hundred and more that whatever is in the world has set, and a set needs them as they are where there is no world: the box
+ * the world's lamps are held to lay empty over a new game, and the opening's lamps lit nothing. So a film clears all of them, lays its own, and puts back what it found. Render only.
  */
 
-import * as THREE from 'three';
-import { createPostPass, type PostPass } from '../postPass';
+import type * as THREE from 'three';
 import { worldUniforms } from '../worldMaterial';
 
 type Uniforms = Record<string, { value: unknown }>;
@@ -24,7 +22,7 @@ export function keepUniforms(u: Uniforms): () => void {
     if (!Array.isArray(value)) return [name, keep(value)] as const;
     const each = value.map(keep);
     return [name, () => {
-      each.forEach((back, i) => (value[i] = back())); // (a film lays its own shadow maps in the same slots)
+      each.forEach((back, i) => (value[i] = back()));
       return value;
     }] as const;
   });
@@ -36,27 +34,11 @@ export function keepUniforms(u: Uniforms): () => void {
 /** The world's numbers as they were before there was a world: this is read as the game's scripts are. */
 const untouched = keepUniforms(worldUniforms);
 
-/** The two that are not the world's: the brightness the player asked for, and that the picture's alpha tells a character (the pipeline says it once). */
-const THEIRS = new Set(['uGamma', 'uMarkCharacters']);
-
-/** Clears the world's numbers and the post pass's; the answer puts back what they were. */
-export function cleanSlate(post: PostPass): () => void {
-  const [world, pass] = [keepUniforms(worldUniforms), keepUniforms(post.uniforms)];
-  const [shared, now] = [worldUniforms as Uniforms, post.uniforms as Uniforms];
-  const theirs = Object.keys(shared).filter((name) => THEIRS.has(name)).map((name) => [name, shared[name].value] as const);
+/** Clears the world's numbers; the answer puts back what they were. */
+export function cleanSlate(): () => void {
+  const back = keepUniforms(worldUniforms);
+  const { value } = worldUniforms.uMarkCharacters; // (that a picture's alpha tells a character: the pipeline says it once)
   untouched();
-  for (const [name, value] of theirs) shared[name].value = value;
-  const clean = createPostPass(new THREE.Texture());
-  for (const [name, { value }] of Object.entries(clean.uniforms as Uniforms)) {
-    const texture = value === null || (value as THREE.Texture).isTexture;
-    if (texture || THEIRS.has(name) || now[name] === shared[name]) continue;
-    const mine = now[name].value;
-    if (Array.isArray(value) && Array.isArray(mine) && copied(mine[0])) mine.forEach((v, i) => (v as Copied).copy(value[i]));
-    else if (copied(mine)) mine.copy(value);
-    else now[name].value = value;
-  }
-  return () => {
-    world();
-    pass();
-  };
+  worldUniforms.uMarkCharacters.value = value;
+  return back;
 }

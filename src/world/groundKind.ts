@@ -20,6 +20,7 @@ import { pierAt } from './harbours';
 import { inlandWater } from './inlandWater';
 import { worldLayout } from './placements';
 import { segmentDistance } from './roads';
+import { vnoise } from './shaderNoise';
 import { dungeonRoomAt, strandAt } from './terrain';
 import { chunkOf, realmAt } from './worldMap';
 
@@ -28,23 +29,6 @@ export type GroundKind = GroundTexture | 'road' | 'boards' | 'cobble';
 
 const OF_KIT: Record<string, GroundKind> = { wood: 'boards', panel: 'boards', parquet: 'boards', mud: 'mud', cobble: 'cobble', flesh: 'flesh', rot: 'rot', brick: 'cobble', shingle: 'gravel', rock: 'stone', slab: 'slab', stone: 'stone', tile: 'slab', fungus: 'flesh' };
 const OF_TEXTURE: Record<string, GroundKind> = { grass: 'grass', mud: 'mud', sand: 'sand', snow: 'snow', dirt: 'dirt', gravel: 'gravel', leaves: 'leaves', flesh: 'flesh', rot: 'rot', slab: 'slab', stone: 'stone', water: 'slab' };
-
-/** The hash and value noise of the ground shader (shaders/common.ts NOISE_GLSL), in the same arithmetic. */
-const fract = (v: number): number => v - Math.floor(v);
-function hash12(px: number, py: number): number {
-  let [qx, qy, qz] = [fract(px * 0.1031), fract(py * 0.1031), fract(px * 0.1031)];
-  const d = qx * (qy + 33.33) + qy * (qz + 33.33) + qz * (qx + 33.33);
-  [qx, qy, qz] = [qx + d, qy + d, qz + d];
-  return fract((qx + qy) * qz);
-}
-function vnoise(x: number, y: number): number {
-  const [ix, iy] = [Math.floor(x), Math.floor(y)];
-  const [fx, fy] = [x - ix, y - iy];
-  const [ux, uy] = [fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)];
-  const top = hash12(ix, iy) + (hash12(ix + 1, iy) - hash12(ix, iy)) * ux;
-  const bottom = hash12(ix, iy + 1) + (hash12(ix + 1, iy + 1) - hash12(ix, iy + 1)) * ux;
-  return top + (bottom - top) * uy;
-}
 
 /** Where the patch ground (the biome's `patch`) lies over the land: the shader's `pn` is past the middle of its smoothstep (uPatch 0.54 + 0.08). */
 export function patchAt(x: number, z: number): boolean {

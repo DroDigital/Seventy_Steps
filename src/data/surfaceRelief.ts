@@ -16,7 +16,7 @@ export interface ReliefTune {
   scales: readonly [fine: number, medium: number, broad: number]; // the weight of the slopes at each scale, summed
   invert: boolean; // the form is read upside down (a pattern whose dark is raised)
   deep: number; // 2026-12-21: metres from the form's lowest to its highest: how far a face up close is sunk where its form is lowest (render/shaders/displace.ts), and what the form's shadow is cast by (render/shaders/relief.ts reliefMarch)
-  pool?: number; // 2026-12-21, the review: the share of the wettest level (`water`) its hollows hold standing water to: what is laid or hard holds it in its joints, what is soft drinks it (none given: 0, no standing water)
+  pool?: number; // how much standing water the ground holds, 0..1 (data/rainTuning.ts PUDDLE: how readily a puddle stands on it, and how full a drowned hall's joints are): what is laid or hard holds it, what is soft drinks it (none given: 0, never any)
 }
 
 export const SURFACE_RELIEF = {
@@ -75,7 +75,6 @@ export const SURFACE_RELIEF = {
   wrap: 0.15, // the light added to a turned facet's own and the flat face's before one is taken over the other: how dark a slope turned from a light is (0: black); a facet never takes more than a face turned full to the light
   gloss: [0.3, 0.75] as const, // the form a highlight shows from and shows whole at: none at a hollow's floor, whole on a crest (grit and dust lie in the joints)
   blend: 0.12, // shares of the form: the band where two layers meeting by their forms part (the higher shows: a road's edge, a patch, the ground's turned copies)
-  water: 0.25, // the share of the form the hollows fill to with standing water at the wettest (rain, a realm's damp, a road's ruts, a drowned hall), as a puddle, by each kind's `pool` (0.4 stood wide pale channels between the setts; every kind's hollows filled stood pale pools of sky in leaf litter and turf)
   dirt: 0.85, // the share of a road's form its drifted dirt fills to at the dirtiest: in the joints first, the setts' tops clean
   coat: { level: 1.6, share: 0.6 }, // a realm's coat (data/coats.ts) in the hollows first: the level it fills to, by its veil's share (1.6 keeps about its share on the setts), and how much of the veil is so laid
   blur: { medium: 2, broad: 6, cavity: 1.25 }, // texels (of a 128-texel texture): the medium and broad scales, and the hollow's neighbourhood
@@ -90,22 +89,23 @@ export const SURFACE_RELIEF = {
     plaster: { strength: 0.6, depth: 1.4, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.3, 0.15], invert: false, deep: 0.022 }, // (2026-12-23: down to its laths)
     // wood: planks, boards and slates lapped or butted, their grain left to the colour
     wood: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.014, pool: 0.6 },
+    joinery: { strength: 0.45, depth: 0.7, range: 0.5, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.004 }, // (2026-12-31: a door's paint and grain; its panels are built)
     bark: { strength: 0.9, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.2], invert: false, deep: 0.05 }, // (2026-12-22: a tree's: its plates, and the furrows between them; a limb under half a metre through has less of it, displaceMesh.ts `GIRTH`)
     clapboard: { strength: 0.8, depth: 2.5, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.028 },
     shingle: { strength: 0.8, depth: 2.2, range: 0.9, cavity: 0.4, floor: 0.6, bevel: 0.75, scales: [1, 0.3, 0.15], invert: false, deep: 0.03 },
-    panel: { strength: 0.8, depth: 1.8, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.022 },
-    parquet: { strength: 0.5, depth: 0.8, range: 0.5, cavity: 0.25, floor: 0.75, bevel: 0.75, scales: [1, 0.2, 0.1], invert: false, deep: 0.006 },
+    panel: { strength: 0.8, depth: 1.8, range: 0.9, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.35, 0.2], invert: false, deep: 0.022, pool: 0.6 },
+    parquet: { strength: 0.5, depth: 0.8, range: 0.5, cavity: 0.25, floor: 0.75, bevel: 0.75, scales: [1, 0.2, 0.1], invert: false, deep: 0.006, pool: 0.6 },
     libraryCrest: { strength: 0.6, depth: 1, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.6, scales: [1, 0.2, 0.05], invert: false, deep: 0.012 },
     libraryRunner: { strength: 0.35, depth: 0.6, range: 0.4, cavity: 0.2, floor: 0.8, bevel: 0.5, scales: [1, 0.15, 0.05], invert: false, deep: 0 }, // (a pile of 4 mm is less than a texel: no depth of its own)
     // the ground: soft, broad, gentle
     dirt: { strength: 0.6, depth: 1.4, range: 0.45, cavity: 0.3, floor: 0.7, bevel: 2, scales: [1, 0.35, 0.2], invert: false, deep: 0.03, pool: 0.6 },
-    grass: { strength: 0.5, depth: 1.6, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.4, 0.25], invert: false, deep: 0.035 },
+    grass: { strength: 0.5, depth: 1.6, range: 0.6, cavity: 0.3, floor: 0.7, bevel: 0.75, scales: [1, 0.4, 0.25], invert: false, deep: 0.035, pool: 0.35 },
     mud: { strength: 0.5, depth: 1.4, range: 0.45, cavity: 0.3, floor: 0.7, bevel: 2, scales: [1, 0.4, 0.25], invert: false, deep: 0.03, pool: 1 },
     rot: { strength: 0.5, depth: 1.2, range: 0.45, cavity: 0.3, floor: 0.7, bevel: 1.5, scales: [1, 0.35, 0.2], invert: false, deep: 0.025, pool: 0.5 },
     sand: { strength: 0.5, depth: 1, range: 0.35, cavity: 0.15, floor: 0.85, bevel: 2, scales: [0.6, 0.5, 0.4], invert: false, deep: 0.02 },
     snow: { strength: 0.4, depth: 1.2, range: 0.35, cavity: 0.15, floor: 0.85, bevel: 2.5, scales: [0.5, 0.5, 0.5], invert: false, deep: 0.03 },
-    gravel: { strength: 0.8, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.15], invert: false, deep: 0.045 },
-    leaves: { strength: 0.6, depth: 1.2, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.03 },
+    gravel: { strength: 0.8, depth: 2, range: 0.9, cavity: 0.45, floor: 0.6, bevel: 1, scales: [1, 0.35, 0.15], invert: false, deep: 0.045, pool: 0.4 },
+    leaves: { strength: 0.6, depth: 1.2, range: 0.7, cavity: 0.35, floor: 0.65, bevel: 0.75, scales: [1, 0.3, 0.1], invert: false, deep: 0.03, pool: 0.3 },
     flesh: { strength: 0.5, depth: 1.6, range: 0.5, cavity: 0.3, floor: 0.7, bevel: 1.5, scales: [1, 0.4, 0.25], invert: false, deep: 0.03, pool: 1 },
     // 2026-12-23: one stone, bone, and what one place alone is built of (render/texturePlaces.ts)
     hewn: { strength: 0.8, depth: 1.8, range: 0.8, cavity: 0.35, floor: 0.65, bevel: 1, scales: [1, 0.45, 0.3], invert: false, deep: 0.022, pool: 0.5 },

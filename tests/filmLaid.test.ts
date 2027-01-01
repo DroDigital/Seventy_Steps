@@ -10,6 +10,7 @@ import { lengthOf, shotAt } from '../src/data/film';
 import { FILMS } from '../src/data/films';
 import { takesOf } from '../src/render/film/clothTrack';
 import type { Actor } from '../src/render/film/filmCast';
+import { placesNow } from '../src/render/figureBones';
 import { bringAll, goer, pageless } from './filmSets';
 
 const SCENES = Object.values(FILMS).flatMap((f) => f.scenes);
@@ -50,6 +51,42 @@ describe('who is in the films', () => {
       }
     }
     expect(readdirSync('public/film/people').sort()).toEqual([...seen].map((who) => `${who === 'player' ? 'investigator' : who}.jpg`).sort());
+  });
+});
+
+describe('who sleeps in the ward', () => {
+  it('wears a shirt that ends at the edge of the sheet turned down over them: under it there is none to come through (2027-01-01)', async () => { // (the cut was made before anybody knew where the beds stand, and cut nothing)
+    const scene = SCENES.find((s) => s.id === 'ward')!;
+    const { cast, root } = (await goer(scene))(2, 1 / HZ);
+    const { ASLEEP, sleeper } = await import('../src/render/film/sleepers');
+    const beds: THREE.Object3D[] = [];
+    root.traverse((o) => void (o.userData.blanket && beds.push(o)));
+    expect(beds.length).toBeGreaterThan(8);
+    const p = new THREE.Vector3();
+    for (const bed of beds) {
+      const a = cast!.people.get(bed.userData.blanket.who as string)!;
+      const edge = (bed.children.find((o) => o.name === 'cloth') as THREE.Mesh).geometry.getAttribute('position');
+      const { mesh, root: its } = a.f.skin!;
+      const places = placesNow(a.f.skin!, mesh.geometry);
+      a.clothes!.over(places);
+      const worn = mesh.geometry.getAttribute('aWorn');
+      const toBed = bed.matrixWorld.clone().invert().multiply(its.matrixWorld);
+      const made = sleeper(ASLEEP[Number(bed.userData.blanket.who.slice(3))]!).f.skin!.mesh.geometry.getAttribute('position').count; // (how many corners there were before the cut; its own come after them)
+      let far = -Infinity;
+      for (const v of new Set(mesh.geometry.index!.array as Iterable<number>)) {
+        if (v >= made || worn.getX(v) < 0.5) continue; // (the points of the cut itself lie on it; a neck goes on under the sheet, and a beard lies on it)
+        p.fromArray(places, v * 3).applyMatrix4(toBed);
+        for (let u = 1; u < 113; u++) { // (the sheet's own first row)
+          const k = (p.x - edge.getX(u - 1)) / (edge.getX(u) - edge.getX(u - 1));
+          if (k >= 0 && k <= 1) {
+            far = Math.max(far, p.z - THREE.MathUtils.lerp(edge.getZ(u - 1), edge.getZ(u), k));
+            break;
+          }
+        }
+      }
+      expect(far, `${bed.userData.blanket.who}, how far under the sheet`).toBeLessThan(0.02);
+      expect(far, `${bed.userData.blanket.who}, whether it reaches it`).toBeGreaterThan(-0.06);
+    }
   });
 });
 

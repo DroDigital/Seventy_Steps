@@ -2,8 +2,10 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import type { LootId } from '../data/foeLoot';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
+import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
 import type { LevelId } from '../data/tuning';
@@ -23,9 +25,17 @@ export type HitOutcome =
 export const BANDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
 export type Band = (typeof BANDS)[number];
 
+/** What a thing that can be broken is made of. */
+export type BreakMatter = 'wood' | 'pottery' | 'glass' | 'wicker';
+
+/** What a notice is about: the mark that stands before its words, one of the interface's own (ui/signs.ts has each of them). */
+export type NoticeMark =
+  | 'insight' | 'stone' | 'echo' | 'elder' | 'shard' | 'reagent' | 'laudanum' | 'oil' | 'rounds' | 'blade' | 'revolver' | 'relic' | 'keepsake' | 'lantern' | 'skull' | 'horror'
+  | 'moon' | 'book' | 'chart' | 'laurel' | 'pair' | 'cog' | 'quill' | 'door' | 'wheel' | 'gate' | 'time' | 'key' | 'hand' | 'light' | 'salts' | 'sound';
+
 export interface GameEvents {
-  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean }; // lingering: a pool's or the void's tick
-  Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null };
+  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; light?: boolean; keen?: boolean; silver?: boolean; move?: string }; // move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; light: the lantern's, that sears; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
+  Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
   StrikeWarned: { at: V3; radius: number; frames: number }; // a ring of light marks ground where a bolt will fall (systems/skyStrikes.ts; round 52)
   StrikeLanded: { at: V3; radius: number }; // the bolt falls
   WardWarned: { at: V3; radius: number; frames: number; look: string; mute?: boolean }; // a plate underfoot, a vent or a wave of a way wakes: its ring is marked, and it bursts in `frames` (systems/ways.ts; round 62)
@@ -40,14 +50,20 @@ export interface GameEvents {
   RiteLit: { at: V3; look: string; glow: string; rank: number; of: number }; // one of a rite's lights taken by the flame, in its turn
   RiteFailed: { at: V3; look: string }; // the wrong light: they all go out
   RiteDone: { boss: string; at: V3 }; // every light burns: the way is its own again
+  Cracked: { prop: string; form: string; matter: BreakMatter; at: V3; dir: V3; force: number }; // a thing that can be broken took a blow short of breaking it (docs/IMPACT.md §5): `at` where, `dir` which way, `force` 0..1
+  Broke: { prop: string; form: string; matter: BreakMatter; at: V3; dir: V3; force: number; loot: boolean }; // ...and it came apart; `loot`: it held something
   Swung: { entity: Entity; at: V3; yaw: number }; // a blow's hit window opens (combat.ts; round 51: its flash and its sound)
   BoltLoosed: { bolt?: Entity; owner: Entity; at: V3; vel: V3; fire: boolean; conjured: boolean }; // a bolt leaves its caster (projectiles.ts; round 51: the muzzle's flash)
   BoltLanded: { bolt?: Entity; owner: Entity; faction: 'player' | 'enemy'; at: V3; vel: V3; on: 'body' | 'ground' | 'wall' | 'spent'; radius: number; lob: boolean; fire: boolean; conjured: boolean }; // a bolt's end: it struck, struck the world, or gave out
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from
-  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
+  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'lantern' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
   SaltChosen: { salt: SaltId | null }; // 2026-12-23: which salt goes in the next flask of oil (null: none)
+  LanternOilChosen: { oil: LanternOilId | null }; // 2026-12-28: which oil is to be poured into the lantern (null: none, and the hand works its hood): lanternOil.ts
+  LanternFed: { oil: LanternOilId | null; was: LanternOilId | null }; // ...what burns in it from now (null: plain oil again, `was` burnt out)...
+  LanternHooded: { hooded: boolean }; // ...and its hood drawn down over the flame, or opened
+  Bared: { entity: Entity; flushed: boolean }; // the light of the oil of Ibn Ghazi has fallen on what was unseen, or lay in wait (`flushed`: turned out of hiding)
   Died: { entity: Entity; killer: Entity | null; at: V3 };
   Fell: { entity: Entity; at: V3; frames: number; sea?: boolean }; // the investigator goes over an edge: the fall begins, and ends in Died `frames` later (systems/falls.ts; round 54)
   FloorTremor: { at: V3; strength: number }; // a weakened section of Azathoth's floor shudders locally
@@ -65,13 +81,14 @@ export interface GameEvents {
   ShortcutTried: { id: string; x: number; y: number; z: number }; // round 127: a shortcut tried from the side it does not open from: it rattles on its bar
   AmbushSprung: { entity: Entity; x: number; y: number; z: number }; // round 127: a foe lying in wait springs (systems/ambush.ts)
   Dropped: { entity: Entity; at: V3; height: number }; // round 127: a body comes down off a ledge, `height` metres (systems/drops.ts)
-  GateEntering: { gate: string; x: number; z: number; frames: number }; // a realm's gate walked into: the walk on into its light takes `frames`, and then they are through (round 60: gateWalk.ts)
+  GateEntering: { gate: string; x: number; z: number; frames: number }; // a realm's gate walked into: the walk on through it takes `frames`, and then they are through (round 60: gateWalk.ts)
   Echoes: { change: 'earned' | 'dropped' | 'recovered' | 'lost' | 'spent'; amount: number; total: number; on?: 'ware' | 'level' | 'foe' }; // `on`: what spent Echoes were spent on (the coins of a ware are heard; a level has its own sound), or 'foe', earned by a kill (2026-12-23: the HUD adds those up beside the count)
+  LevelReady: { total: number }; // Echoes enough for the next level are in hand, told once for each by the counts (ui/counters.ts): the levels bought so far
   LevelUp: { attribute: LevelId; level: number; total: number }; // a level bought with Echoes: the attribute's level and the investigator's
   LockChanged: { target: Entity | null };
   SanityBandChanged: { from: Band; to: Band; sanity: number };
   SanityLost: { amount: number; sanity: number }; // a loss of at least SANITY.jolt at once (a blow, a sight, a burst), not a slow drain
-  InsightChanged: { insight: number; change: number; cause: 'sight' | 'tome' | 'upgrade' | 'debug' | 'load' | 'quest' | 'sale'; source: string };
+  InsightChanged: { insight: number; change: number; cause: 'sight' | 'tome' | 'leaf' | 'upgrade' | 'debug' | 'load' | 'quest' | 'sale'; source: string };
   FirstSight: { entity: Entity; name: string; sanity: number; insight: number }; // sanity lost, insight gained
   Discovered: { sign: string; name: string }; // an Elder Sign found
   PlaceFound: { id: string; name: string; region: string; found: number; of: number }; // a named place first stepped into, and how many of its region's are found (places.ts; round 18)
@@ -83,8 +100,10 @@ export interface GameEvents {
   RegionEntered: { region: string; name: string };
   PartBegun: { id: string; n: number }; // the main line has come into a part of the journey (systems/journey.ts; 2026-11-28)
   Vanquished: { entity: Entity; name: string }; // a boss or optional boss, slain for good
-  Taken: { model: string; at: V3; yaw: number; echoes?: number }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
-  Found: { kind: 'weapon' | 'relic' | 'keepsake'; id: string; from?: string; worn?: boolean }; // a weapon or a relic come into the investigator's hands: the card that says so, and what to do with it, opens when they are free (systems/finds.ts; round 60). `worn`: a relic put on at once
+  Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3; found?: true }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth (`found`: it lay at a place, and was no foe's)
+  LootRefused: { item: LootId; by: Entity }; // ...or there is no room for it, said now and then while they stand over it
+  Taken: { model: string; at: V3; yaw: number; echoes?: number; by?: Entity }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
+  Found: { kind: 'weapon' | 'relic' | 'keepsake' | 'errand'; id: string; from?: string; worn?: boolean }; // a weapon or a relic come into the investigator's hands: the card that says so, and what to do with it, opens when they are free (systems/finds.ts; round 60). `worn`: a relic put on at once
   Wandered: { id: string; at: V3; sound?: SampleSetId; words?: string }; // a file of creatures has come out of the dark (wanderers.ts; round 26); `words` the first time one is seen
   Foreboding: { words: string; sound: SampleSetId; shake: number; pitch: number }; // something vast is heard, far off (hook.ts; round 26)
   Exhaled: { region: string; name: string }; // the last horror of a region has fallen, and it breathes out (omens.ts; round 26)
@@ -104,7 +123,7 @@ export interface GameEvents {
   Rammed: { entity: Entity };
   Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
-  Notice: { text: string }; // a short line mid-screen
+  Notice: { text: string; must?: boolean; mark?: NoticeMark; tale?: boolean }; // a short line mid-screen, its first ` · ` parting what it says from what there is besides (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts; `mark`: what it is about; `tale`: the tale's own words, and not the game's: ui/notices.ts)
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
   Ending: { id: string }; // one of the three endings (endings.ts)
   DemoEnded: Record<string, never>; // the demo's last horror has fallen: its end is said, once a save (systems/demo.ts; round 56)
@@ -121,9 +140,11 @@ export interface GameEvents {
   BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
   BodyGlimpse: { entity: Entity; as: Variant; seconds: number; back: number }; // a scene has a body seen as another of its own for a moment (data/cutscenes.ts `glimpse`; render/models/modelGlimpse.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)
+  Knocked: { npc: string; at: V3; nth: number }; // the investigator's knuckles meet a lit door, the first, second or third time (2026-12-28: knock.ts)
   Silenced: Record<string, never>; // a talk ended, or a scene was skipped: whoever was speaking is cut off
   Trade: { shop: string; name: string }; // a merchant's wares are shown (ui/shopMenu.ts; round 12)
   QuestChanged: { id: string; title: string; stage: number; done: boolean }; // a quest begun, moved on or done (quests.ts)
+  Hunted: { quest: string; n: number; of: number }; // one more of those a quest's hunt asks has fallen (hunts.ts; 2026-12-27)
   Read: { name: string }; // a tome or a note picked up (documents.ts has its text)
   Companion: { entity: Entity; change: 'joined' | 'left' | 'downed' | 'raised' | 'bledOut' | 'returned' }; // local co-op (coop.ts): a companion called, gone, struck down, raised by the host, bled out, or back beside them
 }

@@ -14,6 +14,7 @@ import { SEA } from './sea';
 import { seaHeight } from './seaWaves';
 import { createTubeGeometry } from './tentacleMesh';
 import { radius } from './tentacleShape';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 const STEPS = 22;
@@ -32,7 +33,7 @@ export interface DragTentacle {
 
 export function createDragTentacle(scene: THREE.Scene, g: Game, particles: Particles): DragTentacle {
   const material = createWorldMaterial({ texture: 'flesh', uvScale: [1.5, 3], vertexColors: true, vary: 0.4, seed: 4 });
-  const mesh = new THREE.Mesh(createTubeGeometry(STEPS, SIDES), material);
+  const mesh = casting(new THREE.Mesh(createTubeGeometry(STEPS, SIDES), material));
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);

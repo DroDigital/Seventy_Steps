@@ -7,7 +7,10 @@
 import { t } from '../core/i18n';
 import { GUIDE, GUIDE_GROUPS, HINT_IDS, hintGiven, type GuideGroup, type HintId } from '../data/fieldGuide';
 import type { Key } from '../data/lang';
+import { LANTERN_OIL_IDS } from '../data/lanternOils';
+import { ENTITIES } from '../data/registry';
 import type { Game } from '../systems/components';
+import { knowsLanternOil } from '../systems/lanternOil';
 import { isPictured } from './beastView';
 import { empty } from './journalKit';
 import { keyed } from './keyCaps';
@@ -28,22 +31,27 @@ const GROUP_KEY: Readonly<Record<GuideGroup, Key>> = { 'Moving and fighting': 'g
 
 /** The sign each is known by; a hint with none has its group's. */
 const SIGN: Readonly<Partial<Record<HintId, SignName>>> = {
-  move: 'steps', breath: 'breath', riposte: 'hand', grab: 'hand', gun: 'revolver', oil: 'oil', salts: 'oil', hurt: 'reagent',
+  move: 'steps', breath: 'breath', riposte: 'hand', keen: 'blade', grab: 'hand', gun: 'revolver', silver: 'rounds', oil: 'oil', salts: 'salts', lantern: 'lantern', hood: 'lantern', hurt: 'reagent',
   insight: 'insight', passage: 'door', passageCost: 'insight', lore: 'echo', phantom: 'horror',
-  lead: 'chart', sign: 'elder', echoes: 'echo', level: 'might', map: 'chart', mount: 'wheel', quest: 'quill', talk: 'pair', relic: 'relic', transfer: 'stone', shortcut: 'key',
-  fog: 'gate', candle: 'light', gate: 'gate', ship: 'tentacle', roots: 'tentacle', spheres: 'key',
+  lead: 'chart', sign: 'elder', echoes: 'echo', level: 'might', map: 'chart', mount: 'wheel', quest: 'quill', talk: 'pair', door: 'lantern', relic: 'relic', spoils: 'coins', transfer: 'stone', shortcut: 'key',
+  shy: 'moon', fog: 'gate', candle: 'light', gate: 'gate', ship: 'tentacle', roots: 'tentacle', spheres: 'key',
 };
 const GROUP_SIGN: Readonly<Record<GuideGroup, SignName>> = { 'Moving and fighting': 'blade', 'The mind': 'moon', 'The dream': 'time', 'The horrors': 'skull' };
 const signOf = (id: HintId): SignName => SIGN[id] ?? GROUP_SIGN[GUIDE[id].group];
 
 /** What a hint is about, shown: the thing itself where there is one, its horror (a shape until it has been seen), or its sign. */
 const ART: Readonly<Partial<Record<HintId, LeafArt>>> = {
-  move: { kind: 'figure', weapon: 'cane' }, fight: item('cane'), riposte: { kind: 'figure', weapon: 'cane', frame: 'bust' }, gun: item('gun'), oil: item('oil'), salts: item('verdigris'), hurt: item('reagent'),
-  mind: item('laudanum'), lore: item('echo'), echoes: item('echo'), transfer: item('star_stone'), talk: { kind: 'person', id: 'peaslee' },
+  move: { kind: 'figure', weapon: 'cane' }, fight: item('cane'), riposte: { kind: 'figure', weapon: 'cane', frame: 'bust' }, keen: item('razor'), gun: item('gun'), silver: item('silver'), oil: item('oil'), salts: item('verdigris'), hood: { kind: 'lantern', shows: 'hood' }, hurt: item('reagent'),
+  mind: item('laudanum'), lore: item('echo'), echoes: item('echo'), transfer: item('star_stone'), talk: { kind: 'person', id: 'peaslee' }, door: { kind: 'person', id: 'herrero' },
   sign: { kind: 'plate', src: plateOf('hub_quad') }, mount: { kind: 'plate', src: mountPlate('grey') },
 };
 const HORROR = new Map(Object.entries(BOSS_HINTS).map(([boss, id]) => [id, boss]));
 function artOf(g: Game, id: HintId): LeafArt {
+  if (id === 'lantern') return { kind: 'lantern', shows: 'oils', oils: LANTERN_OIL_IDS.filter((o) => knowsLanternOil(g, o)) }; // (each flame that has been seen)
+  if (id === 'shy') { // (one of them that this investigator has met)
+    const some = ENTITIES.filter((e) => e.shunsLight && isPictured(e.id)), met = some.find((e) => g.mind.seen.has(e.id));
+    if (some.length) return { kind: 'beast', key: (met ?? some[0]!).id, dark: !met };
+  }
   const boss = HORROR.get(id);
   return boss && isPictured(boss) ? { kind: 'beast', key: boss, dark: !g.mind.seen.has(boss) } : ART[id] ?? sign(signOf(id));
 }

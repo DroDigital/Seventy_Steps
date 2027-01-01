@@ -3,6 +3,8 @@
  * after another on the game's own canvas, each coming in over the end of the last where it says so, with the bars and the words of a cutscene
  * (ui/cinemaUi.ts), the narrator's voice where he has one, the sound of what happens (render/audio/filmTrack.ts) and the title's theme gone on beneath. The world stands still meanwhile and none of it is drawn (main.ts). E, Enter or Space (pad A)
  * goes on to the next scene, Esc (pad B) to the end. When it is over the picture is left dark until `lift`.
+ * 2026-12-31: a new game's opening has no dark before it and after it, but the title's black water (`Water`: ui/veil.ts): its sets are made ready behind that, the seventy lights telling how far they are; those run back into
+ * their flame, which is a light in the film's first picture; and the light that it ends in draws together into the root of the sign that they stand in again, the flame that the world then comes together about.
  */
 
 import { keyLayout } from '../core/bindings';
@@ -14,7 +16,8 @@ import type { AudioEngine } from '../render/audio/engine';
 import { createFilmTrack } from '../render/audio/filmTrack';
 import type { Music } from '../render/audio/music';
 import { createSpeech } from '../render/audio/speech';
-import { createFilmStage, type Ending, type FilmStage } from '../render/film/filmStage';
+import { FOOT } from '../render/deep/seventy';
+import { bringFilm, createFilmStage, type Ending, type FilmStage } from '../render/film/filmStage';
 import { SETS } from '../render/film/sets';
 import type { Pipeline } from '../render/pipeline';
 import { createCinemaUi } from './cinemaUi';
@@ -29,13 +32,27 @@ import { HALO_SMALL } from './softShade';
 /** How a film went: seen to its end, skipped, or not to be drawn on this machine. */
 export type Shown = 'seen' | 'skipped' | 'failed';
 
+/** What lies there before a film and after it, where that is not the dark. */
+export interface Water {
+  /** So much of the film is made ready (0..1). */
+  made(share: number): void;
+  /** Resolves once it has shown that all of it is. */
+  settled(): Promise<unknown>;
+  /** The first picture stands, a light burning in it at `light` (shares of the picture, from its top left), and comes up over the water: nothing of that is left in so many `seconds`. */
+  gives(light: readonly [number, number], seconds: number): void;
+  /** The film is over: the water is there again, behind the light or the dark that it ended in. */
+  takes(): void;
+}
+
 export interface FilmPlayer {
   /** A film is on: the world waits, and is not drawn. */
   readonly open: boolean;
+  /** Sends for a film's files ahead of time, and for what is heard in it. */
+  bring(film: Film): void;
   /** Makes a film's sets, compiles what draws them and fetches what is heard; `made` hears how much is done (0..1). */
   prepare(film: Film, made?: (share: number) => void): Promise<void>;
-  /** Shows it. Resolves once it is over; the picture is dark by then, and stays so. */
-  play(film: Film): Promise<Shown>;
+  /** Shows it. Resolves once it is over; the picture is dark by then, and stays so. `water`: it comes up out of that, and goes back into it; there is nothing to `lift` then, unless it could not be shown. */
+  play(film: Film, water?: Water): Promise<Shown>;
   /** Draws the frame it is at. */
   draw(): void;
   /** Lets the dark it ended in go, over `seconds`: its bars stand until it has, so that a cutscene's own take over from them unseen. */
@@ -57,6 +74,11 @@ const KEYS_UP = 6000; // ms what the keys do stays shown, at the beginning and a
 const NARRATED = 0.6; // how loud the narrator is against the game's own voices: a film's sound is heard beneath him
 const SOUND_WAITS = 1500; // ms its sound may keep a film waiting once its sets stand (it comes only when sound has started)
 const DATE = { at: 700, hold: 4200, fade: 1100 }; // ms
+const UP = 1.9; // seconds in which its first picture comes up out of the water
+const GATHERS = 1.7; // ...and in which the light that it ends in draws together there
+const CLEARS = 0.9; // (the dark of one that was passed over goes sooner)
+const THEME = { level: 0.95, tone: 20000 }; // the title's theme as the opening leaves it, for the way on into the world
+const PASSED = Symbol('passed over'); // why the making ready of a film came to nothing, where nobody wants to see it any more
 
 /** A scene in the language shown, its words cut into sentences. */
 const told = (s: FilmScene): FilmScene & { lines: string[] } => {
@@ -81,18 +103,30 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
   let ending: { scene: ReturnType<typeof told>; at: number; done: Set<unknown> } | null = null; // the one before it, until it is over
   let leaving: { to: number; left: number } | null = null;
   let rolling = false;
-  let passed = false; // passed over before it began
+  let passed = false; // passed over before it began...
+  let giveUp: () => void = () => undefined; // ...which nothing that is still being fetched or made may keep waiting
   let over: ((shown: Shown) => void) | null = null;
+  let water: Water | null = null;
+  let rises = false; // out of the water: that picture is still to come
   let date: HTMLElement | null = null;
   let row: HTMLElement | null = null;
   let hide = 0;
   let padWas = false;
 
+  /** What runs on by a clock that is not the film's waits while the film does, or while nobody sees it: his voice, the sound, and the words on the screen. */
+  const still = (on: boolean): void => {
+    voice.hold(on);
+    track.hold(on);
+    ui.holdCaption?.(on);
+    for (const a of date?.getAnimations() ?? []) {
+      if (on && a.playState === 'running') a.pause();
+      else if (!on && a.playState === 'paused') a.play();
+    }
+  };
   const wait = (on: boolean): void => {
     if (on === held) return;
     held = on;
-    voice.hold(on || document.hidden);
-    track.hold(on || document.hidden);
+    still(on || document.hidden);
   };
 
   /** Scene `i` begins: over the end of the one that is on (`across`), or by itself. */
@@ -120,14 +154,36 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     held = false;
     track.hold(false);
     engine.setAside(false);
+    if (shown === 'skipped' && water) theme()?.lay(THEME.level, THEME.tone, CLEARS); // (as low as the scene had it, that is no music to go on into the world by)
     stage?.end();
     [stage, ready] = [null, null];
     clearTimeout(hide);
     ui.hush?.();
     document.removeEventListener('visibilitychange', seen);
-    tell(shown); // (told before the screen goes: a card that follows is up before the mouse would be taken back)
+    if (water && !rises) sinks(shown, tell);
+    else tell(shown); // (told before the screen goes: a card that follows is up before the mouse would be taken back)
+    [water, rises] = [null, false];
     screen.close(true);
     muteMenus(false);
+  };
+
+  /** Its first picture stands: it comes up over the water, and its time begins. */
+  const rise = (): void => {
+    rises = false;
+    engine.setAside(true); // (the water was still to be heard)
+    pipeline.renderer.domElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: UP * 1000, easing: 'ease-in-out' });
+    ui.bars(true, UP);
+    water!.gives(stage!.beacon() ?? [0.5, 0.42], UP);
+    last = performance.now();
+  };
+  /** The water comes behind what it ended in, and that goes from over it: a light, into the sign's root; or the dark. */
+  const sinks = (shown: Shown, tell: (shown: Shown) => void): void => {
+    water!.takes();
+    const seconds = shown === 'seen' ? GATHERS : CLEARS;
+    ui.bars(false, seconds);
+    if (shown === 'seen' && !calm()) ui.gather!([0.5, FOOT], seconds);
+    else ui.fade('clear', seconds);
+    setTimeout(() => tell(shown), seconds * 1000);
   };
 
   /** What a scene fades by `now`, and has the theme do, that it has not yet. */
@@ -146,8 +202,14 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
 
   /** Out of this scene, into `to` or, past the last, to the end. */
   const leave = (to: number): void => {
-    if (!rolling) passed ||= to >= scenes.length;
+    if (!rolling && !passed && to >= scenes.length) {
+      passed = true;
+      water?.made(1); // (that it was heard is seen: the last of the lights come at once)
+      giveUp();
+    }
     if (!rolling || (leaving && leaving.to >= to)) return;
+    const ends = scenes[index].beats?.at(-1);
+    if (to >= scenes.length && index === scenes.length - 1 && ends && ends.fade !== 'clear' && done.has(ends)) return; // (it is on its way out already, into its own light or dark)
     const secs = to >= scenes.length ? END : LEAVE;
     leaving = { to, left: secs };
     voice.stop();
@@ -166,9 +228,8 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
   };
   const seen = (): void => {
     last = performance.now(); // (the time it was away is not the film's)
-    voice.hold(document.hidden || held);
-    track.hold(document.hidden || held);
-  }; // a window put away stops the frames, and so the film: its voice and its sound wait with it
+    still(document.hidden || held);
+  }; // a window put away stops the frames, and so the film: its voice, its sound and its words wait with it
 
   const page: Page = {
     back: () => leave(scenes.length),
@@ -193,6 +254,12 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     },
   };
 
+  /** What is heard in it is sent for: its scenes' sound, and what the narrator says. */
+  const hear = (film: Film): Promise<unknown> => {
+    voice.ahead(NARRATOR, film.scenes.flatMap((s) => (s.say ? [s.say] : [])));
+    return track.load(film.scenes.map((s) => s.id));
+  };
+
   /** The scene this one comes in over, `dt` seconds on. */
   const under = (dt: number): Ending | null => {
     const join = scenes[index].into;
@@ -206,36 +273,48 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
     get open() {
       return over !== null;
     },
+    bring(film) {
+      void bringFilm(film, SETS);
+      void hear(film);
+    },
     async prepare(film, made) {
       if (ready === film.id) return;
       stage?.end();
-      stage = createFilmStage(pipeline, SETS);
-      const heard = track.load(film.scenes.map((s) => s.id));
-      voice.ahead(NARRATOR, film.scenes.flatMap((s) => (s.say ? [s.say] : [])));
-      await stage.prepare(film, async (share) => made?.(share));
+      const its = (stage = createFilmStage(pipeline, SETS));
+      its.finely(ease.share); // (as the last one had to be drawn on this machine)
+      const heard = hear(film);
+      await its.prepare(film, async (share) => {
+        if (its !== stage) throw PASSED; // (nobody waits for it any more)
+        made?.(share);
+      });
       await Promise.race([heard, new Promise((late) => setTimeout(late, SOUND_WAITS))]);
-      ready = film.id;
+      if (its === stage) ready = film.id;
     },
-    play(film) {
-      ui.bars(true, 0);
-      ui.fade('black', 0);
+    play(film, from) {
+      water = from ?? null;
+      [rises, passed] = [!!water, false];
+      [index, at, padWas] = [0, 0, true]; // (what is pressed before it begins is not said of a scene of the last one)
+      if (!water) {
+        ui.bars(true, 0);
+        ui.fade('black', 0);
+        engine.setAside(true);
+      }
       muteMenus(true);
-      engine.setAside(true);
       scenes = film.scenes.map(told);
-      passed = false;
       const shown = new Promise<Shown>((resolve) => (over = resolve));
       screen.show(page);
       document.addEventListener('visibilitychange', seen);
       const roll = (): void => {
         if (!over) return;
-        if (passed) return finish('skipped');
         [rolling, last] = [true, performance.now()];
         begin(0);
         stir();
+        if (row) row.dataset.keys = ''; // (by which a tool that looks on finds that the keys pass it over now)
       };
-      player.prepare(film).then(roll, (error: unknown) => {
-        console.error('film', film.id, error);
-        finish('failed');
+      const unwanted = new Promise<never>((_, no) => (giveUp = () => void Promise.resolve(water?.settled()).then(() => no(PASSED))));
+      Promise.race([player.prepare(film, water?.made).then(() => water?.settled()), unwanted]).then(roll, (error: unknown) => {
+        if (error !== PASSED) console.error('film', film.id, error);
+        finish(error === PASSED ? 'skipped' : 'failed');
       });
       return shown;
     },
@@ -285,6 +364,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
         if (!before && ease.cut()) stage.finely(ease.share); // (not where one scene goes over into another: there nothing is cut)
       }
       stage.draw(s, Math.min(at, length), calm() ? 0 : 1, before);
+      if (rises) rise();
     },
     lift(seconds = 0) {
       const gone = (): void => void (over || ui.wipe());

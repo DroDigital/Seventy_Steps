@@ -17,8 +17,8 @@ import { DIRS } from '../world/worldMap';
 import { cutAway, type CutBox } from './cutAway';
 import { box } from './meshKit';
 import type { Rgb } from './palette';
-import { dressDoor, dressWall } from './shellFacade';
-import { houseRoom } from './shellHouse';
+import { dressDoor, dressWall, stoodBefore } from './shellFacade';
+import { houseRoom, planRoof, type RoomRoof } from './shellHouse';
 import type { Group } from './siteMeshes';
 import { vaultOf } from './vaults/vaultPieces';
 
@@ -69,13 +69,22 @@ function* worn(d: DungeonLayout, parts: readonly Part[]): Generator<ShellPiece, 
   const seed = Math.abs(Math.round(d.origin.x * 3 + d.origin.z * 7));
   const lookOf = (r: RoomLayout) => houseShell(d.def.id, roomKitId(d.def.id, { kit: r.def.kit, sunk: floorRange(r)[0] < d.base - 1.5 }));
   const above = (r: RoomLayout): boolean => floorRange(r)[0] >= d.base - 1.5;
+  const housed = (r: RoomLayout) => {
+    const kit = kitOfRoom(d, r);
+    return kit.shell === 'building' && kit.roof !== 'open' && above(r) ? lookOf(r) : null;
+  };
+  const roofs = new Map<RoomLayout, RoomRoof>(); // every room's roof is planned before the first is built
+  for (const r of d.rooms) {
+    const look = housed(r);
+    if (look) roofs.set(r, planRoof(d, r, look, seed, roofs.size === 0));
+  }
   let entrance = true; // the first house room above the ground (the entrance's, as the rooms are listed) bears the tower
   for (const r of d.rooms) {
     const kit = kitOfRoom(d, r);
     if (kit.roof === 'beams' && !vaultOf(d, r)) yield* beams(r).map((geo) => ({ texture: 'wood' as const, geo, within: true as const }));
-    const look = kit.shell === 'building' && kit.roof !== 'open' && above(r) ? lookOf(r) : null;
+    const look = housed(r);
     if (look) {
-      yield* houseRoom(d, r, look, seed, entrance);
+      yield* houseRoom(d, r, look, seed, entrance, roofs);
       entrance = false;
     }
   }
@@ -85,6 +94,6 @@ function* worn(d: DungeonLayout, parts: readonly Part[]): Generator<ShellPiece, 
     const kit = kitOfRoom(d, r);
     if (kit.roof === 'open' || kit.shell !== 'building' || !above(r)) continue;
     const look = lookOf(r);
-    if (look) yield* grounded(d, p) ? dressWall(p, bankEnds(d, parts, p), look, seed) : dressDoor(p, look, r.level);
+    if (look) yield* grounded(d, p) ? dressWall(p, bankEnds(d, parts, p), look, seed, stoodBefore(p, parts)) : dressDoor(p, look, r.level);
   }
 }

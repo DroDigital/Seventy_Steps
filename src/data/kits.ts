@@ -32,6 +32,7 @@ export interface DungeonKit {
   shell: 'mound' | 'building' | 'none'; // outside: earth and rock heaped over it, a building's roof, or bare ruins
   banked?: boolean; // an open room the hill is heaped about, to its walls' broken tops (2026-12-23: world/moundHill.ts; Sentinel Hill was a box of rock walls in a field)
   below?: string; // (a KitId) the kit of rooms sunk below the entrance (a house's cellar is not of boards)
+  aloft?: boolean; // 2026-12-31: open overhead, and yet its light comes from above, not from the land's low moon (data/moonlight.ts): it lies under the sea
   gloom: number; // round 58: how dark its roofed rooms are kept, 0..1 (world/gloom.ts: DUNGEON_LIGHT): the lantern is what is walked by in a crypt, a cellar and a mine; a library, a church and a marble hall have their candles
 }
 
@@ -48,7 +49,7 @@ export const KITS = {
   marble: { wall: 'marble', floor: 'marble', tone: [0.9, 0.86, 0.8], mix: 0.3, trim: 'masonry', flames: 0.5, roof: 'vault', sound: 'house', shell: 'building', gloom: 0.62 },
   hill: { wall: 'rock', floor: 'mud', tone: [0.64, 0.66, 0.6], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', banked: true, gloom: 0.5 },
   drowned: { wall: 'drowned', floor: 'wrack', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'vault', sound: 'drowned', shell: 'mound', gloom: 0.9 },
-  sunken: { wall: 'drowned', floor: 'wrack', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', banked: true, gloom: 0.5 }, // the drowned temple, its vault fallen (round 24: Dagon and Hydra stood fifteen metres tall, and the vault's slab, six up, pushed them out through the wall; round 61: they are eleven and ten and a half)
+  sunken: { wall: 'drowned', floor: 'wrack', tone: [0.52, 0.64, 0.6], mix: 0.65, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', banked: true, aloft: true, gloom: 0.5 }, // the drowned temple, its vault fallen (round 24: Dagon and Hydra stood fifteen metres tall, and the vault's slab, six up, pushed them out through the wall; round 61: they are eleven and ten and a half)
   elder: { wall: 'elder', floor: 'rosette', tone: [0.84, 0.86, 0.88], mix: 0.5, trim: 'none', flames: 0, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },
   basalt: { wall: 'basalt', floor: 'octa', tone: [0.42, 0.42, 0.47], mix: 0.65, trim: 'masonry', flames: 0, roof: 'vault', sound: 'cave', shell: 'mound', gloom: 0.9 },
   tsath: { wall: 'frieze', floor: 'keyed', tone: [0.55, 0.6, 0.74], mix: 0.55, trim: 'masonry', flames: 0.5, roof: 'open', sound: 'open', shell: 'none', gloom: 0.5 },

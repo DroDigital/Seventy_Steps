@@ -60,6 +60,7 @@ function openness(p: PoseInput | undefined, i: number): number {
     // open to balance a cut or a recoil, closed through a tumble; a death lets the tension go once
     const t = frame - 0.35 * i;
     if (def.hold) return 0.8 * smoothstep(t, 6, 42);
+    if (def.raps) return -smoothstep(t, 2, 11) * (1 - smoothstep(t, def.raps[def.raps.length - 1] + 5, def.frames - 6)); // a fist to knock with, let go of as he listens
     const cue = def.hit?.window ?? def.parry ?? def.motion?.window;
     const reach = cue ? Math.max(4, cue[0]) : 6;
     const relax = cue?.[1] ?? def.frames * 0.45;
@@ -67,9 +68,10 @@ function openness(p: PoseInput | undefined, i: number): number {
     return (move === 'roll' ? -0.75 : 0.85) * weight;
   }
   const pace = smoothstep(p.speed, 0, 5);
-  const flex = Math.sin(p.stride - 0.3 - 0.15 * i);
+  const going = smoothstep(p.speed, 0.2, 1.2);
+  const flex = Math.sin(p.stride - 0.3 - 0.28 * i); // (they go after the hand as it does after the arm, the little finger last)
   const drift = Math.sin(breathe(p.time) - 0.21 * i);
-  return lerp(lerp(0.05 * drift, -0.42 - 0.1 * flex, pace) - (p.guard ? 0.18 : 0), 0.8, p.kneel ?? 0);
+  return lerp(lerp(0.05 * drift, -0.4, pace) - 0.13 * going * flex - (p.guard ? 0.18 : 0), 0.8, p.kneel ?? 0);
 }
 
 const a = new THREE.Quaternion();

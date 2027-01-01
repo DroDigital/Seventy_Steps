@@ -6,19 +6,23 @@
  * in a cone that widens with the range to what it is aimed at, so a small or far foe is more often missed
  * (the smaller the body, the narrower the mark), and what does hit it hits for less. A shot that keeps
  * under half its damage no longer interrupts. A boss takes a share of a shot, is not interrupted again
- * at once, and no shot ripostes (round 60: a carry of rounds alone felled the human-sized horrors).
+ * at once, and no shot ripostes (round 60: a carry of rounds alone felled the human-sized horrors). A silver round (2026-12-27) does what
+ * lead does, and more to what has been a man and is one no longer: the ghouls, the risen dead, the witches and wizards who would not die
+ * (the bestiary's "hurt by silver"). A shot may be a critical strike, as a blow may (keen.ts).
  */
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import { BOSS, COMBAT } from '../data/tuning';
-import { raycast } from '../world/colliders';
+import { BOSS, COMBAT, GUN } from '../data/tuning';
+import { landsAt, raycast } from '../world/colliders';
 import { moveDef } from './actions';
 import type { ShotDef } from '../data/moves';
 import { capsuleGap2, strike, targetsOf, type Blow } from './combat';
-import { isAbsent, type Game } from './components';
+import { isAbsent, isHorror, type Game } from './components';
+import { defOf } from './creatures';
 import { falloff, gunEdge, scatterAt, shotDamage } from './gun';
 import { nearestPart } from './hurtParts';
+import { keenRoll } from './keen';
 import { aimPoint } from './lockOn';
 import { asSeat } from './seats';
 
@@ -79,10 +83,14 @@ export function shotSystem(g: Game): void {
   }
 }
 
+/** Whether silver hurts `target` more than lead does. */
+export const silverHurts = (g: Game, target: Entity): boolean => !!defOf(g, target)?.weak?.includes('silver');
+
 /** The shot leaving the muzzle: the round spent, its line, what it meets; the blow it lands, for the caller to strike with. */
 function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow } | null {
   const { transform } = g.ecs.c;
   const mine = id === g.player.id;
+  const silver = mine && g.player.silvered;
   const tr = transform.get(id)!;
   const from = { x: tr.pos.x, y: tr.pos.y + COMBAT.muzzleHeight, z: tr.pos.z };
   let dir = aimDir(g, id, from, tr.yaw);
@@ -92,12 +100,18 @@ function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow 
     dir = strayed(g, dir, scatterAt(aimed.along * shot.range, g.player.gun));
   }
   const { along, target } = firstHit(g, id, from, dir, shot.range);
-  const end = { x: from.x + dir.x * shot.range * along, y: from.y + dir.y * shot.range * along, z: from.z + dir.z * shot.range * along };
-  g.events.emit('Shot', { shooter: id, from, to: end, target });
+  const at = (share: number): V3 => ({ x: from.x + dir.x * shot.range * share, y: from.y + dir.y * shot.range * share, z: from.z + dir.z * shot.range * share });
+  const end = at(target === null && along < 1 ? landsAt(g.world, from, at(1)) : along); // (in the ground itself: it is seen, heard and breaks things where it ends)
+  g.events.emit('Shot', { shooter: id, from, to: end, target, ...(silver && { silver }) });
   if (target === null) return null;
   const [d, level] = [along * shot.range, mine ? g.player.gun : 0];
-  const share = mine && g.ecs.c.fight.has(target) ? BOSS.shot : 1; // a horror takes a share of it (round 60)
-  const damage = (mine ? shotDamage(shot.damage, d, level) : shot.damage) * share;
+  const horror = isHorror(g, target);
+  const share = mine && horror ? BOSS.shot : 1; // a horror takes a share of it (round 60)
+  const bites = silver && silverHurts(g, target);
+  const bite = bites ? 1 + (GUN.silver.weight - 1) * (horror ? GUN.silver.horror : 1) : 1;
+  const keen = mine ? keenRoll(g, id, target, GUN.keen) : 1;
+  const weight = share * bite * keen;
+  const damage = (mine ? shotDamage(shot.damage, d, level) : shot.damage) * weight;
   const kept = mine ? falloff(d, level) : 1;
-  return { target, blow: { damage, ...(mine && { edge: gunEdge(level) }), poise: shot.poise * kept * share, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true } };
+  return { target, blow: { damage, ...(mine && { edge: gunEdge(level) }), poise: shot.poise * kept * weight, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true, ...(keen > 1 && { keen: true }), ...(bites && { silver: true }) } };
 }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { LIGHTS } from '../src/data/tuning';
-import { colliderShadowMesh } from '../src/render/colliderShadow';
+import { colliderMesh } from '../src/render/colliderMesh';
 import { clearOf, createLightSight, type Sighted } from '../src/render/lightSight';
 import { loadModels } from '../src/render/modelKit';
 import { propJob } from '../src/render/propMeshes';
@@ -277,7 +277,8 @@ describe('what stands in a place does not put out the lights of it', () => {
       for (const _ of dungeonPieces(d, lights)) void _;
       for (const b of bars) {
         const own = partCollider(b);
-        expect(colliderShadowMesh([own]), d.layout.def.id).toBeNull(); // (it shut the lantern in like a wall)
+        expect(own.lightPass, d.layout.def.id).toBe(true); // (it shut the lantern in like a wall)
+        expect(colliderMesh([own]), d.layout.def.id).toBeNull();
         const open = { ...w, near: (...q: Parameters<NonNullable<typeof w.near>>) => w.near!(...q).filter((c) => !sameCollider(c, own)) };
         const alongX = b.max.x - b.min.x > b.max.z - b.min.z;
         const mid = { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 };

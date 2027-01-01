@@ -11,6 +11,7 @@ import { forgetBodies } from '../src/render/film/bodies';
 import { bindFaces, facing, layFaces } from '../src/render/film/clothFaces';
 import { giveNets, readNets } from '../src/render/film/coatNets';
 import { actor, type Actor } from '../src/render/film/filmCast';
+import { cutAway } from '../src/render/film/finer';
 import { giveHand, readHand } from '../src/render/film/handModel';
 import { placesOf } from '../src/render/film/places';
 import { tweed } from '../src/render/film/redress';
@@ -159,6 +160,43 @@ describe('somebody in a coat', () => {
     expect(after).toEqual(before);
     forgetBodies();
     expect(sleeper({ who: 'gilman' } as Parameters<typeof sleeper>[0]).f.skin!.mesh.geometry, 'when a film is over').not.toBe(skins[0].mesh.geometry);
+  });
+});
+
+describe('a coat that is cut once it is on', () => {
+  /** Of every face, how long its longest side is where the cloth has it: its corners by the four points of the mesh each lies on. */
+  const longest = (a: Actor): number[] => {
+    const { mesh } = a.f.skin!;
+    const [face, on] = ['aFace', 'aCloth'].map((n) => attribute(mesh.geometry, n));
+    const page = ((mesh.material as THREE.ShaderMaterial).uniforms.uCloth.value as THREE.DataTexture).image.data as Float32Array;
+    const place = (v: number): number[] | null => {
+      if (on.getW(v) > 0.5) return null; // (skin)
+      const [s, t] = [on.getX(v), on.getY(v)];
+      const share = [(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t];
+      return [0, 1, 2].map((e) => share.reduce((sum, w, k) => sum + w * page[face.getComponent(v, k) * 4 + e], 0));
+    };
+    const index = mesh.geometry.index!.array;
+    const out: number[] = [];
+    for (let i = 0; i < index.length; i += 3) {
+      const its = [0, 1, 2].map((k) => place(index[i + k]));
+      if (its.every((p) => p)) out.push(Math.max(...its.map((p, k) => Math.hypot(...p!.map((x, e) => x - its[(k + 1) % 3]![e])))));
+    }
+    return out;
+  };
+  it('ends where it was cut, and throws nothing of itself elsewhere (2027-01-01)', () => { // (the points a cut makes lay on meshes that were named by the mean of two numbers: a leaf of a sleeper's shirt stood on the sheet)
+    const a = sleeper({ who: 'zamacona' });
+    asMade(a);
+    a.clothes!.lay(null);
+    const before = longest(a).reduce((most, x) => Math.max(most, x), 0);
+    const whole = a.f.skin!.mesh.geometry;
+    for (const height of [1.18, 1.3, 1.41]) {
+      a.f.skin!.mesh.geometry = whole;
+      cutAway(a.f, (g) => (v) => attribute(g, 'position').getY(v) - height);
+      const faces = longest(a);
+      expect(faces.length).toBeGreaterThan(300);
+      expect(faces.reduce((most, x) => Math.max(most, x), 0), `cut at ${height} m`).toBeLessThan(before + 0.025); // (an edge that was cut lies where one of its ends does)
+    }
+    a.f.skin!.mesh.geometry = whole;
   });
 });
 

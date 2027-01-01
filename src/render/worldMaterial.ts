@@ -2,7 +2,8 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
-import { FX, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
+import { CAST_JOINTS } from '../data/lanternLook';
+import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
 import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
@@ -32,12 +33,17 @@ export function comparisonMap(size: number): THREE.DepthTexture {
 export const blankMoonMap = comparisonMap(1);
 blankMoonMap.needsUpdate = true;
 
+// Where no rain has fallen yet nothing keeps it off.
+const openShelterMap = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+openShelterMap.needsUpdate = true;
+
 const lanternPos = new THREE.Vector3();
 
 /** Shared by every world material (same uniform objects), so one update reaches them all. */
 export const worldUniforms = {
   uTime: { value: 0 },
   uHurried: { value: 0 }, // the night hurried on by a vigil's place (systems/clock.ts NIGHT): the windows follow (paneLife.ts)
+  uShutIn: { value: new THREE.Vector4(-1, 0, 0, 0) }, // which of the shut in the investigator is before, and how they stand behind their curtains (shutPane.ts; render/shutInLife.ts)
   uRes: { value: new THREE.Vector2(1, 1) },
   uSnap: { value: 0 },
   uAffine: { value: 0 },
@@ -51,9 +57,10 @@ export const worldUniforms = {
   uLean: { value: FX.displaceLean },
   uLightDir: { value: v3(LIGHT.dir).normalize() },
   uLightColor: { value: v3(LIGHT.color) },
+  uMoonRound: { value: 1 }, // 2026-12-31: the share of it that a thing takes which is not told from the side it is lit from (smoke, a spark, the dark side of a body): under the open sky less than all, for the low moon is made strong to fall aslant (data/moonlight.ts gain; render/nightFx.ts)
   uAmbient: { value: v3(LIGHT.ambient) },
   uHemi: { value: new THREE.Vector2(LIGHTING.ground, LIGHTING.sky) }, // the ambient on a surface facing down and facing up (round 39: it was one flat share for all)
-  uSheen: { value: new THREE.Vector2(LIGHTING.sheen.stone, LIGHTING.sheen.power) }, // damp stone catches the lights in a streak: strength, tightness
+  uSheen: { value: new THREE.Vector3(LIGHTING.sheen.stone, LIGHTING.sheen.power, 1) }, // damp stone catches the lights in a streak: strength, tightness; and uMoonRound again, for the world's fragment shader (shaders/world.ts)
   uFill: { value: new THREE.Vector3(...MATERIAL.fill) }, // 2026-12-12: the moon's fill on every face (shaders/material.ts; render/nightFx.ts takes it away under a roof)
   uLeafGlow: { value: new THREE.Vector3() }, // the light a realm's leaves and grass give of themselves (data/looks.ts `leaf`; render/realmLook.ts)
   uSoak: { value: 0 }, // the realm's standing damp (render/realmLook.ts eases it; data MATERIAL.soak)
@@ -63,14 +70,16 @@ export const worldUniforms = {
   uLanternPos: { value: lanternPos },
   uFlamePos: { value: lanternPos }, // 2026-12-23: the investigator's flame itself, by which he is lit (shaders/playerShade.ts); the lantern's own place where nothing says otherwise
   uLanternColor: { value: new THREE.Vector3() }, // black: off until a scene lights it (lantern.ts)
+  uLanternFar: { value: new THREE.Vector3(1, 1, 1) }, // what that is multiplied by at the rim of its pool (2026-12-28; shaders/lanternPool.ts)
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
   uLanternFacing: { value: LANTERN.facing },
   uLampBounds: { value: new THREE.Vector4(-1e9, -1e9, 1e9, 1e9) }, // unrestricted for standalone scenes
   uLamps: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // the world's nearest lights (worldLights.ts)
-  uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point light
+  uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point (said in full: a Vector4's own w is 1, and a lamp of a scene that lays none was a window that lit nothing) light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
+  uGone: { value: new THREE.Vector4(0, 0, 0, 1) }, // 2026-12-29: nothing past this plane is drawn (which way that lies, and how far off): whoever walks into a gate is in the land beyond it from its pane on (stepThrough.ts, which gives their own materials one of their own); here: there is none
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
   uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)
@@ -81,12 +90,12 @@ export const worldUniforms = {
   uMirrorGain: { value: 3 }, // a dim room is dimmer still in a mirror, and a mirror that shows nothing reads as a hole: what it shows is lifted
   uTwitch: { value: new THREE.Vector4() }, // the boughs that move with no wind: the yard's middle (x, z), its reach, how hard (shaders/twitch.ts, atm/boughs.ts; 0: none)
   uLampSlot: { value: Array.from({ length: LAMP_SLOTS }, () => -1) }, // the lamp shadow map each lamp has, or -1 (lampShadows.ts; round 35)
-  uLSMap: { value: [null, null, null] as (THREE.Texture | null)[] },
-  uLSView: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
-  uLSProj: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
-  uLSInfo: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  uLSAtlas: { value: null as THREE.Texture | null }, // 2026-12-27: the depths about each of them, six faces to a lamp (lampShadows.ts)
+  uLSAt: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
+  uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
+  uLampSteps: { value: Array.from({ length: Math.ceil(LAMP_SLOTS / 4) * 4 }, () => 0) }, // (a number to a lamp in one row, which the shader reads four to a vector) in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)
   uCharacterLight: { value: LIGHT.character },
   uLanternSelf: { value: LANTERN.self },
@@ -113,6 +122,10 @@ export const worldUniforms = {
   uWind: { value: 1 }, // how hard the wind blows the leaves and grass (shaders/world.ts SWAY): 1 on a calm night, more in a gale (weather.ts; round 34)
   uWindDir: { value: new THREE.Vector2(0.89, 0.45) }, // round 125: where it blows to, the realm's own (render/windField.ts)
   uDamp: { value: 0 }, // round 113: a drowned hall's wet floor (render/wetSheen.ts)
+  uShelterMap: { value: openShelterMap as THREE.Texture }, // 2026-12-31: what stands between the ground and the rain (render/rainShelter.ts draws it; shaders/shelter.ts reads it)...
+  uShelterMat: { value: new THREE.Matrix4() },
+  uShelter: { value: new THREE.Vector4(0, 0, -1, 0) }, // ...whether there is such a map, and the way the rain falls
+  uRain: { value: 0 }, // how hard it is raining now where the lens is: 0 none, 1 rain, more in a thunderstorm (weather.ts; the rings on a puddle: shaders/puddle.ts)
   uWet: wetness, // how soaked the ground is: 0 dry, 1 after hard rain (shaders/world.ts; weather.ts eases it; round 34)
   uShadowMap: { value: blankMoonMap }, // the moon's depth map, its matrix and its numbers (moonShadow.ts; round 34)
   uShadowMat: { value: new THREE.Matrix4() },
@@ -124,8 +137,7 @@ export const worldUniforms = {
   uFilmLit: { value: null as THREE.Texture | null },
   uFilmOpen: { value: null as THREE.Texture | null },
   uAround: { value: null as THREE.CubeTexture | null }, // what a film's brass and glass have about them (render/film/filmAround.ts)
-  uSunMap: { value: null as THREE.Texture | null }, // and its sun's two maps, to be read as they are (moonShadow.ts)
-  uSunFarMap: { value: null as THREE.Texture | null },
+  uFilmBeams: { value: new THREE.Vector3() }, // 1: that one of its three lamps with shadows lights nothing beside its map (render/film/filmMaps.ts)
   uLShadowMap: { value: null as THREE.Texture | null }, // the lantern's depth map, how it is looked through, and its numbers (lanternShadow.ts; round 34)
   uLShadowView: { value: new THREE.Matrix4() },
   uLShadowProj: { value: new THREE.Matrix4() },
@@ -134,6 +146,11 @@ export const worldUniforms = {
   uLShadow: { value: new THREE.Vector4() }, // strength (0: none), a texel, the bias, the offset
   uLSlab: { value: new THREE.Vector4() }, // the seat back that hides the driver's lantern from what lies behind it: half-width (0: none), low edge, high edge, the plane's z, in its own frame (round 57: mountViews.ts)
   uLSlabInv: { value: new THREE.Matrix4() }, // and the world to that frame
+  uCageWay: { value: new THREE.Matrix3() }, // 2026-12-28: what of the lantern itself, and of whoever carries it, stands in its light (render/lanternCast.ts, shaders/lanternCast.ts)
+  uCage: { value: new THREE.Vector4(0, 1, 0, 0) },
+  uMarchTurned: { value: 0 },
+  uCastLegs: { value: Array.from({ length: CAST_JOINTS }, () => new THREE.Vector4(0, -1e4, 0, 0.1)) },
+  uFontGlow: { value: new THREE.Vector3(1, 1, 1) },
   // Round 80, the coats of the land (data/coats.ts, render/coat.ts): what lies on the stones of the realm, in the world shader
   uCoatCol: { value: new THREE.Vector3(1, 1, 1) }, // the matter that lies on what faces up and into the wind (snow, sand, soot, slime)
   uCoatStain: { value: new THREE.Vector3(1, 1, 1) }, // what a stained surface's colour is multiplied by (brine, slime)
@@ -196,6 +213,7 @@ export interface WorldMaterialOptions {
   carving?: THREE.DataTexture; // a relief on its faces: a picture of heights over the whole of its UVs (0..1), and how deep it is cut, in its own texels
   carvedBy?: number;
   gloss?: readonly [strength: number, power: number, own: number]; // 2026-12-12: its highlight (shaders/material.ts); by default its texture's, MATERIAL.gloss, and a metal's where `neutralCloth` says it is one
+  stones?: boolean; // 2026-12-31: each of its stones stands by itself on the ground (render/floors/lay.ts), which is what lies between them: water that stands over it stands over their edges too (shaders/world.ts `rim`)
   proud?: number; // 2026-12-21: metres its faces stand out of what they are laid on, less a little: its form goes no deeper (render/displaceField.ts), or what lies behind would show through its joints
   grime?: readonly [streaks: number, moss: number]; // its weathering; by default its texture's, MATERIAL.grime, on what the realm's coat may lie on
   snow?: boolean; // 2026-12-23: open land: whichever of its layers are snow give way to what treads them and are lit as snow is (shaders/snow.ts)
@@ -216,6 +234,7 @@ export function glossOf(o: WorldMaterialOptions): readonly [number, number, numb
   if (o.emissive || o.surface || o.foliage || (o.opacity ?? 1) < 1 || o.panes) return [0, 1, 0];
   if (o.texture === 'cloth' && o.neutralCloth && !o.character) return MATERIAL.gloss.metal;
   if (o.character && o.texture !== 'hide') return [0, 1, 0];
+  if (o.texture === 'cloth' || o.texture === 'libraryRunner') return MATERIAL.woven;
   return MATERIAL.gloss[o.texture] ?? [0, 1, 0];
 }
 
@@ -225,14 +244,25 @@ export function grimeOf(o: WorldMaterialOptions): readonly [number, number] {
 }
 
 const textures = new Map<string, THREE.DataTexture>();
+const painted = new Map<string, Uint8Array>(); // off the page's thread, and not yet worn
+
+/** A surface's picture painted elsewhere (render/madeAhead.ts), its height in it: kept unless it was wanted before it came. */
+export function keepTexture(kind: TextureKind, seed: number, pixels: Uint8Array): void {
+  const key = `${kind}:${seed}`;
+  if (!textures.has(key)) painted.set(key, pixels);
+}
 
 /** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
 export function createTexture(kind: TextureKind, seed: number, detail = true): THREE.DataTexture {
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const pixels = generateTexture(kind, seed, detail);
-  packHeight(pixels, kind, seed);
+  let pixels = painted.get(key);
+  painted.delete(key);
+  if (!pixels) {
+    pixels = generateTexture(kind, seed, detail);
+    packHeight(pixels, kind, seed);
+  }
   const size = texelsOf(kind);
   const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it
@@ -269,7 +299,7 @@ export function foliageTexture(): THREE.DataTexture {
 const VARIATION: Partial<Record<TextureKind | 'metal', number>> = {
   stone: 0.06, slab: 0.06, rock: 0.06, brick: 0.06, cobble: 0.06, gravel: 0.06, shingle: 0.06,
   wood: 0.08, bark: 0.08, clapboard: 0.08, panel: 0.08, metal: 0.10, cloth: 0.04, libraryRunner: 0.04,
-  hewn: 0.06, rubble: 0.06, basalt: 0.06, octa: 0.06, rosette: 0.06, keyed: 0.06, wrack: 0.06, elder: 0.06, frieze: 0.06, drowned: 0.06, bone: 0.06, boards: 0.08, tomette: 0.06, starstone: 0.05, // (marble and onyx are polished: none)
+  hewn: 0.06, rubble: 0.06, basalt: 0.06, octa: 0.06, rosette: 0.06, keyed: 0.06, wrack: 0.06, elder: 0.06, frieze: 0.06, drowned: 0.06, bone: 0.06, boards: 0.08, joinery: 0.08, tomette: 0.06, starstone: 0.05, // (marble and onyx are polished: none)
 };
 
 // Centre the variation on each actual seeded texture so mip filtering returns
@@ -289,6 +319,9 @@ function meanValue(map: THREE.DataTexture): number {
 const SHEEN = 0.3; // what glows no more than this is stone with a sheen on it (a hidden bridge, a floating step) and keeps its relief; what glows more is a light
 /** What is clear and wet: a flask, a jar, a lamp's chimney (round 79; shaders/surfaces.ts). */
 export const CLEAR_GLASS = { texture: 'cloth', emissive: 0.1, opacity: 0.28, surface: 'glass' } as const satisfies WorldMaterialOptions;
+
+/** What a floor whose stones each stand by themselves is said to hold of water (surfaceRelief.ts `pool`, 0..1): all of it, and by being more than that, that it is one. */
+export const STONES = 2;
 
 /** `userData.emissive` keeps the base emissive level, so hit flashes can add to it and fade back. */
 export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMaterial {
@@ -319,6 +352,7 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       if (!slot) return;
       reliefSlots.set(slot, i * 4);
       if (o.proud) reliefSlots[i * 4 + 2] = Math.min(slot[2], o.proud);
+      if (o.stones) reliefSlots[i * 4 + 3] = STONES;
     });
   }
   // 2026-12-23: a layer of the land that is snow has -2 there: no relief of its own, but the snow's (shaders/snow.ts)

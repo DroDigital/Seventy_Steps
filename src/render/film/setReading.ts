@@ -106,7 +106,6 @@ export function readingRoom(): FilmSet {
     light.haze = { tone: [0.028 + 0.02 * dream, 0.036 + 0.05 * dream, 0.07 + 0.07 * dream], near: 16, far: dream > 0.5 ? 105 : 80, most: 1 };
     light.grade = dream > 0.5 ? [[0.012, 0.012, 0.03], [0.12, 0.17, 0.27], [0.45, 0.6, 0.6], [0.94, 1, 0.88]] : [[0.014, 0.012, 0.022], [0.19, 0.16, 0.2], [0.62, 0.52, 0.42], [1, 0.94, 0.8]];
     light.graded = 0.2;
-    light.bloom = 1.15;
     const s = sky.look;
     s.uTop.value.set(0.006 + 0.014 * dream, 0.009 + 0.012 * dream, 0.026 + 0.04 * dream);
     s.uLow.value.set(0.03 + 0.06 * dream, 0.04 + 0.13 * dream, 0.075 + 0.1 * dream);
@@ -129,7 +128,6 @@ export function readingRoom(): FilmSet {
     light.haze = { tone: [0.16 * on + 0.03, 0.14 * on + 0.03, 0.12 * on + 0.06], near: 16, far: 80, most: 0.5 };
     light.grade = [[0.012, 0.014, 0.022], [0.2, 0.175, 0.18], [0.7, 0.56, 0.42], [1.03, 0.98, 0.87]];
     light.graded = 0.28;
-    light.bloom = 1.3;
     const [dx, dy] = [light.sun.to[0], light.sun.to[1]];
     const s = sky.look;
     s.uTop.value.set(0.2 * on + 0.01, 0.24 * on + 0.012, 0.32 * on + 0.03);

@@ -9,6 +9,7 @@ import { skeleton, type Figure } from './figures';
 import { groundShade, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 import { trueUv } from './trueUv';
+import { casting } from './moonShadow';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 
 /** A figure with no limbs: a thing that lies where it is put. */
@@ -56,12 +57,13 @@ export function named(parent: THREE.Object3D, name: string, y = 0, x = 0, z = 0)
   return g;
 }
 
-export type LootMat = 'wood' | 'metal' | 'cloth' | 'stone' | 'glow' | 'glass' | 'liquid';
+export type LootMat = 'wood' | 'metal' | 'cloth' | 'stone' | 'smooth' | 'glow' | 'glass' | 'liquid';
 const MATS: Record<LootMat, WorldMaterialOptions> = {
   wood: { texture: 'wood' },
   metal: { texture: 'cloth', finish: 'metal', neutralCloth: true },
   cloth: { texture: 'cloth' },
   stone: { texture: 'hewn' },
+  smooth: { texture: 'cloth', finish: 'polished', neutralCloth: true }, // jade, marble, wax: no grain of its own
   glow: { texture: 'cloth', emissive: 1 },
   glass: { texture: 'cloth', emissive: 0.12, opacity: 0.3, surface: 'glass' },
   liquid: { texture: 'cloth', emissive: 0.55, opacity: 0.7, surface: 'liquid' },
@@ -75,6 +77,7 @@ export function put(f: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry
   const material = createWorldMaterial({ ...o, ...(!true1 && { uvScale: [0.5, 0.5] as const }), vertexColors: true, emissive: emissive ?? o.emissive ?? 0 });
   f.materials.push(material);
   const mesh = new THREE.Mesh(geo, material);
+  if (mat === 'wood' || mat === 'metal' || mat === 'cloth' || mat === 'stone') casting(mesh);
   if (mat === 'liquid' || mat === 'glass') mesh.renderOrder = mat === 'liquid' ? 1 : 2; // the glass over what it holds
   parent.add(mesh);
   return mesh;

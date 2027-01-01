@@ -117,26 +117,27 @@ describe('thunder is made to its distance (round 52)', () => {
 });
 
 describe('the weather bed is fuller (round 52)', () => {
-  it('rain, a storm and a gale each have their own mix; under a roof it is dull and a third as loud', () => {
+  it('rain, a storm and a gale each have their own mix; under a roof it is dull and quieter', () => {
     const rain = levelsOf('rain', 1, false);
     const storm = levelsOf('storm', 1, false);
     const gale = levelsOf('gale', 1, false);
-    expect(rain.rain).toBe(1);
+    expect(rain.heavy).toBe(1);
     expect(rain.gale).toBeLessThan(0.2);
-    expect(storm.rain).toBe(1);
+    expect(storm.heavy).toBe(1);
     expect(storm.gale).toBeGreaterThan(0.4);
     expect(storm.howl).toBeGreaterThan(0.3);
-    expect(gale.rain).toBe(0);
+    expect(gale.heavy).toBe(0);
     expect(gale.gale).toBe(1);
     expect(gale.howl).toBe(1);
-    expect(levelsOf('motes', 1, false)).toMatchObject({ rain: 0, patter: 0, gale: 0, howl: 0 });
-    expect(levelsOf('clear', 0, false)).toMatchObject({ rain: 0, gale: 0 });
+    expect(levelsOf('motes', 1, false)).toMatchObject({ light: 0, heavy: 0, gale: 0, howl: 0 });
+    expect(levelsOf('clear', 0, false)).toMatchObject({ light: 0, heavy: 0, gale: 0 });
     const roofed = levelsOf('storm', 1, true);
-    expect(roofed.rain).toBeCloseTo(storm.rain * 0.33, 5);
+    expect(roofed.heavy).toBeCloseTo(storm.heavy * 0.6, 5);
+    expect(roofed.gale).toBeCloseTo(storm.gale * 0.2, 5);
     expect(roofed.cutoff).toBeLessThan(1000);
     expect(storm.cutoff).toBeGreaterThan(10000);
-    expect(levelsOf('rain', 0.5, false).rain).toBeCloseTo(0.5, 5);
-    expect(levelsOf('rain', 9, false).rain).toBe(1);
+    expect(levelsOf('rain', 0.5, false).heavy).toBeLessThan(rain.heavy);
+    expect(levelsOf('rain', 9, false).heavy).toBe(1);
   });
 });
 

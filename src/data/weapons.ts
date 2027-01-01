@@ -7,9 +7,16 @@
 
 import { PLAYER_MOVES, type MoveDef, type MoveSet, type SwingAnim } from './moves';
 
+/** Its critical strikes (2026-12-27, asked; systems/keen.ts): how many blows in one find their mark, and what one that does weighs, times itself. */
+export interface Keen {
+  chance: number;
+  weight: number;
+}
+
 export interface WeaponDef {
   name: string;
   note: string; // how it handles, in a line
+  keen: Keen;
   moves: MoveSet; // its light1… and heavy1… chains
 }
 
@@ -85,11 +92,13 @@ export const WEAPONS = {
   cane: {
     name: 'Sword-cane',
     note: 'A blade in a walking stick. Quick enough, and it reaches.',
+    keen: { chance: 0.08, weight: 1.6 },
     moves: pick(['light1', 'light2', 'light3', 'heavy1', 'heavy2']),
   },
   axe: {
     name: "Woodsman's Axe",
     note: 'From the Whateley woodpile. Slow to lift; what it bites, it staggers.',
+    keen: { chance: 0.06, weight: 2 }, // seldom, and terribly
     moves: {
       light1: chop([60, -80], 'light2', 'overhead', 34, 19),
       light2: chop([-70, 70], 'light1', 'backhand', 38, 19),
@@ -100,6 +109,7 @@ export const WEAPONS = {
   razor: {
     name: 'Straight Razor',
     note: "A barber's razor from the Witch House. Four cuts before a cane finishes two; mind the short reach.",
+    keen: { chance: 0.15, weight: 1.6 }, // many small cuts, and one in seven finds a vein
     moves: {
       light1: cut([60, -60], 'light2', 'slash', 15),
       light2: cut([-60, 60], 'light3', 'backhand', 15),
@@ -142,6 +152,7 @@ export const WEAPONS = {
   cutlass: {
     name: "Obed Marsh's Cutlass",
     note: 'Off the Sumatra Queen, rusted at the basket. Wide cuts that find more than one foe.',
+    keen: { chance: 0.08, weight: 1.6 },
     moves: {
       light1: hew([80, -80], 'light2', 'slash', 25, 13),
       light2: hew([-80, 80], 'light3', 'backhand', 25, 13),
@@ -153,6 +164,7 @@ export const WEAPONS = {
   rapier: {
     name: "Zamacona's Espada",
     note: 'A Spanish sword of 1541, from the depths of K\'n-yan. It reaches past a foe\'s guard; mind its narrow line.',
+    keen: { chance: 0.12, weight: 1.8 }, // a point, put where it is meant to go
     moves: {
       light1: pierce('light2', 'thrust', 22, 11),
       light2: pierce('light1', 'thrust', 24, 11),

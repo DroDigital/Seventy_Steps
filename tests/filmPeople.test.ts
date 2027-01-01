@@ -12,7 +12,6 @@ import { npcLook } from '../src/data/npcLooks';
 import { forgetBodies } from '../src/render/film/bodies';
 import { actor, type Actor } from '../src/render/film/filmCast';
 import { alive } from '../src/render/film/filmLife';
-import { emptyHanded } from '../src/render/film/filmCast';
 import { lookAt, sit, stand, walk } from '../src/render/film/filmPoses';
 import { hold, plant, wristStrain } from '../src/render/film/filmReach';
 import { giveHand, readHand } from '../src/render/film/handModel';
@@ -20,6 +19,7 @@ import { giveMoves, readMoves } from '../src/render/film/moves';
 import { strain } from '../src/render/film/necks';
 import { letGo, matter } from '../src/render/film/setKit';
 import { loadFigureModels } from '../src/render/figureModels';
+import { parseLantern, setLanternModel } from '../src/render/lanternModel';
 import { createTexture } from '../src/render/worldMaterial';
 
 const CAST = [...KEEP.npcs, ...OPENING_CAST];
@@ -116,8 +116,23 @@ describe('the people of the films', () => {
     }
   });
 
+  it('leaves the lantern of his kit in the world, and all else that he has by him', async () => { // (the game has its model before any film: its brass, drawn by a program of its own, let none of them begin)
+    setLanternModel(await parseLantern(Uint8Array.from(readFileSync('public/lantern/lantern.s7m')).buffer));
+    try {
+      const { f } = actor('player');
+      expect(f.lamp, 'the lantern he has').toBeDefined();
+      const meshes: THREE.Mesh[] = [];
+      f.root.traverse((o) => o instanceof THREE.Mesh && meshes.push(o));
+      expect(meshes.filter((o) => o.userData.lantern).map((o) => o.name)).toEqual([]);
+      const drawn = new Set(meshes.map((o) => o.material as THREE.ShaderMaterial));
+      for (const m of f.materials) expect('FILM' in m.defines, drawn.has(m) ? 'what a film draws of him' : 'what it does not').toBe(drawn.has(m));
+    } finally {
+      setLanternModel(null);
+    }
+  });
+
   it('walks with empty arms that hang at the sides and swing against the legs', () => {
-    const a = emptyHanded();
+    const a = actor('player');
     const [hands, feet] = [[], []] as number[][];
     for (let gone = 0; gone < 1.4; gone += 0.1) {
       walk(a, gone, 0.95, gone);
@@ -136,7 +151,7 @@ describe('the people of the films', () => {
   });
 
   it('lays his coat over his knees as he sits, and no knee comes through it', () => {
-    const a = emptyHanded();
+    const a = actor('player');
     for (const time of [1, 3]) {
       sit(a, time, { height: 0.475 });
       a.coat!(time, true);

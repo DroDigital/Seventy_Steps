@@ -2,10 +2,10 @@
  * Photographs the films (2026-12-25, data/film.ts): any scene at any second, in its own set with no world made, so a picture costs a
  * second or two. A contact sheet of them all is laid beside them (sheet.png).
  *
- *   PLAYWRIGHT_MODULE=… node tools/film_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--res 2] [--jobs 3] [--each 1] [--print off] [scene[@seconds,seconds…] ...]
+ *   PLAYWRIGHT_MODULE=… node tools/film_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--res 2] [--jobs 3] [--each 1] [scene[@seconds,seconds…] ...]
  *
  * `--each n`: n moments of each shot (the middle, or spread through it), for the scenes named without seconds; no scenes: all of them.
- * `--print off`: before the films' print (data/filmStock.ts). `--res`: the picture's size over the game's own 400 × 225. `npm run dev` must be running. Needs Playwright (PLAYWRIGHT_MODULE).
+ * `--res`: the picture's size over the game's own 400 × 225. `npm run dev` must be running. Needs Playwright (PLAYWRIGHT_MODULE).
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const out = args[0];
 if (!out || out.startsWith('--')) throw new Error('usage: film_shots.mjs <out dir> [--url u] [--res n] [--jobs n] [--each n] [scene[@t,t] ...]');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const taken = new Set(['--url', '--res', '--jobs', '--each', '--print'].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const taken = new Set(['--url', '--res', '--jobs', '--each'].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const asked = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 const url = flag('--url', 'http://127.0.0.1:5173');
 const each = Number(flag('--each', '1'));
@@ -26,7 +26,7 @@ const open = async () => {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()) && console.error('page:', m.text().slice(0, 400)));
   page.on('pageerror', (e) => console.error('page:', String(e).slice(0, 600)));
-  await page.goto(`${url}/tools/film_shots.html?res=${flag('--res', '2')}&print=${flag('--print', 'on')}`);
+  await page.goto(`${url}/tools/film_shots.html?res=${flag('--res', '2')}`);
   await page.waitForFunction('window.labReady || window.labError', null, { timeout: 60000 });
   const error = await page.evaluate('window.labError');
   if (error) throw new Error(error);

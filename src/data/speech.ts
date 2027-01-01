@@ -22,7 +22,6 @@ export const wordsOf = (s: string): string => s.replace(TAG, '').toLowerCase().r
 /** A performed line as it is shown: its tags out. */
 export const plain = (say: string): string => say.replace(TAG, '').replace(/\s+/g, ' ').trim();
 
-/** FNV-1a over a string's UTF-16 units, in base 36. */
 /** What is shown of a performed line: its tags out, and a word set in capitals for emphasis let down again (a sentence's first keeps its capital). */
 export const shown = (say: string): string =>
   plain(say).replace(/\p{Lu}{2,}/gu, (w: string, at: number, all: string) => {
@@ -30,6 +29,7 @@ export const shown = (say: string): string =>
     return at === 0 || /[.!?…]["')\]]*\s$/.test(all.slice(0, at)) ? low[0].toUpperCase() + low.slice(1) : low;
   });
 
+/** FNV-1a over a string's UTF-16 units, in base 36. */
 function hash(s: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;

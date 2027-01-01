@@ -20,7 +20,10 @@ on:
       - 'package-lock.json'
       - 'src/ui/titleFlow.ts'
       - 'src/ui/titleScreen.ts'
-      - 'src/ui/brightnessCalibration.ts'
+      - 'src/ui/ready.ts'
+      - 'src/ui/deep.ts'
+      - 'src/boot.ts'
+      - 'index.html'
       - 'src/ui/settings.ts'
       - 'tools/package_mac.mjs'
       - 'tools/sdl_links.mjs'
@@ -169,8 +172,8 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: node tools/package_mac.mjs --universal --no-build
-      - name: Universal app starts
-        run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --verbose --timeout 90 --app "release/mac-universal/Seventy Steps.app/Contents/MacOS/Seventy Steps"
+      - name: Universal app starts # (what is made ready before the menu may take 45 s of it: src/ui/ready.ts)
+        run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --verbose --app "release/mac-universal/Seventy Steps.app/Contents/MacOS/Seventy Steps"
       - name: The Mac apps wear the Elder Sign (each icon, 48 px, is printed as base64 for the log)
         run: |
           for d in mac-arm64 mac mac-universal; do

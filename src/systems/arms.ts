@@ -32,7 +32,7 @@ export function takeUp(g: Game, id: string, from?: string): void {
   if (!isWeapon(id) || g.player.arms.includes(id)) return;
   g.player.arms.push(id);
   markNew(g, 'weapon', id);
-  g.events.emit('Notice', { text: t('n.newWeapon', { name: story(WEAPONS[id].name).toUpperCase() }) }); // the HUD names the button
+  g.events.emit('Notice', { text: t('n.newWeapon', { name: story(WEAPONS[id].name) }), must: true, mark: 'blade' }); // the HUD names the button
   g.events.emit('Found', { kind: 'weapon', id, from });
 }
 
@@ -152,7 +152,7 @@ export function registerArms(g: Game): void {
 export function giveStones(g: Game, n: number): void {
   if (n <= 0) return;
   g.player.stones += n;
-  g.events.emit('Notice', { text: t(n === 1 ? 'n.stone' : 'n.stones', { n }) });
+  g.events.emit('Notice', { text: t(n === 1 ? 'n.stone' : 'n.stones', { n }), mark: 'stone' });
 }
 
 /** How far each weapon owned is reinforced, fresh: none. */

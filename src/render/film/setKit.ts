@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LANTERN_CASTER } from '../colliderShadow';
+import { LANTERN_CASTER } from '../casterScene';
 import { box, tint, worldUv } from '../meshKit';
 import { modelPiecesOf } from '../modelKit';
 import { CASTER } from '../moonShadow';

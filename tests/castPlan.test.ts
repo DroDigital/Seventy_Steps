@@ -28,7 +28,7 @@ describe('how a cut-out leans', () => {
     expect(leanOf(Math.sin(deg(60)))).toBeGreaterThan(deg(20));
   });
 
-  it('makes a shadow `CAST.stretch` heights long under every moon the night has (a height of 21 to 63 degrees) where its light can give it so, as long as it can be above 60 degrees (1 / sin of the light\'s height), and the true length under a lower light', () => {
+  it('makes a shadow `CAST.stretch` heights long under every moon the night has (a height of 11 to 20 degrees, and any other) where its light can give it so, as long as it can be above 60 degrees (1 / sin of the light\'s height), and the true length under a lower light', () => {
     for (let e = 8; e <= 63; e += 1) {
       const reach = shadowReach(Math.sin(deg(e)));
       expect(reach, `${e} degrees`).toBeGreaterThanOrEqual(Math.min(1 / Math.sin(deg(e)), CAST.stretch) - 1e-6);
@@ -225,8 +225,8 @@ describe('the shadow shaders', () => {
     expect(SPRITE_VERT).toContain('(0.32 * w + 0.3) + vec3(0.0, 0.8, 0.0)'); // the moon's, toward it from the body's middle (the cut-out in the moon's map stands at the body)
     expect(SPRITE_VERT).toContain('lanternLit(origin + vec3(0.0, 0.8, 0.0)'); // the lantern's, at the body's middle
     expect(0.3).toBeGreaterThan(SHADOW.bias + SHADOW.offset);
-    expect(CAST.back).toBeGreaterThan(LANTERN_SHADOW.bias + 0.01 * LANTERN.range); // (the lantern's bias grows 1 cm a metre)
-    expect(CAST.back).toBeGreaterThan(LAMP_SHADOWS.bias + 0.012 * 10); // (a lamp's, 1.2 cm, and a lamp ten metres off)
+    expect(CAST.back).toBeGreaterThan(LANTERN_SHADOW.bias + 0.004 * LANTERN.range); // (the lantern's bias grows four millimetres a metre: shaders/shadow.ts)
+    expect(CAST.back).toBeGreaterThan(LAMP_SHADOWS.bias + 0.004 * 30); // (and a lamp's four millimetres: a stage's great light is thirty metres off)
   });
 
   it('write nothing but depth', () => {

@@ -2,10 +2,10 @@
  * Photographs every menu of the game (2026-12-23): each opened by itself over a still of the world, for an investigator halfway through
  * the dream, with no 3D renderer (tools/menu_shots.html), so a menu costs a second or two.
  *
- *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1&new=1"] [--reduced] [--check] [--jobs 4] [state ...]
+ *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1&new=1&flat=1"] [--reduced] [--check] [--jobs 4] [state ...]
  *
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
- * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, and `new=1` a journey just begun, its pages all but empty.
+ * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, `new=1` a journey just begun, its pages all but empty, and `flat=1` a computer that gives the menus no 3D.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
  * `--check` says of each page what runs over its box or is cut off by what holds it, what only a mouse can scroll to, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
@@ -40,22 +40,34 @@ const STATES = {
   settings_sharp: async (l) => { await l.paused(); await l.click(6, 700); await l.click(l.t('set.resolutionHigher'), 700); await l.focus(9); },
   settings_sound: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(1, 500); await l.focus(6); },
   settings_play: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(6); },
+  settings_minimap: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(l.t('set.minimap').toLowerCase()); await l.wait(500); await l.painted(); },
+  settings_tips: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(l.t('set.controlTips').toLowerCase()); await l.wait(500); await l.painted(); },
   settings_access: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(3, 500); await l.focus(6); },
   settings_controls: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(4, 500); await l.focus(7); },
   pause: (l) => l.paused(),
   pause_arena: (l) => l.paused(),
   pause_arms: async (l) => { await l.paused(); await l.focus(3); },
-  journal_quests: async (l) => { await l.paused(); await l.click(2, 900); },
-  journal_favour: async (l) => { await l.paused(); await l.click(2, 900); await l.focus('zadok'); await l.wait(500); },
-  journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); },
-  journal_docs: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(2, 600); await l.focus(8); },
-  journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); },
-  journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Ghoul').toLowerCase()); await l.wait(500); },
-  journal_horror: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Wilbur Whateley').toLowerCase()); await l.wait(700); },
+  journal_quests: async (l) => { await l.paused(); await l.click(2, 900); await l.painted(); },
+  journal_favour: async (l) => { await l.paused(); await l.click(2, 900); await l.focus('zadok'); await l.wait(500); await l.painted(); },
+  journal_door: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story("A Light on the Board").toLowerCase()); await l.wait(600); await l.painted(); },
+  journal_fetch: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story('The Cold Room').toLowerCase()); await l.wait(600); await l.painted(); },
+  journal_hunt: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story('Ward Two').toLowerCase()); await l.wait(600); await l.painted(); },
+  journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },
+  journal_docs: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(2, 600); await l.focus(8); await l.painted(); },
+  journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); await l.painted(); },
+  guide_door: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.door').toLowerCase()); await l.wait(500); await l.painted(); },
+  guide_keen: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.keen').toLowerCase()); await l.wait(500); await l.painted(); },
+  guide_lantern: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.lantern').toLowerCase()); await l.wait(900); await l.painted(); },
+  guide_hood: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.hood').toLowerCase()); await l.wait(900); await l.painted(); },
+  guide_shy: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.shy').toLowerCase()); await l.wait(700); await l.painted(); },
+  guide_silver: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.silver').toLowerCase()); await l.wait(500); await l.painted(); },
+  journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Ghoul').toLowerCase()); await l.wait(500); await l.painted(); },
+  journal_shy: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Mi-Go').toLowerCase()); await l.wait(700); await l.painted(); },
+  journal_horror: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Wilbur Whateley').toLowerCase()); await l.wait(700); await l.painted(); },
   arms: async (l) => { await l.paused(); await l.click(3, 900); await l.focus(1); },
   arms_relic: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(1); await l.focus(2); },
   arms_keep: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(2); await l.focus(1); },
-  achievements: async (l) => { await l.paused(); await l.click(4, 900); },
+  achievements: async (l) => { await l.paused(); await l.click(4, 900); await l.painted(); },
   coop: async (l) => { await l.paused(); await l.click(5, 900); },
   sign_level: (l) => l.rested(),
   sign_level_might: async (l) => { await l.rested(); await l.focus(7); },
@@ -68,6 +80,7 @@ const STATES = {
   sign_region: async (l) => { await l.rested(); await l.tab(3, 600); await l.click(5, 900); },
   sign_move: async (l) => { await l.rested(); await l.tab(1, 600); await l.click('›', 900); },
   shop: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(2); },
+  shop_vial: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(7); await l.wait(500); },
   find_weapon: async (l) => { l.g.player.arms.push('cutlass'); l.g.events.emit('Found', { kind: 'weapon', id: 'cutlass', from: 'Innsmouth' }); await l.wait(2600); l.finds.update(); await l.wait(900); },
   find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(7000); l.finds.update(); await l.wait(900); },
   find_keepsake: async (l) => { l.g.events.emit('Found', { kind: 'keepsake', id: 'campBoots', from: "Lake's Camp" }); await l.wait(2600); l.finds.update(); await l.wait(900); },
@@ -76,6 +89,9 @@ const STATES = {
   note: async (l) => { l.g.events.emit('Read', { name: Object.keys(l.DOCUMENTS).find((n) => l.DOCUMENTS[n].kind === 'note') }); await l.wait(1900); },
   tome: async (l) => { l.g.events.emit('Read', { name: 'Necronomicon' }); await l.wait(2600); },
   rise: (l) => l.risen('father_dagon'),
+  fallen: (l) => l.fallen('colour_shaft'), // (the dark after a death, with what the last blow teaches: the longest of those lines)
+  fallen_short: (l) => l.fallen('slam'),
+  journey: (l) => l.journey('dreamlands'), // (the dark of a first journey to a realm, with its epigraph)
   ending: async (l) => { l.g.events.emit('Ending', { id: 'seal' }); l.ending.show('seal'); await l.wait(9500); },
   ending_after: async (l) => { l.ending.show('seal'); await l.wait(800); await l.click(0, 9500); },
   ending_choices: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); if (l.choices().length) await l.click(0, 700); l.esc(); await l.wait(1500); }, // (a journey just begun has met nobody to tell of: its credits come at once)
@@ -85,6 +101,8 @@ const STATES = {
   map: async (l) => { l.map.show(); await l.chart(); await l.wait(900); },
   minimap: async (l) => { await l.minimap(); },
   map_near: async (l) => { l.map.show(); await l.chart(); l.press('KeyC'); for (let i = 0; i < 4; i++) l.press('Equal'); await l.wait(900); },
+  map_word: async (l) => { l.map.show(); await l.chart(); for (const code of ['KeyF', 'ArrowLeft', 'KeyF', 'Backspace']) { l.press(code); await l.wait(200); dispatchEvent(new KeyboardEvent('keyup', { code })); } await l.wait(500); },
+  map_word_key: async (l) => { l.map.show(); await l.chart(); l.press('KeyL'); await l.wait(500); for (const code of ['KeyF', 'ArrowLeft', 'KeyF', 'Backspace']) { l.press(code); await l.wait(200); dispatchEvent(new KeyboardEvent('keyup', { code })); } await l.wait(500); },
   map_dream: async (l) => { l.map.show(); await l.chart(); l.press('KeyE'); await l.chart(); await l.wait(900); },
   map_sign: async (l) => { l.map.show(); await l.chart(); await l.wait(600); l.press('Tab'); await l.wait(700); },
   map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.chart(); await l.wait(600); l.press('KeyL'); await l.wait(500); l.press('Tab'); await l.wait(700); },
@@ -92,6 +110,9 @@ const STATES = {
   run_card: async (l) => { l.plate(); await l.wait(500); },
   curios: (l) => l.curios(),
   people: (l) => l.curios([]),
+  people_doors: (l) => l.curios([], 'doors'),
+  curios_errands: (l) => l.curios([0, 1.2], l.ERRAND_IDS.map((x) => `errand:${x}`)),
+  curios_oils: (l) => l.curios([0, 1.2], l.LANTERN_OIL_IDS),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
@@ -127,7 +148,7 @@ const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const { chromium } = pw.chromium ? pw : pw.default;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
 /** The screens that cannot be left by a key, and what is another journey's: each is taken on a page of its own. */
-const ALONE = /^(find_|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
+const ALONE = /^(find_|fallen|journey$|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
 const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
 let bad = 0;
 /** One page of the lab, taking the states that are left one after another. */
