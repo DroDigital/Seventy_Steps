@@ -440,7 +440,9 @@ function deckParts(m: Making): void {
         const a = p.from + by * s.closed;
         endFace(m, k.index, o, Math.cos(a) * by, Math.sin(a) * by, hr, s.solid!, s.y0 + ((s.y1 - s.y0) * s.closed) / whole - s.thick);
       }
-      edgeParts(m, k.edges, k.index, [], (e) => (Math.min(e.ya, e.yb) <= s.y0 + ((s.y1 - s.y0) * (s.closed ?? 0)) / whole ? s.solid! : Math.min(e.ya, e.yb) - s.thick));
+      const shut = Math.max(0, s.closed ?? 0);
+      const full = (y: number): boolean => shut > 0 && (s.y1 - s.y0 < 0.02 ? shut >= whole - 0.02 : y <= s.y0 + ((s.y1 - s.y0) * shut) / whole);
+      edgeParts(m, k.edges, k.index, [], (e) => (full(Math.min(e.ya, e.yb)) ? s.solid! : Math.min(e.ya, e.yb) - s.thick));
       continue;
     }
     const f = alongLongest(s.region, c.frame);

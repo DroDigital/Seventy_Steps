@@ -24,7 +24,7 @@ import { colliderBounds, toBoxFrame, type Collider } from '../colliders';
 import type { DungeonLayout } from '../dungeonKit';
 import { inBox, inside, toFrame } from './outline';
 import type { Solids } from './solids';
-import { inThroat, standsIn } from './surfaces';
+import { floorsIn, inThroat, standsIn } from './surfaces';
 import type { ChamberLayout, Surface } from './types';
 
 /** How a link is gone along. Used as a mask of what one may use. */
@@ -69,6 +69,7 @@ const NEAR = 0.27; // metres from a solid, nearer than which there is no place: 
 const TALL = CHAMBER.body.h;
 const STEP = CHAMBER.step;
 const LINE = 0.45; // metres between the places of a line of its own
+const LINED = 0.02; // metres behind a face's line that are still before it: a place drawn on the very line is no place
 const TIE = 0.85; // metres within which such a line is tied to the grid
 
 /** Whether a collider has anything to say to a body whose feet are at `y`, as `pushOut` (world/colliders.ts) asks it. */
@@ -83,7 +84,7 @@ function gapOf(c: Collider, x: number, z: number): number {
   if (c.kind === 'cylinder') return Math.max(0, Math.hypot(x - c.x, z - c.z) - c.radius);
   if (c.kind === 'box') return Math.hypot(Math.max(c.min.x - x, 0, x - c.max.x), Math.max(c.min.z - z, 0, z - c.max.z));
   const q = toBoxFrame(c, x, z);
-  if (c.side && q.z <= c.hz) return Infinity;
+  if (c.side && q.z < c.hz - LINED) return Infinity;
   return Math.hypot(Math.max(Math.abs(q.x) - c.hx, 0), Math.max(Math.abs(q.z) - c.hz, 0));
 }
 
@@ -215,7 +216,8 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
 
   // How far each is from the solids about it.
   const stop: Collider[] = [];
-  for (const s of solids.parts) if (s.what !== 'roof') stop.push(s.collider);
+  const tops = q.list.map((c) => c.surfaces.reduce((y, s) => Math.max(y, s.y1), -Infinity) + TALL);
+  for (const s of solids.parts) if (s.what !== 'roof' || (s.collider.kind === 'obox' ? s.collider.y0 : -Infinity) < tops[s.room]!) stop.push(s.collider); // (a roof, where it comes down to one's head)
   for (const c of stop) measure(c, x0, z0, nx, nz, mine, p);
   const free = (n: number): boolean => p.clear[n]! >= NEAR;
 
@@ -336,18 +338,23 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     return best;
   };
 
-  /** Every place near (x, z) on the highest floor under a height; what one falls on. */
-  const under = (x: number, y: number, z: number): number => {
-    let [best, top] = [-1, -Infinity];
-    for (let i = Math.max(0, Math.floor((x - 0.6 - x0) / G)); i <= Math.min(nx - 1, (x + 0.6 - x0) / G); i++) {
-      for (let j = Math.max(0, Math.floor((z - 0.6 - z0) / G)); j <= Math.min(nz - 1, (z + 0.6 - z0) / G); j++) {
-        for (let q = mine.first[i * nz + j]!; q < mine.first[i * nz + j + 1]!; q++) {
-          const n = mine.at[q]!;
-          if (free(n) && p.y[n]! < y - STEP && p.y[n]! > top + 0.01) [best, top] = [n, p.y[n]!];
-        }
-      }
-    }
-    return best;
+  /**
+   * Where one comes down who steps off over (x, z) from a height: the place of the net there, or -1 where a wall, a rail or a plank partition stands before it, or nobody can stand beneath. `edge`: what
+   * one stepped off, and the way one went; the place is beyond it, never back under the floor one came from.
+   */
+  const lands = (c: ChamberLayout, x: number, y: number, z: number, edge?: XZ & { nx: number; nz: number }): number => {
+    const room = (at: number, px: number, pz: number): boolean => {
+      for (const k of about(px, pz)) if (!(k.kind === 'obox' && k.edge) && meetsBody(k, at) && gapOf(k, px, pz) < NEAR - 0.05) return false;
+      return true;
+    };
+    if (!room(y, x, z)) return -1;
+    let floor = -Infinity;
+    for (const f of floorsIn(c, x, z)) if (f < y - STEP && f > floor) floor = f;
+    if (floor === -Infinity || !room(floor, x, z)) return -1;
+    return beside(x, floor, z).find((n) => {
+      if (edge && (p.x[n]! - edge.x) * edge.nx + (p.z[n]! - edge.z) * edge.nz < 0.2) return false;
+      return [0.25, 0.5, 0.75].every((t) => room(floor, x + (p.x[n]! - x) * t, z + (p.z[n]! - z) * t));
+    }) ?? -1;
   };
   const falls = (from: number, to: number): void => {
     const deep = p.y[from]! - p.y[to]!;
@@ -368,7 +375,7 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
     const made = line(points).filter((i) => i >= 0);
     if (w.drop > STEP && w.b && made.length) {
       const m = w.mouths[1]!;
-      const to = under(m.x - m.out.x * 0.5, w.sill, m.z - m.out.z * 0.5);
+      const to = lands(w.b.chamber!, m.x - m.out.x * 0.55, w.sill, m.z - m.out.z * 0.55, { x: m.x, z: m.z, nx: -m.out.x, nz: -m.out.z });
       if (to >= 0) falls(made[made.length - 1]!, to);
     }
   }
@@ -447,7 +454,7 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
           const o: XZ = { x: e.a.x + dx * s, z: e.a.z + dz * s };
           const y = e.ya + ((e.yb - e.ya) * s) / long;
           const from = beside(o.x - dz * 0.5, y, o.z + dx * 0.5, 0.7)[0];
-          const to = from === undefined ? -1 : under(o.x + dz * 0.55, p.y[from]!, o.z - dx * 0.55);
+          const to = from === undefined ? -1 : lands(c, o.x + dz * 0.55, p.y[from]!, o.z - dx * 0.55, { ...o, nx: dz, nz: -dx });
           if (from !== undefined && to >= 0) falls(from, to);
         }
       }
@@ -455,7 +462,7 @@ export function navOf(d: DungeonLayout, solids: Solids): Nav {
   }
   for (const w of q.ways) {
     if (w.kind !== 'hatch') continue;
-    const to = under(w.x, w.sill, w.z);
+    const to = lands(w.b!.chamber!, w.x, w.sill - w.long - 0.5, w.z);
     if (to < 0) continue;
     w.throat.forEach((a, i) => {
       const b = w.throat[(i + 1) % w.throat.length]!;
@@ -492,7 +499,7 @@ function measure(c: Collider, x0: number, z0: number, nx: number, nz: number, mi
             const v = (x - c.x) * sin + (z - c.z) * cos;
             const du = Math.max(0, Math.abs(u) - c.hx);
             const dv = Math.max(0, Math.abs(v) - c.hz);
-            gap = c.side && v <= c.hz ? Infinity : Math.sqrt(du * du + dv * dv);
+            gap = c.side && v < c.hz - LINED ? Infinity : Math.sqrt(du * du + dv * dv);
           } else gap = gapOf(c, x, z);
         }
         if (gap < p.clear[n]!) p.clear[n] = gap;
