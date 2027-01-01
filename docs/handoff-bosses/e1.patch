@@ -4213,7 +4213,7 @@ index 000000000..2cc56b7b6
 +  });
 +});
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts
-index 12b599ea7..5dc9c510c 100644
+index 12b599ea7..04a8c318d 100644
 --- a/tests/bossGround.test.ts
 +++ b/tests/bossGround.test.ts
 @@ -8,22 +8,27 @@ import { readFileSync } from 'node:fs';
@@ -4257,13 +4257,14 @@ index 12b599ea7..5dc9c510c 100644
    };
    const step = speed * TICK;
    for (const [name, left, ahead, turned] of [['stand', 0, 0, 0], ['ahead', 0, step, 0], ['aside', step * 0.6, 0, 0], ['back', 0, -step * 0.6, 0], ['turn', 0, 0, Math.min(1.5, brain!.params.turnRate) * TICK]] as const) {
-@@ -75,15 +80,21 @@ const LYING = ADVERSARIES.filter((id) => motionOf(id)?.lies);
+@@ -75,15 +80,22 @@ const LYING = ADVERSARIES.filter((id) => motionOf(id)?.lies);
  describe('what of a great adversary comes down to the ground', () => {
    it.each(LYING)('of %s lies on it, bent and wrung no more than flesh is', (id) => {
      const model = modelOf(id);
 -    const { lies } = motionOf(id)!;
 +    const { lies, limp } = motionOf(id)!;
      const limb = model.bones.flatMap((b, i) => (lies!.test(b.name) ? [i] : []));
++    const grows = id === 'cthulhu'; // (from a face that he beats into the ground as he falls on it: there they begin; and as far as they curl of themselves they may)
 +    const bears = model.bones[limb[0]!]!.parent; // (where what bears it goes down into the ground itself, as a mouth does that dives, it takes the limb with it)
      const loose = new Set(model.chains.flatMap((c) => [...c.bones]));
 +    const first = (i: number): number => (lies!.test(model.bones[model.bones[i]!.parent]!.name) ? first(model.bones[i]!.parent) : i);
@@ -4277,22 +4278,22 @@ index 12b599ea7..5dc9c510c 100644
 -      low.of((Math.min(0, rest[1]) - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
 -      if (held[i]! < 2) continue;
 +      if (!k) goes.push({ in: at[bears * 3 + 1]! <= 0, low: new Worst() });
-+      const from = Math.min(0, rest[1], at[roots[k]! * 3 + 1]!); // (what grows from a face that is beaten into the ground begins there)
++      const from = Math.min(0, rest[1], grows ? at[roots[k]! * 3 + 1]! : 0);
 +      goes[goes.length - 1]!.low.of((from - at[i * 3 + 1]!) / model.height, `${name} ${where}`);
 +      if (held[i]! < 2 || limp?.of.test(name)) continue; // (a rope has no shape of its own: it is bent as it falls)
        const next = model.bones.find((b) => b.parent === i && lies!.test(b.name));
        if (!next || loose.has(i) || !lies!.test(model.bones[parent]!.name)) continue; // (what hangs loose bends as a whip does: modelPose.ts)
        // how far it is bent off how it rests on what bears it, and turned about its own length
-@@ -95,15 +106,160 @@ describe('what of a great adversary comes down to the ground', () => {
+@@ -95,15 +107,160 @@ describe('what of a great adversary comes down to the ground', () => {
        const own = pw * w - px * x - py * y - pz * z;
        const about = v.reduce((sum, u, c) => sum + u * d[c]!, 0);
        const across = Math.hypot(...v.map((u, c) => u - about * d[c]!));
 -      bent.of((2 * Math.atan2(across, Math.hypot(own, about))) / DEG, `${name} ${where}`);
 +      const [ox, oy, oz, ow] = [itself[i * 4]!, itself[i * 4 + 1]!, itself[i * 4 + 2]!, itself[i * 4 + 3]!];
 +      const along = ox * d[0]! + oy * d[1]! + oz * d[2]!;
-+      const curled = Math.atan2(Math.hypot(ox - along * d[0]!, oy - along * d[1]!, oz - along * d[2]!), Math.hypot(ow, along)); // (as far as it curls of itself it may)
++      const curled = Math.atan2(Math.hypot(ox - along * d[0]!, oy - along * d[1]!, oz - along * d[2]!), Math.hypot(ow, along));
 +      const far = Math.atan2(across, Math.hypot(own, about));
-+      if (far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
++      if (!grows || far > curled + DEG) bent.of((2 * far) / DEG, `${name} ${where}`);
        wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
      }
 +    goes.forEach(({ low: { much, where } }, k) => {
