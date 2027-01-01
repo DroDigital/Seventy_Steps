@@ -134,7 +134,7 @@ export interface Solid {
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
 export interface Climbs {
   /** Up a pillar, a ruin, a garden wall, a house's side, a trunk. */
-  readonly up: readonly { readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock'; readonly form: string; readonly share: number; readonly tall: readonly [number, number] }[];
+  readonly up: readonly { readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock' | 'monolith' | 'obelisk'; readonly form: string; readonly share: number; readonly tall: readonly [number, number] }[];
   /** From a tree's boughs: how many strings at the most, how long. */
   readonly down: readonly { readonly form: string; readonly share: number; readonly many: number; readonly long: readonly [number, number] }[];
 }
