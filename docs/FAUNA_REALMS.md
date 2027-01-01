@@ -34,7 +34,7 @@ None in the Outer Dark but what is there (its Shapes, docs/SKIES.md), none on th
 
 ## How
 1. Their models: in code where the form is simple and far (birds on high, fish, butterflies, grazers, lizards), by Tripo where it is near and its body is the point: rabbit, fox, bull-frog, heron, deer, penguin, kangaroo, magah, buopoth,
-   crab. Tripo's own pictures on them, three tries at the most, and **fifty sculpts in all between the sessions**: 36 were spent before this. The Arkham rabbit is the university's, its bones drawn out.
+   crab. Tripo's own pictures on them, three tries at the most, and **fifty sculpts in all between the sessions**: 37 were spent before this. The Arkham rabbit is the university's, its bones drawn out.
 2. Their motion and their light by the other session's engine (docs/FAUNA_MODELS.md), with the habits it has not: to graze and bound in a herd, to hop, to wade, to walk in file, to swim under the surface.
 3. Their sound: each a few recordings, never a loop, never the chirping the author had taken out.
 4. Seen in the game, in three rounds, beside what they stand in.
