@@ -85,10 +85,74 @@ export const FAUNA = {
   blow: 10, // ...a blow struck, those this near
   cryGap: 0.5, // seconds: startled together, only one cries
   idle: 22, // metres: those this near the investigator cry now and then of themselves (data/fauna.ts `idle`)
+  sings: { far: 26, apart: 0.13 }, // metres off at the most, and seconds from one to the next, at which those that sing together are each heard
   fog: 0.4, // share of the world's fog they take: a bird against the night sky is a dark shape, not a pale fleck like a star
   pass: 16, // seconds a flock or a great winged thing takes to cross the sky (data/fauna.ts SKY_VISITORS)...
   passBy: [10, 24] as const, // ...passing this far from the investigator at its nearest, low enough to cross the horizon's haze
+  ring: 0.3, // how strong a ring a wader's bill leaves on the water, of a body's splash (render/seaRipples.ts)
 };
+
+/** How a company of the ground lives (2027-01-01: data/herds.ts, render/herdLife.ts). Metres and seconds. */
+export const HERD_LIFE = {
+  wary: 4.5, // they stand with their heads up this long after they last saw somebody near
+  calm: 2, // ...and do not take fright anew for so long after they did
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.62, // ...and one who stands still
+  spreads: 0.05, // seconds to each metre from the first that takes fright to the next
+  flight: 3.4, // seconds those that run are in sight before the dark has them (an animal's own: data/fauna.ts `flight`)...
+  fades: 0.9, // ...over the last of which they go into it
+  goneFor: [35, 80] as const, // seconds before they come back...
+  backBeyond: 42, // ...while the investigator is this far from their ground
+  feeds: [5, 15] as const, // seconds they feed, or sit, in one place
+  stroll: [0.9, 3] as const, // how far they go for the next
+  apart: 1.1, // they keep so far from one another
+  ways: 11, // ways off that are weighed as they take fright...
+  look: 24, // ...each looked along this far
+  ahead: 2.6, // running, they look this far before them...
+  sees: 0.42, // ...or as far as they come in so many seconds, if that is farther
+  stamps: { at: 1.5, takes: 1.6, every: 6.5 }, // the one that saw somebody strikes the ground: seconds after its head went up, how long that is, and then so often
+  turn: 6.5, // radians a second they turn at, running
+  aside: 1.3, // radians from straight away, at the most, that one runs while it is near whoever frightened it
+  whirls: 1.1, // times as fast as it turns running, a great one comes round as it starts
+  gathers: 15, // m/s in a second, as it gathers way
+  foe: 13, // a foe that is up and hunting, this near, sends them off
+} as const;
+
+/** How one lives that keeps a round (2027-01-01: data/rounds.ts, render/roundLife.ts). Metres and seconds. */
+export const ROUND_LIFE = {
+  near: 84, // those whose ways come this near the investigator are about...
+  far: 110, // ...and are let go once they are this far off all of them
+  loud: 1.6, // times as far off one who runs is noticed...
+  hushed: 0.66, // ...and one who stands still
+  stares: [2.2, 4.4] as const, // it stands and looks at whoever it has seen...
+  again: 14, // ...and not again so soon
+  wary: 20, // it chooses its ways to keep clear of them for so long after
+  turns: { trots: 2.8, runs: 5 }, // radians a second it turns at
+  gaits: { walk: 0.95, trot: 1.2, run: 2.6 }, // m/s: under the first it falls into a walk, over the second it trots, over the third it is at a canter
+  reaches: 20, // as it takes fright it makes for a place it knows within so far
+  corner: 1.9, // what hides it is this near ahead as it looks back...
+  looksBack: 10, // ...if whoever it goes from is so far behind
+  hides: 15, // a place to run to is so far from whoever it goes from, at the least
+  straight: { far: 18, turns: [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4] }, // where the ways it knows end it runs straight off: so far at a time, so many radians aside at the most
+  lost: 34, // in the open it is lost to the eye only so far off
+  goneFor: [30, 70] as const, // seconds before it is about again...
+  back: [26, 48] as const, // ...no nearer to them than the first, and out of their sight, or as far off as the second
+  pounce: { takes: 3.35, from: 44 / 60, to: 74 / 60, far: 1.05 }, // the clip (tools/fauna/fox.py): how long it is, when it leaves the ground and comes down, how far on that is
+  down: 0.8, // seconds it takes to sit down...
+  up: 0.6, // ...and to get up
+  sits: [7, 18] as const,
+} as const;
+
+/** How a crab goes (2027-01-02; render/sidleLife.ts). Seconds, metres. */
+export const SIDLE = {
+  strolls: [[0.35, 1.1], [0.3, 1.6]] as const, // it goes for so long, and stands for so long, of its own will...
+  bolts: [[0.3, 0.85], [0.05, 0.28]] as const, // ...and when it is frightened
+  turns: [3, 8] as const, // radians a second it comes round at, in the one and the other
+  there: 0.06, // it has come to where it goes
+  nook: 4.5, // a stone this near is what it goes under...
+  off: 1.7, // ...or it goes so far, and into the ground there
+  gives: 5, // running this long without coming there, it digs where it is
+} as const;
 
 /** Lightning where storms roll (round 18: render/lightning.ts): now and then the sky flashes, and the thunder follows. */
 export const LIGHTNING = {
