@@ -31,3 +31,11 @@ Seen by me on the sheets: zkauba leg wounds draw a big dark hole in the coat; gh
 7. The film tool's voice starts at once (`loud` in tools/motion/rows.mjs: .55 in one tick) where the game eases it in (bossPresence.ts `voiceAttack`).
 8. Wilbur Whateley: his hide and the pink of the eyes on his hips show through the coat in the first phase (`stand:1 --view near,front --size 460`, in the clips too). See whether the game shows it.
 9. `hurt.own` cannot be limited to the side a blow came from.
+
+## Found by the tuners of 2027-01-01, second half
+- DONE Yog-Sothoth in his last phase: a globe turned inside out as a move began (a hollow shell): the sizes are held in the blend (`BLEND.swells`, tests/bossSizes).
+- OPEN the same: after a move one dark globe covers most of him for some ten frames on the strips (an after-image, `echo_0`, left alone where its globe was): to be seen in the running game, which draws the globes otherwise.
+- OPEN hips moved in the `adds` of an act marked `whole` (arrival, phase) slide the feet, and nothing says so: Charles Le Sorcier .34 m, Keziah Mason .17 m. `node tools/motion_strips.mjs - <id> act:arrive --measure` shows it. To be run for every body.
+- OPEN the film tool's rows `before` and `--was` take `bends` from the file as it now is (`chainsOf` keeps them by the model).
+- KNOWN an arm whose rig `swing` is under 0.5 counts as carrying, and its free hand never goes to a wound (`HANDS.free`); a loop's `adds` go on at 0.65 under an act (`HOLD.act`).
+- NOT OURS Umr at-Tawil: the end of a fold is hollow in the model, and shows as a dark ragged opening as it leaves the sphere.
