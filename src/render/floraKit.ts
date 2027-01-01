@@ -238,6 +238,18 @@ export const FLORA_LEAF_GAIN = 1.8;
  * read), and the old forms draw it.
  */
 export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region?: string): Piece[] | null {
+  const stood = stoodAs(kind, form, p, look, region);
+  if (!stood) return null;
+  const { m, fit, pal, plant, tone } = stood;
+  const g = floraGeometry(m, fit, pal, plant, tone, !!look.snow);
+  const out: Piece[] = [];
+  if (g.wood) out.push({ mat: 'bark', geo: g.wood });
+  if (g.foliage) out.push({ mat: 'foliage', geo: g.foliage });
+  return out;
+}
+
+/** The library's model of a prop, how it is stood, its colours, its phase in the wind and its tone: all its own seed's. */
+function stoodAs(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region?: string): { m: FloraModel; fit: Fit; pal: Palette; plant: number; tone: number } | null {
   const m = floraFor(kind, form, p.seed);
   if (!m) return null;
   const rng = createRng(p.seed * 131 + 17);
@@ -254,10 +266,72 @@ export function floraProp(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop,
     const [dx, dz] = bearingOf(region) ?? [0.89, 0.45];
     fit.turn = Math.atan2(-dz, dx) - p.yaw + (rng() - 0.5) * 0.4;
   }
-  const g = floraGeometry(m, fit, pal, rng(), 0.92 + 0.16 * rng(), !!look.snow);
-  const out: Piece[] = [];
-  if (g.wood) out.push({ mat: 'bark', geo: g.wood });
-  if (g.foliage) out.push({ mat: 'foliage', geo: g.foliage });
+  return { m, fit, pal, plant: rng(), tone: 0.92 + 0.16 * rng() };
+}
+
+/** A place on one of a plant's twigs, in its prop's frame; the way it points there; how near its end it is (1: there); and how the wind has that point (`windKit.ts`, render/windField.ts `blown`): its lean, its plant's phase, its bough's reach and phase. */
+export interface FloraTip {
+  x: number;
+  y: number;
+  z: number;
+  dx: number;
+  dy: number;
+  dz: number;
+  end: number;
+  sway: number;
+  plant: number;
+  reach: number;
+  bough: number;
+}
+
+/** 2026-12-31: the ends of a library plant's twigs, and the rings of its outer wood from `from` of a twig's length on, as `floraProp` stands it: what burns at a bough's tip sits there (render/wonders/twigs.ts). None when the library has no such form. */
+export function floraTips(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region: string | undefined, from: number): FloraTip[] {
+  const stood = stoodAs(kind, form, p, look, region);
+  const wood = stood?.m.wood;
+  if (!stood || !wood) return [];
+  const { m, fit, plant } = stood;
+  const stance = stanceOf(m, fit);
+  const at = new Float32Array(6);
+  return m.limbs.flatMap((limb): FloraTip[] => (limb.root ? [] : limb.rings.flatMap((ring, k): FloraTip[] => {
+    const before = limb.rings[k - 1];
+    const end = k / (limb.rings.length - 1);
+    if (!before || end < from) return [];
+    stand(ring.x, ring.y, ring.z, stance, at, 0);
+    stand(before.x, before.y, before.z, stance, at, 3);
+    const [dx, dy, dz] = [at[0]! - at[3]!, at[1]! - at[4]!, at[2]! - at[5]!];
+    const l = Math.hypot(dx, dy, dz) || 1;
+    return [{ x: at[0]!, y: at[1]!, z: at[2]!, dx: dx / l, dy: dy / l, dz: dz / l, end, sway: leanAt(at[1]!, fit.height), plant, reach: wood.reach[ring.from]!, bough: wood.phase[ring.from]! }];
+  })));
+}
+
+/** A stretch of a plant's wood between two rings of a limb, in its prop's frame: where it begins and ends, how thick it is there, and how the wind has its two ends. */
+export interface FloraStretch {
+  from: FloraEnd;
+  to: FloraEnd;
+}
+export type FloraEnd = Omit<FloraTip, 'dx' | 'dy' | 'dz' | 'end'> & { r: number };
+
+/** 2026-12-31: a library plant's wood as `floraProp` stands it, a stretch at a time, where it is thicker than `least` metres (its radius) and no higher than `top`: what shines on the bark of a tree is laid along it (render/wonders/woodShine.ts). None when the library has no such form. */
+export function floraStretches(kind: 'tree' | 'pine' | 'bush', form: string, p: Prop, look: PropLook, region: string | undefined, least: number, top: number): FloraStretch[] {
+  const stood = stoodAs(kind, form, p, look, region);
+  const wood = stood?.m.wood;
+  if (!stood || !wood) return [];
+  const { m, fit, plant } = stood;
+  const stance = stanceOf(m, fit);
+  const at = new Float32Array(3);
+  const out: FloraStretch[] = [];
+  for (const limb of m.limbs) {
+    const k = limb.root ? fit.trunk : 1; // (a root starts from the trunk's flank: `standWood`)
+    const ends = limb.rings.map((ring): FloraEnd => {
+      stand(ring.x * k, ring.y, ring.z * k, stance, at, 0);
+      const r = ring.r * fit.sx * (limb.root ? fit.trunk : girthOf(fit, ring.y * fit.sy, ring.r * fit.sx));
+      return { x: at[0]!, y: at[1]!, z: at[2]!, r, sway: leanAt(at[1]!, fit.height), plant, reach: wood.reach[ring.from]!, bough: wood.phase[ring.from]! };
+    });
+    for (let i = 1; i < ends.length; i++) {
+      const [from, to] = [ends[i - 1]!, ends[i]!];
+      if (Math.max(from.r, to.r) >= least && Math.min(from.y, to.y) <= top) out.push({ from, to });
+    }
+  }
   return out;
 }
 

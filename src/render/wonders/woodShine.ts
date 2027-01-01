@@ -1,0 +1,115 @@
+/**
+ * The wood that shines (2026-12-31; data/wonders.ts WOOD_SHINE). In Vermont it is foxfire: dead trees, stumps and fallen logs glow cold where the fungus runs in them, as rotten wood does, and a
+ * few living trunks at the foot. No tale tells of it; what does is told by it: now and then a darkness goes over the hill, tree after tree, as if something flew there (The Whisperer in
+ * Darkness). In the Dreamlands it is the enchanted wood's oaks, which "twine groping boughs and shine dim with the phosphorescence of strange fungi" (The Dream-Quest of Unknown Kadath): the
+ * same slow waves go over them as over what grows at their feet (glowGrowths.ts). Which trees, and where on them, is worked out from the land and the very models that stand there; the light is
+ * in the bark itself (woodGlow.ts). Render only.
+ */
+
+import { WOOD_SHINE, type WoodShineDef } from '../../data/wonders';
+import { createRng } from '../../core/rng';
+import { chunkContent, type Prop } from '../../world/chunks';
+import { propDrop } from '../../world/propDrop';
+import { surface } from '../../world/terrain';
+import { floraReady } from '../floraData';
+import { blown, type Blown } from '../windField';
+import { worldUniforms } from '../worldMaterial';
+import { chunksWithin } from './beds';
+import type { GlowLights } from './glowLights';
+import { darkOver, newPass, shineOf, type DarkPass } from './growthWays';
+import { BARE, formOfTree, stretchesOf } from './twigs';
+import type { Wonder } from './wonder';
+import { createWoodGlow, type WoodEnd } from './woodGlow';
+import type * as THREE from 'three';
+
+type End = WoodEnd & Blown;
+interface Shining { x: number; y: number; z: number; seed: number; share: number; strong: number; stretches: readonly { from: End; to: End; high: number }[] }
+
+const still = { sway: 0, plant: 0, reach: 0, bough: 0 };
+
+/** What of prop `p` shines, by its realm's `def`; null: nothing of it. */
+export function shiningOf(p: Prop, def: WoodShineDef): Shining | null {
+  const rng = createRng((Math.abs(p.seed) ^ 0x666f78) >>> 0);
+  rng();
+  const [chance, seed] = [rng(), rng()];
+  const foot = p.y - propDrop(p);
+  const it = (share: number, strong: number, stretches: readonly { from: End; to: End }[]): Shining | null => (stretches.length ? { x: p.x, y: p.y, z: p.z, seed, share, strong, stretches: stretches.map((s) => ({ ...s, high: Math.max(s.from.y, s.to.y) - p.y })) } : null);
+  if (p.kind === 'stump' || p.kind === 'log') {
+    if (chance > def.fallen || p.set || p.built) return null;
+    if (p.kind === 'stump') return it(0.9, 1, [{ from: { ...still, x: p.x, y: foot, z: p.z, r: p.w * 1.3 }, to: { ...still, x: p.x, y: foot + p.h + 0.04, z: p.z, r: p.w } }]);
+    const [dx, dz] = [Math.cos(p.yaw) * p.w, -Math.sin(p.yaw) * p.w];
+    const end = (k: number): End => ({ ...still, x: p.x + dx * k, y: surface(p.x + dx * k, p.z + dz * k) - 0.15 + p.d, z: p.z + dz * k, r: p.d }); // (it lies along the land: render/propSettle.ts)
+    return it(0.9, 1, [-1, -0.5, 0, 0.5].map((k) => ({ from: end(k), to: end(k + 0.5) })));
+  }
+  if (p.kind !== 'tree' && p.kind !== 'pine') return null;
+  const form = formOfTree(p, def.region);
+  const dead = BARE.has(form);
+  const way = dead ? def.dead : def.living[form] ?? def.living.other;
+  if (!way || chance > way.often) return null;
+  return it(way.share, way.strong, stretchesOf(p, def.region, way.least, way.top * (0.7 + 0.6 * seed)));
+}
+
+/** The shining wood of one realm. */
+export function createWoodShine(scene: THREE.Object3D, lights: GlowLights, kind: keyof typeof WOOD_SHINE, name: string): Wonder {
+  const def = WOOD_SHINE[kind];
+  const glow = createWoodGlow(def.most);
+  scene.add(glow.mesh);
+  const about = new Map<string, readonly (Shining | null)[]>();
+  let looked = 0;
+  let pass: DarkPass | null = null;
+  const [a, b] = [{ x: 0, y: 0, z: 0, r: 0 }, { x: 0, y: 0, z: 0, r: 0 }];
+  const end = (e: End, moves: boolean, time: number, wind: number, out: WoodEnd): void => {
+    if (moves) blown(time, e.x, e.y, e.z, e, wind, out);
+    else [out.x, out.y, out.z] = [e.x, e.y, e.z];
+    out.r = e.r;
+  };
+  return {
+    names: [name],
+    regions: [def.region],
+    places: () => [...about.values()].flat().filter((s): s is Shining => s !== null).map((s) => ({ x: s.x, y: s.y + 0.9, z: s.z })),
+    update(f, here) {
+      glow.begin();
+      if (!here) {
+        about.clear();
+        pass = null;
+        looked = 0;
+        glow.end();
+        return;
+      }
+      if ((looked -= f.dt) <= 0 && floraReady()) {
+        looked = 0.3;
+        const keep = new Set<string>();
+        let made = 0;
+        for (const [cx, cz] of chunksWithin(f.eye.x, f.eye.z, def.near)) {
+          const key = `${cx},${cz}`;
+          keep.add(key);
+          if (!about.has(key) && made < 1) made++, about.set(key, chunkContent(cx, cz).props.map((p) => shiningOf(p, def)).filter((s) => s !== null));
+        }
+        for (const key of about.keys()) if (!keep.has(key)) about.delete(key);
+      }
+      if (def.way === 'passing' && (!pass || f.time > pass.next)) pass = newPass(f.seen.me.x, f.seen.me.z, f.time, Math.random);
+      const clock = worldUniforms.uTime.value as number;
+      const wind = worldUniforms.uWind.value as number;
+      const night = (0.5 + 0.5 * f.dark) * (1 + def.wet * f.rain); // (wet wood shines the more)
+      let lit = 0;
+      for (const all of about.values()) for (const s of all) {
+        if (!s) continue;
+        const d = Math.hypot(s.x - f.eye.x, s.z - f.eye.z);
+        if (d > def.near) continue;
+        const off = Math.hypot(s.x - f.seen.me.x, s.z - f.seen.me.z);
+        const gone = pass ? darkOver(pass, s.x, s.z, f.time) : 0;
+        const shine = (def.dim + (def.bright - def.dim) * shineOf(def.way, s.x, s.z, s.seed, f.time, off)) * (1 - gone) * s.strong * night * Math.min(1, (def.near - d) / 14);
+        if (shine <= 0.01) continue;
+        for (const q of s.stretches) {
+          const moves = q.high > 1.4 && d < 32;
+          end(q.from, moves, clock, wind, a);
+          end(q.to, moves, clock, wind, b);
+          const fade = q.high < 0.6 ? 1 : 1 - 0.55 * Math.min(1, (q.high - 0.6) / 4); // (most of it at the foot, where it is wet)
+          glow.put(a, b, def.tone, shine * fade, s.share, a.x - q.from.x, a.y - q.from.y, a.z - q.from.z);
+        }
+        if (d < def.light.near && lit < def.light.most && lights.put(s.x, s.y + 0.7, s.z, def.light.reach, def.tone, def.light.gain * shine)) lit++;
+      }
+      glow.end();
+    },
+  };
+}
