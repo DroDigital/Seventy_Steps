@@ -207,10 +207,11 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   plantUniforms.uPlantLens.value.set(0, 0, 0, 0);
   for (const c of plantUniforms.uPlantClear.value) c.z = 0;
   void BANDS;
-  camera.position.set(x, y + s.up, z - away);
+  const mid = s.up || s.tall * 0.45; // (what the lens looks at, and from how far above it)
+  camera.position.set(x, y + mid + Math.tan(s.down * D) * away, z - away);
   camera.fov = s.fov;
   camera.updateProjectionMatrix();
-  camera.lookAt(x, y + s.up - Math.tan(s.down * D) * away, z);
+  camera.lookAt(x, y + mid, z);
   camera.updateMatrixWorld();
   bench.updateMatrixWorld(true);
   const shot: PlantShot = { at: [x, z, 0], back: 0, up: 0, down: 0, fov: s.fov, phase: s.phase, wet: 0, lantern: s.lantern, wind: 1, scale: s.scale, bright: s.bright, fight: -1, frames: 1, gap: 0, near: 1 };

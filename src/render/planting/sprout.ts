@@ -104,6 +104,17 @@ export class Sprout implements Template {
     return this;
   }
 
+  /** A leaf folded along its rib: its two halves, each `half` wide, raised `fold` (radians) over the level, so that it has a breadth from wherever one looks. */
+  vee(line: readonly V3[], half: (t: number) => number, side: V3, name: string, fold: number, o: Make = {}): this {
+    const last = line.length - 1;
+    for (const s of [-1, 1]) {
+      const out = { x: side.x * s * Math.cos(fold), y: Math.sin(fold), z: side.z * s * Math.cos(fold) };
+      const normal = o.normal ?? unit({ x: -out.x * 0.5, y: 1, z: -out.z * 0.5 });
+      this.strip(line.map((p, k) => plus(p, out, half(k / last) / 2)), (t) => half(t) / 2, out, name, { ...o, normal, u: s > 0 ? [0.5, 1] : [0.5, 0] });
+    }
+    return this;
+  }
+
   /** A card that stands on `at` and bends over toward `yaw`: `high` and `reach` say where its tip comes to. */
   card(at: V3, yaw: number, high: number, reach: number, half: number, name: string, steps = 2, o: Make = {}, turn = 0): this {
     const out = bearing(yaw);
@@ -172,4 +183,20 @@ export function stemLine(yaw: number, high: number, reach: number, droop = 0, st
     const y = high * Math.sin((Math.PI / 2) * Math.min(1, t * 1.12)) - high * droop * Math.max(0, (t - 0.62) / 0.38) ** 2;
     return { x: at.x + out.x * over, y: at.y + y, z: at.z + out.z * over };
   });
+}
+
+/** A line that ends rolled up, as a fern's does: `turns` of a coil of the radius `r` after its last point, rolled under toward its foot. */
+export function rolled(line: readonly V3[], r: number, turns = 1.1, steps = 7): V3[] {
+  const [b, a] = [line[line.length - 1]!, line[line.length - 2]!];
+  const along = unit(plus(b, a, -1));
+  const level = unit({ x: along.x, y: 0, z: along.z });
+  const under = unit(cross(cross(along, { x: 0, y: -1, z: 0 }), along)); // (square to the line, and down)
+  const in_ = Math.abs(along.y) > 0.97 ? { x: -level.x, y: 0, z: -level.z } : under;
+  const out = [...line];
+  const middle = plus(b, in_, r);
+  for (let k = 1; k <= steps; k++) {
+    const [w, q] = [(k / steps) * turns * Math.PI * 2, r * (1 - 0.62 * (k / steps))];
+    out.push(plus(plus(middle, in_, -Math.cos(w) * q), along, Math.sin(w) * q));
+  }
+  return out;
 }

@@ -1110,6 +1110,9 @@ ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, op
   lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
+#ifdef PLANTED
+  lamp = lampOnLeaf(lamp);
+#endif
 #endif
   if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
