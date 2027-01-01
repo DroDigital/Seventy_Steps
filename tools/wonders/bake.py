@@ -1,7 +1,7 @@
 """
 The sculpts among the realms' wonders (docs/SKIES.md, Part II), out of Tripo Studio:
 
-    python3 -I tools/wonders/bake.py [dream_fungi foxfire lamp_flower celebrant gardens]
+    python3 -I tools/wonders/bake.py [dream_fungi foxfire lamp_flower celebrant gardens | skunk_cabbage nurse_log ...]
 
 It needs `pip install bpy numpy scipy pillow`, `npm ci`, and in tools/wonders/build/ the exports that sources.json names (tools/wonders/fetch.mjs). Some twenty seconds each; it writes
 public/wonders/<name>.s7m, in the creatures' container (tools/creatures/s7m.py; the game's reader: src/render/wonders/sculpts.ts).
@@ -9,6 +9,8 @@ public/wonders/<name>.s7m, in the creatures' container (tools/creatures/s7m.py; 
 A sculpt keeps the Studio's own picture on the Studio's own unwrap (the author, 2026-12-27). What is done to it is what lets it live: its fungi are told from one another so that each
 cluster may have them taller, shorter or not at all; the flower's petals are each laid out along their own middle line, so that they can arch shut; the lantern hangs from its ring. Then it is
 thinned out (tools/eye/thin.mjs), which leaves every point where it was sculpted: once for near, once for far.
+
+What merely stands in a land's planting (STANDS; docs/FLORA.md) is told nothing but how high it is and how far each point of it gives to the wind.
 """
 import hashlib
 import io
@@ -346,7 +348,80 @@ def lamp_flower():
     write('lamp_flower', s, keep, own, part, {'petals': petals, 'foot': 0.045}, (7000, 1500), laid=(laid, faced))
 
 
-MAKERS = {'dream_fungi': dream_fungi, 'foxfire': foxfire, 'lamp_flower': lamp_flower, 'celebrant': celebrant, 'gardens': gardens}
+def fanned(s, angles):
+    """The croziers stood all in one plane: each stalk is turned about the crown they share, and a little outward, so that they stand round it. (How each point gives to the wind, too.)"""
+    stalks = []
+    for cut in np.arange(0.16, 0.4, 0.01):  # where the stalks have all come apart
+        found = s.pieces(s.skin[:, 1] > cut, 500)
+        if len(found) > len(stalks):
+            stalks, at = found, cut
+    print(f'   {len(stalks)} stalks apart at {at:.2f}')
+    whose = s.nearest(stalks, s.skin[:, 1] > 0.1)
+    foot = s.skin[s.skin[:, 1] < 0.06].mean(0)
+    give = np.zeros(s.count)
+    for k, angle in zip(range(len(stalks)), angles):
+        mine = np.flatnonzero(whose == k)
+        t = smooth(0.1, 0.3, s.skin[mine, 1])
+        a, lean = np.radians(angle) * t, np.radians(7) * t
+        d, n = s.skin[mine] - foot, s.normals[mine]
+        side = np.sign(d[:, 0].mean()) or 1
+        for v in (d, n):
+            x, y = v[:, 0].copy(), v[:, 1].copy()
+            v[:, 0], v[:, 1] = x * np.cos(lean) + side * y * np.sin(lean), y * np.cos(lean) - side * x * np.sin(lean)
+            x, z = v[:, 0].copy(), v[:, 2].copy()
+            v[:, 0], v[:, 2] = x * np.cos(a) + z * np.sin(a), z * np.cos(a) - x * np.sin(a)
+        s.skin[mine], s.normals[mine] = d + foot, n
+        give[mine] = (d[:, 1] / (s.skin[mine, 1].max() - foot[1])).clip(0, 1) ** 2
+    s.points = s.skin[s.one]
+    return give
+
+
+def dulled(s, hue, width, by):
+    """Its picture with one colour (a hue, 0..1, and how wide) drawn down toward its own grey and darkened: what lies in the air, drying, is no fruit."""
+    page = np.asarray(s.picture).astype(float) / 255
+    hsv = np.asarray(s.picture.convert('HSV')).astype(float) / 255
+    share = (smooth(width, width * 0.5, np.abs((hsv[..., 0] - hue + 0.5) % 1 - 0.5)) * smooth(0.45, 0.65, hsv[..., 1]))[..., None]
+    grey = page @ [[0.299], [0.587], [0.114]]
+    calm = (grey + (page - grey) * (1 - by)) * (1 - 0.35 * by)
+    s.picture = Image.fromarray(np.round(np.clip(page + (calm - page) * share, 0, 1) * 255).astype(np.uint8))
+
+
+# what stands in a land's planting: how high (metres) as it is sculpted; its triangles near, in the middle and far; how much of it, from the top, gives to the wind (0: none)
+STANDS = {
+    'skunk_cabbage': (1.1, (8000, 3200, 1500), 0.5),
+    'nurse_log': (1.25, (9000, 3200, 1500), 0),
+    'abyss_garden': (1.5, (10000, 4000, 2000), 0),
+    'cycad_stump': (1.5, (6500, 2200, 900), 0),
+    'calamite': (4.6, (5000, 1800, 700), 0),
+    'cave_grove': (9.0, (10000, 4000, 1700), 0),
+    'fungus_rods': (1.7, (8500, 3200, 1600), 0.15),
+    'croziers': (2.1, (9000, 3400, 1800), 1),
+    'wrack_cedar': (2.4, (9500, 3600, 1700), 0),
+    'sea_lilies': (2.0, (11000, 4600, 2400), 1),
+    'rime_crag': (2.9, (8500, 3000, 1200), 0),
+    'black_roots': (1.5, (8500, 3200, 1500), 0),
+}
+
+
+def stand(name):
+    high, targets, give = STANDS[name]
+    s = Sculpt(name)
+    if name == 'croziers':
+        yields = fanned(s, (8, 78, -64, -128, 150))
+    if name == 'abyss_garden':
+        dulled(s, 0.07, 0.07, 0.62)
+    box = np.r_[s.skin.min(0), s.skin.max(0)]
+    size = high / (box[4] - box[1])
+    at = s.skin[s.skin[:, 1] < box[1] + 0.1 * (box[4] - box[1])] if give or name in ('calamite', 'cave_grove') else s.skin  # it is turned about its foot, if it stands on one, and about its middle if it lies
+    middle = (at.min(0) + at.max(0)) / 2
+    s.skin = (s.skin - [middle[0], box[1], middle[2]]) * size
+    s.points = s.skin[s.one]
+    own = np.zeros((s.count, 4))
+    own[:, 0] = give * (yields if name == 'croziers' else (s.skin[:, 1] / high) ** 2)
+    write(name, s, np.ones(s.count, bool), own, np.zeros(s.count, int), {}, targets, reach=0.3 * size)
+
+
+MAKERS = {'dream_fungi': dream_fungi, 'foxfire': foxfire, 'lamp_flower': lamp_flower, 'celebrant': celebrant, 'gardens': gardens, **{name: (lambda n: lambda: stand(n))(name) for name in STANDS}}
 
 if __name__ == '__main__':
     for which in sys.argv[1:] or MAKERS:
