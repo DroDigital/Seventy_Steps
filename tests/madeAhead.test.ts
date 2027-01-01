@@ -73,7 +73,11 @@ describe('a photographed ground (2026-12-31)', () => {
     for (let i = 0; i < N * N; i++) data.set([10, 20, 30], i * 4);
     for (let i = N * N; i < 2 * N * N; i++) data.set(i % N < N / 2 ? [0, 0, 0] : [255, 255, 255], i * 4);
     vi.stubGlobal('createImageBitmap', async () => ({ width: wide, height: 2 * N, close: () => undefined }));
-    vi.stubGlobal('OffscreenCanvas', class { getContext = () => ({ drawImage: () => undefined, getImageData: () => ({ data }) }); });
+    // (a canvas holds what of the file was last drawn on it: each of the two tiles is drawn by itself)
+    vi.stubGlobal('OffscreenCanvas', class {
+      from = 0;
+      getContext = () => ({ drawImage: (_file: unknown, _x: number, y: number) => void (this.from = -y * N * 4), getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: data.slice(this.from, this.from + w * h * 4) }) });
+    });
   };
 
   it('is read from its file, its picture and the form it is lit by, and is kept as a surface is', async () => {
