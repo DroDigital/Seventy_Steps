@@ -14,6 +14,8 @@ const open = (share: number): Grown => ({ form: '', share });
 
 const LILIES: Group = { form: 'lily', share: 1, tall: [1.8, 2.6], many: [3, 5], spread: 1.1 };
 const TREE_CROZIERS: Group = { form: 'treecrozier', share: 1, tall: [2.6, 4.2], many: [1, 3, 3], spread: 2.3 };
+/** Ferns that were never unrolled, high as a man (the sculpt: data/stands.ts). */
+const CROZIERS: Group = { form: 'croziers', share: 1, tall: [1.5, 2.1], many: [1, 3, 2], spread: 1.5 };
 const ARBOUR: Group = { form: 'arbour', share: 1, tall: [1.7, 2.7], many: [1, 3], spread: 2.1 };
 const BELLS: Group = { form: 'bells', share: 1, tall: [0.8, 1.2], many: [3, 5], spread: 0.55 };
 
@@ -42,8 +44,8 @@ export const DREAMLANDS: Planting = {
     {
       id: 'wood', weight: 1.25, likes: { shade: [0.16, 0.42] },
       floor: [moss(0.34), hearts(0.13, 0.34), moss(0.3), { form: 'domecaps', share: 0.1, tall: [0.1, 0.26] }, hearts(0.13, 0.3)],
-      drifts: [{ form: 'croziers', share: 0.42, tall: [0.6, 1.35] }, open(0.3), { form: 'croziers', share: 0.16, tall: [0.5, 0.9] }, open(0.12)],
-      tall: { share: 0.3, of: [{ ...TREE_CROZIERS, share: 0.7 }, { ...LILIES, share: 0.3 }] },
+      drifts: [{ form: 'ferns', share: 0.44, tall: [0.6, 1.3] }, open(0.2), { form: 'ferns', share: 0.24, tall: [0.45, 0.8] }, open(0.12)],
+      tall: { share: 0.34, of: [{ ...TREE_CROZIERS, share: 0.5 }, { ...CROZIERS, share: 0.28 }, { ...LILIES, share: 0.22 }] },
     },
     {
       id: 'wall', weight: 1.35, likes: { wall: [0.25, 0.6] },
@@ -51,7 +53,7 @@ export const DREAMLANDS: Planting = {
       by: { of: 'wall', from: 1, to: 0.2 },
       runs: [
         [{ form: 'rose', share: 0.55, tall: [0.6, 1.1] }, open(0.2), { form: 'sleepers', share: 0.25, tall: [0.45, 0.65] }],
-        [{ form: 'croziers', share: 0.5, tall: [0.5, 0.95] }, open(0.5)],
+        [{ form: 'ferns', share: 0.5, tall: [0.5, 0.95] }, open(0.5)],
         [open(0.5), { form: 'rose', share: 0.5, tall: [0.5, 0.85] }],
       ],
     },
@@ -63,7 +65,7 @@ export const DREAMLANDS: Planting = {
         [open(0.24), { form: 'sleepers', share: 0.34, tall: [0.45, 0.7] }, { form: 'rose', share: 0.42, tall: [0.65, 1.1] }],
         [open(0.3), { form: 'sleepers', share: 0.3, tall: [0.45, 0.75] }, { form: 'asphodel', share: 0.4, tall: [0.9, 1.4] }],
         [open(0.45), { form: 'moonfeather', share: 0.55, tall: [0.6, 1] }],
-        [open(0.22), { form: 'croziers', share: 0.4, tall: [0.45, 0.9] }, { form: 'rose', share: 0.38, tall: [0.6, 1] }],
+        [open(0.22), { form: 'ferns', share: 0.4, tall: [0.45, 0.9] }, { form: 'rose', share: 0.38, tall: [0.6, 1] }],
       ],
     },
     {
@@ -71,7 +73,7 @@ export const DREAMLANDS: Planting = {
       floor: [{ form: 'lotosleaf', share: 0.3, tall: [0.06, 0.18] }, hearts(0.3, 0.4), moss(0.2), silverfall(0.2, 0.3, 0.5)],
       by: { of: 'over', from: -0.4, to: 1.6 },
       runs: [
-        [{ form: 'reeds', share: 0.4, tall: [1, 1.8] }, open(0.2), { form: 'croziers', share: 0.4, tall: [0.6, 1.1] }],
+        [{ form: 'reeds', share: 0.4, tall: [1, 1.8] }, open(0.2), { form: 'ferns', share: 0.4, tall: [0.6, 1.1] }],
         [open(0.5), { form: 'sleepers', share: 0.5, tall: [0.5, 0.8] }],
         [{ form: 'reeds', share: 0.55, tall: [0.9, 1.6] }, open(0.45)],
       ],
@@ -82,9 +84,9 @@ export const DREAMLANDS: Planting = {
   glades: {
     every: 52, share: 0.5, radius: [4.5, 8], slope: 0.3,
     floor: [stars(0.7), moss(0.3)],
-    rim: [{ form: 'sleepers', share: 0.45, tall: [0.55, 0.85] }, { form: 'croziers', share: 0.3, tall: [0.7, 1.3] }, { form: 'asphodel', share: 0.25, tall: [0.9, 1.4] }],
+    rim: [{ form: 'sleepers', share: 0.45, tall: [0.55, 0.85] }, { form: 'ferns', share: 0.3, tall: [0.7, 1.3] }, { form: 'asphodel', share: 0.25, tall: [0.9, 1.4] }],
     deep: 3.4,
-    hearts: [{ ...ARBOUR, share: 0.45 }, { ...LILIES, share: 0.3 }, { ...TREE_CROZIERS, share: 0.25 }],
+    hearts: [{ ...ARBOUR, share: 0.4 }, { ...LILIES, share: 0.25 }, { ...TREE_CROZIERS, share: 0.2 }, { ...CROZIERS, share: 0.15 }],
   },
   groves: {
     groves: 110, lone: 260, radius: [13, 24], apart: 5.6,

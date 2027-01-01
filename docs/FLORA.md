@@ -149,6 +149,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
      along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+   - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
      (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
@@ -176,7 +177,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
   (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares.
 - *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
 - *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one.
-- *Names.* A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
+- *Names.* No form of a family may bear a sculpt's name (`data/stands.ts`): the sculpt stands in its place, and only as thick as the farthest drawing (the Dreamlands' ferns were missing so for a day). A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
 - *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
 - *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
 
@@ -246,7 +247,8 @@ petals strewn on this ground have fallen from these plants). Accent, few: a clea
 | *Undying rose* | low arching canes with leaf between, and along them sprays of two or three pointed dusk-rose stars, dark in their hollows, some half shut and some spent | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
 | *Asphodel* | a spire of white stars opening from below, its tip bowed, over sword leaves | of no tale: the flower of the meadow where the dead walk, in the old poets he dreamed by | 1.0–1.6 | hillsides, in long bands along the slope |
 | *Skai-bells* | a slender bowed spire of blue bells | the accent: the stream under the moon | 0.7–1.1 | by threes and fives, near water and in glades |
-| *Croziers* | fern heads rolled tight on tall bowed necks, and the open fern about them, each frond's end rolled | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Ferns* | the open fern, each frond's end rolled, and over it the young ones still asleep, rolled tight on bowed necks | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Croziers* | the sculpt: ferns that never unrolled, high as a man | the "perfumed jungles" | 1.5–2.1 | by twos and threes in the wood, a glade's heart |
 | *Dome-caps* | small pale fungi, round as domes, in rings and troops | the "strange fungi" (those that shine are the wonders') | 0.08–0.3 | the wood's floor |
 | *Kled lily* | a broad-leaved stalk as tall as a man or taller, three great nodding stars at its head | the "perfumed jungles" | 1.8–2.6 | by threes at the rim of a glade, the water's edge, temple ruins |
 | *Tree-crozier* | a tree-fern: a dark trunk, a crown of long fronds that arch and roll at the end, one or two still furled | the "perfumed jungles" | 2.6–4.2 | the wood's glades, ruins, hollows, by threes |
@@ -262,13 +264,14 @@ petals strewn on this ground have fallen from these plants). Accent, few: a clea
   drift in six has a tall accent at its thick end (three or five skai-bells, or a rose).
 - *Hill* (steeper than one in five, or high): moonfeather as the sea, asphodel in it in bands along the slope, each band its own; the crest left low, so that the sky is cut by grass and not by a
   hedge.
-- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, croziers to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
+- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, ferns to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
   the crowns part. More trees, the great oaks above all, in groves that can be walked through; grey-hair and garlands on their boughs; vine up some.
 - *Verge*: both sides alike for tens of metres: ankle-high stars and moss at the stones, hearts and sleepers behind, then a drift of rose or asphodel rising to the waist four to six metres off. A road
   reads as a road from any hill, by its own pale lines.
-- *Water*: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps.
+- *Water*: half of the shore is sand and half marsh (`marsh`), by stretches: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps. The lake of Ib lies within
+  Bokrug's court and is left as it was made; about that court the land comes back to the wall's foot.
 - *Ruins, pillars, monuments*: roses at their feet, moss and hearts on the shaded side, vine up what stands, a tree-crozier behind one in three; what is carved or can be read is left clear.
-- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of croziers or of sleepers
+- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of ferns or of sleepers
   rising outward. About one to a hectare, more in the wood.
 - *Ulthar's and the towns' edge*: roses along fences and under windows, hearts at the walls; no wildness in the streets.
 

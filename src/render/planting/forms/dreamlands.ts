@@ -591,7 +591,7 @@ const bells: Form = {
   },
 };
 
-const croziers: Form = {
+const ferns: Form = {
   variants: [4, 3, 2], casts: true, uneven: 0.14,
   make(b, level, r) {
     const n = [9, 6, 5][level]!;
@@ -774,7 +774,7 @@ export const DREAMLAND_FORMS: Family = {
   paint,
   tones: [[0.86, 0.97, 1.02], [1.1, 1.04, 0.93]],
   forms: {
-    silverfall, moonmoss, hearts, stars, sleepers, moonfeather, rose, asphodel, bells, croziers, domecaps, lily, treecrozier, arbour, reeds, lotosleaf,
+    silverfall, moonmoss, hearts, stars, sleepers, moonfeather, rose, asphodel, bells, ferns, domecaps, lily, treecrozier, arbour, reeds, lotosleaf,
     vine, garland: hung('garland', 0.13, 0.14), greyhair: hung('hair', 0.15, 0),
   },
 };

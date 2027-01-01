@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { PLANTINGS } from '../src/data/plantings';
+import { isStand } from '../src/data/stands';
 import { drain } from '../src/core/slicer';
 import { Brush } from '../src/render/planting/brush';
 import { FAMILIES, type Form } from '../src/render/planting/family';
@@ -65,6 +66,10 @@ describe.each(Object.entries(FAMILIES))('the plants of %s', (_, family) => {
     }
     expect(faces[1]).toBeLessThanOrEqual(faces[0]!);
     expect(faces[2]).toBeLessThanOrEqual(faces[1]!);
+  });
+
+  it('bear no sculpt\'s name, for that would stand in their place', () => {
+    expect(Object.keys(forms).filter(isStand)).toEqual([]);
   });
 
   it('are set down within what their points can hold', () => {
