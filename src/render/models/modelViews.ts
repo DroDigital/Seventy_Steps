@@ -24,11 +24,14 @@ import { actBegins } from '../../systems/fightPhase';
 import { stooped } from '../../systems/hurt';
 import { roomOf } from '../../systems/squeeze';
 import { heldAt, shownFrame } from '../../systems/heldBlows';
+import type { EyeNow } from '../creatureGlow';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
-import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
+import { FAR_READ, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
+import { EYE_LIGHT, eyeLightOf } from '../../data/eyeLights';
 import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
+import { pixelAt } from '../eyeLights';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
@@ -36,6 +39,7 @@ import { createFurState, type FurState } from './colossusFur';
 import type { Posed } from './bodyPoints';
 import { batchesIn, everyBatch } from './modelBatches';
 import { createAdrift } from './modelAdrift';
+import { eyesNow } from './modelEyes';
 import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
@@ -129,7 +133,7 @@ const HEAD = new Float32Array(16); // a row's first four texels, as the body bei
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number, now?: EyeNow) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
   const batches = batchesIn(scene);
   const batchOf = batches.of;
   const scratch = new Map<CreatureModel, PoseScratch>();
@@ -141,7 +145,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const pinned = new Map<CreatureModel, Pose>();
   const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
   for (const made of everyBatch(scene)) void made; // before the first frame, so its programs are compiled with the world's (render/pipeline.ts); most stand already (2026-12-28: render/stage.ts)
-  let [time, eye, frame] = [0, new THREE.Vector3(), 0];
+  let [time, eye, frame, pixel] = [0, new THREE.Vector3(), 0, 0]; // (pixel: how large one is a metre off, metres)
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const fallen = createModelFallen(g, physics, blood, gore); // the slain, in the physics' hands (docs/IMPACT.md §1)
   const remains = createModelRemains(); // what a death leaves behind (`model.keeps`)
@@ -302,6 +306,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       frame = Math.min(0.1, Math.max(0, now - time));
       time = now;
       eye = camera.position;
+      pixel = pixelAt(camera, worldUniforms.uRes.value.y);
       stats.drawn = stats.triangles = 0;
       sizes.clear();
       drawnMatter(g).clear(); // (as drawn this frame: a creature drawn as its sprite throws its sprite's colour)
@@ -394,11 +399,21 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (mats.length < model.bones.length * 12) mats = new Float32Array(model.bones.length * 12);
       const far = FAR_READ[model.id]?.halos; // a model's own lights that carry far off (data/creatureFx.ts FAR_READ)
       const gleam = gleamOf(model); // a light it carries in a thing of its own (modelGleam.ts): its halo is of the colour and the brightness the light has now
-      const glint = far ? far.rgb : key in MODEL_EYES ? MODEL_EYES[key] : REVIEWED_GLINTS[key]; // (its tale's eyes over its frames', data/creatureFx.ts)
+      const light = far ? null : eyeLightOf(key); // its tale's own word for its eyes (data/eyeLights.ts), over its frames'
+      const glint = far ? far.rgb : light === undefined ? REVIEWED_GLINTS[key] : light?.rgb;
+      const dies = kind === 'death' ? Math.max(0, 1 - input.frame / SIM.hz / EYE_LIGHT.dies) : 1; // (what burned in them goes out as it falls)
       const prefix = far?.prefix ?? 'eye';
+      let lookers = 0; // (the members of a swarm blink each for itself)
       /** Its eyes (or its lights) look out of the dark as the investigator nears, and out of a mist once it has seen them: those of a head toward the lens. */
       const eyes = (cx: number, cz: number, size: number): void => {
         if (!glint || dissolve >= 0.5) return;
+        if (light) {
+          eyesNow(model, light, mats, pose.morph, { x: cx, z: cz }, size, d.id * 7 + lookers++, time, pixel, eye, (e) => {
+            if (e.open * dies <= 0.02) return;
+            halo(e.x, e.y, e.z, 0.03 * size, (e.right && light.right) || light.rgb, e.open * dies, d.look, d.out, undefined, { def: light, open: e.open * dies, scale: e.scale, ahead: e.ahead });
+          });
+          return;
+        }
         const head = prefix === 'eye' ? model.anchors.find((n) => n.name === 'muzzle') : undefined;
         for (const anchor of model.anchors) {
           if (!anchor.name.startsWith(prefix)) continue;

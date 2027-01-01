@@ -10,7 +10,7 @@ import type * as THREE from 'three';
 import { cosmosOf } from '../data/cosmos';
 import { HOURS, HOUR_COLOURS } from '../data/hours';
 import type { Game } from '../systems/components';
-import { afterglowOf, falseDawnOf, phaseOf, skyTurnOf } from '../systems/clock';
+import { afterglowOf, darkOf, falseDawnOf, phaseOf, skyTurnOf } from '../systems/clock';
 import { moonDir } from './nightFx';
 import type { PostPass } from './postPass';
 import type { SkyAtm } from './skyForce';
@@ -53,6 +53,7 @@ export function createSkyHours(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       if (!Number.isNaN(lastTurn)) held += ((((turn - lastTurn + 3 * Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * still; // (the short way round)
       lastTurn = turn;
       u.uTurn.value = (((turn - held) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      if (g.overworld) post.uniforms.uFogAir.value.z *= 1 - HOURS.lobe * (1 - darkOf(phase)) * open; // the mist is paler of itself as the dark lifts, and the moon's light in it is less: both together burnt it out (2027-01-01)
       if (atm.afterglow > 0.01) {
         const c = u.uHourGlow.value as THREE.Vector3;
         const w = ((HOURS.tint * atm.afterglow) / HOURS.band) * (u.uAbove.value as number);
