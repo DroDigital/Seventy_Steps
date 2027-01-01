@@ -156,8 +156,9 @@ export function createCinemaUi(): CinemaUi {
     },
     holdCaption(on) {
       for (const a of caption.getAnimations()) {
-        if (on && a.playState === 'running') a.pause();
-        else if (!on && a.playState === 'paused') a.play(); // (one that is over would begin anew)
+        if (a.playState === 'finished') continue; // (one that is over would begin anew)
+        if (on) a.pause();
+        else a.play();
       }
     },
     title(text, under, hold) {
