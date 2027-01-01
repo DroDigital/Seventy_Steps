@@ -125,7 +125,7 @@ export const ROLL = {
   turns: 122 * DEG, // the body going further round from the way it points than this, it is over its heel...
   eases: 26 * DEG, // ...and so near to that it hardly rolls at all: it is taken up instead
   under: 0.1, // of the leg: how much further ahead of the ankle than it is the hip is reckoned: a leg straight over its foot stands up on its toes
-  picks: { most: 20 * DEG, over: 0.18 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; and how much of that way it takes to do so, and to let them down
+  picks: { most: 20 * DEG, over: 0.18, toes: 0.1 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; how much of that way it takes to do so, and to let them down; and how far ahead of its ankle they are to be for that, of the leg
   loose: 4 * DEG, // rolled no further than this it may roll any other way at once...
   comes: 200 * DEG, // ...and further, the way it rolls comes round by no more than this in a second
 } as const;

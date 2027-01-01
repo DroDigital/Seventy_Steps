@@ -176,10 +176,10 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     const [ux, uz] = [on[0] / level, on[2] / level];
     const a = legs[i].bones[legs[i].bones.length - 1] * 3;
     const along = (v[0] - stand.p[a]) * ux + (v[2] - stand.p[a + 2]) * uz;
-    const { most, over } = ROLL.picks;
+    const { most, over, toes } = ROLL.picks;
     const u = feet.through[i];
     const goes = feet.drawn[i] ? feet.clear[i] / (FEET.skims * model.height) : Math.min(u, 1 - u) / over; // (how well it is on its way)
-    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(goes) : 0;
+    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(along / (toes * legs[i].length)) * smooth(goes) : 0; // (one up on its heel hangs by what is right under its ankle: no turn of it lifts that)
     if (by < 1e-3) return false;
     rolled(-by, ux, uz, v, 0, turn, 0);
     return true;
