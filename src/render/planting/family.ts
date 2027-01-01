@@ -1,0 +1,36 @@
+/**
+ * What a planted realm's own file holds (render/planting/forms/): its sheet of painted leaves and blossoms, and how each of its plants is put together from it. One line here for a realm (docs/FLORA.md,
+ * "Planting a realm"). Pure: no Three.js.
+ */
+
+import type { Rng } from '../../core/rng';
+import type { Level } from '../../world/planting';
+import type { Brush, RGB, Sheet } from './brush';
+import { DREAMLAND_FORMS } from './forms/dreamlands';
+import type { Sprout } from './sprout';
+
+export interface Form {
+  /** Puts one together, one unit high: `level` 0 is seen from a few metres, 1 from some tens, 2 from afar, where it also stands for those beside it that are not drawn. `n` is which of its variants. */
+  make(b: Sprout, level: Level, rng: Rng, n: number): void;
+  /** How many variants there are of each drawing. */
+  readonly variants: readonly [number, number, number];
+  /** Whether it is turned its own way, or with all of its drift (what bows, bows together). */
+  readonly bows?: boolean;
+  /** Whether the moon throws its shadow. */
+  readonly casts?: boolean;
+  /** How far its tone may go from the next one's. */
+  readonly uneven?: number;
+}
+
+export interface Family {
+  readonly region: string;
+  readonly sheet: Sheet;
+  paint(b: Brush): void;
+  readonly forms: Readonly<Record<string, Form>>;
+  /** What the land does to its leaves, from one end of a slow change over it to the other. */
+  readonly tones: readonly [RGB, RGB];
+}
+
+export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS }),
+};

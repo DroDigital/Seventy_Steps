@@ -125,3 +125,78 @@ front reaches it and swings back at its own slow pace (each plant its own phase)
 finer it is, bobbing as well as swinging (`aWind.y`, `aWind.w`); each leaf card's free corners and each blade's tip shiver about their
 facing (`aWind.z`); a bowed leaf or blade catches the moon (a silver wave over a field). A gale (`uWind`, the weather's) drives all of it
 harder. The same gust is read on the CPU (`gustAt`) by the leaves let go, the people's coats and the leaves' rustle.
+
+## The plantings: a realm planted as a garden is (2027-01-01)
+
+Asked for: "Increase the density of flora in the dreamlands by an extremely huge amount, but make everything consistently designed/compositioned", and then "also do the
+same for every other region where it could need way more density". Until now each realm's land was strewn: so many tufts, ferns and daisies to a chunk, each where a die
+fell, every realm's out of the same few forms in another colour. More of that is more noise. A planted realm is made the other way about: first a **family** of plants that
+could stand in no other realm, then the **places** it grows in (meadow, hill, wood, verge, water, ruin, glade), each planted in **drifts** that follow the land, and last
+the thing that says, of any point of the land, what grows there and how high it may. The same function plants the grass at one's boots and the far hillside.
+
+### The Dreamlands' planting plan
+
+What it was: a dark land of red-brown earth with October tufts in tan and yellow, each alone; hills bald past forty metres; nothing at a wall's foot or a road's edge that was not
+also in the middle of a field. None of it was of the dream.
+
+**The words.** The land is that of *The Dream-Quest of Unknown Kadath*: the enchanted wood "whose low prodigious oaks twine groping boughs and shine dim with the
+phosphorescence of strange fungi"; Ulthar's "little green cottages and neatly fenced farms". *What the Moon Brings*: "the spectral summer of narcotic flowers and humid seas of
+foliage that bring wild and many-coloured dreams"; the stream "past grassy banks and under grotesque bridges of marble"; the "white lotos blossoms". *The White Ship*, of Sona-Nyl:
+"Green are the groves and pastures, bright and fragrant the flowers". *Ex Oblivione*: "iridescent arbours, and undying roses"; "a golden valley that led to shadowy groves and ruins,
+and ended in a mighty wall green with antique vines". *The Silver Key*: the "perfumed jungles in Kled, where forgotten palaces with veined ivory columns sleep lovely and unbroken
+under the moon". *The Doom that Came to Sarnath*: where the towers stood, "only the marshy shore". (The tales are in the public domain; these lines are quoted from memory but for the
+first, which the game's own data holds.)
+
+**One shape language, three strokes.** *The long drawn curve*: every stem ends by bowing (a crozier, a nodding neck, a plume), none is straight to its tip. *The star*: every blossom is five
+or six pointed petals, the head of the lotos and of the lamp-flowers (`render/wonders/`), never a round daisy. *The dome*: what does neither is a low round dome (moss, a fungus cap, a
+cushion of leaves). A plant that is none of the three does not belong here.
+
+**The palette.** Leaf: three tones of one silvered blue-green, deep `#16302f`, mid `#3f6a68`, tip `#a9c6c2` (hue .49 to .5, its saturation held under .3 in what is lit, so that none reads as the anomalies'
+green); they pale toward the tip, as if the moon lay on them. Blossom: **moon-white to pale gold** (`#f2ecd2`, heart `#e9c46a`) and **dusk rose** (`#c98486`, the rose of `public/ground/petals.webp`: the
+petals strewn on this ground have fallen from these plants). Accent, few: a clear **blue** (`#6f93c8`, hue .6). No magenta, no purple, no glowing green. Stems and wood: a cool grey-brown `#5a514e`.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Out of | Height | Where |
+| --- | --- | --- | --- | --- |
+| *Silverfall* | fine grass in falls, each blade bowed over at the last third, pale at the tip | the "grassy banks"; Sona-Nyl's pastures | 0.25–0.5 | the carpet everywhere but the wood |
+| *Moon-moss* | low domes of moss with threads of pale stalks | the wood's floor | 0.05–0.14 | the wood, the foot of walls and trees |
+| *Hearts-in-sleep* | a low rosette of folded heart-shaped leaves, ribbed in silver | the "humid seas of foliage" | 0.15–0.35 | the wood, walls, the verge's second row |
+| *Fallen stars* | a mat of small six-pointed moon-white stars a hand above the leaves | the "narcotic flowers"; the lotos's head in little | 0.1–0.2 | glades, verges, about ruins |
+| *Sleepers* | a crozier's neck with one great hanging star on it, its petals half shut | the "narcotic flowers": a flower that sleeps | 0.5–0.8 | meadows, in drifts; glades' rims |
+| *Moonfeather* | tall blowing grass with a bowed pale plume | the "golden valley" | 0.8–1.2 | hills, in seas; ridges |
+| *Undying rose* | low arching canes, each hung along its length with pointed dusk-rose stars | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
+| *Asphodel* | a spire of white stars opening from below, its tip bowed, over sword leaves | of no tale: the flower of the meadow where the dead walk, in the old poets he dreamed by | 1.0–1.6 | hillsides, in long bands along the slope |
+| *Skai-bells* | a slender bowed spire of blue bells | the accent: the stream under the moon | 0.7–1.1 | by threes and fives, near water and in glades |
+| *Croziers* | fern heads rolled tight on tall bowed necks, and the open fern about them, each frond's end rolled | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Dome-caps* | small pale fungi, round as domes, in rings and troops | the "strange fungi" (those that shine are the wonders') | 0.08–0.3 | the wood's floor |
+| *Kled lily* | a broad-leaved stalk as tall as a man or taller, three great nodding stars at its head | the "perfumed jungles" | 1.8–2.6 | by threes at the rim of a glade, the water's edge, temple ruins |
+| *Tree-crozier* | a tree-fern: a dark trunk, a crown of long fronds that arch and roll at the end, one or two still furled | the "perfumed jungles" | 2.6–4.2 | the wood's glades, ruins, hollows, by threes |
+| *Rose-arbour* | a shrub of many canes arching out and down, heaped with dusk-rose stars: whence the petals | "iridescent arbours, and undying roses" | 1.8–3.0 | glades' hearts, road turns, ruins, Ulthar |
+| *Skai-reed* | reeds whose heads bow over | the "marshy shore" | 1.0–1.9 | the sea's and the pools' edge |
+| *Lotos leaves* | round leaves lying on the wet ground and in the shallows | the lotos (its blossoms are the wonders') | 0.05–0.3 | the water's very edge |
+| *Antique vine* | pointed star-leaves up pillars, ruins, walls and trunks, a few pale stars among them | the "mighty wall green with antique vines" | climbs to 6 | what stands |
+| *Arbour garlands*, *grey-hair* | strings of pale gold and rose stars; long grey moss | "iridescent arbours" | hangs 0.6–2.2 | boughs, arches, pergolas |
+
+**The places, and how each is composed.**
+
+- *Meadow* (level, open): silverfall all over it. In it drifts of sleepers, of fallen stars and of moonfeather, ten to forty metres long, two to three times as long as broad, lying along the contour. One
+  drift in six has a tall accent at its thick end (three or five skai-bells, or a rose).
+- *Hill* (steeper than one in five, or high): moonfeather as the sea, asphodel in it in bands along the slope, each band its own; the crest left low, so that the sky is cut by grass and not by a
+  hedge.
+- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, croziers to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
+  the crowns part. More trees, the great oaks above all, in groves that can be walked through; grey-hair and garlands on their boughs; vine up some.
+- *Verge*: both sides alike for tens of metres: ankle-high stars and moss at the stones, hearts and sleepers behind, then a drift of rose or asphodel rising to the waist four to six metres off. A road
+  reads as a road from any hill, by its own pale lines.
+- *Water*: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps.
+- *Ruins, pillars, monuments*: roses at their feet, moss and hearts on the shaded side, vine up what stands, a tree-crozier behind one in three; what is carved or can be read is left clear.
+- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of croziers or of sleepers
+  rising outward. About one to a hectare, more in the wood.
+- *Ulthar's and the towns' edge*: roses along fences and under windows, hearts at the walls; no wildness in the streets.
+
+**How it moves.** The wind is the realm's own (`shaders/wind.ts`): it comes over a hillside as a wave, the plumes showing it first and the grass after. Long necks swing late and slowly, and the star on them nods on a
+phase of its own; fronds lift and settle from the tip; leaves near the ground only tremble. What is walked through parts and lies down in a lane (`render/bodyPush.ts`). The pale hearts take light and lose it in a slow faint
+wave that crosses the field now and then. In a gust the roses let petals go, which fall where petals lie.
+
+**Play.** No way, door, post, sign, chest or telegraph is grown over: each point of the land has a height it may be grown to (`PlantSheet.room`), nothing on a way, the ankle beside it, the knee a few metres
+off. When a fight is on, all that grows about it goes down to the ankle from the middle outward in about a second, and rises again when it is done; what would stand between the lens and the investigator lies lower.
