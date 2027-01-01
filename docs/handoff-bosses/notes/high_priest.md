@@ -14,3 +14,4 @@
 - r9 wounds good; hands test mended; running all tests then final films
 - gaze.down 3 (mask over flute, neck silk lies); maskB bends 20 worse -> 4. casts nod for priest_mask had no effect, removed.
 - final tests + final_* films made; look at them, write report
+- e10: casts.blows dropped (nod did nothing), HEAD -9 in priest_mask cures neck flap, slips .5, stagger puff 4 (floor.mjs measures hem off floor). Final tests+films then report.

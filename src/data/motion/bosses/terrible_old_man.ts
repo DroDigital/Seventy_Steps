@@ -123,7 +123,7 @@ export const MOTION: Motion = {
     idle: [{ from: 0, to: 480, round: true, does: shakes(54, 57) }],
     turn: [{ from: 0, to: 50, round: true, does: shakes(5, 6, 0.7) }],
     walk: [{ from: 0, to: 60, round: true, does: [ // at each other step he falls upon the cane, and it has to hold him
-      { bones: HIPS, turn: [0, 0, 0], move: [-0.006, -0.01, 0], side: 'own', beats: 1, from: -0.05, to: 0.95 },
+      { bones: HIPS, turn: [0, 0, 0], move: [-0.006, -0.005, 0], side: 'own', beats: 1, from: -0.05, to: 0.95 },
       { bones: TRUNK, turn: [1.5, 0, 2.6], side: 'own', beats: 1, from: -0.02, to: 0.98 },
       { bones: HEAD, turn: [2.5, 0, -2.4], side: 'own', beats: 1, from: 0.06, to: 1.06 },
       ...stilled(5, 3),

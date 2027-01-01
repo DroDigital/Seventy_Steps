@@ -65,6 +65,7 @@ export const MOTION: Motion = {
   shift: { every: [7, 13], over: 3, far: 0.008, list: 1.6, turn: 1.4 },
   gaze: { chest: 0.2, yaw: 42, up: 18, down: 3, hz: 0.7 }, // (there are no eyes to be levelled at one, and where the head is bowed to look, the silk behind it stands off its neck)
   lean: { start: 0.3, pace: 2.5, most: 5 },
+  slips: 0.5, // (it is simply somewhere else: thrown further into it, his hem goes under the floor)
   drive: { back: 0.012, down: 0.004, pitch: 4, twist: 6 },
   late: { head: 1.6, fore: 1.6, hand: 3, digits: 0 },
   soft: [
@@ -80,15 +81,6 @@ export const MOTION: Motion = {
   casts: {
     much: 0.5, step: 0,
     poses: { stare: null }, // (the piping stops, and nothing of him moves but what is under the mask)
-    blows: {
-      priest_monastery: [ // he pipes up at the dome with his head laid back, so that the mask lies over the flute and not behind it
-        { at: 0.6, nod: -14 },
-        { at: 0.9, nod: -40 },
-        { at: 2, nod: -40 },
-        { at: 2.3, nod: -34 },
-        { at: 2.6, nod: -6 },
-      ],
-    },
   },
   adds: {
     // He fills himself for the note, and it goes out of him into the mask as well.
@@ -113,6 +105,7 @@ export const MOTION: Motion = {
     ],
     // It comes up inside him, from behind and by the breast, into the mask. After it has looked it is drawn in, and goes down again.
     priest_mask: [
+      { from: 12, to: 66, does: [{ bones: HEAD, turn: [-9, 0, 0], side: 'own', hold: 0.6 }] }, // (the face lifted to you, and the silk behind it lying on his neck)
       { from: 0, to: 32, does: [
         thrust(/^swB$/, 2, { to: 0.5 }),
         thrust(/^sw[LR]$/, 1.6, { from: 0.2, to: 0.75 }),
@@ -173,7 +166,7 @@ export const MOTION: Motion = {
     stagger: [{ from: 0, to: 34, does: [
       { bones: HEAD, turn: [-4, 6, 4], side: 'own', from: 0.1, hold: 0.3, late: 0.05 },
       inclined([0, 6, 4], { from: 0.05, hold: 0.3 }),
-      ...puffs(14, { from: 0.1, to: 0.7 }),
+      ...puffs(4, { from: 0.1, to: 0.6 }), // (any more, and the whole hem of it is off the ground)
       thrust(/^sw[LRB]$/, 2, { from: 0.35 }),
     ] }],
     // It makes for the one side and the other of the robe, and is gone out of it; and the air goes after it from under the hem.
