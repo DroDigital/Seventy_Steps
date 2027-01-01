@@ -110,10 +110,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..d2c154625
+index 000000000..10c98f8b8
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,85 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -150,7 +150,8 @@ index 000000000..d2c154625
 +  seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
 +  waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
 +  maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
-+  lets: 40, // frames for which, where there is none, he is let out: through limbs first, and if that does not free him, through anything
++  opens: 4, // metres along the way he presses within which, where there is none, the limbs in it let him out; if that does not free him, whatever stands there does...
++  lets: 40, // ...for so many frames, and till he is clear of them
 +
 +  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
 +
@@ -791,10 +792,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..5bf96d6f2
+index 000000000..8e64ec56b
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,627 @@
+@@ -0,0 +1,656 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -835,8 +836,12 @@ index 000000000..5bf96d6f2
 +  pace: number;
 +  deep: number; // how deep he still stood in a part as the last step ended
 +  pressed: number;
-+  out: number; // 0: he is held; 1: limbs let him out; 2: all of it does...
-+  left: number; // ...for so many frames yet, and till he is clear of it
++  out: number; // 0: he is held; 1: the limbs that stand in the way he presses let him out; 2: whatever stands there does...
++  opens: Map<Entity, Uint8Array>; // ...which of each body's those are...
++  left: number; // ...for so many frames yet, and till he is clear of it...
++  through: boolean; // ...as he was not when the last step ended...
++  goX: number; // ...and the way he goes through
++  goZ: number;
 +  seekX: number;
 +  seekZ: number;
 +  sought: number; // frames until the nearest free place is looked for again
@@ -849,7 +854,7 @@ index 000000000..5bf96d6f2
 +
 +const holdOf = (b: Body): Hold => {
 +  let h = holds.get(b);
-+  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, out: 0, left: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
++  if (!h) holds.set(b, (h = { pace: 0, deep: 0, pressed: 0, out: 0, opens: new Map(), left: 0, through: false, goX: 0, goZ: 0, seekX: 0, seekZ: 0, sought: 0, free: false, passed: new Map() }));
 +  return h;
 +};
 +
@@ -1036,7 +1041,6 @@ index 000000000..5bf96d6f2
 +      if (stands(g, at.x + jx * cell, at.y, at.z + jz * cell, radius, height)) next.push(jx, jz);
 +    }
 +  }
-+  (globalThis as any).__n = seen.size;
 +  return seen.size >= most;
 +}
 +
@@ -1122,10 +1126,11 @@ index 000000000..5bf96d6f2
 +    let passed = h.passed.get(id);
 +    if (!passed || passed.length !== whole.n) h.passed.set(id, (passed = new Uint8Array(whole.n)));
 +    const now = passed;
++    const opens = h.out ? h.opens.get(id) : undefined;
 +    const stood = (i: number): boolean => depthOf(whole.caps, i * 7, tr.pos.x, y, tr.pos.z, radius, height, whole.x, whole.z) > 0;
 +    const lets = (kind: number, i: number): boolean => {
 +      if (strikes?.[i] || (pulls && kind & LIMB)) return true;
-+      if (h.out === 2 || (h.out === 1 && kind & LIMB)) {
++      if (opens?.[i]) {
 +        within ||= stood(i);
 +        return true;
 +      }
@@ -1176,8 +1181,17 @@ index 000000000..5bf96d6f2
 +  if (Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) > 3) from = tr.pos; // set down elsewhere: not a step
 +  const [radius, height] = [b.radius, b.height];
 +  const y = tr.pos.y;
++  if (h.out && h.through) { // he slips through what lets him out at a good pace, and does not wade in it
++    tr.pos.x += h.goX * SOLID.give;
++    tr.pos.z += h.goZ * SOLID.give;
++    resolveCapsule(g.world, tr.pos, radius, height, who === g.player.id && !!g.overworld);
++  }
 +  gatherAll(g, h, who, tr, from, radius, height, SOLID.stays, true);
-+  if (h.out && --h.left <= 0 && !within) h.out = 0; // (he stands clear of it: it holds him again)
++  h.through = within;
++  if (h.out && --h.left <= 0 && !within) { // he stands clear of it: it holds him again
++    h.out = 0;
++    h.opens.clear();
++  }
 +  if (!count) {
 +    h.pace = h.pressed = h.sought = h.deep = 0;
 +    return;
@@ -1353,13 +1367,29 @@ index 000000000..5bf96d6f2
 +  if (h.pressed < SOLID.waits) return;
 +  h.pressed = 0;
 +  if ((tr.pos.x - cx) * m.vx + (tr.pos.z - cz) * m.vz <= 0) return; // (he presses in, not out)
++  gatherAll(g, h, who, tr, from, radius, height, wide * 2, false);
 +  if (h.out === 0) {
-+    gatherAll(g, h, who, tr, from, radius, height, wide * 2, false);
 +    if (wayOut(g, tr.pos, cx, cz, wide + radius, radius, height)) return;
 +  }
 +  h.out = Math.min(2, h.out + 1);
-+  console.log("LET", g.frame, h.out, "want", want.toFixed(3), "went", went.toFixed(3), "at", tr.pos.x.toFixed(2), tr.pos.z.toFixed(2), "cells", (globalThis as any).__n);
 +  h.left = SOLID.lets;
++  open(g, h, tr.pos, m.vx, m.vz, radius, height);
++}
++
++/** Opens to him what of the parts about him stands in the way he goes: nothing else of it, and nothing that comes at him after. */
++function open(g: Game, h: Hold, at: { x: number; y: number; z: number }, vx: number, vz: number, radius: number, height: number): void {
++  const pace = Math.hypot(vx, vz) || 1;
++  [h.goX, h.goZ] = [vx / pace, vz / pace];
++  const far = h.out > 1 ? wide * 2 : SOLID.opens;
++  for (let k = 0; k < count; k++) {
++    const p = solidParts(g, whose[k])!;
++    if (h.out < 2 && !(p.kind[which[k]] & LIMB)) continue;
++    let on = h.opens.get(whose[k]);
++    if (!on || on.length !== p.n) h.opens.set(whose[k], (on = new Uint8Array(p.n)));
++    for (let d = 0; d <= far && !on[which[k]]; d += radius / 2) {
++      if (depthOf(near, k * 7, at.x + h.goX * d, at.y, at.z + h.goZ * d, radius * 1.25, height, midX[k], midZ[k]) > 0) on[which[k]] = 1;
++    }
++  }
 +}
 +
 +/**

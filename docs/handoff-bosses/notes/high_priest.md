@@ -7,3 +7,5 @@
 - Probes: turning robe columns shows nothing; 'size' on swF/swL/swR/swB (x1-3) = a visible thrust from under the robe; maskF1/2 turn x- = mask blown out from within; hemA turn = hem kick; mask[LR] size bad (wing). frames: in stand:12 idle frame 0 falls at film frame 195/495.
 - rig root adopted in the live file.
 - v1 full file written (habits, wounds of its own, casts). next: film wounds+stand, then adds for blows/acts.
+- wounds round 3 good (r4_w). adds for all blows/acts written; filming r5_*.
+- r6: after e4 (heads bow less) blows/acts good; checking the mask over the raised flute in priest_monastery (r6_m). keep.ts = copy

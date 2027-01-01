@@ -33,7 +33,7 @@ const BEHIND_HIM: Reach = [[21, -9, -18], [-33, -43, -28], [1, -23, -34]]; // as
 /** and from there: */
 const OVER_HIS_EYES: Reach = [[-82, -37, 101], [21, -25, -4], [14, -15, 45]];
 const BEFORE_HIS_EYES: Reach = [[-78, -8, 12], [16, 39, 0], [-33, -23, -10]];
-const ACROSS_HIS_BEARD: Reach = [[-49, -49, 62], [-38, -29, 17], [4, 15, 40]];
+const ACROSS_HIS_BEARD: Reach = [[-40, -40, 48], [-31, -24, 14], [3, 12, 32]];
 const TO_HIS_THIGH: Reach = [[-40, -33, 1], [24, 36, 66], [11, 2, 7]];
 const OUT: Reach = [[-9, 1, 33], [2, 23, 70], [4, 12, 4]];
 
@@ -64,13 +64,11 @@ const stilled = (arm: number, fore: number): MotionStroke[] => [
   { bones: FOREL, turn: [fore, 0, 0], side: 'own', beats: 1, from: 0.25, to: 1.25 },
 ];
 
-/** "Shook pitifully": two tremors of nearly one pace, that swell together and die away again, `rounds` to a loop. */
-const shakes = (a: number, b: number): MotionStroke[] => [
-  { bones: HANDL, turn: [3.5, 0, 5], side: 'own', beats: a },
-  { bones: HANDL, turn: [3.5, 0, 5], side: 'own', beats: b },
-  { bones: FOREL, turn: [1.6, 0, 1.2], side: 'own', beats: a },
-  { bones: FOREL, turn: [1.6, 0, 1.2], side: 'own', beats: b },
-];
+/** "Shook pitifully": two tremors of nearly one pace, that swell together and die away again; `much` of it. */
+const shakes = (one: number, other: number, much = 1): MotionStroke[] => [one, other].flatMap((beats): MotionStroke[] => [
+  { bones: HANDL, turn: [3.5 * much, 0, 5 * much], side: 'own', beats },
+  { bones: FOREL, turn: [1.6 * much, 0, 1.2 * much], side: 'own', beats },
+]);
 
 /** Whatever it was, it is over, and from under his brows he looks at who did it. */
 const AND_LOOKS_UP: MotionStroke = { bones: HEAD, turn: [-5, 0, 6], side: 'own', from: 0.66, to: 1, hold: 0.4 };
@@ -125,19 +123,19 @@ export const MOTION: Motion = {
   },
   adds: {
     idle: [{ from: 0, to: 480, round: true, does: shakes(54, 57) }],
-    turn: [{ from: 0, to: 50, round: true, does: shakes(5, 6) }],
+    turn: [{ from: 0, to: 50, round: true, does: shakes(5, 6, 0.7) }],
     walk: [{ from: 0, to: 60, round: true, does: [ // at each other step he falls upon the cane, and it has to hold him
       { bones: HIPS, turn: [0, 0, 0], move: [-0.006, -0.01, 0], side: 'own', beats: 1, from: -0.05, to: 0.95 },
       { bones: TRUNK, turn: [1.5, 0, 2.6], side: 'own', beats: 1, from: -0.02, to: 0.98 },
       { bones: HEAD, turn: [2.5, 0, -2.4], side: 'own', beats: 1, from: 0.06, to: 1.06 },
       ...stilled(5, 3),
-      ...shakes(6, 7),
+      ...shakes(5, 6, 0.5),
     ] }],
     run: [{ from: 0, to: 42, round: true, does: [
       { bones: TRUNK, turn: [1.5, 0, 3], side: 'own', beats: 1, from: -0.02, to: 0.98 },
       { bones: HEAD, turn: [3, 0, -3], side: 'own', beats: 1, from: 0.06, to: 1.06 },
       ...stilled(9, 6),
-      ...shakes(5, 6),
+      ...shakes(3, 4, 0.5),
     ] }],
     'idle@1': [{ from: 0, to: 480, round: true, does: keeps(BEHIND_HIM) }],
     'turn@1': [{ from: 0, to: 50, round: true, does: keeps(BEHIND_HIM) }],
@@ -305,15 +303,15 @@ export const MOTION: Motion = {
     }],
   },
   hurt: { // it goes through him into the cane, and he hangs on that; then he looks up
-    give: 1.1, looks: 0.5, slow: 1.1, clip: 0.35,
+    give: 1.1, looks: 0.4, slow: 1, clip: 0.35,
     own: [
       cries(10, 0.7),
       { not: /^coat$/, over: 1.9, does: [AND_LOOKS_UP] },
       { // the white head is knocked over and hangs, and his knees go
         at: /^head$/, not: JAW, over: 1.5,
         does: [
-          { bones: HEAD, turn: [4, 4, 9], from: 0.06, to: 0.78, hold: 0.55 },
-          { bones: TRUNK, turn: [4, 0, 4], from: 0.03, to: 0.8, hold: 0.45 },
+          { bones: HEAD, turn: [1, 5, 11], from: 0.06, to: 0.78, hold: 0.55 },
+          { bones: TRUNK, turn: [1, -5, 8], from: 0.03, to: 0.8, hold: 0.45 },
           { bones: HIPS, turn: [0, 0, 0], move: [-0.008, -0.03, 0], to: 0.85, hold: 0.45 },
         ],
       },
@@ -329,7 +327,8 @@ export const MOTION: Motion = {
       { // the breath is knocked out of him, and he coughs for it
         at: /^chest$/, over: 1.7,
         does: [
-          { bones: TRUNK, turn: [5, 0, 0], along: true, from: 0.05, to: 0.8, hold: 0.5 },
+          { bones: TRUNK, turn: [7, 0, 0], along: true, from: 0.05, to: 0.8, hold: 0.5 },
+          { bones: HEAD, turn: [4, 0, 0], along: true, from: 0.08, to: 0.7, hold: 0.45 },
           { bones: TRUNK, turn: [2.6, 0, 0], beats: 4, from: 0.26, to: 0.9 },
           { bones: HEAD, turn: [5, 0, 0], beats: 4, from: 0.28, to: 0.92 },
           { bones: COLLAR, turn: [0, -7, 9], side: 'pair', from: 0.05, to: 0.85, hold: 0.5 },
@@ -350,15 +349,15 @@ export const MOTION: Motion = {
           ...hand(TO_HIS_COAT, 0.06, 0.92, 0.5),
           { bones: HANDL, turn: [14, 0, 0], side: 'own', beats: 2, from: 0.3, to: 0.8 },
           { bones: TRUNK, turn: [5, 5, 0], side: 'own', from: 0.04, to: 0.92, hold: 0.5 },
-          { bones: HEAD, turn: [8, 8, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.5 },
+          { bones: HEAD, turn: [3, 8, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.5 },
         ],
       },
       { // that arm hangs, and shakes worse than it did
         at: /^armL$/, over: 1.7,
         does: [
           { bones: /^clavL$/, turn: [0, 10, -15], side: 'own', to: 0.85, hold: 0.55 },
-          { bones: TRUNK, turn: [5, 8, -6], side: 'own', from: 0.02, to: 0.88, hold: 0.5 },
-          { bones: HEAD, turn: [7, 9, -4], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
+          { bones: TRUNK, turn: [1, 7, -9], side: 'own', from: 0.02, to: 0.88, hold: 0.5 },
+          { bones: HEAD, turn: [-7, 5, -4], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
           { bones: FOREL, turn: [7, 0, 5], side: 'own', beats: 7, from: 0.16, to: 0.95 },
         ],
       },
@@ -367,7 +366,7 @@ export const MOTION: Motion = {
         does: [
           ...hand(TO_HIS_BREAST, 0.1, 0.94, 0.55),
           { bones: TRUNK, turn: [8, -7, 4], side: 'own', from: 0.03, to: 0.88, hold: 0.5 },
-          { bones: HEAD, turn: [8, 8, 0], side: 'own', from: 0.08, to: 0.8, hold: 0.5 },
+          { bones: HEAD, turn: [3, 6, 0], side: 'own', from: 0.08, to: 0.8, hold: 0.5 },
         ],
       },
       { // the thin hand is flung out, and wrung
@@ -377,7 +376,7 @@ export const MOTION: Motion = {
           { bones: HANDL, turn: [26, 0, 0], side: 'own', beats: 4, from: 0.12, to: 0.74 },
           ...hand(TO_HIS_BREAST, 0.48, 1, 0.45),
           { bones: TRUNK, turn: [2, 7, 6], side: 'own', to: 0.7, hold: 0.4 },
-          { bones: HEAD, turn: [4, 11, -3], side: 'own', from: 0.05, to: 0.72, hold: 0.45 },
+          { bones: HEAD, turn: [-3, 10, -3], side: 'own', from: 0.05, to: 0.72, hold: 0.45 },
         ],
       },
       { // the shoulder that all of him hangs from gives: he sinks down on that side
@@ -393,7 +392,7 @@ export const MOTION: Motion = {
         does: [
           ...hand(ON_THE_CANE, 0.04, 0.95, 0.6),
           { bones: TRUNK, turn: [6, -6, 2], side: 'own', from: 0.02, to: 0.92, hold: 0.55 },
-          { bones: HEAD, turn: [9, -5, 0], side: 'own', from: 0.06, to: 0.74, hold: 0.45 },
+          { bones: HEAD, turn: [1, -5, 4], side: 'own', from: 0.06, to: 0.74, hold: 0.45 },
         ],
       },
       { // the cane is struck from under him: he pitches after it with his hand out, and has it down again just in time
@@ -402,8 +401,8 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 0, 0], move: [-0.03, -0.05, 0.02], side: 'own', to: 0.85, hold: 0.35 },
           { bones: TRUNK, turn: [9, -4, 9], side: 'own', from: 0.02, to: 0.86, hold: 0.35 },
           { bones: HEAD, turn: [-9, 0, -5], side: 'own', from: 0.06, to: 0.86, hold: 0.4 },
-          { bones: ARML, turn: [-10, 0, 46], side: 'own', from: 0.02, to: 0.84, hold: 0.35 },
-          { bones: FOREL, turn: [-20, 0, 16], side: 'own', from: 0.08, to: 0.9, hold: 0.3 },
+          { bones: ARML, turn: [-4, 0, 14], side: 'own', from: 0.02, to: 0.84, hold: 0.35 },
+          { bones: FOREL, turn: [-10, 0, 14], side: 'own', from: 0.08, to: 0.9, hold: 0.3 },
         ],
       },
       { // the knee goes, and he leans on it with his hand to push it straight again
@@ -411,8 +410,8 @@ export const MOTION: Motion = {
         does: [
           ...hand(TO_HIS_KNEE, 0.06, 0.95, 0.5),
           { bones: HIPS, turn: [0, 0, 0], move: [0.014, -0.06, -0.01], side: 'own', to: 0.9, hold: 0.45 },
-          { bones: TRUNK, turn: [9, 3, -6], side: 'own', from: 0.03, to: 0.9, hold: 0.5 },
-          { bones: HEAD, turn: [5, 4, 4], side: 'own', from: 0.1, to: 0.8, hold: 0.45 },
+          { bones: TRUNK, turn: [6, 3, -6], side: 'own', from: 0.03, to: 0.9, hold: 0.5 },
+          { bones: HEAD, turn: [-5, 3, 4], side: 'own', from: 0.1, to: 0.8, hold: 0.45 },
         ],
       },
       { // on that side there is the cane: he goes down on it with both hands
@@ -420,8 +419,8 @@ export const MOTION: Motion = {
         does: [
           ...hand(ON_THE_CANE, 0.04, 0.95, 0.55),
           { bones: HIPS, turn: [0, 0, 0], move: [-0.016, -0.06, 0], side: 'own', to: 0.9, hold: 0.45 },
-          { bones: TRUNK, turn: [8, -6, 5], side: 'own', from: 0.03, to: 0.92, hold: 0.5 },
-          { bones: HEAD, turn: [6, 0, -6], side: 'own', from: 0.1, to: 0.8, hold: 0.45 },
+          { bones: TRUNK, turn: [5, -6, 5], side: 'own', from: 0.03, to: 0.92, hold: 0.5 },
+          { bones: HEAD, turn: [-4, 0, -6], side: 'own', from: 0.1, to: 0.8, hold: 0.45 },
         ],
       },
       { // he totters: over the other foot, too far, and back
@@ -431,8 +430,8 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [3, 4, 9], from: 0.02, to: 0.66, hold: 0.4 },
           { bones: TRUNK, turn: [3, 0, -6], from: 0.56, to: 1, hold: 0.25 },
           { bones: HEAD, turn: [-4, 0, -8], from: 0.06, to: 0.7, hold: 0.4 },
-          { bones: ARML, turn: [-6, 0, 40], side: 'own', from: 0.04, to: 0.9, hold: 0.4 },
-          { bones: FOREL, turn: [-14, 0, 22], side: 'own', from: 0.1, to: 0.96, hold: 0.35 },
+          { bones: ARML, turn: [-2, 0, -6], side: 'own', from: 0.04, to: 0.9, hold: 0.4 },
+          { bones: FOREL, turn: [-6, 0, 18], side: 'own', from: 0.1, to: 0.96, hold: 0.35 },
         ],
       },
       { // a corn: he is bowed over the cane to get his weight off it, and hisses
@@ -440,8 +439,8 @@ export const MOTION: Motion = {
         does: [
           ...hand(ON_THE_CANE, 0.1, 0.95, 0.5),
           { bones: HIPS, turn: [0, 0, 0], move: [-0.02, 0.008, 0.012], to: 0.88, hold: 0.45 },
-          { bones: TRUNK, turn: [10, -5, 0], side: 'own', from: 0.04, to: 0.9, hold: 0.5 },
-          { bones: HEAD, turn: [11, 7, 0], from: 0.06, to: 0.78, hold: 0.45 },
+          { bones: TRUNK, turn: [7, -5, 0], side: 'own', from: 0.04, to: 0.9, hold: 0.5 },
+          { bones: HEAD, turn: [3, 7, 0], from: 0.06, to: 0.78, hold: 0.45 },
           { bones: HIPS, turn: [0, 0, 0], move: [0, 0.012, 0], beats: 3, from: 0.1, to: 0.8 },
         ],
       },
@@ -475,7 +474,8 @@ export const MOTION: Motion = {
         { // it throws his shoulders back, and he leaves them so, and puts his chin out at you
           at: /^chest$/, over: 1.8,
           does: [
-            { bones: TRUNK, turn: [-7, 0, 0], along: true, to: 0.72, hold: 0.5 },
+            { bones: TRUNK, turn: [-8.5, 0, 0], along: true, to: 0.72, hold: 0.5 },
+            { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.024], along: true, to: 0.7, hold: 0.45 },
             { bones: COLLAR, turn: [0, 11, 5], side: 'pair', from: 0.04, to: 0.85, hold: 0.5 },
             { bones: HEAD, turn: [-5, 0, 0], from: 0.08, to: 0.7, hold: 0.45 },
             { bones: TRUNK, turn: [6, 0, 0], from: 0.62, to: 1, hold: 0.35 },
@@ -496,7 +496,8 @@ export const MOTION: Motion = {
         { // the shoulder goes back with it and is rolled forward again
           at: /^arm[LR]$/, over: 1.6,
           does: [
-            { bones: TRUNK, turn: [0, 9, -3], to: 0.7, hold: 0.45 },
+            { bones: TRUNK, turn: [0, 10, -5], to: 0.7, hold: 0.45 },
+            { bones: HIPS, turn: [0, 0, 0], move: [-0.02, -0.006, -0.008], to: 0.72, hold: 0.45 },
             { bones: COLLAR, turn: [0, 15, 0], to: 0.5, hold: 0.4 },
             { bones: COLLAR, turn: [0, -8, 13], from: 0.4, to: 0.95, hold: 0.35 },
             { bones: HEAD, turn: [3, 10, -6], from: 0.08, to: 0.85, hold: 0.45 },
@@ -505,7 +506,7 @@ export const MOTION: Motion = {
         { // he has it up before his eyes, and it does not shake
           at: /^(fore|hand)L$/, over: 2,
           does: [
-            ...hand(BEFORE_HIS_EYES, 0.06, 0.96, 0.5),
+            ...hand([[-64, -7, 8], [14, 34, 0], [-28, -19, -8]], 0.06, 0.96, 0.5), // (a little lower: a heavy blow makes more of it)
             { bones: TRUNK, turn: [-2, 6, -3], side: 'own', to: 0.8, hold: 0.45 },
             { bones: HEAD, turn: [7, 5, -4], side: 'own', from: 0.12, to: 0.9, hold: 0.5 },
           ],
@@ -515,7 +516,7 @@ export const MOTION: Motion = {
           does: [
             { bones: TRUNK, turn: [6, -9, 6], side: 'own', to: 0.85, hold: 0.45 },
             { bones: HIPS, turn: [0, 0, 0], move: [-0.026, -0.022, 0.008], side: 'own', to: 0.88, hold: 0.45 },
-            { bones: HEAD, turn: [5, -9, 0], side: 'own', from: 0.05, to: 0.8, hold: 0.4 },
+            { bones: HEAD, turn: [-2, -4, 4], side: 'own', from: 0.05, to: 0.8, hold: 0.4 },
           ],
         },
         { // down on it, and the knee put straight with his hand
@@ -542,7 +543,7 @@ export const MOTION: Motion = {
   }],
   habits: [ // (what his left hand does is all in one, or two of them would have it at once)
     {
-      every: [1, 3], over: 18, until: 1,
+      every: [3, 7], over: 18, until: 1,
       does: [
         ...part(0, 0.26, [ // "leaning quietly on his knotted cane and smiling hideously"
           ...hand(ON_THE_CANE, 0, 1, 0.66),
@@ -579,7 +580,7 @@ export const MOTION: Motion = {
       ],
     },
     {
-      every: [2, 5], over: 14, from: 1,
+      every: [3, 7], over: 14, from: 1,
       does: [
         ...part(0, 0.34, [ // tall, he looks for the weather from under his hand
           ...hand(OVER_HIS_EYES, 0, 1, 0.6),

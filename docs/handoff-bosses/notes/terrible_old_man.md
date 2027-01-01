@@ -9,3 +9,6 @@
 - v1 whole written to the data file. Next: film r1_*, make film/hab.ts tester (habits laid one after another as adds on idle).
 - FOUND: two habits can overlap and both add to the left arm (hand flew above head): all left-hand habits are now ONE long routine a phase (part()).
 - r1 filmed & judged: habits, hand-behind-back stance, arrive, phase good. Loops' adds are OFF in blows (no freeing needed). Mending: walk arm offsets broke the cane habit (removed), walk@1 arm swing to be countered, shade higher [-82,-37,101][21,-25,-4][14,-15,45], stagger arm lower, cutlass_3 hand to back re-solved at its frame 58, shipmates 44-86: he points at you; summon 46-76: bottle to ear; arrive bottle/ear re-solved. Then wounds (r2_w*).
+- r2: gait solved with stilled() (run clip is used going ahead). Blows/acts good. Now wounds r2_w0/w1.
+- w0a/w0b judged: 18 parts distinct; mended: skull-only view (heads too bowed), arm flung to sky at shinL/cane, habits begin later. Next w1 (@1 wounds).
+- wounds v3: all parts distinct in both phases, pixel table printed in v3_wounds.txt; chest back strengthened. Next: player view, death close, phase@1, then tests, finals.
