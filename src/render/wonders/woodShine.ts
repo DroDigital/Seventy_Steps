@@ -110,8 +110,10 @@ function onLog(p: Prop, def: WoodShineDef, yaw: number, rng: Rng): Troop[] {
       const k = (u + 0.14 * (rng() - 0.5)) * scale;
       const [y, r, high] = [p.y - 0.05 * p.h + LOG.axis * scale, LOG.radius * scale, n % 2 === first];
       const size = (high ? 0.5 + 0.16 * rng() : 0.78 + 0.2 * rng()) * scale;
+      const [x, z, turn] = [p.x + cos * k, p.z - sin * k, p.yaw + (turned ? Math.PI : 0)];
+      const ground = surface(x + Math.sin(turn) * (r + 0.14), z + Math.cos(turn) * (r + 0.14)); // (before it: the lowest shelf is out of it)
       // (a small one high on the bark and a broad one low, turn about: two alike side by side are a pair of eyes in the dark)
-      return lying(p.x + cos * k, y, p.z - sin * k, p.yaw + (turned ? Math.PI : 0), size, rng(), r, 0, y + (high ? 0.34 : 0.02) * r - 0.62 * size);
+      return lying(x, y, z, turn, size, rng(), r, 0, Math.max(y + (high ? 0.34 : 0.02) * r - 0.62 * size, ground + 0.03 - TROOP.foot * size));
     });
     return [...row(front ? LOG.front : LOG.back, !front), ...row((front ? LOG.back : LOG.front).slice(0, 1 + Math.floor(2 * rng())), front)];
   }
