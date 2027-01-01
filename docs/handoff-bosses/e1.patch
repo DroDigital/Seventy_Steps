@@ -678,10 +678,10 @@ index dc1344ea4..4bad33f19 100644
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
 diff --git a/src/render/models/dragged.ts b/src/render/models/dragged.ts
-index 326fe864e..de5c36040 100644
+index 326fe864e..7a29a2014 100644
 --- a/src/render/models/dragged.ts
 +++ b/src/render/models/dragged.ts
-@@ -8,7 +8,7 @@
+@@ -8,11 +8,13 @@
   * further than such a thing bends. Pure numbers, no Three.js.
   */
  
@@ -690,7 +690,13 @@ index 326fe864e..de5c36040 100644
  import type { MotionTrail } from '../../data/motion/motionTypes';
  import { led, lyingOf, pointed, POINTS, type Turn } from './lying';
  import type { CreatureModel } from './modelFormat';
-@@ -32,13 +32,15 @@ export interface Dragged {
+ 
++const DEG = Math.PI / 180;
++
+ /** The ways the bones of one body that drag lie, by bone. */
+ export interface Dragged {
+   on: Uint8Array; // which they are
+@@ -32,13 +34,15 @@ export interface Dragged {
    free: Float32Array; // ...how far it was let go for that, 0 to 1...
    held: Float32Array; // ...and how much the ground had hold of it, 0 to 1
    out: Float32Array; // how far round it is let out of a fold too tight for it, radians
@@ -708,7 +714,21 @@ index 326fe864e..de5c36040 100644
  }
  
  const TURN = Math.PI * 2;
-@@ -99,6 +101,8 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
+@@ -59,10 +63,10 @@ function bends(a: number): number {
+ 
+ /**
+  * How far to either side of the way (rx, ry, rz) that a link rests on what bears it may lie one that goes `up` and is `flat` long over the
+- * ground, for the two to be bent on each other no further than `DRAGS.folds`: radians, seen from above.
++ * ground, for the two to be bent on each other no further than `folds`: radians, seen from above.
+  */
+-function apart(rx: number, ry: number, rz: number, up: number, flat: number): number {
+-  const cos = (Math.cos(DRAGS.folds) - ry * up) / Math.max(1e-6, Math.hypot(rx, rz) * flat);
++function apart(rx: number, ry: number, rz: number, up: number, flat: number, folds: number): number {
++  const cos = (Math.cos(folds) - ry * up) / Math.max(1e-6, Math.hypot(rx, rz) * flat);
+   return Math.acos(Math.min(1, Math.max(-1, cos)));
+ }
+ 
+@@ -99,6 +103,8 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
      d.free[i] = 0;
      d.held[i] = 0;
      d.out[i] = 0;
@@ -717,7 +737,7 @@ index 326fe864e..de5c36040 100644
      return 0;
    }
    const turns = dt > 0 && strikes && !d.limp ? Math.abs(wrap(own - d.own[i])) / dt : 0; // (its body moves it, and not the ground)
-@@ -107,11 +111,11 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
+@@ -107,16 +113,17 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
    d.own[i] = own;
    const holds = lies * (1 - d.free[i]);
    d.held[i] += (holds - d.held[i]) * (1 - Math.exp(-dt / (holds > d.held[i] ? DRAGS.takes : DRAGS.lets)));
@@ -733,13 +753,22 @@ index 326fe864e..de5c36040 100644
    [offX, offZ] = [offX * left, offZ * left];
    pointed(on, d.dir, i * 3);
    const rests = Math.atan2(POINTS.x, POINTS.z);
-@@ -134,6 +138,11 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
+   const bent = wrap(to - rests); // (how far round it lies as it is from how it rests on what bears it: it is drawn so much less further that way)
+-  const folds = d.limp ? Math.PI : apart(POINTS.x, POINTS.y, POINTS.z, vy, flat);
++  const ends = d.limp || asked !== now ? Math.PI : apart(POINTS.x, POINTS.y, POINTS.z, vy, flat, LIES.folds * DEG);
++  const folds = d.limp ? Math.PI : apart(POINTS.x, POINTS.y, POINTS.z, vy, flat, DRAGS.folds);
+   const by = Math.min(Math.max(0, folds - bent), Math.max(Math.min(0, -folds - bent), bends(wrap(Math.atan2(toX + offX - x, toZ + offZ - z) - to))));
+   d.x[i] = x + Math.sin(to + by) * reach;
+   d.z[i] = z + Math.cos(to + by) * reach;
+@@ -134,6 +141,13 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
    d.out[i] += (out - d.out[i]) * (1 - Math.exp(-dt / DRAGS.opens));
    heading += d.out[i];
    heading = drawn + wrap(heading - drawn) * smooth(flat / DRAGS.steep[0]); // (what is flung up on its end lies no way, and would only be spun about itself)
 +  // it is thrown over by nothing: past what it moves of itself it is swept round no faster than this
 +  const most = Math.abs(wrap(drawn - d.came[i])) + (LIES.sweeps * dt) / Math.max(0.05, flat);
 +  heading = d.lay[i] + Math.min(most, Math.max(-most, wrap(heading - d.lay[i])));
++  const [at, goes] = [wrap(heading - rests), Math.max(ends, Math.abs(wrap(drawn - rests)))];
++  if (Math.abs(at) > goes) heading += Math.sign(at) * goes - at; // (and however late it comes round, it is folded no further than it may be)
 +  d.lay[i] = heading;
 +  d.came[i] = drawn;
    d.by[i] = wrap(heading - to + borne);

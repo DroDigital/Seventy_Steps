@@ -7,3 +7,5 @@
 - Round 1 file written (helpers, waves, swells, habits); next: adds per clip, casts.blows, hurt.own by part, later@1.
 - Round 1 films r1_*.png looked at: blows, acts, wounds far better than was. To mend: stagger too quick for 18 m (one throw, not to and fro), phase 62-134 the turning over hardly seen (churn lobes in opposite phases), womb draw stronger poses, vapour wound hardly shows. Rope snaps (rope1_11, rope0_8) are the engine's (the other mends).
 - Round 2/3 done: muzzle bows down (not up) in a cry, belly/womb swings cut, churns() for the young, later@1 deeper breath, silent gapes from phase 1, wounds seen from all sides and inside blows. Next: tests, last touches, final films, report.
+- FOUND LATE: the big rope snaps (turn:own 183, mouths 163, hoof_7 227) were NOT the engine: the `soft` spring on the ropes fought the ground that holds them. Spring taken out: all rope snaps now 50 or less. Milder springs (share .12/.15) still threw 170-290.
+- carriage chest/list 2.5, sway .012 (bossGround: rope0_7 bent 63 in a turn, limit 62). Left: final films, report.

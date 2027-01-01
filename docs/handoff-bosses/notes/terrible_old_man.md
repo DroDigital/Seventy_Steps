@@ -17,3 +17,4 @@
 - ENGINE fault found: after cutlass/_2 the cane is set down where it fell (before his belly / arm flung wide, tip off floor): film q3. Same with first sketch. Report it. Now: hand-to-back elbow, recheck shade/speak/arrive front (q1).
 - shade lowered to brow, speak hand counts out (judged good). Last: separate handL from coat/armL; then tests, refilm final_life/blows/wounds, report.
 - e11 done, tests pass; refilming finals then report.
+- hips sag halved (foot snap 18 -> 7), tests pass, report written. Only the handback is left.

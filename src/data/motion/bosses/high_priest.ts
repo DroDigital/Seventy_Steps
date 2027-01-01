@@ -135,8 +135,8 @@ export const MOTION: Motion = {
     priest_veil: [{ from: 0, to: 26, does: [inclined([0, 9, 4]), ...puffs(12, { from: 0.35 })] }],
     // The silk goes on round after him, and comes back.
     priest_silk: [{ from: 40, to: 78, does: [
-      inclined([0, 8, -5], { to: 0.75, hold: 0.25 }),
-      { bones: HEAD, turn: [3, 7, -6], side: 'own', from: 0.1, hold: 0.3, late: 0.05 },
+      inclined([-2, 7, -3], { to: 0.75, hold: 0.25 }),
+      { bones: HEAD, turn: [-5, 4, -3], side: 'own', from: 0.1, hold: 0.3, late: 0.05 },
       ...goesRound(1.6, { from: 0.25, to: 1 }),
     ] }],
     // "Raising a disgustingly carven flute of ivory in silk-covered paws": he rocks to it, and something in the robe dances. Then the mask is bent to the paw that is shown.

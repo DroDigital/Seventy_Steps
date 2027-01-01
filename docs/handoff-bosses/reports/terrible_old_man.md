@@ -23,6 +23,7 @@ File: /home/user/Seventy_Steps/src/data/motion/bosses/terrible_old_man.ts (the o
 - Several left-hand habits on separate timers: two at once added up and the hand flew over his head. Now one routine to a phase.
 - A cough into the fist, a bottle held up to the face, and (tall) a look at his hand: too like the wind-ups of the summons and the pendulums. Replaced by gestures that are not.
 - Arm offsets for the walk (they spoilt both hands on the cane); a stronger tremor (the hand leapt: 18 against the test's limit of 14, which failed; cut by half or so, it passes).
+- A deeper sag of the hips at each step: it made a foot snap as he goes back (18, against the sketch's 5). Halved, that is gone.
 - Deep bows in the wounds (only the crown of his head showed); arms flung to the sky for cane and shin; a hand to the back with the elbow by his ear.
 
 ## Numbers
@@ -30,11 +31,13 @@ File: /home/user/Seventy_Steps/src/data/motion/bosses/terrible_old_man.ts (the o
 |---|---|---|---|---|
 | stand:12 | 4.2 > 8.4 | 7 > 7 | 80 > 28 | 8 |
 | stand:12 tall | 4.1 > 10.2 | 7 > 7 | 100 > 86 | 1 |
-| ahead / back / aside | 14.7 / 10.2 / 10.0 > 13.6 / 10.1 / 9.8 | 2 now | 0 now | 8 / 18 / 6 |
-| ahead / back / aside, tall (clips alone 11.5 / 10.3 / 10.2) | 11.7 / 8.9 / 9.7 now | 2 | 0 | 6 / 9 / 9 |
-| turn:own | 9.3 > 9.3 | 2 now | 0 now | 29 (a toe) |
+| ahead / back / aside | 14.7 / 10.2 / 10.0 > 13.5 / 9.8 / 9.7 | 2 now | 0 now | 8 / 7 / 6 |
+| ahead / back / aside, tall (less: the arm no longer flails) | 14.6 / 10.9 / 11.3 > 11.7 / 8.9 / 9.7 | 2 | 0 | 6 / 9 / 9 |
+| turn:own | 9.3 > 9.3 | 2 now | 0 now | 29 (a toe; the sketch had it too) |
+| turn:own, tall | 10.1 > 9.8 | 2 now | 1 now | 28 (a toe; the sketch too) |
 | dodge | 28.7 > 28.9 | 2 now | 0 now | 22 (a toe) |
 | speak | 1.6 > 4.6 | 11 > 11 | 100 > 1 | 9 |
+| speak, tall | 2.1 > 5.0 | 11 > 9 | 100 > 7 | 4 |
 | arrive | 3.6 > 8.5 | 11 now | 81 > 8 | 20 (left hand) |
 | phase | 11.5 > 13.5 | 7 now | 9 now | 13 |
 | stagger | 5.6 > 10.1 | 11 now | 2 now | 10 |
@@ -85,11 +88,11 @@ Light wounds from the front, pixels at 640x360: struck place soon / whole body a
 1. **The cane comes down in the wrong place after the first and second cutlass.** After the first he ends with it planted in front of his belly; after the second with the arm stretched wide, the hand at shoulder height and the tip off the floor. The clips alone have it at his side within about 8 frames. The sketch's file does just the same, so it is not this body's data. I did not trace it to a line, and my films end 20 frames after the blow, so I cannot say how long it lasts.
    `node tools/motion_strips.mjs <out.png> terrible_old_man 'blow:oldman_cutlass#36-65' 'blow:oldman_cutlass_2#24-52' --pair --view front --size 260 --per 8`
    Seen in q3.png (sketch against now) and q7.png (the two in a chain, clips against now).
-2. **Feet snap more than in the clips** going back (footR 18 at frame 121; clips 5) and coming round (toeL 29 at 24; clips 15). Nothing in this file moves his feet as he goes. It did not trouble the eye in the strips.
-   `node tools/motion_strips.mjs - terrible_old_man back turn:own --pair --measure`
+2. **A toe snaps as he comes round** (toeL 29 at frame 24; clips alone 15, and his right foot). It is the same with the sketch's file, and I did not trace it. It did not trouble the eye in the strips.
+   `node tools/motion_strips.mjs - terrible_old_man turn:own --pair --measure`
 
 ## Row for docs/BOSS_MOTION.md
 | The Terrible Old Man | a statue on a cane, and one answer to every wound; tall, none that could be seen | he sags upon the cane at every other step, and his free hand shakes; he coughs, and listens to a bottle; then both hands lie still on the cane and he smiles. Tall, that hand is behind his back as on a quarterdeck, and he looks for the weather from under it | it goes through him into the cane, and his free hand goes where it hurts, or to the cane. Tall, he rides it as he would a sea: his head stays where it was turned, he wipes his beard, he looks to see who is standing on his foot |
 
 ## Films (/tmp/claude-0/s/943920240105/scratchpad/film/terrible_old_man/)
-final_life.png, final_acts.png, final_blows.png, final_blows_2.png (tall), final_wounds.png, final_wounds_2.png (tall). All opened and looked at. final_blows_2.png was taken before the last edits, which touched no blow of the tall phase.
+final_life.png, final_acts.png, final_blows.png, final_blows_2.png (tall), final_wounds.png, final_wounds_2.png (tall). All opened and looked at. final_blows_2.png was taken before the last edits, and the acts, wounds and blows before the very last one (the sag in the bent walk); none of those edits touched what these show.
