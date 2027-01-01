@@ -5,7 +5,7 @@
 
 import { livingBodies, type LivingBodies } from '../src/render/models/livingBodies';
 import type { Game } from '../src/systems/components';
-import { holdAsDrawn } from '../src/systems/solidPose';
+import { holdAsDrawn } from '../src/systems/drawnPose';
 import { loadedOf } from './lifeRig';
 
 const played = new WeakMap<Game, LivingBodies>();

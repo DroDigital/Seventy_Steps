@@ -41,7 +41,10 @@ export const SOLID = {
   sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
 
   front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
-  aim: 0.6, // metres nearer than its middle's skin a part must be before one who strikes turns to the part
+  before: 0.35, // radians off the way to its middle within which what of it he is nearest to is before him: he faces its middle then, as he does any other foe...
+  reaches: 1.1, // ...if it is no further off than this many metres, which his blade comes to; else he turns to what is nearest (systems/stance.ts `strikeAt`)...
+  beside: 1, // ...so many metres nearer for each radian that it is further round...
+  keepsTo: 0.8, // ...and what he has turned to he keeps to for so many metres more
 };
 
 /** How the parts of a body that is not drawn as its model go from one clip's pose to another's (systems/solidPose.ts): in about the time the picture takes (data/motion/motionTuning.ts `BLEND`). */

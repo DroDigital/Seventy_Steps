@@ -1,9 +1,8 @@
 /**
- * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. A blade finds each where
- * the clip of its blow has it, and out of a blow where it mostly is. Who walks into it meets what he sees: its feet where they were set down, its head turned to him, its tail and its
- * hem behind it in a turn. All of that is the body's life, laid over its clips as it is drawn (docs/BOSS_MOTION.md), so the picture's side plays each such body along with the
- * simulation and hands its parts in (`holdAsDrawn`: render/models/livingBodies.ts), and nothing here knows how. Where a body is drawn as its sprite, or nothing is drawn (the bots'
- * fights, most of the tests), its clips stand in, and its parts go over from one pose to the next where a blade finds them in the new one at once. Pure: no Three.js.
+ * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. Who walks into it meets
+ * what he sees: its feet where they were set down, its head turned to him, its tail and its hem behind it in a turn. All of that is the body's life, laid over its clips as it is
+ * drawn (docs/BOSS_MOTION.md), and is handed in from the picture's side (drawnPose.ts). Where nothing of it is drawn its clips stand in, and its parts go over from one pose to the
+ * next where a blade finds them in the new one at once. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
@@ -13,6 +12,7 @@ import { isLimb, POSING, ROUNDS, SOLID, strikesWith } from '../data/solidTuning'
 import { SIM } from '../data/tuning';
 import { aloftLift } from './aloft';
 import { hoverOf, type Body, type Game } from './components';
+import { stepDrawn } from './drawnPose';
 import { hurtPose, shapeOf, stand } from './hurtParts';
 import { standsAt, turnApart } from './placed';
 import { roomOf } from './squeeze';
@@ -34,15 +34,6 @@ export interface SolidParts {
   yaw: number;
   reach: number; // metres from there past which no part of it is
 }
-
-/** The bodies of a game as they are drawn. */
-export interface DrawnBodies {
-  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
-  step(e: Entity): Float32Array | null;
-}
-const drawn = new WeakMap<Game, DrawnBodies>();
-/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
-export const holdAsDrawn = (g: Game, bodies: DrawnBodies): void => void drawn.set(g, bodies);
 
 interface Kept extends SolidParts {
   asset: string | undefined;
@@ -120,10 +111,10 @@ export function stepParts(g: Game, e: Entity, near = true): void {
   if (!k.shape || k.step === g.frame) return;
   if (g.frame > k.step + 2) [k.plays, k.left] = ['', 0]; // (long unasked: it has no pose to come out of)
   k.step = g.frame;
-  const seen = near ? drawn.get(g)?.step(e) : undefined;
-  k.seen = !!seen && seen.length === k.pose.length;
-  if (k.seen) {
-    k.pose.set(seen!);
+  const seen = near ? stepDrawn(g, e, body) : null;
+  k.seen = seen?.length === k.pose.length;
+  if (seen && k.seen) {
+    k.pose.set(seen);
     k.plays = '';
   } else byClips(g, e, k, k.shape, true);
 }

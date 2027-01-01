@@ -3,7 +3,7 @@
  * docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he
  * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
  * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
- * time with the simulation (systems/solidPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
+ * time with the simulation (systems/drawnPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
  * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
  */
 
@@ -19,7 +19,7 @@ import { aloftLift } from '../../systems/aloft';
 import { hoverOf, type Game } from '../../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../../systems/creatures';
 import { actBegins } from '../../systems/fightPhase';
-import type { DrawnBodies } from '../../systems/solidPose';
+import type { DrawnBodies } from '../../systems/drawnPose';
 import { roomOf } from '../../systems/squeeze';
 import { seaTimeOf } from '../../systems/waterFall';
 import { beyondOf, pastSill } from './modelBeyond';

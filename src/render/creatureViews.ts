@@ -21,7 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
 import { hoverOf, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
-import { holdAsDrawn } from '../systems/solidPose';
+import { holdAsDrawn } from '../systems/drawnPose';
 import { seaTimeOf } from '../systems/waterFall';
 import { roofedAt } from '../world/terrain';
 import { attackLook } from './attackLook';

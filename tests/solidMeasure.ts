@@ -15,7 +15,8 @@ import type { Game } from '../src/systems/components';
 import { resolveCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
 import { hurtShape, shapeOf } from '../src/systems/hurtParts';
-import { holdAsDrawn, solidParts } from '../src/systems/solidPose';
+import { holdAsDrawn } from '../src/systems/drawnPose';
+import { solidParts } from '../src/systems/solidPose';
 import { asDrawn, picturesOf } from './asDrawn';
 import { bossGame, engage } from './bossHelpers';
 import { driveBot } from './botHelpers';
@@ -326,7 +327,7 @@ export function measureSolid(key: string, quick = false): Solid {
         frame = v;
         const p = solidParts(b.g, b.boss);
         const { deep, which } = p && !b.g.ecs.c.dead.has(b.boss) ? deepest(p.caps, p.n, mine.pos) : { deep: 0, which: -1 };
-        note(out.bot, deep, nameOf(b.g, b.boss, which));
+        if (b.g.ecs.c.actor.get(b.g.player.id)!.move !== 'death') note(out.bot, deep, nameOf(b.g, b.boss, which)); // (what stands over him as he lies dead does not go through him)
         const own = b.g.ecs.c.actor.get(b.g.player.id)!.move !== null || b.g.ecs.c.shove.has(b.g.player.id);
         const went = Math.hypot(mine.pos.x - last.x, mine.pos.z - last.z);
         if (!own && went < 3) out.bot.most = Math.max(out.bot.most, went - PLAYER.sprintSpeed / 60);
