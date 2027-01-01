@@ -5,12 +5,14 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import type { V3 } from '../src/core/geom';
 import { CRITTERS } from '../src/data/fauna';
 import { HERD_CLEAR, HERDS } from '../src/data/herds';
 import { REGIONS } from '../src/data/regions';
 import { HERD_LIFE } from '../src/data/tuning';
 import { birth, live, startle, type Life } from '../src/render/critterLife';
-import { companyOf, type Company } from '../src/render/herdLife';
+import { omenBy, tellOf } from '../src/render/forebodings';
+import { companyOf, forebode, type Company } from '../src/render/herdLife';
 import { chunkContent } from '../src/world/chunks';
 import { grazedIn, herdsIn, waterOver, type Herd } from '../src/world/herds';
 import { inDungeon, standable, surface } from '../src/world/terrain';
@@ -131,5 +133,41 @@ describe('the companies of the ground', () => {
       expect(went.length, rule.critter).toBeLessThanOrEqual(1); // (one of them cries, if any)
       expect(c.all.every((l) => l.mode === 'flee'), rule.critter).toBe(true);
     }
+  });
+
+  it('of the deer most are does, with a young one or a buck among them, and one of them stamps before they go', () => {
+    const herds = some.get('vermont')!.filter((h) => h.rule.critter === 'deer');
+    for (const h of herds) expect(h.nests.filter((n) => n.critter === 'deer').length).toBeGreaterThanOrEqual(Math.ceil(h.nests.length / 3));
+    expect(herds.some((h) => h.nests.some((n) => n.critter !== 'deer'))).toBe(true);
+    const c = raise(herds[0]!);
+    const stamped = new Set<Life>();
+    const def = CRITTERS.deer;
+    const far = c.herd.rule.spread + (def.startle + def.watch!) / 2;
+    const near = c.all.reduce((a, b) => (b.x > a.x ? b : a));
+    pass(c, pass(c, 0, 3), 7, { x: Math.max(near.x + def.startle + 4, c.herd.x + far - 4), y: near.y, z: near.z }, 1.5, (l) => void (l.act === 'stamp' && stamped.add(l)));
+    expect(stamped.size).toBe(1);
+    expect(c.all.every((l) => l.mode !== 'flee')).toBe(true);
+  });
+
+  it('the deer know of what comes over before it is there: every head is up and to that side, and they are off as it comes', () => {
+    const c = raise(some.get('vermont')!.find((h) => h.rule.critter === 'deer')!);
+    let t = pass(c, 0, 4);
+    const start = t;
+    const at = (now: number): V3 | null => (now > start + 30 ? null : { x: c.herd.x + 110 - (now - start) * 10, y: 20, z: c.herd.z });
+    tellOf({ who: 'mi_go', at });
+    const knows = c.herd.rule.knows!;
+    let [up, went] = [0, 0];
+    while (t < start + 30 && !went) {
+      const omen = omenBy(c.herd.x, c.herd.z, knows, t);
+      if (omen) forebode(c, omen.at, omen.off < omen.flees, t);
+      if (c.all.some((l) => l.mode === 'flee')) went = t;
+      if (!up && c.all.every((l) => l.act === 'alert' || l.act === 'stamp')) up = t;
+      if (!went) t = pass(c, t, 0.4);
+    }
+    expect(up).toBeGreaterThan(0);
+    expect(went).toBeGreaterThan(up + 2);
+    expect(Math.hypot(at(went)!.x - c.herd.x, 0)).toBeGreaterThan(20);
+    expect(omenBy(c.herd.x, c.herd.z, knows, start + 31)).toBeUndefined();
+    expect(omenBy(c.herd.x, c.herd.z, [{ who: 'dark', hears: 500, flees: 1 }], start + 1)).toBeUndefined();
   });
 });

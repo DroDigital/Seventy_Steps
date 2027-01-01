@@ -35,7 +35,7 @@ EYE = (0.0385, 1.0830, 0.2960)
 
 
 def frame():
-    return Frame(J, TAIL, poles={'foot': (0.30, 0.95, 1.0), 'paw': (0.55, -0.15, -1.0)}, either=True)
+    return Frame(J, TAIL, poles={'foot': (0.30, 0.40, 1.0), 'paw': (0.55, -0.15, -1.0)}, either=True)
 
 
 def girth(t):
@@ -259,9 +259,9 @@ MOUTHS = [(0, (10, 58, 0)), (150, (4, 62, 4)), (300, (-12, 58, -4)), (440, (-4, 
 
 def crouched(s, k=1.0):
     """Down on its hands: the haunches the highest of it."""
-    s.add('hips', (55.0, 0, 0), k).add('spine', (12.0, 0, 0), k).add('chest', (-4.0, 0, 0), k).add('neck', (20.0, 0, 0), k).add('at', (0.0, -0.020, -0.090), k)
+    s.add('hips', (62.0, 0, 0), k).add('spine', (12.0, 0, 0), k).add('chest', (-4.0, 0, 0), k).add('neck', (20.0, 0, 0), k).add('at', (0.0, -0.045, -0.080), k)
     for side, m in (('L', 1.0), ('R', -1.0)):
-        s.add('paw' + side, (m * 0.012, -0.508, 0.150), k).add('rollpaw' + side, (-34.0, 0, 0), k).add('heelpaw' + side, (-14.0, 0, 0), k)
+        s.add('paw' + side, (m * 0.012, -0.508, 0.105), k).add('rollpaw' + side, (-34.0, 0, 0), k).add('heelpaw' + side, (-14.0, 0, 0), k)
     return s
 
 
@@ -294,10 +294,10 @@ def _walk(f, n, strides):
     crouched(s)
     pace = WALK[2] * WALK[1] / 60
     for side, m in (('L', 1.0), ('R', -1.0)):
-        ff.step(s, 'foot' + side, p, ff.Step(0.60, 0.075, 34, 20, 22, 0.02), pace)
+        ff.step(s, 'foot' + side, p, ff.Step(0.60, 0.050, 24, 6, 22, 0.02), pace)
         ff.step(s, 'paw' + side, p - 0.50 - 0.03 * (m < 0), ff.Step(0.58, 0.050, 10, 24, 30, 0.00), pace)
     over = small.swing((q - 0.58) / 0.44)  # (the feet off the ground: borne by hands and tail)
-    s.add('at', (0.0, 0.050 * over - 0.010, 0.020 * np.sin(TAU * q))).add('hips', (7.0 * over, 0, 0)).add('spine', (-5.0 * over, 0, 0)).add('neck', (-10.0, 0, 0)).add('look', (5.0 * wander(u, 0.3), 26.0 + 5.0 * np.sin(TAU * q), 0))
+    s.add('at', (0.0, 0.120 * over + 0.010, 0.020 * np.sin(TAU * q))).add('hips', (7.0 * over, 0, 0)).add('spine', (-5.0 * over, 0, 0)).add('neck', (-10.0, 0, 0)).add('look', (5.0 * wander(u, 0.3), 26.0 + 5.0 * np.sin(TAU * q), 0))
     hears(s, f, ((30, 'L', 60, 60), (140, 'R', 70, 50)))
     return drape(s, [-62 + 22.0 * (1 - over), -50 + 16.0 * (1 - over), -24, -6, 0])
 
@@ -320,19 +320,19 @@ def _run(f, n, strides):
         v = (q - late) % 1.0
         if v < OFF:
             k = v / OFF
-            z, y, heel, roll = 0.03 + half * (1 - 2 * k), 0.0, 6.0 + 66.0 * float(ramp(0.22, 1.0, k)), 20.0 * float(ramp(0.7, 1.0, k))
+            z, y, heel, roll = 0.03 + half * (1 - 2 * k), 0.0, 6.0 + 62.0 * float(ramp(0.40, 1.0, k)), 20.0 * float(ramp(0.7, 1.0, k))
         else:
             k = (v - OFF) / (1 - OFF)
             w = float(ramp(0.10, 0.98, k))
             z = 0.03 - half - 0.10 * small.swing(k * 2.2) + 2 * half * w
-            y = rise * 0.92 + 0.13 * np.sin(np.pi * k) ** 1.2
-            heel = 72.0 * (1 - float(ramp(0.30, 0.95, k))) + 6.0 * float(ramp(0.30, 0.95, k))
+            y = rise * 0.96 + 0.05 * np.sin(np.pi * k) ** 1.2
+            heel = 68.0 * (1 - float(ramp(0.12, 0.80, k))) + 6.0 * float(ramp(0.12, 0.80, k))
             roll = 20.0 + 32.0 * small.swing(k * 1.7) - 20.0 * float(ramp(0.5, 0.95, k)) - 12.0 * small.swing((k - 0.55) / 0.5)
         s.add('foot' + side, (0.0, y, z)).add('heelfoot' + side, (heel, 0, 0)).add('rollfoot' + side, (roll, 0, 0))
     keys = [(0.0, 0.55), (0.14, 1.0), (0.32, 0.1), (0.52, -1.0), (0.78, -0.35)]  # down as it lands, up as it floats
     bob, lag = cyc(q, keys), cyc(q - 0.10, keys)
     press = small.swing(q / OFF)
-    s.add('at', (0.0, 0.030 + rise - 0.090 * press, 0.0)).add('hips', (29.0 + 7.0 * bob, 0, 0)).add('spine', (5.0 - 4.0 * lag, 0, 0)).add('chest', (2.0 - 3.0 * lag, 0, 0))
+    s.add('at', (0.0, 0.165 + rise - 0.080 * press, 0.0)).add('hips', (29.0 + 7.0 * bob, 0, 0)).add('spine', (5.0 - 4.0 * lag, 0, 0)).add('chest', (2.0 - 3.0 * lag, 0, 0))
     s.add('neck', (-4.0 - 5.0 * bob, 0, 0)).add('look', (3.0 * wander(u, 0.5), 8.0 + 3.0 * bob, 0))
     s.add('ears', (-10.0 - 9.0 * lag, 6.0, 0)).add('tips', (-4.0 - 6.0 * lag, 0, 0))
     arms(s, -0.020 - 0.018 * lag, -0.008)

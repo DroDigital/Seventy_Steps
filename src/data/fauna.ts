@@ -52,7 +52,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96 },
   deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96 },
   deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96 },
-  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.5, far: 130 },
+  kangaroo: { habit: 'herd', size: 1.4, speed: 8.6, reach: 0, startle: 30, watch: 52, pace: 0.55, flight: 7.2, far: 130 },
 };
 
 /** Critters kept to one kind of prop: the share of those props that hold any, and how many each holds. */

@@ -15,7 +15,12 @@ export interface Omen {
 
 const abroad = new Set<Omen>();
 
-export const tellOf = (omen: Omen): void => void abroad.add(omen);
+const MOST = 6; // kept in mind: where nobody lives that asks, they would pile up
+
+export function tellOf(omen: Omen): void {
+  abroad.add(omen);
+  for (const old of abroad) if (abroad.size > MOST) abroad.delete(old);
+}
 
 /** The nearest thing that is abroad of those a company knows of, within the reach it knows it at. */
 export function omenBy(x: number, z: number, knows: readonly OmenKnown[], time: number): { at: V3; off: number; flees: number } | undefined {
