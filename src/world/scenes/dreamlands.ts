@@ -6,6 +6,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { deadTree, gnawed, HUES, paving, row, scree } from './common';
 
 const LAVA: Vec3 = [0.42, 0.36, 0.36];
@@ -22,9 +23,9 @@ export function zoogCouncil(k: SceneKit): void {
   k.paved = 10;
   k.ground = paving('leaves', MOSS, { gain: 1, reach: 7 });
   k.ring(8, 5, (a, c, deg, i) => (i === 0 ? undefined : k.put('sc_council', a, c, { face: deg + 180, s: 1 + (i % 3) * 0.12 })));
-  k.put('nt_stone_flat', 0, 0, { s: 1.5, stretch: [1.2, 0.42, 1.2], tint: MOSS, keep: 0.4 });
-  k.put('chalice', 0.2, 0.3, { y: 0.55, walk: true, s: 1.4 });
-  k.put('bowl', -0.3, -0.3, { y: 0.55, walk: true, s: 1.1 });
+  const stone = k.put('nt_stone_flat', 0, 0, { s: 1.5, stretch: [1.2, 0.42, 1.2], tint: MOSS, keep: 0.4 });
+  standOn(k, stone, 'chalice', 0.2, 0.3, { walk: true, s: 1.4 });
+  standOn(k, stone, 'bowl', -0.3, -0.3, { walk: true, s: 1.1 });
   k.put('sc_dream_lamp', -2.2, 0, { glow: 'purple', s: 0.62 });
   k.ring(6, 9, (a, c, deg, i) => k.put('lb_gnarled_tree', a, c, { round: true, face: deg * 2, s: i % 2 ? 1.1 : 1.35, keep: 0.6 }), { arc: [50, 310] });
   for (const [a, c, s] of [[3.8, 3.6, 0.72], [-3.2, 6.6, 0.85], [-6.6, -2.4, 1], [2.6, -6.8, 0.8], [6.8, -3, 0.62]] as const) k.put('mushroom_tall', a, c, { s, round: true, face: a * 50 });
@@ -66,8 +67,8 @@ export function catsCircle(k: SceneKit): void {
   k.ring(13, 2.6, (a, c, deg, i) => k.put('sc_cat', a, c, { v: [0, 0, 2, 0, 3][i % 5]!, face: deg + ((i * 29) % 40) - 20, s: 1 + (i % 4) * 0.1, tint: [[0.13, 0.12, 0.13], [0.62, 0.42, 0.24], [0.5, 0.48, 0.46], [0.72, 0.68, 0.62], [0.26, 0.22, 0.2]][(i * 3) % 5] as unknown as Vec3 }), { at: [2.2, 0] });
   k.ring(9, 4.3, (a, c, deg, i) => k.put('sc_cat', a, c, { v: [1, 0, 0, 2][i % 4]!, face: deg + ((i * 47) % 70) - 35, s: 1.02 + (i % 3) * 0.1, tint: [[0.5, 0.48, 0.46], [0.13, 0.12, 0.13], [0.62, 0.42, 0.24]][i % 3] as unknown as Vec3 }), { at: [2.2, 0], arc: [-110, 110] });
   for (const [a, c] of [[0.4, 4.6], [0.4, -4.6]] as const) {
-    k.put('tr_pillar_vb', a, c, { s: 0.92, tint: PALE, keep: 0.5 });
-    k.put('sc_cat', a, c, { v: 0, y: 1.46, face: c > 0 ? 300 : 60, s: 1.1, tint: [0.13, 0.12, 0.13] });
+    const pillar = k.put('tr_pillar_vb', a, c, { s: 0.92, tint: PALE, keep: 0.5 });
+    standOn(k, pillar, 'sc_cat', a, c, { top: 1.3, v: 0, face: c > 0 ? 300 : 60, s: 1.1, tint: [0.13, 0.12, 0.13] });
   }
   k.put('bowl', 1.2, 0.9, { walk: true, s: 1 });
   k.put('bowl', 2.9, -1.1, { walk: true, s: 0.9 });
@@ -82,12 +83,12 @@ export function ghoulFeast(k: SceneKit): void {
   k.radius = 14;
   k.paved = 9.6;
   k.ground = paving('dirt', [0.35, 0.31, 0.29], { gain: 1, reach: 6 });
-  k.put('nt_menhir_b', 0, 0, { face: 0, stretch: [1.1, 0.22, 0.62], s: 1.05, tint: LAVA, keep: 0.5 });
-  k.put('bn_ribcage', 0.1, 0.8, { y: 0.98, walk: true, s: 1.3, face: 90 });
-  k.put('bn_leg', 0, -0.7, { y: 0.98, walk: true, s: 1, face: 70 });
-  k.put('chalice', 0, -1.2, { y: 0.98, walk: true, s: 1.3 });
-  k.put('sc_candles', -0.2, 1.7, { y: 0.98, hue: 'sickly' });
-  k.put('sc_candles', -0.2, -0.1, { y: 0.98, hue: 'sickly', v: 2 });
+  const slab = k.put('nt_menhir_b', 0, 0, { face: 0, stretch: [1.1, 0.22, 0.62], s: 1.05, tint: LAVA, keep: 0.5 }); // (its face goes down in steps from the crown at 1.02 m, where the ribs lie)
+  standOn(k, slab, 'bn_ribcage', 0.1, 0.8, { walk: true, s: 1.3, face: 90 });
+  standOn(k, slab, 'bn_leg', 0.07, -0.32, { top: 0.7, walk: true, s: 0.75, face: 0 });
+  standOn(k, slab, 'chalice', 0.15, -1.06, { top: 0.52, walk: true, s: 1.3 });
+  standOn(k, slab, 'sc_candles', 0.68, 1.3, { top: 0.42, hue: 'sickly', s: 0.7 });
+  standOn(k, slab, 'sc_candles', 0.1, -1.4, { top: 0.52, hue: 'sickly', v: 2, s: 0.75 });
   for (const [a, c, face, id] of [[1.8, 1.4, 180, 'gy_stone_1'], [1.9, -1.2, 184, 'grave_wide'], [-1.8, 1.5, 0, 'grave_round'], [-1.9, -1.3, 8, 'gy_stone_7'], [0, 3.2, 270, 'grave_wide']] as const) k.put(id, a, c, { face, height: 0.62, s: 1.15 });
   k.put('sc_easel', 3.6, 3.6, { face: 210, s: 1.12 });
   k.put('swp_lantern', 4.2, 4.6, { lit: 'torch', hue: 'sickly', flame: 0.9 });
@@ -122,9 +123,9 @@ export function ngranekFace(k: SceneKit): void {
   k.put('wa_sen_embers', 4.4, 2.8, { s: 1 });
   k.put('bedroll', 5.4, 4, { face: 40, walk: true });
   k.put('fh_trunk', 6.2, 2.6, { face: 110, s: 1.1 });
-  k.put('nt_stone_flat', -1.8, 0, { s: 1.5, tint: LAVA, keep: 0.4 });
+  const ledge = k.put('nt_stone_flat', -1.8, 0, { s: 1.5, tint: LAVA, keep: 0.4 });
   for (const c of [-1.5, 1.5]) k.put('tp_vase_3', -1.5, c, { s: 0.92, tint: LAVA, keep: 0.6 });
-  k.put('sc_candles', -1.5, 0, { y: 1.35 });
+  standOn(k, ledge, 'sc_candles', -1.5, 0);
   k.chest(0.6, 3.4);
   scree(k, 10, 3, 12, { tint: LAVA });
   k.mist(-3, 0, 6);
@@ -251,7 +252,7 @@ export function wampFen(k: SceneKit): void {
   k.put('pd_pillar_fallen', 2.6, 5.6, { face: 60, s: 1.1, tint: PALE, keep: 0.5 });
   for (const [a, c, s] of [[2.6, -3, 0.95], [4.6, 2.2, 0.8], [3.4, 8, 0.72]] as const) k.put('sc_nest', a, c, { s, tint: [0.4, 0.34, 0.24], face: a * 60 });
   for (const [a, c] of [[2.6, -3], [4.6, 2.2]] as const) k.put('wk_egg', a, c, { s: 0.42, y: 0.25, walk: true, tint: [0.6, 0.58, 0.44], keep: 0.4 });
-  for (const [a, c] of [[0.8, 5.6], [0.6, -6.6], [-3, 8.6], [-3.4, -8.8], [1.4, 1.2], [-8.8, 4.4], [-8.6, -4.6], [1.8, -1]] as const) k.put('sc_reeds', a, c, { s: 1.05 + k.rng() * 0.4, face: k.rng() * 360, walk: true, y: a < 0 ? -0.5 : 0 });
+  for (const [a, c, y] of [[0.8, 5.6, -0.42], [0.6, -6.6, -0.32], [-3, 8.6, -0.5], [-3.4, -8.8, -0.5], [1.4, 1.2, -0.42], [-8.8, 4.4, -0.5], [-8.6, -4.6, -0.5], [1.8, -1, 0]] as const) k.put('sc_reeds', a, c, { s: 1.05 + k.rng() * 0.4, face: k.rng() * 360, walk: true, y }); // (up out of the water wherever the bank goes down into it)
   for (const [a, c] of [[-2.2, 2], [-3, -2.6], [-2.4, 6.4]] as const) k.put('nt_lily', a, c, { y: -0.36, walk: true, s: 1.1 });
   k.put('sc_dream_lamp', 1.8, -5.2, { glow: 'green', s: 0.72 });
   k.glow(-2.6, 0, 'green', 1.1, 1.9);
@@ -340,7 +341,7 @@ export function catsOfSaturn(k: SceneKit): void {
   k.mound([[-2.6, 4.2], [-2.6, -4.2], [-8.8, -4.2], [-8.8, 4.2]], 2.6, 0.7);
   k.built('work_stair', -0.4, 0, [2.6, 2.3, 2.62], { face: 0, walk: true, tint: BLACK, stuff: 'slab' });
   k.put('px_star', -7.4, 0, { y: 2.6, s: 0.72, tint: PALE, keep: 0.4, glow: 'purple', walk: true });
-  const cats: readonly (readonly [number, number, number, number, number])[] = [[-3.4, 1.6, 2.58, 0, 1.6], [-3.5, -1.8, 2.58, 1, 1.7], [-3.2, 0.2, 2.58, 2, 1.7], [1.2, 3.2, 0, 0, 1.8], [1.4, -3.4, 0, 0, 1.7], [4.4, 5, 0, 1, 1.8], [3.8, -5.4, 0, 2, 1.7], [-3, 3.6, 2.58, 0, 1.5], [-3, -3.7, 2.58, 3, 1.6]];
+  const cats: readonly (readonly [number, number, number, number, number])[] = [[-3.4, 1.6, 2.6, 0, 1.6], [-3.5, -1.8, 2.6, 1, 1.7], [-3.2, 0.2, 2.6, 2, 1.7], [1.2, 3.2, 0, 0, 1.8], [1.4, -3.4, 0, 0, 1.7], [4.4, 5, 0, 1, 1.8], [3.8, -5.4, 0, 2, 1.7], [-3, 3.6, 2.6, 0, 1.5], [-3, -3.7, 2.6, 3, 1.6]];
   for (const [a, c, y, v, s] of cats) k.put('sc_cat', a, c, { y, v, s, face: c * -6, tint: [[0.44, 0.34, 0.56], [0.32, 0.44, 0.5], [0.5, 0.36, 0.42]][Math.abs(Math.round(a * 3 + c)) % 3] as unknown as Vec3, glow: 'purple' });
   for (const c of [-1, 1]) {
     k.put('px_helix', -3.6, c * 6.4, { s: 0.62, tint: PALE, keep: 0.6, round: true });

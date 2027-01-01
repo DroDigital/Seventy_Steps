@@ -49,7 +49,7 @@ def idle(sk, mod):
     c.key(96, ease='smooth', **{**turned(past, (1, 3, 0), (2, 2, -2)), **ears(back=-2, turn=(-4, 10))})
     c.key(126, ease='smooth', **{**turned(s, (-6, -18, 0), (-2, -16, -3), 0.25), **ears(back=-6, turn=(26, -4))})  # and to his right
     c.key(168, ease='smooth', **{**turned(s, (-5, -20, 0), (-3, -17, -5), 0.25), **ears(back=-4, turn=(20, -4))})
-    down = dict(turned(s, (12, -8, 0), (18, -6, -8), 0.2), hips=(0.012, -0.172, 0.028), hips_rot=(-53, -3, 3), **ears(back=10, turn=(6, 6)), **whiskers(-8))
+    down = dict(turned(s, (12, -8, 0), (18, -6, -8), 0.2), hips=(0.012, s['hips'][1], s['hips'][2] - 0.002), hips_rot=(s['hips_rot'][0] + 1, -3, 3), **ears(back=10, turn=(6, 6)), **whiskers(-8))
     near = point(mod, sk, down, 'mouth')
     down['elbowR'] = (-0.12, -1.0, -0.12)
     lick = paw(mod, sk, down, 'R', near + [0.004, -0.030, 0.046], turn=(-34, 20, -10))
