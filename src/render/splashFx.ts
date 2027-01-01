@@ -14,6 +14,8 @@ const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export interface SplashFx {
   update(time: number): void;
+  /** Something small has gone into the water at `at`, or come out of it: a few drops and a ring, `size` 0..1 (a frog's is 0.2). */
+  plop(at: V3, size: number): void;
 }
 
 export function createSplashFx(g: Game, particles: Particles): SplashFx {
@@ -50,6 +52,17 @@ export function createSplashFx(g: Game, particles: Particles): SplashFx {
   let last = 0;
   let trail = 0;
   return {
+    plop(at, size) {
+      const drops = Math.round(lerp(4, 22, size));
+      for (let i = 0; i < drops; i++) {
+        const a = rand() * Math.PI * 2;
+        const out = (0.25 + 0.9 * rand()) * (0.5 + size);
+        particles.spawn({ x: at.x + Math.cos(a) * 0.06, y: at.y + 0.02, z: at.z + Math.sin(a) * 0.06, vx: Math.cos(a) * out, vy: (1 + 1.5 * rand()) * (0.75 + 1.3 * size), vz: Math.sin(a) * out, life: 0.35 + rand() * 0.35 + 0.3 * size, size: (0.022 + rand() * 0.035) * (1 + size), color: [0.66, 0.74, 0.77], alpha: 0.75, hold: 0.5, gravity: 9.8, drag: 0.1, shape: rand() < 0.45 ? 'streak' : 'disc' });
+      }
+      const t = clock();
+      addRipple(at.x, at.z, t, 0.3 + 0.7 * size);
+      if (size > 0.1) addRipple(at.x, at.z, t + 0.3, 0.16 + 0.4 * size);
+    },
     update(time) {
       const f = g.player.falling;
       const w = f?.water;

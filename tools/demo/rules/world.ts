@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { hasPlaceSound, kept, realmsOrOther } from './keep.ts';
+import { DEMO_LANDS, groundKept, hasPlaceSound, kept, livesThere, realmsOrOther, standKept, FIRST_LIVES } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -39,17 +39,29 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/placeNames.ts', decl: 'TOLD', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
+  { file: 'src/data/herds.ts', decl: 'HERDS', shape: 'properties', keep: regions },
+  { file: 'src/data/rounds.ts', decl: 'ROUNDS', shape: 'properties', keep: regions, mustRemove: false }, // (so far the demo's own realm alone has one that goes a round)
+  { file: 'src/data/fauna.ts', decl: 'CRITTERS', shape: 'properties', keep: (k: string): boolean => livesThere(k) || FIRST_LIVES.includes(k) },
+  { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },
   { file: 'src/data/coats.ts', decl: 'COATS', shape: 'properties', keep: regions },
   { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['roads'], shape: 'properties', keep: regions }, // (2026-12-12: each realm's road wear and standing damp)
   { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['soak'], shape: 'properties', keep: regions },
+  { file: 'src/data/fxTuning.ts', decl: 'MATERIAL', path: ['cart', 'realms'], shape: 'elements', by: 'self', keep: regions }, // (2027-01-01: whose roads are of earth)
   { file: 'src/data/coldBreath.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
   { file: 'src/data/coverKinds.ts', decl: 'REGION_COVER', shape: 'properties', keep: regions },
-  { file: 'src/render/groundFaces.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: the ground each realm's open land wears)
+  { file: 'src/render/groundFaces.ts', decl: 'LANDS', shape: 'properties', keep: (id) => DEMO_LANDS.includes(id) }, // (2026-12-23: the ground each realm's open land wears)
+  // (2026-12-31: the photographed grounds themselves: what is not in these is neither read by the demo nor shipped with it, tools/demo/assets.ts)
+  { file: 'src/data/groundScans.ts', decl: 'DEFS', shape: 'properties', keep: groundKept() },
+  { file: 'src/data/groundScans.ts', decl: 'LAID_SCANS', shape: 'elements', by: 'self', keep: groundKept() },
+  { file: 'src/data/groundScans.ts', decl: 'COMBED', shape: 'elements', by: 'self', keep: groundKept() },
+  { file: 'src/data/stands.ts', decl: 'STANDS', shape: 'properties', keep: standKept },
+  { file: 'src/data/wondersDeep.ts', decl: 'INK', path: ['regions'], shape: 'elements', by: 'self', keep: regions }, // (where a failing mind sees the inky things)
+  { file: 'src/data/skies.ts', decl: 'SKIES', shape: 'properties', keep: regions }, // (2026-12-31: each realm's sky; what lives in its land is cut where it is made, src/render/wonders/index.ts)
   { file: 'src/render/localStone.ts', decl: 'REALM', shape: 'properties', keep: regions }, // (2026-12-23: what each realm's stone is, and each horror's place's)
   { file: 'src/render/localStone.ts', decl: 'PLACE', shape: 'properties', keep: kept('bosses') },
   { file: 'src/data/coasts.ts', decl: 'COASTS', shape: 'properties', keep: regions }, // (2026-12-22: the land's edge in the way of each realm)
