@@ -27,18 +27,20 @@ export interface Rover {
   saw: number; // when it last stood and looked at somebody
   glanced: boolean; // it has looked back, this time
   wary: number; // until when it keeps away from whoever it saw
-  looked: number; // seconds to when it next asks whether it is out of sight
+  looked: number; // seconds to when it next asks whether it is out of sight...
+  feels: number; // ...and whether its way is still clear
   away?: XZ; // it runs straight off, having come to the end of the ways it knows
 }
 
 export const roverOf = (round: Round, rng: () => number): Rover => {
   const at = Math.floor(rng() * round.stops.length);
-  return { round, at, from: at, plan: [], todo: [], pace: 0, saw: -Infinity, glanced: false, wary: -Infinity, looked: 0 };
+  return { round, at, from: at, plan: [], todo: [], pace: 0, saw: -Infinity, glanced: false, wary: -Infinity, looked: 0, feels: 0 };
 };
 
 const TAU = Math.PI * 2;
 const wrap = (a: number): number => a - TAU * Math.round(a / TAU);
 const off = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z);
+const NARROW = 0.08; // metres to either side it needs, at the least, as it runs
 const between = (l: Life, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * l.rng();
 
 /** Begins what is next on its list; false if there is nothing. */
@@ -197,12 +199,21 @@ export function liveOnRound(l: Life, dt: number, time: number, me: V3, pace: num
       r.away = straightOff(l, me);
       if (!r.away) r.plan = [nextStop(l, r, me)];
     }
+    if ((r.feels -= dt) <= 0) { // as it came round it has been carried off its line, and something stands between: another way, from here
+      r.feels = 0.07;
+      const on = r.away ?? stops[r.plan[0]!]!;
+      if (!wayClear(l.x, l.z, on.x, on.z, NARROW)) {
+        [r.away, r.plan] = [undefined, wayOff(l, r, me)];
+        if (!r.plan.length) r.away = straightOff(l, me);
+        if (!r.plan.length && !r.away) r.plan = [nextStop(l, r, me)];
+      }
+    }
     const to = r.away ?? stops[r.plan[0]!]!;
     trots(l, r, to, def.speed, R.turns.runs, 11, dt);
     l.gait = r.pace > R.gaits.run ? 'run' : 'trot';
     if (r.away) {
       if (off(l, to) < 1) r.away = undefined;
-    } else if (off(l, to) < 0.8 || (r.plan.length > 1 && off(l, to) < 1.3)) [r.from, r.at, r.plan] = [r.at, r.plan[0]!, r.plan.slice(1)];
+    } else if (off(l, to) < 0.8 || (r.plan.length > 1 && off(l, to) < 1.3 && wayClear(l.x, l.z, stops[r.plan[1]!]!.x, stops[r.plan[1]!]!.z))) [r.from, r.at, r.plan] = [r.at, r.plan[0]!, r.plan.slice(1)];
     if ((r.looked -= dt) <= 0) {
       r.looked = 0.1;
       const [s, c] = [Math.sin(l.face), Math.cos(l.face)];
