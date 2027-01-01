@@ -38,7 +38,7 @@ import { createHands } from './hands';
 import { footworkOf } from './footwork';
 import { gaitOf } from './gait';
 import { createLook, layGaze, type Quarry } from './gaze';
-import { addsOf, layAdds } from './gesture';
+import { addsOf, layAdds, movedIn } from './gesture';
 import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
 import { heldOf, holderOf, layHeld } from './held';
@@ -195,6 +195,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const heft = createHeft();
   const casting = createCasting();
   const adds = motion.adds ? addsOf(model, motion.adds) : null;
+  const words = new Map<ModelClip, ReadonlySet<number>>(); // what it moves as it speaks
+  const wordsOf = (clip: ModelClip): ReadonlySet<number> => {
+    let moves = words.get(clip);
+    if (!moves) words.set(clip, (moves = adds ? movedIn(adds, clip) : new Set()));
+    return moves;
+  };
   const place = motion.place ? createPlace(model, motion.place, size) : null; // it cannot walk, and what of it is part of the place stays where it is
   const setDown = motion.sets ? createSetDown(model, rig.hips, motion.sets) : null; // what it steps into stands where it was set down
   const rounds = createRounds();
@@ -519,7 +525,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       buried.holds(lay, posture.move);
       setDown?.clear(lay, posture.move, clipStand, rig);
       layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
-      if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
+      if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root, now.words && wordsOf(now.words.clip));
       if (adds) {
         const { act, words } = now;
         const always = strikes ? alive * within * (1 - now.bowed) : able;

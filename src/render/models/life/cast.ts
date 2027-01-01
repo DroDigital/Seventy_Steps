@@ -13,6 +13,7 @@ import { CAST_POSES } from '../../../data/motion/castPoses';
 import type { Cast } from '../../../data/motion/casts';
 import { CASTS } from '../../../data/motion/motionTuning';
 import type { MotionCasts, MotionPose } from '../../../data/motion/motionTypes';
+import { clipBase } from '../../../data/modelStages';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip } from '../modelPose';
 import { drift, smooth } from './drift';
@@ -299,7 +300,8 @@ export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: Motion
   coil.left = 0;
   if (casting.clip !== clip || frame < casting.frame - 1) [casting.clip, casting.stepped, casting.times] = [clip, false, casting.times + 1];
   casting.frame = frame;
-  const its = spec.blows?.[clip.name];
+  const { blows = {} } = spec;
+  const its = clip.name in blows ? blows[clip.name] : blows[clipBase(clip.name)]; // (what is said of a blow is said of it in every phase)
   const kinds = spec.poses?.[cast.kind];
   const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
   if (!poses || amount <= 0) return 0;

@@ -546,6 +546,12 @@ export const STRAY = {
   gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
 } as const;
 
+/** What it does of its own accord (render/models/life/habit.ts). */
+export const HABITS = {
+  quiet: 0.5, // seconds it has said nothing before it has its mind on anything else
+  lets: 0.45, // and how long it takes to let go of what it was about, where its words want the same limb
+} as const;
+
 /** What takes hold of it and lets it go, seconds: the life laid over it goes as it dies and in an act of its whole body. */
 export const HOLD = {
   dying: 0.25,
