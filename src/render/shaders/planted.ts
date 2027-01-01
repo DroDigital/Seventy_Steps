@@ -127,6 +127,10 @@ float plantCover(float a) {
   if (d < vKept.x || d >= vKept.y) return 0.0;
   return clamp((a - 0.5) / max(fwidth(a), 0.02) + 0.5, 0.0, 1.0);
 }
+// A lamp's light on a leaf: all of its brightness but a part of its hue, or a silvered blue leaf is a green one in lantern light and a rose a coral.
+vec3 lampOnLeaf(vec3 lamp) {
+  return mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, ${f(PLANTED.lamp.hue)}) * ${f(PLANTED.lamp.share)};
+}
 // The light in a blossom's heart: faint, and now and then a slow wave of it over the land.
 float heartLight(vec3 at) {
   float w = sin(dot(at.xz, vec2(0.061, 0.043)) - uTime * 0.34 + 1.7 * sin(dot(at.xz, vec2(-0.019, 0.027)) + uTime * 0.05));
