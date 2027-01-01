@@ -96,8 +96,10 @@ export interface LifeParts {
 }
 
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
-  const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
+  const splash = createSplashFx(g, parts.particles); // round 55: what the water throws up as the investigator goes in (2027-01-01: and a frog, or a fish)
+  const fauna = createFauna(scene, g, (voice, at, who, going, gain) => audio.cry(voice, at, gain ?? 1, who, going), splash.plop);
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
+  let listened = -Infinity; // when it was last said whose voices are about
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
   const lightning = createLightning(parts.sky, parts.post, (gain) => audio.thunder(gain), (far) => void (eye && strikes?.distant(far, eye)));
@@ -116,7 +118,6 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const weather = createWeatherFx(scene, g, parts.particles); // round 26: rain, gale and motes
   const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
-  const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
   const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
   const doors = createDoors(scene, g, audio); // round 27: a door in each doorway that has one
   const shortcuts = createShortcutViews(scene, g, audio); // round 127: the barred doors of the shortcuts
@@ -155,6 +156,10 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       const outside = !enclosed && !!g.overworld;
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
+      if (time - listened > 1.5 || time < listened) {
+        listened = time;
+        audio.livesAbout(fauna.voices());
+      }
       sky.update(camera, time, !seen);
       wonders.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
