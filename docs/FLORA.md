@@ -125,3 +125,241 @@ front reaches it and swings back at its own slow pace (each plant its own phase)
 finer it is, bobbing as well as swinging (`aWind.y`, `aWind.w`); each leaf card's free corners and each blade's tip shiver about their
 facing (`aWind.z`); a bowed leaf or blade catches the moon (a silver wave over a field). A gale (`uWind`, the weather's) drives all of it
 harder. The same gust is read on the CPU (`gustAt`) by the leaves let go, the people's coats and the leaves' rustle.
+
+## The plantings: a realm planted as a garden is (2027-01-01)
+
+Asked for: "Increase the density of flora in the dreamlands by an extremely huge amount, but make everything consistently designed/compositioned", and then "also do the
+same for every other region where it could need way more density". Until now each realm's land was strewn: so many tufts, ferns and daisies to a chunk, each where a die
+fell, every realm's out of the same few forms in another colour. More of that is more noise. A planted realm is made the other way about: first a **family** of plants that
+could stand in no other realm, then the **places** it grows in (meadow, hill, wood, verge, water, ruin, glade), each planted in **drifts** that follow the land, and last
+the thing that says, of any point of the land, what grows there and how high it may. The same function plants the grass at one's boots and the far hillside.
+
+### Planting a realm
+
+Two files of the realm's own, and two lines. Nothing else has to be touched, so several realms can be planted side by side.
+
+1. **Write its plan first**, in a section of its own here, as the Dreamlands' below: the tale's words for what grows there; the *one shape language* every plant of it is drawn in (three strokes at the most,
+   and a plant that is none of them does not belong); the palette (a leaf in no more than three tones, two blossoms or what stands for them, one accent); the family, each with its height and its place; how
+   each place is composed; how it moves. All that grows in one picture must look drawn by one hand.
+2. **The land, as data**: `src/data/plantings/<realm>.ts`, one `Planting` (the types, each field told: `src/data/plantings.ts`), and its line in `PLANTINGS`.
+   - `places`: a meadow, a hill, a wood's floor, a wall's foot, a road's verge, a water's edge. Each says what it `likes` of `slope`, `shade`, `wall` (1 at a wall's foot), `road` (metres from its edge), `over`
+     (metres over water), `high`, `hollow` (metres under the land ten metres about it: a valley's line), `creek` (metres from the nearest of the runnels that wind over flat land and part; they are not in the
+     ground, so a place that likes or shuns them is what draws them) and `off` (metres from the realm's `heart`: the court of the open boss its whole land is laid round, where it is laid round one); the one that
+     likes a point best, times its `weight`, has it. The commonest has the least weight and likes anything.
+   - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
+     (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
+     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+   - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
+   - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
+     one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
+     (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
+   - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
+3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
+   - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
+     folded and browned by themselves (`HAND`, `b.wither` the colour they brown to). Call `b.mottle()` last. Draw a stand of many in one cell where the far drawing shows it from the side.
+   - A form is `make(b, level, rng, n)`: it puts together **one plant one unit high** from strips, cards, faces, blooms and tubes (`sprout.ts`), for three drawings: 0 in full, 1 in a third of the faces, 2 a few
+     cards (there it also stands for those beside it that are left out, so make it *broader*). The same `rng` comes to all three: take the same chances in the same order and it is the same plant.
+   - A leaf that is broad is a `vee` (folded along its rib, its halves lit apart), a frond's or a vine's end is `rolled`; a `strip` laid flat to the lens reads as wallpaper. Leave gaps in a mat: what makes a rosette seen
+     is the dark between two.
+   - `bows`: all of its drift bow one way. `casts`: the moon throws its shadow (only what stands over 0.75 m does). What hangs is modelled downward from nought. What climbs has `drape` (`drape.ts` makes one of a cell).
+   - `heart` is light of its own: under 0.2, and only on what the tale says shines.
+4. **Look**: `node tools/plant_studio.mjs <out.png> --alone <realm> <form> ...` for the plants by themselves in all their drawings, side by side (`--space` apart, the lens set so that they fill it; `--away 4`, `12`, `30`
+   with `--levels 0,1` for what is left of one at that distance, which is what the player has of it); `node tools/plant_studio.mjs <out.png> <x>,<z>,<yaw> ...` for the land with all that stands on
+   it, from the game's own lens behind the investigator (`--near 1` for a quick look at what is near, 2 for the land to the edge of sight), `--frames 8 --gap 200` to see it move, `--fight 0 --frames 8` to see it go down; then `node tools/plant_shots.mjs` in the running game, for the last word. Judge it at a thumbnail's size too: masses, lines, glades; if it is
+   noise there, it is noise.
+5. `npx vitest run tests/plantings.test.ts tests/plantForms.test.ts` go through every realm in the two lists.
+
+**Traps met.**
+
+- *Colour.* The realm's grade is laid over all of it, and the anomalies own magenta (.909), purple (.757) and green (.426): a leaf within a tenth of one of those hues must keep its saturation under 0.3. A leaf painted at the colour it
+  should have in the picture comes out dark: paint it a third lighter.
+- *The lantern.* It is warm, and a warm light on a silvered blue leaf makes it a green one and on a rose a coral. A plant takes all of a lamp's brightness, at a share, and of its hue the more the paler it is
+  (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares.
+- *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
+- *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one.
+- *Names.* No form of a family may bear a sculpt's name (`data/stands.ts`): the sculpt stands in its place, and only as thick as the farthest drawing (the Dreamlands' ferns were missing so for a day). A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
+- *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
+- *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
+
+**How it is made, so that it can be mended.** `world/plantSheet.ts` measures each metre of a chunk once (height, shade, wall, road, water, and `room`: how high it may be grown over: an open boss's court is bare within its wall and before its gate, and grown about to the wall's foot); `world/planting.ts` says what grows at any point of it, at
+three steps; `render/planting/field.ts` sets that down in squares of 8, 16 and 32 m about the investigator, a few milliseconds a frame (`PLANTED.sliceMs`), near, middle and far; where a near square is still to be laid the farther drawing stands
+in for it. `render/planting/stamp.ts` copies a form into a square's one mesh at 32 bytes a point; `shaders/planted.ts` moves it, parts it, lays it low (`clearings.ts` says where) and passes one drawing into the next plant by plant.
+A dungeon's hill is no part of the land's ground: `render/planting/hillGrowth.ts` plants it with the same function on a sheet of its own (`Raised`), and `render/hillCover.ts` strews only what lies there. `world/groves.ts` adds the trees and the solid stands after all else of the plan, `render/planting/climbers.ts` the vines and what hangs, `render/planting/petals.ts` the petals. The sheet is painted on a thread of its own the first time the realm is
+come to (`sheets.ts`), and nothing is drawn of it until it is.
+
+### What was sculpted
+
+Twelve plants and stones were sculpted with Tripo Studio from words alone and baked by `tools/wonders/bake.py` (`STANDS`; the words in `tools/wonders/sources.json`; credits in `public/wonders/CREDITS.md`), because a form made in code could not
+be brought to what the tale says: a grove of fungi high as a house, a log that is a garden, a stone trunk ribbed and ringed. They wear the Studio's own pictures, highlights and all. The masses of a planting are never these:
+a sculpt is what one walks up to.
+
+| Name | Realm | What it is | High (m) | Yields or solid |
+| --- | --- | --- | --- | --- |
+| `skunk_cabbage` | arkham | the skunk-cabbages of the Gardner place, far too large | 1.1 | yields |
+| `nurse_log` | vermont | a trunk long down, its back a garden | 1.25 | solid, a log |
+| `abyss_garden` | rlyeh | what grew on its stones in the deep | 1.5 | solid, a rock |
+| `sea_lilies` | rlyeh | sea-lilies that stand in air as they stood in water | 2.0 | yields |
+| `cycad_stump` | pnakotus | a cycad's stump, turned to stone | 1.5 | solid, a stump |
+| `calamite` | pnakotus | a calamite's trunk | 4.6 | solid, a tree |
+| `cave_grove` | kn_yan | the pale tree-fungi | 9.0 | solid, a pillar |
+| `fungus_rods` | yuggoth | rods beside the great fungi | 1.7 | yields |
+| `croziers` | dreamlands | ferns never unrolled | 2.1 | yields |
+| `wrack_cedar` | innsmouth | a drowned cedar hung with wrack | 2.4 | solid, a stump |
+| `rime_crag` | mountains | a crag with the wind's ice on it | 2.9 | solid, a rock |
+| `black_roots` | black_wood | a root that stood up by itself | 1.5 | solid, a log |
+
+`data/stands.ts` holds the table: what of each is solid, how it leans in a gust, how much of the realm's dust or snow lies on it, from how far it is drawn. Each has three drawings and its picture (`render/wonders/sculpts.ts`), and all of one drawing
+go in one batch (`render/planting/stands.ts`), in the world's own material: lantern, moon, shadow, wet and coat are those of the stones beside it. One that yields is a `form` of a `tall` group or a glade's `hearts`; a solid one is laid with the land's
+plan (`solids`, `world/groves.ts`), so that it has a collider, a tread and a sound. Few, and never two at one turn and size in a view. To see one on any realm's ground in a minute: `node tools/ground_studio.mjs <out.png> --views s:<id>:<metres out>
+<realm>`. To make another: words in `sources.json`, a line in `bake.py` `STANDS`, one in `data/stands.ts`, its credit; `tests/sculpts.test.ts` checks that all four agree. The author's limit on Tripo is in docs/DECISIONS.md (2027-01-01).
+
+### The Dreamlands' planting plan
+
+What it was: a dark land of red-brown earth with October tufts in tan and yellow, each alone; hills bald past forty metres; nothing at a wall's foot or a road's edge that was not
+also in the middle of a field. None of it was of the dream.
+
+**The words.** The land is that of *The Dream-Quest of Unknown Kadath*: the enchanted wood "whose low prodigious oaks twine groping boughs and shine dim with the
+phosphorescence of strange fungi"; Ulthar's "little green cottages and neatly fenced farms". *What the Moon Brings*: "the spectral summer of narcotic flowers and humid seas of
+foliage that bring wild and many-coloured dreams"; the stream "past grassy banks and under grotesque bridges of marble"; the "white lotos blossoms". *The White Ship*, of Sona-Nyl:
+"Green are the groves and pastures, bright and fragrant the flowers". *Ex Oblivione*: "iridescent arbours, and undying roses"; "a golden valley that led to shadowy groves and ruins,
+and ended in a mighty wall green with antique vines". *The Silver Key*: the "perfumed jungles in Kled, where forgotten palaces with veined ivory columns sleep lovely and unbroken
+under the moon". *The Doom that Came to Sarnath*: where the towers stood, "only the marshy shore". (The tales are in the public domain; these lines are quoted from memory but for the
+first, which the game's own data holds.)
+
+**One shape language, three strokes.** *The long drawn curve*: every stem ends by bowing (a crozier, a nodding neck, a plume), none is straight to its tip. *The star*: every blossom is five
+or six pointed petals, the head of the lotos and of the lamp-flowers (`render/wonders/`), never a round daisy. *The dome*: what does neither is a low round dome (moss, a fungus cap, a
+cushion of leaves). A plant that is none of the three does not belong here.
+
+**The palette.** Leaf: three tones of one silvered blue-green, deep `#183133`, mid `#43696b`, tip `#a9c5c3` (hue .49 to .5, its saturation held under .3 in what is lit, so that none reads as the anomalies'
+green; the hearts' broad leaves greyer than the rest); they pale toward the tip, as if the moon lay on them. Blossom: **moon-white to pale gold** (`#f2ecd2`, heart `#e9c46a`) and **dusk rose** (`#c98486`, the rose of `public/ground/petals.webp`: the
+petals strewn on this ground have fallen from these plants). Accent, few: a clear **blue** (`#6f93c8`, hue .6). No magenta, no purple, no glowing green. Stems and wood: a cool grey-brown `#5a514e`. The trees wear the same leaf (`DREAM`, `data/propLooks.ts`), with a few boughs in the blossoms' pale gold.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Out of | Height | Where |
+| --- | --- | --- | --- | --- |
+| *Silverfall* | fine grass in falls, each blade bowed over at the last third, pale at the tip | the "grassy banks"; Sona-Nyl's pastures | 0.25–0.5 | the carpet everywhere but the wood |
+| *Moon-moss* | low domes of moss with threads of pale stalks | the wood's floor | 0.05–0.14 | the wood, the foot of walls and trees |
+| *Hearts-in-sleep* | a low rosette of folded heart-shaped leaves of three sizes, one of every three turned on its side, with the dark between | the "humid seas of foliage" | 0.15–0.35 | the wood, walls, the verge's second row |
+| *Fallen stars* | a mat of small six-pointed moon-white stars a hand above the leaves | the "narcotic flowers"; the lotos's head in little | 0.1–0.2 | glades, verges, about ruins |
+| *Sleepers* | silver crozier's necks over a low tuft, on each a great hanging star half shut, its petals' tips parting; each turned its own way, a bud to every third | the "narcotic flowers": a flower that sleeps | 0.5–0.8 | meadows, in drifts; glades' rims |
+| *Moonfeather* | tall blowing grass with a bowed pale plume | the "golden valley" | 0.8–1.2 | hills, in seas; ridges |
+| *Undying rose* | low arching canes with leaf between, and along them sprays of two or three pointed dusk-rose stars, dark in their hollows, some half shut and some spent | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
+| *Asphodel* | a spire of white stars opening from below, its tip bowed, over sword leaves | of no tale: the flower of the meadow where the dead walk, in the old poets he dreamed by | 1.0–1.6 | hillsides, in long bands along the slope |
+| *Skai-bells* | a slender bowed spire of blue bells | the accent: the stream under the moon | 0.7–1.1 | by threes and fives, near water and in glades |
+| *Ferns* | the open fern, each frond's end rolled, and over it the young ones still asleep, rolled tight on bowed necks | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |
+| *Croziers* | the sculpt: ferns that never unrolled, high as a man | the "perfumed jungles" | 1.5–2.1 | by twos and threes in the wood, a glade's heart |
+| *Dome-caps* | small pale fungi, round as domes, in rings and troops | the "strange fungi" (those that shine are the wonders') | 0.08–0.3 | the wood's floor |
+| *Kled lily* | a broad-leaved stalk as tall as a man or taller, three great nodding stars at its head | the "perfumed jungles" | 1.8–2.6 | by threes at the rim of a glade, the water's edge, temple ruins |
+| *Tree-crozier* | a tree-fern: a dark trunk, a crown of long fronds that arch and roll at the end, one or two still furled | the "perfumed jungles" | 2.6–4.2 | the wood's glades, ruins, hollows, by threes |
+| *Rose-arbour* | a shrub of many canes arching out and down, heaped with dusk-rose stars: whence the petals | "iridescent arbours, and undying roses" | 1.8–3.0 | glades' hearts, road turns, ruins, Ulthar |
+| *Skai-reed* | reeds whose heads bow over | the "marshy shore" | 1.0–1.9 | the sea's and the pools' edge |
+| *Lotos leaves* | round leaves lying on the wet ground and in the shallows | the lotos (its blossoms are the wonders') | 0.05–0.3 | the water's very edge |
+| *Antique vine* | pointed star-leaves up pillars, ruins, walls and trunks, a few pale stars among them | the "mighty wall green with antique vines" | climbs to 6 | what stands |
+| *Arbour garlands*, *grey-hair* | strings of pale gold and rose stars; long grey moss | "iridescent arbours" | hangs 0.6–2.2 | boughs, arches, pergolas |
+
+**The places, and how each is composed.**
+
+- *Meadow* (level, open): silverfall all over it. In it drifts of sleepers, of fallen stars and of moonfeather, ten to forty metres long, two to three times as long as broad, lying along the contour. One
+  drift in six has a tall accent at its thick end (three or five skai-bells, or a rose).
+- *Hill* (steeper than one in five, or high): moonfeather as the sea, asphodel in it in bands along the slope, each band its own; the crest left low, so that the sky is cut by grass and not by a
+  hedge.
+- *Enchanted wood* (within a crown's reach of trees): no meadow grass. Moss and hearts for the floor, ferns to the waist in crescents round the boles, dome-caps in troops, a tree-crozier where
+  the crowns part. More trees, the great oaks above all, in groves that can be walked through; grey-hair and garlands on their boughs; vine up some.
+- *Verge*: both sides alike for tens of metres: ankle-high stars and moss at the stones, hearts and sleepers behind, then a drift of rose or asphodel rising to the waist four to six metres off. A road
+  reads as a road from any hill, by its own pale lines.
+- *Water*: half of the shore is sand and half marsh (`marsh`), by stretches: lotos leaves in the wet, reeds in stands with ways between, skai-bells and lilies behind, so the water is seen in the gaps. The lake of Ib lies within
+  Bokrug's court and is left as it was made; about that court the land comes back to the wall's foot.
+- *Ruins, pillars, monuments*: roses at their feet, moss and hearts on the shaded side, vine up what stands, a tree-crozier behind one in three; what is carved or can be read is left clear.
+- *Glade*: a round of fallen stars, ten to twenty metres over, with one thing in its middle (a rose-arbour, three lilies, a tree-crozier), and round it, broken where one walks in, a ring of ferns or of sleepers
+  rising outward. About one to a hectare, more in the wood.
+- *Ulthar's and the towns' edge*: roses along fences and under windows, hearts at the walls; no wildness in the streets.
+
+**How it moves.** The wind is the realm's own (`shaders/wind.ts`): it comes over a hillside as a wave, the plumes showing it first and the grass after. Long necks swing late and slowly, and the star on them nods on a
+phase of its own; fronds lift and settle from the tip; leaves near the ground only tremble. What is walked through parts and lies down in a lane (`render/bodyPush.ts`). The pale hearts take light and lose it in a slow faint
+wave that crosses the field now and then. In a gust the roses let petals go, which fall where petals lie.
+
+**Play.** No way, door, post, sign, chest or telegraph is grown over: each point of the land has a height it may be grown to (`PlantSheet.room`), nothing on a way, the ankle beside it, the knee a few metres
+off. When a fight is on, all that grows about it goes down to the ankle from the middle outward in about a second, and rises again when it is done; what would stand between the lens and the investigator lies lower.
+
+### Vermont's planting plan
+
+What it was: one dark hillside after another with the same October tufts strewn on all of them, yellow and green, each alone; the same in a wood as on a pasture; its woods a scatter of trunks on bare mould.
+
+**The words** (*The Whisperer in Darkness*). "Crowded green hills and endless trickle of brooks"; "solid, luxuriant masses of forest among whose primal trees whole armies of elemental spirits might well lurk"; "the
+hoary groves, the untainted pastures edged with gay autumnal blossoms, and at vast intervals the small brown farmsteads nestling amidst huge trees beneath vertical precipices of fragrant brier and
+meadow-grass"; "crowded green precipices and muttering forest streams"; "curious circles of stones, with the grass around them worn away"; "the gurgling, insidious trickle of strange waters from numberless
+hidden fountains in the shadowy woods"; "a level stretch of marshy and sparsely wooded land".
+
+**One shape language, three strokes.** *The shelf*: what has leaves holds them level, tier over tier: a fern's frond, the hobblebush's paired leaves, a hemlock's spray, a young beech's, the brackets on a trunk.
+*The cushion*: moss over every stone and root, club-moss, juniper, the tussock in a spring. *The white stem, by threes*: birches. A plant that is none of these does not belong here (the neighbours have the
+arching cane and the dead spire; the Dreamlands the bowed stem and the star).
+
+**The palette.** What stays green is cold and nearly black, its saturation under .3 (`#1f2822`, `#48574a`, tip `#9ca78d`): under this realm's green air and a lantern any livelier green is a lime. What has died
+is *bleached straw* (`#b7a077` to `#eadcb4`: the hay-scented fern, the hill grass) and *copper paper* (`#b88c66` to `#ecd6b2`: the beech, whose leaves hang on all winter); the shrubs are *wine* (`#774539`);
+birch white `#eeeade`; and few: gold, the orange of a bracket, a red berry, a blue one, the white of the last asters. The whole is *pale pastures between dark woods*, and in the dark woods pale copper.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Hill grass* | cured pale grass, lain over one way since September | 0.26–0.5 | the pastures, the steep |
+| *Hay-scented fern* | single fronds out of a running root, all turned one way, lying level: the pale sea | 0.35–0.7 | the pastures in drifts of tens of metres, a wood's gaps, verges |
+| *Wood fern* | dark leathery fronds in a low round, green under the snow | 0.24–0.46 | the wood's floor |
+| *Royal fern* | tall stems gone gold, their side fronds held level in tiers, rust at the top | 0.75–1.3 | the wood's edge, springs, glades' rims |
+| *Moss*, *hummock* | cushions; and mounds of it over a stone or a stump, with a fern taken root on it | 0.07–0.36 | the wood, springs, the foot of walls |
+| *Club-moss* | little firs with pale candles | 0.12–0.22 | the wood |
+| *Bunchberry* | flat whorls, half of them gone wine, red berries in their middle | 0.1–0.18 | the wood and its edge |
+| *Leaf-fall* | maple, beech, birch: where the wind left them | 0.05–0.1 | the wood, verges, glades |
+| *Hobblebush* | canes that go up and then out, and plates of wine-dark leaves in pairs along them | 0.85–1.9 | the wood, verges |
+| *Hemlock*, *beech* (saplings) | tiers of dark drooping spray; tiers of copper paper | 1.5–3.4 | the wood by threes and fives; the beech where a wood ends |
+| *Birches* | three white stems from one foot, a few coins of gold on them | 3–4.8 | pastures, glades' hearts, roads |
+| *Juniper* | one plant as broad as a cart, flat on top, dark, with blue berries | 0.55–0.95 | the old pastures, like rocks in a pale sea |
+| *White aster* (*and blue*), *goldenrod* | flat clouds; level plumes, half gone to grey wool | 0.45–1 | in one line along the edge of every wood |
+| *Sweet brier* | arching thorny shoots in rust, with hips | 0.6–1.15 | the precipices |
+| *Tussock* | a fountain of narrow leaves over its own dead | 0.5–1.05 | the springs |
+| *Sleeve*, *creeper*, *old-man's-beard* | moss up a trunk or a stone with tiers of brackets out of it; the five-fingered vine, dark red; grey-green hair | climbs to 4.8, hangs to 1 | trunks, stones, walls; houses and ruins; boughs |
+
+**The places.** *Pasture*: grass, the fern in long seas, junipers by threes and fives, now and then the birches. *The steep* (a rise of one in three or more): meadow-grass and brier in belts along the slope. *The
+hem*, where the boughs end: asters, goldenrod and gold fern in one narrow line between the pale and the dark, a copper beech behind. *The wood*: moss, leaves, berries and club-moss below; wood fern and hobblebush;
+hemlock and beech standing in tiers under the great trees. *The spring* (wherever the land lies half a metre or more under what is about it: the measure `hollow`): wet moss, tussocks and royal fern down the
+line a brook takes. *The verge*: leaf-fall at the ruts, level fern or aster behind, hobblebush and young trees four to six metres off, so that the road runs between shelves. *The glade*: the tale's "curious
+circle", worn to the ground, ferns and asters about it, birches in its middle. *The groves*: hemlock, birch, maple and spruce, the densest wood of the waking world. *The sculpted stand*, `nurse_log`: a great log in
+the wood with a young hemlock on it, one to a few hundred metres.
+
+### Innsmouth's planting plan
+
+What it was: a wall of waist-high cat-tails, upright and even as a comb, over the whole land from the hills to the sea and up to the houses' doors.
+
+**The words** (*The Shadow over Innsmouth*). "Wide salt marshes, desolate and unpeopled"; "the landscape of sand, sedge-grass, and stunted shrubbery became more and more desolate"; "tidal creeks that wound far
+inland"; "dead stumps and crumbling foundation-walls above the drifting sand"; "a flat, marshy terrain dotted with islets of higher and dryer scrub-grown land"; "creek-threaded countryside"; "the rusted,
+grass-grown line of the abandoned railway, with leaning telegraph-poles"; "dense growth of weeds and briers"; and of the town, "weed-grown doorsteps", "barren gardens", "neglected grounds".
+
+**One shape language, three strokes.** *The cowlick*: what the tides have laid, in locks and whorls, as hair lies on a drowned head. *The comb*: what the wind off the sea has thrown all one way: marram, reed and its
+plumes, shrubs shorn into wedges. *The rag*: weed left on the ground, hung on a stone to the height the water comes to, in a dead tree, and the bindweed over what nobody has lifted.
+
+**The palette.** *Bleached blond* (`#ad9d76` to `#e6dbb8`), *olive-brown* (`#5f5c42`), *oxblood* (`#6a3430`: the glasswort after the frost), *wet black* (`#37311f`: the weed), and bone. Low in colour throughout,
+and no green that could be called one. From a height: a blond land with dark swards and red pans in it, black lines winding over it at two heights, and the creeks.
+
+**The family.**
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Salt hay* | locks of fine hair lying one over the next, in whorls | 0.12–0.3 | the whole marsh |
+| *Black rush* | dark needles, small brown heads | 0.24–0.46 | swards in the hay; pans' rims |
+| *Glasswort* | joints and no leaves, dark red | 0.08–0.17 | the pans, the creeks' lips |
+| *Wrack* | bladdered weed and eel-grass, heaped | 0.07–0.18 | in lines, at the height of two tides |
+| *Sea-lavender* | dried as it stood: a flat cloud of bone | 0.28–0.48 | the marsh, thin; pans' rims |
+| *Cord-grass* | coarse, broad, its ears pale | 0.6–1.1 | the creeks' banks |
+| *Reed* | a stand of stems, every leaf and plume thrown to one side | 1.3–2.6 | along the creeks, with gaps; by fives |
+| *Marram*, *wormwood* | blades thrown over from the sea; felted grey leaves | 0.5–0.95, 0.18–0.36 | islets, the blown sand |
+| *Bayberry*, *beach plum* | shrubs shorn by the wind, lowest to the sea: wax-grey berries; crooked black wood with blue fruit | 0.9–2 | the islets and dunes, by threes |
+| *Dock* | rods of rust over dark red leaves | 0.6–1.2 | doorsteps, yards, roads |
+| *Bindweed* | heaps of yellowed heart-leaves with a last white trumpet; and up walls | 0.3–0.8, climbs to 4 | gardens, roads, houses |
+| *Drowned cedar* | a young tree the salt came in to: bone, hung with weed | 2.1–3.7 | pans' middles, alone in the marsh |
+| *Rockweed*, *rags* | weed hanging from where the tide reaches; what a storm has hung in the boughs | to 1.8 | stones, ruins, piles; dead trees |
+
+**The places.** *Marsh*; *islet* (where the land lies over what is about it: shrubs, marram) and *pan* (where it lies under: glasswort and bare mud), both by the measure `hollow`; *dune*, the high ground; two *tide
+lines*, each a band a few centimetres of height deep, so they wind round every islet as a tide does; the *creeks*, by the measure `creek`: lines that wind and part, their bed left bare to the wet mud, cord-grass
+and reed along them in stretches with open ones between, so the water's way is seen; the *wall's* foot and the *verge*, which are the town's. *Glade*: a pan killed by the salt, and in it the one tree it killed.
+*Groves*: dead and wind-bent trees, few. *The sculpted stand*, `wrack_cedar`: a cedar's stump with the weed of a hundred tides on its roots.
