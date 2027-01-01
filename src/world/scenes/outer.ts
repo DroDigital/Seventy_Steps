@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { candles, gnawed, HUES, paving, row, scree } from './common';
 
 const BARK: Vec3 = [0.24, 0.21, 0.19];
@@ -45,7 +46,7 @@ export function blackAltar(k: SceneKit): void {
   k.radius = 13;
   k.paved = 10;
   k.ground = { ...paving('mud', [0.28, 0.25, 0.24], { gain: 0.95, reach: 6 }), bands: [{ r0: 0.3, r1: 0.36, k: 1.5 }] };
-  k.put('altar_stone', -1.6, 0, { s: 1.35, tint: VOID, keep: 0.25 });
+  const altar = k.put('altar_stone', -1.6, 0, { s: 1.35, tint: VOID, keep: 0.25 });
   k.put('horn_tree', -5.8, 0, { s: 1.12 });
   k.glow(-3.4, 0, 'magenta', 2.8, 1.9);
   for (const c of [-1, 1]) {
@@ -57,8 +58,8 @@ export function blackAltar(k: SceneKit): void {
     k.put('lb_gnarled_tree', -7.4, c * 6.4, { s: 1.4, face: c * 70, round: true, keep: 0.5 });
   }
   candles(k, -1.6, 0, 1.9, 7, { arc: [40, 320], black: true });
-  k.put('bowl', -1.4, 0.2, { y: 0.98, walk: true, s: 1.5 });
-  k.put('bn_pile_skull', -1.9, -0.7, { y: 1.1, walk: true, s: 0.62 });
+  standOn(k, altar, 'bowl', -1.4, 0.2, { top: 1.364, walk: true, s: 1.5 });
+  standOn(k, altar, 'bn_pile_skull', -1.8, -0.5, { top: 1.364, walk: true, s: 0.62 });
   k.put('sc_prints', 4.6, 0, { v: 2, face: 180, s: 1.15 });
   k.put('sc_prints', 7.8, 0.2, { v: 2, face: 184, s: 1.15 });
   k.put('sc_rite_cloth', 1.8, 0, { glow: 'magenta' });
@@ -78,9 +79,9 @@ export function woodThatCounts(k: SceneKit): void {
   k.paved = 10.4;
   k.ground = paving('leaves', [0.34, 0.3, 0.26], { gain: 1, reach: 8 });
   for (const [a, c, s, face] of [[-3.2, 0, 1.35, 0], [-1.4, 5.2, 1.1, 300], [-1.6, -5.4, 1.18, 60], [3.4, 7.2, 0.98, 250], [3, -7.4, 1.06, 110], [-6.8, 4, 1.2, 330], [-7, -4.2, 1.12, 30], [7.2, 5.4, 0.92, 220], [7, -5.6, 0.98, 140]] as const) k.put('sc_tally_tree', a, c, { s, face });
-  k.put('fh_table', 1.2, 1.6, { s: 0.9, face: 20 });
-  k.put('bm_book', 1.2, 1.4, { y: 0.8, walk: true, face: 40 });
-  k.put('swp_lantern', 1.3, 2.1, { y: 0.8, lit: 'lamp', flame: 0.95 });
+  const table = k.put('fh_table', 1.2, 1.6, { s: 1.1, face: 20 });
+  standOn(k, table, 'bm_book', 1.26, 1.42, { y: 0.02, walk: true, s: 0.8, face: 110 });
+  standOn(k, table, 'lantern', 0.98, 2.2, { lit: 'lamp', flame: 0.95 });
   k.put('nt_stump', 2.3, 1.2, { s: 0.6 });
   k.chest(-1.4, 2.4);
   k.strew(14, 1.4, 8, (a, c, i) => k.put('sc_boards', a, c, { s: 0.6 + (i % 3) * 0.2, face: i * 53, walk: true }));
@@ -138,8 +139,8 @@ export function stilledCourt(k: SceneKit): void {
   k.ground = paving('parquet', [0.5, 0.48, 0.5], { gain: 0.95, reach: 2.5 });
   k.walls('work_wall', [[4, 6.6], [-6.4, 6.6], [-6.4, -6.6], [4, -6.6]], 3.4, 0.45, { tint: GLASS, stuff: 'brick', v: 3, doors: [[0, 0.22, 2.4], [2, 0.6, 2.2]] });
   k.put('sc_still_lamp', -1.4, 0, { s: 1.3 });
-  k.put('fh_table', -3.8, 0, { s: 1, face: 90 });
-  k.put('lb_sheets', -3.8, 0.1, { y: 0.92, walk: true, s: 0.92 });
+  const table = k.put('fh_table', -3.8, 0, { s: 1, face: 90 });
+  standOn(k, table, 'lb_sheets', -3.8, 0.1, { y: -0.01, walk: true, s: 0.92 });
   for (const [a, c, face, y] of [[-4, 2.2, 260, 0], [-3.4, -2.4, 70, 0.62]] as const) k.put('sw_chair', a, c, { face, y, walk: y > 0, s: 0.72 });
   k.put('tp_vase_2', 1.2, 2.6, { y: 0.92, walk: true, s: 0.92 });
   k.put('tp_vase_3', 1.7, 3.1, { y: 0.48, walk: true, s: 0.55, face: 40 });
@@ -169,7 +170,7 @@ export function fluteRest(k: SceneKit): void {
   k.glow(-3.4, 0, 'magenta', 2.8, 2);
   k.put('lb_music_rack', 2.4, 1.6, { face: 210, s: 1.05 });
   k.put('lb_music_rack', 2.4, -1.8, { face: 330, s: 1.05 });
-  k.put('lb_sheets', 1.6, 0.2, { walk: true, s: 1.5, face: 30 });
+  k.put('lb_sheets', 1.6, 0.2, { y: -0.03, walk: true, s: 1.5, face: 30 });
   for (const c of [-1, 1]) {
     k.put('px_chimes', 5.4, c * 6, { s: 0.72, face: c * -60, tint: VOID, keep: 0.4 });
     k.put('sc_dream_lamp', 3.8, c * 3.8, { glow: 'magenta', s: 0.8 });
@@ -189,8 +190,8 @@ export function zannsStair(k: SceneKit): void {
   k.ground = paving('cobble', [0.4, 0.38, 0.42], { gain: 1.1, reach: 4 });
   k.put('sc_zann_stair', -2.6, 0, { s: 1.25 });
   k.put('lightpost', 2.4, 3.4, { s: 1, lit: 'lamp', face: 200 });
-  k.put('lb_sheets', 1.6, 0.4, { walk: true, s: 1.7, face: 20 });
-  k.put('lb_sheets', 3.4, -1.4, { walk: true, s: 1.5, face: 110 });
+  k.put('lb_sheets', 2.45, 0.4, { y: -0.04, walk: true, s: 1.7, face: 20 });
+  k.put('lb_sheets', 3.4, -1.4, { y: -0.03, walk: true, s: 1.5, face: 110 });
   k.put('lb_sheets', 0.4, 2.2, { walk: true, s: 1.2, face: 70 });
   k.put('lb_music_rack', 1, -3, { face: 40, s: 1.05 });
   k.put('fh_trunk', 0.4, -4.4, { s: 1.4, face: 24 });
@@ -211,11 +212,11 @@ export function muteChoir(k: SceneKit): void {
   k.paved = 9;
   k.ground = paving('starstone', VOID, { gain: 1.25, reach: 3.5 });
   for (const [r, y, n] of [[4.8, 0, 7], [6.5, 0.5, 8], [8.2, 1, 9]] as const) {
-    if (y > 0) k.ring(9, r + 0.1, (a, c, deg) => k.put('nt_stone_flat', a, c, { face: deg + 90, s: 1, stretch: [1.5 + r * 0.08, 1, 0.62], y: y - 0.98, walk: true, tint: VOID, keep: 0.3 }), { arc: [106, 254] });
+    if (y > 0) k.ring(n, r + 0.05, (a, c, deg) => k.put('nt_stone_flat', a, c, { face: deg, s: 1, stretch: [1.5 + r * 0.08, 0.5 + y, 0.76], y: -0.48, walk: true, tint: VOID, keep: 0.3 }), { arc: [110, 250] }); // a stone to each singer, rooted in the floor (laid on it, as they were, the upper step was sunk flush as paving is, and its row stood on air)
     k.ring(n, r, (a, c, deg, i) => k.put('sc_dancer', a, c, { face: deg + 180, y, s: 1.02 + ((i * 7) % 3) * 0.06, v: i + n, tint: SPHERE }), { arc: [110, 250] });
   }
   k.put('lb_music_rack', 0.4, 0, { face: 180, s: 1.15 });
-  k.put('lb_sheets', 1, 0.4, { walk: true, s: 1.4, face: 60 });
+  k.put('lb_sheets', 1, 0.4, { y: -0.025, walk: true, s: 1.4, face: 60 });
   k.glow(-2.4, 0, 'purple', 3.4, 2.4);
   for (const c of [-1, 1]) {
     k.put('sc_dream_lamp', 1.8, c * 4.4, { glow: 'purple' });
@@ -234,11 +235,11 @@ export function wormiusStone(k: SceneKit): void {
   k.radius = 14;
   k.paved = 10;
   k.ground = { ...paving('starstone', SPHERE, { gain: 1.1, reach: 4 }), spokes: { n: 5, width: 5, k: 1.4, r0: 0.18, r1: 1, twist: 24 } };
-  k.put('sc_dais', -2.4, 0, { s: 1.5, v: 2, tint: SPHERE, glow: 'green', walk: false });
-  k.put('sc_monolith', -2.4, 0, { s: 0.95, y: 0.6, tint: SPHERE, glow: 'green' });
+  const stand = k.put('sc_dais', -2.4, 0, { s: 1.5, v: 2, tint: SPHERE, glow: 'green', walk: false });
+  standOn(k, stand, 'sc_monolith', -2.4, 0, { s: 0.95, y: 0.1, tint: SPHERE, glow: 'green' });
   k.put('hnd_case', 1.8, 2.2, { s: 1.05, face: 330 });
-  k.put('ar_lectern', 1.8, -2.2, { s: 1.05, face: 20 });
-  k.put('bm_book', 1.8, -2.2, { y: 1.12, walk: true, face: 20 });
+  const desk = k.put('sh_altar', 1.8, -2.2, { s: 0.62, face: 20, tint: SPHERE, keep: 0.3 }); // (2026-12-31: a level block; the Great Race's lectern, taller than a man, stood up through the book)
+  standOn(k, desk, 'bm_book', 1.8, -2.2, { top: 0.744, y: 0.02, walk: true, face: 20 });
   for (const [a, c, s] of [[-6.8, 5.8, 0.42], [-7, -5.6, 0.5], [3.6, 6.8, 0.32], [4, -6.6, 0.36]] as const) k.put('sc_bubbles', a, c, { s: s * 2.2, glow: 'green', face: a * 30 });
   k.put('sc_dream_lamp', -0.4, 3.4, { glow: 'green' });
   k.put('sc_dream_lamp', -0.4, -3.4, { glow: 'green' });
@@ -323,9 +324,9 @@ export function theHall(k: SceneKit): void {
   k.paved = 9.6;
   k.ground = paving('boards', [0.4, 0.32, 0.27], { gain: 0.9, reach: 2 });
   k.walls('work_wall', [[6.6, 6.8], [-7, 6.8], [-7, -6.8], [6.6, -6.8]], 4, 0.45, { tint: COURT, stuff: 'brick', v: 3, doors: [[1, 0.5, 3.2]] });
-  k.put('mp_deck', -4.4, 0, { s: 2.2, y: 0.36, face: 0, walk: true });
-  k.put('ak_machine', -4.8, 1.3, { y: 0.44, s: 1.1, face: 340 });
-  k.put('ar_lectern', -4.2, -1.4, { y: 0.44, s: 1, face: 0 });
+  const stage = k.put('mp_deck', -4.4, 0, { s: 2.2, y: -0.25, face: 0, stretch: [1, 5, 1], walk: true }); // (boards down to the floor: a deck a hand thick hung there with nothing under it)
+  standOn(k, stage, 'ak_machine', -4.8, 1.3, { top: 0.62, s: 1.1, face: 340 });
+  standOn(k, stage, 'ar_lectern', -4.2, -1.4, { top: 0.62, s: 1, face: 0 });
   k.glow(-4.4, 0.6, 'magenta', 2.8, 1.6);
   for (const a of [-0.6, 1.4, 3.4]) for (const c of [-3.2, 3.2]) k.put('sc_seats', a, c, { face: 180, s: 1.05 });
   k.put('sc_bill_board', 8, 4.4, { face: 340, s: 1.05 });
@@ -333,7 +334,7 @@ export function theHall(k: SceneKit): void {
   k.put('ph_mirror', -5.8, -4.4, { s: 1.15, face: 30 });
   k.put('px_shard', -5.6, 4.6, { s: 0.55, tint: GLASS, keep: 0.4, round: true });
   for (const c of [-6.2, 6.2]) k.put('px_brazier', -0.6, c, { lit: 'torch', round: true, s: 1 });
-  k.put('lb_sheets', 0.6, 0.2, { walk: true, s: 1.4 });
+  k.put('lb_sheets', 0.6, 0.2, { y: -0.025, walk: true, s: 1.4 });
   k.put('sc_boards', 4.6, -0.8, { walk: true, s: 1.1 });
   k.put('unn_sheeted', 5.2, 4.6, { face: 40, s: 1 });
   k.moon(2, 0, 6.5, 1.8);
