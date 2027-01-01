@@ -1,9 +1,9 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
 new file mode 100644
-index 000000000..742bc8bcc
+index 000000000..1f3400a6d
 --- /dev/null
 +++ b/docs/BOSS_SOLID.md
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,98 @@
 +# The bosses' bodies in his way (2026-12-31)
 +
 +The author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through."
@@ -79,9 +79,22 @@ index 000000000..742bc8bcc
 +screens of 30, 60 and 144 pictures a second). One more thing made it exact: what is taken back of a body's step, because he stands there, is taken back *before* its life is stepped (`stop`), or its feet
 +go a step it never took.
 +
-+What it costs: nothing is posed twice. In a fight the body is posed sixty times a second, on a quick screen less often than before, and the simulation's own share is a few hundredths of a millisecond a
-+step. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes it on by itself. Where a body is drawn as its sprite (`?models=off`), or nothing is
-+drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
++What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
++the simulation and of posing together, for each picture, without the rule and with it (2027-01-01, a busy machine: the shares count, not the milliseconds):
++
++| | 30 pictures a second | 60 | 144 |
++|---|---|---|---|
++| The Outsider | 0.87 > 1.39 ms | 0.42 > 0.47 | 0.20 > 0.12 |
++| Yig | 0.62 > 1.10 | 0.29 > 0.30 | 0.20 > 0.13 |
++| Cthulhu | 3.85 > 4.38 | 2.05 > 1.74 | 1.35 > 0.67 |
++| Shub-Niggurath | 2.49 > 3.30 | 1.05 > 0.95 | 0.79 > 0.55 |
++| Azathoth | 1.24 > 1.96 | 0.78 > 0.74 | 0.52 > 0.31 |
++
++So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
++machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
++
++Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
++into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
 +
 +## After changing a horror
 +
