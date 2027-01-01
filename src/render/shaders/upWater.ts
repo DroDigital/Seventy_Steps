@@ -281,11 +281,14 @@ void main() {
   float half_ = min(0.44 * gap, (0.03 + 0.016 * mine) + 0.5 * ${f(U.shutter)} * v);
   float bead = (1.0 - smoothstep(half_ - 0.5 * one, half_ + 0.6 * one, abs(off))) * step(mine, 0.25 + 0.75 * flows);
   float round_ = sqrt(max(0.0, 1.0 - off * off / max((half_ + one) * (half_ + one), 1e-6)));
-  float body = mix((0.35 + 0.65 * flows) * (1.0 + 0.3 * cos(6.2832 * turns) * smoothstep(0.1, 0.6, apart + 0.1)), bead * mix(1.0, 1.45 * round_, smoothstep(0.9, 0.5, vMore.x)), apart);
+  // Where it is whole it is no rod: it is thick and thin by turns, and that goes up with it.
+  float swells = 0.62 + 0.38 * sin(left * 9.0 + 2.6 * sin(left * 2.3 + vOne.x * 20.0) + vOne.x * 60.0);
+  float body = mix((0.3 + 0.7 * flows) * mix(1.0, swells, smoothstep(0.0, 0.25, h)) * (1.0 + 0.3 * cos(6.2832 * turns) * smoothstep(0.1, 0.6, apart + 0.1)), bead * mix(1.0, 1.45 * round_, smoothstep(0.9, 0.5, vMore.x)), apart);
   float x = vAt.x / max(vMore.y, 1e-3); // (in its own half widths)
   float edge = vMore.x / max(vMore.y, 1e-3);
   float whole = (1.0 - smoothstep(body - 0.5 * edge, body + 0.5 * edge + 0.02, abs(x))) * vAt.z * step(0.03, body);
   if (whole < 0.004) discard;
+  whole *= mix(0.45, 1.0, fract(vOne.x * 37.0)) * mix(0.6 + 0.5 * swells, 1.0, apart);
   float side = x / max(body, 0.1) * vMore.z;
   float fine = smoothstep(0.4, 0.95, edge / max(body, 0.1)); // (too thin to have two sides)
   float lit = mix(0.3 + 0.35 * smoothstep(0.3, -0.9, side) + 1.25 * exp(-(side - 0.45) * (side - 0.45) * 14.0), 0.82, fine);

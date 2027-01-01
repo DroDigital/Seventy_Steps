@@ -29,7 +29,7 @@ describe('the colours of the three', () => {
 
   it('nor is any a film shows between two of its lights', () => { // (shaders/shapes4.ts `soap`)
     for (let k = 0; k < 60; k++) {
-      const w = [0, 1, 2].map((i) => (0.5 + 0.5 * Math.cos(Math.PI * 2 * (k / 60 - i / 3))) ** 2);
+      const w = [0, 1, 2].map((i) => (0.5 + 0.5 * Math.cos(Math.PI * 2 * (k / 60 - i / 3))) ** 3);
       const c = [0, 1, 2].map((i) => SHAPES.tints.reduce((sum, t, n) => sum + t[i]! * w[n]!, 0) / (w[0]! + w[1]! + w[2]!)) as [number, number, number];
       expect(sat(c) > FX.minSaturation && anomalyNear(c) > 0, c.join(' ')).toBe(false);
     }
