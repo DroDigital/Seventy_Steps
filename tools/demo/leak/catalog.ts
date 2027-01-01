@@ -59,7 +59,10 @@ const sites = (): Named[] => Object.values(SITES).flatMap((s) => namedOf([...s.s
 
 const siteIds = (): string[] => sites().map((x) => x.id);
 
-/** Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. */
+/**
+ * Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. Not the photographed grounds (data/groundScans.ts): they are
+ * called by plain words (moss, shells, caps, cells), which the demo says of other things in sixty places; another realm's is caught by its file, and tests/demo/grounds.test.ts holds the names.
+ */
 function universe(): { ids: [label: string, id: string][]; names: Named[] } {
   const by = (label: string, ids: readonly string[]): [string, string][] => ids.map((id) => [label, id]);
   const ids = [
