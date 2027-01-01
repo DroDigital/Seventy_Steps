@@ -14,10 +14,10 @@ import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { turned, type Ring, type Turned } from '../turned';
 
 const [DEEP, MID, TIP] = [hex('#26312d'), hex('#57695c'), hex('#a3b39c')];
-const [NIGHT, BLUE, SKY] = [hex('#34487c'), hex('#7794cc'), hex('#c3d6ee')];
+const [NIGHT, BLUE, SKY] = [hex('#414f74'), hex('#8799bd'), hex('#d2dce6')];
 const BONE = hex('#d6d2bd');
-const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#bf861f'), hex('#e6c878')]
-const BLOOM = hex('#ecc65a'); // (the roof's blue takes half the yellow out of it);
+const [RUST, GOLD, STRAW] = [hex('#4c3f28'), hex('#bf861f'), hex('#e6c878')];
+const BLOOM = hex('#ecc65a'); // (the roof's blue takes half the yellow out of it)
 
 const TURN = Math.PI * 2;
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
@@ -287,11 +287,12 @@ const bluets: Form = {
     for (let k = 0; k < n; k++) {
       const [turn, out] = [k * 2.399 + r() * 0.5, k === 0 ? 0.1 : between(r, 0.4, 0.85) * (level === 2 ? 2.6 : wide)];
       const at = plus(v(0, k === 0 ? 1 : between(r, 0.55, 0.95), 0), bearing(turn), out);
-      const half = (level === 0 ? 0.34 : level === 1 ? 0.5 : 0.9) * between(r, 0.8, 1.15);
+      const half = (level === 0 ? 0.34 : level === 1 ? 0.5 : 0.9) * between(r, 0.66, 1.2);
+      const cell = r() < 0.3 ? 'star' : 'dish'; // (the younger ones, paler)
       if (level === 0) {
-        wheelAt(b, at, half, half * 0.34, 6, 'dish', r(), 1.02, { heart: 0.05 });
+        wheelAt(b, at, half, half * 0.34, 6, cell, r(), 1.02, { heart: 0.05 });
         b.strip([v(at.x * 0.7, 0.05, at.z * 0.7), at], () => 0.018, bearing(turn + 1.5), 'reed', { ...STILL, light: [0.5, 0.9] });
-      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, 'dish', { ...STILL, light: level === 1 ? [1.1, 1.1] : [1.28, 1.28], heart: level === 1 ? [0.06, 0.06] : [0.09, 0.09] }, r() * 6);
+      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, cell, { ...STILL, light: level === 1 ? [1.1, 1.1] : [1.28, 1.28], heart: level === 1 ? [0.06, 0.06] : [0.09, 0.09] }, r() * 6);
     }
   },
 };

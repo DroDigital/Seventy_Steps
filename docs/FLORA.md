@@ -442,7 +442,7 @@ its people planted ages ago still stands square in its rows. It is the one realm
 **One shape language, three strokes.** *The wheel*: leaves in level whorls, one over the other up a stem; the same wheel is the bough of the evergreen and the crown of the cycad. *The flute*: a ribbed column, jointed, a pale ring at each joint. *The dish*: a flower
 that looks straight up and holds itself level.
 
-**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#7794cc` to `#c3d6ee`, hue .6, night blue in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
+**The palette.** Leaf: grey verdigris, its saturation under .3 (`#26312d`, `#57695c`, `#a3b39c`). Blossom: one **pale blue** (`#8799bd` to `#d2dce6`, painted greyer than it is seen: the grade gives it its blue; night in its throat, a boss of bone). Accent: the **old gold** of the gorse, painted far yellower (`#bf861f` to `#ecc65a`) than it is seen, for the roof's blue takes half of it. Bone for
 what is ripe or dry. Under this blue light the flower is the one pale thing on the ground, and so it draws the picture; it gives back a trace
 of that light (`heart` .09) so that its rivers are still seen at forty metres.
 
@@ -461,7 +461,7 @@ of that light (`heart` .09) so that its rivers are still seen at forty metres.
 | *Spires* | whorl on whorl as high as two men, a ring of the blue flower in each | 2–3.8 | by threes and fives; the hearts of the gardens |
 | *Evergreen* (`candelabra`, `tools/flora`) | a bare ribbed column, and wheel over wheel of level boughs at its head | 8–14 | the groves and avenues |
 | *Cave-grove* (sculpted) | the pale tree-fungi | 6–10.5 | singly and by threes on level ground |
-| *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, ruins, walls; the evergreens |
+| *Vine*, *threads* | straight up the stone, a wheel at each joint; hung plumb from the boughs | climbs to 5, hangs to 2.4 | pillars, monoliths, ruins, walls; the evergreens |
 
 **The places.** *The level*: pale sward, and through it the blue flower runs as a river does, in bands of six or eight metres that wind along the contour, rushes on one bank, the gorse far off; from a hill one sees blue rivers on a grey plain. *The slopes*:
 gorse in steps, moss between. *The crests*: short sward, rushes with their cones against the light, spires. *The grove* ("rows"): trunk behind trunk, square, all of one height, so that one looks down aisles whichever way one turns; moss below, briers where nobody
@@ -503,7 +503,7 @@ the growth is kept warm, so that it stands off them and nothing of it reads as a
 | *Pipes* | ochre organ-pipes with rolled mouths | 1.3–3.4 | the same |
 | *Fungus rods* (sculpted) | what stands in the gardens beside the great fungi | 1.3–2.6 | the same, few |
 | *The great fungi* (`fungal`, the flora library's) | | 5–10 | in small groves |
-| *Shelves* | brackets, one over the other | climb to 3.4 | pillars, walls, rocks, trunks |
+| *Shelves* | brackets, one over the other | climb to 3.4 | pillars, monoliths, walls, rocks, trunks |
 
 **The places.** *The beds* (`beds`: the next along the slope has the next planting): gold coral behind goblets; black rods on pins; bone parasols; a low bed with goblets in it, where the eye rests; ochre fans. So dark lies against pale, whatever way one
 looks over them. *The stones*: folds, shells and caps heaped at the foot of walls, towers and ruins. *The crests*: rods and pins, thin and black on the sky, and pipes by threes. *The road*: beads, a rank of goblets or rods, fans behind. *The gardens*: one great growth in the midst on a cushion of folds; about it a

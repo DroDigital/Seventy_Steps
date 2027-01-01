@@ -86,6 +86,7 @@ export const YUGGOTH: Planting = {
     up: [
       { on: 'pillar', form: 'shelves', share: 0.7, tall: [1.2, 3.4] }, { on: 'ruin', form: 'shelves', share: 0.6, tall: [1, 2.6] },
       { on: 'wall', form: 'shelves', share: 0.5, tall: [0.8, 2] }, { on: 'tree', form: 'shelves', share: 0.5, tall: [1, 2.6] }, { on: 'rock', form: 'shelves', share: 0.4, tall: [0.6, 1.8] },
+      { on: 'monolith', form: 'shelves', share: 0.4, tall: [0.8, 2.4] },
     ],
     down: [],
   },
