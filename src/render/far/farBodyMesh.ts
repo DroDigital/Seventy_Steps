@@ -12,7 +12,7 @@ import { FAR_BODY_FRAG, FAR_BODY_VERT, FAR_CAST_FRAG, FAR_CAST_VERT, FAR_JOINTS 
 import { worldUniforms } from '../worldMaterial';
 import { FAR_ORDER } from './curtain';
 import { OVER_SKY } from './farLights';
-import type { FarShape } from './farLibrary';
+import { drawFaces, type FarShape } from './farLibrary';
 import { restPose } from './farPose';
 import { farShared } from './farShared';
 
@@ -31,6 +31,7 @@ export type FarLit = Pick<typeof farShared, 'uKey' | 'uFarShadow'>;
 export function farCaster(shape: FarShape, seen: FarBodyMesh['cast']): THREE.Mesh {
   const mesh = new THREE.Mesh(shape.geometry, new THREE.ShaderMaterial({ ...seen, vertexShader: FAR_CAST_VERT, fragmentShader: FAR_CAST_FRAG, side: THREE.DoubleSide }));
   mesh.frustumCulled = false;
+  mesh.onBeforeRender = () => drawFaces(shape, false);
   return mesh;
 }
 
@@ -66,5 +67,6 @@ export function farBodyMesh(region: string, foot: number, mist: { value: THREE.V
   mesh.renderOrder = FAR_ORDER.body;
   mesh.frustumCulled = false;
   mesh.visible = false;
+  mesh.onBeforeRender = () => drawFaces(shape, worldUniforms.uClipY.value > -1e8); // (a mirror cuts away what lies under its water: reflection.ts)
   return { mesh, u, pose, cast: { defines, uniforms: placed } };
 }

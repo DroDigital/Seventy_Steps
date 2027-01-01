@@ -8,7 +8,7 @@ const port = self as unknown as { onmessage: ((e: MessageEvent<{ ask: number; bu
 
 port.onmessage = ({ data: { ask, buffer } }) => {
   readFarModel(buffer).then(
-    (model) => port.postMessage({ ask, model }, [model.place, model.normal, model.matter, model.index, model.joints, model.page].flatMap((a) => (a ? [a.buffer as ArrayBuffer] : []))),
+    (model) => port.postMessage({ ask, model }, [model.place, model.normal, model.matter, model.drawn, model.joints, model.page].flatMap((a) => (a ? [a.buffer as ArrayBuffer] : []))),
     (e: unknown) => port.postMessage({ ask, error: String(e) }),
   );
 };

@@ -17,7 +17,7 @@ import { farVeil } from './farVeils';
 const POINTS = 3;
 const shape = (jointed: boolean, painted: boolean): FarModel => ({
   id: 'kind', verts: POINTS, tris: 1, box: [0, 0, 0, 1, 1, 1], place: new Uint16Array(POINTS * 4), normal: new Int8Array(POINTS * 4), matter: new Uint8Array(POINTS * 4),
-  joints: jointed ? new Uint8Array(POINTS * 4) : null, page: painted ? new Uint16Array(POINTS * 2) : null, index: new Uint32Array([0, 1, 2]), wears: painted ? 'kind' : null, bones: [], marks: [],
+  joints: jointed ? new Uint8Array(POINTS * 4) : null, page: painted ? new Uint16Array(POINTS * 2) : null, index: new Uint32Array([0, 1, 2]), drawn: new Uint32Array([0, 1, 2]), wears: painted ? 'kind' : null, bones: [], marks: [],
 });
 
 /** What is seen of them, and what the moon sees. */

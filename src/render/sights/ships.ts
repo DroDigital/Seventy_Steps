@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 import { farMistOf } from '../../data/farLooks';
 import { FAR_MOTION } from '../../data/farMotion';
-import type { FarBody } from '../../data/skylines';
+import { GLOWS, type FarBody } from '../../data/skylines';
 import { farBodyMesh, type FarBodyMesh } from '../far/farBodyMesh';
 import { farShape, fetchFar } from '../far/farLibrary';
+import { glowBehind } from '../far/farLights';
 import { farPose } from '../far/farPose';
 import { farEye, farSeen, type FarEye } from '../far/farSight';
 import { createMoonBridge } from './bridge';
@@ -185,7 +186,13 @@ export function createBlackGalley(scene: THREE.Scene): Sight {
 }
 
 export function createDerelict(scene: THREE.Scene): Sight {
-  const ship = createVessel(scene, { id: 'derelict', at: [0, 0], clear: 0.5, glow: 'pale', light: 0.6 }, [0.7, 6]);
+  const ship = createVessel(scene, { id: 'derelict', at: [0, 0], size: DERELICT.size, clear: 0.4, glow: 'pale', light: 0.5 }, [0.5, 5]);
+  const there = { value: 0 };
+  const { glow } = DERELICT;
+  const shining = glowBehind(GLOWS.pale, glow.across, glow.high, glow.behind, there); // the light of what rots: it lies on the mist about her
+  shining.mesh.visible = false;
+  scene.add(shining.mesh);
+  const foot = new THREE.Vector3();
   let at: SightPlace | null = null;
   return {
     get ready() {
@@ -199,10 +206,19 @@ export function createDerelict(scene: THREE.Scene): Sight {
     },
     update(age, air) {
       if (!at) return false;
-      ship.sail(at, derelict(age, at.side), air);
-      if (ship.u) ship.u.uKindle!.value = 0.62 + 0.24 * Math.sin(air.time * 7.3) * Math.sin(air.time * 3.1 + 1) + 0.14 * Math.sin(air.time * 17); // the corpse-lights
+      const s = derelict(age, at.side);
+      ship.sail(at, s, air);
+      const burns = 0.62 + 0.24 * Math.sin(air.time * 7.3) * Math.sin(air.time * 3.1 + 1) + 0.14 * Math.sin(air.time * 17); // the corpse-lights
+      if (ship.u) ship.u.uKindle!.value = burns;
+      const [x, z] = placed(at, s.x, s.z);
+      there.value = s.there;
+      shining.mesh.visible = !!ship.mesh?.visible;
+      shining.set(foot.set(x, SEA_LEVEL - 2, z), s.z, glow.strength * (0.8 + 0.12 * Math.sin(air.time * 0.7) + 0.13 * burns)); // it breathes, and starts a little as they do
       return age < DERELICT.whole;
     },
-    end: () => ship.hide(),
+    end() {
+      ship.hide();
+      shining.mesh.visible = false;
+    },
   };
 }

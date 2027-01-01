@@ -4,6 +4,8 @@
  * one's two bones and their weights; a painted one's places on its own picture, a `.webp` beside it; its triangles). Pure: no Three.js, so the tests read one in Node.
  */
 
+import { roughFaces } from './farRough.ts'; // (with its ending: tools/demo reads this file as the build begins)
+
 export const FAR_VERSION = 1;
 
 export interface FarJoint { name: string; parent: number; at: readonly [number, number, number] }
@@ -21,6 +23,7 @@ export interface FarModel {
   joints: Uint8Array | null; // four: two bones, their two weights
   page: Uint16Array | null; // two: its place on the picture it wears, from the left and from the top (÷ 65535)
   index: Uint32Array;
+  drawn: Uint32Array; // the same, and after them its faces told in few, for a mirror's water (farRough.ts; nothing after them where it has few): one piece of memory with `index`
   wears: string | null; // whose picture that is (public/far/<wears>.webp): its own, or that of the body it was cut from
   bones: readonly FarJoint[];
   marks: readonly FarMark[];
@@ -81,5 +84,10 @@ export async function readFarModel(buffer: ArrayBuffer): Promise<FarModel> {
     was += zig & 1 ? -((zig + 1) >> 1) : zig >> 1;
     index[i] = was;
   }
-  return { id: head.id, verts: n, tris: head.tris, box: head.box as unknown as FarModel['box'], place, normal, matter, joints, page, index, wears: wornBy(head), bones: head.bones ?? [], marks: head.marks ?? [] };
+  const box = head.box as unknown as FarModel['box'];
+  const rough = roughFaces(place, index, box);
+  const drawn = new Uint32Array(m + rough.length);
+  drawn.set(index);
+  drawn.set(rough, m);
+  return { id: head.id, verts: n, tris: head.tris, box, place, normal, matter, joints, page, index: drawn.subarray(0, m), drawn, wears: wornBy(head), bones: head.bones ?? [], marks: head.marks ?? [] };
 }

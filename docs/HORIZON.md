@@ -30,7 +30,7 @@ its visibly crude or not lore accurate enough", "dont do more than 50 tripo mode
    formations roll by: at some moments they hide what stands out there, and at others show it.
 3. **The sea runs out to the horizon** (`render/sea.ts`, `FAR_SEA`): the same water, the same shader, nine kilometres of it, drawn among the far bodies, so
    they stand in it with a true waterline, are mirrored in it, and the moon's path runs out under them. The near sea's fog thins to
-   meet it.
+   meet it. The water's own picture of the heavy ones is drawn in few of their faces (`farRough.ts`): it is half the size, and seen through ripples.
 4. **The forms are made offline** (`tools/far/*.py` → `public/far/<id>.s7f`): mountains from uplift and running water (stream-power erosion), cities, towns and
    Thalarion from masonry, the lesser titans from signed distance fields (`tools/far/forms/{ranges,hills,newengland,cities,titans}.py`). **The ships and the great
    figures are Tripo sculpts** (`forms/sculpts.py`; `public/far/CREDITS.md`), each from its tale's words, each in the Studio's own picture (`<id>.webp`), kept only where it stood
@@ -68,10 +68,10 @@ The tale's words that each is made from are in `data/skylines.ts`, beside it.
 | Pnakotus | the Great Race's city as a mirage in the dust, arch over colossal arch, tree-ferns on its roofs; on either side of it the older towers, dark and windowless | |
 | K'n-yan | Tsath, one mountain of terraces with its spires of gold, black against the blue light it stands in, between the columns that hold the roof up, across the floor of the cavern; a fallen idol of Tulu | |
 | Dreamlands | N: Kadath and its onyx castle, and the squatting two-headed mountains with their right hands raised. E: Celephaïs with the galleys at their moorings, Mount Aran, Serannian in the lap of its cloud (a heap of cumulus the game draws, lit by the city in it: `heaped`, `shaders/farVeil.ts`). W: the Basalt Pillars, a light behind them. S: Ngranek's face | the galleys that sail out and up into the sky; the black galley; the White Ship; something lit; arms |
-| R'lyeh | the monolith-crowned citadel, rotten with the sea, water still running out of it; drowned shores and a chaos of monoliths, none of it as it was at the last look; in the stars over it, now and then, something like a face | a ring of arms that can only be one thing's; single arms; the derelict; a long back; something lit |
+| R'lyeh | the monolith-crowned citadel, rotten with the sea, water still running out of it; drowned shores and a chaos of monoliths, none of it as it was at the last look; in the stars over it, now and then, something like a face | a ring of arms that can only be one thing's; single arms; the derelict, black against the light of what rots in her; a long back; something lit |
 | Yuggoth | terraced towers of black stone, flat-topped and without a window, against the glow of the sky there; bridges over the pitch | arms; something lit |
 | Beyond | the arch, the carved hand over it, and what light comes through; the seated ones on their pillars | |
-| The Outer Dark | Hatheg-Kla, one sheer height out of a cloud-sea, and lower ones about it; a wood that is a body; the pale lattice, hexagon within hexagon, turned a little each time it is looked at, among sheaves of quartz; the dancers and pipers; the globes, one mass of them, seen through, a film of oil on each and in some another sky | |
+| The Outer Dark | from Hatheg-Kla (the Cloud Summit), white-capped Thurai, one sheer height out of a cloud-sea, and lower ones about it; a wood that is a body; the pale lattice, hexagon within hexagon, turned a little each time it is looked at, among sheaves of quartz; the dancers and pipers; the globes, one mass of them, seen through, a film of oil on each and in some another sky | |
 
 ## The face in the stars
 R'lyeh has no giant any more. `render/skyFace.ts` and `shaders/skyFace.ts` read a small grey picture of a head sculpted in code (`tools/far/star_face.py`) as how thick the faint stars lie in one

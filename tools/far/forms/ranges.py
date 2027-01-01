@@ -91,7 +91,7 @@ def yuggoth_range():
 
 @form('summits')
 def summits():
-    """Hatheg-Kla, 'far in the stony desert beyond Hatheg, for which it is named, and rises like a rock statue in a silent temple. Around its peak the mists play always mournfully, for mists are the memories of the gods': one sheer height, its shoulders drawn up, and what stands about it lower, each out of the sea of cloud by itself."""
+    """What is seen from the top of Hatheg-Kla (the Cloud Summit is that): the other peaks where the gods once dwelt. 'Men have felt the tears of the gods on white-capped Thurai, though they have thought it rain; and have heard the sighs of the gods in the plaintive dawn-winds of Lerion': one sheer height, its shoulders drawn up and its head white, and what stands about it lower, each out of the sea of cloud by itself."""
     from mesh import evened
     peaks = [(0.03, -0.06, 1010, 0.5), (-0.022, 0.0, 640, 0.42), (0.085, 0.01, 700, 0.42), (-0.13, -0.05, 470, 0.46), (0.19, -0.02, 540, 0.44), (-0.225, 0.04, 400, 0.4), (0.285, 0.05, 380, 0.42), (-0.34, -0.03, 450, 0.42), (0.4, -0.04, 430, 0.42), (-0.43, 0.05, 300, 0.45), (0.0, 0.2, 260, 0.5), (0.12, 0.22, 230, 0.5)]
     x, z, h, c = horns(2700, 1100, 9.0, peaks, 62, steps=26, rough=26, warp=60, spine=0.3, sharp=0.9, steep=7.0, ragged=0.35)

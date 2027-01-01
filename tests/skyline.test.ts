@@ -14,7 +14,7 @@ import { createRealmLook } from '../src/render/realmLook';
 import { closingOf, farAirShare } from '../src/render/shaders/skylineFar';
 import { shownElevation } from '../src/render/shaders/farPlace';
 import { createSky } from '../src/render/sky';
-import { createSkyline, falseShown, footOf, ringFires, type Skyline } from '../src/render/skyline';
+import { bodyOrder, createSkyline, falseShown, footOf, ringFires, type Skyline } from '../src/render/skyline';
 import { regionRect } from '../src/world/worldMap';
 import { keepAllFar } from './farDisk';
 
@@ -146,12 +146,15 @@ describe('the far land (round 19; made over 2026-12-31: render/skyline.ts, docs/
     expect(falseShown(0.7, 8)).toBeLessThan(falseShown(0.9, 8));
     const n = SKYLINES.hub!.bodies.length;
     expect(lookFrom('hub', 250, 250, 0, 0).bodies.length).toBe(n);
-    const mad = lookFrom('hub', 250, 250, 0, 0.95).bodies;
+    const mad = lookFrom('hub', 250, 250, Math.PI, 0.95).bodies;
     expect(mad.length).toBe(n + 1);
     // ...and it stands among them by how far off it is, so that none beyond it is drawn over it
     const fake = mad.find((m) => m.name === FALSE_CITY.id && m.scale.x === FALSE_CITY.size)!;
     const others = mad.filter((m) => m !== fake);
-    for (const m of others) expect(Math.sign(m.renderOrder - fake.renderOrder)).toBe(Math.sign(FALSE_CITY.far - Math.hypot(m.position.x - 250, m.position.z - 250)));
+    const beyond = others.filter((m) => Math.hypot(m.position.x - 250, m.position.z - 250) > FALSE_CITY.far && m.name !== 'strider'); // (that is drawn while it lightens alone)
+    expect(beyond.length).toBeGreaterThan(0);
+    for (const m of beyond) expect(m.renderOrder, m.name).toBeLessThan(fake.renderOrder); // (what stands nearer hides it by its depth, whenever it is drawn)
+    expect((fake.material as THREE.ShaderMaterial).depthTest).toBe(true);
   });
 
   it('takes the sky\'s light after all that changes it: what the night\'s end, a storm or the lightning made of it, in the same frame', () => {
@@ -236,6 +239,22 @@ describe('the far land (round 19; made over 2026-12-31: render/skyline.ts, docs/
       skyline.shade(renderer);
       expect(cast, realm).toBe(those);
     }
+  });
+
+  it('the nearest is drawn first, so that what it hides costs nothing; but after all those come the ones something shows through, farthest first', () => {
+    for (const [region, x, z] of [['hub', 250, -14], ['spheres', 256, 480]] as const) {
+      const r = rectOf(region);
+      const { bodies, camera } = lookFrom(region, r.x0 + x, r.z0 + z);
+      const far = (m: THREE.Mesh): number => Math.hypot(m.position.x - camera.position.x, m.position.z - camera.position.z);
+      const defOf = (m: THREE.Mesh) => SKYLINES[region]!.bodies.find((b) => b.id === m.name)!;
+      const through = (m: THREE.Mesh): boolean => !!defOf(m).film || !!defOf(m).stark;
+      const order = bodies.filter((m) => m.visible && !defOf(m).town).sort((a, b) => a.renderOrder - b.renderOrder); // (a town is one or the other, by how near it is)
+      const [whole, clear] = [order.filter((m) => !through(m)), order.filter(through)];
+      for (const m of clear) for (const w of whole) expect(m.renderOrder, `${m.name} after ${w.name}`).toBeGreaterThan(w.renderOrder);
+      for (let i = 1; i < whole.length; i++) expect(far(whole[i]!)).toBeGreaterThanOrEqual(far(whole[i - 1]!));
+      for (let i = 1; i < clear.length; i++) expect(far(clear[i]!)).toBeLessThanOrEqual(far(clear[i - 1]!));
+    }
+    for (const d of [0, 100, 1000, 9000]) for (const whole of [true, false]) expect(bodyOrder(d, whole)).toBeLessThan(FAR_ORDER.sea);
   });
 
   it('what only the lightning shows is not drawn without it', () => {

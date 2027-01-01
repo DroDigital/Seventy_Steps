@@ -20,11 +20,19 @@ function geometryOf(m: FarModel): THREE.BufferGeometry {
   g.setAttribute('aMatter', new THREE.BufferAttribute(m.matter, 4));
   if (m.joints) g.setAttribute('aJoints', new THREE.BufferAttribute(m.joints, 4));
   if (m.page) g.setAttribute('aPage', new THREE.BufferAttribute(m.page, 2, true));
-  g.setIndex(new THREE.BufferAttribute(m.index, 1));
+  g.setIndex(new THREE.BufferAttribute(m.drawn, 1));
+  g.setDrawRange(0, m.index.length);
   const [x0, y0, z0, x1, y1, z1] = m.box;
   g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
   g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
   return g;
+}
+
+/** Which of a body's faces are drawn: all of them, or the few that do for a mirror's water. Said before each drawing of it, for all that draw it share the one shape. */
+export function drawFaces({ geometry, model }: FarShape, mirrored: boolean): void {
+  const few = model.drawn.length - model.index.length;
+  if (mirrored && few) geometry.setDrawRange(model.index.length, few);
+  else geometry.setDrawRange(0, model.index.length);
 }
 
 /** A body, ready to be stood. */

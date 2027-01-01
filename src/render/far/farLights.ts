@@ -38,6 +38,15 @@ export function domeLight(colour: readonly number[], breadth: number, height: nu
   return { mesh, set: (at, _distance, value) => (u.uAt!.value.copy(at), u.uBeam!.value.set(value, 0, 0, 0), undefined) };
 }
 
+/** The glow a thing out on the sea stands in: `behind` metres past it, so that it is black against it, and what lies farther is veiled by it. */
+export function glowBehind(colour: readonly number[], breadth: number, height: number, behind: number, alpha: { value: number }): FarLight {
+  const { mesh, u } = light(0, colour, alpha, FAR_ORDER.light - 3);
+  (mesh.material as THREE.ShaderMaterial).depthTest = true;
+  u.uHalf!.value.set(breadth / 2, height / 2);
+  u.uShift!.value.set(height * 0.42, -behind);
+  return { mesh, set: (at, _distance, value) => (u.uAt!.value.copy(at), u.uBeam!.value.set(value, 0, 0, 0), undefined) };
+}
+
 export function lampLight(lamp: LampDef, alpha: { value: number }): FarLight {
   const { mesh, u } = light(1, lamp.colour, alpha, FAR_ORDER.light);
   return {

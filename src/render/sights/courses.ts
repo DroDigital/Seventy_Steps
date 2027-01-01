@@ -58,7 +58,7 @@ export function blackGalley(age: number, side: number): Sailing {
   return { x, y: 0, z: BLACK_GALLEY.near + x * side * 0.08, heading: Math.atan2(side, 0.08), pitch: 0, roll: 0, there: fades(age, BLACK_GALLEY.whole, 7, 9) };
 }
 
-export const DERELICT = { whole: 120, near: 166 } as const;
+export const DERELICT = { whole: 120, near: 172, size: 1.35, glow: { across: 210, high: 92, behind: 46, strength: 0.85 } } as const; // `glow`: what she stands black against, metres of it
 
 /** A ship no one steers: beam on to the sea, wallowing, coming slowly round. */
 export function derelict(age: number, side: number): Sailing {

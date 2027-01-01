@@ -104,6 +104,9 @@ function ownSky(look: RealmLook): Record<string, THREE.IUniform> {
 /** The height the far land of a region stands at: its sea's, or a little under its own ground. */
 export const footOf = (biome: { sea: boolean; base: number }): number => (biome.sea ? WORLD.seaLevel : biome.base - 2);
 
+/** When a far body `d` metres off is drawn among the others: those that hide all that is behind them first, the nearest before the rest, so that what they hide costs nothing; then those that something shows through (part faded, a globe), the farthest first. */
+export const bodyOrder = (d: number, whole: boolean): number => FAR_ORDER.body + (whole ? (18 * d) / (d + 1000) : 20 + Math.min(28, 28000 / (d + 1000)));
+
 export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?: Record<string, THREE.IUniform>): Skyline {
   const own = skyUniforms ? null : ownSky(look);
   const sky = own ?? skyUniforms!;
@@ -331,7 +334,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
           f.alpha.value = f.shown * move(f, time, dt, seen);
           f.mesh.visible = visible && (seen || !f.sent); // (the half of them that is behind the eye is not drawn)
           if (f.fires) f.u.uKindle!.value = f.def.fires ? ringFires(time) : 0;
-          f.mesh.renderOrder = FAR_ORDER.body + Math.min(40, 40000 / (d + 1000)); // the farther first: what is part faded lets the farther through
+          f.mesh.renderOrder = bodyOrder(d, !f.def.film && !f.def.stark && f.alpha.value >= FAR.starCover && !(f.def.town && d < FAR.handoff[1] + f.reach));
           if (f.dome) f.dome.set(spot.copy(f.home), d, domeStrength(f.def.dome!, f.def.at[0], d, phaseOf(time), overcast, time));
           for (const l of f.lamps) {
             const at = f.pose ? carried(f.pose, l.bone, l.at) : l.at;
@@ -349,7 +352,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
           fake = bodyOf('', 0, fakeMist, { id: FALSE_CITY.id, at: [0, 0], size: FALSE_CITY.size }, shape);
           fake.u.uFogAmount = { value: 0 }; // the fog a failing mind closes in does not hide what that mind sees
           fake.mesh.scale.setScalar(FALSE_CITY.size);
-          fake.mesh.renderOrder = FAR_ORDER.body + 40000 / (FALSE_CITY.far + 1000);
+          fake.mesh.renderOrder = bodyOrder(FALSE_CITY.far, false);
           scene.add(fake.mesh);
         }
       }

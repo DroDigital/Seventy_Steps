@@ -1,6 +1,7 @@
 /** What stands at the horizon, as bodies (2026-12-31; docs/HORIZON.md): the files, what they are made of, how they move and by what light they are seen. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FAR, MATTER, matterOf } from '../src/data/farLooks';
 import { FAR_MOTION, looseOf } from '../src/data/farMotion';
@@ -8,8 +9,11 @@ import { LAMPS } from '../src/data/horizonLife';
 import { SIGHT_BODY } from '../src/data/seaSights';
 import { FALSE_CITY, SKYLINES } from '../src/data/skylines';
 import type { FarModel } from '../src/render/far/farFormat';
+import { farBodyMesh, farCaster } from '../src/render/far/farBodyMesh';
 import { farKey } from '../src/render/far/farKey';
+import { farShape } from '../src/render/far/farLibrary';
 import { carried, farPose, joined, restPose } from '../src/render/far/farPose';
+import { worldUniforms } from '../src/render/worldMaterial';
 import { farFiles, keepAllFar } from './farDisk';
 
 let models: Map<string, FarModel>;
@@ -52,6 +56,50 @@ describe('the far bodies (public/far)', () => {
       for (const k of m.marks) expect(k.bone, `${id} ${k.name}`).toBeLessThan(Math.max(1, m.bones.length));
       m.bones.forEach((b, i) => expect(b.parent, `${id} ${b.name}`).toBeLessThan(i)); // (a joint comes after what carries it)
     }
+  });
+
+  it('what is of many faces is mirrored in the water in few, which are its own corners, lie where it lies, and leave none of it out', () => {
+    let many = 0;
+    for (const [id, m] of models) {
+      const few = m.drawn.subarray(m.index.length);
+      expect(m.drawn.buffer, id).toBe(m.index.buffer); // one piece of memory, handed from thread to thread once
+      if (!few.length) continue;
+      many++;
+      expect(few.length, id).toBeLessThan(m.index.length * 0.6);
+      const span = (index: Uint32Array): number[] => {
+        const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+        for (const i of index) {
+          for (let k = 0; k < 3; k++) {
+            const v = m.box[k]! + (m.place[i * 4 + k]! / 65535) * (m.box[k + 3]! - m.box[k]!);
+            b[k] = Math.min(b[k]!, v);
+            b[k + 3] = Math.max(b[k + 3]!, v);
+          }
+        }
+        return b;
+      };
+      const [whole, rough] = [span(m.index), span(few)];
+      const cell = Math.max(0.8, Math.max(...[0, 1, 2].map((k) => m.box[k + 3]! - m.box[k]!)) / 160);
+      for (let k = 0; k < 6; k++) expect(Math.abs(whole[k]! - rough[k]!), id).toBeLessThan(cell * 2.5);
+    }
+    expect(many).toBeGreaterThan(15);
+  });
+
+  it('and it is so drawn in a mirror alone, and whole for the eye and the moon', () => {
+    const shape = farShape('rlyeh')!;
+    const { mesh, cast } = farBodyMesh('rlyeh', 0, { value: new THREE.Vector4() }, { id: 'rlyeh', at: [0, 0] }, shape, { value: 1 });
+    const caster = farCaster(shape, cast);
+    const drawn = (m: THREE.Mesh): number => {
+      (m.onBeforeRender as () => void)();
+      return shape.geometry.drawRange.count;
+    };
+    const whole = shape.model.index.length;
+    expect(shape.geometry.drawRange.count).toBe(whole);
+    expect(drawn(mesh)).toBe(whole);
+    worldUniforms.uClipY.value = -2;
+    expect(drawn(mesh)).toBeLessThan(whole / 2);
+    expect(shape.geometry.drawRange.start).toBe(whole);
+    worldUniforms.uClipY.value = -1e9;
+    expect([drawn(caster), drawn(mesh), shape.geometry.drawRange.start]).toEqual([whole, whole, 0]);
   });
 
   it('are made of the matters the game knows, in the order the sculptor writes them', () => {
