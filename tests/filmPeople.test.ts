@@ -19,6 +19,7 @@ import { giveMoves, readMoves } from '../src/render/film/moves';
 import { strain } from '../src/render/film/necks';
 import { letGo, matter } from '../src/render/film/setKit';
 import { loadFigureModels } from '../src/render/figureModels';
+import { HANGS } from '../src/render/lanternBulk';
 import { parseLantern, setLanternModel } from '../src/render/lanternModel';
 import { createTexture } from '../src/render/worldMaterial';
 
@@ -124,6 +125,7 @@ describe('the people of the films', () => {
       const meshes: THREE.Mesh[] = [];
       f.root.traverse((o) => o instanceof THREE.Mesh && meshes.push(o));
       expect(meshes.filter((o) => o.userData.lantern).map((o) => o.name)).toEqual([]);
+      expect(f.skin!.hangs!(new Float32Array(HANGS)), 'whether his coat is pressed in where it would hang').toBe(false);
       const drawn = new Set(meshes.map((o) => o.material as THREE.ShaderMaterial));
       for (const m of f.materials) expect('FILM' in m.defines, drawn.has(m) ? 'what a film draws of him' : 'what it does not').toBe(drawn.has(m));
     } finally {

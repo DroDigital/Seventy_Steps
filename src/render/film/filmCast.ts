@@ -98,6 +98,7 @@ function bare({ root, arms, lantern, holstered, beltOil }: Figure): void {
   const off: (THREE.Object3D | undefined)[] = [...Object.values(arms ?? {}), ...(lantern?.children ?? []), holstered, beltOil];
   root.traverse((o) => !o.visible && off.push(o));
   for (const thing of off) thing?.removeFromParent();
+  if (lantern) lantern.visible = false; // (or his coat would be pressed in where it hangs: render/lanternSwing.ts `hangsNow`)
 }
 
 /** The investigator as a film has him: his own model, with nothing in his hands, and with the hands and the sleeves a near lens asks for. */
