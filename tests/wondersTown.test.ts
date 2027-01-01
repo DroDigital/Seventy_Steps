@@ -146,7 +146,7 @@ describe('the throng', () => {
           time += 1 / 20;
           lights.begin();
           flecks.begin();
-          wonder.update({ eye: s.eye, dt: 1 / 20, time, seen: { me: s.me, still: 0, peace: s.peace }, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region: THRONG.region }, s.here);
+          wonder.update({ eye: s.eye, dt: 1 / 20, time, seen: { me: s.me, still: 0, peace: s.peace }, ahead: 0, dark: 1, rain: 0, storm: 0, gale: 0, mind: 0, region: THRONG.region }, s.here);
           flecks.end();
           lights.end();
           each?.();
