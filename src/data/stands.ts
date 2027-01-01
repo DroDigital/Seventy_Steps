@@ -23,7 +23,7 @@ export const STANDS = {
   /** Arkham: the skunk-cabbages by the Gardner place, of a size and a colour that had no right to be. */
   skunk_cabbage: { high: 1.1, sway: 0.02 },
   /** Vermont: a great trunk long down, its heart red rot, its back a garden. */
-  nurse_log: { high: 1.25, solid: { kind: 'log', w: 1.28, d: 0.42, h: 0.86 }, coat: 0.5 },
+  nurse_log: { high: 1.25, solid: { kind: 'log', w: 0.95, d: 0.3, h: 0.8 }, coat: 0.5 },
   /** R'lyeh: what grew on its stones in the deep, and dries on them now. */
   abyss_garden: { high: 1.5, solid: { kind: 'rock', w: 0.4, h: 0.42 } },
   /** Pnakotus: the stumps of its cycads, turned to stone. */
