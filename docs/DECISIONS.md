@@ -9445,6 +9445,15 @@ The author: "Please ensure the lantern does not clip through the character's coa
 - **What fell short.** No controller was plugged into any of these machines: that one is still heard on a Mac rests on SDL's source and the even looks above, and wants a try by hand.
 - **Held by** `tests/dock.test.ts` (the switch is set by the time SDL loads) and by the packed game's own check on GitHub's Mac (`desktop/dock.js`), which fails if anything of the game's but the game stands in the Dock.
 
+## 2027-01-01, the Elder Sign's bell as it was, and a revolver that fires
+
+Asked: "keep the old elder sign activation sound and remove the one layered on top of it" and "record a new revolver sound because the new one doesn't even sound like a real revolver shot".
+
+- **The bell.** An Elder Sign found plays the old bell with its recipe's low swell at half level beneath. Since pull request 557 that recipe had been a second recorded church bell. The recording is gone, and the sound is exactly what it was before: this one recipe is heard as code on purpose (`recordedAs.ts`, `tests/effects.test.ts`). A gift laid down uses the same sound.
+- **The revolver was not the recording at all.** The ear asked for the crack under `sfx/`, and pull request 557 had moved it to `made/`. So it was never found, and every shot fell back on the oldest oscillator recipe: no body, no tail of the place, no ball striking, no giving way of the music. `impactEar.ts`, `foley.ts` (the arms' own swishes, silent since for the same reason) and `gameAudio.ts` now ask `fileOf`; `tests/impactEar.test.ts` holds it.
+- **And the recording would not have done.** It had been cut as a small sound is: all over 6 kHz held down, its peaks pressed, ended at 0.22 s; and the body under it was a sine. So the shot is made anew: five whole recorded gunshots, and three in each of the six places for its tail (64 asked for, 23 kept). Chosen by measure and by a listener trained on real recordings (YAMNet, its "Gunshot, gunfire"): a real film recording scores 0.95, the old crack 0.00 to 0.01. In the game's mix a cellar's shot went from 0.12 to 0.94, a moor's from 0.63 to 0.80. It is some 5 dB louder than the fallback was.
+- **What fell short.** Nobody has heard it by ear. The street and the wood score lowest (0.57, 0.56).
+
 ## 2027-01-01, eyes that are lit, and seen through the fog (the author: "Implement glowing eyes for appropriate creatures or even bosses, ensuring atmospheric and realistic visibility through fog.")
 
 - **What was wrong** (docs/EYES.md): eyes were drawn into the world's picture, and the mist laid over them by the depth of what stood *behind*: before the open sky they were hidden as if they hung at the horizon. None of their light was scattered. A ghoul's were faint at 12 m in Arkham's mist and gone at 25.
