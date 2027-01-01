@@ -37,6 +37,7 @@ KINDS = {  # the module that knows each: `kind(name)` gives a Kind
     'rabbit': 'rabbit', 'rabbit_far': 'rabbit', 'fox': 'fox', 'heron_perch': 'heron', 'heron_fly': 'heron', 'bullfrog': 'bullfrog', 'crab': 'crab',
     'crab_pale': 'crab', 'fish': 'swimmers', 'dolphin': 'swimmers', 'seal': 'seal', 'lizard': 'lizard', 'grazer': 'grazer', 'grazer_a': 'grazer', 'grazer_c': 'grazer',
     'pigeon_perch': 'pigeon', 'pigeon_fly': 'pigeon', 'magah_perch': 'magah', 'magah_fly': 'magah',
+    'penguin': 'penguin',
     'deer': 'deer', 'deer_buck': 'deer', 'deer_young': 'deer', 'kangaroo': 'kangaroo', 'buopoth': 'buopoth', 'buopoth_young': 'buopoth',
     'bat_hang': 'roost', 'crow_perch': 'perchers', 'gull_perch': 'perchers', 'whippoorwill_perch': 'perchers',
 }

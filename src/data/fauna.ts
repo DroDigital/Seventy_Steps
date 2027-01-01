@@ -11,7 +11,7 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo', 'buopoth', 'buopoth_young', 'seal', 'lizard', 'grazer'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'penguin', 'deer', 'deer_buck', 'deer_young', 'kangaroo', 'buopoth', 'buopoth_young', 'seal', 'lizard', 'grazer'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts); lies on a warm stone, and is in a crack of it (render/baskLife.ts); comes out of a wood to drink (data/drinkers.ts). */
@@ -42,6 +42,7 @@ export interface Critter {
   zig?: readonly [turn: number, beat: number]; // it runs in a zigzag: radians to either side, and radians a second it goes from the one to the other
   sidles?: boolean; // it goes sideways, in starts (render/sidleLife.ts)
   dares?: boolean; // it turns to whoever it has seen, and faces them
+  slaps?: readonly number[]; // the frames of what it does where it is at which it strikes the water
   digs?: number; // seconds it takes to be under, where it goes to ground
   spreads?: number; // seconds to each metre from the first that takes fright to this one (none: HERD_LIFE's)
   leap?: { long: number; takes: number; enters: number; deep?: number }; // it goes to the water in leaps: metres, seconds, how far through the last of them it is in the water, and the water it must have (none: 0.1)
@@ -68,12 +69,13 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   bullfrog: { habit: 'herd', size: 0.2, speed: 2.2, reach: 0, startle: 4.2, watch: 9.5, goes: 'dives', rests: ['pipe'], spreads: 0.3, leap: { long: 0.95, takes: 0.5, enters: 0.84 }, back: { beyond: 20, after: [12, 34] }, cry: 'croak', sings: 0.6 },
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
   crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
-  fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
+  fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'], slaps: [107, 127, 229] },
   seal: { habit: 'herd', size: 0.62, speed: 1, reach: 0, startle: 4.8, watch: 11, goes: 'dives', flight: 16, turns: 2.4, rests: ['sleep', 'sleep', 'wake'], lasts: { wake: 16 }, feeds: [12, 34], spreads: 0.22, slow: 0.75, leap: { long: 0.62, takes: 0.7, enters: 0.7, deep: 0.3 }, back: { beyond: 40, after: [25, 70] }, cry: 'bay', idle: 50, carries: 42 },
   grazer: { habit: 'herd', size: 0.4, speed: 0, reach: 0, startle: 4.6, watch: 0, pace: 0.06, goes: 'shuts', spreads: 0.17, cry: 'scurry' },
   lizard: { habit: 'bask', size: 0.16, speed: 2.7, reach: 0, startle: 4.4, watch: 7.5, rests: ['bask', 'bask', 'bob', 'bask', 'cock'], lasts: { bob: 4.4, cock: 3.2 }, feeds: [5, 17], back: { beyond: 11, after: [9, 26] } },
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9], cry: 'flutter', idle: 55, carries: 18 },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
+  penguin: { habit: 'herd', size: 0.8, speed: 1, reach: 0, startle: 0 }, // (so does this one: render/wonders/penguins.ts)
   deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96, cry: 'bay' },
   deer_buck: { habit: 'herd', size: 1.7, speed: 9.4, reach: 0, startle: 17, watch: 31, pace: 1.1, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },
   deer_young: { habit: 'herd', size: 1, speed: 8.6, reach: 0, startle: 17, watch: 31, pace: 0.95, flight: 5.4, far: 96, cry: 'bay', says: 'deer' },

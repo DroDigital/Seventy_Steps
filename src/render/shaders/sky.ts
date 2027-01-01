@@ -35,7 +35,7 @@ export const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
 void main() {
   vDir = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); // (no lens is nearer to one side of it: in the water's mirror too it stands where the stars and the far land do)
 }
 `;
 
@@ -184,7 +184,7 @@ void main() {
   vec3 starColor = mix(plain, wrongHue(hash(cell + 2.3), ${F(WRONG_STARS.pale)} * (1.0 - tail)), gone); // ...pale at the head, the colour itself down the streak
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
-  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
+  col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h) * (1.0 - ov);
 
   col += (vec3(0.74, 0.84, 0.78) * face.x * 0.72 + mix(uHorizon, uZenith, 0.3) * face.y * 0.8) * lift * (1.0 - ov);
 
@@ -228,7 +228,7 @@ void main() {
     vec2 fp = vec2(dot(d, t1), dot(d, t2)) / fr;
     fp = (fp + fp.yx * vec2(0.3, 0.12)) * vec2(0.86, 1.2);
     float off = length(fp);
-    col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, 1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off));
+    col = mix(col, tone * 0.7 + moonDisc(fp, mc) * FALSE_MOONS[i].z, (1.0 - smoothstep(1.0 - 1.6 * skyPx / fr, 1.0 + 0.6 * skyPx / fr, off)) * (1.0 - ov));
     col += mc * FALSE_MOONS[i].z * 0.16 * exp(-max(off - 1.0, 0.0) * 0.9) * step(1.0, off) * (1.0 - ov) * (1.0 - paneClear(looked));
   }
   if (uShaft > 0.001) col += shafted(d) * uShaft * (1.0 - ov);

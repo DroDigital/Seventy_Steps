@@ -7,6 +7,7 @@ import type { V3 } from '../../core/geom';
 import { createRng } from '../../core/rng';
 import { WORLD } from '../../data/tuning';
 import type { BedDef } from '../../data/wonders';
+import { standingWater } from '../../world/marsh';
 import { chunkContent } from '../../world/chunks';
 import { contactsOf, edgeDistance } from '../../world/groundContact';
 import { worldLayout } from '../../world/placements';
@@ -43,6 +44,7 @@ export function spotsOf(def: BedDef, cx: number, cz: number, salt: number): read
     if (chunkOf(x) !== cx || chunkOf(z) !== cz || inDungeon(x, z)) return false;
     const y = surface(x, z);
     if (y < WORLD.seaLevel + 0.35 || Math.max(Math.abs(surface(x + 0.7, z) - y), Math.abs(surface(x, z + 0.7) - y)) > 0.42) return false;
+    if (y < (standingWater(x, z) ?? -Infinity) + 0.06) return false; // (nor in a pool)
     if (roadShare(content.roads, x, z) > 0.02) return false;
     if (pads.some((p) => padDistance(p, x, z) < room)) return false;
     if (courts.some((a) => Math.hypot(a.x - x, a.z - z) < a.radius + 2)) return false;

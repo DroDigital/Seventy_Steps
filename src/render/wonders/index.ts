@@ -21,6 +21,7 @@ import { createFlecks, type Flecks } from './flecks';
 import { createFlock } from './flock';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights, type GlowLights } from './glowLights';
+import { createHighBirds } from './highBirds';
 import { createInkThings } from './inkThings';
 import { createLampFlowers } from './lampFlowers';
 import { createMagah } from './magah';
@@ -30,6 +31,7 @@ import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
 import { createPack } from './pack';
+import { createPenguins } from './penguins';
 import { createPigeons } from './pigeons';
 import { createSeaGlow } from './seaGlow';
 import { createSeaLice } from './seaLice';
@@ -118,7 +120,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createSeaLice(scene, g),
       createShoal(scene, water, audio),
       createLakeFish(scene, lights),
-      createPack(scene),
+      createPack(scene, flecks),
       createShapes4(scene, lights),
       createSnowDevils(scene, g, audio),
       createCityMemory(scene, g, lights, audio),
@@ -126,6 +128,8 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       createPigeons(scene, g, audio),
       createMagah(scene, audio),
       createWhites(scene),
+      createPenguins(scene, g, audio),
+      createHighBirds(scene),
     ]),
     createFlock(scene, g, audio),
     createInkThings(),
@@ -138,7 +142,7 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
       return Object.fromEntries(all.flatMap((w) => w.names.map((name) => [name, [...w.places(name)].sort((p, q) => off(p) - off(q))])));
     },
     voices: () => all.flatMap((w) => (w.heard && seen.region !== null && w.regions.includes(seen.region) ? w.heard : [])),
-    call: (name) => all.find((w) => w.names.includes(name))?.call?.(),
+    call: (name) => all.find((w) => w.names.includes(name))?.call?.(name),
     update(camera, time, hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;

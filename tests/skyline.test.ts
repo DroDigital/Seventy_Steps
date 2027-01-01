@@ -231,6 +231,35 @@ describe('the far land (round 19; made over 2026-12-31: render/skyline.ts, docs/
     }
   });
 
+  it('gives the card its memory back when it is well behind, and stands again as it was when one comes back to it', () => {
+    const scene = new THREE.Scene();
+    const skyline = createSkyline(scene, realmLook());
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9);
+    const bodies = (): THREE.Mesh[] => scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.visible && o.renderOrder >= FAR_ORDER.body && o.renderOrder < FAR_ORDER.sea);
+    let t = 0;
+    const stand = (region: string, seconds: number): void => {
+      const r = rectOf(region);
+      camera.position.set((r.x0 + r.x1) / 2, 30, (r.z0 + r.z1) / 2);
+      camera.updateMatrixWorld();
+      for (let i = 0; i < seconds * 10; i++) {
+        skyline.update(camera, (t += 0.1), region, false);
+        draw(scene);
+      }
+    };
+    const given = new Set<string>();
+    stand('rlyeh', 12);
+    const were = bodies().length;
+    for (const m of scene.children) if (m instanceof THREE.Mesh && m.renderOrder >= FAR_ORDER.body && m.renderOrder < FAR_ORDER.sea) m.geometry.addEventListener('dispose', () => given.add(m.uuid));
+    stand('rlyeh', 3);
+    expect(given.size, 'nothing of it while one is there').toBe(0);
+    stand('dreamlands', 20);
+    expect(given.size).toBeGreaterThan(0);
+    expect(skyline.stands('rlyeh')).toBe(false);
+    stand('rlyeh', 12);
+    expect(skyline.stands('rlyeh')).toBe(true);
+    expect(bodies().length).toBe(were);
+  });
+
   it('what is seen through, and the ground itself, throw no shadow on it', () => {
     for (const [realm, those] of [['spheres', 0], ['kn_yan', SKYLINES.kn_yan!.bodies.filter((b) => !b.flat && !b.roof).length]] as const) {
       const r = rectOf(realm);
