@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { V3 } from '../../core/geom';
 import { createRng } from '../../core/rng';
 import { MODEL_TONE_SHARE } from '../../data/creatureFx';
+import { perches } from '../../data/fauna';
 import { LIFE_MODELS, LIFE_VIVID, VAULT_SHADE, type LifeModel } from '../../data/lifeModels';
 import { getEntity } from '../../data/registry';
 import { surface } from '../../world/terrain';
@@ -31,6 +32,7 @@ const TAU = Math.PI * 2;
 const HOP = { most: 1.0, least: 0.16, takes: 0.2, high: 0.05 }; // a bird turns on its perch in hops: radians, seconds, metres
 const LOST = 0.4; // seconds undrawn after which it begins afresh
 const CRY = 0.7; // seconds a cat's or a rat's mouth is open
+const STRIKES = 0.42; // metres before its feet a wader's bill goes in
 const EYES = 1.55; // metres up the investigator's own eyes are
 const HEEDING: ReadonlySet<string> = new Set(['look', 'stand', 'sit']); // what one that keeps a round does with its head free to go round after somebody
 
@@ -80,8 +82,8 @@ export interface LifeBodies {
   finish(): void;
 }
 
-/** `fog`: the share of the world's fog they take. */
-export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): LifeBodies {
+/** `fog`: the share of the world's fog they take. `rings`: one that stands in water has set a foot down in it, or its bill, at a point, so hard (0..1). */
+export function createLifeBodies(scene: THREE.Scene, fog: { value: number }, rings: (x: number, z: number, hard: number) => void = () => {}): LifeBodies {
   const kinds = new Map<string, Kind>();
   const bodies = new WeakMap<Life, Body>();
   const eyes = createLifeShine(scene, FLOCKS + MOST);
@@ -188,12 +190,14 @@ export function createLifeBodies(scene: THREE.Scene, fog: { value: number }): Li
 
   const stand = (l: Life, b: Body, w: Worn, dt: number, t: number, me: V3): void => {
     const { pose, model } = w.kind.lent;
-    const bird = l.def.habit === 'perch' || (l.def.goes === 'flies' && l.mode === 'flee'); // (one that walks, and takes wing in a fright)
+    const bird = perches(l.def) && (!l.company || l.mode === 'flee'); // (one that walks, and takes wing in a fright)
     let up = 0;
     if (bird) up = perch(l, b, dt);
     else b.yaw = l.face;
     const rate = bird ? onPerch(l, b.acts, w.play) : onLegs(l, b.acts, w.play, b.scale);
     w.play.step(dt, rate * (l.mode === 'rest' && !l.rover ? w.lent.pace : 1), pose);
+    if (w.play.passed('ring')) rings(l.x, l.z, 0.35);
+    if (w.play.passed('strike')) rings(l.x + Math.sin(b.yaw) * STRIKES * b.scale, l.z + Math.cos(b.yaw) * STRIKES * b.scale, 1);
     follow(b.gaze, lookedAt(l, b, me, t, model.height * b.scale * 0.8), { most: bird ? 1.9 : 1.25, jerks: bird }, dt, t, b.seed);
     lookPose(model, w.kind.neck, pose, b.gaze, w.play.name);
     const cry = (t - b.cried) / CRY;

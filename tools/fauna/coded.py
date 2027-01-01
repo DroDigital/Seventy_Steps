@@ -62,7 +62,7 @@ def leaf(root, tip, wide, opens, *, bend=(0.0, 0.0, 0.0), cup=0.35, most=0.45, b
     opens = opens - way * (opens @ way)
     opens /= np.linalg.norm(opens)
     side = np.cross(way, opens)
-    swell = np.where(u < most, foot + (1 - foot) * np.sin(0.5 * np.pi * u / most), np.maximum(0.0, 1 - ((u - most) / (1 - most)) ** (1.6 + 2.2 * blunt)) ** (0.5 + 0.5 * (1 - blunt)))
+    swell = np.where(u < most, foot + (1 - foot) * np.sin(0.5 * np.pi * u / most), np.maximum(0.0, 1 - np.maximum(0.0, (u - most) / (1 - most)) ** (1.6 + 2.2 * blunt)) ** (0.5 + 0.5 * (1 - blunt)))
     swell[-1] = max(swell[-1], 0.05)
     v = np.linspace(-1, 1, across)
     at = root + (tip - root) * u[:, None] + bend * (4 * u * (1 - u))[:, None]

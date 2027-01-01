@@ -50,6 +50,16 @@ function waterBy(x: number, z: number, most: number): { at: XZ; d: number } | nu
   return null;
 }
 
+/** Whether one that wades may stand at a point: in so much water as it stands in, on a bed that is no cliff; one that does not, where anybody may. */
+export function foothold(x: number, z: number, depth?: readonly [least: number, most: number]): boolean {
+  if (!depth) return standable(x, z);
+  const s = strandAt(x, z);
+  return (s ? !s.face && !s.foot : standable(x, z)) && waterOver(x, z) < depth[1];
+}
+
+/** The ground it goes on: as `surface`, and the strand's past the border of the land. */
+export const ground = (x: number, z: number): number => lie(x, z);
+
 const within = (d: number, span: readonly [number, number] | undefined): boolean => !span || (d >= span[0] && d <= span[1]);
 
 const TREES: ReadonlySet<string> = new Set(['tree', 'pine']);
@@ -59,7 +69,7 @@ const WALLS: ReadonlySet<string> = new Set(['house', 'wall', 'ruin', 'steeple', 
 export function fits(x: number, z: number, region: string, g: HerdGround, spread: number): { water: XZ | null } | null {
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   const here = chunkContent(cx, cz);
-  if ((here.region ?? here.coast)?.id !== region || inDungeon(x, z) || !standable(x, z)) return null;
+  if ((here.region ?? here.coast)?.id !== region || inDungeon(x, z) || !foothold(x, z, g.depth)) return null;
   const y = lie(x, z);
   if (!within(y - WORLD.seaLevel, g.height ?? (g.depth ? undefined : [0.3, 1e3]))) return null;
   const r = Math.min(4, spread);
@@ -98,7 +108,7 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
   for (let i = 0; i < n * 9 && out.length < n; i++) {
     const [a, r] = [rng() * Math.PI * 2, rule.spread * 0.85 * Math.sqrt(rng())];
     const at = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r };
-    if (out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < apart) || (out.length > 0 && !wayClear(x, z, at.x, at.z)) || !standable(at.x, at.z)) continue;
+    if (out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < apart) || (out.length > 0 && !wayClear(x, z, at.x, at.z)) || !foothold(at.x, at.z, rule.ground.depth)) continue;
     if (rule.ground.depth ? !within(waterOver(at.x, at.z), rule.ground.depth) : waterOver(at.x, at.z) > -0.05) continue;
     out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: rng() * Math.PI * 2 });
   }
