@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createPostPass } from '../src/render/postPass';
 import { createRealmLook } from '../src/render/realmLook';
 import { createSky } from '../src/render/sky';
+import { cloudThrough } from '../src/render/moonOut';
 import { moonDir } from '../src/render/nightFx';
 import { rgbToHsv, ANOMALY_HUES } from '../src/render/palette';
 
@@ -21,10 +22,12 @@ export interface SkySight {
   /** None of the realm's own forms: the plain sky that is under them. */
   plain?: boolean;
   noStars?: boolean;
+  /** How deep the night is laid (1: the deep of it). */
+  dark?: number;
 }
 
-/** The mean light of it, its brightest point, how much of it is no number, the share of it an anomaly's hue has where it is strong, and its light in sixteen by nine squares. */
-export interface SkySeen { mean: number; top: number; bad: number; odd: number; squares: number[]; middle: number }
+/** The mean light of it, its brightest point, how much of it is no number, the share of it an anomaly's hue has where it is strong, its light in sixteen by nine squares and in its middle, and how much of the moon comes through the bank from there. */
+export interface SkySeen { mean: number; top: number; bad: number; odd: number; squares: number[]; middle: number; through: number }
 
 const FORMS = ['uDeckA', 'uDeckB', 'uShaft', 'uGalaxy', 'uZodiac', 'uNebulae', 'uWorldA', 'uInfall', 'uAurora', 'uNebula', 'uMoonMore'];
 
@@ -47,7 +50,7 @@ export function renderSkies(sights: readonly SkySight[]): SkySeen[] {
     camera.lookAt(at.clone().add(to));
     camera.updateMatrixWorld(true);
     clock += 1;
-    look.update(clock, s.region, false, at, true, 1);
+    look.update(clock, s.region, false, at, true, s.dark ?? 1);
     sky.update(camera, clock, s.region, false);
     u.uMoonDir!.value.set(moon.x, moon.y, moon.z).normalize();
     u.uTime!.value = s.time;
@@ -81,6 +84,7 @@ export function renderSkies(sights: readonly SkySight[]): SkySeen[] {
       }
     }
     const m = 4 * ((H / 2) * W + W / 2);
-    return { mean, top, bad, odd, squares, middle: 0.2126 * px[m]! + 0.7152 * px[m + 1]! + 0.0722 * px[m + 2]! };
+    const through = cloudThrough(at.x, at.z, moon, s.veil ?? 0, 0, s.time);
+    return { mean, top, bad, odd, squares, middle: 0.2126 * px[m]! + 0.7152 * px[m + 1]! + 0.0722 * px[m + 2]!, through };
   });
 }

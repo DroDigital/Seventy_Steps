@@ -96,7 +96,7 @@ vec3 neighbour(vec3 d, vec3 col, float t) {
   float day = smoothstep(-0.14, 0.5, dayAt);
   // its night: the fields shine of themselves, in threads along the valleys and in points, and go dim and bright again by whole countries
   float thread = pow(1.0 - abs(2.0 * sf3(lie * 2.3 + 2.4 * fold + 5.0) - 1.0), 7.0);
-  float country = 0.45 + 0.55 * sin(t * 0.21 + field * 40.0);
+  float country = 0.5 + 0.5 * sin(t * 0.21 + field * 40.0);
   vec2 flat1 = vec2(atan(e.x, e.z), asin(clamp(e.y, -1.0, 1.0)));
   float points = sparks(flat1 * vec2(44.0, 50.0), 0.5 * smoothstep(0.44, 0.7, growth), skyPx / sin(GLOBE_WIDE) * 50.0 / max(z, 0.3), 5.0);
   float glow = land * (1.0 - 0.8 * bands) * (0.3 * smoothstep(0.42, 0.74, growth) + 0.75 * thread * smoothstep(0.36, 0.6, growth) + 0.9 * points) * country;

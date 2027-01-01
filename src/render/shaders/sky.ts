@@ -17,7 +17,7 @@
  * over this (render/starField.ts); what is here of stars is the dust between them, and those a failing mind sees.
  */
 
-import { MOON_GLOW } from '../../data/moonlight';
+import { MOON_FACE, MOON_GLOW } from '../../data/moonlight';
 import { HDR } from '../../data/fxTuning';
 import { WRONG_STARS } from '../../data/skyAir';
 import { COSMOS_GLSL } from './skyCosmos';
@@ -164,7 +164,7 @@ void main() {
 
   vec3 fig = vec3(0.0); // the Alignment: the stars fallen into a figure, which does not spin
   if (uOmen > 0.001 && dot(d, normalize(uOmenAt)) > 0.88) fig = omenLight(d);
-  float seen = cloud < 0.995 ? lift : 0.0;
+  float seen = cloud < 0.995 ? lift * (1.0 - ov) : 0.0; // (a storm's ceiling has thin places: no star comes through them, nor what shines among the stars)
   float tail = 0.0;
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
@@ -179,12 +179,12 @@ void main() {
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
 
-  float clear = lift * smoothstep(0.0, 0.2, h) * (1.0 - 0.9 * ov); // (a storm's ceiling has thin places, and no light of these comes through them)
+  float clear = lift * smoothstep(0.0, 0.2, h) * (1.0 - ov);
   float washed = 1.0 - 0.8 * exp(-a * 2.5) * step(0.001, uMoon); // the moon washes out what is faint near itself
   if (uGalaxy.a > 0.001 && seen > 0.0) col += milkyRoad(d) * clear * washed;
-  if (uZodiac.y > 0.001) col += zodiacal(d) * (1.0 - 0.9 * ov);
+  if (uZodiac.y > 0.001) col += zodiacal(d) * (1.0 - ov);
   if (uNebulae > 0.001) col += nebulae(d) * uNebulae * clear;
-  if (uAurora > 0.001 && seen > 0.0) col += curtains(d, uTime) * uAurora;
+  if (uAurora > 0.001 && seen > 0.0) col += curtains(d, uTime) * uAurora * (1.0 - ov);
   if (uBeams > 0.001) col += beams(d, uTime) * uBeams;
   if (uInfall > 0.001) col += infall(d, uTime) * uInfall;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
@@ -200,9 +200,12 @@ void main() {
     vec2 mp = vec2(dot(d, t1), dot(d, t2)) / mr;
     float disc = 1.0 - smoothstep(mr * 0.955, mr, a);
     float off = max(a - mr, 0.0);
-    float lit = 0.55 + 0.45 * cos(uMoonLook.y); // less of it lit, less of its light
+    float bright = max(max(mc.r, mc.g), max(mc.b, 0.001));
+    float pales = min(1.0, ${F(MOON_FACE.lamp)} / bright); // as the sky greys it lights the air about it no more than in the deep of the night
+    float held = min(1.0, mix(${F(MOON_FACE.small)}, ${F(MOON_FACE.great)}, smoothstep(${F(MOON_FACE.from[0])}, ${F(MOON_FACE.from[1])}, uMoon)) / (${F(HDR.emit.moon)} * bright)); // and its face is never burnt out
+    float lit = (0.55 + 0.45 * cos(uMoonLook.y)) * pales; // less of it lit, less of its light
     col += moonAir(d, m, a, mr, mp, mc) * (1.0 - ov) * (1.0 - disc);
-    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${HDR.emit.moon.toFixed(2)} + tone * 0.6, disc); // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
+    if (disc > 0.0) col = mix(col, moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held + tone * 0.6, disc); // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
     col += mc * lit * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
