@@ -165,8 +165,8 @@ function shellSide(p: Pen, r: Rng, line: Outline, many: number, long: number, wi
 
 /** The outlines shears gave them. */
 const PILLOW: Outline = (t) => [0.5 * Math.sin(Math.min(1, 1.18 - t * 1.18 + 0.0) * (Math.PI / 2)) ** 0.5 * (t < 0.1 ? 0.86 + 1.4 * t : 1), 0.84 * Math.sin(t * (Math.PI / 2)) ** 0.62];
-/** A hedge's: upright sides and a flat top, as broad as it is high, so that each runs into the next. */
-const HEDGE: Outline = (t) => (t < 0.55 ? [0.56 * (t < 0.06 ? 0.88 : 1) * (1 + 0.05 * Math.sin(t * 9)), 0.8 * (t / 0.55)] : [0.58 * (1 - ((t - 0.55) / 0.45) ** 1.5), 0.8 + 0.09 * Math.sin(((t - 0.55) / 0.45) * 1.57)]);
+/** A hedge's: upright sides and a flat top, half as broad again as it is high, so that each runs into the next (as broad as high it was a row of balls from above). */
+const HEDGE: Outline = (t) => (t < 0.55 ? [0.74 * (t < 0.06 ? 0.88 : 1) * (1 + 0.05 * Math.sin(t * 9)), 0.8 * (t / 0.55)] : [0.77 * (1 - ((t - 0.55) / 0.45) ** 1.9), 0.8 + 0.09 * Math.sin(((t - 0.55) / 0.45) * 1.57)]);
 /** A beehive. */
 const HIVE: Outline = (t) => [0.31 * (1 - t ** 2.6) ** 0.62 * (t < 0.1 ? 0.84 + 1.6 * t : 1), 0.9 * t ** 0.86];
 const CONE: Outline = (t) => [0.27 * (1 - t) ** 0.72 * (t < 0.07 ? 0.8 + 3 * t : 1), 0.93 * t];
@@ -596,7 +596,7 @@ const clipped = (cells: { shell: string; spray: string; whip?: string; side: str
     });
   },
 });
-const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.66);
+const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.84);
 const beech = clipped({ shell: 'beech', spray: 'beechspray', side: 'beechside' }, 0, 0.24);
 const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.15, [TIERS, CONE, HIVE], 0.55);
 

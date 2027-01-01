@@ -23,7 +23,7 @@ const CABBAGE: Tones = [hex('#2a301e'), hex('#66703f'), hex('#adae74')];
 const [GOLD, PALEGOLD, SALLOW, DUNROSE] = [hex('#93793f'), hex('#c9b47c'), hex('#d3c89f'), hex('#96746a')];
 const [MAROON, LIVER, SPADIX] = [hex('#54302e'), hex('#7e5148'), hex('#d8c48a')];
 const [RAY, RAYDARK, DIMEYE] = [hex('#c6c2b0'), hex('#8c897a'), hex('#8a7440')];
-const [CANE, CANESICK, THORN] = [hex('#6b4438'), hex('#a09178'), hex('#b08a6c')];
+const [CANE, CANESICK, THORN] = [hex('#6b4438'), hex('#74604f'), hex('#b08a6c')];
 const [ASH, CINDER, ROT] = [hex('#99968e'), hex('#5b5852'), hex('#4c3a2a')];
 const [MOSS, MOSSTIP] = [hex('#3c4226'), hex('#8b8f54')];
 const [WOOD, BERRY, BERRYHUSK] = [hex('#57493c'), hex('#b5532f'), hex('#d9b25c')];
@@ -102,14 +102,14 @@ function cane(p: Pen, r: Rng, state: State): void {
   const line: Point[] = Array.from({ length: 73 }, (_, k) => [64 + Math.sin(k * 0.18 + 1) * (state === 'sick' ? 7 : 3), -2 + (k / 72) * 512]);
   const body = { rank: CANE, sick: CANESICK, husk: HUSK[1] }[state];
   const knots = [0.17, 0.39, 0.58, 0.8].map((t) => t + (r() - 0.5) * 0.08);
-  const thick = (t: number): number => 4.4 - 2.8 * t + (state === 'sick' ? knots.reduce((s, q) => s + 9 * Math.exp(-(((t - q) * 30) ** 2)), 0) : 0);
+  const thick = (t: number): number => 4.4 - 2.8 * t + (state === 'sick' ? knots.reduce((s, q) => s + 7 * Math.exp(-(((t - q) * 17) ** 2)), 0) : 0);
   const leaves = { rank: 15, sick: 8, husk: 3 }[state];
-  const drawn = (): void => void p.stroke(line, thick, (t, s) => lit(mixed(body, state === 'sick' ? SALLOW : THORN, 0.3 * Math.max(0, -s)), (s > 0 ? 0.76 : 1.08) * (0.94 + 0.1 * Math.sin(t * 90))));
+  const drawn = (): void => void p.stroke(line, thick, (t, s) => lit(mixed(body, THORN, 0.3 * Math.max(0, -s)), (s > 0 ? 0.76 : 1.08) * (0.94 + 0.1 * Math.sin(t * 90))));
   for (let k = 0; k < leaves; k++) {
     const { at, way } = along(line, 0.06 + 0.9 * ((k + r() * 0.6) / leaves));
     const s = k % 2 ? 1 : -1;
     const own = r();
-    const paint = state === 'rank' ? (own < 0.46 ? rank : own < 0.8 ? rust : ochre)(between(r, 0.72, 1.06), 0.1, 0.95) : state === 'sick' ? sick(between(r, 0.8, 1.08), 0.1, 1) : husk(between(r, 0.7, 0.95), 0, 0.8);
+    const paint = state === 'rank' ? (own < 0.46 ? rank : own < 0.8 ? rust : ochre)(between(r, 0.72, 1.06), 0.1, 0.95) : state === 'sick' ? sick(between(r, 0.5, 0.8), 0.1, 1) : husk(between(r, 0.7, 0.95), 0, 0.8); // (the sickened brier is the dark one among what has gone pale: pale on the pale grass it was chopped straw)
     three(p, r, at, way + s * between(r, 0.8, 1.35), between(r, 26, 35) * (state === 'sick' ? between(r, 0.7, 1.3) : 1), paint);
   }
   drawn();
@@ -551,10 +551,10 @@ const mould: Form = {
 };
 
 /** Canes over each other: up, across, and into the ground again. */
-const canes = (cell: string, still: boolean): Form => ({
+const canes = (cell: string, still: boolean, many: readonly [number, number, number] = [10, 6, 4]): Form => ({
   variants: [4, 3, 2], casts: true, uneven: 0.08, bows: still,
   make(b, level, r) {
-    const n = [10, 6, 4][level]!;
+    const n = many[level]!;
     for (let k = 0; k < n; k++) {
       const yaw = still ? (r() - 0.5) * 2.2 : ((k + r() * 0.8) / n) * 6.283;
       const foot = plus(v(0, -0.03, 0), bearing(yaw + 2.2 + r() * 1.8), between(r, 0.1, 0.5));
@@ -721,7 +721,7 @@ export const ARKHAM_FORMS: Family = {
   tones: [[0.94, 0.96, 0.9], [1.08, 1.02, 0.94]],
   forms: {
     matgrass: mat('matB', 'matA', 0.62, {}, 0.52, 1.2), palegrass: mat('paleB', 'paleA', 0.74, {}, 0.64, 1.35), huskgrass: mat('huskB', 'huskA', 0.8, STILL, 0.62, 1.15), ash, mould,
-    brier: canes('cane', false), swollenbrier: canes('canesick', false), huskbrier: canes('canehusk', true), thicket,
+    brier: canes('cane', false), swollenbrier: canes('canesick', false, [7, 5, 4]), huskbrier: canes('canehusk', true), thicket,
     goldenrod: sheaf('rod', 0.5), crookrod: sheaf('rodsick', 0.5), huskrod: sheaf('rodhusk', 0.5, true), greyaster: sheaf('aster', 0.48, false, 'wrongdaisy'),
     burdock, hoods, tussock, hollyhock: tower('spire', false, 'wrongbloom'), huskstalk: tower('spirehusk', true), bittersweet, grapevine,
   },
