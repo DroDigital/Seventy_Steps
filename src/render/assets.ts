@@ -1,6 +1,6 @@
 /**
  * All that the world is made of and that is read from a file, read once: the arenas' and the dungeons' models, the plants, the people, the mounts, the
- * flames, the creatures and the investigator's lantern (2026-12-28), and the four eyes of the HUD's dial. It is begun before the menu (ui/ready.ts), and the game waits for whatever
+ * flames, the creatures and the investigator's lantern (2026-12-28), the four eyes of the HUD's dial, and the sculpts among the lands' wonders. It is begun before the menu (ui/ready.ts), and the game waits for whatever
  * of it is still on its way (main.ts).
  */
 
@@ -13,6 +13,7 @@ import { loadModels } from './modelKit';
 import { loadCreatureModels } from './models/modelLoad';
 import { MODELS } from './models/modelSwitch';
 import { loadMountModels } from './mountModels';
+import { loadSculpts } from './wonders/sculpts';
 
 const FILES = {
   models: loadModels,
@@ -23,6 +24,7 @@ const FILES = {
   creatures: async () => (MODELS.on ? loadCreatureModels() : undefined),
   eyes: loadEyeModels,
   lantern: loadLanternModel,
+  wonders: async () => (__DEMO__ ? undefined : loadSculpts()), // (none of them stands in a land of the demo's)
 } satisfies Record<string, () => Promise<void>>;
 export type Asset = keyof typeof FILES;
 export const ASSETS = Object.keys(FILES) as Asset[];

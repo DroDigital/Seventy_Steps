@@ -1,3 +1,4 @@
+import { CART_ROAD_GLSL } from './cartRoad';
 import { PATCHES_GLSL } from './patches';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
@@ -8,7 +9,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE
  * (shaders/eldritch.ts).
  */
 
-import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
+import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR, MATERIAL } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
@@ -472,19 +473,11 @@ ${FORM_FRAG}
 varying float vPane;
 varying vec2 vPaneUv;
 ${PANE_GLSL}${SHUT_PANE_GLSL}#endif
-// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): texels are never blended into those beside them but
-// near the lens, and there by the tile's own, so the two never run together
+// a picture's texel, of its one tile or of the one of two that \`tileRow\` says (shaders/patches.ts): the two never run
+// together: what is blended at the one's edge is its own
 vec3 tileTexel(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
   if (tileRow < -0.5) return texelAt(map, uv, gx, gy).rgb;
-#ifdef NEAR_SHADE
-  if (nearSoft > 0.0) {
-    vec2 a;
-    vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
-    return mix(mix(textureLod(map, inRow(a), s.w).rgb, textureLod(map, inRow(a + vec2(s.z, 0.0)), s.w).rgb, s.x),
-      mix(textureLod(map, inRow(a + vec2(0.0, s.z)), s.w).rgb, textureLod(map, inRow(a + s.zz), s.w).rgb, s.x), s.y);
-  }
-#endif
-  return textureGrad(map, inRow(uv), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
+  return textureGrad(map, inRow(uv, gx, gy), gx * vec2(1.0, 0.5), gy * vec2(1.0, 0.5)).rgb;
 }
 
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
@@ -606,8 +599,7 @@ ${FOLIAGE_FRAG}
 #endif
 ${SURFACE_UNIFORMS}
 ${MATERIAL_UNIFORMS}
-${MATERIAL_FRAG}
-${TONE_GLSL}
+${MATERIAL_FRAG}${CART_ROAD_GLSL}${TONE_GLSL}
 #ifndef CREATURE_MODEL
 ${LIGHT_KEEP_GLSL}
 #endif
@@ -671,6 +663,7 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
   vec2 gx = nearUvX, gy = nearUvY; // (shaders/displace.ts)
   vec3 dpx = nearWorldX, dpy = nearWorldY;
+  vec2 splatBy = nearSplatBy;
 #ifdef NEAR_SHADE
   nearFlank(dpx, dpy, nearSinks); // on a form's flank a texel is blended into those beside it
 #endif
@@ -678,6 +671,7 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) 
   vec2 gx = dFdx(vUv);
   vec2 gy = dFdy(vUv);
   vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld); // (for the relief's gradient: taken here, in uniform flow, as gx and gy are)
+  vec2 splatBy = vec2(dFdx(vSplat), dFdy(vSplat));
 #endif
   bombed = uBomb;
   vec2 ray = vec2(0.0);
@@ -800,6 +794,9 @@ ${FIGURE_STONE_FRAG}
 #endif
   }
   float rut = 0.0; // water standing in a road's hollows (uRoad.z), rain or no rain
+#ifndef LAID_GROUND
+  Cart cart = Cart(0.0, 0.0, 0.0, 0.0);
+#endif
 #ifdef LAID_GROUND
   if (vSplat > 0.003) { // 2026-12-22: a ground laid over this one, met by their forms as the grounds of two regions are (and the same where each comes to nothing)
     bombed = uLaid.x;
@@ -838,12 +835,13 @@ ${FIGURE_STONE_FRAG}
   }
   float underPatch = uLaid.y < 0.0 ? 1.0 - smoothstep(0.1, 0.5, vSplat) : 1.0 - uLaid.y * 4.0 * vSplat * (1.0 - vSplat);
 #else
-  float underPatch = 1.0 - smoothstep(0.1, 0.5, vSplat);
+  float splat = roadHere(vSplat);
+  float underPatch = 1.0 - smoothstep(0.1, 0.5, splat);
 #ifdef SNOW
   if (uSnowRoad > 0.5 && vSplat > 0.01) snowFirm = smoothstep(0.3, 0.8, vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5)); // (a road of the land's own snow is only trodden)
 #endif
-  if (uHasMap2 > 0.5 && vSplat > 0.01) {
-    float edge = vSplat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + uRoad.w * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, vSplat)); // a ragged edge: bays of turf into the paving, tongues of it out
+  if (uHasMap2 > 0.5 && splat > 0.01) {
+    float edge = splat + 0.35 * (vnoise(vWorld.xz * 0.9) - 0.5) + roadRagged() * (vnoise(vWorld.xz * 2.9 + 4.0) - 0.5) * (1.0 - smoothstep(0.6, 1.0, splat)); // a ragged edge: bays of turf into the paving, tongues of it out
     vec3 roadAt = oldRoad ? vec3(parallaxUv(uMap2, uv, ray * uRelief.y, gx, gy), 1.0) : reliefMarch(uReliefSlot[1], uv, gx, gy, reliefKey);
     vec2 roadUv = roadAt.xy;
     vec3 road = texelAt(uMap2, roadUv, gx, gy).rgb;
@@ -883,8 +881,10 @@ ${FIGURE_STONE_FRAG}
     }
     float on = smoothstep(0.35, 0.65, edge);
     float worn = 0.6 * vnoise(vWorld.xz * 0.31 + 51.0) + 0.4 * vnoise(vWorld.xz * 1.7 + 8.0);
-    float gone = uRoad.x * smoothstep(0.6, 0.68, worn) * on; // cobbles gone: the earth shows through, a little sunk and darker
-    float dirt = uRoad.y * on * max(1.0 - smoothstep(0.45, 0.95, edge), smoothstep(0.42, 0.6, worn) * 0.6); // dirt drifted in from the verges and lying about the holes
+    bool carts = uRoad.w > 1.0; // 2027-01-01: a road of earth, and what carts have made of it (shaders/cartRoad.ts)
+    if (carts) cart = cartAt(vWorld.xz, vSplat, 1.0 - uHasMap5 * smoothstep(0.1, 0.45, vEdge));
+    float gone = carts ? cart.crown : uRoad.x * smoothstep(0.6, 0.68, worn) * on; // cobbles gone: the earth shows through, a little sunk and darker; or the growth left between the ruts
+    float dirt = uRoad.y * on * max(1.0 - smoothstep(0.45, 0.95, edge), carts ? 0.0 : smoothstep(0.42, 0.6, worn) * 0.6); // dirt drifted in from the verges and lying about the holes
     float dirtW = dirt * 0.6;
     if (roadH >= 0.0) dirtW = mix(dirtW, fillShare(dirt * ${SURFACE_RELIEF.dirt.toFixed(3)}, roadH), reliefK); // (2026-12-21, the review: in the joints first, the setts' tops clean)
     road = mix(road, tex * 0.78, dirtW);
@@ -895,11 +895,19 @@ ${FIGURE_STONE_FRAG}
     relMean = mix(relMean, roadMean, lay);
     relPool = mix(relPool, roadPool, lay);
     shift = mix(shift, roadShift, lay * (1.0 - dirtW));
-    tex *= 1.0 - 0.22 * gone;
+    if (!carts) tex *= 1.0 - 0.22 * gone;
+    else {
+      float trod = max(cart.deep, 0.0) * on, deep = uReliefSlot[1].z + ${MATERIAL.cart.deep.toFixed(4)} * on;
+      tex *= mix(vec3(1.0), vec3(${MATERIAL.cart.dark.map((x) => x.toFixed(3)).join(', ')}), trod);
+      if (relH >= 0.0) relH = 1.0 - (uReliefSlot[1].z * (1.0 - relH) * (1.0 - 0.7 * trod) + ${MATERIAL.cart.deep.toFixed(4)} * cart.deep * on) / deep; // (its form goes as deep as the ruts do, and is pressed smooth in them)
+      if (relief) rel = mix(rel, vec4(0.0, 0.0, 1.0, rel.w), 0.7 * trod);
+      cart.deep *= on;
+      cart.slope *= on;
+    }
 #ifdef SNOW
     snow = mix(snow, mix(roadSnow, snow, dirtW), lay);
 #endif
-    rut = uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
+    rut = carts ? cart.water * on : uRoad.z * on * smoothstep(0.66, 0.74, 0.55 * worn + 0.45 * vnoise(vWorld.xz * 0.6 + 77.0));
   }
 #endif
   if (uHasMap3 > 0.5) {
@@ -979,6 +987,18 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   }
 #endif
   bool hollowed = reliefK > 0.0;
+#if !defined(CREATURE_MODEL) && !defined(SNOW_ALONE) && !defined(LAID_GROUND)
+  if (abs(cart.slope) > 0.001) { // a cart road's ruts, which the light finds as it does a form
+    vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
+    float det = dot(dpx, r1);
+    vec3 out_ = abs(det) < 1e-12 ? vec3(0.0) : (r1 * splatBy.x + r2 * splatBy.y) / det * ${(MATERIAL.cart.reach * MATERIAL.cart.deep * MATERIAL.cart.light).toFixed(4)}; // (toward the middle: the vertices' share grows that way)
+    grad += out_ * cart.slope * (1.0 - pud);
+    nl = n - grad;
+    nh = normalize(nl);
+    hollowed = true;
+  }
+  cav *= 1.0 - ${MATERIAL.cart.shut.toFixed(4)} * max(cart.deep, 0.0) * (1.0 - pud);
+#endif
 ${SNOW_APPLY_GLSL}  float wet = max(uWet * mix(${RAIN.dryer.toFixed(3)}, 1.0, open), uSoak); // (2026-12-31: what stands under a roof, or on a wall's lee side, has little of it)
   float shine = 0.0; // round 113: how much of a mirror what faces up is, rain-soaked or in a drowned hall: told to the post pass in the alpha (shaders/wetReflect.ts)
   if (wet + uDamp + rut > 0.01 && floored) { // the rain has soaked the ground: all that stands under the sky is darker for it (round 34), a joint more, and what a puddle has drawn back from; under one, darker the deeper it lies
@@ -1210,10 +1230,18 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float surge = 0.22 + 0.2 * sin(uTime * 0.55 + vWorld.x * 0.07 + vWorld.z * 0.05) + 0.07 * sin(uTime * 1.3 + vWorld.z * 0.2);
     float wet = 1.0 - smoothstep(surge, surge + 0.55, h); // the ground the water has just left, darker
     col *= mix(1.0, 0.6, wet * step(-0.8, h));
-    float lace = vnoise(vWorld.xz * 1.8 + vec2(uTime * 0.15, 0.0)) * 0.65 + vnoise(vWorld.xz * 5.0 - uTime * 0.3) * 0.35;
-    float line = 1.0 - smoothstep(0.0, 0.22, abs(h - surge - 0.08));
-    float foam = line * smoothstep(0.42, 0.7, lace) * step(-0.4, h);
-    col = mix(col, min(lit, vec3(1.2)) * vec3(0.9, 0.95, 0.93) * 1.1, clamp(foam, 0.0, 0.7));
+    // Its foam (2027-01-01: two noises filled in at a height made white blots metres wide, blown out under the lantern): a thin broken line where the water's edge is now, and
+    // behind it the web the last ones left, its threads coming apart as it sinks into the sand. As bright as the sea's own (shaders/sea.ts), and never brighter than its light lets white be.
+    float breath = vnoise(vWorld.xz * 0.37 + vec2(uTime * 0.11, 3.0));
+    vec2 drift = vWorld.xz + 0.35 * vec2(breath, -breath);
+    float web = abs(vnoise(drift * 1.7 + vec2(uTime * 0.05, 0.0)) - 0.5), fine = abs(vnoise(drift * 4.3 - uTime * 0.04) - 0.5);
+    float thread = max(1.0 - smoothstep(0.02, 0.085, web), 0.75 * (1.0 - smoothstep(0.03, 0.12, fine)));
+    thread = mix(thread, 0.3, smoothstep(0.12, 0.5, length(dpx.xz) + length(dpy.xz))); // (finer than a pixel: its mean)
+    float from = h - surge - 0.05 * (breath - 0.5) - 0.03 * (vnoise(vWorld.xz * 3.1 + 9.0) - 0.5); // metres of height past the water's edge
+    float brim = (1.0 - smoothstep(0.012, 0.05, abs(from))) * smoothstep(0.25, 0.6, breath + 0.35 * thread);
+    float left = smoothstep(-0.34, -0.03, from) * (1.0 - smoothstep(0.0, 0.03, from)) * smoothstep(0.3, 0.62, breath);
+    float foam = max(0.85 * brim, 0.8 * thread * left);
+    col = mix(col, min(lit, vec3(0.85)) * vec3(0.72, 0.78, 0.76), clamp(foam, 0.0, 0.78));
   }
 #endif
   float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
