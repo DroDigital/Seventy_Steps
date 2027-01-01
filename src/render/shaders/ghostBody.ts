@@ -153,7 +153,7 @@ uniform vec3 uLightColor;
 uniform vec3 uCool;
 uniform vec3 uWarm;
 uniform vec4 uFilm; // how much of the night's light it takes, how bright its edge is, how much of its own colours it has, how much it hides
-uniform float uSand; // how deep what blows through it cuts
+uniform vec2 uBlown; // how deep what blows through it cuts, and how far it goes out in patches
 #ifdef GHOST_PLANT
 varying vec3 vLeaf;
 #else
@@ -173,10 +173,14 @@ void main() {
   float cloud = 0.6 * vnoise(vRest.xy * 7.0 + vRest.z * 4.0 + vHow.w * 19.0) + 0.4 * vnoise(vRest.zy * 15.0 + vRest.x * 9.0);
   float there = clamp((vHow.x * 1.9 - (0.55 * cloud + 0.35 * f)) , 0.0, 1.0) * smoothstep(0.0, 0.1, vHow.x);
   // what blows through it: long streaks along the wind, each a place where nothing is to be seen
-  if (uSand > 0.0) {
+  if (uBlown.x > 0.0) {
     float along = dot(vAt.xz, uWindDir), across = dot(vAt.xz, vec2(-uWindDir.y, uWindDir.x));
     float s = vnoise(vec2(along * 0.55 - uTime * 2.6, vAt.y * 5.0 + across * 2.0 + 0.6 * sin(along * 0.8 - uTime))) * 0.65 + vnoise(vec2(along * 1.7 - uTime * 5.2, vAt.y * 13.0 - across * 4.0)) * 0.35;
-    there *= 1.0 - uSand * smoothstep(0.52, 0.72, s) * (0.55 + 0.45 * f);
+    there *= 1.0 - uBlown.x * smoothstep(0.52, 0.72, s) * (0.55 + 0.45 * f);
+  }
+  if (uBlown.y > 0.0) { // it is half there: patches of it go out, and come again, slowly, from the ground up
+    float gone = vnoise(vRest.xy * 3.2 + vec2(vHow.w * 23.0, -uTime * 0.22)) * 0.65 + vnoise(vRest.zy * 6.5 + vec2(uTime * 0.13, -uTime * 0.31)) * 0.35;
+    there *= 1.0 - uBlown.y * smoothstep(0.42, 0.66, gone + 0.16 * (1.0 - 2.0 * vRest.y)) * (1.0 - loose);
   }
   there *= 1.0 - smoothstep(0.55, 1.0, loose);
   there *= smoothstep(1.2, 3.0, vHow.z) * (1.0 - 0.75 * vFog);
@@ -186,15 +190,11 @@ void main() {
 #else
   float rim = x * x * (0.35 + 0.65 * x);
   float hides = clamp(uFilm.w * (0.35 + 0.75 * rim) + 0.4 * loose, 0.0, 0.85) * there;
-#if GHOST_STAGE == 2
-  if (uSoft <= 0.0) discard; // (a mirror's picture has none of its own)
-  float m = min(sceneMetres(), 990.0);
-  if (m < vHow.z) discard;
-  gl_FragDepth = mix(min(0.5 * (uProj.y - uProj.x * m) / m + 0.5, 0.999999), gl_FragCoord.z, min(0.9, hides * 1.2));
-  gl_FragColor = vec4(0.0);
-#else
   vec3 L = normalize(uLightDir);
   float moon = max(dot(N, L), 0.0), thin = 0.35 * max(-dot(N, L), 0.0); // (the light comes through it a little)
+#ifdef GHOST_PLANT
+  thin *= 2.2;
+#endif
   float lap = f * 1.1 + vRest.y * 0.8 + 0.35 * cloud + uTime * 0.05 + vHow.w;
   vec3 film = mix(uCool, uWarm, 0.5 + 0.5 * sin(6.28318 * lap));
 #ifdef GHOST_PLANT
@@ -207,10 +207,19 @@ void main() {
   vec3 skin = mix(film * form, had, uFilm.z * (1.0 - 0.6 * loose));
   vec3 night = uAmbient * (0.85 + 0.3 * N.y) + uLightColor * (0.16 + 1.05 * moon + thin);
   vec3 cold = skin * night * uFilm.x * (0.5 + 0.9 * rim + 0.5 * moon);
-  vec3 own = film * (rim * uFilm.y * (0.55 + 0.6 * moon) + 0.07 * uFilm.y) + skin * vNearby.rgb * 0.45 + uCool * loose * (1.0 - loose) * 1.5;
+  vec3 own = film * uFilm.y * (rim * (0.55 + 0.6 * moon) + 0.34 * form * (0.35 + 0.65 * f)) + skin * vNearby.rgb * 0.45 + uCool * loose * (1.0 - loose) * 1.5;
   float by = there * vNearby.w * (uSoft > 0.0 ? clamp((sceneMetres() - vHow.z) / 0.14 + 0.3, 0.0, 1.0) : 1.0); // (soft where it stands on the ground)
   by *= 0.78 + 0.44 * bayer4(gl_FragCoord.xy); // (the picture's own dither: it is never quite whole)
-  gl_FragColor = vec4(keepWhole(cold, own, 0.0) * by, min(hides * vNearby.w * by / max(there * vNearby.w, 1e-3), 0.85));
+  vec3 c = keepWhole(cold, own, 0.0) * by;
+#if GHOST_STAGE == 2
+  if (uSoft <= 0.0) discard; // (a mirror's picture has none of its own)
+  float m = min(sceneMetres(), 990.0);
+  if (m < vHow.z) discard;
+  float mine = clamp(2.6 * max(c.r, max(c.g, c.b)) + 0.3 * hides, 0.0, 0.92); // by how much of what is seen there is its own: where it gives no light the mist behind it is left whole, or it would stand there as a dark shape
+  gl_FragDepth = mix(min(0.5 * (uProj.y - uProj.x * m) / m + 0.5, 0.999999), gl_FragCoord.z, mine);
+  gl_FragColor = vec4(0.0);
+#else
+  gl_FragColor = vec4(c, min(hides * vNearby.w * by / max(there * vNearby.w, 1e-3), 0.85));
 #endif
 #endif
 }

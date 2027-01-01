@@ -20,7 +20,7 @@ const fract = (x: number): number => x - Math.floor(x);
 export function createDispersed(scene: THREE.Object3D, g: Game, lights: GlowLights, flecks: Flecks): Wonder {
   const D = DISPERSED;
   const rng = createRng(0x6b6e796e);
-  const ghosts = createGhosts(scene, D.asset, D.most, D.look, D.without, 0);
+  const ghosts = createGhosts(scene, D.asset, D.most, D.look, D.without, 0, D.gait);
   const about: (Shade | null)[] = Array.from({ length: D.most }, () => null);
   const drawn: Ghost[] = about.map(() => ({ x: 0, y: 0, z: 0, yaw: 0, size: 1, shown: 0, fray: 0, way: 1, seed: 0, bright: 1 }));
   const out: (Ghost | null)[] = about.map(() => null);
@@ -69,7 +69,8 @@ export function createDispersed(scene: THREE.Object3D, g: Game, lights: GlowLigh
           }
         }
       }
-      const [vx, vz] = f.dt > 0 ? [(me.x - was.x) / f.dt, (me.z - was.z) / f.dt] : [0, 0];
+      const leap = f.dt <= 0 || Math.hypot(me.x - was.x, me.z - was.z) / f.dt > 20; // (he has been put there: nobody runs so)
+      const [vx, vz] = leap ? [0, 0] : [(me.x - was.x) / f.dt, (me.z - was.z) / f.dt];
       [was.x, was.z] = [me.x, me.z];
       about.forEach((o, k) => {
         out[k] = null;

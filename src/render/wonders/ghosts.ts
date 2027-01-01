@@ -19,6 +19,7 @@ import { GHOST_BODY_VERT, GHOST_FRAG, GHOST_HEADER, GHOST_STAGE } from '../shade
 import { SKIN_BONE } from '../shaders/skin';
 import { drawnSoftly } from '../softParticles';
 import { worldUniforms } from '../worldMaterial';
+import { createGait, type Gait, type GaitDef } from './ghostGait';
 
 /** One of them as it is now. */
 export interface Ghost extends V3 {
@@ -38,7 +39,7 @@ export function ghostMeshes(scene: THREE.Object3D, vertexShader: string, uniform
   const lens = new THREE.Vector2();
   Object.assign(uniforms, {
     uSoftDepth: { value: null }, uSoft: { value: 0 }, uProj: { value: lens }, uCool: { value: new THREE.Vector3(...look.cool) }, uWarm: { value: new THREE.Vector3(...look.warm) },
-    uFilm: { value: new THREE.Vector4(look.veil, look.edge, look.own, look.hides) }, uSand: { value: look.sand },
+    uFilm: { value: new THREE.Vector4(look.veil, look.edge, look.own, look.hides) }, uBlown: { value: new THREE.Vector2(look.sand, look.waver) },
   });
   return [GHOST_STAGE.depth, GHOST_STAGE.light, GHOST_STAGE.mist].map((stage) => {
     const material = new THREE.ShaderMaterial({
@@ -95,7 +96,7 @@ export function flakedGeometry(model: CreatureModel, level: number, without: rea
   return geo;
 }
 
-interface Body { player: ModelPlayer; chains: ChainState; was: { x: number; z: number; yaw: number }; live: boolean }
+interface Body { player: ModelPlayer; gait: Gait | null; chains: ChainState; was: { x: number; z: number; yaw: number }; live: boolean }
 interface Made { model: CreatureModel; levels: { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute }[]; bodies: Body[]; rows: Float32Array; stride: number; bones: THREE.DataTexture; page: THREE.DataTexture; scratch: PoseScratch; mats: Float32Array }
 
 export interface Ghosts {
@@ -115,8 +116,8 @@ export interface Ghosts {
 
 const FAR = [11, 24] as const; // metres from the eye over which the coarser levels do
 
-/** `finest`: the level of detail the near ones are drawn at. */
-export function createGhosts(scene: THREE.Object3D, asset: string, most: number, look: GhostLook, without: readonly string[], finest = 1): Ghosts {
+/** `finest`: the level of detail the near ones are drawn at; `gait`: what its walk has over the living one's. */
+export function createGhosts(scene: THREE.Object3D, asset: string, most: number, look: GhostLook, without: readonly string[], finest = 1, gait?: GaitDef): Ghosts {
   const uniforms: Record<string, THREE.IUniform> = { ...worldUniforms, uBones: { value: null }, uStep: { value: SKIN_BONE.plain }, uPage: { value: null } };
   const levels = [0, 1].map(() => ghostMeshes(scene, GHOST_BODY_VERT, uniforms, look, {}, THREE.FrontSide));
   // three points that lie as a body's do: the programs are made by them
@@ -130,6 +131,7 @@ export function createGhosts(scene: THREE.Object3D, asset: string, most: number,
   let model: CreatureModel | undefined;
   const cut: THREE.InstancedBufferGeometry[] = []; // the levels made so far, one in a frame
   const place: Placement = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+  const bodyOf = (model: CreatureModel, phase: number): Body => ({ player: createModelPlayer(model), gait: gait ? createGait(model, gait) : null, chains: createChains(model, phase), was: { x: 0, z: 0, yaw: 0 }, live: false });
   const make = (model: CreatureModel, shapesOf: readonly THREE.InstancedBufferGeometry[]): Made => {
     const stride = (GHOST_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
     const rows = new Float32Array(stride * most);
@@ -147,7 +149,7 @@ export function createGhosts(scene: THREE.Object3D, asset: string, most: number,
       for (const m of meshes) m.geometry = geo;
       return { geo, row };
     });
-    const bodies = Array.from({ length: most }, (_, k): Body => ({ player: createModelPlayer(model), chains: createChains(model, (k * 0.618) % 1), was: { x: 0, z: 0, yaw: 0 }, live: false }));
+    const bodies = Array.from({ length: most }, (_, k) => bodyOf(model, (k * 0.618) % 1));
     return { model, levels: shapes, bodies, rows, stride, bones, page, scratch: createScratch(model.bones.length), mats: new Float32Array(model.bones.length * 12) };
   };
   const hide = (): void => {
@@ -182,7 +184,7 @@ export function createGhosts(scene: THREE.Object3D, asset: string, most: number,
     begin(k) {
       const m = made;
       if (!m) return;
-      m.bodies[k] = { player: createModelPlayer(m.model), chains: createChains(m.model, (k * 0.618 + 0.37) % 1), was: { x: 0, z: 0, yaw: 0 }, live: false };
+      m.bodies[k] = bodyOf(m.model, (k * 0.618 + 0.37) % 1);
     },
     draw(all, eye, wind, dt, time) {
       if (!made) return hide();
@@ -198,7 +200,8 @@ export function createGhosts(scene: THREE.Object3D, asset: string, most: number,
         const turned = body.live ? Math.atan2(Math.sin(ghost.yaw - body.was.yaw), Math.cos(ghost.yaw - body.was.yaw)) : 0;
         const travelled = body.live ? Math.hypot(ghost.x - body.was.x, ghost.z - body.was.z) : 0;
         [body.was.x, body.was.z, body.was.yaw, body.live] = [ghost.x, ghost.z, ghost.yaw, true];
-        const pose = body.player.update({ time, dt, kind: 'carried', move: null, frame: 0, frames: 1, travelled: travelled / ghost.size, turned, seed: ghost.seed });
+        const moved = body.player.update({ time, dt, kind: 'carried', move: null, frame: 0, frames: 1, travelled: travelled / ghost.size, turned, seed: ghost.seed });
+        const pose = body.gait ? body.gait(moved, dt, time, ghost.seed) : moved;
         [place.x, place.y, place.z, place.yaw, place.scale] = [ghost.x, ghost.y, ghost.z, ghost.yaw, ghost.size];
         boneMatrices(model, pose, place, scratch, mats, 0, body.chains, dt, time);
         const o = k * stride;

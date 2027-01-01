@@ -36,6 +36,8 @@ export interface Devil {
   tornFrom: number; // ...here
   tears: number; // seconds since it parted (below 0: it is whole)
   breaks: number; // seconds to the next parting
+  went: number; // metres it has gone
+  small: boolean;
   falls: number; // seconds since it let go (below 0: it has not)
   pause: number; // seconds it stands yet; below 0, seconds since it stood
 }
@@ -44,32 +46,33 @@ const between = (rng: Rng, [lo, hi]: readonly [number, number]): number => lo + 
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const TAU = Math.PI * 2;
 
-/** One at (x, z), `size` of the way from the smallest to the largest (0..1). */
-export function devilAt(rng: Rng, x: number, z: number, size: number): Devil {
+/** One at (x, z), `size` of the way from the smallest to the largest (0..1); or a small one, that soon falls. */
+export function devilAt(rng: Rng, x: number, z: number, size: number, small = false): Devil {
   const D = SNOW_DEVILS;
   const mix = ([lo, hi]: readonly [number, number], t: number): number => lo + (hi - lo) * t;
   return {
     x, y: surface(x, z), z, vx: 0, vz: 0, tx: 0, tz: 0, sx: 0, sz: 0,
-    high: mix(D.high, size), wide: mix(D.wide, 0.7 * size + 0.3 * rng()), spin: mix(D.spin, 1 - size) * (rng() < 0.5 ? -1 : 1), turn: rng() * TAU, seed: rng(),
+    high: mix(small ? D.small.high : D.high, size), wide: small ? D.small.wide * (0.8 + 0.4 * size) : mix(D.wide, 0.7 * size + 0.3 * rng()), small, went: 0, spin: mix(D.spin, 1 - size) * (rng() < 0.5 ? -1 : 1), turn: rng() * TAU, seed: rng(),
     age: 0, stays: between(rng, D.stays), grown: 0, skirt: 0, shown: 0, torn: 0, tornAt: 0.5, tornFrom: 0.5, tears: -1, breaks: between(rng, D.breaks), falls: -1, pause: 0,
   };
 }
 
-/** Somewhere about `eye` where one may get up, or null where this try finds none. */
+/** Somewhere about `eye` where one may get up, or null where this try finds none: never a second one near. */
 export function placeFor(rng: Rng, w: Solids, eye: { x: number; z: number }, others: readonly Devil[]): { x: number; z: number } | null {
   const D = SNOW_DEVILS;
   const [a, r] = [rng() * TAU, D.from + (D.to - D.from) * Math.sqrt(rng())];
   const [x, z] = [eye.x + Math.sin(a) * r, eye.z + Math.cos(a) * r];
+  if (r < D.apart + 6 && others.some((o) => Math.hypot(o.x - eye.x, o.z - eye.z) < D.apart + 6)) return null;
   if (!bears(D.region, x, z, D.court) || others.some((o) => Math.hypot(o.x - x, o.z - z) < 20)) return null;
   return gapAt(w, x, z, D.walls + 1).room > D.walls ? { x, z } : null;
 }
 
-/** One moment of its life. `wind`: the way the land's wind blows; `blows`: how hard (1 on a calm night). False once there is nothing left of it. */
-export function walk(d: Devil, dt: number, w: Solids, seen: Seen, wind: { x: number; z: number }, blows: number, rng: Rng): boolean {
+/** One moment of its life. `wind`: the way the land's wind blows; `blows`: how hard (1 on a calm night); `shy`: how near it comes to him. False once there is nothing left of it. */
+export function walk(d: Devil, dt: number, w: Solids, seen: Seen, wind: { x: number; z: number }, blows: number, rng: Rng, shy: number = SNOW_DEVILS.shy): boolean {
   const D = SNOW_DEVILS;
   d.age += dt;
   const calm = seen.peace;
-  if (d.falls < 0 && (d.age > d.stays || calm < 0.95)) d.falls = 0;
+  if (d.falls < 0 && (d.age > d.stays || (d.small && d.went > D.small.runs) || calm < 0.95)) d.falls = 0;
   if (d.falls >= 0) d.falls += dt * (calm < 0.95 ? 2 : 1);
   const over = d.falls < 0 ? 0 : d.falls / D.falls;
   if (over >= 1) return false;
@@ -95,8 +98,9 @@ export function walk(d: Devil, dt: number, w: Solids, seen: Seen, wind: { x: num
   let [wx, wz] = [Math.sin(along) * pace, Math.cos(along) * pace];
   const [hx, hz] = [d.x - seen.me.x, d.z - seen.me.z];
   const near = Math.hypot(hx, hz) || 1e-3;
-  if (near < D.shy * 1.8) {
-    const k = 4.5 * (1 - near / (D.shy * 1.8));
+  const keep = shy > D.shy ? shy : D.shy * 1.8;
+  if (near < keep) {
+    const k = 4.5 * (1 - near / keep) * (shy > D.shy ? 2 : 1);
     [wx, wz] = [wx + (hx / near) * k, wz + (hz / near) * k];
   }
   const g = gapAt(w, d.x + d.vx * 0.5, d.z + d.vz * 0.5, D.walls + 1.5);
@@ -108,8 +112,10 @@ export function walk(d: Devil, dt: number, w: Solids, seen: Seen, wind: { x: num
   const ease = 1 - Math.exp(-dt * 1.3);
   [d.vx, d.vz] = [d.vx + (wx - d.vx) * ease, d.vz + (wz - d.vz) * ease];
   const [nx, nz] = [d.x + d.vx * dt, d.z + d.vz * dt];
-  if (bears(D.region, nx, nz, D.court, 0.9)) [d.x, d.z] = [nx, nz];
-  else {
+  if (bears(D.region, nx, nz, D.court, 0.9)) {
+    d.went += Math.hypot(nx - d.x, nz - d.z);
+    [d.x, d.z] = [nx, nz];
+  } else {
     [d.vx, d.vz] = [0, 0];
     if (d.falls < 0) d.falls = 0;
   }

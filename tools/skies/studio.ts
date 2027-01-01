@@ -149,7 +149,7 @@ function shoot(s: SkyShot): { png: string; mean: number; ms: number } {
 }
 
 /** How one of the wonders is looked at: how far off, from which way round (degrees), how much higher than it, through what lens, which of them (0 the nearest), and how many pictures so many seconds apart. */
-export interface WonderShot { name: string; out: number; bear: number; up: number; fov: number; nth: number; run: number; frames: number; gap: number }
+export interface WonderShot { name: string; out: number; bear: number; up: number; fov: number; nth: number; run: number; frames: number; gap: number; follow?: boolean }
 
 async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; mean: number; ms: number }[]> {
   await loadCreatureModels([CITY_MEMORY, DISPERSED].filter((d) => d.region === s.region).map((d) => d.asset)); // (the game has read them at its start)
@@ -179,6 +179,10 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
     camera.updateMatrixWorld();
   };
   aim();
+  const follow = (): void => { // the eye stays, and looks after it
+    const now = w.follow ? [...(wonders.places()[w.name] ?? [])].sort((p, q) => Math.hypot(p.x - it.x, p.z - it.z) - Math.hypot(q.x - it.x, q.z - it.z))[0] : undefined;
+    if (now) Object.assign(it, now);
+  };
   if (ground) { // the land under it
     scene.remove(ground);
     const geo = ground.geometry;
@@ -190,6 +194,7 @@ async function shootWonder(s: SkyShot, w: WonderShot): Promise<{ png: string; me
   const out: { png: string; mean: number; ms: number }[] = [];
   for (let f = 0; f < w.frames; f++) {
     if (f) run(w.gap);
+    follow();
     NIGHT.hurried = ((((s.phase - CLOCK.start) * CLOCK.night - clock) % CLOCK.night) + CLOCK.night) % CLOCK.night;
     aim();
     for (let k = 0; k < (f ? 1 : 3); k++) frame(s, foot, 1 / 60);

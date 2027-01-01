@@ -80,9 +80,9 @@ function fern(): THREE.BufferGeometry {
   const s = new Shape();
   const rng = createRng(0x6665726e);
   const line = Array.from({ length: 8 }, (_, k): P3 => [0.34 * (k / 7) ** 2, (k / 7) * 3.7, 0.16 * Math.sin(k * 0.6)]);
-  s.stem(line, line.map((_, k) => 0.23 - 0.012 * k + (k % 2 ? 0.025 : 0)), 7, BARK, () => 0);
+  s.stem(line, line.map((_, k) => 0.17 - 0.008 * k + (k % 2 ? 0.02 : 0)), 7, BARK, () => 0);
   const top = line[7]!;
-  for (let k = 0; k < 13; k++) s.frond(top, (k / 13) * TAU + rng() * 0.25, 2.7 + 0.7 * rng(), 1.1 + 0.5 * rng(), 2.1 + 0.8 * rng(), 0.42, 13, GREEN, PALE);
+  for (let k = 0; k < 17; k++) s.frond(top, k * 2.39996 + rng() * 0.2, 2.3 + 0.8 * rng(), 0.7 + 0.9 * (k / 17), 1.9 + 0.9 * rng(), 0.5, 19, GREEN, PALE);
   for (let k = 0; k < 4; k++) s.frond(top, (k / 4) * TAU + 0.5, 0.9, 1.5, 0.5, 0.16, 7, PALE, PALE); // (young ones, that stand up yet)
   return s.geometry();
 }
@@ -116,9 +116,9 @@ function calamite(): THREE.BufferGeometry {
 function cycad(): THREE.BufferGeometry {
   const s = new Shape();
   const rng = createRng(0x63796361);
-  const line = Array.from({ length: 6 }, (_, k): P3 => [0, k * 0.22, 0]);
-  s.stem(line, [0.42, 0.5, 0.49, 0.46, 0.4, 0.22], 9, BARK, () => 0);
-  for (let k = 0; k < 20; k++) s.frond([0, 1.05, 0], k * 2.39996, 1.5 + 0.5 * rng(), 0.35 + 1.25 * ((k % 7) / 7), 0.7 + 0.5 * rng(), 0.24, 10, GREEN, [0.72, 0.72, 0.5]);
+  const line = Array.from({ length: 15 }, (_, k): P3 => [0.05 * Math.sin(k * 0.3), k * 0.1, 0]);
+  s.stem(line, line.map((_, k) => (0.21 + 0.03 * Math.sin(k * 0.22)) * (k % 2 ? 1.05 : 0.97) * (k === 14 ? 0.5 : 1)), 8, BARK, () => 0); // (rough with the stumps of old leaves)
+  for (let k = 0; k < 24; k++) s.frond([0, 1.4, 0], k * 2.39996, 1.5 + 0.5 * rng(), 0.35 + 1.25 * ((k % 7) / 7), 0.7 + 0.5 * rng(), 0.24, 10, GREEN, [0.72, 0.72, 0.5]);
   return s.geometry();
 }
 

@@ -19,6 +19,8 @@ export const SNOW_DEVILS = {
   near: 124, // ...beyond which none is drawn, and they thin over the last `rise` of it
   rise: 26,
   high: [10, 30] as readonly [number, number], // metres
+  small: { one: 1 / 3, high: [4, 8] as readonly [number, number], wide: 0.55, runs: 20 }, // one in three is a small one: how high, how wide, and how many metres it runs before it falls
+  apart: 46, // metres: never more than one is nearer to him than this
   wide: [0.9, 1.9] as readonly [number, number], // metres from the middle to its edge where it is widest, far up; its foot is a quarter of that
   stays: [26, 62] as readonly [number, number], // seconds it walks
   forms: 4.2, // seconds it takes to stand up
@@ -31,8 +33,11 @@ export const SNOW_DEVILS = {
   walls: 3.2, // metres it keeps from walls and rocks, and...
   court: 6, // ...from the edge of a horror's court
   snow: [0.8, 0.86, 0.94] as Vec3, // the colour of the snow in it
-  thick: 0.5, // how much of what is behind it one sheet hides where it is thickest
-  moon: 1.15, // how strongly the moon lights it
+  thick: 1.5, // how much a metre of its thickest snow hides
+  skirt: { reach: 4.6, high: 1.9, thick: 0.62, drag: 1.3 }, // metres: how far out its foot throws the snow (by how wide it is), how high; how much a metre of that hides; and how many times so far it trails behind one that runs
+  grains: 620,
+  moon: 0.95, // how strongly the moon lights it...
+  glint: 1.3, // ...and, more, what of it stands before the moon
   aurora: { low: [0.3, 0.72, 1] as Vec3, high: [1, 0.66, 0.58] as Vec3, strong: 0.2, lap: 23 }, // what falls on it from over it: the curtains' blue and the rose at their hems, and the seconds of one's going over
   sound: { set: 'gust', gain: 0.16, range: 34, every: [5, 9] as readonly [number, number] },
 } as const;
@@ -46,6 +51,7 @@ export interface GhostLook {
   own: number; // how much of the living thing's own colours it still has
   hides: number; // of what is behind it
   sand: number; // how deep what blows through it cuts
+  waver: number; // how far it goes out in patches that wander over it
 }
 
 /**
@@ -74,8 +80,8 @@ export const CITY_MEMORY = {
   turns: 0.66, // how far through it is when one of them turns to whoever is looking
   gust: 0.14, // how loud the wind is that brings it
   light: { reach: 4.4, gain: 0.3, tint: [0.72, 0.86, 1] as Vec3 },
-  look: { cool: [0.56, 0.8, 1], warm: [1, 0.84, 0.62], veil: 0.62, edge: 0.62, own: 0.42, hides: 0.42, sand: 0.75 } as GhostLook,
-  garden: { most: 16, off: [6.2, 9.5] as readonly [number, number], step: 4.2, size: [0.75, 1.2] as readonly [number, number], look: { cool: [0.62, 0.82, 1], warm: [1, 0.9, 0.74], veil: 0.4, edge: 0.3, own: 0.5, hides: 0.24, sand: 0.9 } as GhostLook },
+  look: { cool: [0.56, 0.8, 1], warm: [1, 0.84, 0.62], veil: 0.42, edge: 0.86, own: 0.3, hides: 0.42, sand: 0.75, waver: 0 } as GhostLook,
+  garden: { most: 16, clear: 14, off: [6.2, 9.5] as readonly [number, number], step: 4.2, size: [0.75, 1.2] as readonly [number, number], look: { cool: [0.62, 0.82, 1], warm: [1, 0.9, 0.74], veil: 0.4, edge: 0.34, own: 0.5, hides: 0.24, sand: 0.8, waver: 0 } as GhostLook },
 } as const;
 
 /**
@@ -99,8 +105,9 @@ export const DISPERSED = {
   pace: 0.82, // m/s
   pair: 0.3, // how often two go side by side...
   apart: 1.15, // ...so many metres from one another
+  gait: { shoulders: 0.13, lean: 0.045, nod: 0.05, gaze: 0.34, arms: 0.3 }, // what its walk has over the living one's: how far the shoulders, the trunk, the head and the arms go by how far the legs are apart (radians to a radian), and how far it looks to either side (radians)
   room: 0.7,
   motes: { of: 46, size: 0.05, strong: 0.85, tint: [0.45, 0.76, 1] as Vec3 },
   light: { reach: 3.2, gain: 0.42, tint: [0.45, 0.72, 1] as Vec3 },
-  look: { cool: [0.42, 0.74, 1], warm: [0.9, 0.95, 1], veil: 0.85, edge: 0.6, own: 0.5, hides: 0.46, sand: 0 } as GhostLook,
+  look: { cool: [0.42, 0.74, 1], warm: [0.9, 0.95, 1], veil: 0.8, edge: 0.6, own: 0.45, hides: 0.44, sand: 0, waver: 0.4 } as GhostLook,
 } as const;

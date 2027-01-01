@@ -9,14 +9,17 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { FX } from '../src/data/tuning';
 import { CITY_MEMORY, DISPERSED, SNOW_DEVILS } from '../src/data/wondersFar';
-import { parseModel } from '../src/render/models/modelFormat';
+import { type CreatureModel, parseModel } from '../src/render/models/modelFormat';
+import { createModelPlayer } from '../src/render/models/modelPlayer';
+import { boneMatrices, createScratch } from '../src/render/models/modelPose';
 import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { type Devil, devilAt, placeFor, walk } from '../src/render/wonders/devilLife';
 import { pass, type Shade, shadesAt } from '../src/render/wonders/dispersedLife';
 import { gapAt } from '../src/render/wonders/footing';
+import { createGait } from '../src/render/wonders/ghostGait';
 import { createGhosts, flakedGeometry, type Ghost } from '../src/render/wonders/ghosts';
 import { remember, type Vision, visionAt } from '../src/render/wonders/memoryLife';
-import { devilGeometry } from '../src/render/wonders/snowDevils';
+import { boundGeometry, grainGeometry } from '../src/render/wonders/snowDevils';
 import { signPlace } from '../src/systems/checkpoints';
 import { createWorldGame } from '../src/systems/game';
 import { chunkContent } from '../src/world/chunks';
@@ -87,6 +90,30 @@ describe('the snow devils', () => {
     expect(walked / places.length).toBeGreaterThan(12);
   });
 
+  it('are small, one in three, and those run twenty metres and fall', () => {
+    const me = places[0]!;
+    const rng = createRng(21);
+    const at = raised(me, 21)!;
+    const d = devilAt(rng, at.x, at.z, 0.5, true);
+    expect(d.high).toBeLessThan(SNOW_DEVILS.high[0]);
+    let seconds = 0;
+    while (walk(d, DT, W, seenAt(me.x, me.z), WIND, 1, rng)) seconds += DT;
+    expect(d.went).toBeLessThan(SNOW_DEVILS.small.runs + 16);
+    expect(seconds).toBeGreaterThan(SNOW_DEVILS.forms);
+    expect(seconds).toBeLessThan(40);
+  });
+
+  it('are never two of them near', () => {
+    const me = places[0]!;
+    const rng = createRng(8);
+    const one = raised(me, 5)!;
+    [one.x, one.z] = [me.x + 30, me.z];
+    for (let k = 0; k < 600; k++) {
+      const at = placeFor(rng, W, me, [one]);
+      if (at) expect(Math.hypot(at.x - me.x, at.z - me.z)).toBeGreaterThan(SNOW_DEVILS.apart);
+    }
+  });
+
   it('are gone in two seconds when there is a fight', () => {
     const d = raised(places[0]!, 7)!;
     const rng = createRng(3);
@@ -103,11 +130,12 @@ describe('the snow devils', () => {
   });
 
   it('are of whole triangles', () => {
-    const geo = devilGeometry();
-    const n = geo.getAttribute('aSheet').count;
-    expect(geo.index!.count % 3).toBe(0);
-    expect(Math.max(...(geo.index!.array as unknown as number[]))).toBeLessThan(n);
-    expect(geo.getAttribute('position').count).toBe(n);
+    for (const [geo, name] of [[boundGeometry(5), 'aRing'], [grainGeometry(40), 'aGrain']] as const) {
+      const n = geo.getAttribute(name).count;
+      expect(geo.index!.count % 3).toBe(0);
+      expect(Math.max(...(geo.index!.array as unknown as number[]))).toBe(n - 1);
+      expect(geo.getAttribute('position').count).toBe(n); // (kindsAhead.ts makes the programs of what has one)
+    }
   });
 });
 
@@ -227,6 +255,43 @@ describe('the dispersed', () => {
   });
 });
 
+const modelOf = (asset: string): CreatureModel => {
+  const b = readFileSync(`public/creatures/models/${asset}.s7m`);
+  return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+};
+
+describe('the walk of the dispersed', () => {
+  it('goes through the whole body: the shoulders against the legs, the head after them, and all of it settles when they stand', () => {
+    const model = modelOf(DISPERSED.asset);
+    const [player, gait, s, mats] = [createModelPlayer(model), createGait(model, DISPERSED.gait), createScratch(model.bones.length), new Float32Array(model.bones.length * 12)];
+    const bone = (name: string): number => model.bones.findIndex((b) => b.name === name);
+    /** Which way a bone faces, radians about the upright. */
+    const facing = (b: number): number => {
+      const [x, y, z, w] = [s.wq[b * 4]!, s.wq[b * 4 + 1]!, s.wq[b * 4 + 2]!, s.wq[b * 4 + 3]!];
+      return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y));
+    };
+    const at = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+    const row: { chest: number; head: number; legs: number }[] = [];
+    for (let k = 0; k < 600; k++) {
+      const pace = k < 420 ? DISPERSED.pace : 0;
+      at.z += pace / 60;
+      const pose = gait(player.update({ time: k / 60, dt: 1 / 60, kind: 'carried', move: null, frame: 0, frames: 1, travelled: pace / 60, turned: 0, seed: 0.3 }), 1 / 60, 0, 0);
+      boneMatrices(model, pose, at, s, mats, 0);
+      row.push({ chest: facing(bone('chest')), head: facing(bone('head')), legs: s.wp[bone('footL') * 3 + 2]! - s.wp[bone('footR') * 3 + 2]! });
+    }
+    const walked = row.slice(180, 420);
+    const range = (v: readonly number[]): number => Math.max(...v) - Math.min(...v);
+    expect(range(walked.map((r) => r.chest)) * 57.3).toBeGreaterThan(6);
+    expect(range(walked.map((r) => r.head)) * 57.3).toBeGreaterThan(0.8);
+    expect(range(walked.map((r) => r.head))).toBeLessThan(range(walked.map((r) => r.chest))); // (it looks where it goes)
+    const mean = (f: (r: (typeof row)[number]) => number): number => walked.reduce((a, r) => a + f(r), 0) / walked.length;
+    const [c, l] = [mean((r) => r.chest), mean((r) => r.legs)];
+    expect(mean((r) => (r.chest - c) * (r.legs - l))).toBeGreaterThan(0); // the left foot before: the left shoulder (+x) turned back
+    expect(range(row.slice(540).map((r) => r.chest)) * 57.3).toBeLessThan(1.5);
+    expect(row.every((r) => Number.isFinite(r.chest + r.head))).toBe(true);
+  });
+});
+
 describe('a ghost\'s body', () => {
   afterAll(() => void vi.unstubAllGlobals());
 
@@ -267,8 +332,7 @@ describe('a ghost\'s body', () => {
 
   it('is the creature\'s own, in flakes that share no point, without what it is not to have', () => {
     for (const [asset, without] of [[CITY_MEMORY.asset, CITY_MEMORY.without], [DISPERSED.asset, DISPERSED.without]] as const) {
-      const b = readFileSync(`public/creatures/models/${asset}.s7m`);
-      const model = parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+      const model = modelOf(asset);
       for (const name of without) expect(model.parts.map((p) => p.name)).toContain(name);
       for (const clip of ['idle', 'walk', 'turn']) expect(model.clips.has(clip)).toBe(true);
       const whole = flakedGeometry(model, 1, []);

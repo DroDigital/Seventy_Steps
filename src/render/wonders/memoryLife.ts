@@ -132,7 +132,7 @@ export function visionAt(rng: Rng, w: Solids, me: { x: number; z: number }, ahea
   for (const side of [-1, 1]) for (let t = -C.long; t <= C.long; t += C.garden.step) {
     if (garden.length >= C.garden.most || rng() < 0.22) continue;
     const p = at(side * between(rng, C.garden.off), t + (rng() - 0.5) * 2);
-    if (!bears(C.region, p.x, p.z, 2, 0.6) || gapAt(w, p.x, p.z, 0.7).room < 0.6 || !free(p.x, p.z) || Math.hypot(p.x - me.x, p.z - me.z) < C.shy[1]) continue;
+    if (!bears(C.region, p.x, p.z, 2, 0.6) || gapAt(w, p.x, p.z, 0.7).room < 0.6 || !free(p.x, p.z) || Math.hypot(p.x - me.x, p.z - me.z) < C.garden.clear) continue;
     garden.push({ x: p.x, y: surface(p.x, p.z), z: p.z, yaw: rng() * TAU, size: between(rng, C.garden.size), form: rng(), seed: rng(), shown: 0 });
   }
   return { x, z, dx, dz, age: 0, stays: between(rng, C.stays), over: -1, walkers, garden, turned: false };
