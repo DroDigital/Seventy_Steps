@@ -257,10 +257,10 @@ index aa00f44e8..e4badf321 100644
    const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..47be380f0
+index 000000000..46c2cb3e6
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,204 @@
 +/**
 + * The bodies of the great adversaries as they are drawn, for the investigator to be held off by (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he sees it: each foot where it was set down, a head that looks round at
@@ -392,7 +392,12 @@ index 000000000..47be380f0
 +  g.events.on('BossPhase', ({ entity, phase }) => {
 +    if (phase > 0 && g.ecs.c.fight.has(entity)) bodies.get(entity)?.player.act('phase', begun(entity), phase);
 +  });
-+  g.events.on('BodyAct', ({ entity, act }) => bodies.get(entity)?.player.act(act, seaTimeOf(g)));
++  const bidden = new Map<Entity, { act: string; at: number }>(); // what a body was bid before it was first posed here (Ghatanothoa comes up out of the floor as his scene opens)
++  g.events.on('BodyAct', ({ entity, act }) => {
++    const b = bodies.get(entity);
++    if (b) b.player.act(act, seaTimeOf(g));
++    else if (g.ecs.c.body.get(entity)?.solid) bidden.set(entity, { act, at: seaTimeOf(g) });
++  });
 +
 +  /** The body of `e` in the shape it has now; undefined for one that is not drawn as its model. */
 +  const bodyNow = (e: Entity): Living | undefined => {
@@ -411,6 +416,9 @@ index 000000000..47be380f0
 +      press: def.squeeze && createPress(model, def.squeeze), x: tr.pos.x, z: tr.pos.z, yaw: tr.yaw, frame: -Infinity,
 +    };
 +    if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // (an act begun in the body it leaves goes on in the new one)
++    const bid = bidden.get(e);
++    if (bid) b.player.act(bid.act, bid.at);
++    bidden.delete(e);
 +    bodies.set(e, b);
 +    return b;
 +  };
@@ -426,7 +434,7 @@ index 000000000..47be380f0
 +      const post = g.ecs.c.body.get(e)!.post;
 +      const at = {
 +        id: e, def: b.def, x: tr.pos.x, y: tr.pos.y + hoverOf(g.ecs.c.brain.get(e)) + aloftLift(g.ecs.c.actor.get(e)), z: tr.pos.z,
-+        yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 0, voice: 0,
++        yaw: post ?? tr.yaw, facing: post === undefined ? undefined : tr.yaw, alpha: 1, voice: 0, // (as this step leaves it: what the picture comes to as the next begins)
 +      };
 +      const time = seaTimeOf(g);
 +      const dt = Math.min(0.1, (g.frame - b.frame) * TICK);
@@ -1971,10 +1979,10 @@ index 000000000..f3cdd19c2
 +  });
 +});
 diff --git a/tests/drawnBody.ts b/tests/drawnBody.ts
-index cd26a74cb..9212f8aad 100644
+index cd26a74cb..a03e2a0ac 100644
 --- a/tests/drawnBody.ts
 +++ b/tests/drawnBody.ts
-@@ -1,77 +1,85 @@
+@@ -1,77 +1,88 @@
  /**
   * A great adversary's body as the player sees it while the game runs, for tests and measures of what is drawn against what the simulation knows
   * (render/models/modelViews.ts `draw`): its clips, its gait on the ground it covers, the life laid over them, what hangs from it. Asked once after
@@ -2028,19 +2036,23 @@ index cd26a74cb..9212f8aad 100644
 +  const seed = seedOf(e);
    let on: { model: CreatureModel; player: ModelPlayer; chains: ChainState; scratch: PoseScratch; mats: Float32Array } | undefined;
    let was: { x: number; z: number; yaw: number } | undefined;
+-  g.events.on('BossPhase', ({ entity }) => {
 +  let caps: Float32Array | undefined;
 +  let owed = 0; // pictures yet to be drawn, of the time that has gone by
 +  let drawnAt = -Infinity;
-   g.events.on('BossPhase', ({ entity }) => {
++  g.events.on('BossPhase', ({ entity, phase }) => {
      const f = c.fight.get(entity);
 -    if (entity === e && f) on?.player.act('phase', time + (actBegins(f) - f.frames) / 60, f.phase);
-+    if (entity === e && f) on?.player.act('phase', seaTimeOf(g) + (actBegins(f) - f.frames) / 60, f.phase);
++    if (entity === e && f && phase > 0) on?.player.act('phase', seaTimeOf(g) + (actBegins(f) - f.frames) / 60, f.phase);
 +  });
++  g.events.on('BodyAct', ({ entity, act }) => {
++    if (entity === e) on?.player.act(act, seaTimeOf(g));
+   });
 +  g.events.on('Teleported', ({ entity }) => {
 +    if (entity !== e || !on) return;
 +    was = { x: Infinity, z: 0, yaw: 0 };
 +    on.chains.live = on.chains.drape.live = false;
-   });
++  });
 +  const draw = (alpha: number): void => {
 +    const tr = c.transform.get(e)!;
 +    const asset = assetAt(def, c.fight.get(e)?.phase)!;

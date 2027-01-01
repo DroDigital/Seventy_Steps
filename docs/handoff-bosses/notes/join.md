@@ -6,3 +6,8 @@
 - data lines of keziah/orne/nyar_eldritch put in. Order in the life: keepSwing, upheld (trunk), hands to wounds, deathFall (moves the whole, keeps hands/feet), held things, fallen, wielded, limp rope.
 - fallen.ts now remembers how far the dying body had been moved when a thing came off (stays there, does not slide along); what is off is not felt by deathFall.
 - measuring: join/lies.mjs + lies.sh (now/was/e1/e2/e3) -> l_*.jsonl, cmp.py; cost.mjs; sheet.sh (before/after film -> film/join/). tests.sh <prefix> runs all tests in two halves (t0.* = first run after the merge).
+- lying.ts: proved without goesOver (shub worst snap 15, ss_check 236, e3 48). Added: a limb whose whole root is further down than it is long is as its clip has it (`under`/`sunk`, LIES.hauls): Cthulhu's arrival had his feelers stand up on his face under the sea. Last unfold may not push below ground (`raised`, LIES.gives): Martin's rope 9% under in undertow_burst.
+- skinStray: new flag `grows` (head out of a thick neck), high_priest_eldritch's skin line: test passes as it stands.
+- deathFall: lies/trails/limp bones not felt; body that goes down into ground (DEATH_FALL.sinks) held by nothing (cthulhu, martins, nyar_eldritch).
+- hastur lies s[2-7] (was [5-7]: 19% under in stride@2, springs). film/join/hastur_rags.png good.
+- t1 failures to mend: bossGround cthulhu (bent 62.9; onLegs after drown_burst), nug onLegs 3.09%.

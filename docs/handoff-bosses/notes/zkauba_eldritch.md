@@ -11,3 +11,4 @@
 - round 3: trunk arms now along:true (back = fly open), leg softened, head-wipe arm lowered for heavy. Now player view + stand + tests.
 - head wipe settled (arm -24/fore -31, late .2). Snout wipe habit: forearm must not go past upright (arm -62, fore +4).
 - tests pass (18). Now finals.
+- claws: heavy overshot the crown, lowered; all tests pass; finals filmed. Only the report is left.

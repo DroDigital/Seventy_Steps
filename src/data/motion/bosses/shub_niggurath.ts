@@ -26,11 +26,11 @@ const bowed = (way: number, deg: number): Turn => {
 /** `over` of a stroke's own time, as `more` has it: later by so much of it, and over so much sooner. */
 const within = ({ from = 0, to = 1, ...more }: More, later: number, sooner = 1): More => ({ ...more, from: from + later * (to - from), to: from + sooner * (to - from) });
 
-/** One mouth comes open: the jaw falls, the long upper lip is drawn up off it, and the muzzle is lifted as a goat's is that calls. */
+/** One mouth comes open: the jaw falls, the long upper lip is drawn up off it, and the muzzle is put out and down at who is there (who looks up into it: lifted, it would hide its throat). */
 const gapes = (k: number, deg: number, more: More = {}): readonly MotionStroke[] => [
   { hold: 0.45, ...more, bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], deg), side: 'own' },
   { hold: 0.45, ...more, bones: new RegExp(`^lip${k}$`), turn: bowed(MOUTHS[k], -0.5 * deg), side: 'own' },
-  { hold: 0.35, ...more, bones: new RegExp(`^mouth${k}$`), turn: bowed(MOUTHS[k], -0.45 * deg), side: 'own' },
+  { hold: 0.35, ...more, bones: new RegExp(`^mouth${k}$`), turn: bowed(MOUTHS[k], 0.3 * deg), side: 'own' },
 ];
 
 /** And bleats: it shakes all the while, and the beard after it. */
@@ -217,11 +217,11 @@ export const MOTION: Motion = {
     shy: [{ bones: /^hang\d+[abc]$/, deg: 8, reach: 0.2 }],
     light: [{ at: /^(horns|vapour|ropes|roots)$/, share: 0.25 }],
     own: [
-      { at: /^cloud$/, over: 1, does: [...leans(-7, 0, 0, { toward: true, to: 0.7, hold: 0.45 }), ...boils(0.28, { from: 0.14 })] }, // it gives, and from under the place the whole of her boils up
+      { at: /^cloud$/, over: 1, does: [...leans(-5, 0, 0, { toward: true, to: 0.7, hold: 0.45 }), ...boils(0.28, { from: 0.14 })] }, // it gives, and from under the place the whole of her boils up
       { at: /^vapour$/, over: 1, does: [ // there was nothing there: it shuts again behind the blade
         { bones: /^bank\d[a-d]$/, turn: [0, 24, 0], hold: 0.4 },
         { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [-0.32, -0.16, -0.32], side: 'own', to: 0.45, hold: 0.3 },
-        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [0.2, 0.14, 0.2], side: 'own', from: 0.4 },
+        { bones: /^lobe[0-7]$/, turn: [0, 0, 0], size: [0.15, 0.12, 0.15], side: 'own', from: 0.4 },
       ] },
       { at: /^horns$/, over: 1, does: [{ bones: /^horn[LR]\d$/, turn: [-9, 0, 0], along: true, side: 'own', hold: 0.35, late: 0.05, to: 0.8 }, { bones: /^top$/, turn: [-5, 9, 0], along: true, hold: 0.4 }] }, // they are torn aside as smoke is, and curl up again
       { at: /^mouths$/, over: 0.95, does: [ // that side of her cries out at once; the others take it up after
@@ -229,20 +229,20 @@ export const MOTION: Motion = {
         ...bleats(1, 34, { to: 0.75, hold: 0.55 }), ...bleats(7, 30, { from: 0.16, to: 0.85 }), ...bleats(2, 30, { from: 0.28, to: 0.92 }), ...bleats(3, 30, { from: 0.36 }), ...bleats(6, 30, { from: 0.4 }), ...bleats(4, 30, { from: 0.48 }), ...bleats(5, 30, { from: 0.44 }),
       ] },
       { at: /^belly$/, over: 1.05, does: [ // the bag of it is swung away under her, and she is heaved up off it on all her legs
-        { bones: /^(belly|womb)$/, turn: [18, 0, 0], along: true, hold: 0.25, to: 0.6 },
-        { bones: /^(belly|womb)$/, turn: [-9, 0, 0], along: true, hold: 0.2, from: 0.5 },
+        { bones: /^belly$/, turn: [9, 0, 0], along: true, hold: 0.3, to: 0.6 },
+        { bones: /^womb$/, turn: [12, 0, 0], along: true, hold: 0.25, from: 0.06, to: 0.7 },
         { bones: /^low$/, turn: [0, 0, 0], move: [0, 0.035, 0], side: 'own', hold: 0.45 },
         ...leans(6, 0, 0, { toward: true, from: 0.1, hold: 0.4 }),
         ...turnsOver(0.8, { from: 0.1 }),
       ] },
       { at: /^womb$/, over: 1.2, does: [ // "the All-Mother": she goes down over it, and her roots and her ropes close about it
         { bones: /^low$/, turn: [0, 0, 0], move: [0, -0.05, 0], side: 'own', hold: 0.55 },
-        ...splays(-20, { hold: 0.5, from: 0.05 }),
+        ...splays(-10, { hold: 0.5, from: 0.05 }),
         ...bleats(1, 34, { from: 0.1 }, 8), ...bleats(2, 32, { from: 0.14 }, 8), ...bleats(7, 32, { from: 0.06 }, 8),
         { bones: /^(rope1_\d+)$/, turn: [0, 7, 0], side: 'own', hold: 0.45, from: 0.1 }, { bones: /^rope0_\d+$/, turn: [0, -7, 0], side: 'own', hold: 0.45, from: 0.14 },
       ] },
       { at: /^ropes$/, over: 1, does: [{ bones: /^rope\d_([3-9]|1[01])$/, turn: [0, 9, 0], hold: 0.4, late: 0.02, to: 0.75 }, ...leans(0, 0, 4, { side: 'far', hold: 0.3 })] }, // it writhes; she does not care
-      { at: /^roots$/, over: 0.9, does: [...splays(22, { beats: 2 })] }, // they knock together as boughs do
+      { at: /^roots$/, over: 0.9, does: [...splays(17, { beats: 2 })] }, // they knock together as boughs do
       { at: /^leg_\d$/, over: 0.95, does: [ // the leg gives, and the weight of her comes down on that side
         { bones: /^low$/, turn: [5, 0, 0], move: [0, -0.03, 0.015], side: 'own', toward: true, hold: 0.45 },
         ...splays(12, { hold: 0.5 }),
@@ -259,16 +259,22 @@ export const MOTION: Motion = {
       ] },
     ],
   },
+  later: [{ from: 1, swells: [ // the cloud has come down: she breathes deeper, and quicker, and it is all about you
+    { bones: /^(low|mid|top|belly|womb)$/, much: 0.055, every: 2.1, late: 0.13 },
+    { bones: /^lobe\d+$/, much: 0.1, every: 2.1, late: 0.3 },
+  ] }],
   habits: [
-    { every: [0.6, 1.8], over: 1, does: [...bleats(1, 26, { to: 0.6 }), ...bleats(2, 24, { from: 0.35 })] }, // one bleats, quite ordinary, and another answers it, further round
-    { every: [1.2, 2.6], over: 1, does: [...bleats(7, 26, { to: 0.6 }), ...bleats(4, 24, { from: 0.25, to: 0.8 }), ...bleats(6, 22, { from: 0.45 })] },
+    { every: [0.6, 1.8], over: 1, until: 1, does: [...bleats(1, 26, { to: 0.6 }), ...bleats(2, 24, { from: 0.35 })] }, // one bleats, quite ordinary, and another answers it, further round
+    { every: [1.2, 2.6], over: 1, until: 1, does: [...bleats(7, 26, { to: 0.6 }), ...bleats(4, 24, { from: 0.25, to: 0.8 }), ...bleats(6, 22, { from: 0.45 })] },
+    { every: [0.8, 2], over: 1.4, from: 1, does: [...gapes(1, 26, { to: 0.7, hold: 0.6 }), ...gapes(7, 26, { from: 0.15, to: 0.85, hold: 0.6 }), ...gapes(2, 26, { from: 0.3, hold: 0.6 }), ...gapes(5, 26, { from: 0.2, hold: 0.6 })] }, // (when the cloud has come down they have stopped: they only open, one after another, and nothing is heard)
+    { every: [0.8, 2], over: 1.5, from: 1, does: [...turnsOver(1.1, { beats: 2 }), ...churns(0.14, 2)] }, // and the young in her are never quiet now
     { every: [1, 2.4], over: 1.6, does: [1, 5, 3].flatMap((k) => [ // and one chews, as any goat will
-      { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], -22), side: 'own' as const, hold: 0.75 },
+      { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], -28), side: 'own' as const, hold: 0.75 },
       { bones: new RegExp(`^(jaw|chin)${k}$`), turn: [0, 9, 0] as const, side: 'own' as const, beats: 6 },
       { bones: new RegExp(`^jaw${k}$`), turn: bowed(MOUTHS[k], 6), side: 'own' as const, beats: 6, from: 0.04 },
     ]) },
     { every: [1, 2.4], over: 2, does: [...boils(0.24), ...leans(-5, 7, 8, { from: 0.35 }), streams(0, 0, 5, { from: 0.45 })] }, // she boils: it goes up through her, and out at the top
-    { every: [1.6, 3.2], over: 1.5, does: [...turnsOver(0.7), { bones: /^low$/, turn: [0, 0, 2], move: [0.012, -0.012, 0], side: 'own', beats: 1 }] }, // the thousand turn over
+    { every: [1.6, 3.2], over: 1.5, until: 1, does: [...turnsOver(0.7), { bones: /^low$/, turn: [0, 0, 2], move: [0.012, -0.012, 0], side: 'own', beats: 1 }] }, // the thousand turn over
     { every: [2, 4], over: 1.5, does: [...lifts(1, 6, 3, { hold: 0.35 })] }, // a rope of hers feels about for who is there
   ],
 };
