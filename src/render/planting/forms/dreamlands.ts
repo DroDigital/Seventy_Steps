@@ -368,14 +368,22 @@ const silverfall: Form = {
 };
 
 const moonmoss: Form = {
-  variants: [3, 2, 2], uneven: 0.12,
+  variants: [4, 3, 2], uneven: 0.2,
   make(b, level, r) {
-    const wide = [2.5, 4.2, 12][level]!;
-    for (const turn of level === 2 ? [0] : [0, 1.5]) {
-      const yaw = turn + r();
+    const lumps = [5, 3, 2][level]!;
+    for (let k = 0; k < lumps; k++) { // cushions, each its own height, run together
+      const wide = [1.7, 2.7, 7.4][level]! * between(r, 0.75, 1.15);
+      const yaw = k * 2.4 + r();
+      const at = plus(v(0, 0, 0), bearing(yaw), k ? wide * between(r, 0.6, 0.95) : 0);
+      const high = between(r, 0.62, 1.08);
       const [along, side] = [bearing(yaw), bearing(yaw + Math.PI / 2)];
-      const line = [-1, -0.5, 0.1, 0.6, 1].map((t) => plus(v(0, (1 - t * t) * (level === 2 ? 1 : 1 - turn * 0.15) - 0.12, 0), along, t * wide));
-      b.strip(line, () => wide, side, 'moss', { normal: unit(plus(UP, side, 0.15)), flex: 0, light: [0.92, 0.92] });
+      const line = (level === 0 ? [-1, -0.62, -0.1, 0.5, 1] : [-1, -0.3, 0.45, 1]).map((t) => plus(plus(at, UP, (1 - t * t) * high - 0.16), along, t * wide));
+      const m = between(r, 0.74, 1.02);
+      b.strip(line, () => wide * 0.86, side, 'moss', { normal: unit(plus(UP, side, (r() - 0.5) * 0.5)), flex: 0, light: [m, m] });
+    }
+    if (level === 0) for (let k = 0; k < 5; k++) { // and the threads that stand in it
+      const yaw = k * 2.4 + r() * 2;
+      b.card(plus(v(0, 0.2, 0), bearing(yaw), between(r, 0.4, 1.9)), yaw, between(r, 1, 1.45), 0.4, 0.5, 'grassB', 1, { light: [0.6, 1], u: [0.3, 0.62] });
     }
   },
 };
@@ -423,7 +431,7 @@ function sleeper(b: Sprout, r: Rng, level: Level_, yaw: number, high: number, fo
   const tip = last(line);
   const hang = unit(plus(v(0, -1, 0), bearing(yaw), 0.22));
   const o: Make = { heart: [0.3, 0.14], bough: [0.16, 0.24], phase, light: [0.92, 1.05] };
-  if (level === 0 && cell === 'halfstar') b.bloom(plus(tip, hang, -0.01), hang, 6, size * 1.05, size * 0.21, 0.5, 'petal', 2, o, r());
+  if (level === 0 && cell === 'halfstar') b.bloom(plus(tip, hang, -0.01), hang, 6, size * 1.15, size * 0.18, between(r, 0.62, 0.86), 'petal', 3, o, r()); // (its points turned out)
   else for (const turn of [0.4, 1.97]) {
     const side = bearing(yaw + turn);
     b.strip([plus(tip, hang, size * 1.06), plus(tip, hang, -size * 0.06)], () => size * 0.55, side, cell, { ...o, normal: unit(plus(UP, bearing(yaw), 0.5)) });
