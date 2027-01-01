@@ -71,3 +71,12 @@ export function principal(m: readonly [number, number, number, number, number, n
   const axis = (i: number): V => [v[0][i], v[1][i], v[2][i]];
   return [axis(order[0]), axis(order[1])];
 }
+
+/** The `x` for which the symmetric matrix `m` (xx, xy, xz, yy, yz, zz) times it gives `b`: nought, if `m` has no such thing. */
+export function solve([xx, xy, xz, yy, yz, zz]: readonly number[], [x, y, z]: V): V {
+  const [a, b, c] = [yy * zz - yz * yz, xz * yz - xy * zz, xy * yz - xz * yy];
+  const det = xx * a + xy * b + xz * c;
+  if (Math.abs(det) < 1e-12) return [0, 0, 0];
+  const [d, e, f] = [xx * zz - xz * xz, xy * xz - xx * yz, xx * yy - xy * xy];
+  return [(a * x + b * y + c * z) / det, (b * x + d * y + e * z) / det, (c * x + e * y + f * z) / det];
+}

@@ -178,6 +178,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **The sea is in one piece.** A dark broken line no longer flickers across the water as you walk, and no rock stands in it like a post.
 - **What was hidden is in view.** The horrors' courts have the paving they were always meant to have, their towers' fires show, and a good many stones, bones, mushrooms and rails that lay under the ground stand on it.
 - **Creatures keep their skin at a distance.** Eighteen of them, Shub-Niggurath and Nyarlathotep among them, were covered in striped, broken plates from fourteen metres off, and only looked right near by.
+- **The dead fall without a jerk.** Once in a long while a limb of something you had slain shot away from it as it struck the ground, a penguin's flipper or a wing. It falls with the rest of the body now.
 
 ## 1.9.10
 

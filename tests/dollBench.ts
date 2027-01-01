@@ -22,7 +22,8 @@ export interface Fall { doll: Doll; f: Fallen; step(seconds: number, each?: (t: 
 /**
  * Tells at each call, once a picture, how fast the quickest of `bodies` has truly gone since the last, m/s. Not `linvel()`: in one cut of some hundreds
  * the solver's own number for a hand that meets the floor is 13 to 25 for one step, in which it goes 2 cm, and the rein (doll.ts) has it before the
- * next; of 2500 falls none had a part go more than 9 cm in a picture (2026-12-30, when `npm run check` failed by it).
+ * next; of 2500 falls none had a part go more than 9 cm in a picture (2026-12-30, when `npm run check` failed by it). One in some five thousand did, for
+ * the rein slowed each limb by itself and the joint between two of them then threw the lighter (2027-01-01): now the whole body is slowed together.
  */
 export function pace(bodies: readonly { worldCom(): { x: number; y: number; z: number } }[]): () => number {
   let last = bodies.map((b) => b.worldCom());

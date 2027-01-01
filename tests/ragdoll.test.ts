@@ -50,6 +50,29 @@ describe('the slain', () => {
     expect(still).toBeGreaterThan(0);
   }, 60000);
 
+  it.each([['albino_penguin', 1001510], ['winged_hybrid', 0]])('a step the solver gets wrong does not fling a limb (%s, as it fell in round %i)', (id, round) => { // (2027-01-01: a flipper went at 10 m/s, a wing at 9)
+    const chance = Math.random;
+    try {
+      const rng = createRng(round);
+      Math.random = () => rng();
+      const { doll, height, step } = fell(id)!;
+      const from = doll.middle();
+      doll.strike(doll.plan.bodies[doll.plan.trunk].bone, from, [0.94, 0.34, 0], PUSH.axe[1]);
+      const limit = DOLL.fast[0] + DOLL.fast[1] * Math.sqrt(2 * 9.81 * height);
+      const speed = pace(doll.bodies);
+      let [fastest, wrong] = [0, 0];
+      step(4, () => {
+        fastest = Math.max(fastest, speed());
+        if (doll.bodies.some((b) => { const v = b.linvel(); return Math.hypot(v.x, v.y, v.z) > limit; })) wrong++;
+      });
+      expect(wrong, 'the solver still errs in this fall: if it no longer does, find another round').toBeGreaterThan(0);
+      expect(fastest).toBeLessThan(limit * 0.7);
+      expect(doll.still).toBe(true);
+    } finally {
+      Math.random = chance;
+    }
+  }, 60000);
+
   it('comes to rest on a slope and against a wall', () => {
     const slope = fell('ghoul', 'idle', 0, field((x) => x * 0.25))!;
     slope.step(8);
