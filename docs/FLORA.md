@@ -223,7 +223,7 @@ cushion of leaves). A plant that is none of the three does not belong here.
 
 **The palette.** Leaf: three tones of one silvered blue-green, deep `#16302f`, mid `#3f6a68`, tip `#a9c6c2` (hue .49 to .5, its saturation held under .3 in what is lit, so that none reads as the anomalies'
 green); they pale toward the tip, as if the moon lay on them. Blossom: **moon-white to pale gold** (`#f2ecd2`, heart `#e9c46a`) and **dusk rose** (`#c98486`, the rose of `public/ground/petals.webp`: the
-petals strewn on this ground have fallen from these plants). Accent, few: a clear **blue** (`#6f93c8`, hue .6). No magenta, no purple, no glowing green. Stems and wood: a cool grey-brown `#5a514e`.
+petals strewn on this ground have fallen from these plants). Accent, few: a clear **blue** (`#6f93c8`, hue .6). No magenta, no purple, no glowing green. Stems and wood: a cool grey-brown `#5a514e`. The trees wear the same leaf (`DREAM`, `data/propLooks.ts`), with a few boughs in the blossoms' pale gold.
 
 **The family.** (Height in metres; where it grows.)
 
