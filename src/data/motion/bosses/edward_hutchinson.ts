@@ -282,7 +282,7 @@ export const MOTION: Motion = {
   },
   hurt: { // he goes over as a post does and comes back as one, and his hands do not leave his sleeves for it unless they are struck out of them
     give: 0.9, back: 0.85, pain: 0.8, guard: 0, looks: 0.35, slow: 0.95, clip: 0.25, knock: { far: 0.045, hz: 0.95, damp: 0.5, tilt: 5 },
-    light: [{ at: /^(cloak|sleeves)$/, share: 0.35 }],
+    light: [{ at: /^(cloak|sleeves)$/, share: 0.5 }],
     own: [
       { over: 1, does: [{ bones: HOOD, turn: [-7, 0, 0], beats: 1.5, hold: 0.1 }, { bones: SLEEVES, turn: [10, 0, 0], beats: 1.5, side: 'own' }] },
       { // the hood is struck half off a face that is not to be seen: a hand is out for the edge of it at once, and he is bowed in under it again
@@ -310,7 +310,9 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [-6, 0, 0], along: true, move: [0, 0, 0], to: 0.9, hold: 0.45 },
           { bones: TRUNK, turn: [-7, 0, 0], along: true, from: 0.01, to: 0.85, hold: 0.45 },
           { bones: HEAD, turn: [12, 0, 0], along: true, from: 0.06, to: 0.9, hold: 0.45 },
-          { bones: COLLAR, turn: [0, -6, 8], side: 'pair', from: 0.05, to: 0.9, hold: 0.45 },
+          { bones: COLLAR, turn: [0, -6, 3], side: 'pair', from: 0.05, to: 0.9, hold: 0.45 },
+          { bones: ARM, turn: [16, 0, 0], from: 0.02, to: 0.88, hold: 0.45 },
+          { bones: FOREARM, turn: [12, 0, 0], from: 0.02, to: 0.88, hold: 0.45 },
         ],
       },
       { // the belly, under his folded arms: they are driven into it, and he is bowed over them from the hips, as far as a stiff man can be; his face comes up first
@@ -330,6 +332,15 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [2, 3, 0], from: 0.05, to: 0.75, hold: 0.4 },
         ],
       },
+      { // a sleeve: it is swept aside and the hand with it, and is shaken down straight again
+        at: /^sleeves$/, over: 1.5,
+        does: [
+          { bones: SLEEVES, turn: [14, 0, 10], beats: 2, to: 0.9 },
+          { bones: FOREARM, turn: [4, 26, 8], to: 0.5, hold: 0.55 },
+          { bones: ARM, turn: [0, 12, 10], to: 0.52, hold: 0.55 },
+          { bones: HEAD, turn: [9, 10, 0], from: 0.1, to: 0.8, hold: 0.5 },
+        ],
+      },
       { // the shoulder: he is turned on his heels by it as a door is; the arm is dropped out of the sleeves and hangs, and he lets it hang, and the hood comes back to you first
         at: /^arm[LR]$/, over: 1.9,
         does: [
@@ -337,16 +348,16 @@ export const MOTION: Motion = {
           { bones: HIPS, turn: [0, 8, 0], move: [0, 0, 0], to: 0.92, hold: 0.55 },
           { bones: HEAD, turn: [0, 9, 0], to: 0.36, hold: 0.4 },
           { bones: HEAD, turn: [0, -12, 0], from: 0.26, to: 0.95, hold: 0.5 },
-          { bones: ARM, turn: [17, 12, 0], from: 0.02, to: 0.96, hold: 0.6 },
-          { bones: FOREARM, turn: [26, 28, 10], from: 0.03, to: 0.97, hold: 0.6 },
+          { bones: ARM, turn: [17, 12, 0], to: 0.96, hold: 0.7 },
+          { bones: FOREARM, turn: [26, 28, 10], from: 0.01, to: 0.97, hold: 0.7 },
           { bones: PALM, turn: [10, 0, 0], beats: 2, from: 0.1, to: 0.7 },
         ],
       },
       { // the forearm is beaten out of the other's sleeve, wide open; then it is fetched in and held against him with the whole hand, and he leans upon that side
         at: /^fore[LR]$/, over: 1.9,
         does: [
-          { bones: ARM, turn: [3, 30, 20], to: 0.4, hold: 0.3 },
-          { bones: FOREARM, turn: [8, 44, 6], to: 0.42, hold: 0.3 },
+          { bones: ARM, turn: [3, 30, 20], to: 0.4, hold: 0.55 },
+          { bones: FOREARM, turn: [8, 44, 6], to: 0.42, hold: 0.55 },
           { bones: FOREARM, turn: [-26, -12, -10], from: 0.34, to: 0.97, hold: 0.5 },
           { bones: PALM, turn: [16, 0, 0], beats: 3, from: 0.06, to: 0.8 },
           { bones: TRUNK, turn: [3, 6, -9], from: 0.02, to: 0.92, hold: 0.5 },

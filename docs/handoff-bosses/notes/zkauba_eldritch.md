@@ -5,3 +5,4 @@
 - unmask: NOT a fault: it is a move, film it as `blow:zkauba_unmask`, not `act:` (act: lays it additively, fat).
 - `still.share` .5 also halved his HABITS: that is why he stood like a picture. Taken out; the stillness is now in the habits' holds and quick shift.
 - round 1 file written: 6 habits (casts about, head cocked, wipes snout, key smelt, hearkens for bholes, rattles), own wounds for 11 parts. Next: film w1/s1, then adds+casts for blows.
+- round 2: casts for rays/rays_2, adds for all blows, walk/run, stagger, unmask, death. Wounds w3g.png looked at: head=wipes eye very good; armL changed (was like clawL); clawR split (key held to eye).
