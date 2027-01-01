@@ -1,0 +1,46 @@
+{
+  "about": "The sculpts among the realms' wonders (docs/SKIES.md, Part II): made for this game with Tripo Studio on 2027-01-01 at the author's word, from these words and no picture. Export each as a GLB with a texture of 1024 (tools/wonders/fetch.mjs). Each is a first try: none was visibly crude or untrue to its tale.",
+  "made_with": {
+    "operation": "text_to_model",
+    "family": "hd",
+    "model_version": "v3.5-20261108",
+    "texture": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "pbr": false
+  },
+  "sculpts": {
+    "lamp_flower": {
+      "model_id": "01a2cf69-5e7f-7586-8d0c-224234a054c1",
+      "task_id": "01a2cf68-73cb-71a4-8250-311810faaf68",
+      "sha256": "d3ead995e3576e1fd26e858119a51fd6178d1dd3fa3183a7ee5ec50779137bcd",
+      "face_limit": 120000,
+      "prompt": "One single night-blooming flower from a dream, a whole plant standing alone and upright, seen fully open. A sculpted botanical study in the manner of a nineteenth-century glass flower. At the top of one slender, gently curved stem a great open bloom faces straight up: two rings of long pointed petals spread wide and nearly flat like a water lily, eight outer petals and six smaller inner ones, each a separate thin curved blade with a raised midrib and fine veins, its tip turned a little upward. The petals are pale ivory, flushing to dusk blue at their tips and to warm rose at their base. In the very middle of the open petals sits one smooth round seed the size of a plum, like a small lamp of old gold, with a crown of fine golden stamens standing about it. Low on the stem two long narrow blade-shaped leaves of deep blue-green arch outward and down. The stem ends in a plain cut foot. The petals do not touch each other at their tips. No pot, no soil, no ground, no base, no other flowers, no insects.",
+      "negative": "pot, vase, ground, base, pedestal, many flowers, closed bud, painted highlights, neon, plastic"
+    },
+    "dream_fungi": {
+      "model_id": "01a2cf6b-4fa9-793c-98ff-b1b4d93c3f42",
+      "task_id": "01a2cf69-ff0b-7683-8512-b8815d1bd3f5",
+      "sha256": "3c59b35f6e43ad106d64ed6e360864a508be594c63d3151815da6c04906e243d",
+      "face_limit": 150000,
+      "prompt": "A small wild cluster of strange woodland fungi growing together out of one short lump of black rotten oak root, as in an enchanted wood under prodigious old oaks. Nine fungi of very different heights and ages leaning a little apart from each other: three tall ones with long slender curved stems and wide thin bell-shaped caps with ribbed, softly scalloped and slightly torn hems; four of middle height with rounder caps; two small closed buttons at the foot. Under each cap deep thin gills are plainly sculpted, and round the tall stems hangs a ragged ring of veil. The caps are pale moonlit grey-ivory going to soft slate blue at the crown, damp and finely wrinkled; the stems are pale cream and fibrous; the root is black-brown and crumbling, with a little moss. A natural-history model, asymmetrical, delicate, uncanny, not cute. No ground, no grass, no base, no pot, no red caps, no white spots.",
+      "negative": "cartoon, red toadstool, white dots, face, pedestal, ground plate, neon, glossy plastic"
+    },
+    "celebrant": {
+      "model_id": "01a2cf6f-53dc-7130-928b-42128af21ee7",
+      "task_id": "01a2cf6e-2393-74c1-813c-cb3fbaeb67b2",
+      "sha256": "5bda3cd406595821fc629ea57a95e035e32d95edb55ef75abc9ad2fc1bd8d43c",
+      "face_limit": 150000,
+      "prompt": "One single cloaked and hooded figure of old New England walking slowly uphill in winter, standing alone, a member of a silent night procession three centuries old. A heavy full-length travelling cloak of thick dark wool hangs from the shoulders in deep soft folds right down to the ground on every side and hides the whole body and both feet; behind, its hem trails a little. A deep cowl is drawn far forward over the head, and inside the hood there is only black shadow: no face, no nose, no chin, nothing to be seen. The figure stoops slightly forward, soft and shapeless under the cloth, its bulk a little wrong. From a slit in the front of the cloak one mittened hand holds an old pierced-iron candle lantern with a conical top and a ring handle, low before the waist; the lantern is a plain closed drum with small windows. Cloth of black-brown and faded slate, frayed at the hem, worn at the folds. The other arm is hidden. No visible legs, no shoes, no staff, no weapon, no ground, no base.",
+      "negative": "face, skull, visible legs, feet, sword, scythe, pedestal, ground plate, fantasy armour, glowing eyes, bright colours"
+    },
+    "gardens": {
+      "model_id": "01a2cf72-9b6f-72f3-934b-9bcf5e8e2a64",
+      "task_id": "01a2cf71-4f1c-7d85-abf2-30404917c389",
+      "sha256": "6e28219618db5853bd7ba3fda3b87690ef71b42474bb0d0ed527f909d91ae280",
+      "face_limit": 150000,
+      "prompt": "One single clump of alien fungus from a garden on a dark frozen world at the rim of the solar system, grown by beings that are themselves fungoid. Not an earthly mushroom. Five thick growths of unequal height rise out of one swollen, folded, rind-covered foot: the tallest carries a broad heavy cap like a slowly opening hand of leathery plates, its rim curling up and split into blunt lobes, its underside a deep honeycomb of open pores; two middle ones are squat urns whose tops have opened like a mouth, showing ranks of fine radial folds within; two small ones are closed, ribbed, pear-shaped pods with a seam. The stems are ringed and corded like twisted rope, pitted with small pores. Skin like dried leather and horn: dusky plum-brown and charcoal, paling to ashen rose at the rims; the pores, folds and seams inside are a dull coral. Dry, dense, ancient, uncanny, precise as a natural-history cast. No ground, no base, no rocks, no grass, no eyes, no teeth, no tentacles, no glow.",
+      "negative": "earth mushroom, red toadstool, white dots, cartoon, cute, face, eyes, teeth, tentacles, coral reef, pedestal, ground plate, neon, glossy plastic, slime"
+    }
+  }
+}
