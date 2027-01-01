@@ -2005,7 +2005,7 @@ index 000000000..9081df8a4
 +  return k;
 +}
 diff --git a/src/systems/stance.ts b/src/systems/stance.ts
-index 83e0e49c5..01893c0d0 100644
+index 83e0e49c5..7896dac85 100644
 --- a/src/systems/stance.ts
 +++ b/src/systems/stance.ts
 @@ -11,9 +11,11 @@
@@ -2053,7 +2053,7 @@ index 83e0e49c5..01893c0d0 100644
 +  const p = b && (b.solid || stands) ? partsNow(g, e) : null;
 +  if (!b || !p) return { x: at.x, z: at.z, gap };
 +  const last = turned.get(b) ?? MIDDLE;
-+  const among = stands || far < b.radius; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
++  const among = stands || far < b.radius / 2; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
 +  let before = Infinity;
 +  const beside = { x: at.x, z: at.z, gap: Infinity };
 +  let [least, part] = [Infinity, MIDDLE];
@@ -2147,10 +2147,10 @@ index 000000000..5750003de
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..03e59e383
+index 000000000..ad6865efa
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,385 @@
+@@ -0,0 +1,390 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -2309,17 +2309,21 @@ index 000000000..03e59e383
 +    const c = g.ecs.c;
 +    let hit = false;
 +    g.events.on('Hit', (e) => void (e.attacker === g.player.id && e.target === boss && (hit = true)));
-+    let found = 0;
++    for (let f = 0; f < 31; f++) {
++      hush(g, boss);
++      if (f === 30) freeze(g, boss);
++      stepGame(g, emptyInput());
++    }
++    const him = c.transform.get(boss)!.pos;
++    let struck = 0;
 +    for (let side = 0; side < 8; side++) {
 +      const a = (side / 8) * Math.PI * 2;
-+      hush(g, boss);
-+      stand(g, boss);
 +      put(g, boss, a, skinAt(g, boss, a) + 0.1);
-+      const him = c.transform.get(boss)!.pos;
 +      for (let f = 0; f < 20; f++) { // he walks at it until it stops him
 +        hush(g, boss);
 +        stepGame(g, ahead(g, him.x - me(g).pos.x, him.z - me(g).pos.z));
 +      }
++      if (strikeAt(g, boss, me(g).pos)!.gap > 0.75) continue; // (he has come in under it, where nothing of it is within his reach)
 +      setLock(g, boss);
 +      hit = false;
 +      for (let f = 0; f < 45; f++) {
@@ -2327,9 +2331,10 @@ index 000000000..03e59e383
 +        stepGame(g, f === 0 ? press('light') : emptyInput());
 +      }
 +      setLock(g, null);
-+      if (hit) found++;
++      expect(hit, `side ${side}`).toBe(true);
++      struck++;
 +    }
-+    expect(found, 'sides of eight').toBeGreaterThanOrEqual(7); // (what he stood at may have swung away from him meanwhile)
++    expect(struck, 'sides of eight from which it stopped him').toBeGreaterThanOrEqual(hasStance(g, boss) ? 2 : 4);
 +  });
 +
 +  it('he turns to its middle while something of it is before him within his reach, and else to what of it is', () => {
@@ -2491,7 +2496,7 @@ index 000000000..03e59e383
 +    const id = g.coop!.seat.id;
 +    const c = g.ecs.c;
 +    const a = Math.PI / 2;
-+    put(g, boss, -a, 30);
++    put(g, boss, a + 0.4, skinAt(g, boss, a + 0.4) + 3);
 +    const [him, them] = [c.transform.get(boss)!, c.transform.get(id)!];
 +    const far = skinAt(g, boss, a) + 0.4;
 +    them.pos = { x: him.pos.x + Math.sin(him.yaw + a) * far, y: 0, z: him.pos.z + Math.cos(him.yaw + a) * far };
