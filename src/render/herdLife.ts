@@ -12,6 +12,7 @@ import type { Herd } from '../world/herds';
 import { foothold, ground, waterOver } from '../world/herds';
 import { wayClear } from '../world/wayClear';
 import type { Life } from './critterLife';
+import { liveInRow, type RowGoes } from './rowLife';
 import { goToGround, sidle, turnTo } from './sidleLife';
 
 /** What those of one piece of ground have in common. */
@@ -26,6 +27,9 @@ export interface Company {
   way: number;
   /** What they have their heads turned to, where that is not somebody (forebodings.ts). */
   eyes: V3 | null;
+  /** Of a row that feels the light (rowLife.ts): what it does together, and how far off the investigator's light reaches one of them now. */
+  row?: RowGoes;
+  light?: number;
 }
 
 export const companyOf = (herd: Herd): Company => ({ herd, all: [], seen: -Infinity, first: null, from: null, fled: -Infinity, way: 0, eyes: null });
@@ -178,17 +182,13 @@ function leaps(l: Life, c: Company, dt: number, { long, takes, enters, deep }: N
 /** One moment of one of a company. True as it takes fright, if it is the first to. */
 export function liveInCompany(l: Life, c: Company, dt: number, time: number, me: V3, pace: number): boolean {
   const def = l.def;
+  if (c.herd.line) return liveInRow(l, c, dt, time, me);
   if (l.mode === 'gone') {
     const quiet = Math.hypot(me.x - c.herd.x, me.z - c.herd.z) > (def.back?.beyond ?? H.backBeyond);
     if (quiet && time - c.fled > l.wait) Object.assign(l, { leap: undefined, through: undefined, down: undefined, x: l.nest.x, y: l.nest.y, z: l.nest.z, vx: 0, vy: 0, vz: 0, face: l.nest.yaw ?? l.face, mode: 'rest', t: 0, wait: between(l, [1, 5]), to: null, seen: 0, act: undefined, turned: 0 });
     return false;
   }
   if (l.mode === 'flee') {
-    if (def.goes === 'shuts') { // it does not go: it is shut, and after a while it is not
-      if (l.t >= (def.flight ?? 6) + l.phase * 0.4) [l.mode, l.t, l.wait] = ['rest', 0, between(l, [0.5, 2])];
-      l.act = l.t >= 0 && l.mode === 'flee' ? 'shut' : undefined;
-      return false;
-    }
     if (l.t < 0 && def.goes === 'digs') return false;
     if (l.t < 0) return steer(l, l.to ? Math.atan2(l.to.x - l.x, l.to.z - l.z) : c.way, def.slow ? (def.turns ?? 9) : 9, dt), false;
     if (def.leap && l.to) {

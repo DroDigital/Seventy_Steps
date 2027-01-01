@@ -9,6 +9,7 @@ import { createRng, hash2 } from '../core/rng';
 import { CRITTERS, type Habit } from '../data/fauna';
 import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds';
 import { WORLD } from '../data/tuning';
+import { onRow, ROW_STEP, rowAlong, type RowPoint } from './bedRows';
 import { chunkContent } from './chunks';
 import { nestsOf, type Nest } from './haunts';
 import { marshIn, standingWater, type MarshPool } from './marsh';
@@ -29,6 +30,8 @@ export interface Herd extends V3 {
   /** Where the water is that they are by, if they asked for it. */
   readonly water: XZ | null;
   readonly nests: readonly Nest[];
+  /** The line they lie along, where they lie in a row (bedRows.ts). */
+  readonly line?: readonly RowPoint[];
 }
 
 const TRIES = 26; // places of a square that are looked at
@@ -123,6 +126,27 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
   return out;
 }
 
+/** A row of them along the edge of a bed, its middle near (x, z), if there is one and it is open all the way. */
+function inRow(rule: HerdRule, region: string, x: number, z: number, seed: number): { line: RowPoint[]; nests: Nest[] } | null {
+  const rng = createRng(seed);
+  let n = rule.count[0] + Math.floor(rng() * (rule.count[1] - rule.count[0] + 1));
+  const [apart, ends] = [rule.apart!, rule.ground.row!.ends];
+  const roads = roadsAbout(chunkOf(x), chunkOf(z));
+  const laid = (): RowPoint[] | null => rowAlong(region, x, z, (n - 1) * apart + 2 * ends, (px, pz) => standable(px, pz) && wayClear(x, z, px, pz) && roads.every((s) => segmentDistance(px, pz, s.a, s.b) - s.width / 2 > rule.ground.road![0]));
+  let line = laid();
+  if (!line && n > rule.count[0]) { // (there is not the room for all of them: as few as there may be)
+    n = rule.count[0];
+    line = laid();
+  }
+  if (!line) return null;
+  const of = line;
+  return { line, nests: Array.from({ length: n }, (_, k) => {
+    const along = ends + k * apart + (rng() - 0.5) * apart * 0.16;
+    const p = onRow(of, along);
+    return { critter: rule.critter, x: p.x, y: lie(p.x, p.z), z: p.z, seed: Math.floor(rng() * 1e9), yaw: p.yaw, along };
+  }) };
+}
+
 /** Where each of them sits along the brink of a pool: out of the water, or in it to the chin, and most with their faces to it. */
 function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
   const rng = createRng(seed);
@@ -183,9 +207,11 @@ function herdOf(region: string, n: number, i: number, j: number): Herd | null {
     const ok = fits(x, z, region, rule.ground, rule.spread);
     if (!ok) continue;
     const seed = Math.floor(hash2(i, j, salt + 1) * 1e9);
-    const nests = company(rule, x, z, seed);
+    const row = rule.ground.row ? inRow(rule, region, x, z, seed) : undefined;
+    const nests = row === undefined ? company(rule, x, z, seed) : (row?.nests ?? []);
     if (nests.length < rule.count[0]) continue;
-    const herd: Herd = { rule, region, seed, x, y: lie(x, z), z, water: ok.water, nests: [] };
+    const mid = row ? onRow(row.line, ((row.line.length - 1) * ROW_STEP) / 2) : { x, z };
+    const herd: Herd = { rule, region, seed, x: mid.x, y: lie(mid.x, mid.z), z: mid.z, water: ok.water, nests: [], ...(row ? { line: row.line } : {}) };
     (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
     out = herd;
   }

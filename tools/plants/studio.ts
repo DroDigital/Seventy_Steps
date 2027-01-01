@@ -214,7 +214,8 @@ async function life(s: PlantShot, want: LifeShot): Promise<{ shots: { png: strin
   spots.push(...coast);
   const spot = spots[want.which];
   if (!spot) return { error: `${want.region} has ${spots.length} of ${want.critter}` };
-  const a = (spot.seed % 628) / 100 + want.round * D;
+  const sun = worldUniforms.uLightDir.value as THREE.Vector3;
+  const a = (CRITTERS[want.critter].habit === 'bask' ? Math.atan2(sun.x, sun.z) : (spot.seed % 628) / 100) + want.round * D; // (what lies to the warmth is looked at from there)
   const shy = CRITTERS[want.critter] as { startle: number };
   const was = shy.startle;
   if (!want.comes) shy.startle = 0; // (it is looked at, and does not go until it is told to)

@@ -134,7 +134,7 @@ export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number, t = 0): 
     const runs = play.has('run') && (play.name === 'run' ? pace > RUNS[0] : pace > RUNS[1]);
     const gait = runs || !play.has('walk') ? 'run' : 'walk';
     play.play(gait, 0.16);
-    return strideRate(play, gait, pace, scale);
+    return strideRate(play, gait, pace, scale) * (l.company?.herd.line ? (l.side ?? 1) : 1); // (one of a row goes either way, and never turns)
   }
   if (l.act === 'pipe' && play.has('pipe')) { // a bull-frog: its throat is filled by the fireflies' clock, and between its notes it sits
     a.rested = false;

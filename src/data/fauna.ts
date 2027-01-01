@@ -32,8 +32,8 @@ export interface Critter {
   // Of those that live in company (render/herdLife.ts):
   watch?: number; // metres: the investigator this near brings their heads up (none: twice `startle`)
   pace?: number; // m/s as it strolls from one place to the next
-  goes?: 'runs' | 'flies' | 'dives' | 'shuts' | 'digs'; // what it does in a fright (none: it runs)
-  flight?: number; // seconds it is in sight as it goes (or stays shut)
+  goes?: 'runs' | 'flies' | 'dives' | 'shuts' | 'digs'; // what it does in a fright (none: it runs; one that shuts stays where it is: render/rowLife.ts)
+  flight?: number; // seconds it is in sight as it goes
   climb?: readonly [off: number, on: number]; // m/s it goes up as it takes wing, and the least it does after that (none: as a crow, steeply)
   turns?: number; // radians a second it turns at as it strolls (none: a rabbit's)
   rests?: readonly string[]; // what it does where it is, undisturbed: each as often as it is named (none: it feeds, and now and then sits)
@@ -70,6 +70,7 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
   fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
   seal: { habit: 'herd', size: 0.62, speed: 1, reach: 0, startle: 4.8, watch: 11, goes: 'dives', turns: 2.4, rests: ['sleep', 'sleep', 'wake'], lasts: { wake: 16 }, feeds: [12, 34], spreads: 0.22, slow: 0.75, leap: { long: 0.62, takes: 0.7, enters: 0.7, deep: 0.3 }, back: { beyond: 40, after: [25, 70] } },
+  grazer: { habit: 'herd', size: 0.4, speed: 0, reach: 0, startle: 4.6, watch: 0, pace: 0.06, goes: 'shuts', spreads: 0.17 },
   lizard: { habit: 'bask', size: 0.16, speed: 2.7, reach: 0, startle: 4.4, watch: 7.5, rests: ['bask', 'bask', 'bob', 'bask', 'cock'], lasts: { bob: 4.4, cock: 3.2 }, feeds: [5, 17], back: { beyond: 11, after: [9, 26] } },
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9] },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)

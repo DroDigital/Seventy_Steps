@@ -30,6 +30,8 @@ export interface Nest extends V3 {
   /** Of one that lies on a stone (render/warmStones.ts): how the stone rises there along x and along z, and the ways it has from there into hiding. */
   rises?: { x: number; z: number };
   ways?: readonly (readonly V3[])[];
+  /** Of one of a row (world/bedRows.ts): metres along the line of it. */
+  along?: number;
   /** The company it is one of, and the ground they keep to (world/herds.ts). */
   herd?: Herd;
   /** One that a scene or a room has where it is, and how it is there (world/sceneLives.ts, render/roomLives.ts). */

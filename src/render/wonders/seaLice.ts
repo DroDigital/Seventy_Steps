@@ -9,6 +9,7 @@ import { SEA_LICE as L } from '../../data/seaLice';
 import type { Game } from '../../systems/components';
 import { surface } from '../../world/terrain';
 import { createGroundLie } from '../groundLie';
+import { lanternReach } from '../lanternReach';
 import { SEA_LICE_FRAG, SEA_LICE_VERT } from '../shaders/seaLice';
 import { worldUniforms } from '../worldMaterial';
 import { companyAt, liveLouse, type Company, type Light } from './liceLife';
@@ -113,11 +114,10 @@ export function createSeaLice(scene: THREE.Object3D, g: Game): Wonder {
         }
         for (const key of [...about.keys()]) if (!keep.has(key)) about.delete(key);
       }
-      const shines = worldUniforms.uLanternColor.value;
-      const lit = Math.min(1, Math.max(shines.x, shines.y, shines.z) / 0.35);
       const { me } = f.seen;
-      const lamp = lit > 0.05 ? worldUniforms.uLanternPos.value : me;
-      [light.x, light.z, light.reach] = [lamp.x, lamp.z, Math.max(L.foot, lit * L.bears * worldUniforms.uLanternRange.value)];
+      const reach = lanternReach(L.bears, L.foot);
+      const lamp = reach > L.foot ? worldUniforms.uLanternPos.value : me;
+      [light.x, light.z, light.reach] = [lamp.x, lamp.z, reach];
       let n = 0;
       for (const c of about.values()) {
         if (!c) continue;

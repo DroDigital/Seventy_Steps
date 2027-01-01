@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { CRITTERS, type CritterId } from '../data/fauna';
 import { HERDS } from '../data/herds';
-import { FAUNA, HERD_LIFE, ROUND_LIFE } from '../data/tuning';
+import { FAUNA, HERD_LIFE, ROUND_LIFE, ROW_LIFE } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
 import { isBroken } from '../systems/breakables';
 import type { Game } from '../systems/components';
@@ -36,6 +36,7 @@ import { createCritterSprites } from './critterSprites';
 import { createHalos } from './halos';
 import { hunterBy } from './hunters';
 import { noteOf } from './models/lifeActs';
+import { lanternReach } from './lanternReach';
 import { createLifeBodies } from './models/lifeBodies';
 import { lifeShown } from './models/lifeLoad';
 import { roomLives } from './roomLives';
@@ -264,6 +265,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
           if (foe && bolt(l, foe, time)) heard(l);
         }
       }
+      for (const c of companies.values()) if (c.herd.line) c.light = lanternReach(ROW_LIFE.bears, ROW_LIFE.foot); // (what has no eyes feels his light)
       if (dt > 0) for (const list of lives.values()) for (const l of list) {
         if (!l.waiting && live(l, dt, time, me, pace)) heard(l);
         if (!l.splash) continue;

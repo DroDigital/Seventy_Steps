@@ -115,6 +115,19 @@ export const HERD_LIFE = {
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
+/** How the gardens' grazers live in their rows (2027-01-02: world/bedRows.ts, render/rowLife.ts). Metres, seconds. */
+export const ROW_LIFE = {
+  bears: 0.6, // as far as the lantern carries now, this share of it is light to them...
+  foot: 1, // ...and with it out they feel whoever treads this near
+  shuts: 1.1, // the clip (tools/fauna/grazer.py) is so long, and a little...
+  opens: 3.5, // ...and this one
+  holds: [4, 8] as const, // after the light has gone they stay shut so long
+  feeds: [9, 24] as const, // they comb one piece of the bed for so long...
+  draws: [0.3, 0.75] as const, // ...and draw on by so much...
+  wave: 0.42, // ...each so much later, for every metre between them, than the one before it
+  pauses: 0.3, // how often one of them holds still between two mouthfuls
+} as const;
+
 /** How a lizard lies on its stone and leaves it (2027-01-02: render/warmStones.ts, render/baskLife.ts). Metres, seconds, radians. */
 export const BASK = {
   grid: 0.14, // the places of a stone that are looked at are so far apart...
