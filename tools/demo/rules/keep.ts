@@ -4,7 +4,7 @@
  */
 
 import { KEEP } from '../../../src/data/demoContent.ts';
-import { CRITTER_IDS } from '../../../src/data/fauna.ts';
+import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
 import { FALSE_CITY, SKYLINES } from '../../../src/data/skylines.ts';
 import { ANY_SIGHTS, REALM_SIGHTS, SIGHT_BODY, type SightId } from '../../../src/data/seaSights.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
@@ -19,6 +19,9 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
+
+/** Whether a small life keeps about a realm of the demo's, or crosses its sky in flocks (2026-12-31): the others' bodies (data/lifeModels.ts) are cut, and their models not shipped. */
+export const livesThere = (critter: string): boolean => KEEP.regions.some((r) => (FAUNA[r] ?? []).some((h) => h.critter === critter) || (SKY_VISITORS[r] ?? []).some((v) => v.flock === critter));
 
 /**
  * Whether the demo has the recordings of the place `who` (public/audio/places/<who>): a dungeon it keeps, the hall or the arena of a horror it

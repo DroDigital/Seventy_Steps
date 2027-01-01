@@ -12,6 +12,7 @@
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
+ *   - the models of the small lives that keep about the demo's realms (public/creatures/life: docs/FAUNA_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
  *     other: a model's file is named for the creature it is.
  *   - the bodies of the far land its realms and its sea show (public/far/<id>.s7f: docs/HORIZON.md), and the picture each of those wears.
@@ -24,9 +25,10 @@ import { join } from 'node:path';
 import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
+import { LIFE_MODELS } from '../../src/data/lifeModels.ts';
 import { clipOf } from '../../src/data/speech.ts';
 import { farWears } from '../../src/render/far/farFormat.ts';
-import { FAR_KEPT, hasEffect, hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
+import { FAR_KEPT, hasEffect, hasPlaceSound, hasVoice, livesThere, oilsOrOther } from './rules/keep.ts';
 
 /** The picture a far body's file says it wears. */
 function pictureOf(file: string): string[] {
@@ -82,6 +84,9 @@ export const ART_ROOT = 'tools/demo/art';
 /** Where the creatures' baked models are, under public/ and under a build's root. */
 const MODELS = 'creatures/models';
 
+/** Where the small lives' models lie (docs/FAUNA_MODELS.md). */
+const LIVES = 'creatures/life';
+
 /** What the demo ships: its files (paths under the build's root, as they are written), and the voice index it writes. */
 export interface DemoShip {
   files: string[];
@@ -129,13 +134,14 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
     ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
+    ...Object.entries(LIFE_MODELS).filter(([id]) => livesThere(id)).flatMap(([, life]) => [life.still, life.wing, life.hung]).flatMap((id) => (id ? [`${LIVES}/${id}.s7m`] : [])),
   ];
   return { files, voiceIndex };
 }
 
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
-  return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
+  return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) && !file.startsWith(`${LIVES}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
 }
 
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */

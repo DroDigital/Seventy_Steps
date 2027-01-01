@@ -131,8 +131,10 @@ export function eyesNow(model: CreatureModel, def: EyeLight, mats: Float32Array,
   for (const eye of seen) each(eye);
 }
 
+interface At { x: number; y: number; z: number }
+
 /** Two eyes far off moved a little from one another, as the lens has them, so that they are two in the picture. */
-function apart(a: EyeSeen, b: EyeSeen, pixel: number, lens: { x: number; y: number; z: number }): void {
+export function apart(a: At, b: At, pixel: number, lens: { x: number; y: number; z: number }): void {
   const [mx, my, mz] = [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2];
   const far = Math.hypot(mx - lens.x, my - lens.y, mz - lens.z);
   const wide = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) || 1e-3;
