@@ -333,13 +333,14 @@ export const LIES = {
   bends: 48, // and the most it is bent at any one joint
   follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
   swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
+  turns: 5, // radians a second: how much faster than it goes of itself it is turned by the ground (flung over from being bent to the one side to being bent to the other)
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 } as const;
 
 /** Small hands that go along on the ground of themselves (`Motion.scuttles`: render/models/life/scuttle.ts). Seconds are a man's, lengths shares of the height. */
 export const SCUTTLE = {
   reach: 0.09, // how far behind its place under the body one may be left before it is taken up, and how far ahead of that it is laid...
-  turns: 24, // ...and, degrees, how far round
+  turns: 5, // ...and, degrees, how far round
   early: 0.4, // of these, by how much more it may lie ahead of it
   late: 1.4, // and at so many times as much it goes, whatever those beside it do
   stays: 0.4, // for how long one is laid ahead at the most, however slowly the body goes

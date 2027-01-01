@@ -23,9 +23,10 @@ export interface Lying {
   off: Float32Array; // how far that was from the way it would have pointed with no ground under it...
   goes: Float32Array; // ...and how fast that changed
   free: Float32Array; // and how it would be turned with no ground under it: what it bears goes on from that (a tail raised at its root does not stand up)
+  was: Float32Array; // and which way that pointed when it was last drawn
 }
 
-const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free'>>>();
+const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'off' | 'goes' | 'free' | 'was'>>>();
 
 /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
 export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
@@ -60,7 +61,7 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
     }
     had.set(lies.source, (set = { on, first, dir, long, over, up: Int16Array.from(bones, (b) => b.parent) }));
   }
-  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4) };
+  return { ...set, kept: new Uint8Array(n), way: new Float32Array(n * 3), round: new Float32Array(n), off: new Float32Array(n * 3), goes: new Float32Array(n * 3), free: new Float32Array(n * 4), was: new Float32Array(n * 3) };
 }
 
 /** How far below the level a link `long` metres long points whose joint is `high` over where it is to lie, straight to the ground or up again to it: the sine of it. */
@@ -93,10 +94,12 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const long = l.long[i] * scale;
   const [ux, uy, uz] = [V.x, V.y, V.z];
   const over = high - l.over[i] * scale;
-  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
+  l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(l, i, borne) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
   if (l.kept[i] < 2) l.round[i] = 0;
   if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
   if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
+  if (dt >= 0) goesOver(l, o, ux, uy, uz, -straight(over, long), dt);
+  for (const [c, u] of [ux, uy, uz].entries()) l.was[o + c] = u;
   const [x, y, z] = [V.x, V.y, V.z];
   way[o] = x;
   way[o + 1] = y;
@@ -135,19 +138,28 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
   V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
 }
 
-const BENDS = [Math.cos(LIES.bends * DEG), Math.sin(LIES.bends * DEG)] as const;
+const BENDS = Math.cos(LIES.bends * DEG);
 
-/** Brings `V` no further round than it bends at one joint from how it rests on what bears it: past that its skin folds up like paper. Whether it had to. */
-function unfold(borne: Turn, dir: Float32Array, o: number): boolean {
+/**
+ * Brings `V`, the way bone `i` points, no further round than it bends at one joint from how it rests on what bears it: past that its skin
+ * folds up like paper. Whether it had to. Where it bends further of itself, with no ground under either of them, it may (2027-01-01: Hastur's
+ * rags, flung out through the air, were held to less than they swung, each from where the one before had been held, and flicked right over).
+ */
+function unfold(l: Lying, i: number, borne: Turn): boolean {
+  const o = i * 3;
   const { x, y, z } = V;
-  pointed(borne, dir, o);
+  const u = l.up[i] * 4;
+  pointed([l.free[u], l.free[u + 1], l.free[u + 2], l.free[u + 3]], l.dir, o);
+  const most = Math.min(BENDS, V.x * x + V.y * y + V.z * z); // (the cosine of it)
+  pointed(borne, l.dir, o);
   const [ux, uy, uz] = [V.x, V.y, V.z];
   const dot = ux * x + uy * y + uz * z;
   const [ox, oy, oz] = [x - ux * dot, y - uy * dot, z - uz * dot];
   const n = Math.hypot(ox, oy, oz);
-  const past = dot < BENDS[0] && n > 1e-4;
+  const past = dot < most - 1e-6 && n > 1e-4;
+  const across = Math.sqrt(Math.max(0, 1 - most * most)) / (n || 1);
   if (!past) [V.x, V.y, V.z] = [x, y, z];
-  else [V.x, V.y, V.z] = [ux * BENDS[0] + (ox * BENDS[1]) / n, uy * BENDS[0] + (oy * BENDS[1]) / n, uz * BENDS[0] + (oz * BENDS[1]) / n];
+  else [V.x, V.y, V.z] = [ux * most + ox * across, uy * most + oy * across, uz * most + oz * across];
   return past;
 }
 
@@ -181,13 +193,13 @@ function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
   pointed(borne, dir, o);
   const [ux, uy, uz] = [V.x, V.y, V.z];
   [V.x, V.y, V.z] = [x, y, z];
-  if (ux * x + uy * y + uz * z >= BENDS[0]) return;
+  if (ux * x + uy * y + uz * z >= BENDS) return;
   const [level, flat] = [Math.hypot(ux, uz), Math.hypot(x, z)];
   if (level < 1e-3 || flat < 1e-3) return;
   const to = Math.atan2(ux, uz);
   let off = Math.atan2(x, z) - to;
   off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
-  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS[0] - uy * y) / (level * flat))));
+  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS - uy * y) / (level * flat))));
   if (Math.abs(off) <= most) return;
   const at = to + Math.sign(off) * most;
   [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
@@ -208,9 +220,38 @@ function eased(l: Lying, o: number, ux: number, uy: number, uz: number, least: n
   const n = Math.hypot(x, y, z);
   if (n < 0.2) return; // (from the one way to the very other: there is no way between)
   [V.x, V.y, V.z] = [x / n, y / n, z / n];
+  atLeast(least);
+}
+
+/** `V`, no lower than `least`. */
+function atLeast(least: number): void {
   if (V.y >= least) return;
   const flat = Math.hypot(V.x, V.z);
   if (flat < 1e-4) return;
   const on = Math.sqrt(1 - least * least) / flat;
   [V.x, V.y, V.z] = [V.x * on, least, V.z * on];
+}
+
+const between = (ax: number, ay: number, az: number, bx: number, by: number, bz: number): number => Math.acos(Math.min(1, Math.max(-1, ax * bx + ay * by + az * bz)));
+
+/**
+ * What lies held on the ground while the limb behind it goes on round is bent ever further to one side, and past straight back it is on a
+ * sudden bent as far to the other: `V` comes over to that from how it was last drawn, and no faster than so far more than it goes of itself
+ * (the way (ux, uy, uz), and before that `was`). (Till 2027-01-01 the end of a rope of Shub-Niggurath's flew over in one picture as she turned.)
+ */
+function goesOver(l: Lying, o: number, ux: number, uy: number, uz: number, least: number, dt: number): void {
+  const { way, was } = l;
+  const [ax, ay, az] = [way[o], way[o + 1], way[o + 2]];
+  const far = between(ax, ay, az, V.x, V.y, V.z);
+  const most = LIES.turns * dt + between(was[o], was[o + 1], was[o + 2], ux, uy, uz);
+  if (far <= most) return;
+  const over = Math.sin(far);
+  if (over < 0.05) { // (straight back: round over the ground, and not up over itself)
+    const [s, c] = [Math.sin(most), Math.cos(most)];
+    [V.x, V.y, V.z] = [ax * c + az * s, ay, az * c - ax * s];
+  } else {
+    const [a, b] = [Math.sin(far - most) / over, Math.sin(most) / over];
+    [V.x, V.y, V.z] = [ax * a + V.x * b, ay * a + V.y * b, az * a + V.z * b];
+  }
+  atLeast(least);
 }

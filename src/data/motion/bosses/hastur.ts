@@ -5,7 +5,7 @@
 
 import { HANGING } from '../motionKinds';
 import { ARM, arms, FORE } from '../motionRigs';
-import type { Motion, MotionStroke } from '../motionTypes';
+import type { Motion, MotionSoft, MotionStroke } from '../motionTypes';
 
 const HOOD = /^hood$/;
 
@@ -75,6 +75,18 @@ const HURT: NonNullable<Motion['hurt']> = {
   ],
 };
 
+const LOOSE: readonly MotionSoft[] = [
+  { bones: /^hood$/, hz: 1.9, damp: 0.46, share: 0.28, most: 8 },
+  { bones: /^palm[LR]$/, hz: 2.6, damp: 0.4, share: 0.36, most: 14 },
+  { bones: /^f\d[ab][LR]$/, hz: 3.4, damp: 0.36, share: 0.4, most: 15 },
+];
+
+/** The rags, once they are spread out in the air about him: each is a streamer, left behind as he comes round, and its end the longest. */
+const STREAMS: readonly MotionSoft[] = [
+  { bones: /^s\d\d[1-3]$/, hz: 0.9, damp: 0.5, share: 0.3, most: 9 },
+  { bones: /^s\d\d[4-6]$/, hz: 0.7, damp: 0.42, share: 0.4, most: 14 },
+];
+
 export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'chest', trunk: [], head: 'hood', arms: arms(null, 'arm*', 'fore*', 'palm*', [0.4, 0.4]) },
@@ -82,16 +94,13 @@ export const MOTION: Motion = {
   hover: { far: 0.007, up: 0.011, every: 5 },
   gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
   trails: { bones: /^(c\d\d3|s\d\d[4-7])$/ }, // (the train it draws over the ground)
+  lies: /^s\d\d[5-7]$/, // (and none of it goes through that: flung round him as he slips aside, its rags were driven a sixth of his height into it)
   waves: [
     { bones: /^s\d\d[1-7]$/, deg: 1.1, every: 3.6, late: 0.12, deeper: 1.12, still: 0.4 },
     { bones: /^c\d\d[12]$/, deg: 1, every: 5.2, late: 0.2 },
   ],
   late: { head: 1.6, fore: 1.6, hand: 2.8, digits: 4 },
-  soft: [
-    { bones: /^hood$/, hz: 1.9, damp: 0.46, share: 0.28, most: 8 },
-    { bones: /^palm[LR]$/, hz: 2.6, damp: 0.4, share: 0.36, most: 14 },
-    { bones: /^f\d[ab][LR]$/, hz: 3.4, damp: 0.36, share: 0.4, most: 15 },
-  ],
+  soft: LOOSE,
   adds: {
     speak: [{ from: 0, to: 144, round: true, does: TELLS }],
     'speak@1': [{ from: 0, to: 144, round: true, does: TELLS }],
@@ -103,7 +112,7 @@ export const MOTION: Motion = {
     ] }],
   },
   hurt: HURT,
-  later: [{ from: 2, hurt: { ...HURT, clip: 0.95, shy: [{ bones: /^s\d\d[1-6]$/, deg: 7, after: 'foe', reach: 0.5 }] } }], // (spread out, the rags about a wound reach for whoever gave it)
+  later: [{ from: 2, soft: [...LOOSE, ...STREAMS], hurt: { ...HURT, clip: 0.95, shy: [{ bones: /^s\d\d[1-6]$/, deg: 7, after: 'foe', reach: 0.5 }] } }], // (spread out, the rags about a wound reach for whoever gave it)
   holds: [{ thing: 'sign', by: ['palmL', 'palmR'], near: 0.08 }], // the Sign, worn at the breast, held out on a palm, and at the last carried on it
   habits: [ // The cowl comes round by itself; an empty sleeve is lifted as by a wind; the wind goes round under the train, and one rag after another is lifted.
     { every: [3, 6.5], over: 2.4, does: [{ bones: /^hood$/, turn: [2, 18, 7], hold: 0.5 }] },
