@@ -11,9 +11,11 @@ import { PLANTINGS, type Climbs } from '../../data/plantings';
 import { WORLD } from '../../data/tuning';
 import { chunkContent } from '../../world/chunks';
 import { houseAddons, houseHalf } from '../../world/houseAddons';
+import { WINDOW_REACH, windowColumns } from '../../world/houseFront';
 import { propDrop } from '../../world/propDrop';
 import type { Prop } from '../../world/props';
 import { surface } from '../../world/terrain';
+import { floorsOf } from '../houseMesh';
 import { isMoving } from '../motion';
 import { propPieces } from '../propShapes';
 import { twigsOf } from '../wonders/twigs';
@@ -135,7 +137,61 @@ function waysOfHouse(p: Prop, tall: number, r: Rng): Way[] {
   return out;
 }
 
-const of = (up: Climbs['up'], kind: Prop['kind']): Climbs['up'][number] | undefined => up.find((u) => u.on === kind);
+/** How near a stem's middle comes to a window's frame (metres): its own leaves reach on to it. */
+const SILL = 0.2;
+/**
+ * Those of a house that is wholly given over to it: a mass on its sides and its back, as high as the eaves at one end and low at the other, closing round the windows and not over them; and its front's
+ * two corners.
+ */
+function waysOverHouse(p: Prop, tall: number, rich: number, r: Rng): Way[] {
+  const [hw, hd] = houseHalf(p);
+  const wing = houseAddons(p).wing;
+  const top = p.style === 'brick' ? p.h + 1.5 : p.h; // (the walls' height, as houseAddons has it)
+  const most = Math.min(tall, top * 0.94);
+  const sills = floorsOf(top).map((f) => 0.4 + top * f);
+  const out: Way[] = [];
+  /** One stem, in as many lengths as the windows leave of it. */
+  const stem = (at: (y: number) => V3, n: V3, high: number, barred: (y: number) => boolean): void => {
+    let line: V3[] = [];
+    const end = (): void => {
+      if (line.length > 1) out.push({ line, out: line.map(() => n) });
+      line = [];
+    };
+    const steps = Math.max(1, Math.round(high / STEP)); // (each ends at its own height: no steps along the mass's top)
+    for (let k = 0; k <= steps; k++) {
+      const y = (high * k) / steps;
+      if (barred(y)) end();
+      else line.push(at(y));
+    }
+    end();
+  };
+  const framed = (y: number): boolean => sills.some((s) => y > s - WINDOW_REACH.down - SILL && y < s + WINDOW_REACH.up + SILL);
+  /** One face: `half` its half breadth, `columns` the middles of its windows. */
+  const face = (half: number, columns: readonly number[], at: (u: number, y: number) => V3, n: V3): void => {
+    const own = r() * 9;
+    const from = r() < 0.5 ? -1 : 1; // the end it came up at, and is highest
+    for (let u = -half + 0.2; u < half - 0.15; u += 0.36 + 0.12 * r()) {
+      const near = 0.5 + 0.5 * from * (u / half);
+      const high = most * Math.min(1, 0.26 + 0.98 * near ** 1.3 + 0.15 * Math.sin(u * 1.3 + own) + 0.07 * Math.sin(u * 3.1 + own * 2)) * (0.93 + 0.1 * r());
+      const shut = columns.some((c) => Math.abs(c - u) < WINDOW_REACH.plain + SILL);
+      const lean = (r() - 0.5) * 0.24;
+      stem((y) => at(Math.max(-half + 0.12, Math.min(half - 0.12, u + lean * Math.sin(y * 0.9 + own + u))), y), n, high, (y) => shut && framed(y));
+    }
+  };
+  for (const side of [-1, 1] as const) {
+    if (wing?.side === side || r() >= rich) continue;
+    face(hd, [0], (u, y) => ({ x: side * hw, y, z: u }), { x: side, y: 0, z: 0 });
+    for (const d of [0.2, 0.52]) stem((y) => ({ x: side * (hw - d), y, z: hd }), { x: 0, y: 0, z: 1 }, most * (0.9 - d) * (0.5 + 0.5 * r()), () => false);
+  }
+  if (r() < rich) face(hw, windowColumns(hw), (u, y) => ({ x: u, y, z: -hd }), { x: 0, y: 0, z: -1 });
+  return out;
+}
+
+/** Which of a realm's climbers a thing of this kind bears, by `t` (0..1) and their shares; or none. */
+function bears(up: Climbs['up'], kind: Prop['kind'], t: number): Climbs['up'][number] | undefined {
+  let left = t;
+  return up.find((u) => u.on === kind && (left -= u.share) < 0);
+}
 
 /** Works out what climbs and hangs in a chunk, and gives its meshes to `done`, one thing of the land at a time. */
 export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]) => void): Generator<void, void> {
@@ -160,15 +216,16 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
   };
   for (const p of content.props) {
     const r = createRng(p.seed * 97 + 31);
-    const up = of(climbs.up, p.kind);
+    const hung = climbs.up.some((u) => u.on === p.kind) && !p.form?.startsWith('dead');
+    const up = hung ? bears(climbs.up, p.kind, r()) : undefined;
     const [sin, cos, foot] = [Math.sin(p.yaw), Math.cos(p.yaw), p.y - propDrop(p)];
     const world = (a: V3): V3 => ({ x: p.x + a.x * cos + a.z * sin, y: foot + a.y, z: p.z - a.x * sin + a.z * cos });
     const turned = (a: V3): V3 => ({ x: a.x * cos + a.z * sin, y: a.y, z: -a.x * sin + a.z * cos });
-    if (up && !p.form?.startsWith('dead') && r() < up.share) {
+    if (up) {
       const tall = Math.min(p.h * 0.94, up.tall[0] + (up.tall[1] - up.tall[0]) * r());
       const form = family.forms[up.form];
       if (!form?.drape) throw new Error(`${region}: ${up.form} cannot climb`);
-      const ways = p.kind === 'house' ? waysOfHouse(p, tall, r) : waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
+      const ways = p.kind === 'house' ? (up.rich ? waysOverHouse(p, tall, up.rich, r) : waysOfHouse(p, tall, r)) : waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
       for (const w of ways) {
         const q = plotAt(p.x, p.z);
         q.plot.drape(form, w.line.map(world), w.out.map(turned), r);
