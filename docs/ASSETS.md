@@ -30,3 +30,12 @@ Since 2026-12-30 (asked for: "Give the journeys their own sound, using the Eleve
 
 Since 2026-12-31 (asked for: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs") every effect that was made in code is a recording made the same way:
 `public/audio/made`, 1,350 files, each credited in `public/audio/made/CREDITS.md` with its prompt and date (docs/SOUND.md). The same question of the plan stands for them.
+
+Since 2026-12-31 (asked for: "dramatically improve all open world ground textures of every region in every way") the open land's grounds are files, `public/ground/*.webp`, forty-five of them:
+made by `tools/ground` out of 54 photographs of real ground, 37 from Poly Haven and 17 from ambientCG, all CC0, each named with its page and the grounds it is in in
+`public/ground/CREDITS.md` (`tools/ground/credits.py` writes it out of the recipes; docs/GROUNDS.md). The photographs themselves are fetched by the tool and never committed. Who took each is not
+noted here: the libraries name them on those pages.
+
+Since the same day the stars of the sky are the true ones: `src/data/starCatalogue.ts` is written by `tools/star_catalogue.mjs` from the data of d3-celestial (Olaf Frohn, BSD 3-clause), which
+has them from the Extended Hipparcos Compilation. That licence asks that its text go with the game: it is in `public/RENDERER-LICENSES.txt`, which both editions ship, and in
+`THIRD_PARTY_NOTICES.md`; the credits page names it.

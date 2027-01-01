@@ -36,7 +36,7 @@ const LANDS: Readonly<Record<string, Land>> = {
   beyond: { ground: 'nacre', patch: 'shoal', strand: 'nacre' },
   black_wood: { ground: 'pall', patch: 'sinew', road: 'ruts', strand: 'silt' },
   pale_lattice: { ground: 'cells', road: 'cells', strand: 'cells' },
-  piping_dark: { ground: 'clinker', patch: 'flag', strand: 'clinker' },
+  piping_dark: { ground: 'clinker', patch: 'blocks', strand: 'clinker' }, // (and the great blocks of some floor under the cinders)
   spheres: { ground: 'shoal', patch: 'nacre', strand: 'shoal' }, // (the shore beyond turned about: there ribs with the hard pan between them, here the pan itself, in plates, and ribs laid on it)
   court_centre: { ground: 'slag', strand: 'slag' },
   // the demo's edge land (data/regions.ts EDGE), which is bare and unnamed: of the grounds the demo has already, those of the realm it goes on from
