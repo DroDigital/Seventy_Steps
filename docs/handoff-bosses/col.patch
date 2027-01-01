@@ -1879,10 +1879,10 @@ index 000000000..f65ef3e23
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
-index 000000000..78d181aa8
+index 000000000..146496a99
 --- /dev/null
 +++ b/tests/bossSolid.test.ts
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,264 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (systems/solid.ts, docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have
 + * collision, so the investigator can't clip through"). Held for every horror there is, in every form it takes: no way in to it from any side; he is moved only where a part
@@ -2052,7 +2052,7 @@ index 000000000..78d181aa8
 +
 +  it('a roll goes through a thin limb while nothing can touch it, and a walk does not', () => {
 +    for (const key of ['yig', 'shub_niggurath', 'rhan_tegoth']) {
-+      const crosses = (roll: boolean): number => {
++      const crosses = (roll: boolean): { past: number; deep: number } => {
 +        const { g, boss } = at(key);
 +        hush(g, boss);
 +        stepGame(g, emptyInput());
@@ -2062,16 +2062,21 @@ index 000000000..78d181aa8
 +        const t = me(g);
 +        t.pos = { x: limb.x + limb.ax * 1.1, y: 0, z: limb.z + limb.az * 1.1 };
 +        t.prev = { ...t.pos };
++        let deep = 0;
 +        for (let f = 0; f < 40; f++) {
 +          hush(g, boss);
 +          const go = ahead(g, -limb.ax, -limb.az);
 +          if (roll && f === 2) go.pressed.dodge = true;
 +          stepGame(g, go);
++          const p = solidParts(g, boss)!;
++          deep = Math.max(deep, deepest(p.caps, p.n, t.pos).deep);
 +        }
-+        return -((t.pos.x - limb.x) * limb.ax + (t.pos.z - limb.z) * limb.az); // metres past it
++        return { past: -((t.pos.x - limb.x) * limb.ax + (t.pos.z - limb.z) * limb.az), deep }; // metres past it, and within it on the way
 +      };
-+      expect(crosses(true), `${key}: rolled`).toBeGreaterThan(0.3);
-+      expect(crosses(false), `${key}: walked`).toBeLessThan(0);
++      const [rolled, walked] = [crosses(true), crosses(false)];
++      expect(rolled.past, `${key}: rolled`).toBeGreaterThan(0.3);
++      expect(rolled.deep, `${key}: rolled through it, not round it`).toBeGreaterThan(0.2);
++      expect(walked.deep, `${key}: walked`).toBeLessThan(DEEP); // (he may have come round the end of it)
 +    }
 +  });
 +
