@@ -1,7 +1,7 @@
 """Each ground of the open land, and what it is made of (docs/GROUNDS.md says why). Means are display sRGB, beside the realm's tint (data/regions.ts)."""
 import numpy as np
 
-from scan import METRES, SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, fallen, from_middle, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
+from scan import FINE, METRES, SIZE, Ground, blur, cap, courses, depth, engrave, done, dye, fallen, from_middle, hexes, laid, luma, noise, over, rubble, scan, shelf, smooth, strew, tone, wet
 
 
 # ---- Miskatonic
@@ -188,7 +188,7 @@ def pave():
     c = tone(scan('Rock058', 4), (0.35, 0.37, 0.385), sat=0.1, sd=0.06)
     stone = over(r, c, noise(80, 1.2, 0.5) < 0.5, 0.5)
     m = tone(scan('Moss001', 2), (0.18, 0.24, 0.185), sat=0.5, sd=0.08)
-    g = laid(courses(81, 3, 3, 0.022), stone, m, 81, gap=0.06, bevel=0.035, vary=0.13, sunk=0.12)
+    g = laid(courses(81, 3, 3, 0.022, worn=(0.02, 0.09), loose=0.02), stone, m, 81, gap=0.028, bevel=0.035, vary=0.13, sunk=0.12, over_=0.03, chips=0.5, chip=0.11)
     g = over(g, m, noise(82, 0.5, 0.9) < 0.14, 0.12, lift=0.12)
     return done(g, 0.375, 0.55, sharp=0.7)
 
@@ -249,7 +249,9 @@ def titan():
     r = scan('rock_pitted_mossy', 2, flat=0.6)
     r = dye(r, [(0, (0.12, 0.15, 0.125)), (0.4, (0.235, 0.29, 0.24)), (0.8, (0.34, 0.40, 0.325)), (1, (0.47, 0.52, 0.42))], keep=0.6)
     w = tone(scan('coast_land_rocks_01', 2), (0.175, 0.21, 0.11), sat=0.7, sd=0.08)
-    g = laid(rubble(101, 9, 0.03, square=0.35), r, w, 101, gap=0.055, bevel=0.07, uneven=0.3, vary=0.16)
+    ids, edge = rubble(101, 9, 0.02, square=0.35, worn=(0.003, 0.012))
+    edge = edge - smooth(0.60, 0.97, noise(104, 1.0)) * (0.012 + 0.042 * noise(106, 0.16, 0.5))  # (so closely fitted that no blade goes between them, but where they are eaten away)
+    g = laid((ids, edge), r, w, 101, gap=0.005, bevel=0.012, uneven=0.3, vary=0.16, over_=0.006, rim=0.2, chips=0.3, chip=0.09)
     g = over(g, w, noise(102, 0.7, 0.9) < 0.17, 0.2)
     return done(wet(g, 0.26, (0.07, 0.10, 0.075), 0.7), 0.27, 0.6)
 
@@ -351,7 +353,7 @@ def cells():
     b = tone(scan('seaside_rock', 2), (0.44, 0.44, 0.43), sat=0.1, sd=0.03)
     ids, edge, u, v = hexes(135, 6)
     dust = tone(scan('Ground099', 2), (0.20, 0.205, 0.215), sat=0.1, sd=0.03)
-    g = laid((ids, edge), over(a, b, noise(136, 1.0, 0.4) < 0.4, 0.5), dust, 135, gap=0.022, bevel=0.03, uneven=0.12, vary=0.09)
+    g = laid((ids, edge), over(a, b, noise(136, 1.0, 0.4) < 0.4, 0.5), dust, 135, gap=0.007, bevel=0.012, uneven=0.12, vary=0.09, over_=0.002, rim=0.06, chips=0.0)
     rng = np.random.default_rng(137)
     sign = rng.choice(9, ids.max() + 1)[ids]
     turn_ = (rng.integers(0, 6, ids.max() + 1) * np.pi / 3)[ids]
@@ -365,7 +367,8 @@ def cells():
     cube = np.maximum(cut(six - 0.62), cut(spoke(3), 0.035) * (r < 0.62))
     twig = lambda at, way: cut((q - at) - way * 0.9 * p, 0.045) * (np.sign(way) * p > 0) * (np.abs(p) < 0.34)
     branch = np.maximum(cut(p) * (np.abs(q) < 0.66), np.max([twig(k, w) for k, w in ((-0.28, 1), (-0.05, -1), (0.18, 1), (0.36, -1))], 0))  # a stem and its twigs
-    coil = cut(np.mod(r - a_ / (2 * np.pi) * 0.2, 0.2) - 0.1, 0.035) * (r < 0.66) * (r > 0.06)
+    wound = r - a_ / (2 * np.pi) * 0.2
+    coil = cut(np.mod(wound, 0.2) - 0.1) * (wound < 0.6) * (r > 0.06)
     line = np.select([sign == 0, sign == 1, sign == 2, sign == 3, sign == 4], [rings, nest, cube, branch, coil], 0.0)
     return done(engrave(g, line * smooth(0.03, 0.08, edge), 0.45, 0.42), 0.40, 0.55, sharp=0.6)
 
@@ -379,7 +382,7 @@ def clinker():
 
 def slag():
     """Before the throne: what has melted and run and set in ropes, each skin of it dragged into folds by what still ran beneath, and cracked, and melted, and set."""
-    blocks = rubble(151, 8, 0.07)
+    blocks = rubble(151, 8, 0.07, worn=(0.02, 0.08))
     ids = blocks[0]
     rng = np.random.default_rng(152)
     n = ids.max() + 1
@@ -397,9 +400,9 @@ def slag():
     grain = scan('Rock031', 2)
     h = np.clip(h * 0.86 + 0.14 * grain.h, 0, 1)
     ropes = dye(Ground(np.repeat(h[..., None], 3, 2), h), [(0, (0.20, 0.205, 0.225)), (0.45, (0.30, 0.305, 0.32)), (0.85, (0.385, 0.39, 0.40)), (1, (0.47, 0.465, 0.455))], by='h', keep=0.0)
-    ropes = Ground(np.clip(ropes.c * (0.72 + 0.28 * luma(grain.c) / luma(grain.c).mean())[..., None], 0, 1), blur(ropes.h, 0.7))
+    ropes = Ground(np.clip(ropes.c * (0.72 + 0.28 * luma(grain.c) / luma(grain.c).mean())[..., None], 0, 1), blur(ropes.h, 0.7 * FINE))
     cinder = tone(scan('Ground110', 2), (0.13, 0.13, 0.145), sat=0.1, sd=0.05)
-    return done(laid(blocks, ropes, cinder, 151, gap=0.03, bevel=0.12, uneven=0.4, vary=0.16), 0.42, 0.35, 0.10, 0.15)
+    return done(laid(blocks, ropes, cinder, 151, gap=0.014, bevel=0.10, uneven=0.4, vary=0.16, over_=0.012, rim=0.05, chips=0.5, chip=0.12), 0.42, 0.35, 0.10, 0.15)
 
 
 # ---- what more than one realm has: its roads and shores
@@ -420,7 +423,7 @@ def cobbles():
     e = tone(scan('Ground023', 2), (0.165, 0.15, 0.115), sat=0.8, sd=0.055)
     m = tone(scan('Moss001', 2), (0.15, 0.175, 0.09), sat=0.6, sd=0.06)
     e = over(e, m, noise(167, 0.9, 0.7) < 0.4, 0.3)
-    return done(laid(courses(168, 16, 11, 0.018, 0.4), stone, e, 168, gap=0.022, bevel=0.055, uneven=0.42, vary=0.24), 0.27, 0.65, sharp=0.7)
+    return done(laid(courses(168, 20, 14, 0.03, 0.4, loose=0.008), stone, e, 168, gap=0.009, bevel=0.032, uneven=0.42, vary=0.24, rim=0.24), 0.27, 0.65, sharp=0.7)
 
 
 def blocks():
@@ -429,7 +432,7 @@ def blocks():
     k = tone(scan('rock_boulder_cracked', 2), (0.30, 0.295, 0.285), sat=0.2, sd=0.08)
     stone = over(r, k, noise(176, 1.0, 0.5) < 0.5, 0.4)
     s = tone(scan('Ground110', 2), (0.20, 0.19, 0.18), sat=0.2, sd=0.06)
-    return done(laid(courses(177, 4, 3, 0.03, 0.5), stone, s, 177, gap=0.05, bevel=0.06, uneven=0.3, vary=0.16, sunk=0.14), 0.335, 0.6)
+    return done(laid(courses(177, 4, 3, 0.03, 0.5, worn=(0.02, 0.07), loose=0.015), stone, s, 177, gap=0.022, bevel=0.045, uneven=0.3, vary=0.16, sunk=0.14, over_=0.016, chips=0.5, chip=0.11), 0.335, 0.6)
 
 
 def pebbles():

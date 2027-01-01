@@ -11,12 +11,12 @@ import * as THREE from 'three';
 import { isScan } from '../data/groundScans';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import { reliefSteps, type ReliefSet } from './reliefMaps';
-import { TEXTURE_SIZE, type TextureKind } from './textures';
+import { RELIEF_SIZE, TEXTURE_SIZE, type TextureKind } from './textures';
 
-const LAYER = TEXTURE_SIZE * TEXTURE_SIZE * 4;
+const LAYER = RELIEF_SIZE * RELIEF_SIZE * 4;
 
 function arrayTexture(data: Uint8Array, depth: number): THREE.DataArrayTexture {
-  const tex = new THREE.DataArrayTexture(data, TEXTURE_SIZE, TEXTURE_SIZE, depth);
+  const tex = new THREE.DataArrayTexture(data, RELIEF_SIZE, RELIEF_SIZE, depth);
   tex.name = 'relief';
   tex.magFilter = THREE.LinearFilter; // for the photographed grounds; what is painted is read at its texels' own middles, each lit texel a facet on the colour's own grid (shaders/relief.ts reliefTexel)
   tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -75,10 +75,18 @@ function room(count: number): void {
   reliefStats.bytes = Math.round(data.length * (4 / 3));
 }
 
+/** A set laid in its layer: as it is, or a painted kind's (of TEXTURE_SIZE) with each of its texels four, which one mip down is itself again (shaders/relief.ts reliefTexel reads it there). */
+export function layerOf(bytes: Uint8Array): Uint8Array {
+  if (bytes.length === LAYER) return bytes;
+  const [from, to] = [new Uint32Array(bytes.slice().buffer), new Uint32Array(RELIEF_SIZE * RELIEF_SIZE)];
+  for (let y = 0; y < RELIEF_SIZE; y++) for (let x = 0; x < RELIEF_SIZE; x++) to[y * RELIEF_SIZE + x] = from[(y >> 1) * TEXTURE_SIZE + (x >> 1)]!;
+  return new Uint8Array(to.buffer);
+}
+
 /** Layer `i`'s bytes into the array and onto the GPU. */
 function put(i: number, bytes: Uint8Array): void {
   room(i + 1);
-  data.set(bytes, i * LAYER);
+  data.set(layerOf(bytes), i * LAYER);
   layers[i].made = true;
   if (sent) texture!.addLayerUpdate(i);
   texture!.needsUpdate = true;

@@ -25,7 +25,7 @@ import { MATERIAL } from '../../data/fxTuning';
 import { SCAN_SIZE } from '../../data/groundScans';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LEAN_MOST } from '../displaceMesh';
-import { TEXTURE_SIZE } from '../textures';
+import { RELIEF_SIZE, TEXTURE_SIZE } from '../textures';
 import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, PLACE_AT, PLACE_ONE, REFS_AT, TABLE_WIDTH } from '../displaceTess';
 import { NOISE_GLSL } from './common';
 import { PUDDLE_LEVEL_GLSL } from './puddle';
@@ -163,10 +163,10 @@ vec4 texelAt(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
     mix(textureLod(map, a + vec2(0.0, s.z), s.w), textureLod(map, a + s.zz, s.w), s.x), s.y);
 }
 
+// a painted kind's relief, whose own texels are its layer's first mip (render/reliefAtlas.ts layerOf)
 vec4 texelAt(highp sampler2DArray map, vec3 uv, vec2 gx, vec2 gy) {
-  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
   vec2 a;
-  vec4 s = nearShares(uv.xy, gx, gy, float(textureSize(map, 0).x), a);
+  vec4 s = nearShares(uv.xy, gx, gy, ${TEXTURE_SIZE.toFixed(1)}, a) + vec4(0.0, 0.0, 0.0, 1.0);
   return mix(mix(textureLod(map, vec3(a, uv.z), s.w), textureLod(map, vec3(a + vec2(s.z, 0.0), uv.z), s.w), s.x),
     mix(textureLod(map, vec3(a + vec2(0.0, s.z), uv.z), s.w), textureLod(map, vec3(a + s.zz, uv.z), s.w), s.x), s.y);
 }
@@ -273,7 +273,7 @@ void nearAdd(int block, int k, uvec4 c, float w) {
 
 // a form's texels at \`level\`, wrapped and filtered between the four about \`uv\`
 float nearBilinear(float layer, vec2 uv, int level) {
-  int size = ${TEXTURE_SIZE} >> level;
+  int size = ${RELIEF_SIZE} >> level;
   vec2 x = uv * float(size) - 0.5;
   vec2 i0 = floor(x);
   vec2 fr = x - i0;
@@ -287,10 +287,11 @@ float nearBilinear(float layer, vec2 uv, int level) {
 }
 
 // a form at \`uv\`, between the two mips about \`lod\`
-float nearForm(float layer, vec2 uv, float lod) {
-  if (textureSize(uReliefMaps, 0).x < ${TEXTURE_SIZE}) return 1.0; // (no layer made yet: the stand-in's one texel)
+float nearForm(vec4 slot, vec2 uv, float lod) {
+  if (textureSize(uReliefMaps, 0).x < ${RELIEF_SIZE}) return 1.0; // (no layer made yet: the stand-in's one texel)
+  if (slot.y >= 0.0) lod = max(lod, 1.0); // (a painted kind's own texels: render/reliefAtlas.ts layerOf)
   float l0 = floor(lod);
-  return mix(nearBilinear(layer, uv, int(l0)), nearBilinear(layer, uv, int(l0) + 1), lod - l0);
+  return mix(nearBilinear(slot.x, uv, int(l0)), nearBilinear(slot.x, uv, int(l0) + 1), lod - l0);
 }
 
 // a slot's form and how far it sinks (metres) where the colour's sampleMap reads it: its offset copy, or its turned copies, blended as the
@@ -299,18 +300,18 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
   if (slot.x < -0.5) return vec2(-1.0, 0.0);
   float h;
   if (bombed < 0.5) {
-    h = nearForm(slot.x, uv, lod);
+    h = nearForm(slot, uv, lod);
     if (uPatternOffset != vec2(0.0)) {
-      float ho = nearForm(slot.x, uv + uPatternOffset, lod);
+      float ho = nearForm(slot, uv + uPatternOffset, lod);
       h = mix(h, ho, heightShare(smoothstep(0.25, 0.75, vnoise(p.xz * 0.27 + p.y * vec2(0.17, 0.21) + 13.0)), h, ho));
     }
   } else {
     float idx = (0.6 * vnoise(p.xz * 0.11 + 11.0) + 0.4 * vnoise(p.xz * 0.31 + 3.0)) * 8.0;
     float i = floor(idx);
     vec2 ua = tileTurn(i) * uv + tileOff(i), ub = tileTurn(i + 1.0) * uv + tileOff(i + 1.0);
-    float ha = nearForm(slot.x, ua, lod), hb = nearForm(slot.x, ub, lod);
+    float ha = nearForm(slot, ua, lod), hb = nearForm(slot, ub, lod);
     if (tileRow > -0.5) ua = inRow(ua), ub = inRow(ub);
-    float fine = lod + log2(float(textureSize(map, 0).x) * ${(1 / TEXTURE_SIZE).toFixed(7)}); // (the same grain of the colour, which has more texels than the form)
+    float fine = lod + log2(float(textureSize(map, 0).x) * ${(1 / RELIEF_SIZE).toFixed(7)}); // (the same grain of the colour, which has more texels than the form)
     vec3 ca = textureLod(map, ua, fine).rgb, cb = textureLod(map, ub, fine).rgb;
     h = mix(ha, hb, heightShare(smoothstep(0.2, 0.8, idx - i - 0.1 * dot(ca - cb, vec3(1.0))), ha, hb));
   }
@@ -319,7 +320,7 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
 
 vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
   if (slot.x < -0.5) return vec2(-1.0, 0.0);
-  float h = nearForm(slot.x, uv, lod);
+  float h = nearForm(slot, uv, lod);
   return vec2(h, slot.z * (1.0 - h));
 }
 
@@ -329,7 +330,7 @@ vec2 nearPlain(vec4 slot, vec2 uv, float lod) {
 float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float edge, float up) {
   uv = uv * uUvScale + uUvScroll * uTime; // (as the vertex stage hands the fragment its uv)
   bombed = uBomb;
-  float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${TEXTURE_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(TEXTURE_SIZE) - 0.001).toFixed(3)});
+  float lod = clamp(log2(spacing * 0.5 * (uUvScale.x + uUvScale.y) * ${RELIEF_SIZE.toFixed(1)}) + dens, 0.0, ${(Math.log2(RELIEF_SIZE) - 0.001).toFixed(3)});
   vec2 at = nearSampled(uMap, uv, uReliefSlot[0], lod, p);
   float relH = at.x, sink = at.y, relMean = reliefMean(uReliefSlot[0]), rut = 0.0;
   vec2 ground = uReliefSlot[0].zw; // how deep its form goes, and how much water it holds
