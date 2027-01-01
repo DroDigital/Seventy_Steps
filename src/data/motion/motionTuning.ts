@@ -50,6 +50,7 @@ export const FEET = {
   loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
   air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
   longest: 0.6, // and the longest it ever takes
+  cut: 0.1, // and the seconds in which one at a step of its own, that its clip takes over, comes down from as high as it was
   sets: { at: 0.28, late: 0.5, crossed: 0.02 }, // where in its swing a foot is best taken up as it sets off, how much that weighs against a standing foot left behind, and against stepping across itself
   twist: 50 * DEG, // the most a foot is left turned from where its leg would have it, before it is taken up
   rest: 0.1, // seconds it stands before it sets its feet right

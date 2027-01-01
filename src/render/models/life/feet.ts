@@ -395,7 +395,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         }
         else { // (a step of its own that its clip cuts short, the foot high in the air, leaves it as high as it was, going as it went: it comes down from there to where its clip has it)
           if (begun) foot.falls = 0;
-          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.air * root];
+          else if (stepped && !foot.step) [foot.off, foot.sinks, foot.falls] = [foot.y - (sy + lift), foot.rose, FEET.cut * root];
           if (foot.falls > 0) {
             fade(E, foot.tip, 0, foot.falls, dt);
             tip += E[0];
