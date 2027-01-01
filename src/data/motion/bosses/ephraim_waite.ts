@@ -489,7 +489,7 @@ export const MOTION: Motion = {
   ],
   later: [{
     from: 1, // an old man's pace and an old man's breath, in a body that has neither
-    carriage: { hips: 6, chest: 5, list: 6.5, sway: 0.018, bob: 0.013, arms: 12, elbow: 6 },
+    carriage: { hips: 6, chest: 5, list: 6.5, sway: 0.013, bob: 0.01, arms: 12, elbow: 6 },
     breath: { every: 3.4, chest: 3.2, shoulders: 4.4, belly: 0.8, winded: 1.3 },
     shift: { every: [3, 6.5], over: 1.5, far: 0.028, list: 4.6, turn: 3.6 },
     gaze: { chest: 0.1, yaw: 60, up: 38, down: 34, hz: 1.4, keep: 0.15 },

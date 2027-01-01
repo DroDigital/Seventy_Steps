@@ -13,3 +13,4 @@
 - Round 8-9: dog gesture could not be seen; now held level before her at the waist (its own pose per phase). Next: tests, finals, numbers, report.
 - finals filmed & looked at once; still mending: chest@1 from behind (hand up like a greeting), shinR (right arm at head height), head:back@1. Then refilm final_wounds*, tests, report.
 - Numbers: death had f2R 2.9% under the floor at 79 (mine: trunk stroke 48-190), back@1 slid .34 (was .27): mending both, then refilm final_acts/life, tests, report.
+- FINISHED: report in reports/ephraim_waite.md; finals, tests and tsc done after the last edit.
