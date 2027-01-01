@@ -12,9 +12,9 @@ import type { Family, Form } from '../family';
 import { bearing, cross, plus, stemLine, unit, v, type Make } from '../sprout';
 import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type Tones } from './handful';
 
-const SALT: Tones = [hex('#5e4a35'), hex('#a68661'), hex('#dcb98f')]; // the salt hay, and all that is cured and bleached
+const SALT: Tones = [hex('#5a4733'), hex('#9c7d5a'), hex('#d2b088')]; // the salt hay, and all that is cured and bleached
 const OLIVE: Tones = [hex('#29291d'), hex('#5f5c42'), hex('#a8a07a')]; // what is still alive
-const OX: Tones = [hex('#431a17'), hex('#96382a'), hex('#cb7450')]; // the glasswort, and a leaf that has turned
+const OX: Tones = [hex('#3f1815'), hex('#8a3224'), hex('#ad5e40')]; // the glasswort, and a leaf that has turned
 const WEED: Tones = [hex('#15140f'), hex('#37311f'), hex('#84743f')]; // what the tide has left, wet
 const FELT: Tones = [hex('#5d625c'), hex('#969b90'), hex('#d6d8c9')]; // the wormwood of the dunes
 const BONE: Tones = [hex('#857d6e'), hex('#bfb8a3'), hex('#ebe5d3')]; // dry, and dead
@@ -57,7 +57,7 @@ function lock(p: Pen, r: Rng, sway: number): void {
       const y = from + long * (q / 11);
       return [64 + side * 46 + sway * 20 * Math.sin((y / 512) * Math.PI * 1.7) - side * 8 * (y / 512) + (r() - 0.5) * 2.4, Math.min(508, y)];
     });
-    p.stroke(line, (t) => 1.9 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.72 + 0.34 * back) * (0.88 + 0.2 * Math.sin(side * 13 + sway * 3)), 0.14 + 0.4 * (from / 512), between(r, 0.6, 1)), 0.97);
+    p.stroke(line, (t) => 1.9 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.72 + 0.34 * back) * (0.93 + 0.1 * Math.sin(side * 15 + sway * 3)), 0.14 + 0.4 * (from / 512), between(r, 0.6, 1)), 0.97);
   }
 }
 
@@ -95,7 +95,7 @@ function trumpet(p: Pen, r: Rng, c: Point, size: number, k: number): void {
 /** A plume of reed: thin branches one over the next, longest below, each hung with silk, and all of it blown to the right. */
 function plume(p: Pen, r: Rng, line: readonly Point[], long: number, way: number, k: number): void {
   const n = line.length - 1;
-  const SILK: Tones = [DOCK[1], mixed(BONE[0], DOCK[2], 0.3), BONE[2]];
+  const SILK: Tones = [DOCK[1], mixed(BONE[0], DOCK[2], 0.5), mixed(BONE[1], DOCK[2], 0.3)];
   for (let q = 0; q < 34; q++) {
     const t = q / 34;
     const at = line[Math.min(n, Math.floor(t * (n + 1)))]!;
@@ -220,7 +220,7 @@ function paint(b: Brush): void {
       const line = trail(a, turn, long, -turn * 0.45, 6);
       p.stroke(line, () => 0.75 + 0.45 * deep, plain(BONE, k, 0.1, 0.8));
       if (deep > 0) for (const i of [2, 3, 4, 5, 6]) spray(line[i]!, turn + (i % 2 ? 1 : -1) * between(r, 0.45, 0.8), long * between(r, 0.3, 0.46), deep - 1, k * between(r, 0.9, 1.08));
-      else for (let q = 0; q < 6; q++) p.disc([line[6]![0] + (r() - 0.5) * 11, line[6]![1] + (r() - 0.5) * 7], between(r, 1.2, 2.3), (out) => lit(mixed(BONE[2], BLOOM, r() * 0.5), k * (1.04 - 0.3 * out)));
+      else for (let q = 0; q < 6; q++) p.disc([line[6]![0] + (r() - 0.5) * 11, line[6]![1] + (r() - 0.5) * 7], between(r, 1.2, 2.3), (out) => lit(mixed(mixed(BONE[1], BONE[2], 0.5), BLOOM, r() * 0.4), k * (1 - 0.3 * out)));
     };
     for (let k = 0; k < 6; k++) spray([128 + (k - 2.5) * 9, 8], (k - 2.5) * 0.22 + (r() - 0.5) * 0.1, between(r, 128, 160), 2, 0.78 + 0.05 * k);
   }
@@ -532,10 +532,12 @@ const cordgrass: Form = {
 };
 
 const marram: Form = {
-  variants: [4, 3, 2], bows: true, uneven: 0.1,
+  variants: [7, 4, 2], bows: true, uneven: 0.12,
   make(b, level, r) {
-    for (let k = 0; k < by(level, 3, 2, 2); k++) sheer(b, plus(v(0, -0.05, 0), bearing(1.57), (k - 1) * by(level, 0.16, 0.24, 0.7) + (r() - 0.5) * 0.1), (k - 1) * 0.5 + (r() - 0.5) * 0.3, between(r, 0.86, 1.05), by(level, 0.66, 0.8, 1.6), 'marram', by(level, 2, 1, 1));
-    for (let k = 0; k < by(level, 2, 1, 1); k++) b.card(v(0, -0.05, k ? 0.12 : -0.1), (r() - 0.5) * 0.4, between(r, 0.8, 0.95), between(r, 0.5, 0.75), by(level, 0.52, 0.7, 1.4), 'marramfront', by(level, 3, 2, 1), { light: CROWD, flutter: 0.1 });
+    const own = level < 2 ? between(r, 0.62, 1.08) : 1; // (no two alike beside each other: a tussock of this year, one of ten)
+    const off = (r() - 0.5) * 0.9;
+    for (let k = 0; k < by(level, 3, 2, 2); k++) sheer(b, plus(v(0, -0.05, 0), bearing(1.57), (k - 1) * by(level, 0.16, 0.24, 0.7) + (r() - 0.5) * 0.1), off + (k - 1) * 0.5 + (r() - 0.5) * 0.3, own * between(r, 0.8, 1.05), by(level, 0.66, 0.8, 1.6) * (0.5 + 0.5 * own), 'marram', by(level, 2, 1, 1));
+    for (let k = 0; k < by(level, 2, 1, 1); k++) b.card(v(0, -0.05, k ? 0.12 : -0.1), off + (r() - 0.5) * 0.4, own * between(r, 0.8, 0.95), between(r, 0.5, 0.75), by(level, 0.52, 0.7, 1.4), 'marramfront', by(level, 3, 2, 1), { light: CROWD, flutter: 0.1 });
   },
 };
 
