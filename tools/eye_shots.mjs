@@ -106,6 +106,7 @@ const put = (spec, d, first) => page.evaluate(async ({ spec, d, first, place, tu
     const { spawnCreature } = await import('/src/systems/creatures.ts');
     for (const other of c.brain.keys()) if (other !== g.player.id) c.transform.get(other).pos = { x: place.x + 900, y: 0, z: place.z };
     window.__it = spawnCreature(g, id, { x, y, z, yaw: Math.PI + turn }, variant);
+    if (c.fight.has(window.__it)) c.brain.delete(window.__it); // (a horror is kept to its own place by its mind: without it, it stands where it is put)
     window.fxlab.hold(true);
   }
   const it = window.__it;

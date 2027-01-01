@@ -53,6 +53,7 @@ for what moves). `tests/eyeLightWebGL.test.ts` measures the light in the mist; `
 
 Branch `claude/serene-thompson-k127cg`. Saved as it goes, at the author's word, so a commit here may not have passed `npm run check`.
 
+- **The pull request**: 568.
 - **Done**: the data, the shader and its pass, the models' eyes, the lids and blinks, the horse's and the dark's pairs moved over, `tools/eye_shots.mjs`, the sheets' stale lines, CHANGELOG, MAP, TOOLS.
 - **First look** (ghoul, Arkham, 5, 12, 25, 40 m): before, its eyes were faint at 12 m and gone at 25; after, they carry, but the aureole was as wide as a lamp's and the pair ran into one at 25 m.
   So: `mist.gain` 1.3 to 0.42, `mist.wide` and `most` narrower, `least` 0.8 px with an edge a pixel soft, `pair` 3.4 px and at most 2.8 times. Not yet seen in the game.
