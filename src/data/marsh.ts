@@ -1,0 +1,36 @@
+/**
+ * The marshland of Dunwich (2027-01-01; docs/FAUNA_REALMS.md). The Dunwich Horror: "there are stretches of marshland that one instinctively dislikes, and indeed almost fears at evening when unseen
+ * whippoorwills chatter and the fireflies come out in abnormal profusion to dance to the raucous, creepily insistent rhythms of stridently piping bull-frogs". The land had none: its bull-frogs had
+ * nowhere to sit. Water stands now where the land itself would hold it, in the hollows that nothing runs out of (world/marsh.ts), black, still and shallow. Data only.
+ */
+
+export interface MarshRule {
+  /** Metres the land must rise about a hollow before it would run over, for water to stand there at all... */
+  brim: number;
+  /** ...how much of that is filled, and the deepest it ever is. */
+  filled: number;
+  deep: number;
+  /** Square metres of water: no less, and no more (the level is let down until it is so). */
+  least: number;
+  most: number;
+  /** Metres its water keeps from a way's edge, from a site's own ground, from a wall, and from where somebody trades, camps or is buried. */
+  road: number;
+  pad: number;
+  wall: number;
+  place: number;
+  /** Its water's colour, and its foam's. */
+  tint: readonly [number, number, number];
+  foam: readonly [number, number, number];
+}
+
+/** What stands in the demo's two realms is none of it (docs/DEMO_BUILD.md). */
+export const MARSHES: Readonly<Partial<Record<string, MarshRule>>> = __DEMO__ ? {} : {
+  dunwich: { brim: 0.13, filled: 0.86, deep: 0.36, least: 16, most: 170, road: 1.6, pad: 1, wall: 1.2, place: 5, tint: [0.1, 0.105, 0.07], foam: [0.3, 0.32, 0.2] },
+};
+
+/** How its pools are found and drawn. */
+export const MARSH = {
+  cell: 2, // metres between the heights a hollow is looked for by
+  drawn: 0.6, // metres between the points of the sheet that is its water
+  near: 110, // metres from the eye it is drawn within
+} as const;
