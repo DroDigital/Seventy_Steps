@@ -422,7 +422,7 @@ index 3726aaf99..128ef9fc2 100644
      give: 1.6, back: 1.4, damp: 1.2, pain: 1, guard: 0, looks: 0.6, slow: 0.8, clip: 0.3, knock: { far: 0.06, hz: 2.4, damp: 1, tilt: 5 },
      shy: [{ bones: /^snout\d$/, deg: 11, reach: 0.4 }],
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 7d31a77c9..de6b3a1c2 100644
+index 7d31a77c9..ddc054c4b 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -45,6 +45,8 @@ export const FEET = {
@@ -595,15 +595,6 @@ index 7d31a77c9..de6b3a1c2 100644
    sinks: 0.008, // and how far below where it lies he may be drawn
    drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
    lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
-@@ -409,7 +517,7 @@ export const SERPENT = {
-     speed: 3.5, // how fast the bend goes round him, radians a second
-     hurries: 1.6, // and how much faster as a blow comes
-     turns: 0.3, // seconds the coil takes to come round after him
--    opens: 0.8, // seconds a loop takes to open about the trunk
-+    opens: 0.05, // seconds a loop takes to open about the trunk
-     round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
-     bend: 1.25, // how wide the bend is, metres
-     grows: 1.2, // radians it goes in which it grows to that
 diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
 index 66ab98773..be5cc3e2f 100644
 --- a/src/data/motion/motionTypes.ts

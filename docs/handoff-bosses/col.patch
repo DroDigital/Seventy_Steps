@@ -248,14 +248,14 @@ index 07db4c2dc..6222cfe2f 100644
  /** (2026-12-04) How high a creature that cannot fly where it is (`Brain.hover` 0, its archetype's above it: the Mi-Go on Earth) is drawn as it goes:
   * on the ground, but moving it hops, a clumsy hop-flight of its poor wings, each hop its own height and a pause between. */
 diff --git a/src/render/creatureViews.ts b/src/render/creatureViews.ts
-index aa00f44e8..998a24bdc 100644
+index aa00f44e8..47381505a 100644
 --- a/src/render/creatureViews.ts
 +++ b/src/render/creatureViews.ts
 @@ -21,6 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
  import { hoverOf, isUnroused, type Game } from '../systems/components';
  import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
  import { stooped } from '../systems/hurt';
-+import { holdAsDrawn } from '../systems/solidPose';
++import { holdAsDrawn } from '../systems/drawnPose';
  import { seaTimeOf } from '../systems/waterFall';
  import { roofedAt } from '../world/terrain';
  import { attackLook } from './attackLook';
@@ -288,7 +288,7 @@ index aa00f44e8..998a24bdc 100644
    };
 diff --git a/src/render/models/livingBodies.ts b/src/render/models/livingBodies.ts
 new file mode 100644
-index 000000000..940d10b3c
+index 000000000..c4a4c9a25
 --- /dev/null
 +++ b/src/render/models/livingBodies.ts
 @@ -0,0 +1,284 @@
@@ -297,7 +297,7 @@ index 000000000..940d10b3c
 + * docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip through"). What stands in his way has to be where he
 + * sees it: each foot where it was set down, a head that looks round at him, a tail left behind in a turn, a hem. None of that is in a clip: a body's life lays it over
 + * (docs/BOSS_MOTION.md), by where the body has been and whom it fights, and two that are played apart are never quite alike. So there is one. While he is near it, it goes a step at a
-+ * time with the simulation (systems/solidPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
++ * time with the simulation (systems/drawnPose.ts `holdAsDrawn`), which is given its parts in the body's own frame, and the picture draws it between the last two of those steps, on a
 + * screen of any rate; further off, or while a scene has the world stand still, the picture takes it on by itself. No Three.js.
 + */
 +
@@ -313,7 +313,7 @@ index 000000000..940d10b3c
 +import { hoverOf, type Game } from '../../systems/components';
 +import { MODEL_PREFIX, resolveCreature } from '../../systems/creatures';
 +import { actBegins } from '../../systems/fightPhase';
-+import type { DrawnBodies } from '../../systems/solidPose';
++import type { DrawnBodies } from '../../systems/drawnPose';
 +import { roomOf } from '../../systems/squeeze';
 +import { seaTimeOf } from '../../systems/waterFall';
 +import { beyondOf, pastSill } from './modelBeyond';
@@ -865,6 +865,29 @@ index 000000000..dd74782d6
 +  const down = Math.min(1, (w[1] - f) / ALOFT.fall);
 +  return ALOFT.height * Math.min(up, 1 - (1 - down) * (1 - down));
 +}
+diff --git a/src/systems/combat.ts b/src/systems/combat.ts
+index 5def8c704..89f6c26e1 100644
+--- a/src/systems/combat.ts
++++ b/src/systems/combat.ts
+@@ -239,7 +239,8 @@ export function aimAt(g: Game, target: Entity, feet: number, s: V3): V3 {
+ /**
+  * How near `t` a blow swung from `from` comes as its middle goes from `s0` to `s1`: the tip's own sweep, and for a long limb, a
+  * thrust's whole line or a body struck only where its parts are (hurtParts.ts) the whole blade, from the hand out (a small body
+- * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee.
++ * stands inside the arc the tip draws). A blow that would pass over a body that lies low is brought down to the knee; so is one that passes over what of a horror lies before
++ * him on the ground (2027-01-01: its ropes, its tail and its hem hold his feet off it now, solid.ts, and he stood at them and struck the air over them).
+  */
+ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1: V3): ReturnType<typeof capsuleGap2> {
+   const tip = capsuleGap2(g, t, aimAt(g, t, from.y, s0), aimAt(g, t, from.y, s1), hit.radius);
+@@ -247,7 +248,7 @@ export function bladeGap(g: Game, t: Entity, from: V3, hit: HitDef, s0: V3, s1:
+   const hand = { x: from.x, y: s1.y, z: from.z };
+   const swept = capsuleGap2(g, t, aimAt(g, t, from.y, hand), aimAt(g, t, from.y, s1), hit.radius);
+   const best = swept.gap2 < tip.gap2 ? swept : tip;
+-  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !liesLow(g, t)) return best;
++  if (best.gap2 <= (hit.radius + best.radius) ** 2 || !(liesLow(g, t) || g.ecs.c.body.get(t)?.solid)) return best;
+   const knee = from.y + KNEE;
+   return capsuleGap2(g, t, { ...hand, y: knee }, { ...s1, y: knee }, hit.radius);
+ }
 diff --git a/src/systems/components.ts b/src/systems/components.ts
 index 1e31a1fc5..09ee5c886 100644
 --- a/src/systems/components.ts
@@ -889,11 +912,100 @@ index 92c3bf6f0..19021365b 100644
    setDown(g.ecs.c.body.get(e)!, def, at.yaw); // (2026-12-28) and one that cannot walk stays where it was set
    if (foe) g.ecs.c.journey.set(e, home);
    g.ecs.c.dread.set(e, dreadOf(def, land));
+diff --git a/src/systems/drawnPose.ts b/src/systems/drawnPose.ts
+new file mode 100644
+index 000000000..5d7fc7cb1
+--- /dev/null
++++ b/src/systems/drawnPose.ts
+@@ -0,0 +1,40 @@
++/**
++ * The great adversaries' bodies as they are drawn, for the simulation (docs/BOSS_SOLID.md): the picture's side plays each of them along with it, a step at a time
++ * (render/models/livingBodies.ts), and hands its parts in here. What he walks into (solidPose.ts) and what his blade and his ball find (hurtParts.ts) is then the
++ * body he sees. Where a body is drawn as its sprite, or nothing is drawn (the bots' fights, most of the tests), or it is too far off to be followed, there is
++ * nothing here, and its clips stand in. Pure: no Three.js.
++ */
++
++import type { Entity } from '../core/ecs';
++import type { Body, Game } from './components';
++
++/** The bodies of a game as they are drawn. */
++export interface DrawnBodies {
++  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
++  step(e: Entity): Float32Array | null;
++}
++const drawn = new WeakMap<Game, DrawnBodies>();
++/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
++export const holdAsDrawn = (g: Game, bodies: DrawnBodies): void => void drawn.set(g, bodies);
++
++export interface DrawnPose {
++  pose: Float32Array;
++  frame: number; // the step it is of
++}
++const last = new WeakMap<Body, DrawnPose>();
++
++/** Takes the body of `e` on by a step, and answers its parts as it is drawn then; null for one that is not. */
++export function stepDrawn(g: Game, e: Entity, body: Body): Float32Array | null {
++  const pose = drawn.get(g)?.step(e) ?? null;
++  const was = last.get(body);
++  if (!pose) last.delete(body);
++  else if (was) [was.pose, was.frame] = [pose, g.frame];
++  else last.set(body, { pose, frame: g.frame });
++  return pose;
++}
++
++/** Its `n` parts as it was drawn in this step or in the one before (it is taken on once its blows are judged); null for one that is not followed. */
++export function drawnPose(g: Game, body: Body, n: number): DrawnPose | null {
++  const k = last.get(body);
++  return k && g.frame - k.frame <= 1 && k.pose.length === n * 7 ? k : null;
++}
 diff --git a/src/systems/hurtParts.ts b/src/systems/hurtParts.ts
-index 615e122fe..afb26a6f1 100644
+index 615e122fe..d179e7b1b 100644
 --- a/src/systems/hurtParts.ts
 +++ b/src/systems/hurtParts.ts
-@@ -118,7 +118,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
+@@ -20,6 +20,7 @@ import { capsulesAt, hurtFrame, readShape, type HurtClip, type HurtShape } from
+ import { SIM } from '../data/tuning';
+ import { moveDef } from './actions';
+ import { hoverOf, type Body, type Game } from './components';
++import { drawnPose } from './drawnPose';
+ import { actBegins } from './fightPhase';
+ import { stooped } from './hurt';
+ import { standsAt, turnApart } from './placed';
+@@ -81,18 +82,32 @@ const posed = new WeakMap<Body, Posed>();
+ 
+ /**
+  * Its parts' capsules in the world now, seven floats each (two ends and a radius), and how many; null for a body with no shape.
+- * The array is the body's own: read it before the body is asked again.
++ * The array is the body's own: read it before the body is asked again. `frame`: the step its pose is of, where it is the body as it is drawn.
+  */
+ export function partsNow(g: Game, e: Entity): Posed | null {
+   const body = g.ecs.c.body.get(e);
+   const s = shapeOf(body);
+   const tr = g.ecs.c.transform.get(e);
+   if (!body || !s || !tr) return null;
+-  const { clip, frame } = hurtPose(g, e, s);
+   const scale = body.height / s.height;
+   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
+   let p = posed.get(body);
+   if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, felt: 0, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
++  const seen = drawnPose(g, body, p.n);
++  if (seen) { // (2027-01-01) a great adversary near him is struck where it is drawn, as it holds him off where it is drawn (solid.ts): by its clip alone a blade went by the arm he stood against
++    const faces = body.post ?? tr.yaw;
++    if (p.clip === null && p.frame === seen.frame && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === faces) return p;
++    p.caps.set(seen.pose);
++    p.top = stand(p.caps, p.n, tr.pos.x, y0, tr.pos.z, faces, scale);
++    p.clip = null;
++    p.frame = seen.frame;
++    p.x = tr.pos.x;
++    p.y = y0;
++    p.z = tr.pos.z;
++    p.yaw = faces;
++    return p;
++  }
++  const { clip, frame } = hurtPose(g, e, s);
+   const { x: x0, z: z0, yaw } = standsAt(body, tr); // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone); (2026-12-28) one walked round on its corners, as it stands on them
+   const risen = body.placed?.risen; // (2026-12-28) and what of it is part of the floor, or came up through it, where that is (placed.ts)
+   const room = roomOf(body); // (2026-12-22) the walls about a body with no bones in it (squeeze.ts)
+@@ -118,7 +133,7 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   * Stands `n` capsules, posed in the body's own frame, in the world where the body is; answers the top of them. This and `nearestPart` run for every
   * part of every body several times a frame: they make no object or array for a part (2026-12-30: that was a third of all the time a fight took).
   */
@@ -1710,16 +1822,15 @@ index 000000000..21d844b97
 +}
 diff --git a/src/systems/solidPose.ts b/src/systems/solidPose.ts
 new file mode 100644
-index 000000000..296eee4e6
+index 000000000..9081df8a4
 --- /dev/null
 +++ b/src/systems/solidPose.ts
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,153 @@
 +/**
-+ * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. A blade finds each where
-+ * the clip of its blow has it, and out of a blow where it mostly is. Who walks into it meets what he sees: its feet where they were set down, its head turned to him, its tail and its
-+ * hem behind it in a turn. All of that is the body's life, laid over its clips as it is drawn (docs/BOSS_MOTION.md), so the picture's side plays each such body along with the
-+ * simulation and hands its parts in (`holdAsDrawn`: render/models/livingBodies.ts), and nothing here knows how. Where a body is drawn as its sprite, or nothing is drawn (the bots'
-+ * fights, most of the tests), its clips stand in, and its parts go over from one pose to the next where a blade finds them in the new one at once. Pure: no Three.js.
++ * The parts of a great adversary as they stand in the investigator's way (solid.ts): the same capsules a blade meets (hurtParts.ts), where they are drawn. Who walks into it meets
++ * what he sees: its feet where they were set down, its head turned to him, its tail and its hem behind it in a turn. All of that is the body's life, laid over its clips as it is
++ * drawn (docs/BOSS_MOTION.md), and is handed in from the picture's side (drawnPose.ts). Where nothing of it is drawn its clips stand in, and its parts go over from one pose to the
++ * next where a blade finds them in the new one at once. Pure: no Three.js.
 + */
 +
 +import type { Entity } from '../core/ecs';
@@ -1729,6 +1840,7 @@ index 000000000..296eee4e6
 +import { SIM } from '../data/tuning';
 +import { aloftLift } from './aloft';
 +import { hoverOf, type Body, type Game } from './components';
++import { stepDrawn } from './drawnPose';
 +import { hurtPose, shapeOf, stand } from './hurtParts';
 +import { standsAt, turnApart } from './placed';
 +import { roomOf } from './squeeze';
@@ -1750,15 +1862,6 @@ index 000000000..296eee4e6
 +  yaw: number;
 +  reach: number; // metres from there past which no part of it is
 +}
-+
-+/** The bodies of a game as they are drawn. */
-+export interface DrawnBodies {
-+  /** Where the parts of `e` are in this step, in its own frame and its model's metres: seven floats each, in the order of its hurt shape. Null for one that is not drawn as its model. The array is the body's own. */
-+  step(e: Entity): Float32Array | null;
-+}
-+const drawn = new WeakMap<Game, DrawnBodies>();
-+/** From now on the parts of a great adversary of `g` are where `bodies` has them. */
-+export const holdAsDrawn = (g: Game, bodies: DrawnBodies): void => void drawn.set(g, bodies);
 +
 +interface Kept extends SolidParts {
 +  asset: string | undefined;
@@ -1836,10 +1939,10 @@ index 000000000..296eee4e6
 +  if (!k.shape || k.step === g.frame) return;
 +  if (g.frame > k.step + 2) [k.plays, k.left] = ['', 0]; // (long unasked: it has no pose to come out of)
 +  k.step = g.frame;
-+  const seen = near ? drawn.get(g)?.step(e) : undefined;
-+  k.seen = !!seen && seen.length === k.pose.length;
-+  if (k.seen) {
-+    k.pose.set(seen!);
++  const seen = near ? stepDrawn(g, e, body) : null;
++  k.seen = seen?.length === k.pose.length;
++  if (seen && k.seen) {
++    k.pose.set(seen);
 +    k.plays = '';
 +  } else byClips(g, e, k, k.shape, true);
 +}
@@ -1940,7 +2043,7 @@ index c7dafaf0a..b24d48fc9 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
 diff --git a/tests/asDrawn.ts b/tests/asDrawn.ts
 new file mode 100644
-index 000000000..f65ef3e23
+index 000000000..5750003de
 --- /dev/null
 +++ b/tests/asDrawn.ts
 @@ -0,0 +1,21 @@
@@ -1951,7 +2054,7 @@ index 000000000..f65ef3e23
 +
 +import { livingBodies, type LivingBodies } from '../src/render/models/livingBodies';
 +import type { Game } from '../src/systems/components';
-+import { holdAsDrawn } from '../src/systems/solidPose';
++import { holdAsDrawn } from '../src/systems/drawnPose';
 +import { loadedOf } from './lifeRig';
 +
 +const played = new WeakMap<Game, LivingBodies>();
@@ -2441,10 +2544,10 @@ index cd26a74cb..2ce8fc0e9 100644
  }
 diff --git a/tests/solidMeasure.ts b/tests/solidMeasure.ts
 new file mode 100644
-index 000000000..4be584ae7
+index 000000000..7b72b774f
 --- /dev/null
 +++ b/tests/solidMeasure.ts
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,344 @@
 +/**
 + * How solid a great adversary is to the investigator (docs/BOSS_SOLID.md), measured: a walker who presses into it from sixteen sides while it goes
 + * through every one of its blows, one who stands still at its skin, one who walks away from it, and a bot that fights it. The measure is its own:
@@ -2462,7 +2565,8 @@ index 000000000..4be584ae7
 +import { resolveCreature } from '../src/systems/creatures';
 +import { stepGame } from '../src/systems/game';
 +import { hurtShape, shapeOf } from '../src/systems/hurtParts';
-+import { holdAsDrawn, solidParts } from '../src/systems/solidPose';
++import { holdAsDrawn } from '../src/systems/drawnPose';
++import { solidParts } from '../src/systems/solidPose';
 +import { asDrawn, picturesOf } from './asDrawn';
 +import { bossGame, engage } from './bossHelpers';
 +import { driveBot } from './botHelpers';

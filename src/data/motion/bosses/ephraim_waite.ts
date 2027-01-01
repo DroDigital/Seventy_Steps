@@ -76,13 +76,13 @@ const HER_HAND: readonly MotionStroke[] = [
   ...reach('R', [[-15, -3, -15], [-7, 35, 26], [-10, -5, 6]], { from: 0.22, to: 0.64, hold: 0.12 }),
 ];
 
-/** "She could make any dog howl by certain motions of her right hand": low at her side, the palm to the floor, and a head laid over to hear it. */
-const dog = (beats: number): readonly MotionStroke[] => [
-  ...reach('R', [[-2, 17, -6], [-22, 28, -13], [-5, 8, -4]], { hold: 0.6 }),
-  { bones: FORER, turn: [0, 11, 0], side: 'own', beats, from: 0.14, to: 0.9 },
-  { bones: FORER, turn: [-6, 0, 0], side: 'own', beats, from: 0.2, to: 0.96 },
-  { bones: HANDR, turn: [15, 0, 0], side: 'own', beats, from: 0.24, to: 0.94 },
-  { bones: HEAD, turn: [1, -2, 6], side: 'own', from: 0.2, to: 0.95, hold: 0.5 },
+/** "She could make any dog howl by certain motions of her right hand": held out level before her, the palm to the floor, it goes round over what is not there, and a head is laid over to hear it. */
+const dog = (beats: number, late: boolean): readonly MotionStroke[] => [
+  ...reach('R', late ? [[-17, 28, -33], [-8, 30, 11], [1, -1, -8]] : [[-31, 29, -22], [-7, 33, -15], [1, 3, 0]], { hold: 0.6 }),
+  { bones: ARMR, turn: [-7, 0, 0], side: 'own', beats, from: 0.18, to: 0.94 },
+  { bones: FORER, turn: [0, 20, 0], side: 'own', beats, from: 0.14, to: 0.9 },
+  { bones: HANDR, turn: [22, 0, 0], side: 'own', beats, from: 0.24, to: 0.94 },
+  { bones: HEAD, turn: [5, -5, 10], side: 'own', from: 0.16, to: 0.95, hold: 0.5 },
 ];
 
 /** The young body's own flinch, quick and out of his hands; and then he has hold of it again. `late`: once it is his for good, he is as slow about it as he is old,
@@ -448,7 +448,7 @@ export const MOTION: Motion = {
   habits: [
     { // what his hands are about, one after the other and never two at once: the beard, her own left hand, the motions that make dogs howl
       every: [1.5, 4], over: 17, until: 1,
-      does: [...part(0, 0.21, [...STROKES_BEARD, ...EMPTY]), ...part(0.36, 0.63, HER_HAND), ...part(0.79, 0.97, dog(3))],
+      does: [...part(0, 0.21, [...STROKES_BEARD, ...EMPTY]), ...part(0.36, 0.63, HER_HAND), ...part(0.79, 0.97, dog(3, false))],
     },
     { // for a breath it is he that stands there, and then she is drawn up straight over him again
       every: [8, 15], over: 2.8, until: 1,
@@ -482,7 +482,7 @@ export const MOTION: Motion = {
           { bones: TRUNK, turn: [3, 3, 0], side: 'own', from: 0.3, to: 0.95, hold: 0.45 },
           his(-0.9, { from: 0.03, to: 0.46, hold: 0.45 }),
         ]),
-        ...part(0.76, 0.96, dog(4)),
+        ...part(0.76, 0.96, dog(4, true)),
       ],
     },
   ],
