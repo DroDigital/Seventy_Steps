@@ -134,6 +134,50 @@ fell, every realm's out of the same few forms in another colour. More of that is
 could stand in no other realm, then the **places** it grows in (meadow, hill, wood, verge, water, ruin, glade), each planted in **drifts** that follow the land, and last
 the thing that says, of any point of the land, what grows there and how high it may. The same function plants the grass at one's boots and the far hillside.
 
+### Planting a realm
+
+Two files of the realm's own, and two lines. Nothing else has to be touched, so several realms can be planted side by side.
+
+1. **Write its plan first**, in a section of its own here, as the Dreamlands' below: the tale's words for what grows there; the *one shape language* every plant of it is drawn in (three strokes at the most,
+   and a plant that is none of them does not belong); the palette (a leaf in no more than three tones, two blossoms or what stands for them, one accent); the family, each with its height and its place; how
+   each place is composed; how it moves. All that grows in one picture must look drawn by one hand.
+2. **The land, as data**: `src/data/plantings/<realm>.ts`, one `Planting` (the types, each field told: `src/data/plantings.ts`), and its line in `PLANTINGS`.
+   - `places`: a meadow, a hill, a wood's floor, a wall's foot, a road's verge, a water's edge. Each says what it `likes` of `slope`, `shade`, `wall` (1 at a wall's foot), `road` (metres from its edge), `over`
+     (metres over water), `high`; the one that likes a point best, times its `weight`, has it. The commonest has the least weight and likes anything.
+   - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
+     (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
+     along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
+   - `bands`: how many metres from one band to the next. `glades`: level rounds with one thing in the middle and a rim that is open on one side. `groves`: real trees with colliders, of the library's forms
+     (`render/floraKit.ts`). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
+   - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
+3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
+   - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
+     folded and browned by themselves (`HAND`, `b.wither` the colour they brown to). Call `b.mottle()` last. Draw a stand of many in one cell where the far drawing shows it from the side.
+   - A form is `make(b, level, rng, n)`: it puts together **one plant one unit high** from strips, cards, faces, blooms and tubes (`sprout.ts`), for three drawings: 0 in full, 1 in a third of the faces, 2 a few
+     cards (there it also stands for those beside it that are left out, so make it *broader*). The same `rng` comes to all three: take the same chances in the same order and it is the same plant.
+   - `bows`: all of its drift bow one way. `casts`: the moon throws its shadow (only what stands over 0.75 m does). What hangs is modelled downward from nought. What climbs has `drape` (`drape.ts` makes one of a cell).
+   - `heart` is light of its own: under 0.2, and only on what the tale says shines.
+4. **Look**: `node tools/plant_studio.mjs <out.png> --alone <realm> <form> ...` for the plants by themselves in all their drawings; `node tools/plant_studio.mjs <out.png> <x>,<z>,<yaw> ...` for the land with all that stands on
+   it, `--frames 8 --gap 200` to see it move, `--fight 0 --frames 8` to see it go down; then `node tools/plant_shots.mjs` in the running game, for the last word. Judge it at a thumbnail's size too: masses, lines, glades; if it is
+   noise there, it is noise.
+5. `npx vitest run tests/plantings.test.ts tests/plantForms.test.ts` go through every realm in the two lists.
+
+**Traps met.**
+
+- *Colour.* The realm's grade is laid over all of it, and the anomalies own magenta (.909), purple (.757) and green (.426): a leaf within a tenth of one of those hues must keep its saturation under 0.3. A leaf painted at the colour it
+  should have in the picture comes out dark: paint it a third lighter.
+- *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
+- *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one.
+- *Names.* A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
+- *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
+- *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
+
+**How it is made, so that it can be mended.** `world/plantSheet.ts` measures each metre of a chunk once (height, shade, wall, road, water, and `room`: how high it may be grown over); `world/planting.ts` says what grows at any point of it, at
+three steps; `render/planting/field.ts` sets that down in squares of 8, 16 and 32 m about the investigator, a few milliseconds a frame (`PLANTED.sliceMs`), near, middle and far; where a near square is still to be laid the farther drawing stands
+in for it. `render/planting/stamp.ts` copies a form into a square's one mesh at 32 bytes a point; `shaders/planted.ts` moves it, parts it, lays it low (`clearings.ts` says where) and passes one drawing into the next plant by plant.
+`world/groves.ts` adds the trees and the solid stands after all else of the plan, `render/planting/climbers.ts` the vines and what hangs, `render/planting/petals.ts` the petals. The sheet is painted on a thread of its own the first time the realm is
+come to (`sheets.ts`), and nothing is drawn of it until it is.
+
 ### The Dreamlands' planting plan
 
 What it was: a dark land of red-brown earth with October tufts in tan and yellow, each alone; hills bald past forty metres; nothing at a wall's foot or a road's edge that was not

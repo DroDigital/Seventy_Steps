@@ -10,7 +10,7 @@ import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
 
-const [DEEP, MID, TIP] = [hex('#17322f'), hex('#3f6b66'), hex('#a8c6bf')];
+const [DEEP, MID, TIP] = [hex('#183133'), hex('#43696b'), hex('#a9c5c3')];
 const [WHITE, PALE, HEART] = [hex('#f4efd9'), hex('#cfd3c6'), hex('#e6bd62')];
 const [ROSE, DUSK, BLUSH] = [hex('#c98486'), hex('#8c5560'), hex('#e7bdb3')];
 const [BLUE, NIGHT] = [hex('#7c9fd0'), hex('#3f5a92')];
@@ -25,11 +25,12 @@ const leaf = (k = 1, from = 0, to = 1): Paint => (t, s) => {
   const vein = a > 0.2 && Math.abs(((t * 7.3 - a * 0.9 + 9) % 1) - 0.5) < 0.13 ? 0.84 : 1; // (its side veins, darker, each drawn on toward the tip)
   return lit(c, k * rib * vein * (a > 0.86 ? 0.8 : 1));
 };
-/** A petal's: its throat warm, its blade pale with a faint rib and an edge a shade darker. */
+/** A petal's: its throat warm a good way up, its blade pale with fine veins drawn from it and an edge a shade darker. */
 const petal = (throat: RGB, body: RGB, edge: RGB, k = 1): Paint => (t, s) => {
-  const c = mixed(throat, body, Math.min(1, t * 2.6));
   const a = Math.abs(s);
-  return lit(mixed(c, edge, Math.max(0, a - 0.45) * 1.1 + Math.max(0, t - 0.8) * 1.2), k * (a < 0.12 ? 0.93 : 1));
+  const c = mixed(throat, body, Math.min(1, t * (1.9 + 0.9 * a))); // (the warmth runs farthest up the middle)
+  const vein = a < 0.1 ? 0.9 : Math.abs(a - 0.42 - 0.12 * t) < 0.07 && t > 0.12 && t < 0.86 ? 0.93 : 1;
+  return lit(mixed(c, edge, Math.max(0, a - 0.5) * 1.1 + Math.max(0, t - 0.82) * 1.2), k * vein);
 };
 
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();

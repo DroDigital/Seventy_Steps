@@ -244,8 +244,10 @@ export class Brush {
       const i = y * w + x;
       if (this.cover[i]! < 0.02) continue;
       const m = 1 + k * (1.1 * (wave(x, y, 13, 71) - 0.5) + 0.9 * (wave(x, y, 4, 73) - 0.5) + 0.5 * (hash2(x, y, 79) - 0.5)) * 2;
-      const pale = Math.min(1, (this.rgb[i * 3]! + this.rgb[i * 3 + 1]! + this.rgb[i * 3 + 2]!) / (3 * this.cover[i]!)); // (a white petal shows a stain that a leaf would not)
-      for (let c = 0; c < 3; c++) this.rgb[i * 3 + c] = this.rgb[i * 3 + c]! * (1 + (m - 1) * (1 - 0.65 * pale));
+      const [red, green, blue] = [this.rgb[i * 3]!, this.rgb[i * 3 + 1]!, this.rgb[i * 3 + 2]!];
+      const leafy = smooth((green - Math.max(red, blue * 0.94)) / (0.06 * this.cover[i]!)); // (what would be life in a leaf is dirt on a petal: it has a third of it)
+      const own = 1 + (m - 1) * (0.32 + 0.68 * leafy);
+      [this.rgb[i * 3], this.rgb[i * 3 + 1], this.rgb[i * 3 + 2]] = [red * own, green * own, blue * own];
     }
   }
 
