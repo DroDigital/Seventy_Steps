@@ -11,11 +11,11 @@
 import type { PropKind } from './regions';
 import type { VoiceId } from './voices';
 
-export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo'] as const;
+export const CRITTER_IDS = ['crow', 'gull', 'whippoorwill', 'bat', 'rat', 'moth', 'cat', 'firefly', 'rabbit', 'rabbit_far', 'fox', 'heron', 'bullfrog', 'crab', 'crab_pale', 'fish', 'pigeon', 'magah', 'deer', 'deer_buck', 'deer_young', 'kangaroo', 'seal', 'lizard', 'grazer'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
-/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts). */
-export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd' | 'round';
+/** How it lives: sits, and takes wing when startled; flits about; runs about the ground; circles a light; drifts, blinking; sits, and slinks off; feeds in company on a piece of ground (data/herds.ts); goes a round of its own (data/rounds.ts); lies on a warm stone, and is in a crack of it (render/baskLife.ts). */
+export type Habit = 'perch' | 'flit' | 'scurry' | 'orbit' | 'drift' | 'prowl' | 'herd' | 'round' | 'bask';
 
 export interface Critter {
   habit: Habit;
@@ -32,8 +32,8 @@ export interface Critter {
   // Of those that live in company (render/herdLife.ts):
   watch?: number; // metres: the investigator this near brings their heads up (none: twice `startle`)
   pace?: number; // m/s as it strolls from one place to the next
-  goes?: 'runs' | 'flies' | 'dives' | 'shuts' | 'digs'; // what it does in a fright (none: it runs)
-  flight?: number; // seconds it is in sight as it goes (or stays shut)
+  goes?: 'runs' | 'flies' | 'dives' | 'shuts' | 'digs'; // what it does in a fright (none: it runs; one that shuts stays where it is: render/rowLife.ts)
+  flight?: number; // seconds it is in sight as it goes
   climb?: readonly [off: number, on: number]; // m/s it goes up as it takes wing, and the least it does after that (none: as a crow, steeply)
   turns?: number; // radians a second it turns at as it strolls (none: a rabbit's)
   rests?: readonly string[]; // what it does where it is, undisturbed: each as often as it is named (none: it feeds, and now and then sits)
@@ -44,7 +44,9 @@ export interface Critter {
   dares?: boolean; // it turns to whoever it has seen, and faces them
   digs?: number; // seconds it takes to be under, where it goes to ground
   spreads?: number; // seconds to each metre from the first that takes fright to this one (none: HERD_LIFE's)
-  leap?: { long: number; takes: number; enters: number }; // it goes to the water in leaps: metres, seconds, and how far through the last of them it is in the water
+  leap?: { long: number; takes: number; enters: number; deep?: number }; // it goes to the water in leaps: metres, seconds, how far through the last of them it is in the water, and the water it must have (none: 0.1)
+  slow?: number; // seconds more it takes to gather itself before it goes
+  lasts?: Readonly<Record<string, number>>; // those of its rests that are played through once, and the seconds they take
   back?: { beyond: number; after: readonly [number, number] }; // it comes back while the investigator is this far off, so many seconds after (none: HERD_LIFE's)
 }
 
@@ -67,6 +69,9 @@ export const CRITTERS: Readonly<Record<CritterId, Critter>> = {
   crab: { habit: 'herd', size: 0.34, speed: 1.5, reach: 0, startle: 2.5, watch: 5.5, pace: 0.32, goes: 'digs', digs: 1.05, sidles: true, dares: true, rests: ['graze', 'graze', 'sit'], spreads: 0.3, back: { beyond: 17, after: [10, 32] }, cry: 'scurry' },
   crab_pale: { habit: 'herd', size: 0.36, speed: 1.7, reach: 0, startle: 2.3, watch: 5, pace: 0.36, goes: 'digs', digs: 0.95, sidles: true, dares: true, rests: ['graze', 'sit', 'sit'], spreads: 0.24, back: { beyond: 17, after: [10, 32] }, cry: 'scurry', says: 'crab' },
   fish: { habit: 'herd', size: 0.34, speed: 0, reach: 0, startle: 0, rests: ['gasp'] },
+  seal: { habit: 'herd', size: 0.62, speed: 1, reach: 0, startle: 4.8, watch: 11, goes: 'dives', flight: 16, turns: 2.4, rests: ['sleep', 'sleep', 'wake'], lasts: { wake: 16 }, feeds: [12, 34], spreads: 0.22, slow: 0.75, leap: { long: 0.62, takes: 0.7, enters: 0.7, deep: 0.3 }, back: { beyond: 40, after: [25, 70] } },
+  grazer: { habit: 'herd', size: 0.4, speed: 0, reach: 0, startle: 4.6, watch: 0, pace: 0.06, goes: 'shuts', spreads: 0.17 },
+  lizard: { habit: 'bask', size: 0.16, speed: 2.7, reach: 0, startle: 4.4, watch: 7.5, rests: ['bask', 'bask', 'bob', 'bask', 'cock'], lasts: { bob: 4.4, cock: 3.2 }, feeds: [5, 17], back: { beyond: 11, after: [9, 26] } },
   pigeon: { habit: 'herd', size: 0.34, speed: 7.2, reach: 0, startle: 4.6, watch: 8, pace: 0.5, goes: 'flies', flight: 7, climb: [3.4, 0.5], turns: 4, rests: ['graze', 'graze', 'graze', 'sit', 'bow'], feeds: [2, 9], cry: 'flutter', idle: 55, carries: 18 },
   magah: { habit: 'perch', size: 0.5, speed: 5.4, reach: 0, startle: 3.6 }, // (lives by rules of its own: render/wonders/magah.ts)
   deer: { habit: 'herd', size: 1.3, speed: 9, reach: 0, startle: 17, watch: 31, pace: 1.05, flight: 5.4, far: 96, cry: 'bay' },
@@ -94,7 +99,7 @@ const rats = haunt('rat', ['house', 'wall', 'ruin'], 0.3, [1, 2]);
 const moths = haunt('moth', ['lamp'], 1, [2, 3]);
 const fireflies = haunt('firefly', ['bush', 'stump', 'log'], 0.4, [5, 9]);
 
-/** Each region's ambient critters (none on the dead plateau, in the desert, on Yuggoth or beyond the Gate). Selected oil lanterns have their own moths in world/haunts.ts. */
+/** Each region's ambient critters (none of these on the dead plateau, on Yuggoth or beyond the Gate). Selected oil lanterns have their own moths in world/haunts.ts. */
 export const FAUNA: Readonly<Record<string, readonly Haunt[]>> = {
   hub: [crows, bats, rats, moths],
   arkham: [crows, bats, rats, moths, fireflies],
@@ -104,6 +109,7 @@ export const FAUNA: Readonly<Record<string, readonly Haunt[]>> = {
   vermont: [haunt('crow', ['tree', 'pine'], 0.06, [1, 3]), haunt('bat', ['tree', 'pine'], 0.04, [1, 3]), moths, fireflies],
   kn_yan: [haunt('bat', ['pillar', 'monolith', 'rock'], 0.06, [2, 4])],
   dreamlands: [haunt('cat', ['house', 'wall', 'ruin'], 0.3, [1, 2]), haunt('crow', ['tree', 'pine'], 0.03, [1, 2]), haunt('bat', ['tree', 'pine', 'ruin'], 0.03, [1, 2]), moths, haunt('firefly', ['bush', 'stump', 'log'], 0.4, [3, 8])],
+  pnakotus: [haunt('lizard', ['ruin', 'block', 'wall'], 0.7, [3, 6]), haunt('lizard', ['rock'], 0.09, [2, 5])],
   rlyeh: [haunt('gull', ['monolith', 'pillar'], 0.04, [1, 2])],
 };
 

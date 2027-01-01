@@ -49,6 +49,8 @@ export interface LifeModel {
   lean?: number;
   /** What its eyes give back in the dark; none: they stay dark. */
   shine?: EyeShine;
+  /** How far before its middle and behind it, and to its sides, it lies on the ground: a long body goes by the whole of that, and not by what is under its middle (none: it stands on its feet). */
+  lies?: readonly [along: number, across: number];
   /** How many times over it takes the night's sky and its moon: a body in the dark, where no lantern reaches (render/nightRead.ts). */
   night?: readonly [sky: number, moon: number];
 }
@@ -81,7 +83,10 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   bullfrog: { still: 'bullfrog', scale: 1, spread: 0.16, tone: 0.2, watches: 0, night: [1.6, 1.5], shine: { rgb: [0.62, 0.86, 0.5], size: 0.006, power: 0.7, own: 0, aside: 0.95 } },
   crab: { still: 'crab', scale: 1, spread: 0.24, tone: 0.2, watches: 0, night: [1.5, 1.4] },
   fish: { still: 'fish', scale: 1, spread: 0.2, tone: 0.2, watches: 0, night: [1.7, 1.8] },
-  crab_pale: { still: 'crab_pale', scale: 1.04, spread: 0.26, tone: 0.2, watches: 0, night: [1.5, 1.4] },
+  seal: { still: 'seal', scale: 1.05, spread: 0.13, tone: 0.2, watches: 17, lies: [0.8, 0.3], night: [1.35, 1.25] },
+  grazer: { still: 'grazer', scale: 1, spread: 0.16, tone: 0.2, watches: 0, lies: [0.18, 0.1], night: [2.9, 2.5] },
+  lizard: { still: 'lizard', scale: 1, spread: 0.2, tone: 0.2, watches: 0, night: [1.6, 1.5] },
+  crab_pale: { still: 'crab_pale', scale: 1.04, spread: 0.26, tone: 0.12, watches: 0, night: [3, 2.6] },
   pigeon: { still: 'pigeon_perch', wing: 'pigeon_fly', scale: 1.22, spread: 0.07, plumages: { base: 9, chequered: 7, dusky: 3, pale: 1 }, tone: 0.2, beats: [2.4, 5], rides: [0.5, 1.3], watches: 9, lean: 1, night: [1.25, 1.15] },
   magah: { still: 'magah_perch', wing: 'magah_fly', scale: 1.3, spread: 0.06, tone: 0.12, beats: [0.6, 1.2], rides: [0.4, 0.8], watches: 9, lean: 1, night: [1.5, 1.4] },
   deer: { still: 'deer', scale: 1.02, spread: 0.05, tone: 0.2, watches: 44, night: [1.5, 1.4], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },

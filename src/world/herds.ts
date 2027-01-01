@@ -8,7 +8,9 @@ import type { V3, XZ } from '../core/geom';
 import { createRng, hash2 } from '../core/rng';
 import { CRITTERS, type Habit } from '../data/fauna';
 import { HERD_CLEAR, HERDS, type HerdGround, type HerdRule } from '../data/herds';
+import { LIFE_MODELS } from '../data/lifeModels';
 import { WORLD } from '../data/tuning';
+import { onRow, ROW_STEP, rowAlong, type RowPoint } from './bedRows';
 import { chunkContent } from './chunks';
 import { nestsOf, type Nest } from './haunts';
 import { marshIn, standingWater, type MarshPool } from './marsh';
@@ -29,6 +31,8 @@ export interface Herd extends V3 {
   /** Where the water is that they are by, if they asked for it. */
   readonly water: XZ | null;
   readonly nests: readonly Nest[];
+  /** The line they lie along, where they lie in a row (bedRows.ts). */
+  readonly line?: readonly RowPoint[];
 }
 
 const TRIES = 26; // places of a square that are looked at
@@ -49,6 +53,19 @@ function waterBy(x: number, z: number, most: number): { at: XZ; d: number } | nu
     if (waterOver(at.x, at.z) > 0.05) return { at, d: r };
   }
   return null;
+}
+
+/** From (x, z) straight down to the water, no farther off than `most`: where the ground lies `over` metres over it. */
+function toTide(x: number, z: number, over: number, most: number): XZ | null {
+  const by = waterBy(x, z, most);
+  if (!by || waterOver(x, z) > -over) return by && by.d === 0 ? null : { x, z };
+  let [dry, wet] = [0, 1];
+  for (let k = 0; k < 9; k++) {
+    const t = (dry + wet) / 2;
+    if (waterOver(x + (by.at.x - x) * t, z + (by.at.z - z) * t) < -over) dry = t;
+    else wet = t;
+  }
+  return { x: x + (by.at.x - x) * wet, z: z + (by.at.z - z) * wet };
 }
 
 /** Whether one that wades may stand at a point: in so much water as it stands in, on a bed that is no cliff; one that does not, where anybody may. */
@@ -123,22 +140,47 @@ function company(rule: HerdRule, x: number, z: number, seed: number): Nest[] {
   return out;
 }
 
+/** A row of them along the edge of a bed, its middle near (x, z), if there is one and it is open all the way. */
+function inRow(rule: HerdRule, region: string, x: number, z: number, seed: number): { line: RowPoint[]; nests: Nest[] } | null {
+  const rng = createRng(seed);
+  let n = rule.count[0] + Math.floor(rng() * (rule.count[1] - rule.count[0] + 1));
+  const [apart, ends] = [rule.apart!, rule.ground.row!.ends];
+  const roads = roadsAbout(chunkOf(x), chunkOf(z));
+  const laid = (): RowPoint[] | null => rowAlong(region, x, z, (n - 1) * apart + 2 * ends, (px, pz) => standable(px, pz) && wayClear(x, z, px, pz) && roads.every((s) => segmentDistance(px, pz, s.a, s.b) - s.width / 2 > rule.ground.road![0]));
+  let line = laid();
+  if (!line && n > rule.count[0]) { // (there is not the room for all of them: as few as there may be)
+    n = rule.count[0];
+    line = laid();
+  }
+  if (!line) return null;
+  const of = line;
+  return { line, nests: Array.from({ length: n }, (_, k) => {
+    const along = ends + k * apart + (rng() - 0.5) * apart * 0.16;
+    const p = onRow(of, along);
+    return { critter: rule.critter, x: p.x, y: lie(p.x, p.z), z: p.z, seed: Math.floor(rng() * 1e9), yaw: p.yaw, along };
+  }) };
+}
+
 /** Where each of them sits along the brink of a pool: out of the water, or in it to the chin, and most with their faces to it. */
 function brink(rule: HerdRule, p: MarshPool, seed: number): Nest[] {
   const rng = createRng(seed);
   const n = Math.min(rule.count[1], Math.round(rule.count[0] + (rule.count[1] - rule.count[0]) * rng() * Math.min(1, p.area / 90)));
   const [dry, wet] = rule.ground.depth!;
+  const steep = (x: number, z: number): boolean => rule.ground.slope < 1 && [[1, 0], [0, 1]].some(([a, b]) => Math.abs(lie(x + a!, z + b!) - lie(x - a!, z - b!)) > 2 * rule.ground.slope);
   const out: Nest[] = [];
   for (let i = 0; i < n * 8 && out.length < n; i++) {
     const a = rng() * Math.PI * 2;
-    const want = rng() < 0.3 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()); // (three in ten sit in it)
+    const want = rng() < 0.3 && wet > 0 ? wet * (0.5 + 0.5 * rng()) : dry * (0.15 + 0.85 * rng()) + Math.min(0, wet) * 0.15; // (three in ten sit in it)
     let r = 0.4;
     const over = (d: number): number => p.y - lie(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d);
     while (r < rule.spread - 0.5 && over(r) > want) r += 0.1;
     const at = { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r };
-    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 0.75) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
+    if (!within(over(r), rule.ground.depth) || out.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < (rule.apart ?? 0.75)) || steep(at.x, at.z) || !standable(at.x, at.z) || !wayClear(p.x, p.z, at.x, at.z)) continue;
     const aside = (rng() - 0.5) * (rng() < 0.25 ? 4.5 : 1.7);
-    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw: a + Math.PI + aside });
+    let yaw = a + Math.PI + aside;
+    const long = (LIFE_MODELS[rule.critter]?.lies?.[0] ?? 0) * 1.5; // (a long one that sleeps out of the water turns till its nose is out of it too)
+    for (let k = 0; wet < 0 && k < 12 && waterOver(at.x + Math.sin(yaw) * long, at.z + Math.cos(yaw) * long) > -0.03; k++) yaw += aside < 0 ? -0.25 : 0.25;
+    out.push({ critter: rule.critter, x: at.x, y: lie(at.x, at.z), z: at.z, seed: Math.floor(rng() * 1e9), yaw });
   }
   return out;
 }
@@ -178,13 +220,19 @@ function herdOf(region: string, n: number, i: number, j: number): Herd | null {
   const salt = 7001 + n * 97;
   let out: Herd | null = null;
   if (hash2(i, j, salt) < rule.share) for (let t = 0; t < TRIES && !out; t++) {
-    const [x, z] = [(i + hash2(i, j, salt + 2 + t * 2)) * rule.every, (j + hash2(i, j, salt + 3 + t * 2)) * rule.every];
+    const tried = { x: (i + hash2(i, j, salt + 2 + t * 2)) * rule.every, z: (j + hash2(i, j, salt + 3 + t * 2)) * rule.every };
+    const at = rule.ground.tide === undefined ? tried : toTide(tried.x, tried.z, rule.ground.tide, rule.ground.water![1]);
+    if (!at) continue;
+    const { x, z } = at;
     const ok = fits(x, z, region, rule.ground, rule.spread);
     if (!ok) continue;
     const seed = Math.floor(hash2(i, j, salt + 1) * 1e9);
-    const nests = company(rule, x, z, seed);
+    const row = rule.ground.row ? inRow(rule, region, x, z, seed) : undefined;
+    const nests = row === undefined ? company(rule, x, z, seed) : (row?.nests ?? []);
     if (nests.length < rule.count[0]) continue;
-    const herd: Herd = { rule, region, seed, x, y: lie(x, z), z, water: ok.water, nests: [] };
+    const mid = row ? onRow(row.line, ((row.line.length - 1) * ROW_STEP) / 2) : { x, z };
+    if (row && !fits(mid.x, mid.z, region, rule.ground, rule.spread)) continue; // (the edge of the bed is a little way off)
+    const herd: Herd = { rule, region, seed, x: mid.x, y: lie(mid.x, mid.z), z: mid.z, water: ok.water, nests: [], ...(row ? { line: row.line } : {}) };
     (herd as { nests: readonly Nest[] }).nests = nests.map((q) => ({ ...q, herd }));
     out = herd;
   }
@@ -212,7 +260,8 @@ export function herdsIn(cx: number, cz: number): readonly Herd[] {
       continue;
     }
     const to = (v: number): number => Math.floor(v / rule.every);
-    for (let i = to(cx * S); i <= to((cx + 1) * S - 0.01); i++) for (let j = to(cz * S); j <= to((cz + 1) * S - 0.01); j++) {
+    const past = rule.ground.tide !== undefined || rule.ground.row ? 1 : 0; // (where they are found lies a little off where they were looked for: maybe over the border of the chunk)
+    for (let i = to(cx * S) - past; i <= to((cx + 1) * S - 0.01) + past; i++) for (let j = to(cz * S) - past; j <= to((cz + 1) * S - 0.01) + past; j++) {
       const h = herdOf(region!, n, i, j);
       if (h && chunkOf(h.x) === cx && chunkOf(h.z) === cz && !out.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < o.rule.spread + h.rule.spread + 3)) out.push(h);
     }

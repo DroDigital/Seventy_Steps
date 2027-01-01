@@ -6,21 +6,29 @@
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
+ *   node tools/plant_studio.mjs <out.png> --wonder [--away 5] [--over 1.2] [--look 0] [--round 0] [--run 3] [--frames 1 --gap 300] ... <name>@<x>,<z>[:<n>] ...
  *   node tools/plant_studio.mjs <out.png> --alone <region> [--tall 1] [--levels 0,1,2] [--many 1] [--space 0.15] [--up 0] [--down 8] [--away 0] [--round 0] <form> ...
  *
  * A place: where the investigator stands and the way he looks, in degrees; the lens stands `back` metres behind him (5.4), `up` metres over his feet (3.1), looking `down` degrees (14): as the game's own does. `--frames` takes a row
  * of them, `--gap` milliseconds apart, to see it move; `--near 1` makes the nine chunks about him and not the twenty-five (a third of the time: for what is near); `--fight` has one begin where he stands so many seconds before. `--unplanted`: as the land was strewn before it was planted, for the picture beside. `--alone` lays the named forms of a realm side by side on bare ground, each of its
  * `--levels` and as many of its variants as `--many`. `--bright` adds to the sky's light: to see form by, never how it looks.
  * `--life`: the small lives of a realm where they keep among what grows (data/fauna.ts, data/herds.ts): the nth nest or company of a kind, the investigator `--from` metres off, the lens `--away` metres from
- * it (0: the game's own lens, behind him), `--round` degrees about it; at picture number `--fright` it takes fright.
+ * it (0: the game's own lens, behind him), `--round` degrees about it; at picture number `--fright` it takes fright. `--who`: which of a company, from its middle out; `--over`: the lens so many metres over it, looking
+ * `--look` metres over it (for what is small and low); `--holds`: the lens stays where it was as it goes; `--middle`: it is on the middle of them all. `--comes`:
+ * from picture `--fright` on he walks up to it at so many m/s, and it does of itself what it does.
+ * Any subject may say for itself what the flags say for all, after a `/`: `vermont:deer:2/away=7,middle,out=deer` (`out`: a sheet of its own beside <out.png>). With `--life`, `<name>@<x>,<z>` is a wonder; `by=<x>:<z>`: the one of its kind nearest to there.
+ * `--wonder`: what lives by render/wonders/ (the lice, a shoal, the dolphins; the nth nearest of them), the investigator at (x, z), the lens `--away` metres from it and `--over` over it, `--run` seconds having gone by.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near'];
+const FLAGS = ['--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const num = (name, fallback) => Number(flag(name, fallback));
+let own = {}; // what the subject being taken says for itself (`/away=3,middle`)
+const num = (name, fallback) => Number(own[name.slice(2)] ?? flag(name, fallback));
+const has = (name) => name.slice(2) in own || args.includes(name);
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 
@@ -46,26 +54,41 @@ if (args.includes('--alone')) {
     console.log(shot.told);
     shots.push({ name: '', url: shot.png });
   }
-} else for (const want of wants) {
-  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') ? 300 : 200), near: num('--near', 2) };
-  const beast = args.includes('--life');
+} else for (const asked of wants) {
+  const [want, more] = asked.split('/');
+  own = Object.fromEntries((more ?? '').split(',').filter(Boolean).map((k) => (k.includes('=') ? k.split('=') : [k, 1])));
+  const common = { phase: num('--phase', 0.3), wet: num('--wet', 0), lantern: num('--lantern', 1), wind: num('--wind', 1), bright: num('--bright', 0), scale: num('--scale', 1.6), fight: num('--fight', -1), frames: num('--frames', 1), gap: num('--gap', args.includes('--life') || args.includes('--wonder') ? 300 : 200), near: num('--near', 2) };
+  const thing = (args.includes('--wonder') || args.includes('--life')) && want.includes('@');
+  const beast = args.includes('--life') && !thing;
   const [name, rest] = !beast && want.includes('=') ? [want.slice(0, want.indexOf('=')), want.slice(want.indexOf('=') + 1)] : ['', want];
-  const [where, back, up, down, fov] = beast ? [want] : rest.split(':');
+  const [where, back, up, down, fov] = beast || thing ? [want] : rest.split(':');
   const got = beast ? await page.evaluate(([s, w]) => window.plants.life(s, w).catch((e) => ({ error: String(e.stack) })), [{ ...common, at: [0, 0, 0], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 66) }, {
     region: want.split(':')[0], critter: want.split(':')[1], which: Number(want.split(':')[2]), from: num('--from', 12), away: num('--away', 5), round: num('--round', 0), fright: num('--fright', -1),
+    who: num('--who', 0), comes: num('--comes', 0), over: num('--over', -1), look: num('--look', 0.1), holds: has('--holds'), middle: has('--middle'),
+  }]) : thing ? await page.evaluate(([s, w]) => window.plants.wonder(s, w).catch((e) => ({ error: String(e.stack) })), [{
+    ...common, at: [...want.split('@')[1].split(':')[0].split(',').map(Number), num('--yaw', 0)], back: 5.4, up: 3.1, down: 14, fov: num('--fov', 50),
+  }, {
+    name: want.split('@')[0], which: Number(want.split(':')[1] ?? 0), away: num('--away', 5), over: num('--over', 1.2), look: num('--look', 0), bear: num('--round', 0), run: num('--run', 3), comes: num('--comes', 0), by: own.by?.split(':').map(Number),
   }]) : await page.evaluate((s) => window.plants.shoot(s).catch((e) => ({ error: String(e.stack) })), {
     ...common, at: where.split(',').map(Number), back: Number(back || 5.4), up: Number(up || 3.1), down: Number(down || 14), fov: Number(fov || 66),
   });
   lap(want);
   if (got.error) { console.log(got.error); continue; }
   console.log(JSON.stringify(got.info));
+  const mine = []; // (`out=name`: a sheet of its own, beside the whole one, as soon as it is taken)
   got.shots.forEach((s, k) => {
     const title = `${name || where}${got.shots.length > 1 ? `-${k}` : ''}`;
-    shots.push({ name: `${title}  ${s.mean.toFixed(3)}`, url: s.png });
+    (own.out ? mine : shots).push({ name: `${title}  ${s.mean.toFixed(3)}`, url: s.png });
     if (args.includes('--each')) { mkdirSync(flag('--each'), { recursive: true }); writeFileSync(`${flag('--each')}/${title.replace(/[^\w.-]+/g, '_')}.png`, Buffer.from(s.png.split(',')[1], 'base64')); }
   });
+  if (own.out) await sheetOf(mine, `${dirname(out)}/${own.out}.png`);
 }
-if (shots.length) {
+own = {};
+if (shots.length) await sheetOf(shots, out);
+await browser.close();
+
+/** Lays pictures side by side, each with its name, and writes them as one. */
+async function sheetOf(shots, file) {
   const cols = Math.min(shots.length, num('--cols', 3));
   const url = await page.evaluate(async ({ shots, cols, w }) => {
     const h = Math.round((w * 9) / 16);
@@ -84,7 +107,6 @@ if (shots.length) {
     }
     return sheet.toDataURL('image/png');
   }, { shots, cols, w: num('--width', 640) });
-  writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
-  console.log(out, shots.length);
+  writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+  console.log(file, shots.length);
 }
-await browser.close();
