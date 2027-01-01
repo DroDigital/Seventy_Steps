@@ -185,7 +185,7 @@ void main() {
   float clear = 1.0, far = 0.0;
   vec3 sum = vec3(0.0);
 #ifdef SKIRT
-  float far_ = smoothstep(14.0, 46.0, back), thick = ${f(D.skirt.thick)} * (1.0 + 1.1 * far_); // (from far off it is still a smear at its foot)
+  float far_ = smoothstep(14.0, 46.0, back), thick = ${f(D.skirt.thick)} * (1.0 + 0.5 * far_); // (from far off it is still a smear at its foot)
 #else
   float thick = ${f(D.thick)} * 1.6 / (0.6 + vFoot.w);
 #endif
