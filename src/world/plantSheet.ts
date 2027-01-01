@@ -1,0 +1,332 @@
+/**
+ * The ground a realm's plants are laid by (2027-01-01; docs/FLORA.md, "Planting a realm"): of each metre of a chunk, how high it lies, how deep in the shade of trees, how near to a wall, a road, water; and
+ * how high it may be grown over at all (`room`): nothing on a way, the ankle beside it, little about a foe's post, a camp, a sign or a thing to be found. Worked out once as the chunk is made, from the land's
+ * own plan, so that whatever is laid on it (world/planting.ts) asks a table and not the world. With it the glades that lie over the chunk. A sliced job. Pure: no Three.js.
+ */
+
+import { hash2 } from '../core/rng';
+import { WORLD } from '../data/tuning';
+import { PLANTED, PLANTINGS, type Glades, type Planting } from '../data/plantings';
+import { chunkContent } from './chunks';
+import { dungeonContactsNear } from './dungeonContacts';
+import { contactsOf, edgeDistance, type Contact } from './groundContact';
+import { houseHalf } from './houseAddons';
+import { inlandWater } from './inlandWater';
+import { worldLayout } from './placements';
+import type { Prop } from './props';
+import { regionPlan, type RoadSeg } from './regionPlan';
+import { segmentDistance } from './roads';
+import { scenesOf } from './scenePlan';
+import { padBounds, padDistance } from './sitePads';
+import { deckAt } from './harbours';
+import { inDungeon, strandAt, surface } from './terrain';
+import { chunkOf, type Rect } from './worldMap';
+
+const M = PLANTED.margin;
+/** Points a side: a metre apart, from `margin` metres before the chunk to as far past it. */
+export const SHEET = WORLD.chunk + 2 * M + 1;
+
+export interface Glade {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+  /** The way in: the bearing its rim is open on. */
+  readonly way: number;
+  /** 0..1, its own. */
+  readonly seed: number;
+}
+
+/** A place something stands or lies that the growth about it must not hide: no higher than `tall` within `r`, and `past` more for each metre beyond. */
+export interface Opening {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+  readonly tall: number;
+  readonly past: number;
+}
+
+export interface PlantSheet {
+  readonly cx: number;
+  readonly cz: number;
+  /** The world's place of its first point. */
+  readonly x0: number;
+  readonly z0: number;
+  readonly planting: Planting;
+  /** The height of the ground. */
+  readonly y: Float32Array;
+  /** Metres of growth there is room for; 0: none. */
+  readonly room: Float32Array;
+  readonly road: Float32Array;
+  readonly shade: Float32Array;
+  readonly wall: Float32Array;
+  readonly over: Float32Array;
+  readonly glades: readonly Glade[];
+  /** What stands solid, by squares of `BIN` metres. */
+  readonly solid: readonly (readonly Contact[] | undefined)[];
+}
+
+const BIN = 4;
+const BINS = Math.ceil(SHEET / BIN);
+/** What stands solid about a point of the sheet. */
+export const solidAt = (s: PlantSheet, x: number, z: number): readonly Contact[] | undefined => s.solid[Math.floor((z - s.z0) / BIN) * BINS + Math.floor((x - s.x0) / BIN)];
+
+const smooth = (t: number): number => {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+};
+
+/** What is built, and is planted about as a wall is. */
+const BUILT: ReadonlySet<Prop['kind']> = new Set(['house', 'wall', 'ruin', 'pillar', 'monolith', 'obelisk', 'steeple', 'tower', 'spire', 'pyramid', 'block', 'set', 'altar', 'cross', 'rock', 'fence']);
+/** What is low, and has to be seen: a grave is read, a fire is sat at, a thing of a camp or a yard is broken open. */
+const LOW_THINGS: ReadonlySet<Prop['kind']> = new Set(['grave', 'firepit', 'altar', 'cross', 'lamp']);
+
+/** How deep a tree shades the ground `d` metres from its trunk. */
+export function shadeOf(p: Pick<Prop, 'h'>, d: number): number {
+  const reach = 1.7 * Math.min(5.5, Math.max(2.5, p.h * 0.5));
+  return d >= reach ? 0 : 0.78 * (1 - smooth(d / reach));
+}
+
+/** The road pieces that come within a few metres of a chunk. */
+export function roadsAbout(cx: number, cz: number): RoadSeg[] {
+  const out = new Set<RoadSeg>();
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of chunkContent(cx + i, cz + j).roads) out.add(s);
+  return [...out];
+}
+
+const roadAway = (segs: readonly RoadSeg[], x: number, z: number): number => segs.reduce((least, s) => Math.min(least, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
+
+const spots = new Map<string, Glade | null>();
+/** Where square (i, j) of a realm would have its glade, if its ground were fit for one. */
+export function gladeSpot(g: Glades, i: number, j: number): Glade | null {
+  if (hash2(i, j, 611) >= g.share) return null;
+  const r = g.radius[0] + (g.radius[1] - g.radius[0]) * hash2(i, j, 613);
+  const room = g.every - 2 * (r + g.deep);
+  return { x: i * g.every + r + g.deep + room * hash2(i, j, 617), z: j * g.every + r + g.deep + room * hash2(i, j, 619), r, way: hash2(i, j, 631) * Math.PI * 2, seed: hash2(i, j, 641) };
+}
+
+/** The glade of square (i, j), if there is one: level ground with nothing built on it, clear of ways, sites and posts. */
+function gladeOf(planting: Planting, i: number, j: number): Glade | null {
+  const key = `${planting.region}:${i},${j}`;
+  const known = spots.get(key);
+  if (known !== undefined) return known;
+  if (spots.size > 4000) spots.clear();
+  const g = planting.glades!;
+  const at = gladeSpot(g, i, j);
+  const fit = (q: Glade): boolean => {
+    const [cx, cz] = [chunkOf(q.x), chunkOf(q.z)];
+    const c = chunkContent(cx, cz);
+    if (c.region?.id !== planting.region || inDungeon(q.x, q.z)) return false;
+    const y = surface(q.x, q.z);
+    if (y < WORLD.seaLevel + 1) return false;
+    for (let k = 0; k < 6; k++) if (Math.abs(surface(q.x + Math.cos(k * 1.047) * q.r, q.z + Math.sin(k * 1.047) * q.r) - y) > g.slope * q.r) return false;
+    if (roadAway(roadsAbout(cx, cz), q.x, q.z) < q.r + 2.5) return false;
+    if (worldLayout().padsNear(q.x, q.z, q.r + 2).some((p) => padDistance(p, q.x, q.z) < q.r + 1.5)) return false;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const near = chunkContent(cx + a, cz + b);
+      if (near.spawns.some((s) => Math.hypot(s.at.x - q.x, s.at.z - q.z) < q.r + 1)) return false;
+      if (contactsOf(near.props).some((s) => edgeDistance(s, q.x, q.z) < q.r * 0.75)) return false;
+    }
+    return true;
+  };
+  const out = at && fit(at) ? at : null;
+  spots.set(key, out);
+  return out;
+}
+
+export function gladesOver(planting: Planting, r: Rect): Glade[] {
+  const g = planting.glades;
+  if (!g) return [];
+  const out: Glade[] = [];
+  for (let i = Math.floor(r.x0 / g.every); i <= Math.floor(r.x1 / g.every); i++) for (let j = Math.floor(r.z0 / g.every); j <= Math.floor(r.z1 / g.every); j++) {
+    const q = gladeOf(planting, i, j);
+    if (q) out.push(q);
+  }
+  return out;
+}
+
+/** The ground's height at each point of a chunk as it is drawn, if it has been worked out (render/terrainMesh.ts): a metre apart, row by row along z. */
+export type Heights = ArrayLike<number>;
+
+/** Works out a chunk's sheet; null where its realm is not planted. `open`: what else must not be grown over (the living wonders' own beds: render/wonders/). */
+export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] = [], heights?: Heights): Generator<void, PlantSheet | null> {
+  const content = chunkContent(cx, cz);
+  const realm = content.region ?? content.coast;
+  const planting = realm && PLANTINGS[realm.id];
+  if (!realm || !planting) return null;
+  const S = SHEET;
+  const [x0, z0] = [cx * WORLD.chunk - M, cz * WORLD.chunk - M];
+  const size = S * S;
+  const y = new Float32Array(size);
+  const room = new Float32Array(size).fill(5);
+  const [road, shade, wall, over] = [new Float32Array(size).fill(99), new Float32Array(size), new Float32Array(size), new Float32Array(size)];
+  const past = !content.region;
+  const inner = WORLD.chunk + 1;
+  for (let j = 0; j < S; j++) {
+    for (let i = 0; i < S; i++) {
+      const k = j * S + i;
+      const [x, z] = [x0 + i, z0 + j];
+      const [a, b] = [i - M, j - M];
+      const st = past || a < 0 || b < 0 || a >= inner || b >= inner ? strandAt(x, z) : null;
+      if (st) {
+        y[k] = st.y;
+        if (st.face || st.foot) room[k] = 0;
+        else if (st.beach > 0.1) room[k] = Math.max(0, 1.4 * (1 - st.beach * 1.5)); // (what grows thins out into the sand)
+      } else y[k] = heights && a >= 0 && b >= 0 && a < inner && b < inner ? heights[b * inner + a]! : surface(x, z);
+      over[k] = y[k]! - WORLD.seaLevel;
+    }
+    if (j % 6 === 5) yield;
+  }
+  /** Every point of the sheet within `reach` metres of a box. */
+  const about = (bx0: number, bz0: number, bx1: number, bz1: number, reach: number, see: (k: number, x: number, z: number) => void): void => {
+    const [i0, i1] = [Math.max(0, Math.ceil(bx0 - reach - x0)), Math.min(S - 1, Math.floor(bx1 + reach - x0))];
+    const [j0, j1] = [Math.max(0, Math.ceil(bz0 - reach - z0)), Math.min(S - 1, Math.floor(bz1 + reach - z0))];
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) see(j * S + i, x0 + i, z0 + j);
+  };
+  const cap = (k: number, most: number): void => {
+    if (most < room[k]!) room[k] = Math.max(0, most);
+  };
+  const R = PLANTED.room;
+  const opening = (o: Opening): void => about(o.x, o.z, o.x, o.z, o.r + 5 / Math.max(0.1, o.past), (k, x, z) => cap(k, o.tall + o.past * Math.max(0, Math.hypot(x - o.x, z - o.z) - o.r)));
+
+  // The ways: a road, a court's trail, what leads to a monument.
+  for (const s of roadsAbout(cx, cz)) {
+    about(Math.min(s.a.x, s.b.x), Math.min(s.a.z, s.b.z), Math.max(s.a.x, s.b.x), Math.max(s.a.z, s.b.z), PLANTED.road + s.width / 2, (k, x, z) => {
+      const d = segmentDistance(x, z, s.a, s.b) - s.width / 2;
+      if (d < road[k]!) road[k] = d;
+    });
+  }
+  for (let k = 0; k < size; k++) if (road[k]! < 90) cap(k, road[k]! < 0.1 ? 0 : R.road[0] + R.road[1] * road[k]!);
+  yield;
+  const plan = regionPlan(realm);
+  for (const way of plan.ways) for (let i = 1; i < way.path.length; i++) {
+    const [a, b] = [way.path[i - 1]!, way.path[i]!];
+    about(Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z), way.width / 2 + 8, (k, x, z) => cap(k, R.road[0] + R.road[1] * (segmentDistance(x, z, a, b) - way.width / 2)));
+  }
+  // The sites: what has ground of its own.
+  const [mx, mz] = [x0 + S / 2, z0 + S / 2];
+  const near = worldLayout().padsNear(mx, mz, S * 0.75 + 8).filter((p) => !p.grows);
+  for (const p of near) {
+    const b = padBounds(p, 8);
+    about(b.x0, b.z0, b.x1, b.z1, 0, (k, x, z) => {
+      const d = padDistance(p, x, z);
+      if (d < 8) cap(k, d < 0.8 ? 0 : R.pad[0] + R.pad[1] * (d - 0.8));
+    });
+  }
+  yield;
+  for (const d of worldLayout().dungeons) {
+    const r = d.layout.rect;
+    about(r.x0, r.z0, r.x1, r.z1, 1, (k) => cap(k, 0)); // (its hill and its yards are grown over by themselves: render/hillCover.ts)
+  }
+  // The foes' posts and camps, and what is to be found.
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of chunkContent(cx + i, cz + j).spawns) opening({ x: s.at.x, z: s.at.z, r: R.post.radius, tall: R.post.tall, past: R.post.past });
+  for (const f of plan.features) if (f.kind === 'camp' || f.kind === 'graveyard') opening({ x: f.x, z: f.z, r: f.r, tall: R.camp.tall, past: R.camp.past });
+  const thing = (p: { x: number; z: number } | null | undefined): void => void (p && opening({ x: p.x, z: p.z, r: R.thing.radius, tall: R.thing.tall, past: R.thing.past }));
+  for (const t of worldLayout().tomes) if (Math.abs(t.at.x - mx) < S && Math.abs(t.at.z - mz) < S) thing(t.at);
+  for (const s of worldLayout().signs) thing(s.rest);
+  for (const g of worldLayout().gates) thing(g.arrive);
+  for (const s of [...plan.pois, ...scenesOf(realm.id)]) for (const p of [s.chest, s.flask, 'keep' in s ? s.keep : null, 'vessel' in s ? s.vessel : null, 'errand' in s ? s.errand : null]) thing(p);
+  for (const t of plan.traders) thing(t);
+  for (const t of plan.shutIns) thing(t.step);
+  for (const o of open) opening(o);
+  yield;
+  // What stands.
+  const solid: (Contact[] | undefined)[] = new Array(BINS * BINS);
+  const hold = (c: Contact): void => {
+    const r = Math.hypot(c.hx, c.hz);
+    const bin = (v: number, o: number): number => Math.min(BINS - 1, Math.max(0, Math.floor((v - o) / BIN)));
+    if (c.x + r < x0 || c.x - r > x0 + S || c.z + r < z0 || c.z - r > z0 + S) return;
+    for (let j = bin(c.z - r - 0.3, z0); j <= bin(c.z + r + 0.3, z0); j++) for (let i = bin(c.x - r - 0.3, x0); i <= bin(c.x + r + 0.3, x0); i++) (solid[j * BINS + i] ??= []).push(c);
+  };
+  const byWall = (c: Contact): void => about(c.x, c.z, c.x, c.z, Math.hypot(c.hx, c.hz) + PLANTED.wall, (k, x, z) => {
+    const d = edgeDistance(c, x, z);
+    const w = 1 - Math.max(0, d) / PLANTED.wall;
+    if (w > wall[k]!) wall[k] = w;
+  });
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    for (const p of chunkContent(cx + i, cz + j).props) {
+      const far = 12 + Math.max(p.w, p.d);
+      if (p.x < x0 - far || p.x > x0 + S + far || p.z < z0 - far || p.z > z0 + S + far) continue;
+      if (p.kind === 'tree' || p.kind === 'pine') about(p.x, p.z, p.x, p.z, 9.4, (k, x, z) => void (shade[k] = Math.min(1, shade[k]! + shadeOf(p, Math.hypot(x - p.x, z - p.z)))));
+      for (const c of contactsOf([p])) {
+        hold(c);
+        if (BUILT.has(p.kind)) byWall(c);
+      }
+      if (LOW_THINGS.has(p.kind) || (p.kind === 'set' && p.h < 1.6)) opening({ x: p.x, z: p.z, r: 0.9 + Math.min(1.5, Math.max(p.w, p.d)), tall: 0.28, past: 0.55 });
+      if (p.kind === 'house') { // its door is come to by a bare strip, and its windows look out over what grows under them
+        const [s, c, deep] = [Math.sin(p.yaw), Math.cos(p.yaw), houseHalf(p)[1]];
+        about(p.x, p.z, p.x, p.z, p.w + p.d + R.door.deep, (k, x, z) => {
+          const [dx, dz] = [x - p.x, z - p.z];
+          const [side, out] = [Math.abs(dx * c - dz * s), dx * s + dz * c - deep];
+          if (out > -0.5 && out < R.door.deep + 2 && side < R.door.half + 2) cap(k, R.door.tall + 0.45 * Math.max(0, out - R.door.deep, side - R.door.half));
+          else if (out > -0.5 && out < 2.5) cap(k, 0.95);
+        });
+      }
+    }
+    yield;
+  }
+  for (const c of dungeonContactsNear(cx, cz)) {
+    hold(c);
+    byWall(c);
+  }
+  // Water that stands on the land, and its banks.
+  const wet: number[] = [];
+  for (let k = 0; k < size; k++) {
+    const level = inlandWater(x0 + (k % S), z0 + Math.floor(k / S));
+    if (level !== null && y[k]! < level + 0.1) wet.push(k, level);
+  }
+  for (let w = 0; w < wet.length; w += 2) {
+    const [k, level] = [wet[w]!, wet[w + 1]!];
+    const [wx, wz] = [x0 + (k % S), z0 + Math.floor(k / S)];
+    about(wx, wz, wx, wz, 3, (q, x, z) => void (over[q] = Math.min(over[q]!, Math.max(y[q]! - level, 0.3 * Math.hypot(x - wx, z - wz) - 0.1))));
+    over[k] = Math.min(over[k]!, y[k]! - level);
+  }
+  for (let k = 0; k < size; k++) {
+    if (over[k]! < -0.35) room[k] = 0;
+    if (past && room[k]! > 0 && deckAt(x0 + (k % S), z0 + Math.floor(k / S)) !== null) room[k] = 0;
+  }
+  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
+}
+
+/** What a sheet says of a point (written over by each asking: `sampleSheet`). */
+export interface Sample {
+  y: number;
+  /** How the ground rises along x and along z. */
+  gx: number;
+  gz: number;
+  slope: number;
+  room: number;
+  road: number;
+  shade: number;
+  wall: number;
+  over: number;
+  high: number;
+}
+export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0 });
+
+/** Reads a sheet at (x, z) into `out`: the ground as its two triangles to a square metre lie (render/terrainMesh.ts), the rest between its four points. */
+export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): Sample {
+  const [u, v] = [Math.min(SHEET - 1.001, Math.max(0, x - s.x0)), Math.min(SHEET - 1.001, Math.max(0, z - s.z0))];
+  const [i, j] = [Math.floor(u), Math.floor(v)];
+  const [fx, fz] = [u - i, v - j];
+  const a = j * SHEET + i;
+  const [b, c, d] = [a + 1, a + SHEET, a + SHEET + 1];
+  const [ya, yb, yc, yd] = [s.y[a]!, s.y[b]!, s.y[c]!, s.y[d]!];
+  if (fx + fz <= 1) {
+    out.gx = yb - ya;
+    out.gz = yc - ya;
+    out.y = ya + out.gx * fx + out.gz * fz;
+  } else {
+    out.gx = yd - yc;
+    out.gz = yd - yb;
+    out.y = yd - out.gx * (1 - fx) - out.gz * (1 - fz);
+  }
+  out.slope = Math.hypot(out.gx, out.gz);
+  out.high = out.y - WORLD.seaLevel;
+  const [wa, wb, wc, wd] = [(1 - fx) * (1 - fz), fx * (1 - fz), (1 - fx) * fz, fx * fz];
+  out.room = s.room[a]! * wa + s.room[b]! * wb + s.room[c]! * wc + s.room[d]! * wd;
+  out.road = s.road[a]! * wa + s.road[b]! * wb + s.road[c]! * wc + s.road[d]! * wd;
+  out.shade = s.shade[a]! * wa + s.shade[b]! * wb + s.shade[c]! * wc + s.shade[d]! * wd;
+  out.wall = s.wall[a]! * wa + s.wall[b]! * wb + s.wall[c]! * wc + s.wall[d]! * wd;
+  out.over = s.over[a]! * wa + s.over[b]! * wb + s.over[c]! * wc + s.over[d]! * wd;
+  return out;
+}
