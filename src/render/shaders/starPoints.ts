@@ -59,9 +59,9 @@ void main() {
     shown *= 1.0 - smoothstep(0.004, 0.03, uTrail); // (a failing mind's stars streak: the dome draws those)
   }
   if (shown <= 0.001 || d.y < 0.01 || mag > 6.0) return;
-  float seam;
-  float tintOf;
-  vec3 true1 = trueWay(d, seam, tintOf); // where the sky is broken it is seen to one side
+  vec2 cut;
+  float pane;
+  vec3 true1 = trueWay(d, cut, pane); // where the sky is broken it is seen to one side
   vec3 at = normalize(2.0 * d - true1);
   vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * at * 60.0, 1.0);
   if (clip.w <= 0.0 || abs(clip.x) > clip.w * 1.02 || abs(clip.y) > clip.w * 1.02) return;
@@ -71,9 +71,10 @@ void main() {
   if (uMoon > 0.0) {
     if (a < uMoon * (1.0 + uMoonSwell) * 1.05) return;
     dimmed *= 1.0 - 0.75 * exp(-a * 3.2);
+    if (uWorldA.w > 0.001) for (int i = 0; i < 2; i++) if (distance(d, falseMoon(i, m)) < uMoon * FALSE_MOONS[i].w * 1.25) return;
   }
   if (uWorldA.y > 0.001) dimmed *= 1.0 - globeHides(d) * uWorldA.y;
-  if (uWorldA.z > 0.001) dimmed *= 1.0 - archHides(d) * uWorldA.z;
+  if (uWorldA.z > 0.001) dimmed *= 1.0 - gateHides(d) * uWorldA.z;
   if (uOrbs > 0.001) for (int i = 0; i < GLOBES; i++) { vec4 O = globeAt(i, uTime); if (dot(d, O.xyz) > cos(O.w)) dimmed *= 1.0 - uOrbs; }
   if (dimmed <= 0.01) return;
   vec3 tone = skyTone(d);
