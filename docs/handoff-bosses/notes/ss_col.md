@@ -47,3 +47,4 @@
 # ss_col (sixth helper)
 - 2027-01-01 18:59 taken up at 54d89ff63 + cost table uncommitted. Commit it, merge base, run full_after/full_before in the background, read the diff meanwhile.
 - merged base (13573447b). mkbefore.sh anew. Running full_before/full_after .json/.txt (bands 12 fights, 3 players, standing+cap), pids fa.pid fb.pid (started 18:59).
+- pictures looked at: ba1.png (before left, after right: hastur, yig, hound, tsathoggua, bokrug, outsider): good, clear gain. Running: pics_before2.log (rest of before, 5191), then press2.mjs shots3.json (many cameras for shub, cthulhu foot, colossus paw, ghatanothoa, hound) against 5190 and 5191 (start 5190). After the bands: v7 measure (all.sh ss_col v7) against b6.
