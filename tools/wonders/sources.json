@@ -1,5 +1,5 @@
 {
-  "about": "The sculpts among the realms' wonders (docs/SKIES.md, Part II): made for this game with Tripo Studio on 2027-01-01 at the author's word, from these words and no picture. Export each as a GLB with a texture of 1024 (tools/wonders/fetch.mjs). Each is a first try: none was visibly crude or untrue to its tale.",
+  "about": "The sculpts among the realms' wonders (docs/SKIES.md, Part II) and plantings (docs/FLORA.md): made for this game with Tripo Studio on 2027-01-01 at the author's word, from these words and no picture. Export each as a GLB with a texture of 1024 (tools/wonders/fetch.mjs). Each is a first try: none was visibly crude or untrue to its tale.",
   "made_with": {
     "operation": "text_to_model",
     "family": "hd",
@@ -41,6 +41,102 @@
       "face_limit": 150000,
       "prompt": "One single clump of alien fungus from a garden on a dark frozen world at the rim of the solar system, grown by beings that are themselves fungoid. Not an earthly mushroom. Five thick growths of unequal height rise out of one swollen, folded, rind-covered foot: the tallest carries a broad heavy cap like a slowly opening hand of leathery plates, its rim curling up and split into blunt lobes, its underside a deep honeycomb of open pores; two middle ones are squat urns whose tops have opened like a mouth, showing ranks of fine radial folds within; two small ones are closed, ribbed, pear-shaped pods with a seam. The stems are ringed and corded like twisted rope, pitted with small pores. Skin like dried leather and horn: dusky plum-brown and charcoal, paling to ashen rose at the rims; the pores, folds and seams inside are a dull coral. Dry, dense, ancient, uncanny, precise as a natural-history cast. No ground, no base, no rocks, no grass, no eyes, no teeth, no tentacles, no glow.",
       "negative": "earth mushroom, red toadstool, white dots, cartoon, cute, face, eyes, teeth, tentacles, coral reef, pedestal, ground plate, neon, glossy plastic, slime"
+    },
+    "skunk_cabbage": {
+      "model_id": "01a2d078-c345-77aa-b597-53ce1295d48e",
+      "task_id": "01a2d077-89fc-7acf-95e8-b236c273c8f5",
+      "sha256": "22636ca3322deab2ca63b2e587aa0697d266e3d8e34d9383a61c08143aec5ec5",
+      "face_limit": 150000,
+      "prompt": "One single monstrous eastern skunk cabbage plant, Symplocarpus foetidus, grown far too large in poisoned New England mud, as a natural-history museum cast. At its heart three thick fleshy hooded spathes of unequal height stand close together, each a swollen pointed cowl twisted to one side like a shell, its slit mouth half open, and inside the largest a single knobbed round spadix is just to be seen. About them rises a loose whorl of nine or ten very broad, heavy, cabbage-like leaves of unequal size, each a separate thick curved blade with a deep channelled midrib and raised branching veins, the outer ones sagging back to the ground, their edges torn, curled and browning, two of them rotted into holes. The spathes are mottled dark wine-brown and dull ochre; the leaves are a sick grey olive, drained of green, paling to ash at their edges. Damp, bloated, slightly deformed, asymmetrical, realistic, not cute. The plant ends in a short cut root. No pot, no soil, no ground plate, no base, no flowers, no face, no insects.",
+      "negative": "cartoon, pot, vase, ground plate, pedestal, bright green, neon, flower petals, face, teeth, glossy plastic, lettuce salad"
+    },
+    "nurse_log": {
+      "model_id": "01a2d078-ac5d-7e16-b5a6-16d8c7bc5f57",
+      "task_id": "01a2d077-9fd7-7047-bd50-93abfc898bf7",
+      "sha256": "770ae85cd47a65596e22892427853ed7f93541c7ade0047c3c5d69081563f38b",
+      "face_limit": 150000,
+      "prompt": "One single fallen hemlock log rotting on the floor of an old Vermont forest, a nurse log, lying level on its side, about three metres long and half a metre thick, shown alone. The trunk is broken at both ends: one end is a ragged splintered stump of reddish crumbling heartwood, the other is hollow. Its bark is thick, furrowed and half fallen away, and where it is gone the wood is cubed and brown with rot. Deep soft cushions of moss lie along its whole upper side and hang over it in uneven tongues. On its flank grow two tiers of shelf fungi, hard half-round brackets one above another like steps, grey-brown with a pale growing edge. A few small gilled mushrooms stand in the moss, and three snapped branch stubs point up and outward. One thick surface root of another tree crosses over it. Moss of dark cold olive green, bark grey-brown and black, brackets bone and rust. A natural-history diorama piece, realistic, heavy, wet, asymmetrical. No ground, no base plate, no grass tufts, no leaves, no ferns, no animals.",
+      "negative": "cartoon, ground plate, pedestal, bright green, neon, red toadstool, white dots, cut lumber, sawn end, glossy plastic, flowers"
+    },
+    "abyss_garden": {
+      "model_id": "01a2d079-04ec-77a4-aa48-e00720e45461",
+      "task_id": "01a2d077-b40f-7d50-b5ee-62a5b0673238",
+      "sha256": "77beaf88980d0d550638560eaf448b3f887a5b9f7884463d1497764db47061fe",
+      "face_limit": 150000,
+      "prompt": "One single cluster of deep-sea growths that lived for ages on a drowned Cyclopean city and has now been lifted into the air, wet and collapsing under its own weight. Out of one small lump of black encrusted rock grow together: two tall glass sponges, slender vases of pale woven lattice with open ragged mouths, one leaning on the other; a thicket of nine leathery tube-worm tubes, crooked, ringed, of very different lengths, empty at their ends; three big sea anemones shut tight into smooth fleshy domes with a puckered top, and one half open with short thick drooping tentacles; a broken sea fan bent over to one side; crusts of barnacles and mussels low on the stone. Everything hangs or leans a little the same way. Colours of bone, grey-white, dark olive-black, wet brown, and a little dull orange on the anemones. A natural-history cast, accurate, uncanny, asymmetrical. No ground plate, no base, no water, no fish, no eyes, no suckers, no octopus, no glow.",
+      "negative": "tropical coral reef, bright colours, cartoon, octopus tentacles, suckers, eyes, teeth, pedestal, ground plate, neon, glossy plastic"
+    },
+    "cycad_stump": {
+      "model_id": "01a2d079-03c4-7700-aca2-d77393e94bdf",
+      "task_id": "01a2d077-c69a-78af-9d14-a1b987de78ec",
+      "sha256": "aba9965a284849a4bfb33c0a9f5dad6ac88cd7945b89fa78ed813e046317bcdc",
+      "face_limit": 120000,
+      "prompt": "One single petrified trunk of an extinct Jurassic cycadeoid, Cycadeoidea, standing upright by itself, a hundred and fifty million years old, weathered by desert sand. A squat barrel-shaped stone trunk a little over a metre high, slightly leaning, wider in the middle than at the top, its whole surface covered in a deep regular spiral of lozenge-shaped leaf-base scars like honeycomb, each a sunken diamond with a raised rim, between them here and there round rosette-like fossil buds as large as a fist. The crown is a shallow broken hollow with a few stubs of stone leaf-stalks. One side is split off in a clean fracture and shows growth rings of pale agate inside. The windward side is polished smooth by sand, the other keeps its sharp relief; cracks run down it. Stone of rust-brown, ochre and grey with bone-white mineral in the scars. An exact museum specimen, realistic. No leaves, no fronds, no ground, no base, no pedestal, no sand.",
+      "negative": "green leaves, palm fronds, pineapple fruit, cartoon, pedestal, ground plate, glossy plastic, face"
+    },
+    "calamite": {
+      "model_id": "01a2d078-ebde-788e-b4c9-0fd753927941",
+      "task_id": "01a2d077-e680-701c-9034-fb8e17fcdc40",
+      "sha256": "447b454ea97a42d5e3e155ac3134dc5b4e92eaca868ce2ad943ab746a303a810",
+      "face_limit": 100000,
+      "prompt": "One single petrified trunk of a giant prehistoric Calamites, the tree-sized horsetail of the coal forests, standing upright like a broken stone column. A tall slender trunk about four metres high and forty centimetres thick, plainly jointed like bamboo into nine segments; at every joint a pinched ring with a row of small round branch scars, and between the joints close, straight, parallel vertical ribs running the whole length of each segment, the ribs of one segment alternating with those of the next. The top is snapped off in an uneven slanting break showing a hollow core filled with pale crystal; the third segment from the top is cracked through and a little shifted; flakes have fallen from one side. Turned to stone: dark grey and rust-brown, sand-polished on one side, with bone-white mineral in the grooves. An exact fossil specimen in the round, realistic. No branches, no leaves, no ground, no base, no pedestal, no architecture capital.",
+      "negative": "green bamboo, leaves, Greek column capital, flutes with capital, pedestal, ground plate, cartoon, glossy plastic"
+    },
+    "cave_grove": {
+      "model_id": "01a2d079-4604-766c-981c-7e2aa9159dd4",
+      "task_id": "01a2d077-fb6d-72a5-bc96-bb5eec398500",
+      "sha256": "d9ae612d38f0c7e30a244bba0955e688e1faca0f2cc8b795ac3a56671bfc57e9",
+      "face_limit": 150000,
+      "prompt": "One single group of ancient tree-sized growths from a vast cavern world deep under the earth that has never known sun or wind, lit for ages by a dim blue light. Three trunks rise close together from one broad buttressed foot, the tallest several times the height of a man. Each trunk is deeply fluted from foot to head like the pillars of a hall, slightly swollen at the middle, and opens at the top without any branch into a wide, shallow, ribbed canopy like an upturned parasol, its rim scalloped and thin, its underside radiating in fine straight ribs that run down into the flutes of the trunk. The canopies stand at three heights and overlap. From two of the rims hang a few long thin threads ending in small drops. At the foot are low ribbed fans standing on edge like open books. Skin smooth and dry like bone and old horn: pale grey-blue and bone, darkening to slate in the grooves, a little verdigris at the foot. Solemn, architectural, still, alien, natural-history cast. No leaves, no gills like a mushroom, no ground plate, no base, no glow, no face.",
+      "negative": "red toadstool, white dots, cartoon mushroom, leaves, palm tree, umbrella handle, pedestal, ground plate, neon, glossy plastic, face"
+    },
+    "fungus_rods": {
+      "model_id": "01a2d079-6600-7cc6-90bc-85165eb1721f",
+      "task_id": "01a2d078-1048-752d-808e-510c89fb307d",
+      "sha256": "65fe88cef3137b4bcc9ec57914b3e9aeb5a6f771e845872f04e525a8b1e523b8",
+      "face_limit": 150000,
+      "prompt": "One single clump of alien fungus for the edge of a formal garden on a dark frozen world at the rim of the solar system, tended by beings that are themselves fungoid. Not an earthly mushroom: a dense upright tuft of about twenty rods, like cordyceps clubs and stag's-horn fungus grown to the height of a man, all rising from one low lobed crust. The rods stand close, thick as a wrist below, each curving a little inward and ending differently: some in a swollen pimpled club covered with fine pores, some forked twice into blunt antler tips, two split open along their length to show a pale powdery inside. The tallest stand in the middle and the rest step down in even ranks to the rim, as if clipped to one shape. The crust at the foot is folded like a brain. Skin like dried leather and horn: charcoal and dark ochre, paling to ashen rose and bone at the tips. Dry, dense, ancient, precise as a natural-history cast. No caps, no ground plate, no base, no rocks, no eyes, no teeth, no suckers, no glow.",
+      "negative": "earth mushroom cap, red toadstool, coral reef colours, cartoon, cute, face, eyes, tentacles with suckers, pedestal, ground plate, neon, glossy plastic, slime"
+    },
+    "croziers": {
+      "model_id": "01a2d079-292c-74c9-9dd7-f504858eaaa4",
+      "task_id": "01a2d078-25b7-7360-acb1-8a5527196ffa",
+      "sha256": "40a476ded0b22d1b2645f4430b6e14cd472a31deb4871ff1413688d89bc39444",
+      "face_limit": 150000,
+      "prompt": "One single group of giant unfurling fern croziers from a dream, standing alone and upright, as tall as a man, sculpted like a Karl Blossfeldt photograph of a fiddlehead come to life. Five thick fleshy stalks rise close together out of one small scaly crown and arch a little apart, each of a different height and age, every one ending in a tight, perfect spiral scroll rolled inward: the tallest with a great scroll of three turns as large as a cartwheel, the youngest still a closed curled bud at the foot. Along the outer edge of each scroll and down the upper stalk sit close rows of tiny rolled leaflets like beads, each itself a little curl. Stalks are grooved along their length and covered with fine pale hair and thin papery scales, thicker at the foot. Colour a silvered blue-green of low saturation, deep and cool at the foot, paling to grey-white at the crests of the scrolls, scales warm grey-brown. Elegant, uncanny, asymmetrical, natural-history cast. No open fronds, no flat leaves, no ground, no base, no pot, no glow, no flowers.",
+      "negative": "open fern leaves, snail shell, octopus tentacle, suckers, cartoon, bright green, neon, pedestal, ground plate, pot, glossy plastic, face"
+    },
+    "wrack_cedar": {
+      "model_id": "01a2d079-8022-7a5b-83e5-a6b30d13ebfb",
+      "task_id": "01a2d078-3b54-74d9-ae41-004ee51c650e",
+      "sha256": "037cbef3beffbbf5ba31d6bceb4e3db4ccd090e5ab0c69da9c222dacb1a41bf1",
+      "face_limit": 150000,
+      "prompt": "One single dead Atlantic white cedar stump from a New England salt marsh that the tides have drowned, standing by itself. A short leaning trunk broken off at the height of a man, silver-grey, bare of bark, its grain twisted in a slow spiral and split by deep weathered cracks; its wide root plate has been washed out of the mud and stands up on a tangle of bare, gnarled, arching roots like the legs of a crab. Long heavy straps and clumps of brown-black rockweed with small bladders hang limp and wet from the roots and from two broken branch stubs, all drawn the same way by the last tide. Barnacles and a few mussels crust the lowest roots up to one exact height, the line of high water; above it the wood is pale and dry. Colours: bleached grey, wet black, olive-brown weed, chalk-white barnacle. A natural-history diorama piece, realistic, mournful, asymmetrical. No ground plate, no base, no water, no leaves, no rope, no face in the wood.",
+      "negative": "face, eyes, cartoon, green leaves, moss carpet, pedestal, ground plate, octopus, bright colours, glossy plastic, cut by saw"
+    },
+    "sea_lilies": {
+      "model_id": "01a2d079-43e3-748d-9f7c-6a376ad28384",
+      "task_id": "01a2d078-6043-7814-810e-858f3614ef34",
+      "sha256": "23120f606a8e7a39f1674d4829fe7aceec6f6b9ec00029ef0679d2f9f1996958",
+      "face_limit": 150000,
+      "prompt": "One single group of stalked sea lilies, deep-sea crinoids, risen out of the abyss with the sea floor and standing in the air, wet and bowed. Five slender jointed stalks, each built of hundreds of small stacked discs like a string of stone beads, rise from one knot of root-like holdfasts on a small black stone; they have different heights up to that of a man, and every one bends over near its top under the weight of its head. Each head is a small hard cup from which ten long arms hang down and curl inward at their tips like a half closed hand, every arm fringed on both sides with close short comb-like side branches. One head is shut tight into a bud, one is fully spread and flat. Skin chalky and hard: bone white and grey, with dull ochre in the joints and dark olive slime at the foot and in the cups. Elegant, mournful, accurate as a Haeckel plate made solid, asymmetrical. No petals, no leaves, no ground plate, no base, no fish, no suckers, no eyes, no glow.",
+      "negative": "flower petals, leaves, tropical reef, bright colours, cartoon, octopus, suckers, eyes, feather duster, pedestal, ground plate, neon, glossy plastic"
+    },
+    "rime_crag": {
+      "model_id": "01a2d079-d03f-7adc-8f04-bd28414cc521",
+      "task_id": "01a2d078-7447-764e-a449-ba20687d629b",
+      "sha256": "9c39fe2a5a82ce6dd5696e50628fdc4d230124d0fbab8fa9876bae24fc7a853c",
+      "face_limit": 150000,
+      "prompt": "One single upright crag of black Antarctic rock on a high plateau, man-high, overgrown on one side by wind-built ice, as in photographs from Scott's and Shackleton's expeditions. The rock is a jagged dark slate pinnacle with sharp split planes, bare and wind-scoured on its sheltered side with a few flat rosettes of grey and rust lichen. Its whole windward side has grown a thick crust of rime: overlapping feathers and shrimp-tail fins of white ice, each as long as an arm, layered like scales and all pointing the same way straight out into the wind, longest at the edges and the top. Under an overhang hang a few short clear icicles bent by the wind, and at the foot the wind has carved a hollow and a smooth curled lip of hard snow. Colours: blue-black stone, chalk white ice with cold blue in its hollows, tiny touches of rust. Exact, severe, asymmetrical, realistic. No ground plate, no base, no pedestal, no crystals like gems, no face, no buildings, no plants.",
+      "negative": "gem crystals, cartoon, fantasy ice spikes, glow, neon, pedestal, ground plate, trees, face, glossy plastic"
+    },
+    "black_roots": {
+      "model_id": "01a2d079-cbd5-7c79-864c-b348edffa11a",
+      "task_id": "01a2d078-8a0f-7c00-9351-f58f79deaab8",
+      "sha256": "afdd07b34d2d362cbf6ef047ab8e0f6a66f036a7e6aa6c7ae6ee277685a17c17",
+      "face_limit": 150000,
+      "prompt": "One single knot of tree roots from a black wood that is secretly one living body, lying low and wide and standing free. Nine or ten thick roots come from the left, heave up out of the earth in an arch as high as a man's waist, run over and under one another, and dive again on the right, like sinews and veins under the skin of a flayed arm. Their bark is black-brown, wet, wrinkled at the bends like an elephant's knee, drawn tight and smooth over the swellings. Where two roots cross they have grown together in a puckered scar. From the crest of the arch grow short hooked thorns as long as a finger, in rows; in the hollows under it hang a few pale, blunt, closed fungus buds in clusters, and thin black hair-like moss. Here and there the bark is split and shows dark red wood inside. Organic, heavy, disquieting, realistic, asymmetrical. No eyes, no mouths, no teeth, no hands, no faces, no leaves, no ground plate, no base, no trunk, no blood.",
+      "negative": "face, eyes, mouth, teeth, hands, tree trunk with crown, leaves, octopus, suckers, cartoon, pedestal, ground plate, neon, glossy plastic, gore"
     }
   }
 }
