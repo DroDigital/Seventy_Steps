@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { hasPlaceSound, kept, realmsOrOther } from './keep.ts';
+import { FAR_KEPT, SIGHTS_KEPT, hasPlaceSound, kept, livesThere, realmsOrOther } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -31,7 +31,15 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/fogBanks.ts', decl: 'BANKS', shape: 'properties', keep: regions }, // (2026-12-15: the mist's formations, by realm)
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },
   { file: 'src/data/skylines.ts', decl: 'SKYLINES', shape: 'properties', keep: regions },
-  { file: 'src/data/farLooks.ts', decl: 'FAR_REGIONS', shape: 'properties', keep: regions },
+  { file: 'src/data/skyAir.ts', decl: 'STAR_FACES', shape: 'properties', keep: regions },
+  { file: 'src/data/farLooks.ts', decl: 'REALM_MATTERS', shape: 'properties', keep: regions, mustRemove: false }, // (2026-12-31: what its far land is made of, and the mist about its feet)
+  { file: 'src/data/farLooks.ts', decl: 'REALM_MIST', shape: 'properties', keep: regions, mustRemove: false },
+  { file: 'src/data/farMotion.ts', decl: 'FAR_MOTION', shape: 'properties', keep: (id) => FAR_KEPT.has(id) },
+  { file: 'src/data/seaSights.ts', decl: 'REALM_SIGHTS', shape: 'properties', keep: regions },
+  { file: 'src/data/seaSights.ts', decl: 'SIGHTS', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) }, // (2027-01-01: what no sea of the demo's shows: its sounds, its body, and what makes it)
+  { file: 'src/data/seaSights.ts', decl: 'SIGHT_BODY', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) },
+  { file: 'src/render/seaSights.ts', decl: 'MAKERS', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) },
+  { file: 'src/data/seaSights.ts', decl: 'SEA_LIGHTS', shape: 'properties', keep: regions, mustRemove: false },
   { file: 'src/data/hours.ts', decl: 'HOUR_COLOURS', shape: 'properties', keep: regions },
   { file: 'src/data/regionPress.ts', decl: 'REGION_PRESS', shape: 'properties', keep: regions },
   { file: 'src/data/ngPlusTuning.ts', decl: 'REGION_JOURNEYS', shape: 'properties', keep: regions },
@@ -39,6 +47,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/placeNames.ts', decl: 'TOLD', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
+  { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },

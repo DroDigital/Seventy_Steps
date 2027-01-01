@@ -1,11 +1,10 @@
 /**
  * A thread that makes what no file holds before it is wanted (2026-12-28; render/madeAhead.ts deals the work out): the leaf atlas; the small waves of all
  * the water; a surface's picture, in every seed it is worn with, and the form it is lit by; the body of a thing that is thrown;
- * the far silhouettes; the openings of the gates between the realms.
+ * the openings of the gates between the realms.
  */
 import type { GateFrame } from '../data/gateFrames';
 import { SHOT_FORMS, type ShotForm } from '../data/shotForms';
-import { farNumbers, type FarNumbers } from './farShapes';
 import { everyOpening, type OutlineField } from './portalOutline';
 import { packHeight } from './relief';
 import { reliefSet } from './reliefMaps';
@@ -18,7 +17,7 @@ import { wavesTile } from './waterWaves';
 export type Task =
   | { leaves: true } | { waves: true } | { surface: TextureKind; seeds: readonly number[] }
   | { body: ShotForm }
-  | { far: true } | { openings: true };
+  | { openings: true };
 
 export interface Painted {
   seed: number;
@@ -29,7 +28,7 @@ export interface Painted {
 export type Made =
   | { leaves: Level[] } | { waves: Uint8Array } | { surface: TextureKind; painted: Painted[] }
   | ({ body: ShotForm } & Sculpted)
-  | { far: FarNumbers[] } | { openings: (readonly [GateFrame, OutlineField])[] }
+  | { openings: (readonly [GateFrame, OutlineField])[] }
   | null;
 
 const port = self as unknown as { onmessage: ((e: MessageEvent<unknown>) => void) | null; postMessage(m: Made, transfer?: Transferable[]): void };
@@ -58,7 +57,6 @@ function make(task: unknown): Made {
     const body = SHOT_FORMS.find((name) => name === task.body);
     return body ? { body, ...sculptedOf(SHAPES[body]()) } : null;
   }
-  if ('far' in task && task.far === true) return { far: farNumbers() };
   if ('openings' in task && task.openings === true) return { openings: everyOpening() };
   return null;
 }
@@ -69,7 +67,6 @@ function numbersOf(made: NonNullable<Made>): Transferable[] {
     : 'waves' in made ? [made.waves]
     : 'surface' in made ? made.painted.flatMap((p) => (p.form ? [p.pixels, p.form] : [p.pixels]))
     : 'body' in made ? numbersIn(made)
-    : 'far' in made ? made.far.flatMap(numbersIn)
     : made.openings.map(([, field]) => field.data);
   return [...new Set(arrays.map((a) => a.buffer as ArrayBuffer))];
 }
