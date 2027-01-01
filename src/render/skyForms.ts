@@ -47,6 +47,7 @@ const formUniforms = () => ({
   uGalaxy: v4(),
   uZodiac: { value: new THREE.Vector2() },
   uSouth: num(),
+  uNebulae: num(),
   uHeapLit: v3(),
   uHeapShade: v3(),
   uHeapUnder: v3(),
@@ -54,6 +55,7 @@ const formUniforms = () => ({
   uCloudCity: v3(),
   uCurtainLow: v3(),
   uCurtainHigh: v3(),
+  uCurtainHem: v4(),
   uWorldA: v4(),
   uMirage: num(),
   uInfall: num(),
@@ -89,6 +91,7 @@ export function createSkyForms(): SkyForms {
     u.uGalaxy.value.set(...f.galaxyTint, f.galaxy * show);
     u.uZodiac.value.set(f.zodiac[0], f.zodiac[1] * show);
     u.uSouth.value = f.stars === 'south' ? 1 : 0;
+    u.uNebulae.value = f.nebulae * show;
     u.uHeapLit.value.set(...f.heapLit);
     u.uHeapShade.value.set(...f.heapShade);
     u.uHeapUnder.value.set(...f.heapUnder);
@@ -96,6 +99,7 @@ export function createSkyForms(): SkyForms {
     u.uCloudCity.value.set(f.city * show, f.cityAt, f.ships * show);
     u.uCurtainLow.value.set(...f.curtainLow);
     u.uCurtainHigh.value.set(...f.curtainHigh);
+    u.uCurtainHem.value.set(...f.curtainHem, f.curtainTurn);
     u.uWorldA.value.set(f.vault, f.globe, f.gate, f.miasma).multiplyScalar(show);
     u.uMirage.value = f.mirage * show;
     u.uInfall.value = f.infall * show;

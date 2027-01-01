@@ -1,8 +1,10 @@
 /**
- * Skies that are not the earth's (2026-12-31; docs/SKIES.md): the seething blue roof of the world under the world; a neighbour globe with the sun a star beside it; an arch that stands out of black water with
- * another sky in it; a sky seen through a miasma, broken in great planes that do not meet; and, over the ice, the towers of a mirage hanging from their own feet.
+ * Skies that are not the earth's (2026-12-31; docs/SKIES.md): the seething blue roof of the world under the world; a neighbour globe with the sun a star beside it; another sky, seen through
+ * an arch; a sky seen through a miasma, broken in great planes that do not meet; and, over the ice, the towers of a mirage hanging from their own feet.
  * (No place is named here: a comment in a shader ships with it.)
  */
+import { GATE } from '../../data/skies';
+
 export const SKY_WORLDS_GLSL = /* glsl */ `
 uniform vec4 uWorldA; // the roof, the globe, the arch, the miasma
 uniform float uMirage;
@@ -20,9 +22,9 @@ vec3 vaulted(vec3 d, vec3 col, float t) {
   float v3 = 1.0 - abs(2.0 * sf(p * 4.4 + 3.1 * w + vec2(0.0, t * 0.03), 2.0 + t * 0.07) - 1.0);
   float veins = 0.8 * pow(v1, 9.0) * (0.3 + 0.8 * gust) + 0.6 * pow(v2, 13.0) * (0.15 + gust) + 0.35 * pow(v3, 12.0) * gust;
   float body = smoothstep(0.3, 0.78, seethe);
-  vec3 c = mix(vec3(0.012, 0.03, 0.1), vec3(0.05, 0.17, 0.42), body) * (0.65 + 0.6 * gust);
-  c += vec3(0.2, 0.46, 0.78) * veins * flick * 0.6 + vec3(0.6, 0.85, 1.0) * pow(veins, 2.6) * flick * 0.34;
-  c += vec3(0.1, 0.24, 0.42) * exp(-up * 6.0) * 0.35;
+  vec3 c = mix(vec3(0.008, 0.02, 0.07), vec3(0.036, 0.125, 0.33), body) * (0.55 + 0.65 * gust);
+  c += vec3(0.2, 0.46, 0.78) * veins * flick * 0.54 + vec3(0.6, 0.85, 1.0) * pow(veins, 2.6) * flick * 0.34;
+  c += vec3(0.1, 0.24, 0.42) * exp(-up * 6.0) * 0.22;
   float off = turnTo(atan(d.x, d.z), atan(uPlace.x, uPlace.z));
   float haze = exp(-off * off / 0.4) * exp(-up * 5.2) * (0.7 + 0.6 * sf(vec2(off * 4.0, up * 9.0 - t * 0.02), 6.0));
   c = mix(c, vec3(0.3, 0.34, 0.4), clamp(haze * 0.6, 0.0, 0.7));
@@ -57,23 +59,35 @@ vec3 neighbour(vec3 d, vec3 col, float t) {
   float z = sqrt(max(1.0 - r * r, 0.0));
   vec3 n = normalize(gx * p.x + gy * p.y - c * z);
   float dayAt = dot(n, s);
-  float limb = exp(-abs(a - GLOBE_WIDE) / 0.012);
-  vec3 air = vec3(0.86, 0.6, 0.62) * limb * smoothstep(-0.35, 0.8, dot(normalize(gx * p.x + gy * p.y), s)) * 0.55; // its thin air, alight along the sunward limb
+  float sunward = dot(normalize(gx * p.x + gy * p.y + 1e-5), s);
+  float limb = exp(-abs(a - GLOBE_WIDE) / 0.011);
+  vec3 air = vec3(0.9, 0.66, 0.62) * limb * (0.62 * smoothstep(-0.25, 0.75, sunward) + 0.07); // its thin air: alight along the sunward limb, and a hair of it all the way round
+  air += vec3(0.5, 0.3, 0.3) * exp(-max(a - GLOBE_WIDE, 0.0) / 0.05) * 0.1 * smoothstep(-0.1, 0.9, sunward);
   if (r >= 1.0) return col + sun + air;
   vec3 e = vec3(p, z);
   e.xz = e.xz * spun(0.5 + t * 0.0022); // it turns
   e.xy = e.xy * spun(0.35);
-  vec2 lie = vec2(atan(e.x, e.z) * 1.7, asin(clamp(e.y, -1.0, 1.0)) * 1.9);
-  float coast = sf(lie * 1.15 + 3.0, 2.0) + 0.1 * (sf(lie * 5.0, 6.0) - 0.5);
-  float land = smoothstep(0.49, 0.55, coast);
-  float growth = sf(lie * 4.2 + 8.0, 4.0);
-  float bands = smoothstep(0.42, 0.78, sf(vec2(lie.x * 0.8 + 2.0 * sn(lie * 0.9, 3.0) + t * 0.004, lie.y * 3.6), 9.0));
-  vec3 ground = mix(vec3(0.09, 0.05, 0.085), mix(vec3(0.5, 0.29, 0.31), vec3(0.72, 0.56, 0.44), smoothstep(0.35, 0.75, growth)), land);
-  ground = mix(ground, vec3(0.66, 0.56, 0.58), bands * 0.62);
-  float day = smoothstep(-0.05, 0.5, dayAt);
-  float glow = land * smoothstep(0.56, 0.8, growth) * (1.0 - bands) * (0.7 + 0.3 * sin(t * 0.5 + growth * 30.0)); // what grows there shines a little in its own night
-  vec3 body = ground * day * 0.95 + vec3(0.42, 0.2, 0.24) * glow * 0.2 * (1.0 - day) + vec3(0.018, 0.01, 0.018);
-  body *= 0.55 + 0.45 * z;
+  vec3 lie = e * 1.9;
+  float fold = sf3(lie * 0.9 + 4.0) - 0.5;
+  float coast = sf3(lie * 1.05 + 1.3 * fold + 3.0) + 0.1 * (sf3(lie * 4.4) - 0.5);
+  float land = smoothstep(0.485, 0.52, coast);
+  float shelf = exp(-pow((coast - 0.487) / 0.018, 2.0)); // a paler shore
+  float growth = sf3(lie * 3.1 + 2.0 * fold + 8.0);
+  float field = sf3(lie * 1.7 - 11.0); // what sort of thing grows there: fields of rose, of ochre, of a cold blue
+  float bands = smoothstep(0.5, 0.78, sf3(vec3(lie.x * 0.8 + t * 0.004, lie.y * 3.4 + 1.6 * fold, lie.z * 0.8) + 9.0)); // long cloud
+  vec3 bloom = mix(mix(vec3(0.66, 0.34, 0.3), vec3(0.74, 0.55, 0.3), smoothstep(0.42, 0.52, field)), vec3(0.4, 0.5, 0.64), smoothstep(0.54, 0.64, field));
+  vec3 ground = mix(vec3(0.1, 0.06, 0.1), bloom * (0.5 + 0.95 * smoothstep(0.34, 0.72, growth)), land) + vec3(0.3, 0.2, 0.18) * shelf * 0.5;
+  ground = mix(ground, vec3(0.8, 0.7, 0.68), bands * 0.66);
+  float day = smoothstep(-0.14, 0.5, dayAt);
+  // its night: the fields shine of themselves, in threads along the valleys and in points, and go dim and bright again by whole countries
+  float thread = pow(1.0 - abs(2.0 * sf3(lie * 2.3 + 2.4 * fold + 5.0) - 1.0), 7.0);
+  float country = 0.45 + 0.55 * sin(t * 0.21 + field * 40.0);
+  vec2 flat1 = vec2(atan(e.x, e.z), asin(clamp(e.y, -1.0, 1.0)));
+  float points = sparks(flat1 * vec2(44.0, 50.0), 0.5 * smoothstep(0.44, 0.7, growth), skyPx / sin(GLOBE_WIDE) * 50.0 / max(z, 0.3), 5.0);
+  float glow = land * (1.0 - 0.8 * bands) * (0.3 * smoothstep(0.42, 0.74, growth) + 0.75 * thread * smoothstep(0.36, 0.6, growth) + 0.9 * points) * country;
+  vec3 body = ground * (day * 1.1 + 0.035) + bloom * glow * 0.34 * (1.0 - day);
+  body += vec3(0.9, 0.42, 0.26) * 0.16 * exp(-pow((dayAt + 0.02) / 0.13, 2.0)) * (0.4 + 0.6 * bands); // the long red of its evening
+  body *= 0.4 + 0.6 * z;
   float in1 = 1.0 - smoothstep(GLOBE_WIDE * 0.985, GLOBE_WIDE, a);
   return mix(col + sun, body, in1) + air;
 }
@@ -95,79 +109,89 @@ vec3 crossed(vec3 d, float t) {
   }
   return light * smoothstep(0.0, 0.2, d.y);
 }
-// The arch, true in size and place: metres across and up on the plane it stands in. What is seen through it is no part of this sky.
-#define ARCH_WIDE 150.0
-#define ARCH_SPRING 190.0
-#define ARCH_THICK 62.0
-vec2 archOf(vec3 d, out float far) {
+// What is seen through the arch that stands over the place (the arch itself is a thing of the far land, and is drawn there): another sky, no part of this one. Metres, on the plane it stands in.
+#define GATE_WIDE ${GATE.wide.toFixed(1)}
+#define GATE_SPRING ${GATE.spring.toFixed(1)}
+vec2 gateOf(vec3 d, out float far) {
   far = length(uPlace.xz);
   float off = turnTo(atan(d.x, d.z), atan(uPlace.x, uPlace.z));
   if (abs(off) > 1.4) return vec2(1e5);
   return vec2(tan(off) * far, d.y / max(length(d.xz), 0.05) / max(cos(off), 0.1) * far);
 }
-float archHides(vec3 d) {
+float gateFrom(vec2 p) { return p.y > GATE_SPRING ? length(vec2(p.x, p.y - GATE_SPRING)) : abs(p.x); } // how far from its middle, as a round arch measures it
+float gateHides(vec3 d) {
   float far;
-  vec2 p = archOf(d, far);
-  float r = p.y > ARCH_SPRING ? length(vec2(p.x, p.y - ARCH_SPRING)) : abs(p.x);
-  return step(r, ARCH_WIDE + ARCH_THICK);
+  return step(gateFrom(gateOf(d, far)), GATE_WIDE);
 }
 vec3 gated(vec3 d, vec3 col, float t) {
   col += crossed(d, t);
   float far;
-  vec2 p = archOf(d, far);
+  vec2 p = gateOf(d, far);
   if (abs(p.x) > 1e4 || d.y < -0.05) return col;
   float px = skyPx * far;
-  bool head = p.y > ARCH_SPRING;
-  vec2 c = vec2(p.x, max(p.y - ARCH_SPRING, 0.0));
-  float r = length(c);
-  float arc = atan(c.y, abs(c.x)); // 0 at the springing, a right angle at the key
-  float outer = ARCH_WIDE + ARCH_THICK;
-  // the other sky
-  float inside = 1.0 - smoothstep(ARCH_WIDE - px, ARCH_WIDE + px, r);
-  vec2 q = vec2(p.x, p.y - ARCH_SPRING * 0.9) / ARCH_WIDE;
+  float r = gateFrom(p);
+  vec2 q = vec2(p.x, p.y - GATE_SPRING * 0.9) / GATE_WIDE;
   float s = length(q);
-  vec2 w = spun(1.6 * exp(-s * 1.1) + t * 0.012) * q;
-  float stream = sf(w * 2.2 + 1.6 * (sf(w * 1.3 + t * 0.012, 2.0) - 0.5), 5.0);
-  float thread = pow(1.0 - abs(2.0 * sf(w * 3.1 + 2.0 * stream, 7.0 + t * 0.02) - 1.0), 7.0);
-  vec3 other = mix(vec3(0.05, 0.05, 0.16), vec3(0.32, 0.28, 0.5), smoothstep(0.34, 0.74, stream)) + vec3(0.92, 0.72, 0.4) * thread * 0.55 + vec3(1.0, 0.93, 0.8) * 0.5 * exp(-s * s * 6.0);
-  vec2 grain = floor(w * 46.0);
-  float dust = step(0.965, hash(vec3(grain, 3.0))) * (0.5 + 0.5 * sin(t * 1.4 + hash(vec3(grain, 5.0)) * 40.0));
-  other += vec3(1.0, 0.84, 0.5) * dust * 0.8;
-  col = mix(col, other * 0.85, inside);
-  col += vec3(0.5, 0.46, 0.55) * exp(-max(r - ARCH_WIDE, 0.0) / 95.0) * 0.2 * (1.0 - inside); // its light comes out past the stone
-  // the stone: long voussoirs, a course of carving round the inner lip, and at the head a key greater than the rest
-  float key = head ? smoothstep(1.42, 1.44, arc) : 0.0;
-  float rim = outer + 16.0 * key;
-  float stone = smoothstep(ARCH_WIDE - px, ARCH_WIDE + px, r) * (1.0 - smoothstep(rim - px, rim + px, r)) * smoothstep(-0.05, 0.0, d.y);
-  float course = head ? arc * 9.0 : p.y / 34.0;
-  float joint = smoothstep(0.06, 0.0, abs(fract(course) - 0.5) - 0.44) * 0.0 + smoothstep(0.44, 0.5, abs(fract(course) - 0.5));
-  float across = (r - ARCH_WIDE) / ARCH_THICK;
-  float carve = step(0.12, across) * step(across, 0.36) * step(0.52, sn(vec2(course * 5.0, across * 17.0), 11.0));
-  float rough = sf(p / 26.0, 2.0);
-  vec3 rock = vec3(0.026, 0.026, 0.05) * (0.7 + 0.9 * rough) + vec3(0.36, 0.32, 0.38) * exp(-across * 7.0) * (0.75 - 0.4 * joint) * (0.7 + 0.6 * rough); // lit from within
-  rock += vec3(0.7, 0.58, 0.42) * carve * 0.12 * (0.7 + 0.3 * sin(t * 0.7 + course));
-  rock *= 1.0 - 0.5 * joint;
-  return mix(col, rock, stone);
+  float deep = exp(-s * s * 2.2);
+  vec2 w = spun(1.9 * exp(-s * 1.1) + t * 0.011) * q; // wound in toward what is at the end of it
+  float stream = sf(w * 1.7 + 1.9 * (sf(w * 1.1 + t * 0.01, 2.0) - 0.5), 5.0);
+  float thread = pow(1.0 - abs(2.0 * sf(w * 2.5 + 2.2 * stream, 7.0 + t * 0.018) - 1.0), 9.0);
+  float lane = smoothstep(0.5, 0.7, sf(w * vec2(2.2, 3.0) + 17.0 - t * 0.006, 9.0)); // dark between the streams
+  vec3 other = mix(vec3(0.03, 0.035, 0.13), vec3(0.22, 0.23, 0.5), smoothstep(0.36, 0.72, stream)) * (1.0 - 0.7 * lane);
+  other += vec3(0.95, 0.7, 0.36) * thread * (0.22 + 0.5 * smoothstep(0.4, 0.66, stream)) * (1.0 - 0.5 * lane) + vec3(1.0, 0.9, 0.72) * (0.34 * deep * deep + 0.1 * deep);
+  float gold = sparks(w * 30.0, 0.05 + 0.3 * smoothstep(0.42, 0.7, stream), px / GATE_WIDE * 30.0, 3.0) * (0.6 + 0.4 * sin(t * 1.1 + 9.0 * s)) + 0.6 * sparks(w * 52.0 + 9.0, 0.06 + 0.4 * smoothstep(0.42, 0.7, stream), px / GATE_WIDE * 52.0, 8.0);
+  other += vec3(1.0, 0.84, 0.52) * gold * 0.85;
+  other *= 0.72 + 0.28 * smoothstep(1.0, 0.75, r / GATE_WIDE); // it lies deep behind the lip
+  float inside = 1.0 - smoothstep(GATE_WIDE - px, GATE_WIDE + px, r);
+  col = mix(col, other, inside);
+  return col + vec3(0.5, 0.46, 0.5) * exp(-max(r - GATE_WIDE, 0.0) / 80.0) * 0.13 * (1.0 - inside); // and its light comes out past the stone
 }
 
-// The miasma: five great planes cut the sky, and past each everything is seen a little to one side. seam: how near a cut the pixel lies; tint: how much light its piece lets by.
-vec3 broken(vec3 d, float t, out float seam, out float tint) {
+// The miasma: five great planes cut the sky, and past each everything is seen a little to one side. cut: how near one the pixel lies (less than nothing on its far side), and how far along it; pane: which piece it is.
+vec3 broken(vec3 d, float t, out vec2 cut, out float pane) {
   vec3 off = vec3(0.0);
-  float id = 0.0;
-  seam = 1.0;
+  pane = 0.0;
+  cut = vec2(1.0, 0.0);
   for (int i = 0; i < 5; i++) {
     float fi = float(i);
     float turn = fi * 2.399 + 0.35 + 0.05 * sin(t * 0.021 + fi * 1.7);
     vec3 n = normalize(vec3(sin(turn), 0.16 + 0.34 * hash(vec3(fi, 1.0, 1.0)) * cos(fi * 1.3), cos(turn)));
     float at = 0.34 * (hash(vec3(fi, 6.0, 2.0)) - 0.5) + 0.02 * sin(t * 0.03 + fi);
     float s = dot(d, n) - at;
-    seam = min(seam, abs(s));
+    if (abs(s) < abs(cut.x)) cut = vec2(s, dot(d, normalize(cross(n, vec3(0.31, 0.9, 0.2)))) + fi * 5.0);
     float over = s > 0.0 ? 1.0 : -1.0;
     off += over * vec3(hash(vec3(fi, 3.0, 9.0)) - 0.5, 0.7 * (hash(vec3(fi, 5.0, 9.0)) - 0.5), hash(vec3(fi, 7.0, 9.0)) - 0.5);
-    id = id * 2.0 + step(0.0, s);
+    pane = pane * 2.0 + step(0.0, s);
   }
-  tint = 0.55 + 0.95 * hash(vec3(id, 2.0, 4.0));
   return normalize(d + 0.13 * uWorldA.w * off);
+}
+// and it polarises: what light there is comes through each piece in the slow colours of a strained glass, which crowd toward the cuts; and here and there a cut takes the light along its edge
+vec3 miasma(vec3 d, vec2 cut, float pane, vec3 col, float t) {
+  float k = smoothstep(0.02, 0.16, d.y) * min(uWorldA.w, 1.0);
+  float own = hash(vec3(pane, 2.0, 4.0));
+  float way = 6.2832 * hash(vec3(pane, 5.0, 1.0));
+  vec2 p = d.xz / (d.y + 0.42);
+  float near = abs(cut.x);
+  float strain = 1.15 * dot(p, vec2(cos(way), sin(way))) + 1.5 * sf(p * 0.8 + pane * 3.7, 3.0 + t * 0.008) + 0.55 * exp(-near / 0.05) + own * 3.0;
+  float order = 0.5 + 0.5 * sin(6.2832 * strain * 1.3);
+  float half1 = 0.5 + 0.5 * sin(6.2832 * strain * 0.65 + 1.0);
+  vec3 hue = mix(vec3(0.07, 0.23, 0.26), vec3(0.18, 0.185, 0.17), smoothstep(0.1, 0.55, half1));
+  hue = mix(hue, vec3(0.3, 0.21, 0.09), smoothstep(0.55, 0.95, half1));
+  float thick = smoothstep(0.3, 0.72, sf(p * 1.15 + 9.0, 6.0 + t * 0.01)) * (0.45 + 0.55 * own);
+  col *= mix(1.0, 0.55 + 0.9 * own, k);
+  col += hue * (0.1 + 0.9 * order * order) * thick * 0.62 * k;
+  float glint = smoothstep(0.5, 0.86, sn(vec2(cut.y * 5.0, t * 0.03), 4.0)); // along the cut: here, and not there
+  float bevel = cut.x > 0.0 ? exp(-cut.x / 0.017) : 0.0;
+  col += (vec3(0.4, 0.5, 0.48) * bevel * (0.04 + 0.2 * glint) + vec3(0.6, 0.7, 0.66) * exp(-near / 0.0022) * 0.2 * glint) * k;
+  return col * mix(1.0, 1.0 - 0.45 * (cut.x < 0.0 ? exp(cut.x / 0.014) : 0.0), k); // and its other side is in the shade of it
+}
+// the moons that are not there: where, and how bright
+const vec4 FALSE_MOONS[2] = vec4[2](vec4(0.46, 0.13, 0.62, 1.22), vec4(-0.33, 0.27, 0.4, 0.8)); // how far round from the true one, how much higher, how bright, how large
+vec3 falseMoon(int i, vec3 m) {
+  vec4 F = FALSE_MOONS[i];
+  float az = atan(m.x, m.z) + F.x;
+  float el = asin(clamp(m.y, -1.0, 1.0)) + F.y;
+  return vec3(sin(az) * cos(el), sin(el), cos(az) * cos(el));
 }
 
 // A congeries of globes: where each hangs and how wide it is (radians). Eight keep together about a great one; the rest are strewn round the sky.
