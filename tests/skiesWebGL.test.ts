@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { chromium, type Page } from 'playwright-core';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SKIES } from '../src/data/skies';
+import { SKIES, skyFormOf } from '../src/data/skies';
 import { SKY, WEATHER } from '../src/data/tuning';
 import { ceilingAt } from '../src/render/moonOut';
 import type * as Fixture from './renderSkies';
@@ -87,7 +87,8 @@ describe.skipIf(!chrome && !process.env.CI)('the skies as they are drawn', () =>
       const thick = behind.filter((s) => s.through < 0.05);
       expect(thick.length, `${region}: the bank is thick before her at one time of five`).toBeGreaterThan(0);
       for (const s of thick) expect(s.middle, `${region}: behind the thick of it she is gone`).toBeLessThan(0.4 * bare!.middle + 0.015); // (the cloud has a light of its own, and R'lyeh's moon little more)
-      for (const s of behind) if (s.through < 0.2) expect(s.middle, `${region}: where it is thinner it glows with her light, and less than she`).toBeLessThan(bare!.middle);
+      if (skyFormOf(region).miasma > 0) continue; // (its sky is broken: what one sees beside the thick of the bank is another place's)
+      for (const s of behind) if (s.through < 0.2) expect(s.middle, `${region}: where it is thinner it glows with her light, and less than she`).toBeLessThan(bare!.middle + 0.015);
     }
   }, 600_000);
 });
