@@ -10,3 +10,5 @@ v1 written (fold stance, adds, habits, wounds @0; @1 wounds to come). Film r1_*.
 Round 1 seen: fold stance reads superbly (stand, aside, ahead with run fold), strong contrast to @1. Faults: TRUNK and HEAD each match TWO bones = double degrees: halve (hips:front:heavy folds to horizontal, phase 83-96 too, bows put the pince-nez hand in the face). arrive is a whole-body act: no `freed` there; phase freed only to 124 (swap at 112). Ammonia: common cast pose still squats: own pose. The film's wounds always coincide with the pince-nez (idle clock): judge them on `:ahead` too.
 Round 2: wounds @0 read and differ (film r2_w0); @1 wounds written (r2_w1) but too late and too small: shorter over, more hold, bigger; armL @1 went into the trunk (collar y+8): arm out more.
 Round 3: r3_a (acts, blows @1, stands) good; next close looks, in-blow wounds, player view, tests
+Tests: all pass but bossHands (palm 54 deg, must be <50): looking
+give 1.25 turned the palm off the breast (54 deg, test wants <50): back to 1/1.4. Final films next.

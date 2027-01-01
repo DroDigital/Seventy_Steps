@@ -312,7 +312,7 @@ export const MOTION: Motion = {
     ],
   },
   hurt: { // dead flesh, kept cold. He does not cry out. What was struck stays as the blow left it, as a dead man's does, and is set again by the hand of a master
-    give: 1.25, back: 0.6, damp: 1.3, pain: 0.7, guard: 1.35, looks: 0.7, dwells: 0.7, slow: 1.1, clip: 0.25, knock: { far: 0.045, hz: 1.2, damp: 0.9, tilt: 4 },
+    give: 1, back: 0.6, damp: 1.4, pain: 0.7, guard: 1.35, looks: 0.7, dwells: 0.7, slow: 1.1, clip: 0.25, knock: { far: 0.045, hz: 1.2, damp: 0.9, tilt: 4 },
     own: [
       { // the head stays over where the blow put it; then it is taken in the hand and put upright, and goes home with a jerk
         at: /^head$/, not: JAW, over: 1.5,
@@ -336,7 +336,7 @@ export const MOTION: Motion = {
         at: /^chest$/, over: 1.9,
         does: [
           { bones: TRUNK, turn: [-4, 0, 0], along: true, to: 0.46, hold: 0.45 },
-          { bones: HEAD, turn: [7, 3, 9], from: 0.2, to: 0.94, hold: 0.55 },
+          { bones: HEAD, turn: [3, 3, 9], from: 0.2, to: 0.94, hold: 0.55 },
           { bones: TRUNK, turn: [3, 0, 4], from: 0.28, to: 0.94, hold: 0.45 },
           { bones: COLLAR, turn: [0, -7, 8], side: 'pair', from: 0.16, to: 0.86, hold: 0.5 },
         ],
@@ -367,7 +367,7 @@ export const MOTION: Motion = {
           { bones: ARM, turn: [-44, 0, 16], from: 0.06, to: 0.9, hold: 0.6 },
           { bones: FORE, turn: [-22, 16, 0], from: 0.08, to: 0.9, hold: 0.58 },
           { bones: HAND, turn: [0, 30, 0], beats: 1, from: 0.3, to: 0.86 },
-          { bones: HEAD, turn: [8, 8, -3], from: 0.1, to: 0.92, hold: 0.58 },
+          { bones: HEAD, turn: [4, 9, -3], from: 0.1, to: 0.92, hold: 0.58 },
           { bones: TRUNK, turn: [1, 7, -3], from: 0.02, to: 0.9, hold: 0.58 },
         ],
       },
@@ -377,7 +377,7 @@ export const MOTION: Motion = {
           { bones: ARM, turn: [14, 0, 10], from: 0.02, to: 0.8, hold: 0.5 },
           { bones: FORE, turn: [30, 10, 0], from: 0.02, to: 0.8, hold: 0.5 },
           { bones: HAND, turn: [16, 0, 12], beats: 7, from: 0.04, to: 0.72 },
-          { bones: HEAD, turn: [8, 10, -4], from: 0.1, to: 0.9, hold: 0.5 },
+          { bones: HEAD, turn: [4, 11, -4], from: 0.1, to: 0.9, hold: 0.5 },
           { bones: TRUNK, turn: [2, 4, -5], from: 0.02, to: 0.8, hold: 0.5 },
         ],
       },
@@ -406,7 +406,7 @@ export const MOTION: Motion = {
         at: /^foot[LR]$/, over: 1.5,
         does: [
           { bones: HIPS, turn: [0, 0, 0], move: [-0.035, -0.008, 0], to: 0.8, hold: 0.5 },
-          { bones: HEAD, turn: [10, 9, 4], from: 0.1, to: 0.9, hold: 0.55 },
+          { bones: HEAD, turn: [6, 10, 4], from: 0.1, to: 0.9, hold: 0.55 },
           { bones: TRUNK, turn: [3, 5, 5], from: 0.02, to: 0.86, hold: 0.55 },
         ],
       },

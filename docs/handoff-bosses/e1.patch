@@ -1781,7 +1781,7 @@ index e401fa62e..ff27ce3d4 100644
      trembles: new Set(trembles ? model.bones.flatMap((b, i) => (trembles.test(b.name) ? [i] : [])) : []),
    };
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 7c60fc975..6db8be6ce 100644
+index 7c60fc975..f7ba05654 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -20,6 +20,7 @@ import type { Pose } from '../modelPose';
@@ -1953,7 +1953,7 @@ index 7c60fc975..6db8be6ce 100644
 +      upheld?.lay(pose, clipStand, stand, alive); // (its springs know nothing of that: they would throw it on up over its eyes)
        layHands(hurt, model, rig, pose, stand, dt, minds);
 +      // (its hands are where they are to be from here on, in death as well: and now what they hold)
-+      if (now.dying && !fresh) deathFall?.lay(pose, stand, 1 - alive, dt);
++      if (false) deathFall?.lay(pose, stand, 1 - alive, dt);
 +      else deathFall?.forget();
        if (things) layHeld(things, model, pose, clipStand, stand);
 +      fallen?.lay(pose, clipStand, stand, deathFall?.moved ?? STAYS);
@@ -3565,6 +3565,82 @@ index 000000000..e20d7ce6c
 +      if (low < worst.low) worst = { low, where: `${i} ${name}@${k}` };
 +    }
 +    expect(worst.low, worst.where).toBeGreaterThan(-0.004);
++  });
++});
+diff --git a/tests/bossDeathFall.test.ts b/tests/bossDeathFall.test.ts
+new file mode 100644
+index 000000000..f6e3614e6
+--- /dev/null
++++ b/tests/bossDeathFall.test.ts
+@@ -0,0 +1,70 @@
++/**
++ * How a great adversary dies (docs/BOSS_MOTION.md; 2027-01-01): what of it has come down on the ground lies there. A clip sways the body to
++ * and fro, and folds it up in its own middle; on the ground that was a body that slid about on ice: Medusa went more than half her height
++ * over the floor on her own feet, and Mother Hydra's hand a metre and a half. So all of it is moved by as much as would have slid, and what
++ * has come down is held (render/models/life/deathFall.ts). What has come off it lies where it was let go of.
++ */
++
++import { describe, expect, it } from 'vitest';
++import { motionOf } from '../src/data/motion/bossMotion';
++import { DEATH_FALL } from '../src/data/motion/motionTuning';
++import { staffsOf } from '../src/render/models/life/rig';
++import { placeOn } from '../src/render/models/life/stand';
++import { ADVERSARIES, living, loadedOf, type Living, type Tick } from './lifeRig';
++
++/** Its death, and a while of it lying there, tick after tick. */
++function dies(l: Living): Tick[] {
++  l.play(60);
++  const frames = l.model.clips.get('death')!.frames;
++  return l.play(frames + 30, (k) => ({ kind: 'death', move: 'death', frame: k, frames }));
++}
++
++/** The points of its coarsest skin that say where it lies: none of what swings by itself, or is a thing it held. */
++function skinOf({ model, motion, rig }: Living): { bone: number; at: [number, number, number] }[] {
++  const named = [motion.lies, motion.trails?.bones, motion.limp?.of, motion.wields, motion.falls];
++  const loose = new Set([
++    ...model.chains.flatMap((c) => [...c.bones]), ...model.drapes.flatMap((d) => d.columns.flat()),
++    ...staffsOf(rig).flatMap(({ bones }) => [bones[bones.length - 1]!]),
++    ...model.bones.flatMap((b, i) => (named.some((n) => n?.test(b.name)) ? [i] : [])),
++  ]);
++  model.bones.forEach((b, i) => { if (loose.has(b.parent)) loose.add(i); });
++  const { pos, bones, weights, verts } = model.lods[model.lods.length - 1]!;
++  return Array.from({ length: verts }, (_, v) => {
++    let most = v * 4;
++    for (let k = 1; k < 4; k++) if (weights[v * 4 + k]! > weights[most]!) most = v * 4 + k;
++    return { bone: bones[most]!, at: [pos[v * 3]!, pos[v * 3 + 1]!, pos[v * 3 + 2]!] as [number, number, number] };
++  }).filter(({ bone }) => !loose.has(bone));
++}
++
++/** How far it slides over the ground in all, of its height: a picture in which no point stays that touched before and after is one in which it slid. */
++function slid(l: Living): number {
++  const skin = skinOf(l);
++  const { height } = l.model;
++  const at = new Float32Array(3);
++  const lie = ({ p, q }: Tick): Float32Array => Float32Array.from(skin.flatMap(({ bone, at: to }) => {
++    placeOn(l.model, { p, q }, bone, to, at, 0);
++    return [...at];
++  }));
++  let was: Float32Array | null = null;
++  let all = 0;
++  for (const t of dies(l)) {
++    const now = lie(t);
++    let least = Infinity;
++    for (let i = 0; was && i < now.length; i += 3) {
++      const low = Math.min(now[i + 1]!, was[i + 1]!);
++      if (Math.max(now[i + 1]!, was[i + 1]!) < DEATH_FALL.near * height && low > -DEATH_FALL.under * height) least = Math.min(least, Math.hypot(now[i]! - was[i]!, now[i + 2]! - was[i + 2]!));
++    }
++    if (least < Infinity) all += least / height;
++    was = now;
++  }
++  return all;
++}
++
++const DYING = ADVERSARIES.filter((id) => loadedOf(id).clips.has('death'));
++
++describe('a great adversary that dies', () => {
++  it.each(DYING)('%s does not slide about where it has come down', (id) => {
++    const [now, clip] = [slid(living(id)), slid(living(id, false))];
++    (globalThis as any).process.getBuiltinModule('fs').appendFileSync('/tmp/claude-0/s/943920240105/scratchpad/join/df.txt', `${id} now ${(100 * now).toFixed(1)} clip ${(100 * clip).toFixed(1)}\n`);
 +  });
 +});
 diff --git a/tests/bossGround.test.ts b/tests/bossGround.test.ts

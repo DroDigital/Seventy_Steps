@@ -103,7 +103,7 @@ export const MOTION: Motion = {
     { bones: /^lobe\d+$/, much: 0.07, every: 2.6, late: 0.3 },
   ],
   soft: [
-    { bones: /^rope\d_[1-6]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not the ends of them: those lie on the ground, and a spring there throws them about; but with none at all they stand out from her as she turns, and are swept round)
+    { bones: /^rope\d_[1-7]$/, hz: 1.2, damp: 0.6, share: 0.28, most: 9 }, // (not their ends: those lie on the ground, and would be thrown about; but with none at all the ropes stand out from her as she turns, and are swept round)
     { bones: /^horn[LR][1-4]$/, hz: 0.9, damp: 0.3, share: 0.3, most: 8 },
     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
@@ -180,7 +180,7 @@ export const MOTION: Motion = {
       { from: 134, to: 155, does: [{ bones: /^lobe/, turn: [0, 0, 0], size: [0.12, -0.1, 0.12], side: 'own', beats: 1 }, ...splays(14, { hold: 0.1 })] },
     ],
     death: [
-      { from: 0, to: 58, does: [...bleats(1, 30, { to: 0.7 }, 5), ...bleats(7, 28, { from: 0.1, to: 0.85 }, 5), ...bleats(2, 28, { from: 0.25 }, 5), ...leans(0, 8, 11, { beats: 1 })] },
+      { from: 0, to: 58, does: [...bleats(1, 30, { to: 0.7 }, 5), ...bleats(7, 28, { from: 0.1, to: 0.85 }, 5), ...bleats(2, 28, { from: 0.25 }, 5), ...leans(0, 8, 11, { beats: 1, to: 0.8 })] },
       { from: 40, to: 240, does: [ // what held her up goes out of her, lobe by lobe, and the horns of her are cloud again, and lie down
         { bones: /^lobe[0-4]$/, turn: [0, 0, 0], size: [-0.28, -0.3, -0.28], side: 'own', hold: 0.8 },
         { bones: /^lobe([5-9]|1[01])$/, turn: [0, 0, 0], size: [0.12, -0.3, 0.12], side: 'own', hold: 0.8, from: 0.02 },
