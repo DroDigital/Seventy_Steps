@@ -416,7 +416,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         if (foot.step) clear[i] = clears * rise(foot.step.at);
         else if (foot.down || (footing.whole && !loop)) clear[i] = 0; // (an act sets its feet down and takes them up itself)
         else if (skim) clear[i] = skim.high[i];
-        else if (loop) clear[i] = Math.max(clears * rise(u), course.high * long);
+        else if (loop) clear[i] = Math.max(clears * rise(u), course.high * long, (strain[i] - FEET.strain) * long); // (one taken up because its leg would not reach it is off the ground at once, and not pulled along it)
         else { // (a blow that has a foot go along the ground picks it up for that, the higher the faster it goes; a hand little by little, and it is down again when it is to bear)
           const [most, by] = leg.hand ? LEANS.drawn : FEET.drawn;
           clear[i] = Math.min(most * long, by * fast * (leg.hand ? 1 : root)); // (what is slow in a giant is quick for its size)
