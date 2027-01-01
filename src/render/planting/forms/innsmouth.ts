@@ -14,9 +14,9 @@ import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type To
 
 const SALT: Tones = [hex('#54432f'), hex('#927453'), hex('#c6a47c')]; // the salt hay, and all that is cured and bleached
 const OLIVE: Tones = [hex('#29291d'), hex('#5f5c42'), hex('#a8a07a')]; // what is still alive
-const OX: Tones = [hex('#3f1815'), hex('#8a3224'), hex('#ad5e40')]; // the glasswort, and a leaf that has turned
+const OX: Tones = [hex('#3a1814'), hex('#7c3326'), hex('#a25f45')]; // the glasswort, and a leaf that has turned
 const WEED: Tones = [hex('#15140f'), hex('#37311f'), hex('#84743f')]; // what the tide has left, wet
-const FELT: Tones = [hex('#5d625c'), hex('#969b90'), hex('#d6d8c9')]; // the wormwood of the dunes
+const FELT: Tones = [hex('#464840'), hex('#7c7c6d'), hex('#b5b19c')]; // the wormwood of the dunes
 const BONE: Tones = [hex('#857d6e'), hex('#bfb8a3'), hex('#ebe5d3')]; // dry, and dead
 const DOCK: Tones = [hex('#33231d'), hex('#6b4534'), hex('#a57f5a')];
 const BAY: Tones = [hex('#2a2b21'), hex('#5c5c45'), hex('#a5a07c')];
@@ -222,7 +222,7 @@ function paint(b: Brush): void {
       if (deep > 0) for (const i of [2, 3, 4, 5, 6]) spray(line[i]!, turn + (i % 2 ? 1 : -1) * between(r, 0.45, 0.8), long * between(r, 0.3, 0.46), deep - 1, k * between(r, 0.9, 1.08));
       else for (let q = 0; q < 6; q++) p.disc([line[6]![0] + (r() - 0.5) * 11, line[6]![1] + (r() - 0.5) * 7], between(r, 1.2, 2.3), (out) => lit(mixed(mixed(BONE[1], BONE[2], 0.5), BLOOM, r() * 0.4), k * (1 - 0.3 * out)));
     };
-    for (let k = 0; k < 6; k++) spray([128 + (k - 2.5) * 9, 8], (k - 2.5) * 0.22 + (r() - 0.5) * 0.1, between(r, 128, 160), 2, 0.78 + 0.05 * k);
+    for (let k = 0; k < 6; k++) spray([128 + (k - 2.5) * 9, 8], (k - 2.5) * 0.22 + (r() - 0.5) * 0.1, between(r, 128, 160), 2, 0.46 + 0.075 * k);
   }
   { // the grey wormwood the dunes have: felted leaves, cut deep
     const p = b.pen('felt');
@@ -656,15 +656,15 @@ const rockweed: Form = {
   drape(b, line, out, r) {
     const n = line.length - 1;
     const across = (k: number): V3 => unit(cross(UP, { x: out[k]!.x, y: 0, z: out[k]!.z }));
-    for (let k = n; k >= 1; k--) for (let q = 0; q < 2; q++) { // (the highest first: each hangs over the one below)
-      const i = Math.max(0, k - (q ? 1 : 0));
-      const t = q * 0.5;
-      const at = plus({ x: line[k]!.x + (line[i]!.x - line[k]!.x) * t, y: line[k]!.y + (line[i]!.y - line[k]!.y) * t, z: line[k]!.z + (line[i]!.z - line[k]!.z) * t }, across(k), (r() * 2 - 1) * 0.2);
-      const long = Math.min(at.y + 0.04, between(r, 0.3, 0.62));
-      if (long < 0.1) continue;
-      const half = between(r, 0.1, 0.17);
+    for (let k = n; k >= 1; k--) for (let q = 0; q < 4; q++) { // (the highest first: each hangs over the one below)
+      const i = Math.max(0, k - 1);
+      const t = q * 0.25;
+      const at = plus({ x: line[k]!.x + (line[i]!.x - line[k]!.x) * t, y: line[k]!.y + (line[i]!.y - line[k]!.y) * t, z: line[k]!.z + (line[i]!.z - line[k]!.z) * t }, across(k), (r() * 2 - 1) * 0.26);
+      at.y -= r() * 0.24; // (a tide's line is no ruler's)
+      const long = between(r, 0.3, 0.66);
+      const half = between(r, 0.12, 0.2);
       const phase = r();
-      b.strip([plus(plus(at, UP, -long), out[k]!, 0.035), plus(plus(at, UP, -long * 0.45), out[k]!, 0.075), plus(at, out[k]!, 0.012)], () => half, across(k), 'rags', { v: [0.16 + 0.3 * r(), 1], light: [1.08, 0.84], flex: 0, bough: [0.06, 0], flutter: 0.06, phase, normal: unit(plus(out[k]!, UP, 0.8)) });
+      b.strip([plus(plus(at, UP, -long), out[k]!, 0.035), plus(plus(at, UP, -long * 0.45), out[k]!, 0.075), plus(at, out[k]!, 0.012)], (q) => half * (1 - 0.5 * q * q), across(k), 'rags', { v: [0.16 + 0.3 * r(), 1], light: [1.08, 0.84], flex: 0, bough: [0.06, 0], flutter: 0.06, phase, normal: unit(plus(out[k]!, UP, 0.8)) });
     }
   },
 };

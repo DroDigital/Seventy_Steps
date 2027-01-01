@@ -13,7 +13,7 @@ import { bearing, cross, plus, stemLine, unit, v, type Make, type Sprout } from 
 import { between, by, dome, leaf, plain, stand, UP, type Tones } from './handful';
 
 const EVER: Tones = [hex('#1f2822'), hex('#48574a'), hex('#9ca78d')]; // what the frost does not touch
-const STRAW: Tones = [hex('#66543a'), hex('#ad936a'), hex('#dfc79b')]; // the hay-scented fern and the hill grass
+const STRAW: Tones = [hex('#604e35'), hex('#a1875f'), hex('#cdb286')];
 const COPPER: Tones = [hex('#6b432b'), hex('#b88c66'), hex('#ecd6b2')]; // the beech's leaves, which hang on all winter
 const WINE: Tones = [hex('#381f1b'), hex('#6f3c2c'), hex('#ab7a56')]; // the hobblebush, the creeper
 const GOLD: Tones = [hex('#62461f'), hex('#b18a42'), hex('#e8cf8e')];
