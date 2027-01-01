@@ -9,8 +9,8 @@ import { overMist } from '../src/render/overMist';
 import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { createInkThings, inkGeometry, quiverAt } from '../src/render/wonders/inkThings';
 import { HANGS, type Inky, inkAt, inkOf, inkSeen } from '../src/render/wonders/inkLife';
-import { after, type Body4, type Bubble4, cell16, cell24, cell8, duocylinder, seenFrom, sliceOf, turn, turned, type V4 } from '../src/render/wonders/polytopes';
-import { angleAt, createShapes4, filmGeometry4, threadGeometry4, turnAt } from '../src/render/wonders/shapes4';
+import { after, type Body4, type Bubble4, cell16, cell24, cell5, cell8, duocylinder, seenFrom, sliceOf, turn, turned, type V4 } from '../src/render/wonders/polytopes';
+import { angleAt, createShapes4, filmGeometry4, seamGeometry4, smallShapeOf, turnAt } from '../src/render/wonders/shapes4';
 import { FROM, groundSprings, leanAt, SQUARE, stoneOf } from '../src/render/wonders/upSprings';
 import type { Wonder, WonderFrame } from '../src/render/wonders/wonder';
 import { chunkContent } from '../src/world/chunks';
@@ -24,8 +24,15 @@ const seenOf = (w: Wonder, name: string): number => w.places(name).length;
 
 describe('the colours of the three', () => {
   it('are of no anomaly\'s hue', () => {
-    const all = [UP_WATER.tint, INK.cold, ...SHAPES.film, ...SHAPES.bodies.flatMap((b) => [b.near, b.far])];
-    for (const c of all) expect(sat(c) > FX.minSaturation && anomalyNear([...c]) > 0, c.join(' ')).toBe(false);
+    for (const c of [UP_WATER.tint, INK.cold, ...SHAPES.tints]) expect(sat(c) > FX.minSaturation && anomalyNear(c) > 0, c.join(' ')).toBe(false);
+  });
+
+  it('nor is any a film shows between two of its lights', () => { // (shaders/shapes4.ts `soap`)
+    for (let k = 0; k < 60; k++) {
+      const w = [0, 1, 2].map((i) => (0.5 + 0.5 * Math.cos(Math.PI * 2 * (k / 60 - i / 3))) ** 2);
+      const c = [0, 1, 2].map((i) => SHAPES.tints.reduce((sum, t, n) => sum + t[i]! * w[n]!, 0) / (w[0]! + w[1]! + w[2]!)) as [number, number, number];
+      expect(sat(c) > FX.minSaturation && anomalyNear(c) > 0, c.join(' ')).toBe(false);
+    }
   });
 });
 
@@ -78,17 +85,17 @@ describe('the bodies of four dimensions', () => {
   };
 
   it('are the true ones: as many points, edges and faces as they have, all alike', () => {
-    for (const [name, b, points, edges, faces, at] of [['24', cell24(), 24, 96, 96, 8], ['8', cell8(), 16, 32, 24, 4], ['16', cell16(), 8, 24, 32, 6]] as const) {
+    for (const [name, b, points, edges, faces, at] of [['24', cell24(), 24, 96, 96, 8], ['8', cell8(), 16, 32, 24, 4], ['16', cell16(), 8, 24, 32, 6], ['5', cell5(), 5, 10, 10, 4]] as const) {
       expect([b.points.length, b.edges.length, b.faces.length], name).toEqual([points, edges, faces]);
       for (const p of b.points) expect(long(p), name).toBeCloseTo(1, 9);
       const all = ends(b);
       expect(Math.max(...all) - Math.min(...all), name).toBeLessThan(1e-9);
       expect([...meet(b)], name).toEqual([at]);
     }
-    for (const p of duocylinder(24, 4).points) {
-      expect(Math.hypot(p[0], p[1])).toBeCloseTo(Math.SQRT1_2, 9);
-      expect(Math.hypot(p[2], p[3])).toBeCloseTo(Math.SQRT1_2, 9);
-    }
+    const round = duocylinder(24, 0.4);
+    expect([round.points.length, round.faces.length]).toEqual([3 * 576, 3 * 576]);
+    for (const p of round.points) expect(long(p)).toBeCloseTo(1, 9);
+    for (const p of round.points.slice(0, 576)) expect(Math.hypot(p[0], p[1]), 'the sheet its two sides meet in').toBeCloseTo(Math.SQRT1_2, 9);
   });
 
   it('turn as one, and what is nearer along the fourth way is larger', () => {
@@ -104,7 +111,7 @@ describe('the bodies of four dimensions', () => {
   });
 
   it('go slowly and only onward, and linger at the figures the eye can hold', () => {
-    for (const { turns, lingers } of SHAPES.bodies) for (const round of turns) {
+    for (const { turns, lingers } of [...SHAPES.vast, ...SHAPES.bodies]) for (const round of turns) {
       const speeds = Array.from({ length: 400 }, (_, k) => (angleAt(((k + 1) / 400) * round, round, lingers) - angleAt((k / 400) * round, round, lingers)) * (400 / round));
       const mean = (Math.PI * 2) / round;
       expect(Math.min(...speeds)).toBeGreaterThan(0);
@@ -113,10 +120,14 @@ describe('the bodies of four dimensions', () => {
     }
   });
 
-  it('are drawn whole: an edge to a thread, two triangles to a square', () => {
-    expect(threadGeometry4(cell24(), 6).instanceCount).toBe(96);
-    expect(filmGeometry4(cell8(), false).getAttribute('aP').count).toBe(24 * 6);
-    for (const v of [...filmGeometry4(duocylinder(24, 4), true).getAttribute('aU').array]) expect(Number.isFinite(v)).toBe(true);
+  it('are drawn whole: every film cut small, a ribbon to a seam', () => {
+    expect(seamGeometry4(cell24()).instanceCount).toBe(96);
+    expect(seamGeometry4(duocylinder(24)).instanceCount, 'a round one has no seam').toBe(0);
+    for (const [b, films] of [[cell24(), 96], [cell8(), 24 * 2], [cell5(), 10]] as const) expect(filmGeometry4(b).getAttribute('aP').count).toBe(films * 49 * 3);
+    for (const b of [cell24(), cell8(), duocylinder(24)]) for (const name of ['aP', 'aU', 'aV']) {
+      const at = filmGeometry4(b).getAttribute(name);
+      for (let k = 0; k < at.count; k += 7) expect(Math.hypot(at.getX(k), at.getY(k), at.getZ(k), at.getW(k)), name).toBeGreaterThan(0.1);
+    }
   });
 
   it('a bubble is cut where our space cuts it: what is seen of it lies on it', () => {
@@ -152,14 +163,31 @@ describe('the Shapes over the shore', () => {
     }
   });
 
+  it('are vast and far out, or small and near, and the small ones hang over a head', () => {
+    const rect = regionRect(getRegion(SHAPES.region)!);
+    for (const b of SHAPES.vast) expect(Math.hypot(b.at[0] - 256, b.at[1] - 256)).toBeGreaterThan(900);
+    const small = [];
+    const { cell } = SHAPES.small;
+    for (let i = Math.floor(rect.x0 / cell); i * cell < rect.x1; i++) for (let j = Math.floor(rect.z0 / cell); j * cell < rect.z1; j++) small.push(smallShapeOf(i, j));
+    const all = small.flatMap((s) => (s ? [s] : []));
+    expect(all.length).toBeGreaterThan(30);
+    for (const s of all) expect(s.y - s.def.size / Math.sqrt(1 - 1 / s.def.eye ** 2) - surface(s.x, s.z)).toBeGreaterThan(2.3);
+    expect(smallShapeOf(Math.floor(all[0]!.x / cell), Math.floor(all[0]!.z / cell))).toEqual(all[0]);
+    const highs = all.map((s) => s.y - s.floor);
+    expect(Math.max(...highs) - Math.min(...highs), 'no two at one height').toBeGreaterThan(8);
+    expect(smallShapeOf(0, 0), 'none in another land').toBeNull();
+  });
+
   it('are nowhere but there', () => {
-    const w = createShapes4();
+    const scene = new THREE.Scene();
+    const w = createShapes4(scene, { put: () => true });
     w.update(frame('hub'), false);
     expect(seenOf(w, 'shapes') + seenOf(w, 'bubbles')).toBe(0);
     w.update(frame('beyond'), true);
     expect([seenOf(w, 'shapes'), seenOf(w, 'bubbles')]).toEqual([SHAPES.bodies.length, 1]);
     w.update(frame(null), false);
     expect(seenOf(w, 'shapes')).toBe(0);
+    expect(scene.children.some((m) => m.visible)).toBe(false);
     expect(overMist.children.some((m) => m.visible)).toBe(false);
   });
 });

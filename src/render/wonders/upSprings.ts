@@ -25,8 +25,8 @@ import { isMoving } from '../motion';
 import { propPieces, type PropMat } from '../propShapes';
 import { settleOnLand } from '../propSettle';
 
-/** What a drop leaves: dry stone or ground (it gathers on it), water that stands (it rings), or the sea (and rides its waves). */
-export const FROM = { stone: 0, pool: 1, sea: 2 } as const;
+/** What a drop leaves: dry stone or ground (it gathers on it), water that stands (it rings), or the sea (and rides its waves); or it is a thread that stands there. */
+export const FROM = { stone: 0, pool: 1, sea: 2, thread: 3 } as const;
 export interface Spring extends V3 { from: number; seed: number }
 
 const U = UP_WATER;
@@ -159,6 +159,17 @@ export function groundSprings(i: number, j: number, kindAt: (x: number, y: numbe
     if (rng() > U.ground.dry) return;
     const y = surface(x, z);
     if (y > WORLD.seaLevel + 0.25 && inlandWater(x, z) === null && open(x, z)) out.push({ x, y, z, from: FROM.stone, seed });
+  });
+  each(U.eaves.cell, (x, z) => { // here and there a few threads stand together, as from an eave
+    const [share, many] = [rng(), Math.round(U.eaves.threads[0] + (U.eaves.threads[1] - U.eaves.threads[0]) * rng())];
+    const way = rng() * Math.PI;
+    for (let k = 0; k < many; k++) {
+      const off = (k - (many - 1) / 2) * (U.eaves.wide / many) * (0.7 + 0.6 * rng());
+      const [a, b, seed] = [x + Math.sin(way) * off, z + Math.cos(way) * off, rng()];
+      if (share > U.eaves.share || !open(a, b)) continue;
+      const [y, pool] = [surface(a, b), inlandWater(a, b)];
+      if (y > WORLD.seaLevel + 0.25) out.push({ x: a, y: Math.max(y, pool ?? y), z: b, from: FROM.thread, seed });
+    }
   });
   return [...out, ...seaSprings(i, j)];
 }

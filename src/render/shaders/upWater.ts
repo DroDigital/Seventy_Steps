@@ -278,7 +278,7 @@ void main() {
   const float every = ${f(U.thread.beads)};
   float turns = left / every + vOne.x * 7.0, gap = v * every, off = (fract(turns) - 0.5) * gap;
   float mine = hash12(vec2(floor(turns), vOne.x * 331.0));
-  float half_ = min(0.44 * gap, (0.022 + 0.012 * mine) + 0.5 * ${f(U.shutter)} * v);
+  float half_ = min(0.44 * gap, (0.03 + 0.016 * mine) + 0.5 * ${f(U.shutter)} * v);
   float bead = (1.0 - smoothstep(half_ - 0.5 * one, half_ + 0.6 * one, abs(off))) * step(mine, 0.25 + 0.75 * flows);
   float round_ = sqrt(max(0.0, 1.0 - off * off / max((half_ + one) * (half_ + one), 1e-6)));
   float body = mix((0.35 + 0.65 * flows) * (1.0 + 0.3 * cos(6.2832 * turns) * smoothstep(0.1, 0.6, apart + 0.1)), bead * mix(1.0, 1.45 * round_, smoothstep(0.9, 0.5, vMore.x)), apart);
@@ -289,7 +289,7 @@ void main() {
   float side = x / max(body, 0.1) * vMore.z;
   float fine = smoothstep(0.4, 0.95, edge / max(body, 0.1)); // (too thin to have two sides)
   float lit = mix(0.3 + 0.35 * smoothstep(0.3, -0.9, side) + 1.25 * exp(-(side - 0.45) * (side - 0.45) * 14.0), 0.82, fine);
-  paint(lit * whole, 0.55 * whole);
+  paint(1.3 * lit * whole, 0.6 * whole);
 }
 `;
 

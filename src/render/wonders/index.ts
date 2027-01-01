@@ -67,7 +67,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
     createUpWater(scene, g),
-    createShapes4(),
+    createShapes4(scene, lights),
     createInkThings(),
   ];
   void audio;

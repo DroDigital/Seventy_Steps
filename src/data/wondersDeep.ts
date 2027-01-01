@@ -19,7 +19,7 @@ export const UP_WATER = {
   leanOver: 19, // metres from one such up to the next
   /** A drop: how long it gathers on the stone, its half width (metres), how many seconds from one to the next, and how many of them stop in the air, how high, and for how long. */
   gathers: [1.5, 3.1] as readonly [number, number],
-  size: [0.016, 0.034] as readonly [number, number],
+  size: [0.019, 0.04] as readonly [number, number],
   every: [5, 9.5] as readonly [number, number],
   stops: 0.3,
   stopAt: [0.75, 2.5] as readonly [number, number],
@@ -31,10 +31,11 @@ export const UP_WATER = {
   ground: { cell: 1.35, near: 27, dry: 0.45 },
   pool: { cell: 0.9, near: 34, full: 0.62, ring: 0.62, lasts: 1.5 },
   sea: { cell: 2.3, near: 40, deep: 3.2 },
+  eaves: { cell: 5.4, near: 32, share: 0.62, threads: [1, 4] as readonly [number, number], wide: 0.75 }, // threads off the ground and the pools: one place to so many metres, and how many stand together there, how far apart
   /** The stones: how many drops leave the crest of one, how far apart; the share of them that run with water, and how many threads stand up from such a one. */
-  stone: { drops: 9, apart: 0.34, runs: 0.46, threads: [2, 7] as readonly [number, number], high: 1.1 },
+  stone: { drops: 9, apart: 0.34, runs: 0.46, threads: [3, 9] as readonly [number, number], high: 1.1 },
   thread: {
-    width: 0.027, // metres, half of it, where it leaves the stone
+    width: 0.033, // metres, half of it, where it leaves the stone
     start: 0.42, // m/s there
     breaks: [0.7, 2.1] as readonly [number, number], // metres up where it comes apart in drops
     beads: 0.125, // seconds from one of those to the next
@@ -48,44 +49,55 @@ export const UP_WATER = {
 } as const;
 
 /**
- * The Shapes over the Shore Beyond (render/wonders/shapes4.ts): bodies of four dimensions that turn in two planes at once. Where each hangs, in metres from the realm's south-west corner, and how
- * high; its size (metres from its middle to its farthest point); how far along the fourth way it is looked at from (the nearer the more it swells as it comes round); how long it takes
- * to go round in each plane, seconds; how thick its threads are, metres.
+ * The Shapes over the Shore Beyond (render/wonders/shapes4.ts): bodies of four dimensions that turn in two planes at once, of films as thin as a soap bubble's.
  */
+export type ShapeForm = 'cell24' | 'cell8' | 'cell16' | 'cell5' | 'duocylinder';
 export interface ShapeDef {
-  form: 'cell24' | 'cell8' | 'cell16' | 'duocylinder';
-  at: readonly [x: number, z: number];
-  high: number;
-  size: number;
-  eye: number;
-  turns: readonly [number, number];
+  form: ShapeForm;
+  at: readonly [x: number, z: number]; // metres from the realm's south-west corner
+  high: number; // metres from the realm's own height to its middle
+  size: number; // metres from its middle to its farthest point
+  eye: number; // how far along the fourth way it is looked at from: the nearer, the more it swells as it comes round
+  round: number; // how its films bulge: 0, flat as the body's faces are; 1, as they lie on the ball of four dimensions
+  turns: readonly [number, number]; // seconds to go round in each plane
   lingers: number; // how many times in a turn it comes to a figure the eye can hold, and goes slower through it
-  thread: number;
-  near: Vec3; // its colour where it is nearest along the fourth way...
-  far: Vec3; // ...and where it is farthest
+  thread: number; // half the breadth of the seam where two films meet, metres
+  tone: number; // which of the films' three lights it has most of (0..1, round)
   strong: number;
 }
 export const SHAPES = {
   region: 'beyond',
-  bodies: [
-    { form: 'cell24', at: [566, 486], high: 52, size: 36, eye: 1.75, turns: [412, 618], lingers: 6, thread: 0.3, near: [1, 0.9, 0.72], far: [0.58, 0.9, 1], strong: 1 },
-    { form: 'duocylinder', at: [178, 468], high: 35, size: 22.5, eye: 1.56, turns: [290, 517], lingers: 4, thread: 0.17, near: [1, 0.84, 0.78], far: [0.62, 0.88, 1], strong: 0.95 },
-    { form: 'cell8', at: [252, 318], high: 19, size: 12.5, eye: 1.7, turns: [236, 381], lingers: 4, thread: 0.13, near: [0.96, 0.97, 1], far: [0.5, 0.86, 1], strong: 1 },
-    { form: 'cell24', at: [384, 352], high: 9.5, size: 5.4, eye: 1.8, turns: [188, 305], lingers: 6, thread: 0.07, near: [1, 0.88, 0.66], far: [0.6, 0.9, 1], strong: 1.05 },
-    { form: 'cell16', at: [470, 120], high: 26, size: 17, eye: 1.9, turns: [330, 205], lingers: 4, thread: 0.18, near: [1, 0.8, 0.76], far: [0.64, 0.9, 1], strong: 1 },
+  /** Far out behind the towers, and so large that they stand before it: faint, and rising out of the mist. */
+  vast: [
+    { form: 'cell24', at: [1586, 740], high: 520, size: 450, eye: 1.5, round: 0.62, turns: [900, 1330], lingers: 6, thread: 1.6, tone: 0.05, strong: 0.34 },
+    { form: 'duocylinder', at: [-980, 760], high: 400, size: 380, eye: 1.42, round: 1, turns: [760, 1210], lingers: 4, thread: 1, tone: 0.45, strong: 0.28 },
   ] as readonly ShapeDef[],
-  light: { thread: 0.92, least: 0.2, film: 0.05, edge: 0.34, pulse: 0.35 }, // the strongest of a thread and of one farthest off along the fourth way; the film seen flat and seen along; the light that goes along a thread
-  film: [[0.58, 0.9, 1], [1, 0.87, 0.6], [1, 0.74, 0.72]] as readonly [Vec3, Vec3, Vec3], // what a film as thin as a soap bubble's gives back, as it thickens
-  shore: { strong: 0.6, tight: 1.6, rough: 0.3, least: 0.3 }, // their image in the wet sand: how strong, how near its own plane the sand must lie (metres), how it is broken up, and how wet the sand is at the least
+  /** One over the water, and one over the sand. */
+  bodies: [
+    { form: 'duocylinder', at: [150, 500], high: 33, size: 21, eye: 1.45, round: 1, turns: [290, 517], lingers: 4, thread: 0.1, tone: 0.3, strong: 0.62 },
+    { form: 'cell8', at: [246, 300], high: 21, size: 11.5, eye: 1.5, round: 0.8, turns: [236, 381], lingers: 4, thread: 0.07, tone: 0, strong: 0.72 },
+  ] as readonly ShapeDef[],
+  /** And small ones about the land, no two at one height: one to a square of so many metres, in so many of them. */
+  small: {
+    cell: 52, share: 0.72, size: [0.7, 4.2] as readonly [number, number], clear: [2.5, 15] as readonly [number, number], eye: [1.4, 1.8] as readonly [number, number], round: [0.6, 1] as readonly [number, number],
+    turns: [84, 210] as readonly [number, number], thread: 0.011, strong: 0.8, near: 135, rise: 40, most: 9,
+    forms: ['cell24', 'cell8', 'cell16', 'cell5', 'duocylinder', 'cell24'] as readonly ShapeForm[],
+  },
+  /** A film: seen flat, seen along, and by the seams; where our own space cuts it; how much it takes of what is behind it, flat and along; how far it bends the stars, pixels. */
+  film: { flat: 0.05, rim: 0.62, by: 0.1, cut: 0.2, wide: 0.055, dims: [0.07, 0.4] as readonly [number, number], bends: 7 },
+  seam: { strong: 0.5, least: 0.05 }, // where two films meet: the brightest of it, and the faintest
+  tints: [[0.44, 0.79, 1], [1, 0.84, 0.52], [1, 0.7, 0.6]] as readonly [Vec3, Vec3, Vec3], // what such a film gives back, as it thickens
+  shore: { strong: 0.95, tight: 1.8, rough: 0.22, least: 0.55 }, // their image in the wet sand: how strong, how near its own plane the sand must lie (metres), how it is broken up, and how wet the sand is at the least
+  lays: { reach: 3.2, more: 3, gain: 0.75, mist: 0.055 }, // the light of a near one: how far it reaches (its sizes, and metres), how strong it is on the ground, and in the mist under it
   fight: 0.45,
   /**
    * The Dreams in the Witch House: "a rather large congeries of iridescent, prolately spheroidal bubbles and a very much smaller polyhedron of unknown colours and rapidly shifting surface angles",
    * which seemed to take notice of him and to follow him about. Here two such go along the shore: they keep off by so many metres, and come nearer to whoever stands still.
    */
   pair: {
-    bubbles: 13, size: 3.4, breadth: [0.55, 1.25] as readonly [number, number], long: 1.75, turns: [47, 71] as readonly [number, number],
-    off: 46, comes: 22, still: 7, pace: 1.5, high: 6.5, low: 4.4, rim: 0.62, body: 0.05,
-    small: { size: 0.8, eye: 1.5, turns: [9.5, 14.2] as readonly [number, number], about: 5.6, lap: 37, thread: 0.03 },
+    bubbles: 26, size: 3.7, breadth: [0.34, 1.3] as readonly [number, number], long: 1.5, turns: [47, 71] as readonly [number, number],
+    off: 46, comes: 22, still: 7, pace: 1.5, high: 6.5, low: 4.4, strong: 0.9,
+    small: { size: 0.85, eye: 1.5, round: 0.5, turns: [9.5, 14.2] as readonly [number, number], about: 6.2, lap: 37, thread: 0.02 },
   },
 } as const;
 

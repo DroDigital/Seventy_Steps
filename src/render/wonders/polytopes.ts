@@ -1,8 +1,8 @@
 /**
  * Bodies of four dimensions (2027-01-01; shapes4.ts), worked out and not drawn by hand: their points, the edges between those that are nearest, their faces. The cell of twenty-four, which has no
- * like in three dimensions; the tesseract, whose cells are eight cubes; the cell of sixteen; and the duocylinder, a round within a round, whose two sides meet in a sheet that is flat in four
- * dimensions and a ring in three. Each has its farthest point one from its middle. Also what of a four-dimensional bubble lies in our space: a bubble there is, cut through, a round that
- * swells from nothing and dwindles to nothing as it goes by. Pure: no Three.js.
+ * like in three dimensions; the tesseract, whose cells are eight cubes; the cells of sixteen and of five; and the duocylinder, a round within a round, whose two sides meet in a sheet that is flat in
+ * four dimensions and a ring in three, here with the sheets that lie within each side of it. Each has its farthest point one from its middle. Also what of a four-dimensional bubble lies in our
+ * space: a bubble there is, cut through, a round that swells from nothing and dwindles to nothing as it goes by. Pure: no Three.js.
  */
 
 export type V4 = readonly [number, number, number, number];
@@ -65,23 +65,28 @@ export function cell8(): Body4 {
   return { points, edges: edgesOf(points), faces };
 }
 
-/** The duocylinder's ridge: a sheet of `many` by `many` squares, with a thread along every `every`-th line of it both ways. */
-export function duocylinder(many = 48, every = 4): Body4 {
-  const k = Math.SQRT1_2;
+/** The cell of five: 5 points, 10 edges, 10 triangles; the least there is. */
+export function cell5(): Body4 {
+  const [h, k] = [Math.sqrt(5) / 4, -0.25];
+  const points: V4[] = [[h, h, h, k], [h, -h, -h, k], [-h, h, -h, k], [-h, -h, h, k], [0, 0, 0, 1]];
+  const edges = edgesOf(points);
+  return { points, edges, faces: trianglesOf(points, edges) };
+}
+
+/** The duocylinder: the sheet its two sides meet in, and one within each side, `many` by `many` squares each. It has no edge. */
+export function duocylinder(many = 40, within = 0.42): Body4 {
   const points: V4[] = [];
-  const at = (a: number, b: number): number => (a % many) * many + (b % many);
-  for (let a = 0; a < many; a++) for (let b = 0; b < many; b++) {
-    const [u, v] = [(a / many) * Math.PI * 2, (b / many) * Math.PI * 2];
-    points.push([k * Math.cos(u), k * Math.sin(u), k * Math.cos(v), k * Math.sin(v)]);
-  }
-  const edges: [number, number][] = [];
   const faces: number[][] = [];
-  for (let a = 0; a < many; a++) for (let b = 0; b < many; b++) {
-    if (b % every === 0) edges.push([at(a, b), at(a + 1, b)]);
-    if (a % every === 0) edges.push([at(a, b), at(a, b + 1)]);
-    faces.push([at(a, b), at(a + 1, b), at(a + 1, b + 1), at(a, b + 1)]);
+  for (const way of [Math.PI / 4, Math.PI / 4 - within, Math.PI / 4 + within]) {
+    const first = points.length;
+    const at = (a: number, b: number): number => first + (a % many) * many + (b % many);
+    for (let a = 0; a < many; a++) for (let b = 0; b < many; b++) {
+      const [u, v] = [(a / many) * Math.PI * 2, (b / many) * Math.PI * 2];
+      points.push([Math.cos(way) * Math.cos(u), Math.cos(way) * Math.sin(u), Math.sin(way) * Math.cos(v), Math.sin(way) * Math.sin(v)]);
+      faces.push([at(a, b), at(a + 1, b), at(a + 1, b + 1), at(a, b + 1)]);
+    }
   }
-  return { points, edges, faces };
+  return { points, edges: [], faces };
 }
 
 /** Turned by `a` in the plane of the axes i and j. */

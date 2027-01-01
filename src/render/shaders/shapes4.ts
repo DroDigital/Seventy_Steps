@@ -1,8 +1,12 @@
 /**
  * Bodies of four dimensions, and bubbles of four, as they are seen in three (2027-01-01; render/wonders/shapes4.ts; the bodies: render/wonders/polytopes.ts). A body's points are turned here in four
- * dimensions and looked at from a place along the fourth way: what is nearer along that is larger, brighter and of a warmer light, so that a cell swells out through the others as it comes round and
- * dwindles into them as it goes. Its edges are threads of light, never thinner than a pixel; its faces a film as thin as a soap bubble's, seen where it is seen along.
- * All of it is laid over the mist (render/overMist.ts), dimmed by what mist there is before it. Each is drawn a second time upside down, in the wet sand alone, as the sand lies: broken, and dim.
+ * dimensions and looked at from a place along the fourth way: what is nearer along that is larger and brighter, so that a cell swells out through the others as it comes round and dwindles into them as
+ * it goes. Its films bulge as those of a froth do, each toward the ball of four dimensions it lies in.
+ *
+ * It is the film that is seen, and it is a soap bubble's: dark and all but clear where one looks straight through it, bright where it is seen along, with slow bands of three lights going over it, a
+ * little of what is behind it taken away, and the stars there moved. Where our own space cuts the body a soft light lies across the films, and wanders over them as it turns. Two films meet in a
+ * seam: that shines in places, where our space cuts it most, and is not to be seen in others. They are laid over the mist (render/overMist.ts), dimmed by what mist there is before them; each is drawn
+ * again upside down in the wet sand, as the sand lies. The vast ones far out are drawn with the sky, before the far silhouettes, and the mist lies on them as on those.
  */
 
 import { SHAPES } from '../../data/wondersDeep';
@@ -10,7 +14,7 @@ import { NOISE_GLSL } from './noise';
 import { BEHIND_GLSL, CLEAR_FAR_GLSL } from './overMist';
 
 const f = (x: number): string => x.toFixed(5);
-const L = SHAPES.light;
+const F = SHAPES.film;
 const vec = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
 
 const VERT = /* glsl */ `
@@ -20,7 +24,7 @@ uniform vec2 uRes;
 uniform vec3 uAt; // its middle
 uniform vec2 uShore; // 1: this is its image in the sand; the height the sand lies at
 varying vec3 vTo; // from the lens to the place, metres
-varying vec4 vLit; // how much of it is seen, metres from the lens along the view, and two of its own
+varying vec4 vLit; // how much of it is seen, metres from the lens along the view, and how far along the fourth way
 ${CLEAR_FAR_GLSL}
 vec3 stands(vec3 p) {
   p += uAt;
@@ -34,19 +38,23 @@ vec4 lens(vec4 view) {
   return c;
 }
 float seenAt(vec3 p) {
+  float d = length(p - uCamPos);
+#ifdef FAR_OUT
+  return smoothstep(-0.01, 0.3, (p.y - uCamPos.y) / d); // (it rises out of the mist)
+#else
   vec3 is = p;
   if (uShore.x > 0.5) is.y = 2.0 * uShore.y - p.y;
-  float d = length(p - uCamPos);
-  return clearFar(is, d) * smoothstep(1.0, 4.0, d);
+  return clearFar(is, d) * smoothstep(0.8, 3.0, d);
+#endif
 }
 `;
 
 const BODY = /* glsl */ `
 uniform mat4 uTurn;
-uniform vec3 uBody; // its size, how far along the fourth way it is looked at from, half a thread's breadth
+uniform vec4 uBody; // its size, how far along the fourth way it is looked at from, half a seam's breadth, how its films bulge
 // Where a point of it is in our space, and how near it is along the fourth way (-1..1).
 vec4 body(vec4 p) {
-  vec4 q = uTurn * p;
+  vec4 q = uTurn * (p * mix(1.0, 1.0 / max(length(p), 0.001), uBody.w));
   return vec4(q.xyz * (uBody.x * uBody.y / (uBody.y - q.w)), q.w);
 }
 `;
@@ -59,9 +67,24 @@ uniform vec3 uCamPos;
 uniform vec2 uShore;
 uniform float uTime;
 uniform float uStrong;
-uniform sampler2D tMark; // the world's picture: its alpha says how wet the ground is
-${BEHIND_GLSL}
+uniform float uTone;
 ${NOISE_GLSL}
+// What a film that thick gives back: three lights, one into the other.
+vec3 soap(float thick) {
+  vec3 w = 0.5 + 0.5 * cos(6.28318 * (thick - vec3(0.0, 0.3333, 0.6667)));
+  w *= w;
+  return (${vec(SHAPES.tints[0])} * w.x + ${vec(SHAPES.tints[1])} * w.y + ${vec(SHAPES.tints[2])} * w.z) / (w.x + w.y + w.z);
+}
+void lay(vec3 light, float hides) {
+  if (max(max(light.r, max(light.g, light.b)), hides) < 0.004) discard;
+  gl_FragColor = vec4(light, clamp(hides, 0.0, 0.9));
+}
+#ifdef FAR_OUT
+float shownHere() { return uStrong; }
+vec3 bent(vec2 way) { return vec3(0.0); }
+#else
+${BEHIND_GLSL}
+uniform sampler2D tMark; // the world's picture: its alpha says how wet the ground is
 // How much of it is seen in this pixel: all of it but where the world stands before it; of its image, what the sand there gives back.
 float shownHere() {
   float world = worldMetres();
@@ -75,23 +98,29 @@ float shownHere() {
   float flat_ = smoothstep(0.8, 0.96, abs(over.y) / max(length(over), 1e-6)) * (1.0 - smoothstep(${f(SHAPES.shore.tight)}, ${f(SHAPES.shore.tight * 2.2)}, abs(at.y - uShore.y)));
   float wet = max(clamp((1.0 - mark) / 0.08, 0.0, 1.0), ${f(SHAPES.shore.least)});
   float steep = clamp(-to.y / max(length(to), 0.01), 0.0, 1.0), glance = 1.0 - steep;
-  float ripples = vnoise(at.xz * vec2(3.1, 2.3) + vec2(uTime * 0.11, -uTime * 0.07)) * 0.6 + vnoise(at.zx * 0.9 - uTime * 0.05) * 0.6;
-  return uStrong * ${f(SHAPES.shore.strong)} * flat_ * wet * (0.12 + 0.88 * glance * glance * glance) * smoothstep(${f(SHAPES.shore.rough)}, 0.9, ripples);
+  vec2 way = normalize(to.xz), on = vec2(dot(at.xz, way), dot(at.xz, vec2(-way.y, way.x))); // (it is broken in streaks across the view, as on any water)
+  float ripples = vnoise(on * vec2(4.3, 0.9) + vec2(uTime * 0.13, 0.0)) * 0.55 + vnoise(on * vec2(1.3, 0.45) - uTime * 0.05) * 0.45;
+  return uStrong * ${f(SHAPES.shore.strong)} * flat_ * wet * (0.12 + 0.88 * glance * glance * glance) * mix(${f(SHAPES.shore.rough)}, 1.0, smoothstep(0.25, 0.75, ripples));
 }
-// What a film that thick gives back: three lights, one into the other.
-vec3 soap(float thick) {
-  vec3 w = 0.5 + 0.5 * cos(6.28318 * (thick - vec3(0.0, 0.3333, 0.6667)));
-  w *= w;
-  return (${vec(SHAPES.film[0])} * w.x + ${vec(SHAPES.film[1])} * w.y + ${vec(SHAPES.film[2])} * w.z) / (w.x + w.y + w.z);
+// The stars behind it, seen through the film a little to one side of where they are.
+vec3 bent(vec2 way) {
+  if (uShore.x > 0.5) return vec3(0.0);
+  ivec2 c = ivec2(gl_FragCoord.xy), to = clamp(c + ivec2(round(way * ${f(F.bends)})), ivec2(0), textureSize(tDepth, 0) - 1);
+  if (texelFetch(tDepth, c, 0).r < 0.99999 || texelFetch(tDepth, to, 0).r < 0.99999) return vec3(0.0);
+  return max(texelFetch(tMark, to, 0).rgb - texelFetch(tMark, c, 0).rgb, 0.0);
 }
-void lay(vec3 colour, float lit, float hides) {
-  if (lit < 0.004) discard;
-  gl_FragColor = vec4(colour * lit, clamp(lit * hides, 0.0, 0.9));
+#endif
+// A film's light where it is seen \`face\` of straight on, with the slow cloud \`swim\` in it and \`thick\` as it is there: that of a soap bubble.
+vec3 film(float face, float swim, float thick) {
+  float x = 1.0 - face, rim = x * x * (0.3 + 0.7 * x) * smoothstep(0.0, 0.2, face);
+  float bands = 0.62 + 0.38 * cos(6.28318 * (thick * 2.0 + 0.15));
+  return soap(thick) * (${f(F.flat)} * (0.4 + 1.2 * swim) + ${f(F.rim)} * rim) * bands;
 }
+float takes(float face) { float x = 1.0 - face; return mix(${f(F.dims[0])}, ${f(F.dims[1])}, x * x * x) * smoothstep(0.0, 0.1, face); }
 `;
 
-/** An edge: a ribbon turned to the eye (x, its side; y, 0..1 along it). */
-export const THREAD4_VERT = /* glsl */ `
+/** A seam, where two films meet: a ribbon turned to the eye (x, its side; y, 0..1 along it). */
+export const SEAM4_VERT = /* glsl */ `
 ${VERT}
 ${BODY}
 attribute vec4 aA;
@@ -100,37 +129,28 @@ attribute float aOwn;
 varying vec3 vAcross; // across it, a pixel's share of its breadth, how far along
 varying float vOwn;
 void main() {
-  vec4 a = body(aA), b = body(aB);
-  vec3 pa = stands(a.xyz), pb = stands(b.xyz);
-  vec3 va = (viewMatrix * vec4(pa, 1.0)).xyz, vb = (viewMatrix * vec4(pb, 1.0)).xyz;
+  float t = position.y;
+  vec4 a = body(mix(aA, aB, t)), b = body(mix(aA, aB, t + 0.04));
+  vec3 p = stands(a.xyz), v = (viewMatrix * vec4(p, 1.0)).xyz, w = (viewMatrix * vec4(stands(b.xyz), 1.0)).xyz;
   gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
-  vTo = vec3(0.0);
+  vTo = p - uCamPos;
   vLit = vec4(0.0);
   vAcross = vec3(0.0);
   vOwn = aOwn;
-  if (va.z > -0.3 && vb.z > -0.3) return;
-  float ta = 0.0, tb = 1.0; // (what of it is behind the lens is cut off)
-  if (va.z > -0.3) ta = (va.z + 0.3) / (va.z - vb.z);
-  if (vb.z > -0.3) tb = (va.z + 0.3) / (va.z - vb.z);
-  float t = mix(ta, tb, position.y);
-  vec3 v = mix(va, vb, t), first = mix(va, vb, ta), last = mix(va, vb, tb), p = mix(pa, pb, t);
-  float near = mix(a.w, b.w, t), one = -v.z * 2.0 / (projectionMatrix[1][1] * max(uRes.y, 1.0));
-  vec2 along = last.xy / -last.z - first.xy / -first.z;
-  along = dot(along, along) > 1e-12 ? normalize(along) : vec2(0.0, 1.0);
-  float own = uBody.z * pow(uBody.y / (uBody.y - near), 1.5) * (uShore.x > 0.5 ? 2.4 : 1.0), wide = max(own, 0.6 * one);
-  float all = wide + one;
-  v.xy += vec2(-along.y, along.x) * position.x * all + along * (position.y * 2.0 - 1.0) * (position.y < 0.001 || position.y > 0.999 ? 0.3 * own : 0.0);
+  if (v.z > -0.3) return;
+  vec2 along = w.xy / max(-w.z, 0.1) - v.xy / -v.z;
+  along = dot(along, along) > 1e-14 ? normalize(along) : vec2(0.0, 1.0);
+  float one = -v.z * 2.0 / (projectionMatrix[1][1] * max(uRes.y, 1.0));
+  float own = uBody.z * pow(uBody.y / (uBody.y - a.w), 1.5) * (uShore.x > 0.5 ? 2.0 : 1.0), wide = max(own, 0.6 * one), all = wide + one;
+  v.xy += vec2(-along.y, along.x) * position.x * all;
   gl_Position = lens(vec4(v, 1.0));
-  vTo = p - uCamPos;
-  vLit = vec4(seenAt(p) * mix(0.42, 1.0, clamp(own / wide, 0.0, 1.0)) * (uShore.x > 0.5 ? 0.6 : 1.0), -v.z, smoothstep(-0.95, 0.9, near), 0.0);
+  vLit = vec4(seenAt(p) * mix(0.18, 1.0, clamp(own / wide, 0.0, 1.0)), -v.z, a.w, 0.0); // (finer than a pixel it is fainter)
   vAcross = vec3(position.x * all / wide, one / wide, t);
 }
 `;
 
-export const THREAD4_FRAG = /* glsl */ `
+export const SEAM4_FRAG = /* glsl */ `
 ${FRAG}
-uniform vec3 uNearer; // its colour where it is near along the fourth way...
-uniform vec3 uFarther; // ...and where it is far
 varying vec3 vAcross;
 varying float vOwn;
 void main() {
@@ -138,36 +158,39 @@ void main() {
   if (line * vLit.x < 0.004) discard;
   float shown = shownHere();
   if (shown <= 0.0) discard;
-  float near = vLit.z;
-  float goes = fract(vAcross.z * 0.5 + vOwn - uTime * 0.021) - 0.5; // a light that goes along it
-  float pulse = exp(-goes * goes * 190.0) * (0.35 + 0.65 * near);
-  float lit = mix(${f(L.least)}, ${f(L.thread)}, near * near) * (1.0 - ${f(L.pulse)} + ${f(L.pulse)} * (0.5 + 0.5 * sin(uTime * 0.37 + vOwn * 40.0))) + ${f(L.pulse)} * pulse;
-  vec3 c = mix(uFarther, uNearer, near);
-  c = mix(c, vec3(1.0), (0.45 * (1.0 - smoothstep(0.0, 0.6, x)) + 0.3 * pulse) * near);
-  lay(c, lit * line * vLit.x * shown, 0.75);
+  float near = smoothstep(-0.9, 0.9, vLit.z), cut = exp(-vLit.z * vLit.z * 26.0);
+  float runs = smoothstep(0.42, 0.85, vnoise(vec2(vAcross.z * 2.6 + vOwn * 61.0, uTime * 0.045 + vOwn * 17.0))); // bright here, gone there, and that goes slowly along it
+  float lit = ${f(SHAPES.seam.least)} * near + ${f(SHAPES.seam.strong)} * runs * (0.25 + 0.75 * cut) * (0.3 + 0.7 * near);
+  lay(soap(uTone + 0.5 * vAcross.z + vOwn + uTime * 0.01) * lit * line * vLit.x * shown, 0.5 * lit * line * vLit.x * shown);
 }
 `;
 
-/** Its faces: each point knows the two ways its face goes from it. */
+/** Its films: each point knows the two ways its own goes from it. */
 export const FILM4_VERT = /* glsl */ `
 ${VERT}
 ${BODY}
 attribute vec4 aP;
 attribute vec4 aU;
 attribute vec4 aV;
+attribute vec4 aSide; // how far it is from each side of its film, of the film's breadth
+attribute float aOwn;
 varying vec3 vN;
 varying vec3 vOn; // where on the body it is
+varying vec4 vSide;
+varying float vOwn;
 void main() {
   vec4 p = body(aP);
   vec3 u = body(aP + 0.02 * aU).xyz - p.xyz, v = body(aP + 0.02 * aV).xyz - p.xyz;
   vec3 at = stands(p.xyz);
-  vN = cross(u, v);
+  vN = cross(u, v) / (uBody.x * uBody.x);
   if (uShore.x > 0.5) vN.y = -vN.y;
+  vSide = aSide;
+  vOwn = aOwn;
   vOn = aP.xyz + aP.w * vec3(0.7, -0.4, 0.5);
   vec4 view = viewMatrix * vec4(at, 1.0);
   gl_Position = lens(view);
   vTo = at - uCamPos;
-  vLit = vec4(seenAt(at), -view.z, smoothstep(-0.95, 0.9, p.w), 0.0);
+  vLit = vec4(seenAt(at), -view.z, p.w, 0.0);
 }
 `;
 
@@ -175,15 +198,22 @@ export const FILM4_FRAG = /* glsl */ `
 ${FRAG}
 varying vec3 vN;
 varying vec3 vOn;
+varying vec4 vSide;
+varying float vOwn;
 void main() {
   if (vLit.x < 0.004) discard;
-  float shown = shownHere();
+  float shown = shownHere() * vLit.x;
   if (shown <= 0.0) discard;
-  float face = abs(dot(normalize(vN), normalize(vTo))), x = 1.0 - face;
-  float swim = vnoise(vOn.xy * 2.1 + vec2(uTime * 0.05, vOn.z * 1.7)) + 0.6 * vnoise(vOn.zy * 4.3 - uTime * 0.04);
-  vec3 c = soap(0.55 * swim + 1.5 * x * x + uTime * 0.006);
-  float lit = (${f(L.film)} + ${f(L.edge)} * x * x * x) * (0.35 + 0.65 * vLit.z) * (0.6 + 0.65 * swim * 0.7);
-  lay(c, lit * vLit.x * shown, 0.5);
+  vec3 n = vN / max(length(vN), 1e-9);
+  float face = abs(dot(n, normalize(vTo))), near = smoothstep(-0.95, 0.9, vLit.z);
+  float swim = (vnoise(vOn.xy * 2.3 + vec2(uTime * 0.05, vOn.z * 1.7)) + 0.6 * vnoise(vOn.zy * 5.1 - uTime * 0.04)) / 1.6;
+  float side = min(min(vSide.x, vSide.y), min(vSide.z, vSide.w)), by = exp(-side * 13.0); // (it is thickest by its seams)
+  float thick = uTone + 0.4 * vOwn + 0.75 * swim + 0.9 * (1.0 - face) + 0.22 * by + uTime * 0.012;
+  vec3 light = film(face, swim, thick) * (0.3 + 0.7 * near);
+  float cut = vLit.z / ${f(F.wide)};
+  light += soap(thick + 0.2) * (${f(F.cut)} * exp(-cut * cut) * (0.25 + 0.75 * swim) + ${f(F.by)} * by * near * swim);
+  vec2 way = (viewMatrix * vec4(n, 0.0)).xy;
+  lay((light + bent(way * (1.0 - face)) * 0.5) * shown, takes(face) * shown);
 }
 `;
 
@@ -213,21 +243,57 @@ void main() {
 
 export const BUBBLE4_FRAG = /* glsl */ `
 ${FRAG}
-uniform vec3 uLightDir;
 varying vec3 vN;
 varying vec3 vOn;
 void main() {
   if (vLit.x < 0.004) discard;
-  float shown = shownHere();
-  if (shown <= 0.0) discard;
   vec3 n = normalize(vN), to = normalize(vTo);
-  float face = abs(dot(n, to)), x = 1.0 - face;
-  float swim = vnoise(vOn.xy * 1.6 + vec2(uTime * 0.13, vOn.z * 2.0)) + 0.5 * vnoise(vOn.zy * 3.7 - uTime * 0.17);
-  vec3 c = soap(0.7 * swim + 1.9 * x * x - 0.5 * n.y + vLit.z);
-  float rim = pow(x, 3.2) * smoothstep(0.0, 0.16, face);
-  vec3 back = reflect(to, n * sign(-dot(n, to)));
-  float spark = pow(max(dot(back, normalize(uLightDir + vec3(0.0, 0.5, 0.0))), 0.0), 60.0);
-  float lit = ${f(SHAPES.pair.body)} * (0.5 + swim) + ${f(SHAPES.pair.rim)} * rim + 0.16 * x * smoothstep(0.55, 1.0, swim) + 0.7 * spark;
-  lay(mix(c, vec3(1.0), 0.6 * min(spark, 1.0)), lit * vLit.x * shown, 0.5);
+  if (dot(n, to) > 0.0) discard; // (its far side is seen in its near one, upside down)
+  float shown = shownHere() * vLit.x;
+  if (shown <= 0.0) discard;
+  float face = -dot(n, to);
+  float swim = (vnoise(vOn.xy * 1.6 + vec2(uTime * 0.13, vOn.z * 2.0)) + 0.5 * vnoise(vOn.zy * 3.7 - uTime * 0.17)) / 1.5;
+  float thick = uTone + vLit.z + 0.7 * swim + 1.1 * (1.0 - face) - 0.35 * n.y + uTime * 0.02;
+  // The sky's light in it: a bowed bright place high on one side, and its image low on the other.
+  vec3 v = mat3(viewMatrix) * n;
+  const mat2 leans = mat2(0.78, 0.62, -0.62, 0.78);
+  float a = length(leans * (v.xy - vec2(-0.46, 0.55)) * vec2(1.0, 2.1)), b = length(leans * (v.xy - vec2(0.42, -0.5)) * vec2(1.0, 2.1));
+  float spark = (1.0 - smoothstep(0.08, 0.32, a)) + 0.3 * (1.0 - smoothstep(0.1, 0.4, b));
+  vec3 light = film(face, swim, thick) * (1.1 + 0.3 * n.y) + mix(soap(thick), vec3(1.0), 0.5) * 0.42 * spark;
+  lay((light + bent(v.xy * (1.0 - face)) * 0.5) * shown, takes(face) * shown);
+}
+`;
+
+/** The light of one that is near, in the low mist under it: a flat bank of it, turned to the eye. */
+export const UNDER4_VERT = /* glsl */ `
+precision highp float;
+uniform vec3 uCamPos;
+attribute vec4 aAt; // the place in the mist under it, and how wide the light lies there
+attribute vec3 aTint;
+varying vec2 vOff;
+varying vec3 vTint;
+varying float vMetres;
+void main() {
+  vec4 view = viewMatrix * vec4(aAt.xyz, 1.0);
+  view.xy += position.xy * vec2(aAt.w, aAt.w * 0.42);
+  vOff = position.xy;
+  vTint = aTint;
+  vMetres = -view.z;
+  gl_Position = projectionMatrix * view;
+  gl_Position.z = min(gl_Position.z, gl_Position.w * 0.9999);
+}
+`;
+
+export const UNDER4_FRAG = /* glsl */ `
+precision highp float;
+varying vec2 vOff;
+varying vec3 vTint;
+varying float vMetres;
+${BEHIND_GLSL}
+void main() {
+  float r = dot(vOff, vOff);
+  if (r >= 1.0) discard;
+  float a = (1.0 - r) * (1.0 - r) * (1.0 - r) * clamp((worldMetres() - vMetres) * 0.5 + 0.5, 0.0, 1.0);
+  gl_FragColor = vec4(vTint * a, 0.0);
 }
 `;

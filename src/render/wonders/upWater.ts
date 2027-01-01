@@ -23,7 +23,7 @@ import type { Wonder } from './wonder';
 
 const U = UP_WATER;
 const DROPS = 3600;
-const THREADS = 420;
+const THREADS = 800;
 
 /** Four squares for a drop: itself, two that come after it, and its ring (shaders/upWater.ts UP_PART). */
 function dropGeometry(): THREE.InstancedBufferGeometry {
@@ -147,18 +147,22 @@ export function createUpWater(scene: THREE.Object3D, g: Game): Wonder {
     };
     const near = [...squares.values()].flat().sort((p, q) => Math.hypot(p.x - eye.x, p.z - eye.z) - Math.hypot(q.x - eye.x, q.z - eye.z));
     let m = 0;
+    const thread = (s: Spring): void => {
+      if (m >= THREADS) return;
+      const lean = leanAt(s.x, s.z);
+      threadFrom.setXYZW(m, s.x, s.y - 0.01, s.z, U.thread.width * (0.7 + 0.8 * number(s.seed, 1)));
+      threadOwn.setXYZW(m, between(U.high, number(s.seed, 2)), s.seed, between(U.thread.breaks, number(s.seed, 4)), number(s.seed, 3));
+      threadLean.setXY(m, lean[0], lean[1]);
+      m++;
+    };
     for (const { at } of stones.values()) {
       for (const s of at.springs) put(s, U.near);
-      for (const s of at.threads) {
-        if (m >= THREADS) break;
-        const lean = leanAt(s.x, s.z);
-        threadFrom.setXYZW(m, s.x, s.y - 0.01, s.z, U.thread.width * (0.7 + 0.8 * number(s.seed, 1)));
-        threadOwn.setXYZW(m, between(U.high, number(s.seed, 2)), s.seed, between(U.thread.breaks, number(s.seed, 4)), number(s.seed, 3));
-        threadLean.setXY(m, lean[0], lean[1]);
-        m++;
-      }
+      for (const s of at.threads) thread(s);
     }
-    for (const s of near) put(s, s.from === FROM.sea ? U.sea.near : s.from === FROM.pool ? U.pool.near : U.ground.near);
+    for (const s of near) {
+      if (s.from !== FROM.thread) put(s, s.from === FROM.sea ? U.sea.near : s.from === FROM.pool ? U.pool.near : U.ground.near);
+      else if (Math.hypot(s.x - eye.x, s.z - eye.z) < U.eaves.near) thread(s);
+    }
     [dropGeo.instanceCount, threadGeo.instanceCount] = [n, m];
     for (const a of [dropFrom, dropOwn, dropLean, threadFrom, threadOwn, threadLean]) a.needsUpdate = true;
   };
