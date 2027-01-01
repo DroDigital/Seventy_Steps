@@ -12,18 +12,22 @@ import { madnessOf } from '../../systems/sanity';
 import type { GameAudio } from '../audio/gameAudio';
 import { createElmo } from './elmo';
 import { createFlecks } from './flecks';
+import { createFlock } from './flock';
 import { createGlowGrowths } from './glowGrowths';
 import { createGlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
 import { createSwarms } from './swarms';
+import { createThrong } from './throng';
 import type { Wonder } from './wonder';
 
 export interface Wonders {
   update(camera: THREE.Camera, time: number, hidden: boolean): void;
   /** Where each kind of them is now, nearest first (tools/wonder_shots.mjs). */
   readonly places: () => Readonly<Record<string, readonly V3[]>>;
+  /** Has one that comes but now and then come now (the same). */
+  call(name: string): void;
 }
 
 /** Whether a foe within `PEACE.reach` metres of `me` is after somebody. */
@@ -63,8 +67,9 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
     createElmo(flecks, lights),
     createSwarms(flecks, lights),
     createSeaGlow(g, flecks),
+    createFlock(scene, g, audio),
+    ...(__DEMO__ ? [] : [createThrong(scene, flecks, lights)]), // (their town is not in the demo)
   ];
-  void audio;
   g.events.on('Shot', ({ from }) => medusae.start(from));
   g.events.on('Hit', ({ target, outcome }) => {
     const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
@@ -79,6 +84,7 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       const off = (p: V3): number => Math.hypot(p.x - seen.me.x, p.z - seen.me.z);
       return Object.fromEntries(all.flatMap((w) => w.names.map((name) => [name, [...w.places(name)].sort((p, q) => off(p) - off(q))])));
     },
+    call: (name) => all.find((w) => w.names.includes(name))?.call?.(),
     update(camera, time, hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
