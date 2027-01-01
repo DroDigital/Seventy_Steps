@@ -1,7 +1,7 @@
 /**
- * A bird of the flock that goes up at night (2027-01-01; render/wonders/flock.ts): a slip of a body with a long tail, and two wings of two joints each, whose tips come after as they beat. It lies
- * over into its turns, so a cloud of them darkens and pales as it folds; by the moon behind it its feathers let a little light through, and a pale bar near the tip of each wing catches
- * it. Far off it is never less than a speck. Beyond the lens's farthest reach it is drawn nearer and as much smaller, which looks the same. Render only.
+ * A bird of the flock that goes up at night (2027-01-01; render/wonders/flock.ts): a slip of a body with a long tail, and two wings of two joints each, whose tips come after as they beat.
+ * It lies over into its turns, and where it is turned full to the moon it is pale for that moment, and else dark: so a slow band of light runs through the cloud as it folds. Far off it is
+ * never less than a speck. Beyond the lens's farthest reach it is drawn nearer and as much smaller, which looks the same. Render only.
  */
 
 import { WONDER_FRAG_GLSL, WONDER_VERT_GLSL } from './wonderLit';
@@ -14,6 +14,9 @@ attribute vec3 aWing; // where its wings are in their beat, how hard they beat, 
 uniform vec2 uSize; // metres from tip to tip, and the fewest points across
 varying float vPale;
 varying float vShow;
+varying float vCaught; // how full it is turned to the moon
+uniform vec3 uLightDir;
+uniform vec2 uCatches; // how full it must be turned to the moon to pale, and to be palest (the cosine)
 ${WONDER_VERT_GLSL}
 void main() {
   vec3 away = aAt.xyz - cameraPosition;
@@ -35,6 +38,8 @@ void main() {
     if (aPart.y > 0.5) p = vec3(sign(aPart.x) * (0.03 + in_ * cos(root) + past * cos(tip)), in_ * sin(root) + past * sin(tip), position.z * broad - hard * 0.05 * s * cos(beat));
     p = (out_ * p.x + up * p.y + f * p.z) * size;
   }
+  // (the whole bird is turned to the moon or is not, and its neighbours lean as it leans: so the pale runs through the cloud as a band, and no wing beat makes it flicker)
+  vCaught = smoothstep(uCatches.x, uCatches.y, abs(dot(up, normalize(uLightDir))));
   vPale = aPart.z;
   vShow = aWing.z;
   wonderLight(at + p);
@@ -48,13 +53,13 @@ uniform vec3 uBar;
 uniform float uCaught;
 varying float vPale;
 varying float vShow;
+varying float vCaught;
 ${WONDER_FRAG_GLSL}
 void main() {
   if (vShow < 0.999 && bayer4(gl_FragCoord.xy) >= vShow) discard;
   vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)) + vec3(0.0, 1e-6, 0.0));
   vec3 skin = mix(uSkin, uBar, vPale);
-  float caught = abs(dot(N, normalize(uLightDir))); // (the moon is behind them for whoever watches them cross it: it comes through the vanes of a wing that is turned to it)
-  vec4 c = wonderShade(skin, N, 0.6, skin * uLightColor * uCaught * caught * caught);
+  vec4 c = wonderShade(skin, N, 0.35, skin * uLightColor * uCaught * vCaught);
   gl_FragColor = vec4(c.rgb, 0.75);
 }
 `;

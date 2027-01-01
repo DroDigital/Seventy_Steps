@@ -51,9 +51,10 @@ export const FLOCK = {
   // how one is drawn
   size: 1.3, // metres from wing tip to wing tip: larger than life, as the small lives of the world are (data/fauna.ts)
   least: 3.4, // and never fewer points across than this
-  skin: [0.5, 0.45, 0.4] as Vec3, // dead leaves and bark
-  bar: [0.86, 0.84, 0.8] as Vec3, // the pale bar near the tip of its wing
-  sheen: 2.6, // how brightly a wing that is turned to the moon takes its light
+  skin: [0.23, 0.21, 0.19] as Vec3, // dead leaves and bark
+  bar: [0.52, 0.5, 0.48] as Vec3, // the pale bar near the tip of its wing
+  catches: [0.7, 0.99] as readonly [number, number], // how full it must be turned to the moon before it pales, and when it is palest (the cosine)...
+  sheen: 2.1, // ...and how brightly: a slow band of it runs through the cloud as it folds, and the rest is dark
 } as const;
 
 /** One street after another from where its `from` end lies (0 the first of its points, 1 the last) to the church. */
@@ -81,7 +82,8 @@ export const THRONG = {
   gaps: 0.16, // the share of companies of nine that do not come
   abreast: 0.62, // metres to either side of the middle they go
   apart: 0.95, // metres they keep from one another
-  tall: [1.5, 1.98] as readonly [number, number], // metres
+  tall: [1.52, 1.96] as readonly [number, number], // metres...
+  small: 0.13, // ...and the share of them that are smaller
   lamps: 0.62, // the share of them that carry a lantern
   hours: { dusk: 0.55, deep: 1, dawn: 0.35 }, // how many of them there are, as the night goes
   mist: 7, // metres at the way's beginning over which they come out of the mist
@@ -94,9 +96,18 @@ export const THRONG = {
   comes: 4.2, // and to come out of it
 
   crawls: 2.35, // radians of the wave that goes up one of them, for each metre it goes
-  /** Undyed wool, slate, peat, rust. */
-  cloaks: [[0.4, 0.36, 0.32], [0.3, 0.32, 0.36], [0.3, 0.25, 0.21], [0.36, 0.27, 0.23], [0.25, 0.25, 0.27]] as readonly Vec3[],
+  /** The celebrant sculpted for it (public/wonders/celebrant.s7m). Its picture is its own; the cloths only lean it a little, one from the next. */
+  sculpt: {
+    fine: 21, // metres within which it is drawn in all its folds
+    bright: 1.55, // its picture is of dark cloth, and the night is dark
+    bowed: 0.42, bows: 0.58, // it was sculpted bowed so far (0 upright, 1 down); and how far the gait bends it from there
+    flame: [0.027, 0.05, 0.31] as readonly [number, number, number], // in its lantern: half as broad, as high, and how far up it stands
+    cloths: [[1.05, 1, 0.94], [0.94, 0.98, 1.08], [0.86, 0.82, 0.78], [1.16, 1.08, 1.02], [0.98, 0.9, 0.86], [0.8, 0.82, 0.88]] as readonly Vec3[],
+  },
+  /** The one made in code, for want of that one: undyed wool, slate, peat, rust. */
+  cloaks: [[0.33, 0.31, 0.28], [0.26, 0.275, 0.3], [0.25, 0.22, 0.19], [0.29, 0.235, 0.205], [0.21, 0.21, 0.225]] as readonly Vec3[],
   lamp: { tint: [1, 0.6, 0.24] as Vec3, reach: 3.3, gain: 1.15, own: 1.9, horn: 1.15, pip: 0.17, strong: 0.95, most: 46 },
+  porch: { shuts: 12, opens: 3.2, closes: 1.3 }, // the church's door: metres from it at which it is shut to him, and the seconds it takes
   /** "Death-fires danced over the tombs, revealing gruesome vistas, though queerly failing to cast any shadows": over the graves by that church. */
   fires: { tint: [0.42, 0.66, 1] as Vec3, size: 0.34, strong: 0.5, reach: 1.9, gain: 0.5, of: 0.75, every: 9 },
 } as const;

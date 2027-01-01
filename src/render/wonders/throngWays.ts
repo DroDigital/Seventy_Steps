@@ -34,7 +34,7 @@ export interface Way {
 
 export interface Town {
   ways: readonly Way[]; // the streets' first
-  door: { x: number; y: number; z: number; yaw: number }; // the church's: in the face of its tower, looking out
+  door: { x: number; y: number; z: number; yaw: number }; // the church's: the middle of its sill, in the face of its tower, looking out
   graves: readonly { x: number; y: number; z: number }[];
 }
 
@@ -110,7 +110,7 @@ const near = (c: Contact, x: number, z: number): boolean => {
   return Math.abs(c.x - x) < r && Math.abs(c.z - z) < r && edgeDistance(c, x, z) < c.reach + 1.5;
 };
 
-function laid(line: XZ[], solid: readonly Contact[], door: boolean): Way {
+function laid(line: XZ[], solid: readonly Contact[], door: boolean, sill: number): Way {
   const n = line.length;
   const [x, y, z, room] = [0, 0, 0, 0].map(() => new Float32Array(n)) as [Float32Array, Float32Array, Float32Array, Float32Array];
   line.forEach((p, i) => {
@@ -118,7 +118,8 @@ function laid(line: XZ[], solid: readonly Contact[], door: boolean): Way {
     z[i] = p.z;
     let [sum, m] = [0, 0];
     for (let k = Math.max(0, i - 2); k <= Math.min(n - 1, i + 2); k++) [sum, m] = [sum + ground(line[k]!.x, line[k]!.z), m + 1];
-    y[i] = sum / m; // (they glide: no step of the ground is felt)
+    const up = smooth(2.6, 0.9, (n - 1 - i) * STEP); // (over the step before the church, and its sill)
+    y[i] = (sum / m) * (1 - up) + sill * up; // (they glide: no step of the ground is felt)
     room[i] = solid.reduce((least, c) => (near(c, p.x, p.z) ? Math.min(least, edgeDistance(c, p.x, p.z)) : least), 3);
   });
   return { n, long: (n - 1) * STEP, x, y, z, room, door };
@@ -151,6 +152,7 @@ export function* layTown(): Generator<void, Town | null> {
   const tower = props.filter((p) => p.kind === 'steeple').sort((a, b) => off(a, church) - off(b, church))[0];
   const [sin, cos] = [Math.sin(church.yaw), Math.cos(church.yaw)];
   const face = tower ? { x: tower.x + sin * tower.d, z: tower.z + cos * tower.d } : { x: church.x + sin * 8, z: church.z + cos * 8 };
+  const sill = tower ? tower.y + 0.42 : ground(face.x, face.z); // (render/steepleShape.ts churchDoor)
   const before = (m: number): XZ => ({ x: face.x + sin * m, z: face.z + cos * m });
 
   const streets = plan.roads.filter((r): r is Road & { name: string } => r.street && !!r.name && off(nearest(r.pts, church).at, church) < 70);
@@ -168,7 +170,7 @@ export function* layTown(): Generator<void, Town | null> {
   const mains: Way[] = [];
   for (const w of T.ways) {
     const l = line(w.streets, w.from);
-    if (l) mains.push(laid(eased(spaced(l), solid, 3), solid, false));
+    if (l) mains.push(laid(eased(spaced(l), solid, 3), solid, false, sill));
     yield;
   }
   if (!mains.length) return null;
@@ -179,7 +181,7 @@ export function* layTown(): Generator<void, Town | null> {
   for (const h of props) {
     if (h.kind !== 'house' || h.civic === 'nave' || shut.has(h)) continue;
     const [at, [, deep]] = [houseFrame(h), houseHalf(h)];
-    const [sill, out] = [at(0, deep - 0.5), at(0, deep + 2.2)];
+    const [inside, out] = [at(0, deep - 0.5), at(0, deep + 2.2)];
     const best = mains.map((w) => {
       const pts = Array.from({ length: w.n }, (_, i) => ({ x: w.x[i]!, z: w.z[i]! }));
       return { w, pts, on: nearest(pts, out) };
@@ -189,15 +191,15 @@ export function* layTown(): Generator<void, Town | null> {
     if (on.d > T.out || (on.d > 1.5 && looks < 0.35) || off(out, face) < 9 || on.i > w.n - 26) continue;
     const join = Math.min(w.n - 12, on.i + 6 + Math.round(on.d / STEP));
     const own = solid.filter((c) => off(c, h) > 0.5 + Math.hypot(h.w, h.d)); // (its own walls and steps do not hold it back)
-    const raw = spaced([sill, out, pts[join]!]);
-    const way = laid(eased([...raw, ...pts.slice(join + 1)], own, 4), own, true);
+    const raw = spaced([inside, out, pts[join]!]);
+    const way = laid(eased([...raw, ...pts.slice(join + 1)], own, 4), own, true, sill);
     if (Array.from({ length: Math.round(raw.length) }, (_, i) => way.room[i]!).some((r, i) => i > 5 && r < 0.35)) continue;
     doors.push({ way, d: on.d });
     yield;
   }
   doors.sort((a, b) => a.d - b.d);
   const graves = props.filter((p) => (p.kind === 'grave' || p.kind === 'cross') && off(p, church) < church.r + 4).map((p) => ({ x: p.x, y: p.y + p.h, z: p.z }));
-  return { ways: [...mains, ...doors.slice(0, T.doors).map((d) => d.way)], door: { ...face, y: ground(before(0.6).x, before(0.6).z), yaw: church.yaw }, graves };
+  return { ways: [...mains, ...doors.slice(0, T.doors).map((d) => d.way)], door: { ...face, y: sill, yaw: church.yaw }, graves };
 }
 
 /** The same, at once. */

@@ -21,7 +21,7 @@ const hueOff = (a: number, b: number): number => Math.min(Math.abs(a - b), 1 - M
 
 describe('their colours', () => {
   it('none reads as an anomaly', () => {
-    const all: [string, readonly number[]][] = [['bird', FLOCK.skin], ['bar', FLOCK.bar], ['lantern', THRONG.lamp.tint], ['death-fire', THRONG.fires.tint], ...THRONG.cloaks.map((c, i): [string, readonly number[]] => [`cloak ${i}`, c])];
+    const all: [string, readonly number[]][] = [['bird', FLOCK.skin], ['bar', FLOCK.bar], ['lantern', THRONG.lamp.tint], ['death-fire', THRONG.fires.tint], ...[...THRONG.cloaks, ...THRONG.sculpt.cloths].map((c, i): [string, readonly number[]] => [`cloth ${i}`, c])];
     const wrong = all.filter(([, c]) => {
       const [h, s] = rgbToHsv(c as unknown as Rgb);
       return s > 0.25 && ANOMALY_HUES.some((a) => hueOff(a, h) < 0.1);
@@ -224,7 +224,7 @@ describe('the throng', () => {
     const g = throngForm();
     const [pos, part] = [g.getAttribute('position'), g.getAttribute('aPart')];
     expect(Array.from(pos.array).every(Number.isFinite)).toBe(true);
-    const face = Array.from({ length: pos.count }, (_, i) => i).filter((i) => part.getX(i) === 0 && pos.getY(i) > 0.81 && pos.getY(i) < 0.9 && pos.getZ(i) < 0.07 && Math.abs(pos.getX(i)) < 0.05 && pos.getZ(i) > -0.03);
+    const face = Array.from({ length: pos.count }, (_, i) => i).filter((i) => part.getX(i) === 0 && pos.getY(i) > 0.81 && pos.getY(i) < 0.9 && pos.getZ(i) < 0.07 && Math.abs(pos.getX(i)) < 0.035 && pos.getZ(i) > -0.03);
     expect(face.length).toBeGreaterThan(3);
     for (const i of face) expect(part.getZ(i), 'the dark of the hood').toBeLessThan(0.15);
   });

@@ -73,7 +73,7 @@ export function createFlock(scene: THREE.Object3D, g: Game, audio: Pick<GameAudi
   const [at, go, wing] = [many('aAt', 4), many('aGo', 4), many('aWing', 3)];
   geo.instanceCount = 0;
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, uSize: { value: new THREE.Vector2(F.size, F.least) }, uSkin: { value: new THREE.Vector3(...F.skin) }, uBar: { value: new THREE.Vector3(...F.bar) }, uCaught: { value: F.sheen } },
+    uniforms: { ...worldUniforms, uSize: { value: new THREE.Vector2(F.size, F.least) }, uSkin: { value: new THREE.Vector3(...F.skin) }, uBar: { value: new THREE.Vector3(...F.bar) }, uCaught: { value: F.sheen }, uCatches: { value: new THREE.Vector2(...F.catches) } },
     vertexShader: FLOCK_VERT, fragmentShader: FLOCK_FRAG, side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, material);
