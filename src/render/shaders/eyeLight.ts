@@ -52,6 +52,7 @@ varying vec2 vAt; // metres from its middle, across the eye's sight
 varying vec3 vSize; // the radii drawn: the eye, its glare, the aureole in the mist
 varying vec4 vPower; // how bright each is: the eye, its glare, its soft glow, the aureole
 varying vec3 vTint;
+varying float vNear; // 0..1: how far it is near enough to be seen as an eye, and not as a point of light
 varying vec3 vDeep; // how far before the lens it is, the soft glow's radius, and how soft the eye's edge is: a pixel at the least, or it would wink as it crossed from one to the next
 ${FOG_GLSL}
 ${MIST_TO_GLSL}
@@ -70,7 +71,8 @@ void main() {
   vSize = vec3(size, glare, wide);
   // The eye itself may be brighter than white; what is scattered about it is not.
   float shed = min(whole, ${n(EYE_LIGHT.burn)} * 1.3);
-  vPower = vec4(whole * through, shed * through * ${n(glare.share)}, aGlow.y * through * nigh, shed * ${n(mist.gain)} * veil * sqrt(through));
+  vNear = smoothstep(${n(EYE_LIGHT.shape.from)}, ${n(EYE_LIGHT.shape.to)}, aEye.w / max(pixel, 1e-4));
+  vPower = vec4(whole * through * mix(1.0, ${n(EYE_LIGHT.shape.power)}, vNear), shed * through * ${n(glare.share)}, aGlow.y * through * nigh, shed * ${n(mist.gain)} * veil * sqrt(through));
   vTint = aLight.rgb;
   float glow = max(aGlow.x, 1.2 * pixel);
   float half_ = max(max(glare, glow * step(0.001, aGlow.y)), wide);
@@ -90,6 +92,7 @@ varying vec2 vAt;
 varying vec3 vSize;
 varying vec4 vPower;
 varying vec3 vTint;
+varying float vNear;
 varying vec3 vDeep;
 // The share of a ball of light, this thick about its middle, that is before what stands at the pixel.
 float before(float metres, float thick) {
@@ -105,6 +108,7 @@ void main() {
     metres = depth >= 0.99999 ? 1e6 : -v.z / v.w;
   }
   float eye = vPower.x * (1.0 - smoothstep(0.81 * vSize.x - vDeep.z, 0.81 * vSize.x + vDeep.z, r)) * before(metres, vSize.x + 0.045);
+  eye *= mix(1.0, pow(max(0.0, 1.0 - r / vSize.x), 0.7), vNear); // (near by it burns from within: its own painted ball is seen through the light, not a disc of it)
   float glare = vPower.y * pow(max(0.0, 1.0 - r / vSize.y), 2.0) * before(metres, vSize.y + 0.045);
   float a = max(0.0, 1.0 - r / vDeep.y);
   float soft = vPower.z * (pow(a, 2.5) * 0.85 + pow(a, 6.0) * 0.35) * before(metres, vDeep.y * sqrt(max(0.0, 1.0 - r * r / (vDeep.y * vDeep.y))));
@@ -112,7 +116,7 @@ void main() {
   float mist = vPower.w * (w * w * 0.55 + pow(w, 6.0) * 0.45) * before(metres, vSize.z * sqrt(max(0.0, 1.0 - r * r / (vSize.z * vSize.z))));
   // Each comes up toward white and never past its own colour; the heart of a fierce one pales.
   float heart = 1.0 - exp(-eye);
-  vec3 light = mix(vTint, vec3(1.0), 0.34 * heart * heart) * heart + vTint * (1.0 - exp(-(glare + mist))) + vTint * soft;
+  vec3 light = mix(vTint, vec3(1.0), mix(0.3, 0.12, vNear) * heart * heart) * heart + vTint * (1.0 - exp(-(glare + mist))) + vTint * soft;
   if (max(max(light.r, light.g), light.b) < 0.004) discard;
   gl_FragColor = vec4(light, 0.0); // (no alpha: it hides nothing of what the picture has there)
 }

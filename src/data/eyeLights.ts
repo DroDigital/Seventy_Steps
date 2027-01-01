@@ -98,6 +98,7 @@ export const EYE_LIGHT = {
   reach: [0.55, 46] as const, // a burning eye goes out between this share of its reach and the whole of it, metres
   least: 0.8, // pixels: the least a lit eye's radius is drawn, however far it stands...
   spent: 0.62, // ...and what it pays for it: its light goes by (its own size over that drawn) to this power
+  shape: { from: 1.4, to: 4.5, power: 0.3 }, // an eye so many pixels in radius begins to be seen as the eye it is, and by so many is: its light has then this share of its power, and is strongest at its middle
   glare: { wide: 3.4, share: 0.085, most: 0.34 }, // the eye's own glare about a light, in radii of it; its share of the light; metres at the most
   mist: {
     gain: 0.42, // the share of the light that the mist before it scatters into an aureole
