@@ -143,22 +143,28 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
    each place is composed; how it moves. All that grows in one picture must look drawn by one hand.
 2. **The land, as data**: `src/data/plantings/<realm>.ts`, one `Planting` (the types, each field told: `src/data/plantings.ts`), and its line in `PLANTINGS`.
    - `places`: a meadow, a hill, a wood's floor, a wall's foot, a road's verge, a water's edge. Each says what it `likes` of `slope`, `shade`, `wall` (1 at a wall's foot), `road` (metres from its edge), `over`
-     (metres over water), `high`; the one that likes a point best, times its `weight`, has it. The commonest has the least weight and likes anything.
+     (metres over water), `high`, `hollow` (metres under the land ten metres about it: a valley's line), `creek` (metres from the nearest of the runnels that wind over flat land and part; they are not in the
+     ground, so a place that likes or shuns them is what draws them) and `off` (metres from the realm's `heart`: the court of the open boss its whole land is laid round, where it is laid round one); the one that
+     likes a point best, times its `weight`, has it. The commonest has the least weight and likes anything.
    - In a place: `floor` (ankle to shin; it **closes** the ground: shares of it that are `form: ''` are ground left open, where a desert or a heath wants it), `drifts` (knee to chest) or, along an edge, `runs`
      (rows, the nearest the edge first), and `tall` (groups of a leader and some lower ones; `share` is of cells of 8 m). Floor and drifts lie beside each other **in the order they are written**, in long bands
      along the slope: write beside each other what looks well beside each other. `thick` is how many of the places for it are taken.
-   - `bands`: how many metres from one band to the next. `glades`: level rounds with one thing in the middle and a rim that is open on one side. `groves`: real trees with colliders, of the library's forms
-     (`render/floraKit.ts`). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
+   - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
+     one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
+     (`render/floraKit.ts`); a list, where a realm has more than one wood. `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks, what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
    - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
      folded and browned by themselves (`HAND`, `b.wither` the colour they brown to). Call `b.mottle()` last. Draw a stand of many in one cell where the far drawing shows it from the side.
    - A form is `make(b, level, rng, n)`: it puts together **one plant one unit high** from strips, cards, faces, blooms and tubes (`sprout.ts`), for three drawings: 0 in full, 1 in a third of the faces, 2 a few
      cards (there it also stands for those beside it that are left out, so make it *broader*). The same `rng` comes to all three: take the same chances in the same order and it is the same plant.
+   - A leaf that is broad is a `vee` (folded along its rib, its halves lit apart), a frond's or a vine's end is `rolled`; a `strip` laid flat to the lens reads as wallpaper. Leave gaps in a mat: what makes a rosette seen
+     is the dark between two.
    - `bows`: all of its drift bow one way. `casts`: the moon throws its shadow (only what stands over 0.75 m does). What hangs is modelled downward from nought. What climbs has `drape` (`drape.ts` makes one of a cell).
    - `heart` is light of its own: under 0.2, and only on what the tale says shines.
-4. **Look**: `node tools/plant_studio.mjs <out.png> --alone <realm> <form> ...` for the plants by themselves in all their drawings; `node tools/plant_studio.mjs <out.png> <x>,<z>,<yaw> ...` for the land with all that stands on
-   it, `--frames 8 --gap 200` to see it move, `--fight 0 --frames 8` to see it go down; then `node tools/plant_shots.mjs` in the running game, for the last word. Judge it at a thumbnail's size too: masses, lines, glades; if it is
+4. **Look**: `node tools/plant_studio.mjs <out.png> --alone <realm> <form> ...` for the plants by themselves in all their drawings, side by side (`--space` apart, the lens set so that they fill it; `--away 4`, `12`, `30`
+   with `--levels 0,1` for what is left of one at that distance, which is what the player has of it); `node tools/plant_studio.mjs <out.png> <x>,<z>,<yaw> ...` for the land with all that stands on
+   it, from the game's own lens behind the investigator (`--near 1` for a quick look at what is near, 2 for the land to the edge of sight), `--frames 8 --gap 200` to see it move, `--fight 0 --frames 8` to see it go down; then `node tools/plant_shots.mjs` in the running game, for the last word. Judge it at a thumbnail's size too: masses, lines, glades; if it is
    noise there, it is noise.
 5. `npx vitest run tests/plantings.test.ts tests/plantForms.test.ts` go through every realm in the two lists.
 
@@ -166,16 +172,18 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
 
 - *Colour.* The realm's grade is laid over all of it, and the anomalies own magenta (.909), purple (.757) and green (.426): a leaf within a tenth of one of those hues must keep its saturation under 0.3. A leaf painted at the colour it
   should have in the picture comes out dark: paint it a third lighter.
+- *The lantern.* It is warm, and a warm light on a silvered blue leaf makes it a green one and on a rose a coral. A plant takes all of a lamp's brightness, at a share, and of its hue the more the paler it is
+  (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares.
 - *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
 - *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one.
 - *Names.* A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
 - *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
 - *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
 
-**How it is made, so that it can be mended.** `world/plantSheet.ts` measures each metre of a chunk once (height, shade, wall, road, water, and `room`: how high it may be grown over); `world/planting.ts` says what grows at any point of it, at
+**How it is made, so that it can be mended.** `world/plantSheet.ts` measures each metre of a chunk once (height, shade, wall, road, water, and `room`: how high it may be grown over: an open boss's court is bare within its wall and before its gate, and grown about to the wall's foot); `world/planting.ts` says what grows at any point of it, at
 three steps; `render/planting/field.ts` sets that down in squares of 8, 16 and 32 m about the investigator, a few milliseconds a frame (`PLANTED.sliceMs`), near, middle and far; where a near square is still to be laid the farther drawing stands
 in for it. `render/planting/stamp.ts` copies a form into a square's one mesh at 32 bytes a point; `shaders/planted.ts` moves it, parts it, lays it low (`clearings.ts` says where) and passes one drawing into the next plant by plant.
-`world/groves.ts` adds the trees and the solid stands after all else of the plan, `render/planting/climbers.ts` the vines and what hangs, `render/planting/petals.ts` the petals. The sheet is painted on a thread of its own the first time the realm is
+A dungeon's hill is no part of the land's ground: `render/planting/hillGrowth.ts` plants it with the same function on a sheet of its own (`Raised`), and `render/hillCover.ts` strews only what lies there. `world/groves.ts` adds the trees and the solid stands after all else of the plan, `render/planting/climbers.ts` the vines and what hangs, `render/planting/petals.ts` the petals. The sheet is painted on a thread of its own the first time the realm is
 come to (`sheets.ts`), and nothing is drawn of it until it is.
 
 ### What was sculpted
@@ -221,8 +229,8 @@ first, which the game's own data holds.)
 or six pointed petals, the head of the lotos and of the lamp-flowers (`render/wonders/`), never a round daisy. *The dome*: what does neither is a low round dome (moss, a fungus cap, a
 cushion of leaves). A plant that is none of the three does not belong here.
 
-**The palette.** Leaf: three tones of one silvered blue-green, deep `#16302f`, mid `#3f6a68`, tip `#a9c6c2` (hue .49 to .5, its saturation held under .3 in what is lit, so that none reads as the anomalies'
-green); they pale toward the tip, as if the moon lay on them. Blossom: **moon-white to pale gold** (`#f2ecd2`, heart `#e9c46a`) and **dusk rose** (`#c98486`, the rose of `public/ground/petals.webp`: the
+**The palette.** Leaf: three tones of one silvered blue-green, deep `#183133`, mid `#43696b`, tip `#a9c5c3` (hue .49 to .5, its saturation held under .3 in what is lit, so that none reads as the anomalies'
+green; the hearts' broad leaves greyer than the rest); they pale toward the tip, as if the moon lay on them. Blossom: **moon-white to pale gold** (`#f2ecd2`, heart `#e9c46a`) and **dusk rose** (`#c98486`, the rose of `public/ground/petals.webp`: the
 petals strewn on this ground have fallen from these plants). Accent, few: a clear **blue** (`#6f93c8`, hue .6). No magenta, no purple, no glowing green. Stems and wood: a cool grey-brown `#5a514e`. The trees wear the same leaf (`DREAM`, `data/propLooks.ts`), with a few boughs in the blossoms' pale gold.
 
 **The family.** (Height in metres; where it grows.)
@@ -231,11 +239,11 @@ petals strewn on this ground have fallen from these plants). Accent, few: a clea
 | --- | --- | --- | --- | --- |
 | *Silverfall* | fine grass in falls, each blade bowed over at the last third, pale at the tip | the "grassy banks"; Sona-Nyl's pastures | 0.25–0.5 | the carpet everywhere but the wood |
 | *Moon-moss* | low domes of moss with threads of pale stalks | the wood's floor | 0.05–0.14 | the wood, the foot of walls and trees |
-| *Hearts-in-sleep* | a low rosette of folded heart-shaped leaves, ribbed in silver | the "humid seas of foliage" | 0.15–0.35 | the wood, walls, the verge's second row |
+| *Hearts-in-sleep* | a low rosette of folded heart-shaped leaves of three sizes, one of every three turned on its side, with the dark between | the "humid seas of foliage" | 0.15–0.35 | the wood, walls, the verge's second row |
 | *Fallen stars* | a mat of small six-pointed moon-white stars a hand above the leaves | the "narcotic flowers"; the lotos's head in little | 0.1–0.2 | glades, verges, about ruins |
-| *Sleepers* | a crozier's neck with one great hanging star on it, its petals half shut | the "narcotic flowers": a flower that sleeps | 0.5–0.8 | meadows, in drifts; glades' rims |
+| *Sleepers* | silver crozier's necks over a low tuft, on each a great hanging star half shut, its petals' tips parting; each turned its own way, a bud to every third | the "narcotic flowers": a flower that sleeps | 0.5–0.8 | meadows, in drifts; glades' rims |
 | *Moonfeather* | tall blowing grass with a bowed pale plume | the "golden valley" | 0.8–1.2 | hills, in seas; ridges |
-| *Undying rose* | low arching canes, each hung along its length with pointed dusk-rose stars | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
+| *Undying rose* | low arching canes with leaf between, and along them sprays of two or three pointed dusk-rose stars, dark in their hollows, some half shut and some spent | *Ex Oblivione*'s "undying roses" | 0.6–1.1 | ruins, walls, Ulthar's fences, glades' rims |
 | *Asphodel* | a spire of white stars opening from below, its tip bowed, over sword leaves | of no tale: the flower of the meadow where the dead walk, in the old poets he dreamed by | 1.0–1.6 | hillsides, in long bands along the slope |
 | *Skai-bells* | a slender bowed spire of blue bells | the accent: the stream under the moon | 0.7–1.1 | by threes and fives, near water and in glades |
 | *Croziers* | fern heads rolled tight on tall bowed necks, and the open fern about them, each frond's end rolled | the "humid seas of foliage" | 0.7–1.5 | the wood, its rim, banks in shade |

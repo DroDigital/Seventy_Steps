@@ -429,7 +429,7 @@ const moonmoss: Form = {
 const hearts: Form = {
   variants: [5, 3, 2], uneven: 0.34,
   make(b, level, r) {
-    const rounds = ([[[5, 1, 0.3, -0.06], [4, 0.68, 0.16, 0.34], [3, 0.42, 0.06, 0.95]], [[4, 1.35, 0.4, 0], [3, 0.9, 0.16, 0.5]], [[4, 3.6, 1.5, 0]]] as const)[level]!;
+    const rounds = ([[[5, 0.82, 0.5, -0.02], [4, 0.6, 0.28, 0.36], [3, 0.4, 0.1, 0.95]], [[4, 1.12, 0.58, 0], [3, 0.78, 0.26, 0.5]], [[4, 3.6, 1.5, 0]]] as const)[level]!;
     let k = Math.floor(r() * 3);
     for (const [n, long0, ring, tilt] of rounds) for (let q = 0; q < n; q++, k++) {
       const yaw = k * 2.4 + (r() - 0.5) * 0.7;
@@ -442,8 +442,8 @@ const hearts: Form = {
       const side = bearing(yaw + Math.PI / 2);
       const roll = k % 3 === 0 ? (r() < 0.5 ? -1 : 1) * between(r, 0.75, 1.25) : 0;
       if (roll && level < 2) b.strip(line, () => long * 0.46, plus({ x: side.x * Math.cos(roll), y: 0, z: side.z * Math.cos(roll) }, UP, Math.sin(roll)), 'heart', { ...o, normal: unit(plus(side, UP, 0.5)) });
-      else if (level === 0) b.vee(line, () => long * 0.48, side, 'heart', 0.5, { ...o, normal: unit(plus(UP, out, 0.35)) });
-      else b.strip(line, () => long * 0.47, side, 'heart', { ...o, normal: unit(plus(UP, out, 0.35)) });
+      else if (level === 0) b.vee(line, () => long * 0.56, side, 'heart', 0.32, { ...o, normal: unit(plus(UP, out, 0.35)) });
+      else b.strip(line, () => long * 0.53, side, 'heart', { ...o, normal: unit(plus(UP, out, 0.35)) });
       if (level === 0) b.strip([v(0, 0, 0), plus(foot, out, long * 0.14)], () => 0.028, side, 'stem', { light: [0.3, 0.62] });
     }
   },
