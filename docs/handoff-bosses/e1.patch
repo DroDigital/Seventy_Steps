@@ -885,6 +885,58 @@ index 922f444be..db00025be 100644
 +  const end = lower ? mean(F[f + 3], F[m + 3]) : mean(F[f], F[m]);
    return top + (end - top) * HELD_AT[h % HELD_AT.length];
  }
+diff --git a/src/render/models/hangsOn.ts b/src/render/models/hangsOn.ts
+new file mode 100644
+index 000000000..d80195826
+--- /dev/null
++++ b/src/render/models/hangsOn.ts
+@@ -0,0 +1,46 @@
++/**
++ * Which points of a body's skin hang on which of its bones, and which of those stand out the furthest (docs/BOSS_MOTION.md; 2027-01-01).
++ * Whatever is kept out of the ground or lies on it is felt for by a few points of its skin, and each that asked went over all of that again
++ * for every bone of it: a quarter of a second for Cthulhu, as he was made. It is gone over once for a model. Pure numbers, no Three.js.
++ */
++
++import type { CreatureModel } from './modelFormat';
++
++/** Every way there is: along each axis, and between them. */
++const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z, Math.hypot(x, y, z)] as const))).filter(([, , , long]) => long);
++
++const known = new WeakMap<CreatureModel, ReadonlyMap<number, readonly number[]>>();
++
++/** The points of the skin of `model` by the bone each hangs on more than on any other. */
++export function hangsOn(model: CreatureModel): ReadonlyMap<number, readonly number[]> {
++  const had = known.get(model);
++  if (had) return had;
++  const on = new Map<number, number[]>();
++  known.set(model, on);
++  const lod = model.lods[0];
++  if (!lod) return on;
++  const { bones, weights, verts } = lod;
++  for (let v = 0; v < verts; v++) {
++    let most = v * 4;
++    for (let k = 1; k < 4; k++) if (weights[v * 4 + k] > weights[most]) most = v * 4 + k;
++    const all = on.get(bones[most]);
++    if (all) all.push(v);
++    else on.set(bones[most], [v]);
++  }
++  return on;
++}
++
++/** Those of the points `of` the skin of `model` that stand out the furthest, one each way there is. */
++export function furthest(model: CreatureModel, of: readonly number[]): number[] {
++  const { pos } = model.lods[0];
++  const out = new Set<number>();
++  for (const [x, y, z, long] of WAYS) {
++    let [far, at] = [-Infinity, -1];
++    for (const v of of) {
++      const d = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / long;
++      if (d > far) [far, at] = [d, v];
++    }
++    if (at >= 0) out.add(at);
++  }
++  return [...out];
++}
 diff --git a/src/render/models/life/bound.ts b/src/render/models/life/bound.ts
 index c02c06aa3..2fc6cc441 100644
 --- a/src/render/models/life/bound.ts
@@ -1023,7 +1075,7 @@ index 81434e95a..12f5a778d 100644
    /** Writes what the place of `bone` in `stand` asks of its pose. */
 diff --git a/src/render/models/life/deathFall.ts b/src/render/models/life/deathFall.ts
 new file mode 100644
-index 000000000..74661484c
+index 000000000..76b14ac1a
 --- /dev/null
 +++ b/src/render/models/life/deathFall.ts
 @@ -0,0 +1,232 @@
@@ -1038,11 +1090,11 @@ index 000000000..74661484c
 + */
 +
 +import { DEATH_FALL } from '../../../data/motion/motionTuning';
++import { furthest, hangsOn } from '../hangsOn';
 +import type { CreatureModel } from '../modelFormat';
 +import type { Pose } from '../modelPose';
 +import { lifted } from './clear';
 +import { near, smooth } from './drift';
-+import { furthest, hangsOn } from './hangsOn';
 +import { hingesOf, reach, type Limb } from './limb';
 +import { staffsOf, underneath, type Rig } from './rig';
 +import { placeOn, type Stand } from './stand';
@@ -1564,58 +1616,6 @@ index 60a623a06..05f0b6b70 100644
        rig.hands.forEach(({ bones, below }, i) => {
          const { turn, fingers } = lain[i].drawn;
          const end = bones[bones.length - 1] * 4;
-diff --git a/src/render/models/life/hangsOn.ts b/src/render/models/life/hangsOn.ts
-new file mode 100644
-index 000000000..526ba676a
---- /dev/null
-+++ b/src/render/models/life/hangsOn.ts
-@@ -0,0 +1,46 @@
-+/**
-+ * Which points of a body's skin hang on which of its bones, and which of those stand out the furthest (docs/BOSS_MOTION.md; 2027-01-01).
-+ * Whatever is kept out of the ground or lies on it is felt for by a few points of its skin, and each that asked went over all of that again
-+ * for every bone of it: a quarter of a second for Cthulhu, as he was made. It is gone over once for a model. Pure numbers, no Three.js.
-+ */
-+
-+import type { CreatureModel } from '../modelFormat';
-+
-+/** Every way there is: along each axis, and between them. */
-+const WAYS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z, Math.hypot(x, y, z)] as const))).filter(([, , , long]) => long);
-+
-+const known = new WeakMap<CreatureModel, ReadonlyMap<number, readonly number[]>>();
-+
-+/** The points of the skin of `model` by the bone each hangs on more than on any other. */
-+export function hangsOn(model: CreatureModel): ReadonlyMap<number, readonly number[]> {
-+  const had = known.get(model);
-+  if (had) return had;
-+  const on = new Map<number, number[]>();
-+  known.set(model, on);
-+  const lod = model.lods[0];
-+  if (!lod) return on;
-+  const { bones, weights, verts } = lod;
-+  for (let v = 0; v < verts; v++) {
-+    let most = v * 4;
-+    for (let k = 1; k < 4; k++) if (weights[v * 4 + k] > weights[most]) most = v * 4 + k;
-+    const all = on.get(bones[most]);
-+    if (all) all.push(v);
-+    else on.set(bones[most], [v]);
-+  }
-+  return on;
-+}
-+
-+/** Those of the points `of` the skin of `model` that stand out the furthest, one each way there is. */
-+export function furthest(model: CreatureModel, of: readonly number[]): number[] {
-+  const { pos } = model.lods[0];
-+  const out = new Set<number>();
-+  for (const [x, y, z, long] of WAYS) {
-+    let [far, at] = [-Infinity, -1];
-+    for (const v of of) {
-+      const d = (x * pos[v * 3] + y * pos[v * 3 + 1] + z * pos[v * 3 + 2]) / long;
-+      if (d > far) [far, at] = [d, v];
-+    }
-+    if (at >= 0) out.add(at);
-+  }
-+  return [...out];
-+}
 diff --git a/src/render/models/life/leant.ts b/src/render/models/life/leant.ts
 new file mode 100644
 index 000000000..2c1c14479
@@ -2432,7 +2432,7 @@ index 3ff69eb5e..ccfb8299f 100644
    for (let v = 0; v < verts; v++) {
 diff --git a/src/render/models/life/onLegs.ts b/src/render/models/life/onLegs.ts
 new file mode 100644
-index 000000000..b809940be
+index 000000000..5f63931ba
 --- /dev/null
 +++ b/src/render/models/life/onLegs.ts
 @@ -0,0 +1,120 @@
@@ -2449,11 +2449,11 @@ index 000000000..b809940be
 +
 +import { DROP, ON_LEGS } from '../../../data/motion/motionTuning';
 +import type { Motion } from '../../../data/motion/motionTypes';
++import { furthest, hangsOn } from '../hangsOn';
 +import type { CreatureModel, ModelClip } from '../modelFormat';
 +import { createPose, sampleClip, type Pose } from '../modelPose';
 +import { lifted, lowestOf, type Point } from './clear';
 +import { smooth } from './drift';
-+import { furthest, hangsOn } from './hangsOn';
 +import type { Limb } from './limb';
 +import { underneath, type Rig } from './rig';
 +import { carryBone, createStand, solveStand, type Stand } from './stand';
@@ -3203,10 +3203,16 @@ index 000000000..853b8d3fc
 +  };
 +}
 diff --git a/src/render/models/lying.ts b/src/render/models/lying.ts
-index e5e0b46b9..6efb72c8b 100644
+index e5e0b46b9..b649cc5f6 100644
 --- a/src/render/models/lying.ts
 +++ b/src/render/models/lying.ts
-@@ -11,21 +11,44 @@ import type { CreatureModel } from './modelFormat';
+@@ -6,26 +6,48 @@
+  */
+ 
+ import { LIES } from '../../data/motion/motionTuning';
++import { hangsOn } from './hangsOn';
+ import type { CreatureModel } from './modelFormat';
+ 
  const DEG = Math.PI / 180;
  
  export interface Lying {
@@ -3235,17 +3241,15 @@ index e5e0b46b9..6efb72c8b 100644
 +const known = new WeakMap<CreatureModel, Map<string, Omit<Lying, 'kept' | 'way' | 'round' | 'was' | 'goes' | 'free' | 'sunk' | 'under'>>>();
 +
 +/** How far the skin of bone `b` goes down from the line of its link, `way` from its joint at rest: all but the tenth of it that goes furthest, metres. */
-+function hangsBelow({ bones, lods }: CreatureModel, b: number, way: readonly number[]): number {
-+  const skin = lods[0];
++function hangsBelow(model: CreatureModel, b: number, way: readonly number[]): number {
++  const skin = model.lods[0];
 +  if (!skin) return 0;
-+  const { pos, bones: on, weights, verts } = skin;
-+  const { at } = bones[b];
++  const { pos, weights } = skin;
++  const { at } = model.bones[b];
 +  const long2 = way[0] ** 2 + way[1] ** 2 + way[2] ** 2 || 1;
 +  const down: number[] = [];
-+  for (let v = 0; v < verts; v++) {
-+    const o = v * 4;
-+    const mine = [0, 1, 2, 3].reduce((sum, k) => sum + (on[o + k] === b ? weights[o + k] : 0), 0);
-+    if (mine < 128) continue;
++  for (const v of hangsOn(model).get(b) ?? []) {
++    if (Math.max(weights[v * 4], weights[v * 4 + 1], weights[v * 4 + 2], weights[v * 4 + 3]) < 128) continue; // (what hangs as much on its neighbours is theirs too)
 +    const [x, y, z] = [pos[v * 3] - at[0], pos[v * 3 + 1] - at[1], pos[v * 3 + 2] - at[2]];
 +    down.push((way[1] * (x * way[0] + y * way[1] + z * way[2])) / long2 - y);
 +  }
@@ -3254,7 +3258,7 @@ index e5e0b46b9..6efb72c8b 100644
  
  /** What of `model` lies on the ground where it comes down to it: the bones of the names `lies`. */
  export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
-@@ -55,19 +78,25 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
+@@ -55,19 +77,25 @@ export function lyingOf(model: CreatureModel, lies: RegExp): Lying {
        if (Math.hypot(...way) < LIES.least * height && up >= 0) way = from.map((v, c) => 0.8 * (v - bones[up].at[c]));
        long[i] = Math.hypot(...way);
        way.forEach((v, c) => (dir[i * 3 + c] = v / (long[i] || 1)));
@@ -3284,7 +3288,7 @@ index e5e0b46b9..6efb72c8b 100644
    const level = straight(high, long);
    const round = long / (LIES.bows * DEG); // the bow it comes down in
    const x = high / round;
-@@ -93,17 +122,28 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -93,17 +121,28 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    const long = l.long[i] * scale;
    const [ux, uy, uz] = [V.x, V.y, V.z];
    const over = high - l.over[i] * scale;
@@ -3318,7 +3322,7 @@ index e5e0b46b9..6efb72c8b 100644
    const qx = pw * lx + px * lw + py * lz - pz * ly;
    const qy = pw * ly - px * lz + py * lw + pz * lx;
    const qz = pw * lz + px * ly - py * lx + pz * lw;
-@@ -111,6 +151,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
+@@ -111,6 +150,34 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
    return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
  }
  
@@ -3353,7 +3357,7 @@ index e5e0b46b9..6efb72c8b 100644
  /** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
  export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
    pointed([qx, qy, qz, qw], dir, o);
-@@ -135,22 +203,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
+@@ -135,22 +202,48 @@ export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): v
    V.z = dz + 2 * (qw * cz + qx * cy - qy * cx);
  }
  
@@ -3408,7 +3412,7 @@ index e5e0b46b9..6efb72c8b 100644
  /** Raises `V` to the level `least` the ground has it at (the sine of it). Whether it had to. */
  function down(l: Lying, i: number, least: number, dt: number): boolean {
    if (V.y >= least) return false;
-@@ -176,41 +270,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
+@@ -176,41 +269,64 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
  }
  
  /** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */
