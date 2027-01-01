@@ -83,9 +83,9 @@ export const KN_YAN: Planting = {
     rings: [
       { wide: 0.2, floor: [moss(1)] },
       { wide: 0.16, floor: [bluets(1, 0.3)] },
-      { wide: 0.12, floor: [moss(1)] },
-      { wide: 0.2, floor: [sward(1, 0.12, 0.2)], stand: [dials(1, 0.6, 0.95, 1)] },
-      { wide: 0.12, floor: [moss(1)] },
+      { wide: 0.14, floor: [moss(1)] },
+      { wide: 0.2, floor: [bluets(1, 0.26)], stand: [dials(1, 0.6, 0.95, 1)] },
+      { wide: 0.1, floor: [moss(1)] },
       { wide: 0.2, floor: [sward(1, 0.14, 0.24)], stand: [tails(1, 0.7, 1.15, 1)] },
     ],
     rim: [briers(0.5, 0.7), open(0.5)],

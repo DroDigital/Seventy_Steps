@@ -290,7 +290,7 @@ const bluets: Form = {
       if (level === 0) {
         wheelAt(b, at, half, half * 0.34, 6, 'dish', r(), 1.02, { heart: 0.05 });
         b.strip([v(at.x * 0.7, 0.05, at.z * 0.7), at], () => 0.018, bearing(turn + 1.5), 'reed', { ...STILL, light: [0.5, 0.9] });
-      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, 'dish', { ...STILL, light: [1, 1], heart: [0.05, 0.05] }, r() * 6);
+      } else b.face(at, v((r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4), half, 'dish', { ...STILL, light: level === 1 ? [1.1, 1.1] : [1.28, 1.28], heart: level === 1 ? [0.06, 0.06] : [0.09, 0.09] }, r() * 6);
     }
   },
 };
@@ -300,7 +300,8 @@ const dials: Form = {
   variants: [5, 3, 2], casts: true, uneven: 0.08,
   make(b, level, r) {
     if (level === 2) {
-      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 1, 'dials', 1, { ...STILL, light: [0.5, 1.04], heart: [0, 0.03] });
+      for (const turn of [0.3, 1.8]) b.card(v(0, -0.03, 0), turn, 1, 0.03, 1, 'dials', 1, { ...STILL, light: [0.5, 1.3], heart: [0, 0.07] });
+      b.face(v(0, 0.86, 0), LIT, 0.34, 'dish', { ...STILL, light: [1.28, 1.28], heart: [0.09, 0.09] }, r() * 6);
       return;
     }
     const n = level === 0 ? 5 : 3;
