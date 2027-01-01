@@ -131,10 +131,10 @@ index 53dea23cf..3ecb91683 100644
  
 diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
 new file mode 100644
-index 000000000..c7b04cf15
+index 000000000..acb3a04ea
 --- /dev/null
 +++ b/src/data/solidTuning.ts
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,90 @@
 +/**
 + * How a great adversary's body stands in the investigator's way (systems/solid.ts, docs/BOSS_SOLID.md). The author, 2026-12-31: "Every part of the
 + * boss should have collision, so the investigator can't clip through." Pure data.
@@ -157,6 +157,7 @@ index 000000000..c7b04cf15
 +
 +  // A blow is a hit, not a push.
 +  lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
++  trail: 14, // ...and for which, once it can strike no more, they go by him still: one that has struck him does not drag him round with it to the body's side, out of the way of the blow that follows
 +
 +  keeps: 0.3, // metres within a blow's reach that the limbs of one that draws back for it leave him at: they do not put him out of it before it is struck
 +
@@ -200,8 +201,8 @@ index 000000000..c7b04cf15
 +
 +export const isLimb = (part: string, radius: number): boolean => LIMB.test(part) || (part === 'trunk' && radius < FEELS);
 +
-+/** Limbs of one kind go together: the arm with the hand that strikes, on its own side. */
-+const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/];
++/** Limbs of one kind go together: the arm with the hand that strikes, on its own side; the tail with the coil it ends. */
++const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/, /^(tail|rattle|coil)/];
 +const CORE = /^(mass|body|belly|hips|chest|breast|torso|robe|mantle|cloud|core|root$|rim|domes|stone|cloth|shroud|cape|cloak|coat|womb|globe|middle|vapour|column|rump|back|plate)/;
 +const side = (part: string): string => /[a-z_]([LR])\d*$/.exec(part)?.[1] ?? '';
 +
@@ -1106,10 +1107,10 @@ index 9fda69324..4d46d3610 100644
          continue;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 new file mode 100644
-index 000000000..01b492763
+index 000000000..340831444
 --- /dev/null
 +++ b/src/systems/solid.ts
-@@ -0,0 +1,740 @@
+@@ -0,0 +1,748 @@
 +/**
 + * Every part of a great adversary is solid to the investigator (the author, 2026-12-31: "Every part of the boss should have collision, so the
 + * investigator can't clip through"): its trunk, limbs, neck, tail, wings, coils and ropes, posed as it stands now (solidPose.ts), against his whole
@@ -1493,7 +1494,7 @@ index 000000000..01b492763
 +    const ba = c.actor.get(id);
 +    const bdef = ba && moveDef(ba);
 +    const hit = bdef?.hit;
-+    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] && !ba!.hits.has(who) ? strikersOf(body, ba!.move!) : undefined;
++    const strikes = !!hit && ba!.frame >= hit.window[0] - SOLID.lead && ba!.frame < hit.window[1] + SOLID.trail ? strikersOf(body, ba!.move!) : undefined;
 +    if (hit && ba!.frame < hit.window[1] && !ba!.hits.has(who)) [blowX, blowZ, blowFar] = [t.pos.x, t.pos.z, comesTo(hit, bdef!.motion, ba!.frame) + radius - SOLID.keeps];
 +    const pull = bdef?.pull && inWindow(bdef.pull.window, ba!.frame) ? bdef.pull : undefined;
 +    const pulls = !!pull && Math.hypot(t.pos.x - tr.pos.x, t.pos.z - tr.pos.z) > (pull.rim ?? body.radius + 0.8); // (drawn in past its limbs to the heart of it, where they hold him off again: strikes.ts)
@@ -1603,8 +1604,16 @@ index 000000000..01b492763
 +    const d = depthOf(near, k * 7, at.x, y, at.z, radius, height, midX[k], midZ[k]);
 +    if (d > deep) [deep, nx, nz] = [d, outX, outZ];
 +  }
-+  const back = Math.min(deep, (t.pos.x - t.prev.x) * nx + (t.pos.z - t.prev.z) * nz - bears);
++  const [sx, sz] = [t.pos.x - t.prev.x, t.pos.z - t.prev.z];
++  const into = sx * nx + sz * nz;
++  const back = Math.min(deep, into - bears);
 +  if (back <= 1e-4) return;
++  const [hx, hz] = [at.x - t.prev.x, at.z - t.prev.z];
++  if ((sx * hx + sz * hz) / (Math.hypot(sx, sz) * Math.hypot(hx, hz) || 1) > Math.cos(SOLID.faces)) { // it came for him, and stops where it has him: put off to the side along his skin it went round him, and bit at nothing
++    t.pos.x -= (sx * back) / into;
++    t.pos.z -= (sz * back) / into;
++    return;
++  }
 +  t.pos.x -= nx * back;
 +  t.pos.z -= nz * back;
 +}
@@ -2150,6 +2159,55 @@ index 000000000..5750003de
 +
 +/** From now on the investigator of `g` is held off where they are drawn, as in the game with its models loaded; without this, by their clips, as where they are not. */
 +export const asDrawn = (g: Game): void => holdAsDrawn(g, picturesOf(g));
+diff --git a/tests/bossPlace.test.ts b/tests/bossPlace.test.ts
+index e550636a1..2bac7fc0c 100644
+--- a/tests/bossPlace.test.ts
++++ b/tests/bossPlace.test.ts
+@@ -46,7 +46,14 @@ function putDown(id: string, x = 6, z = 6): { g: Game; player: Entity; e: Entity
+   return { g, player, e };
+ }
+ 
+-/** The investigator walks at it, and on, for `ticks`. */
++/** Another creature, with no will of its own. */
++function another(g: Game): Entity {
++  const e = spawnCreature(g, 'deep_one', { x: -20, z: 20, yaw: 0 })!;
++  g.ecs.c.brain.delete(e);
++  return e;
++}
++
++/** `player` walks at it, and on, for `ticks`. */
+ function walkInto(g: Game, player: Entity, e: Entity, ticks: number): void {
+   const to = g.ecs.c.transform.get(e)!;
+   const at = { ...to.pos };
+@@ -76,20 +83,25 @@ describe('nothing pushes about what cannot walk', () => {
+     expect(g.ecs.c.shove.has(e), 'and the wind is spent').toBe(false);
+   });
+ 
+-  it('one that can walk gives way still, and so does what has left its chair', () => {
++  it('one that can walk gives way still to another creature, and so does what has left its chair; and not to the investigator, who is stopped at its skin (2026-12-31: docs/BOSS_SOLID.md)', () => {
+     const { g, player, e } = putDown('joseph_curwen');
+     const { pos } = g.ecs.c.transform.get(e)!;
+     const z = pos.z;
+     walkInto(g, player, e, 180);
++    expect(pos.z).toBeLessThan(z + 0.02);
++    expect(g.ecs.c.transform.get(player)!.pos.z).toBeLessThan(z);
++    place(g, player, -20, -20, 0);
++    walkInto(g, another(g), e, 180);
+     expect(pos.z).toBeGreaterThan(z + 0.3);
+ 
+     const chair = putDown('whisperer');
+     const at = chair.g.ecs.c.transform.get(chair.e)!.pos;
+-    walkInto(chair.g, chair.player, chair.e, 60);
++    const who = another(chair.g);
++    walkInto(chair.g, who, chair.e, 60);
+     expect(at.z).toBe(6);
+     morph(chair.g, chair.e, 'whisperer', 'eldritch');
+     expect(chair.g.ecs.c.body.get(chair.e)!.placed).toBeUndefined();
+-    walkInto(chair.g, chair.player, chair.e, 180);
++    walkInto(chair.g, who, chair.e, 180);
+     expect(at.z).toBeGreaterThan(6.3);
+   });
+ });
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 new file mode 100644
 index 000000000..99f0ee0b3
