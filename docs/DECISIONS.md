@@ -9415,6 +9415,21 @@ The author: "Please ensure the lantern does not clip through the character's coa
 - Dependabot alerts 33 and 34 affected the SDL installer's separate `node-tar` alias. It now requires tar 8.2.4 or later in 8.x. For alert 36, `@electron/asar` 4.3.4 still asks for glob 14, so its override selects glob 15.0.21. Remove that override when ASAR takes a patched version itself.
 - Both TypeScript checks and all 32 worker and packaging tests passed. After a clean install with scripts disabled, both npm audits reported zero vulnerabilities. The Linux SDL archive unpacked with its library links flattened, and a nested file was packed into an ASAR and read back.
 
+## 2027-01-01, the main story searched in every order (the author, of a programming language called Blood: "could this be used on the game in any way that it would improve it ?", and of the one idea worth having from it: "Add the story search")
+
+- **The language itself is not used.** It is a general one that makes native code and WebAssembly, and calls itself early pre-alpha, with no promise that what is written in it today works tomorrow. The simulation takes 1.4 ms of a step's 16.7 in the cloud's container (`tools/sim_bench.mjs`), and the
+  physics of the fallen is WebAssembly already. Its sounds are made in code, which the author had replaced by recordings on 31 December.
+- **What was worth having**: its tests can try *every* state a thing can come to, and not some of them. The main line has been shut three times (rounds 24, 68 and 70), and was held since by ten orders of play written by hand (`tests/endingPaths.test.ts`).
+- **What was done** (`tests/storyStates.ts`, `tests/storySearch.test.ts`; no dependency, nothing in the game changed). From a new game, everything of the main story that can be done is done, in every order, by the game's own quests. In each situation: the journal says something; what it leads to can be done, now; no ending is shut for
+  good, but the Guide's by its death; doing only as the journal says comes to an ending; and a save and a load change nothing (tried once for each set of stages, for a whole world wakes each time).
+- **Nothing of it is listed by hand.** The moves are the main quests' goals, whoever begins one and whoever keeps a door; the ways are the gates, the stair and the veils on the dungeons' rooms. So a new stage or door is searched as soon as it is written, and a kind of goal the main line never had stops the test until it is told how
+  that is done. A first try had the doors written in by hand, and had forgotten Nasht, who keeps the way down to the Dreamlands.
+- **Insight counts as not there** where the journal must lead on: it can be spent (round 70). Her Formulae pass, because that quest can go on without them.
+- **Found**: no fault. 6,546 situations, 34,691 moves between them, all three endings, and nineteen things to do at the most for whoever only follows the journal.
+- **Whether it would see one** is tested too, by faults made on purpose: a main line that ends at the Threshold (round 70), a span to the Guide that wants insight (round 70), a door of Kadath that asks for more seals than the journal does, and two horrors that each wait for the other to fall.
+- **What it costs**: some ten seconds of `npm run check`, five of them for the whole search.
+- **What fell short.** It sees what the story allows, and not whether a body can walk there within a realm, nor whether a fight can be won: other tests do. The side quests are not in it, for their orders are too many to try each; `tests/sideQuests.test.ts` draws 150 of them by lot.
+
 ## 2027-01-01, the helper beside the game on a Mac (the author: "Can you remove the seventy steps helper window without sacrificing quality or performance?", "I think its an electron helper", "does this helper only opens on Mac or windows and linux too ?")
 
 - **What it was.** The process that reads the controllers (`desktop/padWorker.js`, round 36) runs in Electron's helper app, which asks macOS for no icon (`LSUIElement`). SDL (2.32.8, `SDL_cocoaevents.m`) undoes that as it starts: `Cocoa_RegisterApp` makes the process an ordinary app (an icon in the Dock, a menu bar, a place in Cmd+Tab),
