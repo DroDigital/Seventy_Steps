@@ -12,7 +12,7 @@ import type { Family, Form } from '../family';
 import { bearing, cross, plus, stemLine, unit, v, type Make } from '../sprout';
 import { among, between, by, CROWD, dome, leaf, plain, sheer, stand, UP, type Tones } from './handful';
 
-const SALT: Tones = [hex('#5a4733'), hex('#9c7d5a'), hex('#d2b088')]; // the salt hay, and all that is cured and bleached
+const SALT: Tones = [hex('#54432f'), hex('#927453'), hex('#c6a47c')]; // the salt hay, and all that is cured and bleached
 const OLIVE: Tones = [hex('#29291d'), hex('#5f5c42'), hex('#a8a07a')]; // what is still alive
 const OX: Tones = [hex('#3f1815'), hex('#8a3224'), hex('#ad5e40')]; // the glasswort, and a leaf that has turned
 const WEED: Tones = [hex('#15140f'), hex('#37311f'), hex('#84743f')]; // what the tide has left, wet
@@ -57,7 +57,7 @@ function lock(p: Pen, r: Rng, sway: number): void {
       const y = from + long * (q / 11);
       return [64 + side * 46 + sway * 20 * Math.sin((y / 512) * Math.PI * 1.7) - side * 8 * (y / 512) + (r() - 0.5) * 2.4, Math.min(508, y)];
     });
-    p.stroke(line, (t) => 1.9 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.72 + 0.34 * back) * (0.93 + 0.1 * Math.sin(side * 15 + sway * 3)), 0.14 + 0.4 * (from / 512), between(r, 0.6, 1)), 0.97);
+    p.stroke(line, (t) => 1.9 * Math.min(1, 0.3 + t * 5) * (1 - t) ** 0.6 + 0.5, plain(r() < 0.3 - 0.2 * back ? OLIVE : SALT, (0.68 + 0.36 * back) * (0.93 + 0.1 * Math.sin(side * 15 + sway * 3)), 0.14 + 0.4 * (from / 512), between(r, 0.6, 1)), 0.97);
   }
 }
 
@@ -156,7 +156,7 @@ function paint(b: Brush): void {
         const y = 128 + t0 * 112 + long * (q / 7);
         return [128 + u * wide + 15 * Math.sin(y * 0.021 + 1) + 6 * Math.sin(y * 0.05 + u * 4), Math.min(252, y)];
       });
-      p.stroke(line, (t) => 1.9 * (1 - t) ** 0.6 + 0.5, plain(SALT, (0.66 + 0.34 * back) * (0.86 + 0.2 * Math.sin(u * 11 + line[3]![1] * 0.02)), 0.1, between(r, 0.6, 1)));
+      p.stroke(line, (t) => 1.9 * (1 - t) ** 0.6 + 0.5, plain(r() < 0.42 - 0.3 * back ? OLIVE : SALT, (0.62 + 0.36 * back) * (0.84 + 0.22 * Math.sin(u * 11 + line[3]![1] * 0.02)), 0.1, between(r, 0.56, 1)));
     }
   }
   {
@@ -624,7 +624,7 @@ const drowned: Form = {
       return;
     }
     const stem = Array.from({ length: 6 }, (_, q) => v(0.02 * Math.sin(q * 2 + r()), (q / 5) * 0.99 - 0.02, 0.16 * (q / 5) ** 1.5));
-    b.tube(stem, tapered(0.019, 0.003), by(level, 5, 3, 3), 'pole', { light: [0.74, 1.06], flex: 0.4 });
+    b.tube(stem, tapered(0.019, 0.003), by(level, 5, 3, 3), 'pole', { light: [0.66, 0.96], flex: 0.4 });
     for (let k = 0; k < by(level, 21, 11, 0); k++) {
       const t = 0.16 + 0.8 * (k / by(level, 21, 11, 1));
       const at = stem[Math.round(t * 5)]!;
@@ -634,7 +634,7 @@ const drowned: Form = {
       const end = plus(plus(from, bearing(yaw * 0.7), reach), UP, reach * between(r, 0, 0.5));
       const mid = plus(v((from.x + end.x) / 2, (from.y + end.y) / 2, (from.z + end.z) / 2), UP, -0.02);
       const [phase, side] = [r(), unit(plus(UP, bearing(yaw + 1.57), 0.5))];
-      b.strip([from, mid, end], tapered(0.009, 0.003), side, 'pole', { light: [0.8, 1.04], flex: 0.4, bough: [0, 0.03], phase });
+      b.strip([from, mid, end], tapered(0.009, 0.003), side, 'pole', { light: [0.7, 0.94], flex: 0.4, bough: [0, 0.03], phase });
       if (level === 0) for (const s of [-1, 1]) { // (its own twigs, as bare)
         const at2 = plus(v((mid.x + end.x) / 2, (mid.y + end.y) / 2, (mid.z + end.z) / 2), UP, s * 0.004);
         b.strip([at2, plus(plus(at2, bearing(yaw * 0.7 + s * between(r, 0.5, 1)), reach * 0.42), UP, reach * between(r, -0.1, 0.42))], tapered(0.005, 0.002), UP, 'pole', { light: [0.84, 1.06], flex: 0.4, bough: [0.03, 0.05], phase });
