@@ -1,0 +1,102 @@
+/**
+ * The living wonders of two towns (2027-01-01; docs/SKIES.md, Part II): the flock over the university, and the throng of Kingsport. Render only (render/wonders/flock.ts, throng.ts): they
+ * read the game and write none of it. Colours are display sRGB (tests/wondersTown.test.ts).
+ */
+
+import type { Vec3 } from './tuning';
+
+/**
+ * The flock over Miskatonic's library (render/wonders/flockLife.ts). The Dunwich Horror, where Wilbur Whateley dies on its floor: "Outside the window the shrilling of the whippoorwills had
+ * suddenly ceased, and above the murmurs of the gathering crowd there came the sound of a panic-struck whirring and fluttering. Against the moon vast clouds of feathery watchers rose and
+ * raced from sight, frantic at that which they had sought for prey."
+ */
+export const FLOCK = {
+  region: 'hub',
+  house: 'library', // the dungeon they sit about
+  of: 640, // how many there are
+  every: [200, 340] as readonly [number, number], // seconds from one time to the next...
+  first: [38, 60] as readonly [number, number], // ...and from when he first stands in their land to the first
+  waits: 75, // seconds more they wait for him to look their way
+  sees: 0.95, // radians to either side of where he looks that count as that
+  roof: 7.4, // metres from the library's floor to its ridge
+  near: 30, // metres from the middle of the library: nearer than this he could not see them for its walls
+  far: 210, // and farther than this they would be specks
+
+  // what is heard: their calling, a silence, and then their wings
+  calls: [{ at: -15.5, gain: 0.5 }, { at: -8.4, gain: 0.85 }] as readonly { at: number; gain: number }[], // seconds before they go up (the recording is 7.3 s long)
+  wings: [{ at: 0, gain: 0.8, pitch: 0.86 }, { at: 0.35, gain: 1, pitch: 1.05 }, { at: 0.95, gain: 0.9, pitch: 0.94 }, { at: 1.8, gain: 0.55, pitch: 1.12 }] as readonly { at: number; gain: number; pitch: number }[],
+  range: 260, // metres at which that can no longer be heard
+
+  // how they fly
+  perch: [4, 36] as readonly [number, number], // metres from the middle of its roof they sit: on it, and in the trees about it
+  burst: [0, 1.5] as readonly [number, number], // seconds over which most of them start...
+  late: 4.5, // ...and the last
+  leap: 9, // m/s upward as they start
+  cruise: 12.5, // m/s
+  race: 25, // and as they make off
+  stalls: 6.5, // and never slower than this, once it is up
+  hears: 7, // how many of its neighbours each one minds: starlings mind six or seven, however far off those are
+  room: 2.1, // metres it keeps from them
+  stirs: 5.2, // m/s²: how strongly the air folds them
+  climbs: 2.4, // m/s upward as they make off
+  turns: 17, // m/s²: how hard it can turn
+  wide: 11, // metres from where the cloud is bound within which a bird goes its own way
+  over: 15, // metres over the land below which none of them flies once it is up
+  high: 24, // metres over the library they gather at
+  before: [62, 104] as readonly [number, number], // metres from the eye at which they cross the moon
+  sweep: 21, // metres to either side of it they swing
+  dances: 15, // seconds they turn about before it
+  gone: 330, // metres from the eye: out of sight
+
+  // how one is drawn
+  size: 1.3, // metres from wing tip to wing tip: larger than life, as the small lives of the world are (data/fauna.ts)
+  least: 3.4, // and never fewer points across than this
+  skin: [0.5, 0.45, 0.4] as Vec3, // dead leaves and bark
+  bar: [0.86, 0.84, 0.8] as Vec3, // the pale bar near the tip of its wing
+  sheen: 2.6, // how brightly a wing that is turned to the moon takes its light
+} as const;
+
+/** One street after another from where its `from` end lies (0 the first of its points, 1 the last) to the church. */
+export interface ThrongWay { streets: readonly string[]; from: 0 | 1 }
+
+/**
+ * The throng of Kingsport (render/wonders/throngWays.ts, throng.ts). The Festival: "the throng of cowled, cloaked figures that poured silently from every doorway and formed monstrous
+ * processions up this street and that [...] gliding across open courts and churchyards where the bobbing lanthorns made eldritch drunken constellations"; "seeing never a face and hearing
+ * never a word. Up, up, up the eerie columns slithered"; and on the patches of snow by the church door "no mark of passing feet".
+ */
+export const THRONG = {
+  region: 'providence',
+  church: 'central_hill', // the civic they go to (data/townPlans.ts)
+  ways: [{ streets: ['Green Lane', 'Water Street'], from: 0 }, { streets: ['Ship Street', 'Water Street'], from: 0 }, { streets: ['Back Street', 'Green Lane', 'Water Street'], from: 0 }] as readonly ThrongWay[],
+  doors: 9, // and out of so many of the houses by the way
+  out: 15, // metres from the way at the most
+  fromDoors: 0.34, // the share of them that come from there
+  clear: 1.55, // metres the middle of the way keeps from whatever stands by it, where there is room
+  sign: 3.6, // and from an Elder Sign
+
+  near: 104, // metres from the eye: beyond this none is drawn...
+  rise: 16, // ...and they come up out of the dark over the last of it
+  speed: 0.88, // m/s
+  every: 1.95, // seconds from one to the next at the church door
+  gaps: 0.16, // the share of companies of nine that do not come
+  abreast: 0.62, // metres to either side of the middle they go
+  apart: 0.95, // metres they keep from one another
+  tall: [1.5, 1.98] as readonly [number, number], // metres
+  lamps: 0.62, // the share of them that carry a lantern
+  hours: { dusk: 0.55, deep: 1, dawn: 0.35 }, // how many of them there are, as the night goes
+  mist: 7, // metres at the way's beginning over which they come out of the mist
+
+  shuns: 10.5, // metres from him: nearer than this they put out their lights and are gone...
+  again: 14, // ...and they are not there again before he is so far off...
+  after: 2.6, // ...and so many seconds have gone by
+  gutters: 0.55, // seconds for a light to go out
+  thins: 1.7, // seconds for one to go into the mist
+  comes: 4.2, // and to come out of it
+
+  crawls: 2.35, // radians of the wave that goes up one of them, for each metre it goes
+  /** Undyed wool, slate, peat, rust. */
+  cloaks: [[0.4, 0.36, 0.32], [0.3, 0.32, 0.36], [0.3, 0.25, 0.21], [0.36, 0.27, 0.23], [0.25, 0.25, 0.27]] as readonly Vec3[],
+  lamp: { tint: [1, 0.6, 0.24] as Vec3, reach: 3.3, gain: 1.15, own: 1.9, horn: 1.15, pip: 0.17, strong: 0.95, most: 46 },
+  /** "Death-fires danced over the tombs, revealing gruesome vistas, though queerly failing to cast any shadows": over the graves by that church. */
+  fires: { tint: [0.42, 0.66, 1] as Vec3, size: 0.34, strong: 0.5, reach: 1.9, gain: 0.5, of: 0.75, every: 9 },
+} as const;
