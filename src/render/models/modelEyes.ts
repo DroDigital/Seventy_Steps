@@ -23,6 +23,7 @@ interface Eyes {
 }
 
 const EYE_ANCHOR = /^eye([LRM]?\d*|[A-Z])$/; // (`eyes`, the middle of the two, is none)
+const REACHES = 1.2; // how many times its own size a light may be from the skin and still be on it
 const PROUD = 0.15; // how far of its own size a light may stand before the skin
 const cache = new WeakMap<CreatureModel, Map<EyeLight, Eyes>>();
 
@@ -41,14 +42,16 @@ function ballOn(model: CreatureModel, bone: number): readonly [number, number, n
   return count < 4 ? model.bones[bone]!.at : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
 }
 
-/** A place marked before the face, set back on the skin behind it: a light that hangs in the air leaves the head as soon as it is seen from the side. */
+/** A place marked in the air before the face, set back on the skin behind it: a light that hangs free leaves the head as soon as it is seen from the side. One whose ball reaches the skin stays. */
 function seated(model: CreatureModel, at: readonly [number, number, number], size: number): readonly [number, number, number] {
   const lod = model.lods[0];
-  let skin = -Infinity;
+  let [skin, near] = [-Infinity, Infinity];
   for (let v = 0; v < (lod?.verts ?? 0); v++) {
-    if (Math.hypot(lod!.pos[v * 3]! - at[0], lod!.pos[v * 3 + 1]! - at[1]) < size) skin = Math.max(skin, lod!.pos[v * 3 + 2]!);
+    const aside = Math.hypot(lod!.pos[v * 3]! - at[0], lod!.pos[v * 3 + 1]! - at[1]);
+    if (aside < size) skin = Math.max(skin, lod!.pos[v * 3 + 2]!);
+    near = Math.min(near, Math.hypot(aside, lod!.pos[v * 3 + 2]! - at[2]));
   }
-  return Number.isFinite(skin) ? [at[0], at[1], Math.min(at[2], skin + size * PROUD)] : at; // (every head is built looking along +z)
+  return near > size * REACHES && Number.isFinite(skin) ? [at[0], at[1], Math.min(at[2], skin + size * PROUD)] : at; // (every head is built looking along +z)
 }
 
 /** The eyes of `model` that `def` lights. */

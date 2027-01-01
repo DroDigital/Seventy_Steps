@@ -63,15 +63,19 @@ describe('the eyes that are lit', () => {
     }
   });
 
-  it('no light hangs in the air before a face: each stands on the skin behind it', () => {
+  it('no light hangs in the air before a face: each touches the skin, or stands on what is behind it', () => {
     for (const [key, def] of lit.filter(([, d]) => !d.bones)) {
       for (const asset of assetsOf(getEntity(key.split('#')[0]!)!)) {
         const model = read(asset);
         const { pos, verts } = model.lods[0]!;
         for (const { at } of litEyesOf(model, def).eyes) {
-          let skin = -Infinity;
-          for (let v = 0; v < verts; v++) if (Math.hypot(pos[v * 3]! - at[0], pos[v * 3 + 1]! - at[1]) < def.size) skin = Math.max(skin, pos[v * 3 + 2]!);
-          if (Number.isFinite(skin)) expect(at[2] - skin, `${asset}: ${at.join(', ')}`).toBeLessThanOrEqual(def.size * 0.2);
+          let [skin, near] = [-Infinity, Infinity];
+          for (let v = 0; v < verts; v++) {
+            const aside = Math.hypot(pos[v * 3]! - at[0], pos[v * 3 + 1]! - at[1]);
+            if (aside < def.size) skin = Math.max(skin, pos[v * 3 + 2]!);
+            near = Math.min(near, Math.hypot(aside, pos[v * 3 + 2]! - at[2]));
+          }
+          if (near > Math.max(def.size * 1.25, 0.02)) expect(at[2] - skin, `${asset}: ${at.join(', ')}`).toBeLessThanOrEqual(def.size * 0.2);
         }
       }
     }

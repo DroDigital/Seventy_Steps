@@ -26,7 +26,8 @@ Each line carries the sentence it stands on. A creature with no line has no lit 
 **They live.** An eye blinks, each creature at times of its own; those the tales call unwinking never do. A lid that comes down takes the light with it (Hypnos, who holds his half shut until he wakes,
 Tsathoggua half awake, Rhan-Tegoth's three), a shoggoth's eyes light as they form and go as they unform, and what burned in a creature goes out as it dies
 (`EYE_LIGHT.dies`). `render/models/modelEyes.ts` reads all of that from the bones and the face's shapes as they stand; where an eye has a bone of its own its light
-stands on the middle of the ball that hangs on it, and `proud` puts a deep one's that much nearer the lens. `slit` is how tall an eye stands of its width.
+stands on the middle of the ball that hangs on it, and `proud` puts a deep one's that much nearer the lens.
+A model's mark that hangs in the air is set back on the skin; one that is in the wrong place has its own in `places`. `slit` is how tall an eye stands of its width.
 
 ## The light in the mist (`render/eyeLights.ts`, `render/shaders/eyeLight.ts`)
 
@@ -49,10 +50,3 @@ The pairs of eyes in the dark beyond the lantern (`darkEyes.ts`), the carriage h
 
 `node tools/eye_shots.mjs <out dir> --dists 5,12,25,40 --region arkham ghoul gug ...` (its head says the rest: `--mist`, `--turn`, `--dark` for the hooded lantern, `--strip`
 for what moves). `tests/eyeLightWebGL.test.ts` measures the light in the mist; `tests/eyeLights.test.ts` holds the data to the models.
-
-## Where the work stands (in progress; this section goes when it is done)
-
-Branch `claude/serene-thompson-k127cg`. Pull requests 568 and 569 are merged; what came after goes into a third, opened when all is done.
-
-- **Done and looked at in the game**: every line of the table, hooded lantern, clear air, rain, a failing mind, turned heads, rows of frames.
-- **Left**: what it costs; `npm run check`; the measures in `docs/DECISIONS.md`; merge `main`; the pull request; take this section out.

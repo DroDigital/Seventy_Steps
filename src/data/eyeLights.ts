@@ -61,7 +61,9 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
     hypnos: { kind: 'burn', rgb: [0.72, 0.8, 0.86], size: 0.014, power: 1, lids: { shapes: ['lids'] } }, // "immense, sunken, and wildly luminous black eyes", "its burning eyes" (Hypnos): a cold light in the black, and none while he sleeps
     ephraim_waite: { kind: 'burn', rgb: [0.95, 0.86, 0.62], size: 0.011, power: 0.75 }, // "the blaze of his eyes ... was phenomenal" (The Thing on the Doorstep)
     joseph_curwen: { kind: 'burn', rgb: [0.98, 0.62, 0.3], size: 0.011, power: 0.6 }, // "a monster with burning eyes" (The Case of Charles Dexter Ward)
-    tsathoggua: { kind: 'burn', rgb: [0.72, 0.9, 0.34], size: 0.12, power: 0.95, slit: 0.5, reach: 70, lidless: true, lids: { bones: ['lidL', 'lidR'], shut: 34 } }, // "two slits of oozing phosphor in the black, browless face" (The Seven Geases)
+    tsathoggua: { kind: 'burn', rgb: [0.72, 0.9, 0.34], size: 0.12, power: 0.95, slit: 0.5, reach: 70, lidless: true, lids: { bones: ['lidL', 'lidR'], shut: 34 }, places: {
+      tsathoggua: [{ bone: 'head', at: [0.46, 2.93, 2.13] }, { bone: 'head', at: [-0.46, 2.93, 2.13] }], // (its own marks stand on its temples)
+    } }, // "two slits of oozing phosphor in the black, browless face" (The Seven Geases)
     cthulhu: { kind: 'burn', rgb: [1, 0.68, 0.26], size: 0.34, power: 0.7, reach: 130, lidless: true, lids: { bones: ['lidL1', 'lidL2', 'lidL3', 'lidR1', 'lidR2', 'lidR3'], shut: 42 } }, // "luminous eyes"; "a glimpse of shining eyes and a mountainous white bulk beyond the remotest trees" (The Call of Cthulhu)
     martins_beach_horror: { kind: 'burn', rgb: [0.86, 0.92, 0.8], size: 0.16, power: 0.9, reach: 70, lidless: true }, // "a single eye, equally alight" (The Horror at Martin's Beach)
     shunned_house_entity: { kind: 'burn', rgb: [0.98, 0.84, 0.3], size: 0.035, power: 0.7, lidless: true }, // "It was all eyes—wolfish and mocking" (The Shunned House)
@@ -77,7 +79,9 @@ export const EYE_LIGHTS: Readonly<Record<string, EyeLight | null>> = {
     medusa_gorgon: { kind: 'shine', rgb: [0.86, 0.71, 0.66], size: 0.012, own: 0.4 }, // "the eyes of some unholy forest creature" (Medusa's Coil)
     dunwich_horror: { kind: 'shine', rgb: [0.95, 0.2, 0.12], size: 0.16, own: 0.3, lidless: true }, // "that face with the red eyes an' crinkly albino hair" (The Dunwich Horror)
     shantak: { kind: 'shine', rgb: [0.86, 0.78, 0.5], size: 0.035, own: 0.1 }, // (a horse's, for its head is one's: "heads like a horse's")
-    serpent_man: { kind: 'shine', rgb: [1, 0.72, 0.12], size: 0.015, own: 0.4, lidless: true },
+    serpent_man: { kind: 'shine', rgb: [1, 0.72, 0.12], size: 0.015, own: 0.4, lidless: true, places: {
+      serpent_man: [{ bone: 'head', at: [0.063, 1.905, 0.078] }, { bone: 'head', at: [-0.059, 1.905, 0.078] }], // (its own marks stand in its jaw)
+    } },
     winged_hybrid: { kind: 'shine', rgb: [0.72, 0.72, 0.68], size: 0.02, own: 0.4 },
     'serpent_man#eldritch': { kind: 'shine', rgb: [1, 0.58, 0.12], size: 0.02, own: 0.4, lidless: true }, // the amber its model's eyes are painted (2026-12-24)
     albino_penguin: null, // "atrophied their eyes to mere useless slits" (At the Mountains of Madness; 2026-12-16)
