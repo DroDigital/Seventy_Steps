@@ -4,7 +4,7 @@ import { FORM_ORDER } from '../src/render/flames';
 import { flameColour } from '../src/render/flameRamp';
 import { wickFlame } from '../src/render/lantern';
 import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
-import { nozzle } from '../src/render/trapShapes';
+import { throatOf } from '../src/render/traps/jetModels';
 
 /** The fire that is always in the picture, at the investigator's belt (2026-12-23: a torch's tongue made small, it was a red thread in a pale disc). */
 describe("the lantern's flame", () => {
@@ -30,7 +30,7 @@ describe("the lantern's flame", () => {
 describe("a nozzle's throat", () => {
   it('glows as its own fire does: pale in the middle, an ember at the rim', () => {
     for (const hue of ['warm', 'cold', 'violet'] as const) {
-      const { throat } = nozzle(hue);
+      const throat = throatOf(hue, 0.3);
       const [at, col] = [throat.getAttribute('position'), throat.getAttribute('color')];
       const lit = (i: number): number => col.getX(i) + col.getY(i) + col.getZ(i);
       const by = Array.from({ length: at.count }, (_, i) => i).sort((a, b) => Math.hypot(at.getX(a), at.getY(a)) - Math.hypot(at.getX(b), at.getY(b)));
