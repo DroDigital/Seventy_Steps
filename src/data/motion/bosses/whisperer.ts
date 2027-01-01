@@ -90,6 +90,7 @@ export const MOTION: Motion = {
       ] },
     ],
   },
+  falls: /^(mask|shed[LR])$/, // (as it comes out: the waxen face, and the hands that were gloves)
   hurt: { // wax, and gloves, and a dressing gown on what is not a man: it is knocked about as things are, and set to rights, some while after, by what works it from elsewhere
     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
     own: [

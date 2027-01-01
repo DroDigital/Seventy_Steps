@@ -71,10 +71,15 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
 10. **What follows on** (`soft.ts`): heads, hands, fingers, tails' ends are weights on springs; they are left behind, swing past and settle.
 11. **What lies in a hand** (`held.ts`, `holds` in the data): Wilbur's book hangs from his breast, the High Priest's flute from the floor and Hastur's Sign from the mantle, and each clip was made so that the hand is there. Since the arm goes
     its own way now, the thing goes with the hand wherever the clip has it in one, and a blow on it is a blow on the hand that holds it.
+    **And what has come off lies where it fell** (`fallen.ts`, `falls` in the data; 2027-01-01): Zkauba's mittens, face and hat, the whisperer's waxen hands, the High Priest's mask and flute hang in the model from the limb that bore them. Whatever the
+    life did with that limb it did with them as well, at the end of a long lever, and the mitten on the floor went up and down through it as he breathed (13.9 % of his height under it; the whisperer's hands 10.3 %). As far as a clip has such a thing off its
+    joint it goes as the clip has it, and no deeper than it is thick.
 
 12. **What hangs is cloth, and falls** (`modelDrape.ts`, `drapeLegs.ts`; the sixteen robed and coated ones, and the four ordinary creatures that wear the same). Each fold keeps to its own side of the legs, is pushed ahead by a knee that comes up under it and
     gathers over it, is laid back by the way the body goes through the air, and hangs again as it hung a second and a half after a stop. Before, a leg stepped through a skirt and the skirt stayed on the wrong side of it: for the Black Man in 38 % of the
     frames as he goes aside and in 88 % as he backs away, for Medusa, Curwen and Hypnos in nearly all. In none of these now.
+    Zkauba's maker had hung his coat as a robe is hung and not said that it is cloth: a knee that a wound drew up stood out through the front of it. `coat` in his data says so (`skinCoat.ts`). And cloth that falls in a heap lies on the floor: a clip may lay it
+    under that only as its wearer goes down into the ground himself.
 13. **What reaches the ground lies on it** (`lying.ts`, `lies` in the data): the rat's tail, the Hound's, Dagon's, Bokrug's, Shub-Niggurath's ropes, Yeb's lashes, Wilbur's feelers. A link that would go under the ground is laid along it, bent no more than such a link bends
     (48 degrees at a joint) and not wrung round, and is drawn after by what goes before it. Before, the rat's tail was under the floor in half of all pictures and Dagon's in a tenth.
 14. **Skin hangs on the bones it belongs to** (`skinStray.ts`, `skin` in the data): a model's maker had hung some of it by nearness alone, so that Dagon's tail was dragged about by his thighs and Nug's flank by its forelegs. It is let go as the model is loaded,
@@ -269,7 +274,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
 - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
 - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
-- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground. `scuttles`: hands on no arm, that go along under it of themselves.
+- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground. `scuttles`: hands on no arm, that go along under it of themselves. `falls`: what comes off it in a change of phase or in its death, and lies. `coat`: what it wears over its legs, where its model does not say that it is cloth.
 - `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
 - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
@@ -301,5 +306,6 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossElsewhere.test.ts`: one that is gone and there again stands on its feet there; the clock stands where it was set down however he comes round, he strikes where he was made to, and neither his back nor an arm goes through it.
 - `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
 - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
+- `tests/bossCloth.test.ts`: a leg that a wound lifts comes through the cloth of none of them, no cloth goes under the floor as its wearer falls, and what has come off lies on the floor where it fell.
 - `tests/bossTrails.test.ts`: a serpent goes along his line and not across it, and is folded back upon himself nowhere; what drags over the ground is held by it, and lies still once its body does.
 - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.

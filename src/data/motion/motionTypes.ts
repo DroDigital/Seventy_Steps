@@ -441,6 +441,8 @@ export interface Motion {
   swells?: readonly MotionSwell[];
   habits?: readonly MotionHabit[];
   holds?: readonly MotionHold[];
+  /** What comes off it and falls (a mitten, a mask, a flute let go of): as far as a clip has one off the joint it was made on, it goes as the clip has it and lies on the floor there, whatever the limb it hung from does (render/models/life/fallen.ts). */
+  falls?: RegExp;
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;

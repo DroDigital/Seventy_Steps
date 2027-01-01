@@ -21,7 +21,7 @@ interface Shape {
 const WAYS: readonly Point[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z] as const))).filter((w) => w.some((v) => v));
 
 /** The furthest points of the skin that hangs most on `bone`, one in each direction there is. */
-function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
+export function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
   const { pos, bones, weights, verts } = lods[0];
   const far = WAYS.map(() => ({ out: -Infinity, v: -1 }));
   for (let v = 0; v < verts; v++) {

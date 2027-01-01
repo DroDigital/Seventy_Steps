@@ -47,6 +47,7 @@ export const DRAPE = {
   iterations: 4, // passes of the cloth's constraints each step
   rate: 120, // steps a second
   drags: { grips: 18, near: 0.03 }, // a hem that drags: how hard the floor holds it, metres a second each second (scaled), and how far off it no more
+  sinks: [0.05, 4], // how far the hips it is sewn to are under the floor of one who goes down into that, metres, and from there on how many times as far it may go under: else none goes under, whatever its clip does (a coat that falls in a heap lies on it)
   reset: 1.6, // columns from where the clip has it past which the cloth is laid there again (a body placed anew)
 } as const;
 
@@ -348,10 +349,17 @@ function constrain(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeS
   for (let q = 1; q < lines; q += 2) offLegs(set, n, q, base, st, scale);
   for (let q = 0; q < lines; q += 2) offLegs(set, n, q, base, st, scale); // (the columns' own last: which side of a leg each fold is on is theirs to say)
   offFeet(d, set, n, base, st);
-  for (let c = 0; c < n; c++) { // above the ground (unless the clip lays it lower)
+  for (let c = 0; c < n; c++) { // above the ground (but of one who goes down into that, and whose clip lays it lower)
     const f = (base + c * 2) * 3, hm = (base + c * 2 + 1) * 3;
-    p[f + 1] = Math.max(p[f + 1], Math.min(T[c * 6 + 1], floor));
-    p[hm + 1] = Math.max(p[hm + 1], Math.min(T[c * 6 + 4], floor));
+    const least = set.caps.length ? floor - Math.max(0, floor - J[c * 3 + 1] - DRAPE.sinks[0] * scale) * DRAPE.sinks[1] : -Infinity;
+    p[f + 1] = Math.max(p[f + 1], Math.min(floor, Math.max(least, T[c * 6 + 1])));
+    const up = Math.min(floor, Math.max(least, T[c * 6 + 4])) - p[hm + 1];
+    if (up <= 0) continue;
+    p[hm + 1] += up;
+    // (and what would be under it lies out from them on it, and is not pushed up in a heap at their feet)
+    const [ox, oz] = [J[c * 3] - AXIS[0], J[c * 3 + 2] - AXIS[2]];
+    const out = Math.min(up, LEN[c * 2 + 1] * 0.5) / (Math.hypot(ox, oz) || 1);
+    if (len3(p[hm] + ox * out - p[f], p[hm + 1] - p[f + 1], p[hm + 2] + oz * out - p[f + 2]) < LEN[c * 2 + 1]) [p[hm], p[hm + 2]] = [p[hm] + ox * out, p[hm + 2] + oz * out];
   }
 }
 

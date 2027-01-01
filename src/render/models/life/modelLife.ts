@@ -30,6 +30,7 @@ import { createDart, layDart, stepDart } from './dart';
 import { layDrive } from './drive';
 import { near } from './drift';
 import type { Swung } from './course';
+import { createFallen } from './fallen';
 import { createFeet, type Footing } from './feet';
 import { createHands } from './hands';
 import { footworkOf } from './footwork';
@@ -204,6 +205,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
   const strewn = motion.strewn ? createStrewn(model, motion.strewn, root, seed) : null; // the arms it lays on the ground about itself
   const scuttle = motion.scuttles ? createScuttle(model, motion.scuttles, root) : null; // and the small hands that go along under it of themselves
+  const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
@@ -574,6 +576,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       keepSwing(manner.softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);
+      fallen?.(pose, clipStand, stand);
     },
   };
 }

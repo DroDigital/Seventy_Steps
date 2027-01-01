@@ -355,6 +355,12 @@ export const SCUTTLE = {
   taps: [2.6, 16] as const, // as the body stands each finger is lifted once in so many seconds, by so many degrees at the most
 } as const;
 
+/** What has come off it lies where it fell (`Motion.falls`: render/models/life/fallen.ts), shares of the height. */
+export const FALLEN = {
+  off: [0.03, 0.08] as const, // how far its clip has it off the joint it was made on: from here on it is less its bearer's, and from here none of it
+  eases: 0.008, // and how softly it comes to lie on the ground
+} as const;
+
 /** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
 export const DRAGS = {
   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie
