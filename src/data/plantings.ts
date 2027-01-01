@@ -1,0 +1,139 @@
+/**
+ * How a realm's land is planted (2027-01-01; docs/FLORA.md, "Planting a realm"): its places (a meadow, a hillside, a wood's floor, a road's edge, the water's), what grows in each and in what company,
+ * its glades, its groves of real trees and what climbs its walls. World/planting.ts reads it and says what grows at any point; render/planting/ draws it, out of the realm's own
+ * forms (render/planting/forms/). Every realm has a file of its own in data/plantings/, and a line here. Metres throughout. Data only.
+ */
+
+import { DREAMLANDS } from './plantings/dreamlands';
+
+/**
+ * What is measured of a point of the land (world/plantSheet.ts):
+ * - `slope`: metres it rises in one; `shade`: how deep it lies under trees (0..1); `wall`: how near to what stands built (1 at its foot, 0 from `PLANTED.wall` metres);
+ * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea.
+ */
+export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high';
+
+/** How a place likes a measure: nothing at the first number, wholly at the second; and, where four are given, wholly up to the third and no more at the fourth. */
+export type Like = readonly [none: number, all: number] | readonly [none: number, all: number, still: number, over: number];
+
+/** One kind of plant in a company: its form (render/planting/forms), its share of the ground it is given, how tall it grows from the thin edge of its drift to its middle. `form: ''` is ground left open. */
+export interface Grown {
+  readonly form: string;
+  readonly share: number;
+  readonly tall?: readonly [low: number, high: number];
+  /** How thick it stands there, of all the places it could (1). */
+  readonly thick?: number;
+}
+
+/** A few tall ones together: a leader and the rest about it, lower. */
+export interface Group extends Grown {
+  readonly many: readonly number[];
+  /** Metres from the leader to the others. */
+  readonly spread: number;
+}
+
+/**
+ * A place. Of all of them the one that likes a point best has it, a little uneven at their borders.
+ * The kinds of `floor` and `drifts` lie beside each other on the land in the order they are written in, each in long bands along the slope.
+ */
+export interface Place {
+  readonly id: string;
+  /** How strongly it holds its ground against the others, where it likes it wholly (the meadow, which likes anything, has the least). */
+  readonly weight: number;
+  readonly likes: Readonly<Partial<Record<Measure, Like>>>;
+  /** What closes the ground: ankle to shin. */
+  readonly floor: readonly Grown[];
+  /** What stands in it, knee to chest. */
+  readonly drifts?: readonly Grown[];
+  /**
+   * In place of `drifts`, where a place is a long edge (a road's, a wall's, the water's): rows, the first at the edge itself and the last `by.to` metres (of the measure) from it. Each of `runs` is one such
+   * planting, and holds for some tens of metres along it, on both sides of a road alike.
+   */
+  readonly runs?: readonly (readonly Grown[])[];
+  readonly by?: { readonly of: Measure; readonly from: number; readonly to: number };
+  /** What stands over it all, here and there, by threes and fives: the share of the ground's cells (`PLANTED.group` metres) that has a group at all, and which. */
+  readonly tall?: { readonly share: number; readonly of: readonly Group[] };
+}
+
+/** A round of low flowers with one thing in its middle and tall growth about it, open on one side. */
+export interface Glades {
+  /** The land is looked over by squares of this many metres; this share of them has one, if its middle is fit for it. */
+  readonly every: number;
+  readonly share: number;
+  readonly radius: readonly [number, number];
+  /** Steeper than this the ground is no glade's. */
+  readonly slope: number;
+  readonly floor: readonly Grown[];
+  readonly rim: readonly Grown[];
+  /** How wide that rim is. */
+  readonly deep: number;
+  readonly hearts: readonly Group[];
+}
+
+/** Real trees, over those the realm's plan has (world/groves.ts): they have trunks that stop one, and stand where nothing else does. */
+export interface Groves {
+  /** To a square kilometre: how many groves, and trees that stand by themselves. */
+  readonly groves: number;
+  readonly lone: number;
+  readonly radius: readonly [number, number];
+  /** Metres from trunk to trunk, so that a grove can be walked and fought through. */
+  readonly apart: number;
+  /** The forms of the library (render/floraKit.ts), by weight; how tall; how stout the trunk is for its height (the prop's own, 1). */
+  readonly kinds: readonly { readonly kind: 'tree' | 'pine'; readonly form: string; readonly weight: number; readonly tall: readonly [number, number]; readonly stout?: number }[];
+}
+
+/** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
+export interface Climbs {
+  /** Up a pillar, a ruin, a garden wall, a house's side, a trunk. */
+  readonly up: readonly { readonly on: 'pillar' | 'ruin' | 'wall' | 'house' | 'tree' | 'rock'; readonly form: string; readonly share: number; readonly tall: readonly [number, number] }[];
+  /** From a tree's boughs: how many strings at the most, how long. */
+  readonly down: readonly { readonly form: string; readonly share: number; readonly many: number; readonly long: readonly [number, number] }[];
+}
+
+export interface Planting {
+  readonly region: string;
+  readonly places: readonly Place[];
+  /** How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. */
+  readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number };
+  readonly glades?: Glades;
+  readonly groves?: Groves;
+  readonly climbs?: Climbs;
+  /** What lets go of its petals in a gust (a form), what colours they are, and how many to a plant in a minute of wind. */
+  readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
+}
+
+/** What is the same for every planted realm. */
+export const PLANTED = {
+  wall: 5, // metres from a wall's foot within which a point is by it
+  road: 14, // metres from a road's edge within which a point knows how far it is
+  group: 8, // metres a cell that may hold a group of tall ones
+  margin: 4, // metres a chunk's sheet reaches past it
+  /** How near the eye each of the three drawings ends (metres), and over how many metres it gives way to the next. */
+  near: 15, nearFade: 4,
+  mid: 48, midFade: 9,
+  far: 132, farFade: 22,
+  sliceMs: 1.4, // milliseconds a frame for laying it, while one walks
+  /** Metres of growth allowed at a distance `d` past an edge that is kept open: this at the edge, and this much more for each metre. */
+  room: {
+    road: [0.05, 0.3], // beside a way
+    pad: [0.1, 0.45], // beside a site's own ground
+    post: { radius: 5, tall: 0.5, past: 0.5 }, // about a foe's post
+    camp: { tall: 0.35, past: 0.5 }, // about a camp
+    thing: { radius: 1.4, tall: 0.1, past: 0.5 }, // about what is to be found or read
+    door: { half: 1.3, deep: 4, tall: 0.1 }, // before a door
+  },
+  /** What a fight does to it: laid to this height, from its middle outward at this pace (metres a second), to this reach past the farthest of those in it, and risen again over this many seconds. */
+  fight: { tall: 0.17, pace: 15, reach: 7, most: 17, rise: 3.2 },
+  /** About a foe that is not yet after anyone: so far about it nothing stands higher than that. */
+  seen: { reach: 1.5, tall: 0.3, within: 26 },
+  /** Between the lens and the investigator: this far to either side nothing stands higher. */
+  lens: { half: 0.9, soft: 1.1, tall: 0.45 },
+} as const;
+
+/** The realms that are planted. */
+export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS }),
+};
+
+/** Whether a realm is planted: it then needs none of the strewn cover (render/groundCover.ts, baseCover.ts, nearGrass.ts). */
+export const isPlanted = (region: string | undefined): boolean => region !== undefined && region in PLANTINGS;
