@@ -112,6 +112,9 @@ export const HERD_LIFE = {
   sees: 0.42, // ...or as far as they come in so many seconds, if that is farther
   stamps: { at: 1.5, takes: 1.6, every: 6.5 }, // the one that saw somebody strikes the ground: seconds after its head went up, how long that is, and then so often
   turn: 6.5, // radians a second they turn at, running
+  aside: 1.3, // radians from straight away, at the most, that one runs while it is near whoever frightened it
+  whirls: 1.1, // times as fast as it turns running, a great one comes round as it starts
+  gathers: 15, // m/s in a second, as it gathers way
   foe: 13, // a foe that is up and hunting, this near, sends them off
 } as const;
 
@@ -129,6 +132,9 @@ export const ROUND_LIFE = {
   reaches: 20, // as it takes fright it makes for a place it knows within so far
   corner: 1.9, // what hides it is this near ahead as it looks back...
   looksBack: 10, // ...if whoever it goes from is so far behind
+  hides: 15, // a place to run to is so far from whoever it goes from, at the least
+  straight: { far: 18, turns: [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4] }, // where the ways it knows end it runs straight off: so far at a time, so many radians aside at the most
+  lost: 34, // in the open it is lost to the eye only so far off
   goneFor: [30, 70] as const, // seconds before it is about again...
   back: [26, 48] as const, // ...no nearer to them than the first, and out of their sight, or as far off as the second
   pounce: { takes: 3.35, from: 44 / 60, to: 74 / 60, far: 1.05 }, // the clip (tools/fauna/fox.py): how long it is, when it leaves the ground and comes down, how far on that is
