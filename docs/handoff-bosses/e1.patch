@@ -121,6 +121,19 @@ index 01d799483..da27a7791 100644
    What flies: `life/air.ts` (all of it in two steps), `borne.ts` (borne up on a wind and let down), `toes.ts` and `skinToes.ts` (the polyps' five toes), `clear.ts` (its underside kept off the floor), `pours.ts` (what the Colour lets out over the ground), `column.ts` (a body with no trunk leans),
    `dart.ts` (out of the way of a blow), `loops.ts` (strokes over a loop); `data/motion/airTuning.ts`; `tests/bossAir.test.ts`. What it sets down and steps into, Zkauba's clock: `life/setDown.ts`; that, and one that is gone and there again somewhere else (`modelViews.ts`, on `Teleported`): `tests/bossElsewhere.test.ts`.
  - 2026-12-28, a struck body that is not made like a man (docs/BOSS_MOTION.md, "A wound", 7): `render/models/life/made.ts` (what is one thing, what is wood, what stands beside it), `life/hinge.ts` (casements and shutters), `life/ride.ts` (eyes, domes and horns that lie in the skin about them), `render/models/modelBend.ts` (how far the links of a chain may bend), `data/motion/motionShapes.ts` (a mouth that gapes, an eye that goes out); `tests/bossMade.test.ts`.
+diff --git a/docs/TOOLS.md b/docs/TOOLS.md
+index 1e84d2dd0..bbdfb1c36 100644
+--- a/docs/TOOLS.md
++++ b/docs/TOOLS.md
+@@ -56,7 +56,7 @@ each needs and the doc that explains it.
+ - `python3 -I tools/creatures/tripo_body.py <download> <id> --ahead x|-x|y|-y` (2026-12-07): an unrigged Tripo body (one no
+   biped rig fits, e.g. a fish) turned so its head points ahead; no bones or weights are kept, the module gives the skeleton.
+ - The creatures' models (2026-11-29, docs/CREATURE_MODELS.md; needs `pip install bpy numpy pillow scipy`, Python 3.13; `bpy` a tool only): `python3 -I tools/creatures/fetch.py` (the CC0 sources into `tools/creatures/build/sources`, never committed), `node tools/creatures/export_data.mjs <id>` (its capsule and compiled moves into `build/game.json`), `python3 -I tools/creatures/build.py <id> [--grey] [--redo mesh,paint,clips|all] [--sheet out.png] [--module]` (clay `creatures/<id>.py` -> mesh -> UVs and levels of detail -> the pages `creatures/<id>_paint.py` -> the clips `creatures/<id>_clips.py` and blows `<id>_blows.py` -> `public/creatures/models/<id>.s7m`; `--grey` the block-out), `python3 -I tools/creatures/check.py <id> [--clip walk --frames 0,9,18 --views left,front --out x.png]` (budgets, the page's stretch, each clip's warnings, markers against the game's frames, and since 2026-12-03 nothing through its own body on any frame, `selfhit.py`, which `build.py` also runs and records and `tests/modelSelfHit.test.ts` holds; or a clip's frames drawn, what lies inside another part red), `python3 -I tools/creatures/crossing.py <id> [--only clip,clip]` (2026-12-02: whether a clip carries the body through the clay of its other parts), then `npm run check` (`tests/creatureModels.test.ts`). To compare another way of doing a stage (2026-12-02, "What a full Blender adds"): `build.py <id> --work <id>@<name> --alt mesh=joints|rings|quadriflow|mmg,unwrap=charts|smartNN|slimNN|zeeks,pack=blender,weights=smooth|heat` builds it in a work folder of its own (`mesh_alt.py`, `uv_charts.py`, `weights_alt.py`; a stage not named is done the build's way, `WAYS` in `build.py`: the charts' unwrap and Blender's packer since 2026-12-02), `check.py <id> --work <id>@<name>` gates it, `python3 -I tools/creatures/stage_report.py <id> mesh|weights [--out sheet.png]` and `stage_report.py <id> page <work> ...` measure and draw them; on a machine with a Blender but no pip `bpy`, any of these runs as `Blender -b --factory-startup --python-exit-code 1 --python tools/creatures/in_blender.py -- tools/creatures/<tool>.py <args>` (never enable an add-on in such a run). In the game (Playwright, `npm run dev`): `node tools/creature_shots.mjs <out> <id> blockout|turn|clip <name>|video <name or move>|strike <move>|cut <the investigator's move> [--kill] [--volumes] [--world] [--light lantern] [--variant eldritch] [--filter bilinear] [--scale 2] [--alone]` (beside its sprite, or with `--alone` by itself, the game's own low-resolution frame; `strike` its move at the frames it strikes on, `cut` the investigator striking it, `--volumes` the fight's volumes drawn over it), `node tools/creatures/bench_models.mjs bench|crowd` (frames with sprites and with models), `node tools/creatures/measure_world.mjs` (the world's texel density). The self-hit pass (2026-12-05) measures a creature's clips across the cores and keeps each as it is done, so a build that is stopped takes up where it was: `SELFHIT_JOBS=<n>` says how many workers (1: none, one process), `SELFHIT_GB=<n>` how much memory they may take in all (10; a worker is counted at 0.8 GB), e.g. `SELFHIT_JOBS=2 python3 -I tools/creatures/build.py <id>` for two builds side by side on four cores. Since 2026-12-22 a horror's frame takes it a third of a second or so (`winding.py`), and stopping a build stops its workers. `creature_shots.mjs ... --whole` draws a body never seen whole (the Unnamable) whole, for its sheet's pictures only. `strike <move> --held <n>` (2026-12-25) holds the blow back so many frames more, as a horror's held blow is (`data/heldBlows.ts`); `--frames` are then steps from its start. `strike <move> --marks` puts the lens on the ground a blow marked and keeps the whole frame (frames may run past the move's end). `--phase <k>` (0 the first; 2026-12-22) holds its fight there, for a body whose later phases have clips of their own (`idle@1`, `phase@2`). `--realm <region>` (2026-12-22; `--roof` under one) lays that realm's colours and light on the arena, which is else in the hub's: look at a blow's own light there, for it goes through the realm's 64 colours. `--gap <m>` (model to sprite, 2.6) and `--dists a,b,c` (blockout's distances) fit a colossus: `--gap 16 --dist 30 --h 6 --aim 5`. A creature module's `HOVER` (2026-12-07: metres the game draws it up) lifts `check.py`'s hit spheres into the model's frame. Known (2026-12-08): `creature_shots.mjs` pressing `h` crashes the page on the cloud machine, and a hovering body is shot at ground level. A creature module with `ribbons` (2026-12-08: veils, `tools/creatures/formveil.py`) has them laid on their own page by `build.py`, held by formhit (a crossing stops the build) and checked swung by `check.py`. A creature module's own `WAYS` (2026-12-10, e.g. `{'unwrap': 'smart66'}`) replaces the build's ways for that creature alone, under any `--alt`.
+-- `node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file>] [--measure] [--view near,side,front,back,top,player] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head] [--as-made] [--blind <word>]` (2026-12-28; docs/BOSS_MOTION.md; `--blind`, 2026-12-31: shuffled and unnamed, for one who is to judge without knowing which is which): how a great adversary moves and takes a wound, as rows of pictures, in a few seconds and without a browser or a server. A row is `stand`, `ahead`, `aside`, `back`, `start`, `stop`, `turn`, `dodge`, `blow:<move>` (`blows`, `casts`, `hits`), `act:<clip>` (`acts`), `speak`, `react:stagger` (`reactions`), `death`, or a part it is struck on, `chest:front`, `armR:left:heavy` (`round:chest`, `parts`), also in the middle of a blow of its own (`chest:front:in=orne_thrust/20`) or as it comes round (`chest:front:turning`); `turn:own` is as quick as it turns in a fight, and `blow:<move>:round` is the blow while the investigator runs round it to its left, so that it turns after him as it does in the game (`:round:right` the other way); where a blow puts it down somewhere else, the row shows that too; `#40-70` after any of them is no more of it than those frames. `--fit <bones>` fills the picture with the bones whose names begin so (`foot,toe,shin`), `--as-made` leaves its skin as its maker hung it. `--pair` takes each row twice, its clips alone and then with its life; `--was <file or folder>` a row by an older file of its motion (of a folder, the one named after the body); `--measure` says it in numbers (`-` for the picture: the numbers alone).
++- `node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file>] [--measure] [--view near,side,front,back,top,player] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head] [--as-made] [--blind <word>]` (2026-12-28; docs/BOSS_MOTION.md; `--blind`, 2026-12-31: shuffled and unnamed, for one who is to judge without knowing which is which): how a great adversary moves and takes a wound, as rows of pictures, in a few seconds and without a browser or a server. A row is `stand`, `ahead`, `aside`, `back`, `start`, `stop`, `turn`, `dodge`, `blow:<move>` (`blows`, `casts`, `hits`), `act:<clip>` (`acts`), `speak`, `react:stagger` (`reactions`), `death`, or a part it is struck on, `chest:front`, `armR:left:heavy` (`round:chest`, `parts`), also in the middle of a blow of its own (`chest:front:in=orne_thrust/20`) or as it comes round (`chest:front:turning`); `turn:own` is as quick as it turns in a fight, and `blow:<move>:round` is the blow while the investigator runs round it to its left, so that it turns after him as it does in the game (`:round:right` the other way); where a blow puts it down somewhere else, the row shows that too; `#40-70` after any of them is no more of it than those frames. `--fit <bones>` fills the picture with the bones whose names begin so (`foot,toe,shin`), `--as-made` leaves its skin as its maker hung it. `--pair` takes each row twice, its clips alone and then with its life; `--was <file or folder>` a row by an older file of its motion (of a folder, the one named after the body); `--measure` says it in numbers (`-` for the picture: the numbers alone). A wound said `:after=<ticks>` lands so many ticks later in its idle, or its walk (2027-01-01: without it each meets the same tick of it).
+ - `node tools/life_shots.mjs <out dir> [--rows a,b] [--pair] [--view near] <boss>[@<phase>] ... | all` (2026-12-28; needs the dev server and `PLAYWRIGHT_MODULE`): the same from the running game, in its own light and with its effects: some seconds a picture.
+ - `npm run check`: typecheck + the everyday Vitest set. Must pass before every commit. `npm run audit`: the slow tests (the soak, the bots that fight every creature, the walks of every dungeon and prop, a body walked at every house from eight sides, the horrors' bands, `tests/bands*.test.ts`); left to GitHub, which runs it on every pull request and on `main` (2026-12-23: see the rule on long checks). `npm run check:all`: both (what CI runs, shared out over twelve machines).
+ - `node tools/test_times.mjs <run id> [run id ...]` (2026-12-30; needs `gh`): writes how long each longer test file took in those runs of *Creature integration checks* into
 diff --git a/src/data/hurt/shapes/brown_jenkin.ts b/src/data/hurt/shapes/brown_jenkin.ts
 index a3fdb0787..3773e4278 100644
 --- a/src/data/hurt/shapes/brown_jenkin.ts
@@ -4574,9 +4587,45 @@ index 604ebff61..1ede868e4 100644
        const own = m.nx * wx + m.ny * wy + m.nz * wz;
        const slides = 1 - steep * (1 - SLIDES), along = own + steep * (Math.max(own, HARD) - own) - own * slides;
 diff --git a/src/render/models/modelPose.ts b/src/render/models/modelPose.ts
-index 9f52b9e65..c8589059f 100644
+index 9f52b9e65..16ce8584d 100644
 --- a/src/render/models/modelPose.ts
 +++ b/src/render/models/modelPose.ts
+@@ -6,7 +6,7 @@
+  */
+ 
+ import { motionOf } from '../../data/motion/bossMotion';
+-import type { MotionManner, MotionStroke, MotionTrail } from '../../data/motion/motionTypes';
++import type { Motion, MotionManner, MotionStroke, MotionTrail } from '../../data/motion/motionTypes';
+ import type { CreatureModel, ModelClip } from './modelFormat';
+ import { bentLess } from './modelBend';
+ import { writeBone } from './modelBones';
+@@ -170,13 +170,13 @@ export const rowLength = (model: CreatureModel): number => (SKIN_HEADER + model.
+ /** Whether `model` is a body of globes: a bone's first swell alone is its size, the others its light and what it shows (shaders/globes.ts). */
+ export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !== undefined;
+ 
+-/** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
+-export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
+-export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail): ChainState => {
++/** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); by bone, how far it may stand bent against the one before it, radians (0: as far as any); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
++export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; most: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
++export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail, bends: Motion['bends'] = motionOf(model.id)?.bends): ChainState => {
+   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
+   const hems = trails?.cloth ? trails.bones : undefined;
+   const drags = hems || !trails ? lies && { bones: lies } : trails;
+-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
++  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), most: Float32Array.from(model.bones, (b) => ((bends?.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
+ };
+ 
+ const GRAVITY = 9.8;
+@@ -232,7 +232,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
+       // to one inside the body, ride every bone of its chain, and a swing far down it carried them out through what hides them
+       [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own, put > 0 && pose.morph[put - 1] >= 0.5);
+       chainAt++;
+-      const most = p < 0 ? 0 : chainsOf(model).most[i];
++      const most = p < 0 ? 0 : chains.most[i];
+       if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
+     }
+     if (lying?.on[i]) {
 @@ -243,7 +243,8 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
        const swings = isChain(model, i);
        const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
@@ -4587,6 +4636,28 @@ index 9f52b9e65..c8589059f 100644
        if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
        if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
      }
+@@ -289,18 +290,16 @@ function hiddenBy(model: CreatureModel): Uint8Array {
+   return by;
+ }
+ 
+-/** Each bone's chain (or -1), how far down it it hangs (0 for the first), its child (or -1), and how far it may stand bent against the one before it, radians (0: as far as any). */
+-export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; most: Float32Array; longer: number }
++/** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
++export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; longer: number }
+ const chainSets = new WeakMap<CreatureModel, ChainSet>();
+ export function chainsOf(model: CreatureModel): ChainSet {
+   let set = chainSets.get(model);
+   if (!set) {
+     const n = model.bones.length;
+-    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), most: new Float32Array(n), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
++    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
+     model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
+     for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
+-    const bends = motionOf(model.id)?.bends ?? [];
+-    model.bones.forEach((b, i) => (s.most[i] = ((bends.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180));
+     chainSets.set(model, (set = s));
+   }
+   return set;
 diff --git a/src/render/models/skinStray.ts b/src/render/models/skinStray.ts
 index 9dcb1a613..fd99497ae 100644
 --- a/src/render/models/skinStray.ts
@@ -5665,3 +5736,88 @@ index 7905baa47..e32529d03 100644
      # an ear, small and round, half hidden in the hair
      c.cone('earL', EAR, EAR_TIP, 0.008 * S, 0.006 * S, k=0.003, squash=(1.0, 0.35), across=(0.7, 0, 0.7))
      # the face's side: a cheek, and the hair hanging off the flank
+diff --git a/tools/motion/game.mjs b/tools/motion/game.mjs
+index 638f1f632..5cd99632b 100644
+--- a/tools/motion/game.mjs
++++ b/tools/motion/game.mjs
+@@ -34,6 +34,7 @@ const TAKEN = {
+   'data/motion/casts': 'castOf',
+   'data/motion/bossMotion': 'motionOf',
+   'data/cameraModes': 'CAMERA_MODES',
++  'data/fxTuning': 'BOSS_PRESENCE',
+ };
+ 
+ const index = (ids) => `${ids.map((id) => `import { MOTION as ${id} } from './bosses/${id}';`).join('\n')}
+diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
+index a99a70600..201a9a325 100644
+--- a/tools/motion/play.mjs
++++ b/tools/motion/play.mjs
+@@ -59,7 +59,7 @@ export function played(body, row, motion, kept = new Set()) {
+   const { game, model } = body;
+   const n = model.bones.length;
+   const player = game.createModelPlayer(model, motion ? game.createLife(model, motion, model.height, SEED) : undefined);
+-  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails);
++  const chains = game.createChains(model, SEED, motion?.lies, motion?.trails, motion?.bends ?? []);
+   const scratch = game.createScratch(n);
+   const mats = new Float32Array(n * 12);
+   const place = { x: 0, y: body.hover, z: 0, yaw: 0, scale: 1 }; // (one that flies is drawn as high as it flies)
+@@ -68,6 +68,7 @@ export function played(body, row, motion, kept = new Set()) {
+   const poses = new Map();
+   let faced = 0; // the way it was put down where it is
+   let time = 1;
++  let voice = 0; // how loud it is in the picture: that comes and goes as render/bossPresence.ts has it, and not in one tick
+   let stage = row.stage ?? body.stage;
+   let k = 0;
+   for (const beat of row.beats) {
+@@ -91,9 +92,11 @@ export function played(body, row, motion, kept = new Set()) {
+       if (f === 0 && beat.wound) player.hurt(beat.wound.side, time);
+       const [hx, hz] = [him.x - place.x, him.z - place.z];
+       const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
++      const loud = beat.voice?.(f) ?? 0;
++      voice += (loud - voice) * Math.min(1, DT / game.BOSS_PRESENCE[loud > voice ? 'voiceAttack' : 'voiceRelease']);
+       const pose = player.update({
+         time, dt: DT, kind: beat.kind ?? 'carried', move: beat.move ?? null, frame: beat.move ? (beat.from ?? 0) + f : 0, frames: beat.move ? beat.frames ?? beat.ticks : 1, window: beat.window, cast: beat.cast ?? null,
+-        travelled: Math.hypot(dx, dz), moved: gone ? null : { left, ahead }, turned: turn, seed: SEED, voice: beat.voice?.(f) ?? 0, stage,
++        travelled: Math.hypot(dx, dz), moved: gone ? null : { left, ahead }, turned: turn, seed: SEED, voice, stage,
+         quarry: { left: hx * c - hz * s, up: EYES - place.y, ahead: hx * s + hz * c },
+       });
+       game.boneMatrices(model, pose, place, scratch, mats, 0, chains, DT, time);
+diff --git a/tools/motion/rows.mjs b/tools/motion/rows.mjs
+index 02aebe10d..92b34992d 100644
+--- a/tools/motion/rows.mjs
++++ b/tools/motion/rows.mjs
+@@ -84,13 +84,14 @@ function woundRow(body, text, slow) {
+   const way = WAYS.find((w) => said.includes(w));
+   const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
+   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
+-  const first = amid ? BEFORE + Number(amid[1]) : going ? STRIDES : BEFORE;
++  const waits = Number(said.find((w) => w.startsWith('after='))?.slice(6) ?? 0);
++  const first = (amid ? BEFORE + Number(amid[1]) : going ? STRIDES : BEFORE) + waits;
+   const at = WOUND.map((f) => first + Math.round(f * slow));
+   const ends = at.at(-1) + 2;
+   if (amid) { // (its own blow goes on under it)
+     const { beats: [, blow], stage } = blowRow(body, amid[0], 2);
+-    const rest = Math.max(1, ends - BEFORE - blow.ticks);
+-    return { beats: [{ ticks: BEFORE }, { ...blow, frames: blow.ticks, ticks: Number(amid[1]) }, { ...blow, frames: blow.ticks, from: Number(amid[1]), ticks: blow.ticks - Number(amid[1]), wound, go: (f) => blow.go(f + Number(amid[1])) }, { ticks: rest }], at, first, stage };
++    const rest = Math.max(1, ends - BEFORE - waits - blow.ticks);
++    return { beats: [{ ticks: BEFORE + waits }, { ...blow, frames: blow.ticks, ticks: Number(amid[1]) }, { ...blow, frames: blow.ticks, from: Number(amid[1]), ticks: blow.ticks - Number(amid[1]), wound, go: (f) => blow.go(f + Number(amid[1])) }, { ticks: rest }], at, first, stage };
+   }
+   return { beats: [{ ticks: first, go: going }, { ticks: ends - first, wound, go: going }], at, first };
+ }
+diff --git a/tools/motion_strips.mjs b/tools/motion_strips.mjs
+index 815b41d9a..eadae3eeb 100644
+--- a/tools/motion_strips.mjs
++++ b/tools/motion_strips.mjs
+@@ -18,9 +18,10 @@
+  *   speak[:seconds]           it talks
+  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
+  *   death
+- *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>]
++ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back|:turning][:in=<move>/<frame>][:after=<ticks>]
+  *                             it is struck there, `share` of the way along the part (0 to 1), from its front, left, back or right; the last words: the
+- *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own. `round:<part>`: from
++ *                             blade goes the other way, or down, or up; it is walking so, or coming round; or it is that far into a blow of its own; and
++ *                             so many ticks later than it would be (each wound else meets its idle, or its walk, at the same tick: see it at another too). `round:<part>`: from
+  *                             all four; `parts`: every part, from the front; `whole:front`: the blow goes by over all of it
+  *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70
+  * `--pair`: each row twice, first its clips alone (as it was before it had a life). `--was <file>`: a row between them, by an older file of its

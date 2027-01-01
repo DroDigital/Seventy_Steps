@@ -17,3 +17,5 @@
 - cthulhu@2 shinL turning armR 146@99: elbow under body, film a2: not seen
 - Great Ones' knee: a speck of 2 px where the leg fills 300 px; a wider margin (.03) took it away but made the High Priest's hem lumpy (drape.png): not worth it, struck off (b2.png)
 - DONE colossus' forepaws crossing in turn:own (wheel.ts roomOf, WHEEL.hurries 1.6): 94 deg of the 64 between its paws; also brown_jenkin, dunwich_horror, the_hound; no others. film turns.png. jenkin foreL 144@54 there: looking
+- Outsider's elbow: a man holding his ribs, elbow out behind, film out.png: no fault, struck off. Jenkin forearm as he runs: 10 ticks a stride, nothing seen in jen.png: struck off
+- DONE film tool: voice eased (play.mjs, BOSS_PRESENCE), bends by body state and not by model (ChainState.most, createChains 5th arg), wounds :after=<ticks>. film tool.png
