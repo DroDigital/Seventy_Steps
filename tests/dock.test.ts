@@ -1,5 +1,6 @@
-/** The Mac's Dock holds the game alone (2027-01-01: the controllers' worker stood in it as "Seventy Steps Helper"): what the packed game's own check reads (desktop/dock.js). */
-import { describe, expect, it } from 'vitest';
+/** The Mac's Dock holds the game alone (2027-01-01: the controllers' worker stood in it as "Seventy Steps Helper"): what the packed game's own check reads (desktop/dock.js), and what the worker asks of SDL. */
+import { EventEmitter } from 'node:events';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appTypes, inDock } from '../desktop/dock.js';
 
 describe('the packed game’s check of the Dock', () => {
@@ -20,4 +21,35 @@ describe('the packed game’s check of the Dock', () => {
   });
 
   it('knows each app by its process', () => expect([...appTypes(list('UIElement'))]).toEqual([[321, 'UIElement'], [4100, 'Foreground'], [4107, 'UIElement']]));
+});
+
+describe('the controllers’ worker', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.doUnmock('gamepad-node');
+  });
+
+  it('asks SDL to stay out of the Dock before SDL starts (it reads this as it loads, and never again)', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.stubEnv('SDL_MAC_BACKGROUND_APP', undefined);
+    let asSdlLoads: string | undefined;
+    vi.doMock('gamepad-node', () => {
+      asSdlLoads = process.env.SDL_MAC_BACKGROUND_APP;
+      class GamepadManager extends EventEmitter {
+        getGamepads(): unknown[] {
+          return [];
+        }
+      }
+      return { GamepadManager, getSdl: () => ({ controller: Object.assign(new EventEmitter(), { openDevice: () => ({}) }), joystick: new EventEmitter() }) };
+    });
+    const port = Object.assign(new EventEmitter(), { postMessage: vi.fn() });
+    vi.stubGlobal('process', Object.assign(Object.create(process), { parentPort: port }));
+    // @ts-expect-error the worker is a program, not a module: it exports nothing and has no types
+    await import('../desktop/padWorker.js');
+    expect(port.postMessage).toHaveBeenCalledWith({ type: 'ready' });
+    expect(asSdlLoads).toBe('1');
+  });
 });
