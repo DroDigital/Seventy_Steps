@@ -101,7 +101,7 @@ export function createBlastWaves(g: Game): BlastWaves {
   const of = BLAST.of;
   g.events.on('Quaked', ({ at }) => add(at, of.quake));
   g.events.on('StrikeLanded', ({ at }) => add(at, of.strike));
-  g.events.on('WardLanded', ({ at, mute }) => void (!mute && add(at, of.ward)));
+  g.events.on('WardLanded', ({ at, mute, plain }) => void (!mute && !plain && add(at, of.ward)));
   g.events.on('Erupted', ({ at, radius }) => add(at, of.erupt[0] + of.erupt[1] * radius));
   g.events.on('BoltLanded', ({ at, radius, on }) => void (on !== 'spent' && radius >= of.bolt[2] && add(at, of.bolt[0] + of.bolt[1] * radius)));
   g.events.on('BossPhase', ({ entity, phase }) => void (phase > 0 && add(g.ecs.c.transform.get(entity)?.pos, of.roar)));

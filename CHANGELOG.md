@@ -5,6 +5,14 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **Mind where you tread.** The plates in the dungeons are no longer laid on the floor for all to see. Each is one of the floor's own flags, a square of its parquet, a patch of its earth or boards, or something under the rug. What gives it away is a hairline of open joint, a shade less light, or a worn edge. Go slowly and look at the floor. A click under your foot means you have a moment, a little longer than before, to be somewhere else.
+- **What comes up through the floor stays in its dungeon.** Nails through the witch's boards, coral at Y'ha-nthlei, crystals and churchyard stakes elsewhere. Until they have struck you see at most a few pricks; afterwards the holes stay open.
+- **Every trap is a thing of its place.** A book press in the library's vaults, a portcullis on a rotten rope, a clapper with no bell, a moon of black steel in the monastery of Leng, the old captain's lead still hung with the glass of its bottle, a hogshead with the marks on it of what shoves it. They swing, fall and roll with their weight, and break into pieces when they reach the end.
+- **What hangs overhead tells you.** Its shadow gathers on the floor, and grit runs from its edges and draws the square it will fall on. In a wall, a point of steel glints before it looses.
+- **Fire comes from somewhere.** A furnace door in the alchemist's wall is pushed open from inside; a stone face in Tsath's baths burns behind its lids; the Outer Ones' machine throws an arc across the tunnel, not a flame.
+- **Vents breathe.** The ground, the jars, the fungi, the pool or the shape in the cellar floor stirs first, and then a cloud rolls out that lies in the room as a cloud does.
+- **Something comes down the hall.** In Y'ha-nthlei it is water, from wall to wall. In the old city it is snow on the wind. In the Rue d'Auseil it is five strings of music.
+- **You see who is looking at you.** What watches from the ceiling lets its gaze fall where it will strike.
 - **A night lit by the moon.** The moon used to stand so high that you never saw it, and the land lay in an even grey. It hangs low now, over the roofs and the ridges, and everything it touches throws a long shadow: houses, trees, stones, you, and the hills themselves. Look toward it and the land stands black against the shining mist; turn round and it is lit. A new night opens with it over the Quad.
 - **Dark places are dark.** An alley, a porch or a wood sees less of the sky than an open square, and is darker for it, and so is the mist that lies there.
 - **Clouds cross the moon.** Their shadows drift over the fields and through the mist.
