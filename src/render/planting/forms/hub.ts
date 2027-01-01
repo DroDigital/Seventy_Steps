@@ -23,7 +23,7 @@ const SAGE: Tones = [hex('#2b3326'), hex('#5f6a4c'), hex('#a5a982')];
 const [PALEGOLD, OLDGOLD, RUSSET, DUN] = [hex('#dcc283'), hex('#b98c3e'), hex('#8f5433'), hex('#6d503a')];
 const [WHITE, SHADE, BLUE, DUSKBLUE, EYE] = [hex('#f1eee2'), hex('#b9b8b2'), hex('#a6b9de'), hex('#6c80b0'), hex('#c4923a')];
 const [BRONZE, AMBER, WINE, CREAM] = [hex('#a8632f'), hex('#d39b50'), hex('#74302a'), hex('#eddcb2')];
-const [HIP, HIPDARK, HIPLIGHT] = [hex('#954234'), hex('#5a2a22'), hex('#d8a68c')];
+const [HIP, HIPDARK, HIPLIGHT] = [hex('#8c3f2a'), hex('#54281e'), hex('#cf9c6c')];
 const [PEARL, PEARLDARK] = [hex('#eae8de'), hex('#a5a598')];
 const [STEM, TWIG, BARK] = [hex('#8a7a58'), hex('#5d4c3c'), hex('#453a33')];
 
@@ -165,8 +165,8 @@ function shellSide(p: Pen, r: Rng, line: Outline, many: number, long: number, wi
 
 /** The outlines shears gave them. */
 const PILLOW: Outline = (t) => [0.5 * Math.sin(Math.min(1, 1.18 - t * 1.18 + 0.0) * (Math.PI / 2)) ** 0.5 * (t < 0.1 ? 0.86 + 1.4 * t : 1), 0.84 * Math.sin(t * (Math.PI / 2)) ** 0.62];
-/** A hedge's: upright sides and a flat top, as broad as it is high, so that each runs into the next. */
-const HEDGE: Outline = (t) => (t < 0.55 ? [0.56 * (t < 0.06 ? 0.88 : 1) * (1 + 0.05 * Math.sin(t * 9)), 0.8 * (t / 0.55)] : [0.58 * (1 - ((t - 0.55) / 0.45) ** 1.5), 0.8 + 0.09 * Math.sin(((t - 0.55) / 0.45) * 1.57)]);
+/** A hedge's: upright sides and a flat top, half as broad again as it is high, so that each runs into the next (as broad as high it was a row of balls from above). */
+const HEDGE: Outline = (t) => (t < 0.55 ? [0.74 * (t < 0.06 ? 0.88 : 1) * (1 + 0.05 * Math.sin(t * 9)), 0.8 * (t / 0.55)] : [0.77 * (1 - ((t - 0.55) / 0.45) ** 1.9), 0.8 + 0.09 * Math.sin(((t - 0.55) / 0.45) * 1.57)]);
 /** A beehive. */
 const HIVE: Outline = (t) => [0.31 * (1 - t ** 2.6) ** 0.62 * (t < 0.1 ? 0.84 + 1.6 * t : 1), 0.9 * t ** 0.86];
 const CONE: Outline = (t) => [0.27 * (1 - t) ** 0.72 * (t < 0.07 ? 0.8 + 3 * t : 1), 0.93 * t];
@@ -383,14 +383,14 @@ function paint(b: Brush): void {
       const stalk = bow(at, [at[0] + Math.sin(way + s * 1.05) * 46, at[1] + Math.cos(way + s * 1.05) * 46], s * -0.1, 6);
       p.stroke(stalk, () => 0.9, () => TWIG);
       const own = r();
-      const leaf = own < 0.5 ? gold : own < 0.86 ? sage : ember;
+      const leaf = own < 0.5 ? gold : own < 0.92 ? sage : ember;
       for (const [t, side] of [[0.5, -1], [0.5, 1], [0.8, -1], [0.8, 1], [1, 0]] as const) {
         const q = along(stalk, t);
         if (r() > 0.14) laid(p, q.at, q.way + side * 1.05, between(r, 19, 26), 6.6, leaf(between(r, 0.7, 1), 0.15, 0.8));
       }
     }
-    for (let k = 0; k < 8; k++) {
-      const { at, way } = along(line, 0.36 + 0.64 * (k / 8));
+    for (let k = 0; k < 5; k++) {
+      const { at, way } = along(line, 0.44 + 0.56 * (k / 5));
       const s = k % 2 ? 1 : -1;
       for (let q = 0; q < 2 + Math.floor(r() * 2); q++) {
         const end: Point = [at[0] + s * between(r, 12, 34), at[1] + between(r, 2, 26)];
@@ -596,7 +596,7 @@ const clipped = (cells: { shell: string; spray: string; whip?: string; side: str
     });
   },
 });
-const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.66);
+const box = clipped({ shell: 'box', spray: 'boxspray', whip: 'whip', side: 'boxside' }, 11, 0.19, [HEDGE], 0.84);
 const beech = clipped({ shell: 'beech', spray: 'beechspray', side: 'beechside' }, 0, 0.24);
 const yew = clipped({ shell: 'yew', spray: 'yewspray', side: 'yewside' }, 0, 0.15, [TIERS, CONE, HIVE], 0.55);
 
@@ -656,7 +656,7 @@ const hips: Form = {
       const phase = r();
       b.strip(line, () => [0.105, 0.14, 0.24][level]!, bearing(yaw + Math.PI / 2), 'hipcane', { light: [0.5, 1.04], bough: [0, 0.14], phase, flutter: 0.06 });
       if (level === 0) b.strip(line, () => 0.085, v(0, 1, 0), 'hipcane', { light: [0.46, 0.94], bough: [0, 0.14], phase });
-      for (let q = 0; q < [3, 1, 0][level]!; q++) {
+      for (let q = 0; q < [2, 1, 0][level]!; q++) {
         const at = line[Math.min(line.length - 1, Math.round(between(r, 0.5, 1) * (line.length - 1)))]!;
         const size = level === 0 ? between(r, 0.05, 0.075) : 0.1;
         const side = bearing(yaw + r() * 3);

@@ -47,7 +47,7 @@ export const ARKHAM: Planting = {
     {
       id: 'sick', weight: 5, likes: { off: [94, 104, 136, 150] }, toward: true,
       floor: [pale(0.46), mould(0.2), pale(0.34, 0.24, 0.36)],
-      drifts: [open(0.12), { form: 'swollenbrier', share: 0.24, tall: [0.6, 1.15] }, open(0.1), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.22, tall: [0.6, 1.1] }],
+      drifts: [open(0.12), { form: 'swollenbrier', share: 0.24, tall: [0.6, 1.15], thick: 0.55 }, open(0.1), { form: 'greyaster', share: 0.24, tall: [0.5, 0.9] }, open(0.08), { form: 'crookrod', share: 0.22, tall: [0.6, 1.1] }],
       tall: { share: 0.3, of: [HOLLYHOCKS] },
     },
     {

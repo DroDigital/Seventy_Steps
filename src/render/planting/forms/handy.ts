@@ -107,7 +107,7 @@ export function round(b: Sprout, r: Rng, q: Round, o: Make = {}): void {
       const long = piece.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - piece[i - 1]!.x, p.y - piece[i - 1]!.y, p.z - piece[i - 1]!.z) : 0), 0);
       const part = Math.min(1, long / (4 * most));
       b.strip(piece, (t) => Math.max(0.012, q.line(a + (e - a) * t)[0] * wide), bearing(yaw + Math.PI / 2), q.cell, {
-        light: [0.5 + 0.55 * a, 0.5 + 0.55 * e], flex: 0.3, flutter: 0.03, u: (k + (from ? 1 : 0)) % 2 ? [0, 0.5] : [0.5, 1], v: from ? [1 - part, 1] : [0, part], ...o,
+        light: [0.5 + 0.55 * a, 0.5 + 0.55 * e], flex: 0.3, flutter: 0.03, u: (k + (from ? 1 : 0)) % 2 ? [0, 0.5] : [0.5, 1], v: from ? [1 - part, 1] : [0, part], even: most, ...o,
       });
     }
   }

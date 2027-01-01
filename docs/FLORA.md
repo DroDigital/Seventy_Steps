@@ -183,6 +183,8 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
 - *Names.* No form of a family may bear a sculpt's name (`data/stands.ts`): the sculpt stands in its place, and only as thick as the farthest drawing (the Dreamlands' ferns were missing so for a day). A form's name is the realm's own; the demo carries none of it (`__DEMO__` in both lists; tests/demoLeak.test.ts).
 - *What was strewn* (`data/foliage.ts`) is not laid in a planted realm but for what lies there (pebbles, litter): whatever of it was good must be one of the family.
 - *A dark thing is a hole at night.* A plant without a pale tip is not seen at all past ten metres.
+- *From above.* The lens looks down on all that is lower than a man. A round whose staves run together at its crown draws the leaves on it out into straps (`Make.even`, which `round` sets, keeps them as they were drawn), and a hedge of
+  clipped plants as broad as they are high is a row of balls: half as broad again, and they are one hedge.
 
 **How it is made, so that it can be mended.** `world/plantSheet.ts` measures each metre of a chunk once (height, shade, wall, road, water, and `room`: how high it may be grown over: an open boss's court is bare within its wall and before its gate, and grown about to the wall's foot); `world/planting.ts` says what grows at any point of it, at
 three steps; `render/planting/field.ts` sets that down in squares of 8, 16 and 32 m about the investigator, a few milliseconds a frame (`PLANTED.sliceMs`), near, middle and far; where a near square is still to be laid the farther drawing stands
@@ -312,7 +314,7 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 | *Tansy* | flat heads of gold buttons on ferny stalks, half gone brown | 0.6–1.05 | the fields, in drifts |
 | *Asters*, white and blue | sheaves leaned out under their own weight | 0.5–0.95 | behind the hedges; narrow drifts in the fields |
 | *Mums* | cushions of bronze, gold and cream | 0.34–0.6 | borders, a ring's middle |
-| *Hips* | rose canes strung with hips, a few leaves left | 0.7–1.9 | walls, fields, by threes |
+| *Hips* | rose canes strung with hips, a few gold leaves left | 0.7–1.9 | thinly through the grass at walls and in the fields, and by threes: an accent, never a red field |
 | *Honesty*, *snowberry*, *funkia* | pennies; berries; great leaves gone down gold | 0.3–1 | walls and hedges; under trees; borders |
 | *Ringcaps* | toadstools, in a ring | 0.09–0.3 | the rings; under the elms |
 | *Ivy*, *creeper* | climb: tiles of leaves, and where the ivy has come up into the air its pale round flowers | to the eaves | ivy on what is stone and on half the houses, the dark red creeper on a third of them, ivy on one tree in three |
@@ -342,7 +344,7 @@ That edge is the picture.
 | Metres from the well | What | Grass | Canes | Plumes | Rounds and towers |
 | --- | --- | --- | --- | --- | --- |
 | over 140 | *rank*: as it always was, too thick | *matgrass*, lodged all one way | *brier* | *goldenrod*, a third of its plumes gone over into grey down | *burdock*, *thicket*, *hoods* |
-| 95–140 | *sick*: taller, pale, twisted | *palegrass* | *swollenbrier* | *crookrod*, its plume wound up | *greyaster*, *hollyhock* |
+| 95–140 | *sick*: taller, pale, twisted | *palegrass* | *swollenbrier*, the one dark thing in it | *crookrod*, its plume wound up | *greyaster*, *hollyhock* |
 | 75–100 | *husk*: grey, broken, **bent to the well, and no wind moves it** | *huskgrass* | *huskbrier* | *huskrod* | *huskstalk*; dead trunks |
 | under 80 | *ash*: nothing | grey dust | | | |
 
