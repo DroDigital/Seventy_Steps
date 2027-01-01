@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_MOTION.md b/docs/BOSS_MOTION.md
-index f757733ff..6a61b684a 100644
+index f757733ff..71925d2cc 100644
 --- a/docs/BOSS_MOTION.md
 +++ b/docs/BOSS_MOTION.md
 @@ -51,9 +51,14 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
@@ -90,16 +90,20 @@ index f757733ff..6a61b684a 100644
  - **A body is held up by its legs** (`legs.ts`). It comes up out of the ground if a sole would go into it. It is not hoisted for a foot on its way through the air: that foot is carried lower under its own hip, as far as there is room beneath its sole, and only what is
    left over by a leg that can fold no further raises the body. (Before that Rhan-Tegoth and Tsathoggua hopped at every step as they stopped or came round, by 8 % of their height.) A foot that its clip leaves hanging a little over the ground, though it bears weight, is let down onto it (`FEET.sits`); one that a
    leap or a whole act of the body left is set down where it is drawn. What a blow drags over the ground is picked up the higher the bigger the body is.
-@@ -124,6 +159,8 @@ while it lies there, nor under it.
+@@ -122,8 +157,12 @@ while it lies there, nor under it.
+   can stay in one place. A hard blow throws him on a true arc, and he is on his feet when he is down.
+ - **A belly has ground of its own** (`belly.ts`, `belly` in the data): Bokrug waits on his, as a crocodile does, and Rhan-Tegoth's globe hangs between his limbs. On feet that stood it was dragged over the floor between them. As soon as it would go over the ground it is heaved clear of it, and let down
    again once it lies still. It is never pressed lower than its clip has it, and where a clip throws the belly itself on the ground (its own `land` marks) it comes down there. Bokrug's belly slid 19 % of his height a second as he went and slides 5 now, 15 and 1 as he turns.
++  What was heaved clear is not let down again by a foot that stands far out: the legs bring the hips down no further than it has room (`Belly.room`).
  - **So have the arms Ghatanothoa has strewn about him** (`strewn.ts`, `strewnArm.ts`, `strewnClock.ts`, `strewn`): sixteen in a ring, that went over the floor with him like the spokes of a wheel. What of one lies on the ground has hold of it and stays; between that and the body it is drawn out, or thrown up in
    an arch; pulled further it is peeled off from the body outward, swung over, its end last, and laid down again ahead. What his clips do with them off the ground, the ring reared up and flung down, is as it was made. As he turns they slid 34 % of his height a second, and now less than 1.
++  The one joint that hangs to the ground of an arm that waves may not lie there alone: it is carried a little over it (`STREWN.alone`), or it was drawn along it.
 +- **The small hands under the hem of the many-handed Nyarlathotep go of themselves** (`scuttle.ts`, `scuttles` in the data). A dozen lie round it on no arm at all, and went over the floor with him like coasters (57 % of his height a second as he went ahead, 70 aside). Each lies now where it was laid, and is taken up, knuckles first, and laid
 +  ahead by as much as it was left behind: no two side by side at once, as a crab goes. As he stands one and then another goes a little way, and a finger is lifted and tapped.
  - **What a paw holds is no part of it** (`things`): the High Priest's flute and lamp had been taken for his sole.
  
  Not held, and meant so: what glides by the tale's own words (Hastur "goes over the ground", the High Priest "glides and pads" under his silk), what hangs in the air, a mouth or claw that rakes the ground in a blow, and what is under the ground or the sea already.
-@@ -137,9 +174,9 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
+@@ -137,9 +176,9 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
    model's own. On the floor the skin is wholly theirs, and higher up less and less, till at `high` of the height it is as its maker hung it. An eye or a mouth low in that skin goes with the lobes about it.
  - **Each lobe stands in the world as a foot does** (`creep.ts`). It is let go when the body has gone on or turned over it far enough, drawn in and up (5 % of the height), brought on low, and put down where it will be wanted in the middle of its next stand. In front they are put out far
    ahead, behind they trail, at the sides and in a turn they go along the rim. While the body is over one it swells: it has the weight.
@@ -111,7 +115,7 @@ index f757733ff..6a61b684a 100644
  - **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down. What a clip has shrunk away, a body that is not there yet, has no foot to be seen either.
  - **A blow that throws all of it, or whirls it round, faster than a foot could be set down** (`SWEPT`: the Unnamable's rush and maw, the Shoggoth's train, the Pipers' whirl) tears it loose: it is flung clear of the floor in its clip's own shape, and takes hold again where it comes to rest. Held to
    the ground it was drawn out into a needle three bodies long, or wrung like a cloth.
-@@ -180,6 +217,7 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
+@@ -180,6 +219,7 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
     - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
     - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
       shoulder no further than an arm can be (95 degrees in, 70 out).
@@ -119,7 +123,7 @@ index f757733ff..6a61b684a 100644
     - Which hand goes is whichever has the shorter way, but the head is held by the hand of its own side; a heavy blow in the trunk takes both, the second a little after the first.
  6. **What this one alone does** (`hurt.own`): the table below.
  7. **What is not made like a man says so in its `rig`** (`made.ts`), and is struck as the thing it is:
-@@ -267,20 +305,21 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
+@@ -267,20 +307,21 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
  - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
  - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
  - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
@@ -146,7 +150,7 @@ index f757733ff..6a61b684a 100644
  
  ## What holds it
  
-@@ -290,13 +329,21 @@ wound how many pixels of the game's picture the struck place and the whole body
+@@ -290,13 +331,21 @@ wound how many pixels of the game's picture the struck place and the whole body
    than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
  - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
  - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
