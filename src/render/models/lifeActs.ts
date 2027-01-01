@@ -71,9 +71,14 @@ export function onWing(l: Life, a: Acts, play: ClipPlay, life: LifeModel, t: num
 
 /** On its feet, sat down or lying. */
 export function onLegs(l: Life, a: Acts, play: ClipPlay, scale: number): number {
+  if (l.mode === 'flee' && l.act && play.has(l.act)) { // (it does not go: it shuts)
+    a.rested = false;
+    play.play(l.act, 0.1, 0);
+    return 1;
+  }
   if (l.mode === 'flee') {
     a.rested = false;
-    if (l.t < 0) return play.play('stand', 0.14), 1;
+    if (l.t < 0) return play.play(l.company ? 'alert' : 'stand', 0.14), 1;
     if (l.fall !== undefined && l.t < l.fall && play.has('leap')) {
       play.play('leap', 0.07, 0);
       play.frame = (l.t / l.fall) * play.clip!.frames;
