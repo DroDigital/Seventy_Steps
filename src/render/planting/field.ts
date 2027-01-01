@@ -61,7 +61,7 @@ const reaches = (x: number, z: number, x0: number, z0: number, side: number): [n
   return [Math.hypot(dx, dz), Math.hypot(fx, fz)];
 };
 
-function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
+export function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   const places = new THREE.InterleavedBuffer(c.place, 4);
   geo.setAttribute('position', new THREE.InterleavedBufferAttribute(places, 3, 0));

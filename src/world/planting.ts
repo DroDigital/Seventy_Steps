@@ -9,7 +9,8 @@ import { valueNoise } from '../core/noise';
 import { hash2 } from '../core/rng';
 import { PLANTED, type Group, type Grown, type Like, type Measure, type Place, type Planting } from '../data/plantings';
 import { edgeDistance } from './groundContact';
-import { SHEET, sample, sampleSheet, solidAt, type Glade, type PlantSheet, type Sample } from './plantSheet';
+import { SHEET, sample, sampleSheet, solidAt, type PlantSheet, type Sample } from './plantSheet';
+import type { Glade } from './gladeSpots';
 import type { Rect } from './worldMap';
 
 /** One plant, as it stands (written over by each: keep nothing of it). */

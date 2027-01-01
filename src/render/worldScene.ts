@@ -25,6 +25,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baseCoverJob, mergeCover } from './baseCover';
 import { dungeonContactsNear } from '../world/dungeonContacts';
 import { groundCoverJob } from './groundCover';
+import { climbersJob } from './planting/climbers';
 import { createPlantField, type PlantField } from './planting/field';
 import { wondersIn } from './planting/openings';
 import { createStands, standsOf, type Stands } from './planting/stands';
@@ -164,6 +165,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
     const [sculpted, built] = standsOf(content.props);
     stands.set(`chunk:${chunkKey(cx, cz)}`, sculpted);
     yield* propJob(built, realm, (ms, spots, tops) => (ms.forEach((m) => add(list, m)), lights?.add(chunkKey(cx, cz), spots), chimneyTops.add(chunkKey(cx, cz), tops)), cover);
+    yield* climbersJob(cx, cz, (ms) => ms.forEach((m) => add(list, m))); // 2027-01-01: what climbs its walls and hangs from its boughs, where the realm is planted
   }
 
   const load = (cx: number, cz: number, key: number): void => {

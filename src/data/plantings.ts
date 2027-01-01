@@ -4,6 +4,7 @@
  * forms (render/planting/forms/). Every realm has a file of its own in data/plantings/, and a line here. Metres throughout. Data only.
  */
 
+import type { StandId } from './stands';
 import { DREAMLANDS } from './plantings/dreamlands';
 
 /**
@@ -82,6 +83,15 @@ export interface Groves {
   readonly kinds: readonly { readonly kind: 'tree' | 'pine'; readonly form: string; readonly weight: number; readonly tall: readonly [number, number]; readonly stout?: number }[];
 }
 
+/** What was sculpted and is solid (data/stands.ts), and stands among the land's trees and stones: how many to a square kilometre, by how many together, how tall, and where it likes to be. */
+export interface Solid {
+  readonly form: StandId;
+  readonly per: number;
+  readonly many?: readonly number[];
+  readonly tall: readonly [number, number];
+  readonly likes?: Readonly<Partial<Record<'slope' | 'shade' | 'over' | 'high', Like>>>;
+}
+
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
 export interface Climbs {
   /** Up a pillar, a ruin, a garden wall, a house's side, a trunk. */
@@ -97,6 +107,7 @@ export interface Planting {
   readonly bands: { readonly floor: number; readonly drift: number; readonly rise: number };
   readonly glades?: Glades;
   readonly groves?: Groves;
+  readonly solids?: readonly Solid[];
   readonly climbs?: Climbs;
   /** What lets go of its petals in a gust (a form), what colours they are, and how many to a plant in a minute of wind. */
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };

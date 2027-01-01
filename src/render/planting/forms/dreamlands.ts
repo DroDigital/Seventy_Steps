@@ -6,6 +6,7 @@
 
 import { createRng, type Rng } from '../../../core/rng';
 import { bow, hex, layOut, lit, mixed, pointed, tapered, type Brush, type Paint, type Pen, type Point, type RGB } from '../brush';
+import { draped } from '../drape';
 import type { Family, Form } from '../family';
 import { bearing, plus, stemLine, unit, v, type Make, type Sprout } from '../sprout';
 
@@ -634,17 +635,11 @@ const lotosleaf: Form = {
 
 /** What climbs: one unit of it, flat against what it climbs, its leaves standing off it. It faces +z. */
 const vine: Form = {
-  variants: [3, 3, 3], casts: true,
-  make(b, _level, r) {
-    for (const [x, off, half] of [[-0.16, 0.02, 0.3], [0.17, 0.045, 0.28]] as const) {
-      const line = [0, 0.34, 0.68, 1].map((t) => v(x + (r() - 0.5) * 0.1, t, off + (t === 0 ? 0.03 : 0.02 * r())));
-      b.strip(line, () => half, v(1, 0, 0.12 * (r() - 0.5)), 'vine', { normal: unit(v(0, 0.45, 1)), light: [0.72, 1.05], flex: 0, flutter: 0.1 });
-    }
-    for (let k = 0; k < 5; k++) {
-      const at = v((r() - 0.5) * 0.6, between(r, 0.2, 0.9), 0.03);
-      b.strip([at, v(at.x + (r() - 0.5) * 0.14, at.y - 0.1, at.z + between(r, 0.07, 0.13))], () => 0.09, v(1, 0, 0.3), 'vine', { u: [0.3, 0.6], v: [0.3, 0.44], normal: unit(v(0, 0.5, 1)), flex: 0, flutter: 0.35, phase: r() });
-    }
+  variants: [1, 1, 1], casts: true,
+  make(b) {
+    this.drape!(b, [0, 0.34, 0.68, 1].map((t) => v(0, t, 0)), [0, 1, 2, 3].map(() => v(0, 0, 1)), createRng(5));
   },
+  drape: draped({ cell: 'vine', half: [0.34, 0.22], sprays: 3.2, out: 0.2, part: { u: [0.3, 0.62], v: [0.3, 0.46] } }),
 };
 
 /** What hangs: from its tie (nought) down a unit. */

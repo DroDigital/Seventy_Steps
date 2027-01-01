@@ -3,7 +3,8 @@
  * ground and toned, into the one mesh of a square of land. What is written is as small as it can be (32 bytes a point), so a field of it is light to hold and to send. Pure: no Three.js.
  */
 
-import { createRng, hash2 } from '../../core/rng';
+import type { V3 } from '../../core/geom';
+import { createRng, hash2, type Rng } from '../../core/rng';
 import type { Growth, Level } from '../../world/planting';
 import type { Family, Form } from './family';
 import { Sprout } from './sprout';
@@ -25,6 +26,12 @@ interface Made {
 
 const made = new WeakMap<Form, Map<number, Made>>();
 
+/** A sprout's points, packed. */
+const packed = (b: Sprout): Made => ({
+  count: b.count, index: Uint16Array.from(b.index), place: Float32Array.from(b.place), normal: Float32Array.from(b.normal),
+  uv: Uint16Array.from(b.uv, (x) => Math.round(Math.min(1, Math.max(0, x)) * 65535)), tint: Float32Array.from(b.tint), wind: Float32Array.from(b.wind),
+});
+
 /** A form's drawing, put together the first time it is asked for. */
 function madeOf(f: Family, name: string, level: Level, n: number): Made {
   const form = f.forms[name];
@@ -36,10 +43,7 @@ function madeOf(f: Family, name: string, level: Level, n: number): Made {
   if (m) return m;
   const b = new Sprout(f.sheet);
   form.make(b, level, createRng(Math.floor(hash2(name.length * 977 + name.charCodeAt(0) * 31 + name.charCodeAt(1), n, 211) * 4294967296)), n); // (the same chances in each of its drawings: the same plant, seen nearer or farther)
-  m = {
-    count: b.count, index: Uint16Array.from(b.index), place: Float32Array.from(b.place), normal: Float32Array.from(b.normal),
-    uv: Uint16Array.from(b.uv, (x) => Math.round(Math.min(1, Math.max(0, x)) * 65535)), tint: Float32Array.from(b.tint), wind: Float32Array.from(b.wind),
-  };
+  m = packed(b);
   all.set(key, m);
   return m;
 }
@@ -120,19 +124,30 @@ export class Plot {
     this.casts = grown(this.casts, this.thrown + corners, (k) => new Uint32Array(k));
   }
 
-  /** Sets one plant down. */
-  readonly set = (g: Growth): void => {
+  /** Sets one plant down. `firm`: it is laid low by nothing (what climbs, what hangs). */
+  readonly set = (g: Growth, firm = false): void => {
     const f = this.family!;
     const form = f.forms[g.form];
     if (!form) throw new Error(`no form ${g.form} in ${f.region}`);
     const own = (g.seed * 13.37) % 1;
-    const m = madeOf(f, g.form, this.level, Math.floor(own * form.variants[this.level] * 0.9999));
+    this.lay(madeOf(f, g.form, this.level, Math.floor(own * form.variants[this.level] * 0.9999)), g, form, own, form.bows ? g.lean + (own - 0.5) * 0.9 : g.yaw, firm);
+  };
+
+  /** Lays one stem of what climbs along the face of a thing: points of the land, and the way each looks. */
+  drape(form: Form, line: readonly V3[], out: readonly V3[], r: Rng): void {
+    const foot = line[0]!;
+    const b = new Sprout(this.family!.sheet);
+    form.drape!(b, line.map((p) => ({ x: p.x - foot.x, y: p.y - foot.y, z: p.z - foot.z })), out, r);
+    this.lay(packed(b), { form: '', x: foot.x, y: foot.y, z: foot.z, tall: 1, yaw: 0, lean: 0, gx: 0, gz: 0, seed: r(), tone: 0.5 }, form, r(), 0, true);
+  }
+
+  private lay(m: Made, g: Growth, form: Form, own: number, yaw: number, firm: boolean): void {
+    const f = this.family!;
     this.hold(m.count, m.index.length);
-    const yaw = form.bows ? g.lean + (own - 0.5) * 0.9 : g.yaw;
     const [c, s, k] = [Math.cos(yaw), Math.sin(yaw), g.tall];
     const [ox, oy, oz] = [g.x - this.at.x, g.y - this.at.y, g.z - this.at.z];
     const [rx, ry, rz] = [Math.round(ox * UNITS), Math.round(oy * UNITS), Math.round(oz * UNITS)];
-    const mm = Math.round(Math.min(32, g.tall) * 1000);
+    const mm = firm ? 10 : Math.round(Math.min(32, g.tall) * 1000);
     const [ta, tb] = f.tones;
     const even = (1 + (form.uneven ?? 0.06) * (own - 0.5) * 2) * 255 * TINT;
     const [tr, tg, tl] = [(ta[0] + (tb[0] - ta[0]) * g.tone) * even, (ta[1] + (tb[1] - ta[1]) * g.tone) * even, (ta[2] + (tb[2] - ta[2]) * g.tone) * even];
@@ -181,7 +196,7 @@ export class Plot {
     }
     this.points += m.count;
     this.plants++;
-  };
+  }
 
   /** What has been laid, cut to its size; null if nothing grows there. */
   cut(): Cut | null {

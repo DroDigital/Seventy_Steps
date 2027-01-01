@@ -4,11 +4,11 @@
  * own plan, so that whatever is laid on it (world/planting.ts) asks a table and not the world. With it the glades that lie over the chunk. A sliced job. Pure: no Three.js.
  */
 
-import { hash2 } from '../core/rng';
 import { WORLD } from '../data/tuning';
-import { PLANTED, PLANTINGS, type Glades, type Planting } from '../data/plantings';
+import { PLANTED, PLANTINGS, type Planting } from '../data/plantings';
 import { chunkContent } from './chunks';
 import { dungeonContactsNear } from './dungeonContacts';
+import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { houseHalf } from './houseAddons';
 import { inlandWater } from './inlandWater';
@@ -25,16 +25,6 @@ import { chunkOf, type Rect } from './worldMap';
 const M = PLANTED.margin;
 /** Points a side: a metre apart, from `margin` metres before the chunk to as far past it. */
 export const SHEET = WORLD.chunk + 2 * M + 1;
-
-export interface Glade {
-  readonly x: number;
-  readonly z: number;
-  readonly r: number;
-  /** The way in: the bearing its rim is open on. */
-  readonly way: number;
-  /** 0..1, its own. */
-  readonly seed: number;
-}
 
 /** A place something stands or lies that the growth about it must not hide: no higher than `tall` within `r`, and `past` more for each metre beyond. */
 export interface Opening {
@@ -96,14 +86,6 @@ export function roadsAbout(cx: number, cz: number): RoadSeg[] {
 const roadAway = (segs: readonly RoadSeg[], x: number, z: number): number => segs.reduce((least, s) => Math.min(least, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
 
 const spots = new Map<string, Glade | null>();
-/** Where square (i, j) of a realm would have its glade, if its ground were fit for one. */
-export function gladeSpot(g: Glades, i: number, j: number): Glade | null {
-  if (hash2(i, j, 611) >= g.share) return null;
-  const r = g.radius[0] + (g.radius[1] - g.radius[0]) * hash2(i, j, 613);
-  const room = g.every - 2 * (r + g.deep);
-  return { x: i * g.every + r + g.deep + room * hash2(i, j, 617), z: j * g.every + r + g.deep + room * hash2(i, j, 619), r, way: hash2(i, j, 631) * Math.PI * 2, seed: hash2(i, j, 641) };
-}
-
 /** The glade of square (i, j), if there is one: level ground with nothing built on it, clear of ways, sites and posts. */
 function gladeOf(planting: Planting, i: number, j: number): Glade | null {
   const key = `${planting.region}:${i},${j}`;

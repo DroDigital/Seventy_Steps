@@ -86,7 +86,7 @@ export const DREAMLANDS: Planting = {
     hearts: [{ ...ARBOUR, share: 0.45 }, { ...LILIES, share: 0.3 }, { ...TREE_CROZIERS, share: 0.25 }],
   },
   groves: {
-    groves: 26, lone: 90, radius: [13, 24], apart: 6.2,
+    groves: 110, lone: 260, radius: [13, 24], apart: 5.6,
     kinds: [
       { kind: 'tree', form: 'greatoak', weight: 0.5, tall: [6, 9.5], stout: 1.9 },
       { kind: 'tree', form: 'oak', weight: 0.25, tall: [5.5, 8.5], stout: 1.3 },
