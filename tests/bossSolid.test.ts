@@ -290,6 +290,26 @@ describe('and his fight stays fair', () => {
     }
   });
 
+  it('the next blow of a chain finds him: what it turns to is not swept round before it', () => {
+    for (const [key, blow, next] of [['yig', 'yig_coils', 'yig_coils_3'], ['medusa_gorgon', 'gorgon_dance', 'gorgon_dance_2']] as const) {
+      const missed: number[] = [];
+      for (let side = -9; side <= 9; side++) {
+        const { g, boss } = at(key);
+        hush(g, boss);
+        put(g, boss, side * 0.2, skinAt(g, boss, side * 0.2) + 0.05);
+        const struck = new Set<string>();
+        g.events.on('Hit', (e) => void (e.target === g.player.id && e.attacker === boss && struck.add(g.ecs.c.actor.get(boss)!.move!)));
+        startMove(g.ecs.c.actor.get(boss)!, blow);
+        for (let f = 0; f < 200; f++) {
+          hush(g, boss);
+          stepGame(g, emptyInput());
+        }
+        if (!struck.has(next)) missed.push(side);
+      }
+      expect(missed, `${key}: ${next} went by him from these sides`).toEqual([]);
+    }
+  });
+
   it('a colossus still lets him in under it, and a part over his head does not touch him', () => {
     for (const { key } of FIGHTS) {
       const { g, boss } = at(key);
