@@ -1,0 +1,123 @@
+# The open land's grounds (2026-12-31)
+
+Asked for: "also dramatically improve all open world ground textures of every region in every way."
+
+Every realm of the open land stands on grounds of its own, made of photographed ground. This is how one is made, what each realm has and why, where
+the code is, and how to look at it. The rooms, the houses and the creatures wear what they wore (docs/SURFACE_MAPS.md, docs/SURFACE_DETAIL.md).
+
+## What was wrong
+
+- The grounds were painted in code, blade by blade and stone by stone (2026-12-23), a few for all the realms: a realm was told from its neighbour by its tint
+  more than by what lay there. Their things were too large, too: seen from a man's height a fallen leaf was about a foot long.
+- One ground lay over a realm, and one other in patches over it, the same on a level field and on a hillside.
+- At 64 texels to the metre, each of them was over two pixels of the picture wide at the investigator's own feet.
+
+## What a ground is
+
+One file to a ground, `public/ground/<name>.webp`, 512 texels wide and 1,024 high: its colour above, its height below. It is a tile of four metres that
+wraps at every edge, 128 texels to the metre, about a pixel of the picture each at the investigator's own feet (640×360). The height is what the lantern,
+the lamps and the moon are turned by, what the near field cuts the land's form from, and where the rain stands (docs/SURFACE_MAPS.md).
+
+`src/data/groundScans.ts` names them all. Each says three things of itself besides:
+
+- **what stands in for it**: one of the painted grounds, worn where no file can be read (the tests) and until the file has come;
+- **its relief**: how far its slopes turn the light, the metres from its lowest to its highest, how readily water stands on it;
+- **whether it may be turned.** What hides a tile's repeats is laying turned copies of it over one another (`shaders/displace.ts`). One that hands laid
+  (`LAID_SCANS`: paving, setts, blocks, the lattice's cells, a cliff's beds) is never turned, since its courses run one way. One that the wind, a tide or
+  its own flow has combed (`isCombed`: dunes, ribbed sand, silt) is only turned right about, never laid across itself.
+
+## How one is made
+
+`tools/ground` makes them. `scan.py` fetches a photograph with its height from Poly Haven or ambientCG (both CC0) into a folder outside the repository and
+brings it to one tile; `recipes.py` has a function for each ground, which is the whole of its recipe; `bake.py` runs them.
+
+```bash
+python3 -I tools/ground/bake.py <folder for the photographs> [--sheet sheet.png] [name ...]   # needs pip install numpy pillow scipy
+python3 -I tools/ground/credits.py                                                            # then: who is credited (public/ground/CREDITS.md)
+```
+
+1. **A photograph is laid over four, two or one metres of the tile**, by what is in it: a leaf has to be a leaf's size. A narrower one is quilted: four turned
+   and shifted copies, met by their heights along a noise, so that it does not repeat inside the tile.
+2. **Its broad light and dark are taken out** (`flat`), or the eye finds the same dark corner again every four metres.
+3. **It is brought to the realm's own colour** (`tone`): a mean, how much of its own hues it keeps, how far its light spreads. The realm's tint
+   (`data/regions.ts`) lies over this, so a mean is chosen beside that tint. Another world's ground is dyed along a ramp instead (`dye`).
+4. **Two or three are laid over one another** (`over`) along a noise, and at the edge the higher of the two shows: leaves lie on turf, and turf stands out of
+   cracks. A blend by share alone made mud of both.
+5. **Some are cut or strewn.** `laid` cuts stone into courses, rubble or six-sided cells, each block from another place of the photograph, turned its own
+   way, some sunk and some canted; `strew` lets petals, shells or stones fall; `wet` lets water or slime stand in its lows; `shelf` and `cap` grow Yuggoth's fungi.
+6. **It is finished** (`done`): its hollows a little darker and its crests lighter, since a photograph taken on an overcast day has neither; its grain brought out; its mean light set.
+
+To add one: a function in `recipes.py` and its name in `GROUNDS`; bake it; an entry in `DEFS` of `data/groundScans.ts`; its name where it is worn, in
+`LANDS` of `render/groundFaces.ts`; then `credits.py`. `tests/groundScans.test.ts` fails for whichever was forgotten.
+
+## The realms
+
+*Ground* is what the land is; the *first* patch lies where the land's own noise is high; the *second* where it is low and wherever the land is steep, so that a
+hillside shows its bones. *Cliffs* are `scarp` everywhere, in the colours of the realm's own stone.
+
+| Realm | Ground | First, second | Road | Shore | What it is, and the words it is for |
+|---|---|---|---|---|---|
+| Miskatonic | `sod` | `drift`, `tread` | `cobbles` | `pebbles` | A New England autumn's turf, short and wet, leaves where the wind laid them, earth trodden bare |
+| Arkham | `wither` | `ash`, `char` | `cobbles` | `silt` | Dead grey grass and the heath: "fine grey dust or ash which no wind seemed ever to blow about" (*The Colour Out of Space*) |
+| Dunwich | `rank` | `stony`, `ledge` | `ruts` | `pebbles` | "the wild weeds, brambles, and grasses attain a luxuriance not often found in settled regions" (*The Dunwich Horror*); a hill farm's stones, the hills' rock |
+| Innsmouth | `ooze` | `weed`, `shells` | `cobbles` | `shells` | The salt marsh: tidal mud, wrack over shingle, ribbed sand thick with shell |
+| Providence | `lawn` | `litter`, `moss` | `cobbles` | `pebbles` | An old hill's burying-ground grass, red leaves on a walk nobody rakes |
+| Vermont | `mould` | `moss`, `tor` | `ruts` | `pebbles` | The floor of the domed hills' forest, and their granite coming through its moss |
+| The Mountains | snow | none | snow | `pebbles` | Snow is snow everywhere, at the author's word: a surface of its own (docs/SURFACE_MAPS.md, "Snow that gives way") |
+| Pnakotus | `dune` | `claypan`, `gibber` | `blocks` | `sands` | The Great Sandy Desert over the Race's city: ribbed red sand, a pan of broken clay, wind-polished stones |
+| K'n-yan | `pave` | `veld`, `scree` | `blocks` | `pebbles` | The blue-lit plains: the old folk's paving with the grass up through every joint, broken basalt |
+| The Dreamlands | `meadow` | `petals`, `loam` | `cobbles` | `sands` | "amid scented grasses and brilliant flowers" (*Celephaïs*), "the perfumed jungles of Kled" (*The Dream-Quest of Unknown Kadath*): small flowers as thick as stars, fallen blossom, pale warm earth |
+| R'lyeh | `titan` | `slime`, `barnacle` | `blocks` | `silt` | "a coast-line of mingled mud, ooze, and weedy Cyclopean masonry" (*The Call of Cthulhu*): blocks no two of whose angles agree |
+| Yuggoth | `spawn` | `caps`, `jet` | `blocks` | `jet` | "that dark world of fungoid gardens and windowless cities" (*The Whisperer in Darkness*): crust over crust grown out in rings, caps of every size, the planet's black rock |
+| The Shore Beyond | `nacre` | `shoal` | `flag` (painted) | `nacre` | Sand that was never rock: dark glass ribbed by a sea with no wind on it, and the hard pan between |
+| The Cloud Summit | snow | none | snow | snow | As the Mountains |
+| The Black Wood | `pall` | `sinew` (painted) | `ruts` | `silt` | Leaves that fell once and have not rotted |
+| The Pale Lattice | `cells` | none | `cells` | `cells` | One stone cut in cells of six sides, and in some a sign no hand has cut the like of |
+| The Piping Dark | `clinker` | `flag` (painted) | `flag` | `clinker` | Cinders, and the old flags under them |
+| The Gate of Spheres | `shoal` | `nacre` | `flag` | `shoal` | The shore beyond turned about: the hard pan itself, in plates, and the ribs laid on it here and there |
+| The Court at the Centre | `slag` | none | `flag` | `slag` | What has melted and set in ropes, and cracked, and melted, and set |
+
+The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md) wears Miskatonic's and Arkham's.
+
+## The code
+
+| Where | What it does |
+|---|---|
+| `src/data/groundScans.ts` | The grounds: names, stand-ins, reliefs, which are laid and which combed |
+| `src/render/groundFaces.ts` | `LANDS`: who wears what; `CLIFF_FACE`; `groundsOf` (what the demo ships) |
+| `src/render/groundScans.ts` | Reads a file into its colour and its height |
+| `src/render/madeWorker.ts`, `madeAhead.ts` | The files are read on the threads that make every other surface, before the menu opens, and each one's form is made there too |
+| `src/render/textures.ts`, `reliefForm.ts` | `generateTexture` and the relief's forms answer from the file, or from the stand-in |
+| `src/render/worldMaterial.ts` `pairTexture` | A realm's two patches in one picture, the one above the other, so that the second costs the shader no sampler |
+| `src/render/shaders/patches.ts` | Where each patch lies, said once for the pixels and for the near field's points |
+| `src/render/terrainMesh.ts` | Lays them on the land |
+
+Three things to know before changing it:
+
+- **The world shader has no uniform to spare.** Every WebGL2 device gives a fragment shader 224 vectors, and the land drawn near uses all of them
+  (`tests/lanternShafts.test.ts` counts). The second patch's relief slot had taken the count to 225, which is a shader that does not link on the least of them. That there is no
+  patch at all is therefore told by `uPatch.x` (2: none) and not by a flag of its own.
+- **A ground may be worn before its file has come.** Then the land wears the stand-in, and the file takes its place in the same texture: alone, in every pair
+  it is in, and in the relief's atlas (`keepTexture`, `keepForm`). The form once stayed the stand-in's, and turf was lit as the painted grass it had replaced.
+- **A realm's ground in `data/regions.ts` keeps its name** (`grass`, `mud`): it says what is underfoot, what a step sounds like, what it prints and what grows.
+
+## How it is checked
+
+- `node tools/ground_studio.mjs <out.png> [--views feet,eye,over,slope,road,shore] <region ...|all>`: the land alone, in seconds. `over` is where repeats show.
+  `--nth 1,2,3` other places of the kind, `--wet 1` in the rain, `--phase` the hour.
+- `node tools/ground_shots.mjs <out> --views floor,near,field,far --quick <region ...>`: in the running game, with all that stands and grows there.
+- `tests/groundScans.test.ts`: a file, a recipe, a stand-in and a use for each; a ground of its own for every realm and no two alike; every photograph credited.
+  `tests/groundFaces.test.ts`: nothing of a room, a wall or a body underfoot, and no paved strand. `tests/madeAhead.test.ts`: how a file is read, what happens where there
+  is none, and how one that comes late takes its place. `tests/demo/grounds.test.ts`: only the demo's own in the demo.
+
+Measured: 45 files, 9.2 MB in all; the demo ships ten of them, 2.0 MB. They are made of 54 photographs.
+
+## What was settled, and why
+
+- **Three ways of hiding repeats, not one.** Turned a quarter, ribbed sand crosses itself in plaids and paving's courses run into each other's sides. Hence the two lists above.
+- **A patch's edge is nibbled.** Cut by the land's broad noise alone it ran straight for metres. A finer noise puts a leaf here and a tuft there past it, and where the
+  two patches would meet, the land's own ground lies between.
+- **Two patches in one picture, not one more texture.** The shader has no sampler to spare either.
+- **The painted grounds stay.** They are what stands in for a file, and the rooms and arenas still wear some of them.
+- **The Gate of Spheres no longer lies on the Shore Beyond's ribs.** Both had the same two grounds and were told apart by their light alone. They are turned about now, which tells them apart
+  at a glance, out of the same photographs; a ground that is that Gate's alone would be better still.

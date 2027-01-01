@@ -13,7 +13,7 @@ import type { GameAudio } from '../audio/gameAudio';
 import { createElmo } from './elmo';
 import { createFlecks } from './flecks';
 import { createGlowGrowths } from './glowGrowths';
-import { createGlowLights } from './glowLights';
+import { createGlowLights, type GlowLights } from './glowLights';
 import { createLampFlowers } from './lampFlowers';
 import { createMedusae } from './medusae';
 import { createSeaGlow } from './seaGlow';
@@ -38,14 +38,17 @@ export function fought(g: Game, me: V3): boolean {
 
 const middle = (all: readonly V3[]): V3 => ({ x: all.reduce((s, m) => s + m.x, 0) / all.length, y: all.reduce((s, m) => s + m.y, 0) / all.length, z: all.reduce((s, m) => s + m.z, 0) / all.length });
 
-export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
-  const lights = createGlowLights(200);
-  scene.add(lights.mesh);
-  const flecks = createFlecks(2600);
-  scene.add(flecks.mesh);
+/** The Dreamlands' company: the medusae, and the lamp-flowers that open under them. */
+function drifting(scene: THREE.Object3D, g: Game, lights: GlowLights): readonly Wonder[] {
   const medusae = createMedusae(scene, lights, () => undefined);
   const flowers = createLampFlowers(scene, lights);
-  const all: Wonder[] = [
+  g.events.on('Shot', ({ from }) => medusae.start(from));
+  g.events.on('Hit', ({ target, outcome }) => {
+    const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
+    if (at) medusae.start(at);
+  });
+  g.events.on('Broke', ({ at }) => medusae.start(at));
+  return [
     {
       names: ['medusae', 'great'], regions: [MEDUSAE.region],
       update: (f, here) => medusae.update(f.eye, f.dt, f.time, f.seen, !here),
@@ -56,21 +59,25 @@ export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAu
       update: (f, here) => flowers.update(f.eye, f.dt, f.seen, medusae.companies().flatMap((c) => (c.great ? [] : c.members)), !here),
       places: flowers.beds,
     },
-    ...(Object.keys(GROWTHS) as (keyof typeof GROWTHS)[]).map((kind): Wonder => {
+  ];
+}
+
+export function createWonders(scene: THREE.Object3D, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe'>): Wonders {
+  const lights = createGlowLights(200);
+  scene.add(lights.mesh);
+  const flecks = createFlecks(2600);
+  scene.add(flecks.mesh);
+  // (what lives in realms the demo has not is made by nobody there, and so its code, its shaders and its numbers are left out of it whole: docs/DEMO_BUILD.md)
+  const all: Wonder[] = [
+    ...(__DEMO__ ? [] : drifting(scene, g, lights)),
+    ...(__DEMO__ ? [] : (Object.keys(GROWTHS) as (keyof typeof GROWTHS)[])).map((kind): Wonder => {
       const view = createGlowGrowths(scene, lights, kind);
       return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
     }),
     createElmo(flecks, lights),
-    createSwarms(flecks, lights),
-    createSeaGlow(g, flecks),
+    ...(__DEMO__ ? [] : [createSwarms(flecks, lights), createSeaGlow(g, flecks)]),
   ];
   void audio;
-  g.events.on('Shot', ({ from }) => medusae.start(from));
-  g.events.on('Hit', ({ target, outcome }) => {
-    const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
-    if (at) medusae.start(at);
-  });
-  g.events.on('Broke', ({ at }) => medusae.start(at));
 
   let last = -1;
   const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1 };

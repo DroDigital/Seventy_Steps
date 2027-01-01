@@ -21,6 +21,15 @@ demo: its name, its words, its flame, its smoke, its sound, its flask and its pr
 cut with the oil (`oilsOrOther` in `rules/keep.ts`). None of the demo's foes shuns the light, so the hint that says so (`shy`) is left out as well. `tests/demoContent.test.ts` holds the list to what the demo's people sell, its creatures
 carry and its places hide; `tests/demo/lantern.test.ts` pours each of the five in the demo.
 
+### Its land, its skies and what lives there (2026-12-31)
+
+- **The grounds** (docs/GROUNDS.md). The demo ships the photographs its own land wears and no other: `groundKept` in `tools/demo/rules/keep.ts` asks `groundsOf` of `render/groundFaces.ts` for
+  the university, Arkham and the bare land past them, and both the rules and `demoShip` go by it. Ten of forty-five. The edge stubs wear the university's and Arkham's, or they would have been
+  the one painted land beside photographed ones.
+- **The skies** (docs/SKIES.md): `SKIES` in `data/skies.ts` is cut to its realms.
+- **What lives in the open land**: a wonder of a realm the demo has not stands under `...(__DEMO__ ? [] : [...])` in `render/wonders/index.ts`. Nobody makes it there, so its code, its shader and its
+  numbers are shaken out with it. A new one of such a realm has to stand there too: its realm's name in its numbers is what the leak check finds.
+
 ### The lit doors (2026-12-28)
 
 Of the 21 people shut in (`docs/SIDE_QUESTS.md`) the demo keeps the nine of its two realms, their nine favours and the six things
@@ -62,7 +71,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's, and of the effects in `audio/made` those of what it has (`hasEffect` in `tools/demo/rules/keep.ts`) (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
    cut down to them; the menus' views of its signs, of every mount its page offers and of the settings
-   (`tests/demo/plates.test.ts`: every view a page asks for ships); and the creature art in `tools/demo/art/`. Every
+   (`tests/demo/plates.test.ts`: every view a page asks for ships); the grounds its land wears (`tests/demo/grounds.test.ts`); and the creature art in `tools/demo/art/`. Every
    CREDITS.md of the full game is left out, since their texts name what it holds; the fonts' licence texts ship with the fonts.
 5. **Creature art.** `tools/demo/pack_art.py` (needs `pip install pillow`) repacks the kept creatures from the full atlases
    (`public/creatures/reviewed` and `allies`) into `tools/demo/art/creatures/`, in the same schema. Each frame is copied pixel for
@@ -80,6 +89,8 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
 The catalog (`tools/demo/leak/catalog.ts`) is read from the full game's own data, less what the demo keeps and less the
 engine's ordinary words (`tools/demo/leak/vocabulary.ts`). A file the build may hold (`tools/demo/leak/allowed.ts`) is its
 page, its edition marker, its hashed scripts and styles, or one the demo ships. Any other file is part of the rest of the game.
+The photographed grounds are held by their files alone and not by their names, which are plain words (moss, shells, caps, cells) that the demo says of other
+things in some sixty places; `tests/demo/grounds.test.ts` holds that it knows no others than its own.
 
 `tests/demoLeak.test.ts` builds the demo into `node_modules/.cache/demo-leak/demo` and reads it. It also builds the whole game
 through the same path, with no rules, and requires that build to fail: a check that passes everything proves nothing. To see

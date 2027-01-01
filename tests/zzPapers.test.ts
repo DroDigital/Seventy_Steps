@@ -1,0 +1,10 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import * as assets from '../tools/demo/rules/assets.ts';
+import * as creatures from '../tools/demo/rules/creatures.ts';
+import * as oils from '../tools/demo/rules/oils.ts';
+import * as render from '../tools/demo/rules/render.ts';
+import * as story from '../tools/demo/rules/story.ts';
+import * as ui from '../tools/demo/rules/ui.ts';
+import * as world from '../tools/demo/rules/world.ts';
+it('x', () => writeFileSync('/tmp/claude-0/s/642189531854/scratchpad/papers/rules.txt', JSON.stringify(Object.entries({ world, creatures, story, assets, render, ui, oils }).map(([n, a]) => [n, a.rules.length]))));
