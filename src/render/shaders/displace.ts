@@ -20,6 +20,7 @@
  *  - What is lit, shadowed and patterned is the flat face (vWorld): the form's own slopes, cavity and shadow are read as ever.
  */
 import { PATCHES_GLSL } from './patches';
+import { SCAN_SIZE } from '../../data/groundScans';
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LEAN_MOST } from '../displaceMesh';
 import { TEXTURE_SIZE } from '../textures';
@@ -151,7 +152,7 @@ vec4 nearShares(vec2 uv, vec2 gx, vec2 gy, float size, out vec2 at) {
 }
 
 vec4 texelAt(sampler2D map, vec2 uv, vec2 gx, vec2 gy) {
-  if (nearSoft <= 0.0) return textureGrad(map, uv, gx, gy);
+  if (nearSoft <= 0.0 || textureSize(map, 0).x >= ${SCAN_SIZE}) return textureGrad(map, uv, gx, gy); // (a photographed ground is blended everywhere, by its own filter)
   vec2 a;
   vec4 s = nearShares(uv, gx, gy, float(textureSize(map, 0).x), a);
   return mix(mix(textureLod(map, a, s.w), textureLod(map, a + vec2(s.z, 0.0), s.w), s.x),
@@ -198,7 +199,6 @@ uniform sampler2D uMap;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
 uniform float uHasMap2;
-uniform float uHasMap3;
 uniform float uHasMap4;
 uniform float uHasMap5;
 uniform float uPatchFade;
@@ -306,7 +306,8 @@ vec2 nearSampled(sampler2D map, vec2 uv, vec4 slot, float lod, vec3 p) {
     vec2 ua = tileTurn(i) * uv + tileOff(i), ub = tileTurn(i + 1.0) * uv + tileOff(i + 1.0);
     float ha = nearForm(slot.x, ua, lod), hb = nearForm(slot.x, ub, lod);
     if (tileRow > -0.5) ua = inRow(ua), ub = inRow(ub);
-    vec3 ca = textureLod(map, ua, lod).rgb, cb = textureLod(map, ub, lod).rgb;
+    float fine = lod + log2(float(textureSize(map, 0).x) * ${(1 / TEXTURE_SIZE).toFixed(7)}); // (the same grain of the colour, which has more texels than the form)
+    vec3 ca = textureLod(map, ua, fine).rgb, cb = textureLod(map, ub, fine).rgb;
     h = mix(ha, hb, heightShare(smoothstep(0.2, 0.8, idx - i - 0.1 * dot(ca - cb, vec3(1.0))), ha, hb));
   }
   return vec2(h, slot.z * (1.0 - h));
@@ -384,7 +385,7 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     ground = mix(ground, over, lay);
   }
 #endif
-  if (uHasMap3 > 0.5) {
+  if (patched()) {
     float pm = patchShare(p, up, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
       vec4 slot = tileRow > 0.5 ? uReliefSlot[5] : uReliefSlot[2];
