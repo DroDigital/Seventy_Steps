@@ -31,15 +31,15 @@ export const UP_WATER = {
   ground: { cell: 1.35, near: 27, dry: 0.45 },
   pool: { cell: 0.9, near: 34, full: 0.62, ring: 0.62, lasts: 1.5 },
   sea: { cell: 2.3, near: 40, deep: 3.2 },
-  eaves: { cell: 5.4, near: 32, share: 0.62, threads: [1, 4] as readonly [number, number], wide: 0.75 }, // threads off the ground and the pools: one place to so many metres, and how many stand together there, how far apart
+  eaves: { cell: 5.4, near: 32, share: 0.62, threads: [1, 3] as readonly [number, number], wide: 0.95 }, // threads off the ground and the pools: one place to so many metres, and how many stand together there, how far apart
   /** The stones: how many drops leave the crest of one, how far apart; the share of them that run with water, and how many threads stand up from such a one. */
   stone: { drops: 9, apart: 0.34, runs: 0.46, threads: [3, 9] as readonly [number, number], high: 1.1 },
   thread: {
     width: 0.033, // metres, half of it, where it leaves the stone
     start: 0.42, // m/s there
-    breaks: [0.7, 2.1] as readonly [number, number], // metres up where it comes apart in drops
+    breaks: [0.3, 1.7] as readonly [number, number], // metres up where it comes apart in drops
     beads: 0.125, // seconds from one of those to the next
-    sway: 0.03, // of its height
+    sway: 0.05, // of its height
     swells: 5.5, // seconds from one fuller stretch of it to the next
   },
   film: { off: 0.022, near: 30, speed: 0.7, fine: 5 }, // the sheet that runs up a wall: metres off the stone, how near it is made, m/s, rivulets to a metre
@@ -69,26 +69,26 @@ export const SHAPES = {
   region: 'beyond',
   /** Far out behind the towers, and so large that they stand before it: faint, and rising out of the mist. */
   vast: [
-    { form: 'cell24', at: [1586, 740], high: 520, size: 450, eye: 1.5, round: 0.62, turns: [900, 1330], lingers: 6, thread: 1.6, tone: 0.05, strong: 0.34 },
-    { form: 'duocylinder', at: [-980, 760], high: 400, size: 380, eye: 1.42, round: 1, turns: [760, 1210], lingers: 4, thread: 1, tone: 0.45, strong: 0.28 },
+    { form: 'cell24', at: [1586, 740], high: 520, size: 450, eye: 1.5, round: 0.62, turns: [900, 1330], lingers: 6, thread: 1.6, tone: 0.05, strong: 0.46 },
+    { form: 'duocylinder', at: [-980, 760], high: 400, size: 380, eye: 1.42, round: 1, turns: [760, 1210], lingers: 4, thread: 1, tone: 0.45, strong: 0.38 },
   ] as readonly ShapeDef[],
   /** One over the water, and one over the sand. */
   bodies: [
-    { form: 'duocylinder', at: [150, 500], high: 33, size: 21, eye: 1.45, round: 1, turns: [290, 517], lingers: 4, thread: 0.1, tone: 0.3, strong: 0.62 },
-    { form: 'cell8', at: [246, 300], high: 21, size: 11.5, eye: 1.5, round: 0.8, turns: [236, 381], lingers: 4, thread: 0.07, tone: 0, strong: 0.72 },
+    { form: 'duocylinder', at: [150, 500], high: 33, size: 21, eye: 1.45, round: 1, turns: [290, 517], lingers: 4, thread: 0.1, tone: 0.3, strong: 0.72 },
+    { form: 'cell8', at: [246, 300], high: 21, size: 11.5, eye: 1.5, round: 0.8, turns: [236, 381], lingers: 4, thread: 0.07, tone: 0, strong: 0.85 },
   ] as readonly ShapeDef[],
   /** And small ones about the land, no two at one height: one to a square of so many metres, in so many of them. */
   small: {
     cell: 52, share: 0.72, size: [0.7, 4.2] as readonly [number, number], clear: [2.5, 15] as readonly [number, number], eye: [1.4, 1.8] as readonly [number, number], round: [0.6, 1] as readonly [number, number],
-    turns: [84, 210] as readonly [number, number], thread: 0.011, strong: 0.8, near: 135, rise: 40, most: 9,
+    turns: [84, 210] as readonly [number, number], thread: 0.011, strong: 0.95, near: 135, rise: 40, most: 9,
     forms: ['cell24', 'cell8', 'cell16', 'cell5', 'duocylinder', 'cell24'] as readonly ShapeForm[],
   },
   /** A film: seen flat, seen along, and by the seams; where our own space cuts it; how much it takes of what is behind it, flat and along; how far it bends the stars, pixels. */
-  film: { flat: 0.05, rim: 0.62, by: 0.1, cut: 0.2, wide: 0.055, dims: [0.07, 0.4] as readonly [number, number], bends: 7 },
+  film: { flat: 0.075, rim: 0.7, by: 0.1, cut: 0.2, wide: 0.055, dims: [0.07, 0.4] as readonly [number, number], bends: 7 },
   seam: { strong: 0.5, least: 0.05 }, // where two films meet: the brightest of it, and the faintest
   tints: [[0.44, 0.79, 1], [1, 0.84, 0.52], [1, 0.7, 0.6]] as readonly [Vec3, Vec3, Vec3], // what such a film gives back, as it thickens
   shore: { strong: 0.95, tight: 1.8, rough: 0.22, least: 0.55 }, // their image in the wet sand: how strong, how near its own plane the sand must lie (metres), how it is broken up, and how wet the sand is at the least
-  lays: { reach: 3.2, more: 3, gain: 0.75, mist: 0.055 }, // the light of a near one: how far it reaches (its sizes, and metres), how strong it is on the ground, and in the mist under it
+  lays: { reach: 3.2, more: 3, gain: 1.1, mist: 0.095 }, // the light of a near one: how far it reaches (its sizes, and metres), how strong it is on the ground, and in the mist under it
   fight: 0.45,
   /**
    * The Dreams in the Witch House: "a rather large congeries of iridescent, prolately spheroidal bubbles and a very much smaller polyhedron of unknown colours and rapidly shifting surface angles",
@@ -111,23 +111,23 @@ export const INK = {
   mind: [0.35, 0.94] as readonly [number, number], // how far gone it must be for the first of them, and for the last
   comes: 0.1, // over how much more of that each comes into sight
   wakes: 7, // seconds a whole mind's loss takes to show them, and to hide them again
-  cell: 15, // metres of land to a square, and how many keep to each
+  cell: 18, // metres of land to a square, and how many keep to each
   each: 2,
-  great: { cell: 46, share: 0.8 }, // and the great ones, high up
+  great: { cell: 44, share: 0.85 }, // and the great ones, high up
   near: 74, // metres from the eye at which they are gone, and over how many they fade
   fade: 22,
-  size: [0.75, 2.1] as readonly [number, number], // metres from the middle of its hem to the hem
-  greatSize: [4.2, 7.5] as readonly [number, number],
+  size: [1, 3] as readonly [number, number], // metres from the middle of its hem to the hem
+  greatSize: [5, 9.5] as readonly [number, number],
   /** They hang over head height, or are not near: the lowest of one over the ground; the share of them that go low, and how near those may be seen, metres. */
   clear: 3.1,
   high: [0, 7] as readonly [number, number],
-  greatHigh: [7, 17] as readonly [number, number],
+  greatHigh: [6, 18] as readonly [number, number],
   low: { share: 0.3, over: 0.7, from: 13, to: 21 },
   lens: [3.5, 8] as readonly [number, number], // metres from the eye: nearer than the first there is none, past the second all of it
   roam: [2.5, 6] as readonly [number, number],
   lap: [46, 95] as readonly [number, number], // seconds round its way
   beat: [4.6, 8.2] as readonly [number, number], // seconds from one pull of its bell to the next
   quiver: { every: 8.5, lasts: 3.2, rate: 5.2, deep: 0.05 }, // all of them at once: seconds from one bout to the next and through it, how quick, and how deep (of its size)
-  film: { flat: 0.085, edge: 0.3, most: 0.36, rim: 0.3 }, // how much of what is behind it it takes: seen flat, seen along, at the most; and its cold edge, as a share of the night's own light
+  film: { flat: 0.1, edge: 0.2, most: 0.4, rim: 0.34 }, // how much of what is behind it it takes: seen flat, seen along, at the most; and its cold edge, as a share of the night's own light
   cold: [0.7, 0.83, 0.95] as Vec3,
 } as const;

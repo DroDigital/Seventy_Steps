@@ -72,7 +72,7 @@ ${NOISE_GLSL}
 // What a film that thick gives back: three lights, one into the other.
 vec3 soap(float thick) {
   vec3 w = 0.5 + 0.5 * cos(6.28318 * (thick - vec3(0.0, 0.3333, 0.6667)));
-  w *= w;
+  w *= w * w;
   return (${vec(SHAPES.tints[0])} * w.x + ${vec(SHAPES.tints[1])} * w.y + ${vec(SHAPES.tints[2])} * w.z) / (w.x + w.y + w.z);
 }
 void lay(vec3 light, float hides) {
@@ -208,7 +208,7 @@ void main() {
   float face = abs(dot(n, normalize(vTo))), near = smoothstep(-0.95, 0.9, vLit.z);
   float swim = (vnoise(vOn.xy * 2.3 + vec2(uTime * 0.05, vOn.z * 1.7)) + 0.6 * vnoise(vOn.zy * 5.1 - uTime * 0.04)) / 1.6;
   float side = min(min(vSide.x, vSide.y), min(vSide.z, vSide.w)), by = exp(-side * 13.0); // (it is thickest by its seams)
-  float thick = uTone + 0.4 * vOwn + 0.75 * swim + 0.9 * (1.0 - face) + 0.22 * by + uTime * 0.012;
+  float thick = uTone + 0.4 * vOwn + 0.55 * swim + 0.45 * (1.0 - face) + 0.16 * by + uTime * 0.012;
   vec3 light = film(face, swim, thick) * (0.3 + 0.7 * near);
   float cut = vLit.z / ${f(F.wide)};
   light += soap(thick + 0.2) * (${f(F.cut)} * exp(-cut * cut) * (0.25 + 0.75 * swim) + ${f(F.by)} * by * near * swim);
@@ -253,7 +253,7 @@ void main() {
   if (shown <= 0.0) discard;
   float face = -dot(n, to);
   float swim = (vnoise(vOn.xy * 1.6 + vec2(uTime * 0.13, vOn.z * 2.0)) + 0.5 * vnoise(vOn.zy * 3.7 - uTime * 0.17)) / 1.5;
-  float thick = uTone + vLit.z + 0.7 * swim + 1.1 * (1.0 - face) - 0.35 * n.y + uTime * 0.02;
+  float thick = uTone + vLit.z + 0.6 * swim + 0.75 * (1.0 - face) - 0.35 * n.y + uTime * 0.02;
   // The sky's light in it: a bowed bright place high on one side, and its image low on the other.
   vec3 v = mat3(viewMatrix) * n;
   const mat2 leans = mat2(0.78, 0.62, -0.62, 0.78);
