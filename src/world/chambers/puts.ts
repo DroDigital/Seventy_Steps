@@ -4,7 +4,7 @@
  * drawn from its seed and its outline. Pure.
  */
 
-import { Rng } from '../../core/rng';
+import { createRng } from '../../core/rng';
 import type { OnWall, Put, UV } from '../../data/chambers';
 import { runsOn } from './features';
 import { boxOf, inside, nearestOn, toWorld, wayOut, yawIn, type Poly } from './outline';
@@ -26,19 +26,19 @@ export function floorFor(c: ChamberLayout, x: number, z: number): number {
 
 /** Places within an outline, each as far from the others as may be: the best of a handful of throws each time. */
 function scattered(line: Poly, n: number, seed: number): { x: number; z: number; turn: number }[] {
-  const rng = new Rng((seed + 1) * 7919 + Math.round(line.length * 31 + line[0]!.x * 97 + line[0]!.z * 53));
+  const rng = createRng((seed + 1) * 7919 + Math.round(line.length * 31 + line[0]!.x * 97 + line[0]!.z * 53));
   const b = boxOf(line);
   const out: { x: number; z: number; turn: number }[] = [];
   for (let i = 0; i < n; i++) {
     let best: { x: number; z: number } | null = null;
     let far = -1;
     for (let k = 0; k < 24; k++) {
-      const p = { x: b.x0 + (b.x1 - b.x0) * rng.next(), z: b.z0 + (b.z1 - b.z0) * rng.next() };
+      const p = { x: b.x0 + (b.x1 - b.x0) * rng(), z: b.z0 + (b.z1 - b.z0) * rng() };
       if (!inside(line, p.x, p.z)) continue;
       const d = Math.min(nearestOn(line, p.x, p.z).d * 2, ...out.map((o) => Math.hypot(o.x - p.x, o.z - p.z)), 50);
       if (d > far) [best, far] = [p, d];
     }
-    const turn = rng.next() * 360;
+    const turn = rng() * 360;
     if (best) out.push({ ...best, turn });
   }
   return out;

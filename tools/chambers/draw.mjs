@@ -79,10 +79,21 @@ const arrow = (s, a, b, colour, wide = 1.6) => {
 export function storey(d, slice, under, { px = 14, title = '', faults = [], tools }) {
   const { inset, toWorld, inside } = tools;
   const pad = 3;
-  const r = { x0: d.rect.x0 - pad, x1: d.rect.x1 + pad, z0: d.rect.z0 - pad, z1: d.rect.z1 + pad };
-  const s = sheet(r, px, { left: 46, top: 64, right: 24, bottom: 46 + 15 * Math.min(8, faults.length) });
   const { list, ways } = d.chambers;
   const within = (y) => y >= slice.from && y < slice.to;
+  /** Whether any of a chamber is in a storey: its floor, a deck, or a stretch of a stair. */
+  const here = (c, k) => c.surfaces.some((q) => q.y1 >= k.from + 0.4 && q.y0 < k.to && (q.climb || q.spiral ? q.y1 > k.from + 0.7 : q.y0 >= k.from));
+  const mine = list.filter((c) => here(c, slice));
+  const below = under ? list.filter((c) => here(c, under) && !mine.includes(c)) : [];
+  const r = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+  for (const c of [...mine, ...below]) {
+    r.x0 = Math.min(r.x0, c.box.x0 - pad);
+    r.x1 = Math.max(r.x1, c.box.x1 + pad);
+    r.z0 = Math.min(r.z0, c.box.z0 - pad);
+    r.z1 = Math.max(r.z1, c.box.z1 + pad);
+  }
+  r.x1 = Math.max(r.x1, r.x0 + 56); // (room for what is written over it)
+  const s = sheet(r, px, { left: 46, top: 64, right: 24, bottom: 46 + 15 * Math.min(8, faults.length) });
   // The grid, in the plan's own metres.
   for (let x = Math.ceil(r.x0 / 5) * 5; x <= r.x1; x += 5) {
     s.raw(`<path d="M${n1(s.X(x))} ${n1(s.Y(r.z0))}V${n1(s.Y(r.z1))}" stroke="${x % 10 ? '#e4dac4' : '#d3c6a8'}" stroke-width="${x === 0 ? 1.6 : 0.8}"/>`);
@@ -92,10 +103,7 @@ export function storey(d, slice, under, { px = 14, title = '', faults = [], tool
     s.raw(`<path d="M${n1(s.X(r.x0))} ${n1(s.Y(z))}H${n1(s.X(r.x1))}" stroke="${z % 10 ? '#e4dac4' : '#d3c6a8'}" stroke-width="${z === 0 ? 1.6 : 0.8}"/>`);
     if (z % 10 === 0) s.text(s.X(r.x0) - 5, s.Y(z) + 4, z, 'font-size="10" text-anchor="end" fill="#8a7d62"');
   }
-  /** Whether any of a chamber is in this storey: its floor or a deck. */
-  const here = (c, k) => c.surfaces.some((q) => q.y1 >= k.from + 0.4 && q.y0 < k.to && (q.climb || q.spiral ? q.y1 > k.from + 0.7 : q.y0 >= k.from));
-  if (under) for (const c of list) if (here(c, under) && !here(c, slice)) s.path(s.ring(c.outline), 'fill="#e9dfc9" stroke="#c7b894" stroke-width="1"');
-  const mine = list.filter((c) => here(c, slice));
+  for (const c of below) s.path(s.ring(c.outline), 'fill="#e9dfc9" stroke="#c7b894" stroke-width="1"');
   for (const c of mine) for (const w of inset(c.outline, 0.5)) s.path(s.ring(w.outer) + s.ring([...c.outline].reverse()), `fill="${WALL}"`);
   for (const c of mine) s.path(s.ring(c.outline), `fill="${within(c.floor) ? FLOOR : '#ddd2bb'}" stroke="${INK}" stroke-width="1"`);
 
@@ -171,7 +179,7 @@ export function storey(d, slice, under, { px = 14, title = '', faults = [], tool
     const o = toWorld(c.frame, 0, 0);
     const p = inside(c.outline, o.x, o.z) ? o : c.outline[0];
     s.label(p.x, p.z, c.def.id, { size: 13, bold: true, dy: -6 });
-    s.label(p.x, p.z, `floor ${n2(c.floor)}  ${n2(c.def.high)} high, ${c.open ? 'open' : (c.def.roof?.kind ?? 'flat')}`, { size: 9, fill: '#5b5142', dy: 6 });
+    s.label(p.x, p.z, `${n2(c.floor)}, ${n2(c.def.high)} high${c.box.x1 - c.box.x0 > 7 ? `, ${c.open ? 'open' : (c.def.roof?.kind ?? 'flat')}` : ''}`, { size: 9, fill: '#5b5142', dy: 6 });
   }
 
   s.text(46, 24, title, 'font-size="17" font-weight="700"');
@@ -309,7 +317,7 @@ export function section(d, [x0, z0, x1, z1], { px = 14, title = '', tools }) {
   s.raw(`<rect x="${n1(s.X(0))}" y="${n1(s.Y(0))}" width="${n1(long * px)}" height="${n1(-low * px)}" fill="#c9b896"/>`);
   const step = 0.1;
   const n = Math.ceil(long / step);
-  const column = (t, a, b, fill) => s.raw(`<rect x="${n1(s.X(t))}" y="${n1(s.Y(-b))}" width="${n1(step * px + 0.35)}" height="${n1(Math.max(0.6, (b - a) * px))}" fill="${fill}"/>`);
+  const column = (t, a, b, fill) => s.raw(`<rect x="${n1(s.X(t))}" y="${n1(s.Y(-b))}" width="${n1(step * px + 0.35)}" height="${n1(Math.max(0.6, (b - a) * px))}" fill="${fill}" shape-rendering="crispEdges"/>`);
   for (let i = 0; i < n; i++) { // the solid about each room first, then the air, then what stands in it
     const t = i * step;
     const [x, z] = [x0 + dx * (t + step / 2), z0 + dz * (t + step / 2)];

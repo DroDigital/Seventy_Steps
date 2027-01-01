@@ -13,7 +13,7 @@ import { band, corners, flight, landing, onSheet, slab, way, type ChamberDef, ty
 import type { DungeonPlan } from '../chamberRooms';
 
 /** The winding passage's line and the cave's, on the sheet. */
-const WINDING: readonly UV[] = [[-7.5, 5], [-3.4, 5], [-1.8, 0.4], [1.6, -1.2], [4, -4.6], [7.6, -4]];
+const WINDING: readonly UV[] = [[-7.5, 5], [-3.7, 5], [-1.7, 0], [1.9, -2], [5.6, 0.33], [8.65, 1.32]];
 const CAVE = corners(-10, [[24.9, -9], [27, -4.6], [33, -3.8], [39, -8], [41, -17], [39, -26], [33.5, -33], [28, -33.6], [26, -29], [29, -22], [25.4, -15]], true);
 
 const chambers: readonly ChamberDef[] = [
@@ -69,10 +69,10 @@ const chambers: readonly ChamberDef[] = [
       { kind: 'spiral', at: [0, 0], r0: 2.2, r1: 4.8, y0: 5, y1: 11.5, from: 250, sweep: -500, core: 'open', rail: ['iron', null] }, // (more than a whole turn: it winds over itself)
       landing([0, 0], 2.2, 4.8, 11.5, 110, -110, { rail: ['iron', null] }),
       { kind: 'floor', at: [0, 0], shape: { kind: 'round', r: 2.25 }, y: 11.5, rail: 'iron' }, // a table over the eye
-      { kind: 'ladder', at: [0, 1.1], face: 0, y0: 11.5, y1: 17.2, look: 'wood' },
+      { kind: 'ladder', at: [0, 1.7], face: 0, y0: 11.5, y1: 17.2, look: 'wood' },
     ],
     lights: [{ look: 'sconce', at: [0, 4.6], y: 13.4, face: 180 }],
-    foes: [{ id: 'cthulhu_cultist', at: [-2.6, -2.4], y: 11.5, face: 90 }],
+    foes: [{ id: 'cthulhu_cultist', at: [2.2, 2.7], y: 11.5, face: 200 }],
     outside: { top: 'none' },
   },
   {
@@ -115,7 +115,7 @@ const chambers: readonly ChamberDef[] = [
     decks: [slab(-1.6, -6.5, 1.6, -5.2, -6, { under: 'solid' }), { kind: 'flight', from: [0, -5.2], to: [0, 5.2], y0: -6, y1: -10, wide: 3.2, under: 'solid', ramp: true }],
   },
   {
-    id: 'cave', kind: 'cave', ...CAVE, high: 5.8, roof: { kind: 'cave', rise: 1.6 }, skin: 'rock',
+    id: 'cave', kind: 'cave', ...CAVE, high: 6.6, roof: { kind: 'cave', rise: 1.6 }, skin: 'rock',
     pits: [{ kind: 'pool', at: onSheet(CAVE, 33.4, -11), shape: { kind: 'oval', wide: 7, long: 5.4 }, y: -10.4, water: -10.1 }],
     decks: [
       { kind: 'floor', at: [0, 0], shape: { kind: 'poly', points: [onSheet(CAVE, 20, -24.6), onSheet(CAVE, 30.5, -24.4), onSheet(CAVE, 34.6, -28.6), onSheet(CAVE, 36, -38), onSheet(CAVE, 20, -38)] }, y: -6, under: 'solid' }, // the ledge, cut to the cave's own line
@@ -171,7 +171,7 @@ export const PROVING: DungeonPlan = {
     way('lift', 'adit', { at: [16.3, -30.4], y: -6, wide: 2, high: 2.4 }),
     way('adit', 'cave', { at: [25.8, -30.4], y: -6, wide: 2, high: 2.4, head: 'broken' }),
     way('crypt', 'winding', { at: [-15.5, -18.6], wide: 1.6, high: 2.3, head: 'round' }),
-    way('winding', 'five', { at: [1, -9.6], wide: 1.5, high: 2.3, head: 'trapezoid' }),
+    way('winding', 'five', { at: [1.67, -15.09], wide: 1.5, high: 2.3, head: 'trapezoid' }),
     way('crypt', 'reliquary', { at: [-28.7, -26], wide: 1.2, high: 2.2, hidden: { minInsight: 2 } }),
     way('five', 'back_stair', { at: [8, -10.7], wide: 1.6, high: 2.3, head: 'segment' }),
     way('back_stair', 'porch', { at: [6, -7.6], y: 0, wide: 1.4, high: 2.4, kind: 'shortcut', leaf: 'oak_barred' }),
