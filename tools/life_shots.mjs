@@ -11,7 +11,8 @@
  * investigator's shoulder, from `--back` metres off.
  *
  *   node tools/life_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--phase 0.35] [--fov 40] [--frames 6] [--every 0.35] [--from 6.2] [--quick]
- *        [--away 2.2] [--back 4] [--round 0] [--fright 2] [--game] <subject> ...
+ *        [--away 2.2] [--back 4] [--round 0] [--fright 2] [--game] [--eye 0.5] [--look 0.22] [--who 0] <subject> ...
+ * `--eye`: metres over it the eye is, `--look`: how far up it that looks (both less for what is small and low), `--who`: which of a company, from its middle out.
  */
 
 import { mkdirSync } from 'node:fs';
@@ -24,6 +25,7 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 const base = flag('--url', 'http://127.0.0.1:5173');
 const [phase, fov, frames, every, from] = [['--phase', 0.35], ['--fov', 40], ['--frames', 6], ['--every', 0.35], ['--from', 6.2]].map(([n, v]) => Number(flag(n, v)));
 const [away, back, round, fright] = [['--away', 2.2], ['--back', 4], ['--round', 0], ['--fright', 99]].map(([n, v]) => Number(flag(n, v)));
+const [eyeUp, lookUp, who] = [['--eye', 0.5], ['--look', 0.22], ['--who', 0]].map(([n, v]) => Number(flag(n, v)));
 const subjects = args.slice(1).filter((a) => /^sky:\w+:[\d.]+:[\d.]+:\w+$/.test(a) || /^low:\w+:\w+:[\d.,]+$/.test(a));
 const page0 = pageOptions(args); // --near, --settle, --quick (tools/shot_page.mjs)
 mkdirSync(out, { recursive: true });
@@ -135,7 +137,7 @@ async function low(subject) {
   if (!found) return console.log(`${subject}: no such one`);
   await settle(page, page0.settle);
   await blind(page, true);
-  const kept = await page.evaluate(async ({ away, fov, game }) => {
+  const kept = await page.evaluate(async ({ away, fov, game, eyeUp, lookUp, who }) => {
     const { spot, critter, a } = window.__low;
     const about = () => window.life.fauna.lives().filter((l) => l.nest.critter === critter && !l.pass && Math.hypot(l.nest.x - spot.x, l.nest.z - spot.z) < (l.company ? 20 : 6));
     window.__now ??= performance.now() / 1000 + 1e5;
@@ -146,22 +148,22 @@ async function low(subject) {
     }
     for (let i = 0; i < 1500 && (!about().length || about().some((l) => l.waiting)); i++) window.life.update(window.camera, (window.__now += 1 / 60), false, 1); // (till they are set down on what is drawn)
     const near = about().filter((l) => !l.waiting).sort((p, q) => Math.hypot(p.nest.x - spot.x, p.nest.z - spot.z) - Math.hypot(q.nest.x - spot.x, q.nest.z - spot.z));
-    const l = near[0];
+    const l = near[Math.min(who, near.length - 1)];
     if (!l) return undefined;
     Object.assign(window.__low, { l });
     window.__aim = () => {
       if (game) return;
       const flies = !['perch', 'prowl', 'scurry', 'herd'].includes(l.def.habit) || l.mode === 'flee';
-      const lift = l.def.habit === 'orbit' ? 0.1 : 0.22;
+      const lift = l.def.habit === 'orbit' ? 0.1 : lookUp;
       const at = [l.x, l.y + lift, l.z];
-      const eye = flies && l.mode === 'flee' && window.__cam ? window.__cam.pos : [l.x + Math.sin(a + 0.35) * away, l.y + 0.5, l.z + Math.cos(a + 0.35) * away];
-      eye[1] = Math.max(eye[1], window.game.world.ground(eye[0], eye[2]) + 0.35);
+      const eye = flies && l.mode === 'flee' && window.__cam ? window.__cam.pos : [l.x + Math.sin(a + 0.35) * away, l.y + eyeUp, l.z + Math.cos(a + 0.35) * away];
+      eye[1] = Math.max(eye[1], window.game.world.ground(eye[0], eye[2]) + Math.min(0.35, eyeUp * 0.8));
       window.__cam = { pos: eye, at, fov };
     };
     for (let i = 0; i < 45; i++) window.life.update(window.camera, (window.__now += 1 / 30), false, 1); // (and wholly there)
     window.__aim();
     return { x: l.x, y: l.y, z: l.z, mode: l.mode };
-  }, { away, fov, game: args.includes('--game') });
+  }, { away, fov, game: args.includes('--game'), eyeUp, lookUp, who });
   if (!kept) {
     await blind(page, false);
     return console.log(`${subject}: none is about`);
