@@ -5,23 +5,34 @@
  */
 
 import type { Entity } from '../../core/ecs';
+import { bodyOf } from '../../data/bodies';
+import { BORROWER, struckAs } from '../../data/borrowedBlows';
 import { motionOf } from '../../data/motion/bossMotion';
-import type { Game } from '../../systems/components';
+import { castOf } from '../../data/motion/casts';
 import { THROW } from '../../data/motion/woundTuning';
+import type { EntityDef } from '../../data/schema';
+import { moveDef } from '../../systems/actions';
+import { hoverOf, type Game } from '../../systems/components';
+import { heldAt, shownFrame } from '../../systems/heldBlows';
+import { stooped } from '../../systems/hurt';
 import type { Wound } from './life/hurt';
 import { createLife } from './life/modelLife';
 import type { InPlace } from './life/place';
 import type { Blow } from './modelBlows';
 import type { CreatureModel } from './modelFormat';
 import type { PartHit } from './modelParts';
-import { createModelPlayer, type ModelPlayer, type PlayInput } from './modelPlayer';
+import { createModelPlayer, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { createChains, type ChainState, type Placement } from './modelPose';
 import { MODELS } from './modelSwitch';
 
 const EYES = 1.45; // metres over its feet: what it looks at on who it fights
-const LEAPT = 4; // metres in one picture: it was put somewhere else, and took no step
+export const LEAPT = 4; // metres in one picture: it was put somewhere else, and took no step
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 
 interface Placed { x: number; z: number; yaw: number }
+
+/** A creature as it stands at some moment: `alpha` of the way from the simulation's last tick to this; `facing`, of one held at its post, the way the simulation has it face. */
+export interface Standing extends Placed { id: Entity; def: EntityDef; y: number; alpha: number; facing?: number; voice?: number }
 
 /** The player of a body `size` metres tall. `seed`: 0 to 1, its own place in its breath and its small stirrings. */
 export function livingPlayer(model: CreatureModel, size: number, seed: number): ModelPlayer {
@@ -57,6 +68,31 @@ export function inPlace(g: Game, id: Entity, yaw: number, alpha: number): InPlac
   const place = g.ecs.c.body.get(id)?.placed;
   return place && { place, faced: yaw, back: (1 - alpha) / 60 };
 }
+
+/** What a body's player is told of it as it stands at `d` now, `dt` seconds after it was last posed, at `from`. */
+export function playInput(g: Game, d: Standing, from: Placed, model: CreatureModel, time: number, dt: number): PlayInput {
+  const a = g.ecs.c.actor.get(d.id);
+  const move = a ? moveDef(a) : undefined;
+  const kind: MoveKind = !a || a.move === null || !move ? 'carried' : a.move === 'death' ? 'death' : a.move === 'evade' ? 'evade' : REACTIONS.has(a.move) ? 'reaction' : 'attack';
+  const stepped = Math.hypot(d.x - from.x, d.z - from.z);
+  const { height } = bodyOf(d.def);
+  return {
+    time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
+    frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
+    travelled: stepped < LEAPT ? stepped : 0, // (further in a frame is a move to another place, not a step)
+    moved: movedOf(from, d, model, height), quarry: quarryOf(g, d.id, d, model, height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
+    turned: Math.atan2(Math.sin(d.yaw - from.yaw), Math.cos(d.yaw - from.yaw)),
+    seed: seedOf(d.id),
+    voice: d.voice ?? 0, placed: inPlace(g, d.id, d.yaw, d.alpha),
+    aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
+    stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
+    look: d.facing === undefined ? 0 : Math.atan2(Math.sin(d.facing - d.yaw), Math.cos(d.facing - d.yaw)),
+    stage: g.ecs.c.fight.get(d.id)?.phase ?? 0, // its fight's phase: a model with clips for a later one plays them (data/modelStages.ts)
+  };
+}
+
+/** A body's own place in its breath and its small stirrings, 0 to 1. */
+export const seedOf = (id: Entity): number => (id * 0.6180339887) % 1;
 
 type Point = readonly [x: number, y: number, z: number];
 

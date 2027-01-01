@@ -16,6 +16,7 @@ import { resolveCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
 import { hurtShape, shapeOf } from '../src/systems/hurtParts';
 import { solidParts } from '../src/systems/solidPose';
+import { asDrawn } from './asDrawn';
 import { bossGame, engage } from './bossHelpers';
 import { driveBot } from './botHelpers';
 import { drawnBody, type Drawn } from './drawnBody';
@@ -81,10 +82,11 @@ export interface Solid {
   bot: Within & { dealt: number; taken: number; most: number }; // a bot's fight of forty seconds: against the parts, and the most it was moved in one frame past its own step
 }
 
-/** The horror alone in the clear, still but for what it is told, the investigator past harm. */
-export function set(id: string, variant?: Variant): { g: Game; boss: Entity } {
+/** The horror alone in the clear, still but for what it is told, the investigator past harm. Its parts are where they are drawn, as in the game with its models (`bare`: by its clips alone, as in the bots' fights). */
+export function set(id: string, variant?: Variant, bare = false): { g: Game; boss: Entity } {
   const b = bossGame(id, variant, 40);
   const { g, boss } = b;
+  if (!bare) asDrawn(g);
   g.world.colliders = [];
   for (const [e, m] of [...g.ecs.c.model]) if (m === 'dummy') g.ecs.despawn(e);
   const arena = g.ecs.c.fight.get(boss)?.arena;
@@ -305,6 +307,7 @@ export function measureSolid(key: string, quick = false): Solid {
   // and a bot's fight
   {
     const b = bossGame(id, variant, 7);
+    asDrawn(b.g);
     b.g.world.colliders = [];
     for (const [e, m] of [...b.g.ecs.c.model]) if (m === 'dummy') b.g.ecs.despawn(e);
     const mine = b.g.ecs.c.transform.get(b.g.player.id)!;

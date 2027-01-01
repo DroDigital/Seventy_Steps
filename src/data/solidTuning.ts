@@ -6,8 +6,9 @@
 export const SOLID = {
   // Pushed by a part that comes into him. His own step is never a push: it ends at the skin, or slides along it.
   give: 0.1, // metres a frame at the most: a sprint's pace, so he is moved aside, not thrown (STANCE.give, which it goes by)
-  ramp: 0.012, // metres a frame it gains each frame it goes on
-  bears: 0.08, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
+  ramp: 0.018, // metres a frame it gains each frame it goes on
+  deeper: 1, // and by how much more of both for each metre he stands within a part, up to one metre: what has come down about him, a colossus's foot, has him out again the sooner
+  bears: 0.1, // metres a frame: a part that comes at him (a tail as the body turns) bears him before it at its own speed, up to this, on top of that...
   ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
   ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
   faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
@@ -26,31 +27,27 @@ export const SOLID = {
   // A body that yields.
   yields: 0.05, // metres a frame a body gives him back when he stands between it and a wall
   meets: 0.02, // metres within a part at which a body that walks at him has met him, and walks no further
+  stays: 0.25, // metres he must be off its skin before one that has come up to him walks on
 
   // The way out.
   jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
   seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
   waits: 24, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
   maze: { cell: 0.3, most: 5000 }, // ...by walking the free ground about him in steps of this many metres, over so many places at the most
-  lets: 40, // frames for which, where there is none, he is let out: through limbs first, and if that does not free him, through anything
+  opens: 4, // metres along the way he presses within which, where there is none, the limbs in it let him out; if that does not free him, whatever stands there does...
+  lets: 40, // ...for so many frames, and till he is clear of them
+
+  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
 
   front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
   aim: 0.6, // metres nearer than its middle's skin a part must be before one who strikes turns to the part
 };
 
-/** How the parts of a body go from one pose to another (systems/solidPose.ts): the picture's own times (render/models/modelPlayer.ts `MODEL_PLAY`, render/models/life `BLEND`), held to them by tests/bossSolidPose.test.ts. */
+/** How the parts of a body that is not drawn as its model go from one clip's pose to another's (systems/solidPose.ts): in about the time the picture takes (data/motion/motionTuning.ts `BLEND`). */
 export const POSING = {
-  sets: [0.25, 0.12] as const, // metres a second over which it goes, and under which it has stopped
-  stays: 40, // frames after it stopped within which it goes on in its stride from where it was
-  veers: 0.2, // how much of a change of the way it goes its stride takes up a frame
-  rounds: 0.1, // how much of a change in how fast it comes round what hangs from it takes up a frame...
-  most: 1.5, // ...and how many times as far as it was seen to trail it may trail
-  man: 0.17, // seconds a body of a man's height takes from the pose it was in to a new clip's, a larger one longer as it is...
+  man: 0.17, // seconds, for a body of a man's height; a larger one longer as it is...
   over: [0.15, 0.5] as const, // ...within these
-  before: 0.85, // and into a blow no more than this much of the time until it strikes
-  bows: 1, // of the seconds its stoop takes (down, and up again)
-  act: [0.12, 0.3] as const, // seconds the act of a change of phase is laid on over, and taken off at its end
-  trails: 1, // metres (of its model's) that what hangs from it may trail past its own reach as it goes
+  trails: 1, // metres (of its model's) that what hangs from a body may trail past its own reach as it goes
 };
 
 /**
@@ -83,6 +80,6 @@ export function strikesWith(part: string, by: string | undefined, parts: readonl
 
 /** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres: as far out as they are drawn at a man's height, in the mean of all sides. */
 export const ROUNDS: Readonly<Record<string, number>> = {
-  the_unnamable: 1.35, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
+  the_unnamable: 1.5, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
   colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
 };

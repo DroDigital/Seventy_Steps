@@ -1004,9 +1004,10 @@ New work adds its line here, not to CLAUDE.md.
   pass), `render/rainShelter.ts` and `render/shaders/shelter.ts` (what stands between the ground and the rain), `render/rainState.ts` (what the weather tells it). `tools/rain_shots.mjs`; `tests/puddles.test.ts`, `rain.test.ts`, `rainWebGL.test.ts`.
 - 2026-12-31, every part of a horror is solid to the investigator (docs/BOSS_SOLID.md): `systems/solid.ts` (his step stopped at the skin, the push of a part that comes into him, what strikes him
   or what he rolls through let by, the way out; `solidSystem` last in `movementSystem`; `partsPush` for a mount, `fightDistance` and `hasMet` for its brain in `tactics.ts`), `systems/solidPose.ts` (its parts where they
-  are drawn: `solidParts`, its stride `strideOf`, which the picture keeps to: `stride` in `render/models/modelPlayer.ts`), `systems/aloft.ts`, `data/solidTuning.ts`, and `data/solid/` (each body's
-  loops and blows as they are drawn: `loops.ts` what is stored, `shapes/<id>.ts` baked by `tools/creatures/solid_bake.mjs` from `tests/solidLoops.ts`). `Body.solid` marks the bodies it is for. Measured by
-  `tools/solid.mjs` (`tests/solidMeasure.ts`, `tests/drawnBody.ts`: a body as the picture poses it, without a picture); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
+  are drawn: `solidParts`; `holdAsDrawn`, by which the picture's side hands them in), `render/models/livingBodies.ts` (each such body played along with the simulation, a step at a time; `capsulesDrawn`), `playInput` in
+  `render/models/modelLiving.ts` (what a body's player is told, for it and for `modelViews.ts` alike), `strideOf` (the stride the picture keeps to: `stride` in `render/models/modelPlayer.ts`), `systems/aloft.ts`,
+  `data/solidTuning.ts`. `Body.solid` marks the bodies it is for. Measured by `tools/solid.mjs` (`tests/solidMeasure.ts`; `tests/drawnBody.ts`: a body as a screen of any rate draws it, without one;
+  `tests/asDrawn.ts`); `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`.
 - 2027-01-01, the main story searched whole: `tests/storyStates.ts` (`searchStory`: every situation the main line can come to, by the game's own quests, lead, doors and saves; its moves are the main quests' goals and its ways
   the world's gates and veils, all read from the data), `tests/storySearch.test.ts` (no fault in any of them, and faults made on purpose that it must find).
 - 2027-01-01, the eyes that are lit (docs/EYES.md): `data/eyeLights.ts` (`EYE_LIGHTS`: whose, in what colour, burning of themselves or throwing the lantern back, each by its tale's sentence; `EYE_LIGHT`: every number of how they are drawn; `blinkOpen`, `thrownBack`);

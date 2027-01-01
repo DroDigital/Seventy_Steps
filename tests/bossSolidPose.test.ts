@@ -1,91 +1,70 @@
 /**
- * Where a great adversary's parts hold the investigator off is where they are drawn (systems/solidPose.ts, docs/BOSS_SOLID.md): what was baked from each body is of the
- * model, the life and the blows it has now, and stands where that body stands today as the picture plays it; and as the game runs the parts the simulation has keep to
- * those the picture draws, standing, going and striking. One that fails here is baked again: `node tools/creatures/solid_bake.mjs --stale`, or all of them after a change to
- * render/models/life itself.
+ * Where a great adversary's parts hold the investigator off is where they are drawn (systems/solidPose.ts, render/models/livingBodies.ts, docs/BOSS_SOLID.md): as it comes up to
+ * him, turns with him, stands before him, strikes and reels, its parts as the simulation has them stand where the picture has them, whatever rate the screen draws at; and where
+ * it is not drawn as its model its clips stand in.
  */
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
-import { BLEND } from '../src/data/motion/motionTuning';
-import { LOOP_DATA } from '../src/data/solid';
-import { LOOPS_BAKE } from '../src/data/solid/loops';
-import { POSING } from '../src/data/solidTuning';
-import { capsulesAt } from '../src/data/hurt/shape';
-import { MODEL_PLAY } from '../src/render/models/modelPlayer';
 import { startMove } from '../src/systems/actions';
 import { stepGame } from '../src/systems/game';
-import { loopsOf, solidParts } from '../src/systems/solidPose';
+import { partsNow } from '../src/systems/hurtParts';
+import { solidParts } from '../src/systems/solidPose';
 import { drawnBody } from './drawnBody';
-import { goers, madeFrom, modelHash, struck } from './solidLoops';
 import { ahead, FIGHTS, hush, put, set } from './solidMeasure';
 
-const GOERS = goers();
+/** How far the parts of horror `key` stand from where a screen of `hz` pictures a second draws them: in the mean of them all, and the furthest in the mean of the whole time, metres of a body of two metres. */
+function apart(key: string, hz: number, frames: number, bare = false): { mean: number; most: number; part: number } {
+  const { id, variant } = FIGHTS.find((f) => f.key === key)!;
+  const { g, boss } = set(id, variant, bare);
+  const c = g.ecs.c;
+  const much = Math.max(1, c.body.get(boss)!.height / 2);
+  const watch = drawnBody(g, boss, id, variant, hz);
+  const acts = c.brain.get(boss)!.def.attacks.map((a) => a.move as string).concat('stagger').filter((m) => c.actor.get(boss)!.moves[m]);
+  put(g, boss, 0.5, 9);
+  const off = new Float64Array(solidParts(g, boss)!.n);
+  let seen = 0;
+  for (let f = 0; f < frames; f++) { // it comes up to him as he goes round it, stands before him, and strikes; each of its blows in its turn
+    hush(g, boss, false);
+    const a = c.actor.get(boss)!;
+    if (f % 200 === 150 && a.move === null) startMove(a, acts[Math.floor(f / 200) % acts.length]);
+    const [him, me] = [c.transform.get(boss)!.pos, c.transform.get(g.player.id)!.pos];
+    stepGame(g, f % 200 < 110 ? ahead(g, him.z - me.z + (him.x - me.x) * 0.3, me.x - him.x + (him.z - me.z) * 0.3) : emptyInput());
+    const drawn = watch.step();
+    const p = solidParts(g, boss)!;
+    if (!drawn || f < 30) continue;
+    seen++;
+    for (let i = 0; i < p.n; i++) {
+      for (const k of [0, 3]) off[i] += Math.hypot(drawn[i * 7 + k] - p.caps[i * 7 + k], drawn[i * 7 + k + 1] - p.caps[i * 7 + k + 1], drawn[i * 7 + k + 2] - p.caps[i * 7 + k + 2]) / much / 2;
+    }
+  }
+  const means = [...off].map((v) => v / seen);
+  const most = Math.max(...means);
+  return { mean: means.reduce((s, v) => s + v, 0) / means.length, most, part: means.indexOf(most) };
+}
+
+const DRAWN = FIGHTS.filter(({ key }) => !['colour_out_of_space', 'the_unnamable'].includes(key)).map((f) => f.key); // (those two have no parts to be met at: data/hurt/policy.ts)
 
 describe('where each part of a horror is solid is where it is drawn', () => {
-  it('each was baked from the model, the life and the blows it has', () => {
-    const stale = GOERS.filter((w) => {
-      const d = LOOP_DATA[w.asset];
-      return d?.v !== LOOPS_BAKE || d.hash !== modelHash(w.asset) || d.from !== madeFrom(w);
-    }).map((w) => w.asset);
-    expect(stale, 'baked from what they were: node tools/creatures/solid_bake.mjs --stale').toEqual([]);
-    expect(Object.keys(LOOP_DATA).sort(), 'and no others lie there').toEqual(GOERS.map((w) => w.asset).sort());
+  it.each(DRAWN)('%s', (key) => {
+    const { mean, most, part } = apart(key, 60, 600);
+    expect(mean, 'metres off, in the mean of its parts').toBeLessThan(0.001);
+    expect(most, `and its part ${part}`).toBeLessThan(0.005);
   });
 
-  it.each(GOERS.map((w) => w.asset))('%s: a blow of it, played as it is today, stands where it was baked', (asset) => {
-    const w = GOERS.find((x) => x.asset === asset)!;
-    const loops = loopsOf(asset)!;
-    const name = w.used[0].find((m) => loops.loops.has(m) && w.moves[m].hit) ?? w.used[0].find((m) => loops.loops.has(m))!;
-    const much = Math.max(1, loops.shape.height / 2);
-    const n = loops.shape.radius.length;
-    const caps = new Float32Array(n * 7);
-    let [sum, most, count] = [0, 0, 0];
-    struck(asset, w.height, 0, name, w.moves[name]).forEach((pose, i) => {
-      capsulesAt(loops.shape, loops.loops.get(name)!, i * 2, caps);
-      for (let c = 0; c < n; c++) {
-        for (const k of [0, 3]) {
-          const off = Math.hypot(pose[c * 6 + k] - caps[c * 7 + k], pose[c * 6 + k + 1] - caps[c * 7 + k + 1], pose[c * 6 + k + 2] - caps[c * 7 + k + 2]) / much;
-          sum += off;
-          count++;
-          most = Math.max(most, off);
-        }
-      }
-    });
-    expect(sum / count, `${name}: in the mean of its parts`).toBeLessThan(0.05);
-    expect(most, `${name}: the furthest off of them`).toBeLessThan(0.3);
-  });
-
-  it('its parts go over from pose to pose in the time the picture takes', () => {
-    expect(POSING.sets).toEqual(MODEL_PLAY.walk);
-    expect(POSING.act).toEqual(MODEL_PLAY.act);
-    expect(POSING.man).toBe(BLEND.man);
-    expect(POSING.over).toEqual(BLEND.within);
-    expect(POSING.before).toBe(BLEND.strike);
-  });
-
-  it('as the game runs they keep to those the picture draws', () => {
-    for (const key of ['the_outsider', 'hastur', 'yig', 'father_dagon', 'tsathoggua', 'wilbur_whateley']) {
-      const { id, variant } = FIGHTS.find((f) => f.key === key)!;
-      const { g, boss } = set(id, variant);
-      const tall = g.ecs.c.body.get(boss)!.height;
-      const watch = drawnBody(g, boss, id, variant);
-      const blow = g.ecs.c.brain.get(boss)!.def.attacks.find((a) => a.range[0] < 3)!.move;
-      let [sum, count] = [0, 0];
-      put(g, boss, 0.5, 14);
-      for (let f = 0; f < 420; f++) { // it comes up to him, stands before him, and strikes
-        hush(g, boss, f >= 240);
-        if (f === 330) startMove(g.ecs.c.actor.get(boss)!, blow);
-        stepGame(g, f < 200 ? ahead(g, 1, 0) : emptyInput());
-        const drawn = watch.step()!;
-        const p = solidParts(g, boss)!;
-        if (f < 60) continue;
-        for (let i = 0; i < p.n; i++) {
-          for (const k of [0, 3]) {
-            sum += Math.hypot(drawn[i * 7 + k] - p.caps[i * 7 + k], drawn[i * 7 + k + 1] - p.caps[i * 7 + k + 1], drawn[i * 7 + k + 2] - p.caps[i * 7 + k + 2]) / Math.max(1, tall / 2);
-            count++;
-          }
-        }
-      }
-      expect(sum / count, `${key}: metres off, in the mean, of a body of two metres`).toBeLessThan(0.08);
+  it('on a slow screen and on a quick one, too, but for what it goes between two pictures', () => {
+    for (const key of ['the_outsider', 'hastur', 'yig', 'cthulhu', 'colossus_pyramids', 'mother_hydra']) {
+      for (const hz of [30, 144]) expect(apart(key, hz, 600).mean, `${key}, ${hz} pictures a second`).toBeLessThan(0.025);
     }
+  });
+
+  it('and one that is not drawn as its model stands by its clips', () => {
+    const { id, variant } = FIGHTS.find((f) => f.key === 'yig')!;
+    const { g, boss } = set(id, variant, true);
+    for (let f = 0; f < 90; f++) {
+      hush(g, boss);
+      stepGame(g, emptyInput());
+    }
+    const [p, blade] = [solidParts(g, boss)!, partsNow(g, boss)!];
+    for (let i = 0; i < p.n * 7; i++) expect(p.caps[i]).toBeCloseTo(blade.caps[i], 3);
   });
 });

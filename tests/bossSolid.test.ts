@@ -23,8 +23,12 @@ const at = (key: string): ReturnType<typeof set> => {
   return set(f.id, f.variant);
 };
 const me = (g: Game) => g.ecs.c.transform.get(g.player.id)!;
+/** It is in no move of its own: what `hush` lets it end. */
+const stand = (g: Game, boss: number): void => void Object.assign(g.ecs.c.actor.get(boss)!, { move: null, frame: 0 });
 const DEEP = 0.06; // metres he may be within a part for a moment, as one comes into him
-const FASTEST = SOLID.give + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
+const PUSHED = SOLID.give * (1 + SOLID.deeper) + SOLID.bears + 1e-6; // metres a frame: the most a part that comes into him moves him
+const FASTEST = SOLID.give * (1 + SOLID.deeper) + SOLID.ram; // metres a frame: as a body throws itself at him in a blow
+const LONG = 30; // frames: what comes at him faster than he may be moved has been by, or has him out of it, in less
 const KEYS = FIGHTS.map((f) => f.key);
 
 describe('every part of every horror is solid to the investigator', () => {
@@ -33,17 +37,23 @@ describe('every part of every horror is solid to the investigator', () => {
     const him = g.ecs.c.transform.get(boss)!;
     for (let side = 0; side < 8; side++) {
       hush(g, boss);
+      stand(g, boss);
       put(g, boss, (side / 8) * Math.PI * 2, skinAt(g, boss, (side / 8) * Math.PI * 2) + 0.6);
-      let worst = 0;
+      let [spell, longest] = [0, 0]; // frames on end that a part that has come to him is well within him
       for (let f = 0; f < 70; f++) {
         hush(g, boss);
-        const go = ahead(g, him.pos.x - me(g).pos.x, him.pos.z - me(g).pos.z);
+        const was = { ...me(g).pos };
+        const go = ahead(g, him.pos.x - was.x, him.pos.z - was.z);
         go.held.dodge = side % 2 === 0; // (held: he runs)
         stepGame(g, go);
         const p = solidParts(g, boss)!;
-        worst = Math.max(worst, deepest(p.caps, p.n, me(g).pos).deep);
+        const now = me(g).pos;
+        const [before, after] = [deepest(p.caps, p.n, was).deep, deepest(p.caps, p.n, now).deep]; // where the parts stand now: what is between the two is his own doing
+        expect(after, `side ${side}, frame ${f}: he has gone further into it`).toBeLessThan(Math.max(DEEP, before + 0.02));
+        spell = after > 0.15 ? spell + 1 : 0;
+        longest = Math.max(longest, spell);
       }
-      expect(worst, `side ${side}`).toBeLessThan(DEEP);
+      expect(longest, `side ${side}: frames on end in a part that has come to him`).toBeLessThan(LONG);
     }
   });
 
@@ -61,19 +71,20 @@ describe('every part of every horror is solid to the investigator', () => {
       stepGame(g, emptyInput());
       const moved = Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z);
       if (deep === 0) expect(moved, `${k}: stood clear`).toBeLessThan(0.03); // (a part that breathes may have come to him in that step)
-      expect(moved, `${k}`).toBeLessThanOrEqual(SOLID.give + SOLID.bears + 1e-6);
+      expect(moved, `${k}`).toBeLessThanOrEqual(PUSHED);
     }
     for (let k = 0; k < 5; k++) { // straight out, and where something is in the way round it to one side
       hush(g, boss);
       put(g, boss, k * 2.399963, Math.min(wide, 14) * Math.sqrt((k + 0.5) / 5));
       const him = c.transform.get(boss)!;
+      const away = Math.atan2(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z); // (as he stands now: it turns to him as he goes)
       const from = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z);
       const most = Math.ceil((((wide + 1 - from) * 3) / PLAYER.walkSpeed) * 60) + 300;
       let f = 0;
       let out = false;
       for (; f < most && !out; f++) {
         hush(g, boss);
-        const yaw = him.yaw + k * 2.399963 + ([0, 1, 2, -1, -2][Math.floor(f / 70) % 5]) * 0.8;
+        const yaw = away + ([0, 1, 2, -1, -2][Math.floor(f / 70) % 5]) * 0.8;
         stepGame(g, ahead(g, Math.sin(yaw), Math.cos(yaw)));
         out = Math.hypot(me(g).pos.x - him.pos.x, me(g).pos.z - him.pos.z) > wide + 0.5;
       }
@@ -89,7 +100,7 @@ describe('every part of every horror is solid to the investigator', () => {
       hush(g, boss);
       c.transform.get(boss)!.pos = { ...home };
       c.transform.get(boss)!.prev = { ...home };
-      Object.assign(c.actor.get(boss)!, { move: null, frame: 0 });
+      stand(g, boss);
       put(g, boss, 0.4, skinAt(g, boss, 0.4) + 0.05);
       let most = 0;
       through(g, boss, act, 30, 6, () => {
@@ -216,7 +227,7 @@ describe('and his fight stays fair', () => {
       for (; f < 400; f++) {
         hush(g, boss);
         stepGame(g, emptyInput());
-        expect(Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z), key).toBeLessThanOrEqual(SOLID.give + SOLID.bears + 1e-6);
+        expect(Math.hypot(me(g).pos.x - was.x, me(g).pos.z - was.z), key).toBeLessThanOrEqual(PUSHED);
         was = { ...me(g).pos };
         const p = solidParts(g, boss)!;
         if (deepest(p.caps, p.n, was).deep < DEEP) break;
