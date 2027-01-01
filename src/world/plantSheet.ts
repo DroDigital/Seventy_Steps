@@ -4,8 +4,9 @@
  * own plan, so that whatever is laid on it (world/planting.ts) asks a table and not the world. With it the glades that lie over the chunk. A sliced job. Pure: no Three.js.
  */
 
+import { valueNoise } from '../core/noise';
 import { WORLD } from '../data/tuning';
-import { PLANTED, PLANTINGS, type Planting } from '../data/plantings';
+import { measures, PLANTED, PLANTINGS, type Planting } from '../data/plantings';
 import { chunkContent } from './chunks';
 import { dungeonContactsNear } from './dungeonContacts';
 import { gladeSpot, type Glade } from './gladeSpots';
@@ -50,6 +51,9 @@ export interface PlantSheet {
   readonly shade: Float32Array;
   readonly wall: Float32Array;
   readonly over: Float32Array;
+  /** Where the realm asks for them (data/plantings.ts `Measure`). */
+  readonly hollow: Float32Array | null;
+  readonly creek: Float32Array | null;
   readonly glades: readonly Glade[];
   /** What stands solid, by squares of `BIN` metres. */
   readonly solid: readonly (readonly Contact[] | undefined)[];
@@ -84,6 +88,55 @@ export function roadsAbout(cx: number, cz: number): RoadSeg[] {
 }
 
 const roadAway = (segs: readonly RoadSeg[], x: number, z: number): number => segs.reduce((least, s) => Math.min(least, segmentDistance(x, z, s.a, s.b) - s.width / 2), Infinity);
+
+/** How far each point lies under the land about it: the mean of the heights ten metres round, less its own. */
+function* hollowsOf(x0: number, z0: number, y: Float32Array): Generator<void, Float32Array> {
+  const { step, reach } = PLANTED.hollow;
+  const n = Math.ceil(SHEET / step) + 1 + 2 * reach;
+  const coarse = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) coarse[j * n + i] = surface(x0 + (i - reach) * step, z0 + (j - reach) * step);
+    if (j % 6 === 5) yield;
+  }
+  const inner = n - 2 * reach;
+  const mean = new Float32Array(inner * inner);
+  for (let j = 0; j < inner; j++) for (let i = 0; i < inner; i++) {
+    let [sum, many] = [0, 0];
+    for (let b = -reach; b <= reach; b++) for (let a = -reach; a <= reach; a++) {
+      if (a * a + b * b > reach * reach + 1) continue;
+      sum += coarse[(j + reach + b) * n + i + reach + a]!;
+      many++;
+    }
+    mean[j * inner + i] = sum / many;
+  }
+  const out = new Float32Array(SHEET * SHEET);
+  for (let k = 0; k < out.length; k++) {
+    const [u, v] = [(k % SHEET) / step, Math.floor(k / SHEET) / step];
+    const [i, j] = [Math.floor(u), Math.floor(v)];
+    const [fx, fz] = [u - i, v - j];
+    const a = j * inner + i;
+    out[k] = (mean[a]! * (1 - fx) + mean[a + 1]! * fx) * (1 - fz) + (mean[a + inner]! * (1 - fx) + mean[a + inner + 1]! * fx) * fz - y[k]!;
+  }
+  return out;
+}
+
+/** How far each point lies from the nearest runnel: the lines along which a slow noise is half, which wind, and never end; and from these part the lines of a quicker one. */
+function* creeksOf(x0: number, z0: number): Generator<void, Float32Array> {
+  const { great, small, arm } = PLANTED.creek;
+  const away = (x: number, z: number, wide: number, seed: number): number => {
+    const at = (a: number, b: number): number => valueNoise(a / wide, b / wide, seed) + 0.28 * valueNoise((a * 2.3) / wide, (b * 2.3) / wide, seed + 1) - 0.64;
+    const v = at(x, z);
+    return Math.abs(v) / Math.max(0.16 / wide, Math.hypot(at(x + 0.6, z) - v, at(x, z + 0.6) - v) / 0.6);
+  };
+  const out = new Float32Array(SHEET * SHEET);
+  for (let k = 0; k < out.length; k++) {
+    const [x, z] = [x0 + (k % SHEET), z0 + Math.floor(k / SHEET)];
+    const d = away(x, z, great, 131);
+    out[k] = d > arm ? d : Math.min(d, away(x, z, small, 137) + 0.5 + 0.09 * d);
+    if (k % (SHEET * 9) === 0) yield;
+  }
+  return out;
+}
 
 const spots = new Map<string, Glade | null>();
 /** The glade of square (i, j), if there is one: level ground with nothing built on it, clear of ways, sites and posts. */
@@ -283,7 +336,9 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
     if (over[k]! < -0.35) room[k] = 0;
     if (past && room[k]! > 0 && deckAt(x0 + (k % S), z0 + Math.floor(k / S)) !== null) room[k] = 0;
   }
-  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
+  const hollow = measures(planting, 'hollow') ? yield* hollowsOf(x0, z0, y) : null;
+  const creek = measures(planting, 'creek') ? yield* creeksOf(x0, z0) : null;
+  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
 }
 
 /** What a sheet says of a point (written over by each asking: `sampleSheet`). */
@@ -299,8 +354,10 @@ export interface Sample {
   wall: number;
   over: number;
   high: number;
+  hollow: number;
+  creek: number;
 }
-export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0 });
+export const sample = (): Sample => ({ y: 0, gx: 0, gz: 0, slope: 0, room: 0, road: 99, shade: 0, wall: 0, over: 0, high: 0, hollow: 0, creek: 99 });
 
 /** Reads a sheet at (x, z) into `out`: the ground as its two triangles to a square metre lie (render/terrainMesh.ts), the rest between its four points. */
 export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): Sample {
@@ -327,5 +384,7 @@ export function sampleSheet(s: PlantSheet, x: number, z: number, out: Sample): S
   out.shade = s.shade[a]! * wa + s.shade[b]! * wb + s.shade[c]! * wc + s.shade[d]! * wd;
   out.wall = s.wall[a]! * wa + s.wall[b]! * wb + s.wall[c]! * wc + s.wall[d]! * wd;
   out.over = s.over[a]! * wa + s.over[b]! * wb + s.over[c]! * wc + s.over[d]! * wd;
+  if (s.hollow) out.hollow = s.hollow[a]! * wa + s.hollow[b]! * wb + s.hollow[c]! * wc + s.hollow[d]! * wd;
+  if (s.creek) out.creek = s.creek[a]! * wa + s.creek[b]! * wb + s.creek[c]! * wc + s.creek[d]! * wd;
   return out;
 }

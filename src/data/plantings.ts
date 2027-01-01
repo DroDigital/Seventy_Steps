@@ -10,9 +10,11 @@ import { DREAMLANDS } from './plantings/dreamlands';
 /**
  * What is measured of a point of the land (world/plantSheet.ts):
  * - `slope`: metres it rises in one; `shade`: how deep it lies under trees (0..1); `wall`: how near to what stands built (1 at its foot, 0 from `PLANTED.wall` metres);
- * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea.
+ * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea;
+ * - `hollow`: metres it lies under the land ten metres about it (a valley's line, where a spring comes down; less than nothing on a crest);
+ * - `creek`: metres from the middle of the nearest of the runnels that wind over flat land and part (they are not in the ground: what likes or shuns them draws them).
  */
-export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high';
+export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'hollow' | 'creek';
 
 /** How a place likes a measure: nothing at the first number, wholly at the second; and, where four are given, wholly up to the third and no more at the fourth. */
 export type Like = readonly [none: number, all: number] | readonly [none: number, all: number, still: number, over: number];
@@ -113,6 +115,9 @@ export interface Planting {
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
 }
 
+/** Whether a realm asks for a measure at all: two of them are worked out only where they are wanted. */
+export const measures = (p: Planting, m: Measure): boolean => p.places.some((q) => m in q.likes || q.by?.of === m);
+
 /** What is the same for every planted realm. */
 export const PLANTED = {
   wall: 5, // metres from a wall's foot within which a point is by it
@@ -123,6 +128,9 @@ export const PLANTED = {
   near: 15, nearFade: 4,
   mid: 48, midFade: 9,
   far: 132, farFade: 22,
+  hollow: { step: 4, reach: 3 }, // metres between the heights a hollow is judged by, and how many of them to each side
+  /** The runnels: metres from one to the next of the great and of the small, which only part from a great one within `arm` metres of it. */
+  creek: { great: 58, small: 21, arm: 17 },
   sliceMs: 1.4, // milliseconds a frame for laying it, while one walks
   /** Metres of growth allowed at a distance `d` past an edge that is kept open: this at the edge, and this much more for each metre. */
   room: {
