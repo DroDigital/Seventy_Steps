@@ -70,7 +70,13 @@ export const MOTION: Motion = {
     { bones: /^(leg[BC][LR][123]|nip[BC][LR])$/, hz: 2.8, damp: 0.3, share: 0.42, most: 18 },
   ],
   adds: {
-    fly: heave(80),
+    // (In the game it hangs and goes in this one loop.) What is free of its limbs is carried well out behind it, and every stroke of the wings throws it on.
+    fly: [...heave(80), { from: 0, to: 80, round: true, does: [
+      { bones: /^legB[LR]1$/, turn: [11, 0, 8], side: 'pair' },
+      { bones: /^legC[LR]1$/, turn: [15, 0, 4], side: 'pair' },
+      { bones: /^thorax$/, turn: [0, 0, 0], move: [0, 0.022, 0.018], beats: 2, from: 0.04, to: 1.04 },
+      { bones: /^thorax$/, turn: [4, 0, 0], beats: 2, from: -0.06, to: 0.94 },
+    ] }],
     idle: heave(160),
     // It puts its head out at you and lays it over, one nipper before it; and with the voice its wings buzz and its hanging body throbs.
     whisperer_buzz: [
@@ -93,6 +99,13 @@ export const MOTION: Motion = {
         { bones: /^head$/, turn: [1.5, 2, 0], beats: 7, hold: 0.6 },
         gape(11, 0.1, 1, 4),
       ] },
+      { from: 8, to: 66, does: [ // (and it fills for that: limb after limb is drawn up under it, the head swells as it puts on its colours; and it is all let go of at once)
+        { bones: /^leg[BC][LR]1$/, turn: [-40, 0, -12], side: 'pair', from: 0.05, hold: 0.25, late: 0.07 },
+        { bones: /^leg[BC][LR]3$/, turn: [-46, 0, -8], side: 'pair', from: 0.1, hold: 0.3, late: 0.06 },
+        { bones: /^head$/, turn: [0, 0, 0], size: [0.13, 0.1, 0.13], hold: 0.5 },
+        { bones: /^head$/, turn: [0, 0, 0], size: [0.05, 0.07, 0.05], beats: 5, from: 0.2, hold: 0.6 },
+      ] },
+      { from: 62, to: 92, does: [...beat(-20, 1, 0, 1), { bones: /^leg[BC][LR][13]$/, turn: [16, 0, 9], side: 'pair', hold: 0.1, late: 0.04 }] },
     ],
     // It coils away from the nipper that is held out, everything that hangs swung the other way; and is carried round after it, limbs flung wide.
     whisperer_shear: [
@@ -220,7 +233,7 @@ export const MOTION: Motion = {
       { from: 44, to: 80, does: [
         { bones: /^thorax$/, turn: [3, -5, -10], side: 'own', beats: 1, hold: 0.2 },
         { bones: /^head$/, turn: [5, 0, 7], from: 0.1, hold: 0.3 },
-        { bones: /^wingArmL$/, turn: [0, 0, 15], side: 'own', beats: 2, hold: 0.2 },
+        { bones: /^wingArmL$/, turn: [0, 0, 12], side: 'own', from: 0.1, hold: 0.3 }, // (that one is held half up, and no longer goes with the other)
         { bones: ABDOMEN, turn: [-3, 0, -8], beats: 1, late: 0.06, hold: 0.2 },
         { bones: /^leg[ABC][LR]1$/, turn: [10, 0, 9], beats: 1.5, from: 0.08, side: 'own', late: 0.05, hold: 0.2 },
       ] },
@@ -253,34 +266,45 @@ export const MOTION: Motion = {
         { bones: /^legA[LR]1$/, turn: [-46, -22, -6], from: 0.08, to: 0.9, hold: 0.3 },
         { bones: /^legA[LR]3$/, turn: [-40, 0, -12], from: 0.12, to: 0.92, hold: 0.3 },
       ] },
-      { at: /^tail$/, over: 1.3, does: [ // it is whipped in under it, and lashes, and the limbs that hang from it kick
-        { bones: ABDOMEN, turn: [-14, 0, 0], to: 0.4, hold: 0.05, late: 0.01 },
+      { at: /^tail$/, over: 1.3, does: [ // it is whipped in under it, and lashes; all of it goes up on end over that, its wings beaten down and before it, and its head bent to see
+        { bones: ABDOMEN, turn: [-17, 0, 0], to: 0.5, hold: 0.2, late: 0.01 },
         { bones: ABDOMEN, turn: [-6, 0, 15], beats: 2, hold: 0.2, late: 0.05 },
-        { bones: /^thorax$/, turn: [-8, 0, 0], move: [0, 0.02, 0], from: 0.05, to: 0.7, hold: 0.2 },
+        { bones: /^thorax$/, turn: [-24, 0, 0], move: [0, 0.05, -0.02], from: 0.02, to: 0.85, hold: 0.58 },
+        { bones: /^head$/, turn: [26, 0, 0], from: 0.1, to: 0.9, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, -22, -44], side: 'pair', from: 0.02, to: 0.6, hold: 0.58 },
         { bones: /^leg[BC][LR]1$/, turn: [-22, 0, 12], side: 'pair', beats: 3, hold: 0.2 },
         { bones: /^leg[BC][LR]3$/, turn: [-26, 0, 0], side: 'pair', beats: 3, from: 0.05, hold: 0.2 },
       ] },
-      { at: /^nipper[LR]$/, over: 1.2, does: [ // it is snatched in to the breast, snapping, and the other put up in its place
+      { at: /^nipper[LR]$/, over: 1.2, does: [ // it is snatched in to the breast, snapping, and all of it spun about, that shoulder and its wing behind it and the other nipper put out at you
         { bones: /^legA[LR]1$/, turn: [32, 0, 20], to: 0.24, hold: 0.05 },
         { bones: /^legA[LR]1$/, turn: [-20, -14, -26], from: 0.12, to: 0.88, hold: 0.35 },
         { bones: /^legA[LR]3$/, turn: [-62, 0, -20], from: 0.06, to: 0.88, hold: 0.35 },
         gape(20, 0.05, 0.9, 4, 'struck'),
-        { bones: /^legA[LR]1$/, turn: [-34, 0, 20], side: 'far', from: 0.12, to: 0.95, hold: 0.35 },
+        { bones: /^legA[LR]1$/, turn: [-46, 0, 20], side: 'far', from: 0.12, to: 0.95, hold: 0.4 },
         gape(26, 0.12, 0.95, undefined, 'far'),
-        { bones: /^thorax$/, turn: [0, 9, -7], from: 0.14, to: 0.9, hold: 0.25 },
+        { bones: /^thorax$/, turn: [0, 34, -6], from: 0.02, to: 0.9, hold: 0.58 },
+        { bones: /^head$/, turn: [0, -22, 0], from: 0.05, to: 0.9, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, 30, -34], from: 0.02, to: 0.85, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, 0, 14], side: 'far', from: 0.02, to: 0.85, hold: 0.58 },
       ] },
-      { at: /^limb[LR]$/, over: 1.1, does: [ // it is drawn up tight under it, and all the others tread the air
+      { at: /^limb[LR]$/, over: 1.1, does: [ // it is drawn up tight under it; it goes over on that side with the wing let down, and the other wing, straight up, has the whole of it to hold
         { bones: /^legB[LR]1$/, turn: [-52, 0, -14], from: 0.03, to: 0.88, hold: 0.55 },
         { bones: /^legB[LR]3$/, turn: [-80, 0, -14], from: 0.05, to: 0.9, hold: 0.55 },
         { bones: /^leg([BC][LR]|A[LR])1$/, turn: [-15, 0, 10], side: 'far', beats: 2.5, hold: 0.2 },
-        { bones: /^thorax$/, turn: [5, 0, -11], from: 0.14, to: 0.9, hold: 0.25 },
+        { bones: /^thorax$/, turn: [5, 0, -25], move: [0.02, -0.03, 0], from: 0.02, to: 0.88, hold: 0.58 },
+        { bones: /^head$/, turn: [0, 0, 18], from: 0.08, to: 0.9, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, 0, -40], to: 0.85, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, 0, 22], side: 'far', from: 0.05, to: 0.9, hold: 0.58 },
         { bones: ABDOMEN, turn: [-13, 0, 0], from: 0.12, to: 0.95, hold: 0.3, late: 0.03 },
       ] },
-      { at: /^hind[LR]$/, over: 1.1, does: [ // it kicks out behind, again and again, and the abdomen is curled away from it
+      { at: /^hind[LR]$/, over: 1.1, does: [ // it is tipped on its head by that, both wings thrown up behind it; and it kicks out with the limb, again and again
         { bones: /^legC[LR]1$/, turn: [28, 0, 46], beats: 2.5, hold: 0.45 },
         { bones: /^legC[LR]3$/, turn: [-56, 0, 0], beats: 2.5, from: 0.05, hold: 0.4 },
-        { bones: ABDOMEN, turn: [-11, 0, -9], from: 0.2, to: 0.95, hold: 0.25, late: 0.03 },
-        { bones: /^thorax$/, turn: [4, 0, 8], from: 0.14, to: 0.9, hold: 0.25 },
+        { bones: /^leg[BC][LR]1$/, turn: [24, 0, 10], side: 'far', from: 0.04, to: 0.85, hold: 0.35 },
+        { bones: ABDOMEN, turn: [11, 0, -9], from: 0.03, to: 0.9, hold: 0.35, late: 0.03 },
+        { bones: /^thorax$/, turn: [30, 0, 8], from: 0.02, to: 0.85, hold: 0.58 },
+        { bones: /^head$/, turn: [-18, 0, 0], from: 0.1, to: 0.9, hold: 0.58 },
+        { bones: /^wingArm[LR]$/, turn: [0, 26, 12], side: 'pair', from: 0.02, to: 0.8, hold: 0.58 },
       ] },
       { at: /^wing$/, over: 1.4, does: [ // that one is snatched in and folded, it goes over on that side and sinks, clutching at the air
         { bones: /^wingArm[LR]$/, turn: [0, 14, -32], to: 0.24, hold: 0.1 },
