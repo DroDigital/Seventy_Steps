@@ -18,15 +18,18 @@ export const GATE_REACH = 2.1;
 export const GUIDE = { left: 0.25, heeds: 16 } as const;
 
 /**
- * The key tried while its road wants something yet (2026-12-29; docs/OUTSIDENESS.md 9.5): "as far as it will go and no farther". It turns so many
- * degrees, comes up hard against the stop, stands against it a moment, and hangs again as it hung.
+ * The key tried while its road wants something yet (2026-12-29; docs/OUTSIDENESS.md 9.5): "as far as it will go and no farther". He takes it between
+ * his fingers (`reach`; 2027-01-02: until then it turned by itself, edge on, and nobody could see that it did), it turns so many degrees, comes up
+ * hard against the stop (and only then is it said why), stands against it a moment, turns back, and is let go of, to hang again as it hung.
  */
-export const KEY_TRIAL = { degrees: 40, stop: 0.42, held: 0.66, over: 1.4 } as const; // (seconds from the trying)
+export const KEY_TRIAL = { reach: 0.55, degrees: 64, stop: 0.42, held: 0.74, over: 1.5, lets: 0.6 } as const; // (`reach` and `lets` are seconds of their own; the rest counts from the moment it begins to turn)
+/** Seconds from the trying until it is stopped, and until his hand is his own again. */
+export const [KEY_STOPS, KEY_DONE] = [KEY_TRIAL.reach + KEY_TRIAL.stop, KEY_TRIAL.reach + KEY_TRIAL.over + KEY_TRIAL.lets] as const;
 
 /** The camera, for as long as the key is tried (and a moment after) or a hand is held out to it: so many radians to one side of it, so that it does not hang hidden behind the investigator's own back. A hand on the camera has it at once. */
 export const KEY_VIEW = { turn: 0.88, after: 1.1 } as const;
 
-/** How far round the tried key is, in degrees, `age` seconds after. */
+/** How far round the tried key is, in degrees, `age` seconds after it began to turn. */
 export function keyTurn(age: number): number {
   const { degrees, stop, held, over } = KEY_TRIAL;
   if (!(age > 0) || age >= over) return 0;

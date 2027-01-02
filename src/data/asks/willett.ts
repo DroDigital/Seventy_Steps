@@ -62,7 +62,7 @@ export const WILLETT: Asks = {
         { id: 'nothing', say: 'He had nothing to say.', deed: LIE, then: ["[after a moment] No. I don't suppose that he would. [quietly] It was good of you to tell me."] },
         // (his own last words, in data/speechBosses.ts. The design had him name a grave, and he names none: whoever was there would know better)
         { id: 'a_grave', good: GOOD.silence, say: 'He said that he was dust before I was born.', stood: true, then: ["[letting out a breath] Dust. [pause] Then it was only Curwen. There was nobody else in there with him. [unsteadily] Excuse me. I believe that I'll sit down."] },
-        { id: 'finish', say: 'You told me not to let him finish.', then: ["[dryly] So I did. It's very sound advice. One lies awake over it afterwards."] },
+        { id: 'finish', asking: true, say: 'You told me not to let him finish.', then: ["[dryly] So I did. It's very sound advice. One lies awake over it afterwards."] },
       ],
     },
   ],

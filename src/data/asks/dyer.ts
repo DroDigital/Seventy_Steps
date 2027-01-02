@@ -66,7 +66,7 @@ export const DYER: Asks = {
           then: ["[slowly] Then Pabodie will see them, and the rest of my own people. I told them we'd been sixteen hours up there collecting ROCKS. [pause] Very well. I'll get the trays out."],
         },
         {
-          id: 'what_is_in_them', say: 'What is in them?',
+          id: 'what_is_in_them', asking: true, say: 'What is in them?',
           then: ["[evenly] The camp, as we found it. Carved walls, two reels of those. And six graves in the snow, very neat, with a pattern of dots on each. We hadn't dug them."],
         },
       ],

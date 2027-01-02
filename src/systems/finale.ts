@@ -10,7 +10,7 @@
 import { t } from '../core/i18n';
 import { yawOf, type V3 } from '../core/geom';
 import { KEY } from '../data/asks/silver_key';
-import { courtPlaces, KEY_REACH, KEY_TRIAL, KEY_VIEW, MAN_REACH } from '../data/finale';
+import { courtPlaces, KEY_DONE, KEY_REACH, KEY_STOPS, KEY_VIEW, MAN_REACH } from '../data/finale';
 import { KEY_TRIED } from '../data/outsideKeys';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
@@ -34,7 +34,7 @@ export function keyFocus(g: Game, pivot: V3): V3 | null {
   const view = seen.get(g);
   if (!view) return null;
   if (g.camera.still === 0 && g.frame > view.from + 1) view.let = true;
-  const on = view.reaching ? g.sheltered && !ended(g) : g.frame - view.from < (KEY_TRIAL.over + KEY_VIEW.after) * 60;
+  const on = view.reaching ? g.sheltered && !ended(g) : g.frame - view.from < (KEY_DONE + KEY_VIEW.after) * 60;
   const sign = on && !view.let ? court() : undefined;
   if (!sign) {
     seen.delete(g);
@@ -49,13 +49,24 @@ export function keyFocus(g: Game, pivot: V3): V3 | null {
 /** The one line that says why it does not turn: what stands first of what is wanting. */
 const reason = (need: Need): string => t(need.kind === 'hand' ? 'court.hand' : need.kind === 'words' ? 'court.words' : 'court.voices');
 
+/** What is to be said of the last trying, and the frame on which the key is stopped. */
+const owed = new WeakMap<Game, { at: number; line: string }>();
+
+/** Says why it goes no farther as it is seen to go no farther, and not before. Once a step (fightActions.ts). */
+export function keyStops(g: Game): void {
+  const word = owed.get(g);
+  if (!word || g.frame < word.at) return;
+  owed.delete(g);
+  if (!ended(g)) g.events.emit('Notice', { text: word.line, must: true });
+}
+
 /** The key turns a little way, and no farther. From then on the journal has it (roadWords.ts). */
 function tryKey(g: Game, need: Need, at: V3): void {
   tried.set(g, g.frame);
   seen.set(g, { reaching: false, from: g.frame, let: false });
   g.overworld!.told.add(KEY_TRIED);
   g.events.emit('KeyTried', { at });
-  g.events.emit('Notice', { text: reason(need), must: true });
+  owed.set(g, { at: g.frame + Math.round(KEY_STOPS * 60), line: reason(need) });
 }
 
 /** A hand is held out to it: what can be said stands on the screen as in any talk, and nobody speaks (ui/dialogue.ts). It is no person: nobody has been met by it. */
@@ -76,7 +87,7 @@ export function finaleAction(g: Game): FightAction | null {
   const near = (p: { x: number; z: number }, reach: number): boolean => Math.hypot(me.pos.x - p.x, me.pos.z - p.z) <= reach;
   if (near(at.key, KEY_REACH)) {
     const why = needs(g, 'seal')[0];
-    const turning = g.frame - (keyTriedAt(g) ?? -Infinity) < KEY_TRIAL.over * 60;
+    const turning = g.frame - (keyTriedAt(g) ?? -Infinity) < KEY_DONE * 60;
     return {
       label: t(why ? 'act.keyTry' : 'act.key'),
       run() {

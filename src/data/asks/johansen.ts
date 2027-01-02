@@ -66,7 +66,7 @@ export const JOHANSEN: Asks = {
             "[quietly] I've copied out the one leaf, for you. Somebody else ought to know what they were called.",
           ],
         },
-        { id: 'what_for', say: 'What does he want with it?', then: ["[thinking] Technical matters, he said. [pause] [flatly] That's what I tell my wife. I'll leave it under my coat."] },
+        { id: 'what_for', asking: true, say: 'What does he want with it?', then: ["[thinking] Technical matters, he said. [pause] [flatly] That's what I tell my wife. I'll leave it under my coat."] },
       ],
     },
   ],

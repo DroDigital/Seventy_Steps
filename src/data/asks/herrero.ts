@@ -41,7 +41,7 @@ export const HERRERO: Asks = {
       replies: [
         { id: 'to_him', say: 'I will take it up to him first. He has been kind.', deed: BOTTLE, then: ["[quietly] He has. [pause] Then he'll want to come over himself, and thank me for it. He is always very correct."] },
         { id: 'pour_away', good: GOOD.wrong, say: 'I will pour it away. Stand back from the door.', stood: true, then: ['[wincing] It was four dollars. [pause] [firmly] Pour it.', seen('I pour it into the gutter. It takes my breath, and it goes on for a long time.')] },
-        { id: 'windows', say: 'What else is it good for?', then: ['[thinking] Windows. [dryly] I have thirty-one, and he never once let me up to do his.'] },
+        { id: 'windows', asking: true, say: 'What else is it good for?', then: ['[thinking] Windows. [dryly] I have thirty-one, and he never once let me up to do his.'] },
       ],
     },
   ],

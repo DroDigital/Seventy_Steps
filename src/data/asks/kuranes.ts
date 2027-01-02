@@ -74,8 +74,8 @@ export const KURANES: Asks = {
       asks: ["[thinking] There's a man of yours come down, a clerk. One of your eleven, I fancy. He's found a street he likes, and he won't leave it. I could send him up again, if I were quick about it. Shall I?"],
       replies: [
         { id: 'let_him', say: 'Let him stay. He is happy there.', deed: CLERK, then: ["[pause] So was I. [lightly] I'll have somebody show him the harbour."] },
-        { id: 'send_him', good: GOOD.wrong, say: 'Send him back.', stood: true, then: ["[ruefully] Quite right. [pause] He'd been telling me about the trams. [lightly] I'll go and see him up."] },
-        { id: 'are_you_not', say: 'Are you not happy?', then: ["[dryly] I'm a king. [pause] I had a bit of Cornwall made, down by the shore. The tide's wrong. [lightly] I'll ask the clerk what HE thinks."] },
+        { id: 'send_him', good: GOOD.wrong, say: 'Send him back. He is lying in a bed up there, and nobody can wake him.', stood: true, then: ["[ruefully] Quite right. [pause] He'd been telling me about the trams. [lightly] I'll go and see him up."] },
+        { id: 'are_you_not', asking: true, say: 'Are you not happy?', then: ["[dryly] I'm a king. [pause] I had a bit of Cornwall made, down by the shore. The tide's wrong. [lightly] I'll ask the clerk what HE thinks."] },
       ],
     },
   ],

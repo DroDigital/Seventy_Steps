@@ -8,9 +8,9 @@ ready with the sword-cane still whole,
 import importlib
 
 WEAPONS = ['cane', 'axe', 'razor', 'cutlass', 'rapier']
-MODULES = ['gaits', *WEAPONS, 'dodges', 'items', 'reload', 'hurts', 'rest']
+MODULES = ['gaits', *WEAPONS, 'dodges', 'items', 'reload', 'hurts', 'rest', 'limbs']
 OF = {'gaits': 'idle ready wary guard walk run sprint', 'dodges': 'roll backstep', 'items': 'shoot throw scatter kindle drink inject pour hood knock', 'reload': 'reload', 'hurts': 'stagger guardBreak parried death',
-      'rest': 'kneel sheathe chant helm take turnings'}
+      'rest': 'kneel sheathe chant helm take turnings', 'limbs': 'lash beckon raise score'}
 HOME = {move: module for module, moves in OF.items() for move in moves.split()}  # which module makes a move; a weapon's own makes the rest of what it does
 
 

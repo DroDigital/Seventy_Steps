@@ -68,7 +68,7 @@ export const GILMAN: Asks = {
             "[shyly] Have this chalk. I did my own floor with it. It's a farmer's sign, and the small things won't step over it.",
           ],
         },
-        { id: 'frank', met: 'elwood', say: "There is a light on at Frank Elwood's.", then: ["[warmly] He'd only fall asleep. No, that's all right. That's the part I like."] },
+        { id: 'frank', met: 'elwood', asking: true, say: "There is a light on at Frank Elwood's.", then: ["[warmly] He'd only fall asleep. No, that's all right. That's the part I like."] },
       ],
     },
   ],

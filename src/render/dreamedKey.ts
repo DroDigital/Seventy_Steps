@@ -27,6 +27,21 @@ const frame = new THREE.Matrix4();
 const [spin, stood] = [new THREE.Quaternion(), new THREE.Quaternion()];
 const UP = new THREE.Vector3(0, 1, 0);
 
+/** Puts `key` between the thumb and the first finger of `hand` by its bow, its shaft running on from his forearm, `turn` radians round it; its own scale is kept. */
+export function inFingers(key: THREE.Object3D, hand: THREE.Object3D, turn: number): void {
+  hand.updateWorldMatrix(true, false);
+  hand.localToWorld(grip.copy(HELD.at));
+  hand.getWorldPosition(far);
+  (hand.parent ?? hand).getWorldPosition(near); // (the elbow)
+  along.copy(far).sub(near).normalize();
+  up.copy(UP).addScaledVector(along, -along.y).normalize();
+  side.crossVectors(up, along); // (x of a frame whose y is back along the forearm and whose z is up: the other way about it would be a mirror's, and the key flew off beside his hand)
+  frame.makeBasis(side, near.copy(along).negate(), up);
+  stood.setFromRotationMatrix(frame);
+  key.quaternion.copy(spin.setFromAxisAngle(along, turn)).multiply(stood);
+  key.position.copy(grip).addScaledVector(along, HELD.bow * key.scale.x);
+}
+
 /** How far the Gate has come, 0 to 1, `t` seconds after it was opened: heavy, slow to begin, and set down without a jolt. */
 export function archCome(t: number): number {
   const k = Math.max(0, Math.min(1, t / COMES.seconds));
@@ -70,19 +85,9 @@ export function createDreamedKey(key: THREE.Object3D): DreamedKey {
       SPHERE.lift += (goal - SPHERE.lift) * Math.min(1, dt * (goal > SPHERE.lift ? LIGHT.rise : LIGHT.fall));
       key.visible = !!hand && there > 0.01;
       if (!t || !hand || !key.visible) return;
-      hand.updateWorldMatrix(true, false);
-      hand.localToWorld(grip.copy(HELD.at));
-      hand.getWorldPosition(far);
-      (hand.parent ?? hand).getWorldPosition(near); // (the elbow)
-      along.copy(far).sub(near).normalize();
-      up.copy(UP).addScaledVector(along, -along.y).normalize();
-      side.crossVectors(up, along); // (x of a frame whose y is back along the forearm and whose z is up: the other way about it would be a mirror's, and the key flew off beside his hand)
-      frame.makeBasis(side, near.copy(along).negate(), up);
-      stood.setFromRotationMatrix(frame);
-      key.quaternion.copy(spin.setFromAxisAngle(along, Math.PI * turnedBy(t.at))).multiply(stood);
       const size = HELD.size * (0.55 + 0.45 * there);
       key.scale.setScalar(size * Math.min(1, there * 4));
-      key.position.copy(grip).addScaledVector(along, HELD.bow * key.scale.x);
+      inFingers(key, hand, Math.PI * turnedBy(t.at));
     },
     raise(arch, time) {
       const k = archCome(time - came);

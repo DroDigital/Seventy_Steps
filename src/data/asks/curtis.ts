@@ -67,7 +67,7 @@ export const CURTIS: Asks = {
           then: ["[heavily] He won't thank me. [pause] They'll go dry on him. [gruffly] All right. I'll tell him through the boards."],
         },
         {
-          id: 'what_he_saw', say: 'What did he see?',
+          id: 'what_he_saw', asking: true, say: 'What did he see?',
           then: ["[low voice] Grass. He had the spyglass ahead of me, in September, and he seen the grass lay down, and nothin' there to do it. There's an awful lot of grass between him and them cows."],
         },
       ],
@@ -78,7 +78,7 @@ export const CURTIS: Asks = {
     { id: 'the_cows', told: deedKey(LIE), untold: turnedKey(LIE), just: false, lines: ["[flatly] Earl went out to see to the cows. [pause] He's to our place now. Ma feeds him with a spoon. [flatly] The cows are all right."] },
     { id: 'knothole', told: WAIT, alive: HORROR, just: false, upto: 4, lines: ["[dryly] I milked Earl's cows for him. He told me how, the whole time, out of a knothole."] },
     { id: 'came_out', told: WAIT, slain: HORROR, just: false, upto: 4, lines: ["[warmly] Earl's out. He went straight across the grass and stood in with the cows. He ain't come away yet."] },
-    { id: 'by_himself', told: replyKey(ID, 'earl', 'what_he_saw'), slain: HORROR, just: false, upto: 4, lines: ["[dryly] Earl come out by himself, when the birds quit. He walked round the grass."] },
+    { id: 'by_himself', untold: [WAIT, deedKey(LIE)], slain: HORROR, again: true, just: false, upto: 4, lines: ["[dryly] Earl come out by himself, when the birds quit. He walked round the grass."] },
     { id: 'the_dog', from: 2, upto: 2, lines: ["[uneasily] That's Mamie Bishop's dog. He starts up when you come over the bridge. [pause] He used to do it for Wilbur."] },
     { id: 'buttons', from: 3, upto: 3, lines: ["[quietly] You're keepin' that coat done up. I ain't sayin' nothin'. But folks here notice buttons."] },
     { id: 'the_fox', from: 4, upto: 4, lines: ["[low voice] That fox come right up to you. They do that for him that's been callin' at the farms."] },

@@ -14,7 +14,7 @@ import { engagedFights } from './bossFight';
 import { careAction } from './care';
 import type { Game } from './components';
 import { discoveryAction } from './discovery';
-import { finaleAction } from './finale';
+import { finaleAction, keyStops } from './finale';
 import { gateAction } from './guide';
 import { lampsOf } from './reality';
 import { SIGNATURES, type FightAction } from './signatures';
@@ -60,6 +60,7 @@ export function fightPrompt(g: Game): string | null {
 
 /** Runs the fight action E asks for; true when E was spent on one. */
 export function fightActionSystem(g: Game, input: InputFrame): boolean {
+  keyStops(g);
   if (!input.pressed.interact) return false;
   const act = fightAction(g);
   act?.run();

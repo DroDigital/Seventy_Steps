@@ -76,7 +76,7 @@ describe('what the road was made of', () => {
 });
 
 describe('the key tried', () => {
-  it('goes forty degrees and no farther, stands there, and hangs again as it hung', () => {
+  it('goes as far as it will and no farther, stands there, and hangs again as it hung', () => {
     const turn = Array.from({ length: 90 }, (_, i) => keyTurn(i / 60));
     expect(Math.max(...turn)).toBeLessThanOrEqual(KEY_TRIAL.degrees + 2);
     expect(keyTurn(KEY_TRIAL.stop)).toBeCloseTo(KEY_TRIAL.degrees, 0);

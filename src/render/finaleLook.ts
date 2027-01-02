@@ -8,16 +8,17 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { COURT_SIGN, UMR, courtOpen, ended } from '../systems/endings';
 import type { Fight, Game } from '../systems/components';
-import { courtPlaces, KEY_TRIAL, keyTurn } from '../data/finale';
+import { courtPlaces } from '../data/finale';
 import { keyTriedAt } from '../systems/finale';
 import { heraldOpen } from '../systems/outsideness';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
-import { crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
-import { createDreamedKey, type DreamedKey } from './dreamedKey';
+import { closeOn, crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
+import { createDreamedKey, inFingers, type DreamedKey } from './dreamedKey';
 import { modelPiecesOf, modelsReady } from './modelKit';
 import type { Rgb } from './palette';
+import { triedKey, tryTurning } from './turningHand';
 import type { PropMat } from './propShapes';
 import { casting } from './moonShadow';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
@@ -65,7 +66,8 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
   let grown = 0;
   let last = 0;
   const hover = new THREE.Vector3();
-  let trial = { frame: -1, at: -Infinity }; // the last trying of the key, and when it was seen
+  let trial = -1; // the frame of the last trying of the key that was seen
+  let heard: Game | null = null;
 
   const build = (): void => {
     key = model(KEY, true);
@@ -86,6 +88,12 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       if (!built && modelsReady()) build();
       if (!built) return;
       dreamed.update(time, dt, g, finaleHand());
+      if (heard !== g) {
+        heard = g;
+        g.events.on('Holding', ({ what, share }) => {
+          if (what === 'voices') closeOn(share);
+        });
+      }
       const sign = g.overworld && worldLayout().signs.find((s) => s.id === COURT_SIGN);
       const show = !!sign && courtOpen(g) && (!ended(g) || g.cutscene);
       clock.visible = show;
@@ -106,8 +114,15 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
         key.position.copy(hover);
         key.rotation.set(0.22 + Math.sin(time * 0.9) * 0.06, at.key.yaw + Math.sin(time * 0.55) * 0.28, 0.06);
         const frame = keyTriedAt(g) ?? -1;
-        if (frame !== trial.frame) trial = { frame, at: frame >= 0 ? time : -Infinity };
-        if (time - trial.at < KEY_TRIAL.over) key.rotation.y -= THREE.MathUtils.degToRad(keyTurn(time - trial.at)); // tried, it goes as far as it will and no farther (2026-12-29)
+        if (frame !== trial && frame >= 0) tryTurning();
+        trial = frame;
+        const tried = triedKey();
+        if (tried && hand) { // he has it by the bow and turns it, as far as it will go and no farther (2026-12-29), and lets go of it
+          hung.copy(key.quaternion);
+          inFingers(key, hand, tried.turn);
+          key.position.lerpVectors(hover, palm.copy(key.position), tried.held);
+          key.quaternion.slerpQuaternions(hung, laid.copy(key.quaternion), tried.held);
+        }
       }
       if (hand && reachOf() > 0 && at) { // it comes to him as his hand comes up, and is laid in it
         hand.updateWorldMatrix(true, false);

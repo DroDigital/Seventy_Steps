@@ -5,7 +5,7 @@
 //  - the endings: each of the three is offered where the lead says it is.
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS } from '../src/data/dungeons';
-import { KEY_REACH, KEY_TRIAL, courtPlaces } from '../src/data/finale';
+import { KEY_DONE, KEY_REACH, KEY_STOPS, courtPlaces } from '../src/data/finale';
 import { stepTaken } from '../src/data/outsideKeys';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
@@ -289,7 +289,7 @@ describe('the endings are told where they are chosen', () => {
     const talks = record(g, 'Talked');
     const tried = record(g, 'KeyTried');
     const attempt = (): string => {
-      steps(g, Math.ceil(KEY_TRIAL.over * 60) + 2);
+      steps(g, Math.ceil(KEY_DONE * 60) + 2);
       said.length = 0;
       const a = fightAction(g);
       expect(a?.label).toBe('try the key');
@@ -298,6 +298,8 @@ describe('the endings are told where they are chosen', () => {
       expect(fightAction(g)?.label, 'the line stands while it turns, or the sign behind it would be offered').toBe('try the key');
       fightAction(g)!.run();
       expect(tried.length, 'but not twice in one turn').toBe(turns);
+      expect(said, 'nothing is said before it is seen to stop (2027-01-02)').toEqual([]);
+      steps(g, Math.ceil(KEY_STOPS * 60) + 1);
       return said.map((n) => n.text).join('|');
     };
     expect(attempt()).toBe('There are words for this, and I do not have them.');

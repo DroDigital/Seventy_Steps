@@ -56,7 +56,7 @@ export const ZAMACONA: Asks = {
           then: ["[slowly] No. In Luarca I'd have laughed until I had to sit down. [firmly] Up, then. As far as the mound, and the cap screwed tight."],
         },
         {
-          id: 'left_out', say: 'What did you leave out of it?',
+          id: 'left_out', asking: true, say: 'What did you leave out of it?',
           then: ["[ruefully] Whatever a man ought to be told. I give a roof two pages, and then I write that a Christian can't describe the rest. [quietly] It's in there so often that they'll take me for a pious man."],
         },
       ],

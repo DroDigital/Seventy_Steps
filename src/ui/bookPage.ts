@@ -26,10 +26,11 @@ export const inkOf = (left: number): string => `rgb(${FULL.map((c, i) => Math.ro
 export function inkOfWords(words: readonly string[], left: number): number[] {
   const all = words.reduce((n, w) => n + w.length, 0);
   let at = 0;
-  return words.map((w) => {
+  return words.map((w, i) => {
     const share = (left * all - at) / Math.max(1, w.length);
     at += w.length;
-    return Math.max(0, Math.min(1, share));
+    const most = left < 1 && i === words.length - 1 ? 0.35 : 1; // (however little has gone, it is seen)
+    return Math.max(0, Math.min(most, share));
   });
 }
 
