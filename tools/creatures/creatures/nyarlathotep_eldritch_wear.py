@@ -11,13 +11,13 @@ import wear_laid
 
 ARM = 'nyarlathotep_arm'
 #         the two that hang from its sleeves and the two behind, a woman's and a child's, an old man's and the one that gropes from under the hem
-SHADES = {0: 'dark', 1: 'dark', 2: 'young', 3: 'old', 4: '', 5: 'dark', 6: 'dark', 7: 'young', 8: 'old', 9: ''}
+SHADES = {0: 'dark', 1: 'dark', 2: 'young', 3: 'old', 4: 'brown', 5: 'dark', 6: 'dark', 7: 'young', 8: 'old', 9: 'brown'}
 
 
 def _shade(shell):
     """The picture a hand is in: its shell's number says which of the ten it is (the finger too many is that of its hand)."""
-    hand = SHADES.get(int(shell.name.lstrip('armdigt')), '') if shell.name[:3] in ('arm', 'dig') else ''
-    return f'{ARM}_{hand}' if hand else ARM
+    hand = SHADES.get(int(shell.name.lstrip('armdigt')), 'brown') if shell.name[:3] in ('arm', 'dig') else 'brown'
+    return f'{ARM}_{hand}'
 
 
 def laid(mod, sk):

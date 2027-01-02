@@ -180,11 +180,35 @@ describe('the store of the sheets', () => {
         store.take(face.model, 'base');
         face.done = !store.lacking;
         face.waits = store.lacking;
-        if (face.waits) void store.settled().then(() => (face.waits = false));
+        if (face.waits) void store.next().then(() => (face.waits = false));
       }
       await pass(0.016);
     }
     expect(faces.every((f) => f.done)).toBe(true);
+    expect(asked, 'each picture once').toHaveLength(faces.length);
+  });
+
+  it('lets a list draw each face as its sheet is whole, though another is always being made', async () => {
+    slow = 400; // (longer than the next body takes to be made ready: some sheet is being made until the last is whole)
+    const store = new SheetStore(card(), SHEETS.menus);
+    const faces = Array.from({ length: 12 }, (_, i) => ({ model: body(`list${i}`, [2 * SIDE, SIDE]), done: -1, waits: false }));
+    const ready = (i: number, frame: number): boolean => frame * 0.016 >= i * 0.3;
+    let frame = 0;
+    for (; frame < 2000 && faces.some((f) => f.done < 0); frame++) {
+      faces.forEach((face, i) => {
+        if (!ready(i, frame) || face.done >= 0 || face.waits) return;
+        store.reckon();
+        store.take(face.model, 'base');
+        if (!store.lacking) face.done = frame;
+        else {
+          face.waits = true;
+          void store.next().then(() => (face.waits = false));
+        }
+      });
+      await pass(0.016);
+    }
+    expect(faces.every((f) => f.done >= 0)).toBe(true);
+    expect(ready(faces.length - 1, faces[0].done), 'the first is drawn before the last body is made ready').toBe(false);
     expect(asked, 'each picture once').toHaveLength(faces.length);
   });
 

@@ -49,12 +49,12 @@ def fbm(p, size, seed=0, octaves=4):
 class Texels:
     """Each used texel of the page: where it lies, which triangle it is of, and what the source has there."""
 
-    def __init__(self, lod, size, s=None):
+    def __init__(self, lod, size, s=None, surf=None):
         import paint_surface
         import ray
         t = time.time()
         self.s = s = s or studio.load()
-        surf = paint_surface.Surface(lod, size)
+        surf = surf or paint_surface.Surface(lod, size)
         self.mask, self.size = surf.mask, size
         self.at = np.nonzero(surf.mask)
         self.pos, self.own, tri = surf.pos[self.at], surf.nrm[self.at], surf.tri[self.at]

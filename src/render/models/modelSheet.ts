@@ -127,6 +127,7 @@ export class SheetStore {
   outline = false;
   private readonly kept = new Map<string, Kept>();
   private readonly settling: (() => void)[] = [];
+  private readonly nexts: (() => void)[] = [];
   private going = false;
   private veiled = 0; // how many wait for them behind a veil
 
@@ -183,6 +184,11 @@ export class SheetStore {
   /** When every sheet that has been asked for is whole, or is known not to be had. */
   settled(): Promise<void> {
     return this.begun ? new Promise((done) => this.settling.push(done)) : Promise.resolve();
+  }
+
+  /** When the next of the sheets being made is whole, or is known not to be had; at once where none is being made. */
+  next(): Promise<void> {
+    return this.begun ? new Promise((done) => this.nexts.push(done)) : Promise.resolve();
   }
 
   /** The same behind a veil, which waits for no more than SHEETS.patience: with no frame to keep smooth, what has been read is handed over at once. */
@@ -287,6 +293,7 @@ export class SheetStore {
     k.stands = stands;
     if (stands === 'whole') Object.assign(k, { worn: performance.now(), fresh: true });
     SHEETS.making--;
+    for (const next of this.nexts.splice(0)) next();
     if (!this.begun) for (const settled of this.settling.splice(0)) settled();
   }
 

@@ -16,7 +16,7 @@ for x in range(0,1200,80): pic[:,x]=[90,0,0]
 for y in range(0,440,80): pic[y]=pic[440+y]=[0,90,0]
 Image.fromarray(pic).save(S+'/shots/inv_rel.png')
 # buttons: depth relief about each
-F=lambda P:(P[:,0],P[:,2])
+F=lambda P:(P[:,0],P[:,2]); mend.BUTTONS=mend.BUTTONS[[0,1,9,6]][:,:2]
 tiles=[]
 for x,y in mend.BUTTONS:
     im,dep=look(None,y-0.014,y+0.014,x-0.014,x+0.014,280,280,F)

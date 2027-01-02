@@ -212,7 +212,7 @@ class Painter:
         self.grain = l / gaussian_filter(l, 48, mode='reflect')  # (its stains, a hand broad, are the coat's own)
 
     def paint(self, surf, kit, skin, mod, sk):
-        x = surface.Texels(surf.lod, surf.size, self.s)
+        x = surface.Texels(surf.lod, surf.size, self.s, surf)
         c = surface.coloured(x)
         much = np.zeros(len(x.pos))
         for name in (*GRAINED, *FELT):

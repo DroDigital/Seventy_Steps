@@ -24,26 +24,44 @@ export function reachOf(model: CreatureModel, carried: Readonly<Record<string, C
   if (swells(model) || carried.aMorph0 || model.meta.globes !== undefined || model.meta.whirl !== undefined) return null;
   const [pos, bones, weights] = [carried.position.data, carried.aSkinIndex.data, carried.aSkinWeight.data];
   const n = model.bones.length;
-  const [least, most, far] = [new Float32Array(n * 3).fill(Infinity), new Float32Array(n * 3).fill(-Infinity), new Float32Array(n).fill(-1)];
-  const every = new Uint8Array(pos.length / 3); // (its faces share their corners)
-  for (let t = 0; t < index.length; t++) every[index[t]] = 1;
-  for (let v = 0; v < every.length; v++) for (let k = v * 4; every[v] && k < v * 4 + 4; k++) {
-    if (!weights[k]) continue;
-    for (let c = 0, o = bones[k] * 3; c < 3; c++, o++) {
-      const p = pos[v * 3 + c];
-      if (p < least[o]) least[o] = p;
-      if (p > most[o]) most[o] = p;
+  const [least, most, far] = [new Float32Array(n * 3).fill(Infinity), new Float32Array(n * 3).fill(-Infinity), new Float64Array(n).fill(-1)];
+  const seen = new Uint8Array(pos.length / 3); // (its faces share their corners)
+  const every = new Uint32Array(seen.length); // the vertices it stands on, each once: a hand that came off has all its body's (flesh.ts)
+  let count = 0;
+  for (let t = 0; t < index.length; t++) {
+    const v = index[t];
+    if (seen[v]) continue;
+    seen[v] = 1;
+    every[count++] = v;
+  }
+  for (let i = 0; i < count; i++) {
+    const v = every[i];
+    const x = pos[v * 3];
+    const y = pos[v * 3 + 1];
+    const z = pos[v * 3 + 2];
+    for (let k = v * 4; k < v * 4 + 4; k++) {
+      if (!weights[k]) continue;
+      const o = bones[k] * 3;
+      if (x < least[o]) least[o] = x;
+      if (x > most[o]) most[o] = x;
+      if (y < least[o + 1]) least[o + 1] = y;
+      if (y > most[o + 1]) most[o + 1] = y;
+      if (z < least[o + 2]) least[o + 2] = z;
+      if (z > most[o + 2]) most[o + 2] = z;
     }
   }
   const middle = least.map((l, o) => (l + most[o]) / 2);
-  for (let v = 0; v < every.length; v++) for (let k = v * 4; every[v] && k < v * 4 + 4; k++) {
-    if (!weights[k]) continue;
-    const o = bones[k] * 3;
-    const d = Math.hypot(pos[v * 3] - middle[o], pos[v * 3 + 1] - middle[o + 1], pos[v * 3 + 2] - middle[o + 2]);
-    if (d > far[bones[k]]) far[bones[k]] = d;
+  for (let i = 0; i < count; i++) {
+    const v = every[i];
+    for (let k = v * 4; k < v * 4 + 4; k++) {
+      if (!weights[k]) continue;
+      const o = bones[k] * 3;
+      const d = (pos[v * 3] - middle[o]) ** 2 + (pos[v * 3 + 1] - middle[o + 1]) ** 2 + (pos[v * 3 + 2] - middle[o + 2]) ** 2; // (its root is taken once to a bone)
+      if (d > far[bones[k]]) far[bones[k]] = d;
+    }
   }
   const of = [...model.bones.keys()].filter((b) => far[b] >= 0);
-  const about = Float32Array.from(of.flatMap((b) => [middle[b * 3], middle[b * 3 + 1], middle[b * 3 + 2], far[b], ...[0, 1, 2].map((c) => (most[b * 3 + c] - least[b * 3 + c]) / 2)]));
+  const about = Float32Array.from(of.flatMap((b) => [middle[b * 3], middle[b * 3 + 1], middle[b * 3 + 2], Math.sqrt(far[b]), ...[0, 1, 2].map((c) => (most[b * 3 + c] - least[b * 3 + c]) / 2)]));
   return { bones: of, about, strays: (0.03 * wrong + 0.09 * 2.5 * Math.max(0, wrong - 0.6)) * model.height };
 }
 

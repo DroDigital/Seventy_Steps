@@ -20,11 +20,18 @@ function servantsOf(g: Game, id: Entity, def: EntityDef): readonly string[] {
   return g.ecs.c.brain.get(id)?.state === 'engage' ? def.behavior.summons ?? [] : [];
 }
 
+/** The body a servant comes up in, as `spawnCreature` gives it (systems/creatures.ts): its eldritch one to a mind Fractured or lower; and both where that is near. */
+function calledUp(g: Game, who: string): Body[] {
+  const def = getEntity(who);
+  const other = def && !def.variantByPhase && atOrBelow(g.mind, 'uneasy') ? bodyIn(variantOf(def, 'eldritch')) : [];
+  return other.length && atOrBelow(g.mind, 'fractured') ? other : [...bodyIn(def), ...other];
+}
+
 /** What may be seen next where the creature `id` stands, now drawn as `def`. */
 export function nextBodies(g: Game, id: Entity, def: EntityDef): Body[] {
   const [fight, swap] = [g.ecs.c.fight.get(id), g.ecs.c.swap.get(id)];
   const later = fight ? fight.script.phases.slice(fight.phase + 1) : [];
-  const servants = [...new Set(servantsOf(g, id, def))].flatMap((who) => bodyIn(getEntity(who)));
+  const servants = [...new Set(servantsOf(g, id, def))].flatMap((who) => calledUp(g, who));
   const next = [...later.flatMap((p) => (p.asset ? bodyIn(def, p.asset) : [])), ...servants];
   if (!swap) return next;
   if (swap.eldritch) return atOrBelow(g.mind, 'unmoored') || later.length ? next : [...next, ...bodyIn(getEntity(swap.id))];

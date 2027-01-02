@@ -715,15 +715,15 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   if (!b || b.state === 'none') return false;
   const figure = shot.still || shot.small ? b.held : b.live;
   if (b.state !== 'ready' || (figure === b.live && !b.round)) return ask(b, !shot.small, !!shot.shape), false;
-  if (figure === b.held && b.undressed) return false;
+  if (shot.small && b.undressed) return false; // (a list's still alone waits: the page of the same body goes on)
   const sheets = sheetsOf(showRenderer()!);
   sheets.reckon();
   seenAs(!!shot.shape, () => show(ctx, b, figure, w, h, shot));
   keep(b);
-  if (figure === b.live || !sheets.lacking) return !shot.still || !sheets.bare; // (one that is held still on its page is drawn till it wears its pictures, also where one could not be read just now)
+  if (!shot.small || !sheets.lacking) return !shot.still || !sheets.bare; // (a page shows the small picture meanwhile: one that is held still there is drawn till it wears its pictures, also where one could not be read just now)
   ctx.clearRect(0, 0, w, h);
   b.undressed = true; // (a still is drawn once: not in the small picture that stands in for its own)
-  void sheets.settled().then(() => (b.undressed = false));
+  void sheets.next().then(() => (b.undressed = false)); // (not when all of them are made: in a long list the next is begun before the last is whole)
   return false;
 }
 

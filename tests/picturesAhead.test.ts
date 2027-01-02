@@ -45,6 +45,10 @@ describe('what may be seen next where a creature stands', () => {
     expect(next(g, priest)).toEqual([]);
     brain.state = 'engage';
     expect(next(g, priest)).toEqual(['deep_one:base']);
+    setSanity(g, 45);
+    expect(next(g, priest), 'to a mind near breaking, as it is and as it is about to be').toEqual(['dagon_priest:base', 'deep_one:base', 'deep_one_eldritch:base']);
+    setSanity(g, 20);
+    expect(next(g, priest), 'to a broken one, as it will come up').toEqual(['dagon_priest:base', 'deep_one_eldritch:base']);
   });
 
   it('is what a mind near breaking is about to see', () => {

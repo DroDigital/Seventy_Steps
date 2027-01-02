@@ -192,8 +192,11 @@ export class HalfFlesh {
       carried.uv.data.set(laid.uv.map((x) => Math.round(x * 65535)), v * 2);
       carried.color.data.fill(Math.round(laid.ao * 255), v * 3, v * 3 + 3);
     });
-    const all = [...this.skin, ...this.raw];
-    return { verts: n, carried, index: n < 65536 ? Uint16Array.from(all) : Uint32Array.from(all), raw: this.skin.length, weld, strong, cut, stages: [...whole.stages, 0] };
+    const corners = this.skin.length + this.raw.length;
+    const index = n < 65536 ? new Uint16Array(corners) : new Uint32Array(corners);
+    index.set(this.skin);
+    index.set(this.raw, this.skin.length);
+    return { verts: n, carried, index, raw: this.skin.length, weld, strong, cut, stages: [...whole.stages, 0] };
   }
 }
 

@@ -49,7 +49,8 @@ def _clouds(at, per_height, seed):
 def _arm(p, light=0.92, ashen=0.0, spots=0.0):
     """Swart to the finger ends: his face is a warm brown, and the arm had come redder, with a cold rose sheen down it that by the moon was a white man's skin.
     It has the face's brown, and its sheen the same brown in the light. The last form's hands are “dark, all of the one brown skin” (its sheet),
-    and no two that are side by side of one shade: as the Pharaoh's, darker, lighter, and an old man's, dull and spotted."""
+    so each is darker than the Pharaoh's own (by the lantern his would be rose on a thing so near), and no two that are side by side of one shade: brown, darker,
+    lighter, and an old man's, dull and spotted."""
     p.dye(SWART, 0.72, least=0.35)
     p.ab = p.ab * (1.0 - ashen)
     p.light(light, about=0.60 if light < 1.0 else None)
@@ -70,6 +71,6 @@ def _robe(p):
     p.light(0.66, drags, about=0.62)
 
 
-MENDED = {'nyarlathotep_crown': _crown, 'nyarlathotep_arm': _arm, 'nyarlathotep_arm_dark': partial(_arm, light=0.70),
-          'nyarlathotep_arm_young': partial(_arm, light=1.03), 'nyarlathotep_arm_old': partial(_arm, light=0.84, ashen=0.40, spots=0.7), 'nyarlathotep_robe2': _robe}
-COPIES = {'nyarlathotep_arm_dark': 'nyarlathotep_arm', 'nyarlathotep_arm_young': 'nyarlathotep_arm', 'nyarlathotep_arm_old': 'nyarlathotep_arm'}
+MENDED = {'nyarlathotep_crown': _crown, 'nyarlathotep_arm': _arm, 'nyarlathotep_arm_brown': partial(_arm, light=0.66), 'nyarlathotep_arm_dark': partial(_arm, light=0.52),
+          'nyarlathotep_arm_young': partial(_arm, light=0.76), 'nyarlathotep_arm_old': partial(_arm, light=0.62, ashen=0.30, spots=0.7), 'nyarlathotep_robe2': _robe}
+COPIES = {f'nyarlathotep_arm_{shade}': 'nyarlathotep_arm' for shade in ('brown', 'dark', 'young', 'old')}
