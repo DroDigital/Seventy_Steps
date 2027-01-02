@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ready, served, stand, VIEWS } from './claim/places.mjs';
+import { fileOf, ready, served, stand, viewOf } from './claim/places.mjs';
 import { keep, listen } from './heard.mjs';
 import { blind, made, pageOptions } from './shot_page.mjs';
 
@@ -23,10 +23,10 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 if (!args[0] || args[0].startsWith('--')) throw new Error('usage: claim_hear.mjs <out dir> [--view campus] [--again seal:1] (the top of this file)');
 const out = resolve(args[0]);
 const view = flag('--view', 'campus');
-if (!VIEWS[view]) throw new Error(`no view called ${view}: ${Object.keys(VIEWS).join(', ')}`);
+viewOf(view); // (or it says what there is)
 const [before, after, away] = [Number(flag('--before', '5')), Number(flag('--after', '40')), Number(flag('--away', '-1'))];
 const [what, n] = flag('--again', '').split(':');
-const name = what ? `again-${what}-${n ?? 1}` : view;
+const name = what ? `again-${what}-${n ?? 1}` : fileOf(view);
 mkdirSync(out, { recursive: true });
 
 const began = Date.now();

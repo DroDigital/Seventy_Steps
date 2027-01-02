@@ -59,6 +59,8 @@ const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number
   carter: { build: [1.04, 0.96], cut: 'combed', vest: [0.26, 0.22, 0.3], tie: [0.36, 0.14, 0.18], items: ['satchel', 'cane', 'gloves'] },
   nasht: { cut: 'long', skin: 0.96, items: ['staff'] },
   iwanicki: { build: [1.02, 1.02], cut: 'bald', items: [] }, // (broad, and no taller than others: the breadth is the body's own)
+  clapham_lee: { build: [1.02, 1.02], cut: 'bald', items: [] }, // (tall, and straight as he was told to stand)
+  majors_man: { build: [1.2, 1.2], cut: 'bald', items: [] }, // (well over two metres with his head sunk in his collar)
   ed: { build: [0.88, 0.88], cut: 'bald', items: [] }, // (whoever has a body of their own has its breadth in the body: one scale both ways, or a sleeve grows longer as it is raised)
   civil_man: { build: [0.97, 0.97], cut: 'bald', items: [] }, // (the man at the shore end of the planks, in Zadok Allen's night: his hat is his act's, render/careActs/civilMan.ts)
   surveyor: { build: [1.01, 0.95], cut: 'combed', scarf: [0.62, 0.6, 0.56], tie: [0.3, 0.32, 0.36], items: ['scarf'] },

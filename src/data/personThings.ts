@@ -5,6 +5,7 @@
 
 export const PERSON_THINGS: Readonly<Record<string, readonly string[]>> = {
   iwanicki: ['trowel', 'mortar_bucket'],
+  clapham_lee: ['black_case'],
 };
 
 export const thingsOf = (who: string): readonly string[] => PERSON_THINGS[who] ?? [];

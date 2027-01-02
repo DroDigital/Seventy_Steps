@@ -84,7 +84,7 @@ export function createTraces(scene: THREE.Scene, g: Game): Traces {
 
   /** A barn lantern: its font, four wires about a glass that is not drawn, its hood and its ring. */
   const lamp = (): THREE.BufferGeometry[] => {
-    const tin: Rgb = [0.34, 0.33, 0.31];
+    const tin: Rgb = [0.62, 0.58, 0.5];
     const post = (a: number): THREE.BufferGeometry => coloured(new THREE.CylinderGeometry(0.005, 0.005, 0.17, 5).translate(Math.sin(a) * 0.062, 0.145, Math.cos(a) * 0.062), tin);
     return [
       coloured(new THREE.CylinderGeometry(0.066, 0.082, 0.06, 12).translate(0, 0.03, 0), tin), coloured(new THREE.CylinderGeometry(0.03, 0.045, 0.02, 10).translate(0, 0.07, 0), [0.45, 0.36, 0.2]),
@@ -125,8 +125,8 @@ export function createTraces(scene: THREE.Scene, g: Game): Traces {
       if (Math.hypot(at.x - sight.eye.x, at.z - sight.eye.z) > FAR && !sight.sees(at.x, at.y, at.z, 0.4)) return clear();
       now.group.visible = seen;
       if (flame && seen) {
-        standFire(flame.x, flame.y, flame.z, 0.1, { form: 'wick', full: 0.1, own: 0.4 });
-        kindle('company:trace', { x: flame.x, y: flame.y + 0.12, z: flame.z, kind: 'lamp', flame: 0, haloGain: 0.6, power: 0.75, slight: true });
+        standFire(flame.x, flame.y, flame.z, 0.13, { form: 'wick', full: 0.13, own: 0.5 });
+        kindle('company:trace', { x: flame.x, y: flame.y + 0.12, z: flame.z, kind: 'lamp', flame: 0, haloGain: 1.3, power: 1.5, slight: true });
       }
     },
   };

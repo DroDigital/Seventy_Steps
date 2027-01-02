@@ -54,7 +54,7 @@ const floats = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, wid
 function partOf(name: string): number {
   if (/^(hand|palm|thumb|index|middle|ring|little)/.test(name)) return name.includes('R') ? PART.handR : PART.handL;
   if (/^(elbow|forearm)/.test(name)) return name.includes('R') ? PART.foreR : PART.foreL;
-  if (/^arm/.test(name)) return PART.upper;
+  if (/^(arm|sleeve)/.test(name)) return PART.upper; // (the cloth of his sleeves has points of its own: render/sleeveRig.ts)
   if (/^(head|hat)/.test(name)) return PART.head;
   if (/^(leg|knee|foot)/.test(name)) return PART.legs;
   if (/^(skirt|scarf|shawl)/.test(name)) return PART.cloth;

@@ -48,10 +48,22 @@ def bucket(p):
     return (p - middle) * 0.42
 
 
+def case(p):
+    """Hung from the middle of its handle, which goes along x; the catch to +z, the lid up. One lower corner has been struck in: fingers go back to it, so it must be there to find."""
+    x, y, z = p.T
+    grip = y > 0.9
+    at = np.array([(x[grip].min() + x[grip].max()) / 2, 0.967, (z[grip].min() + z[grip].max()) / 2])
+    corner = np.array([0.44, 0.0, 0.4])  # at its left, in front
+    far = np.linalg.norm((p - corner) * [1, 0.8, 1], axis=1) / 0.24
+    dent = np.clip(1 - far, 0, 1) ** 1.5 * 0.12
+    return (p + dent[:, None] * np.array([-0.62, 0.45, -0.64]) - at) * 0.385
+
+
 THINGS = {
     # id: (its frame, faces, texels of its picture a side)
     'trowel': (trowel, 2200, 1024),
     'mortar_bucket': (bucket, 6500, 1024),
+    'black_case': (case, 6500, 1024),
 }
 
 

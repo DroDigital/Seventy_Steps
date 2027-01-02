@@ -19,7 +19,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { play, ready, served, stand, VIEWS } from './claim/places.mjs';
+import { fileOf, play, ready, served, stand, VIEWS } from './claim/places.mjs';
 import { blind, drawn, openGame, pageOptions, settle } from './shot_page.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,8 +65,8 @@ async function keep(page, view) {
     return shots.length ? { sheet: sheet(shots, cols), pictures: shots.map((s) => ({ label: s.label, url: png(s.picture, big) })) } : null;
   }, { cols: Number(flag('--cols', String(times.length || 1))), big });
   if (!all) return;
-  save(`${view}.png`, all.sheet);
-  for (const p of all.pictures) save(`${view}-${p.label.split(' ')[1].padStart(2, '0')}.png`, p.url);
+  save(`${fileOf(view)}.png`, all.sheet);
+  for (const p of all.pictures) save(`${fileOf(view)}-${p.label.split(' ')[1].padStart(2, '0')}.png`, p.url);
 }
 
 async function info(page, view) {
@@ -99,11 +99,11 @@ try {
       const list = (name) => flag(name, '').split(',').filter(Boolean);
       await play(page, { seconds: played, hushed: list('--hush').map(Number), away: Number(flag('--away', '-1')), near: list('--close'), ...(args.includes('--closeat') && { nearAt: list('--closeat').map(Number) }) }, async (label) => {
         const picture = await page.screenshot(); // (with the words over it)
-        writeFileSync(`${out}/play-${view}-${label.replace(/ /g, '_')}.png`, picture);
+        writeFileSync(`${out}/play-${fileOf(view)}-${label.replace(/ /g, '_')}.png`, picture);
         all.push({ label: `${view} ${label}`, url: `data:image/png;base64,${picture.toString('base64')}` });
       });
       await blind(page, true); // (or the sheet waits for a frame of the game between each two of its pictures)
-      save(`play-${view}.png`, await page.evaluate(async ({ all, cols }) => {
+      save(`play-${fileOf(view)}.png`, await page.evaluate(async ({ all, cols }) => {
         const { sheet } = await import('/tools/claim/sheet.ts');
         const shots = [];
         for (const { label, url } of all) {
@@ -129,7 +129,7 @@ try {
         window.__shots = [];
         return { url, counts: count.counts() };
       }, { cols: Number(flag('--cols', String(Math.min(n, 5)))), rate: (n - 1) / Math.max(0.001, to - from) });
-      save(`strip-${view}.png`, r.url);
+      save(`strip-${fileOf(view)}.png`, r.url);
       console.log(`${view} ${from} to ${to} s: ${JSON.stringify(r.counts)}`);
     }
     await asks(page, undefined);

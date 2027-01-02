@@ -17,7 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ready, served, stand, VIEWS } from './claim/places.mjs';
+import { fileOf, ready, served, stand, viewOf } from './claim/places.mjs';
 import { heldClock } from './film_clock.mjs';
 import { blind, openGame, pageOptions, settle } from './shot_page.mjs';
 
@@ -26,7 +26,7 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 if (!args[0] || args[0].startsWith('--')) throw new Error('usage: claim_film.mjs <out dir> [--view street] [--fps 20] [--sound f.wav] (the top of this file)');
 const out = resolve(args[0]);
 const view = flag('--view', 'street');
-if (!VIEWS[view]) throw new Error(`no view called ${view}: ${Object.keys(VIEWS).join(', ')}`);
+viewOf(view); // (or it says what there is)
 const [fps, before, after, from, to, away] = [['--fps', 20], ['--before', 3], ['--after', 5], ['--from', -1], ['--to', -1], ['--away', -1]].map(([name, none]) => Number(flag(name, String(none))));
 const [degrees, seconds] = flag('--walk', '0:0').split(':').map(Number);
 const sound = flag('--sound', '');
@@ -62,7 +62,7 @@ try {
   await blind(page, true);
   await page.waitForTimeout(1500);
 
-  const encoder = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', `${out}/${view}.mkv`], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const encoder = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', `${out}/${fileOf(view)}.mkv`], { stdio: ['pipe', 'inherit', 'inherit'] });
   const encoded = new Promise((done) => encoder.on('close', done));
   const now = () => pictures / fps;
   const mark = (what) => { marks.push({ what, at: Number(now().toFixed(3)) }); lap(`${now().toFixed(1)} s of film: ${what}`); };
@@ -75,7 +75,7 @@ try {
       return { stage: c?.stage ?? '', away: c?.away ?? -1, scene: window.cinema.sceneId === 'claim' ? window.cinema.time : -1 };
     }, 1000 / fps);
     const png = await page.screenshot();
-    if (pictures % fps === 0) writeFileSync(`${out}/${view}-${String(pictures / fps).padStart(3, '0')}.png`, png);
+    if (pictures % fps === 0) writeFileSync(`${out}/${fileOf(view)}-${String(pictures / fps).padStart(3, '0')}.png`, png);
     if (!encoder.stdin.write(png)) await new Promise((r) => encoder.stdin.once('drain', r));
     pictures++;
     if (pictures % (fps * 5) === 0) lap(`${now().toFixed(0)} s of film${at.scene >= 0 ? `, the scene's second ${at.scene.toFixed(1)}` : ''}`);
@@ -132,14 +132,14 @@ try {
   if (to < 0) for (let i = 0; i < after * fps; i++) await step();
   encoder.stdin.end();
   await encoded;
-  writeFileSync(`${out}/${view}.json`, JSON.stringify({ fps, seconds: now(), marks }, null, 1));
+  writeFileSync(`${out}/${fileOf(view)}.json`, JSON.stringify({ fps, seconds: now(), marks }, null, 1));
   lap(`${pictures} pictures, ${now().toFixed(1)} s`);
 } finally {
   await browser.close();
   await server.close();
 }
 
-const film = [`${out}/${view}.mkv`];
+const film = [`${out}/${fileOf(view)}.mkv`];
 const given = ['-hide_banner', '-loglevel', 'error', '-y', '-i', film[0]];
 const end = pictures / fps;
 if (sound) {
@@ -153,6 +153,6 @@ if (sound) {
   parts.push(`[1:a]atrim=${(its('the scene') - Math.min(0, scene)).toFixed(3)},asetpts=PTS-STARTPTS[b]`);
   given.push('-i', sound, '-filter_complex', `${parts.join(';')};${first > 0.1 ? '[a][b]concat=n=2:v=0:a=1' : '[b]anull'},atrim=0:${end.toFixed(3)},afade=t=out:st=${Math.max(0, end - 1.5).toFixed(3)}:d=1.5[s]`, '-map', '0:v', '-map', '[s]', '-c:a', 'aac', '-b:a', '192k');
 }
-const r = spawnSync('ffmpeg', [...given, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/${view}.mp4`], { stdio: 'inherit' });
-lap(r.status === 0 ? `${out}/${view}.mp4` : 'the film could not be written out');
+const r = spawnSync('ffmpeg', [...given, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/${fileOf(view)}.mp4`], { stdio: 'inherit' });
+lap(r.status === 0 ? `${out}/${fileOf(view)}.mp4` : 'the film could not be written out');
 process.exit(r.status ?? 1);

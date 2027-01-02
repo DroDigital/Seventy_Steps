@@ -30,7 +30,7 @@ const FEET = { footR: foot(-0.105, 0.012, -9), footL: foot(0.105, -0.012, 9) };
 /** One glove over the other, before him and low. */
 const UNDER: HandKey = { at: [0.0, 0.02, 0.305], fingers: [0.8, -0.58, 0.02], palm: [0.12, 0.1, -1], elbow: [-1, -0.3, -0.2], curl: -0.85 };
 const OVER: HandKey = { at: [0.012, 0.027, 0.345], fingers: [-0.8, -0.58, 0.02], palm: [-0.12, 0.1, -1], elbow: [1, -0.3, -0.2], curl: -0.75 };
-const OFFERED: HandKey = { at: [-0.1, 0.2, 0.47], fingers: [0.14, 0.03, 1], palm: [0.1, 1, -0.06], elbow: [-0.45, -1, -0.2], curl: -1.25 };
+const OFFERED: HandKey = { at: [-0.1, 0.2, 0.5], fingers: [0.14, 0.03, 1], palm: [0.1, 1, -0.06], elbow: [-0.45, -1, -0.2], curl: -1.25 };
 const AWAY: HandKey = { at: [-0.19, 0.17, 0.36], fingers: [0.35, -0.15, 0.9], palm: [0.75, 0.5, -0.35], elbow: [-0.7, -1, -0.3], curl: -0.8 }; // (on its way there, or back)
 const ALONE: HandKey = { ...OVER, at: [0.03, 0.03, 0.315], palm: [-0.1, 0.05, -1] }; // the left, when the other has left it
 const BACK_R: HandKey = { at: [0.02, -0.01, -0.2], fingers: [0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [-1, 0, -0.3], curl: -0.7 };
@@ -78,6 +78,13 @@ const points = new Score([
   { t: 0.45, head: [3, 0, 0], R: UNDER, L: OVER },
   { t: 1.1, R: { at: [-0.3, 0.22, 0.3], fingers: [0.1, 0.1, 1], palm: [0.5, -0.8, 0], elbow: [-0.9, -0.8, -0.3], curl: -0.45 }, L: ALONE },
   { ...STAND, t: 2.1, R: { at: [-0.3, 0.42, 0.5], fingers: [0, 0, 1], palm: [0.25, -1, 0], elbow: [-0.6, -1, -0.2], curl: 0.1 }, L: ALONE, torso: [0, -6, 0], hips: [-0.02, 0.913, 0.01] },
+]);
+/** His hands go behind him, each round its own side. */
+const ready = new Score([
+  STAND,
+  { t: 0.3, head: [6, 0, 0], R: UNDER, L: OVER },
+  { t: 0.75, R: SIDE(-1), L: SIDE(1) },
+  { ...STAND, t: 1.25, R: BACK_R, L: BACK_L },
 ]);
 /** Both hands behind him, so that there is no mistaking it; then from the hips, and the head aside at the end. */
 const ear = new Score([
@@ -146,7 +153,9 @@ export class HisBody {
         const down = hold(t, 0.3, 4.7, 0.95, 0.95);
         this.heeds(p, m, 1 - down);
         this.beside(p, m, down);
+        this.backed(p, ramp(t, 0, 0.3) * (1 - ramp(t, 4.3, 4.7)));
       }, { then: 'stands' }),
+      ready: move(ready, (p, _t, m) => this.heeds(p, m, 1)),
       sleeve: move(sleeve, (p, t, m) => this.heeds(p, m, 1 - hold(t, 0, 5.2, 0.6, 0.7)), { then: 'stands', within: 0.9 }),
       window: move(stands, (p, t, m) => {
         const on = hold(t, 0, 4.8, 1.1, 1.1);
@@ -260,8 +269,20 @@ export class HisBody {
     const mouth = V(0, 0.1, 0.11).applyQuaternion(over.clone().multiply(p.head)).add(V(0, 0.64, 0).applyQuaternion(over)).add(p.hips);
     const goal = me.clone().add(V(-0.2, 0, -0.16));
     const lacks = goal.sub(mouth);
-    p.hips.x += clamp(lacks.x, -0.08, 0.08) * k;
+    p.hips.x += clamp(lacks.x, -0.05, 0.05) * k;
     p.torso.premultiply(turnFrom(clamp(-lacks.y * 50, -10, 16) * k, 0, 0));
+  }
+
+  /** Both hands lie in the small of his back, however he bends. */
+  private backed(p: Posture, k: number): void {
+    const over = this.ribs(p);
+    for (const [s, key] of [['R', BACK_R], ['L', BACK_L]] as const) {
+      const h = p.hand[s];
+      h.at.lerp(V(...key.at).applyQuaternion(over).add(p.hips), k);
+      h.fingers.lerp(V(...key.fingers).applyQuaternion(over), k).normalize();
+      h.palm.lerp(V(...key.palm).applyQuaternion(over), k).normalize();
+      h.elbow.lerp(V(...key.elbow!).applyQuaternion(over), k).normalize();
+    }
   }
 
   /** He goes as one goes who is not expected anywhere: his hands behind him. */
@@ -325,12 +346,17 @@ export function tallMan(f: Figure): PersonAct {
       own = u > 0 && HIS.by && u - k * LOOKS.every < LOOKS.long ? (HIS.by === 'window' && !HIS.window ? 'sleeve' : HIS.by) : '';
       let is = pace > WALKS ? 'walks' : (HIS.is ?? (own || 'stands'));
       behind = is === 'walks' || (is === 'ear' && now !== 'ear') ? behind + m.dt : 0;
-      if (is === 'ear' && now !== 'ear' && behind < BEHIND) is = 'walks'; // (his hands go behind him first)
+      if (is === 'ear' && now !== 'ear' && behind < BEHIND) is = 'ready'; // (his hands go behind him first)
       if (is !== now || HIS.n !== seen) {
         [now, seen] = [is, HIS.n];
         began++;
       }
       if (is === 'walks' && HIS.is !== 'ear') body.round = 0; // (he faces the way he goes; but not the step that he comes nearer by)
+      if (is === 'points' && HIS.at) { // the page is before him or to his right, and he turned to whoever is to write as far as that lets him
+        const p = f.root.worldToLocal(HIS.at.clone());
+        const to = Math.atan2(p.x, p.z);
+        body.round = to + clamp(wrapAngle(turn - to), -0.1, 1.3);
+      }
       Object.assign(said, { time: m.time, dt: m.dt, speed: pace, ground: m.ground, is, began, me: m.me });
       body.pose(said, HIS);
     },

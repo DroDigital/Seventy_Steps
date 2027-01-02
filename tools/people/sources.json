@@ -433,6 +433,53 @@
           "pose": "curled"
         }
       ]
+    },
+    "clapham_lee": {
+      "selected": "clapham_lee_f",
+      "sha256": "5764f981cd8e74d1052c9076b3de7784abb4f47bf6685425a4525baf85843d8a",
+      "more": {
+        "wax_head_a": "b650307fb9c2d5e5b1702776731e9129644905ca3f03a18624ece5f7e9bf3755"
+      },
+      "attempts": [
+        {
+          "id": "clapham_lee_b",
+          "gen": "01a2bf55-5ab6-7bf0-98bb-6942d0f2ed10",
+          "model": "01a2bf56-208b-7cee-bf2c-4d9a240502c8",
+          "exportTask": "01a2bf57-34c5-7223-af37-9bd125494048",
+          "exportId": "01a2bf57-34d9-7e75-a3bf-06e7e37957a1",
+          "pose": "curled"
+        },
+        {
+          "id": "clapham_lee_f",
+          "gen": "01a2d769-fc44-7320-af36-0d8d36397773",
+          "model": "01a2d76a-f6c7-7590-bf09-02ee858655b8",
+          "exportTask": "01a2d76b-11e9-7cfd-acac-1354ec27dcfb",
+          "exportId": "01a2d76b-11f6-7530-bcfd-b07cd0b1b341",
+          "pose": "curled"
+        },
+        {
+          "id": "wax_head_a",
+          "gen": "01a2bf65-f38c-7d0a-b463-6743da2a5cf7",
+          "model": "01a2bf67-b565-73af-91b0-5cb2f61e0ac3",
+          "exportTask": "01a2bf68-9a92-783e-8c21-9b3b5162f79a",
+          "exportId": "01a2bf68-9aaa-7e82-bc12-0f785c30f524",
+          "pose": "curled"
+        }
+      ]
+    },
+    "majors_man": {
+      "selected": "majors_man_d",
+      "sha256": "91e3787b5dc819cc1185a9528032749c72343c24f8051d234c9b982ec185fe8a",
+      "attempts": [
+        {
+          "id": "majors_man_d",
+          "gen": "01a2bf5d-832f-771e-8684-9900d4c8cda5",
+          "model": "01a2bf5e-6741-7884-af48-3e6f7c2801f5",
+          "exportTask": "01a2bf60-1013-7c0d-9199-c3c5652b8c95",
+          "exportId": "01a2bf60-1023-76d7-84b0-9696160df2b7",
+          "pose": "curled"
+        }
+      ]
     }
   },
   "things": {
@@ -451,6 +498,14 @@
       "model": "01a2bf65-9c05-79b0-aaf2-0ac3d0cc844a",
       "exportTask": "01a2bf66-0502-7e3e-bc80-286c54600627",
       "exportId": "01a2bf66-0513-78d8-9ae1-e6732e77708a"
+    },
+    "black_case": {
+      "selected": "black_case_c",
+      "sha256": "6706bc9f53c5a592832a719448495aaab4d9bb61a74d780225971fa1a3436788",
+      "gen": "01a2bf5b-de2a-7921-b337-76d66fe71822",
+      "model": "01a2bf5d-39a2-720d-b256-79d5156daf5e",
+      "exportTask": "01a2bf5f-d554-716d-bbc9-3ecb98c568ff",
+      "exportId": "01a2bf5f-d56b-740c-b3a0-360d198afffe"
     }
   }
 }

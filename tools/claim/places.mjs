@@ -19,6 +19,16 @@ export const VIEWS = {
   pool: { eye: [-80, 124], up: 1.75, pitch: -14 }, // still water under it
   quad: { eye: [262, 256], up: 1.75, pitch: 20 }, // the university's quadrangle, the open sky over its roofs
 };
+/** A view by its name, or any place by its x and z, as `-155:340`: he stands there. */
+export function viewOf(name) {
+  const view = VIEWS[name] ?? (/^-?[\d.]+:-?[\d.]+$/.test(name) ? { him: name.split(':').map(Number) } : null);
+  if (!view) throw new Error(`no view called ${name}: ${Object.keys(VIEWS).join(', ')}, or a place as x:z`);
+  return view;
+}
+
+/** Its name in a file's name. */
+export const fileOf = (name) => name.replace(':', '_');
+
 const LENS = { back: 7.2, side: 0.9, up: 0.95, pitch: 22, turn: 7, fov: 66 }; // metres and degrees
 
 /** What the page is told once: the hour and the weather held, the eye where `window.__cam` says. */
@@ -53,8 +63,7 @@ export async function ready(page) {
 
 /** Stands the page in a view; it is still to be settled (tools/shot_page.mjs) before it is photographed. */
 export async function stand(page, name) {
-  const view = VIEWS[name];
-  if (!view) throw new Error(`no view called ${name}: ${Object.keys(VIEWS).join(', ')}`);
+  const view = viewOf(name);
   await page.evaluate(async ({ view, lens }) => {
     const g = window.game;
     window.__cam = null;

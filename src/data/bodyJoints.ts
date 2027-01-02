@@ -42,4 +42,13 @@ export const BODY_JOINTS: Readonly<Record<string, OwnBody>> = {
       legs: { hip: 0.085, knee: 0.062, ankle: 0.05 },
     },
   },
+  majors_man: { // a private's greatcoat, closed down to the shins and heavy with years of wet: it follows a half step late, and comes to rest at once
+    cloth: {
+      columns: 10,
+      rows: [[0.93, 0.27, 0.2, -0.006], [0.77, 0.285, 0.203, -0.01], [0.6, 0.29, 0.21, 0.002], [0.43, 0.292, 0.222, 0.022]],
+      drawn: [0, 130, 90, 62],
+      settles: [0, 13, 9, 7],
+      legs: { hip: 0.1, knee: 0.085, ankle: 0.07 },
+    },
+  },
 };
