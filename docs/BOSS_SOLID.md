@@ -142,6 +142,22 @@ the simulation and of posing together, for each picture, without the rule and wi
 So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
 machine's own unrest. Further off than `SOLID.sees` metres past its reach, or while a scene holds the world still, the picture takes the body on by itself.
 
+And for the parts that were filled in (2027-01-02, the same measure at 60 pictures a second, the mean of two runs each, the skin as it was and as it is fitted):
+
+| | a picture, before | after |
+|---|---|---|
+| Yig | 0.59 ms | 0.64 |
+| The Haunter of the Dark | 0.46 | 0.57 |
+| The Great Ones | 1.42 | 1.42 |
+| Azathoth | 0.93 | 1.07 |
+| Shub-Niggurath | 1.17 | 1.39 |
+| Hastur | 1.10 | 1.33 |
+| Cthulhu | 1.97 | 1.89 |
+
+About two tenths of a millisecond at the most. It was up to seven (Azathoth, Cthulhu) until the capsules were laid from plain rows of numbers (`render/models/bodyCapsules.ts` `rowsOf`): written as lists of bones within lists of ends they
+were slow to walk through sixty times a second. To load: the shapes of all creatures together are 15.4 MB and not 11.3 (7.8 and not 5.8 packed); the engine reads them in 59 ms and not 35, once, and unpacks each body's as it is
+first met, the largest (Cthulhu) in 22 ms and not 20, Shub-Niggurath in 13 and not 6.
+
 Where a body is drawn as its sprite (`?models=off`), or nothing is drawn (the bots' fights of `tools/bands.mjs`, most of the tests), its clips stand in, as a blade finds them there, and go over
 into one another in the picture's own time. So the bots' bands measure the rule by the clips, and not by the life laid over them.
 
@@ -156,6 +172,26 @@ raised by as much as brings the fight back to where it was, and nothing else of 
 | Yog-Sothoth | 5250 to 6825 | 4%, 83%, 8% | 58%, 100%, 62% |
 | Father Dagon and Mother Hydra | 1700 to 2040, 3000 to 3600 | 29%, 75%, 25% | 38%, 75%, 50% |
 | Cthulhu | 6950 to 8340 | 12%, 42%, 21% | 17%, 33%, 25% |
+
+And what fitting the parts to the skin did (2027-01-02, thirty fights each, the health as above). Of twelve of those whose parts changed most, two have become harder beyond what chance does, and nothing was done about
+it here; in the others nothing moved that thirty fights can tell from chance (some fifteen in a hundred either way):
+
+| | won by one who is learning | what is left of it where he loses | won by one who never dodges | blows he lands a fight, learning |
+|---|---|---|---|---|
+| The Great Ones | 67% > 30% | 9% > 16% | 0% > 0% | 106 > 96 |
+| Shub-Niggurath | 57% > 27% | 8% > 14% | 0% > 0% | 143 > 133 |
+| Father Dagon and Mother Hydra | 53% > 37% | 28% > 24% | 20% > 3% | 83 > 81 |
+| Lilith | 97% > 87% | 14% > 33% | 0% > 0% | 51 > 49 |
+| The Haunter of the Dark | 73% > 63% | 15% > 21% | 0% > 0% | 62 > 60 |
+| Yog-Sothoth | 70% > 87% | 7% > 3% | 7% > 0% | 96 > 96 |
+
+At the Great Ones he no longer stands in the gown, and at Shub-Niggurath he no longer strikes a ball of air a metre and a half before the cloud: he lands a tenth fewer blows on either. (Cthulhu 20% > 23%, Martin's
+Beach 67% > 63%, Tsathoggua 53% > 50%, Azathoth 20% > 20%, the whisperer 77% > 73%, the shoggoth 83% > 87%.)
+
+It is not that he is held or shoved more (`tools/solid.mjs`, the bodies of the table of the skin and two beside). The longest he pressed to be gone and got nowhere went from 75 frames to 28 among Azathoth's parts, 71 to 50
+among Cthulhu's, 49 to 26 in the Shunned House, 45 to 16 among Nug's, 35 to 15 among Dagon's, 21 to 16 among Shub-Niggurath's. It grew where there is a body now that was none, the Haunter's wings (0 to 19) and the High
+Priest's robe (27 to 50), and with Ghatanothoa (37 to 42). Nowhere is it a second any more. And nothing moves him faster than the 0.40 m a frame that the greatest did before; those by which he is moved more than he
+was are the boss Polyp (0.06 to 0.21) and the Unnamable (0.11 to 0.23).
 
 ## After changing a horror
 
