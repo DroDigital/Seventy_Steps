@@ -84,7 +84,8 @@ function paint(b: Brush): void {
     const [u, t] = [x / 256, y / 128];
     const rib = Math.abs(Math.sin(u * Math.PI * 11 + Math.sin(t * 6) * 0.12));
     const vein = Math.abs(clouds(x * 0.7, y, 14, 21) - 0.5) < 0.05 * t;
-    return [lit(mixed(mixed(PITH, STRAW, ramp(0, 0.4, t)), mixed(BONE, PALE, rib * 0.4), ramp(0.25, 1, t)), (vein ? 0.74 : 1) * (0.72 + 0.34 * rib) * (t > 0.94 ? 1.16 : 1)), 1];
+    const skin = mixed(mixed(STRAW, RUST, ramp(0.3, 0.72, t)), CLOT, ramp(0.55, 0.95, t) * 0.55); // (it shows through from within: dried blood between the ribs)
+    return [lit(mixed(mixed(PITH, skin, ramp(0, 0.4, t)), mixed(BONE, PALE, 0.3), Math.max(ramp(0.84, 0.99, rib) * ramp(0.1, 0.4, t), t > 0.93 ? 0.9 : 0)), (vein ? 0.74 : 1) * (0.8 + 0.26 * rib)), 1];
   });
   painted(b, 'throat', (x, y) => { // and into it: bone at the lip, then rust, then clotted dark
     const [d, a] = [Math.hypot(x, y) / 126, Math.atan2(x, y)];
@@ -249,7 +250,7 @@ const rush: Form = {
 function bellAt(b: Sprout, at: V3, axis: V3, size: number, sides: number, level: number, light: number, phase: number): void {
   const own = { axis, bough: [0.1, 0.16] as const, phase, flex: 1 };
   const out: readonly Ring[] = level === 0 ? [[0.045, 0], [0.065, 0.24], [0.12, 0.52], [0.24, 0.78], [0.42, 0.95], [0.5, 0.97]] : [[0.05, 0], [0.12, 0.5], [0.3, 0.86], [0.5, 0.97]];
-  const into: readonly Ring[] = level === 0 ? [[0.5, 0.97], [0.36, 0.89], [0.2, 0.72], [0.09, 0.42]] : [[0.5, 0.97], [0.24, 0.76], [0.08, 0.4]];
+  const into: readonly Ring[] = level === 0 ? [[0.5, 0.975], [0.4, 0.965], [0.22, 0.84], [0.07, 0.5]] : [[0.5, 0.975], [0.26, 0.88], [0.08, 0.5]]; // (nearer its mouth than its outside is, all the way down)
   const wave = (a: number, t: number): number => 1 + 0.05 * Math.sin(a * TURN * 5 + phase * 9) * t;
   turned(b, SHEET, at, out.map(([o, u]) => [o * size, u * size]), sides, { ...own, cell: 'bell', map: (u, t) => [u, t], light: (_, t) => light * (0.72 + 0.4 * t), up: 0.3, flutter: (_, t) => (t > 0.7 ? 0 : 0.6 * Math.sin((Math.PI * t) / 0.7)), wave }); // (its neck fills; its lip, where the throat is sewn to it, keeps still)
   turned(b, SHEET, at, into.map(([o, u]) => [o * size, u * size]), sides, { ...own, cell: 'throat', disc: true, light: (_, t) => light * (1.12 - 0.3 * t), up: 0.5, wave: (a, t) => wave(a, 1 - t) });
