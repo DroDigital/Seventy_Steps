@@ -31,6 +31,7 @@ export interface ModelLod {
   part: Uint8Array;
   was?: Uint16Array; // of a body with a page of its forms and a sheet besides (the investigator's): where each vertex is on that page, as `uv` is
   index: Uint16Array | Uint32Array; // (four bytes to a number only where a level has more vertices than two can count: `numbers`)
+  cast?: Uint16Array | Uint32Array; // of a body cut along its pictures' islands: the triangles it had before, which are all its shadow needs (tools/creatures/wear_cast.py)
 }
 
 export interface ModelPage { name: string; size: number; rgba: Uint8Array } // the row at v = 0 first; alpha: how far a texel is lit of itself
@@ -92,7 +93,7 @@ export interface CreatureModel {
   slice: (at: number, n: number) => ArrayBuffer;
 }
 
-interface RawLod { verts: number; tris: number; pos: number; nrm: number; uv: number; ao: number; bi: number; bw: number; part: number; idx: number; was?: number }
+interface RawLod { verts: number; tris: number; pos: number; nrm: number; uv: number; ao: number; bi: number; bw: number; part: number; idx: number; was?: number; cast?: { tris: number; idx: number } }
 interface RawPage { name: string; size: number; colours: number; palette: number; texels: number }
 interface RawPatch { at: [number, number]; size: [number, number]; skins?: string[]; colours: number; palette: number; texels: number }
 interface RawGlow { at: [number, number]; size: [number, number]; cells: [number, number]; skins?: string[]; texels: number }
@@ -160,6 +161,7 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
       ...(l.was !== undefined && { was: new Uint16Array(buffer, base + l.was, l.verts * 2) }),
       ao: u8(l.ao, l.verts), bones: u8(l.bi, l.verts * 4), weights: u8(l.bw, l.verts * 4), part: u8(l.part, l.verts),
       index: numbers(buffer, base + l.idx, l.tris * 3, l.verts),
+      ...(l.cast && { cast: numbers(buffer, base + l.cast.idx, l.cast.tris * 3, l.verts) }),
     };
   });
   const pages = (meta.pages as RawPage[]).map((p): ModelPage => {

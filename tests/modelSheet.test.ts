@@ -8,8 +8,9 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createModelBatch } from '../src/render/models/modelBatch';
-import { parseModel, type CreatureModel, type ModelSheet } from '../src/render/models/modelFormat';
+import { parseModel, type CreatureModel, type ModelLod, type ModelSheet } from '../src/render/models/modelFormat';
 import { glowMap, SHEETS, SheetStore, sheetSkin, sheetsOf, skinsWorn } from '../src/render/models/modelSheet';
+import { castSilhouettes } from '../src/render/silhouetteCasters';
 
 const read = (file: string): CreatureModel => {
   const b = readFileSync(file);
@@ -241,5 +242,58 @@ describe('a body and its sheet', () => {
     expect(lifted).toBe(true);
     step();
     expect(worn(), 'the whole of its pictures, in the first frame that is seen').toBe('creatures:deep_one:base:sheet');
+  });
+});
+
+describe('the shadow of a body cut along its pictures’ islands', () => {
+  /** How much surface these triangles of a level have (m²), and how much room they close in (m³). */
+  const shape = ({ pos }: ModelLod, index: ArrayLike<number>): [area: number, room: number] => {
+    let [area, room] = [0, 0];
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3];
+      const [x, y, z] = [pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]];
+      const [u, v, w] = [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]];
+      const n = [y * w - z * v, z * u - x * w, x * v - y * u];
+      area += Math.hypot(...n) / 2;
+      room += (pos[a] * n[0] + pos[a + 1] * n[1] + pos[a + 2] * n[2]) / 6;
+    }
+    return [area, room];
+  };
+
+  it('is cast by the triangles it had before, which are fewer and lie in the same surface', () => {
+    for (const file of files.filter((f) => f.startsWith(FOLDERS[0]))) {
+      const model = read(file);
+      if (!model.sheet) continue;
+      for (const [i, lod] of model.lods.entries()) {
+        const at = `${file}, level ${i}`;
+        expect(lod.cast, `${at}: names none (tools/creatures/wear.py)`).toBeDefined();
+        expect(lod.cast!.length, at).toBeLessThanOrEqual(lod.index.length);
+        expect(lod.cast!.every((v) => v < lod.verts), at).toBe(true);
+        const [[area, room], [less, closed]] = [shape(lod, lod.index), shape(lod, lod.cast!)];
+        expect(Math.abs(less / area - 1), `${at}: its surface`).toBeLessThan(0.002);
+        expect(Math.abs(closed - room) / area / model.height, `${at}: the room in it`).toBeLessThan(0.0005);
+      }
+    }
+  });
+
+  it('has the skin’s own points, is drawn as often as the skin is, and goes with it', () => {
+    const own = read('public/creatures/models/deep_one.s7m');
+    const cast = own.lods[0].index.slice(0, 3);
+    const model = { ...own, lods: [{ ...own.lods[0], cast }] };
+    const scene = new THREE.Scene();
+    const before = castSilhouettes.scene.children.length;
+    const batch = createModelBatch(scene, model, 'base', 4, 'bilinear');
+    const [skin, shade] = [scene.children[0], castSilhouettes.scene.children[before]].map((o) => (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry);
+    expect(shade.index!.array).toBe(cast);
+    expect(Object.keys(shade.attributes)).toEqual(Object.keys(skin.attributes));
+    for (const [name, attribute] of Object.entries(skin.attributes)) expect(shade.attributes[name], name).toBe(attribute);
+    batch.begin();
+    batch.put(0);
+    batch.put(0);
+    expect([skin.instanceCount, shade.instanceCount]).toEqual([2, 2]);
+    const gone = vi.fn();
+    shade.addEventListener('dispose', gone);
+    skin.dispose();
+    expect(gone).toHaveBeenCalledOnce();
   });
 });

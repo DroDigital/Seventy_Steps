@@ -78,6 +78,17 @@ export function geometryOf(carried: Readonly<Record<string, Carried>>, index: Ui
   return { geo, row };
 }
 
+/** What a level casts its shadow by, drawn as often as the level is: the same points, by the triangles it had before its skin was cut along its pictures'
+ * islands. They lie in the very same surface, and there are half as many (2027-01-02: what is drawn into the world is drawn into a dozen maps as well). */
+function castingOf(geo: THREE.InstancedBufferGeometry, cast: Uint16Array | Uint32Array): THREE.InstancedBufferGeometry {
+  const shade = new THREE.InstancedBufferGeometry();
+  for (const [name, attribute] of Object.entries(geo.attributes)) shade.setAttribute(name, attribute);
+  shade.setIndex(new THREE.BufferAttribute(cast, 1));
+  Object.defineProperty(shade, 'instanceCount', { get: () => geo.instanceCount });
+  geo.addEventListener('dispose', () => shade.dispose());
+  return shade;
+}
+
 /** A page as a texture; `standIn`: one that stands in for a sheet (modelSheet.ts), whose alpha runs the other way about. */
 export function pageTexture(model: CreatureModel, page: number, filter: ModelFilter, standIn = false): THREE.DataTexture {
   const p = model.pages[page];
@@ -248,7 +259,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       };
     }
     scene.add(mesh);
-    if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
+    if (!ribbons) castSilhouettes.join(new THREE.Mesh(lod.cast ? castingOf(geo, lod.cast) : geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: lod.tris };
   };
   const reach = 1.4 * Math.max(...[0, 1, 2].map((i) => Math.max(Math.abs(model.box[i]!), Math.abs(model.box[i + 3]!)))) * Math.SQRT2; // how far from where it stands any of it may be, whatever it does
