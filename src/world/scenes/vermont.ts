@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { deadTree, gnawed, HUES, menhir, paving, row, scree } from './common';
 
 const LEAFMOULD: Vec3 = [0.34, 0.3, 0.24];
@@ -20,9 +21,9 @@ export function roundHillCache(k: SceneKit): void {
   k.put('sc_burrow', -2.6, 0, { s: 1.25, tint: SCHIST, keep: 0.4 });
   k.glow(-3.4, 0, 'purple', 1.2, 1.1);
   for (const [a, c, v] of [[-1.6, 3.9, 0], [-0.9, 4.7, 0], [0.2, 5.1, 1]] as const) k.put('sc_brain', a, c, { v, face: 300 });
-  k.put('fh_crate', 1.9, 5.9, { s: 1.7, face: 20 });
+  const crate = k.put('fh_crate', 1.9, 5.9, { s: 1.7, face: 20 });
   k.put('fh_crate', 3, 5.2, { s: 1.4, face: 56 });
-  k.put('fh_crate', 1.9, 5.8, { s: 1.2, face: 44, y: 0.85 });
+  standOn(k, crate, 'fh_crate', 1.9, 5.8, { s: 1.2, face: 44 });
   k.put('orn_slate', 0.6, -4.2, { s: 1.4, face: 60 });
   k.put('sc_black_stone', -1.4, -4.9, { s: 0.62, face: 40 });
   k.put('lb_telescope', 4.2, -4.4, { face: 200 });
@@ -80,7 +81,7 @@ export function brookOfBodies(k: SceneKit): void {
   k.paved = 11;
   k.ground = paving('mud', LEAFMOULD, { gain: 1, reach: 6 });
   k.pool([[4.6, 9.4], [2.2, 5.4], [2.9, 1], [2.4, -4], [4.4, -9.6], [-0.6, -10.4], [-3.4, -5], [-3, 0.2], [-3.8, 5], [-1.2, 10.4]], { depth: 1, under: 0.22, bank: 1.7, tint: [0.045, 0.05, 0.075], foam: [0.3, 0.32, 0.4], flow: [0, -0.5], glow: 0.1 });
-  k.put('sc_strange_body', 3.4, 2.6, { face: 24, s: 1.25, y: -0.12 });
+  k.put('sc_strange_body', 3.4, 2.6, { face: 24, s: 1.25, y: -0.17 });
   k.put('sc_strange_body', -1, -6, { face: 200, s: 1, y: -0.62 });
   k.glow(2.6, 1.8, 'purple', 0.9, 1.1);
   row([4.6, -0.8], [3, -0.8], 2, (a, c, i) => k.put('mp_deck', a, c, { walk: true, y: 0.12 - i * 0.02, face: 90, tint: LEAFMOULD, keep: 0.7 })); // what the flood left of the foot-bridge, on either bank
@@ -138,8 +139,8 @@ export function lonelyFarm(k: SceneKit): void {
   k.put('hay_bale', -0.8, -9.2, { face: 20 });
   k.put('cart', 2.6, -9, { face: 100 });
   k.put('wk_well', 3.4, 6.8, { s: 0.95, face: 230 });
-  k.put('og_gramophone', 2.2, 1.7, { face: 10, y: 0.57, walk: true }); // the machine he played them on, out on the grass with the record still turning
-  k.put('fh_table', 2.2, 1.7, { face: 90, s: 0.8, tint: LEAFMOULD, keep: 0.8 });
+  const table = k.put('fh_table', 2.2, 1.7, { face: 90, s: 0.8, tint: LEAFMOULD, keep: 0.8 });
+  standOn(k, table, 'og_gramophone', 2.2, 1.7, { face: 10, walk: true }); // the machine he played them on, out on the grass with the record still turning
   for (const [a, c] of [[9.8, 7.4], [5.2, 12.2]] as const) k.put('ms_pole', a, c, { s: 1.75, round: true, face: 20, stretch: [1.2, 1, 1.2] });
   k.put('sc_prints', 4, -1.6, { v: 2, face: 30, s: 0.85 });
   k.put('sc_prints', -0.4, 7.4, { v: 2, face: 70, s: 0.85 });

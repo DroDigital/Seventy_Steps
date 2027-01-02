@@ -1,0 +1,134 @@
+{
+ "settings": {
+  "family": "hd",
+  "model_version": "v3.5-20261108",
+  "texture": true,
+  "texture_quality": "detailed",
+  "pbr": false,
+  "export": {
+   "format": "glb",
+   "texture_size": 2048
+  }
+ },
+ "models": {
+  "embracing": {
+   "file": "embracing_a1",
+   "model_id": "01a2cf6b-25f5-7875-9040-3416ebb2b4fd",
+   "sha256": "0f7d607f61a4b24fcfcb80c33da0fb8fd71268e43d5b2a58d043390ff5df597f",
+   "prompt_text": "The creature of H. P. Lovecraft's \"Dagon\": a stupendous, loathsome, scaly sea titan seen from the waist up, rising out of the sea, leaning forward in profile to fling both gigantic scaly arms around a tall, square, slab-sided pale stone monolith, hugging it, webbed clawed hands spread flat on its faces, its hideous fish-like head bowed against the stone. Broad hunched back, a tall torn spined dorsal fin running from the back of the head down the whole spine, ragged fin-frills where ears would be, wide flabby lips, one bulging glassy eye, gill slits down a thick neck, long ropy arms with hanging folds of wet skin, ribs and muscles under overlapping scales, barnacles and weed on its shoulders. The monolith is a plain rectangular pillar taller than the creature, carved with worn bands of reliefs. Ancient, colossal, mournful. Realistic, highly detailed anatomy, like a dark 19th century engraving made flesh. Body cut off flat at the waist.",
+   "negative_prompt": "legs, feet, cartoon, cute, toy, human face, hair, clothing, armor, tentacles, octopus, wings, horns, water, waves, base, pedestal, multiple creatures, gorilla, dinosaur"
+  },
+  "white_ship": {
+   "file": "white_ship_a1",
+   "model_id": "01a2cf6a-cd80-7a9d-b58a-3d0360876d83",
+   "sha256": "b87b0d81a6432af355185e92be167685f4115696386a75bf37e009e3ed6942be",
+   "prompt_text": "The White Ship of H. P. Lovecraft's tale: one ancient dream galley, all white, slender and very long, with a high curved prow ending in a carved swan-like scroll and a high curled stern over a small pillared cabin. Pale ivory hull of clinker planks with one thin line of worn gilding along the gunwale and delicate carved reliefs, a row of small dark oar ports along the side with no oars in them. Two tall masts, each with one huge billowing white lateen sail full of wind, patched and translucent, fine rigging, a small lantern hung at the stern. A graceful mix of Phoenician, Venetian and Byzantine ships, elegant, otherworldly, silent, very old. No people. Complete ship with the whole hull, isolated. Realistic, highly detailed.",
+   "negative_prompt": "cartoon, toy, viking shields, cannons, flags, people, oars, water, waves, base, stand, pedestal, modern, steam funnel, black sails"
+  },
+  "leviathan": {
+   "file": "leviathan_a1",
+   "model_id": "01a2cf6a-fb1d-7ca9-8433-2d8855e538de",
+   "sha256": "d86df14bf9625b04431aa116d754872408061be0f5fa174f829d018b76352ede",
+   "prompt_text": "A colossal primordial sea serpent, one straight long body lying stretched out in a perfectly straight line like a specimen, head at one end, tail at the other, side view. Very long thick body of even girth, tapering slowly to a tall ragged vertical tail fin. Along the whole back a row of torn, spined, sail-like dorsal fins with tattered membranes between bony rays. Dark wet hide with long folds and furrows like an old whale, scars, clusters of barnacles, hanging weed. Long narrow eel-like head with a heavy brow, small eyes, closed jaws with needle teeth showing. No legs. Ancient, mournful, realistic, highly detailed, like a deep-sea oarfish grown to the size of a cathedral.",
+   "negative_prompt": "coiled, curved body, spiral, legs, arms, wings, tentacles, cartoon, cute, dragon horns, chinese dragon, water, waves, base, pedestal, bright colors"
+  },
+  "sleeper": {
+   "file": "sleeper_a1",
+   "model_id": "01a2cf70-faf7-7441-8b04-5d7e7ac5add9",
+   "sha256": "ce783f35377694d4a2c5533ad7e5485cc78ed59bc1a2388bbbba40e34da92f40",
+   "prompt_text": "Great Cthulhu asleep, exactly as the statuette in H. P. Lovecraft's tale squats: a monster of vaguely anthropoid outline but with an octopus-like head whose face is a mass of long feelers, a scaly, rubbery, somewhat bloated corpulent body, prodigious claws on hind and fore feet, and long narrow wings behind, folded down about it, their tips touching the ground. It squats, hind legs doubled up and crouching, the cephalopod head bent far forward so that the ends of the facial feelers brush the backs of the huge fore paws which clasp its elevated knees. Eyes closed, asleep, breathing. Symmetrical, facing straight forward, seen from the front. Ancient as a mountain: barnacles, lichen and weed in its folds, skin like wet weathered stone, greenish grey. Immense, mournful, awful. Realistic, highly detailed anatomy. No pedestal: it sits on the ground, cut off flat.",
+   "negative_prompt": "cartoon, cute, toy, chibi, muscular superhero, abs, armor, clothing, open wings, standing, glowing eyes, base, pedestal, throne, text, bright green"
+  },
+  "carven": {
+   "file": "carven_a1",
+   "model_id": "01a2cf70-eb32-76b3-a7ac-0cdc6cbbc158",
+   "sha256": "98d8ed000ea8f30cada5190ac937ec6e645989b4d793114d87f61ed84a614dae",
+   "prompt_text": "One of the mountains near Leng in H. P. Lovecraft's Dream-Quest, carven by some elder hand into a monstrous watching statue: a colossal dog-like, hyena-like gargoyle squatting on its haunches, facing straight forward, with TWO heads side by side on two necks, each a grim jackal or hyena head with a long muzzle, each wearing a tall bishop's mitre of stone; its right hand is raised high, palm forward, fingers spread, in menace against mankind, its left hand rests on its knee. Seen from the front, symmetrical squat. Hewn out of a whole grey granite mountain: cliffs, ledges, cracks, scree and snow lie in its folds, its lower part still rough living rock. Worn by a million years of wind. Archaic, severe, hostile, like an Egyptian and Hittite colossus. Realistic stone, highly detailed.",
+   "negative_prompt": "cartoon, cute, toy, fur, living animal, three heads, one head, wings, crown, armor, color paint, gold, text, thin base plate"
+  },
+  "ngranek": {
+   "file": "ngranek_a1",
+   "model_id": "01a2cf71-17bb-7811-981c-cd6457027439",
+   "sha256": "43466eacb704856f0184a419984ccbefc140e05e97618cac092863a434c59e71",
+   "prompt_text": "The graven face on hidden Ngranek, from H. P. Lovecraft's Dream-Quest: a whole steep volcanic mountain of dark lava and crags, and carved into its front cliff, filling it from base to peak, one gigantic calm face of a god chiselled by the hands of gods, facing straight forward: long narrow eyes half closed, long-lobed ears, thin nose, thin severe lips and pointed chin, haughty and majestic, stern, neither man nor woman, like an archaic Cambodian or Easter Island king. The carved face grows out of the raw rock: brow under overhanging crags, cheeks scored by gullies and lava flows, broken ledges, screes at the chin, jagged summit above. Worn by ages. Wide mountain foot, cut off flat. Realistic rock, highly detailed.",
+   "negative_prompt": "beard, hair, smile, cartoon, human skin, neck, shoulders, bust, trees, buildings, steps, crown, text, base plate, multiple faces, president, mount rushmore"
+  },
+  "kneeling": {
+   "file": "kneeling_a1",
+   "model_id": "01a2cf72-0df3-791d-b613-ce31a2e1b25b",
+   "sha256": "7749a2cbc0b3a597737e405317500c641c2bfc45b0e5ca454332970e01649c6e",
+   "prompt_text": "A nameless titan on its hands and knees, side view, so old that a New England wood has grown on its back: a colossal gaunt emaciated thing, long-limbed, half man and half carrion beast, crawling on all fours and grown into the hills, its long skull-like head hanging low on a long neck, eyeless sockets, jaw slack, ribs and spine standing out under hide like bark, grey and brittle, crumbling as with a blight. Long arms planted straight down with huge splayed root-like fingers, thin thighs, knees and shins on the ground. All along its back, shoulders and hips a dense dark forest of tiny bare gnarled dead trees and firs, tiny because it is as big as a mountain, roots and moss hanging down its flanks like a torn shroud. Silent, patient, dreadful, mournful. Realistic, highly detailed.",
+   "negative_prompt": "cartoon, cute, toy, elk, deer, antlers, horse, dinosaur, clothing, standing upright, glowing eyes, base, pedestal, ground plate, big leaves, bright green"
+  },
+  "wood_body": {
+   "file": "wood_body_a1",
+   "model_id": "01a2cf71-f588-758b-8cfb-bde259b6b154",
+   "sha256": "10c84501447bff717a78ac58c7071591f032a98f70013f9685fcad3efeeead47",
+   "prompt_text": "The Black Goat of the Woods with a Thousand Young, asleep as a landscape: one colossal long recumbent body lying on the ground on its belly, side view, head at the left, as long as a range of hills. A vast horned goat-like head laid along the earth, long and bony, eyes shut, out of its brow two immense branching horns that are leafless dead trees; a swollen, many-dugged, root-wound body, its flanks folding into the ground like gullies, with black hollows and caves in them, thick hoofed legs folded under it; over the whole of its back and hips stands a dense forest of hundreds of tiny, black, bare, twisted trees, tiny because it is as big as the hills. Black bark-like hide, moss, roots, hanging lichen. A wood that is a body. Long and low, ominous, mother of everything. Realistic, highly detailed.",
+   "negative_prompt": "cartoon, cute, toy, deer, ram curled horns, standing, glowing eyes, base, pedestal, ground plate, green leaves, bright colors, human, clothing"
+  },
+  "galley": {
+   "file": "galley_a1",
+   "model_id": "01a2cf72-3606-72a7-be23-43ed3a8389a1",
+   "sha256": "3022be14a7e71e3e888dc39cbba8eda7a1214024e211e28cd565b7254e4346ab",
+   "prompt_text": "One of the painted and gilded galleys that sail out of the harbour of Celephais toward the misty regions where the sea meets the sky, from H. P. Lovecraft's dream tales: a splendid ancient eastern galley, side view, whole hull. Long low curved hull of dark polished wood painted deep blue and rose with bands of worn gold, a row of small dark oar ports along the side with no oars in them, high lotus-bud prow carved and gilded, high curling stern over a small gilded onion-domed pavilion with slender pillars and silk curtains. Two masts, each with one wide square sail of pale rose and ivory silk, full of wind, embroidered with a faint sun, long pennants, strings of little brass lanterns from the masts to the prow and stern. Graceful, rich, dreamlike, very old. No people. Realistic, highly detailed.",
+   "negative_prompt": "oars, cartoon, toy, chinese dragon head, people, cannons, glowing, water, waves, base, stand, pedestal, viking shields, modern, black"
+  },
+  "seated": {
+   "file": "seated_a2",
+   "model_id": "01a2cf73-8f62-7134-9c2d-e03f1138f8f9",
+   "sha256": "edc217a7d3635fb81e3e5aa6571a4d9287381e410022a67f29b5d897393fb873",
+   "prompt_text": "A statue completely covered by a heavy draped grey cloth, like a shrouded, veiled monument: one of the Ancient Ones of H. P. Lovecraft's \"Through the Gates of the Silver Key\", squatting on a tall grey irregular hexagonal stone pedestal covered with worn inexplicable hieroglyphs. Under the one unbroken shroud only a squat, hunched, asymmetrical bulk can be guessed, wider and lower than a man, with a parody of a human outline: no lap, no knees, no arms, no hands, no feet, no face. The cloth falls from the crown of the bowed head to the edge of the pedestal in deep solemn folds. On the cloaked head a very tall, narrow, strange mitre of tarnished metal, barbaric, Tartar, unchristian, carved with curling abstract patterns. Out of a slit between two folds of the cloth slants one long thin sceptre with a grotesque archaic carved head, held by nothing that can be seen. Still, solemn, unknowable. Realistic, highly detailed.",
+   "negative_prompt": "hands, fingers, arms, knees, legs, feet, seated king, throne, chair, face, eyes, pope, bishop, christian cross, skull, grim reaper, chess piece, cartoon, toy, glowing, bright colors"
+  },
+  "dancer": {
+   "file": "dancer_a1",
+   "model_id": "01a2cf73-cbec-7e8e-b69c-3319796bd550",
+   "sha256": "176ff0ab425e393fbd14ccef26e5752f00950f99bc94919319bb92837bde13c2",
+   "prompt_text": "One of the mindless, amorphous dancers that dance slowly, awkwardly and absurdly before the daemon-sultan Azathoth in H. P. Lovecraft: a tall, boneless, amorphous thing, standing upright like a slow twisting pillar of black wax and wet flesh, caught in a dance, its body wound in an S-curve, rising out of a wide spreading foot of melted folds and crawling roots. It has no head and no face: its body splits at the top into five long, thin, many-jointed, jellyfish-soft arms thrown up and outward like the branches of a dead tree, each fraying into too many curling fingers; folds of skin and strings of slime hang from them like torn sleeves. Front view. Hideous, graceful, mournful, idiot. Realistic, highly detailed.",
+   "negative_prompt": "head, eyes, human face, clothing, hat, legs, feet, cartoon, cute, toy, octopus suckers, leaves, glowing, base plate, pedestal, multiple figures, bright colors"
+  },
+  "piper": {
+   "file": "piper_a1",
+   "model_id": "01a2cf71-0f92-7eaf-acf1-119bb69ca8ba",
+   "sha256": "a92cc33553292af2cd8e85c55fe9bbabe387b6c371ab16dd25ca4882d7d4f4a7",
+   "prompt_text": "One of the mindless, amorphous flute players that pipe before Azathoth in H. P. Lovecraft: a tall, toad-like, boneless, amorphous thing, standing upright like a slow twisting pillar of black wax and wet flesh, swaying in an S-curve, rising out of a wide spreading foot of melted folds and crawling roots. No face: only a blind bulbous drooping head with a puckered mouth, blowing a long, thin, cracked, accursed flute of bone held slantwise across in two long, many-jointed, jellyfish-soft arms with too many fingers. Strings of slime and folds of skin hang from its arms and its sides. Front view. Hideous, graceful, mournful, idiot. Realistic, highly detailed.",
+   "negative_prompt": "eyes, human face, clothing, robe, hat, legs, feet, cartoon, cute, toy, frog, trumpet, glowing, base plate, pedestal, multiple figures, bright colors"
+  },
+  "derelict": {
+   "file": "derelict_a1",
+   "model_id": "01a2cf72-8813-7c51-a464-6ef5e05d2903",
+   "sha256": "8f9d5f02228504d374933203aee3690e6e2c1e3a520caabeb9f1d52d8d173d31",
+   "prompt_text": "A derelict three-masted merchant sailing ship of the 1850s, long abandoned at sea, a ghost ship with no one aboard, side view, whole hull. Black rotten planks sprung from the sides so that ribs show through, a great hole stove in her flank, decks buckled, rails broken, a low deckhouse with empty windows. Three masts: one broken off short, one leaning, the topmasts gone, a few crooked yards, slack tangled rigging, the last of her grey canvas hanging in long torn ribbons. Everything below and above the waterline hung with weed, barnacles, slime and pale growths, as if she had lain on the sea bed and come up again. Long bowsprit, worn faceless figurehead. Mournful, silent, dreadful. Realistic, highly detailed.",
+   "negative_prompt": "cartoon, toy, skulls, pirate flag, people, cannons, glowing, water, waves, base, stand, pedestal, steam funnel, intact white sails, bright colors"
+  },
+  "black_galley": {
+   "file": "black_galley_a1",
+   "model_id": "01a2cf72-8732-7689-be7d-ca5c4660c564",
+   "sha256": "ef53b408b6c974f3e36be8d30c7c9b1b01864f332599479c6b37b122b77fec2f",
+   "prompt_text": "One of the black galleys that put in at Dylath-Leen in H. P. Lovecraft's Dream-Quest of Unknown Kadath: a tall, ancient, entirely black three-banked galley, side view, whole hull. High black tarred hull, heavy and hunched, three rows of small dark oar ports one above another along the side with no oars in them, no people. A curved prow ending in a horned, toad-like, faceless black carving, a tall humped windowless stern castle with narrow shuttered slits. One thick mast with one wide, ragged, black square sail on a crooked yard, heavy black rigging. Wood greasy and foul, crusted, strange lunar fungi and pale moon-coloured stains on its planks. Sinister, secret, unwholesome. Realistic, highly detailed.",
+   "negative_prompt": "oars, cartoon, toy, skulls, pirate flag, people, cannons, glowing, water, waves, base, stand, pedestal, white sails, gold, viking shields, dragon"
+  },
+  "rlyeh_citadel": {
+   "file": "rlyeh_citadel_a2",
+   "model_id": "01a2d0b9-095a-73d9-916e-c8f20a7f9f50",
+   "sha256": "c1a5694c13e866e597154af2710ecc670d1a3a2c5eb26168a54bcd829d59f8e5",
+   "prompt_text": "The corpse-city of R'lyeh, a whole drowned mountain of alien masonry risen from the sea floor, seen from miles away, realistic, grim, colossal. Not a pyramid, not a temple: a jagged mass of a few titanic slabs and wedges of greenish-black stone, each as big as a hill, thrown against one another at insane contradicting angles, some leaning out over empty air, some plunging inward, enormous smooth tilted planes that meet where no planes should meet, acute black gulfs between them. The geometry is wrong, non-Euclidean, sickening: what looks convex is hollow, nothing is level, no two edges agree, no symmetry. From its very middle one single gigantic monolith soars up, as tall again as all the rest, very thick and massive, a leaning blade of black stone, broader at its top than at its foot, its faces covered with worn hieroglyphs in very low relief, its top broken slantwise. Between the slabs the surfaces are built of countless smaller Cyclopean blocks, thousands of tiny steps, doorways and ledges that show how vast it is. High on one leaning plane one colossal slab door stands ajar upon utter blackness. Everything wet, slimed, eaten by measureless ages, mud and ooze streaming down, ropes of black weed on the ledges, barnacle crust low down. Broad ragged foot of fallen blocks. Oppressive, silent, dead, terrifying scale. Dark wet stone, dull sea-green and black.",
+   "negative_prompt": "stepped pyramid, ziggurat, Mayan temple, wedding cake tiers, round drum, turret, cannon, thin spike, antenna, pole, chimney, symmetrical, cartoon, stylized, toy, chunky, low poly, clean sharp cubes, smooth plastic, bright colours, glowing, windows, roofs, houses, castle, battlements, skull, face, eyes, tentacles, octopus, statue, people, ships, trees, water plane, base plate"
+  },
+  "rlyeh_shore": {
+   "file": "rlyeh_shore_a1",
+   "model_id": "01a2cf82-496b-7b31-9777-c48f801a97f6",
+   "sha256": "5da83091eafc164ac15b8624879de1fed80a7a646ceb9de4363c7c64d23817eb",
+   "prompt_text": "A long low coast-line of mingled mud, ooze and weedy Cyclopean masonry: the outer ruins of a drowned city older than mankind, just risen from the ocean, seen from far off, realistic and grim, five times as wide as it is high. Enormous slabs of greenish-black stone half sunk in black mud, tipped and slid against one another like the plates of a broken floor, each slab as large as a city street, at angles that are subtly wrong, acute where they ought to be obtuse. Between them eroded stumps of colossal walls, a tilted plaza that rises like a wave and breaks off, one fallen obelisk, a curved vault lying open like the inside of a shell, black gaps that go down. Everything worn soft and broken by ages under the sea, crusted, pitted, slimed, dripping, hung with long black weed, ooze running from every ledge. An uneven ragged outline: long quiet stretches near the water, then one sudden high leaning mass left of the middle. Desolate, silent, corpse-like, nothing alive. Dark wet stone, dull sea-green, black and mud grey.",
+   "negative_prompt": "cartoon, stylized, toy, chunky, low poly, cute, clean sharp cubes, standing stones in a row, stonehenge, smooth plastic, bright colours, glowing, windows, roofs, houses, castle, battlements, skull, face, eyes, tentacles, statue, people, ships, trees, water plane, base plate"
+  },
+  "watcher": {
+   "file": "watcher_a2",
+   "model_id": "01a2cf70-307c-70a3-840f-346884308b15",
+   "sha256": "aff3ef6c9aa578d9cd930e61c8e1e4d69420eed8e3f7cc21eb03990782750f09",
+   "prompt_text": "Bust of a Deep One from H. P. Lovecraft's \"The Shadow over Innsmouth\": the head is the head of a FISH, a grouper or a deep-sea cod, set on a hunched, vaguely human body. Seen from the front. Deep narrow fish skull, tall from crown to jaw and thin from side to side; a wide, heavy, down-turned, thick-lipped fish mouth hanging slightly open; no chin, no muzzle, no snout, no neck narrowing: the gill covers and fleshy throat run straight down into thick sloping shoulders. Two prodigious bulging glassy round fish eyes, dull and milky, set far out on the two sides of the head, without eyelids. Big palpitating gill slits. A ragged, spined, membranous dorsal fin from the brow over the skull and down the back. Long webbed clawed arms hanging, cut at the elbow. Glistening slippery greyish-green skin, white belly, scaly ridge along the back, weed and slime hanging. Cut off flat below the chest. Blasphemous, patient, drowned. Realistic, highly detailed.",
+   "negative_prompt": "lizard, iguana, chameleon, reptile, frog, snout, beak, ear fins, long thin neck, abdominal muscles, pectoral muscles, human face, human nose, hair, clothing, teeth, smile, cartoon, cute, toy, big cartoon pupils, yellow eyes, base, pedestal, multiple figures"
+  }
+ }
+}

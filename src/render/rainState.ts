@@ -1,7 +1,7 @@
 /** The rain that falls now, as the weather sets it each drawn frame (render/weather.ts) and the rain's own picture reads it (render/rainPass.ts; 2026-12-31). */
 export interface GroundUnderRain {
   y: number;
-  hold: number; // how much standing water the ground there holds (world/puddles.ts holdOf)
+  hold: number; // how much standing water the ground there holds (world/puddles.ts heldBy)
   up: number; // the upright share of its normal
   hard: number; // how much of a drop leaps up from it: stone 1, turf hardly any
 }

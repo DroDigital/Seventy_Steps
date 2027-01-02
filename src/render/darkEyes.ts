@@ -2,7 +2,7 @@
  * Eyes in the dark beyond the lantern (round 80): on the heath and among the trees, now and then a pair of faint eyes hangs in the black at the edge
  * of the lantern's reach, at the height of a hound, blinks once, and is gone when the lantern turns to them or the investigator nears. In Innsmouth
  * the pairs never blink, in the Black Wood they are red, and as the mind frays there is one more of them and the blinks go out of step. They do
- * nothing. Never in a fight or a talk, never near a light; one batch of halos, depth-tested, so the trees hide them (the Lurking Fear, the Shadow
+ * nothing. Never in a fight or a talk, never near a light; one batch of lights laid over the mist (eyeLights.ts), hidden by what stands before them, so the trees hide them (the Lurking Fear, the Shadow
  * over Innsmouth, the waiting whippoorwills). The rules are darkEyeRules.ts's; render only, and Math.random is not the simulation's stream.
  */
 
@@ -16,7 +16,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { calmOf } from './dreadCalm';
 import { blinkIn, eyesIn, heightOf, lifeOf, maySettle, pairsFor, restOf, risen, shut, vanishes } from './darkEyeRules';
 import { newGaze, offsetTo, readGaze } from './gaze';
-import { createHalos } from './halos';
+import { createEyeLights } from './eyeLights';
 import { DREAD_AIR } from './shock';
 import { woodOf } from './volumetricFog';
 
@@ -48,7 +48,7 @@ export interface DarkEyes {
 
 export function createDarkEyes(scene: THREE.Scene, g: Game): DarkEyes {
   const slots: Slot[] = Array.from({ length: EYES.max + 1 }, () => ({ on: false, until: 0, born: 0, life: 0, x: 0, y: 0, z: 0, stared: 0, gone: -1, blinkAt: 0, late: 0, tint: [1, 1, 1], blinks: true, tried: -1e9, lit: 0, looked: -1e9 }));
-  const halos = createHalos(slots.length * 2, 0.35);
+  const halos = createEyeLights(slots.length * 2);
   scene.add(halos.mesh);
   const gaze = newGaze();
   let last = -1;
@@ -119,7 +119,7 @@ export function createDarkEyes(scene: THREE.Scene, g: Game): DarkEyes {
           const [sx, sz] = [Math.cos(yaw) * side, -Math.sin(yaw) * side]; // the pair is turned to the lens
           for (const k of [-1, 1] as const) {
             const closed = s.blinks && shut(time, s.blinkAt, k > 0 ? s.late : 0);
-            if (!closed) halos.put(s.x + sx * k, s.y, s.z + sz * k, size, s.tint, a);
+            if (!closed) halos.put(s.x + sx * k, s.y, s.z + sz * k, EYES.eye, s.tint, a * EYES.power, size, a * 0.5);
           }
         } else if (!world.hidden && calm && i < room && time >= s.until && time - s.tried > 0.5) {
           s.tried = time;
