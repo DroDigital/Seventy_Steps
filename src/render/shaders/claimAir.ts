@@ -20,7 +20,7 @@ uniform vec4 uClaimTurn; // how far the clouds have gone for it; how far over th
 uniform float uClaimBare; // 1: it is its lines alone, and nothing else in the sky answers it (most of every later night)
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
-const vec2 claimWoven = vec2(0.0, 0.0); // which piece of the smoke lies about the point: chosen by eye, so that nothing round and dark stands in its light
+const vec2 claimWoven = vec2(9.0, 2.5); // which piece of the smoke lies about the point: chosen by eye, so that nothing round and dark stands in its light
 // Its smoke is woven of the lattice that the mist and the clouds are woven of (render/mistNoise.ts), whose threads lie the same on every machine: what is composed here
 // is composed for everybody. (The sky's own \`fbm\` rests on a sine, and no two makers of graphics cards have the same.)
 float claimFbm(vec2 p) {

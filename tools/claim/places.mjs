@@ -1,13 +1,14 @@
 /**
  * The places from which the thing in the night sky is looked at (tools/claim_shots.mjs), and how a page of the running game is stood in one of them. The hour is the last of the
- * deep night, when its scene is played, held there; no weather, a sound mind.
+ * deep night, when its scene is played, held there; no weather, a sound mind, and no foe within sight, as it is when the scene comes.
  *
  * `him`: where the investigator stands, looking at it. The lens is then the scene's own: low behind his right shoulder and some way off, so that he is small at the lower left and the point
  * of it stands right of the middle, in the upper third. `eye`: the lens itself stands there, `up` metres over the ground or the water, and looks `pitch` degrees up.
  */
 
 export const VIEWS = {
-  steeple: { him: [-74.9, 246.4] }, // a steeple of Arkham's beside it
+  steeple: { him: [-74.9, 246.4] }, // a steeple of Arkham's under it: he stands in its shadow
+  yard: { him: [-79.4, 243.6] }, // the same steeple beside it, and he in its light
   bank: { him: [-116, 128] }, // the river's bank in Arkham, and the town beyond it
   shore: { him: [-96, 140] }, // farther along, under the trees
   road: { him: [-268, 508] }, // a road out of Arkham, no light but the lantern's
@@ -62,6 +63,11 @@ export async function stand(page, name) {
     teleport(g, { x: him[0], z: him[1], yaw: CLAIM.bearing });
     g.ecs.c.health.get(g.player.id).immortal = true;
     window.world.update(him[0], him[1], 300000);
+    const gone = () => { // (they come with the land, and come again)
+      for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+    };
+    gone();
+    window.__gone ??= setInterval(gone, 200);
     const [dx, dz] = turned(view.him ? lens.turn : 0);
     const [x, z] = view.eye ?? [him[0] - dx * lens.back - dz * lens.side, him[1] - dz * lens.back + dx * lens.side];
     const y = view.eye ? (inlandWater(x + dx * 3, z + dz * 3) ?? g.world.ground(x, z)) + view.up : Math.max(g.world.ground(x, z), g.world.ground(him[0], him[1]) - 0.5) + lens.up;
