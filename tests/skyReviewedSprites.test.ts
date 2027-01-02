@@ -27,7 +27,7 @@ describe('reviewed artwork for sky visitors', () => {
       };
       const atlas: SpriteAtlas = { width: 64, height: 64, data: new Uint8Array(64 * 64 * 4), frames: new Map([['mi_go', { idle: [0, 0], move: [0, 0], attack: [0, 0, 0], hurt: [0, 0] }]]), eyes: new Float32Array(4), eyeColors: new Float32Array(3) };
       const scene = new THREE.Scene();
-      const sky = createSkyLife(scene, g, { flock() {}, update() {}, lives: () => [] }, { atlas, texture: new THREE.Texture(), reviewed: { manifest, textures: [new THREE.Texture()] } }, () => {});
+      const sky = createSkyLife(scene, g, { flock() {}, update() {}, lives: () => [], voices: () => new Set() }, { atlas, texture: new THREE.Texture(), reviewed: { manifest, textures: [new THREE.Texture()] } }, () => {});
       const camera = new THREE.PerspectiveCamera();
       sky.update(camera, 0, false); // starts the region's visitor clock
       sky.update(camera, 26, false); // deterministic first Mi-Go pass

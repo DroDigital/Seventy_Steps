@@ -29,7 +29,7 @@ export function rise(g: Game, id: Entity, d: CloudDef): void {
     const e = g.ecs.spawn();
     const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
-    c.hazard.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, radius: d.radius, damage: d.damage, tick: d.tick, life: d.life, next: d.tick, cloud: d.kind, drift: d.drift / SIM.hz, total: d.life, ...(d.mind > 0 && { mind: d.mind }), ...(d.blind && { heading: a }), ...(d.look && { look: d.look }), move: c.actor.get(id)?.move ?? undefined });
+    c.hazard.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, radius: d.radius, damage: d.damage, tick: d.tick, life: d.life, next: d.tick, cloud: d.kind, drift: d.drift / SIM.hz, total: d.life, ...(d.mind > 0 && { mind: d.mind }), ...(d.blind && { heading: a }), ...(d.look && { look: d.look }), ...(d.carries && { carries: d.carries }), move: c.actor.get(id)?.move ?? undefined });
     if (i === 0) g.events.emit('Clouded', { at: { ...pos }, by: id, kind: d.kind, ...(d.look && { look: d.look }) });
   }
 }
