@@ -13,7 +13,7 @@ import { BODY_PUSH as B, FOOT_RINGS as F, SWATH, TRAMPLE as T } from '../data/gr
 import { LOOT_GLINT } from '../data/foeLootTuning';
 import { hoverOf, isAbsent, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
-import { puddleUnder } from '../world/puddles';
+import { puddleUnder, soakedAt } from '../world/puddles';
 import { trample } from './trample';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -117,9 +117,10 @@ export function createBodyPush(g: Game): BodyPush {
     const strength = s.hold || F.strength[0] + (F.strength[1] - F.strength[0]) * k;
     const [bx, bz] = [x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1];
     const deep = puddleUnder(g, bx, g.world.ground(bx, bz), bz, wetness.value);
+    foot = -foot;
+    if (deep <= 0 && soakedAt(bx, bz, wetness.value) <= F.wet) return; // (2027-01-02: what still stands as the ground dries is rung by a boot in it alone)
     u.uStep.value[ring].set(bx, bz, time, strength * (F.beside + (1 - F.beside) * deep));
     ring = (ring + 1) % F.slots;
-    foot = -foot;
   };
 
   return {
@@ -159,7 +160,7 @@ export function createBodyPush(g: Game): BodyPush {
       trample.sweep(fromX, fromZ, me.x, me.z, Math.max(T.least, me.r * T.reach)); // (the investigator's lane is unbroken, however slow the frame)
       trample.upload();
       u.uTrampleBox.value.set(trample.cx, trample.cz, 1 / T.cell, T.size / 2);
-      if (!enclosed && wetness.value > F.wet && moved < B.leap) { // (no puddles under a roof)
+      if (!enclosed && moved < B.leap && soakedAt(me.x, me.z, wetness.value) > 0.01) { // (no puddles under a roof; 2027-01-02: R'lyeh's are there with no rain)
         walked += moved;
         if (walked >= stride(g).len) {
           walked = 0;

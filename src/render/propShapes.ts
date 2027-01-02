@@ -9,11 +9,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, type Rng } from '../core/rng';
+import { isWorkForm } from '../data/works';
 import type { LightKind } from '../data/tuning';
 import type { Prop } from '../world/props';
-import { formOf, lookOf, type Weights } from '../data/propLooks';
+import { formOf, lookOf, type PillarForm, type RockForm, type Weights } from '../data/propLooks';
 import { landmarkPieces } from './landmarkShapes';
+import { isOwnStone, ownStone } from './ownStones';
 import { pineOf } from './pineForms';
+import { outerPieces } from './outerForms';
 import { rockOf } from './rockForms';
 import { bushOf, logOf, stumpOf } from './shrubForms';
 import { graveOf, monolithOf, pillarOf } from './stoneForms';
@@ -32,7 +35,7 @@ import { box, tileUv, tint } from './meshKit';
 import { cyl, join, lump, stem, topCoat } from './propKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
-export type PropMat = 'stone' | 'wood' | 'bark' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'rune' | 'pane' | 'trim' | 'door' | 'dressing' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax'; // 'rune': an inscription cut in stone that wakes as the investigator nears and pulses (2026-12-14, render/inscribe.ts); 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21); 'door': what a house's door is made of (2026-12-31, render/houseDoor.ts); 'dressing': stone that does (2026-12-12: quoins, string courses, a mended patch)
+export type PropMat = 'stone' | 'wood' | 'bark' | 'leaf' | 'foliage' | 'clapboard' | 'brick' | 'shingle' | 'glow' | 'rune' | 'pane' | 'trim' | 'door' | 'dressing' | 'glass' | 'rock' | 'slab' | 'cobble' | 'cloth' | 'metal' | 'bone' | 'glassware' | 'liquid' | 'mirror' | 'wax' | 'film'; // 'rune': an inscription cut in stone that wakes as the investigator nears and pulses (2026-12-14, render/inscribe.ts); 'trim': wood that stands off a wall (a house's frames, panes and door), drawn nearer than it is (round 21); 'door': what a house's door is made of (2026-12-31, render/houseDoor.ts); 'dressing': stone that does (2026-12-12: quoins, string courses, a mended patch)
 /** A piece that has its geometry: all but the light of a fire, which has none (round 87). */
 export type SolidPiece = Piece & { geo: THREE.BufferGeometry };
 /** The pieces of `pieces` that have geometry. */
@@ -224,6 +227,9 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
   const rng = createRng(p.seed);
   const look = lookOf(region);
   const form = <F extends string>(w: Weights<F>, fallback: F): F => formOf(w, createRng(p.seed * 31 + 7)(), fallback); // its own draw, so the form's builder draws as it would
+  if (p.kind === 'tower' && look.landmark) return ownStone(look.landmark, p, c);
+  if (isOwnStone(p.form)) return ownStone(p.form, p, c); // (2027-01-02: what the strange lands are built up of)
+  if (isWorkForm(p.form)) return outerPieces(p.form, p, rng, c); // (2027-01-02: a piece of a company that was composed: data/works.ts)
   switch (p.kind) {
     case 'tree': { // round 125: the library's, modelled in Blender (render/floraKit.ts); the old forms while it is not read
       const f = (p.form ?? form(look.trees, 'dead')) as Parameters<typeof treeOf>[0];
@@ -233,12 +239,18 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
       const f = (p.form ?? form(look.pines, 'fir')) as Parameters<typeof pineOf>[0];
       return floraProp('pine', f, p, look, region) ?? pineOf(f, p, rng, look);
     }
-    case 'rock':
-      return rockOf(form(look.rocks, 'boulder'), p, rng, c, look);
-    case 'pillar':
-      return pillarOf(form(look.pillars, 'round'), p, rng, c);
-    case 'monolith':
-      return monolithOf(form(look.monoliths, 'slab'), p, rng, c, look);
+    case 'rock': {
+      const f = form<RockForm>(look.rocks, 'boulder');
+      return f === 'drum' ? ownStone(f, p, c) : isWorkForm(f) ? outerPieces(f, p, rng, c) : rockOf(f, p, rng, look.rock ? [c[0] * look.rock[0], c[1] * look.rock[1], c[2] * look.rock[2]] : c, look);
+    }
+    case 'pillar': {
+      const f = form<PillarForm>(look.pillars, 'round');
+      return f === 'pipe' ? ownStone(f, p, c) : isWorkForm(f) ? outerPieces(f, p, rng, c) : pillarOf(f, p, rng, c);
+    }
+    case 'monolith': {
+      const f = form(look.monoliths, 'slab');
+      return isWorkForm(f) ? outerPieces(f, p, rng, c) : monolithOf(f, p, rng, c, look);
+    }
     case 'grave':
       return graveOf(form(look.graves, 'round'), p, rng, c, look);
     case 'cross':
@@ -259,7 +271,7 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
       return firepit(p, rng, c);
     case 'bush': {
       const f = (p.form ?? form(look.bushes, 'round')) as Parameters<typeof bushOf>[0];
-      return floraProp('bush', f, p, look, region) ?? bushOf(f, p, rng, c, look); // (crystal, tube and fungus are built here still)
+      return floraProp('bush', f, p, look, region) ?? bushOf(f, p, rng, c, look); // (crystal, tube, fungus and rushes are built here still)
     }
     case 'stump':
       return stumpOf(form(look.stumps, 'cut'), p, rng, look);

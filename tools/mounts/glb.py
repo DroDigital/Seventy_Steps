@@ -18,11 +18,11 @@ import tripo  # noqa: E402
 
 
 class Sculpt(tripo.Body):
-    """The export `build/<name>.glb`, standing on y = 0 and `scale` times its size (the Studio makes its longest side one metre)."""
+    """The export `<folder>/<name>.glb`, standing on y = 0 and `scale` times its size (the Studio makes its longest side one metre)."""
 
-    def __init__(self, name, scale=1.0):
-        path = BUILD / f'{name}.glb'
-        plain = BUILD / f'{name}.plain.glb'
+    def __init__(self, name, scale=1.0, folder=BUILD):
+        path = folder / f'{name}.glb'
+        plain = folder / f'{name}.plain.glb'
         if not plain.exists() or plain.stat().st_mtime < path.stat().st_mtime:
             subprocess.run(['node', str(CREATURES / 'glb_plain.mjs'), str(path), str(plain)], check=True, stdout=subprocess.DEVNULL)
         with plain.open('rb') as f:

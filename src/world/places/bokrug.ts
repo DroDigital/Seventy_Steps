@@ -107,7 +107,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
       const [ra, rc] = [pa + ((pa - mid[0]) / len) * out, pc + ((pc - mid[1]) / len) * out];
       const s = 1.3 + ((i + Math.round(t * 3)) % 3) * 0.3;
       if ((i + Math.round(t * 3)) % 4 === 3) c.flora('bush', ra, rc, { form: i % 2 ? 'round' : 'juniper', h: 1.3 * s, r: 1.1 * s, y: -0.1, tint: [0.28, 0.36, 0.3], jitter: 0.5, face: 'front' });
-      else c.add('nt_reed', ra, rc, { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.5, s, y: -0.1, walk: true, ground: true, face: 'front' });
+      else c.flora('bush', ra, rc, { form: 'rushes', h: 1.25 * s, r: 0.8 * s, y: -0.1, tint: [0.3, 0.38, 0.34], jitter: 0.5, face: 'front' });
     }
   });
   for (const [a, cc, id] of [[J - 2, 40, 'tp_vase_3'], [J - 2, -40, 'tp_vase_2'], [G - 6, 6.6, 'tp_vase_1'], [G - 6, -6.6, 'tp_vase_3']] as const) c.add(id, a, cc, { ...MOSS, s: 1.4, jitter: 0.2 });
@@ -132,7 +132,7 @@ export const bokrug: PlaceFn = (c: Court, h: House) => {
     const side = i < 8 ? -1 : 1;
     const cc = side * (6.5 + (i % 4) * 2.1);
     if (i % 3 === 2) c.flora('bush', a, cc, { form: i % 2 ? 'bracken' : 'round', h: 1.6, r: 1.3, tint: [0.28, 0.36, 0.3], jitter: 0.9, face: 'front' });
-    else c.add('nt_reed', a, cc, { keep: 0.5, tint: [0.28, 0.36, 0.3], jitter: 0.9, s: 1.4, walk: true, ground: true, face: 'front' });
+    else c.flora('bush', a, cc, { form: 'rushes', h: 1.75, r: 1.1, y: -0.1, tint: [0.3, 0.38, 0.34], jitter: 0.9, face: 'front' });
   }
 
   // what the water does: the green mist on it and climbing the sea-wall to the city, the weird lights over it, a green fire's embers at the towers, the light in the high temple's chamber
