@@ -15,6 +15,7 @@ import type { MindFrame } from '../render/instrument/frames';
 import type { Game } from '../systems/components';
 import { aimPoint } from '../systems/lockOn';
 import { hostId } from '../systems/seats';
+import { createAilMarks } from './ailSigns';
 import { createBelt } from './belt';
 import { createBodyVessels } from './bodyVessels';
 import { INSTRUMENT } from '../data/instrumentTuning';
@@ -55,6 +56,7 @@ export function createCoopHud(g: Game): CoopHud {
   const body = createBodyVessels();
   const says = part('says', box);
   const [arm, state] = [part('arm', says), part('state', says)];
+  const ails = createAilMarks(box, 17);
   const belt = createBelt(box);
   belt.flask.show(false); // (Laudanum and oil are the investigator's to carry)
   belt.oil.show(false);
@@ -121,10 +123,11 @@ export function createCoopHud(g: Game): CoopHud {
       instrument.draw({ time: reducedMotion() ? 1.3 : now / 1000, eye: null, mind, blood: flesh.blood, breath: flesh.breath }, now, flesh.lively || down);
       setStyle(box, 'width', `${Math.round((INSTRUMENT.blood.from + flesh.blood.length + 5) * SIZE)}px`);
       setStyle(box, 'opacity', away ? '0.6' : '1');
-      const word = away ? t('coop.away', { n: Math.ceil(c.away / SIM.hz) }) : down ? t('coop.bleeding', { n: Math.ceil(c.downed / SIM.hz) }) : c.aboard ? t('coop.aboard') : '';
+      const word = away ? t('coop.away', { n: Math.ceil(c.away / SIM.hz) }) : down ? t('coop.bleeding', { n: Math.ceil(c.downed / SIM.hz) }) : c.seat.held ? t('hold.break') : c.aboard ? t('coop.aboard') : '';
       setText(state, word);
       flag(state, 'calm', !!c.aboard);
       setText(arm, word ? '' : story(WEAPONS[seat.weapon].name));
+      ails.show(g, away || down ? null : seat.id);
       belt.syringe.many(seat.reagent);
       belt.syringe.left(seat.reagent / (seat.reagentMax || 1));
       belt.cylinder.rounds(seat.ammo, false);

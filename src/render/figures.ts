@@ -28,6 +28,8 @@ import type { Pour } from './lanternPour';
 import type { WeaponHold } from './weaponHold';
 import type { Stowed } from '../data/player/playerClips';
 import { takesStone } from './figureStone';
+import { takesAils } from './figureAils';
+import type { WornOil } from './bladeCoat';
 import { takesStains } from './stains';
 import { echoFigure } from './echoFigure';
 import { foeLootFigure } from './foeLootFigures';
@@ -64,6 +66,7 @@ export interface Figure {
   gun?: THREE.Object3D; // the investigator's revolver in the hand, shown only while it is drawn (shot or reload)...
   beltOil?: THREE.Mesh; // separate from the coat, visible only when carrying oil
   holstered?: THREE.Object3D; // ...and its grip in the holster the rest of the time (actorViews.ts; round 22)
+  oiled?: WornOil; // the oil on the weapon in hand, as it is drawn now (bladeCoat.ts)
   arms?: Record<string, THREE.Object3D>; // the investigator's weapons in hand, one shown at a time (actorViews.ts); the sword-cane has two, `cane` and `cane_drawn`
   props?: Record<string, THREE.Object3D>; // what his hands take up for a move, shown while they do (flask, laudanum, syringe, powder, match, book, a round for the revolver; playerPose.ts)
   held?: { drawn: boolean; props: readonly string[]; tucked?: boolean; bare?: boolean; stow?: Stowed; yet?: string; idle?: { L?: boolean; R?: boolean } }; // what the investigator holds: the sword-cane's blade drawn, the off-hand's prop, the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, or `stow`: put where he takes it up again (playerPose.ts; actorViews.ts shows them, weaponStow.ts hangs it), what he is about to take up (`yet`); `idle`: a hand that has nothing to do, laid open (mountSeats.ts)
@@ -182,8 +185,9 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
 export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5, move = false): THREE.ShaderMaterial {
   const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), ...(move && { move }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
-  if (fig.character === 'player' && !emissive) {
-    takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
+  if (fig.character === 'player' && !emissive) { // (a gaze can turn them to stone, and an affliction be seen on them, but not on the flame they carry)
+    takesStone(material);
+    takesAils(material);
     takesStains(material); // the blood of what he strikes
   }
   fig.materials.push(material);

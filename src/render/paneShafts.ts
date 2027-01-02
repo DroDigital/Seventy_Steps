@@ -114,7 +114,7 @@ void main() {
   float toward = 0.5 - 0.5 * dot(goes, way);
   float seen = mix(${f(MOON_PANE.shaft.least)}, ${f(MOON_PANE.shaft.most)}, toward * toward);
   vec3 air = vTone * seen * (1.0 - exp(-lit * 0.55));
-  gl_FragColor = vec4(keepWhole(vec3(0.0), air, 0.0), 1.0);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), air, scenePerson()), 1.0);
 }
 `;
 
