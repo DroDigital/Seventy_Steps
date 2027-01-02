@@ -29,8 +29,8 @@ def _pickman(p):
     p.taken(p.ball((*LEFT, 0.08), (0.0155, 0.0120, 0.08), 0.35) * front, other)
     a, b = p.ab[..., 0], p.ab[..., 1]
     muzzle = p.ball((0.0, 0.845, 0.125), (0.055, 0.050, 0.075), 0.35)
-    cold = ramp(0.030, -0.004, b) * ramp(0.022, 0.006, a) * ramp(0.26, 0.38, p.L) * (1.0 - muzzle)
-    p.dye((140, 141, 100), 0.62, cold)
+    cold = ramp(0.042, 0.010, b) * ramp(0.022, 0.006, a) * ramp(0.26, 0.38, p.L) * (1.0 - muzzle)
+    p.dye((140, 141, 96), 0.90, cold)
 
 
 MENDED = {'pickman': _pickman}
