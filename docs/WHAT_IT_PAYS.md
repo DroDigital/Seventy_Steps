@@ -147,6 +147,9 @@ Land by land. Beside each stands how grave it is (*s* silence, *w* wrong, *b* be
 | **For an hour** (*w*). They would like to borrow one | *They can have the use of the rest.* · *They walk farther than I do, and they pick things up. I shall not know what else they did.* | **one night's walk** | has been to Yuggoth by himself the whole time |
 | **What did he offer you?** (*s*), Carter asks | *Only what he offered you.* · *I shall be told what the next one is afraid of. Carter will stop asking.* | **a line in one's own book** that one did not write | the ninth turning |
 | **The voices of the wood** (*b*), asking Zebulon Whateley whether they may come in | *Tell them to come in, then, and welcome.* · *One of them will keep behind me after that. The rest will want to know where he lives.* | **One of the Thousand** | an old man who has sung it to the end, and goes home |
+| **Edmund Carter shuts the box** (*w*). Somebody of his will open it, and some that he called once would be glad of it | *Do not lock it. He will only have to break it.* · *It is bound in iron, and a piece of the iron is in my hand. Nobody will have told Randolph anything.* | **A Hinge of the Box** | nobody comes up behind him in the nave or in the ring, and hears of a slip of paper |
+| **S'ngac would like to see a planet** (*b*). What is the stopper for? | *It is nothing. Get in, and I will show you a planet.* · *It pointed the way for Carter. It can point it for me, and it will have no choice. The pipes will stop in the middle of a word.* | **The Stoppered Bottle** | somebody at the edge, whenever he falls |
+| **Lillibridge has everything but an end** (*w*) | *Let him read it. He will only correct the spelling.* · *I shall come out of it well. There will be nothing in it that happened.* | **The Fair Copy** | six lines on the last page by somebody who was there |
 | **The five white stones** | the price stands on each | as they are: heavier blows for one fight, a dose whenever the horror changes, a level afterwards | |
 | **The tall man's courtesies** (*s*, eighteen of them) | | as they are: one's wounds closed, the flask filled, the lost Echoes brought. Whoever lacks nothing is given what he had by him, *a flask of oil, six silver rounds*, and not Echoes | a tenth more on the horror of that land, without a word |
 
@@ -269,6 +272,15 @@ Three words, so that they need not be explained each time: *a rest* is what one 
 
 **The Greek *Necronomicon*.** From Salem, sixteenth century, in a shirt from Boston. It “vanished with the artist R.U. Pickman” [hn], and here it is.
 *Does:* one has read how it is properly said. **Whatever is called up obeys to the end:** one's own guard goes when he is told, one's own risen one knows one, one's own fish things do not wait. And what others call up, a witch, a wizard, a priest, stands for three seconds first, as somebody does who has been spoken to by name. (Ours; it is what such a book is for.) *Price:* “Reading leads to terrible consequences” [hn]. One's whole mind is smaller by a tenth while one has it. *Under it:* *I do not know any Greek. That was the first thing.* *Laid down:* it goes back with the plates.
+
+**A Hinge of the Box.** Rusty iron, as long as a finger; the box was “bound in rusty iron” [sk]. That it came away in one's hand, and what it does, is ours.
+*Does:* the way by which one came into a horror's place does not shut behind one. **Once between two rests one can walk out of a fight that is going badly, and lives**; what one had done to the horror is undone. *Price:* nothing else shuts either. At every third rest something from that land has come in after one, and has to be dealt with before one sleeps. *Under it:* *It does not belong to any door of mine. They all hang on it.* *Laid down:* Edmund puts it back on the lid, and leans on it.
+
+**The Stoppered Bottle.** Brown glass, a little warm, with a violet thread turning in it: S'ngac, who “had pointed the way” [dq] for Carter as he fell.
+*Does:* held up, **it leans to the nearest thing in the land that one has not found yet**, through walls and hills, whenever one likes. *Price:* it is a violet light on a belt: whatever hunts by sight sees one from twice as far, lantern or none; and one bottle of laudanum fewer can be carried, since it is in it. *Under it:* *It has asked me twice now what the stopper is for.* *Laid down:* one draws the stopper.
+
+**The Fair Copy.** Four leaves in ink, in the tall man's hand, without a mistake, and nothing in them that happened.
+*Does:* once between two rests, when a horror has struck one down, **the blow that did it is struck out: the next time one stands before that horror it does not know that one blow**. *Price:* what one had on one is struck out as well: the Echoes one dropped there do not lie there, and no rat finds them. *Under it:* *I read it twice, and I come out of it very well.* *Laid down:* Lillibridge tears it out, and it makes no sound.
 
 ### 4.4 Used up at once, or not to be carried
 
@@ -469,7 +481,7 @@ The deeds have their lines in the book already. What is new is one line when a t
 4. **What is dear, one at a time, each measured before the next:** the Page, the Quiet, the Glance, the Art of Tsath, All Transitions, the Guard, the Chant, the Lens, the Ninth Plate, One of the Thousand, the Blue Door.
 5. **What falls from the four, with their bodies.**
 
-The deeds still being written (Edmund Carter, S'ngac, Benijah Corey, Edwin Lillibridge) get their thing by the same rule: what lies in one's hand at that moment, out of that tale, doing something none of these does, with its price in it; and rather nothing than something that is only stronger.
+Of the four written last, three have their thing by the same rule (what lies in one's hand at that moment, out of that tale, doing something none of these does, with its price in it): **A Hinge of the Box**, **The Stoppered Bottle** and **The Fair Copy** (§4.3). Benijah Corey's has none: rather nothing than something that is only stronger.
 
 ### 7.6 What the tests hold
 
