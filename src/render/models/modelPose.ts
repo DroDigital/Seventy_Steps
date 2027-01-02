@@ -298,7 +298,7 @@ function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx:
 
 /** By bone, the morph that puts its part away (the meta's `hides`: Wilbur Whateley's `stowed` feelers), its index and one; 0: none. */
 const hidden = new WeakMap<CreatureModel, Uint8Array>();
-function hiddenBy(model: CreatureModel): Uint8Array {
+export function hiddenBy(model: CreatureModel): Uint8Array {
   let by = hidden.get(model);
   if (!by) {
     by = new Uint8Array(model.bones.length);

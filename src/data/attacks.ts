@@ -7,13 +7,15 @@
  * systems/specials.ts. The beam stays a hitscan ray.
  */
 
+import { AILING } from './afflictions';
+import { BLOW_AFFLICTIONS } from './blowAfflictions';
 import { OWN_SPECS, isFoeBlow } from './bossMoves';
 import type { OwnSpec } from './bossMoveKit';
 import { leastWindup, pacedMarks } from './bossPace';
 import { leastFoeWindup } from './foePace';
 import { HEFT, turnShare, type Heft, type Travel } from './heft';
 import { recoveryFor, type PunishBand } from './bossPunish';
-import type { CloudDef, EffectKind, LaneLook, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
+import type { Carrying, CloudDef, EffectKind, LaneLook, MarkLook, MarkPattern, MoveDef, Spot } from './moves';
 import type { AttackId, LibraryId, Stats } from './schema';
 
 export interface AttackDef {
@@ -31,6 +33,7 @@ export interface AttackDef {
   height?: number; // fraction of body height
   arc?: readonly [from: number, to: number];
   lunge?: number; // metres travelled while striking
+  passes?: boolean; // (2027-01-02) its body goes through other bodies as it lunges, and is not stopped or turned aside by them (MoveDef's `passes`): a thing "semi-fluid"
   travel?: Travel; // (2026-12-24) how a great body is carried through its lunge, getting up its speed and losing it (data/heft.ts)
   faces?: number; // (2026-12-29) frames for which it comes round to its target, where that is less than its wind-up: what it goes into stands where it was set down (Zkauba's clock), and it goes in as that stands
   ahead?: boolean; // 2026-12-05: a teleport lands ahead of its target, where it is going (the Black Man, "waiting" there)
@@ -215,24 +218,29 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   const damage = Math.round(a.power * stats.damage);
   const poise = Math.round(a.poise * stats.damage);
   const hitstop = a.kind === 'ranged' ? 2 : a.power >= 1.4 ? 4 : 3;
-  const pool = a.pool && { radius: a.pool.radius * Math.sqrt(k), life: a.pool.life, tick: a.pool.tick, damage: Math.max(1, Math.round(a.pool.power * stats.damage)) };
+  const what = BLOW_AFFLICTIONS.get(id); // (2026-12-29) the affliction it carries: on the cry or the stare where it is one, else on whatever of it touches
+  const heard = !!a.sanity && stats.sanityDamage > 0 && what?.kind === 'delirium';
+  const touch: Carrying = what && !heard ? { carries: what } : {};
+  const soak = (tick: number): Carrying => (what && !heard ? { carries: { kind: what.kind, load: (what.load * tick) / AILING.second } } : {}); // (what lies on the ground or hangs in the air loads a little at every tick)
+  const pool = a.pool && { radius: a.pool.radius * Math.sqrt(k), life: a.pool.life, tick: a.pool.tick, damage: Math.max(1, Math.round(a.pool.power * stats.damage)), ...soak(a.pool.tick) };
   const { lead, trail, rise, brake } = a.travel ?? { lead: 6, trail: 0 }; // (a great body gets up its speed before it strikes and loses it after: data/heft.ts)
   const motion = a.lunge
     ? { window: [Math.max(0, a.windup - lead), Math.min(frames, a.windup + a.active + trail)] as const, distance: a.lunge * Math.sqrt(k), dir: 'facing' as const, ...(rise !== undefined && { ease: [rise, brake ?? 0] as const }) }
     : undefined;
   const move: MoveDef = { frames, track: { window: [0, Math.max(1, Math.min(a.faces ?? Infinity, a.windup - Math.max(4, a.lunge ? lead - 2 : 0)))], rate: 3 * turnShare(height) }, motion }; // (once it is under way it holds its line, and a great body comes round slowly)
+  if (a.passes && motion) move.passes = motion.window;
   if (a.leap) move.motion = { window: [a.windup + a.active, a.windup + a.active + LEAP_FRAMES], distance: a.leap * Math.sqrt(k), dir: 'back' }; // (its blow struck, it leaps back: the blow has no lunge)
   if (a.aloft) move.aloft = [a.aloft[0], Math.min(a.aloft[1], a.windup)]; // (never past its wind-up: it strikes on the ground)
   if (a.sweep?.blind) delete move.track;
   if (a.sanity && stats.sanityDamage > 0) {
     const range = far * k;
-    move.sanity = { window: [a.windup, a.windup + a.active], amount: a.sanity * stats.sanityDamage, range, sight: a.effect === 'gaze' };
+    move.sanity = { window: [a.windup, a.windup + a.active], amount: a.sanity * stats.sanityDamage, range, sight: a.effect === 'gaze', ...(heard && { carries: what }) };
   }
   if (a.effect) move.effect = { window: [a.windup, a.windup + a.active], kind: a.effect, range: far * k, ...(a.ahead && { ahead: true }) };
   if (a.follow) move.then = a.follow;
   else if (a.kind !== 'special') move.open = a.windup + a.active; // it recovers, stooped, after the blow (hurt.ts)
   if (a.pull) move.pull = { window: [a.windup, a.windup + a.active], speed: a.pull.speed, range: a.pull.range * k, ...(a.pull.heart && { heart: true }), ...(a.pull.rim !== undefined && { rim: a.pull.rim }) };
-  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }), ...(a.cloud.over && { over: true }), ...(a.cloud.look && { look: a.cloud.look }) };
+  const cloud: CloudDef | undefined = a.cloud && { frame: a.windup, count: a.cloud.count, radius: a.cloud.radius * Math.min(Math.sqrt(k), CLOUD_MOST), life: a.cloud.life, tick: a.cloud.tick, damage: Math.round(a.cloud.power * stats.damage), mind: a.cloud.mind * stats.sanityDamage, drift: a.cloud.drift, kind: a.cloud.kind, ...(a.cloud.blind && { blind: true }), ...(a.cloud.over && { over: true }), ...(a.cloud.look && { look: a.cloud.look }), ...soak(a.cloud.tick) };
   if (a.kind === 'special' || stats.damage <= 0 || (damage <= 0 && !pool && !cloud)) return move;
   move.interrupt = [Math.round(a.windup * 0.3), a.windup];
   const b = a.bolts;
@@ -241,19 +249,19 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
   if (a.marks) {
     const { leaves, ...marks } = a.marks;
     const fire = marks.look === 'flame';
-    move.marks = { frame: a.windup, ...marks, ring: [a.marks.ring[0] * s, a.marks.ring[1] * s], radius: a.marks.radius * s, damage, poise, ...(leaves && { leaves: { radius: leaves.radius * s, life: leaves.life, tick: leaves.tick, damage: Math.max(1, Math.round(leaves.power * stats.damage)), ...(fire && { fire }) } }) };
+    move.marks = { frame: a.windup, ...marks, ring: [a.marks.ring[0] * s, a.marks.ring[1] * s], radius: a.marks.radius * s, damage, poise, ...touch, ...(leaves && { leaves: { radius: leaves.radius * s, life: leaves.life, tick: leaves.tick, damage: Math.max(1, Math.round(leaves.power * stats.damage)), ...(fire && { fire }), ...soak(leaves.tick) } }) };
   } else if (a.wave?.lane) { // a wall of water keeps near the pace of a person: not the colossus's, which a ring may race at
     const w = Math.min(s, SURGE_MOST);
-    move.wave = { frame: a.windup, speed: a.wave.speed * w, width: a.wave.width * w, reach: a.wave.reach, damage, poise, lane: { half: a.wave.lane.half * w, push: a.wave.lane.push, ...(a.wave.lane.look && { look: a.wave.lane.look }) } };
-  } else if (a.wave) move.wave = { frame: a.windup, speed: a.wave.speed * s, width: a.wave.width * s, reach: a.wave.reach * s, damage, poise };
+    move.wave = { frame: a.windup, speed: a.wave.speed * w, width: a.wave.width * w, reach: a.wave.reach, damage, poise, ...touch, lane: { half: a.wave.lane.half * w, push: a.wave.lane.push, ...(a.wave.lane.look && { look: a.wave.lane.look }) } };
+  } else if (a.wave) move.wave = { frame: a.windup, speed: a.wave.speed * s, width: a.wave.width * s, reach: a.wave.reach * s, damage, poise, ...touch };
   else if (cloud) move.cloud = cloud;
-  else if (a.sweep) move.sweep = { window: active, arc: a.sweep.arc, length: a.sweep.length * s, width: a.sweep.width * s, damage, poise, ...(a.sweep.arms && { arms: a.sweep.arms }), ...(a.sweep.heart && { heart: true }) };
-  else if (a.barrage) move.barrage = { window: active, ...a.barrage, radius: a.barrage.radius * s, range: far * k * 1.6, damage, poise };
+  else if (a.sweep) move.sweep = { window: active, arc: a.sweep.arc, length: a.sweep.length * s, width: a.sweep.width * s, damage, poise, ...touch, ...(a.sweep.arms && { arms: a.sweep.arms }), ...(a.sweep.heart && { heart: true }) };
+  else if (a.barrage) move.barrage = { window: active, ...a.barrage, radius: a.barrage.radius * s, range: far * k * 1.6, damage, poise, ...touch };
   else if (b) {
     const range = far * k * 1.5 * (1 + (b.bounces ?? 0)); // a bolt that glances off walls flies the farther for each
-    move.volley = { frame: a.windup, count: b.count, spread: b.spread, speed: b.speed, radius: b.radius * Math.sqrt(k), range, damage, poise, lob: !!b.lob, pool, ...(b.bounces && { bounces: b.bounces }), ...(b.at && { at: b.at }), ...(b.reach && { reach: b.reach }) };
+    move.volley = { frame: a.windup, count: b.count, spread: b.spread, speed: b.speed, radius: b.radius * Math.sqrt(k), range, damage, poise, lob: !!b.lob, pool, ...touch, ...(b.bounces && { bounces: b.bounces }), ...(b.at && { at: b.at }), ...(b.reach && { reach: b.reach }) };
   } else if (pool) move.pool = { frame: a.windup, ...pool };
-  else if (a.shot) move.shot = { frame: a.windup, damage, poise, range: a.shot * Math.sqrt(k), hitstop };
+  else if (a.shot) move.shot = { frame: a.windup, damage, poise, range: a.shot * Math.sqrt(k), hitstop, ...touch };
   else {
     move.hit = {
       window: [a.windup, a.windup + a.active],
@@ -268,6 +276,7 @@ export function compileAttack(id: AttackId, stats: Stats, height: number, band?:
       ...(a.push && { push: a.push * Math.sqrt(k) }),
       ...(a.unblockable && { unblockable: true }),
       ...(a.thrust && { thrust: true }),
+      ...touch,
     };
   }
   return move;

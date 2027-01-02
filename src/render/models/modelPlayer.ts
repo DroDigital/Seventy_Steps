@@ -62,6 +62,7 @@ export interface PlayInput {
   window?: readonly [number, number]; // a blow's hit window, in the move's frames
   cast?: Cast | null; // (2026-12-28) of a blow that strikes at nothing of itself: what it is, and the frames of the move it goes off over (data/motion/casts.ts)
   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
+  worries?: boolean; // it goes back and forth in its blow, at what it holds (systems/grapple.ts): its frames going back are no new blow, and what it has been heard to do is not heard again
   travelled: number; // metres of ground covered since it was last drawn
   moved?: { left: number; ahead: number } | null; // (2026-12-27) the same by the way it faces now, to its left and ahead, in the model's own size: which way it goes (null: it was put somewhere else); without it, it goes ahead
   quarry?: { left: number; up: number; ahead: number } | null; // and where who it fights is, from its feet: what it looks at (life/gaze.ts)
@@ -144,6 +145,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
   let key = '';
   let lastFrame = 0;
+  let furthest = 0; // the frame its act has been heard up to
   let drawnAt = -Infinity;
   let rested: { clip: ModelClip; frame: number } | null = null; // the loop it stood or flew in when last drawn, and how far it was: its sounds are heard from there on (2026-12-25)
   let cycle = 0; // the gaits' phase, in cycles of ground covered
@@ -372,7 +374,9 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
             layPose(target, from, layer, wStep, steps);
           }
         } else wStep = 0;
-        if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
+        if (key !== now || (frame < lastFrame - 1 && !input.worries)) furthest = 0;
+        else if (marker && frame > lastFrame && frame > furthest) passed(c, Math.max(lastFrame, furthest), frame, marker);
+        furthest = Math.max(furthest, frame);
         state.clip = c.name;
         playing = { clip: c, frame };
         [wWalk, wRun, wTurn] = [0, 0, 0];
@@ -391,7 +395,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
       }
       const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
       const soon = input.kind === 'reaction' ? MODEL_PLAY.blend : input.kind === 'attack' && input.window ? Math.max(0, input.window[0] - input.frame) / 60 : Infinity; // (and a blow throws a great body out of what it was about as quickly as a small one)
-      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) { // a new move, or the same begun again
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1 && !input.worries))) { // a new move, or the same begun again
         let next: Pose | null = null;
         if (life && (wWalk > 0.5 || (playing && input.kind !== 'reaction' && input.kind !== 'evade'))) { // (its speed as it is gone over to is taken up too: nothing starts at a jerk. But one that is staggered, parried, or has its guard broken is jerked: a blow did it, and what its clip has in the first frames is that blow)
           if (wWalk > 0.5) gaitAt(cycle + life.turning * dt, from);

@@ -5,6 +5,7 @@
  * mode, never the demo's.
  */
 
+import { OWNER } from '../../../src/data/bossMoves.ts';
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { GAME_NAME } from '../../../src/data/intro.ts';
 import { ENTITIES } from '../../../src/data/registry.ts';
@@ -23,6 +24,7 @@ import { WEAPONS } from '../../../src/data/weapons.ts';
 import { KEEPSAKES } from '../../../src/data/keepsakes.ts';
 import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 import { RELICS } from '../../../src/data/relics.ts';
+import { SAMPLE_SETS } from '../../../src/data/samples.ts';
 import { BOSS_TRACKS } from '../../../src/data/bossMusic.ts';
 import { REALM_TRACKS } from '../../../src/data/realmMusic.ts';
 import { MODEL_INFO } from '../../../src/data/models/index.ts';
@@ -37,7 +39,7 @@ import { CAST } from '../../../src/data/speechCast.ts';
 import { ENDING_IDS } from '../../../src/data/endings.ts';
 import { SIGHTS } from '../../../src/data/seaSights.ts';
 import { SKYLINES } from '../../../src/data/skylines.ts';
-import { FAR_KEPT, SIGHTS_KEPT } from '../rules/keep.ts';
+import { FAR_KEPT, SIGHTS_KEPT, strikes } from '../rules/keep.ts';
 import { VOCABULARY } from './vocabulary.ts';
 import type { Forbidden } from '../leak.ts';
 
@@ -61,6 +63,9 @@ const namedIn = (table: Readonly<Record<string, object>>): Named[] => Object.ent
 const sites = (): Named[] => Object.values(SITES).flatMap((s) => namedOf([...s.signs, ...s.arenas, ...s.allies, ...s.gates, ...s.dungeons]));
 
 const siteIds = (): string[] => sites().map((x) => x.id);
+
+/** The recorded sounds, by what each is called without the number of its take: every one of them ships, and some have a blow's own name (docs/DEMO_BUILD.md). */
+const SOUNDS: ReadonlySet<string> = new Set(Object.values(SAMPLE_SETS).flatMap((s) => s.files.map((f) => f.replace(/\d+$/, ''))));
 
 /** Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. */
 function universe(): { ids: [label: string, id: string][]; names: Named[] } {
@@ -91,6 +96,7 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('ROOM_SETS', Object.keys(ROOM_SETS)),
     ...by('KITS', Object.keys(KITS)),
     ...by('CAST', Object.keys(CAST).filter((k) => !KEEP.voices.includes(k as never)).map((k) => k.slice(k.indexOf(':') + 1))),
+    ...by('BLOWS', Object.keys(OWNER).filter((id) => !strikes(id) && !SOUNDS.has(id))), // (an underscore joins a horror's name to its blow's, and neither alone is found in it)
     ...by('ENDINGS', ENDING_IDS),
     ...by('SIGHTS', Object.keys(SIGHTS).filter((id) => !SIGHTS_KEPT.has(id))),
     ...by('SKYLINES', Object.values(SKYLINES).flatMap((s) => s.bodies.map((b) => b.id)).filter((id) => !FAR_KEPT.has(id))),

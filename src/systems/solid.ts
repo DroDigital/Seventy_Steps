@@ -27,6 +27,7 @@ import { MODEL_PREFIX } from './creatures';
 import { awaitsIntroduction } from './npcIntroduction';
 import { solidShapeOf } from './hurtParts';
 import { LIMB, THIN, TRUNK, solidParts, stepParts, strikersOf, type SolidParts } from './solidPose';
+import { pilotOf } from './seats';
 import { hasStance } from './stance';
 
 /**
@@ -331,6 +332,7 @@ function wayOut(g: Game, at: { x: number; y: number; z: number }, goX: number, g
 function held(g: Game, who: Entity): boolean {
   const p = g.player;
   if (g.ecs.c.actor.get(who)?.move === 'death' || isAbsent(g, who)) return false;
+  if (pilotOf(g, who)?.held) return false; // (one whom a horror has hold of is where its hands have him, and its limbs are about him: grapple.ts)
   if (who !== p.id) return !(g.coop && g.coop.seat.id === who && (g.coop.downed > 0 || g.coop.away > 0 || g.coop.aboard));
   return !g.cutscene && !p.falling && !p.fogPass && !p.gatePass && !p.helm && !p.mount.active;
 }

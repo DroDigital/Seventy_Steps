@@ -254,6 +254,7 @@ export const CAMERA = {
   margin: 0.3, // keeps the lens this far off walls
   post: 0.18, // ...and this far off a porch's post or a portico's column, which it looks past (what the corners of its near plane need)
   clearance: 0.25, // metres above the ground
+  overWater: 0.18, // metres above whatever water lies there: from under a flood's sheet everything above it is seen through it (2027-01-02)
   pitch: 0.25, // rad, positive looks down
   pitchMin: -0.35,
   pitchMax: 1.05,
@@ -270,6 +271,7 @@ export const CAMERA = {
 
 export const INPUT = {
   deadzone: 0.2, // gamepad sticks
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
   mouseSensitivity: 0.0025, // rad per pixel
   lockGuardMoves: 3, // nonzero reports after a lock change, however long the mouse lay still
   lockWarpPixels: 96, // a single jump of this size during those first reports is a probable cursor recenter
@@ -282,7 +284,6 @@ export const INPUT = {
   flickCooldown: 12, // steps between flick switches
   stickFlick: 0.7, // right-stick flick threshold...
   stickRearm: 0.35, // ...and the level it must return under before the next flick
-  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
 };
 
 /** Hit feedback and figure animation in the renderer. */
@@ -308,7 +309,7 @@ export const WORLD = {
   load: 2, // chunks within this Chebyshev radius of the player's are loaded (5 × 5)...
   keep: 3, // ...and unloaded beyond this one (7 × 7)
   sliceMs: 2, // chunk generation budget per rendered frame
-  maxActive: 60, // creatures alive at once (the AI budget)
+  maxActive: 96, // creatures alive at once (the AI budget; 60 until 2026-12-29: the busiest 5 × 5 chunks ask for 87, old Providence's, and 27 more of them cost a step 0.2 to 0.4 ms of its 16.7: docs/LEVEL_DESIGN.md, "The open ground")
   snap: 4, // dungeon cells and origins align to this grid...
   meshCell: 1, // ...and so does the terrain mesh, whose vertices keep the lantern's vertex-lit pool round
   blend: 32, // neighbouring regions' terrain blends across this band

@@ -12,7 +12,7 @@ import { fightAction } from '../src/systems/fightActions';
 import { callsForLaudanum } from '../src/ui/mindHud';
 import { applyLevels } from '../src/systems/levels';
 import { stepGame } from '../src/systems/game';
-import { setLock } from '../src/systems/lockOn';
+import { candidates, setLock } from '../src/systems/lockOn';
 import { shapeOf } from '../src/systems/hurtParts';
 import { hasStance, strikeAt } from '../src/systems/stance';
 import { minionsOf } from '../src/systems/specials';
@@ -212,6 +212,8 @@ export function driveBot(g: Game, boss: Entity, frames: number, stopAtHit = fals
     if (style.waive?.includes('petrify')) g.reality.petrify = 0;
     if (style.waive?.includes('roots') && frame === 3) for (const r of propsOf('root')) c.health.get(r)!.hp = 0;
     if (frame === 2 && !style.smart) setLock(g, boss);
+    // (2027-01-02) A lock lost behind a pillar is taken again once the foe is in sight, as a person takes it: it was never taken again, so whoever was driven out of sight once (the Haunter's wings do it) struck past the foe for the rest of the fight.
+    if (frame > 2 && frame % 30 === 0 && g.lock.target === null && candidates(g).some((seen) => seen.id === focus && seen.visible)) setLock(g, focus);
     const want = new Set<Button>();
     const f = emptyInput();
     f.moveY = reach > 2.1 ? 1 : reach < 1.2 ? -0.5 : 0;
