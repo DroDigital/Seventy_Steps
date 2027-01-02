@@ -258,7 +258,10 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
         const it = (v.target !== null && g.ecs.c.transform.get(v.target)?.pos) || v.spot!;
         const a = Math.atan2(it.x - me.x, it.z - me.z);
         if (m.done === 0) {
-          const at = [0.5, -0.5, 0.15, 0.9, -0.9].map((o) => ({ x: me.x + Math.sin(a + o) * 2.3, y: me.y, z: me.z + Math.cos(a + o) * 2.3 })).find((p) => footAt(g, p.x, p.z) !== null);
+          const lens = Math.atan2(me.x - sight.eye.x, me.z - sight.eye.z);
+          const places = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6].flatMap((o) => [1.3, 1.7, 1.05].map((d) => ({ o: Math.abs(wrapAngle(a + o - lens)), x: me.x + Math.sin(a + o) * d, z: me.z + Math.cos(a + o) * d }))).filter((p) => footAt(g, p.x, p.z) !== null);
+          const shows = (p: { o: number }): boolean => p.o > 0.75 && p.o < 1.7; // (beside him, in the light of the lantern: a warning nobody sees is none)
+          const at = places.find((p) => shows(p) && bareAt(p.x, p.z)) ?? places.find(shows) ?? places[0];
           if (!at) return false;
           w.go(at.x, at.z, gap(w) > 5 ? run * 0.7 : pace * 1.5, 0.15);
           [m.done, m.next] = [1, 7];
@@ -379,7 +382,9 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       const from = Math.atan2(w.x - at.x, w.z - at.z);
       const d = Math.hypot(w.x - at.x, w.z - at.z);
       if (s >= does - 0.3) {
-        const face = { x: at.x + Math.sin(from) * 0.22, y: Math.min(me.y + 1.7, faceOf(v.target!)), z: at.z + Math.cos(from) * 0.22 };
+        const whose = g.ecs.c.transform.get(v.target!)!; // (its head goes before the middle of it: a thing on all fours was sat upon)
+        const before = 1.1 * (g.ecs.c.body.get(v.target!)?.radius ?? 0.3);
+        const face = { x: at.x + Math.sin(from) * 0.22 + Math.sin(whose.yaw) * before, y: Math.min(me.y + 1.7, faceOf(v.target!)), z: at.z + Math.cos(from) * 0.22 + Math.cos(whose.yaw) * before };
         if (d < 3.2) w.leap(face, face.y - w.y + 0.06, Math.max(0.12, does - s));
         m.done = 1;
       } else w.go(at.x + Math.sin(from) * 1.3, at.z + Math.cos(from) * 1.3, Math.min(7.5, Math.max(w.build.run, (d - 1.3) / Math.max(0.1, does - 0.3 - s))), 0.05);
