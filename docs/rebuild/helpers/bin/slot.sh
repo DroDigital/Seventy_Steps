@@ -14,10 +14,10 @@ left() { # megabytes that are not in use (what the kernel keeps of files counts 
 }
 began=$(date +%s)
 while :; do
+  if [ "$(left)" -lt $need ] && [ $(( $(date +%s) - began )) -lt 720 ]; then sleep 3; continue; fi # (it waits for room without holding a place)
   for i in $(seq 1 $n); do
     exec 9>"$S/slots/$kind.$i"
     if flock -n 9; then
-      while [ "$(left)" -lt $need ] && [ $(( $(date +%s) - began )) -lt 720 ]; do sleep 3; done
       waited=$(( $(date +%s) - began )); [ $waited -gt 5 ] && echo "slot.sh: waited $waited s for a $kind; $(left) MB free" >&2
       "$@" # it holds the lock too: a browser left over by a killed run still counts as one
       code=$?
