@@ -12,15 +12,15 @@ from wear_retouch import lab, ramp
 NIGHT, CLOUD, LAND, STEEL = (44, 56, 78), (196, 208, 220), (14, 17, 24), (126, 138, 152)  # what stands in the metal: a sky, what drifts in it, the dark under it
 PLATE = np.array([0.0, 0.26, 0.965], np.float32)  # the way the bright plate looks, the upper one ahead
 FACES = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, -1], [0.0, -0.05, 1.0], PLATE], np.float32)
-IVORY = (196, 190, 178)
 TALONS = (((-0.634, 0.08, -0.198), (0.055, 0.105, 0.055)), ((-0.687, 0.30, 0.05), (0.068, 0.100, 0.048)),  # each one's middle, and how far it reaches from there
           ((-0.510, 0.11, 0.317), (0.085, 0.095, 0.055)), ((-0.715, 0.337, -0.109), (0.098, 0.066, 0.048)))
 TILT = (-0.35, 0.30, 0.20, 0.10, -0.24, 0.16, -0.10)  # how the land lies in each plate of the box, and how high: no two alike
 HIGH = (0.38, -0.22, 0.0, 0.0, 0.12, 0.10, 0.35)
 MIDDLE, AHEAD = (0.0019, 0.9138, 0.021), (0.010, 0.413, 0.911)  # of its face as generated, looking up: where it is, and the way it looks
 HOLE = (-0.0020, -0.0040)  # the orifice's own middle on it: to its left, and up
-COMB = (66, 42, 74)  # the comb's own purple (the picture 'yekubian_comb')
-FLESH, RIM, LIP, THROAT = (190, 164, 165), (124, 98, 122), (76, 51, 72), (26, 17, 26)
+COMB = (64, 50, 66)  # the comb's own purple, and duller: where it is light the game gives it back twice as strong
+HIDE, CREASE = (168, 166, 164), (178, 150, 148)  # its pale grey, and what lies in the folds of it
+FLESH, RIM, LIP, THROAT = (190, 164, 165), (124, 98, 122), (72, 52, 66), (26, 17, 26)
 
 
 def _box(p):
@@ -66,7 +66,8 @@ def _face(p):
     """“a disc-like, apparently eyeless, cilia-fringed head bearing a purple central orifice”: the orifice came an even violet to its very floor, and in the game
     lay on the disc like the iris of an eye. It is a throat now: wet dark purple at the lip, black down in it. And the disc came as pale as porcelain, and
     burnt white by a lantern: flesh, pinker and duller than the hide, its rim a dull purple; its folds are a little deeper and its wet gleams are as they came.
-    And the foot of the “curious purple comb” is the comb's purple, not ink blue."""
+    And the foot of the “curious purple comb” is the comb's purple, not ink blue.
+    The hide itself was lavender: it is “pale-grey”, a little pink where it creases, every fold and wet gleam of it as they came."""
     q, n = p.at
     ahead = np.array(AHEAD, np.float32) / np.linalg.norm(AHEAD)
     up = np.cross(ahead, [1.0, 0.0, 0.0])
@@ -87,7 +88,9 @@ def _face(p):
     p.dye(FLESH, 0.85, disc)
     rim = disc * ramp(0.080, 0.098, far)
     p.light(0.74, rim * (1.0 - 0.5 * gleam)).dye(RIM, 0.9, rim)
-    p.light(0.50, lip * (1.0 - 0.6 * ramp(0.86, 0.95, came) * (1.0 - throat))).dye(LIP, 0.95, lip, least=0.6)
+    p.light(0.43, lip * (1.0 - 0.6 * ramp(0.86, 0.95, came) * (1.0 - throat))).dye(LIP, 0.95, lip, least=0.6)
+    hide = (1.0 - np.maximum(disc, throat)) * (1.0 - ramp(0.030, 0.046, p.strength)) * p.hue(288, 70)  # (the comb's foot and the red spikes' roots are of a stronger colour)
+    p.dye(HIDE, 0.88, hide).dye(CREASE, 0.75, hide * ramp(0.52, 0.36, p.L))
     foot = ramp(0.024, 0.040, p.strength) * p.hue(288, 40) * ramp(0.13, 0.15, np.linalg.norm(off, axis=-1))
     p.dye(COMB, 0.9, foot)
     deep = throat * ramp(0.006, -0.030, high)
@@ -98,11 +101,12 @@ def _face(p):
 
 def _arm(p):
     """Its fore legs, held as arms: the generator carved them of bone, with deep black hollows between the joints. A worm's limb has none, and on its slighter
-    joints they lay as black splinters: they are the bone's own shade now. The talons are black, as they came."""
+    joints they lay as black splinters: they are the limb's own shade now. The talons are black, as they came. And they were bone white on a grey worm, as if
+    another beast had lent them: they are of the hide's own pale grey, a tenth less light."""
     talon = np.maximum.reduce([p.ball(at, wide, 0.25) for at, wide in TALONS])
     hollow = (1.0 - talon) * ramp(0.60, 0.34, p.L)
     p.L = p.L + 0.70 * (0.54 - p.L) * hollow
-    p.dye(IVORY, 0.7, hollow)
+    p.dye(HIDE, 0.9, 1.0 - talon).light(0.90, 1.0 - talon)
 
 
 MENDED = {'yekubian': _face, 'yekubian_box': _box, 'yekubian_arm': _arm}
