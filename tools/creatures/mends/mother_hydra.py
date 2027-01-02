@@ -6,6 +6,7 @@ colour was a greyish-green, though they had white bellies” (The Shadow over In
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 from wear_retouch import ramp
 
@@ -35,8 +36,13 @@ def _torso(p):
 
 
 def _tendril(p):
-    """Turquoise as painted china: the scales take her back's hue, their lights and darks and the gold of the suckers' rims stay."""
+    """Turquoise as painted china: the scales take her back's hue, their lights and darks and the gold of the suckers' rims stay. “They were mostly shiny and
+    slippery”: each scale has its wet edge, and the gaps between them are as dark as they are deep."""
     p.light(1.12, about=0.45).dye(SEA, 0.82, p.hue(200, 85))
+    scale = ramp(0.10, 0.25, p.L) * p.hue(150, 85)
+    fine = p.L - gaussian_filter(p.L, 9)
+    p.L = np.clip(p.L * (1.0 - 0.10 * scale) + scale * (2.6 * np.maximum(fine - 0.012, 0.0) + 1.1 * np.minimum(fine, 0.0)), 0.0, 0.97)
+    p.ab = p.ab * (1.0 - 0.55 * scale * ramp(0.03, 0.10, fine))[..., None]  # (a wet light is paler than the scale)
 
 
 def _neck(p):

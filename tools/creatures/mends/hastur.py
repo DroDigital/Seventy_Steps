@@ -15,6 +15,7 @@ from paint import _value_noise
 from wear_retouch import lab, ramp
 
 YELLOW, BROWN = (182, 151, 48), (92, 70, 36)
+SUNLIT = (236, 202, 84)  # the yellow where the light is full on it
 GREEN, ROSE, VIOLET = (72, 116, 104), (140, 76, 70), (94, 78, 124)  # the sea under Carcosa's cloud waves, the twin suns that sink in it, the dusk
 CHALK, ASH = (214, 208, 190), (92, 86, 78)
 DUST = (88, 83, 74)  # his hands
@@ -33,10 +34,18 @@ def _stained(p, q, most):
         p.dye(colour, most * fold, ramp(0.57, 0.72, spread), least=0.5)
 
 
+def _gilt(p):
+    """The brightest of the cloth stays yellow: a light so strong that no yellow is left in it came out of the night as a cold white patch on his hood."""
+    bright = ramp(0.74, 0.86, p.L)
+    p.L = np.where(p.L > 0.78, 0.78 + 0.45 * (p.L - 0.78), p.L)
+    p.dye(SUNLIT, 0.9, bright)
+
+
 def _robe(p):
     """The King in Yellow. It came greenish behind, and slate and violet low in the middle of its front, where it shows between the tatters."""
     up = p.at[0][..., 1]
     p.evened(0.60, 0.75, ramp(0.02, 0.07, up) * ramp(0.24, 0.30, p.L), wide=0.12, most=1.7).dye(YELLOW, 0.90)
+    _gilt(p)
     _stained(p, p.at[0] * np.array([6.0, 3.0, 6.0]), 0.34)
 
 
@@ -46,6 +55,7 @@ def _sleeve(p):
     whole = ramp(0.05, 0.20, up)
     p.evened(0.57, 0.80, ramp(0.03, 0.16, up), wide=0.10, most=1.8).light(1.08, about=0.55)
     p.dye(BROWN, 0.85, 1.0 - whole).dye(YELLOW, 0.92, whole)
+    _gilt(p)
     _stained(p, p.at[0] * np.array([7.0, 3.5, 7.0]), 0.36)
 
 

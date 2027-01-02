@@ -13,8 +13,8 @@ from wear_retouch import ramp
 SLATE = (74, 78, 84)  # what the most of him came as
 TAR = (74, 59, 48)  # what shows where a dome is drawn thin: “black as tar is, that shows brown at its thin edge” (his sheet)
 GUM, IVORY, STAIN = (74, 58, 78), (196, 184, 152), (92, 72, 52)
-GLEAM = 160.0, 68.0  # degrees round a dome (from +z toward +x) and up it that its gleam stands
-SECOND = 190.0, 36.0  # the streak beside it
+GLEAM = 0.0, 62.0  # degrees round a dome (from +z toward +x) and up it that its gleam stands: so it looks up and forward on the three before him, and straight up
+SECOND = 180.0, 82.0  # on the great one behind, as he lies (azathoth_rig.DOMES); and the streak beside it
 
 # His teeth: the rows, from the lips in: how far in their roots stand (a mouth one high), how many there are round it, how long they are
 ROWS = (0.075, 27, 0.056), (0.135, 32, 0.054), (0.196, 24, 0.050)
