@@ -43,6 +43,7 @@ for (const id of ids) {
         q.pos = { x, y: g.world.ground(x, z), z }; q.prev = { ...q.pos }; q.yaw = q.prevYaw = yaw; window.fxlab.skip(4); return { x, z, yaw };
       }
       if (id === 'tallman') {
+        { const k = await import('/src/systems/coop.ts'); if (g.coop) { k.leaveCompanion(g); window.fxlab.skip(30); } }
         const m = await import('/src/render/finaleMan.ts'); const man = m.tallMan(); man.root.position.set(x, g.world.ground(x, z), z); man.root.rotation.y = yaw; window.scene.add(man.root);
         man.writhe(3.2, 0); off(p.pos); p.prev = { ...p.pos }; window.fxlab.skip(6); window.__man = man; return { x, z, yaw };
       }
