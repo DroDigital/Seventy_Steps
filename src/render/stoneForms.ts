@@ -10,7 +10,7 @@ import type { Rng } from '../core/rng';
 import type { GraveForm, MonolithForm, PillarForm, PropLook } from '../data/propLooks';
 import type { Prop } from '../world/props';
 import { box, tileUv, tint } from './meshKit';
-import { scaleRgb, type Rgb } from './palette';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { cyl, join, lump, scatter, topCoat } from './propKit';
 import type { Piece } from './propShapes';
 
@@ -64,7 +64,75 @@ export function fluted(r0: number, r1: number, h: number, flutes: number, c: Rgb
   return g;
 }
 
+/** A phase of the moon as it is cut in relief: `k` from -1 (the thin old one) by 0 (full) to 1 (the thin new one), `r` across, standing out `deep` from the plane z = 0. */
+function phaseCut(k: number, r: number, deep: number, c: Rgb): THREE.BufferGeometry {
+  const N = 9;
+  const side = k < 0 ? -1 : 1;
+  const shape = new THREE.Shape();
+  for (let i = 0; i <= N; i++) { // round its lit limb...
+    const a = Math.PI * (i / N);
+    const [x, y] = [side * r * Math.sin(a), r * Math.cos(a)];
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  for (let i = N - 1; i > 0; i--) { // ...and back along the line between its day and its night
+    const a = Math.PI * (i / N);
+    shape.lineTo(side * r * (2 * Math.abs(k) - 1) * 0.86 * Math.sin(a), r * Math.cos(a));
+  }
+  shape.closePath();
+  return tint(new THREE.ExtrudeGeometry(shape, { depth: deep, bevelEnabled: false, curveSegments: 1 }), c);
+}
+
+/**
+ * A column of the Dreamlands (2027-01-02; a broken one stood by the slopes of Hatheg-Kla as a black slab with nothing on it): pale marble, so that the moon finds one side of it; deep in its flutes and green at its
+ * foot; and round it, two thirds of the way up, a smooth band with the phases of the moon cut in it.
+ */
+function moonsColumn(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
+  const marble = scaleRgb(mixRgb(c, [0.8, 0.78, 0.86], 0.6), 1.75); // (polished, and paler than any stone: with the moon behind it, it had no light but the sky's, and was black whatever was cut in it)
+  const foot = 0.5;
+  const band = [foot + (p.h - foot) * 0.5, foot + (p.h - foot) * 0.5 + Math.max(0.5, p.w * 0.85)] as const;
+  const h = rng() < 0.4 ? Math.min(p.h, band[1] + 0.5 + rng() * 1.1) : p.h;
+  const [whole, salt, FLUTES, r0, r1] = [h === p.h, rng() * 100, 14, p.w * 0.95, p.w * 0.8];
+  const top = whole ? h - 0.5 : h;
+  const radius = (y: number): number => r0 + (r1 - r0) * ((y - foot) / (p.h - foot)) ** 1.4;
+  const ys = [foot, foot + 0.12, foot + 0.3, band[0] * 0.55 + foot * 0.45, band[0] - 0.14, band[0] - 0.02, band[0], band[1], band[1] + 0.02, band[1] + 0.14, (band[1] + top) / 2, top - 0.3, top - 0.12, top];
+  const rows = ys.filter((y, i) => i === 0 || y > ys[i - 1]!);
+  const shaft = tint(new THREE.CylinderGeometry(1, 1, 1, FLUTES * 2, rows.length - 1, true), marble);
+  const [pos, col] = [shaft.getAttribute('position'), shaft.getAttribute('color')];
+  for (let i = 0; i < pos.count; i++) {
+    const y = rows[Math.round((pos.getY(i) + 0.5) * (rows.length - 1))]!;
+    const k = Math.round((Math.atan2(pos.getX(i), pos.getZ(i)) / (Math.PI * 2)) * FLUTES * 2 + FLUTES * 2) % (FLUTES * 2);
+    const a = (k / (FLUTES * 2)) * Math.PI * 2;
+    const plain = (y >= band[0] && y <= band[1]) || y <= foot + 0.12 || (whole && y >= top - 0.12);
+    const sunk = !plain && k % 2 === 1;
+    const r = radius(y) * (y >= band[0] && y <= band[1] ? 1.05 : sunk ? 0.84 : 1);
+    const torn = !whole && y === top ? scatter(k, 0, 0, salt) * Math.min(0.9, top - band[1] - 0.3) : 0; // (its break never reaches the band)
+    const moss = Math.max(0, 1 - (y - foot) / 1.3) * 0.62;
+    // Its arrises are worn bright and its flutes are dark: that is seen by night, where the whole of it would be one black.
+    const bright = (sunk ? 0.5 : plain ? 1.5 : 2.2) * (0.9 + 0.2 * scatter(k, Math.round(y * 9), 1, salt));
+    const own = scaleRgb(mixRgb(marble, [0.3, 0.38, 0.33], moss), bright);
+    pos.setXYZ(i, Math.sin(a) * r, y - torn, Math.cos(a) * r);
+    col.setXYZ(i, own[0], own[1], own[2]);
+  }
+  shaft.computeVertexNormals();
+  const parts: THREE.BufferGeometry[] = [tileUv(shaft, Math.PI * (r0 + r1), h)];
+  const mossy = mixRgb(marble, [0.3, 0.38, 0.33], 0.5);
+  parts.push(box(p.w * 2.6, 0.36, p.w * 2.6, 0, 0.14, 0, scaleRgb(mossy, 0.8)), cyl(p.w * 1.16, p.w * 1.2, 0.1, 20, scaleRgb(mossy, 0.92)).translate(0, 0.32, 0), cyl(p.w * 1.1, p.w, 0.09, 20, mossy).translate(0, 0.42, 0));
+  const many = 8;
+  const size = (band[1] - band[0]) * 0.34;
+  for (let n = 0; n < many; n++) {
+    const phase = (n / many) * 2 - 1 + 1 / many; // from the old moon round to the new, the full one in the midst
+    const cut = phaseCut(phase, size, 0.07, scaleRgb(marble, 2.3));
+    const y = (band[0] + band[1]) / 2;
+    parts.push(tileUv(cut, 1, 1).translate(0, y, radius(y) * 1.05 * Math.cos(Math.PI / (FLUTES * 2)) - 0.02).rotateY((n / many) * Math.PI * 2 + salt));
+  }
+  if (whole) parts.push(cyl(r1, p.w * 1.24, 0.36, 20, scaleRgb(marble, 0.94)).translate(0, top, 0), box(p.w * 2.5, 0.22, p.w * 2.5, 0, p.h - 0.06, 0, scaleRgb(marble, 1.05)));
+  else parts.push(tint(new THREE.CircleGeometry(r1 * 0.94, 12).rotateX(-Math.PI / 2).translate(0, top - Math.min(0.5, (top - band[1]) * 0.7), 0), scaleRgb(marble, 0.6))); // (its heart, where it broke)
+  return join(parts);
+}
+
 export function pillarOf(form: PillarForm, p: Prop, rng: Rng, c: Rgb): Piece[] {
+  if (form === 'moons') return [{ mat: 'stone', geo: moonsColumn(p, rng, c) }];
   const broken = rng() < 0.4 ? p.h * (0.5 + 0.3 * rng()) : p.h;
   const whole = broken === p.h;
   const parts: THREE.BufferGeometry[] = [];

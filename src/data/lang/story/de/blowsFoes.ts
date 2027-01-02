@@ -49,6 +49,7 @@ export const DE_BLOWSFOES: StoryTable = {
   being_from_beyond: {
     "It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.": "Es wirft sich auf euch und schließt sich über euch, wie die Dinge von jenseits einander verschlingen. Kein Block hält es auf; rollt, wenn es sich sammelt.",
     "Its whole mass quivers out all round it at once. Step back past its reach, or roll through it.": "Seine ganze Masse zuckt auf einmal rings um es hervor. Tretet über seine Reichweite hinaus zurück, oder rollt hindurch.",
+    "It drifts straight through you, as its kind go through walls. Step out of its line; a guard takes the worst of it.": "Es treibt geradewegs durch euch hindurch, wie seinesgleichen durch Mauern gleiten. Tretet aus seiner Bahn; eine Deckung nimmt das Schlimmste ab.",
   },
   deep_one: {
     "One long webbed paw rakes across from its crouch, the claws first. Guard it, or step back a pace.": "Eine lange Schwimmhautpfote harkt aus der Hocke herüber, die Krallen voran. Blockt sie, oder tretet einen Schritt zurück.",

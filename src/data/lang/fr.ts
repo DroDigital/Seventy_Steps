@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { FR_KEEPSAKES } from './keepsakes/fr';
+import { FR_AILS } from './ails/fr';
 import { FR_COOP } from './coop/fr';
 import { FR_LOOT } from './loot/fr';
 import { FR_OILS } from './oils/fr';
@@ -467,7 +468,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'hint.transfer': "À un Signe des Anciens, ouvrez Armes et choisissez Déplacer le renforcement. Déplacer des niveaux coûte des Échos et peut demander des éclats. Le renforcement direct utilise des pierres-étoiles ou des éclats.",
   'hint.gun': "{shoot} tire au revolver. Il contient six balles, et {reload} le recharge avec celles que vous portez. Il frappe le plus fort de près, moins avec la distance, et manque les petites cibles de loin. Des balles gisent dans des caisses à travers le rêve et sont vendues par des marchands.",
   'hint.silver': "Les balles d’argent valent le plomb, et bien davantage contre ce qui fut un homme et ne l’est plus : goules, morts relevés, sorcières et sorciers qui n’ont pas voulu mourir. Le Bestiaire nomme ce que l’argent blesse. Appuyez sur {reload} barillet plein pour changer le plomb contre l’argent, et de nouveau pour revenir au plomb.",
-  'hint.oil': "{throw} lance une fiole d’huile de lampe ; elle éclate et brûle là où elle tombe. Verrouillez d’abord la cible pour la lancer sur un ennemi.",
+  'hint.oil': "{throw} lance une fiole d’huile de lampe ; elle éclate et brûle là où elle tombe, et vous brûle aussi si vous y restez. Verrouillez d’abord la cible pour la lancer sur un ennemi.",
   'hint.salts': "Un sel colore l’huile de lampe qui brûle et change ce qu’elle fait. {salt} en choisit un pour la prochaine fiole, puis le suivant, et après le dernier, l’huile pure. Chacun brûle de la couleur de ses cristaux : lancez-en un pour savoir ce qu’il fait d’autre.",
   'hint.grab': "Aucune garde n’arrête une saisie. Guettez l’ennemi qui se tend pour vous saisir et roulez pour l’éviter ({dodge}).",
   'hint.unmoored': "À la dérive, vous infligez moins de dégâts, en subissez davantage, récupérez votre endurance plus lentement et perdez peu à peu de la santé. Prenez du laudanum ({item}), trouvez une lampe ou un feu, ou reposez-vous pour retrouver vos esprits. Votre lanterne s’éteint lorsque vous êtes à la dérive et se rallume à votre rétablissement.",
@@ -530,5 +531,6 @@ export const FR: Readonly<Record<Key, string>> = {
   ...FR_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...FR_COOP, // local co-op's words (2026-11-30)
   ...FR_LOOT, // what the foes leave (2026-12-28)
+  ...FR_AILS, // the afflictions, the weapon oils and the holds (2026-12-29)
   ...FR_OILS, // the lantern and its oils (2026-12-28)
 };

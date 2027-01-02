@@ -221,7 +221,7 @@ over to the frog. "Them things never died excep' they was kilt violent": it is o
 |---|---|
 | "half batrachian"; "fish-frogs" | the trunk swollen and broad on a frog's haunches, the head as broad as the shoulders, a pouch at the throat |
 | "sometimes on two legs and sometimes on four" | it squats on all four, goes by a toad's hops, and rears on its haunches to strike |
-| "prodigious bulging eyes that never closed" | each ball half as big again and stood out of the head, a fish's wide pupil in a pale ring, catching a pale light (`MODEL_EYES`: the green of its 2D frames is not the tale's) |
+| "prodigious bulging eyes that never closed" | each ball half as big again and stood out of the head, a fish's wide pupil in a pale ring, catching a pale light (`EYE_LIGHTS`: the green of its 2D frames is not the tale's) |
 | "palpitating gills" | the red frills stood out at the neck, moving at rest |
 | "their long paws were webbed" | long wide paws, with webs of real skin between the fingers and the toes |
 | "the ridges of their backs were scaly" | the back's scales raised into one keel, pale edges over dark |
