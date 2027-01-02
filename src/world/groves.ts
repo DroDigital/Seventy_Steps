@@ -17,6 +17,7 @@ import { inlandWater } from './inlandWater';
 import { offHeart } from './landHeart';
 import { makeProp, type Prop } from './props';
 import { strandAt, surface } from './terrain';
+import { rowBy } from './traces';
 import { regionAt, regionRect } from './worldMap';
 import type { SpawnPoint } from './placements';
 
@@ -111,6 +112,27 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
     return g.kinds.find((k) => (left -= k.weight) < 0) ?? g.kinds[g.kinds.length - 1]!;
   };
 
+  /** By pairs along every road that is no street, `every` metres from pair to pair: each place that is fit for something of `half` metres. */
+  const alongRoads = ({ off, every }: { readonly off: number; readonly every: number }, half: number, plant: (x: number, z: number) => void): void => {
+    for (const road of ground.roads) {
+      if (road.street) continue;
+      let left = every / 2; // (metres on to the next pair)
+      for (let k = 1; k < road.pts.length; k++) {
+        const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
+        const long = Math.hypot(b.x - a.x, b.z - a.z);
+        for (; left < long; left += every) {
+          const [x, z] = [a.x + ((b.x - a.x) * left) / long, a.z + ((b.z - a.z) * left) / long];
+          const out = (road.width / 2 + off) / long;
+          for (const s of [-1, 1]) {
+            const [px, pz] = [x - (b.z - a.z) * out * s, z + (b.x - a.x) * out * s];
+            if (fit(px, pz, half, every * 0.6)) plant(px, pz);
+          }
+        }
+        left -= long;
+      }
+    }
+  };
+
   for (const g of grovesOf(planting)) {
     /** Whether a tree of these stands so far from the realm's heart. */
     const so = (x: number, z: number): boolean => !g.off || rng() < liked(g.off, offHeart(planting, x, z));
@@ -143,24 +165,7 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       had.push(p);
       grove(p.x, p.z, range(g.radius, rng()));
     }
-    for (const road of g.avenue ? ground.roads : []) {
-      if (road.street) continue;
-      const { off, every } = g.avenue!;
-      let left = every / 2; // (metres on to the next pair)
-      for (let k = 1; k < road.pts.length; k++) {
-        const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
-        const long = Math.hypot(b.x - a.x, b.z - a.z);
-        for (; left < long; left += every) {
-          const [x, z] = [a.x + ((b.x - a.x) * left) / long, a.z + ((b.z - a.z) * left) / long];
-          const out = (road.width / 2 + off) / long;
-          for (const s of [-1, 1]) {
-            const [px, pz] = [x - (b.z - a.z) * out * s, z + (b.x - a.x) * out * s];
-            if (fit(px, pz, 0.35, every * 0.6) && so(px, pz)) tree(g.kinds[0]!, px, pz, 0.4 + 0.3 * rng());
-          }
-        }
-        left -= long;
-      }
-    }
+    if (g.avenue) alongRoads(g.avenue, 0.35, (x, z) => void (so(x, z) && tree(g.kinds[0]!, x, z, 0.4 + 0.3 * rng())));
     for (let n = Math.round(g.groves * km2); n > 0; n--) grove(rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng(), range(g.radius, rng()));
     for (let n = Math.round(g.lone * km2); n > 0; n--) {
       const [x, z] = [rect.x0 + 10 + room * rng(), rect.z0 + 10 + deep * rng()];
@@ -169,6 +174,8 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   }
   const strew = (s: Solid): void => {
     const def = standDef(s.form).solid!;
+    const set = (px: number, pz: number, tall: number): void => put({ ...makeProp(def.kind, px, pz, rng, rng() * Math.PI * 2, [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form });
+    if (s.avenue) alongRoads(s.avenue, def.w * s.tall[1], (px, pz) => void (rng() < s.avenue!.left && set(px, pz, range(s.tall, rng()))));
     let left = Math.round(s.per * km2);
     for (let tries = left * 24; tries > 0 && left > 0; tries--) {
       const [x, z] = [rect.x0 + 8 + (rect.x1 - rect.x0 - 16) * rng(), rect.z0 + 8 + (rect.z1 - rect.z0 - 16) * rng()];
@@ -180,19 +187,21 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       if (rng() >= wants) continue;
       const many = s.many?.[Math.floor(rng() * s.many.length)] ?? 1;
       const turn = rng() * Math.PI * 2;
+      const row = s.rows ? rowBy(planting.traces, x, z, turn) : null;
       let first = true;
       for (let k = 0; k < many && left > 0; k++) {
         const tall = range(s.tall, k ? 0.5 * rng() : 0.45 + 0.55 * rng());
         const half = Math.max(def.w, def.d ?? 0) * tall;
         const away = k ? (half * 2 + 1.4) * (0.9 + 0.5 * rng()) : 0;
-        const [px, pz] = [x + Math.sin(turn + k * 2.4) * away, z + Math.cos(turn + k * 2.4) * away];
+        const on = (k - (many - 1) / 2) * (s.rows ?? 0);
+        const [px, pz] = row ? [row.at.x + Math.sin(row.along) * on, row.at.z + Math.cos(row.along) * on] : [x + Math.sin(turn + k * 2.4) * away, z + Math.cos(turn + k * 2.4) * away];
         if (!fit(px, pz, half, half + (k ? 0.9 : 2.2))) {
-          if (first) break;
+          if (first && !row) break;
           continue;
         }
         first = false;
         left--;
-        put({ ...makeProp(def.kind, px, pz, rng, rng() * Math.PI * 2, [def.w * tall, (def.d ?? 0) * tall, def.h * tall]), form: s.form });
+        set(px, pz, tall);
       }
     }
   };

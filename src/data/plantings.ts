@@ -20,9 +20,10 @@ import { YUGGOTH } from './plantings/yuggoth';
  * - `road`: metres from a road's edge; `over`: metres over the nearest water; `high`: metres over the sea;
  * - `hollow`: metres it lies under the land ten metres about it (a valley's line, where a spring comes down; less than nothing on a crest);
  * - `creek`: metres from the middle of the nearest of the runnels that wind over flat land and part (they are not in the ground: what likes or shuns them draws them);
+ * - `trace`: metres from the nearest wall of the town that lies under the land (`Planting.traces`), where one does;
  * - `off`: metres from the middle of what the whole realm is laid round (`Planting.heart`), where it is.
  */
-export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'hollow' | 'creek' | 'off';
+export type Measure = 'slope' | 'shade' | 'wall' | 'road' | 'over' | 'high' | 'hollow' | 'creek' | 'trace' | 'off';
 
 /** How a place likes a measure: nothing at the first number, wholly at the second; and, where four are given, wholly up to the third and no more at the fourth. */
 export type Like = readonly [none: number, all: number] | readonly [none: number, all: number, still: number, over: number];
@@ -129,6 +130,23 @@ export interface Solid {
   readonly many?: readonly number[];
   readonly tall: readonly [number, number];
   readonly likes?: Readonly<Partial<Record<'slope' | 'shade' | 'over' | 'high' | 'off', Like>>>;
+  /** Those of one company stand in a line, so many metres one from the next: along a wall of what lies under the land (`Planting.traces`), where there is any. */
+  readonly rows?: number;
+  /** And they stand by pairs along every road of the land (`Groves.avenue`); this share of them is there still. */
+  readonly avenue?: { readonly off: number; readonly every: number; readonly left: number };
+}
+
+/**
+ * What lies under the land and is told by what grows over it, as a field tells where a wall stood: a town's blocks, square, all turned one way, a street between each two and the next. Of their walls a share is
+ * seen, and of each of those not every metre (world/traces.ts).
+ */
+export interface Traces {
+  /** The bearing its streets run on (radians), and square to it. */
+  readonly turn: number;
+  /** Metres from the middle of a street to the next one's, and how broad a street is. */
+  readonly block: number;
+  readonly street: number;
+  readonly shown: number;
 }
 
 /** What climbs, and what hangs (render/planting/climbers.ts): the form, and the share of such things that bear it. */
@@ -153,6 +171,7 @@ export interface Planting {
   readonly places: readonly Place[];
   /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
   readonly combed?: { readonly to: number; readonly wander: number };
+  readonly traces?: Traces;
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
    * bands of what stands in it, so that each is a bed.
@@ -169,7 +188,7 @@ export interface Planting {
   readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
 }
 
-/** Whether a realm asks for a measure at all: two of them are worked out only where they are wanted. */
+/** Whether a realm asks for a measure at all: three of them are worked out only where they are wanted. */
 export const measures = (p: Planting, m: Measure): boolean => p.places.some((q) => m in q.likes || q.by?.of === m);
 
 /** What is the same for every planted realm. */
