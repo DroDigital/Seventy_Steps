@@ -305,9 +305,10 @@ function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: nu
   jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
   const sinks = goes / root; // (the hips of a giant do not jump)
   jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * Math.sqrt(root), stays);
-  if (!feet || !free || felt < 0.05) return;
+  if (!feet || !free) return;
   const low = w.at[1] < p[k + 1];
-  if (low || w.heavy) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * (low ? 1 : LAMED.high));
+  if (low) feet.snatch(limb, LAMED.over * root, Math.max(LAMED.lift * leg.length * Math.min(1.4, felt), LAMED.knocked * goes), LAMED.starts, w.way[0] * goes, w.way[2] * goes); // (knocked from under it, and that whether it feels it or not)
+  else if (w.heavy && felt > 0.05) feet.snatch(limb, LAMED.over * root, LAMED.lift * leg.length * Math.min(1.4, felt) * LAMED.high, LAMED.starts);
 }
 
 /** What it does as a wound is taken, that says how much of all this there is. */

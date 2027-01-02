@@ -37,6 +37,7 @@ interface Step {
   over: number; // the seconds it takes
   high: number; // how high it goes
   was: number; // how far through a swing it was as this began: of one that was in the air already
+  starts?: number; // how soon it is off the ground, where it is not as a foot is that is set right of its own will (1: in the middle of it; the less, the sooner)
   on: readonly [x: number, z: number] | null; // of a foot that was in the air as the body stopped: how much further on it comes down than where it is to stand
 }
 
@@ -101,8 +102,8 @@ export interface Feet {
   lies(i: number, x: number, z: number, yaw: number | null, high: number): void;
   /** The phase of `gait` it best sets off at from where its feet stand: one of them ready to swing, the one on the side it goes to if it may. */
   sets(gait: Gait, pace: Pace): number;
-  /** Foot `i` is snatched up from where it stands, `high` metres, and set down there again `over` seconds later (it was struck). */
-  snatch(i: number, over: number, high: number): void;
+  /** Foot `i` is snatched up from where it stands, `high` metres, and set down there again `over` seconds later; struck, it `starts` from the ground at once, knocked off (x, z), metres to the body's left and ahead. */
+  snatch(i: number, over: number, high: number, starts?: number, x?: number, z?: number): void;
   /** All of it is thrown off its feet: for so many seconds none of them is on the ground, and they go with the body. */
   flung(over: number): void;
   /** Foot `i` goes out, `x` and `z` metres from where it is to stand, to catch a body that is knocked off its balance; and back once it has stood there: `stays` seconds from now. */
@@ -116,6 +117,7 @@ export interface Feet {
 }
 
 const NOWHERE = [0, 0] as const;
+const FURTHEST = 27 / 4; // how fast a thing has to be started to come one unit off before it is back where it was (`fade`), in the time it has for that
 const NOT = [0, 0, 0, 0] as const;
 
 const E: [number, number] = [0, 0];
@@ -184,9 +186,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
       thrown = -Infinity;
       strain.fill(0);
     },
-    snatch(i, over, high) {
+    snatch(i, over, high, starts, x = 0, z = 0) {
       const foot = feet[i];
-      if (foot.down && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null };
+      if (starts && (x || z)) [foot.vx, foot.vz] = [(FURTHEST * x) / over, (FURTHEST * z) / over]; // (one that is in the air already as well)
+      if (foot.down && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null, starts };
     },
     flung(over) {
       thrown = Math.max(thrown, over);
@@ -377,7 +380,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         let tip = 0;
         let u = swung;
         if (foot.step) {
-          lift = foot.step.high * Math.sin(Math.PI * foot.step.at ** 0.8);
+          lift = foot.step.high * Math.sin(Math.PI * foot.step.at ** (foot.step.starts ?? 0.8));
           tip = treads[i].stick || leg.hand ? 0 : FEET.tip * Math.sin(2 * Math.PI * foot.step.at) * (1 - foot.step.at); // (a stick has no heel to come up first)
         } else if (foot.from !== null) { // (taken up part way through its swing, or before it, it is lifted as for a whole one)
           u = Math.max(0, swung - foot.from) / Math.max(1e-3, 1 - foot.from);
