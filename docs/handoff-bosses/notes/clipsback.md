@@ -49,3 +49,4 @@
 - 'a blow struck at its skin' fails in ss_e1's tree WITHOUT mine (theirs to mend: tell them).
 - Trying: GAZE.finds must not hurry a head that is quick already (hound 87 deg at tick 9; clip 36, judged 65). Yardstick fixed beforehand: rate over 400 bearings <= base 1.0%, not the 24 samples.
 - finds 1: 81/6479; finds 1 + hardly any lead: 72/6473; as committed 86/6502; base 65/6457 (SE ~9): no variant is a mend. 5 variants tried against the hound test in all, all dropped; code stays HEAD, test stays RED and is reported as such. 10 timeouts pass alone (9 files, 243/243).
+- FINAL: 8+ commits to HEAD, tree clean, game.mjs restored, tests: 2905 pass in the halves + 10 timeouts that pass alone + 1 red (bossSolid the_hound). Handing back.
