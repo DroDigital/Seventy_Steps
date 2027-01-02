@@ -6,7 +6,7 @@
  * from the dark, the Terrible Old Man's cutlasses and pendulums, the Gorgon's coils and dance.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const FIRST_MOVES = {
   dr_munoz: {
@@ -120,7 +120,7 @@ export const FIRST_MOVES = {
     haunter_snuff: own('darkness', { windup: 30, follow: 'haunter_plunge', by: 'wingL' }, 'It puts out the light and drops out of the dark at once. Roll the moment the light dies.'), // "A rising wind blew out most of the candles"
     haunter_plunge: link('dive', { windup: 20, lunge: 3.5, radius: 0.8, power: 0.6, by: 'mass' }),
     haunter_foetor: own('toxic_cloud', { windup: 40, rest: 300, cloud: { count: 1, radius: 2.2, life: 240, drift: 0.5, power: 0.12, over: true, look: 'miasma' }, by: 'mass', from: 'mouth' }, 'Its foetor wells out of it and sinks over the floor. Walk out of it, and keep out until it thins.'), // "an utterly unbearable foetor welled forth from the unseen heights, choking and sickening the trembling watchers" (2026-12-25, eased after it was played: the cloud 0.125 to 0.12, so that all of it still weighs no more than one whole blow)
-    haunter_wingbeat: own('wind_push', { windup: 28, arc: [70, -70], push: 4, power: 0.5, by: 'wings' }, 'Its wings drive you back into the dark. Guard, and keep to the light.'), // "the air trembled with a vibration as of flapping wings"
+    haunter_wingbeat: own('wind_push', { windup: 28, arc: [70, -70], push: 4, power: 0.9, by: 'wings' }, 'Its wings drive you back into the dark. Guard, and keep to the light.'), // "the air trembled with a vibration as of flapping wings"
     haunter_eclipse: own('closing_walls', { marks: { radius: 1.6, stagger: 2 }, by: 'mass', from: 'core' }, "The dark runs round the steeple's walls, fast. Come in toward it until the fuse has passed."), // "a great spreading blur of denser blackness"
   },
   terrible_old_man: {

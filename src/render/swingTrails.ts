@@ -2,12 +2,17 @@
  * The track of a blow (round 83; render only, read-only on the simulation): while the investigator's weapon is
  * cutting, the line its edge draws is left in the air for a fraction of a second, a dithered ribbon from the weapon's
  * farthest point to a point back along it, brightest at the point and fading with age, so the arc a blow takes and
- * how wide it was are seen. Nothing is drawn for a weapon at rest, a shot or a guard. Its geometry is one fixed ribbon
- * of the last few samples; it breaks at the start of each new blow.
+ * how wide it was are seen. An oil on the steel tints it (render/bladeCoat.ts). Nothing is drawn for a weapon at rest, a
+ * shot or a guard. Its geometry is one fixed ribbon through the last few samples, rounded between them
+ * (render/bodyTrails.ts `curve`); it breaks at the start of each new blow.
  */
 
 import * as THREE from 'three';
+import { COAT_FX } from '../data/ailLook';
 import { SWING_TRAIL } from '../data/fxTuning';
+import type { V3 } from '../core/geom';
+import { curve } from './bodyTrails';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
 
 const VERT = /* glsl */ `
@@ -73,13 +78,22 @@ interface Sample {
 /** How much of a sample is left `age` seconds after it was laid. */
 export const trailAlpha = (age: number): number => (age < 0 || age >= SWING_TRAIL.life ? 0 : (1 - age / SWING_TRAIL.life) ** 1.5 * SWING_TRAIL.alpha);
 
+/** The edge of a weapon that is cutting, in the world, and the colour of the oil on it (bladeCoat.ts). */
+export interface SwingEdge {
+  tip: THREE.Vector3;
+  base: THREE.Vector3;
+  oil?: Rgb;
+}
+
 export interface SwingTrails {
   /** Each drawn frame: the weapon's edge in world space while it is cutting, or null; `time` is render seconds. */
-  update(edge: { tip: THREE.Vector3; base: THREE.Vector3 } | null, time: number): void;
+  update(edge: SwingEdge | null, time: number): void;
 }
 
 export function createSwingTrails(scene: THREE.Scene): SwingTrails {
-  const n = SWING_TRAIL.samples;
+  const kept = SWING_TRAIL.samples;
+  const parts = SWING_TRAIL.between;
+  const n = (kept - 1) * parts + 1; // the rows of the ribbon
   const geo = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage);
   const alpha = new THREE.BufferAttribute(new Float32Array(n * 2), 1).setUsage(THREE.DynamicDrawUsage);
@@ -105,25 +119,35 @@ export function createSwingTrails(scene: THREE.Scene): SwingTrails {
 
   return {
     update(edge, time) {
+      if (edge) (material.uniforms.uColor.value as THREE.Color).setRGB(...(edge.oil ? mixRgb(SWING_TRAIL.color, scaleRgb(edge.oil, 1.15), COAT_FX.trail) : SWING_TRAIL.color));
       if (edge) {
         const last = samples[0];
         if (!last || last.tip.distanceToSquared(edge.tip) > 1e-6) {
           samples.unshift({ tip: edge.tip.clone(), base: edge.base.clone(), at: time, start: !was });
-          if (samples.length > n) samples.pop();
+          if (samples.length > kept) samples.pop();
         }
       }
       was = !!edge;
       while (samples.length && time - samples[samples.length - 1].at >= SWING_TRAIL.life) samples.pop();
       let used = 0;
-      for (const s of samples) {
-        const a = trailAlpha(time - s.at);
-        const i = used * 6;
-        [pos.array[i], pos.array[i + 1], pos.array[i + 2]] = [s.base.x, s.base.y, s.base.z];
-        [pos.array[i + 3], pos.array[i + 4], pos.array[i + 5]] = [s.tip.x, s.tip.y, s.tip.z];
-        alpha.array[used * 2] = alpha.array[used * 2 + 1] = a;
+      const row = (base: V3, tip: V3, at: number): void => {
+        pos.setXYZ(used * 2, base.x, base.y, base.z);
+        pos.setXYZ(used * 2 + 1, tip.x, tip.y, tip.z);
+        alpha.array[used * 2] = alpha.array[used * 2 + 1] = trailAlpha(time - at);
         used++;
-        if (s.start) break; // (a blow begins here: what is older is another blow's)
-      }
+      };
+      const begun = samples.findIndex((s) => s.start); // (a blow begins there: what is older is another blow's)
+      const of = begun < 0 ? samples : samples.slice(0, begun + 1);
+      of.forEach((s, i) => {
+        row(s.base, s.tip, s.at);
+        const on = of[i + 1];
+        if (!on) return;
+        const [before, after] = [of[i - 1] ?? s, of[i + 2] ?? on];
+        for (let k = 1; k < parts; k++) {
+          const t = k / parts;
+          row(curve(before.base, s.base, on.base, after.base, t), curve(before.tip, s.tip, on.tip, after.tip, t), s.at + (on.at - s.at) * t);
+        }
+      });
       mesh.visible = used >= 2;
       if (!mesh.visible) return;
       geo.setDrawRange(0, (used - 1) * 6);
