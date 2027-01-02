@@ -8,9 +8,9 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const kelp = (share: number, low = 0.09, high = 0.19): Grown => ({ form: 'kelp', share, tall: [low, high] });
 const mussels = (share: number): Grown => ({ form: 'mussels', share, tall: [0.06, 0.1] });
-const barnacles = (share: number): Grown => ({ form: 'barnacles', share, tall: [0.045, 0.085], thick: 0.7 });
+const barnacles = (share: number): Grown => ({ form: 'barnacles', share, tall: [0.045, 0.085] });
 const bones = (share: number): Grown => ({ form: 'bones', share, tall: [0.07, 0.11] });
-const anemones = (share: number, high = 0.26): Grown => ({ form: 'anemones', share, tall: [0.1, high], thick: 0.06 });
+const anemones = (share: number, high = 0.26): Grown => ({ form: 'anemones', share, tall: [0.1, high], few: 0.14 });
 const oarweed = (share: number, high = 0.9, thick = 0.62): Grown => ({ form: 'oarweed', share, tall: [0.42, high], thick });
 const lilies = (share: number, low = 0.6, high = 1.4, thick = 0.5): Grown => ({ form: 'lilies', share, tall: [low, high], thick });
 const pens = (share: number, high = 0.95, thick = 0.36): Grown => ({ form: 'pens', share, tall: [0.34, high], thick });
@@ -50,13 +50,13 @@ export const RLYEH: Planting = {
     },
     { // the hollows that kept the sea longest
       id: 'hollow', weight: 1, likes: { hollow: [0.28, 0.56] },
-      floor: [anemones(0.08), mussels(0.26), open(0.14), kelp(0.52)],
+      floor: [anemones(0.13), mussels(0.21), open(0.14), kelp(0.52)],
       drifts: [open(0.2), lilies(0.44, 0.7, 1.6, 0.66), open(0.14), worms(0.22)],
       tall: { share: 0.6, gathered: 42, of: [{ ...PALLS, share: 0.32 }, { ...VASES, share: 0.36 }, { ...SEA_LILIES, share: 0.2 }, { ...HOOPS, share: 0.12 }] },
     },
     { // "weedy Cyclopean masonry": in every angle of it
       id: 'foot', weight: 1.4, likes: { wall: [0.62, 0.84] },
-      floor: [kelp(0.48, 0.11, 0.21), mussels(0.2), anemones(0.05), kelp(0.27)],
+      floor: [kelp(0.46, 0.11, 0.21), anemones(0.12), mussels(0.15), kelp(0.27)],
       by: { of: 'wall', from: 1, to: 0.62 },
       runs: [
         [oarweed(0.6, 1), open(0.4)],

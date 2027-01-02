@@ -8,8 +8,8 @@ import type { Group, Grown, Planting } from '../plantings';
 
 const pelt = (share: number, low = 0.12, high = 0.23): Grown => ({ form: 'pelt', share, tall: [low, high] });
 const fallen = (share: number, low = 0.1, high = 0.18): Grown => ({ form: 'fallen', share, tall: [low, high] });
-const sinews = (share: number, high = 0.24): Grown => ({ form: 'sinews', share, tall: [0.13, high], thick: 0.5 });
-const clutch = (share: number, high = 0.22): Grown => ({ form: 'clutch', share, tall: [0.1, high], thick: 0.42 });
+const sinews = (share: number, high = 0.24): Grown => ({ form: 'sinews', share, tall: [0.13, high], few: 0.4 });
+const clutch = (share: number, high = 0.22): Grown => ({ form: 'clutch', share, tall: [0.1, high], few: 0.34 });
 const bracken = (share: number, high = 1.05, thick = 0.62): Grown => ({ form: 'bracken', share, tall: [0.5, high], thick });
 const ribs = (share: number, high = 1.05, thick = 0.24): Grown => ({ form: 'ribs', share, tall: [0.5, high], thick });
 const briers = (share: number, high = 1.3, thick = 0.5): Grown => ({ form: 'briers', share, tall: [0.6, high], thick });
@@ -95,7 +95,7 @@ export const BLACK_WOOD: Planting = {
   groves: [
     { groves: 0, lone: 0, radius: [1, 1], apart: 6, avenue: { off: 3.8, every: 7.5 }, kinds: [{ kind: 'tree', form: 'sinew', weight: 1, tall: [8, 11], stout: 1.5 }] }, // "close as ribs": pair by pair down the way in
     {
-      groves: 330, lone: 360, radius: [13, 27], apart: 4.1,
+      groves: 400, lone: 560, radius: [13, 27], apart: 4.1,
       kinds: [
         { kind: 'tree', form: 'sinew', weight: 0.46, tall: [7, 11.5], stout: 1.2 },
         { kind: 'pine', form: 'hemlock', weight: 0.24, tall: [9, 15] },
