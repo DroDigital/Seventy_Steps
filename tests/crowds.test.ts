@@ -9,6 +9,7 @@ import { DUNGEONS, type DungeonDef } from '../src/data/dungeons';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
 import { ofTheLand, thinLand } from '../src/world/crowds';
+import { isSpread } from '../src/world/openGround';
 import { layoutDungeon } from '../src/world/dungeonKit';
 import type { SpawnPoint } from '../src/world/placements';
 import { regionPlan } from '../src/world/regionPlan';
@@ -118,9 +119,9 @@ describe('the open land and its places', () => {
     }
   });
 
-  it('few of its posts are left out for it, and those that stay keep their ids', () => {
+  it('few of its posts are left out for it, and those that stay keep their ids (the open ground\'s own, laid after them: openGround.test.ts)', () => {
     for (const { region, posts } of plans) {
-      const ids = posts.filter(ofTheLand).map((s) => Number(s.id.split(':')[2]));
+      const ids = posts.filter((s) => ofTheLand(s) && !isSpread(s)).map((s) => Number(s.id.split(':')[2]));
       if (!ids.length) continue; // (the Stairs of Slumber have no land)
       expect(new Set(ids).size, region.id).toBe(ids.length);
       expect(ids.length / (Math.max(...ids) + 1), region.id).toBeGreaterThan(0.75); // (the piping dark, where nearly all are great, loses the most: a quarter)

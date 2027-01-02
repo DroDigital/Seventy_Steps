@@ -362,6 +362,13 @@ function fightOut(g: Game, foes: readonly Entity[], run: Pick<FightRun, 'id' | '
   return out;
 }
 
+/** A player set down in a world of its own (tests/landRuns.ts): given what `kit` holds, then asked each frame what they do against those who are at them. */
+export function fighter(g: Game, kit: Kit, persona: Persona, rng: Rng): (foes: readonly Entity[], frame: number) => InputFrame {
+  equipFor(g, kit);
+  const m: Mind = { rng, decided: new Map(), held: new Set(), side: 1, into: false, focus: g.player.id, hiding: false, drank: -Infinity };
+  return (foes, frame) => play(g, foes, persona, m, frame);
+}
+
 const hunts = (g: Game, e: Entity): void => void Object.assign(g.ecs.c.brain.get(e) ?? {}, { state: 'engage', target: g.player.id, cooldown: 0, aware: 1 });
 
 interface Numbers {

@@ -17,6 +17,7 @@ export const AI = {
   search: 7, // ...and looks about there this long before it goes home
   stalk: 0.55, // share of its pace a stirred creature closes in at
   lookEvery: [3, 7] as const, // an idle creature that keeps its post looks about every so often
+  busyLook: 0.7, // radians: one at its meal hardly turns from it, a watcher 2.4: the one can be come up behind (2026-12-29: data/openGround.ts)
   amble: 0.35, // share of its pace a foe on its rounds walks at (round 18: roam.ts; how far, its archetype's `roam`)...
   linger: [3, 9] as const, // ...and seconds it lingers, looking about, before it moves on
   rangedGap: 130, // frames a creature rests after a ranged blow before its next one (round 45: a skirmisher fired as fast as it swung); a blow at close quarters keeps only its own wait (2026-12-25)

@@ -307,7 +307,7 @@ export const WORLD = {
   load: 2, // chunks within this Chebyshev radius of the player's are loaded (5 × 5)...
   keep: 3, // ...and unloaded beyond this one (7 × 7)
   sliceMs: 2, // chunk generation budget per rendered frame
-  maxActive: 60, // creatures alive at once (the AI budget)
+  maxActive: 96, // creatures alive at once (the AI budget; 60 until 2026-12-29: the busiest 5 × 5 chunks ask for 87, old Providence's, and 27 more of them cost a step 0.2 to 0.4 ms of its 16.7: docs/LEVEL_DESIGN.md, "The open ground")
   snap: 4, // dungeon cells and origins align to this grid...
   meshCell: 1, // ...and so does the terrain mesh, whose vertices keep the lantern's vertex-lit pool round
   blend: 32, // neighbouring regions' terrain blends across this band

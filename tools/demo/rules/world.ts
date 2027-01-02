@@ -42,6 +42,8 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/seaSights.ts', decl: 'SEA_LIGHTS', shape: 'properties', keep: regions, mustRemove: false },
   { file: 'src/data/hours.ts', decl: 'HOUR_COLOURS', shape: 'properties', keep: regions },
   { file: 'src/data/regionPress.ts', decl: 'REGION_PRESS', shape: 'properties', keep: regions },
+  { file: 'src/data/openGround.ts', decl: 'OPEN_GROUND', shape: 'properties', keep: regions }, // (2026-12-29: how each realm's open ground is peopled, and who keeps to what of it)
+  { file: 'src/data/habitats.ts', decl: 'HABITATS', shape: 'properties', keep: kept('entities') },
   { file: 'src/data/ngPlusTuning.ts', decl: 'REGION_JOURNEYS', shape: 'properties', keep: regions },
   { file: 'src/data/placeNames.ts', decl: 'LEXICONS', shape: 'properties', keep: regions },
   { file: 'src/data/placeNames.ts', decl: 'TOLD', shape: 'properties', keep: regions },

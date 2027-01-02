@@ -2,6 +2,7 @@
 
 import type { Ailment } from './afflictions';
 import type { Coat } from './bladeOils';
+import type { Doing } from '../data/openGround';
 import type { Held } from './heldBlows';
 import type { Ecs, Entity } from '../core/ecs';
 import type { EventBus } from '../core/events';
@@ -136,6 +137,7 @@ export interface Brain {
   lookIn?: number; // frames before an idle creature next looks about or moves on
   roamTo?: XZ | null; // on its rounds: where it is ambling to (roam.ts)
   roamFor?: number; // frames it has left to get there
+  does?: Doing; // what it is about at its post, on the open ground (data/openGround.ts `STRAYS`)
   stuck?: number; // frames it has pushed without getting anywhere
   detour?: number; // frames it steps aside round what blocks it (the sign: which way)
   fallBack?: number; // frames it gives ground after its blow
