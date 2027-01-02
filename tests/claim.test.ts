@@ -35,10 +35,18 @@ function rides(g: Game): void {
   g.player.mount.active = FREE_MOUNT;
 }
 
+/** Nobody is about him; `seconds`: and nobody comes, which in Arkham they do before long. */
+function alone(g: Game, seconds = 0): void {
+  for (let s = 0; s <= seconds; s++) {
+    for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+    if (s < seconds) run(g, SIM.hz);
+  }
+}
+
 /** A street in Arkham where the lens can stand and see it over the roofs, and not the whole of it; nobody else is in it. */
 function intoTheStreet(g: Game): void {
   goTo(g, -72.1, 214, 0);
-  for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+  alone(g);
   const place = claimPlace(g.world, me(g).pos);
   expect([opens(place), place.wide]).toEqual([true, false]);
 }
@@ -87,10 +95,10 @@ describe('when the thing in the night sky comes', () => {
     const g = outside();
     intoTheStreet(g);
     minutes(g, CLAIM_WHEN.first + 1);
-    run(g, (CLAIM_WHEN.calm + 6) * SIM.hz);
+    alone(g, CLAIM_WHEN.calm + 6);
     expect([claimNears(g), g.overworld!.claiming]).toEqual([-1, undefined]);
     minutes(g, CLAIM_WHEN.saddle);
-    run(g, 2 * SIM.hz);
+    alone(g, 2);
     expect(claimNears(g)).toBeGreaterThan(0);
   });
 

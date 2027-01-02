@@ -122,7 +122,7 @@ const struck = new Score([
 
 const BEHIND = 1.25; // seconds before both hands are behind him
 const HEARD = { from: 1.1, to: 3.5 } as const; // seconds into it: for two of them the world has no sound
-const LOOKS = { from: 11, every: 17, long: 5.6 } as const; // seconds: between the things he does by himself
+const LOOKS = { from: 11, every: 43, long: 5.6 } as const; // seconds: between the things he does by himself
 
 export class HisBody {
   readonly act: Played;
