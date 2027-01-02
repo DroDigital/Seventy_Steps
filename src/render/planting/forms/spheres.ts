@@ -14,15 +14,15 @@ import { bearing, plus, unit, v, type Make, type Sprout } from '../sprout';
 import { turned, type Ring } from '../turned';
 
 const [BLACK, DEEP, TEAL, PEARL] = [hex('#0b1215'), hex('#17292d'), hex('#4f8085'), hex('#dbe6e4')];
-const [ROSE, GOLD] = [hex('#a98b86'), hex('#b5ab8c')];
+const [ROSE, GOLD, GREEN] = [hex('#9c5e52'), hex('#ab8f45'), hex('#48665a')]; // (the colours of the film on Yog-Sothoth's own globes, less the violet: shaders/globes.ts)
 
 const TURN = Math.PI * 2;
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
 
 /** The film's colours in their order: what one layer more of it does. */
 const film = (x: number): RGB => {
-  const at = (((x % 1) + 1) % 1) * 4;
-  const of = [TEAL, PEARL, ROSE, GOLD, TEAL] as const;
+  const at = (((x % 1) + 1) % 1) * 5;
+  const of = [TEAL, ROSE, GOLD, GREEN, DEEP, TEAL] as const;
   return mixed(of[Math.floor(at)]!, of[Math.floor(at) + 1]!, at % 1);
 };
 
@@ -88,7 +88,7 @@ function paint(b: Brush): void {
     const wrap = (s: number): number => clouds(300 + Math.cos(u * TURN) * 46, 300 + Math.sin(u * TURN) * 46 + y * 1.1, s, 9); // (no seam where it meets itself)
     const run = wrap(40) * 1.7 + t * 1.3;
     const band = ramp(0.35, 0.75, wrap(64));
-    const c = mixed(mixed(BLACK, DEEP, 0.3 + 0.7 * t), film(run), (0.1 + 0.42 * band) * (0.35 + 0.65 * ramp(0.05, 0.9, t)));
+    const c = mixed(mixed(BLACK, DEEP, 0.3 + 0.7 * t), film(run * 1.25), (0.2 + 0.62 * band) * (0.45 + 0.55 * ramp(0.05, 0.9, t)));
     const cap = ramp(0.74, 0.93, t) * (0.55 + 0.45 * ramp(0.3, 0.6, wrap(30)));
     const glint = ramp(0.045, 0.02, Math.hypot((u - 0.3) * 1.5, t - 0.74)) + ramp(0.035, 0.015, Math.hypot((u - 0.78) * 1.5, t - 0.7));
     return [mixed(mixed(c, mixed(TEAL, PEARL, 0.55), 0.55 * cap), PEARL, glint), 1];
@@ -197,7 +197,7 @@ function globe(b: Sprout, p: V3, r: number, rng: Rng, o: Look): void {
   });
 }
 /** And one from far off: a picture of it, upright. */
-const shown = (b: Sprout, p: V3, r: number, yaw: number, o: Make = {}): void => void b.strip([plus(p, v(0, 1, 0), -r), plus(p, v(0, 1, 0), r)], () => r, bearing(yaw + Math.PI / 2), 'globe', { normal: unit(v(Math.sin(yaw) * 0.6, 0.8, Math.cos(yaw) * 0.6)), ...o });
+const shown = (b: Sprout, p: V3, r: number, yaw: number, o: Make = {}): void => void b.strip([plus(p, v(0, 1, 0), -r), plus(p, v(0, 1, 0), r)], () => r, bearing(yaw + Math.PI / 2), 'globe', { light: [0.5, 0.68], normal: unit(v(Math.sin(yaw) * 0.6, 0.8, Math.cos(yaw) * 0.6)), ...o });
 
 const LIT = 0.5; // how far a globe shines of itself when the light is in it
 
@@ -220,7 +220,7 @@ const strung = (many: readonly number[], grows: readonly number[], bend: readonl
         const size = e.r * s;
         if (level === 0) globe(b, p, size, r, { fine: size > 0.07 ? 12 : size > 0.035 ? 9 : 6, at: e.at, heart: LIT, bob: 0.1 + 0.6 * e.at, light: 0.8 + 0.28 * e.at });
         else if (size > 0.055) globe(b, p, size, r, { fine: 6, at: e.at, heart: LIT, bob: 0.1 + 0.6 * e.at, light: 0.8 + 0.28 * e.at });
-        else shown(b, p, size * 1.05, 0.6 + e.at * 2.2, { phase: Math.min(0.996, e.at), heart: [LIT, LIT], bough: [0.1 + 0.6 * e.at, 0.1 + 0.6 * e.at], light: [0.8, 0.95] });
+        else shown(b, p, size * 1.05, 0.6 + e.at * 2.2, { phase: Math.min(0.996, e.at), heart: [LIT, LIT], bough: [0.1 + 0.6 * e.at, 0.1 + 0.6 * e.at], light: [0.5, 0.7] });
       }
     }
   },

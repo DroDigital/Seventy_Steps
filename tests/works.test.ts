@@ -7,7 +7,7 @@ import { segmentDistance } from '../src/world/roads';
 import { PLANTINGS } from '../src/data/plantings';
 import { REGIONS } from '../src/data/regions';
 import { ARCH_HALF, isWorkForm } from '../src/data/works';
-import { worldLayout } from '../src/world/placements';
+import { inDungeon } from '../src/world/terrain';
 import { regionPlan } from '../src/world/regionPlan';
 
 for (const [id, planting] of Object.entries(PLANTINGS)) {
@@ -38,8 +38,8 @@ for (const [id, planting] of Object.entries(PLANTINGS)) {
 
     it('leaves no stretch of a road with nothing high by it', () => {
       const high = props.filter((p) => p.h > 4);
-      const courts = worldLayout().arenas; // (a horror's court is kept clear, and has its own)
-      for (const r of plan.roads) for (const at of r.pts) if (!courts.some((a) => Math.hypot(a.x - at.x, a.z - at.z) < a.radius + 48)) expect(high.filter((p) => Math.hypot(p.x - at.x, p.z - at.z) < 40).length, `${at.x}, ${at.z}`).toBeGreaterThanOrEqual(2);
+      const within = (x: number, z: number): boolean => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => inDungeon(x + 30 * Math.cos((k * Math.PI) / 4), z + 30 * Math.sin((k * Math.PI) / 4))); // (a way through what was built under it has its walls by it)
+      for (const r of plan.roads) for (const at of r.pts) if (!within(at.x, at.z)) expect(high.filter((p) => Math.hypot(p.x - at.x, p.z - at.z) < 40).length, `${at.x}, ${at.z}`).toBeGreaterThanOrEqual(2);
     });
   });
 }
