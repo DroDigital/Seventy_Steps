@@ -6,16 +6,17 @@
  */
 
 import { ActiveHooks, ColliderDesc, EventQueue, JointData, RigidBodyDesc, RigidBodyType, World, type RigidBody } from '@dimforge/rapier3d';
+import { FALLEN } from './fallen';
 
 const STEPS = 24;
 
 export function rehearse(): void {
   const world = new World({ x: 0, y: -9.81, z: 0 });
-  world.integrationParameters.maxCcdSubsteps = 2;
+  world.integrationParameters.maxCcdSubsteps = 1;
   world.createCollider(ColliderDesc.cuboid(2, 0.5, 2).setTranslation(-2, -0.5, 0));
   world.createCollider(ColliderDesc.heightfield(4, 4, Float32Array.from({ length: 25 }, (_, i) => 0.05 * (i % 3)), { x: 4, y: 1, z: 4 }).setTranslation(2, 0, 0));
   world.createCollider(ColliderDesc.cylinder(1, 0.3).setTranslation(0, 1, 1));
-  const loose = (x: number, y: number, z: number): RigidBody => world.createRigidBody(RigidBodyDesc.dynamic().setTranslation(x, y, z).setLinvel(0, -3, 0.5).setCcdEnabled(true).setAdditionalPgsIterations(2));
+  const loose = (x: number, y: number, z: number): RigidBody => world.createRigidBody(RigidBodyDesc.dynamic().setTranslation(x, y, z).setLinvel(0, -3, 0.5).setCcdEnabled(true).setSoftCcdPrediction(FALLEN.sees).setAdditionalPgsIterations(2));
   const shape = (desc: ColliderDesc, body: RigidBody): void => void world.createCollider(desc.setActiveHooks(ActiveHooks.FILTER_CONTACT_PAIRS), body);
   const bodies: RigidBody[] = [];
   for (const x of [-1, -0.1, 1]) {
