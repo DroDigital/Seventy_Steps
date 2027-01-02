@@ -21,3 +21,5 @@
 - swell done and proven: Yog bare in blows 16.9>0.0, walk 7.2>0; Tsathoggua air .30/.49>.04/.26; Nug .14/.48>.00/.16. pack.ts + shape.ts read 7-number blocks; hurtPack test extended. Full bake restarted (bake.sh a|b, ordinary foes at the end of a).
 - open: yog_globes frame 53 a ball with no skin within 11 m (rare); hurtShapes test must ask radii with the swell.
 - 06:00 Zkauba's clock stayed bare: the fitter stopped by the share over ALL poses. Changing: each pose by itself (stop + pruning), arrive clips left out (cutscene). Bakes stopped; all great ones to be baked again (shapes/bake2.sh a|b "<ids>"). Ordinary foes: v2>v3 only by sed (their bakes come out the same, checked on ghoul).
+- 06:2x fitter final (per pose stop and pruning, stowed parts such as Zkauba's clock measured at their own size). All 52 great ones baking: bake2.sh a|b, logs ba.log bb.log.
+- next: measure s1.jsonl (after) and s0.jsonl (before) for every key; thresholds HELD/SHORT in tests/bossSkin.test.ts; %TABLE% %HALF% %MOST% in docs/BOSS_SOLID.md; bands; pictures (shapes/shots.json with truth_code/press4.mjs); cost; tests; commits.
