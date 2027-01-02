@@ -12,3 +12,5 @@
 - azathoth herding: joined 22 m is the way out of the body he is put in, ok. Fitter rule trial: WELL (.6 or .9 m) in SELDOM .1 of poses: join/body_fit_new.mjs, stage9.log lists who changes; then rebake those
 - baking azathoth with new rule WELL .9 (bake_aza.log), then cthulhu shub mother_hydra alone each; old shapes saved in join/*.ts
 - v.jsonl (solid measure, joined, before the rebakes) done; jit done (longest run 18); herd/strike ok; fps identical
+- azathoth rebaked with WELL .9: blows .60, stagger still .884 (join/sk2.jsonl). looking at stagger with air.ts
+- bd1.log (learner, masher 12 fights) DONE; trying per-act WELL rule in body_fit_act.mjs
