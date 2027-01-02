@@ -7,11 +7,14 @@
 import * as THREE from 'three';
 import { RENDER, WORLD } from '../../src/data/tuning';
 import { REGIONS } from '../../src/data/regions';
+import { createFauna } from '../../src/render/fauna';
 import { loadFlora } from '../../src/render/floraData';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
 import { loadModels } from '../../src/render/modelKit';
 import { createCourtLife } from '../../src/render/courtLife';
+import { loadLifeModels } from '../../src/render/models/lifeLoad';
+import { loadCreatureModels } from '../../src/render/models/modelLoad';
 import { createParticles } from '../../src/render/particles';
 import { createPipeline } from '../../src/render/pipeline';
 import { createPoiFx } from '../../src/render/poiFx';
@@ -41,7 +44,7 @@ import { houseHalf } from '../../src/world/houseAddons';
 
 const PIECE = Symbol('piece'); // the lights of the piece on the stand
 
-await Promise.all([loadModels(), loadFlora()]);
+await Promise.all([loadModels(), loadFlora(), loadLifeModels(), loadCreatureModels(['cat_from_saturn'])]);
 (WORLD as { load: number }).load = 1; // the nine chunks about a place, and no more
 (WORLD as { keep: number }).keep = 1;
 const g = createWorldGame({ demo: false } as never);
@@ -59,6 +62,8 @@ const poiFx = createPoiFx(scene, g);
 const particles = createParticles(scene, (x, z) => g.world!.ground(x, z));
 pipeline.softParticles(particles.mesh);
 const life = createCourtLife(scene, g, particles); // the pools of the places, and what they breathe
+const fauna = createFauna(scene, g, () => {}); // the small lives of the scene, and those about it (2026-12-31)
+const SEATING = 600; // frames they are given at the most to be set down on what is drawn
 const BREATH = 6; // seconds of it let go before a picture
 const camera = new THREE.PerspectiveCamera(60, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
@@ -123,7 +128,7 @@ function frame(dt: number, t: Place, bright: number): void {
   if (bright) worldUniforms.uAmbient.value.addScalar(bright);
   updateWorldUniforms(fx, clock, camera.position, new THREE.Vector3(1e6, 0, 1e6), pipeline.size);
   updatePostUniforms(pipeline.post, fx, clock, pipeline.size);
-  pipeline.render(scene, camera, at, true);
+  pipeline.render(scene, camera, at, 1);
 }
 
 export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean; knock?: number }
@@ -171,6 +176,10 @@ async function shoot(s: Shot): Promise<string> {
     life.update(camera.position, clock, false);
     particles.update(clock, camera);
     poiFx.update(camera, clock, false); // (a phenomenon comes up over a second or two)
+  }
+  for (let k = 0; k < SEATING; k++) {
+    fauna.update(camera, (clock += 1 / 30), false);
+    if (k > 60 && !fauna.lives().some((l) => l.waiting && Math.hypot(l.x - t.x, l.z - t.z) < t.r + 6)) break;
   }
   frame(0.016, t, s.bright ?? 0);
   reliefFinish();
