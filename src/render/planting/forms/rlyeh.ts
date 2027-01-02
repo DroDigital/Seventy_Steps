@@ -220,11 +220,13 @@ function paint(b: Brush): void {
     if (r() < 0.16 + 0.78 * ramp(0.34, 0.8, t)) cone(crust, r, [x, y], between(r, 4, 9) + 6 * r() ** 3, 0.68 + 0.34 * (k / 330));
     else mussel(crust, r, [x, y], between(r, -0.9, 0.9), between(r, 22, 36), 0.66 + 0.46 * (k / 330));
   }
-  painted(b, 'anem', (x, y) => { // shut: a round of folds drawn in to one mouth
+  painted(b, 'anem', (x, y) => { // shut for want of water: a drop of wet flesh, smooth, drawn in to one mouth
     const [u, t] = [x / 256, y / 256];
-    const rib = Math.abs(Math.sin(u * Math.PI * 11 + 0.5 * cloud(x, y, 46, 3)));
-    const c = mixed(mixed(MURK, BLOOD, ramp(0, 0.3, t)), DULL, ramp(0.2, 0.8, t) * (0.25 + 0.75 * rib));
-    return [lit(mixed(c, BLOOD, 0.8 * ramp(0.9, 1, t)), (0.56 + 0.5 * rib ** 0.6) * (0.84 + 0.3 * clouds(x, y, 26, 5)) * (1 + 0.24 * ramp(0.62, 0.8, t) * ramp(0.95, 0.85, t))), 1];
+    const fold = Math.abs(Math.sin(u * Math.PI * 23 + 1.6 * cloud(x, y, 30, 3)));
+    const drawn = ramp(0.66, 0.9, t);
+    const wet = ramp(0.5, 0.86, cloud(x, y * 0.7, 30, 8)) * ramp(0.3, 0.5, t) * ramp(0.86, 0.66, t);
+    const c = mixed(mixed(MURK, mixed(BLOOD, MURK, 0.25), ramp(0.05, 0.3, t)), mixed(BLOOD, DULL, 0.5), ramp(0.3, 0.75, t) * (0.4 + 0.6 * clouds(x, y, 46, 5)));
+    return [lit(mixed(mixed(c, BLOOD, 0.8 * ramp(0.9, 1, t)), WET, 0.6 * wet), (0.9 - 0.34 * drawn * (1 - fold)) * (0.84 + 0.3 * clouds(x, y, 18, 5)) * (1 + 0.3 * wet)), 1];
   });
   const finger = b.pen('finger');
   finger.petal([32, -3], 0, 128, 15, (t, s) => lit(mixed(mixed(DULL, ORANGE, t), AMBER, 0.6 * ramp(0.5, 1, t)), 1.06 - 0.34 * Math.abs(s + 0.2)), 0.06, 0.3, 0.8);
@@ -400,7 +402,7 @@ const bones: Form = {
 function anemone(b: Sprout, r: Rng, level: 0 | 1 | 2, at: V3, big: number, open: boolean): void {
   const wide = big * between(r, 0.56, 0.68);
   const [turn, sag] = [r() * 6, r() * 9];
-  const rings: readonly Ring[] = level === 0 ? [[wide * 1.16, -0.04], [wide * 0.84, big * 0.3], [wide * 0.94, big * 0.7], [wide * 0.52, big * 0.96], [wide * 0.08, big * 0.72]] : [[wide * 0.9, -0.04], [wide, big * 0.5], [wide * 0.12, big * 0.97]];
+  const rings: readonly Ring[] = level === 0 ? [[wide * 1.3, -0.04], [wide * 1.16, big * 0.26], [wide * 0.96, big * 0.56], [wide * 0.56, big * 0.84], [wide * 0.2, big * 0.9], [wide * 0.05, big * 0.72]] : [[wide * 1.25, -0.04], [wide * 1.02, big * 0.5], [wide * 0.14, big * 0.9]];
   turned(b, SHEET, at, rings, by(level, 9, 6, 5), { cell: 'anem', flex: 0, wave: (a) => 1 + 0.06 * Math.sin(a * TURN * 2 + sag), axis: unit(plus(UP, bearing(turn), 0.24 * r())), light: (_, t) => 0.56 + 0.5 * t, bough: [0, 0.02], phase: r() });
   if (open && level === 0) for (let k = 0; k < 11; k++) {
     const way = turn + (k / 11) * TURN;

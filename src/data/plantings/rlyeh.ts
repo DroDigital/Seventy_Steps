@@ -10,7 +10,7 @@ const kelp = (share: number, low = 0.09, high = 0.19): Grown => ({ form: 'kelp',
 const mussels = (share: number): Grown => ({ form: 'mussels', share, tall: [0.06, 0.1] });
 const barnacles = (share: number): Grown => ({ form: 'barnacles', share, tall: [0.045, 0.085], thick: 0.7 });
 const bones = (share: number): Grown => ({ form: 'bones', share, tall: [0.07, 0.11] });
-const anemones = (share: number, high = 0.3): Grown => ({ form: 'anemones', share, tall: [0.12, high], thick: 0.2 });
+const anemones = (share: number, high = 0.26): Grown => ({ form: 'anemones', share, tall: [0.11, high], thick: 0.13 });
 const oarweed = (share: number, high = 0.9, thick = 0.62): Grown => ({ form: 'oarweed', share, tall: [0.42, high], thick });
 const lilies = (share: number, low = 0.6, high = 1.4, thick = 0.5): Grown => ({ form: 'lilies', share, tall: [low, high], thick });
 const pens = (share: number, high = 0.85, thick = 0.66): Grown => ({ form: 'pens', share, tall: [0.4, high], thick });
