@@ -29,7 +29,8 @@ machine of each platform; the second half is what only the author can do, becaus
   several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must
   reach the title ("New game" stands with nothing over it, and its letters are seen in the picture: `desktop/atTitle.js`), find the shell's bridge, load the Steam binding and start the controllers' worker, or it fails. It runs against a
-  temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
+  temporary data folder, never a player's saves. On a Mac the game must also stand in the Dock alone (`desktop/dock.js`: what `lsappinfo` says of each of its processes; the controllers'
+  worker once stood there beside it as "Seventy Steps Helper"). Its answer says what that worker costs (`helper`: wakings a second, and its share of the whole machine in a hundred, over the last second alone: too short to compare two builds by). An uncaught error in the shell ends it with the error printed instead of the
   error box nobody could click away. It says when the page last answered, when "New game" first stood and when
   the last picture of the window came, and a start that fails prints that picture. `--arch x86_64` starts an Intel app under Rosetta, `--timeout` and `--verbose` (Chromium's log,
   and on a Mac a stack sample of a start that never answers) are for finding out why one does not start. It gives up 30 seconds before `--timeout`, counted from when it was launched.

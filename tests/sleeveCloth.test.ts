@@ -7,12 +7,13 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { tallMan } from '../src/render/finaleMan';
-import { createPlayerCloth } from '../src/render/playerCloth';
 import type { PlayerInput } from '../src/render/playerPose';
 import { pose } from '../src/render/poses';
 import { RINGS, SECTORS, SLEEVE_POINTS } from '../src/render/sleeveCloth';
 import { cadence } from '../src/render/stridePhase';
+import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
+import { playedMoves } from './heldPoses';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
@@ -37,7 +38,7 @@ const middle = (now: Float32Array, j: number): THREE.Vector3 => {
 
 /** Someone who goes through what he is told to, frame by frame, his clothes with him. */
 function actor() {
-  const f = buildFigure('player'), step = createPlayerCloth(f)!;
+  const f = buildFigure('player'), step = clothes(f);
   let [time, stride] = [0, 0];
   return {
     f,
@@ -110,8 +111,8 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
     go(40, () => ({ weapon }), look('at his ease', 13));
     go(40, () => ({ weapon, fight: 1, draw: 1, guard: true }), look('on guard', 13));
     for (const speed of [1.4, 4.2, 6.4]) go(60, () => ({ weapon, speed }), look(`${speed} m/s`, 5));
-    for (const [move, def] of Object.entries(armedMoves(weapon))) {
-      if (def.hit || weapon === 'cane') go(def.frames, (i) => ({ weapon, move, def, frame: i, fight: 1, draw: 1 }), look(move, 3)); // (what is no blow is much the same with any of them)
+    for (const { name, move, def, frames, at } of playedMoves(weapon)) { // (held: in each of the ways he can be)
+      if (def.hit || weapon === 'cane') go(frames, (i) => ({ weapon, move, def, frame: i, fight: 1, draw: 1, ...at(i) }), look(name, 3)); // (what is no blow is much the same with any of them)
     }
   });
 
@@ -213,7 +214,9 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
   it('carry every level of his body, each of their points on bones there are, and leave the rest of it as it was', () => {
     const skin = buildFigure('player').skin!;
     const first = skin.names.findIndex((n) => n.startsWith('sleeve'));
-    expect(skin.names.length - first).toBe(2 * SLEEVE_POINTS);
+    const last = first + 2 * SLEEVE_POINTS; // (what comes after them is his collar's: collarRig.ts)
+    expect(skin.names.filter((n) => n.startsWith('sleeve'))).toHaveLength(2 * SLEEVE_POINTS);
+    expect(skin.names.slice(first, last).every((n) => n.startsWith('sleeve'))).toBe(true);
     expect(skin.bones.length).toBe(skin.names.length);
     expect(skin.inverseBind.length).toBe(skin.names.length);
     for (const { object } of (skin.mesh.parent as THREE.LOD).levels) {
@@ -221,7 +224,7 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
       let sleeved = 0;
       for (let v = 0; v < aSkinIndex.count; v++) {
         const on = [0, 1, 2, 3].filter((k) => aSkinWeight.getComponent(v, k) > 0);
-        const cloth = on.filter((k) => aSkinIndex.getComponent(v, k) >= first).length;
+        const cloth = on.filter((k) => aSkinIndex.getComponent(v, k) >= first && aSkinIndex.getComponent(v, k) < last).length;
         expect(cloth === 0 || cloth === on.length).toBe(true);
         if (cloth) sleeved++;
         expect([0, 1, 2, 3].reduce((sum, k) => sum + aSkinWeight.getComponent(v, k), 0)).toBeCloseTo(1, 1);
