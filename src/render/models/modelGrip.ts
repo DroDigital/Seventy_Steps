@@ -144,7 +144,7 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   along([-wq[q], -wq[q + 1], -wq[q + 2], wq[q + 3]], 0, [end.x - wp[on * 3], end.y - wp[on * 3 + 1], end.z - wp[on * 3 + 2]], arm); // where the end is on its own bone
   const local = [arm.x, arm.y, arm.z] as const;
   const clip = limb.bones.map((b): Quat => [wq[b * 4], wq[b * 4 + 1], wq[b * 4 + 2], wq[b * 4 + 3]]);
-  goOn(model, s, grip, clip, dt);
+  goOn(model, s, grip, clip, k * Math.exp(-dt / CLOSE.keeps));
   reach(model, s, limb, end, goal, CLOSE.passes);
   grip.bent = limb.bones.map((b, i) => times(wq, b * 4, back(clip[i], 0), 0));
   if (limb.hand < 0) return;
@@ -163,11 +163,10 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   }
 }
 
-/** The limb bent as it was in the last picture, and a little less, before it reaches from there. */
-function goOn(model: CreatureModel, s: PoseScratch, { limb, bent }: Hand, clip: readonly Quat[], dt: number): void {
+/** The limb bent as it was in the last picture, but for a little (`keep` of it), before it reaches from there. */
+function goOn(model: CreatureModel, s: PoseScratch, { limb, bent }: Hand, clip: readonly Quat[], keep: number): void {
   if (!bent) return;
   const { wq, wp } = s;
-  const keep = Math.exp(-dt / CLOSE.keeps);
   for (let i = limb.bones.length - 1; i >= 0; i--) {
     const b = limb.bones[i];
     part(bent[i], keep);
