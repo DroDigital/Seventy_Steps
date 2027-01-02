@@ -4,7 +4,7 @@
  * Called by the realm's look (render/realmLook.ts), which knows when a leap has been made. Render only.
  */
 
-import { COAT_EASE, coatOf, easeCoat, NO_COAT, type CoatLook } from '../data/coats';
+import { COAT_EASE, coatOf, easeCoat, mossOf, NO_COAT, type CoatLook } from '../data/coats';
 import { MATERIAL } from '../data/fxTuning';
 import { worldUniforms } from './worldMaterial';
 
@@ -36,6 +36,8 @@ export function createCoatLayer(): CoatLayer {
       const span = enclosed ? COAT_EASE.roofed : COAT_EASE.realm;
       eased = dt >= 1e9 ? want : easeCoat(eased, want, Math.min(1, dt / span));
       lay(eased);
+      const [moss, grows, toward] = [worldUniforms.uMoss.value, mossOf(region), dt >= 1e9 ? 1 : Math.min(1, dt / span)]; // 2027-01-02: and what grows on its wet stones, under a roof too
+      moss.set(moss.x + (grows[0] - moss.x) * toward, moss.y + (grows[1] - moss.y) * toward, moss.z + (grows[2] - moss.z) * toward);
       const damp = enclosed ? 0 : (MATERIAL.soak[region ?? ''] ?? 0); // 2026-12-12: and its standing damp, eased as the coat is (shaders/material.ts)
       soak = dt >= 1e9 ? damp : soak + (damp - soak) * Math.min(1, dt / span);
       worldUniforms.uSoak.value = soak;
