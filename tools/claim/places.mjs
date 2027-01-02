@@ -64,11 +64,17 @@ export async function ready(page) {
 /**
  * Nobody comes about (`x`, `z`) while the game is watched or listened to: whoever the land would put there (systems/population.ts) counts as killed since the last rest. Only sent away, they
  * were put back at every look of the land and sent away again, five times a second: one of them drew breath each time in the recording of the walk (2027-01-02), and would have flickered in the film.
+ * And the signs and places about there count as found: whoever has walked for eight minutes has found them, and the bell of one rang into the crickets' coming.
  */
 export const alone = (page, x, z) => page.evaluate(async ([x, z]) => {
   const { chunkContent } = await import('/src/world/chunks.ts');
-  const { chunkOf } = await import('/src/world/worldMap.ts');
-  for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) for (const s of chunkContent(chunkOf(x) + i, chunkOf(z) + k).spawns) window.game.overworld.killed.add(s.id);
+  const { worldLayout } = await import('/src/world/placements.ts');
+  const { placesOf } = await import('/src/world/namedPlaces.ts');
+  const { chunkOf, realmAt } = await import('/src/world/worldMap.ts');
+  const ow = window.game.overworld;
+  for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) for (const s of chunkContent(chunkOf(x) + i, chunkOf(z) + k).spawns) ow.killed.add(s.id);
+  for (const s of worldLayout().signs) if (Math.hypot(s.x - x, s.z - z) < 400) ow.discovered.add(s.id);
+  for (const p of placesOf(realmAt(x, z)?.id ?? '')) ow.places.add(p.id);
 }, [x, z]);
 
 /** Stands the page in a view; it is still to be settled (tools/shot_page.mjs) before it is photographed. */
