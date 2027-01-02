@@ -11,11 +11,13 @@ import type { InputFrame } from '../core/input';
 import { yawOf } from '../core/geom';
 import { PLAYER } from '../data/tuning';
 import type { Game } from './components';
+import { struggle } from './grapple';
 import { bufferPress } from './inputBuffer';
 import { listenward } from './knock';
 import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
+import { nextBladeOil } from './bladeOils';
 import { nextLanternOil } from './lanternOil';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
@@ -23,7 +25,7 @@ import { strikeAt } from './stance';
 import { RUN } from './runSetting';
 import { shutInSpot } from '../world/shutInAt';
 
-const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw', 'pour'] as const;
+const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw', 'coat', 'pour'] as const;
 
 /** `own`: the investigator's hand (false: a companion's, run as its seat: coop.ts), which alone a thief takes and alone summons a rig. */
 export function playerControl(g: Game, real: InputFrame, own = true): void {
@@ -37,9 +39,15 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
     p.runLatched = false;
     return;
   }
+  if (p.held) {
+    struggle(g, p, real); // in something's hold: all the hand can do is wrench at it (grapple.ts)
+    Object.assign(m, { vx: 0, vz: 0, face: null });
+    return;
+  }
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
   if (own && input.pressed.salt) nextSalt(g); // (a choice, not a move: it waits for nothing and calls nothing off)
+  if (own && input.pressed.nextCoat) nextBladeOil(g);
   if (own && input.pressed.oil) nextLanternOil(g); // (as is this: which oil is to go into the lantern)
   if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {

@@ -9,8 +9,10 @@ import * as THREE from 'three';
 import type { Rng } from '../core/rng';
 import type { BushForm, LogForm, PropLook, StumpForm } from '../data/propLooks';
 import type { Prop } from '../world/props';
+import { Builder, GAIN, shade } from './coverBuilder';
 import { tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { blades, clump, turned } from './plantForms';
 import { boughCone, capTint, cyl, endGrain, flankAndEnds, join, limb, roots, roughen, scatter, shadeBelow, stem, tipOf, topCoat } from './propKit';
 import type { Piece } from './propShapes';
 
@@ -137,6 +139,32 @@ function tendril(p: Prop, rng: Rng, look: PropLook): Piece[] {
   return [{ mat: 'leaf', geo: join(parts) }];
 }
 
+/**
+ * Rushes at a water's edge (2027-01-02): three or four clumps of the atlas's reeds with blades of their own before them, and the brown heads that stand clear of them, each on its stem. (About the lake of Ib and in
+ * the court at R'lyeh they were a model of eight flat leaves cut straight across, which the green fires there lit up like card.) As wide as its prop, as tall, and in its prop's own colour where it has one.
+ */
+function rushes(p: Prop, rng: Rng, look: PropLook): Piece[] {
+  const b = new Builder(true);
+  const green = shade(mixRgb(p.tint ?? look.needles, [0.46, 0.44, 0.3], 0.22), GAIN);
+  const n = 3 + Math.floor(rng() * 2);
+  for (let k = 0; k < n; k++) {
+    const [a, d] = [k * 2.4 + rng(), k ? p.w * (0.35 + 0.35 * rng()) : 0];
+    const [x, z, h] = [Math.sin(a) * d, Math.cos(a) * d, p.h * (k ? 0.62 + 0.3 * rng() : 0.95)];
+    clump(b, rng, x, 0, z, h, h * 0.5, green, 'reeds', 3, 0.24);
+    blades(b, rng, x, 0, z, 9, h * 0.92, 0.03, p.w * 0.24, green, 4);
+  }
+  for (let k = 0; k < 3 + Math.floor(rng() * 3); k++) {
+    const [a, d, h, phase] = [rng() * Math.PI * 2, p.w * 0.55 * rng(), p.h * (0.8 + 0.3 * rng()), rng()];
+    const [x, z] = [Math.sin(a) * d, Math.cos(a) * d];
+    const lean = [(rng() - 0.5) * 0.22 * h, (rng() - 0.5) * 0.22 * h] as const;
+    const at = 0.78;
+    turned(b, x, 0, z, [[0.011, 0], [0.007, h]], 3, 'stem', (t) => shade(green, 0.55 + 0.35 * t), { lean, sway: 0.1 * h, phase });
+    turned(b, x + lean[0] * at, h * at, z + lean[1] * at, [[0.004, 0], [0.027, 0.02], [0.03, 0.17], [0, 0.2]], 6, 'stem', (t) => shade([0.42, 0.29, 0.18], GAIN * (0.5 + 0.35 * t)), { sway: 0.1 * h * at, phase, rigid: true });
+  }
+  const geo = b.geometry();
+  return geo ? [{ mat: 'foliage', geo }] : [];
+}
+
 export function bushOf(form: BushForm, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   const green = look.needles;
   switch (form) {
@@ -158,6 +186,8 @@ export function bushOf(form: BushForm, p: Prop, rng: Rng, c: Rgb, look: PropLook
       return tubes(p, rng, c);
     case 'tendril':
       return tendril(p, rng, look);
+    case 'rushes':
+      return rushes(p, rng, look);
   }
 }
 

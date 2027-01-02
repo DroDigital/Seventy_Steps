@@ -11,6 +11,7 @@
 import { RAIN, RINGS } from '../../data/rainTuning';
 import { LAMP_SLOTS, LANTERN_GLSL, WINDOW_LIGHT_GLSL } from './common';
 import { CELL_GLSL, NOISE_GLSL } from './noise';
+import { CLEAR_TO_GLSL } from './overMist';
 import { PUDDLE_LEVEL_GLSL, RAIN_CELLS_GLSL } from './puddle';
 import { SHELTER_GLSL } from './shelter';
 import { WINDOW_LIGHT_GLSL as WINDOW_SPILL_GLSL } from './windowLight';
@@ -31,9 +32,6 @@ uniform vec3 uLightDir;
 uniform vec3 uLightColor;
 uniform float uMoonRound; // (worldMaterial.ts)
 uniform vec3 uFogColor;
-uniform vec4 uFog;
-uniform vec4 uFogAir;
-uniform vec2 uFogStart;
 uniform vec4 uLamps[${LAMP_SLOTS}];
 uniform vec3 uLampColors[${LAMP_SLOTS}];
 uniform vec4 uLampWindows[${LAMP_SLOTS}];
@@ -72,14 +70,7 @@ vec3 rainLight(vec3 p, vec3 eye) {
   return sum * vec3(${R.tint.map(f).join(', ')});
 }
 
-// The share of a drop's light that the mist between it and the lens lets through: the low mist and the haze, without their banks.
-float clearTo(vec3 p, float d) {
-  float gone = max(d - 0.5 * (uFogStart.x + uFogStart.y), 0.0);
-  float a = max(uCamPos.y - uFog.z, 0.0), b = max(p.y - uFog.z, 0.0);
-  float low = uFog.x * 0.5 * (exp(-a / uFog.y) + exp(-b / uFog.y));
-  return exp(-(low + uFogAir.x) * gone);
-}
-
+${CLEAR_TO_GLSL}
 // The corner \`q\` (x -1..1 across, y 0..1 along) of a ribbon from a to b, wide metres across and a pixel at the least; in thin, how much of that width is its own.
 vec4 ribbon(vec3 a, vec3 b, float wide, vec2 q, out float thin) {
   vec4 va = viewMatrix * vec4(a, 1.0), vb = viewMatrix * vec4(b, 1.0);
