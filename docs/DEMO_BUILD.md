@@ -115,7 +115,7 @@ markers name the module.
   `npm run check:demo` in CI, and verify `dist/edition.json` equals `"demo"` in both `desktop/main.js` (`--smoke-test`)
   and `tools/itch_push.mjs`.
 - **The Morgan line about Dunwich** (`src/data/npcs.ts`) is gated out of the demo, so its recording is not shipped either.
-- **Every recorded sound ships** but the motor car's and those of the axe, the cutlass and the rapier (`FULL_SOUNDS` in `tools/demo/assets.ts`): the demo has none of them. The sample sets name their sounds whole, and none of them is part of the story.
+- **Every recorded sound ships** but the motor car's and those of the axe, the cutlass and the rapier (`FULL_SOUNDS` in `tools/demo/assets.ts`): the demo has none of them. The sample sets name their sounds whole, and none of them is part of the story. (So a blow that has a sound of its own name is not looked for by the leak check, which looks for every other blow of a horror the demo has not: `BLOWS` in `leak/catalog.ts`, 2027-01-02.)
 - **The demo's cultist is named "Cultist"** (`DEMO_NAMES` in `pack_art.py`; `src/data/entities/lesser.ts`).
 - **`archives` and `cylinders` are in the engine's words** (`leak/vocabulary.ts`). The full game's dungeon of `archives` is cut
   from the data, but the word is in the Special Elite licence text the demo ships. `cylinders` is a wall item the engine draws

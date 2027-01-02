@@ -13,6 +13,7 @@ import { ENTITIES } from '../src/data/registry';
 import { VEILED } from '../src/render/blend';
 import { sieved } from '../src/render/halfSeen';
 import { createModelBatch } from '../src/render/models/modelBatch';
+import { globesOf, layEchoes } from '../src/render/models/modelGlobes';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { unseenOf } from '../src/render/models/modelShows';
 import { softenedIn } from '../src/render/softParticles';
@@ -115,6 +116,30 @@ describe('a body that is only half there', () => {
         expect(code, asset).toMatch(/1\.0 - uGhost/);
       }
     }
+  });
+
+  it('so are the after-images of a body that is whole: laid by themselves, and only while there are any', () => {
+    const scene = new THREE.Scene();
+    const model = read('yog_sothoth');
+    const batch = createModelBatch(scene, model, 'base', 1, 'nearest');
+    const globes = globesOf(model)!;
+    const shown = (stage: number): THREE.Mesh[] => {
+      batch.begin();
+      const o = batch.put(0) * batch.stride;
+      layEchoes(globes, stage, 1, batch.rows, o);
+      batch.finish();
+      return scene.children.filter((c): c is THREE.Mesh => c instanceof THREE.Mesh && c.visible && c.geometry.getAttribute('aRow') !== undefined && (c.geometry as THREE.InstancedBufferGeometry).instanceCount > 0);
+    };
+    const [whole] = shown(globes.from - 1);
+    expect(shown(globes.from - 1)).toHaveLength(1);
+    expect(wears(whole!).defines).toMatchObject({ SKIN_ECHO: 0 }); // (and leaves them to the other)
+    expect(wears(whole!).defines).not.toHaveProperty('HALF_SEEN');
+    const both = shown(globes.from);
+    expect(both).toHaveLength(2);
+    const echo = both.find((m) => m !== whole)!;
+    expect(wears(echo).defines).toMatchObject({ SKIN_ECHO: 1, HALF_SEEN: '' });
+    expect(wears(echo)).toMatchObject({ transparent: true, depthWrite: false, ...VEILED });
+    expect(softenedIn(scene)).toContain(echo);
   });
 
   it('is sieved still on a page, which has no land behind it', () => {
