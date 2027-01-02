@@ -17,6 +17,7 @@ import { inWindow, moveDef } from './actions';
 import { clearBroken, gapTo, isBroken, nearestOn, solidsOf, strikeThing } from './breakables';
 import { hitCentre } from './combat';
 import { isAbsent, type Actor, type Game } from './components';
+import { defOf } from './creatures';
 import { hostId, pilotOf } from './seats';
 import { stepAt } from './travel';
 
@@ -91,8 +92,9 @@ export function bladeMeets(b: Breakable, feet: V3, hit: Pick<HitDef, 'radius'>, 
   return null;
 }
 
-/** Whether a foe's blow is one that breaks things: a heavy one, of a body with the weight for it. */
-export const breaksThings = (hit: Pick<HitDef, 'poise' | 'hitstop'>, body: { height: number }): boolean => body.height >= BREAKS.tall && (hit.poise >= BREAKS.heavy.poise || hit.hitstop >= BREAKS.heavy.hitstop);
+/** Whether a foe's blow is one that breaks things: a heavy one, of a body with the weight for it. `lesser`: it is one of the rank and file. */
+export const breaksThings = (hit: Pick<HitDef, 'poise' | 'hitstop'>, body: { height: number }, lesser: boolean): boolean =>
+  body.height >= BREAKS.tall && (hit.poise >= BREAKS.heavy[lesser ? 'lesser' : 'poise'] || hit.hitstop >= BREAKS.heavy.hitstop);
 
 /** What a blow does to a thing: how much, and with what push; null for one that passes it by (a foe's light blow). */
 function weightOf(g: Game, id: Entity, a: Actor, hit: HitDef): { hurt: number; push: number } | null {
@@ -103,7 +105,7 @@ function weightOf(g: Game, id: Entity, a: Actor, hit: HitDef): { hurt: number; p
     return { hurt: BREAKS.hurt[weapon][heavy], push: PUSH[weapon][heavy] };
   }
   const b = g.ecs.c.body.get(id);
-  if (!b || !breaksThings(hit, b)) return null;
+  if (!b || !breaksThings(hit, b, defOf(g, id)?.tier === 'lesser')) return null;
   return { hurt: BREAKS.foe, push: foePush(b.radius, true) };
 }
 

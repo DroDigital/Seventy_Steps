@@ -5,7 +5,7 @@
 
 import { COMBAT, SIM } from '../data/tuning';
 
-export type ActionId = 'light' | 'heavy' | 'dodge' | 'parry' | 'shoot' | 'reload' | 'item' | 'heal' | 'throw' | 'pour';
+export type ActionId = 'light' | 'heavy' | 'dodge' | 'parry' | 'shoot' | 'reload' | 'item' | 'heal' | 'throw' | 'coat' | 'pour';
 
 export interface InputBuffer {
   action: ActionId | null;

@@ -30,14 +30,14 @@ function mend(g: Game, share: number, dt: number): void {
   }
 }
 
-/** Every foe in the light is burnt a little: one that fire hurts more, a horror seldomer; and one that had not noticed him has now. */
+/** Every foe in the light is burnt a little, and is that much nearer to taking fire: one that fire hurts more, a horror seldomer; and one that had not noticed him has now. */
 function sear(g: Game, def: NonNullable<LanternOilDef['sear']>): void {
   const me = hostId(g);
   const turn = Math.floor(g.frame / def.every);
   for (const t of live(g, hostiles(g, g.ecs.c.combatant.get(me)?.faction, false, false))) {
     if ((g.ecs.c.fight.has(t) && turn % LANTERN_WORK.horror !== 0) || !inLight(g, t)) continue;
     const weak = defOf(g, t)?.weak?.includes('fire') ? FLAME_WEAK.fire : 1;
-    strike(g, me, t, { damage: def.damage * weak, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, light: true });
+    strike(g, me, t, { damage: def.damage * weak, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, light: true, carries: def.carries });
     const state = g.ecs.c.brain.get(t)?.state;
     if (state !== undefined && state !== 'engage' && targetsOf(g, t).includes(me) && rouse(g, t, me)) callPack(g, t, me);
   }
