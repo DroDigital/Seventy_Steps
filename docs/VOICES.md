@@ -1,10 +1,10 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 967 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 106 minutes, 104.6 MB. 163 are
+`public/voice`: 1000 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 107 minutes, 106.1 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
 `npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
-demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 183 are the tall man's (`data/tallMan.ts`, `data/asks/tall_man*.ts`, 2026-12-29; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
+demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 216 are the tall man's (`data/tallMan.ts`, `data/asks/tall_man*.ts`, 2026-12-29, and 2027-01-02 the 33 that were written since, twenty-five of which he says inside the investigator's own thoughts, `data/speechNear.ts`; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 15 are the narrator's (`narrator:intro`: the opening's five cards, the nine lines
 he speaks over the three endings, round 55, and since 2027-01-02 the page of the notebook that is read at the first rest after the night of the song, `data/claimPage.ts`). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
@@ -313,11 +313,16 @@ refused one description once (Brown Jenkin's, which said a man trapped in a rat;
 
 ## What was checked, and what was not
 
+**2 January 2027 (the tall man's 33 later lines: eight answers of his talks, and the twenty-five he says inside the investigator's thoughts, `data/speechNear.ts`): 1.4 minutes,** in three takes and a fourth of two lines. By the same description, seed and preview as the others. `small.en` read
+every line back word for word (it writes *97* for "ninety-seven" and *anymore* in one word). Each begins within 0.07 s and ends within 0.25 s of its last word, for the game makes the silence about them itself. "It is very like a dance." and "They were a very good audience." were asked for again with `[kindly]` in the
+request: marked `[dreamily]` and `[reminiscent]` they had come out on the breath (more of it than in any other line of his), which he must not have. The twenty-five stand within a decibel and a half of one another (-20.8 to -22.1 LUFS), by a gain in the mp3's frames: they come one at a time, near the ear, over a world that has gone quiet,
+and none may be the loud one. Nobody has listened to them.
+
 **29 December 2026 (the tall man: 183 recordings, 11 minutes, 11 MB),** nine from the trial take the author chose and the rest in sixteen takes, the last two of them second tries. The speaker network holds the whole of him against that trial at 0.90, and one line against all his others at 0.78 on the average;
 the four it does not know him by (*Yes?*, *Have you?*, *Not at all.*, and *Quite.* at the edge) are a second long or less. Nobody he was measured against comes nearer to him than 0.50 (the robber), and the Black Man, whom he is, stands at 0.42. Every line was read back by itself by `small.en`, and 34 that were short, soft,
 made again or written otherwise once more by `medium.en`: every word is there but one that wants an ear, *wants* in *"That wants looking at"*. Both recognisers write "one's" for it, in all three tries; a recogniser of bare sounds hears "wants".
 Seventeen lines are second tries, most of them because the first was hushed or rough, one because it was heard as other words. His middle loudness is -21.3 LUFS; twenty lines that lay more than 3 dB from it were moved towards it by a gain in the mp3's frames. His voice lies at 127 Hz in the middle, at 4.9 syllables a second.
-No pause that is not written is longer than 0.7 s, and the longest of them stand between two sentences. Nobody has listened to the recordings. The lines written for him after 11:30 UTC of that day, and those of the fair copy, were left for a later call (nine of 192 at 13:45 UTC), and he stands in `UNHEARD` until they are recorded.
+No pause that is not written is longer than 0.7 s, and the longest of them stand between two sentences. Nobody has listened to the recordings. The lines written for him after 11:30 UTC of that day, and those of the fair copy, were left for a later call: they are the next entry.
 
 **29 December 2026 (a second pair of ears over all thirteen who wait at the places, 313 recordings):** somebody who had made none of them measured each file again and trusted no report. Every line was read back by
 `small.en`, and the 102 where it wrote something else, or that are short or were made again, once more by `medium.en`; where the two did not agree, by a recogniser of sounds and by the shape of the sound at that place. Every file was laid
