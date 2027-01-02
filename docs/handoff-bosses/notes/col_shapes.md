@@ -53,3 +53,5 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - shub rebaked + committed; pictures rerun with press5.mjs (blank cells mended), chain before/after x2 halves (pic_before.log, pic_after.log); audit running aud.log; then bands2.sh (w0/w1, 30 fights)
 - chain.sh: after the audit runs ts1.log (bossSolid*), ts2.log (hurt*, colossus, creature*), then bands2 (w0_/w1_ 30 fights)
 - audit green (54), committed with docs. Open: ts1/ts2 logs, bands w0/w1 + cost text in docs, pictures looked at
+- bossSolid red: tsathoggua 'eases him out' .044>.041: body giving room against a wall counted as coming at him; mended in solid.ts giveRoom (near parts shifted with it)
+- correction: the jolt was the TEST's: mind deleted, mover still walked at 1.8 m/s; test now zeroes it; solid.ts untouched. green (ts3.log), committed

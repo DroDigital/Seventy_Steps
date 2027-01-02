@@ -3431,7 +3431,7 @@ index 6e7f2a897..e8be57627 100644
    },
    habits: [ // The snout goes out and smells you; the gills flare; the claws of a spare limb open and shut.
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 46f010037..5b1832952 100644
+index 46f010037..272dadb06 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -30,6 +30,9 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
@@ -3475,7 +3475,7 @@ index 46f010037..5b1832952 100644
      shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
      own: [
        { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.5, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
-+        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.13, -0.18, 0.13], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
++        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.07, -0.11, 0.07], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
          { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
          { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
@@ -3517,7 +3517,7 @@ index 46f010037..5b1832952 100644
 -    { every: [2.2, 5], over: 2.6, does: [{ bones: /^flank[LR]$/, turn: [0, 15, 14], hold: 0.2 }, { bones: /^core$/, turn: [0, -5, 4], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 5, -4], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
 -    { every: [4, 9], over: 3, does: [{ bones: /^crown$/, turn: [-10, 14, 11], hold: 0.15 }, { bones: /^core$/, turn: [-3, 0, 4], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -4], from: 0.05 }] },
 +    { every: [1.6, 3.6], over: 2.8, does: [{ bones: /^flank[LR]$/, turn: [0, 17, 16], size: [0.26, 0.16, 0.22], hold: 0.2 }, { bones: /^core$/, turn: [0, -6, 6], hold: 0.2, from: 0.05 }, { bones: /^belly$/, turn: [0, 6, -6], hold: 0.2, from: 0.05 }, { bones: /^pod[LR]\d_\d$/, turn: [-9, 0, 9], late: 0.06 }] },
-+//    { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
++    { every: [3.5, 7], over: 3.2, does: [{ bones: /^crown$/, turn: [-10, 20, 17], size: [-0.1, 0.24, -0.1], hold: 0.2 }, { bones: /^core$/, turn: [-3, 0, 6], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -6], from: 0.05 }] },
 +    { every: [5, 10], over: 3, does: [{ bones: /^crown$/, turn: [7, 0, -6], size: [0.16, -0.26, 0.16], hold: 0.3 }, { bones: /^(belly|skirt[FB])$/, turn: [0, 0, 0], size: [0.1, -0.06, 0.1], from: 0.12, hold: 0.25 }] }, // (it sags, and is drawn up again)
 +    { every: [5, 11], over: 2.6, does: [shaped({ maw: 0.5 }, { hold: 0.15 }), { bones: /^mawLip[LR]$/, turn: [0, 9, 0], beats: 2 }] }, // (and a mouth begins in it, works, and is not wanted)
      { every: [3, 7], over: 2.4, does: [{ bones: /^skirtF$/, turn: [0, 18, 0], beats: 1 }, { bones: /^skirt[LR]$/, turn: [0, 24, 0], from: 0.08, beats: 1 }] },
