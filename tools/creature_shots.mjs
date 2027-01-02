@@ -99,7 +99,7 @@ const stage = await page.evaluate(async ({ creature, variant, scale, bright, wor
   const minds = new Map([model, sprite].map((id) => [id, c.brain.get(id)]).filter(([, br]) => flies(br))); // their minds are taken, so they stand; a flyer's is still given to who asks for it by name, so that it is drawn at its hover (not a burrower's: it would lie hidden) (2026-12-21)
   for (const id of [model, sprite]) { c.brain.delete(id); c.health.get(id).hp = c.health.get(id).max = 1e9; }
   if (phase && !c.fight.has(model)) throw new Error(`${creature} fights in no phases: --phase is for a boss`);
-  if (alone) { c.model.delete(sprite); c.body.delete(sprite); } // (neither drawn nor in the way)
+  if (alone) { c.model.delete(sprite); c.body.delete(sprite); c.dread.delete(sprite); } // (neither drawn nor in the way, nor a thing to behold)
   const mindOf = c.brain.get.bind(c.brain);
   c.brain.get = (id) => mindOf(id) ?? minds.get(id);
   for (const [id, m] of c.model) if (id !== model && id !== sprite && id !== g.player.id && m.startsWith('creature:')) c.transform.get(id).pos = { x: 500, y: 0, z: 500 };

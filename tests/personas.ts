@@ -45,12 +45,13 @@ export interface Persona {
   reserve: number; // the rolls it keeps stamina in hand for (a string of three asks for three)
   steps: boolean; // walks off marked and burning ground
   meets: boolean; // rolls into a swing that goes across, not along with it
+  wrenches: readonly [number, number]; // in a hold: frames before it begins to fight it, and between two presses (systems/grapple.ts)
 }
 
 export const PERSONAS: Readonly<Record<PersonaId, Persona>> = {
-  masher: { reads: 0, early: 0, fooled: 0, before: [0, 0], clear: 0, greed: 1, heavy: Infinity, drinkAt: 0.45, patient: 0, desperate: 1, reserve: 0, steps: false, meets: false },
-  learner: { reads: 0.55, early: 0.2, fooled: 0.5, before: [8, 4], clear: 14, greed: 0.25, heavy: Infinity, drinkAt: 0.5, patient: 30, desperate: 0.25, reserve: 1, steps: true, meets: false },
-  adept: { reads: 0.9, early: 0.02, fooled: 0.1, before: [8, 2], clear: 24, greed: 0.02, heavy: 46, drinkAt: 0.5, patient: 44, desperate: 0.15, reserve: 3, steps: true, meets: true },
+  masher: { reads: 0, early: 0, fooled: 0, before: [0, 0], clear: 0, greed: 1, heavy: Infinity, drinkAt: 0.45, patient: 0, desperate: 1, reserve: 0, steps: false, meets: false, wrenches: [16, 11] },
+  learner: { reads: 0.55, early: 0.2, fooled: 0.5, before: [8, 4], clear: 14, greed: 0.25, heavy: Infinity, drinkAt: 0.5, patient: 30, desperate: 0.25, reserve: 1, steps: true, meets: false, wrenches: [22, 12] },
+  adept: { reads: 0.9, early: 0.02, fooled: 0.1, before: [8, 2], clear: 24, greed: 0.02, heavy: 46, drinkAt: 0.5, patient: 44, desperate: 0.15, reserve: 3, steps: true, meets: true, wrenches: [12, 9] },
 };
 
 /** What the player brings: its levels, the cane's reinforcement and the Reagent carried. */
@@ -209,6 +210,11 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
   const c = g.ecs.c;
   const f = emptyInput();
   const want = new Set<Button>();
+  const hold = g.player.held;
+  if (hold) { // (all there is to do in one)
+    if (hold.pose.t >= p.wrenches[0] && frame % p.wrenches[1] === 0) want.add('light');
+    return pressed(f, m, want);
+  }
   const me = c.transform.get(g.player.id)!.pos;
   const body = c.health.get(g.player.id)!;
   const actor = c.actor.get(g.player.id)!;
@@ -272,6 +278,11 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
     for (const b of ['light', 'heavy', 'shoot', 'item', 'heal'] as const) want.delete(b);
   }
   if (want.has('item') && !m.held.has('item')) m.drank = frame;
+  return pressed(f, m, want);
+}
+
+/** The frame with these buttons down. */
+function pressed(f: InputFrame, m: Mind, want: Set<Button>): InputFrame {
   for (const b of BUTTONS) {
     f.held[b] = want.has(b);
     f.pressed[b] = want.has(b) && !m.held.has(b);
@@ -316,6 +327,11 @@ function fightOut(g: Game, foes: readonly Entity[], run: Pick<FightRun, 'id' | '
     if (e.attacker === g.player.id && foes.includes(e.target) && e.damage > 0) out.landed++;
     if (foes.includes(e.target) && e.outcome === 'stagger') out.broken++;
   });
+  g.events.on('Ailed', (e) => {
+    if (e.entity !== g.player.id) return;
+    taken += e.damage;
+    out.by[e.kind] = (out.by[e.kind] ?? 0) + e.damage / body.max;
+  });
   const stands = (e: Entity): boolean => !c.dead.has(e) && c.transform.has(e) && (c.health.get(e)?.hp ?? 0) > 0;
   const m: Mind = { rng, decided: new Map(), held: new Set(), side: 1, into: false, focus: foes[0], hiding: false, drank: -Infinity };
   const most = run.frames ?? LIMIT;
@@ -344,6 +360,13 @@ function fightOut(g: Game, foes: readonly Entity[], run: Pick<FightRun, 'id' | '
   out.left = out.died ? 0 : (body.hp + g.player.reagent * REAGENT.heal * body.max) / pool;
   out.foe = out.won || !all ? 0 : hp / all;
   return out;
+}
+
+/** A player set down in a world of its own (tests/landRuns.ts): given what `kit` holds, then asked each frame what they do against those who are at them. */
+export function fighter(g: Game, kit: Kit, persona: Persona, rng: Rng): (foes: readonly Entity[], frame: number) => InputFrame {
+  equipFor(g, kit);
+  const m: Mind = { rng, decided: new Map(), held: new Set(), side: 1, into: false, focus: g.player.id, hiding: false, drank: -Infinity };
+  return (foes, frame) => play(g, foes, persona, m, frame);
 }
 
 const hunts = (g: Game, e: Entity): void => void Object.assign(g.ecs.c.brain.get(e) ?? {}, { state: 'engage', target: g.player.id, cooldown: 0, aware: 1 });
