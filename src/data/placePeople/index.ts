@@ -31,12 +31,13 @@ import { B67 } from './b67';
 import { DE_MARIGNY } from './de_marigny';
 import { ZEBULON } from './zebulon';
 import { EDMUND } from './edmund';
+import { SNGAC } from './sngac';
 import type { Company, PlacePerson } from './types';
 
 export type { Company, PlacePerson, Standing } from './types';
 
 /** All of them, by the lands' order. (The demo's build keeps those of its two lands: tools/demo/rules/outside.ts.) */
-export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, SURVEYOR, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE, OLD_ONE, DANFORTH, KHEPHNES, TLA_YUB, GENERAL, NURSE, BARZAI, PARKER, B67, DE_MARIGNY, ZEBULON, EDMUND];
+export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, SURVEYOR, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE, OLD_ONE, DANFORTH, KHEPHNES, TLA_YUB, GENERAL, NURSE, BARZAI, PARKER, B67, DE_MARIGNY, ZEBULON, EDMUND, SNGAC];
 
 /** One of them by their id. */
 export const placePerson = (id: string): PlacePerson | undefined => PLACE_PEOPLE.find((p) => p.id === id);

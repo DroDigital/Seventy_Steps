@@ -293,4 +293,12 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
       [replyKey('edmund', 'in_the_box', 'a_warning'), "There was a slip of paper in the box with Randolph Carter's key. He has it in his pocket-book now, and has begun to take it seriously."],
     ],
   },
+  sngac: {
+    done: "There is a violet light at the edge of the Piping Dark, and it is not a star. Anybody who should fall out there has something to fall toward. S'ngac is still not sure what a planet is for.",
+    undone: "The pipes of the Mute Choir say good evening from time to time, one note to each word. It is S'ngac, practising.",
+    wronged: 'A brown bottle stands on a shelf, and is a little warm. Whoever takes the room for a night asks in the morning which of the neighbours plays the flute.',
+    by: [
+      [replyKey('sngac', 'a_stopper', 'as_you_are'), "S'ngac has been as far as the last of the lamps, and on one occasion a little farther. It has told the others. They do not believe in lamps."],
+    ],
+  },
 };

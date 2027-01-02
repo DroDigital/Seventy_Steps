@@ -17,7 +17,6 @@ import { WEAPONS } from '../data/weapons';
 import { breakablesNear, breakDef, breakableOf } from '../world/breakables';
 import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
-import { inDungeon } from '../world/terrain';
 import { edge } from './arms';
 import { isBroken, strikeThing } from './breakables';
 import { strike } from './combat';
@@ -172,7 +171,7 @@ function finds(g: Game, kind: StirKind, me: V3, yaw: number): Found | null {
       return target === null ? null : { target };
     }
     case 'point':
-      return inDungeon(me.x, me.z) || coveredAt(me.x, me.z) ? null : {};
+      return coveredAt(me.x, me.y + 1, me.z) ? null : {};
     case 'close': {
       const s = of(g).slain.find((x) => g.frame - x.frame < STIRS.slain.seconds * SIM.hz && g.frame - x.frame > SIM.hz * 2 && distXZ(x.at, me) < STIRS.slain.near);
       return s ? { spot: { ...s.at } } : null;

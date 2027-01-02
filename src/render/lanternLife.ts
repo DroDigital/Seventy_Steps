@@ -15,7 +15,7 @@ import { lanternShare } from '../systems/lanternOil';
 
 const GUTTER_SECONDS = 1.8;
 
-interface Life { out: boolean; since: number; hooded: boolean; slid: number }
+interface Life { out: boolean; since: number; hooded: boolean; slid: number; covered: boolean; laid: number }
 const lives = new WeakMap<Game, Life>();
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v));
@@ -37,6 +37,8 @@ export const LANTERN_LIFE = Object.freeze({
   gutter: GUTTER_SECONDS, // seconds it flickers before it is out
   kindle: 1.6, // seconds it takes to catch and steady
   slides: 0.16, // seconds its shutter takes, down or up: his hand is on it (data/lanternLook.ts LANTERN_HOOD)
+  covers: 0.3, // seconds in which something that is not his hand lies down over it (systems/limbs.ts), or is taken off...
+  through: 0.05, // ...and the share of its light that comes through the flesh
   minGain: gutterGain(0.5), // meet the first low flicker dip before the final gutter (about 3% light)
   dimPower: 2.5, // retain useful light at high sanity; the decline steepens near blackout
 });
@@ -54,7 +56,7 @@ export function kindleGain(age: number): number {
 function lifeOf(g: Game): Life {
   let life = lives.get(g);
   if (!life) {
-    const l: Life = { out: g.mind.band === 'unmoored', since: -Infinity, hooded: lanternOf(g).hooded, slid: -Infinity };
+    const l: Life = { out: g.mind.band === 'unmoored', since: -Infinity, hooded: lanternOf(g).hooded, slid: -Infinity, covered: false, laid: -Infinity };
     lives.set(g, life = l);
     g.events.on('SanityBandChanged', (e) => {
       const out = e.to === 'unmoored';
@@ -80,12 +82,21 @@ export function hoodShare(g: Game, alpha = 0): number {
   return life.hooded ? k * k : 1 - k * (2 - k);
 }
 
+/** How much of it something that is not his hand leaves, 0 to 1. */
+function uncovered(g: Game, alpha: number): number {
+  const life = lifeOf(g);
+  const covered = !!lanternOf(g).covered;
+  if (covered !== life.covered) [life.covered, life.laid] = [covered, g.frame / 60];
+  const k = smooth(((g.frame + alpha) / 60 - life.laid) / LANTERN_LIFE.covers);
+  return 1 - (1 - LANTERN_LIFE.through) * (covered ? k : 1 - k);
+}
+
 /** How much of the flame the mind that holds it lets burn, 0 to 1, whether it is hooded or not. */
 export function flameGain(g: Game, alpha = 0): number {
   const floor = SANITY.bands[2];
   const lost = clamp((SANITY.max - g.mind.sanity) / (SANITY.max - floor));
   const steady = 1 - (1 - LANTERN_LIFE.minGain) * Math.pow(lost, LANTERN_LIFE.dimPower);
-  return steady * lanternLifeGain(g, alpha);
+  return steady * lanternLifeGain(g, alpha) * uncovered(g, alpha);
 }
 
 /** How it burns at this moment, for a page that shows him (render/showpieces.ts `standing`): as it hangs at his belt behind the page, its oil, its hood and all. */
