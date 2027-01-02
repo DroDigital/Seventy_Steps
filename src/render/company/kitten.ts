@@ -209,7 +209,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       if (Math.abs(w.on.at - end) > 1.1 && (goes || m.done < 1) && m.next <= 0) {
         w.walkOn(end, goes ? Math.min(run * 0.6, Math.max(pace, me.pace * 0.5)) : pace);
         [m.done, m.next] = [1, 3];
-      } else if (m.next <= 0 && (front < -2.5 || far > 11 || (m.done > 0 && m.next < -6))) {
+      } else if (m.next <= 0 && (front < (goes ? 2.2 : -2.5) || far > 11 || (m.done > 0 && m.next < -6))) {
         m.last = w.on.ledge;
         [m.done, m.next, m.ledge] = [0, 0.4, null];
         down(w, { x: me.x + Math.sin(way) * 4, z: me.z + Math.cos(way) * 4 });

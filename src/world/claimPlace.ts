@@ -37,8 +37,8 @@ const HEAD = 1.55;
 /** What is looked at, in degrees beside the point and up from the ground: the point itself and what would stand just under it; then the sky about it. */
 const POINT: readonly (readonly [number, number])[] = [[0, 32], [0, 25], [-5, 29], [5, 29]];
 const ABOUT: readonly (readonly [number, number])[] = [[-14, 30], [14, 30], [-9, 41], [9, 41], [0, 52], [-26, 40], [26, 40], [-20, 22], [20, 22]];
-/** What is open besides, where the whole of it is to be seen: the sky low over the land, under the point and to both sides of it. */
-const LOW: readonly (readonly [number, number])[] = [[0, 16], [-6, 16], [6, 16], [-12, 16], [12, 16], [-20, 22], [20, 22]];
+/** What is open besides, where the whole of it is to be seen: the sky low over the land, as broad as its lower limbs come down. A tall house to the left or the right of that is a frame. */
+const LOW: readonly (readonly [number, number])[] = [[0, 17], [7, 17], [-7, 17], [-14, 17]];
 /** And where nothing may stand before the lens, by degrees aside from the middle of its picture and up: a lamp post an arm's length off is a beam across the sky. Metres, and how much broader all is taken for it. */
 const CLOSE: readonly (readonly [number, number])[] = [-45, -36, -27, -18, -9, 0, 9, 18, 27, 36, 45].flatMap((aside) => [[aside, 5], [aside, 32]] as const);
 const CLEAR = { far: 4.2, pad: 0.25 } as const;
