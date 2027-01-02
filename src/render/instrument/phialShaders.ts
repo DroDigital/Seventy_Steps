@@ -19,6 +19,9 @@ const float WELL = ${f(PHIAL.well)}, RIM = ${f(PHIAL.rim)}, FROM = ${f(PHIAL.fro
 
 float LONG, FILL, REST, FULL, WAS, LIT, FLOW, TOOK, ENDS; // (the lengths in pixels of the glass)
 
+float sq(float a) { // (a power of what is under nothing is no number on some cards)
+  return a * a;
+}
 float h1(float n) {
   return fract(sin(n * 91.3458 + 4.7) * 47453.5453);
 }
@@ -52,7 +55,7 @@ float body(vec2 q) {
 /** The heart: a stroke and a lesser one after it. */
 float stroke(float at) {
   float s = fract(at);
-  return exp(-s * 8.0) + 0.55 * exp(-pow((s - 0.25) / 0.06, 2.0));
+  return exp(-s * 8.0) + 0.55 * exp(-sq((s - 0.25) / 0.06));
 }
 `;
 
@@ -107,7 +110,7 @@ void main() {
     float sky = smoothstep(WELL - 0.6, WELL - 2.2, r) * smoothstep(WELL - 4.6, WELL - 2.4, r) * smoothstep(0.45, 1.0, dot(way, normalize(vec2(-0.6, -0.75))));
     g.rgb += vec3(0.8, 0.86, 1.0) * sky * 0.34;
     vec3 all = mix(g.rgb, metal, inside(r - WELL));
-    all *= 1.0 - 0.7 * exp(-pow((r - WELL) / 0.5, 2.0));
+    all *= 1.0 - 0.7 * exp(-sq((r - WELL) / 0.5));
     it = vec4(all * round_ + it.rgb * (1.0 - round_), round_ + it.a * (1.0 - round_));
   }
   over(it, q);

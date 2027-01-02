@@ -32,12 +32,12 @@ void within(inout vec4 g, vec2 p, float w) {
   if (full > 0.0) {
     vec3 col = clot(p, w, uTime);
     float runs = fract(uGoes.w) * 1.15 * max(FULL, 30.0);
-    col += vec3(0.62, 0.13, 0.08) * exp(-pow((p.x - runs) / 13.0, 2.0)) * (0.35 + 0.65 * LIT) * (1.0 - 0.4 * w * w) * (1.0 - dry); // the stroke runs through it
+    col += vec3(0.62, 0.13, 0.08) * exp(-sq((p.x - runs) / 13.0)) * (0.35 + 0.65 * LIT) * (1.0 - 0.4 * w * w) * (1.0 - dry); // the stroke runs through it
     col *= 1.0 + 0.28 * beat * LIT;
     float old = LIT * smoothstep(0.5, 2.0, FILL) * inside(p.x - FILL - 0.8); // the wound that bleeds lies darker behind what gathers for the next
     col = mix(col, vec3(0.17, 0.045, 0.03) * (0.8 + 0.6 * streak), old * 0.78);
-    float seam = LIT * smoothstep(0.5, 2.0, FILL) * exp(-pow((p.x - FILL - 0.3 + w * w) / 0.8, 2.0));
-    col = mix(col, vec3(0.94, 0.4, 0.29), max(exp(-pow((e + 0.7) / 0.7, 2.0)) * 0.75, seam * 0.9));
+    float seam = LIT * smoothstep(0.5, 2.0, FILL) * exp(-sq((p.x - FILL - 0.3 + w * w) / 0.8));
+    col = mix(col, vec3(0.94, 0.4, 0.29), max(exp(-sq((e + 0.7) / 0.7)) * 0.75, seam * 0.9));
     float crack = smoothstep(0.12, 0.02, cells(p * 0.2 + 3.0).x) * smoothstep(0.1, 0.6, dry);
     col = mix(col, vec3(0.25, 0.115, 0.07) * (0.8 + 0.5 * streak), smoothstep(0.0, 0.6, dry) * 0.9) * (1.0 - 0.6 * crack);
     col += vec3(1.0, 0.42, 0.3) * exp(-TOOK * 7.0) * 0.8;
@@ -51,7 +51,7 @@ void pool(inout vec4 g, vec2 c, float r) {
   float e = top - c.y;
   float full = inside(-e) * smoothstep(0.0, 0.03, share);
   vec3 col = clot(c * 0.9 + 20.0, c.y / WELL * 0.7, uTime * 0.8) * (0.82 + 0.3 * beat);
-  col = mix(col, vec3(0.9, 0.36, 0.26), exp(-pow((e + 0.6) / 0.6, 2.0)) * 0.7);
+  col = mix(col, vec3(0.9, 0.36, 0.26), exp(-sq((e + 0.6) / 0.6)) * 0.7);
   col = mix(col, vec3(0.24, 0.11, 0.07), smoothstep(0.0, 0.7, ENDS) * 0.9);
   col += vec3(1.0, 0.45, 0.3) * exp(-TOOK * 7.0) * 0.7;
   lay(g, col, full * (1.0 - smoothstep(0.5, 1.0, ENDS)));
@@ -131,7 +131,7 @@ void within(inout vec4 g, vec2 p, float w) {
       float there = b.x * (1.0 - smoothstep(0.95, 1.0, s)) * (1.0 - ENDS);
       col = mix(col, mix(vec3(0.3, 0.29, 0.08), SKIN, clamp(b.y, 0.0, 1.0)), there * 0.86);
     }
-    col = mix(col, vec3(0.86, 0.86, 0.42), exp(-pow((e + 0.6) / 0.65, 2.0)) * 0.6);
+    col = mix(col, vec3(0.86, 0.86, 0.42), exp(-sq((e + 0.6) / 0.65)) * 0.6);
     col = mix(col, vec3(0.5, 0.56, 0.44), ENDS * 0.75); // a dose clears it, from the top
     col += vec3(0.55, 0.55, 0.22) * exp(-TOOK * 5.0);
     lay(g, col, full * (1.0 - ENDS * (0.35 + 0.35 * smoothstep(0.6, -0.8, w))));
@@ -156,7 +156,7 @@ void pool(inout vec4 g, vec2 c, float r) {
       vec2 b = bubble(c - at, size);
       col = mix(col, mix(vec3(0.3, 0.29, 0.08), SKIN * 0.9, clamp(b.y, 0.0, 1.0)), b.x * 0.7 * (1.0 - smoothstep(0.94, 1.0, s)) * (1.0 - ENDS));
     }
-    col = mix(col, vec3(0.86, 0.86, 0.42), exp(-pow((e + 0.6) / 0.6, 2.0)) * 0.6);
+    col = mix(col, vec3(0.86, 0.86, 0.42), exp(-sq((e + 0.6) / 0.6)) * 0.6);
     col = mix(col, vec3(0.5, 0.56, 0.44), ENDS * 0.75) + vec3(0.5, 0.5, 0.2) * exp(-TOOK * 5.0);
     lay(g, col, full * (1.0 - smoothstep(0.25, 1.0, ENDS)));
   }
@@ -204,7 +204,7 @@ vec3 ember(vec2 p, float hot) {
   float breath = cloud(vec3(p.x * 0.05 - uTime * 0.5, p.y * 0.1, uTime * 0.4));
   float coal = noise(vec3(p * vec2(0.3, 0.42), 3.0 + uTime * 0.05)), grain = noise(vec3(p * vec2(0.85, 1.05), 8.0));
   float gape = 1.0 - abs(2.0 * noise(vec3(p * vec2(0.21, 0.5) + coal * 1.4, 15.0)) - 1.0);
-  float h = hot * (0.1 + 0.62 * coal + 0.34 * smoothstep(0.66, 0.96, gape) + 0.55 * (breath - 0.35) + 0.3 * (grain - 0.5));
+  float h = hot * (0.1 + 0.62 * coal + 0.22 * smoothstep(0.5, 1.0, gape) + 0.55 * (breath - 0.35) + 0.3 * (grain - 0.5));
   return heat(h) + vec3(0.13, 0.12, 0.115) * smoothstep(0.6, 0.85, grain) * smoothstep(0.42, 0.2, h);
 }
 /** Flames that stand \`up\` over where they root, \`tall\` at most: how much of one is there, and how hot. */
@@ -216,7 +216,7 @@ vec2 flame(float x, float up, float tall, float seed) {
   float b = noise(vec3((x + sway) * 0.55 - seed, up * 0.2 - uTime * 4.1, seed * 3.0));
   float there = a * 0.66 + b * 0.34 - s * 0.62 + 0.17;
   float body_ = smoothstep(0.2, 0.33, there) * smoothstep(-3.0, 0.5, up);
-  return vec2(body_, clamp((there - 0.2) * 2.3 + 0.22 - s * 0.2, 0.0, 1.0));
+  return vec2(body_, clamp((there - 0.2) * 1.9 + 0.2 - s * 0.2, 0.0, 1.0));
 }
 vec3 blaze(float h) {
   vec3 col = mix(vec3(0.6, 0.13, 0.03), vec3(0.93, 0.4, 0.09), smoothstep(0.1, 0.4, h));
@@ -242,7 +242,7 @@ void within(inout vec4 g, vec2 p, float w) { // a spill of paper, which chars al
     vec3 col = ember(p, hot);
     col += vec3(1.0, 0.6, 0.25) * exp(-TOOK * 5.0) * 0.9;
     col = mix(col, vec3(0.34, 0.325, 0.31) * (0.6 + 0.6 * noise(vec3(p * 0.7, 9.0))), smoothstep(0.45, 1.0, ENDS) * 0.85);
-    float rim = exp(-pow((e + 0.55) / (0.62 + 0.3 * max(FLOW, 0.0)), 2.0));
+    float rim = exp(-sq((e + 0.55) / (0.62 + 0.3 * max(FLOW, 0.0))));
     col = mix(col, vec3(1.0, 0.74, 0.34), rim * (1.0 - 0.55 * max(-FLOW, 0.0)) * (1.0 - smoothstep(0.1, 0.8, ENDS)));
     lay(g, col, full * (1.0 - 0.3 * ENDS));
   }
@@ -255,29 +255,36 @@ void pool(inout vec4 g, vec2 c, float r) {
   float out_ = smoothstep(0.0, 0.8, ENDS);
   lay(g, vec3(0.1, 0.055, 0.03), smoothstep(7.0, 0.0, e) * inside(e) * smoothstep(0.0, 0.05, share) * 0.8);
   vec3 col = ember(c * 0.85 + 30.0, mix(0.72, 0.95, LIT) * (1.0 - out_));
-  col = mix(col, vec3(1.0, 0.72, 0.32), exp(-pow((e + 0.6) / 0.7, 2.0)) * (1.0 - out_) * (1.0 - LIT));
+  col = mix(col, vec3(1.0, 0.72, 0.32), exp(-sq((e + 0.6) / 0.7)) * (1.0 - out_) * (1.0 - LIT));
   col = mix(col, vec3(0.3, 0.285, 0.27) * (0.6 + 0.6 * noise(vec3(c * 0.5, 9.0))), smoothstep(0.4, 1.0, ENDS) * 0.8);
   col += vec3(1.0, 0.6, 0.25) * exp(-TOOK * 5.0) * 0.8;
   lay(g, col, full * (1.0 - smoothstep(0.6, 1.0, ENDS)));
   vec2 b = flame(c.x, WELL - 1.0 - c.y, 21.0 * LIT * (1.0 - smoothstep(0.0, 0.4, ENDS)), 41.0);
   lay(g, blaze(b.y * 0.85), b.x * 0.72);
 }
-void behind(inout vec4 it, vec2 q) { // the fire stands behind the glass and over it
-  float on = (1.0 - smoothstep(0.0, 0.3, ENDS));
+/** The fire over the glass. */
+vec2 fire(vec2 q) {
   float x = q.x - FROM, gust = exp(-TOOK * 2.6);
   float along = smoothstep(-6.0, 2.0, x) * smoothstep(REST + 2.0, REST - 5.0, x);
-  float tongue = exp(-pow((x - FILL + 2.5) / 5.5, 2.0)) * (1.0 - LIT) * smoothstep(0.02, 0.3, uHas.x) * (0.5 + 0.5 * max(FLOW, 0.0)) * (1.0 - 0.9 * max(-FLOW, 0.0));
-  float tall = (along * LIT * (12.5 + 9.0 * gust) + tongue * 11.0) * on;
-  vec2 a = flame(x, -q.y - GLASS + 2.0, tall, 3.0);
+  float tongue = exp(-sq((x - FILL + 2.5) / 5.5)) * (1.0 - LIT) * smoothstep(0.02, 0.3, uHas.x) * (0.5 + 0.5 * max(FLOW, 0.0)) * (1.0 - 0.9 * max(-FLOW, 0.0));
+  float tall = (along * LIT * (12.5 + 9.0 * gust) + tongue * 11.0) * (1.0 - smoothstep(0.0, 0.3, ENDS));
+  return flame(x, -q.y - GLASS + 2.0, tall, 3.0);
+}
+void behind(inout vec4 it, vec2 q) { // it stands behind the glass
+  float on = (1.0 - smoothstep(0.0, 0.3, ENDS)), gust = exp(-TOOK * 2.6);
+  vec2 a = fire(q);
   lay(it, blaze(a.y), a.x * 0.94);
   float arc = abs(q.x) < RIM ? sqrt(RIM * RIM - q.x * q.x) : 0.0;
-  vec2 b = flame(q.x, -q.y - arc + 3.0, (13.0 + 7.0 * gust) * LIT * smoothstep(RIM, RIM - 7.0, abs(q.x)) * on, 17.0);
-  lay(it, blaze(b.y), b.x * 0.94);
+  float lean = q.x + 3.0 * sin(uTime * 1.9); // three tongues round its head, the middle one the tallest
+  float three = max(1.0 - abs(lean) / 5.5, 0.72 - abs(abs(lean) - 8.0) / 5.5);
+  vec2 b = flame(q.x * 1.4, -q.y - arc + 3.0, (17.0 + 7.0 * gust) * LIT * smoothstep(-0.1, 0.75, three) * on, 17.0);
+  lay(it, blaze(b.y * 0.86), b.x * 0.94);
 }
 void over(inout vec4 it, vec2 q) {
-  float x = q.x - FROM, on = LIT * (1.0 - smoothstep(0.0, 0.25, ENDS));
-  vec2 a = flame(x + 40.0, -q.y - GLASS * 0.1, 6.5 * on * smoothstep(0.0, 6.0, x) * smoothstep(REST, REST - 7.0, x), 9.0); // and licks up before it
-  lay(it, blaze(a.y), a.x * 0.5);
+  if (q.y < -GLASS * 0.3 && q.x > RIM - 1.0) { // and licks round its upper edge
+    vec2 a = fire(q);
+    lay(it, blaze(a.y), a.x * 0.94 * smoothstep(-GLASS * 0.45, -GLASS, q.y));
+  }
   if (ENDS > 0.0) { // out: threads of smoke
     for (int i = 0; i < 3; i++) {
       float n = float(i), up = -q.y - (i == 0 ? RIM - 3.0 : GLASS - 1.0);
@@ -332,7 +339,7 @@ void within(inout vec4 g, vec2 p, float w) {
     float gone = smoothstep(0.0, 0.14, ENDS * 1.25 - 0.12 - plate.y * 0.75);
     float crack = smoothstep(0.1, 0.015, plate.x) * smoothstep(0.0, 0.08, ENDS + LIT * smoothstep(0.55, 0.05, uHas.y) * 0.1 * step(0.5, plate.y));
     col = mix(col, vec3(0.1, 0.17, 0.22), crack * 0.8);
-    col = mix(col, vec3(0.97, 1.0, 1.0), exp(-pow((d - 0.5) / 0.55, 2.0)) * 0.55 * (1.0 - melts));
+    col = mix(col, vec3(0.97, 1.0, 1.0), exp(-sq((d - 0.5) / 0.55)) * 0.55 * (1.0 - melts));
     col = mix(col, vec3(0.42, 0.56, 0.64), melts * smoothstep(9.0, 0.0, d) * 0.55);
     col += vec3(0.8, 0.9, 1.0) * exp(-TOOK * 6.0);
     lay(g, col, full * (1.0 - gone) * mix(0.9, 1.0, LIT));
@@ -445,7 +452,7 @@ void within(inout vec4 g, vec2 p, float w) {
   vec3 col = mix(vec3(0.23, 0.13, 0.33), VIOLET, k.x);
   col += vec3(0.2, 0.16, 0.16) * k.y;
   col *= 1.0 - 0.3 * w * w;
-  col = mix(col, vec3(0.97, 0.88, 1.0), exp(-pow((e + 1.4) / 1.6, 2.0)) * 0.55);
+  col = mix(col, vec3(0.97, 0.88, 1.0), exp(-sq((e + 1.4) / 1.6)) * 0.55);
   col = mix(col, vec3(0.72, 0.56, 0.36), still * 0.6); // laudanum: it goes to sleep in it
   col += vec3(0.6, 0.45, 0.7) * exp(-TOOK * 5.0);
   lay(g, col, there * mix(0.62 + 0.3 * k.x, 0.95, LIT * 0.7) * (1.0 - 0.6 * still));
@@ -480,9 +487,11 @@ void pool(inout vec4 g, vec2 c, float r) { // the sign itself: an eye that opens
   lay(g, vec3(0.93, 0.84, 0.98), lash * 0.85 * (1.0 - 0.5 * open) * (1.0 - still * 0.5));
   lay(g, vec3(0.93, 0.84, 0.98), smoothstep(0.85, 0.25, abs(c.y - 1.2 * (1.0 - s * s))) * step(abs(c.x), 11.0) * (1.0 - smoothstep(0.02, 0.2, open)) * 0.9);
 }
-/** The line of glass and brass alone. */
-float outline(vec2 q) {
-  return smoothstep(1.1 + uPx * 0.4, 0.2, abs(body(q) + 0.3));
+/** What is seen of it beside itself: its ring, and the glass as far as the haze has come in it. */
+float beside(vec2 q) {
+  float line = smoothstep(1.5 + uPx * 0.4, 0.2, abs(body(q) + 0.3));
+  float in_ = 0.3 * inside(-body(q));
+  return max(line, in_) * smoothstep(FULL + 3.0, FULL - 26.0, q.x - FROM);
 }
 void behind(inout vec4 it, vec2 q) { // it is seen twice, and a third time, and no two of them keep time
   float wide = (smoothstep(0.35, 1.0, uHas.x) * 1.5 + LIT * 3.6 + 9.0 * exp(-TOOK * 3.6)) * (1.0 - smoothstep(0.0, 0.8, ENDS));
@@ -490,8 +499,8 @@ void behind(inout vec4 it, vec2 q) { // it is seen twice, and a third time, and 
   vec2 a = vec2(sin(uTime * 1.1), cos(uTime * 0.83)) * vec2(1.2, 0.75) * wide, b = vec2(sin(uTime * 0.71 + 2.4), cos(uTime * 1.27 + 1.0)) * vec2(1.1, 0.95) * wide;
   float on = smoothstep(0.0, 2.0, wide);
   float k = haze(q + 11.0).x;
-  lay(it, VIOLET, outline(q - a) * 0.66 * on * (0.5 + 0.5 * k));
-  lay(it, vec3(0.62, 0.56, 0.72), outline(q - b) * 0.48 * on * (1.1 - 0.6 * k));
+  lay(it, VIOLET, beside(q - a) * 0.66 * on * (0.5 + 0.5 * k));
+  lay(it, vec3(0.62, 0.56, 0.72), beside(q - b) * 0.48 * on * (1.1 - 0.6 * k));
 }
 void over(inout vec4 it, vec2 q) {}`;
 
@@ -503,11 +512,11 @@ void within(inout vec4 g, vec2 p, float w) { // a light that looks: slit pupils 
   float there = smoothstep(0.9, -0.9, e) * step(0.3, FULL);
   lay(g, TONE * 0.5, smoothstep(0.0, 8.0, WAS - p.x) * inside(e) * 0.4);
   vec3 col = TONE * (0.5 + 0.6 * mist) * (1.05 - 0.45 * w * w);
-  col = mix(col, vec3(1.0, 0.98, 0.95), exp(-pow(w / 0.5, 2.0)) * (0.2 + 0.25 * mist) + exp(-pow((e + 0.9) / 0.8, 2.0)) * 0.6);
+  col = mix(col, vec3(1.0, 0.98, 0.95), exp(-sq(w / 0.5)) * (0.2 + 0.25 * mist) + exp(-sq((e + 0.9) / 0.8)) * 0.6);
   float i = floor(p.x / 15.0), at = (i + 0.5) * 15.0;
   float open = smoothstep(2.0, 12.0, FULL - at) * (1.0 - smoothstep(0.06, 0.0, abs(fract(uTime * 0.23 + h1(i)) - 0.5)));
   vec2 o = vec2(p.x - at - 1.2 * sin(uTime * 0.6), p.y);
-  float slit = 1.5 * open * (1.0 - pow(abs(o.y) / (BORE * 0.92), 2.0)) - abs(o.x);
+  float slit = 1.5 * open * (1.0 - sq(abs(o.y) / (BORE * 0.92))) - abs(o.x);
   col = mix(col, TONE * 0.55, smoothstep(5.5, 3.5, length(o * vec2(1.0, 0.9))) * open * 0.6);
   col = mix(col, vec3(0.04, 0.025, 0.06), inside(slit) * open);
   lay(g, col, there * 0.94);
@@ -537,14 +546,14 @@ void within(inout vec4 g, vec2 p, float w) { // it sets, piece by piece
   float e = p.x - FULL + 2.0 - (own - 0.4) * 7.0 * smoothstep(0.0, 8.0, FULL) - (noise(vec3(p * 0.7, 1.0)) - 0.5) * 2.0;
   float dust = smoothstep(0.55, 0.7, noise(vec3(p * 1.1, 5.0)));
   lay(g, TONE * 0.45, smoothstep(0.0, 6.0, max(WAS, FULL + 6.0 * step(1.0, FULL)) - p.x) * inside(e) * dust * 0.7);
-  col = mix(col, TONE * 1.05, exp(-pow((e + 0.5) / 0.6, 2.0)) * 0.6);
+  col = mix(col, TONE * 1.05, exp(-sq((e + 0.5) / 0.6)) * 0.6);
   lay(g, col, inside(-e) * step(0.3, FULL));
 }
 void pool(inout vec4 g, vec2 c, float r) {
   float own, share = uHas.x;
   vec3 col = rock(c + 40.0, c.y / WELL * 0.7, own) * 0.82;
   float e = WELL - 2.0 * WELL * share * 1.05 - c.y - (own - 0.5) * 6.0 * (1.0 - share);
-  lay(g, mix(col, TONE, exp(-pow((e + 0.5) / 0.6, 2.0)) * 0.5), inside(-e) * smoothstep(0.0, 0.03, share));
+  lay(g, mix(col, TONE, exp(-sq((e + 0.5) / 0.6)) * 0.5), inside(-e) * smoothstep(0.0, 0.03, share));
 }
 void behind(inout vec4 it, vec2 q) {}
 void over(inout vec4 it, vec2 q) { // and lies on the glass in a crust
