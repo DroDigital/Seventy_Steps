@@ -25,6 +25,10 @@ export async function ear(args) {
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 400)));
+    page.on('crash', () => { // (nothing more is heard from it: whoever waits for it would wait for ever)
+      console.log('the page is gone: the machine has run out of memory');
+      process.exit(1);
+    });
     let [loading, last] = [0, Date.now()];
     const counts = (k) => (r) => {
       if (!/^\/(audio|music|voice)\//.test(new URL(r.url()).pathname)) return;

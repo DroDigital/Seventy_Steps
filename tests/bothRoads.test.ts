@@ -4,9 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
+import { yawOf } from '../src/core/geom';
 import { emptyInput } from '../src/core/input';
 import type { Stage } from '../src/data/asks/types';
 import { CONFIDED } from '../src/data/outsideKeys';
+import { REGIONS } from '../src/data/regions';
 import { getEntity } from '../src/data/registry';
 import { FELT, PUT_BY, WAITERS, WAITS, putByKey, waitedKey } from '../src/data/roadsFelt';
 import type { Standing } from '../src/data/standing';
@@ -32,8 +34,9 @@ import { loseSanity, setSanity } from '../src/systems/sanity';
 import { snapshot } from '../src/systems/save';
 import { setStanding } from '../src/systems/standingLever';
 import { priceOf } from '../src/systems/trade';
-import { lonely, waitingNow } from '../src/systems/waitsForHim';
+import { lonely, spotBefore, waitingNow } from '../src/systems/waitsForHim';
 import { worldLayout } from '../src/world/placements';
+import { regionPlan } from '../src/world/regionPlan';
 
 type Way = { limbs?: Stage; midst?: Standing };
 const go = (g: Game, { limbs, midst }: Way): void => {
@@ -254,7 +257,7 @@ describe('IV: wounds, beasts, traders, doses, what is put by, and who waits', ()
     const plain = healed({}, 0.52);
     expect(plain).toBeGreaterThan(0);
     expect(healed({ limbs: 4 }, 0.52)).toBeLessThan(plain * 0.6 + 2);
-    expect(healed({ limbs: 4 }, 0.2)).toBe(healed({}, 0.2));
+    expect(Math.abs(healed({ limbs: 4 }, 0.2) - healed({}, 0.2))).toBeLessThan(3); // (and the wound closes a little of itself meanwhile)
   });
   it('once in a land, at the first sign, what he is shortest of is there in brown paper, and in his hand as he is up', () => {
     const { g, sign, step, notices, heard } = world({ midst: 4 });
@@ -263,7 +266,9 @@ describe('IV: wounds, beasts, traders, doses, what is put by, and who waits', ()
     expect(shortestOf(g)).toBe('oil');
     rest(g, sign.id);
     expect(parcelNow(g)).not.toBeNull();
-    step(60 * 8);
+    step(30);
+    g.player.kneeling = null; // (the sign's page is closed, and he gets up: ui/signMenu.ts)
+    step(60 * 3);
     expect(parcelNow(g)).toBeNull();
     expect(p.oil).toBe(1);
     expect(heard).toContain('paper');
@@ -276,7 +281,8 @@ describe('IV: wounds, beasts, traders, doses, what is put by, and who waits', ()
     const { g, sign, step } = world({ midst: 4 });
     Object.assign(g.player, { oil: 99, rounds: 99 });
     rest(g, sign.id);
-    step(60 * 8);
+    g.player.kneeling = null;
+    step(60 * 3);
     expect(g.player.reagent).toBe(g.player.reagentMax + 1);
     const again = createWorldGame({ seed: 4, save: snapshot(g) });
     expect(again.player.reagent).toBe(g.player.reagentMax + 1);
@@ -285,31 +291,35 @@ describe('IV: wounds, beasts, traders, doses, what is put by, and who waits', ()
     expect(PUT_BY.rounds).toBe(6);
   });
   it('some of a land’s people wait by a road, before him, once, and never for anybody else', () => {
+    const { roads } = regionPlan(REGIONS.find((r) => r.id === 'dunwich')!);
+    const starts = roads.flatMap((r) => r.pts.slice(1).map((p, i) => ({ x: r.pts[i]!.x, z: r.pts[i]!.z, yaw: yawOf(p.x - r.pts[i]!.x, p.z - r.pts[i]!.z) })))
+      .filter((p) => lonely(p) && lonely(spotBefore(roads, p, p.yaw)?.at ?? { x: 1e9, z: 1e9 }));
+    expect(starts.length).toBeGreaterThan(10);
     const waits = (way: Way): number | null => {
-      const { g, step, said } = world(way);
+      const { g, step, said, heard } = world(way);
       const ow = g.overworld!;
-      let met: number | null = null;
-      const land = worldLayout().signs.find((s) => s.region === 'dunwich')!;
-      for (let i = 0; i < 40 && met === null; i++) {
+      for (const start of starts.slice(0, 5)) {
         ow.roads = { since: 99999 };
-        const a = (i * 2.4) % (Math.PI * 2);
-        teleport(g, { x: land.x + Math.sin(a) * (80 + i * 9), z: land.z + Math.cos(a) * (80 + i * 9), yaw: a });
-        for (let k = 0; k < 20 && met === null; k++) {
-          step(30, { ...emptyInput(), moveY: 1 } as never);
+        teleport(g, start);
+        g.player.peace = null;
+        for (let k = 0; k < 12; k++) {
+          step(60, { ...emptyInput(), moveY: 1 } as never);
           const w = waitingNow(g);
           if (!w) continue;
           const me = g.ecs.c.transform.get(g.player.id)!.pos;
           const at = w.them.map((e) => g.ecs.c.transform.get(e)!.pos);
-          met = Math.min(...at.map((p) => Math.hypot(p.x - me.x, p.z - me.z)));
           expect(w.them).toHaveLength(WAITERS.dunwich!.length);
-          expect(at.every(lonely)).toBe(true);
+          expect(ow.told.has(waitedKey('dunwich'))).toBe(false);
+          const met = Math.min(...at.map((p) => Math.hypot(p.x - me.x, p.z - me.z)));
           teleport(g, { x: at[0]!.x + 20, z: at[0]!.z, yaw: 0 });
           step(2);
           expect(ow.told.has(waitedKey('dunwich'))).toBe(true);
+          expect(heard).toContain('cough');
           expect(said).toEqual([]); // (not with them upon him)
+          return met;
         }
       }
-      return met;
+      return null;
     };
     expect(waits({ midst: 4 })).toBeGreaterThan(WAITS.shows);
     expect(waits({ limbs: 4 })).toBeNull();
@@ -359,7 +369,7 @@ describe('V: blows, fire, silver; home, the coat, the throat', () => {
       const h = g.ecs.c.health.get(me)!;
       h.hp = 0;
       g.events.emit('Died', { entity: me, killer: null, at: { ...g.ecs.c.transform.get(me)!.pos } } as never);
-      g.ecs.c.dead.set(me, { left: 1 } as never);
+      startMove(g.ecs.c.actor.get(me)!, 'death');
       step(60 * 12);
       expect(h.hp).toBeGreaterThan(0);
       return g.player.echoes;

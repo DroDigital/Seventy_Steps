@@ -4,7 +4,7 @@ stands beside it in public/audio/CREDITS.md) into the one-shots public/audio/sfx
 
     python3 -I tools/company_sounds.py <folder of the takes, named as in the tables below> [--measure] [--to <folder>] [name ...]
 
-(needs `pip install av numpy scipy pyworld`). Four kinds of cut:
+(needs `pip install av numpy scipy pyworld`, and ffmpeg). Four kinds of cut:
   a shot    a crack, a hiss, a bark alone, from a few thousandths of a second before it begins;
   a fall    what the kitten knocks over: the knock, and what the thing does then, out of two takes laid one over the other;
   a crowd   one cat's purring laid over itself at many pitches, each coming and going at its own time and standing in its own place: a hundred of them, more felt than heard;
@@ -14,6 +14,7 @@ The voice that sings did not know the tune it was asked for. It is set to it not
 MP3 at 44.1 kHz. Run `python3 tools/audio_levels.py` after it.
 """
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -22,19 +23,18 @@ from scipy.signal import fftconvolve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (-I leaves it out)
 from mount_sounds import LEAD, PEAK, RATE, band, load, slowed  # noqa: E402
 
-import av  # noqa: E402
-
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'audio', 'sfx')
 
 # name: (high-pass Hz, low-pass Hz, fade s, played at, rms dBFS of its loudest 0.4 s or None (its peak is set instead), [(take, from s, to s), ...])
 SHOTS = {
     'company_purr': (48, 3200, 0.5, 1.12, -19, [('purr_a', 0.10, 4.95), ('purr_b', 0.18, 4.95)]),  # (a kitten's: a little higher than the cat's it was)
-    'company_spit': (420, 11000, 0.25, 1.16, None, [('spit_a', 0.10, 1.05), ('spit_d', 0.05, 1.05), ('spit_b', 0.24, 1.0)]),
+    'company_spit': (420, 11000, 0.25, 1.16, None, [('spit_a', 0.20, 1.05), ('spit_d', 0.26, 1.05), ('spit_b', 0.24, 1.0)]),
     'company_pot': (70, 11000, 0.22, 1, None, [('pot_a', 0.32, 1.3), ('pot_b', 0.17, 1.1), ('pot_c', 0.13, 0.9)]),
     'company_pan': (160, 11000, 0.3, 1, None, [('pan_a', 0.37, 2.2), ('pan_b', 0.43, 2.1), ('pan_c', 0.20, 1.5)]),
     'company_dog': (150, 7000, 0.12, 1, None, [('dog_b', 0.03, 0.95), ('dog_c', 0.03, 0.95), ('dog_d', 0.07, 0.95), ('dog_c', 0.60, 0.95)]),  # two barks, and two, and two; and one alone
     'company_stirs': (900, 15000, 0.35, 0.8, None, [('bell_a', 0.0, 1.0), ('bell_b', 0.0, 1.0), ('bell_c', 0.0, 0.9)]),
 }
+PRESSED = {'company_pot': 2.2}  # one crack and little else: it is rounded over, so the shards and the earth after it are heard
 # the knock it gets, and what it does then: (take, from s, to s, how loud), each a little after the one before it
 FALLS = {
     'company_pail': [
@@ -54,7 +54,8 @@ def levelled(y: np.ndarray, rms: float | None) -> np.ndarray:
         return y * top / np.abs(y).max()
     n = int(0.4 * RATE)
     mono = y if y.ndim == 1 else y.mean(1)
-    loud = np.sqrt(np.convolve(mono**2, np.ones(n) / n, 'valid').max()) if len(mono) > n else np.sqrt((mono**2).mean())
+    sums = np.cumsum(np.concatenate([[0], mono**2]))
+    loud = np.sqrt((sums[n:] - sums[:-n]).max() / n) if len(mono) > n else np.sqrt((mono**2).mean())
     y = y * 10 ** (rms / 20) / loud
     knee = top * 0.7
     over = np.abs(y) > knee
@@ -138,20 +139,9 @@ HYMN = {}
 
 
 def write_mp3(x: np.ndarray, path: str) -> None:
-    out = av.open(path, 'w', format='mp3')
     wide = x.ndim == 2
-    st = out.add_stream('libmp3lame', rate=RATE)
-    st.codec_context.bit_rate = 128000 if wide else 96000
-    st.codec_context.layout = 'stereo' if wide else 'mono'
-    data = np.ascontiguousarray((x if wide else x[:, None]).T.astype(np.float32))
-    for i in range(0, data.shape[1], 1152):
-        fr = av.AudioFrame.from_ndarray(data[:, i: i + 1152].copy(), format='fltp', layout='stereo' if wide else 'mono')
-        fr.sample_rate = RATE
-        for pkt in st.encode(fr):
-            out.mux(pkt)
-    for pkt in st.encode(None):
-        out.mux(pkt)
-    out.close()
+    how = ['-f', 'f32le', '-ar', str(RATE), '-ac', '2' if wide else '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k' if wide else '96k', '-map_metadata', '-1', path]
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *how], input=x.astype(np.float32).tobytes(), check=True)
 
 
 def main() -> None:
@@ -179,7 +169,10 @@ def main() -> None:
     for name, (lo, hi, fade, rate, rms, takes) in SHOTS.items():
         for k, (take, a, b) in enumerate(takes if wanted(name) else ()):
             y = slowed(part(band(raw(take), lo, min(hi, 16000)), a, b), rate)
-            done(f'{name}{k + 1}', levelled(eased(y, 0.25 if 'purr' in name else 0.002, fade), rms))
+            y = eased(y, 0.25 if 'purr' in name else 0.002, fade)
+            if name in PRESSED:
+                y = np.tanh(y / np.abs(y).max() * PRESSED[name])
+            done(f'{name}{k + 1}', levelled(y, rms))
     for name, takes in FALLS.items():
         for k, parts in enumerate(takes if wanted(name) else ()):
             done(f'{name}{k + 1}', levelled(fall(raw, parts), None))
