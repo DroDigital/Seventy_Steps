@@ -971,6 +971,33 @@ index b24d48fc9..da24e4aca 100644
        if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
        circle(m, pos, tp, br.speed * Math.max(p.strafe, 0.5), br.strafe);
      }
+diff --git a/tests/bands.test.ts b/tests/bands.test.ts
+index 3575b332f..80d405e56 100644
+--- a/tests/bands.test.ts
++++ b/tests/bands.test.ts
+@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
+ import { getEntity } from '../src/data/registry';
+ import { encounters, measure, tally, type Tally } from './bandRuns';
+ import { misses, EACH } from './bands';
+-import { PERSONAS, personaFight } from './personas';
++import { PERSONAS, personaFight, type Tried } from './personas';
+ 
+ const FIGHTS = 6;
+ /** One of the first hours, one of the deep and one of the last: each with the share one who never dodges may win of it with everything bought. */
+@@ -36,6 +36,13 @@ describe('the three players of the rebalance', () => {
+     expect(def.stats).toEqual(was);
+   });
+ 
++  it('leave what is not said of a horror as it is: with other health alone it strikes as hard as ever', () => { // (it did no harm at all, and every band told from that was wrong: 2027-01-02)
++    const kit = { levels: encounters()[0].levels, reinforced: 0, doses: 0, draughts: 0 };
++    const of = (tried?: Tried) => personaFight({ id: 'dr_munoz', kit, persona: PERSONAS.masher, seed: 1, tried });
++    expect(of({ health: 1 })).toEqual(of());
++    expect(of({ damage: 1 })).toEqual(of());
++  });
++
+   it('are held to their bands: a win too many or too few is told, and a fight too short or too long', () => {
+     expect(misses(of({}), EACH)).toEqual([]);
+     expect(misses(of({ wins: 0.5 }), EACH)).toHaveLength(1);
 diff --git a/tests/bossSolid.test.ts b/tests/bossSolid.test.ts
 index 3439f0097..7622879e9 100644
 --- a/tests/bossSolid.test.ts
@@ -1019,10 +1046,10 @@ index 3439f0097..7622879e9 100644
        hush(g, boss);
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..8fe2f848f
+index 000000000..00f0cd0c5
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,284 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -1061,12 +1088,12 @@ index 000000000..8fe2f848f
 +};
 +
 +/** `boss` stands as it does now, but that `n` of its parts stand upright in a row of posts from `from` to `to` (radians about a place `off` metres before it, `wide` metres from that), and the rest of it lies under the ground. */
-+function fence(g: Game, boss: Entity, off: number, wide: number, from: number, to: number, n: number): { x: number; z: number } {
++function fence(g: Game, boss: Entity, off: number, wide: number, from: number, to: number, n: number, thin = false): { x: number; z: number } {
 +  const body = g.ecs.c.body.get(boss)!;
 +  const shape = shapeOf(body)!;
 +  const scale = body.height / shape.height;
 +  const { kind } = solidParts(g, boss)!;
-+  const posts = [...kind.keys()].sort((a, b) => (kind[b] & THIN) - (kind[a] & THIN)); // (its thin limbs first)
++  const posts = [...kind.keys()].sort((a, b) => ((kind[b] & THIN) - (kind[a] & THIN)) * (thin ? 1 : -1)); // (its thin limbs first, which a roll goes through, or last)
 +  const pose = new Float32Array(shape.part.length * 7).fill(-90);
 +  for (let i = 0; i < n; i++) {
 +    const a = from + ((to - from) * i) / (n - 1);
@@ -1120,7 +1147,7 @@ index 000000000..8fe2f848f
 +  it('ground that is marked for a blow does not wait for him to have pressed for long', () => {
 +    const waits = [false, true].map((marked) => {
 +      const { g, boss } = at('hastur');
-+      const mid = fence(g, boss, 6, 1.1, 0, Math.PI * 2 * (23 / 24), 24);
++      const mid = fence(g, boss, 6, 1.1, 0, Math.PI * 2 * (23 / 24), 24, true);
 +      Object.assign(me(g), { pos: { ...mid, y: 0 }, prev: { ...mid, y: 0 } });
 +      if (marked) {
 +        const e = g.ecs.spawn();
@@ -1146,10 +1173,13 @@ index 000000000..8fe2f848f
 +      place(g, g.player.id, fight.arena.x + Math.sin(a) * r, fight.arena.z + Math.cos(a) * r, a + Math.PI);
 +      engage(b);
 +      calm(b);
++      g.ecs.c.actor.get(boss)!.move = null;
++      g.ecs.c.health.get(g.player.id)!.max = 1e8;
 +      let went = 0;
 +      for (let f = 0; f < 480; f++) {
-+        hush(g, boss);
 +        const was = { ...me(g).pos };
++        g.reality.petrify = 0;
++        g.ecs.c.health.get(g.player.id)!.hp = g.ecs.c.health.get(g.player.id)!.max;
 +        stepGame(g, emptyInput());
 +        went += gone(me(g).pos, was);
 +      }
@@ -1160,20 +1190,23 @@ index 000000000..8fe2f848f
 +  it.each(['whisperer#eldritch', 'the_outsider', 'hastur'])('%s: who presses against it comes to rest, and does not shudder', (key) => {
 +    const { g, boss } = at(key);
 +    const him = g.ecs.c.transform.get(boss)!.pos;
-+    put(g, boss, 0.3, skinAt(g, boss, 0.3) + 0.3);
-+    let [back, run, longest] = [0, 0, 0];
-+    let last = { x: 0, z: 0 };
-+    for (let f = 0; f < 180; f++) {
-+      hush(g, boss);
-+      const was = { ...me(g).pos };
-+      stepGame(g, ahead(g, him.x - was.x, him.z - was.z));
-+      const step = { x: me(g).pos.x - was.x, z: me(g).pos.z - was.z };
-+      back = step.x * last.x + step.z * last.z < -1e-6 ? back + 1 : 0; // he goes back on his last step
-+      run = back ? run + 1 : 0;
-+      longest = Math.max(longest, run);
-+      last = step;
++    for (let side = 0; side < 8; side++) {
++      const a = (side / 8) * Math.PI * 2;
++      put(g, boss, a, skinAt(g, boss, a) + 0.3);
++      const way = { x: him.x - me(g).pos.x, z: him.z - me(g).pos.z };
++      let [run, longest] = [0, 0];
++      let last = { x: 0, z: 0 };
++      for (let f = 0; f < 150; f++) {
++        hush(g, boss);
++        const was = { ...me(g).pos };
++        stepGame(g, ahead(g, way.x, way.z));
++        const step = { x: me(g).pos.x - was.x, z: me(g).pos.z - was.z };
++        run = step.x * last.x + step.z * last.z < 0 && Math.hypot(step.x, step.z) > 0.008 ? run + 1 : 0; // he goes back on his last step, and back again
++        longest = Math.max(longest, run);
++        last = step;
++      }
++      expect(longest, `side ${side}: steps to and fro on end`).toBeLessThan(12);
 +    }
-+    expect(longest).toBeLessThan(12);
 +  });
 +
 +  it.each(['cthulhu', 'ghatanothoa', 'father_dagon', 'other_gods'])('%s, dead, sets him down beside it and does not carry him along', (key) => {
@@ -1228,7 +1261,7 @@ index 000000000..8fe2f848f
 +    const { g, boss } = at('yig');
 +    const t = g.ecs.c.transform.get(boss)!.pos;
 +    const r = g.ecs.c.body.get(boss)!.radius + 1;
-+    const from = (a: number) => ({ x: t.x + Math.sin(a) * r, y: t.y, z: t.z + Math.cos(a) * r });
++    const from = (a: number, off = 0) => ({ x: t.x + Math.sin(a) * (r + off), y: t.y, z: t.z + Math.cos(a) * (r + off) });
 +    const jumps = (others: boolean): number => {
 +      let [n, last] = [0, strikeAt(g, boss, from(0))!];
 +      for (let i = 0; i < 2400; i++) {
@@ -1237,7 +1270,7 @@ index 000000000..8fe2f848f
 +          strikeAt(g, boss, from(a + 2), 999999);
 +          strikeAt(g, boss, from(a + 3), g.player.id, true);
 +        }
-+        const now = strikeAt(g, boss, from(a))!;
++        const now = strikeAt(g, boss, from(a, Math.sin(i * 1.7) * 0.03))!; // (nobody walks to the millimetre)
 +        if (gone(now, last) > 0.3) n++;
 +        last = now;
 +      }
@@ -1303,10 +1336,10 @@ index 000000000..8fe2f848f
 +});
 diff --git a/tests/fightRates.test.ts b/tests/fightRates.test.ts
 new file mode 100644
-index 000000000..a4507f8ae
+index 000000000..082775913
 --- /dev/null
 +++ b/tests/fightRates.test.ts
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,106 @@
 +/**
 + * The same fight, whatever the screen's rate (docs/BOSS_SOLID.md): where a horror's parts are is where it is drawn, so nothing that a picture does may reach it. What a blow does to it (the part
 + * that is thrown, what hangs loose and is knocked) was told to it as it was drawn, and a fight at 30 pictures a second was another than at 144 (2027-01-02).
@@ -1405,6 +1438,14 @@ index 000000000..a4507f8ae
 +    expect(trail.findIndex((at, f) => at !== of60.trail[f]), `the first frame that is another at ${hz}`).toBe(-1);
 +  }
 +}, 120000);
++
++it('a horror that is drawn before the first step of the game has a pose, and that is a number', async () => {
++  await loadCreatureModels(assetsOf(getEntity('yig')!));
++  const { g, boss } = bossGame('yig', undefined, 7);
++  const t = g.ecs.c.transform.get(boss)!;
++  const shown = livingBodies(g).shown({ id: boss, def: resolveCreature('yig')!, ...t.pos, yaw: t.yaw, alpha: 0, voice: 0 }, 0, () => undefined)!;
++  expect([...shown.pose.rot, ...shown.pose.pos].every(Number.isFinite)).toBe(true);
++});
 diff --git a/tests/hintLab.ts b/tests/hintLab.ts
 index e17b80091..8f435d07b 100644
 --- a/tests/hintLab.ts

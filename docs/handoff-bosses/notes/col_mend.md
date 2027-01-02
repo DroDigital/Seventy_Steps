@@ -30,3 +30,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - NaN warning: it is whichever body is there at clock 0 (yig with ?spawn=yig), not in node with 121 models (mend/nan.ts). dev server of mine port 5197 pid in col/mend/dev.pid (STOP at end). modelViews warn now names model.id
 - NaN cause: livingBodies share() Inf/Inf on a first picture (was.time -Infinity); mended in goOn (first => was.time = now.time); page2.txt to confirm
 - COMMITTED 3 steps (wounds in step; rules; bands --try). Next: tests/bossSolidFair.test.ts + tests for wounds rate
+- tests written: tests/bossSolidFair.test.ts (24), tests/fightRates.test.ts (3), bands.test.ts +1. All pass; on `built` 16 of 26 fail (f0.txt). Strengthening: herding (no hush), shudder (jit metric), aim jog, ring of thick posts. Built tree can run vitest (vitest.config.ts there).
