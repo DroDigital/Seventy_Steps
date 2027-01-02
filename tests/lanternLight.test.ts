@@ -11,6 +11,7 @@ import { PLAYER_MOVES } from '../src/data/moves';
 import { COMBAT, REALITY, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
+import { holds } from '../src/systems/afflictions';
 import { joinCompanion } from '../src/systems/coop';
 import { defOf, spawnCreature } from '../src/systems/creatures';
 import { createGame } from '../src/systems/game';
@@ -150,6 +151,25 @@ describe('petrol: foes in the light burn a little', () => {
       });
       expect(whole, id).toEqual([off, off]);
     }
+  });
+
+  it('fills their gauge of burning, and they take fire by it: a ghoul in some nine seconds, what fire hurts sooner, a horror once in a flask, and none of whoever holds the lantern', () => {
+    const takesFire = (id: string): number => {
+      const g = bench('petrol');
+      const e = stand(g, id, 0, 3);
+      g.ecs.c.health.get(e)!.immortal = true;
+      let n = 0;
+      while (!holds(g, e, 'burn') && n < OILS.petrol.seconds * 60) (steps(g, 1), n++);
+      expect(g.ecs.c.ail.get(g.player.id)).toBeUndefined();
+      return n / 60;
+    };
+    const plain = takesFire('ghoul');
+    expect(plain).toBeGreaterThan(6);
+    expect(plain).toBeLessThan(11);
+    expect(takesFire('deep_one')).toBeLessThan(plain * 0.8);
+    const horror = takesFire('keziah_mason');
+    expect(horror).toBeGreaterThan(plain);
+    expect(horror).toBeLessThan(OILS.petrol.seconds * 0.8);
   });
 
   it('one that had not noticed the investigator has now', () => {

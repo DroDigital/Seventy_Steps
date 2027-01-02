@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS } from '../src/data/deathLines';
+import { AFFLICTION_IDS } from '../src/data/afflictions';
+import { AILINGS, EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS } from '../src/data/deathLines';
 import { REGIONS } from '../src/data/regions';
 import { ATTACK_IDS } from '../src/data/schema';
 import { SANITY } from '../src/data/tuning';
@@ -40,6 +41,21 @@ describe('what the last blow teaches (round 26)', () => {
     const b = fallsAndRises(g);
     expect([...FRAGMENTS.innsmouth, ...GENERIC]).toContain(a);
     expect(b).not.toBe(a);
+  });
+
+  it('a wound, a venom or a fire that outlived its blow says how it is ended, and not how the blow is met (2026-12-29)', () => {
+    const g = createWorldGame();
+    const foe = spawnCreature(g, 'ghoul', { x: 0, z: 0, yaw: 0 })!;
+    g.ecs.c.actor.get(foe)!.move = 'ghoul_worry';
+    for (const kind of AFFLICTION_IDS) {
+      g.events.emit('Hit', { attacker: foe, target: g.player.id, outcome: 'hit', damage: 10 });
+      g.events.emit('Ailed', { entity: foe, by: g.player.id, kind, damage: 5 }); // (what ails the ghoul is no lesson)
+      expect(Object.values(AILINGS)).not.toContain(fallsAndRises(g));
+      g.events.emit('Hit', { attacker: foe, target: g.player.id, outcome: 'hit', damage: 10 });
+      g.events.emit('Ailed', { entity: g.player.id, by: foe, kind, damage: 5 });
+      expect(fallsAndRises(g)).toBe(AILINGS[kind]);
+      expect(AILINGS[kind].length, kind).toBeLessThan(120);
+    }
   });
 
   it('a gaze that turned them to stone says how it is broken', () => {

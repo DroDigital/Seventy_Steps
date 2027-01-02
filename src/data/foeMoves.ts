@@ -11,7 +11,7 @@
  */
 
 import type { OwnTable } from './bossMoveKit';
-import { GREATER_FOE_MOVES } from './foeMovesGreater';
-import { LESSER_FOE_MOVES } from './foeMovesLesser';
+import { GREATER_FOE_MOVES } from './foeMovesGreater.ts';
+import { LESSER_FOE_MOVES } from './foeMovesLesser.ts';
 
 export const FOE_MOVES = { ...LESSER_FOE_MOVES, ...GREATER_FOE_MOVES } as const satisfies OwnTable;

@@ -14,6 +14,7 @@
  * to the flame: systems/lanternLight.ts). How its flame and its light look is data/lanternLook.ts's, how it burns data/lanternFire.ts's. Data only.
  */
 
+import type { Carried } from './afflictions';
 import type { FlameHue } from './flameHue';
 
 export type LanternOilId = 'olibanum' | 'petrol' | 'sanctuary' | 'river' | 'ghazi' | 'dothur';
@@ -27,7 +28,7 @@ export interface LanternOilDef {
   flame: string; // ...and its flame's, after
   hue: FlameHue; // which of the fires' colours its flame is made of (render/flameRamp.ts)
   mend?: number; // the share of full health a second it gives the investigator, a companion and allies
-  sear?: { every: number; damage: number }; // it burns each foe: this much, every so many frames
+  sear?: { every: number; damage: number; carries: Carried }; // it burns each foe: this much, every so many frames, and each time fills its gauge of burning by so much (2027-01-02, asked)
   ward?: { lamp: number }; // what shuns the light keeps out of it (systems/lightShy.ts); within `lamp` metres it is one of the lit lamps the Haunter cannot bear (systems/reality.ts)
   mind?: { loses: number } | { gains: number }; // the share of its losses the mind still takes, or what it gains a second
   hush?: { sight: number; sure: number }; // foes see him from this share of their sight, and are sure of him at this share of the pace
@@ -38,7 +39,7 @@ export interface LanternOilDef {
 
 export const LANTERN_OILS: Readonly<Record<LanternOilId, LanternOilDef>> = {
   olibanum: { seconds: 45, reach: 6, dry: '#d99a7a', flame: '#ffb28c', hue: 'rose', mend: 0.008 },
-  petrol: { seconds: 40, reach: 6.5, dry: '#cfdad6', flame: '#fff0c4', hue: 'white', sear: { every: 30, damage: 2 } },
+  petrol: { seconds: 40, reach: 6.5, dry: '#cfdad6', flame: '#fff0c4', hue: 'white', sear: { every: 30, damage: 2, carries: { kind: 'burn', load: 6 } } },
   sanctuary: { seconds: 75, reach: 7.5, dry: '#e3c46a', flame: '#ffdc82', hue: 'gold', ward: { lamp: 3.5 }, mind: { loses: 0.5 } },
   river: { seconds: 75, reach: 6.5, dry: '#4c6b58', flame: '#a4e0b8', hue: 'corpse', hush: { sight: 0.55, sure: 0.5 } },
   ghazi: { seconds: 75, reach: 7, dry: '#8f8a9c', flame: '#b8a4ff', hue: 'violet', bare: { blow: 1.12, linger: 60 } },

@@ -502,6 +502,7 @@ export const CREATURE_SETS = {
     loop: { takes: 1, gain: 0.30, loop: [0.15, 9.8973] },
     devour: { takes: 2, gain: 0.75 },
     quiver: { takes: 1, gain: 0.75 },
+    drift: { takes: 2, gain: 0.71 },
   },
   thousand_young: {
     call: { takes: 2, gain: 0.63 },
@@ -586,6 +587,50 @@ export const CREATURE_SETS = {
   },
   the_hound: {
     flap: { takes: 3, gain: 0.40 },
+  },
+  rabbit: {
+    go: { takes: 3, gain: 0.28 },
+  },
+  fox: {
+    call: { takes: 4, gain: 0.42 },
+  },
+  heron: {
+    call: { takes: 4, gain: 0.38 },
+  },
+  bullfrog: {
+    call: { takes: 6, gain: 0.33 },
+    go: { takes: 3, gain: 0.32 },
+  },
+  crab: {
+    go: { takes: 2, gain: 0.28 },
+  },
+  deer: {
+    call: { takes: 3, gain: 0.42 },
+  },
+  kangaroo: {
+    go: { takes: 3, gain: 0.40 },
+  },
+  pigeon: {
+    call: { takes: 4, gain: 0.33 },
+    go: { takes: 4, gain: 0.32 },
+  },
+  magah: {
+    call: { takes: 4, gain: 0.42 },
+  },
+  fish: {
+    go: { takes: 4, gain: 0.40 },
+  },
+  seal: {
+    call: { takes: 4, gain: 0.42 },
+  },
+  buopoth: {
+    call: { takes: 2, gain: 0.75 },
+  },
+  grazer: {
+    go: { takes: 3, gain: 0.28 },
+  },
+  penguin: {
+    call: { takes: 3, gain: 0.38 },
   },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, CreatureSet>>>>;
 
