@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DARK_DANCERS } from '../src/data/darkDancers';
 import { getEntity } from '../src/data/registry';
-import { standsOf } from '../src/render/darkDancers';
+import * as THREE from 'three';
+import { createRing, standsOf } from '../src/render/darkDancers';
+import { FAR_ORDER } from '../src/render/far/curtain';
 import { parseModel } from '../src/render/models/modelFormat';
 
 describe('the shapes in the dark (data/darkDancers.ts)', () => {
@@ -22,5 +24,12 @@ describe('the shapes in the dark (data/darkDancers.ts)', () => {
       expect(y).toBeCloseTo(2 + row.lift, 4);
       expect((Math.sin(yaw) * (10 - x) + Math.cos(yaw) * (-5 - z)) / far).toBeGreaterThan(0.999);
     }
+    // They stand before the far land, which does not wipe them: after all of it is drawn and before the curtain falls on its depth (render/far/curtain.ts).
+    const scene = new THREE.Scene();
+    createRing(scene, row, model, {} as never);
+    const orders: number[] = [];
+    scene.traverse((o) => void (o instanceof THREE.Mesh && orders.push(o.renderOrder)));
+    expect(orders).toHaveLength(2);
+    for (const order of orders) expect(order > FAR_ORDER.light && order < FAR_ORDER.curtain, String(order)).toBe(true);
   });
 });
