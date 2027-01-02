@@ -146,8 +146,8 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`moon_beast`, `moon_beast_feelers_512` (512 px),
 `man_of_leng_spear_640` (640 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 2688: 665 texels to the metre where the baked page had
 78. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from the originals' own colours (`moon_beast_laid.jpg`).
-Cut along the pictures' islands, its three levels have 11,538 / 4,767 / 2,521 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes
-are as they were. The file is 1,410 kB (was 542). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
+Cut along the pictures' islands, its three levels have 12,790 / 5,057 / 2,551 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes
+are as they were. The file is 1,486 kB (was 542). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
 colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/moon_beast.py`): “a sort
 of toad without any eyes” (The Dream-Quest of Unknown Kadath): it came with two, and with a seam on its belly.
 
@@ -158,5 +158,5 @@ The mend does two things. Where the two eyes and the fold of the belly were, it 
 flat colour. And it leans the hide to a greyish white and lays it a little darker, for by the moon its even grey went a plain blue: “great greyish-white
 slippery things”. The feelers, the pole and the javelin wear their own pictures as they came. The painter's only part is the flute: it is made in code, and
 wears the ivory Tripo carved for the High Priest Not to Be Described, made less yellow. `HANDMADE` keeps it from being brought to the colour of the paw that
-holds it. It has no eyes and nothing of it is lit. Seen and left: by the moon two of the feelers go nearly black, and a pale speck stands on the lip beside
-them.
+holds it. It has no eyes and nothing of it is lit. The feelers are told from the hide by the bones they hang on (`HUNG`): they droop at rest, far from where they were
+generated, and until 2027-01-02 two of them wore the hide's picture at their ends and two went nearly black.

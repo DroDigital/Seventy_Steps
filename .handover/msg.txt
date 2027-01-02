@@ -1,11 +1,13 @@
-The last small faults the judges named are mended at their source
+Pickman is olive all over, the moon-beast's feelers pink to their tips, the Great One's gold one gold
 
-Ten creatures are dressed anew: the cultist's crust no longer reads as a spotted hide, Charles Le
-Sorcier's robe shows its folds at night, no black slit stands in the Great One's gown, Hypnos has no
-white of the generated neck in his collar, the wamp's webs are brighter than its legs, Yeb's limbs are
-its pod's own blue-black, the Star-Spawn's stripe is quieter, the zoog's rump is warty hide where a
-tail had been cut off, Rhan-Tegoth's topmost eye has lost its black splinters and the High Priest the
-black tick on each forelimb. The Shoggoth's bubble is a sheen and not a square eye.
+The last judges' three findings. Pickman's crown, arms and back had come out blue-white by the moon and
+mint by the lantern, where his front is olive: they are turned the whole way. Two of the moon-beast's
+feelers wore the hide's picture at their ends, since they droop far from where they were generated: they
+are told by the bones they hang on now (`HUNG`, tools/creatures/wear_bodies.py). The Great One's girdle
+and arm-rings had been greyed with the gown's cloth, and the sash's ends were another gold.
+
+Three pictures of the Great One that an earlier dressing left in another size are taken out: nothing
+wore them, and tests/creatureModels.test.ts was red for it.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

@@ -10,6 +10,7 @@ from wear_bodies import Body, whole
 from wear_set import all_over, as_told, set_by
 
 HANDMADE = ('flute',)
+HUNG = {1: ['feelC', *(f'feel{k}' for k in range(parts.RING))]}  # (they droop at rest, and as they were generated they stand out)
 
 
 def prop(kind, at, way):

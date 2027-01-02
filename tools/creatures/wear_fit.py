@@ -62,8 +62,10 @@ def _each(pictures, who, uv):
 
 def told(laid, lod):
     """Which original each triangle is of (`shells`); but what hangs on the bones `laid.handmade` (a jar, a stone or a sword in a fist: the fist's skin lies
-    nearest to it) is of none."""
+    nearest to it) is of none, and what hangs on those of `laid.hung` is of the original they carry."""
     whose = shells(laid, lod)
+    for source, bones in laid.hung:
+        whose[borne(lod['bi'], lod['bw'], bones)[lod['tris']].all(1)] = source
     whose[borne(lod['bi'], lod['bw'], laid.handmade)[lod['tris']].all(1)] = -2
     return whose
 

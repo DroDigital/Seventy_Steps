@@ -216,9 +216,9 @@ have toes with a hoof’s bend, not half a hoof.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`pickman`, 2048 px a side), on one sheet of 2048 × 2168: 861 texels to
-the metre where the baked page had 80. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the original's own
-colours (`pickman_laid.jpg`). Cut along the picture's islands, its three levels have 10,015 / 4,572 / 2,260 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 1,005 kB (was 522). What no generator made of it, 6 % of its surface, is painted by its painter, at
+the metre where the baked page had 80. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the original's own
+colours (`pickman_laid.jpg`). Cut along the picture's islands, its three levels have 10,021 / 4,572 / 2,260 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 1,004 kB (was 522). What no generator made of it, 6 % of its surface, is painted by its painter, at
 the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/pickman.py`): “bloodshot eyes”, “the mould-caked body”, “a kind of unpleasant rubberiness” (Pickman's Model). His left eye came with a
 white window in it and the right one bloodshot: the right one is on both. And all he turns up to the sky, and the whole of his back, came the blue-white of
