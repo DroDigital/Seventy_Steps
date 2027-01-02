@@ -8,7 +8,7 @@ import { ENTITIES, type Variant } from '../src/data/registry';
 import { capFor, landScale, pressOf } from '../src/data/regionPress';
 import { bosses, kitAt } from './bandRuns';
 import { RINGS } from './balanceModel';
-import { foeFight, PERSONAS, type Kit, type Outcome, type PersonaId, type Tried } from './personas';
+import { foeFight, PERSONAS, type Kit, type Outcome, type PersonaId, type Road, type Tried } from './personas';
 
 export interface FoePlace {
   key: string; // id[#variant]@region x count
@@ -54,6 +54,6 @@ export function foePlaces(): FoePlace[] {
   return out;
 }
 
-export function measureFoe(f: FoePlace, who: PersonaId, fights: number, from = 0, tried?: Tried): Outcome[] {
-  return Array.from({ length: fights }, (_, i) => foeFight({ id: f.id, variant: f.variant, kit: f.kit, persona: PERSONAS[who], seed: from + i, count: f.count, land: f.land, flies: f.flies, frames: 60 * 180, tried }));
+export function measureFoe(f: FoePlace, who: PersonaId, fights: number, from = 0, tried?: Tried, road?: Road): Outcome[] {
+  return Array.from({ length: fights }, (_, i) => foeFight({ id: f.id, variant: f.variant, kit: f.kit, persona: PERSONAS[who], seed: from + i, count: f.count, land: f.land, flies: f.flies, frames: 60 * 180, tried, road }));
 }

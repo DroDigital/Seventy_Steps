@@ -5,7 +5,7 @@ import type { Variant } from '../src/data/registry';
 import { REAGENT, REINFORCE, LEVELS } from '../src/data/tuning';
 import { metAs } from '../src/systems/threat';
 import { dosesAt, draughtsAt, standings, type Standing } from './balanceModel';
-import { MATES, PERSONAS, personaFight, type Kit, type Outcome, type PersonaId, type Tried, type Waiver } from './personas';
+import { MATES, PERSONAS, personaFight, type Kit, type Outcome, type PersonaId, type Road, type Tried, type Waiver } from './personas';
 
 export type Place = 'standing' | 'cap' | 'short' | 'met' | Later; // short: come too early, with half of what it is met with (2026-12-27); met: an ordinary enemy's (foeRuns.ts)
 /** A later journey, met with what a person has as the first one ends (the last horror's standing), or with everything bought. */
@@ -89,7 +89,7 @@ export function tally(id: string, who: PersonaId, place: Place, runs: readonly O
 }
 
 /** `fights` fights of `who` against the horror of `s`. */
-export function measure(s: Encounter, who: PersonaId, place: Place, fights: number, from = 0, tried?: Tried): Outcome[] {
+export function measure(s: Encounter, who: PersonaId, place: Place, fights: number, from = 0, tried?: Tried, road?: Road): Outcome[] {
   const kit = kitAt(s, place);
-  return Array.from({ length: fights }, (_, i) => personaFight({ id: s.id, variant: s.variant, kit, persona: PERSONAS[who], seed: from + i, waive: WAIVES[s.id], tried, cycle: journeyOf(place) }));
+  return Array.from({ length: fights }, (_, i) => personaFight({ id: s.id, variant: s.variant, kit, persona: PERSONAS[who], seed: from + i, waive: WAIVES[s.id], tried, cycle: journeyOf(place), road }));
 }

@@ -39,5 +39,7 @@ export function registerCoat(g: Game): void {
   };
   g.events.on('Rested', again);
   g.events.on('Respawned', again);
-  g.events.on('Stands', () => void (g.player.reagent = Math.min(g.player.reagent, Math.max(1, caseHolds(g)))));
+  g.events.on('Stands', () => { // (taken on or lost as he rests: the case was filled a moment before, by the step that stood then)
+    g.player.reagent = g.player.kneeling ? caseHolds(g) : Math.min(g.player.reagent, caseHolds(g));
+  });
 }

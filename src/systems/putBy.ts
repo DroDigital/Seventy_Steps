@@ -10,7 +10,7 @@ import { SIM } from '../data/tuning';
 import { realmAt } from '../world/worldMap';
 import { signPlace } from './checkpoints';
 import type { Game } from './components';
-import { roundsRoom } from './gun';
+import { leadHeld, roundsMost, roundsRoom } from './gun';
 import { oilCarry } from './keepsakes';
 import { leaveParcel, parcelNow, takeParcel } from './parcel';
 import { hostId } from './seats';
@@ -23,9 +23,8 @@ const wants = new WeakMap<Game, { land: string; what: PutBy; up: number }>();
 export function shortestOf(g: Game): PutBy {
   const p = g.player;
   const oil = p.oil / Math.max(1, oilCarry(g));
-  const room = roundsRoom(g);
-  const rounds = (p.rounds + (p.silvered ? 0 : p.ammo)) / Math.max(1, p.rounds + (p.silvered ? 0 : p.ammo) + room);
-  if (room >= PUT_BY.rounds && rounds <= 0.5 && rounds <= oil) return 'rounds';
+  const rounds = leadHeld(p) / roundsMost(g);
+  if (roundsRoom(g) >= PUT_BY.rounds && rounds <= 0.5 && rounds <= oil) return 'rounds';
   return oil <= 0.5 && p.oil < oilCarry(g) ? 'oil' : 'dose';
 }
 

@@ -251,6 +251,28 @@ describe('when the thing in the night sky comes', () => {
     expect(g.overworld!.claiming!.place).not.toBeNull();
   });
 
+  it('waits for no rest and no blow struck in the end: whoever has fought nobody and rested nowhere has it at the first free moment', () => {
+    const g = outside();
+    Object.assign(g.overworld!.tally, { frames: (CLAIM_WHEN.latest - 1) * 60 * SIM.hz, kills: 0 });
+    run(g, 40 * SIM.hz);
+    expect(claimNears(g)).toBe(-1);
+    g.overworld!.tally.frames = CLAIM_WHEN.latest * 60 * SIM.hz;
+    expect(until(g, 'hush')).toBeLessThan(CLAIM_WHEN.risen + 1.1);
+  });
+
+  it('...also whoever talks for forty seconds of every minute, and never in the middle of a talk', { timeout: 90_000 }, () => {
+    const g = outside();
+    g.overworld!.tally.frames = CLAIM_WHEN.latest * 60 * SIM.hz;
+    let seen = -1;
+    for (let s = 0; s < 180 && seen < 0; s++) {
+      g.sheltered = s % 60 < 40; // (somebody talks with him: game.ts)
+      run(g, SIM.hz);
+      if (g.sheltered) expect(g.overworld!.claiming).toBeUndefined();
+      if (g.overworld!.claiming?.stage === 'scene') seen = s;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('not in a journey that has had its ending before ever it was seen (a save from before it)', () => {
     const g = outside();
     Object.assign(g.overworld!.tally, { frames: 60 * 60 * SIM.hz, kills: 40 });

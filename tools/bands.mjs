@@ -1,5 +1,5 @@
 /**
- * node tools/bands.mjs [name ...] [--foes] [--who masher,learner,adept] [--at standing,cap] [--fights 12] [--jobs 3] [--json out.json] [--try numbers.json] [--blows]
+ * node tools/bands.mjs [name ...] [--foes] [--who masher,learner,adept] [--at standing,cap] [--fights 12] [--jobs 3] [--json out.json] [--try numbers.json] [--blows] [--road none,limbs,midst] [--step 3,4,5]
  * node tools/bands.mjs --write [--at standing,short,cap,ng1,ng7,ng7cap] [--jobs 4]
  *
  * Fights every horror (or those named by their ids) with the three players of the rebalance (docs/REBALANCE.md; tests/personas.ts) and
@@ -8,6 +8,7 @@
  * `--try`: a file of { id: { health, damage } }, so many times each horror's own: how its numbers are found before they are written.
  * `--blows`: what each blow took of the player's health, too.
  * Dagon is fought with Hydra beside him, and Keziah with Brown Jenkin once he joins her: neither of those two has a row of its own.
+ * `--road`: on neither of the two roads of docs/OUTSIDENESS.md, on the tall man's (limbs) or on that of those one stood by (midst), at each `--step` of it (3 to 5): with all that it gives and takes.
  * `--at`: where it is met: at its standing, with half of what that has (short), with everything bought (cap), on the next journey (ng1) and the seventh (ng7) with what a person has
  * as the first one ends, or on the seventh with everything bought (ng7cap).
  * `--write`: every horror, at its standing and at the cap (and those of the first two rings with half of it), into docs/BALANCE.md, and first the standings they are fought at into
@@ -30,7 +31,7 @@ async function work(file) {
   const foes = new Map(foePlaces().map((f) => [f.key, f]));
   process.on('message', (job) => {
     if (!job) process.exit(0);
-    const runs = foes.has(job.id) ? measureFoe(foes.get(job.id), job.who, job.fights, job.from, job.tried) : measure(horrors.get(job.id), job.who, job.place, job.fights, job.from, job.tried);
+    const runs = foes.has(job.id) ? measureFoe(foes.get(job.id), job.who, job.fights, job.from, job.tried, job.road) : measure(horrors.get(job.id), job.who, job.place, job.fights, job.from, job.tried, job.road);
     process.send({ job, runs });
   });
   process.send({ ready: true });
@@ -65,6 +66,7 @@ const COLUMNS = [
   ['foe', (r) => r.id],
   ['at', (r) => r.place],
   ['who', (r) => r.who],
+  ['road', (r) => (r.road ? `${r.road.way}${r.road.step || ''}` : '-')],
   ['won', (r) => `${Math.round(r.wins * 100)}%`],
   ['secs', (r) => r.seconds.toFixed(0)],
   ['lives', (r) => r.spent.toFixed(2)],
@@ -95,6 +97,9 @@ async function main() {
   const fights = Number(take('fights', '12'));
   const jobs = Number(take('jobs', '3'));
   const json = take('json', '');
+  const ways = take('road', '');
+  const steps = take('step', '3,4,5').split(',').map(Number);
+  const roads = ways ? ways.split(',').flatMap((way) => (way === 'none' ? [{ way, step: 0 }] : steps.map((step) => ({ way, step })))) : [undefined];
   const tried = JSON.parse(readFileSync(take('try', '/dev/null'), 'utf8') || '{}');
   const dir = mkdtempSync(join(tmpdir(), 'bands-'));
   try {
@@ -104,7 +109,7 @@ async function main() {
     const all = foes ? foePlaces().map((f) => f.key) : encounters().map((s) => s.id);
     const ids = args.length ? all.filter((id) => args.some((a) => (foes ? id.startsWith(a) : id === a))) : all;
     const metSo = (id, place) => !write || place !== 'short' || EARLY.includes(BOSS_BAND[id]);
-    const sets = ids.flatMap((id) => at.filter((place) => metSo(id, place)).flatMap((place) => who.map((w) => ({ key: `${id}|${place}|${w}`, id, place, who: w }))));
+    const sets = ids.flatMap((id) => at.filter((place) => metSo(id, place)).flatMap((place) => who.flatMap((w) => roads.map((road) => ({ key: `${id}|${place}|${w}|${road ? road.way + road.step : ''}`, id, place, who: w, road })))));
     const numbers = (id) => { // (an ordinary enemy's by its id, whatever realm it is fought in)
       const own = tried[id.split('@')[0]];
       return own && { ...own, mate: tried[MATES[id]] };
@@ -113,7 +118,7 @@ async function main() {
     const queue = sets.flatMap(split);
     const start = Date.now();
     const runs = await share(file, queue, jobs);
-    const rows = sets.map((s) => tally(s.id, s.who, s.place, runs.get(s.key)));
+    const rows = sets.map((s) => ({ ...tally(s.id, s.who, s.place, runs.get(s.key)), ...(s.road && { road: s.road }) }));
     const fought = (...places) => places.every((p) => at.includes(p));
     if (write && fought('standing', 'short', 'cap')) writeFileSync('docs/BALANCE.md', balanceDoc(rows));
     if (write && fought('ng1', 'ng7', 'ng7cap')) writeFileSync('docs/NGPLUS_RESULTS.md', journeysDoc(rows));

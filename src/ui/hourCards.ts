@@ -3,7 +3,8 @@
  * names it. The last hour says that the morning will not come; its end, when the grey is gone and the lamps are lit anew, that the night
  * turns (systems/clock.ts: the dream never reaches morning). Keyed on the hour only, never on the sky's own curve, so the sky can change
  * and this not. A vigil that hurries the night shows the new hour's card at once. Nothing is announced under a roof, in a fight with a horror,
- * over a menu, a cutscene or the veil, or on loading; a card that cannot be shown yet waits (and the banner keeps it behind any other card up).
+ * over a menu, a cutscene or the veil, or on loading; a card that cannot be shown yet waits (and the banner keeps it behind any other card up). Nor is the hour to which the night is run while the
+ * crickets are still and something comes in the sky (systems/claim.ts): it would stand in large letters over that, or be the first word after it.
  */
 
 import type { Key } from '../data/lang';
@@ -52,6 +53,7 @@ export function createHourCards(g: Game, show: (title: string, note: string) => 
       last = hour;
       const now = performance.now();
       if (change) pending = { card: change, at: now };
+      if (g.overworld.claiming) pending = null;
       if (!pending) return;
       if (now - pending.at > CARD.stale * 1000) return void (pending = null); // (an hour that went by under a roof is not announced after it)
       const at = g.ecs.c.transform.get(g.player.id)!.pos;

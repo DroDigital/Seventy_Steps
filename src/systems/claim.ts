@@ -4,7 +4,7 @@
  * him to, and turns to it. What is seen then is drawn by render/claimScene.ts. He can look away from it, by a key held down, until they stop (`claimHand`), or he stays. Either is worth as
  * much. Who looked away keeps his mind and the hours of the night, and who stayed has seen the end of it. What is sung in later nights: claimSung.ts. The numbers: data/claimWhen.ts.
  * While there is time it is not seen between houses: it waits for him to come where the whole of the sky is, and where he does not it goes by, once, and the crickets go on (`goesBy`).
- * It comes to everybody: whoever is never out of doors with a free sky has it at his next rest or rising in the open, over the roofs if there are roofs. Broken off (a door, a gate, a
+ * It comes to everybody: whoever is never out of doors with a free sky has it at his next rest or rising in the open, over the roofs if there are roofs, and whoever has neither as soon as nobody has him. Broken off (a door, a gate, a
  * talk), it comes again. Nothing of it is in a save until it has been seen. Pure: no Three.js.
  */
 
@@ -219,8 +219,8 @@ function askAway(now: Claiming, held: boolean): void {
   if (can && now.turning >= 1 - 1e-6) now.away = now.t;
 }
 
-/** It waits for nothing any more but his next rest or rising in the open, and he has had that. */
-const late = (g: Game, w: Watch): boolean => sure(g) && w.risen;
+/** It waits for nothing any more but his next rest or rising in the open, and he has had that; or it is so late that it waits for that no longer: not for a blow struck either, nor for a long quiet. */
+const late = (g: Game, w: Watch): boolean => (sure(g) && w.risen) || minutesOf(g) >= W.latest;
 
 /** Whether it may set out for him: the time has come, and it has been quiet about him long enough. */
 function isDue(g: Game, w: Watch): boolean {

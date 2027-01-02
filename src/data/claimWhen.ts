@@ -5,11 +5,12 @@
 import { STOPS } from './claimSong';
 
 export const CLAIM_WHEN = {
-  /** Minutes of the journey: none before the first; from the second the saddle does not put it off any more; from the third it waits for nothing but the next rest or rising in the open. */
+  /** Minutes of the journey: none before the first; from the second the saddle does not put it off any more; from the third it waits for nothing but the next rest or rising in the open; and from the last not for that either. */
   first: 8,
   saddle: 18,
   sure: 25,
   deaths: 3, // ...or this many deaths, whichever comes sooner
+  latest: 30, // whoever has neither rested nor died by then, has fought nobody, or is never left alone for long: the first free moment under the sky is enough (simulated 2027-01-02: who talks for forty seconds of every minute and rests nowhere never had it)
   calm: 10, // seconds out of any fight, out of doors and with nobody talking, before it sets out...
   comes: 12, // ...and the seconds it takes to come, all of that still so: the crickets draw in about him, and the wind lets up (data/claimHush.ts `COMES`)
   risen: 6, // ...and after a rest or a rising, once it is sure: it has set out by then, and is this near

@@ -71,6 +71,26 @@ describe('the night\'s turns announced (round 80)', () => {
       expect(shown[2]).toBe('THE NIGHT TURNS | No dawn came. The lamps are lit anew.');
     });
 
+    it('says nothing of the hour to which the night is run while something comes in the sky, and nothing of it after that', () => {
+      const g = fake();
+      const shown: string[] = [];
+      const cards = createHourCards(g, (title) => shown.push(title), () => true);
+      vi.advanceTimersByTime(HOUR.settle * 1000 + 100);
+      g.frame = frameAt(HOUR_FROM.deep + 0.01);
+      cards.update();
+      g.overworld!.claiming = { stage: 'hush' } as never;
+      g.frame = frameAt(HOUR_FROM.waning + 0.01);
+      cards.update();
+      vi.advanceTimersByTime(75_000);
+      cards.update();
+      g.overworld!.claiming = undefined;
+      cards.update();
+      expect(shown).toEqual([]);
+      g.frame = frameAt(0.02);
+      cards.update();
+      expect(shown, 'the next one as ever').toEqual(['THE NIGHT TURNS']);
+    });
+
     it('lets go of a card that waited too long', () => {
       const g = fake();
       const shown: string[] = [];

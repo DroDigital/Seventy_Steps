@@ -21,7 +21,7 @@ the sound design in any/every way of hits and blows, also the revolver."
 ## The rule over all of it
 
 **A man struck this.** Every push is the momentum a person can give (`src/data/impact.ts`, in newton-seconds): a cane 9 to 18, a felling axe 30 to
-45, a revolver bullet 4. A foe the size of a man weighs what a man weighs. So nobody flies: the struck part is snapped aside, the body
+45, a revolver bullet 4. (What the tall man's road lets grow in his sleeve, when it strikes of itself, gives 6: a slap, and a wet one. It pushes nobody and takes nothing off.) A foe the size of a man weighs what a man weighs. So nobody flies: the struck part is snapped aside, the body
 loses its footing and comes down under its own weight. A bullet does not throw a body, it switches it off. What is larger than a man barely moves.
 `tests/ragdoll.test.ts` holds every ordinary foe to it: no kill by hand lifts a body's middle more than a hand's breadth or carries it further
 than a fall takes it.
