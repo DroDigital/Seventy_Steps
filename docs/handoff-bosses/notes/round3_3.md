@@ -24,3 +24,4 @@ start: base 542db7a20; was files in film/round3/was_masses
 - STILL: films of shoggoth pods, shoggoth_boss wounds round 2, shub turn:own; rerun all boss tests for the eight when the engine is in.
 - Shub round 4 (films s5-s9): mouths wound showed next to nothing, ropes waited 14 pictures (late .015 a joint x 180 pictures). Now: struck head's whole lobe thrown back at 2, rope 1.5 m up at 4, roots: skirt and ropes flung out while she is wrung round. Tests running.
 - All eight filmed with the engine's open files: a5 g5 s9 y5 n6 f5 h4 k3: good.
+- 1592a1594 shub round 4 committed. All eight: 337 boss tests pass WITH the engine's open files; at plain HEAD one failed (shoggoth eye3 .0503 > .05, struck on the core; it was .0499 before me, .048 of it is the jolt's). Cause: crown pressed DOWN takes the eyes out. Now core+crown squeezed up and out (.08, .1, -.1), pustules .7: .0457 / .0448. Film h5. Retesting under both engines.

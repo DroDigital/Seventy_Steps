@@ -2620,7 +2620,7 @@ index e8be57627..322f707b9 100644
      { every: [2.5, 5.5], over: 1.9, does: [{ bones: /^prob[0-4]$/, turn: [-8, 0, 0], hold: 0.4, late: 0.04 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], beats: 2, from: 0.2 }] },
      { every: [3, 7], over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 21, 0], side: 'pair', beats: 1.5 }] },
 diff --git a/src/data/motion/bosses/shoggoth.ts b/src/data/motion/bosses/shoggoth.ts
-index 272dadb06..a0d581a45 100644
+index 272dadb06..990ef2e12 100644
 --- a/src/data/motion/bosses/shoggoth.ts
 +++ b/src/data/motion/bosses/shoggoth.ts
 @@ -7,6 +7,7 @@
@@ -2716,12 +2716,12 @@ index 272dadb06..a0d581a45 100644
 -        { bones: /^(core|belly|crown)$/, turn: [0, 0, 0], size: [0.07, -0.11, 0.07], side: 'own', to: 0.6, hold: 0.25 }, // (it goes down under that, and out)
 -        { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
 -        { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
-+      { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.45, does: [ // the whole front of it is stove in, and the ring of that runs out through all of it to its foot; then it comes up in boils where it was cut
-+        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-8, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.05, -0.04, 0.05], side: 'own', to: 0.36 }], 0.7),
++      { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.45, does: [ // the whole front of it is stove in and squeezed up and out at the sides (pressed down, it leaves the eyes of it standing out of its skin), and the ring of that runs out through all of it to its foot; then it comes up in boils where it was cut
++        ...jarred([{ bones: /^core$/, turn: [-11, 0, 0], along: true, to: 0.34 }, { bones: /^belly$/, turn: [6, 0, 0], along: true, to: 0.34 }, { bones: /^crown$/, turn: [-8, 0, 0], along: true, to: 0.4 }, { bones: /^(core|crown)$/, turn: [0, 0, 0], size: [0.08, 0.1, -0.1], side: 'own', to: 0.36 }], 0.7),
 +        ...rings(0.34, { side: 'own' }), ...heaved(9, 0, 0, { along: true, from: 0.3, to: 0.8, hold: 0.1 }),
          { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
 -        shaped({ pustules: 0.85 }, { from: 0.1, to: 0.9, hold: 0.2 }), // (and it boils up)
-+        shaped({ pustules: 0.85 }, { from: 0.2, to: 0.95, hold: 0.25 }), // (and it boils up)
++        shaped({ pustules: 0.7 }, { from: 0.2, to: 0.95, hold: 0.25 }), // (and it boils up)
        ] },
        { at: /^maw$/, over: 1.6, does: [ // the top of it comes down over the mouth, and the sides are drawn in to it
 -        { bones: /^core$/, turn: [11, 0, 0], side: 'own', hold: 0.35 },
