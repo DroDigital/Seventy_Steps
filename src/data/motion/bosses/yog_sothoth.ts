@@ -65,18 +65,40 @@ const hangs = (from: number, to: number, much: number): readonly MotionAdd[] => 
   { from, to, does: [bows([15 * much, 0, 0], { hold: 0.42 }), tips([2.5, 0, 0], { from: 0.05, hold: 0.42 }), fills(3, 0.06, 0.1, { from: 0.2, hold: 0.3 })] },
 ];
 
+/** What his going does to him, over and over: the foot of him and the greatest fill, he hangs over on them, and the shoulders and the top are drained for it. */
+const pours = (long: number): readonly MotionAdd[] => [{ from: 0, to: long, round: true, does: [
+  fills(6, 0.3, 0.3, after(0, { beats: 2 })),
+  fills(3, 0.15, 0.2, after(0.06, { beats: 2 })),
+  fills(4, 0.12, 0.1, after(0.1, { beats: 2 })),
+  fills(5, 0.12, 0.1, after(0.14, { beats: 2 })),
+  fills(1, -0.2, -0.2, after(0.04, { beats: 2 })),
+  fills(2, -0.2, -0.2, after(0.08, { beats: 2 })),
+  fills(0, -0.25, -0.2, after(0.12, { beats: 2 })),
+  bows([9, 0, 0], {}),
+  bows([9, 0, 0], after(0.05, { beats: 2 })),
+  tips([3, 0, 0], after(0.12, { beats: 2 })),
+] }];
+
 /** He is turned as a wheel is, about the middle of the ring they stand in, so many degrees to his right. */
 const wheels = (deg: number, more: More = {}): MotionStroke => {
   const a = (deg * Math.PI) / 180;
   return tips([0, 0, deg], { ...more, move: [0.43 * Math.sin(a), 0.43 * (1 - Math.cos(a)), 0] });
 };
 
-/** The small ones that were struck are gone, as bubbles are, and what was in them has run over into those between them; then they bud again. `who`: which of them, by their numbers; `host`: the great one most of them keep about. */
-const popped = (row: 'a' | 'b', part: number, who: string, host: number): MotionWince => ({ at: new RegExp(`^small_${row}${part}$`), over: 0.8, does: [
+/**
+ * The small ones that were struck are gone, as bubbles are, and what they had came out of the great one they keep about: that is pinched by it, and fills
+ * again past its fullness while the small ones bud; and whichever it is, on whatever side of him, it goes on from it through the rest to the greatest, that
+ * hangs before you, for no wound of his is where it was done alone. `who`: which of them, by their numbers; `host`: the great one; `on`: by whom it comes to the greatest.
+ */
+const popped = (row: 'a' | 'b', part: number, who: string, host: number, on: readonly number[], turn: Turn): MotionWince => ({ at: new RegExp(`^small_${row}${part}$`), over: 0.85, does: [
   { bones: new RegExp(`^small_${row}(${who})$`), turn: NONE, size: [-0.95, 0, 0], side: 'own', to: 0.8, hold: 0.4 },
-  { bones: new RegExp(`^small_${row === 'a' ? 'b' : 'a'}(${who})$`), turn: NONE, size: [0.7, 0.3, 0], side: 'own', from: 0.06, hold: 0.35 },
-  fills(host, 0.13, 0.3, { from: 0.2, hold: 0.2 }),
-  bows([-7, 0, 0], { along: true, to: 0.7 }),
+  { bones: new RegExp(`^small_${row === 'a' ? 'b' : 'a'}(${who})$`), turn: NONE, size: [1.5, 0.5, 0], side: 'own', from: 0.03, hold: 0.35 },
+  fills(host, -0.42, -0.6, { to: 0.5, hold: 0.3 }),
+  fills(host, 0.2, 0.35, { from: 0.45, hold: 0.15 }),
+  ...runs(on, 0.24, 0.45, 0.07, { from: 0.06, to: 0.8, hold: 0.1 }),
+  ...runs(on, -0.12, -0.2, 0.07, { from: 0.42 }),
+  bows([-9, 0, 0], { along: true, to: 0.6 }),
+  bows(turn, { from: 0.08, to: 0.85, hold: 0.2 }),
 ] });
 
 /**
@@ -105,8 +127,10 @@ const wounds = (own: readonly MotionWince[] = []): MotionHurt => ({
       goes([0, 0, -0.05], { along: true, to: 0.7, hold: 0.3 }),
     ] },
     { at: /^globe_[45]$/, over: 0.9, does: [
-      { bones: /^(globe|echo)_[45]$/, turn: NONE, size: [-0.4, -0.5, 0], hold: 0.35 },
-      tips([0, 0, -12], { side: 'struck', to: 0.7, hold: 0.35 }),
+      { bones: /^(globe|echo)_[45]$/, turn: NONE, size: [-0.55, -0.6, 0], hold: 0.35 },
+      { bones: /^(globe|echo)_[45]$/, turn: NONE, size: [0.22, 0.3, 0], from: 0.1, hold: 0.3, side: 'far' },
+      fills(3, 0.28, 0.4, { from: 0.12, to: 0.8, hold: 0.2 }),
+      tips([0, 0, -17], { side: 'struck', to: 0.7, hold: 0.35 }),
       tips([0, 0, 4], { side: 'struck', from: 0.55 }),
       bows([0, 0, 8], { side: 'struck', from: 0.1, to: 0.8 }),
     ] },
@@ -116,10 +140,14 @@ const wounds = (own: readonly MotionWince[] = []): MotionHurt => ({
       bows([17, 0, 0], { from: 0.12, to: 0.95, hold: 0.35 }),
     ] },
     { at: /^middle$/, over: 0.9, does: [...runs([3, 6, 4, 5, 1, 2, 0], -0.28, -0.85, 0.02, { to: 0.75, hold: 0.35 }), ...runs([3, 6, 4, 5, 1, 2, 0], 0.12, 0.2, 0.02, { from: 0.55 })] },
-    popped('a', 0, '[0-7]', 1), popped('b', 0, '[0-7]', 0),
-    popped('a', 1, '[89]|1[0-5]', 2), popped('b', 1, '[89]|1[0-5]', 3),
-    popped('a', 2, '1[6-9]|2[0-3]', 5), popped('b', 2, '1[6-9]|2[0-3]', 4),
-    popped('a', 3, '2[4-9]', 6), popped('b', 3, '2[4-9]', 6),
+    popped('a', 0, '[0-7]', 1, [0, 3, 4], [0, 16, 0]),
+    popped('b', 0, '[0-7]', 0, [1, 2, 3], [-12, 0, 0]),
+    popped('a', 1, '[89]|1[0-5]', 2, [0, 3, 5], [0, -16, 0]),
+    popped('b', 1, '[89]|1[0-5]', 3, [1, 4, 6, 5, 2], [9, 0, 0]),
+    popped('a', 2, '1[6-9]|2[0-3]', 5, [3, 2], [0, 0, 9]),
+    popped('b', 2, '1[6-9]|2[0-3]', 4, [3, 1], [0, 0, -9]),
+    popped('a', 3, '2[4-9]', 6, [4, 3, 1], [11, 12, 0]),
+    popped('b', 3, '2[4-9]', 6, [5, 3, 2], [11, -12, 0]),
     ...own,
   ],
 });
@@ -146,11 +174,14 @@ export const MOTION: Motion = {
       { from: 100, to: 212, does: [bows([13, 0, 9], { hold: 0.62 })] },
       { from: 284, to: 420, does: [bows([15, 0, -8], { hold: 0.66 })] },
     ],
+    // He pours himself along: those before swell and come down, and those behind are emptied into them; then they are let go, and he has come so much nearer.
+    walk: pours(150),
+    run: pours(96),
     // "Prodigious waves that smote and burned and thundered" (Through the Gates of the Silver Key): what he says goes up through him from globe to globe.
     speak: [{ from: 0, to: 120, round: true, does: [...UP.map((k, i) => fills(k, 0.15, 0.25, after(0.07 * i, { beats: 2 }))), bows([4, 0, 0], after(0.3, { beats: 2 })), bows([0, 0, 3], { beats: 1 })] }],
     // What is to go out of the one in front is drawn into it from all the others, and they are thrown back by it, and fill again.
     yog_ray: [
-      { from: 0, to: 42, does: [...runs([0, 4, 2, 5, 1, 6], -0.22, -0.5, 0.05, { hold: 0.3 }), fills(3, 0.1, 0.2), bows([-10, 0, 0], { hold: 0.35 })] },
+      { from: 0, to: 42, does: [...runs([0, 4, 2, 5, 1, 6], -0.22, -0.5, 0.05, { hold: 0.3 }), fills(3, 0.16, 0.3), bows([-20, 0, 0], { hold: 0.5 }), goes([0, 0.02, -0.07], { hold: 0.5 })] },
       { from: 46, to: 85, does: [bows([-12, 0, 0], { to: 0.55, hold: 0.1 }), bows([12, 0, 0], { from: 0.35, hold: 0.2 }), ...runs([6, 1, 5, 2, 4, 0], 0.13, 0.1, 0.06)] },
     ],
     // They run together where he comes out of it, each a little too full.
@@ -173,7 +204,7 @@ export const MOTION: Motion = {
     ],
     // The six are broken out of the great ones, that have so much the less; and what was let go is made up again.
     yog_volley: [
-      { from: 0, to: 40, does: [...runs([1, 2, 0, 4, 5, 3], -0.2, -0.3, 0.06, { hold: 0.35 }), bows([-12, 0, 0], { from: 0.1, hold: 0.35 })] },
+      { from: 0, to: 40, does: [...runs([1, 2, 0, 4, 5, 3], -0.24, -0.4, 0.04, { hold: 0.4 }), bows([-14, 30, -8], { from: 0.05, hold: 0.45 }), goes([0.06, 0, -0.04], { hold: 0.5 })] },
       { from: 50, to: 87, does: [bows([14, 0, 0], { to: 0.75, hold: 0.15 }), bows([-5, 0, 0], { from: 0.6 }), ...runs([3, 5, 4, 2, 1, 0], 0.13, 0.1, 0.06)] },
     ],
     // What stands over the cross is wound up before that is turned, and runs on after it has stopped.

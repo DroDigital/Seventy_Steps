@@ -53,9 +53,16 @@ export const MOTION: Motion = {
         { bones: HEAD, turn: [-9, 22, 14], to: 0.5, hold: 0.45 }, { bones: /^jaw$/, turn: [30, 0, 0], hold: 0.6 }, { bones: TRUNK, turn: [-5, 5, 0], to: 0.4, hold: 0.35 }, { bones: TRUNK, turn: [18, 0, 0], from: 0.3, late: 0.05, hold: 0.38 },
         { bones: HEAD, turn: [13, 0, 0], beats: 2.5, from: 0.45 }, { bones: ARM, turn: [6, 0, 14], side: 'pair', from: 0.26, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-26, 0, 0], side: 'pair', from: 0.3, hold: 0.42 },
       ] },
-      { at: /^crest$/, over: 1, does: [ // it is laid flat, and she ducks under what struck it, her claws drawn in
-        { bones: /^crest$/, turn: [-36, 0, 0], hold: 0.6 }, { bones: HEAD, turn: [15, 0, 9], hold: 0.5 }, { bones: TRUNK, turn: [14, 0, 6], hold: 0.5 }, { bones: /^hips$/, turn: [0, 0, 0], move: [0, -0.03, 0], hold: 0.5 }, { bones: COLLAR, turn: [0, 0, 13], side: 'pair', hold: 0.5 },
-        { bones: ARM, turn: [12, 0, -10], side: 'pair', from: 0.06, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-30, 0, 0], side: 'pair', from: 0.1, hold: 0.42 },
+      { at: /^crest$/, over: 1.15, does: [ // it is laid flat, and her head is wrung over on that shoulder with her teeth bare, and shaken there: you have her whole snout in profile, and both hands are up with their claws at the roots of it
+        { bones: /^crest$/, turn: [-36, 0, 0], hold: 0.6 },
+        { bones: HEAD, turn: [0, 22, 7], to: 0.9, hold: 0.4 },
+        { bones: HEAD, turn: [0, 8, 0], beats: 3, from: 0.2, to: 0.85 },
+        { bones: /^jaw$/, turn: [24, 0, 0], hold: 0.5 },
+        { bones: TRUNK, turn: [-3, 0, 13], late: 0.05, hold: 0.35 },
+        { bones: /^hips$/, turn: [0, 0, 0], move: [-0.02, -0.03, 0], hold: 0.4 },
+        { bones: COLLAR, turn: [0, 0, 13], side: 'pair', hold: 0.5 },
+        { bones: ARM, turn: [-10, 0, 14], side: 'pair', from: 0.06, hold: 0.4 },
+        { bones: /^fore[LR]$/, turn: [-30, 0, 0], side: 'pair', from: 0.1, hold: 0.38 },
       ] },
       { at: /^chest$/, over: 1.15, does: [ // it closes over the place, and then she draws herself up over you with her arms wide
         { bones: TRUNK, turn: [10, 5, 0], to: 0.44, hold: 0.45 }, { bones: COLLAR, turn: [0, 14, 0], side: 'pair', to: 0.46, hold: 0.4 }, { bones: TRUNK, turn: [-9, 0, 0], from: 0.38, late: 0.08, hold: 0.4 },
@@ -77,19 +84,39 @@ export const MOTION: Motion = {
         { bones: /^arm[LR]$/, turn: [34, 0, 16], from: 0.06, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-22, 0, 0], from: 0.1, hold: 0.42 }, { bones: /^hand[LR]$/, turn: [0, 0, 24], beats: 2.5, from: 0.3, to: 0.95 },
         { bones: TRUNK, turn: [5, 7, 3], hold: 0.45 },
       ] },
-      { at: /^maw\d$/, over: 1.1, does: [ // she is bent away under it by its weight, and looks round over that shoulder
-        { bones: TRUNK, turn: [4, 12, -14], hold: 0.45, late: 0.06 }, { bones: HEAD, turn: [0, 18, 5], from: 0.08, hold: 0.45 }, { bones: COLLAR, turn: [0, 6, 14], hold: 0.45 }, { bones: /^arm[LR]$/, turn: [-10, 0, 26], from: 0.1, hold: 0.4 },
+      { at: /^maw\d$/, over: 1.25, does: [ // she is jerked over after it by its weight, and hangs from it swaying, and looks round over that shoulder; and the three others rear up off her back
+        { bones: TRUNK, turn: [4, 14, -16], to: 0.72, hold: 0.15, late: 0.05 },
+        { bones: TRUNK, turn: [0, 4, 6], beats: 2, from: 0.3, late: 0.06 },
+        { bones: HEAD, turn: [0, 20, 7], from: 0.06, to: 0.85, hold: 0.3 },
+        { bones: COLLAR, turn: [0, 6, 14], to: 0.8, hold: 0.3 },
+        { bones: /^arm[LR]$/, turn: [-10, 0, 26], from: 0.08, to: 0.85, hold: 0.2 },
+        { bones: /^mw\d_[1-5]$/, turn: [-7, 0, 0], side: 'own', from: 0.08, late: 0.03, hold: 0.25 },
+        { bones: /^mw\d_[3-8]$/, turn: [0, 7, 0], side: 'own', beats: 2, from: 0.2, late: 0.03 },
+      ] },
+      { at: /^maw[23]$/, over: 1, does: [ // (the two that grow low: it drags at her loins, and not at her neck)
+        { bones: /^hips$/, turn: [0, 7, 0], move: [0.03, -0.035, -0.02], hold: 0.3 },
+        { bones: TRUNK, turn: [11, 0, 0], from: 0.04, to: 0.85, hold: 0.25 },
+        { bones: /^arm[LR]$/, turn: [16, 0, -20], side: 'far', from: 0.08, hold: 0.3 },
       ] },
       { at: /^stalks$/, over: 1.15, does: [ // she bows over the tendril that was cut, whichever that is, with her claws going down to it, and the far arm flung out
         { bones: TRUNK, turn: [12, 0, 0], toward: true, hold: 0.45, late: 0.06 }, { bones: /^hips$/, turn: [0, 0, 0], move: [-0.014, -0.026, 0], hold: 0.5 }, { bones: /^arm[LR]$/, turn: [-20, 0, -26], from: 0.08, hold: 0.42 },
         { bones: /^arm[LR]$/, turn: [6, 0, -16], side: 'far', from: 0.1, hold: 0.42 }, { bones: /^fore[LR]$/, turn: [-20, 0, 0], side: 'far', from: 0.16, hold: 0.38 },
       ] },
-      { at: /^roots$/, over: 1.1, does: [ // struck where it grows out of her it gives, and she comes down on that side
-        { bones: /^hips$/, turn: [0, 0, 7], move: [0.02, -0.055, 0], hold: 0.5 }, { bones: TRUNK, turn: [4, 0, -10], hold: 0.45, late: 0.06 }, { bones: ARM, turn: [-6, 0, 12], side: 'pair', from: 0.06, hold: 0.42 },
+      { at: /^roots$/, over: 1.1, does: [ // struck where it grows out of her it gives: she drops on that side like a tent whose pole is gone, flung over the other way above it, and both her arms go up to keep her there
+        { bones: /^hips$/, turn: [0, 0, 11], move: [0.03, -0.075, 0], hold: 0.45 },
+        { bones: TRUNK, turn: [-7, 0, -15], hold: 0.35, late: 0.06 },
+        { bones: HEAD, turn: [8, 10, 8], from: 0.12, hold: 0.35 },
+        { bones: ARM, turn: [-14, 0, 30], side: 'pair', from: 0.05, hold: 0.35 },
+        { bones: /^fore[LR]$/, turn: [-20, 0, 0], side: 'pair', from: 0.12, hold: 0.3 },
       ] },
-      { at: /^tails$/, over: 1, does: [ // only its end: she turns on it, hissing, and draws all of them in
-        { bones: TRUNK, turn: [3, 13, 0], hold: 0.45, late: 0.06 }, { bones: HEAD, turn: [6, 8, 0], from: 0.05, hold: 0.45 }, { bones: /^arm[LR]$/, turn: [22, 0, -12], from: 0.06, hold: 0.42 },
-        { bones: /^arm[LR]$/, turn: [-26, 0, 20], side: 'far', from: 0.1, hold: 0.42 }, { bones: /^tl\d_[234]$/, turn: [0, 15, 0], side: 'pair', beats: 1, late: 0.06 },
+      { at: /^tails$/, over: 1, does: [ // only its end: she turns on it, hissing, with that hand down after it, and draws all of them in
+        { bones: TRUNK, turn: [9, 16, 5], hold: 0.4, late: 0.06 },
+        { bones: HEAD, turn: [9, 12, 0], from: 0.05, hold: 0.45 },
+        { bones: /^jaw$/, turn: [20, 0, 0], beats: 2, from: 0.15 },
+        { bones: /^arm[LR]$/, turn: [-26, 0, 2], from: 0.06, hold: 0.4 },
+        { bones: /^fore[LR]$/, turn: [26, 0, 0], from: 0.1, hold: 0.4 },
+        { bones: /^arm[LR]$/, turn: [24, 0, -8], side: 'far', from: 0.1, hold: 0.42 },
+        { bones: /^tl\d_[234]$/, turn: [0, 15, 0], side: 'pair', beats: 1, late: 0.06 },
       ] },
     ],
   },
