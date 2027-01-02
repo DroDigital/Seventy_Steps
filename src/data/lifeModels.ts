@@ -38,7 +38,7 @@ export interface LifeModel {
   coats?: Readonly<Record<string, Coat | 'own'>>;
   /** The coats its body was painted in, each a page of its own (tools/fauna/coded.py), and how many of its kind in every so many wear each (`base`: the first). */
   plumages?: Readonly<Record<string, number>>;
-  /** The share of its realm's colour it takes, of a creature's (data/creatureFx.ts MODEL_TONE_SHARE). */
+  /** The share of its realm's colour it takes, of a creature's (data/creatureFx.ts MODEL_TONE_SHARE). More for a great warm-coloured beast in a cold land, which by the common share stood before it and not in it (2027-01-02: the buopoths, brown in a violet wood). */
   tone: number;
   /** Seconds it beats its wings for, and then rides on them, by turns (a body with no `glide` of its own never does). */
   beats?: readonly [least: number, most: number];
@@ -85,15 +85,15 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   fish: { still: 'fish', scale: 1, spread: 0.2, tone: 0.12, watches: 0, night: [3.9, 3.5] },
   seal: { still: 'seal', scale: 1.05, spread: 0.13, tone: 0.2, watches: 17, lies: [0.8, 0.3], night: [2.3, 2.2], shine: { rgb: [0.72, 0.84, 0.8], size: 0.0125, power: 0.6, own: 0, aside: 0.55 } },
   grazer: { still: 'grazer', scale: 1, spread: 0.16, tone: 0.2, watches: 0, lies: [0.18, 0.1], night: [2.9, 2.5] },
-  lizard: { still: 'lizard', scale: 1, spread: 0.2, tone: 0.2, watches: 0, night: [1.6, 1.5] },
+  lizard: { still: 'lizard', scale: 1, spread: 0.2, tone: 0.55, watches: 0, night: [1.3, 1.25] },
   crab_pale: { still: 'crab_pale', scale: 1.04, spread: 0.26, tone: 0.12, watches: 0, night: [3, 2.6] },
   pigeon: { still: 'pigeon_perch', wing: 'pigeon_fly', scale: 1.22, spread: 0.07, plumages: { base: 9, chequered: 7, dusky: 3, pale: 1 }, tone: 0.2, beats: [2.4, 5], rides: [0.5, 1.3], watches: 9, lean: 1, night: [1.8, 1.6] },
   magah: { still: 'magah_perch', wing: 'magah_fly', scale: 1.55, spread: 0.06, tone: 0.12, beats: [0.6, 1.2], rides: [0.4, 0.8], watches: 9, lean: 1, night: [2.5, 2.1] },
   penguin: { still: 'penguin', scale: 1, spread: 0.07, plumages: { base: 9, young: 3, soiled: 3 }, tone: 0.3, watches: 15, night: [2.1, 1.8] },
-  deer: { still: 'deer', scale: 1.02, spread: 0.05, tone: 0.2, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
-  deer_buck: { still: 'deer_buck', scale: 1.13, spread: 0.04, tone: 0.2, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
-  deer_young: { still: 'deer_young', scale: 0.8, spread: 0.05, tone: 0.2, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
-  kangaroo: { still: 'kangaroo', scale: 1.06, spread: 0.12, tone: 0.2, watches: 80, night: [1.5, 1.4], shine: { rgb: [0.95, 0.74, 0.5], size: 0.0115, power: 0.6, own: 0, aside: 0.8 } },
-  buopoth: { still: 'buopoth', scale: 1.06, spread: 0.03, tone: 0.2, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.019, power: 0.6, own: 0, aside: 0.8 } },
-  buopoth_young: { still: 'buopoth_young', scale: 0.52, spread: 0.04, tone: 0.2, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.0125, power: 0.6, own: 0, aside: 0.8 } },
+  deer: { still: 'deer', scale: 1.02, spread: 0.05, tone: 0.36, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  deer_buck: { still: 'deer_buck', scale: 1.13, spread: 0.04, tone: 0.36, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  deer_young: { still: 'deer_young', scale: 0.8, spread: 0.05, tone: 0.36, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
+  kangaroo: { still: 'kangaroo', scale: 1.06, spread: 0.12, tone: 0.38, watches: 80, night: [1.5, 1.4], shine: { rgb: [0.95, 0.74, 0.5], size: 0.0115, power: 0.6, own: 0, aside: 0.8 } },
+  buopoth: { still: 'buopoth', scale: 1.06, spread: 0.03, tone: 0.62, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.019, power: 0.6, own: 0, aside: 0.8 } },
+  buopoth_young: { still: 'buopoth_young', scale: 0.52, spread: 0.04, tone: 0.62, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.0125, power: 0.6, own: 0, aside: 0.8 } },
 };
