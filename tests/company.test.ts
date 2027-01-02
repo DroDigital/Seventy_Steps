@@ -23,6 +23,7 @@ import { createOverworld } from '../src/systems/overworld';
 import { setSanity } from '../src/systems/sanity';
 import { setStanding } from '../src/systems/standingLever';
 import { stirringFrom } from '../src/systems/stirClock';
+import { bareAt, bareNear } from '../src/world/bareGround';
 import { shutInSpot } from '../src/world/shutInAt';
 
 const HZ = 60;
@@ -63,9 +64,19 @@ function scene(at: Standing, { away = 0, left = 90, state = 'engage', id = 'deep
   return { g, me, foe, hits, said, step };
 }
 
+/** Somewhere on a road by Arkham, where a thing a hand high is seen; and somewhere in the long grass. */
+const [ROAD, GRASS] = [true, false].map((bare) => {
+  for (let i = 0; i < 4000; i++) {
+    const [x, z] = [-240 + (i % 60) * 4, 120 + Math.floor(i / 60) * 4];
+    if (bare ? bareAt(x, z) : !bareNear(x, z, COMPANY.bare + 4)) return { x, z };
+  }
+  throw new Error('no such place');
+}) as [{ x: number; z: number }, { x: number; z: number }];
+
 /** Seconds of play at which one begins, over so many minutes of standing under the sky. */
 function begins(at: Standing, minutes: number, sane = 100, seed = 5): { when: number; kind: CompanyKind }[] {
-  const { g } = scene(at, { seed });
+  const { g, me } = scene(at, { seed });
+  Object.assign(g.ecs.c.transform.get(me)!.pos, ROAD);
   const out: { when: number; kind: CompanyKind }[] = [];
   let was: unknown = null;
   for (let i = 0; i < minutes * 60 * HZ; i++) {
@@ -198,6 +209,14 @@ describe('the leap at somebody’s face', () => {
 });
 
 describe('the rest of it', () => {
+  it('comes for a walk where it is seen, and not in the long grass', () => {
+    for (const [at, comes] of [[ROAD, true], [GRASS, false]] as const) {
+      const { g, me } = scene(3);
+      Object.assign(g.ecs.c.transform.get(me)!.pos, at);
+      expect(!!comesIf(g, 'walk')).toBe(comes);
+    }
+  });
+
   it('knows when a fight is no place for it', () => {
     const { g, step } = scene(3, { away: 5, left: 20 });
     const v = comes(g, 'walk');
