@@ -25,3 +25,5 @@
 - committed press fix. baking azathoth w/ r0 rule WELL .6 (body_fit.mjs uncommitted); then also to bake: cthulhu father_dagon ghatanothoa high_priest mother_hydra nug shub_niggurath tsathoggua. soak2 rerun in so2.jsonl
 - rings.py <json..> = before/after table + ring averages. bd1: only medusa masher 50% (EACH .34) and first ring masher 6.9 (WHOLE 6) out. keziah 33. Tune medusa/keziah health up ~15%; look at yog (learner 50>100), shub 67>17.
 - azathoth rebaked (r0/.6) 475 caps; sk3 = skin measure; then bake rest (bake_rest.log)
+- azathoth r0/.6: idle .071 walk .229 blows .552 stagger .797 (still > .65). stagger rows: rim/mouth 1-1.5 m out, even FITTED caps -> in-game pose differs from clip poses (blend from idle up to 30 frames, or life springs). checking; idea: add half-blended poses to the fitter.
+- baking rest in order (bake_rest.log). --try numbers are FACTORS (1.15).
