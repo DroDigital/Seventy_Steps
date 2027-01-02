@@ -35,12 +35,15 @@ const MAT: Partial<Record<PropMat, WorldMaterialOptions>> = {
 const [HOLD, LAID] = [new THREE.Vector3(-0.026, -0.074, -0.1), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0))];
 const [palm, laid, hung] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Quaternion()];
 
+/** How much of the key's light is its own: as it hangs, and with the last of the words said over it (it is held beside a talk's shade, and was lost in it: 2027-01-02). */
+const SHINES = { own: 0.62, said: 1.25 } as const;
+
 function model(look: SetLook, key: boolean): THREE.Group {
   const g = new THREE.Group();
   for (const p of modelPiecesOf(look, STONE)) {
     const base = MAT[p.mat] ?? MAT.stone!;
     const face = !key && look.id === 'fn_clock' && p.mat === 'metal';
-    const mat = createWorldMaterial({ ...base, emissive: key ? 0.62 : face ? 0.85 : base.emissive, coat: key || face ? false : undefined });
+    const mat = createWorldMaterial({ ...base, emissive: key ? SHINES.own : face ? 0.85 : base.emissive, coat: key || face ? false : undefined });
     const mesh = new THREE.Mesh(p.geo, mat);
     g.add(key ? mesh : casting(mesh)); // (the key is its own light)
   }
@@ -117,6 +120,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
         if (frame !== trial && frame >= 0) tryTurning();
         trial = frame;
         const tried = triedKey();
+        for (const part of key.children) ((part as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uEmissive!.value = SHINES.own + (SHINES.said - SHINES.own) * (tried?.lit ?? 0);
         if (tried && hand) { // he has it by the bow and turns it, as far as it will go and no farther (2026-12-29), and lets go of it
           hung.copy(key.quaternion);
           inFingers(key, hand, tried.turn);

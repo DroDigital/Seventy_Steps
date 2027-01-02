@@ -103,8 +103,8 @@ function stepTried(dt: number): void {
   if (age >= reach + over + lets) dropTurning();
 }
 
-/** How far the key of the Court is in his fingers (0 to 1), and how far round, in radians; null: his hand is not about it. */
-export const triedKey = (): { held: number; turn: number } | null => (way === 'said' ? { held: smooth((now.sure - 0.35) / 0.6), turn: (saidTurn() * Math.PI) / 180 } : way !== 'tried' ? null : { held: smooth((now.sure - 0.35) / 0.6), turn: (keyTurn(age - KEY_TRIAL.reach) * Math.PI) / 180 });
+/** How far the key of the Court is in his fingers (0 to 1), how far round, in radians, and how much of its own light it has found with the words; null: his hand is not about it. */
+export const triedKey = (): { held: number; turn: number; lit: number } | null => (way === 'said' ? { lit: now.sure * (0.5 + 0.5 * share), held: smooth((now.sure - 0.35) / 0.6), turn: (saidTurn() * Math.PI) / 180 } : way !== 'tried' ? null : { lit: 0, held: smooth((now.sure - 0.35) / 0.6), turn: (keyTurn(age - KEY_TRIAL.reach) * Math.PI) / 180 });
 
 /** `dt` seconds on. `waits`: heard to the end, the ninth is held until this is over (systems/guide.ts `gateWaits`). */
 export function stepTurning(dt: number, waits = false): void {

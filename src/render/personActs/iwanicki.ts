@@ -482,6 +482,7 @@ export function iwanicki(f: Figure): PersonAct {
   }
 
   /** On his feet, turned to whoever speaks with him. */
+  let [belt, beltLate] = [0, 0]; // how far he stands with his left hand at his belt, and his right arm comes after
   function stands(m: Moment): void {
     const { dt, time } = m;
     const lt = toAndFro(time * 0.95, hears.seconds);
@@ -514,13 +515,22 @@ export function iwanicki(f: Figure): PersonAct {
     const dir = (x: number, y: number, z: number): THREE.Vector3 => inFigure(f, f.torso, V(x, y, z), true);
     const rub = (side: 1 | -1): number => 0.5 + 0.5 * Math.sin(been * 5.2 + (side > 0 ? 0 : 2.4));
     const folds = been < 2.4 ? 0 : 1 - wipes; // (from the stand they go to his thighs, not by way of his belt)
+    const other = (ago: number): number => (holdsIt > 0 ? 0 : hold((been - ago) % 23, 13, 21.4, 1.1, 1.3)); // now and then he stands otherwise
+    belt += (other(0) - belt) * (1 - Math.exp(-dt * 7));
+    beltLate += (other(0.25) - beltLate) * (1 - Math.exp(-dt * 6));
     for (const [side, x] of [['R', -1], ['L', 1]] as const) {
       const wiped = f.body.position.clone().add(V(0.15 * x, mix(0.06, -0.16, rub(x)), 0.29).applyAxisAngle(V(0, 1, 0), legs.yaw));
-      const together = front(0.035 * x + 0.018 * wander(time * 0.6, 31), 0.03 + (x > 0 ? 0 : 0.035) - 0.006 * breath + 0.022 * wander(time * 0.45, 33), 0.275 + (x > 0 ? 0 : 0.03 + 0.012 * wander(time * 1.4, 35)));
-      const at = wiped.lerp(together, folds);
-      const fingers = dir(-0.1 * x, -1, 0.25).lerp(dir(-0.95 * x, -0.25, 0.2), folds);
-      const palm = dir(0, 0.05, -1).lerp(dir(-0.1 * x, -0.1, -1), folds);
-      const elbow = dir(x, -0.35, -0.55);
+      // The left hangs before him and the right has it by the wrist; or the left is at his belt, and the right arm hangs (never the same on both sides: he is no doorkeeper).
+      const at = wiped.lerp(
+        (side === 'L'
+          ? front(0.005 + 0.014 * wander(time * 0.6, 31), -0.075 - 0.005 * breath + 0.016 * wander(time * 0.45, 33), 0.235)
+          : front(0.03 + 0.014 * wander(time * 0.6 - 0.12, 31), -0.01 - 0.005 * breath + 0.016 * wander(time * 0.45 - 0.12, 33), 0.285 + 0.006 * wander(time * 1.4, 35))
+        ).lerp(side === 'L' ? front(0.15, 0.02 - 0.004 * breath, 0.205) : f.body.position.clone().add(V(-0.29, -0.2 + 0.01 * wander(time * 0.7, 36), 0.06 + 0.02 * wander(time * 0.5, 37)).applyAxisAngle(V(0, 1, 0), legs.yaw)), side === 'L' ? belt : beltLate),
+        folds,
+      );
+      const fingers = dir(-0.1 * x, -1, 0.25).lerp((side === 'L' ? dir(-0.5, -0.85, 0.1) : dir(0.85, -0.5, 0.1)).lerp(side === 'L' ? dir(-0.7, -0.7, 0.15) : dir(0.05, -1, 0.15), side === 'L' ? belt : beltLate), folds);
+      const palm = dir(0, 0.05, -1).lerp((side === 'L' ? dir(0.1, -0.1, -1) : dir(0.1, -0.2, -1)).lerp(side === 'L' ? dir(-0.1, -0.1, -1) : dir(1, 0, -0.25), side === 'L' ? belt : beltLate), folds);
+      const elbow = dir(x, -0.35, -0.55).lerp(dir(0.55 * x, -1, -0.5), folds);
       if (side === 'R') {
         at.lerp(front(-0.24, 0.17, 0.36), gesture);
         fingers.lerp(dir(0.15, 0.2, 1), gesture);
