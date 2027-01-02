@@ -1213,9 +1213,12 @@ public/surfaces/oakWorn_form.webp
 public/surfaces/panel.webp
 public/surfaces/panel_deep.webp
 public/surfaces/panel_form.webp
+public/surfaces/plaster.webp
 public/surfaces/plasterStone.webp
 public/surfaces/plasterStone_deep.webp
 public/surfaces/plasterStone_form.webp
+public/surfaces/plaster_deep.webp
+public/surfaces/plaster_form.webp
 public/surfaces/rock.webp
 public/surfaces/rock_deep.webp
 public/surfaces/rock_form.webp
