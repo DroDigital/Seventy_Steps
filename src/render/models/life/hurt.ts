@@ -320,7 +320,7 @@ function lamed(h: Hurt, model: CreatureModel, rig: Rig, stand: Stand, w: Wound, 
   const [ex, ey, ez] = [p[k] - p[a], p[k + 1] - p[a + 1], p[k + 2] - p[a + 2]];
   const aside = (dy * ez - dz * ey) * w.way[0] + (dz * ex - dx * ez) * w.way[1] + (dx * ey - dy * ex) * w.way[2]; // the way the knee goes as the leg turns about its own line
   const far = Math.min(1.5, hard) * LAMED.knee * DEG;
-  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over, stays);
+  jolt(h.bends, limb, Math.sign(aside || 1) * far, 0, 0, JOLT.over * Math.sqrt(root), stays); // (a leg that bears a giant is a weight of its own)
   const sinks = Math.min(goes, JOLT.seen * model.height) / root; // (the hips of a giant do not jump)
   jolt(h.sunk, 0, w.way[0] * sinks * JOLT.aside, -sinks * JOLT.sags, w.way[2] * sinks * JOLT.aside, JOLT.over * JOLT.falls * Math.sqrt(root), stays);
   if (!feet || !free) return;
