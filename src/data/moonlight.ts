@@ -17,11 +17,11 @@ export const MOON_KEY = {
   room: { azimuth: -1.302, height: 1.0 }, // (radians: where the light of a roofed room comes from, all night: the moon's own place at the start of a night until this)
 };
 
-/** How bright the moon's lit face is let be (its brightest channel, before the picture's own curve), so that its seas are read at every hour: a small moon is a lamp, a great one near at hand is a country in the sun; `from`, the radii (radians) between. `lamp`: her colour past which she lights the air about her no more. */
-export const MOON_FACE = { small: 0.74, great: 0.54, from: [0.04, 0.075] as const, lamp: 0.6 };
+/** How bright the moon's lit face is let be (its brightest channel, before the picture's own curve), so that its seas are read at every hour: a small moon is a lamp, a great one near at hand is a country in the sun; `from`, the radii (radians) between. `lamp`: her colour past which she lights the air about her no more. `seas`: how dark the ground of her face is drawn, as a power of what it gives back, on a small one and on a great: a few pixels of a dark sea make a football of a lamp. `most`: from where her light (as the eye weighs it), with the air's and the thin cloud's before her, is held back softly, and what it never passes. */
+export const MOON_FACE = { small: 1, great: 0.94, from: [0.04, 0.075] as const, lamp: 0.6, seas: [0.55, 1.35] as const, most: [0.76, 0.94] as const };
 
 /** Its light in the sky about it (shaders/sky.ts): how bright at its rim, and how fast it falls off with each radian from there: the halo, and the wide glow in the air; and how much of both lies before its dark side, which ends where its face is so bright. */
-export const MOON_GLOW = { close: [0.17, 10], wide: [0.15, 2.7], limb: [0.5, 0.3] } as const;
+export const MOON_GLOW = { close: [0.26, 9], wide: [0.18, 2.7], limb: [0.5, 0.3] } as const;
 
 /** Its shadows' edges (shaders/shadow.ts): sharp where a thing stands on the ground, soft where its top falls. */
 export const MOON_EDGE = {

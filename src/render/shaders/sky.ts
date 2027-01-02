@@ -202,6 +202,7 @@ void main() {
   if (uStaff > 0.001) col = mix(col, staff(d, uTime, col), uStaff);
   if (uOrbs > 0.001) col = mix(col, orbs(d, uTime, col), uOrbs);
   if (uHole > 0.001) col = mix(col, hole(d, uTime, col), uHole);
+  float onDisc = 0.0; // whether her own face is looked at
   if (uMoon > 0.0) {
     float mr = uMoon * (1.0 + uMoonSwell); // a failing mind's moon is swollen
     vec3 t1 = normalize(cross(m, vec3(0.0, 1.0, 0.0)));
@@ -218,7 +219,8 @@ void main() {
     if (disc > 0.0) { // (not through a storm's ceiling, however thin it is there; 2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture's highs run over)
       vec3 face = moonDisc(mp, mc) * ${F(HDR.emit.moon)} * held;
       float unlit = 1.0 - smoothstep(0.0, ${F(MOON_GLOW.limb[1])}, dot(face, vec3(0.2126, 0.7152, 0.0722)));
-      col = mix(col, face + tone + glow * ${F(MOON_GLOW.limb[0])} * unlit, disc * (1.0 - ov)); // (2027-01-02: the air before its dark side is as bright as the air beside it, or nearly: without that it was a hole in the sky)
+      onDisc = disc * (1.0 - ov);
+      col = mix(col, face + tone + glow * ${F(MOON_GLOW.limb[0])} * unlit, onDisc); // (2027-01-02: the air before its dark side is as bright as the air beside it, or nearly: without that it was a hole in the sky)
     }
     col += glow * (1.0 - disc * (1.0 - ov));
     float ring = (a - 0.38) / 0.03;
@@ -242,6 +244,11 @@ void main() {
   col = col * (1.0 - weather.a) + weather.rgb;
   if (uWorldA.z > 0.001) col = mix(col, gated(d, col, uTime), uWorldA.z);
   if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
+  float peak = onDisc > 0.0 ? dot(col, vec3(0.2126, 0.7152, 0.0722)) : 0.0;
+  if (peak > ${F(MOON_FACE.most[0])}) { // her light, with that of the air and the thin cloud before her, held back softly: as the dark lifts she pales, and is no white blot
+    float room = ${F(MOON_FACE.most[1])} - ${F(MOON_FACE.most[0])};
+    col *= mix(1.0, (${F(MOON_FACE.most[0])} + room * (1.0 - exp((${F(MOON_FACE.most[0])} - peak) / room))) / peak, onDisc);
+  }
   if (uHeat.y > 0.001) {
     float away = atan(sin(az - uHeat.x), cos(az - uHeat.x)); // to either side of the bank's bearing
     float bank = (1.0 - smoothstep(0.0, 0.34, h)) * smoothstep(-0.02, 0.02, h) * exp(-away * away / (uHeat.z * uHeat.z)); // a bank low on the horizon

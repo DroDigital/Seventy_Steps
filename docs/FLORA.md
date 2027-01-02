@@ -175,6 +175,8 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
      is the dark between two.
    - `bows`: all of its drift bow one way. `casts`: the moon throws its shadow (only what stands over 0.75 m does). What hangs is modelled downward from nought. What climbs has `drape` (`drape.ts` makes one of a cell).
    - `heart` is light of its own: under 0.2, and only on what the tale says shines.
+   - `stiff: true` on whatever does not bend: a hood, a horn, a cap, a stone, a shrub's wood. Where nothing tall may stand (by a way, before the lens, about a foe) what bends is laid down; a stiff thing pressed like that was a
+     plate on the ground, so it stands there as a small one of its kind. In the shader its height comes below nothing (`aRoot.w`): read it by `abs()`.
 4. **Look**: `node tools/plant_studio.mjs <out.png> --alone <realm> <form> ...` for the plants by themselves in all their drawings, side by side (`--space` apart, the lens set so that they fill it; `--away 4`, `12`, `30`
    with `--levels 0,1` for what is left of one at that distance, which is what the player has of it); `node tools/plant_studio.mjs <out.png> <x>,<z>,<yaw> ...` for the land with all that stands on
    it, from the game's own lens behind the investigator (`--near 1` for a quick look at what is near, 2 for the land to the edge of sight), `--frames 8 --gap 200` to see it move, `--fight 0 --frames 8` to see it go down; then `node tools/plant_shots.mjs` in the running game, for the last word. Judge it at a thumbnail's size too: masses, lines, glades; if it is
@@ -186,7 +188,9 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
 - *Colour.* The realm's grade is laid over all of it, and the anomalies own magenta (.909), purple (.757) and green (.426): a leaf within a tenth of one of those hues must keep its saturation under 0.3. A leaf painted at the colour it
   should have in the picture comes out dark: paint it a third lighter.
 - *The lantern.* It is warm, and a warm light on a silvered blue leaf makes it a green one and on a rose a coral. A plant takes all of a lamp's brightness, at a share, and of its hue the more the paler it is
-  (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares.
+  (`PLANTED.lamp`, `lampOnLeaf` in `shaders/planted.ts`). So a leaf shows its own colour by lantern: a broad one wants a greyer paint than a blade, or it glares. What takes less of the lamp than the ground under it is a cold dark lump on a warm floor,
+  and that is what makes a plant look brought in: a realm whose growth is pale, or stands on snow or stone, says so for itself (`lamp: { hue, share }` in its `Planting`), and is judged beside its own ground in the lantern's round.
+- *Before a sign.* Whoever rises at an Elder Sign sees the way it looks: nothing stands high in a wedge along it (`PLANTED.room.view`), so that the town, the hill or the gate is what a realm shows first, and the growth frames it.
 - *Value.* At 640 by 360 only the masses are read, and those by their light: give a place a dark floor and pale drifts, or the other way about, never one grey.
 - *Scale of the bands.* Under twelve metres they are confetti from a hill; over forty one never leaves one, and by night, when one sees thirty metres, a band of forty is all there is: every picture was one kind, and read as empty. Twenty-five
   to thirty for the drifts, a little less for the floor.
