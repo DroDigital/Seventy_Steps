@@ -42,6 +42,7 @@ ALL = 6  # and every pose of them in one of so many; in the others, those alone 
 GROWS = 1.6  # how sharply an edge drawn out further than that holds its ends together in the next round
 LOOSE, FAST = 1e-3, 3e3  # how little and how much the ends of an edge may be held together, against their own weights
 OWN = 0.02  # of the body's height: over so much of it a place is held to the weights it had
+EVEN = 2.0  # how much what changes at a place is held to what changes about it, against that: no corner is left behind
 FINE = 0.0015  # of its height: an edge much shorter than this is not measured by itself
 UNDER = -0.03  # of its height: what a clip has sunk so far under the ground is not seen
 EVERY = 18  # frames between two looks at a clip
@@ -92,6 +93,13 @@ def poses(meta, blob):
         looks = int(np.clip(round(clip['frames'] / EVERY), 3, 12))
         out += [sampled(meta, b, clip, clip['frames'] * (i + 0.5) / looks, rest) for i in range(looks)]
     return np.array(out, np.float32)
+
+
+def _spring(c, i, j, n):
+    """What holds the places `i` and `j` together, each pair as strongly as its `c` says."""
+    off = coo_matrix((c, (i, j)), (n, n)).tocsr()
+    off = off + off.T
+    return diags(np.asarray(off.sum(1)).ravel()) - off
 
 
 class Skin:
@@ -179,26 +187,29 @@ class Skin:
         n, e = len(self.p), self.edges
         own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2
         own[self.held] *= 1e6
+        even = _spring(EVEN * self.across, e[:, 0], e[:, 1], n)
         hold, weights = np.full(len(e), LOOSE), self.was.copy()
         now, which = self.drawn(weights, ways)
         before, best, least, g = now, weights, np.inf, self.glued
-        for turn in range(ROUNDS):
+        for turn in range(ROUNDS + 1):
             if turn % ALL == 0:  # (between two looks at every pose only those that draw some edge out the furthest are gone through)
                 if turn:
                     now, which = self.drawn(weights, ways)
-                hard = ways[np.unique(which[now > GIVES])] if (now > GIVES).any() else ways[:1]
-            worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
-            if worse < least:
-                best, least = weights, worse
-            if now.max() <= GIVES:
-                break
+                worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
+                if worse < least:
+                    best, least = weights, worse
+                if now.max() <= GIVES:
+                    break
+                hard = ways[np.unique(which[now > GIVES])]
             hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
             c = hold * self.across
             i, j = np.concatenate([e[:, 0], g[:, 0]]), np.concatenate([e[:, 1], g[:, 1]])
-            c = np.concatenate([c, np.full(len(g), 2.0)])
-            off = coo_matrix((c, (i, j)), (n, n)).tocsr()
-            off = off + off.T
-            weights = splu((diags(own + np.asarray(off.sum(1)).ravel()) - off).tocsc()).solve(own[:, None] * self.was)
+            pull = _spring(np.concatenate([np.where(hold > LOOSE, hold, 0.0) * self.across, np.full(len(g), 2.0)]), i, j, n)
+            due = -(pull @ self.was)
+            some = np.flatnonzero(np.abs(due).max(0) > 1e-9)
+            change = np.zeros_like(self.was)
+            change[:, some] = splu((diags(own) + pull + even).tocsc()).solve(due[:, some])
+            weights = self.was + change
             weights = self.ridden(np.clip(weights, 0.0, None))
             now, _ = self.drawn(weights, hard)
         return best, before, self.drawn(best, ways)[0]
