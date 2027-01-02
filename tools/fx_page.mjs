@@ -43,7 +43,9 @@ export async function openFx(base, creature, { variant = '', width = 480, height
   if (!changed) {
     await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug`);
     await ready(240000);
-    await page.waitForTimeout(1500);
+    // (the world is first drawn once its programs are made, which the processor takes half a minute for: until then a picture of it is empty)
+    await page.waitForFunction(() => window.pipeline.shot().getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0, null, { timeout: 240000, polling: 300 });
+    await page.waitForTimeout(500);
   }
   await page.evaluate((scenes) => {
     document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
