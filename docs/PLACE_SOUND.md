@@ -54,6 +54,10 @@ and what goes by. But every hall is lined with furniture and nearly every room h
 is heard: a cask's staves, the lid of a coffin, a pipe that knocks as it cools, ice under strain, a stone settling. Never the one at the investigator's elbow, which would pass for a foe's step; never the same twice running; never in a fight.
 What a roof sounds of is what hangs there (rafters, roots, pipes), else what the place is built of. A room open to the sky or to the void has none.
 
+**The Stairs of Slumber** (2027-01-02; docs/SLUMBER.md). The stairs have a new air for each stretch, as their walls go: the temple's, the cavern's, then the gulf's own (`slumber/gulf`), which takes over as the vault comes apart, and last the wood's and what comes through the gate (`slumber/rift`, tied to the
+gate and heard from sixty metres). From the dark come the stones of the vault as they leave it (`slumber/stones`) and the half-made dreams in their spheres (`slumber/sphere`). What flies there is heard where it is seen to throw its head back: a zone names such a sound in `shown`, and
+it is fetched with the rest and never played of itself (`render/worldLife.ts` plays `slumber/laughter` at the one that laughs).
+
 **How it plays.** What stands in a place helps to find the way and to read it: a wheel or a fire is heard round the corner before it is seen, a hall
 is heard through its fog, and a hall where the engine has stopped is a hall that has been won. In a fight the place sinks back (its air to
 half, its things to two fifths), so that the horror's own warnings stay the clearest thing in it; no haunt goes by, and none of the shaken things falls more than

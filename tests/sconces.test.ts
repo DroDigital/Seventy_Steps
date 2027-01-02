@@ -57,7 +57,8 @@ describe('the torches of the dungeons (round 30)', () => {
       expect(inside.length, `a torch at ${l.x.toFixed(1)}, ${l.y.toFixed(1)}, ${l.z.toFixed(1)}`).toBe(0);
     }
     if (id === 'slumber') expect(mine.length).toBeLessThan(rooms.length * 2.5); // the Seventy Steps no longer form a continuous row of light (round 104: 26 rooms, lit mostly by their newels' fires)
-    if (kitOf(id).flames >= 0.2 && kitOf(id).shell !== 'none') expect(mine.length, 'keeps its torches').toBeGreaterThanOrEqual(8);
+    if (id === 'slumber') expect(lights.length, 'its walls are gone (2027-01-02), and its fires stand on its newels').toBeGreaterThanOrEqual(16);
+    else if (kitOf(id).flames >= 0.2 && kitOf(id).shell !== 'none') expect(mine.length, 'keeps its torches').toBeGreaterThanOrEqual(8);
   }, 30000);
 
   it('are pools of firelight with darkness between them, over all the dungeons', () => {
