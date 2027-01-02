@@ -203,7 +203,7 @@ export function alice(f: Figure): PersonAct {
     const legs = tread.plan(f, turnedPrints(ratBy ? DRAWN_IN : SIDE_BY_SIDE, turned), dt, ratBy && feet < 0.8 ? 0.15 : 0.5);
 
     // What else there is in a round.
-    const ringing = m.n === GONE ? 0.55 * at * hold(t, r.ring, r.ring + 1, 0.7, 0.8) : at * hold(t, r.ring, r.lets, 0.8, 0.9); // the thumb goes to it; with the glove gone it does not get there
+    const ringing = m.n === GONE ? 0.6 * at * hold(t, r.ring, r.ring + 2, 0.9, 0.9) : at * hold(t, r.ring, r.lets, 0.8, 0.9); // the thumb goes to it; with the glove gone it does not get there
     const turning = at * hold(t, r.ring + 0.75, r.stops, 0.25, 0.12) * (m.n === GONE ? 0 : 1);
     const stopped = at * hold(t, r.stops, r.lets, 0.15, 0.8) * (m.n === GONE ? 0 : 1);
     const kind = over && r.kind === 'chair' ? 'shift' : r.kind;
@@ -265,7 +265,7 @@ export function alice(f: Figure): PersonAct {
     sees(0.95 * thumbs, mouth);
     sees(0.9 * smooths, inFigure(f, f.body, V(-0.14, 0.09, 0.45)));
     sees(0.9 * empty, V(OTHER.x * k, SEAT, 0.02));
-    sees(0.8 * ringing * (1 - stopped), ringAt(0, 0.13, 0.03)); // she sees what her hand is doing; then she stops it, and looks up
+    sees(0.97 * Math.min(1, 1.6 * ringing) * (1 - stopped), ringAt(0, 0.13, 0.03)); // she sees what her hand is doing; then she stops it, and looks up
     sees(0.35 * stopped, inFigure(f, f.body, V(0, 0.2, 0.9)));
     if (m.me && heeds > 0) {
       // His eyes, his mouth, his hands; and then his eyes.
@@ -298,7 +298,7 @@ export function alice(f: Figure): PersonAct {
     goes(R, ringing, { at: ringAt(-0.055 + 0.008 * twirl, 0.12 + b - 0.012 * stopped, 0.035), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
     goes(R, stopped, { at: ringAt(-0.012, 0.055 + b, -0.015), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) });
     // On the bag.
-    const flat = (1 - Math.max(atClasp, 0)) * (1 - ease(clamp(ringing))); // (with the bag on her knees it is done over the bag: until 2027-01-02 it was not seen in the standings where she has it there)
+    const flat = (1 - Math.max(atClasp, 0)) * (1 - ease(clamp(1.7 * ringing))); // (with the bag on her knees it is done over the bag: until 2027-01-02 it was not seen in the standings where she has it there)
     const [topL, topR] = m.n === GONE
       ? [{ at: own(0.19, 0.1 + b, 0.35), fingers: dir(-0.12, -0.3, 0.95) }, { at: own(-0.19, 0.1 + b, 0.33), fingers: dir(0.16, -0.3, 0.95) }] // apart, on her knees either side of it
       : [{ at: onBag(0.075, BAG.high + 0.03, 0.012), fingers: dir(-0.45, -0.25, 0.85) }, { at: onBag(m.n === HAS_IT ? -0.02 : -0.075, BAG.high + 0.03, m.n === HAS_IT ? 0.02 : 0.012), fingers: dir(m.n === HAS_IT ? 0.55 : 0.45, -0.25, 0.85) }];

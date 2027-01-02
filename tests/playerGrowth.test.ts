@@ -193,9 +193,14 @@ describe('the limbs that come out of him', () => {
     const worst = SIX.map(() => ({ off: 0, slid: 0, offIn: '', slidIn: '' }));
     const out = [3].map((k) => through(f, growth, k));
     let [frames, stood] = [0, 0];
+    const where = new Map<string, number>();
     const watch = (what: string): void => {
       frames++;
-      if (out.some((o) => o() > 0.004)) stood++;
+      if (out.some((o) => o() > 0.004)) {
+        stood++;
+        const move = what.replace(/ \d+$/, '');
+        where.set(move, (where.get(move) ?? 0) + 1);
+      }
       read().forEach(({ off, slid }, k) => {
         if (off > worst[k].off) [worst[k].off, worst[k].offIn] = [off, what];
         if (slid > worst[k].slid) [worst[k].slid, worst[k].slidIn] = [slid, what];
@@ -218,7 +223,7 @@ describe('the limbs that come out of him', () => {
       step(input);
       watch(`${what} ${i}`);
     }
-    if (process.env.SHOW) console.log(worst.map((w, k) => `${SIX[k].opening} off ${(100 * w.off).toFixed(2)} (${w.offIn}) slid ${(100 * w.slid).toFixed(2)} (${w.slidIn})`).join('\n'), stood / frames);
+    if (process.env.SHOW) console.log(worst.map((w, k) => `${SIX[k].opening} off ${(100 * w.off).toFixed(2)} (${w.offIn}) slid ${(100 * w.slid).toFixed(2)} (${w.slidIn})`).join('\n'), stood / frames, [...where].map(([move, n]) => `${move} ${n}`).join(', '));
     // two centimetres: but the one at his breast comes out of a coat that stands open a hand's breadth, whose edge his arm swings to and fro, and the one behind out of the slit between two skirts;
     // and the sleeve of the two at his cuff is cloth that swings round his arm as he turns: it goes to and fro about the flesh in it, and lies on it all the same
     for (const [k, w] of worst.entries()) {
