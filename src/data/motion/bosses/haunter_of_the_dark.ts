@@ -6,6 +6,7 @@
 
 import { HANGING } from '../motionKinds';
 import type { Motion, MotionAdd, MotionStroke } from '../motionTypes';
+import { allAtOnce } from '../strokes';
 
 const [ARM, WRIST, FINGERS] = [/^wing[LR]1$/, /^wing[LR]2$/, /^wing[LR][3-6][ab]$/];
 
@@ -38,7 +39,7 @@ const haul = (frames: number, beats: number): readonly MotionAdd[] => {
   const at = (peak: number): { from: number; to: number } => ({ from: (peak - 0.25) / beats, to: (peak - 0.25) / beats + 1 }); // (how far through a beat it is furthest, first)
   const late = 0.05 / beats;
   return [{ from: 0, to: frames, round: true, does: [
-    { bones: /^mass$/, turn: [0, 0, 0], move: [0, 0.035, 0], beats, ...at(0.58) },
+    { bones: /^mass$/, turn: [0, 0, 0], move: [0, 0.055, 0], beats, ...at(0.58) },
     { bones: /^mass$/, turn: [3, 0, 0], beats, ...at(0.2) },
     { bones: /^hood$/, turn: [3, 0, 0], beats, ...at(0.3) },
     { bones: /^fore$/, turn: [6, 0, 0], beats, ...at(0.3) },
@@ -53,7 +54,7 @@ export const MOTION: Motion = {
   rig: { hips: 'mass', trunk: [], hung: ['skirt'], head: 'hood', follows: 0.09 },
   lean: { start: 0.7, pace: 12, most: 18 },
   hover: { far: 0.022, up: 0.034, every: 4.2 },
-  gaze: { chest: 0.22, yaw: 44, up: 20, down: 22, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it)
+  gaze: { chest: 0.22, yaw: 44, up: 20, down: 14, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it, or is seen as a slit)
   waves: [
     { bones: FINGERS, deg: 5, every: 2.7, late: 0.2 },
     { bones: /^wing[LR][12]$/, deg: 3.4, every: 3.9, late: 0.15 },
@@ -249,9 +250,17 @@ export const MOTION: Motion = {
     shy: [{ bones: /^wing[LR][12]$/, deg: 32, reach: 1.1 }],
     own: [
       { at: /^mass$/, over: 1.5, does: [
+        ...allAtOnce([ // (the lumps of it close upon the blade)
+          { bones: /^fore$/, turn: [-24, 0, 0], to: 0.46, hold: 0.4 },
+          { bones: /^side[LR]$/, turn: [0, -18, 0], side: 'pair', to: 0.46, hold: 0.4 },
+          { bones: /^(mass|fore|back)$/, turn: [0, 0, 0], size: [-0.1, -0.1, -0.1], side: 'own', to: 0.4, hold: 0.4 },
+        ], 0.06, 0.3),
+        { bones: /^(mass|fore|back)$/, turn: [0, 0, 0], size: [0.1, 0.1, 0.1], side: 'own', from: 0.34, to: 0.7, hold: 0.15 },
         { bones: ARM, turn: [0, 0, -15], side: 'pair', to: 0.34, hold: 0.3 },
         { bones: FINGERS, turn: [0, 0, 14], side: 'pair', from: 0.02, to: 0.36, hold: 0.3 },
-        ...beat(-28, 2, 0.32, 1),
+        { bones: /^mass$/, turn: [0, 0, 0], move: [0, -0.11, -0.02], from: 0.1, to: 0.7, hold: 0.2 }, // (nothing bears it while its wings are out of their beat: it falls, a pace off the floor, before they have it again)
+        drag(-22, 0.1, 0.8),
+        ...beat(-38, 2, 0.3, 1),
       ] },
       { at: /^head$/, over: 1.35, does: [ // struck about the eye: that is snatched back and shaken, and both wings are snapped before it
         { bones: /^hood$/, turn: [-34, 0, 0], to: 0.5, hold: 0.45 },
