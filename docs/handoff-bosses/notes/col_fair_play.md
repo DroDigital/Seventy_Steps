@@ -54,3 +54,4 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
   stoop TRACED (stooptr.ts TRA=haunter_stoop G=0.3): the lunge starts ~f40, hit window 47-57; it goes by over him at f43 (d 1.40>.04>2.29) before the window opens; before the circle bore him along at d 1.40. 
 - soak DONE: 45 real places x 40 s restless: never in a wall, off the floor, fallen. Fastest step on his feet: colossus .43 m, cthulhu .41 (boss idle), dagon .40, ghat .39 a frame -> compare before (so0.jsonl)
 - rollinc (no drawn model = ?models=off / loading): 1070 rolls 97 shut in, median 5, > 60: 5; ghatanothoa 251 walk, 221 roll, 215 walk, 77.
+- CANDIDATE soak2.ts (so2.jsonl): bursts: he is carried 4.79 m in 12 frames at cthulhu (idle, f1701), 3.68 ghatanothoa (tremor), 3.56 dagon (wake), 2.5 colossus (idle); frames > .15 m: 123 in 2400 at cthulhu. Before: at most .07-.16 a frame. Tracing (TR=...).
