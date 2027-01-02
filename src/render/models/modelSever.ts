@@ -6,6 +6,7 @@
 
 import type { Matter } from '../../data/impact';
 import { cutCapsule } from '../physics/dollPlan';
+import { shapesOf } from './bodyCapsules';
 import { fleshOf, type Flesh } from './flesh';
 import { redden, stageAt } from './fleshPage';
 import type { Carved } from './modelBatch';
@@ -41,7 +42,7 @@ interface Left {
 /** A whole body, before the first cut. */
 export function remnantOf(model: CreatureModel, carve?: Carve): Remnant {
   const n = model.bones.length;
-  return remnant(model, carve, { flesh: fleshOf(model), lost: new Uint8Array(n), gone: new Uint8Array(n), shapes: model.parts.map((p) => p.capsules), born: [] });
+  return remnant(model, carve, { flesh: fleshOf(model), lost: new Uint8Array(n), gone: new Uint8Array(n), shapes: shapesOf(model), born: [] });
 }
 
 function remnant(model: CreatureModel, carve: Carve | undefined, its: Left): Remnant {

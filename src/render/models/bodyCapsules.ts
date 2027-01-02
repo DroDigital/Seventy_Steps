@@ -82,10 +82,41 @@ export function capsulesOf(model: CreatureModel): BodyCapsules {
   return k;
 }
 
+/** One of the shapes a wound is found against and a cut divides (modelParts.ts, modelSever.ts): its bone, its two ends at rest, its radius. */
+type Shape = readonly number[];
+const single = new WeakMap<CreatureModel, readonly (readonly Shape[])[]>();
+
+/** Where an end stands at rest: the middle of what its bones carry of it. */
+const atRest = ([bones]: CarriedEnd): number[] => [2, 3, 4].map((k) => bones.reduce((sum, b) => sum + b[1] * b[k as 2 | 3 | 4], 0));
+
+/**
+ * The same capsules, by part, as shapes of one bone each, the one that carries most of it: for a wound that stays in the flesh it was made in, and for what a cut leaves. Against the
+ * model's own, blood sprang a metre and more off Azathoth's rim, in the air behind who had struck it (2027-01-02).
+ */
+export function shapesOf(model: CreatureModel): readonly (readonly Shape[])[] {
+  let shapes = single.get(model);
+  if (shapes) return shapes;
+  const own = model.parts.map((p) => p.capsules);
+  if (HURT_DATA[model.id]?.body) {
+    const { near, far, radius, part } = capsulesOf(model);
+    const by: Shape[][] = own.map(() => []);
+    radius.forEach((r, i) => {
+      if (r <= 0) return;
+      const shares = new Map<number, number>();
+      for (const [bone, share] of [...near[i][0], ...far[i][0]]) shares.set(bone, (shares.get(bone) ?? 0) + share);
+      const bone = [...shares].reduce((most, b) => (b[1] > most[1] ? b : most))[0];
+      by[part[i]].push([bone, ...atRest(near[i]), ...atRest(far[i]), r]);
+    });
+    shapes = by;
+  } else shapes = own;
+  single.set(model, shapes);
+  return shapes;
+}
+
 const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
 
 /** How much broader than it was made a limb on `bone` is: across it, so that one drawn out to a greater length is no thicker. */
-function swollen(mats: Float32Array, bone: number): number {
+export function swollen(mats: Float32Array, bone: number): number {
   const o = bone * 12;
   const a = mats[o] ** 2 + mats[o + 4] ** 2 + mats[o + 8] ** 2;
   const b = mats[o + 1] ** 2 + mats[o + 5] ** 2 + mats[o + 9] ** 2;

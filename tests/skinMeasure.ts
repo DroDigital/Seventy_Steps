@@ -70,10 +70,10 @@ function gapOf(c: Float32Array, o: number, x: number, y: number, z: number, cut:
 }
 
 /** One body's skin, posed again and again. */
-interface Posed { lod: MetSkin; scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
+export interface Posed { lod: MetSkin; scratch: PoseScratch; mats: Float32Array; at: Float32Array; morphs: readonly Float32Array[]; unseen: ReturnType<typeof unseenOf>; shown: Float32Array }
 
 /** Every vertex of a skin where its bones and its morphs have it. */
-function lay(morph: ArrayLike<number>, { lod, mats: M, at, morphs }: Posed): void {
+export function lay(morph: ArrayLike<number>, { lod, mats: M, at, morphs }: Posed): void {
   const on = [...morphs.keys()].filter((i) => morph[i]);
   for (let v = 0; v < lod.verts; v++) {
     let [x, y, z] = [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]];
