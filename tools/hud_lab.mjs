@@ -44,7 +44,7 @@ const PLACES = {
 const TOP_LEFT = [0, 0, 480, 210];
 const MIDDLE = [320, 420, 640, 300];
 const RIGHT = [900, 0, 380, 360];
-const GAUGES = [470, 530, 340, 190];
+const GAUGES = [500, 490, 320, 190];
 const FIVE = ['bleed', 'poison', 'burn', 'frost', 'delirium'];
 /** All five at one level (more of them than ever stand at once), and a strip of one as it takes hold of him. */
 const all = (place, set) => ({ place, run: `async (l) => { const of = (n) => Object.fromEntries(${JSON.stringify(FIVE)}.map((k) => [k, n])); l.body(0.7, 0.8); l.ail(l.g.player.id, ${set}); await l.wait(1400); }` });

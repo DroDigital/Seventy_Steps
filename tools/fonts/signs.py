@@ -439,37 +439,41 @@ def oiled():
 
 
 def bleeding():
-    """A cut laid open, and what runs from it."""
-    cut = brush([(4, 92), (34, 86), (66, 74), (96, 54)], [2, 13, 13, 2])
-    return U([cut, drop(36, 22, 19, 52), drop(72, 26, 10.5, 30)])
+    """A wound, its lips open, and what runs from it."""
+    lips = Polygon(curve([(1, 92), (26, 101), (56, 95), (82, 78), (99, 53), (74, 62), (48, 72), (24, 82)], closed=True)).buffer(0)
+    gape = Polygon(curve([(25, 92), (48, 89), (70, 77), (80, 68), (62, 74), (42, 83)], closed=True)).buffer(0)
+    return U([lips.difference(gape), drop(34, 20, 19, 58), drop(69, 24, 11.5, 40)])
 
 
 def poison():
-    """Wolfsbane: the hood of the flower on its bent stalk, and a drop at its lip."""
-    hood = Polygon(curve([(22, 44), (18, 66), (30, 88), (52, 98), (76, 88), (88, 66), (84, 50), (66, 56), (46, 54)], closed=True)).buffer(0)
-    vein = brush([(34, 60), (44, 78), (62, 86)], [2, 4.6, 2])
-    lip = brush([(24, 40), (44, 46), (66, 48), (86, 43)], [2, 5, 5, 2])
-    return U([hood.difference(vein), lip.difference(hood.buffer(3)), drop(40, 12, 12, 29), drop(68, 20, 7.5, 21)])
+    """The death cap: gills under its hat, the torn skirt on its stalk, the cup it stands in."""
+    hat = Polygon(curve([(4, 55), (12, 74), (29, 91), (49, 100), (71, 93), (88, 77), (96, 57), (73, 48), (50, 45), (26, 47)], closed=True)).buffer(0)
+    gills = U([brush([(50 + 8.6 * i, 47.5 + abs(i) * 0.9), (50 + 11 * i, 58 + 0.3 * abs(i)), (50 + 11.4 * i, 65 - 0.55 * i * i)], [4.8, 3.6, 1], smooth=False) for i in range(-3, 4)])
+    stalk = poly((42, 48), (43, 30), (38, 8), (62, 8), (57, 30), (58, 48))
+    skirt = poly((42, 42), (25, 26), (36, 29), (43, 23), (50, 29), (59, 22), (65, 29), (77, 25), (58, 42)).buffer(1).buffer(-0.4)
+    cup = Polygon(curve([(26, 17), (32, 3), (50, -2), (68, 3), (74, 17), (62, 11), (50, 9), (38, 11)], closed=True)).buffer(0)
+    return U([hat.difference(gills), stalk, skirt, cup])
 
 
 def burning():
-    """A flame, a second tongue of it licking up within."""
-    out = Polygon(curve([(50, 0), (22, 8), (10, 32), (20, 54), (30, 68), (34, 84), (30, 100), (52, 90), (64, 72), (66, 60), (74, 68), (77, 78), (90, 52), (90, 28), (76, 8)], closed=True)).buffer(0)
-    heart = Polygon(curve([(50, 9), (36, 17), (33, 32), (43, 44), (49, 58), (60, 46), (67, 32), (63, 16)], closed=True)).buffer(0)
-    return U([out.difference(heart), Polygon(curve([(50, 13), (43, 20), (44, 30), (51, 40), (57, 30), (57, 20)], closed=True)).buffer(0)])
+    """A fire of four tongues, and a fifth of the dark within."""
+    out = Polygon(curve([(50, 0), (24, 5), (9, 26), (10, 46), (20, 60), (17, 78), (31, 66), (37, 76), (36, 90), (46, 105), (60, 86), (65, 66), (75, 76), (78, 91), (90, 70), (93, 46), (90, 26), (76, 6)], closed=True)).buffer(0)
+    return out.difference(brush([(51, 13), (40, 25), (42, 40), (52, 52), (50, 70)], [14, 17, 12, 7.5, 1.5]))
 
 
 def freezing():
-    """A crystal of frost: six arms, each barbed twice."""
-    arm = U([brush([(50, 50), (50, 101)], [8, 5], smooth=False), brush([(32, 92), (50, 74), (68, 92)], [3, 6.4, 3], smooth=False), brush([(39, 74), (50, 62), (61, 74)], [3, 5.4, 3], smooth=False)])
-    return U([rotate(arm, 60 * i, origin=(50, 50)) for i in range(6)])
+    """A crystal of frost: a plate of six sides, and from each corner an arm with a barb and a blade at its end."""
+    arm = U([brush([(50, 50), (50, 92)], [9, 8.5], smooth=False), poly((50, 104), (57, 93), (50, 80), (43, 93)), brush([(28, 88), (50, 68), (72, 88)], [3.4, 9, 3.4], smooth=False)])
+    def plate(r, turn):
+        return poly(*((50 + r * cos(i * pi / 3 + turn), 50 + r * sin(i * pi / 3 + turn)) for i in range(6)))
+    return U([*(rotate(arm, 60 * i, origin=(50, 50)) for i in range(6)), plate(19, 0)]).difference(plate(8, pi / 6))
 
 
 def delirium():
     """An eye whose pupil winds in upon itself."""
-    lids = U([brush([(0, 50), (24, 78), (50, 87), (76, 78), (100, 50)], [2, 8, 9, 8, 2]), brush([(0, 50), (24, 22), (50, 13), (76, 22), (100, 50)], [2, 6, 7, 6, 2])])
-    turn = [(50 + (3 + 23 * t) * cos(t * 4.6 * pi + 0.6), 50 + (3 + 23 * t) * sin(t * 4.6 * pi + 0.6)) for t in (i / 46 for i in range(47))]
-    return U([lids, brush(turn, [8, 7.4, 6.4, 5, 2.4], smooth=False)])
+    lids = U([brush([(-2, 48), (22, 76), (50, 86), (78, 76), (102, 48)], [2, 10, 12, 10, 2]), brush([(-2, 48), (24, 22), (50, 14), (76, 22), (102, 48)], [2, 6.5, 8, 6.5, 2])])
+    turn = [(50 + (2 + 25 * t) * cos(t * 3.5 * pi + 2.6), 49 + (2 + 25 * t) * sin(t * 3.5 * pi + 2.6)) for t in (i / 46 for i in range(47))]
+    return U([lids, brush(turn, [13, 11, 9, 7.5, 2.6], smooth=False)])
 
 
 # character: (mark, advance in units of a hundred, how tall it is drawn as a share of the box, name for src/ui/signs.ts or None)
