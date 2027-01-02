@@ -12,8 +12,11 @@ import { litPlace, placeBeside, placeNow, type Spot } from './modelPlaces';
 import { pointOn } from './modelPose';
 import { sourceOf, strikersOf } from './modelStrikers';
 
-/** A body as last drawn: its model, its bones' matrices (from 0) and its size against the model's. `pack`: of a swarm, the others that bite with the one that leads it, each as its own matrices. */
-export interface Posed { model: CreatureModel; mats: Float32Array; scale: number; pack?: readonly Float32Array[] }
+/**
+ * A body as last drawn: its model, its bones' matrices (from 0) and its size against the model's. `pack`: of a swarm, the others that bite with the one that leads it, each as its own matrices.
+ * `morph`: how far each of a soft body's shapes has it (modelMorphs.ts): a shoggoth that sinks down does it by these, and its bones stay where they were.
+ */
+export interface Posed { model: CreatureModel; mats: Float32Array; scale: number; pack?: readonly Float32Array[]; morph?: Float32Array }
 
 export interface Limb { name: string; tip: V3; base: V3 }
 

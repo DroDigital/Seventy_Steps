@@ -11,6 +11,7 @@ import { SEARED } from '../src/data/lanternSmoke';
 import { createLooseFires, putOutLooseFires } from '../src/render/looseFires';
 import { createBodyPoints, type BodyPoints, type Posed } from '../src/render/models/bodyPoints';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
+import { MORPHS_MOST, morphOffsets } from '../src/render/models/modelMorphs';
 import { chiefOf, litPlace, placeBeside, placeNow } from '../src/render/models/modelPlaces';
 import { boneMatrices, createPose, createScratch, hiddenBy, sampleClip } from '../src/render/models/modelPose';
 import type { Particles, ParticleSpec } from '../src/render/particles';
@@ -179,6 +180,20 @@ describe('a foe in the light of petrol (2026-12-28)', () => {
       const spot = litPlace(body, at, { x: 0, y: 2, z: 6 })!;
       expect(away[chiefOf(lod, spot.vertex)], `vertex ${spot.vertex}`).toBeFalsy();
     }
+  });
+
+  it('a soft body that sinks by its own shapes takes with it what lies on its skin (the shoggoth: what sat on it hung in the air over it)', () => {
+    const body = posedAt(modelOf('shoggoth'), [0, 0, 0], 'idle', 0);
+    const by = morphOffsets(body.model, 0);
+    const [shape, vertex] = by.flatMap((moves, k) => Array.from({ length: moves.length / 3 }, (_, v) => [k, v] as const)).reduce((a, b) => (by[b[0]]![b[1] * 3 + 1]! < by[a[0]]![a[1] * 3 + 1]! ? b : a));
+    const spot = { model: body.model, vertex, member: 0 };
+    const morph = new Float32Array(MORPHS_MOST);
+    const stood = placeNow({ ...body, morph }, spot)!;
+    expect(stood).toEqual(placeNow(body, spot));
+    morph[shape] = 1;
+    const sunk = placeNow({ ...body, morph }, spot)!;
+    expect(stood.y - sunk.y).toBeGreaterThan(0.15);
+    expect(stood.y - sunk.y).toBeCloseTo(-by[shape]![vertex * 3 + 1]! * body.scale, 1);
   });
 
   it('no other hurt lights it: not his blade, and not a pool of oil', () => {

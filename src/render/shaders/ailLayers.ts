@@ -138,7 +138,7 @@ float fireHeat() {
   float mass = ailNoise(vec3(p.x * 2.0, p.y * 0.46 - t * 0.9, p.z * 2.0) + 21.0); // where there is more of it, and less
   float heat = (tongues * sqrt(tongues) * 0.41 + licks * 0.28 + mass * 0.31) * 2.0 - 0.64 - 0.72 * k; // (from skin that is all alight to tips that are few)
   float stands = ailNoise(vec3(p.x * 1.7 + 3.0, p.y * 1.15 - t * 0.55, p.z * 1.7 + 31.0)); // before the body it stands in licks, here and there, and not in a curtain
-  heat -= (0.26 + 0.44 * smoothstep(0.64, 0.36, stands)) * vFront.x;
+  heat -= (0.35 + 0.42 * smoothstep(0.66, 0.38, stands)) * vFront.x;
   heat -= 0.10 * smoothstep(0.55, 0.0, abs(vFront.y)); // (where a layer turns away it gives out before the next one does: none of their edges is seen)
   heat -= (1.0 - much) * (0.75 + 0.26 * (1.0 - much)); // (a quarter of a gauge: one lick of it here or there)
   #ifdef AIL_FIGURE

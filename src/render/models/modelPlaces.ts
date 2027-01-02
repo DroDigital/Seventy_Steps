@@ -6,6 +6,7 @@
 import type { V3 } from '../../core/geom';
 import type { Posed } from './bodyPoints';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { morphOffsets } from './modelMorphs';
 import { hiddenBy, pointOn } from './modelPose';
 
 /** A place on a body's skin: a vertex of its model as drawn near, and of a swarm which of those that bite (0: the one that leads them). */
@@ -19,10 +20,26 @@ const carried = { x: 0, y: 0, z: 0 };
 
 const matsOf = (p: Posed, member: number): Float32Array => (member ? p.pack?.[member - 1] ?? p.mats : p.mats);
 
-/** Where vertex `v` of its nearest level is now: each of its bones' word, by its weight. */
+const shapes = new WeakMap<CreatureModel, readonly Float32Array[]>();
+
+/** What each shape of a soft body moves each vertex of its nearest level by. */
+function shapesOf(model: CreatureModel): readonly Float32Array[] {
+  let own = shapes.get(model);
+  if (!own) shapes.set(model, (own = morphOffsets(model, 0)));
+  return own;
+}
+
+/** Where vertex `v` of its nearest level is now: a soft body's shapes, and then each of its bones' word, by its weight. */
 function vertexAt(p: Posed, v: number, member: number): V3 {
   const [lod, mats] = [p.model.lods[0]!, matsOf(p, member)];
   const rest: [number, number, number] = [lod.pos[v * 3]!, lod.pos[v * 3 + 1]!, lod.pos[v * 3 + 2]!];
+  if (p.morph) {
+    shapesOf(p.model).forEach((by, k) => {
+      const much = p.morph![k]!;
+      if (!much) return;
+      for (let i = 0; i < 3; i++) rest[i]! += much * by[v * 3 + i]!;
+    });
+  }
   const out = { x: 0, y: 0, z: 0 };
   for (let k = v * 4; k < v * 4 + 4; k++) {
     const share = lod.weights[k]! / 255;

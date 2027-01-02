@@ -510,8 +510,9 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it (and what is cut from it keeps)
       const joints = model.bones.length * 12;
-      if (body.posed?.model !== model) body.posed = { model, mats: new Float32Array(joints), scale }; // (its own copy: `mats` is the next body's in a moment)
+      if (body.posed?.model !== model) body.posed = { model, mats: new Float32Array(joints), scale, morph: new Float32Array(pose.morph.length) }; // (its own copy: `mats` is the next body's in a moment)
       body.posed.mats.set(mats.subarray(0, joints));
+      body.posed.morph?.set(pose.morph);
       body.posed.scale = scale;
       const globes = globesOf(model); // a body of globes: from its last phase on, where each will be as well (modelGlobes.ts)
       if (falls) {
