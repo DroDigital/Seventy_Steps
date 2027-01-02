@@ -146,6 +146,24 @@ export interface Solid {
 }
 
 /**
+ * What of the land's own stones stands gathered, as one thing that was whole once or was thrown down together (world/massForms.ts has the plan of each; built by render/masses/): a cliff of columns, a ship's
+ * ribs, a row of pillars caught as it falls. Where a land's own ruins are few and strewn evenly, these are the middle and the back of its picture (docs/FLORA_OUTER.md, "They are empty").
+ */
+export interface Mass {
+  readonly form: string;
+  /** How many to a square kilometre stand where chance sets them; and how large (times the plan's own size). */
+  readonly per: number;
+  readonly size: readonly [number, number];
+  /** And how they stand along the roads, now on one side and now on the other: one to so many metres of it, its middle so far from the road's edge. */
+  readonly road?: { readonly every: number; readonly off: readonly [number, number] };
+  readonly likes?: Readonly<Partial<Record<'slope' | 'high' | 'off', Like>>>;
+  /** Metres from its middle to that of any other. */
+  readonly apart: number;
+  /** The bearing it faces, and how far from that it may (radians): without it each its own. */
+  readonly turn?: { readonly at: number; readonly wander: number };
+}
+
+/**
  * What lies under the land and is told by what grows over it, as a field tells where a wall stood: a town's blocks, square, all turned one way, a street between each two and the next. Of their walls a share is
  * seen, and of each of those not every metre (world/traces.ts).
  */
@@ -196,6 +214,7 @@ export interface Planting {
   /** One planting of trees, or several of different kinds and places. */
   readonly groves?: Groves | readonly Groves[];
   readonly solids?: readonly Solid[];
+  readonly masses?: readonly Mass[];
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
