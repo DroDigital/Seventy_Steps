@@ -7,7 +7,9 @@ at the picture's own grain: the mould that has crept over a coat, black hair gon
 What a creature's `<id>_wear.py` may say of it: `SHOWN`, the skin the generator's picture has, if not the first (Bokrug's is the living beast, not the idol);
 `REPAINTED`, the skins that are another matter altogether, whose painter draws the whole of them anew on the picture's light and dark (the idol's stone);
 `WHOLLY`, for a skin, how much of each place takes the painter's colour whole, by the picture's colour there and the painter's (flesh its painter had greyed
-already on the first page, where the generator's is alive: a carcass's is dead all over, not only where the two pages differ).
+already on the first page, where the generator's is alive: a carcass's is dead all over, not only where the two pages differ);
+`OVER`, for a skin, what is laid on its picture besides, at the picture's own grain: a function of the picture (h, w, 3 of 0..1), of which of its texels lie
+on the body (h, w), and of where each of those lies and the way it faces (n, 3), which gives the picture back (light in the cracks that are on it).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
+import wear_lit
 import wear_paint
 import wear_sheet
 
@@ -115,9 +118,14 @@ def second(mod, sk, lods, worn, places, sheet, piece, skins, says):
             else:
                 was = np.asarray(wear_sheet.picture(p['texture']), np.float32) / 255
                 got = turned(was, inks[shown], inks[skin], on & wear_paint.covered(at, size), getattr(says, 'WHOLLY', {}).get(skin))
-                if got is None:
+                over = getattr(says, 'OVER', {}).get(skin)
+                if got is None and over is None:
                     continue
-                out, where = got
+                out, where = got or (was, np.zeros(was.shape[:2], bool))
+                if over:
+                    had = out
+                    out = over(out, *wear_lit._lying(w.pos[some], w.nrm[some], places[0][some] - p['at'], tuple(p['size'])))
+                    where = where | (np.abs(out - had).max(-1) > 1 / 255)
             x, y, bw, bh = _box(where)
             name = f'{p["texture"]}_{skin}'
             ink = Image.fromarray(np.round(np.clip(out[y:y + bh, x:x + bw], 0, 1) * 255).astype(np.uint8))
