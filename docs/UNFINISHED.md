@@ -1,6 +1,6 @@
 # What is not finished on this branch
 
-For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 19:55 UTC.
+For whoever goes on with it. **This page goes out before the work is offered for merging.** Last brought up to date: 2 January 2027, 20:10 UTC.
 
 `claude/tall-man-and-new-characters` is a safety copy of work in progress. A small program commits whatever has changed every few seconds and pushes it every three minutes, so a commit there is a moment and not a
 step: at any one of them a file may be half written. The last state of a file is the one to take. `main` was merged into it on the morning of 2 January 2027.
@@ -23,17 +23,17 @@ What was decided from day to day, with the author's words, is at the end of `DEC
 - **Three roads to the three endings**, each of them earned (`src/systems/roads.ts`); the Guide at his ring; the Court. No ending is new and none is changed: the author makes their films.
 - **The good road's five steps** (`src/data/standing.ts`, `src/systems/standing.ts`) and its pages in the notebook; *What Has Come of It* at an Elder Sign.
 - **The thing in the night sky** (`OUTSIDENESS.md` 4): when and where it comes (`src/systems/claim.ts`, `src/world/claimPlace.ts`), the scene (`src/render/claimScene.ts`), its sky (`claimSky.ts`, `claimBody.ts`, `shaders/claim*.ts`), its silence
-  (`claimQuiet.ts`), its voice (`public/audio/claim/`), what is sung in later nights (`claimSung.ts`, `claimSongs.ts`), the page read aloud, what nine people answer to *Did you hear it?*. Its end at the Court, where the flutes have the tune and the last two lines are
-  heard once he sleeps (`src/data/courtPiping.ts`, `src/render/courtPiping.ts`). Set off by the commands `claim` and `sing` (`?debug`).
+  (`claimQuiet.ts`), its voice (`public/audio/claim/`; the programs that made it, and what each take was asked for: `tools/claim/voice/`), what is sung in later nights (`claimSung.ts`, `claimSongs.ts`), the page read aloud, what nine people answer to *Did you hear it?*. Its end at the Court, where the flutes have the tune and the last two lines are
+  heard once he sleeps (`src/data/courtPiping.ts`, `src/render/courtPiping.ts`). Set off by the commands `claim` and `sing` (`?debug`). Nobody has heard it by ear yet but by measures; the film of it from the running game is still to be made (`tools/claim_film.mjs`).
 - **The growth of the body** at every stage (`src/render/` `growth*`, `limb*`), and limbs that stir of themselves, seldom and weakly.
 - **Bodies with their own movements:** Lavinia, the thing on the doorstep, Father Iwanicki, Alice. Their way of being made: `tools/people/README.md`.
 - **Zadok's night** (C, the first of the seven) with the rules all seven share (`src/systems/care*.ts`).
 
 ## What is being built at this moment
 
-- The tall man in the world: where he stands, his courtesies, the talk at the Court, his figure and how it moves (`src/systems/tallMan*.ts`, `src/render/tallMan*.ts`). His talks must not get into the demo beyond the hill: `tests/demoLeak.test.ts` is red until they are kept out.
+- The tall man in the world: where he stands, his courtesies, the talk at the Court, his figure and how it moves (`src/systems/tallMan*.ts`, `src/render/tallMan*.ts`). His talks must not get into the demo beyond the hill (`tests/demoLeak.test.ts`).
 - What the thing leaves in his mind: a voice that says something now and then, things that are a little wrong, waking somewhere else (`src/systems/{influence,voice,wrongThings,sleepwalk,keepIt}.ts`).
-- A small black kitten and what else comes to somebody on the good road (`src/render/company/`, `src/systems/company.ts`). `main.ts` still wants the line `life.company.films(cinema)`.
+- A small black kitten and what else comes to somebody on the good road (`src/render/company/`, `src/systems/company.ts`).
 - Major Clapham-Lee's body, and his man's.
 
 ## What has not been begun, in this order
@@ -49,7 +49,7 @@ What was decided from day to day, with the author's words, is at the end of `DEC
 
 ## Before any of it is merged
 
-- The whole test suite once, while nobody edits; then `npm run check`. Red on purpose until then: `voiceCoverage` (the surveyor has no voice yet) and `demoLeak` (above).
+- The whole test suite once, while nobody edits; then `npm run check`. Red on purpose until then: `voiceCoverage` (the surveyor has no voice yet), and `storyI18n` while the tall man's talks are being written.
 - `node tools/bands.mjs --write`, for levels now go to forty.
 - A new game, an old save and a journey in two seats played from end to end, in the four languages.
 - This page deleted.
