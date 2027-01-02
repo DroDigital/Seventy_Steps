@@ -214,7 +214,7 @@ allowed, every other clip 0.0; no veil through another, every clip, swung (`form
   enough, but they are not fixed to the floor.
 - Its gore stays `pale` (data/gore.ts): a blow marks the head, the elbow and the nitre as a body's; the veils part where the wound
   is (the form's shader reads the body's wounds as gaps).
-- The eyes' halos: none (`MODEL_EYES` has no entry; the tale gives them no colour, their own paint lights them).
+- The eyes' light (2027-01-01, docs/EYES.md): each eye that has formed burns in the yellow of the thing's own corpse-light. (Until then none: their paint alone lit them.)
 - The elbow's "blue-white" reads a clear blue under the arena's moon (the game's tone over its own colour); by the lantern it is paler.
 - Its arrival's timing against its scene (`does: 'arrive'` at 0.2 s) was set from the clip's length, not watched in the scene; no video.
 - `tools/creature_shots.mjs` crashes this machine's page when it presses `h`: the pictures were taken with a scratch copy without that
