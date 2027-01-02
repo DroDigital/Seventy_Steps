@@ -161,10 +161,11 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
     if (s.up) turn.premultiply(lie.setFromUnitVectors(UP, face.set(s.up[0], s.up[1], s.up[2])));
     const scale = (s.tall / high) * grown;
     const low = def.solid ? 1 : Math.min(1, capAt(s.x, s.z) / s.tall); // (what yields goes down about a fight with the growth it stands in)
-    at.compose(where.set(s.x, s.y, s.z), turn, size.set(scale * (way?.wide ?? 1), scale * Math.max(0.06, low) * (way?.tall ?? 1), scale * (way?.wide ?? 1)));
+    at.compose(where.set(s.x, s.y - (def.deep ?? 0) * scale, s.z), turn, size.set(scale * (way?.wide ?? 1), scale * Math.max(0.06, low) * (way?.tall ?? 1), scale * (way?.wide ?? 1)));
     mesh.setMatrixAt(i, at);
     const light = 0.86 + 0.28 * ((s.seed * 7.13) % 1);
-    mesh.setColorAt(i, tint.setRGB(light, light * (0.98 + 0.04 * s.seed), light * (1.02 - 0.06 * s.seed)));
+    const [r, g, b] = def.tone ?? [1, 1, 1];
+    mesh.setColorAt(i, tint.setRGB(light * r, light * g * (0.98 + 0.04 * s.seed), light * b * (1.02 - 0.06 * s.seed)));
   }
 
   return {
