@@ -12,7 +12,10 @@ import { tongues } from '../fireSpot';
 import { candleLantern, stormLantern } from '../lampForms';
 import { topAt } from '../wallRuns';
 import { fitWallPatch, wallWash } from '../wallWash';
-import type { RoomOwnFn } from '../roomOwn';
+import { lifeShown } from '../models/lifeLoad';
+import { roomLife } from '../roomLives';
+import type { RoomCtx, RoomOwnFn } from '../roomOwn';
+import { shapeOf, vaultOf } from '../vaults/vaultPieces';
 import type { Rgb } from '../palette';
 import { BONE, IRON, OAK, SOOT, bx, chain, cone, cy, gather, k, lathe, loc, lying, merged, rnd, sp, spike, tube, laneWalls, laneEnds, type G, type Frame, type Loc, stoodOver } from './lairsAKit';
 import { blot, bones, cobweb, skull, wallBlot } from './lairsAParts';
@@ -119,8 +122,23 @@ const mummyCase: ShapeFn = (p) => {
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = { hnd_grave: grave, hnd_stone: stone, hnd_daemon: daemon, hnd_case: mummyCase };
 
-/** Bats hung head down from the vault in their clusters, wings folded; one here and there stirring on its hold. */
-function bats(F: Frame, x: number, z: number, top: number, n: number, seed: number): void {
+const HUDDLED = 0.17; // metres between two bats of a cluster at the least: they hang against each other
+
+/** Bats hung head down from the vault in their clusters, wings folded about them: alive (render/roomLives.ts), or these still shapes where the living are not drawn, one here and there stirring on its hold. */
+function bats(ctx: RoomCtx, F: Frame, x: number, z: number, top: number, n: number, seed: number): void {
+  if (lifeShown('bat')) {
+    const vault = vaultOf(ctx.d, ctx.r);
+    const roof = vault && shapeOf(ctx.r, vault); // (what is built up there is drawn up to a raised roof: render/vaults/hang.ts; they take hold of it themselves)
+    const held: [number, number][] = [];
+    for (let i = 0; held.length < n && i < n * 12; i++) {
+      const [r, a] = [0.16 * Math.sqrt(n) * Math.sqrt(rnd(seed, i)), rnd(seed, i + 300) * Math.PI * 2];
+      const at: [number, number] = [x + Math.sin(a) * r, z + Math.cos(a) * r];
+      if (held.some((h) => Math.hypot(h[0] - at[0], h[1] - at[1]) < HUDDLED)) continue;
+      held.push(at);
+      roomLife(ctx, 'bat', at[0], roof ? roof.heightAt(...at) : top, at[1], rnd(seed, i + 600) * Math.PI * 2, { minds: 'nothing', pose: 'hang', size: 0.8 + rnd(seed, i + 900) * 0.4 });
+    }
+    return;
+  }
   const still: G[] = [];
   for (let i = 0; i < n; i++) {
     const [bx0, bz0] = [x + (rnd(seed, i) - 0.5) * 1.6, z + (rnd(seed, i + 30) - 0.5) * 1.6];
@@ -161,7 +179,7 @@ const coffin: RoomOwnFn = (x) => {
     const F = L.to(s);
     for (const [a, b] of [[-22, -9], [9, 22], [-6, 6]] as const) if (!(L.open[s] && a === -6)) section(F, L.inner, a, b, H, a * 3 + s.length);
   }
-  for (const [u, v, n] of [[-12, 6, 18], [10, -8, 14], [2, 16, 22], [-16, -14, 10], [15, 12, 12]] as const) bats(L.add, u, v, H, n, u * 3 + v);
+  for (const [u, v, n] of [[-12, 6, 18], [10, -8, 14], [2, 16, 22], [-16, -14, 10], [15, 12, 12]] as const) bats(x, L.add, u, v, H, n, u * 3 + v);
   // roots threaded through the vault from the churchyard's yews
   const roots: G[] = [];
   for (let i = 0; i < 24; i++) {
@@ -259,7 +277,7 @@ const mausoleum: RoomOwnFn = (x) => {
     if (L.open[s]) continue;
     tablets(L.to(s), L.inner, -6, 6, s.length * 3);
   }
-  bats(L.add, 0, 0, L.H, 10, 2.2);
+  bats(x, L.add, 0, 0, L.H, 10, 2.2);
   cobweb(L.add, L.inner, L.inner, L.H, -1, -1, 1.4, 6);
 };
 
