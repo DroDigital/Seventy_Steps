@@ -62,7 +62,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
       ph(1, { ghatan_stare: 2, ghatan_tentacles: 2, ghatan_crush: 1, ghatan_tremor: 1, ghatan_lava: 1 }, { hooks: ['petrify_buildup'], arena: 'monoliths' }),
       ph(0.5, { ghatan_stare: 2, ghatan_tentacles: 1, ghatan_rise: 1, ghatan_crush: 1, ghatan_roar: 1, ghatan_lava: 1, ghatan_vents: 1 }, { hooks: ['petrify_buildup', 'camera_warp'], settles: 170, breaksOff: true }), // (its four front arms are through the floor and its trunk is up before it strikes again, and a blow begun with the trunk coiled is not struck with it reared: docs/PHASE_CHANGES.md 6)
     )),
-    stats: st(7850, 170, 79, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 5800 to 9800, damage 56 to 95; eased after it was played to 9800 and 79) (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
+    stats: st(7850, 170, 79, 1.5, 9, 18), drops: { echoes: 20000 }, insightOnSight: 4, // (2026-12-25, the rebalance: health 5800 to 9800, damage 56 to 95; eased after it was played to 9800 and 79; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 9800 to 7850) (2026-12-22, Phase 17b: health 6050 to 5800, since its reshaped blows and its baked shape had made it a longer and a dearer fight than it was) (round 97: health 3600 to 4850, its highest in the tables) (round 60: damage 90, which cost the balance bot 1.29 lives where a person first meets it) (2026-11-29 calibration: damage 52 to 56)
   },
   {
     id: 'rhan_tegoth', name: 'Rhan-Tegoth', source: 'The Horror in the Museum', regions: ['yuggoth'], canonLooks: true,
@@ -85,7 +85,7 @@ export const GREAT_OLD_ONES = tier('great_old_one', [
     // summoning and no camera warp (the view swaying over its charges). Health, damage and the sanity it drains come down into the band of
     // Rhan-Tegoth and Nug.
     ...scripted('boss', phases(ph(1, { bokrug_jaws: 2, bokrug_lunge: 1, bokrug_mire: 1, bokrug_flood: 1 }), ph(0.5, { bokrug_lunge: 1, bokrug_jaws: 2, bokrug_flood: 1, bokrug_doom: 1 }, { hooks: ['flood'], settles: 120 }))),
-    stats: st(6450, 170, 51, 3, 5, 8), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 4550 to 7600, damage 56 to 57; eased after it was played to 7600 and 51) (2026-11-29 calibration: damage 73 to 56)
+    stats: st(6450, 170, 51, 3, 5, 8), drops: { echoes: 12000 }, insightOnSight: 3, // (2026-12-25, the rebalance: health 4550 to 7600, damage 56 to 57; eased after it was played to 7600 and 51; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 7600 to 6450) (2026-11-29 calibration: damage 73 to 56)
   },
   {
     id: 'nug', name: 'Nug', source: 'The Mound', regions: ['kn_yan'], canonLooks: false,

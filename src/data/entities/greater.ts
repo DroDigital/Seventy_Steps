@@ -22,7 +22,7 @@ export const GREATER = tier('greater', [
     behavior: { archetype: 'brute', attacks: ['shog_lash', 'shog_engulf', 'shog_slam', 'shog_pustules', 'shog_slime', 'shog_pipe'] }, // its own blows (2026-12-17, Phase 13b: data/foeMovesGreater.ts)
     stats: st(1050, 160, 62, 3.6, 2, 8), drops: { echoes: 900 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 900 to 1120, damage 36 to 54; eased after it was played to 1050 and 48; 2026-12-29, damage by its tale: 62)
     bossVariant: {
-      name: 'Elder Shoggoth', sprite: { scale: 9, eyes: 16 }, model: { asset: 'shoggoth_boss' }, stats: { hp: 5200, poise: 150, damage: 58 }, // (2026-12-25, the rebalance: health 2000 to 6000, damage 60 to 65; eased after it was played to 6000 and 58) its own colossal 12-pod model & §9 reshapes (docs/creature_models/shoggoth.md)
+      name: 'Elder Shoggoth', sprite: { scale: 9, eyes: 16 }, model: { asset: 'shoggoth_boss' }, stats: { hp: 5200, poise: 150, damage: 58 }, // (2026-12-25, the rebalance: health 2000 to 6000, damage 60 to 65; eased after it was played to 6000 and 58; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 6000 to 5200) its own colossal 12-pod model & §9 reshapes (docs/creature_models/shoggoth.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24: data/bossMovesDream.ts), not the shoggoth's
       ...scripted('boss', phases(ph(1, { shoggoth_pseudopods: 2, shoggoth_engulf: 1, shoggoth_crush: 1, shoggoth_eyes: 1, shoggoth_maw: 1 }, { hooks: ['darkness'] }), ph(0.5, { shoggoth_pseudopods: 2, shoggoth_train: 2, shoggoth_eyes: 1, shoggoth_tekeli: 1, shoggoth_ripple: 1 }, { hooks: ['darkness'] }))),
     },
@@ -48,7 +48,7 @@ export const GREATER = tier('greater', [
     behavior: { archetype: 'invisible_stalker', attacks: ['polyp_gust', 'polyp_snare', 'polyp_flail', 'polyp_stamp', 'polyp_squall', 'polyp_pipe'] }, // its own blows (2026-12-17, Phase 14b: data/foeMovesGreater.ts)
     stats: st(1010, 120, 51, 5, 2, 6), drops: { echoes: 800 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 800 to 1120, damage 32 to 54; eased after it was played to 1010 and 46; 2026-12-29, damage by its tale: 51)
     bossVariant: {
-      name: 'Polyp Swarm', sprite: { scale: 8, tentacles: 14, body: [0.73, 0.25] }, model: { asset: 'flying_polyp_boss' }, stats: { hp: 4350, poise: 150, damage: 65 }, // (2026-12-25, the rebalance: health 1900 to 5150, damage 55 to 72; eased after it was played to 5150 and 66) its own 5.84 m Elder asset & §9 reshapes under the 6 m vault ceiling (docs/creature_models/flying_polyp.md)
+      name: 'Polyp Swarm', sprite: { scale: 8, tentacles: 14, body: [0.73, 0.25] }, model: { asset: 'flying_polyp_boss' }, stats: { hp: 4350, poise: 150, damage: 65 }, // (2026-12-25, the rebalance: health 1900 to 5150, damage 55 to 72; eased after it was played to 5150 and 66; 2027-01-02, for the blades' bleeding, its strengths and the holds: health 5150 to 4350, damage 66 to 65) its own 5.84 m Elder asset & §9 reshapes under the 6 m vault ceiling (docs/creature_models/flying_polyp.md)
       drops: { echoes: 8000 }, insightOnSight: 2, // its own blows (2026-11-24), not the polyp's
       ...scripted('boss', phases(ph(1, { polyp_wind: 2, polyp_grip: 1, polyp_lash: 1, polyp_gale: 1 }, { hooks: ['decoys'] }), ph(0.5, { polyp_wind: 2, polyp_burst: 1, polyp_lash: 1, polyp_grip: 1, polyp_whistle: 1 }, { hooks: ['decoys', 'control_swap'] }))),
     },

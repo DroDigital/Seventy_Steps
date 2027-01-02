@@ -330,6 +330,34 @@ at one place (2026-12-25, 2026-12-27).
 - Every fight of one against one is won by all three players; three lesser ones together are won by each of them 98 times in 100 and more.
 - The Yithian's and the gug's damage was raised once more after this run (they had come out no harder than before): 70 and 85.
 
+## The horrors again (2027-01-02)
+
+Blades bleed what they cut now, every horror has its strengths and weaknesses, and a grab holds (docs/AFFLICTIONS.md). Each of the three moves a fight's length and its
+harm, so the horrors were measured again and held to the same bands ("provided these adjustments maintain overall balance").
+
+- **What bleeds fell sooner, and what a blade hardly touches stood longer.** A burst of bleeding takes a share of a horror's health, a smaller one each time, and the test players carry the blade
+  cane. So what is flesh has more health now (Lilith 3000 to 3400, the Gorgon 3350 to 4525, Wilbur Whateley 3150 to 4250, the High Priest 6600 to 8250), and what is stone, vapour or not of matter
+  has less (Ghatanothoa 9800 to 7850, the Colour 1300 to 1050, the thing at Zann's window 7450 to 5950, Zkauba 7700 to 6475, the Other Gods 7500 to 6150). Twenty-two were changed in all; the old numbers
+  stand beside the new ones in `src/data/entities/`.
+- **The Colour mended itself faster than a slow weapon could wound it.** Its healing is 24 a second and not 30 (`COLOUR.heal`, `src/data/bossTuning.ts`).
+- **A horror's grip was a rest for whoever never dodges**: while it holds him it strikes nobody, and the masher won one fight in six by being caught. It bites harder at once and is sooner broken
+  (`HOLD.rank.horror`, `src/data/grips.ts`).
+- **How often each player wins, by ring** (twelve fights with each horror; the band in brackets):
+
+| At its standing | Masher | Learner | Adept |
+|---|---|---|---|
+| First | 2% (0 to 6) | 80% (70 to 92) | 99% (90 to 100) |
+| Middle | 6% (0 to 6) | 57% (47 to 72) | 97% (90 to 100) |
+| Deep | 5% (0 to 6) | 72% (45 to 72) | 100% (90 to 100) |
+| Last | 0% (0 to 6) | 52% (30 to 60) | 100% (90 to 100) |
+| **With everything bought** | | | |
+| First | 75% (50 to 85) | 99% (90 to 100) | 100% (95 to 100) |
+| Middle | 51% (33 to 65) | 97% (85 to 100) | 100% (95 to 100) |
+| Deep | 56% (22 to 56) | 98% (85 to 100) | 100% (95 to 100) |
+| Last | 32% (10 to 42) | 95% (80 to 100) | 100% (95 to 100) |
+
+Each horror's own figures are in [BALANCE.md](BALANCE.md).
+
 ## Done when
 
 - Done: every scripted boss is inside its bands for the three players, at the standing and at the cap, and every ordinary enemy inside its

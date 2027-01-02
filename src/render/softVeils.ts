@@ -29,7 +29,7 @@ const SOFT: Soft = {
  * wisp beside the next, not a breadth of one gown, and thins all the way from its middle. The Colour is one cloud: its tongues run far into each other.
  */
 const AIRY: Soft = { ...SOFT, past: 0.2, whole: 0.02, bend: [0.03, 0.1], uneven: 0.45, body: 1.7 };
-const CLOUD: Soft = { ...SOFT, past: 0.75, whole: 0.05, bend: [0.05, 0.16], uneven: 0.6, body: 1.1 };
+const CLOUD: Soft = { ...SOFT, past: 0.9, whole: 0, bend: [0.05, 0.16], uneven: 0.85, body: 0.62 };
 const softOf = (kind: string | undefined): Soft => (kind === 'vapour' ? CLOUD : kind && kind in FORM_FX.kinds ? AIRY : SOFT);
 
 /** What a point of a strip is made of, as many numbers to a point as `size` says. */
