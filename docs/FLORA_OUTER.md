@@ -42,15 +42,20 @@ walks through them and they bow. On the ground between: brain-crests and folded 
 hoods, few (`sheds` with `up` .25). Palette: slate blue, lead, bone, one in forty with a lining of old rose. Forms: hood (3 or more variants), spathe, bract, husk, child, crest, lobes, nerve-thread, spore-cup.
 Drifts that are crowds: denser toward the gates, a file on both sides of the road, one alone where nobody would stand.
 
-**The Cloud Summit: what falls upward.** Cushion plants of the highest mountains, the strangest plants that are real: woolly rosettes, snow lotus (Saussurea) wrapped in its own hair, silversword, groundsel in felt;
-here their hair, tassels and catkins stream straight up as if they hung from the sky, long as an arm, in slow waves. Icicles stand on stones point upward. Grass in tufts with every blade drawn up to a thread. Rime and
-petals let go and fall into the sky (`sheds`, `up` .6). The rings where the gods danced are trodden clear, and the growth stands about them as people stand about a dance. Palette: silver felt, straw gold, cold cream,
-a little dried rose, against the snow: dark enough at the foot to be seen on it. Forms: cushion, lotus, silver rosette, streaming catkin (2), tassel on a stalk, drawn grass, upright icicles, felt leaf, seed-plume.
+**The Cloud Summit: what falls upward.** *Planted 2027-01-02: `data/plantings/cloud_summit.ts`, `forms/cloud_summit.ts`, `render/masses/summit.ts`; the land's relief 28 m in 130.* What grows is what grows on the highest mountains, the
+strangest plants that are real, and everything fine on it hangs into the sky. Ten forms: `cushion` (rosettes as close as a fleece, in flower here and there: the floor, and the road's kerb), `grass` (tufts drawn up to a wisp), `silver`
+(silversword), `lotus` (Saussurea: papery bracts, its hair coming out between them), `catkins` (a dark shrub, a catkin as long as an arm off every twig, upward), `tassel` (a tassel on a stalk that stands as a flame does), `felts`,
+`groundsel` (as tall as a cottage, in the felt of its dead leaves, its hair going up), `spikes` (ice point upward, in the lee of rocks), `beard` (climbs). Silver felt, straw gold, cold cream, a little dried rose; dark at the foot. It stands in
+drifts with snow between, in runs along both sides of the road, and in a crowd of tassels and catkins about rings that were danced clear, a lotus or two come up in their middle. A tassel lets go of its down, and that falls into the sky.
+Its masses, all saying the same thing: **needles and ridges whose tops have come loose** and go up, each block smaller and further from the last; **stairs cut for a greater stride than ours**, whose last steps go on with nothing under them;
+the **ribs, keel and bow post of ships of cloud** (the gods of earth "come in their ships of cloud"); cairns by the road whose last stones do not lie on them; fans of ice. What is loose moves, slowly, each by its own time. `sky_lobelia` few.
 
-**The Pale Lattice: one moment.** All of it was bent by one gust, and stands so: leaning, its leaves torn off and hanging in the air a hand from the bough, a seed-head with its seeds an arm's length out in a sphere
-and not one gone further. Leaves six-sided, or grown in six-sided plates. The flower of all hours: a ring of twelve of one plant round a bare middle, seed, sprout, bud, half open, open, blown, dropping, husk, dust:
-each ring tells a clock. Nobody sees it change; he looks away and back, and it leans the other way. Palette: bone, chalk, grey-lilac, glass-blue, one dull gold heart. Forms: plate-shrub, hanging leaves, seed-sphere,
-the hours (as variants or forms of their own, set by a ring glade), six-sided moss, comb-like lichen on the cells' edges, bent stalk. It is the brightest place: keep the growth's shadow side dark enough to read.
+**The Pale Lattice: one moment.** *Planted 2027-01-02: `data/plantings/pale_lattice.ts`, `forms/pale_lattice.ts`, `render/masses/lattice.ts`; relief 7.5 m in 150.* Time has stopped in the middle of a gust (`combed.to`, one bearing for the
+whole place: every plant is bent to it, every pillar fell to it). Eight forms: `moss` (cushions by sixes: the ground's paving, come alive), `combs` (a lichen that stands along the sides of six-sided cells), `grass`, `plates` (branches in angles
+of sixty degrees, six-sided leaves of glass and bone), `clock` (a clock of seeds, whole, or the half of it blown and its seeds standing in the air down the wind), `hours` (one plant at twelve hours of its life, all in the same bed:
+sprout, bud, half open, open with its dull gold heart, its petals let go and hanging, husk, dust, the dry stalk), `flight` (a sapling as tall as a house, every leaf of it in the air beside it), `lichen` (climbs). Bone, chalk, grey, glass. In a
+glade a ring of the hours stands about a bare middle and one clock taller than a man. When he looks away it is bent the other way. Its masses: **cliffs of six-sided columns**, sheer at the one side and stepping down at the other; a **row
+of pillars caught as they threw each other down**, the last of them broken and its drums in the air; a **prism that burst** and has not come down; **an arch whose stones have let go of each other**. Nothing of it moves. `prism_foot` few.
 
 **The Piping Dark: what is played.** The reed-bed. Reeds taller than a man in beds with channels between, in ranks by length like the pipes of an organ; holes down them as if for fingers; the cut ones bleed dark at the
 end. Organ stalks with a slit mouth and a lip; horn flowers that turn to where the breath comes from; low ocarina gourds with holes; bladder-weed that fills and empties. The breath comes over the beds in a slow wave
@@ -84,6 +89,9 @@ own idea; whoever plants a place does this with it:
 - **Masses first.** The eye needs three depths: something large and near at one side, a middle ground of forms that overlap, something great behind. From any point of the road at least two masses over four metres stand within
   forty metres, and the land between is broken: ridges, steps, pools, a ravine's lip, drifts. `data/relief.ts` and `data/regions.ts` (`biome`'s density and its table), `data/regionFeatures.ts` (circles, ruins, outcrops, landmarks).
 - **Gathered, not strewn.** More of the same pillar every ten metres is a car park. Ruins in groups that were one thing once; files, rings, heaps, a fallen avenue; then bare ground that is meant.
+- **How it is laid** (2027-01-02): a planting has `masses` (data/plantings.ts `Mass`): each a plan of pieces about a middle (world/massForms.ts; their sizes data/massKits.ts; their shapes render/masses/), set down whole along the roads, now on the one
+  side and now on the other (`road`), then so many to the square kilometre (`per`), each `apart` from the next, where the ground, the posts, the finds and the ways allow (world/masses.ts). After that every nine metres of road is asked
+  whether two that stand over four metres are seen near by, and is given them. A piece may hang over another (`of`) and stop nobody. A new mass is a plan, a size and a shape: no engine work.
 - **The place's own things**, from its tale and its secrets, not the common stones again: the Beyond's pedestals of the Ancient Shapes and arches that lead nowhere; the Summit's cairns, broken cloud-ships' ribs, the giants' steps; the
   Lattice's prisms in ranks, stones stopped as they fell, hung in the air; the Piping Dark's organ cliffs, hollow stones, flute-bones in drifts; the Spheres' globes by size in arcs, half sunk, and pools; the Court's stepped
   rings broken by the beat, drums, pillars leaning to the middle.

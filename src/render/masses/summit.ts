@@ -11,11 +11,11 @@ import type { ShapeFn } from '../lore/types';
 import { moving } from '../motion';
 import { mixRgb, scaleRgb, type Rgb } from '../palette';
 
-const ROCK: Rgb = [0.34, 0.315, 0.3];
-const PALE_BED: Rgb = [0.47, 0.43, 0.38];
-const SNOW: Rgb = [0.9, 0.9, 0.88];
-const [ICE_FOOT, ICE]: readonly [Rgb, Rgb] = [[0.5, 0.56, 0.6], [0.92, 0.95, 1]];
-const [KEEL, RIB]: readonly [Rgb, Rgb] = [[0.38, 0.33, 0.27], [0.66, 0.6, 0.5]];
+const ROCK: Rgb = [0.58, 0.54, 0.51];
+const PALE_BED: Rgb = [0.84, 0.77, 0.67];
+const SNOW: Rgb = [1, 1, 0.98];
+const [ICE_FOOT, ICE]: readonly [Rgb, Rgb] = [[0.6, 0.67, 0.72], [1, 1, 1]];
+const [KEEL, RIB]: readonly [Rgb, Rgb] = [[0.62, 0.55, 0.46], [1, 0.94, 0.82]];
 
 /** All the beds of the mountain dip one way, by so much. */
 const DIP = { x: 0.2, z: 0.13 } as const;

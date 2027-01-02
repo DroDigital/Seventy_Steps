@@ -65,7 +65,9 @@ function paint(b: Brush): void {
   b.wither = hex('#77623e');
   b.hand = { bitten: 0.08, browned: 0.22, folded: 0.16, mottled: 0.14 };
   const tassel = b.pen('tassel');
-  lock(tassel, r, [128, 2], 500, 92, 150, HAIR, 1, 2.6, 0.42);
+  lock(tassel, r, [128, 2], 330, 62, 60, HAIR, 0.74, 2.8, 0.3);
+  lock(tassel, r, [128, 2], 506, 96, 46, HAIR, 0.96, 2.1, 0.5);
+  for (let k = 0; k < 9; k++) lock(tassel, r, [128 + between(r, -26, 26), between(r, 40, 230)], between(r, 150, 260), 13, 8, HAIR, between(r, 0.8, 1.16), 1.6, 0.4); // (wisps of it that hold together)
   const catkin = b.pen('catkin'); // a cord of down, its scales seen through it
   for (let k = 0; k < 90; k++) {
     const y = 6 + (k / 90) * 470;
@@ -139,7 +141,7 @@ function far(b: Brush, r: Rng): void {
     const x = 26 + ((k * 4) % 9) * 25.5;
     const at: Point = [x, between(r, 66, 104)];
     flames.stroke(bow([x + between(r, -7, 7), -2], at, between(r, -0.06, 0.06), 6), tapered(2.6, 2), plain([DARK, TWIG, hex('#8a744e')], 0.9));
-    lock(flames, r, at, between(r, 110, 146), 15, 20, HAIR, 0.72 + 0.34 * (k / 9), 1.7, 0.4);
+    lock(flames, r, at, between(r, 110, 146), 15, 15, HAIR, 0.68 + 0.34 * (k / 9), 1.6, 0.45);
   }
   const silvers = b.pen('silvers');
   for (let k = 0; k < 9; k++) swords(silvers, r, [26 + ((k * 4) % 9) * 25.5, between(r, -2, 26)], between(r, 110, 190), 44, 15, 4.6, 0.7 + 0.34 * (k / 9));
@@ -251,7 +253,7 @@ const tassel: Form = {
       const [high, out] = [(k ? between(r, 0.3, 0.42) : 0.46), k ? between(r, 0.1, 0.24) : 0.03];
       const line = [0, 0.5, 1].map((t) => plus(v(0, high * t, 0), bearing(yaw), out * t * t));
       b.tube(line, () => 0.011, by(level, 3, 2, 2), 'bark', { light: [0.55, 0.95], flex: 0.7, u: [0.3, 0.42] });
-      for (let q = 0; q < by(level, 3, 2, 0); q++) strand(b, r, line[2]!, between(r, 0.46, 0.56) * (k ? 0.85 : 1), 0.1, 'tassel', by(level, 6, 3, 1), {}, 0.03);
+      for (let q = 0; q < by(level, 3, 2, 0); q++) strand(b, r, line[2]!, between(r, 0.44, 0.58) * (k ? 0.85 : 1), 0.088, 'tassel', by(level, 6, 3, 1), {}, 0.03);
     }
     rosette(b, r, by(level, 6, 3, 0), v(0, 0, 0), 0.24, 0.13, 0.04, 'felt', 2, {}, false);
   },
