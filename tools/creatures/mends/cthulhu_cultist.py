@@ -15,7 +15,7 @@ IRIS, PUPIL = 0.0025, 0.0011
 WHITE, BLOOD, PALE = (226, 216, 190), (150, 66, 52), (92, 108, 108)  # the ball, its corners, the iris
 MUD = ('cthulhu_cultist', -38, (-0.105, -0.045, 0.320, 0.455), 0)  # what has dried on his right thigh
 DIRT = (84, 77, 65)
-GREY = (138, 136, 112)  # the morass's mud, dried thin on bare skin: olive enough that a lantern does not turn it to clean flesh
+GREY = (143, 136, 119)  # the morass's mud, dried thin on bare skin: olive enough that a lantern does not turn it to clean flesh
 HIPS = 0.545, 0.592  # between these the generator had put a sewn band about him
 
 
@@ -53,9 +53,9 @@ def _cultist(p):
     fire = p.hue(46.0, 48.0) * ramp(0.13, 0.22, p.strength / np.maximum(p.L, 0.08)) * ramp(0.62, 0.45, q[..., 1])
     p.dye((136, 117, 102), 0.9, fire, 0.35).light(1.0 + 0.45 * ramp(0.50, 0.20, p.L), fire)
 
-    skin = ramp(0.17, 0.30, p.L) * ramp(0.085, 0.060, p.strength)  # (the blood in his mouth is stronger, his hair darker)
+    skin = ramp(0.17, 0.30, p.L) * ramp(0.085, 0.060, p.strength) * ramp(0.010, 0.020, p.strength)  # (the blood in his mouth is stronger; his hair is grey)
     film = 0.55 + 0.45 * ramp(0.30, 0.62, _creep(q, 47))  # (the mud has dried in lobes, here thinner and there thicker)
-    p.dye(GREY, 0.85, skin * film, 0.35).light(1.0 - 0.16 * film, skin)
+    p.dye(GREY, 0.72, skin * film, 0.35).light(1.0 - 0.16 * film, skin)
     _caked(p)
     for x, y in EYES:  # (soot and sleeplessness: each eye stands in a dark hollow, and is seen from further off)
         hollow = np.hypot((q[..., 0] - x) / 0.0150, (q[..., 1] - y - 0.0010) / 0.0115)

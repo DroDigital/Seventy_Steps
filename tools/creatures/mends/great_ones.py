@@ -20,6 +20,7 @@ STONE, PALE = (176, 167, 150), 0.70  # her skin, and how light it is in the mean
 HAIRLINE = ((0.746, 0.778, 0.810, 0.826, 0.842, 0.857, 0.873, 0.889, 0.905, 0.921, 0.937, 0.960),
             (-0.023, -0.005, 0.009, 0.015, 0.030, 0.044, 0.062, 0.078, 0.090, 0.100, 0.107, 0.117))  # heights on the head, it being one high, and how far ahead its hair begins there
 NAPE = (0.835, 0.875), (0.70, 0.63)  # how light her neck is from its foot up to the jaw, that gown one high: the face throws its shade on it
+CHEEK = ('great_ones_head', 45, (0.005, 0.062, 0.700, 0.775), 0)  # clean skin of hers: where it is seen, and how its grain lies
 LINE, CORNER = 0.6762, 0.0372  # the line the lips are parted along (creatures/great_ones_mouth.py), the head one high, and how far to a side they end
 IRIS, LOOKS = 0.0098, (0.0590, 0.8166)  # how wide an iris is, and where: how far to a side, and how high
 BALL, DARK = (132, 124, 110), (30, 26, 23)  # an eye's ball and its iris
@@ -161,8 +162,10 @@ def _great_head(p):
     jaw = under * np.maximum(ramp(-0.35, -0.75, p.at[1][..., 1]), ramp(0.630, 0.606, y))
     p.evened(NAPE[1][1], 0.9, jaw, wide=0.02, most=1.7).dye(STONE, 0.6, jaw)  # (and under the jaw, where the neck begins that the gown came with)
     throat = ramp(0.030, 0.045, x) * ramp(0.088, 0.082, x) * ramp(0.665, 0.650, y) * ramp(0.560, 0.570, y) * ramp(-0.056, -0.046, z) * ramp(0.060, 0.045, z)
-    p.L = p.L + (np.maximum(p.L, 0.55) - p.L) * throat
-    p.dye(STONE, 0.8, throat)
+    hung = np.maximum(throat * ramp(0.60, 0.50, p.L), crease)
+    light, colour = p.covered(hung > 0.0, CHEEK, np.array([0.0, -1.0, 0.0]), seed=3, wide=0.040, even=0.5)
+    light = light * (np.interp(y, (0.57, 0.63, 0.70), (0.58, 0.61, 0.67)) / max(float(light[hung > 0.5].mean()), 1e-3)).astype(np.float32)
+    p.over(light, colour, hung).dye(STONE, 0.6, hung)  # (the strands' shade was on all of it: it has the skin of her cheek)
     _eyes(p)
     parted = ramp(0.0030, 0.0008, np.abs(y - LINE)) * ramp(CORNER + 0.004, CORNER - 0.004, x) * (z > 0.07)
     p.light(0.42, parted, about=0.9)

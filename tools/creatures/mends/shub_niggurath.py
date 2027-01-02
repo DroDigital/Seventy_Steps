@@ -35,6 +35,9 @@ def _leg(p):
     _lit(p, 0.18, 0.30, 1.8).dye(BURNT, 0.50)
 
 
+STUB = ((0.005, 0.594, 0.023), 0.024), ((-0.022, 0.604, -0.010), 0.020)  # what a broken-off root on each of her ropes has its colour from
+
+
 def _loose(p, to):
     """The rootlets that hang loose about the rope came an even dull grey, and made stronger each was a white splinter: what is light over the whole of an
     island of the picture is taken down to `to`, and the gleams on it stay."""
@@ -50,7 +53,9 @@ def _rope(p):
     """Wet: the gleams on it are the brightest she has, and white, for a wet light takes no colour from what is under it: by the moon they are all that is
     seen of the rope that hangs before her."""
     _loose(p, 0.11)
-    _lit(p, 0.13, 0.27, 2.6, bright=0.90, over=3.7)
+    _lit(p, 0.13, 0.27, 2.6, bright=0.90, over=4.7)
+    for middle, wide in STUB:  # (it stands out of the rope alone: with a gleam all over it, it was a splinter of white)
+        p.light(0.42, p.ball(middle, wide))
     gleam = ramp(0.40, 0.62, p.L)
     p.dye(BURNT, 0.55 * (1.0 - gleam)).ab *= (1.0 - 0.7 * gleam)[..., None]
 
