@@ -48,6 +48,8 @@ function wounds(key: string): { off: number[]; parts: Set<string> } {
   for (let k = 0; k < SIDES; k++) {
     const a = (k / SIDES) * Math.PI * 2;
     put(g, boss, a, skinAt(g, boss, a) + 0.05);
+    const [me, its] = [c.transform.get(g.player.id)!, c.transform.get(boss)!.pos];
+    me.yaw = me.prevYaw = Math.atan2(its.x - me.pos.x, its.z - me.pos.z); // (he looks at what he strikes: which way he looked before was the chance of the last side's blow, and with it how many of them met it)
     blow = null;
     for (let f = 0; f < 60 && !blow; f++) step(f === 1);
     if (!blow) continue;
