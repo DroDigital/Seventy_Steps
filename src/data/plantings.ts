@@ -11,6 +11,7 @@ import { DREAMLANDS } from './plantings/dreamlands';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
 import { KN_YAN } from './plantings/kn_yan';
+import { RLYEH } from './plantings/rlyeh';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -214,7 +215,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */

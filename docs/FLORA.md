@@ -152,6 +152,7 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
      Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
    - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `combed`: where one wind has made all of it what it is, the bearing that what `bows` is bowed to and how far that wanders from drift to drift (none: each drift its own way).
+     Or `falls`: water laid it: what bows lies the way the land falls, and where that is level, away from the realm's `heart` (R'lyeh).
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
      (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks (several to one kind
@@ -535,3 +536,44 @@ looks over them. *The stones*: folds, shells and caps heaped at the foot of wall
 belt of coral and fans, and about that, lower, a belt of goblets on black pins; a runnel of pitch with a string of beads between each and the next, three ways of pitch in, rods round the rim.
 
 **How it moves.** Flesh does: stiffly, from the foot, a third of a leaf's lean. The caps nod late, the pins run a little in a gust, the crusts not at all.
+
+### R'lyeh's planting plan
+
+What it was: bare slabs of one green stone under a green mist, a brown bush or a scrap of weed every ten metres. Nothing told that any of it had been under the sea until yesterday.
+
+**The words.** *The Call of Cthulhu*: "a coast-line of mingled mud, ooze, and weedy Cyclopean masonry"; the sculptor's dream of "Cyclopean cities of titan blocks and sky-flung monoliths, all dripping with green ooze and
+sinister with latent horror"; the crew that "clambered slipperily up over titan oozy blocks". *Dagon*, of such a land thrown up: "exposing regions which for innumerable millions of years had lain hidden under unfathomable watery
+depths", "putrid with the carcasses of decaying fish". (Both are in the public domain; quoted from memory.) So nothing here is a land's plant. All of it grew in deep water, and lies or stands in the air now as it was left.
+
+**One shape language, three strokes.** *The strap*: weed, in long furrowed ribbons, fallen; it lies **the way the water ran off it**, down every slope, and where the land is level, outward from his house (`falls`, `heart`), so that
+the whole land is combed by one thing that happened to it. *The bowed stalk with a hand hung from it*: sea-lilies, sea-pens, the hoops of the bladder-weed: what the water held up and the air does not. *What shuts*: mussel, barnacle,
+anemone, the mouths of tubes, the lace baskets of the sponges. Yuggoth has cups and pleats too, but those are gardens, upright and new; here all is fallen, hung, or closed.
+
+**The palette.** Weed: olive-black to olive (`#211f14`, `#454227`, `#77703f`) and wet brown (`#24170f`, `#4f3320`, `#835f3a`), a cold light along it where it is wet; one strap in seven bleached. Bone (`#8f836b`, `#c6b99c`, `#eee5cd`):
+lilies, sponges, barnacles, fish. Blue-black: mussels. A dull orange, few: anemones, the plumes of the tubes. They are the colours of the two that were sculpted. Green is the stone's own and the mist's: no growth has it.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Kelp* | heaps of long ribbons, all drawn one way, frilled, wet | 0.09–0.21 | the slopes wholly; the middle of every band |
+| *Mussels* | beds of blue-black valves, a few on end | 0.06–0.1 | the black edge between stone and weed; the kerb |
+| *Barnacles* | pale crusts of little doors | 0.05–0.09 | the bare stone |
+| *Bones* | fish, stars and valves on the weed | 0.07–0.11 | a line along the weed's rim: where the last of the water stood |
+| *Anemones* | shut rounds, one in some still held open | 0.12–0.34 | hollows, angles, the glades |
+| *Oarweed* | stalks half up, a hand of straps hung over from each | 0.4–1.0 | in the weed's heaps, at the foot of stones |
+| *Sea-lilies* | beaded stalks bowed at the neck, a hand of feathered arms hung shut; one in seven held up open like a cup | 0.6–1.6 | drifts along the weed's rim, the hollows, about every glade |
+| *Sea-pens* | fleshy quills, set across the stream | 0.4–1.0 | ranks on the bare slabs, behind the road's kerb |
+| *Tubes* | thickets of ringed pipes, crooked; the plume out of a few | 0.4–1.05 | angles, hollows |
+| *Sea-fans* | a black net, high as a man and higher, square across the stream | 1.2–2.5 | the heads, against the sky |
+| *Hoops* | bladder-weed: masts gone over in arches, the float at the end of each with its hair about it | 1.4–3.0 | slopes, slabs, by ones and threes |
+| *Vases* | glass-sponges: baskets of bone lace | 0.8–2.1 | hollows, a glade's heart |
+| *Sea-lilies* (sculpt), *abyss garden* (sculpt, solid) | | 1.6–2.5, 0.9–1.9 | a glade's heart; among the stones |
+| *Tidehang* | on every stone to one height the crust the water set there, and over it weed that hangs | climbs to 5.5 | monoliths, pillars, ruins, walls, rocks |
+
+**The places.** *Slabs* (the level): in bands that run through each other like this: bare stone; the pale crust with the pens in ranks on it; bare stone; the black edge of mussels; the line of bones; the lilies standing out of the
+weed's rim; the weed in heaps with the oarweed on it. So there is always stone to be seen, and a pale thing against a dark. *Slope*: the weed wholly, combed down it, hoops over it. *Heads*: fans and pens against the sky.
+*Hollows*: what kept the sea longest: anemones, lilies thickest, tubes, vases. *Foot*: every angle of the masonry is choked: oarweed, tubes or lilies, for some tens of metres each. *Runnels*: where some of it still runs, two metres of
+washed stone wind through it all. *Verge*: shells at the stones, pens and lilies in ranks behind. *Glades*: a round of bare slab with its anemones shut, lilies bowed about it, one thing in the midst. No trees: there never were any.
+
+**How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little. Nothing flutters.
