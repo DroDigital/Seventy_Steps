@@ -41,7 +41,7 @@ const TALE: QuestDef = {
           },
         ],
       },
-      note: 'It is one of those that Lake cut up. It has gathered what was left of another, corded it into tent-cloth, and dug a hole at the end of the row of graves. The hole is narrow, and deeper than a man. I have the bundle and the spade.',
+      note: 'It is one of the kind that Lake cut up. It has gathered what was left of another, corded it into tent-cloth, and dug a hole at the end of the row of graves. The hole is narrow, and deeper than a man. I have the bundle and the spade.',
     },
     {
       goal: { kind: 'answer', npc: ID, question: QUESTION },
@@ -200,7 +200,7 @@ export const OLD_ONE: PlacePerson = {
   },
 
   mutters: [
-    seen('It has seen me. It lays the torch down in the snow, and draws its arm back from it, so that I can see that it has.'),
+    seen('It has seen me. It lays the torch down in the snow and draws its arm back, so that I can see that it has.'),
     seen('It is turning over a tin of soup. The tin has been opened in four places, and none of them is the lid.'),
     seen('A soft piping, over a great many notes, like somebody going through a list.'),
     seen('It draws the empty sleeves of the fur suit closer about it.'),

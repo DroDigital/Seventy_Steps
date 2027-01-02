@@ -20,27 +20,26 @@ import { goTo } from './worldHelpers';
 const LIGHTS = Object.values(QUESTS).flatMap((q) => q.stages.flatMap(({ goal }) => (goal.kind === 'lay' ? goal.at.flatMap((l) => (l.kind === 'door' && l.lights ? [{ thing: goal.thing, l }] : [])) : [])));
 
 describe('the window lit behind a door a thing was put under', () => {
-  it('is where the house has a dark window: the row is the one that is drawn', () => {
+  it('is a dark window the house has: a pane is drawn there, and none that is lit', () => {
     const def = REGIONS.find((r) => r.id === 'arkham')!;
     const c = regionStone(def);
-    let [rows, dark] = [0, 0];
+    let dark = 0;
     for (const p of basePropsOf(def).filter((x) => x.kind === 'house' && !x.shutIn).slice(0, 60)) {
-      const { h, wx, wd } = houseShape(p, c, def.id);
-      const front = housePieces(p, c, def.id).flatMap((q) => (q.pane !== undefined && q.glass && Math.abs(q.glass[2] - wd) < 0.1 && Math.abs(q.glass[0]) < wx ? [q.glass] : []));
       const w = darkWindow(p, def.id);
-      if (w) {
-        dark++;
-        expect(front.some((l) => Math.abs(l[0] - w.x) < 0.5 && Math.abs(l[1] - w.y) < 0.5), 'not one that is lit').toBe(false);
+      if (!w) continue;
+      dark++;
+      const { wx, wd } = houseShape(p, c, def.id);
+      const pieces = housePieces(p, c, def.id);
+      const front = pieces.flatMap((q) => (q.pane !== undefined && q.glass && Math.abs(q.glass[2] - wd) < 0.1 && Math.abs(q.glass[0]) < wx ? [q.glass] : []));
+      expect(front.some((l) => Math.abs(l[0] - w.x) < 0.5 && Math.abs(l[1] - w.y) < 0.5), 'not one that is lit').toBe(false);
+      const drawn = pieces.find((q) => q.mat === 'trim')!.geo!.getAttribute('position');
+      const corners = new Set<string>();
+      for (let i = 0; i < drawn.count; i++) {
+        const [x, y] = [drawn.getX(i) - w.x, drawn.getY(i) - w.y];
+        if (Math.abs(Math.abs(x) - 0.35) < 1e-3 && Math.abs(Math.abs(y) - 0.525) < 1e-3 && Math.abs(drawn.getZ(i) - w.glass) < 1e-3) corners.add(`${Math.sign(x)},${Math.sign(y)}`);
       }
-      const top = Math.max(...front.map((l) => l[1]), 0);
-      const y = 0.4 + h * (h > 9.2 ? 0.74 : h > 4.6 ? 0.72 : 0.42);
-      for (const l of front.filter((q) => Math.abs(q[1] - top) < 0.01 && Math.abs(top - y) < 0.05)) {
-        rows++;
-        const k = (l[0] + wx - 1.3) / 2.3;
-        expect(Math.abs(k - Math.round(k)), 'the row steps as the house has it').toBeLessThan(0.001);
-      }
+      expect(corners.size, 'the four corners of its glass').toBe(4);
     }
-    expect(rows).toBeGreaterThan(10);
     expect(dark).toBeGreaterThan(30);
   });
 

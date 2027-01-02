@@ -203,17 +203,18 @@ const invertY: View = (host, s) => {
 };
 
 const ROADS = `<path d="M-90 26C-40 18 -30 -8 4 -10S70 -34 96 -30M4 -10C-6 -40 -20 -58 -14 -96M4 -10C16 20 6 52 22 92" stroke="#8d8568" stroke-width="5" opacity=".55"/><path d="M-52 -52l16 -5 5 14-16 6zM34 26l18 4-4 15-17-4zM-46 52l13-7 8 12-13 8zM40 -66l11 3-3 13-11-3z" fill="#a79d7c" opacity=".55"/>`;
-/** The minimap as one looks about: the land turning under the arrow, or the arrow on the land. */
+/** The compass as one looks about (ui/minimap.ts): the land and the winds' ring turning about the arrow, or the arrow on the land. */
+const WINDS = ['N', 'E', 'S', 'W'].map((wind, i) => `<g transform="rotate(${90 * i}) translate(0 -89)"><text y="5" text-anchor="middle" font-size="15" fill="${i ? INK : BRASS}" style="font-family:inherit;font-weight:600" data-wind="${90 * i}">${wind}</text></g>`).join('');
 const minimap: View = (host, s) => {
-  const art = svg(host, '-116 -116 232 232', `<defs><clipPath id="set-dial"><circle r="86"/></clipPath><radialGradient id="set-ground"><stop offset=".3" stop-color="#2c2b24"/><stop offset="1" stop-color="#121116"/></radialGradient></defs>
-    <circle r="86" fill="url(#set-ground)"/><g data-land><g clip-path="url(#set-dial)">${ROADS}</g><g transform="translate(0 -86)"><circle r="11" fill="#14111c"/><text y="5" text-anchor="middle" font-size="14" fill="${BRASS}" style="font-family:inherit;font-weight:600" data-n>N</text></g></g>
-    <circle r="86" stroke="${BRASS}" stroke-opacity=".5"/><path data-arrow d="M0 -13L9 11 0 5.5 -9 11Z" fill="${BRIGHT}" stroke="#0b0a10" stroke-width="1.6"/>`);
-  const [land, arrow, n] = [art.querySelector('[data-land]')!, art.querySelector('[data-arrow]')!, art.querySelector('[data-n]')!];
+  const art = svg(host, '-116 -116 232 232', `<defs><clipPath id="set-dial"><circle r="76"/></clipPath><radialGradient id="set-ground"><stop offset=".3" stop-color="#2c2b24"/><stop offset="1" stop-color="#121116"/></radialGradient></defs>
+    <circle r="101" fill="#17141f"/><circle r="76" fill="url(#set-ground)"/><g data-land><g clip-path="url(#set-dial)">${ROADS}</g>${WINDS}</g>
+    <circle r="101" stroke="${BRASS}" stroke-width="2.2"/><circle r="77" stroke="${BRASS}" stroke-opacity=".55"/><path data-arrow d="M0 -13L9 11 0 5.5 -9 11Z" fill="${BRIGHT}" stroke="#0b0a10" stroke-width="1.6"/>`);
+  const [land, arrow, winds] = [art.querySelector('[data-land]')!, art.querySelector('[data-arrow]')!, [...art.querySelectorAll<SVGElement>('[data-wind]')]];
   moving(art as unknown as HTMLElement, (now) => {
     const yaw = reducedMotion() ? 38 : 62 * Math.sin(now * 0.62) + 14;
     const north = s.minimap > 0.5;
     land.setAttribute('transform', `rotate(${north ? 0 : -yaw})`);
-    n.setAttribute('transform', `rotate(${north ? 0 : yaw})`);
+    for (const w of winds) w.setAttribute('transform', `rotate(${(north ? 0 : yaw) - Number(w.dataset.wind)})`); // (each stands upright wherever it is)
     arrow.setAttribute('transform', `rotate(${north ? yaw : 0})`);
   });
   return [art.parentElement!, () => undefined];
@@ -223,8 +224,8 @@ const minimap: View = (host, s) => {
 const controlTips: View = (host, s) => {
   const node = layer(host);
   photo(node, ROAD, 'position:absolute;inset:0;opacity:.72');
-  const card = layer(node, `position:absolute;left:9%;bottom:13%;padding:2px 0 2px 16px;font-size:16px;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 12px #000;transition:opacity .3s ease;background:linear-gradient(180deg,transparent,${BRASS} 24%,${BRASS} 76%,transparent) 0 0/1px 100% no-repeat`);
-  box(card, 'kicker', t('tip.head.walk'));
+  const card = layer(node, `position:absolute;left:9%;bottom:13%;padding:2px 0 2px 16px;font-size:16px;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 12px #000;transition:opacity .3s ease`);
+  el(card, 'div', t('tip.head.walk'), `font-weight:600;color:${BRASS}`);
   for (const [act, key] of [['move', 'tip.walk.move'], ['look', 'tip.walk.look']] as const) {
     const row = layer(card, 'display:flex;align-items:center;gap:10px;margin-top:7px');
     box(row, '', shortMouse(glyph(act)), 'kbd');

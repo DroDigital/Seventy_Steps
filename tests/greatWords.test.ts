@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBanner, type Banner } from '../src/ui/banner';
 import { createCinemaUi, type CinemaUi } from '../src/ui/cinemaUi';
+import { CORNERS } from '../src/data/hudTuning';
 import { SHADE_STOPS, shadeAt, shadeGround } from '../src/ui/softShade';
 
 /** Asked (2026-12-23): the dark behind the great words was a box with hard edges, and UNMADE stood off the middle of the screen. */
@@ -97,26 +98,48 @@ describe('the great words', () => {
   it('set UNMADE on the middle of the screen', () => {
     vi.useFakeTimers();
     const { made, words } = shown('UNMADE', 'death');
-    expect(made.find((n) => n.style.top)!.style.top).toBe('50%');
+    expect(made.find((n) => n.style.top)!.style.top).toBe('calc(var(--view-t, 0px) + var(--view-h, 100vh) * (0.5 + var(--narrow, 0) * 0.00))'); // half way down the picture, wide or narrow
     expect(words.style['text-box']).toBe('trim-both cap alphabetic'); // the capitals are what is centred, not the line they stand in
   });
 
-  it('stand in the picture and between the HUD\'s columns, whatever the window\'s shape', () => {
+  it('stand between the HUD\'s two upper corners in a wide picture, as far as they can still be read as a title', () => {
     vi.useFakeTimers();
-    for (const tone of ['victory', 'realm', 'part', 'place', 'hour'] as const) {
-      const { made, words } = shown('LA MAISON DE LA SORCIÈRE', tone, 'PARTIE II', 'Arkham.');
-      expect(made.find((n) => n.style.top)!.style.top, tone).toMatch(/var\(--view-t.*var\(--view-h/); // (a window of 4:3 is taller than its picture, and the bars hang from the picture's edge)
-      if (tone !== 'victory') expect(words.style.fontSize, tone).toMatch(/var\(--view-w/); // (that one stands below the bars)
-    }
-    // the room the title takes: between the columns on a picture 1024 wide, and as large as ever on one of 1280
-    const size = (view: number, ui: number, letters: number): number => {
-      const css = shown('x'.repeat(letters), 'part').words.style.fontSize.replaceAll('var(--ui, 1)', String(ui)).replaceAll('var(--view-w, 100vw)', `${view}px`).replaceAll('calc', '').replaceAll('px', '');
+    /** The size (px) a title of so many letters is set in, on a picture so wide. */
+    const size = (tone: 'realm' | 'part' | 'place', view: number, ui: number, letters: number, narrow = 0): number => {
+      const css = shown('x'.repeat(letters), tone).words.style.fontSize.replaceAll('var(--ui, 1)', String(ui)).replaceAll('var(--view-w, 100vw)', `${view}px`).replaceAll('var(--narrow, 0)', String(narrow)).replaceAll('calc', '').replaceAll('px', '');
       return Number(new Function('max', 'min', `return ${css}`)(Math.max, Math.min));
     };
-    expect(size(1280, 1, 24)).toBeCloseTo(27.5, 1);
-    expect(size(1024, 1, 24) * 24 * 0.77).toBeLessThanOrEqual(1024 - 600); // (0.77 em a letter: as measured of LA MAISON DE LA SORCIÈRE at the end of its spacing)
-    expect(size(1024, 1, 24)).toBeGreaterThan(21);
-    expect(size(640, 1, 24)).toBe(20); // (never smaller than this)
+    for (const tone of ['realm', 'part', 'place'] as const) {
+      for (const [view, ui] of [[1280, 1], [1920, 1.5], [1280, 1.3], [1024, 1]] as const) {
+        const px = size(tone, view, ui, 24); // (LA MAISON DE LA SORCIÈRE)
+        expect(px, `${tone} ${view} ${ui}`).toBeGreaterThanOrEqual(19.9 * ui); // (never smaller than this)
+        if (px > 20.1 * ui) expect(px * 24 * 0.78, `${tone} ${view} ${ui}`).toBeLessThanOrEqual(view - 2 * CORNERS.vitals.across * ui + 1);
+      }
+      expect(size(tone, 640, 1, 24, 1), tone).toBeGreaterThan(size(tone, 640, 1, 24, 0) - 0.01); // under the corners it has the whole width
+    }
+  });
+
+  it('stand under the vitals and the compass where the picture is narrow, and are never wider than it', () => {
+    vi.useFakeTimers();
+    for (const tone of ['victory', 'realm', 'part', 'place', 'hour'] as const) {
+      const { made, words } = shown('HORROR VANQUISHED', tone);
+      const [, wide, more] = /\((0\.\d+) \+ var\(--narrow, 0\) \* (0\.\d+)\)/.exec(made.find((n) => n.style.top)!.style.top)!;
+      const { vitals, compass } = CORNERS;
+      expect((Number(wide) + Number(more)) * 360, tone).toBeGreaterThan(Math.max(vitals.down, compass.down - 24)); // (the hour's name under the compass makes way)
+      const share = Number(/--view-w, 100vw\) \* (0\.\d+)/.exec(words.style.fontSize)![1]);
+      expect(share * 'HORROR VANQUISHED'.length * 0.9, tone).toBeLessThan(1);
+    }
+  });
+
+  it('say when they are up and when they are going, so that what lies under them can make way', () => {
+    vi.useFakeTimers();
+    page();
+    const told: boolean[] = [];
+    const banner = createBanner((on) => told.push(on));
+    banner.show('ARKHAM', 'place');
+    expect(told).toEqual([true]);
+    vi.advanceTimersByTime(20_000);
+    expect(told.at(-1)).toBe(false);
   });
 
   it('leave as much room before the first letter as the spacing leaves after the last, so the ink is centred', () => {

@@ -41,7 +41,7 @@ describe('Elder Signs', () => {
 
   it('the line on finding a sign names the map\'s button as the notice shows it, never the bare placeholder', () => {
     const shown = fill(t('hud.signFound', { name: 'THE SLEEPER\'S SIGN' }), true); // the notice board fills a button's name as it shows a notice (hud.ts)
-    expect(shown).toContain('TRAVEL HERE FROM THE MAP (');
+    expect(shown).toMatch(/Travel here from the map \S/);
     expect(shown).not.toMatch(/[{}]/);
   });
 

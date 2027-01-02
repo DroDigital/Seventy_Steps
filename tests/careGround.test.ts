@@ -229,8 +229,9 @@ describe('whoever is lost, or given up', () => {
     }));
     expect(wants.filter((w) => QUESTS[w.id]!.main), 'the main road').toEqual([]);
     // Each by its name, so that whoever writes another has thought of it: Zadok's own favour, which must be done before he asks; the diggers' and
-    // the glove's, which go on without Nathaniel Peaslee (he stays, and speaks: his care begins when his own are done, docs/IN_YOUR_CARE.md 4.5).
-    expect([...new Set(wants.map((w) => `${w.id}:${w.who}`))].sort()).toEqual(['left_glove:nathaniel', 'low_ceilings:nathaniel', 'one_more_reading:surveyor', 'zadok:zadok']);
+    // the glove's, which go on without Nathaniel Peaslee (he stays, and speaks: his care begins when his own are done, docs/IN_YOUR_CARE.md 4.5);
+    // and the letter that the gentleman in B-67 dictates himself, which is written before anybody offers to carry him.
+    expect([...new Set(wants.map((w) => `${w.id}:${w.who}`))].sort()).toEqual(['all_painless:b67', 'left_glove:nathaniel', 'low_ceilings:nathaniel', 'one_more_reading:surveyor', 'zadok:zadok']);
     for (const w of wants) {
       const g = game();
       g.overworld!.quests.set(w.id, w.k);

@@ -20,6 +20,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
 import { parted } from './endings';
+import { mindTakes } from './lanternLight';
 import { laudanumMax } from './levels';
 import { aimPoint, playerEye } from './lockOn';
 
@@ -59,9 +60,9 @@ export function cried(g: Pick<Game, 'mind' | 'frame'>, move: string | null | und
   g.mind.cries.set(move, { at: g.frame, amount: more + amount });
 }
 
-/** The blow that has taken the most of the mind lately. */
+/** The blow that has taken the most of the mind lately, if it was enough to have to do with its breaking. */
 export function worstCry(g: Pick<Game, 'mind' | 'frame'>): string | undefined {
-  const lately = [...g.mind.cries].filter(([, t]) => g.frame - t.at <= SANITY.cries * SIM.hz);
+  const lately = [...g.mind.cries].filter(([, t]) => g.frame - t.at <= SANITY.cries * SIM.hz && t.amount >= SANITY.cryLeast);
   return lately.sort((a, b) => b[1].amount - a[1].amount)[0]?.[0];
 }
 
@@ -77,11 +78,11 @@ export function setSanity(g: Pick<Game, 'mind' | 'events'>, value: number): void
 }
 
 /** Takes sanity; each level of the Resolve upgrade lessens every loss. A loss of SANITY.jolt or more at once is announced. Nothing is taken in a cutscene or while the investigator is sheltered (a dialogue, a trade, a sign's rest, or the peace of an arrival: round 88). */
-export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player'>, amount: number): void {
+export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player' | 'coop'>, amount: number): void {
   if (amount <= 0 || g.cutscene || isSheltered(g)) return;
   const resist = g.mind.upgrades.resolve * (UPGRADES.resolve.resist ?? 0);
   const before = g.mind.sanity;
-  setSanity(g, before - amount * (1 - resist));
+  setSanity(g, before - amount * (1 - resist) * mindTakes(g));
   const lost = before - g.mind.sanity;
   if (lost >= SANITY.jolt) g.events.emit('SanityLost', { amount: lost, sanity: g.mind.sanity });
 }

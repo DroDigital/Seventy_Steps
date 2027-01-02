@@ -16,7 +16,7 @@ export const DE_BLOWSMORE: StoryTable = {
     "The eyes of the sleeper hold yours. Break their sight.": "Die Augen des Schläfers halten die euren. Entzieht euch ihrem Blick.",
     "He drifts to your side and the air blooms with sleep. Roll out as it blooms.": "Er treibt an eure Seite, und die Luft erblüht vor Schlaf. Rollt hinaus, wenn sie erblüht.",
     "Two small sleeps drift after you, quick, and pass. Step out of them and steady yourself.": "Zwei kleine Schlummer treiben euch nach, schnell, und ziehen vorbei. Tretet aus ihnen heraus und fasst euch.",
-    "Corona Borealis: a crown of stars falls about you, one under your feet. Step out of the ring, not across it.": "Corona Borealis: Eine Krone aus Sternen fällt um euch, einer unter euren Füßen. Tretet aus dem Ring heraus, nicht über ihn hinweg.",
+    "Corona Borealis: a crown of stars falls about you, one under your feet. Run out of the ring at once, not across it.": "Corona Borealis: Eine Krone aus Sternen fällt um euch, einer unter euren Füßen. Lauft sofort aus dem Ring hinaus, nicht quer hindurch.",
     "The floor breaks in hours, every other one and then the rest. Step onto the burnt hours.": "Der Boden bricht in Stunden, jede zweite und dann der Rest. Tretet auf die verbrannten Stunden.",
     "A shaft of red-gold light falls on him, then on you, and again a breath after. Guard both, or roll at each.": "Ein Strahl rotgoldenen Lichts fällt auf ihn, dann auf euch, und einen Atemzug danach noch einmal. Blockt beide Male, oder rollt beide Male.",
     'The beam turns most of the way round. Roll through it as it reaches you; from afar, run out of its reach.': 'Der Strahl dreht sich fast ganz herum. Rollt hindurch, wenn er euch erreicht; aus der Ferne lauft aus seiner Reichweite.',

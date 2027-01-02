@@ -126,7 +126,7 @@ doors are in `data/questsShutIns.ts` and all have the same bones:
 | **The next link** (`next`) | Begun as this one is done. A link whose horrors are down already is passed over by the chain, but its door still pays when it is knocked at. One under way already is not passed over: nothing farther along begins until it is done. A save of the demo, whose chain ends in Arkham, goes on from there in the full game; and the demo's chain never leads into a realm it keeps shut |
 | **What the map follows** | With nothing else followed, whatever was asked last, also at a door the chain had named. What is followed is not taken from anyone, but as it ends the map leads to the first link of its chain that stands open: never past one left open nearer by for a door farther along |
 | **Out of order** | Nobody has to wait for the chain. Any lit door can be knocked at as soon as it is found, and its quest begins there |
-| **Silver** | What a pocket has no room for (it holds 12) is paid for at 50 Echoes a round (`systems/questGifts.ts`) |
+| **Silver** | What a pocket has no room for (it holds 6, the cylinder counted) is paid for at 50 Echoes a round (`systems/questGifts.ts`) |
 | **With a companion** | Its kills count for the host's hunts, as their Echoes do. It knocks at no door and takes nothing up ([COOP.md](COOP.md)) |
 | **What is saved** | The quests and their stages as ever, the count of each open hunt (`hunted`), each thing taken up (among what has been read, as `Errand: <id>`), the silver and which kind is in the cylinder. A save from before any of it loads |
 
@@ -153,7 +153,7 @@ says which rows are to be mended.
 | 2 | Thirty-Two (`thirty_two`) | Antoine | University, Miskatonic Quad 91 m | The Old Count's Paper, at the Founders' Rotunda | Charles le Sorcier (5) | 500 + 1,000 | 1.7 |
 | 3 | What West Left Walking (`wests_six`) | West's Assistant | University, Miskatonic Quad 81 m | Six reanimated corpses | The Outsider (8) | 600 and 6 silver + 1,500 | 1.9 |
 | 4 | A Light on the Board (`light_on_the_board`) | The Night Operator | Arkham, Arkham Streets 21 m | Carter's Field Telephone, on Hangman's Hill | The Voice in the Tomb (9) | 800 + 1,800 | 1.6 |
-| 5 | The Loom-Fixer's Rats (`loom_fixer`) | Joe Mazurewicz | Arkham, Witch House Stair 70 m | Five heaps of rats | none: names Brown Jenkin | 1,700 and 12 silver | 1.4 |
+| 5 | The Loom-Fixer's Rats (`loom_fixer`) | Joe Mazurewicz | Arkham, Witch House Stair 70 m | Five heaps of rats | none: names Brown Jenkin | 2,000 and 6 silver | 1.4 |
 | 6 | What the Well Kept (`reservoir`) | Ammi Pierce | Arkham, Blasted Heath 43 m | Merwin's Lantern, at the Well on the Blasted Heath | The Colour Out of Space (11) | 900 + 2,200 and a star-stone | 1.5 |
 | 7 | The Jade Hound (`jade_hound`) | St. John's Friend | Arkham, Witch House Stair 257 m | The Green Jade Amulet, in the Ghoul-Warren under Hill Street | The Hound (12) | 1,000 + 2,600 | 1.7 |
 | 8 | Ward Two (`ward_two`) | Joel Manton | Arkham, Arkham Streets 61 m | Five ghouls | The Unnamable (14) | 1,000 + 2,800 | 1.4 |

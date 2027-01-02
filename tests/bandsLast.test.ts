@@ -1,3 +1,3 @@
 import { auditBand } from './bandAudit';
 
-auditBand('last');
+auditBand('last', ['masher', 'learner']);

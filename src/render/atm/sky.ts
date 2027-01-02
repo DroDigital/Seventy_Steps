@@ -4,7 +4,10 @@
  * It runs after the lightning has added its flash and the night its moon, and dims what they have lit (render/overcast.ts); the debug handle is `window.sky.mesh.userData.atm`.
  */
 
+import * as THREE from 'three';
+import { SKY } from '../../data/tuning';
 import type { AtmContext, AtmPart } from '../atmosphere';
+import { createArrival } from '../arrival';
 import { createEclipse } from '../eclipse';
 import { createHeatLightning } from '../heatLightning';
 import { createOvercast } from '../overcast';
@@ -21,11 +24,15 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
   const heat = createHeatLightning(g, sky, atm);
   const omen = createSkyOmen(g, sky, atm);
   const eclipse = createEclipse(g, sky, post);
+  const [now, was] = [new THREE.Vector3(), new THREE.Vector3()];
+  const arrived = createArrival();
   return {
     update(camera, time, enclosed) {
       const region = g.overworld?.region ?? null;
-      overcast.update(time, enclosed);
-      hours.update(time, region, enclosed);
+      was.copy(now);
+      camera.getWorldPosition(now);
+      overcast.update(time, enclosed, now);
+      hours.update(time, region, enclosed, arrived(time, region, was.distanceToSquared(now) > SKY.jump * SKY.jump));
       heat.update(camera, time, region, enclosed);
       omen.update(camera, time, enclosed);
       eclipse.update(time); // last: a blow's dark is laid over whatever the night and the weather have made of it

@@ -11,6 +11,7 @@
  */
 
 import * as THREE from 'three';
+import { createArrival } from './arrival';
 import { mistNoise } from './mistNoise';
 import { claimAgainAt, claimAt, claimRestAt } from '../data/claimScene';
 import { cosmosOf } from '../data/cosmos';
@@ -22,14 +23,15 @@ import type { RealmLook } from './realmLook';
 import { SKY_FRAG, SKY_VERT } from './shaders/sky';
 import type { ClaimForce, SkyAtm } from './skyForce';
 import { driftAt } from './warpWaves';
+import { createStarFace, faceUniforms } from './skyFace';
 import { worldUniforms } from './worldMaterial';
 
 export interface Sky {
   readonly mesh: THREE.Mesh;
   /** The thing in it: its scene hands over how it stands, its later nights what stays of it. */
   readonly claim: ClaimSky;
-  /** Follows the camera; `region` picks the realm's sky (null: the plain night), `enclosed` closes it off. */
-  update(camera: THREE.Camera, time: number, region: string | null, enclosed: boolean): void;
+  /** Follows the camera; `region` picks the realm's sky (null: the plain night), `enclosed`: the lens is under a roof; `seen`: the sky shows from there, through a doorway if it is (world/openings.ts); else it is closed off. */
+  update(camera: THREE.Camera, time: number, region: string | null, enclosed: boolean, seen?: boolean): void;
   /** How wrong the stars are, 0..1, and how fast they spin, radians a second (fx.ts `strange`, `spin`): a failing mind's. */
   strange(amount: number, spin: number): void;
 }
@@ -74,6 +76,7 @@ export function createSky(look: RealmLook): Sky {
     uHole: { value: 0 },
     uAuroraTint: { value: new THREE.Vector3(1, 1, 1) },
     uOpen: { value: 1 },
+    uAbove: { value: 1 }, // (no shader's: whether the lens itself is under it, for what falls from it on whoever stands there: overcast.ts, skyHours.ts)
     uWrong: { value: 0 },
     uCrawl: { value: 0 },
     uTrail: { value: 0 },
@@ -94,11 +97,13 @@ export function createSky(look: RealmLook): Sky {
     uOmenAt: { value: new THREE.Vector3(0, 1, 0) },
     uOmenSize: { value: OMEN.size },
     ...claim.uniforms,
+    ...faceUniforms(),
   };
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthTest: false, depthWrite: false });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(RENDER.far * 0.8, 32, 16), material);
   mesh.renderOrder = -1000;
   mesh.frustumCulled = false;
+  const face = createStarFace(u);
   let last = 0;
   let clock = 0; // the sky's own time: it runs slower where time is stopped (the Pale Lattice), and does not jump when it does
   let still = 0;
@@ -107,6 +112,7 @@ export function createSky(look: RealmLook): Sky {
   const was = new THREE.Vector3();
   let shown = false; // whether the thing in it is a photograph's
   mesh.userData.claim = claim; // (for the parts of the sky that are handed its mesh alone: render/atm/sky.ts)
+  const arrived = createArrival();
   const ease = (x: { value: number }, to: number, k: number): void => void (x.value += (to - x.value) * k);
   const easeVec = (x: { value: THREE.Vector3 }, to: readonly [number, number, number], k: number): void => void x.value.set(x.value.x + (to[0] - x.value.x) * k, x.value.y + (to[1] - x.value.y) * k, x.value.z + (to[2] - x.value.z) * k);
   return {
@@ -116,9 +122,9 @@ export function createSky(look: RealmLook): Sky {
       u.uWrong.value = amount;
       spin = Math.max(0, rate);
     },
-    update(camera, time, region, enclosed) {
+    update(camera, time, region, enclosed, seen = !enclosed) {
       camera.getWorldPosition(mesh.position);
-      const jumped = was.distanceToSquared(mesh.position) > SKY.jump * SKY.jump;
+      const jumped = arrived(time, region, was.distanceToSquared(mesh.position) > SKY.jump * SKY.jump);
       was.copy(mesh.position);
       const dt = Math.min(0.1, Math.max(0, time - last));
       last = time;
@@ -150,7 +156,9 @@ export function createSky(look: RealmLook): Sky {
       ease(u.uHole, cosmos.hole, k);
       easeVec(u.uAuroraTint, cosmos.aurora, k);
       still += (cosmos.still - still) * k;
-      ease(u.uOpen, enclosed ? 0 : 1, Math.min(1, dt / SKY.close));
+      ease(u.uOpen, seen ? 1 : 0, Math.min(1, dt / SKY.close));
+      ease(u.uAbove, enclosed ? 0 : 1, Math.min(1, dt / SKY.close));
+      face.update(camera, time, region, k);
       u.uFogColor.value.set(...look.now.haze); // the realm's, already eased (render/realmLook.ts)
       u.uHorizon.value.set(...look.now.horizon);
       u.uZenith.value.set(...look.now.zenith);

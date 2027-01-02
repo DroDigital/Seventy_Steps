@@ -15,12 +15,14 @@
  * 2026-12-29: and once, and small in the last part of every later night, the thing between Hydra and Argo Navis (shaders/claimDome.ts; docs/OUTSIDENESS.md 4).
  */
 
+import { MOON_GLOW } from '../../data/moonlight';
 import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
 import { CLAIM_DOME_GLSL } from './claimDome';
 import { CLOUDS_GLSL } from './clouds';
 import { COSMOS_GLSL } from './skyCosmos';
+import { FACE_GLSL } from './skyFace';
 import { OMEN_GLSL } from './skyOmen';
 import { SKY_TONE_GLSL } from './skyTone';
 import { WRONG_AXIS, WRONG_GLSL } from './skyWrong';
@@ -122,6 +124,7 @@ float meteor(vec3 d, float t) {
 
 ${COSMOS_GLSL}
 ${OMEN_GLSL}
+${FACE_GLSL}
 ${SKY_TONE_GLSL}
 ${CLOUDS_GLSL}
 ${WRONG_GLSL}
@@ -192,6 +195,8 @@ void main() {
   float start = airDistance(rise, baseHeight);
   col = airAlong(d, col, start, phase);
   vec4 clouds = cloudsAlong(d, m, start, ov, bankCover, phase, hours);
+  vec4 face = uFaceIn > 0.001 ? faceLight(d) * uFaceIn : vec4(0.0); // (shaders/skyFace.ts)
+  clouds *= 1.0 - 0.8 * min(face.w, 1.0);
   // Cloud transmittance is applied once, after all the celestial layers.
   float parted = 1.0 - 0.8 * (1.0 - claimHush(d)); // (and it parts before the thing between the stars)
   clouds *= parted;
@@ -205,7 +210,7 @@ void main() {
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
   float s = hash(cell);
-  float hush = 1.0 - 0.85 * fig.z * uOmen;
+  float hush = (1.0 - 0.85 * fig.z * uOmen) * (1.0 - 0.9 * min(1.0, face.z * 1.6));
   float deep = 0.4 + 0.25 * uWrong; // a failing mind's stars gutter out between their flickers, each at one to three times the quickening
   float twinkle = max(0.0, 1.0 - deep + deep * sin(uTime * (1.3 + 2.5 * hash(cell + 7.7)) + uFlicker * floor(1.0 + 3.0 * hash(cell + 5.3)) + s * 60.0));
   float gone = step(1.0 - ${F(WRONG_STARS.tinted)} * uWrong, hash(cell + 9.3)); // more of them are the wrong colours the further the mind has sunk...
@@ -213,6 +218,8 @@ void main() {
   col += starColor * st.x * (1.0 + ${F(WRONG_STARS.glow)} * gone) * hush * twinkle * seen;
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
+
+  col += (vec3(0.74, 0.84, 0.78) * face.x * 0.72 + mix(uHorizon, uZenith, 0.3) * face.y * 0.8) * lift * dimmed;
 
   float clear = lift * smoothstep(0.0, 0.2, h) * dimmed;
   col += vec3(0.55, 0.6, 0.78) * milkyWay(wheel(d, uTurn)) * 0.14 * uMilky * clear * (1.0 - 0.8 * exp(-a * 2.5)); // the moon washes it out near itself
@@ -232,7 +239,8 @@ void main() {
     float disc = 1.0 - smoothstep(mr * 0.93, mr, a);
     vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0)) * ${HDR.emit.moon.toFixed(2)}; // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
     col = mix(col, moon, disc);
-    col += mc * 0.16 * exp(-max(a - mr, 0.0) * 10.0) * (1.0 - disc); // the halo
+    float off = max(a - mr, 0.0);
+    col += mc * (${F(MOON_GLOW.close[0])} * exp(-off * ${F(MOON_GLOW.close[1])}) + ${F(MOON_GLOW.wide[0])} * exp(-off * ${F(MOON_GLOW.wide[1])}) * (1.0 - 0.8 * ov)) * (1.0 - disc); // the halo; and its light in the air all about it, which roofs and boughs stand black against (2026-12-31)
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }

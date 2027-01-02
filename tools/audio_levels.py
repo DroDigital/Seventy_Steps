@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measures every recorded sound in public/audio (sfx/ and amb/) and writes src/data/sampleLevels.ts:
+"""Measures every recorded sound in public/audio (sfx/ and amb/, and the arms' own in made/arms) and writes src/data/sampleLevels.ts:
 for each file its length in seconds, its peak and its active RMS in dBFS (the RMS over the stretches
 within 40 dB of the peak, so a long silent tail does not make a loud blow read quiet). The sampler
 levels each set's takes to one another by it (data/takeTrim.ts), and the tests (tests/soundMix.test.ts)
@@ -22,7 +22,7 @@ def db(v):
     return round(20 * np.log10(max(v, 1e-9)), 1)
 
 out = {}
-for d in ('sfx', 'amb'):
+for d in ('sfx', 'amb', 'made/arms'):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
         if not f.endswith('.mp3'):
             continue

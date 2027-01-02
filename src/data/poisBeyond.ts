@@ -9,7 +9,7 @@ import type { PoiDef } from './pois';
 export const POIS_BEYOND: readonly PoiDef[] = [
   // The Mountains of Madness.
   { id: 'mountains_wrecked_camp', region: 'mountains', keep: 'campBoots', at: { feature: 'ruin', nth: 2 }, name: "The Wrecked Camp", kind: 'den', story: 'At the Mountains of Madness',
-    line: 'Tents flattened from within. Dogs opened with surgical care, and five stars of snow set in a neat row.', foes: { ids: ['gnoph_keh', 'elder_thing'], n: 2 }, hoard: 4400, flasks: 2 },
+    line: 'Tents flattened from within. Dogs opened with surgical care, and five stars of snow set in a neat row.', foes: { ids: ['gnoph_keh'], n: 2 }, hoard: 4400, flasks: 2, vessel: 'petrol' },
   { id: 'mountains_piping_peaks', region: 'mountains', at: { feature: 'landmark', nth: 1 }, name: 'The Piping Peaks', kind: 'anomaly', story: 'At the Mountains of Madness',
     line: 'The peaks rise sheer, and across them runs a regularity no frost ever drew.', again: 'A piping, high above: musical, wide-ranged, and furious.', fx: { form: 'sheet', hue: 'green' }, aura: -0.4, insight: 1, hoard: 1200 },
   { id: 'mountains_sculptured_hall', region: 'mountains', at: { feature: 'ruin', nth: 0 }, name: 'The Sculptured Hall', kind: 'tale', story: 'At the Mountains of Madness',
@@ -21,7 +21,7 @@ export const POIS_BEYOND: readonly PoiDef[] = [
 
   // The Great Race's Pnakotus and the Nameless City.
   { id: 'pnakotus_archive', region: 'pnakotus', at: { feature: 'ruin', nth: 0 }, name: 'The Archive of Cylinders', kind: 'tale', story: 'The Shadow out of Time',
-    line: 'Cyclopean shelves of metal cylinders, a mind in each: every one that ever lived in the last aeon.', foes: { ids: ['yithian', 'hybrid_mummy'], n: 2 }, hoard: 4400, shard: true, insight: 1 },
+    line: 'Cyclopean shelves of metal cylinders, a mind in each: every one that ever lived in the last aeon.', foes: { ids: ['hybrid_mummy'], n: 2 }, hoard: 4400, shard: true, insight: 1 },
   { id: 'pnakotus_trapdoor', region: 'pnakotus', at: { feature: 'ruin', nth: 2 }, name: 'The Basalt Trapdoor', kind: 'anomaly', story: 'The Shadow out of Time',
     line: 'A huge basalt trap, not locked. The dream gave its position years before anyone dug.', again: 'The ground under it is warm, and something below has just stopped moving.', fx: { form: 'column', hue: 'purple' }, aura: -0.45, insight: 1, hoard: 1200 },
   { id: 'pnakotus_low_doors', region: 'pnakotus', at: { feature: 'ruin', nth: 4 }, name: "The Nameless City's Low Doors", kind: 'den', story: 'The Nameless City',

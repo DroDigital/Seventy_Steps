@@ -48,7 +48,7 @@ function answer(g: Game, e: Entity, f: Fight): void {
   });
   if (f.sig.told) return;
   f.sig.told = 1;
-  g.events.emit('Notice', { text: t('sig.hears') });
+  g.events.emit('Notice', { text: t('sig.hears'), mark: 'sound' });
 }
 
 /** What it left on the ground (the seething's pools, an answer's) goes when its fight ends or breaks off. */
@@ -65,7 +65,7 @@ export const AZATHOTH_SIGNATURE: Signature = {
     const radius = g.ecs.c.body.get(e)?.radius;
     f.arenaFloor = createArenaFloor(f.arena, at && radius !== undefined ? { x: at.x, z: at.z, radius } : undefined);
     f.sig.rest = Math.round(AZATHOTH.answer.rest / 2); // it does not answer in the first breath
-    g.events.emit('Notice', { text: t('sig.blind') });
+    g.events.emit('Notice', { text: t('sig.blind'), mark: 'sound' });
   },
   step(g, e, f) {
     stepArenaFloor(g, f);

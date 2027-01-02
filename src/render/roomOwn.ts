@@ -19,15 +19,19 @@ import type { DungeonKit } from '../data/kits';
 import { DUNGEON, type LightKind } from '../data/tuning';
 import { floorRange, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import type { Dressed } from './dungeonDressing';
+import { roomLook } from './dungeonLook';
 import { dressGroups, type Spot } from './hallLore';
 import { emptyOut, type HallOut } from './hallWalls';
 import { hangLamp } from './hangLamp';
+import { roomWindows } from './roomWindows';
 import type { Lamp } from './lampForms';
 import type { Move } from './motion';
 import { ROOM_OWN } from './lore/index';
 import { RoomLedger } from './roomLedger';
+import { emptyRoom } from './roomLives';
 import { vaultOf } from './vaults/vaultPieces';
 import type { Rgb } from './palette';
+import type { Niche } from './siteMeshes';
 import type { LightSpot } from './worldLights';
 
 export interface RoomCtx {
@@ -43,6 +47,7 @@ export interface RoomCtx {
   half: number; // metres from its centre to each wall
   rng: Rng;
   avoid: readonly Spot[]; // its torches and its set's pieces: stand clear of them
+  niches: readonly Niche[]; // where its dungeon's walls are cut (siteMeshes.ts `nicheSpots`)
   ledger: RoomLedger; // what is laid in it already, for what is laid after (2026-12-22)
   out: HallOut; // where the geometry goes: wall, wood, beam, trim, glow, cloth, shine, faint, iron, glassware, pool
   /** A point of the room: `u` metres to the right of the way through it, `v` along it from its centre (the far wall is at +half, the way in at -half). */
@@ -62,10 +67,10 @@ const WARM: Rgb = [0.86, 0.62, 0.34];
 export interface RoomBegun { ledger: RoomLedger; laid: readonly THREE.BufferGeometry[]; done(): Dressed[] }
 
 /** Lays what the room's own builder builds into it, if it has one, and writes it down; what a doorway's passage takes out of it, into `lost` (2026-12-22: the first of a room's layers, so that the lore, the furniture and the litter keep off it). */
-export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[], lost?: THREE.BufferGeometry[]): RoomBegun {
+export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: Origin, avoid: readonly Spot[], lost?: THREE.BufferGeometry[], niches: readonly Niche[] = []): RoomBegun {
   const fn = ROOM_OWN[`${d.def.id}/${r.def.id}`];
   const ledger = new RoomLedger(r);
-  if (!fn && !DUNGEON_GREEBLES[d.def.id]) return { ledger, laid: [], done: () => [] };
+  if (!fn && !DUNGEON_GREEBLES[d.def.id] && !roomLook(d, r).windows) return { ledger, laid: [], done: () => [] };
   const out = emptyOut();
   const lit: Dressed[] = [];
   const lamps: LightSpot[] = [];
@@ -73,15 +78,20 @@ export function beginRoom(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: R
   const [o, ahead] = [roomPoint(r, 0, 0), roomPoint(r, 0, 1)];
   const lore = r.def.boss ? HALL_LORE[r.def.boss[0]!] : undefined;
   const x: RoomCtx = {
-    d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', raised: !!vaultOf(d, r), half: r.half, avoid, ledger, out,
+    d, r, kit, c, glow: lore?.glow ?? WARM, floor, top: floor + DUNGEON.height - 0.05, open: kit.roof === 'open', raised: !!vaultOf(d, r), half: r.half, avoid, niches, ledger, out,
     rng: createRng((hash2(Math.round(r.x), Math.round(r.z), 1212) * 4294967296) >>> 0),
     at: (u, v) => roomPoint(r, u, v),
     light: (kind, x, y, z, o = {}) => void lit.push({ kind: 'glow', kit, light: { x, y, z, kind, ...o } }),
     hang: (l, p, m, turn = 0, more) => hangLamp(out, lamps, l, p, m, { x: o.x, y: floor, z: o.z, yaw: Math.atan2(ahead.x - o.x, ahead.z - o.z) + turn }, more),
   };
+  emptyRoom(x);
   fn?.(x);
-  const laid = Object.values(out).flat().filter((g) => !isWash(g));
-  ledger.add(laid);
+  const all = (): THREE.BufferGeometry[] => Object.values(out).flat().filter((g) => !isWash(g));
+  const own = all();
+  ledger.add(own);
+  roomWindows(x); // (2026-12-31: a house's outer walls have windows, where its own builder left them bare)
+  const laid = all();
+  ledger.add(laid.filter((g) => !own.includes(g)));
   const done = (): Dressed[] => {
     greeble(x, !!fn); // (2026-12-14: what lies at its walls' feet and grows there, by its dungeon's tale)
     const passages = roomPassages(d, r); // (2026-12-15: nothing it lays stands in a doorway's or a window's way; render/doorClear.ts)

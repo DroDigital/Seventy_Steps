@@ -26,72 +26,106 @@ export interface Hit {
   face: Face;
 }
 
-/** A dungeon's faces in a grid over the ground plane, walked by a ray cell by cell. */
+/** A grid cell's number: any within sixty kilometres of the world's middle. */
+const cellOf = (i: number, j: number): number => (i + 32768) * 65536 + (j + 32768);
+
+/**
+ * A dungeon's faces in a grid over the ground plane, walked by a ray cell by cell. A ray tries hundreds of faces and an audit casts hundreds of
+ * thousands of rays, so what it reads of a face lies in one row of numbers (2026-12-30: by names of cells and maps of faces it took several times as long).
+ */
 export class FaceGrid {
-  private cells = new Map<string, Face[]>();
-  private stamp = new Map<Face, number>();
+  private readonly cells = new Map<number, number[]>(); // the faces of each, by their place in `all`
+  private readonly shape: Float64Array; // nine numbers a face: its first corner, and its two sides from there
+  private readonly tried: Int32Array; // the last ray each was tried by
   private ray = 0;
   readonly bounds = new THREE.Box3();
 
-  constructor(all: Face[]) {
-    for (const f of all) {
-      const xs = f.p.map((q) => q.x);
-      const zs = f.p.map((q) => q.z);
+  constructor(private readonly all: Face[]) {
+    this.shape = new Float64Array(all.length * 9);
+    this.tried = new Int32Array(all.length);
+    all.forEach((f, n) => {
+      const [a, b, c] = f.p;
+      this.shape.set([a.x, a.y, a.z, b.x - a.x, b.y - a.y, b.z - a.z, c.x - a.x, c.y - a.y, c.z - a.z], n * 9);
       for (const q of f.p) this.bounds.expandByPoint(q);
-      for (let i = Math.floor(Math.min(...xs) / CELL); i <= Math.floor(Math.max(...xs) / CELL); i++) {
-        for (let j = Math.floor(Math.min(...zs) / CELL); j <= Math.floor(Math.max(...zs) / CELL); j++) {
-          const k = `${i},${j}`;
-          (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(f);
+      const [i1, j1] = [Math.floor(Math.max(a.x, b.x, c.x) / CELL), Math.floor(Math.max(a.z, b.z, c.z) / CELL)];
+      for (let i = Math.floor(Math.min(a.x, b.x, c.x) / CELL); i <= i1; i++) {
+        for (let j = Math.floor(Math.min(a.z, b.z, c.z) / CELL); j <= j1; j++) {
+          const k = cellOf(i, j);
+          const list = this.cells.get(k);
+          if (list) list.push(n);
+          else this.cells.set(k, [n]);
         }
       }
-    }
+    });
   }
 
   /** Every face along the ray from `o` to `reach` metres off (or, with `beyond`, until `beyond` metres past the first it meets), nearest first. */
   cast(o: THREE.Vector3, dir: THREE.Vector3, reach: number, beyond = Infinity): Hit[] {
     const hits: Hit[] = [];
     this.ray++;
-    let [i, j] = [Math.floor(o.x / CELL), Math.floor(o.z / CELL)];
-    const [sx, sz] = [Math.sign(dir.x), Math.sign(dir.z)];
+    let i = Math.floor(o.x / CELL);
+    let j = Math.floor(o.z / CELL);
+    const sx = Math.sign(dir.x);
+    const sz = Math.sign(dir.z);
     const step = (s: number, d: number, c: number, p: number): number => (s === 0 ? Infinity : ((s > 0 ? c + 1 : c) * CELL - p) / d);
     const dx = sx === 0 ? Infinity : Math.abs(CELL / dir.x);
     const dz = sz === 0 ? Infinity : Math.abs(CELL / dir.z);
-    let [tx, tz] = [step(sx, dir.x, i, o.x), step(sz, dir.z, j, o.z)];
+    let tx = step(sx, dir.x, i, o.x);
+    let tz = step(sz, dir.z, j, o.z);
     let nearest = Infinity;
     for (let t = 0; t <= reach && t <= nearest + beyond; ) {
-      for (const f of this.cells.get(`${i},${j}`) ?? []) {
-        if (this.stamp.get(f) === this.ray) continue;
-        this.stamp.set(f, this.ray);
-        const d = crossing(o, dir, f);
-        if (d === null || d > reach) continue;
-        hits.push({ t: d, front: f.n.dot(dir) < 0, face: f });
-        if (d < nearest) nearest = d;
+      const here = this.cells.get(cellOf(i, j));
+      if (here) {
+        for (const n of here) {
+          if (this.tried[n] === this.ray) continue;
+          this.tried[n] = this.ray;
+          const d = this.crossing(o, dir, n * 9);
+          if (d < 0 || d > reach) continue;
+          const face = this.all[n]!;
+          hits.push({ t: d, front: face.n.dot(dir) < 0, face });
+          if (d < nearest) nearest = d;
+        }
       }
       t = Math.min(tx, tz);
       if (!isFinite(t)) break;
-      if (tx < tz) [i, tx] = [i + sx, tx + dx];
-      else [j, tz] = [j + sz, tz + dz];
+      if (tx < tz) {
+        i += sx;
+        tx += dx;
+      } else {
+        j += sz;
+        tz += dz;
+      }
     }
     return hits.sort((a, b) => a.t - b.t);
   }
-}
 
-/** Möller–Trumbore: the distance along `dir` from `o` to a face, or null. */
-function crossing(o: THREE.Vector3, dir: THREE.Vector3, f: Face): number | null {
-  const [a, b, c] = f.p;
-  const [e1x, e1y, e1z] = [b.x - a.x, b.y - a.y, b.z - a.z];
-  const [e2x, e2y, e2z] = [c.x - a.x, c.y - a.y, c.z - a.z];
-  const [px, py, pz] = [dir.y * e2z - dir.z * e2y, dir.z * e2x - dir.x * e2z, dir.x * e2y - dir.y * e2x];
-  const det = e1x * px + e1y * py + e1z * pz;
-  if (Math.abs(det) < 1e-12) return null;
-  const [sx, sy, sz] = [o.x - a.x, o.y - a.y, o.z - a.z];
-  const u = (sx * px + sy * py + sz * pz) / det;
-  if (u < -1e-6 || u > 1 + 1e-6) return null;
-  const [qx, qy, qz] = [sy * e1z - sz * e1y, sz * e1x - sx * e1z, sx * e1y - sy * e1x];
-  const v = (dir.x * qx + dir.y * qy + dir.z * qz) / det;
-  if (v < -1e-6 || u + v > 1 + 1e-6) return null;
-  const t = (e2x * qx + e2y * qy + e2z * qz) / det;
-  return t > NEAR ? t : null;
+  /** Möller–Trumbore: the distance along `dir` from `o` to the face whose numbers begin at `k`, or -1. */
+  private crossing(o: THREE.Vector3, dir: THREE.Vector3, k: number): number {
+    const s = this.shape;
+    const e1x = s[k + 3]!;
+    const e1y = s[k + 4]!;
+    const e1z = s[k + 5]!;
+    const e2x = s[k + 6]!;
+    const e2y = s[k + 7]!;
+    const e2z = s[k + 8]!;
+    const px = dir.y * e2z - dir.z * e2y;
+    const py = dir.z * e2x - dir.x * e2z;
+    const pz = dir.x * e2y - dir.y * e2x;
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (Math.abs(det) < 1e-12) return -1;
+    const sx = o.x - s[k]!;
+    const sy = o.y - s[k + 1]!;
+    const sz = o.z - s[k + 2]!;
+    const u = (sx * px + sy * py + sz * pz) / det;
+    if (u < -1e-6 || u > 1 + 1e-6) return -1;
+    const qx = sy * e1z - sz * e1y;
+    const qy = sz * e1x - sx * e1z;
+    const qz = sx * e1y - sy * e1x;
+    const v = (dir.x * qx + dir.y * qy + dir.z * qz) / det;
+    if (v < -1e-6 || u + v > 1 + 1e-6) return -1;
+    const t = (e2x * qx + e2y * qy + e2z * qz) / det;
+    return t > NEAR ? t : -1;
+  }
 }
 
 /** Where a face is drawn, if not everywhere (2026-12-25, render/vaults/vaultView.ts): a boss hall's raised roof is seen from within its dungeon alone; and what is over it outside, not from the hall nor a room that opens on it. */

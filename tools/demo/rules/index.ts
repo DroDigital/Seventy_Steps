@@ -7,6 +7,7 @@
 import type { PruneRule } from '../prune.ts';
 import * as assets from './assets.ts';
 import * as creatures from './creatures.ts';
+import * as oils from './oils.ts';
 import * as outside from './outside.ts';
 import * as render from './render.ts';
 import * as story from './story.ts';
@@ -20,7 +21,7 @@ export interface Area {
   rest: readonly string[];
 }
 
-const AREAS: readonly Area[] = [world, creatures, story, outside, render, ui, assets];
+const AREAS: readonly Area[] = [world, creatures, story, outside, render, ui, assets, oils];
 
 export const PRUNE_RULES: readonly PruneRule[] = AREAS.flatMap((a) => a.rules);
 export const REST_MODULES: readonly string[] = AREAS.flatMap((a) => a.rest);

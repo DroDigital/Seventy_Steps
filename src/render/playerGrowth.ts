@@ -80,6 +80,8 @@ export interface Growth {
   lie(n: number): { joints: Float32Array; hidden: number; radius: readonly number[]; live: boolean };
   /** The model, how each of its bones lies now, and which limbs are there: for whoever draws them elsewhere (growthShown.ts). */
   readonly flesh: { model: CreatureModel; pose: ReturnType<typeof createScratch>; on(k: number): boolean };
+  /** What is drawn of them where he is: it goes through a gate with him, and is cut by its pane as he is (stepThrough.ts). */
+  readonly meshes: readonly THREE.Object3D[];
   readonly triangles: number;
 }
 
@@ -266,6 +268,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
     },
     lie: (n) => ({ joints: living[n].state.p, hidden: living[n].of.nature.hidden, radius: living[n].cut.radius, live: living[n].state.live }),
     flesh: { model, pose: scratch, on: onHim },
+    meshes: meshes.filter((_, lod) => lod !== AHEAD),
     get triangles() { return batch.triangles; },
   };
 }

@@ -1,6 +1,6 @@
 /**
  * The mind's ears (round 80, atmosphere): what a failing mind hears that nobody else does, besides the whispers (gameAudio.ts) and the
- * steps behind (follower.ts). The ringing (a thin high pair of sines a few Hz apart, creeping in as the stress passes the Uneasy line and
+ * steps behind (follower.ts). The ringing (a thin high whine, recorded: held.ts; creeping in as the stress passes the Uneasy line and
  * rising a little with it; a heavy blow taken rings the ears a moment more), and the lantern at the hip (render/lanternLife.ts: its dips as
  * it gutters out are each a spit, its going out a hiss, its catching again a soft whump). The numbers and the recipes are
  * data/mindSounds.ts, every one hard-capped and a good way under a whisper; they follow `fx.stress` (so the Accessibility cap scales them)
@@ -11,6 +11,8 @@ import { MIND_EARS, MIND_SOUNDS } from '../../data/mindSounds';
 import type { Game } from '../../systems/components';
 import { lanternLifeGain } from '../lanternLife';
 import type { AtmAudioContext } from './atmosphereAudio';
+import { effectsOf } from './effects';
+import { hold } from './held';
 
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -51,7 +53,7 @@ export function lanternStep(s: LanternEar, gain: number): LanternCue | null {
 
 const HURT: ReadonlySet<string> = new Set(['hit', 'stagger', 'guardBreak', 'riposte', 'interrupted']);
 
-/** The ringing: made when it is first wanted (two sines into the bed, one path slow and one quick), then asked its level each frame. */
+/** The ringing: made when it is first wanted (into the bed, one path slow and one quick), then asked its level each frame. */
 function createRinging(ctx: AtmAudioContext): (stress: number, quiet: boolean) => void {
   const { e, g } = ctx;
   const R = MIND_EARS.ring;
@@ -65,13 +67,7 @@ function createRinging(ctx: AtmAudioContext): (stress: number, quiet: boolean) =
   const build = (audio: AudioContext, bed: AudioNode): { base: GainNode; strike: GainNode } => {
     const [base, strike, sum] = [audio.createGain(), audio.createGain(), audio.createGain()];
     base.gain.value = strike.gain.value = 0;
-    for (const [hz, share] of [[R.hz, R.mix[0]], [R.hz + R.beat, R.mix[1]]] as const) {
-      const [osc, level] = [audio.createOscillator(), audio.createGain()];
-      osc.frequency.value = hz;
-      level.gain.value = share;
-      osc.connect(level).connect(sum);
-      osc.start();
-    }
+    hold(audio, effectsOf(e), 'bed/ringing', { tuned: true, pan: 0.7 }).out.connect(sum);
     sum.connect(base).connect(bed);
     sum.connect(strike).connect(bed);
     return { base, strike };

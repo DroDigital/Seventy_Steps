@@ -156,6 +156,9 @@ export function canReach(g: Game, by: Entity): boolean {
   return distXZ(me, them) <= CARE.handReach && Math.abs(me.y - them.y) <= 2;
 }
 
+/** Whether a hand can be held out now by one of the two who play, or is: the press says so (ui/prompts.ts). */
+export const handOut = (g: Game): boolean => !!g.care && !g.care.over && standingPilots(g).some((id) => canReach(g, id) || g.care!.held?.by === id);
+
 /** What the press says, while a hand is offered: 'Take his arm'. */
 export function handWords(g: Game): string | null {
   const care = g.care;

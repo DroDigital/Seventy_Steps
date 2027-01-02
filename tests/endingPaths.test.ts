@@ -265,11 +265,11 @@ describe('the endings are told where they are chosen', () => {
     const { g, boss } = b;
     engage(b);
     const said = record(g, 'Notice');
-    expect(said.filter((n) => /YIELDS/.test(n.text))).toEqual([]);
+    expect(said.filter((n) => /yields/.test(n.text))).toEqual([]);
     g.ecs.c.health.get(boss)!.hp *= 0.2;
     steps(g, 3);
     steps(g, 60);
-    expect(said.filter((n) => /YIELDS/.test(n.text))).toHaveLength(1);
+    expect(said.filter((n) => /yields/.test(n.text))).toHaveLength(1);
     const at = g.ecs.c.transform.get(boss)!.pos;
     place(g, g.player.id, at.x, at.z + 4, Math.PI);
     expect(fightAction(g), 'the arena has no Gate').toBeNull();

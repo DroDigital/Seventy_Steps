@@ -50,7 +50,7 @@ const [pose, body] = [newPose(), newBody()];
 const [hilt, end] = [new THREE.Vector3(), new THREE.Vector3()];
 
 /** The frame from `from` on, within the blow's window, at which the weapon comes to `foe`, or as near as it goes. */
-function landsAt(g: Game, id: Entity, foe: Entity, weapon: string, move: string, def: MoveDef, from: number): number {
+export function landsAt(g: Game, id: Entity, foe: Entity, weapon: string, move: string, def: MoveDef, from: number): number {
   const { transform, body: bodies } = g.ecs.c;
   const [me, at, size, clip] = [transform.get(id), transform.get(foe), bodies.get(foe), clipOf(weapon, move)];
   if (!me || !at || !size || !clip) return from;

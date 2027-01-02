@@ -1,12 +1,11 @@
 /**
- * The main menu (Phase 6): the name and its lines over black, the veil's purple haunting the edges
- * (playtest round 8), then Continue (when the slot in use holds a save), New game (in a slot chosen,
- * asking before one is overwritten), Load (round 12: three slots, each a card with the ground it was left on), Settings and Credits.
- * It opens on the first key press, click or pad button (what lets a browser play the title's theme),
- * or by itself when the theme sounds without one (main.ts): nothing of it shows until then (the veil
- * says what it waits for), and then the dark draws back from the middle, the name takes fire and the
- * menu gathers out of the mist a line at a time (2026-11-27). Its choice starts the open world; the
- * title stays until the veil has covered it.
+ * The main menu (Phase 6): the name and its lines in black water (2026-12-28: ui/deep.ts, docs/TITLE.md), Continue (when the slot in use holds a
+ * save), New game (in a slot chosen, asking before one is overwritten), Load (round 12: three slots, each a card with the ground it was left on),
+ * Settings and Credits. Nothing of it shows before all is ready (titleFlow.ts). Then, by itself or on the first key press, click or pad button
+ * (what lets a browser play the title's theme), the seventy lights are thrown out of the sign to the letters, which take fire as they come, and the menu
+ * gathers under them a line at a time (2026-11-27), close behind the name (2026-12-30; a press before that hurries it, and is not lost). What hangs in the
+ * water is quiet behind the words; where it is an eye it looks at the pointer and the chosen line, whose light beats with its heart. A choice
+ * begins the dream: the words drift up and are gone as we sink.
  */
 
 import { slotParts, type SlotLine } from './titleSlots';
@@ -14,14 +13,18 @@ import { t } from '../core/i18n';
 import type { Key } from '../data/lang';
 import { DIFFICULTY_IDS, type DifficultyId } from '../data/tuning';
 import { BONE, SERIF } from './hudKit';
-import { SCALED_LAYER } from './uiScale';
+import { SCALED_LAYER, uiScale } from './uiScale';
 import { creditsPage } from './credits';
 import { saveNow } from './autosave';
+import type { Deep } from './deep';
 import { desktop } from './desktop';
 import { reducedMotion } from './menuFx';
+import { watchPointer } from './pointerWatch';
 import { button, createScreen, el, footer, LIFT_ROOM, title, type Page } from './menuKit';
 import { box } from './menuParts';
+import { glow } from '../render/deep/score';
 import { wordmark } from './logo';
+import { titlePulse } from './titlePulse';
 import { SIGNS } from './signs';
 import { listenForWake } from './titleWake';
 import { EDITION } from '../data/edition';
@@ -29,6 +32,7 @@ import { settingsPage } from './menuPages';
 import type { SettingId, Settings } from './settings';
 
 export interface TitleOptions {
+  deep: Deep; // the water it stands in
   slots(): (SlotLine | null)[]; // each slot's line, null when empty (titleSlots.ts)
   active: number; // the slot in use
   useSlot(slot: number): void;
@@ -37,28 +41,35 @@ export interface TitleOptions {
   settings: Settings;
   change(id: SettingId, v: number): void;
   saveKeys?: () => void; // keeps the keyboard's layout when rebound
-  /** Resolves when the title may open without a key press or click (its theme sounds without one). */
+  /** Resolves when all is ready and the sign is whole: from then on a key press or a click opens the title. */
+  stands: Promise<unknown>;
+  /** Resolves when it may open without one (its theme sounds, or need not). */
   byItself: Promise<void>;
   /** The title opens: its first key press or click, or by itself. */
   open(): void;
   start(fresh: boolean, close: () => void, difficulty?: DifficultyId): void;
 }
 
-/** Seconds after waking before the menu gathers in: the dark has begun to draw back from the middle, where it stands. */
-const REVEAL = 0.45;
-/** Its lines come in one after another (ms): the first after `first`, each `each` later, over `rise`. */
-const LINES = { first: 260, each: 85, rise: 720 };
+/** The menu's lines come in one after another as it opens (ms): the first after `first`, as the middle of the name is alight, each `each` later, over `rise`; or, hurried by a press, all of them in what is left within `hurried`. */
+const LINES = { first: 1150, each: 75, rise: 620, hurried: 260 };
+/** No line is taken before it can be read (ms after the opening): the key that opened the title, struck twice, is not a choice. */
+const READABLE = LINES.first + LINES.rise * 0.35;
+/** As the dream begins the words are left above us with all else, and are gone before the last of the light is: over so long (ms), and so far up (percent of the window's height). */
+const LEAVES = { name: [900, 17], menu: [700, 9] } as const;
 
-/** Where the menu lies: under the veil, which uncovers its first page and covers it all as a choice begins the dream; and over it on every other page, whose words reach the edges it haunts. */
-const [UNDER, OVER] = [5, 9];
+/**
+ * How far down the middle of the name stands, in the room over a menu that begins `menuTop` from the top, `half` the name's height (2026-12-28,
+ * asked for: it stood too high): a little under the middle of that room, nearer the menu than the window's edge, so that the two read as one
+ * thing in the water; clear of the menu, and never out of the window.
+ */
+export const nameAt = (menuTop: number, half: number): number => Math.max(half + 8, Math.min(menuTop * 0.62, menuTop - half - 14));
 
 export function showTitle(o: TitleOptions): void {
-  const black = document.createElement('div'); // the title's ground, under the menu and what haunts the edges alike
-  black.style.cssText = 'position:fixed;inset:0;z-index:4;background:#000';
-  document.body.append(black);
-  const screen = createScreen(UNDER, 'transparent', 'left:50%;top:66%;transform:translate(-50%,-50%);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;' + LIFT_ROOM); // the menu stands in the lower half; the name has the upper (round 38)
+  const { deep } = o;
+  const screen = createScreen(5, 'transparent', 'left:50%;top:66%;transform:translate(-50%,-50%);box-sizing:border-box;overflow-x:hidden;overflow-y:auto;' + LIFT_ROOM); // the menu stands in the lower half; the name has the upper (round 38)
+  const panel = screen.root.querySelector<HTMLElement>('[data-menu]')!;
   const logo = wordmark(); // the name cut in stone (round 20), made once
-  // The name: a layer of its own over the upper half, standing midway between the top of the screen and the menu under it (`settle`), so each page of the menu below can stand where it likes.
+  // The name: a layer of its own over the upper half, standing in the room over the menu (`settle`), so each page of the menu below can stand where it likes.
   const head = document.createElement('div');
   head.style.cssText = `position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .9s ease-out;font:14px/1.45 ${SERIF};color:${BONE}`;
   const headLayer = el(head, 'div', '', SCALED_LAYER);
@@ -66,61 +77,130 @@ export function showTitle(o: TitleOptions): void {
   headBox.append(logo.canvas);
   if (EDITION === 'demo') el(headBox, 'div', t('demo.tag'), `margin-top:6px;padding-left:9px;font-size:13px;letter-spacing:9px;color:${BONE}99`); // under the name, the demo says it is one (round 56)
   document.body.append(head);
-  /** The name stands midway between the top of the screen and the top of the menu, whatever lines the menu has (a saved game adds Continue and Load): clear of it, and centred in the room above it; in a window too small for both at their size it is drawn smaller to fit (round 49). */
+  /** The name stands in the room over the menu, whatever lines that has (a saved game adds Continue and Load: `nameAt`); in a window too small for both at their size it is drawn smaller to fit (round 49). The water is told where both are. */
   let settled = false;
+  let named = false; // the name shows over the page that is open
   const settle = (): void => {
-    const panel = screen.root.querySelector<HTMLElement>('[data-menu]');
-    if (!panel || !panel.offsetHeight) return;
+    if (!panel.offsetHeight) return;
     const menuTop = panel.offsetTop - panel.offsetHeight / 2; // (the panel is centred on its top by a translate)
     const room = Math.max(48, menuTop - 24); // a margin above and below the name
     logo.canvas.style.maxWidth = `min(94%, ${(room * logo.canvas.width) / logo.canvas.height}px)`; // (its height follows its width)
     const half = headBox.offsetHeight / 2;
-    headBox.style.top = `${Math.max(half + 8, menuTop / 2)}px`;
+    const middle = nameAt(menuTop, half);
+    headBox.style.top = `${middle}px`;
     if (!settled) [settled, headBox.style.transition] = [true, 'top .45s ease']; // (it glides as the page changes, but not as it first stands)
+    const [k, { offsetLeft, offsetTop, offsetWidth, offsetHeight }] = [uiScale(), logo.canvas];
+    deep.place(named ? new DOMRect(offsetLeft * k, (middle - half + offsetTop) * k, offsetWidth * k, offsetHeight * k) : null, panel.getBoundingClientRect()); // (where the name is gliding to, not where it is on its way)
+    look(false);
   };
-  const seen = new ResizeObserver(settle); // (the menu's own size changes with each page, and from nothing as the screen is first shown)
-  seen.observe(headLayer);
-  for (const panel of screen.root.querySelectorAll('[data-menu]')) seen.observe(panel);
-  const showHead = (on: boolean): void => void (head.style.opacity = on ? '1' : '0');
-  screen.onClose = () => (head.remove(), black.remove());
-  /** Where a page stands and whether the name shows above it, set as the page is built. A page with a height of its own (the settings, the credits) takes the screen, with room about it for what haunts the edges; the title's own lie under the name. */
+  /** What hangs in the water looks at the chosen line; a line newly chosen sends a ring out through it. */
+  const look = (chosen: boolean): void => {
+    const on = document.activeElement;
+    if (!on || !panel.contains(on)) return;
+    const line = on.getBoundingClientRect();
+    deep.lean(line.left + line.width / 2, line.top + line.height / 2, chosen);
+  };
+  screen.root.addEventListener('focusin', () => look(true));
+  const seen = new ResizeObserver(settle); // (the menu's own size changes with each page)
+  for (const part of [headLayer, panel]) seen.observe(part);
+  const showHead = (on: boolean): void => {
+    named = on;
+    head.style.opacity = on ? '1' : '0';
+  };
+  const unwatched = watchPointer((at) => deep.look(at));
+  screen.onClose = () => {
+    seen.disconnect();
+    unwatched();
+    head.remove();
+  };
+  /** The light under the chosen line beats with the heart behind it (ui/lightLook.ts reads `--beat`). */
+  let beat = -1;
+  const lives = (): void => {
+    if (!panel.isConnected) return;
+    const beats = titlePulse.beats();
+    const now = reducedMotion() ? 0 : Math.round(glow(beats) * 40) / 40;
+    if (now !== beat) panel.style.setProperty('--beat', String((beat = now)));
+    requestAnimationFrame(lives);
+  };
+  /** Where a page stands and whether the name shows above it, set as the page is built. A page with a height of its own (the settings, the credits) takes the screen; the title's own lie under the name. */
   const placed = (page: Page, top: string, name: boolean): Page => {
     const build = page.build.bind(page);
     page.build = (p) => {
       Object.assign(p.style, { top, width: `min(${page.wide ?? 560}px,94%)`, height: page.high ? `min(${page.high}px,90%)` : '', maxHeight: page.high ? '90%' : '66%' });
-      screen.root.style.zIndex = String(page === main ? UNDER : OVER);
       showHead(name);
       build(p);
     };
     return page;
   };
+  /** The words are left above us as we sink, thinning into the water (where nothing is to move, they only thin). */
+  const drift = (el: HTMLElement, [ms, up]: readonly [number, number]): void => {
+    const [blur, far] = reducedMotion() ? [0, 0] : [9, up];
+    const base = getComputedStyle(el).transform;
+    const at = base === 'none' ? '' : base;
+    el.animate(
+      [{ opacity: getComputedStyle(el).opacity, filter: 'blur(0)', transform: `translateY(0) ${at}` }, { opacity: 0, filter: `blur(${blur}px)`, transform: `translateY(-${far}vh) ${at}` }],
+      { duration: ms, easing: 'cubic-bezier(.5,.02,.75,.4)', fill: 'forwards' }, // (as fast as the water goes by: render/deep/moment.ts)
+    );
+  };
   let begun = false;
   const begin = (fresh: boolean, difficulty?: DifficultyId): void => {
     if (begun) return;
     begun = true;
-    screen.root.style.zIndex = String(UNDER);
+    screen.root.inert = true;
+    drift(panel, LEAVES.menu);
+    if (named) drift(head, LEAVES.name);
     o.start(fresh, () => screen.close(true), difficulty);
   };
   let awake = false;
   let entering = true; // the menu's first coming, line by line (not when a page goes back to it)
+  let readable = Infinity; // when a line may be taken (performance.now())
+  const coming: Animation[] = []; // its lines on their way in, and the light under the first
+  /** A press before the menu stands is not lost: what is left of its coming is gone in a moment. */
+  const hurry = (): void => {
+    for (const a of coming.splice(0)) {
+      const left = Number(a.effect?.getComputedTiming().endTime ?? 0) - Number(a.currentTime ?? 0);
+      if (left > LINES.hurried) a.updatePlaybackRate(left / LINES.hurried);
+    }
+    readable = Math.min(readable, performance.now() + LINES.hurried * 0.6);
+  };
+  /** The title opens: the menu is laid out at once, unseen, for the name stands by it, and the lights must know where the letters are. */
   const wake = (): void => {
     if (awake) return;
     awake = true;
     stopListening();
     o.open();
-    logo.play(); // the letters take fire as the dark draws back
-    setTimeout(() => screen.show(main), REVEAL * 1000); // the name and the menu come in together, settled in place before they show
+    const at = performance.now();
+    readable = at + READABLE;
+    const early = (e: Event): void => {
+      if (performance.now() >= readable) return screen.root.removeEventListener('click', early, true);
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      hurry();
+    };
+    screen.root.addEventListener('click', early, true);
+    screen.show(main);
+    const light = panel.querySelector('.glide')?.animate([{ opacity: 0 }, {}], { duration: LINES.rise, delay: LINES.first, easing: 'ease-out', fill: 'backwards' }); // (the light under the first line comes in with it, not before)
+    if (light) coming.push(light);
+    settle();
+    titlePulse.begin(at);
+    lives();
+    logo.play(at);
+    deep.open(logo.spots(), at);
   };
-  const stopListening = listenForWake(wake);
+  let stopListening = (): void => undefined;
+  void o.stands.then(() => {
+    if (!awake) stopListening = listenForWake(wake);
+  });
   void o.byItself.then(wake);
   /** The menu's lines gather one after another, the first time it stands. */
   const gather = (menu: HTMLElement): void => {
-    if (!entering || reducedMotion()) return;
+    if (!entering) return;
     entering = false;
-    [...menu.children].forEach((line, i) => (line as HTMLElement).animate(
-      [{ opacity: 0, filter: 'blur(7px)', transform: 'translateY(7px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+    const [blur, far] = reducedMotion() ? [0, 0] : [7, 7];
+    [...menu.children].forEach((line, i) => coming.push((line as HTMLElement).animate(
+      [{ opacity: 0, filter: `blur(${blur}px)`, transform: `translateY(${far}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
       { duration: LINES.rise, delay: LINES.first + i * LINES.each, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' },
-    ));
+    )));
   };
   const main: Page = placed({
     build(p) {

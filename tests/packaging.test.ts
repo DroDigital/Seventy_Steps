@@ -79,6 +79,58 @@ describe('the scripts', () => {
     }
   });
 
+  it('packs individual taskbar and Dock sizes and reuses the 256 px image for the game window', () => {
+    const root = mkdtempSync(join(tmpdir(), 'seventy-icons-'));
+    try {
+      // Run the real writer away from the developer's build and dist directories.
+      mkdirSync(join(root, 'desktop'), { recursive: true });
+      mkdirSync(join(root, 'dist'), { recursive: true });
+      writeFileSync(join(root, 'package.json'), '{"type":"module"}');
+      writeFileSync(join(root, 'dist/index.html'), '');
+      for (const file of ['icon.js', 'seventyLights.js', 'makeIcon.js']) {
+        writeFileSync(join(root, 'desktop', file), read(`desktop/${file}`));
+      }
+      const run = spawnSync(process.execPath, [join(root, 'desktop/makeIcon.js')], { env: process.env, encoding: 'utf8' });
+      expect(run.status, run.stderr).toBe(0);
+      const bytes = (file: string) => readFileSync(join(root, file));
+      const view = (data: Uint8Array) => new DataView(data.buffer, data.byteOffset, data.byteLength);
+      const ico = bytes(pkg.build.win.icon);
+      const dir = view(ico);
+      expect(dir.getUint16(2, true)).toBe(1);
+      const widths: number[] = [];
+      for (let i = 0; i < dir.getUint16(4, true); i++) {
+        const entry = 6 + 16 * i;
+        const width = ico[entry] || 256;
+        const offset = dir.getUint32(entry + 12, true);
+        const end = offset + dir.getUint32(entry + 8, true);
+        expect(end).toBeLessThanOrEqual(ico.length);
+        if (width === 256) expect(ico.subarray(offset, end)).toEqual(bytes('dist/window-icon.png'));
+        else expect(dir.getUint32(offset + 4, true)).toBe(width); // DIB width
+        widths.push(width);
+      }
+      expect(widths).toEqual([16, 20, 24, 32, 40, 48, 64, 96, 128, 256]);
+
+      const mac = bytes(pkg.build.mac.icon);
+      const data = view(mac);
+      expect(String.fromCharCode(...mac.subarray(0, 4))).toBe('icns');
+      expect(data.getUint32(4)).toBe(mac.length);
+      const slots: Record<string, number> = {};
+      for (let offset = 8; offset < mac.length;) {
+        const size = data.getUint32(offset + 4);
+        expect(size).toBeGreaterThan(32);
+        expect(offset + size).toBeLessThanOrEqual(mac.length);
+        const tag = String.fromCharCode(...mac.subarray(offset, offset + 4));
+        slots[tag] = data.getUint32(offset + 8 + 16); // width in PNG's IHDR
+        offset += size;
+      }
+      expect(slots).toEqual({ icp4: 16, icp5: 32, icp6: 64, ic07: 128, ic08: 256, ic09: 512, ic10: 1024, ic11: 32, ic12: 64, ic13: 256, ic14: 512 });
+      expect(view(bytes(pkg.build.icon)).getUint32(16)).toBe(1024);
+      expect(view(bytes('build/icon-mac.png')).getUint32(16)).toBe(1024);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('refuses a Steam build that carries no app id, and lets an itch build through (2026-12-08)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'seventy-release-'));
     const [withId, without] = [join(dir, 'with-id.json'), join(dir, 'without.json')];

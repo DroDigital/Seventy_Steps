@@ -7,6 +7,8 @@ import { OUTSIDE_LINES } from '../outside';
 import { mergeStoryTables } from '../table';
 import { TALKS } from '../talks';
 import { tableIn } from '../tongues';
+import { ES_TRAPS } from './traps';
+import { ES_WANDERERS } from './wanderers';
 import { ES_WAYS } from './ways';
 import { ES_ARMS } from './arms';
 import { ES_WARES } from './wares';
@@ -65,4 +67,6 @@ export const ES_STORY: StoryBook = {
   talks: tableIn(TALKS, 'es'),
   care: tableIn(CARE_LINES, 'es'),
   outside: tableIn(OUTSIDE_LINES, 'es'),
+  traps: ES_TRAPS,
+  wanderers: ES_WANDERERS,
 };

@@ -7,7 +7,7 @@
 
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
-import { SKIN_BONE } from '../shaders/skin';
+import { SKIN_BONE, SKIN_HEADER } from '../shaders/skin';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
 import { MORPHS_MOST, morphNames } from './modelMorphs';
 
@@ -149,6 +149,8 @@ export function swells(model: CreatureModel): boolean {
   if (v === undefined) swollen.set(model, (v = [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'))));
   return v;
 }
+/** The numbers in a row of its: its state, then its bones. */
+export const rowLength = (model: CreatureModel): number => (SKIN_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
 
 /** What a chain's bone carries between frames: where its tip is and how fast it goes (world); and its garments' cloth (modelDrape.ts). */
 export interface ChainState { tip: Float32Array; vel: Float32Array; live: boolean; phase: number; drape: DrapeState }

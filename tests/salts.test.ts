@@ -228,7 +228,7 @@ describe('what is known of them', () => {
     expect(knowsSalt(g, 'potash')).toBe(false);
     learnSalt(g, 'potash');
     learnSalt(g, 'potash');
-    expect(said.map((n) => n.text)).toEqual(['PERMANGANATE OF POTASH · ITS VIOLET FLAME GOES UP ALL AT ONCE']);
+    expect(said.map((n) => n.text)).toEqual(['Permanganate of potash · Its violet flame goes up all at once']);
     expect(saltName(g, 'potash')).toBe('Permanganate of potash');
     expect(saltName(g, 'copper')).toBe('Blue crystals');
   });

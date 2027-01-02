@@ -52,7 +52,7 @@ export function castSkin(skin: FigureSkin, shown: () => boolean, carries: boolea
   };
 }
 
-/** Puts what hangs on a figure and is drawn as a part of its own among the solids that cast: all but what shines, what is clear, and the investigator's lantern, which would stand in its own light. */
+/** Puts what hangs on a figure and is drawn as a part of its own among the solids that cast: all but what shines and what is clear. A lantern has an outline of its own for it (render/lanternShape.ts), and stands in no light of its own flame. */
 export function castParts(f: Figure, carries: boolean): void {
   const skins = new Set<THREE.Object3D>(f.skin ? [f.skin.mesh, ...(f.skin.mesh.parent instanceof THREE.LOD ? f.skin.mesh.parent.children : [])] : []);
   const walk = (o: THREE.Object3D): void => {
@@ -67,4 +67,5 @@ export function castParts(f: Figure, carries: boolean): void {
     for (const c of o.children) walk(c);
   };
   walk(f.root);
+  if (!carries) f.lamp?.cast?.layers.enable(LANTERN_CASTER);
 }

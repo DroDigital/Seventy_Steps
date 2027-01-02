@@ -24,7 +24,7 @@ export const SHIP_MIX = {
   wash: 0.16, // the water along her side at full speed
   washFull: 13, // m/s
   washRange: 48,
-  washHz: [500, 1500], // where the wash's band lies, dead slow and at full speed
+  washHz: [1000, 3000], // Hz the wash's top is let through to, dead slow and at full speed
   bell: 0.3,
   whistle: 0.55,
   whistleRange: 260,

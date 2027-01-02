@@ -42,6 +42,7 @@ const LEVEL = [128, 128, 128, 255]; // a layer not yet made: no slope, a cavity 
 const layers: Layer[] = [];
 const queue: number[] = []; // the layers asked for and not yet made, oldest first
 const byKey = new Map<string, number>();
+const ahead = new Map<string, Uint8Array>(); // sets made off the page's thread, whose layers nobody has asked for yet
 let data = new Uint8Array(0);
 let texture: THREE.DataArrayTexture | null = null;
 let sent = false; // whether the array has gone to the GPU once: until it has, a layer made goes with it whole (three uploads only the layers asked for once any are)
@@ -87,9 +88,28 @@ function want(i: number): void {
   const l = layers[i];
   room(i + 1);
   if (l.made || l.queued) return;
+  const key = `${l.kind}:${l.seed}`;
+  const bytes = ahead.get(key);
+  if (bytes) {
+    ahead.delete(key);
+    return put(i, bytes);
+  }
   l.queued = true;
   queue.push(i);
   reliefStats.pending = queue.length;
+}
+
+/** The set of `kind` with `seed` as it was made elsewhere (render/madeAhead.ts), kept for the layer it is, and laid in it at once where that waits. */
+export function keepForm(kind: TextureKind, seed: number, bytes: Uint8Array): void {
+  const key = `${kind}:${seed}`;
+  const i = byKey.get(key);
+  const l = i === undefined ? undefined : layers[i];
+  if (l?.made) return;
+  if (!l?.queued) return void ahead.set(key, bytes);
+  queue.splice(queue.indexOf(i!), 1);
+  reliefStats.pending = queue.length;
+  [l.queued, l.job] = [false, undefined];
+  put(i!, bytes);
 }
 
 /** One step of the oldest set waiting; true when a set was finished. */

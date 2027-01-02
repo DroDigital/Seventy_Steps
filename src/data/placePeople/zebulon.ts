@@ -218,7 +218,7 @@ export const ZEBULON: PlacePerson = {
 
   mutters: [
     '[through his fingers] Mmf. [pause] Not yit. Not yit.',
-    seen('His shoulders jerk, like those of somebody with the hiccups. He holds his mouth shut with both hands until it is over.'),
+    seen('His shoulders jerk, as with the hiccups. He holds his mouth shut with both hands until it is over.'),
     "[wandering] Set daown, set daown. I dun't bite. It's only the singin'.",
     "[listening] Was that ourn? [pause] No.",
   ],

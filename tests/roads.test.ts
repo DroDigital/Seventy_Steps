@@ -263,6 +263,7 @@ describe('everybody can be won back', () => {
     // (and what was done to somebody who is nowhere any more is said aloud where they stood: systems/sayAloud.ts)
     const aloud = (id: string): boolean => {
       const g = createWorldGame();
+      g.overworld!.slain.add('boss:keziah_mason'); // (the stair is open: whoever was wronged beyond it was wronged by somebody who could go there)
       return deed(g, id) && aloudNow(g).some((x) => x.deed === id && sayAloud(g, x)) && isTurned(g, id);
     };
     const missing = hurts.filter((id) => !back.has(id) && !never(id) && !aloud(id)).sort();

@@ -23,7 +23,7 @@ describe("a point of interest's chest or flask is never set in a house's wing, b
     for (const s of allPoiSites()) {
       const region = REGIONS.find((r) => r.id === s.def.region)!;
       const houses = [...regionPlan(region).props.values()].flat().filter((p) => p.kind === 'house');
-      for (const at of [s.chest, s.flask]) {
+      for (const at of [s.chest, s.flask, s.vessel]) {
         if (!at) continue;
         for (const h of houses) for (const c of houseSolids(h)) if (within(c, at.x, at.z, MARGIN)) shut.push(`${s.def.id} at ${at.x.toFixed(1)},${at.z.toFixed(1)}`);
       }

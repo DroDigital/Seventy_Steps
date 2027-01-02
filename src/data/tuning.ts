@@ -80,7 +80,7 @@ export const LIGHT = {
   ambient: [0.19, 0.19, 0.21] as Vec3,
   nightAmbient: [0.034, 0.041, 0.04] as Vec3, // night: a faint cold ambient...
   nightMoon: [0.38, 0.43, 0.47] as Vec3, // ...a dim cold moon, so houses, trees and stones beyond the lantern read as shapes...
-  nightMoonDir: [-0.55, 0.62, 0.4] as Vec3, // ...high enough in the sky to find the ground as well as walls and pillars (round 32: it was low, and the land beyond the lantern lay in the dark)
+  nightMoonDir: [-0.55, 0.62, 0.4] as Vec3, // ...where it stands until the night's own course places it (data/moonlight.ts MOON_KEY; render/nightFx.ts)
   glowRange: 14, // metres lit by the anomaly
   glowIntensity: 1.3,
   echoGlowRange: 6, // a dropped Echo's faint light
@@ -92,14 +92,15 @@ export const LIGHT = {
 
 /** The investigator's lantern: a warm point light at the hip, the night's only real light. */
 export const LANTERN = {
-  color: [1, 0.82, 0.58] as Vec3,
-  intensity: 2.1, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts)
+  color: [1, 0.74, 0.4] as Vec3, // plain oil's, by the flame (2026-12-28: [1, 0.82, 0.58], which the moon's cold light on the same ground greyed from two metres on; data/lanternLook.ts has the special oils' and what each turns to at the rim)
+  intensity: 2.29, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts); 2026-12-28: 2.1 before, and as bright to the eye as that with its deeper colour
   indoors: { // The light cast under a dungeon roof (render/dungeonLantern.ts)
     gain: 0.55, // share of outdoor brightness in an unlit passage
     litGain: 0.28, // share where the room's own lamps light the way
     fullLight: 0.65, // incident luma for the full reduction
-    neutral: 0.55, // how far the cast light moves toward grey at the same brightness
+    neutral: 0.42, // how far the cast light moves toward grey at the same brightness (2026-12-28: 0.55 of a paler light; no moon cools it here)
     reach: 0.7, // share of the current range, including the lens and supernatural darkness
+    oil: { gain: 0.72, reach: 0.95 }, // and both while a special oil burns in it (2026-12-28): it lights a room as far as what it does there
     ease: 4, // per second, across thresholds and between pools of light
   },
   court: 0.45, // and in the open, in a horror's court, where that court's great lights light the way (2026-12-27: it burnt whole on top of them, and the ground at the investigator's feet outshone the horror)
@@ -180,7 +181,8 @@ export const SANITY = {
   firstSight: { lesser: 0, greater: 6, named: 9, great_old_one: 13, outer_god: 15, ally: 0 }, // sanity lost on first sight, by tier (round 58: was 0, 4, 6, 10, 12)...
   muffled: 0.35, // share of a roar's toll that carries through a wall (round 12: whole, from 12 m)
   together: 240, // ...but of those first seen within this many frames of each other, only the greatest (round 12)
-  cries: 45, // seconds a cry or a gaze is held to have to do with a mind that is broken now (the word after a death: deathNotes.ts)
+  cries: 45, // seconds a cry or a gaze is held to have to do with a mind that is broken now (the word after a death: deathNotes.ts)...
+  cryLeast: 3, // ...and points it must have taken in them: a roar's edge, or one muffled by a wall, is not what broke anybody
   volley: 75, // frames in which landed blows take the mind once: the greatest of them (a barrage's bolts, a swarm's bites; round 12)
   dealt: [1, 0.95, 0.9, 0.85], // damage multipliers by band: a failing mind hits weaker at every band below Lucid, and Unmoored can barely lift its arm (2026-11-28: Uneasy and Fractured hit harder, 1.1 and 1.2)
   taken: [1, 1.1, 1.25, 1.35], // ...and is hit harder (round 23: Unmoored took 1.5, and now suffers more besides, so a little less of it here)
@@ -279,6 +281,7 @@ export const INPUT = {
   flickCooldown: 12, // steps between flick switches
   stickFlick: 0.7, // right-stick flick threshold...
   stickRearm: 0.35, // ...and the level it must return under before the next flick
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
 };
 
 /** Hit feedback and figure animation in the renderer. */
@@ -345,3 +348,4 @@ export * from './lifeTuning';
 export * from './playTuning';
 export * from './slumberTuning';
 export * from './coopTuning';
+export * from './rainTuning';

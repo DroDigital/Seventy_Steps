@@ -70,6 +70,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  whole?: true; // nothing breaks it, though its like would break (world/breakables.ts): a jar of lead, a thing its tale needs (2026-12-28)
   boxed?: boolean; // a secret's piece (2026-12-25): the world holds the model's own boxes, so an arch is walked through and a tree is its trunk (`worldColliders`)
   hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
@@ -238,6 +239,16 @@ export function colliderReach(p: Prop): number {
   const bs = cs.map(colliderBounds);
   if (bs.length === 1) return Math.max(bs[0]!.x1 - bs[0]!.x0, bs[0]!.z1 - bs[0]!.z0) / 2;
   return Math.max(...bs.flatMap((b) => [Math.abs(b.x0 - p.x), Math.abs(b.x1 - p.x), Math.abs(b.z0 - p.z), Math.abs(b.z1 - p.z)]));
+}
+
+/** `colliderReach`, worked out once for each prop: for a search that asks it of the same ones over and over, none of them being turned or moved meanwhile. */
+export function reaches(): (p: Prop) => number {
+  const known = new Map<Prop, number>();
+  return (p) => {
+    let r = known.get(p);
+    if (r === undefined) known.set(p, (r = colliderReach(p)));
+    return r;
+  };
 }
 
 // The foot of a built wall can be wider than its shaft. The longitudinal

@@ -37,8 +37,12 @@ export function waterAbout(ground: (x: number, z: number) => number, x: number, 
   return false;
 }
 
+/** What a mirror's view of the world is drawn to: the water's, and a hall's (render/mirrorView.ts). */
+export const mirrorPicture = (width: number, height: number): THREE.WebGLRenderTarget =>
+  new THREE.WebGLRenderTarget(width, height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
+
 export function createReflection(): Reflection {
-  const target = new THREE.WebGLRenderTarget(Math.round(RENDER.width / 2), Math.round(RENDER.height / 2), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
+  const target = mirrorPicture(Math.round(RENDER.width / 2), Math.round(RENDER.height / 2));
   const mirror = new THREE.PerspectiveCamera();
   mirror.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const dir = new THREE.Vector3();

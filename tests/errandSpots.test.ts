@@ -46,7 +46,7 @@ function drawn(p: Prop, region: string): THREE.Mesh[] {
 
 describe('where a thing sent for lies', () => {
   it('each has its place, a few steps from the hoard, the oil and the keepsake', () => {
-    expect(spots).toHaveLength(18); // the twelve of the doors, and the six of those who wait at the places
+    expect(spots).toHaveLength(19); // the twelve of the doors, and the seven of those who wait at the places
     for (const { id, site, at } of spots) {
       expect(at, id).toBeTruthy();
       for (const q of [site.chest, site.flask, site.keep]) if (q) expect(Math.hypot(at.x - q.x, at.z - q.z), id).toBeGreaterThanOrEqual(ERRAND_SPOT.near);

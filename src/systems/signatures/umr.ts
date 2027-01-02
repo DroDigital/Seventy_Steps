@@ -18,7 +18,7 @@ export const UMR_SIGNATURE: Signature = {
     if (g.overworld && !g.ecs.c.combatant.get(e)?.showcase) return yielded(g, e);
     if (f.sig.told) return;
     f.sig.told = 1; // round 70: the offer was only a prompt within eight metres, and a blow in the middle of a fight finished it unseen
-    g.events.emit('Notice', { text: t('sig.umrYields') });
+    g.events.emit('Notice', { text: t('sig.umrYields'), mark: 'gate' });
   },
   status: (_g, _e, f) => (yields(f) ? t('sig.yields') : null),
 };

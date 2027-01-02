@@ -33,7 +33,7 @@ describe('the sky pass of the atmosphere hub (round 80)', () => {
       for (let i = 0; i < n; i++) {
         worldUniforms.uLightColor.value.set(0.5, 0.5, 0.5);
         post.uniforms.uFogAir.value.set(0.01, 1, 0.8, 0);
-        u.uOpen.value = enclosed ? 0 : 1;
+        u.uOpen.value = u.uAbove.value = enclosed ? 0 : 1;
         pass.update(camera, (t += 0.1), enclosed, 1);
       }
     };

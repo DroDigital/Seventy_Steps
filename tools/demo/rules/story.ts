@@ -97,6 +97,8 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('achievements', kept('achievements')),
   ...storyTable('rooms', kept('dungeons')),
   ...storyTable('ways', kept('arenas')),
+  ...storyTable('traps', kept('dungeons')),
+  ...storyTable('wanderers', kept('wanderings')),
   ...storyTable('lore', (id) => id !== 'cthulhu' && !hintsLeftOut.has(id)),
 ];
 

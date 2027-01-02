@@ -63,6 +63,6 @@ export function candleSystem(g: Game): void {
     if (ow.candles.has(c.id) || distXZ(c, me) > CANDLE.light) continue;
     ow.candles.add(c.id);
     g.events.emit('CandleLit', { id: c.id, x: c.x, z: c.z });
-    g.events.emit('Notice', { text: t('n.candle') });
+    g.events.emit('Notice', { text: t('n.candle'), mark: 'light' });
   }
 }

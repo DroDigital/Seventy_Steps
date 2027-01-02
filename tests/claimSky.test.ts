@@ -7,8 +7,11 @@ import { createMoments, LAST_MINUTES, MINUTES } from '../src/render/moments';
 import { CLAIM_BUD_GLSL, CLAIM_COLOURS, CLAIM_LOOK_GLSL } from '../src/render/shaders/claimLook';
 import { CLAIM_DOME_GLSL, CLAIM_MARK } from '../src/render/shaders/claimDome';
 import { CLAIM_MARCH_FRAG } from '../src/render/shaders/claimMarch';
+import { COVERS_SKY, OVER_SKY } from '../src/render/far/farLights';
+import { farShared } from '../src/render/far/farShared';
+import { FAR_BODY_FRAG } from '../src/render/shaders/farBody';
+import { FAR_LIGHT_FRAG, FAR_VEIL_FRAG } from '../src/render/shaders/farVeil';
 import { SKY_FRAG } from '../src/render/shaders/sky';
-import { SKYLINE_FRAG } from '../src/render/skylineShader';
 
 const SHARES = ['shown', 'dark', 'dust', 'open', 'blend', 'near', 'past', 'figure', 'head', 'shaft', 'hush', 'bud'] as const;
 const numbers = (s: ClaimState): Record<string, number> => Object.fromEntries([...Object.entries(s).filter(([, v]) => typeof v === 'number'), ...s.petals.map((v, i) => [`petal ${i}`, v])]) as Record<string, number>;
@@ -181,7 +184,12 @@ describe('its shaders', () => {
     expect(CLAIM_MARK).toBeLessThan(0.31);
     expect(CLAIM_DOME_GLSL).toContain(CLAIM_MARK.toFixed(4));
     expect(SKY_FRAG).toContain('claimOver(d, col)');
-    expect(SKYLINE_FRAG).toContain('whole(farOutline())');
+    // what hides it is whole or not there, pixel by pixel, and says by its alpha that it is the land; a light before it, and a film one sees through, leave the mark be
+    for (const frag of [FAR_BODY_FRAG, FAR_VEIL_FRAG]) for (const [, what] of frag.matchAll(/gl_FragColor = (.*);/g)) expect(what, what).toMatch(/^overSky\(|^vec4\(shown \* keep, hides \* keep\)$/);
+    expect(FAR_LIGHT_FRAG).not.toContain('overSky');
+    expect(farShared.uClaimed).toBe(CLAIM_OPEN);
+    expect([COVERS_SKY.blendEquationAlpha, COVERS_SKY.blendSrcAlpha, COVERS_SKY.blendDstAlpha]).toEqual([THREE.MaxEquation, THREE.OneFactor, THREE.OneFactor]);
+    expect([OVER_SKY.blendSrcAlpha, OVER_SKY.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor]);
   });
 
   it('has not a word in it for the demo to leak or a translator to miss', () => {

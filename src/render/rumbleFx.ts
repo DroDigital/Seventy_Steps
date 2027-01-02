@@ -2,7 +2,7 @@
  * The game felt in the hands (2026-11-03): the controller's rumble for what the eye and ear already
  * have. A blow of the investigator's lands as a buzz that thickens with its weight (the same weight the
  * impact's sound and sparks take: audio/impact.ts); a wound taken thuds by its share of their health; a
- * parry rings sharp, a guard thumps, a guard broken shakes; the revolver kicks; the ground struck near
+ * parry rings sharp, a wound by its place on them falls to the grip on that side, a guard thumps, a guard broken shakes; the revolver kicks; the ground struck near
  * rolls by its distance; a mount's wheel over a log thuds; a horror's roar, its phases and its fall are long rolls; near death the heart
  * (feel.ts) beats in the palms. Felt only while a pad is the device in hand and at the Vibration setting
  * (Settings › Accessibility); the recipes are `RUMBLE` (data/rumble.ts). No Three.js: the events only.
@@ -12,11 +12,12 @@ import { deviceInUse } from '../core/device';
 import { createRumbler, type Rumbler } from '../core/rumble';
 import type { V3 } from '../core/geom';
 import { RUMBLE, type PulseSpec } from '../data/rumble';
-import { HURT, IMPACT } from '../data/tuning';
+import { HURT, IMPACT, SIM } from '../data/tuning';
 import type { Game, GameEvents } from '../systems/components';
 import { blowWeight, landedBlow, LANDS } from './audio/impact';
 import { HEART } from './feel';
 import { landReader } from './models/modelMarks';
+import { STRUCK_MATE, struckHimReader, type StruckHim } from './struckHim';
 
 export interface RumbleFx {
   /** Mixes and sends this frame's rumble; `gain` is the Vibration setting, `held` stops it (a pause, a menu, the title). */
@@ -62,7 +63,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     if (e.damage <= 0) return;
     if (e.lingering) return add(RUMBLE.lingering);
     const max = g.ecs.c.health.get(me())?.max ?? 100;
-    add(between(RUMBLE.hurt[0], RUMBLE.hurt[1], e.damage / (max / 3)));
+    add(between(RUMBLE.hurt[0], RUMBLE.hurt[1], e.damage / (max / 3)), RUMBLE.struck.thud);
   });
   events.on('Shot', (e) => void (e.shooter === me() && add(RUMBLE.shot)));
   events.on('DryFire', (e) => void (e.entity === me() && add(RUMBLE.dryFire)));
@@ -85,6 +86,19 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
   events.on('WayOmen', (e) => omen(e.shake));
   events.on('Foreboding', (e) => omen(e.shake));
 
+  /** Where a blow met him (docs/IMPACT.md §4): the grip on that side has the most of it. */
+  const read = who ? struckHimReader(0.2, STRUCK_MATE) : struckHimReader();
+  const struck = (s: StruckHim): void => {
+    const tr = g.ecs.c.transform.get(me());
+    if (!tr || s.guarded) return;
+    const right = Math.max(-1, Math.min(1, ((s.at.x - tr.pos.x) * -Math.cos(tr.yaw) + (s.at.z - tr.pos.z) * Math.sin(tr.yaw)) / 0.2));
+    const place = s.zone === 'armR' || s.zone === 'armL' ? 'arm' : s.zone === 'legR' || s.zone === 'legL' ? 'leg' : s.zone;
+    for (const p of RUMBLE.struck[place]) {
+      const [left, rest] = [1 - p.side * Math.max(0, right), 1 - p.side * Math.max(0, -right)];
+      add({ ...p, strong: p.strong * left, weak: p.weak * rest }, 0.35 + 0.65 * Math.min(1, s.weight), p.after);
+    }
+  };
+
   const landed = landReader(Infinity); // (read every frame, whatever clock its marks keep)
 
   let beats = HEART.beats;
@@ -96,6 +110,7 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     },
     update(gain, held) {
       const t = now();
+      for (const s of read(g.frame / SIM.hz)) struck(s);
       for (const l of landed(0)) if (l.hard * l.height >= RUMBLE.landing) ground(l, Math.min(1, 0.35 + l.hard) * Math.min(1, l.height / 8)); // a great body's weight come down (2026-12-24)
       if (HEART.beats !== beats) { // a stroke of the heart near death, and its softer second
         beats = HEART.beats;

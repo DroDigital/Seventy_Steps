@@ -105,7 +105,7 @@ describe('a soft body', () => {
 
   it("puts the hybrid's lantern away from the frame it is thrown to the throw's end, and in no other clip", () => {
     const m = read('innsmouth_hybrid');
-    expect(morphNames(m)).toEqual(['stowed']);
+    expect(morphNames(m)).toEqual(['stowed', 'bare']); // (and his cap, which one of them loses on the North Wharf: below)
     const pose = createPose(m.bones.length);
     const thrown = m.clips.get('hybrid_lantern')!;
     const at = thrown.markers.loose[0];
@@ -118,6 +118,22 @@ describe('a soft body', () => {
     for (const clip of m.clips.values()) if (clip !== thrown) for (const f of [0, clip.frames / 2, clip.frames]) {
       sampleClip(clip, f, pose);
       expect(pose.morph[0]).toBe(0);
+    }
+  });
+
+  it("draws a hybrid's own cap in while the one struck off him lies on the planks and is in his hand, and in no other clip", () => { // render/careActs/hats.ts
+    const m = read('innsmouth_hybrid');
+    const pose = createPose(m.bones.length);
+    const struck = m.clips.get('hybrid_hat')!;
+    const off = (f: number): number => {
+      sampleClip(struck, f, pose);
+      return pose.morph[1]!;
+    };
+    for (const f of [2, 40, 80, 104]) expect(off(f), `frame ${f}`).toBeCloseTo(1, 3);
+    for (const f of [0, 106, struck.frames]) expect(off(f), `frame ${f}`).toBe(0);
+    for (const clip of m.clips.values()) if (clip !== struck) for (const f of [0, clip.frames / 2, clip.frames]) {
+      sampleClip(clip, f, pose);
+      expect(pose.morph[1], `${clip.name} at ${f}`).toBe(0);
     }
   });
 

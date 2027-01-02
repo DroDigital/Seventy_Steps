@@ -52,7 +52,7 @@ function fakeAudio() {
   const bed = new Gain();
   const plays: { set: unknown; o: { gain?: number; pan?: number } }[] = [];
   const sampler = { buffer: () => ({ duration: 30 }), settled: () => true, load: async () => undefined, forget: () => undefined, play: (set: unknown, o: { gain?: number; pan?: number }) => (plays.push({ set, o }), true) } as unknown as Sampler;
-  const e = { ctx, bed } as unknown as AudioEngine;
+  const e = { ctx, bed, onStart: () => undefined } as unknown as AudioEngine; // (no recorded effect comes: these are the found recordings' beds)
   return { made, e, sampler, plays };
 }
 
@@ -77,6 +77,29 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     expect(made.pans.length).toBe(4); // surf and frogs, twice
     expect(made.pans.map((p) => p.pan.value).sort()).toEqual([-0.6, -0.6, 0.6, 0.6]);
     for (const p of made.pans) expect(hourOfReader(p)).toBeInstanceOf(Gain);
+  });
+
+  it('under a journey the last land\'s beds go at once, though the next one\'s have not loaded; one who walks from land to land hears them until then (2026-12-30)', () => {
+    vi.useFakeTimers();
+    const { made, e, sampler } = fakeAudio();
+    let there = true;
+    sampler.settled = () => there;
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.innsmouth);
+    const [under] = (e.bed as unknown as Gain).from; // (every place's beds go through it: how far they have sunk beneath the place's own air)
+    const sound = (under!.from[0] as Gain).gain; // (the level of all of that place's)
+    const falls = vi.spyOn(sound, 'linearRampToValueAtTime');
+    there = false;
+    beds.set(AMBIENCE.dunwich);
+    expect(falls).not.toHaveBeenCalled();
+    beds.set(AMBIENCE.arkham, 0.8);
+    expect(falls).toHaveBeenCalledExactlyOnceWith(0, 0.8);
+    there = true;
+    const [n, up] = [made.gains.length, vi.spyOn(Param.prototype, 'linearRampToValueAtTime')];
+    beds.update(secondsAt(0.3));
+    expect(made.gains.length).toBeGreaterThan(n);
+    expect(up).toHaveBeenCalledWith(1, 0.8);
+    vi.useRealTimers();
   });
 
   it('stops the cavern spots at the temple and restores them on leaving', () => {

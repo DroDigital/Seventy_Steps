@@ -67,8 +67,10 @@ export const KEEP = {
   weapons: ['cane', 'razor'],
   /** The keepsakes that lie at the demo's secrets (data/keepsakes.ts; `keep` on a point of interest kept above). */
   keepsakes: ['sextonBelt'],
-  /** The field-guide hints of the horrors that are not in the demo (the rest of the guide stays). */
-  hintsLeftOut: ['ship', 'powder', 'cover', 'roots', 'spheres', 'blind'],
+  /** The oils for the lantern that are to be had in its two realms, of a trader, of a creature or where one was left (data/lanternOils.ts, 2026-12-28). */
+  lanternOils: ['olibanum', 'petrol', 'sanctuary', 'river', 'ghazi'],
+  /** The field-guide hints of the horrors, and of the creatures that shun the light, that are not in the demo (the rest of the guide stays). */
+  hintsLeftOut: ['ship', 'powder', 'cover', 'roots', 'spheres', 'blind', 'shy'],
   /** The realm music of each realm (data/realmMusic.ts) and the boss themes (data/bossMusic.ts) the demo plays. */
   realmTracks: ['silent_hours', 'heathwind'],
   bossTracks: [
@@ -83,7 +85,7 @@ export const KEEP = {
     'ph_compressor', 'ph_roots', 'px_brazier', 'px_chimney', 'px_well', 'rh_boarded_window', 'rh_door', 'rh_plank', 'rh_shutter', 'rn_barrel', 'rn_bricks', 'rn_cart', 'rn_wall_broken',
     'sw_rubble', 'tp_rubble_1', 'tp_rubble_2', // (2026-12-08: the tomb's own fallen stone, where the Voice is met)
     // Kenney's
-    'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
+    'altar_stone', 'barrel', 'bedroll', 'bench', 'bowl', 'candles', 'cart', 'chalice', 'chest', 'coffin', 'crate', 'cross', 'crypt_small', 'grave_broken', 'grave_cross', 'grave_wide', 'hay_bale', 'iron_gate',
     'lantern', 'signpost', 'tent', 'urn', 'wall_ruin',
     // the gates'
     'gate_boulder', 'gate_timber_l', 'gate_timber_r',

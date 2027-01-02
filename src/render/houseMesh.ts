@@ -22,6 +22,7 @@ import { gableWindowY, houseShape, ridgeDrop, stackSpot, turretSpot, wingCovers,
 import { portico, stack } from './civicForms';
 import { createRng } from '../core/rng';
 import { casing, chimneyPots, courses, DOOR_DEEPER, DOOR_OPENING, doorCase, glassDepth, quoins, recessOf, wear, WINDOW_OPENING, type HouseStyle, type Taken } from './houseDetail';
+import { joined, leafSpec } from './houseDoor';
 import { piercedBox, type Opening } from './wallOpenings';
 import { shutInFront, shutOf, type Shut } from './shutInFront';
 
@@ -83,6 +84,7 @@ interface Windows {
   frames: THREE.BufferGeometry[];
   panes: THREE.BufferGeometry[];
   glows: Lit[];
+  dark: [number, number][]; // of the front's upper row, the middles of those that are dark and that nobody has planked over: one of them may be lit later (laidLights.ts)
   cuts: Opening[];
   taken: Taken[]; // the stretches of wall they keep, for what is laid between them
 }
@@ -101,6 +103,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
   const frames: THREE.BufferGeometry[] = [];
   const panes: THREE.BufferGeometry[] = [];
   const glows: Lit[] = [];
+  const dark: [number, number][] = [];
   const cuts: Opening[] = [];
   const taken: Taken[] = [];
   const reach = shutters ? WINDOW_REACH.shuttered : WINDOW_REACH.plain;
@@ -130,6 +133,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
         else {
           panes.push(box(0.7, 1.05, 0.06, x, y, gz, PANE));
           if (planked && seed < planked) frames.push(...boards(x, y, side * d, side, false, scaleRgb(DOOR, 1.3))); // round 111: planked over (by where it is, so the house's draws are left as they were)
+          else if (doored && f === floors[floors.length - 1]) dark.push([x, y]);
         }
       }
       if (side === skipSide) continue; // the side a turret stands in, or a wing's that joins the house
@@ -150,7 +154,7 @@ function windows(w: number, d: number, top: number, rng: Rng, lit: number, shutt
     }
   }
   if (front) cuts.push({ face: '+z', at: 0, y: 0.4 + DOOR_OPENING.h / 2, ...DOOR_OPENING, deep: deep + DOOR_DEEPER });
-  return { frames, panes, glows, cuts, taken };
+  return { frames, panes, glows, dark, cuts, taken };
 }
 
 /** A lower wing built onto a side of the house (round 35): its walls, its roof and gables, and its windows, all in the house's own frame. Its size is houseAddons' (round 110: the collider's). */
@@ -204,7 +208,7 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   const bay = addons.bay;
   const plan = { masonry: style === 'brick' || style === 'stone', porch: addons.porch, bay: bay?.x ?? null }; // 2026-12-28: the front's windows about its door, its porch and its bay
   const shutters = style === 'clapboard' && rng() < look.shutters && (shut ? shuttersClear(wx, shut.front.rows.high, plan) : shuttersFit(wx, plan));
-  const { frames, panes, glows, cuts, taken } = windows(wx, wd, h, rng, look.lit, shutters, style, dressed, {
+  const { frames, panes, glows, dark, cuts, taken } = windows(wx, wd, h, rng, look.lit, shutters, style, dressed, {
     floors: floorsOf(h),
     front: shut ? shut.front.rows : planFront(wx, { ...plan, shutters }),
     skipSide: turretSide,
@@ -216,16 +220,24 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
   if (addons.porch) taken.push({ face: '+z', at: 0, half: 1.3, y0: 0, y1: 3.2 });
   const walls = piercedBox(wx, wd, 0.4, h, 0, 0, cuts, wallTint); // 2026-12-12: the wall cut for its windows and its doorway (wallOpenings.ts); its outline is the box its collider is
   const doorC = pick(rng, look.doors);
-  const cased = doorCase(wd, style, doorC, TRIM, dressed); // 2026-12-12: the leaf set back in a deep case (houseDetail.ts)
-  const door = [...cased.trim];
+  const hooded = !addons.porch && style !== 'hovel' && extra() < look.hood;
+  const leaf = shut ? shut.leaf : leafSpec(look, style, doorC, p.seed);
+  const cased = doorCase(wd, style, leaf, TRIM, dressed, !hooded); // 2026-12-12: the leaf set back in a deep case (houseDetail.ts); 2026-12-31: joined as a door is (houseDoor.ts)
+  const door: THREE.BufferGeometry[] = [];
   if (style === 'clapboard') door.push(...cornerBoards(wx, wd, h, addons.wing?.side ?? 0, TRIM)); // round 117
-  if (!addons.porch && style !== 'hovel' && extra() < look.hood) door.push(...doorHood(wd, extra() < look.pediment, TRIM));
+  if (hooded) cased.door.push(...doorHood(wd, extra() < look.pediment, TRIM).map((g, i) => joined(g, 40 + i, false, leaf.peeled, leaf.seed)));
   const step = box(1.8, 0.25, 1.1, 0, 0.125, wd + 0.35, scaleRgb(c, 0.75)); // its back face inside the footing, not within a hand of its front (round 35: the audit); its top 15 cm under the footing's, not 10 (round 110: the ray audit's fight on seeds 1 and 3)
   const stones = [footing, tileUv(step, 1, 1), ...(front?.floor ?? [])];
   if (p.tread) stones.push(tileUv(box(STEP.w + 2 * TREAD.out, 0.26, STEP.d + TREAD.out, 0, TREAD.h - 0.13, wd + STEP.z + TREAD.out / 2, scaleRgb(c, 0.7)), 1, 1)); // 2026-12-28: and a lower one about it, where the land falls away before a lit door
   if (addons.porch) { // round 116: each post on a stone pad set in the ground (they stood on the air 25 cm over it)
-    door.push(box(2.6, 0.12, 1.6, 0, 0.4 + 2.7, wd + 0.8, DOOR));
-    for (const s of [-1, 1]) door.push(box(0.14, 2.85, 0.14, s * 1.15, 0.25 + 1.425, wd + 1.5, TRIM)), stones.push(tileUv(box(0.32, 0.3, 0.32, s * 1.15, 0.1, wd + 1.5, scaleRgb(c, 0.75)), 1, 1));
+    const timbers = [box(2.6, 0.12, 1.6, 0, 0.4 + 2.7, wd + 0.8, DOOR)]; // 2026-12-31: of the wood its door is of (they were cut from the planks, whose nails and joints lay over a post in squares), each post on a base and under a capital
+    for (const s of [-1, 1]) {
+      const [x, z] = [s * 1.15, wd + 1.5];
+      timbers.push(box(0.14, 2.85, 0.14, x, 0.25 + 1.425, z, TRIM), box(0.19, 0.34, 0.19, x, 0.25 + 0.17, z, scaleRgb(TRIM, 0.92)));
+      timbers.push(box(0.17, 0.03, 0.17, x, 2.885, z, scaleRgb(TRIM, 0.9)), box(0.21, 0.09, 0.21, x, 3.005, z, scaleRgb(TRIM, 1.06)));
+      stones.push(tileUv(box(0.32, 0.3, 0.32, x, 0.1, z, scaleRgb(c, 0.75)), 1, 1));
+    }
+    cased.door.push(...timbers.map((g, i) => joined(g, 60 + i, false, leaf.peeled, leaf.seed)));
   }
 
   const body = [walls, ...add.wall];
@@ -279,11 +291,12 @@ export function housePieces(p: Prop, c: Rgb, region?: string): SolidPiece[] {
     else extras.push(box(0.06, 0.56, 0.56, gx, y, 0, PANE));
   }
   const pieces: SolidPiece[] = [
-    { mat: wallMat, geo: mergeGeometries([...body, ...gabs]) },
+    { mat: wallMat, geo: mergeGeometries([...body, ...gabs]), dark },
     { mat: 'stone', geo: mergeGeometries(stones) },
     { mat: flat ? 'stone' : 'shingle', geo: tint(mergeGeometries(roofs), roofTint) },
     { mat: 'trim', geo: tileUv(mergeGeometries(extras), 1, 1) }, // relief on the walls, drawn nearer than they are (round 21)
   ];
+  pieces.push({ mat: 'door', geo: mergeGeometries(cased.door) }, { mat: 'metal', geo: mergeGeometries(cased.metal) });
   if (dress.length) pieces.push({ mat: 'dressing', geo: mergeGeometries(dress) });
   if (chimneys.length) pieces.push({ mat: 'brick', geo: mergeGeometries(chimneys), smoke });
   for (const g of glowing) pieces.push({ mat: 'pane', geo: g.geo, light: 'window', at: g.at, glass: g.glass, pane: g.pane });

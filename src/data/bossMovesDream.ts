@@ -35,7 +35,7 @@ export const DREAM_MOVES = {
     hypnos_drift: own('teleport', { windup: 26, range: [0, 30], follow: 'hypnos_poppy', by: 'body' }, 'He drifts to your side and the air blooms with sleep. Roll out as it blooms.'),
     hypnos_poppy: link('aoe_ring', { windup: 18, radius: 2.4, power: 0.8, by: 'crown', from: 'crown' }),
     hypnos_slumber: own('dream_cloud', { cloud: { radius: 2.6, life: 300, drift: 1.2 }, by: 'head', from: 'mouth' }, 'Two small sleeps drift after you, quick, and pass. Step out of them and steady yourself.'),
-    hypnos_crown: own('starfall', { marks: { pattern: 'ring', count: 6, ring: [3, 3.4], delay: 52, stagger: 4 }, by: 'hands', from: 'crown' }, 'Corona Borealis: a crown of stars falls about you, one under your feet. Step out of the ring, not across it.'),
+    hypnos_crown: own('starfall', { marks: { pattern: 'ring', count: 6, ring: [3, 3.4], delay: 52, stagger: 4 }, by: 'hands', from: 'crown' }, 'Corona Borealis: a crown of stars falls about you, one under your feet. Run out of the ring at once, not across it.'),
     hypnos_hours: own('quartering', { marks: { spokes: 12, stagger: 60 }, by: 'hands' }, 'The floor breaks in hours, every other one and then the rest. Step onto the burnt hours.'),
     hypnos_ray: own('beam', { windup: 44, recovery: 12, range: [0, 22], follow: 'hypnos_ray_2', by: 'head', from: 'brow' }, 'A shaft of red-gold light falls on him, then on you, and again a breath after. Guard both, or roll at each.'),
     hypnos_ray_2: link('beam', { windup: 32, shot: 26, power: 0.45, by: 'head', from: 'brow' }), // (2026-12-25, eased after it was played: power 0.7 to 0.45, what catches a dodge weighs less)

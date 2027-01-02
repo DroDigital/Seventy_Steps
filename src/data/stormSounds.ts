@@ -6,6 +6,7 @@
  * Procedural recipes (data/sounds.ts); tests/stormSounds.test.ts holds their levels.
  */
 
+import { as } from './effectTag';
 import { noise, tone, type Sound } from './sounds';
 
 export const STORM_MIX = {
@@ -22,14 +23,14 @@ export function thunderRoll(far: number): Sound {
   const f = Math.min(1, Math.max(0, far));
   const near = 1 - f;
   const long = 2 + 2 * f;
-  return [
+  return as([
     ...(near > 0.2 ? [noise('highpass', 1600, 0.07, 0.7 * near), noise('bandpass', 1100, 0.3 + 0.2 * near, 0.45 * near, { to: 260, q: 0.7 })] : []),
     tone('sine', 62 - 8 * f, 0.7 + 1.1 * f, 0.55 * (0.4 + 0.6 * near), { to: 30, attack: 0.02 + 0.1 * f }),
     noise('lowpass', 230 - 60 * f, long, 0.5, { to: 70, attack: 0.15 + 0.35 * f }),
     noise('lowpass', 190 - 50 * f, long * 0.8, 0.34, { at: 0.5 + 0.5 * f, to: 60, attack: 0.2 }),
     noise('lowpass', 160 - 40 * f, long * 0.7, 0.24, { at: 1.2 + 0.8 * f, to: 55, attack: 0.25 }),
     noise('bandpass', 420, 1.3 + f, 0.16 * (0.4 + 0.6 * f), { at: 0.3, to: 220, q: 0.7, attack: 0.3 }),
-  ];
+  ], 'storm/thunder', { gain: 0.69 + 0.94 * near, pitch: 1.08 - 0.22 * f, lowpass: 1400 + 9000 * near }); // (the farther, the lower and the duller)
 }
 
 /** The ring of light before a bolt falls on the ground, 1.5 s: a crackle that thickens, a thin whine that rises, a hum underneath. */

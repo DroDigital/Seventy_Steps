@@ -17,11 +17,14 @@ import { createActorViews } from '../../src/render/actorViews';
 import { loadFigureModels } from '../../src/render/figureModels';
 import { loadThings } from '../../src/render/personThings';
 import { PERSON_THINGS } from '../../src/data/personThings';
+import { createFauna } from '../../src/render/fauna';
 import { loadFlora } from '../../src/render/floraData';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
 import { loadModels } from '../../src/render/modelKit';
 import { createCourtLife } from '../../src/render/courtLife';
+import { loadLifeModels } from '../../src/render/models/lifeLoad';
+import { loadCreatureModels } from '../../src/render/models/modelLoad';
 import { createParticles } from '../../src/render/particles';
 import { createPipeline } from '../../src/render/pipeline';
 import { createPoiFx } from '../../src/render/poiFx';
@@ -54,7 +57,7 @@ import { houseHalf } from '../../src/world/houseAddons';
 
 const PIECE = Symbol('piece'); // the lights of the piece on the stand
 
-await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadThings(Object.keys(PERSON_THINGS))]);
+await Promise.all([loadModels(), loadFlora(), loadLifeModels(), loadCreatureModels(['cat_from_saturn']), loadFigureModels(), loadThings(Object.keys(PERSON_THINGS))]);
 (WORLD as { load: number }).load = 1; // the nine chunks about a place, and no more
 (WORLD as { keep: number }).keep = 1;
 const g = createWorldGame({ demo: false } as never);
@@ -72,6 +75,8 @@ const poiFx = createPoiFx(scene, g);
 const particles = createParticles(scene, (x, z) => g.world!.ground(x, z));
 pipeline.softParticles(particles.mesh);
 const life = createCourtLife(scene, g, particles); // the pools of the places, and what they breathe
+const fauna = createFauna(scene, g, () => {}); // the small lives of the scene, and those about it (2026-12-31)
+const SEATING = 600; // frames they are given at the most to be set down on what is drawn
 const BREATH = 6; // seconds of it let go before a picture
 const people = createActorViews(scene, g);
 const camera = new THREE.PerspectiveCamera(60, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
@@ -99,7 +104,21 @@ const doors: Place[] = SHUT_INS.map(({ id, region }) => {
   const [fx, fz, d] = [Math.sin(p.yaw), Math.cos(p.yaw), houseHalf(p)[1]];
   return { id, region, x: p.x + fx * d, z: p.z + fz * d, y: p.y, r: 4, fx, fz, top: p.h, chest: null };
 });
-const DOOR_VIEWS: Readonly<Record<string, string>> = { near: '4.2:0:1.6:0:0:1.75', mid: '10:-4:1.7:0:0:2.2', far: '24:7:1.8:0:0:2.6', window: '1.9:W:1.75:0:W:1.95' }; // (W: across from the door to their window)
+/** The towns' own houses and steeples (2026-12-31), each a place about the foot of its own door: `region:style:n`, the nth of its style in the realm's plan (`steeple` is a style here). Made as they are asked for. */
+const facades = new Map<string, Place>();
+function facade(id: string): Place | undefined {
+  const [region, style, n] = id.split(':') as [string, string, string?];
+  const realm = REGIONS.find((r) => r.id === region);
+  if (!realm || !style) return undefined;
+  const all = [...regionPlan(realm).props.values()].flat().filter((p) => (p.kind === 'house' && !p.shutIn && (p.style ?? 'clapboard') === style) || (p.kind === style && style === 'steeple'));
+  const p = all[Number(n ?? 0) % Math.max(1, all.length)];
+  if (!p) return undefined;
+  const [fx, fz, d] = [Math.sin(p.yaw), Math.cos(p.yaw), p.kind === 'house' ? houseHalf(p)[1] : p.d];
+  const t: Place = { id, region, x: p.x + fx * d, z: p.z + fz * d, y: p.y, r: 4, fx, fz, top: p.h, chest: null };
+  facades.set(id, t);
+  return t;
+}
+const DOOR_VIEWS: Readonly<Record<string, string>> = { leaf: '2.1:0:1.75:0:0:1.5', side: '1.9:-1.3:1.8:0:0:1.5', near: '4.2:0:1.6:0:0:1.75', mid: '10:-4:1.7:0:0:2.2', far: '24:7:1.8:0:0:2.6', window: '1.9:W:1.75:0:W:1.95' }; // (W: across from the door to their window)
 
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
 
@@ -141,12 +160,13 @@ function live(seconds: number, talk = false): void {
 /** One picture of a place: `front`, `back`, `high`, `near`, `talk`, or `a:c:h:ta:tc:th` in its own frame (metres out of its front, to its left, and up). `lamp`: the investigator stands by the eye with the lantern; else well off. `knock`: how near their curtains someone shut in has come (0..1). */
 async function shoot(s: Shot): Promise<string> {
   const door = doors.find((q) => q.id === s.id);
-  const t = door ?? places.find((q) => q.id === s.id)!;
+  const front = door ?? facades.get(s.id) ?? facade(s.id);
+  const t = front ?? places.find((q) => q.id === s.id)!;
   if (door) {
     const across = String(-shutInSpot(door.id)!.side * 1.7);
     s = { ...s, view: (DOOR_VIEWS[s.view] ?? s.view).replaceAll('W', across) };
     worldUniforms.uShutIn.value.set(s.knock === undefined ? -1 : shutInNumber(door.id), Math.sign(Number(across)) * SHUT_PANE.stand, s.knock ?? 0, 0);
-  }
+  } else if (front) s = { ...s, view: DOOR_VIEWS[s.view] ?? s.view };
   const at = (a: number, c: number): [number, number] => [t.x + t.fx * a - t.fz * c, t.z + t.fz * a + t.fx * c];
   const ground = (p: [number, number]): number => g.world!.ground(p[0], p[1]);
   const tall = Math.max(5, t.top);
@@ -211,6 +231,10 @@ async function shoot(s: Shot): Promise<string> {
     particles.update(clock, camera);
     poiFx.update(camera, clock, false); // (a phenomenon comes up over a second or two)
   }
+  for (let k = 0; k < SEATING; k++) {
+    fauna.update(camera, (clock += 1 / 30), false);
+    if (k > 60 && !fauna.lives().some((l) => l.waiting && Math.hypot(l.x - t.x, l.z - t.z) < t.r + 6)) break;
+  }
   frame(0.016, t, s.bright ?? 0);
   reliefFinish();
   frame(0.016, t, s.bright ?? 0);
@@ -251,4 +275,4 @@ async function piece(spec: string, side = 1): Promise<string> {
   return url;
 }
 
-Object.assign(window, { studio: { shoot, piece, places, doors, g, world, pipeline, scene, camera }, studioReady: true });
+Object.assign(window, { studio: { shoot, piece, places, doors, facade, g, world, pipeline, scene, camera }, studioReady: true });

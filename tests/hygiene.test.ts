@@ -81,11 +81,13 @@ describe('the rules the code is written by (2026-12-08)', () => {
     expect(order).toEqual([ // (2026-12-24: `measureSystem` out of it, taken away on 2026-12-04: every level bought counts in a horror's fight, docs/SPEC.md §4E)
       // (2026-12-28: `tallManSystem`, `claimSystem` and `influenceSystem` into it: the Tall Man's path, docs/OUTSIDENESS.md)
       // (2026-12-28: `foeLootSystem` into it, once everyone has moved and before the finds that lie in rooms: docs/LOOT.md)
+      // (2026-12-28: `lanternSystem` into it, after the hand's work at the flasks and before the horrors' own rules, which ask what its light does: docs/LANTERN.md)
+      // (2026-12-28: `bargeSystem` into it, before the bodies move, so that what a roll or a charge goes through does not stop it; `breakSystem`, once every blow, shot and burst has landed on whom it was meant for: docs/IMPACT.md)
       // (2026-12-29: `careWalkSystem` and `careSystem` into it: somebody in the investigator's care, docs/IN_YOUR_CARE.md; with nobody in it neither does anything. `careHandStep` before `raiseStep`: a hand held out to them spends the button as a hand to a companion does)
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'careHandStep', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
-      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'tallManSystem', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'careWalkSystem', 'wanderSystem', 'hookSystem', 'claimSystem', 'movementSystem', 'fallSystem',
+      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'tallManSystem', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'careWalkSystem', 'wanderSystem', 'hookSystem', 'claimSystem', 'bargeSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
-      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'keptVialSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
+      'breakSystem', 'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'lanternSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'keptVialSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
       'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'guidanceSystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'influenceSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'careSystem', 'deathSystem', 'populationSystem',
     ]);

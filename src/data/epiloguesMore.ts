@@ -230,4 +230,59 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
       [replyKey('parker', 'did_they_hold_the_boat', 'three_years'), "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more."],
     ],
   },
+  old_one: {
+    done: 'The matches at the wrecked camp stand upright in the snow, one for each of them. When the wind takes one, it is put back.',
+    undone: 'An electric torch still burns at the wrecked camp. Somebody lays out matches in the snow by its light, and does not know where to put the last.',
+    by: [
+      [replyKey('old_one', 'whose_grave', 'the_men'), "Professor Dyer never reported that Lake's knives had been found. They lie by the sixth grave at the wrecked camp, and are kept clean."],
+    ],
+  },
+  danforth: {
+    done: 'Danforth rode out to Cambridge through the tunnel, and did not say the stations. At Harvard he got off, and bought a paper.',
+    undone: 'Professor Dyer still asks Danforth what he saw when he looked back. Danforth tells him the stations from Boston out to Cambridge, in their order.',
+    by: [
+      [replyKey('danforth', 'the_glass', 'look'), 'Danforth writes to one person every spring, to ask whether it has got any smaller. His own, he says, is about the size of a dog.'],
+    ],
+  },
+  khephnes: {
+    done: "Somebody borrowed Khephnes's account from the archive at Pnakotus, and brought it back in good time. One sum had been put right in the margin.",
+    undone: 'Khephnes was sent home to Xois, and had forgotten all of it. A tall man still calls there with presents, and asks one small question before he goes.',
+    wronged: 'Khephnes keeps the granary at Xois, and a page for a tall man who brings him presents. There is only one column on it.',
+    by: [
+      [replyKey('khephnes', 'the_account', 'hear'), 'Khephnes was sent home to Xois with nothing in his head but barley. The next present that he was brought he put down among the debts, and could not have said why.'],
+      [replyKey('khephnes', 'the_account', 'burn'), 'There is a new account in the archive at Pnakotus, in two columns. It does not begin at Xois, and it is not finished.'], // (burned, and begun again since)
+    ],
+  },
+  tla_yub: {
+    done: 'Nobody stands at the sealed gate of Yoth any more. Zamacona has a second place laid at his supper, and puts the larger half of the bread there.',
+    undone: 'A blue torch still goes from side to side before the sealed gate of Yoth. Zamacona counts his beads by it, from a long way off.',
+    by: [
+      [replyKey('tla_yub', 'the_watch', 'hers'), 'The steps before the sealed gate of Yoth are swept every evening. A gentleman comes as far as the second one, and says good evening.'],
+    ],
+  },
+  b67: {
+    done: 'The gentleman in B-67 still speaks of Thursday. When there is a step on the gravel he stops in the middle of a word, and listens.',
+    undone: "At the Winged Ones' Roost a cylinder stands apart from the others, with its lid off. The paste on the label has dried by now.",
+    wronged: 'On Thursdays somebody goes walking in the hills of Vermont, very civil, with his boots laced the wrong way round. It is only ever for an hour.',
+    by: [
+      [replyKey('b67', 'an_hour', 'strike_out'), "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it."],
+      [replyKey('b67', 'an_hour', 'hour'), "There is a cylinder at the Winged Ones' Roost with the label scraped off. They have been told that somebody is fond of walking."], // (lent, and the name taken off the label since)
+    ],
+  },
+  de_marigny: {
+    done: 'Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.',
+    undone: "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.",
+    by: [
+      [replyKey('de_marigny', 'the_parchment', 'keep_it'), 'A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.'],
+      [replyKey('de_marigny', 'the_parchment', 'the_clock'), 'Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.'],
+    ],
+  },
+  zebulon: {
+    done: 'Old Zebulon Whateley sleeps without his boots now. When he stops in the middle of a story, somebody in Dunwich says, "And what then, Zeb?"',
+    undone: 'Nobody could wake old Zebulon Whateley. He lies at Dunwich in his boots, and holds his mouth shut with both hands.',
+    wronged: 'There is a wood past the bridge at Dunwich now, and nobody remembers planting it. It stands all round the first house, up to the door.',
+    by: [
+      [replyKey('zebulon', 'sing_it_back', 'telephone'), 'Old Zebulon Whateley woke up hungry, and without his pipe. Now and then he hums the first half of something, and stops, and waits.'],
+    ],
+  },
 };

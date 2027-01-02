@@ -5,7 +5,8 @@
  *   - the land ahead (`landAhead`): headed for a border with a realm past the investigator's strength close beyond it, the HUD keeps a line
  *     of it for as long as they are headed there and a moment after (`landLine`: one who walks along a border weaves toward it and from it), and
  *     the first time and once more a notice says it, with what is nearer their strength and the way to that. A swerve toward it says nothing;
- *     nor is anything said on the way to what they follow, on this side of the border, or in a fight or under a roof, nor where what they
+ *     nor is anything said on the way to what they follow, on this side of the border, or in a fight or under a roof (one hunted by lesser
+ *     creatures is turned every way by them, and is told only if they run for the border: `FLIGHT`), nor where what they
  *     followed has just been done (the thing found, the horror down) till they have left the spot: they have yet to turn round;
  *   - a gate into a realm beyond them (gateWalk.ts) says so at the first step in and holds them there; pressed on into for `GUIDE.hold` frames,
  *     or come back to within `GUIDE.gate` seconds, it lets them through, and it holds nobody from a realm they have been in;
@@ -32,8 +33,10 @@ import { inDungeon } from '../world/terrain';
 import { realmAt, regionRect, toWorld } from '../world/worldMap';
 import { engagedFights } from './bossFight';
 import { isGone } from './careKept';
+import { hunted } from './checkpoints';
 import type { Game } from './components';
 import { DEMO } from './demo';
+import type { GameEvents } from './gameEvents';
 import { currentLead, questPlace } from './lead';
 import { wayTo } from './leadWay';
 import { npcPlace, speakerPlace, topicOf } from './npcs';
@@ -162,9 +165,13 @@ export function fitWords(g: Game, region?: string): string {
   return `${way ? t('threat.fit', { realm, wind: t(`wind.${windOf(me(g), way)}`) }) : t('threat.fit.far', { realm })}${awake}`;
 }
 
-/** Warns of `region`, and then says what to turn to instead: two notices, for one line of both could not be read in the time a notice stands (ui/noticeFade.ts). */
+/** A warning, and what to turn to instead: two notices, each with its mark, for one line of both could not be read in the time a notice stands (ui/noticeFade.ts). */
+export const inTwo = (warning: string, instead: string): GameEvents['Notice'][] =>
+  [{ text: warning, mark: 'skull' as const }, { text: instead, mark: 'chart' as const }].filter((n) => n.text);
+
+/** Warns of `region`, and then says what to turn to instead. */
 export function warn(g: Game, warning: string, region: string): void {
-  for (const text of [warning, fitWords(g, region)]) if (text) g.events.emit('Notice', { text });
+  for (const notice of inTwo(warning, fitWords(g, region))) g.events.emit('Notice', notice);
 }
 
 /** A realm that asks more than the investigator has, close beyond the border they are headed for. */
@@ -176,6 +183,7 @@ export interface LandAhead {
 const ARRIVED = 9; // metres from what they follow within which they are there, whichever way they face (the tracker's own: ui/questTracker.ts)
 const BOUND = 0.7; // ...and past them, the cosine of the angle to it within which they are on their way there
 const HEADED = 45; // frames a border has been headed for before it is spoken of: a swerve about a tree is no heading, and would spend one of the two notices
+const FLIGHT = 8; // metres nearer to it that one who is hunted has come since, for it to be a flight that way and not a fight (2026-12-29: two of the dead by the theatre turned an investigator about, and both notices were read out over their blows)
 const LINGER = 200; // frames the HUD's line of it stands once it is no longer headed for
 
 /** Whether they are at what they follow, or headed for it, in the realm they stand in (`here`): however near the border runs, the way there is no wrong turn. */
@@ -225,7 +233,8 @@ export function landAhead(g: Game): LandAhead | null {
 /** What has been seen of the borders from look to look (not kept: a load begins again). */
 interface Looks {
   faced: string; // the realm faced at the last look, or none
-  since: number; // the frame from which it has been faced at every look
+  since: number; // the frame from which it has been faced at every look...
+  off: number; // ...and how far its border was then, metres
   line: string; // the realm the HUD's line speaks of...
   until: number; // ...and the frame it stands to
   warned: Map<string, { at: number; n: number }>; // when each border was last warned of, and how often
@@ -235,7 +244,7 @@ interface Looks {
 const looks = new WeakMap<Game, Looks>();
 function looksOf(g: Game): Looks {
   let l = looks.get(g);
-  if (!l) looks.set(g, (l = { faced: '', since: 0, line: '', until: -1, warned: new Map() }));
+  if (!l) looks.set(g, (l = { faced: '', since: 0, off: 0, line: '', until: -1, warned: new Map() }));
   return l;
 }
 
@@ -263,8 +272,10 @@ export function guidanceSystem(g: Game): void {
   if (!g.overworld || g.sheltered || g.frame % GUIDE.every) return;
   const [ahead, l] = [landAhead(g), looksOf(g)];
   const turning = yetToTurn(g, l);
-  if ((ahead?.region ?? '') !== l.faced) [l.faced, l.since] = [ahead?.region ?? '', g.frame];
-  if (!ahead || turning || g.frame - l.since < HEADED) return;
+  const land = ahead && toLand(me(g), ahead.region);
+  const off = land ? Math.hypot(land.x, land.z) : 0;
+  if ((ahead?.region ?? '') !== l.faced) [l.faced, l.since, l.off] = [ahead?.region ?? '', g.frame, off];
+  if (!ahead || turning || g.frame - l.since < HEADED || (hunted(g) && l.off - off < FLIGHT)) return;
   [l.line, l.until] = [ahead.region, g.frame + LINGER];
   const { at, n } = l.warned.get(ahead.region) ?? { at: -Infinity, n: 0 };
   if (n >= GUIDE.told || g.frame - at < GUIDE.again * SIM.hz) return;

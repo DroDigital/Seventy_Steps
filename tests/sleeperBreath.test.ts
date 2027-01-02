@@ -89,10 +89,10 @@ describe('the Sleeper\'s breath (round 80)', () => {
     const [period, low, high] = [breathPeriod(40), breathTargets(0, 1, 40), breathTargets(0, 1, 9)];
     const peak = Math.max(...Array.from({ length: 400 }, (_, i) => breathTargets((i / 400) * period, 1, 40).master));
     expect(peak).toBeCloseTo(BREATH.bed.peak, 3);
-    expect(20 * Math.log10(peak * BREATH.bed.gain.reduce((a, b) => a + b, 0))).toBeLessThan(-18); // never louder than that, on the effects bus
+    expect(20 * Math.log10(peak)).toBeLessThan(-18); // never louder than that, on the effects bus
     expect(breathTargets(period * BREATH.inhale, 0.5, 40).master).toBeCloseTo(0.5 * BREATH.bed.peak, 3); // by the reach
     expect(breathTargets(period * BREATH.inhale, 0, 40).master).toBe(0);
-    expect(low.hz[0]).toBeLessThan(high.hz[0]);
+    expect(low.rate).toBeLessThan(high.rate);
     expect(breathTargets(1, 1, 40).rush).toBe(1); // drawn in: the rush
     expect(breathTargets(period * 0.8, 1, 40).rush).toBeLessThan(1);
   });
@@ -178,7 +178,7 @@ describe('the breath heard, and a pause', () => {
       createBiquadFilter: node,
       createBufferSource: node,
     };
-    return { e: { ctx, sfx: {}, detune: 0 } as unknown as Parameters<typeof createBreathBed>[0], gains };
+    return { e: { ctx, sfx: {}, detune: 0, onStart: () => undefined } as unknown as Parameters<typeof createBreathBed>[0], gains };
   }
 
   it('is silenced at once by a pause, though the paused clock has not moved since the last level was asked', () => {

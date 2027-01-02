@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { PARTS, REALM_RING } from '../src/data/journey';
 import { LANGS } from '../src/data/lang';
+import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
 import { REGIONS, LANDLESS } from '../src/data/regions';
@@ -94,7 +95,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
   });
 
   describe('what is said to one out of their depth', () => {
-    it('coming into a realm beyond them says so once, and what to turn to instead', () => {
+    it('coming into a realm beyond them says what to turn to instead, once (that it is beyond them stands on its card)', () => {
       const g = createWorldGame();
       const notices = record(g, 'Notice');
       g.events.emit('RegionEntered', { region: 'arkham', name: 'Arkham' });
@@ -104,18 +105,18 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
       g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
       expect(notices).toHaveLength(0); // not under the veil a gate lays: once they stand in the realm
       soon(g);
-      expect(notices.map((n) => n.text)).toEqual(['This realm’s horrors are beyond you yet.', 'Nearer your strength: someone behind a lit door, to the south-west.']);
+      expect(notices.map((n) => n.text)).toEqual(['Nearer your strength: someone behind a lit door, to the south-west.']);
       expect(g.overworld!.told.has('deep:innsmouth')).toBe(true);
     });
 
     it('where nothing nearer their strength can be named, it is the journal that is', () => {
       const g = createWorldGame();
-      for (const s of SHUT_INS) g.overworld!.met.add(s.id);
+      for (const s of [...SHUT_INS, ...PLACE_PEOPLE]) g.overworld!.met.add(s.id); // (and those who wait at the places: each is somebody with something to ask, until they have been met)
       for (const r of REGIONS) if (r.id !== 'innsmouth') for (const b of r.bosses) g.overworld!.slain.add(`boss:${b}`);
       const notices = record(g, 'Notice');
       g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
       soon(g);
-      expect(notices.map((n) => n.text)).toEqual(['This realm’s horrors are beyond you yet.', 'Open Journey in the Journal to find a realm closer to your standing.']);
+      expect(notices.map((n) => n.text)).toEqual(['Open Journey in the Journal to find a realm closer to your standing.']);
     });
 
     it('rising after a fall to a horror beyond them names it: at the first fall, and every few after', () => {

@@ -41,7 +41,7 @@ beforeAll(async () => {
 
 /** The points of the cloth about each opening: its edge, near where the limb leaves it. */
 const EDGES: Readonly<Record<(typeof SIX)[number]['opening'], (p: V3, bone: string) => boolean>> = {
-  cuffL: (p, bone) => bone === 'forearmL' && p[2] > 0.03 && (p[0] - 0.381) * 0.669 - (p[1] - 1.262) * 0.743 > 0.262,
+  cuffL: (p, bone) => /^sleeveL1[01]_/.test(bone) && p[2] > 0.03, // (the last two rings of the cloth his sleeve is since 2026-12-30: render/sleeveRig.ts)
   hemL: (p, bone) => bone.startsWith('coatL') && p[1] < 0.47,
   collarL: (p, bone) => (bone === 'chest' || bone === 'clavL') && p[1] > 1.63 && p[0] > 0,
   vent: (p, bone) => bone.startsWith('coatR') && p[1] < 0.47,
@@ -219,10 +219,11 @@ describe('the limbs that come out of him', () => {
       watch(`${what} ${i}`);
     }
     if (process.env.SHOW) console.log(worst.map((w, k) => `${SIX[k].opening} off ${(100 * w.off).toFixed(2)} (${w.offIn}) slid ${(100 * w.slid).toFixed(2)} (${w.slidIn})`).join('\n'), stood / frames);
-    // two centimetres: but the one at his breast comes out of a coat that stands open a hand's breadth, whose edge his arm swings to and fro, and the one behind out of the slit between two skirts
+    // two centimetres: but the one at his breast comes out of a coat that stands open a hand's breadth, whose edge his arm swings to and fro, and the one behind out of the slit between two skirts;
+    // and the sleeve of the two at his cuff is cloth that swings round his arm as he turns: it goes to and fro about the flesh in it, and lies on it all the same
     for (const [k, w] of worst.entries()) {
       const { opening } = SIX[k];
-      const [off, slid] = opening === 'breast' ? [0.04, 0.08] : opening === 'vent' ? [0.03, 0.045] : [0.02, 0.03];
+      const [off, slid] = opening === 'breast' ? [0.04, 0.08] : opening === 'vent' ? [0.03, 0.045] : opening === 'cuffL' ? [0.01, 0.055] : [0.02, 0.03];
       expect(w.off, `${opening} stands off its cloth: ${w.offIn}`).toBeLessThan(off);
       expect(w.slid, `${opening} has gone along its cloth: ${w.slidIn}`).toBeLessThan(slid);
     }

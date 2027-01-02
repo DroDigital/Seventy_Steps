@@ -72,6 +72,7 @@ describe('the secrets\' scenes', () => {
       if (def.hoard && !kit.chestAt) wrong.push(`${id}: a hoard and no chest`);
       if (def.flasks && !kit.flaskAt) wrong.push(`${id}: flasks and no place`);
       if (def.keep && !kit.keepAt) wrong.push(`${id}: a keepsake and no place`);
+      if (def.vessel && !kit.vesselAt) wrong.push(`${id}: a lantern oil and no place`);
       if (def.foes && kit.posts.length < def.foes.n) wrong.push(`${id}: ${kit.posts.length} posts for ${def.foes.n}`);
     }
     expect(wrong).toEqual([]);
@@ -81,7 +82,7 @@ describe('the secrets\' scenes', () => {
     const wrong: string[] = [];
     for (const id of ids) {
       const kit = set(id);
-      const spots: [string, XZ | null][] = [...kit.posts.map((q, i): [string, XZ] => [`post ${i}`, q]), ['chest', kit.chestAt], ['flask', kit.flaskAt], ['keepsake', kit.keepAt]];
+      const spots: [string, XZ | null][] = [...kit.posts.map((q, i): [string, XZ] => [`post ${i}`, q]), ['chest', kit.chestAt], ['flask', kit.flaskAt], ['keepsake', kit.keepAt], ['vessel', kit.vesselAt]];
       for (const [name, q] of spots) for (const p of kit.props) {
         if (!q || p.set?.walk) continue;
         const d = clearOf(p, q);

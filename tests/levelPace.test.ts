@@ -44,10 +44,10 @@ describe('the pace of the levels (round 60)', () => {
     expect(levelsFor(carried)).toBeGreaterThanOrEqual(60);
   });
 
-  it('one who comes to the last ring with every favour done and every horror before it slain still has ten levels to buy (2026-12-28)', () => {
+  it('one who comes to the last ring with every favour done and every horror before it slain still has a quarter of the levels to buy', () => { // (2026-12-28; of ninety it had been ten)
     const horrors = ENTITIES.filter((e) => e.bossScript && ringOf(e.id) < RINGS.length - 1).reduce((n, e) => n + paidFor(e), 0);
     const favours = Object.values(QUESTS).reduce((n, q) => n + (q.reward?.echoes ?? 0) + q.stages.reduce((m, s) => m + (s.gift?.echoes ?? 0), 0), 0);
     expect(favours).toBeGreaterThan(100_000);
-    expect(levelsFor(KILLED * lesserFoes().echoes * ECHOES.foe + horrors + favours)).toBeLessThan(MOST - 10); // the rest is for the Outer Dark, the hunt and the journeys after
+    expect(levelsFor(KILLED * lesserFoes().echoes * ECHOES.foe + horrors + favours)).toBeLessThan(MOST * 0.75); // the rest is for the Outer Dark, the hunt, whoever is killed for what they carry, and the journeys after
   });
 });

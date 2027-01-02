@@ -133,6 +133,7 @@ uniform float uTime;
 uniform vec2 uEyeRange; // metres over which self-lit eyes and markings sink into the dark
 uniform vec3 uAmbient;
 uniform vec3 uLightColor;
+uniform float uMoonRound; // (worldMaterial.ts)
 uniform float uCharacterLight;
 uniform float uSpriteWarm; // how much of the hue of the lantern's and the lamps' light a creature takes: 0 their brightness only, 1 the whole colour (FX.spriteWarm)
 uniform vec2 uSpriteReveal; // the lantern's light on a creature (its luma) at which its own colours begin to show, and at which they are whole (FX.spriteReveal)
@@ -213,7 +214,7 @@ vec3 relitNormal(vec2 uv, float reach, float centre) {
 float relight(vec2 uv, float centre) {
   vec3 toLamp = uLanternPos - vWorld;
   float wLamp = dot(uLanternColor * lanternAt(toLamp) * vShade.y, vec3(0.3333));
-  float wMoon = dot(uLightColor * vShade.x, vec3(0.3333));
+  float wMoon = dot(uLightColor * uMoonRound * vShade.x, vec3(0.3333));
   vec3 l = normalize(normalize(mat3(viewMatrix) * toLamp) * wLamp + normalize(mat3(viewMatrix) * uLightDir) * wMoon + vec3(0.0, 0.0, 0.0001));
   float fine = 0.7 + max(dot(relitNormal(uv, 1.5, centre), l), 0.0);
   float shape = 0.7 + max(dot(relitNormal(uv, 6.0, centre), l), 0.0);

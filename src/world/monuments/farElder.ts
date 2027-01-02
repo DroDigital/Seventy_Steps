@@ -163,5 +163,5 @@ export function sealedGate(k: Kit): void {
   k.built('work_floor', -5.4, 0, [3.4, 0.5, 0.2], { y: 1, walk: true, face: 0, lit: 'sigil' });
   k.chest(-3, 0);
   k.flask(-3.4, 4.6);
-  for (const [a, c] of [[-0.6, 2.6], [-0.6, -2.6], [-4.4, 4], [-4.4, -4], [6, 0], [11, 0], [9, 9], [9, -9]] as const) k.post(a, c);
+  for (const [a, c] of [[-0.6, 2.6], [-0.6, -2.6], [-4.4, 4], [-4.4, -4], [13, 3.4], [11, 0], [9, 9], [9, -9]] as const) k.post(a, c);
 }

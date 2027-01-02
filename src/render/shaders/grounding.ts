@@ -17,7 +17,10 @@
 
 import { GROUNDING } from '../../data/fxTuning';
 import { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, OWN_MARK } from './common';
+import { SKY_REACH } from '../../data/moonlight';
+import { MOON_FALLS_GLSL } from './moonFalls';
 import { SHADOW_GLSL } from './shadow';
+import { SKY_KEEPS_GLSL, SKY_MAP_GLSL } from './skyMap';
 import { TONE_GLSL } from './tone';
 import { VIEW_SPACE_GLSL } from './viewSpace';
 
@@ -143,7 +146,11 @@ uniform vec4 uReached; // the share of a light it takes at most (0: no shadows n
 uniform float uReachedGreat; // metres it follows the way to a lamp
 ${LANTERN_GLSL}
 ${SHADOW_GLSL}
+uniform float uMoonRound; // (worldMaterial.ts)
+${MOON_FALLS_GLSL}
 ${LAMPS_GLSL}
+${SKY_MAP_GLSL}
+${SKY_KEEPS_GLSL}
 
 // How much of a light along \`dir\` what is drawn keeps from p, a point of the kind \`of\`, within \`len\` metres: 1 where it stands at p itself, less the farther along the way.
 float across(vec3 p, int of, vec3 dir, float len, float begin, bool bodies) {
@@ -178,8 +185,16 @@ void main() {
   int kind = kindOf(drawn.a);
   if (kind == 0) return;
   float lit = 1.0 - ownShare(kind, drawn.a);
-  if (kind == 2) {
-    gl_FragColor.b = ${f(GROUNDING.body)} * lit;
+  if (kind == 2) { // (2026-12-31: whoever stands in an alley or under a cloud's shadow is darker for it, and yet to be seen)
+    vec3 at = (uCamWorld * vec4(contactView(uv, depth), 1.0)).xyz;
+    float sky = dot(uAmbient + uLightColor * uFill.x, LUMA), beam = dot(uLightColor, LUMA) * 0.5;
+    vec2 cloud = cloudsLeave(at).yz;
+    float seen = skyKeeps(skySeen(at), ${f(SKY_REACH.least[0])});
+    cloud.x *= mix(seen, 1.0, moonDisc());
+    float left = (sky * seen * cloud.y + beam * cloud.x + 0.02) / (sky + beam + 0.02);
+    left = mix(${f(SKY_REACH.body)}, 1.0, left);
+    float others = dot(uLanternColor, LUMA) * lanternFalloff(length(uLanternPos - at)); // (a lantern's light on him is no moon's)
+    gl_FragColor.rb = vec2(1.0 - (1.0 - left) * (sky + beam) / (sky + beam + others + 1e-4), ${f(GROUNDING.body)} * lit);
     return;
   }
   float shone = lit - lit * smoothstep(${f(GROUNDING.shines[0])}, ${f(GROUNDING.shines[1])}, max(max(drawn.r, drawn.g), drawn.b)); // (a lit pane, a rune: what shines of itself is not shaded)
@@ -191,6 +206,12 @@ void main() {
   vec3 wn = normalize(mat3(uCamWorld) * n);
   float up = 0.5 + 0.5 * wn.y;
   float round_ = dot(uAmbient, LUMA) * mix(uHemi.x, uHemi.y, up) + dot(uLightColor, LUMA) * uFill.x * mix(uFill.y, 1.0, up) + 0.004;
+  vec3 stands = wp + wn * 0.9; // (a wall sees the sky the ground before it sees)
+  vec2 cloud = cloudsLeave(wp).yz;
+  float disc = moonDisc();
+  float sky = skyKeeps(skySeen(stands), ${f(SKY_REACH.least[0])});
+  cloud.x *= mix(sky, 1.0, disc); // (2026-12-31: a hidden moon's light comes from the whole lit cloud, and where little of the sky is seen there is little of it: its own shadows, that have no edge)
+  sky *= cloud.y; // 2026-12-31: how much of the light from all round comes to this place at all (render/skyMap.ts)
   vec3 off = p + n * (0.008 + 0.0035 * away); // (held off its own surface)
   bool follow = uReached.x > 0.0 && away < uReached.w;
   float worth = follow ? 1.0 - smoothstep(0.6 * uReached.w, uReached.w, away) : 0.0;
@@ -198,7 +219,7 @@ void main() {
   float begin = float((tile.x ^ tile.y) * 2 + tile.y) * 0.25 + 0.125; // four beginnings, one to each pixel of a pair by a pair (SEAT smooths them out)
 
   float ndl = max(dot(wn, uLightDir), 0.0);
-  float moon = dot(uLightColor, LUMA) * ndl;
+  float moon = dot(uLightColor, LUMA) * moonFalls(wn);
   if (moon > 0.0 && uShadow.x > 0.0) moon *= 1.0 - uShadow.x * (1.0 - moonLit(wp, wn, ndl));
   vec3 toLantern = uLanternPos - wp;
   float ld = length(toLantern);
@@ -216,7 +237,7 @@ void main() {
     float d = length(to);
     if (d >= l.w) continue;
     float x = d / l.w, x2 = x * x, win = 1.0 - x2 * x2;
-    float give = dot(uLampColors[i], LUMA) * win * win / (1.0 + lampDecay(i) * d * d) * mix(1.0, max(dot(wn, to / max(d, 0.001)), leaf), 0.92) * windowLight(i, wp) * windowLightAt(wp, l.xyz, uLampWindows[i]);
+    float give = dot(uLampColors[i], LUMA) * win * win / (1.0 + lampDecay(i) * d * d) * mix(1.0, max(dot(wn, to / max(d, 0.001)), leaf), 0.92) * paneLight(i, wp);
     if (give <= 0.0005) continue;
     if (uLampSlot[i] > -0.5) give *= lampShadowRough(int(uLampSlot[i] + 0.5), wp, wn);
     lamps += give;
@@ -233,7 +254,7 @@ void main() {
   if (worth > 0.0) {
     float least = 0.05 * whole; // (a light that gives no more than that is not worth the way)
     vec3 to = mat3(uView) * uLightDir;
-    if (moon > least && uShadow.x > 0.0) lost += moon * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true);
+    if (moon > least && uShadow.x > 0.0) lost += moon * cloud.x * disc * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true);
     to = (uView * vec4(uLanternPos, 1.0)).xyz - p;
     float d = length(to);
     if (lantern > least && d > 0.35) lost += lantern * smoothstep(0.04, 0.2, max(dot(n, to) / d, leaf)) * across(off, kind, to / d, min(uReached.y, d - 0.3), begin, false);
@@ -246,7 +267,7 @@ void main() {
       if (d > 0.4) lost += give * smoothstep(0.04, 0.2, max(dot(n, to) / d, leaf)) * across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true);
     }
   }
-  gl_FragColor = vec4(round_ / whole, (direct - lost * uReached.x * worth) / whole, shone, 1.0 - leaf);
+  gl_FragColor = vec4(round_ * sky / whole, (direct - moon * (1.0 - cloud.x) - lost * uReached.x * worth) / whole, shone, 1.0 - leaf);
 }
 `;
 
