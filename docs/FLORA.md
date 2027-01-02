@@ -152,10 +152,11 @@ Two files of the realm's own, and two lines. Nothing else has to be touched, so 
      Or `beds`: each bed along the slope has a planting of its own, and they come round in turn. That is a *kept* garden, where one bed is one thing (Yuggoth); what grows wild wants `floor` and `drifts`.
    - `marsh`: how much of its shore is grown over down into the shallows and not sand; without it nothing of a planting that likes the water is ever by the sea.
    - `combed`: where one wind has made all of it what it is, the bearing that what `bows` is bowed to and how far that wanders from drift to drift (none: each drift its own way).
+     Or `falls`: water laid it: what bows lies the way the land falls, and where that is level, away from the realm's `heart` (R'lyeh).
    - `bands`: how many metres from one band to the next, and `one: true` where floor and drifts are to follow the same ones, so that the same things always stand over the same floor. `glades`: level rounds with
      one thing in the middle and a rim that is open on one side, or laid in `rings`, each a bed of its own breadth, as a planted garden's are. `groves`: real trees with colliders, of the library's forms
      (`render/floraKit.ts`); a list, where a realm has more than one wood; `rows` where they were planted in a square, `about` the props they stand round (a temple's grove), `avenue` along the roads (K'n-yan). `solids`: what was sculpted and is solid ("What was sculpted", below). `climbs`: what goes up walls and trunks (several to one kind
-     of thing if you like, each with its share; on a house `rich` gives it the whole of a face), what hangs from boughs. `sheds`: which form lets petals go.
+     of thing if you like, each with its share; on a house `rich` gives it the whole of a face; `about`: all round the thing and not on one side of it, as what the sea set there), what hangs from boughs. `sheds`: which form lets petals go.
    - A **sculpt** that yields (`data/stands.ts`, no `solid`) is named as a `form` like any other, in a `tall` group or a glade's `hearts`; a solid one only in `solids`.
 3. **Its plants**: `src/render/planting/forms/<realm>.ts`, one `Family`, and its line in `FAMILIES` (`render/planting/family.ts`).
    - `SIZES` names its cells (powers of two, 128 texels at least for anything seen near), `layOut` places them; `paint(b)` draws them with pens: `stroke` along a curve, `petal`, `blossom`, `disc`. Leaves are bitten,
@@ -619,3 +620,86 @@ hydrangeas over the fences. *The yard* (the realm's `heart`: the cellar of the s
 yews for a wall, two ways in. *The streets* keep their elms and willows in rows.
 
 **How it moves.** What hangs sways from its top, slowly, each string a little after the last; what creeps does not move at all.
+
+
+### R'lyeh's planting plan
+
+What it was: bare slabs of one green stone under a green mist, a brown bush or a scrap of weed every ten metres. Nothing told that any of it had been under the sea until yesterday.
+
+**The words.** *The Call of Cthulhu*: "a coast-line of mingled mud, ooze, and weedy Cyclopean masonry"; the sculptor's dream of "Cyclopean cities of titan blocks and sky-flung monoliths, all dripping with green ooze and
+sinister with latent horror"; the crew that "clambered slipperily up over titan oozy blocks". *Dagon*, of such a land thrown up: "exposing regions which for innumerable millions of years had lain hidden under unfathomable watery
+depths", "putrid with the carcasses of decaying fish". (Both are in the public domain; quoted from memory.) So nothing here is a land's plant. All of it grew in deep water, and lies or stands in the air now as it was left.
+
+**One shape language, three strokes.** *The strap*: weed, in long furrowed ribbons, fallen; it lies **the way the water ran off it**, down every slope, and where the land is level, outward from his house (`falls`, `heart`), so that
+the whole land is combed by one thing that happened to it. *The bowed stalk with a hand hung from it*: sea-lilies, sea-pens, the hoops of the bladder-weed: what the water held up and the air does not. *What shuts*: mussel, barnacle,
+anemone, the mouths of tubes, the lace baskets of the sponges. Yuggoth has cups and pleats too, but those are gardens, upright and new; here all is fallen, hung, or closed.
+
+**The palette.** Weed: olive-black to olive (`#211f14`, `#454227`, `#77703f`) and wet brown (`#24170f`, `#4f3320`, `#835f3a`), a cold light along it where it is wet; one strap in seven bleached. Bone (`#8f836b`, `#c6b99c`, `#eee5cd`):
+lilies, sponges, barnacles, fish. Blue-black: mussels. A dull orange, few: anemones, the plumes of the tubes. They are the colours of the two that were sculpted. Green is the stone's own and the mist's: no growth has it.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Kelp* | heaps of long ribbons, all drawn one way, frilled, wet | 0.09–0.21 | the slopes wholly; the middle of every band |
+| *Mussels* | beds of blue-black valves, a few on end | 0.06–0.1 | the black edge between stone and weed; the kerb |
+| *Barnacles* | pale crusts of little doors | 0.05–0.09 | the bare stone |
+| *Bones* | fish, stars and valves on the weed | 0.07–0.11 | a line along the weed's rim: where the last of the water stood |
+| *Anemones* | drops of wet flesh drawn in to one mouth, a few still held open | 0.11–0.26 (0.34 at a stone's foot) | hollows, angles, the glades |
+| *Oarweed* | stalks half up, a hand of straps hung over from each | 0.4–1.0 | in the weed's heaps, at the foot of stones |
+| *Sea-lilies* | beaded stalks bowed at the neck, a hand of feathered arms hung shut; one in twenty held up open like a cup (more, and it is a field of daisies) | 0.6–1.6 | drifts along the weed's rim, the hollows, about every glade |
+| *Sea-pens* | fleshy quills, set across the stream | 0.4–1.0 | ranks on the bare slabs, behind the road's kerb |
+| *Tubes* | thickets of ringed pipes, crooked; the plume out of a few | 0.4–1.05 | angles, hollows |
+| *Sea-fans* | a black net, high as a man and higher, square across the stream | 1.2–2.5 | the heads, against the sky |
+| *Hoops* | bladder-weed: masts gone over in arches, the float at the end of each with its hair about it | 1.4–3.0 | slopes, slabs, by ones and threes |
+| *Vases* | glass-sponges: baskets of bone lace | 0.8–2.1 | hollows, a glade's heart |
+| *Sea-lilies* (sculpt), *abyss garden* (sculpt, solid) | | 1.6–2.5, 0.9–1.9 | a glade's heart; among the stones |
+| *Tidehang* | round every stone, on all its sides (`about`), the crust the water set there, and over it weed that hangs | climbs to 5.5 | monoliths, pillars, ruins, walls; seven rocks in ten |
+
+**The places.** *Slabs* (the level): in bands forty metres and more from one to the next (at thirty, seen from above, it was confetti), which run through each other like this: bare stone; the pale crust with the pens in ranks on it; bare stone; the black edge of mussels; the line of bones; the lilies standing out of the
+weed's rim; the weed in heaps with the oarweed on it. So there is always stone to be seen, and a pale thing against a dark. *Slope*: the weed wholly, combed down it, hoops over it, and nothing pale. *Heads*: fans and pens against the sky.
+*Hollows*: what kept the sea longest: anemones, lilies thickest, tubes, vases. *Foot*: every angle of the masonry is choked: oarweed, tubes or anemones, for some tens of metres each. *Runnels*: where some of it still runs, two metres of
+washed stone wind through it all. *Verge*: shells at the stones, pens and lilies in ranks behind. *Glades*: a round of bare slab with its anemones shut, lilies bowed about it, one thing in the midst. No trees: there never were any.
+
+**How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little. Nothing flutters.
+
+### The Black Wood's planting plan
+
+What it was: a brown floor of leaves under scattered knotted trees, with a bush now and then. A wood like another, and red.
+
+**The words.** *The Whisperer in Darkness*: "Iä! Shub-Niggurath! The Black Goat of the Woods with a Thousand Young!", and its litany, which wishes "abundance to the Black Goat of the
+Woods". The realm's own epigraph, from *Nyarlathotep*: "a sickened, sensitive shadow writhing in hands that are not hands". (From memory.) The place itself is the game's (Round
+73). So: a wood that is a goat's body, and that bears.
+
+**One shape language, three strokes.** *The hair*: the ground wears a pelt, its locks all laid one way; trunks wear manes, boughs beards. *The horn*: ringed horns by pairs out of a tuft, briers hooked like them, roots that stand
+up out of a spine and close overhead, which is a ribcage. *The teat*: bags hung from bent stalks till they all but touch the ground, clutches that swell in the leaves, lids on stalks, shut. Nothing here is a flower.
+And **all of it lies toward her grove** (`heart`, `toward`): hair, roots, ribs and horns alike, as if everything that is under this ground had its head that way. Follow the lie of the pelt and one comes to her. Arkham's husks
+bow to a well too, but they are stalks; here it is the ground itself.
+
+**The palette.** Black-brown hair (`#1b110e`, `#442b21`, `#82604a`) with russet and grey in it; horn and bone (`#6d5240`, `#b4977a`, `#dac5a5`), which are what one sees at night; dull flesh (`#55261f`, `#935a47`, `#c69a7f`); wine and
+rust for the leaves. The grade makes all of it red: so the forms are kept apart by light and dark, pale ribs and horns on a black pelt, and not by colour.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Pelt* | locks of coarse hair, combed, a few standing | 0.1–0.27 | the open wood, the heads, the lairs |
+| *Fallen* | leaves that did not rot, rolled in | 0.08–0.34 | under the trees; deepest in the hollows |
+| *Sinews* | roots twisted of cords, drawn out thin at both ends, run over each other toward her | 0.13–0.32 | every slope; about her grove; between pelt and leaves |
+| *Clutch* | skins swollen shut, by dozens | 0.1–0.27 | the seam between pelt and leaves |
+| *Bracken* | black fern, its leaflets claws, some fronds still rolled | 0.5–1.2 | in the leaves, in great beds |
+| *Ribs*, *cage* | pairs of roots bowed out and closed overhead along a spine, some broken | 0.5–1.3; 1.5–3.0 | slopes, the lairs' rims; a lair's heart, and about her grove |
+| *Horns* | pairs, a goat's: thick at the root, ringed, swept back to a point; few (a field of them was a field of grubs) | 0.42–1.2; 1.1–2.3 | in the pelt; on the heads, against the sky |
+| *Briers* | canes that arch over and root again, thorns like claws | 0.6–1.5 | slopes, walls, the way in |
+| *Bearers* | a bent stalk, one lobed and veined bag with hair down over it, its teats | 0.5–1.15 | hollows, shade, about her grove |
+| *Lids* | eyes on stalks, shut, with their lashes; in one of six the edge of what is under it | 0.3–0.8 | shade, hollows, along the way |
+| *Sloes* | crooked bush, hooked at each tip, its fruit hung by pairs | 1.3–2.6 | everywhere under and between the trees |
+| *Black roots* (sculpt, solid) | | 0.9–1.9 | the level wood |
+| *Mane*, *beards* | cords of sinew over the bark with hair hung from them; hair from the boughs | climbs to 4.2; hangs to 2.6 | trunks, stones, ruins, walls; the boughs |
+
+**The places.** *Wood*: bands of thirty metres, each floor with what stands in it: pelt with horns; a seam of sinews and clutches; leaves with bracken; the pelt again, with ribs. *Shade*: leaves, bracken, bearers, lids. *Hollow*: leaves to
+the knee, the tallest bracken, bags. *Slope*: sinews and ribs. *Heads*: pelt, and horns against the sky. *Her court*, a hundred metres about the grove: no leaves and no fern, nothing but what runs to it and lies with its head that
+way, and the great cages. *Foot*, *verge*: briers, lids or horns in runs. *Lairs* (the glades): a round of pelt pressed down where a beast has lain, ribs and lids about it, and in the midst a cage one could walk into.
+*Trees*: groves of the knotted trees and black hemlock, close; and a knotted tree every seven metres or so on both sides of the way in, where there is room for one, so that the road to her is itself a ribcage (they stand first, and the groves between them).
+
+**How it moves.** The pelt's locks lift and lie down again in the wind, as hair does along a back; beards swing; the bags sway on their stalks. Ribs, horns and lids do not move at all.

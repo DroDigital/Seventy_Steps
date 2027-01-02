@@ -8,12 +8,14 @@ import type { Rng } from '../../core/rng';
 import type { Level } from '../../world/planting';
 import type { Brush, RGB, Sheet } from './brush';
 import { ARKHAM_FORMS } from './forms/arkham';
+import { BLACK_WOOD_FORMS } from './forms/black_wood';
 import { DREAMLAND_FORMS } from './forms/dreamlands';
 import { DUNWICH_FORMS } from './forms/dunwich';
 import { HUB_FORMS } from './forms/hub';
 import { INNSMOUTH_FORMS } from './forms/innsmouth';
 import { KN_YAN_FORMS } from './forms/kn_yan';
 import { PROVIDENCE_FORMS } from './forms/providence';
+import { RLYEH_FORMS } from './forms/rlyeh';
 import { VERMONT_FORMS } from './forms/vermont';
 import { YUGGOTH_FORMS } from './forms/yuggoth';
 import type { Sprout } from './sprout';
@@ -45,5 +47,5 @@ export interface Family {
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
   hub: HUB_FORMS,
   arkham: ARKHAM_FORMS,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS, rlyeh: RLYEH_FORMS, black_wood: BLACK_WOOD_FORMS }),
 };

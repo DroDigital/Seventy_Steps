@@ -8,12 +8,14 @@ import type { PropKind } from './regions';
 import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
+import { BLACK_WOOD } from './plantings/black_wood';
 import { DREAMLANDS } from './plantings/dreamlands';
 import { DUNWICH } from './plantings/dunwich';
 import { HUB } from './plantings/hub';
 import { INNSMOUTH } from './plantings/innsmouth';
 import { KN_YAN } from './plantings/kn_yan';
 import { PROVIDENCE } from './plantings/providence';
+import { RLYEH } from './plantings/rlyeh';
 import { VERMONT } from './plantings/vermont';
 import { YUGGOTH } from './plantings/yuggoth';
 
@@ -144,6 +146,8 @@ export interface Climbs {
     readonly tall: readonly [number, number];
     /** On a house: the share of its faces that are hung with it from corner to corner, clear of their windows, and the front's two corners. Without it there is one mass, on one side. */
     readonly rich?: number;
+    /** On a stone or a pillar: not one mass up one side of it, but round the whole of it, as what the water or the damp has set there. */
+    readonly about?: true;
   }[];
   /** From a tree's boughs: how many strings at the most, how long. */
   readonly down: readonly { readonly form: string; readonly share: number; readonly many: number; readonly long: readonly [number, number] }[];
@@ -158,6 +162,8 @@ export interface Planting {
   readonly way?: PlantWay;
   /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
   readonly combed?: { readonly to: number; readonly wander: number };
+  /** Where it was water that laid it, drawing off: what bows lies the way the land falls; and where that is level, away from the realm's `heart`, if it has one. */
+  readonly falls?: true;
   /**
    * How broad its bands are: metres from a crest of the noise they follow to the next, for the floor and for what stands in it; and how many of them a metre's rise crosses. `one`: the floor keeps to the
    * bands of what stands in it, so that each is a bed.
@@ -218,7 +224,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
