@@ -56,8 +56,8 @@ function fall(g: Game, id: string): void {
   for (const x of horrors) if (x !== s && x.arena && distXZ(x.arena, s.arena!) < 2) g.overworld!.slain.add(x.id); // (whoever was with it)
   g.overworld!.slain.add(s.id);
   const best = fallSpots(world, s.id)[0]!;
-  const k = 2.4 / distXZ(best, s.arena!);
-  goTo(g, s.arena!.x - (best.x - s.arena!.x) * k, s.arena!.z - (best.z - s.arena!.z) * k, 0); // (a step off the middle, which may be a pit)
+  const k = 4.2 / distXZ(best, s.arena!);
+  goTo(g, s.arena!.x - (best.x - s.arena!.x) * k, s.arena!.z - (best.z - s.arena!.z) * k, 0); // (a few steps off the middle, which may be a pit)
   run(g, 2);
 }
 /** Turns him about where he stands, until the tall man is there; gives how long that took, or null. */
@@ -84,6 +84,15 @@ const says = (g: Game, who: string, id: string): Answer => {
   if (!row) throw new Error(`${who}: no row ${id} among ${openAsks(g, who).rows.map((r) => r.id).join(', ')}`);
   return answer(g, who, row);
 };
+/** Answers what he asks, until he asks `what`, or nothing more. */
+function hears(g: Game, who: string, what = ''): string | undefined {
+  for (let i = 0; i < 6; i++) {
+    const q = openAsks(g, who).question;
+    if (!q || q.id === what) return q?.id;
+    answer(g, who, openAsks(g, who).rows.find((r) => r.kind === 'reply')!);
+  }
+  return undefined;
+}
 /** The talk is over, and the investigator goes, and looks the other way. */
 function looksAway(g: Game, steps = 60): void {
   g.player.listening = null;
@@ -164,6 +173,8 @@ describe('the first meeting', () => {
     fall(g, 'dr_munoz');
     g.ecs.c.health.get(g.player.id)!.hp = 20;
     expect(comes(g)).not.toBeNull();
+    const [p, mid] = [at(g), spawnOf('dr_munoz').arena!];
+    goTo(g, (p.x + mid.x) / 2, (p.z + mid.z) / 2, yawOf(mid.x - p.x, mid.z - p.z)); // his back to him
     run(g, 400);
     expect(said.map((s) => s.text)).toEqual(['Good evening. I did not like to interrupt.']);
     const lines = speak(g);
@@ -317,6 +328,7 @@ describe('on the hill', () => {
     const g = met();
     toTheHill(g);
     speak(g);
+    hears(g, 'tall_man');
     const work = openAsks(g, 'tall_man').rows.find((r) => r.say === 'Is there something I can do?');
     if (!ERRANDS_STAND) expect(work?.id).toBe('work_none');
     expect(ERRANDS_STAND).toBe('the_chalk_has_run' in QUESTS); // (whoever builds the errands says so)
@@ -329,13 +341,13 @@ describe('on the hill', () => {
     parted(g);
     toTheHill(g);
     speak(g);
-    expect(openAsks(g, 'tall_man').question?.id).toBe('oath');
+    expect(hears(g, 'tall_man', 'oath')).toBe('oath');
     says(g, 'tall_man', 'not_yet');
     expect(openAsks(g, 'tall_man').rows.some((r) => r.id === 'about_the_page')).toBe(false); // not in the same breath
     parted(g);
     talk(g, 'tall_man');
     expect(openAsks(g, 'tall_man').question?.id).not.toBe('oath');
-    while (openAsks(g, 'tall_man').question) says(g, 'tall_man', openAsks(g, 'tall_man').rows.find((r) => r.kind === 'reply')!.id);
+    hears(g, 'tall_man');
     expect(says(g, 'tall_man', 'about_the_page').lines).toEqual(['[pleasantly] Have you?']);
     expect(openAsks(g, 'tall_man').question?.id).toBe('oath');
     talk(g, 'tall_man'); // he went without an answer: it is shut again
@@ -347,7 +359,7 @@ describe('on the hill', () => {
     undoStep(g, 1);
     parted(g);
     talk(g, 'tall_man');
-    if (stepDue(g) === 1) expect(openAsks(g, 'tall_man').question?.id).toBe('oath'); // undone, it can be asked for once more
+    if (stepDue(g) === 1) expect(hears(g, 'tall_man', 'oath')).toBe('oath'); // undone, it can be asked for once more
   });
 });
 
@@ -371,8 +383,12 @@ describe('at the corner', () => {
       expect(distXZ(at(g), g.ecs.c.transform.get(g.player.id)!.pos)).toBeLessThan(7);
       expect(tallMan(g)!.who).toBe('tall_man_corner');
       talk(g, 'tall_man_corner');
-      looksAway(g);
+      run(g, 30);
+      g.player.listening = null;
+      goTo(g, c.x + Math.sin(c.yaw) * 12, c.z + Math.cos(c.yaw) * 12, c.yaw);
+      run(g, 30);
       expect(tallMan(g)).toBeNull();
+      into(1);
       expect(comes(g, 200)).toBeNull(); // not again until one has been away
       into(20);
       run(g, 30);

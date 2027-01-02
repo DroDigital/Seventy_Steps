@@ -68,6 +68,7 @@ export const WALKS = {
   walled: 11, // ...or, where walls stand between them, so near
   seen: 1.1, // seconds after the picture opens that what is seen stands there
   thinks: 6.4, // ...and what he thinks of it
+  after: 20 * MINUTE, // nothing else of it for so long after such a night: it is enough
   died: 10 * MINUTE, // no such night for so long after a death
   rise: 2.4, // metres at the most that the open ground he is found on lies over or under the sign's
   lands: __DEMO__ ? ['hub', 'arkham'] : ['hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont', 'mountains', 'pnakotus', 'kn_yan', 'dreamlands'], // the waking world and the Dreamlands, where a man lies down to sleep

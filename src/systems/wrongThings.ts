@@ -197,9 +197,10 @@ export function openMap(g: Game): void {
   if (!i) return;
   if (i.mark && clearSight(g)) return through(g);
   const w = readied(g, 'mark');
-  if (!w || i.mark || !may(g) || w.x === undefined || distXZ({ x: w.x, z: w.z! }, me(g).pos) > WRONG.mark.within) return;
-  show(g, w);
-  i.mark = { id: w.id, x: w.x, z: w.z! };
+  const at = w && !i.mark && may(g) ? somethingThere(g) : null; // (chosen from where he stands as he opens it)
+  if (!w || !at) return;
+  show(g, Object.assign(w, at));
+  i.mark = at;
   i.now = [];
 }
 export const wrongMark = (g: Game): XZ | null => g.overworld?.influence?.mark ?? null;
@@ -242,7 +243,7 @@ export function rowSeen(g: Game, who: string): void {
 
 const isHouse = (p: Prop): boolean => p.kind === 'house';
 /** A house before him whose front he sees, far enough off and of two floors, with nobody at home that he knows of. */
-function houseAhead(g: Game): Prop | null {
+export function houseAhead(g: Game): Prop | null {
   const { from, to, ahead, high } = WRONG.window;
   const at = me(g);
   const region = g.overworld!.region;

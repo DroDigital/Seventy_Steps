@@ -132,7 +132,7 @@ export function openQuestions(g: Game, who: string): readonly Question[] {
   const settledBy = (q: Question): boolean => !q.anew && q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const again = reopened.get(g);
   const due = (q: Question): boolean => !stepAsked(q) || (stepAsked(q) === stepDue(g) && !stepJustAnswered(g)); // (never two at one meeting)
-  return asksOf(who)?.questions.filter((q) => (q.id === again || stands(g, q, who)) && due(q) && !done(q) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
+  return asksOf(who)?.questions.filter((q) => (q.id === again || stands(g, q, who)) && due(q) && (q.id === again || !done(q)) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
 }
 
 /** The first of them: one matter at a time. */
@@ -182,7 +182,7 @@ const sending = (g: Game, who: string): ReadonlySet<Inquiry> => new Set(leadsOf(
  */
 function inquiries(g: Game, who: string): Row[] {
   const all = (asksOf(who)?.inquiries ?? []).filter((q) => canAsk(g, who, q));
-  const isAsked = (q: Inquiry): boolean => !q.turn && !q.held && g.overworld!.told.has(askedKey(who, q.id));
+  const isAsked = (q: Inquiry): boolean => !q.turn && !q.held && !q.reopens && g.overworld!.told.has(askedKey(who, q.id));
   const back = all.filter((q) => q.turn || q.held);
   const fresh = all.filter((q) => !q.turn && !q.held && !isAsked(q)).sort((a, b) => Number(!!b.first) - Number(!!a.first));
   const old = all.filter(isAsked);

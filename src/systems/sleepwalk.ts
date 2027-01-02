@@ -4,14 +4,14 @@
  * would rise it is dark, and he stands some way off: under the thing in the sky, on the sill of a hidden way that is his to go, before a lit door.
  *
  * The spot is found as he rests, and it is one where nothing hunts and nothing is lost: ground that holds, no post of a foe near, never after a death, never
- * with somebody in his care. Where there is none it waits for another rest. The dark, his boots and the lines: render/sleepwalkView.ts, by the event `Woke`.
+ * with somebody in his care. Where there is none it waits for another rest, at the next stage too. The dark, his boots and the lines: render/sleepwalkView.ts, by the event `Woke`.
  * Draws nothing from the game's chance. Pure: no Three.js.
  */
 
 import { distXZ, yawOf, type V3 } from '../core/geom';
 import { hash2 } from '../core/rng';
 import { CLAIM } from '../data/claimScene';
-import { WALKS } from '../data/influenceTuning';
+import { VOICE, WALKS } from '../data/influenceTuning';
 import { REGIONS } from '../data/regions';
 import { SHUT_INS } from '../data/shutIns';
 import { SLEEPWALKS, type Sleepwalk } from '../data/sleepwalks';
@@ -26,13 +26,14 @@ import { hunted, signPlace, teleport } from './checkpoints';
 import type { Game } from './components';
 import { demoAllows } from './demo';
 import { ended } from './endings';
-import { came, influenceOf } from './influenceState';
+import { came, frames, influenceOf, now } from './influenceState';
 import { longSince } from './atPeace';
 import { walksAsleep } from './outsideLever';
 import { outsideStage } from './outsideness';
 import { isDone } from './quests';
 import { favoursOf } from './roads';
 import { hostId } from './seats';
+import { standingAt } from './standing';
 
 export interface Spot { x: number; z: number; yaw: number }
 
@@ -116,12 +117,16 @@ function rested(g: Game, sign: string): void {
   st.waits = null;
   const asked = walksAsleep(g);
   st.asked ||= asked;
-  const walk = SLEEPWALKS.find((w) => w.stage === outsideStage(g));
+  const stage = outsideStage(g);
   const s = signPlace(sign);
-  if (!walk || !s || g.coop || g.care || hunted(g) || ended(g)) return;
-  if (!st.asked && (influenceOf(g).slept >= walk.stage || g.frame - st.died < WALKS.died * SIM.hz || !longSince(g))) return;
-  const spot = spotFor(g, s, walk);
-  if (spot) st.waits = { walk, spot };
+  if (!stage || !s || g.coop || g.care || hunted(g) || ended(g)) return;
+  if (!st.asked && (stage === 5 || standingAt(g) >= VOICE.goodFrom || g.frame - st.died < WALKS.died * SIM.hz || !longSince(g))) return;
+  // the night of this stage before all; then an earlier one whose spot no sign he rested at has had
+  const nights = SLEEPWALKS.filter((w) => w.stage <= stage && (st.asked || !influenceOf(g).slept.includes(w.stage))).sort((a, b) => b.stage - a.stage);
+  for (const walk of nights) {
+    const spot = spotFor(g, s, walk);
+    if (spot) return void (st.waits = { walk, spot });
+  }
 }
 
 /** Every step: he would get up. */
@@ -137,7 +142,8 @@ export function sleepwalkSystem(g: Game): void {
   teleport(g, { x: spot.x, z: spot.z, yaw: spot.yaw });
   g.player.lantern.hooded = true; // (the lamp is out in his hand; a press lights it, as always)
   const i = influenceOf(g);
-  i.slept = walk.stage;
+  if (!i.slept.includes(walk.stage)) i.slept.push(walk.stage);
+  i.quiet = Math.max(i.quiet, now(g) + frames(WALKS.after));
   came(g);
   g.events.emit('Woke', { stage: walk.stage });
 }
