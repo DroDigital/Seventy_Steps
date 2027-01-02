@@ -5,7 +5,7 @@
  * train down the tunnel, and the Polyp Swarm's wind.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const DREAM_MOVES = {
   father_dagon: {

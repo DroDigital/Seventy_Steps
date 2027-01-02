@@ -32,7 +32,7 @@ vec3 rippleRings(vec2 p, float t) {
     float dist = length(d);
     float k = dist - age * ${RIPPLE_SPEED.toFixed(1)}; // metres behind the front
     float env = q.w * exp(-age * 0.5) / (1.0 + dist * 0.18);
-    float train = sin(k * 4.2) * exp(-abs(k) * 0.5) * step(k, 0.5); // a few crests behind the front, none ahead of it
+    float train = sin(k * 4.2) * exp(-abs(k) * 0.5) * (1.0 - smoothstep(0.2, 0.75, k)); // a few crests behind the front, the first of them running out ahead of it (an edge there cut the moon in the water in two)
     r.xy += (d / max(dist, 0.001)) * train * env * 0.55;
     r.z += exp(-k * k * 1.6) * env * (1.0 - smoothstep(0.0, 2.4, age)); // foam on the front while it is young
   }
