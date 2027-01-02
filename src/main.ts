@@ -159,6 +159,7 @@ import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
 import { createAilFx } from './render/ailFx';
+import { createAilPicture } from './render/ailPicture';
 import { stepAils } from './render/ailShown';
 import { createBladeFx } from './render/bladeCoat';
 import { seesOut } from './world/openings';
@@ -308,6 +309,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const bloodSteps = createBloodSteps(game, marks);
   const fights = createFightViews(scene, game, particles, lights);
   const fxController = createFxController(game);
+  const ailPicture = createAilPicture(game); // 2027-01-02: what ails the investigator in his own picture (docs/AFFLICTION_LOOKS.md)
   const audio = createGameAudio(shell.engine, shell.drones, game, () => physics.fallen);
   audio.warm(); // the realm's track decoded while the theme plays, to come in as it sinks
   const hidden = createHiddenViews(scene, game, { audio, particles }); // the secret passages open with dust, light and the sound of stone (round 61)
@@ -602,6 +604,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         swingTrails.update(views.swingEdge, time);
         debris?.update(time);
         particles.update(time, camera);
+        ailPicture.update(time, wall / 1000, behind || cinema.active || free || !!editor?.active || ending.open || !!intro?.open || !!demoEnd?.open, calm);
+        state.ails = ailPicture.now; // (only here, in a frame that is drawn: the picture held behind a menu hangs on `state`)
         fxController.update(state, camera.position, time);
         if (fallen !== null) state.sanity = fallen; // drawn, not saved; the cap is applied in computeFx
         const fx = computeFx(state);
@@ -626,6 +630,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         nearField.tick(camera.getWorldPosition(nearEye), camera, performance.now() / 1000); // and the faces near the eye displaced by them (render/displaceField.ts)
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
+        pipeline.second.update(fx, time);
+        pipeline.ails.update(ailPicture.now, game.camera.yaw * 1.9 + game.camera.pitch * 1.3);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
         veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, outward ? 1 - under : null), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making

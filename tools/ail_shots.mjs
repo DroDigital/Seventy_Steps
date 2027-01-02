@@ -9,6 +9,9 @@
  *   ... --fill 0.1,0.25,0.5,0.75,1   (foe, him) instead: the gauge standing so full, each from nothing, and at 1 as it takes hold
  *   ... --gone 0,0.15,0.3,0.6,1,1.6  (foe, him) instead: in its full strength, and so many seconds after a dose has ended it
  *   ... --dead 0.4,1.5,4,8           (foe) instead: struck dead in its full strength, and so many seconds after it fell
+ *   node tools/ail_shots.mjs <out dir> view [--before ghoul] [--dist 3.4] [--kinds bleed,frost,bleed+frost] [--fill ...|--at ...|--gone ...] [--cap 1] [--sanity 100] [--hp 1] [--still] [--hud] [--walks]
+ *                                                                   the picture as the player has it, whole, from the game's own camera, a foe before him: what ails him does to his sight (docs/AFFLICTION_LOOKS.md §4);
+ *                                                                   a + for two at once; --each keeps every picture by itself as well
  *   node tools/ail_shots.mjs <out dir> blade [--weapons cane,axe,razor,cutlass,rapier] [--oils leech,...]   each oil on each weapon in his hand, close by
  *   node tools/ail_shots.mjs <out dir> coat [--weapons cane] [--oils leech] [--frames 12,20,28,36,44,50,60]   the cloth run along it
  *   node tools/ail_shots.mjs <out dir> swing [--weapons cane] [--oils ...] [--move light1] [--frames ...]      a blow with each oil
@@ -21,7 +24,7 @@ import { openFx } from './fx_page.mjs';
 
 const args = process.argv.slice(2);
 const [out, mode] = args;
-if (!out || !['foe', 'him', 'blade', 'coat', 'swing'].includes(mode)) throw new Error('usage: ail_shots.mjs <out dir> foe <creature>|him|blade|coat|swing ...');
+if (!out || !['foe', 'him', 'view', 'blade', 'coat', 'swing'].includes(mode)) throw new Error('usage: ail_shots.mjs <out dir> foe <creature>|him|view|blade|coat|swing ...');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const list = (name, fallback) => flag(name, fallback).split(',');
 const base = flag('--url', 'http://127.0.0.1:5173');
@@ -33,24 +36,25 @@ const oils = list('--oils', 'leech,aconite,phosphorus,rime,moontree');
 mkdirSync(out, { recursive: true });
 
 /** Rows of pictures on one sheet, each labelled. */
-const sheet = async (page, name, rows, labels) => {
-  const url = await page.evaluate(async ({ rows, labels, zoom }) => {
-    const [w, h] = [Math.round(400 * zoom), Math.round(225 * zoom)];
+const sheet = async (page, name, rows, labels, size = [400, 225]) => {
+  const url = await page.evaluate(async ({ rows, labels, zoom, size }) => {
+    const [w, h] = size.map((n) => Math.round(n * zoom));
     const cv = Object.assign(document.createElement('canvas'), { width: w * Math.max(...rows.map((r) => r.length)), height: (h + 14) * rows.length });
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#111';
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.font = '11px sans-serif';
+    ctx.imageSmoothingEnabled = false;
     for (let r = 0; r < rows.length; r++) for (let i = 0; i < rows[r].length; i++) {
       const im = new Image();
       im.src = rows[r][i];
       await im.decode();
-      ctx.drawImage(im, i * w, r * (h + 14) + 14);
+      ctx.drawImage(im, i * w, r * (h + 14) + 14, w, h);
       ctx.fillStyle = '#eee';
       ctx.fillText(labels[r][i], i * w + 4, r * (h + 14) + 11);
     }
     return cv.toDataURL('image/png');
-  }, { rows, labels, zoom });
+  }, { rows, labels, zoom, size });
   writeFileSync(`${out}/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
   console.log(`${out}/${name}.png`);
 };
@@ -220,6 +224,80 @@ async function died(name) {
   await sheet(page, `${name}_dead${flag('--tag', '')}`, rows, labels);
 }
 
+/** The picture as the player has it: the game's own camera behind him, `--before` standing in front; each of `--kinds` a row. */
+async function inHisSight(page, creature) {
+  const has = (name) => args.includes(name);
+  const hud = has('--hud');
+  const size = hud ? [1280, 720] : [640, 360];
+  await page.evaluate(({ creature, dist, cap, still, hud }) => {
+    Object.assign(window.settings, { resolution: 1.6, fxCap: cap, reducedMotion: still ? 1 : 0 });
+    window.__eye = null;
+    window.fxlab.look(null);
+    window.fxlab.place({ dist });
+    const g = window.game;
+    const me = g.ecs.c.transform.get(g.player.id);
+    Object.assign(g.camera, { yaw: me.yaw, prevYaw: me.yaw });
+    document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = hud && !d.textContent.includes('vertex snapping') ? '' : 'hidden')); // (the debug panel never)
+    window.__note = creature;
+  }, { creature, dist: Number(flag('--dist', '3.4')), cap: Number(flag('--cap', '1')), still: has('--still'), hud });
+  const how = ['--fill', '--gone', '--at'].find(has) ?? '--fill';
+  const times = list(how, '0.25,0.5,0.75,1').map(Number);
+  const [rows, labels] = [[], []];
+  for (const kind of kinds) {
+    const [row, label] = [[], []];
+    let on = 0;
+    for (const [i, n] of times.entries()) {
+      await page.evaluate(async ({ all, how, n, first, by, sanity, hp, walks }) => {
+        const g = window.game, c = g.ecs.c, me = g.player.id, a = window.__ail;
+        const health = c.health.get(me);
+        const drive = () => { // he stays as whole as asked, and the gauge where it stands
+          health.hp = health.max * hp;
+          g.mind.sanity = sanity;
+          const at = c.ail.get(me);
+          if (how !== '--fill' || !at) return;
+          for (const kind of all) {
+            if (n < 1) at.load[kind] = a.fullOf(g, me, kind) * n;
+            if (at.held[kind]) at.held[kind].left = at.held[kind].total;
+          }
+        };
+        const go = async (seconds) => { for (let left = Math.round(seconds * 20); left > 0; left--) (drive(), await window.__on(0.05)); };
+        const hit = (much) => { for (const kind of all) a.load(g, me, window.__its ?? me, { kind, load: much }); };
+        if (how === '--fill') {
+          c.ail.delete(me);
+          await go(1.3);
+          hit(n >= 1 ? 1000 : 0.5);
+          await go(1.6);
+        } else if (first) {
+          c.ail.delete(me);
+          await go(1.3);
+          hit(how === '--at' ? 74 : 1000);
+          await go(how === '--at' ? 0.8 : 1.2);
+          if (how === '--at') hit(1000);
+          else for (const kind of all) a.cure(g, me, kind);
+          await go(n);
+        } else await go(by);
+        drive();
+        const r = window.pipeline.renderer;
+        r.render = r.__draw; // (the light on the lens, and the pictures a second exposure is made of, are kept as they are drawn: the page may not be blind)
+        for (let k = 0; k < 7; k++) {
+          if (walks) (g.camera.prevYaw = g.camera.yaw += 0.03);
+          await window.__on(how === '--fill' ? 0.09 : 1 / 60);
+        }
+      }, { all: kind.split('+'), how, n, first: i === 0, by: n - on, sanity: Number(flag('--sanity', '100')), hp: Number(flag('--hp', '0.75')), walks: has('--walks') });
+      on = n;
+      if (hud) {
+        await page.evaluate(() => window.__see(2));
+        row.push(`data:image/png;base64,${(await page.screenshot()).toString('base64')}`);
+      } else row.push(await page.evaluate(async () => (await window.__see(2), window.pipeline.shot().toDataURL('image/png'))));
+      label.push(`${creature}, ${kind}: ${how === '--fill' ? `gauge ${Math.round(n * 100)}%` : how === '--gone' ? `${n} s after the dose` : `+${n} s`}`);
+      if (has('--each')) writeFileSync(`${out}/view_${kind}_${how.slice(2)}_${n}${flag('--tag', '')}.png`, Buffer.from(row.at(-1).split(',')[1], 'base64'));
+    }
+    rows.push(row);
+    labels.push(label);
+  }
+  await sheet(page, `view_${creature}${flag('--tag', '')}`, rows, labels, size);
+}
+
 /** `oil` on the weapon in his hand, the move `move` at frame `f`, from close by. */
 const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weapon, oil, move, f, close, far, turn, zoom }) => {
   const g = window.game, c = g.ecs.c, p = g.player;
@@ -243,9 +321,13 @@ const armed = (page, weapon, oil, move, f, close) => page.evaluate(async ({ weap
   return window.__take(zoom);
 }, { weapon, oil, move, f, close, far, turn, zoom });
 
-const opens = (name) => openFx(base, name, { variant: flag('--variant', '') });
-let { page, close } = await opens(mode === 'foe' ? args[2].split(',')[0] : 'ghoul');
-if (mode === 'foe') {
+const first = mode === 'foe' ? args[2].split(',')[0] : mode === 'view' ? flag('--before', 'ghoul') : 'ghoul';
+const opens = (name) => openFx(base, name, { variant: flag('--variant', ''), ...(mode === 'view' ? { width: 1280, height: 720 } : {}) });
+let { page, close } = await opens(first);
+if (mode === 'view') {
+  await stage(page, first);
+  await inHisSight(page, first);
+} else if (mode === 'foe') {
   const names = args[2].split(',');
   for (let i = 0; i < names.length; i++) {
     if (i) ({ page, close } = await opens(names[i]));
