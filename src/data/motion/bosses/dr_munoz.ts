@@ -313,12 +313,12 @@ export const MOTION: Motion = {
         ],
       },
       { // the arm he would have held himself up by is not there: he goes down over that shoulder, his head after it, and his hips last
-        from: 31, to: 62,
+        from: 31, to: 74,
         does: [
-          { bones: TRUNK, turn: [6, 5, 9], side: 'own', hold: 0.25 },
+          { bones: TRUNK, turn: [5, 0, 6], side: 'own', from: 0.2, hold: 0.25 },
           { bones: ARML, turn: [18, 0, 20], side: 'own', to: 0.8, hold: 0.3 },
           { bones: HEAD, turn: [13, 0, 11], side: 'own', from: 0.08, hold: 0.3 },
-          { bones: HIPS, turn: [-9, 0, 5], side: 'own', from: 0, to: 0.9, hold: 0.3 },
+          { bones: HIPS, turn: [-9, 0, 5], side: 'own', from: 0.2, to: 0.9, hold: 0.3 },
         ],
       },
       { // and what lies there goes on sinking
