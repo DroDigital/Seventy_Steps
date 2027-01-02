@@ -1,7 +1,8 @@
 """
 The eldritch Deep One's original where it lies on it (tools/creatures/wear.py): the lean one's, on the body swollen out of it (deep_one_eldritch_shape.py).
 Between its white belly and the scales of its back the lean one has a narrow strip of bare skin, hidden by its arm; swollen with the flank it is a hand wide,
-smooth and streaked. There the plated hide of its own back is laid.
+smooth and streaked. There the plated hide of its own back is laid. And wherever else what was swollen has drawn the picture out, over the flanks, the shoulders
+and the throat, lie pieces of its own hide as large as they are on the lean one (wear_pelt.py): green on green, and white on white.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from scipy.spatial import cKDTree
 import deep_one_eldritch_shape as shape
 import wear_sheet
 from wear_bodies import Body
+from wear_pelt import Pelt
 from wear_source import Source
 
 AXIS = -0.10  # its trunk's middle lies this far back
@@ -22,6 +24,8 @@ COVERS = (1.20, 1.50, 0.0), (1.0, 1.20, 0.20)  # from this height to that, with 
 TRUNK = 'hips', 'spine', 'chest'
 OURS = 0.35  # what these bones hold less than this of is a limb's
 WHITE, EVEN = (0.22, -0.015), 24  # its belly: so light at least, and its red no more than so much under its green; evened over so many points
+HAUNCH = ('deep_one', 180, (-0.08, 0.08, 0.45, 0.56), -90)  # its hide where it has neither plates nor folds
+BELLY = ('deep_one', 0, (-0.05, 0.05, 0.56, 0.68), -90)  # and the white of its belly
 CLOSE = 0.012  # metres from the hide laid there that the strip goes
 STEP, EASE = 0.01, 3.0  # metres between the heights the belly's edge is asked at, and over how many of them it is evened
 
@@ -88,4 +92,6 @@ def laid(mod, sk):
     under = np.zeros(len(T), bool)
     some = np.flatnonzero(strip[T].all(1))
     under[some] = laid_on.query(P[T[some]].mean(1), workers=-1)[0] < CLOSE
-    return Body([Source('deep_one', np.concatenate([P, *points]), np.concatenate([T[~under], *tris]), np.concatenate([UV[~under], *uvs]))], mod.HEIGHT)
+    out = Body([Source('deep_one', np.concatenate([P, *points]), np.concatenate([T[~under], *tris]), np.concatenate([UV[~under], *uvs]))], mod.HEIGHT)
+    out.laid.pelts = [Pelt(piece, mod.HEIGHT, (0.0, -1.0, 0.0), 0.09, of=(0,), kin=0.05, seed=k) for k, piece in enumerate((HAUNCH, BELLY))]
+    return out

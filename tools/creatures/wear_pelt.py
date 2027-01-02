@@ -63,15 +63,16 @@ class Pelt:
         far, near = cKDTree(mean(pos)).query(pos, k=min(8, len(count)), workers=-1)
         share = np.exp(-((far / wide) ** 2)).reshape(len(pos), -1, 1)
         colour = (mean(own)[near.reshape(len(pos), -1)] * share).sum(1) / np.maximum(share.sum(1), 1e-9)
-        return 1.0 - ramp(self.kin, 1.5 * self.kin, np.linalg.norm((colour - what.ok[what.on].mean(0)) * [LIGHT, 1.0, 1.0], axis=1))
+        off = lambda v: np.linalg.norm((v - what.ok[what.on].mean(0)) * [LIGHT, 1.0, 1.0], axis=1)  # noqa: E731
+        return (1.0 - ramp(self.kin, 1.5 * self.kin, off(colour))) * (1.0 - ramp(1.5 * self.kin, 2.5 * self.kin, off(own)))  # (itself, and what is about it)
 
     def over(self, ink, much, pos, ways, per, height):
         """`ink` (n, 3; 0..255), the colours of the places `pos` of a picture of `per` texels to the metre, with the pelt laid over them, as `much` of it as is said."""
         import wear_swatch  # (which reads pictures as wear_anew.py does, and that lays pelts)
 
         own, q = lab(ink), pos.astype(np.float32)
-        if self.kin is not None:
-            much = (much * self._akin(own, q, height)).astype(np.float32)
+        akin = np.ones(len(ink)) if self.kin is None else self._akin(own, q, height)
+        much = (much * akin).astype(np.float32)
         on = much > 0.0
         if not on.any():
             return ink
@@ -80,7 +81,7 @@ class Pelt:
         large = lambda v, w: np.stack([wear_retouch.Picture._meaned(v[:, k], w, q, ABOUT * height) for k in range(3)], 1)  # noqa: E731
         every = np.zeros_like(own)
         every[on] = laps
-        laps = laps + (large(own, 1.0 - (1.0 - FAINT) * much) - large(every, on + 1e-6))[on]
+        laps = laps + (large(own, (1.0 - (1.0 - FAINT) * much) * akin) - large(every, on + 1e-6))[on]
         out = ink.copy()
         out[on] = shown(own[on] + (laps - own[on]) * much[on, None])
         return out

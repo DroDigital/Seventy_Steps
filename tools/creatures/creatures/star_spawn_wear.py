@@ -15,12 +15,14 @@ import star_spawn_source as source
 import wear_relief
 from region_skin import segment
 from wear_bodies import Body
+from wear_pelt import Pelt
 from wear_set import as_told
 from wear_source import Carried, Source
 
 LOW = 0.45  # of its height: its own arms are all under this
 BARE, CHIN = 0.04, (1.2, 2.15)  # metres off everything generated from which its skin is the code's; and between what heights that is, over the feelers
 ASIDE = 0.9, -0.9  # from there to the stretch of its mantle that is worn there: up, and back along its side
+MANTLE = ('star_spawn', 180, (-0.05, 0.20, 0.50, 0.68), 0)  # a stretch of the back of its mantle that has neither folds nor the pale marks of its crown
 MATCHED = True  # what is made by hand here is painted from the same pictures (star_spawn_paint.py)
 
 
@@ -72,4 +74,7 @@ def laid(mod, sk):
     arms = [part for k in range(len(limbs)) for part in wear_relief.limb(limbs, k, tube, flesh.UNDER)]
     out = [trunk, _chin(sk, trunk, arms)] + arms
     skin = np.concatenate([np.asarray(s.rough.tree.data) for s in out])
-    return as_told(Body(out, mod.HEIGHT), [(skin, -1), (_own(), -2)])
+    body = as_told(Body(out, mod.HEIGHT), [(skin, -1), (_own(), -2)])
+    of = tuple(range(len(out)))
+    body.laid.pelts = [Pelt(MANTLE, 3.4, (0.0, -1.0, 0.0), 0.22, of=of, kin=0.045)]  # (over the thick roots of its arms, where the one arm's is drawn out to go round)
+    return body
