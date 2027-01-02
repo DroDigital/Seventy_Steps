@@ -17,7 +17,8 @@ import { FIGHTS } from './solidMeasure';
 const HELD = { bare: 0.01, half: 0.15, most: 0.35, sunk: 0.05 } as const;
 
 /** Those that fall short of it, in what, and why it is let be. */
-const SHORT: Readonly<Record<string, Partial<typeof HELD> & { why: string }>> = {
+const SHORT: Readonly<Record<string, Partial<Record<keyof typeof HELD, number>> & { why: string }>> = {
+  azathoth: { most: 0.65, why: 'its rim, as broad as a hall, folds over upon itself in a blow as it never does at rest: on a tenth of its sides he is stopped two feet short of it, and on half of them nowhere' },
 };
 
 const looseOf = (model: string): readonly string[] => LOOSE[model]?.parts ?? [];
@@ -28,6 +29,8 @@ describe('a great adversary is solid where its skin is drawn, and nowhere else',
   it.each(BODIES)('%s', (key) => {
     const may = { ...HELD, ...SHORT[key] };
     const skin = skinOf(key, looseOf);
+    const all = STATES.flatMap((state) => skin[state] ?? []);
+    if (SHORT[key]) expect(all.some((s) => s.bare > HELD.bare || s.air[0] > HELD.half || s.air[1] > HELD.most || s.sunk > HELD.sunk), `${key} is said to fall short, and does not any more: take it out of SHORT`).toBe(true);
     for (const state of STATES) {
       const s = skin[state];
       if (!s) continue;
