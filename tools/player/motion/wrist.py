@@ -128,6 +128,39 @@ def limber(t, s, flex=(-34.0, 26.0), lean=(-9.0, 18.0), twist=(-74.0, 82.0)):
     return bend(t, s, *(held(v, *lim) for v, lim in zip(of(t, s), (flex, lean, twist))))
 
 
+def trailing(t, s, seconds, reach=0.105, stiff=(1.7, 2.7), damp=0.3, roll=0.0):
+    """A hand let hang from its wrist through a loop `seconds` long, instead of held in line with its forearm: a weight on the end of an arm, which its own swing leaves behind, carries past and
+    shakes at each footfall. The turn it has here is what it comes back to. `reach`: metres from the wrist to where its weight would hang; `stiff`: how fast it would rock of itself, times a
+    second, toward the palm and toward the little finger; `damp`: 1 where it would not rock at all; `roll`: degrees the forearm turns with it, for each it is bent."""
+    from scipy.interpolate import CubicSpline
+    n, fine, rounds = t.n, 16, 6
+    H = t.C @ t.hand[s]
+    out = np.linspace(0, n, n * fine, endpoint=False)
+    smooth = lambda v: CubicSpline(np.arange(n + 1), np.concatenate([v, v[:1]]), bc_type='periodic')
+    dt = seconds / (n * fine)
+    pull = -smooth(t.wrist_at(s))(out, 2) * (n / seconds) ** 2 + (0, -9.81, 0)  # what the hand feels, carried by the wrist
+    line, palm, thumb = (M.unit(smooth(v)(out)) for v in (-H[:, :, 1], H[:, :, 0], H[:, :, 2]))
+    turning = (np.roll(line, -1, 0) - np.roll(line, 1, 0)) / (2 * dt)
+    w = 2 * np.pi * np.asarray(stiff, float)
+    q, v, kept = line[0].copy(), turning[0].copy(), np.zeros((n, 3))
+    for k in range(rounds * n * fine):
+        i = k % (n * fine)
+        off, slip = q - line[i], v - turning[i]
+        a = pull[i] / reach
+        for axis, f in ((palm[i], w[0]), (thumb[i], w[1])):
+            a = a - axis * (f * f * (off @ axis) + 2 * damp * f * (slip @ axis))
+        v = v + a * dt
+        v = v - q * (v @ q)
+        if i % fine == 0:
+            kept[i // fine] = q
+        q = q + v * dt
+        q = q / np.sqrt(q @ q)
+    was = of(t, s)
+    t.hand[s] = M.T(t.C) @ M.aligned(-H[:, :, 1], kept) @ H
+    flex, lean, twist = of(t, s)
+    return bend(t, s, flex, lean, was[2] + roll * (flex - flex.mean()))
+
+
 def _past(x, lo, hi):
     return np.maximum(0.0, x - hi) + np.minimum(0.0, x - lo)
 

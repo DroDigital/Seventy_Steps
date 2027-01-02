@@ -68,12 +68,25 @@ export async function openGame(base, options = {}) {
   }
 }
 
+/** The memory this program and its kin may still take, in MB: a container is held to less than its machine has, and kills a page that asks for more (2026-12-28). */
+function allowed(read) {
+  const number = (path, find = /(\d+)/) => Number(find.exec(read(path, 'utf8'))?.[1] ?? NaN);
+  try {
+    const own = /^\d+:memory:(.*)$/m.exec(read('/proc/self/cgroup', 'utf8'))?.[1];
+    const dir = own === undefined ? '/sys/fs/cgroup' : `/sys/fs/cgroup/memory${own}`;
+    const free = own === undefined ? number(`${dir}/memory.max`) - number(`${dir}/memory.stat`, /^anon (\d+)/m) : number(`${dir}/memory.limit_in_bytes`) - number(`${dir}/memory.stat`, /^total_rss (\d+)/m);
+    return Number.isFinite(free) ? free / 1048576 : Infinity;
+  } catch {
+    return Infinity; // (no such bounds here)
+  }
+}
+
 /** Waits, five minutes at most, until the machine has the memory a page with the game needs (a large place: 3 GB and 0.8 for its GPU process; Linux only: elsewhere it does not wait). */
 async function roomy() {
   const { readFileSync } = await import('node:fs');
   for (let i = 0; i < 60; i++) {
     let free = Infinity;
-    try { free = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity) / 1024; } catch { return; }
+    try { free = Math.min(Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] ?? Infinity) / 1024, allowed(readFileSync)); } catch { return; }
     if (free >= 4500) return;
     if (i === 0) lap(`waiting for memory (${Math.round(free)} MB free)`);
     await new Promise((res) => setTimeout(res, 5000));

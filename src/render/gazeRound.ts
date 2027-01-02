@@ -128,22 +128,26 @@ export function writeRound(t: THREE.DataTexture, round: Float32Array): THREE.Dat
   return t;
 }
 
-/** A soft noise that tiles: sixteen cells across, eased between, 0..1. */
+/** How often the noise lies side by side in its sheet, which is that much wider than high: a realm's palette lies in its first row (postPass.ts `keepPalette`). */
+export const GRAIN_ACROSS = 4;
+
+/** A soft noise that tiles: sixteen cells to a side, eased between, 0..1. */
 export function gazeGrain(): THREE.DataTexture {
   const [size, cells] = [128, 16];
+  const wide = size * GRAIN_ACROSS;
   const at = (i: number, j: number): number => {
     const s = Math.sin(((i + cells) % cells) * 127.1 + ((j + cells) % cells) * 311.7) * 43758.5453;
     return s - Math.floor(s);
   };
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+  const data = new Uint8Array(wide * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < wide; x++) {
     const [u, v] = [(x / size) * cells, (y / size) * cells];
     const [i, j] = [Math.floor(u), Math.floor(v)];
     const [s, t] = [u - i, v - j].map((k) => k * k * (3 - 2 * k));
     const n = (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t;
-    data.fill(Math.round(n * 255), (y * size + x) * 4, (y * size + x) * 4 + 4);
+    data.fill(Math.round(n * 255), (y * wide + x) * 4, (y * wide + x) * 4 + 4);
   }
-  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  const t = new THREE.DataTexture(data, wide, size, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;

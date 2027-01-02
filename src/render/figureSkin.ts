@@ -13,6 +13,8 @@
 import * as THREE from 'three';
 import type { HandPoses } from './figureGrip';
 import type { CoatRig } from './playerBody';
+import type { CoatTopRig } from './coatTopRig';
+import type { SleeveRig } from './sleeveRig';
 import { fittedSkin } from './figureModels';
 import { attachBones } from './figureBones';
 import { HUMAN_BLENDS, type JointBlend, type PlacedBlend } from './figureJoints';
@@ -30,6 +32,10 @@ export interface FigureSkin {
   gaze?: THREE.Vector2;
   blink?: number; // fitted investigator, 0 open to 1 shut
   coat?: CoatRig; // the investigator's coat below the belt: where its cloth hangs now (playerBody.ts)
+  sleeves?: SleeveRig; // and its sleeves (sleeveRig.ts)
+  top?: CoatTopRig; // and the rest of it above the belt (coatTopRig.ts)
+  /** How the lantern hangs that lies on it, in his own frame (lanternBulk.ts `HANGS`): into the numbers given. False where none does. */
+  hangs?: (into: Float32Array) => boolean;
   release?: number; // signed distance from the investigator’s off-hand release, in clip frames
   mesh: THREE.Mesh & { skin?: FigureSkin }; // (it names its skin: how a tool finds the figures' skins in a scene, to draw the parts in their place and compare)
   root: THREE.Object3D;

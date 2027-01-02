@@ -21,6 +21,7 @@ import { DOCUMENTS } from '../../../src/data/documents.ts';
 import { ACHIEVEMENTS } from '../../../src/data/achievements.ts';
 import { WEAPONS } from '../../../src/data/weapons.ts';
 import { KEEPSAKES } from '../../../src/data/keepsakes.ts';
+import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 import { RELICS } from '../../../src/data/relics.ts';
 import { BOSS_TRACKS } from '../../../src/data/bossMusic.ts';
 import { REALM_TRACKS } from '../../../src/data/realmMusic.ts';
@@ -34,6 +35,9 @@ import { ROOM_SETS } from '../../../src/data/roomSets.ts';
 import { KITS } from '../../../src/data/kits.ts';
 import { CAST } from '../../../src/data/speechCast.ts';
 import { ENDING_IDS } from '../../../src/data/endings.ts';
+import { SIGHTS } from '../../../src/data/seaSights.ts';
+import { SKYLINES } from '../../../src/data/skylines.ts';
+import { FAR_KEPT, SIGHTS_KEPT } from '../rules/keep.ts';
 import { VOCABULARY } from './vocabulary.ts';
 import type { Forbidden } from '../leak.ts';
 
@@ -75,6 +79,7 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('WEAPONS', Object.keys(WEAPONS)),
     ...by('RELICS', Object.keys(RELICS)),
     ...by('KEEPSAKES', Object.keys(KEEPSAKES)),
+    ...by('LANTERN_OILS', LANTERN_OIL_IDS),
     ...by('BOSS_TRACKS', Object.keys(BOSS_TRACKS)),
     ...by('REALM_TRACKS', Object.keys(REALM_TRACKS)),
     ...by('MODEL_INFO', Object.keys(MODEL_INFO)),
@@ -87,6 +92,8 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('KITS', Object.keys(KITS)),
     ...by('CAST', Object.keys(CAST).filter((k) => !KEEP.voices.includes(k as never)).map((k) => k.slice(k.indexOf(':') + 1))),
     ...by('ENDINGS', ENDING_IDS),
+    ...by('SIGHTS', Object.keys(SIGHTS).filter((id) => !SIGHTS_KEPT.has(id))),
+    ...by('SKYLINES', Object.values(SKYLINES).flatMap((s) => s.bodies.map((b) => b.id)).filter((id) => !FAR_KEPT.has(id))),
   ];
   const named: Named[] = [
     ...namedOf(ENTITIES),

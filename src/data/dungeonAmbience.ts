@@ -3,8 +3,8 @@
  * inherently but can be boring because of overusage in a lot of different dungeons across different areas"). The vaults were three
  * soundscapes by their kit's sound (data/samples.ts DUNGEON_AMBIENCE), and the "cave" one, a cave's roar under a grotto's drips (five and a
  * half drops a second, the brightest and sharpest thing in the room), was every crypt, cellar, brick vault, mine, archive and stair of the
- * dream. Now each roofed kit has its own beds and spots (KIT_AMBIENCE): the beds are the recordings and those made in code
- * (render/audio/bedTextures.ts: `gen_still`, `gen_trickle`, `gen_embers`, `gen_hum`, `gen_abyss`), the spots the recorded sets and the
+ * dream. Now each roofed kit has its own beds and spots (KIT_AMBIENCE): the beds are the recordings and those made for them
+ * (data/samples.ts `EFFECT_BEDS`: `gen_still`, `gen_trickle`, `gen_embers`, `gen_hum`, `gen_abyss`), the spots the recorded sets and the
  * recipes of data/roomSounds.ts; and a dungeon may add a voice of its own tale to its kit's (DUNGEON_ACCENTS, by the dungeon or by
  * `dungeon/kit`). Water drips where there is water: the drowned halls keep the grotto (breathing, at under half its level), the brick vaults run
  * with it, and elsewhere a drop is a seep, one drop from one place a few times over, now and then, and then still. render/audio/roomAmbience.ts

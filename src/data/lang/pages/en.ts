@@ -124,7 +124,6 @@ export const EN_PAGES = {
   'threat.beyond': "beyond you yet",
   'threat.land.hard': "Its horrors are hard at your strength",
   'threat.land.beyond': "Its horrors are beyond you yet",
-  'threat.notice.land': "This realm’s horrors are beyond you yet.",
   'threat.notice.horror': "{name} is beyond your current strength.",
   'threat.notice.journey': "Open Journey in the Journal to find a realm closer to your standing.",
   // what is said before a border or a gate, and after a fall, to one out of their depth, with the way to go instead (systems/guidance.ts; 2026-12-27)

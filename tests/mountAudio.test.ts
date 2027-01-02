@@ -327,7 +327,7 @@ describe('the wheels no longer clatter (round 52)', () => {
   it('the wheels roll under a ceiling: the bed is low-passed low, on every ground, at every speed, for the coaches and the car', () => {
     for (const id of MOUNT_IDS) for (const ground of ['dirt', 'road', 'stone', 'water'] as const) for (const v of [3, 11, 18]) {
       const t = bedTargets(id, v, ground);
-      expect(t.rollHz, `${id} ${ground}`).toBeLessThanOrEqual(2000); // (2026-11-28: the grit's own, render/audio/rideTextures.ts, has little above 2 kHz; it was white noise held under 900)
+      expect(t.rollHz, `${id} ${ground}`).toBeLessThanOrEqual(2000); // (2026-11-28: the grit's own has little above 2 kHz; it was white noise held under 900)
       expect(t.roll, `${id} ${ground}`).toBeLessThanOrEqual(0.45);
     }
   });

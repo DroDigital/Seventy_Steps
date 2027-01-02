@@ -6,15 +6,18 @@
 
 import * as THREE from 'three';
 import { tintFittedPage } from './figureModels';
+import type { FigureSkin } from './figureSkin';
 import { dread } from './finaleDread';
 import { attachGrowth, type Growth } from './finaleGrowth';
 import { investigator } from './investigator';
+import { driveLantern, newLanternState } from './lanternView';
 import { rotateHue } from './palette';
 import { castParts, castSkin } from './personCast';
 
 export interface TallMan {
   root: THREE.Group;
   writhe: Growth['writhe'];
+  skin?: FigureSkin;
 }
 
 const HUE = -0.12; // the coat's brown and the scarf, toward the Court's wine
@@ -35,16 +38,20 @@ export function tallMan(): TallMan {
   const fitted = tintFittedPage(f.skin, (color) => rotateHue(color, HUE));
   for (const m of f.materials) m.uniforms.uCharacter.value = 1;
   f.root.traverse((o) => {
-    if (o instanceof THREE.Mesh && o.material !== fitted) hue(o);
+    if (o instanceof THREE.Mesh && o.material !== fitted && !o.userData.lantern) hue(o);
   });
   const growth = attachGrowth(f);
   castParts(f, false);
   if (f.skin) castSkin(f.skin, () => f.root.visible, false);
+  const lamp = newLanternState(0.53);
   return {
     root: f.root,
+    skin: f.skin,
     writhe: (time, grown) => {
       dread(f, time, grown);
       growth.writhe(time, grown);
+      driveLantern(f, lamp, time, { floor: f.root.position.y });
+      if (f.root.visible) f.skin?.sleeves?.follow(time, f.root);
     },
   };
 }

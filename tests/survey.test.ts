@@ -21,7 +21,7 @@ describe('a page sketches the way (round 26)', () => {
     const notices = record(g, 'Notice');
     g.events.emit('Read', { name: 'Necronomicon' });
     expect(isExplored(g.overworld!.explored, target.x, target.z)).toBe(true);
-    expect(notices.some((n) => n.text.includes(target.name.toUpperCase()))).toBe(true);
+    expect(notices.some((n) => n.text.includes(target.name))).toBe(true);
   });
 
   it('skips the signs found, and the far ones', () => {

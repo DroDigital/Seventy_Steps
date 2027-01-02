@@ -12,8 +12,10 @@
  * Pure: no Three.js.
  */
 
+import { distXZ } from '../core/geom';
 import type { InputFrame } from '../core/input';
 import { CAMERA_MODES } from '../data/cameraModes';
+import { SIM } from '../data/tuning';
 import type { Game } from './components';
 
 /** The moment the ride is kept after the crossing, once the stick is the rider's again. */
@@ -34,6 +36,12 @@ const rides = new WeakMap<Game, Carry>();
 
 /** The crossing is under way: the gate's teleport and its Travelled must not set the rider down. */
 export const portalVeil = (g: Game): boolean => rides.get(g)?.mode === 'veil';
+
+/** How fast the mount is seen to go (m/s): its own pace, but on the walk through a gate the walk's, for its hooves come down at that one (the pace it came at is only kept for the far side). */
+export function pacing(g: Game): number {
+  const tr = g.player.gatePass && portalVeil(g) ? g.ecs.c.transform.get(g.player.id) : undefined;
+  return tr ? distXZ(tr.prev, tr.pos) * SIM.hz : g.player.mount.speed;
+}
 
 /** True while a carried ride should keep the driver's camera (the boom the teleport would otherwise put on foot). */
 export const portalCamera = (g: Game): boolean => rides.has(g) && !!g.player.mount.active;

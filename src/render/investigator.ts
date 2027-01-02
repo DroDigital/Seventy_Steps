@@ -12,6 +12,8 @@ import { PLAYER_BELT_OIL, PLAYER_PARTS, type PlayerPart } from '../data/player/p
 import { PLAYER_BLENDS } from './figureJoints';
 import { skinFigure } from './figureSkin';
 import { part, skeleton, type Figure } from './figures';
+import { wearLantern } from './lanternBody';
+import { fitPour } from './lanternPour';
 import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
 import { partGeometry } from './playerParts';
 import { takesOil } from './bladeCoat';
@@ -19,7 +21,8 @@ import { takesOil } from './bladeCoat';
 /** What `skeleton` wants to know of his frame; his joints are then hung as tools/player/frame.py has them (playerFrame.ts). */
 const FRAME = { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.91, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.08 } as const;
 
-export function investigator(): Figure {
+/** `shown`: as a page of the menus shows him (showpieces.ts). */
+export function investigator(shown = false): Figure {
   const f = skeleton('humanoid', FRAME);
   f.character = 'player';
   hangPlayer(f);
@@ -66,6 +69,8 @@ export function investigator(): Figure {
   f.torso.add(oil);
   f.beltOil = oil;
   skinFigure(f, body, Object.fromEntries(BODY_JOINTS.map((name) => [name, jointOf(f, name)!])), PLAYER_BLENDS, 'investigator');
+  wearLantern(f, shown);
+  if (!shown) fitPour(f);
   return f;
 }
 

@@ -17,11 +17,11 @@ import { foeDamage } from './cycles';
 import type { Combatant, Game } from './components';
 import { flameWeight } from './saltedFire';
 
-export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'], at: XZ, pool: PoolDef, capturedScale?: number, salt?: SaltId): Entity {
+export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'], at: XZ, pool: PoolDef, capturedScale?: number, salt?: SaltId, move = g.ecs.c.actor.get(owner)?.move): Entity {
   const e = g.ecs.spawn();
   const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
-  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }), ...(pool.carries && { carries: pool.carries }) });
+  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }), ...(pool.carries && { carries: pool.carries }), ...(move && { move }) });
   g.ecs.c.model.set(e, 'fx:pool');
   return e;
 }
@@ -43,7 +43,7 @@ export function hazardSystem(g: Game): void {
         if (h.enemyScale !== 0) load(g, t, h.owner, h.carries!, 1, true);
         continue;
       }
-      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, ...(h.carries && { carries: h.carries }) }, at);
+      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, ...(h.carries && { carries: h.carries }), move: h.move }, at);
     }
   }
 }

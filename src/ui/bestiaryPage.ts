@@ -52,6 +52,7 @@ function creatureSpec({ e, key, how }: Shape): InspectSpec {
       box(host, 'aside', t(HABITS[e.behavior.archetype]));
       if (brings) box(host, 'aside', brings);
       if (weak) box(host, 'aside weak', weak);
+      if (e.shunsLight) box(host, 'aside', t('beast.shuns'));
       if (leaves) box(host, 'aside', leaves);
       box(host, 'aside where', t('beast.metIn', { places: wherever(e) }));
     },

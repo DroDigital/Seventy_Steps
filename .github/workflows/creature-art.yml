@@ -1,5 +1,8 @@
 name: Creature integration checks
 
+# Everything there is to check: every test and every audit of the game, not its creatures alone (npm run check:all), and the build. It took 45 to 80
+# minutes on one machine; since 2026-12-30 the tests are shared out over twelve, side by side, by how long each takes (tests/shares.ts). `validate` is
+# green when all of it is. The machines cost nothing: the repository is public.
 on:
   pull_request:
   push:
@@ -14,9 +17,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  tests:
+    name: tests (${{ matrix.share }})
     runs-on: ubuntu-latest
-    timeout-minutes: 100 # check:all includes the full audit suite: 30 to 50 minutes, and past an hour on a slow runner since the bands' fights joined it (2026-12-25)
+    timeout-minutes: 40 # five to ten, and room for a slow machine
+    strategy:
+      fail-fast: false # one share's failure hides none of the others'
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] # as many as `--shard` divides by, below (tests/shares.test.ts)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: lscpu | grep 'Model name' # GitHub's machines are not alike: a poor one fights two or three times as slowly as a good one
+      - run: npx vitest run --mode all --shard=${{ matrix.share }}/12
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,5 +47,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Audit production dependencies for high-severity vulnerabilities
         run: npm audit --omit=dev --audit-level=high
-      - run: npm run check:all
-      - run: npm run build
+      - run: npm run check:shell
+      - run: npm run build # (which typechecks the game first)
+
+  validate:
+    needs: [tests, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every share of the tests passed, and the build
+        env:
+          TESTS: ${{ needs.tests.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "tests: $TESTS, build: $BUILD"
+          [ "$TESTS" = success ] && [ "$BUILD" = success ]

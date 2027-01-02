@@ -72,7 +72,7 @@ export function loose(g: Game, owner: Entity, from: V3, vel: V3, v: Pick<VolleyD
   c.transform.set(e, { pos: { ...from }, prev: { ...from }, yaw, prevYaw: yaw });
   const life = Math.min(BOSS.boltLife, Math.ceil((v.range / v.speed) * SIM.hz) + (v.lob ? 60 : 0));
   const faction = c.combatant.get(owner)?.faction ?? 'enemy';
-  c.bolt.set(e, { owner, faction, enemyScale: faction === 'enemy' ? foeDamage(g, owner) : undefined, vel, radius: v.radius, damage: conjured ? 0 : v.damage, poise: conjured ? 0 : v.poise, life, lob: v.lob, conjured, passed: [], pool: v.pool, ...(v.bounces && { bounces: v.bounces }), ...(v.salt && { salt: v.salt }), ...(v.carries && !conjured && { carries: v.carries }) });
+  c.bolt.set(e, { owner, faction, enemyScale: faction === 'enemy' ? foeDamage(g, owner) : undefined, vel, radius: v.radius, damage: conjured ? 0 : v.damage, poise: conjured ? 0 : v.poise, life, lob: v.lob, conjured, passed: [], pool: v.pool, ...(v.bounces && { bounces: v.bounces }), ...(v.salt && { salt: v.salt }), ...(v.carries && !conjured && { carries: v.carries }), move: c.actor.get(owner)?.move ?? undefined });
   c.model.set(e, 'fx:bolt');
   g.events.emit('BoltLoosed', { bolt: e, owner, at: { ...from }, vel: { ...vel }, fire: !!v.pool?.fire, conjured });
 }
@@ -80,7 +80,7 @@ export function loose(g: Game, owner: Entity, from: V3, vel: V3, v: Pick<VolleyD
 function land(g: Game, e: Entity, at: V3, on: 'body' | 'ground' | 'wall' | 'spent'): void {
   const b = g.ecs.c.bolt.get(e)!;
   if (b.salt) flareUp(g, b, at);
-  if (b.pool && !b.conjured) spawnPool(g, b.owner, b.faction, at, b.pool, b.enemyScale, b.salt);
+  if (b.pool && !b.conjured) spawnPool(g, b.owner, b.faction, at, b.pool, b.enemyScale, b.salt, b.move);
   g.events.emit('BoltLanded', { bolt: e, owner: b.owner, faction: b.faction, at: { ...at }, vel: { ...b.vel }, on, radius: b.radius, lob: b.lob, fire: !!b.pool?.fire, conjured: b.conjured });
   g.ecs.despawn(e);
   if (b.salt) learnSalt(g, b.salt);
@@ -155,7 +155,7 @@ export function boltSystem(g: Game): void {
         b.passed.push(t); // hard on the last from the same hand: it passes by
         continue;
       }
-      const outcome = strike(g, b.owner, t, { damage: b.damage * flameWeight(g, { owner: b.owner, fire: b.pool?.fire, salt: b.salt }, t), enemyScale: b.enemyScale, poise: b.poise, guard: b.damage, hitstop: 2, parryable: false, interrupts: false, thrown: true, ...(b.carries && { carries: b.carries }) }, from);
+      const outcome = strike(g, b.owner, t, { damage: b.damage * flameWeight(g, { owner: b.owner, fire: b.pool?.fire, salt: b.salt }, t), enemyScale: b.enemyScale, poise: b.poise, guard: b.damage, hitstop: 2, parryable: false, interrupts: false, thrown: true, ...(b.carries && { carries: b.carries }), move: b.move }, from);
       if (outcome === 'dodged') {
         b.passed.push(t); // it flies on through the roll
         continue;

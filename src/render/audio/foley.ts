@@ -19,13 +19,15 @@ import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import type { Echo } from '../../data/acoustics';
 import { baseOf } from '../../data/bossMoves';
+import { ARM_VOICE, SWING_MIX, type Striker } from '../../data/blowSounds';
 import { ATTACK_SOUNDS, soundOf, type AttackSound, type SoundPick } from '../../data/creatureSounds';
 import { SALTS } from '../../data/salts';
-import { SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
+import { fileOf, SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
 import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
 import type { Sound } from '../../data/sounds';
 import type { AttackId } from '../../data/schema';
+import { PUDDLE } from '../../data/rainTuning';
 import { WORLD } from '../../data/tuning';
 import type { MoveDef } from '../../data/moves';
 import { moveDef } from '../../systems/actions';
@@ -37,10 +39,12 @@ import { segmentDistance } from '../../world/roads';
 import { dungeonRoomAt, inDungeon } from '../../world/terrain';
 import { chunkOf } from '../../world/worldMap';
 import { groundAt, type GroundKind } from '../../world/groundKind';
+import { puddleUnder } from '../../world/puddles';
 import { wetness } from '../wetness';
 import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
 import { createStepMood, echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLife, stepLowpass } from './footing';
+import { lanternHands } from './lanternFoley';
 import type { Sampler, SampleEcho, SampleLife } from './sampler';
 import { drawn, isOwn } from './soundPick';
 
@@ -117,6 +121,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   g.events.on('OilChosen', () => void hand('bottles', 0.8)); // (2026-12-29: which weapon oil is next...
   g.events.on('OilSpent', () => void hand('dried', 0.8)); // ...and the one on the blade worn off)
   g.events.on('SaltChosen', ({ salt }) => void hand(salt ? 'paper' : 'fold', 0.8)); // (2026-12-23: the next flask's salt, or none)
+  g.events.on('LanternOilChosen', ({ oil }) => void hand(oil ? 'flask' : 'fold', 0.8)); // (2026-12-28: the next oil for the lantern, or none)
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
 
   /** A step on the ground at `p` (of `ground`, if known): the surface's recording as the ground takes it (round 80: snow and sand softer, mud lower, boards hollow; round 83: the bright ones dulled, and a room's faint answer; round 124: to the side of the foot that fell). `dull` closes its top further. */
@@ -172,14 +177,15 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
     lastLevel = stepLevel(pace) * lilt * (1 + STEP_VOICE.jitter * (2 * Math.random() - 1));
     const settled = settleGain(busy);
     const surface = stepOn(tr.pos, lastLevel * settled, pace, { ground, life: stepLife(pace, m, Math.random) }); // (2026-11-28: heel and ball from two takes, a moment apart; its top end and its instant its own)
-    if (surface !== 'water' && wetness.value > 0.3 && Math.random() < wetness.value) play('stepWater', STEP_VOICE.splash * wetness.value * stepGain('water') * settled, footPan(foot), 1.1 + 0.25 * Math.random(), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
+    const pool = surface !== 'water' && wetness.value > 0.05 ? puddleUnder(g, tr.pos.x, tr.pos.y, tr.pos.z, wetness.value) : 0; // (2026-12-31: a puddle that is seen is heard, at every stride through it)
+    if (surface !== 'water' && wetness.value > 0.3 && Math.random() < Math.max(wetness.value, pool)) play('stepWater', STEP_VOICE.splash * wetness.value * (1 + PUDDLE.stride.louder * pool) * stepGain('water') * settled, footPan(foot), (1.1 + 0.25 * Math.random()) * (1 - PUDDLE.stride.lower * pool), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
   }
 
   /** A shared recording's rate in a creature's blows: lower for a wider body. */
   const bySize = (id: Entity): number => Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * (g.ecs.c.body.get(id)?.radius ?? 0.5)));
   /** One of a creature's sounds for a blow heard at `gain`: its own as it was made, a shared one at `pitch` and `level` (2026-12-25). */
   const playOf = (pick: SoundPick, gain: number, pan: number, pitch: number, level: number): boolean =>
-    drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain) }));
+    drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain), must: true })); // (`must`: a foe's warning and its blow are heard whatever else sounds)
 
   function moves(place: (at: V3, range: number) => { gain: number; pan: number }): void {
     const { actor, transform, body } = g.ecs.c;
@@ -206,6 +212,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
         if (a.move === 'coat' && reached(HAND_FRAMES.coat.stopper, a.frame, prev)) hand('stopper');
         if (a.move === 'coat' && reached(HAND_FRAMES.coat.cloth, a.frame, prev)) hand('cloth');
+        lanternHands(g, a.move, a.frame, prev, play);
       }
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
       if (tell) {
@@ -221,12 +228,15 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
           if (gain > 0) playOf(sound.set, gain, pan, bySize(id) * (sound.pitch ?? 1), sound.gain);
         }
       }
-      if (!def.hit || !reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) continue;
-      if (player) {
+      if (def.hit && player) { // (2026-12-28: the arm's own air, loudest as the blow lands, the older whoosh laid low beneath it; that one whole while the arm's has not loaded)
+        const arm = ARM_VOICE[g.player.weapon as Striker];
         const heavy = a.move.startsWith('heavy') || def.hit.poise >= 30;
-        play(heavy ? 'swingHeavy' : 'swingLight');
+        const own = sampler.buffer(fileOf(SAMPLE_SETS[arm.swing].files[0]!)) !== null;
+        if (own && reached(Math.max(0, def.hit.window[0] - arm.lead), a.frame, prev)) play(arm.swing, heavy ? SWING_MIX.heavy : SWING_MIX.light, 0, SWING_MIX.pitch[heavy ? 1 : 0]);
+        if (reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) play(heavy ? 'swingHeavy' : 'swingLight', own ? SWING_MIX.under : 1);
         continue;
       }
+      if (!def.hit || !reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) continue;
       const at = transform.get(id)?.pos;
       if (!at) continue;
       const { gain, pan } = place(at, SWING_RANGE);

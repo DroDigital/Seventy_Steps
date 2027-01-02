@@ -1,5 +1,5 @@
 /**
- * One button of a pad that is two acts (2026-12-28: every button of the pad was taken when the oils came; core/input.ts `PAD_HELD`): let go
+ * One button of a pad that is two acts (2026-12-28: the lantern's oils came when every button of the pad was taken; core/input.ts `PAD_HELD`): let go
  * soon, it was a tap, told as it rises; kept down past the count it is held, from then until it is let go, and its rise tells nothing more.
  */
 export interface TapHold {

@@ -364,6 +364,15 @@ class Take:
         self.wrist[s] = self.wrist[s] + (want - self.wrist[s]) * w
         return self
 
+    def within(self, s, most=0.568, soft=0.012):
+        """The wrist kept to what the arm can reach with its elbow still a little bent, `most` metres from the shoulder: a place further off than that is waited for on the way to it (pulled
+        out dead straight, the elbow would snap open in a frame when the place came near again)."""
+        So = self.shoulder(s)
+        d = self.wrist_at(s) - So
+        far = np.linalg.norm(d, axis=-1)
+        near = most - soft * np.logaddexp(0.0, (most - far) / soft)  # (as it was well within it, and never beyond)
+        return self.put_wrist(s, So + d * (near / np.maximum(far, 1e-9))[:, None])
+
     def aim(self, keys, w=1.0, s='R', item='sheath', **kw):
         """The weapon (or, `s` 'L', the `item` in his left hand) turned to point (az, el) through `keys` [(frame, (az, el[, edge az, edge el]))], by the share `w`: its edge as near the way
         it had as that allows, or toward the edge keyed. The wrist keeps its place."""
@@ -387,6 +396,10 @@ class Take:
     def limber(self, s='L', **kw):
         """An empty hand kept to what a wrist does (motion/wrist.py)."""
         return wrist.limber(self, s, **kw)
+
+    def trailing(self, s='L', seconds=1.0, **kw):
+        """A hand let hang from its wrist through a loop, and trail its swing (motion/wrist.py)."""
+        return wrist.trailing(self, s, seconds, **kw)
 
     def elbowed(self, s='L', **kw):
         """An empty arm's elbow put where a shoulder can have it (motion/wrist.py)."""

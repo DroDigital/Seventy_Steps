@@ -45,6 +45,9 @@ export const STEPS = {
   puffs: { speed: 3, perSecond: 40 },
   /** What a body thrown along the ground kicks up (2026-12-24): how many bits of a dodge's dive, of its coming round and of a step back, and between how many metres about the body they rise. */
   tumble: { dive: 5, land: 6, back: 3, about: [0.16, 0.42] },
+  /** What a thing that comes down raises of the ground it meets (2026-12-28; render/fallenDust.ts): one bit to so many `joule` of its blow, by the root of them, from what blow on; and how far about it, how large and how high, times
+   * a man's trunk's (`man` kilogrammes), for the smallest thing and the greatest. `apart`: metres and seconds within which another blow raises no more. */
+  fall: { joule: 4.5, from: 11, man: 35, great: [0.55, 2.8], apart: [0.3, 0.12], ring: 0.35 },
 } as const;
 
 /** One heel's kick: how many bits (a range), and each bit's size, life, lift and drift (ranges, drawn anew), as render/particles.ts takes them. */

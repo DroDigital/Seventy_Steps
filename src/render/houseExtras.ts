@@ -95,7 +95,12 @@ export function cornerBoards(wx: number, wd: number, h: number, skip: number, tr
 
 /** A door's surround (round 117): pilasters either side and, over it, a pediment or a flat hood on two brackets; the door on the front at z = `wd`. */
 export function doorHood(wd: number, pediment: boolean, trim: Rgb): THREE.BufferGeometry[] {
-  const out = [-1, 1].map((s) => box(0.16, 2.2, 0.1, s * 0.66, 0.4 + 1.1, wd + 0.06, trim));
+  const out = [-1, 1].flatMap((s) => [
+    box(0.16, 2.2, 0.1, s * 0.66, 0.4 + 1.1, wd + 0.06, trim),
+    box(0.075, 1.78, 0.03, s * 0.66, 0.4 + 1.13, wd + 0.12, scaleRgb(trim, 1.07)), // (2026-12-31: a raised panel up its face, a plinth and a capital: it was a bare post)
+    box(0.2, 0.22, 0.14, s * 0.66, 0.4 + 0.11, wd + 0.075, scaleRgb(trim, 0.92)),
+    box(0.2, 0.06, 0.14, s * 0.66, 0.4 + 2.1, wd + 0.075, trim),
+  ]);
   if (pediment) out.push(tint(gablet(0.85, 0.42, 0.22).translate(0, 0.4 + 2.28, wd + 0.11), trim)); // (2026-12-22: its foot a little over the architrave's: they were one plane, seen from the step)
   else out.push(box(1.7, 0.1, 0.55, 0, 0.4 + 2.42, wd + 0.27, trim), ...[-1, 1].map((s) => box(0.08, 0.3, 0.4, s * 0.72, 0.4 + 2.24, wd + 0.21, trim)));
   return out;

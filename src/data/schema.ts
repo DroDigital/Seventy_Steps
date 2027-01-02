@@ -314,6 +314,7 @@ export interface EntityDef {
   frail?: readonly AfflictionId[]; // the afflictions that take it sooner and hurt it more...
   hardy?: readonly AfflictionId[]; // ...later and less...
   immune?: readonly AfflictionId[]; // ...and never
+  shunsLight?: boolean; // the tale says that light is hateful to it: it keeps out of the lantern's while sanctuary oil burns there (2026-12-28: systems/lightShy.ts)
   drops: { echoes: number };
   insightOnSight: number;
   eldritchVariant?: EntityOverride; // at Fractured sanity or lower (Phase 3)

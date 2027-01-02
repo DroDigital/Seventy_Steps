@@ -23,11 +23,14 @@ import { isGateFrame } from '../data/gateFrames';
 import { gateFrame } from './gateFrames';
 import { createWorldMaterial } from './worldMaterial';
 import type { FigureSkin } from './figureSkin';
+import type { LanternBody } from './lanternBody';
+import type { Pour } from './lanternPour';
 import type { WeaponHold } from './weaponHold';
 import type { Stowed } from '../data/player/playerClips';
 import { takesStone } from './figureStone';
 import { takesAils } from './figureAils';
 import type { WornOil } from './bladeCoat';
+import { takesStains } from './stains';
 import { echoFigure } from './echoFigure';
 import { foeLootFigure } from './foeLootFigures';
 import { errandFigure, ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
@@ -71,6 +74,8 @@ export interface Figure {
   lantern?: THREE.Object3D; // the investigator's lantern, hung from the belt: a joint of its own that swings (clips baked from Blender: playerClips.ts); the flame and its cage are its children
   flame?: THREE.Object3D; // the investigator's lantern flame: its halo hangs here (worldLights.ts)
   flameMesh?: THREE.Mesh; // ...and the flame drawn there, which goes dark when the mind is Unmoored (lanternLife.ts)
+  lamp?: LanternBody; // 2026-12-28: the lantern itself, where its model could be read: its brass, glass, oil and flame (lanternBody.ts), in place of the one baked with his kit
+  pour?: Pour; // ...and the flasks of oil he pours into it, with the thread that falls from one (lanternPour.ts)
   fixture?: THREE.Group; // a person's own chair and table: set where they are put and kept there as they stand and turn (npcProps.ts, actorViews.ts)
   pipe?: THREE.Object3D; // the bowl of a smoker's pipe, and where his mouth is (render/pipeSmoke.ts)
   mouth?: THREE.Object3D;
@@ -183,6 +188,7 @@ export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, fi
   if (fig.character === 'player' && !emissive) { // (a gaze can turn them to stone, and an affliction be seen on them, but not on the flame they carry)
     takesStone(material);
     takesAils(material);
+    takesStains(material); // the blood of what he strikes
   }
   fig.materials.push(material);
   return material;

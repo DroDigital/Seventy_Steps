@@ -6,16 +6,17 @@
 
 import type { Entity } from '../core/ecs';
 import { deathMoveAt, deathOf, moveOfDeath } from '../data/bossDeaths';
+import { UNSEEN } from '../data/creatureFx';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
 import { isAbsent, isUnroused, type Game } from '../systems/components';
-import { unseenShown } from './unseenFade';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
 import { strikeFrame } from '../systems/realityTricks';
 import type { Arrival } from './bossArrival';
 import { MODEL_STEPS } from './models/modelSteps';
 import { attackFrame, lastFrame, loopFrame, reactionFrame, type SpriteAction } from './sprites/directional';
+import { baredShown, unseenShown } from './unseenFade';
 
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export interface Look {
@@ -88,7 +89,10 @@ export function lookOf(g: Game, id: Entity, time: number, counts: Partial<Record
     if (moving && counts.flight) look = { state: 'flight', frame: loopFrame(time, counts.flight, 1), opacity: 1, sink: 0, lash: 0 };
     else look = moving ? { state: 'move', frame: loopFrame(walked ?? time, counts.move ?? 2), opacity: 1, sink: 0, lash: 0 } : { state: 'idle', frame: loopFrame(time, counts.idle ?? 2, 1.25), opacity: 1, sink: 0, lash: 0 };
   }
-  if (invisible && look.state !== 'attack' && look.state !== 'hurt') look.opacity = Math.min(look.opacity, 0.2); // a shimmer in the air: unseen it was not (round 45), but it can be caught moving
+  if (invisible) { // a shimmer in the air: unseen it was not (round 45), but it can be caught moving; and the light of the oil of Ibn Ghazi shows it as it is (2026-12-28)
+    const plain = UNSEEN.shimmer + (1 - UNSEEN.shimmer) * baredShown(g, id, time);
+    if (look.state !== 'attack' && look.state !== 'hurt') look.opacity = Math.min(look.opacity, plain);
+  }
   if (arrive && arrive.appear < 1) [look.appear, look.sink] = [arrive.appear, Math.max(look.sink, arrive.sink)]; // a horror just roused comes into view, the great ones up out of the ground
   look.opacity *= unseenShown(g, id, time); // an unseen body (the Dunwich Horror) is posed and treads but is not seen, and comes and goes by the dither (2026-12-12; it was not posed at all)
   return look;

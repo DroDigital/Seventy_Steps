@@ -68,6 +68,7 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
   byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
+  byEntity('src/data/eyeLights.ts', 'EYE_LIGHTS'), // whose eyes are lit (2027-01-01)
   byEntity('src/data/creatureFx.ts', 'FAR_READ'), // how a model still reads far off, and a light it carries (2026-12-04, 2026-12-22)
   byEntity('src/data/shotForms.ts', 'SHOTS'),
   byEntity('src/data/beamStyles.ts', 'BEAM_STYLES'),
@@ -152,6 +153,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/gore.ts', decl: 'GORE', shape: 'properties', keep: entities }, // (each creature's break and blood, round 113)
   byEntity('src/data/foeLoot.ts', 'LOOT_OF'), // (whose purse each ordinary foe has, 2026-12-28)
   byEntity('src/data/gore.ts', 'CREEPS'), // (what is cut from it draws itself back, 2026-12-22)
+  byEntity('src/data/impact.ts', 'MATTERS'), // (what each is made of, to the ear and to the hand that strikes it, 2026-12-28)
   byEntity('src/data/bossDeathsWaking.ts', 'WAKING_DEATHS'), // (each horror's own death, 2026-11-23)
   byEntity('src/data/bossDeathsDeep.ts', 'DEEP_DEATHS'),
   { file: 'src/data/hallLore.ts', decl: 'EARTH_LORE', shape: 'properties', keep: halls }, // (a boss hall's lore, by its first boss: round 108)

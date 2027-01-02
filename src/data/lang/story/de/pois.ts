@@ -77,7 +77,7 @@ export const DE_POIS: StoryTable = {
     "Bars of a gold that no mint made: the design is of things with fins and frogs' feet.": "Barren aus einem Gold, das keine Münze geprägt hat: Das Muster zeigt Wesen mit Flossen und Froschfüßen.",
   },
   innsmouth_slip: {
-    "Zadok's Weedy Slip": "Zadoks verkrauteter Slip",
+    "Zadok's Weedy Slip": "Zadoks verkrauteter Bootsslip",
     "Where an old man told the tale, drunk and low, of the night the swimmers came ashore.": "Wo ein alter Mann die Geschichte erzählte, betrunken und leise, von der Nacht, als die Schwimmer an Land kamen.",
     "The tide goes out a long way, and a long way in.": "Die Flut geht weit hinaus, und weit herein.",
   },

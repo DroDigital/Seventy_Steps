@@ -12,6 +12,7 @@
 
 import { PRESSURE } from '../data/dreadPicture';
 import { WRONG_STARS } from '../data/skyAir';
+import { STRUCK_VIEW } from '../data/struckTuning';
 import { FX, RENDER, type Ramp } from '../data/tuning';
 import { driftAt, ringAt, surgeAt } from './warpWaves';
 
@@ -37,6 +38,7 @@ export interface FxState {
   pulse?: number; // 0..1: a band change for the worse, fading (fxController.ts)
   time?: number; // seconds of render time: the waves of the warp run on it (0 if none: a test's)
   pressure?: number; // 0..1 (round 80, pressure.ts): something presses on the mind; the picture's edges and the whispers lean toward madness by it, at any sanity
+  daze?: number; // 0..1 (docs/IMPACT.md §4): how far his head swims from a blow on it (struckView.ts)
   pulseScale?: number; // 0..1 (round 80): the share of a full band change's ring the pulse is (a sudden large loss sends half of one); 1 if none
 }
 
@@ -143,6 +145,8 @@ export function computeFx(s: FxState): FxParams {
   const pulse = clamp01(s.pulse ?? 0) * clamp01(s.cap) * scale;
   const surge = surgeAt(s.time ?? 0, felt);
   const ring = ringAt(clamp01(s.pulse ?? 0));
+  const daze = clamp01(s.daze ?? 0) * clamp01(s.cap);
+  const swim = STRUCK_VIEW.daze;
   return {
     stress: t,
     felt,
@@ -159,15 +163,15 @@ export function computeFx(s: FxState): FxParams {
     anomalyStress: at(FX.anomalyStress, seen),
     quantize: on.quantize,
     ditherSpread: at(FX.ditherSpread, seen),
-    ripple: on.warp ? at(FX.ripple, wf) + FX.pulseRipple * pulse : 0,
-    chroma: on.warp ? at(FX.chroma, wf) + FX.pulseChroma * pulse : 0,
+    ripple: on.warp ? at(FX.ripple, wf) + FX.pulseRipple * pulse + swim.ripple * daze : 0,
+    chroma: on.warp ? at(FX.chroma, wf) + FX.pulseChroma * pulse + swim.chroma * daze : 0,
     displace: on.displace ? at(FX.displace, w) : 0,
-    ghost: on.warp ? at(FX.ghost, wf) : 0,
+    ghost: on.warp ? Math.max(at(FX.ghost, wf), swim.ghost * daze) : 0,
     tear: on.warp ? smooth(FX.tearFrom, 1, t) * smooth(0.7, 1, surgeAt(s.time ?? 0, t)) : 0,
     surge,
     shock: on.warp ? ring.strength * clamp01(s.cap) * FX.shock * scale : 0,
     shockAt: ring.radius,
-    blur: on.dread ? at(FX.blur, smooth(FX.dreadFrom, 1, feltDread)) : 0,
+    blur: on.dread ? Math.max(at(FX.blur, smooth(FX.dreadFrom, 1, feltDread)), swim.blur * daze) : 0,
     strange: on.dread ? at(FX.strange, smooth(FX.dreadFrom, 1, t)) : 0, // the stars follow the mind itself, not the pressure on it: a blow at full sanity leaves them be (2026-11-23)
     spin: on.dread ? spinOf(t) : 0, // and so does their spin (2026-11-25)
     fovBreatheDeg: on.lens ? at(FX.fovBreatheDeg, wf) : 0,

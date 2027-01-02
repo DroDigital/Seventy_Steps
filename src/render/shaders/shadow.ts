@@ -1,6 +1,9 @@
-/** Soft two-cascade moon shadows, plus the carried lantern. */
+/** The moon's shadows from its two maps, their edges as wide as what throws them stands far off (data/moonlight.ts MOON_EDGE), plus the carried lantern. */
 import { LANTERN_SHADOW as L } from '../../data/fxTuning';
+import { MOON_EDGE as M } from '../../data/moonlight';
+import { LANTERN_CAST_GLSL } from './lanternCast';
 import { MOON_MAPS } from './moonMaps';
+import { MOON_DISC_GLSL } from './moonFalls';
 import { SOFT_SHADOW_GLSL } from './softShadow';
 
 const f = (n: number): string => n.toFixed(4);
@@ -23,6 +26,44 @@ float filteredMoon(highp sampler2DShadow map, vec3 c, vec4 setup, float slope) {
   return lit / 16.0;
 }
 
+// The near map's shadow with the edge the moon gives it (2026-12-31): as wide as what throws it stands far off, so a trunk's shadow is sharp at its
+// foot and its crown's soft where it falls across the road. The map only answers whether a point is hidden, not by what; so it is asked again from points farther and
+// farther up the way to the moon: what still hides a point eleven metres up stands farther off than that. Every look is held against the
+// point's own surface carried on to where the look falls.
+float softMoon(highp sampler2DShadow map, mat4 to, vec3 c, vec3 n, vec4 setup, float slope) {
+  vec3 across = vec3(to[0][0], to[1][0], to[2][0]);
+  float s = length(across); // the map's measure to a metre across the moon's rays, and along them
+  float deep = length(vec3(to[0][2], to[1][2], to[2][2]));
+  vec3 m = mat3(to) * n;
+  vec2 lies = -(m.xy / s) / min(m.z / deep, -0.16) * (deep / s); // how the depth of the point's own surface changes across the map
+  c.z -= setup.z * slope;
+  vec2 turn = softTurn();
+  mat2 spin = mat2(turn.x, turn.y, -turn.y, turn.x);
+  float wide = 0.0, was = 0.0, all = 0.0;
+  vec4 finds = ${`vec4(${M.finds.map((v) => f(v)).join(', ')})`};
+  for (int i = 0; i < 4; i++) {
+    float look = finds[i] * ${f(M.breadth)} * s, hides = 0.0;
+    for (int k = 0; k < 3; k++) {
+      vec2 o = spin * SOFT_SEEDS[k * 6 + 1] * look;
+      hides += 1.0 - textureLod(map, vec3(c.xy + o, c.z + dot(lies, o) - finds[i] * deep), 0.0);
+    }
+    all += hides;
+    wide += (finds[i] - was) * hides / 3.0;
+    was = finds[i];
+  }
+  if (all > 11.9) return 0.0; // (hidden wherever it was asked, up to the farthest: no edge comes near)
+  wide = clamp(wide * ${f(M.breadth)}, 0.0, ${f(M.most)}) * s + 1.3 * setup.y;
+  float lit = 0.0;
+  for (int i = 0; i < 12; i++) { // (the inner twelve of sixteen places, from the rim inward)
+    vec2 o = spin * SOFT_SEEDS[11 - i] * wide * 1.1547;
+    lit += textureLod(map, vec3(c.xy + o, c.z + dot(lies, o)), 0.0);
+    if (i == 4 && all < 0.05 && lit > 4.95) return 1.0; // (nothing found that hides it, and nothing close by at five places round about: most of the open land)
+  }
+  return lit / 12.0;
+}
+
+// How much of the moon herself is out (0: hidden by cloud, and none of what comes straight from her is there: a glint, a path on the water: render/moonOut.ts). It rides on the far map's switch, for the land's program has room for no more.
+${MOON_DISC_GLSL}
 float moonLitFar(vec3 wp, vec3 n, float ndl) {
   if (uShadowFar.x <= 0.0) return 1.0;
   float slope = 1.0 + 2.0 * (1.0 - ndl);
@@ -38,7 +79,7 @@ float moonLit(vec3 wp, vec3 n, float ndl) {
   vec3 c = (uShadowMat * vec4(wp + n * uShadow.w * slope, 1.0)).xyz;
   float weight = cascadeWeight(c, 0.5);
   if (weight <= 0.0) return moonLitFar(wp, n, ndl);
-  float nearLit = filteredMoon(uShadowMap, c, uShadow, slope);
+  float nearLit = softMoon(uShadowMap, uShadowMat, c, n, uShadow, slope);
   if (weight >= 1.0) return nearLit;
   return mix(moonLitFar(wp, n, ndl), nearLit, weight);
 }
@@ -85,9 +126,10 @@ float lanternLit(vec3 wp, vec3 n) {
   return mix(1.0, lit, 1.0 - smoothstep(0.72, 0.98, e));
 }
 
+${LANTERN_CAST_GLSL}
 // The share of the lantern's light that comes to wp (surface normal n) past whatever stands between them: for all that lies on the ground, which must be no lighter there than the ground is.
 float lanternReaches(vec3 wp, vec3 n) {
-  return mix(1.0, lanternLit(wp, n), uLShadow.x) * lanternSlab(wp);
+  return mix(1.0, lanternLit(wp, n), uLShadow.x) * lanternSlab(wp) * lanternCast(wp);
 }
 `;
 

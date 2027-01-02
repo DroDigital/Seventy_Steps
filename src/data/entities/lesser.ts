@@ -41,7 +41,7 @@ export const LESSER = tier('lesser', [
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',
     sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 }, model: { asset: 'ghast', approved: true }, // the kangaroo's hind legs on hooves, the noseless face (docs/creature_models/ghast.md)
     behavior: { archetype: 'pack_hunter', attacks: ['ghast_nip', 'ghast_hooves', 'ghast_leap', 'ghast_maul', 'ghast_cough', 'ghast_fling'] }, // its own blows (2026-12-21, Phase 16a: data/foeMovesLesser.ts)
-    stats: st(320, 46, 92, 4.6, 0.4, 2), drops: { echoes: 110 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 250 to 350, damage 28 to 64; eased after it was played to 320 and 54; 2026-12-29, damage by its tale: 92)
+    stats: st(320, 46, 92, 4.6, 0.4, 2), shunsLight: true, drops: { echoes: 110 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 250 to 350, damage 28 to 64; eased after it was played to 320 and 54; 2026-12-29, damage by its tale: 92)
   },
   {
     id: 'zoog', name: 'Zoog', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'flutter',
@@ -184,7 +184,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2, eyes: 2 },
     model: { asset: 'beast_in_the_cave', approved: true }, // the lost man, snow-white, long white hair, open hands that cannot grasp (docs/creature_models/beast_in_the_cave.md, 2026-12-18, Phase 15b)
     behavior: { archetype: 'ambusher', attacks: ['cave_chop', 'cave_pin', 'cave_stumble', 'cave_echo', 'cave_voice'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
-    stats: st(220, 34, 107, 3.8, 0.2, 2), drops: { echoes: 60 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 160 to 240, damage 22 to 88; eased after it was played to 220 and 67; 2026-12-29, damage by its tale: 107)
+    stats: st(220, 34, 107, 3.8, 0.2, 2), shunsLight: true, drops: { echoes: 60 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 160 to 240, damage 22 to 88; eased after it was played to 220 and 67; 2026-12-29, damage by its tale: 107)
   },
   {
     id: 'child_of_yig', name: 'Child of Yig', source: 'The Curse of Yig', regions: ['kn_yan'], canonLooks: true, voice: 'hiss',

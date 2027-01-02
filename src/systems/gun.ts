@@ -7,7 +7,7 @@
  * whole up close and falls away with distance in damage and in aim, the small foes escaping most of
  * it far off; levels set into the gun at an Elder Sign, in star-stones, put that off. 2026-12-27 (asked: "silver ammunition for enhanced
  * damage against specific enemies"): the rounds are of lead or of silver, a cylinder of one kind at a time. A reload with the cylinder
- * full, or with no more of its kind to spare, changes it for the other. What silver weighs, and on what, is revolver.ts's. Pure: no Three.js.
+ * full, or with no more of its kind to spare, changes it for the other. 2026-12-31: what is loaded counts toward what is carried, of lead as of silver. What silver weighs, and on what, is revolver.ts's. Pure: no Three.js.
  */
 
 import { t } from '../core/i18n';
@@ -40,7 +40,7 @@ export const gunEdge = (level: number): number => 1 + GUN.level.damage * level;
 /** What a shot of `base` damage does at `d` metres from a gun of `level`, before the investigator's Might and mind. */
 export const shotDamage = (base: number, d: number, level: number): number => base * gunEdge(level) * falloff(d, level);
 
-const notice = (g: Game, text: string, must?: boolean): void => g.events.emit('Notice', { text, ...(must && { must }) });
+const notice = (g: Game, text: string, must?: boolean): void => g.events.emit('Notice', { text, mark: 'rounds', ...(must && { must }) });
 
 type Rounds = Pick<Pilot, 'ammo' | 'rounds' | 'silver' | 'silvered'>;
 
@@ -93,22 +93,31 @@ export function gunAction(g: Game, action: 'shoot' | 'reload'): 'shoot' | 'reloa
   return null;
 }
 
-/** Rounds found or bought are carried if they all can be; false when they cannot. */
-export function giveRounds(g: Game, n: number, silver = false): boolean {
-  if (!roomFor(g, n, silver)) return false;
-  g.player[silver ? 'silver' : 'rounds'] += n;
-  notice(g, t(silver ? 'n.silverFound' : 'n.roundsFound', { n }), silver);
-  return true;
-}
+type Pockets = Pick<Game, 'player' | 'overworld'>;
+
+/** All the lead carried, in the pocket and in the cylinder. */
+export const leadHeld = (p: Rounds): number => p.rounds + (p.silvered ? 0 : p.ammo);
 
 /** All the silver carried, in the pocket and in the cylinder: it is counted together, or a box bought after each loading would make a horror's fight one of shooting. */
 export const silverHeld = (p: Rounds): number => p.silver + (p.silvered ? p.ammo : 0);
 
-/** The most spare rounds of a kind a pocket can come to hold: what may be taken up, and, of lead, a cylinder of them put back when silver was loaded. */
-export const pocketHolds = (g: Pick<Game, 'player' | 'overworld'>, silver = false): number => (silver ? GUN.silver.carry : roundsCarry(g) + (g.player.silvered ? GUN.chamber : 0));
+/** The most rounds of a kind carried, those in the cylinder counted: a cylinder of lead and what the keepsakes make room for, or a cylinder of silver. */
+export const roundsMost = (g: Pockets, silver = false): number => (silver ? GUN.silver.carry : GUN.chamber + roundsCarry(g));
 
-/** Room for `n` more spare rounds of lead, or of silver. */
-export const roomFor = (g: Pick<Game, 'player' | 'overworld'>, n: number, silver = false): boolean => (silver ? silverHeld(g.player) + n <= GUN.silver.carry : g.player.rounds + n <= roundsCarry(g));
+/** How many more rounds of lead, or of silver, can be carried. */
+export const roundsRoom = (g: Pockets, silver = false): number => Math.max(0, roundsMost(g, silver) - (silver ? silverHeld(g.player) : leadHeld(g.player)));
+
+/** The most spare rounds of a kind the pocket can hold beside what is in the cylinder now. */
+export const pocketHolds = (g: Pockets, silver = false): number => roundsMost(g, silver) - (g.player.silvered === silver ? g.player.ammo : 0);
+
+/** Takes up as many of `n` rounds found or given as there is room for. How many were. */
+export function giveRounds(g: Game, n: number, silver = false): number {
+  const taken = Math.min(n, roundsRoom(g, silver));
+  if (taken <= 0) return 0;
+  g.player[silver ? 'silver' : 'rounds'] += taken;
+  notice(g, t(silver ? 'n.silverFound' : 'n.roundsFound', { n: taken }), silver);
+  return taken;
+}
 
 /** Star-stones the gun's next level costs; undefined once it is fully set. */
 export const gunCost = (g: Pick<Game, 'player'>): number | undefined => GUN.level.cost[g.player.gun];

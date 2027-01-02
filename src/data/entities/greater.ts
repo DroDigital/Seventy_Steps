@@ -7,7 +7,7 @@ export const GREATER = tier('greater', [
     id: 'mi_go', name: 'Mi-Go', source: 'The Whisperer in Darkness', regions: ['vermont', 'yuggoth', 'dunwich', 'black_wood'], canonLooks: true, voice: 'buzz',
     sprite: { silhouette: 'crustacean', palette: 'fungus', scale: 2.6, eyes: 0, wings: 2, limbs: 6 }, model: { asset: 'mi_go', approved: true, over: 0.25 }, // the tale's pinkish winged crab-fungus, its head an eyeless ellipsoid of feelered rings (docs/creature_models/mi_go.md)
     behavior: { archetype: 'hover_ranged', params: { hover: 1.2 }, attacks: ['migo_nipper', 'migo_seize', 'migo_clatter', 'migo_spore', 'migo_buzz'] }, fliesIn: ['yuggoth'], // (2026-12-04) it flies on Yuggoth; on Earth it walks, with a clumsy hop: its wings are "too poor at steering to be of much use in helping them about on earth"; no higher than the cane reaches (2026-12-25: at the archetype's two metres one took fifty seconds to fell, and two together could not be beaten); its own blows (2026-12-11, Phase 11: data/foeMovesGreater.ts)
-    stats: st(550, 60, 64, 4, 1, 5), drops: { echoes: 450 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 420 to 710, damage 24 to 101; eased after it was played to 550 and 49; 2026-12-29, damage by its tale: 64)
+    stats: st(550, 60, 64, 4, 1, 5), shunsLight: true, drops: { echoes: 450 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 420 to 710, damage 24 to 101; eased after it was played to 550 and 49; 2026-12-29, damage by its tale: 64)
     eldritchVariant: { sprite: { glow: 'purple' }, model: { skin: 'eldritch' } }, // its head's rings lit violet, never eyes: it has none (its sheet)
   },
   {
@@ -65,7 +65,7 @@ export const GREATER = tier('greater', [
     sprite: { silhouette: 'serpent', palette: 'pallid', scale: 6, eyes: 0, body: [0.65625, 0.25] }, // 3.9375 m painted idle height, with its established 1.5 m radius
     model: { asset: 'dhole', approved: true }, // one bleached length out of its own coil, swelling and pinching all along (docs/creature_models/dhole.md, 2026-12-21, Phase 16b)
     behavior: { archetype: 'burrower', attacks: ['dhole_maw', 'dhole_length', 'dhole_writhe', 'dhole_slime', 'dhole_tunnel'] }, // its own blows (2026-12-21, Phase 16b)
-    stats: st(1400, 220, 70, 3.4, 2, 6), drops: { echoes: 1000 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 1200 to 1500, damage 46 to 64; eased after it was played to 1400 and 58; 2026-12-29, damage by its tale: 70)
+    stats: st(1400, 220, 70, 3.4, 2, 6), shunsLight: true, drops: { echoes: 1000 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 1200 to 1500, damage 46 to 64; eased after it was played to 1400 and 58; 2026-12-29, damage by its tale: 70)
   },
   {
     id: 'shantak', name: 'Shantak', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'cloud_summit'], canonLooks: true,

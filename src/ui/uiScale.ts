@@ -14,9 +14,9 @@ import { RENDER, UI } from '../data/tuning';
 /** A full-screen layer drawn at the UI's scale (CSS variable --ui). */
 export const SCALED_LAYER = 'position:absolute;left:0;top:0;width:calc(100% / var(--ui, 1));height:calc(100% / var(--ui, 1));transform:scale(var(--ui, 1));transform-origin:0 0';
 
-/** The HUD's layer: the letterboxed picture's box (CSS variables --view-*), drawn at the UI's scale. */
+/** The HUD's layer: the letterboxed picture's box (CSS variables --view-*), drawn at the HUD's scale (--hud: the UI's, or less where the picture is too narrow for it). */
 export const PICTURE_LAYER =
-  'position:fixed;left:var(--view-l, 0px);top:var(--view-t, 0px);width:calc(var(--view-w, 100vw) / var(--ui, 1));height:calc(var(--view-h, 100vh) / var(--ui, 1));transform:scale(var(--ui, 1));transform-origin:0 0';
+  'position:fixed;left:var(--view-l, 0px);top:var(--view-t, 0px);width:calc(var(--view-w, 100vw) / var(--hud, 1));height:calc(var(--view-h, 100vh) / var(--hud, 1));transform:scale(var(--hud, 1));transform-origin:0 0';
 
 /** The picture's box in the window: 16:9, as large as fits, centred (render/pipeline.ts letterboxes the same way). */
 export function pictureBox(w: number, h: number): { left: number; top: number; width: number; height: number } {
@@ -27,9 +27,14 @@ export function pictureBox(w: number, h: number): { left: number; top: number; w
 }
 
 let current = 1;
+let hud = 1;
 
 /** The scale now: screen pixels per UI pixel. */
 export const uiScale = (): number => current;
+
+/** The HUD's own: the same, but where the picture is too narrow for its corners. */
+export const hudScale = (): number => hud;
+export const hudSharpness = (): number => hud * (globalThis.devicePixelRatio || 1);
 
 /** The screen's own pixels to one of the layout's (one and a half on a window 1080 tall): a picture of so many to a pixel is as sharp as it can be shown, and none of its pixels wider than another. */
 export const sharpness = (): number => current * (globalThis.devicePixelRatio || 1);
@@ -37,12 +42,19 @@ export const sharpness = (): number => current * (globalThis.devicePixelRatio ||
 /** The scale for a window `height` pixels tall and the player's `setting`. */
 export const scaleFor = (height: number, setting: number): number => Math.min(UI.most, Math.max(UI.least, height / UI.baseHeight)) * setting;
 
+/** The HUD's scale on a picture `width` pixels wide, where the UI's is `scale`: never so large that its layout has less than `UI.hudAcross` to stand in. */
+export const hudScaleFor = (width: number, scale: number): number => Math.min(scale, width / UI.hudAcross);
+
 /** Sets the scale from the window and the setting (and again whenever the window changes size). */
 export function applyUiScale(setting: number): void {
   const box = pictureBox(innerWidth, innerHeight);
   current = scaleFor(box.height, setting);
-  const style = document.documentElement.style;
+  hud = hudScaleFor(box.width, current);
+  const root = document.documentElement;
+  const style = root.style;
+  root.toggleAttribute('data-narrow', box.width / hud < UI.hudNarrow);
   style.setProperty('--ui', current.toFixed(3));
+  style.setProperty('--hud', hud.toFixed(4));
   style.setProperty('--view-l', `${box.left}px`);
   style.setProperty('--view-t', `${box.top}px`);
   style.setProperty('--view-w', `${box.width}px`);

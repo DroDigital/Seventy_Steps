@@ -105,7 +105,7 @@ describe('the hours\' colours (round 80)', () => {
 
 describe('the sky\'s hours as they are laid (round 80)', () => {
   function rig(region: string | null = 'dunwich', overworld = true) {
-    const u = { uOpen: { value: 1 }, uHour: { value: new THREE.Vector4() }, uHourGlow: { value: new THREE.Vector3() }, uHourDawn: { value: new THREE.Vector3() }, uTurn: { value: 0 } };
+    const u = { uOpen: { value: 1 }, uAbove: { value: 1 }, uHour: { value: new THREE.Vector4() }, uHourGlow: { value: new THREE.Vector3() }, uHourDawn: { value: new THREE.Vector3() }, uTurn: { value: 0 } };
     const sky = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u }));
     const post = { uniforms: { uFogColor: { value: new THREE.Vector3(0.1, 0.1, 0.1) } } };
     const atm = newAtm();

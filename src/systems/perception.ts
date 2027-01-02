@@ -17,6 +17,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { isAbsent, type Game } from './components';
 import { keepScale } from './keepsakes';
+import { seenShare } from './lanternLight';
 import { targetsOf } from './targets';
 import { quietOf } from './weather';
 import { fogBetween } from './fogGates';
@@ -37,11 +38,13 @@ export function sight(g: Game, self: Entity, other: Entity, p: ArchetypeParams):
   if (fogBetween(g, a.pos, b)) return 0; // a boss's fog is a wall: nothing is seen across it, or heard (round 35)
   if (d <= p.hearing) return 1;
   if (d > Math.max(p.aggro, AI.side)) return 0;
+  const share = seenShare(g, other); // (2026-12-28: the lantern hooded, or burning the oil from under Kingsport, they are seen from less far)
+  const [aggro, sure] = [p.aggro * share, AI.sure * share];
   const off = Math.abs(wrapAngle(yawOf(b.x - a.pos.x, b.z - a.pos.z) - a.yaw));
-  const inCone = d <= p.aggro && off <= (p.fov * DEG) / 2;
+  const inCone = d <= aggro && off <= (p.fov * DEG) / 2;
   if ((!inCone && d > AI.side) || !hasLineOfSight(g.world, eye(g, self), eye(g, other))) return 0;
   if (!inCone) return 0.3;
-  return d <= AI.sure ? 1 : 0.5 + 0.5 * (1 - (d - AI.sure) / Math.max(1, p.aggro - AI.sure));
+  return d <= sure ? 1 : 0.5 + 0.5 * (1 - (d - sure) / Math.max(1, aggro - sure));
 }
 
 /** Whether `self` knows `other` is there at once. */
@@ -75,7 +78,7 @@ export function tracks(g: Game, self: Entity, target: Entity, p: ArchetypeParams
   if (!tp || !targetsOf(g, self).includes(target)) return false;
   const d = distXZ(g.ecs.c.transform.get(self)!.pos, tp);
   if (d <= p.hearing) return true;
-  if (d <= Math.max(p.aggro * AI.track, p.hearing) && hasLineOfSight(g.world, eye(g, self), eye(g, target))) return true;
+  if (d <= Math.max(p.aggro * AI.track * seenShare(g, target), p.hearing) && hasLineOfSight(g.world, eye(g, self), eye(g, target))) return true;
   return target === g.player.id && hears(g, self, tp, noise);
 }
 

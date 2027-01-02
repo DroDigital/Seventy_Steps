@@ -19,6 +19,30 @@ export const ES_WARES: StoryTable = {
     "Violet crystals": "Cristales violetas",
     "A paper of them, all but black until the light is behind them. The flame is violet, and Morgan keeps this one well away from his pipe. {salt} chooses what goes in the next flask.": "Un papel de ellos, casi negros hasta que la luz les da por detrás. La llama es violeta, y este Morgan lo guarda bien lejos de su pipa. {salt} elige lo que irá en el próximo frasco.",
   },
+  olibanum: {
+    "Rose-coloured oil": "Aceite color de rosa",
+    "Thick, and it smells like the vault of a buried king. The label is in a physician's hand: one measure in the lamp, every night. {oil} chooses what goes in the lantern, {pour} pours it in.": "Espeso, y huele como la cripta de un rey enterrado. La etiqueta es de mano de un médico: una medida en la lámpara, cada noche. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  petrol: {
+    "Thin clear oil": "Aceite claro y fluido",
+    "The last of a tin from the expedition's stores. It smells of aeroplanes, and it was never meant for a lantern. {oil} chooses what goes in the lantern, {pour} pours it in.": "Lo que queda de un bidón de las provisiones de la expedición. Huele a aeroplanos, y nunca fue pensado para un farol. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  sanctuary: {
+    "Golden oil": "Aceite dorado",
+    "In a cruet stopped with wax, from the sanctuary lamp of Spirito Santo on Federal Hill, where they have good reason to keep one lit. {oil} chooses what goes in the lantern, {pour} pours it in.": "En una vinajera sellada con cera, de la lámpara del sagrario de Spirito Santo, en Federal Hill, donde tienen buenas razones para mantener una encendida. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  river: {
+    "Black-green oil": "Aceite verdinegro",
+    "Dipped from the river that runs under the churchyard hill at Kingsport. The bottle is cold, and does not warm in the hand. {oil} chooses what goes in the lantern, {pour} pours it in.": "Sacado del río que corre bajo la colina del cementerio de Kingsport. La botella está fría, y no se calienta en la mano. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  ghazi: {
+    "Ash-grey oil": "Aceite gris ceniza",
+    "Lamp oil with a grey powder ground into it. \"Shake it first,\" says Morgan, \"and count the people in the room before you light it.\" {oil} chooses what goes in the lantern, {pour} pours it in.": "Aceite de lámpara con un polvo gris molido en él. «Agítalo primero —dice Morgan—, y cuenta a la gente de la habitación antes de encenderlo.» {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
+  dothur: {
+    "Dark red oil": "Aceite rojo oscuro",
+    "In a jar of a glass no one blows any more, sealed with the head of a king whose name has worn away. {oil} chooses what goes in the lantern, {pour} pours it in.": "En una vasija de un vidrio que ya nadie sopla, sellada con la cabeza de un rey cuyo nombre se ha borrado. {oil} elige lo que irá en el farol, {pour} lo vierte.",
+  },
   leech: {
     "Leech Oil": "Aceite de sanguijuela",
     "An oil that leeches were steeped in. Rubbed along a blade ({coat}), it keeps what the blade opens from closing, and in the end it pours. {nextCoat} chooses among the oils.": "Un aceite en el que se maceraron sanguijuelas. Untado en una hoja ({coat}), impide que se cierre lo que la hoja abre, y al final mana. {nextCoat} elige entre los aceites.",
@@ -41,7 +65,7 @@ export const ES_WARES: StoryTable = {
   },
   rounds: {
     "Box of cartridges": "Caja de cartuchos",
-    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Seis balas para el revólver ({shoot}), que admite seis; {reload} lo recarga. En un bolsillo no caben más que unas pocas cajas.",
+    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. Only as many as can be carried are sold, and paid for.": "Seis balas para el revólver ({shoot}), que admite seis; {reload} lo recarga. Solo se venden, y se pagan, las que puedas llevar.",
   },
   silver: {
     "Silver rounds": "Balas de plata",

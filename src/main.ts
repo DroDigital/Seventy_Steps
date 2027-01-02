@@ -19,6 +19,7 @@ import { EDITION } from './data/edition';
 import { cameraModeOf } from './data/cameraModes';
 import { setCameraMode } from './systems/camera';
 import { createActorViews } from './render/actorViews';
+import { everyAsset } from './render/assets';
 import { createGameAudio } from './render/audio/gameAudio';
 import { playMenuMusic } from './render/audio/music';
 import { createBossFx } from './render/bossFx';
@@ -30,15 +31,19 @@ import { createHoofFx } from './render/hoofFx';
 import { createEchoFx } from './render/echoFx';
 import { createLootTake } from './render/lootTake';
 import { createImpactFx } from './render/impactFx';
+import { createStruckView } from './render/struckView';
+import { bloodOfHim } from './render/struckWounds';
 import { createShadows } from './render/shadows';
 import { createFinaleLook } from './render/finaleLook';
 import { endingSanity } from './render/finaleMind';
 import { createSignViews } from './render/signViews';
 import { createSignCallViews } from './render/signCallViews';
 import { createPortalViews } from './render/portalViews';
+import { createStepThrough } from './render/stepThrough';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
+import { createIndoors } from './render/indoors';
 import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
 import { courtHere } from './render/courtMist';
@@ -50,6 +55,7 @@ import { weatherHaze } from './render/weather';
 import { createGroundFx } from './render/groundFx';
 import { createLooseFires } from './render/looseFires';
 import { createLightShafts } from './render/lightShafts';
+import { createPaneShafts } from './render/paneShafts';
 import { createWorldLights } from './render/worldLights';
 import { keysAbout } from './render/keyLights';
 import { createHurtFx } from './render/hurtFx';
@@ -58,14 +64,19 @@ import { createRumbleFx } from './render/rumbleFx';
 import { createParticles } from './render/particles';
 import { createBlood, GORE_SETTING } from './render/blood';
 import { createBloodPools } from './render/bloodPools';
+import { createBloodSteps } from './render/bloodSteps';
 import { createGore } from './render/gore';
 import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
+import { createLanternSmoke } from './render/lanternSmoke';
+import { createBaredDust } from './render/baredDust';
+import { createSearFx } from './render/searFx';
 import { createCreatureViews } from './render/creatureViews';
-import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
+import { MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { lampQuality, modelQuality } from './render/autoQuality';
+import { createFallenDust } from './render/fallenDust';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
@@ -77,12 +88,16 @@ import { createPaperViews } from './render/paperViews';
 import { createTomeViews } from './render/tomeViews';
 import { createWorldScene } from './render/worldScene';
 import { createDungeonLantern } from './render/dungeonLantern';
-import { lightNight, placeLantern } from './render/lantern';
+import { haloOf, lightNight, placeLantern, throwLight } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { applyLens } from './render/lens';
 import { ANOMALY } from './render/palette';
-import { createPipeline } from './render/pipeline';
+import { createPipeline, type Pipeline } from './render/pipeline';
 import { updatePostUniforms } from './render/postPass';
+import { createStains } from './render/stains';
+import { createGobbets } from './render/physics/gobbets';
+import { createPhysicsHost } from './render/physics/host';
+import { createBreakView } from './render/breaks/breakView';
 import { applyReality, lightReality } from './render/realityFx';
 import { updateWorldUniforms, worldUniforms } from './render/worldMaterial';
 import { FEEL, HEART } from './render/feel';
@@ -102,18 +117,13 @@ import { snowField } from './render/snowField';
 import { createSnowPrints } from './render/snowPrints';
 import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
 import { createNearField, nearStats } from './render/displaceField';
-import { warmGrounds } from './render/groundWarm';
-import { warmShots } from './render/shotBodies';
-import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
+import { makeAhead } from './render/madeAhead';
+import { createEndingCard } from './ui/endingCard';
+import { entryOf, flagged, NEW_GAME_FLAG } from './ui/entry';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
 import { createPhoto } from './ui/photo';
 import { startLookTest } from './ui/lookTest';
-import { loadModels } from './render/modelKit';
-import { loadFigureModels } from './render/figureModels';
-import { loadMountModels } from './render/mountModels';
-import { loadFireBook } from './render/fireBook';
-import { loadFlora } from './render/floraData';
 import { warmArt } from './ui/leafArt';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
@@ -132,21 +142,29 @@ import { createJourneys } from './ui/journeys';
 import { createShell, type Shell } from './ui/shell';
 import { createSignMenu, type SignMenu } from './ui/signMenu';
 import { createSkyline } from './render/skyline';
+import { createSight } from './render/sight';
+import { createWalkSheet } from './render/walkSheet';
+import { deepMade, theDeep } from './ui/deep';
+import { reducedMotion } from './ui/menuFx';
 import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
-import { keepScale } from './systems/keepsakes';
+import { burning, carriedBy } from './systems/lanternLight';
 import { createRiseMenu } from './ui/riseMenu';
 import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
-import { takeFlag, title } from './ui/titleFlow';
+import { prepare } from './ui/ready';
+import { anew, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
 import { createAilFx } from './render/ailFx';
 import { stepAils } from './render/ailShown';
 import { createBladeFx } from './render/bladeCoat';
+import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
+import { worldLayout } from './world/placements';
+import { realmAt } from './world/worldMap';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
 import { createFreeCamera } from './ui/freeCamera';
@@ -183,9 +201,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (!veil.covered) veil.darken(); // the world is made out of sight
   const made = (share: number): Promise<void> => (veil.progress(share), nextFrame());
   const state: FxState = { sanity: 100, cap: settings.fxCap, anomalyProximity: 0, enabled: allEffectsOn() };
-  let pipeline: ReturnType<typeof createPipeline>;
+  const stage = opts.arena ? undefined : shell.stage; // set up before the menu, where there was one (render/stage.ts)
+  let pipeline: Pipeline;
   try {
-    pipeline = createPipeline(document.body);
+    pipeline = stage?.take(() => game.world) ?? createPipeline(document.body);
     graphicsBegan();
   } catch (e) {
     return showCrash('webgl', e instanceof Error ? e.message : String(e)); // no WebGL 2: say so, rather than black
@@ -199,9 +218,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
-  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
-  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered') }), 6000); // (systems/save.ts)
-  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance') }), 6500);
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), mark: 'quill', must: true }), 6000);
+  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered'), mark: 'quill', must: true }), 6000); // (systems/save.ts)
+  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance'), mark: 'moon', must: true }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee
   else if (!opts.arena && !saved) {
     const s = game.overworld && signPlace(game.overworld.sign);
@@ -235,13 +254,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return pipeline.warm(scene, camera).then(nextFrame);
+    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
-  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine) : null; // the world is made behind it
+  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
-  const lights = createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
-  const world = opts.arena ? null : createWorldScene(lights);
+  const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
+  const world = opts.arena ? null : stage?.world ?? createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene(true);
   let debris: { update(time: number): void } | undefined;
   // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
@@ -251,6 +270,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   scene.add(lights.halos);
   const shafts = createLightShafts(); // 2026-12-25: the light in the air of a boss's place
   scene.add(shafts.mesh);
+  const panes = createPaneShafts(); // 2026-12-31: and the moon's, at a house's windows
+  scene.add(panes.mesh);
   scene.add(lights.flames);
   const menu: SignMenu | null = opts.arena ? null : createSignMenu(game, journeys.go);
   const ending = createEndingCard(game, store, () => (shell.music = playMenuMusic(shell.engine, settings.volume))); // the title's theme again, under an ending
@@ -267,27 +288,36 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
     facts: () => pauseFacts(game, store, coop.state === 'here'),
     dossier: (stage) => pauseDossier(stage, game),
-    quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
+    quit: () => journeys.leave(() => void (location.href = location.pathname)), // out of the world, into the title's water
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
-  const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadFireBook(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  const views = createActorViews(scene, game, (id, move, def) => bossFx.points.limbs(id, move, def), { drop: (at, size, time) => his.drop(at, size, time), burst: (id, s, time) => his.burst(id, s, time) }); // (made below)
+  await everyAsset(); // the arenas' models and (round 125) the flora library, read before the world is built about them; the investigator's lantern, and the four eyes of the HUD's dial
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
-  const blood = createBlood(game, particles, marks);
-  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood); // and a blade's cut
+  const physics = createPhysicsHost(game); // 2026-12-28: the slain, what is cut from them and what is broken fall in one physics (docs/IMPACT.md)
+  const breaks = createBreakView(scene, game, physics, particles, marks); // casks, crates, jars and fences come apart (its §5)
+  const gobbets = createGobbets(scene, game, physics, marks);
+  const blood = createBlood(game, particles, marks, gobbets);
+  const his = bloodOfHim(game, blood);
+  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood, physics); // and a blade's cut
+  const stains = createStains(game, blood, views.figures);
+  const bloodSteps = createBloodSteps(game, marks);
   const fights = createFightViews(scene, game, particles, lights);
   const fxController = createFxController(game);
-  const audio = createGameAudio(shell.engine, shell.drones, game);
+  const audio = createGameAudio(shell.engine, shell.drones, game, () => physics.fallen);
   audio.warm(); // the realm's track decoded while the theme plays, to come in as it sinks
   const hidden = createHiddenViews(scene, game, { audio, particles }); // the secret passages open with dust, light and the sound of stone (round 61)
   const notes = createPaperViews(scene, game, { audio, particles }); // a note is a leaf of burning paper; it burns away when its page is put away (round 89)
   const tomes = createTomeViews(scene, game, { audio, particles }); // a tome is a book that hangs open over its lectern, turning its own leaves; it shuts and goes when its page is put away (2026-11-29)
   const pipeSmoke = createPipeSmoke(particles); // a smoker's thread and breath (round 39)
+  const lanternSmoke = createLanternSmoke(particles); // and what rises out of the lantern (2026-12-28)
+  const baredDust = createBaredDust(game, particles); // the powder of Ibn Ghazi on what it shows (2026-12-28)
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
+  const fallenDust = createFallenDust(game, particles); // 2026-12-28: what the fallen raise of the ground they strike
   snowClear(); // (new snow for a new game)
   const snowPrints = createSnowPrints(game, views.figures, particles);
   const hoofFx = createHoofFx(game, particles, scene); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
@@ -301,10 +331,13 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const signs = createSignViews(scene, game, particles, lights);
   const signCallMarks = createSignCallViews(scene, game); // what a sign is worth resting at for now (systems/signCalls.ts)
   const finale = __DEMO__ ? null : createFinaleLook(scene);
-  const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
+  const step = createStepThrough(game, views.walkers, () => !!game.player.mount.active); // 2026-12-29: whoever walks into a gate is seen in its window
+  pipeline.stepThrough(step);
+  const portals = createPortalViews(scene, game, particles, step); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
+  const searFx = createSearFx(game, particles, bossFx.points); // what the light of petrol does to a foe's skin (2026-12-28)
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
@@ -313,19 +346,36 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const sheen = createWetSheen(game, pipeline.post); // round 113: wet ground mirrors
   const mistWakes = createMistWakes(game); // what moves through it parts it (round 83)
   const mistCurrent = createMistCurrent(pipeline.post, game.world);
+  const indoors = createIndoors();
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
-  const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
+  const life = createWorldLife(scene, game, audio, { bodies: views.figures, sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
   const ailFx = createAilFx(game, particles, blood, bossFx.points, (id) => creatures.models.head(id)); // 2026-12-29: what bleeding, poison, fire, frost and delirium do about a body...
   const bladeFx = createBladeFx(game, particles); // ...and what comes off an oiled blade
+  const struckView = createStruckView(); // 2026-12-28: the lens pushed by where he is struck (docs/IMPACT.md §4)
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
+  pipeline.rain.roofs(() => worldLayout().dungeons); // 2026-12-31: they keep the rain off (render/rainShelter.ts)
+  const walkers = createWalkSheet(game, pipeline.renderer, camera, step, views, () => (deepMade() ? theDeep() : null), pipeline.post.uniforms.uGamma, reducedMotion); // 2026-12-30: pictures of whoever walks into a gate, for the water between to have them walk on in its window
+  void pipeline.prepare(walkers.tones, camera);
+  veil.sees(createSight(pipeline.passage, camera, { // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
+    flame: () => worldUniforms.uFlamePos.value,
+    stands: () => {
+      const { pos, yaw } = game.ecs.c.transform.get(game.player.id)!;
+      return { at: pos, yaw, rides: !!game.player.mount.active, falls: !!game.player.falling };
+    },
+    stress: () => Math.min(1 - game.mind.sanity / 100, settings.fxCap),
+    pane: portals.pane,
+    walks: walkers.walks,
+    gamma: () => pipeline.post.uniforms.uGamma.value,
+  }));
+  veil.hears(audio.journey); // ...and what is heard of it (2026-12-30: render/audio/journeyAudio.ts)
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
@@ -333,7 +383,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
   const painter = createMapPainter(game);
-  const hud = createHud(game, canvas, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
+  const hud = createHud(game, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5, said: () => veil.says }); // round 80: the cards wait for the veil; the quiet walk
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
@@ -359,7 +409,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
+  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, physics, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -442,7 +492,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
         }
         const wall = performance.now();
-        const softer = Math.min(1, Math.max(0, softness + ((menuVeils() ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));
+        const softer = Math.min(1, Math.max(0, softness + ((menuVeils() && !veil.active ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));
         const softened = softer !== softness;
         [softness, softAt] = [softer, wall];
         pipeline.soften(SOFTENED * softness * (2 - softness));
@@ -460,50 +510,58 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           if (softened) pipeline.again();
           photo.after();
           hud.update(camera);
-          coopHud.update(camera, canvas, extras.hidesHud);
+          coopHud.update(camera, extras.hidesHud);
           return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
         cinema.update(camera, still ? 0 : blend); // over the follow camera's pose
         flight.apply(camera);
         editor?.apply(camera);
-        hud.hide(cinema.active || extras.hidesHud || !!editor?.active);
+        hud.hide(cinema.active || extras.hidesHud || !!editor?.active, veil.bare);
         const enclosed = !!world && roofedAt(camera.position.x, camera.position.z); // open ruins keep the sky (round 13)
+        const outward = !world || seesOut(camera.position.x, camera.position.z); // whether the open air is to be seen from here: it is there still, through a door gone in at (2026-12-30)
+        const under = indoors(time, enclosed); // how far the lens has come in from it
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
         const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
         const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
         const court = world && !enclosed ? courtHere(camera.position.x, camera.position.z) : null; // and an open horror's court (data/courtLooks.ts)
         vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);
-        sky.update(camera, time, game.overworld?.region ?? null, enclosed);
+        sky.update(camera, time, game.overworld?.region ?? null, enclosed, outward);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;
         const feet = playerAt.y;
         const fallen = endingSanity(cinema.sceneId, cinema.time, game.mind.sanity); // an ending: the picture goes, and stays gone through the last fade
         const mind = fallen ?? game.mind.sanity;
-        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court, dark: look.dark });
+        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court, dark: look.dark, night: game.overworld ? adapted(darkOf(phaseOf(time)), lantern) : 0 });
         mistWakes.update(pipeline.post, camera.position, alpha);
-        mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
-        skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
+        mistCurrent(time, playerAt, !!game.overworld && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
+        skyline.update(camera, time, game.overworld?.region ?? null, !outward);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
         hurt.update(pipeline.post, camera, time);
+        struckView.update(camera, time);
+        state.daze = struckView.daze;
         gaze.update(pipeline.post, alpha, time); // a petrifying gaze: its light, and the investigator going to stone (before they are drawn)
         impactFx.update(camera, time);
         coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
         world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
-        journeys.update(world?.pending ?? 0);
+        journeys.update(world?.pending ?? 0, world?.farther(at.x, at.z));
         stepAils(game, time); // how far each affliction is seen to have whom (before anyone is drawn)
-        views.update(alpha, time, enclosed);
+        views.update(alpha, time, enclosed, journeys.budget);
         finale?.update(time, game);
         notes.update(time, dialogue.reading, at);
         tomes.update(time, dialogue.reading, at);
-        placeLantern(game, alpha);
-        if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
+        const lamp = views.lamp;
+        if (lamp) { // (2026-12-28: from its flame, as strong as that burns)
+          throwLight(lamp, !game.player.mount.active);
+        } else placeLantern(game, alpha);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
+        step.update(camera.position, views.flame, lantern);
         pharaoh?.update(alpha);
-        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
+        const covered = views.flameCover(camera.position); // (a flame gone dark has no halo)
+        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, lamp ? covered : 1 - (1 - covered) * lantern, enclosed && !hall, lamp ? haloOf(lamp) : undefined);
         shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
@@ -511,26 +569,36 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const lampsDt = lampAt < 0 ? 1 / SIM.hz : Math.min(0.1, Math.max(0, time - lampAt)); // eased on the render clock, as the moon's shafts are (moonShafts.ts), not at a fixed 1/60
         lampAt = time;
         pipeline.lamps.update(lights.casters, lampsDt); // which lamps cast this frame, before they are drawn (round 35)
+        panes.update(time, camera);
         GORE_SETTING.on = settings.gore > 0.5; // round 113: the cut and the blood (Settings › Accessibility)
+        physics.update(time); // (before what it moves is drawn)
+        breaks.update(time, camera);
         creatures.update(alpha, time, camera);
         blood.update(time);
-        bodyWeather.update(time, camera.position, enclosed);
+        gobbets.update(time);
+        stains.update(time);
+        bloodSteps.update(time);
+        bodyWeather.update(time, camera.position, !outward);
         sheen.update(time);
         hidden.update(time);
         fights.update(alpha, time);
         combatFx.update();
+        fallenDust.update(time, worldUniforms.uTime.value as number);
         hoofFx.update(time);
         echoFx.update(time);
         lootTake.update(time);
         signs.update(time, camera.position);
         signCallMarks.update(time, camera.position);
-        portals.update(time, camera.position, veil.active);
+        portals.update(time, camera.position, veil.bare);
         bossFx.update(alpha, time, camera);
         deaths.update(time, camera);
         ailFx.update(views.figures(), camera.position, time);
         bladeFx.update(views.figures(), time);
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
+        lanternSmoke.update(camera.position, time, views.lamps, enclosed);
+        baredDust.update(camera.position, time);
+        searFx.update(camera.position, time);
         swingTrails.update(views.swingEdge, time);
         debris?.update(time);
         particles.update(time, camera);
@@ -541,10 +609,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         sky.strange(fx.strange, fx.spin);
         look.apply(fx, state);
         applyReality(fx, game.reality);
-        weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
-        lightReality(game.reality, keepScale(game, 'lantern'));
-        if (world) dungeonLantern(time, at);
+        weatherHaze(fx, game.overworld?.weather, under); // round 52: rain and storm close the world in
+        lightReality(game.reality, carriedBy(game));
+        if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
+        skyline.shade(pipeline.renderer); // after all that changes the sky, whose light the far land takes; and the moon's look at it, when it must be
         looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));
@@ -558,10 +627,12 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
-        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
+        veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
+        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, outward ? 1 - under : null), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
+        walkers.take(time); // (after the world, whose shadows lie on them; and while nothing of it shows as well)
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
-        coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
+        coopHud.update(camera, cinema.active || extras.hidesHud || !!editor?.active || veil.bare);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();
@@ -591,12 +662,11 @@ const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
 readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: every creature as its model since 2026-12-24, their sprites with `?models=off` (docs/CREATURE_MODELS.md §7)
 if (params.has('relief')) holdRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief held one way for the session, over Settings › Display (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
-if (params.has('mounts')) void startMountGallery().catch(failedStart);
-else if (params.has('look')) startLookTest();
-else if (params.has('bestiary')) void startBestiary().catch(failedStart);
+const entry = entryOf(params, flagged(NEW_GAME_FLAG, true));
+if (entry === 'mounts') void startMountGallery().catch(failedStart);
+else if (entry === 'look') startLookTest();
+else if (entry === 'bestiary') void startBestiary().catch(failedStart);
 else {
-  warmGrounds(); // 2026-12-23: the leaf atlas and the grounds painted off the frame while the title stands
-  warmShots(); // 2026-12-25: and the bodies of what is thrown
   const opts: StartOptions = {
     debug: params.has('debug'),
     arena: !__DEMO__ && (params.has('arena') || params.has('spawn')), // (the developers' combat arena: not in the demo)
@@ -609,10 +679,13 @@ else {
     hold: params.has('hold') ? Number(params.get('hold')) : undefined,
     edit: params.has('edit'),
   };
-  if (opts.arena || opts.fresh || (import.meta.env.DEV && opts.edit)) launch(opts, createShell()); // (the world editor's reload goes straight back to the world)
-  else if (takeFlag(NEW_GAME_FLAG)) launch({ ...opts, fresh: true, intro: true }, createShell()); // begun anew from an ending
-  else {
-    const shell = createShell();
-    title(shell, (fresh, difficulty) => launch({ ...opts, fresh, intro: fresh, difficulty }, shell));
+  const shell = createShell();
+  if (entry === 'world') { // (a developer's flag; the world editor's reload goes straight back to the world)
+    makeAhead(); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
+    launch(opts, shell);
+  } else {
+    const ready = prepare(shell); // 2026-12-28: in the dark before the menu, in silence (docs/TITLE.md)
+    if (entry === 'anew') anew(shell, ready, () => launch({ ...opts, fresh: true, intro: true }, shell)); // begun anew from an ending
+    else title(shell, ready, (fresh, difficulty) => launch({ ...opts, fresh, intro: fresh, difficulty }, shell));
   }
 }

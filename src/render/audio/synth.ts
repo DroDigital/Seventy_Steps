@@ -2,11 +2,15 @@
  * Plays sound recipes (data/sounds.ts) on the engine: each layer is an oscillator (with its glide
  * and vibrato) or a loop of generated white noise, through its filter sweep and envelope, into one
  * gain and stereo panner per sound. New oscillators start at the engine's sanity detune. Beyond
- * AUDIO.polyphony one-shots at once, new ones are dropped.
+ * AUDIO.polyphony one-shots at once, new ones are dropped. Since 2026-12-31 every recipe has been recorded (data/recordedAs.ts): the recording is
+ * played, and the oscillators stand in only where it could not be read, or where what is still on its way may not be silent (effects.ts).
  */
 
+import '../../data/recordedAs';
+import { recordedAs } from '../../data/effectTag';
 import type { Layer, Sound } from '../../data/sounds';
 import { AUDIO } from '../../data/tuning';
+import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 
 export interface PlayOptions {
@@ -14,6 +18,7 @@ export interface PlayOptions {
   pan?: number; // -1 left .. 1 right
   pitch?: number; // frequency ratio
   lowpass?: number; // Hz: dulled by distance (a sound heard from far off has lost its top)
+  fit?: number; // seconds a recording of it is to last
   bus?: AudioNode; // where it joins: the one-shots' bus by default (round 80: the far voices of the night join the ambience's)
 }
 
@@ -62,8 +67,13 @@ function source(ctx: AudioContext, l: Layer, t0: number, t1: number, pitch: numb
   return osc;
 }
 
-/** Plays `sound` now; returns false when it was dropped (no WebAudio yet, or too many playing). */
+/** Plays `sound` now, recorded if it can be; returns false when it was dropped (no WebAudio yet, or too many playing). */
 export function playSound(e: AudioEngine, sound: Sound, o: PlayOptions = {}): boolean {
+  const tag = recordedAs(sound);
+  if (tag) {
+    const heard = effectsOf(e).play(tag, o);
+    if (heard !== 'none') return heard === 'played';
+  }
   const { ctx, sfx } = e;
   if (!ctx || !sfx || sound.length === 0 || e.playing >= AUDIO.polyphony || (o.gain ?? 1) <= 0.001) return false;
   const start = ctx.currentTime + 0.005;

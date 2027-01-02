@@ -9,7 +9,7 @@ import { ENTITIES, getEntity } from '../src/data/registry';
 import type { AttackId } from '../src/data/schema';
 import { DIFFICULTIES, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
-import { breathOf, brittle, cure, holds, load, paceOf } from '../src/systems/afflictions';
+import { breathInFrost, brittle, cure, holds, load, paceOf } from '../src/systems/afflictions';
 import { kindWeight, temperOf } from '../src/systems/affinity';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
@@ -203,9 +203,9 @@ describe('on the investigator', () => {
 
   it('the cold slows the breath and the pace, and burning oil beside them drives it off', () => {
     const { g, me, foe } = start();
-    expect([paceOf(g, me), breathOf(g, me)]).toEqual([1, 1]);
+    expect([paceOf(g, me), breathInFrost(g, me)]).toEqual([1, 1]);
     afflict(g, me, foe, 'frost');
-    expect([paceOf(g, me), breathOf(g, me)]).toEqual([ON_HIM.frost.pace, ON_HIM.frost.breath]);
+    expect([paceOf(g, me), breathInFrost(g, me)]).toEqual([ON_HIM.frost.pace, ON_HIM.frost.breath]);
     steps(g, 30);
     expect(holds(g, me, 'frost')).toBe(true);
     const at = g.ecs.c.transform.get(me)!.pos;

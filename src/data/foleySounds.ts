@@ -7,6 +7,7 @@
  * time (render/audio/vary.ts), so none sounds twice the same. Data only.
  */
 
+import { as } from './effectTag';
 import { noise, tone, type Sound, type StingerId } from './sounds';
 
 /** How loud each class of these is played, against the recipes as written (tests/soundMix.test.ts keeps every sound in its class's window). */
@@ -76,6 +77,8 @@ export const HANDS = {
   bottles: [noise('bandpass', 4400, 0.025, 0.3, { q: 6 }), tone('sine', 2780, 0.16, 0.055, { to: 2750 }), noise('bandpass', 4900, 0.02, 0.2, { at: 0.07, q: 6 }), tone('sine', 3240, 0.13, 0.04, { at: 0.07, to: 3215 }), noise('lowpass', 700, 0.09, 0.4, { attack: 0.02 })],
   // It has worn off: the blade is dry steel again, a fingertip drawn along it.
   dried: [noise('bandpass', 2600, 0.24, 0.42, { to: 1500, q: 1.7, attack: 0.05 }), tone('triangle', 1720, 0.22, 0.04, { at: 0.02, to: 1290, attack: 0.03 })],
+  // An oil chosen for the lantern (2026-12-28): its flask found at the belt by touch, glass under leather.
+  flask: [noise('bandpass', 1050, 0.1, 0.5, { to: 760, q: 1.1, attack: 0.018 }), noise('bandpass', 2300, 0.03, 0.4, { at: 0.055, q: 3 }), tone('sine', 1180, 0.09, 0.1, { at: 0.055, to: 1168 }), tone('sine', 2210, 0.05, 0.035, { at: 0.055 })],
   // An arm taken up (the weapon in hand changed): leather and cloth, a blade slid in its fitting.
   equip: [noise('bandpass', 1200, 0.18, 0.5, { to: 700, q: 1, attack: 0.03 }), noise('bandpass', 3300, 0.05, 0.3, { at: 0.12, q: 6 }), tone('triangle', 820, 0.1, 0.05, { at: 0.12, to: 640 })],
   // A weapon reinforced: three blows on an anvil, each one ringing a moment, the last longest.
@@ -91,12 +94,12 @@ export const HANDS = {
 
 /** The mist wall (data/fogThemes.ts; systems/fogGates.ts): its sound is the walk through it, whatever its length. `seconds`: the pass. */
 export function mistPass(seconds: number): Sound {
-  return [
+  return as([
     noise('bandpass', 320, seconds, 0.55, { attack: seconds * 0.45, to: 900, q: 1.1 }), // the air parting, swelling as the wall is met
     noise('highpass', 2600, seconds * 0.8, 0.12, { at: seconds * 0.1, attack: seconds * 0.4 }), // the cold grain in it
     tone('sine', 58, seconds, 0.3, { attack: seconds * 0.5, to: 74 }), // and a low note, rising, felt before it is heard
     tone('sine', 88, seconds * 0.9, 0.08, { at: seconds * 0.1, attack: seconds * 0.5, to: 120, vibrato: [3, 35] }),
-  ];
+  ], 'mist/pass', { fit: seconds });
 }
 /** The wall closes behind them: an exhale and a settling. */
 export const MIST_CLOSE: Sound = [noise('lowpass', 900, 1.0, 0.5, { to: 180, attack: 0.08 }), tone('sine', 52, 1.3, 0.4, { to: 34, attack: 0.05 }), noise('bandpass', 1500, 0.5, 0.16, { to: 600, q: 1, at: 0.05 })];
@@ -124,6 +127,7 @@ export const ACTS = {
  * fight plays it a hundred times; the sounds that are notes or a bell's stroke hardly at all, for they are tuned to one another.
  */
 export const STINGER_VARY: Partial<Record<StingerId, number>> = {
-  hit: 1.5, blocked: 1.4, parried: 1.1, guardBreak: 1.3, riposte: 1.3, kill: 1.2, dodged: 1.5, shot: 0.8, beam: 1, cylinder: 1.2, dry: 1.3, reload: 0.5, lock: 1.2, page: 1.4, lampLit: 1, lampOut: 1,
+  hit: 1.5, blocked: 1.4, parried: 1.1, guardBreak: 1.3, riposte: 1.3, kill: 1.2, dodged: 1.5, shot: 0.8, cylinder: 1.2, dry: 1.3, reload: 0.5, lock: 1.2, page: 1.4, lampLit: 1, lampOut: 1,
   heartbeat: 0.2, unmade: 0.25, plunge: 0.25, splash: 1.3, seized: 0.5, death: 0.35, title: 0.2, ending: 0.2, levelUp: 0.3, found: 0.3, place: 0.3, rested: 0.3, vanquished: 0.3, healed: 0.4, insight: 0.4, quest: 0.4, better: 0.5, worse: 0.5, boss: 0.5, phase: 0.5,
+  cracks: 0.6, breathless: 1.4, noneLeft: 1.2, ready: 0.2,
 };

@@ -1,6 +1,6 @@
 /**
  * The Alert heard (data/shipSounds.ts): her engine's strokes, laid one at a time at the rate her steam drives them; the water's rush along her side, a
- * band of noise that opens as she runs; and what happens to her (the `Alert` event): the whistle out of the fog, the telegraph's bell, the gun, her
+ * recording that opens as she runs (held.ts); and what happens to her (the `Alert` event): the whistle out of the fog, the telegraph's bell, the gun, her
  * side stove in. All placed where she lies. Read-only on the simulation.
  */
 
@@ -8,9 +8,10 @@ import type { V3 } from '../../core/geom';
 import { ENGINE_STROKES, SHIP_MIX, TELEGRAPH } from '../../data/shipSounds';
 import type { Boat } from '../../systems/boat';
 import type { Game } from '../../systems/components';
+import { effectsOf } from './effects';
 import type { AudioEngine } from './engine';
 import type { GameAudio } from './gameAudio';
-import { noiseSource } from './synth';
+import { holdWhile } from './held';
 
 type Heard = (at: V3 | null, range: number) => { gain: number; pan: number };
 
@@ -28,20 +29,20 @@ export function strokesOf(b: Pick<Boat, 'way' | 'engine' | 'steam' | 'speed'>): 
   return mix(SHIP_MIX.strokes, driven ? Math.min(1, 0.25 + 0.75 * b.steam) : 0);
 }
 
-/** Her wash: a band of noise, silent until she runs. */
+/** Her wash: silent until she runs. */
 function createWash(e: AudioEngine): (level: number, k: number, pan: number) => void {
   let set: ((level: number, k: number, pan: number) => void) | null = null;
   e.onStart((ctx) => {
     if (!e.sfx) return;
-    const source = noiseSource(ctx);
-    const band = new BiquadFilterNode(ctx, { type: 'bandpass', frequency: SHIP_MIX.washHz[0], Q: 0.35 });
+    const top = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: SHIP_MIX.washHz[0], Q: 0.4 });
     const level = new GainNode(ctx, { gain: 0 });
     const pan = new StereoPannerNode(ctx);
-    source.connect(band).connect(level).connect(pan).connect(e.sfx);
-    source.start();
+    top.connect(level).connect(pan).connect(e.sfx);
+    const water = holdWhile(ctx, effectsOf(e), 'bed/wash', top);
     set = (l, k, p) => {
       level.gain.setTargetAtTime(l, ctx.currentTime, 0.18);
-      band.frequency.setTargetAtTime(mix(SHIP_MIX.washHz, k), ctx.currentTime, 0.25);
+      water(l > 0, 0.92 + 0.16 * k, e.detune, 0.4);
+      top.frequency.setTargetAtTime(mix(SHIP_MIX.washHz, k), ctx.currentTime, 0.25);
       pan.pan.setTargetAtTime(p, ctx.currentTime, 0.1);
     };
   });

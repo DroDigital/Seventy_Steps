@@ -6,10 +6,12 @@
  * stretching among the pointed arches" of the nave. Nothing here has a collider. Render only.
  */
 
+import { letIn } from '../roomWindows';
 import type { RoomOwnFn } from '../roomOwn';
 import { doorsOn } from '../roomWalls';
 import type { Side } from '../roomWalls';
 import type { Rgb } from '../palette';
+import { alongOf } from './wakingARoom';
 import { ball, bx, cobwebs, dr, hsh, mul, pen, rod, sag, set, taper, veil, type Geo, type Pen } from './wakingBKit';
 
 const PANEL: Rgb = [0.15, 0.115, 0.09];
@@ -55,6 +57,11 @@ function lancet(p: Pen, side: Side, s: number, seed: number): void {
   p.put('trim', p.onWall(side, taper(w, 0.04, 0.02, 0.04, 0.72, 0, hi, 0.03, [0.015, 0.016, 0.02]), s)); // the dark of its pointed head
   p.put('shine', ...lit.map((x) => p.onWall(side, x, s)));
   p.put('beam', ...boards.map((x) => p.onWall(side, x, s)));
+}
+
+/** The moon between a lancet's boards (2026-12-31), where it looks toward it: thin blades of light down through the dust and the webs. */
+function slits(p: Pen, side: Side, s: number): void {
+  letIn(p.x, side, p.inner, alongOf(side, s), 3.7, [0.75, 1.2], { slats: true, facing: true });
 }
 
 /** The ladder built into the wall and the closed trap-door of the windowless spire over it. */
@@ -180,7 +187,10 @@ const nave: RoomOwnFn = (x) => {
   cobwebs(p, 14);
   for (let k = 0; k < 5; k++) sag(p, 'cloth', [-p.inner, 5.2, -5.6 + k * 2.8], [p.inner, 5.0, -6 + k * 3 + hsh(k, 1) * 1.5], 1.3 + hsh(k, 2) * 0.5, 0.045, WEB, k + 10); // "titanic ropes of cobweb stretching among the pointed arches"
   gasoliers(p, [[0, -3.5], [0, 3.5]]);
-  for (const side of ['u+', 'u-'] as const) for (const s of p.places(side, LANCET.wide, LANCET.sill, LANCET.head, 1.7)) lancet(p, side, s, Math.round(s * 10) + (side === 'u+' ? 9 : 17)); // its great windows, their glass "blackened by soot"
+  for (const side of ['u+', 'u-'] as const) for (const s of p.places(side, LANCET.wide, LANCET.sill, LANCET.head, 1.7)) {
+    lancet(p, side, s, Math.round(s * 10) + (side === 'u+' ? 9 : 17));
+    slits(p, side, s);
+  } // its great windows, their glass "blackened by soot"
   for (const side of ['u+', 'u-'] as const) panelling(p, side, 1.3);
 };
 
@@ -224,7 +234,10 @@ const dusty = (webs: number, panelled = true, windows = 0): RoomOwnFn => (x) => 
   const p = pen(x);
   cobwebs(p, webs);
   if (panelled && x.r.def.kind === 'hall') for (const side of ['u+', 'u-', 'v+', 'v-'] as const) panelling(p, side, 1.5);
-  if (windows) for (const side of ['u+', 'u-'] as const) for (const s of p.places(side, LANCET.wide, LANCET.sill, LANCET.head, windows === 1 ? 6 : 1.7)) lancet(p, side, s, Math.round(s * 10) + windows * 5 + (side === 'u+' ? 3 : 0));
+  if (windows) for (const side of ['u+', 'u-'] as const) for (const s of p.places(side, LANCET.wide, LANCET.sill, LANCET.head, windows === 1 ? 6 : 1.7)) {
+    lancet(p, side, s, Math.round(s * 10) + windows * 5 + (side === 'u+' ? 3 : 0));
+    slits(p, side, s);
+  }
 };
 
 /** The choir: stalls of dark oak in a row along each wall of its passage, their canopies hung with web. */

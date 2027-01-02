@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EFFECT_SETS } from '../src/data/effectSets';
 import { MOUNT_TRAVERSAL, type MountId } from '../src/data/mounts';
 import { MOUNT_MIX, hoofBeat, type Ground } from '../src/data/mountSounds';
-import { CAR_CUES, ENGINE_LOOPS, HOOF_FALLS, RIDE_EAR, RIDE_LOOPS, RIDE_ROAD, RIDE_WHEELS, WHEEL_FEEL } from '../src/data/rideTuning';
+import { CAR_CUES, ENGINE_LOOPS, HOOF_FALLS, RIDE_EAR, RIDE_GRIT, RIDE_LOOPS, RIDE_ROAD, RIDE_WHEELS, WHEEL_FEEL } from '../src/data/rideTuning';
 import type { Sound } from '../src/data/sounds';
 import { SAMPLE_SETS } from '../src/data/samples';
 import { createCarCues } from '../src/render/audio/carAudio';
@@ -9,8 +10,6 @@ import { engineBlend } from '../src/render/audio/carEngine';
 import { bedTargets, type BedTargets } from '../src/render/audio/mountBed';
 import { airAgainst, createMountAudio, hoofAccent, type RideWorld } from '../src/render/audio/mountAudio';
 import { settleAfresh, settleRide, settleShare } from '../src/render/audio/rideEar';
-import { RIDE_TEXTURE, engineTexture, wheelTexture } from '../src/render/audio/rideTextures';
-import { ringLow, stream } from '../src/render/audio/rainTexture';
 import { CAR, WAGON, roadLift, stoneMet } from '../src/render/rigSprings';
 import { ROLLING } from '../src/render/rolling';
 import { createGame } from '../src/systems/game';
@@ -20,82 +19,17 @@ const GROUNDS: Ground[] = ['dirt', 'road', 'stone', 'water'];
 const seeded = (seed: number) => { let s = seed; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 afterEach(() => void vi.restoreAllMocks());
 
-/** The level (dB) of each 100 ms of `x`, and their spread (standard deviation, dB): a steady hiss hardly moves. */
-function spreadDb(x: Float32Array, rate = RIDE_TEXTURE.rate): number {
-  const hop = Math.round(rate * 0.1);
-  const levels: number[] = [];
-  for (let i = 0; i + hop <= x.length; i += hop) {
-    let e = 0;
-    for (let j = i; j < i + hop; j++) e += x[j]! * x[j]!;
-    levels.push(10 * Math.log10(e / hop + 1e-20));
-  }
-  const mean = levels.reduce((s, v) => s + v, 0) / levels.length;
-  return Math.sqrt(levels.reduce((s, v) => s + (v - mean) ** 2, 0) / levels.length);
-}
-/** The share of `x`'s energy at or above `hz` (Goertzel on a geometric spread, over its first second). */
-function above(x: Float32Array, hz: number, rate = RIDE_TEXTURE.rate): number {
-  const part = x.subarray(0, rate);
-  let [low, high] = [0, 0];
-  for (let f = 60; f < rate * 0.45; f *= 1.12) {
-    const k = 2 * Math.cos((2 * Math.PI * f) / rate);
-    let [s1, s2] = [0, 0];
-    for (const v of part) [s1, s2] = [v + k * s1 - s2, s1];
-    const power = (s1 * s1 + s2 * s2 - k * s1 * s2) * f;
-    if (f >= hz) high += power;
-    else low += power;
-  }
-  return high / (low + high);
-}
-const rmsOf = (x: Float32Array): number => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
+describe('the wheels are grit under a rim, and the car an engine that beats, both recorded (2026-11-28: "it sounds static"; 2026-12-31)', () => {
+  it('each ground has its own grit under a cart and under a tyre, and there is no code left that draws one', () => {
+    for (const under of ['wood', 'tyre'] as const) for (const g of ['dirt', 'road', 'stone'] as const) expect(EFFECT_SETS[RIDE_GRIT[under][g]].loop.length, `${under} ${g}`).toBeGreaterThan(1); // (the shallows are a ford's own recording)
+  });
 
-describe('the wheels are grit under a rim, not a hiss (2026-11-28: "it sounds static")', () => {
-  it('each ground is a loop that closes, at the recordings\' level, with little above 2.5 kHz', () => {
-    for (const ground of GROUNDS) {
-      const x = wheelTexture(ground);
-      expect(x.length).toBe(RIDE_TEXTURE.rate * RIDE_TEXTURE.wheel);
-      const steps = Array.from({ length: x.length - 1 }, (_, i) => Math.abs(x[i + 1]! - x[i]!)).sort((a, b) => a - b);
-      expect(Math.abs(x[0]! - x[x.length - 1]!), ground).toBeLessThan(steps[Math.floor(steps.length * 0.999)]!); // (the seam is no click)
-      expect(20 * Math.log10(rmsOf(x)), ground).toBeLessThan(-22);
-      expect(20 * Math.log10(rmsOf(x)), ground).toBeGreaterThan(-26);
-      expect(Math.max(...x.map(Math.abs)), ground).toBeLessThanOrEqual(RIDE_TEXTURE.peak + 1e-6);
-      expect(above(x, 2500), ground).toBeLessThan(0.12);
+  it('what lies in the engine is a loop of its own for idling and for running, told how fast it beats', () => {
+    for (const [id, hz] of ENGINE_LOOPS.within) {
+      expect(EFFECT_SETS[id].loop.length, id).toBeGreaterThan(0);
+      expect(hz).toBeGreaterThan(20);
     }
-  });
-
-  it('comes and goes in patches, where the old roll (white noise under a low-pass) held one level', () => {
-    const rnd = stream(5);
-    const white = Float32Array.from({ length: RIDE_TEXTURE.rate * RIDE_TEXTURE.wheel }, () => rnd() * 2 - 1);
-    const old = ringLow(ringLow(white, RIDE_TEXTURE.rate, 600), RIDE_TEXTURE.rate, 600);
-    expect(spreadDb(old)).toBeLessThan(1);
-    for (const ground of GROUNDS) expect(spreadDb(wheelTexture(ground)), ground).toBeGreaterThan(2);
-  });
-
-  it('is the same loop for one seed and another for the next; stone is brighter grit than earth', () => {
-    expect(wheelTexture('dirt', 3)).toEqual(wheelTexture('dirt', 3));
-    expect(wheelTexture('dirt', 3)).not.toEqual(wheelTexture('dirt', 4));
-    expect(above(wheelTexture('stone'), 900)).toBeGreaterThan(above(wheelTexture('dirt'), 900) + 0.05);
-  });
-});
-
-describe('the motor car\'s engine is a train of firings, no two alike (it was a drone of fixed partials)', () => {
-  const x = engineTexture();
-  const period = RIDE_TEXTURE.rate / RIDE_TEXTURE.fire;
-  const peaks = Array.from({ length: Math.floor(x.length / period) }, (_, k) => Math.max(...x.subarray(Math.round(k * period - period * 0.2 + period), Math.round(k * period + period * 0.6 + period)))).slice(0, -2);
-
-  it('fires at its rate: the strongest repetition is one firing, the mean is nothing, and it is at the recordings\' level', () => {
-    const corr = (lag: number): number => x.reduce((s, v, i) => s + v * x[(i + lag) % x.length]!, 0);
-    expect(corr(period)).toBeGreaterThan(corr(Math.round(period * 0.5)));
-    expect(corr(period)).toBeGreaterThan(corr(Math.round(period * 1.5)));
-    expect(Math.abs(x.reduce((s, v) => s + v, 0) / x.length)).toBeLessThan(1e-3);
-    expect(Math.max(...x.map(Math.abs))).toBeLessThanOrEqual(RIDE_TEXTURE.peak + 1e-6);
-  });
-
-  it('each firing strays in strength, and the four cylinders are a little uneven', () => {
-    const mean = peaks.reduce((s, v) => s + v, 0) / peaks.length;
-    const spread = Math.sqrt(peaks.reduce((s, v) => s + (v - mean) ** 2, 0) / peaks.length) / mean;
-    expect(spread).toBeGreaterThan(0.08);
-    const cylinder = (c: number): number => { const own = peaks.filter((_, k) => (k + 1) % 4 === c); return own.reduce((s, v) => s + v, 0) / own.length; };
-    expect(cylinder(2)).toBeGreaterThan(cylinder(1) * 1.06);
+    expect(ENGINE_LOOPS.within[1][1]).toBeGreaterThan(ENGINE_LOOPS.within[0][1]);
   });
 });
 

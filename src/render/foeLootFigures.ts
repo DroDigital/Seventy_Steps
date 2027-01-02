@@ -1,14 +1,16 @@
 /**
  * The things an ordinary foe may leave (2026-12-28, docs/LOOT.md; data/foeLoot.ts), as they lie on the ground: a corked phial of the
  * Reagent, green and beating; a squat brown bottle of Laudanum behind its druggist's label; lamp oil with a rag in its neck; cartridges
- * rolled apart; a weapon oil in its own kind of bottle (2026-12-29, curioOils.ts); a chemist's paper, thrown shut and burst open on its crystals; pale foreign gold, an armlet and coins; a great ruby of the
+ * rolled apart; a weapon oil in its own kind of bottle (2026-12-29, curioOils.ts); a chemist's paper, thrown shut and burst open on its crystals; the lantern's oils in their six vessels (oilVessels.ts); pale foreign gold, an armlet and coins; a great ruby of the
  * black galleys; a leaf torn out of its book; a star-stone; a splinter of the Shining Trapezohedron, which does not lie but hangs. Larger
- * than life by about a half, or they would be lost at the game's resolution. Built once each and shared: a drop in the middle of a fight
+ * than life by about a half, and laid larger still (LOOT_SIZE), or they would be lost at the game's resolution. Built once each and shared: a drop in the middle of a fight
  * must cost nothing. What moves them is foeLootPose.ts, by the names they give their parts. Render only.
  */
 import * as THREE from 'three';
 import { isBladeOil, type BladeOilId } from '../data/bladeOils';
 import type { LootId } from '../data/foeLoot';
+import { LOOT_SIZE } from '../data/foeLootTuning';
+import { isLanternOil, type LanternOilId } from '../data/lanternOils';
 import { SALTS, type SaltId } from '../data/salts';
 import type { CurioPart } from './curioKit';
 import { OIL_GIRTH } from './curioOils';
@@ -17,6 +19,7 @@ import type { Figure } from './figures';
 import { cyl, gem, jitter, lathe, lootSkeleton, merge, named, put, ring, rivet, type LootMat } from './lootKit';
 import { bottle, round } from './lootSupplies';
 import { box, tint } from './meshKit';
+import { oilVessel, type Vessel } from './oilVessels';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
 /** How a thing lies once it is still: its middle's height over the ground, and how it is turned from the way it is built. */
@@ -100,6 +103,38 @@ function oil(f: Figure): void {
   put(f, at, pieces('dry'), 'cloth', 0.12);
   put(f, at, pieces('glass'), 'glass');
   put(f, named(at, 'loot-gleam', 0.05, 0.03, 0.055), once('gleam', gleam), 'glow');
+}
+
+/** How much larger than the hand's an oil's vessel lies on the ground, and how brightly each of its parts shows by itself. */
+const VESSEL = { size: 1.42, shows: { liquid: 0.75, cloth: 0.14, metal: 0.24, stone: 0.12, smooth: 0.12, glass: 0.12, glow: 1, wood: 0 } satisfies Record<LootMat, number> };
+const vessels = new Map<LanternOilId, Vessel & { y: number }>();
+
+/** How high a vessel's middle comes to lie, turned on its side: with its lowest edge on the ground. */
+function restingHeight(v: Vessel): number {
+  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(v.lie.x, 0, v.lie.z));
+  const at = new THREE.Vector3();
+  let low = 0;
+  for (const geo of Object.values(v.parts)) {
+    const pos = geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) low = Math.min(low, at.set(pos.getX(i), pos.getY(i) - v.high / 2, pos.getZ(i)).applyMatrix4(turn).y);
+  }
+  return -low;
+}
+
+/** One of the lantern's oils, laid on its side in what it comes in. */
+function lanternOil(f: Figure, id: LanternOilId): void {
+  let v = vessels.get(id);
+  if (!v) {
+    const made = oilVessel(id);
+    vessels.set(id, (v = { ...made, y: restingHeight(made) }));
+  }
+  const at = lying(f, { y: v.y * VESSEL.size, x: v.lie.x, z: v.lie.z });
+  const [mid, size] = [v.high / 2, VESSEL.size];
+  for (const mat of ['liquid', 'cloth', 'metal', 'glow', 'glass'] as const) {
+    const geo = v.parts[mat];
+    if (geo) put(f, at, once(`${id}:${mat}`, () => geo.translate(0, -mid, 0).scale(size, size, size)), mat, VESSEL.shows[mat]);
+  }
+  put(f, named(at, 'loot-gleam', 0.03, v.lie.r * size * 0.7, v.lie.r * size * 0.7), once('gleam', gleam), 'glow');
 }
 
 /** Where up to five cartridges roll to, the first ones nearest the middle. */
@@ -264,7 +299,7 @@ function starStone(f: Figure): void {
   fromCurio(f, named(at, 'loot-dots'), 'star_stone', [1], 1);
 }
 
-/** The height a shard hangs at, over the ground. */
+/** The height a shard hangs at, over the ground (of the model: LOOT_SIZE times that in the world). */
 export const SHARD_HANGS = 0.42;
 function shard(f: Figure): void {
   f.body.position.y = 0;
@@ -276,6 +311,7 @@ function shard(f: Figure): void {
 export function foeLootFigure(id: LootId, n = 3): Figure {
   const f = lootSkeleton();
   f.root.userData.foeLoot = id;
+  f.root.scale.setScalar(LOOT_SIZE);
   if (id === 'reagent') reagent(f);
   else if (id === 'laudanum') laudanum(f);
   else if (id === 'oil') oil(f);
@@ -286,6 +322,7 @@ export function foeLootFigure(id: LootId, n = 3): Figure {
   else if (id === 'star_stone') starStone(f);
   else if (id === 'shard') shard(f);
   else if (isBladeOil(id)) weaponOil(f, id);
+  else if (isLanternOil(id)) lanternOil(f, id);
   else salt(f, id);
   return f;
 }

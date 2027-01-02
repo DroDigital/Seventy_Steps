@@ -1,8 +1,8 @@
 /**
- * The signs of the afflictions (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §3). Beside the investigator's own bars a medal for each
- * that has touched him: the sign on dark glass in a brass rim, filling from its foot as it loads; full, it is lit through, swells once, and its rim
- * burns down as the affliction runs its course. Over a foe, and beside a horror's name, the same signs small and bare: filling, then lit, with
- * a line under each that says how long it holds. A sign comes with the first touch and goes with the last of it. Read-only on the simulation.
+ * The signs of the afflictions (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §2). In the middle column, where what builds up in the investigator stands (ui/bossHud.ts), a medal for each that has
+ * touched him: the sign on dark glass in a brass rim, filling from its foot as it loads; full, it is lit through, swells once, and its rim burns down as the affliction runs its course. Beside a foe's line
+ * of life, a horror's name and the companion's instruments, the same signs small and bare: filling, then lit, with a line under each that says how long it holds. A sign comes with the first touch and goes
+ * with the last of it. Read-only on the simulation.
  */
 
 import type { Entity } from '../core/ecs';
@@ -31,18 +31,14 @@ export function ailStates(g: Pick<Game, 'ecs'>, id: Entity): AilState[] {
   });
 }
 
-/** A sign filled from its foot to `fill` in its colour, dull above. */
-const filled = (kind: AfflictionId, fill: number): string => {
-  const at = `${Math.round(fill * 100)}%`;
-  return `linear-gradient(0deg,${AIL_COLOUR[kind]} ${at},${blend(AIL_COLOUR[kind], '#4b473f', 0.78)} ${at})`;
-};
-const INKED = 'color:transparent;-webkit-background-clip:text;background-clip:text;';
 const POP: Keyframe[] = [{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: 0.22 }, { transform: 'scale(.94)', offset: 0.6 }, { transform: 'scale(1)' }];
 
 export interface AilRow {
   readonly row: HTMLDivElement;
-  /** Shows what stands on `id` now (null: no one). */
-  show(g: Pick<Game, 'ecs'>, id: Entity | null): void;
+  /** Shows what stands on `id` now (null: no one). True while there is anything to show. */
+  show(g: Pick<Game, 'ecs'>, id: Entity | null): boolean;
+  /** Shows these, of whoever it is that the row is for. */
+  set(states: readonly AilState[]): void;
 }
 
 /** One place in a row: what it is made of, and how it takes a state. */
@@ -55,74 +51,84 @@ function rowOf(row: HTMLDivElement, make: (kind: AfflictionId) => Slot): AilRow 
   const slots = new Map(AFFLICTION_IDS.map((kind) => [kind, make(kind)]));
   const held = new Set<AfflictionId>();
   let whose: Entity | null = null;
+  const write = (states: readonly AilState[], known: boolean): void => {
+    setStyle(row, 'display', states.length ? 'flex' : 'none');
+    for (const [kind, slot] of slots) {
+      const s = states.find((x) => x.kind === kind);
+      setStyle(slot.root, 'display', s ? 'block' : 'none');
+      if (!s) {
+        held.delete(kind);
+        continue;
+      }
+      slot.set(s);
+      if (s.left <= 0) held.delete(kind);
+      else if (!held.has(kind)) {
+        held.add(kind);
+        if (known && !reducedMotion()) slot.root.animate?.(POP, { duration: 460, easing: 'ease-out' });
+      }
+    }
+  };
+  write([], false);
   return {
     row,
+    set: (states) => write(states, true),
     show(g, id) {
       const states = id === null ? [] : ailStates(g, id);
-      if (id !== whose) held.clear();
-      const fresh = id === whose; // (what already held as a plate came to stand over another is no news)
+      const known = id === whose; // (what already held as a plate came to stand over another is no news)
+      if (!known) held.clear();
       whose = id;
-      for (const [kind, slot] of slots) {
-        const s = states.find((x) => x.kind === kind);
-        setStyle(slot.root, 'display', s ? 'block' : 'none');
-        if (!s) {
-          held.delete(kind);
-          continue;
-        }
-        slot.set(s);
-        if (s.left > 0 && !held.has(kind)) {
-          held.add(kind);
-          if (fresh && !reducedMotion()) slot.root.animate(POP, { duration: 460, easing: 'ease-out' });
-        } else if (s.left <= 0) held.delete(kind);
-      }
+      write(states, known);
+      return states.length > 0;
     },
   };
 }
 
-/** The investigator's own: medals in a row. */
-export function createAilMedals(parent: HTMLElement, style: string): AilRow {
-  const row = el(`display:flex;gap:5px;${style}`, '', parent);
+const classed = (cls: string, parent: HTMLElement, text = ''): HTMLDivElement => {
+  const it = el('', text, parent);
+  it.className = cls;
+  return it;
+};
+
+/** The investigator's own: medals in a row (`.medals` in ui/hudCss.ts). */
+export function createAilMedals(parent: HTMLElement): AilRow {
+  const row = classed('medals', parent);
   return rowOf(row, (kind) => {
     const colour = AIL_COLOUR[kind];
-    const root = el('position:relative;width:27px;height:27px;border-radius:50%;filter:drop-shadow(0 1px 3px #000d)', '', row);
-    const rim = el('position:absolute;inset:0;border-radius:50%', '', root);
-    const glass = el('position:absolute;inset:2.5px;border-radius:50%;box-shadow:inset 0 1px 3px #000', '', root);
-    const sign = el(`position:absolute;inset:0;font-size:17px;line-height:27px;text-align:center;text-shadow:none;${INKED}`, SIGNS[kind], root);
-    return {
-      root,
-      set(s) {
-        const lit = s.left > 0;
-        setStyle(sign, 'background', lit ? blend(colour, '#fff4dc', 0.42) : filled(kind, 0.12 + 0.76 * s.fill)); // (the sign stands within its line: its foot at an eighth of it, its head at seven)
-        sign.style.webkitBackgroundClip = 'text'; // (set with `background` it is lost)
-        sign.style.backgroundClip = 'text';
-        const turn = `${Math.round(360 * (lit ? s.left : s.fill))}deg`;
-        setStyle(rim, 'background', `conic-gradient(${lit ? colour : blend(colour, '#a8935f', 0.35)} ${turn},#3a3222 ${turn})`);
-        setStyle(glass, 'background', lit ? `radial-gradient(circle at 50% 62%,${colour}cc,${blend(colour, '#08070b', 0.72)} 72%)` : 'radial-gradient(circle at 50% 38%,#16131d,#07060b 78%)');
-        setStyle(root, 'boxShadow', lit ? `0 0 11px ${colour}aa` : 'none');
-      },
-    };
+    const root = classed('medal', row);
+    root.style.setProperty('--tone', colour);
+    root.style.setProperty('--dull', blend(colour, '#4b473f', 0.78));
+    root.style.setProperty('--lit', blend(colour, '#fff4dc', 0.42));
+    root.style.setProperty('--deep', blend(colour, '#08070b', 0.72));
+    classed('rim', root);
+    classed('glass', root);
+    classed('sign', root, SIGNS[kind]);
+    return { root, set: (s) => take(root, s, 0.12 + 0.76 * s.fill) }; // (the sign stands within its line: its foot at an eighth of it, its head at seven)
   });
 }
 
-/** A foe's: small signs, `size` pixels, with the line under each that it burns down by. */
-export function createAilMarks(parent: HTMLElement, style: string, size = 14): AilRow {
-  const row = el(`display:flex;gap:3px;justify-content:center;${style}`, '', parent);
+/** A foe's: small signs, `size` pixels, with the line under each that it burns down by (`.marks`). */
+export function createAilMarks(parent: HTMLElement, size: number): AilRow {
+  const row = classed('marks', parent);
+  row.style.setProperty('--size', `${size}px`);
   return rowOf(row, (kind) => {
     const colour = AIL_COLOUR[kind];
-    const root = el(`position:relative;width:${size + 2}px;height:${size + 4}px;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000)`, '', row);
-    const sign = el(`position:absolute;left:0;right:0;top:0;font-size:${size}px;line-height:${size}px;letter-spacing:0;text-align:center;text-shadow:none;${INKED}`, SIGNS[kind], root);
-    const line = el(`position:absolute;left:1px;right:1px;bottom:0;height:2px;background:#0009`, '', root);
-    const left = el(`height:100%;background:${colour}`, '', line);
-    return {
-      root,
-      set(s) {
-        const lit = s.left > 0;
-        setStyle(sign, 'background', lit ? blend(colour, '#ffffff', 0.25) : filled(kind, s.fill));
-        sign.style.webkitBackgroundClip = 'text';
-        sign.style.backgroundClip = 'text';
-        setStyle(line, 'visibility', lit ? 'inherit' : 'hidden');
-        setStyle(left, 'width', `${(s.left * 100).toFixed(0)}%`);
-      },
-    };
+    const root = classed('ail', row);
+    root.style.setProperty('--tone', colour);
+    root.style.setProperty('--dull', blend(colour, '#57524a', 0.78));
+    root.style.setProperty('--lit', blend(colour, '#ffffff', 0.25));
+    classed('sign', root, SIGNS[kind]);
+    classed('runs', root);
+    return { root, set: (s) => take(root, s, s.fill) };
   });
+}
+
+/** Writes a state for the style sheet to draw: how far the sign is filled, how far its line or its rim is, and whether it holds. */
+function take(root: HTMLElement, s: AilState, filled: number): void {
+  const lit = s.left > 0;
+  const write = (name: string, value: string): void => {
+    if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+  };
+  write('--full', `${Math.round(filled * 100)}%`);
+  write('--runs', (lit ? s.left : s.fill).toFixed(2));
+  if ((root.dataset.lit === '1') !== lit) root.dataset.lit = lit ? '1' : '0';
 }

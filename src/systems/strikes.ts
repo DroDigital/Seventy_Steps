@@ -47,13 +47,14 @@ export interface MarkSpec extends Carrying {
   look?: MarkLook;
   leaves?: PoolDef;
   seek?: Mark['seek'];
+  move?: string; // the blow it came of, where that is not what its owner is doing (azathoth.ts: an answer to a noise)
 }
 
 /** One spot of marked ground at `at`, kept out of walls and inside its owner's arena; `first` says the call has begun (its sound, its picture). */
 export function layMark(g: Game, owner: Entity, at: XZ, m: MarkSpec, first = true): Entity {
   const c = g.ecs.c;
   const { e, pos } = spawnAt(g, groundNear(g, at, [0, 0], 0.3, c.fight.get(owner)?.arena));
-  c.mark.set(e, { owner, faction: c.combatant.get(owner)?.faction ?? 'enemy', radius: m.radius, delay: m.delay, total: m.delay, damage: m.damage, poise: m.poise, ...(m.look && { look: m.look }), ...(m.leaves && { leaves: m.leaves }), ...(m.seek && { seek: m.seek }), ...(m.carries && { carries: m.carries }) });
+  c.mark.set(e, { owner, faction: c.combatant.get(owner)?.faction ?? 'enemy', radius: m.radius, delay: m.delay, total: m.delay, damage: m.damage, poise: m.poise, ...(m.look && { look: m.look }), ...(m.leaves && { leaves: m.leaves }), ...(m.seek && { seek: m.seek }), ...(m.carries && { carries: m.carries }), move: m.move ?? c.actor.get(owner)?.move ?? undefined });
   if (first) g.events.emit('Marked', { at: { ...pos }, by: owner, ...(m.look && { look: m.look }) });
   return e;
 }
@@ -105,10 +106,10 @@ function burst(g: Game, e: Entity, mk: Mark): void {
   if (alive) {
     for (const t of live(g, hostiles(g, mk.faction, false, false))) {
       if (!onGround(g, t, at, mk.radius, 2)) continue; // (where its parts stand over the mark, for a body that has them: hurtParts.ts)
-      strike(g, mk.owner, t, blow(mk.damage, mk.poise, false, mk), at);
+      strike(g, mk.owner, t, { ...blow(mk.damage, mk.poise, false, mk), move: mk.move }, at);
     }
     g.events.emit('Erupted', { at: { ...at }, radius: mk.radius, by: mk.owner, ...(mk.look && { look: mk.look }) });
-    if (mk.leaves) spawnPool(g, mk.owner, mk.faction, at, mk.leaves);
+    if (mk.leaves) spawnPool(g, mk.owner, mk.faction, at, mk.leaves, undefined, undefined, mk.move);
   }
   g.ecs.despawn(e);
 }
@@ -126,7 +127,7 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
     lane = { dx: Math.sin(yaw), dz: Math.cos(yaw), half: w.lane.half, push: w.lane.push, ...(w.lane.look && { look: w.lane.look }) };
   }
   const faction = c.combatant.get(id)?.faction ?? 'enemy';
-  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), ...(w.carries && { carries: w.carries }) });
+  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), ...(w.carries && { carries: w.carries }), move: c.actor.get(id)?.move ?? undefined });
   g.events.emit('Quaked', { at: { ...pos }, by: id, ...(lane && { lane: lane.look ?? 'water' }) });
 }
 
@@ -145,14 +146,14 @@ function spread(g: Game, e: Entity, w: Wave): void {
       const [along, side] = [rx * l.dx + rz * l.dz, Math.abs(rx * l.dz - rz * l.dx)];
       if (side - br > l.half || along - br > w.r || along + br < w.r - w.width || Math.abs(p.y - g.world.ground(p.x, p.z)) > 1.5) continue;
       w.struck.push(t);
-      strike(g, w.owner, t, { ...blow(w.damage, w.poise, false, w), enemyScale: w.enemyScale }, { x: at.x, y: p.y, z: at.z });
+      strike(g, w.owner, t, { ...blow(w.damage, w.poise, false, w), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
       shove(g, t, { x: p.x - l.dx, y: p.y, z: p.z - l.dz }, l.push);
       continue;
     }
     const d = distXZ(p, at);
     if (d - br > w.r || d + br < w.r - w.width || Math.abs(p.y - at.y) > 1.5) continue;
     w.struck.push(t);
-    strike(g, w.owner, t, { ...blow(w.damage, w.poise, true, w), enemyScale: w.enemyScale }, { x: at.x, y: p.y, z: at.z });
+    strike(g, w.owner, t, { ...blow(w.damage, w.poise, true, w), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
   }
   if (w.r >= w.reach) g.ecs.despawn(e);
 }

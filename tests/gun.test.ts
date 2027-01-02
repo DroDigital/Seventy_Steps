@@ -170,7 +170,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     g.events.on('DryFire', () => seen.push('click'));
     g.events.on('Notice', (e) => seen.push(e.text));
     steps(g, 1, press('shoot'));
-    expect(seen).toEqual(['click', 'NO ROUNDS']);
+    expect(seen).toEqual(['click', 'No rounds']);
     expect(g.ecs.c.actor.get(g.player.id)!.move).toBeNull();
     expect(g.ecs.c.stamina.get(g.player.id)!.value).toBe(PLAYER.stamina); // and it costs nothing
   });
@@ -208,7 +208,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     const said: string[] = [];
     g.events.on('Notice', (e) => said.push(e.text));
     steps(g, 1, press('reload'));
-    expect(said).toEqual(['NO ROUNDS']); // room but nothing to load
+    expect(said).toEqual(['No rounds']); // room but nothing to load
   });
 
   it('a reload cut short by a roll loads nothing and loses nothing', () => {
@@ -242,10 +242,10 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     g.player.rounds = 3;
     expect(rest(g, signPlace('hub_quad')!.id)).toBe(true);
     expect(g.player).toMatchObject({ ammo: 4, rounds: 0 });
-    g.player.rounds = GUN.carry;
+    g.player.rounds = GUN.chamber;
     g.player.ammo = 0;
     g.events.emit('Respawned', { entity: g.player.id });
-    expect(g.player).toMatchObject({ ammo: GUN.chamber, rounds: GUN.carry - GUN.chamber });
+    expect(g.player).toMatchObject({ ammo: GUN.chamber, rounds: 0 });
     expect(loadRounds(g)).toBe(0);
   });
 });

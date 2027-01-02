@@ -170,7 +170,7 @@ export function paceOf(g: Game, id: Entity): number {
 }
 
 /** The share of their breath one at the controls regains: the cold's. */
-export const breathOf = (g: Game, id: Entity): number => (isPilot(g, id) && holds(g, id, 'frost') ? ON_HIM.frost.breath : 1);
+export const breathInFrost = (g: Game, id: Entity): number => (isPilot(g, id) && holds(g, id, 'frost') ? ON_HIM.frost.breath : 1);
 
 /** What every blow into a foe that is freezing weighs. */
 export function brittle(g: Game, id: Entity): number {

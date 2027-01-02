@@ -32,7 +32,7 @@ export function createSplashFx(g: Game, particles: Particles): SplashFx {
     for (let i = 0; i < crown; i++) { // the crown: spray that spreads and rises as foam
       const a = (i / crown) * Math.PI * 2 + rand() * 0.4;
       const out = 1.1 + 1.9 * size + rand() * 0.8;
-      particles.spawn({ x: at.x + Math.cos(a) * 0.4, y: at.y + 0.1, z: at.z + Math.sin(a) * 0.4, vx: Math.cos(a) * out, vy: 1.4 + 2.6 * size * rand(), vz: Math.sin(a) * out, life: 0.9 + rand() * 0.5, size: 0.4 + 0.5 * size, grow: 2.4, color: [0.84, 0.9, 0.9], alpha: 0.5, gravity: 5, drag: 0.9, shape: 'wisp' });
+      particles.spawn({ x: at.x + Math.cos(a) * 0.4, y: at.y + 0.1, z: at.z + Math.sin(a) * 0.4, vx: Math.cos(a) * out, vy: 1.4 + 2.6 * size * rand(), vz: Math.sin(a) * out, life: 0.9 + rand() * 0.5, size: 0.3 + 0.35 * size, grow: 2.2, color: [0.72, 0.8, 0.82], alpha: 0.24, gravity: 5, drag: 0.9, shape: 'wisp' }); // (each thin: a dozen and a half of them lie over one another, and were one flat pale disc)
     }
     const t = clock();
     addRipple(at.x, at.z, t, 0.7 + 1.1 * size);

@@ -2,6 +2,7 @@
  * The demo build's plugins (docs/DEMO_BUILD.md). `editionMarker` is in every production build: it writes dist/edition.json,
  * which the packaged shell and the smoke test read to be sure a pack is the edition it says it is. `demoStrip` is in the demo's
  * alone: it prunes the data tables of the rest of the game (tools/demo/rules) and writes only the demo's own files (tools/demo/assets.ts).
+ * `workerStrip` prunes the same tables in the workers, which are bundles of their own.
  */
 
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -29,9 +30,30 @@ const relativeId = (root: string, id: string): string => {
   return path.startsWith(base) ? path.slice(base.length) : path;
 };
 
-export function demoStrip(rules: readonly PruneRule[] = PRUNE_RULES): Plugin {
+const rulesByFile = (rules: readonly PruneRule[]): Map<string, PruneRule[]> => {
   const byFile = new Map<string, PruneRule[]>();
   for (const r of rules) byFile.set(r.file, [...(byFile.get(r.file) ?? []), r]);
+  return byFile;
+};
+
+/** The pruning alone, for the workers: Vite builds each as a bundle of its own, which the page's plugins never see (2026-12-30: what paints and sculpts ahead of the menu, `render/madeWorker.ts`, had carried the names of the whole game into the demo). */
+export function workerStrip(rules: readonly PruneRule[] = PRUNE_RULES): Plugin {
+  const byFile = rulesByFile(rules);
+  let root = process.cwd();
+  return {
+    name: 'seventy-steps:demo-strip-worker',
+    configResolved(c) {
+      root = c.root;
+    },
+    transform(code, id) {
+      const mine = byFile.get(relativeId(root, id));
+      return mine ? { code: pruneModule(code, mine).code, map: null } : null;
+    },
+  };
+}
+
+export function demoStrip(rules: readonly PruneRule[] = PRUNE_RULES): Plugin {
+  const byFile = rulesByFile(rules);
   const seen = new Set<string>();
   let config: ResolvedConfig;
   return {

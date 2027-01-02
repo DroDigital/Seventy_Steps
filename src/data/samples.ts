@@ -9,6 +9,8 @@
  */
 
 import { CREATURE_SETS, type CreatureSet, type CreatureSetId } from './creatureSets';
+import { IMPACT_SETS } from './impactSamples';
+import { PLACE_SETS, type PlaceSet, type PlaceSoundId } from './placeSets';
 import { PLANNED, type PlannedId } from './plannedSounds';
 import type { RoomSoundId } from './roomSounds';
 import type { StingerId } from './sounds';
@@ -27,6 +29,7 @@ const takes = (name: string, n: number): string[] => Array.from({ length: n }, (
 const set = (files: readonly string[], gain: number, pitch?: readonly [number, number]): SampleSet => ({ files, gain, pitch });
 
 export const SAMPLE_SETS = {
+  ...IMPACT_SETS, // hits and blows, falls, breakages and the revolver (2026-12-28)
   // the investigator's arm, and what it meets
   swingLight: set(takes('swish', 4), 0.32, [0.92, 1.12]),
   swingHeavy: set(takes('swing', 4), 0.4, [0.82, 0.98]),
@@ -36,7 +39,6 @@ export const SAMPLE_SETS = {
   parry: set(['parry'], 0.7, [0.97, 1.04]),
   thud: set(takes('thud', 3), 0.75),
   bodyfall: set(takes('bodyfall', 2), 0.7, [0.85, 1]),
-  gunshot: set(takes('gunshot', 2), 1, [0.95, 1.03]),
   roll: set(takes('roll', 2), 0.32),
   hurt: set(takes('hurt', 4), 0.4, [0.96, 1.04]),
   dying: set(['dying'], 0.8, [0.97, 1]),
@@ -342,6 +344,17 @@ export const SAMPLE_SETS = {
   spit: set(takes('spit', 3), 1, [0.9, 1.1]),
   gust: set(takes('gust', 2), 0.48, [0.85, 1.1]),
   swipe: set(takes('swipe', 4), 0.42, [0.85, 1.12]), // a creature's limb, claw or bulk swung through the air (round 59: they swung with the investigator's own heavy whoosh)
+  // 2026-12-30: a journey's own (docs/VEIL.md, "What is heard"; data/journeySounds.ts says which is heard when; tools/journey_sounds.mjs: ElevenLabs sound effects): the world drawn
+  // away into the sky, the water closing over, the air through a gate, ash settling, the breath out of the dream's stair, the rush of a fall, the sign's stone, the water running off, and what turns over far below
+  journeyDraw: set(takes('journey_draw', 3), 0.4, [0.94, 1.04]),
+  journeyUnder: set(takes('journey_under', 4), 0.4, [0.93, 1.05]),
+  journeyGate: set(takes('journey_gate', 3), 0.34, [0.94, 1.04]),
+  journeyAsh: set(takes('journey_ash', 2), 0.4, [0.95, 1.05]),
+  journeyBreath: set(takes('journey_breath', 2), 0.34, [0.95, 1.03]),
+  journeyFall: set(takes('journey_fall', 3), 0.55, [0.95, 1.05]),
+  journeyStone: set(takes('journey_stone', 3), 0.3, [0.97, 1.03]),
+  journeyRise: set(takes('journey_rise', 3), 0.32, [0.94, 1.05]),
+  journeyEye: set(takes('journey_eye', 3), 0.16, [0.86, 1]),
   // footsteps
   stepDirt: set(takes('step_dirt', 4), 0.26, [0.9, 1.08]),
   stepRoad: set(takes('step_road', 4), 0.38, [0.92, 1.08]),
@@ -379,6 +392,18 @@ export const SAMPLE_SETS = {
   cork: set(['cork'], 0.23),
   page: set(takes('page', 2), 0.2),
   match: set(['match'], 0.32),
+  // the lantern and its oils (2026-12-28: data/lanternSounds.ts, cut by tools/lantern_sounds.py): a flask opened, poured and dripping; the flame taking an oil, softly or at a rush; its flutter and its end; the shutter
+  oilCork: set(takes('oil_cork', 5), 0.17, [0.95, 1.06]),
+  oilCap: set(takes('oil_cap', 2), 0.24, [0.95, 1.04]),
+  oilLid: set(['oil_lid1'], 0.26, [0.96, 1.05]),
+  oilPour: set(takes('oil_pour', 3), 0.3, [0.94, 1.06]),
+  oilDrop: set(takes('oil_drop', 6), 0.085, [0.92, 1.12]),
+  lanternCatch: set(takes('lantern_catch', 3), 0.2, [0.96, 1.05]),
+  lanternBurst: set(takes('lantern_burst', 2), 0.42, [0.97, 1.04]),
+  lanternFlutter: set(takes('lantern_flutter', 3), 0.15, [0.9, 1.12]),
+  lanternSigh: set(['lantern_sigh1'], 0.22, [0.94, 1.03]),
+  lanternShutter: set(takes('lantern_shutter', 3), 0.2, [0.94, 1.03]),
+  lanternSear: set(takes('lantern_sear', 3), 0.2, [0.86, 1.08]), // the skin of a foe in the light of petrol
   // the world, now and then
   owl: set(['spot_owl1', 'spot_owl2'], 0.25, [0.95, 1.02]),
   whippoorwill: set(['spot_whippoorwill'], 0.22, [0.97, 1.03]),
@@ -402,8 +427,8 @@ export const PLANNED_SETS: Readonly<Record<PlannedId, SampleSet>> = Object.fromE
   PLANNED.map((p) => [p.id, { files: takes(p.file, p.takes), gain: p.gain, pitch: p.fit ? ([1, 1] as const) : ([0.96, 1.04] as const), planned: true }]),
 );
 
-/** A set by its id, a recorded one's or a planned one's. */
-export const setOf = (id: SampleSetId | PlannedId | CreatureSetId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id] ?? creatureSet(id as CreatureSetId);
+/** A set by its id: a recorded one's, a planned one's, a creature's own (`deep_one.call`) or a place's (`dr_munoz/wake`). */
+export const setOf = (id: SampleSetId | PlannedId | CreatureSetId | PlaceSoundId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id] ?? (id.includes('/') ? placeSet(id as PlaceSoundId) : creatureSet(id as CreatureSetId));
 
 const creatures = new Map<CreatureSetId, SampleSet>(); // (each made once: the sampler remembers what it last played of a set)
 /** A creature's own recording (2026-12-25: data/creatureSets.ts), as a set. Its files are fetched only while such a creature is about (render/audio/creatureVoices.ts). */
@@ -415,6 +440,23 @@ export function creatureSet(id: CreatureSetId): SampleSet {
     creatures.set(id, (made = set(takes(`foes/${who}/${what}`, n), gain)));
   }
   return made;
+}
+
+const places = new Map<PlaceSoundId, SampleSet>();
+const placed = (id: PlaceSoundId): PlaceSet => {
+  const [who, what] = id.split('/');
+  return (PLACE_SETS as Readonly<Record<string, Readonly<Record<string, PlaceSet>>>>)[who!]![what!]!;
+};
+/** A place's own recording (2026-12-28: data/placeSets.ts), as a set. Its files are fetched only while the investigator is there (render/audio/atm/places.ts). */
+export function placeSet(id: PlaceSoundId): SampleSet {
+  let made = places.get(id);
+  if (!made) places.set(id, (made = set(takes(`places/${id}`, placed(id).takes), placed(id).gain)));
+  return made;
+}
+/** A place's held recording: its file under audio/, its level, and the seconds between which it turns. */
+export function placeLoop(id: PlaceSoundId): { file: string; gain: number; loop: readonly [number, number] | null } {
+  const { gain, loop } = placed(id);
+  return { file: `places/${id}1`, gain, loop: loop ?? null };
 }
 
 /** Where a set's file is, under audio/. */
@@ -437,11 +479,10 @@ export const STINGER_SAMPLES: Partial<Record<StingerId, readonly [SampleSetId, n
   guardBreak: ['thud', 0.5],
   riposte: ['slash', 0.6],
   kill: ['bodyfall', 0.6],
-  shot: ['gunshot', 0.25],
   death: ['dying', 1], // the doom chord stays
   page: ['page', 0],
   lampLit: ['match', 0.4],
-  found: ['bell', 0.5], // a sign found: the bell, the recipe's sub swell and breath beneath
+  found: ['bell', 0.5], // a sign found: the bell, the recipe's own low swell and breath beneath, and no other recording over it (the author's word, 2027-01-01)
   place: ['ghost', 0.5],
   release: ['whisper', 0.5], // a body giving up its Echoes: the dead's breath
 };
@@ -477,7 +518,11 @@ export interface Spot {
   run?: { count: readonly [number, number]; gap: readonly [number, number] }; // round 124: a seep: it comes again from the same place at the same pitch, `count` times `gap` seconds apart, and is then still
 }
 
-/** A region's recorded ambience: looped beds (audio/amb/, at a level; `gen_` ones made in code, render/audio/bedTextures.ts) and spot sounds. */
+/** The beds that no recording was found for, and that were made in code until each was recorded (2026-12-31: public/audio/made/bed). */
+export const EFFECT_BEDS = { gen_still: 'bed/still', gen_trickle: 'bed/trickle', gen_embers: 'bed/embers', gen_hum: 'bed/hum', gen_abyss: 'bed/abyss' } as const;
+export const effectBedOf = (bed: string): (typeof EFFECT_BEDS)[keyof typeof EFFECT_BEDS] | null => (bed in EFFECT_BEDS ? EFFECT_BEDS[bed as keyof typeof EFFECT_BEDS] : null);
+
+/** A region's recorded ambience: looped beds (audio/amb/, at a level; `gen_` ones the held effects of `EFFECT_BEDS`) and spot sounds. */
 export interface Ambience {
   beds: readonly (readonly [file: string, gain: number])[];
   spots: readonly Spot[];
@@ -506,7 +551,7 @@ export const BED_MANNER: Readonly<Record<string, { lowpass?: number; breath?: nu
   waves: { lowpass: 2800, breath: 0.3, every: [24, 50] },
   cave: { lowpass: 2400, breath: 0.25, every: [40, 90] },
   drips: { lowpass: 3600, breath: 0.6, every: [35, 80] }, // round 124: the grotto's drops come and go, and duller (they were the brightest, sharpest thing in every vault, held at one level)
-  // Round 124, the beds made in code (render/audio/bedTextures.ts): each breathes on its own slow round.
+  // Round 124, the beds of `EFFECT_BEDS`: each breathes on its own slow round.
   gen_still: { breath: 0.3, every: [45, 90] },
   gen_trickle: { lowpass: 4200, breath: 0.35, every: [30, 70] },
   gen_embers: { lowpass: 3000, breath: 0.3, every: [24, 50] },

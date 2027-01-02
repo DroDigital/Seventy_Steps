@@ -9,6 +9,7 @@
  */
 
 import type { KeepsakeId } from '../data/keepsakes';
+import type { LanternOilId } from '../data/lanternOils';
 import { KEEPSAKES } from '../data/keepsakes';
 import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
@@ -17,8 +18,9 @@ import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
 import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
-import { isShown, person, pieceReady, showpiece, standing, whenPiece, type ShowId, type Who } from '../render/showpieces';
+import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
+import { handTurn } from './handTurn';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { reducedMotion } from './menuFx';
 import { box, el } from './menuParts';
@@ -29,8 +31,9 @@ import { weaponGlyph } from './weaponGlyphs';
 
 export type LeafArt =
   | { readonly kind: 'item'; readonly id: ShowId; readonly dark?: boolean }
-  | { readonly kind: 'figure'; readonly weapon: WeaponId; readonly who?: Who; readonly frame?: 'whole' | 'bust'; readonly dark?: boolean }
+  | { readonly kind: 'figure'; readonly weapon: WeaponId; readonly who?: Who; readonly frame?: 'whole' | 'bust'; readonly dark?: boolean; readonly burns?: Burns } // `burns`: how his lantern does (render/lanternLife.ts `asItBurns`)
   | { readonly kind: 'person'; readonly id: string } // someone met in the dream (data/npcs.ts)
+  | { readonly kind: 'lantern'; readonly shows: 'oils' | 'hood'; readonly oils?: readonly LanternOilId[] } // his lantern by itself, burning these oils in turn, or being hooded
   | { readonly kind: 'beast'; readonly key: string; readonly dark?: boolean }
   | { readonly kind: 'plate'; readonly src: string }
   | { readonly kind: 'sign'; readonly sign: SignName; readonly won?: boolean } // `won`: in brass, one the investigator has earned
@@ -52,7 +55,7 @@ function glyphFor(id: string, size: number): SVGSVGElement | null {
   return g;
 }
 
-const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', leech: 'oiled', aconite: 'oiled', phosphorus: 'oiled', rime: 'oiled', moontree: 'oiled', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', leech: 'oiled', aconite: 'oiled', phosphorus: 'oiled', rime: 'oiled', moontree: 'oiled', olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern', star_stone: 'stone', shard: 'shard', echo: 'echo' };
 
 /** And in place of someone: two heads together, or for one who is shut in, of whom nothing is ever seen, the lantern that burns at their door. */
 const signOfPerson = (id: string): SignName => (shutIn(id) ? 'lantern' : 'pair');
@@ -85,12 +88,13 @@ export function run(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContex
   return () => void (done = false);
 }
 
-/** What is in the round, turned by the mouse: `draw` is given how far it has been turned by hand, in radians. */
+/** What is in the round, turned by the mouse: `draw` is given how far it has turned after the hand, in radians. */
 function turning(host: HTMLElement, draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number, turned: number) => boolean): HTMLElement {
   const canvas = box(host, '', '', 'canvas');
   host.classList.add('turns');
   let [turned, held] = [0, false];
-  const again = run(canvas, (ctx, w, h, t) => draw(ctx, w, h, t, turned), () => reducedMotion() && !held);
+  const follow = handTurn();
+  const again = run(canvas, (ctx, w, h, t) => draw(ctx, w, h, t, follow(turned, t)), () => reducedMotion() && !held);
   host.onpointerdown = (e) => {
     e.preventDefault(); // (the chosen line keeps the focus)
     held = true;
@@ -105,15 +109,26 @@ function turning(host: HTMLElement, draw: (ctx: CanvasRenderingContext2D, w: num
   return canvas;
 }
 
-type InTheRound = Extract<LeafArt, { kind: 'item' | 'figure' | 'person' }>;
+type InTheRound = Extract<LeafArt, { kind: 'item' | 'figure' | 'person' | 'lantern' }>;
+
+/** What stands in it, and where a lantern burns in that. */
+function pieceOf(a: InTheRound): { x: Exhibit; lit?: Parameters<typeof paint>[6] } {
+  switch (a.kind) {
+    case 'item': return { x: showpiece(a.id) };
+    case 'person': return { x: person(a.id) };
+    case 'lantern': return { x: lanternAlone(a.shows, a.oils, reducedMotion()) ?? showpiece('sanctuary') }; // (an oil for it, where its model could not be read)
+    case 'figure': return standing(a.who ?? 'investigator', a.weapon, a.frame, a.burns);
+  }
+}
 
 /** A thing or a person in the round; `first` is told when it has first been drawn. */
 function round(host: HTMLElement, a: InTheRound, first?: () => void): HTMLElement {
-  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : a.kind === 'person' ? [person(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
+  const { x, lit } = pieceOf(a);
+  if (a.kind === 'lantern') host.classList.add('hung');
   return turning(host, (ctx, w, h, t, turned) => {
-    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
+    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' || a.kind === 'lantern' ? SWING : SWING * 0.55);
     const drawn = paint(ctx, x, w, h, turned + own, t, lit);
-    if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
+    if (drawn && (a.kind === 'item' || a.kind === 'figure') && a.dark) shade(ctx, w, h);
     if (drawn) first = void first?.();
     return drawn;
   });
@@ -121,8 +136,8 @@ function round(host: HTMLElement, a: InTheRound, first?: () => void): HTMLElemen
 
 /** What is drawn in place of a thing or a person in the round. */
 function drawnSign(host: HTMLElement, a: InTheRound): HTMLElement {
-  const g = a.kind === 'person' ? null : glyphFor(a.kind === 'item' ? a.id : a.weapon, 150);
-  if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? signOfPerson(a.id) : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
+  const g = a.kind === 'item' ? glyphFor(a.id, 150) : a.kind === 'figure' ? glyphFor(a.weapon, 150) : null;
+  if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? signOfPerson(a.id) : a.kind === 'lantern' ? 'lantern' : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
   const s = box(host, 'sigil');
   s.append(g);
   return s;
@@ -189,7 +204,7 @@ export function showArt(host: HTMLElement, a: LeafArt | undefined): void {
     was.now.style.opacity = '0';
     setTimeout(() => was.now.remove(), reducedMotion() ? 0 : 170);
   }
-  host.classList.remove('turns');
+  host.classList.remove('turns', 'hung');
   host.onpointerdown = host.onpointermove = null;
   host.hidden = !a;
   if (!a) return void shown.delete(host);

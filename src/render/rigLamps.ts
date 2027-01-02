@@ -9,6 +9,7 @@ import { LIGHTS } from '../data/tuning';
 import type { FlameHue } from './flameRamp';
 import type { Flames } from './flames';
 import { kindle, standFire } from './looseFires';
+import { goneThrough } from './stepThrough';
 
 export interface RigFlame {
   at: THREE.Object3D; // the wick
@@ -28,11 +29,11 @@ const HALO = { reach: 0.5, gain: 0.55 } as const;
 /** Burns them for this picture, `shown` (0 to 1) of the rig being there; 0 puts them out. */
 export function burnRigLamps(flames: readonly RigFlame[], shown: number): void {
   for (const f of flames) {
-    if (shown <= 0) {
+    f.at.getWorldPosition(p);
+    if (shown <= 0 || goneThrough(p)) { // (or it is in a gate, and lights another land)
       kindle(f, null);
       continue;
     }
-    f.at.getWorldPosition(p);
     standFire(p.x, p.y, p.z, f.tall * (0.4 + 0.6 * shown), { form: 'wick', full: f.tall, own: f.own, hue: f.hue, gain: shown });
     kindle(f, { x: p.x, y: p.y + 0.5 * f.tall, z: p.z, kind: 'lamp', flame: 0, halo: HALO.reach, haloGain: HALO.gain, power: f.power * shown, hue: f.hue, slight: true });
   }

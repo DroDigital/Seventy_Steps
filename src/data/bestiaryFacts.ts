@@ -7,6 +7,7 @@ import { story, t } from '../core/i18n';
 import { AFFLICTION_IDS, type AfflictionId } from './afflictions';
 import { isBladeOil } from './bladeOils';
 import { BLOW_AFFLICTIONS } from './blowAfflictions';
+import { isLanternOil } from './lanternOils';
 import { isSalt } from './salts';
 import { leaves } from './foeLoot';
 import type { Key } from './lang/en';
@@ -50,6 +51,6 @@ export const wherever = (def: Pick<EntityDef, 'regions'>): string => def.regions
 
 /** "May leave: cartridges · lamp oil · laudanum · Reagent.", the likeliest first (data/foeLoot.ts): empty for one that leaves nothing. */
 export function leavesLine(id: string): string {
-  const things = leaves(id).map((x) => (isBladeOil(x) ? t('loot.some.bladeOils', { oil: story(WARES[x].name) }) : t(`loot.some.${isSalt(x) ? 'salts' : x}`)));
+  const things = leaves(id).map((x) => (isBladeOil(x) ? t('loot.some.bladeOils', { oil: story(WARES[x].name) }) : t(`loot.some.${isSalt(x) ? 'salts' : isLanternOil(x) ? 'lantern' : x}`)));
   return things.length ? t('beast.leaves', { things: things.join(' · ') }) : '';
 }

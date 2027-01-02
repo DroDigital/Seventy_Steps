@@ -1,8 +1,8 @@
-/** What the slain leave, as it is seen (docs/LOOT.md): the twelve figures, how each is thrown and lands, and the life it keeps. */
+/** What the slain leave, as it is seen (docs/LOOT.md): the eighteen figures, how each is thrown and lands, and the life it keeps. */
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { isRare, LOOT_IDS, type LootId } from '../src/data/foeLoot';
-import { LOOT_HUES, MATTER_OF, TOSS } from '../src/data/foeLootTuning';
+import { LOOT_HUES, LOOT_SIZE, MATTER_OF, TOSS } from '../src/data/foeLootTuning';
 import { LOOT_LANDS, LOOT_TAKES } from '../src/data/foeLootSounds';
 import { SALTS } from '../src/data/salts';
 import { buildFigure, type Figure } from '../src/render/figures';
@@ -55,15 +55,15 @@ describe('the things on the ground', () => {
       poseFoeLoot(f, stillAt(id) + 3, 5);
       const b = bounds(f);
       if (id === 'shard') {
-        expect(b.min.y, id).toBeGreaterThan(0.12);
-        expect(b.max.y, id).toBeLessThan(0.8);
+        expect(b.min.y, id).toBeGreaterThan(0.12 * LOOT_SIZE);
+        expect(b.max.y, id).toBeLessThan(0.8 * LOOT_SIZE);
         continue;
       }
-      expect(b.min.y, `${id} sinks`).toBeGreaterThan(-0.025);
-      expect(b.min.y, `${id} floats`).toBeLessThan(0.02);
-      expect(b.max.y, id).toBeLessThan(0.45);
-      expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z), `${id} can be seen`).toBeGreaterThan(0.15);
-      expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z), id).toBeLessThan(0.6);
+      expect(b.min.y, `${id} sinks`).toBeGreaterThan(-0.025 * LOOT_SIZE);
+      expect(b.min.y, `${id} floats`).toBeLessThan(0.02 * LOOT_SIZE);
+      expect(b.max.y, id).toBeLessThan(0.45 * LOOT_SIZE);
+      expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z), `${id} can be seen`).toBeGreaterThan(0.15 * LOOT_SIZE);
+      expect(Math.max(b.max.x - b.min.x, b.max.z - b.min.z), id).toBeLessThan(0.6 * LOOT_SIZE);
     }
   });
 

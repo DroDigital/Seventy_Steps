@@ -32,7 +32,7 @@ export const echoesKept = (g: Held): number => keepsakes(g).reduce((n, id) => Ma
 
 /** Relics worn at once. */
 export const relicSlots = (g: Held): number => RELIC_SLOTS + keepSum(g, 'slots');
-/** The most spare rounds carried. */
+/** The most spare rounds carried beyond a full cylinder. */
 export const roundsCarry = (g: Held): number => GUN.carry + keepSum(g, 'rounds');
 /** The most flasks of lamp oil carried. */
 export const oilCarry = (g: Held): number => OIL.carry + keepSum(g, 'oil');
@@ -50,7 +50,7 @@ export function grantKeepsake(g: Game, id: string): boolean {
   if (!told || !isKeepsake(id) || told.has(keepKey(id))) return false;
   told.add(keepKey(id));
   told.add(`new:keepsake:${id}`); // (systems/finds.ts `markNew`, written here so that finds.ts need not be imported: it imports the arms)
-  g.events.emit('Notice', { text: t('n.keepsake', { name: t(`keep.${id}`).toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.keepsake', { name: t(`keep.${id}`) }), mark: 'keepsake' });
   g.events.emit('Found', { kind: 'keepsake', id, from: POIS.find((p) => p.keep === id)?.name });
   return true;
 }

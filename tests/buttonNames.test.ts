@@ -30,7 +30,7 @@ describe('the button named is the button read', () => {
 
   it.each(Object.keys(PRINTED) as PadFamily[])('on a pad of the %s kind, for every act', (family) => {
     const named = Object.fromEntries(BUTTONS.map((b) => [b, padName(b, family)]));
-    const held = PAD_HELD.map(([act]) => act); // (2026-12-28: two acts are another's button kept down, and the name says so)
+    const held = PAD_HELD.map(([act]) => act); // (2026-12-28: two acts of the lantern are another's button kept down, and the name says so)
     expect(named).toEqual(Object.fromEntries(BUTTONS.map((b) => [b, PRINTED[family][PAD[b]] + (held.includes(b) ? ' (hold)' : '')])));
     expect([padName('map', family), padName('pause', family), padName('back', family)]).toEqual([8, 9, 1].map((i) => PRINTED[family][i]));
   });

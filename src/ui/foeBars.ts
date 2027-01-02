@@ -1,52 +1,50 @@
 /**
- * Health bars over ordinary foes: a name and a thin bar above the head of each foe that is hunting the
- * investigator, wounded or locked on to, within reach and in plain sight, nearest first. Bosses keep
- * theirs at the bottom of the screen (bossHud.ts), and so do their decoys (none here, which would give
- * them away). Round 14: the damage a run of blows adds up to shows beside the name, and the lost
- * share lingers pale behind the bar before draining (damageTally.ts). Round 19: allies at the
- * investigator's side wear theirs too, marked and in the sea's colour, so none is taken for a foe.
- * Round 32: plates are laid out so none lies over another (plateLayout.ts), and a long name is centred.
+ * The plates over common foes: a name and a thin line of life above the head of each that is hunting the investigator, wounded or locked on to, within reach and in plain sight, nearest first. A horror's
+ * stands at the foot of the screen (ui/bossHud.ts), and so would its decoys' (they have none here, which would give them away). Beside the bar, what a run of blows adds up to (round 14, ui/damageTally.ts);
+ * the investigator's allies wear theirs too, marked and in the sea's colour, so that none is taken for a foe (round 19); and none lies over another (round 32, ui/plateLayout.ts).
+ *
+ * To the left of the bar stand the signs of what the investigator has brought on it, or begun to (ui/ailSigns.ts).
+ *
+ * 2026-12-29 (docs/HUD.md): the names were 10.5 px; the one locked on is told from the rest, and shows under its bar how far its poise is worn; and while a foe stands open to a riposte its bar is gold.
  */
 
-import { isPilot } from '../systems/seats';
-import { Vector3, type Camera } from 'three';
+import type { Camera } from 'three';
 import type { Entity } from '../core/ecs';
 import { story } from '../core/i18n';
 import { FOE_BARS } from '../data/tuning';
 import { isAbsent, isConcealed, isUnseen, type Game } from '../systems/components';
+import { isPilot } from '../systems/seats';
 import { hasLineOfSight } from '../world/colliders';
-import { BLOOD, BONE, el, percent, SEA, setStyle, setText } from './hudKit';
-import { createAilMarks, type AilRow } from './ailSigns';
+import { createAilMarks } from './ailSigns';
 import { createTally, markKeen } from './damageTally';
-import { layoutPlates, plateWidth, type PlateIn } from './plateLayout';
-import { uiScale } from './uiScale';
+import { BRIGHT } from './hudCss';
+import { el, percent, setStyle, setText } from './hudKit';
+import { layerSize, onPicture, underCorners } from './onPicture';
+import { opening } from './openings';
+import { layoutPlates, PLATE_HEIGHT, plateWidth, type PlateIn } from './plateLayout';
+
+const OVER = 6; // the plate's foot stands this many pixels under the point over the head it hangs from
 
 export interface FoeBars {
-  update(camera: Camera, canvas: HTMLCanvasElement): void;
-}
-
-interface Slot {
-  root: HTMLDivElement;
-  name: HTMLDivElement;
-  sum: HTMLDivElement;
-  chip: HTMLDivElement;
-  fill: HTMLDivElement;
-  ails: AilRow;
+  update(camera: Camera, now: number, seen: boolean): void;
 }
 
 export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
-  const slots: Slot[] = Array.from({ length: FOE_BARS.max }, () => {
-    const root = el('position:absolute;min-width:78px;transform:translateX(-50%);text-align:center;display:none;font-size:10.5px;letter-spacing:.7px;text-shadow:0 1px 2px #000,0 0 4px #000', '', parent); // as wide as its name, about its middle (round 32: a long name ran off to the right of its bar)
-    const name = el('white-space:nowrap;overflow:visible;color:#ebe3d0;opacity:.9', '', root);
-    const frame = el('position:relative;height:5px;margin-top:2px;border:1px solid rgba(168,147,95,.55);background:#07060be6;box-shadow:0 1px 4px #000c', '', root); // five pixels, brass-trimmed to match player vials
-    const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.48)', '', frame);
-    const fill = el(`position:relative;height:100%;background:linear-gradient(180deg,#d15748,${BLOOD})`, '', frame);
-    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap;transform-origin:0 100%`, '', root);
-    const ails = createAilMarks(root, 'position:absolute;left:0;right:0;top:100%;margin-top:3px'); // what bleeds, burns or sickens it (2026-12-29)
-    return { root, name, sum, chip, fill, ails };
+  const slots = Array.from({ length: FOE_BARS.max }, () => {
+    const root = el('', '', parent);
+    root.className = 'plate';
+    const part = (cls: string, into: HTMLElement = root, tag = 'div'): HTMLElement => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      into.append(e);
+      return e;
+    };
+    const name = part('name');
+    const life = part('life');
+    const [ghost, fill] = [part('ghost', life, 'i'), part('fill', life, 'i')];
+    const worn = part('', part('worn'), 'i');
+    return { root, name, ghost, fill, worn, sum: part('sum'), ails: createAilMarks(root, 15) };
   });
-  const v = new Vector3();
-  const eye = new Vector3();
   const tally = createTally(g);
 
   /** An ally at the investigator's side: following them, or fighting for them. */
@@ -67,50 +65,68 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     return !!h && (h.hp < h.max || g.lock.target === id || g.coop?.lock.target === id || (br?.state === 'engage' && isPilot(g, br.target))); // (a companion's foes too: local co-op)
   }
 
+  /** The plates there is a reason and a place for, the foe locked on first, then the nearest. */
+  function wanted(camera: Camera): { plates: PlateIn[]; names: Map<Entity, string> } {
+    const c = g.ecs.c;
+    const me = c.transform.get(g.player.id)!.pos;
+    const picks: [number, Entity][] = [];
+    for (const id of c.combatant.keys()) {
+      const p = c.transform.get(id)?.pos;
+      if (!p || id === g.player.id) continue;
+      const d = Math.hypot(p.x - me.x, p.z - me.z);
+      if (d <= FOE_BARS.range && shown(id)) picks.push([d, id]);
+    }
+    picks.sort((a, b) => (a[1] === g.lock.target ? -1 : b[1] === g.lock.target ? 1 : a[0] - b[0]));
+    const { w, h } = layerSize();
+    const eye = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    const names = new Map<Entity, string>();
+    const plates: PlateIn[] = [];
+    for (const [, id] of picks) {
+      if (plates.length >= slots.length) break;
+      const p = c.transform.get(id)!.pos;
+      const top = { x: p.x, y: p.y + (c.body.get(id)?.height ?? 1.8) + FOE_BARS.height, z: p.z };
+      const at = onPicture(top, camera);
+      if (!at.ahead || Math.abs(at.x - 0.5) > 0.55 || Math.abs(at.y - 0.5) > 0.55) continue;
+      if (!hasLineOfSight(g.world, eye, { ...top, y: top.y - 0.4 })) continue;
+      const name = story(c.combatant.get(id)!.name); // in the language chosen (1.5.0)
+      names.set(id, ally(id) ? `✦ ${name}` : name);
+      const [x, y, width] = [Math.round(at.x * w), Math.round(at.y * h) + OVER - PLATE_HEIGHT, plateWidth(names.get(id)!)];
+      const least = underCorners(x, width / 2, -Infinity, w);
+      const keep = id === g.lock.target;
+      if (least - y > FOE_BARS.strays && !keep) continue; // (behind the vitals or the compass: so far from its head it would be another's)
+      plates.push({ id, x, y: Math.max(y, least), width, keep, least });
+    }
+    return { plates, names };
+  }
+
+  const flag = (e: HTMLElement, name: string, on: boolean): void => {
+    if ((e.dataset[name] === '1') !== on) e.dataset[name] = on ? '1' : '0';
+  };
+
   return {
-    update(camera, canvas) {
-      const c = g.ecs.c;
-      const me = c.transform.get(g.player.id)!.pos;
-      eye.copy(camera.position);
-      const picks: [number, Entity][] = [];
-      for (const id of c.combatant.keys()) {
-        const p = c.transform.get(id)?.pos;
-        if (!p || id === g.player.id) continue;
-        const d = Math.hypot(p.x - me.x, p.z - me.z);
-        if (d <= FOE_BARS.range && shown(id)) picks.push([d, id]);
-      }
-      picks.sort((a, b) => (a[1] === g.lock.target ? -1 : b[1] === g.lock.target ? 1 : a[0] - b[0])); // the foe locked on to first, then the nearest
-      const r = canvas.getBoundingClientRect();
-      const k = uiScale(); // screen pixels, in the HUD's scaled layer
-      const names = new Map<Entity, string>();
-      const want: PlateIn[] = [];
-      for (const [, id] of picks) {
-        if (want.length >= slots.length) break;
-        const p = c.transform.get(id)!.pos;
-        const top = { x: p.x, y: p.y + (c.body.get(id)?.height ?? 1.8) + FOE_BARS.height, z: p.z };
-        v.set(top.x, top.y, top.z).project(camera);
-        if (v.z >= 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue;
-        if (!hasLineOfSight(g.world, { x: eye.x, y: eye.y, z: eye.z }, { x: top.x, y: top.y - 0.4, z: top.z })) continue;
-        const name = ally(id) ? `✦ ${story(c.combatant.get(id)!.name)}` : story(c.combatant.get(id)!.name); // in the language chosen (1.5.0)
-        names.set(id, name);
-        want.push({ id, x: Math.round((((v.x + 1) / 2) * r.width) / k), y: Math.round((((1 - v.y) / 2) * r.height) / k) - 16, width: plateWidth(name), keep: id === g.lock.target }); // the layer is the picture's box
-      }
+    update(camera, now, seen) {
+      const { plates, names } = seen ? wanted(camera) : { plates: [], names: new Map<Entity, string>() };
       let n = 0;
-      for (const at of layoutPlates(want)) {
+      for (const at of layoutPlates(plates)) {
         const s = slots[n++];
-        const h = c.health.get(at.id)!;
+        const c = g.ecs.c;
+        const [h, poise] = [c.health.get(at.id)!, c.poise.get(at.id)];
+        const held = at.id === g.lock.target;
+        const left = opening(g, at.id);
         setText(s.name, names.get(at.id)!);
-        setStyle(s.fill, 'background', ally(at.id) ? SEA : BLOOD);
-        const now = performance.now();
+        flag(s.root, 'ally', ally(at.id));
+        flag(s.root, 'held', held);
+        flag(s.root, 'open', left > 0);
         setStyle(s.fill, 'width', percent(h.hp, h.max));
-        setStyle(s.chip, 'width', `${(tally.chip(at.id, h.hp / h.max, now) * 100).toFixed(1)}%`);
-        const [sum, shown] = tally.total(at.id, now);
+        setStyle(s.ghost, 'width', percent(tally.chip(at.id, h.hp / h.max, now), 1));
+        const worn = left > 0 ? left : held && poise ? 1 - poise.value / (poise.max || 1) : 0;
+        setStyle(s.worn, 'width', percent(worn > 0.03 ? worn : 0, 1));
+        const [sum, shows] = tally.total(at.id, now);
         setText(s.sum, sum);
-        setStyle(s.sum, 'opacity', shown.toFixed(2));
-        markKeen(s.sum, tally.keen(at.id, now), BONE);
+        setStyle(s.sum, 'opacity', shows.toFixed(2));
+        markKeen(s.sum, tally.keen(at.id, now), BRIGHT);
         s.ails.show(g, at.id);
-        setStyle(s.root, 'left', `${at.x}px`);
-        setStyle(s.root, 'top', `${at.y}px`);
+        setStyle(s.root, 'transform', `translate(${at.x}px,${at.y}px) translateX(-50%)`);
         setStyle(s.root, 'display', 'block');
       }
       for (; n < slots.length; n++) setStyle(slots[n].root, 'display', 'none');
