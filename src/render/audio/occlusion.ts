@@ -19,6 +19,7 @@ import { dullness } from './cues';
 
 /** Whether a collider stops a sound: a wall (thick and tall) or a great column; not a tree, a fence or a post. */
 export function stopsSound(c: Collider): boolean {
+  if (c.lightPass) return false; // (2027-01-02: bars, and a wall that is not drawn: over the gulf nothing stands between)
   if (c.kind === 'cylinder') return c.radius >= O.great && c.y1 - c.y0 >= O.tall;
   if (c.kind === 'box') return Math.min(c.max.x - c.min.x, c.max.z - c.min.z) >= O.thick && c.max.y - c.min.y >= O.tall;
   return Math.min(c.hx, c.hz) * 2 >= O.thick && c.y1 - c.y0 >= O.tall;

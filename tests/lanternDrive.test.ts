@@ -134,7 +134,9 @@ describe('driven from picture to picture', () => {
     expect(lean).toBeGreaterThan(0.004);
     expect(slop).toBeGreaterThan(0.05);
     h.run(6);
-    expect(Math.hypot(h.s.hang.slopX.x, h.s.hang.slopZ.x)).toBeLessThan(0.05);
+    const { slopX, slopZ } = h.s.hang, plumb = new THREE.Vector3(0, 1, 0).applyQuaternion(h.f.lamp!.turned.getWorldQuaternion(new THREE.Quaternion()).invert()); // (it leans on his coat: the oil in it lies level in the world, and its flame stands upright there)
+    expect(Math.hypot(slopX.v, slopZ.v), 'hardly stirred by his breath').toBeLessThan(0.12);
+    expect(Math.hypot(slopX.x + plumb.x / plumb.y, slopZ.x + plumb.z / plumb.y)).toBeLessThan(0.05);
     expect(Math.hypot(h.s.fire.tip[0], h.s.fire.tip[2])).toBeLessThan(0.006);
   });
 
@@ -470,6 +472,7 @@ describe('on a page of the menus', () => {
     const page = (burns: Parameters<typeof standing>[3]): { hue: number[]; strong: number } => {
       const { x, lit } = standing('investigator', 'cane', 'whole', burns);
       x.tick!(0);
+      x.hang!(0); // (as `paint` does, once he is turned as the page has him)
       return { hue: x.hue!.toArray(), strong: lit.w };
     };
     const [plain, river, out, again] = [page({}), page({ oil: 'river', left: 0.2 }), page({ gain: 0 }), page({})];
