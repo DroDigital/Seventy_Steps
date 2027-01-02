@@ -38,7 +38,7 @@ def laid(kit, rig, takes):
         # the coat, and what closes it below between itself and the legs
         u, h, v = out.T
         round_ = np.hypot(u / 0.29, (v - 0.01) / 0.21)
-        coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.34) & (round_ > 0.74)))
+        coat = ~arm & (h < 1.0) & ((h > 0.43) | ((h > 0.35) & (round_ > 0.79)))
         shares.w[coat] = 0
         before = shares.w.copy()
         kit.cloth_shares(shares, rig, out, coat * 1.0)
