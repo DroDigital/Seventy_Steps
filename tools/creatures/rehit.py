@@ -25,13 +25,13 @@ import hitsay  # noqa: E402
 import reclip  # noqa: E402
 import selfhit  # noqa: E402
 
-MORE = 1.25  # so many times as deep as it was before, and a fault that was there is one of the change's
 LOOKS = 5  # frames of a clip gone through for where two parts pass into each other, about the one they do so deepest on
 
 
 class Gate:
     """A model's clips (`only` those named, if any are) held to the self-hit gate on its own skin. `hit`: what each found; `bad`: the pairs of parts that fail
-    it, by clip, but for those that failed it in `than` (another Gate, of the skin as it was) too, no less deep."""
+    it, by clip, but for those that failed it in `than` (another Gate, of the skin as it was) too, if they are no deeper now than they were, or than
+    a brief touch may be and hardly longer."""
 
     def __init__(self, name, raw=None, than=None, only=()):
         self.mod, self.sk, self.meta, self.blob, lod = reclip.load(name) if raw is None else _load(name, raw)
@@ -51,9 +51,10 @@ class Gate:
         self.bad = {}
         for n, pairs in self.hit.items():
             for pair, r in hitsay.past(pairs, self.cloth, self.soft):
-                before = than.hit[n].get(pair, (0.0, 0, 0))[0] if than else 0.0
+                before = than.hit[n].get(pair) or (0.0, 0, 0) if than else (0.0, 0, 0)
                 least = selfhit.limit(pair, self.cloth, self.soft)
-                if not hitsay.said(n) and (before <= least or r[0] > max(before, min(MORE * before, hitsay.BRIEF_DEPTH * least))):
+                worse = r[0] > before[0] and (r[0] > hitsay.BRIEF_DEPTH * least or r[2] > before[2] + hitsay.BRIEF)
+                if not hitsay.said(n) and (before[0] <= least or worse):
                     self.bad.setdefault(n, {})[pair] = r
 
     def record(self, was):
