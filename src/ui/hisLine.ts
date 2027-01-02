@@ -24,6 +24,7 @@ const TIMES = {
 } as const;
 
 interface Said extends HisLook {
+  id?: string; // a line of the voice: it is told when it stands there (render/audio/hisVoice.ts)
   words: string;
   from: number; // on the clock: not before
   until: number; // and if it has not been read by then, it is not
@@ -59,15 +60,15 @@ export function createHisLine(g: Game, column: CentreColumn): HisLine {
     rest.textContent = cut > 0 ? s.words.slice(cut) : '';
     it.style.color = s.ink;
   };
-  const say = (english: string, look: HisLook, after = 0, waits: number = TIMES.waits): void => {
-    waiting.push({ ...look, words: story(english), from: clock.now + after, until: clock.now + after + waits });
+  const say = (english: string, look: HisLook, after = 0, waits: number = TIMES.waits, id?: string): void => {
+    waiting.push({ ...look, id, words: story(english), from: clock.now + after, until: clock.now + after + waits });
   };
   const leave = (): void => {
     waiting = [];
     if (now) ends = Math.min(ends, clock.now + TIMES.goes);
   };
 
-  g.events.on('Whispered', ({ id, text, where }) => void (where === 'low' && say(text, lookOf(id))));
+  g.events.on('Whispered', ({ id, text, where }) => void (where === 'low' && say(text, lookOf(id), 0, TIMES.waits, id)));
   g.events.on('SeenThrough', ({ words }) => void (words && say(words, OWN_THOUGHT, 0, 30000)));
   g.events.on('Woke', ({ stage }) => {
     const walk = SLEEPWALKS.find((w) => w.stage === stage);
@@ -97,6 +98,7 @@ export function createHisLine(g: Game, column: CentreColumn): HisLine {
         now = waiting.shift()!;
         [at, ends] = [t, t + seenFor(now.words)];
         write(now);
+        if (now.id) g.events.emit('HisLine', { id: now.id });
       }
       slot.show(!!now && !held);
       if (!now) return;

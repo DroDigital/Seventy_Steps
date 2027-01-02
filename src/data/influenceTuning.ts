@@ -110,3 +110,21 @@ export const MOMENT = {
 
 /** The smaller line under a favour (systems/keepIt.ts): from this stage on, and for these things, which are of use in the hand. */
 export const KEEP_IT: { from: number; things: readonly string[] } = { from: 2, things: ['signed_leaf', 'easter_candle', 'jade_amulet'] };
+
+/**
+ * What is heard when a line of his stands on the screen, from the third stage on: nothing. One's own breath is held for a second; what the world sounds of
+ * gives way, the small voices of the night leave off, and then it goes on. Where the line has a voice (data/speechNear.ts) that comes into the quiet, near
+ * the ear and dry, and the world stays a little lower until it is over. Seconds, and shares.
+ */
+export const NEAR = {
+  from: 3, // the stage of the line
+  breath: 1.1, // the world is held
+  dips: 0.85, // ...by so much of what a shot takes from it (data/impactMix.ts DUCK)
+  down: 0.16,
+  up: 0.7,
+  before: 0.75, // from the line's coming to its first word
+  under: 0.5, // the world while he speaks
+  after: 0.5, // ...and after his last word
+  gain: 0.8, // of how loud he is when he stands before one
+  warm: { hz: 190, db: 3.5 }, // what a mouth so near does to a voice
+} as const;

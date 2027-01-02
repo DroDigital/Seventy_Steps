@@ -16,7 +16,7 @@ import { shutInSpot } from '../../world/shutInAt';
 import { asked, crackOf, createWindowLights, glassesOf, glassOf, litGlass, type Glass } from './windowLights';
 
 /** The street: how far before him a candle is set in a window and how far behind him it is put out, metres; and how long somebody takes over it, seconds. */
-const CANDLES = { before: [14, 34], behind: 13, sets: 0.7, out: 0.5, after: 52, to: 6 } as const; // (`to`: at most so many in a house's front)
+const CANDLES = { before: [16, 48], behind: 13, sets: 0.7, out: 0.5, after: 60, to: 8 } as const; // (`to`: at most so many in a house's front)
 const smooth = (x: number): number => Math.max(0, Math.min(1, x)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, x)));
 
 export interface WindowSigns {

@@ -56,6 +56,13 @@ const STATES = {
   winded: { place: 'street', run: async (l) => { l.body(1, 0.12); l.g.player.winded = true; await l.wait(500); } },
   overdrawn: { place: 'street', run: async (l) => { l.body(0.8, -0.18); l.g.player.winded = true; await l.wait(500); } },
   grown: { place: 'night', run: async (l) => { l.grown(); l.body(0.78, 0.7); Object.assign(l.g.player, { reagent: 10, reagentMax: 10, laudanum: 5, oil: 5, rounds: 24, echoes: 128450 }); l.g.mind.insight = 27; await l.wait(600); } },
+  // what is sung in the sky, word by word (docs/OUTSIDENESS.md 4.6)
+  sung_begins: { place: 'street', run: async (l) => { l.sung('seal', 1, 5.2); await l.wait(700); } },
+  sung_one: { place: 'street', run: async (l) => { l.sung('seal', 1, 12.6); await l.wait(700); } },
+  sung_two: { place: 'snow', run: async (l) => { l.sung('seal', 2, 12.6); await l.wait(700); } },
+  sung_three: { place: 'night', run: async (l) => { l.sung('seal', 3, 12.6); await l.wait(700); } },
+  sung_four: { place: 'street', run: async (l) => { l.sung('seal', 4, 12.6); await l.wait(700); } },
+  sung_step: { place: 'street', run: async (l) => { l.sung('step', 1, 5); await l.wait(700); } },
   uneasy: { place: 'dream', run: async (l) => { l.mind(58); await l.pass(6); } },
   fractured: { place: 'dream', run: async (l) => { l.mind(33); await l.pass(7); } },
   fractured_deep: { place: 'dream', run: async (l) => { l.mind(18); l.g.player.laudanum = 0; await l.pass(7); } },

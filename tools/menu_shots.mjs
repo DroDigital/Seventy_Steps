@@ -209,6 +209,7 @@ const STATES = {
   curios_places: (l) => l.curios([0, 0.9], l.PLACE_IDS.map((x) => `errand:${x}`)),
   curios_oils: (l) => l.curios([0, 1.2], l.LANTERN_OIL_IDS),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
+  entry: async (l) => { l.readEntry(); await l.wait(5200); }, // (the page that is read to him at the first rest after the night of the song)
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
 if (!names.length) throw new Error(`no such state; there are: ${Object.keys(STATES).join(', ')}`);
@@ -243,7 +244,7 @@ const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const { chromium } = pw.chromium ? pw : pw.default;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
 /** The screens that cannot be left by a key, and what is another journey's: each is taken on a page of its own. */
-const ALONE = /^(says_held|find_|fallen|journey$|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
+const ALONE = /^(says_held|find_|fallen|journey$|title|settings_title|sign_full|ending|demo_end|crash|intro|entry|pause_arena|console|run_card|curios|people)/;
 const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
 let bad = 0;
 /** One page of the lab, taking the states that are left one after another. */

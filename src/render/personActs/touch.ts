@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { Figure } from '../figures';
-import { armTo, clamp, inFigure, KNUCKLES, knucklesOf, PALM, THUMB, turnOf, V, type Side } from './limbs';
+import { armTo, clamp, inFigure, KNUCKLES, knucklesOf, palmOf, thumbOf, turnOf, V, type Side } from './limbs';
 
 const DOWN = V(0, -1, 0);
 const TURNS = 1.5; // radians a hand is ever turned on its forearm: an arm can do no more, and one who holds a thing holds it as the arm falls
@@ -72,7 +72,7 @@ function within(f: Figure, side: Side, h: Hand): void {
   const held = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(up, front), up, front));
   held.multiply(new THREE.Quaternion().setFromUnitVectors(DOWN, foreWay.applyQuaternion(held.clone().invert())));
   const tip = new THREE.Quaternion().setFromUnitVectors(DOWN, fingers.clone().applyQuaternion(held.clone().invert()));
-  const now = (h.palm ? PALM : THUMB)[side].clone().applyQuaternion(tip).applyQuaternion(held);
+  const now = (h.palm ? palmOf : thumbOf)(f, side).clone().applyQuaternion(tip).applyQuaternion(held);
   const to = looks.clone();
   for (const t of [now, to]) t.addScaledVector(fingers, -t.dot(fingers));
   const turn = Math.atan2(V().crossVectors(now, to).dot(fingers), now.dot(to));
@@ -92,8 +92,7 @@ export function reach(f: Figure, side: Side, h: Hand, dt?: number): void {
 /** How a hand lies now: its knuckles, and the ways its thumb, its palm and its fingers go. */
 export function handOf(f: Figure, side: Side): { at: THREE.Vector3; thumb: THREE.Vector3; palm: THREE.Vector3; fingers: THREE.Vector3 } {
   const turn = turnOf(f, side === 'R' ? f.handR : f.handL);
-  const x = side === 'R' ? -1 : 1;
-  return { at: knucklesOf(f, side), thumb: V(0.64 * x, 0, 0.768).applyQuaternion(turn), palm: V(-0.768 * x, 0, 0.64).applyQuaternion(turn), fingers: V(0, -1, 0).applyQuaternion(turn) };
+  return { at: knucklesOf(f, side), thumb: thumbOf(f, side).clone().applyQuaternion(turn), palm: palmOf(f, side).clone().applyQuaternion(turn), fingers: V(0, -1, 0).applyQuaternion(turn) };
 }
 
 /** The turn that carries x to `x`, and y as near as can be to `y`. */

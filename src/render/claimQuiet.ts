@@ -10,6 +10,7 @@ import { claimNears } from '../systems/claim';
 import { lastWordOf, songNears } from '../systems/claimSung';
 import type { Game } from '../systems/components';
 import { hisHush } from '../systems/tallMan';
+import { HELD_BREATH } from './heldBreath';
 
 /** As on any other night, whenever there is nothing of it. */
 export const CLAIM_QUIET: Quiet = { ...ANY_NIGHT };
@@ -46,7 +47,7 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
   return {
     update(time) {
       const ow = g.overworld;
-      const his = hisHush(g);
+      const his = Math.max(hisHush(g), HELD_BREATH.k);
       HIS_QUIET.insects = 1 - his;
       HIS_QUIET.calls = his < 0.3;
       const now = ow?.claiming;

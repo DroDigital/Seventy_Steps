@@ -443,6 +443,7 @@ function* making(of: CreatureModel): Steps<CreatureModel> {
         const lit = lerp(SHADE.left, 1, 1 - smoothstep(at.y, SHADE.lip, SHADE.nose));
         made.ao[v] *= lerp(Math.min(1, Math.max(lit, SHADE.sides * (1 - smoothstep(at.y, 1.66, 1.75)))), lit, before);
       }
+      if (made.part[v] >= 1 && made.part[v] <= 12 && at.y > 0.8 && at.y < 1.2 && (at.z < 0.03 || at.x > 0.02)) made.ao[v] = Math.max(made.ao[v], 196); // (where the satchel and the holster hung there is no shade of them)
       if (brim) pressed(at);
       sum.set(0, 0, 0);
       for (let k = 4 * v; k < 4 * v + 4; k++) if (made.weights[k]) sum.addScaledVector(moved.copy(at).applyMatrix4(cut[made.bones[k]]), made.weights[k] / 255);

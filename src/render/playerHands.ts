@@ -291,6 +291,16 @@ export function glovesOf(f: Figure, bone: (name: string) => THREE.Object3D, bind
   });
   const sleeves = { R: arm('R'), L: arm('L') };
   return () => {
+    if (f.skin?.hands) { // (the tall man's gloves: his act says how far each is open)
+      for (const s of ['R', 'L'] as const) {
+        const k = f.skin.hands[s].curl;
+        const [of, much] = k > -0.5 ? ['fist', (k + 0.5) / 0.8] : ['open', (-0.5 - k) / 1.3];
+        lay(hands[s], hold(s, 'rest'), hold(s, of), (i) => much * (1 - (i === 4 ? 0.1 : 0.04 * (3 - i))));
+        sleeve(sleeves[s], wristTwist(sleeves[s].hand.quaternion));
+        hands[s][0].updateMatrixWorld(true);
+      }
+      return;
+    }
     const p = motion.get(f);
     const armed = Object.values(f.arms ?? {}).some((m) => m.visible);
     rightHand(f, hands.R, p);

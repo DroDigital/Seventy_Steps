@@ -39,6 +39,7 @@ function fakeEngine(): { engine: AudioEngine; sources: Source[]; delays: Node[] 
       return s;
     },
     createGain: () => ({ ...node(), gain: param() }),
+    createBiquadFilter: () => ({ ...node(), type: '', frequency: { value: 0 }, gain: { value: 0 } }),
     createDelay: () => {
       const d = { ...node(), delayTime: { value: 0 } };
       delays.push(d);
@@ -88,6 +89,20 @@ describe('how a voice is played', () => {
 });
 
 describe('a line said', () => {
+  it('near the ear is in no room, and is told of to nobody but whoever asked for it', async () => {
+    const { engine, sources, delays } = fakeEngine();
+    const id = clip('npc:tall_man', LINE);
+    files['v/index.json'] = JSON.stringify([id]);
+    files[`v/${id}.mp3`] = new ArrayBuffer(8);
+    const [began, near] = [vi.fn(), vi.fn()];
+    createSpeech(engine, 'v/', began).say('npc:tall_man', LINE, near);
+    await flush();
+    expect(sources).toHaveLength(1);
+    expect(near).toHaveBeenCalledTimes(1);
+    expect(began).not.toHaveBeenCalled();
+    expect(delays).toHaveLength(0);
+  });
+
   it('plays its recording when it has one, at its voice\'s rate', async () => {
     const id = clip('boss:cthulhu', LINE);
     files['v/index.json'] = JSON.stringify([id]);

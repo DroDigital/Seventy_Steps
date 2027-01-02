@@ -7,6 +7,7 @@
  * recording, or one that has not loaded, plays nothing: it is read, as every line was before.
  */
 
+import { NEAR } from '../../data/influenceTuning';
 import { clipOf, VOICE_BASE } from '../../data/speech';
 import { CAST } from '../../data/speechCast';
 import type { AudioEngine } from './engine';
@@ -18,9 +19,12 @@ const FADE = 0.14; // seconds a cut-off voice takes to go
 const ROOM_TAIL = CHAMBER.decay + CHAMBER.predelay + 0.3; // seconds a room's reverb sounds on after the voice
 const HALL = { delay: 0.11, feedback: 0.4, wet: 0.55, tail: 2.5 }; // a full echo: one repeat a tenth of a second behind, fading; its tail in seconds
 
+/** A voice that is in no place: near the ear and dry, and told of to nobody but whoever asked for it, with the seconds it lasts (hisVoice.ts). */
+export type Near = (seconds: number) => void;
+
 export interface Speech {
   /** Says a line: its recording, if it has one, cutting off whoever is speaking. */
-  say(speaker: string, text: string): void;
+  say(speaker: string, text: string, near?: Near): void;
   /** Has the recordings of these lines ready for when they are said. */
   ahead(speaker: string, texts: readonly string[]): void;
   /** Stops whoever is speaking, quickly but not with a click. */
@@ -62,7 +66,7 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
   let request = 0; // each request is distinct, even when two ask for the same recording before it loads
   let voice: Voice | null = null;
   let holding = false;
-  let ready: { speaker: string; text: string; buf: AudioBuffer } | null = null;
+  let ready: { speaker: string; text: string; buf: AudioBuffer; near?: Near } | null = null;
 
   /** Reads which recordings exist, once. A missing or broken list means none: the game is silent, not broken. */
   const known = (): Promise<void> =>
@@ -117,7 +121,7 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
     release(v);
   };
 
-  function play(speaker: string, text: string, buf: AudioBuffer): void {
+  function play(speaker: string, text: string, buf: AudioBuffer, near?: Near): void {
     const { ctx, speech } = e;
     if (!ctx || !speech) return;
     const m = mannerOf(speaker);
@@ -125,11 +129,18 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
     src.buffer = buf;
     src.playbackRate.value = m.rate;
     const out = ctx.createGain();
-    out.gain.value = m.gain;
+    out.gain.value = m.gain * (near ? NEAR.gain : 1);
     src.connect(out);
     const hall: AudioNode[] = [];
     const room = !!CAST[speaker]?.room;
-    if (room) hall.push(...roomBetween(ctx, out, speech)); // the voice goes through the room, not straight to the bus
+    if (near) {
+      const warm = ctx.createBiquadFilter();
+      warm.type = 'lowshelf';
+      warm.frequency.value = NEAR.warm.hz;
+      warm.gain.value = NEAR.warm.db;
+      out.connect(warm).connect(speech);
+      hall.push(warm);
+    } else if (room) hall.push(...roomBetween(ctx, out, speech)); // the voice goes through the room, not straight to the bus
     else if (CAST[speaker]?.door) hall.push(...throughDoor(ctx, out, speech)); // or through the wood of a door
     else out.connect(speech);
     if (m.echo > 0) {
@@ -152,11 +163,12 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
       release(v);
     };
     src.start();
-    began?.(speaker, text, buf, m.rate);
+    if (near) near(buf.duration / m.rate);
+    else began?.(speaker, text, buf, m.rate);
   }
 
   return {
-    say(speaker, text) {
+    say(speaker, text, near) {
       const id = clipOf(speaker, text);
       stop();
       const wanted = request;
@@ -164,8 +176,8 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
         if (request !== wanted || !index?.has(id)) return undefined;
         return load(id).then((buf) => {
           if (!buf || request !== wanted) return;
-          if (holding) ready = { speaker, text, buf };
-          else play(speaker, text, buf);
+          if (holding) ready = { speaker, text, buf, near };
+          else play(speaker, text, buf, near);
         });
       });
     },
@@ -178,7 +190,7 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
       if (!on && ready) {
         const line = ready;
         ready = null;
-        play(line.speaker, line.text, line.buf);
+        play(line.speaker, line.text, line.buf, line.near);
         return;
       }
       const ctx = e.ctx;

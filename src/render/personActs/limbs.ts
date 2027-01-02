@@ -61,6 +61,12 @@ function facing(down: THREE.Vector3, ahead: THREE.Vector3): THREE.Quaternion {
 /** Where the thumb's side of a hand is, and where its palm looks, in the hand's own frame: a hanging hand has the thumb ahead and a little out, the palm to the thigh and a little ahead (as npcContacts.ts has it). */
 export const THUMB = { R: V(-0.64, 0, 0.768), L: V(0.64, 0, 0.768) } as const;
 export const PALM = { R: V(0.768, 0, 0.64), L: V(-0.768, 0, 0.64) } as const;
+/** ...on the investigator's frame (the tall man's): the thumb straight ahead, the palm to the thigh. */
+const [SQUARE_THUMB, SQUARE_PALM] = [{ R: V(0, 0, 1), L: V(0, 0, 1) }, { R: V(1, 0, 0), L: V(-1, 0, 0) }];
+const square = new WeakSet<Figure>();
+export const squareHands = (f: Figure): void => void square.add(f);
+export const palmOf = (f: Figure, side: Side): THREE.Vector3 => (square.has(f) ? SQUARE_PALM : PALM)[side];
+export const thumbOf = (f: Figure, side: Side): THREE.Vector3 => (square.has(f) ? SQUARE_THUMB : THUMB)[side];
 /** From the wrist to the knuckles, and the most a wrist is bent. */
 export const KNUCKLES = 0.09;
 const WRIST = 1.15;
@@ -170,7 +176,7 @@ export function armTo(f: Figure, side: Side, h: HandAt, dt?: number): void {
   const angle = Math.acos(clamp(way.dot(DOWN), -1, 1));
   if (angle > WRIST) way.copy(toward(DOWN, way, WRIST));
   const tip = new THREE.Quaternion().setFromUnitVectors(DOWN, way);
-  const now = (h.palm ? PALM : THUMB)[side].clone().applyQuaternion(tip);
+  const now = (h.palm ? palmOf : thumbOf)(f, side).clone().applyQuaternion(tip);
   const to = (h.palm ?? h.thumb ?? V(0, 1, 0)).clone().applyQuaternion(toChest).applyQuaternion(toArm);
   for (const t of [now, to]) t.addScaledVector(way, -t.dot(way));
   let turn = to.lengthSq() < 1e-5 ? (last?.turn ?? 0) : Math.atan2(V().crossVectors(now, to).dot(way), now.dot(to));

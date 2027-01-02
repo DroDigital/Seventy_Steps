@@ -49,7 +49,7 @@ export interface AudioEngine {
   /** A blow to the head (2026-12-28): the world's high end shut at once by `amount` (0..1), and open again within a second. The spoken lines are not touched. */
   daze(amount: number): void;
   /** Something louder than all else (a shot): the bed, what a place sounds of, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
-  duck(amount: number): void;
+  duck(amount: number, course?: { down: number; hold: number; up: number }): void; // `course`: for what is no shot (hisVoice.ts)
   /** Runs `fn` once WebAudio has started (at once if it has). */
   onStart(fn: (ctx: AudioContext) => void): void;
   /** Starts WebAudio now if it has not (a click or key press also starts it), or wakes it. */
@@ -290,14 +290,14 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
       f.setTargetAtTime(DAZE.open * Math.pow(DAZE.shut / DAZE.open, k), now, DAZE.down);
       f.setTargetAtTime(DAZE.open, now + DAZE.hold * k, DAZE.up);
     },
-    duck(a) {
+    duck(a, course = DUCK) {
       const k = Math.min(1, Math.max(0, a));
       if (!graph || k <= 0) return;
       const now = graph.ctx.currentTime;
       for (const node of graph.under) {
         node.gain.cancelScheduledValues(now);
-        node.gain.setTargetAtTime(1 - DUCK.most * k, now, DUCK.down);
-        node.gain.setTargetAtTime(1, now + DUCK.hold, DUCK.up);
+        node.gain.setTargetAtTime(1 - DUCK.most * k, now, course.down);
+        node.gain.setTargetAtTime(1, now + course.hold, course.up);
       }
     },
     onStart(fn) {

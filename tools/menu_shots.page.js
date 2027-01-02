@@ -50,6 +50,7 @@ import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
 import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
 import { runCard } from '/src/ui/keepsake.ts';
 import { showIntro } from '/src/ui/intro.ts';
+import { createReadFirst } from '/src/ui/readEntry.ts';
 import { showTitle } from '/src/ui/titleScreen.ts';
 import { theDeep } from '/src/ui/deep.ts';
 import { reducedMotion } from '/src/ui/menuFx.ts';
@@ -196,6 +197,9 @@ export async function startLab() {
   if (q.get('pad')) useDevice('pad');
   const go = () => undefined;
   const sign = createSignMenu(g, go);
+  const first = createReadFirst(g);
+  /** What he writes at the first rest after the thing in the night sky, as it is read to him before the stone's own menu opens. */
+  const readEntry = () => { g.events.emit('WroteOfIt', {}); first(go); };
   const coop = createCoopSession(g, () => undefined);
   const pause = createPauseMenu({
     settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, resume: go, map: () => map.show(),
@@ -416,5 +420,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { LANTERN_OIL_IDS, ways, book, leaf, eased, slept, stopAt, saved, waysSign, fates, night, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { LANTERN_OIL_IDS, ways, book, leaf, eased, slept, stopAt, saved, waysSign, fates, night, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, readEntry, NPCS, DOCUMENTS };
 }

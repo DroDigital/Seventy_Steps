@@ -112,6 +112,8 @@ export async function startLab() {
     return g;
   };
   l.each = (fn) => (each = fn); // called for every step of the sixtieth of a second
+  /** What is sung in the sky in a later night, from its second `t` on (systems/claimSung.ts). */
+  l.sung = (what, n, t) => { l.g.overworld.singing = { what, n, t, drowned: null }; l.each((g) => { if (g.overworld.singing) g.overworld.singing.t += 1 / SIM.hz; }); };
   l.looking = () => { placeCamera(l.camera, l.g, 1); l.camera.fov = fovOf(l.g, 1); l.camera.updateProjectionMatrix(); l.camera.updateMatrixWorld(true); };
   /** Draws the map's sheets about the investigator whole (in the game they come a little each frame). */
   l.chart = async (n = 6) => { for (let i = 0; i < n; i++) { await clock.wait(60); workArt(30000); } };
