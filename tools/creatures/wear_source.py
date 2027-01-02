@@ -19,6 +19,7 @@ NEAR = 12  # triangles of an island tried for a corner's place on it
 GRAIN = 1800  # dots a creature is high: about what its own original has, and the measure of what of a texture shows on it, however fine a piece of it is
 MOST = 400000  # triangles of an original that are kept: a generated body of two million has one to every two texels, which tells no more than one to ten
 ROUGH = 20000  # places of an original by which it is told roughly how far off it is
+ABOUT = 0.5  # how far too far, as a share of it, one that lies far off may first be said to be
 
 
 def islands(n, tris):
@@ -142,8 +143,9 @@ class _Rough:
         some = points[np.random.default_rng(2).permutation(len(points))[:2000]]
         self.apart = float(np.median(self.tree.query(some, k=2)[0][:, 1])) if apart is None else apart
 
-    def __call__(self, q):
-        return self.tree.query(q, workers=-1)[0]
+    def __call__(self, q, within=0.0):
+        """`within`: that share of it too far at the most, for a quick answer."""
+        return self.tree.query(q, eps=within, workers=-1)[0]
 
 
 class Carried:
@@ -270,7 +272,12 @@ class Laid:
         """Which of the originals may be the nearest to each point: (points, originals)."""
         if len(self.sources) == 1 or not len(q):
             return np.ones((len(q), len(self.sources)), bool)
-        rough, slack = self.roughly(q), np.array([2.0 * s.rough.apart for s in self.sources])
+        slack = np.array([2.0 * s.rough.apart for s in self.sources])
+        about = np.stack([s.rough(q, ABOUT) for s in self.sources], 1)  # (to find the nearest place of an original far off takes the longest, and is for nothing)
+        may = about / (1.0 + ABOUT) - slack <= about.min(1, keepdims=True)
+        rough = np.full(about.shape, np.inf)
+        for k, s in enumerate(self.sources):
+            rough[may[:, k], k] = s.rough(q[may[:, k]])
         return rough - slack <= rough.min(1, keepdims=True)
 
     def roughly(self, q):
