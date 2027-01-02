@@ -5425,7 +5425,7 @@ index 84abc14c4..fb75e01f3 100644
 +  };
 +}
 diff --git a/src/data/motion/woundTuning.ts b/src/data/motion/woundTuning.ts
-index 939c42d9d..0e464a926 100644
+index 939c42d9d..7bdbc328e 100644
 --- a/src/data/motion/woundTuning.ts
 +++ b/src/data/motion/woundTuning.ts
 @@ -27,11 +27,16 @@ export const JOLT = {
@@ -5511,8 +5511,8 @@ index 939c42d9d..0e464a926 100644
 + * breath heaves in it, he shakes, and no two parts of him at one time. Degrees for a plain wound, and turns a second of a man's.
 + */
 +export const HELD_HURT = {
-+  sinks: 0.42, // how much of its way its trunk goes on, in what it does of its own about it, while that lasts...
-+  from: 0.45, // ...so much of that from short of where it was to go, and the rest past it
++  sinks: 0.34, // how much of its way its trunk goes on, in what it does of its own about it, while that lasts...
++  from: 0.25, // ...so much of that from short of where it was to go, and the rest past it
 +  counts: 0.1, // of a stroke's time: what is held for less than that is not held, and neither sinks nor tires as much
 +  tires: 0.42, // and how much of theirs its limbs come back of themselves
 +  gives: { hips: 0.6, chest: 0.5, head: -0.4, arms: -0.35 }, // and so its answer: its knees and its back go on giving under it, and the while its head comes up again and its arms let go of it by and by (less than none: so much of its way back)
