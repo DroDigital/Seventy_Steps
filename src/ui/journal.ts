@@ -149,7 +149,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
   if (wonders(g)) { // what he goes about with since the night of the thing in the sky: a question, and it leads nowhere (docs/OUTSIDENESS.md 4.6)
     const leaf = sungPage(g) ? 'sung' : 'diary';
     const { title: named, asks } = wonderOf();
-    const row = button(list, named, () => openLeaf(leaf), true, t(LEAVES[leaf].open), asks);
+    const row = button(list, named, () => openLeaf(leaf), true, t(LEAVES[leaf].open));
     pictured(row, mark('quill'));
     put(row, { kicker: t('ways.own'), title: named, subtitle: asks, body: (host) => LEAVES[leaf].write(host, g) });
   }
@@ -211,7 +211,7 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
     const row = button(list, named(g), () => openLeaf(leaf), true, t(hint));
     pictured(row, mark('quill'));
     if (leaf === 'stood' && followsUntold(g)) box(row, 'held on', t('journal.tracked'), 'span'); // (the map leads to somebody who is named on it)
-    const spec: InspectSpec = { kicker: t('ways.head'), title: named(g), body: (host) => write(host, g), atEnd: true };
+    const spec: InspectSpec = { kicker: t('ways.head'), title: named(g), body: (host) => write(host, g), atEnd: leaf !== 'sung' }; // (a rhyme is read from its first line)
     first ??= spec;
     tagInspect(row, spec);
   }

@@ -1,12 +1,13 @@
 /**
  * How *What Is Sung*, the pages that were read aloud, and what has come of it at an Elder Sign look (ui/sungPage.ts, ui/diaryPage.ts, ui/signRoadPage.ts): leaves of his notebook (waysCss.ts). The rhyme stands
- * in one column, its second lines set in, and where he was in the other, small, in the same hand; on a narrow leaf, and in the journal, under it.
+ * in one column, its second lines set in, and where he was in the other, small, in the same hand; where a leaf has no room for both, and in the journal, under it.
  */
 
 import { FELL_SERIF } from './hudKit';
 
 export const sungCss = (): string => `
-[data-menu] .sung .couplet{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:1.3em;margin-bottom:var(--rule)}
+[data-menu] .sung .couplet{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:1.5em;margin-bottom:var(--rule)}
+[data-menu] .sung .lines{flex:0 1 auto;max-width:100%}
 [data-menu] .sung .couplet:last-child{margin-bottom:0}
 [data-menu] .sung .skymap{width:12.6em;height:calc(var(--rule)*4);margin:0 auto var(--rule);color:#3a3843}
 [data-menu] .sung .skymap svg{display:block;width:100%;height:100%;overflow:visible}
@@ -14,8 +15,7 @@ export const sungCss = (): string => `
 [data-menu] .sung .verse+.verse{padding-left:1.5em}
 [data-menu] .sung .verse .own{display:block;font-size:.8em;line-height:calc(var(--rule)/.8);color:#3c3029;white-space:normal}
 [data-menu] .sung .blank .rule{display:inline-block;max-width:100%;height:.95em;box-sizing:border-box;border-bottom:.11em dotted #3b3340b8;vertical-align:baseline}
-[data-menu] .sung .where{font-size:.84em;line-height:calc(var(--rule)/.84);color:#3a2e27}
-[data-menu] .sung .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-menu] .sung .where{flex:1 1 9.5em;font-size:.84em;line-height:calc(var(--rule)/.84);color:#3a2e27}
 [data-menu] .sung.small .couplet{display:block;margin-bottom:.4em}
 [data-menu] .diary .entry{margin-top:var(--rule)}
 [data-menu] .diary>:first-child{margin-top:0}
@@ -27,4 +27,5 @@ export const sungCss = (): string => `
 [data-menu] .come .said{margin:2px 0 10px;font-style:italic;font-size:15.5px;line-height:1.45;opacity:.86}
 [data-menu] .come .both{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 26px}
 [data-menu] .come .side p{margin:3px 0 0;font-size:15.5px;line-height:1.45}
-@container menu (max-width:560px){[data-menu] .sung .couplet{display:block}[data-menu] .sung .verse{white-space:normal}[data-menu] .sung .where{padding-left:1.5em}}`;
+[data-menu] .sung.small .verse{white-space:normal}
+@container menu (max-height:440px){[data-menu] .sung .skymap{height:calc(var(--rule)*3);margin-bottom:.1em}}`;

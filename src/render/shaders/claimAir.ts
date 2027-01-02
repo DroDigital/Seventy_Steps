@@ -107,7 +107,10 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
   float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * claimFbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
   gaps = mix(gaps, 0.35 + 0.65 * gaps, exp(-a * a * 9.0)) * (1.0 - 0.45 * smoothstep(0.5, 1.5, a)); // (most of it about the point, behind the limbs)
-  float folds = 0.18 + 0.72 * smoothstep(0.36, 0.66, mix(fine, claimFbm(q * 3.4 - by * 3.6 + claimFolds), 0.75)); // (a wide gap is no flat disc: what one sees in it lies in folds)
+  vec2 fold = q * 3.4 - by * 3.6 + claimFolds;
+  float lies = claimFbm(fold), nearer = claimFbm(fold + normalize(claimWoven - q + 1e-4) * 0.3);
+  float faces = 0.3 + 1.4 * clamp(0.5 + (nearer - lies) * 7.0, 0.0, 1.0); // (what of it faces the point has its light, and what is turned from it is black)
+  float folds = (0.18 + 0.72 * smoothstep(0.36, 0.66, mix(fine, lies, 0.75))) * faces; // (a wide gap is no flat disc: what one sees in it lies in folds)
   float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.04 + 1.5 * gaps * gaps * folds, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
   float fades = exp(-a * uClaimHow.x);
   vec3 air = mix(uClaimAir[0], uClaimAir[1], turned) * fades + mix(uClaimOut[0], uClaimOut[1], turned) * exp(-a * 0.55) * (1.0 - fades) + uClaimLow * turned * exp(-max(d.y, 0.0) * 5.5);

@@ -8,6 +8,7 @@ import { STIR_DEFS, STIR_KINDS, STIRS, type Worth } from '../src/data/limbStirs'
 import type { HitDef } from '../src/data/moves';
 import { NPCS } from '../src/data/npcs';
 import { REGIONS } from '../src/data/regions';
+import { SHUT_INS } from '../src/data/shutIns';
 import { STANDING, type Standing } from '../src/data/standing';
 import { WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { comes, comesIf, companyHeard, companyMean, companySystem, grownTo, hangsOnHim, visitNow } from '../src/systems/company';
@@ -343,7 +344,7 @@ describe('in their midst, at the last step', () => {
 });
 
 describe('the small signs of somebody he stood by', () => {
-  const WHO = NPCS.map(({ id }) => id);
+  const WHO = [...NPCS, ...SHUT_INS].map(({ id }) => id);
 
   it('are one thing to a kind of person, and the same one always', () => {
     for (const who of WHO) {
@@ -358,7 +359,7 @@ describe('the small signs of somebody he stood by', () => {
     const s = scene(1);
     registerCompanySigns(s.g);
     const who = WHO.find((w) => !shutInSpot(w))!;
-    const e = s.g.ecs.create();
+    const e = s.g.ecs.spawn();
     s.g.ecs.c.npc.set(e, who);
     s.g.ecs.c.transform.set(e, structuredClone(s.g.ecs.c.transform.get(s.me)!));
     const on = (n: number): void => {

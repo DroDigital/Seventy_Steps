@@ -28,7 +28,7 @@ function writeLine(leaf: HTMLElement, line: StoodLine, at: number): void {
   thing.innerHTML = markOf(line.mark, LEAN[at % LEAN.length]);
   const name = box(p, 'name', '', 'p');
   el(name, line.struck ? 's' : 'span', line.name);
-  if (line.struck) box(name, 'unseen', ` (${t('stood.gone')})`, 'span'); // (for whoever has the page read to them: the stroke is not heard)
+  if (line.struck) Object.assign(box(name, '', '', 'span'), { role: 'img', ariaLabel: t('stood.gone') }); // (for whoever has the page read to them: the stroke is not heard)
   for (const text of line.text) el(p, 'p', text);
 }
 

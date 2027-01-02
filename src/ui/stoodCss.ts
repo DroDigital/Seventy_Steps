@@ -46,8 +46,7 @@ export const stoodCss = (): string => `
 [data-menu] .stood .name{font-size:1.14em;line-height:calc(var(--rule)/1.14);color:#211f29;-webkit-text-stroke:.02em #211f29}
 [data-menu] .stood s{text-decoration:none;padding:0 .22em;margin:0 -.22em;background:${STRUCK} no-repeat 0 54%/100% .6em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 [data-menu] .stood .struck .thing{opacity:.6}
-[data-menu] .stood .struck :is(.name,p){color:#413d46;-webkit-text-stroke:0}
-[data-menu] .stood .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-menu] .stood .struck :is(.name,p){color:#37333d;-webkit-text-stroke:0}
 [data-menu] .stood .stoodfoot{position:relative;margin:0 0 .1em}
 [data-menu] .stood .slip{position:relative;display:table;box-sizing:border-box;max-width:100%;margin:.1em 0 calc(var(--rule)*.5) -.5em;padding:.34em 2.1em .36em .95em;font:italic 1.02em/1.25 ${FELL_SERIF};letter-spacing:.01em;color:#1f1913;background:linear-gradient(97deg,#d6cba9,#cabd98 60%,#bfb18b);box-shadow:0 .1em .28em #22170c80;transform:rotate(-.9deg);clip-path:polygon(-2% -20%,102% -20%,102% 140%,-2% 140%)}
 [data-menu] .stood .slip::before{content:'';position:absolute;right:.35em;top:-.18em;width:1.5em;height:1.5em;background:${PIN} no-repeat center/contain}

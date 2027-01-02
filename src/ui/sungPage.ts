@@ -21,8 +21,10 @@ const lengthOf = (text: string): number => Math.round(text.length * 3.9) / 10;
 function writeLine(host: HTMLElement, line: SungLine): void {
   const p = box(host, line.heard ? 'verse' : 'verse blank', '', 'p');
   if (!line.heard) {
-    box(p, 'rule', '', 'span').style.width = `${lengthOf(line.text)}em`;
-    return void box(p, 'unseen', t('sung.blank'), 'span');
+    const rule = box(p, 'rule', '', 'span');
+    rule.style.width = `${lengthOf(line.text)}em`;
+    rule.setAttribute('role', 'img'); // (for whoever has the page read to them: a rule is not heard)
+    return rule.setAttribute('aria-label', t('sung.blank'));
   }
   const words = el(p, 'span', line.text);
   words.lang = 'en';
