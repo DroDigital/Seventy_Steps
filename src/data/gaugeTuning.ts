@@ -41,6 +41,8 @@ export const PHIAL_MOVES = {
   lets: 0.45,
   /** How fast it comes into sight and out of it. */
   seen: 0.13,
+  /** What takes hold at one blow is to be seen so far from its first frame: that one he must not miss. */
+  springs: 0.75,
   /** The heart's strokes a second, by how full it is or how much is left: it slows as the wound runs out. */
   beats: [1.0, 2.2],
   /** With *Reduced motion* it stands at this moment. */
