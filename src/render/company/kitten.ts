@@ -224,11 +224,12 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     }
     // he stands: it keeps him company, in its own way
     w.eyes = Math.sin(t * 0.37 + w.body.seed * 9) > -0.35 ? his() : null;
-    if (far > 3.2 || far < 0.8) {
+    if (far > 3.2 || far < 0.8 || (front > 0 && Math.abs(side) < 0.45 && w.settled)) {
       const a = far > 0.3 ? Math.atan2(w.x - me.x, w.z - me.z) : way;
-      const to = Math.abs(wrapAngle(a - way)) > 1.5 ? way + Math.sign(wrapAngle(a - way)) * 0.9 : a; // (where he may see it, and not behind the lens)
+      const o = wrapAngle(a - way);
+      const to = way + (o < 0 ? -1 : 1) * Math.max(0.55, Math.min(1.15, Math.abs(o))); // (where he may see it: not behind the lens, nor with himself before it)
       m.next = 4;
-      return w.go(me.x + Math.sin(to) * 1.9, me.z + Math.cos(to) * 1.9, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
+      return w.go(me.x + Math.sin(to) * 1.75, me.z + Math.cos(to) * 1.75, far > 6 ? run * 0.6 : pace * 1.25, 0.2);
     }
     const notion = (w.body.seed * 13 + m.since * 0.37) % 1;
     m.next = 5 + 6 * notion;
@@ -391,8 +392,8 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     const { w } = m;
     brought = null;
     if (v.sign) { // it sat on the other side of the Elder Sign, as he got up
-      const a = ahead();
-      const at = [0, 0.25, -0.25, 0.5, -0.5, 0.9, -0.9].flatMap((o) => [2.6, 2.1, 3.2].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).find((p) => footAt(g, p.x, p.z, 0.25) !== null);
+      const a = ahead(); // (beside the line from the lens through him, or he himself would hide it; the lantern's side first)
+      const at = [0.62, -0.55, 0.85, -0.8, 1.1, -1.1, 0.4, -0.4].flatMap((o) => [2.3, 1.9, 2.8].map((d) => ({ x: me.x + Math.sin(a + o) * d, y: 0, z: me.z + Math.cos(a + o) * d }))).find((p) => footAt(g, p.x, p.z, 0.25) !== null);
       if (!at) return void (known = -1);
       w.put({ ...at, y: g.world.ground(at.x, at.z) }, Math.atan2(me.x - at.x, me.z - at.z));
       w.eyes = his();

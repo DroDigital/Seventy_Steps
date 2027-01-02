@@ -21,8 +21,8 @@ type Bed = keyof typeof L.beds;
 const BEDS = Object.keys(L.beds) as Bed[];
 
 export interface LeafBed {
-  /** Each frame: the listener at (x, z), the time, the wind's strength (worldUniforms.uWind), the rain (0..1) and whether a roof is over them. */
-  set(x: number, z: number, time: number, wind: number, rain: number, inside: boolean): void;
+  /** Each frame: the listener at (x, z), the time, the wind's strength (worldUniforms.uWind), the rain (0..1) and whether a roof is over them; `share`: what is left of it all in a silence (claimQuiet.ts). */
+  set(x: number, z: number, time: number, wind: number, rain: number, inside: boolean, share?: number): void;
 }
 
 export interface Stand {
@@ -143,7 +143,7 @@ export function createLeafBed(e: AudioEngine, sampler: Sampler, right: { x: numb
     };
   });
   return {
-    set(x, z, time, wind, rain, inside) {
+    set(x, z, time, wind, rain, inside, share = 1) {
       if (!apply) return;
       if (measured < 0 || time - measured > L.every || time < measured) [stand, measured] = [standAt(x, z), time];
       const all = stand.broad + stand.conifer;
@@ -153,11 +153,12 @@ export function createLeafBed(e: AudioEngine, sampler: Sampler, right: { x: numb
       }
       const gust = gustAt(time, x, z);
       const lean = stand.side[0] * right.x + stand.side[1] * right.z; // + : the trees stand to the listener's right
-      apply(leafLevels(stand, gust, wind, rain, inside), Math.max(-1, Math.min(1, lean)));
+      const l = leafLevels(stand, gust, wind, rain, inside);
+      apply(share < 1 ? { ...l, canopy: l.canopy * share, pines: l.pines * share, boughs: l.boughs * share } : l, Math.max(-1, Math.min(1, lean)));
       const dt = lastTime < 0 || time < lastTime ? 0 : Math.min(0.25, time - lastTime);
       lastTime = time;
       if (time < lastCreak) lastCreak = -Infinity;
-      if (!inside && stand.trunks.length && creaks(all, gust, wind, time - lastCreak, dt, Math.random())) {
+      if (!inside && share > 0.9 && stand.trunks.length && creaks(all, gust, wind, time - lastCreak, dt, Math.random())) {
         lastCreak = time;
         const tr = stand.trunks[Math.floor(Math.random() * stand.trunks.length)];
         onCreak({ x: tr.x, y: tr.y + L.creak.height, z: tr.z }, (0.55 + 0.45 * gust) * (1 - 0.4 * Math.min(1, rain)));

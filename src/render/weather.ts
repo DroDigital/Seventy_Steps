@@ -120,7 +120,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
       const kind = w?.kind;
       const skin = (over.skin = skinOf(g.overworld?.region)); // (round 80: the land's own matter)
       const blow = windOfSkin(skin, kind, amount);
-      worldUniforms.uWind.value = blow.sway; // the trees and the grass bend with it (round 34)
+      worldUniforms.uWind.value = blow.sway * (0.05 + 0.95 * CLAIM_QUIET.wind); // the trees and the grass bend with it (round 34); in the silence about the thing in the night sky they stand still (2027-01-02)
       turnWind(g.overworld?.region ?? undefined, dt, worldUniforms.uWindDir.value); // round 125: down the realm's own wind, turned to slowly (render/windField.ts)
       wind.x = blow.slant;
       wind.z = blow.slant * 0.4;

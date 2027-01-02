@@ -21,6 +21,7 @@ uniform float uClaimBare; // 1: it is its lines alone, and nothing else in the s
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
 const vec2 claimWoven = vec2(9.0, 2.5); // which piece of the smoke lies about the point: chosen by eye, so that nothing round and dark stands in its light
+const vec2 claimFolds = vec2(12.5, 7.3); // ...and how what is seen through its gaps after the change lies in folds
 // Its smoke is woven of the lattice that the mist and the clouds are woven of (render/mistNoise.ts), whose threads lie the same on every machine: what is composed here
 // is composed for everybody. (The sky's own \`fbm\` rests on a sine, and no two makers of graphics cards have the same.)
 float claimFbm(vec2 p) {
@@ -106,8 +107,8 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
   float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * claimFbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
   gaps = mix(gaps, 0.35 + 0.65 * gaps, exp(-a * a * 9.0)) * (1.0 - 0.45 * smoothstep(0.5, 1.5, a)); // (most of it about the point, behind the limbs)
-  float folds = 0.16 + 0.74 * smoothstep(0.34, 0.68, mix(fine, claimFbm(q * 5.0 - by * 4.0 + 8.8), 0.6)); // (a wide gap is no flat disc: what one sees in it lies in folds)
-  float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.05 + 1.9 * gaps * gaps * folds, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
+  float folds = 0.18 + 0.72 * smoothstep(0.36, 0.66, mix(fine, claimFbm(q * 3.4 - by * 3.6 + claimFolds), 0.75)); // (a wide gap is no flat disc: what one sees in it lies in folds)
+  float torn = mix(1.0, mix(0.1 + 1.8 * clots, 0.04 + 1.5 * gaps * gaps * folds, turned), uClaimHow.y); // (what comes is thicker than what was: one sees it only where it is torn open)
   float fades = exp(-a * uClaimHow.x);
   vec3 air = mix(uClaimAir[0], uClaimAir[1], turned) * fades + mix(uClaimOut[0], uClaimOut[1], turned) * exp(-a * 0.55) * (1.0 - fades) + uClaimLow * turned * exp(-max(d.y, 0.0) * 5.5);
   vec3 lit = col * mix(vec3(1.0), uClaimSky, uClaim.x) + air * meet * uClaim.x * clear * torn * shafts;

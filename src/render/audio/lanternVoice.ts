@@ -11,6 +11,7 @@ import { BARED, LANTERN_VOICE as V, OIL_SOUNDS } from '../../data/lanternSounds'
 import { SAMPLE_SETS } from '../../data/samples';
 import { SIM } from '../../data/tuning';
 import { lanternLit, lanternOf } from '../../systems/lanternLight';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { LANTERN_NOW } from '../lantern';
 import { lanternLifeGain } from '../lanternLife';
 import type { AtmAudioContext, AtmAudioPart } from './atmosphereAudio';
@@ -89,7 +90,7 @@ export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<Atm
     }
     if (!mine || !oil) return;
     const gain = OIL_SOUNDS[oil].burns!.gain * (hooded ? V.hooded.level : 1);
-    mine.level.gain.setTargetAtTime(quiet ? 0 : gain, now, V.ease);
+    mine.level.gain.setTargetAtTime(quiet ? 0 : gain * CLAIM_QUIET.lamp, now, V.ease);
     mine.flick.gain.setTargetAtTime(lanternLifeGain(g) * (V.flick[0] + V.flick[1] * Math.min(1.4, LANTERN_NOW.light)), now, V.quick);
     mine.dull.frequency.setTargetAtTime(hooded ? V.hooded.cutoff : V.open, now, 0.08);
     mine.bend(e.detune);
