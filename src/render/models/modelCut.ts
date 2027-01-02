@@ -260,7 +260,8 @@ function gone(model: CreatureModel, flesh: Flesh, l: Length, p: Parting, out: V)
   const n = model.bones.length;
   const [here, there] = [new Uint32Array(n), new Uint32Array(n)];
   const used = new Uint8Array(flesh.verts);
-  for (const v of flesh.index) used[v] = 1;
+  const { index } = flesh;
+  for (let k = 0; k < index.length; k++) used[index[k]] = 1;
   for (let v = 0; v < flesh.verts; v++) if (used[v]) (p.far[v] > 0 ? there : here)[flesh.strong[v]]++;
   const off = new Uint8Array(n);
   const at = p.rings[0].middle;

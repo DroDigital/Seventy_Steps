@@ -245,9 +245,13 @@ function ringsOf(flesh: Flesh, d: Float32Array): Ring[] {
     }
     return n;
   };
-  for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]];
-    const [pa, pb, pc] = [d[a] > 0, d[b] > 0, d[c] > 0];
+  for (let t = 0; t < index.length; t += 3) { // (a limb may be tried at a dozen places, every triangle of the body each time: nothing is made for one that the field does not cross)
+    const a = index[t];
+    const b = index[t + 1];
+    const c = index[t + 2];
+    const pa = d[a] > 0;
+    const pb = d[b] > 0;
+    const pc = d[c] > 0;
     if (pa === pb && pb === pc) continue;
     const [o, q, r] = pb === pc ? [a, b, c] : pa === pc ? [b, c, a] : [c, a, b]; // (the one that is alone on its side)
     const [m, n] = d[o] > 0 ? [pointAt(q, o), pointAt(r, o)] : [pointAt(o, q), pointAt(o, r)];
@@ -337,7 +341,8 @@ function clumps(flesh: Flesh, parted: (a: number, b: number) => boolean): (v: nu
     return v;
   };
   for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
-    const [a, b] = [index[t + k], index[t + ((k + 1) % 3)]];
+    const a = index[t + k];
+    const b = index[k === 2 ? t : t + k + 1];
     if (!parted(a, b)) up[root(a)] = root(b);
   }
   for (let v = 0; v < verts; v++) up[v] = root(v);
@@ -397,8 +402,12 @@ export function part(flesh: Flesh, parting: Parting, back: (p: V) => number = ()
   }
   const { index, raw } = flesh;
   for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [index[t], index[t + 1], index[t + 2]];
-    const [pa, pb, pc] = [far[a] > 0, far[b] > 0, far[c] > 0];
+    const a = index[t];
+    const b = index[t + 1];
+    const c = index[t + 2];
+    const pa = far[a] > 0;
+    const pb = far[b] > 0;
+    const pc = far[c] > 0;
     if (pa === pb && pb === pc) {
       const h = halves[pa ? 1 : 0];
       (t < raw ? h.skin : h.raw).push(a, b, c);
