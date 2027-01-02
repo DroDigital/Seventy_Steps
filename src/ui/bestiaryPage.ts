@@ -6,12 +6,13 @@
  */
 
 import { story, t } from '../core/i18n';
-import { HABITS, leavesLine, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
+import { bringsLine, HABITS, leavesLine, temperLine, TIER_NAMES, tierKind, weaknessLine, wherever } from '../data/bestiaryFacts';
 import { FIELD_NOTES } from '../data/bestiaryNotes';
 import { ENTITIES, variantOf } from '../data/registry';
 import { TIERS, type EntityDef } from '../data/schema';
 import { modelled } from '../render/beastStage';
 import type { Game } from '../systems/components';
+import { attacksOf } from '../systems/creatures';
 import { OTHER_BODY } from '../systems/insight';
 import { beastIcon, isPictured } from './beastView';
 import { empty } from './journalKit';
@@ -38,7 +39,8 @@ export function shapesOf(g: Pick<Game, 'overworld'>, e: EntityDef): Shape[] {
 }
 
 function creatureSpec({ e, key, how }: Shape): InspectSpec {
-  const weak = weaknessLine(e);
+  const weak = [weaknessLine(e), temperLine(e)].filter(Boolean).join(' ');
+  const brings = bringsLine(attacksOf(e));
   const leaves = leavesLine(e.id);
   return {
     kicker: how ? `${tierKind(e.tier)} · ${how}` : tierKind(e.tier),
@@ -48,6 +50,7 @@ function creatureSpec({ e, key, how }: Shape): InspectSpec {
     note: story(FIELD_NOTES[e.id] ?? ''),
     body: (host) => {
       box(host, 'aside', t(HABITS[e.behavior.archetype]));
+      if (brings) box(host, 'aside', brings);
       if (weak) box(host, 'aside weak', weak);
       if (e.shunsLight) box(host, 'aside', t('beast.shuns'));
       if (leaves) box(host, 'aside', leaves);

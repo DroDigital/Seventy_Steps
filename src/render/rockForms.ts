@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { createRng, type Rng } from '../core/rng';
 import type { PropLook, RockForm } from '../data/propLooks';
+import type { WorkForm } from '../data/works';
 import type { Prop } from '../world/props';
 import { tileUv, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
@@ -179,7 +180,7 @@ function orb(p: Prop, rng: Rng, c: Rgb): THREE.BufferGeometry {
 }
 
 /** A rock of `form` in the realm's look; `c` the region's stone. */
-export function rockOf(form: RockForm, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
+export function rockOf(form: Exclude<RockForm, WorkForm | 'drum'>, p: Prop, rng: Rng, c: Rgb, look: PropLook): Piece[] {
   const mat = look.rockMat ?? 'stone';
   const geo = ((): THREE.BufferGeometry => {
     switch (form) {

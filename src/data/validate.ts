@@ -4,6 +4,7 @@
  * number is in range. Returns a list of problems; empty means the registry is sound.
  */
 
+import { AFFLICTION_IDS } from './afflictions';
 import { ARCHETYPES } from './archetypes';
 import { assetOwner, ownAssetName, OWN_ASSET } from './modelAssets';
 import { REGIONS } from './regions';
@@ -114,6 +115,9 @@ function checkDef(report: Report, d: EntityDef, ids: ReadonlySet<string>, varian
   num(report, 'sanityDamage', s.sanityDamage, 0, 30);
   for (const t of [...(d.resist ?? []), ...(d.weak ?? [])]) if (!has(DAMAGE_TYPES, t)) report(`unknown damage type ${t}`);
   if (d.resist?.some((t) => d.weak?.includes(t))) report('resists and is weak to the same damage type');
+  const tempers = [...(d.frail ?? []), ...(d.hardy ?? []), ...(d.immune ?? [])];
+  for (const a of tempers) if (!has(AFFLICTION_IDS, a)) report(`unknown affliction ${a}`);
+  if (new Set(tempers).size !== tempers.length) report('takes one affliction in two ways');
   num(report, 'drops.echoes', d.drops.echoes, 0, 50000, true);
   num(report, 'insightOnSight', d.insightOnSight, 0, 5, true);
   if (!variant) {

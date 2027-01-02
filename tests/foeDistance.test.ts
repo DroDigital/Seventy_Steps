@@ -47,6 +47,7 @@ describe('the enemies that work from afar', () => {
         let [inside, shots, all] = [0, 0, 0];
         for (let i = 0; i < 3600; i++) {
           stepGame(g, emptyInput());
+          if (g.player.held) continue; // (the wraith has hold of him: it is where he is)
           for (const e of foes) {
             const a = c.actor.get(e)!;
             if (a.move && a.frame === 1 && isAfar(a.move)) shots++;
