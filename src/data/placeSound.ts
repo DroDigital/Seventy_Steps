@@ -85,6 +85,7 @@ export interface PlaceZone {
   readonly things?: readonly PlaceThing[];
   readonly spots?: readonly PlaceSpot[];
   readonly haunts?: readonly PlaceHaunt[];
+  readonly shown?: readonly PlaceSoundId[]; // what is heard as it is seen (2027-01-02: render/gulf/wings.ts says when and where): fetched while the investigator is here
   readonly matter: Matter;
 }
 

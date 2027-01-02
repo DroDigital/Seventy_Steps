@@ -4,19 +4,25 @@
  * the dev server running (`npm run dev`).
  *
  *   node tools/wonder_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--phase 0.35] [--weather clear] [--mind 100] [--run 6] [--frames 1 --gap 500] [--info stats.jsonl]
- *        [--at sign:out:bear] [--quick | --near 1 --settle 2] <wonder>[/<view>] ...
+ *        [--at sign:out:bear | --at x:z] [--walk | --sprint] [--quick | --near 1 --settle 2] <wonder>[/<view>] ...
  *
  * A wonder: `medusae`, `great` and whatever else `window.life.wonders.places()` names. A view: `play[:out[:bear[:pitch[:nth]]]]`, `out` metres before it (9), from `bear` degrees round it, the camera
  * `pitch` radians down, before the `nth` of them; `free[:out[:bear[:up[:fov[:nth]]]]]`, an eye of the tool's own, `up` metres higher than the thing it looks at. `--run` seconds of the game go by first; `--frames`
- * takes that many, `--gap` milliseconds of the game apart. `--mind` holds his sanity there.
+ * takes that many, `--gap` milliseconds of the game apart. `--mind` holds his sanity there. `--walk` has him walk on (or `--sprint` run) while the frames are taken: for how a wonder gives way to him.
  */
 
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { blind, drawn, frameInfo, lap, made, openGame, PAGE_FLAGS, pageOptions, settle } from './shot_page.mjs';
 
-/** Where each is looked for: a sign, metres out from its stone, radians off the straight way out. */
+/** Where each is looked for: a sign, metres out from its stone, radians off the straight way out; or a place on the map, [x, z]. */
 const WHERE = {
-  medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0],
+  medusae: ['dream_hatheg', 20, 0], great: ['dream_hatheg', 20, 0], flock: ['hub_quad', 0, 0], throng: ['prov_kingsport', 0, 0],
+  upwater: ['rlyeh_door', 20, 0], uppool: ['rlyeh_door', 20, 0], shapes: ['beyond_shore', 24, 0], smallshapes: ['beyond_shore', 24, 0], bubbles: ['beyond_shore', 24, 0], ink: ['hub_quad', 20, 0], dream: ['dream_wood', 20, 0],
+  elmo: [-306, 130], fireflies: [-395, 765], oaks: ['dream_wood', 20, 0], seaglow: [1046, 714], foxfire: [145, 874], gardens: ['yuggoth_pitch', 20, 0],
+  lice: ['rlyeh_door', 20, 0], marsh: [-300, 840], shoal: [1046, 714], lakefish: [894 + 0, 800], dolphins: ['rlyeh_door', 20, 0], devils: ['mountains_camp', 20, 0], memory: ['pnakotus_camp', 20, 0], dispersed: ['knyan_serpents', 20, 0],
+  pigeons: [864, 200], flight: [864, 200], church: [852, 200], magah: ['dream_hatheg', 20, 0], magahflight: ['dream_hatheg', 20, 0],
+  cloaks: [-306, 130], whites: ['dream_hatheg', 20, 0],
+  penguins: ['mountains_camp', 40, 0], sledging: ['mountains_camp', 40, 0], peering: ['mountains_camp', 40, 0], highbirds: ['knyan_serpents', 20, 0],
 };
 
 const args = process.argv.slice(2);
@@ -31,6 +37,7 @@ const info = flag('--info', '');
 const at = flag('--at', '');
 const page0 = pageOptions(args);
 const taken = new Set(['--url', '--phase', '--mind', '--run', '--weather', '--frames', '--gap', '--info', '--at', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
+const goes = args.includes('--walk') || args.includes('--sprint');
 const asked = args.slice(1).filter((a) => !a.startsWith('--') && !taken.has(a));
 mkdirSync(out, { recursive: true });
 
@@ -65,12 +72,19 @@ await page.evaluate(async ({ phase, weather, mind }) => {
 }, { phase, weather, mind });
 lap('ready');
 
+/** His keys: made in the page and not by the browser, and with no sound to be had, for a real key starts the game's (tools/shot_page.mjs). */
+const press = (down) => page.evaluate(([on, run]) => {
+  window.AudioContext = class { constructor() { throw new Error('silent'); } };
+  for (const code of run ? ['ShiftLeft', 'KeyW'] : ['KeyW']) window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code }));
+}, [down, args.includes('--sprint')]);
+
 let here = '';
 for (const ask of asked) {
   const [wonder, view = 'play'] = ask.split('/');
   const [kind, ...n] = view.split(':');
   const num = n.map((v) => (v === '' ? undefined : Number(v)));
-  const [sign, off, bear] = at ? at.split(':').map((v, i) => (i ? Number(v) : v)) : (WHERE[wonder] ?? (() => { throw new Error(`no such wonder: ${wonder}`); })());
+  const spot = at ? at.split(':').map((v) => (Number.isFinite(Number(v)) ? Number(v) : v)) : (WHERE[wonder] ?? (() => { throw new Error(`no such wonder: ${wonder}`); })());
+  const [sign, off, bear] = spot;
   await blind(page, true);
   if (here !== `${sign}:${off}:${bear}`) {
     here = `${sign}:${off}:${bear}`;
@@ -79,16 +93,20 @@ for (const ask of asked) {
       const { teleport, discover, signPlace } = await import('/src/systems/checkpoints.ts');
       const { worldLayout } = await import('/src/world/placements.ts');
       for (const s of worldLayout().signs) discover(g, s.id);
-      const s = signPlace(sign);
-      const yaw = Math.atan2(s.x - s.rest.x, s.z - s.rest.z) + Math.PI + (bear || 0);
-      const p = { x: s.rest.x + Math.sin(yaw) * (off || 0), z: s.rest.z + Math.cos(yaw) * (off || 0) };
+      let [p, yaw] = [{ x: sign, z: off }, 0];
+      if (typeof sign === 'string') {
+        const s = signPlace(sign);
+        yaw = Math.atan2(s.x - s.rest.x, s.z - s.rest.z) + Math.PI + (bear || 0);
+        p = { x: s.rest.x + Math.sin(yaw) * (off || 0), z: s.rest.z + Math.cos(yaw) * (off || 0) };
+      }
       window.__cam = null;
       teleport(g, { ...p, yaw });
       window.world.update(p.x, p.z, 300000);
     }, { sign, off, bear });
     await made(page);
   }
-  await page.waitForTimeout(1500);
+  await page.waitForFunction((w) => window.life.wonders.places()[w]?.length, wonder, { timeout: 20000, polling: 250 }).catch(() => {}); // (it is worked out a little at a time)
+  await page.waitForTimeout(500);
   const found = await page.evaluate(async ({ wonder, kind, num }) => {
     const g = window.game;
     const { teleport } = await import('/src/systems/checkpoints.ts');
@@ -115,8 +133,10 @@ for (const ask of asked) {
     return it;
   }, { wonder, kind, num });
   if (!found) { console.log(`${ask}: none about`); continue; }
+  await page.evaluate((name) => window.life.wonders.call(name), wonder); // (one that comes but now and then comes now)
   await page.waitForTimeout(run * 1000);
   await settle(page, page0.settle);
+  if (goes) await press(true);
   for (let k = 0; k < frames; k++) {
     if (k) { await blind(page, true); await page.waitForTimeout(gap); await blind(page, false); await drawn(page, 2); }
     const shot = await page.evaluate(() => {
@@ -130,6 +150,7 @@ for (const ask of asked) {
     writeFileSync(`${out}/${key}.png`, Buffer.from(shot.png.split(',')[1], 'base64'));
     if (info) appendFileSync(info, JSON.stringify({ key, mean: shot.mean, ...(k ? {} : await frameInfo(page)) }) + '\n');
   }
+  if (goes) await press(false);
   lap(ask);
   console.log(ask);
 }
