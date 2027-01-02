@@ -33,6 +33,8 @@ import { worldUniforms } from './worldMaterial';
 const CAPACITY = 160; // ribbons: two to a beam, two to a segment of a bolt of lightning
 const FLASH = 0.42; // seconds a fired beam lingers (round 59: at 0.26 s, thinning from the first frame, it was gone before it was seen)
 const HOLD = 0.3; // of which it holds at its full width before it thins
+const AURA = 2.8; // how much wider than a beam the glow about it is...
+const BEADS = { pattern: BEAM_PATTERNS.indexOf('beads'), aura: 1.7, half: 0.95 }; // ...but about marks that run out along it only so much: each is round, and half so many metres long
 const SHAFT = BEAM_PATTERNS.indexOf('shaft');
 const RIBBONS = BEAM_PATTERNS.indexOf('ribbons');
 const OPENS: readonly number[] = [SHAFT, RIBBONS]; // those with no aura, that open from a brow's or a palm's width to their own (`MOUTH`)
@@ -84,6 +86,7 @@ varying vec2 vAcross;
 varying float vFog;
 varying vec3 vStyle;
 ${LAID_GLSL}
+const float BEAD = ${BEADS.half.toFixed(2)};
 void main() {
   float along = vAcross.y;
   float x = vAcross.x;
@@ -93,8 +96,11 @@ void main() {
   if (pat > 0.5 && pat < 1.5) { // braid: two strands that cross
     float ph = along * 2.2 - uTime * 8.0;
     x = min(abs(x - 0.55 * sin(ph)), abs(x + 0.55 * sin(ph))) * 2.1;
-  } else if (pat > 1.5 && pat < 2.5) { // beads: marks running out along it
-    beads = 0.18 + 0.82 * smoothstep(0.35, 0.85, sin(along * 2.4 - uTime * 15.0));
+  } else if (pat > 1.5 && pat < 2.5) { // beads: marks running out along it on a thread, each round and falling away on every side (2027-01-02: cut across its whole width, they were squares)
+    float bead = length(vec2(x, (fract((along * 2.4 - uTime * 15.0) / 6.2832) - 0.5) * 2.618 / BEAD));
+    float thread = abs(x) * 3.4;
+    beads = bead < thread ? 1.0 : 0.7;
+    x = min(bead, thread);
   } else if (pat > 2.5 && pat < 3.5) { // arc: a crackle that jumps
     x += 0.5 * sin(along * 5.1 + uTime * 61.0) * sin(along * 2.3 - uTime * 43.0);
     rag *= 3.0;
@@ -102,8 +108,10 @@ void main() {
     x = (x - 0.5 * sin(along * 0.8 - uTime * 4.5)) * 1.5;
   } else if (pat > 5.5 && pat < 6.5) { // flame: a tongue that licks
     rag = 0.3 * sin(along * 3.1 - uTime * 33.0) + 0.2 * sin(along * 7.7 + uTime * 47.0);
-  } else if (pat > 6.5 && pat < 7.5) { // frost: dashes of ice
-    beads = step(0.3, fract(along * 0.7 - uTime * 1.5)) * (0.7 + 0.3 * sin(along * 30.0));
+  } else if (pat > 6.5 && pat < 7.5) { // frost: splinters of ice, one behind another, each run out to a point at both its ends (2027-01-02: they were cut off square)
+    float on = (fract(along * 0.7 - uTime * 1.5) - 0.3) / 0.7;
+    beads = step(0.0, on) * (0.7 + 0.3 * sin(along * 30.0));
+    x /= max(0.02, smoothstep(0.0, 0.35, on) * (1.0 - smoothstep(0.55, 1.0, on)));
   } else if (pat > 8.5 && pat < 9.5) { // fracture: broken strands shift in and out of registration
     x += 0.16 * sin(floor(along * 1.8) * 2.7 + floor(uTime * 3.0));
     beads = 0.45 + 0.55 * step(0.32, fract(along * 0.75 - uTime * 0.8 + abs(x) * 0.65));
@@ -230,7 +238,7 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
   };
   /** A beam's two ribbons: its aura, wide and faint, and the beam (a shaft has no aura: "no glow to disperse the darkness"; nor have ribbons, flat and clean at their edges). */
   const beam = (a: V3, b: V3, width: number, look: { line: Rgb; core: Rgb }, alpha: number, mix = 0.5, hot = 0.08, pat = 0): void => {
-    if (!OPENS.includes(pat)) ribbon(a, b, width * 2.8, look.line, look.core, alpha * (hot > 0.2 ? 0.6 : 0.45), mix, hot, pat);
+    if (!OPENS.includes(pat)) ribbon(a, b, width * (pat === BEADS.pattern ? BEADS.aura : AURA), look.line, look.core, alpha * (hot > 0.2 ? 0.6 : 0.45), mix, hot, pat);
     ribbon(a, b, width, look.line, look.core, alpha, mix, hot, pat);
   };
   /** A beam as it leaves its caster: a shaft or ribbons open from a brow's or a palm's width to their own (`MOUTH`), any other is as wide from the first. */
