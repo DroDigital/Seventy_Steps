@@ -105,15 +105,39 @@ function createPhialStage(): PhialStage | null {
       return [matter, { mesh, u }] as const;
     }),
   );
+  let turn = 0; // (a context that comes back begins anew)
+  /** Draws once with each program, one after another, and waits for it without holding the game up: some cards finish a program only when it first colours something, and that would be at the first wound. */
+  const warm = (left: readonly PhialMatter[], mine: number): void => {
+    if (mine !== turn || lost) return;
+    const matter = left[0];
+    if (!matter) {
+      made = true;
+      return;
+    }
+    for (const [which, { mesh, u }] of pieces) {
+      mesh.visible = which === matter;
+      u.box.set(-rim, -rim, rim * 4, rim * 2);
+      u.at.set(0, 0, rim, 1);
+      u.has.set(0.5, 0.5, 0.5, 1);
+      u.goes.set(0, 0.1, 0, 0);
+    }
+    page.set(-rim, -rim, rim * 4, rim * 2);
+    renderer.render(scene, flat);
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush(); // (what is not sent off before the canvas is next cleared is never drawn)
+    const wait = (): void => {
+      if (mine !== turn || lost) return;
+      if (done && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED) return void setTimeout(wait, 16);
+      gl.deleteSync(done);
+      warm(left.slice(1), mine);
+    };
+    setTimeout(wait, 16);
+  };
   const make = (): void => {
     made = false;
-    void renderer.compileAsync(scene, flat).then(
-      () => {
-        renderer.render(scene, flat); // (some cards finish a program only when it is first drawn with)
-        made = true;
-      },
-      () => undefined,
-    );
+    const mine = ++turn;
+    void renderer.compileAsync(scene, flat).then(() => warm(PHIAL_MATTERS, mine), () => undefined);
   };
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();

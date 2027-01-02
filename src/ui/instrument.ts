@@ -51,7 +51,7 @@ export function createInstrument(parent: HTMLElement, eyed: boolean, size = 1): 
         key = says;
       }
       drawn = now;
-      stage ??= instrumentStage(eyed);
+      if (stage === undefined) stage = instrumentStage(eyed);
       if (stage && !stage.lost) {
         show(stage.canvas);
         stage.draw(f, sharp);
