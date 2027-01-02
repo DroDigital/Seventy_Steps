@@ -327,9 +327,10 @@ gold", was gold before and grey behind: it is gold all round. Her arms and her b
 on her right and behind it hung in a brown shade, half as light, and by moon near black beside the white mantle. It is one cloth all round, each pleat as deep
 as it came. Its hair is "all but black"; it came grey behind. The skin is "pale grey like stone with a warm cast": the left half of the face came in a blue
 shade, half as light as the other, and the rest so white that by a lantern nothing of the face was left but its eyes. And it has "straight severe brows",
-which were carved and had no colour: "stern and terrible shone that face". Her feet are of the same stone as her hands: they came whiter. It goes to the
-gown's dusk at its torn ends. On her right shoulder one fold lies over another, and the edge between the lit one and the shaded came ragged on her: there
-alone the two are brought nearer one another. The sash's two hanging ends were cut from the mantle's cloth; they are of the girdle's dull gold.
+which were carved and had no colour: "stern and terrible shone that face". Behind and under the jaw, where strands of its hair had hung and left their shade,
+it has the skin of its own cheek. Her feet are of the same stone as her hands: they came whiter. It goes to the gown's dusk at its torn ends. On her right
+shoulder one fold lies over another, and the edge between the lit one and the shaded came ragged on her: there alone the two are brought nearer one another.
+The sash's two hanging ends were cut from the mantle's cloth; they are of the girdle's dull gold.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

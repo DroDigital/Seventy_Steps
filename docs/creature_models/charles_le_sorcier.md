@@ -293,7 +293,7 @@ It wears the picture Tripo AI made with its body, on its own unwrap and in full 
 the original's own colours (`charles_le_sorcier_laid.jpg`). Cut along the picture's islands, its three levels have 22,690 / 9,566 / 4,478 triangles (they had
 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,997 kB (was 2,251). Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/charles_le_sorcier.py`): “his hands, long, claw-like, and gnarled, were of such a deathly,
-marble-like whiteness as I have never elsewhere seen in man” (The Alchemist).
+marble-like whiteness as I have never elsewhere seen in man” (The Alchemist): the hollows of them came as brown as tanned leather.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.
