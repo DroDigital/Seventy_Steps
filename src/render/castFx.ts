@@ -15,6 +15,7 @@ import { isAbsent, type Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { beamLine, blowOrigin } from '../systems/strikes';
 import { shownFrame } from '../systems/heldBlows';
+import { createAirDrawnIn } from './airDrawnIn';
 import { attackLook, beamLook } from './attackLook';
 import { flashLight } from './flashLights';
 import { horrorOf } from './fromBody';
@@ -24,7 +25,7 @@ import { CLOUDS, FALLEN, matterLook } from './matterLook';
 import type { BodyPoints } from './models/bodyPoints';
 import type { Particles } from './particles';
 import { petrifies } from './stoneGaze';
-import { GATHER, gathersTo } from './windup';
+import { GATHER, releaseFrame } from './windup';
 
 export interface CastFx {
   update(alpha: number, time: number): void;
@@ -46,6 +47,7 @@ const DROPS = { from: 26, high: 5.2, down: 9 } as const; // what falls on its ma
 
 export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: MatterForms, eyes: PointOf = () => undefined): CastFx {
   const c = g.ecs.c;
+  const airIn = createAirDrawnIn(g, fx);
   const own = (id: Entity): boolean => !!horrorOf(g, id);
   const whoIs = (id: Entity): string | undefined => creatureOf(g, id)?.id;
   const stuffFor = (id: Entity): Stuff => stuffOf(whoIs(id), attackLook(g, id));
@@ -221,7 +223,8 @@ export function createCastFx(g: Game, fx: Particles, points: BodyPoints, forms: 
   function casting(id: Entity, move: string, def: MoveDef, frame: number, time: number): void {
     const stuff = stuffFor(id);
     const height = points.height(id) ?? 2;
-    const rel = gathersTo(move, def);
+    airIn(id, move, def, frame);
+    const rel = releaseFrame(def);
     if (rel !== undefined && frame < rel && frame >= rel - GATHER && tick % 2 === 0 && !(def.effect?.kind === 'gaze' && petrifies(g, id))) {
       const G = CAST.gather;
       const look = def.sweep && gazeAt(g, id, eyes); // (a look's light gathers at the eyes it leaves by, no wider than the face)

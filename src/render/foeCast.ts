@@ -15,7 +15,7 @@ import { partsOf } from './blowKit';
 import type { FoeCtx, Track } from './foeCtx';
 import { ELEMENTS } from './fxKit';
 import type { PointOf } from './gazes';
-import { GATHER, gathersTo } from './windup';
+import { GATHER, releaseFrame } from './windup';
 
 const tau = Math.PI * 2;
 const unit = (v: { x: number; z: number }): { x: number; z: number } => {
@@ -109,7 +109,7 @@ export function createCasts(c: FoeCtx, from: CastPoints = {}): Casts {
       const body = s && ((def.shot && mouth(id)) || lips || c.bodyAt(id, 0.8));
       if (!s || !body) return;
       const f = a.frame;
-      const rel = gathersTo(a.move, def);
+      const rel = releaseFrame(def);
       if (rel !== undefined && f < rel && f >= rel - GATHER) { // a few motes drawn in, spread over the wind-up
         const G = FOE_FX.gather;
         const idx = Math.min(G.motes - 1, Math.floor(((f - (rel - GATHER) + 1) / GATHER) * G.motes));

@@ -4,7 +4,6 @@
  * that gathers (`attackAudio`) both keep to it. Pure: no Three.js.
  */
 
-import { GRIPS } from '../data/grips';
 import type { MoveDef } from '../data/moves';
 
 /** Frames of gathering before the release. */
@@ -22,10 +21,4 @@ export function releaseFrame(def: MoveDef): number | undefined {
   if (def.cloud) return def.cloud.frame;
   if (def.effect && def.effect.kind !== 'teleport') return def.effect.window[0];
   return undefined;
-}
-
-/** The frame that the gathering before `move` warns of: its release, or, for a grab by hands that are hardly to be seen (`Grip.unseen`), that in which they close. */
-export function gathersTo(move: string | null, def: MoveDef): number | undefined {
-  const unseen = move !== null && Object.hasOwn(GRIPS, move) && GRIPS[move].unseen;
-  return unseen ? def.hit?.window[0] : releaseFrame(def);
 }
