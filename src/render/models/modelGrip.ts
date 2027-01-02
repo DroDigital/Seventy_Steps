@@ -96,14 +96,15 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
   return limb;
 }
 
-/** The limb's bones turned, from the hand up and again, until `end` is at `to` or they can do no more. */
-function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3, passes: number): void {
+/** The limb's bones turned, from the hand up and again, until `end` is at `to` or they can do no more; a `strand`'s the less the nearer they are to its end, which would else be all that turned. */
+function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3, passes: number, strand = false): void {
   const { wp } = s;
   for (let n = 0; n < passes; n++) {
     if (Math.hypot(to.x - end.x, to.y - end.y, to.z - end.z) < CLOSE.near) return;
-    for (const b of limb.bones) {
+    for (const [i, b] of limb.bones.entries()) {
       const [cx, cy, cz] = [wp[b * 3], wp[b * 3 + 1], wp[b * 3 + 2]];
-      const angle = toward(end.x - cx, end.y - cy, end.z - cz, to.x - cx, to.y - cy, to.z - cz, CLOSE.share);
+      const share = strand ? (CLOSE.share * (i + 1)) / limb.bones.length : CLOSE.share;
+      const angle = toward(end.x - cx, end.y - cy, end.z - cz, to.x - cx, to.y - cy, to.z - cz, share);
       if (angle < 1e-5) continue;
       bend(model, s, b);
       turned(end, cx, cy, cz);
@@ -174,7 +175,7 @@ function close(model: CreatureModel, s: PoseScratch, grip: Hand, scale: number, 
   const clip = limb.bones.map((b): Quat => [wq[b * 4], wq[b * 4 + 1], wq[b * 4 + 2], wq[b * 4 + 3]]);
   if (grip.arcs) arc(model, s, limb, end, goal, grip.arcs, scale, k);
   else goOn(model, s, grip, clip, k * Math.exp(-dt / CLOSE.keeps));
-  reach(model, s, limb, end, goal, CLOSE.passes);
+  reach(model, s, limb, end, goal, CLOSE.passes, !!grip.arcs);
   grip.bent = limb.bones.map((b, i) => times(wq, b * 4, back(clip[i], 0), 0));
   if (limb.hand < 0) return;
   if (!limb.palm || !out) {
