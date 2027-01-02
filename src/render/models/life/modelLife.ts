@@ -243,7 +243,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
   const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
-  const flies = !!(motion.borne || (motion.hover && !motion.steps)); // it hangs in the air
+  const goesOn = motion.place ? 'place' : motion.borne || (motion.hover && !motion.steps) ? 'air' : 'feet';
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
   const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
   const beside = motion.rig?.beside && rig.hips >= 0 ? besideOf(model, motion.rig.beside, [rig.hips, ...rig.trunk]) : null;
@@ -497,7 +497,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, felt !== null ? 'steps' : now.slip !== null && now.slip < SLIP.carried ? 'springs' : null, !!manner.gaze && rig.head >= 0);
       const steppedAt = strides ? now.slip : null;
       slips += ((now.slip !== null ? 1 : 0) - slips) * near((now.slip !== null ? 0.02 : 0.12) * root, dt);
-      layHeft(posture, rig, heft, free, tall, 1 - slips, height, flies);
+      layHeft(posture, rig, heft, free, tall, 1 - slips, height, goesOn);
       const began = now.slip ?? leapt;
       if (began !== null) {
         if (began < 3 && Math.abs(gone.left) > 1e-4) asideTo = gone.left < 0 ? -1 : 1;

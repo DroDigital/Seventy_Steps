@@ -61,15 +61,15 @@ export function stepHeft(h: Heft, pace: Pace, left: number, ahead: number, dt: n
   h.led += (most * Math.tanh((pace.yaw * HEFT.leads * root) / most) - h.led) * near(HEFT.winds * root, dt);
 }
 
-/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `hangs`: it goes in the air, and banks. */
-export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, hangs: boolean): void {
+/** `legs`: how long they are (0: it has none to lean from); `leans`: how much of the lean there is; `height`: its own, metres; `on`: what it goes on. In the air it banks with all of it; what is in a place, and comes round by its hands, does not. */
+export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: number, leans: number, height: number, on: 'feet' | 'air' | 'place'): void {
   p.move[0] += h.off[0] * amount;
   p.move[2] += h.off[1] * amount;
   add(p.hips, 0, h.turn * amount, 0);
   add(p.chest, 0, h.led * amount, 0);
   const round = (h.led * amount) / HEFT.led[1];
-  const banks = HEFT.banks[hangs ? 1 : 0] * round;
-  add(p.hips, 0, 0, -(hangs ? 1 : 0.4) * banks); // (over to the side it turns to: on its feet from the waist, and in the air all of it)
+  const banks = on === 'place' ? 0 : HEFT.banks[on === 'air' ? 1 : 0] * round;
+  add(p.hips, 0, 0, -(on === 'air' ? 1 : 0.4) * banks); // (over to the side it turns to: on its feet from the waist, and in the air all of it)
   add(p.chest, 0, 0, -banks);
   add(p.head, 0, 0, -0.3 * banks);
   if (legs) p.move[1] -= HEFT.dips * height * Math.abs(round); // (and its knees give, or it could not step round)
