@@ -80,11 +80,14 @@ where a line about how to work stands in the way of a better result, do the bett
 ## What to read, and how to see it
 | Subject | Read first (`docs/*.md`) | See it with (`tools/*.mjs`) |
 |---|---|---|
-| Light, sky, weather, ground, plants, water | ATMOSPHERE, SURFACE_DETAIL and SURFACE_MAPS (textures), FLORA, WATER, RAIN | `ground_shots`, `flora_shots`, `water_shots`, `rain_shots` |
+| Light, weather, water | ATMOSPHERE, WATER, RAIN | `ground_shots`, `water_shots`, `rain_shots` |
+| The skies, and what lives in the land and is never fought | SKIES; FAUNA_MODELS, FAUNA_REALMS (animals) | `sky_studio`, `wonder_shots`, `life_shots` |
+| The horizon, what is seen on the sea and in it | HORIZON | `horizon_shots`, `far_studio` |
+| Ground, what grows | GROUNDS (the open land), SURFACE_DETAIL and SURFACE_MAPS (walls, floors), FLORA | `ground_studio`, `plant_studio`, `plant_shots`, `flora_shots` |
 | Dungeons, boss halls | LEVEL_DESIGN, DUNGEON_MODELS | `room_shots`, `shell_shots`; `dungeon_map` prints the plan |
 | The open bosses' arenas | BOSS_PLACES, GATES | `boss_shots` (`--info` counts draws and triangles) |
 | Towns, monuments, points of interest, portals | TOWNS, MONUMENTS, POI_SCENES, PORTALS | `town_shots`, `monument_shots`, `poi_studio`, `gate_studio`, `gate_shots` |
-| Creatures: body, look, movement | CREATURE_MODELS (its Brief: `grep -n "^## Brief"`), `creature_models/<id>`, BOSS_WEIGHT | `creature_shots` |
+| Creatures: body, look, movement | CREATURE_MODELS (its Brief: `grep -n "^## Brief"`), `creature_models/<id>`, BOSS_WEIGHT, EYES | `creature_shots`, `eye_shots` |
 | Blows, effects, changes of phase | FX_FIDELITY, ATTACK_FX, PHASE_CHANGES | `fx_shots`, `shot_forms`, `phase_shots`, `moment_shots` |
 | How hard a fight is | REBALANCE, NGPLUS | `bands` |
 | The investigator, the people, the mounts | PLAYER, FIGURE_MODELS, MOUNTS | `player_shots`, `mount_shots` |

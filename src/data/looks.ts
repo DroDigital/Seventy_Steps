@@ -135,15 +135,15 @@ export const LOOKS: Record<string, Look> = {
     grade: ['#020820', '#1c3470', '#5a88c0', '#b8f0ff'], native: 0.58, accents: ['#2ad0c0', '#4040a8'], mist: '#3a64a8',
     sky: ['#2450a0', '#050c30'], ambient: ['#4068d0', 0.46], moon: ['#6090e8', 0.8], far: '#081240', glow: 0.7,
   }),
-  // The Dreamlands: violet and lilac, gold on the spires.
+  // The Dreamlands: blue dusk and lilac, gold on the spires. (2027-01-02: its shadows were plum and its mist the violet of an anomaly, and the whole land a wine-dark haze.)
   dreamlands: look({
-    grade: ['#1a0a28', '#6a3a82', '#c8a4cc', '#ffe0a0'], native: 0.58, accents: ['#b890b0', '#e4c070'], mist: '#9c80c8',
-    sky: ['#d8b0a8', '#2c4cb0'], ambient: ['#a090c8', 0.6], moon: ['#e0d0ff', 1.1], far: '#403c54', glow: 1.2, lamp: '#ffe0f0', pane: '#ffdca0', leaf: ['#fff0c0', 0.5],
+    grade: ['#140c2a', '#504080', '#ccb0c0', '#ffe0a0'], native: 0.58, accents: ['#b890b0', '#e4c070'], mist: '#8a8ec4',
+    sky: ['#d8b0a8', '#2c4cb0'], ambient: ['#949ac8', 0.6], moon: ['#dcdaff', 1.1], far: '#403c54', glow: 1.2, lamp: '#ffe0f0', pane: '#ffdca0', leaf: ['#fff0c0', 0.5],
   }),
   // R'lyeh: viridian stone, wet and wrong, a sick lime in the light.
   rlyeh: look({
     grade: ['#030c0a', '#0e3a2e', '#3a7a64', '#a8f0c8'], native: 0.6, accents: ['#7a9a30', '#3e5e4e'], mist: '#3e7460',
-    sky: ['#6c8c7c', '#1a201e'], ambient: ['#78a08a', 0.42], moon: ['#b0e0c8', 0.76], far: '#202a24', lamp: '#b8f0c8', pane: '#c8f0c0',
+    sky: ['#648a7d', '#17201f'], ambient: ['#78a08a', 0.42], moon: ['#b0e0c8', 0.76], far: '#202a24', lamp: '#b8f0c8', pane: '#c8f0c0',
   }),
   // Yuggoth: wine and dusty rose, fungus-violet and ember.
   yuggoth: look({

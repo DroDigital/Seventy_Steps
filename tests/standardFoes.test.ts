@@ -103,10 +103,14 @@ describe('standard foes, by the stories and by the land', () => {
 
   it('orders the lesser by the stories, and leaves the greater order as it stood', () => {
     const s = (id: string) => of(id).stats;
-    expect(s('zoog').damage).toBeLessThan(s('cthulhu_cultist').damage);
-    expect(s('cthulhu_cultist').damage).toBeLessThan(s('ghoul').damage);
-    expect(s('ghoul').damage).toBeLessThan(s('deep_one').damage);
-    expect(s('deep_one').damage).toBeLessThan(s('gnoph_keh').damage);
+    // (2026-12-29: by what a blow of theirs does, one with another, since each fights with its own: a zoog's is a nip of what its tale gives it. The ghoul and the cultist meet men
+    // at opposite ends of the first hours, and the one with the knife is the worse of the two: docs/REBALANCE.md, "The land's rebalance")
+    const harm = (id: string): number => {
+      const powers = of(id).behavior.attacks.map((a) => ATTACKS[a].power).filter((p) => p > 0);
+      return (s(id).damage * powers.reduce((sum, p) => sum + p, 0)) / powers.length;
+    };
+    const order = ['zoog', 'ghoul', 'cthulhu_cultist', 'deep_one', 'gnoph_keh'];
+    expect([...order].sort((a, b) => harm(a) - harm(b))).toEqual(order);
     expect(s('innsmouth_hybrid').damage).toBeLessThanOrEqual(s('deep_one').damage);
     expect(s('ghoul').hp).toBeLessThan(s('ghast').hp);
     expect(s('ghast').hp).toBeLessThan(s('deep_one').hp);

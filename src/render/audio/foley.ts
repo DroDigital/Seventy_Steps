@@ -3,7 +3,7 @@
  * investigator's footsteps, one a stride, on what they walk on (the sea's shallows, a dungeon's stone,
  * a road, open ground); the whoosh of every blow a moment before it lands (the investigator's cuts
  * and swings, a creature's lower the bigger it is); a roll's tumble and a backstep's scuffs; the
- * Laudanum's cork and its swallow, the Reagent's needle, a flask lobbed and burst, a guard taken up, an arm taken
+ * Laudanum's cork and its swallow, the Reagent's needle, a flask lobbed and burst, an oil laid along the blade, a guard taken up, an arm taken
  * up, an arm reinforced, a knee bent and risen from (round 40: each placed on its move's own frames, data/foleySounds.ts
  * HAND_FRAMES); read-only on the simulation. Round 83: the footsteps are understated (quieter at every
  * pace, a lilt between the feet, no two alike, the bright recordings dulled: data/footSounds.ts `STEP_VOICE`) and a room that answers a
@@ -22,7 +22,7 @@ import { baseOf } from '../../data/bossMoves';
 import { ARM_VOICE, SWING_MIX, type Striker } from '../../data/blowSounds';
 import { ATTACK_SOUNDS, soundOf, type AttackSound, type SoundPick } from '../../data/creatureSounds';
 import { SALTS } from '../../data/salts';
-import { SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
+import { fileOf, SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
 import { CLASS_GAIN, HAND_FRAMES, HANDS } from '../../data/foleySounds';
 import { STEP_VOICE } from '../../data/footSounds';
 import type { Sound } from '../../data/sounds';
@@ -33,13 +33,13 @@ import type { MoveDef } from '../../data/moves';
 import { moveDef } from '../../systems/actions';
 import { isAbsent, type Game } from '../../systems/components';
 import { chunkContent } from '../../world/chunks';
-import { inlandWater } from '../../world/inlandWater';
+import { standingWater } from '../../world/marsh';
 import { worldLayout } from '../../world/placements';
 import { segmentDistance } from '../../world/roads';
 import { dungeonRoomAt, inDungeon } from '../../world/terrain';
 import { chunkOf } from '../../world/worldMap';
 import { groundAt, type GroundKind } from '../../world/groundKind';
-import { puddleUnder } from '../../world/puddles';
+import { puddleUnder, soakedAt } from '../../world/puddles';
 import { wetness } from '../wetness';
 import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
@@ -61,7 +61,7 @@ const TELL_RANGE = 34; // ...and the sound that announces its blow from afar (20
 export function surfaceAt(g: Game, x: number, y: number, z: number): Surface {
   if (!g.overworld) return 'stone';
   if (inDungeon(x, z)) return 'stone'; // (a dungeon's room is dry however far below the sea's level its floor lies; round 122)
-  if (y < (inlandWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water';
+  if (y < (standingWater(x, z) ?? WORLD.seaLevel) - 0.05) return 'water';
   const [cx, cz] = [chunkOf(x), chunkOf(z)];
   if (worldLayout().chunk(cx, cz).dungeons.some(({ rect: r }) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)) return 'stone';
   if (chunkContent(cx, cz).roads.some((s) => segmentDistance(x, z, s.a, s.b) < s.width / 2)) return 'road';
@@ -118,6 +118,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   let [fell, walkFrom, plantedAt, lastLevel, planted] = [-1e9, -1e9, -1e9, 0, true]; // the last footfall, the first of its walk, the last plant, the last step's level, and whether the walk's end is heard
   const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[], life?: SampleLife): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes, ...(life ? { life } : {}) });
   const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'deflagrate' || id === 'anvil' ? 'impact' : 'hands'] * gain });
+  g.events.on('OilChosen', () => void hand('bottles', 0.8)); // (2026-12-29: which weapon oil is next...
+  g.events.on('OilSpent', () => void hand('dried', 0.8)); // ...and the one on the blade worn off)
   g.events.on('SaltChosen', ({ salt }) => void hand(salt ? 'paper' : 'fold', 0.8)); // (2026-12-23: the next flask's salt, or none)
   g.events.on('LanternOilChosen', ({ oil }) => void hand(oil ? 'flask' : 'fold', 0.8)); // (2026-12-28: the next oil for the lantern, or none)
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
@@ -175,8 +177,9 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
     lastLevel = stepLevel(pace) * lilt * (1 + STEP_VOICE.jitter * (2 * Math.random() - 1));
     const settled = settleGain(busy);
     const surface = stepOn(tr.pos, lastLevel * settled, pace, { ground, life: stepLife(pace, m, Math.random) }); // (2026-11-28: heel and ball from two takes, a moment apart; its top end and its instant its own)
-    const pool = surface !== 'water' && wetness.value > 0.05 ? puddleUnder(g, tr.pos.x, tr.pos.y, tr.pos.z, wetness.value) : 0; // (2026-12-31: a puddle that is seen is heard, at every stride through it)
-    if (surface !== 'water' && wetness.value > 0.3 && Math.random() < Math.max(wetness.value, pool)) play('stepWater', STEP_VOICE.splash * wetness.value * (1 + PUDDLE.stride.louder * pool) * stepGain('water') * settled, footPan(foot), (1.1 + 0.25 * Math.random()) * (1 - PUDDLE.stride.lower * pool), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
+    const pool = surface !== 'water' ? puddleUnder(g, tr.pos.x, tr.pos.y, tr.pos.z, wetness.value) : 0; // (2026-12-31: a puddle that is seen is heard, at every stride through it)
+    const wet = pool > 0 ? soakedAt(tr.pos.x, tr.pos.z, wetness.value) : wetness.value; // (2027-01-02: one that is drying too, and R'lyeh's, that no rain left)
+    if (surface !== 'water' && (wet > 0.3 || pool > 0) && Math.random() < Math.max(wetness.value, pool)) play('stepWater', STEP_VOICE.splash * wet * (1 + PUDDLE.stride.louder * pool) * stepGain('water') * settled, footPan(foot), (1.1 + 0.25 * Math.random()) * (1 - PUDDLE.stride.lower * pool), stepLowpass('water')); // a stride on ground the rain has soaked splashes (round 34; round 83: fainter and duller)
   }
 
   /** A shared recording's rate in a creature's blows: lower for a wider body. */
@@ -208,6 +211,8 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'inject' && reached(HAND_FRAMES.inject.plunger, a.frame, prev)) hand('plunger');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.glug, a.frame, prev)) hand('glug');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
+        if (a.move === 'coat' && reached(HAND_FRAMES.coat.stopper, a.frame, prev)) hand('stopper');
+        if (a.move === 'coat' && reached(HAND_FRAMES.coat.cloth, a.frame, prev)) hand('cloth');
         lanternHands(g, a.move, a.frame, prev, play);
       }
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
@@ -227,7 +232,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
       if (def.hit && player) { // (2026-12-28: the arm's own air, loudest as the blow lands, the older whoosh laid low beneath it; that one whole while the arm's has not loaded)
         const arm = ARM_VOICE[g.player.weapon as Striker];
         const heavy = a.move.startsWith('heavy') || def.hit.poise >= 30;
-        const own = sampler.buffer(`sfx/${SAMPLE_SETS[arm.swing].files[0]}`) !== null;
+        const own = sampler.buffer(fileOf(SAMPLE_SETS[arm.swing].files[0]!)) !== null;
         if (own && reached(Math.max(0, def.hit.window[0] - arm.lead), a.frame, prev)) play(arm.swing, heavy ? SWING_MIX.heavy : SWING_MIX.light, 0, SWING_MIX.pitch[heavy ? 1 : 0]);
         if (reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) play(heavy ? 'swingHeavy' : 'swingLight', own ? SWING_MIX.under : 1);
         continue;
