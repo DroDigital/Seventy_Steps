@@ -65,7 +65,7 @@ export function createClaimSky(): ClaimSky {
     uBody: { value: new THREE.Matrix4() }, uLens: { value: new THREE.Vector2(1, 0.6) }, uHalf: { value: new THREE.Vector2(1, 1) }, uPixel: { value: 1 },
     uFarHue: rgb(), uOutHue: rgb(), uZone: { value: new THREE.Vector2(0, 40) }, uRimHue: rgb(), uVeinHue: rgb(), uVeilHue: rgb(), uStarHue: rgb(), uSparkHue: rgb(),
     uHow: { value: new THREE.Vector4() }, uRoot: rgb(), uHides: { value: 0 }, uNear: { value: new THREE.Vector2(58, 40) }, uSolid: { value: 0 }, uFront: rgb(), uBeat: rgb(),
-    uSung: { value: Array.from({ length: 5 }, () => new THREE.Vector4()) }, uFew: { value: new THREE.Vector4() }, uPoint: { value: new THREE.Vector4() },
+    uSung: { value: Array.from({ length: 5 }, () => new THREE.Vector4()) }, uFew: { value: new THREE.Vector4() }, uPoint: { value: new THREE.Vector4() }, uAbout: { value: 1 },
   };
   // What the night's shader is told (shaders/claimAir.ts).
   const uniforms = {
@@ -194,6 +194,7 @@ export function createClaimSky(): ClaimSky {
     s.sung.forEach((n, i) => void told.uSung.value[i]?.set(...n));
     told.uFew.value.set(s.few, s.clock, 1 - s.still, s.front > POINT_AT ? s.other : 1); // (when it has gone back into its stars, those come again one after another)
     told.uPoint.value.set(...s.point, s.wide);
+    told.uAbout.value = s.about;
     turn.set(Math.cos(s.roll), Math.sin(s.roll), 0, -Math.sin(s.roll), Math.cos(s.roll), 0, 0, 0, 1); // (its roll, taken back)
     uniforms.uClaimTo.value.multiplyMatrices(turn, claimFrame(s.bearing, s.elevation, world));
     uniforms.uClaimBare.value = bareOf(s) ? 1 : 0;

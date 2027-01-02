@@ -210,11 +210,12 @@ void main() {
 
 /** The point they all leave. */
 export const CLAIM_POINT_FRAG = /* glsl */ `${LAID}${TOLD}
-uniform vec4 uPoint; // its light, how wide its glow is (pixels), and how much of it there is
+uniform vec4 uPoint; // its light, and how wide its glow is (pixels)
+uniform float uAbout; // how much of the glow lies close about it
 varying vec2 vOff;
 void main() {
   float r = length(vOff);
-  float light = (r < 1.3 ? 1.6 : 0.0) + 0.55 * exp(-r / max(uPoint.w * 0.16, 0.5)) + 0.16 * exp(-r / max(uPoint.w, 0.5));
+  float light = (r < 1.3 ? 1.6 : 0.0) + 0.55 * uAbout * exp(-r / max(uPoint.w * 0.16, 0.5)) + 0.16 * exp(-r / max(uPoint.w, 0.5));
   outLight = vec4(uPoint.rgb * light, r < 1.3 ? 1.0 : 0.0);
   outKind = vec4(0.0, 0.0, 0.0, r < 1.3 ? 1.0 : 0.0);
 }

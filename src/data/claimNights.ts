@@ -102,7 +102,7 @@ export function claimRestAt(phase: number, stage: number, first = false, clock =
     clock, shown, hush: 0, front: -14, spark: 0, fine: CLAIM_REST.fine[s]!, taut: 0, open: 0.9, near: nearFor((across / 2) * DEG), close: 0, swell: 1, solid: 0, roll: 0.006 * clock, drag: 0,
     lines: 2.4, hides: 0.4, thread: 0.3, veil: 0, tips: 0, few: 0, drift: 0, sung: SILENT, heart: 0, beating: 0,
     far: mix(GOLD, EMBER, turn), out: mix(PALE, CARMINE, turn), zone: 60, rim: GOLD, vein: NONE, glow: NONE, star: PALE,
-    point: lit(mix(PALE, EMBER, turn), 0.8), wide: 2.5,
+    point: lit(mix(PALE, EMBER, turn), 0.8), wide: 2.5, about: 1,
     behind: ALL, change: 0, air: [NONE, NONE], wider: [NONE, NONE], low: NONE, fails: 3, torn: 1, shafts: 0, still: 0, clears: 0, lies: 0, mist: 1, other: 0, gaze: 0, night: NONE, river: NONE, cloud: [NONE, NONE],
     turns: 0, lights: 1, looks: [0, 0, 0, 0, 0],
   };

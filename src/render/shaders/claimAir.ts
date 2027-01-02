@@ -22,6 +22,8 @@ uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), a
 
 const vec2 claimWoven = vec2(9.0, 2.5); // which piece of the smoke lies about the point: chosen by eye, so that nothing round and dark stands in its light
 const vec2 claimFolds = vec2(5.9, 2.7); // ...and how what is seen through its gaps after the change lies in folds
+const vec2 claimBlots = vec2(7.9, 2.4); // ...and which blots the change soaks through it in: with these what is left of the gold hangs in rags about the point, and has no straight edge anywhere
+const mat2 claimAslant = mat2(1.6113, 1.0068, -1.0068, 1.6113); // (the lattice has its grain upright and level, and a wide blot would show it: they lie aslant to it)
 const mat2 claimDrawn = mat2(1.3106, -2.9826, 0.9177, 4.2596); // (those are drawn out aslant, three times as long as they are wide: round ones looked out of it like the eyes of a face)
 // Its smoke is woven of the lattice that the mist and the clouds are woven of (render/mistNoise.ts), whose threads lie the same on every machine: what is composed here
 // is composed for everybody. (The sky's own \`fbm\` rests on a sine, and no two makers of graphics cards have the same.)
@@ -126,9 +128,10 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   vec4 thing = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
   vec2 kind = textureLod(tClaimKind, here, 0.0).rg * uClaim.x * clear;
   // the change: it comes up over the edge of the land and soaks through the sky in blots, which run together; and where it meets what was there both are dark
-  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (claimFbm(q * 1.9 + by * 0.8 + 11.3) - 0.48) + 0.7 * (smoke - 0.48) + 0.6 * (fine - 0.48);
-  float turned = smoothstep(0.0, 0.34, uClaimChange * 3.1 - 1.85 + soaks);
-  float meet = 1.0 - 2.6 * turned * (1.0 - turned);
+  float soaks = 0.75 * (1.0 - smoothstep(-0.02, 0.85, d.y)) + 0.3 * smoothstep(0.1, 1.6, a) + 1.5 * (claimFbm(claimAslant * (q - claimWoven) + by * 0.8 + claimBlots) - 0.48) + 0.7 * (smoke - 0.48) + 1.0 * (fine - 0.48);
+  float come = uClaimChange * 3.1 - 1.85 + soaks; // (how long ago it came here)
+  float turned = smoothstep(0.0, 0.38, come);
+  float meet = 1.0 - 0.8 * exp(-(come - 0.2) * (come - 0.2) / 0.0625) * smoothstep(0.0, 0.12, uClaimChange) * (1.0 - smoothstep(0.85, 1.0, uClaimChange));
   float clots = smoothstep(0.28, 0.76, smoke + 0.22 * (fine - 0.5));
   float gaps = smoothstep(0.38, 0.8, smoke * 0.72 + 0.28 * claimFbm(q * 1.3 - by * 0.5 + 4.4) + 0.2 * (fine - 0.5));
   gaps = mix(gaps, 0.35 + 0.65 * gaps, exp(-a * a * 9.0)) * (1.0 - 0.45 * smoothstep(0.5, 1.5, a)); // (most of it about the point, behind the limbs)
@@ -147,6 +150,8 @@ vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   float cover = clamp(clouds.a, 0.0, 1.0);
   float thin = cover * pow(1.0 - cover, 0.8) * 2.0;
   vec3 cloud = clouds.rgb * mix(vec3(1.0), uClaimSky, uClaim.x) + mix(uClaimLight[0], uClaimLight[1], turned) * meet * uClaim.x * shafts * (thin * exp(-a * 1.5) + cover * 0.12 * exp(-a * 0.8));
-  return mix(claimHeld(behind * (1.0 - cover) + cloud, turned) + thing.rgb * (1.0 - cover), behind + thing.rgb, min(kind.g, 1.0));
+  // (where the gold is brightest it is held, and held it would lie flat: so the folds are laid in once more after that, softly; harder, and they look like the grain of wood)
+  float shaped = mix(1.0, 0.72 + 0.36 * clamp(0.5 + (nearer - lies) * 7.0, 0.0, 1.0), 0.7 * (1.0 - turned) * (1.0 - smoothstep(1.7, 2.7, uClaimHow.x)) * (1.0 - cover));
+  return mix(claimHeld(behind * (1.0 - cover) + cloud, turned) * shaped + thing.rgb * (1.0 - cover), behind + thing.rgb, min(kind.g, 1.0));
 }
 `;
