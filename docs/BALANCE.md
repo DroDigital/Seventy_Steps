@@ -39,26 +39,26 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | # | Boss | Band | Health | Vig/End/Might, cane, Reagent | Masher | Learner | Adept |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dr. Muñoz | first | 1100 | 1/0/1 +0, 4 doses | 0% · 35 s · 1.53 | 75% · 79 s · 0.87 | 100% · 112 s · 0.31 |
-| 2 | Charles le Sorcier | first | 1800 | 3/1/2 +1, 4 doses | 8% · 82 s · 1.33 | 100% · 109 s · 0.65 | 100% · 108 s · 0.34 |
+| 2 | Charles le Sorcier | first | 1800 | 3/1/2 +1, 4 doses | 8% · 81 s · 1.41 | 100% · 106 s · 0.68 | 100% · 110 s · 0.36 |
 | 3 | The Outsider | first | 2050 | 4/2/4 +2, 4 doses | 0% · 44 s · 1.44 | 83% · 84 s · 0.81 | 100% · 103 s · 0.18 |
 | 4 | Ephraim Waite | first | 3250 | 5/2/5 +3, 5 doses | 17% · 91 s · 1.12 | 67% · 118 s · 0.89 | 92% · 139 s · 0.63 |
 | 5 | The Colour Out of Space | first | 1050 | 6/3/5 +3, 5 doses | 0% · 68 s · 2.44 | 83% · 118 s · 0.92 | 100% · 123 s · 0.52 |
 | 6 | The Hound | first | 1970 | 6/3/6 +4, 5 doses | 0% · 33 s · 1.28 | 83% · 61 s · 0.80 | 100% · 110 s · 0.29 |
-| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 7/3/6 +4, 5 doses | 33% · 36 s · 1.20 | 92% · 71 s · 0.70 | 100% · 96 s · 0.13 |
+| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 7/3/6 +4, 5 doses | 17% · 41 s · 1.36 | 75% · 78 s · 0.72 | 100% · 99 s · 0.14 |
 | 8 | The Unnamable | first | 3750 | 7/3/7 +4, 6 doses | 0% · 47 s · 1.69 | 100% · 105 s · 0.47 | 100% · 105 s · 0.21 |
 | 9 | The Black Man | first | 3600 | 8/4/7 +5, 6 doses | 8% · 82 s · 1.23 | 92% · 119 s · 0.56 | 100% · 123 s · 0.25 |
 | 10 | The Haunter of the Dark | first | 3900 | 8/4/8 +5, 6 doses | 0% · 52 s · 1.52 | 92% · 96 s · 0.76 | 100% · 89 s · 0.24 |
 | 11 | The Gorgon of Medusa's Coil | first | 4525 | 9/4/9 +5, 7 doses | 17% · 67 s · 1.31 | 83% · 90 s · 0.77 | 100% · 110 s · 0.14 |
 | 12 | The Terrible Old Man | first | 2900 | 10/5/9 +5, 7 doses | 0% · 47 s · 1.20 | 83% · 77 s · 0.85 | 100% · 105 s · 0.36 |
-| 13 | Simon Orne | middle | 3100 | 10/5/10 +5, 7 doses | 0% · 41 s · 1.34 | 75% · 95 s · 0.82 | 100% · 111 s · 0.32 |
+| 13 | Simon Orne | middle | 3100 | 10/5/10 +5, 7 doses | 0% · 41 s · 1.35 | 75% · 99 s · 0.91 | 100% · 111 s · 0.35 |
 | 14 | Edward Hutchinson | middle | 4300 | 11/5/10 +5, 7 doses | 0% · 30 s · 2.58 | 67% · 115 s · 0.91 | 100% · 125 s · 0.40 |
-| 15 | Lilith | middle | 3400 | 11/5/10 +5, 8 doses | 8% · 68 s · 1.19 | 50% · 112 s · 1.03 | 100% · 153 s · 0.35 |
+| 15 | Lilith | middle | 3400 | 11/5/10 +5, 8 doses | 0% · 52 s · 1.27 | 50% · 110 s · 1.09 | 92% · 159 s · 0.35 |
 | 16 | The Shunned House Entity | middle | 5050 | 11/5/11 +5, 8 doses | 0% · 50 s · 1.57 | 75% · 134 s · 0.89 | 100% · 137 s · 0.54 |
 | 17 | Joseph Curwen | middle | 7250 | 12/6/11 +5, 8 doses | 0% · 74 s · 1.71 | 92% · 183 s · 0.70 | 100% · 164 s · 0.32 |
 | 18 | Wilbur Whateley | middle | 3400 | 12/6/12 +5, 8 doses | 8% · 67 s · 1.38 | 58% · 118 s · 0.98 | 100% · 167 s · 0.48 |
 | 19 | The Dunwich Horror | middle | 5925 | 13/6/12 +5, 9 doses | 8% · 84 s · 1.43 | 25% · 124 s · 1.17 | 100% · 135 s · 0.34 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 13/6/13 +5, 9 doses | 8% · 92 s · 1.15 | 67% · 125 s · 0.77 | 100% · 123 s · 0.28 |
-| 21 | The Horror at Martin's Beach | middle | 7250 | 14/6/13 +5, 9 doses | 17% · 130 s · 1.16 | 67% · 202 s · 0.88 | 100% · 183 s · 0.20 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 14/6/13 +5, 9 doses | 0% · 103 s · 1.17 | 42% · 184 s · 0.87 | 92% · 187 s · 0.23 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 12/5/11 +5, 10 doses | 33% · 94 s · 1.13 | 42% · 155 s · 1.01 | 100% · 200 s · 0.40 |
 | 23 | Hypnos | middle | 6050 | 15/7/14 +5, 10 doses | 0% · 99 s · 1.19 | 33% · 143 s · 1.03 | 100% · 150 s · 0.31 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 16/8/16 +5, 10 doses | 0% · 70 s · 1.37 | 58% · 123 s · 0.93 | 100% · 127 s · 0.22 |
@@ -84,7 +84,7 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | 44 | Shub-Niggurath | last | 10500 | 19/9/18 +5, 10 doses | 0% · 127 s · 1.30 | 58% · 206 s · 0.97 | 100% · 191 s · 0.40 |
 | 45 | Azathoth | last | 13350 | 19/9/18 +5, 10 doses | 0% · 165 s · 1.20 | 33% · 266 s · 1.01 | 100% · 298 s · 0.37 |
 | 46 | Elder Shoggoth | middle | 5200 | 15/7/14 +5, 10 doses | 0% · 64 s · 1.62 | 75% · 140 s · 0.91 | 100% · 148 s · 0.22 |
-| 47 | Polyp Swarm | middle | 4350 | 15/7/14 +5, 10 doses | 25% · 87 s · 1.08 | 58% · 135 s · 0.90 | 100% · 126 s · 0.39 |
+| 47 | Polyp Swarm | middle | 4350 | 15/7/14 +5, 10 doses | 17% · 86 s · 1.13 | 58% · 119 s · 0.88 | 92% · 123 s · 0.41 |
 
 ## With half of it
 
@@ -94,32 +94,32 @@ player goes wherever the road leads. What is short of a horror's standing is lif
 | # | Boss | Band | Health | Masher | Learner | Adept |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dr. Muñoz | first | 1100 | 0% · 33 s · 1.62 | 75% · 80 s · 0.94 | 100% · 112 s · 0.31 |
-| 2 | Charles le Sorcier | first | 1800 | 0% · 65 s · 1.51 | 83% · 120 s · 0.76 | 100% · 127 s · 0.40 |
+| 2 | Charles le Sorcier | first | 1800 | 0% · 59 s · 1.66 | 83% · 119 s · 0.73 | 100% · 121 s · 0.47 |
 | 3 | The Outsider | first | 2050 | 0% · 45 s · 1.56 | 58% · 98 s · 0.92 | 100% · 116 s · 0.26 |
 | 4 | Ephraim Waite | first | 3250 | 0% · 58 s · 1.70 | 8% · 149 s · 1.27 | 58% · 163 s · 0.94 |
 | 5 | The Colour Out of Space | first | 1050 | 0% · 53 s · 6.80 | 8% · 133 s · 1.73 | 100% · 146 s · 0.71 |
 | 6 | The Hound | first | 1970 | 0% · 22 s · 1.89 | 42% · 74 s · 1.11 | 100% · 134 s · 0.37 |
-| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 0% · 31 s · 1.83 | 33% · 77 s · 1.15 | 83% · 141 s · 0.39 |
+| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 0% · 27 s · 2.02 | 33% · 83 s · 1.21 | 92% · 123 s · 0.42 |
 | 8 | The Unnamable | first | 3750 | 0% · 40 s · 2.48 | 50% · 123 s · 0.89 | 100% · 120 s · 0.24 |
 | 9 | The Black Man | first | 3600 | 0% · 50 s · 1.88 | 33% · 160 s · 1.06 | 100% · 150 s · 0.28 |
 | 10 | The Haunter of the Dark | first | 3900 | 0% · 44 s · 2.14 | 42% · 115 s · 1.15 | 100% · 106 s · 0.24 |
 | 11 | The Gorgon of Medusa's Coil | first | 4525 | 0% · 28 s · 2.47 | 17% · 109 s · 1.42 | 100% · 128 s · 0.26 |
 | 12 | The Terrible Old Man | first | 2900 | 0% · 34 s · 1.75 | 8% · 98 s · 2.08 | 83% · 146 s · 0.70 |
-| 13 | Simon Orne | middle | 3100 | 0% · 31 s · 2.21 | 8% · 100 s · 1.81 | 92% · 150 s · 0.52 |
+| 13 | Simon Orne | middle | 3100 | 0% · 29 s · 2.30 | 17% · 112 s · 1.79 | 100% · 153 s · 0.57 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 23 s · 4.42 | 8% · 162 s · 1.37 | 100% · 138 s · 0.59 |
-| 15 | Lilith | middle | 3400 | 0% · 36 s · 2.16 | 0% · 59 s · 2.23 | 92% · 190 s · 0.53 |
+| 15 | Lilith | middle | 3400 | 0% · 34 s · 2.36 | 0% · 60 s · 2.33 | 83% · 187 s · 0.72 |
 | 16 | The Shunned House Entity | middle | 5050 | 0% · 41 s · 2.44 | 0% · 120 s · 1.48 | 67% · 176 s · 0.89 |
 | 17 | Joseph Curwen | middle | 7250 | 0% · 45 s · 2.72 | 25% · 193 s · 1.28 | 83% · 211 s · 0.65 |
 | 18 | Wilbur Whateley | middle | 3400 | 0% · 43 s · 2.93 | 0% · 122 s · 2.21 | 33% · 229 s · 1.41 |
 | 19 | The Dunwich Horror | middle | 5925 | 0% · 38 s · 3.18 | 0% · 66 s · 2.65 | 100% · 167 s · 0.59 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 64 s · 1.67 | 0% · 117 s · 1.28 | 50% · 186 s · 0.67 |
-| 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 81 s · 1.99 | 8% · 258 s · 1.50 | 100% · 227 s · 0.50 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 71 s · 2.05 | 8% · 238 s · 1.43 | 92% · 248 s · 0.59 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 81 s · 1.88 | 0% · 110 s · 1.78 | 42% · 248 s · 0.83 |
 | 23 | Hypnos | middle | 6050 | 0% · 75 s · 1.79 | 0% · 128 s · 1.54 | 42% · 181 s · 0.75 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 0% · 41 s · 2.80 | 0% · 73 s · 2.08 | 100% · 167 s · 0.35 |
 | 25 | High Priest Not to Be Described | middle | 8250 | 0% · 54 s · 2.08 | 0% · 122 s · 1.39 | 92% · 170 s · 0.52 |
 | 46 | Elder Shoggoth | middle | 5200 | 0% · 40 s · 3.15 | 0% · 81 s · 2.04 | 100% · 188 s · 0.34 |
-| 47 | Polyp Swarm | middle | 4350 | 0% · 61 s · 1.91 | 0% · 105 s · 1.51 | 67% · 162 s · 0.75 |
+| 47 | Polyp Swarm | middle | 4350 | 0% · 53 s · 2.15 | 0% · 108 s · 1.49 | 58% · 155 s · 0.77 |
 
 ## At the cap
 
@@ -137,26 +137,26 @@ standing's heals 35% of what the last did. At the most, against its standing's:
 | # | Boss | Band | Health | Masher | Learner | Adept |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dr. Muñoz | first | 1100 | 92% · 39 s · 0.86 | 100% · 58 s · 0.42 | 100% · 75 s · 0.18 |
-| 2 | Charles le Sorcier | first | 1800 | 100% · 66 s · 0.77 | 100% · 73 s · 0.43 | 100% · 71 s · 0.22 |
+| 2 | Charles le Sorcier | first | 1800 | 92% · 67 s · 0.79 | 100% · 72 s · 0.49 | 100% · 71 s · 0.23 |
 | 3 | The Outsider | first | 2050 | 58% · 45 s · 0.93 | 100% · 61 s · 0.47 | 100% · 78 s · 0.12 |
 | 4 | Ephraim Waite | first | 3250 | 100% · 67 s · 0.66 | 100% · 87 s · 0.46 | 100% · 99 s · 0.32 |
 | 5 | The Colour Out of Space | first | 1050 | 100% · 60 s · 0.72 | 100% · 85 s · 0.58 | 100% · 85 s · 0.33 |
 | 6 | The Hound | first | 1970 | 92% · 30 s · 0.80 | 100% · 48 s · 0.49 | 100% · 79 s · 0.15 |
-| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 58% · 33 s · 0.90 | 100% · 57 s · 0.43 | 100% · 72 s · 0.06 |
+| 7 | Keziah Mason and Brown Jenkin | first | 2430 | 42% · 33 s · 0.92 | 100% · 62 s · 0.48 | 100% · 72 s · 0.08 |
 | 8 | The Unnamable | first | 3750 | 25% · 61 s · 1.14 | 100% · 75 s · 0.39 | 100% · 74 s · 0.12 |
 | 9 | The Black Man | first | 3600 | 75% · 62 s · 0.83 | 100% · 75 s · 0.32 | 100% · 71 s · 0.05 |
 | 10 | The Haunter of the Dark | first | 3900 | 33% · 59 s · 1.07 | 92% · 70 s · 0.53 | 100% · 58 s · 0.17 |
 | 11 | The Gorgon of Medusa's Coil | first | 4525 | 58% · 49 s · 0.85 | 100% · 69 s · 0.54 | 100% · 83 s · 0.15 |
 | 12 | The Terrible Old Man | first | 2900 | 100% · 38 s · 0.70 | 100% · 58 s · 0.41 | 100% · 69 s · 0.17 |
-| 13 | Simon Orne | middle | 3100 | 83% · 42 s · 0.78 | 100% · 77 s · 0.55 | 100% · 88 s · 0.16 |
+| 13 | Simon Orne | middle | 3100 | 67% · 42 s · 0.97 | 100% · 72 s · 0.58 | 100% · 88 s · 0.17 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 33 s · 1.82 | 100% · 93 s · 0.65 | 100% · 93 s · 0.25 |
-| 15 | Lilith | middle | 3400 | 100% · 51 s · 0.76 | 92% · 78 s · 0.65 | 100% · 113 s · 0.22 |
+| 15 | Lilith | middle | 3400 | 92% · 51 s · 0.81 | 83% · 84 s · 0.75 | 100% · 114 s · 0.22 |
 | 16 | The Shunned House Entity | middle | 5050 | 8% · 66 s · 1.12 | 100% · 109 s · 0.57 | 100% · 113 s · 0.42 |
 | 17 | Joseph Curwen | middle | 7250 | 8% · 98 s · 1.33 | 100% · 141 s · 0.48 | 100% · 120 s · 0.18 |
 | 18 | Wilbur Whateley | middle | 3400 | 83% · 57 s · 0.81 | 100% · 103 s · 0.46 | 100% · 110 s · 0.18 |
 | 19 | The Dunwich Horror | middle | 5925 | 100% · 72 s · 0.79 | 100% · 97 s · 0.71 | 100% · 109 s · 0.23 |
 | 20 | The Whisperer in Akeley's Chair | middle | 5600 | 83% · 69 s · 0.71 | 100% · 87 s · 0.52 | 100% · 80 s · 0.20 |
-| 21 | The Horror at Martin's Beach | middle | 7250 | 75% · 108 s · 0.87 | 92% · 130 s · 0.48 | 100% · 113 s · 0.06 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 50% · 105 s · 0.83 | 92% · 130 s · 0.50 | 100% · 112 s · 0.06 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 83% · 98 s · 0.84 | 83% · 135 s · 0.79 | 100% · 146 s · 0.30 |
 | 23 | Hypnos | middle | 6050 | 75% · 95 s · 0.89 | 100% · 114 s · 0.60 | 100% · 108 s · 0.22 |
 | 24 | The Colossus Beneath the Pyramids | middle | 4725 | 42% · 77 s · 1.02 | 92% · 94 s · 0.75 | 100% · 100 s · 0.17 |
@@ -182,4 +182,4 @@ standing's heals 35% of what the last did. At the most, against its standing's:
 | 44 | Shub-Niggurath | last | 10500 | 25% · 140 s · 1.06 | 100% · 159 s · 0.61 | 100% · 143 s · 0.27 |
 | 45 | Azathoth | last | 13350 | 33% · 167 s · 1.00 | 100% · 218 s · 0.73 | 100% · 231 s · 0.23 |
 | 46 | Elder Shoggoth | middle | 5200 | 50% · 82 s · 1.05 | 100% · 109 s · 0.62 | 100% · 114 s · 0.15 |
-| 47 | Polyp Swarm | middle | 4350 | 75% · 75 s · 0.84 | 92% · 96 s · 0.57 | 100% · 97 s · 0.24 |
+| 47 | Polyp Swarm | middle | 4350 | 92% · 73 s · 0.83 | 100% · 94 s · 0.56 | 100% · 94 s · 0.28 |
