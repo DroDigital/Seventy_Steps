@@ -292,7 +292,7 @@ phase of its own; fronds lift and settle from the tip; leaves near the ground on
 wave that crosses the field now and then. In a gust the roses let petals go, which fall where petals lie.
 
 **Play.** No way, door, post, sign, chest or telegraph is grown over: each point of the land has a height it may be grown to (`PlantSheet.room`), nothing on a way, the ankle beside it, the knee a few metres
-off. When a fight is on, all that grows about it goes down to the ankle from the middle outward in about a second, and rises again when it is done; what would stand between the lens and the investigator lies lower.
+off. When a fight is on, all that grows about it goes down to the ankle from the middle outward in about a second, and rises again when it is done; what would stand between the lens and the investigator lies lower. Where beasts feed (`world/herds.ts`) what is low lies in a wide shallow bowl, so that they are seen; what stands tall by itself or in a company goes by `PlantSheet.wood` there and keeps only a few metres off (beasts bite down grass, and no yew): by the one rule for both, a lawn felled every tall one for thirty metres about, and the hearts of the glades with them. Whoever counts or draws a planting with no game about it must hand `plantSheetJob` the same openings as `render/worldScene.ts` does.
 
 ### The university's planting plan
 
@@ -318,7 +318,7 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 | *Groundivy* | ivy that had no wall to go up | 0.1–0.2 | under trees, at walls' feet |
 | *Box* | a hedge, each running into the next, whips standing out of its flat top | 0.85–1 | the verges, house fronts |
 | *Beech*, *yew* | rounds, cones, and a cone set on a drum | 1–3.3 | the second row of a verge; singly and by threes |
-| *Topiary* | what was somebody's pride in yew: plates one over another on a stem, a ball on a ball, whips standing out of them | 2.5–4.3 | the fields and the kept lawns, by twos and threes, in companies; the middle of half the rings |
+| *Topiary* | what was somebody's pride in golden yew (a black one is not seen at night): plates one over another on a stem, a ball on a ball, whips standing out of them | 2.5–4.3 | the fields and the kept lawns, by twos and threes, in companies; the middle of half the rings |
 | *Beechwild* | copper beech that was a hedge: three or four heads grown into each other | 1.3–3.3 | the fields |
 | *Tansy* | flat heads of gold buttons on ferny stalks, half gone brown | 0.6–1.05 | the fields, in drifts |
 | *Asters*, white and blue | sheaves leaned out under their own weight | 0.5–0.95 | behind the hedges; narrow drifts in the fields |
@@ -331,7 +331,7 @@ tiles. *The small round thing on a thin stem*: daisies of many rays, tansy's but
 **The places.** *Verge*: turf at the stones, then for tens of metres on both sides alike a hedge with asters over it, or chrysanthemums before tansy and copper beech, or only the leaves that blew there. *Kept* (to thirteen metres from a way): short lawn and
 leaves, so that the halls stand in the open. *Wall*: a heap of leaves, or a border that was somebody's. *Houses*: most are given over (`rich`): the climber has a whole side and the back from corner to corner, up to the eaves at the one end and low at the other, closed round each window and over none, and the
 front keeps its door and has it at its two corners. *Under the elms*: no grass; leaves knee-deep between the roots, ivy, snowberry. *Field*: the grass in seed, and tansy through it in drifts along
-the slope, white and blue beside each other, hips, heads of a lost beech hedge; and over it, in companies with open grass between them, the shapes in yew and the grown-out beeches, so that there is always something higher than a man in the middle of the picture. *Glades* are round lawns somebody laid out: a clipped yew (or a
+the slope, white and blue beside each other, hips, heads of a lost beech hedge; and over it, in companies with open grass between them, the shapes in golden yew and the grown-out beeches, so that there is always something higher than a man in the middle of the picture. *Glades* are round lawns somebody laid out: a clipped yew (or a
 cushion of chrysanthemums) in the middle, turf about it with a way in on one side, white and blue asters all round; and in the turf, where it is his no more who mowed it, a fairy ring of pale toadstools. *The walks* go under elms, a pair every thirteen
 metres (`avenue`); other elms, oaks and maples stand in groves, and here and there in a wood that was set out with a line, trunk behind trunk (`rows`).
 
@@ -577,7 +577,7 @@ mullein's felted leaves. On the hill and about it a yellow-grey that is nothing 
 | *Teasel* | a candelabrum of pale bristled heads | 1–1.7 | drifts in the fields, verges |
 | *Mullein* | a black candle or three out of a felted pale rosette | 1.1–2.9 | singly on the skyline, by the ruts |
 | *Hogweed* | a black hollow stalk with the spokes of its wheels | 2.5–4.1 | by threes, in low ground and at walls |
-| *Sumac* | black antlers, a dark red torch on each point, its last red leaves hanging | 1.8–3 | the woods' edge, road turns |
+| *Sumac* | black antlers, a dark red torch on each point, no two of one size or held alike and a third of them last year's and nearly black, its last red leaves hanging | 1.8–3 | the woods' edge, road turns |
 | *Thornapple* | forks on forks, a spined pod in each | 0.6–1 | yards, ruins, the hills' crowns |
 | *Reedmace* | brown clubs over their own fallen blades, some burst | 1.2–2 | the marshes |
 | *Cornshock* | the last of the corn, tied and never fetched in | 1.5–2 | by threes and fives in the fields |
