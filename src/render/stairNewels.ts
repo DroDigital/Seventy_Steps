@@ -1,45 +1,30 @@
 /**
- * The newels of a flight over the void (round 104; world/abyssStair.ts builds the flight): every ten steps a squat pier stands on
- * each parapet, capped, and at the flight's head a pair of tall pylons stand at the parapets' ends. Round 120 (asked: fewer torches,
- * and the way down darker the deeper it goes): few of them bear a fire. On the seventy steps both pylons burn and one newel at the
- * flight's middle; down the first half of the seven hundred, one pylon of each flight, the side alternating; below it, one on every
- * other flight (SLUMBER.newels). The rest are capped stone, so the stair is a dark way down with a fire now and then in the mist.
- * Render only.
+ * Who stands on the parapets of the Stairs of Slumber (round 104; 2027-01-02, docs/SLUMBER.md: they were squat piers of stone with a cap, and tall ones with a bowl). Every ten steps one kneels on either side
+ * and holds a lamp out over the steps, as the tale's priests might have set them there. On the seventy steps they are awake. On the seven hundred the first of them nod, and the farther down one goes the more of
+ * them are asleep over an empty bowl, until all are, and then some are gone. At the head of each flight two stand with a fire over their heads.
+ *
+ * Round 120 (asked: fewer torches, and the way down darker the deeper it goes): few of the fires burn. On the seventy steps both of a flight's bearers do and one lamp at its middle; down the first half of the
+ * seven hundred, one bearer of each flight, the side alternating; below it, one on every other flight (SLUMBER.newels). Here are their places and their fires; they themselves are sculptures
+ * (render/gulf/statuesPlan.ts). Render only.
  */
 
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { hash2 } from '../core/rng';
 import type { DungeonKit } from '../data/kits';
 import { DUNGEON, SLUMBER } from '../data/tuning';
-import { descentSpan } from '../world/descent';
 import { ABYSS, stepTop } from '../world/abyssStair';
+import { descentSpan } from '../world/descent';
 import { roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { stepsOf } from '../world/dungeonParts';
 import type { Dressed } from './dungeonDressing';
 import { bowlFire, fireLight } from './fireSpot';
-import { box, tint, worldUv } from './meshKit';
-import { scaleRgb, type Rgb } from './palette';
 
-const EVERY = 10; // steps between two newels
-const PIER = { w: 0.7, h: 0.85, cap: 0.86 };
-const BOWL = { r: 0.36, foot: 0.16, h: 0.3 };
+const EVERY = 10; // steps between two of them
 
-/** A pier on the parapet at room-local (u, v), its foot at `y`; with a bowl of fire on it if `lit`. */
-function newel(r: RoomLayout, u: number, v: number, y: number, c: Rgb, lit: boolean, tall: number, at: { x: number; z: number }, geos: THREE.BufferGeometry[], lights: Dressed[], kit: DungeonKit): void {
-  const p = roomPoint(r, u, v);
-  const h = PIER.h * tall;
-  geos.push(worldUv(box(PIER.w, h, PIER.w, p.x, y + h / 2, p.z, c, 1), at));
-  geos.push(worldUv(box(PIER.cap, 0.14, PIER.cap, p.x, y + h + 0.07, p.z, scaleRgb(c, 1.12), 1), at));
-  if (!lit) {
-    geos.push(worldUv(box(0.4, 0.3, 0.4, p.x, y + h + 0.29, p.z, scaleRgb(c, 0.9), 1), at));
-    return;
-  }
-  const top = y + h + 0.14;
-  const bowl = tint(new THREE.CylinderGeometry(BOWL.r, BOWL.foot, BOWL.h, 8).translate(p.x, top + BOWL.h / 2, p.z), scaleRgb(c, 0.75));
-  geos.push(bowl.index ? bowl.toNonIndexed() : bowl);
-  const fire = bowlFire('fire', [p.x, top + BOWL.h, p.z], BOWL.r * 0.92); // (2026-12-23: its coals level with the rim; they had lain ten centimetres down in the bowl's own stone, seen by no one)
-  lights.push({ kind: 'glow', kit, light: { x: p.x, y: fire.at[1], z: p.z, kind: 'fire', ...fireLight(fire) } });
-}
+/** One who holds a lamp: where (the world's frame), which way it looks, how tall it is, whether it is awake or stands at a flight's head, and whether its fire burns. */
+export interface Newel { x: number; y: number; z: number; yaw: number; tall: number; kind: 'awake' | 'asleep' | 'bearer'; lit: boolean; seed: number }
+
+/** Where each of them has its fire: over its own feet, ahead of them, and how broad, all of its height. */
+export const BOWLS = { awake: { up: 0.66, on: 0.16, wide: 0.15 }, bearer: { up: 0.985, on: 0.008, wide: 0.1 } } as const;
 
 /** Which of a flight's newel fires burn (round 120): its middle row's newel on `side` and both pylons on the seventy steps; one pylon, on `side`, down the first half; one on every other flight below. */
 export function newelFires(share: number, index: number): { side: 1 | -1; middle: boolean; pylons: 0 | 1 | 2 } {
@@ -49,13 +34,15 @@ export function newelFires(share: number, index: number): { side: 1 | -1; middle
   return { side, middle: false, pylons: share < half || index % 2 === 0 ? 1 : 0 };
 }
 
-/** A flight's newels and their fires. */
-export function stairNewels(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c: Rgb, at: { x: number; z: number }): Dressed[] {
+/** How likely one of them is to be asleep at a share of the descent, and to be gone. */
+export const asleepAt = (share: number): number => Math.min(1, Math.max(0, (share - 0.1) / 0.36));
+export const goneAt = (share: number): number => Math.min(0.55, Math.max(0, (share - 0.5) * 1.3));
+
+/** Those of a flight. */
+export function newelsOf(d: DungeonLayout, r: RoomLayout): Newel[] {
   const n = stepsOf(r);
   const h = r.half;
   const u = DUNGEON.stairLane / 2 + ABYSS.rail / 2;
-  const geos: THREE.BufferGeometry[] = [];
-  const lights: Dressed[] = [];
   const vOf = (k: number): number => -h + (2 * h * k) / n;
   const railTop = (k: number): number => {
     const g = Math.floor(k / ABYSS.run) * ABYSS.run;
@@ -63,13 +50,38 @@ export function stairNewels(d: DungeonLayout, r: RoomLayout, kit: DungeonKit, c:
     return Math.max(stepTop(r, g, n), stepTop(r, e - 1, n)) + ABYSS.railHeight;
   };
   const { top, bottom } = descentSpan(d);
-  const fires = newelFires(Math.min(1, Math.max(0, (top - r.level) / Math.max(1e-6, top - bottom))), r.index);
+  const shareOf = (y: number): number => Math.min(1, Math.max(0, (top - y) / Math.max(1e-6, top - bottom)));
+  const fires = newelFires(shareOf(r.level), r.index);
+  const all: Newel[] = [];
+  const stand = (s: number, v: number, y: number, kind: Newel['kind'], tall: number, lit: boolean, seed: number): void => {
+    const [p, to] = [roomPoint(r, s * (u - 0.03), v), roomPoint(r, 0, v + (kind === 'bearer' ? -1.1 : -0.55))]; // (they look a little up the stair, to whoever comes)
+    all.push({ x: p.x, y, z: p.z, yaw: Math.atan2(to.x - p.x, to.z - p.z), kind, tall, lit, seed });
+  };
   const rows: number[] = [];
-  for (let k = EVERY / 2; k < n - 2; k += EVERY) rows.push(k + ABYSS.run / 2 - (k % ABYSS.run)); // a newel in the middle of a run, clear of the arches at the flight's ends
+  for (let k = EVERY / 2; k < n - 2; k += EVERY) rows.push(k + ABYSS.run / 2 - (k % ABYSS.run)); // in the middle of a run, clear of the arches at the flight's ends
   rows.forEach((mid, i) => {
-    for (const s of [-1, 1]) newel(r, s * u, vOf(mid), railTop(mid), c, fires.middle && i === Math.floor(rows.length / 2) && s === fires.side, 1, at, geos, lights, kit);
+    for (const s of [-1, 1]) {
+      const own = (k: number): number => hash2(r.index * 16 + i * 2 + (s + 1) / 2, k, 641);
+      const share = shareOf(railTop(mid));
+      const lit = fires.middle && i === Math.floor(rows.length / 2) && s === fires.side;
+      if (!lit && own(1) < goneAt(share)) continue;
+      const asleep = !lit && own(2) < asleepAt(share);
+      stand(s, vOf(mid), railTop(mid), asleep ? 'asleep' : 'awake', asleep ? 0.8 : 1.4, lit, own(3));
+    }
   });
-  for (const s of [-1, 1]) newel(r, s * u, -h + 1.4, railTop(0), scaleRgb(c, 1.05), fires.pylons === 2 || (fires.pylons === 1 && s === fires.side), 2.4, at, geos, lights, kit); // the pylons at its head
-  const geo = geos.map((g) => (g.index ? g.toNonIndexed() : g));
-  return [{ kind: 'wall', kit, geo: mergeGeometries(geo) }, ...lights];
+  for (const s of [-1, 1]) {
+    const lit = fires.pylons === 2 || (fires.pylons === 1 && s === fires.side);
+    if (lit || hash2(r.index, s + 2, 643) >= goneAt(shareOf(r.level)) * 0.8) stand(s, -h + 1.4, railTop(0), 'bearer', 2.6, lit, hash2(r.index, s + 5, 643));
+  }
+  return all;
+}
+
+/** A flight's fires. */
+export function stairNewels(d: DungeonLayout, r: RoomLayout, kit: DungeonKit): Dressed[] {
+  return newelsOf(d, r).filter((o) => o.lit).map((o) => {
+    const b = BOWLS[o.kind === 'bearer' ? 'bearer' : 'awake'];
+    const at = [o.x + Math.sin(o.yaw) * b.on * o.tall, o.y + b.up * o.tall, o.z + Math.cos(o.yaw) * b.on * o.tall] as const;
+    const fire = bowlFire('fire', at, b.wide * o.tall, o.kind === 'bearer' ? undefined : 0.8);
+    return { kind: 'glow', kit, light: { x: at[0], y: fire.at[1], z: at[2], kind: 'fire', ...fireLight(fire) } };
+  });
 }
