@@ -35,6 +35,9 @@ import { ROOM_SETS } from '../../../src/data/roomSets.ts';
 import { KITS } from '../../../src/data/kits.ts';
 import { CAST } from '../../../src/data/speechCast.ts';
 import { ENDING_IDS } from '../../../src/data/endings.ts';
+import { SIGHTS } from '../../../src/data/seaSights.ts';
+import { SKYLINES } from '../../../src/data/skylines.ts';
+import { FAR_KEPT, SIGHTS_KEPT } from '../rules/keep.ts';
 import { VOCABULARY } from './vocabulary.ts';
 import type { Forbidden } from '../leak.ts';
 
@@ -59,7 +62,10 @@ const sites = (): Named[] => Object.values(SITES).flatMap((s) => namedOf([...s.s
 
 const siteIds = (): string[] => sites().map((x) => x.id);
 
-/** Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. */
+/**
+ * Every id the full game has, by the table it is in (the label says which, for the report), lower case where it is read. Not the photographed grounds (data/groundScans.ts): they are
+ * called by plain words (moss, shells, caps, cells), which the demo says of other things in sixty places; another realm's is caught by its file, and tests/demo/grounds.test.ts holds the names.
+ */
 function universe(): { ids: [label: string, id: string][]; names: Named[] } {
   const by = (label: string, ids: readonly string[]): [string, string][] => ids.map((id) => [label, id]);
   const ids = [
@@ -89,6 +95,8 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('KITS', Object.keys(KITS)),
     ...by('CAST', Object.keys(CAST).filter((k) => !KEEP.voices.includes(k as never)).map((k) => k.slice(k.indexOf(':') + 1))),
     ...by('ENDINGS', ENDING_IDS),
+    ...by('SIGHTS', Object.keys(SIGHTS).filter((id) => !SIGHTS_KEPT.has(id))),
+    ...by('SKYLINES', Object.values(SKYLINES).flatMap((s) => s.bodies.map((b) => b.id)).filter((id) => !FAR_KEPT.has(id))),
   ];
   const named: Named[] = [
     ...namedOf(ENTITIES),
