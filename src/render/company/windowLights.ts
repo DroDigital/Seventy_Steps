@@ -11,15 +11,15 @@ import type { Prop } from '../../world/props';
 import type { ShutInSpot } from '../../world/shutInAt';
 import { ADDED } from '../blend';
 import { createHalos } from '../halos';
-import { leafDepth, LEAF } from '../houseDetail';
+import { glassDepth, leafDepth, LEAF } from '../houseDetail';
+import { housePieces } from '../houseMesh';
 import { houseShape } from '../houseShape';
-import { darkWindow } from '../laidLights';
 import { kindle, standFire } from '../looseFires';
 import { regionStone } from '../propMeshes';
 import { worldUniforms } from '../worldMaterial';
 
 const WARM = [1, 0.66, 0.32] as const;
-const MOST = 40;
+const MOST = 110;
 const PANE = { w: 0.7, h: 1.05, sill: 0.34 } as const; // metres: the glass, and how far under its middle a candle stands on the sill
 const PROUD = 0.02;
 const SEEN = 70; // metres from the lens
@@ -27,17 +27,21 @@ const SEEN = 70; // metres from the lens
 /** A window of somebody's, in the world. */
 export interface Glass { x: number; y: number; z: number; yaw: number }
 
-const windows = new WeakMap<Prop, Glass | null>();
-/** A dark window in a house's front; null where it has none. A house never asked about before costs the making of its shape: one a frame. */
-export function glassOf(p: Prop, region: string): Glass | null {
-  let w = windows.get(p);
-  if (w === undefined) {
-    const d = darkWindow(p, region);
-    w = d && at(p, d.x, d.y, d.glass + PROUD);
-    windows.set(p, w);
+const THICK = 0.03; // metres from the middle of a pane to its face (houseMesh.ts)
+const windows = new WeakMap<Prop, readonly Glass[]>();
+/** The dark windows in a house's front, the nearest to its door first. A house never asked about before costs the making of its shape: one a frame. */
+export function glassesOf(p: Prop, region: string): readonly Glass[] {
+  let all = windows.get(p);
+  if (!all) {
+    const stone = regionStone(REGIONS.find((r) => r.id === region)!);
+    const { wd, style } = houseShape(p, stone, region);
+    all = housePieces(p, stone, region).flatMap((q) => q.dark ?? []).sort((a, b) => Math.abs(a[0]) - Math.abs(b[0])).map(([x, y]) => at(p, x, y, wd + glassDepth(style) + THICK + PROUD));
+    windows.set(p, all);
   }
-  return w;
+  return all;
 }
+/** The first of them; null where it has none. */
+export const glassOf = (p: Prop, region: string): Glass | null => glassesOf(p, region)[0] ?? null;
 export const asked = (p: Prop): boolean => windows.has(p);
 
 /** A point of a house's own frame, in the world. */
@@ -81,7 +85,7 @@ varying float vKeep;
 varying vec2 vHalf;
 void main() {
   float d = length((vQ - vGlow.xy) * vec2(1.0, 0.8));
-  float warm = mix(0.5 * exp(-d * d / (vGlow.w * vGlow.w)) + 0.07, 1.0, vAll);
+  float warm = mix(0.62 * exp(-d * d / (vGlow.w * vGlow.w)) + 0.2, 1.0, vAll);
   vec2 bars = abs(vQ); // the sash before it
   float sash = mix(step(0.018, bars.x) * step(0.018, bars.y), 1.0, vAll);
   float edge = smoothstep(0.0, 0.03, vHalf.x - bars.x + vAll) * smoothstep(0.0, 0.03, vHalf.y - bars.y + vAll);
@@ -92,7 +96,7 @@ void main() {
 export interface WindowLights {
   begin(eye: THREE.Vector3): void;
   /** A candle behind the glass, `lift` metres up from the sill, `power` (0..1) of it there. */
-  candle(key: unknown, w: Glass, power: number, lift: number, t: number, lamp?: boolean): void;
+  candle(key: unknown, w: Glass, power: number, lift: number, t: number, lamp?: boolean, casts?: boolean): void;
   /** A lit window, or the crack of a door, so much brighter than it was. */
   turnedUp(key: unknown, w: Glass, power: number): void;
   ajar(key: unknown, crack: Glass, step: Glass, power: number): void;
@@ -139,7 +143,7 @@ export function createWindowLights(scene: THREE.Scene): WindowLights {
       now = new Set();
       halos.begin();
     },
-    candle(key, w, power, lift, t, lamp = false) {
+    candle(key, w, power, lift, t, lamp = false, casts = true) {
       if (power <= 0.01 || !near(w)) return;
       const [s, c] = [Math.sin(w.yaw), Math.cos(w.yaw)];
       const waver = 0.93 + 0.07 * Math.sin(t * 9 + w.x) * Math.sin(t * 5.3 + w.z);
@@ -149,7 +153,7 @@ export function createWindowLights(scene: THREE.Scene): WindowLights {
       const [x, y, z] = [w.x + s * 0.03, w.y + up, w.z + c * 0.03];
       standFire(x, y, z, tall * Math.min(1, power * 1.4), { form: 'wick', full: tall, own: Math.abs(w.x * 0.137) % 1 });
       halos.put(x, y + tall * 0.6, z, lamp ? 1 : 0.75, WARM, 0.42 * power * waver);
-      light(key, w.x + s * 0.6, w.y + up, w.z + c * 0.6, (lamp ? 0.5 : 0.3) * power * waver);
+      if (casts) light(key, w.x + s * 0.6, w.y + up, w.z + c * 0.6, (lamp ? 0.5 : 0.42) * power * waver);
     },
     turnedUp(key, w, power) {
       if (power <= 0.01 || !near(w)) return;

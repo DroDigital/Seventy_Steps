@@ -13,10 +13,10 @@ import type { Game } from '../../systems/components';
 import { hostId } from '../../systems/seats';
 import type { Prop } from '../../world/props';
 import { shutInSpot } from '../../world/shutInAt';
-import { asked, crackOf, createWindowLights, glassOf, litGlass, type Glass } from './windowLights';
+import { asked, crackOf, createWindowLights, glassesOf, glassOf, litGlass, type Glass } from './windowLights';
 
 /** The street: how far before him a candle is set in a window and how far behind him it is put out, metres; and how long somebody takes over it, seconds. */
-const CANDLES = { before: [15, 24], behind: 6, sets: 0.7, out: 0.35, after: 45 } as const;
+const CANDLES = { before: [14, 34], behind: 13, sets: 0.7, out: 0.5, after: 52, to: 6 } as const; // (`to`: at most so many in a house's front)
 const smooth = (x: number): number => Math.max(0, Math.min(1, x)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, x)));
 
 export interface WindowSigns {
@@ -29,7 +29,8 @@ export interface WindowSigns {
 
 export function createWindowSigns(scene: THREE.Scene, g: Game): WindowSigns {
   const lights = createWindowLights(scene);
-  const candles = new Map<Prop, { w: Glass; power: number; set: boolean }>();
+  const candles = new Map<Glass, { first: boolean; own: number; power: number; set: boolean }>();
+  const gone = new Set<Prop>(); // whose windows are in it
   let houses: Prop[] = [];
   let [looked, last, way] = [-Infinity, -1, 0];
   const was = { x: 0, z: 0 };
@@ -46,21 +47,22 @@ export function createWindowSigns(scene: THREE.Scene, g: Game): WindowSigns {
     }
     let fresh = 0;
     if (on) for (const p of houses) {
-      if (candles.has(p) || (!asked(p) && ++fresh > 1)) continue;
-      const w = glassOf(p, region);
-      if (w) candles.set(p, { w, power: 0, set: false });
+      if (gone.has(p) || (!asked(p) && ++fresh > 1)) continue;
+      gone.add(p);
+      glassesOf(p, region).slice(0, CANDLES.to).forEach((w, i) => candles.set(w, { first: i === 0, own: hash2(p.seed, i, 0x3d), power: 0, set: false }));
     }
-    for (const [p, c] of candles) {
-      const [dx, dz] = [c.w.x - me.x, c.w.z - me.z];
+    if (!on) gone.clear();
+    for (const [w, c] of candles) {
+      const [dx, dz] = [w.x - me.x, w.z - me.z];
       const front = dx * Math.sin(way) + dz * Math.cos(way);
       const d = Math.hypot(dx, dz);
-      const reach = CANDLES.before[0] + (CANDLES.before[1] - CANDLES.before[0]) * hash2(p.seed, 7, 0x3d);
-      const faces = -dx * Math.sin(c.w.yaw) - dz * Math.cos(c.w.yaw) > 1; // (he is before the house, and not behind it)
+      const reach = CANDLES.before[0] + (CANDLES.before[1] - CANDLES.before[0]) * c.own;
+      const faces = -dx * Math.sin(w.yaw) - dz * Math.cos(w.yaw) > 1; // (he is before the house, and not behind it)
       if (!c.set && on && front > 1.5 && d < reach && faces) c.set = true;
-      else if (c.set && (!on || front < -CANDLES.behind || d > CANDLES.after)) c.set = false;
+      else if (c.set && (!on || front < -CANDLES.behind * (0.5 + 0.5 * c.own) || d > CANDLES.after)) c.set = false;
       c.power = Math.max(0, Math.min(1, c.power + (c.set ? dt / CANDLES.sets : -dt / CANDLES.out)));
-      if (c.power > 0) lights.candle(p, c.w, smooth(c.power), 0.1 * (1 - smooth(c.power)) * Number(c.set), time);
-      else if (!on || d > CANDLES.after) candles.delete(p);
+      if (c.power > 0) lights.candle(w, w, smooth(c.power), 0.1 * (1 - smooth(c.power)) * Number(c.set), time, false, c.first);
+      else if (!on) candles.delete(w);
     }
   };
 
