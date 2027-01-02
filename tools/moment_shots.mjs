@@ -178,7 +178,7 @@ const FRAMES = { break: [1, 4, 9, 16, 26, 44], open: [1, 5, 12, 30, 60, 90], cal
 for (const w of wanted) {
   const [what, id, variant = ''] = w.split(':');
   const began = Date.now();
-  const { page, close } = await openFx(base, id, { variant });
+  const { page, close } = await openFx(base, id, { variant, scenes: true });
   await page.evaluate(() => {
     window.__shoot = async (zoom, label) => {
       await window.__see(1);
