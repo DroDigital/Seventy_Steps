@@ -23,7 +23,8 @@ void main() {
   gl_Position = vec4(share.x * 2.0 - 1.0, 1.0 - share.y * 2.0, 0.0, 1.0);
 }`;
 
-const HEAD = /* glsl */ `
+/** What every piece of glass and brass is drawn with (the phials of the afflictions too: phialShaders.ts). */
+export const HEAD = /* glsl */ `
 precision highp float;
 in vec2 vAt;
 out vec4 colour;
@@ -274,11 +275,8 @@ void main() {
   colour = it;
 }`;
 
-const VESSEL = /* glsl */ `
-${HEAD}
-uniform vec4 uTube; // where its axis lies, where its scale begins, how long it is, how far it is out of the case
-uniform vec4 uFull; // full, what it was, how much of that is to be seen, -
-
+/** The brass and the light of a glass tube. */
+export const TUBE = /* glsl */ `
 /** The brass it stands in at the case, and the collar at its far end. \`x\` from where the scale begins, \`long\` how long it is now. */
 void fittings(inout vec4 it, float x, float y, float glass, float long_) {
   float foot = glass + 1.7;
@@ -306,6 +304,12 @@ void rod(inout vec4 it, float v, float x, float on) {
   float broken = 0.82 + 0.18 * noise(vec3(x * 0.05, 1.0, 2.0));
   shed(it, vec3(0.94, 0.97, 1.0) * on * broken * (exp(-pow((v + 0.55) / 0.1, 2.0)) * 0.5 + exp(-pow((v - 0.82) / 0.08, 2.0)) * 0.13 + smoothstep(0.86, 1.0, abs(v)) * (v < 0.0 ? 0.26 : 0.1)));
 }`;
+
+const VESSEL = /* glsl */ `
+${HEAD}
+uniform vec4 uTube; // where its axis lies, where its scale begins, how long it is, how far it is out of the case
+uniform vec4 uFull; // full, what it was, how much of that is to be seen, -
+${TUBE}`;
 
 /** The vessel of the blood. */
 export const BLOOD_FRAG = /* glsl */ `

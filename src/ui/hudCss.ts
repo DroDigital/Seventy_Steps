@@ -5,6 +5,7 @@
  * (ui/uiScale.ts scales them); nothing that is read is set under 13. Everything is under `[data-hud]`.
  */
 
+import { GAUGE_GOES } from '../data/gaugeTuning';
 import { COMPASS } from '../data/hudTuning';
 import { DISPLAY, SERIF, STRONG } from './hudKit';
 import { shadeGround } from './softShade';
@@ -102,7 +103,7 @@ const MIDDLE = `
 [data-hud] .heard{padding:0 6% 8px;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption,1)*15px);color:${INK};text-wrap:balance}
 [data-hud] .heard .who{font-style:normal;color:${BRASS};margin-right:9px;${STRONG}}
 
-[data-hud] .builds{width:fit-content;max-width:100%;margin:0 auto;padding:0 0 12px}
+[data-hud] .builds{position:relative;width:fit-content;max-width:100%;margin:0 auto;padding:0 0 12px}
 
 [data-hud] .hold{position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:9px 12px;width:fit-content;max-width:100%;margin:0 auto;padding:8px 0 20px;font-size:17px;line-height:24px;color:${BRIGHT}}
 [data-hud] .hold .keys{display:flex;gap:7px}
@@ -125,7 +126,7 @@ const AILS = `
 [data-hud] .gauge .sign{transition:color .3s;font-size:20px;line-height:30px;text-align:center;color:var(--dull);text-shadow:0 0 2px #000}
 [data-hud] .gauge .run{position:relative;height:9px;margin-left:-2px;border-radius:0 2px 2px 0;${TRACK}}
 [data-hud] .gauge .run>*{position:absolute;left:0;top:0;bottom:0;border-radius:0 1.5px 1.5px 0;transition:width .22s ease-out}
-[data-hud] .gauge[data-goes='1'] .run>*{transition:width .75s ease-in-out}
+[data-hud] .gauge[data-goes='1'] .run>*{transition:width ${GAUGE_GOES.drains}ms ease-in-out}
 [data-hud] .gauge .fill{background:linear-gradient(180deg,var(--lit),var(--tone) 38%,var(--dark));box-shadow:1.5px 0 0 -.2px var(--lit),0 0 7px -1px var(--tone)}
 [data-hud] .gauge .fill[style*='width: 0']{box-shadow:none}
 [data-hud] .gauge .rest{background:linear-gradient(180deg,var(--lit),var(--tone));box-shadow:0 0 10px var(--tone)}
@@ -133,11 +134,16 @@ const AILS = `
 [data-hud] .gauge[data-over='1'] .rest{background:var(--dark);box-shadow:none}
 [data-hud] .gauge[data-lit='1'] .medal{background:radial-gradient(circle at 50% 60%,var(--tone),var(--dark) 76%);box-shadow:0 0 0 1px rgba(10,7,10,.9),0 0 0 2.2px var(--lit),0 0 0 3.2px rgba(8,6,8,.85),0 0 12px 2px var(--tone)}
 [data-hud] .gauge[data-lit='1'] .sign{color:#fff6e4}
+[data-hud] .builds[data-drawn='1'] .medal{background:none;box-shadow:none}
+[data-hud] .builds[data-drawn='1'] .run{visibility:hidden}
+[data-hud] .builds[data-drawn='1'] .sign{color:var(--etched);text-shadow:0 0 1.5px #000,0 0 3px rgba(0,0,0,.9),0 1px 2px #000}
+[data-hud] .builds[data-drawn='1'] .gauge[data-lit='1'] .sign{color:#fffaf0}
+[data-hud] .builds[data-drawn='1'] .gauge[data-matter='delirium'] .sign{opacity:0}
 [data-hud] .gauge .what{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:12px;white-space:nowrap;font-size:16px;line-height:20px;color:var(--lit);opacity:0;${STRONG}}
 [data-hud] .gauge .what[data-always='1']{opacity:1}
 [data-hud] .marks{position:absolute;display:flex;gap:3px}
 [data-hud] .ail{--full:0%;--runs:0;opacity:var(--seen,1);transition:opacity .4s ease,--full .22s ease-out,--runs .22s ease-out;position:relative;width:calc(var(--size) + 2px);height:calc(var(--size) + 4px);filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1.5px #000)}
-[data-hud] .ail[data-goes='1']{opacity:0;transition:opacity .4s ease var(--dry,0ms),--full .75s ease-in-out,--runs .75s ease-in-out}
+[data-hud] .ail[data-goes='1']{opacity:0;transition:opacity .4s ease var(--dry,0ms),--full ${GAUGE_GOES.drains}ms ease-in-out,--runs ${GAUGE_GOES.drains}ms ease-in-out}
 [data-hud] .ail .sign{font-size:var(--size);line-height:var(--size);letter-spacing:0}
 [data-hud] .ail .runs{position:absolute;left:1px;right:1px;bottom:0;height:calc(var(--size)*.14);min-height:2px;border-radius:1px;background:linear-gradient(90deg,var(--bright) calc(var(--runs)*100%),rgba(0,0,0,.68) 0)}
 [data-hud] .ail .sign{text-align:center;text-shadow:none;color:transparent;background:linear-gradient(0deg,var(--bright) var(--full),var(--dull) 0);-webkit-background-clip:text;background-clip:text}

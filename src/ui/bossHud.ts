@@ -6,6 +6,7 @@
 
 import type { Entity } from '../core/ecs';
 import { story, t } from '../core/i18n';
+import type { PhialMatter } from '../data/gaugeTuning';
 import type { Key } from '../data/lang';
 import { engagedFights } from '../systems/bossFight';
 import type { Fight, Game } from '../systems/components';
@@ -19,6 +20,7 @@ import { createTally } from './damageTally';
 import { DISPLAY, el, setStyle } from './hudKit';
 import { reducedMotion } from './menuFx';
 import type { Say } from './notices';
+import { createPhials } from './phials';
 import { opening } from './openings';
 import type { SignName } from './signs';
 
@@ -42,25 +44,27 @@ export interface BossHudParts {
   great: Pick<Banner, 'show'>;
 }
 
-/** What builds up until it breaks: its mark, its words, its colour, how far it has come. */
+/** What builds up until it breaks: its mark, what its gauge is filled with, its words, its colour, how far it has come. */
 interface Build {
   mark: SignName;
+  matter: PhialMatter;
   words: Key;
   tone: string;
   come(g: Game): number;
 }
 
 const BUILDS: readonly Build[] = [
-  { mark: 'nightmare', words: 'boss.gazeBar', tone: '#c9a6ee', come: (g) => g.reality.gaze },
-  { mark: 'body', words: 'boss.petrified', tone: '#c9d0c6', come: (g) => g.reality.petrify },
+  { mark: 'nightmare', matter: 'gaze', words: 'boss.gazeBar', tone: '#c9a6ee', come: (g) => g.reality.gaze },
+  { mark: 'body', matter: 'stone', words: 'boss.petrified', tone: '#c9d0c6', come: (g) => g.reality.petrify },
 ];
 
 export function createBossHud(g: Game, { over, builds, horrors, say, great }: BossHudParts): BossHud {
   const bars = Array.from({ length: BARS }, () => ({ bar: createHorrorBar(horrors.root), who: null as Entity | null, left: false }));
   const column = el('', '', builds.root);
   column.className = 'builds';
-  const ails = createAilGauges(column); // (over the two that only a horror lays on them)
-  const rows = BUILDS.map((b) => ({ b, show: passing(createGauge(column, { sign: b.mark, colour: b.tone, name: b.words, named: true })) }));
+  const phials = createPhials(column);
+  const ails = createAilGauges(column, phials); // (over the two that only a horror lays on them)
+  const rows = BUILDS.map((b) => ({ b, show: passing(createGauge(column, phials, { sign: b.mark, matter: b.matter, colour: b.tone, name: b.words, named: true })) }));
   const flash = el('position:absolute;inset:0;background:#e8e0cc;opacity:0', '', over);
   const name = el(`position:absolute;left:0;right:0;top:34%;text-align:center;font:400 86px/1.2 ${DISPLAY};letter-spacing:.24em;padding-left:.24em;color:#efe6c4;opacity:0`, '', over);
   const tally = createTally(g);
@@ -143,6 +147,7 @@ export function createBossHud(g: Game, { over, builds, horrors, say, great }: Bo
         grows = show(come > 0 ? { fill: Math.min(1, come), left: 0, holds: 1 } : undefined) || grows;
       }
       builds.show(grows && seen);
+      if (seen) phials.draw(now);
 
       const still = reducedMotion();
       setStyle(flash, 'opacity', (Math.max(0, (flashUntil - now) / FLASH_MS) * (still ? 0.3 : 0.85)).toFixed(2));

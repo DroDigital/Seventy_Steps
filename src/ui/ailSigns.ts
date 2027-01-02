@@ -1,9 +1,10 @@
 /**
  * The gauges of the afflictions (2026-12-29; data/afflictions.ts, docs/AFFLICTIONS.md §2; as Elden Ring has them since 2027-01-02, asked: "a filling gauge, similar to the system in Elden Ring, which
  * triggers the effect once full, or depletes beforehand"). In the middle column, where the eyes are (ui/bossHud.ts), one row for each that has touched him, one under another where there are several: its
- * sign on dark glass, and a gauge beside it that each blow fills by a piece and that runs off between them, as long as what it holds (his levels lengthen it). Full, it flashes, its name stands by it for a
+ * sign in a well of glass, and a glass beside it that each blow fills by a piece and that runs off between them, as long as what it holds (his levels lengthen it). Each is filled by its own matter (ui/phials.ts, 2027-01-02: blood that clots and
+ * beats, bile, a paper that chars, frost, a haze with an eye in it). Full, it takes hold as that matter does, its name stands by it for a
  * moment, its sign is lit, and the gauge burns down as the affliction runs its course; bleeding's fills anew meanwhile, over what is left of the wound. Beside a foe's line of life, a horror's name and the
- * companion's instruments, the same small and bare: the sign, filling from its foot, and a line under it. A gauge comes with the first touch, faint until there is something in
+ * companion's instruments, the same small and bare (ui/markArt.ts): the sign, filling from its foot, and a line under it. A gauge comes with the first touch, faint until there is something in
  * it, and goes with the last of it: what is taken from it by a dose of Reagent, a flame or the rain runs out of it before the eyes, and then it fades and those under it close up (2027-01-02, asked: "transitions during
  * reagent-based remediation should also be visually seamless"). Read-only on the simulation.
  */
@@ -11,11 +12,14 @@
 import type { Entity } from '../core/ecs';
 import { t } from '../core/i18n';
 import { AFFLICTION_IDS, AIL_COLOUR, AILING, type AfflictionId } from '../data/afflictions';
+import { GAUGE_GOES, PHIAL, type PhialMatter } from '../data/gaugeTuning';
 import type { Key } from '../data/lang';
 import { fullOf } from '../systems/afflictions';
 import type { Game } from '../systems/components';
 import { blend, el, setStyle, setText } from './hudKit';
 import { reducedMotion } from './menuFx';
+import { faint } from './phialMotion';
+import type { Phials } from './phials';
 import { SIGNS, type SignName } from './signs';
 
 /** How one affliction stands on someone. */
@@ -42,10 +46,7 @@ const POP: Keyframe[] = [{ transform: 'scale(1)' }, { transform: 'scale(1.5)', o
 const FLASH: Keyframe[] = [{ filter: 'brightness(1)' }, { filter: 'brightness(3.2)', offset: 0.12 }, { filter: 'brightness(1)' }];
 const NAMED: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
 const NAME_MS = 2600; // how long its name stands by it as it takes hold
-const LONG = 190; // pixels: an ordinary gauge, its whole length
-const DRAINS = 750; // milliseconds one that is emptied at a stroke takes to run dry (ui/hudCss.ts has the same)...
-const FADES = 520; // ...and to fade, and those under it to close up
-const FAINT = { from: 0.35, by: 0.3 } as const; // how much of it is to be seen with next to nothing in it, and how full it must be to be seen whole
+const { drains: DRAINS, fades: FADES } = GAUGE_GOES;
 
 export interface AilRow {
   readonly row: HTMLDivElement;
@@ -80,7 +81,7 @@ export function passing(slot: Slot): (s: Omit<AilState, 'kind'> | undefined, kno
       const took = known && s.left > (last?.left ?? 0);
       setStyle(slot.root, 'display', '');
       slot.set(s);
-      write(slot.root, '--seen', (s.left > 0 ? 1 : Math.min(1, FAINT.from + (1 - FAINT.from) * (s.fill / FAINT.by))).toFixed(2));
+      write(slot.root, '--seen', faint(s).toFixed(2));
       flag(slot.root, 'goes', false);
       if (took) slot.takes?.();
       [last, until] = [s, 0];
@@ -147,12 +148,24 @@ export interface Gauge {
   leaves(): void;
 }
 
-export function createGauge(parent: HTMLElement, { sign, colour, name, named = false }: { sign: SignName; colour: string; name: Key; named?: boolean }): Gauge {
+export interface GaugeLook {
+  readonly sign: SignName;
+  readonly matter: PhialMatter;
+  readonly colour: string;
+  readonly name: Key;
+  /** Its name stands beside it always. */
+  readonly named?: boolean;
+}
+
+export function createGauge(parent: HTMLElement, phials: Phials, { sign, matter, colour, name, named = false }: GaugeLook): Gauge {
   const root = classed('gauge', parent);
+  root.dataset['matter'] = matter;
+  const phial = phials.add(root, matter);
   root.style.setProperty('--tone', colour);
   root.style.setProperty('--dull', blend(colour, '#8a8272', 0.5));
   root.style.setProperty('--lit', blend(colour, '#fff4dc', 0.42));
   root.style.setProperty('--dark', blend(colour, '#08070b', 0.6));
+  root.style.setProperty('--etched', blend(colour, '#f3ead8', 0.72)); // (the sign as it is cut in the glass, over what fills it)
   const medal = classed('medal', root);
   classed('sign', medal, SIGNS[sign]);
   const run = classed('run', root);
@@ -165,7 +178,9 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
     root,
     set({ fill: full, left, holds }) {
       setText(words, t(name));
-      setStyle(run, 'width', `${Math.round(LONG * holds)}px`);
+      setStyle(run, 'width', `${Math.round(PHIAL.long * holds)}px`);
+      phial.long(Math.round(PHIAL.long * holds));
+      phial.set({ fill: full, left });
       if (left > 0 && lasts <= 0 && filled > 0) { // it takes hold: what burns down from here on goes on from where the gauge stood, up to its end
         setStyle(rest, 'transition', 'none');
         setStyle(rest, 'width', `${(filled * 100).toFixed(1)}%`);
@@ -179,11 +194,13 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
       flag(root, 'over', full > 0 && left > 0);
     },
     takes() {
+      phial.takes();
       pop(medal);
       if (!reducedMotion()) run.animate?.(FLASH, { duration: 520, easing: 'ease-out' });
       if (!named) said = words.animate?.(NAMED, { duration: NAME_MS, easing: 'linear' });
     },
     leaves() { // (the name goes first: what runs out of the gauge has hold of nobody any more)
+      phial.leaves();
       if (said?.playState !== 'running') return;
       const was = getComputedStyle(words).opacity;
       said.cancel();
@@ -193,8 +210,8 @@ export function createGauge(parent: HTMLElement, { sign, colour, name, named = f
 }
 
 /** The investigator's own, a row for each (`.gauges`). */
-export function createAilGauges(parent: HTMLElement): AilRow {
-  return rowOf(classed('gauges', parent), (kind) => createGauge(parent.lastElementChild as HTMLElement, { sign: kind, colour: AIL_COLOUR[kind], name: `ail.${kind}` }));
+export function createAilGauges(parent: HTMLElement, phials: Phials): AilRow {
+  return rowOf(classed('gauges', parent), (kind) => createGauge(parent.lastElementChild as HTMLElement, phials, { sign: kind, matter: kind, colour: AIL_COLOUR[kind], name: `ail.${kind}` }));
 }
 
 /** A foe's: small signs, `size` pixels, each with its line under it (`.marks`). */
