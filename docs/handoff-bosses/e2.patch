@@ -747,3 +747,28 @@ index 92b34992d..6001bdb36 100644
    if (what === 'start' || what === 'stop') {
      const going = gaitOf(body, a ?? 'ahead');
      const long = Math.round(4 * slow) * per;
+diff --git a/tools/motion/skin.mjs b/tools/motion/skin.mjs
+index 589ae00f0..6565af6e0 100644
+--- a/tools/motion/skin.mjs
++++ b/tools/motion/skin.mjs
+@@ -17,7 +17,7 @@ const morphed = (pos, offsets, weights) => {
+ 
+ const NEAR = 5; // points of the skin that stand for the place a blow landed on
+ 
+-/** The layers of `model` to draw, `size` pixels across: `{ lod, page, veil }`; `at(texels, morph)` gives each one's vertices as posed; `about(place, texels, morph)` a way to follow the skin that lies at `place` as it is posed there. */
++/** The layers of `model` to draw, `size` pixels across: `{ lod, page, veil }`; `at(texels, morph)` gives each one's vertices as posed; `about(place, texels, morph, of)` a way to follow the skin that lies at `place` (that of the bones `of` alone, if they are given) as it is posed there. */
+ export function createSkin(game, model, size) {
+   const step = game.swells(model) ? 16 : 8; // numbers a bone (modelPose.ts skinTexels)
+   const globes = model.meta.globes !== undefined;
+@@ -70,8 +70,9 @@ export function createSkin(game, model, size) {
+     return out;
+   };
+   const at = (texels, morph) => layers.map((l) => carried(l, texels, morph));
+-  const about = (place, texels, morph) => {
+-    const near = at(texels, morph).flatMap((points, l) => Array.from({ length: points.length / 3 }, (_, v) => ({ l, v, far: Math.hypot(points[v * 3] - place[0], points[v * 3 + 1] - place[1], points[v * 3 + 2] - place[2]) })));
++  const hangs = ({ lod }, v, of) => [0, 1, 2, 3].reduce((sum, k) => sum + (of.has(lod.bones[v * 4 + k]) ? lod.weights[v * 4 + k] : 0), 0) > 127;
++  const about = (place, texels, morph, of = null) => {
++    const near = at(texels, morph).flatMap((points, l) => Array.from({ length: points.length / 3 }, (_, v) => v).filter((v) => !of || hangs(layers[l], v, of)).map((v) => ({ l, v, far: Math.hypot(points[v * 3] - place[0], points[v * 3 + 1] - place[1], points[v * 3 + 2] - place[2]) })));
+     const its = near.sort((a, b) => a.far - b.far).slice(0, NEAR);
+     return (then, morphs) => {
+       const mean = [0, 0, 0];
