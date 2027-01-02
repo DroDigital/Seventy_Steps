@@ -237,7 +237,7 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'road.name': "Der geheime Name",
   'road.name.said': "„… ihr Eid und ihr neuer geheimer Name Nahab.“",
   'road.name.gives': "Außerhalb eines Kampfes schließen sich Wunden von selbst, bis auf {n} des vollen Lebens. Tiere beginnen keinen Kampf.",
-  'road.name.takes': "Händler verlangen {n} mehr. Eine Dosis des Reagens, die über der Hälfte des Lebens genommen wird, wirkt um {m} schwächer.",
+  'road.name.takes': "Händler verlangen {n} mehr. Eine Dosis des Reagenzes, die über der Hälfte des Lebens genommen wird, wirkt um {m} schwächer.",
   'road.transfiguration': "Die Verklärung",
   'road.transfiguration.said': "„… ich könne verklärt werden, denn es sei viel von draußen da, womit sich arbeiten lasse.“",
   'road.transfiguration.gives': "Was nahe ist, zeigt sich auch ohne Lampe. Jeder Schlag wiegt {n} mehr.",

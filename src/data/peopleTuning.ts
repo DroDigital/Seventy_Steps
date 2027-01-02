@@ -39,6 +39,6 @@ export const PEOPLE_VIEW = {
   asked: 260, // metres from which their body is asked for
   built: 130, // metres within which they are built
   gone: 170, // metres beyond which they are let go
-  haze: { from: 4, to: 12, wide: [1.4, 2.6], gain: [0.8, 1.7] }, // their own lantern's glow, near by and far off (metres between them and the investigator): who kneels in the mist is found by it (2027-01-02: eleven metres off, nobody was there)
+  haze: { from: 4, to: 12, wide: [1.4, 2], gain: [0.8, 1] }, // their own lantern's glow, near by and far off (metres between them and the investigator): who kneels in the mist is found by it (2027-01-02: eleven metres off, nobody was there)
   face: 1.6, // metres over the investigator's feet: what somebody who has turned to them looks at
 } as const;

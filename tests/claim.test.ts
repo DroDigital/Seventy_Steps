@@ -3,13 +3,16 @@ import { emptyInput } from '../src/core/input';
 import { wrapAngle } from '../src/core/geom';
 import { CLAIM } from '../src/data/claimScene';
 import { CLAIM_LEAVES, CLAIM_WHEN } from '../src/data/claimWhen';
+import { FREE_MOUNT, MOUNT_QUEST } from '../src/data/mounts';
 import { CLAIM as SEEN, LOOKED_AWAY } from '../src/data/outsideKeys';
+import { QUESTS } from '../src/data/quests';
 import { SIM } from '../src/data/tuning';
 import { claimHand, claimNow, claimSeen } from '../src/systems/claim';
 import { phaseOf } from '../src/systems/clock';
 import { isSheltered, type Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
+import { toggleMount } from '../src/systems/mounts';
 import { snapshot } from '../src/systems/save';
 import { claimPlace, opens } from '../src/world/claimPlace';
 import { worldLayout } from '../src/world/placements';
@@ -38,6 +41,12 @@ function outside(): Game {
   }
   throw new Error('no free sky near the hub');
 }
+/** Sits him in the saddle of the grey, which he has earned. */
+function rides(g: Game): void {
+  g.overworld!.quests.set(MOUNT_QUEST, QUESTS[MOUNT_QUEST]!.stages.length);
+  g.player.mount.active = FREE_MOUNT;
+}
+
 /** Runs until it is at this stage, and says how many seconds that took. */
 function until(g: Game, stage: 'hush' | 'scene' | undefined, most = 60): number {
   for (let i = 0; i < most * SIM.hz; i++) {
@@ -117,10 +126,10 @@ describe('when the thing in the night sky comes', () => {
   it('not under a roof, in a talk or in the saddle; a door that he goes in by breaks it off, and then it comes again without another night', () => {
     const g = outside();
     minutes(g, 10);
-    g.player.mount.active = 'grey';
+    rides(g);
     run(g, 25 * SIM.hz);
-    expect(g.overworld!.claiming).toBeUndefined();
-    g.player.mount.active = null;
+    expect([g.overworld!.claiming, g.player.mount.active]).toEqual([undefined, 'grey']);
+    toggleMount(g);
     expect(until(g, 'hush')).toBeGreaterThan(5); // (it has to be quiet about him again first)
     until(g, 'scene');
     g.player.listening = 1; // somebody has him after all: no more of it
@@ -138,10 +147,10 @@ describe('when the thing in the night sky comes', () => {
   it('comes in the saddle when it has been put off long enough, and sets him down', () => {
     const g = outside();
     minutes(g, CLAIM_WHEN.saddle);
-    g.player.mount.active = 'grey';
+    rides(g);
     until(g, 'hush', 40);
-    const rides = claimHand(g, { ...emptyInput(), moveY: 1, lookX: 0.2 });
-    expect([rides.moveY, rides.lookX]).toEqual([0, 0.2]); // it will not go on
+    const hand = claimHand(g, { ...emptyInput(), moveY: 1, lookX: 0.2 });
+    expect([hand.moveY, hand.lookX]).toEqual([0, 0.2]); // it will not go on
     until(g, 'scene');
     expect(g.player.mount.active).toBeNull();
   });
@@ -169,14 +178,14 @@ describe('when the thing in the night sky comes', () => {
 describe('what it leaves', () => {
   const seen = (away: boolean) => {
     const g = outside();
-    g.mind.sanity = 90;
     claimNow(g);
     until(g, 'scene');
     run(g, 60);
+    g.mind.sanity = 90;
     const insight = g.mind.insight;
     const heard = record(g, 'Claimed');
     claimSeen(g, away);
-    return { g, heard, gained: g.mind.insight - insight };
+    return { g, heard, gained: g.mind.insight - insight, hour: phase(g) }; // (the night's clock is one for all games: read before the next is made)
   };
 
   it('either answer is worth as much; whoever stayed has lost a part of his mind and the rest of the night', () => {
@@ -184,16 +193,16 @@ describe('what it leaves', () => {
     expect([stayed.gained, away.gained]).toEqual([CLAIM_LEAVES.insight, CLAIM_LEAVES.insight]);
     expect([stayed.heard, away.heard]).toEqual([[{ away: false }], [{ away: true }]]);
     expect([stayed.g.mind.sanity, away.g.mind.sanity]).toEqual([90 - CLAIM_LEAVES.mind, 90]);
-    expect(phase(stayed.g)).toBeCloseTo(CLAIM_LEAVES.hour, 3);
-    expect(phase(away.g)).toBeCloseTo(CLAIM_WHEN.hour, 3);
+    expect(stayed.hour).toBeCloseTo(CLAIM_LEAVES.hour, 3);
+    expect(away.hour).toBeCloseTo(CLAIM_WHEN.hour, 3);
     expect([stayed.g.overworld!.told.has(LOOKED_AWAY), away.g.overworld!.told.has(LOOKED_AWAY)]).toEqual([false, true]);
   });
 
   it('takes nobody near the breaking of his mind, and never comes twice', () => {
     const g = outside();
-    g.mind.sanity = CLAIM_LEAVES.floor + 4;
     claimNow(g);
     until(g, 'scene');
+    g.mind.sanity = CLAIM_LEAVES.floor + 4;
     claimSeen(g, false);
     expect(g.mind.sanity).toBe(CLAIM_LEAVES.floor);
     expect([...g.overworld!.told].filter((k) => k.startsWith('claim.at:')).length).toBe(1);
