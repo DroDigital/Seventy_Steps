@@ -139,7 +139,7 @@ async function onBody(page, name, his) {
           const hold = async (seconds) => { // the gauge stands where it is, as it would under blow upon blow
             for (let left = Math.round(seconds * 20); left > 0; left--) {
               const at = g.ecs.c.ail.get(id);
-              if (fills && n < 1) at.load[kind] = a.fullOf(g, id, kind) * n;
+              if (at && fills && n < 1) at.load[kind] = a.fullOf(g, id, kind) * n;
               if (at?.held[kind] && fills) at.held[kind].left = at.held[kind].total;
               await window.__on(0.05);
             }

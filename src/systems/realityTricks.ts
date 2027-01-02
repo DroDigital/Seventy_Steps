@@ -1,7 +1,8 @@
 /**
  * The reality hooks that play tricks on the investigator (spec §3E); the world's are in reality.ts.
  * - decoys: false copies of the boss hunt beside it. They look and fight like it, but their blows
- *   touch only the mind, and struck they vanish (the hallucination rules, hallucinations.ts).
+ *   touch only the mind, and struck they vanish (the hallucination rules, hallucinations.ts). They are gone when it takes hold of
+ *   the investigator: that hand is no illusion.
  * - time_skip: moments go missing: the boss is suddenly elsewhere, its blow already falling.
  * - control_swap: the Great Race's body-theft. For a few breaths the investigator's body is not
  *   their own: it walks to the nearest foe and swings, guard down (playerControl.ts asks `possessed`).
@@ -20,8 +21,10 @@ import { targetsOf } from './combat';
 import type { Actor, Fight, Game } from './components';
 import { creatureOf, spawnCreature } from './creatures';
 import { takesHold } from './grabTurns';
+import { heldBy } from './grapple';
 import { groundNear } from './specials';
 import { allowed, remember } from './attackChoice';
+import { dismissDoubles } from './variantSwap';
 
 export type HookStep = (g: Game, fights: readonly [Entity, Fight][]) => void;
 
@@ -52,6 +55,11 @@ function decoy(g: Game, e: Entity, f: Fight): void {
 const decoys: HookStep = (g, fights) => {
   if (g.cutscene) return; // its arrival is its own: none stands beside it before it has come (2026-12-23, the Polyp Swarm: "there is nothing there to whistle")
   for (const [e, f] of fights) {
+    if (heldBy(g, e)) { // what has hold of the investigator is the true one, and they know it: no double stands before that, or is believed for a while after (2027-01-02)
+      dismissDoubles(g, f);
+      f.decoyIn = Math.max(f.decoyIn, REALITY.decoyEvery[0]);
+      continue;
+    }
     if (--f.decoyIn > 0) continue;
     f.decoyIn = between(g, REALITY.decoyEvery);
     if (f.minions.filter((m) => g.ecs.c.phantom.get(m)?.decoy).length < REALITY.decoys) decoy(g, e, f);

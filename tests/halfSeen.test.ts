@@ -24,6 +24,18 @@ const read = (asset: string): CreatureModel => {
   const b = readFileSync(join(DIR, `${asset}.s7m`));
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
+const rows = (asset: string, farOff: readonly number[]): { lens: THREE.Vector3; bodies: THREE.Mesh[] } => { // so many of it drawn at once, each so many metres before the lens
+  const scene = new THREE.Scene();
+  const batch = createModelBatch(scene, read(asset), 'base', 8, 'nearest');
+  const lens = batch.material.uniforms.uCamPos!.value as THREE.Vector3;
+  batch.begin();
+  for (const z of farOff) {
+    const o = batch.put(0) * batch.stride;
+    [batch.rows[o + 12], batch.rows[o + 13], batch.rows[o + 14]] = [lens.x, lens.y, lens.z + z];
+  }
+  batch.finish();
+  return { lens, bodies: scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.visible && 'HALF_SEEN' in ((o.material as THREE.ShaderMaterial).defines ?? {})) };
+};
 const laid = (asset: string): { scene: THREE.Scene; bodies: THREE.Mesh[] } => {
   const scene = new THREE.Scene();
   createModelBatch(scene, read(asset), 'base', 1, 'nearest');
@@ -49,13 +61,15 @@ describe('a body that is only half there', () => {
       const m = wears(body);
       expect(m.defines).toHaveProperty('HALF_SEEN');
       expect(m).toMatchObject({ transparent: true, depthWrite: false, ...VEILED });
-      const [first, last] = body.children;
-      expect(wears(first!)).toMatchObject({ transparent: false, colorWrite: false, depthWrite: true }); // (what is not transparent is drawn before what is)
-      expect(wears(last!)).toMatchObject({ transparent: true, colorWrite: false, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+      const [first, clear, last] = body.children;
+      expect(wears(first!)).toMatchObject({ transparent: true, colorWrite: false, depthWrite: true }); // (or it would be drawn before every colour, and not only before its own)
+      expect(wears(clear!)).toMatchObject({ transparent: true, colorWrite: false, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+      expect(wears(last!)).toMatchObject({ transparent: true, colorWrite: false, depthWrite: true, depthFunc: THREE.LessEqualDepth }); // (of two, the nearer stands)
       expect(first!.renderOrder).toBeLessThan(body.renderOrder);
-      expect(last!.renderOrder).toBeGreaterThan(body.renderOrder);
+      expect(clear!.renderOrder).toBeGreaterThan(body.renderOrder);
+      expect(last!.renderOrder).toBeGreaterThan(clear!.renderOrder);
       expect(last!.renderOrder).toBeLessThan(0); // (before the particles)
-      for (const o of [first!, last!]) {
+      for (const o of [first!, clear!, last!]) {
         const asked = asks(wears(o).fragmentShader, new Set(Object.keys(wears(o).defines)));
         expect(asked.vectors).toBeLessThanOrEqual(LEAST.fragmentVectors);
       }
@@ -63,6 +77,19 @@ describe('a body that is only half there', () => {
     }
     for (const body of bodies) expect(softenedIn(scene)).toContain(body); // (it is drawn when the world is done...)
     for (const body of bodies) for (const o of body.children) expect(softenedIn(scene)).not.toContain(o); // (...and what hangs from it with it, once)
+  });
+
+  it('one body after another, the farthest first: one just coming into view does not put out the one that stands behind it', () => {
+    const { lens, bodies } = rows('flying_polyp_boss', [6, 19, 11]);
+    expect(bodies).toHaveLength(3);
+    const rowsOf = (m: THREE.Mesh): THREE.BufferAttribute => m.geometry.getAttribute('aRow') as THREE.BufferAttribute;
+    for (const b of bodies) expect((b.geometry as THREE.InstancedBufferGeometry).instanceCount).toBe(1);
+    const inOrder = [...bodies].sort((a, b) => a.renderOrder - b.renderOrder);
+    expect(inOrder.map((b) => rowsOf(b).getX(0))).toEqual([1, 2, 0]);
+    for (let i = 0; i < 2; i++) expect(inOrder[i + 1]!.children[0]!.renderOrder, 'its depth goes down after the colour of the one behind it').toBeGreaterThan(inOrder[i]!.renderOrder);
+    const verts = new Set(bodies.map((b) => b.geometry.getAttribute('position')));
+    expect(verts.size, 'they share their vertices').toBe(1);
+    expect(lens).toBeDefined();
   });
 
   it('is sieved still on a page, which has no land behind it', () => {
