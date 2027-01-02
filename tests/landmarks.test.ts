@@ -28,13 +28,13 @@ describe("the realms' landmarks (round 12)", () => {
   });
 
   it("the far silhouettes stand beyond walking reach (a town's where the real town is), Kadath's in the Dreamlands among them", () => {
-    expect(SKYLINES.dreamlands.some((f) => f.kind === 'peak')).toBe(true);
+    expect(SKYLINES.dreamlands!.bodies.some((f) => f.id === 'kadath')).toBe(true);
     const towns = REGIONS.flatMap((r) => (REGION_LAYOUTS[r.id]?.towns ?? []).map((t) => toWorld(r, t.at)));
-    for (const [id, list] of Object.entries(SKYLINES)) {
+    for (const [id, { bodies }] of Object.entries(SKYLINES)) {
       const rc = regionRect(getRegion(id)!);
-      for (const f of list) {
+      for (const f of bodies) {
         const [x, z] = [rc.x0 + f.at[0], rc.z0 + f.at[1]];
-        const real = f.kind === 'town'; // round 32: the neighbours' towns are drawn where they stand, to be walked to
+        const real = !!f.town; // round 32: the neighbours' towns are drawn where they stand, to be walked to
         if (real) expect(towns.some((t) => Math.hypot(t.x - x, t.z - z) < 5), `${id}: a town where none stands`).toBe(true);
         for (const sign of worldLayout().signs.filter((s) => s.region === id)) expect(Math.hypot(sign.x - x, sign.z - z), `${id} by ${sign.id}`).toBeGreaterThan(real ? 200 : 300);
       }

@@ -45,12 +45,15 @@ export const roomSetProps = (key: string, r: RoomLayout, parts: readonly Part[])
 
 export const ROOM_INNER = 0.5;
 
+/** What of a room's own lies where a book would: in a room that has none of them, a piece that is `bare` may stand there. */
+const FINDS = ['tome', 'hoard', 'weapon', 'vial'] as const;
+
 function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing: readonly Prop[], inner?: number): Prop[] {
   const toward = DIRS[r.entry];
   const d = r.def;
   const ring = 6 + roomSpots(r).ring.length; // past the ring, an ally's place of its own (round 123: `allyAt`, dungeonParts.ts `standing`)
   const used = (i: number): boolean => (i === 1 || i === 2 ? !!d.sign : i === 3 ? !!d.gate : i < 6 ? i === 4 || i === 5 : i >= ring ? !!d.allyAt : i - 6 < (d.spawns?.length ?? 0) + (d.ally && !d.allyAt ? 1 : 0)); // what the room's own things stand on: all an ordinary room keeps clear, and all a hall's heart is turned away by (2026-12-22); the rest of a hall's set keeps off every such place, whether it is used or not
-  const things = standing(r).map((u, i) => ({ at: roomPoint(r, u[0], u[1]), clear: i === 1 || i === 3 ? (inner === undefined ? HALL.shrine : HALL.roomShrine) : inner === undefined ? HALL.thing : HALL.roomThing, used: used(i) })).filter((t) => inner === undefined || t.used); // [centre, sign, rest, gate, tome, ...]
+  const things = standing(r).map((u, i) => ({ at: roomPoint(r, u[0], u[1]), clear: i === 1 || i === 3 ? (inner === undefined ? HALL.shrine : HALL.roomShrine) : inner === undefined ? HALL.thing : HALL.roomThing, used: used(i), find: (i === 4 || i === 5) && !FINDS.some((k) => d[k]) })).filter((t) => inner === undefined || t.used); // [centre, sign, rest, gate, tome, ...]
   const doors = [...r.doors, ...r.windows].map((s) => ({ x: r.x + DIRS[s].x * r.half, z: r.z + DIRS[s].z * r.half, ix: -DIRS[s].x, iz: -DIRS[s].z })); // (round 127: a window is kept clear as a doorway is)
   const solids = dressing.filter((p) => reach(p) > 0);
   const taken = (p: Prop, piece?: Piece, solid?: number): boolean => {
@@ -67,7 +70,7 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
       const across = Math.abs(-dx * d.iz + dz * d.ix);
       if (along - k < HALL.doorDepth && across - k < HALL.door) return true;
     }
-    if (things.some((t) => (t.used || !piece?.heart || piece.walk) && Math.hypot(p.x - t.at.x, p.z - t.at.z) - k < t.clear)) return true; // (a heart that is walked over, a pool of ooze, keeps off them as the rest does: 2026-12-24)
+    if (things.some((t) => !(t.find && piece?.bare) && (t.used || !piece?.heart || piece.walk) && Math.hypot(p.x - t.at.x, p.z - t.at.z) - k < t.clear)) return true; // (a heart that is walked over, a pool of ooze, keeps off them as the rest does: 2026-12-24)
     return solids.some((o) => Math.hypot(p.x - o.x, p.z - o.z) - reach(o) - k < HALL.dress);
   };
   const laid = arenaSet(set, { x: r.x, z: r.z, y: r.level, radius: r.half - DUNGEON.wall, front: { x: toward.x, z: toward.z }, well: false, inner }, taken, dressing);

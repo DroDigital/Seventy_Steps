@@ -12,6 +12,7 @@ import { SNOW } from '../data/snowTuning';
 import { drain } from '../core/slicer';
 import { driftSteps } from './snowDrifts';
 import { snowField, windowOf, type Sent } from './snowField';
+import { trailsClear } from './snowTrail';
 import { SNOW_NONE, snowUniforms } from './snowUniforms';
 
 const N = SNOW.field.size;
@@ -108,6 +109,7 @@ export function snowSend(renderer: THREE.WebGLRenderer): void {
 /** A new game, or a journey: the snow is whole again. */
 export function snowClear(): void {
   snowField.clear();
+  trailsClear();
   snowUniforms.uSnowBox.value.set(0, 0, 0, 0);
 }
 
