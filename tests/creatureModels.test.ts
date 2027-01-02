@@ -61,6 +61,17 @@ describe('the creatures that have a model', () => {
     for (const d of withModel) for (const asset of assetsOf(d)) expect(assetOwner(asset), `${asset} is named for its creature`).toBe(d.id);
   });
 
+  // 2027-01-02: a point whose normal is nothing has its light reckoned from nothing, and the triangles that meet in it are drawn white: one stood in Rhan-Tegoth's eye
+  it('faces some way at every one of its points', () => {
+    for (const asset of new Set(withModel.flatMap((d) => assetsOf(d)))) {
+      for (const [i, { nrm, verts }] of read(asset).lods.entries()) {
+        let blind = 0;
+        for (let v = 0; v < verts; v++) if (Math.hypot(nrm[v * 4], nrm[v * 4 + 1], nrm[v * 4 + 2]) < 64) blind++;
+        expect(blind, `${asset}, level ${i}: points with no normal`).toBe(0);
+      }
+    }
+  });
+
   it('wears pictures that are there, each at the size its sheet says, and none lies there unworn', () => {
     const assets = [...new Set(withModel.flatMap((d) => assetsOf(d)))].sort();
     expect(assets.filter((a) => !read(a).sheet), 'one is not dressed in its pictures: python3 -I tools/creatures/wear.py <id>').toEqual(UNDRESSED);
