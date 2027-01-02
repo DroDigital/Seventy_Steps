@@ -426,7 +426,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..e4d05d39e 100644
+index 97c32ae04..ba938e4a2 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -450,7 +450,65 @@ index 97c32ae04..e4d05d39e 100644
  } as const;
  
  /**
-@@ -249,6 +254,9 @@ export const GAZE = {
+@@ -212,33 +217,42 @@ export const SLIP = {
+   carried: 14,
+   far: 3.2, // metres it is carried
+   strides: 8, // of its legs: further than this it cannot step, and springs
+-  lifts: [2.2, 0.4] as const, // when each foot leaves the ground: the one behind drives it off
+-  lands: [18.6, 15.4] as const, // and when it is set down: not before the ground has stopped going by under it (`carried`), or it slides
++  steps: [1, 2] as const, // ...and so few of them, or fewer, are one stride, that it takes with a foot always on the ground; so many, or more, a leap
++  rides: { over: 18, size: 0.4, most: 25 } as const, // the frames a man's body takes to go that way, from a stand and to one (the simulation has it there in `carried`, and cannot be struck the while); the power of its size that a larger one takes longer; and the most
++  stopped: 0.05, // seconds in which one that is stopped on its way is drawn where the simulation has it
++  push: 0.5, // of its leg: how far the body goes before the foot behind it is drawn off the ground: that one drives it
++  then: 1, // frames the foot in front has been down, at the least, before that is...
++  brings: 8.5, // ...and how many it is brought in over, at the least
++  lifts: 0.8, // when the foot in front leaves the ground, at a man's size
++  lands: [19, 14.8] as const, // and when they are set down: not before the ground has stopped going by under them (`carried`), or they slide
+   gathers: 22, // from when on it may set its feet right again
+-  reach: [-0.34, 0.34] as const, // how far out it is in the air, the way it goes...
++  reach: [-0.3, 0.34] as const, // how far out it is in the air, the way it goes...
+   ends: [-0.02, 0.2] as const, // ...and as it comes down
+-  high: [0.16, 0.13] as const, // of the leg: how high the lowest of it is carried over the ground
++  high: [0.13, 0.11] as const, // of the leg: how high the lowest of it is carried over the ground
+   flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
+   tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
+   soon: 0.45, // of its swing: how long a foot takes from where it was left to that course
+-  staff: { soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
+-  behind: 0.17, // of the height: how far its hips may be behind where the simulation has it as it drives itself off (it cannot be struck then)
+-  springs: 26, // how quickly its posture follows these, radians a second
++  staff: { push: 0.32, soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is leant on till the body has gone so far (of the arm and the cane); it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
++  springs: 44, // how quickly its posture follows these, radians a second
+   hips: 0.35, // of what its chest does, how much its hips do
+   level: 0.35, // and of all that, how much a body does that lies along its spine
+-  body: { // by frame: how far it sinks (of the height); how far its chest bows toward the blow it backs from, and at any time; how far it leans the way it goes; its arms put out, its elbows bent, its shoulders up: degrees
+-    sinks: [[0, 0.014], [2, 0.046], [8, -0.022], [14, 0.006], [18, 0.074], [22, 0.05], [28, 0.012]],
+-    bows: [[0, 5], [3, 15], [9, 13], [15, 5], [19, -3], [27, 0]],
+-    hunkers: [[0, 2], [3, 6], [9, 3], [14, 5], [18, 13], [22, 8], [28, 2]],
+-    leans: [[0, 4], [3, 9], [8, 2], [14, 5], [18, 13], [23, 3], [27, -1]],
+-    out: [[0, 4], [3, 11], [9, 20], [15, 19], [19, 10], [28, 0]],
+-    bend: [[0, 8], [3, 20], [9, 26], [15, 16], [19, 26], [28, 4]],
+-    hunch: [[0, 3], [3, 7], [10, 4], [18, 7], [28, 0]],
++  across: 0.7, // of how far a hand swings out from the body, how far it swings in across it
++  body: { // by frame: how far it sinks (of the height); how far its chest bows toward the blow it backs from, and at any time; how far it leans the way it goes, and hangs back against it before it lands; its arms put out, its elbows bent, its shoulders up; and how far its hands are left behind the way it goes, or carried on past it: degrees
++    sinks: [[0, 0.016], [3, 0.07], [8, 0], [12, -0.008], [17.5, 0.098], [21, 0.07], [28, 0.01]],
++    bows: [[0, 5], [3, 16], [9, 11], [15, 5], [19, -2], [27, 0]],
++    hunkers: [[0, 2], [3, 9], [8, 2], [13, 5], [18, 15], [22, 9], [28, 2]],
++    leans: [[0, 1], [4, 14], [9, 4], [13, -5], [18, 14], [23, 4], [28, -1]],
++    out: [[0, 1], [4, 6], [9, 11], [15, 10], [20, 6], [28, 0]],
++    bend: [[0, 4], [3.5, 20], [9, 10], [14, 14], [19, 24], [28, 3]],
++    hunch: [[0, 2], [3.5, 9], [9, 3], [17, 9], [28, 0]],
++    drags: [[0, 0], [4, 15], [9, 21], [13, 9], [18, -22], [23, -12], [30, 3]],
+   },
++  stride: { sinks: 0.62, bows: 0.6, hunkers: 0.8, leans: 0.6, out: 0.3, bend: 0.7, hunch: 0.8, drags: 1 }, // and how much of each there is of a body that takes it in one stride
+   spring: { // one that springs: how high in the middle of it, metres (what a body rises that is so long in the air); how far its nose is up as it goes and down as it comes, degrees; how far it sinks where it lands, of the leg, and over which frames
+     rounds: 0.8, // of its run's loop, that it goes through in the air
+     stays: 0.07, // seconds it stays as it has come down, before it turns to its quarry again
+     high: 0.067, nose: [16, 12] as const, sinks: 0.3, over: [14, 24] as const,
++    behind: 0.17, // of the height: how far its hips may be behind where the simulation has it as it drives itself off (it cannot be struck then)
+   },
+ } as const;
+ 
+@@ -249,6 +263,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -666,7 +724,7 @@ index 618d13efb..1d2c2dd55 100644
          const s = hip * 3;
          goesTo(h, p, Math.hypot(p[m] - p[s], p[m + 1] - p[s + 1], p[m + 2] - p[s + 2]) + Math.hypot(p[e] - p[m], p[e + 1] - p[m + 1], p[e + 2] - p[m + 2]));
 diff --git a/src/render/models/life/heft.ts b/src/render/models/life/heft.ts
-index dd6e62af6..f27658575 100644
+index dd6e62af6..9a5601d49 100644
 --- a/src/render/models/life/heft.ts
 +++ b/src/render/models/life/heft.ts
 @@ -1,7 +1,8 @@
@@ -692,15 +750,16 @@ index dd6e62af6..f27658575 100644
  
 -/** One picture on: `left` and `ahead`, how fast it goes now, metres a second in its own size, as it faces now; `run`: the pace it is at its quickest; `leaps`: it is flung aside from a blow, and gathers its speed as far behind as that takes. */
 -export function stepHeft(h: Heft, pace: Pace, left: number, ahead: number, dt: number, height: number, root: number, lean: MotionLean | null, run: number, leaps: boolean): void {
-+/** One picture on: `left` and `ahead`, how fast it goes now, metres a second in its own size, as it faces now; `run`: the pace it is at its quickest; `leaps`: it is flung aside from a blow, and gathers its speed as far behind as that takes; `looks`: it has a head that it looks with, and that leads it round (one that has none is led by the top of it). */
-+export function stepHeft(h: Heft, pace: Pace, left: number, ahead: number, dt: number, height: number, root: number, lean: MotionLean | null, run: number, leaps: boolean, looks: boolean): void {
++/** One picture on: `left` and `ahead`, how fast it goes now, metres a second in its own size, as it faces now; `run`: the pace it is at its quickest; `aside`: it goes aside from a blow, and is flung there ('springs': it gathers its speed as far behind as that takes), or drawn on a way of its own ('steps', slip.ts: nothing of that is felt here); `looks`: it has a head that it looks with, and that leads it round (one that has none is led by the top of it). */
++export function stepHeft(h: Heft, pace: Pace, left: number, ahead: number, dt: number, height: number, root: number, lean: MotionLean | null, run: number, aside: 'springs' | 'steps' | null, looks: boolean): void {
    if (dt <= 0) return;
-   const gain = [left - h.was[0] + pace.yaw * ahead * dt, ahead - h.was[1] - pace.yaw * left * dt]; // (going round its quarry it is drawn in toward it all the while)
+-  const gain = [left - h.was[0] + pace.yaw * ahead * dt, ahead - h.was[1] - pace.yaw * left * dt]; // (going round its quarry it is drawn in toward it all the while)
++  const gain = aside === 'steps' ? [0, 0] : [left - h.was[0] + pace.yaw * ahead * dt, ahead - h.was[1] - pace.yaw * left * dt]; // (going round its quarry it is drawn in toward it all the while)
    h.was = [left, ahead];
    const w = HEFT.lag / root;
 -  const most = (leaps ? SLIP.behind : HEFT.most) * height;
 -  const flung = most * w * Math.E; // (what is flung off faster than this would come up short at the end of it)
-+  const furthest = (leaps ? SLIP.behind : HEFT.most) * height;
++  const furthest = (aside === 'springs' ? SLIP.spring.behind : HEFT.most) * height;
 +  const flung = furthest * w * Math.E; // (what is flung off faster than this would come up short at the end of it)
    const over = HEFT.gather * root;
    for (const c of [0, 1] as const) {
@@ -740,7 +799,7 @@ index dd6e62af6..f27658575 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..0e771e01d 100644
+index 501b14c52..be1b1706f 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -813,19 +872,21 @@ index 501b14c52..0e771e01d 100644
        taking.living = living;
        taking.strike = strike;
        taking.bowed = now.bowed;
-@@ -469,10 +486,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -469,11 +486,11 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        // the sum of what is asked of it
        clearPosture(posture);
        clearLay(lay);
 -      stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, now.slip !== null && now.slip < SLIP.carried);
-+      stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, now.slip !== null && now.slip < SLIP.carried, !!manner.gaze && rig.head >= 0);
++      stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, now.slip === null ? null : strides ? 'steps' : now.slip < SLIP.carried ? 'springs' : null, !!manner.gaze && rig.head >= 0);
        const steppedAt = strides ? now.slip : null;
        slips += ((now.slip !== null ? 1 : 0) - slips) * near((now.slip !== null ? 0.02 : 0.12) * root, dt);
 -      layHeft(posture, rig, heft, free, tall, 1 - slips);
+-      stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root);
 +      layHeft(posture, rig, heft, free, tall, 1 - slips, height, flies);
-       stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root);
++      stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root, SLIP.far / scale);
        if (dart) {
          stepDart(dart, now.slip, gone, fresh ? 0 : dt, root);
+         layDart(posture, dart, free * (manner.slips ?? 1), height);
 @@ -512,7 +529,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
@@ -876,6 +937,178 @@ index 525f00a50..b13dea9cc 100644
 +      grips?.hold(pose, stand, thrown, reels);
      },
    };
+ }
+diff --git a/src/render/models/life/slip.ts b/src/render/models/life/slip.ts
+index 7f1a0c449..effbac7a0 100644
+--- a/src/render/models/life/slip.ts
++++ b/src/render/models/life/slip.ts
+@@ -1,11 +1,17 @@
+ /**
+  * A step aside from a blow (docs/BOSS_MOTION.md; 2026-12-28). The simulation carries a quick horror three metres back and aside in fourteen
+  * frames, and it stands for twelve more (systems/bossArena.ts). That was drawn by its run, spun where it was and stopped in mid-stride. Here
+- * it is a leap: it sinks, the foot behind drives it off, its hips go first and its chest comes after with its face still to the blow, both
++ * a man leaps: it sinks, the foot behind drives it off, its hips go first and its chest comes after with its face still to the blow, both
+  * feet are drawn up under it clear of the ground, the one in front reaches out and takes the landing as the body has come to a stand, that
+  * goes down over it into bent knees, and the other foot comes in after. (Till later that day both feet skimmed the ground, at the pace of
+- * the whole body: "make sure the bosses feet/grounding never slides", the author.) What it does by feet is given to feet.ts; the rest is
+- * asked of its posture. Pure numbers, no Three.js.
++ * the whole body: "make sure the bosses feet/grounding never slides", the author.)
++ *
++ * Mended 2027-01-02, for in a film beside it the run alone was liked better ("make every boss react ... in their own fitting correct best
++ * way"). It had been the same leap for every size, at its full pace from the first frame, both feet in the air by the third, and its arms
++ * were held out from it till long after it stood. Now the body is drawn on a way of its own, that gathers pace and loses it (`lag`); the foot
++ * behind stays down till its leg is stretched, which is a third of a second in Father Dagon, who covers the whole of it in one stride, and so
++ * never leaves the ground with both; and the arms are weights that hang from it, left behind as it starts and carried past it as it stops.
++ * What it does by feet is given to feet.ts; the rest is asked of its posture. Pure numbers, no Three.js.
+  */
+ 
+ import { SLIP } from '../../../data/motion/motionTuning';
+@@ -34,6 +40,9 @@ export interface Slip {
+   on: boolean;
+   way: [left: number, ahead: number]; // a unit vector, as it faces
+   leads: Float32Array; // how far each leg leads, 0 to 1
++  gone: number; // how far the simulation has carried it, metres
++  lag: [left: number, ahead: number]; // how far the body is drawn from where that has it, metres
++  steps: number; // how much of it is a stride, and not a leap, 0 to 1
+   skim: Skim;
+   is: Float32Array; // where each channel of its posture is...
+   v: Float32Array; // ...and how fast that changes
+@@ -43,7 +52,7 @@ export interface Slip {
+ export const createSlip = (rig: Rig): Slip => {
+   const n = rig.legs.length;
+   const v = (k = 1): Float32Array => new Float32Array(n * k);
+-  return { on: false, way: [0, -1], leads: v(), skim: { rests: false, down: new Uint8Array(n), at: v(2), high: v(), tip: v(), through: v(), left: v() }, is: new Float32Array(CHANNELS.length), v: new Float32Array(CHANNELS.length), live: false };
++  return { on: false, way: [0, -1], leads: v(), gone: 0, lag: [0, 0], steps: 0, skim: { rests: false, down: new Uint8Array(n), at: v(2), high: v(), tip: v(), through: v(), left: v() }, is: new Float32Array(CHANNELS.length), v: new Float32Array(CHANNELS.length), live: false };
+ };
+ 
+ /** A line through the points of `keys` (a frame, and what it is there), level at each. */
+@@ -57,11 +66,32 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
+ /** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
+ const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
+ 
+-/** `frame`: how far into it the simulation has it (null: it is about none); `stood`: where each foot stands, metres to the left and ahead. */
+-export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pace: Pace, stood: (i: number) => readonly [number, number], dt: number, root: number): void {
+-  const { skim, leads, way } = s;
++/** How much of its way the body has gone, `frame` frames into it, if it takes `over` to go it: from a stand, and to one. */
++const ridden = (frame: number, over: number): number => smooth(frame / over);
++
++/** The frame by which a body that takes `over` has gone `share` of its way. */
++function after(share: number, over: number): number {
++  if (share >= 1) return over;
++  let [lo, hi] = [0, over];
++  for (let i = 0; i < 10; i++) {
++    const mid = (lo + hi) / 2;
++    if (ridden(mid, over) < share) lo = mid;
++    else hi = mid;
++  }
++  return lo;
++}
++
++/** `frame`: how far into it the simulation has it (null: it is about none); `stood`: where each foot stands, metres to the left and ahead; `whole`: how far it will be carried, metres in its own size. */
++export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pace: Pace, stood: (i: number) => readonly [number, number], dt: number, root: number, whole: number): void {
++  const { skim, leads, way, lag } = s;
+   if (frame !== null) {
+     const far = Math.hypot(went.left, went.ahead);
++    if (!s.on) {
++      s.gone = 0;
++      const longest = Math.max(1e-3, ...rig.legs.map((l) => (l.side ? l.length : 0)));
++      s.steps = 1 - smooth((whole / longest - SLIP.steps[0]) / (SLIP.steps[1] - SLIP.steps[0]));
++    }
++    if (frame <= SLIP.carried + 1) s.gone += far;
+     if (!s.on || (far > 1e-4 && frame < SLIP.carried)) {
+       const [x, z] = far > 1e-4 ? [went.left / far, went.ahead / far] : pace.speed > 0.1 ? [pace.left / pace.speed, pace.ahead / pace.speed] : way;
+       const by = s.on ? near(0.03, dt) : 1;
+@@ -78,14 +108,19 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+       for (let i = 0; i < leads.length; i++) leads[i] = even ? i % 2 : (leads[i] - least) / apart;
+     }
+     s.live = true;
+-    skim.rests = frame >= SLIP.gathers;
++    const over = Math.min(SLIP.rides.most, SLIP.rides.over * root ** SLIP.rides.size);
++    const sim = Math.min(1, frame / SLIP.carried);
++    const behind = sim > 0 ? s.gone * (ridden(frame, over) / sim - 1) : 0; // (of what it has been carried, so that one a wall stops is not drawn behind where it set out)
++    [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
++    let last: number = SLIP.gathers;
+     rig.legs.forEach((leg, i) => {
+       if (!leg.side) { // a cane
+-        const { soon, trails, high, tips } = SLIP.staff;
+-        const w = Math.min(1, frame / SLIP.lands[0]);
+-        skim.down[i] = w >= 1 ? 1 : 0;
++        const { soon, trails, high, tips, push } = SLIP.staff;
++        const lifts = SLIP.lifts + (after((push * leg.length) / whole, over) - SLIP.lifts) * (1 - Math.min(1, Math.max(0, leads[i]))); // (one on the side it leaves helps to push him off)
++        const w = Math.min(1, Math.max(0, (frame - lifts) / (SLIP.lands[0] - lifts)));
++        skim.down[i] = frame < lifts || w >= 1 ? 1 : 0;
+         const off = trails * leg.length * Math.sin(Math.PI * w);
+-        [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
++        [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
+         skim.high[i] = high * leg.length * flight(w);
+         skim.tip[i] = tips * DEG * Math.sin(Math.PI * w);
+         [skim.through[i], skim.left[i]] = [w, soon / SLIP.soon];
+@@ -93,15 +128,22 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+       }
+       const u = leads[i];
+       const of = ([behind, before]: readonly [number, number]): number => behind + (before - behind) * u;
+-      const [lifts, lands] = [of(SLIP.lifts), of(SLIP.lands)];
++      const pushes = Math.min(SLIP.lands[1] + SLIP.then, after((SLIP.push * leg.length) / whole, over)); // (the foot behind stays where it is till its leg is stretched, or the one in front has come down)
++      const lifts = of([pushes, SLIP.lifts * Math.sqrt(root)]);
++      const lands = of([Math.max(SLIP.lands[0], pushes + SLIP.brings), SLIP.lands[1]]);
++      last = Math.max(last, lands);
+       const w = Math.min(1, Math.max(0, (frame - lifts) / (lands - lifts)));
+       skim.down[i] = frame < lifts || frame >= lands ? 1 : 0;
+       const off = (of(SLIP.reach) + (of(SLIP.ends) - of(SLIP.reach)) * smooth(w)) * leg.length;
+-      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
++      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0] * (1 - w), off * way[1] + lag[1] * (1 - w)];
+       skim.high[i] = of(SLIP.high) * leg.length * flight(w);
+       skim.tip[i] = of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
+       [skim.through[i], skim.left[i]] = [w, ((1 - w) * (lands - lifts)) / 60];
+     });
++    skim.rests = frame >= last;
++  } else if (lag[0] || lag[1]) { // (it was stopped on its way)
++    const kept = Math.hypot(lag[0], lag[1]) < 1e-4 ? 0 : Math.exp(-dt / (SLIP.stopped * root));
++    [lag[0], lag[1]] = [lag[0] * kept, lag[1] * kept];
+   }
+   s.on = frame !== null;
+   if (!s.live || dt <= 0) return;
+@@ -109,7 +151,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+   const spring = SLIP.springs / Math.sqrt(root);
+   const e = Math.exp(-spring * dt);
+   CHANNELS.forEach((c, i) => {
+-    const to = frame === null ? 0 : along(SLIP.body[c], frame);
++    const to = frame === null ? 0 : along(SLIP.body[c], frame) * (1 + (SLIP.stride[c] - 1) * s.steps);
+     const off = s.is[i] - to;
+     const k = (s.v[i] + spring * off) * dt;
+     [s.is[i], s.v[i]] = [to + (off + k) * e, (s.v[i] - spring * k) * e];
+@@ -121,6 +163,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+ /** Nothing is left of it: it was put somewhere else. */
+ export function stillSlip(s: Slip): void {
+   s.on = s.live = false;
++  s.lag.fill(0);
+   s.is.fill(0);
+   s.v.fill(0);
+ }
+@@ -137,6 +180,8 @@ export function laySpring(p: Posture, frame: number, amount: number, legs: numbe
+ 
+ /** What it asks of the posture, `amount` of it; `level`: the body lies along its spine, and has less to throw about. */
+ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: number, level: boolean): void {
++  p.move[0] += s.lag[0];
++  p.move[2] += s.lag[1];
+   if (!s.live || amount <= 0) return;
+   const at = (c: Channel): number => s.is[CHANNELS.indexOf(c)] * amount;
+   const [left, ahead] = s.way;
+@@ -146,11 +191,11 @@ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: n
+   add(p.hips, SLIP.hips * bows, 0, -SLIP.hips * leans);
+   add(p.chest, bows, 0, -leans);
+   add(p.head, 0.25 * bows, 0, -0.2 * leans); // (its face stays to the blow)
+-  const [out, bend, hunch] = [at('out') * DEG, at('bend') * DEG, at('hunch') * DEG];
++  const [out, bend, hunch, drags] = [at('out') * DEG, at('bend') * DEG, at('hunch') * DEG, at('drags') * DEG];
+   rig.arms.forEach((arm, k) => {
+-    const trails = arm.side * left > 0 ? 0.6 : 1.15; // (the arm behind is flung out further than the one it goes toward)
++    const aside = arm.side * left * drags < 0 ? 1 : SLIP.across; // (away from the body a hand swings freely, and across it not so far)
+     add(p.shoulder, 0, -0.5 * arm.side * hunch, arm.side * hunch, k);
+-    add(p.upper, -0.4 * bend * arm.swing, 0, arm.side * out * trails * arm.swing, k);
+-    add(p.fore, -bend * arm.swing, 0, 0, k);
++    add(p.upper, (ahead * drags - 0.4 * bend) * arm.swing, 0, (arm.side * out - left * drags * aside) * arm.swing, k);
++    add(p.fore, (0.5 * ahead * drags - bend) * arm.swing, 0, -0.35 * left * drags * aside * arm.swing, k);
+   });
  }
 diff --git a/src/render/models/life/wheel.ts b/src/render/models/life/wheel.ts
 index 95acd6331..e3f485b19 100644

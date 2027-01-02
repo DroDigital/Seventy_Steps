@@ -161,7 +161,7 @@ index 24d9d9e52..023cb4603 100644
        const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
        const out = outward * Math.min(1, off * 12) * n;
 diff --git a/src/render/models/life/hurt.ts b/src/render/models/life/hurt.ts
-index c0392a2b7..92a370d42 100644
+index c0392a2b7..5a5686019 100644
 --- a/src/render/models/life/hurt.ts
 +++ b/src/render/models/life/hurt.ts
 @@ -10,24 +10,25 @@
@@ -225,7 +225,7 @@ index c0392a2b7..92a370d42 100644
 +  const goes = JOLT.seen * hard * loose * model.height * Math.max(1, size / MAN) ** (FORCE.size - JOLT.local); // how far the very place is to go at once
 +  const given = soft && m.flesh ? dentOf(m.flesh, model.height, force * (spec.give ?? 1)) : 0; // (flesh that is dented goes so far by itself)
 +  const short = throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, goes: Math.max(0, goes - given), stays, passes: THROW.passes * Math.sqrt(root), bears: (b) => (loose < 1 && !h.hangs.has(b) && !its?.includes(b) ? loose : 1), turns: h.made.turns, feet: h.riders }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0 || h.made.stiff[b] > 0 || (h.hinges?.by[b] ?? -1) >= 0, h.spared);
-+  const on = heldBy(rig, h.solved, model, bone);
++  const on = givesAt(rig, h.solved, model, bone);
 +  if (short > 0 && on >= 0) {
 +    const { trunk, limb, joint } = JOLT.shoves.most;
 +    const far = Math.min(short, (of === 'trunk' || of === 'mass' ? trunk : of === 'limb' || of === 'tail' || on !== bone || h.solved.has(bone) ? limb : joint) * model.height);
@@ -247,13 +247,13 @@ index c0392a2b7..92a370d42 100644
    }
  }
  
-+/** The bone whose flesh a blow on `bone` knocks in: that one; but of a leg that bears it (`solved`) none that stands on the ground, which stays where it is, but what goes down to it (-1: there is none). */
-+function heldBy(rig: Rig, solved: ReadonlySet<number>, model: CreatureModel, bone: number): number {
++/** The bone whose flesh a blow on `bone` knocks in: that one, but for a foot it stands on, which stays where it is: what comes down to that gives (-1: there is nothing that does). */
++function givesAt(rig: Rig, solved: ReadonlySet<number>, model: CreatureModel, bone: number): number {
 +  for (let b = bone; b >= 0; b = model.bones[b].parent) {
-+    if (solved.has(b) ? rig.legs.some((l) => l.bones[l.bones.length - 1] === b) : b !== bone && !rig.legs.every((l) => !l.bones.includes(model.bones[b].parent))) continue;
-+    return b;
++    const leg = solved.has(b) ? rig.legs.find(({ bones }) => bones[bones.length - 1] === b) : undefined;
++    if (leg) return leg.bones[leg.bones.length - 2] ?? -1;
 +  }
-+  return -1;
++  return bone;
 +}
 +
  /** It is thrown `high` into the air at the most, for `over` seconds if it stood: up at once and down again, so that nothing of it scrapes along the ground meanwhile. How long it is up there now. */
