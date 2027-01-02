@@ -34,6 +34,7 @@ from scipy.sparse.csgraph import connected_components  # noqa: E402
 from scipy.sparse.linalg import splu  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
+import rehit  # noqa: E402
 import repaint  # noqa: E402
 import s7m  # noqa: E402
 
@@ -53,6 +54,7 @@ SMALL = 0.03  # of its height: a stiff piece no larger (a tooth, a button) goes 
 LOST = 0.002  # of the whole skin: so much less than that a body may keep
 KEEPS, ENDS = 0.5, 0.9  # how much of the skin that was a bone's own stays its own; and of a limb's end: a hand goes where it is sent
 LEAST = 0.012  # the least share of a bone that is kept
+FIRM, ABOUT = 300.0, 0.03  # how much more a place is held to its own weights where the skin must stay as it was, and how far about it, of the height
 NEAR = 6  # places of the nearest level a place of a further one goes by
 
 
@@ -212,32 +214,34 @@ class Skin:
         weights[goes] /= weights[goes].sum(1, keepdims=True)
         return weights
 
-    def eased(self, looks, end):
-        """The weights it comes to, and how far its edges were and are drawn out. `end`: which bones are the end of a limb."""
+    def eased(self, looks, end, firm=None, hold=None, rounds=ROUNDS):
+        """The weights it comes to, how far its edges were and are drawn out, and how strongly each is held. `end`: which bones are the end of a limb; `firm`: how
+        much more than another each place is held to its own weights; `hold`: how strongly each edge was held when it was last gone through."""
         n, e = len(self.p), self.edges
-        own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2
+        own = np.maximum(self.area, 0.02 * self.area.mean()) / (OWN * self.height) ** 2 * (1.0 if firm is None else firm)
         own[self.held] *= 1e6
         whose = self.was.argmax(1)
         theirs = np.where(whose[:, None] == np.arange(len(end)), self.was * self.area[:, None], 0.0)  # what skin is a bone's own, and how much so
         least_of = np.where(end, ENDS, KEEPS) * theirs.sum(0)
         kept = lambda w: (np.minimum(w / np.maximum(self.was, 1e-9), 1.0) * theirs).sum(0)  # noqa: E731
         even = _spring(EVEN * self.across, e[:, 0], e[:, 1], n)
-        hold, weights = np.full(len(e), LOOSE), self.was.copy()
+        weights, g = self.was.copy(), self.glued
         now, which = self.drawn(weights, looks)
-        before, best, least, g = now, weights, np.inf, self.glued
-        for turn in range(ROUNDS + 1):
+        before, best, least, strong = now, weights, np.inf, np.full(len(e), LOOSE)
+        hold = strong if hold is None else hold
+        for turn in range(rounds + 1):
             if turn % ALL == 0:  # (between two looks at every pose only those that draw some edge out the furthest are gone through)
                 if turn:
                     now, which = self.drawn(weights, looks)
                 worse = float((self.long * self.across.clip(0, 1) * np.maximum(now / GIVES - 1, 0) ** 2).sum())
                 lost = float(np.maximum(least_of - kept(weights), 0.0).sum() / self.area.sum())
                 if worse < least and lost < LOST:
-                    best, least = weights, worse
+                    best, least, strong = weights, worse, hold
                 if now.max() <= GIVES:
                     break
                 hard = [v[np.unique(which[now > GIVES])] for v in looks]
-            hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
-            c = hold * self.across
+            if turn or hold is strong:
+                hold = np.clip(hold * (now / GIVES) ** GROWS, LOOSE, FAST)
             i, j = np.concatenate([e[:, 0], g[:, 0]]), np.concatenate([e[:, 1], g[:, 1]])
             pull = _spring(np.concatenate([np.where(hold > LOOSE, hold, 0.0) * self.across, np.full(len(g), 2.0)]), i, j, n)
             due = -(pull @ self.was)
@@ -248,7 +252,7 @@ class Skin:
             weights = self.ridden(np.clip(weights, 0.0, None))
             own = own * np.where(kept(weights) < least_of, 2.5, 1.0)[whose]
             now, _ = self.drawn(weights, hard)
-        return best, before, self.drawn(best, looks)[0]
+        return best, before, self.drawn(best, looks)[0], strong
 
 
 def four(weights):
@@ -275,29 +279,54 @@ def carried(skin, change, lod, bones):
     return w / w.sum(1, keepdims=True)
 
 
+class Easing:
+    """A model whose skin is being eased: asked again (`done`) with places where its skin must stay as it was, it goes on from what it had come to."""
+
+    def __init__(self, raw):
+        self.raw, (self.meta, self.blob) = raw, s7m.unpack(raw)
+        bones = len(self.meta['bones'])
+        self.lods = [repaint.level({**self.meta, 'lods': [l]}, self.blob, 0.0) for l in self.meta['lods']]
+        self.skin = Skin(self.lods[0], self.meta['height'], bones, offsets(self.meta, self.blob))
+        self.looks, self.end, self.hold = poses(self.meta, self.blob), ends(self.meta, self.skin.was, self.skin.area), None
+
+    def done(self, stay=(), wide=1.0):
+        """The model's bytes with its skin eased. `stay`: places of the rest pose (N, 3) about which, `wide` times ABOUT far, it keeps the weights it had."""
+        skin, firm = self.skin, None
+        if len(stay):
+            far = cKDTree(np.asarray(stay, float)).query(skin.p)[0] / (ABOUT * wide * self.meta['height'])
+            firm = 1.0 + FIRM * np.exp(-np.maximum(far - 1.0, 0.0) ** 2)
+        self.weights, self.before, self.after, self.hold = skin.eased(self.looks, self.end, firm, self.hold, ROUNDS if self.hold is None else ROUNDS // 2)
+        b, bones = bytearray(bytes(self.blob)), len(self.meta['bones'])
+        for k, (at, lod) in enumerate(zip(self.meta['lods'], self.lods)):
+            bi, bw = four(self.weights[skin.of] if k == 0 else carried(skin, self.weights - skin.was, lod, bones))
+            changed = np.abs(self.weights - skin.was).max(1)[skin.of] > LEAST if k == 0 else np.ones(len(bi), bool)
+            old = [np.frombuffer(b, np.uint8, at['verts'] * 4, at[of]).reshape(-1, 4).copy() for of in ('bi', 'bw')]
+            for of, new, was in zip(('bi', 'bw'), (bi.astype(np.uint8), s7m.quantise_weights(bw)), old):
+                b[at[of]:at[of] + at['verts'] * 4] = np.where(changed[:, None], new, was).tobytes()
+        meta = {**self.meta, 'eased': 1, 'selfHit': {**self.meta['selfHit'], 'digest': hashlib.sha256(bytes(b)).hexdigest()[:16]}}
+        text = json.dumps(meta, separators=(',', ':')).encode('utf-8')
+        text += b' ' * (-len(text) % 4)
+        return s7m.MAGIC + struct.pack('<II', s7m.VERSION, len(text)) + text + bytes(b)
+
+    def said(self):
+        long = self.skin.long
+        much = lambda d, v: f'{100 * long[d > v].sum() / long.sum():.1f}%'  # noqa: E731
+        return (f'skin drawn out over 2, 3 and 5 times by its clips: {"/".join(much(self.before, v) for v in (2, 3, 5))} -> {"/".join(much(self.after, v) for v in (2, 3, 5))} '
+                f'of its edges; {100 * (np.abs(self.weights - self.skin.was).max(1) > 0.02).mean():.0f}% of it on other shares of its bones')
+
+
+def may(raw, again=False):
+    """Whether a model is to be eased: one that has a skin and clips, and has not been."""
+    meta, _ = s7m.unpack(raw)
+    return bool((again or not meta.get('eased')) and meta['clips'] and meta['lods'] and 'globes' not in meta)
+
+
 def ease(raw, again=False):
-    """A model's bytes with its skin eased, and what there is to say of it."""
-    meta, blob = s7m.unpack(raw)
-    if (meta.get('eased') and not again) or not meta['clips'] or not meta['lods'] or 'globes' in meta:
+    """A model's bytes with its skin eased, and what there is to say of it; not held to the self-hit gate (rehit.py does that)."""
+    if not may(raw, again):
         return raw, 'as it was'
-    b, bones = bytearray(bytes(blob)), len(meta['bones'])
-    lods = [repaint.level({**meta, 'lods': [l]}, blob, 0.0) for l in meta['lods']]
-    skin = Skin(lods[0], meta['height'], bones, offsets(meta, blob))
-    weights, before, after = skin.eased(poses(meta, blob), ends(meta, skin.was, skin.area))
-    for k, (at, lod) in enumerate(zip(meta['lods'], lods)):
-        bi, bw = four(weights[skin.of] if k == 0 else carried(skin, weights - skin.was, lod, bones))
-        changed = np.abs(weights - skin.was).max(1)[skin.of] > LEAST if k == 0 else np.ones(len(bi), bool)
-        old = np.frombuffer(b, np.uint8, at['verts'] * 4, at['bi']).reshape(-1, 4), np.frombuffer(b, np.uint8, at['verts'] * 4, at['bw']).reshape(-1, 4)
-        for where, new, was in zip(('bi', 'bw'), (bi.astype(np.uint8), s7m.quantise_weights(bw)), old):
-            b[at[where]:at[where] + at['verts'] * 4] = np.where(changed[:, None], new, was).tobytes()
-    meta['eased'] = 1
-    meta['selfHit'] = {**meta['selfHit'], 'digest': hashlib.sha256(bytes(b)).hexdigest()[:16]}
-    text = json.dumps(meta, separators=(',', ':')).encode('utf-8')
-    text += b' ' * (-len(text) % 4)
-    much = lambda d, v: f'{100 * skin.long[d > v].sum() / skin.long.sum():.1f}%'  # noqa: E731
-    return s7m.MAGIC + struct.pack('<II', s7m.VERSION, len(text)) + text + bytes(b), (
-        f'skin drawn out over 2, 3 and 5 times by its clips: {"/".join(much(before, v) for v in (2, 3, 5))} -> {"/".join(much(after, v) for v in (2, 3, 5))} of its edges; '
-        f'{100 * (np.abs(weights - skin.was).max(1) > 0.02).mean():.0f}% of it on other shares of its bones')
+    e = Easing(raw)
+    return e.done(), e.said()
 
 
 def main():
@@ -307,13 +336,13 @@ def main():
             i = args.index(flag)
             places[flag] = args[i + 1]
             del args[i:i + 2]
-    again = '--again' in args
-    args = [a for a in args if a != '--again']
+    again, bare = '--again' in args, '--no-hit' in args
+    args = [a for a in args if a not in ('--again', '--no-hit')]
     source = places.get('--from', repaint.MODELS)
     for name in args:
         began, path = time.time(), os.path.join(source, f'{name}.s7m')
         was = open(path, 'rb').read()
-        now, said = ease(was, again)
+        now, said = ease(was, again) if bare else rehit.eased(name, was, again)
         out = os.path.join(places.get('--out', source), f'{name}.s7m')
         with open(out + '.new', 'wb') as f:
             f.write(now)
