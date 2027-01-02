@@ -277,7 +277,7 @@ index 204fccc49..a27ba8279 100644
        ...MOUTHS.map((_, k) => bitten(k)),
      ],
 diff --git a/src/data/motion/bosses/dunwich_horror.ts b/src/data/motion/bosses/dunwich_horror.ts
-index eaed71ac9..c450993ed 100644
+index eaed71ac9..038bfe39c 100644
 --- a/src/data/motion/bosses/dunwich_horror.ts
 +++ b/src/data/motion/bosses/dunwich_horror.ts
 @@ -6,7 +6,9 @@
@@ -307,7 +307,7 @@ index eaed71ac9..c450993ed 100644
 +  ],
 +  // The next: it is wrung round away from it, as one who pulls his sleeve out of a dog.
 +  [
-+    { bones: /^hips$/, turn: [0, -9, 0], move: [-0.02, -0.02, -0.01], to: 0.74, hold: 0.35 }, { bones: EGG, turn: [1, -5, -1], late: 0.03, to: 0.78, hold: 0.35 },
++    ...atOnce({ bones: /^hips$/, turn: [-3, -15, 5], move: [-0.045, -0.03, -0.02], to: 0.84 }, 0.07, 0.4), { bones: EGG, turn: [-1, -6, 2], late: 0.03, to: 0.82, hold: 0.35 }, { bones: /^jaw$/, turn: [22, 0, 0], to: 0.7, hold: 0.45 },
 +    { bones: EVERY, turn: [0, 9, 0], from: 0.05, late: 0.015, hold: 0.35 }, { bones: EVERY, turn: [0, 9, 0], side: 'far', from: 0.09, late: 0.015, hold: 0.35 },
 +  ],
 +  // One out at its side: the whole hill of it goes over the other way, and all that hangs on that side is put down to hold it.
@@ -486,7 +486,7 @@ index eaed71ac9..c450993ed 100644
        // One at its side: the barn of it goes over on that side, the trunks there are put down to hold it, and those of the other side thrown up against its weight.
        { at: /^leg(R[47]|L[58])$/, over: 1.05, does: [
          { bones: /^hips$/, turn: [0, 0, -9], move: [0.03, -0.05, 0], to: 0.72, hold: 0.35 }, { bones: EGG, turn: [0, 0, -4], late: 0.03, to: 0.75, hold: 0.3 }, { bones: EGG, turn: [0, 0, 2.5], from: 0.6, late: 0.03 },
-@@ -187,27 +280,23 @@ export const MOTION: Motion = {
+@@ -187,27 +280,32 @@ export const MOTION: Motion = {
          { bones: /^hips$/, turn: [-7, 4, -3], move: [0, -0.06, -0.03], to: 0.75, hold: 0.35 }, { bones: EGG, turn: [3, 3, 0], from: 0.05, late: 0.04, to: 0.85, hold: 0.3 },
          { bones: /^trunk[LR]\d_[1-5]$/, turn: [0, -11, 0], side: 'pair', from: 0.03, to: 0.9, hold: 0.4, late: 0.015 }, { bones: /^face$/, turn: [0, 12, 0], from: 0.1, hold: 0.45 },
        ] },
@@ -501,15 +501,23 @@ index eaed71ac9..c450993ed 100644
 -        { bones: EGG, turn: [0, 0, 3.4], to: 0.7, late: 0.03 },
 -        { bones: /^hips$/, turn: [0, 0, 0], move: [-0.02, -0.01, 0], to: 0.7 },
 -        { bones: /^jaw$/, turn: [14, 0, 0], from: 0.06, to: 0.7, hold: 0.4 },
--      ] },
--      { at: /^ropes$/, over: 1, does: [
--        { bones: EGG, turn: [0, 2.4, 1.8], beats: 3.5, hold: 0 },
--        { bones: /^rope\d_\d$/, turn: [9, 0, 14], side: 'pair', beats: 1.5, late: 0.03 },
--        { bones: /^brow$/, turn: [8, 0, 0], hold: 0.4 },
 +      // Or behind: it is hoisted up off it on all the rest, high, as a woman off a mouse, and comes down again on the other side of it.
 +      { at: /^leg(L[67]|R[56])$/, over: 1.1, does: [
 +        ...atOnce({ bones: /^hips$/, turn: [5, 0, 7], move: [-0.02, 0.035, 0.03], to: 0.72 }, 0.07, 0.34), { bones: /^hips$/, turn: [0, 0, 0], move: [-0.02, -0.04, 0], from: 0.55, hold: 0.2 }, shaped({ gather: 0.55 }, { to: 0.66, hold: 0.4 }), shaped({ spread: 0.4 }, { from: 0.6, hold: 0.2 }),
 +        { bones: EVERY, turn: [0, 0, 12], side: 'pair', from: 0.02, to: 0.75, hold: 0.45, late: 0.012 }, { bones: /^face$/, turn: [10, 8, 0], from: 0.08, to: 0.85, hold: 0.45 },
+       ] },
+-      { at: /^ropes$/, over: 1, does: [
+-        { bones: EGG, turn: [0, 2.4, 1.8], beats: 3.5, hold: 0 },
+-        { bones: /^rope\d_\d$/, turn: [9, 0, 14], side: 'pair', beats: 1.5, late: 0.03 },
+-        { bones: /^brow$/, turn: [8, 0, 0], hold: 0.4 },
++      // The knotted mass of ropes under its face: every one of them starts up on end and quivers, the trunks are let hang, and the heap is clutched in.
++      { at: /^ropes$/, over: 1.15, does: [
++        ...atOnce({ bones: /^rope\d+_\d$/, turn: [-26, 0, 0], side: 'own', to: 0.95, late: 0.01 }, 0.05, 0.4),
++        { bones: /^rope\d+_\d$/, turn: [9, 0, 15], side: 'pair', beats: 4, late: 0.03, hold: 0.3 },
++        ...atOnce({ bones: EGG, turn: [7, 0, 0], side: 'own', to: 0.85, late: 0.02 }, 0.06, 0.4),
++        { bones: /^hips$/, turn: [5, 0, 0], side: 'own', move: [0, -0.03, -0.05], to: 0.8, hold: 0.4 },
++        { bones: EVERY, turn: [0, -6, -13], side: 'pair', to: 0.92, hold: 0.45, late: 0.014 },
++        { bones: /^brow$/, turn: [13, 0, 0], hold: 0.5 }, { bones: /^jaw$/, turn: [26, 0, 0], to: 0.7, hold: 0.45 },
        ] },
      ],
    },
@@ -523,7 +531,7 @@ index eaed71ac9..c450993ed 100644
    // As it is brought lower it puffs harder, and no trunk of it is quiet.
    later: [
 diff --git a/src/data/motion/bosses/ghatanothoa.ts b/src/data/motion/bosses/ghatanothoa.ts
-index 5e64fdfc9..11041af3d 100644
+index 5e64fdfc9..016ac180d 100644
 --- a/src/data/motion/bosses/ghatanothoa.ts
 +++ b/src/data/motion/bosses/ghatanothoa.ts
 @@ -6,6 +6,7 @@
@@ -700,7 +708,7 @@ index 5e64fdfc9..11041af3d 100644
 +      ...lids('LMR', 21, { from: 0.02, hold: 0.72 }),
 +      looks('L', 12, 11, { hold: 0.7 }), looks('M', 16, -4, { hold: 0.7, from: 0.01 }), looks('R', 9, 7, { hold: 0.7, from: 0.02 }),
 +    ] },
-+    { from: 34, to: 420, does: Object.entries(ARMS).flatMap(([arm], i) => lifts((_, one) => one === arm, 15, { from: 0.0062 * ((i * 7) % 16), to: 1, hold: 0.86, late: 0.003 }, 3, 7)) },
++    { from: 34, to: 420, does: Object.entries(ARMS).flatMap(([arm], i) => lifts((_, one) => one === arm, 15, { from: 0.005 * ((i * 7) % 16), to: 1, hold: 0.9, late: 0.003 }, 3, 7)) },
 +    { from: 30, to: 130, does: [slops(0.12, 3, { to: 0.9 })] },
    ],
  };
@@ -723,6 +731,163 @@ index 5e64fdfc9..11041af3d 100644
  );
  
  export const MOTION: Motion = {
+diff --git a/src/data/motion/bosses/high_priest_eldritch.ts b/src/data/motion/bosses/high_priest_eldritch.ts
+index 81edc86db..cd68c0191 100644
+--- a/src/data/motion/bosses/high_priest_eldritch.ts
++++ b/src/data/motion/bosses/high_priest_eldritch.ts
+@@ -3,10 +3,12 @@
+  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
+  */
+ 
++import { allGathered } from '../gathers';
+ import { BEAST } from '../motionKinds';
+ import { HEAD, legs } from '../motionRigs';
+ import { shaped } from '../motionShapes';
+-import type { Motion } from '../motionTypes';
++import type { Motion, MotionStroke } from '../motionTypes';
++import { allAtOnce } from '../strokes';
+ 
+ const BULK = /^spine[1-3]$/;
+ const CHEST = /^chest$/;
+@@ -16,6 +18,22 @@ const HUMP = /^hump$/;
+ const SEAT = /^haunch$/;
+ const STIRS = /^stir[123]$/;
+ 
++/**
++ * Sat up with its lamp it was drawn out into a smooth post, its folds cut off at a line. It is fat, and that hangs: it sits slumped in itself, what it has
++ * of belly comes down over the silk and goes on swinging there, and only its breast is held up to bear the lamp.
++ */
++const SITS_FAT: readonly MotionStroke[] = [
++  { bones: /^spine[12]$/, turn: [9, 0, 0], hold: 0.8, late: 0.02 },
++  { bones: /^spine3$/, turn: [5, 0, 0], hold: 0.8 },
++  { bones: CHEST, turn: [-17, 0, 0], hold: 0.8 },
++  { bones: SEAT, turn: [0, 0, 0], move: [0, -0.035, -0.01], hold: 0.8 },
++  { bones: /^belly$/, turn: [24, 0, 0], side: 'own', size: [0.3, 0.12, 0.34], hold: 0.8, from: 0.04 },
++  { bones: /^flank[LR]$/, turn: [8, 0, -12], side: 'pair', size: [0.26, 0.1, 0.26], hold: 0.8, from: 0.04 },
++  { bones: /^(haunch|spine1)$/, turn: [0, 0, 0], side: 'own', size: [0.28, 0, 0.28], hold: 0.8 }, // (and fills the silk to its rim)
++  { bones: /^(belly|flank[LR])$/, turn: [5, 0, 4], beats: 4, from: 0.1, to: 0.95, late: 0.05 },
++  shaped({ draw: -0.7 }, { hold: 0.85 }),
++];
++
+ export const MOTION: Motion = {
+   ...BEAST,
+   rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*'), things: /^(flute|lamp|flame)$/ },
+@@ -44,15 +62,17 @@ export const MOTION: Motion = {
+     guard: 0, give: 1.2, pain: 1.15, looks: 0.5, slow: 1.1,
+     dent: { bones: /^(haunch|spine[1-3]|hump|belly|flank[LR]|throat)$/, push: 0.02, girth: 0.08, reach: 0.22, speed: 1.6, hz: 2.1, damp: 0.22, over: true },
+     own: [
+-      // The bulk of it: driven in where it was struck, and then all of that comes rolling back over the place, the last fold after the first.
++      // The bulk of it: driven in where it was struck, all of it folding over the place, the head thrown down over that; then it comes rolling back, the last fold after the first, and over and back again.
+       { at: /^body$/, over: 1.7, does: [
+-        { bones: BULK, turn: [-8, 0, 0], along: true, to: 0.44, hold: 0.36, late: 0.02 },
+-        { bones: /^(spine3|chest)$/, turn: [0, 7, 5], to: 0.5, hold: 0.35, late: 0.03 },
+-        { bones: BULK, turn: [6, 0, 0], along: true, from: 0.38, to: 1, hold: 0.2, late: 0.05 },
++        { bones: BULK, turn: [-8, 0, 0], along: true, to: 0.4, hold: 0.3, late: 0.02 },
++        { bones: CHEST, turn: [13, 0, 0], along: true, to: 0.5, hold: 0.3 },
++        { bones: BULK, turn: [7, 0, 0], along: true, from: 0.32, to: 0.84, hold: 0.2, late: 0.05 },
++        { bones: BULK, turn: [-4, 0, 0], along: true, from: 0.7, to: 1, hold: 0.1, late: 0.03 },
+         { bones: SEAT, turn: [0, 0, 0], move: [0, 0.004, -0.03], along: true, to: 0.6, hold: 0.35 },
+         { bones: HUMP, turn: [-16, 0, 0], from: 0.08, to: 0.8, hold: 0.25 },
+-        { bones: NECK, turn: [9, 0, 0], from: 0.05, to: 0.66, hold: 0.35 },
+-        { bones: NECK, turn: [-8, 0, 0], from: 0.6, to: 1, hold: 0.2 },
++        { bones: NECK, turn: [19, 0, 0], from: 0.01, to: 0.5, hold: 0.3 },
++        { bones: NECK, turn: [-12, 0, 0], from: 0.42, to: 1, hold: 0.2 },
++        { bones: /^(belly|flank[LR])$/, turn: [7, 0, 6], beats: 4, from: 0.04, to: 0.8, late: 0.06 },
+         shaped({ swell: 0.85 }, { from: 0.3, to: 0.85, hold: 0.2 }),
+         shaped({ blow: 0.6 }, { from: 0.05, to: 0.45, hold: 0.2 }),
+       ] },
+@@ -66,12 +86,14 @@ export const MOTION: Motion = {
+         shaped({ blow: 0.95 }, { to: 0.4, hold: 0.2 }),
+         shaped({ suck: 0.8 }, { from: 0.36, to: 0.8, hold: 0.3 }),
+       ] },
+-      // The silk mask: that must not come off. It bows its head right down and away into its own flesh, and what is behind the silk goes round.
++      // The silk mask: that must not come off. The head is bowed right down under it and away, and the paw with what that holds comes up to keep the silk where it is; what is behind it goes round.
+       { at: /^mask$/, over: 1.8, does: [
+-        { bones: NECK, turn: [0, -11, 0], from: 0.05, to: 0.95, hold: 0.5 },
+-        { bones: ONLY_HEAD, turn: [-3, -10, 0], from: 0.08, to: 0.97, hold: 0.5 },
+-        { bones: BULK, turn: [3, -6, 0], from: 0.04, to: 0.9, hold: 0.5, late: 0.04 },
++        { bones: NECK, turn: [15, -9, 0], from: 0, to: 0.95, hold: 0.5 },
++        { bones: ONLY_HEAD, turn: [17, -8, -6], from: 0.02, to: 0.97, hold: 0.5 },
++        { bones: BULK, turn: [2, -3, 0], from: 0.04, to: 0.9, hold: 0.5, late: 0.04 },
+         { bones: HUMP, turn: [-12, 0, 0], from: 0.05, to: 0.9, hold: 0.5 },
++        { bones: /^armR$/, turn: [-14, 16, 0], side: 'own', from: 0.02, to: 0.9, hold: 0.55 },
++        { bones: /^foreR$/, turn: [-52, 22, 0], side: 'own', from: 0.05, to: 0.93, hold: 0.55 },
+         { bones: STIRS, turn: [12, 16, 0], beats: 4 },
+         shaped({ blow: 0.5 }, { to: 0.35, hold: 0.2 }),
+       ] },
+@@ -97,14 +119,25 @@ export const MOTION: Motion = {
+         { bones: /^(neck|head)$/, turn: [9, 12, -4], from: 0.1, to: 0.95, hold: 0.5, late: 0.05 },
+         { bones: /^toe[LR][123]$/, turn: [18, 0, 0], beats: 4, from: 0.1, to: 0.9 },
+       ] },
+-      // The flute, the lamp: it cares for those as for nothing of its flesh. It takes the thing in to its belly and closes itself over it.
+-      { at: /^(flute|lamp)$/, over: 1.7, does: [
++      // The lamp: it cares for that as for nothing of its flesh. It takes it in to its belly and closes itself over it, all round.
++      { at: /^lamp$/, over: 1.7, does: [
+         { bones: BULK, turn: [6, -4, 0], from: 0.04, to: 0.9, hold: 0.5, late: 0.04 },
+         { bones: CHEST, turn: [6, 9, 0], from: 0.02, to: 0.9, hold: 0.5 },
+         { bones: /^armR$/, turn: [0, 24, 0], side: 'own', from: 0, to: 0.86, hold: 0.55 },
+         { bones: /^foreR$/, turn: [-14, 26, 0], side: 'own', from: 0.03, to: 0.9, hold: 0.55 },
+         { bones: /^(neck|head)$/, turn: [12, -5, 0], from: 0.1, to: 0.95, hold: 0.5, late: 0.05 },
+       ] },
++      // The flute: knocked out wide, and all of it slewed round after that on its haunch. It is snatched back up out of reach, high and behind, and the blind head goes up after it, for the mouth that plays it.
++      { at: /^flute$/, over: 1.7, does: [
++        { bones: /^armR$/, turn: [0, -22, 0], side: 'own', to: 0.3, hold: 0.25 },
++        { bones: /^foreR$/, turn: [14, -16, 0], side: 'own', to: 0.34, hold: 0.25 },
++        { bones: SEAT, turn: [0, -9, 3], move: [0.02, 0, -0.02], side: 'own', to: 0.9, hold: 0.45 },
++        { bones: BULK, turn: [-4, -6, 2], side: 'own', from: 0.01, to: 0.92, hold: 0.45, late: 0.03 },
++        { bones: /^armR$/, turn: [-30, -6, -16], side: 'own', from: 0.2, to: 0.95, hold: 0.5 },
++        { bones: /^foreR$/, turn: [-46, 12, 0], side: 'own', from: 0.23, to: 0.97, hold: 0.5 },
++        { bones: /^(neck|head)$/, turn: [-9, -10, 5], side: 'own', from: 0.14, to: 0.97, hold: 0.5, late: 0.05 },
++        { bones: STIRS, turn: [14, 12, 0], beats: 5, from: 0.3, to: 0.95 },
++      ] },
+       { over: 1.1, does: [{ bones: STIRS, turn: [7, 9, 0], beats: 3 }] },
+     ],
+   },
+@@ -126,12 +159,39 @@ export const MOTION: Motion = {
+     ] },
+   ],
+   adds: {
+-    // It weaves as it gazes, as a snake does that has no eyes to do it with.
+-    priest_mask: [{ from: 8, to: 92, does: [
+-      { bones: /^(neck|head)$/, turn: [0, 7, 8], beats: 2, late: 0.05 },
+-      { bones: /^(spine3|chest)$/, turn: [0, 4, 4], beats: 2, from: 0.04 },
+-      { bones: STIRS, turn: [10, 14, 0], beats: 5 },
++    // It looks out at you. It draws its head back into its own flesh, lower and lower, the silk sucked in on whatever is there; then that is thrust out at you over its paws, neck and all, and it weaves there as long as
++    // it gazes, as a snake does that has no eyes to do it with.
++    priest_mask: [{ from: 0, to: 34, does: [
++      ...allGathered([
++        { bones: BULK, turn: [-8, 0, 0], late: 0.02 },
++        { bones: SEAT, turn: [0, 0, 0], move: [0, -0.02, -0.05] },
++        { bones: CHEST, turn: [9, 0, 0] },
++        { bones: NECK, turn: [24, 0, 0], from: 0.04 },
++        { bones: ONLY_HEAD, turn: [13, 0, -9], from: 0.1 },
++        { bones: HUMP, turn: [-16, 0, 0], from: 0.1 },
++      ], 0.62, 0.1),
++      shaped({ suck: 0.9 }, { from: 0.15, hold: 0.55 }),
++    ] }, { from: 30, to: 88, does: [
++      ...allAtOnce([
++        { bones: BULK, turn: [6, 0, 0], late: 0.01 },
++        { bones: SEAT, turn: [0, 0, 0], move: [0, 0.02, 0.045] },
++        { bones: CHEST, turn: [-14, 0, 0] },
++        { bones: NECK, turn: [9, 0, 0], from: 0.01 },
++        { bones: ONLY_HEAD, turn: [-20, 0, 0], from: 0.02 },
++      ], 0.07, 0.42),
++      { bones: /^(neck|head)$/, turn: [0, 10, 9], beats: 2.5, from: 0.08, to: 0.75, late: 0.05 },
++      { bones: /^(spine3|chest)$/, turn: [0, 5, 4], beats: 2.5, from: 0.06, to: 0.75 },
++      { bones: STIRS, turn: [11, 15, 0], beats: 5, to: 0.8 },
++      shaped({ blow: 0.7 }, { to: 0.5, hold: 0.55 }),
++    ] }],
++    // It goes down under its silk, and for a moment there is nothing but silk there, here and then beside you; then that fills. (Its clip lets all of it into that heap as into a well: white lumps lay about in the gold.)
++    priest_veil: [{ from: 17, to: 44, does: [
++      { bones: /^(haunch|spine[1-3]|chest|neck|head|throat|belly|flank[LR]|hump|shoulder[LR]|arm[LR]|fore[LR]|paw[LR]|toe[LR][123])$/, turn: [0, 0, 0], side: 'own', size: [-0.85, -0.85, -0.85], hold: 0.42 },
++      { bones: /^robe$/, turn: [0, 0, 0], side: 'own', size: [-0.12, 1.1, -0.12], hold: 0.42 },
++      { bones: /^fold\d$/, turn: [0, 0, 0], side: 'own', size: [-0.1, 0.9, -0.1], hold: 0.42, late: 0.02 },
+     ] }],
++    priest_lamp: [{ from: 10, to: 110, does: SITS_FAT }],
++    priest_lamp_2: [{ from: -30, to: 80, does: SITS_FAT }],
+     // All there is goes in at that mouth, a gulp and a gulp and a gulp, and each goes down the length of it.
+     priest_void: [{ from: 28, to: 80, does: [
+       { bones: BULK, turn: [5, 0, 0], beats: 3, late: 0.06 },
 diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
 index 6dc859667..dda90a24b 100644
 --- a/src/data/motion/bosses/whisperer.ts
@@ -2113,22 +2278,3 @@ index def9ddb61..deaa3ead7 100644
        const e = Math.exp(-w * dt);
        for (let c = 0; c < 3; c++) {
          const o = j * 3 + c;
-diff --git a/tests/zzr3.test.ts b/tests/zzr3.test.ts
-new file mode 100644
-index 000000000..2b774e44f
---- /dev/null
-+++ b/tests/zzr3.test.ts
-@@ -0,0 +1,13 @@
-+import { it } from 'vitest';
-+import { appendFileSync } from 'node:fs';
-+import { living } from './lifeRig';
-+import { massesOf } from '../src/render/models/life/mass';
-+it('x', () => {
-+  for (const id of (process.env.IDS ?? '').split(',')) {
-+    const l = living(id); const m = massesOf(l.model);
-+    const by: Record<string, string[]> = {};
-+    for (const p of l.model.parts) if (p.capsules.length) { const b = p.capsules[0][0]; const r = l.regions[b]; (by[r.of + (r.limb >= 0 ? '*' : '')] ??= []).push(`${p.name}${m.under[b] > 0.05 ? `(${m.under[b].toFixed(2)})` : ''}`); }
-+    const h = l.motion.hurt ?? {} as any;
-+    appendFileSync('/tmp/claude-0/s/943920240105/scratchpad/r3/regions.txt', [id, `H${l.model.height.toFixed(1)} root? chest ${l.rig.chest} head ${l.rig.head} hips ${l.rig.hips} arms ${l.rig.arms.length} legs ${l.rig.legs.map((g) => l.model.bones[g.bones.at(-1)!].name).join(',')}`, '\n  ', Object.entries(by).map(([k, v]) => `${k}: ${v.join(' ')}`).join('\n   '), '\n   spec', JSON.stringify(h, (k, v) => (v instanceof RegExp ? String(v) : k === 'does' ? v.length : v)).slice(0, 900)].join(' ') + '\n');
-+  }
-+});
