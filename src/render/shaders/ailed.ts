@@ -63,7 +63,8 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float beat = ailNoise(vec3(q.x * 2.2, q.y * 2.2 - uTime * 1.9, q.z * 2.2 + uTime * 0.6));
     col = mix(col, col * vec3(0.70, 0.50, 0.38), a.z * 0.85);
     col *= 1.0 - 0.80 * ash * a.z;
-    col += mix(vec3(0.72, 0.14, 0.02), vec3(1.0, 0.62, 0.20), rim * beat) * rim * smoothstep(0.24, 0.62, beat) * a.z * 1.15;
+    float alive = smoothstep(0.50, 0.72, beat); // (here and there along it: lit all the way round it would be lava)
+    col += mix(vec3(0.34, 0.05, 0.01), mix(vec3(0.86, 0.22, 0.03), vec3(1.0, 0.66, 0.24), alive * rim), alive) * rim * (0.35 + 0.9 * alive) * a.z;
     col += vec3(0.85, 0.26, 0.05) * ash * step(0.93, ailCell(floor(q * 17.0) + floor(uTime * 2.0 + beat * 4.0))) * beat * a.z * 0.9; // (sparks in the char)
     col += vec3(0.62, 0.20, 0.04) * pow(edge, 2.5) * a.z * (0.55 + 0.45 * beat); // (the light of what burns about it)
   }
