@@ -5,7 +5,7 @@ Built and verified in Phase 14b (2026-12-17; docs/CREATURE_REVIEWS.md §37). Met
 - **Standard Flying Polyp (`flying_polyp`, `greater`, `invisible_stalker`)**: **`2.520 m` tall (`2.44 m` built), `0.792 m` in radius** (`blob`
   `[0.7, 0.22]` at scale 3.6; `k = 1.326`), `hp 800`, `poise 120`, `damage 32`, `speed 5.0`, `resist: ['slash', 'blunt', 'shot']`,
   `weak: ['light']`, `sanityAura 2.0`, `sanityDamage 6`, `800` echoes, `voice: 'whistle'`, `gore: P('black')`, `sounds: s(undefined,
-  'gust', 'slime', 'dieSlime', 0.7, 0.85)`, `MODEL_EYES.flying_polyp = null`, `footless`, §10 own moveset (`polyp_gust`, `polyp_snare`,
+  'gust', 'slime', 'dieSlime', 0.7, 0.85)`, `EYE_LIGHTS.flying_polyp = null`, `footless`, §10 own moveset (`polyp_gust`, `polyp_snare`,
   `polyp_flail -> polyp_flail_2`, `polyp_stamp`, `polyp_squall`, `polyp_pipe`; **3.70** total physical power in `src/data/foeMovesGreater.ts`).
   Built asset: `public/creatures/models/flying_polyp.s7m` (`1,325,902` bytes, `[5000, 2498, 1150]` tris, `73` bones `<= 128`, `256 px` body page
   at `42` texels/m + `256 px` subdued `formveil` page with `14` ribbons / `156` tris, `17` clips, `check.py` = `clean` with `0.0 cm` self-hit &
@@ -34,7 +34,7 @@ Read in *"The Shadow out of Time"* (June 1936 *Astounding Stories*; Gutenberg AU
 
 | | the tale says | the sprite says | the model does |
 |---|---|---|---|
-| its shape & sightlessness | *"half-polypous, utterly alien entities... monstrous plasticity"*; *"their senses did not include that of sight"* | "black, beetle-like star-shaped body with long curved tentacle limbs" (028/029) | **lore over sprite**: discard the beetle carapace; **eyeless, wingless** half-polypous protoplasmic vortex-sac tapering up from five hanging circular suction toe-pads (`MODEL_EYES.flying_polyp = null`, zero eyes) |
+| its shape & sightlessness | *"half-polypous, utterly alien entities... monstrous plasticity"*; *"their senses did not include that of sight"* | "black, beetle-like star-shaped body with long curved tentacle limbs" (028/029) | **lore over sprite**: discard the beetle carapace; **eyeless, wingless** half-polypous protoplasmic vortex-sac tapering up from five hanging circular suction toe-pads (`EYE_LIGHTS.flying_polyp = null`, zero eyes) |
 | its half-materiality & wind | *"only partly material... temporary lapses of visibility... control and military use of great winds"* | flat black `blob` with 8/14 tentacles | **recommended (question 5)**: **`soft` + `formveil` hybrid**—semi-solid smoked dark-violet/obsidian half-polypous core (`invisible_stalker` `unseen` shimmer + striking-tentacle fade) wrapped in translucent swirling whistling `formveil` wind-and-vapour ribbons |
 | its tracks | *"colossal footprints made up of five circular toe marks"* (already in `bossDeathsWaking.ts:19` `prints: 5`) | tentacles only | five blunt basal **circular suction toe-pads** (`foot0..4`) clustered underneath the polypous base—drawn slightly up when hovering/drifting and stomping downward in blows |
 | its sound & fall | *"singular whistling noises"*; flickering out of visibility | `'gust'`, `'dieSlime'`, flickering death leaving 5 circular prints | streaming wind-ribbons flare during whistling pipes and dissipate into circular sand-dust rings on `death` |
@@ -104,7 +104,7 @@ body-theft"* though here it fires on the Polyp Swarm; `sprite` describes *"beetl
 
 Two pages (`256 px` standard, `1024 px` boss) + dedicated translucent `formveil` page: smoky dark charcoal-violet and bruised indigo
 semi-translucent polyp flesh (`palette: 'ichor'`, `MEAN_LUMA ~0.16`), pale rubbery lavender-grey circular suction rims under the five basal
-toe-pads and tentacle suckers, subtle damp specular oiliness, and **strictly zero eyes / zero glow** (`MODEL_EYES.flying_polyp = null`).
+toe-pads and tentacle suckers, subtle damp specular oiliness, and **strictly zero eyes / zero glow** (`EYE_LIGHTS.flying_polyp = null`).
 `formveil` wind ribbons carry subdued dark violet-ash mist (`0.22..0.44` albedo, glow `<= 0.12`) with zero hurt capsules.
 
 ## Tripo
