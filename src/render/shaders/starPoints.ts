@@ -4,6 +4,7 @@
  */
 
 import { HOURS } from '../../data/hours';
+import { FACE_AT_GLSL } from './skyFace';
 import { SKY_PARTS_GLSL } from './skyParts';
 
 const F = (n: number): string => n.toFixed(4);
@@ -22,10 +23,14 @@ uniform float uCrawl;
 uniform float uTrail;
 uniform float uOpen;
 uniform float uOrbs;
+uniform float uOmen; // the figure the stars fall into (shaders/skyOmen.ts): round it they go out, so that it is read
+uniform vec3 uOmenAt;
+uniform float uOmenSize;
 uniform float uTall; // rows of the picture
 varying vec3 vTint;
 varying vec2 vSize; // its point's pixels across, and how bright its cross is
 ${SKY_PARTS_GLSL}
+${FACE_AT_GLSL}
 vec3 carried(vec3 v, float ang) { // about the pole the night wheels on
   vec3 k = vec3(${POLE.map(F).join(', ')});
   return v * cos(ang) + cross(k, v) * sin(ang) + k * dot(k, v) * (1.0 - cos(ang));
@@ -59,9 +64,9 @@ void main() {
     shown *= 1.0 - smoothstep(0.004, 0.03, uTrail); // (a failing mind's stars streak: the dome draws those)
   }
   if (shown <= 0.001 || d.y < 0.01 || mag > 6.0) return;
-  float seam;
-  float tintOf;
-  vec3 true1 = trueWay(d, seam, tintOf); // where the sky is broken it is seen to one side
+  vec2 cut;
+  float pane;
+  vec3 true1 = trueWay(d, cut, pane); // where the sky is broken it is seen to one side
   vec3 at = normalize(2.0 * d - true1);
   vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * at * 60.0, 1.0);
   if (clip.w <= 0.0 || abs(clip.x) > clip.w * 1.02 || abs(clip.y) > clip.w * 1.02) return;
@@ -71,15 +76,22 @@ void main() {
   if (uMoon > 0.0) {
     if (a < uMoon * (1.0 + uMoonSwell) * 1.05) return;
     dimmed *= 1.0 - 0.75 * exp(-a * 3.2);
+    if (uWorldA.w > 0.001) for (int i = 0; i < 2; i++) if (distance(d, falseMoon(i, m)) < uMoon * FALSE_MOONS[i].w * 1.25) return;
   }
   if (uWorldA.y > 0.001) dimmed *= 1.0 - globeHides(d) * uWorldA.y;
-  if (uWorldA.z > 0.001) dimmed *= 1.0 - archHides(d) * uWorldA.z;
+  if (uWorldA.z > 0.001) dimmed *= 1.0 - gateHides(d) * uWorldA.z;
   if (uOrbs > 0.001) for (int i = 0; i < GLOBES; i++) { vec4 O = globeAt(i, uTime); if (dot(d, O.xyz) > cos(O.w)) dimmed *= 1.0 - uOrbs; }
+  if (uFaceIn > 0.001) { // and none stands where the face in the stars has its eyes (shaders/skyFace.ts)
+    vec2 p = faceAt(at);
+    if (length(p) < 1.0) dimmed *= 1.0 - 0.9 * min(1.0, 1.6 * faceHides(p, faceSoft(p)) * uFaceIn);
+  }
+  if (uOmen > 0.001) dimmed *= 1.0 - 0.85 * uOmen * (1.0 - smoothstep(0.85, 1.45, acos(clamp(dot(at, normalize(uOmenAt)), -1.0, 1.0)) / uOmenSize));
   if (dimmed <= 0.01) return;
   vec3 tone = skyTone(d);
   float ov = clamp(uOver * 1.7 - 0.7 * smoothstep(0.0, 0.9, d.y), 0.0, 1.0);
+  if (ov >= 1.0) return; // (not through a storm's ceiling, however thin it is there)
   float cloud = 1.0 - (1.0 - skyWeather(d, m, a, vec3(0.0)).a) * (1.0 - skyCover(d, m, tone, uMoonColor, a).a * (1.0 - 0.9 * ov));
-  float through = pow(max(1.0 - cloud, 0.0), 1.6);
+  float through = pow(max(1.0 - cloud, 0.0), 1.6) * (1.0 - ov);
   float low = smoothstep(0.02, 0.34, d.y); // the thick air near the horizon dims and reddens it, and it twinkles there the more
   float light = pow(2.512, -0.54 * (mag - 1.9)) * uStarLook.x; // (as the eye has it: not by the light but by its root)
   float beat = sin(uTime * (2.3 + 3.1 * star.z) + star.z * 60.0) * 0.6 + sin(uTime * (5.1 + 2.0 * star.z) + star.z * 23.0) * 0.4;

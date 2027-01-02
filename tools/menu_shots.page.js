@@ -79,7 +79,7 @@ function halfway() {
   return h;
 }
 
-const READ = new Set(['door', 'keen', 'silver', 'lantern', 'hood', 'shy']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
+const READ = new Set(['door', 'keen', 'silver', 'lantern', 'hood', 'shy', 'ails', 'oil', 'bladeOils']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
 
 /** That dream as a save. */
 function seed() {
