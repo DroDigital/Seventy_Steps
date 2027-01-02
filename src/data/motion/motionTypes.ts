@@ -72,6 +72,7 @@ export interface MotionSteps {
   most?: number; // the furthest any part of it comes round toward the way it goes, degrees, if further than others (PACE.most)
   about?: number; // what a beast comes round about: its chest stays where it is (1), or its middle does (0.5)
   bounds?: MotionBounds; // faster than its legs can walk it, it leaps along
+  plants?: boolean; // it goes on its hands, and stands with one of them up: it sets that down to throw itself aside
 }
 
 /** How a small beast bounds (render/models/life/bound.ts). */

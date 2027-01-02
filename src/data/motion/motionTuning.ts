@@ -238,6 +238,7 @@ export const SLIP = {
   tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
   soon: 0.45, // of its swing: how long a foot takes from where it was left to that course
   staff: { push: 0.32, soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is leant on till the body has gone so far (of the arm and the cane); it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
+  plants: [0.013, 0.12] as const, // seconds in which a hand that was up is set down for it (`MotionSteps.plants`), and is up again after it
   heeds: 0.35, // of one that has a clip for it: how much of what hangs from it swings after it, for the clip has the most of that: an arm had it twice over, and shot out
   own: 36, // frames over which it does what is its own in it (`Motion.aside`): what comes last is still on its way home as it stands
   springs: 44, // how quickly its posture follows these, radians a second
