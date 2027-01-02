@@ -15,7 +15,7 @@ const ribs = (share: number, high = 1.05, thick = 0.24): Grown => ({ form: 'ribs
 const briers = (share: number, high = 1.3, thick = 0.5): Grown => ({ form: 'briers', share, tall: [0.6, high], thick });
 const bearers = (share: number, high = 1, thick = 0.4): Grown => ({ form: 'bearers', share, tall: [0.5, high], thick });
 const lids = (share: number, high = 0.66, thick = 0.4): Grown => ({ form: 'lids', share, tall: [0.3, high], thick });
-const horns = (share: number, high = 0.8, thick = 0.34): Grown => ({ form: 'horns', share, tall: [0.34, high], thick });
+const horns = (share: number, high = 0.85, thick = 0.2): Grown => ({ form: 'horns', share, tall: [0.3, high], thick });
 const open = (share: number): Grown => ({ form: '', share });
 
 const CAGE: Group = { form: 'cage', share: 1, tall: [1.5, 2.7], many: [1], spread: 2.6 };
@@ -54,7 +54,7 @@ export const BLACK_WOOD: Planting = {
     { // the heads, against the sky: pelt, and horns in it
       id: 'heads', weight: 1, likes: { high: [7.4, 9] }, toward: true,
       floor: [pelt(0.62, 0.14, 0.27), open(0.06), pelt(0.2), fallen(0.12)],
-      drifts: [horns(0.46, 1, 0.42), open(0.24), briers(0.16), open(0.14)],
+      drifts: [horns(0.46, 1.05, 0.27), open(0.24), briers(0.16), open(0.14)],
       tall: { share: 0.5, of: [{ ...RAMS, share: 0.8 }, { ...CAGE, share: 0.2 }] },
     },
     { // about her grove: nothing but what runs to it, and lies with its head that way
@@ -78,7 +78,7 @@ export const BLACK_WOOD: Planting = {
       floor: [fallen(0.3, 0.08, 0.13), pelt(0.34, 0.1, 0.18), sinews(0.2, 0.18), fallen(0.16)],
       by: { of: 'road', from: 0.8, to: 5.8 },
       runs: [
-        [open(0.18), horns(0.34, 0.8, 0.5), open(0.06), bracken(0.42)],
+        [open(0.18), horns(0.34, 0.8, 0.34), open(0.06), bracken(0.42)],
         [open(0.26), briers(0.4, 1.2), bracken(0.34)],
         [open(0.2), lids(0.3, 0.7, 0.55), ribs(0.5, 1.1, 0.3)],
       ],

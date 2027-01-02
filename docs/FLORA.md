@@ -577,3 +577,44 @@ weed's rim; the weed in heaps with the oarweed on it. So there is always stone t
 washed stone wind through it all. *Verge*: shells at the stones, pens and lilies in ranks behind. *Glades*: a round of bare slab with its anemones shut, lilies bowed about it, one thing in the midst. No trees: there never were any.
 
 **How it moves.** Hardly. Heavy and wet: straps stir at their ends, hung weed swings slowly, lilies nod on a phase of their own, and the arms of each open and close a little. Nothing flutters.
+
+### The Black Wood's planting plan
+
+What it was: a brown floor of leaves under scattered knotted trees, with a bush now and then. A wood like another, and red.
+
+**The words.** *The Dunwich Horror* and *The Whisperer in Darkness*: "Iä! Shub-Niggurath! The Black Goat of the Woods with a Thousand Young!", and the *Whisperer*'s litany, which wishes "abundance to the Black Goat of the
+Woods". The realm's own epigraph, from *Nyarlathotep*: "a sickened, sensitive shadow writhing in hands that are not hands". (From memory; the first and last are of stories printed by 1928.) The place itself is the game's (Round
+73). So: a wood that is a goat's body, and that bears.
+
+**One shape language, three strokes.** *The hair*: the ground wears a pelt, its locks all laid one way; trunks wear manes, boughs beards. *The horn*: ringed horns by pairs out of a tuft, briers hooked like them, roots that stand
+up out of a spine and close overhead, which is a ribcage. *The teat*: bags hung from bent stalks till they all but touch the ground, clutches that swell in the leaves, lids on stalks, shut. Nothing here is a flower.
+And **all of it lies toward her grove** (`heart`, `toward`): hair, roots, ribs and horns alike, as if everything that is under this ground had its head that way. Follow the lie of the pelt and one comes to her. Arkham's husks
+bow to a well too, but they are stalks; here it is the ground itself.
+
+**The palette.** Black-brown hair (`#1b110e`, `#442b21`, `#82604a`) with russet and grey in it; horn and bone (`#6d5240`, `#b4977a`, `#dac5a5`), which are what one sees at night; dull flesh (`#55261f`, `#935a47`, `#c69a7f`); wine and
+rust for the leaves. The grade makes all of it red: so the forms are kept apart by light and dark, pale ribs and horns on a black pelt, and not by colour.
+
+**The family.** (Height in metres; where it grows.)
+
+| Name | Shape | Height | Where |
+| --- | --- | --- | --- |
+| *Pelt* | locks of coarse hair, combed, a few standing | 0.1–0.27 | the open wood, the heads, the lairs |
+| *Fallen* | leaves that did not rot, rolled in | 0.08–0.34 | under the trees; deepest in the hollows |
+| *Sinews* | roots twisted of cords, run over each other toward her | 0.13–0.32 | every slope; about her grove; between pelt and leaves |
+| *Clutch* | skins swollen shut, by dozens | 0.1–0.27 | the seam between pelt and leaves |
+| *Bracken* | black fern, its leaflets claws, some fronds still rolled | 0.5–1.2 | in the leaves, in great beds |
+| *Ribs*, *cage* | pairs of roots bowed out and closed overhead along a spine, some broken | 0.5–1.3; 1.5–3.0 | slopes, the lairs' rims; a lair's heart, and about her grove |
+| *Horns* | pairs, ringed, swept back | 0.3–1.05; 1.1–2.3 | in the pelt; on the heads, against the sky |
+| *Briers* | canes that arch over and root again, thorns like claws | 0.6–1.5 | slopes, walls, the way in |
+| *Bearers* | a bent stalk, one veined bag, its teats | 0.5–1.15 | hollows, shade, about her grove |
+| *Lids* | eyes on stalks, shut; in one of six the edge of what is under it | 0.3–0.8 | shade, hollows, along the way |
+| *Sloes* | crooked bush, hooked at each tip, its fruit hung by pairs | 1.3–2.6 | everywhere under and between the trees |
+| *Black roots* (sculpt, solid) | | 0.9–1.9 | the level wood |
+| *Mane*, *beards* | cords of sinew over the bark with hair hung from them; hair from the boughs | climbs to 4.2; hangs to 2.6 | trunks, stones, ruins, walls; the boughs |
+
+**The places.** *Wood*: bands of thirty metres, each floor with what stands in it: pelt with horns; a seam of sinews and clutches; leaves with bracken; the pelt again, with ribs. *Shade*: leaves, bracken, bearers, lids. *Hollow*: leaves to
+the knee, the tallest bracken, bags. *Slope*: sinews and ribs. *Heads*: pelt, and horns against the sky. *Her court*, a hundred metres about the grove: no leaves and no fern, nothing but what runs to it and lies with its head that
+way, and the great cages. *Foot*, *verge*: briers, lids or horns in runs. *Lairs* (the glades): a round of pelt pressed down where a beast has lain, ribs and lids about it, and in the midst a cage one could walk into.
+*Trees*: groves of the knotted trees and black hemlock, close; and pairs of knotted trees every seven metres down the way in, so that the road to her is itself a ribcage.
+
+**How it moves.** The pelt's locks lift and lie down again in the wind, as hair does along a back; beards swing; the bags sway on their stalks. Ribs, horns and lids do not move at all.

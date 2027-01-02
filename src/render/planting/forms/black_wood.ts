@@ -17,7 +17,7 @@ const NIGHT = hex('#0c0706');
 const PELT: Tones = [hex('#1b110e'), hex('#442b21'), hex('#82604a')];
 const GREY: Tones = [hex('#2c221e'), hex('#6b584c'), hex('#b09a87')];
 const RUSSET: Tones = [hex('#26120c'), hex('#5f301d'), hex('#a0603c')];
-const WINE: Tones = [hex('#220c0d'), hex('#511b1b'), hex('#91403a')];
+const WINE: Tones = [hex('#1e0d0d'), hex('#45201d'), hex('#7c453b')];
 const BRACK: Tones = [hex('#2a150e'), hex('#603624'), hex('#a77349')];
 const HUSK: Tones = [hex('#463529'), hex('#84684e'), hex('#bd9f80')];
 const [BOG, HORN, PALE, IVORY] = [hex('#2b1c16'), hex('#6d5240'), hex('#b4977a'), hex('#dac5a5')];
@@ -46,11 +46,11 @@ function lock(p: Pen, r: Rng, line: readonly Point[], half: number, of: Tones, k
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [line[i]![0] - ((b[1] - a[1]) / d) * off, line[i]![1] + ((b[0] - a[0]) / d) * off];
   };
-  p.stroke(line.map(([x, y]): Point => [x + 2, y - 2.5]), (t) => half * (1.15 - t) + 0.8, () => lit(NIGHT, k), 0.85);
+  p.stroke(line.map(([x, y]): Point => [x + 2, y - 2.5]), (t) => half * Math.min(1, 0.3 + t * 5) * (1.1 - t) + 0.6, () => lit(NIGHT, k), 0.8);
   for (let n = 0; n < hairs; n++) {
     const s = (((n * 5) % hairs) / (hairs - 1)) * 2 - 1;
-    const [end, own, wide] = [last - Math.floor(r() * 2.4), r(), between(r, 1.3, 2.5)];
-    p.stroke(line.slice(0, Math.max(3, end + 1)).map((_, i): Point => aside(i, s * half * (1 - 0.88 * (i / last) ** 1.3) + (r() - 0.5) * 0.8)), tapered(wide, 0.6), (t) => lit(along(of, 0.16 + 0.8 * t + 0.34 * (own - 0.5)), k * (0.7 + 0.5 * own) * (1 - 0.2 * s)));
+    const [start, end, own, wide] = [Math.floor(r() * 1.8), last - Math.floor(r() * 2.4), r(), between(r, 1, 2)];
+    p.stroke(line.slice(start, Math.max(start + 3, end + 1)).map((_, i): Point => aside(i + start, s * half * (1 - 0.88 * ((i + start) / last) ** 1.3) + (r() - 0.5) * 0.8)), tapered(wide, 0.6), (t) => lit(along(of, 0.16 + 0.8 * t + 0.34 * (own - 0.5)), k * (0.7 + 0.5 * own) * (1 - 0.2 * s)));
   }
 }
 
@@ -68,21 +68,21 @@ const flank = (x: number, y: number, long: number, own: number, n = 9): Point[] 
 
 /** A leaf that fell long ago and did not rot: a hand with its fingers drawn in, one half in its own shade. */
 function deadLeaf(p: Pen, r: Rng, at: Point, turn: number, long: number, of: Tones, k: number, shade = true): void {
-  const [curl, lobes, own] = [between(r, -0.5, 0.5), 3 + Math.floor(r() * 2.99), r()];
+  const [curl, lobes, own] = [between(r, -0.6, 0.6), r() < 0.6 ? 1 : 3, r()];
   const layers: readonly (readonly [number, boolean])[] = shade ? [[2.6, true], [0, false]] : [[0, false]];
   for (const [off, dark] of layers) {
     const foot: Point = [at[0] + off, at[1] - off];
     p.stroke(bow([foot[0] - Math.sin(turn) * long * 0.5, foot[1] - Math.cos(turn) * long * 0.5], foot, curl * 0.5, 5), () => 1.1, () => (dark ? lit(NIGHT, k) : lit(of[1], 0.8 * k)));
     for (let n = 0; n < lobes; n++) {
       const s = lobes === 1 ? 0 : (n / (lobes - 1)) * 2 - 1;
-      const reach = long * (0.96 - 0.4 * Math.abs(s)) * (0.9 + 0.2 * ((own * 7.3 + n * 0.37) % 1));
-      p.petal(foot, turn + s * 1.12, reach, reach * 0.24, (t, q) => (dark ? lit(NIGHT, k) : lit(along(of, 0.25 + 0.6 * t + 0.2 * own), k * (Math.abs(q) < 0.13 ? 1.18 : q * (s || 1) > 0 ? 1.02 : 0.76) * (Math.abs(q) > 0.84 ? 1.12 : 1))), curl + s * 0.24, 0.5, 0.35);
+      const reach = long * (1 - 0.34 * Math.abs(s)) * (0.9 + 0.2 * ((own * 7.3 + n * 0.37) % 1));
+      p.petal(foot, turn + s * 0.62, reach, reach * (lobes === 1 ? 0.15 + 0.16 * own : 0.19), (t, q) => (dark ? lit(NIGHT, k) : lit(along(of, 0.25 + 0.6 * t + 0.2 * own), k * (Math.abs(q) < 0.13 ? 1.18 : q * (s || 1) > 0 ? 1.02 : 0.76) * (Math.abs(q) > 0.84 ? 1.12 : 1))), curl + s * 0.24, 0.55, 0.5);
     }
   }
 }
 const fallenOf = (r: Rng): Tones => {
   const x = r();
-  return x < 0.34 ? BRACK : x < 0.62 ? WINE : x < 0.86 ? RUSSET : HUSK;
+  return x < 0.4 ? BRACK : x < 0.56 ? WINE : x < 0.88 ? RUSSET : HUSK;
 };
 
 /** A thorn: broad where it sits, hooked back. */
@@ -102,10 +102,10 @@ function paint(b: Brush): void {
   const r = createRng(61331);
   b.wither = hex('#2a1810');
   const pelt = b.pen('pelt');
-  for (let n = 0; n < 170; n++) {
+  for (let n = 0; n < 260; n++) {
     const x = 14 + 484 * ((n * 0.618) % 1);
-    const y = -50 + 430 * ((n * 0.382 + 0.2 * r()) % 1);
-    lock(pelt, r, flank(x, y, between(r, 110, 190), r() * 9), between(r, 9, 17), coat(r), 0.55 + 0.5 * (n / 170), 8);
+    const y = -90 + 480 * r();
+    lock(pelt, r, flank(x, y, between(r, 150, 250), r() * 9), between(r, 8, 15), coat(r), 0.52 + 0.52 * (n / 260), 8);
   }
   for (const [name, n] of [['lockA', 13], ['lockB', 9]] as const) {
     const p = b.pen(name);
@@ -132,9 +132,9 @@ function paint(b: Brush): void {
   }
 
   const leaves = b.pen('leaves');
-  for (let n = 0; n < 250; n++) {
-    const [a, d] = [r() * TURN, Math.sqrt(r()) * 226];
-    deadLeaf(leaves, r, [256 + Math.sin(a) * d, 256 + Math.cos(a) * d], r() * TURN, between(r, 24, 46), fallenOf(r), 0.5 + 0.52 * (n / 250));
+  for (let n = 0; n < 330; n++) {
+    const [a, d] = [r() * TURN, Math.sqrt(r()) * 228];
+    deadLeaf(leaves, r, [256 + Math.sin(a) * d, 256 + Math.cos(a) * d], r() * TURN, between(r, 26, 48), fallenOf(r), 0.5 + 0.52 * (n / 330));
   }
   deadLeaf(b.pen('leaf'), r, [64, 52], 0, 66, WINE, 1.04, false);
   deadLeaf(b.pen('leafB'), r, [64, 52], 0, 66, HUSK, 0.94, false);
@@ -167,18 +167,18 @@ function bark(b: Brush): void {
     const [t, s] = [y / 512, x / 32 - 1];
     const fibre = cloud(x * 2.2, y * 0.16, 3, 5);
     const crack = ramp(0.1, 0.02, Math.abs(((x / 64) * 3 + 0.5 * cloud(y * 0.05, 3, 1, 8)) % 1 - 0.5));
-    return [lit(mixed(mixed(mixed(CORD, BOG, 0.5), HORN, ramp(0.02, 0.34, t)), mixed(PALE, IVORY, ramp(0.6, 1, t)), ramp(0.2, 0.8, t + 0.24 * (fibre - 0.5))), (1.08 - 0.4 * Math.abs(s + 0.2)) * (0.78 + 0.4 * fibre) * (1 - 0.4 * crack)), 1];
+    return [lit(mixed(mixed(mixed(CORD, BOG, 0.5), HORN, ramp(0, 0.2, t)), mixed(PALE, IVORY, ramp(0.4, 0.9, t)), ramp(0.1, 0.55, t + 0.24 * (fibre - 0.5))), (1.08 - 0.4 * Math.abs(s + 0.2)) * (0.78 + 0.4 * fibre) * (1 - 0.4 * crack)), 1];
   });
   painted(b, 'horn', (x, y) => {
     const [t, s] = [y / 512, x / 32 - 1];
-    const f = (t * (34 - 9 * t) + 0.2 * Math.cos(s * 1.6) + 0.14 * cloud(x, y, 26, 3)) % 1;
+    const f = (t * (27 - 7 * t) + 0.2 * Math.cos(s * 1.6) + 0.14 * cloud(x, y, 26, 3)) % 1;
     const ridge = ramp(0.1, 0.5, f) * ramp(1, 0.66, f);
-    return [lit(mixed(mixed(BOG, mixed(HORN, PALE, ramp(0, 0.5, t)), 0.25 + 0.75 * ridge), mixed(BOG, HORN, 0.4), ramp(0.84, 0.96, t)), (1.14 - 0.46 * Math.abs(s + 0.24)) * (0.72 + 0.4 * ridge) * (0.88 + 0.24 * cloud(x * 2, y * 0.3, 3, 9))), 1];
+    return [lit(mixed(mixed(HORN, PALE, ramp(0.05, 0.6, t) * (0.45 + 0.55 * ridge)), BOG, 0.2 * (1 - ridge) + ramp(0.84, 0.97, t) * 0.7), (1.14 - 0.46 * Math.abs(s + 0.24)) * (0.84 + 0.22 * ridge) * (0.88 + 0.24 * cloud(x * 2, y * 0.3, 3, 9))), 1];
   });
   painted(b, 'rope', (x, y) => {
     const [t, s] = [y / 512, x / 32 - 1];
-    const strand = Math.abs(Math.sin((t * 5 + s * 0.35) * Math.PI * 2 + 0.6 * cloud(x, y, 40, 3)));
-    return [lit(mixed(mixed(CORD, SINEW, strand), TENDON, 0.7 * ramp(0.72, 1, strand) * ramp(0.8, 0.1, Math.abs(s + 0.3))), (1.06 - 0.4 * Math.abs(s + 0.2)) * (0.6 + 0.46 * strand ** 0.6)), 1];
+    const strand = Math.abs(Math.sin((t * 1.7 + (x / 64) * 2 + 0.24 * cloud(x * 0.3, y * 0.4, 20, 3)) * Math.PI * 2)); // (so many cords, drawn out slowly about each other)
+    return [lit(mixed(mixed(CORD, SINEW, strand), TENDON, (0.35 + 0.5 * cloud(x, y * 0.3, 16, 6)) * ramp(0.5, 1, strand)), (1.1 - 0.4 * Math.abs(s + 0.2)) * (0.66 + 0.42 * strand ** 0.6)), 1];
   });
 }
 
@@ -186,8 +186,8 @@ function bark(b: Brush): void {
 function fern(p: Pen, r: Rng): void {
   for (let k = 0; k < 34; k++) {
     const [t, s] = [0.07 + 0.9 * (Math.floor(k / 2) / 17), k % 2 ? 1 : -1];
-    const long = 116 * Math.sin(Math.PI * Math.min(1, 0.24 + t * 0.76)) ** 0.75 * between(r, 0.84, 1.08);
-    if (r() < 0.07 || long < 8) continue;
+    const long = 118 * Math.max(0.3 * (1.2 - t), Math.sin(Math.PI * Math.min(1, 0.24 + t * 0.72)) ** 0.7) * between(r, 0.84, 1.08);
+    if (r() < 0.07) continue;
     const from: Point = [128, 6 + t * 492];
     const way = s * between(r, 0.98, 1.2);
     const [of, m] = [r() < 0.3 ? BRACK : WINE, s > 0 ? 0.84 : 1.04];
@@ -199,16 +199,16 @@ function fern(p: Pen, r: Rng): void {
     }
     p.stroke(line, tapered(2.3, 1), (g) => lit(mixed(of[1], of[2], 0.3 + 0.5 * g), m));
   }
-  p.stroke([[128, -4], [128, 502]], tapered(5.5, 2), (t, s) => lit(mixed(BOG, FAWN, 0.3 + 0.44 * t), 1.06 - 0.3 * s));
+  p.stroke([[128, -4], [128, 502]], tapered(5, 1.4), (t, s) => lit(mixed(BOG, mixed(WINE[2], FAWN, 0.4), 0.3 + 0.4 * t), 1.06 - 0.3 * s));
 }
 
 /** Twigs that go crooked at every joint and end in a hook; here and there a pair of swollen fruit hung under. */
 function twig(p: Pen, r: Rng, from: Point, way: number, long: number, half: number, left: number): void {
   const to: Point = [from[0] + Math.sin(way) * long, from[1] + Math.cos(way) * long];
   p.stroke(bow(from, to, between(r, -0.2, 0.2), 6), tapered(half, half * 0.72), (_, s) => lit(mixed(BOG, mixed(HORN, PALE, 0.4), ramp(0.5, -0.2, s) * (0.5 + 0.1 * (4 - left))), 1.06 - 0.2 * s));
-  thorn(p, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], way + (r() < 0.5 ? 1.9 : -1.9), 15, 0.4);
+  thorn(p, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], way + (r() < 0.5 ? 1.9 : -1.9), 12, 0.4, 0.7);
   if (left <= 0) {
-    thorn(p, to, way + 0.2, 22, 1.1);
+    thorn(p, to, way + 0.2, 17, 1.1, 0.74);
     if (r() < 0.6 && to[1] > 50) bagFrom(p, r, [to[0], to[1] - 8], between(r, 8, 13), between(r, 0.84, 1.04));
     return;
   }
@@ -219,8 +219,8 @@ function twig(p: Pen, r: Rng, from: Point, way: number, long: number, half: numb
 function skins(b: Brush, r: Rng): void {
   painted(b, 'bag', (x, y) => { // (round it, and up from its teats to the stalk)
     const [u, t] = [x / 256, y / 256];
-    const vein = Math.min(...[0, 1, 2].map((n) => Math.abs((((u * (4 + n) + 0.16 * Math.sin(t * (7 + 3 * n) + n * 2) + 0.34 * cloud(x, y, 60, n + 2)) % 1) - 0.5) / (4 + n))));
-    return [lit(mixed(mixed(mixed(FAWN, FLESH, 0.3 + 0.5 * clouds(x, y, 50, 4)), LIVER, ramp(0.5, 1, t) * 0.9 + 0.4 * ramp(0.2, 0, t)), LIVER, 0.75 * ramp(0.02, 0.004, vein)), 0.84 + 0.28 * clouds(x, y, 22, 7)), 1];
+    const vein = Math.min(...[0, 1, 2].map((n) => Math.abs((((u * (3 + 2 * n) + 0.2 * Math.sin(t * (7 + 3 * n) + n * 2) + 0.9 * cloud(x, y, 44, n + 2)) % 1) - 0.5) / (3 + 2 * n))));
+    return [lit(mixed(mixed(mixed(FAWN, FLESH, 0.3 + 0.5 * clouds(x, y, 50, 4)), LIVER, ramp(0.5, 1, t) * 0.9 + 0.4 * ramp(0.2, 0, t)), LIVER, 0.5 * ramp(0.011, 0.002, vein)), 0.8 + 0.34 * clouds(x, y, 22, 7)), 1];
   });
   const clutch = b.pen('clutch');
   for (let k = 0; k < 46; k++) {
@@ -231,29 +231,29 @@ function skins(b: Brush, r: Rng): void {
     clutch.disc(at, big, (out, turn) => lit(mixed(mixed(FAWN, FLESH, ramp(0.1, 0.8, out)), LIVER, ramp(0.7, 1, out) * 0.8 + 0.7 * ramp(0.24, 0.12, out)), k0 * (1.06 - 0.24 * Math.cos(turn - 2.4)) * (0.9 + 0.14 * Math.abs(Math.sin(turn * 4 + way)))));
     clutch.disc([at[0] + Math.sin(way) * big * 0.1, at[1] + Math.cos(way) * big * 0.1], big * 0.11, () => lit(NIGHT, 1));
   }
-  for (const [name, gape] of [['shut', 0], ['ajar', 0.085]] as const) { // (drawn head downward: a ball that looks out at one wears it so)
+  for (const [name, gape] of [['shut', 0], ['ajar', 0.12]] as const) { // (drawn head downward: a ball that looks out at one wears it so)
     painted(b, name, (px, py) => {
       const [x, y] = [px / 128 - 1, 1 - py / 128];
       const out = Math.hypot(x, y);
-      const line = 0.1 - 0.34 * (1 - Math.min(1, (x / 0.72) ** 2)); // the seam, hung between its two corners
+      const line = 0.03 - 0.17 * (1 - Math.min(1, (x / 0.72) ** 2)); // the seam, hung between its two corners
       const inside = Math.abs(x) < 0.72;
       const over = y - line;
       const lift = gape * Math.sqrt(Math.max(0, 1 - (x / 0.66) ** 2));
       if (inside && over < lift && over > -0.03 && lift > 0) {
-        const pupil = ramp(0.034, 0.02, Math.abs(over - lift * 0.5)) * ramp(0.4, 0.34, Math.abs(x));
-        return [lit(mixed(mixed(AMBER, LIVER, ramp(0.2, 0.7, Math.abs(x))), NIGHT, pupil), 1.05), 1];
+        const pupil = ramp(0.03, 0.018, Math.abs(over - lift * 0.5)) * ramp(0.3, 0.24, Math.abs(x)); // (a goat's: it lies)
+        return [lit(mixed(mixed(mixed(AMBER, LIVER, 0.25), BOG, ramp(0.24, 0.6, Math.abs(x))), NIGHT, pupil), 1.05), 1];
       }
       const seam = inside ? ramp(0.045, 0.012, Math.abs(over - (over > 0 ? lift : 0))) : 0;
-      const fold = inside || out < 0.9 ? Math.abs(Math.sin((over > 0 ? over * 15 : over * 21) + 0.8 * cloud(px, py, 40, 3))) : 1;
+      const fold = inside || out < 0.9 ? Math.abs(Math.sin((over > 0 ? over * 9 + 1.2 : over * 17 + 1.2) + 0.9 * cloud(px, py, 40, 3))) : 1;
       const full = ramp(0.62, 0.1, Math.hypot(x * 0.8, over - 0.2));
       const c = mixed(mixed(LIVER, FLESH, 0.3 + 0.6 * full), FAWN, 0.72 * full);
       return [lit(mixed(mixed(c, mixed(BOG, LIVER, 0.3), ramp(0.5, 0.98, out)), NIGHT, 0.95 * seam), (0.66 + 0.42 * fold ** 0.5) * (0.84 + 0.3 * clouds(px, py, 20, 6))), 1];
     });
     const p = b.pen(name);
-    for (let k = 0; k < 26; k++) { // its lashes
-      const x = -0.68 + (k / 25) * 1.36;
-      const y = 0.1 - 0.34 * (1 - (x / 0.72) ** 2);
-      p.petal([128 + x * 128, 128 - y * 128], 0.5 * -x + between(r, -0.15, 0.15), between(r, 26, 44), 1.7, (t) => lit(mixed(NIGHT, HORN, t), 1), x * 0.4, 0.2, 0.8);
+    if (!gape) for (let k = 0; k < 34; k++) { // its lashes, long, and stuck together
+      const x = -0.7 + (k / 33) * 1.4 + between(r, -0.02, 0.02);
+      const y = 0.03 - 0.17 * (1 - (x / 0.72) ** 2);
+      p.petal([128 + x * 128, 128 - y * 128], 0.7 * x + between(r, -0.2, 0.2), between(r, 24, 58), 1.5, (t) => lit(mixed(NIGHT, BOG, t), 1), x * 0.4, 0.2, 0.8);
     }
     for (let k = 0; k < 40; k++) { // and its brow
       const a = between(r, -1.25, 1.25);
@@ -301,14 +301,14 @@ function far(b: Brush, r: Rng): void {
     }
   }
   const herd = b.pen('herd'); // horns, all laid back one way
-  for (let k = 0; k < 26; k++) {
-    const [x, m] = [50 + ((k * 9) % 26) * 17, 0.56 + 0.5 * (k / 26)];
-    const high = (126 + 90 * Math.abs(Math.sin(x * 0.0139 + 0.2)) + between(r, -18, 18)) * (1 - 0.3 * (k / 26));
+  for (let k = 0; k < 17; k++) {
+    const [x, m] = [54 + ((k * 7) % 17) * 26 + between(r, -9, 9), 0.56 + 0.5 * (k / 17)];
+    const high = (126 + 90 * Math.abs(Math.sin(x * 0.0139 + 0.2)) + between(r, -34, 26)) * (1 - 0.3 * (k / 17));
     for (let q = 0; q < 5; q++) lock(herd, r, bow([x + (q - 2) * 7, -4], [x + (q - 2) * 9 - 10, between(r, 24, 46)], 0.1, 5), 6, PELT, m, 4);
-    const line: Point[] = [[x, 4], [x + 5, high * 0.5], [x - 8, high * 0.86], [x - 30, high], [x - 52, high * 0.88]];
+    const line: Point[] = [[x, 4], [x + 5, high * 0.5], [x - 8, high * 0.86], [x - 34, high], [x - 60, high * 0.86]];
     herd.stroke(line, tapered(7.5, 1.3), (t, q) => {
       const ridge = Math.abs(Math.sin(t * high * 0.24));
-      return lit(mixed(mixed(BOG, mixed(HORN, PALE, 0.5), 0.3 + 0.7 * ridge), BOG, ramp(0.82, 1, t)), m * (1.12 - 0.36 * Math.abs(q + 0.2)));
+      return lit(mixed(mixed(HORN, PALE, 0.2 + 0.4 * ridge), BOG, 0.9 * ramp(0.8, 1, t) + 0.3 * ramp(0.3, 0, t)), m * (1.12 - 0.36 * Math.abs(q + 0.2)));
     });
   }
   const lids = b.pen('lidsfar');
@@ -437,7 +437,7 @@ const bracken: Form = {
     const [n, from] = [by(level, 6, 4, 0), r() * 6];
     for (let k = 0; k < n; k++) {
       const [yaw, high, reach, phase] = [from + (k / n) * TURN + (r() - 0.5) * 0.6, between(r, 0.72, 1), between(r, 0.44, 0.74), r()];
-      const line = by(level, [0, 0.26, 0.5, 0.74, 1], [0, 0.5, 1], [0, 1]).map((t) => plus(plus(v(0, -0.03, 0), UP, high * (Math.sin(Math.min(1, t * 1.3) * 1.57) - 0.5 * Math.max(0, t - 0.6) ** 1.4)), bearing(yaw), reach * t ** 1.4));
+      const line = by(level, [0, 0.24, 0.46, 0.66, 0.84, 1], [0, 0.34, 0.7, 1], [0, 1]).map((t) => plus(plus(v(0, -0.03, 0), UP, high * (1.04 * Math.sin(t * 2.15) ** 0.9)), bearing(yaw), reach * (t ** 1.7 - 0.2 * Math.max(0, t - 0.8))));
       const o: Make = { ...STILL, flex: 0.9, flutter: 0.05, light: [0.46, 1.08], bough: [0, 0.05], phase, normal: unit(plus(UP, bearing(yaw), 0.25)) };
       const wide = between(r, 0.15, 0.2) * by(level, 1, 1.3, 1);
       if (level === 0) b.vee(line, () => wide, bearing(yaw + 1.57), 'frond', 0.34, o);
@@ -529,12 +529,12 @@ const bearers: Form = {
       const [yaw, high, phase] = [k * 2.3 + r(), k === 0 ? 1 : between(r, 0.5, 0.84), r()];
       const foot = plus(v(0, -0.04, 0), bearing(yaw + 2), k === 0 ? 0 : 0.2);
       const big = high * between(r, 0.14, 0.19);
-      const line = by(level, [0, 0.3, 0.55, 0.75, 0.9, 1], [0, 0.4, 0.75, 1], [0, 1]).map((t) => plus(plus(foot, UP, high * (t < 0.7 ? Math.sin((t / 0.7) * 1.571) : 1 - 0.34 * ((t - 0.7) / 0.3) ** 1.7)), bearing(yaw), high * 0.5 * t ** 1.9));
+      const line = by(level, [0, 0.24, 0.44, 0.6, 0.72, 0.84, 1], [0, 0.4, 0.66, 0.84, 1], [0, 1]).map((t) => plus(plus(foot, UP, high * Math.sin(t * 2.25) * (1 - 0.06 * t)), bearing(yaw), high * (0.1 * t + 0.42 * t ** 2.6)));
       rod(b, line, (t) => high * (0.036 - 0.016 * t), by(level, 4, 3, 3), 'rib', { light: [0.5, 0.96], flex: 0.3, v: [0, 0.5], bough: [0, 0.03], phase });
       const tip = line[line.length - 1]!;
       const hung = unit(v((r() - 0.5) * 0.2, -1, (r() - 0.5) * 0.2));
-      turned(b, SHEET, plus(tip, hung, big * 2.05), ([[0.02, 0.1], [0.62, 0], [1, 0.62], [0.84, 1.3], [0.3, 1.9], [0.14, 2.1]] as const).map(([out, up]) => [out * big, up * big] as const), by(level, 9, 6, 4), { cell: 'bag', axis: unit(v(-hung.x, 1, -hung.z)), flex: 0.3, light: (_, t) => 1.04 - 0.3 * t, wave: (a) => 1 + 0.07 * Math.cos(a * TURN * 2), bough: [0.05, 0.03], phase });
-      if (level === 0) for (let q = 0; q < 4; q++) turned(b, SHEET, plus(plus(tip, hung, big * 2.02), bearing(q * 1.57 + 0.5), big * 0.42), [[0.01, -big * 0.5], [big * 0.11, -big * 0.4], [big * 0.17, big * 0.16]], 4, { cell: 'bag', flex: 0.3, map: (u, t) => [u, 0.02 + 0.1 * t], light: () => 0.8, bough: [0.06, 0.05], phase });
+      turned(b, SHEET, plus(tip, hung, big * 2.05), ([[0.02, 0.06], [0.66, 0], [1, 0.5], [0.8, 1.15], [0.36, 1.7], [0.16, 2.2]] as const).map(([out, up]) => [out * big, up * big] as const), by(level, 9, 6, 4), { cell: 'bag', axis: unit(v(-hung.x, 1, -hung.z)), flex: 0.3, light: (_, t) => 1.04 - 0.3 * t, wave: (a) => 1 + 0.07 * Math.cos(a * TURN * 2), bough: [0.05, 0.03], phase });
+      if (level === 0) for (let q = 0; q < 4; q++) turned(b, SHEET, plus(plus(tip, hung, big * 2.02), bearing(q * 1.57 + 0.5), big * 0.42), [[0.01, -big * 0.56], [big * 0.13, -big * 0.46], [big * 0.24, big * 0.2]], 5, { cell: 'bag', flex: 0.3, map: (u, t) => [u, 0.02 + 0.1 * t], light: () => 0.8, bough: [0.06, 0.05], phase });
     }
   },
 };
@@ -573,7 +573,7 @@ const horns: Form = {
     for (let k = 0; k < by(level, 2, 1, 0); k++) {
       const [whole, yaw] = [k === 0 ? 1 : between(r, 0.45, 0.72), (r() - 0.5) * 0.5];
       const foot = plus(v(0, -0.05, 0), bearing(r() * 6), k === 0 ? 0 : between(r, 0.4, 0.56));
-      const [sweep, apart] = [between(r, 1.84, 2.3), between(r, 0.16, 0.34)];
+      const [sweep, apart] = [between(r, 1.35, 1.9), between(r, 0.2, 0.42)];
       for (const s of [-1, 1]) {
         if (r() < 0.1) continue; // (one of a pair is gone, now and then)
         const steps = by(level, 8, 5, 3);
@@ -581,9 +581,9 @@ const horns: Form = {
         const line = Array.from({ length: steps + 1 }, (_, q) => {
           const t = q / steps;
           const a = t * sweep;
-          return plus(plus(plus(foot, UP, high * Math.sin(a)), bearing(yaw + Math.PI), high * 0.62 * (1 - Math.cos(a))), bearing(yaw + 1.57), s * whole * (0.065 + apart * t ** 1.4));
+          return plus(plus(plus(foot, UP, high * Math.sin(a)), bearing(yaw + Math.PI), high * 0.8 * (1 - Math.cos(a))), bearing(yaw + 1.57), s * whole * (0.085 + apart * t ** 1.2));
         });
-        rod(b, line, (t) => whole * (0.07 * (1 - t) ** 0.8 + 0.006), by(level, 6, 4, 3), 'horn', { light: [0.66, 1.1], flex: 0 });
+        rod(b, line, (t) => whole * (0.1 * (1 - t) ** 0.9 + 0.005), by(level, 6, 4, 3), 'horn', { light: [0.66, 1.1], flex: 0 });
       }
       for (let q = 0; q < by(level, 4, 2, 0); q++) {
         const way = yaw + Math.PI + (q - 1.5) * 1.3;
