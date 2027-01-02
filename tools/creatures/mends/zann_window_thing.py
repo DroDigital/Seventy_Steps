@@ -1,5 +1,5 @@
 """
-Erich Zann's window (tools/creatures/wear_retouch.py): the sheets that blow about it, its curtains, and the old man himself.
+Erich Zann's window (tools/creatures/wear_retouch.py): its wood, the sheets that blow about it, its curtains, and the old man himself.
 """
 
 from __future__ import annotations
@@ -11,6 +11,17 @@ from wear_retouch import ramp
 PAPER = (226, 212, 182)  # cheap paper, a little yellow
 FADED = (172, 160, 170)  # the curtains' violet-grey, for the moon makes a bluer one a bright violet
 TALLOW = (214, 202, 168)  # a dead man's skin
+
+
+def _wood(p, by=1.30):
+    """The “single gable window”, of old grey wood with its paint long gone. It came the grey of wet slate, and by lantern it stood darker than the night about it: the
+    raised grain of it is as pale as weathered boards are, and its cracks and worm-holes are as black as they were."""
+    p.light(by, ramp(0.16, 0.42, p.L), about=0.48)
+
+
+def _boards(p):
+    """Of the same wood as the window before them (`_wood`), and hardly darker than it as they came."""
+    _wood(p, 1.12)
 
 
 def _sheet(p):
@@ -40,4 +51,4 @@ def _man(p):
     p.dye(TALLOW, 0.80 - 0.35 * sore, skin).light(1.06, skin, about=0.72)
 
 
-MENDED = {'zann_curtain': _curtain, 'zann_man': _man, 'zann_sheet': _sheet}
+MENDED = {'zann_boards': _boards, 'zann_curtain': _curtain, 'zann_frame': _wood, 'zann_man': _man, 'zann_sheet': _sheet}
