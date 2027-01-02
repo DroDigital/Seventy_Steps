@@ -79,6 +79,12 @@ export function standStill(mesh: THREE.Mesh, region: string, x0: number, z0: num
 export interface WayPose { yaw: number; x: number; z: number; lean: number; tall: number; wide: number }
 const pose: WayPose = { yaw: 0, x: 0, z: 1, lean: 0, tall: 1, wide: 1 };
 const fract = (v: number): number => v - Math.floor(v);
+/** A step of the dance at `q` of its beat: gathered a little the other way before it, taken, and let go (shaders/ways.ts wayStep, term for term). */
+export function stepOf(q: number): number {
+  const { step: [up, down, full], gather } = WAY.danced;
+  const g = Math.min(1, Math.max(0, (q - 0.7) / 0.3));
+  return (1 - Math.exp(-q * up)) ** 2 * Math.exp(-q * down) * full * (1 - g * g) - gather * Math.sin(Math.PI * g) * g;
+}
 
 export function wayPose(realm: string, x: number, z: number, yaw: number, seed: number, yields: boolean): WayPose | null {
   const way = wayOf(realm);
@@ -108,7 +114,7 @@ export function wayPose(realm: string, x: number, z: number, yaw: number, seed: 
   const r = Math.max(0.1, Math.hypot(dx, dz));
   const s = COURT_CLOCK.swing * 2 - r / WAY.danced.apart;
   const q = fract(s);
-  const hit = Math.exp(-q * 5) * (1 - Math.exp(-q * 40));
+  const hit = stepOf(q);
   const foot = beatsBy(s / 2) % 2 ? 1 : -1;
   const a = foot * (hit * 0.9 + 0.35 * Math.sin(Math.PI * q));
   [pose.x, pose.z] = [(dx / r) * hit - (dz / r) * a, (dz / r) * hit + (dx / r) * a];

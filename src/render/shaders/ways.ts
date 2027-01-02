@@ -22,6 +22,12 @@ bool wayIs(float way) { return abs(uWay.x - way) < 0.5; }
 
 /** After it: \`aRoot\` and \`aWind\` are there. */
 export const WAYS_GLSL = /* glsl */ `
+// A step of the dance at q of its beat: gathered a little the other way before it, taken, and let go (planting/ways.ts stepOf, term for term).
+float wayStep(float q) {
+  float g = clamp((q - 0.7) / 0.3, 0.0, 1.0);
+  float taken = 1.0 - exp(-q * ${f(danced.step[0])});
+  return taken * taken * exp(-q * ${f(danced.step[1])}) * ${f(danced.step[2])} * (1.0 - g * g) - ${f(danced.gather)} * sin(3.14159265 * g) * g;
+}
 // What is left of the wind, and how far it has a point.
 vec3 plantWind(vec3 p, float sway, vec4 w, vec3 n, out float gust) {
   if (uWay.x < 0.5) return windMove(p, sway, w, n, uWind, gust);
@@ -73,7 +79,7 @@ vec3 wayMove(vec3 at, vec3 root, float sway, vec4 w, vec3 n) {
     float s = uWay.z - r / ${f(danced.apart)} - 0.09 * fract(w.x * 7.3) + (fract(w.x * 11.9) < ${f(danced.lost)} ? 0.5 : 0.0);
     float q = fract(s);
     float foot = mod(floor(s), 2.0) * 2.0 - 1.0;
-    float hit = exp(-q * 5.0) * (1.0 - exp(-q * 40.0));
+    float hit = wayStep(q);
     off.xz = sway * (from / max(r, 0.1) * hit * ${f(danced.out)} + aside * foot * (hit * ${f(danced.side)} + ${f(danced.swing)} * sin(3.14159265 * q)));
     off.y = -up * ${f(danced.sink)} * hit - w.z * ${f(danced.skin)} * exp(-q * 6.0) * sin(q * 31.415927);
   }
@@ -87,7 +93,7 @@ float wayLight(vec4 w, vec3 root) {
   }
   if (${is('danced')}) {
     float q = fract(uWay.z - distance(root.xz, uWayAt.xy) / ${f(danced.apart)});
-    return 0.35 + 1.1 * exp(-q * 4.0) * (1.0 - exp(-q * 30.0));
+    return 0.35 + 0.9 * max(wayStep(q), 0.0);
   }
   return 1.0;
 }

@@ -24,8 +24,9 @@ export const WAY = {
   breathed: { swell: 0.055, tall: 0.5, over: [0.13, 0.085], up: 1.5, pace: 0.85, sharp: 4 },
   /** How it hangs in what it hangs in; metres a globe bobs. The light: how often it goes along a string (to a second), how long it waits at the end, how narrow it is, and what is left where it is not. */
   counted: { pace: [0.61, 0.47], k: [1.6, 1.2], bob: 0.05, count: 0.13, rest: 1.35, narrow: 9, dim: 0.13 },
-  /** Metres the beat goes out between one and the next; how much it treads outward and aside, and sinks of its height; metres a stretched skin gives when it is struck; and how many never have the beat. */
-  danced: { apart: 11, out: 1.3, side: 1.1, swing: 0.4, sink: 0.045, skin: 0.06, lost: 0.17 },
+  /** Metres the beat goes out between one and the next; how much it treads outward and aside, and sinks of its height; metres a stretched skin gives when it is struck; and how many never have the beat.
+   * A step: how quickly it is taken and let go (to a beat), what brings its most to one, and how much it gathers itself before it, the other way. */
+  danced: { apart: 11, out: 1.2, side: 1, swing: 0.4, sink: 0.05, skin: 0.06, lost: 0.17, step: [9, 3.2, 2.5], gather: 0.28 },
   /** From this height it turns, wholly from that; how far past him some of them look (radians); how near he comes before they bow, and how low (of their height). How quickly the two places go after him. */
   turning: { tall: [0.55, 0.85], miss: 0.28, near: [9, 2.6], bow: 0.2, after: [1.5, 0.42] },
 } as const;

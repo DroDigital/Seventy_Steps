@@ -5,7 +5,7 @@ import { PLANT_WAYS, WAY, type PlantWay } from '../src/data/plantWays';
 import { PLANTINGS, type Planting } from '../src/data/plantings';
 import { COURT_CLOCK, COURT_TEMPO } from '../src/render/courtTime';
 import { plantDepth, plantMaterial } from '../src/render/planting/material';
-import { moveWays, standStill, wayPose, wayUniforms } from '../src/render/planting/ways';
+import { moveWays, standStill, stepOf, wayPose, wayUniforms } from '../src/render/planting/ways';
 import { worldUniforms } from '../src/render/worldMaterial';
 
 const all = PLANTINGS as Record<string, Planting>;
@@ -21,7 +21,7 @@ describe('the ways of the strange growth', () => {
 
   it('a realm that names none keeps the common wind whole', () => {
     expect(wayUniforms('dreamlands').uWay.value.toArray()).toEqual([0, 1, 0, 1]);
-    for (const [id, p] of Object.entries(PLANTINGS)) if (p.way) expect(PLANT_WAYS[p.way], id).toBeGreaterThan(0);
+    for (const [id, p] of Object.entries(PLANTINGS)) if (p?.way) expect(PLANT_WAYS[p.way], id).toBeGreaterThan(0);
   });
 
   it('what is seen and the shadow it throws are moved by the same hand', () => {
@@ -62,6 +62,17 @@ describe('the ways of the strange growth', () => {
     COURT_CLOCK.told = true; // (the court has moved it on this frame)
     moveWays(1 / 60, 0, 0);
     expect(COURT_CLOCK.swing).toBe(then);
+  });
+
+  it('a step of the dance is gathered, taken and let go, and never jerks', () => {
+    const at = Array.from({ length: 101 }, (_, i) => stepOf(i / 100));
+    expect(Math.max(...at)).toBeGreaterThan(0.85);
+    expect(Math.max(...at)).toBeLessThan(1.1);
+    expect(Math.min(...at)).toBeLessThan(-0.05); // (it leans back before it)
+    expect(at[0]).toBeCloseTo(at[100]!, 5); // (one beat runs into the next)
+    const beat = 1 / (COURT_TEMPO[0]! * 2);
+    const lean = 0.25 * Math.hypot(WAY.danced.out, WAY.danced.side); // (the tip of a tall plant, metres)
+    for (let i = 1; i <= 100; i++) expect(Math.abs(at[i]! - at[i - 1]!) * lean * 100 / beat).toBeLessThan(4); // metres a second
   });
 
   it('a land that stands still never changes while it is looked at, and has changed when one looks again', () => {
