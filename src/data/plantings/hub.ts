@@ -25,7 +25,7 @@ const HIPS: Group = { form: 'hips', share: 1, tall: [1.3, 1.9], many: [3, 5], sp
 
 export const HUB: Planting = {
   region: 'hub',
-  bands: { floor: 30, drift: 42, rise: 0.2 },
+  bands: { floor: 22, drift: 28, rise: 0.2 },
   places: [
     {
       id: 'verge', weight: 1.5, likes: { road: [-1, 0, 4.8, 6.8] },
@@ -42,15 +42,15 @@ export const HUB: Planting = {
       id: 'field', weight: 0.5, likes: {},
       floor: [seeding(0.5), leaves(0.1), turf(0.1), seeding(0.3, 0.26, 0.42)],
       drifts: [
-        open(0.12), tansy(0.22), open(0.08), blue(0.08), white(0.09), open(0.12), { form: 'hips', share: 0.07, tall: [0.8, 1.35], thick: 0.34 }, { form: 'beechwild', share: 0.07, tall: [1.3, 2.3], thick: 0.055 }, honesty(0.06), heaps(0.06),
+        open(0.12), tansy(0.22), open(0.08), { ...blue(0.08), thick: 0.7 }, { ...white(0.07), thick: 0.55 }, open(0.14), { form: 'hips', share: 0.07, tall: [0.8, 1.35], thick: 0.34 }, { form: 'beechwild', share: 0.07, tall: [1.3, 2.3], thick: 0.055 }, honesty(0.06), heaps(0.06),
       ],
-      tall: { share: 0.46, of: [{ ...HIPS, share: 0.24 }, { ...BEECHES, share: 0.3 }, { ...YEWS, share: 0.2 }, { ...SHAPES, share: 0.26 }] },
+      tall: { share: 0.46, gathers: 25, of: [{ ...HIPS, share: 0.24 }, { ...BEECHES, share: 0.3 }, { ...YEWS, share: 0.2 }, { ...SHAPES, share: 0.26 }] },
     },
     {
       id: 'kept', weight: 0.9, likes: { road: [-1, 0, 9, 13] },
       floor: [turf(0.62), leaves(0.2), turf(0.18)],
       drifts: [open(0.62), heaps(0.14), open(0.14), { form: 'mums', share: 0.1, tall: [0.35, 0.5] }],
-      tall: { share: 0.3, of: [{ ...SHAPES, share: 0.6 }, { ...YEWS, share: 0.2 }, { ...BEECHES, share: 0.2 }] },
+      tall: { share: 0.3, gathers: 22, of: [{ ...SHAPES, share: 0.6 }, { ...YEWS, share: 0.2 }, { ...BEECHES, share: 0.2 }] },
     },
     {
       id: 'elms', weight: 1.25, likes: { shade: [0.16, 0.42] },
