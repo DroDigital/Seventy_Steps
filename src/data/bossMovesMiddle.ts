@@ -5,7 +5,7 @@
  * Wilbur's feelers, the Dunwich Horror's tread and its cry, the Whisperer's machines, and the eye and rope of Martin's Beach.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const MIDDLE_MOVES = {
   edward_hutchinson: {

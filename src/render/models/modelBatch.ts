@@ -33,7 +33,7 @@ import type { CreatureModel, ModelLod } from './modelFormat';
 import { GLOBES_MOST } from '../shaders/globes';
 import { MOMENTS, wantMoments } from '../moments';
 import { emptyBox, layBounds, reachOf, type Reach } from './modelBounds';
-import { globesOf } from './modelGlobes';
+import { echoesIn, globesOf } from './modelGlobes';
 import { beyondOf } from './modelBeyond';
 import { gleamOf } from './modelGleam';
 import { MORPHS_OWN, morphBend, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
@@ -222,12 +222,30 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     material.side = THREE.DoubleSide;
     material.defines = { ...material.defines, SKIN_LINED: '' };
   }
+  const echo = globes && !half ? ((): THREE.ShaderMaterial => { // its after-images are not its body: one sees through them, and they are laid over the world as all that is half there (render/halfSeen.ts)
+    material.defines = { ...material.defines, SKIN_ECHO: 0 };
+    material.uniforms.uEcho = { value: globes.echo };
+    const m = halfSeen(new THREE.ShaderMaterial({ vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, vertexColors: material.vertexColors, side: material.side, uniforms: material.uniforms, defines: { ...material.defines, SKIN_ECHO: 1 } }));
+    m.userData = { ...material.userData };
+    return m;
+  })() : null;
   const cast = new THREE.ShaderMaterial({
     uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least }, ...extra, ...opening },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: { ...morphed, ...(beyond && { SKIN_BEYOND: '' }) },
   });
-  interface Level { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; tris: number; stands?: (metres: number) => void; more?: Level[] }
+  interface Echo { mesh: THREE.Mesh; stands: (metres: number) => void }
+  /** The after-images of the body in `geo`, where it has any. */
+  const echoOf = (geo: THREE.InstancedBufferGeometry): Echo | undefined => {
+    if (!echo) return undefined;
+    const mesh = new THREE.Mesh(geo, echo);
+    mesh.frustumCulled = false;
+    mesh.name = `after-images:${model.id}`;
+    mesh.visible = false;
+    scene.add(mesh);
+    return { mesh, stands: drawnHalf(mesh, geo, echo) };
+  };
+  interface Level { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; echo?: Echo; tris: number; stands?: (metres: number) => void; more?: Level[]; again?: (own: Pick<Level, 'geo' | 'row'>) => Level }
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial): Level => laid(geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity), ribbons, m);
   const laid = ({ geo, row }: Pick<Level, 'geo' | 'row'>, ribbons: FormLaid | null, m: THREE.ShaderMaterial): Level => {
     if (ribbons) softenVeils(geo, half ? 'wind' : ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides)
@@ -237,14 +255,13 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     scene.add(mesh);
     if (ribbons) mesh.add(veilDepth(geo, m));
     if (ribbons?.form.some((n, k) => k % 3 === 0 && n >= VEIL_SOLID)) mesh.add(wholeDepth(geo, m));
-    if (ribbons) veilsLast(mesh);
-    const stands = half && !ribbons ? drawnHalf(mesh, geo, m) : undefined;
+    const stands = ribbons ? veilsLast(mesh) : half ? drawnHalf(mesh, geo, m) : undefined;
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
-    return { geo, row, mesh, tris: geo.index!.count / 3, ...(stands && { stands, more: [] }) };
+    return { geo, row, mesh, echo: ribbons ? undefined : echoOf(geo), tris: geo.index!.count / 3, ...(stands && { stands, more: [], again: (own) => laid(own, ribbons, m) }) };
   };
-  /** Where a body at this level is drawn: with the others, or, half seen, in a mesh of its own over the same vertices, for they are laid one after another (render/halfSeen.ts). */
+  /** Where a body at this level is drawn: with the others, or, where one sees through it or through the veils it wears, in a mesh of its own over the same vertices, for they are laid one after another (render/halfSeen.ts). */
   const roomAt = (l: Level): Level => {
-    if (!l.more || l.geo.instanceCount === 0) return l;
+    if (!l.more || !l.again || l.geo.instanceCount === 0) return l;
     let free = l.more.find((o) => o.geo.instanceCount === 0);
     if (!free) {
       const geo = new THREE.InstancedBufferGeometry();
@@ -253,7 +270,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       geo.setAttribute('aRow', row);
       geo.setIndex(l.geo.index);
       geo.instanceCount = 0;
-      l.more.push((free = laid({ geo, row }, null, material)));
+      l.more.push((free = l.again({ geo, row })));
       all.push(free);
     }
     return free;
@@ -321,7 +338,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     raws.set(key, m);
     return m;
   };
-  interface CarvedMesh { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; reach: Reach | null; stands?: (metres: number) => void }
+  interface CarvedMesh { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; echo?: Echo; reach: Reach | null; stands?: (metres: number) => void }
   const carved = new Set<CarvedMesh>();
   /** Tells the pictures where what a blade has parted lies now: one that does not look its way leaves it out. */
   const bound = ({ geo, row, reach }: CarvedMesh): void => {
@@ -359,7 +376,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       const shade = new THREE.Mesh(geo, cast);
       shade.frustumCulled = reach !== null;
       const leave = castSilhouettes.enlist(shade, () => MODELS.shadows && geo.instanceCount > 0, false);
-      const its = { geo, row, mesh, reach, stands };
+      const its = { geo, row, mesh, echo: echoOf(geo), reach, stands };
       carved.add(its);
       return {
         put() {
@@ -374,6 +391,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         drop() {
           if (!carved.delete(its)) return;
           scene.remove(mesh);
+          if (its.echo) scene.remove(its.echo.mesh);
           leave();
           geo.dispose();
         },
@@ -384,7 +402,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       const l = roomAt(levels[Math.min(lod, levels.length - 1)]);
       l.row.setX(l.geo.instanceCount++, used);
       triangles += l.tris;
-      if (veil) (veil.row.setX(veil.geo.instanceCount++, used), (triangles += veil.tris));
+      if (veil) {
+        const worn = roomAt(veil);
+        worn.row.setX(worn.geo.instanceCount++, used);
+        triangles += worn.tris;
+      }
       return used++;
     },
     finish() {
@@ -392,11 +414,13 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       if (!form) for (let o = 0; o < used * stride; o += stride) castSilhouettes.stand(rows[o + 12]!, rows[o + 13]!, rows[o + 14]!, reach * (rows[o + 8]! / model.height) + 0.5); // (a lamp's map is drawn anew where a body is: render/lampShadows.ts)
       for (const l of [...all, ...carved]) {
         l.mesh.visible = l.geo.instanceCount > 0;
+        if (l.echo) l.echo.mesh.visible = l.mesh.visible && echoesIn(globes!, rows, l.row.getX(0) * stride);
         if (l.geo.instanceCount === 0) continue;
         l.row.needsUpdate = true;
-        if (!l.stands) continue;
+        const stands = l.echo?.mesh.visible ? l.echo.stands : l.stands;
+        if (!stands) continue;
         const [o, lens] = [l.row.getX(0) * stride, material.uniforms.uCamPos!.value as THREE.Vector3];
-        l.stands(Math.hypot(rows[o + 12]! - lens.x, rows[o + 13]! + rows[o + 8]! / 2 - lens.y, rows[o + 14]! - lens.z)); // (the middle of it)
+        stands(Math.hypot(rows[o + 12]! - lens.x, rows[o + 13]! + rows[o + 8]! / 2 - lens.y, rows[o + 14]! - lens.z)); // (the middle of it)
       }
       for (const c of carved) if (c.geo.instanceCount > 0) bound(c);
       if (used > 0) { // only the rows in use are sent: most are room for a crowd (2026-12-25)

@@ -53,8 +53,8 @@ float ghostBayer(vec2 p) {
 }
 
 vec3 eldritch(vec3 col) {
-#ifdef HALF_SEEN
-  if (uGhost > 0.985) discard; // (laid over what is behind it by what is left of it: render/halfSeen.ts)
+#if defined(HALF_SEEN) || defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
+  if (uGhost > 0.985) discard; // (laid over what is behind it by what is left of it, a body half seen and every veil: render/halfSeen.ts)
 #else
   if (uGhost > 0.0 && uGhost > ghostBayer(gl_FragCoord.xy)) discard;
 #endif

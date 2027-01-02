@@ -1217,7 +1217,7 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
 #endif
   }
 #if defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
-  alpha = pow(veiled, VEIL_THINS); // (laid over what is behind it: render/blend.ts VEILED)
+  alpha = pow(veiled, VEIL_THINS) * (1.0 - uGhost); // (laid over what is behind it: render/blend.ts VEILED)
 #elif defined(HALF_SEEN)
   float turned = 1.0 - abs(dot(n, toEye));
   alpha = min(1.0, (1.0 - uGhost) * (1.0 + ${HALF_RIM.toFixed(2)} * uGhost * turned * turned)); // (so is a body that is half there, and the more where it turns from the eye, as of a jelly or a film one sees more there: render/halfSeen.ts)

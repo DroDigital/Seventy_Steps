@@ -17,14 +17,14 @@ import { parseModel, type CreatureModel } from '../src/render/models/modelFormat
 import { unseenOf } from '../src/render/models/modelShows';
 import { softenedIn } from '../src/render/softParticles';
 import { toCombatant } from '../src/systems/creatures';
-import { asks, LEAST } from './shaderUniforms';
+import { asks, LEAST, linesLeft } from './shaderUniforms';
 
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const read = (asset: string): CreatureModel => {
   const b = readFileSync(join(DIR, `${asset}.s7m`));
   return parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
 };
-const rows = (asset: string, farOff: readonly number[]): { lens: THREE.Vector3; bodies: THREE.Mesh[] } => { // so many of it drawn at once, each so many metres before the lens
+const rows = (asset: string, farOff: readonly number[]): { lens: THREE.Vector3; bodies: THREE.Mesh[]; veils: THREE.Mesh[] } => { // so many of it drawn at once, each so many metres before the lens
   const scene = new THREE.Scene();
   const batch = createModelBatch(scene, read(asset), 'base', 8, 'nearest');
   const lens = batch.material.uniforms.uCamPos!.value as THREE.Vector3;
@@ -34,7 +34,8 @@ const rows = (asset: string, farOff: readonly number[]): { lens: THREE.Vector3; 
     [batch.rows[o + 12], batch.rows[o + 13], batch.rows[o + 14]] = [lens.x, lens.y, lens.z + z];
   }
   batch.finish();
-  return { lens, bodies: scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.visible && 'HALF_SEEN' in ((o.material as THREE.ShaderMaterial).defines ?? {})) };
+  const made = (of: string): THREE.Mesh[] => scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.visible && of in ((o.material as THREE.ShaderMaterial).defines ?? {}));
+  return { lens, bodies: made('HALF_SEEN'), veils: made('CREATURE_FORM') };
 };
 const laid = (asset: string): { scene: THREE.Scene; bodies: THREE.Mesh[] } => {
   const scene = new THREE.Scene();
@@ -80,7 +81,7 @@ describe('a body that is only half there', () => {
   });
 
   it('one body after another, the farthest first: one just coming into view does not put out the one that stands behind it', () => {
-    const { lens, bodies } = rows('flying_polyp_boss', [6, 19, 11]);
+    const { lens, bodies, veils } = rows('flying_polyp_boss', [6, 19, 11]);
     expect(bodies).toHaveLength(3);
     const rowsOf = (m: THREE.Mesh): THREE.BufferAttribute => m.geometry.getAttribute('aRow') as THREE.BufferAttribute;
     for (const b of bodies) expect((b.geometry as THREE.InstancedBufferGeometry).instanceCount).toBe(1);
@@ -90,6 +91,30 @@ describe('a body that is only half there', () => {
     const verts = new Set(bodies.map((b) => b.geometry.getAttribute('position')));
     expect(verts.size, 'they share their vertices').toBe(1);
     expect(lens).toBeDefined();
+    expect(veils, 'and the winds of each with it').toHaveLength(3);
+    const windsOf = new Map(veils.map((v) => [rowsOf(v).getX(0), v]));
+    for (let i = 0; i < 3; i++) {
+      const its = windsOf.get(rowsOf(inOrder[i]!).getX(0))!;
+      expect(its.renderOrder, 'over its own body').toBeGreaterThan(inOrder[i]!.renderOrder);
+      if (i < 2) expect(its.renderOrder, 'and under the depth of the next one before it, which would put them out').toBeLessThan(inOrder[i + 1]!.children[0]!.renderOrder);
+    }
+  });
+
+  it('nor does what is nothing but veils: each of several in a mesh of its own, the farthest first', () => {
+    const { veils } = rows('moon_bog_wraith', [6, 19, 11]);
+    expect(veils).toHaveLength(3);
+    const inOrder = [...veils].sort((a, b) => a.renderOrder - b.renderOrder);
+    expect(inOrder.map((v) => (v.geometry.getAttribute('aRow') as THREE.BufferAttribute).getX(0))).toEqual([1, 2, 0]);
+  });
+
+  it('is not sieved where it, or a veil, is only part there: by that much it is laid', () => {
+    for (const asset of ['flying_polyp', 'moon_bog_wraith']) {
+      for (const m of laid(asset).scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.name.startsWith('creature:')).map(wears)) {
+        const code = linesLeft(m.fragmentShader, new Set(Object.keys(m.defines))).join('\n');
+        expect(code, asset).not.toMatch(/uGhost > ghostBayer/);
+        expect(code, asset).toMatch(/1\.0 - uGhost/);
+      }
+    }
   });
 
   it('is sieved still on a page, which has no land behind it', () => {

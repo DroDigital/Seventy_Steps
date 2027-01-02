@@ -117,11 +117,12 @@ export const VEIL_DEPTH_FRAG = /* glsl */ `
 varying vec3 vForm;
 varying vec3 vNormal;
 varying vec3 vWorld;
+varying vec4 vBody;
 ${DEPTH_BETWEEN}
 ${VEIL_THERE}
 void main() {
   if (uSoft <= 0.0) discard; // (a mirror's picture, and a page's: nothing there can be read behind it)
-  float there = clamp(veilThere(), 0.0, 1.0);
+  float there = clamp(veilThere(), 0.0, 1.0) * (1.0 - vBody.y); // (and of one only half there, or going, so much)
   float mine = -(viewMatrix * vec4(vWorld, 1.0)).z;
   float behind = sceneMetres();
   if (there < 0.01 || behind < mine) discard;
@@ -132,8 +133,9 @@ void main() {
 /** What of a form is no veil, as depth alone (render/veilDepth.ts). */
 export const VEIL_WHOLE_FRAG = /* glsl */ `
 varying vec3 vForm;
+varying vec4 vBody;
 void main() {
-  if (vForm.x < ${glf(VEIL_SOLID)}) discard;
+  if (vForm.x < ${glf(VEIL_SOLID)} || vBody.y > 0.985) discard;
   gl_FragColor = vec4(0.0);
 }
 `;

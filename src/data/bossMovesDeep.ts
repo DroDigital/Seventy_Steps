@@ -4,7 +4,7 @@
  * clouds, Rhan-Tegoth's suckers and proboscis, Cthulhu's claw and his call, Ghatanothoa's lava, and Hastur's tatters and the Sign.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const DEEP_MOVES = {
   yeb: {

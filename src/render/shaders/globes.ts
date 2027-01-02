@@ -102,6 +102,9 @@ flat varying vec4 vGlobe; // how large it is, how much light is in it, what stan
 flat varying vec4 vGlobeAt; // its middle in the world, and how large
 varying vec3 vGlobeDir;
 #endif
+#ifdef SKIN_ECHO
+uniform float uEcho; // the part of its after-images, which are drawn by themselves (1), and it without them (0: render/models/modelBatch.ts)
+#endif
 `;
 export const GLOBE_VERT = /* glsl */ `
 #ifdef SKIN_GLOBE
@@ -123,6 +126,9 @@ export const GLOBE_VERT = /* glsl */ `
       wp += wn * vGlobeAt.w * 0.045 * vBody.x * sin(round_ * 9.0 - uTime * 38.0) * (1.0 - 0.2 * round_);
     }
   }
+#endif
+#ifdef SKIN_ECHO
+  if ((abs(aPart - uEcho) < 0.5) != (SKIN_ECHO == 1)) { wp = vec3(0.0); vBody.y = 1.0; } // (the other draws this)
 #endif
 `;
 

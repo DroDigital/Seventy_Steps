@@ -19,14 +19,14 @@ function holds(condition: string, defines: ReadonlySet<string>): boolean {
   }));
 }
 
-/** The uniforms `shader` declares with `defines` set: name, type, and how many. */
-export function declared(shader: string, defines: ReadonlySet<string>): Map<string, { type: string; size: number }> {
-  const out = new Map<string, { type: string; size: number }>();
+/** The lines of `shader` that are left with `defines` set. */
+export function linesLeft(shader: string, defines: ReadonlySet<string>): string[] {
+  const out: string[] = [];
   const open: { on: boolean; been: boolean }[] = [];
   for (const line of shader.split('\n')) {
     const m = /^\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b\s*([^/]*)/.exec(line);
     if (!m) {
-      if (open.every((o) => o.on)) for (const u of line.matchAll(UNIFORM)) out.set(u[2], { type: u[1], size: u[3] === undefined ? 1 : Number(u[3]) });
+      if (open.every((o) => o.on)) out.push(line);
       continue;
     }
     const [kind, what] = [m[1], m[2].trim()];
@@ -41,6 +41,13 @@ export function declared(shader: string, defines: ReadonlySet<string>): Map<stri
     }
   }
   if (open.length) throw new Error('a condition is left open');
+  return out;
+}
+
+/** The uniforms `shader` declares with `defines` set: name, type, and how many. */
+export function declared(shader: string, defines: ReadonlySet<string>): Map<string, { type: string; size: number }> {
+  const out = new Map<string, { type: string; size: number }>();
+  for (const line of linesLeft(shader, defines)) for (const u of line.matchAll(UNIFORM)) out.set(u[2], { type: u[1], size: u[3] === undefined ? 1 : Number(u[3]) });
   return out;
 }
 

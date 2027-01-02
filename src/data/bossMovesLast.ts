@@ -6,7 +6,7 @@
  * no other horror (data/attacks.ts).
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const LAST_MOVES = {
   // (2026-12-23, Phase 19a, with his two models: docs/creature_models/zkauba.md) the Silver Key turned as in a lock, his claws, the coffin-shaped

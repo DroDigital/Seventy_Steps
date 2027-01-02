@@ -6,7 +6,7 @@
  * from the dark, the Terrible Old Man's cutlasses and pendulums, the Gorgon's coils and dance.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const FIRST_MOVES = {
   dr_munoz: {

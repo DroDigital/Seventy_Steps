@@ -4,7 +4,7 @@
  * docs/CREATURE_MODELS.md, "Phase 2"; the rest in movesets_phase3.md). Pure data: no Three.js.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const LESSER_FOE_MOVES = {
   // The ghoul ("Pickman's Model"; the ghouls of "The Dream-Quest of Unknown Kadath"): "a forward slumping, and a vaguely canine cast", "the

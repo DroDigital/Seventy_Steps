@@ -7,7 +7,7 @@
  * how each is met says what it does for the one it walks beside. By roster id. Pure data: no Three.js.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const ALLY_MOVES = {
   // Nodens ("The Strange High House in the Mist": "upon dolphins' backs was balanced a vast crenulate shell wherein rode the grey and awful

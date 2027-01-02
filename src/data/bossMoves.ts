@@ -5,14 +5,14 @@
  * theirs alone too (2026-12-24; data/allyMoves.ts). Pure data.
  */
 
-import { ALLY_MOVES } from './allyMoves';
+import { ALLY_MOVES } from './allyMoves.ts'; // (with its ending: tools/demo reads these files as the build begins)
 import type { OwnIds, OwnSpec } from './bossMoveKit';
-import { DEEP_MOVES } from './bossMovesDeep';
-import { DREAM_MOVES } from './bossMovesDream';
-import { FIRST_MOVES } from './bossMovesFirst';
-import { FOE_MOVES } from './foeMoves';
-import { LAST_MOVES } from './bossMovesLast';
-import { MIDDLE_MOVES } from './bossMovesMiddle';
+import { DEEP_MOVES } from './bossMovesDeep.ts';
+import { DREAM_MOVES } from './bossMovesDream.ts';
+import { FIRST_MOVES } from './bossMovesFirst.ts';
+import { FOE_MOVES } from './foeMoves.ts';
+import { LAST_MOVES } from './bossMovesLast.ts';
+import { MIDDLE_MOVES } from './bossMovesMiddle.ts';
 
 export type OwnAttackId = OwnIds<typeof FIRST_MOVES> | OwnIds<typeof MIDDLE_MOVES> | OwnIds<typeof DREAM_MOVES> | OwnIds<typeof DEEP_MOVES> | OwnIds<typeof LAST_MOVES> | OwnIds<typeof FOE_MOVES> | OwnIds<typeof ALLY_MOVES>;
 

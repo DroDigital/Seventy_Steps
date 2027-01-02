@@ -50,10 +50,11 @@ void main() {
 }
 `;
 
-/** The order of what is drawn over the finished world: bodies (each after all that stand farther off), the veils over them, the depths of both, and then the particles (0). */
-const ORDER = { bodies: -5, veil: -3, clear: -2.5, last: -2 } as const;
+/** The order of what is drawn over the finished world: bodies, each with its veils over it and after all that stand farther off; the depths of them; and then the particles (0). */
+const ORDER = { bodies: -5, clear: -2.5, last: -2 } as const;
 const FARTHEST = 1000; // metres: how far off bodies are still told apart in that
-const NEXT = 1e-6; // (its colour comes right after its depth: as much as a millimetre nearer)
+const NEXT = 1e-6; // (its colour comes right after its depth, and its veils after that: as much as a millimetre nearer)
+const placeAt = (metres: number): number => ORDER.bodies + 1 - Math.min(metres, FARTHEST) / FARTHEST;
 
 /** Has `m` lay what it draws over what is behind it, by as much as it is there. Every material of such a body goes through it. */
 export function halfSeen<M extends THREE.ShaderMaterial>(m: M): M {
@@ -80,7 +81,7 @@ export function drawnHalf(mesh: THREE.Mesh, geo: THREE.BufferGeometry, m: THREE.
   mesh.add(first, clear, last);
   drawnSoftly(mesh);
   const stands = (metres: number): void => {
-    first.renderOrder = ORDER.bodies + 1 - Math.min(metres, FARTHEST) / FARTHEST;
+    first.renderOrder = placeAt(metres);
     mesh.renderOrder = first.renderOrder + NEXT;
   };
   stands(0);
@@ -89,9 +90,13 @@ export function drawnHalf(mesh: THREE.Mesh, geo: THREE.BufferGeometry, m: THREE.
 
 /**
  * Veils, whether worn over a body, half seen or whole, or all there is of one, are drawn when the world is done. They lay no depth as they are drawn, so
- * that whatever one sees through (a wall of mist, the sea) would else be laid over them by its place in the order, though it stood behind them.
+ * that whatever one sees through (a wall of mist, the sea) would else be laid over them by its place in the order, though it stood behind them. They come right
+ * after the body that wears them, and before any that stands nearer: after all the bodies, the winds of a polyp were put out by another that had only begun
+ * to come into view before it. It answers what tells `mesh`, the veils of one body, how many metres off that stands.
  */
-export function veilsLast(mesh: THREE.Mesh): void {
-  mesh.renderOrder = ORDER.veil;
+export function veilsLast(mesh: THREE.Mesh): (metres: number) => void {
   drawnSoftly(mesh);
+  const stands = (metres: number): void => void (mesh.renderOrder = placeAt(metres) + 2 * NEXT);
+  stands(0);
+  return stands;
 }

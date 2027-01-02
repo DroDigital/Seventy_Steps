@@ -4,7 +4,7 @@
  * Three.js.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const GREATER_FOE_MOVES = {
   // The Being from Beyond ("From Beyond"): "Foremost among the living objects were inky, jellyish monstrosities which flabbily quivered in

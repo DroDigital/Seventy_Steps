@@ -7,7 +7,7 @@
 import { SKIN_PARTS } from '../shaders/skinRow';
 import type { CreatureModel } from './modelFormat';
 
-/** How opaque the after-images are drawn (dithered). */
+/** How far the after-images are there: laid over what is behind them by so much (render/halfSeen.ts). */
 const ECHO = 0.34;
 
 export interface Globes {
@@ -35,6 +35,9 @@ export function globesOf(model: CreatureModel): Globes | null {
   cache.set(model, g);
   return g;
 }
+
+/** Whether any of the after-images of the body whose row begins at `o` are to be seen. */
+export const echoesIn = (g: Globes, rows: Float32Array, o: number): boolean => rows[o + SKIN_PARTS.at * 4 + g.echo]! < -1.01;
 
 /** Writes into a row's part table how far the after-images are there in phase `stage` (shaders/skin.ts `skinGhost`), the body itself `seen` (0..1). */
 export function layEchoes(g: Globes, stage: number, seen: number, rows: Float32Array, o: number): void {
