@@ -89,8 +89,10 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
     return Math.abs(surface(p.x + ax, p.z + az) - surface(p.x - ax, p.z - az)) < 0.35 + LEVEL * p.h;
   };
 
-  /** A company about (x, z), its long side along `along` (a bearing), its front to `front`. */
-  const company = (m: Mass, x: number, z: number, along: number, front: number): boolean => {
+  const set = (m: Mass, p: Piece): void => ground.put({ ...makeProp(m.kind, p.x, p.z, rng, p.yaw, [p.w, p.d, p.h]), form: m.form });
+
+  /** A company about (x, z), its long side along `along` (a bearing), its front to `front`, its heights that share of what they would be. */
+  const company = (m: Mass, x: number, z: number, along: number, front: number, low = 1): boolean => {
     const many = m.many[Math.floor(rng() * m.many.length)]!;
     const turned = rng() < 0.5 ? 1 : -1;
     const pieces: Piece[] = [];
@@ -107,11 +109,12 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
         if (m.set === 'bow') h = range(m.tall, 1 - Math.abs(t * 2 - 1) * 0.8) * (0.9 + 0.2 * rng());
       }
       const yaw = m.faces === 'heart' && heart ? Math.atan2(heart.x - px, heart.z - pz) : m.faces ? front : rng() * Math.PI * 2;
+      h *= low;
       const piece: Piece = { x: px, z: pz, h, yaw, ...sized(m, h) };
       if (stands(piece)) pieces.push(piece);
     }
     if (pieces.length < Math.max(1, many * ENOUGH)) return false;
-    for (const p of pieces) ground.put({ ...makeProp(m.kind, p.x, p.z, rng, p.yaw, [p.w, p.d, p.h]), form: m.form });
+    for (const p of pieces) set(m, p);
     return true;
   };
 
@@ -120,14 +123,14 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
       const { roads: every, off } = m.by;
       let side = rng() < 0.5 ? 1 : -1;
       for (const p of roadPoints(ground.roads, every)) { // (at the first place of some that there is room for it)
-        for (let tries = 0; tries < 8; tries++) {
-          const s = tries < 5 ? side : -side;
+        for (let tries = 0; tries < 12; tries++) {
+          const s = tries < 7 ? side : -side;
           const out = p.half + range(off, rng());
           const on = (rng() - 0.5) * every * 0.8;
           const [x, z] = [p.x + Math.cos(p.along) * out * s + Math.sin(p.along) * on, p.z - Math.sin(p.along) * out * s + Math.cos(p.along) * on];
           const to = nearestWay(x, z);
           const front = m.faces === 'heart' && heart ? Math.atan2(heart.x - x, heart.z - z) : to ? Math.atan2(to.x - x, to.z - z) : 0;
-          if (!company(m, x, z, front + Math.PI / 2 + (rng() - 0.5) * 0.3, front)) continue;
+          if (!company(m, x, z, front + Math.PI / 2 + (rng() - 0.5) * 0.3, front, tries % 2 ? 0.6 : 1)) continue; // (if not as tall as they would be, then lower: there may be something in the sky behind them)
           side = -s;
           break;
         }
@@ -138,6 +141,7 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
       for (let r = first; r <= last; r += apart) {
         const many = Math.floor((Math.PI * 2 * r) / m.step);
         const [own, arcs] = [rng() * Math.PI * 2, 3 + Math.floor(r / 60)];
+        const round: Piece[] = []; // (the whole round of them is looked at before any is set: they stand closer than two things that have nothing to do with each other)
         for (let k = 0; k < many; k++) {
           const a = (k / many) * Math.PI * 2;
           const wave = 0.5 + 0.5 * Math.sin(a * arcs + own) * Math.cos(a * 2 + own * 1.7); // (in long stretches, and broken)
@@ -145,8 +149,9 @@ export function layMasses(planting: Planting, rect: Rect, ground: MassGround): v
           const [out, h] = [r + (rng() - 0.5) * 0.5, range(m.tall, 0.15 + 0.7 * Math.min(1, (r - first) / Math.max(1, last - first)) + 0.15 * rng())];
           const [x, z] = [heart.x + Math.sin(a) * out, heart.z + Math.cos(a) * out];
           const p: Piece = { x, z, h, yaw: a + Math.PI + (rng() - 0.5) * 0.06, ...sized(m, h) };
-          if (stands(p)) ground.put({ ...makeProp(m.kind, x, z, rng, p.yaw, [p.w, p.d, p.h]), form: m.form });
+          if (stands(p)) round.push(p);
         }
+        for (const p of round) set(m, p);
       }
     } else {
       const km2 = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / 1e6;

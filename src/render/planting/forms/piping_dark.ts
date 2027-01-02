@@ -14,7 +14,7 @@ import { bearing, plus, unit, v, type Sprout } from '../sprout';
 import { turned, type Ring, type Turned } from '../turned';
 
 const [PITH, STRAW, BONE, PALE]: RGB[] = [hex('#3a2c1c'), hex('#8c7448'), hex('#c9b88c'), hex('#ece0bd')];
-const [SOOT, CLOT, RUST]: RGB[] = [hex('#120c08'), hex('#47180f'), hex('#8a3d24')];
+const [SOOT, CLOT, RUST]: RGB[] = [hex('#120c08'), hex('#431610'), hex('#78321f')];
 const GREY: RGB = hex('#8d8a76'); // (dried out: what swells on the ground here has none of the reeds' yellow)
 const TURN = Math.PI * 2;
 const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
@@ -92,7 +92,7 @@ function paint(b: Brush): void {
     if (d > edge) return null;
     const ray = 0.5 + 0.5 * Math.sin(a * 22 + Math.sin(a * 5) * 1.4);
     const q = d + (ray - 0.5) * 0.16;
-    const c = q < 0.34 ? SOOT : q < 0.56 ? mixed(SOOT, CLOT, ramp(0.34, 0.5, q)) : q < 0.8 ? mixed(CLOT, RUST, ramp(0.56, 0.8, q)) : mixed(RUST, BONE, ramp(0.8, 0.96, q));
+    const c = q < 0.36 ? SOOT : q < 0.62 ? mixed(SOOT, CLOT, ramp(0.36, 0.54, q)) : q < 0.85 ? mixed(CLOT, RUST, ramp(0.62, 0.85, q)) : mixed(RUST, mixed(BONE, GREY, 0.4), ramp(0.85, 0.98, q));
     return [lit(c, 0.9 + 0.2 * ray), 1];
   }, [128, 128], 128);
   boreOn(b.pen('bore'), [32, 32], 31);

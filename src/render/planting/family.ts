@@ -17,6 +17,7 @@ import { KN_YAN_FORMS } from './forms/kn_yan';
 import { PROVIDENCE_FORMS } from './forms/providence';
 import { RLYEH_FORMS } from './forms/rlyeh';
 import { MOUNTAINS_FORMS } from './forms/mountains';
+import { COURT_CENTRE_FORMS } from './forms/court_centre';
 import { PIPING_DARK_FORMS } from './forms/piping_dark';
 import { PNAKOTUS_FORMS } from './forms/pnakotus';
 import { VERMONT_FORMS } from './forms/vermont';
@@ -50,5 +51,5 @@ export interface Family {
 export const FAMILIES: Readonly<Partial<Record<string, Family>>> = {
   hub: HUB_FORMS,
   arkham: ARKHAM_FORMS,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS, rlyeh: RLYEH_FORMS, black_wood: BLACK_WOOD_FORMS, pnakotus: PNAKOTUS_FORMS, mountains: MOUNTAINS_FORMS, piping_dark: PIPING_DARK_FORMS }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLAND_FORMS, dunwich: DUNWICH_FORMS, providence: PROVIDENCE_FORMS, vermont: VERMONT_FORMS, innsmouth: INNSMOUTH_FORMS, kn_yan: KN_YAN_FORMS, yuggoth: YUGGOTH_FORMS, rlyeh: RLYEH_FORMS, black_wood: BLACK_WOOD_FORMS, pnakotus: PNAKOTUS_FORMS, mountains: MOUNTAINS_FORMS, piping_dark: PIPING_DARK_FORMS, court_centre: COURT_CENTRE_FORMS }),
 };

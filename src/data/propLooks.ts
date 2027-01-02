@@ -12,7 +12,7 @@ export type Weights<F extends string> = Partial<Record<F, number>>;
 
 export type TreeForm = 'dead' | 'oak' | 'maple' | 'elm' | 'birch' | 'willow' | 'swamp' | 'blasted' | 'fungal' | 'sinew' | 'apple' | 'greatoak' | 'candelabra' | 'desertoak'; // (2026-12-12: the orchards' apple, the enchanted wood's great oak; 2027-01-01: K'n-yan's evergreen; 2027-01-02: the desert's oak)
 export type PineForm = 'fir' | 'spruce' | 'windswept' | 'snag' | 'hemlock' | 'cypress';
-export type RockForm = 'boulder' | 'split' | 'cluster' | 'strata' | 'shard' | 'columns' | 'crystal' | 'porous' | 'hoodoo' | 'stalagmite' | 'orb';
+export type RockForm = 'boulder' | 'split' | 'cluster' | 'strata' | 'shard' | 'columns' | 'crystal' | 'porous' | 'hoodoo' | 'stalagmite' | 'orb' | 'drum'; // (the last one is the court's own, render/ownStones.ts)
 export type BushForm = 'round' | 'juniper' | 'thorn' | 'bracken' | 'fungus' | 'crystal' | 'tube' | 'scrub' | 'tendril';
 export type StumpForm = 'cut' | 'broken' | 'hollow' | 'fungal';
 export type LogForm = 'plain' | 'branched' | 'rotten';
@@ -99,7 +99,7 @@ export const PROP_LOOKS: Readonly<Record<string, PropLook>> = {
   pale_lattice: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { crystal: 4, columns: 2 }, bushes: { crystal: 3 }, ...ALIEN, pillars: { square: 2, round: 1 }, monoliths: { slab: 2 }, bark: [0.62, 0.62, 0.6], leaves: PALE, needles: [0.6, 0.62, 0.6], top: [0.8, 0.82, 0.8], topShare: 0.4 }), // prisms in stilled time
   piping_dark: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { columns: 3, shard: 1 }, bushes: { tube: 3, tendril: 1 }, ...ALIEN, pillars: { pipe: 1 }, landmark: 'great_pipes', monoliths: { slab: 1, skew: 1 }, bark: [0.3, 0.28, 0.26], leaves: PALE, needles: [0.34, 0.32, 0.3], top: [0.4, 0.38, 0.34], topShare: 0.3 }), // pipes of stone that sound
   spheres: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { orb: 4, cluster: 1 }, bushes: { crystal: 2, tube: 1 }, ...ALIEN, pillars: { round: 2 }, monoliths: { slab: 2 }, bark: [0.4, 0.42, 0.48], leaves: PALE, needles: [0.4, 0.44, 0.5], top: [0.56, 0.6, 0.66], topShare: 0.35 }), // the iridescent globes
-  court_centre: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { shard: 3, columns: 1, orb: 1 }, bushes: { tendril: 2, tube: 1 }, ...ALIEN, pillars: { twisted: 2, square: 1 }, monoliths: { skew: 2, slab: 1 }, bark: [0.24, 0.24, 0.28], leaves: PALE, needles: [0.26, 0.26, 0.3], top: [0.32, 0.32, 0.38], topShare: 0.3 }),
+  court_centre: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { shard: 2, drum: 2 }, bushes: { tendril: 2, tube: 1 }, ...ALIEN, pillars: { twisted: 1 }, monoliths: { skew: 2, slab: 1 }, bark: [0.24, 0.24, 0.28], leaves: PALE, needles: [0.26, 0.26, 0.3], top: [0.32, 0.32, 0.38], topShare: 0.3 }),
   slumber_stairs: look({ trees: { blasted: 1 }, pines: { snag: 1 }, rocks: { boulder: 2, shard: 1 }, bushes: { scrub: 1 }, ...ALIEN, pillars: { square: 2, drums: 1 }, monoliths: { slab: 2, skew: 1 }, bark: [0.22, 0.2, 0.26], leaves: PALE, needles: [0.24, 0.22, 0.28], top: [0.3, 0.28, 0.34], topShare: 0.2 }), // round 123: nothing stands in the stairs' realm but the stairs; were anything to, it would be the dream's bare stone
 };
 

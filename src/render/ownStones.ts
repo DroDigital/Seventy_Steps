@@ -171,9 +171,9 @@ function burnt(geo: THREE.BufferGeometry, salt: number, k = 1): THREE.BufferGeom
   return g;
 }
 
-/** A length of the seats of a round court: one, two or three steps, each of its blocks shaken a little out of its place, and some of them gone. */
+/** A length of the seats of a round court: from one step to six, each of its blocks shaken a little out of its place, and some of them gone. */
 function tier(p: Prop, rng: Rng): THREE.BufferGeometry {
-  const steps = p.h < 0.9 ? 1 : p.h < 1.9 ? 2 : 3;
+  const steps = Math.min(6, Math.max(1, Math.round(p.h / 0.82)));
   const deep = (p.d * 2) / steps;
   const parts: THREE.BufferGeometry[] = [];
   for (let k = 0; k < steps; k++) {

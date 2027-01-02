@@ -11,7 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRng, type Rng } from '../core/rng';
 import type { LightKind } from '../data/tuning';
 import type { Prop } from '../world/props';
-import { formOf, lookOf, type PillarForm, type Weights } from '../data/propLooks';
+import { formOf, lookOf, type PillarForm, type RockForm, type Weights } from '../data/propLooks';
 import { landmarkPieces } from './landmarkShapes';
 import { isOwnStone, ownStone } from './ownStones';
 import { pineOf } from './pineForms';
@@ -236,8 +236,10 @@ export function propPieces(p: Prop, c: Rgb, region?: string): Piece[] {
       const f = (p.form ?? form(look.pines, 'fir')) as Parameters<typeof pineOf>[0];
       return floraProp('pine', f, p, look, region) ?? pineOf(f, p, rng, look);
     }
-    case 'rock':
-      return rockOf(form(look.rocks, 'boulder'), p, rng, c, look);
+    case 'rock': {
+      const f = form<RockForm>(look.rocks, 'boulder');
+      return f === 'drum' ? ownStone(f, p, c) : rockOf(f, p, rng, c, look);
+    }
     case 'pillar': {
       const f = form<PillarForm>(look.pillars, 'round');
       return f === 'pipe' ? ownStone(f, p, c) : pillarOf(f, p, rng, c);

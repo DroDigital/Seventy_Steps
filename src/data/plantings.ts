@@ -17,6 +17,7 @@ import { KN_YAN } from './plantings/kn_yan';
 import { PROVIDENCE } from './plantings/providence';
 import { RLYEH } from './plantings/rlyeh';
 import { MOUNTAINS } from './plantings/mountains';
+import { COURT_CENTRE } from './plantings/court_centre';
 import { PIPING_DARK } from './plantings/piping_dark';
 import { PNAKOTUS } from './plantings/pnakotus';
 import { VERMONT } from './plantings/vermont';
@@ -278,7 +279,7 @@ export const PLANTED = {
 export const PLANTINGS: Readonly<Partial<Record<string, Planting>>> = {
   hub: HUB,
   arkham: ARKHAM,
-  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK }),
+  ...(__DEMO__ ? {} : { dreamlands: DREAMLANDS, dunwich: DUNWICH, providence: PROVIDENCE, vermont: VERMONT, innsmouth: INNSMOUTH, kn_yan: KN_YAN, yuggoth: YUGGOTH, rlyeh: RLYEH, black_wood: BLACK_WOOD, pnakotus: PNAKOTUS, mountains: MOUNTAINS, piping_dark: PIPING_DARK, court_centre: COURT_CENTRE }),
 };
 
 /** How much of a place's liking a measure of `v` has (0..1). */
