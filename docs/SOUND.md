@@ -511,6 +511,42 @@ code, which is music and plays only where a theme is missing. **What it costs:**
 **Adding one.** Its words and stretches in `tools/effect_sounds.json`, `python3 -I tools/effect_sounds.py <the downloads>`, its recipe (for the level and the length) and its name in
 `data/recordedAs.ts`. `tests/effects.test.ts` refuses a recipe with no recording, a take too few, and a set whose takes are not of one loudness.
 
+## The afflictions, the weapon oils and a hold (2027-01-02)
+
+The sounds of the five afflictions, of the oils put on a weapon and of a hold were written as recipes (`data/ailSounds.ts`, `data/foleySounds.ts` `HANDS`) after every other made sound had been
+recorded. They are recorded now in the same way: 28 sets, 211 takes, in `public/audio/made/ail`, `hold` and `hands`.
+
+| What | Takes | What is heard |
+| --- | --- | --- |
+| `ail/bleed`, `poison`, `burn`, `frost`, `delirium`: it takes hold | 7, 6, 6, 5, 4 | a wet tear and its drops; a stomach turning over; the whump of cloth taking fire; ice creaking and cracking; a hum that swells and wavers |
+| `ail/bleed_beat`, `poison_beat`, `burn_beat`: a hurt that wears on | 11 each | a soft wet drip; a small gurgle; a lick of flame on cloth |
+| `ail/bleed_end`, `poison_end`, `burn_end`, `frost_end`, `delirium_end`: it is gone | 7, 7, 7, 8, 4 | a cloth pressed and tied off; a sick breath let go; flames beaten out of a coat; ice falling from it; a breath that steadies over one low hum |
+| `ail/weak`, `turned`: a blow of the kind it is weak to, and one it turns | 10 each | a short crack with a thud under it; a dull dead knock |
+| `hold/clamp`, `arms`, `coil`, `maw`: the grip closes | 8, 8, 7, 8 | a hand clapped on wool; two bodies coming together; wet rope drawn tight; something wet shutting |
+| `hold/wrench` | 10 | a man heaving in a wool coat, cloth and a short hard breath |
+| `hold/torn`, `freed`, `flung`, `dropped`: and is out of it | 5, 7, 8, 7 | cloth torn out of a grip; the coat falling slack; the rush of it through the air; a shorter rush, for the landing has a sound of its own |
+| `hands/stopper`, `cloth`, `bottles`, `dried`: an oil put on, chosen, and gone dry | 8, 7, 7, 7 | a ground stopper eased out; an oily cloth down the blade and back, two strokes; two full bottles turned in a pocket; a fingertip along dry steel |
+
+**A hold closes with sounds of its own.** It had borrowed a slap, a body's fall and a wet blow from the sounds of hitting, slowed down, so being caught sounded like being struck. Four grips now stand for the eight
+ways of being held (`GRIPS`, `HOLD_CLOSES`), at different levels and pitches, and his coat still strains beneath them (`coatStrain`).
+
+**How they are levelled.** As the others are: each set to the loudness of its recipe, its takes within 3 dB of one another. Two are louder than their recipe on purpose (`trim`): the drip of a bleeding
+wound by 6 dB, for it was some ten under the other two hurts, and the ice falling off by 3. In the mix an affliction taking hold lies at -22 to -26 dB (K-weighted, over the loudest fifth of a second), a grip closing at about
+-21 to -27, an end at -27 to -35, and a hurt that wears on at -34 to -39, which is under a step in grass (-29). An affliction taking hold and a grip closing are heard however much else is (`mustBeHeard`).
+What beats twice a second strays most in pitch and level from one play to the next, and the two hums hardly at all and are never doubled (`data/effectLife.ts`).
+
+**What was thrown away.** 89 recordings were made in three rounds (3,353 credits), and 19 of them gave no take:
+- *Delirium*, both sets, first round: eleven seconds of one drone where separate sounds were asked for. Asked for singly, three seconds long, they came right.
+- *The stopper*, first round: a tuned pop at 155 Hz, the same note every time, like a small drum. The takes kept are cut to a seventh of a second, for some of them rang on.
+- *The dry blade*, first round, and *the ice falling off*, first round: most of it over 5 kHz, which is a hiss.
+- *The cloth* and *the bottles*, first round: too faint or with a note in it; rustle, with hardly a bottle to be heard.
+- One recording each of bleeding's drip, the flame's lick, frost taking hold, the crack and the dry blade: too quiet over a hum, without separate sounds, or bright crackle with no weight.
+
+Single events were dropped too where they were clipped, doubled, or a breath drawn in where one let go was asked for.
+
+**What is weaker than the rest.** The flame's licks are cut from a fire that burns on, each at a moment when it leaps, so they start and end by a fade; the fingertip on steel is cut from longer rubs in the same way. The
+crack (`ail/weak`) is of two kinds, four takes of a split log and six drier and higher. None of it has been judged by ear: it was measured, and looked at as spectrograms.
+
 ## Adding
 
 - A recipe: a `Sound` in `data/foleySounds.ts` (or `sounds.ts`), a class gain, and its place (an event in `cues.ts`, a frame in

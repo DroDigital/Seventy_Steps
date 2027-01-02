@@ -5,6 +5,7 @@
  * that nothing in the mix moved. tests/effects.test.ts holds that no recipe is left without a recording. Loaded for its tags alone.
  */
 
+import { AIL_BEATS, AIL_ENDS, AIL_TAKES, BITES, GRIPS, HOLD_ENDS, WRENCH } from './ailSounds';
 import { FAR, type FarId } from './ambienceSounds';
 import { RING } from './dreadSounds';
 import type { EffectId } from './effectSets';
@@ -86,6 +87,12 @@ as(TOME_SHUT, 'tome/shut');
 as(VIAL_COMES, 'vial/comes');
 as(VIAL_DROP, 'vial/drop');
 as(PAPER_BURN, 'paper/burn');
+
+named('ail', AIL_TAKES);
+for (const [id, sound] of Object.entries(AIL_BEATS)) as(sound, `ail/${id}_beat` as EffectId);
+for (const [id, sound] of Object.entries(AIL_ENDS)) as(sound, `ail/${id}_end` as EffectId);
+named('ail', BITES);
+named('hold', { ...GRIPS, ...HOLD_ENDS, wrench: WRENCH });
 
 named('gate', { ...BAR_SOUNDS, rattle: RATTLE });
 named('lurk', LURK_SOUNDS);

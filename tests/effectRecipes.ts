@@ -1,4 +1,5 @@
 /** Every recipe the game can play, by a name of its own, and, where it plays by a key that a recording stands in front of (data/plannedSounds.ts), that key. For the tests alone. */
+import { AIL_BEATS, AIL_ENDS, AIL_TAKES, BITES, GRIPS, HOLD_ENDS, WRENCH } from '../src/data/ailSounds';
 import { FAR } from '../src/data/ambienceSounds';
 import { wayBursts, wayGathers, TIMBRE } from '../src/data/attackSounds';
 import { carBrake, ENGINE_START, ENGINE_STOP, EXHAUST_POP, gearShift } from '../src/data/carSounds';
@@ -40,6 +41,7 @@ export function recipes(): Recipe[] {
     ...all('ui', UI), ...all('hands', HANDS), ...all('act', ACTS), ...all('gear', GEAR), ...all('body', BREATH), ...all('foot', STEP_LAYERS as Record<string, Sound>),
     ...all('stinger', STINGERS), ...all('mind', MIND_SOUNDS), ...all('lurk', LURK_SOUNDS), ...all('warn', TRAP_WARN), ...all('trap', TRAP_SPRUNG), ...all('room', ROOM_SOUNDS), ...all('bar', BAR_SOUNDS), ...all('far', FAR),
     ...all('one', { BOARD_CREAK, MIST_CLOSE, mistPass: mistPass(2), RING, BARED, PAPER_BURN, TOME_SHUT, VIAL_COMES, VIAL_DROP, LOOT_RARE, RATTLE, STRIKE_CRACK, STRIKE_WARN, near: thunderRoll(0), far: thunderRoll(1), TELEGRAPH, bell: ENGINE_STROKES[0], stroke: ENGINE_STROKES[1] }),
+    ...all('ail', AIL_TAKES), ...all('ail beat', AIL_BEATS), ...all('ail end', AIL_ENDS), ...all('bite', BITES), ...all('grip', GRIPS), ...all('hold', { ...HOLD_ENDS, WRENCH }),
     ...all('mount', { RIG_RATTLE: mount.RIG_RATTLE, TRACE_SHIFT: mount.TRACE_SHIFT, CREAK: mount.CREAK, UNHITCH: mount.UNHITCH, SPECTRAL_WHISPER: mount.SPECTRAL_WHISPER, SPECTRAL_SUMMON: mount.SPECTRAL_SUMMON, SPECTRAL_DISMISS: mount.SPECTRAL_DISMISS, HARNESS_SHAKE: mount.HARNESS_SHAKE, TAIL_SWISH: mount.TAIL_SWISH, LIP_FLUTTER: mount.LIP_FLUTTER }),
     ...GROUNDS.flatMap((g) => [
       { name: `hoof:${g}`, sound: mount.hoofBeat(g) }, { name: `hoof:${g}:bone`, sound: mount.hoofBeat(g, { shoe: 'bone', hind: true }) }, { name: `scrape:${g}`, sound: mount.hoofScrape(g) },

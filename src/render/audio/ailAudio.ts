@@ -5,7 +5,7 @@
 
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
-import { AIL_BEATS, AIL_ENDS, AIL_MIX, AIL_TAKES, BITES, HOLD_CLOSES, HOLD_ENDS, WRENCH } from '../../data/ailSounds';
+import { AIL_BEATS, AIL_ENDS, AIL_MIX, AIL_TAKES, BITES, GRIPS, HOLD_CLOSES, HOLD_ENDS, WRENCH } from '../../data/ailSounds';
 import type { SampleSetId } from '../../data/samples';
 import type { Sound } from '../../data/sounds';
 import type { Game } from '../../systems/components';
@@ -39,7 +39,10 @@ export function createAilAudio(g: Game, play: Recipe, recorded: Recorded): void 
     if (bite && once(`bite:${bite}`)) play(`ail:bite:${bite}`, BITES[bite], { at: g.ecs.c.transform.get(target)?.pos ?? null, gain: AIL_MIX.bite, range: AIL_MIX.range });
   });
   g.events.on('HeldFast', ({ entity, style }) => {
-    for (const [set, gain, pitch] of HOLD_CLOSES[style]) recorded(set, where(entity), { gain, pitch });
+    const { grip, gain, pitch, coat } = HOLD_CLOSES[style];
+    const at = where(entity);
+    play(`hold:closes:${grip}`, GRIPS[grip], { at, gain, pitch, range: AIL_MIX.range });
+    recorded('coatStrain', at, { gain: coat[0], pitch: coat[1] });
   });
   g.events.on('Wrenched', ({ entity, share }) => void play('hold:wrench', WRENCH, { at: where(entity), gain: AIL_MIX.wrench * (0.75 + 0.25 * share), pitch: 0.9 + 0.3 * share, range: AIL_MIX.range, vary: 1.5 }));
   g.events.on('LetGo', ({ entity, how, at }) => void play(`hold:${how}`, HOLD_ENDS[how], { at: entity === g.player.id ? null : at, gain: AIL_MIX.out, range: AIL_MIX.range }));
