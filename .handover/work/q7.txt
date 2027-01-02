@@ -28,4 +28,3 @@ yig
 lilith
 yithian
 ancient_ones
-elder_thing

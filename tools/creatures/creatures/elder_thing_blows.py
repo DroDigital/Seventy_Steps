@@ -274,9 +274,11 @@ def elder_pipe(sk, mod):
         **wings_all(open_share=0.96),
         **arms_all(down=4.0, branch_down=-8.0, tip_down=-6.0),
     )
-    c.key(s0, ease='out', **pipe)
-    c.key((s0 + s1) // 2, ease='smooth', **dict(pipe, head=(-20, 8, 0), **wings_all(open_share=1.0, flutter=1.2)))
-    c.key(s1, ease='smooth', **dict(pipe, head=(-16, -8, 0), **wings_all(open_share=0.92, flutter=-1.0)))
+    # "musical piping notes covering a wide range": the crown goes up with a high note and sinks with a low one and swings round to the next, neck and trunk come after it, the wings beat once to each; the last dies away as it lets go
+    for at, pitch, turn, lean, spread, beat in ((s0, -28, 3, -2, 0.96, 0.0), ((s0 + s1) // 2, -9, 13, 3, 1.0, 1.2), (s1, -33, -7, -4, 0.94, -1.0), (s1 + (f - s1) * 2 // 5, -5, -12, 3, 0.66, 0.6)):
+        c.key(at, ease='out' if at == s0 else 'smooth', **dict(
+            pipe, head=(pitch, turn, -0.35 * turn), neck=(-10 + 0.35 * (pitch + 16), 0.4 * turn, 0), chest=(-8 + lean, 0.25 * turn, 0), belly=(-6 + 0.5 * lean, 0, 0),
+            mouthRing=(-12.0 + 0.3 * (pitch + 16), 0.0, 0.0), **wings_all(open_share=spread, flutter=beat)))
     c.key(f, ease='smooth', **rest)
     return c
 
