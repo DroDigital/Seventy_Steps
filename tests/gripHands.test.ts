@@ -1,5 +1,5 @@
 /** What every creature's hands do to the one they hold, over the whole of each hold (docs/AFFLICTIONS.md §5; the author's rule of 2026-12-20, that hands face what they do). */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyInput } from '../src/core/input';
 import { closesOn, GRIPS } from '../src/data/grips';
 import { parseModel } from '../src/render/models/modelFormat';
@@ -62,6 +62,14 @@ describe('its hands over the whole of a hold', () => {
       expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(48);
     }
   }, 60_000);
+
+  const strands = grabs.filter((grab) => GRIPS[grab].arcs);
+  it.each(strands.flatMap((grab) => [1, 2, 3, 4, 5, 6].map((start) => [grab, start] as const)))('%s: no end of a strand twitches, whichever way the blow shakes him (%i)', (grab, start) => { // (2027-01-02: its last joint did nearly all of the reaching, and its end swung by 49 degrees on one run and by 10 on the next)
+    let seed = 1157 + 77 * start;
+    vi.spyOn(Math, 'random').mockImplementation(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const [name, { turns }] of watch(grab).hands) expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(32);
+  }, 60_000);
+  afterEach(() => void vi.restoreAllMocks());
 });
 
 describe('a wrist eased', () => {
