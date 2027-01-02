@@ -17,6 +17,7 @@ uniform vec4 uClaimHow; // ...how quickly that fails with the distance from it (
 uniform vec3 uClaimNight; // what the night is like that one sees inside its limbs...
 uniform vec3 uClaimRiver; // ...and the light of all those suns that lie too close together to be told apart
 uniform vec4 uClaimTurn; // how far the clouds have gone for it; how far over the sky, from the point on, its stars have turned to him (1: all of them); how many of those are left; how bright they are
+uniform float uClaimBare; // 1: it is its lines alone, and nothing else in the sky answers it (most of every later night)
 uniform vec3 uClaimAt; // where the point is in this picture (0..1 both ways), and how much of its light comes in shafts
 
 // how much of the night's own light is left toward d, and how far its clouds have parted
@@ -72,6 +73,10 @@ vec3 claimNight(vec3 d, float left) {
 vec3 claimedNight(vec3 col, vec4 clouds, vec3 d, float clear) {
   if (uClaim.x <= 0.0) return col * (1.0 - clouds.a) + clouds.rgb;
   vec2 here = gl_FragCoord.xy * uClaim.zw;
+  if (uClaimBare > 0.5) {
+    vec4 hairs = textureLod(tClaim, here, 0.0) * uClaim.x * clear;
+    return (col * (1.0 - min(hairs.a, 1.0)) + hairs.rgb) * (1.0 - clouds.a) + clouds.rgb;
+  }
   vec3 at = uClaimTo * d;
   float a = acos(clamp(at.z, -1.0, 1.0));
   vec2 q = at.xy / (1.15 + at.z);

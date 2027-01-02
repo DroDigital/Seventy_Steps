@@ -7,24 +7,23 @@
  * they crowd in and flicker; and they spin (2026-11-25: `spin`, wild only at the last, a fast star streaked behind),
  * the turn summed here at a pace the mind sets, so a change in it changes the pace and never leaps the sky round. 2026-11-29: about the pole the night
  * wheels on, in the anomaly colours, the great stars kindling among them with a long arc behind each (`uSweep`; shaders/skyWrong.ts).
- * 2026-12-29: the thing in the night sky hangs in it (`claim`: render/claimSky.ts).
+ * 2026-12-29: the thing in the night sky is a part of it (`claim`: render/claimSky.ts).
  */
 
 import * as THREE from 'three';
 import { createArrival } from './arrival';
 import { mistNoise } from './mistNoise';
-import { claimAgainAt, claimAt, claimRestAt } from '../data/claimScene';
+import { claimNow, type ClaimNow } from '../data/claimCourse';
+import { claimAgainAt, claimRestAt } from '../data/claimNights';
 import { cosmosOf } from '../data/cosmos';
 import { GREAT_STARS, OMEN, WRONG_STARS } from '../data/skyAir';
 import { FX, LIGHT, RENDER, SKY, type SkyDef } from '../data/tuning';
-import { rungOf } from './autoQuality';
 import { createClaimSky, type ClaimSky } from './claimSky';
 import type { RealmLook } from './realmLook';
 import { SKY_FRAG, SKY_VERT } from './shaders/sky';
 import type { ClaimForce, SkyAtm } from './skyForce';
 import { driftAt } from './warpWaves';
 import { createStarFace, faceUniforms } from './skyFace';
-import { worldUniforms } from './worldMaterial';
 
 export interface Sky {
   readonly mesh: THREE.Mesh;
@@ -39,12 +38,10 @@ export interface Sky {
 const skyOf = (region: string | null): SkyDef => ({ ...SKY.base, ...(region ? SKY.regions[region] : undefined) });
 
 /** The thing as `force` asks for it (a photograph's: render/skyForce.ts). */
-function forced(claim: ClaimSky, force: ClaimForce, dt: number, quality: 0 | 1 | 2): void {
-  const bud = claimRestAt(force.phase ?? 0.8, force.stage ?? 1, force.first);
-  const state = force.t !== undefined ? claimAt(force.t, force.still) : force.again !== undefined ? claimAgainAt(force.again, bud, force.still) : null;
-  if (force.t === undefined || force.t > 70) claim.rest(bud, force.clock ?? 0);
-  else claim.rest(null, 0);
-  claim.update(state && { ...state, ...force.with }, dt, quality);
+function forced(force: ClaimForce): ClaimNow | null {
+  const rest = claimRestAt(force.phase ?? 0.8, force.stage ?? 1, force.first, force.clock);
+  const state = force.t !== undefined ? claimNow(force.t, force.still) : rest && force.again !== undefined ? claimAgainAt(force.again, rest, force.what, force.still) : rest;
+  return state && { ...state, ...force.with };
 }
 
 export function createSky(look: RealmLook): Sky {
@@ -111,7 +108,7 @@ export function createSky(look: RealmLook): Sky {
   let pace = 0; // ...and how fast they spin now, easing toward it
   const was = new THREE.Vector3();
   let shown = false; // whether the thing in it is a photograph's
-  mesh.userData.claim = claim; // (for the parts of the sky that are handed its mesh alone: render/atm/sky.ts)
+  claim.hang(mesh);
   const arrived = createArrival();
   const ease = (x: { value: number }, to: number, k: number): void => void (x.value += (to - x.value) * k);
   const easeVec = (x: { value: THREE.Vector3 }, to: readonly [number, number, number], k: number): void => void x.value.set(x.value.x + (to[0] - x.value.x) * k, x.value.y + (to[1] - x.value.y) * k, x.value.z + (to[2] - x.value.z) * k);
@@ -129,11 +126,8 @@ export function createSky(look: RealmLook): Sky {
       const dt = Math.min(0.1, Math.max(0, time - last));
       last = time;
       const force = (mesh.userData.atm as SkyAtm | undefined)?.force.claim;
-      if (force) forced(claim, force, dt, rungOf({ resolution: worldUniforms.uRes.value.y / RENDER.height }) as 0 | 1 | 2);
-      else if (shown) claim.update(null, dt);
-      if (!force && shown) claim.rest(null, 0);
+      if (force || shown) claim.update(force ? forced(force) : null);
       shown = !!force;
-      claim.gaze(camera, dt, shown);
       const want = skyOf(region);
       const k = jumped ? 1 : Math.min(1, dt / SKY.fade);
       ease(u.uMoon, want.moon, k);

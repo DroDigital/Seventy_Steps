@@ -3,18 +3,20 @@
  * a photograph (`window.sky.mesh.userData.atm.force`): nothing is set in a game, and none of it is kept in a save.
  */
 
-import type { ClaimState } from '../data/claimScene';
+import type { ClaimNow } from '../data/claimCourse';
+import type { ClaimAgain } from '../data/claimNights';
 
-/** The thing in the night sky at any moment of it (data/claimScene.ts). */
+/** The thing in the night sky at any moment of it (data/claimCourse.ts, claimNights.ts). */
 export interface ClaimForce {
   t?: number; // the second of its scene, 0 to 75
-  again?: number; // or the second of the six in which it opens again, 0 to 6
+  again?: number; // or the second of its coming near again...
+  what?: ClaimAgain; // ...and for what it comes
   stage?: number; // the stage of the Tall Man's path (what stays of it, without `t`, or while it opens `again`)
   phase?: number; // the night's phase what stays of it is seen at
   first?: boolean; // on the night of the scene itself
-  clock?: number; // the seconds its slow breath has gone by
+  clock?: number; // the seconds it has moved by, in a later night
   still?: boolean; // with reduced motion
-  with?: Partial<ClaimState>; // and anything of it held at another value
+  with?: Partial<ClaimNow>; // and anything of it held at another value
 }
 
 export interface SkyForce {

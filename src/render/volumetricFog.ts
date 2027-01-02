@@ -19,6 +19,7 @@ import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { createArrival } from './arrival';
+import { CLAIM_NOW, claimMist } from './claimLook';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
 import { FOG, SKY, SLUMBER } from '../data/tuning';
@@ -177,8 +178,10 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       MIST.open = now.density * thick;
       MIST.thickness = f.enclosed ? 0 : MIST.open;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
-      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(depth.open, 0) * veil);
-      if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
+      const claim = CLAIM_NOW.state; // (2027-01-02) the thing in the night sky: the mist stands in its light...
+      const color = claim ? claimMist(now.color, claim.looks) : now.color;
+      u.uFogColor.value.set(...color).multiplyScalar(mistTone(depth.open, 0) * veil);
+      if (u.uShaft) u.uShaft.value.w = Math.max(...color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       const tone = mistTone(depth.room, 1) * veil;
       u.uCryptColor?.value.set(room.color[0] * tone, room.color[1] * tone, room.color[2] * tone, THRESHOLD.tide);
       u.uFogDrift.value.set(dx, dz, time);
@@ -192,8 +195,9 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       else if (!f.enclosed) ceiling = mix(ceiling, f.ground, Math.min(1, dt * FORMATION.ceilingEase)); // (a crypt is gone down into, and not the sky)
       [bx, bz, bt] = [bx + now.wind[0] * dt * drive * FORMATION.drift, bz + now.wind[1] * dt * drive * FORMATION.drift, bt + dt * drive * FORMATION.morph];
       const bthick = Math.min(thickAfterRain(f.setting * (1 + FOG.madness * f.stress) * (1 + 0.5 * wood), wet), f.setting * FORMATION.thickMax);
-      field.bank = [banks.density * bthick, banks.top, coverLevel(banks.cover), 1 / banks.span];
-      field.deck = [banks.deck * bthick, ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
+      const lies = claim?.lies ?? 0; // ...and lies down before it, and opens overhead
+      field.bank = [banks.density * bthick * (1 - 0.8 * lies), banks.top, coverLevel(banks.cover), 1 / banks.span];
+      field.deck = [banks.deck * bthick * (1 - 0.85 * lies), ceiling + banks.deckBase, banks.deckDepth, coverLevel(banks.deckCover)];
       field.drift = [bx, bz, bt];
       field.rolls = [dx * FORMATION.drift, dz * FORMATION.drift];
       field.ground = ground - 0.3;
@@ -202,7 +206,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uDeck?.value.set(...(field.deck as [number, number, number, number]));
       const [o0, o1] = FORMATION.skyOpen;
       const k = Math.min(1, Math.max(0, (f.stress - o0) / (o1 - o0)));
-      u.uBankDrift?.value.set(bx, bz, bt, k * k * (3 - 2 * k));
+      u.uBankDrift?.value.set(bx, bz, bt, Math.max(k * k * (3 - 2 * k), lies));
       MIST.bank = f.enclosed ? 0 : formationAt(field as unknown as BankField, _camera.position.x, ground + 1.3, _camera.position.z);
     },
   };

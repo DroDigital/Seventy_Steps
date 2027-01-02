@@ -19,6 +19,7 @@ const TOLD = /* glsl */ `
 uniform mat4 uBody; // from the body's axes to the lens
 uniform vec2 uLens; // pixels to a unit at a unit's distance, and how near the lens anything is still drawn
 uniform vec2 uHalf; // half the picture, in pixels
+uniform float uPixel; // how many of its pixels are as long as one of a picture 360 high: what is measured in those looks the same in a finer one
 uniform vec3 uFarHue; // the light of a far line...
 uniform vec3 uOutHue; // ...and of its farther reaches...
 uniform vec2 uZone; // ...how far along it that begins, and how soft the change is
@@ -86,7 +87,7 @@ void main() {
   across = end > 1e-3 ? across / end : vec3(1.0, 0.0, 0.0);
   float off = length(v) / unit;
   float px = uLens.x * mix(aPlace.w, bPlace.w, s) * unit / -v.z * (aKind.y > 0.5 ? smoothstep(11.0, 30.0, off) : 1.0); // (only its great limbs come close: of a finer one he would see a straight bar)
-  float wide = uWide > 0.0 ? px * uWide + 2.0 : max(px, 0.35) + 0.8;
+  float wide = uWide > 0.0 ? px * uWide + 2.0 * uPixel : max(px, 0.35 * uPixel) + 0.8;
   gl_Position = projectionMatrix * vec4(v + across * corner.y * wide / uLens.x * -v.z, 1.0);
   vAt = vec4(corner.y * wide, px, mix(aKind.x, bKind.x, s), mix(aKind.w, bKind.w, s));
   vWhat = vec4(aKind.y, aKind.z, off, aWay.w);
@@ -106,11 +107,11 @@ void main() {
   if (past < 0.0 || fine <= 0.0) discard;
   float comes = smoothstep(0.0, 34.0, past); // it runs out into nothing there, as a stroke of the pen does
   float spark = (0.55 * exp(-past * 0.07) + 0.4 * exp(-past * 0.02)) * comes * uFront.y; // the light that runs in along it, and what that leaves behind it for a while
-  float x = vAt.x, px = max(vAt.y * mix(0.16, 1.0, smoothstep(0.0, 70.0, past)), 0.06 + 0.3 * min(spark, 1.0));
+  float x = vAt.x, px = max(vAt.y * mix(0.16, 1.0, smoothstep(0.0, 70.0, past)), (0.06 + 0.3 * min(spark, 1.0)) * uPixel), broad = px / uPixel;
   float there = clamp(min(x + 0.5, px) - max(x - 0.5, -px), 0.0, 1.0) * comes * fine; // the share of this pixel it covers
   if (there <= 0.002) discard;
-  float body = smoothstep(1.0, 3.0, px) * uSolid; // 0: a hair; 1: one sees that it is a body
-  float q = clamp(x / max(px, 0.5), -1.0, 1.0);
+  float body = smoothstep(1.0, 3.0, broad) * uSolid; // 0: a hair; 1: one sees that it is a body
+  float q = clamp(x / max(px, 0.5 * uPixel), -1.0, 1.0);
   float far = exp(-max(vWhat.z - 40.0, 0.0) / 120.0);
   float lamp = 0.13 + 1.25 * exp(-vAt.w / 44.0); // the nearer the point, the brighter
   float run = 0.0; // the song: with every note a light runs in from the stars that sing it
@@ -123,11 +124,11 @@ void main() {
   float tip = smoothstep(0.72, 1.0, vAt.z);
   vec3 own = mix(uFarHue, uOutHue, smoothstep(uZone.x - uZone.y, uZone.x + uZone.y, vAt.w + 22.0 * (press - 0.85)));
   // a hair of light; and a thick one is a skein of them
-  float skein = mix(1.0, (0.25 + 1.1 * lineNoise(vec2(q * 3.6 + vWhat.y * 61.0, vAt.w * 0.085)) * lineNoise(vec2(q * 1.5 - vWhat.y * 23.0, vAt.w * 0.05)) * 1.9) * (0.45 + 0.55 * sqrt(max(1.0 - q * q, 0.0))), smoothstep(0.8, 2.2, px));
+  float skein = mix(1.0, (0.25 + 1.1 * lineNoise(vec2(q * 3.6 + vWhat.y * 61.0, vAt.w * 0.085)) * lineNoise(vec2(q * 1.5 - vWhat.y * 23.0, vAt.w * 0.05)) * 1.9) * (0.45 + 0.55 * sqrt(max(1.0 - q * q, 0.0))), smoothstep(0.8, 2.2, broad));
   vec3 hair = own * (lamp + 0.6 * run + 0.16 * tip + 0.5 * beat) * press * skein * mix(0.4, 1.0, far) + uSparkHue * spark * press;
   // a body: one looks into it, and there is the night (shaders/claimAir.ts); the light behind it wraps its edge, most on the side that the point is on; something runs in it
   float round_ = sqrt(max(1.0 - q * q, 0.0));
-  float edge = exp(-(1.0 - abs(q)) * max(px, 1.0) / (0.7 + 0.1 * px));
+  float edge = exp(-(1.0 - abs(q)) * max(broad, 1.0) / (0.7 + 0.1 * broad));
   float toward = 0.25 + 0.75 * smoothstep(-0.3, 0.9, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
   float skin = lineNoise(vec2(vAt.w * 0.9, q * 2.2 + vWhat.y * 40.0));
   float vein = exp(-pow((q - 0.7 * (lineNoise(vec2(vAt.w * 0.12, vWhat.y * 55.0)) - 0.5)) * 5.0, 2.0));
@@ -147,7 +148,7 @@ varying vec2 vLit;
 uniform float uWide;
 ${NOISE}
 void main() {
-  float q = vAt.x / (vAt.y * uWide + 2.0);
+  float q = vAt.x / (vAt.y * uWide + 2.0 * uPixel);
   float soft = exp(-q * q * 4.5) - 0.0111;
   float smoke = lineNoise(vec2(vAt.w * 0.07 - uBeat.x * 0.6, q * 1.7 + vWhat.y * 23.0)) * 0.6 + lineNoise(vec2(vAt.w * 0.19 - uBeat.x, q * 4.1 - vWhat.y * 23.0)) * 0.4;
   float ends = smoothstep(0.0, 0.18, vAt.z) * (1.0 - smoothstep(0.55, 1.0, vAt.z));
@@ -165,16 +166,17 @@ attribute vec2 corner;
 attribute vec4 aTip; // where, and how far that is from the point along its body
 attribute vec4 aOwn; // its number, its level, how thick its line is, when it stirs
 ${TOLD}
-uniform float uSpan; // half its square, in pixels
-varying vec2 vOff; // pixels from its middle
+uniform float uSpan; // half its square, in pixels of a picture 360 high
+varying vec2 vOff; // how many of those from its middle
 varying vec4 vStar;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   vec3 v = (uBody * vec4(aTip.xyz, 1.0)).xyz;
   if (v.z > -uLens.y) return;
-  vec2 at = floor(v.xy / -v.z * uLens.x) + 0.5; // on a pixel, as the sky's own are
+  vec4 c = projectionMatrix * vec4(v, 1.0);
+  vec2 at = (floor(c.xy / c.w * uHalf / uPixel) + 0.5) * uPixel; // on a pixel, as the sky's own are
   vOff = corner * uSpan;
-  gl_Position = vec4((at + vOff) / uHalf, 0.0, 1.0);
+  gl_Position = vec4((at + vOff * uPixel) / uHalf, 0.0, 1.0);
   vStar = vec4(smoothstep(-10.0, 10.0, uFront.x - aTip.w), aOwn.x, exp(-max(length(v) / length(uBody[0].xyz) - 40.0, 0.0) / 140.0), acos(clamp(dot(normalize(v), normalize((uBody * vec4(uRoot, 1.0)).xyz)), -1.0, 1.0)) / 3.1416);
 }
 `;

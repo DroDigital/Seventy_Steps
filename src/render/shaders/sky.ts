@@ -12,14 +12,14 @@
  * 2026-11-25: a failing mind's stars spin (`uCrawl`, summed on the CPU at the pace fx.ts `spinOf` sets: still in a sound mind, wild at the last),
  * and a fast one is drawn with a streak behind it (`uTrail`, `stars`). 2026-11-29: they turn about the pole the night wheels on, not the zenith, the ones gone wrong
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
- * 2026-12-29: and once, and small in the last part of every later night, the thing between Hydra and Argo Navis (shaders/claimDome.ts; docs/OUTSIDENESS.md 4).
+ * 2026-12-29: and once, and small in the last part of every later night, the thing between Hydra and Argo Navis (docs/OUTSIDENESS.md 4): a part of the sky, between its stars and its clouds (shaders/claimAir.ts).
  */
 
 import { MOON_GLOW } from '../../data/moonlight';
 import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
-import { CLAIM_DOME_GLSL } from './claimDome';
+import { CLAIM_AIR_GLSL } from './claimAir';
 import { CLOUDS_GLSL } from './clouds';
 import { COSMOS_GLSL } from './skyCosmos';
 import { FACE_GLSL } from './skyFace';
@@ -128,7 +128,7 @@ ${FACE_GLSL}
 ${SKY_TONE_GLSL}
 ${CLOUDS_GLSL}
 ${WRONG_GLSL}
-${CLAIM_DOME_GLSL}
+${CLAIM_AIR_GLSL}
 
 // the stars wheel about the pole the sky turns on
 vec3 wheel(vec3 d, float ang) {
@@ -198,13 +198,13 @@ void main() {
   vec4 face = uFaceIn > 0.001 ? faceLight(d) * uFaceIn : vec4(0.0); // (shaders/skyFace.ts)
   clouds *= 1.0 - 0.8 * min(face.w, 1.0);
   // Cloud transmittance is applied once, after all the celestial layers.
-  float parted = 1.0 - 0.8 * (1.0 - claimHush(d)); // (and it parts before the thing between the stars)
+  float parted = 1.0 - 0.8 * (1.0 - claimQuiet(d)); // (and it parts before the thing between the stars)
   clouds *= parted;
   float cloud = clouds.a;
 
   vec3 fig = vec3(0.0); // the Alignment: the stars fallen into a figure, which does not spin
   if (uOmen > 0.001 && dot(d, normalize(uOmenAt)) > 0.88) fig = omenLight(d);
-  float dimmed = claimHush(d); // the stars about the thing that is not one of them
+  float dimmed = claimHush(d); // the sky's own lights are few about the thing that is not one of them
   float seen = cloud < 0.995 ? lift * dimmed : 0.0;
   float tail = 0.0;
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
@@ -244,7 +244,7 @@ void main() {
     float ring = (a - 0.38) / 0.03;
     col += uMoonColor * 0.2 * exp(-ring * ring) * 4.0 * uVeil * (1.0 - uVeil); // the thin cloud's ring about it, at twenty-two degrees
   }
-  col = col * (1.0 - cloud) + clouds.rgb;
+  col = claimedNight(col, clouds, d, smoothstep(-0.03, 0.05, d.y)); // the clouds before it all, and between them and the stars the thing, when it is there
   if (uLattice > 0.001) col = mix(col, lattice(d, uTime, col), uLattice); // before the moon: it hangs nearer
   if (uHeat.y > 0.001) {
     float away = atan(sin(az - uHeat.x), cos(az - uHeat.x)); // to either side of the bank's bearing
@@ -255,7 +255,6 @@ void main() {
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
   col += vec3(0.8, 0.85, 1.0) * uFlash * (0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov);
   col = mix(col, uFogColor, 1.0 - smoothstep(-0.09, 0.03, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
-  vec4 with = claimOver(d, col);
-  gl_FragColor = vec4(mix(uFogColor, with.rgb, uOpen), uOpen > 0.99 ? with.a : 1.0);
+  gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);
 }
 `;

@@ -13,6 +13,7 @@ import type { V3 } from '../core/geom';
 import { LIGHTNING } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { PostPass } from './postPass';
+import { CLAIM_NOW } from './claimLook';
 import { MOON_IN, moonIn, STRIKE } from './moonIn';
 import { ceilingAt, cloudThrough, directOf, keepsOf, MOON_OUT } from './moonOut';
 import { hash2, smooth, type SkyAtm } from './skyForce';
@@ -64,8 +65,9 @@ export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       atm.veil = bank * (1 - atm.over);
       // How much of the moon is out, by what the sky shows before her (2026-12-31: render/moonOut.ts): the land's shadows, the shafts in the mist and the panes on a floor all go by it.
       const to = worldUniforms.uLightDir.value as THREE.Vector3;
-      const shut = ceilingAt(atm.over, to.y);
-      CLOUDS_NOW.cover = lerp(u.uClouds.value as number, 1, Math.max(shut, atm.veil));
+      const bare = 1 - (CLAIM_NOW.state?.turns ?? 0); // (the light of the thing in the night sky comes through every cloud before it: render/nightFx.ts)
+      const shut = ceilingAt(atm.over, to.y) * bare;
+      CLOUDS_NOW.cover = lerp(u.uClouds.value as number, 1, Math.max(shut, atm.veil)) * bare;
       CLOUDS_NOW.moon = (u.uMoon.value as number) > 0;
       CLOUDS_NOW.over = shut;
       CLOUDS_NOW.time = (u.uTime?.value as number | undefined) ?? time;

@@ -208,16 +208,18 @@ export interface ClaimPose {
   swell: number; // how thick its lines are, × their own
   taut: number; // 0: they lie and curl as they like; 1: drawn straight, every curl out of them, as hair stands on end
   drag: number; // radians its limbs are bent to the right of the way they go (to the left, below 0), because what carries them turns and they come after
+  finest?: number; // the finest level of its lines that is laid and handed over (0: its limbs alone; 3, and when it is left out: every hair)
 }
 
 const fract = (x: number): number => x - Math.floor(x);
 const smooth = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const ease = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
 
-/** Lays every node for a moment. Parents come before their children in `lines`, so one walk is enough. (20,000 nodes to a picture: so no array is made here, and no sine taken of what can be had from two.) */
-export function pose(of: ClaimBody, now: ClaimPose): void {
+/** Lays every node for a moment, and says how many nodes and how many tips of it are handed over. Parents come before their children in `lines`, so one walk is enough. (20,000 nodes to a picture: so no array is made here, and no sine taken of what can be had from two.) */
+export function pose(of: ClaimBody, now: ClaimPose): { nodes: number; tips: number } {
   const { lines, place, way, side, us, steps, own } = of as Made;
   const t = now.time;
+  const finest = now.finest ?? NODES.length - 1;
   const loose = 1 - now.taut;
   const waveCos = Math.cos(t * WAVE.speed);
   const waveSin = Math.sin(t * WAVE.speed);
@@ -227,6 +229,7 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
   const breathSin = Math.sin(t * BREATHES.speed);
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
+    if (l.level > finest) continue;
     const o = k * OWN;
     const limb = l.parent < 0;
     const u = us[l.level]!;
@@ -393,15 +396,16 @@ export function pose(of: ClaimBody, now: ClaimPose): void {
       side[j + 2] = nz;
     }
   }
-  sort(of as Made);
-  hand(of as Made, now);
+  sort(of as Made, finest);
+  return hand(of as Made, now, finest);
 }
 
 /** The lines from the farthest to the nearest, each by its middle. From one picture to the next hardly any two change places, so each is only let down to where it belongs. */
-function sort(of: Made): void {
+function sort(of: Made, finest: number): void {
   const { lines, place, far, order } = of;
   for (let k = 0; k < lines.length; k++) {
     const l = lines[k]!;
+    if (l.level > finest) continue; // (not laid: it stays where it was among the others)
     const mid = (l.first + (l.count >> 1)) * 3;
     const x = place[mid]!;
     const y = place[mid + 1]!;
@@ -420,12 +424,14 @@ function sort(of: Made): void {
 }
 
 /** ...and hands them over in that order, as they are drawn. */
-function hand(of: Made, now: ClaimPose): void {
+function hand(of: Made, now: ClaimPose, finest: number): { nodes: number; tips: number } {
   const { lines, place, way, us, order, steps, drawn, tips } = of;
   const gone = now.near * POINT_AT;
   let at = 0;
+  let e = 0;
   for (let n = 0; n < order.length; n++) {
     const l = lines[order[n]!]!;
+    if (l.level > finest) continue;
     const u = us[l.level]!;
     const thick = now.swell * l.radius * (1 + (l.great - 1) * now.close);
     for (let i = 0; i < l.count; i++) {
@@ -447,7 +453,6 @@ function hand(of: Made, now: ClaimPose): void {
       at += NODE;
     }
     const end = (l.first + l.count - 1) * 3;
-    const e = n * TIP;
     tips[e] = place[end]!;
     tips[e + 1] = place[end + 1]!;
     tips[e + 2] = place[end + 2]! - gone;
@@ -456,6 +461,8 @@ function hand(of: Made, now: ClaimPose): void {
     tips[e + 5] = l.level;
     tips[e + 6] = l.radius;
     tips[e + 7] = l.late;
+    e += TIP;
   }
-  drawn[at + 8] = -1;
+  drawn[at + 8] = -1; // (so that the last line ends)
+  return { nodes: at / NODE, tips: e / TIP };
 }

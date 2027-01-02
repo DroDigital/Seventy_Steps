@@ -13,6 +13,8 @@ import { moonShare, type OpenPlace } from '../world/gloom';
 import { darkOf, dawnOf, moonHigh, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import type { PostPass } from './postPass';
+import { CLAIM_NOW } from './claimLook';
+import { claimWay } from './claimSky';
 import { night as realm } from './realmLook';
 import { worldUniforms } from './worldMaterial';
 
@@ -55,9 +57,15 @@ export function createNightFx(g: Game, sky: THREE.Mesh, post: PostPass): NightFx
       const phase = phaseOf(time);
       moonDir(phase, dir, low).lerp(still, inside).normalize();
       (mat.uniforms.uMoonDir.value as THREE.Vector3).copy(dir);
+      const claim = CLAIM_NOW.state; // (2027-01-02) while the thing in the night sky is there the land's light comes round to it, low over the ground, and every shadow turns with that; the moon stands where it stood
+      if (claim && claim.turns > 0) {
+        const [azimuth, height] = [Math.atan2(dir.x, dir.z), Math.asin(dir.y)];
+        claimWay(THREE.MathUtils.lerp(azimuth, claim.bearing, claim.turns), THREE.MathUtils.lerp(height, claim.elevation, claim.turns), dir);
+      }
       post.uniforms.uMoonDir?.value.copy(dir); // round 80: the mist's own bright quarter follows the moon across the sky (it stood where the night began; optional: the test's post pass has only a colour)
       worldUniforms.uLightDir.value.copy(dir);
       worldUniforms.uLightColor.value.multiplyScalar(THREE.MathUtils.lerp(gain, moonShare(shade, night), inside)); // (reset each frame: realityFx.ts)
+      if (claim) worldUniforms.uLightColor.value.multiplyScalar(THREE.MathUtils.lerp(claim.lights, 1, inside));
       worldUniforms.uMoonRound.value = 1 / THREE.MathUtils.lerp(gain, 1, inside);
       worldUniforms.uSheen.value.z = worldUniforms.uMoonRound.value; // (where the world's fragment shader has it)
       worldUniforms.uFill.value.x = THREE.MathUtils.lerp(MATERIAL.fill[0], MOON_KEY.fill * bare, low) * (1 - inside); // 2026-12-12: the moon's fill is the open sky's: a roofed room keeps its dark (shaders/material.ts)
