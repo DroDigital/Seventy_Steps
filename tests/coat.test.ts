@@ -4,7 +4,7 @@
  * only, never on the lit, the living or the ground.
  */
 import { describe, expect, it } from 'vitest';
-import { COAT_EASE, COATS, coatOf, easeCoat, NO_COAT, type CoatLook } from '../src/data/coats';
+import { COAT_EASE, COATS, coatOf, easeCoat, MOSS, mossOf, NO_COAT, type CoatLook } from '../src/data/coats';
 import { getRegion, REGIONS } from '../src/data/regions';
 import { createCoatLayer } from '../src/render/coat';
 import { ANOMALY_HUES, rgbToHsv } from '../src/render/palette';
@@ -40,6 +40,21 @@ describe('the realms\' coats', () => {
       }
       for (const x of [def.capShare, def.wind, def.stainShare, def.crust]) expect(x === undefined || (x >= 0 && x <= 1)).toBe(true);
     }
+  });
+
+  it('have each their own growth on wet stone, green only where moss lives, and never an anomaly\'s hue', () => {
+    for (const [id, c] of Object.entries(MOSS)) {
+      expect(getRegion(id), id).toBeDefined();
+      expect(reads(c), id).toBe(false);
+      for (const x of c) expect(x > 0.4 && x <= 1, id).toBe(true);
+    }
+    for (const id of ['mountains', 'pnakotus', 'pale_lattice', 'cloud_summit', 'court_centre', 'yuggoth']) expect(rgbToHsv(mossOf(id))[1], id).toBeLessThan(0.3);
+    expect(mossOf('vermont')).toEqual(MOSS.hub); // (New England's is moss)
+    const layer = createCoatLayer();
+    layer.update('mountains', false, 1e9);
+    expect(worldUniforms.uMoss.value.x).toBeCloseTo(MOSS.mountains![0], 6);
+    layer.update('hub', true, 1e9); // (under a roof too)
+    expect(worldUniforms.uMoss.value.y).toBeCloseTo(MOSS.hub![1], 6);
   });
 
   it('say what each is: the cold realms are capped, the shore realms stained, and a stain has a line on the realm\'s own ground', () => {

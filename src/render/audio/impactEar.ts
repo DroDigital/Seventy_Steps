@@ -5,7 +5,7 @@
  */
 
 import type { V3 } from '../../core/geom';
-import { SAMPLE_SETS, type SampleSetId } from '../../data/samples';
+import { fileOf, SAMPLE_SETS, type SampleSetId } from '../../data/samples';
 import { AUDIO } from '../../data/tuning';
 import { airAt, heardAt, strayed, type BlowLayer } from './blows';
 import type { AudioEngine } from './engine';
@@ -34,7 +34,7 @@ export function createImpactEar(d: { e: AudioEngine; sampler: Sampler; listener:
   return {
     metres,
     side,
-    ready: (set) => SAMPLE_SETS[set].files.some((f) => sampler.buffer(`sfx/${f}`)),
+    ready: (set) => SAMPLE_SETS[set].files.some((f) => sampler.buffer(fileOf(f))),
     lay(layers, at, o = {}) {
       const far = at ? metres(at) : 0;
       const kept = at ? heardAt(layers, far) : layers;
