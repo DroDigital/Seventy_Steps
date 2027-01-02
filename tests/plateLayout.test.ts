@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutPlates, PLATE_HEIGHT, plateWidth, type PlateIn } from '../src/ui/plateLayout';
+import { layoutPlates, PLATE_HEIGHT, PLATE_SIDE, plateWidth, signsWidth, type PlateIn } from '../src/ui/plateLayout';
 
 const plate = (id: number, x: number, y: number, name = 'Deep One', keep = false): PlateIn => ({ id, x, y, width: plateWidth(name), keep });
 
@@ -50,6 +50,16 @@ describe('foes\' nameplates never lie over one another (round 32)', () => {
     expect(plateWidth('Rat')).toBe(74);
     expect(plateWidth('Marlowe Degenerate')).toBeGreaterThan(plateWidth('Deep One'));
     expect(plateWidth('Star-spawn of Cthulhu')).toBeGreaterThan(plateWidth('Marlowe Degenerate'));
+  });
+
+  it('leaves room for the signs of what afflicts a foe, to its left, and sets them clear of the plate under them (2027-01-02)', () => {
+    const near = plateWidth('Deep One') + PLATE_SIDE * 0.5 + 6; // side by side, with room for no more than the damage between them
+    expect(signsWidth(0, 17)).toBe(0);
+    expect(layoutPlates([plate(1, 200, 100), plate(2, 200 + near, 100)])[1]!.y).toBe(100);
+    const signs = signsWidth(2, 17);
+    const moved = layoutPlates([plate(1, 200, 100), { ...plate(2, 200 + near, 100), signs }])[1]!;
+    expect(moved.y).toBeLessThanOrEqual(100 - PLATE_HEIGHT - 6); // its signs would lie over the other's damage: it is lifted, and a little farther than one without
+    expect(layoutPlates([{ ...plate(1, 200, 100), signs }, plate(2, 200 + near, 100)])[1]!.y).toBe(100); // (they stand on the far side of it here)
   });
 
   it('keeps wide plates side by side apart too: a long name beside a near one makes room', () => {

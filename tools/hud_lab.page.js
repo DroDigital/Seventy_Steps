@@ -68,7 +68,7 @@ export async function startLab() {
     still.src = `/__world/${place}.png`;
     const box = pictureBox(innerWidth, innerHeight);
     Object.assign(view.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
-    const g = (l.g = createWorldGame({ difficulty: 'dream' }));
+    const g = (l.g = createWorldGame({ difficulty: 'deep' }));
     const camera = (l.camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far));
     l.painter = createMapPainter(g);
     l.lit = 0;

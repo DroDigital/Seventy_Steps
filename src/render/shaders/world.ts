@@ -9,6 +9,7 @@ import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE
 
 import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
+import { HALF_RIM } from '../../data/creatureFx';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
 import { PUDDLE, RAIN } from '../../data/rainTuning';
@@ -1218,7 +1219,8 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
 #if defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
   alpha = pow(veiled, VEIL_THINS); // (laid over what is behind it: render/blend.ts VEILED)
 #elif defined(HALF_SEEN)
-  alpha = 1.0 - uGhost; // (so is a body that is half there: render/halfSeen.ts)
+  float turned = 1.0 - abs(dot(n, toEye));
+  alpha = min(1.0, (1.0 - uGhost) * (1.0 + ${HALF_RIM.toFixed(2)} * uGhost * turned * turned)); // (so is a body that is half there, and the more where it turns from the eye, as of a jelly or a film one sees more there: render/halfSeen.ts)
 #endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);

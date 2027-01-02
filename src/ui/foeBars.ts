@@ -15,14 +15,15 @@ import { FOE_BARS } from '../data/tuning';
 import { isAbsent, isConcealed, isUnseen, type Game } from '../systems/components';
 import { isPilot } from '../systems/seats';
 import { hasLineOfSight } from '../world/colliders';
-import { createAilMarks } from './ailSigns';
+import { ailStates, createAilMarks } from './ailSigns';
 import { createTally, markKeen } from './damageTally';
 import { BRIGHT } from './hudCss';
 import { el, percent, setStyle, setText } from './hudKit';
 import { layerSize, onPicture, underCorners } from './onPicture';
 import { opening } from './openings';
-import { layoutPlates, PLATE_HEIGHT, plateWidth, type PlateIn } from './plateLayout';
+import { layoutPlates, PLATE_HEIGHT, plateWidth, signsWidth, type PlateIn } from './plateLayout';
 
+const SIGN = 17; // pixels: the small signs of what afflicts it
 const OVER = 6; // the plate's foot stands this many pixels under the point over the head it hangs from
 
 export interface FoeBars {
@@ -43,7 +44,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     const life = part('life');
     const [ghost, fill] = [part('ghost', life, 'i'), part('fill', life, 'i')];
     const worn = part('', part('worn'), 'i');
-    return { root, name, ghost, fill, worn, sum: part('sum'), ails: createAilMarks(root, 17) };
+    return { root, name, ghost, fill, worn, sum: part('sum'), ails: createAilMarks(root, SIGN) };
   });
   const tally = createTally(g);
 
@@ -94,7 +95,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
       const least = underCorners(x, width / 2, -Infinity, w);
       const keep = id === g.lock.target;
       if (least - y > FOE_BARS.strays && !keep) continue; // (behind the vitals or the compass: so far from its head it would be another's)
-      plates.push({ id, x, y: Math.max(y, least), width, keep, least });
+      plates.push({ id, x, y: Math.max(y, least), width, keep, least, signs: signsWidth(ailStates(g, id).length, SIGN) });
     }
     return { plates, names };
   }

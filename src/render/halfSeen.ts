@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { FORM_FX } from '../data/formTuning';
 import { VEILED } from './blend';
 import { DEPTH_BETWEEN } from './shaders/formRibbon';
 import { drawnSoftly } from './softParticles';
@@ -31,7 +32,7 @@ void main() {
   float mine = -(viewMatrix * vec4(vWorld, 1.0)).z;
   float behind = sceneMetres();
   if (behind < mine) discard; // (something stands before it: the depth it lays is tried against no other)
-  gl_FragDepth = depthBetween(mine, behind, 1.0 - vBody.y);
+  gl_FragDepth = depthBetween(mine, behind, 1.0 - pow(vBody.y, ${FORM_FX.veil.deep.toFixed(2)})); // (nearer than its share, as a veil's: the mist is laid over both at once, and would else take the body for half as thick as it is)
 }
 `;
 

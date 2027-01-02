@@ -221,7 +221,10 @@ export const UNSEEN = { shimmer: 0.2, ease: 9, bared: 0.35 } as const;
  * a screen of whatever was thin: "low-quality artifacts". "Only partly material" (the polyps), "unnamable", "jellyfish-like and semi-fluid", which "walk
  * *through* ... our solid things" (From Beyond), the thing of Dunwich that is seen for a breath, and the head in the vapour of the Shunned House.
  */
-export const HALF_SEEN: ReadonlySet<string> = new Set(['flying_polyp', 'flying_polyp_boss', 'the_unnamable', 'being_from_beyond', 'dunwich_horror', 'shunned_house_entity']);
+export const HALF_SEEN: ReadonlySet<string> = new Set(['the_unnamable', 'being_from_beyond', ...(__DEMO__ ? [] : ['flying_polyp', 'flying_polyp_boss', 'dunwich_horror', 'shunned_house_entity'])]); // (the demo has the first two)
+
+/** How much more of such a body is seen at its edge, where it turns from the eye, than full before it: what has its shape read, and a stalker that is all but unseen be seen at all. */
+export const HALF_RIM = 3;
 
 /**
  * By model: the colour its parts change as it breathes (shaders/skin.ts `uBreath`). Wilbur Whateley (2026-12-13), from the tale:
