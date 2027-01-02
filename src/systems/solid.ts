@@ -460,7 +460,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
     alive ||= begun < count && ba?.move !== 'death';
     giant ||= begun < count && body.height > SOLID.towers;
-    const coming = stage === 'stops' && flies && !!hit && !dodging && ba!.frame < hit.window[1] && !ba!.hits.has(who) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
+    const coming = stage === 'stops' && flies && !!hit && !dodging && (ba!.frame < hit.window[1] || ba!.hits.has(who)) && hoverOf(c.brain.get(id)) + aloftLift(ba) > 0 && isAfter(g, id, who);
     if (coming && (begun === count || body.radius <= SOLID.ploughs)) comesDown(t, hit.reach, tr.pos);
     if (begun < count && stage === 'stops') {
       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
@@ -569,8 +569,8 @@ function halted(t: Transform, body: Body, first: number, at: { x: number; z: num
 }
 
 /**
- * One that throws itself at him through the air, over his head, goes no further than to have him under its blow: who stood close under the Haunter as it stooped had it pass over him, and come
- * down behind him on nothing (2027-01-02).
+ * One that throws itself at him through the air, over his head, goes no further than to have him under its blow, and when it has struck him it is down, and does not fly on: who stood close
+ * under the Haunter as it stooped had it pass over him, and come down behind him on nothing (2027-01-02).
  */
 function comesDown(t: Transform, reach: number, at: { x: number; z: number }): void {
   const [was, now] = [Math.hypot(at.x - t.prev.x, at.z - t.prev.z), Math.hypot(at.x - t.pos.x, at.z - t.pos.z)];
@@ -772,8 +772,8 @@ function press(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: number; 
   if (h.out === 0 && h.slowed >= SOLID.waitsMarked && isMarked(g, tr.pos, radius)) { // (there may be another way out, and no time for it)
     gatherAll(g, h, who, tr, from, radius, height, SOLID.leaves, 'looks');
     [h.goX, h.goZ] = [goX, goZ];
-    const away = (tr.pos.x - cx) * goX + (tr.pos.z - cz) * goZ > 0; // (one who presses in at it is not on his way out of anything)
-    if (away && ahead(g, h, tr.pos, THIN, SOLID.leaves, radius, height)) {
+    const at = (tr.pos.x - cx) * goX + (tr.pos.z - cz) * goZ < -0.7 * Math.hypot(tr.pos.x - cx, tr.pos.z - cz); // (one who presses in at its middle is not on his way out of anything; one who goes round it may be)
+    if (!at && ahead(g, h, tr.pos, THIN, SOLID.leaves, radius, height)) {
       [h.out, h.left, h.pressed, h.paced, h.slowed] = [1, SOLID.lets, 0, 0, 0];
       return;
     }
