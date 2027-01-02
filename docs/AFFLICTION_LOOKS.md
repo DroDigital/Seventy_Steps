@@ -72,7 +72,13 @@ spreads in ferns; it shivers. *Ending*: it cracks and falls off in plates and ru
 **Delirium.** *Filling*: the edges of the body do not quite hold; an eye opens somewhere on it. *Taking hold*: the body comes apart into three of itself and back. *Holding*: two of it lag behind, soft and dim; eyes in its skin look at the investigator; a shadow sits on its head; the head jerks. *Ending*: the others
 come back into it, the eyes close.
 
-**On the ground**: blood in two zones, bile with a dried rim, soot and ash, rime in ferns with fallen ice. Delirium leaves nothing.
+**On the ground**: blood in two zones, bile with a dried rim, soot and ash, rime in ferns with fallen ice. Delirium leaves nothing. One who dies of fire or of the cold marks the ground where the body comes to rest, and what is charred smokes for nine seconds (`render/ails/groundMarks.ts`, `AIL_GROUND`, `AIL_FX.dead`).
+
+**How a body carries itself** (`render/ails/carriage.ts`, `AIL_CARRY`): the cold draws it in upon itself and shakes it by fits, its teeth chatter; the poisoned stoops with a hand to his belly and heaves as the boils burst; who bleeds lists and sinks a little with each beat; who burns writhes; who is out of his mind hangs his head aside
+and is jerked. It lies over the pose as a blow does, by as much as there is of the affliction, and never in a blow, a hold, a change of phase or a death: those have to be read. The feet stay where they stand.
+
+**One in clothes** is not a creature in its skin. On the investigator and the companion poison colours the face and hands, its veins and boils are there alone, and the coat only soaks with sweat from the collar down; blood comes from under the hat and never out of it; the needles stand on hat, shoulders and hem, few on the breast and hardly any before the
+face, and the fire before him is thinner than before a creature: one plays him, so his shape and what he does have to be seen through all of it.
 
 **In the investigator's picture** (the middle of it stays clean in all five): frost grows in from the edges; the edge beats red with the heart; the air shimmers and glows from below; the picture leans and swims, bilious; a second exposure of it stands beside it. None of it is a plain dark frame: the author had those taken out.
 
