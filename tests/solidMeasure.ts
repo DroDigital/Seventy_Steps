@@ -151,10 +151,12 @@ export function skinAt(g: Game, boss: Entity, a: number, circle = false): number
   return 0;
 }
 
-/** The blows it has of its own, and what holds it: a stagger, its stance broken. */
+/** The blows it has of its own in every phase of its fight (2027-01-02: 133 of the later ones were in no measure), and what holds it: a stagger, its stance broken. */
 export const actsOf = (g: Game, boss: Entity): string[] => {
   const moves = g.ecs.c.actor.get(boss)!.moves;
-  return [...new Set(g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string).concat('stagger'))].filter((m) => moves[m]);
+  const first = g.ecs.c.brain.get(boss)!.def.attacks.map((a) => a.move as string);
+  const later = g.ecs.c.fight.get(boss)?.script.phases.flatMap((p) => p.attacks.map((a) => a.id as string)) ?? [];
+  return [...new Set([...first, ...later, 'stagger'])].filter((m) => moves[m]);
 };
 
 const nameOf = (g: Game, boss: Entity, which: number): string => {

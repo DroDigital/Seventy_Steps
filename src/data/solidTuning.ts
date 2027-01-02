@@ -12,11 +12,15 @@ export const SOLID = {
   strides: 0.2, // ...one of a body that towers, whose foot comes down further off at one step than he walks in a second, and whose rim sways as far, up to this...
   towers: 10, // (metres: such a body is higher than this)
   ram: 0.25, // ...and in a blow of the body's own (a charge, a lunge) up to this: he is borne before it, not run through
+  most: 0.22, // metres a frame: the most that all this together moves him, but in a charge. What comes faster goes over him: borne before the foot of a striding giant he was carried five metres in a quarter of a second (2027-01-02)
   ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
   faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
   herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
+  herdsFor: 1.2, // metres it puts him round so, and then it has done with it: an arm that lies between it and him would drive him before it the whole way round, and it would never face him...
+  herdsOn: 0.005, // ...but by this much more each frame: it goes on coming round at him, far slower than he walks
   aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
   skin: 0.004, // metres he may be within a part and count as clear of it
+  gains: 0.02, // the share of a step of his that has to be left of it, the way he goes, for him to take it: else he leans on what is there, and stands
 
   // A blow is a hit, not a push.
   lead: 5, // frames before a blow may strike from which its limbs no longer move him: he is where he was as it is judged
@@ -39,12 +43,18 @@ export const SOLID = {
   jammed: 0.06, // metres he is still within a part when no short push frees him: he is taken to the nearest free place then
   seek: { steps: 14, step: 0.35, spread: 0.12, ways: 16, every: 12 }, // that place: so many rings about him, so far apart and further the further off, looked at from so many sides, and looked for again after so many frames
   waits: 36, // frames he presses against a part and gets nowhere before it is asked whether there is a way out at all...
+  waitsMarked: 4, // ...or so few in which any of it slows him where the ground he stands on is marked for a blow, or burns: then thin limbs let him by...
+  leaves: 1.5, // ...as far as so many metres ahead of where he presses
+  paces: 1.2, // metres about a place within which he may go to and fro...
+  pacesFor: 60, // ...for so many frames before it is asked as well...
+  asks: 12, // ...and, where the answer was no, so many before it is asked again
   maze: { cell: 0.3, most: 900, cone: 0.35 }, // ...by walking the free ground about him in steps of this many metres: where he comes to more places than this it is no pocket; and a way out is toward where he presses, within the cone of this cosine
   lets: 40, // frames for which, where there is none, the limbs that the way out leads through let him by (thin ones, or if there is no way through those, others; if that does not free him, whatever stands where he presses), and then till he is clear of them
 
-  sees: 8, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn: further off nothing of it can touch him
+  sees: 45, // metres past its reach within which a body he comes near is followed limb by limb as it is drawn, for what he walks into and for what his ball finds: wider than a fight's floor, so that its life goes on a step at a time from the first (2027-01-02: 8, and how it had stood while it came on was the picture's, and another on another screen)
 
-  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)
+  front: 1.3, // radians off its front within which a body that is met further out than its circle counts from its skin how far off he is (systems/tactics.ts)...
+  leans: 1.5, // ...wholly so at its skin, and the less the further off he is, up to so many metres
   before: 0.35, // radians off the way to its middle within which what of it he is nearest to is before him: he faces its middle then, as he does any other foe...
   reaches: 1.1, // ...if it is no further off than this many metres, which his blade comes to; else he turns to what is nearest (systems/stance.ts `strikeAt`)...
   beside: 1, // ...so many metres nearer for each radian that it is further round...

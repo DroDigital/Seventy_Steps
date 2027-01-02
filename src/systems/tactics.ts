@@ -261,9 +261,10 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
     if (br.cooldown > hi && !fleeing && d <= p.range[1]) return void holdInside(arena, pos, m, br.speed); // held back longer than its own wait, it holds its ground: an opening to close in and punish
     const [near, far] = fleeing ? [Math.min(p.range[1], 5), p.range[1] + 1] : [Math.min(p.range[0], 4), p.range[1]];
     const cornered = rimGap(arena, pos) < BOSS.rim + 2;
+    const close = distXZ(pos, tp) < near; // (by its middle: one that what it holds out before it keeps off already need not draw back from him as well, out of reach of its own blows, 2027-01-02)
     if ((d > far || dart) && !hasMet(g, id)) walk(m, pos, tp, br.speed);
-    else if (d < near && !cornered) walk(m, pos, tp, br.speed * 0.6, true);
-    else if (p.strafe > 0 || (d < near && cornered)) {
+    else if (close && !cornered) walk(m, pos, tp, br.speed * 0.6, true);
+    else if (p.strafe > 0 || (close && cornered)) {
       if (g.rng() < 0.01) br.strafe = br.strafe === 1 ? -1 : 1;
       circle(m, pos, tp, br.speed * Math.max(p.strafe, 0.5), br.strafe);
     }

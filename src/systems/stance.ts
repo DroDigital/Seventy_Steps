@@ -96,17 +96,18 @@ const away = (x: number, z: number): [number, number] => {
 };
 
 const MIDDLE = -1;
-/** What of a horror was turned to last: its middle, or a part. */
-const turned = new WeakMap<Body, number>();
+/** What of a horror each who fights it turned to last: its middle, or a part. */
+const turned = new WeakMap<Body, Map<Entity, number>>();
 
 /**
  * Where one standing at `from` turns to strike a body, and how far its skin is there. A colossus with a model: the part of it that is nearest to his blade, from his knee to his waist
  * (a lock or a blade's assist that turned him to its middle, standing among its legs, faced him at nothing). Any other horror with one (2026-12-31: every part of it holds him off now,
  * solid.ts): its middle, as long as something of it lies before him on the way there that his blade comes to; else the nearest part too, a tail, a wing, an arm laid on the ground, and
  * the further round it is the nearer it has to be. What he has turned to he keeps to till another is well nearer, or he would look from one of its ropes to the next as they swing. Any
- * other body: its place, its skin its radius off.
+ * other body: its place, its skin its radius off. `who` turns: each of two who play together keeps to what he himself has turned to (one's aim jumped with the other's, 2027-01-02).
+ * `asks`: he has turned to nothing yet, as one who has still to choose between several of them.
  */
-export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }): { x: number; z: number; gap: number } | null {
+export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: number }, who: Entity = g.player.id, asks = false): { x: number; z: number; gap: number } | null {
   const at = g.ecs.c.transform.get(e)?.pos;
   if (!at) return null;
   const b = g.ecs.c.body.get(e);
@@ -116,7 +117,7 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
   const stands = hasStance(g, e);
   const p = b && (b.solid || stands) ? partsNow(g, e) : null;
   if (!b || !p) return { x: at.x, z: at.z, gap };
-  const last = turned.get(b) ?? MIDDLE;
+  const last = turned.get(b)?.get(who) ?? MIDDLE;
   const among = stands || far < b.radius / 2; // (the middle of one he stands under is over his head, and which way it lies turns with every step: then only what is nearest counts)
   let before = Infinity;
   const beside = { x: at.x, z: at.z, gap: Infinity };
@@ -133,11 +134,18 @@ export function strikeAt(g: Game, e: Entity, from: { x: number; y: number; z: nu
   }
   const comes = (to: number, was: boolean): boolean => to < SOLID.reaches + (was ? SOLID.keepsTo : 0);
   if (among || (!comes(before, last === MIDDLE) && comes(beside.gap, last !== MIDDLE))) {
-    turned.set(b, part);
+    if (!asks) turnsTo(b, who, part);
     return beside;
   }
-  turned.set(b, MIDDLE);
+  if (!asks) turnsTo(b, who, MIDDLE);
   return { x: at.x, z: at.z, gap: Math.min(before, Math.max(gap, beside.gap)) };
+}
+
+/** He has turned to `part` of it, and keeps to that. */
+function turnsTo(b: Body, who: Entity, part: number): void {
+  const of = turned.get(b);
+  if (of) of.set(who, part);
+  else turned.set(b, new Map([[who, part]]));
 }
 
 const AIMED = [COMBAT.knee, STANCE.blade] as const;
