@@ -20,10 +20,11 @@ import { banner, idol, meteor, pipes } from './setShapesRelic';
 import { hornTree, skullPole, totem } from './setShapesRite';
 import { pylon, sphinx, ziggurat } from './setShapesMonument';
 import { hexped, slab, trilith } from './setShapesStone';
-import { cleft, priest, vent } from './setShapesDream';
+import { bier, bier_empty, cleft, dream_sphinx, priest, vent } from './setShapesDream';
 import { towerHorn, towerRound, towerSpire, towerSquare } from './setShapesTower';
 import { paving } from './floors/lay';
 import { LORE_SHAPES } from './lore/index';
+import { MASS_SHAPES } from './masses/index';
 import { SCENE_SHAPES } from './scenes/index';
 import type { Rgb } from './palette';
 import { workGalley, workMole, workPier, workPile, workSkiff } from './pierShapes';
@@ -42,7 +43,7 @@ function flame(kind: LightKind, at: readonly [number, number, number], size = 0.
 const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   totem, skull_pole: skullPole, horn_tree: hornTree,
   pylon, sphinx, trilith, ziggurat, slab, hexped, idol, pipes, banner, meteor,
-  cleft, priest, vent, // round 122: the Cavern of Flame's flame and its priests' effigies; round 123: the fissures fire breaks out of
+  cleft, priest, vent, dream_sphinx, bier, bier_empty, // round 122: the Cavern of Flame's flame and its priests' effigies; round 123: the fissures fire breaks out of; 2027-01-02: what the sculptures of the Stairs stand on
   ...(__DEMO__ ? {} : { court_paving: paving }), // 2026-12-25: a court's floor, a stone at a time
   bones_laid: bonesLaid, // 2026-12-22: the dead where they fell
   bookcase, bookcase_low: bookcaseLow, bookshelf, bookpile, // round 79: a reading room's furniture
@@ -58,6 +59,7 @@ const KITS: Readonly<Record<string, (p: Prop, c: Rgb) => Piece[]>> = {
   work_pier: workPier, work_pile: workPile, work_mole: workMole, work_skiff: workSkiff, work_galley: workGalley, // the harbours' (world/piers.ts)
   ...LORE_SHAPES, // 2026-12-12: the lore pass's own (render/lore/shapes*.ts)
   ...SCENE_SHAPES, // 2026-12-25: the secrets' scenes' (render/scenes/)
+  ...(__DEMO__ ? {} : MASS_SHAPES), // 2027-01-02: what stands gathered on the lands that are not of the earth (render/masses/)
 };
 
 /** Fit a wall's render geometry to the planes shared with its neighbours. */

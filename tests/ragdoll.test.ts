@@ -27,27 +27,74 @@ const foes = ENTITIES.filter(falls).map((d) => d.id);
 describe('the slain', () => {
   it('are most of the ordinary foes', () => expect(foes.length).toBeGreaterThan(25));
 
-  it.each(foes)('%s falls, and is not thrown', (id) => {
-    const r = fell(id);
-    if (!r) return expect(dollPlan(modelOf(ENTITIES.find((e) => e.id === id)!.model!.asset))).toBeNull();
+  /** How fast the quickest part of one so tall may go, m/s: a head at the end of a falling body goes a little faster than one let fall. */
+  const most = (height: number): number => DOLL.fast[0] + DOLL.fast[1] * Math.sqrt(2 * 9.81 * height);
+
+  /** The fall of `id` by chance `seed`, struck in the trunk by the heaviest blow: how fast its quickest part went, how far its middle rose and went aside, and when it lay. */
+  function fall(id: string, seed: number, seconds: number, rate = 60) {
+    const r = fell(id, 'idle', 0, undefined, undefined, createRng(seed));
+    if (!r) return null;
     const { doll, height } = r;
     const from = doll.middle();
     doll.strike(doll.plan.bodies[doll.plan.trunk].bone, from, [0.94, 0.34, 0], PUSH.axe[1]);
     let [rise, fastest, still] = [0, 0, 0];
-    const speed = pace(doll.bodies);
-    r.step(7, (t) => {
+    const speed = pace(doll.bodies, rate);
+    r.step(seconds, (t) => {
       const m = doll.middle();
       expect(m.every(Number.isFinite)).toBe(true);
       rise = Math.max(rise, m[1] - from[1]);
       fastest = Math.max(fastest, speed());
       if (!still && doll.still) still = t;
-    });
+    }, rate);
     const to = doll.middle();
-    expect(rise).toBeLessThan(0.1 + 0.05 * height);
-    expect(Math.hypot(to[0] - from[0], to[2] - from[2])).toBeLessThan(1.2 + height * 0.7); // (as far as it is tall, and a stagger)
-    expect(fastest).toBeLessThan(DOLL.fast[0] + DOLL.fast[1] * Math.sqrt(2 * 9.81 * height)); // (a head at the end of a falling body goes a little faster than one let fall)
-    expect(to[1]).toBeGreaterThan(0);
-    expect(still).toBeGreaterThan(0);
+    r.f.world.free();
+    return { height, rise, fastest, still, aside: Math.hypot(to[0] - from[0], to[2] - from[2]), low: to[1] };
+  }
+
+  function notThrown(id: string, seed: number, rate = 60): void {
+    const r = fall(id, seed, 7, rate);
+    if (!r) return expect(dollPlan(modelOf(ENTITIES.find((e) => e.id === id)!.model!.asset))).toBeNull();
+    const its = `${id}, seed ${seed}, ${rate} pictures a second`;
+    expect(r.rise, its).toBeLessThan(0.1 + 0.05 * r.height);
+    expect(r.aside, its).toBeLessThan(1.2 + r.height * 0.7); // (as far as it is tall, and a stagger)
+    expect(r.fastest, its).toBeLessThan(most(r.height));
+    expect(r.low, its).toBeGreaterThan(0);
+    expect(r.still, its).toBeGreaterThan(0);
+  }
+
+  it.each(foes)('%s falls, and is not thrown', (id) => {
+    for (let seed = 1; seed <= 4; seed++) notThrown(id, seed);
+    notThrown(id, 5, 30);
+  }, 60000);
+
+  // Found on 2027-01-01 among some 24,000 (docs/IMPACT.md, "A step is never cut in two"): each of these broke the test above, a foot or a claw thrown, or the whole of it driven aside.
+  // The last two at 30 only once a step was cut no more, while a limb was still stopped alone where it met something, and its joints torn.
+  it.each([
+    ['winged_hybrid', 148, 60], ['winged_hybrid', 279, 60], ['winged_hybrid', 510, 60], ['yithian', 63, 60], ['elder_thing', 93, 60], ['elder_thing', 141, 60],
+    ['elder_thing', 75, 30], ['winged_hybrid', 128, 30], ['winged_hybrid', 279, 30],
+  ] as const)('%s is not thrown by the fall that once threw it (seed %i, at %i pictures a second)', (id, seed, rate) => notThrown(id, seed, rate), 60000);
+
+  it.each([60, 30])('none of 250 winged hybrids has a foot flung from under it, at %i pictures a second', (rate) => { // (on another machine a seed may be another fall, but not 250 of them: one in fifty was over the limit at 60, and one in twenty over four fifths of it at 30)
+    let [worst, near] = [0, 0];
+    for (let seed = 0; seed < 250; seed++) {
+      const r = fall('winged_hybrid', seed, 0.8, rate)!; // (its hips are on its feet after four tenths of a second)
+      worst = Math.max(worst, r.fastest / most(r.height));
+      if (r.fastest > 0.8 * most(r.height)) near++;
+    }
+    expect(worst).toBeLessThan(1);
+    expect(near).toBeLessThan(5);
+  }, 60000);
+
+  it.each([[71, 60], [111, 30], [167, 30]])('a night gaunt that comes down with one arm on a penguin is not whipped round by it (seed %i, at %i pictures a second)', (seed, rate) => { // (its claws went 10 to 14 m/s)
+    const rng = createRng(seed);
+    const one = fell('albino_penguin', 'idle', 0, undefined, undefined, rng)!;
+    one.step(5, undefined, rate);
+    const two = fell('night_gaunt', 'idle', 0, undefined, one, rng)!;
+    two.doll.strike(two.doll.plan.bodies[two.doll.plan.trunk].bone, two.doll.middle(), [0.94, 0.34, 0], PUSH.axe[1]);
+    const speed = pace(two.doll.bodies, rate);
+    let fastest = 0;
+    two.step(2, () => void (fastest = Math.max(fastest, speed())), rate);
+    expect(fastest).toBeLessThan(0.85 * most(two.height));
   }, 60000);
 
   it('comes to rest on a slope and against a wall', () => {
@@ -86,7 +133,7 @@ describe('the slain', () => {
     (g as unknown as { player: { id: number } }).player = { id: 0 };
     const heap: Fall[] = [];
     for (let i = 0; i < 10; i++) {
-      const r = fell(['ghoul', 'cthulhu_cultist'][i % 2], 'idle', 0, g, heap[0])!;
+      const r = fell(['ghoul', 'cthulhu_cultist'][i % 2], 'idle', 0, g, heap[0], createRng(i))!;
       const [x, z] = [Math.cos(i * 2.4) * 0.5 * Math.sqrt(i), Math.sin(i * 2.4) * 0.5 * Math.sqrt(i)];
       for (const b of r.doll.bodies) { const p = b.translation(); b.setTranslation({ x: p.x + x, y: p.y, z: p.z + z }, true); }
       heap.push(r);
@@ -121,37 +168,31 @@ describe('the slain', () => {
   }, 60000);
 
   it('a limb that lay over one that is taken away comes down: none is left in the air', () => { // (2026-12-30: six of these sixteen kept an arm or a leg up to 35 cm over the floor)
-    const chance = Math.random;
     let eased = 0;
-    try {
-      for (let k = 0; k < 16; k++) {
-        const rng = createRng(k * 7919 + 1);
-        Math.random = () => rng();
-        const [first, second] = [['ghoul', 'cthulhu_cultist'], ['cthulhu_cultist', 'deep_one'], ['deep_one', 'ghoul']][k % 3];
-        const one = fell(first)!;
-        one.step(6);
-        const [lower] = one.f.things;
-        const two = fell(second, 'idle', 0, undefined, one)!;
-        for (const b of two.doll.bodies) {
-          const p = b.translation();
-          b.setTranslation({ x: p.x + Math.cos(k * 2.4) * 0.9, y: p.y, z: p.z + Math.sin(k * 2.4) * 0.9 }, true); // (beside it, so that it falls half over it)
-        }
-        two.step(8);
-        const upper = [...one.f.things].find((t) => t !== lower)!;
-        const heights = (): number[] => two.doll.bodies.map((b) => b.worldCom().y);
-        const lay = heights();
-        one.f.remove(lower);
-        two.step(6);
-        const after = heights();
-        if (lay.some((y, i) => y - after[i] > 0.06)) eased++;
-        expect(two.doll.still, `the ${k}th lies again`).toBe(true);
-        one.f.rouse(upper); // (what hung in the air would fall now)
-        two.step(4);
-        const last = heights();
-        expect(Math.max(...after.map((y, i) => y - last[i])), `the ${k}th: a ${second} that lay over a ${first}`).toBeLessThan(0.08); // (of 48 the most is 6 cm, before the falls were made cheaper and since: a ghoul propped on its own arm, which shifts when it is woken)
+    for (let k = 0; k < 16; k++) {
+      const rng = createRng(k * 7919 + 1);
+      const [first, second] = [['ghoul', 'cthulhu_cultist'], ['cthulhu_cultist', 'deep_one'], ['deep_one', 'ghoul']][k % 3];
+      const one = fell(first, 'idle', 0, undefined, undefined, rng)!;
+      one.step(6);
+      const [lower] = one.f.things;
+      const two = fell(second, 'idle', 0, undefined, one, rng)!;
+      for (const b of two.doll.bodies) {
+        const p = b.translation();
+        b.setTranslation({ x: p.x + Math.cos(k * 2.4) * 0.9, y: p.y, z: p.z + Math.sin(k * 2.4) * 0.9 }, true); // (beside it, so that it falls half over it)
       }
-    } finally {
-      Math.random = chance;
+      two.step(8);
+      const upper = [...one.f.things].find((t) => t !== lower)!;
+      const heights = (): number[] => two.doll.bodies.map((b) => b.worldCom().y);
+      const lay = heights();
+      one.f.remove(lower);
+      two.step(6);
+      const after = heights();
+      if (lay.some((y, i) => y - after[i] > 0.06)) eased++;
+      expect(two.doll.still, `the ${k}th lies again`).toBe(true);
+      one.f.rouse(upper); // (what hung in the air falls now, and at once. One propped on its own arm gives way too when it is woken, slowly, by up to 33 cm in four seconds: but so does one that never lay on another)
+      two.step(0.15);
+      const last = heights();
+      expect(Math.max(...after.map((y, i) => y - last[i])), `the ${k}th: a ${second} that lay over a ${first}`).toBeLessThan(0.04); // (of 1200: over 3 cm in 46; of 300 in 98 while they were left hanging)
     }
     expect(eased, 'some did lie over it').toBeGreaterThan(5);
   }, 60000);
