@@ -54,7 +54,8 @@ interface Laid {
   sewn: number[]; // how far it is in an armhole
 }
 const kept = new WeakMap<CreatureModel, Laid>();
-function laidOn(model: CreatureModel): Laid {
+/** ...worked out once for a body (exported for whoever has it worked out before it is wanted). */
+export function laidOn(model: CreatureModel): Laid {
   const old = kept.get(model);
   if (old) return old;
   const [level] = model.lods, bone = (name: string): number => model.bones.findIndex((b) => b.name === name);

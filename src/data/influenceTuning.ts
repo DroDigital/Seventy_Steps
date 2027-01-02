@@ -59,7 +59,7 @@ export const WRONG = {
 /** The nights on which he walks in his sleep. */
 export const WALKS = {
   dark: 2, // seconds the picture is black
-  wakes: 2.4, // ...and it takes to open on his boots and to come up from them
+  wakes: 3.2, // ...and it takes to open on his boots and to come up from them
   from: 14, // metres from the sign at the least, and at the most...
   to: 26,
   far: 70, // ...and at the most for a door, which is where it is

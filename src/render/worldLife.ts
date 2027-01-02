@@ -58,6 +58,8 @@ import { createLaidLights } from './laidLights';
 import { createShutInLife } from './shutInLife';
 import { createWatchers } from './watchers';
 import { createCompany, type Company } from './company/company';
+import { createWakingView, type WakingView } from './wakingView';
+import { createWrongWindow, type WrongWindow } from './wrongWindow';
 import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
 import { createWading } from './wading';
@@ -80,6 +82,8 @@ export interface WorldLife {
   update(camera: THREE.Camera, time: number, enclosed: boolean, alpha: number, gloom?: number): void;
   readonly fauna: Fauna;
   readonly company: Company;
+  readonly wrong: WrongWindow; // (the tools)
+  readonly waking: WakingView;
   readonly foeLoot: FoeLootViews;
   /** The sky's flash and its thunder (a horror's death may call it down: render/bossDeathFx.ts). */
   readonly lightning: Lightning;
@@ -101,6 +105,8 @@ export interface LifeParts {
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
   const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
   const company = createCompany(scene, g, audio); // 2027-01-02: what comes to the investigator of itself on the road of those he stood by (docs/OUTSIDENESS.md 8.5)
+  const wrong = createWrongWindow(scene, g); // 2027-01-02: one window lit that is dark (docs/OUTSIDENESS.md 6.2)...
+  const waking = createWakingView(g); // ...and how the picture comes back when he has walked in his sleep (6.3)
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
@@ -156,16 +162,20 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   return {
     fauna,
     company,
+    wrong,
+    waking,
     foeLoot,
     lightning,
     update(camera, time, enclosed, alpha, gloom) {
       eye = camera;
+      waking.update(camera, time); // (before all that is drawn for where it stands)
       SEA.chop.value = seaChopNow(g); // the wind raises the sea, slowly (round 30; the simulation eases it, round 55: a body in the water floats on what is drawn). Before anything is set on the water: the tentacles are placed on the surface the sea is drawn at
       strikes?.update(time);
       const outside = !enclosed && !!g.overworld;
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
       company.update(camera, time, seen);
+      wrong.update(camera, time, seen);
       sky.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
       beacons.update(camera, time, !seen);

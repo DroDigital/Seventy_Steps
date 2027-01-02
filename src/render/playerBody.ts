@@ -70,13 +70,21 @@ function clothFrame(places: Float32Array, side: number, c: number, k: number, ou
   out.makeBasis(x, y, z);
 }
 
+/** How much larger than his measure somebody is drawn. */
+const tall = (root: THREE.Object3D): number => {
+  const e = root.matrixWorld.elements;
+  const size = Math.hypot(e[0], e[1], e[2]);
+  return Math.abs(size - 1) < 1e-4 ? 1 : size;
+};
+
 /** The bones of the coat from its nodes: each at its upper node, turned as the cloth there is turned from rest. `restFrames`: the same frames at rest, inverted. */
-function layCoat(coat: CoatRig, restFrames: readonly THREE.Matrix4[]): void {
+function layCoat(coat: CoatRig, restFrames: readonly THREE.Matrix4[], size: number): void {
   for (let side = 0, i = 0; side < 2; side++)
     for (let c = 0; c < COLUMNS; c++)
       for (let k = 0; k < NODES - 1; k++, i++) {
         clothFrame(coat.now, side, c, k, m);
         m.multiply(restFrames[i]);
+        if (size !== 1) m.scale(r.setScalar(size)); // (the tall man is drawn larger than he was cut)
         coat.bones[i].matrixWorld.copy(m).setPosition(s.fromArray(coat.now, 3 * ((side * COLUMNS + c) * NODES + k)));
       }
 }
@@ -113,6 +121,7 @@ function geometry(level: ModelLod, hip: number, carried: { places: Float32Array;
  * folded on an octahedron, the gloss as one at half the size. Unfolded here, for neither a texel's neighbours nor its mips may be mixed across the fold.
  */
 export function formPage(model: CreatureModel): { size: number; data: Uint8Array } {
+  if (model.meta.forms) return model.meta.forms as { size: number; data: Uint8Array }; // (a body cut from another's: tallManBody.ts)
   const { form, sheen } = model.meta.maps as Record<'form' | 'sheen', { size: number; at: number }>;
   const size = form.size, half = sheen.size;
   const ways = new Uint8Array(model.slice(form.at, size * size * 2)), gloss = new Uint8Array(model.slice(sheen.at, half * half));
@@ -243,7 +252,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);
-      layCoat(coat, restFrames);
+      layCoat(coat, restFrames, tall(f.root));
     },
   };
   skin.mesh.skin = skin;

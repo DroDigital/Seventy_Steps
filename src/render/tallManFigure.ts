@@ -7,20 +7,23 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bodyModel, pageTexture } from './figureModels';
-import type { ModelBone } from './models/modelFormat';
+import type { CreatureModel, ModelBone } from './models/modelFormat';
 import { part, skeleton, type Figure } from './figures';
+import { laidOn } from './coatTopRig';
 import { tint } from './meshKit';
 import type { Rgb } from './palette';
 import { playerSkin } from './playerBody';
 import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
-import { HIS_CUT, tallManModel } from './tallManBody';
+import { sleevesOf } from './sleeveRig';
+import { HIS_CUT, hisFront, tallManAhead, tallManModel } from './tallManBody';
 
 const FRAME = { hip: 0.92, shoulder: [0.18, 0.565], hipX: 0.11, neck: [0.64, 0], leg: 0.91, thigh: 0.42, upper: 0.3, fore: 0.28, ankle: 0.08 } as const; // investigator.ts
 const SILVER: Rgb = [0.74, 0.78, 0.84];
 const TARNISH: Rgb = [0.3, 0.32, 0.36];
 
-/** The chain, in the frame of his ribs: from the buttonhole to the pocket over his heart, and where on it the key is. */
-export const CHAIN = { from: [-0.05, -0.02, 0.152], to: [0.098, 0.022, 0.138], drop: 0.046, links: 30, key: 0.44 } as const;
+/** The chain, as high as it is over the ground and how far to his left: from the buttonhole to the pocket under his heart, and where on it the key is. */
+export const CHAIN = { from: [-0.052, 1.338], to: [0.112, 1.33], drop: 0.05, links: 38, key: 0.47 } as const;
+const RIBS = 1.22; // metres the joint of his ribs is over the ground
 const KEY = { size: 0.27 } as const; // of the Court's, which is 0.28 long
 
 const [from, turned] = [new THREE.Vector3(), new THREE.Quaternion()];
@@ -28,11 +31,8 @@ const [from, turned] = [new THREE.Vector3(), new THREE.Quaternion()];
 /** Where the chain is at `k` of its length, hanging as a chain hangs. */
 export function onChain(k: number, out: THREE.Vector3): THREE.Vector3 {
   const { from, to, drop } = CHAIN;
-  for (let i = 0; i < 3; i++) out.setComponent(i, from[i] + (to[i] - from[i]) * k);
-  const sag = 4 * k * (1 - k);
-  out.y -= drop * sag;
-  out.z += 0.006 * sag;
-  return out;
+  const [x, y] = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k - 4 * drop * k * (1 - k)];
+  return out.set(x, y - RIBS, hisFront(x, y) + 0.0035);
 }
 
 /** A small key with a fretted bow: its eye at the origin, its bit down. */
@@ -100,4 +100,21 @@ export function tallManFigure(): Figure | undefined {
   for (const m of f.materials) m.uniforms.uCharacter.value = 1;
   f.root.scale.setScalar(HIS_CUT.tall);
   return f;
+}
+
+/** Whether he can be built without a wait: `ms` of the making of his body, if not (render/actorViews.ts asks for a while before he is wanted, a little to a frame). */
+export function tallManReady(ms: number): boolean {
+  const of = bodyModel('investigator');
+  const model = of && tallManAhead(of, ms);
+  if (!of) return true; // (as anybody is built, then)
+  if (!model) return false;
+  return warmed(model);
+}
+
+let warm: { of: CreatureModel; left: (() => unknown)[] } | null = null;
+/** What else is worked out from a body but once: one thing at a call. */
+function warmed(model: CreatureModel): boolean {
+  if (warm?.of !== model) warm = { of: model, left: [() => laidOn(model), () => sleevesOf(model)] };
+  warm.left.shift()?.();
+  return !warm.left.length;
 }

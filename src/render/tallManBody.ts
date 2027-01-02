@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { formTexture } from './playerBody';
 import type { CreatureModel, ModelBone, ModelLod, ModelPage } from './models/modelFormat';
 
 /** The file's parts (tools/player/body/build.py `PIECES`). */
@@ -28,13 +29,15 @@ interface Turned extends ModelBone {
   turn: readonly [number, number, number, number];
 }
 type Three = [number, number, number];
+/** Work that is done a little at a time, with whatever it comes to at its end. */
+type Steps<T> = Generator<void, T, void>;
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
 /* The page. */
 
 /** What each texel is of: 1 wool, 2 what is sewn or buckled on it, by its colour, 3 breeches and boots, 4 gloves, 5 felt, 6 lining. 0: himself, or nothing. */
-function claims(level: ModelLod, size: number, hat: (v: number) => boolean): Uint8Array {
+function* claims(level: ModelLod, size: number, hat: (v: number) => boolean): Steps<Uint8Array> {
   const out = new Uint8Array(size * size);
   const of = (v: number, part: number): number => {
     if (part === PART.head) return hat(v) ? 5 : 0;
@@ -43,6 +46,7 @@ function claims(level: ModelLod, size: number, hat: (v: number) => boolean): Uin
     return part === PART.liningR || part === PART.liningL ? 6 : 1;
   };
   for (let i = 0; i < level.index.length; i += 3) {
+    if (i % 1500 === 0) yield;
     const [a, b, c] = [level.index[i], level.index[i + 1], level.index[i + 2]];
     const part = level.part[a];
     if (part >= PART.gear) continue;
@@ -84,10 +88,10 @@ function kept(is: number, r: number, g: number, b: number): Three {
 
 /** The front: from the overlap above the belt to the collar's root, and out over both lapels; for a height, how far it goes to his right and to his left (`x`, metres; his left is +x). */
 const FRONT = {
-  low: 1.222,
+  low: 1.192,
   high: 1.572,
-  right: [[1.222, -0.1], [1.3, -0.118], [1.38, -0.15], [1.44, -0.176], [1.5, -0.176], [1.54, -0.13], [1.572, -0.092]],
-  left: [[1.222, 0.118], [1.3, 0.13], [1.38, 0.152], [1.44, 0.172], [1.5, 0.17], [1.54, 0.128], [1.572, 0.092]],
+  right: [[1.192, -0.094], [1.222, -0.1], [1.3, -0.118], [1.38, -0.15], [1.44, -0.176], [1.5, -0.176], [1.54, -0.13], [1.572, -0.092]],
+  left: [[1.192, 0.112], [1.222, 0.118], [1.3, 0.13], [1.38, 0.152], [1.44, 0.172], [1.5, 0.17], [1.54, 0.128], [1.572, 0.092]],
   edge: [[1.2, -0.083], [1.3, -0.079], [1.42, -0.084], [1.5, -0.088], [1.572, -0.07]], // where it ends, done up over the other half
   buttons: { middle: 0.0115, apart: 0.066, wider: 0.0055, at: [1.345, 1.425, 1.502] },
   over: 0.006, // metres it lies over what is beneath
@@ -99,7 +103,7 @@ const along = (rows: readonly (readonly [number, number])[], y: number): number 
 };
 
 /** Inside the collar that is turned up, one that is closed: its foot, and its upper edge before him and behind. */
-const THROAT = { foot: 1.53, before: 1.608, behind: 1.65, middle: 0.02, wide: 0.076, deep: 0.09 } as const;
+const THROAT = { foot: 1.53, before: 1.608, behind: 1.65, middle: 0.02, wide: 0.076, deep: 0.09, back: 0.07 } as const;
 
 interface Sheet {
   at: Float32Array;
@@ -109,10 +113,17 @@ interface Sheet {
   index: number[];
 }
 
-/** How far forward the cloth of his chest stands, over a grid of `STEP` metres, with the scarf's place filled from what is about it. */
+/** How far forward the cloth of his chest stands: `lies` as it lies buttoned, and `is` as the other wears it. */
+interface Chest {
+  lies(x: number, y: number): number;
+  is(x: number, y: number): number;
+}
+const BELT = 1.208; // metres: above it there is none of the belt
+
+/** ...over a grid of `STEP` metres, with the scarf's place filled from what is about it. */
 const STEP = 0.006;
 const FIELD = { x: -0.24, y: 1.17, w: 81, h: 75 } as const;
-function chestOf(level: ModelLod, scarf: (i: number) => boolean): (x: number, y: number) => number {
+function* chestOf(level: ModelLod, scarf: (i: number) => boolean): Steps<Chest> {
   const { w, h } = FIELD;
   const z = new Float32Array(w * h).fill(NaN);
   const p = (v: number): Three => [(level.pos[3 * v] - FIELD.x) / STEP, (level.pos[3 * v + 1] - FIELD.y) / STEP, level.pos[3 * v + 2]];
@@ -120,7 +131,7 @@ function chestOf(level: ModelLod, scarf: (i: number) => boolean): (x: number, y:
     if (level.part[level.index[i]] !== PART.upper || scarf(i)) continue;
     const [a, b, c] = [p(level.index[i]), p(level.index[i + 1]), p(level.index[i + 2])];
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-    if (area <= 0) continue; // (it looks behind him)
+    if (area <= 0 || Math.min(a[1], b[1], c[1]) * STEP + FIELD.y < BELT) continue; // (it looks behind him, or is the belt)
     for (let y = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]))); y <= Math.min(h - 1, Math.max(a[1], b[1], c[1])); y++)
       for (let x = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]))); x <= Math.min(w - 1, Math.max(a[0], b[0], c[0])); x++) {
         const kb = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area, kc = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area;
@@ -132,9 +143,10 @@ function chestOf(level: ModelLod, scarf: (i: number) => boolean): (x: number, y:
   // what is open is drawn in from its edges, and then all of it lies as wool does over a shirt-front: in one sweep
   const open = z.map((v) => (Number.isNaN(v) ? 1 : 0));
   for (let i = 0; i < z.length; i++) if (open[i]) z[i] = 0.1;
-  const next = z.slice();
-  const about = (x: number, y: number): number => z[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
+  const next = z.slice(), raw = z.slice();
+  const about = (x: number, y: number, of = z): number => of[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
   for (let round = 0; round < 260; round++) {
+    if (round % 12 === 0) yield;
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const i = y * w + x;
@@ -142,26 +154,29 @@ function chestOf(level: ModelLod, scarf: (i: number) => boolean): (x: number, y:
       }
     z.set(next);
   }
-  return (x, y) => {
-    const [u, v] = [clamp((x - FIELD.x) / STEP, 0, w - 1.001), clamp((y - FIELD.y) / STEP, 0, h - 1.001)];
+  for (let i = 0; i < raw.length; i++) if (open[i]) raw[i] = z[i];
+  const read = (of: Float32Array) => (x: number, y: number): number => {
+    const [u, v] = [clamp((x - FIELD.x) / STEP, 0, w - 1.001), clamp((Math.max(y, BELT + 0.006) - FIELD.y) / STEP, 0, h - 1.001)];
     const [i, j] = [Math.floor(u), Math.floor(v)];
-    return lerp(lerp(about(i, j), about(i + 1, j), u - i), lerp(about(i, j + 1), about(i + 1, j + 1), u - i), v - j);
+    return lerp(lerp(about(i, j, of), about(i + 1, j, of), u - i), lerp(about(i, j + 1, of), about(i + 1, j + 1, of), u - i), v - j);
   };
+  return { lies: read(z), is: read(raw) };
 }
 
-/** How far the front stands over his chest at a point of it: nothing at its sides, where it goes in under the sleeve's seam, and a step where its edge lies over the other half. */
-function overAt(x: number, y: number): number {
-  const [r, l, e] = [along(FRONT.right, y), along(FRONT.left, y), along(FRONT.edge, y)];
-  const side = Math.min(smoothstep(x - r, 0, 0.022), smoothstep(l - x, 0, 0.022), smoothstep(y - FRONT.low, 0, 0.014));
-  const lap = smoothstep(x - e, -0.0035, 0.001) * 0.0055;
+/** Where the front is at a point of it: at its sides it goes in under the cloth that is there, below it goes in under the belt, and it has a step where its edge lies over the other half. */
+function frontAt(chest: Chest, x: number, y: number): number {
+  const inside = Math.min(x - along(FRONT.right, y), along(FRONT.left, y) - x);
+  const lap = smoothstep(x - along(FRONT.edge, y), -0.0035, 0.001) * 0.0055;
   let fold = 0; // where the buttons draw it
   for (const b of FRONT.buttons.at) fold += 0.0022 * Math.exp(-(((y - b) / 0.016) ** 2)) * Math.cos(clamp((x - FRONT.buttons.middle) / 0.075, -1, 1) * Math.PI);
-  return (FRONT.over + lap - fold) * side - 0.007 * (1 - side);
+  const is = chest.is(x, y);
+  const z = lerp(is - 0.004, chest.lies(x, y) + FRONT.over + lap - fold, smoothstep(inside, 0.004, 0.034));
+  return Math.max(z, lerp(is - 0.004, is + 0.0015, smoothstep(inside, 0.006, 0.013))) - 0.006 * (1 - smoothstep(y, FRONT.low, FRONT.low + 0.016));
 }
 
-function front(chest: (x: number, y: number) => number, across: number, up: number): Sheet {
+function front(chest: Chest, across: number, up: number): Sheet {
   const s: Sheet = { at: new Float32Array(3 * (across + 1) * (up + 1)), normal: new Float32Array(3 * (across + 1) * (up + 1)), uv: new Float32Array(2 * (across + 1) * (up + 1)), ao: new Float32Array((across + 1) * (up + 1)), index: [] };
-  const z = (x: number, y: number): number => chest(x, y) + overAt(x, y);
+  const z = (x: number, y: number): number => frontAt(chest, x, y);
   for (let j = 0, v = 0; j <= up; j++)
     for (let i = 0; i <= across; i++, v++) {
       const y = lerp(FRONT.low, FRONT.high, j / up);
@@ -180,13 +195,13 @@ function front(chest: (x: number, y: number) => number, across: number, up: numb
 }
 
 /** A button's low dome, and where its picture is taken from. */
-function buttons(chest: (x: number, y: number) => number, sides: number): Sheet {
+function buttons(chest: Chest, sides: number): Sheet {
   const s: { at: number[]; normal: number[]; uv: number[]; index: number[] } = { at: [], normal: [], uv: [], index: [] };
   FRONT.buttons.at.forEach((y, row) => {
     for (const side of [-1, 1]) {
       const x = FRONT.buttons.middle + side * (FRONT.buttons.apart + FRONT.buttons.wider * (row + 1));
-      const z = chest(x, y) + overAt(x, y);
-      const n = new THREE.Vector3(chest(x - 0.01, y) - chest(x + 0.01, y), chest(x, y - 0.01) - chest(x, y + 0.01), 0.02).normalize();
+      const z = frontAt(chest, x, y), lies = chest.lies;
+      const n = new THREE.Vector3(lies(x - 0.01, y) - lies(x + 0.01, y), lies(x, y - 0.01) - lies(x, y + 0.01), 0.02).normalize();
       const a = new THREE.Vector3(1, 0, 0).addScaledVector(n, -n.x).normalize(), b = new THREE.Vector3().crossVectors(n, a);
       const first = s.at.length / 3;
       const put = (r: number, out: number, k: number): void => {
@@ -210,7 +225,7 @@ function buttons(chest: (x: number, y: number) => number, sides: number): Sheet 
 
 /** The closed collar about his neck: a wall that leans out a little, a turned edge, and what of its inside one sees from above, in the dark. */
 function throat(sides: number, rows: number): Sheet {
-  const { middle, wide, deep } = THROAT;
+  const { middle, wide, deep, back } = THROAT;
   const rings = rows + 3;
   const s: Sheet = { at: new Float32Array(3 * (sides + 1) * rings), normal: new Float32Array(3 * (sides + 1) * rings), uv: new Float32Array(2 * (sides + 1) * rings), ao: new Float32Array((sides + 1) * rings), index: [] };
   for (let k = 0, v = 0; k < rings; k++)
@@ -221,7 +236,7 @@ function throat(sides: number, rows: number): Sheet {
       const wall = Math.min(1, k / rows);
       const r = k <= rows ? 1 + 0.05 * wall * wall : k === rows + 1 ? 1.01 : 0.86;
       const y = k <= rows ? lerp(THROAT.foot, top, wall) : k === rows + 1 ? top + 0.0015 : top - 0.016;
-      s.at.set([Math.sin(t) * r * wide, y, middle + Math.cos(t) * r * deep], 3 * v);
+      s.at.set([Math.sin(t) * r * wide, y, middle + Math.cos(t) * r * (Math.cos(t) > 0 ? deep : back)], 3 * v);
       const n = k <= rows ? new THREE.Vector3(Math.sin(t), -0.12 + (k === rows ? 0.7 : 0), Math.cos(t)) : k === rows + 1 ? new THREE.Vector3(Math.sin(t) * 0.1, 1, Math.cos(t) * 0.1) : new THREE.Vector3(-Math.sin(t), 0.5, -Math.cos(t));
       n.normalize().toArray(s.normal, 3 * v);
       s.uv.set([i / sides, Math.min(1, wall * 0.94 + (k > rows ? 0.03 * (k - rows) : 0))], 2 * v);
@@ -294,11 +309,36 @@ function pressed(p: THREE.Vector3): void {
 /** How much light comes to his face under it: by how high a place is, in the investigator's own measure. */
 const SHADE = { lip: 1.667, nose: 1.694, left: 0.05, sides: 0.3 } as const;
 
+/** Where his coat's front is, in his own measure: for what hangs on it (tallManFigure.ts). */
+let worn: Chest | null = null;
+export function hisFront(x: number, y: number): number {
+  return worn ? SPINE + (frontAt(worn, x / HIS_CUT.girth, y) - SPINE) * HIS_CUT.deep : 0.19;
+}
+
 let last: { of: CreatureModel; made: CreatureModel } | null = null;
 
-/** The tall man's body, of the investigator's. Kept: he is one man. */
-export function tallManModel(of: CreatureModel): CreatureModel {
+let doing: { of: CreatureModel; steps: Steps<CreatureModel> } | null = null;
+
+/** The tall man's body, of the investigator's: `for` so many milliseconds' work on it, and the body once it is whole. Kept: he is one man. */
+export function tallManAhead(of: CreatureModel, ms: number): CreatureModel | undefined {
   if (last?.of === of) return last.made;
+  if (doing?.of !== of) doing = { of, steps: making(of) };
+  const from = performance.now();
+  for (;;) {
+    const step = doing.steps.next();
+    if (step.done) {
+      doing = null;
+      last = { of, made: step.value };
+      return step.value;
+    }
+    if (performance.now() - from >= ms) return undefined;
+  }
+}
+
+/** ...all of it now. */
+export const tallManModel = (of: CreatureModel): CreatureModel => tallManAhead(of, Infinity)!;
+
+function* making(of: CreatureModel): Steps<CreatureModel> {
   const bones = of.bones as readonly Turned[];
   const hat = bones.findIndex((b) => b.name === 'hat');
   const scarfs = bones.map((b) => b.name.startsWith('scarf'));
@@ -306,7 +346,7 @@ export function tallManModel(of: CreatureModel): CreatureModel {
   const felt = (level: ModelLod, v: number): boolean => { // (some of the brim's underside goes with the head)
     if ([0, 1, 2, 3].some((k) => level.bones[4 * v + k] === hat && level.weights[4 * v + k] > 127)) return true;
     const y = level.pos[3 * v + 1];
-    return y > 1.79 || (y > 1.74 && Math.hypot(level.pos[3 * v] - HAT.x, level.pos[3 * v + 2] - HAT.z) > 0.116);
+    return y > 1.79 || (y > 1.728 && Math.hypot(level.pos[3 * v] - HAT.x, level.pos[3 * v + 2] - HAT.z) > 0.122);
   };
   const texel = (level: ModelLod, v: number): number => 4 * (Math.min(size - 1, Math.floor((level.uv[2 * v + 1] / 65535) * size)) * size + Math.min(size - 1, Math.floor((level.uv[2 * v] / 65535) * size)));
   /** Whether a face of the coat is the scarf: by what is sewn to it, or by its colour above the belt. */
@@ -323,10 +363,12 @@ export function tallManModel(of: CreatureModel): CreatureModel {
   };
 
   const cut = cuts(bones);
-  const chest = chestOf(of.lods[0], scarfOf(of.lods[0]));
+  const chest = yield* chestOf(of.lods[0], scarfOf(of.lods[0]));
   const at = new THREE.Vector3(), moved = new THREE.Vector3(), sum = new THREE.Vector3(), n = new THREE.Vector3();
 
-  const lods = of.lods.map((level, l): ModelLod => {
+  const lods: ModelLod[] = [];
+  for (const [l, level] of of.lods.entries()) {
+    yield;
     const scarf = scarfOf(level);
     const fine = [[34, 30, 12, 34, 5], [18, 16, 8, 20, 3], [9, 8, 6, 12, 2]][l];
     const sheets = [
@@ -338,7 +380,7 @@ export function tallManModel(of: CreatureModel): CreatureModel {
       for (let k = i; k < i + 3; k++) {
         const v = 3 * level.index[k], [x, y, z] = [level.pos[v], level.pos[v + 1], level.pos[v + 2]];
         const edge = l === 2 ? 0.004 : 0.016;
-        if (z < 0.02 || y < FRONT.low + edge || y > 1.535 || x < along(FRONT.right, y) + edge || x > along(FRONT.left, y) - edge) return false;
+        if (z < 0.02 || y < BELT + 0.004 || y > 1.562 || x < along(FRONT.right, y) + edge || x > along(FRONT.left, y) - edge) return false;
       }
       return true;
     };
@@ -375,6 +417,7 @@ export function tallManModel(of: CreatureModel): CreatureModel {
           made.weights[4 * to] = 255;
           continue;
         }
+        if (v % 64 === 0) yield;
         let [best, near] = [Infinity, wool[0]];
         for (const w of wool) {
           const d = (level.pos[3 * w] - s.at[3 * v]) ** 2 + (level.pos[3 * w + 1] - s.at[3 * v + 1]) ** 2;
@@ -392,6 +435,7 @@ export function tallManModel(of: CreatureModel): CreatureModel {
 
     // the shade of the brim, and then all of him to his own measure
     for (let v = 0; v < verts; v++) {
+      if (v % 2048 === 0) yield;
       at.fromArray(made.pos, 3 * v);
       const brim = made.part[v] === PART.head && felt(made, v);
       if (made.part[v] === PART.head && !brim) {
@@ -408,10 +452,10 @@ export function tallManModel(of: CreatureModel): CreatureModel {
         for (let k = 0; k < 3; k++) made.nrm[4 * v + k] = Math.round(n.getComponent(k) * 127);
       }
     }
-    return made;
-  });
+    lods.push(made);
+  }
 
-  const { page, maps } = dressed(of, chest, (level, v) => felt(level, v));
+  const { page, forms } = yield* dressed(of, chest, (level, v) => felt(level, v));
   const goes = (p: readonly number[], m: THREE.Matrix4): Three => at.fromArray(p as Three).applyMatrix4(m).toArray() as Three;
   const trunk = cut[bones.findIndex((b) => b.name === 'torso')];
   const coat = of.meta.coat as Record<'R' | 'L', Three[][]>;
@@ -422,10 +466,9 @@ export function tallManModel(of: CreatureModel): CreatureModel {
     lods,
     pages: [page],
     bones: bones.map((b, i) => ({ ...b, at: goes(b.at, cut[i]) })),
-    meta: { ...of.meta, maps: maps.meta, eyes: [right[0], right[1], left[0], left[1]].map((x) => 1000 * x), coat: { R: coat.R.map((c) => c.map((p) => goes(p, trunk))), L: coat.L.map((c) => c.map((p) => goes(p, trunk))) } },
-    slice: maps.slice,
+    meta: { ...of.meta, forms, eyes: [right[0], right[1], left[0], left[1]].map((x) => 1000 * x), coat: { R: coat.R.map((c) => c.map((p) => goes(p, trunk))), L: coat.L.map((c) => c.map((p) => goes(p, trunk))) } },
   };
-  last = { of, made };
+  worn = chest;
   return made;
 }
 
@@ -433,36 +476,33 @@ export function tallManModel(of: CreatureModel): CreatureModel {
 const BUTTON = { x: 220.5, y: 32, size: 13 } as const;
 
 /** His page, and the two beside it (which way each texel looks, and how it shines: playerBody.ts `formPage`). */
-function dressed(of: CreatureModel, chest: (x: number, y: number) => number, hat: (level: ModelLod, v: number) => boolean): { page: ModelPage; maps: { meta: unknown; slice: CreatureModel['slice'] } } {
+function* dressed(of: CreatureModel, chest: Chest, hat: (level: ModelLod, v: number) => boolean): Steps<{ page: ModelPage; forms: { size: number; data: Uint8Array } }> {
   const [level] = of.lods, from = of.pages[0], size = from.size;
   const rgba = new Uint8Array(from.rgba);
-  const { form, sheen } = of.meta.maps as Record<'form' | 'sheen', { size: number; at: number }>;
-  const ways = new Uint8Array(of.slice(form.at, form.size * form.size * 2)).slice(), gloss = new Uint8Array(of.slice(sheen.at, sheen.size * sheen.size)).slice();
-  const is = claims(level, size, (v) => hat(level, v));
+  const forms = formTexture(of).image as unknown as { data: Uint8Array; width: number };
+  const ways = forms.data.slice(), wide = forms.width;
+  const is = yield* claims(level, size, (v) => hat(level, v));
   for (let i = 0; i < is.length; i++) {
+    if (i % 65536 === 0) yield;
     if (!is[i]) continue;
     const c = kept(is[i], rgba[4 * i], rgba[4 * i + 1], rgba[4 * i + 2]);
     for (let k = 0; k < 3; k++) rgba[4 * i + k] = Math.min(255, Math.round(c[k]));
   }
   // the new cloth: the nap of the coat's own, from the broad of its skirt, and a seam a finger's breadth inside each edge
-  const nap = { x: 395, y: 146, w: 150, h: 104 };
+  const nap = { x: 152, y: 72, w: 128, h: 158 };
   const wool = (x: number, y: number, k: number, out: number): void => {
     const s = 4 * ((nap.y + (Math.floor(y / nap.h) % 2 ? nap.h - 1 - (y % nap.h) : y % nap.h)) * size + nap.x + (x % nap.w));
     for (let c = 0; c < 3; c++) rgba[out + c] = Math.min(255, Math.round(rgba[s + c] * k));
     rgba[out + 3] = rgba[s + 3];
   };
-  const look = (x: number, y: number, n: THREE.Vector3): void => { // (as two bytes folded on an octahedron; the file's rows run top first)
-    const sum = Math.abs(n.x) + Math.abs(n.y) + Math.abs(n.z);
-    let [a, b] = [n.x / sum, n.y / sum];
-    if (n.z < 0) [a, b] = [(1 - Math.abs(b)) * (a < 0 ? -1 : 1), (1 - Math.abs(a)) * (b < 0 ? -1 : 1)];
-    const at = 2 * ((form.size - 1 - y) * form.size + x);
-    ways[at] = Math.round((a + 1) * 127.5);
-    ways[at + 1] = Math.round((b + 1) * 127.5);
-    gloss[((form.size - 1 - y) >> 1) * sheen.size + (x >> 1)] = 20;
+  const look = (x: number, y: number, n: THREE.Vector3): void => {
+    for (let k = 0; k < 3; k++) ways[4 * (y * wide + x) + k] = Math.round(n.getComponent(k) * 127.5 + 127.5);
+    ways[4 * (y * wide + x) + 3] = 20;
   };
   const n = new THREE.Vector3();
-  const sheet = (on: { x: number; y: number; w: number; h: number }, paint: (u: number, v: number, n: THREE.Vector3) => number): void => {
-    for (let y = -2; y < on.h + 2; y++)
+  const sheet = function* (on: { x: number; y: number; w: number; h: number }, paint: (u: number, v: number, n: THREE.Vector3) => number): Steps<void> {
+    for (let y = -2; y < on.h + 2; y++) {
+      yield;
       for (let x = -2; x < on.w + 2; x++) {
         const [u, v] = [clamp(x / (on.w - 1), 0, 1), clamp(y / (on.h - 1), 0, 1)];
         const [px, py] = [on.x + x, on.y + y];
@@ -471,10 +511,11 @@ function dressed(of: CreatureModel, chest: (x: number, y: number) => number, hat
         wool(x + 2, y + 2, k, 4 * (py * size + px));
         look(px, py, n.normalize());
       }
+    }
   };
-  sheet(CLOTH.front, (u, v, out) => {
+  yield* sheet(CLOTH.front, (u, v, out) => {
     const x = u * 0.36 - 0.18, y = lerp(FRONT.low, FRONT.high, v), d = 0.003;
-    const z = (a: number, b: number): number => chest(a, b) + overAt(a, b);
+    const z = (a: number, b: number): number => frontAt(chest, a, b);
     out.set(z(x - d, y) - z(x + d, y), z(x, y - d) - z(x, y + d), 2 * d);
     const e = x - along(FRONT.edge, y);
     let k = 1 + 0.16 * smoothstep(e, -0.001, 0.003) * (1 - smoothstep(e, 0.003, 0.007)); // the edge, rubbed a little...
@@ -486,16 +527,11 @@ function dressed(of: CreatureModel, chest: (x: number, y: number) => number, hat
     }
     return k * lerp(1, 0.74, smoothstep(y, 1.53, 1.57)); // (the shade of the collar)
   });
-  sheet(CLOTH.throat, (u, v, out) => {
+  yield* sheet(CLOTH.throat, (u, v, out) => {
     const t = u * 2 * Math.PI - Math.PI;
     out.set(Math.sin(t), v > 0.9 ? 0.9 : -0.1, Math.cos(t));
     const seam = Math.exp(-(((v - 0.84) / 0.03) ** 2)), edge = Math.exp(-(((t - 0.16) / 0.035) ** 2)), by = Math.exp(-(((t - 0.24) / 0.03) ** 2));
     return (1 - 0.28 * seam) * (1 - 0.6 * edge) * (1 + 0.14 * by);
   });
-  const slice: CreatureModel['slice'] = (at, count) => {
-    if (at === form.at && count === ways.length) return ways.slice().buffer;
-    if (at === sheen.at && count === gloss.length) return gloss.slice().buffer;
-    return of.slice(at, count);
-  };
-  return { page: { ...from, rgba }, maps: { meta: of.meta.maps, slice } };
+  return { page: { ...from, rgba }, forms: { size: wide, data: ways } };
 }

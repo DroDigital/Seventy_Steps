@@ -57,6 +57,7 @@ import { castParts, castSkin } from './personCast';
 import { BASE } from './palette';
 import { clipOf } from './playerClips';
 import { layDown } from './company/lying';
+import { wakeBody, wakeLamp, wakeThings } from './wakingBody';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
 import { createLookUp } from './lookUp';
@@ -451,6 +452,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     if (id === g.player.id) {
       setFinaleHand(f.handL);
       layDown(f); // (in the midst of the cats he lies, and sits up: company/lying.ts)
+      wakeBody(f); // (he has walked in his sleep: wakingBody.ts)
     }
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -504,9 +506,11 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       answerStruck((v.struck ??= newAnswer()), f, felt, landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk });
       wounds.update(id, f, time, his?.drop);
     }
+    if (id === g.player.id) wakeLamp(f);
     if (pilot) swingLantern(f, v.swing, time, halted, foot, work.held); // (a companion's lantern swings as it goes, unlit: the light is the investigator's; round 116: swung from how his belt truly moves)
     v.cloth?.(time, halted, sheltered, cushion, v.sunk, (!!move && !!def?.hit) || legsThrown(v.struck));
     if (grown) growth.follow(f, grown);
+    if (id === g.player.id) wakeThings(f, dt, (x, z) => g.world.ground(x, z));
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);

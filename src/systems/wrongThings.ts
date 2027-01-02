@@ -109,7 +109,7 @@ function candidate(g: Game, kind: WrongChannel): Partial<WrongNow> & { id: strin
     case 'journal': return g.overworld!.quests.size ? pick(g, WRONG_LINES, 12, (w) => cond(w)) ?? null : null;
     case 'rumor': return pick(g, WRONG_LETTERS, 13, (w) => ((s) => !!s && demoAllows(g, s) && walked(g, s.def.region))(poiSite(w.place)) && cond(w)) ?? null;
     case 'reply': return pick(g, WRONG_REPLIES, 14, (w) => here(g, w.who) && cond(w, w.who)) ?? null;
-    case 'window': return wasShown(g, 'window') || outsideStage(g) < WRONG_WINDOW.from || !WRONG_WINDOW.lands.includes(g.overworld!.region ?? '') ? null : { id: 'window' };
+    case 'window': return isMarked() || wasShown(g, 'window') || outsideStage(g) < WRONG_WINDOW.from || !WRONG_WINDOW.lands.includes(g.overworld!.region ?? '') ? null : { id: 'window' };
     case 'mark': return influenceOf(g).mark ? null : somethingThere(g);
   }
 }

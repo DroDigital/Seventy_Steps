@@ -25,6 +25,7 @@ import type { Footing } from './playerFooting';
 import { createGrowth, createState, NO_FLOOR, type Growth } from './playerGrowth';
 import { STONE } from './stoneGaze';
 import { GAIT } from './stridePhase';
+import { GLANCE, lookAtHand } from './wakingBody';
 
 /** How he is this frame. */
 export interface GrownFrame {
@@ -42,7 +43,7 @@ export interface GrownFrame {
 /** Which of them come out of his left sleeve, and which hang under him when he rides. */
 const [SLEEVE, UNDER] = [[0, 1], [3, 5]] as const;
 /** One talk out of so many he does up his coat; how long it takes him, and by how much it is drawn to and they with it. */
-export const DONE_UP = { of: 4, in: 0.9, out: 0.7, closed: 0.8, fold: 0.6 } as const;
+export const DONE_UP = { of: 4, in: 0.9, out: 0.7, closed: 0.8, fold: 0.6, looked: 0.8 } as const;
 
 const [a, b] = [new THREE.Vector3(), new THREE.Vector3()];
 const STANDS = (c: Collider): boolean => !c.low && !c.fall;
@@ -78,6 +79,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   let [light, hand, saddle] = [0, 0, 0];
   let held = 0; // 0 to 1 the limb goes to the lantern, 1 to 2 it brings it up
   let [talk, talks, shut] = [null as number | null, 0, 0];
+  let glance = Infinity; // seconds into the look he takes at his own hand
   let doing = false;
   let shy = 0;
   const back = new Float32Array(8);
@@ -151,14 +153,16 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
     [back[4], back[5], back[6], back[7]] = [b.x - Math.sin(yaw) * 0.8, b.y - 0.42, b.z - Math.cos(yaw) * 0.8, 0.34];
   }
 
-  /** In one talk out of four he does up his coat, and they lie close. */
+  /** In one talk out of four he does up his coat, and they lie close. From the fourth stage on he looks at his own hand first (wakingBody.ts). */
   function talking(now: GrownFrame): void {
     const { listening } = g.player;
     if (listening !== talk) {
       talk = listening as number | null;
       if (talk !== null) doing = hash2(talk, ++talks, 71) * DONE_UP.of < 1 && outsideStage(g) >= 3;
+      glance = doing && talk !== null && outsideStage(g) >= 4 ? 0 : Infinity;
     }
-    const want = doing && talk !== null && !g.cutscene ? 1 : 0;
+    glance += now.dt;
+    const want = doing && talk !== null && !g.cutscene && !(glance < GLANCE * DONE_UP.looked) ? 1 : 0;
     shut = Math.min(1, Math.max(0, shut + (want ? now.dt / DONE_UP.in : -now.dt / DONE_UP.out)));
     shy = ease(shy, stirs.hides(), 8, now.dt); // (...and now and then it is they that do it, of themselves: systems/limbs.ts)
   }
@@ -175,6 +179,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
     bend(f, footing, now) {
       const n = growthNow(g);
       const { noticed } = stirs;
+      if (glance < GLANCE) lookAtHand(f, glance, talk === null || g.player.mount.active ? 0 : 1);
       if (!growth || (n.bent <= 0 && n.open <= 0 && n.first < 0 && shut <= 0 && noticed.pull < 0.002 && noticed.look < 0.002)) return;
       let s = stoops.get(f);
       if (!s) stoops.set(f, (s = newStoop()));

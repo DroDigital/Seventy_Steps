@@ -4,7 +4,7 @@
  * would rise it is dark, and he stands some way off: under the thing in the sky, on the sill of a hidden way that is his to go, before a lit door.
  *
  * The spot is found as he rests, and it is one where nothing hunts and nothing is lost: ground that holds, no post of a foe near, never after a death, never
- * with somebody in his care. Where there is none it waits for another rest, at the next stage too. The dark, his boots and the lines: render/sleepwalkView.ts, by the event `Woke`.
+ * with somebody in his care. Where there is none it waits for another rest, at the next stage too. The dark, his boots and the lines: render/wakingView.ts, by the event `Woke`.
  * Draws nothing from the game's chance. Pure: no Three.js.
  */
 
