@@ -269,13 +269,11 @@ export const MOTION: Motion = {
     idle: [{
       from: 190, to: 410,
       does: [
-        { bones: HIPS, turn: [0, 5, 0], move: [0.022, -0.004, 0], side: 'own', hold: 0.6 }, // (his weight let onto the one hip for it)
-        { bones: TRUNK, turn: [1.5, 6, -3], side: 'own', from: 0.03, hold: 0.55 },
         { bones: WORKS, turn: [0, 200, 0], side: 'own', hold: 0 },
-        { bones: ARM_L, turn: [-15, 0, 6], side: 'own', to: 0.92, hold: 0.5 },
-        { bones: FORE_L, turn: [-20, 14, -20], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
+        { bones: ARM_L, turn: [-7, 0, 2], side: 'own', to: 0.92, hold: 0.5 },
+        { bones: FORE_L, turn: [-16, 13, -14], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
         { bones: HAND_L, turn: [-8, 8, -38], side: 'own', from: 0.07, hold: 0.5 },
-        { bones: HEAD, turn: [6, 0, 11], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+        { bones: HEAD, turn: [6, 0, 9], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
       ],
     }],
     'idle@1': [{ from: 232, to: 408, does: LOOKS_IN(0, 1) }],
