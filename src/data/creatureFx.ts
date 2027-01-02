@@ -130,10 +130,10 @@ export const PICTURE_GLEAM: Readonly<Record<string, number>> = {
   ...(__DEMO__ ? {} : { // (none of these in the demo)
     pickman: 0.7,
     innsmouth_hybrid: 0.6,
-    moon_beast: 0.45,
+    moon_beast: 0.32,
     nug: 0.45,
     gyaa_yothn: 0.8,
-    ghast: 0.45,
+    ghast: 0.36,
     lilith: 0.6,
     bokrug: 0.4,
     shub_niggurath: 0.4,

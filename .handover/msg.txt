@@ -1,11 +1,13 @@
-The palest bodies' highlights open as far as they used to
+The palest bodies are as bright by lantern as they were
 
 Measured over 71 forms in the same place, the light on the bodies in their
 original pictures is the old pages' (median 1.00 by moon and by lantern, at
-the middle, the bright tenth and the brightest hundredth). Ten of the palest
-fell a step of the palette short at their brightest by lantern: their
-pictures are near white already, so nothing is left to lift in them. Their
-high lights open further now (PICTURE_GLEAM).
+the middle, the bright tenth and the brightest hundredth). Eleven of the
+palest fell a step of the palette short at their brightest: their pictures
+are near white already, so nothing is left to lift in them. Their high lights
+open further now (PICTURE_GLEAM), under a later and higher shoulder
+(PALEST_SHOULDER): the screen has one of its own behind it, and the two
+together had let nothing past five sixths of white.
 
 CREDITS.md no longer names a second coat picture that nobody wears.
 
