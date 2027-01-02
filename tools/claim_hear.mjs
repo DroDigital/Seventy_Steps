@@ -3,10 +3,11 @@
  * one of the songs of the later nights. The game's whole mix, in real time, as it goes to the loudspeakers (tools/heard.mjs); nothing is drawn, so a machine without a graphics card keeps up with it. Needs
  * Playwright (`PLAYWRIGHT_MODULE`) and `ffmpeg`; serves the tree itself. About four minutes.
  *
- *   node tools/claim_hear.mjs <out dir> [--view campus] [--before 5] [--after 40] [--away s] [--again seal:1|step:2] [--url u] [--quick]
+ *   node tools/claim_hear.mjs <out dir> [--view campus] [--walk degrees:seconds] [--before 5] [--after 40] [--away s] [--again seal:1|step:2] [--url u] [--quick]
  *
  * `<view>.wav` is the whole of it, `<view>.png` its picture, and `<view>.json` what was played in it, and the second in it of every mark: when it sets out (the crickets draw in), when they stop, when the scene begins (its second N is that plus N) and ends. What is
  * printed is which recordings were played and when, and how loud each quarter of a second was. tools/claim_film.mjs lays it under its film.
+ *   --walk    he walks to the view's place, as in tools/claim_film.mjs
  *   --away    he looks away from it at that second of the scene
  *   --again   instead of the scene, the song for the nth seal or step of the tall man's road (`again-seal-1.wav`), in the last part of a later night
  */
@@ -14,7 +15,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fileOf, ready, served, stand, viewOf } from './claim/places.mjs';
+import { fileOf, LEAD, ready, served, setOff, stand, viewOf } from './claim/places.mjs';
 import { keep, listen } from './heard.mjs';
 import { blind, made, pageOptions } from './shot_page.mjs';
 
@@ -26,6 +27,7 @@ const view = flag('--view', 'campus');
 viewOf(view); // (or it says what there is)
 const [before, after, away] = [Number(flag('--before', '5')), Number(flag('--after', '40')), Number(flag('--away', '-1'))];
 const [what, n] = flag('--again', '').split(':');
+const [degrees, seconds] = flag('--walk', '0:0').split(':').map(Number);
 const name = what ? `again-${what}-${n ?? 1}` : fileOf(view);
 mkdirSync(out, { recursive: true });
 
@@ -63,13 +65,14 @@ try {
   await ready(page);
   await stand(page, view);
   await made(page);
-  await page.evaluate((later) => {
-    window.__cam = null;
-    window.__plays = true;
+  await setOff(page, degrees, seconds);
+  await made(page);
+  await page.evaluate(async ({ what, n }) => {
     const g = window.game;
-    g.overworld.hurried = (g.overworld.hurried ?? 0) + (later ? 80 : -300); // (for the scene, earlier in the night: it has to run on; a song is heard in its last part)
-    if (later) for (const key of ['claim', 'claim.told']) g.overworld.told.add(key);
-  }, !!what);
+    g.overworld.hurried = (g.overworld.hurried ?? 0) + (what ? 80 : -300); // (for the scene, earlier in the night: it has to run on; a song is heard in its last part)
+    if (what === 'step') (await import('/src/systems/outsideLever.ts')).setStage(g, n);
+    else if (what) for (const key of ['claim', 'claim.told']) g.overworld.told.add(key);
+  }, { what, n: Number(n ?? 1) });
   await wait(9); // (the land's own beds have come by then: data/playTuning.ts `AUDIO.fade`)
   for (const end = Date.now() + 60000; Date.now() < end; await wait(0.25)) if (Date.now() - last > (loading > 0 ? 8000 : 2500)) break; // (a track that is played as it comes is never done with)
   lap('the night is heard');
@@ -96,7 +99,19 @@ try {
     };
     look();
   }, !!what);
-  await wait(before + 0.5);
+  await wait(before + 0.5 - (seconds ? LEAD : 0));
+  if (seconds) await page.evaluate(([lead, walks]) => new Promise((done) => { // (by the game's own steps, as the film counts them)
+    const key = (type) => dispatchEvent(new KeyboardEvent(type, { code: 'KeyW' }));
+    const from = window.game.frame;
+    key('keydown');
+    const look = () => {
+      const gone = (window.game.frame - from) / 60;
+      if (gone >= lead) done();
+      if (gone >= walks) key('keyup');
+      else requestAnimationFrame(look);
+    };
+    look();
+  }), [LEAD, seconds]);
   await page.evaluate(async ({ what, n }) => {
     const g = window.game;
     if (what) {

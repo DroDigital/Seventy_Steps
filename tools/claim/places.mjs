@@ -89,6 +89,27 @@ export async function stand(page, name) {
   }, { view, lens: LENS });
 }
 
+/** How many seconds he walks before it sets out for him, in the film and in the recording alike: so the steps one hears are the steps one sees. */
+export const LEAD = 3;
+
+/** Puts him back by as many seconds' walk as he is to take (`degrees` round from where the thing will hang), so that he comes to the view's place by it; the game is as one plays it from here on. */
+export async function setOff(page, degrees, seconds) {
+  await page.evaluate(async ([turn, walks]) => {
+    window.__cam = null;
+    window.__plays = true;
+    const g = window.game;
+    const me = g.ecs.c.transform.get(g.player.id);
+    me.yaw = me.prevYaw = me.yaw + (turn * Math.PI) / 180;
+    const [{ resetAim }, { PLAYER }] = [await import('/src/systems/camera.ts'), await import('/src/data/tuning.ts')];
+    const back = walks * PLAYER.walkSpeed;
+    const [x, z] = [me.pos.x - Math.sin(me.yaw) * back, me.pos.z - Math.cos(me.yaw) * back];
+    Object.assign(me.pos, { x, y: g.world.ground(x, z), z });
+    Object.assign(me.prev, me.pos);
+    resetAim(g.camera, me.yaw);
+    window.world.update(x, z, 300000);
+  }, [degrees || 0, seconds || 0]);
+}
+
 /** A lens about him, for `--close`: degrees round from before his face, metres off, metres up, where it looks (metres up him), and its width. The last three are for the ring about his feet, which is
  * whole from a minute on and stays: ask for a second after the end (80) and it is seen as it lies there in play. */
 const NEAR = { front: [24, 2.5, 1.5, 1.2, 40], face: [18, 1.25, 1.35, 1.62, 34], hand: [-38, 1.3, 1.5, 1.2, 36], side: [96, 2.9, 1.1, 1.0, 40], boots: [150, 2.2, 0.7, 0.35, 40], ring: [180, 4.4, 2.7, 0, 52], round: [55, 6.5, 2.6, 0.2, 52], off: [140, 13, 2.2, 0.5, 50] };
