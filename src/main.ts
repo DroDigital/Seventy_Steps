@@ -390,6 +390,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const under = [0, 0.14, 0.4, 0.54, 0.7].flatMap((at) => [noise('bandpass', 820, 0.11, 0.42, { at, attack: 0.08, q: 0.8 }), noise('lowpass', 420, 0.07, 0.3, { at: at + 0.05, attack: 0.05 })]); // the same few words from the other side of the sheet: each stroke swells and stops, and nothing of the nib itself comes through
   const paler = (): void => void audio.recipe('act:paler', under, { gain: CLASS_GAIN.acts });
   const dialogue = createDialogue(game, { vibration: () => settings.rumble, pen: () => void audio.recipe('act:written', nib, { gain: CLASS_GAIN.acts }), paler });
+  game.events.on('Paling', paler);
   game.events.on('Eased', ({ talk }) => void (talk || paler())); // (in a talk it is heard with what was said: ui/dialogue.ts)
   const shop = createShopMenu(game);
   const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it

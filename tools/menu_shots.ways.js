@@ -38,7 +38,10 @@ const SAVES = {
   // signed once, and since then two good things and one put right: pale lines, one struck through, and three lines hold his name
   book_pale: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'chalk_operator', 'left_gilman'].map(deedKey), stepTaken(1), keptKey('zadok'), ...['quiet_now', 'candle_kept'].map(deedKey), turnedKey('at_rest'), keptKey('casey'), declinedKey('innsmouth')] },
   // the second name, and the page does not hold it any more
-  book_loose: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman'].map(deedKey), stepTaken(1), deedKey('quiet_now'), stepTaken(2), ...['zadok', 'casey', 'surveyor'].map(keptKey)] },
+  book_loose: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman'].map(deedKey), stepTaken(1), deedKey('quiet_now'), stepTaken(2), ...['zadok', 'casey', 'surveyor', 'zann'].map(keptKey)] },
+  // signed once, and nothing done well yet; and nothing done at all
+  book_signed: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf'].map(deedKey), stepTaken(1), ...['quiet_now', 'candle_kept'].map(deedKey)] },
+  book_none: { quests: { ...MAIN }, slain: ['keziah_mason'], met: ['peaslee', 'gilman', 'elwood'], told: [CLAIM, HE_SPOKE] },
   // the second name, which still holds
   book_name: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor'].map(deedKey), stepTaken(1), stepTaken(2), keptKey('zadok')] },
   // all three steps, by his copy

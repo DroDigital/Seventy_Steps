@@ -10,12 +10,12 @@
 import { t } from '../core/i18n';
 import { keyLayout, keyName } from '../core/bindings';
 import { deviceInUse } from '../core/device';
-import { PAD_HELD } from '../core/input';
+import { PAD_HELD, PAD_WITH } from '../core/input';
 import { padFamily, type PadFamily } from '../core/padFamily';
 import type { PadButtonName } from '../core/padMap';
 import { padInHand } from '../core/pads';
 
-export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'salt' | 'pour' | 'oil' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
+export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'salt' | 'pour' | 'oil' | 'interact' | 'map' | 'journal' | 'mount' | 'limb' | 'pause' | 'back';
 
 type Printed = Readonly<Record<PadButtonName, string>>;
 const XBOX: Printed = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: 'View', start: 'Menu', l3: 'L3', r3: 'R3', up: 'D-pad ↑', down: 'D-pad ↓', left: 'D-pad ←', right: 'D-pad →' };
@@ -29,7 +29,7 @@ const PRINTED: Readonly<Record<PadFamily, Printed>> = {
 };
 /** The button of each act (core/input.ts reads them so; tests/buttonNames.test.ts holds the two to each other). */
 const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> = {
-  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', salt: 'right', pour: 'up', oil: 'right', interact: 'a', mount: 'l3',
+  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', salt: 'right', pour: 'up', oil: 'right', interact: 'a', mount: 'l3', limb: 'l3',
   map: 'select',
   journal: 'start', // the pad has no button to spare: the pause menu holds it
   pause: 'start',
@@ -38,6 +38,8 @@ const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> 
 
 /** The acts that are a button held (core/input.ts `PAD_HELD`), and are named so. */
 const HELD: ReadonlySet<Act> = new Set(PAD_HELD.map(([held]) => held));
+/** The acts that are a button pressed while another is held down, by that other. */
+const WITH: ReadonlyMap<Act, Act> = new Map(PAD_WITH.map(([act, held]) => [act, held]));
 
 /** What is printed on a button of the pad in hand, or of a `family`. */
 export const padButton = (button: PadButtonName, family: PadFamily = padFamily(padInHand())): string => PRINTED[family][button];
@@ -73,6 +75,8 @@ export function padName(act: Act, family: PadFamily = padFamily(padInHand())): s
   if (act === 'move') return t('pad.moveStick');
   if (act === 'look') return t('pad.lookStick');
   const button = padButton(BUTTON_OF[act], family);
+  const held = WITH.get(act);
+  if (held) return `${padName(held, family)} + ${button}`;
   return HELD.has(act) ? t('pad.held', { button }) : button;
 }
 /** The same in its two pieces, for a cap too narrow for one line: the button, and how it is pressed where it is not tapped ("hold"; '' where it is). */

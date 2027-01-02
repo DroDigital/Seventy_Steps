@@ -69,6 +69,11 @@ const STATES = {
   book_pale: (l) => l.book('book_pale'),
   book_loose: (l) => l.book('book_loose'),
   book_copy: async (l) => { await l.book('book_copy'); l.foot(); await l.wait(300); },
+  book_goes: async (l) => { await l.book('book_signed', 'open', l.eased); await l.wait(3600); }, // what has changed since it was last held open changes before his eyes: here it has
+  book_goes_first: (l) => l.book('book_signed', 'open', l.eased, 150), // ...and here it has not yet
+  book_goes_half: (l) => l.book('book_signed', 'open', l.eased, 900),
+  book_slipped: async (l) => { await l.book('book_loose', 'open', l.slept); await l.wait(2600); }, // a step that let go in the night
+  book_none: async (l) => { await l.book('book_none', 'none'); }, // and the journal before there is anything in it
   book_lines: async (l) => { await l.book('book_pale'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); }, // (it opens at its end)
   book_journal: (l) => l.book('book_pale', 'journal'),
   book_sign: (l) => l.book('book_name', 'sign'),
@@ -120,7 +125,7 @@ const STATES = {
   says_tapped: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit3'); await l.tap('KeyE'); }, // only tapped: "hold"
   says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }, 'morgan'); await l.toList(); }, // a trader's, with the wares in it
   says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first answer that is remembered
-  says_paled: async (l) => { l.saved('book_pale'); l.g.overworld.told.delete('reply:herrero.bottle.pour_away'); l.lampSays({ questions: [{ ...l.question(l.lamp.replies), id: 'bottle', replies: l.question(l.lamp.replies).replies.map((r, k) => (k ? r : { ...r, id: 'pour_away' })) }] }, {}, 'herrero'); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first line that goes pale, for something well done
+  says_paled: async (l) => { l.saved('book_pale'); l.g.overworld.told.delete('reply:herrero.bottle.pour_away'); l.lampSays({ questions: [{ ...l.question(l.lamp.replies), id: 'bottle', replies: l.question(l.lamp.replies).replies.map((r, k) => (k ? r : { ...r, id: 'pour_away', good: 3 })) }] }, {}, 'herrero'); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first line that goes pale, for something well done
   says_put_right: async (l) => { for (const k of ['deed:at_rest', 'deed:chalk_operator']) l.g.overworld.told.add(k); l.lampSays({}, { name: l.story('The Night Operator'), title: l.story('Arkham Telephone Exchange') }, 'operator'); await l.toList(); }, // what is taken back at a lit door (data/asks/waysBack.ts)
   says_line: async (l) => { l.lampSays({ inquiries: [l.inquiry(0)] }, { lines: [l.lamp.long, l.lamp.lines[0]] }); await l.allSaid(); }, // the longest line, with its key
   seen: async (l) => { l.lampSays({}, { lines: [l.seen(l.lamp.seen), l.lamp.lines[0]] }); await l.allSaid(); }, // what the investigator sees
@@ -290,7 +295,8 @@ function overruns() {
     if (size < 12.99 && words) said.push(`${size}px: ${what}`);
     if (!words || !/[\p{L}\p{N}]/u.test(n.textContent) || n.closest(':disabled, .off, [aria-disabled=true]')) continue; // (marks, and what cannot be chosen, may stand back)
     const stands = contrast(n, style.color);
-    if (stands < (size >= 24 ? 3 : 4.5)) said.push(`hard to read, ${stands.toFixed(1)}:1 (${size}px): ${what}`);
+    if (stands < (size >= 24 || n.closest('.entry.pale') ? 3 : 4.5)) // (a line of the book that has gone pale is meant to be: it is read on the paper held close)
+      said.push(`hard to read, ${stands.toFixed(1)}:1 (${size}px): ${what}`);
   }
   return [...new Set(said)].slice(0, 14);
 }

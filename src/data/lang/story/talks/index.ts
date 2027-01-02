@@ -25,6 +25,9 @@ import { GENERAL_TALK } from './general';
 import { NURSE_TALK } from './nurse';
 import { BARZAI_TALK } from './barzai';
 import { PARKER_TALK } from './parker';
+import { B67_TALK } from './b67';
+import { DE_MARIGNY_TALK } from './de_marigny';
+import { ZEBULON_TALK } from './zebulon';
 import { AKELEY_TALK } from './akeley';
 import { AMMI_TALK } from './ammi';
 import { ASSISTANT_TALK } from './assistant';
@@ -91,6 +94,9 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   nurse: NURSE_TALK,
   barzai: BARZAI_TALK,
   parker: PARKER_TALK,
+  b67: B67_TALK,
+  de_marigny: DE_MARIGNY_TALK,
+  zebulon: ZEBULON_TALK,
   akeley: AKELEY_TALK,
   ammi: AMMI_TALK,
   assistant: ASSISTANT_TALK,

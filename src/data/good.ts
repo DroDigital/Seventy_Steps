@@ -16,21 +16,30 @@ import { askedKey, declinedKey, keptKey, laidKey, replyKey } from './outsideKeys
 import { PLACE_PEOPLE } from './placePeople';
 import { QUESTS } from './quests';
 
-/** By the key it is kept by. */
-let all: ReadonlyMap<string, number> | null = null;
+/** What a good thing was, for whoever reads on the page since when a line of it has been pale: said to somebody, somebody brought through, his courtesy turned down, a thing set down where it should be. */
+export type GoodThing = { kind: 'said' | 'kept'; who: string } | { kind: 'declined' | 'laid' };
+interface Good {
+  off: number; // what it takes off
+  was: GoodThing;
+}
 
-function gather(): ReadonlyMap<string, number> {
-  const by = new Map<string, number>();
+/** By the key it is kept by. */
+let all: ReadonlyMap<string, Good> | null = null;
+
+function gather(): ReadonlyMap<string, Good> {
+  const by = new Map<string, Good>();
   const people = [...Object.entries(ASKS), ...PLACE_PEOPLE.map((p) => [p.id, p.asks] as const)];
-  const replies = people.flatMap(([who, asks]) => asks.questions.flatMap((q) => q.replies.map((r) => ({ r, key: replyKey(who, q.id, r.id) }))));
-  for (const [who, asks] of people) for (const q of asks.inquiries) if (q.good) by.set(askedKey(who, q.id), q.good);
-  for (const { r, key } of replies) if (r.good) by.set(key, r.good);
+  const replies = people.flatMap(([who, asks]) => asks.questions.flatMap((q) => q.replies.map((r) => ({ who, r, key: replyKey(who, q.id, r.id) }))));
+  for (const [who, asks] of people) for (const q of asks.inquiries) if (q.good) by.set(askedKey(who, q.id), { off: q.good, was: { kind: 'said', who } });
+  for (const { who, r, key } of replies) if (r.good) by.set(key, { off: r.good, was: { kind: 'said', who } });
   for (const { r, key } of replies) if (r.keeps && r.keeps !== key && by.has(r.keeps)) by.delete(key); // (one thing that is asked at two times, and kept as the same answer: it is good once)
-  for (const { stages } of Object.values(QUESTS)) for (const { goal } of stages) if (goal.kind === 'lay') for (const l of goal.at) if (l.good) by.set(laidKey(goal.thing, l.id), l.good);
-  for (const id of CARE_IDS) by.set(keptKey(id), GOOD.kept);
-  for (const d of Object.values(DEEDS)) if (d.realm) by.set(declinedKey(d.realm), GOOD.declined);
+  for (const { stages } of Object.values(QUESTS)) for (const { goal } of stages) if (goal.kind === 'lay') for (const l of goal.at) if (l.good) by.set(laidKey(goal.thing, l.id), { off: l.good, was: { kind: 'laid' } });
+  for (const id of CARE_IDS) by.set(keptKey(id), { off: GOOD.kept, was: { kind: 'kept', who: id } });
+  for (const d of Object.values(DEEDS)) if (d.realm) by.set(declinedKey(d.realm), { off: GOOD.declined, was: { kind: 'declined' } });
   return by;
 }
 
 /** How much something that was said or done takes off: 0 for whatever is not one of these. */
-export const goodOf = (key: string): number => (all ??= gather()).get(key) ?? 0;
+export const goodOf = (key: string): number => (all ??= gather()).get(key)?.off ?? 0;
+/** What it was. */
+export const goodThing = (key: string): GoodThing | undefined => (all ??= gather()).get(key)?.was;

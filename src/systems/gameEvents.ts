@@ -5,6 +5,7 @@ import type { V3 } from '../core/geom';
 import type { HandedPage, Stage } from '../data/asks/types';
 import type { CareId } from '../data/careFolk/types';
 import type { LootId } from '../data/foeLoot';
+import type { LimbKind, LimbWhy } from '../data/limbBlows';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
 import type { LanternOilId } from '../data/lanternOils';
@@ -38,7 +39,7 @@ export type NoticeMark =
   | 'moon' | 'book' | 'chart' | 'laurel' | 'pair' | 'cog' | 'quill' | 'door' | 'wheel' | 'gate' | 'time' | 'key' | 'hand' | 'light' | 'salts' | 'sound';
 
 export interface GameEvents {
-  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; light?: boolean; keen?: boolean; silver?: boolean; move?: string }; // move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; light: the lantern's, that sears; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
+  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; light?: boolean; keen?: boolean; silver?: boolean; move?: string; limb?: LimbKind }; // limb: struck by a limb on the investigator (limbs.ts); move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; light: the lantern's, that sears; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
   StrikeWarned: { at: V3; radius: number; frames: number }; // a ring of light marks ground where a bolt will fall (systems/skyStrikes.ts; round 52)
   StrikeLanded: { at: V3; radius: number }; // the bolt falls
@@ -63,12 +64,13 @@ export interface GameEvents {
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from
-  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'lantern' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
+  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'lantern' | 'limb'; why?: LimbWhy }; // (why: a limb on the investigator does not do as it is asked, and for what reason: limbs.ts) 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
   SaltChosen: { salt: SaltId | null }; // 2026-12-23: which salt goes in the next flask of oil (null: none)
   LanternOilChosen: { oil: LanternOilId | null }; // 2026-12-28: which oil is to be poured into the lantern (null: none, and the hand works its hood): lanternOil.ts
   LanternFed: { oil: LanternOilId | null; was: LanternOilId | null }; // ...what burns in it from now (null: plain oil again, `was` burnt out)...
   LanternHooded: { hooded: boolean }; // ...and its hood drawn down over the flame, or opened
   Bared: { entity: Entity; flushed: boolean }; // the light of the oil of Ibn Ghazi has fallen on what was unseen, or lay in wait (`flushed`: turned out of hiding)
+  LimbGoes: { entity: Entity; kind: LimbKind; target: Entity | null; paid?: boolean }; // 2027-01-02: a limb on the investigator goes out, asked or not (limbs.ts); paid: with his blood, for there was too little of the mind
   Died: { entity: Entity; killer: Entity | null; at: V3 };
   Fell: { entity: Entity; at: V3; frames: number; sea?: boolean }; // the investigator goes over an edge: the fall begins, and ends in Died `frames` later (systems/falls.ts; round 54)
   FloorTremor: { at: V3; strength: number }; // a weakened section of Azathoth's floor shudders locally
@@ -160,7 +162,8 @@ export interface GameEvents {
   Turned: { id: string; stage: Stage; before: Stage }; // ...turned
   Signed: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // one of its three steps taken
   Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage; slipped?: true }; // ...undone; `slipped`: nobody did it, the page did not hold it any more, and it let go at a rest (book.ts)
-  Eased: { by: number; stage: Stage; before: Stage; talk?: true }; // something good was done, and took so much out of the last lines of the page (outsideness.ts `keepGood`; 2026-12-29)
+  Eased: { key: string; by: number; stage: Stage; before: Stage; talk?: true }; // something good was done, and took so much out of the last lines of the page (outsideness.ts `keepGood`; 2026-12-29); `key`: what it is kept by
+  Paling: Record<string, never>; // the page is held open, and lines of it go pale before his eyes (ui/bookPage.ts; 2027-01-02)
   Copied: { whose: 'his' | 'mine' }; // the tall man's fair copy of the page counts from now on, or the page as it is (fairCopy.ts)
   HandOpened: { stage: Stage }; // the hand was opened at the foot of the throne: all three steps are struck (outsideness.ts), and the stage after it
   StoodBy: { who: string }; // somebody was stood by

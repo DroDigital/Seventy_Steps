@@ -59,6 +59,7 @@ const STATES = {
   uneasy: { place: 'dream', run: async (l) => { l.mind(58); await l.pass(6); } },
   fractured: { place: 'dream', run: async (l) => { l.mind(33); await l.pass(7); } },
   fractured_deep: { place: 'dream', run: async (l) => { l.mind(18); l.g.player.laudanum = 0; await l.pass(7); } },
+  full_grown: { place: 'night', run: async (l) => { l.grown(); l.body(0.8, 0.7); await l.wait(900); } }, // (every level bought: the two vessels at their longest)
   unmoored: { place: 'lattice', run: async (l) => { l.mind(9); l.body(0.7, 0.8); await l.pass(9); }, strip: { at: [0, 150, 300, 450, 600, 750, 900, 1050, 1400, 1800, 2400, 3000], clip: TOP_LEFT, rate: 0.5, before: async (l) => { l.mind(9); await l.pass(9); }, go: () => undefined } },
   jolt: { place: 'dream', run: async (l) => { l.mind(76); await l.pass(3); await l.lose(24); await l.wait(220); }, strip: { at: [0, 100, 250, 400, 550, 700, 850, 1000, 1150, 1300, 1600, 2000], clip: TOP_LEFT, before: async (l) => { l.mind(76); await l.pass(3); }, go: (l) => l.lose(24) } },
   breaking: { place: 'dream', run: async (l) => { l.mind(44); await l.pass(6); await l.lose(8); await l.wait(700); }, strip: { at: [0, 100, 250, 400, 550, 700, 850, 1000, 1150, 1300, 1600, 2000], clip: TOP_LEFT, before: async (l) => { l.mind(44); await l.pass(6); }, go: (l) => l.lose(8) } },
@@ -132,6 +133,7 @@ const STATES = {
   // the right side
   compass: { place: 'night', run: async (l) => { l.at('hub_quad', 14, 0.9); await l.chart(); await l.wait(500); } },
   compass_quest: { place: 'street', run: async (l) => { l.g.overworld.quests.set('sleepers', 9); l.g.overworld.quests.set('witch_house', 1); await l.chart(); l.clock.skip(9500); await l.wait(500); } },
+  no_way: { place: 'street', run: async (l) => { l.g.overworld.met.add('carter'); l.g.overworld.quests.set('sleepers', 9); l.g.overworld.quests.set('witch_house', 1); await l.chart(); l.clock.skip(9500); await l.wait(500); } }, // (no road out is ready yet: the line under the goal)
   quest_new: { place: 'street', run: async (l) => { l.g.overworld.quests.set('sleepers', 9); l.g.overworld.quests.set('witch_house', 1); await l.chart(); await l.wait(900); }, strip: { at: [0, 200, 450, 800, 1300], clip: RIGHT, before: (l) => l.chart(), go: (l) => { l.g.overworld.quests.set('sleepers', 9); l.g.overworld.quests.set('witch_house', 1); } } },
   nearer: { place: 'street', run: async (l) => { l.g.overworld.quests.set('sleepers', 9); l.g.overworld.quests.set('witch_house', 4); await l.chart(); await l.wait(900); } },
   loot: { place: 'street', run: async (l) => { Object.assign(l.g.player, { oil: 5, reagent: 3, rounds: 15, echoes: 1240 }); l.g.mind.insight = 6; await l.wait(300); l.looted('oil', 0, 0, true); l.looted('reagent', 1); l.looted('rounds', 3); l.looted('gold', 1, 400); l.looted('leaf', 2); await l.wait(700); } },

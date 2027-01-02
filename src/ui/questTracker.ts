@@ -66,7 +66,10 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   line.className = 'line';
   goal.append(line);
   const main = createWay(box);
-  const after = part('after', box); // that nothing is ready for the end of it yet
+  const after = part('after', box); // that nothing is ready for the end of it yet, and under it where that is written (a narrow picture has no room for either: hudCss.ts)
+  const notYet = document.createElement('span');
+  const readIt = document.createElement('span');
+  after.append(notYet, readIt);
   after.style.display = 'none';
   const other = part('other', box); // what to turn to instead
   other.style.display = 'none';
@@ -113,7 +116,11 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
           instead = turn?.at ?? null;
           const unready = !lead.road && !!lead.quest && !!QUESTS[lead.quest]?.main && noWayYet(g); // (2026-12-28: from Carter's first talk on; systems/roads.ts)
           setStyle(after, 'display', unready ? 'block' : 'none');
-          if (unready) setText(after, tr('hud.track.noWay'));
+          if (unready) {
+            const [said = '', where = ''] = tr('hud.track.noWay').split(' · ');
+            setText(notYet, said);
+            setText(readIt, where);
+          }
           if (`${lead.title}|${words}` !== key) {
             const moves = key.startsWith(`${lead.title}|`) && box.style.opacity !== '0' && line.textContent !== '';
             [key, since] = [`${lead.title}|${words}`, now]; // a first sight stands out, and so does a stage that moves on

@@ -221,7 +221,8 @@ const QUEST = `
 [data-hud] .track .way svg{display:block;flex:none;overflow:visible;fill:currentColor;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000)}
 [data-hud] .track[data-new='1'] .title{color:${BRIGHT}}
 [data-hud] .track[data-new='1'] .rule{transform:none}
-[data-hud] .track .after{margin-top:6px;font-size:14px;line-height:19px;color:${DIM};text-wrap:balance}
+[data-hud] .track .after{margin-top:6px;font-size:14px;line-height:19px;color:${DIM}}
+[data-hud] .track .after span{display:block;text-wrap:balance}
 [data-hud] .track .other{margin-top:12px}
 [data-hud] .track .other .heading{font-size:13px;line-height:18px;color:${GOOD}}
 [data-hud] .track .other .name{font-size:14px;line-height:20px;color:${INK}}`;
@@ -285,6 +286,7 @@ const NARROW = `
 [data-narrow] [data-hud] .horror{width:100%}
 [data-narrow] [data-hud] .horror .name{font-size:24px;line-height:30px}
 [data-narrow] [data-hud] .track{width:min(210px,32%);margin-top:-9px}
+[data-narrow] [data-hud] .track .after{display:none!important}
 [data-narrow] [data-hud] .track .title{font-size:14px;line-height:18px}
 [data-narrow] [data-hud] .track .rule{margin:3px 0}
 [data-narrow] [data-hud] .track .goal{font-size:14px;line-height:18px}

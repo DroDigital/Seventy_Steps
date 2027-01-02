@@ -11,7 +11,7 @@ import { press, scriptedGame, steps } from './helpers';
 import { stepGame } from '../src/systems/game';
 
 /** What was refused as `action` was pressed once and let play out. */
-function refusedBy(action: ActionId, set: (g: Game) => void): GameEvents['Refused'][] {
+function refusedBy(action: Exclude<ActionId, 'rhythm'>, set: (g: Game) => void): GameEvents['Refused'][] {
   const { g } = scriptedGame();
   set(g);
   const log: GameEvents['Refused'][] = [];

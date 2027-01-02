@@ -9,6 +9,7 @@ import type { Entity } from '../core/ecs';
 import { KEEN } from '../data/tuning';
 import { WEAPONS, type Keen } from '../data/weapons';
 import { isHorror, type Game } from './components';
+import { takeOpening } from './openings';
 import { asSeat, isPilot } from './seats';
 
 /** What a critical strike of `of` weighs on `target`, times the blow. */
@@ -20,5 +21,9 @@ export function keenRoll(g: Game, attacker: Entity, target: Entity, of: Keen): n
   return keenWeight(g, target, of);
 }
 
-/** The same, for the weapon in `attacker`'s hand (1 for anyone but the investigator and a companion). */
-export const keenBlow = (g: Game, attacker: Entity, target: Entity): number => (isPilot(g, attacker) ? keenRoll(g, attacker, target, WEAPONS[asSeat(g, attacker, () => g.player.weapon)].keen) : 1);
+/** The same, for the weapon in `attacker`'s hand (1 for anyone but the investigator and a companion). What a limb of his has opened it finds for certain (openings.ts). */
+export function keenBlow(g: Game, attacker: Entity, target: Entity): number {
+  if (!isPilot(g, attacker)) return 1;
+  const { keen } = WEAPONS[asSeat(g, attacker, () => g.player.weapon)];
+  return takeOpening(g, target) ? keenWeight(g, target, keen) : keenRoll(g, attacker, target, keen);
+}

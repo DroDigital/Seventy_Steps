@@ -723,7 +723,7 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
       "The gentleman in B-67 still speaks of Thursday. When there is a step on the gravel he stops in the middle of a word, and listens.": "Der Herr in B-67 spricht noch immer vom Donnerstag. Wenn ein Schritt auf dem Kies zu hören ist, bricht er mitten im Wort ab und lauscht.",
       "At the Winged Ones' Roost a cylinder stands apart from the others, with its lid off. The paste on the label has dried by now.": "Im Horst der Geflügelten steht ein Zylinder abseits von den anderen, ohne Deckel. Der Leim am Etikett ist inzwischen getrocknet.",
       "On Thursdays somebody goes walking in the hills of Vermont, very civil, with his boots laced the wrong way round. It is only ever for an hour.": "Donnerstags geht in den Hügeln von Vermont jemand spazieren, sehr höflich und mit verkehrt geschnürten Stiefeln. Es ist immer nur für eine Stunde.",
-      "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it.": "Henry Akeley steht für Donnerstag auf keiner Liste. Der Herr in B-67 hatte ihnen gesagt, er sei schüchtern, und sie waren sehr nett deswegen.",
+      "Henry Akeley is on nobody's list for Thursday. The gentleman in B-67 had told them that he was shy, and they were very nice about it.": "Henry Akeley steht für Donnerstag auf keiner Liste. Der Herr in B-67 hatte ihnen gesagt, er sei schüchtern, und sie nahmen es sehr nett auf.",
       "There is a cylinder at the Winged Ones' Roost with the label scraped off. They have been told that somebody is fond of walking.": "Im Horst der Geflügelten steht ein Zylinder, von dem das Etikett abgekratzt ist. Man hat ihnen gesagt, dass jemand gern zu Fuß geht.",
     },
     fr: {
@@ -749,10 +749,10 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
       "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Etienne de Marigny fand seinen Regenschirm wieder, im Fuß der Uhr, wo er ihm abhandengekommen war. Er war nass.",
     },
     fr: {
-      "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Etienne de Marigny a sorti deux verres à côté de son horloge, à La Nouvelle-Orléans. Il s'attend à entendre beaucoup parler des quarante autres lignes.",
-      "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.": "Le parchemin de Carter est posé près d'une haute horloge, à La Nouvelle-Orléans, et Etienne de Marigny n'en lit pas un mot. Il y est dit comment on revient.",
-      "A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.": "Un monsieur s'est présenté chez Etienne de Marigny, à La Nouvelle-Orléans, et savait lire le parchemin. Il a bien fallu le faire entrer. Il a gardé ses gants.",
-      "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Etienne de Marigny a retrouvé son parapluie, dans le pied de l'horloge où il l'avait perdu. Il était mouillé.",
+      "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Étienne de Marigny a sorti deux verres à côté de son horloge, à La Nouvelle-Orléans. Il s'attend à entendre beaucoup parler des quarante autres lignes.",
+      "Carter's parchment lies beside a tall clock in New Orleans, and Etienne de Marigny cannot read a word of it. It says how one comes back.": "Le parchemin de Carter est posé près d'une haute horloge, à La Nouvelle-Orléans, et Étienne de Marigny n'en lit pas un mot. Il y est dit comment on revient.",
+      "A gentleman called on Etienne de Marigny in New Orleans, and could read the parchment. He had to be asked in. He kept his gloves on.": "Un monsieur s'est présenté chez Étienne de Marigny, à La Nouvelle-Orléans, et savait lire le parchemin. Il a bien fallu le faire entrer. Il a gardé ses gants.",
+      "Etienne de Marigny found his umbrella again, in the foot of the clock where he had lost it. It was wet.": "Étienne de Marigny a retrouvé son parapluie, dans le pied de l'horloge où il l'avait perdu. Il était mouillé.",
     },
     es: {
       "Etienne de Marigny has put out two glasses beside his clock in New Orleans. He expects to hear a good deal about the other forty lines.": "Etienne de Marigny ha puesto dos copas junto a su reloj, en Nueva Orleans. Espera oír hablar mucho de los otros cuarenta renglones.",

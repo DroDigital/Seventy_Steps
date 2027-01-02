@@ -18,7 +18,8 @@ import { joinCompanion } from '/src/systems/coop.ts';
 import { REGIONS } from '/src/data/regions.ts';
 import { explore, revealRegion } from '/src/systems/exploration.ts';
 import { CLOCK } from '/src/data/lifeTuning.ts';
-import { RENDER, SANITY, SIM } from '/src/data/tuning.ts';
+import { LEVELS, RENDER, SANITY, SIM } from '/src/data/tuning.ts';
+import { healthAt, staminaAt } from '/src/systems/levelWorth.ts';
 import { fovOf, placeCamera } from '/src/render/followCamera.ts';
 import { advance, startMove } from '/src/systems/actions.ts';
 import { loseSanity } from '/src/systems/sanity.ts';
@@ -139,6 +140,12 @@ export async function startLab() {
   l.choose = (times) => { for (let i = 0; i < times; i++) nextLanternOil(l.g); };
   l.pour = (id) => { l.g.player.lantern.pouring = id; pourLantern(l.g); };
   l.mind = (sanity) => Object.assign(l.g.mind, { sanity, band: BANDS.find(([, floor]) => sanity > floor)[0] });
+  l.grown = () => { // every level there is, bought
+    const levels = { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max };
+    Object.assign(g.player.levels, levels);
+    g.ecs.c.health.get(g.player.id).max = healthAt(levels.vigour);
+    g.ecs.c.stamina.get(g.player.id).max = staminaAt(levels.endurance);
+  };
   l.body = (hp, stamina) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; h.hp = hp * h.max; if (stamina !== undefined) s.value = stamina * s.max; };
   l.grown = (vigour, endurance) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; Object.assign(l.g.player.levels, { vigour, endurance }); h.max = h.hp = 160 + 16 * vigour; s.max = s.value = 100 + 8 * endurance; };
   /** A blow taken or dealt, told as combat.ts tells it. */

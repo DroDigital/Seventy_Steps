@@ -5,17 +5,19 @@
  * what was well done since has taken the ink out of the last lines before it. How it is drawn is ui/bookPage.ts's. Pure: no Three.js.
  */
 
-import { story, t } from '../core/i18n';
+import { localeId, story, t } from '../core/i18n';
 import { DEEDS } from '../data/deeds';
+import { goodThing } from '../data/good';
 import { OUTSIDE, WEIGHT } from '../data/outside';
 import { slippedKey } from '../data/outsideKeys';
 import { getRegion } from '../data/regions';
-import { letGoNow } from './book';
+import { speakerDef } from '../data/speakers';
+import { changed, letGoNow } from './book';
 import type { Game } from './components';
 import { ended } from './endings';
 import { byHis } from './fairCopy';
 import { canSayName } from './byHand';
-import { heldBy, heraldOpen, lastStep, lineOf, outsideness, pageLines, signed } from './outsideness';
+import { heldBy, heraldOpen, lastStep, lineOf, outsideness, pageLines, signed, type Line } from './outsideness';
 import { inWords } from './roads';
 import { wanting } from './steps';
 
@@ -26,7 +28,9 @@ export interface PageLine {
   ink: number; // how much of it is left (0..1): what is wholly gone can still be read
   struck: boolean;
   step?: true; // one of the three steps: written larger
-  note?: string; // what stands small beside it
+  slipped?: true; // ...that is struck out, and not by him
+  note?: string; // what stands small beside it: since when it has been pale, or that he does not remember it
+  was?: { ink: number; struck: boolean }; // as it stood when he last held the page open, where it has changed since
 }
 
 export interface BookPage {
@@ -71,17 +75,46 @@ export function bookFoot(g: Game): string[] {
   return [...holdLines(g), ...roomLines(g)];
 }
 
+/** Names one after another, as the language chosen joins them; the article of one that does not begin the sentence is a small one. */
+const ARTICLE = /^(The|Der|Die|Das|Le|La|Les|L['’]|El|Los|Las)(?=[ \p{Lu}])/u;
+const namesOf = (names: readonly string[]): string =>
+  new Intl.ListFormat(localeId(), { type: 'conjunction' }).format(names.map((n, i) => (i ? n.replace(ARTICLE, (a) => a.toLowerCase()) : n)));
+
+/** Since when a line has been pale: who had an answer of him, who came through, what else was well done; and that this is what it did. */
+function sinceWhen(line: Line): string | undefined {
+  const was = (line.struck ? [] : (line.by ?? [])).map((key) => goodThing(key));
+  const said: string[] = [];
+  for (const kind of ['said', 'kept'] as const) {
+    const names = [...new Set(was.flatMap((w) => (w && 'who' in w && w.kind === kind ? [speakerDef(w.who)?.name ?? ''] : [])))];
+    const known = names.filter(Boolean).map((n) => story(n));
+    if (known.length) said.push(t(known.length > 1 ? `book.since.${kind}All` : `book.since.${kind}`, { name: namesOf(known) }));
+    else if (names.length) said.push(t('book.since.some'));
+  }
+  for (const kind of ['declined', 'laid'] as const) if (was.some((w) => w?.kind === kind)) said.push(t(`book.since.${kind}`));
+  return said.length ? [...said, t('book.since.pale')].join(' ') : undefined;
+}
+
+const inkOf = (l: Line): number => (l.step || l.struck || !l.weight ? 1 : l.left / l.weight);
+
 /** The page as it stands. Null before there is anything on it. */
 export function bookPage(g: Game): BookPage | null {
   const lines = pageLines(g);
   if (!g.overworld || !lines.length) return null;
   const { told } = g.overworld;
+  const old = changed(g);
   return {
     title: bookTitle(g),
     ...(byHis(g) && { head: t('book.copy') }),
-    lines: lines.map((l): PageLine => l.step
-      ? { text: t(`book.step${l.step}`), ink: 1, struck: l.struck, step: true, ...(l.struck && told.has(slippedKey(l.step)) && { note: t('book.slipped') }) }
-      : { text: story(lineOf(g, l.deed!)), place: placeName(DEEDS[l.deed!]?.realm), ink: l.struck || !l.weight ? 1 : l.left / l.weight, struck: l.struck }),
+    lines: lines.map((l): PageLine => {
+      const before = old?.find((o) => (l.step ? o.step === l.step : o.deed === l.deed));
+      const was = before && (inkOf(before) !== inkOf(l) || before.struck !== l.struck) ? { ink: inkOf(before), struck: before.struck } : undefined;
+      const slipped = l.step && l.struck && told.has(slippedKey(l.step));
+      const note = slipped ? t('book.slipped') : sinceWhen(l);
+      return {
+        ...(l.step ? { text: t(`book.step${l.step}`), step: true } : { text: story(lineOf(g, l.deed!)), place: placeName(DEEDS[l.deed!]?.realm) }),
+        ink: inkOf(l), struck: l.struck, ...(slipped && { slipped }), ...(note && { note }), ...(was && { was }),
+      };
+    }),
     foot: [...bookFoot(g), ...(signed(g, 1) || __DEMO__ || ended(g) ? [] : [t('ways.if')])],
     small: t('book.word'),
   };

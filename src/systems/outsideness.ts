@@ -29,6 +29,7 @@ export interface Line {
   weight: number; // what it weighed when it was written: nothing, for a door past those that count
   left: number; // and what is left of it: less than that, and the ink has gone pale
   struck: boolean; // put right; or, of a step, undone
+  by?: readonly string[]; // the good things that took something out of it, by the keys they are kept by
 }
 
 interface Measure {
@@ -75,6 +76,7 @@ function readPage(told: ReadonlySet<string>): Line[] {
     for (let k = lines.length - 1; good > 0 && k >= 0; k--) {
       const line = lines[k]!;
       const off = line.deed ? Math.min(good, line.left) : 0; // (what he signed is not made paler by anything: it holds, or it lets go)
+      if (off) line.by = [...(line.by ?? []), key];
       line.left -= off;
       good -= off;
     }
@@ -124,6 +126,9 @@ export const outsideness = (g: Told): number => measure(g).sum;
 export const outsideStage = (g: Told): Stage => measure(g).stage;
 /** The page itself, as it counts now, in the order in which it was written. */
 export const pageLines = (g: Told): readonly Line[] => measure(g).lines;
+
+/** The page as it would stand without these keys of what has been told: as it stood before they came (book.ts `changed`). */
+export const pageWithout = (g: Told, keys: ReadonlySet<string>): readonly Line[] => weigh(new Set([...(g.overworld?.told ?? [])].filter((k) => !keys.has(k)))).lines;
 
 /** The thing in the night sky has been seen. */
 export const claimed = (g: Told): boolean => !!g.overworld?.told.has(CLAIM);
@@ -232,7 +237,7 @@ export function keepGood(g: Game, key: string, talk = false): number {
   told.add(key);
   remeasure(g);
   const now = measure(g);
-  if (goodOf(key) && now.sum < before.sum) g.events.emit('Eased', { by: before.sum - now.sum, stage: now.stage, before: before.stage, ...(talk && { talk }) });
+  if (goodOf(key) && now.sum < before.sum) g.events.emit('Eased', { key, by: before.sum - now.sum, stage: now.stage, before: before.stage, ...(talk && { talk }) });
   return Math.max(0, before.sum - now.sum);
 }
 

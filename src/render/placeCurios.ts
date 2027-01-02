@@ -12,6 +12,7 @@ import type { ErrandForm } from './errandCurios';
 import { cyl, gem, jitter, rivet } from './lootKit';
 import { box, tint } from './meshKit';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
+import { khephnesCase } from './placeThings/case';
 
 type XY = readonly [number, number];
 type Line = readonly XY[];
@@ -515,4 +516,5 @@ export const PLACE_FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>
       pose: { way: 'stand', spin: 'sway', from: 0.2, pitch: 0.86, fill: 1.0 }, size: 1.7, on: 'stone',
     };
   },
+  khephnes_case: khephnesCase,
 };

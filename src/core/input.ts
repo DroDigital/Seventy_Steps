@@ -17,7 +17,7 @@ import { PAD_BUTTON } from './padMap';
 import { activePad, recalibratePads, takeResync } from './pads';
 import { createTapHold } from './tapHold';
 
-export const BUTTONS = ['light', 'heavy', 'dodge', 'block', 'parry', 'shoot', 'reload', 'lock', 'item', 'heal', 'throw', 'salt', 'pour', 'oil', 'interact', 'mount'] as const;
+export const BUTTONS = ['light', 'heavy', 'dodge', 'block', 'parry', 'shoot', 'reload', 'lock', 'item', 'heal', 'throw', 'salt', 'pour', 'oil', 'interact', 'mount', 'limb'] as const;
 export type Button = (typeof BUTTONS)[number];
 export type Buttons = Record<Button, boolean>;
 
@@ -49,6 +49,7 @@ export const noButtons = (): Buttons => ({
   oil: false,
   interact: false,
   mount: false,
+  limb: false,
 });
 
 const noFrames = (): Record<Button, number> => Object.fromEntries(BUTTONS.map((b) => [b, 0])) as Record<Button, number>;
@@ -58,15 +59,20 @@ export function emptyInput(): InputFrame {
 }
 
 /** The buttons the keyboard presses, by the action whose key presses them. */
-const KEYED: readonly (readonly [Action, Button])[] = [['dodge', 'dodge'], ['shoot', 'shoot'], ['reload', 'reload'], ['lock', 'lock'], ['heal', 'heal'], ['item', 'item'], ['throw', 'throw'], ['salt', 'salt'], ['pour', 'pour'], ['oil', 'oil'], ['interact', 'interact'], ['mount', 'mount']];
+const KEYED: readonly (readonly [Action, Button])[] = [['dodge', 'dodge'], ['shoot', 'shoot'], ['reload', 'reload'], ['lock', 'lock'], ['heal', 'heal'], ['item', 'item'], ['throw', 'throw'], ['salt', 'salt'], ['pour', 'pour'], ['oil', 'oil'], ['interact', 'interact'], ['mount', 'mount'], ['limb', 'limb']];
 /** A key that opens a screen, which lets the mouse go at once: it must not ask for the mouse first, or a late grant leaves the screen open with the cursor captured. */
 const opensScreen = (code: string): boolean => code === keyLayout.map || code === keyLayout.journal;
 const keyButton = (code: string): Button | undefined => KEYED.find(([a]) => keyLayout[a] === code)?.[1];
-/** Standard-mapping pad: RB light, RT heavy, LB block, LT parry, B dodge, X revolver, d-pad left its reload, Y Reagent, d-pad down Laudanum, d-pad up a flask of oil (held: the lantern's oil poured, or its hood worked), d-pad right the salt that goes in it (held: the oil that is to go into the lantern), R3 lock-on, A interact. */
-export const PAD: Readonly<Record<Button, number>> = { light: PAD_BUTTON.rb, heavy: PAD_BUTTON.rt, block: PAD_BUTTON.lb, parry: PAD_BUTTON.lt, dodge: PAD_BUTTON.b, shoot: PAD_BUTTON.x, reload: PAD_BUTTON.left, lock: PAD_BUTTON.r3, heal: PAD_BUTTON.y, item: PAD_BUTTON.down, throw: PAD_BUTTON.up, salt: PAD_BUTTON.right, pour: PAD_BUTTON.up, oil: PAD_BUTTON.right, interact: PAD_BUTTON.a, mount: PAD_BUTTON.l3 };
+/** Standard-mapping pad: RB light, RT heavy, LB block, LT parry, B dodge, X revolver, d-pad left its reload, Y Reagent, d-pad down Laudanum, d-pad up a flask of oil (held: the lantern's oil poured, or its hood worked), d-pad right the salt that goes in it (held: the oil that is to go into the lantern), R3 lock-on, L3 the mount (the guard held: the other hand), A interact. */
+export const PAD: Readonly<Record<Button, number>> = { light: PAD_BUTTON.rb, heavy: PAD_BUTTON.rt, block: PAD_BUTTON.lb, parry: PAD_BUTTON.lt, dodge: PAD_BUTTON.b, shoot: PAD_BUTTON.x, reload: PAD_BUTTON.left, lock: PAD_BUTTON.r3, heal: PAD_BUTTON.y, item: PAD_BUTTON.down, throw: PAD_BUTTON.up, salt: PAD_BUTTON.right, pour: PAD_BUTTON.up, oil: PAD_BUTTON.right, interact: PAD_BUTTON.a, mount: PAD_BUTTON.l3, limb: PAD_BUTTON.l3 };
 
 /** The acts that are a pad's button held, each with the act that is its tap (tapHold.ts): every button of the pad was taken when the lantern's oils came (2026-12-28). */
 export const PAD_HELD: readonly (readonly [held: Button, tap: Button])[] = [['pour', 'throw'], ['oil', 'salt']];
+
+/** The acts that are a pad's button pressed while another is held, each with that other and with what the button is by itself (2027-01-02: the other hand, on the guard and the left stick). */
+export const PAD_WITH: readonly (readonly [act: Button, held: Button, alone: Button])[] = [['limb', 'block', 'mount']];
+/** Frames after the guard is let go in which the two still count as pressed together. */
+const TOGETHER = 8;
 
 /** The buttons the game reads as held (guard, and the dodge that sprints): every other acts on its press alone, so one that stays down for seconds is stuck. */
 const HOLDS: ReadonlySet<Button> = new Set<Button>(['dodge', 'block']);
@@ -135,6 +141,7 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
   let stickArmed = true;
   let keySwitch: -1 | 0 | 1 = 0;
   const heldFor = noFrames();
+  const chords = PAD_WITH.map(([act, held, alone]) => ({ act, held, alone, since: Infinity, as: null as Button | null }));
   let lastPad: PadState | null = null;
 
   const press = (b: Button): void => {
@@ -345,6 +352,13 @@ export function createInput(canvas: HTMLCanvasElement, free: () => boolean = () 
         const heard = two.of.step(padHeld[two.tap]);
         padHeld[two.held] &&= heard === 'held';
         padHeld[two.tap] = heard === 'tap';
+      }
+      for (const c of chords) {
+        c.since = padHeld[c.held] ? 0 : c.since + 1;
+        const on = padHeld[c.alone] || padHeld[c.act];
+        if (!on) c.as = null;
+        else c.as ??= c.since <= TOGETHER ? c.act : c.alone; // (what it was as it went down it is until it comes up)
+        [padHeld[c.act], padHeld[c.alone]] = [c.as === c.act, c.as === c.alone];
       }
       for (const b of BUTTONS) {
         if (HOLDS.has(b) || !(held[b] || padHeld[b])) heldFor[b] = 0;

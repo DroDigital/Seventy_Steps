@@ -10,8 +10,11 @@ import { getEntity } from '../data/registry';
 import { REGIONS } from '../data/regions';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { rhythmRests } from '../systems/limbs';
+import { outsideStage } from '../systems/outsideness';
 import type { Banner } from './banner';
 import { oilChosen, oilRefused, oilTurns, type LanternLine } from './lanternWords';
+import { fill } from './glyphs';
 import { createQuestNews } from './noticeFade';
 import type { Say } from './notices';
 
@@ -66,6 +69,21 @@ export function createHudNews(g: Game, say: Say, great: Pick<Banner, 'show'>, tr
   on('LanternOilChosen', () => ofLantern(oilChosen(g)));
   on('LanternFed', (e) => ofLantern(oilTurns(g, e.oil)));
   on('Refused', (e) => void (e.entity === g.player.id && e.want === 'lantern' && ofLantern(oilRefused(g))));
+  on('Refused', (e) => { // (the other hand does not do as it is asked: why, and for how long)
+    if (e.entity === g.player.id && e.why) say(t(`limb.no.${e.why}`, { n: rhythmRests(g) }), { mark: 'hand', stead: 'limb' });
+  });
+  const learnt = (key: string, words: string): void => { // (what it is asked with, once it can be asked: said in the first fight after that)
+    const told = g.overworld?.told;
+    if (!told || told.has(key)) return;
+    told.add(key);
+    say(fill(words), { mark: 'hand', must: true });
+  };
+  on('Hit', (e) => {
+    if (__DEMO__ || (e.attacker !== g.player.id && e.target !== g.player.id)) return;
+    const stage = outsideStage(g);
+    if (stage >= 4) learnt('limb:key', t('limb.key'));
+    if (stage >= 5) learnt('limb:keyAll', t('limb.keyAll'));
+  });
   on('RestRefused', () => say(t('hud.noRest'), { mark: 'elder', tone: 'ill' }));
   on('TalkRefused', () => say(t('hud.noTalk'), { mark: 'pair', tone: 'ill' })); // (somebody at a place, while one is hunted: systems/npcs.ts)
   on('Notice', ({ text, must, mark, tale }) => say(text, { must, mark, ...(tale && { tone: 'tale' as const }) }));

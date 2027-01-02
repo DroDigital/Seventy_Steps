@@ -44,7 +44,7 @@ export const CUES: Handlers = {
   Reloading: (e, g) => ({ sound: 'reload', at: at(g, e.entity) }),
   Reloaded: (e, g) => ({ sound: 'cylinder', at: at(g, e.entity) }),
   DryFire: (e, g) => ({ sound: 'dry', at: at(g, e.entity) }),
-  Refused: (e, g) => ({ sound: e.want === 'stamina' ? 'breathless' : 'noneLeft', at: at(g, e.entity), gain: 0.8 }),
+  Refused: (e, g) => (e.want === 'limb' ? inside('refused') : { sound: e.want === 'stamina' ? 'breathless' : 'noneLeft', at: at(g, e.entity), gain: 0.8 }),
   LevelReady: () => inside('ready'),
   Died: (e, g) => (e.entity === g.player.id ? inside('death') : null),
   Echoes: (e) => (e.change === 'recovered' ? inside('echoes') : null),
