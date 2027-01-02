@@ -24,3 +24,7 @@
 - New test tests/bossLeads.test.ts being written (turn lead, stagger onset, step aside).
 - [3rd start] another went on from here: reading the diff, running tests/bossLeads.test.ts
 - COMMITTED step 2 (treads, dunwich gaze, serpent slips, reaction blend, tests/bossLeads.test.ts: 134 pass; on the judged engine 74 of them fail). NEXT: films of every named body before/after (F folder), full tests in halves, BOSS_MOTION.md, answer.
+- FILMS F/ (film/round2/F): turn_a..f.png (clip | judged | now, all 23 bodies named for turn:own) looked at: every head/top leads; only Ghatanothoa still doubtful (front arms flat under it at 38-61) -> looking closer.
+- Ghatanothoa top view (F/ghat2.png): the ring stays strewn all round now (judged: collapsed under it). Turn DONE for all 23. Next: F/dodge_*.png, then F/stag_*.png.
+- F/dodge_a..d.png looked at (14 named bodies): good: Shub, Yig, Outsider, Nyarl_e, High Priest_e, Dagon, Zkauba_e, Whisperer, pit thing, Orne. STILL WRONG: Hypnos' near arm shoots out stiff at 8-17 (softs over his own evade clip); Nyarlathotep and Hutchinson: the skirt is kicked wide at 8 (feet spread: push/reach should shrink with `slips`); Terrible Old Man leaps (lower/shorter?). Mending these.
+- dodge: SLIP.near (reach shrinks with slips), low .2, heeds .18, Hutchinson slips .45, Old Man slips .5 (+ aside bow todo): good; Hypnos arm still out 70 deg: finding out which layer (arm.mjs /home/user/ss_e3 dodge ... DROP=)

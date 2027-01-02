@@ -77,14 +77,14 @@ index 7253628e0..82f09374f 100644
    swells: [{ bones: EGG, much: 0.045, every: 2.7, late: 0.18 }],
    soft: [
 diff --git a/src/data/motion/bosses/edward_hutchinson.ts b/src/data/motion/bosses/edward_hutchinson.ts
-index 59dbcaa94..9376374c0 100644
+index 59dbcaa94..17ab5a122 100644
 --- a/src/data/motion/bosses/edward_hutchinson.ts
 +++ b/src/data/motion/bosses/edward_hutchinson.ts
 @@ -59,6 +59,7 @@ export const MOTION: Motion = {
    breath: { every: 5.4, chest: 1.7, shoulders: 1.8, winded: 0.9 },
    shift: { every: [7, 13], over: 2, far: 0.014, list: 1.8, turn: 1.6 },
    gaze: { chest: 0.08, yaw: 60, up: 38, down: 34, hz: 0.75 },
-+  slips: 0.6, // (he steps out of the way of it with his robe about his feet, and does not leap)
++  slips: 0.45, // (he steps out of the way of it with his robe about his feet, and does not leap)
    casts: {
      much: 1,
      step: 0,
@@ -428,6 +428,22 @@ index 836d9ad52..b16e0094b 100644
    adds: {
      walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
        { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
+diff --git a/src/data/motion/bosses/terrible_old_man.ts b/src/data/motion/bosses/terrible_old_man.ts
+index b8bdae694..9546a67de 100644
+--- a/src/data/motion/bosses/terrible_old_man.ts
++++ b/src/data/motion/bosses/terrible_old_man.ts
+@@ -78,6 +78,11 @@ export const MOTION: Motion = {
+   carriage: { hips: 5, chest: 5, list: 5, sway: 0.016, bob: 0.01, arms: 2, elbow: 2 },
+   breath: { every: 3.4, chest: 2.8, shoulders: 4, winded: 1.1 },
+   shift: { every: [3.2, 7], over: 1.5, far: 0.025, list: 3.8, turn: 3.2 },
++  slips: 0.5, // (he hobbles out of its way bent over his cane, his feet under him: an old man does not leap)
++  aside: [
++    { bones: TRUNK, turn: [8, 0, 0], side: 'own', from: 0, to: 0.92, hold: 0.4 },
++    { bones: HEAD, turn: [-13, 0, 0], side: 'own', from: 0.04, to: 1, hold: 0.4 }, // (and has his eye on you the while)
++  ],
+   gaze: { chest: 0.14, yaw: 54, up: 40, down: 28, hz: 0.9 },
+   casts: {
+     much: 1,
 diff --git a/src/data/motion/bosses/umr_at_tawil.ts b/src/data/motion/bosses/umr_at_tawil.ts
 index 6c8921b0a..f1d8ad0f3 100644
 --- a/src/data/motion/bosses/umr_at_tawil.ts
@@ -453,7 +469,7 @@ index ce3b7feb2..6245a5e24 100644
      idle: hangs(262, 440, 1),
      'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..5e9cf7c02 100644
+index 97c32ae04..212c485ee 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
 @@ -60,6 +60,7 @@ export const FEET = {
@@ -477,7 +493,7 @@ index 97c32ae04..5e9cf7c02 100644
  } as const;
  
  /**
-@@ -212,33 +217,48 @@ export const SLIP = {
+@@ -212,33 +217,49 @@ export const SLIP = {
    carried: 14,
    far: 3.2, // metres it is carried
    strides: 8, // of its legs: further than this it cannot step, and springs
@@ -500,7 +516,8 @@ index 97c32ae04..5e9cf7c02 100644
 -  high: [0.16, 0.13] as const, // of the leg: how high the lowest of it is carried over the ground
 -  flat: 4, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown)
 +  high: [0.13, 0.11] as const, // of the leg: how high the lowest of it is carried over the ground
-+  low: 0.35, // ...and how much of that is left for one who throws nothing of himself into it (`Motion.slips`)
++  low: 0.2, // ...and how much of that is left for one who throws nothing of himself into it (`Motion.slips`)...
++  near: 0.3, // ...and of how far off its feet are put, and how far it is pushed: under a robe to the floor they stay together, or they kick it wide
 +  treads: 0.35, // and how much less, of one that takes the whole of it in a stride
 +  flat: [2.2, 4] as const, // how soon it is up there, and how late it leaves it: the more the sooner (2: a ball that is thrown). The one behind is still on its toes as it is drawn after him
    tips: [38, -10] as const, // degrees its heel is up: the foot behind trails its toes, the one before it comes down heel first
@@ -509,7 +526,7 @@ index 97c32ae04..5e9cf7c02 100644
 -  behind: 0.17, // of the height: how far its hips may be behind where the simulation has it as it drives itself off (it cannot be struck then)
 -  springs: 26, // how quickly its posture follows these, radians a second
 +  staff: { push: 0.32, soon: 0.07, trails: -0.1, high: 0.12, tips: 16 }, // a cane is no foot: it is leant on till the body has gone so far (of the arm and the cane); it is caught up at once (seconds), and its tip trails after its hand (of the arm and the cane, and degrees)
-+  heeds: 0.5, // of one that has a clip for it: how much of its going aside what hangs from it feels, for the clip has the most of that
++  heeds: 0.35, // of one that has a clip for it: how much of what hangs from it swings after it, for the clip has the most of that: an arm had it twice over, and shot out
 +  own: 36, // frames over which it does what is its own in it (`Motion.aside`): what comes last is still on its way home as it stands
 +  springs: 44, // how quickly its posture follows these, radians a second
    hips: 0.35, // of what its chest does, how much its hips do
@@ -542,7 +559,7 @@ index 97c32ae04..5e9cf7c02 100644
    },
  } as const;
  
-@@ -249,6 +269,9 @@ export const GAZE = {
+@@ -249,6 +270,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -898,7 +915,7 @@ index dd6e62af6..9a5601d49 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..1044515b4 100644
+index 501b14c52..81948936e 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -936,7 +953,7 @@ index 501b14c52..1044515b4 100644
    const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
    const fallen = motion.falls ? createFallen(model, motion.falls) : null; // what comes off it, and lies where it fell
    const buried = createBuried(model, rig); // what of it lies in the ground cannot turn there
-@@ -240,6 +243,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -240,13 +243,17 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    const onLegs = motion.steps && !motion.serpent && !motion.sole ? createOnLegs(model, rig, motion, idle) : null; // what of it is not to go into the ground (a mass lies on it)
    const plunge = motion.plunges ? createPlunge(model, motion.plunges, root) : null; // where it goes down into the ground
    const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
@@ -944,7 +961,9 @@ index 501b14c52..1044515b4 100644
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
    const beside = motion.rig?.beside && rig.hips >= 0 ? besideOf(model, motion.rig.beside, [rig.hips, ...rig.trunk]) : null;
-@@ -247,6 +251,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+-  let slips = 0; // how far it is about a step aside
++  let slips = 0; // how far it is about a step aside...
++  let leaps = 0; // ...and about one that it has a clip for
    let stageNow = 0;
    let [stepsFree, standing] = [true, true]; // it is about no blow of its own; it does nothing but stand
    const quickest = walkClip ? Math.max(0.5, (model.clips.get('run') ?? walkClip).stride * 60 / (model.clips.get('run') ?? walkClip).frames) : 1;
@@ -953,7 +972,7 @@ index 501b14c52..1044515b4 100644
    let drawnAt = -Infinity;
    let legsAre = ''; // what its legs were about when last drawn
    let rate = 0; // the turns a second its walk's loop goes round
-@@ -306,6 +312,17 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -306,6 +313,17 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
      return [-x, -z];
    };
  
@@ -971,7 +990,7 @@ index 501b14c52..1044515b4 100644
    const stoodAt = (i: number): readonly [number, number] => stood.feet[i].mid;
  
    return {
-@@ -359,7 +376,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -359,7 +377,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
      },
      wheel(clip, cycle, dt, begins) {
        const gait = gaitOf(model, rig, clip, false);
@@ -980,15 +999,18 @@ index 501b14c52..1044515b4 100644
        const from = begins && feet ? wheelsFrom(gait, rig, Math.sign(wheel.round) || 1) : cycle;
        return from + Math.sign(wheel.round) * wheel.rate * dt;
      },
-@@ -415,6 +432,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -415,8 +433,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          [alive, held, within, still, eased, walks, busy, acts] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0, now.clip || now.act ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
          calm(hurt);
 +        reels = 0;
          stillSlip(slip);
-         slips = 0;
+-        slips = 0;
++        slips = leaps = 0;
          Object.assign(heft, createHeft());
-@@ -459,6 +477,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+         if (dart) Object.assign(dart, createDart());
+         if (passing) passing.live = false;
+@@ -459,6 +478,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        taking.spent = cast ? now.frame > cast.to + STRIKE.after : !!blows?.length && now.frame > blows[blows.length - 1][1] + STRIKE.after * 0.5;
        taking.soon = cast ? Math.max(0, cast.from - now.frame) / 60 : soonOf(blows, now.frame);
        taking.reels = !!now.clip && !now.strikes;
@@ -997,12 +1019,13 @@ index 501b14c52..1044515b4 100644
        taking.living = living;
        taking.strike = strike;
        taking.bowed = now.bowed;
-@@ -469,15 +489,26 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -469,15 +490,27 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        // the sum of what is asked of it
        clearPosture(posture);
        clearLay(lay);
 -      stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, now.slip !== null && now.slip < SLIP.carried);
 +      const leapt = now.clip && clipBase(now.clip.name) === 'evade' ? (now.frame * SLIP.frames) / now.clip.frames : null; // (some have a leap of their own)
++      leaps += ((leapt !== null ? 1 : 0) - leaps) * near((leapt !== null ? 0.02 : 0.12) * root, dt);
 +      const rides = strides || serpent ? now.slip : null;
 +      const felt = leapt ?? rides ?? (place ? now.slip : null);
 +      stepHeft(heft, pace, gone.left / Math.max(dt, 1e-4), gone.ahead / Math.max(dt, 1e-4), fresh ? 0 : dt, height, root, manner.lean ?? null, quickest, felt !== null ? 'steps' : now.slip !== null && now.slip < SLIP.carried ? 'springs' : null, !!manner.gaze && rig.head >= 0);
@@ -1028,7 +1051,7 @@ index 501b14c52..1044515b4 100644
        laySlip(posture, rig, slip, free * (manner.slips ?? 1), height, hurt.level);
        if (steps) {
          posture.hips[1] += pace.hips * living;
-@@ -512,7 +543,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -512,7 +545,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -1037,7 +1060,7 @@ index 501b14c52..1044515b4 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -529,6 +560,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -529,6 +562,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        setDown?.clear(lay, posture.move, clipStand, rig);
        layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
        if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root, now.words && wordsOf(now.words.clip));
@@ -1045,7 +1068,7 @@ index 501b14c52..1044515b4 100644
        if (adds) {
          const { act, words } = now;
          const always = strikes ? alive * within * (1 - now.bowed) : able;
-@@ -555,7 +587,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -555,7 +589,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
          const footing: Footing = {
            loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
@@ -1054,7 +1077,12 @@ index 501b14c52..1044515b4 100644
          };
          legsAre = legsDo;
          feet.place(clipStand, footing, pace, gone, dt);
-@@ -571,13 +603,14 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -567,17 +601,18 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+       // and the whole laid, from its root down
+       place?.rock(lay, posture.move, clipStand);
+       place?.haul(lay, now.dying, !!now.clip);
+-      const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)); // (what hangs from one that falls dead still follows it down)
++      const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)) * (1 - leaps * (1 - SLIP.heeds)); // (what hangs from one that falls dead still follows it down)
        gather(made, lay);
        for (let i = 0; i < n; i++) {
          if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);
@@ -1070,7 +1098,7 @@ index 501b14c52..1044515b4 100644
          if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
          const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
          layOn(model, pose, stand, i, lay);
-@@ -585,7 +618,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -585,7 +620,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        }
        pose.strikes = !!now.clip && now.strikes;
        if (serpent) {
@@ -1079,7 +1107,7 @@ index 501b14c52..1044515b4 100644
        }
        if (beside) layBeside(beside, model, pose, clipStand, stand);
        air?.lay(pose, clipStand, stand, airing);
-@@ -595,7 +628,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -595,7 +630,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        const room = Math.min(onLegs?.(pose, clipStand, stand, alive) ?? Infinity, belly?.room ?? Infinity);
        legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
@@ -1144,7 +1172,7 @@ index e9d7113f4..f32e41499 100644
        speed += (along - speed) * near(0.05, dt);
        if (now.fresh) { // as his clip has it
 diff --git a/src/render/models/life/slip.ts b/src/render/models/life/slip.ts
-index 7f1a0c449..904bd0673 100644
+index 7f1a0c449..9dd5fd576 100644
 --- a/src/render/models/life/slip.ts
 +++ b/src/render/models/life/slip.ts
 @@ -1,11 +1,17 @@
@@ -1239,7 +1267,7 @@ index 7f1a0c449..904bd0673 100644
      if (!s.on || (far > 1e-4 && frame < SLIP.carried)) {
        const [x, z] = far > 1e-4 ? [went.left / far, went.ahead / far] : pace.speed > 0.1 ? [pace.left / pace.speed, pace.ahead / pace.speed] : way;
        const by = s.on ? near(0.03, dt) : 1;
-@@ -78,14 +112,19 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -78,14 +112,20 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
        for (let i = 0; i < leads.length; i++) leads[i] = even ? i % 2 : (leads[i] - least) / apart;
      }
      s.live = true;
@@ -1249,6 +1277,7 @@ index 7f1a0c449..904bd0673 100644
 +    [lag[0], lag[1]] = [behind * way[0], behind * way[1]];
 +    let last: number = SLIP.gathers;
 +    const picks = (SLIP.low + (1 - SLIP.low) * Math.min(1, much)) * (1 - SLIP.treads * s.steps); // (one who will not be seen to leap hardly lifts his feet, nor does one that only steps)
++    const spans = SLIP.near + (1 - SLIP.near) * Math.min(1, much);
      rig.legs.forEach((leg, i) => {
        if (!leg.side) { // a cane
 -        const { soon, trails, high, tips } = SLIP.staff;
@@ -1264,14 +1293,14 @@ index 7f1a0c449..904bd0673 100644
          skim.high[i] = high * leg.length * flight(w);
          skim.tip[i] = tips * DEG * Math.sin(Math.PI * w);
          [skim.through[i], skim.left[i]] = [w, soon / SLIP.soon];
-@@ -93,15 +132,27 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -93,15 +133,27 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
        }
        const u = leads[i];
        const of = ([behind, before]: readonly [number, number]): number => behind + (before - behind) * u;
 -      const [lifts, lands] = [of(SLIP.lifts), of(SLIP.lands)];
-+      const short = (SLIP.stretch - SLIP.ends[1]) * leg.length; // (the foot in front is set down where it is to stand as soon as its leg has come to reach there, though the ground still goes by under it)
++      const short = (SLIP.stretch - SLIP.ends[1]) * spans * leg.length; // (the foot in front is set down where it is to stand as soon as its leg has come to reach there, though the ground still goes by under it)
 +      const sets = Math.max(SLIP.lifts * Math.sqrt(root) + SLIP.swings * root ** SLIP.rides.size, after(1 - short / whole, over) + SLIP.then);
-+      const pushes = Math.min(sets + SLIP.then, after((SLIP.push * leg.length) / whole, over)); // (and the one behind stays where it is till its leg is stretched, or the other has come down)
++      const pushes = Math.min(sets + SLIP.then, after((SLIP.push * spans * leg.length) / whole, over)); // (and the one behind stays where it is till its leg is stretched, or the other has come down)
 +      const lifts = of([pushes, SLIP.lifts * Math.sqrt(root)]);
 +      const lands = of([Math.max(SLIP.lands, pushes + SLIP.brings), sets]);
 +      last = Math.max(last, lands);
@@ -1282,8 +1311,8 @@ index 7f1a0c449..904bd0673 100644
 -      skim.high[i] = of(SLIP.high) * leg.length * flight(w);
 -      skim.tip[i] = of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
 +      const come = smooth(w);
-+      const out = of(SLIP.reach) * leg.length;
-+      const home = Math.min(SLIP.stretch * leg.length, of(SLIP.ends) * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
++      const out = of(SLIP.reach) * spans * leg.length;
++      const home = Math.min(SLIP.stretch * spans * leg.length, of(SLIP.ends) * spans * leg.length + whole * (1 - ridden(Math.min(frame, over), over))); // (from under the hip it goes with, to a place on the ground that it comes over)
 +      const off = out + (home - out) * come;
 +      [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0] + lag[0], off * way[1] + lag[1]];
 +      skim.high[i] = of(SLIP.high) * leg.length * flight(w, of(SLIP.flat)) * picks;
@@ -1297,7 +1326,7 @@ index 7f1a0c449..904bd0673 100644
    }
    s.on = frame !== null;
    if (!s.live || dt <= 0) return;
-@@ -109,7 +160,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -109,7 +161,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
    const spring = SLIP.springs / Math.sqrt(root);
    const e = Math.exp(-spring * dt);
    CHANNELS.forEach((c, i) => {
@@ -1306,7 +1335,7 @@ index 7f1a0c449..904bd0673 100644
      const off = s.is[i] - to;
      const k = (s.v[i] + spring * off) * dt;
      [s.is[i], s.v[i]] = [to + (off + k) * e, (s.v[i] - spring * k) * e];
-@@ -121,6 +172,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
+@@ -121,6 +173,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
  /** Nothing is left of it: it was put somewhere else. */
  export function stillSlip(s: Slip): void {
    s.on = s.live = false;
@@ -1314,7 +1343,7 @@ index 7f1a0c449..904bd0673 100644
    s.is.fill(0);
    s.v.fill(0);
  }
-@@ -146,11 +198,11 @@ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: n
+@@ -146,11 +199,11 @@ export function laySlip(p: Posture, rig: Rig, s: Slip, amount: number, height: n
    add(p.hips, SLIP.hips * bows, 0, -SLIP.hips * leans);
    add(p.chest, bows, 0, -leans);
    add(p.head, 0.25 * bows, 0, -0.2 * leans); // (its face stays to the blow)

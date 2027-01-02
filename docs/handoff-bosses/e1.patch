@@ -63,3 +63,57 @@ index a50503ba9..1e7679362 100644
    },
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+diff --git a/src/data/solidTuning.ts b/src/data/solidTuning.ts
+index af32905c8..faaf68bf4 100644
+--- a/src/data/solidTuning.ts
++++ b/src/data/solidTuning.ts
+@@ -15,6 +15,8 @@ export const SOLID = {
+   ploughs: 1.5, // metres: a body broader than this (its circle's radius) bears him so as it charges; a lesser one comes no further than his skin till its blow has met him
+   faces: 0.6, // radians off its front within which a body at rest does not turn a part against him: he is before it, and it need not herd him round...
+   herds: 0.07, // ...and metres a frame at which what touches him comes round at him otherwise: a giant's arms swept faster than he could be moved
++  herdsFor: 1.2, // metres it puts him round so, and then it has done with it: an arm that lies between it and him would drive him before it the whole way round, and it would never face him...
++  herdsOn: 0.005, // ...but by this much more each frame: it goes on coming round at him, far slower than he walks
+   aside: 0.7, // before a body that walks on at him, how much of the push goes to the side he stands nearer: he comes round it, and is not ground along in front
+   skin: 0.004, // metres he may be within a part and count as clear of it
+ 
+diff --git a/src/systems/solid.ts b/src/systems/solid.ts
+index 12278307f..c0eceb99e 100644
+--- a/src/systems/solid.ts
++++ b/src/systems/solid.ts
+@@ -53,6 +53,8 @@ interface Hold {
+ const holds = new WeakMap<Body, Hold>();
+ /** The frame a body that walked last walked into one of them (tactics.ts: it has come as near as it can). */
+ const met = new WeakMap<Body, number>();
++/** How far a body at rest has lately put somebody round before it as it turned, in metres, and the frame that was counted in. */
++const herded = new WeakMap<Body, { far: number; frame: number }>();
+ 
+ const holdOf = (b: Body): Hold => {
+   let h = holds.get(b);
+@@ -416,7 +418,7 @@ function gatherAll(g: Game, h: Hold, who: Entity, tr: Transform, from: { x: numb
+     gather(id, whole, tr.pos, from, radius, height, margin + (step < 3 ? step : 0), lets);
+     if (begun < count && stage === 'stops') {
+       if (flies) halted(t, body, begun, from, y, radius, height, body.radius > SOLID.ploughs || ba!.hits.has(who) ? SOLID.ram : 0);
+-      else if (!ba?.move && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
++      else if (!hit && ba?.move !== 'death' && !hasStance(g, id)) stopped(g, t, body, begun, from, y, radius, height, step > 1e-4 && step < 3 ? step : 0);
+     } else if (begun < count && stage === 'holds') {
+       ram = Math.max(ram, flies ? SOLID.ram : body.height > SOLID.towers ? SOLID.strides : 0);
+       if (!flies && !ba?.move && hasStance(g, id) && step > 1e-4 && step < 3) [walkX, walkZ] = [stepX / step, stepZ / step];
+@@ -536,10 +538,14 @@ function stopped(g: Game, t: Transform, body: Body, first: number, at: { x: numb
+   const turn = wrapAngle(t.yaw - t.prevYaw);
+   const [ax, az] = [at.x - t.pos.x, at.z - t.pos.z];
+   const into = turn * (az * nx - ax * nz); // metres a frame that what touches him goes toward him as it turns
+-  if (into > 1e-5) {
+-    const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : SOLID.herds * Math.max(0.3, 1 - deep);
+-    if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
+-  }
++  if (into <= 1e-5) return;
++  let h = herded.get(body);
++  if (!h) herded.set(body, (h = { far: 0, frame: g.frame }));
++  h.far = Math.max(0, h.far - (g.frame - h.frame) * SOLID.herdsOn);
++  h.frame = g.frame;
++  const most = Math.abs(wrapAngle(yawOf(ax, az) - t.yaw)) < SOLID.faces ? 0 : Math.min(SOLID.herds * Math.max(0.3, 1 - deep), Math.max(0, SOLID.herdsFor - h.far));
++  if (into > most) t.yaw = t.prevYaw + (turn * most) / into;
++  h.far += Math.min(into, most);
+ }
+ 
+ /**

@@ -2,3 +2,7 @@
 - no earlier notes found: start fresh. Tree ss_col at 1f8ba443b, clean.
 - read: BOSS_SOLID, report, fair_play notes, hurt_bake.mjs, shape.ts, livingBodies, solidPose. CAUSE: capsules are written by hand per part in the model (part.capsules in .s7m), nothing ever compared them with the skin; parts w/o capsules (hem, wing bones) get none; big ones too fat.
 - PLAN: hurt_bake fits capsules to the drawn skin itself (adds where skin at his height is bare, splits fat ones), stored in shape file with bone + part; livingBodies.capsOf reads the same list; blade + solid keep one shape (rule 9).
+- scratch: col/shapes/ (tree0 = copy of src+tests as they were at 1f8ba443b, rest linked: the BEFORE for measures; info.ts/info.txt: caps/bones/bare parts of each boss)
+- 'before' numbers: truth_code/mesh.jsonl (holes, in3; fat by ray) + mesh2.jsonl (true thin air, 18 bosses)
+- DESIGN (decided): model's own part capsules stay untouched in .s7m (render/life uses them: mass, serpent, doll). New: tools/creatures/body_fit.mjs called by hurt_bake for the great adversaries: voxel solid of the rest skin (flood from outside, gaps < man closed, ground seals gowns), (1) TRIM authored capsules that stand out of the skin where he can meet them, (2) FILL bare skin with inscribed capsules whose ends are "virtual vertices" (4 bones + weights + morph offsets, so they go as the skin goes). Stored in the shape file (fit, slim), read by livingBodies through a new pure file. Blade + solid keep one shape.
+- loose thin things (sash, hair tips, paper) named in data/hurt/policy.ts with reasons.
