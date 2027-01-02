@@ -9638,6 +9638,19 @@ What was composed at a desk was then played in the game, four times from end to 
 - **Measured** in the running game, in software: 1,190 draws and 7.5 million triangles with it against 1,045 and 5.3 million without; 2.1 seconds a picture against 1.9.
 - **What fell short.** Nobody has heard it yet: its sound was judged by its spectrogram, by its loudness and by a machine that writes down speech, and the fourth couplet was the one that machine did not understand. The voice that sings alone in the last song is a spoken voice laid on notes. How it runs on a real graphics card is not known.
 
+### 2027-01-02, the night of the song, listened to in the running game
+
+Its recordings had been mixed and judged by themselves. Then the whole mix of the running game was written down through that night (`tools/claim_hear.mjs`), read by its spectrum and its loudness, mended, and written down again. Each reading found faults that no test and no single file had shown:
+
+- **Nobody could have heard the crickets stop.** They lie at -55 dB in Arkham, and in Providence there are none; and the scene begins with their silence. So it is heard to come: for twelve seconds the wind lets up, nothing calls, the land's music goes, and crickets draw in close about him, to -39 dB, until they stop within a quarter of a second. Afterwards it is one cricket, then one that answers it, then all of them close by, and over half a minute they are as far off as they ever were.
+- **A rat, a crow and something in a ditch called into the silence.** Whatever has a voice now waits for its end, foes, small lives, birds of passage and the things of a place alike; and it is seen as well, for whatever lives holds still and turns its head to it.
+- **A colossus sang 23 seconds after the last star**, as if the sky had answered him. The vast ones far off wait three quarters of a minute longer than the rest.
+- **He did not breathe.** He breathes out, draws breath, and holds it from the first star on, for a minute and more: it is what the notebook's page tells of next day, *one holds one's breath, and opens one's eyes*. He lets it go after the first cricket, or as soon as he has looked away. (What his body breathes of itself leaves off just before, or he would have breathed out twice.)
+- **After it was over it set out again, for good**: the crickets stayed close about him and the music away. A count that nobody had set back; only the recording could show it, for every test had watched up to the silence and no further.
+- **The demo had the scene and none of its sound.** It has now whatever it can get to: that night, the first couplet and the first step.
+- **Measured**, in an Arkham street: the crickets close about him at -36 dB, the silence after them near -90; the song from -37 in its first line to -15 at its height, its peaks at -3; then four seconds and a half of nothing at all; the breath that hushes them at -24, and the single star left over at -58.
+- **What fell short.** It is read off a picture, still. Whether it is lovely where it should be lovely and too loud where it is loudest only an ear can say.
+
 ### 2027-01-02, five steps on the good road
 
 The ground of what the author asked for the same day ("both paths should present balanced advantages and disadvantages, maintaining parity between the two options"; `docs/OUTSIDENESS.md` 8):

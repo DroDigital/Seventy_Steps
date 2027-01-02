@@ -33,8 +33,8 @@ const OVER: HandKey = { at: [0.012, 0.027, 0.345], fingers: [-0.8, -0.58, 0.02],
 const OFFERED: HandKey = { at: [-0.1, 0.2, 0.5], fingers: [0.14, 0.03, 1], palm: [0.1, 1, -0.06], elbow: [-0.45, -1, -0.2], curl: -1.25 };
 const AWAY: HandKey = { at: [-0.19, 0.17, 0.36], fingers: [0.35, -0.15, 0.9], palm: [0.75, 0.5, -0.35], elbow: [-0.7, -1, -0.3], curl: -0.8 }; // (on its way there, or back)
 const ALONE: HandKey = { ...OVER, at: [0.03, 0.03, 0.315], palm: [-0.1, 0.05, -1] }; // the left, when the other has left it
-const BACK_R: HandKey = { at: [0.02, -0.01, -0.2], fingers: [0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [-1, 0, -0.3], curl: -0.7 };
-const BACK_L: HandKey = { at: [-0.01, 0.0, -0.165], fingers: [-0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [1, 0, -0.3], curl: -0.7 };
+const BACK_R: HandKey = { at: [0.02, 0.085, -0.2], fingers: [0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [-1, 0, -0.3], curl: -0.7 };
+const BACK_L: HandKey = { at: [-0.01, 0.095, -0.165], fingers: [-0.75, -0.65, -0.05], palm: [0, 0.1, -1], elbow: [1, 0, -0.3], curl: -0.7 };
 const SIDE = (s: 1 | -1): HandKey => ({ at: [s * 0.3, -0.03, 0.03], fingers: [-s * 0.04, -1, 0.12], palm: [-s, 0, 0.1], elbow: [s * 0.6, 0.1, -1], curl: -0.6 });
 const UPRIGHT = { hips: [0, 0.914, 0] as const, body: [0, 0, 0] as const, torso: [-1, 0, 0] as const, head: [2, 0, 0] as const };
 const STAND: Key = { t: 0, ...UPRIGHT, R: UNDER, L: OVER, ...FEET };
@@ -83,7 +83,8 @@ const points = new Score([
 const ready = new Score([
   STAND,
   { t: 0.3, head: [6, 0, 0], R: UNDER, L: OVER },
-  { t: 0.75, R: SIDE(-1), L: SIDE(1) },
+  { t: 0.65, R: SIDE(-1), L: SIDE(1) },
+  { t: 0.95, R: { ...BACK_R, at: [-0.25, 0.03, -0.2] }, L: { ...BACK_L, at: [0.25, 0.03, -0.18] } },
   { ...STAND, t: 1.25, R: BACK_R, L: BACK_L },
 ]);
 /** Both hands behind him, so that there is no mistaking it; then from the hips, and the head aside at the end. */
@@ -93,7 +94,8 @@ const ear = new Score([
   { t: 1.3, hips: [0, 0.9, -0.05], body: [13, 0, 0], torso: [22, 4, 5], head: [-10, -12, 9] },
   { t: 3.7, hips: [0, 0.9, -0.05], body: [13.5, 0, 0], torso: [23, 4, 5], head: [-9, -14, 10], R: BACK_R, L: BACK_L },
   { t: 4.7, hips: [0, 0.914, 0], body: [0, 0, 0], torso: [1, 0, 0], head: [3, 0, 0], R: BACK_R, L: BACK_L },
-  { t: 5.3, R: SIDE(-1), L: SIDE(1) },
+  { t: 5.0, R: { ...BACK_R, at: [-0.25, 0.03, -0.2] }, L: { ...BACK_L, at: [0.25, 0.03, -0.18] } },
+  { t: 5.35, R: SIDE(-1), L: SIDE(1) },
   { ...STAND, t: 6.1 },
 ]);
 /** His left sleeve is turned to what light there is; the other glove takes the wet off it, once. */
@@ -127,7 +129,7 @@ export class HisBody {
   private readonly heads = new Follower(0.95, 1);
   private readonly nods = new Follower(0.95, 1);
   private readonly shoulders = new Follower(0.5, 1);
-  private readonly turned = new Follower(0.34, 1, true);
+  private readonly turned = new Follower(0.42, 1, true);
   private readonly lifts = new Follower(1.6, 0.8);
   /** Where he turns to, from how he is set down. */
   round = 0;
@@ -187,8 +189,8 @@ export class HisBody {
   /** A breath lifts his shoulders a little, and that is all that is seen of it. */
   private breathes(p: Posture): void {
     const b = this.act.life.breath;
-    p.torso.multiply(turnFrom(-0.7 * b, 0, 0));
-    p.head.multiply(turnFrom(0.6 * b, 0, 0));
+    p.torso.multiply(turnFrom(-0.95 * b, 0, 0));
+    p.head.multiply(turnFrom(0.8 * b, 0, 0));
     for (const s of SIDES) p.hand[s].at.y += 0.003 * b;
   }
 
