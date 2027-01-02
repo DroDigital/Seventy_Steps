@@ -33,7 +33,7 @@ docs/CREATURE_REVIEWS.md, "Quotations and sources (Phase 14)"). Quotations are s
 |---|---|---|---|
 | its cone trunk & base | *"enormous, iridescent cones, about ten feet high and ten feet wide at the base... ridgy, scaly, semi-elastic... viscous layer... rubbery, grey substance"* | *"cone-shaped, ridged cream body"* (`cone`, `bone`, `scale: 3.4`) | tall (3.23 m ≈ 10.6 ft) horizontally ringed, ridgy, faintly iridescent cream-olive elastic cone terminating in a rippled viscous grey-buff undulating foot-ring (`morph_ripple`/`ripple2`; base diameter ~1.75 m inside 0.884 m radius capsule—see capsule compromise below) |
 | its four apex members | **2** huge claw/nipper stalks + **1** 4-red-trumpet feeding stalk + **1** yellowish three-eyed globe stalk | *"with claws and two stalk-like heads"* (026_yithian) | **strictly all four canonical apex members**: left & right thick flexible stalks ending in massive articulated chitin-grey **pincers/nippers**; rear/side stalk branching into **four flaring red trumpet mouths**; front-upper neck stalk holding the **irregular yellowish globe** |
-| its head globe & eyes | irregular yellowish 2-ft globe, **three great dark eyes**, **four grey flower-stalks** on top, **eight greenish tentacles** below | `eyes: 3` (spread over twin sprite heads) | one irregular matte ochre-yellow globe with **3 great dark glossy ink-black eyes** spaced around its equator (`MODEL_EYES.yithian = null`: wet glint only, zero glow), crowned with 4 grey-stalked flower-like palps and fringed below with 8 slender greenish tendrils |
+| its head globe & eyes | irregular yellowish 2-ft globe, **three great dark eyes**, **four grey flower-stalks** on top, **eight greenish tentacles** below | `eyes: 3` (spread over twin sprite heads) | one irregular matte ochre-yellow globe with **3 great dark glossy ink-black eyes** spaced around its equator (`EYE_LIGHTS.yithian = null`: wet glint only, zero glow), crowned with 4 grey-stalked flower-like palps and fringed below with 8 slender greenish tendrils |
 | its weapon | *"camera-like weapons which produced tremendous electrical effects"* | no handheld device in sprite; `shotForms.ts:74: 'helix'` | small archaic geometric **camera-like copper/brass/graphite lens-projector** clasped between `clawR`'s pincers (`weapon` anchor), raised for `yith_bolt` (`'helix'`) and `yith_beam` |
 | its locomotion | *"expansion and contraction of a viscous layer attached to their... bases"* | gliding cone (`FEET.cone = null`) | peristaltic wave morphs (`ripple`/`ripple2` + basal skirt bones) undulating across the rubbery grey base; silent sliding glide (`FEET.cone = null`) |
 | its blood | *"deep-greenish ichor"* | a pale sap (`S('pale')`) until 2026-12-24 | a deep green of its own (`data/gore.ts` `S('green')`; the author: "yithian blood should be like the tale") |
@@ -121,7 +121,7 @@ and a mind-probing three-eyed gaze with clicking claws (`yithian` has `sanityDam
 One 256 px page. Horizontally ribbed, faintly iridescent cream-buff and pale lichen-olive/bronze-slate cone flesh (`palette: 'bone'`,
 `MEAN_LUMA ~0.30` so pale ridges stay crisp without moonlit bloom), darkening to damp slate-grey along the viscous basal undulating layer;
 chitinous dark grey-brown pincer claws (`clawL/R`) with weathered edge wear; four deep dull-crimson fleshy trumpet tubes; matte saffron-buff
-irregular head globe studded with three glossy obsidian-black irises (**no glow**, `MODEL_EYES.yithian = null`, `MODEL_TONE_SHARE.yithian ~0.24`),
+irregular head globe studded with three glossy obsidian-black irises (**no glow**, `EYE_LIGHTS.yithian = null`, `MODEL_TONE_SHARE.yithian ~0.24`),
 pale ash-grey flower crown stalks, dull sea-green hanging neck tendrils, and dark tarnished brass/iron camera projector.
 
 ## Tripo
@@ -158,7 +158,7 @@ robot, sci-fi armor, stone base, pedestal, cartoon, cute`
   `src/data/hurt/shapes/yithian.ts`).
 - **Gameplay & FX**: wired into `src/data/entities/greater.ts`; §10 moveset live in `src/data/foeMovesGreater.ts` (`4.10` power, leaves
   `SHARED_STILL`, keeps `'helix'` electrical shot, `yith_arc` tightened to `range: [0, 2]` matching its tight shock radius,
-  `MODEL_EYES.yithian = null`, `MODEL_TONE_SHARE.yithian = 0.24`).
+  `EYE_LIGHTS.yithian = null`, `MODEL_TONE_SHARE.yithian = 0.24`).
 - **Proof sheets** (moon, lantern, acts, strike with hit volumes):
   `docs/creature_models/yithian_turn_moon.png`, `yithian_turn_lantern.png`, `yithian_acts.png`, `yithian_strike.png`.
 - **Open notes for the author's eye**: converted the 4 trumpet mouths and 4 crown blossom cups into closed recessed manifold cups in

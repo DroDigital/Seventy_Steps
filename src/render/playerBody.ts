@@ -13,6 +13,7 @@ import { coatTopRig, looseOf } from './coatTopRig';
 import type { FigureSkin } from './figureSkin';
 import { takesWounds } from './figureWounds';
 import { partMaterial, type Figure } from './figures';
+import { hangsNow } from './lanternSwing';
 import type { CreatureModel, ModelBone, ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
 import { glovesOf } from './playerHands';
@@ -238,7 +239,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   const top = coatTopRig(model, bone, (name) => bind[place(name)]);
   const sleeves = sleeveRig(model, bone, (name) => bind[place(name)], gloves, top);
   const skin: FigureSkin = {
-    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, mesh: meshes[0], own: model.lods[0].part, fitted: true,
+    ...rig, names: [...file.map((b) => b.name), ...sleeveNames()], bones: [...bones, ...sleeves.bones], inverseBind: [...inverseBind, ...sleeves.inverseBind], blends: [], gaze, coat, sleeves, top, hangs: (into) => hangsNow(f, into, f.root.matrixWorld), mesh: meshes[0], own: model.lods[0].part, fitted: true,
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);

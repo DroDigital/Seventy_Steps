@@ -28,6 +28,8 @@ export const COURT_TEMPO: readonly number[] = [0.42, 0.55, 0.72, 1.35];
 /** The frames of the change that stops everything (tools/creatures/creatures/azathoth_fall.py `stops`), and of the one that puts the lights out. */
 export const COURT_STOPS = { phase: 3, from: 14 / HZ, to: 90 / HZ } as const;
 export const COURT_DARK = { phase: 1, from: 12 / HZ, each: 4 / HZ, back: 108 / HZ } as const;
+/** The dance's one clock, in steps: the court's while it is seen (render/courtPlays.ts says so each frame), and what grows about it treads to it (render/planting/ways.ts), which keeps it going where the court is out of sight. */
+export const COURT_CLOCK = { swing: 0, told: false };
 const FALLS = 3.2; // seconds the last of them takes to stop, once he sleeps
 
 const clamp = (x: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, x));
