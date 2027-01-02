@@ -94,6 +94,6 @@ export const LIFE_MODELS: Readonly<Partial<Record<CritterId, LifeModel>>> = {
   deer_buck: { still: 'deer_buck', scale: 1.13, spread: 0.04, tone: 0.2, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
   deer_young: { still: 'deer_young', scale: 0.8, spread: 0.05, tone: 0.2, watches: 44, night: [2.6, 2.3], shine: { rgb: [0.8, 0.86, 0.74], size: 0.0145, power: 0.75, own: 0, aside: 0.8 } },
   kangaroo: { still: 'kangaroo', scale: 1.06, spread: 0.12, tone: 0.2, watches: 80, night: [1.5, 1.4], shine: { rgb: [0.95, 0.74, 0.5], size: 0.0115, power: 0.6, own: 0, aside: 0.8 } },
-  buopoth: { still: 'buopoth', scale: 1.06, spread: 0.03, tone: 0.2, watches: 52, night: [2.5, 2.2], shine: { rgb: [0.72, 0.8, 0.86], size: 0.019, power: 0.6, own: 0, aside: 0.8 } },
-  buopoth_young: { still: 'buopoth_young', scale: 0.52, spread: 0.04, tone: 0.2, watches: 52, night: [2.5, 2.2], shine: { rgb: [0.72, 0.8, 0.86], size: 0.0125, power: 0.6, own: 0, aside: 0.8 } },
+  buopoth: { still: 'buopoth', scale: 1.06, spread: 0.03, tone: 0.2, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.019, power: 0.6, own: 0, aside: 0.8 } },
+  buopoth_young: { still: 'buopoth_young', scale: 0.52, spread: 0.04, tone: 0.2, watches: 52, night: [3, 1.3], shine: { rgb: [0.72, 0.8, 0.86], size: 0.0125, power: 0.6, own: 0, aside: 0.8 } },
 };
