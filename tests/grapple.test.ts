@@ -1,11 +1,10 @@
 /** Holds (2026-12-29, docs/AFFLICTIONS.md §5; systems/grapple.ts, data/grips.ts, render/models/modelGrip.ts): a grab that lands takes hold of whoever it caught. */
 
-import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { emptyInput, type InputFrame } from '../src/core/input';
 import { ATTACKS } from '../src/data/attacks';
 import { GRIP_PATHS } from '../src/data/gripPaths';
-import { closesOn, GRIP_LIMB, GRIPS, HOLD, type GripRank } from '../src/data/grips';
+import { closesOn, GRIPS, HOLD, limbOfHand, type GripRank } from '../src/data/grips';
 import type { HoldPoint } from '../src/data/holdStyles';
 import type { AttackId } from '../src/data/schema';
 import { ENTITIES } from '../src/data/registry';
@@ -17,71 +16,13 @@ import { clipFrame } from '../src/render/models/modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip } from '../src/render/models/modelPose';
 import { startMove } from '../src/systems/actions';
 import { strike } from '../src/systems/combat';
-import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
-import type { HoldOut } from '../src/systems/grapple';
 import { selectMount, setAutomobileEntitlement } from '../src/systems/mounts';
 import { bossGame } from './bossHelpers';
 import { press } from './helpers';
-
-const VARIANTS = [undefined, 'eldritch', 'boss'] as const;
-
-/** Every grab with a creature that makes it. */
-const MAKERS = new Map<string, { id: string; variant?: 'eldritch' | 'boss' }>();
-for (const base of ENTITIES) {
-  for (const variant of VARIANTS) {
-    const def = variant ? resolveCreature(base.id, variant) : base;
-    if (def && def.tier !== 'ally') for (const a of attacksOf(def)) if (GRIPS[a] && !MAKERS.has(a)) MAKERS.set(a, { id: base.id, variant });
-  }
-}
-
-interface Held {
-  g: Game;
-  by: number;
-  me: number;
-  hits: number[];
-  out: () => HoldOut | null;
-}
-
-/** The arena with the maker of `grab` before the investigator and its blow about to land; stepped until it has hold of him. */
-function caught(grab: string, more: (g: Game) => void = () => {}): Held {
-  const { id, variant } = MAKERS.get(grab)!;
-  const { g, boss: by } = bossGame(id, variant, 5);
-  const { actor, transform, health, brain } = g.ecs.c;
-  const me = g.player.id;
-  const h = health.get(me)!;
-  h.hp = h.max = 1e5;
-  Object.assign(brain.get(by)!, { state: 'engage', target: me, cooldown: 1e6, aware: 1 });
-  const seen = ENTITIES.find((e) => e.id === id)!.hidden?.maxSanity;
-  if (seen !== undefined) g.mind.sanity = seen - 5;
-  const aa = actor.get(by)!;
-  const [bt, tr] = [transform.get(by)!, transform.get(me)!];
-  bt.yaw = 0;
-  tr.pos = { x: bt.pos.x, y: bt.pos.y, z: bt.pos.z + aa.moves[grab].hit!.reach * 0.95 };
-  tr.prev = { ...tr.pos };
-  more(g);
-  startMove(aa, grab);
-  const hits: number[] = [];
-  let out: HoldOut | null = null;
-  g.events.on('Hit', (e) => void (e.target === me && e.damage > 0 && !e.lingering && hits.push(e.damage)));
-  g.events.on('LetGo', (e) => void (out = e.how));
-  for (let i = 0; i < 260 && !g.player.held; i++) stepGame(g, emptyInput());
-  expect(g.player.held, `${grab} takes hold of him`).toBeTruthy();
-  return { g, by, me, hits, out: () => out };
-}
-
-/** Steps on until he is out of it: `play` says what the hand does on each frame of the hold. */
-function through(s: Held, play: (t: number) => InputFrame = () => emptyInput(), look: () => void = () => {}): number {
-  let n = 0;
-  while (s.g.player.held && n < 600) {
-    stepGame(s.g, play(n));
-    look();
-    n++;
-  }
-  return n;
-}
+import { caught, MAKERS, modelBytes, through, VARIANTS } from './holdHelpers';
 
 const mashing = (every: number) => (t: number): InputFrame => (t % every === 0 ? press('light') : emptyInput());
 const LESSER = 'deep_drag';
@@ -295,14 +236,6 @@ describe('the hold', () => {
   });
 });
 
-/** The bytes of a creature's model. */
-function modelBytes(asset: string): ArrayBuffer | undefined {
-  const path = `public/creatures/models/${asset}.s7m`;
-  if (!existsSync(path)) return undefined;
-  const b = readFileSync(path);
-  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
-}
-
 describe('its hands on him', () => {
   it('each hand that closes is a limb of its model, and none of its bones is another hand\'s', () => {
     const faults: string[] = [];
@@ -313,7 +246,7 @@ describe('its hands on him', () => {
         const used = new Map<number, string>();
         grip.hands.forEach((name, i) => {
           if (!closesOn(grip, i)) return;
-          const [from, to] = grip.limb ?? GRIP_LIMB;
+          const [from, to] = limbOfHand(grip, i);
           const up: number[] = [];
           for (let b = model.anchors.find((a) => a.name === name)!.bone; b >= 0; b = model.bones[b].parent) up.push(b);
           const bones = up.slice(from, to);

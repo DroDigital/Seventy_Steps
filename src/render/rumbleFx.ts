@@ -3,7 +3,7 @@
  * have. A blow of the investigator's lands as a buzz that thickens with its weight (the same weight the
  * impact's sound and sparks take: audio/impact.ts); a wound taken thuds by its share of their health; a
  * parry rings sharp, a wound by its place on them falls to the grip on that side, a guard thumps, a guard broken shakes; the revolver kicks; the ground struck near
- * rolls by its distance; a mount's wheel over a log thuds; a horror's roar, its phases and its fall are long rolls; near death the heart
+ * rolls by its distance; a mount's wheel over a log thuds; a horror's roar, its phases and its fall are long rolls; something's hold closes, and gives by each wrench at it; near death the heart
  * (feel.ts) beats in the palms. Felt only while a pad is the device in hand and at the Vibration setting
  * (Settings › Accessibility); the recipes are `RUMBLE` (data/rumble.ts). No Three.js: the events only.
  */
@@ -65,6 +65,9 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
     const max = g.ecs.c.health.get(me())?.max ?? 100;
     add(between(RUMBLE.hurt[0], RUMBLE.hurt[1], e.damage / (max / 3)), RUMBLE.struck.thud);
   });
+  events.on('HeldFast', (e) => void (e.entity === me() && add(RUMBLE.seized)));
+  events.on('Wrenched', (e) => void (e.entity === me() && add(between(RUMBLE.wrench[0], RUMBLE.wrench[1], e.share))));
+  events.on('LetGo', (e) => void (e.entity === me() && add(e.how === 'torn' || e.how === 'freed' ? RUMBLE.torn : RUMBLE.letFall)));
   events.on('Shot', (e) => void (e.shooter === me() && add(RUMBLE.shot)));
   events.on('DryFire', (e) => void (e.entity === me() && add(RUMBLE.dryFire)));
   events.on('Reloaded', (e) => void (e.entity === me() && add(RUMBLE.reloaded)));

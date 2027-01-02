@@ -9,6 +9,16 @@ export type HoldStyle = (typeof HOLD_STYLES)[number];
 /** The places on his body a grip lies on (render/playerHeld.ts says where each is as he is posed); L is his own left, which is on the right of what faces him. */
 export type HoldPoint = 'neckL' | 'neckR' | 'shoulderL' | 'shoulderR' | 'upperArmL' | 'upperArmR' | 'ribsL' | 'ribsR' | 'back' | 'waistL' | 'waistR' | 'thighL' | 'thighR';
 
+/** How thick he is there, coat and all: metres from the middle to the outside, by which what has him closes. */
+export const HOLD_GIRTH: Readonly<Record<HoldPoint, number>> = {
+  neckL: 0.065, neckR: 0.065,
+  shoulderL: 0.09, shoulderR: 0.09,
+  upperArmL: 0.06, upperArmR: 0.06,
+  ribsL: 0.17, ribsR: 0.17, back: 0.22,
+  waistL: 0.17, waistR: 0.17,
+  thighL: 0.085, thighR: 0.085,
+};
+
 /** How a hold ends when it is not broken: thrown clear, or let fall where he was. */
 export type HoldEnd = 'flung' | 'dropped';
 

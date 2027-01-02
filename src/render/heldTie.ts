@@ -8,12 +8,13 @@ import type { Entity } from '../core/ecs';
 import type { HoldPoint } from '../data/holdStyles';
 import type { Figure } from './figures';
 import { meeting, part } from './heldMeeting';
-import { holdPoints, reachFor, type HoldPlaces } from './playerHeld';
+import { holdPoints, holdWays, reachFor, type HoldPlaces } from './playerHeld';
 
 const ARM = 0.72; // metres from his shoulder: what is farther than an arm is long he does not reach for
 
 interface Tie {
   places?: HoldPlaces;
+  ways?: HoldPlaces;
   on: HoldPoint | null; // the wrist his hand is on, by the place it holds him at
 }
 
@@ -48,6 +49,7 @@ export function tieHold(f: Figure, id: Entity, held: boolean, dt: number): void 
   if (!t) ties.set(f, tie);
   const m = meeting(id);
   m.on = tie.places = holdPoints(f, tie.places);
+  m.out = tie.ways = holdWays(f, tie.ways);
   if (!tie.on || !m.wrists[tie.on]) tie.on = nearest(f, m.wrists);
   const at = tie.on && m.wrists[tie.on];
   reachFor(f, at ? wrist.set(at.x, at.y, at.z) : null, 1, dt);

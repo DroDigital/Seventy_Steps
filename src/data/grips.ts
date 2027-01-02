@@ -8,6 +8,8 @@ import type { HoldEnd, HoldPoint, HoldStyle } from './holdStyles';
 
 export type GripRank = 'lesser' | 'greater' | 'horror';
 
+export type GripLimb = readonly [from: number, to: number];
+
 export interface Grip {
   style: HoldStyle;
   hands: readonly string[]; // the model's points that hold him: he is where the middle of them is
@@ -18,7 +20,7 @@ export interface Grip {
   rise?: number; // metres it goes up with him (what flies with him)
   chained?: boolean; // the blow a chain runs on to while it has him (its hands are followed from its first frame)
   on?: readonly (HoldPoint | null)[]; // where on him each of the hands closes, where it is not its style's (GRIP_ON); none: what has him has no limb to close (a mouth, a mass)
-  limb?: readonly [from: number, to: number]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4))
+  limb?: GripLimb | readonly GripLimb[]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4)); of each hand, where they are not alike
 }
 
 /** Where a grabber's left and right hand close on him, by the hold: he faces it, so its left is on his right. */
@@ -32,7 +34,13 @@ export const GRIP_ON: Readonly<Record<HoldStyle, readonly [left: HoldPoint, righ
   clung: ['shoulderR', 'shoulderL'],
   shoulder: ['shoulderR', 'shoulderL'],
 };
-export const GRIP_LIMB = [1, 4] as const;
+const LIMB: GripLimb = [1, 4];
+
+/** The bones that bend to bring the `i`th hand of a grip to him. */
+export function limbOfHand({ limb }: Grip, i: number): GripLimb {
+  if (!limb) return LIMB;
+  return typeof limb[0] === 'number' ? (limb as GripLimb) : (limb as readonly GripLimb[])[i];
+}
 
 /** Where the `i`th hand of a grip closes on him, or null where it has nothing to close. */
 export function closesOn(grip: Grip, i: number): HoldPoint | null {
@@ -103,8 +111,8 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
   yith_clamp: { style: 'borne', hands: CLAWS, worry: [43, 55], end: 'dropped', limb: [1, 6] },
   polyp_snare: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', 'thighL', 'thighR'], limb: [0, 4] },
   nkai_fold: { style: 'engulfed', hands: ['curlL'], worry: [46, 57], end: 'flung', on: [] },
-  gug_seize: { style: 'borne', hands: ['palmRA', 'palmRB'], worry: [44, 53], end: 'flung', on: ['ribsL', 'ribsR'], limb: [1, 2] },
-  gug_jaws: { chained: true, style: 'borne', hands: ['palmRA', 'palmRB'], worry: [47, 58], end: 'flung', on: ['ribsL', 'ribsR'], limb: [1, 2] },
+  gug_seize: { style: 'borne', hands: ['palmRA', 'palmRB'], worry: [44, 53], end: 'flung', on: ['ribsL', 'ribsR'], limb: [[1, 3], [1, 2]] },
+  gug_jaws: { chained: true, style: 'borne', hands: ['palmRA', 'palmRB'], worry: [47, 58], end: 'flung', on: ['ribsL', 'ribsR'], limb: [[1, 3], [1, 2]] },
   yekub_clasp: { style: 'clasp', hands: CLAWS, worry: [48, 62], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 4] },
   // the horrors
   munoz_clasp: { style: 'shoulder', hands: ['palmL'], worry: [45, 62], end: 'dropped' },

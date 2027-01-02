@@ -10,6 +10,7 @@ import type { HoldPoint } from '../data/holdStyles';
 
 export interface Meeting {
   on: Readonly<Record<HoldPoint, V3>> | null; // the places on the one who is held
+  out?: Readonly<Record<HoldPoint, V3>>; // and the way out of their body at each
   wrists: Partial<Record<HoldPoint, V3>>; // what has hold of each of them: a wrist, a pincer's shank, the end of a coil
 }
 

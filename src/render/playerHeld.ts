@@ -321,21 +321,22 @@ export function clutch(h: HeldPose, finger: number): number {
 
 // ---- where a grip lies on him -------------------------------------------------------------------------------------------------------------------------
 
-/** Each place in the frame of the joint it goes with, metres, on the outside of his coat (+x is his left). */
-const POINTS: Readonly<Record<HoldPoint, readonly [on: (f: Figure) => THREE.Object3D, at: readonly [number, number, number]]>> = {
-  neckL: [(f) => f.chest ?? f.torso, [0.062, 0.325, 0.012]],
-  neckR: [(f) => f.chest ?? f.torso, [-0.062, 0.325, 0.012]],
-  shoulderL: [(f) => f.clavL ?? f.torso, [0.158, 0.095, -0.015]],
-  shoulderR: [(f) => f.clavR ?? f.torso, [-0.158, 0.095, -0.015]],
-  upperArmL: [(f) => f.armL, [0.058, -0.16, 0]],
-  upperArmR: [(f) => f.armR, [-0.058, -0.16, 0]],
-  ribsL: [(f) => f.chest ?? f.torso, [0.158, 0.06, 0.02]],
-  ribsR: [(f) => f.chest ?? f.torso, [-0.158, 0.06, 0.02]],
-  back: [(f) => f.chest ?? f.torso, [0, 0.16, -0.135]],
-  waistL: [(f) => f.torso, [0.155, 0.12, 0.01]],
-  waistR: [(f) => f.torso, [-0.155, 0.12, 0.01]],
-  thighL: [(f) => f.legL, [0.085, -0.2, 0.015]],
-  thighR: [(f) => f.legR, [-0.085, -0.2, 0.015]],
+type Triple = readonly [number, number, number];
+/** Each place in the frame of the joint it goes with, metres, on the outside of his coat (+x is his left), and the way out of him there. */
+const POINTS: Readonly<Record<HoldPoint, readonly [on: (f: Figure) => THREE.Object3D, at: Triple, out: Triple]>> = {
+  neckL: [(f) => f.chest ?? f.torso, [0.062, 0.325, 0.012], [1, 0, 0.1]],
+  neckR: [(f) => f.chest ?? f.torso, [-0.062, 0.325, 0.012], [-1, 0, 0.1]],
+  shoulderL: [(f) => f.clavL ?? f.torso, [0.158, 0.095, -0.015], [0.3, 0.95, 0]],
+  shoulderR: [(f) => f.clavR ?? f.torso, [-0.158, 0.095, -0.015], [-0.3, 0.95, 0]],
+  upperArmL: [(f) => f.armL, [0.058, -0.16, 0], [1, 0, 0]],
+  upperArmR: [(f) => f.armR, [-0.058, -0.16, 0], [-1, 0, 0]],
+  ribsL: [(f) => f.chest ?? f.torso, [0.158, 0.06, 0.02], [1, 0, 0.1]],
+  ribsR: [(f) => f.chest ?? f.torso, [-0.158, 0.06, 0.02], [-1, 0, 0.1]],
+  back: [(f) => f.chest ?? f.torso, [0, 0.16, -0.135], [0, 0, -1]],
+  waistL: [(f) => f.torso, [0.155, 0.12, 0.01], [1, 0, 0]],
+  waistR: [(f) => f.torso, [-0.155, 0.12, 0.01], [-1, 0, 0]],
+  thighL: [(f) => f.legL, [0.085, -0.2, 0.015], [1, 0, 0.1]],
+  thighR: [(f) => f.legR, [-0.085, -0.2, 0.015], [-1, 0, 0.1]],
 };
 export const HOLD_POINTS = Object.keys(POINTS) as readonly HoldPoint[];
 
@@ -351,6 +352,15 @@ export function holdPoints(f: Figure, out = Object.fromEntries(HOLD_POINTS.map((
   for (const k of HOLD_POINTS) {
     const [on, at] = POINTS[k];
     out[k].set(...at).applyMatrix4(on(f).matrixWorld);
+  }
+  return out;
+}
+
+/** The way out of his body at each of those places, in the world: what lies on him there faces against it. Called after `holdPoints`, which has his joints up to date. */
+export function holdWays(f: Figure, out = Object.fromEntries(HOLD_POINTS.map((k) => [k, new THREE.Vector3()])) as HoldPlaces): HoldPlaces {
+  for (const k of HOLD_POINTS) {
+    const [on, , way] = POINTS[k];
+    out[k].set(...way).transformDirection(on(f).matrixWorld);
   }
   return out;
 }

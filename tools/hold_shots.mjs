@@ -177,4 +177,5 @@ for (const m of await makers(page)) {
   if (got.error) console.log(got.error);
   else await sheet(page, `${m.grab}${flag('--tag', '')}`, got.cols);
 }
-await close();
+await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); // (a page that is kept does not always say that it was let go of)
+process.exit(0);
