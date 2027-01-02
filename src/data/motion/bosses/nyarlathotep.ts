@@ -30,6 +30,13 @@ const LOOKS_IN = (from: number, to: number, hold = 0.4): readonly MotionStroke[]
   { bones: WORKS, turn: [0, 150, 0], side: 'own', from: from + 0.1, to, hold: 0.1 },
 ];
 
+/** "Capricious humour": it shakes his shoulders, and no more of him. */
+const LAUGHS: readonly MotionStroke[] = [
+  { bones: COLLAR, turn: [0, 0, 7], side: 'pair', beats: 5, from: 0.32, to: 0.86 },
+  { bones: TRUNK, turn: [1.6, 0, 0], side: 'own', beats: 5, from: 0.33, to: 0.87 },
+  { bones: HEAD, turn: [-9, 0, 6], side: 'own', from: 0.34, hold: 0.35 },
+];
+
 type Turn = MotionStroke['turn'];
 interface Reach { arm: Turn; fore: Turn; hand?: Turn }
 /** What his empty hand goes through to where each answer has it: that is not the same way from his hip, where it waits at first, as from beside his face, where it waits later. */
@@ -55,6 +62,9 @@ const HIGH: Hand = {
 const hurt = (hand: Hand): MotionHurt => ({
   give: 1.35, back: 0.8, damp: 1.3, pain: 0.12, guard: 0, looks: 0.9, dwells: 0.35, slow: 1, clip: 0.3, knock: { far: 0.036, hz: 0.9, damp: 1, tilt: 2.5 },
   own: [
+    // (none of these is a pose he is left in: while it lasts he is laughing at it, without a sound, and his chin is up again before his hand is done)
+    { at: /^(robe|sleeves|screen|instrument|arm[LR])$/, over: 1.7, does: LAUGHS },
+    { at: /^(skirt|legs|hand[LR])$/, over: 1.7, does: [{ bones: HEAD, turn: [-8, 0, 5], side: 'own', from: 0.48, hold: 0.35 }, { bones: TRUNK, turn: [-3.5, 0, 0], side: 'own', from: 0.5, hold: 0.3 }, { bones: HAND_L, turn: [0, 0, 11], side: 'own', beats: 2, from: 0.36, to: 0.9 }] },
     { // his face is turned from you as on a coin, and he leaves you the look of it; and it comes back with the chin up
       at: /^head$/, not: /^crown$/, over: 1.6,
       does: [
@@ -99,9 +109,9 @@ const hurt = (hand: Hand): MotionHurt => ({
     { // the light behind it: he turns it from you, and holds the curtain to
       at: /^screen$/, over: 1.6,
       does: [
-        { bones: HIPS, turn: [0, 20, 0], side: 'own', move: [0, 0, -0.05], to: 0.94, hold: 0.62 },
-        { bones: TRUNK, turn: [6, 14, 0], side: 'own', from: 0.02, to: 0.96, hold: 0.55 },
-        { bones: HEAD, turn: [0, -18, 0], side: 'own', from: 0.05, hold: 0.5 },
+        { bones: HIPS, turn: [0, 32, 0], side: 'own', move: [0, 0, -0.06], to: 0.9, hold: 0.5 },
+        { bones: TRUNK, turn: [7, 24, 0], side: 'own', from: 0.02, to: 0.94, hold: 0.45 },
+        { bones: HEAD, turn: [0, -32, 0], side: 'own', from: 0.05, hold: 0.5 },
         { bones: ARM_L, turn: hand.screen.arm, side: 'own', from: 0.06, hold: 0.5 },
         { bones: FORE_L, turn: hand.screen.fore, side: 'own', from: 0.08, hold: 0.5 },
       ],
@@ -154,10 +164,10 @@ const hurt = (hand: Hand): MotionHurt => ({
     { // he has it up to the light at once, and turns it, to hear whether anything is broken
       at: /^instrument$/, over: 1.8,
       does: [
-        { bones: TRUNK, turn: [0, 11, 3], side: 'own', to: 0.95, hold: 0.6 },
-        { bones: ARM_R, turn: [-26, 0, 12], side: 'own', from: 0.05, hold: 0.55 },
-        { bones: FORE_R, turn: [-24, 0, 0], side: 'own', from: 0.07, hold: 0.55 },
-        { bones: HAND_R, turn: [0, 0, 9], side: 'own', beats: 3, from: 0.24, to: 0.7 },
+        { bones: TRUNK, turn: [-7, 17, 4], side: 'own', to: 0.95, hold: 0.5 },
+        { bones: ARM_R, turn: [-38, 0, -16], side: 'own', from: 0.05, hold: 0.55 },
+        { bones: FORE_R, turn: [-32, 0, 0], side: 'own', from: 0.07, hold: 0.5 },
+        { bones: HAND_R, turn: [0, 0, 12], side: 'own', beats: 3, from: 0.24, to: 0.7 },
         { bones: WORKS, turn: [0, 320, 0], side: 'own', to: 0.98, hold: 0 },
         { bones: HEAD, turn: [4, -14, -11], side: 'own', from: 0.08, hold: 0.55 },
       ],
@@ -192,9 +202,14 @@ export const MOTION: Motion = {
   carriage: { hips: 6, chest: 4.5, list: 3.4, sway: 0.012, bob: 0.008, arms: 12, elbow: 8 },
   breath: null,
   shift: null,
-  gaze: { chest: 0.08, yaw: 60, up: 36, down: 38, hz: 0.6, keep: 0.1 },
+  gaze: { chest: 0.08, yaw: 60, up: 36, down: 38, hz: 0.6, keep: 0.1, throws: 1 },
   lean: { start: 0.24, pace: 2.6, most: 6 },
-  slips: 0.45, // (he stands aside for a blow, as for someone in a doorway)
+  slips: 0.12, // (he stands aside for a blow, as for someone in a doorway)
+  aside: [ // (his hip goes out of your way first, his shoulders come after it, and what he holds is carried over as if it were full)
+    { bones: HIPS, turn: [0, 0, -7], side: 'struck', to: 0.7, hold: 0.3 },
+    { bones: TRUNK, turn: [0, 9, 6], from: 0.06, to: 0.95, hold: 0.35 },
+    { bones: HEAD, turn: [0, -12, 6], from: 0.12, hold: 0.4 },
+  ],
   still: { share: 0, why: 'his stillness is quite complete, and no breath moves the robe: a hand and his regard are all of him that stirs' },
   casts: { // upright in all of it, his weight let onto one hip; where another strains after what he has let go, he leans back to see how it does
     much: 1,
@@ -252,12 +267,15 @@ export const MOTION: Motion = {
   adds: {
     // Seven seconds, and for more than half of them nothing at all. Then the one thing: at first the empty hand is opened to you and his head inclined, pray begin; and once he has shown his pictures, a look into what he holds.
     idle: [{
-      from: 232, to: 408,
+      from: 190, to: 410,
       does: [
-        { bones: ARM_L, turn: [-6, 0, 2], side: 'own', to: 0.92, hold: 0.5 },
-        { bones: FORE_L, turn: [-15, 12, -12], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
-        { bones: HAND_L, turn: [-8, 8, -28], side: 'own', from: 0.07, hold: 0.5 },
-        { bones: HEAD, turn: [5, 0, 7], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+        { bones: HIPS, turn: [0, 5, 0], move: [0.022, -0.004, 0], side: 'own', hold: 0.6 }, // (his weight let onto the one hip for it)
+        { bones: TRUNK, turn: [1.5, 6, -3], side: 'own', from: 0.03, hold: 0.55 },
+        { bones: WORKS, turn: [0, 200, 0], side: 'own', hold: 0 },
+        { bones: ARM_L, turn: [-15, 0, 6], side: 'own', to: 0.92, hold: 0.5 },
+        { bones: FORE_L, turn: [-20, 14, -20], side: 'own', from: 0.03, to: 0.96, hold: 0.5 },
+        { bones: HAND_L, turn: [-8, 8, -38], side: 'own', from: 0.07, hold: 0.5 },
+        { bones: HEAD, turn: [6, 0, 11], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
       ],
     }],
     'idle@1': [{ from: 232, to: 408, does: LOOKS_IN(0, 1) }],
@@ -331,6 +349,14 @@ export const MOTION: Motion = {
         { bones: TRUNK, turn: [11, 0, 0], side: 'own', from: 0.34, hold: 0.4 },
         { bones: HIPS, turn: [0, 0, 0], move: [0, -0.012, -0.03], side: 'own', from: 0.3, hold: 0.4 },
       ],
+    }, { // folded up to a parcel of his own linen he is not still in it: it is turned about, and wrung, and something in there is at all its corners
+      from: 116, to: 204,
+      does: [
+        { bones: HIPS, turn: [0, 150, 0], side: 'own', hold: 0 },
+        { bones: HIPS, turn: [16, 0, 20], side: 'own', beats: 2.5, late: 0.05 },
+        { bones: TRUNK, turn: [0, 24, 14], side: 'own', beats: 4, late: 0.06 },
+        { bones: /^(hips|spine|chest|tail\w+)$/, turn: [0, 0, 0], size: [0.3, 0.3, 0.3], side: 'own', beats: 6, late: 0.01 },
+      ],
     }],
     stagger: [ // he finds that he has been moved, and it delights him
       { from: 0, to: 24, does: [{ bones: TRUNK, turn: [-9, 0, 0], side: 'own', to: 0.96, hold: 0.45 }, { bones: HEAD, turn: [-11, 0, 0], side: 'own', from: 0.06, hold: 0.45 }, { bones: ARM_L, turn: [0, 0, 16], side: 'own', hold: 0.4 }] },
@@ -348,8 +374,8 @@ export const MOTION: Motion = {
     summon: [{ // the hand is held out to them higher, and he has his face from it: he knows who comes
       from: 6, to: 70,
       does: [
-        { bones: ARM_L, turn: [-10, 0, 26], side: 'own', from: 0.02, to: 0.95, hold: 0.5 },
-        { bones: FORE_L, turn: [-16, 0, 0], side: 'own', from: 0.06, hold: 0.5 },
+        { bones: ARM_L, turn: [-34, 0, 40], side: 'own', from: 0.02, to: 0.95, hold: 0.5 },
+        { bones: FORE_L, turn: [-26, 0, 0], side: 'own', from: 0.06, hold: 0.5 },
         { bones: HEAD, turn: [2, -14, 0], side: 'own', from: 0.12, to: 0.96, hold: 0.5 },
         { bones: ARM_R, turn: [16, 0, 0], side: 'own', from: 0.1, hold: 0.45 },
       ],
@@ -368,7 +394,14 @@ export const MOTION: Motion = {
       ],
     }],
     nyar_instruments: [{ from: 44, to: 77, does: [{ bones: HEAD, turn: [0, 0, 11], side: 'own', hold: 0.4 }, ...PRAY(0.04, 1, 0.35), { bones: ARM_R, turn: [4, -20, 0], side: 'own', hold: 0.45 }] }],
-    nyar_pharaoh: [{ // the hand stays laid across his breast, as the dead have theirs, until they are risen
+    nyar_pharaoh: [{ // his empty hand is laid across his breast, and what he holds before the other shoulder, as they all lie
+      from: 2, to: 38,
+      does: [
+        { bones: ARM_R, turn: [-10, 0, -5], side: 'own', hold: 0.5 }, // (this one holds what it holds before its shoulder, as theirs do the flail)
+        { bones: ARM_L, turn: [-16, -10, 0], side: 'own', hold: 0.5 },
+        { bones: FORE_L, turn: [-30, -30, 0], side: 'own', from: 0.04, hold: 0.5 },
+      ],
+    }, { // the hand stays laid across his breast, as the dead have theirs, until they are risen
       from: 30, to: 79,
       does: [
         { bones: ARM_L, turn: [-8, 0, -4], side: 'own', hold: 0.6 },
