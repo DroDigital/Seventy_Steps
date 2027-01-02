@@ -102,7 +102,7 @@ above are the means over its whole course, so that a whole course takes what it 
 |---|---|---|
 | **Burning** | | **Each roll takes three tenths of its whole course off it**, and as much of a half-filled gauge: the third puts it out. On snow, mud, sand or in shallows a roll takes nearly half. **Rain: nothing catches.** Oil still burns on the ground and in the lantern and still sears what stands in it, but fills no gauge; whoever walks burning into the rain is out in a second and a half. Water: at once. A touch of cold |
 | **Freezing** | **The cold of the place**: on the snow of the Mountains of Madness and the Cloud Summit, and in Dr. Muñoz's rooms, his gauge fills by itself, slowly and without a pause; faster in driven snow and in water | **A fire or a lamp** he stands by: the gauge runs empty, and what had hold of him thaws in two seconds or so, sooner the nearer he stands. Running keeps half of the cold out; petrol in the lantern, which burns hot, two thirds. A touch of fire |
-| **Bleeding** | Running, rolling. **A trap's spikes and blades** nearly fill the gauge at one stroke | Standing still: it closes half as fast again |
+| **Bleeding** | Running, rolling. **A trap's spikes and blades**, and the harpoons of Red Hook, nearly fill the gauge at one stroke | Standing still: it closes half as fast again |
 | **Poison** | **A trap's darts and gas**: two darts, or two seconds | |
 | **Delirium** | | The light of a lamp or a fire: what has loaded runs off four times as fast |
 

@@ -20,6 +20,12 @@ export const TRAP_AFFLICTIONS: Readonly<Partial<Record<TrapKind, Carried>>> = {
   tide: { kind: 'frost', load: 60 }, // the sea's own cold, let in
 };
 
+/** ...but where the same mechanism throws or sends something else, by what that is made of: a harpoon goes through him and has nothing on it, and what comes down the Rue d'Auseil in waves is the music. */
+export const TRAP_MATTERS: Readonly<Partial<Record<TrapKind, Partial<Record<Look, Carried>>>>> = {
+  darts: { brine: { kind: 'bleed', load: 85 } },
+  tide: { sign: { kind: 'delirium', load: 55 } },
+};
+
 /** A second in the gas: of the mind, or of the breath. */
 export const GAS: Readonly<Record<'sanity' | 'stamina', Carried>> = {
   sanity: { kind: 'delirium', load: 40 },

@@ -131,6 +131,20 @@ describe('the traps at work', () => {
     expect(hp(g)).toBeLessThan(before);
   });
 
+  it('leaves on him what it throws: poison from a dart, blood from a harpoon, the cold of the undertow, and the music in his head', () => {
+    for (const [d, kind, what] of [['curwen_catacombs', 'darts', 'poison'], ['red_hook_vaults', 'darts', 'bleed'], ['yhanthlei', 'tide', 'frost'], ['rue_dauseil', 'tide', 'delirium']] as const) {
+      const { p } = pieces().find((x) => x.d === d && x.p.kind === kind)!;
+      const g = standAt(kind === 'tide' ? p.rows![0]![0]! : p.at);
+      let loaded: string[] = [];
+      for (let i = 0; i < 900 && !loaded.length; i++) {
+        run(g, 1);
+        const a = g.ecs.c.ail.get(g.player.id);
+        loaded = [...Object.entries(a?.load ?? {}).filter(([, n]) => n! > 20).map(([k]) => k), ...Object.keys(a?.held ?? {})];
+      }
+      expect([...new Set(loaded)], d).toEqual([what]);
+    }
+  });
+
   it('a boulder rolls the room’s length once its plate is pressed, striking the one who stays in its lane', () => {
     const { p } = first('boulder');
     const g = standAt(p.at);

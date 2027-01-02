@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { PLAYER_MOVES } from '../src/data/moves';
-import { COLD, GAS, TRAP_AFFLICTIONS } from '../src/data/placeAfflictions';
+import { COLD, GAS, TRAP_AFFLICTIONS, TRAP_MATTERS } from '../src/data/placeAfflictions';
 import { fullOf, holds, load } from '../src/systems/afflictions';
 import { coldOn, warmthAt } from '../src/systems/cold';
 import type { Game } from '../src/systems/components';
@@ -194,5 +194,11 @@ describe('a trap', () => {
     for (const kind of ['spikes', 'blades'] as const) expect(TRAP_AFFLICTIONS[kind], kind).toMatchObject({ kind: 'bleed' });
     for (const [kind, most] of [['spikes', 2], ['blades', 2], ['darts', 2], ['flames', 2]] as const) expect(Math.ceil(100 / TRAP_AFFLICTIONS[kind]!.load), kind).toBeLessThanOrEqual(most);
     expect(100 / GAS.stamina!.load, 'seconds in the gas').toBeLessThan(2);
+  });
+
+  it('carries what it throws, where that is no dart and no water: the harpoons of Red Hook bleed, and the music of the Rue d\'Auseil is on the mind', () => {
+    expect(TRAP_MATTERS.darts!.brine).toMatchObject({ kind: 'bleed' });
+    expect(Math.ceil(100 / TRAP_MATTERS.darts!.brine!.load)).toBeLessThanOrEqual(2);
+    expect(TRAP_MATTERS.tide!.sign).toMatchObject({ kind: 'delirium' });
   });
 });

@@ -6,6 +6,7 @@ import { CAMERA_MODES } from '../src/data/cameraModes';
 import { HOLD } from '../src/data/grips';
 import { REALITY } from '../src/data/tuning';
 import { setCameraMode } from '../src/systems/camera';
+import { spawnCreature } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
 import { emptyInput } from '../src/core/input';
 import { caught, through } from './holdHelpers';
@@ -73,6 +74,31 @@ describe('the camera while he is held', () => {
     const yaw = (s.g.camera.yaw = s.g.camera.prevYaw = wrapAngle(toward(s) + 1.1));
     for (let i = 0; i < 20; i++) stepGame(s.g, emptyInput());
     expect(wrapAngle(s.g.camera.yaw - yaw)).toBeCloseTo(0, 1);
+  });
+
+  it('looks at what has him though the lock is on another, and goes back to that one once he is out of its hands', () => {
+    for (const [grab, other] of [['hydra_clasp', 'father_dagon'], ['cthulhu_seize', 'star_spawn'], ['deep_drag', 'deep_one']] as const) {
+      const s = caught(grab);
+      const { g } = s;
+      setCameraMode(g.camera, 'shoulder');
+      const [me, it] = [g.ecs.c.transform.get(s.me)!.pos, g.ecs.c.transform.get(s.by)!.pos];
+      const by2 = spawnCreature(g, other, { x: 2 * me.x - it.x, z: me.z + 7, yaw: Math.PI })!; // (right behind him: the lens, looking there, would hang within a giant)
+      expect(by2, other).toBeDefined();
+      g.ecs.c.brain.delete(by2);
+      g.lock.target = by2;
+      g.camera.yaw = g.camera.prevYaw = wrapAngle(toward(s) + Math.PI);
+      let t = 0;
+      through(s, undefined, () => {
+        if (!g.player.held || ++t < 60) return;
+        expect(Math.abs(wrapAngle(g.camera.yaw - toward(s))), grab).toBeLessThan(Math.max(HOLD.view.aside, HOLD.view.beside[1]) + 0.15);
+        expect(Math.hypot(g.camera.pos.x - it.x, g.camera.pos.z - it.z), `${grab}: outside what has him`).toBeGreaterThan(g.ecs.c.body.get(s.by)!.radius + 1);
+      });
+      expect(t, grab).toBeGreaterThan(60);
+      if (g.lock.target !== by2) continue; // (flung out of its reach)
+      for (let i = 0; i < 90; i++) stepGame(g, emptyInput());
+      const [a, b] = [s.me, by2].map((e) => g.ecs.c.transform.get(e)!.pos);
+      if (g.lock.target === by2) expect(Math.abs(wrapAngle(g.camera.yaw - yawOf(b!.x - a!.x, b!.z - a!.z))), `${grab}: and back onto it`).toBeLessThan(0.3);
+    }
   });
 
   it('keeps the lens out of a flood it would look up through', () => {

@@ -1,8 +1,9 @@
 /**
  * Where the camera goes while something has the investigator in its hands (2027-01-02, docs/AFFLICTIONS.md §5). Three metres behind him, his own back hides one of his height that has him by the throat; and
  * three metres behind one whom Cthulhu has picked up is the inside of Cthulhu. So the lens steps to the side of the two of them, and from one far taller it draws back and swings round until it looks past
- * him at what has him. Within that the hand still turns it. When he is out of its grip the boom
- * comes in, and a lock turns the lens back onto its foe; without one it stays as it is, with that foe in the picture.
+ * him at what has him. Within that the hand still turns it. A lock on another of them does not
+ * hold the lens meanwhile, or it would look away from what has him, from within it where that is a giant (systems/game.ts `cameraSystem`).
+ * When he is out of its grip the boom comes in, and a lock turns the lens back onto its foe; without one it stays as it is, with that foe in the picture.
  */
 
 import { clamp, yawOf } from '../core/geom';

@@ -5,6 +5,7 @@ import { AFFLICTION_IDS, AILING, GRIT, HARDENS, ON_FOES, ON_HIM, REMEDY, type Af
 import { ATTACKS, compileAttack } from '../src/data/attacks';
 import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
+import { DUNGEONS } from '../src/data/dungeons';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { SALT_IDS, type SaltId } from '../src/data/salts';
 import type { AttackId, EntityDef } from '../src/data/schema';
@@ -93,12 +94,15 @@ describe('which blows carry what (data/blowAfflictions.ts)', () => {
     return [...found];
   };
 
-  it('every horror has fitting blows of some sort, three at the least, and none of them is beyond all five itself', () => {
-    const horrors = ENTITIES.flatMap((d) => [d, resolveCreature(d.id, 'boss') ?? []].flat()).filter((d) => d.bossScript);
+  it('every horror has fitting blows of some sort, three at the least (or all it has), and none of them is beyond all five itself', () => {
+    const rooms = new Set(DUNGEONS.flatMap((d) => d.rooms.flatMap((r) => r.boss ?? []))); // (what is met at the end of a room has not always a fight written for it: the Thing in Curwen's Pits)
+    const horrors = ENTITIES.flatMap((d) => [d, resolveCreature(d.id, 'boss') ?? []].flat()).filter((d) => d.bossScript || rooms.has(d.id));
+    expect(horrors.map((d) => d.id)).toContain('curwen_pit_thing');
     expect(horrors.length).toBeGreaterThan(40);
     for (const d of horrors) {
-      const carry = blowsOf(d, toCombatant(d).moves).filter((id) => BLOW_AFFLICTIONS.has(id));
-      expect(carry.length, d.id).toBeGreaterThanOrEqual(3);
+      const blows = blowsOf(d, toCombatant(d).moves);
+      const carry = blows.filter((id) => BLOW_AFFLICTIONS.has(id));
+      expect(carry.length, d.id).toBeGreaterThanOrEqual(Math.min(3, blows.length));
       const open = AFFLICTION_IDS.filter((kind) => !(AFFINITIES[d.id].immune ?? []).includes(kind));
       expect(open.length, `${d.id}: what it can be held by`).toBeGreaterThan(0);
     }

@@ -284,7 +284,7 @@ const loaded = (g: Game, id: Entity, kind: AfflictionId): number => g.ecs.c.ail.
 function creep(g: Game): void {
   if (g.frame % COLD.every !== 0) return;
   for (const id of standingPilots(g)) {
-    if (pilotOf(g, id)!.mended > 0 || holds(g, id, 'burn')) continue;
+    if (pilotOf(g, id)!.mended > 0 || holds(g, id, 'burn') || (id === g.player.id && g.player.falling)) continue;
     const cold = coldOn(g, id);
     if (cold <= 0 || warmthAt(g, id) > 0) continue;
     const full = fullOf(g, id, 'frost');

@@ -39,6 +39,7 @@ const BLEEDS: Loads = {
   gaunt_lash: 38, // the barbed tail
   wamp_snap: 14,
   gyaa_nip: 24,
+  gnorri_fin: 26, // the fin of its forearm cuts as a scythe does
   young_snap: 28,
   // The greater ones.
   migo_nipper: 34, migo_clatter: 24, migo_clatter_2: 38, migo_seize: 18, // "saw-toothed" nippers
@@ -58,6 +59,7 @@ const BLEEDS: Loads = {
   oldman_cutlass: 30, oldman_cutlass_2: 30, oldman_cutlass_3: 42,
   orne_thrust: 34, orne_riposte: 26, orne_riposte_2: 26, orne_riposte_3: 38,
   hutchinson_fangs: 34,
+  pit_reach: 18, pit_thrash: 26, // the long limb draws him onto the teeth about its mouth; the others end in half-made claws
   lilith_talons: 28, lilith_talons_2: 28, lilith_tear: 24, lilith_embrace: 18, // she is fed on blood
   whisperer_shear: 34, whisperer_stoop: 32,
   dunwich_suck: 30, // it sucks blood
@@ -170,6 +172,7 @@ const MADDENS: Loads = {
   // The horrors.
   charles_curse: 34, outsider_shriek: 38, ephraim_stare: 45, ephraim_drawn_out: 34, keziah_eye: 34, keziah_croak: 34, hound_bay: 40, unnamable_shriek: 38,
   blackman_regard: 45, blackman_seize: 18, blackman_choke: 18, // he holds them at his arm's length, and looks at them
+  pit_leap: 34, // the whole of it seen at once: of one glance down that shaft Willett "was undoubtedly as stark mad as any inmate"
   gorgon_glance: 45, tomb_voice: 48, curwen_invocation: 38, curwen_formula: 24, wilbur_bleat: 34, wilbur_words: 24, // (the Formula, and the words of the book)
   dunwich_cry: 36, whisperer_buzz: 40, whisperer_cylinders: 28, whisperer_needle: 26,
   lilith_hymn: 26, lilith_curse: 34, martin_eye: 55, martin_rope: 18, // (no hand could let go of that rope: it held the mind)
