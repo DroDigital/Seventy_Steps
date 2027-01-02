@@ -10,3 +10,5 @@
 - ORNE: blows distinct now (orne_3), wounds handR/handL/shinL/armL split; handL being tuned
 - ORNE done (orne_1 old, orne_2 old blows, orne_3/4 new). KEZIAH round 1 being applied
 - KEZIAH done (kez_1/2 old, kez_3 new; death hips pitch -17 lies her flat v.png). HYDRA next
+- HYDRA maws/roots/tails done; crest head being tuned (hyd_4). YOG round 1 being applied
+- HYDRA, YOG done. tsc clean. Committing; running tests/boss*.test.ts -> scratchpad/r4_tests.log

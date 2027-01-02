@@ -7,3 +7,4 @@ was files: scratchpad/was_r2b/<id>.ts; films: film/round2/b/
 - zkauba_eldritch DONE+committed: wounds redone bold (zk_w2, zk_w3 was), aside own; turn/stagger by engine; clock in death = clip
 - pit thing: plan: aside heave, arrive bow of crown (gaze lifts it), phase arms fling, death slides down shaft w/ hands on rim, jaw closes in waiting; grips.ts lets go when hand lifted >.2 height
 - curwen_pit_thing DONE+committed (pt_2..pt_4): aside heave, arrive face down, phase arms flung, death down shaft, jaw closes in loops, 5 wounds redone. tests running for the first 4 -> r2b/t1.log
+- film tool never says 'aloft' (tools/motion/play.mjs): hovering bodies filmed in idle, game plays fly. Private copy with it: r2b/t/tools/motion_strips.mjs. whisperer edited uncommitted; whisperer_eldritch in work

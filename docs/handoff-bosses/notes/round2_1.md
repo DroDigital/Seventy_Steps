@@ -6,3 +6,4 @@ Old files: scratchpad/was1/. Films: film/round2/solo1/.
 - ghatanothoa: tremor arms lifted side by side, stare trunk aside, arms wounds per arm (gha_b, gha_c); turn stays (held arms, author: no slide)
 - nug: fore/hind left limb let apart (skin), pound_2 arm open, rumble/burst deep, death down, wounds maw/crown/throat/fold/fist own (nug_a before, nug_b now)
 - shub: rears/reaches helpers, blows with a new outline, legs/hoofs toward/away, wheels 2.6 stride .5-.9 (shub_a before, shub_b was/now, shub_c turn). bossMade/Death/Belly reds were 30 s timeouts under load: rerun with --testTimeout 300000
+- tsathoggua: done blows+phase@2+wounds (tsa_a/w before, tsa_b now, tsa_c)
