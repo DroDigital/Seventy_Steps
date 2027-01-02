@@ -436,7 +436,7 @@ function first(): ModelViews {
   const on = MODELS.on;
   MODELS.on = false;
   try {
-    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1]) : halos.put(x, y, z, radius, rgb, gain)));
+    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1] * Math.min(1, gain)) : halos.put(x, y, z, radius, rgb, gain)));
   } finally {
     MODELS.on = on;
   }
