@@ -32,6 +32,8 @@ import type { LightSpot, WorldLights } from './worldLights';
 const LEFT = CLAIM.seconds - CLAIM_AWAY.takes;
 /** ...and, with motion reduced, how long the dark takes to fall before he sees the ground (the scene's own clears it). */
 const DARKENS = 0.24;
+/** Where the lens goes if nobody has looked for a place for it: as where nothing opens (world/claimPlace.ts). */
+const NEAR: ClaimStand['place'] = { side: 1, back: 2.6, free: 0 };
 /** From when the lens does not ask for the follow camera any more, so that this may be turned to where he will look afterwards. */
 const LEANT = 7;
 
@@ -92,7 +94,7 @@ export function createClaimScene(g: Game, o: ClaimParts): ClaimScene {
     const { pos } = g.ecs.c.transform.get(hostId(g))!;
     const [dt, still] = [clamp(t - at, 0, 0.1), o.calm()];
     at = t;
-    stand ??= { w: g.world, him: { ...pos }, place: now?.place ?? { side: 1, back: 1 } as ClaimStand['place'] };
+    stand ??= { w: g.world, him: { ...pos }, place: now?.place ?? NEAR };
     from ??= eyeOf(camera);
     const since = t - LEFT;
     const grass = torn ? still && since >= DARKENS + 0.04 : t >= CLAIM_GRASS.at;
