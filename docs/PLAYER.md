@@ -44,16 +44,16 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
 - `charts.py` cuts the page: few and broad islands, opened where the form turns and not at every crease, turned and nested by their outlines, so that two thirds of the page is him.
 - `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source, which the last step replaces but for what code made: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem; the belt, its
   buckle and keepers, the stitching and the brass are painted anew by where a point lies on them. Beside it go a page of forms (which way each texel looks) and one of gloss, at half the size.
-- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; cut for the picture 51,540, 16,371 and 6,149; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
+- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; cut for the picture 51,509, 16,369 and 6,143; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
   in each glove, seven columns of coat each side, and one each for the satchel, the holster and the flask. Skinning is by dual quaternions, up to four bones a point.
 - `dressed.py` (the step `dress`, 2026-12-28, the author: "Also improve the player characters' and NPC textures as well") gives him the Studio's own picture, 2048² and unbaked, as the creatures wear theirs
-  (docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): 711 texels to a metre of him where the page had 363, and every colour the picture has. Head, coat, sleeves, trousers and boots wear it where
+  (docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): 709 texels to a metre of him where the page had 363, and every colour the picture has. Head, coat, sleeves, trousers and boots wear it where
   it lay; what was made to go on from them wears the picture of what it goes on from: the two cloths of the skirt that of the skirt they were unrolled from, a cuff that of the sleeve it is turned back from, a thigh that
   of the trouser leg below it. What he has no likeness of there (the gloves, the lining, the strap and satchel, the holster, the brass and the iron) is painted by `surface.py` in the file's own patches, in the colours of the Studio's
   leathers and with the grain of its own: 29 % of him. His forms and his sheen stay on the pages made for them: the file says beside each corner where it lay there (`was`). `tools/people/mend.py` first takes the blue light off his left side (the coat
-  one grey, the hat one brown felt), calms the blots of the coat, makes his belt and boots one brown leather and his scarf the deeper red he has always worn, and gives his buttons, his buckle and its keeper, which
+  one grey, the hat one brown felt), makes coat and hat as light as they have always been and draws their folds harder, calms the blots of the coat, makes his belt and boots one brown leather and his scarf the deeper red he has always worn, and gives his buttons, his buckle and its keeper, which
   the generator drew as dull as the cloth, the brass of his satchel's. What the page before this one had and the Studio's picture had not is laid on it too: khaki trousers (they came in the coat's grey), pale laces, brown hair (it
-  came fox-red), the dark band of the hat, a face drawn harder, mud at the hem, the trousers' ends and the boots.
+  came fox-red), the dark band of the hat, a face drawn harder and of one colour on both sides, mud at the hem, the trousers' ends and the boots.
 - Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
 
 What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the flask, and what the left hand takes

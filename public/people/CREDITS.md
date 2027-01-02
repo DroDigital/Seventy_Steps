@@ -11,11 +11,11 @@ painted over. Eleven are the downloaded bytes; Nathaniel Wingate Peaslee's, Kura
 mended (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
 drawn on (10.7 % of the picture); a fold of Kuranes's robe drawn black is closed (0.3 %); Carter's hair, drawn plum, is near-black brown
 (1.1 %, the tint alone); the investigator's coat and hat, lit navy from his left and grey elsewhere, are one
-grey cloth and one brown felt, and the pale and dark blots of the coat are calmed under its weave and its folds; his boots and belt, brown
+grey cloth and one brown felt, as light as the game has always had them (the generator drew the coat a quarter darker) and with their folds drawn harder, and the pale and dark blots of the coat are calmed under its weave and its folds; his boots and belt, brown
 in front and grey behind, are one brown leather; his buttons, his buckle and its keeper, drawn as dull as the cloth, are brass; his scarf
 is the deeper red he has always worn; and what the picture had lost of him as the game has always had him is back: khaki trousers
 (they had come as grey as the coat), pale laces, brown hair (it had come fox-red), a dark band to his hat, a face with its light and shadow drawn
-harder, and the mud of the road on hem, trousers and boots (89.6 % in all; of the coat, the hat, the leathers and the scarf nearly the tint alone). `nathaniel_laid.jpg`, `carter_laid.jpg` and `investigator_laid.jpg` hold the same colours once more for the hundredth or two of those
+harder and of one colour on both sides, and the mud of the road on hem, trousers and boots (93.6 % in all). `nathaniel_laid.jpg`, `carter_laid.jpg` and `investigator_laid.jpg` hold the same colours once more for the hundredth or two of those
 three bodies that wears them wrongly in the generator's own layout. What the generator did not make of the investigator (gloves, linings, strap, satchel, holster, brass and iron) is painted by
 `tools/player/body/surface.py`, from the colours of that same picture.
 

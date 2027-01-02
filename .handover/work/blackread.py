@@ -6,8 +6,13 @@ from concurrent.futures import ProcessPoolExecutor
 R='/home/user/Seventy_Steps/public/'; W='/tmp/claude-0/s/094454384426/scratchpad/worn/'
 AT=np.array([[1,1,1],[4,1,1],[1,4,1],[1,1,4],[2,2,.5],[.5,2,2],[2,.5,2]],float); AT/=AT.sum(1,keepdims=True)
 def one(f):
+    if f.startswith('/'): return two(f)
     p,T=(R+'people/'+f,R+'people/textures/') if f.startswith('people:') else (W+f,R+'creatures/textures/')
     if f.startswith('people:'): p=R+'people/'+f[7:]
+    return look(f,p,T)
+def two(f):
+    return look(os.path.basename(f),f,os.path.dirname(f)+'/textures/')
+def look(f,p,T):
     m,b=s7m.unpack(open(p,'rb').read()); s=m.get('sheet')
     if not s: return []
     w,h=s['size']; out=[]
@@ -27,7 +32,7 @@ def one(f):
         out.append((f[:-4],skin,r))
     return out
 if __name__=='__main__':
-    ids=[a+'.s7m' for a in sys.argv[1:]] or sorted(os.listdir(W))+['people:'+q for q in sorted(os.listdir(R+'people')) if q.endswith('.s7m')]
+    ids=[a if a.startswith('/') else a+'.s7m' for a in sys.argv[1:]] or sorted(os.listdir(W))+['people:'+q for q in sorted(os.listdir(R+'people')) if q.endswith('.s7m')]
     ids=[i for i in ids if i.endswith('.s7m')]
     with ProcessPoolExecutor(2) as pool:
         for rows in pool.map(one,ids):

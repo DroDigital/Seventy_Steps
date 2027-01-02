@@ -3,8 +3,8 @@ What is mended of the picture a generator made for a person before they wear it 
 byte for byte, but for four with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out on its back and its sides and
 leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum, and the investigator's boots are brown leather in front and grey behind, his
 belt nearly the grey of his coat, his buttons and his buckle dull as the cloth they are on, his coat blotted, and his left side is lit blue, hat and all. The investigator is the
-one the player looks at all along, so he also has back what he had in the game before and the generator did not draw: khaki trousers, pale laces, brown hair, the dark band of his hat,
-a face drawn harder, mud from the road. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
+one the player looks at all along, so he also has back what he had in the game before and the generator did not draw: a coat and a hat as light as they were, khaki
+trousers, pale laces, brown hair, the dark band of his hat, a face drawn harder, mud from the road. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
 
     python3 -I tools/people/mend.py <name> [...] [--show out.png]      the body from behind and from the side, as the generator drew it and as it is mended
 """
@@ -120,7 +120,7 @@ def dressed(p):
 def cloth(p):
     """The investigator's hat, coat and trousers, each of one colour all round. The generator lit his left side blue and his right side yellow: half his hat, a shoulder, a
     pocket and a flank of the skirt had come navy, and the rest the green of an olive. And it blotted his coat with pale and dark as no cloth is: that is calmed, the
-    weave, the seams and the folds left as they are."""
+    weave and the seams left as they are. Coat and hat are as light as they have always been in the game, and their folds are drawn a little harder."""
     of = p.body | p.on
     ok, y = lab(p.rgb[of]), p.at[of][:, 1]
     L = np.maximum(ok[:, :1], 0.05)
@@ -185,7 +185,8 @@ def laces(p):
 
 
 def head(p):
-    """The investigator's hair, which the generator drew the red of a fox; the band of his hat, as pale as its felt; and his face, drawn so softly that nothing was left of it a few steps off."""
+    """The investigator's hair, which the generator drew the red of a fox; the band of his hat, as pale as its felt; and his face, drawn so softly that nothing was left of it a few steps off,
+    ashen on the one side and orange on the other."""
     of = p.on & (p.at[..., 1] > 0.845) & (p.at[..., 1] < 0.962)
     at, way, ok = p.at[of], p.way[of], lab(p.rgb[of])
     L = np.maximum(ok[:, 0], 0.03)
@@ -296,7 +297,7 @@ def scarf(p):
 
 def leathers(p):
     """The investigator's belt and boots, brown leather all round. The generator drew the boots brown in front and grey behind, and the belt so near the coat's grey
-    that it was lost in it. Only the tint of them is changed, and the belt a little lighter: every scuff, stitch and light on them stays."""
+    that it was lost in it. Their tint is changed, the belt is a little lighter, and the creases of the boots are drawn harder: every scuff, stitch and light on them stays."""
     y = p.at[..., 1]
     # the boots
     of = p.on & (y < 0.135)
