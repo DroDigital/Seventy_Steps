@@ -21,7 +21,7 @@ import { sampleCurve } from './curve';
 import { near, smooth } from './drift';
 import { wrap, type Went } from './pace';
 import { astray, createRing, settleRing, stepRing, type Coiling } from './serpentRing';
-import { addTo, beginTrack, carried, carryTrack, createTrack, createWay, layTrack, walkWay, wayBack } from './serpentLine';
+import { addTo, beginTrack, carried, carryTrack, createTrack, createWay, layTrack, throwOpen, walkWay, wayBack } from './serpentLine';
 import { beginWinding, carryWinding, createWinding, wind, type Coil } from './serpentWind';
 import { createStand, faceOf, product, solveStand, writeLocal, type Stand } from './stand';
 
@@ -208,6 +208,8 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         up[first] = Math.max(up[first], turns * 0.85);
       } else {
         if (does === 'goes') {
+          const leaps = Math.hypot(left, ahead);
+          if (now.slips && leaps > 1e-4) throwOpen(track, fx, fz, left / leaps, ahead / leaps, near(SERPENT.flung.takes * root, dt));
           layTrack(track, fx, fz, long, dt);
           way.n = 0;
           addTo(way, fx, fz, 0);

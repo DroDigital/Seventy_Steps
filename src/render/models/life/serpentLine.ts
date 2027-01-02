@@ -207,6 +207,27 @@ function limber(t: Track, x: number, z: number, dt: number): void {
   }
 }
 
+/**
+ * He leaps out of his coil: it is thrown open behind him, and trails out of the leap in one long bend. (Drawn out of it along the coil's
+ * own line, as he goes at a crawl, he dragged a knot after him.) `outX`, `outZ`: which way he leaps; `by`: how much of it in this picture.
+ */
+export function throwOpen(t: Track, x: number, z: number, outX: number, outZ: number, by: number): void {
+  const front = t.s[t.n - 1] + Math.hypot(x - t.x[t.n - 1], z - t.z[t.n - 1]);
+  const { bends, eases } = SERPENT.flung;
+  let [px, pz] = [x, z];
+  for (let i = t.n - 1; i >= 0; i--) {
+    const back = front - t.s[i];
+    const part = back - (i + 1 < t.n ? front - t.s[i + 1] : 0);
+    const round = bends * smooth(back / (front - t.s[0] || 1));
+    const [c, s] = [Math.cos(round), Math.sin(round)];
+    px -= (outX * c - outZ * s) * part;
+    pz -= (outX * s + outZ * c) * part;
+    const much = by * smooth(back / eases); // (the span under the trunk is made as it always is)
+    t.x[i] += (px - t.x[i]) * much;
+    t.z[i] += (pz - t.z[i]) * much;
+  }
+}
+
 /** The way back along the track from the trunk's foot at (x, z), into `way`: from its `from`th point on (all of it). */
 export function wayBack(t: Track, x: number, z: number, way: Way, from = t.n - 1): void {
   const front = t.s[t.n - 1] + Math.hypot(x - t.x[t.n - 1], z - t.z[t.n - 1]);
