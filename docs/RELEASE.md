@@ -24,7 +24,8 @@ machine of each platform; the second half is what only the author can do, becaus
   machine it is installed on; `tools/package_mac.mjs` fetches the other), so **a Mac build is made on a Mac**; Windows on Windows.
   The Mac apps are packed without an asar (`-c.asar=false`): the two architectures then differ only in their native files, which is
   what `@electron/universal` needs to merge them. The universal app holds both apps whole (`app-arm64`, `app-x64`) behind a small
-  launcher, so it is about the size of the two together (913 MB zipped, against 469 and 476) and starts the one that fits the Mac.
+  launcher, so it is about the size of the two together (on 2027-01-02, with the creatures in their original pictures, the three came to 4.3 GB zipped: half of it
+  the universal one; a Windows build is 1.24 GB zipped, a Linux one 1.08) and starts the one that fits the Mac.
   Electron Builder 27 is currently a prerelease; its native-binary check warns because Steamworks deliberately includes binaries for
   several platforms. Review any warnings for other modules before shipping.
 - **A packed game is started, not only packed** (`npm run smoke`, `tools/smoke_packaged.mjs`, the shell's `--smoke-test`): it must

@@ -29,7 +29,8 @@ it). Round 50: the release itself, Windows and Mac builds, their check and how t
   23.10+ AppArmor blocks Chromium's unprivileged user namespaces, so without that flag the process aborts before a
   window opens (`packaging/linuxLaunch.mjs`, electron#41066). No Steam launch option is needed.
 - The packed game holds `dist/` (the built page, its music, sounds and voices), `desktop/`, and the native modules
-  unpacked beside the archive. About 615 MB on Linux.
+  unpacked beside the archive. About 1.1 GB zipped on Linux, 1.2 on Windows (2027-01-02; about 270 MB of it came with the
+  creatures' and the people's original pictures).
 - macOS: an Apple Silicon app and an Intel one, each with its own SDL, and with `-- --universal` one app of both
   (`npm run package:mac`, `tools/package_mac.mjs`), signed ad hoc;
   an app Apple has not notarised is refused by Gatekeeper outside Steam; signing and notarisation need an Apple developer account

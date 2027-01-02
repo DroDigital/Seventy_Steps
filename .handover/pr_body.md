@@ -19,7 +19,7 @@ Every enemy, horror and ally made with Tripo now wears **the picture Tripo made 
 
 ## What it costs
 
-- **On the disk**: +296 MB in the repository (models 201 → 274 MB, their pictures 206 MB, people 14 → 31 MB); a zipped build about +165 MB.
+- **On the disk**: +296 MB in the repository (models 201 → 274 MB, their pictures 206 MB, people 14 → 31 MB); a zipped build about +270 MB (Windows 954 → 1,237, Linux 814 → 1,077).
 - **On the graphics card**: a body's picture takes 29 MB in the middle and 90 MB at most (a baked page: 1.4 and 23). One place in the world needs 169 MB in the middle, 568 MB at the most; 447 MB are kept.
 - **Triangles**: 12,000 → 21,914 in the middle near, 6,000 → 8,968 past 14 m, 2,800 → 4,116 past 30 m (the same surface, cut along the picture's islands). Shadow maps draw half the points they did.
 - **Frames**: @@FRAMES@@
