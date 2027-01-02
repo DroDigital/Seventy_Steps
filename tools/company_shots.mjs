@@ -7,7 +7,7 @@
  *        [--gain 1] [--crop 1] [--info] [--url http://127.0.0.1:5173] [--quick] <kind>:<x>:<z>[:<yaw>] ...
  *
  * `kind`: one of data/companyStirs.ts's, `sign` for the moment at the Elder Sign, `midst` for the cats about him there (`midstagain`: as it is the second time), `street` for the street of
- * candles (with `--walk 1`), `parcel` for what is put by for him at the sign near by, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
+ * candles (with `--walk 1`), `stoodby` for the small sign of whoever is nearest, `parcel` for what is put by for him at the sign near by, or `none`. `x`, `z`: the world's metres, `yaw` degrees. It writes `<kind>-<n>.png` and the row as `<kind>.png`.
  *   --step    how many names stand by him (2 to 5)       --walk    the share of the time he walks on, and stands the rest (0: he stands)
  *   --view    the game's own lens; `near`, `side`: close to whoever came; `top`: from above        --foe   one of that kind before him, which has not seen him
  *   --info    the draws and triangles of a frame with them and without, and what it is doing at each picture
@@ -117,6 +117,13 @@ try {
       if (kind === 'street') {
         g.overworld.told.delete('company:candles');
         return 'the street of candles, as he walks';
+      }
+      if (kind === 'stoodby') {
+        const p = g.ecs.c.transform.get(g.player.id).pos;
+        const near = ([e]) => Math.hypot(g.ecs.c.transform.get(e).pos.x - p.x, g.ecs.c.transform.get(e).pos.z - p.z);
+        const [, who] = [...g.ecs.c.npc].reduce((a, b) => (near(b) < near(a) ? b : a));
+        g.events.emit('StoodBy', { who });
+        return `${who} was stood by`;
       }
       if (kind === 'parcel') {
         const { worldLayout } = await import('/src/world/placements.ts');

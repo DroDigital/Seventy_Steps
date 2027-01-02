@@ -14,7 +14,7 @@ import { WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import { comes, comesIf, companyHeard, companyMean, companySystem, grownTo, hangsOnHim, visitNow } from '../src/systems/company';
 import { againstSong, registerAgainst } from '../src/systems/againstSong';
 import { SECOND_LINE } from '../src/systems/claimSung';
-import { companySigns, looksAfter, registerCompanySigns, signNow, signOf, SIGNS } from '../src/systems/companySigns';
+import { companySigns, looksAfter, registerCompanySigns, signNow, signOf, SIGNS, STREET, streetNow } from '../src/systems/companySigns';
 import { createGame, stepGame } from '../src/systems/game';
 import type { GameEvents } from '../src/systems/gameEvents';
 import { setStage } from '../src/systems/outsideLever';
@@ -413,5 +413,31 @@ describe('what is put by for him at a sign', () => {
     }
     takeParcel(g);
     expect(parcelNow(g)).toBeNull();
+  });
+});
+
+describe('the street of candles', () => {
+  /** He walks so many metres west from a street of Arkham; whether it was there, and for how many metres. */
+  const walk = (step: Standing, from = { x: -10, z: 294 }) => {
+    const { g, me } = scene(step);
+    const pos = g.ecs.c.transform.get(me)!.pos;
+    Object.assign(pos, from, { y: g.world.ground(from.x, from.z) });
+    Object.assign(g.ecs.c.mover.get(me)!, { vx: -4, vz: 0 });
+    let metres = 0;
+    for (let i = 0; i < 20 * HZ; i++) {
+      g.frame++;
+      pos.x -= 4 / HZ;
+      companySigns(g);
+      if (streetNow(g) !== null) metres += 4 / HZ;
+    }
+    return { g, metres };
+  };
+
+  it('is there from the third step, where enough houses turn their fronts to him, and once in a life', () => {
+    expect(walk(2).metres).toBe(0);
+    expect(walk(3, { x: -240, z: 120 }).metres, 'out on the heath').toBe(0);
+    const { g, metres } = walk(3);
+    expect(metres).toBeGreaterThan(STREET.walks);
+    expect(g.overworld!.told.has(STREET.key)).toBe(true);
   });
 });
