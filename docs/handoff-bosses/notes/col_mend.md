@@ -42,3 +42,4 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - comesDown also after the hit (whisperer stays on him). blowHints audit: 1 fail 'creatures own 5' to mend
 - blowHints mended (marked rule: cos > -.7), 13 pass. committed. final re-runs: he.log, bands_final.log
 - new: strikes.ts rimOf(): waves/marks of a solid body set out from him if he stands within its rim (Azathoth safe hollow: 1 hit > 9). bands azathoth running: bands_aza.log / built; then bh3.log
+- committed rimOf + test + doc rule 10; final runs: bh3.log (audit), hg.log (strike tests + solid tests)

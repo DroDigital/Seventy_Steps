@@ -17,3 +17,4 @@ start: base 0eb40750e, was files in film/round2_3/was
 - polyps committed (po2,pb2,pb3,po3). zann next, then haunter, then tests
 - zann edited (za5 wounds, za6 blows good); close look za7
 - zann committed. haunter: wing wound of its own, haul bigger, gaze less down; h6
+- haunter committed (h6-h8). Now tsc + tests, then report

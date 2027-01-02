@@ -1,5 +1,5 @@
 diff --git a/docs/BOSS_SOLID.md b/docs/BOSS_SOLID.md
-index 74f3d3f5a..d9f2f1192 100644
+index 74f3d3f5a..ffc4dfaf7 100644
 --- a/docs/BOSS_SOLID.md
 +++ b/docs/BOSS_SOLID.md
 @@ -8,7 +8,7 @@ upright body meets it: what passes over his head does not touch him, and what li
@@ -21,7 +21,7 @@ index 74f3d3f5a..d9f2f1192 100644
     then it is along it, or to the nearest place that is free.
  3. **What strikes him is a hit, not a push, and a blow is not spoilt by the body that gives it.** From `SOLID.lead` frames before a blow may land until it has met him, or can land no more, the
     limbs that deliver it (`strikesWith`, from the blow's own `by`) do not move him: he is where he was as the blow is judged, and it finds whom it found before. Of a blow that another follows in
-@@ -27,23 +28,35 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
+@@ -27,23 +28,37 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`. The
     across before him as he turns to bite, and swept the man round with it. Now the bite strikes 42 in 42, and the dance 38 in 41.)
  4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
     him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
@@ -55,6 +55,8 @@ index 74f3d3f5a..d9f2f1192 100644
     middle of the horror as long as something of it lies before him on the way there within his blade's reach, else to the part that is nearest, which he keeps to till another is well nearer
 -   (`strikeAt`, stance.ts). Of a colossus it is always the part that is nearest, as it was.
 +   (`strikeAt`, stance.ts). Which one he keeps to is his own: a second player's aim does not turn it, nor does a look at what there is to strike. Of a colossus it is always the part that is nearest, as it was.
++10. **Nor is a hollow of it a safe place.** What goes out from a horror over the ground, its rings and its beats, sets out from him where he stands within its rim, and not beyond him (`rimOf`,
++   strikes.ts): among Azathoth's tentacles he stood forty seconds and was struck once, where six blows found him before they were solid.
  
  Held are the investigator, a companion at his side (local co-op), and one who rides (`mountGround.ts` asks `partsPush` for the mount's footprint). Not in a cutscene, a fall, the walk
  through a fog gate or a portal, nor at a helm. Solid is every body with a boss's script: partners and those who join a fight (Hydra beside Dagon, Brown Jenkin beside Keziah), whatever they
@@ -63,7 +65,7 @@ index 74f3d3f5a..d9f2f1192 100644
  upright round, as broad as they are drawn (`ROUNDS`).
  
  Two creatures keep the old circle between themselves, and so does the investigator with an ordinary foe. **The large ordinary foes** (a dhole, a gug, a shoggoth of the plain) would take
-@@ -72,7 +85,9 @@ simulation: its clips, its gait, its look, its tail on the ground, its cloth. Ea
+@@ -72,7 +87,9 @@ simulation: its clips, its gait, its look, its tail on the ground, its cloth. Ea
  picture draws the same bones between the last two of those steps, as it draws everything else that moves. Two that were played apart, one for each, were tried first: they told each other their
  stride, and still stood a few centimetres apart at sixty pictures a second and a colossus's paws the better part of a metre at thirty, for a life that looks about, plants its feet and lets
  things swing never does the same twice at two rates. Now there is nothing between them at a step, and between two steps what the body goes in one (`tests/bossSolidPose.test.ts`, on
@@ -74,7 +76,7 @@ index 74f3d3f5a..d9f2f1192 100644
  go a step it never took.
  
  What it costs: nothing is posed twice. In a fight the body is posed sixty times a second with the simulation, and a picture only lays its bones between two of those. Measured in processor time of
-@@ -87,11 +102,37 @@ the simulation and of posing together, for each picture, without the rule and wi
+@@ -87,11 +104,37 @@ the simulation and of posing together, for each picture, without the rule and wi
  | Azathoth | 1.24 > 1.96 | 0.78 > 0.74 | 0.52 > 0.31 |
  
  So at sixty it is what it was, on a quicker screen less, and on one that shows thirty half a millisecond to a millisecond more. Looking for a way out of a pocket (`press`) cannot be told from the
