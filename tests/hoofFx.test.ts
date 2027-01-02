@@ -4,6 +4,9 @@ import { createHoofFx } from '../src/render/hoofFx';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { createWorldGame } from '../src/systems/game';
 import { cyclesFor, touchdowns } from '../src/systems/mountGait';
+import { REGIONS } from '../src/data/regions';
+import { puddleUnder } from '../src/world/puddles';
+import { regionRect } from '../src/world/worldMap';
 
 function ride(id: 'grey' | 'chariot' | 'automobile') {
   const g = createWorldGame();
@@ -42,6 +45,27 @@ describe('what a ride throws up (round 50)', () => {
     const before = r.spawned.length;
     r.advance(60, 0);
     expect(r.spawned.length).toBe(before);
+  });
+
+  it('a hoof that comes down in a puddle that is seen splashes, rain or no rain, and one on dry ground does not', () => { // (2027-01-02: R'lyeh's stand with none)
+    const r = ride('grey');
+    const rect = regionRect(REGIONS.find((q) => q.id === 'rlyeh')!);
+    const at = r.g.ecs.c.transform.get(r.g.player.id)!.pos;
+    const splashes = (ok: (deep: number) => boolean): number => {
+      const level = (x: number, z: number): boolean => [-1, 0, 1].every((i) => [-0.6, 0, 0.6].every((j) => ok(puddleUnder(r.g, x + i, r.g.world.ground(x + i, z + j), z + j, 0))));
+      for (let x = rect.x0 + 40; x < rect.x1 - 40; x += 2.3) for (let z = rect.z0 + 40; z < rect.z1 - 40; z += 2.3) if (r.g.world.ground(x, z) > 2 && level(x, z)) {
+        r.spawned.length = 0;
+        for (let k = 0; k < 120; k++) {
+          [at.x, at.z] = [x, z];
+          r.advance(1, 9);
+        }
+        expect(r.spawned.length).toBeGreaterThan(0);
+        return r.spawned.filter((p) => p.grow === 0.6).length; // (what is thrown up out of water)
+      }
+      throw new Error('no such place');
+    };
+    expect(splashes((deep) => deep > 0.5)).toBeGreaterThan(0);
+    expect(splashes((deep) => deep === 0)).toBe(0);
   });
 
   it('there is a puff for about every foot that comes down, a few more for the wheels', () => {
