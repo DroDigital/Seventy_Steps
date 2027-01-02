@@ -29,10 +29,11 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
 4. **A dodge is the way out.** While nothing can touch him he goes through limbs thin enough to be thrown past (`SOLID.thin`), and through the whole of a body that throws itself at
    him. Not through a trunk that stands, nor a colossus's leg. What he was on his way through holds him again once he is out of it.
    Where a limb has moved him, he does not press back in for `SOLID.settles` frames unless it gains him something (`SOLID.regains`), and a step of his that gains next to nothing (`SOLID.gains`) is not
-   taken: in the nook of two limbs each step went along one and back along the other, and he shook at sixty beats a second.
+   taken: in the nook of two limbs each step went along one and back along the other, and he shook at sixty beats a second. Put out of one hand into the other and back (`torn`), he is taken to the
+   nearest place that is free of both. None of this counts under a colossus, whose feet come down by turns (`SOLID.stirs`): there he walks on.
 5. **A lunge at point-blank range is not run through him.** The body comes no further than his skin till its blow has met him, and stops in its
    own line, where it has him before it: it does not slip round him. A great one (`SOLID.ploughs`) bears him before it. One that stoops on him through the air, over his head, goes no further than
-   to have him under its blow (`comesDown`): the Haunter and the whisperer went by over who stood close, and struck the ground behind him.
+   to have him under its blow, and when it has struck him it is down and does not fly on (`comesDown`): the Haunter and the whisperer went by over who stood close, and struck the ground behind him.
 6. **A body at rest is not a trap.** One that walks at him stops at his skin, and its brain counts it as having come up to him (`hasMet`) until he is `SOLID.stays` off it, so that it stands,
    and does not shuffle at his feet; it does not herd him round with the side of its head as it turns to him. Nor with its arms: it may put him round by `SOLID.herdsFor` metres, and then
    comes round at him only by `SOLID.herdsOn` a frame (Ghatanothoa turned to one who stood still, and drove him round and round for as long as he stood there: 34 metres in eight seconds).
@@ -46,7 +47,7 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
    thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
    at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it. And where the ground under him is marked for a blow, or burns, its
-   thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`). (Yig's coil,
+   thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`), unless it is the middle of it he goes for. (Yig's coil,
    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
    what lies before him on the ground (a rope, a tail, a hem, which keep his feet a metre from the rest) comes down to it, as it does to a small body. And he turns, locked on or not, to the
@@ -117,6 +118,20 @@ raised by as much as brings the fight back to where it was, and nothing else of 
 | Yog-Sothoth | 5250 to 6825 | 4%, 83%, 8% | 58%, 100%, 62% |
 | Father Dagon and Mother Hydra | 1700 to 2040, 3000 to 3600 | 29%, 75%, 25% | 38%, 75%, 50% |
 | Cthulhu | 6950 to 8340 | 12%, 42%, 21% | 17%, 33%, 25% |
+
+On 2027-01-02, after two testers had set out to be trapped, shoved and let through, the rules above were made fairer ("nobody is trapped or shoved unfairly"). Over the 54 bodies nothing else moved: of
+1659 blows that reach one who stands still for forty seconds 1657 still do, and a bot within a part is 2% of a fight, as it was (23% before any part was solid). What did:
+
+| | as it was built | now |
+|---|---|---|
+| Ghatanothoa turns to one who stands still by him: metres he is driven in 8 s, mean and most | 16.1, 33.7 | 2.8, 4.5 |
+| a walking Cthulhu, a minute's fight: the furthest he is carried in 12 frames, the fastest in one | 4.3 m, 0.44 | 2.7 m, 0.26 |
+| Hastur's ropes close about him: frames to be out of them at the mashed dodge, mean case and worst | 420 (never), 420 | 34, 71 |
+| the horror comes at the host, a companion in its way: how far Hastur got in 30 s, and blows of Yig that reached the host | 2.5 m, 0 | 18.9 m, 11 |
+| who stands at a dead body as it goes: the fastest he is moved | 0.40 m a frame | 0.10 |
+
+The three players of the bands, twelve fights each at its standing, before and after: the whisperer's learner won 75% and 67%, the Haunter's 67% and 83%, Martin's Beach's 75% and 58%, Dagon's 42% and 50%
+(and who never dodges 42% and 8%), Rhan-Tegoth's 75% and 100%, Hastur's 50% and 75%, Ghatanothoa's 33% and 25%, Yig's 83% and 83%, Cthulhu's 8% and 8%: in every band, and no more than twelve fights tell apart.
 
 ## After changing a horror
 
