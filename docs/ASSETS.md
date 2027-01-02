@@ -15,6 +15,16 @@ Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball mo
 too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
 `tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
 
+Since 2027-01-01 (asked for: "Both sessions can utilize Tripo AI connector for better models", "but only use the tripo model if it really looks better than doing it by code") some of the lands' living wonders
+are files too, `public/wonders/*.s7m`: made with Tripo Studio on the author's account (the Max plan) from words alone, in the Studio's own pictures, taken apart, reshaped and thinned by `tools/wonders/bake.py`.
+`tools/wonders/sources.json` has each one's words, model and task; `public/wonders/CREDITS.md` what was made of which.
+Since 2026-12-31 (asked for: "Utilize Tripo to replace all other fauna (e.g., birds and bats)") the world's small lives are files too, `public/creatures/life/*.s7m`: nine sculpts made with
+Tripo Studio on the author's account from words alone, in the Studio's own pictures, jointed, moved and thinned by `tools/fauna/bake.py`, and the cat of the Cats of Ulthar beside them.
+`tools/fauna/sources.json` has each one's model and task, docs/FAUNA_MODELS.md its words, `public/creatures/life/CREDITS.md` the credit. Their commercial use hangs on the same plan.
+Since 2026-12-31 (asked for: "Dramatically Improve the visuals of the things seen at the horizon and/in the water") the far land and the ships are files too, `public/far`: most of them
+made in code by `tools/far`, and the ships and the greatest figures with Tripo Studio on the author's account from the tales' words alone, in the Studio's own pictures, thinned and given joints
+here, some of them made over, most in Blender, and used again. `public/far/CREDITS.md` names each, `tools/far/sources.json` has the words. Their commercial use hangs on the same plan.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
@@ -30,3 +40,12 @@ Since 2026-12-30 (asked for: "Give the journeys their own sound, using the Eleve
 
 Since 2026-12-31 (asked for: "Substitute all existing audio in code-generated sound effects with high-quality sfx produced via ElevenLabs") every effect that was made in code is a recording made the same way:
 `public/audio/made`, 1,350 files, each credited in `public/audio/made/CREDITS.md` with its prompt and date (docs/SOUND.md). The same question of the plan stands for them.
+
+Since 2026-12-31 (asked for: "dramatically improve all open world ground textures of every region in every way") the open land's grounds are files, `public/ground/*.webp`, forty-five of them:
+made by `tools/ground` out of 54 photographs of real ground, 37 from Poly Haven and 17 from ambientCG, all CC0, each named with its page and the grounds it is in in
+`public/ground/CREDITS.md` (`tools/ground/credits.py` writes it out of the recipes; docs/GROUNDS.md). The photographs themselves are fetched by the tool and never committed. Who took each is not
+noted here: the libraries name them on those pages.
+
+Since the same day the stars of the sky are the true ones: `src/data/starCatalogue.ts` is written by `tools/star_catalogue.mjs` from the data of d3-celestial (Olaf Frohn, BSD 3-clause), which
+has them from the Extended Hipparcos Compilation. That licence asks that its text go with the game: it is in `public/RENDERER-LICENSES.txt`, which both editions ship, and in
+`THIRD_PARTY_NOTICES.md`; the credits page names it.
