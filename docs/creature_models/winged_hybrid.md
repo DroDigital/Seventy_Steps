@@ -207,7 +207,7 @@ better, for its highlights, and it was put back as it was. Leave it so.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`winged_hybrid`, 2048 px a side), on one sheet of 2432 × 2048: 513
 texels to the metre where the baked page had 50. The few triangles that no cut could put right, 10 % of its surface, wear a picture sampled anew from the
 original's own colours (`winged_hybrid_laid.jpg`). Cut along the picture's islands, its three levels have 17,559 / 8,054 / 4,000 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,412 kB (was 486).
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,464 kB (was 486).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

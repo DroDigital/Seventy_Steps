@@ -257,9 +257,9 @@ are**. `elder_thing_pieces.py` cuts each good part out once, and `elder_thing_wh
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`elder_thing`, `elder_thing_a1`, 2048 px a side), on one sheet of
-4096 × 2320: 504 texels to the metre where the baked page had 46. The few triangles that no cut could put right, 13 % of its surface, wear a picture sampled
+4096 × 2320: 505 texels to the metre where the baked page had 46. The few triangles that no cut could put right, 13 % of its surface, wear a picture sampled
 anew from the originals' own colours (`elder_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 77,359 / 33,963 / 18,746 triangles (they
-had 32,250 / 16,750 / 9,580); shape and clips are those of the body built anew for it on 2026-12-28. The file is 6,743 kB (was 2,759). What no generator made
+had 32,250 / 16,750 / 9,580); shape and clips are those of the body built anew for it on 2026-12-28. The file is 7,242 kB (was 2,760). What no generator made
 of it, 2 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
 full size and no further than this (`tools/creatures/mends/elder_thing.py`): Its webbed foot lay on the ground, and is black beneath (`_over`). The hide its
 “six-foot five-ridged barrel torso”, “dark grey, flexible, and infinitely tough”, is made of came nearer black than grey: by night the ridges and the warts

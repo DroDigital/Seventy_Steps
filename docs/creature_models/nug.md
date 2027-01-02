@@ -182,9 +182,9 @@ Heard: flesh clenching before each blow, the breath let out after it, and the we
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`nug`, 2048 px a side), on one sheet of 3840 × 4024: 190 texels to the
-metre where the baked page had 57. The pieces laid on it many times, and the triangles that no cut could put right, 22 % of its surface, wear a picture
+metre where the baked page had 57. The pieces laid on it many times, and the triangles that no cut could put right, 21 % of its surface, wear a picture
 sampled anew from the originals' own colours (`nug_laid.jpg`). Cut along the picture's islands, its three levels have 36,416 / 18,346 / 8,880 triangles (they
-had 19,000 / 9,000 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,763 kB (was 2,443). What no generator made of it, 1 % of its
+had 19,000 / 9,000 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,919 kB (was 2,443). What no generator made of it, 1 % of its
 surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
 further than this (`tools/creatures/mends/nug.py`): The wet red lining within its two long slits of a maw is there in the generator's picture, but so dark
 that by moon and lantern both slits stood black. "Preserve the dark red interior": that lining alone is lit, and its red with it, every fold of it as it was;

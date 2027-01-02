@@ -251,7 +251,7 @@ page's own (`OWN_MATTER`), not the painted frames' mean.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`black_man`, 2048 px a side), on one sheet of 2048 × 2104: 1027 texels
 to the metre where the baked page had 355. The few triangles that no cut could put right, 0.1 % of its surface, wear a picture sampled anew from the
 original's own colours (`black_man_laid.jpg`). Cut along the picture's islands, its three levels have 19,206 / 8,588 / 3,900 triangles (they had 14,000 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 999 kB (was 1,747). Put right on the generator's own picture, at its full
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,143 kB (was 1,747). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/black_man.py`): “a tall, lean man of dead black colouration ... a shapeless robe of some heavy black
 fabric” (The Dreams in the Witch House). It came olive.
 

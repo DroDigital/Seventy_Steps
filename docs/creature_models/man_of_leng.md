@@ -153,10 +153,14 @@ better, for its highlights, and it was put back as it was. Leave it so.
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`man_of_leng`, `man_of_leng_spear_640` (640 px),
 `man_of_leng_torch_512` (512 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 2688: 829 texels to the metre where the baked page had
-69. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the originals' own colours (`man_of_leng_laid.jpg`).
-Cut along the pictures' islands, its three levels have 11,705 / 5,618 / 2,864 triangles (they had 5,000 / 2,500 / 1,148); shape, bones, clips and hurt shapes
-are as they were. The file is 1,017 kB (was 461). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
-colours of what it joins.
+69. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the originals' own colours (`man_of_leng_laid.jpg`).
+Cut along the pictures' islands, its three levels have 11,701 / 5,618 / 2,864 triangles (they had 5,000 / 2,500 / 1,148); shape, bones, clips and hurt shapes
+are as they were. The file is 1,064 kB (was 461). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
+colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/man_of_leng.py`): “the
+way their turbans were humped up in two points above their foreheads” (The Dream-Quest of Unknown Kadath): each point came as a dark hollow in a brown rim, a
+pipe's mouth; over both lies the turban's own cloth, taken from the fold between them. “The mouths of the men who came from it to trade were too wide”: it
+came a small opening, and is drawn on by half at either corner, a dark fold that goes to nothing in the cheek. His face came a healthy tan on a neck, arms and
+shins that are grey: it has their grey now, and as much light as they have.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

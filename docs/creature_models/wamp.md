@@ -166,7 +166,7 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`wamp`, `wamp_leg_640` (640 px); 2048 px a side where nothing
 else is said), on one sheet of 3200 × 2720: 880 texels to the metre where the baked page had 86. The triangles that no cut could put right, 31 % of its
 surface, wear a picture sampled anew from the originals' own colours (`wamp_laid.jpg`). Cut along the pictures' islands, its three levels have 24,644 / 7,194
-/ 3,450 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,925 kB (was 644). Put right on the
+/ 3,450 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,977 kB (was 644). Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/wamp.py`): One beast of one hide with its legs; its warts, its
 yellow mouth and its eyes as they came. Its throat hangs in a shade that was painted into it, where the night has shade enough: it is as light as the lips,
 for it is by the pale throat and the jaws over it that the thing is found, and they are what bites. “the web-footed wamps”: its webs are all the tale has of

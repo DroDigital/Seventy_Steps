@@ -103,8 +103,11 @@ better, for its highlights, and it was put back as it was. Leave it so.
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ym_bhi`, 2048 px a side), on one sheet of 2048 × 2144: 805 texels to
 the metre where the baked page had 76. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own
-colours (`ym_bhi_laid.jpg`). Cut along the picture's islands, its three levels have 11,410 / 5,288 / 2,536 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 831 kB (was 401).
+colours (`ym_bhi_laid.jpg`). Cut along the picture's islands, its three levels have 11,420 / 5,288 / 2,536 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 881 kB (was 401). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/ym_bhi.py`): "an old graft seam round one forearm": the stitched ring was there, about the right one, and the skin of one colour
+on both sides of it. "The graft reads by a slight change of grey on either side of the seam" (docs/creature_models/ym_bhi.md): past it forearm and hand are a
+colder, greyer dead man's.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

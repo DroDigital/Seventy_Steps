@@ -282,15 +282,17 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`venusian_man_lizard`, `eryx_stump_704` (704 px),
 `eryx_snout_384` (384 px), `eryx_tentacle_448` (448 px), `eryx_sword_640` (640 px), `eryx_tube_640` (640 px), `eryx_pouch_448` (448 px); 2048 px a side where
-nothing else is said), on one sheet of 2048 × 3368: 726 texels to the metre where the baked page had 69. The few triangles that no cut could put right, 12 %
+nothing else is said), on one sheet of 2048 × 3368: 727 texels to the metre where the baked page had 69. The few triangles that no cut could put right, 12 %
 of its surface, wear a picture sampled anew from the originals' own colours (`venusian_man_lizard_laid.jpg`). Cut along the pictures' islands, its three
-levels have 13,261 / 6,513 / 3,655 triangles (they had 4,999 / 2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 1,259 kB (was
+levels have 13,259 / 6,511 / 3,655 triangles (they had 4,999 / 2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 1,297 kB (was
 547). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/venusian_man_lizard.py`): “the green, slimy,
 frog-like skin” (In the Walls of Eryx): its front came a frog's and its back grey stone. Its belly, its scabs and its eyes stay as they were. “their odd,
 thick stumps, and their suction-discs made curious noises in the mud”: muddied from the disc to the knee, as the leg is that they stand under, and the disc's
 rim the most: it came as clean as cream. “with a snout like a tapir's”: of its head's green, paler beneath. “four long, ropy pectoral tentacles”: flesh of its
 breast, not brass. “swords” (In the Walls of Eryx): a dark, chipped, straight metal. The black of its middle stays; its bare edges and its chips are a third
-to a half lighter, by which a blow with it is seen in a lantern's light.
+to a half lighter, by which a blow with it is seen in a lantern's light. “swords and poison darts” (In the Walls of Eryx): the heads of the six darts that
+stand in its pouch were bare grey points, and the one it blows has a wet green head. They are as green, and as they were but for that: the shafts are wood,
+the pouch its hide.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

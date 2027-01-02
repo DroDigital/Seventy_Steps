@@ -202,7 +202,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 px), `ancient_ones_fold_1344` (1344 px), `ancient_ones_sceptre_768` (768 px); 2048 px a side where nothing else is said), on one sheet of 3584 × 4096: 491
 texels to the metre where the baked page had 151. The triangles that no cut could put right, 35 % of its surface, wear a picture sampled anew from the
 originals' own colours (`ancient_ones_laid.jpg`). Cut along the pictures' islands, its three levels have 33,602 / 14,926 / 6,874 triangles (they had 17,000 /
-8,200 / 3,564); shape, bones, clips and hurt shapes are as they were. The file is 2,586 kB (was 2,200). Put right on the generator's own picture, at its full
+8,200 / 3,564); shape, bones, clips and hurt shapes are as they were. The file is 2,737 kB (was 2,200). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/ancient_ones.py`): “gigantic hieroglyphed pedestals”: it is cut with signs all round, but was lit from
 its left: its other four sides came black, with nothing to be seen on them. They have the signs of the two that were lit; and the whole of it is let up from
 black to green-black. The swathings came as dark as wet slate beside the pale cloth they fall on; and stone where they hide a stone. “tall, uncertainly

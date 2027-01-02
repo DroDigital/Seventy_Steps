@@ -213,12 +213,13 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`simon_orne`, 2048 px a side), on one sheet of 2048 × 2096: 861 texels
 to the metre where the baked page had 291. The few triangles that no cut could put right, 0.9 % of its surface, wear a picture sampled anew from the
-original's own colours (`simon_orne_laid.jpg`). Cut along the picture's islands, its three levels have 21,125 / 9,042 / 3,952 triangles (they had 13,992 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,362 kB (was 1,887). What no generator made of it, 1 % of its surface, is
+original's own colours (`simon_orne_laid.jpg`). Cut along the picture's islands, its three levels have 21,123 / 9,042 / 3,952 triangles (they had 13,992 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,502 kB (was 1,887). What no generator made of it, 1 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/simon_orne.py`): The generator closed the one eye of him upon a pink blank and left the other a smear of four pale blots. He that
 was “Simon Orne” in Salem and has not aged since (The Case of Charles Dexter Ward) looks at whom he meets: under the lids that are there each eye has its
-white, a cold grey iris and a light in it. Nothing else of him is touched.
+white, a cold grey iris and a light in it. He is to have a "pale white face, cold and composed" (docs/creature_models/simon_orne.md), and it came the pink of
+a man in health, his hands a raw red: the pink is taken most of the way out of face, neck and hands, and no wrinkle, shade or gleam of them with it.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

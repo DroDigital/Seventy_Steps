@@ -122,10 +122,11 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ghast`, 2048 px a side), on one sheet of 2048 × 2120: 1528 texels to
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`ghast`, 2048 px a side), on one sheet of 2048 × 2120: 1529 texels to
 the metre where the baked page had 177. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the original's own
-colours (`ghast_laid.jpg`). Cut along the picture's islands, its three levels have 9,961 / 3,604 / 1,608 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 681 kB (was 385).
+colours (`ghast_laid.jpg`). Cut along the picture's islands, its three levels have 9,963 / 3,604 / 1,608 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 726 kB (was 385). Put right on the generator's own picture, at its full size and no further than
+this (`tools/creatures/mends/ghast.py`).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

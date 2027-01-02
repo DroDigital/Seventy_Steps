@@ -332,9 +332,9 @@ better, for its highlights, and it was put back as it was. Leave it so.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`lilith`, `lilith_wing`, `lilith_horn_640` (640 px); 2048 px a
-side where nothing else is said), on one sheet of 2688 × 4096: 1158 texels to the metre where the baked page had 237. The few triangles that no cut could put
+side where nothing else is said), on one sheet of 2688 × 4096: 1159 texels to the metre where the baked page had 237. The few triangles that no cut could put
 right, 2 % of its surface, wear a picture sampled anew from the originals' own colours (`lilith_laid.jpg`). Cut along the pictures' islands, its three levels
-have 29,166 / 12,087 / 5,551 triangles (they had 14,000 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 3,369 kB (was
+have 29,166 / 12,087 / 5,551 triangles (they had 14,000 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 3,493 kB (was
 2,040). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/lilith.py`): The sheet has her drawn without sex, and her chest is
 pressed flat to its ribs (creatures/lilith.py `_flat`): but the generator had painted a bosom on it, lit above and shaded beneath. The light and colour of the

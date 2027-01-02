@@ -240,7 +240,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 `pshent2_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2432 × 3584: 643 texels to the metre where the baked page had 62. The few
 triangles that no cut could put right, 10 % of its surface, wear a picture sampled anew from the originals' own colours (`nasht_kaman_thah_laid.jpg`). Cut
 along the pictures' islands, its three levels have 15,356 / 6,616 / 3,242 triangles (they had 4,996 / 2,496 / 1,148); shape, bones, clips and hurt shapes are
-as they were. The file is 1,419 kB (was 669). Put right on the generator's own picture, at its full size and no further than this
+as they were. The file is 1,464 kB (was 669). Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/nasht_kaman_thah.py`): His linen robe is one cream all round, but for its singed hem: under both arms, and behind his beard, stood a
 black and ragged blotch like a burn. His face, his hands and his feet as brown as the other's, every line of them kept; his habit let up out of the black to a
 brown, its folds as they came. “their pshent-bearing heads”: the high back of the crown in the cap's own red, not a crimson beside it.

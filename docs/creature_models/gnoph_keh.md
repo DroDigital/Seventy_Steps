@@ -223,7 +223,7 @@ Its hurt shape is baked again.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`gnoph_keh`, 2048 px a side), on one sheet of 2048 × 2520: 477 texels
 to the metre where the baked page had 28. The few triangles that no cut could put right, 15 % of its surface, wear a picture sampled anew from the original's
 own colours (`gnoph_keh_laid.jpg`). Cut along the picture's islands, its three levels have 40,940 / 19,242 / 7,834 triangles (they had 13,999 / 6,500 /
-2,600); shape and clips are those of the body built anew for it on 2026-12-29. The file is 2,983 kB (was 1,325). Put right on the generator's own picture, at
+2,600); shape and clips are those of the body built anew for it on 2026-12-29. The file is 3,093 kB (was 1,325). Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/gnoph_keh.py`): “the hairy myth-thing of the Greenland ice” (The Horror in the Museum): one
 beast, hoar from crown to heel. The generator gave it a pale eye and a black one, an ear of cream in a grey mane, and a hole as of a nail in the bare skin of
 the left arm: both eyes are the pale one, the ear is the mane's, and the hole is grown over (it is closed in the body too: creatures/gnoph_keh_body.py

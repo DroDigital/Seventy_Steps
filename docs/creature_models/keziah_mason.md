@@ -237,11 +237,11 @@ bowl, made by hand. Its colour is now its page's own (`OWN_MATTER`).
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`keziah_mason`, 2048 px a side), on one sheet of 2048 × 2168: 735
 texels to the metre where the baked page had 241. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
 original's own colours (`keziah_mason_laid.jpg`). Cut along the picture's islands, its three levels have 32,798 / 13,346 / 4,800 triangles (they had 14,000 /
-6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 2,489 kB (was 2,107). What no generator made of it, 2 % of its surface, is
+6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 2,631 kB (was 2,107). What no generator made of it, 2 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/keziah_mason.py`): “the crone's withered claws” (The Dreams in the Witch House): the generator gave her an old woman's brown and
-furrowed face and a young one's clean pink hands. They have the face's sallow brown, darker, and what lies deep between the knuckles and in the creases
-deeper.
+furrowed face and a young one's clean pink hands. They have the face's sallow brown, a little darker, and what lies deep between the knuckles and in the
+creases deeper.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

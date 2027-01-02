@@ -162,7 +162,7 @@ and only what does reach the ground is heard there.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`shantak`, 2048 px a side), on one sheet of 3072 × 2048: 246 texels to
 the metre where the baked page had 24. The few triangles that no cut could put right, 8 % of its surface, wear a picture sampled anew from the original's own
 colours (`shantak_laid.jpg`). Cut along the picture's islands, its three levels have 16,443 / 7,656 / 4,110 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 1,495 kB (was 732). Put right on the generator's own picture, at its full size and no further than
+bones, clips and hurt shapes are as they were. The file is 1,534 kB (was 732). Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/shantak.py`): “a noxious horde of leering shantaks to whose wings still clung the rime and nitre of the nether pits” (The
 Dream-Quest of Unknown Kadath): rime lies along the wings' leading edges, before and behind, where the generator had made a few white flecks at the torn hem;
 and for the leer, whose eyes had come a dull olive, the sockets and the balls go dark with a small cold light caught in each.

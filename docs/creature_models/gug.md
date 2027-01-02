@@ -219,10 +219,10 @@ wrenches up, and the fists on the ground.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`gug`, `gug_head_1152` (1152 px), `gug_arm_704` (704 px); 2048 px
-a side where nothing else is said), on one sheet of 3840 × 4096: 211 texels to the metre where the baked page had 23. The pieces laid on it many times, and
-the triangles that no cut could put right, 50 % of its surface, wear a picture sampled anew from the originals' own colours (`gug_laid.jpg`). Cut along the
-pictures' islands, its three levels have 14,072 / 8,043 / 3,604 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they
-were. The file is 1,424 kB (was 651). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the colours of what
+a side where nothing else is said), on one sheet of 3968 × 4080: 210 texels to the metre where the baked page had 23. The pieces laid on it many times, and
+the triangles that no cut could put right, 43 % of its surface, wear a picture sampled anew from the originals' own colours (`gug_laid.jpg`). Cut along the
+pictures' islands, its three levels have 14,114 / 8,159 / 3,624 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they
+were. The file is 1,481 kB (was 651). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the colours of what
 it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/gug.py`): “hairy and gigantic”, and met
 in the dark of the Vaults of Zin: its pelt stays black, but no side of it is lost in the night. Its toes' talons stay. “That mouth had great yellow fangs”:
 the yellow of its talons. Its fur, the blackest of it, came next to nothing, and behind quite: it is still the blackest. “both of the paws were attached by

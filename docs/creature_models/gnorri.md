@@ -160,13 +160,13 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`gnorri`, `gnorri_beard_640` (640 px), `gnorri_fin_512` (512 px);
-2048 px a side where nothing else is said), on one sheet of 2048 × 3200: 556 texels to the metre where the baked page had 53. The triangles that no cut could
-put right, 18 % of its surface, wear a picture sampled anew from the originals' own colours (`gnorri_laid.jpg`). Cut along the pictures' islands, its three
-levels have 18,505 / 7,292 / 3,250 triangles (they had 5,000 / 2,500 / 1,156); shape, bones, clips and hurt shapes are as they were. The file is 1,837 kB (was
-758). What no generator made of it, 24 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
-generator's own picture, at its full size and no further than this (`tools/creatures/mends/gnorri.py`): “the bearded and finny Gnorri” of “the twilight sea”
-(Through the Gates of the Silver Key): the generator had painted it slate blue and as if the light came from its left alone, so that by moon one half of it
-went into the ground's own blue and the other, with the arm that strikes, into the night. The dark of it is brought up to the light of the rest, its gleams
+2048 px a side where nothing else is said), on one sheet of 2048 × 3200: 557 texels to the metre where the baked page had 53. The few triangles that no cut
+could put right, 12 % of its surface, wear a picture sampled anew from the originals' own colours (`gnorri_laid.jpg`). Cut along the pictures' islands, its
+three levels have 18,505 / 7,292 / 3,250 triangles (they had 5,000 / 2,500 / 1,156); shape, bones, clips and hurt shapes are as they were. The file is 1,870
+kB (was 758). What no generator made of it, 24 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on
+the generator's own picture, at its full size and no further than this (`tools/creatures/mends/gnorri.py`): “the bearded and finny Gnorri” of “the twilight
+sea” (Through the Gates of the Silver Key): the generator had painted it slate blue and as if the light came from its left alone, so that by moon one half of
+it went into the ground's own blue and the other, with the arm that strikes, into the night. The dark of it is brought up to the light of the rest, its gleams
 stay as they came, and it is sea-green; the bone stays the bone it came, and the plate over the face, which went half blue on the brow and brown on its right,
 is bone all over: the pale face it is known by from afar. The same hide.
 

@@ -164,8 +164,8 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`nameless_city_reptile`, 2048 px a side), on one sheet of 2048 × 2264:
 803 texels to the metre where the baked page had 67. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
 original's own colours (`nameless_city_reptile_laid.jpg`). Cut along the picture's islands, its three levels have 11,166 / 4,698 / 2,260 triangles (they had
-5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 988 kB (was 516). What no generator made of it, 10 % of its surface,
-is painted by its painter, at the new grain and in the colours of what it joins.
+5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,040 kB (was 516). What no generator made of it, 10 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

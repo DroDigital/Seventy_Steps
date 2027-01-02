@@ -252,21 +252,29 @@ Heard: the howl, the slap of the great hands, the crowd in his maw, and the grou
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nyarlathotep_body`, `nyarlathotep_head_640` (640 px),
 `nyarlathotep_crown_1152` (1152 px), `nyarlathotep_instr_704` (704 px), `nyarlathotep_arm_512` (512 px); 2048 px a side where nothing else is said), on one
 sheet of 2048 × 3712: 820 texels to the metre where the baked page had 283. The triangles that no cut could put right, 16 % of its surface, wear a picture
-sampled anew from the originals' own colours (`nyarlathotep_laid.jpg`). Cut along the pictures' islands, its three levels have 34,405 / 12,563 / 5,288
-triangles (they had 16,960 / 7,787 / 3,218); shape, bones, clips and hurt shapes are as they were. The file is 3,406 kB (was 2,604). What no generator made of
+sampled anew from the originals' own colours (`nyarlathotep_laid.jpg`). Cut along the pictures' islands, its three levels have 34,431 / 12,563 / 5,288
+triangles (they had 16,960 / 7,787 / 3,218); shape, bones, clips and hurt shapes are as they were. The file is 3,559 kB (was 2,604). What no generator made of
 it, 1 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/nyarlathotep.py`): “crowned with a golden pshent that glowed with inherent light” (The Dream-Quest of
 Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of the south white: all of it is gold,
-as the band already was. White is lighter than gold can be.
+as the band already was. White is lighter than gold can be. Swart to the finger ends: his face is a warm brown, and the arm had come redder, with a cold rose
+sheen down it that by the moon was a white man's skin. It has the face's brown, and its sheen the same brown in the light. The last form's hands are “dark,
+all of the one brown skin” (its sheet), so each is darker than the Pharaoh's own (by the lantern his would be rose on a thing so near), and no two that are
+side by side of one shade: brown, darker, lighter, and an old man's, dull and spotted.
 
 `nyarlathotep_eldritch` (its eldritch form) wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`nyarlathotep_robe2`,
-`nyarlathotep_head_192` (192 px), `nyarlathotep_crown_384` (384 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 2472: 275 texels to
-the metre where the baked page had 110. The pieces laid on it many times, and the triangles that no cut could put right, 43 % of its surface, wear a picture
-sampled anew from the originals' own colours (`nyarlathotep_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 33,157 / 14,837 /
-7,360 triangles (they had 16,068 / 7,579 / 3,401); shape, bones, clips and hurt shapes are as they were. The file is 3,379 kB (was 3,082). Put right on the
-generator's own picture, at its full size and no further than this (`tools/creatures/mends/nyarlathotep.py`): “crowned with a golden pshent that glowed with
-inherent light” (The Dream-Quest of Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of
-the south white: all of it is gold, as the band already was. White is lighter than gold can be.
+`nyarlathotep_head_192` (192 px), `nyarlathotep_crown_384` (384 px); 2048 px a side where nothing else is said), on one sheet of 3968 × 2432: 275 texels to
+the metre where the baked page had 110. The pieces laid on it many times, and the triangles that no cut could put right, 42 % of its surface, wear a picture
+sampled anew from the originals' own colours (`nyarlathotep_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,639 / 15,017 /
+7,526 triangles (they had 16,068 / 7,579 / 3,401); shape, bones, clips and hurt shapes are as they were. The file is 3,528 kB (was 3,082). Put right on the
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/nyarlathotep.py`): “linen gone grey and wet” (its sheet): it came a
+dry light grey, and in the game stood as white as the Pharaoh's own. Soaked, a cloth's folds are black and its ridges glint: the two are drawn apart about a
+darker middle, the highest lights left where they were; and it is the darkest where it drags. “crowned with a golden pshent that glowed with inherent light”
+(The Dream-Quest of Unknown Kadath). It was made as the painted reliefs have it, the crown of the north red, faded to rose behind, and that of the south
+white: all of it is gold, as the band already was. White is lighter than gold can be. Swart to the finger ends: his face is a warm brown, and the arm had come
+redder, with a cold rose sheen down it that by the moon was a white man's skin. It has the face's brown, and its sheen the same brown in the light. The last
+form's hands are “dark, all of the one brown skin” (its sheet), so each is darker than the Pharaoh's own (by the lantern his would be rose on a thing so
+near), and no two that are side by side of one shade: brown, darker, lighter, and an old man's, dull and spotted.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

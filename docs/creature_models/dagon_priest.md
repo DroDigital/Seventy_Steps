@@ -232,11 +232,11 @@ better, for its highlights, and it was put back as it was. Leave it so.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dagon_priest`, 2048 px a side), on one sheet of 2048 × 2232: 731
 texels to the metre where the baked page had 70. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
 original's own colours (`dagon_priest_laid.jpg`). Cut along the picture's islands, its three levels have 9,880 / 4,794 / 2,252 triangles (they had 4,966 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 761 kB (was 416). Put right on the generator's own picture, at its full size
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 809 kB (was 416). Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/dagon_priest.py`): “some of them had tall tiaras of that nameless whitish-gold metal”; “The material seemed
 to be predominantly gold, though a weird lighter lustrousness hinted at some strange alloy” (The Shadow over Innsmouth). The rim and the chased figures came
 gold and the ground they stand on a white enamel: all of it is the one pale metal, the ground paler than the rest, every light on it as it was, and what lies
-deep between the figures a little deeper, so that they are seen on its lit half too.
+deep between the figures a little deeper, so that they are seen on its lit half too. The brow under it stays green.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

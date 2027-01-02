@@ -182,13 +182,14 @@ planned: ten bones of tail, six of fluke, four locks of hair.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`tritons`, `tritons_conch_896` (896 px); 2048 px a side where
-nothing else is said), on one sheet of 2048 × 2944: 1257 texels to the metre where the baked page had 128. The few triangles that no cut could put right, 3 %
-of its surface, wear a picture sampled anew from the originals' own colours (`tritons_laid.jpg`). Cut along the pictures' islands, its three levels have 8,934
-/ 3,832 / 1,790 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 798 kB (was 535). Put right on
+nothing else is said), on one sheet of 2048 × 2944: 1258 texels to the metre where the baked page had 128. The few triangles that no cut could put right, 3 %
+of its surface, wear a picture sampled anew from the originals' own colours (`tritons_laid.jpg`). Cut along the pictures' islands, its three levels have 8,924
+/ 3,832 / 1,790 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 845 kB (was 535). Put right on
 the generator's own picture, at its full size and no further than this (`tools/creatures/mends/tritons.py`): “a man to the hips”, and a man's face, by which
 an ally is told from a foe (his sheet). The generator set a lamp to his left: the one eye came a white ball with two moons in it, the other half of his face
 was lost in brown, and the shade under his nose was a scab. The shade is lifted by half, the eyes are two of one kind, dark, a light in each, and beneath his
-nose is a plain shadow.
+nose is a plain shadow. And his tail ended at the waist in a line, as a belt does: its own scales go on over the hip now, each whole, fewer and fewer, “scales
+thinning” (his sheet); the bare place on the back of it has the scales of its front.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

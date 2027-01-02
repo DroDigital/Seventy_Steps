@@ -157,10 +157,10 @@ Tripo's own), the black sockets, and the clay jar.
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`hybrid_mummy`, 2048 px a side), on one sheet of 2048 × 2168: 825
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`hybrid_mummy`, 2048 px a side), on one sheet of 2048 × 2168: 827
 texels to the metre where the baked page had 74. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
 original's own colours (`hybrid_mummy_laid.jpg`). Cut along the picture's islands, its three levels have 12,094 / 5,258 / 2,640 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 987 kB (was 508). What no generator made of it, 6 % of its surface, is
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,025 kB (was 508). What no generator made of it, 6 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts

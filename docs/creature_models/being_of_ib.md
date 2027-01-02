@@ -190,9 +190,9 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`being_of_ib`, `being_of_ib_ears_1024` (1024 px),
 `being_of_ib_platter_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3280: 827 texels to the metre where the baked page had
-94. The few triangles that no cut could put right, 10 % of its surface, wear a picture sampled anew from the originals' own colours (`being_of_ib_laid.jpg`).
+94. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from the originals' own colours (`being_of_ib_laid.jpg`).
 Cut along the pictures' islands, its three levels have 12,072 / 5,608 / 2,788 triangles (they had 4,992 / 2,500 / 1,150); shape, bones, clips and hurt shapes
-are as they were. The file is 1,812 kB (was 701). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
+are as they were. The file is 1,856 kB (was 701). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
 colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/being_of_ib.py`): “in
 hue as green as the lake and the mists that rise above it” (The Doom That Came to Sarnath). It came grey down the limbs and the back: its hide is turned
 toward the lake's green, less where it is pale, which is the mist's; its light and its mottling stay as they are, and its lips red. “curious ears”, on a head

@@ -295,7 +295,7 @@ It wears the picture Tripo AI made with its body, on its own unwrap and in full 
 texels to the metre where the baked page had 337. For its eldritch skin it wears `ephraim_waite_eldritch` and `ephraim_waite_laid_eldritch` over them. The few
 triangles that no cut could put right, 0.4 % of its surface, wear a picture sampled anew from the original's own colours (`ephraim_waite_laid.jpg`). Cut along
 the picture's islands, its three levels have 21,528 / 9,092 / 4,082 triangles (they had 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as
-they were. The file is 1,536 kB (was 2,983). Put right on the generator's own picture, at its full size and no further than this
+they were. The file is 1,679 kB (was 2,983). Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/ephraim_waite.py`): “old Ephraim's soul glaring out of that she-devil's eyes”, “the same blazing vision” (The Thing on the Doorstep):
 one soul, one glare. Her right eye came a pale milky blue and her left one dark and set: the left one, turned about, is on both, and their whites, which lay
 pink in a painted shade, are lifted out of it, and each iris has caught a light, for the glare is what is seen of her across a dark room. And she came as

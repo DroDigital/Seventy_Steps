@@ -197,9 +197,9 @@ beyond any lantern, and the author had said of his old picture that it was barel
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`azathoth_mass`, 2048 px a side), on one sheet of 4096 × 3952: 36
-texels to the metre where the baked page had 27. The pieces laid on it many times, and the triangles that no cut could put right, 61 % of its surface, wear a
+texels to the metre where the baked page had 27. The pieces laid on it many times, and the triangles that no cut could put right, 58 % of its surface, wear a
 picture sampled anew from the originals' own colours (`azathoth_laid.jpg`). Cut along the picture's islands, its three levels have 55,706 / 39,256 / 17,890
-triangles (they had 33,760 / 19,032 / 5,800); shape, bones, clips and hurt shapes are as they were. The file is 6,946 kB (was 8,552). What no generator made
+triangles (they had 33,760 / 19,032 / 5,800); shape, bones, clips and hurt shapes are as they were. The file is 7,298 kB (was 8,552). What no generator made
 of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
 full size and no further than this (`tools/creatures/mends/azathoth.py`): “the monstrous nuclear chaos beyond angled space which the Necronomicon had
 mercifully cloaked under the name of Azathoth” (The Whisperer in Darkness). “blasphemes and bubbles at the centre of all infinity” (The Dream-Quest of Unknown

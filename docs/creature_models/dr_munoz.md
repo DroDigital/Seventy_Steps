@@ -330,11 +330,11 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dr_munoz`, 2048 px a side), on one sheet of 2048 × 2080: 959 texels
 to the metre where the baked page had 323. The few triangles that no cut could put right, 0.6 % of its surface, wear a picture sampled anew from the
 original's own colours (`dr_munoz_laid.jpg`). Cut along the picture's islands, its three levels have 22,274 / 9,038 / 4,116 triangles (they had 14,000 / 6,800
-/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,585 kB (was 2,095). Put right on the generator's own picture, at its full size
+/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,718 kB (was 2,095). Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/dr_munoz.py`): “his lividly inclined complexion and coldness of touch”, “his bloodless-looking hands” (Cool
-Air): his face came lilac with red cheeks, his neck and ears and above all his hands a raw violet. They take a corpse's grey, a little livid (“pale,
-livid in the hollows and at the fingertips; never an anomaly hue”: his sheet), each wrinkle and spot as light as it was, the hands a little lighter. And the
-glasses, lit deep blue, are “an old-fashioned pince-nez” before “full, dark eyes”: dark glass, a breath of blue left.
+Air): his face came lilac with red cheeks, his neck and ears and above all his hands a raw violet. They take a corpse's grey, a little livid (“pale, livid in
+the hollows and at the fingertips; never an anomaly hue”: his sheet), each wrinkle and spot as light as it was, the hands a little lighter. And the glasses,
+lit deep blue, are “an old-fashioned pince-nez” before “full, dark eyes”: dark glass, a breath of blue left.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

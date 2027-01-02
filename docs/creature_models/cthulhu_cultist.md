@@ -307,10 +307,10 @@ sooted sockets, the pale eyes, and the back under the hair where Tripo's locks l
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu_cultist`, 2048 px a side), on one sheet of 2048 × 2136: 954
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu_cultist`, 2048 px a side), on one sheet of 2048 × 2136: 955
 texels to the metre where the baked page had 93. The few triangles that no cut could put right, 6 % of its surface, wear a picture sampled anew from the
 original's own colours (`cthulhu_cultist_laid.jpg`). Cut along the picture's islands, its three levels have 16,414 / 5,175 / 2,194 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,222 kB (was 489). Put right on the generator's own picture, at its full
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,270 kB (was 489). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/cthulhu_cultist.py`): “Void of clothing, this hybrid spawn were braying, bellowing, and writhing about a
 monstrous ring-shaped bonfire” (The Call of Cthulhu), in “the black morass”: the generator lit his shins by that fire, which is wherever he stands no longer
 there. They are the mud's grey with the flesh still under it, as the rest of him. The leather band it had sewn about his hips is gone under the mud that is

@@ -291,7 +291,7 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`charles_le_sorcier`, 2048 px a side), on one sheet of 2048 × 2080:
 849 texels to the metre where the baked page had 303. The few triangles that no cut could put right, 0.4 % of its surface, wear a picture sampled anew from
 the original's own colours (`charles_le_sorcier_laid.jpg`). Cut along the picture's islands, its three levels have 22,690 / 9,566 / 4,478 triangles (they had
-14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,857 kB (was 2,251). Put right on the generator's own picture, at
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,000 kB (was 2,251). Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/charles_le_sorcier.py`): “his hands, long, claw-like, and gnarled, were of such a deathly,
 marble-like whiteness as I have never elsewhere seen in man” (The Alchemist).
 

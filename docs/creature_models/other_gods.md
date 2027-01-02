@@ -226,9 +226,9 @@ Heard: the slop of their dragging, a paw's slap, a stamp, the breath of the trun
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`other_gods`, `other_gods_arm_896` (896 px); 2048 px a side where
 nothing else is said), on one sheet of 3456 × 2944: 232 texels to the metre where the baked page had 93. The pieces laid on it many times, and the triangles
-that no cut could put right, 28 % of its surface, wear a picture sampled anew from the originals' own colours (`other_gods_laid.jpg`). Cut along the pictures'
+that no cut could put right, 26 % of its surface, wear a picture sampled anew from the originals' own colours (`other_gods_laid.jpg`). Cut along the pictures'
 islands, its three levels have 26,747 / 13,536 / 6,699 triangles (they had 17,056 / 8,200 / 3,499); shape, bones, clips and hurt shapes are as they were. The
-file is 2,275 kB (was 2,412). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it
+file is 2,448 kB (was 2,412). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it
 joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/other_gods.py`): Its left breast came as
 asked, near black and wet, its back and its right flank the dull grey of a dry elephant: that light is brought down to the breast's, and what gleamed still
 gleams. Its toes came the red of a sore foot, and redder between: “the soles and palms a dead pink-grey”, no red. They are given the pink-grey its paws are

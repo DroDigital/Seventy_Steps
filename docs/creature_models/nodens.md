@@ -295,7 +295,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 (896 px); 2048 px a side where nothing else is said), on one sheet of 2944 × 3520: 414 texels to the metre where the baked page had 183. The pieces laid on it
 many times, and the triangles that no cut could put right, 24 % of its surface, wear a picture sampled anew from the originals' own colours
 (`nodens_laid.jpg`). Cut along the pictures' islands, its three levels have 33,306 / 14,610 / 7,045 triangles (they had 16,100 / 7,540 / 3,336); shape, bones,
-clips and hurt shapes are as they were. The file is 2,628 kB (was 2,380). Put right on the generator's own picture, at its full size and no further than this
+clips and hurt shapes are as they were. The file is 2,781 kB (was 2,380). Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/nodens.py`): “the grey and awful form of primal Nodens”: the blue that lies in the shades of him half taken out, for a grey man; and
 the hair and beard that were carved on his skull, blue stone beside the “weedy locks” laid over it, brought most of the way to their hoary grey. “hoary
 Nodens”, “golden flames played about weedy locks” (The Strange High House in the Mist): it came the yellow of straw, one side pale and the other dun, and from

@@ -243,10 +243,13 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`martense_degenerate`, 2048 px a side), on one sheet of 2560 × 2048:
-577 texels to the metre where the baked page had 61. The triangles that no cut could put right, 29 % of its surface, wear a picture sampled anew from the
-original's own colours (`martense_degenerate_laid.jpg`). Cut along the picture's islands, its three levels have 26,640 / 8,816 / 3,926 triangles (they had
-5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,935 kB (was 574). What no generator made of it, 1 % of its
-surface, is painted by its painter, at the new grain and in the colours of what it joins.
+575 texels to the metre where the baked page had 61. The triangles that no cut could put right, 30 % of its surface, wear a picture sampled anew from the
+original's own colours (`martense_degenerate_laid.jpg`). Cut along the picture's islands, its three levels have 26,630 / 8,816 / 3,926 triangles (they had
+5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,975 kB (was 574). What no generator made of it, 1 % of its
+surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
+further than this (`tools/creatures/mends/martense_degenerate.py`): “One eye was blue, the other brown. They were the dissimilar Martense eyes of the old
+legends” (The Lurking Fear): the brown one came amber. Its iris goes brown, and as dark as that is; its pupil and the light in it stay, and the blue eye is as
+it came.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

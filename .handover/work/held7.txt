@@ -1,5 +1,3 @@
-tritons
-gyaa_yothn
 ghast
 flying_polyp
 flying_polyp_boss

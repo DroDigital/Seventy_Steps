@@ -159,7 +159,7 @@ there; and he has 41 bones, not 45.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cats_of_ulthar`, 2048 px a side), on one sheet of 2560 × 2048: 1465
 texels to the metre where the baked page had 199. The triangles that no cut could put right, 22 % of its surface, wear a picture sampled anew from the
 original's own colours (`cats_of_ulthar_laid.jpg`). Cut along the picture's islands, its three levels have 12,907 / 4,091 / 1,961 triangles (they had 4,987 /
-2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 990 kB (was 489).
+2,499 / 1,149); shape, bones, clips and hurt shapes are as they were. The file is 1,042 kB (was 489).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

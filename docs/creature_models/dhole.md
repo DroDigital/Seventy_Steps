@@ -169,13 +169,14 @@ under the ground.
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dhole`, 2048 px a side), on one sheet of 2048 × 2264: 248 texels to
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dhole`, 2048 px a side), on one sheet of 2048 × 2248: 248 texels to
 the metre where the baked page had 34. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the original's own
-colours (`dhole_laid.jpg`). Cut along the picture's islands, its three levels have 7,742 / 4,412 / 2,380 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 1,477 kB (was 749). Put right on the generator's own picture, at its full size and no further than
+colours (`dhole_laid.jpg`). Cut along the picture's islands, its three levels have 7,756 / 4,422 / 2,384 triangles (they had 5,000 / 2,500 / 1,150); shape,
+bones, clips and hurt shapes are as they were. The file is 1,530 kB (was 749). Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/dhole.py`): “a bleached, viscous end” (Through the Gates of the Silver Key). The end of the ring, which rises here off the ground
 and goes over into the column, came with the shadow and the blue of what lies on the ground: it is as light round about as the column is, and as cream. The
-rest lies, and keeps its shade.
+rest lies, and keeps its shade. Where the column came up out of the ring its skin ended in a torn hem: it is grown smooth, and the two are of one light and
+one cream where they meet.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

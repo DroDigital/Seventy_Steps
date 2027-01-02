@@ -397,7 +397,7 @@ hands of many tons on the ground.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`father_dagon`, 2048 px a side), on one sheet of 2048 × 2744: 104
 texels to the metre where the baked page had 36. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
 original's own colours (`father_dagon_laid.jpg`). Cut along the picture's islands, its three levels have 25,510 / 16,582 / 10,021 triangles (they had 14,000 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,369 kB (was 2,211). Put right on the generator's own picture, at its full
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,512 kB (was 2,211). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/father_dagon.py`): “glassy, bulging eyes” (Dagon): two balls of one pale glass; the one on his right lay
 in the shade the generator painted into the picture. “Vast, Polyphemus-like, and loathsome”: his belly came the yellow of butter on a slate-grey hide, and is
 brought more than half of the way to the sickly pale grey of what lies where no light comes; its own light and dark stand as they were.

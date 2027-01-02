@@ -192,7 +192,7 @@ over it, and nothing glows.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`albino_penguin`, 2048 px a side), on one sheet of 2048 × 2168: 813
 texels to the metre where the baked page had 93. The few triangles that no cut could put right, 0.9 % of its surface, wear a picture sampled anew from the
 original's own colours (`albino_penguin_laid.jpg`). Cut along the picture's islands, its three levels have 9,222 / 4,270 / 2,060 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 594 kB (was 335).
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 646 kB (was 335).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

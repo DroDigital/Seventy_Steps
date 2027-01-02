@@ -334,9 +334,9 @@ their snap.
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`mother_hydra_torso_1792` (1792 px), `mother_hydra_neck_960` (960
 px)), on one sheet of 4096 × 4016: 136 texels to the metre where the baked page had 32. The pieces laid on it many times, and the triangles that no cut could
-put right, 53 % of its surface, wear a picture sampled anew from the originals' own colours (`mother_hydra_laid.jpg`). Cut along the pictures' islands, its
+put right, 52 % of its surface, wear a picture sampled anew from the originals' own colours (`mother_hydra_laid.jpg`). Cut along the pictures' islands, its
 three levels have 46,980 / 27,451 / 12,228 triangles (they had 19,000 / 9,000 / 3,600); shape, bones, clips and hurt shapes are as they were. The file is
-5,488 kB (was 3,600). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put
+5,663 kB (was 3,600). What no generator made of it, 5 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put
 right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/mother_hydra.py`): Her back and arms came out a blue
 near violet, the scales of her breast an emerald that nothing else on her has; the reds of fins and mouth and the bone of the belly are left alone. Her hide
 came near black, and the green of it was seen on its gleams alone: it is let up by a quarter, and the plates of her “white belly” a little, and made one bone.

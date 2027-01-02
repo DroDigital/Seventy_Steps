@@ -154,9 +154,9 @@ spawn as thick as tar.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`tsathoggua`, `tsathoggua_ear_320` (320 px); 2048 px a side where
-nothing else is said), on one sheet of 4096 × 2768: 188 texels to the metre where the baked page had 80. The triangles that no cut could put right, 17 % of
-its surface, wear a picture sampled anew from the originals' own colours (`tsathoggua_laid.jpg`). Cut along the pictures' islands, its three levels have
-48,193 / 25,274 / 20,278 triangles (they had 13,800 / 7,000 / 5,658); shape, bones, clips and hurt shapes are as they were. The file is 5,183 kB (was 2,041).
+nothing else is said), on one sheet of 4096 × 2768: 188 texels to the metre where the baked page had 80. The few triangles that no cut could put right, 12 %
+of its surface, wear a picture sampled anew from the originals' own colours (`tsathoggua_laid.jpg`). Cut along the pictures' islands, its three levels have
+48,193 / 25,274 / 20,278 triangles (they had 13,800 / 7,000 / 5,658); shape, bones, clips and hurt shapes are as they were. The file is 5,418 kB (was 2,041).
 What no generator made of it, 12 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/tsathoggua.py`): “an imitation of short fur, giving somehow a vague
 suggestion of both the bat and the sloth” (Clark Ashton Smith), sooty black on the sheet: the ear came of a blue leather, and is of the hide's own brownish

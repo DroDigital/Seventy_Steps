@@ -13,3 +13,4 @@
 - deep_one + eldritch photographed 10:01-10:03, good (gills red both sides, pupils black); released from held7
 - dagon_priest photographed 10:03, no fleck, brow green; released
 - 11:12 tritons: scales thin over 6-9 cm now (OVER), dressed 10:45. gyaa: pelt edge in hanging points (_points, LOCKS), dressed 11:02. shoot3-5 were made without MODELS: void; shoot6 is right
+- 11:57 tritons, gyaa photographed rightly (shoot6), good, released. all five done

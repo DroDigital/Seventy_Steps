@@ -240,8 +240,13 @@ better, for its highlights, and it was put back as it was. Leave it so. (It was 
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`the_outsider`, 2048 px a side), on one sheet of 2048 × 2096: 914
 texels to the metre where the baked page had 321. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
-original's own colours (`the_outsider_laid.jpg`). Cut along the picture's islands, its three levels have 23,442 / 8,968 / 3,962 triangles (they had 14,000 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,438 kB (was 1,941).
+original's own colours (`the_outsider_laid.jpg`). Cut along the picture's islands, its three levels have 23,444 / 8,968 / 3,962 triangles (they had 14,000 /
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,578 kB (was 1,941). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/the_outsider.py`): “The putrid, dripping eidolon” (The Outsider), whose flesh is "grey-green going brown
+and black where it is eaten" (its sheet): it came rose and raw red on the thighs, the knees, the forearms and the throat, as if laid open an hour ago, and is
+turned to that, each place as light and as dark as it was. The head is "bald, the skull near the skin", and came as bare white bone, which by the moon was
+seen before the man was: a breath of the grey-green lies over the vault, the temples and the jaw. The brow and the cheekbones are the bone's yellow-white
+still, and the teeth, the coat and every hole are as they came.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

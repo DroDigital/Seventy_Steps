@@ -265,9 +265,9 @@ on sand. It has no breath: it is the thing the Sphinx was cut to look like, and 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`colossus_source3`, 2048 px a side), on one sheet of 4096 × 4096: 86
-texels to the metre where the baked page had 24. The pieces laid on it many times, and the triangles that no cut could put right, 32 % of its surface, wear a
+texels to the metre where the baked page had 24. The pieces laid on it many times, and the triangles that no cut could put right, 25 % of its surface, wear a
 picture sampled anew from the originals' own colours (`colossus_pyramids_laid.jpg`). Cut along the picture's islands, its three levels have 27,594 / 21,527 /
-13,039 triangles (they had 14,600 / 10,600 / 7,200); shape, bones, clips and hurt shapes are as they were. The file is 7,343 kB (was 4,072). What no generator
+13,039 triangles (they had 14,600 / 10,600 / 7,200); shape, bones, clips and hurt shapes are as they were. The file is 7,537 kB (was 4,072). What no generator
 made of it, 8 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/colossus_pyramids.py`): “Something yellowish and hairy”, and “that of which it is the merest
 fore paw” (Imprisoned with the Pharaohs): a red mane and a grey hide came with it, and the hands of a golden beast. Its locks are yellow now, and so is its

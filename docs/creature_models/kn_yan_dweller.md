@@ -109,7 +109,7 @@ better, for its highlights, and it was put back as it was. Leave it so (the auth
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`kn_yan_dweller`, 2048 px a side), on one sheet of 2048 × 2232: 869
 texels to the metre where the baked page had 86. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
 original's own colours (`kn_yan_dweller_laid.jpg`). Cut along the picture's islands, its three levels have 9,716 / 4,366 / 2,130 triangles (they had 4,990 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 706 kB (was 400). What no generator made of it, 2 % of its surface, is
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 758 kB (was 400). What no generator made of it, 2 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/kn_yan_dweller.py`): Its “long dark blue patterned robe” (its sheet): blue only before and at its left, black at its right and
 down its back, and all of it so dark that by night neither the scrolls nor the folds were to be seen. One blue cloth all round, let up, most where it was

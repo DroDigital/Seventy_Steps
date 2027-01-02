@@ -111,7 +111,7 @@ it. Painted still: the tip of the tail black, where Tripo left it pale, and the 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cat_from_saturn`, 2048 px a side), on one sheet of 2048 × 2104: 1977
 texels to the metre where the baked page had 221. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
 original's own colours (`cat_from_saturn_laid.jpg`). Cut along the picture's islands, its three levels have 10,814 / 3,628 / 1,876 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 810 kB (was 441). Put right on the generator's own picture, at its full size
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 862 kB (was 441). Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/cat_from_saturn.py`): “the very large and peculiar cats from Saturn” (The Dream-Quest of Unknown Kadath), of
 whom the tale gives no colour and the sheet a deep black: the tail's tip came white, as a house cat's may. “The violet stays in the eyes' paint, unlit” (the
 sheet): it was so strong that a lantern turned it to a hot magenta and drowned the slits; it is greyer and bluer, as light as it was, and the slits are black.

@@ -192,7 +192,7 @@ Heard: the rattle, first, as his warning; the coils over dry ground, drawn tight
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yig_torso`, `yig_a4`, 2048 px a side), on one sheet of 4096 ×
 3816: 234 texels to the metre where the baked page had 74. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from
 the originals' own colours (`yig_laid.jpg`). Cut along the pictures' islands, its three levels have 28,660 / 15,923 / 7,644 triangles (they had 13,944 / 7,000
-/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,329 kB (was 1,869). What no generator made of it, 28 % of its surface, is
+/ 3,000); shape, bones, clips and hurt shapes are as they were. The file is 3,461 kB (was 1,869). What no generator made of it, 28 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts

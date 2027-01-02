@@ -411,16 +411,16 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`whisperer`, 2048 px a side), on one sheet of 3548 × 2272: 632 texels
 to the metre where the baked page had 207. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the original's
 own colours (`whisperer_laid.jpg`). Cut along the picture's islands, its three levels have 22,357 / 10,036 / 4,614 triangles (they had 14,000 / 6,800 /
-3,000); shape, bones, clips and hurt shapes are as they were. The file is 4,350 kB (was 1,904). What no generator made of it, 20 % of its surface, is painted
+3,000); shape, bones, clips and hurt shapes are as they were. The file is 4,493 kB (was 1,904). What no generator made of it, 20 % of its surface, is painted
 by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/whisperer.py`): “the white blur of a man's face and hands”; “damnably abnormal and corpselike”; the narrator hopes they were wax (The
 Whisperer in Darkness). They came a healthy man's, ruddy: pale as wax now, every crease as deep as it was; the grizzled beard, the vivid yellow scarf, the
 gown and the chair as they came.
 
 `whisperer_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`whisperer_eldritch`, 2048 px a
-side), on one sheet of 2048 × 2240: 579 texels to the metre where the baked page had 205. The few triangles that no cut could put right, 3 % of its surface,
+side), on one sheet of 2048 × 2240: 580 texels to the metre where the baked page had 205. The few triangles that no cut could put right, 3 % of its surface,
 wear a picture sampled anew from the original's own colours (`whisperer_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have 23,561 /
-10,928 / 4,984 triangles (they had 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,727 kB (was 1,948).
+10,928 / 4,984 triangles (they had 14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,852 kB (was 1,948).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

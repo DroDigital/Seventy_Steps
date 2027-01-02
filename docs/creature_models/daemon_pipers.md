@@ -194,10 +194,10 @@ by ear), their blows as a person fights them, their cost on a real GPU, and thei
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`daemon_pipers_a4`, `daemon_pipers_flute_768` (768 px),
-`daemon_pipers_paw3_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3440: 610 texels to the metre where the baked page had
+`daemon_pipers_paw3_896` (896 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3440: 611 texels to the metre where the baked page had
 232. The few triangles that no cut could put right, 8 % of its surface, wear a picture sampled anew from the originals' own colours
 (`daemon_pipers_laid.jpg`). Cut along the pictures' islands, its three levels have 39,936 / 17,020 / 7,782 triangles (they had 17,000 / 8,140 / 3,486); shape,
-bones, clips and hurt shapes are as they were. The file is 5,367 kB (was 3,831). Put right on the generator's own picture, at its full size and no further
+bones, clips and hurt shapes are as they were. The file is 5,488 kB (was 3,831). Put right on the generator's own picture, at its full size and no further
 than this (`tools/creatures/mends/daemon_pipers.py`): The sheet's “grey of wet clay, a little violet low down”: grey above, and the lilac it came in kept low.
 “the high, thin whining / Of a cracked flute clutched in a monstrous paw” (Azathoth): it came whole, and the orange of bamboo. Old ivory, yellow also where it
 is brightest (a white there is blue by the moon, and the flute “is read first, always”: docs/creature_models/daemon_pipers.md), its darker sides let up toward

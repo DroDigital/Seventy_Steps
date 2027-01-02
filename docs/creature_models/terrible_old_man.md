@@ -213,7 +213,7 @@ better, for its highlights, and it was put back as it was. Leave it so. (It was 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`terrible_old_man`, 2048 px a side), on one sheet of 2304 × 2048: 779
 texels to the metre where the baked page had 281. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
 original's own colours (`terrible_old_man_laid.jpg`). Cut along the picture's islands, its three levels have 28,374 / 11,306 / 5,584 triangles (they had
-14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,055 kB (was 2,058). Put right on the generator's own picture, at
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,192 kB (was 2,058). Put right on the generator's own picture, at
 its full size and no further than this (`tools/creatures/mends/terrible_old_man.py`): “Mr. Czanek had never before noticed the colour of that man's eyes; now
 he saw that they were yellow” (The Terrible Old Man). The left came yellow; the right all but black, with one gleam of the same gold in it: it is raised to
 the other's, its lids and its gleam as they were.

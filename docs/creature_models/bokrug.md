@@ -332,7 +332,7 @@ It wears the picture Tripo AI made with its body, on its own unwrap and in full 
 the metre where the baked page had 67. For the idol of stone it wears `bokrug_base` and `bokrug_laid_base` over them. The pieces laid on it many times, and
 the triangles that no cut could put right, 32 % of its surface, wear a picture sampled anew from the originals' own colours (`bokrug_laid.jpg`). Cut along the
 picture's islands, its three levels have 25,180 / 12,934 / 6,401 triangles (they had 13,989 / 6,800 / 2,999); shape, bones, clips and hurt shapes are as they
-were. The file is 2,768 kB (was 3,507). Put right on the generator's own picture, at its full size and no further than this
+were. The file is 2,900 kB (was 3,507). Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/bokrug.py`): Where Sarnath had stood “now crawled only the detestable green water-lizard” (The Doom that Came to Sarnath), and his
 idol was “sea-green”: he came a slate blue, grey at the legs and the tail. The hide goes sea-green, darker along the back; the belly, the claws and the teeth
 stay what they are, the teeth a little lighter: they are what he strikes with. The mouth behind them, nearly black, is let up until its own dark red is seen.

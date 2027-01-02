@@ -421,10 +421,10 @@ glides on its base lands nowhere.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yithian_cone`, `yithian_head2_768` (768 px), `yithian_limb3_960`
-(960 px); 2048 px a side where nothing else is said), on one sheet of 2944 × 3008: 433 texels to the metre where the baked page had 94. The pieces laid on it
+(960 px); 2048 px a side where nothing else is said), on one sheet of 2944 × 3008: 434 texels to the metre where the baked page had 94. The pieces laid on it
 many times, and the triangles that no cut could put right, 50 % of its surface, wear a picture sampled anew from the originals' own colours
 (`yithian_laid.jpg`). Cut along the pictures' islands, its three levels have 28,944 / 10,923 / 4,597 triangles (they had 10,915 / 4,834 / 1,976); shape,
-bones, clips and hurt shapes are as they were. The file is 3,748 kB (was 1,849). Put right on the generator's own picture, at its full size and no further
+bones, clips and hurt shapes are as they were. The file is 3,818 kB (was 1,849). Put right on the generator's own picture, at its full size and no further
 than this (`tools/creatures/mends/yithian.py`): “enormous, iridescent cones”, “the scaly, rugose, iridescent bulk” (The Shadow Out of Time). It came pale and
 grey on one side and dark and blue on the other: one creature all round now, the blue shared out, and the petrol, the violet and the brass of its own folds on
 every side of it. “four flexible, cylindrical members, each a foot thick, and of a ridgy substance like the cones themselves”: the cone's sheen along their

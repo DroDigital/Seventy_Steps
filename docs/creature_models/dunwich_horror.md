@@ -535,7 +535,7 @@ and the swishing, lapping sound of it at its feeding.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`dunwich_body`, 2048 px a side), on one sheet of 4096 × 3968: 137
 texels to the metre where the baked page had 45. The pieces laid on it many times, and the triangles that no cut could put right, 85 % of its surface, wear a
 picture sampled anew from the originals' own colours (`dunwich_horror_laid.jpg`). Cut along the picture's islands, its three levels have 42,764 / 21,178 /
-8,763 triangles (they had 27,680 / 11,940 / 5,170); shape, bones, clips and hurt shapes are as they were. The file is 6,726 kB (was 4,870). Put right on the
+8,763 triangles (they had 27,680 / 11,940 / 5,170); shape, bones, clips and hurt shapes are as they were. The file is 6,994 kB (was 4,870). Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/dunwich_horror.py`): The sallow of its ropes and of the rims of its
 eyes taken half way to grey; the eyes, and the blue and purple in the folds, are as they came. Grey as the rest of it, and blue or purple in rings only. The
 grey between the folds lifted, the wet lights left as they are; and each of its bands a whole ring round it.

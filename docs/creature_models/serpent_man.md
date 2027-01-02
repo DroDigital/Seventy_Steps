@@ -148,7 +148,7 @@ Severed on the killing cut: the neck, an arm, a hand or the tail.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`serpent_man`, 2048 px a side), on one sheet of 2048 × 2136: 1083
 texels to the metre where the baked page had 104. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
 original's own colours (`serpent_man_laid.jpg`). Cut along the picture's islands, its three levels have 9,848 / 4,326 / 2,014 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 703 kB (was 367). Put right on the generator's own picture, at its full size
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 755 kB (was 367). Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/serpent_man.py`): “the serpent-men of Valusia” (The Haunter of the Dark), “old olive scales” in the sheet: on
 its arms and legs they came fine and brown-pink, red at the elbows and the knees, and went by lantern to a man's bare skin. The lines between them are deeper
 there and they are olive; the trunk leans a little to it. Of its eyes the right one came whole, amber with its pupil, and the left a clouded smear: it has the
@@ -157,12 +157,12 @@ right one's, turned about.
 `serpent_man_eldritch` (its eldritch form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`serpent_man_eldritch`, 2048
 px a side), on one sheet of 2048 × 2176: 627 texels to the metre where the baked page had 178. The few triangles that no cut could put right, 4 % of its
 surface, wear a picture sampled anew from the original's own colours (`serpent_man_eldritch_laid.jpg`). Cut along the picture's islands, its three levels have
-14,964 / 6,420 / 2,918 triangles (they had 9,404 / 4,404 / 2,104); shape, bones, clips and hurt shapes are as they were. The file is 1,238 kB (was 803). What
+14,948 / 6,420 / 2,918 triangles (they had 9,404 / 4,404 / 2,104); shape, bones, clips and hurt shapes are as they were. The file is 1,324 kB (was 803). What
 no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own
 picture, at its full size and no further than this (`tools/creatures/mends/serpent_man_eldritch.py`): “the serpent-men of Valusia” (The Haunter of the Dark):
 one animal from the head to the tail's end. The tail hung thin behind two legs, and came with a brown belly and a smooth pale back, where the breast over it
 is plated in cream and the back dark and close-scaled. Its belly goes the breast's cream and its back the back's, and the lines between its scales are as deep
-as those.
+as those: under a lantern the plates of the belly ran together without them.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

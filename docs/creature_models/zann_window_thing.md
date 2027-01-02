@@ -363,7 +363,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 `zann_man_1024` (1024 px); 2048 px a side where nothing else is said), on one sheet of 4096 × 4032: 375 texels to the metre where the baked page had 113. The
 pieces laid on it many times, and the triangles that no cut could put right, 35 % of its surface, wear a picture sampled anew from the originals' own colours
 (`zann_window_thing_laid.jpg`). Cut along the pictures' islands, its three levels have 41,451 / 18,673 / 9,140 triangles (they had 16,080 / 7,516 / 3,544);
-shape, bones, clips and hurt shapes are as they were. The file is 5,026 kB (was 3,942). What no generator made of it, 11 % of its surface, is painted by its
+shape, bones, clips and hurt shapes are as they were. The file is 5,172 kB (was 3,942). What no generator made of it, 11 % of its surface, is painted by its
 painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/zann_window_thing.py`): The paper lighter and hardly yellow; the ink on it as black as it was.
 

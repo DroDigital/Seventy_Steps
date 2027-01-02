@@ -276,19 +276,21 @@ better, for its highlights, and it was put back as it was. Leave it so.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yekubian`, `yekubian_comb_192` (192 px), `yekubian_arm_640` (640
-px), `yekubian_leg_512` (512 px), `yekubian_box_704` (704 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3504: 606 texels to the
-metre where the baked page had 47. The triangles that no cut could put right, 22 % of its surface, wear a picture sampled anew from the originals' own colours
-(`yekubian_laid.jpg`). Cut along the pictures' islands, its three levels have 23,886 / 8,199 / 3,804 triangles (they had 4,983 / 2,500 / 1,150); shape, bones,
-clips and hurt shapes are as they were. The file is 2,584 kB (was 1,048). What no generator made of it, 6 % of its surface, is painted by its painter, at the
+px), `yekubian_leg_512` (512 px), `yekubian_box_704` (704 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 3488: 612 texels to the
+metre where the baked page had 47. The triangles that no cut could put right, 21 % of its surface, wear a picture sampled anew from the originals' own colours
+(`yekubian_laid.jpg`). Cut along the pictures' islands, its three levels have 24,348 / 8,239 / 3,820 triangles (they had 4,983 / 2,500 / 1,150); shape, bones,
+clips and hurt shapes are as they were. The file is 2,641 kB (was 1,048). What no generator made of it, 6 % of its surface, is painted by its painter, at the
 new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/yekubian.py`): “a disc-like, apparently eyeless, cilia-fringed head bearing a purple central orifice”: the orifice came an even violet
 to its very floor, and in the game lay on the disc like the iris of an eye. It is a throat now: wet dark purple at the lip, black down in it. And the disc
 came as pale as porcelain, and burnt white by a lantern: flesh, pinker and duller than the hide, its rim a dull purple; its folds are a little deeper and its
-wet gleams are as they came. And the foot of the “curious purple comb” is the comb's purple, not ink blue. Its fore legs, held as arms: the generator carved
-them of bone, with deep black hollows between the joints. A worm's limb has none, and on its slighter joints they lay as black splinters: they are the bone's
-own shade now. The talons are black, as they came. “a metal box of bizarre proportions and glassy, mirror-like surfaces”: it came a flat grey, as card is, but
-for the one bright plate. A mirror has no colour of its own, it has what stands before it: in each plate a night sky, torn cloud over dark land, no two alike,
-and the hard slanting lights that glass has. The seams and the lit edges are the generator's, and so is the brightest plate, a little less burnt.
+wet gleams are as they came. And the foot of the “curious purple comb” is the comb's purple, not ink blue. The hide itself was lavender: it is “pale-grey”, a
+little pink where it creases, every fold and wet gleam of it as they came. Its fore legs, held as arms: the generator carved them of bone, with deep black
+hollows between the joints. A worm's limb has none, and on its slighter joints they lay as black splinters: they are the limb's own shade now. The talons are
+black, as they came. And they were bone white on a grey worm, as if another beast had lent them: they are of the hide's own pale grey, a tenth less light. “a
+metal box of bizarre proportions and glassy, mirror-like surfaces”: it came a flat grey, as card is, but for the one bright plate. A mirror has no colour of
+its own, it has what stands before it: in each plate a night sky, torn cloud over dark land, no two alike, and the hard slanting lights that glass has. The
+seams and the lit edges are the generator's, and so is the brightest plate, a little less burnt.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

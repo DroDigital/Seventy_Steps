@@ -39,6 +39,10 @@ def _head(p):
 
 
 def _picture(p):
+    """“The putrid, dripping eidolon” (The Outsider), whose flesh is "grey-green going brown and black where it is eaten" (its sheet): it came rose and raw red on
+    the thighs, the knees, the forearms and the throat, as if laid open an hour ago, and is turned to that, each place as light and as dark as it was. The head is
+    "bald, the skull near the skin", and came as bare white bone, which by the moon was seen before the man was: a breath of the grey-green lies over the vault,
+    the temples and the jaw. The brow and the cheekbones are the bone's yellow-white still, and the teeth, the coat and every hole are as they came."""
     _flesh(p)
     _head(p)
 

@@ -226,7 +226,7 @@ It wears the picture Tripo AI made with its body, on its own unwrap and in full 
 texels to the metre where the baked page had 81. For its eldritch skin it wears `innsmouth_hybrid_eldritch` and `innsmouth_hybrid_laid_eldritch` over them.
 The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own colours (`innsmouth_hybrid_laid.jpg`).
 Cut along the picture's islands, its three levels have 10,455 / 4,678 / 2,262 triangles (they had 4,990 / 2,500 / 1,150); shape, bones, clips and hurt shapes
-are as they were. The file is 876 kB (was 517). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
+are as they were. The file is 926 kB (was 517). What no generator made of it, 3 % of its surface, is painted by its painter, at the new grain and in the
 colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/innsmouth_hybrid.py`):
 “bulging, watery-blue eyes that seemed never to wink”, “coarse-pored, greyish cheeks” with “some sparse yellow hairs”, “a grey scabrous surface”; his hands
 “had a very unusual greyish-blue tinge”; he goes “dressed in shabby blue civilian clothes”. It came rosy, with a red bruise under one eye, eyes like blue

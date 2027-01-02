@@ -218,7 +218,7 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`joseph_curwen`, 2048 px a side), on one sheet of 2048 × 2080: 938
 texels to the metre where the baked page had 353. The few triangles that no cut could put right, 0.2 % of its surface, wear a picture sampled anew from the
 original's own colours (`joseph_curwen_laid.jpg`). Cut along the picture's islands, its three levels have 19,378 / 8,224 / 3,600 triangles (they had 14,000 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,104 kB (was 1,809). Put right on the generator's own picture, at its full
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,248 kB (was 1,809). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/joseph_curwen.py`): “that lean, pallid visage”, his hands with it: they came a living pink. And “a
 slight scar or pit in the smooth brow above the right eye” (The Case of Charles Dexter Ward): it came above the left; it is moved across, and the left brow
 grown smooth.

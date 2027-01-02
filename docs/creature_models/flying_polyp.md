@@ -242,14 +242,18 @@ Heard: the wind it goes by, drawn in and let go; its arms through the air. It ha
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`flying_polyp`, 2048 px a side), on one sheet of 2048 × 2292: 450
 texels to the metre where the baked page had 42. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
 original's own colours (`flying_polyp_laid.jpg`). Cut along the picture's islands, its three levels have 9,278 / 5,000 / 2,458 triangles (they had 5,000 /
-2,498 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,974 kB (was 1,005). What no generator made of it, 28 % of its surface, is
+2,498 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 2,025 kB (was 1,005). What no generator made of it, 28 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins.
 
 `flying_polyp_boss` (the great form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`flying_polyp_boss`, 2048 px a
-side), on one sheet of 4096 × 2448: 263 texels to the metre where the baked page had 52. The triangles that no cut could put right, 32 % of its surface, wear
-a picture sampled anew from the original's own colours (`flying_polyp_boss_laid.jpg`). Cut along the picture's islands, its three levels have 27,403 / 14,355
-/ 6,126 triangles (they had 14,000 / 6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 7,309 kB (was 4,959). What no generator
-made of it, 33 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins.
+side), on one sheet of 4096 × 2496: 263 texels to the metre where the baked page had 52. The few triangles that no cut could put right, 3 % of its surface,
+wear a picture sampled anew from the original's own colours (`flying_polyp_boss_laid.jpg`). Cut along the picture's islands, its three levels have 27,333 /
+14,355 / 6,126 triangles (they had 14,000 / 6,800 / 2,998); shape, bones, clips and hurt shapes are as they were. The file is 7,415 kB (was 4,959). What no
+generator made of it, 33 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own
+picture, at its full size and no further than this (`tools/creatures/mends/flying_polyp_boss.py`): “their senses did not include that of sight” (The Shadow
+out of Time); its sheet keeps “these milky eyes”, and two or three had come with irises of a burning amber and black pupils that looked at one. A film lies
+over iris and pupil as over an old dog's, thickest on the great ones: the amber goes out of them, the pupil is a dim place under the milk, and the rays, the
+wet and every gleam are still there.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

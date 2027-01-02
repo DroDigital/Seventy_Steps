@@ -324,7 +324,7 @@ filth of the soles and the palms it walks on. Its colour is now its page's own (
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`exham_troglodyte`, 2048 px a side), on one sheet of 2048 × 2136: 886
 texels to the metre where the baked page had 86. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
 original's own colours (`exham_troglodyte_laid.jpg`). Cut along the picture's islands, its three levels have 8,760 / 3,936 / 1,806 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 632 kB (was 376).
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 682 kB (was 376).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

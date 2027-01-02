@@ -396,7 +396,7 @@ water he throws aside; his mass is heard under all of it.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu`, 2048 px a side), on one sheet of 3544 × 2776: 29 texels to
 the metre where the baked page had 22. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the original's own
 colours (`cthulhu_laid.jpg`). Cut along the picture's islands, its three levels have 42,920 / 26,482 / 19,306 triangles (they had 34,000 / 20,000 / 14,000);
-shape, bones, clips and hurt shapes are as they were. The file is 9,197 kB (was 10,181). What no generator made of it, 56 % of its surface, keeps the page its
+shape, bones, clips and hurt shapes are as they were. The file is 9,605 kB (was 10,181). What no generator made of it, 56 % of its surface, keeps the page its
 painter had made for it, at its old grain. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/cthulhu.py`): “the green, sticky spawn of the stars”, “its gelatinous green immensity” (The Call of Cthulhu): it came grey, and dull.
 The generator's two tones stay two, a paler green on belly and face and a darker on the hide, and the broken lights on them are let up. What the sea has grown

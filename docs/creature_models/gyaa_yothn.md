@@ -111,12 +111,13 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`gyaa_yothn`, 2048 px a side), on one sheet of 2588 × 2048: 549 texels
-to the metre where the baked page had 56. The few triangles that no cut could put right, 6 % of its surface, wear a picture sampled anew from the original's
-own colours (`gyaa_yothn_laid.jpg`). Cut along the picture's islands, its three levels have 15,565 / 7,562 / 4,148 triangles (they had 5,000 / 2,500 / 1,150);
-shape, bones, clips and hurt shapes are as they were. The file is 1,479 kB (was 468). Put right on the generator's own picture, at its full size and no
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`gyaa_yothn`, 2048 px a side), on one sheet of 2432 × 2048: 551 texels
+to the metre where the baked page had 56. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the original's
+own colours (`gyaa_yothn_laid.jpg`). Cut along the picture's islands, its three levels have 15,391 / 7,566 / 4,214 triangles (they had 5,000 / 2,500 / 1,150);
+shape, bones, clips and hurt shapes are as they were. The file is 1,514 kB (was 468). Put right on the generator's own picture, at its full size and no
 further than this (`tools/creatures/mends/gyaa_yothn.py`): “great floundering white things, with black fur on their backs” (The Mound): the black came on the
-neck alone. The same pelt, its own, runs on down the spine and over the rump, and ends in the points of its locks.
+neck alone. The same pelt, its own, runs on down the spine and over the rump, and ends in the points of its locks. And it goes on “wide pads” (its sheet):
+where a hoof's horn and cleft came on them the white of its legs is grown over, greyed toward the ground.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

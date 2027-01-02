@@ -388,9 +388,9 @@ the lids drawn over its eyes.
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`ghatanothoa`, `ghatanothoa_root_384` (384 px),
 `ghatanothoa_trunk_832` (832 px); 2048 px a side where nothing else is said), on one sheet of 3840 × 4096: 64 texels to the metre where the baked page had 26.
-The pieces laid on it many times, and the triangles that no cut could put right, 58 % of its surface, wear a picture sampled anew from the originals' own
+The pieces laid on it many times, and the triangles that no cut could put right, 53 % of its surface, wear a picture sampled anew from the originals' own
 colours (`ghatanothoa_laid.jpg`). Cut along the pictures' islands, its three levels have 32,541 / 20,406 / 9,683 triangles (they had 20,202 / 9,500 / 3,999);
-shape, bones, clips and hurt shapes are as they were. The file is 5,788 kB (was 4,275). What no generator made of it, 7 % of its surface, is painted by its
+shape, bones, clips and hurt shapes are as they were. The file is 5,990 kB (was 4,275). What no generator made of it, 7 % of its surface, is painted by its
 painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/ghatanothoa.py`): “partly squamous and partly rugose” (Out of the Aeons). Beside the trunk that was cut from it stood two lumps the
 colour of horn, and their rims are left: they go as grey as the hide. The generator had painted it as if the light came from its left alone, warm there and

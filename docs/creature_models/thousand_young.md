@@ -268,10 +268,10 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`thousand_young`, 2048 px a side), on one sheet of 2048 × 2304: 498
 texels to the metre where the baked page had 54. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
 original's own colours (`thousand_young_laid.jpg`). Cut along the picture's islands, its three levels have 10,987 / 5,400 / 2,820 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 965 kB (was 486). Put right on the generator's own picture, at its full size
-and no further than this (`tools/creatures/mends/thousand_young.py`): “The Black Goat of the Woods with a Thousand Young!” (The Whisperer in Darkness): it
-came grey. The tale says no more of them; the sheet gives them six lidless pale spots in a row across the brow, and the generator's own there were too small
-to be seen but from an arm's length: they are as they were, grown.
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,017 kB (was 486). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/thousand_young.py`): “The Black Goat of the Woods with a Thousand Young!” (The Whisperer in Darkness):
+it came grey. The tale says no more of them; the sheet gives them six lidless pale spots in a row across the brow, and the generator's own there were too
+small to be seen but from an arm's length: they are as they were, grown.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

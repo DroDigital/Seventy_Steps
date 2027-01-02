@@ -313,11 +313,11 @@ better, for its highlights, and it was put back as it was. Leave it so.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`mi_go`, `mi_go_wings`, 2048 px a side), on one sheet of 2432 ×
-4096: 556 texels to the metre where the baked page had 55. For its eldritch skin it wears `mi_go_eldritch` and `mi_go_wings_eldritch` and
-`mi_go_laid_eldritch` over them. The triangles that no cut could put right, 16 % of its surface, wear a picture sampled anew from the originals' own colours
-(`mi_go_laid.jpg`). Cut along the pictures' islands, its three levels have 17,855 / 7,984 / 4,158 triangles (they had 5,000 / 2,499 / 1,679); shape, bones,
-clips and hurt shapes are as they were. The file is 1,857 kB (was 632). What no generator made of it, 1 % of its surface, is painted by its painter, at the
-new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
+4096: 557 texels to the metre where the baked page had 55. For its eldritch skin it wears `mi_go_eldritch` and `mi_go_wings_eldritch` and
+`mi_go_laid_eldritch` over them. The few triangles that no cut could put right, 15 % of its surface, wear a picture sampled anew from the originals' own
+colours (`mi_go_laid.jpg`). Cut along the pictures' islands, its three levels have 17,855 / 7,984 / 4,158 triangles (they had 5,000 / 2,499 / 1,679); shape,
+bones, clips and hurt shapes are as they were. The file is 1,891 kB (was 632). What no generator made of it, 1 % of its surface, is painted by its painter, at
+the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/mi_go.py`): “pinkish things about five feet long; with crustaceous bodies” and “a sort of huge, light-red crab” (The Whisperer in
 Darkness): the cords of its head and the upper joints of its legs came duller than its wings, and by a lantern they are what is seen of it first. What is
 bright on them is an eighth brighter and as much fuller in its pink; the hollows between the cords, the belly and the claws stay as they are.

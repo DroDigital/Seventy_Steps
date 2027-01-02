@@ -341,7 +341,7 @@ better, for its highlights, and it was put back as it was. Leave it so.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`medusa_gorgon`, 2048 px a side), on one sheet of 2048 × 2616: 850
 texels to the metre where the baked page had 250. The few triangles that no cut could put right, 0.3 % of its surface, wear a picture sampled anew from the
 original's own colours (`medusa_gorgon_laid.jpg`). Cut along the picture's islands, its three levels have 21,914 / 9,174 / 4,146 triangles (they had 14,000 /
-6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,468 kB (was 2,354). What no generator made of it, 45 % of its surface, is
+6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,611 kB (was 2,354). What no generator made of it, 45 % of its surface, is
 painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than
 this (`tools/creatures/mends/medusa_gorgon.py`): “her complexion was a deep olive—like old ivory—and her eyes were large and very dark”; “the most singular
 head of jet black hair that I ever saw” (Medusa's Coil). Her face and hands came a rosy white, the left cheek mauve; the iris of her left eye pale grey,

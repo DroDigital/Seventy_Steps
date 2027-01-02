@@ -218,7 +218,7 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`edward_hutchinson`, 2048 px a side), on one sheet of 2048 × 2376: 699
 texels to the metre where the baked page had 259. The few triangles that no cut could put right, 1 % of its surface, wear a picture sampled anew from the
 original's own colours (`edward_hutchinson_laid.jpg`). Cut along the picture's islands, its three levels have 22,496 / 9,868 / 4,468 triangles (they had
-14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,806 kB (was 1,814). What no generator made of it, 9 % of its
+14,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,949 kB (was 1,814). What no generator made of it, 9 % of its
 surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
 further than this (`tools/creatures/mends/edward_hutchinson.py`): “a career already so long as to antedate all common memory” (The Case of Charles Dexter
 Ward): the deep sockets under his hood held two smears of the flesh about them. In each is an old man's eye, the white yellowed and the iris filmed. Nothing

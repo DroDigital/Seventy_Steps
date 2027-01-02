@@ -211,7 +211,7 @@ better, for its highlights, and it was put back as it was. Leave it so.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`curwen_pit_thing`, 2048 px a side), on one sheet of 2048 × 2972: 409
 texels to the metre where the baked page had 144. The few triangles that no cut could put right, 4 % of its surface, wear a picture sampled anew from the
 original's own colours (`curwen_pit_thing_laid.jpg`). Cut along the picture's islands, its three levels have 23,834 / 11,929 / 5,815 triangles (they had
-14,521 / 7,323 / 3,523); shape and clips are those of its third limb built anew for it on 2026-12-29. The file is 1,871 kB (was 1,869). What no generator made
+14,521 / 7,323 / 3,523); shape and clips are those of its third limb built anew for it on 2026-12-29. The file is 2,017 kB (was 1,869). What no generator made
 of it, 24 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its
 full size and no further than this (`tools/creatures/mends/curwen_pit_thing.py`): “Nature had never made it in this form, for it was too palpably unfinished.
 The deficiencies were of the most surprising sort, and the abnormalities of proportion could not be described” (The Case of Charles Dexter Ward): one eye more

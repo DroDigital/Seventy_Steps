@@ -378,8 +378,8 @@ Set aside:
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`high_priest`, `high_priest_flute_384` (384 px),
 `high_priest_eldritch`; 2048 px a side where nothing else is said), on one sheet of 2560 × 4096: 432 texels to the metre where the baked page had 152. The
 triangles that no cut could put right, 16 % of its surface, wear a picture sampled anew from the originals' own colours (`high_priest_laid.jpg`). Cut along
-the pictures' islands, its three levels have 34,036 / 13,951 / 6,623 triangles (they had 13,960 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as
-they were. The file is 3,851 kB (was 3,181). Put right on the generator's own picture, at its full size and no further than this
+the pictures' islands, its three levels have 33,988 / 13,951 / 6,623 triangles (they had 13,960 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as
+they were. The file is 3,974 kB (was 3,181). Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/high_priest_eldritch.py`): “one of the greyish-white paws” (The Dream-Quest of Unknown Kadath): the paws came dark and the belly a
 reddish brown. And between the breast and the forelimbs, that lay close on it and stand well out from it here, the generator had painted their shade all but
 black: its back's hide is laid on there.
@@ -388,7 +388,7 @@ black: its back's hide is laid on there.
 `high_priest_1792` (1792 px), `high_priest_flute_256` (256 px), `high_priest_lamp_320` (320 px); 2048 px a side where nothing else is said), on one sheet of
 2688 × 3840: 330 texels to the metre where the baked page had 173. The triangles that no cut could put right, 27 % of its surface, wear a picture sampled anew
 from the originals' own colours (`high_priest_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 32,376 / 14,391 / 6,479 triangles
-(they had 13,945 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 4,696 kB (was 2,664). Put right on the generator's own
+(they had 13,945 / 6,799 / 2,999); shape, bones, clips and hurt shapes are as they were. The file is 4,816 kB (was 2,664). Put right on the generator's own
 picture, at its full size and no further than this (`tools/creatures/mends/high_priest_eldritch.py`): “one of the greyish-white paws” (The Dream-Quest of
 Unknown Kadath): the paws came dark and the belly a reddish brown. And between the breast and the forelimbs, that lay close on it and stand well out from it
 here, the generator had painted their shade all but black: its back's hide is laid on there.

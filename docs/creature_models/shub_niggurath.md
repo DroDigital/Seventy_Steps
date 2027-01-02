@@ -229,7 +229,7 @@ water she stands in.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`shub_niggurath`, 2048 px a side), on one sheet of 4096 × 3400: 48
 texels to the metre where the baked page had 50. The pieces laid on it many times, and the triangles that no cut could put right, 72 % of its surface, wear a
 picture sampled anew from the originals' own colours (`shub_niggurath_laid.jpg`). Cut along the picture's islands, its three levels have 66,586 / 47,213 /
-15,834 triangles (they had 29,996 / 13,946 / 5,034); shape, bones, clips and hurt shapes are as they were. The file is 8,609 kB (was 9,063). Put right on the
+15,834 triangles (they had 29,996 / 13,946 / 5,034); shape, bones, clips and hurt shapes are as they were. The file is 9,083 kB (was 9,063). Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/shub_niggurath.py`): Wet: the gleams on it are the brightest she
 has.
 

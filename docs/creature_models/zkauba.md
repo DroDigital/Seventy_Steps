@@ -411,9 +411,9 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`zkauba_clothes`, `zkauba_mask_448` (448 px), `zkauba_hat_832`
 (832 px), `zkauba_hidden_704` (704 px), `zkauba_muffler_960` (960 px), `zkauba_clock`; 2048 px a side where nothing else is said), on one sheet of 3200 ×
-4096: 710 texels to the metre where the baked page had 177. The pieces laid on it many times, and the triangles that no cut could put right, 38 % of its
-surface, wear a picture sampled anew from the originals' own colours (`zkauba_laid.jpg`). Cut along the pictures' islands, its three levels have 32,829 /
-13,607 / 6,969 triangles (they had 15,110 / 7,216 / 3,691); shape, bones, clips and hurt shapes are as they were. The file is 2,685 kB (was 2,351). Put right
+4096: 701 texels to the metre where the baked page had 177. The pieces laid on it many times, and the triangles that no cut could put right, 40 % of its
+surface, wear a picture sampled anew from the originals' own colours (`zkauba_laid.jpg`). Cut along the pictures' islands, its three levels have 32,023 /
+13,667 / 7,017 triangles (they had 15,110 / 7,216 / 3,691); shape, bones, clips and hurt shapes are as they were. The file is 2,816 kB (was 2,351). Put right
 on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/zkauba.py`): The sheet's “near-black cloth, worn at the
 elbows”: so black it came that by moon and from behind no fold of it was seen. The whole of it let up a little, and what is worn, the ridges of the folds and
 the elbows, more. What lies behind the wax until “the whole waxen visage came loose” (Through the Gates of the Silver Key): “his own head, made small and
@@ -427,10 +427,10 @@ they came, and blue down one side, that in the game they were two flat discs. Wh
 deeper.
 
 `zkauba_eldritch` (his own body) wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`zkauba_trunk_1664` (1664 px),
-`zkauba_head_896` (896 px), `zkauba_snout_384` (384 px), `zkauba_clock`; 2048 px a side where nothing else is said), on one sheet of 2688 × 3712: 682 texels
-to the metre where the baked page had 244. The pieces laid on it many times, and the triangles that no cut could put right, 54 % of its surface, wear a
-picture sampled anew from the originals' own colours (`zkauba_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 29,434 / 11,234 /
-5,470 triangles (they had 16,712 / 8,110 / 4,034); shape, bones, clips and hurt shapes are as they were. The file is 2,449 kB (was 2,495). Put right on the
+`zkauba_head_896` (896 px), `zkauba_snout_384` (384 px), `zkauba_clock`; 2048 px a side where nothing else is said), on one sheet of 3712 × 2696: 680 texels
+to the metre where the baked page had 244. The pieces laid on it many times, and the triangles that no cut could put right, 55 % of its surface, wear a
+picture sampled anew from the originals' own colours (`zkauba_eldritch_laid.jpg`). Cut along the pictures' islands, its three levels have 28,972 / 11,276 /
+5,494 triangles (they had 16,712 / 8,110 / 4,034); shape, bones, clips and hurt shapes are as they were. The file is 2,587 kB (was 2,495). Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/zkauba.py`): The generator had it stand by a blue lamp: the side
 that lamp shone on takes the hide's own colour, each wrinkle as light as it was. “night-black, burning, almost irisless eyes” (Through the Gates of the Silver
 Key): they came a glassy brown. And the hide of the head let up toward the trunk's. As pale and smooth as clay: the grey of the muzzle it is grown on, and its

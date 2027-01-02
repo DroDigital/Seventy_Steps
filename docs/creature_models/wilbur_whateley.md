@@ -527,9 +527,9 @@ Heard: the coat straining over what it hides, the feelers spilling out, and heav
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`wilbur_whateley`, `wilbur_whateley_trunk_640` (640 px); 2048 px
 a side where nothing else is said), on one sheet of 2688 × 3544: 360 texels to the metre where the baked page had 97. The pieces laid on it many times, and
-the triangles that no cut could put right, 46 % of its surface, wear a picture sampled anew from the originals' own colours (`wilbur_whateley_laid.jpg`). Cut
+the triangles that no cut could put right, 45 % of its surface, wear a picture sampled anew from the originals' own colours (`wilbur_whateley_laid.jpg`). Cut
 along the pictures' islands, its three levels have 31,295 / 14,002 / 6,602 triangles (they had 20,000 / 8,999 / 4,000); shape, bones, clips and hurt shapes
-are as they were. The file is 3,977 kB (was 3,904). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the
+are as they were. The file is 4,171 kB (was 3,904). What no generator made of it, 8 % of its surface, is painted by its painter, at the new grain and in the
 colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/wilbur_whateley.py`):
 “large-pored, yellowish skin, coarse crinkly hair”, and “large, dark, almost Latin eyes”: his face, his ears and his hands turned sallow, as light as they
 came and the lights on brow, nose, cheekbones and knuckles stronger, for by the moon's blue light yellow is a dull colour; the crinkled hair of the back of

@@ -445,24 +445,28 @@ slump.
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`shoggoth`, `shoggoth_boss_tentacle_576` (576 px); 2048 px a side
-where nothing else is said), on one sheet of 3072 × 2624: 291 texels to the metre where the baked page had 25. The triangles that no cut could put right, 25 %
+where nothing else is said), on one sheet of 3072 × 2624: 291 texels to the metre where the baked page had 25. The triangles that no cut could put right, 20 %
 of its surface, wear a picture sampled anew from the originals' own colours (`shoggoth_laid.jpg`). Cut along the pictures' islands, its three levels have
-13,610 / 7,732 / 4,408 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 2,530 kB (was 1,229).
+13,084 / 7,608 / 4,350 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 2,534 kB (was 1,229).
 What no generator made of it, 7 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
-generator's own picture, at its full size and no further than this (`tools/creatures/mends/shoggoth.py`): “myriads of temporary eyes forming and unforming as
-pustules of greenish light”, “a nightmare, plastic column of fetid black iridescence” (At the Mountains of Madness): its eyes came white and rose, its slime a
-navy blue. The whites go green, the blue some way to black. The violet is its sheen and stays, but no stronger or lighter than the slime about it: it lay in
-crescents by the eyes and shone like a lamp under moon and lantern. The sole it was made standing on came one flat pale grey, which showed round the foot of
-it as a thin light line: it is of the slime's black.
+generator's own picture, at its full size and no further than this (`tools/creatures/mends/shoggoth.py`, `tools/creatures/mends/shoggoth_boss.py`): “myriads
+of temporary eyes forming and unforming as pustules of greenish light”, “a nightmare, plastic column of fetid black iridescence” (At the Mountains of
+Madness): its eyes came white and rose, its slime a navy blue. The whites go green, the blue some way to black. The violet is its sheen and stays, but no
+stronger or lighter than the slime about it: it lay in crescents by the eyes and shone like a lamp under moon and lantern. The sole it was made standing on
+came one flat pale grey, which showed round the foot of it as a thin light line: it is of the slime's black. Its pustules came an acid lime, one at its root
+as broad as the mass's own great eyes: beside those they were another creature's. They are of the one greenish light now, and as light; and the violet in its
+folds is a sheen, no stronger than the mass's (`SHEEN`).
 
 `shoggoth_boss` (the great form) wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`shoggoth_boss`, 2048 px a side), on one
-sheet of 4096 × 3824: 148 texels to the metre where the baked page had 44. The pieces laid on it many times, and the triangles that no cut could put right, 41
+sheet of 4096 × 3824: 148 texels to the metre where the baked page had 44. The pieces laid on it many times, and the triangles that no cut could put right, 34
 % of its surface, wear a picture sampled anew from the originals' own colours (`shoggoth_boss_laid.jpg`). Cut along the picture's islands, its three levels
-have 29,075 / 14,734 / 7,602 triangles (they had 16,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 8,881 kB (was
+have 29,075 / 14,734 / 7,602 triangles (they had 16,000 / 6,800 / 3,000); shape, bones, clips and hurt shapes are as they were. The file is 9,033 kB (was
 5,859). What no generator made of it, 11 % of its surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the
 generator's own picture, at its full size and no further than this (`tools/creatures/mends/shoggoth_boss.py`): “myriads of temporary eyes forming and
 unforming as pustules of greenish light all over the tunnel-filling front” (At the Mountains of Madness): its eyes came the yellow and the rose of old ivory.
-Its slime is black, and the lesser one's (`glistening`); the white of the backdrop had run into three clefts of its foot.
+Its slime is black, and the lesser one's (`glistening`); the white of the backdrop had run into three clefts of its foot. Its pustules came an acid lime, one
+at its root as broad as the mass's own great eyes: beside those they were another creature's. They are of the one greenish light now, and as light; and the
+violet in its folds is a sheen, no stronger than the mass's (`SHEEN`).
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

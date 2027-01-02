@@ -147,7 +147,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 `man_of_leng_spear_640` (640 px); 2048 px a side where nothing else is said), on one sheet of 2048 × 2688: 665 texels to the metre where the baked page had
 78. The few triangles that no cut could put right, 9 % of its surface, wear a picture sampled anew from the originals' own colours (`moon_beast_laid.jpg`).
 Cut along the pictures' islands, its three levels have 11,538 / 4,767 / 2,521 triangles (they had 5,000 / 2,500 / 1,150); shape, bones, clips and hurt shapes
-are as they were. The file is 1,358 kB (was 542). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
+are as they were. The file is 1,410 kB (was 542). What no generator made of it, 1 % of its surface, is painted by its painter, at the new grain and in the
 colours of what it joins. Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/moon_beast.py`): “a sort
 of toad without any eyes” (The Dream-Quest of Unknown Kadath): it came with two, and with a seam on its belly.
 

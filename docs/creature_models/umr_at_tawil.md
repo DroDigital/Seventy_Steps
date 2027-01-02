@@ -292,7 +292,7 @@ It wears the pictures Tripo AI made with its pieces, on their own unwrap and in 
 (768 px); 2048 px a side where nothing else is said), on one sheet of 2816 × 3712: 587 texels to the metre where the baked page had 154. For the face that
 presses through his cloth it wears `umr_body_a4_gazing` over them. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled
 anew from the originals' own colours (`umr_at_tawil_laid.jpg`). Cut along the pictures' islands, its three levels have 36,088 / 17,340 / 8,675 triangles (they
-had 16,835 / 7,999 / 3,493); shape, bones, clips and hurt shapes are as they were. The file is 3,999 kB (was 4,665). Put right on the generator's own picture,
+had 16,835 / 7,999 / 3,493); shape, bones, clips and hurt shapes are as they were. The file is 4,169 kB (was 4,665). Put right on the generator's own picture,
 at its full size and no further than this (`tools/creatures/mends/umr_at_tawil.py`): “some neutral-coloured fabric”: one cloth all round, and pale. The
 generator lit him from before and from his left, dimly; behind him and on his right the same grey was near black. The two folds thrown out before him are of
 the shroud's cloth, as pale. Their grooves were black to the edge, slots cut in the robe where they cross before him: they are a deep grey, and run out into

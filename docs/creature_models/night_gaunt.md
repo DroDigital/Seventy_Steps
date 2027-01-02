@@ -122,7 +122,7 @@ the blank where a face ought to be is given no feature at all, the generator's i
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`night_gaunt`, 2048 px a side), on one sheet of 2048 × 2136: 785
 texels to the metre where the baked page had 85. The few triangles that no cut could put right, 2 % of its surface, wear a picture sampled anew from the
 original's own colours (`night_gaunt_laid.jpg`). Cut along the picture's islands, its three levels have 11,998 / 5,446 / 2,610 triangles (they had 5,000 /
-2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 943 kB (was 471). Put right on the generator's own picture, at its full size
+2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 995 kB (was 471). Put right on the generator's own picture, at its full size
 and no further than this (`tools/creatures/mends/night_gaunt.py`): “shocking and uncouth black beings with smooth, oily, whale-like surfaces”, “no faces at
 all”, “only a suggestive blankness where a face ought to be” (The Dream-Quest of Unknown Kadath). Its back and its tail came pale grey; and on the blank there
 stood the lights of two windows, one high and one low, that looked out of it like the eyes of a broken skull. The blank is one black, with a single broad

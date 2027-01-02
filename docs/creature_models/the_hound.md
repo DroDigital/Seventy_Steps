@@ -285,7 +285,7 @@ better, for its highlights, and it was put back as it was. Leave it so.
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`the_hound`, 2048 px a side), on one sheet of 2048 × 2256: 663 texels
 to the metre where the baked page had 222. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's
 own colours (`the_hound_laid.jpg`). Cut along the picture's islands, its three levels have 28,140 / 11,644 / 5,332 triangles (they had 14,000 / 6,800 /
-3,000); shape, bones, clips and hurt shapes are as they were. The file is 1,923 kB (was 2,012). Put right on the generator's own picture, at its full size and
+3,000); shape, bones, clips and hurt shapes are as they were. The file is 2,057 kB (was 2,012). Put right on the generator's own picture, at its full size and
 no further than this (`tools/creatures/mends/the_hound.py`): “leering sentiently at me with phosphorescent sockets” (The Hound): both came black. A green
 light stands in the depth of each and dies before the rim.
 

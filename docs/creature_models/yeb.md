@@ -167,7 +167,7 @@ Heard: chitin folding and opening, the ropes drawn out, the tar gathered before 
 It wears the pictures Tripo AI made with its pieces, on their own unwrap and in full colour (`yeb`, `yeb_trunk_896` (896 px); 2048 px a side where nothing
 else is said), on one sheet of 4096 × 3952: 284 texels to the metre where the baked page had 73. The pieces laid on it many times, and the triangles that no
 cut could put right, 41 % of its surface, wear a picture sampled anew from the originals' own colours (`yeb_laid.jpg`). Cut along the pictures' islands, its
-three levels have 37,674 / 19,011 / 8,752 triangles (they had 19,000 / 8,999 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,785
+three levels have 37,674 / 19,011 / 8,752 triangles (they had 19,000 / 8,999 / 3,599); shape, bones, clips and hurt shapes are as they were. The file is 2,957
 kB (was 2,386). Put right on the generator's own picture, at its full size and no further than this (`tools/creatures/mends/yeb.py`): “Keep the opening
 visible between the two casting limbs”, "preserving a thin warm edge where each plate opens onto the red interior": in the dark the generator's cleft was one
 black line more on a black thing. Its wet flesh goes from the red of old blood to that of an ember, twice as light, with every vein, tooth and gleam it has;

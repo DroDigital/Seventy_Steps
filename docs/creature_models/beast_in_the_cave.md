@@ -112,11 +112,11 @@ author asked to have back (docs/DECISIONS.md, that day, "The highlights stay"), 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`beast_in_the_cave`, 2048 px a side), on one sheet of 2048 × 2232: 942
 texels to the metre where the baked page had 84. The few triangles that no cut could put right, 5 % of its surface, wear a picture sampled anew from the
 original's own colours (`beast_in_the_cave_laid.jpg`). Cut along the picture's islands, its three levels have 13,576 / 5,918 / 2,974 triangles (they had 5,000
-/ 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,093 kB (was 455). Put right on the generator's own picture, at its full
-size and no further than this (`tools/creatures/mends/beast_in_the_cave.py`): Eyes “deep, jetty black, in hideous contrast to the snow-white hair and
-flesh” (The Beast in the Cave). It came the blue-grey of slate where the generator's own light did not fall on it, and what leans to blue the game's light
-holds down: the blue is taken out, and where the body as a whole lies between its shadows and its gleams it comes nearer to white, every fold and lock as deep
-in it as it was; the shadows keep a breath of the cold. The eyes stay as they are.
+/ 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,137 kB (was 455). Put right on the generator's own picture, at its full
+size and no further than this (`tools/creatures/mends/beast_in_the_cave.py`): Eyes “deep, jetty black, in hideous contrast to the snow-white hair and flesh”
+(The Beast in the Cave). It came the blue-grey of slate where the generator's own light did not fall on it, and what leans to blue the game's light holds
+down: the blue is taken out, and where the body as a whole lies between its shadows and its gleams it comes nearer to white, every fold and lock as deep in it
+as it was; the shadows keep a breath of the cold. The eyes stay as they are.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

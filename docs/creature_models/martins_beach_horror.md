@@ -227,7 +227,7 @@ Heard: the hawser drawn taut under it, the swell about it as it moves, its back 
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`martins_beach_horror`, 2048 px a side), on one sheet of 2048 × 2288:
 159 texels to the metre where the baked page had 53. The few triangles that no cut could put right, 0.7 % of its surface, wear a picture sampled anew from the
 original's own colours (`martins_beach_horror_laid.jpg`). Cut along the picture's islands, its three levels have 24,536 / 13,172 / 6,614 triangles (they had
-19,960 / 9,000 / 3,999); shape, bones, clips and hurt shapes are as they were. The file is 1,313 kB (was 2,166). What no generator made of it, 2 % of its
+19,960 / 9,000 / 3,999); shape, bones, clips and hurt shapes are as they were. The file is 1,511 kB (was 2,166). What no generator made of it, 2 % of its
 surface, is painted by its painter, at the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no
 further than this (`tools/creatures/mends/martins_beach_horror.py`): “its single, deep-set eye” (The Horror at Martin's Beach), and “a single eye, equally
 alight”: it came with two, at its sides. One of them is set in the socket of the brow, larger, its iris alight; the hide has closed over the places of both.

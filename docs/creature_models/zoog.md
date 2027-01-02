@@ -119,7 +119,7 @@ back leans to violet, and the throat is paler and less orange. Painted still: th
 It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`zoog`, 2048 px a side), on one sheet of 2048 × 2128: 2153 texels to
 the metre where the baked page had 265. The few triangles that no cut could put right, 3 % of its surface, wear a picture sampled anew from the original's own
 colours (`zoog_laid.jpg`). Cut along the picture's islands, its three levels have 10,274 / 3,066 / 1,356 triangles (they had 5,000 / 2,500 / 1,150); shape,
-bones, clips and hurt shapes are as they were. The file is 696 kB (was 397). What no generator made of it, 2 % of its surface, is painted by its painter, at
+bones, clips and hurt shapes are as they were. The file is 748 kB (was 397). What no generator made of it, 2 % of its surface, is painted by its painter, at
 the new grain and in the colours of what it joins. Put right on the generator's own picture, at its full size and no further than this
 (`tools/creatures/mends/zoog.py`): “one sees their weird eyes long before one can discern their small, slippery brown outlines” (The Dream-Quest of Unknown
 Kadath). Its back, its flanks and its crown came a mauve grey with a white light over the brow, and were found before the eyes: they are brown, that light is
