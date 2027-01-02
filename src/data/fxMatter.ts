@@ -83,14 +83,15 @@ export const GATHERED = { most: 2, life: [0.26, 0.44] as readonly [number, numbe
 /** The air drawn in to where a polyp's arms will close (render/airDrawnIn.ts). Metres and seconds. */
 export const AIR_IN = {
   frames: 30, // before they close
-  pieces: [2, 7] as readonly [number, number], // a frame, as it begins and at the last
-  from: [2.1, 1.3] as readonly [number, number], // how far round it is drawn from, then and then
+  pieces: [5, 16] as readonly [number, number], // a frame, as it begins and at the last
+  from: [2.2, 1.35] as readonly [number, number], // how far round it is drawn from, then and then
+  of: 0.85, widest: 1.8, // ...for arms that take in so many metres round where they close; for wider ones so much wider, at the most
   high: 1.9, // as high as a man
   to: 1.1, // the height it is drawn to: his breast
-  turns: 0.4, // how far round it goes for each metre in
-  life: [0.24, 0.4] as readonly [number, number],
-  speck: [0.035, 0.06] as readonly [number, number], stretch: 0.5,
-  puff: [0.2, 0.36] as readonly [number, number],
+  turns: 0.55, // how far round it goes for each metre in
+  life: [0.22, 0.38] as readonly [number, number],
+  billow: { one: 5, size: [0.5, 0.85] as readonly [number, number], alpha: 0.3, low: 0.35 }, // one piece in so many is a billow of dust along the ground, no higher than `low`
+  speck: [0.022, 0.045] as readonly [number, number], stretch: 0.9, // the rest are grit, drawn out along its way
 } as const;
 
 /** A blow that goes out all round the body (`reach` nought): a wall of it at the blow's own radius. */

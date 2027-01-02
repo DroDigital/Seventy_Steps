@@ -28,21 +28,23 @@ export function createAirDrawnIn(g: Game, fx: Particles): (id: Entity, move: str
     const ground = surfaceAt(g, x, z).y;
     const { tone } = groundTone(g, x, ground, z);
     const t = 1 - left / AIR_IN.frames;
-    const pieces = Math.round(AIR_IN.pieces[0] + (AIR_IN.pieces[1] - AIR_IN.pieces[0]) * t);
+    const wide = Math.min(AIR_IN.widest, Math.max(1, def.hit.radius / AIR_IN.of));
+    const pieces = Math.round((AIR_IN.pieces[0] + (AIR_IN.pieces[1] - AIR_IN.pieces[0]) * t) * wide);
+    const B = AIR_IN.billow;
     for (let i = 0; i < pieces; i++) {
-      const puff = i % 3 === 0;
+      const billow = i % B.one === 0;
       const turn = rand(0, tau);
-      const out = (AIR_IN.from[0] + (AIR_IN.from[1] - AIR_IN.from[0]) * t) * rand(0.75, 1.15);
-      const from = ground + (i % 2 ? rand(0.05, 0.3) : rand(0.3, AIR_IN.high));
+      const out = (AIR_IN.from[0] + (AIR_IN.from[1] - AIR_IN.from[0]) * t) * wide * rand(0.75, 1.15);
+      const from = billow || i % 2 ? rand(0.05, B.low) : rand(B.low, AIR_IN.high);
       const life = rand(...AIR_IN.life);
       const [inward, round] = [-out / life, (out * AIR_IN.turns) / life];
       fx.spawn({
-        x: x + Math.sin(turn) * out, y: from, z: z + Math.cos(turn) * out,
-        vx: Math.sin(turn) * inward + Math.cos(turn) * round, vy: (ground + AIR_IN.to - from) / life, vz: Math.cos(turn) * inward - Math.sin(turn) * round,
-        life, hold: 0.55, color: tone.foam, colorEnd: tone.foam,
-        ...(puff
-          ? { shape: 'wisp' as const, size: rand(...AIR_IN.puff), grow: 0.5, alpha: 0.5, rot: rand(0, tau), thick: Math.random() }
-          : { shape: 'streak' as const, size: rand(...AIR_IN.speck), grow: 0.6, alpha: 0.95, stretch: AIR_IN.stretch }),
+        x: x + Math.sin(turn) * out, y: ground + from, z: z + Math.cos(turn) * out,
+        vx: Math.sin(turn) * inward + Math.cos(turn) * round, vy: (billow ? 0.3 : AIR_IN.to - from) / life, vz: Math.cos(turn) * inward - Math.sin(turn) * round,
+        life,
+        ...(billow
+          ? { shape: 'puff' as const, size: rand(...B.size), grow: 0.6, alpha: B.alpha, hold: 0.4, color: tone.foam, colorEnd: tone.body, rot: rand(0, tau), thick: Math.random() }
+          : { shape: 'streak' as const, size: rand(...AIR_IN.speck), grow: 0.7, alpha: 0.9, hold: 0.6, color: tone.foam, stretch: AIR_IN.stretch }),
       });
     }
   };

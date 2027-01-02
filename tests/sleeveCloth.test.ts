@@ -13,6 +13,7 @@ import { RINGS, SECTORS, SLEEVE_POINTS } from '../src/render/sleeveCloth';
 import { cadence } from '../src/render/stridePhase';
 import { clothes } from './clothes';
 import { STILL } from './figureSkinPoses';
+import { playedMoves } from './heldPoses';
 
 beforeAll(async () => {
   vi.stubGlobal('fetch', async () => new Response(Uint8Array.from(readFileSync('public/people/investigator.s7m')).buffer));
@@ -110,8 +111,8 @@ describe('the investigator’s sleeves (render/sleeveCloth.ts, sleeveRig.ts)', (
     go(40, () => ({ weapon }), look('at his ease', 13));
     go(40, () => ({ weapon, fight: 1, draw: 1, guard: true }), look('on guard', 13));
     for (const speed of [1.4, 4.2, 6.4]) go(60, () => ({ weapon, speed }), look(`${speed} m/s`, 5));
-    for (const [move, def] of Object.entries(armedMoves(weapon))) {
-      if (def.hit || weapon === 'cane') go(def.frames, (i) => ({ weapon, move, def, frame: i, fight: 1, draw: 1 }), look(move, 3)); // (what is no blow is much the same with any of them)
+    for (const { name, move, def, frames, at } of playedMoves(weapon)) { // (held: in each of the ways he can be)
+      if (def.hit || weapon === 'cane') go(frames, (i) => ({ weapon, move, def, frame: i, fight: 1, draw: 1, ...at(i) }), look(name, 3)); // (what is no blow is much the same with any of them)
     }
   });
 
