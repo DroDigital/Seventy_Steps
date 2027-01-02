@@ -137,7 +137,7 @@ export function claphamLee(f: Figure): PersonAct {
   crate.rotation.y = 0.07;
   const held = new BlackCase(f);
   const paper = hung(f, held.object, paperForm(), 'cloth');
-  paper.position.set(0.012, -CASE.lid + 0.004, -0.066);
+  paper.position.set(0.012, -CASE.lid + 0.004, -0.09);
   paper.rotation.y = Math.PI + 0.05;
   const pencil = hung(f, f.root, pencilForm(), 'wood');
   const candle = hung(f, held.object, candleForm(), 'cloth'); // he has no use for it; one lights a candle to write a letter
@@ -423,7 +423,7 @@ export function claphamLee(f: Figure): PersonAct {
         const to = lid(
           nibX.step(0.012 + mix(half, half - 2 * half * line.long, done * (1 - back)), dt),
           0.006 + nibY.step((1 - writes) * (0.022 + 0.03 * line.thinks * hold(into, line.to + 0.3, line.end - 0.4, 0.8, 0.8)), dt) + 0.002 * Math.sin(stroke * 9.1) * writes,
-          nibZ.step(-0.046 - (letters.n % 3 + back * (letters.n % 3 === 2 ? -2 : 1)) * 0.021, dt) + 0.006 * pen * writes,
+          nibZ.step(-0.042 - (letters.n % 3 + back * (letters.n % 3 === 2 ? -2 : 1)) * 0.021, dt) + 0.006 * pen * writes,
         );
         const point = to;
         const slope = dir(-0.35, 0.8, -0.42).normalize();

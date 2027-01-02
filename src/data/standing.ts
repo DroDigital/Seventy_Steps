@@ -32,7 +32,7 @@ export interface StandingRow {
   putBy: boolean; // once in every land something has been put by for him at a sign (the other: wounds close to half by themselves)
   waited: boolean; // and once in a land at the most somebody waits for him on a road by night (the other: a dose does half above half his health)
   home: boolean; // once between two rests he is brought home from a fall out of doors (the other: an eighth more in his blows, and eyes that need no lamp)
-  coat: boolean; // one of his doses is not in his case but turns up in his coat when the last is gone (the other: he takes a tenth more)
+  coat: boolean; // one of his doses is not in his case but turns up in his coat when the last is gone (the other: he takes three twentieths more)
   throat: boolean; // he clears his throat: a blow from behind has no weight of its own (the other: fire, and silver in the hand)
 }
 

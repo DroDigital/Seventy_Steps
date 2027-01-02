@@ -13,7 +13,7 @@ import { thing } from '../personThings';
 import { clamp, Follower, mix, V } from './limbs';
 
 /** From the middle of its handle: down to its lid and its foot, half as broad and half as deep; where its catch is, and the corner that was struck in (tools/people/thing.py `case`). */
-export const CASE = { lid: 0.064, foot: 0.366, half: 0.17, deep: 0.165, catch: V(0, -0.15, 0.17), dent: V(0.15, -0.335, 0.135) } as const;
+export const CASE = { lid: 0.051, foot: 0.366, half: 0.17, deep: 0.165, catch: V(0, -0.15, 0.17), dent: V(0.15, -0.335, 0.135) } as const;
 /** The upturned box: how high, half as broad, half as deep. */
 export const CRATE = { high: 0.41, half: 0.2, deep: 0.16 } as const;
 
@@ -78,13 +78,13 @@ export function crateForm(): THREE.BufferGeometry {
 }
 
 /** A sheet of letter paper, some lines of it written; and the pencil, its point at 0, along +y. */
-export const PAPER = { half: 0.135, deep: 0.092 } as const; // (a large sheet, or nobody sees past the handle what he is at)
+export const PAPER = { half: 0.135, deep: 0.074 } as const; // (a large sheet, or nobody sees past the handle what he is at)
 export function paperForm(): THREE.BufferGeometry {
   const sheet = tint(new THREE.PlaneGeometry(PAPER.half * 2, PAPER.deep * 2, 6, 4).rotateX(-Math.PI / 2), [0.88, 0.84, 0.71]);
   const p = sheet.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, 0.006 * Math.abs(p.getX(i) / PAPER.half) ** 3); // (it has been folded, and does not lie quite flat)
   const ink: Rgb = [0.24, 0.23, 0.24];
-  const lines = [0, 1, 2].map((i) => box([0.1, 0.21, 0.17][i]!, 0.0012, 0.005, [-0.06, -0.008, -0.028][i]!, 0.0025, -0.062 + i * 0.022, ink));
+  const lines = [0, 1, 2].map((i) => box([0.1, 0.21, 0.17][i]!, 0.0012, 0.005, [-0.06, -0.008, -0.028][i]!, 0.0025, -0.048 + i * 0.022, ink));
   return joined([sheet, ...lines]);
 }
 /** A candle's end, stuck on the lid in its own tallow: where (to his left, and before him), how high its wick, its flame, and what it gives of a torch's light. */

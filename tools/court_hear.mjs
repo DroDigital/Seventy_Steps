@@ -37,8 +37,12 @@ const stands = async (at) => {
     const [me, to] = [window.__court[at], at === 'sign' ? window.__court.gate : court];
     teleport(g, { x: me.x, z: me.z, yaw: Math.atan2(to.x - me.x, to.z - me.z) });
     g.ecs.c.health.get(g.player.id).immortal = true;
+    const { setSanity } = await import('/src/systems/sanity.ts');
     window.__gone ??= setInterval(() => {
       for (const id of [...g.ecs.c.brain.keys()]) if (id !== g.player.id && !g.ecs.c.fight.has(id)) g.ecs.despawn(id);
+      const h = g.ecs.c.health.get(g.player.id); // (whole in body and mind, or his own heart near death and what a failing mind hears would be in it)
+      h.hp = h.max;
+      setSanity(g, 100);
     }, 200);
     window.world.update(me.x, me.z, 300000);
   }, at);
