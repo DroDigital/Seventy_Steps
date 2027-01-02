@@ -60,3 +60,6 @@
 - 20:22 committed strikeAt speed-up (bit-identical) and chain test. t_a.log: first test batch (timeouts at 30 s under load: rerun with --testTimeout 400000)
 - 20:38 full_after2 done; t_b tests done
 - 20:45 full_after2 compared: out of band only father_dagon 75, cthulhu 42, yog 83 (masher standing), and the whole of 'middle' & 'last' rings for them. dbg/rings.ts shows rings. trials.sh running: try1 (yog 1.3, dagon+hydra 1.2, cthulhu 1.1, 24 fights) > try1_out.json, medusa 36 before/after (med_*.json), three_before.json. v8 solid measure running too (v8.log/v8.jsonl).
+
+# lead, 2027-01-02
+- 00:17 joined tree (work/e1 c478ce959): 3251 covering tests pass. HEALTH found by tools/bands --try (damage 1 must be given, or the boss does none): yog_sothoth 1.3 (5250>6825), father_dagon 1.2 (1700>2040) + mother_hydra 1.2 (3000>3600) bring the three players back to where they were. Cthulhu 1.1 does not (masher standing .12>.42): he lands less on one who stands still: see cth_before.txt / cth_after.txt (--blows). To be written into src/data/entities AFTER the mend, and checked again.

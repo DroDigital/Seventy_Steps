@@ -20,3 +20,6 @@
 - mesh2: AZATHOTH stops him in thin air on ~85% of rays, median 1.6 m (max 3.9) off the nearest drawn skin at his height (rim capsules too fat?) - picture pending (azathoth_rim). martins_beach 1/3 of rays ~1.5 m (trunk), cthulhu .9, dagon walk/blows ~1, shub cloud 1.2-1.7 (form: may be drawn as ribbons). tsathoggua .3-.5 (fur?)
 - fps3 (no wounds, START=40): picture rate also leaks in through a body the picture played while far: the_outsider first differs f345, .05 m. tiny.
 - probe.ts <key> <angle..>: azathoth from 2.4 rad: stopped 3.16 m from nearest skin at any height (2.8 m thin air, rim r 4.79); from .8: 1.5 m; martins_beach from behind (3.14): nearest skin 2.0 m (1.6 thin air, trunk r 2.82 sunk y -.6)
+- spike.ts: no press() spikes (24 pockets x 6 bosses; 99.9% <46 ms only JIT warm-up): held.
+- pics/greatones_back.png taken but she struck him; needs a better shot of her gown (hem) through him.
+- probe2.ts (no brain): GREAT ONES: he walks in through her gown to the shin inside it: hem .03 m from his axis at knee height, mantle .05-.2, from every side. cthulhu from 1.57: toe of footL .12 m from his axis at .3 m height. lilith from behind: wing skin .07-.3 m from his axis.
