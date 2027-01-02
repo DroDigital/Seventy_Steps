@@ -841,7 +841,7 @@ other players; Chinese and Russian.
 
 What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a count); read `told` in an inner loop (the stage is cached and refreshed on `Deed`); write anything of the lantern's; add to `data/npcs.ts`; put a screen's blow into the fight when a talk ends by a click. Its programs are made ready while the world loads: **the scene in the sky must not stutter.**
 
-`systems/developerCommands.ts` has `claim`, `outside 0` to `5`, `step 1` to `3`, `road seal`, `road silver_key`, `road herald` (everything that road wants, done at once: for whoever wants to see an ending), `sleepwalk`, `stands 0` to `5` (the other road: as many names, lands and rests as a step asks for), and the addresses `?outside=<stage>` and `?stands=<step>`: every stage and every step can be seen in ten minutes.
+`systems/developerCommands.ts` has `claim` (and `claim soon`: it is heard to come first), `sing` (the next song that is due; and `sing soon`), `outside 0` to `5`, `step 1` to `3`, `road seal`, `road silver_key`, `road herald` (everything that road wants, done at once: for whoever wants to see an ending), `sleepwalk`, `stands 0` to `5` (the other road: as many names, lands and rests as a step asks for), and the addresses `?outside=<stage>` and `?stands=<step>`: every stage and every step can be seen in ten minutes.
 
 ## 12. Measured and held
 
