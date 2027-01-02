@@ -63,16 +63,16 @@ async function one(name, port) {
       }, ids);
       await page.waitForTimeout(400);
       await hold(true);
-      await page.waitForFunction(() => { const s = window.creatures?.models?.stats; return !s || !(s.making > 0); }, null, { timeout: 200000 });
+      await page.waitForFunction((n) => { const s = window.creatures?.models?.stats; return s && s.drawn >= n && !(s.making > 0); }, ids.length ? 12 : 0, { timeout: 200000 });
       await page.waitForTimeout(2500);
-      const made = Date.now() - began;
+      const made = Date.now() - began, bodies = await page.evaluate(() => window.creatures.models.stats);
       const still = await measure(12);
       await hold(false);
       await page.waitForTimeout(1500);
       const fight = await measure(12);
       rows.push({ name, set, still, fight, made });
       const t = (r) => `${r.ms.toFixed(0).padStart(5)} ms a picture, its own work ${r.busy.toFixed(1).padStart(6)} (${r.n})`;
-      console.log(`${name.padEnd(4)} ${set.padEnd(9)} held: ${t(still)}  ${still.draws} draws ${still.tris} triangles | fighting: ${t(fight)}`);
+      console.log(`${name.padEnd(4)} ${set.padEnd(9)} held: ${t(still)}  ${still.draws} draws ${still.tris} triangles (${bodies.drawn} bodies of ${bodies.triangles}; ready after ${(made / 1000).toFixed(0)} s) | fighting: ${t(fight)}`);
     }
   } finally { await browser.close(); }
 }
