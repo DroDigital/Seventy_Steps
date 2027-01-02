@@ -197,9 +197,9 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
 
 1. **The struck part is driven off at once** (`throw.ts`, `jolt.ts`). Every joint between the place and the hips is turned by the lever it has there against the weight that hangs from it
    (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it.
-   - **Seven tenths of it is there two pictures after the blow, nine tenths after three** (`JOLT.over`; the trunk of a giant takes its own weight's time, the limb or the plate the blade found does not). It hangs there while the blow
+   - **Half of it is there in the first picture after the blow, nine tenths in the third** (`JOLT.over`; the trunk of a giant takes its own weight's time, the limb or the plate the blade found does not). It hangs there while the blow
      hangs in it (`JOLT.stays`), which is the pause the fight itself makes, and is let go from rest, each joint coming back at its own pace; the body's own answer (4) grows out of it in that time. Until 2027-01-02 each joint was given speed and left
-     to its spring, and a spring is furthest off a quarter of its turn later: six pictures for a man, half a second for a giant. The pause held it where it had not yet moved, and seven judges of seven saw "a remembered pain and not an impact".
+     to its spring, and a spring is furthest off a quarter of its turn later: six pictures for a man, half a second for a giant. The pause held it where it had not yet moved, and the judges saw "a remembered pain and not an impact".
    - **The very place goes so far that it is seen** (`JOLT.seen`, of its height; less the bigger it is, but never less than the picture shows): the joints near it turn further for that while they have a lever there and no further than `JOLT.bends`; what they leave over the flesh
      itself gives (`shove.ts`), never wood. A blow in the middle of a breast has no lever and does not wring it round.
    - **A leg gives**: its knee bends at once, the hips drop after it (`JOLT.sags`, twice the time), and its flesh is shoved last of all, where its foot already stands. **A foot, a paw, a stick that is leaned on is knocked from under it**, off the ground in the next
