@@ -5,7 +5,7 @@
  *
  *   node tools/plant_studio.mjs <out.png> [--phase 0.3] [--wet 0] [--lantern 1] [--wind 1] [--bright 0] [--frames 1 --gap 200] [--fight -1] [--near 2] [--unplanted] [--timed] [--cols 3] [--width 640] [--scale 1.6] [--each <dir>] [--url u]
  *        [<name>=]<x>,<z>,<yaw>[:<back>:<up>:<down>[:<fov>]] ...
- *        (a place may end in `/stands=<id>+<id>`: what was sculpted, data/stands.ts, set before him side by side, and each again farther off; `--walk <m/s>`: he walks on from picture to picture, and the lens with him)
+ *        (a place may end in `/stands=<id>+<id>`: what was sculpted, data/stands.ts, set before him side by side, and each again farther off; `--walk <m/s>`: he walks on from picture to picture, and the lens with him; `--way <name>`: every planted realm moved by that one of data/plantWays.ts)
  *   node tools/plant_studio.mjs <out.png> --life [--from 12] [--away 5] [--round 0] [--fright -1] [--frames 1 --gap 300] ... <region>:<critter>:<n> ...
  *   node tools/plant_studio.mjs <out.png> --wonder [--away 5] [--over 1.2] [--look 0] [--round 0] [--run 3] [--frames 1 --gap 300] ... <name>@<x>,<z>[:<n>] ...
  *        [--does <clip> | comes | goes | peers | kneels | drinks | rises] [--along 8]   (one that keeps a round or comes to drink: what it is at as the first is taken, and how far from the water)
@@ -26,7 +26,7 @@ import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--walk', '--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along'];
+const FLAGS = ['--walk', '--way', '--phase', '--wet', '--lantern', '--wind', '--bright', '--frames', '--gap', '--fight', '--cols', '--width', '--scale', '--each', '--url', '--alone', '--tall', '--levels', '--many', '--space', '--up', '--down', '--from', '--fright', '--away', '--fov', '--round', '--near', '--run', '--over', '--look', '--who', '--comes', '--yaw', '--does', '--along'];
 const all = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 let own = {}; // what the subject being taken says for itself (`/away=3,middle`, or `@away=3,middle`)
 const flag = (name, fallback) => own[name.slice(2)] ?? all(name, fallback);
@@ -42,7 +42,7 @@ page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 900)))
 page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !/GPU stall|404/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1600)));
 await page.addInitScript(() => { window.WebSocket = class extends EventTarget { send() {} close() {} }; }); // (a file changed while it is photographed does not reload it: the dev server cannot reach it)
 const began = Date.now();
-await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html${args.includes('--unplanted') ? '?unplanted' : ''}`, { timeout: 240_000 });
+await page.goto(`${flag('--url', 'http://127.0.0.1:5173')}/tools/plants/studio.html${args.includes('--unplanted') ? '?unplanted' : args.includes('--way') ? `?way=${args[args.indexOf('--way') + 1]}` : ''}`, { timeout: 240_000 });
 await page.waitForFunction(() => window.plantsReady, null, { timeout: 180_000 });
 const lap = (what) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${what}`);
 lap('ready');

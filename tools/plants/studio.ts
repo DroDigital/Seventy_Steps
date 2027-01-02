@@ -61,6 +61,9 @@ await Promise.all(SCAN_KINDS.map((kind) => readScan(kind, '/').catch((e: unknown
 
 // (`?unplanted`: the land as it is strewn where no realm is planted, as all were before: for the picture beside)
 if (new URLSearchParams(location.search).has('unplanted')) for (const id of Object.keys(PLANTINGS)) delete (PLANTINGS as Record<string, unknown>)[id];
+// (`?way=<name>`: every planted realm moved by one of the strange ways, data/plantWays.ts: to try it)
+const tried = new URLSearchParams(location.search).get('way');
+if (tried) for (const p of Object.values(PLANTINGS)) Object.assign(p!, { way: tried });
 
 const g = createWorldGame({ demo: false } as never);
 const pipeline = createPipeline(document.body);
