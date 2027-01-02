@@ -699,6 +699,7 @@ describe('the breath', () => {
 
   it('but not in the last of the silence before the thing in the night sky: his next breath is its scene\'s, and he holds it (2027-01-02, data/claimSound.ts)', () => {
     const r = rig('mountains', 'snow');
+    r.setTime(216);
     const now = { stage: 'hush' as const, t: 0, lasts: 12, from: 0, runs: 0, stops: -1, place: null, turning: 0, away: -1, late: false };
     r.g.overworld!.claiming = now;
     const at: number[] = [];

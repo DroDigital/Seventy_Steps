@@ -48,6 +48,9 @@ import { bodyOf } from './npcFigures';
 import { kindle } from './looseFires';
 import { personAct, type PersonAct, type Struck } from './personActs';
 import { thingsReady } from './personThings';
+import { tallManReady } from './tallManFigure';
+import { createTallManShown } from './tallManShown';
+import { HIM } from '../data/strangers';
 import { lay } from './struckHeard';
 import { FX_PREFIX } from './fightViews';
 import { SHRINE_MODEL } from './signViews';
@@ -242,9 +245,10 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
   function personNear(id: Entity, who: string): boolean {
     const d = id === nearest ? 0 : metresTo(id);
     const here = d < PEOPLE_VIEW.asked && bodyReady(bodyOf(who, stoodAt(g, who)?.n));
-    return d < PEOPLE_VIEW.asked && thingsReady(who) && here && d < PEOPLE_VIEW.built; // (and what they work with)
+    return d < PEOPLE_VIEW.asked && thingsReady(who) && here && (who !== HIM[0] || tallManReady(3)) && d < PEOPLE_VIEW.built; // (and what they work with)
   }
 
+  const him = createTallManShown(g); // what the tall man does with what he says
   findNearest();
   for (const [id, model] of g.ecs.c.model) if (model.startsWith(PERSON_PREFIX)) personNear(id, model.slice(PERSON_PREFIX.length)); // (asked for before the bodies are loaded: whoever stands about where the game begins is there in the first picture)
 
@@ -612,6 +616,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       lamps.length = rise; // (one lantern, however often it was drawn)
     },
     update(alpha, time, shelter = false, budget = Infinity) {
+      him();
       sheltered = shelter;
       sync(budget);
       smokers = [];

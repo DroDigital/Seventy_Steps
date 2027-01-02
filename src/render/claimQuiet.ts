@@ -11,6 +11,7 @@ import { lastWordOf, songNears } from '../systems/claimSung';
 import type { Game } from '../systems/components';
 import { hisHush } from '../systems/tallMan';
 import { HELD_BREATH } from './heldBreath';
+import { HIS } from './personActs/hisCue';
 
 /** As on any other night, whenever there is nothing of it. */
 export const CLAIM_QUIET: Quiet = { ...ANY_NIGHT };
@@ -44,8 +45,9 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
     [was, back, at] = [time, how, from];
     Object.assign(kept, CLAIM_QUIET);
   };
-  return {
-    update(time) {
+  const plain: Quiet = { ...CLAIM_QUIET }; // what there is of each, but for what he says into one's ear
+  const night = {
+    update(time: number): void {
       const ow = g.overworld;
       const his = Math.max(hisHush(g), HELD_BREATH.k);
       HIS_QUIET.insects = 1 - his;
@@ -76,6 +78,14 @@ export function createClaimQuiet(g: Game): ClaimQuiet {
         return;
       }
       for (const k of QUIET_PARTS) CLAIM_QUIET[k] = Math.max(CLAIM_QUIET[k], k === 'near' ? kept.near * Math.max(0, 1 - since / NEAR_LETS) : kept[k]);
+    },
+  };
+  return {
+    update(time) { // 2027-01-02: and while the tall man says the name at somebody's ear, there is no sound in the world at all
+      Object.assign(CLAIM_QUIET, plain);
+      night.update(time);
+      Object.assign(plain, CLAIM_QUIET);
+      if (HIS.hush > 0) for (const k of QUIET_PARTS) CLAIM_QUIET[k] *= 1 - HIS.hush;
     },
   };
 }

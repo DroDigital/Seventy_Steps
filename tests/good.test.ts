@@ -7,7 +7,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setLocale, t } from '../src/core/i18n';
 import { ASKS } from '../src/data/asks';
 import { CARE_IDS } from '../src/data/careFolk/types';
@@ -17,6 +17,7 @@ import { LANGS } from '../src/data/lang';
 import { BY_HAND, GOOD, OUTSIDE, WEIGHT } from '../src/data/outside';
 import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, replyKey, slippedKey, stepStruck, stepTaken } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
+import { HIS_WORK } from '../src/data/questsTallMan';
 import { SIM } from '../src/data/tuning';
 import { pageSeen } from '../src/systems/book';
 import { burnLeaf, canSayName, northLine, northSystem, sayName } from '../src/systems/byHand';
@@ -68,6 +69,10 @@ function doGoodBelow(g: Game, weight: number): number {
   expect(outsideness(g), 'there is enough good to be done').toBeLessThan(weight);
   return n;
 }
+
+const was = { ...HIS_WORK };
+beforeAll(() => void Object.assign(HIS_WORK, { errands: true, stones: true })); // (as if all that he has to give could be done already: 2027-01-02)
+afterAll(() => void Object.assign(HIS_WORK, was));
 
 describe('what is well done', () => {
   it('has a good answer beside every one that is a deed, or somebody who can be told the truth of it later', () => {

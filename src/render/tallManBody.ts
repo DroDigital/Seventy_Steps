@@ -155,7 +155,7 @@ function* chestOf(level: ModelLod, scarf: (i: number) => boolean): Steps<Chest> 
     z.set(next);
   }
   for (let i = 0; i < raw.length; i++) if (open[i]) raw[i] = z[i];
-  const read = (of: Float32Array) => (x: number, y: number): number => {
+  const read = (of: Float32Array<ArrayBuffer>) => (x: number, y: number): number => {
     const [u, v] = [clamp((x - FIELD.x) / STEP, 0, w - 1.001), clamp((Math.max(y, BELT + 0.006) - FIELD.y) / STEP, 0, h - 1.001)];
     const [i, j] = [Math.floor(u), Math.floor(v)];
     return lerp(lerp(about(i, j, of), about(i + 1, j, of), u - i), lerp(about(i, j + 1, of), about(i + 1, j + 1, of), u - i), v - j);

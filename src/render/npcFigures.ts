@@ -26,6 +26,7 @@ import { disc, stud } from './propCraft';
 import { addProps } from './npcProps';
 import { foldingChair } from './personActs/waitingRoom';
 import { tallManFigure } from './tallManFigure';
+import { HIM } from '../data/strangers';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, type Rgb } from './palette';
 
@@ -123,6 +124,7 @@ function wareToken(f: Figure, ware: WareId, steel: Rgb, brass: Rgb): THREE.Objec
 
 /** Whose body somebody has, the one who waits at a place among them (data/placePeople/; 2026-12-28): their own, or another's; from their `n`th standing on, it may be another than before. */
 export function bodyOf(id: string, n = 0): string {
+  if (id === HIM[0]) return 'investigator'; // (tallManBody.ts: cut out of it)
   const waits = waiting(id)?.body;
   if (waits?.kind !== 'person') return npcDef(id)?.figure ?? id;
   return waits.later?.filter(([from]) => from <= n).at(-1)?.[1] ?? waits.figure ?? id;
@@ -130,7 +132,7 @@ export function bodyOf(id: string, n = 0): string {
 
 /** The person `id` as a figure, in the `n`th of the places they stand at (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string, n = 0): Figure {
-  const him = id === 'tall_man' ? tallManFigure() : undefined; // (he wears the investigator's own coat)
+  const him = id === HIM[0] ? tallManFigure() : undefined; // (he wears the investigator's own coat)
   if (him) return him;
   const waits = waiting(id);
   const look: NpcLook = (waits?.body.kind === 'person' ? waits.body.look : npcDef(id)?.look ?? careOther(id)?.look) ?? { coat: 'grey', hat: 'none', hair: 'dark' };

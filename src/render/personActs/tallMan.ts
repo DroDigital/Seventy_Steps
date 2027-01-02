@@ -4,31 +4,20 @@
  * other's and no nearer; he bows by an inch; he looks at his chain, on which there is a key and no watch, and is mildly sorry; he points, once, with the whole arm, without hurry, and it
  * stays; he bends down to somebody's ear with his hands behind him. He never touches anybody. He does not blink, and his mouth does not move. Whatever is thrown at him he looks at first
  * where it fell, and then at whoever did it.
- * What he is at is told him by `HIS` (render/tallManShown.ts, by the line that is up); the rest he goes through by himself. How a move is told: careActs/posture.ts. Render only.
+ * What he is at is told him by `HIS` (hisCue.ts: render/tallManShown.ts writes it, by the line that is up); the rest he goes through by himself. How a move is told: careActs/posture.ts. Render only.
  */
 
 import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
-import type { HisAct } from '../../data/tallManActs';
 import { Played, type Told } from '../careActs/played';
 import { Score, SIDES, turnFrom, type FootKey, type HandKey, type Key, type Posture } from '../careActs/posture';
 import type { CareMoment } from '../careActs/types';
 import type { Figure } from '../figures';
 import { hisThings } from '../tallManFigure';
+import { HIS, type HisCue } from './hisCue';
 import type { Moment, PersonAct } from './index';
 import { clamp, Follower, hold, ramp, V } from './limbs';
-
-/** What is asked of him now. `n` goes up with each time it is asked; `at`: in the world, what it is about (the page he points at, what fell on him). */
-export interface HisCue {
-  is: HisAct | 'struck' | null;
-  n: number;
-  at: THREE.Vector3 | null;
-  /** What he looks at by himself, where he stands now: his own sleeve, a window over the way. */
-  by: 'sleeve' | 'window' | null;
-  window: THREE.Vector3 | null;
-}
-export const HIS: HisCue = { is: null, n: 0, at: null, by: null, window: null };
 
 const SEED = 1928;
 const SEES = 6.5; // metres at which he turns to one (data/tallManTuning.ts HIS_MANNERS.turns)
@@ -124,6 +113,7 @@ const struck = new Score([
   { ...STAND, t: 0.9 },
 ]);
 
+const HEARD = { from: 2.3, to: 4.7 } as const; // seconds into it: for two of them the world has no sound
 const LOOKS = { from: 11, every: 17, long: 5.6 } as const; // seconds: between the things he does by himself
 
 export class HisBody {
@@ -311,6 +301,7 @@ export class HisBody {
       things.key.rotation.z = -0.03 * Math.sin(this.act.life.time * 1.3) - 0.5 * f.body.rotation.z;
     }
     if (f.skin) f.skin.blink = 0;
+    cue.hush = is === 'ear' ? hold(t, HEARD.from, HEARD.to, 0.3, 0.45) : 0;
   }
 }
 

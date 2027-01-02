@@ -46,4 +46,4 @@ for (const i of TALL_MAN.inquiries) if (i.id === 'silver_key') does('chain', ...
 /** What he does with this line; nothing, with most of them. */
 export const hisActOf = (line: string): HisAct | null => acts.get(line) ?? null;
 /** What is not done any more as soon as he has been answered; the others are done to their end. */
-export const WAITS: readonly HisAct[] = ['offers', 'points'];
+export const WAITS: readonly string[] = ['offers', 'points'];

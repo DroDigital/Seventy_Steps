@@ -23,7 +23,8 @@ import { heraldOpen } from '../src/systems/outsideness';
 import { unseen } from '../src/systems/placeFolk';
 import { landsFallen, stepDue } from '../src/systems/steps';
 import { setStage } from '../src/systems/outsideLever';
-import { HEARD } from '../src/data/tuning';
+import { MUTTER } from '../src/data/peopleTuning';
+import { HEARD, SIM } from '../src/data/tuning';
 import { speakerDef } from '../src/data/speakers';
 import { TALL_MAN_ECHOES } from '../src/data/tallManEchoes';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -417,7 +418,7 @@ describe('what comes back of what he was told', () => {
     const p = g.ecs.c.transform.get(him)!.pos;
     goTo(g, p.x + 2, p.z, 0);
     g.overworld!.heardAt = -Infinity;
-    steps(g, HEARD.look * 4);
+    steps(g, MUTTER.afterPlace * SIM.hz + HEARD.look * 4); // (the place has its own line first)
     return { g, heard: heard.map((h) => h.text) };
   };
   it('is heard once, and not before the next rest', () => {
