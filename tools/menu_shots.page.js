@@ -5,7 +5,7 @@ import { setLocale, story, t } from '/src/core/i18n.ts';
 import { deviceInUse, useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
-import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
+import { saveGame, snapshot, slotKey, keepNight } from '/src/systems/save.ts';
 import { signPlace } from '/src/systems/checkpoints.ts';
 import { grant } from '/src/systems/relics.ts';
 import { keepKey } from '/src/data/keepsakes.ts';
@@ -36,6 +36,8 @@ import { createRiseMenu } from '/src/ui/riseMenu.ts';
 import { createDialogue } from '/src/ui/dialogue.ts';
 import { createDemoEnd } from '/src/ui/demoEnd.ts';
 import { createEndingCard } from '/src/ui/endingCard.ts';
+import { nightOffered } from '/src/ui/nightOffer.ts';
+import { fatesSave } from '/tools/menu_shots.fates.js';
 import { createMapPainter } from '/src/ui/mapPainter.ts';
 import { createMinimap } from '/src/ui/minimap.ts';
 import { hudCss } from '/src/ui/hudCss.ts';
@@ -241,7 +243,7 @@ export async function startLab() {
   const title = (ms = 1900) => {
     const deep = theDeep();
     deep.calm(reducedMotion()); // (as ui/titleFlow.ts has it)
-    showTitle({ deep, slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, stands: Promise.resolve(), byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; }, start: go });
+    showTitle({ deep, slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, night: { offered: (slot) => nightOffered(shell.store, slot), back: () => false }, stands: Promise.resolve(), byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; }, start: go });
     return wait(ms);
   };
   const [arms, told, world] = [[...g.player.arms], [...g.overworld.told], document.getElementById('world')];
@@ -378,6 +380,22 @@ export async function startLab() {
     g.overworld.sign = COURT_SIGN;
     await rested(COURT_SIGN);
   };
+  /** What became of eight of them (tools/menu_shots.fates.js), on an ending's last page. */
+  const fates = async (which, id = 'seal', late = 9500) => {
+    spoilt = true;
+    fatesSave(g, which);
+    ending.show(id);
+    await wait(800);
+    await click(0, late);
+  };
+  /** The night before the Court is kept, for one of the saves of Ways Out; `ended`: and the slot has an ending in it. */
+  const night = (which, ended) => {
+    spoilt = true;
+    waysSave(g, which);
+    keepNight(g, shell.store, 1);
+    if (ended) g.overworld.ending = ended;
+    saveGame(g, shell.store, 1, Date.now());
+  };
   const plate = () => {
     const card = runCard('The Gate Is Sealed', [['Journey', '1'], ['Time in the dream', '11:24'], ['Level', '22'], ['Horrors put down', '4 of 51'], ['Foes killed', '214'], ['Deaths', '23'], ['Echoes earned', '48,210'], ['Places found', '212 of 577'], ['Endings reached', '1 of 3']]);
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
@@ -385,5 +403,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { LANTERN_OIL_IDS, ways, book, eased, slept, stopAt, saved, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { LANTERN_OIL_IDS, ways, book, eased, slept, stopAt, saved, waysSign, fates, night, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

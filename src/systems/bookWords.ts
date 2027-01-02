@@ -12,7 +12,7 @@ import { OUTSIDE, WEIGHT } from '../data/outside';
 import { slippedKey } from '../data/outsideKeys';
 import { getRegion } from '../data/regions';
 import { speakerDef } from '../data/speakers';
-import { changed, letGoNow } from './book';
+import { changed, lastPaled, letGoNow } from './book';
 import type { Game } from './components';
 import { ended } from './endings';
 import { byHis } from './fairCopy';
@@ -118,6 +118,13 @@ export function bookPage(g: Game): BookPage | null {
     foot: [...bookFoot(g), ...(signed(g, 1) || __DEMO__ || ended(g) ? [] : [t('ways.if')])],
     small: t('book.word'),
   };
+}
+
+/** The line that the last good thing took something out of, as it was before and is now: what stands for a moment under somebody's words when he has answered them well (ui/dialogue.ts). */
+export function palingLine(g: Game): PageLine | null {
+  const p = lastPaled(g);
+  if (!p?.line.deed) return null;
+  return { text: story(lineOf(g, p.line.deed)), ink: inkOf(p.line), struck: false, was: { ink: p.line.weight ? p.before / p.line.weight : 1, struck: false } };
 }
 
 /** What an Elder Sign's page says of it: what let go in the dark of this rest; else the foot of the page. And whether he can say his own name there. */

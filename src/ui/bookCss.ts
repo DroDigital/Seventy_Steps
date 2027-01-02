@@ -20,7 +20,7 @@ export const bookCss = (): string => `
 @keyframes ink-says{from{opacity:0}}
 @keyframes ink-strikes{from{background-size:0 .62em}}
 [data-menu] .book .entry{padding-left:1.1em;text-indent:-1.1em}
-[data-menu] .book .entry .goes{animation:ink-goes 1.5s ease-in-out backwards}
+[data-menu] :is(.entry,.paling) .goes{animation:ink-goes 1.5s ease-in-out backwards}
 [data-menu] .book .fresh .since{animation:ink-says .9s ease-out calc(var(--late) + 1.4s) backwards}
 [data-menu] .book .entry s{text-decoration:none;color:#372b29;padding:0 .18em;margin:0 -.18em;background:${STROKE} no-repeat 0 46%/100% .62em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 [data-menu] .book .fresh s{animation:ink-strikes .55s cubic-bezier(.5,.1,.4,1) var(--late) backwards}
@@ -33,5 +33,5 @@ export const bookCss = (): string => `
 [data-menu] .book .pagefoot{margin-top:var(--rule);padding-top:.18em;border-top:.06em solid #2a2148a6;text-indent:0}
 [data-menu] .book .pagefoot small{display:block}
 [data-menu] .book.small small{font-size:.9em}
-@media (prefers-reduced-motion:reduce){[data-menu] .book .entry *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){[data-menu] :is(.book .entry,.paling) *{animation:none!important}}
 @container menu (max-height:440px){[data-menu] .book{padding-bottom:.6em}[data-menu] .book .pagefoot{margin-top:.3em}[data-menu] .call .room{display:none}}`;

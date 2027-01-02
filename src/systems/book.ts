@@ -10,7 +10,7 @@ import { t } from '../core/i18n';
 import { NAME_HURTS, NORTH, PALED, slippedKey, turnedKey } from '../data/outsideKeys';
 import type { Game } from './components';
 import { applyLevels } from './levels';
-import { heldBy, lastStep, letGo, pageWithout, remeasure, type Line, type Step } from './outsideness';
+import { heldBy, lastStep, letGo, pageLines, pageWithout, remeasure, type Line, type Step } from './outsideness';
 
 /** The step that he has been told will let go, or that let go at this rest: said once of each. */
 const told = new WeakMap<Game, Step | null>();
@@ -48,6 +48,15 @@ export function changed(g: Game): readonly Line[] | null {
   const keys = new Set([...(since.get(g) ?? [])].filter((k) => told?.has(k)));
   return keys.size ? pageWithout(g, keys).map((l) => (l.step && keys.has(slippedKey(l.step)) ? { ...l, struck: false } : l)) : null;
 }
+/** The good thing that was done last, by its key. */
+const last = new WeakMap<Game, string>();
+/** The newest line that the last good thing took something out of, and what was left of it before; null where there is none. */
+export function lastPaled(g: Game): { line: Line; before: number } | null {
+  const key = last.get(g);
+  const line = key ? pageLines(g).filter((l) => l.by?.includes(key)).at(-1) : undefined;
+  if (!key || !line) return null;
+  return { line, before: pageWithout(g, new Set([key])).find((l) => l.deed === line.deed)?.left ?? line.weight };
+}
 /** He has seen it. */
 export const pageSeen = (g: Game): void => void since.delete(g);
 
@@ -62,7 +71,11 @@ export function registerBook(g: Game): void {
   g.events.on('Unsigned', ({ n, slipped: gone }) => void (gone && note(g, slippedKey(n))));
   g.events.on('Eased', ({ key, talk }) => {
     note(g, key);
-    if (!talk && firstPaled(g)) g.events.emit('Notice', { text: t('talk.paled'), must: true }); // (in a talk it stands with what was said: ui/dialogue.ts)
+    last.set(g, key);
+    if (!talk) { // (in a talk it stands with what was said: ui/dialogue.ts)
+      firstPaled(g);
+      g.events.emit('Notice', { text: t('talk.paled'), must: true });
+    }
     warn(g);
   });
   for (const e of ['Turned', 'Copied', 'Signed', 'Unsigned', 'HandOpened'] as const) g.events.on(e, () => warn(g));

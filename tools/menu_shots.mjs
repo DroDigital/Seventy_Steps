@@ -128,6 +128,7 @@ const STATES = {
   says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }, 'morgan'); await l.toList(); }, // a trader's, with the wares in it
   says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first answer that is remembered
   says_paled: async (l) => { l.saved('book_pale'); l.g.overworld.told.delete('reply:herrero.bottle.pour_away'); l.lampSays({ questions: [{ ...l.question(l.lamp.replies), id: 'bottle', replies: l.question(l.lamp.replies).replies.map((r, k) => (k ? r : { ...r, id: 'pour_away', good: 3 })) }] }, {}, 'herrero'); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first line that goes pale, for something well done
+  says_paled_again: async (l) => { l.saved('book_pale'); l.g.overworld.told.add('book.paled'); l.g.overworld.told.delete('reply:herrero.bottle.pour_away'); l.lampSays({ inquiries: [l.inquiry(0), l.inquiry(1)], questions: [{ ...l.question(l.lamp.replies), id: 'bottle', replies: l.question(l.lamp.replies).replies.map((r, k) => (k ? r : { ...r, id: 'pour_away', good: 3 })) }] }, {}, 'herrero'); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); await l.wait(2500); }, // ...and another time, with what can be said after it below
   says_put_right: async (l) => { for (const k of ['deed:at_rest', 'deed:chalk_operator']) l.g.overworld.told.add(k); l.lampSays({}, { name: l.story('The Night Operator'), title: l.story('Arkham Telephone Exchange') }, 'operator'); await l.toList(); }, // what is taken back at a lit door (data/asks/waysBack.ts)
   says_line: async (l) => { l.lampSays({ inquiries: [l.inquiry(0)] }, { lines: [l.lamp.long, l.lamp.lines[0]] }); await l.allSaid(); }, // the longest line, with its key
   seen: async (l) => { l.lampSays({}, { lines: [l.seen(l.lamp.seen), l.lamp.lines[0]] }); await l.allSaid(); }, // what the investigator sees
@@ -144,6 +145,12 @@ const STATES = {
   journey: (l) => l.journey('dreamlands'), // (the dark of a first journey to a realm, with its epigraph)
   ending: async (l) => { l.g.events.emit('Ending', { id: 'seal' }); l.ending.show('seal'); await l.wait(9500); },
   ending_after: async (l) => { l.ending.show('seal'); await l.wait(800); await l.click(0, 9500); },
+  ...Object.fromEntries(['mixed', 'new_done', 'new_left', 'new_by', 'new_by2', 'new_wronged', 'longest'].map((which) => [`ending_fates_${which}`, `async (l) => l.fates('${which}')`])), // what became of eight of them: of every kind, and the eight longest lines there are in the language chosen
+  ending_fates_longest_foot: async (l) => { await l.fates('longest'); l.foot(); await l.wait(300); },
+  title_night: async (l) => { l.night('all', 'seal'); await l.title(); await l.click(2, 900); await l.focus(3); },
+  title_night_asked: async (l) => { l.night('all', 'seal'); await l.title(); await l.click(2, 900); await l.click(3, 900); },
+  ending_night: async (l) => { l.night('half'); l.ending.show('seal'); await l.wait(500); await l.click(0, 500); if (l.choices().length) await l.click(0, 700); l.esc(); await l.wait(1500); await l.focus(2); },
+  ending_night_asked: async (l) => { l.night('half'); l.ending.show('seal'); await l.wait(500); await l.click(0, 500); if (l.choices().length) await l.click(0, 700); l.esc(); await l.wait(900); await l.click(2, 700); },
   ending_choices: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); if (l.choices().length) await l.click(0, 700); l.esc(); await l.wait(1500); }, // (a journey just begun has met nobody to tell of: its credits come at once)
   ending_confirm: async (l) => { l.ending.show('seal'); await l.wait(500); await l.click(0, 500); if (l.choices().length) await l.click(0, 700); l.esc(); await l.wait(900); await l.click(0, 1200); },
   demo_end: async (l) => { l.g.events.emit('DemoEnded', {}); await l.wait(1700); },

@@ -30,8 +30,10 @@ import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
 import type { Interactable } from '../systems/checkpoints';
 import { firstPaled } from '../systems/book';
+import { palingLine, type PageLine } from '../systems/bookWords';
 import type { Game } from '../systems/components';
 import { calledNow } from '../systems/known';
+import { writePaling } from './bookPage';
 import { button, createScreen, el, type Page, type Screen } from './menuKit';
 import { keyLayout } from '../core/bindings';
 import { allPads, handKey } from '../core/pads';
@@ -237,6 +239,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     let lists = false; // what can be said stands below the last line
     let over = false; // what was said was the last of it: there is something to go and do now
     let note: 'talk.written' | 'talk.paled' | null = null; // "It is written down." stands with it: the first answer of the journey that is remembered; or that a line of the page has gone pale, the first time one does
+    let paling: PageLine | null = null; // ...and the line itself, whenever an answer has taken something out of one: its ink goes while one looks
     let sheetUp = false; // the sheet is up already: drawn again, it does not come up again
     let stranger = before?.unnamed && before.id === npc ? before.name : ''; // what they are called until they have said their name
     before = null;
@@ -293,14 +296,14 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     const after = (): void => {
       if (handing) {
         const page = handing;
-        const noted = !note || !!panelOf(talk)?.querySelector?.('.talk-note'); // (an answer with a page and no words: what is written down stands with what they say after it)
+        const noted = (!note && !paling) || !!panelOf(talk)?.querySelector?.('.talk-note'); // (an answer with a page and no words: what is written down stands with what they say after it)
         handing = undefined;
         stopSaying();
         hide(true);
         return letterScreen().show(handedPage(page, npc, () => {
           letterScreen().close();
           hide(false);
-          if (noted) note = null;
+          if (noted) note = paling = null;
           tell(asking());
         }, t('talk.putAway'), (e) => void list.keys(e)));
       }
@@ -334,6 +337,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       const got = answer(g, npc, row);
       if (!talk.open) return; // (it ended the dream: the scene has the screen)
       note = got.eased && firstPaled(g) ? 'talk.paled' : first && answeredEver(g) ? 'talk.written' : null;
+      paling = got.eased ? palingLine(g) : null;
       if (got.eased) hands.paler?.();
       else if (note) hands.pen?.();
       handing = got.page;
@@ -379,7 +383,9 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
           });
           if (lists) said = spans.length;
         }
-        if (note) part(p, `talk-note${lists ? ' still' : ''}`, t(note), 'div', `font-family:${handOf(OWN).face};font-size:calc(${captionSize(18 * handOf(OWN).size)} * var(--fit, 1))`);
+        const inHand = `font-family:${handOf(OWN).face};font-size:calc(${captionSize(18 * handOf(OWN).size)} * var(--fit, 1))`;
+        if (paling) writePaling(part(p, `talk-note${lists ? ' still' : ''}`, '', 'div', inHand), paling, lists);
+        if (note) part(p, `talk-note${lists ? ' still' : ''}`, t(note), 'div', inHand);
         if (lists) return list.draw(p);
         const row = part(p, 'talk-foot');
         part(row, 'talk-count', telling.length > 1 ? `${i + 1} / ${telling.length}` : '');
@@ -389,7 +395,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     const next = (): void => {
       if (lists) return;
       if (last()) return after();
-      note = null;
+      note = paling = null;
       const voiced = speaking();
       i++;
       if (voiced && manner() !== 'said') g.events.emit('Silenced', {});
