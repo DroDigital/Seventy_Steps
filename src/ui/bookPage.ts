@@ -24,7 +24,7 @@ type Ink = (left: number) => string;
 const inkBetween = (full: readonly number[], pale: readonly number[]): Ink => (left) => `rgb(${full.map((c, i) => Math.round(pale[i]! + (c - pale[i]!) * Math.max(0, Math.min(1, left)))).join(',')})`;
 export const inkOf = inkBetween(FULL, PALE);
 /** ...and where it is seen with no paper under it, in a talk. */
-const LIT = inkBetween([222, 190, 124], [112, 96, 72]);
+const LIT = inkBetween([222, 190, 124], [124, 107, 81]);
 
 /** How much of each word is left, where so much is left of the line: the ink goes from its end, and one word is between. */
 export function inkOfWords(words: readonly string[], left: number): number[] {

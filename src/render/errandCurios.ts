@@ -14,7 +14,7 @@ import { box, tint } from './meshKit';
 import { ANOMALY, mixRgb, scaleRgb, type Rgb } from './palette';
 import { PLACE_FORMS } from './placeCurios';
 
-export type Alive = 'stir' | 'turn' | 'lift' | 'wane';
+export type Alive = 'stir' | 'turn' | 'lift' | 'wane' | 'tug';
 
 export interface ErrandForm extends Curio {
   size: number; // how many times as large it lies on the ground
@@ -684,5 +684,9 @@ export function live(way: Alive, o: THREE.Object3D, t: number): void {
   else if (way === 'lift') {
     const pull = Math.max(0, Math.sin(t * 0.7)) ** 2;
     o.rotation.x = 0.16 * pull + 0.05 * pull * Math.sin(t * 11) + 0.02 * Math.sin(t * 1.9);
+  } else if (way === 'tug') { // (2027-01-02) it would go up, and is held down: it rides at the end of what it is held by, pulls, and is checked (about its own origin)
+    const pull = Math.max(0, Math.sin(t * 1.7 + 0.6 * Math.sin(t * 0.43))) ** 3;
+    o.position.y = 0.007 * Math.sin(t * 0.9) + 0.012 * pull + 0.0012 * pull * Math.sin(t * 31);
+    o.rotation.set(0.05 * Math.sin(t * 0.67 + 1) - 0.05 * pull, 0.06 * Math.sin(t * 0.41), 0.065 * Math.sin(t * 0.83));
   } else o.scale.setScalar(0.72 + 0.28 * Math.sin(t * 1.1) + 0.12 * Math.sin(t * 5.3));
 }

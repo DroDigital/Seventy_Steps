@@ -52,14 +52,14 @@ export function pinnedPaper(): ErrandForm {
   const back = tube([V(-L, 0.0034, 0.0022), V(-L * 0.4, 0.0042, 0.0028), V(L * 0.5, 0.004, 0.0027), V(L, 0.0016, 0.0022)], 0.00062, STEEL, 7, 26);
   const coil = tube(Array.from({ length: 22 }, (_, i) => V(L + 0.0023 + Math.cos(i * 0.62 + 2) * 0.0023, 0.0006 + Math.sin(i * 0.62 + 2) * 0.0023, 0.0026 - i * 0.0001)), 0.0006, STEEL, 7, 90);
   const pointed = tube([V(L, -0.001, 0.0016), V(L * 0.72, -0.0016, 0.0014), V(L * 0.45, -0.0018, -0.0022), V(-L * 0.4, -0.0018, -0.0024), V(-L * 0.66, -0.0014, 0.0014), V(-L * 0.98, 0, 0.0019)], 0.00055, STEEL, 7, 40);
-  const clasp = skin(12, 10, (u, v) => {
+  const clasp = skin(20, 18, (u, v) => {
     const q = u * Math.PI * 2;
-    const r = 0.0031 * Math.sqrt(Math.max(0.02, 1 - Math.abs(v * 2 - 1) ** 3));
+    const r = 0.0027 * Math.sqrt(Math.max(0.02, 1 - Math.abs(v * 2 - 1) ** 3.4)) * (1 - 0.12 * v);
     return V(-L - 0.0036 + v * 0.0078, 0.0014 + Math.cos(q) * r * 1.15, 0.0021 + Math.sin(q) * r * 0.55);
   }, () => scaleRgb(STEEL, 1.05));
   const holes = [[L * 0.58, -0.0017], [-L * 0.53, -0.0016]].map(([x, y]) => stroke([[x! - 0.0012, y!], [x! + 0.0012, y!]], 0.0006, [0.3, 0.25, 0.18], (a, b) => V(a, b, 0.0009)));
   return {
-    parts: [{ ...p('cloth', [0, 1, 2, 3].map(leaf)), grain: 24 }, p('cloth', [...rules, ...hand, ...holes.map(set)]), p('metal', [back, coil, pointed, clasp].map(set))],
+    parts: [{ ...p('cloth', [0, 1, 2, 3].map(leaf)), grain: 0 }, p('cloth', [...rules, ...hand, ...holes.map(set)]), p('metal', [back, coil, pointed, clasp].map(set))],
     pose: { way: 'stand', spin: 'sway', from: 0.12, pitch: 0.04, fill: 0.97 }, size: 1.7, on: 'stone', lies: [-1.36, 0, 0.1], lift: 0.014,
   };
 }

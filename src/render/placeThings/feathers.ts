@@ -85,10 +85,10 @@ function feather(f: Feather, seed: number): { vane: THREE.BufferGeometry; shaft:
     const r = f.thick * (1 - 0.86 * v) + 0.00012;
     const q = u * Math.PI * 2;
     const crushed = 1 - smooth(0.0, 0.06, v);
-    return V(s.x + Math.cos(q) * r * (1 + 0.8 * crushed) + 0.0005 * crushed * Math.sin(v * 900), s.y, s.z + 0.0004 + Math.sin(q) * r * (1 - 0.5 * crushed));
+    return V(s.x + Math.cos(q) * r * (1 + 0.28 * crushed) + 0.0003 * crushed * Math.sin(v * 900), s.y, s.z + 0.0004 + Math.sin(q) * r * (1 - 0.5 * crushed));
   }, (_u, v) => scaleRgb(mixRgb(f.shaft[0], f.shaft[1], smooth(0.1, 0.9, v)), v < 0.05 ? 0.62 : 1)));
   for (let i = 0; i < 6; i++) {
-    const a = (i / 5 - 0.5) * 1.5;
+    const a = (i / 5 - 0.5) * 1.05;
     const l = 0.003 + 0.005 * chance(i, 207 + seed);
     const from = spine(0);
     shaft.push(tube([V(from.x + a * f.thick, 0.0022, from.z), V(from.x + a * (f.thick + l * 0.25), -l * 0.4, from.z + 0.0008 * (i % 2)), V(from.x + a * (f.thick + l * 0.62), -l, from.z + 0.0016 * (chance(i, 208 + seed) - 0.4))], 0.00042, scaleRgb(f.shaft[0], 0.75 + 0.3 * chance(i, 209 + seed)), 4, 6, 0.35));

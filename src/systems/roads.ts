@@ -488,6 +488,7 @@ export function carterSays(g: Game, id: EndingId = carterMeans(g)): readonly str
 /** What was seen of them half a second ago: nothing is said of what stood so when the game was loaded. */
 interface Seen {
   voices: number;
+  turns: number; // of the nine, as many as he could say
   free: boolean;
 }
 const seen = new WeakMap<object, Seen>();
@@ -524,6 +525,15 @@ function tellVoices(g: Game, was: Seen, n: number): void {
     told.add(voiceKey(Math.min(n, of)));
     say(g, t('road.voice', { n: inWords(Math.min(n, of)), of: inWords(of) }));
   } else if (n < was.voices && n < of) say(g, t('road.voiceLost', { n: inWords(n), of: inWords(of) }));
+}
+
+/** How many of the nine he could say, the last among them. */
+const turnsKnown = (g: Game): number => Math.min(ROADS.turnings, turnings(g).length) + Number(ninthKnown(g));
+
+/** Each turning of the key as it is told him: without it nothing says that what an old man has just told of a key was one of the nine. The last of what is wanting is said by `tellWhole`. */
+function tellTurns(g: Game, was: Seen, n: number): void {
+  const of = ROADS.turnings + 1;
+  if (n > was.turns && n < of) say(g, t('road.turning', { n: inWords(n), of: inWords(of) }));
 }
 
 /** The first word of it: that there is more than one way out, and where it is written. Whoever comes to it with Azathoth asleep already hears it at the first rest (`registerRoads`). */
@@ -566,13 +576,16 @@ export function roadsSystem(g: Game): void {
   const ow = g.overworld;
   if (__DEMO__ || g.demo || !ow || ended(g)) return;
   const heard = begin(g);
-  const now: Seen = { voices: standing(g).length, free: freeHand(g) };
+  const now: Seen = { voices: standing(g).length, turns: turnsKnown(g), free: freeHand(g) };
   const was = seen.get(ow);
   seen.set(ow, now);
   if (heard && !ow.told.has(ROADS_TOLD)) {
     if (courtOpen(g)) return; // (at the first rest: `registerRoads`)
     tellFirst(g, 'road.told');
-  } else if (heard && was) tellVoices(g, was, now.voices);
+  } else if (heard && was) {
+    tellVoices(g, was, now.voices);
+    tellTurns(g, was, now.turns);
+  }
   if (was && now.free && !was.free) say(g, t('road.free'));
   tellWhole(g);
   keepTo(g);

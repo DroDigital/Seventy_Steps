@@ -173,7 +173,9 @@ And his name and street, said aloud at a sign as Blake says his in his last entr
 
 A page of the journal from the first answer that counts, *In my hand* until the Oath and *The Book* after it. The first time an answer is remembered, whichever it was, there is the sound of a pen and *It is written down.* The next time the journal opens it lies open there, once: *I do not remember writing it.*
 
-One line for each deed, with the place; turned ones struck through; the steps larger. **A line goes pale** by as much as has been taken off it since, from the last upwards: brown, thin ink that can still be read. It is not struck through, for nobody has been told anything. The first time, there is the pen's sound from the other side of the sheet, and *One of the lines has gone pale.*
+One line for each deed, with the place; turned ones struck through; the steps larger. **A line goes pale** by as much as has been taken off it since, from the last upwards: brown, thin ink that can still be read. It is not struck through, for nobody has been told anything. The steps are in another ink, a brown red: "He must sign in his own blood the book of Azathoth" `[dwh]`; a line he has struck himself has one stroke of a pen through it, one that let go by itself two, ruled.
+
+**What one sees of it** (2 January 2027). In the talk in which something is well answered the very line it has taken from stands in his hand under what is said, and its ink goes from the last word back while one looks, every time; the first time *One of the lines has gone pale.* stands under it, with the pen's sound from the other side of the sheet. Where no talk is open the same sentence comes as a notice. The next time the page is opened it opens at what has changed since it was last held open: the ink goes once more, a step that has let go is struck through before one's eyes, and behind each pale line stands since when it is so, in a word or two and never in a figure: *Walter Gilman had my answer. This went pale.* · *Zadok Allen came through.* · *I told him no.* · *What I carried is where it should be.* (`systems/book.ts` keeps what has changed, `systems/bookWords.ts` has the words, `ui/bookPage.ts` the ink.)
 
 **At its foot, from the first line on**: *Room for four lines more.* · *Room for one.* · ***The page is full.*** and under it *He will want to see it. Meadow Hill, as a rule.* and *If I sign for him, I do not think that the other ways will have me.* Once something is signed the first sentence of the foot is what holds it: *If three more lines go pale, the page lets go of my name.* · *If one more line goes pale, the page lets go of my name.* · *The page does not hold my name any more. It will come off when I next rest.* No figure stands there, and nothing judges. And small, below: *Dr. Armitage calls it outsideness.* The first two sentences of the same foot stand on the Elder Sign's page, for whoever never opens a journal: before the rest at which something lets go, and after it, what did; at the head of the levels there, for whoever has another name, is the row to say one's own. (The page opens at its end, where what was written last and the foot are; in a small window the sign's page has the first sentence alone.) Beside the book lies a second page, **Those I stood by** (§8).
 
@@ -182,6 +184,92 @@ One line for each deed, with the place; turned ones struck through; the steps la
 What can be done for him is used up, and what is well done takes away: so there can come a night from which his road could not be walked to its end any more, and none may be out of reach (§9.5). **From that night on, and not before**, he says on Meadow Hill: *I kept a fair copy of your page. It has only what you wrote, and none of what has been said since.* To *Go by yours* he says *Thank you. It is a good deal easier to read.*, and from then on nothing that was put right or well done up to that moment counts, for the weight of the page alone. Whoever was told the truth has been told it, is a voice, and stands by one. What is well done afterwards counts again; and one can say *Go by mine* on any later night, and it is as it was.
 
 `systems/fairCopy.ts` asks for it only what is certain to be had still: his courtesies in the lands where they have not been turned down, the errands, the stones, three doors, what somebody has asked by now, and the steps. The copy itself never weighs too little: it holds all that was ever done.
+
+### 3.6 Every good answer there is
+
+Written out of the data by `tests/goodTable.ts`, and held to it by a test: when an answer is changed, the test says what has to stand here. In the last column is the wrong one beside it, where there is one. Besides these, five come off for each of the seven in one's care who is brought through (two of them, the surveyor and Zadok, are in the game on 2 January 2027), and two for each of his courtesies turned down. **A question put back is no answer**: *What was he like?* and its kind are a tap, nothing is kept of them, and what was asked still stands (`asking` in `data/asks/types.ts`); until 2 January nine of them used the question up, and the good answer with it.
+
+| Who | What is said or done | Takes off | The wrong one beside it |
+|---|---|---|---|
+| Henry Wentworth Akeley | *I will tell him that it is not you in the chair.* | 3 | *I will tell him that you are well, and that he need not come.* |
+| Ammi Pierce | *I could not tell you what colour it was.* | 2 | *There was nothing.* |
+| West's Assistant | *There was something in the sky. You will not believe me.* | 2 | *It was the stairs.* |
+| Randolph Carter | *Nothing. He has not spoken with me.* | 2 | *Only what he offered you.* |
+| Randolph Carter | *Kindnesses. I took none of them.* | 2 | *Only what he offered you.* |
+| Randolph Carter | *Whatever I happened to want just then.* | 2 | *Only what he offered you.* |
+| Randolph Carter | *His book. My name is in it.* | 2 | *Only what he offered you.* |
+| Randolph Carter | *I could not tell you which of it was an offer.* | 2 | *Only what he offered you.* |
+| Antoine | *I saw something. I thought that it was one minute.* | 2 | *At nothing. I was getting my breath.* |
+| Curtis Whateley | *No. Tell him to stay in, and to bar the door.* | 5 | *It is quiet now. He can come out.* |
+| Edward Derby | *Three and two. Then I will say it to Edward.* | 5 | *I will say that he is himself again.* |
+| William Dyer | *Print them. All of them.* | 3 | *Keep them back. They would only laugh, and you have lost enough.* |
+| Frank Elwood | *Here it is.* | 5 | *It was not there. You can stop looking.* |
+| Frank Elwood | *Something looked at me. I keep turning toward it.* | 2 | *No. I was about to go.* |
+| Walter Gilman | *I saw something. I have lost some hours.* | 2 | *Nothing. It is only the wind.* |
+| Walter Gilman | *I will sit up with you.* | 3 | *You should try to sleep. I will come back.* |
+| Señora Herrero | *I saw something. I have lost the time since.* | 2 | *Nothing that need keep you up.* |
+| Señora Herrero | *I will pour it away. Stand back from the door.* | 3 | *I will take it up to him first. He has been kind.* |
+| Gustaf Johansen | *Nobody gets it. Seal it, and send it to your wife.* | 5 | *Give it to me. I will see that he gets it.* |
+| Kuranes | *Send him back. He is lying in a bed up there, and nobody can wake him.* | 3 | *Let him stay. He is happy there.* |
+| Joel Manton | *It was in the sky, and there is no word for it.* | 2 | *It was a cloud.* |
+| Joe Mazurewicz | *I saw something in the sky. I did not know that I was speaking.* | 2 | *It is only an old song.* |
+| Father Merluzzo | *Here it is, Father.* | 3 | *It had burnt down, Father.* |
+| Dr. Francis Morgan | *I saw something. There are hours that I cannot find.* | 2 | *Nothing that a night of rest will not mend.* |
+| Dr. Francis Morgan | *I signed something.* | 2 | *A rat, I suppose. I was asleep.* |
+| The Night Operator | *I saw something over the town. It knew that I was looking.* | 2 | *Nothing. It must be a bad connection.* |
+| Wingate Peaslee | *I saw something. I have lost the time between.* | 2 | *Nothing worth your worrying over.* |
+| Wingate Peaslee | *Yes. I was asked not to say whom.* | 2 | – |
+| St. John's Friend | *I have it here.* | 3 | *It was not there.* |
+| St. John's Friend | *It was in the sky, and it made no sound at all.* | 2 | *It was only a bat.* |
+| Dr. Marinus Willett | *He said that he was dust before I was born.* | 2 | *He had nothing to say.* |
+| Albert Wilmarth | *Keep them. Whoever wrote the note did not write those.* | 3 | *They are his. I will take them up to him.* |
+| Albert Wilmarth | *Write back, and ask him about his dogs.* | 3 | *They are his. I will take them up to him.* |
+| Zadok Allen | *Not here. Drink this, and come away from the water.* | 2 | – |
+| Pánfilo de Zamacona | *It must go up, and be read in Spanish. They will not believe it.* | 5 | *Let them have it. They would read every word.* |
+| Father Iwanicki | *Bless the bullets. They have to get home.* | 2 | – |
+| Father Iwanicki | *Put it in the wall.* | 2 | – |
+| Charles Dexter Ward | *Write them out for me. I will read them to you.* | 3 | *She has a lamp lit for you. You can have my blood.* |
+| Charles Dexter Ward | *Stay here. I will come by and tell you what is lit.* | 2 | *She has a lamp lit for you. You can have my blood.* |
+| Eliza Tillinghast | *His name. And what he was.* | 3 | – |
+| Eliza Tillinghast | *Ezra Weeden's. That is who has been counting.* | 2 | – |
+| Barnabas Marsh | *Send her home.* | 2 | – |
+| Barnabas Marsh | *Ask her to come and see you.* | 3 | – |
+| Pth'thya-l'yi | *The page was torn out.* | 2 | – |
+| Lavinia Whateley | *No. Not that I ever heard.* | 3 | – |
+| Lavinia Whateley | *The one on the hill called out, at the end. He called his father.* | 3 | – |
+| Old Whateley | *They would not lend it to him. He had no library card.* | 2 | *Teach me the long chant.* |
+| Old Whateley | *I have met her. She is on the ridge with the dead tree.* | 3 | *Teach me the long chant.* |
+| Mr. Noyes | *I will keep them. There is somebody who ought to see them.* | 3 | *Take them up to him, with my regards.* |
+| Mr. Noyes | *Anywhere? Then I will set them down on the record.* | 3 | *Take them up to him, with my regards.* |
+| Jan Martense | *Jan Martense. Killed by his brothers.* | 3 | – |
+| Jan Martense | *Jan Martense. Gone to Albany.* | 2 | – |
+| The Last of the Old Ones | *It is for the men who died here too.* | 2 | – |
+| The Last of the Old Ones | *It is for those of yours too who have fallen up here since.* | 2 | – |
+| Danforth | *Give me the cap.* | 3 | – |
+| Danforth | *I will look.* | 2 | – |
+| Khephnes | *Read it to me.* | 3 | *Burn it. Nobody should have to know that.* |
+| Khephnes | *File it under his name.* | 2 | *Burn it. Nobody should have to know that.* |
+| T'la-yub | *Give it to me. Your watch is over.* | 3 | – |
+| T'la-yub | *Keep it. But let it be your gate, and not theirs.* | 3 | – |
+| The Old General of the Cats | *They bit all three. They will pay.* | 5 | *They laughed.* |
+| The Old Nurse | *Go to him. He would like to be scolded.* | 2 | – |
+| The Old Nurse | *You can go home. He can manage.* | 2 | – |
+| Barzai the Wise | *He prayed for you to get there. Go up.* | 2 | – |
+| Barzai the Wise | *He would tell you to stay, and look.* | 2 | – |
+| Parker | *It has gone down. The mate got away. He has your other end.* | 2 | – |
+| Parker | *It has gone down. But it was three years ago. Only the mate is left.* | 2 | – |
+| The Gentleman in B-67 | *No, thank you. I came on foot, and I will go home on foot.* | 2 | *For an hour, then. They can have the use of the rest.* |
+| The Gentleman in B-67 | *Strike Mr. Akeley off your list. He does not want to go.* | 3 | *For an hour, then. They can have the use of the rest.* |
+| Etienne-Laurent de Marigny | *Tired. He talks as if there were somebody with him.* | 2 | – |
+| Old Zebulon Whateley | *And what then? Sing it shut. I am listening.* | 5 | *Tell them to come in, then, and welcome.* |
+| Old Zebulon Whateley | *Do not sing at all. That is your telephone. Go and answer it.* | 5 | *Tell them to come in, then, and welcome.* |
+| Both Hands Free | `black_case` set down at `knees` | 5 | `step` |
+| Three and Two | `last_letter` set down at `dan` | 5 | `waite` |
+| Three and Two | `last_letter` set down at `derby` | 5 | `waite` |
+| Three and Two | `last_letter` set down at `derby_after` | 5 | `waite` |
+| Still in His Clothes | `marsh_note` set down at `poured` | 3 | `wine` |
+
+Some answers look kind and are not: to burn what Khephnes has written (5) and to give Mr. Ward one's blood (5) are wrongs, and what each of them has said just before warns of it. Some look hard and are only true. And some keep faith and take nothing off, because nobody's trouble ends by them: *Nobody.* to Professor Peaslee, whom one has seen and promised not to name, is the plainest.
 
 ## 4. The Claim: what is seen in the sky
 
@@ -274,10 +362,14 @@ He is never drawn or named by the colour of his skin; nor is the horror whose pl
 
 ## 6. The influence
 
+**What of it is played, and what is only written** (looked up in the code on 2 January 2027). *Played*: the light that leans and the holds that grow (§6.3, 1: `data/outside.ts` `LEAN`, `systems/answers.ts`, `ui/replies.ts`); how he is turned to the southeast when he stands, and the walk north against it (§3.3: `systems/byHand.ts`, which is all that `systems/influence.ts` calls so far). *Written, read and translated, and not heard or seen by anybody yet*: the voice (§6.1, `data/whispers.ts`), what is a little wrong (§6.2, `data/wrongs.ts`), the three nights of sleepwalking (§6.3, 2, `data/sleepwalks.ts`), the second line under a favour (§6.3, 3, `hud.track.keepIt`), and with them §6.4 and its two settings. What follows is the design they are to be built by, in the present tense as the rest of this page.
+
+**All of it goes back with the stage.** Nothing of the influence is kept by itself: each part asks for the stage as it is now, so whoever does well is rid of it at the same rest as of the limb. At III the light still starts on his answer and every answer is held half a second again; at II it waits three seconds; at I it lies still.
+
 ### 6.1 The voice
 
 Some ninety lines (`data/whispers.ts`), each with its condition: where, after what, at which stage. Once each in a journey; the most particular wins; it may well be that none fits. They stand low on the screen where he mutters, or in the journal's margin. **The tell is the pronoun**, and nobody is ever told of it: at I the voice says *I*, and passes for his own thought (*It was a light, and I looked at it.
-People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*). The stage goes back with what is well done (§3.4), and the pronoun with it. Of a step that has let go it speaks once, at the next setting out, and as of something that hardly matters: *It was only a signature. One has given a good many.*
+People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*). The stage goes back with what is well done (§3.1), and the pronoun with it. Of a step that has let go it speaks once, at the next setting out, and as of something that hardly matters: *It was only a signature. One has given a good many.*
 
 Its rules: it is so when it is said; it does not threaten, plead, hurry, laugh or raise its voice; it leaves the matter to you; it praises skill and blames nobody; it is short and concrete, a door, a coat, a dog, the rain; it has no contractions, as the investigator's notebook has none; and **no epigrams**: a sentence that turns on itself is a cleverer man's devil, of whom there are hundreds. This one is dull on purpose. What is dreadful is
 that he is considerate. It never speaks at an Elder Sign, in a fight, when life is low or after a death.
@@ -295,7 +387,7 @@ Now and then a thing is not as it is: a page that says something else the second
 
 "there was a growing feeling that somebody was constantly persuading him to do something terrible which he could not do." `[dwh]` None of these takes a choice away, and none is ever mentioned.
 
-1. **In a talk the light leans.** When somebody has asked something, from II on, it moves by itself after three seconds without a hand on it, slowly, a row at a time, to the reply that is his; from III it starts there. Up to III every answer is held alike; at IV his takes 0.4 s and any other 1.2; at V the refusal takes 3 s, with the pad trembling under it: the hardest reply in the game. (Two taps on a row that wants holding, and the light goes back to the leaving
+1. **In a talk the light leans.** When somebody has asked something, from II on, it moves by itself after three seconds without a hand on it, slowly, a row at a time, to the reply that is his; from III it starts there. Up to III every answer is held alike, for half a second; at IV his takes 0.4 s and any other 1.2; at V his 0.4 and any other 3, with the row and the pad trembling under it: the hardest reply in the game. What a step asks is asked fairly at every stage, a second and a half for the throne, and a question put back is a tap. (Two taps on a row that wants holding, and the light goes back to the leaving
    row: whoever hammers E is never caught.)
 2. **He walks in his sleep.** After a rest, three times in a journey (at II, III and IV), he does not get up where he knelt. He stands some twenty metres off, the lamp out in his hand, mud on his boots: "he must have been sleep-walking" `[dwh]`. The sign is in sight, nothing hunts there, nothing is lost. At II he stands in the open with his face to the thing. At III on the threshold of a hidden place, and the gift is real. At IV before a lit door whose favour is done, with a
    wet rag in his hand; he may walk away.
@@ -458,10 +550,14 @@ Each new voice is said once, in a line, as it is won (*Somebody who would notice
 
 Stage V, and `outsideness(g) >= OUTSIDE.herald` (70), as §3.1 has it. Two things belong to the Court itself.
 
+**What of it is built** (looked up in the code on 2 January 2027). *The rules stand*: `heraldOpen`, `takeNames` and `openHand` in `systems/outsideness.ts`, `namesOpen` and `readNames` in `systems/steps.ts`, held by `tests/steps.test.ts`; the journal, the lead and the sign's page speak by them; and his words are written and translated (`data/asks/tall_man_court.ts`, `STILL_HUMAN`). *The talk at the throne is not*: E beside him there still ends the dream for whoever comes, at whatever stage (`systems/finale.ts`), and the names and the open hand can be had by the developer's lever alone. Until he is a speaker of his own there, this is the one place where his road asks for nothing.
+
+**What is well done reaches as far as the throne.** No step is out of its reach: when the page weighs less than 55 the third lets go at the next rest, at the Court's own sign as at any other, and if the names had been read they are had back with it. Whoever has passed 70 and then does well below it has the step and not the ending; the page says how many lines are wanting again. And nobody is shut out of this road by it: what was taken off can be written again, or his fair copy gone by (§3.5).
+
 - **The names.** To whoever has gone the whole way and still has people standing by him the tall man says it there, beside the throne: *You have a list. You need only read it to me.* It is the page *Those I stood by*. They are read aloud, held for three seconds, once: they go out on the page one by one, and with each a low note. After that, or where there is nobody to name, he can be attended, and that is the ending. It weighs nothing and is no shorter way: it is the last thing one has. Whoever has read them and then walks off without kneeling has nobody until he does the one thing or the other.
 - **The hand can still be opened.** Beside *(I read him the names.)*, and where there is nobody to name beside *(I go with him.)*, stands the other answer always, and it is the hardest in the game (§6.3): *No.* Held for three seconds: "Turn—turn—blackness on every side, but Randolph Carter could turn." `[dq]` The limbs fall away, all three steps are struck, and from very far down something bellows, as "archaic Nodens was bellowing his guidance from unhinted deeps" `[dq]` for Carter. He is not angry. If the names were read he gives them back: *You had better keep it, then.* The deeds stay in the book, and can be put right now, one by one (§3.3): the way home is as long as the way here was, and it is open. (So is the other: he asks for nothing after it, but whoever comes up to Meadow Hill finds him, and the three steps are open as they were the first time.)
 
-Below V he can be spoken with at the Court like anywhere, and says why it is not to be: *You are still very nearly human. Nothing so nearly human goes up to that throne. There are a few lines wanting. I am on the hill. There is no hurry whatever.* ("no beings as nearly human as these would dare approach the ultimate nighted throne" `[dq]`.) How many lines the page wants stands on the screen beside it: nobody in this game says a figure.
+Below V, and below seventy, he can be spoken with at the Court like anywhere, and says why it is not to be: *You are still very nearly human. Nothing so nearly human goes up to that throne. There is something wanting yet. I am on the hill. There is no hurry whatever.* ("no beings as nearly human as these would dare approach the ultimate nighted throne" `[dq]`.) How many lines the page wants stands on the screen beside it: nobody in this game says a figure.
 
 ### 9.5 Earned, known in time, and never out of reach
 
@@ -583,6 +679,16 @@ What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a coun
   | The Stairs of Slumber | I (0) | V (92) | V (335) | I (0) |
 
   Whoever does well is what he was, in every land. Whoever does half of each and signs whenever he is asked comes to every step no sooner than whoever does everything, with a third of what stands on that one's page: a dozen good things would bring him back from the throne, where the other has to put right what he did. And if he signs nothing he has the shadow, and never a limb. Whoever turns round can be a man again well before the Court.
+- **Two thousand lives of four kinds** (2 January 2027; by land as above, one who leaves nothing out and is never mistaken, and one who comes across six things in ten and takes one answer in ten for the other; of each kind 250). In per cent, and what the page weighs as the middle one of them:
+
+  | | The steps ever taken, I / II / III | At the end a man's own hand | The herald's ending ready | The page at the middle, and at the end |
+  |---|---|---|---|---|
+  | tries to be good | 0 / 0 / 0 · 0 / 0 / 0 | 100 · 100 | 0 · 0 | 0, 0 · 0, 0 |
+  | tries to be evil, and signs | 100 / 100 / 100 · the same | 0 · 0 | 100 · 100 | 283, 335 · 167, 190 |
+  | picks at random, and signs every second time he is asked | 100 / 98 / 88 · 99 / 88 / 66 | 1 · 7 | 82 · 58 | 86, 93 · 64, 73 |
+  | evil to the middle, then repents, and puts one thing right in each land | 100 / 100 / 100 · the same | 0 · 0 | 100 · 96 | 255, 164 · 151, 103 |
+
+  (Before the point whoever leaves nothing out, after it whoever finds six in ten.) Of all two thousand nobody is locked out of any of the three for good. Of those who pick at random, one in twelve, and one in six of the others, has a step let go of him by itself; of those who repent at the middle hardly one in a hundred: what stands on a page beyond seventy has to be undone first, and nobody sees that it is there.
 - **Truth**: every line of his that names a thing has a condition, and a test holds it to the world.
 - **How often**: a journey simulated at three paces keeps to §6.4.
 - **Fairness**: a fourth test player with the gifts and prices of each stage fights every horror: at V the first and middle rings may be easier by at most what a well chosen pair of relics is, the last not at all (Azathoth stays the hardest fight of the game). If V loses more than IV, the tenth goes before the quarter.

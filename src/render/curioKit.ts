@@ -15,7 +15,7 @@ export interface CurioPart {
   matter: Matter;
   glow?: number;
   clear?: number; // how much of what lies behind it a stone hides
-  grain?: number; // repeats of its texture to the metre as it is shown in the menus, where its matter's own are too coarse for a face as broad and plain as this one
+  grain?: number; // repeats of its texture to the metre as it is shown in the menus, where its matter's own are wrong for a face as broad and plain as this one (0: none to be seen)
 }
 export interface Curio {
   parts: CurioPart[];

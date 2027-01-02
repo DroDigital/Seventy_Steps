@@ -17,7 +17,7 @@ import { account } from './hieratic';
 import type { Lay } from './lettering';
 import { skin } from './skin';
 
-const GREY: Rgb = [0.5, 0.535, 0.575];
+const GREY: Rgb = [0.52, 0.575, 0.635];
 const BLACK: Rgb = [0.035, 0.03, 0.035];
 const RED: Rgb = [0.66, 0.1, 0.06];
 const [W, H, D] = [0.226, 0.302, 0.021]; // a ledger's, metres
@@ -40,10 +40,10 @@ export function khephnesCase(): ErrandForm {
   const front = D / 2;
   const body = slab(plate(W, H - LID, 0.007), D, 0.0018, GREY, 3).translate(0, -LID / 2, 0);
   const cap = slab(plate(W + 0.0036, LID, 0.006), D + 0.0036, 0.0018, scaleRgb(GREY, 1.05), 3).translate(0, H / 2 - LID / 2 + 0.0012, 0);
-  const swell = (x: number, y: number): number => 0.0026 * (1 - (x / (W / 2)) ** 2) * (1 - ((y + LID / 2) / ((H - LID) / 2)) ** 2); // thin plate, drawn: it swells a hair toward its middle, and light runs over it
+  const swell = (x: number, y: number): number => 0.0042 * (1 - (x / (W / 2)) ** 2) * (1 - ((y + LID / 2) / ((H - LID) / 2)) ** 2); // thin plate, drawn: it swells a hair toward its middle, and light runs over it
   const on: Lay = (x, y) => V(x, y, front + swell(x, y));
   const [fw, fh] = [W - 0.016, H - LID - 0.016];
-  const face = skin(28, 32, (u, v) => on((u - 0.5) * fw, (v - 0.5) * fh - LID / 2).add(V(0, 0, 0.0001)), (u, v) => scaleRgb(GREY, 0.96 + 0.1 * v + 0.05 * Math.sin(u * 3)));
+  const face = skin(28, 32, (u, v) => on((u - 0.5) * fw, (v - 0.5) * fh - LID / 2).add(V(0, 0, 0.0001)), (u, v) => scaleRgb(GREY, 1 + 0.9 * u * (1 - u) * v * (1 - v)));
   const gap = box(W - 0.003, 0.0016, D - 0.001, 0, H / 2 - LID + 0.0004, 0, scaleRgb(GREY, 0.25));
   // The design: one circle rolled round within another, and drawn from nearer and nearer its middle, so that its loops open into waves and the waves into a ring.
   const [cx, cy] = [0, -0.048];
@@ -86,9 +86,9 @@ export function khephnesCase(): ErrandForm {
   ];
   const hinge = [-1, 0, 1].map((s) => cyl(0.0026, 0.0026, 0.0052, scaleRgb(GREY, s ? 0.95 : 0.75), 12).rotateZ(Math.PI / 2).translate(s * 0.0056, top - 0.0175, -front - 0.003));
   const back = [-1, 1].map((s) => cyl(0.0024, 0.0024, 0.052, scaleRgb(GREY, 0.9), 12).rotateZ(Math.PI / 2).translate(s * 0.07, H / 2 - LID + 0.001, -front - 0.0014));
-  const wrote = account(W / 2 - 0.0195, 0.043, 0.0265, BLACK, RED, (x, y) => on(x, y).add(V(0, 0, 0.0006)));
+  const wrote = account(W / 2 - 0.0195, 0.0445, 0.0228, BLACK, RED, (x, y) => on(x, y).add(V(0, 0, 0.0006)));
   return {
-    parts: [{ ...p('metal', [body, cap, gap, face]), grain: 16 }, p('metal', [...design, ...heart, ...frame]), p('metal', [strap, hook, ...knob, ...hinge, ...back]), p('cloth', wrote.geo)],
+    parts: [{ ...p('metal', [body, cap, gap, face]), grain: 0 }, p('metal', [...design, ...heart, ...frame]), p('metal', [strap, hook, ...knob, ...hinge, ...back]), p('cloth', wrote.geo)],
     pose: { way: 'stand', spin: 'sway', from: 0.24, pitch: 0.07, fill: 0.95 }, size: 1.3, on: 'stone', lies: [-1.3, 0, 0.14], lift: 0.026,
   };
 }

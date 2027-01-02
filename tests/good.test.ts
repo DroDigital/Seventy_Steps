@@ -6,6 +6,7 @@
  * to from wherever one stands (that the other two can is in tests/roads.test.ts).
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { setLocale, t } from '../src/core/i18n';
 import { ASKS } from '../src/data/asks';
@@ -35,6 +36,7 @@ import { inkOfWords } from '../src/ui/bookPage';
 import { CSS } from '../src/ui/menuCss';
 import { worldLayout } from '../src/world/placements';
 import { byLand, CHOICES, liveOn, newLife, type Leg, type Manner } from './goodLives';
+import { goodTable } from './goodTable';
 import { record } from './worldHelpers';
 
 const HORRORS = worldLayout().spawns.filter((s) => s.id.startsWith('boss:')).map((s) => s.id);
@@ -177,6 +179,11 @@ describe('what is well done', () => {
     const numbers = [...CSS.matchAll(/@property (--[\w-]+)\{syntax:'<number>'/g)].map((m) => m[1]!);
     expect(numbers.length).toBeGreaterThan(0);
     for (const name of numbers) expect(CSS, name).not.toMatch(new RegExp(`color:var\\(${name}[,)]`));
+  });
+
+  it.skipIf(__DEMO__)('all that is well done stands on the page that says so, and nothing else (docs/OUTSIDENESS.md 3.6)', () => {
+    const page = readFileSync('docs/OUTSIDENESS.md', 'utf8').split('### 3.6')[1]!.split('\n## ')[0]!;
+    expect(page.split('\n').filter((l) => l.startsWith('| ')).slice(1), 'what has to stand there').toEqual(goodTable());
   });
 
   it('a question put back never uses up what was asked: it can still be answered well', () => {

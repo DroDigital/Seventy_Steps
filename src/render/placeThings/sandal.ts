@@ -11,8 +11,8 @@ import { mixRgb, scaleRgb, type Rgb } from '../palette';
 import { closed, skin, strip } from './skin';
 
 const LONG = 0.29;
-const HIDE: Rgb = [0.5, 0.33, 0.21];
-const THONG: Rgb = [0.46, 0.25, 0.15];
+const HIDE: Rgb = [0.42, 0.29, 0.195];
+const THONG: Rgb = [0.33, 0.19, 0.12];
 
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -44,7 +44,7 @@ export function barzaisSandal(): ErrandForm {
   const point = (u: number, along: number, y: (x: number, z: number, v: number) => number): THREE.Vector3 => {
     const v = Math.min(1, Math.max(0, along));
     const [a, b] = [outer(v), inner(v)];
-    const frayed = 1 + 0.01 * Math.sin(v * 61) + 0.005 * Math.sin(v * 143);
+    const frayed = 1 + 0.004 * Math.sin(v * 47) + 0.004 * Math.sin(v * 143);
     const x = (a + b) / 2 + (b - a) * (u - 0.5) * cap(v) * frayed;
     const z = (v - 0.5) * LONG;
     const edge = 1 - (2 * u - 1) ** 8;
@@ -70,7 +70,7 @@ export function barzaisSandal(): ErrandForm {
     return tube([a.clone().add(V(0, 0.0001, 0)), a.clone().lerp(b, 0.5).add(V(0, 0.0009, 0)), b.add(V(0, 0.0001, 0))], 0.00055, [0.55, 0.43, 0.28], 4, 5);
   }).filter((_, i) => i % 23 < 2 || chance(i, 233) > 0.24);
   // The thongs, each with its root in the sole and its slack toward the sky.
-  const shine = (t: number, a: number): Rgb => scaleRgb(mixRgb(THONG, [0.72, 0.45, 0.28], 0.4 + 0.4 * Math.sin(t * 46)), Math.abs(Math.cos(a)) > 0.5 ? 1.1 : 0.7);
+  const shine = (t: number, a: number): Rgb => scaleRgb(mixRgb(THONG, [0.6, 0.39, 0.26], 0.4 + 0.4 * Math.sin(t * 46)), Math.abs(Math.cos(a)) > 0.5 ? 1.1 : 0.7);
   const on = (x: number, v: number): THREE.Vector3 => V(x, rise(v) + 0.001, (v - 0.5) * LONG);
   const toe = on(0.012, 0.83);
   const [ear, far] = [on(0.0255, 0.37), on(-0.0335, 0.37)];
@@ -90,13 +90,13 @@ export function barzaisSandal(): ErrandForm {
     return V(Math.cos(q) * R, Math.sin(w) * 0.0015 + (i - 1) * 0.0027 + 0.0009 * Math.sin(q), Math.sin(q) * R * 0.8).applyAxisAngle(V(0, 0, 1), tilt + i * 0.16).add(at);
   }, (u) => scaleRgb(THONG, 1 + 0.25 * Math.sin(u * 12 + i))), 14, 6));
   const ties = [...wrap(knot, 0.0052, 0.2), ...wrap(V(0.0336, 0.073, -0.0745), 0.0045, 0.5), ...wrap(V(-0.0407, 0.077, -0.0735), 0.0045, -0.5)];
-  const ears = [ear, far].map((at, i) => closed(skin(12, 4, (u, v) => {
-    const q = u * Math.PI * 2;
-    return V(at.x + (i ? -1 : 1) * (0.0012 + 0.002 * v), at.y - 0.002 + Math.sin(q) * (0.0092 - 0.001 * v) + 0.005, at.z + Math.cos(q) * (0.0125 - 0.002 * v));
-  }, () => scaleRgb(HIDE, 0.9)), 12, 4));
+  const ears = [ear, far].map((at, i) => skin(10, 12, (u, v) => { // a tongue of the sole's own leather, turned up, with the thong through it
+    const wide = 0.0105 * Math.sqrt(Math.max(0.01, 1 - Math.max(0, v - 0.45) ** 2 * 3.3));
+    return V(at.x + (i ? -1 : 1) * (0.0052 - 0.0022 * v + 0.0006 * Math.sin(u * 9)), at.y - 0.0035 + 0.0195 * v, at.z + (u - 0.5) * 2 * wide);
+  }, (u, v) => scaleRgb(HIDE, (Math.hypot(u - 0.5, (v - 0.62) * 0.9) < 0.17 ? 0.3 : 1) * (0.84 + 0.2 * v))));
   const tilt = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateX(0.14).rotateZ(-0.1);
   return {
     parts: [p('leather', [top, bottom, ...side, ...ears].map(tilt)), p('leather', [...thongs, ...ties].map(tilt)), p('cloth', stitches.map(tilt))],
-    pose: { way: 'stand', spin: 'sway', from: -0.8, pitch: 0.5, fill: 1.2 }, size: 1.25, on: 'stone', lift: 0.006,
+    pose: { way: 'stand', spin: 'sway', from: -0.8, pitch: 0.5, fill: 1.2 }, size: 1.25, on: 'stone', lift: 0.02, alive: { parts: [0, 1, 2], way: 'tug', about: [0, 0, 0] },
   };
 }

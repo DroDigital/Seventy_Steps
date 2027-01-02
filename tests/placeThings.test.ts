@@ -17,19 +17,24 @@ const extent = (geos: readonly THREE.BufferGeometry[]): THREE.Vector3 => {
   return all.getSize(new THREE.Vector3());
 };
 
+/** What is carried on a shoulder and not in a hand: the last of the six from the camp, "corded in five places" and "longer than I am" (data/placePeople/old_one.ts). It never lies anywhere to be found. */
+const LONG: Readonly<Record<string, readonly [number, number]>> = { tent_cloth: [1.85, 2.1] };
+
 describe('the things of those who wait at the places', () => {
   it('each have a form, and no form is of a thing nobody has', () => {
     expect(Object.keys(PLACE_FORMS).sort()).toEqual(Object.keys(PLACE_THINGS).sort());
     for (const id of Object.keys(ERRANDS)) expect(isErrandForm(id), id).toBe(true);
   });
 
-  it('are whole, of a size to be carried in the hand, and coloured', () => {
+  it('are whole, of a size to be carried in the hand (the one on a shoulder longer than a man), and coloured', () => {
     for (const id of Object.keys(PLACE_THINGS)) {
       const form = errandForm(id, false);
       const size = extent(form.parts.map((q) => q.geo));
       const most = Math.max(size.x, size.y, size.z);
-      expect(most, id).toBeGreaterThan(0.03);
-      expect(most, id).toBeLessThan(0.4);
+      const [least, largest] = LONG[id] ?? [0.03, 0.4];
+      expect(most, id).toBeGreaterThan(least);
+      expect(most, id).toBeLessThan(largest);
+      if (LONG[id]) expect(PLACE_THINGS[id]!.poi, id).toBe('');
       for (const { geo } of form.parts) {
         const at = geo.getAttribute('position').array;
         expect(at.length, id).toBeGreaterThan(0);

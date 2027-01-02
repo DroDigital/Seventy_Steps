@@ -134,13 +134,14 @@ function sealLines(g: Game, long: boolean): Line[] {
   const lacking = ROADS.voices - who.length;
   const more = all.filter((w) => w.need === 'voices').slice(0, lacking > 0 ? (long ? MOST : 1) : 0);
   const words = all.find((w) => w.need === 'words');
+  const named = wordsHeard(g) || lacking <= 0; // (with seven to hear him, the lead goes to the doctor and names him: the page says no less)
   return [
     ...(long || !who.length ? [say(asked ? 'ways.kuranes' : 'ways.seven')] : []),
     ...(lacking < 0 ? [say('road.enough')] : []),
     ...(who.length ? [{ kind: 'names', bits: [{ text: `${who.map((id) => story(speakerDef(id)?.name ?? id)).join('. ')}.` }] } satisfies Line] : []),
     ...(lacking > 0 && who.length ? [say('ways.more', { n: inWords(lacking) })] : []),
     ...more.map((w) => wantLine(g, 'seal', w)),
-    ...(wordsKnown(g) ? [say('ways.wordsHave')] : !wordsHeard(g) || !words ? [say('ways.noWords')] : [wantLine(g, 'seal', words)]),
+    ...(wordsKnown(g) ? [say('ways.wordsHave')] : !named || !words ? [say('ways.noWords')] : [wantLine(g, 'seal', words)]),
   ];
 }
 

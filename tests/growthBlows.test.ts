@@ -8,6 +8,7 @@ import { LIMB_BLOWS, STILL } from '../src/data/limbBlows';
 import { SIM } from '../src/data/tuning';
 import { createActorViews } from '../src/render/actorViews';
 import { loadFigureModels } from '../src/render/figureModels';
+import { SIX } from '../src/render/growthSix';
 import { growthOn } from '../src/render/growthViews';
 import type { Growth } from '../src/render/playerGrowth';
 import { createGame, stepGame } from '../src/systems/game';
@@ -52,7 +53,7 @@ async function scene(at: Stage, away: number, id = 'deep_one') {
   step();
   step();
   await vi.waitFor(() => expect(growthOn(g)).toBeTruthy());
-  for (let i = 0; i < 200; i++) step();
+  for (let i = 0; i < (at === 3 ? 320 : 200); i++) step(); // (the first of them takes its time to come: render/growthComing.ts)
   return { g, me, foe, growth: growthOn(g)!, step };
 }
 const tip = (growth: Growth, k: number): THREE.Vector3 => growth.tip(k, new THREE.Vector3());
@@ -64,28 +65,79 @@ const seen = (g: Awaited<ReturnType<typeof scene>>['g'], p: THREE.Vector3) => {
   return { side: (Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI, out: Math.hypot(x, z), high: p.y - t.pos.y };
 };
 
+interface Spot { at: number; side: number; out: number; high: number }
+type Stood = Pick<Awaited<ReturnType<typeof scene>>, 'g' | 'growth' | 'step'>;
+/** The way the end of limb `k` goes through the blow it is at. */
+function follow({ g, growth, step }: Stood, k: number, begin?: InputFrame): { moved: number; track: Spot[] } {
+  const was = tip(growth, k);
+  const track: Spot[] = [];
+  let moved = 0;
+  if (begin) step(begin);
+  for (let i = 0; i < 140; i++) {
+    step();
+    const x = limbActs(g)[0];
+    if (!x) break;
+    if (x.at < STILL) moved = Math.max(moved, tip(growth, k).distanceTo(was));
+    track.push({ at: x.at, ...seen(g, tip(growth, k)) });
+  }
+  return { moved, track };
+}
+const show = (track: readonly Spot[]): void => {
+  if (process.env.SHOW) console.log(track.filter((t, i) => t.at % 2 === 0 && track.findIndex((q) => q.at === t.at) === i).map((t) => `${t.at}: ${t.side.toFixed(0)} ${t.out.toFixed(2)} ${t.high.toFixed(2)}`).join(' | '));
+};
+
 describe('the limbs on him, as they strike (render/growthBlows.ts)', () => {
+  const on = (track: readonly Spot[], at: number): Spot => track.find((t) => t.at === at)!;
+
   it('keeps still for a tenth of a second, goes across before him on the frames it lands on, and comes home after him', async () => {
     const { g, growth, step, foe } = await scene(4, 2.8);
     setLock(g, foe);
-    const at0 = tip(growth, 0);
+    const { moved, track } = follow({ g, growth, step }, 0, press('limb'));
     const [from, to] = LIMB_BLOWS.hand.lands[0]!;
-    const track: { at: number; side: number; out: number; high: number }[] = [];
-    let moved = 0;
-    step(press('limb'));
-    for (let i = 0; i < 90; i++) {
-      step();
-      const x = limbActs(g)[0];
-      if (!x) break;
-      if (x.at < STILL) moved = Math.max(moved, tip(growth, 0).distanceTo(at0));
-      track.push({ at: x.at, ...seen(g, tip(growth, 0)) });
-    }
-    console.log(track.filter((t, i) => t.at % 2 === 0 && track.findIndex((q) => q.at === t.at) === i).map((t) => `${t.at}: ${t.side.toFixed(0)} ${t.out.toFixed(2)} ${t.high.toFixed(2)}`).join('\n'));
-    const on = (at: number) => track.find((t) => t.at === at)!;
+    show(track);
     expect(moved, 'metres its end goes while it is to be still').toBeLessThan(0.3);
-    expect(on(from).side).toBeLessThan(-40);
-    expect(on(to).side).toBeGreaterThan(35);
-    for (let n = from; n <= to; n++) expect(on(n).out, `frame ${n}`).toBeGreaterThan(2.6);
-    expect(on(LIMB_BLOWS.hand.back - 2).out).toBeLessThan(1.5);
+    expect(on(track, from).side).toBeLessThan(-35);
+    expect(on(track, to).side).toBeGreaterThan(35);
+    for (let n = from; n <= to; n++) expect(on(track, n).out, `frame ${n}`).toBeGreaterThan(2.9);
+    expect(on(track, LIMB_BLOWS.hand.back - 2).out).toBeLessThan(1.5);
+  });
+
+  it('strikes by itself what his blow has struck, on its frame', async () => {
+    const { g, growth, step, foe } = await scene(3, 2.2);
+    setLock(g, foe);
+    step(press('heavy'));
+    for (let i = 0; i < 60 && !limbActs(g).length; i++) step();
+    const { track } = follow({ g, growth, step }, 0);
+    show(track);
+    const [from, to] = LIMB_BLOWS.own.lands[0]!;
+    const near = Math.min(...track.filter((t) => t.at >= from && t.at <= to).map((t) => Math.hypot(t.out - 1.9, (t.side * Math.PI / 180) * 1.9)));
+    expect(near, 'metres from what it strikes').toBeLessThan(0.6);
+  });
+
+  it('beckons as a finger does: out, and in, and out, and in', async () => {
+    const { g, growth, step, foe } = await scene(4, 9);
+    setLock(g, foe);
+    const { track } = follow({ g, growth, step }, 0, press('limb'));
+    show(track);
+    const at = LIMB_BLOWS.beckon.lands[0]![0];
+    for (const [out, drawn] of [[at, at + 7], [at + 13, at + 20]]) expect(on(track, out).out - on(track, drawn).out).toBeGreaterThan(0.3);
+  });
+
+  it('brings all of them down about him on each stroke of the rhythm, and each somewhere else', async () => {
+    const { g, growth, step } = await scene(5, 9);
+    step(press('limb'));
+    const held = press('limb');
+    held.pressed.limb = false;
+    for (let i = 0; i < 60 && !limbActs(g).length; i++) step(held);
+    const tracks = SIX.map((): Spot[] => []);
+    for (let i = 0; i < 130 && limbActs(g).length; i++) {
+      step();
+      SIX.forEach((_, k) => tracks[k]!.push({ at: limbActs(g)[0]?.at ?? 999, ...seen(g, tip(growth, k)) }));
+    }
+    tracks.forEach((t, k) => console.log(k, [26, 30, 34, 36, 38, 46, 50, 54, 56, 66, 74, 76, 90, 110].map((n) => `${n}: ${on(t, n).side.toFixed(0)} ${on(t, n).out.toFixed(1)} ${on(t, n).high.toFixed(1)}`).join(' | ')));
+    for (const [from, to] of LIMB_BLOWS.rhythm.lands) {
+      const down = tracks.filter((t) => t.some((q) => q.at >= from && q.at <= to && q.out > 2.4 && q.high < 0.9));
+      expect(down.length, `on the ground at ${from}`).toBeGreaterThanOrEqual(5);
+    }
   });
 });

@@ -20,7 +20,7 @@ import type { Growth } from './playerGrowth';
 export type Place = readonly [at: number, side: number, out: number, high: number, hold: number];
 
 export const LEAD = {
-  ahead: 4, // frames its end is asked for before it is to be there: so far the flesh is behind what it is asked
+  ahead: 1, // frames its end is asked for before it is to be there: so far the flesh is behind what it is asked
   sudden: 2.6,
   reach: 4.2, // its length at the most, of its own
   girth: { strikes: 1.55, lies: 1 },
@@ -42,11 +42,11 @@ export interface Mark { side: number; far: number; high: number }
 /** Across everything before him, from his left, where it comes out, to his right; over what it is meant for at the height of that. */
 function handWay(seed: number, mark: Mark | null): Place[] {
   const [from, to] = LIMB_BLOWS.hand.lands[0]!;
-  const [side, out] = [LIMBS.sweep, LIMB_BLOWS.hand.reach - 0.1];
+  const [side, out] = [LIMBS.sweep, LIMB_BLOWS.hand.reach + 0.35];
   const high = mark ? Math.min(1.8, Math.max(0.35, mark.high)) : LIMBS.high;
   const [a, b, c] = [own(seed, 1), own(seed, 2), own(seed, 3)];
   return [
-    [0, -72, 0.5, 0.62, 0], [STILL, -80, 0.5, 0.66, 0.9], [STILL + 5, -118 - 22 * a, 1.05 + 0.25 * b, 0.62 + 0.42 * c, 1], [from - 3, -98 - 8 * a, 2.5, high + 0.35 + 0.5 * c, 1],
+    [0, -72, 0.5, 0.62, 0], [STILL, -76, 0.5, 0.66, 0.1], [STILL + 5, -118 - 22 * a, 1.05 + 0.25 * b, 0.62 + 0.42 * c, 1], [from - 3, -96 - 8 * a, 2.9, high + 0.35 + 0.5 * c, 1],
     [from, -side, out, high + 0.22 * c, 1], [(from + to) / 2, 0, out + 0.1, high, 1], [to, side, out, high - 0.18 * c, 1], [to + 5, side + 34 + 12 * b, 2.7, 0.7 + 0.35 * a, 1],
     [to + 13, side + 18 * b, 1.9, 0.2, 0.9], [to + 24, 14 + 20 * a, 1.35, 0.1, 0.6], [to + 34, -48, 0.9, 0.3, 0.2], [LIMB_BLOWS.hand.back, -70, 0.6, 0.55, 0],
   ];
@@ -59,7 +59,7 @@ function ownWay(seed: number, mark: Mark | null): Place[] {
   const [a, b] = [own(seed, 1), own(seed, 2)];
   const over = 0.45 + 0.5 * Math.abs(a); // (now from high above, now flatter)
   return [
-    [0, -72, 0.5, 0.62, 0], [STILL - 1, -84, 0.55, 0.8, 0.9], [from - 4, side - 52 - 16 * b, far * 0.72 + 0.3, high + over, 1], [from, side - 5, far, high + 0.1, 1],
+    [0, -72, 0.5, 0.62, 0], [STILL - 1, -84, 0.55, 0.8, 0.2], [from - 4, side - 52 - 16 * b, far * 0.72 + 0.3, high + over, 1], [from, side - 5, far, high + 0.1, 1],
     [to, side + 7, far + 0.1, high - 0.2, 1], [to + 5, side + 24 + 14 * b, Math.max(0.8, far * 0.7), high * 0.55, 0.8], [LIMB_BLOWS.own.back - 3, -40, 0.8, 0.45, 0.25], [LIMB_BLOWS.own.back, -66, 0.6, 0.55, 0],
   ];
 }
@@ -70,7 +70,7 @@ function beckonWay(seed: number, mark: Mark | null): Place[] {
   const side = (mark?.side ?? 0) - 9 + 6 * own(seed, 1);
   const k = own(seed, 2);
   return [
-    [0, -72, 0.5, 0.62, 0], [STILL, -76, 0.5, 0.66, 0.9], [at - 6, side - 26, 0.95, 1.05, 1], [at, side, 1.6, 1.42 + 0.1 * k, 1], [at + 7, side + 4, 0.92, 1.92, 1], [at + 13, side - 5 * k, 1.55, 1.5, 1],
+    [0, -72, 0.5, 0.62, 0], [STILL, -76, 0.5, 0.66, 0.2], [at - 6, side - 26, 0.95, 1.05, 1], [at, side, 1.6, 1.42 + 0.1 * k, 1], [at + 7, side + 4, 0.92, 1.92, 1], [at + 13, side - 5 * k, 1.55, 1.5, 1],
     [at + 20, side + 6, 0.88, 1.86, 1], [at + 28, side - 18, 1.1, 1.0, 0.7], [at + 37, -52, 0.75, 0.6, 0.25], [LIMB_BLOWS.beckon.back, -70, 0.6, 0.55, 0],
   ];
 }
@@ -81,7 +81,7 @@ function raiseWay(seed: number, k: number): Place[] {
   const [a, b] = [own(seed, k * 5 + 1), own(seed, k * 5 + 2)];
   const side = [-22, -58, -96][k] ?? 0;
   return [
-    [0, -72, 0.5, 0.62, 0], [STILL, -78, 0.5, 0.64, 0.9], [at - 16, side - 20, 0.85, 1.5 + 0.2 * a, 1], [at - 8, side, 0.72 + 0.12 * b, 2.72 - 0.22 * k, 1], [at - 4, side + 6 * a, 0.62, 2.8 - 0.22 * k, 1],
+    [0, -72, 0.5, 0.62, 0], [STILL, -78, 0.5, 0.64, 0.2], [at - 16, side - 20, 0.85, 1.5 + 0.2 * a, 1], [at - 8, side, 0.72 + 0.12 * b, 2.72 - 0.22 * k, 1], [at - 4, side + 6 * a, 0.62, 2.8 - 0.22 * k, 1],
     [at, side * 0.7, 1.35, 0.9, 1], [at + 4, side * 0.6, 1.5 + 0.2 * b, 0.06, 1], [at + 40, side * 0.6 + 5 * a, 1.42, 0.05, 1], [at + 52, side, 1.0, 0.3, 0.4], [LIMB_BLOWS.shadows.back, -70, 0.6, 0.55, 0],
   ];
 }
@@ -90,7 +90,7 @@ function raiseWay(seed: number, k: number): Place[] {
 function rhythmWay(seed: number, k: number, lantern: boolean): Place[] {
   const beats = LIMB_BLOWS.rhythm.lands;
   const at = lantern && k === 0 ? LEAD.front : LEAD.round[k]!;
-  const way: Place[] = [[0, at, 0.5, 0.62, 0], [STILL, at, 0.5, 0.64, 0.7], [beats[0]![0] - 18, at - 22, 0.95, 1.1 + 0.2 * own(seed, k), 1]];
+  const way: Place[] = [[0, at, 0.5, 0.62, 0], [STILL, at, 0.5, 0.64, 0.15], [beats[0]![0] - 18, at - 22, 0.95, 1.1 + 0.2 * own(seed, k), 1]];
   beats.forEach(([from, to], n) => {
     const side = at + LEAD.turn * n + 7 * own(seed, k * 9 + n);
     const late = 0.9 * own(seed, k * 9 + n + 4);
