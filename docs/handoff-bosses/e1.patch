@@ -3302,10 +3302,10 @@ index 3439f0097..3735d818c 100644
        stepGame(g, emptyInput());
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..3ea8a8c4e
+index 000000000..95089963d
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
-@@ -0,0 +1,313 @@
+@@ -0,0 +1,321 @@
 +/**
 + * What is solid in a horror holds the investigator off; it does not hold him fast, drive him about or carry him away, and it does not keep the horror from whom it is after
 + * (docs/BOSS_SOLID.md, "nobody is trapped or shoved unfairly"; 2027-01-02, after two who set out to break it). Every one of these failed on the day it was written.
@@ -3566,29 +3566,37 @@ index 000000000..3ea8a8c4e
 +  });
 +
 +  it('what goes out from it over the ground does not set out beyond one who stands in a hollow within its rim', () => {
-+    for (const act of ['dirge', 'drumbeat']) {
-+      const { g, boss } = at('azathoth');
-+      const rim = g.ecs.c.body.get(boss)!.radius;
-+      for (let k = 0; k < 48; k++) { // a hollow in which nothing moves him
-+        put(g, boss, (k / 48) * Math.PI * 2, rim - 2.5);
-+        const was = { ...me(g).pos };
-+        for (let f = 0; f < 20; f++) {
-+          hush(g, boss);
-+          stepGame(g, emptyInput());
-+        }
-+        if (gone(me(g).pos, was) < 0.1) break;
++    // a hollow in which nothing moves him, wherever his parts leave one: fitted to his skin they leave two of some nine hundred places looked at
++    const stays = (k: number, back: number): ReturnType<typeof at> | undefined => {
++      const now = at('azathoth');
++      const { g, boss } = now;
++      put(g, boss, (k / 48) * Math.PI * 2, g.ecs.c.body.get(boss)!.radius - back);
++      const was = { ...me(g).pos };
++      for (let f = 0; f < 20; f++) {
++        hush(g, boss);
++        stepGame(g, emptyInput());
 +      }
-+      let hit = false;
++      return gone(me(g).pos, was) < 0.1 ? now : undefined;
++    };
++    const hollows = [2, 2.5, 3, 3.5].flatMap((back) => Array.from({ length: 48 }, (_, k) => [k, back] as const)).filter(([k, back]) => stays(k, back));
++    expect(hollows.length).toBeGreaterThan(0);
++    for (const act of ['dirge', 'drumbeat']) for (const [k, back] of hollows) {
++      const { g, boss } = stays(k, back)!;
++      const rim = g.ecs.c.body.get(boss)!.radius;
++      const far = (to: { x: number; z: number }): number => gone(to, g.ecs.c.transform.get(boss)!.pos);
++      let [hit, nearest] = [false, Infinity];
 +      g.events.on('Hit', (e) => void (e.attacker === boss && e.target === g.player.id && (hit = true)));
 +      startMove(g.ecs.c.actor.get(boss)!, act);
 +      let within = true;
 +      for (let f = 0; f < 240 && !hit; f++) {
 +        hush(g, boss);
 +        stepGame(g, emptyInput());
-+        within &&= gone(me(g).pos, g.ecs.c.transform.get(boss)!.pos) < rim;
++        within &&= far(me(g).pos) < rim;
++        for (const [m, mark] of g.ecs.c.mark) if (mark.owner === boss) nearest = Math.min(nearest, far(g.ecs.c.transform.get(m)!.pos) - mark.radius - far(me(g).pos));
 +      }
-+      expect(hit, act).toBe(true);
 +      expect(within, 'as he stood within it').toBe(true);
++      if (act === 'dirge') expect(hit, act).toBe(true); // (a wave all round)
++      else expect(nearest, act).toBeLessThan(0); // (spots, with ground between them that is left: the first ring of them lies where he stands, and not beyond him)
 +    }
 +  });
 +
