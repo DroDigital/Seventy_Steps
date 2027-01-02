@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { gnawed, HUES, paving, row, scree } from './common';
 
 const SAND: Vec3 = [0.66, 0.56, 0.42];
@@ -28,7 +29,7 @@ export function cylinderArchive(k: SceneKit): void {
   k.put('sc_dream_lamp', -3.8, 2.6, { glow: 'purple', s: 0.8 });
   k.put('sc_dream_lamp', -3.8, -2.6, { glow: 'purple', s: 0.8 });
   k.put('sc_dream_lamp', 5.4, -3.2, { glow: 'purple', s: 0.8 });
-  k.put('lb_sheets', -0.4, 0.8, { walk: true, face: 40, s: 1.4 });
+  k.put('lb_sheets', -0.4, 0.8, { y: -0.025, walk: true, face: 40, s: 1.4 });
   k.put('pd_pillar_fallen', 6.4, 3.4, { s: 1, face: 60, tint: BASALT, keep: 0.3 });
   k.chest(-3.8, 0);
   for (const [a, c] of [[1.6, 1], [3.4, -4.6], [3.4, 4.4]] as const) k.post(a, c);
@@ -68,8 +69,8 @@ export function lowDoors(k: SceneKit): void {
   k.glow(-3.4, 0, 'green', 0.6, 1);
   for (const [a, c, face] of [[-2, 3.3, 20], [-2, -3.4, 340], [0.4, 7.2, 300]] as const) k.put('sc_mummy', a, c, { face, s: 1.05 });
   k.put('ar_block', 1.6, -4.8, { face: 40, s: 0.95, tint: OCHRE, keep: 0.4 });
-  k.put('sh_altar', 1.8, 4.4, { face: 60, s: 0.62, tint: OCHRE, keep: 0.4 });
-  k.put('bowl', 1.8, 4.4, { y: 0.76, walk: true, s: 1.1 });
+  const altar = k.put('sh_altar', 1.8, 4.4, { face: 60, s: 0.62, tint: OCHRE, keep: 0.4 });
+  standOn(k, altar, 'bowl', 1.8, 4.4, { top: 0.744, walk: true, s: 1.1 });
   for (const c of [-1.8, 1.8]) k.put('wa_cur_brazier', 0.4, c, { s: 0.92 });
   k.put('px_serpent', 7.4, 7.8, { s: 0.5, face: 140, tint: OCHRE, keep: 0.3 });
   k.put('tr_pillar', 6.4, -6.2, { s: 1.1, tint: OCHRE, keep: 0.4 });
