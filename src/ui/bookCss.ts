@@ -27,7 +27,7 @@ export const bookCss = (): string => `
 [data-menu] .book .step{font-size:1.16em;line-height:calc(var(--rule)/1.16);color:${BLOOD};-webkit-text-stroke:.016em ${BLOOD}}
 [data-menu] .book .step.stands>span{background:${FLOURISH} no-repeat 0 82%/100% .34em}
 [data-menu] .book .step s{color:#6d3a30;-webkit-text-stroke:0}
-[data-menu] .book .step.slipped s{padding:0 .5em;margin:0 -.5em;background-image:${RULED}}
+[data-menu] .book .step.slipped s{padding:0 .5em;margin:0 0 0 -.5em;background-image:${RULED}}
 [data-menu] .book .step small{font-size:.74em;-webkit-text-stroke:0}
 [data-menu] .book .whose{margin-bottom:var(--rule)}
 [data-menu] .book .pagefoot{margin-top:var(--rule);padding-top:.18em;border-top:.06em solid #2a2148a6;text-indent:0}

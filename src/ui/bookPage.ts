@@ -19,7 +19,7 @@ import { typeset } from './typeset';
 
 /** The ink of a word of which so much is left: brown and thin, but dark enough to be read on the paper when nothing is. */
 const FULL = [38, 31, 44] as const;
-const PALE = [106, 76, 42] as const;
+const PALE = [100, 71, 39] as const;
 export const inkOf = (left: number): string => `rgb(${FULL.map((c, i) => Math.round(PALE[i]! + (c - PALE[i]!) * Math.max(0, Math.min(1, left)))).join(',')})`;
 
 /** How much of each word is left, where so much is left of the line: the ink goes from its end, and one word is between. */

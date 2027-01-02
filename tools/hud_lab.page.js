@@ -140,14 +140,9 @@ export async function startLab() {
   l.choose = (times) => { for (let i = 0; i < times; i++) nextLanternOil(l.g); };
   l.pour = (id) => { l.g.player.lantern.pouring = id; pourLantern(l.g); };
   l.mind = (sanity) => Object.assign(l.g.mind, { sanity, band: BANDS.find(([, floor]) => sanity > floor)[0] });
-  l.grown = () => { // every level there is, bought
-    const levels = { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max };
-    Object.assign(g.player.levels, levels);
-    g.ecs.c.health.get(g.player.id).max = healthAt(levels.vigour);
-    g.ecs.c.stamina.get(g.player.id).max = staminaAt(levels.endurance);
-  };
   l.body = (hp, stamina) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; h.hp = hp * h.max; if (stamina !== undefined) s.value = stamina * s.max; };
-  l.grown = (vigour, endurance) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; Object.assign(l.g.player.levels, { vigour, endurance }); h.max = h.hp = 160 + 16 * vigour; s.max = s.value = 100 + 8 * endurance; };
+  /** Bought so far: every level there is, unless it is said how many. */
+  l.grown = (vigour = LEVELS.vigour.max, endurance = LEVELS.endurance.max) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; Object.assign(l.g.player.levels, { vigour, endurance }); h.max = h.hp = healthAt(vigour); s.max = s.value = staminaAt(endurance); };
   /** A blow taken or dealt, told as combat.ts tells it. */
   l.hit = (attacker, target, damage, outcome = 'hit', more = {}) => { const h = l.g.ecs.c.health.get(target); if (h) h.hp = Math.max(0, h.hp - damage); l.g.events.emit('Hit', { attacker, target, damage, outcome, move: 'light1', at: { ...l.g.ecs.c.transform.get(target).pos }, ...more }); };
   /** A creature `ahead` paces before the investigator and `right` of them, hunting them (or not). */

@@ -94,7 +94,7 @@ export const GENERAL_TALK: ThreeTongues = {
     "Don't look. Has it gone? The moth?": "Nicht hinsehen. Ist sie weg? Die Motte?",
     "Sub-lieutenant. I'm to be a captain, after one more campaign. Is there one?": "Unterleutnant. Ich werde Hauptmann, nach noch einem Feldzug. Gibt es einen?",
     "Eyes front. Eyes front.": "Augen geradeaus. Augen geradeaus.",
-    "Chin up. Paws together. They ARE together.": "Kinn hoch. Pfoten zusammen. Sie SIND zusammen.",
+    "Chin up. Paws together. They are together.": "Kinn hoch. Pfoten zusammen. Sie SIND zusammen.",
     "A very small cat is standing to attention. There is a moth.": "Ein sehr kleiner Kater steht stramm. Da ist eine Motte.",
   },
 
@@ -188,7 +188,7 @@ export const GENERAL_TALK: ThreeTongues = {
     "Don't look. Has it gone? The moth?": "Ne regardez pas. Il est parti ? Le papillon ?",
     "Sub-lieutenant. I'm to be a captain, after one more campaign. Is there one?": "Sous-lieutenant. Je serai capitaine, après encore une campagne. Il y en a une ?",
     "Eyes front. Eyes front.": "Regard droit devant. Droit devant.",
-    "Chin up. Paws together. They ARE together.": "Menton haut. Pattes jointes. Elles SONT jointes.",
+    "Chin up. Paws together. They are together.": "Menton haut. Pattes jointes. Elles SONT jointes.",
     "A very small cat is standing to attention. There is a moth.": "Un tout petit chat est au garde-à-vous. Il y a un papillon de nuit.",
   },
 
@@ -282,7 +282,7 @@ export const GENERAL_TALK: ThreeTongues = {
     "Don't look. Has it gone? The moth?": "No mire. ¿Se ha ido? ¿La polilla?",
     "Sub-lieutenant. I'm to be a captain, after one more campaign. Is there one?": "Subteniente. Voy a ser capitán, después de una campaña más. ¿Hay alguna?",
     "Eyes front. Eyes front.": "Vista al frente. Vista al frente.",
-    "Chin up. Paws together. They ARE together.": "Barbilla alta. Patas juntas. Ya ESTÁN juntas.",
+    "Chin up. Paws together. They are together.": "Barbilla alta. Patas juntas. Ya ESTÁN juntas.",
     "A very small cat is standing to attention. There is a moth.": "Un gato muy pequeño está en posición de firmes. Hay una polilla.",
   },
 };

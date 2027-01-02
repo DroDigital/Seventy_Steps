@@ -55,11 +55,10 @@ const STATES = {
   critical_none: { place: 'street', run: async (l) => { l.body(0.12, 0.6); l.g.player.reagent = 0; await l.wait(700); } },
   winded: { place: 'street', run: async (l) => { l.body(1, 0.12); l.g.player.winded = true; await l.wait(500); } },
   overdrawn: { place: 'street', run: async (l) => { l.body(0.8, -0.18); l.g.player.winded = true; await l.wait(500); } },
-  grown: { place: 'night', run: async (l) => { l.grown(30, 30); l.body(0.78, 0.7); Object.assign(l.g.player, { reagent: 10, reagentMax: 10, laudanum: 5, oil: 5, rounds: 24, echoes: 128450 }); l.g.mind.insight = 27; await l.wait(600); } },
+  grown: { place: 'night', run: async (l) => { l.grown(); l.body(0.78, 0.7); Object.assign(l.g.player, { reagent: 10, reagentMax: 10, laudanum: 5, oil: 5, rounds: 24, echoes: 128450 }); l.g.mind.insight = 27; await l.wait(600); } },
   uneasy: { place: 'dream', run: async (l) => { l.mind(58); await l.pass(6); } },
   fractured: { place: 'dream', run: async (l) => { l.mind(33); await l.pass(7); } },
   fractured_deep: { place: 'dream', run: async (l) => { l.mind(18); l.g.player.laudanum = 0; await l.pass(7); } },
-  full_grown: { place: 'night', run: async (l) => { l.grown(); l.body(0.8, 0.7); await l.wait(900); } }, // (every level bought: the two vessels at their longest)
   unmoored: { place: 'lattice', run: async (l) => { l.mind(9); l.body(0.7, 0.8); await l.pass(9); }, strip: { at: [0, 150, 300, 450, 600, 750, 900, 1050, 1400, 1800, 2400, 3000], clip: TOP_LEFT, rate: 0.5, before: async (l) => { l.mind(9); await l.pass(9); }, go: () => undefined } },
   jolt: { place: 'dream', run: async (l) => { l.mind(76); await l.pass(3); await l.lose(24); await l.wait(220); }, strip: { at: [0, 100, 250, 400, 550, 700, 850, 1000, 1150, 1300, 1600, 2000], clip: TOP_LEFT, before: async (l) => { l.mind(76); await l.pass(3); }, go: (l) => l.lose(24) } },
   breaking: { place: 'dream', run: async (l) => { l.mind(44); await l.pass(6); await l.lose(8); await l.wait(700); }, strip: { at: [0, 100, 250, 400, 550, 700, 850, 1000, 1150, 1300, 1600, 2000], clip: TOP_LEFT, before: async (l) => { l.mind(44); await l.pass(6); }, go: (l) => l.lose(8) } },

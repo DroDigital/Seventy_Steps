@@ -4,7 +4,6 @@ import { emptyInput, type InputFrame } from '../src/core/input';
 import { FORMATIONS, LIMB_BLOWS, LIMBS } from '../src/data/limbBlows';
 import { armedMoves, WEAPON_IDS, WEAPONS } from '../src/data/weapons';
 import type { Game, GameEvents } from '../src/systems/components';
-import { START_SIGN } from '../src/data/tuning';
 import { spawnCreature } from '../src/systems/creatures';
 import { createGame, stepGame } from '../src/systems/game';
 import { inLine, isCalled, isHeldDown, isKin, limbActs, rhythmRests } from '../src/systems/limbs';
@@ -24,7 +23,7 @@ interface Ring { g: Game; me: Entity; foe: Entity; hits: GameEvents['Hit'][]; re
 /** The arena, with what has been told written into it, so that he can be at a stage there; and one creature `away` metres before him. */
 function ring(stage: Stage, id = 'deep_one', away = 2.4, rest: 'stands' | 'wild' = 'stands'): Ring {
   const g = createGame({ bare: true, creature: id, luck: false });
-  const told = createOverworld(START_SIGN);
+  const told = createOverworld('arkham');
   g.overworld = told;
   setStage(g, stage);
   const c = g.ecs.c;
@@ -107,7 +106,7 @@ describe('the limbs on the investigator, in a fight (docs/OUTSIDENESS.md 7.3)', 
   it('A Hand That Is Not a Hand: across everything before him within its reach, two of the mind, and what it breaks the weapon finds', () => {
     const r = ring(4, 'deep_one', 3.0);
     const c = r.g.ecs.c;
-    const other = spawnCreature(r.g, 'deep_one', { x: 1.6, y: 0, z: 2.6 });
+    const other = spawnCreature(r.g, 'deep_one', { x: 1.6, z: 2.6, yaw: 0 })!;
     Object.assign(c.brain.get(other)!, { cooldown: 1e6, speed: 0 });
     for (const e of [r.foe, other]) c.health.get(e)!.hp = c.health.get(e)!.max = 1000;
     setLock(r.g, r.foe);
@@ -156,6 +155,7 @@ describe('the limbs on the investigator, in a fight (docs/OUTSIDENESS.md 7.3)', 
 
   it('beckons a lesser foe he has locked on, which comes, does not strike, and arrives open', () => {
     const r = ring(4, 'deep_one', 9, 'wild');
+    r.g.ecs.c.brain.get(r.foe)!.cooldown = 60; // (nothing of its own is in the air yet)
     setLock(r.g, r.foe);
     ask(r, 22);
     expect(isCalled(r.g, r.foe)).toBe(true);
@@ -209,7 +209,7 @@ describe('the limbs on the investigator, in a fight (docs/OUTSIDENESS.md 7.3)', 
 
   it('keeps the Walpurgis-Rhythm at the last stage, held: three strokes all round him, and not again for a while', () => {
     const r = ring(5, 'deep_one', 2);
-    const behind = spawnCreature(r.g, 'deep_one', { x: 0, y: 0, z: -2.6 });
+    const behind = spawnCreature(r.g, 'deep_one', { x: 0, z: -2.6, yaw: 0 })!;
     Object.assign(r.g.ecs.c.brain.get(behind)!, { cooldown: 1e6, speed: 0 });
     for (const e of [r.foe, behind]) r.g.ecs.c.health.get(e)!.hp = r.g.ecs.c.health.get(e)!.max = 1000;
     const keep = (): void => {
@@ -254,15 +254,17 @@ describe('the limbs on the investigator, in a fight (docs/OUTSIDENESS.md 7.3)', 
   it('a band that has not seen him walks away in a line, to the southeast, at the last stage and no other', () => {
     for (const stage of [4, 5] as const) {
       const r = ring(stage, 'ghoul', 14);
-      const more = [2, 4, 6].map((x) => spawnCreature(r.g, 'ghoul', { x, y: 0, z: 15 }));
+      const more = [2, 4, 6].map((x) => spawnCreature(r.g, 'ghoul', { x, z: 15, yaw: 0 })!);
       const band = [r.foe, ...more];
-      for (const e of [...r.g.ecs.c.brain.keys()]) if (!band.includes(e)) r.g.ecs.despawn(e);
       for (const e of band) {
         const br = r.g.ecs.c.brain.get(e)!;
         Object.assign(br, { cooldown: 0, speed: 2, def: { ...br.def, params: { ...br.def.params, aggro: 6 } } }); // (the arena is small, and they would have seen him)
       }
       const from = band.map((e) => ({ ...r.g.ecs.c.transform.get(e)!.pos }));
-      steps(r.g, FORMATIONS.every * 2 + 400);
+      for (let i = 0; i < FORMATIONS.every * 2 + 400; i++) {
+        for (const e of [...r.g.ecs.c.brain.keys()]) if (!band.includes(e)) r.g.ecs.despawn(e); // (nobody else comes)
+        steps(r.g, 1);
+      }
       if (stage === 4) {
         expect(inLine(r.g)).toEqual([]);
         continue;

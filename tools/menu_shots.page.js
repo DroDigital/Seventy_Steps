@@ -366,6 +366,8 @@ export async function startLab() {
   /** Two people are answered well; and a night is slept. */
   const eased = () => { keepGood(g, replyKey('herrero', 'bottle', 'pour_away')); keepGood(g, replyKey('gilman', 'sleep', 'sit_up')); };
   const slept = () => void letGo(g);
+  /** Everything that moves by itself on the page stands as it is so many milliseconds after it was opened. */
+  const stopAt = (ms) => document.getAnimations().forEach((a) => { if (a.effect?.target?.closest?.('.ways')) { a.pause(); a.currentTime = ms; } });
   /** One of those saves, with nothing open. */
   const saved = (which) => { spoilt = true; waysSave(g, which); g.overworld.told.delete(PALED); };
   /** The menu of the Court's own Elder Sign, for one of them. */
@@ -383,5 +385,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { LANTERN_OIL_IDS, ways, book, eased, slept, saved, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { LANTERN_OIL_IDS, ways, book, eased, slept, stopAt, saved, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

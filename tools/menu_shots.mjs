@@ -70,8 +70,10 @@ const STATES = {
   book_loose: (l) => l.book('book_loose'),
   book_copy: async (l) => { await l.book('book_copy'); l.foot(); await l.wait(300); },
   book_goes: async (l) => { await l.book('book_signed', 'open', l.eased); await l.wait(3600); }, // what has changed since it was last held open changes before his eyes: here it has
-  book_goes_first: (l) => l.book('book_signed', 'open', l.eased, 150), // ...and here it has not yet
-  book_goes_half: (l) => l.book('book_signed', 'open', l.eased, 900),
+  book_goes_0: async (l) => { await l.book('book_signed', 'open', l.eased, 60); l.stopAt(600); }, // ...and here it has not yet; and a row of it
+  book_goes_1: async (l) => { await l.book('book_signed', 'open', l.eased, 60); l.stopAt(1900); },
+  book_goes_2: async (l) => { await l.book('book_signed', 'open', l.eased, 60); l.stopAt(2700); },
+  book_goes_3: async (l) => { await l.book('book_signed', 'open', l.eased, 60); l.stopAt(3500); },
   book_slipped: async (l) => { await l.book('book_loose', 'open', l.slept); await l.wait(2600); }, // a step that let go in the night
   book_none: async (l) => { await l.book('book_none', 'none'); }, // and the journal before there is anything in it
   book_lines: async (l) => { await l.book('book_pale'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); }, // (it opens at its end)

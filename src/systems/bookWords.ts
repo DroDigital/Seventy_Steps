@@ -91,7 +91,7 @@ function sinceWhen(line: Line): string | undefined {
     else if (names.length) said.push(t('book.since.some'));
   }
   for (const kind of ['declined', 'laid'] as const) if (was.some((w) => w?.kind === kind)) said.push(t(`book.since.${kind}`));
-  return said.length ? [...said, t('book.since.pale')].join(' ') : undefined;
+  return said.length ? [...said, t('book.since.pale').replaceAll(' ', '\u00a0')].join(' ') : undefined;
 }
 
 const inkOf = (l: Line): number => (l.step || l.struck || !l.weight ? 1 : l.left / l.weight);
