@@ -3495,7 +3495,7 @@ index 3439f0097..429a282fd 100644
        stepGame(g, emptyInput());
 diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
 new file mode 100644
-index 000000000..c39a94d7f
+index 000000000..02b91a21c
 --- /dev/null
 +++ b/tests/bossSolidFair.test.ts
 @@ -0,0 +1,333 @@
@@ -3603,8 +3603,8 @@ index 000000000..c39a94d7f
 +      const { g, boss } = at('hastur');
 +      const him = g.ecs.c.transform.get(boss)!;
 +      him.yaw = him.prevYaw = 0;
-+      const mid = fence(g, boss, 6, 1.1, Math.PI / 4, Math.PI * 1.75, 19, (post) => post > 15); // (its trunk before him and to one side of him, thin limbs to the other, and a gap away from it, where the pillar is)
-+      g.world.colliders = [{ kind: 'box', min: { x: mid.x - 1, y: -1, z: mid.z + 0.5 }, max: { x: mid.x + 1, y: 8, z: mid.z + 3 } }];
++      const mid = fence(g, boss, 6, 1.1, Math.PI / 4, Math.PI * 1.75, 19, (post) => post > 12); // (its trunk before him and to one side of him, thin limbs to the other, and a gap away from it, where the pillar is)
++      g.world.colliders = [{ kind: 'box', min: { x: mid.x - 1, y: -1, z: mid.z + 0.8 }, max: { x: mid.x + 1, y: 8, z: mid.z + 3 } }];
 +      Object.assign(me(g), { pos: { ...mid, y: 0 }, prev: { ...mid, y: 0 } });
 +      let nearest = Infinity;
 +      for (let f = 0; f < 300; f++) {
