@@ -165,7 +165,7 @@ What each does it does **within the light** (`LANTERN_OILS[id].reach`, six to se
 | Oil | From | Its flame and light | What it does in the light |
 |---|---|---|---|
 | **Olibanum** (45 s) | *Through the Gates of the Silver Key* ("the hypnotic fumes of olibanum"); *Cool Air* (Muñoz's "Egyptian incense") | rose-gold, slow, with pale wisps of incense that hang; motes that lift | mends the investigator, a companion and allies |
-| **Expedition petrol** (40 s) | *At the Mountains of Madness* ("the plain and familiar one of common petrol—every-day gasoline") | fierce and white, sooty at the tip, it throws sparks; hard shadows | sears every foe in it, a little at a time; those weak to fire more |
+| **Expedition petrol** (40 s) | *At the Mountains of Madness* ("the plain and familiar one of common petrol—every-day gasoline") | fierce and white, sooty at the tip, it throws sparks; hard shadows | sears every foe in it, a little at a time, those weak to fire more; and fills its gauge of fire, so that what stays in the light takes fire |
 | **Sanctuary oil** (75 s) | *The Haunter of the Dark*: the crowd round the church on Federal Hill with candles and lamps, "a guard of light to save the city from the nightmare that stalks in darkness" | clear gold, tall and still, the widest pool, an altar's dust in it | what fears the light will not come into it; the mind loses less |
 | **Oil from under Kingsport** (75 s) | *The Festival*: "a wide oily river", and the "sick greenish flame ... casting no shadows as healthy flame should" | low, cold, greenish; a light without shadows, in which no mote stirs | foes see him later and from less far |
 | **Oil of Ibn Ghazi** (75 s) | *The Dunwich Horror*: the powder that makes the unseen "shew up", ground into lamp oil | violet, over a light like silver, with grey motes hanging in it | what is unseen is seen, what lies in wait is flushed out, and what stands bared takes blows harder |
@@ -180,6 +180,8 @@ fire that lies on the skin, and a lick climbing out of the skin a little to one 
 so that what stands in the light is never quite out, and is never hidden. They are the world's own fires (`render/looseFires.ts`, the forms `mantle` and `lick`), they lie on the model's own mesh and stay on the limb they burn as its bones move (`render/models/modelPlaces.ts`; laid on the capsules a blow is measured against, they stood a hand's breadth off a Gug's shoulder), and a
 sizzle is heard now and then. (A single tongue to a place looked like a candle stuck on him.) A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
 Nor does it bear down on anyone: a horror's stance and a foe's balance are whole again in it as soon as without it.
+
+Since 2027-01-02 it also fills the foe's gauge of fire, 6 at every bite (docs/AFFLICTIONS.md, "Your own fire"): an ordinary foe is alight after eight or nine seconds in it, and a horror about once in a flask. In rain it sears and fills nothing. And its heat is felt: by petrol's light the cold of the mountains fills his own gauge of frost a third as fast.
 
 ### What Ibn Ghazi's light lays bare
 

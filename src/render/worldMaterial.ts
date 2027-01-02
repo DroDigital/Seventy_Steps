@@ -13,6 +13,7 @@ import { generateTexture, texelsOf, UV_PER_TEXTURE, type TextureKind } from './t
 import { FOLIAGE_UV, foliageSheet } from './textureFoliage';
 import { packHeight, RELIEF } from './relief';
 import { reliefSlot, reliefUniforms } from './reliefAtlas';
+import { VEILED } from './blend';
 import { nearReach, nearUniforms } from './nearUniforms';
 import { snowUniforms } from './snowUniforms';
 import { trample } from './trample';
@@ -425,6 +426,9 @@ export function createWorldMaterial(o: WorldMaterialOptions): THREE.ShaderMateri
       // The target's alpha marks creatures and anomaly colours for the post pass: glass must preserve it.
       blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     });
+  }
+  if (o.form) { // (a ribbon is partly there, and lies over what is behind it: shaders/formRibbon.ts)
+    Object.assign(material, { transparent: true, ...VEILED, depthWrite: false, forceSinglePass: true });
   }
   if (o.wake) Object.assign(material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); // (an inscription lies flat on the stone it is cut in, drawn nearer than it is: render/inscribe.ts)
   material.userData.emissive = o.emissive ?? 0;

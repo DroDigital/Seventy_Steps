@@ -16,6 +16,7 @@ import { SIM } from '../../data/tuning';
 import type { Game } from '../../systems/components';
 import { moveDef } from '../../systems/actions';
 import { isPilot, pilotOf } from '../../systems/seats';
+import { fadeAils } from '../ailShown';
 import type { Blood } from '../blood';
 import { bladeLine } from '../drawnBlade';
 import type { BonePlaces, Doll } from '../physics/doll';
@@ -403,6 +404,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
           const { row } = h;
           layGore(h.gore, row, 0);
           row[0] = Math.max(0, row[0] - dt * 8); // the flash of the blow
+          fadeAils(row, dt);
           row[2] = r.gone;
           row[3] = -smooth((time - r.since) / DOLL.eyes); // its eyes go out
           const at = put(model, skin, row[12], row[13], row[14], h.gore.left);

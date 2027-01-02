@@ -19,6 +19,7 @@ export interface Toss {
 
 export const MATTER_OF: Readonly<Record<LootId, LootMatter>> = {
   reagent: 'glass', laudanum: 'glass', oil: 'glass', rounds: 'brass', copper: 'crystals', verdigris: 'crystals', potash: 'crystals',
+  leech: 'glass', aconite: 'glass', phosphorus: 'glass', rime: 'glass', moontree: 'glass',
   olibanum: 'glass', petrol: 'tin', sanctuary: 'glass', river: 'glass', ghazi: 'glass', dothur: 'glass',
   gold: 'gold', ruby: 'gem', leaf: 'leaf', star_stone: 'stone', shard: 'shard',
 };
@@ -47,6 +48,11 @@ export const LOOT_HUES: Readonly<Record<LootId, Rgb>> = {
   copper: [0.2, 0.56, 1],
   verdigris: [0.34, 0.9, 0.62],
   potash: [0.76, 0.38, 1],
+  leech: [0.92, 0.2, 0.17], // the weapon oils: each its affliction's colour (data/afflictions.ts)
+  aconite: [0.66, 0.9, 0.2],
+  phosphorus: [1, 0.56, 0.2],
+  rime: [0.58, 0.86, 1],
+  moontree: [0.7, 0.48, 0.96],
   olibanum: [1, 0.64, 0.52], // the lantern's oils in their flames' colours
   petrol: [1, 0.95, 0.8],
   sanctuary: [1, 0.85, 0.44],

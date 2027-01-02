@@ -11,6 +11,7 @@ import { FILM_EYES_FORM, FILM_EYES_FRAG, FILM_EYES_HEAD, FILM_EYES_LIGHT } from 
 
 import { FIGURE_LIFE, GLOW_FORM, GLYPH_WAKE, HDR } from '../../data/fxTuning';
 import { WIND } from '../../data/windTuning';
+import { HALF_RIM } from '../../data/creatureFx';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
 import { PUDDLE, RAIN } from '../../data/rainTuning';
@@ -37,6 +38,7 @@ import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
 import { FIGURE_STAIN_FRAG, FIGURE_STAIN_HEAD, FIGURE_STAIN_PLACE, FIGURE_STAIN_VARY } from './figureStain';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
+import { AILED_FIGURE_FRAG, AILED_FIGURE_HEAD, AILED_GLSL } from './ailed';
 import { FIGURE_WOUNDS_FRAG, FIGURE_WOUNDS_HEAD } from './figureWounds';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
@@ -96,6 +98,10 @@ void gouraud(vec3 wn, vec3 at, vec3 moon, vec3 tint) {
 `;
 
 export const WORLD_VERT = /* glsl */ `
+#ifdef BLADE_OIL
+varying vec3 vBlade; // where on the weapon, for the oil on its steel (shaders/ailed.ts)
+uniform vec2 uOilSpan; // where its steel begins and ends, in its own frame
+#endif
 ${SPACE_GLSL}
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
@@ -280,6 +286,9 @@ ${MOVE_APPLY_GLSL}
   wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
   vWorld = wp.xyz;
+#ifdef BLADE_OIL
+  vBlade = vec3((uOilSpan.x - position.y) / max(uOilSpan.x - uOilSpan.y, 0.01), uOilSpan.x - position.y, position.z);
+#endif
 #ifdef NEAR_CUT
   vNearCut = aNearCut;
 #endif
@@ -388,6 +397,7 @@ uniform vec2 uGaze;
 ${FIGURE_STAIN_HEAD}
 ${FIGURE_WOUNDS_HEAD}
 ${FIGURE_STONE_HEAD}
+${AILED_FIGURE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
 #ifdef FINE
@@ -487,6 +497,9 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
+#if defined(CREATURE_MODEL) || defined(FIGURE_STONE)
+${AILED_GLSL}
+#endif
 ${LANTERN_PAINT_GLSL}
 ${LANTERN_MARCH_GLSL}
 ${SNOW_FRAG}
@@ -1232,7 +1245,8 @@ ${FIGURE_STONE_LIT}
   col *= 1.0 - 0.8 * metal;
 #endif
 #ifdef CREATURE_FORM
-  formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+  float veiled = formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
+  if (veiled < 0.02) discard;
 #endif
 #ifdef SKIN_GLOBE
 ${GLOBE_FRAG}
@@ -1265,6 +1279,7 @@ ${GLOBE_ORB}
     col += uInkGlow * wakes * (core * 0.9 + tex * (0.3 * came.b + 0.7 * came.b * came.b)) + wakes * vec3(2.5, 2.35, 2.1) * core * core * core;
   }
 #endif
+${AILED_FIGURE_FRAG}
 #if defined(CREATURE_MODEL)
   // (what a body has of its own light is on its page: a blow's flash is no lamp)
 #elif defined(PANES)
@@ -1400,6 +1415,12 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
     alpha += ${LEAF_MARK.toFixed(2)};
 #endif
   }
+#if defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
+  alpha = pow(veiled, VEIL_THINS) * (1.0 - uGhost); // (laid over what is behind it: render/blend.ts VEILED)
+#elif defined(HALF_SEEN)
+  float turned = 1.0 - abs(dot(n, toEye));
+  alpha = min(1.0, (1.0 - uGhost) * (1.0 + ${HALF_RIM.toFixed(2)} * uGhost * turned * turned)); // (so is a body that is half there, and the more where it turns from the eye, as of a jelly or a film one sees more there: render/halfSeen.ts)
+#endif
 #endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);

@@ -5,7 +5,7 @@
 
 import { OPENING_CAST } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { hasVoice, kept } from './keep.ts';
+import { hasVoice, kept, strikes } from './keep.ts';
 
 const entities = kept('entities');
 const arenas = kept('arenas');
@@ -22,6 +22,9 @@ const bossTracks = kept('bossTracks');
 
 /** The keyed tables of creatures: each keyed by an entity id (a variant key `id#eldritch` keeps with its id). */
 const byEntity = (file: string, decl: string, mustRemove = true): PruneRule => ({ file, decl, shape: 'properties', keep: entities, mustRemove });
+
+/** The tables of blows, each keyed by a blow's own id. */
+const byBlow = (file: string, decl: string): PruneRule => ({ file, decl, shape: 'properties', keep: strikes });
 
 /** The entity tables: each `tier(…, [ { id, regions, … } ])`. A creature the demo keeps keeps only the regions the demo keeps. */
 const tier = (file: string, decl: string): PruneRule[] => [
@@ -69,6 +72,12 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/bossAttackTheme.ts', 'BOSS_ATTACK_THEME'),
   byEntity('src/data/bossStanding.ts', 'BOSS_STANDING'),
   byEntity('src/data/bossAuras.ts', 'BOSS_AURAS'),
+  byEntity('src/data/affinities.ts', 'AFFINITIES'), // (2026-12-29: what each is weak to and what it turns)
+  ...['BLEEDS', 'POISONS', 'BURNS', 'FREEZES', 'MADDENS'].map((decl) => byBlow('src/data/blowAfflictions.ts', decl)), // (what each blow leaves on him)
+  byBlow('src/data/grips.ts', 'GRIPS'),
+  byBlow('src/data/holdTuning.ts', 'HOLD_COILS'),
+  byEntity('src/data/foeNerve.ts', 'NERVE'),
+  byEntity('src/data/gripPaths.ts', 'GRIP_PATHS'),
   byEntity('src/data/foeBlows.ts', 'FOE_BLOWS'),
   byEntity('src/data/foeBlows.ts', 'OWN_BLOWS', false), // (a line for each of their attacks)
   byEntity('src/data/eyeLights.ts', 'EYE_LIGHTS'), // whose eyes are lit (2027-01-01)

@@ -68,6 +68,7 @@ describe("the lantern's shafts in the mist (round 116)", () => {
     'a thing in a film': /^(FINE|FINE_PAGE|FILM|SURF_MIRROR|SCANNED|SHEET|INKED)$/,
     'the land, near': /^(SNOW|SNOW_ALONE|LAID_GROUND|SHORE|NEAR_SHADE)$/,
     'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|WAKE|NEAR_SHADE)$/,
+    'a blade with an oil on it': /^(FIGURE_|FITTED_|PLAYER_|BLADE_OIL$)/, // (2026-12-29: shaders/ailed.ts)
     'a mirror': /^SURF_MIRROR$/,
     'a globe': /^GLOBE_ORB$/,
   };

@@ -83,6 +83,8 @@ export function shotSystem(g: Game): void {
   }
 }
 
+const LEAD = ['shot'] as const; // (a silver round in what silver hurts is not turned as a ball is)
+
 /** Whether silver hurts `target` more than lead does. */
 export const silverHurts = (g: Game, target: Entity): boolean => !!defOf(g, target)?.weak?.includes('silver');
 
@@ -113,5 +115,5 @@ function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow 
   const weight = share * bite * keen;
   const damage = (mine ? shotDamage(shot.damage, d, level) : shot.damage) * weight;
   const kept = mine ? falloff(d, level) : 1;
-  return { target, blow: { damage, ...(mine && { edge: gunEdge(level) }), poise: shot.poise * kept * weight, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true, ...(keen > 1 && { keen: true }), ...(bites && { silver: true }) } };
+  return { target, blow: { damage, ...(mine && { edge: gunEdge(level) }), poise: shot.poise * kept * weight, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true, ...(!bites && { kinds: LEAD }), ...(!mine && shot.carries && { carries: shot.carries }), ...(keen > 1 && { keen: true }), ...(bites && { silver: true }) } };
 }

@@ -7,6 +7,7 @@ import { pose, type PoseInput } from '../src/render/poses';
 import { cadence } from '../src/render/stridePhase';
 import { armRange } from './armRange';
 import { STILL } from './figureSkinPoses';
+import { playedMoves } from './heldPoses';
 
 /** A blow's quickest frames may ask a hair more of a joint than it gives; nothing he stands, walks or kneels in may. */
 const SWUNG = 1.17;
@@ -38,10 +39,10 @@ const going = (speed: number, cycle: number) => ({ speed, stride: cycle * 2 * Ma
 
 describe('his arms (tools/player/motion/wrist.py, render/armMix.ts)', () => {
   it.each(WEAPON_IDS)('does nothing with the %s that a man’s wrists and shoulders do not, and puts no hand or elbow through himself', (weapon) => {
-    for (const [move, def] of Object.entries(armedMoves(weapon))) {
+    for (const { name: played, move, def, frames, at } of playedMoves(weapon)) {
       for (const [fight, draw] of [[0, 0], [1, 0], [1, 1]]) {
-        const w = worst(def.frames, (frame) => ({ ...STILL, weapon, move, def, frame, time: 1 + frame / 60, fight, draw }));
-        const name = `${weapon} ${move}, fight ${fight}, drawn ${draw}`;
+        const w = worst(frames, (frame) => ({ ...STILL, weapon, move, def, frame, time: 1 + frame / 60, fight, draw, ...at(frame) }));
+        const name = `${weapon} ${played}, fight ${fight}, drawn ${draw}`;
         for (const k of ['bend', 'twist', 'roll'] as const) expect(w[k], `${name}: ${k}`).toBeLessThan(SWUNG);
         expect(w.past, `${name}: frames past it`).toBeLessThanOrEqual(6);
         expect(w.clear, `${name}: clear of his trunk`).toBeGreaterThan(0.85);
