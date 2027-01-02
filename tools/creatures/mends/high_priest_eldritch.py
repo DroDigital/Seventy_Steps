@@ -61,6 +61,17 @@ def _priest_hide(p):
     light, colour = p.covered(black > 0.004, CLEAN, np.array([0.0, -1.0, 0.0]), even=0.15)
     p.over(light * (0.62 / 0.70), colour, black)
     p.dye(HIDE, np.clip(0.45 + 0.45 * np.maximum(ramp(0.028, 0.044, p.strength), cold), 0.0, 1.0), np.maximum(hide, fringe))
+    _margins(p, hide)
+
+
+def _margins(p, hide):
+    """Beside some of the hide's islands the picture is black where no triangle of the generator's lies, and the corners of a few of this body's do: a black
+    tick stood on each of its forelimbs. What lies out there is the hide of the nearest edge."""
+    far, beside = distance_transform_edt(~p.laid, return_indices=True)
+    edge = tuple(distance_transform_edt(~(p.laid & (hide > 0.9) & (p.L > 0.5)), return_distances=False, return_indices=True))
+    bare = ~p.laid & (far < 32) & (hide > 0.9) & (p.L < 0.75 * np.minimum(p.L[edge], p.L[tuple(beside)]))  # (not about what is dark itself)
+    p.L = np.where(bare, p.L[edge], p.L)
+    p.ab = np.where(bare[..., None], p.ab[edge], p.ab)
 
 
 MENDED = {'high_priest_eldritch': _priest_hide}
