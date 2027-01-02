@@ -556,8 +556,7 @@ byte are:
   `yekubian_box`), `yithian_mirror` (of `hastur_clasp`), `yithian_wheel` (of `hastur_clasp`), `zkauba_hidden` (of
   `zkauba_head`);
 - **a second skin** made from the first (`<body>_<skin>.jpg`): `ephraim_waite_eldritch`, `ephraim_waite_laid_eldritch`,
-  `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `hypnos_white`,
-  `innsmouth_hybrid_eldritch`, `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`,
-  `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
+  `ghoul_eldritch`, `ghoul_laid_eldritch`, `hypnos_head_1408_white`, `hypnos_laid_white`, `innsmouth_hybrid_eldritch`,
+  `innsmouth_hybrid_laid_eldritch`, `mi_go_eldritch`, `mi_go_laid_eldritch`, `mi_go_wings_eldritch`, `umr_body_a4_gazing`;
 - **what no generator made of a body** (a knife, a rope, a flute, an eye set in): painted by the creature's own painter, in
   small patches inside its model file, in the colours of what it joins.
