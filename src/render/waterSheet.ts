@@ -18,6 +18,7 @@ export interface SheetLook {
   flow?: { x: number; z: number }; // ...and which way that light goes along in it, with its current (m/s; it stirs a little in still water)
   open?: boolean; // under the sky (true): the moon and the rain reach it
   cover?: number; // the most it hides of what lies under it (1)
+  murk?: number; // how quickly it hides its bed, by the metre (SHEET.murk)
 }
 
 export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
@@ -34,6 +35,7 @@ export function createSheetMaterial(o: SheetLook = {}): THREE.ShaderMaterial {
       uGlow: { value: o.glow ?? 0 },
       uDrift: { value: new THREE.Vector2(x * drift, z * drift) },
       uOpen: { value: o.open === false ? 0 : 1 },
+      uMurk: { value: o.murk ?? SHEET.murk },
       uCover: { value: cover },
     },
     vertexShader: SHEET_VERT,
