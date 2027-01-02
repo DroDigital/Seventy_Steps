@@ -7,6 +7,7 @@
 
 import { hash2 } from '../../core/rng';
 import type { HallVault, VaultForm } from '../../data/hallVaults';
+import { cave } from './cave';
 
 export type P3 = readonly [u: number, v: number, h: number];
 
@@ -16,7 +17,7 @@ export interface Skin {
   toward: P3; // a way out of its seen side
   uv: readonly (readonly [number, number])[];
   k: readonly number[];
-  of: 'web' | 'wall';
+  of: 'web' | 'wall' | 'fire'; // ('fire': what burns behind a cleft of a cavern's rock, giving light of its own)
 }
 
 /** A member laid along a line, `wide` across and `deep` under it. */
@@ -383,6 +384,10 @@ export function vaultShape(vault: HallVault, a: number): VaultShape {
   const shade = (h: number): number => mix(1, 0.7, clamp01((h - 6) / Math.max(1, vault.crown - 6)));
   const m: Making = { a, vault, skins, ribs, shade };
   const { form } = vault;
+  if (form === 'cave') {
+    const { skins: rock, heightAt } = cave(vault, a);
+    return { half: a, drum: 0, nave: 0, heightAt, skins: rock, ribs };
+  }
   if (form === 'dome' || form === 'hive' || form === 'stepped' || form === 'glass' || form === 'bottle') {
     const { h, drum } = round(m);
     return { half: a, drum, nave: 0, heightAt: h, skins, ribs };

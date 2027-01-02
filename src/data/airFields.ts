@@ -111,7 +111,7 @@ export const AIR_FIELDS: Readonly<Record<string, readonly AirLayer[]>> = {
   ],
   // The Outer Dark: each dimension its own matter
   cloud_summit: [
-    { kind: 'drift', tone: 'accent0', rate: 0.2, pale: 0.35, by: 'mist' },
+    { kind: 'drift', tone: 'mist', rate: 0.2, by: 'mist' }, // (2027-01-02: of its mist's own colour; in the accent they stood as pale balls before the dark of what grows there now)
     { kind: 'mote', tone: 'accent0', rate: 2, glow: true, pale: 0.2 },
   ],
   black_wood: [
