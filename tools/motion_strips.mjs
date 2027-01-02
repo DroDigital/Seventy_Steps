@@ -94,7 +94,7 @@ function boxOf(body, shots) {
   const only = body.model.bones.flatMap((b, i) => (fit.some((name) => b.name.startsWith(name)) ? [i] : []));
   if (fit.length && !only.length) throw new Error(`no bone ${fit}: ${body.model.bones.map((b) => b.name).join(' ')}`);
   const about = 0.06 * body.model.height;
-  const near = ({ at, place }) => only.flatMap((b) => [-about, about].map((o) => [at[b * 3] - place.x + o, at[b * 3 + 1] - place.y + o, at[b * 3 + 2] - place.z + o]));
+  const near = ({ at, place }) => only.flatMap((b) => [-about, about].map((o) => [at[b * 3] - place.x + o, at[b * 3 + 1] + o, at[b * 3 + 2] - place.z + o]));
   for (const shot of shots) {
     const { points, yaw } = shot;
     for (const p of only.length ? near(shot) : points) {
@@ -211,6 +211,9 @@ function film(who, body, skin, text, row, takes, view) {
   }
 }
 
+/** Its skin from the ground under it, and not from where it hangs: one that flies was drawn sunk in the floor by as much as it flies high (the Haunter, up to its eye). */
+const overGround = (layers, high) => (high ? layers.map((p) => p.map((v, i) => (i % 3 === 1 ? v + high : v))) : layers);
+
 for (const [who, ...texts] of asked) {
   const body = bodyOf(who);
   const skin = createSkin(game, body.model, views.every((v) => v === 'player') ? 0 : size);
@@ -226,7 +229,7 @@ for (const [who, ...texts] of asked) {
     }
     const takes = lives.map(([name, motion]) => {
       const { ticks, poses } = played(body, row, motion, new Set(row.at));
-      const shots = row.at.map((k) => ({ ...ticks[k], yaw: ticks[k].place.yaw, points: out === '-' ? [] : skin.at(poses.get(k).texels, poses.get(k).morph) }));
+      const shots = row.at.map((k) => ({ ...ticks[k], yaw: ticks[k].place.yaw, points: out === '-' ? [] : overGround(skin.at(poses.get(k).texels, poses.get(k).morph), ticks[k].place.y) }));
       return { name, motion, ticks, shots };
     });
     if (measure) {
