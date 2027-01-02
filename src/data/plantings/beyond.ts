@@ -116,7 +116,7 @@ export const BEYOND: Planting = {
     hearts: [{ ...COWLED, share: 0.6, tall: [1, 1.2] }, { ...BACKS, share: 0.25, many: [1], tall: [1.9, 2.2] }, { ...ALONE, share: 0.15 }],
   },
   solids: [
-    { form: 'vegetable_brain', per: 150, many: [1, 1, 2, 3], tall: [0.7, 1.7] },
+    { form: 'vegetable_brain', per: 190, many: [1, 1, 2, 3], tall: [0.7, 1.7] },
   ],
   sheds: { form: 'hood', colours: [[0.86, 0.85, 0.8], [0.66, 0.7, 0.78], [0.5, 0.54, 0.64]], rate: 0.5, up: 0.25 },
 };

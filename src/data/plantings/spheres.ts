@@ -18,9 +18,9 @@ const heap = g('heap', 0.26, 0.7, 0.34);
 const whorl = g('whorl', 0.2, 0.52, 0.14);
 const lens = g('lens', 0.7, 1.5, 0.2);
 
-const STRINGS: Group = { form: 'string', share: 1, tall: [1.7, 3], many: [1, 2, 3], spread: 1.1 };
-const TOWER: Group = { form: 'tower', share: 1, tall: [3.4, 6], many: [1], spread: 1.6 };
-const COUNT: Group = { form: 'tower', share: 1, tall: [2.6, 6.4], many: [2, 3], spread: 1.9 };
+const STRINGS: Group = { form: 'string', share: 1, tall: [2.1, 3.9], many: [1, 1, 2, 3], spread: 1.5 };
+const TOWER: Group = { form: 'tower', share: 1, tall: [4.4, 7.2], many: [1], spread: 1.6 };
+const COUNT: Group = { form: 'tower', share: 1, tall: [3, 7.4], many: [2, 3], spread: 2.3 };
 const LENSES: Group = { form: 'lens', share: 1, tall: [1.3, 2.4], many: [1, 3, 3], spread: 0.9 };
 const SPRIGS: Group = { form: 'sprig', share: 1, tall: [0.9, 1.5], many: [3, 5], spread: 0.8 };
 
@@ -68,7 +68,7 @@ export const SPHERES: Planting = {
   places: [
     {
       id: 'flat', weight: 0.5, likes: {},
-      floor: [open(0.36), beads(0.14), tips(0.14), open(0.16), pads(0.12), beads(0.08, 0.5)],
+      floor: [open(0.4), beads(0.1, 0.6), tips(0.15), open(0.2), pads(0.15)],
       drifts: [open(0.34), whorl(0.1, 0.1), open(0.06), pins(0.16), sprig(0.14), open(0.1), heap(0.1)],
       tall: { share: 0.36, of: [{ ...STRINGS, share: 0.46 }, { ...TOWER, share: 0.14 }, { ...LENSES, share: 0.24 }, { ...SPRIGS, share: 0.16 }] },
     },
@@ -86,18 +86,18 @@ export const SPHERES: Planting = {
     },
     { // beside the road it is counted for him: each row of it a little higher than the one before
       id: 'road', weight: 1.35, likes: { road: [0, 0.1, 7.5, 9.5] },
-      floor: [beads(0.2), open(0.26), pads(0.12), tips(0.18), open(0.24)],
+      floor: [beads(0.13, 0.6), open(0.33), pads(0.14), tips(0.18), open(0.22)],
       by: { of: 'road', from: 0.8, to: 9 },
       runs: [
-        [heap(0.12, 0.4), open(0.06), pins(0.2), sprig(0.26, 0.5), g('string', 1.2, 2.1, 0.24)(0.36)],
+        [heap(0.12, 0.4), open(0.06), pins(0.2), sprig(0.26, 0.5), g('string', 1.4, 2.5, 0.16)(0.36)],
         [whorl(0.24, 0.22), open(0.1), sprig(0.22, 0.4), lens(0.3, 0.26), open(0.14)],
-        [pins(0.24), heap(0.14, 0.4), open(0.14), g('string', 1, 2, 0.26)(0.4)],
+        [pins(0.24), heap(0.14, 0.4), open(0.14), g('string', 1.2, 2.4, 0.16)(0.4)],
       ],
       tall: { share: 0.3, of: [{ ...STRINGS, share: 0.7 }, { ...LENSES, share: 0.3 }] },
     },
     { // about the great ones the small lie thick
       id: 'foot', weight: 1.25, likes: { wall: [0.1, 0.45] },
-      floor: [beads(0.5, 0.9), tips(0.22), beads(0.28, 0.8)],
+      floor: [beads(0.36, 0.8), tips(0.26), open(0.2), pads(0.18)],
       by: { of: 'wall', from: 1, to: 0.1 },
       runs: [
         [heap(0.4, 0.6), pins(0.3), open(0.3)],

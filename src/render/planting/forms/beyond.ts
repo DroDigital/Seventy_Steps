@@ -22,12 +22,13 @@ const between = (r: Rng, a: number, b: number): number => a + (b - a) * r();
 
 /** The furrows of a brain: ridges that lie beside each other and wind together, for some way, and then others that come at them from aside. Nothing in the furrow, 1 on the ridge. */
 function folds(x: number, y: number, long: number, salt: number): number {
-  const part = cells(x + 700, y + 700, long * 3.1, salt, 0.9);
+  const wx = x + (clouds(x + 400, y + 400, long * 2.3, salt + 5) - 0.5) * long * 5.2;
+  const wy = y + (clouds(x + 900, y + 100, long * 2.3, salt + 8) - 0.5) * long * 5.2;
+  const part = cells(wx + 700, wy + 700, long * 4.4, salt, 0.9);
   const a = part.own * Math.PI;
-  const edge = ramp(0.02, 0.16, part.next - part.near);
-  const wind = (clouds(x + 400, y + 400, long * 2.1, salt + 5) - 0.5) * 4.4;
-  const wave = Math.abs(Math.sin(((x * Math.cos(a) + y * Math.sin(a)) / long) * Math.PI + wind * 1.35));
-  return ramp(0.06, 0.62, wave) * edge;
+  const edge = ramp(0.01, 0.07, part.next - part.near);
+  const wave = Math.abs(Math.sin(((wx * Math.cos(a) + wy * Math.sin(a)) / long) * Math.PI));
+  return ramp(0.05, 0.72, wave) * (0.25 + 0.75 * edge);
 }
 
 const SIZES = {
@@ -96,18 +97,18 @@ function paint(b: Brush): void {
     const t = y / 232;
     const rim = 1 - 0.14 * clouds(x + 30, 0, 34, 3) - 0.05 * Math.sin(x * 0.39);
     if (t > rim) return null;
-    const f = folds(x * 1.15, y * 0.42, 27, 2);
+    const f = folds(x * 1.1 + 12 * Math.sin(y * 0.03), y * 0.2, 12, 2);
     const up = t / rim;
-    const c = mixed(mixed(NIGHT, SLATE, up * 1.6), mixed(LEAD, BONE, ramp(0.72, 1, up)), ramp(0.3, 1, up));
-    return [lit(c, (0.46 + 0.66 * ramp(0.12, 0.7, f)) * (0.8 + 0.34 * up)), 1];
+    const c = mixed(mixed(NIGHT, SLATE, up * 1.3), mixed(LEAD, BONE, ramp(0.84, 1, up)), ramp(0.45, 1, up));
+    return [lit(c, (0.4 + 0.56 * f) * (0.76 + 0.3 * up)), 1];
   });
   painted(b, 'lobes', (x, y) => { // the same from above: a head of it, furrowed, parted down its middle
     const d = Math.hypot(x, y) / 125;
     const rim = 0.93 + 0.07 * clouds(x + 300, y + 300, 30, 7);
     if (d > rim) return null;
-    const f = folds(x, y, 31, 1) * ramp(0.03, 0.14, Math.abs(x + 9 * Math.sin(y * 0.05)) / 62);
+    const f = folds(x, y, 19, 1) * ramp(0.03, 0.14, Math.abs(x + 9 * Math.sin(y * 0.05)) / 62);
     const c = mixed(mixed(lit(SLATE, 0.5), mixed(SLATE, LEAD, 0.7), ramp(0, 0.7, f)), BONE, 0.5 * ramp(0.8, 1, f) * (1 - 0.6 * d) * ramp(0.25, 0.7, clouds(x + 200, y + 200, 50, 3)));
-    return [lit(c, (0.42 + 0.44 * f) * (1.04 - 0.5 * d ** 3)), 1];
+    return [lit(c, (0.46 + 0.56 * f) * (1.06 - 0.5 * d ** 3)), 1];
   }, [128, 128], 128);
   const nerve = b.pen('nerve'); // threads, from foot to foot: each parts, and they grow together where they meet
   const thread = (x: number, y: number, a: number, long: number, half: number, deep: number): void => {
@@ -356,7 +357,7 @@ const crest: Form = { // a wall of furrows that has wound back on itself, thick 
       const high = (0.7 + 0.25 * Math.sin(w * 11 + p * 2)) * Math.min(1, 9 * w + 0.35, 9 * (1 - w) + 0.35);
       const over = 0.1 * t * t * Math.sin(w * 8 + p);
       return v(x - (dz / l) * (fat * s + over), t * high * 1.02, z + (dx / l) * (fat * s + over));
-    }, { cell: 'comb', map: (u, t) => [(u * 1.6) % 1 === 0 && u > 0 ? 0.99 : (s > 0 ? u : 1 - u) * 0.98, t * 0.9], light: (_, t) => 0.5 + 0.66 * t, up: 0.35, flex: 0 });
+    }, { cell: 'comb', map: (u, t) => [(u * 1.6) % 1 === 0 && u > 0 ? 0.99 : (s > 0 ? u : 1 - u) * 0.98, t * 0.9], light: (_, t) => 0.42 + 0.56 * t, up: 0.35, flex: 0 });
   },
   variants: [5, 3, 2], casts: true, uneven: 0.16,
 };

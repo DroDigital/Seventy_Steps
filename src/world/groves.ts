@@ -168,6 +168,9 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
       const half = Math.max(p.size[0], p.size[1]) * k;
       return { p, at, fits: fit(at.x, at.z, half, half + K.built) };
     });
+    spots.forEach((q, i) => { // (an arch stands on both its piers, or not at all: data/works.ts archAt)
+      if (q.p.form === 'archfoot') q.fits = spots[i - 1]!.fits &&= q.fits;
+    });
     const room = spots.filter((q) => q.fits);
     if (spots.some((q) => q.p.must && !q.fits) || room.length < w.pieces.length * (w.least ?? 0.7)) return false;
     for (const { p, at } of room) put({ ...makeProp(p.kind, at.x, at.z, rng, yaw + (p.turn ?? 0) * s, [p.size[0] * k, p.size[1] * k, p.size[2] * k]), form: s < 0 && p.form === 'arch' ? 'archfoot' : s < 0 && p.form === 'archfoot' ? 'arch' : p.form }); // (the pier that draws an arch is its left one, also in a glass)

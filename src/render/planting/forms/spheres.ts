@@ -214,7 +214,7 @@ const strung = (many: readonly number[], grows: readonly number[], bend: readonl
       const yaw = q === 0 ? 0 : between(r, 1.6, 4.6);
       const [c, d] = [Math.cos(yaw), Math.sin(yaw)];
       const from = q === 0 ? v(0, 0, 0) : v(between(r, -0.12, 0.12), 0, between(r, -0.12, 0.04));
-      const beads = stringOf(many[n % many.length]! - (q ? 3 : 0), grows[n % grows.length]!, bend[n % bend.length]!, between(r, -0.22, 0.22), r() * 6);
+      const beads = stringOf(many[n % many.length]! - (q ? 3 : 0), grows[n % grows.length]!, bend[n % bend.length]!, (r() < 0.5 ? -1 : 1) * between(r, 0.12, 0.34), r() * 6);
       for (const e of beads) {
         const p = v(from.x + (e.p.x * c + e.p.z * d) * s, e.p.y * s, from.z + (e.p.z * c - e.p.x * d) * s);
         const size = e.r * s;
@@ -353,7 +353,7 @@ const beads: Form = { // what closes the ground
     const many = 5 + (n % 3);
     for (let k = 0; k < many; k++) {
       const [w, d] = [a + k * 2.4, 1.3 * Math.sqrt((k + 0.4) / many)];
-      const s = between(r, 0.24, 0.56) * (k === 0 ? 1.1 : 0.8);
+      const s = between(r, 0.18, 0.44) * (k === 0 ? 1.2 : 0.7);
       globe(b, v(Math.sin(w) * d, 0.16 + s * 0.3, Math.cos(w) * d), s, r, { fine: 7, at: k / many, heart: 0.2, sunk: 0.5, flex: 0 });
     }
   },
