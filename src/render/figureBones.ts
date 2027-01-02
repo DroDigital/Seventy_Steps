@@ -1,6 +1,6 @@
 /**
  * Where a skinned figure's joints are, for its vertex stage (2026-12-06, Phase 6c, render/figureSkin.ts): a small float texture of the
- * figure's own, laid out as a creature's row is (shaders/skin.ts: SKIN_HEADER texels of state, unused here, then two texels a joint: its turn,
+ * figure's own, laid out as a creature's row is (shaders/skin.ts: SKIN_HEADER texels of state, unused here but for the investigator's lantern, then two texels a joint: its turn,
  * and where it carries the figure's origin), so the creatures' blend of dual quaternions reads it as it is. It is written as the mesh is
  * about to be drawn, which is after every poser of the frame (the pose, its easing, the gait, a blow's rock, a mount's seat, the life of a
  * person) and after the scene has placed every joint: each joint from the figure's root, times its rest pose inverted. The root's own place
@@ -9,9 +9,12 @@
  */
 
 import * as THREE from 'three';
+import { TOP_NODES } from './coatTop';
+import { TOP_TEXELS } from './coatTopRig';
 import type { PlacedBlend } from './figureJoints';
 import { madeShares } from './figureSwing';
 import type { FigureSkin } from './figureSkin';
+import { HANGS } from './lanternBulk';
 import { BONE_FLOATS, writeBone } from './figureSkinMath';
 import { SKIN_HEADER } from './shaders/skin';
 
@@ -23,6 +26,7 @@ const m = new THREE.Matrix4();
 /** The joints' places now into `out` (eight floats a joint, from the first: figureSkinMath.ts). The joints' world matrices must be current. Whether anything changed. */
 export function writeBones(skin: FigureSkin, out: Float32Array): boolean {
   skin.grip?.();
+  skin.sleeves?.lay(); // (after his hands are closed: the cuffs lie about them)
   fromWorld.copy(skin.root.matrixWorld).invert();
   let changed = false;
   for (let i = 0; i < skin.bones.length; i++) {
@@ -71,18 +75,32 @@ export function bonesNow(skin: FigureSkin): Float32Array {
 
 /** Gives the skin's material its texture of joints and writes it whenever the mesh is drawn. */
 export function attachBones(skin: FigureSkin): void {
-  const width = SKIN_HEADER + skin.names.length * 2;
-  const data = new Float32Array(width * 4);
-  const joints = data.subarray(HEADER);
+  const joined = SKIN_HEADER + skin.names.length * 2, rows = skin.top ? 2 : 1; // (his joints; and the cloth of his coat above the belt: shaders/looseCoat.ts)
+  const width = Math.max(joined, skin.top ? TOP_NODES * TOP_TEXELS : 0);
+  const data = new Float32Array(width * rows * 4);
+  const joints = data.subarray(HEADER, joined * 4);
   for (let i = 0; i < skin.names.length; i++) [joints[i * BONE_FLOATS + 3], joints[i * BONE_FLOATS + 7]] = [1, 1]; // at rest until first drawn
-  const texture = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat, THREE.FloatType);
+  const texture = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType);
   texture.magFilter = texture.minFilter = THREE.NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
   const material = skin.mesh.material as THREE.ShaderMaterial;
   material.uniforms.uBones.value = texture;
+  const hangs = new Float32Array(HANGS);
   skin.mesh.onBeforeRender = () => {
     if (writeBones(skin, joints)) texture.needsUpdate = true;
+    if (skin.hangs) { // (in the texels of state, of which a figure has no other: the lantern that lies on his coat, shaders/looseCoat.ts)
+      const on = Number(skin.hangs(hangs));
+      let moved = data[3] !== on;
+      data[3] = on;
+      for (let i = 0; i < HANGS; i++) {
+        const to = i + Math.floor(i / 3); // (three to a texel)
+        moved ||= data[to] !== hangs[i];
+        data[to] = hangs[i];
+      }
+      if (moved) texture.needsUpdate = true; // (it swings on while a blow holds every joint of him)
+    }
+    if (skin.top?.write(data, width * 4)) texture.needsUpdate = true;
   };
   material.addEventListener('dispose', () => texture.dispose());
 }

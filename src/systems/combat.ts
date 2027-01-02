@@ -22,6 +22,7 @@ import { recovering, wearStance, type Bearing } from './bossStance';
 import { foeDamage } from './cycles';
 import { keenBlow } from './keen';
 import { might } from './levels';
+import { baredWeight } from './lanternLight';
 import { givenShare, spentShare, takenShare } from './measure';
 import { relicScale } from './relics';
 import { damageScale } from './sanity';
@@ -46,12 +47,14 @@ export interface Blow {
   interrupts: boolean; // breaks a foe's wind-up (the revolver)
   unblockable?: boolean; // a grab, or a pool: no guard stops it
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
+  light?: boolean; // the lantern's light, petrol burning in it (lantern.ts): what it falls on smoulders, and is not drawn as struck (render/searFx.ts)
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
   silver?: boolean; // a silver round in what silver hurts: its weight is in them too (revolver.ts)
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
+  move?: string; // which of its striker's blows it is, where that need not be the one they are at now (a bolt under way, a mark, a wave, a pool; the void: deathNotes.ts)
 }
 
 export interface Defender {
@@ -103,7 +106,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     startMove(d.actor, 'parried');
     return { outcome: 'interrupted', damage };
   }
-  d.poise.calm = 0;
+  if (!blow.light) d.poise.calm = 0; // (the lantern's light burns, but bears down on nobody: under it a stance is whole again as soon as without)
   if ((d.poise.grace ?? 0) > 0) return { outcome: 'hit', damage }; // just staggered: it hurts, but it does not hold them down
   if (d.stance) {
     if (!wearStance(d.poise, blow.poise, d.stance)) return { outcome: 'hit', damage };
@@ -189,7 +192,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * (foe ? 1 : baredWeight(g, target)) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
   if (isPilot(g, target) && foe) {
     felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
     felt.guard *= asSeat(g, target, () => spentShare(g));
@@ -205,7 +208,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }

@@ -44,6 +44,7 @@ export interface Put {
   plays?: SetLook['plays']; // it plays its part in a creature's fight (render/courtPlays.ts)
   jitter?: number; // metres it is moved at random, and a few degrees turned
   ground?: boolean; // snap y to the final terrain surface under it (with `y` as offset) once the arena's pads are laid
+  whole?: boolean; // nothing breaks it (world/breakables.ts): it is lead, or a tale needs it
   bank?: boolean; // a flight of steps up a bank the place raised: walked over, and drawn where it is planned (2026-12-22: the Great Door's were sunk under its platform, as steps on the level are)
 }
 
@@ -159,7 +160,7 @@ export function makeCourt(s: EnclosureSite): Court {
     const look: SetLook = {
       id, scale: k, round: o.round ?? info.round, walk: o.walk && over.walk,
       ...(st[0] !== 1 || st[1] !== 1 || st[2] !== 1 ? { stretch: st } : {}),
-      ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }),
+      ...(o.tint && { tint: o.tint }), ...(o.keep !== undefined && { keep: o.keep }), ...(o.dye && { dye: o.dye }), ...(o.whole && { whole: true as const }),
       ...(o.lit && { lit: o.lit }), ...(o.hue && { hue: o.hue }), ...(o.flame && { flame: o.flame }), ...(o.standsFor && { standsFor: o.standsFor }), ...(o.plays && { plays: o.plays }),
     };
     const off = (o.y ?? 0) + over.drop;

@@ -362,7 +362,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   are with the author. All eleven still use their existing sprites and moves.
 - **Phase 14b is built, and Phase 14 (Pnakotus adversaries) with it** (2026-12-17; `yithian_archivist` held for allies last per §15):
   - `flying_polyp` (`2.520 m` / `2.44 m` built, `5,000 / 2,498 / 1,150` tris, `73` bones, `256 px` body + `256 px` subdued `formveil` page, `17`
-    clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `MODEL_EYES = null`,
+    clips, eyeless/wingless half-polypous core + 5 circular basal suction pads + 8 `SCALES`-extruded tendrils + `unseen` shimmer, `EYE_LIGHTS = null`,
     `footless`, §10 moveset of 6 attacks at `3.70` physical power in `src/data/foeMovesGreater.ts`, leaves `SHARED_STILL`, hurt shape `39` solid
     capsules with `0` veil capsules, `idleMaxXZ = 0.711 m`, `check.py` = `clean`) and **`flying_polyp_boss`** via §13 `bossVariant.model.asset`
     (`5.840 m` / `5.66 m` built `<= 5.84 m` vault ceiling, `14,000 / 6,800 / 3,000` tris, `101` bones, `1024 px` body at `70` px/m + `256 px`
@@ -372,7 +372,7 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   - `colossus_pyramids` (`14.000 m` / `13.68 m` built, `14,600 / 7,200 / 3,400` tris, `65` bones, `1024 px` page `33` px/m, `22` clips incl.
     `stoop`, `phase`, `arrive`, and all 9 `colossus_*` blows; archaic crouching sandstone/haired Sphinx torso/head with smooth sunken eye/mouth
     shading + twin custom graduated 5-headed hippo-sized forepaws (`0.62 / 0.84 / 1.04 / 1.04 / 0.74` digit ratio, 60 ivory fangs, 20 twin
-    parallel `SCALES` tentacles omitted from hurt capsules) grounded inward at `X = ±2.28 m, Z = +3.30 m`, `MODEL_EYES = null`,
+    parallel `SCALES` tentacles omitted from hurt capsules) grounded inward at `X = ±2.28 m, Z = +3.30 m`, `EYE_LIGHTS = null`,
     `MODEL_TONE_SHARE = 0.25`, `LEG = /^(shin|foot|paw)/` in `src/systems/stance.ts`, §9 `tight: true` reshapes + `colossus_dunes` `ring: [0, 9]`
     in `src/data/bossMovesDream.ts`, `RECALIBRATED`, `40` hurt capsules with `footL`/`footR` last, `check.py` = `clean` / `0.0 cm` self-hit,
     `colossusStance.test.ts` `27/27`, `bossBot` + `balance` `82.26 s` / `0.634` lives; sheet `docs/creature_models/colossus_pyramids.md`).
@@ -381,18 +381,18 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
   `flying_polyp_boss`, `colossus_pyramids` built in Phase 14b above, `yithian_archivist` held for allies last per §15):
   - `nameless_city_reptile` (0.990 m height / 0.540 m radius, `43` bones, `CADENCE = 2.8`, towering horned brow + hinged alligator jaw,
     delicate 5-fingered forehands with `SCALES` sandstone `shard` prop in `handR`, surface-contoured cream/plum royal strips under `CLOTH`
-    draping flush + gold/lapis medallions, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in
+    draping flush + gold/lapis medallions, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.26`, §10 moveset of 8 attacks at 5.35 power in
     `src/data/foeMovesLesser.ts` with new `'sandstone'` shot form, leaves `SHARED_STILL`, sheet
     `docs/creature_models/nameless_city_reptile.md`).
   - `hybrid_mummy` (1.980 m, `39` bones, broadened wrapped human brute trunk + pitch-stitched crocodile skull & hinged jaw, `SCALES` clay
-    canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.25`,
-    `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelGore.ts`, §10 moveset of 7 attacks at 4.10 power
+    canopic `urn` prop in `handR`, 4 gravity-hung vertical linen strips under `CLOTH`, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.25`,
+    `C('dust')` chip dismemberment enabled via `GORE_FX.chipDrop` in `src/render/models/modelPieces.ts`, §10 moveset of 7 attacks at 4.10 power
     in `src/data/foeMovesLesser.ts` with new `'canopic'` shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/hybrid_mummy.md`).
   - `yithian` (3.230 m, `57` bones, `soft` with `FEET.cone = null` and 5 elastic morphs incl. quadrature `ripple`/`ripple2` & slumped `deflate`,
     broad `1.72 m` ringed cone enriched from Tripo HD donor + flared wet grey base + strictly all 4 canonical apex members [2 foot-thick
     S-curved claw stalks with heavy crab pincers, 4 recessed manifold dull-crimson trumpets, irregular 3-eyed parchment-ochre cranium with 4
     fluted blossom cups & 8 heavier sea-green tendrils] + enlarged brass/iron camera weapon in `clawR`, `CLOSED = ()` preserving all 9 parts
-    across LOD 0/1/2, `MODEL_EYES = null`, `MODEL_TONE_SHARE = 0.24`, §10 moveset of 7 attacks at 4.10 power in
+    across LOD 0/1/2, `EYE_LIGHTS = null`, `MODEL_TONE_SHARE = 0.24`, §10 moveset of 7 attacks at 4.10 power in
     `src/data/foeMovesGreater.ts` keeping `'helix'`, leaves `SHARED_STILL`, sheet `docs/creature_models/yithian.md`).
 - **Phase 14 is decided** (2026-12-17): Pnakotus reviewed (`docs/CREATURE_REVIEWS.md`, "Phase 14 on paper: Pnakotus", §§34–38 and "Decided
   (2026-12-17, Phase 14)") with `"go as recommended"` adopting all 10 proposals (`14a` standard trio first, then `14b` horrors & colossus;
@@ -411,11 +411,11 @@ Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-pap
 - **Phase 13a is built** (2026-12-16): Mountains of Madness, part 1 — the Albino Penguin, the Gnoph-keh, and the Elder Thing (all three
   standard-enemy 5,000 / 2,500 / 1,150 triangles, 256 px page, unrigged Tripo HD + skeletons of our own; Phase 13b `shoggoth` /
   `shoggoth_boss` not yet started):
-  - `albino_penguin` (1.805 m, 24 bones, `attacks: []` kept, atrophied pale eye-slits with `MODEL_EYES.albino_penguin = null`,
+  - `albino_penguin` (1.805 m, 24 bones, `attacks: []` kept, atrophied pale eye-slits with `EYE_LIGHTS.albino_penguin = null`,
     `MODEL_TONE_SHARE = 0.22`, `OWN_STEP` webbed footfalls in `src/data/creatureSteps.ts`, sheet `docs/creature_models/albino_penguin.md`).
   - `gnoph_keh` (1.955 m, `over: 0.15`, 44 bones, six-limbed with code-grafted single curved snout horn and muscular shaggy middle
     rib-limbs, shifting 4/6/2-limb gaits across `walk`/`run`/`gnoph_rush`/`gnoph_sweep`/`gnoph_howl`, weathered hoar-grey fur with
-    `MODEL_EYES.gnoph_keh = null` and `MODEL_TONE_SHARE = 0.24`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts`
+    `EYE_LIGHTS.gnoph_keh = null` and `MODEL_TONE_SHARE = 0.24`, §10 moveset of 8 attacks at 5.35 power in `src/data/foeMovesLesser.ts`
     with new `'ice'` shard shot form, leaves `SHARED_STILL`, sheet `docs/creature_models/gnoph_keh.md`).
   - `elder_thing` (2.38 m, `over: 0.25`, 78 bones, strict 72° 5-fold symmetry over Tripo HD organic leather texture donor, five folding
     serrated wings of 5 bones each = 25 wing bones, five branching crinoid arms, horizontal ochre starfish crown with desaturated prismatic
@@ -975,7 +975,7 @@ How each plan uses it:
 Drawing, for all of them: every creature of a model is one instance of one batch (an instanced mesh for each level of
 detail). Each instance has a row of a float texture: four texels of its own state (how lit, how far gone, how wrong,
 its realm tone, its place; since 2026-12-12 a header of 32: its parts' states, its wounds, its morphs' weights) and two texels a bone (four for a body that swells a bone: its swell and where that leaves its joint) (its turn as a quaternion and where it carries the model's origin, so the
-shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). A severed piece (§11) will be the same mesh once more, with the bones it does not own collapsed.
+shader places it with no other transform; since 2026-12-02 blended as dual quaternions, below). What a blade has parted is drawn with a mesh of its own, cut from this one, since 2026-12-30 (docs/IMPACT.md §7).
 
 ## Measures: the world and the investigator
 
@@ -1087,7 +1087,7 @@ islands smaller than a pixel (a hundredth or two of a man in a coat, a fifth of 
 | the original | `wear_source.py`, `wear_bodies.py` | the generated body laid in the shipped mesh's rest pose; which pieces a body of several has (`TABLE`, the kits `shells.py` and `shelled.py`), or a creature's own `creatures/<id>_wear.py` with `laid(mod, sk)` |
 | the cut | `wear_cut.py`, `wear_fit.py`, `wear_seams.py` | the triangles cut along the islands' borders and where they are off; what a cut leaves open is closed; a corner takes the part, the weights and the morphs of the place it was cut from, so that a severed limb leaves a closed stump |
 | the sheet | `wear_sheet.py` | what a body wears laid out on one sheet of at most 4096 by 4096: its pictures whole, its patches beside them; a picture finer than can be seen beside the body's chief one is laid smaller, its side in steps of 64 texels (`<piece>_<side>.jpg`) |
-| what code made | `wear_paint.py`, `wear_match.py`, `wear_kept.py`, `wear_swatch.py` | shells no generator made (a knife, a rope, a flute, a lid, the skin under a coat): painted by the creature's own painter at four times the old grain, brought to the colours of what they join (`MATCHED` in its `_wear.py`: left as the painter has them), and laid on the sheet as *patches*. Where it is a skin, the painter lays matter from an original on it (`wear_swatch.laid`: a piece of a picture seen straight on, from the creature's own body or another's), so that it does not stand beside real hide as a flat colour. A thing the repository's code made lies so near the hand that holds it that it would be given the hand's skin: `HANDMADE = ('sword',)` names the bones that carry such things, and nothing on them is given a generator's picture |
+| what code made | `wear_paint.py`, `wear_match.py`, `wear_kept.py`, `wear_swatch.py` | shells no generator made (a knife, a rope, a flute, a lid, the skin under a coat): painted by the creature's own painter at four times the old grain, brought to the colours of what they join (`MATCHED` in its `_wear.py`: left as the painter has them), and laid on the sheet as *patches*. Where it is a skin, the painter lays matter from an original on it (`wear_swatch.laid`: a piece of a picture seen straight on, from the creature's own body or another's), so that it does not stand beside real hide as a flat colour. A thing the repository's code made lies so near the hand that holds it that it would be given the hand's skin: `HANDMADE = ('sword',)` names the bones that carry such things, and nothing on them is given a generator's picture (Simon Orne's sword had turned the pink of his fist). And what is brought to the colours of its neighbours loses its own: a thing that is meant to differ (steel, brass, an ivory tooth) is named there, or the module says `MATCHED` |
 | what is lit | `wear_lit.py` | see below |
 | second skins | `wear_skins.py` | see below |
 | what is laid anew | `wear_anew.py`, `ANEW` in `wear_bodies.py`, `STUBBORN` in `wear_fit.py` | see below |
@@ -1107,13 +1107,18 @@ facets of the wrong fur on it, and a sailor's coat black splinters of its own li
 
 **Where a body goes past its picture.** A mesh has places the generator never made: a stump that was closed, a flank swollen in code, a hole filled where a stray pipe was cut off. What lies nearest in the picture is then a rim, drawn out into streaks. Such a place wears the creature's own skin from right beside it,
 told in its `_wear.py`: copies of its triangles, moved there by a turn and added to its `Source` (`wamp_wear.py`, `deep_one_eldritch_wear.py`), or its cloth turned over the hole's edge, a second `Carried` `fused` with the piece (`ancient_ones_wear.py`; its own `laid` goes before the kits' `TABLE`). A limb the generator did not
-make is a smaller copy of one it did (`gnoph_keh_body.py`, `curwen_pit_thing_stump.py`). A kit's piece is asked by the closed surface its mesh was cut from (`wear_laid.py` `_cut`), or a coat takes its lining for its outside. And what was worked out from an original and laid down beside it (`build/<id>/cut_*.npz`) must go when the original is brought in
+make is a smaller copy of one it did (`gnoph_keh_body.py`, `curwen_pit_thing_stump.py`). A foot, a hem or a collar the picture stops short of is covered from the same body: the Other Gods' left heel by the hide of its right one, the ring where Mother Hydra's necks leave her by the skin of a neck, a skirt's lowest edge laid on the last rim of cloth the
+generator drew, a heap in a robe by its own folds turned over. A kit's piece is asked by the closed surface its mesh was cut from (`wear_laid.py` `_cut`), or a coat takes its lining for its outside. Which original a triangle belongs to is told by the nearest of its corners (`as_told`), or by points all over it: a mesh of few large triangles beside a fine one, or a part as thin as a feeler, is told wrongly by its corners alone
+(`all_over(…, many=4)`). And what was worked out from an original and laid down beside it (`build/<id>/cut_*.npz`) must go when the original is brought in
 anew or turned: the Ancient One's robe wore its own picture a quarter turn off until that was seen.
+
+**Shells that shared a place on the old page.** On some baked pages two shells lay on the same texels, or a shell on none: Azathoth's domes came out half pure black so, as his mouths' throats had been painted there. `wear_fit.py` sets such a shell aside before the page is trusted for it (`_aside`) and asks only where the page was painted (`_painted`), and the
+picture laid anew takes no texel that nothing was drawn on (`wear_anew.py` `_drawn`, `_filled`). Pure black on a dressed body is the sign of it: look for it after every dressing. What is truly dark down a throat is told by lines of sight, not by depth: a place from which hardly any of the sky is seen (`azathoth_throats.py`).
 
 **How much of it is code's**, `wear.py` says at its end, by area. It is nought for most. It is much, and right, where the repository made the thing: the Gorgon's ten ropes of hair (45 %), the flying polyp's tendrils (28 %), the wall of Curwen's pit (24 %), the table and the two machines the whisperer sits between (20 %).
 
 **What a tale forbids** (§6, rule 4) is put right on the generator's picture itself, at its full size, by the least that does it: `tools/creatures/mends/<id>.py`, one function a picture, each quoting the words it answers to, run by
-`python3 -I tools/creatures/wear_retouch.py <piece>` (`wear_retouch.Picture`: `dye` turns a hue and `light` and `evened` balance a light, both with every wrinkle and gleam left where it is; `healed` grows the skin about a place over it; `taken` lays one part of the body over another, a good eye over a spoilt one; `covered` lays a piece of an original over a place). Painted in are only a few eyes the generator left blank or smeared (`eye`: Simon Orne's, Edward Hutchinson's) and the markings a tale names and a picture has not (rings, spots). @@MENDED@@ of the @@PICTURES@@ pictures are touched so; the others are the generator's to the byte, or the same picture at fewer texels. They are named in
+`python3 -I tools/creatures/wear_retouch.py <piece>` (`wear_retouch.Picture`: `dye` turns a hue and `light` and `evened` balance a light, both with every wrinkle and gleam left where it is; `healed` grows the skin about a place over it; `taken` lays one part of the body over another, a good eye over a spoilt one; `covered` lays a piece of an original over a place). A mend that looks for hair, or cloth, by its colour alone takes the shaded half of a grey face for it: tell it by place as well (`great_ones.py` `_face`: how far ahead the hair begins at each height). Painted in are only a few eyes the generator left blank or smeared (`eye`: Simon Orne's, Edward Hutchinson's) and the markings a tale names and a picture has not (rings, spots). @@MENDED@@ of the @@PICTURES@@ pictures are touched so; the others are the generator's to the byte, or the same picture at fewer texels. They are named in
 `public/creatures/models/CREDITS.md`. After a mend `wear_retouch.py` names the creatures to be dressed again: what is laid anew, a second skin, and what was painted to match have the old colours until then.
 
 **Bodies built in code** have no generator's picture: Brown Jenkin, the rats, the children of Yig, the formless spawn, the Haunter, the Being from Beyond, the Shunned House's entity, the Unnamable. They keep their mesh and their unwrap and get one full-colour picture, `<id>_painted.jpg` (`wear_plain.py`), painted by their own painters
@@ -1130,7 +1135,8 @@ a fifth duller by lantern. A creature that still falls short is put right in its
 **In the game** (`src/render/models/modelSheet.ts`). A sheet is put together on the graphics card when a body first asks for it: its pictures are fetched and opened in a worker (`pictures.ts`, `pictureWorker.ts`), drawn into one texture with mips, its patches over them. Until then the body wears the page in its file. A loading
 behind the veil waits for them, and in play they are sent for before they are seen: twice a second, by the clock on the wall, those of every creature that stands ready in the world (`modelViews.ts`, `expect`), of what each may turn into or call up next (`modelForesight.ts`: a boss's later forms, its
 eldritch skin, its servants), and of the people within 45 m (`actorViews.ts`). `SHEETS` holds how many are kept (20 of 2048² in play, and more only while bodies about wear them: what is let go is what none has worn for 30 s; 6 in the menus) and how much is drawn a frame. A picture
-that fails is asked for again, six times, and the body keeps its small page meanwhile; a lost graphics card is dressed anew.
+that fails is asked for again, six times, and the body keeps its small page meanwhile; a lost graphics card is dressed anew. What lies open in a body that is cut (`rawOf` in `modelBatch.ts`) keeps the page of flesh it has in every creature: a sheet's alpha runs the other way about from a page's, and that page is turned round for it. A body lent to the sky or to a town
+(`lentBodies.ts`) is toned as a creature's own is (`modelTone` in `spriteTone.ts`).
 
 **What holds it**: `tests/creatureModels.test.ts` (every picture a sheet names is there, at its size, and none lies there unworn), `tests/modelSheet.test.ts` (every triangle whole on one picture or patch; the store: failures, a lost card, a loading, the menus), `tests/modelGore.test.ts` (a closed stump at every level), `tests/demo/art.test.ts` (the demo ships its creatures' pictures and no other).
 
@@ -1141,7 +1147,7 @@ It needs the generated bodies unpacked under `tools/creatures/build/<piece>/`, e
 219 is and which way it was brought in. The eight bodies built in code, and every painter that takes matter from an original (`wear_swatch.py`), need the pieces their paint modules name.
 
 Where they are not at hand, the ways that need none of them: `reclip.py` (new clips), `foley.py` and `weigh.py` change a dressed file in place and leave what it wears alone; `repaint.py` refuses one. To dress a creature again without building it, from the last undressed models:
-`git show 8f8ae457:public/creatures/models/<id>.s7m > <dir>/<id>.s7m`, then `wear.py <id> --from <dir>`. If the shipped model has had new clips since, that would put the old ones back: `wear.py` compares them and refuses, unless told `--clips`. Then `wear.py --tidy` takes away the pictures nothing wears any more.
+`git show 8f8ae457:public/creatures/models/<id>.s7m > <dir>/<id>.s7m`, then `wear.py <id> --from <dir>` (not the Elder Thing, the Gnoph-keh and the pit thing: they were built anew with their pictures, and need `build.py` first). If the shipped model has had new clips since, that would put the old ones back: `wear.py` compares them and refuses, unless told `--clips`. Then `wear.py --tidy` takes away the pictures nothing wears any more.
 
 ## Treatments (§7)
 
@@ -1178,7 +1184,7 @@ a phase's number says when it is due, because nothing made yet needs it.
 > **Amended 2026-12-04 (nothing invented, §3).** Where the painted frames and the tale part, the tale wins: the ghoul is "roughly
 > bipedal, ... a forward slumping": it walks and runs on its half-hooved feet, slumped, its long arms hanging with the claws just off
 > the ground (a fall and a pounce still put its hands down); its eyes are the tale's "glaring red eyes", painted red, and their glint in
-> the dark is red (data/creatureFx.ts `MODEL_EYES`), with no light of their own. The rags (no tale gives it cloth), the bitten and
+> the dark is red (data/creatureFx.ts `EYE_LIGHTS`), with no light of their own. The rags (no tale gives it cloth), the bitten and
 > notched ear and the growth on the hump (the build's) are gone. What follows is the sheet and the passes as they were; where they
 > name those, this note stands over them.
 

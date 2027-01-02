@@ -5,10 +5,12 @@
  * when it is in his sight, and that is the whole of what the picture has to say. The wedges are laid once on a round of bearings about him
  * (`uGazeRound`, render/gazeRound.ts), so what a point costs does not grow with what stands in the hall. The investigator's own body casts
  * its shadow in it too. Nothing here flashes: every strength is eased where it is laid.
- * Needs, before it: tDepth, uProjInv, uCamWorld, uCamPos, uRes, uTime, contactView and contactNormal (shaders/viewSpace.ts), LUMA, vnoise, hash21.
+ * The dust's soft tiling noise is the alpha of `tPalette` (postPass.ts `keepPalette`): a picture may read sixteen textures, and the post pass has them all in use.
+ * Needs, before it: tPalette, tDepth, uProjInv, uCamWorld, uCamPos, uRes, uTime, contactView and contactNormal (shaders/viewSpace.ts), LUMA, vnoise, hash21.
  */
 
 import { STONE_GAZE } from '../../data/stoneGaze';
+import { GRAIN_ACROSS } from '../gazeRound';
 
 const { light, shafts, beams, crust, colour, chalk } = STONE_GAZE;
 const f = (n: number): string => n.toFixed(4);
@@ -23,11 +25,13 @@ uniform vec4 uGaze; // how strong his sight shines (0: there is none), how pale 
 uniform vec3 uGazeEye; // the point the rule looks from
 uniform vec4 uGazeAim; // the way he looks (a unit vector)
 uniform sampler2D uGazeRound; // by bearing about him: the angle inside the nearest shade's edge (outside it: less than 0), how far off a look comes out of what casts it, its top over his eye. Two rows: what hides the whole of a person, and what is lower
-uniform sampler2D uGazeGrain; // a soft tiling noise
 uniform vec4 uGazeMan; // the investigator's feet, and how tall they stand
 uniform vec4 uGazeBeam[3]; // each eye, and how bright its beam is
 uniform vec4 uGazeTo; // where the beams meet, and the share of the way there that is open
 uniform float uCrust; // the plates of stone over the edges of sight: 0 none, 1 shut
+
+// The soft tiling noise the dust is broken by.
+float gazeDust(vec2 q) { return textureLod(tPalette, vec2(q.x * ${f(1 / GRAIN_ACROSS)}, q.y), 0.0).a; }
 
 // How the investigator's outline fills the light: s metres to their side, h metres up from their boots.
 float gazeMan(float s, float h, float soft) {
@@ -80,7 +84,7 @@ float gazeStreaks(vec3 v) {
   float a = atan(v.x * uGazeAim.z - v.z * uGazeAim.x, dot(v.xz, uGazeAim.xz)); // off the way he looks
   float e = v.y / max(length(v.xz), 0.001);
   vec2 q = vec2(a * ${f(shafts.streaks[0])}, e * ${f(shafts.streaks[1])}) / 16.0; // (the grain repeats each sixteen)
-  float n = 0.62 * textureLod(uGazeGrain, q + vec2(uTime * ${f(shafts.drift / 16)}, 0.44), 0.0).r + 0.38 * textureLod(uGazeGrain, q * vec2(2.7, 1.9) - vec2(uTime * ${f((shafts.drift * 1.7) / 16)}, 0.19), 0.0).r;
+  float n = 0.62 * gazeDust(q + vec2(uTime * ${f(shafts.drift / 16)}, 0.44)) + 0.38 * gazeDust(q * vec2(2.7, 1.9) - vec2(uTime * ${f((shafts.drift * 1.7) / 16)}, 0.19));
   return mix(1.0, smoothstep(0.28, 0.74, n) * 1.75, ${f(shafts.broken)});
 }
 
@@ -98,7 +102,7 @@ vec3 gazeLight(vec3 lit, vec2 uv, vec3 p, bool person, bool burning) {
   float burns = burning ? 1.0 : smoothstep(0.3, 0.62, lit.r - lit.b); // fire is nothing he can turn to stone
   float went = k * smoothstep(0.0, 0.35, face + (person ? 0.0 : 0.12)) * (1.0 - burns);
   if (!person) lit = mix(lit, ${v3(chalk)} * l * 1.12, uGaze.y * went); // a body keeps its own colours: the investigator's own stone is laid on them (shaders/figureStone.ts)
-  float grain = 0.72 + 0.56 * textureLod(uGazeGrain, p.xz * 0.19 + p.y * 0.14, 0.0).r; // so light on a face in the dark is on something
+  float grain = 0.72 + 0.56 * gazeDust(p.xz * 0.19 + p.y * 0.14); // so light on a face in the dark is on something
   return lit + ${v3(colour)} * uGaze.x * k * (0.18 + 0.82 * face) * (l * 1.9 + 0.075 * grain) * (1.0 - 0.8 * burns);
 }
 
@@ -115,7 +119,7 @@ vec3 gazeShafts(vec3 ray, float jitter) {
     float falls = gazeFalls(v);
     if (falls <= 0.002) continue;
     float d = length(v);
-    float dust = 0.6 + 0.8 * textureLod(uGazeGrain, p.xz * 0.026 + vec2(uTime * 0.008, p.y * 0.037 - uTime * 0.003), 0.0).r;
+    float dust = 0.6 + 0.8 * gazeDust(p.xz * 0.026 + vec2(uTime * 0.008, p.y * 0.037 - uTime * 0.003));
     sum += falls * gazeOpen(p, true) * gazeStreaks(v) * dust * smoothstep(${f(shafts.near[0])}, ${f(shafts.near[1])}, t) / (1.0 + 0.0035 * d * d);
   }
   float toward = 0.5 + 0.5 * dot(dir, normalize(uGazeEye - uCamPos)); // the dust throws most of it on the way it was going: brightest looking into it

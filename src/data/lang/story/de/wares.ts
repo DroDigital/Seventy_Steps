@@ -19,9 +19,33 @@ export const DE_WARES: StoryTable = {
     "Violet crystals": "Violette Kristalle",
     "A paper of them, all but black until the light is behind them. The flame is violet, and Morgan keeps this one well away from his pipe. {salt} chooses what goes in the next flask.": "Ein Päckchen davon, fast schwarz, bis das Licht dahinter steht. Die Flamme ist violett, und dieses hält Morgan weit weg von seiner Pfeife. {salt} wählt, was in die nächste Flasche kommt.",
   },
+  olibanum: {
+    "Rose-coloured oil": "Rosenfarbenes Öl",
+    "Thick, and it smells like the vault of a buried king. The label is in a physician's hand: one measure in the lamp, every night. {oil} chooses what goes in the lantern, {pour} pours it in.": "Dickflüssig, und es riecht wie die Gruft eines begrabenen Königs. Das Etikett trägt die Handschrift eines Arztes: ein Maß in die Lampe, jede Nacht. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  petrol: {
+    "Thin clear oil": "Dünnes klares Öl",
+    "The last of a tin from the expedition's stores. It smells of aeroplanes, and it was never meant for a lantern. {oil} chooses what goes in the lantern, {pour} pours it in.": "Der Rest eines Kanisters aus den Vorräten der Expedition. Es riecht nach Flugzeugen und war nie für eine Laterne gedacht. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  sanctuary: {
+    "Golden oil": "Goldenes Öl",
+    "In a cruet stopped with wax, from the sanctuary lamp of Spirito Santo on Federal Hill, where they have good reason to keep one lit. {oil} chooses what goes in the lantern, {pour} pours it in.": "In einem mit Wachs verschlossenen Kännchen, aus dem Ewigen Licht von Spirito Santo auf dem Federal Hill, wo man guten Grund hat, eines brennen zu lassen. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  river: {
+    "Black-green oil": "Schwarzgrünes Öl",
+    "Dipped from the river that runs under the churchyard hill at Kingsport. The bottle is cold, and does not warm in the hand. {oil} chooses what goes in the lantern, {pour} pours it in.": "Aus dem Fluss geschöpft, der unter dem Friedhofshügel von Kingsport fließt. Die Flasche ist kalt und wird in der Hand nicht wärmer. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  ghazi: {
+    "Ash-grey oil": "Aschgraues Öl",
+    "Lamp oil with a grey powder ground into it. \"Shake it first,\" says Morgan, \"and count the people in the room before you light it.\" {oil} chooses what goes in the lantern, {pour} pours it in.": "Lampenöl, in das ein graues Pulver gerieben ist. „Erst schütteln“, sagt Morgan, „und zählt die Leute im Raum, bevor ihr es anzündet.“ {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
+  dothur: {
+    "Dark red oil": "Dunkelrotes Öl",
+    "In a jar of a glass no one blows any more, sealed with the head of a king whose name has worn away. {oil} chooses what goes in the lantern, {pour} pours it in.": "In einem Krug aus Glas, wie es niemand mehr bläst, versiegelt mit dem Haupt eines Königs, dessen Name abgeschliffen ist. {oil} wählt, was in die Laterne kommt, {pour} gießt es ein.",
+  },
   rounds: {
     "Box of cartridges": "Schachtel Patronen",
-    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Sechs Patronen für den Revolver ({shoot}), der sechs fasst; {reload} lädt ihn. Mehr als ein paar Schachteln passen nicht in eine Tasche.",
+    "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. Only as many as can be carried are sold, and paid for.": "Sechs Patronen für den Revolver ({shoot}), der sechs fasst; {reload} lädt ihn. Verkauft und bezahlt werden nur so viele, wie Ihr tragen könnt.",
   },
   silver: {
     "Silver rounds": "Silberpatronen",

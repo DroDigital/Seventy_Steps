@@ -116,6 +116,8 @@ export const SPACE = {
   paused: 0.4, // the share of the wet kept in a menu: a vault's tail does not carry the menu's sounds
   every: 0.1, // seconds between looks at where the investigator stands
   sfx: 1, // the one-shots' tap into the send
+  placed: 0.6, // and that of what a place itself sounds of (2026-12-28), beside its share of the bed's
+  voiced: { pre: 0.25, slide: 0.5 }, // in a place with a voice of its own (data/hallVoices.ts): the share of the row's pre-delay kept (its own first reflections come when they come), and the time constant of the crossing from one voice to the next
   safety: { low: 28, hold: 6, back: 40, backHold: 20 }, // the convolvers go off when the frames average under `low` for `hold` seconds, and back when over `back` for `backHold`
 };
 

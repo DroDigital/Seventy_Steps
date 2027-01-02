@@ -12,6 +12,7 @@ import { RELICS, type RelicId } from '../data/relics';
 import { GUN, SANITY, SIM } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { hourOf, phaseOf } from '../systems/clock';
+import { asItBurns } from '../render/lanternLife';
 import type { Band, Game } from '../systems/components';
 import { realmShare } from '../systems/exploration';
 import { newFinds } from '../systems/finds';
@@ -103,7 +104,7 @@ export function readPauseLedger(g: Game): PauseLedger {
 /** Lays the investigator's figure and what is known of them beside the pause menu's lines; returns the two, to come in after them. */
 export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   const d = readPauseLedger(g);
-  const figure = picture(stage, { kind: 'figure', weapon: d.weaponId });
+  const figure = picture(stage, { kind: 'figure', weapon: d.weaponId, burns: asItBurns(g) });
   figure.classList.add('pause-figure');
   const page = box(stage, 'pause-ledger');
   if (d.watch) box(page, 'kicker', d.watch);

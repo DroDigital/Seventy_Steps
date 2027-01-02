@@ -17,10 +17,12 @@ import { DUNGEON } from '../data/tuning';
 import { kitIdOfRoom, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { standing } from '../world/dungeonParts';
 import { isAbyss } from '../world/abyssStair';
+import { clearStanding, tellStanding } from './standing';
 import { stairNewels } from './stairNewels';
 import { baysOf, cornersOf, pillarsOf, roomStyle } from '../world/roomStyle';
 import { DIRS } from '../world/worldMap';
 import { brazier, DEPTH, ITEMS, place, type Item, type Out } from './dungeonFurniture';
+import type { StockThing } from './kitItems';
 import { BURNING_ITEMS, BURNING_MODELS, FIRE } from '../data/burns';
 import { colliderGap, type Collider } from '../world/colliders';
 import { colliderReach as reach, propColliders } from '../world/props';
@@ -37,6 +39,7 @@ import { libraryLamps } from './libraryLamps';
 import { doorsOn, local, wallOf } from './roomWalls';
 import { roomPassages } from './doorClear';
 import { torchesMakeWay } from './torchWay';
+import type { Niche } from './siteMeshes';
 import type { LightSpot } from './worldLights';
 import { vaultOf } from './vaults/vaultPieces';
 import { cryptOf } from './yaddithGho/crypt';
@@ -54,9 +57,26 @@ const finish = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
 };
 const merged = (kind: Dressed['kind'], kit: DungeonKit, geos: THREE.BufferGeometry[]): Dressed[] => (geos.length ? [{ kind, kit, geo: mergeGeometries(geos.map(finish)) }] : []);
 
-/** The geometry of one room's dressing by group, in its kit's textures. */
+/** The geometry of one room's dressing by group, in its kit's textures. What can be broken (kitItems.ts `thing`) is not merged with the rest: each a lot of its own. */
 function grouped(kit: DungeonKit, out: Out, at: Origin): Dressed[] {
   const uv = (g: THREE.BufferGeometry): THREE.BufferGeometry => worldUv(g, at);
+  const things = new Map<StockThing, Out>();
+  const rest = empty();
+  for (const key of Object.keys(out) as (keyof Out)[]) for (const g of out[key]) {
+    const own = g.userData.thing as StockThing | undefined;
+    if (own && !things.has(own)) things.set(own, empty());
+    (own ? things.get(own)! : rest)[key].push(g);
+  }
+  const apart = [...things].flatMap(([own, its]) => lot(kit, its, uv).map((d) => {
+    d.geo!.userData.thing = own;
+    return d;
+  }));
+  return [...lot(kit, rest, uv), ...apart];
+}
+
+const empty = (): Out => ({ wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] });
+
+function lot(kit: DungeonKit, out: Out, uv: (g: THREE.BufferGeometry) => THREE.BufferGeometry): Dressed[] {
   return [
     ...merged('wall', kit, out.wall.map((g) => uv(g))),
     ...merged('wood', kit, out.wood.map((g) => uv(g))),
@@ -140,7 +160,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       // so that skipping one never reshuffles the room; where it may not stand, the next of the kit's things that may does, on a stream of its own.
       const near = openings.some((s) => Math.abs(t - s) < DUNGEON.door / 2 + 2.3);
       const stands = (what: Item, stream: Rng): Out | null => {
-        const candidate: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
+        const candidate = empty();
         place(what, { wall, s: t, y: r.level, c, rng: stream, out: candidate, light: look.grows });
         const geos = Object.values(candidate).flat();
         const crosses = near && geos.some((geo) => {
@@ -159,6 +179,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       ledger.add(Object.values(stood).flat(), true);
       for (const key of Object.keys(stood) as (keyof Out)[]) out[key].push(...stood[key]);
       log?.items.push({ item: what, x: p.x, z: p.z, geos: Object.values(stood).flat() });
+      tellStanding(d, { item: what, room: r, at: { x: p.x, y: r.level + 1.1, z: p.z } });
     }
   }
   for (let k = 0; k < 5 && list.length; k++) { // small things strewn on the floor
@@ -209,23 +230,24 @@ function laidBy(by: 'roof' | 'kit' | 'lore' | 'own', list: Dressed[]): Dressed[]
 export const dressing = (d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Dressed[] => [...dressRooms(d, colour, at, lights, decor, log)].flat();
 
 /** The same a room at a time (2026-12-22: it was one step, however many rooms: a frame that stood still as a dungeon came near). */
-export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Generator<Dressed[], void> {
+export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog, niches: readonly Niche[] = []): Generator<Dressed[], void> {
+  clearStanding(d);
   const torches = lights.filter((l) => l.kind === 'torch');
   const crypt = __DEMO__ ? undefined : cryptOf(d);
   for (const r of d.rooms) {
     if (r === crypt) continue; // (2026-12-22: drawn by its own hand, render/yaddithGho/)
     const result: Dressed[] = [];
-    const out: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
+    const out = empty();
     const kitId = kitIdOfRoom(d, r);
     const kit = kitOfRoom(d, r); // (2026-12-23: in the dungeon's own skin, as its walls are: the bare kit gave its stains, friezes and trim another wall's tint)
     const c = colour(kit);
     const look = roomLook(d, r);
     const lore = loreOf(r);
     const rng = createRng((hash2(Math.round(r.x), Math.round(r.z), 1080) * 4294967296) >>> 0);
-    const roof: Out = { wall: [], wood: [], beam: [], trim: [], glow: [], shine: [], faint: [] };
+    const roof = empty();
     if (kit.roof !== 'open' && !lore?.roof.includes('dome') && !vaultOf(d, r)) roofDress(look.roof, r, kit, c, at, roof, rng, [...d.doors, ...d.windows].filter((o) => (o.a === r || o.b === r) && o.level - r.level > 1.2).map((o) => local(r, o))); // (round 108: as its dungeon dresses it; a domed hall's ribs are its dome's)
     if (r.def.kind === 'hall' && !r.def.boss && kit.roof !== 'open') frieze(look.frieze, d, r, c, roof, rng);
-    const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor)); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
+    const own = beginRoom(d, r, kit, c, at, avoidIn(r, torches, decor), undefined, niches); // 2026-12-12: what is built into this one room (render/lore/rooms*.ts): laid first, and all that follows keeps clear of it
     for (const t of torchesMakeWay(r, torches, own.laid, own.ledger.pieces, decor)) for (const list of [torches, lights]) list.splice(list.indexOf(t), 1); // (2026-12-22: a torch hung through a portrait: it steps aside, or is taken down)
     yield [];
     const laid = lore ? hallLore(d, r, kit, c, at, avoidIn(r, torches, decor), own.ledger) : [];

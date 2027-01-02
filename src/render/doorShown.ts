@@ -8,7 +8,6 @@
 
 import * as THREE from 'three';
 import { hash2 } from '../core/rng';
-import { houseLookOf } from '../data/houseLooks';
 import { SHUT_INS, type ShutIn } from '../data/shutIns';
 import type { HouseStyle } from '../data/townTypes';
 import { SHUT_FRONT, type ShutFront } from '../world/shutInHouse';
@@ -19,7 +18,7 @@ import { BASE, scaleRgb, type Rgb } from './palette';
 import { layAt } from './showLay';
 import { NOISE_GLSL } from './shaders/common';
 import { exhibit, showMaterial, type Exhibit, type Matter } from './showcase';
-import { ringOf, shutInFront } from './shutInFront';
+import { ringOf, shutInFront, shutLeaf } from './shutInFront';
 import { SHUT_PANE, SHUT_PANE_GLSL, shutSeed } from './shutPane';
 import type { TextureKind } from './textures';
 import { createTexture } from './worldMaterial';
@@ -106,8 +105,8 @@ void main() {
 /** What the journal shows for `s`: the front of their house, or (`face`, small, beside their name) the sign on the door in the lantern's light. */
 export function theirDoor(s: ShutIn, frame: 'bust' | 'face'): Exhibit {
   const n = SHUT_INS.indexOf(s);
-  const { of: style, side, window: x, wall: tint, door: which } = s.front;
-  const leaf = houseLookOf(s.region).doors[which]!;
+  const { of: style, side, window: x, wall: tint } = s.front;
+  const leaf = shutLeaf(n);
   const f: ShutFront = { window: { x: side * x, y: SHUT_FRONT.eye }, lamp: { ...SHUT_FRONT.lamp, x: -side * SHUT_FRONT.lamp.x }, side, rows: { low: [side * x], high: [] } };
   const deep = recessOf(style) + DOOR_DEEPER;
   const root = new THREE.Group();
@@ -123,9 +122,11 @@ export function theirDoor(s: ShutIn, frame: 'bust' | 'face'): Exhibit {
 
   const cased = doorCase(0, style, leaf, TRIM, scaleRgb(STONE, 1.12));
   const at = (w: number, h: number, d: number, dx: number, dy: number, dz: number, c: Rgb): THREE.BufferGeometry => box(w, h, d, f.window.x + dx, f.window.y + dy, dz, c);
-  const theirs = shutInFront({ front: f, seed: shutSeed(n, side), dim: [0, 0, 0] }, 0, style);
+  const theirs = shutInFront({ front: f, seed: shutSeed(n, side), dim: [0, 0, 0], leaf }, 0, style);
   add(root, wall(style, f, deep, tint, n), 'stone', WALLS[style][0], WALLS[style][1]);
-  add(root, [...cased.trim, ...casing(at, style, TRIM, scaleRgb(STONE, 1.12)), ...theirs.trim], 'wood', 'wood', 6);
+  add(root, [...casing(at, style, TRIM, scaleRgb(STONE, 1.12)), ...theirs.trim], 'wood', 'wood', 6);
+  add(root, cased.door, 'wood', 'joinery', 1, { own: true });
+  add(root, cased.metal, 'metal', 'cloth', 1, { own: true });
   const mid = (Math.abs(x) + 0.95 - 1.5) / 2;
   const long = Math.abs(x) + 0.95 + 1.5;
   add(root, [

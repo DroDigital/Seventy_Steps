@@ -3,12 +3,13 @@
  * (tools/pois/studio.ts): the land about each as the game lays it, its props, lights and flames, and nothing else, in seconds. Needs Playwright
  * (`PLAYWRIGHT_MODULE`) and the dev server (`npm run dev`; started afresh after an edit made while it ran).
  *
- *   node tools/poi_studio.mjs <out dir> [--views front,high] [--bright 0.15] [--scale 1] [--lamp] [--secrets|--monuments] [--job 1/3] [--sheet n] [--url u] [id or region ... | --pieces id ... | --doors id ...]
+ *   node tools/poi_studio.mjs <out dir> [--views front,high] [--bright 0.15] [--scale 1] [--lamp] [--secrets|--monuments] [--job 1/3] [--sheet n] [--url u] [id or region ... | --pieces id ... | --doors id ... | --houses region:style[:n] ...]
  *
  * Views: `front`, `back`, `high`, `near`, or `a:c:h:ta:tc:th` in the place's own frame (metres out of its front, to its left, up). `--bright` adds light
  * to see a form by; `--lamp` stands the investigator's lantern by the eye. No ids: every one. `--job i/n` takes every nth from the ith. `--pieces`: the ids are
  * set pieces' instead (`id[:v[:glow[:stuff[:w,d,h]]]]`; data/setKits.ts, data/models), each alone on a bare floor. `--doors`: the lit doors
- * of those shut in (data/shutIns.ts; no ids: all of them), whose views are `near`, `mid`, `far`, `window` or numbers from the door's foot, with `--knock 1` as they come to the curtains. A sheet of the pictures, `--sheet` to a row (default 4), is written beside them.
+ * of those shut in (data/shutIns.ts; no ids: all of them), whose views are `leaf` and `side` (the door alone), `near`, `mid`, `far`, `window` or numbers from the door's foot, with `--knock 1` as they come to the curtains. `--houses`: the nth house of a
+ * style (`clapboard`, `brick`, `stone`, `hovel`, or `steeple`) in a realm's towns, in the same views. A sheet of the pictures, `--sheet` to a row (default 4), is written beside them.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,8 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 const taken = new Set(VALUED.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const want = args.filter((a, i) => i > 0 && !a.startsWith('--') && !taken.has(i));
 const doors = args.includes('--doors');
-const views = flag('--views', doors ? 'near,mid' : 'front,high').split(',');
+const houses = args.includes('--houses');
+const views = flag('--views', doors || houses ? 'near,mid' : 'front,high').split(',');
 const [turn, jobs] = flag('--job', '1/1').split('/').map(Number);
 const only = args.includes('--secrets') ? 'secrets' : args.includes('--monuments') ? 'monuments' : '';
 mkdirSync(out, { recursive: true });
@@ -41,11 +43,12 @@ if (args.includes('--pieces')) for (const id of want) { // the pieces alone, not
   writeFileSync(`${out}/${id.replaceAll(':', '_')}.png`, Buffer.from(url.split(',')[1], 'base64'));
   shots.push({ name: id, url });
 }
-const list = args.includes('--pieces') ? [] : (await page.evaluate(async ({ want, only, doors }) => {
+const list = args.includes('--pieces') ? [] : (await page.evaluate(async ({ want, only, doors, houses }) => {
+  if (houses) return want.filter((id) => window.studio.facade(id));
   if (doors) return window.studio.doors.filter((p) => !want.length || want.includes(p.id) || want.includes(p.region)).map((p) => p.id);
   const { poiDef } = await import('/src/data/pois.ts');
   return window.studio.places.filter((p) => (!want.length || want.includes(p.id) || want.includes(p.region)) && (!only || (only === 'monuments') === !!poiDef(p.id).monument)).map((p) => p.id);
-}, { want, only, doors })).filter((_, i) => i % jobs === turn - 1);
+}, { want, only, doors, houses })).filter((_, i) => i % jobs === turn - 1);
 if (!list.length && !shots.length) throw new Error(`no point of interest named ${want.join(', ')}`);
 for (const id of list) for (const view of views) {
   const t = Date.now();

@@ -25,7 +25,10 @@ import { propJob, propMaterial } from './propMeshes';
 import { DIRS } from '../world/worldMap';
 import type { BoxPart, Part } from '../world/dungeonParts';
 import { drawn, roofsShort, shiedFrom } from '../world/wallJoins';
+import { breakKey } from '../world/breakables';
+import { markThings } from './breaks/drawnThings';
 import { dressRooms, kindlesBy } from './dungeonDressing';
+import type { StockThing } from './kitItems';
 import { giveWay, hungOn } from './reliefWay';
 import { ruinsOf } from './ruinTops';
 import { endAtRuins } from './ruinWay';
@@ -405,6 +408,12 @@ function standing(geo: THREE.BufferGeometry): WaterSheet {
 /** Which groups of a dungeon stand in a flame's way (2026-12-27: the plain boxes of its walls and pillars did, and none of what was built on them): all but what is light, clear, water, or a sheet laid flat. What moves of itself (`~`) casts as it moves. */
 const STOPS_LIGHT = (t: Group): boolean => !/^(glow|faint|glassware|pool|paper|libraryRunner)|\^$/.test(t);
 
+/** Which of the crates, casks and coffins along the walls a piece is of (render/kitItems.ts `thing`; 2026-12-28, docs/IMPACT.md §5), if it is. */
+function stockKey(g: THREE.BufferGeometry): string | undefined {
+  const t = g.userData.thing as StockThing | undefined;
+  return t && breakKey(`stock:${t.form}`, t.x, t.y, t.z);
+}
+
 /** Merges geometry by material into meshes, one a step; those that are standing water go on `waters`, with where they lie. */
 function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.Mesh, WaterSheet[]>): Generator<void, THREE.Mesh[]> {
   const out: THREE.Mesh[] = [];
@@ -416,6 +425,7 @@ function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.M
     if (t === 'pool+') waters.set(mesh, g.map(standing));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
     if (STOPS_LIGHT(t)) mesh.layers.enable(LANTERN_CASTER);
+    markThings(mesh, t, g, stockKey);
     out.push(mesh);
     yield;
   }
@@ -482,7 +492,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
   }
   const hangings: Piece[] = [];
-  for (const room of dressRooms(d.layout, colour, at, lights, d.decor)) {
+  const niches = [...groups.values()].flat().flatMap((g): Niche[] => g.userData.niches ?? []); // (2026-12-31: a house's windows keep clear of them: roomWindows.ts)
+  for (const room of dressRooms(d.layout, colour, at, lights, d.decor, undefined, niches)) {
     for (const { kind, kit, geo: made, light, stains: own, hung: things } of room) {
       const geo = made && endAtRuins(made, ruins); // (2026-12-22: a carved band ran on through the air where the wall had fallen)
       if (geo) {

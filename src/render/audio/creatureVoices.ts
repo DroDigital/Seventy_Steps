@@ -47,6 +47,8 @@ export interface VoiceParts {
 export interface CreatureVoices {
   /** A blow has landed on it: it cries out, if it has not just. */
   struck(id: Entity): void;
+  /** A light it cannot bear has fallen on it (2026-12-28: systems/lightShy.ts): it cries out as if it were struck. */
+  recoils(id: Entity): void;
   died(id: Entity): void;
   /** A small life's cry, or a thing's passing over: `who`'s own if it has one (data/creatureSets.ts), else the voice's. */
   cry(voice: VoiceId, at: V3, gain?: number, who?: string): void;
@@ -263,6 +265,13 @@ export function createCreatureVoices({ e, g, sampler, place, recorded, recipe, b
       if (!v || !pick || quietFor(id) < V.hurt.gap || Math.random() >= V.hurt.chance) return;
       cried.set(id, g.frame);
       utter(id, v, pick, { gain: V.hurt.gain });
+    },
+    recoils(id) {
+      const v = voice(g.ecs.c.dread.get(id)?.id ?? '');
+      if (!v || quietFor(id) < V.hurt.gap) return;
+      cried.set(id, g.frame);
+      if (v.sound?.hurt && utter(id, v, v.sound.hurt, { gain: V.hurt.gain })) return;
+      call(id, v, { alert: true, gain: V.hurt.gain });
     },
     died(id) {
       const v = voice(g.ecs.c.dread.get(id)?.id ?? '');

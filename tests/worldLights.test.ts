@@ -9,6 +9,7 @@ import { LAMP_SLOTS } from '../src/render/shaders/world';
 import { dungeonJob } from '../src/render/siteMeshes';
 import { createWorldLights, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { DUNGEON_LOOKS } from '../src/data/dungeonLooks';
 import { BARROWS } from '../src/data/dungeonShells';
 import { worldLayout } from '../src/world/placements';
 import type { CollisionWorld } from '../src/world/colliders';
@@ -156,10 +157,10 @@ describe("the world's lights (render/worldLights.ts)", () => {
     for (const lampsBy of [0, 40]) {
       const lights = createWorldLights();
       lights.add(1, [moon, ...Array.from({ length: lampsBy }, (_, i): LightSpot => ({ x: -4 + (i % 5) * 2, y: 3, z: 2 + i * 0.9, kind: 'lamp' }))]);
-      let last = 0, most = 0, brightest = 0;
+      let last = 0, most = 0, brightest = 0, time = 0;
       for (let z = 170; z >= 0; z -= 0.2) {
         const at = { x: 0, y: 1.25, z };
-        lights.update(new THREE.Vector3(0, 1.25, z), 0, null, at);
+        lights.update(new THREE.Vector3(0, 1.25, z), (time += 0.05), null, at); // (four metres a second)
         const slot = lamps.findIndex((l) => l.w > 0 && l.x === moon.x && l.y === moon.y && l.z === moon.z);
         const now = slot < 0 ? 0 : glow(slot);
         most = Math.max(most, Math.abs(now - last));
@@ -229,7 +230,7 @@ describe("the world's lights (render/worldLights.ts)", () => {
     expect(worldUniforms.uLampPlane.value[0].toArray()).toEqual([0, 0, 1, -2]);
     lights.remove(1);
     lights.add(2, [{ x: 0, y: 2, z: 2.52, kind: 'lamp' }]);
-    lights.update(eye, 0, null);
+    lights.update(eye, 1, null);
     expect(worldUniforms.uLampPlane.value[0].toArray()).toEqual([0, 0, 0, 0]);
     expect(glow(0)).toBeGreaterThan(0.5);
   });
@@ -271,7 +272,10 @@ describe('what reports a light', () => {
     finish(dungeonJob({ ...d, decor: d.decor.filter((p) => !lightsOf(p)) }, (_, l) => (spots = l))); // the walls, and the set's pieces that give no light (2026-11-27: no torch hangs by a case of books, and a brazier steps clear of one)
     const [torches, fires] = [spots.filter((s) => s.kind === 'torch').length, spots.filter((s) => s.kind === 'fire').length]; // wall torches, and braziers standing in the halls (round 30)
     const lamps = spots.filter((s) => s.kind === 'lamp'); // (2026-12-23: a room's own lanterns and candles, that lit nothing before: tests/roomLamps.test.ts)
-    expect(torches + fires + lamps.length, id).toBe(spots.length);
+    const panes = spots.filter((s) => s.kind === 'moon'); // (2026-12-31: the moon at a house's windows, render/roomWindows.ts: no flame, and no comfort)
+    expect(panes.every((s) => !!s.pour), id).toBe(true);
+    expect(panes.length > 0, id).toBe(!!DUNGEON_LOOKS[id]?.windows || id === 'starry_wisdom'); // (the church has its own: lore/roomsStarryWisdom.ts)
+    expect(torches + fires + lamps.length + panes.length, id).toBe(spots.length);
     expect(lamps.filter((s) => s.mendsSanity !== false).length, id).toBe(BARROWS[id]?.lamp ? 1 : 0); // (but the lantern beside a barrow's way in, which hangs in the open: render/hillWorks.ts)
     total += torches;
     let dressed: LightSpot[] = [];

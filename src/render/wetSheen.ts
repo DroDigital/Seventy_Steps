@@ -1,6 +1,6 @@
 /**
  * How much of a mirror the ground is (round 113): a drowned hall's floor stands wet (`uDamp`, eased in as the investigator walks into one
- * of its rooms), and the rain's ripples on wet ground are as strong as the rain (`uWetMirror.w`). The world shader marks it, the post pass
+ * of its rooms), and the wind's ripples on wet ground are as strong as the wet (`uWetMirror.w`; the rain's rings are the puddles' own: 2026-12-31). The world shader marks it, the post pass
  * mirrors it (shaders/wetReflect.ts). Render only, read-only on the simulation.
  */
 

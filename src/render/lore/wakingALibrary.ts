@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { DUNGEON } from '../../data/tuning';
 import type { Rgb } from '../palette';
 import type { RoomCtx, RoomOwnFn } from '../roomOwn';
+import { letIn } from '../roomWindows';
 import { tint } from '../meshKit';
 import { local } from '../roomWalls';
 import { BRASS, IRON, OAK, PAPER, ball, bar, bx, chain, cy, fuse, hash, lay, moved, rod, spine, turn, turned, Quads, type G } from './wakingAKit';
@@ -134,6 +135,7 @@ function reading(x: RoomCtx): void {
     frames.push(t.frame);
     glass.push(t.glass);
     dark.push(t.dark);
+    letIn(x, 'v+', W, s, 3.075, [0.8, 1.975], { round: true }); // (2026-12-31: the moon comes in at them)
   }
   for (const s of doorsAlong(x, 'v+', W)) {
     const f = fanlight(s, 3.95);

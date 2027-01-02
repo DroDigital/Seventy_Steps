@@ -9,7 +9,7 @@ import { particleMasksGlsl, shapeDefines } from '../src/render/shaders/particleM
 describe('the particle shapes (round 90, the quiet blows)', () => {
   it('keep the index of every shape that existed before, so no recorded spec draws another thing', () => {
     expect(PARTICLE_SHAPES.slice(0, 15)).toEqual(['disc', 'shard', 'streak', 'ring', 'spark', 'wisp', 'rune', 'eye', 'fang', 'bubble', 'bolt', 'feather', 'petal', 'note', 'puff']);
-    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign']);
+    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign', 'gout', 'sheet', 'burst']);
   });
 
   it('give every shape its index as a define, and a branch in the mask', () => {
@@ -19,8 +19,9 @@ describe('the particle shapes (round 90, the quiet blows)', () => {
       expect(defines, name).toContain(`#define SH_${name.toUpperCase()} ${i}`);
       if (name !== 'disc') expect(glsl, name).toMatch(new RegExp(`shape == SH_${name.toUpperCase()}\\b`)); // the disc is what is left
     });
-    expect(glsl).toContain('float mask(vec2 q, int shape, float thick)');
+    expect(glsl).toContain('float mask(vec2 q, int shape, float thick, float len)');
     expect(glsl).toContain('uniform sampler2D uMarks;');
+    expect(glsl).toContain('uniform sampler2D uSheets;');
   });
 
   it('names no shape in its shaders that there is not', () => {
@@ -31,7 +32,7 @@ describe('the particle shapes (round 90, the quiet blows)', () => {
 
   it("lie the aligned shapes along their flight in the vertex shader: the streak as it always did, the three new ones turned by rot, and by rot alone at rest", () => {
     const src = readFileSync('src/render/particles.ts', 'utf8');
-    expect(src).toContain('shape == SH_STREAK');
+    expect(src).toContain('shape == SH_STREAK || shape == SH_GOUT'); // (2026-12-28: a drop of blood, and a sheet of it, fly as the streak does)
     expect(src).toMatch(/shape == SH_CRESCENT \|\| shape == SH_LASH \|\| shape == SH_DASH/);
     expect(src).toContain('if (dot(aVel, aVel) > 0.0004) angle += atan(vv.y, vv.x + 1e-5);'); // 0.02 m/s
     expect(src).toContain('angle = atan(vv.y, vv.x + 1e-5);\n    len = aShape.z;'); // the streak, untouched

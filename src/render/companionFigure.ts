@@ -27,11 +27,11 @@ export function companionTint(c: Rgb): Rgb {
   return mixRgb(c, [CLOTH[0] * own, CLOTH[1] * own, CLOTH[2] * own], k);
 }
 
-export function companionFigure(): Figure {
-  const f = investigator();
+export function companionFigure(shown = false): Figure {
+  const f = investigator(shown);
   const fitted = tintFitted(f.skin, companionTint);
   f.root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || o.material === fitted) return;
+    if (!(o instanceof THREE.Mesh) || o.material === fitted || o.userData.lantern) return; // (their lantern is the same brass)
     const geo = (o.geometry as THREE.BufferGeometry).clone(); // (the investigator's parts may be shared: playerParts.ts)
     const colour = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
     if (colour) {

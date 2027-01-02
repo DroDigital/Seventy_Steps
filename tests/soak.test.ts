@@ -11,7 +11,7 @@ import { GUN, SANITY } from '../src/data/tuning';
 import { ROSTER_IDS } from '../src/data/roster';
 import { WEAPONS } from '../src/data/weapons';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { roundsCarry } from '../src/systems/keepsakes';
+import { giveRounds, leadHeld, roundsMost } from '../src/systems/gun';
 import { rest, teleport, travelBar } from '../src/systems/checkpoints';
 import { spawnCreature } from '../src/systems/creatures';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -65,7 +65,7 @@ function invariants(g: Game): string[] {
   if (!finite(m.sanity) || m.sanity < 0 || m.sanity > SANITY.max) bad.push(`sanity ${m.sanity}`);
   const p = g.player;
   if (!Number.isInteger(p.ammo) || p.ammo < 0 || p.ammo > GUN.chamber) bad.push(`ammo ${p.ammo}`);
-  if (!Number.isInteger(p.rounds) || p.rounds < 0 || p.rounds > roundsCarry(g)) bad.push(`rounds ${p.rounds}`);
+  if (!Number.isInteger(p.rounds) || p.rounds < 0 || leadHeld(p) > roundsMost(g)) bad.push(`rounds ${p.rounds}`);
   for (const k of ['laudanum', 'reagent', 'echoes', 'oil'] as const) if (!finite(p[k]) || p[k] < 0) bad.push(`${k} ${p[k]}`);
   if (g.ecs.c.transform.size > 4000) bad.push(`entities ${g.ecs.c.transform.size}`);
   return bad;
@@ -149,7 +149,7 @@ describe('soak', () => {
         if (frame % 900 === 0) {
           g.player.reagent = Math.max(g.player.reagent, 2);
           g.player.laudanum = Math.max(g.player.laudanum, 2);
-          if (g.player.rounds < 6) g.player.rounds = 12;
+          giveRounds(g, GUN.box);
         }
         const input = makeInput(held, want, rng, dir);
         held = new Set(want);

@@ -51,7 +51,7 @@ export function furnishWorld(g: Game): void {
   };
   for (const s of w.signs) c.sign.set(put(s.x, s.z, yawOfDir(s.face), 'elderSign'), { id: s.id, name: s.name });
   for (const t of w.gates) c.gate.set(put(t.x, t.z, yawOfDir(t.face), gateModel(t.id)), { id: t.id, name: t.name, to: t.to });
-  for (const t of w.tomes) if (!g.overworld?.read.has(t.name)) spawnTome(g, { ...t.at, name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver });
+  for (const t of w.tomes) if (!t.after && !g.overworld?.read.has(t.name)) spawnTome(g, { ...t.at, name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver });
   for (const p of w.pieces) spawnPiece(g, p);
   furnishShortcuts(g); // round 127: the dungeons' barred doors
 }
@@ -183,7 +183,7 @@ export function passGate(g: Game, id: string): boolean {
   const twin = gatePlace(gatePlace(id)?.to ?? '');
   if (!g.overworld || !twin) return false;
   if (gateBarred(g)) {
-    g.events.emit('Notice', { text: t('n.gateHeld') });
+    g.events.emit('Notice', { text: t('n.gateHeld'), mark: 'gate' });
     return false;
   }
   if (gateBeyondDemo(g, id)) return !demoRefuses(g); // a far realm, in the full game

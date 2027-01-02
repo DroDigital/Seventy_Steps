@@ -8,8 +8,12 @@
 import type { Entity } from '../core/ecs';
 import type * as THREE from 'three';
 import type { Game } from '../systems/components';
+import { engagedFights } from '../systems/bossFight';
+import { phaseOf } from '../systems/clock';
 import { madnessOf } from '../systems/sanity';
 import { seaChopNow } from '../systems/seaChop';
+import { openPlace } from '../world/gloom';
+import { seesOut } from '../world/openings';
 import type { GameAudio } from './audio/gameAudio';
 import { createArenaAir } from './arenaAir';
 import { createAtmosphere } from './atmosphere';
@@ -35,6 +39,7 @@ import { createLurkFx } from './lurkFx';
 import { createFauna, type Fauna } from './fauna';
 import { createCandleViews } from './candleViews';
 import { createFoeLootViews, type FoeLootViews } from './foeLootViews';
+import type { Figure } from './figures';
 import { createGlints } from './glints';
 import { LIGHT_NERVES } from './worldLights';
 import { createLandings } from './landings';
@@ -55,11 +60,13 @@ import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
 import { createWading } from './wading';
 import { worldUniforms } from './worldMaterial';
-import { createTentacles } from './tentacles';
+import { createSeaSights } from './seaSights';
+import { overcastOf } from './horizonGlow';
 import { createWayFx } from './wayFx';
 import { createVigilMarks } from './vigilMarks';
 import { createWayViews } from './wayViews';
 import { createTrapViews } from './trapViews';
+import { createVialViews } from './vialViews';
 import { createWeatherFx } from './weather';
 import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
@@ -76,6 +83,7 @@ export interface WorldLife {
 }
 
 export interface LifeParts {
+  bodies: () => Iterable<readonly [Entity, Figure]>; // the people and the finds as they are drawn and posed this frame (actorViews.ts)
   sky: THREE.Mesh; // the sky dome, whose haze the lightning brightens
   post: PostPass; // the post pass, whose mist it lights
   sheet: { atlas: SpriteAtlas; texture: THREE.Texture }; // the creatures' sprites, for the great winged things
@@ -96,6 +104,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   strikes = createSkyStrikeFx(g, parts.particles, parts.ground, parts.beams, lightning); // round 52: a thunderstorm's bolts on the ground, a ring of light before them
   const glints = createGlints(scene, g);
   const foeLoot = createFoeLootViews(scene, g, { particles: parts.particles, audio }); // 2026-12-28: what the ordinary foes leave
+  const vials = createVialViews(scene, g, { particles: parts.particles, audio, figures: parts.bodies }); // 2026-12-28: a Silver Vial's coming, its light and its sound
   const candles = createCandleViews(scene, g); // the candles before the horrors' fog (round 45)
   const watchers = createWatchers(scene, g);
   const shutIns = createShutInLife(g); // 2026-12-28: what a lit window's curtains show of whoever is behind them, which is next to nothing
@@ -105,7 +114,13 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const poiFx = createPoiFx(scene, g); // round 61: a place's wrongness, drawn where it stands
   const night = createNightFx(g, parts.sky, parts.post); // round 26: the moon's course, and the grey of the last hour
   const weather = createWeatherFx(scene, g, parts.particles); // round 26: rain, gale and motes
-  const deep = createTentacles(scene, g, parts.particles, audio); // round 30: now and then, far out, a tentacle in the water
+  const sights = createSeaSights(scene, { // round 30, 2026-12-31: what is seen now and then on the sea and in it
+    ground: (x, z) => g.world.ground(x, z),
+    stands: (x, z, within) => !!g.overworld?.region && parts.skyline.blocks(g.overworld.region, x, z, within),
+    spawn: (p) => parts.particles.spawn(p),
+    sound: (set, gain, pitch) => audio.far(set, gain, pitch),
+  });
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')) Object.assign(window, { seaSights: sights });
   const drag = createDragTentacle(scene, g, parts.particles); // round 55: the one that takes hold of the investigator in the water...
   const splash = createSplashFx(g, parts.particles); // ...and what the water throws up as they go in
   const wading = createWading(g); // 2026-12-23: and the rings of a body that wades, in any water
@@ -142,40 +157,45 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       SEA.chop.value = seaChopNow(g); // the wind raises the sea, slowly (round 30; the simulation eases it, round 55: a body in the water floats on what is drawn). Before anything is set on the water: the tentacles are placed on the surface the sea is drawn at
       strikes?.update(time);
       const outside = !enclosed && !!g.overworld;
-      fauna.update(camera, time, !outside);
-      sky.update(camera, time, !outside);
+      const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
+      fauna.update(camera, time, !seen);
+      sky.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
-      beacons.update(camera, time, !outside);
-      poiFx.update(camera, time, !outside);
-      night.update(time, enclosed, gloom);
+      beacons.update(camera, time, !seen);
+      poiFx.update(camera, time, !seen);
+      night.update(time, enclosed, gloom, enclosed ? 'land' : openPlace(camera.position.x, camera.position.z));
       LIGHT_NERVES.madness = madnessOf(g.mind.sanity); // the flames waver harder in a failing mind's world
-      weather.update(camera, time, !outside);
-      chimneys.update(camera, time, !outside);
+      weather.update(camera, time, !seen, !outside);
+      chimneys.update(camera, time, !seen);
       fires.update(camera.position, time);
       air.update(camera, time, !outside);
       crypt?.update(camera.position, time);
-      ways.update(camera.position, time, !outside);
+      ways.update(camera.position, time, !seen);
       wayFx.update(time, camera.position);
       traps.update(camera.position, time, !g.overworld);
-      rods.update(camera.position, time, !outside);
-      court.update(camera.position, time, !outside);
-      signals.update(camera.position, time, !outside);
+      rods.update(camera.position, time, !seen);
+      court.update(camera.position, time, !seen);
+      signals.update(camera.position, time, !seen);
       tracks.update(camera.position, time, alpha, !outside);
       bodyAir.update(camera.position, time, alpha, !outside);
       footfalls.update(camera.position, alpha, !outside, time);
       aura.update(camera.position, time, alpha);
       bossAuras.update(camera, time, alpha);
       dancers?.update(time, alpha, enclosed);
-      deep.update(camera, time, !outside);
+      sights.update(time, {
+        region: g.overworld?.region ?? null, camera, hidden: !seen, madness: madnessOf(g.mind.sanity), overcast: overcastOf(g.overworld?.weather), phase: phaseOf(time),
+        calm: outside && engagedFights(g).length === 0 && g.player.listening === null,
+      });
       drag.update(time, alpha);
       splash.update(time);
       wading.update(camera.position, time, worldUniforms.uTime.value as number);
       fog.update(camera, time, !g.overworld);
-      demoMist?.update(camera, time, !outside);
+      demoMist?.update(camera, time, !seen);
       doors.update(camera, time, !g.overworld);
       shortcuts.update(camera, time, !g.overworld);
       glints.update(camera.position, time, !g.overworld);
       foeLoot.update(camera.position, time, alpha);
+      vials.update(camera.position, time, alpha);
       candles.update(camera.position, time, !g.overworld);
       shutIns.update(time);
       landings.update(camera.position, time);

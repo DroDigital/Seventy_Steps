@@ -45,7 +45,7 @@ export function walk(m: Mover, from: XZ, to: XZ, speed: number, away = false): v
 }
 
 /** Sidesteps around `to` while facing it. */
-function circle(m: Mover, from: XZ, to: XZ, speed: number, dir: 1 | -1): void {
+export function circle(m: Mover, from: XZ, to: XZ, speed: number, dir: 1 | -1): void {
   const dx = to.x - from.x;
   const dz = to.z - from.z;
   const d = Math.hypot(dx, dz);
@@ -91,7 +91,7 @@ function tokensFor(g: Game, who: Entity): void {
 }
 
 /** Hunters keep a little room between them: a push away from any too near. */
-function keepApart(g: Game, id: Entity, pos: XZ, m: Mover, speed: number): void {
+export function keepApart(g: Game, id: Entity, pos: XZ, m: Mover, speed: number): void {
   const c = g.ecs.c;
   const r = c.body.get(id)?.radius ?? 0.5;
   let [px, pz] = [0, 0];
@@ -109,7 +109,7 @@ function keepApart(g: Game, id: Entity, pos: XZ, m: Mover, speed: number): void 
 }
 
 /** A hunter pushing without getting anywhere steps aside a moment (a quarter turn from its push), to get round what blocks it. */
-function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
+export function unstick(g: Game, br: Brain, tr: Transform, m: Mover): void {
   const want = Math.hypot(m.vx, m.vz);
   if (br.detour) {
     const s = Math.sign(br.detour);

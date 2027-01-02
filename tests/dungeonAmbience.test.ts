@@ -11,6 +11,7 @@ import { roomAmbience } from '../src/render/audio/roomAmbience';
 import type { Sampler } from '../src/render/audio/sampler';
 import { kitIdOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
+import { arrive, serve } from './soundStage';
 
 const played = vi.hoisted(() => [] as { sound: unknown; o: { gain?: number; pan?: number; pitch?: number; lowpass?: number; bus?: unknown } }[]);
 vi.mock('../src/render/audio/synth', () => ({ playSound: (_e: unknown, sound: unknown, o: object) => (played.push({ sound, o }), true) }));
@@ -113,14 +114,17 @@ describe('the spots of a room, as played (render/audio/ambience.ts, round 124)',
     const bed = node();
     const sets: { set: unknown; o: { gain?: number; pan?: number; lowpass?: number; bus?: unknown } }[] = [];
     const sampler = { buffer: () => ({ duration: 30 }), settled: () => true, load: async () => undefined, forget: () => undefined, play: (set: unknown, o: object) => (sets.push({ set, o }), true) } as unknown as Sampler;
-    return { e: { ctx, bed } as unknown as AudioEngine, bed, sampler, sets };
+    return { e: { ctx, bed, onStart: (f: (c: unknown) => void) => f(ctx) } as unknown as AudioEngine, bed, sampler, sets };
   }
 
-  it('a recipe spot plays on the ambience\'s bus at its own level and through its own wall', () => {
+  it('a recipe spot plays on the ambience\'s bus at its own level and through its own wall', async () => {
     const { e, bed, sampler } = rig();
     const pump: Spot = { recipe: 'pump', every: [6, 6], gain: 0.9, lowpass: 900 };
     const beds = createAmbience(e, sampler);
+    serve(false);
     beds.set({ beds: [['gen_still', 0.5]], spots: [pump], roofed: true });
+    await arrive(); // (the room's air has been asked for: a room is heard once it has come, or has failed to)
+    vi.unstubAllGlobals();
     for (let t = 0; t < 20; t += 0.5) beds.update(t);
     expect(played.length).toBe(3);
     for (const p of played) {

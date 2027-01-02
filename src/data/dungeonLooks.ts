@@ -26,12 +26,24 @@ export type WallItem =
   | 'shelves' | 'crate' | 'barrel' | 'coffin' | 'statue' | 'stele' | 'pew' | 'growth' | 'coral' | 'rubble' | 'bones'
   | 'lectern' | 'ossuary' | 'apparatus' | 'cases' | 'idol' | 'nets' | 'pipes' | 'specimens' | 'slab' | 'cylinders' | 'chains' | 'roots' | 'bust';
 
+/** The windows of a house's rooms, where a wall of theirs is an outer one (2026-12-31; render/roomWindows.ts), and the moon in them. */
+export interface HouseWindow {
+  form: 'sash' | 'round' | 'boards' | 'blinds'; // two sashes of small panes; the same under a round head; boards nailed across; a slatted blind let down
+  wide: number; // metres
+  sill: number; // metres over the floor...
+  head: number; // ...and to the head of it (a round one: to where its arch begins)
+  frame: Vec3; // its woodwork, or its stone
+  curtain?: Vec3; // what hangs to either side, stirring
+  gone?: number; // the share of its panes that are out, or how far its boards have come down (0)
+}
+
 export interface DungeonLook {
   pillar: PillarForm;
   frieze: Frieze;
   roof: RoofDress;
   items?: readonly WallItem[]; // its own kit's halls: else the kit's (render/dungeonFurniture.ts ITEMS)
   tint?: Vec3; // its stone, multiplied
+  windows?: HouseWindow; // (a house, or a hall that stands on the land)
   grows?: Vec3; // the light of what grows along its walls, else a cold white (2026-12-23; render/growths.ts): never an anomaly's hue
 }
 
@@ -45,13 +57,13 @@ export const KIT_PILLARS: Readonly<Record<KitId, PillarForm>> = {
 /** Each dungeon's own build, for the rooms of its own kit. A dungeon not named keeps the look it had (the Stairs of Slumber). */
 export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
   // The waking world's great dungeons.
-  library: { pillar: 'fluted', frieze: 'dentils', roof: 'coffers', items: ['shelves', 'shelves', 'lectern', 'shelves', 'bust'], tint: [1.04, 1, 0.94] },
-  witch_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'bones', 'barrel', 'chains'], tint: [0.86, 0.82, 0.8] }, // the old house leans, its timbers black
+  library: { pillar: 'fluted', frieze: 'dentils', roof: 'coffers', items: ['shelves', 'shelves', 'lectern', 'shelves', 'bust'], tint: [1.04, 1, 0.94], windows: { form: 'round', wide: 1.5, sill: 1.15, head: 3.5, frame: [0.56, 0.52, 0.46] } },
+  witch_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'bones', 'barrel', 'chains'], tint: [0.86, 0.82, 0.8], windows: { form: 'sash', wide: 1.1, sill: 1.15, head: 3.05, frame: [0.2, 0.16, 0.12], gone: 0.15 } }, // the old house leans, its timbers black
   sentinel_hill: { pillar: 'menhir', frieze: 'none', roof: 'ribs', items: ['stele', 'rubble', 'bones'], tint: [0.9, 0.92, 0.86] },
   yhanthlei: { pillar: 'coral', frieze: 'waves', roof: 'stalactites', items: ['coral', 'nets', 'stele', 'coral', 'bones'], tint: [0.88, 0.98, 0.96], grows: [0.36, 0.66, 0.8] },
   curwen_catacombs: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['coffin', 'ossuary', 'specimens', 'coffin', 'chains'], tint: [0.94, 0.96, 0.9] }, // nitre-white, and his saltes on the shelves
   starry_wisdom: { pillar: 'cluster', frieze: 'none', roof: 'rafters', items: ['pew', 'pew', 'statue', 'lectern', 'coffin'], tint: [0.9, 0.88, 0.92] },
-  akeley: { pillar: 'post', frieze: 'boards', roof: 'ribs', items: ['shelves', 'crate', 'apparatus', 'barrel', 'cylinders'], tint: [0.96, 0.92, 0.86] },
+  akeley: { pillar: 'post', frieze: 'boards', roof: 'ribs', items: ['shelves', 'crate', 'apparatus', 'barrel', 'cylinders'], tint: [0.96, 0.92, 0.86], windows: { form: 'blinds', wide: 1.3, sill: 0.95, head: 3.35, frame: [0.56, 0.54, 0.48] } },
   elder_city: { pillar: 'fivefold', frieze: 'none', roof: 'ribs', items: ['stele', 'slab', 'rubble', 'stele'], tint: [0.96, 0.98, 1.04] },
   archives: { pillar: 'basalt', frieze: 'none', roof: 'coffers', items: ['cases', 'cases', 'stele', 'cases'], tint: [0.9, 0.9, 0.96] },
   tsath: { pillar: 'onyx', frieze: 'none', roof: 'ribs', items: ['idol', 'statue', 'stele'], tint: [0.9, 0.94, 1.06] },
@@ -61,19 +73,19 @@ export const DUNGEON_LOOKS: Readonly<Record<string, DungeonLook>> = {
   migo_cities: { pillar: 'fungal', frieze: 'none', roof: 'ribs', items: ['growth', 'cylinders', 'growth', 'apparatus'], grows: [0.92, 0.74, 0.67] },
   ultimate_void: { pillar: 'shard', frieze: 'none', roof: 'ribs', items: [] },
   // The lairs.
-  munoz_rooms: { pillar: 'pipe', frieze: 'none', roof: 'pipes', items: ['shelves', 'pipes', 'crate', 'pipes'], tint: [0.94, 0.96, 1.02] }, // the refrigerating plant's pipes run through the house
+  munoz_rooms: { pillar: 'pipe', frieze: 'none', roof: 'pipes', items: ['shelves', 'pipes', 'crate', 'pipes'], tint: [0.94, 0.96, 1.02], windows: { form: 'sash', wide: 1.25, sill: 0.9, head: 3.6, frame: [0.4, 0.34, 0.27], curtain: [0.34, 0.3, 0.22] } }, // the refrigerating plant's pipes run through the house
   alchemist_cellars: { pillar: 'cluster', frieze: 'none', roof: 'groin', items: ['specimens', 'barrel', 'shelves', 'coffin'], tint: [0.94, 0.92, 0.88] },
   outsider_crypt: { pillar: 'square', frieze: 'none', roof: 'groin', items: ['coffin', 'ossuary', 'stele', 'coffin'], tint: [0.86, 0.88, 0.86] },
   hound_churchyard: { pillar: 'bones', frieze: 'none', roof: 'roots', items: ['ossuary', 'coffin', 'bones', 'stele'], tint: [0.88, 0.92, 0.86] },
-  deserted_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'shelves', 'chains'], tint: [0.8, 0.78, 0.76] },
+  deserted_house: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'shelves', 'chains'], tint: [0.8, 0.78, 0.76], windows: { form: 'boards', wide: 1.3, sill: 1.05, head: 3.1, frame: [0.22, 0.19, 0.16], gone: 0.6 } },
   swamp_tomb: { pillar: 'square', frieze: 'none', roof: 'roots', items: ['coffin', 'roots', 'stele', 'coffin'], tint: [0.86, 0.94, 0.84] },
-  shunned_cellar: { pillar: 'post', frieze: 'none', roof: 'ribs', items: ['shelves', 'crate', 'roots'], tint: [0.94, 0.9, 0.86] },
+  shunned_cellar: { pillar: 'post', frieze: 'none', roof: 'ribs', items: ['shelves', 'crate', 'roots'], tint: [0.94, 0.9, 0.86], windows: { form: 'sash', wide: 1.2, sill: 0.95, head: 3.4, frame: [0.34, 0.31, 0.26], gone: 0.35 } },
   red_hook_vaults: { pillar: 'brick', frieze: 'none', roof: 'groin', items: ['barrel', 'crate', 'chains', 'stele'], tint: [0.92, 0.84, 0.8] },
-  old_man_house: { pillar: 'mast', frieze: 'waves', roof: 'ribs', items: ['shelves', 'nets', 'barrel', 'crate'], tint: [0.9, 0.92, 0.94] },
-  whateley_farm: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'bones', 'shelves'], tint: [0.84, 0.8, 0.76] },
-  waite_house: { pillar: 'post', frieze: 'waves', roof: 'ribs', items: ['shelves', 'shelves', 'nets', 'crate'], tint: [0.86, 0.92, 0.92] },
-  sculptor_studio: { pillar: 'fluted', frieze: 'meander', roof: 'coffers', items: ['bust', 'statue', 'bust', 'stele'], tint: [1.02, 1, 0.98] },
-  rue_dauseil: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'chains'], tint: [0.84, 0.82, 0.86] },
+  old_man_house: { pillar: 'mast', frieze: 'waves', roof: 'ribs', items: ['shelves', 'nets', 'barrel', 'crate'], tint: [0.9, 0.92, 0.94], windows: { form: 'sash', wide: 1.15, sill: 1.1, head: 3.1, frame: [0.26, 0.22, 0.17], gone: 0.1 } },
+  whateley_farm: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['crate', 'barrel', 'bones', 'shelves'], tint: [0.84, 0.8, 0.76], windows: { form: 'boards', wide: 1.3, sill: 1.1, head: 3.1, frame: [0.2, 0.17, 0.14], gone: 0.5 } },
+  waite_house: { pillar: 'post', frieze: 'waves', roof: 'ribs', items: ['shelves', 'shelves', 'nets', 'crate'], tint: [0.86, 0.92, 0.92], windows: { form: 'sash', wide: 1.3, sill: 0.9, head: 3.7, frame: [0.3, 0.27, 0.23], curtain: [0.12, 0.17, 0.16] } },
+  sculptor_studio: { pillar: 'fluted', frieze: 'meander', roof: 'coffers', items: ['bust', 'statue', 'bust', 'stele'], tint: [1.02, 1, 0.98], windows: { form: 'round', wide: 1.5, sill: 1.1, head: 3.4, frame: [0.66, 0.64, 0.6] } },
+  rue_dauseil: { pillar: 'post', frieze: 'none', roof: 'rafters', items: ['shelves', 'crate', 'chains'], tint: [0.84, 0.82, 0.86], windows: { form: 'sash', wide: 1.05, sill: 1.1, head: 3.35, frame: [0.24, 0.2, 0.17], gone: 0.2 } },
 };
 
 /**

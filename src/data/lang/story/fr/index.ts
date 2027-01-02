@@ -2,6 +2,8 @@
 
 import type { StoryBook } from '..';
 import { mergeStoryTables } from '../table';
+import { FR_TRAPS } from './traps';
+import { FR_WANDERERS } from './wanderers';
 import { FR_WAYS } from './ways';
 import { FR_ARMS } from './arms';
 import { FR_WARES } from './wares';
@@ -57,4 +59,6 @@ export const FR_STORY: StoryBook = {
   rooms: FR_ROOMS,
   credits: FR_CREDITS,
   ways: FR_WAYS,
+  traps: FR_TRAPS,
+  wanderers: FR_WANDERERS,
 };

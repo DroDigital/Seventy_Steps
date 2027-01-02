@@ -19,7 +19,8 @@ grown from clay. Sources: `tools/creatures/creatures/father_dagon.py` (the skele
 monolith, about which it flung its gigantic scaly arms, the while it bowed its hideous head and gave vent to certain measured
 sounds." His features are the carvings': "damnably human in general outline despite webbed hands and feet, shockingly wide and
 flabby lips, glassy, bulging eyes, and other features less pleasant to recall." He and Mother Hydra are the pair the Deep Ones "all
-come from" ("The Shadow over Innsmouth"): kin, so one hide, one wetness, one palette family.
+come from" ("The Shadow over Innsmouth"): kin by their scales, their webs and their wetness. In their look they are two: the author had them look nothing alike (2026-12-20), and where the
+pages of the first bodies were swung to one greyish-green (below), each now wears the picture its own body came with.
 
 | | the tale says | the model does |
 |---|---|---|

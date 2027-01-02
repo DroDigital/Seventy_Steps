@@ -13,7 +13,7 @@ import { worldUniforms } from '../src/render/worldMaterial';
 const v3 = () => ({ value: new THREE.Vector3() });
 const v4 = () => ({ value: new THREE.Vector4() });
 function rig() {
-  const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4() };
+  const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4(), uDeck: v4(), uCrypt: v4(), uCryptColor: v4() };
   const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
   const camera = new THREE.PerspectiveCamera();
   const frame = (o: Partial<Parameters<typeof fog.update>[2]> = {}) => ({ region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, ...o });
@@ -82,17 +82,18 @@ describe('a mist that lives (round 80)', () => {
     expect(dry.uniforms.uFogAir.value.w).toBeCloseTo(LIVING.swell * FOGS.arkham.patchy, 9);
     const crypt = rig();
     crypt.fog.update(crypt.camera, 1, crypt.frame({ enclosed: true, wet: 1, gust: 3.4 }));
-    expect(crypt.uniforms.uFogAir.value.w).toBe(0);
-    expect(crypt.uniforms.uFogDrift.value.x).toBe(0); // the first frame has no time passed; and a roof has no rain: its mist is the crypt's own
+    expect(crypt.uniforms.uFogDrift.value.x).toBe(0); // the first frame has no time passed
     const kept = rig();
     kept.fog.update(kept.camera, 1, kept.frame({ enclosed: true, wet: 1 }));
     const base = rig();
     base.fog.update(base.camera, 1, base.frame({ enclosed: true }));
-    expect(kept.uniforms.uFog.value.x).toBeCloseTo(base.uniforms.uFog.value.x, 12);
+    expect(kept.uniforms.uCrypt.value.x).toBeCloseTo(base.uniforms.uCrypt.value.x, 12); // a roof has no rain: its mist is the crypt's own
+    expect(kept.uniforms.uFog.value.x).toBeGreaterThan(base.uniforms.uFog.value.x); // and the land's, at its door, has the rain's (2026-12-30)
+    expect(FOG_GLSL, 'and does not swell').toContain('low *= 1.0 + (1.0 - under) * uFogAir.w');
   });
 
   it('reads the weather itself when a frame does not give it, and leaves today\'s values when it is calm and dry', () => {
-    wetness.value = 0;
+    wetness.land = 0;
     worldUniforms.uWind.value = 1;
     const plain = rig();
     plain.fog.update(plain.camera, 5, plain.frame({ wood: 1, stress: 1 }));
@@ -100,11 +101,11 @@ describe('a mist that lives (round 80)', () => {
     explicit.fog.update(explicit.camera, 5, explicit.frame({ wood: 1, stress: 1, wet: 0, gust: 1 }));
     expect(plain.uniforms.uFog.value.toArray()).toEqual(explicit.uniforms.uFog.value.toArray());
     expect(plain.uniforms.uFog.value.x).toBeCloseTo(FOGS.arkham.density * (1 + FOG.madness) * 2.1, 9); // as it was before the round
-    wetness.value = 1;
+    wetness.land = 1;
     const rained = rig();
     rained.fog.update(rained.camera, 5, rained.frame({}));
     expect(rained.uniforms.uFog.value.x).toBeCloseTo(FOGS.arkham.density * (1 + LIVING.afterRain), 9);
-    wetness.value = 0;
+    wetness.land = 0;
   });
 
   it('is sheared and swelling in the shader: the fine layer is carried on its own and the banks are a few sines', () => {

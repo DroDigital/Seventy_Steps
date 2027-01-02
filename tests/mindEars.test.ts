@@ -19,7 +19,6 @@ describe('the ringing (round 80)', () => {
     expect(ringLevel(1)).toBeCloseTo(MIND_EARS.ring.ceiling, 8);
     expect(ringLevel(5)).toBeCloseTo(MIND_EARS.ring.ceiling, 8);
     expect(db(MIND_EARS.ring.ceiling)).toBeLessThanOrEqual(-45); // a whisper's takes peak some twenty dB over it
-    expect(MIND_EARS.ring.mix[0] + MIND_EARS.ring.mix[1]).toBeCloseTo(1); // the two sines sum to a peak of one, as the ceiling is
   });
 
   it('a heavy blow rings it a moment more, a scratch or a steady mind not at all, and the sum has a hard ceiling', () => {

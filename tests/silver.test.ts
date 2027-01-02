@@ -1,5 +1,6 @@
 // Silver rounds (2026-12-27, asked: "silver ammunition for enhanced damage against specific enemies"): what they do, how they are loaded, where they come from.
 import { describe, expect, it } from 'vitest';
+import { keepKey } from '../src/data/keepsakes';
 import { DUNGEONS } from '../src/data/dungeons';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { BOSS, GUN } from '../src/data/tuning';
@@ -7,7 +8,7 @@ import { SHOPS, WARES } from '../src/data/wares';
 import type { Entity } from '../src/core/ecs';
 import type { Game, GameEvents } from '../src/systems/components';
 import { createGame, createWorldGame } from '../src/systems/game';
-import { changes, giveRounds, gunAction, loadRounds, pocketHolds, roomFor, silverHeld } from '../src/systems/gun';
+import { changes, giveRounds, gunAction, loadRounds, pocketHolds, roundsRoom, silverHeld } from '../src/systems/gun';
 import { spawnTome } from '../src/systems/insight';
 import { setLock } from '../src/systems/lockOn';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -120,8 +121,9 @@ describe('silver is bought, found and kept', () => {
     expect(WARES.silver.price).toBeGreaterThan(WARES.rounds.price);
     const g = createWorldGame();
     g.player.echoes = WARES.silver.price * 3;
-    expect([buy(g, 'silver'), buy(g, 'silver')]).toEqual([true, true]);
-    expect(carried(g, 'silver')).toEqual({ have: 12, most: GUN.silver.carry, unit: 'silver rounds' });
+    for (const id of ['sextonBelt', 'alertPouch']) g.overworld!.told.add(keepKey(id)); // (no keepsake makes room for silver)
+    expect([buy(g, 'silver'), buy(g, 'silver')]).toEqual([true, false]);
+    expect(carried(g, 'silver')).toEqual({ have: 6, most: 6, unit: 'silver rounds' });
     expect(canBuy(g, 'silver')).toBe(false);
     expect(g.player.rounds).toBe(GUN.start); // the lead is counted apart
   });
@@ -132,9 +134,9 @@ describe('silver is bought, found and kept', () => {
     steps(g, 1, press('reload'));
     steps(g, PLAYER_MOVES.reload.frames + 1);
     expect(g.player).toMatchObject({ ammo: 6, rounds: GUN.carry + 6, silver: 0, silvered: true });
-    expect([silverHeld(g.player), buy(g, 'silver'), canBuy(g, 'silver')]).toEqual([6, true, false]);
-    expect(carried(g, 'silver')).toEqual({ have: 12, most: GUN.silver.carry, unit: 'silver rounds' });
-    expect(carried(g, 'rounds')).toEqual({ have: GUN.carry + 6, most: GUN.carry + 6, unit: 'spare rounds' }); // (the cylinder of lead that was put back: not "24 of 18")
+    expect([silverHeld(g.player), buy(g, 'silver'), canBuy(g, 'silver')]).toEqual([6, false, false]);
+    expect(carried(g, 'silver')).toEqual({ have: 6, most: GUN.silver.carry, unit: 'silver rounds' });
+    expect(carried(g, 'rounds')).toEqual({ have: 6, most: 6, unit: 'rounds' }); // (the cylinder of lead that was put back is still six)
   });
 
   it('a box of it is taken up apart from the lead, or left where the pocket is full', () => {
@@ -148,9 +150,11 @@ describe('silver is bought, found and kept', () => {
     g.events.on('Notice', (e) => said.push(e.text));
     spawnTome(g, { ...at, name: 'Cartridges: more silver', insight: 0, rounds: 4, silver: true });
     steps(g, 1);
-    expect(g.player.silver).toBe(GUN.silver.carry - 1);
-    expect(said).toContain('YOU CARRY ALL THE SILVER YOU CAN');
-    expect([roomFor(g, 1, true), giveRounds(g, 2, true)]).toEqual([true, false]);
+    expect(g.player.silver).toBe(GUN.silver.carry); // one of the four; three stay in the box
+    expect([...g.ecs.c.tome.values()].find((t) => t.name === 'Cartridges: more silver')!.rounds).toBe(3);
+    steps(g, 200);
+    expect(said).toContain('You carry all the silver you can');
+    expect([roundsRoom(g, true), giveRounds(g, 2, true)]).toEqual([0, 0]);
   });
 
   it('one of the boxes of each dungeon whose horror it hurts is of silver, and of no other', () => {
@@ -171,9 +175,9 @@ describe('silver is bought, found and kept', () => {
 
   it('is kept in a save with what is loaded, and a cylinder of the other kind put back in the pocket is not lost to the clamp', () => {
     const g = createWorldGame();
-    Object.assign(g.player, { ammo: 6, rounds: GUN.carry + 6, silver: 3, silvered: true });
+    Object.assign(g.player, { ammo: 3, rounds: GUN.carry + 6, silver: 3, silvered: true });
     const back = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
-    expect(back.player).toMatchObject({ ammo: 6, rounds: GUN.carry + 6, silver: 3, silvered: true });
+    expect(back.player).toMatchObject({ ammo: 3, rounds: GUN.carry + 6, silver: 3, silvered: true });
     expect(pocketHolds(back)).toBe(GUN.carry + GUN.chamber);
     const torn = parseSave(JSON.stringify({ ...snapshot(g), silver: 'many', silvered: 'yes' }))!;
     expect([torn.silver, torn.silvered]).toEqual([undefined, undefined]);

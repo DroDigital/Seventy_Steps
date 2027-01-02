@@ -107,6 +107,32 @@ export function bodyOf(p: ClipPose, out: BodyPose, legs = true): BodyPose {
   return out;
 }
 
+/** The body a figure is in now, read back from his joints (what `setBody` made of one). `legs` false leaves those as they are. */
+export function bodyNow(f: Figure, out: BodyPose, legs = true): BodyPose {
+  out.hips.copy(f.body.position);
+  out.body.copy(f.body.quaternion);
+  out.torso.copy(out.body).multiply(f.torso.quaternion);
+  out.chest.copy(out.torso).multiply(f.chest!.quaternion);
+  out.head.copy(out.chest).multiply(f.head.quaternion);
+  ARMS.forEach((n, i) => f[n]!.quaternion.toArray(out.arms, i * 4));
+  if (f.lantern) out.lantern.copy(f.lantern.quaternion);
+  if (legs) for (const s of [0, 1] as const) legNow(f, out, s);
+  return out;
+}
+
+function legNow(f: Figure, b: BodyPose, s: 0 | 1): void {
+  const [leg, knee, foot, toe] = s ? [f.legL, f.kneeL, f.footL, f.toeL] : [f.legR, f.kneeR, f.footR, f.toeR];
+  const out = b.legs[s];
+  va.copy(HIPS[s]).applyQuaternion(b.body).add(b.hips);
+  qa.copy(b.body).multiply(leg.quaternion);
+  out.knee.set(0, 0, 1).applyQuaternion(qa);
+  va.add(vb.set(0, -THIGH, 0).applyQuaternion(qa));
+  qa.multiply(knee.quaternion);
+  out.ankle.copy(va).add(vb.set(0, -SHANK, 0).applyQuaternion(qa));
+  out.foot.copy(qa).multiply(foot.quaternion);
+  out.toe = toe ? -2 * Math.atan2(toe.quaternion.x * Math.sign(toe.quaternion.w || 1), Math.abs(toe.quaternion.w)) : 0;
+}
+
 /** `a`'s arms toward `b`'s by `k`, and what is in his hand: both, or one (0 the right, 1 the left). Each upper arm and each hand goes as an arm does (armMix.ts). */
 export function mixArms(a: BodyPose, b: BodyPose, k: number, side?: 0 | 1): void {
   for (let i = 0; i < ARMS.length; i++) {
@@ -223,6 +249,15 @@ function heelUp(l: LegPose, short: number): number {
   return short - (r * Math.sin(a0 + to) - now);
 }
 
+/** A boot that stands is let up at the heel by `by` radians more, the ball of it staying where it is. */
+export function liftHeel(l: LegPose, by: number): void {
+  if (!(by > 0)) return;
+  va.copy(BALL).applyQuaternion(l.foot).add(l.ankle);
+  l.foot.multiply(qa.setFromAxisAngle(X, by));
+  l.ankle.copy(va).sub(vb.copy(BALL).applyQuaternion(l.foot));
+  l.toe = Math.min(BOOT.bend, l.toe + by);
+}
+
 const LEAVES = 0.04;
 
 /** Metres a leg lacks to reach its boot. */
@@ -279,21 +314,30 @@ export function reachIn(b: BodyPose, s: 0 | 1): THREE.Vector3 | null {
   return vc;
 }
 
+/** How far a boot that stands draws the pelvis down, once its heel is up (which is written into the leg). */
+function draws(b: BodyPose, s: 0 | 1, grounded: boolean, go: number): number {
+  const short = lacks(b, s);
+  if (short <= 1e-4 || !grounded) return short;
+  heelUp(b.legs[s], short);
+  const tiptoe = Math.asin(clamp(-va.set(0, 0, 1).applyQuaternion(b.legs[s].foot).y, -1, 1));
+  return lacks(b, s) - go * LEAVES * smoothstep(tiptoe, 0.6, 1); // (a boot up on its toe behind him leaves the ground a little sooner, sooner than it would draw his hips down)
+}
+
+const asWas = newLeg();
+/** The same, and the leg left as it is: how far a boot that is held where it stands would draw his hips down as he goes on (playerFooting.ts). */
+export function strains(b: BodyPose, s: 0 | 1): number {
+  copyLeg(b.legs[s], asWas);
+  const down = draws(b, s, true, 1);
+  copyLeg(asWas, b.legs[s]);
+  return Math.max(0, down);
+}
+
 /** The pelvis let down as far as the longer leg asks to reach its boot, once its heel is up (`grounded`: he stands on something); a boot in the air is brought nearer, and does not draw him down. */
 export function reachBoots(b: BodyPose, grounded: boolean, go = 0): void {
   let need = 0;
   for (const s of [0, 1] as const) {
-    if (b.legs[s].aloft) {
-      reachIn(b, s);
-      continue;
-    }
-    let short = lacks(b, s);
-    if (short > 1e-4 && grounded) {
-      heelUp(b.legs[s], short);
-      const tiptoe = Math.asin(clamp(-va.set(0, 0, 1).applyQuaternion(b.legs[s].foot).y, -1, 1));
-      short = lacks(b, s) - go * LEAVES * smoothstep(tiptoe, 0.6, 1); // (a boot up on its toe behind him leaves the ground a little sooner, sooner than it would draw his hips down)
-    }
-    need = Math.max(need, short);
+    if (b.legs[s].aloft) reachIn(b, s);
+    else need = Math.max(need, draws(b, s, grounded, go));
   }
   b.hips.y -= need;
 }
@@ -337,12 +381,17 @@ function setLeg(f: Figure, b: BodyPose, s: 0 | 1): void {
 export function setBody(f: Figure, b: BodyPose): void {
   f.body.position.copy(b.hips);
   f.body.quaternion.copy(b.body);
+  setUpper(f, b);
+  f.lantern?.quaternion.copy(b.lantern);
+  setLegs(f, b);
+}
+
+/** His waist, ribs, head and arms alone, on the pelvis the figure has. */
+export function setUpper(f: Figure, b: BodyPose): void {
   f.torso.quaternion.copy(b.body).invert().multiply(b.torso);
   f.chest!.quaternion.copy(b.torso).invert().multiply(b.chest);
   f.head.quaternion.copy(b.chest).invert().multiply(b.head);
   ARMS.forEach((n, i) => f[n]!.quaternion.fromArray(b.arms, i * 4).normalize());
-  f.lantern?.quaternion.copy(b.lantern);
-  setLegs(f, b);
 }
 
 /** His legs alone, from where his hips are to where his boots stand. */

@@ -16,6 +16,7 @@
  * calculation for each form drawn. No Three.js.
  */
 
+import { PICTURE_LIGHT, PICTURE_TONE_SHARE } from '../data/creatureFx';
 import { luma, type Rgb } from './palette';
 
 const E1 = [Math.SQRT1_2, -Math.SQRT1_2, 0] as const; // the plane of colour about the greys, in two axes
@@ -82,6 +83,10 @@ export function toneOf(form: Rgb, realm: Rgb, share: number, cross = false, most
 }
 
 /** The newly drawn Azathoth keeps its approved palette in every realm; other forms use the usual measured grading (`cross`: a model's, toneOf). */
+/** What a creature's model takes of its realm: the `share` its kind is given (data/creatureFx.ts MODEL_TONE_SHARE), else by what it wears, and how many times over its own colour may be raised at the most: one in its generator's own pictures (`sheeted`) is not dyed, nor lifted. */
+export const modelTone = (sheeted: boolean, share?: number): { share: number; most: number | undefined } =>
+  ({ share: share ?? (sheeted ? PICTURE_TONE_SHARE : 1), most: sheeted ? PICTURE_LIGHT.lift : undefined });
+
 export function toneForForm(key: string, form: Rgb, realm: Rgb, share: number, cross = false, most = BOOST_MOST): Tone {
   return !__DEMO__ && key === 'azathoth' ? PLAIN : toneOf(form, realm, share, cross, most);
 }

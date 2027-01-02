@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { FIGURE_TINT_GLSL, PLAYER_EYES_FRAG } from './shaders/figureSkin';
+import { HOLLOW_PLACE, LOOSE_COAT_PLACE, LOOSE_COAT_VERT } from './shaders/looseCoat';
 import { SKIN_BLEND } from './shaders/skin';
 import { sheetsOf } from './models/modelSheet';
 import { showRenderer } from './showRenderer';
@@ -31,7 +32,10 @@ export interface Exhibit {
   pose: Pose;
   half: THREE.Vector3; // half its bounds as it is shown, for the fit
   lit?: THREE.Vector4; // the lantern that burns in it, where one does: where, and how strongly
+  hue?: THREE.Vector3; // and of what colour that is (lamp oil's, where it is not said)
   tick?: (time: number) => void;
+  /** Called once it is posed, turned and stood where it is drawn: for what hangs on it and is solved in the world. */
+  hang?: (time: number) => void;
 }
 
 const VERT = /* glsl */ `
@@ -49,6 +53,7 @@ uniform vec4 uJoint[64]; // (the creatures' blend, which a figure's skin shares,
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
+${LOOSE_COAT_VERT}
 #endif
 #ifdef FIGURE_FORM // a body with a page of its forms: the bind's own axes, as its bones have them here (skinnedTurn: shaders/skin.ts)
 varying vec3 vFormX;
@@ -71,7 +76,9 @@ void main() {
   vBind = position;
 #endif
 #ifdef FIGURE_SKIN
-  skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, at, n);
+  ${LOOSE_COAT_PLACE}
+  skinBlend(loose, normal + cross(looseLeans, normal), 0, aSkinIndex, aSkinWeight, 1.0, at, n);
+  ${HOLLOW_PLACE('at')}
 #endif
   vec4 wp = modelMatrix * vec4(at, 1.0);
   vP = wp.xyz;
@@ -81,8 +88,8 @@ void main() {
   vec4 vp = viewMatrix * wp;
   gl_Position = projectionMatrix * vp;
 #ifdef FIGURE_FORM
-  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0));
-  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0));
+  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0)));
+  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
 #endif
 #ifdef FORM_APART
   vFormUv = aFormUv;
@@ -105,6 +112,7 @@ uniform float uPaint;
 uniform float uRim;
 uniform vec3 uGloss;
 uniform vec4 uLamp;
+uniform vec3 uLampHue;
 varying vec2 vUv;
 varying vec3 vN;
 varying vec3 vP;
@@ -137,6 +145,9 @@ ${FIGURE_TINT_GLSL}const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
 const vec3 RIM = normalize(vec3(0.7, 0.35, -0.78));
 void main() {
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+#ifdef FLIP_SIDED
+  n = -n; // (the far wall of a liquid, drawn before its near one: what faces us there is its inside)
+#endif
   vec3 v = normalize(cameraPosition - vP);
   vec3 tex = texture2D(uMap, vUv).rgb;
 #ifdef FIGURE_TINT
@@ -160,17 +171,21 @@ ${PLAYER_EYES_FRAG}
   float key = max(dot(n, KEY), 0.0);
   float wrap = max((dot(n, KEY) + 0.35) / 1.35, 0.0);
   vec3 light = mix(vec3(0.21, 0.2, 0.27), vec3(0.5, 0.52, 0.66), n.y * 0.5 + 0.5) + vec3(1.62, 1.44, 1.18) * mix(wrap * wrap, key, 0.55);
-  if (uLamp.w > 0.0) { // the lantern at his belt
+  vec3 glint = vec3(0.0);
+  if (uLamp.w > 0.0) { // the lantern at his belt: its light on what is near it, and in what shines there
     vec3 to = uLamp.xyz - vP;
     float d = length(to);
-    light += vec3(1.9, 1.05, 0.42) * uLamp.w * max(dot(n, to / d) * 0.7 + 0.3, 0.0) / (1.0 + 9.0 * d * d);
+    to /= max(d, 1e-4);
+    vec3 falls = uLampHue * uLamp.w / (1.0 + 11.0 * d * d);
+    light += falls * 3.0 * max(dot(n, to) * 0.62 + 0.38, 0.0);
+    glint = falls * 2.2 * gloss.x * pow(max(dot(n, normalize(to + v)), 0.0), max(gloss.y * 0.7, 1.0));
   }
   vec3 col = body * light;
   vec3 h = normalize(KEY + v);
   float spec = gloss.x * pow(max(dot(n, h), 0.0), max(gloss.y, 1.0));
   vec3 hr = normalize(RIM + v);
   spec += 0.5 * gloss.x * pow(max(dot(n, hr), 0.0), max(gloss.y * 0.6, 1.0));
-  col += spec * mix(vec3(1.0, 0.95, 0.86), body * 2.4, gloss.z);
+  col += (spec + glint) * mix(vec3(1.0, 0.95, 0.86), body * 2.4, gloss.z);
   float edge = uRim * pow(1.0 - max(dot(n, v), 0.0), 2.6) * smoothstep(-0.25, 0.65, dot(n, RIM));
   col += (vec3(0.44, 0.38, 0.7) + body * 0.5) * edge * 0.85;
   col = mix(col, body * (1.15 + 0.55 * max(dot(n, v), 0.0)), uGlow);
@@ -190,6 +205,8 @@ const GLOSS: Readonly<Record<Matter, readonly [number, number, number]>> = {
 };
 
 const lamp = new THREE.Vector4(0, 0, 0, 0); // the one lantern, where the investigator is shown
+const OILS_HUE = [1, 0.58, 0.24] as const; // lamp oil's
+const lampHue = new THREE.Vector3(...OILS_HUE);
 
 /** The material of a thing on show: its texture and its vertex colours in the showcase's light. */
 export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: number; opacity?: number; uv?: number; gloss?: readonly [number, number, number] } = {}): THREE.ShaderMaterial {
@@ -205,6 +222,7 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
       uRim: { value: 1 }, // and how much of the light from behind that rounds a thing off its page
       uGloss: { value: new THREE.Vector3(...(o.gloss ?? GLOSS[matter])) },
       uLamp: { value: lamp },
+      uLampHue: { value: lampHue },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -212,7 +230,7 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
     side: THREE.DoubleSide,
     defines: clear ? { CLEAR: '' } : {},
   });
-  if (clear || matter === 'liquid') Object.assign(m, { transparent: true, depthWrite: matter === 'liquid', side: clear ? THREE.FrontSide : THREE.DoubleSide });
+  if (clear || matter === 'liquid') Object.assign(m, { transparent: true, depthWrite: matter === 'liquid', side: clear ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: clear }); // (a liquid's far wall first, then its near one: in one pass half of it showed its back through its front, up to a hard line down its middle)
   return m;
 }
 
@@ -220,7 +238,7 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
 export function onShow(root: THREE.Object3D, paint = 1): void {
   const made = new Map<THREE.Material, THREE.ShaderMaterial>();
   root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || o.userData.lantern) return; // (his lantern is lit for a page as it is built: lanternBody.ts)
     const was = o.material as THREE.ShaderMaterial;
     let m = made.get(was);
     if (!m) {
@@ -231,9 +249,10 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       (m.uniforms.uUvScale.value as THREE.Vector2).copy(u.uUvScale.value as THREE.Vector2);
       m.uniforms.uPaint.value = paint;
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
-      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FORM_APART', 'FIGURE_LIT', 'UNDER_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
+      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FORM_APART', 'FIGURE_LIT', 'UNDER_COAT', 'LOOSE_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
       if (m.defines.FIGURE_TINT !== undefined) m.uniforms.uTint = u.uMap3; // (and what his colours become where it has its patches')
+      if (m.defines.FITTED_FIGURE !== undefined) m.side = was.side; // (a modelled body's garments have an inside of their own, drawn a little behind their outside: seen from both sides that would cover it)
       made.set(was, m);
     }
     o.material = m;
@@ -308,9 +327,12 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   x.tick?.(time);
   place(x, w, h, angle);
   x.scene.updateMatrixWorld(true);
+  x.hang?.(time);
   const burns = lit ?? x.lit;
   if (burns) lamp.copy(burns);
   else lamp.w = 0;
+  if (x.hue) lampHue.copy(x.hue);
+  else lampHue.set(...OILS_HUE);
   sheetsOf(r).reckon();
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);

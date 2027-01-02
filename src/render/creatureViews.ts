@@ -21,6 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
 import { hoverOf, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
+import { seaTimeOf } from '../systems/waterFall';
 import { roofedAt } from '../world/terrain';
 import { attackLook } from './attackLook';
 import { buildAssembly, type Assembly } from './assemblies';
@@ -29,6 +30,7 @@ import { createCreatureFx, type Cut, type Gone } from './creatureFx';
 import { GORE_FX } from '../data/gore';
 import type { Dying, Gore } from './gore';
 import type { Blood } from './blood';
+import type { PhysicsHost } from './physics/host';
 import { echoOpacity, lookOf, phaseOf, type Look } from './creatureLook';
 import { createStoops } from './creatureStoop';
 import { createCreatureRoof } from './creatureRoof';
@@ -82,7 +84,7 @@ export interface CreatureFrame {
   source: string; mirror: boolean; page: number; width: number; height: number;
 }
 
-export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood, renderer?: THREE.WebGLRenderer): CreatureViews {
+export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood, physics?: PhysicsHost, renderer?: THREE.WebGLRenderer): CreatureViews {
   const tex = new THREE.DataTexture(atlas.data, atlas.width, atlas.height);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -106,9 +108,9 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   let sky = 1; // the share of the open sky the creature drawn stands in (creatureRoof.ts), set before its pictures are put
   const glow = createCreatureGlow(g, atlas, flat, CAPACITY); // the faint halos about eyes and marks, and a horror's body
   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
-  scene.add(glow.mesh);
+  scene.add(glow.mesh, glow.lights);
   let lens = new THREE.Vector3(); // the eye, this frame
-  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach), blood, renderer); // the creatures that are bodies, not pictures, while the switch shows them
+  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach, now) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach, now), blood, physics, renderer); // the creatures that are bodies, not pictures, while the switch shows them
   const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
   const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
   const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
@@ -143,7 +145,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const assemblies = new Map<Entity, Assembly & { model: string; echoes: Assembly[]; lean: number }>();
   const drop = (asm: Assembly & { echoes: Assembly[]; lean: number }): void => void scene.remove(asm.root, ...asm.echoes.map((e) => e.root));
   const hitAt = new Map<Entity, number>();
-  g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && hitAt.set(e.target, g.frame / SIM.hz)));
+  g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && !e.light && hitAt.set(e.target, seaTimeOf(g)))); // (what the lantern's light sears smoulders, and does not blink: render/searFx.ts)
   const diedAt = new Map<Entity, number>(); // (2026-12-21) when each died: a flyer's bob eases out then (aloft.ts hoverLift)
   g.events.on('Died', (e) => void diedAt.set(e.entity, g.frame / SIM.hz));
   const m4 = new THREE.Matrix4();

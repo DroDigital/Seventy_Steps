@@ -9,7 +9,7 @@
  */
 
 import type { EntityDef, Tier } from './schema';
-import { chord, noise, notes, tone, type Sound, type Wave } from './sounds';
+import { chord, noise, notes, tone, type Sound } from './sounds';
 
 export interface Voice {
   call: Sound;
@@ -102,45 +102,33 @@ export function voiceOf(d: Pick<EntityDef, 'voice' | 'tier'>): Voice | null {
   return id ? VOICES[id] : null;
 }
 
-/** A held bed: a chord of oscillators at `hz` × ratios through a lowpass, with a little filtered noise (wind, sea). */
-export interface Drone {
-  hz: number;
-  ratios: readonly number[];
-  wave: Wave;
-  cutoff: number; // Hz
-  gain: number;
-  noise?: number; // level of the noise bed...
-  noiseHz?: number; // ...and its lowpass
-}
-
-const d = (hz: number, ratios: readonly number[], wave: Wave, cutoff: number, gain: number, noise?: number, noiseHz?: number): Drone => ({ hz, ratios, wave, cutoff, gain, noise, noiseHz });
-
+/** How loud each region's drone is held, into the ambience: the recordings (public/audio/made/drone) are levelled to what the oscillators of each were. */
 export const DRONES = {
-  title: d(41.2, [1, 1.5, 2.01], 'sawtooth', 260, 0.07, 0.03, 400),
-  arena: d(49, [1, 1.498], 'sawtooth', 240, 0.025),
-  hub: d(49, [1, 1.5, 2], 'triangle', 380, 0.02, 0.008, 600), // under the wind over the quad
-  arkham: d(46.2, [1, 1.059, 1.5], 'sawtooth', 300, 0.028, 0.012, 500),
-  dunwich: d(43.7, [1, 1.335, 2], 'sawtooth', 280, 0.026, 0.012, 350),
-  innsmouth: d(41.2, [1, 1.19, 1.5], 'triangle', 320, 0.028, 0.02, 250), // under the sea
-  providence: d(51.9, [1, 1.2, 1.414], 'sawtooth', 320, 0.024, 0.008, 700),
-  vermont: d(55, [1, 1.5, 3.02], 'triangle', 420, 0.024, 0.01, 900),
-  mountains: d(36.7, [1, 1.5, 2, 3], 'sine', 600, 0.014, 0.01, 1400), // under the polar wind
-  pnakotus: d(38.9, [1, 1.414, 2.83], 'triangle', 380, 0.028, 0.015, 1800), // under the desert wind
-  kn_yan: d(32.7, [1, 1.06, 2], 'sawtooth', 220, 0.03, 0.008, 200),
-  dreamlands: d(65.4, [1, 1.25, 1.5, 2], 'sine', 900, 0.028, 0.006, 1200),
-  rlyeh: d(30.9, [1, 1.5, 1.587], 'sawtooth', 200, 0.03, 0.02, 220),
-  yuggoth: d(44, [1, 1.5, 2.08], 'triangle', 220, 0.02, 0.005, 700), // round 68: a square wave with a detuned twin buzzed, and its noise hissed at 3 kHz
-  beyond: d(27.5, [1, 2, 2.97, 4.1], 'sine', 1200, 0.035),
+  title: 0.07,
+  arena: 0.025,
+  hub: 0.02, // under the wind over the quad
+  arkham: 0.028,
+  dunwich: 0.026,
+  innsmouth: 0.028, // under the sea
+  providence: 0.024,
+  vermont: 0.024,
+  mountains: 0.014, // under the polar wind
+  pnakotus: 0.028, // under the desert wind
+  kn_yan: 0.03,
+  dreamlands: 0.028,
+  rlyeh: 0.03,
+  yuggoth: 0.02,
+  beyond: 0.035,
   // The Outer Dark (round 73): each a lower, stranger form of the one before
-  cloud_summit: d(40, [1, 1.5, 2], 'sine', 700, 0.018, 0.01, 1500),
-  black_wood: d(34, [1, 1.06, 1.5], 'sawtooth', 180, 0.03, 0.02, 200),
-  pale_lattice: d(61.7, [1, 1.25, 1.5, 2], 'sine', 1400, 0.02, 0.004, 2000),
-  piping_dark: d(30, [1, 1.12, 1.5, 2.25], 'triangle', 500, 0.03, 0.02, 400),
-  spheres: d(52, [1, 1.5, 2.25, 3], 'sine', 1000, 0.026, 0.01, 1200),
-  court_centre: d(24.5, [1, 1.06, 1.414, 2.97], 'sawtooth', 300, 0.04, 0.03, 300),
-  slumber_stairs: d(29.1, [1, 1.5, 2.02], 'sine', 260, 0.03, 0.012, 260), // round 123: the stairs' realm: low, and darker the longer it is listened to
-  boss: d(36.7, [1, 1.06, 1.5], 'sawtooth', 180, 0.08), // under a boss fight
-} satisfies Record<string, Drone>;
+  cloud_summit: 0.018,
+  black_wood: 0.03,
+  pale_lattice: 0.02,
+  piping_dark: 0.03,
+  spheres: 0.026,
+  court_centre: 0.04,
+  slumber_stairs: 0.03, // round 123: the stairs' realm: low, and darker the longer it is listened to
+  boss: 0.08, // under a boss fight
+} satisfies Record<string, number>;
 
 export type DroneId = keyof typeof DRONES;
-export const droneOf = (id: string): Drone | undefined => (DRONES as Record<string, Drone>)[id];
+export const droneOf = (id: string): DroneId | null => (id in DRONES ? (id as DroneId) : null);

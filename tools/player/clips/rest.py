@@ -103,14 +103,16 @@ def laid(t, go):
     return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.62 * go * (1 - go)], -1), line), hold='palm', roll=0.0, elbow=0.7, quick=1.4, pin=(0, 1, 2))
 
 
-def gripped(t, go, w, under=0.125):
+def gripped(t, go, w, under=0.114):
     """His left hand brought from where it hangs, by the share `go`, out round the front of his coat to close about the shaft `under` the top of what the other's palm is on, its thumb up."""
     H = t.C @ t.hand['L']
     own = H @ (G.fist(30.0) * MIRROR)  # (as if it had a stick in it already)
     o, W = t.weapon()
     at, on = t.wrist_at('L') + H @ (G.CENTRE * [-1, 1, 1]), o + W @ (G.knob(w) - [0, under, 0])
     g = go[:, None]
-    line = M.along(own[0], -own[:, :, 1] * (1 - g) + W[:, :, 1] * g)
+    hangs = -own[:, :, 1]
+    whole = np.arccos(np.clip((hangs * W[:, :, 1]).sum(-1, keepdims=True), -0.999, 0.999))
+    line = M.along(own[0], hangs * np.sin((1 - g) * whole) + W[:, :, 1] * np.sin(g * whole))  # (as evenly as it goes there: a straight way between the two would turn it nearly all at once)
     t.pole['L'] = M.unit(t.pole['L'] * (1 - g) + M.unit(np.array([[0.75, -0.65, 0.0]])) * g)
     return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.5 * go * (1 - go)], -1), line), roll=0.0, elbow=0.8, quick=1.4, slant=(-8.0, 55.0), rest=22.0, pin=(0, 1, 2))
 
@@ -191,6 +193,9 @@ def kneel(w):
         g = go['L'][:, None]
         turn = t.C @ t.hand['L']
         t.put_wrist('L', t.wrist_at('L') * (1 - g) + last.wrist_at('L') * g + np.stack([0 * f, 0.12 * go['L'] * (1 - go['L']), 0 * f], -1))
+        hangs, near = t.wrist_at('L'), M.ramp(f, 0, 9)[:, None]
+        t.within('L')  # (his knee is out of his reach until he is some way down: the hand waits over it)
+        t.put_wrist('L', hangs * (1 - near) + t.wrist_at('L') * near)  # (and he begins as he stood, the arm hung to its length)
         t.hand['L'] = M.T(t.C) @ M.between(turn, every(last.C @ last.hand['L']), go['L'])
         t.pole['L'] = np.einsum('nji,nj->ni', t.C, M.unit(np.einsum('nij,nj->ni', t.C, t.pole['L']) * (1 - g) + (last.C[0] @ last.pole['L'][0]) * g))
         t.limber('L')

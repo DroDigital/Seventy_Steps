@@ -191,14 +191,19 @@ def bake_parts():
 
 def bake_hands():
     sys.path.insert(0, os.path.join(HERE, 'body'))
+    import grip as G
     import holds
+    import model as M
+    vial = M.placed(G.off_hand('vial'))
     out = [HEAD, "\n/** How each of his hands closes (tools/player/body/holds.py): the turns (x, y, z, w) of a glove's sixteen joints, in the order `palm, thumbBase, index 0-2, middle 0-2,\n"
            " * ring 0-2, little 0-2, thumb 0-1`: at rest, open, a fist, and closed on each thing the game puts in it. */\n"
            "export const PLAYER_HANDS: Readonly<Record<'R' | 'L', Readonly<Record<string, readonly number[]>>>> = {\n"]
     for side, table in holds.quats().items():
         out.append(f'  {side}: {{\n' + ''.join(f"    '{k}': [{', '.join(f'{v:.4g}' for v in np.round(q, 4).ravel())}],\n" for k, q in table.items()) + '  },\n')
     with open(os.path.join(OUT, 'playerHands.ts'), 'w') as o:
-        o.write(''.join(out) + '};\n')
+        o.write(''.join(out) + '};\n'
+                "\n/** How his left hand holds a flask of oil for the lantern (tools/player/grip.py): its frame in the hand's, its foot toward -y and its lip at (0, -0.031, 0.02) (src/render/lanternPour.ts). */\n"
+                f"export const PLAYER_VIAL = {{ at: {ts_list(vial['at'])}, turn: {ts_list([*vial['turn'][1:], vial['turn'][0]])} }} as const;\n")
     print('baked his hands')
 
 
@@ -275,7 +280,7 @@ def bake_clips(only=None):
                 "export interface Stowed {\n  from: number;\n  to: number;\n  lies?: readonly number[];\n}\n"
                 "\nexport interface PlayerClipData {\n  frames: number; // the move's length in 60 Hz frames (a loop's period)\n  loop: boolean;\n"
                 "  marks: Readonly<Record<string, number>>; // the frames of hit0, hit1, item, shot, volley, parry0, parry1; and took and props: what the hand takes up is in it from the one (its first frame where it is not said) and goes at the other\n"
-                "  drawn?: boolean; // the sword-cane's blade is drawn for it\n  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book)\n"
+                "  drawn?: boolean; // the sword-cane's blade is drawn for it\n  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book, round, vial)\n"
                 "  step?: number; // frames from one sample to the next (1 where it is not said)\n  stride?: number; // a gait: the ground one cycle covers, metres...\n  stance?: number; // ...and the share of it a boot is down\n"
                 "  both?: boolean; // done as he walks on: his right arm is the clip's as well as his left\n  bare?: boolean; // the weapon is laid by for it\n"
                 "  stow?: Stowed; // the weapon out of his right hand for a part of it\n  rounds?: readonly number[]; // the revolver loaded: the first round in his right fingers, that one home in its chamber, and the frames from each of the six to the next\n"

@@ -66,17 +66,18 @@ function lineOf(model: CreatureModel, part: number): number[] | null {
   }
 }
 
-/** What hangs from `part` as a cord, lying as the bones' matrices have it for a body at `place` drawn at `scale`, and thrown so; null if it is no one line of bones. */
-export function cordOf(model: CreatureModel, part: number, mats: Float32Array, place: readonly number[], scale: number, thrown: Thrown): Cord | null {
-  const line = lineOf(model, part);
-  if (!line || line.length < 3) return null;
+/** What hangs from `part` as a cord, lying as the bones' matrices have it for a body at `place` drawn at `scale`, and thrown so; null if it is no one line of bones. `cut`: the bone of it a blade went through, and where (in the rest pose): it begins there, and may be the last hand's breadth of it. */
+export function cordOf(model: CreatureModel, part: number, mats: Float32Array, place: readonly number[], scale: number, thrown: Thrown, cut?: { bone: number; at: readonly [number, number, number] }): Cord | null {
+  const whole = lineOf(model, part);
+  const line = whole && cut ? whole.slice(Math.max(0, whole.indexOf(cut.bone))) : whole;
+  if (!line || line.length < (cut ? 1 : 3)) return null;
   const n = line.length;
   const at = new Float64Array((n + 1) * 3);
   const put = (i: number, bone: number, q: readonly [number, number, number]): void => {
     pointOn(mats, 0, bone, q, P);
     at.set([P.x - place[0], P.y - place[1], P.z - place[2]], i * 3);
   };
-  line.forEach((b, i) => put(i, b, model.bones[b].at));
+  line.forEach((b, i) => put(i, b, i === 0 && cut ? cut.at : model.bones[b].at));
   const capsules = new Map(partJoints(model)[part].below.flatMap((p) => model.parts[p].capsules).map((c) => [c[0], c] as const));
   put(n, line[n - 1], endOf(model, line, capsules.get(line[n - 1])));
   const of = new Int16Array(model.bones.length); // (a bone that is not its own goes with its cut end: the skin there is held by both)
@@ -101,7 +102,8 @@ export function cordOf(model: CreatureModel, part: number, mats: Float32Array, p
 
 /** Where the last bone of a line ends, in the rest pose: its capsule's far end, or as far on again as it is from the one before. */
 function endOf(model: CreatureModel, line: readonly number[], capsule: readonly number[] | undefined): [number, number, number] {
-  const [last, before] = [model.bones[line[line.length - 1]].at, model.bones[line[line.length - 2]].at];
+  const end = line[line.length - 1];
+  const [last, before] = [model.bones[end].at, model.bones[line[line.length - 2] ?? model.bones[end].parent].at];
   if (!capsule) return [2 * last[0] - before[0], 2 * last[1] - before[1], 2 * last[2] - before[2]];
   const ends = [capsule.slice(1, 4), capsule.slice(4, 7)] as [number, number, number][];
   const off = (q: readonly number[]): number => Math.hypot(q[0] - last[0], q[1] - last[1], q[2] - last[2]);

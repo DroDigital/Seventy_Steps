@@ -15,7 +15,7 @@ import { GUN, MEASURE, REAGENT, SIM, type LevelId } from '../src/data/tuning';
 import { fightAction } from '../src/systems/fightActions';
 import type { Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
-import { applyLevels } from '../src/systems/levels';
+import { applyLevels, laudanumMax } from '../src/systems/levels';
 import { setArena } from '../src/systems/bossFight';
 import { spawnCreature } from '../src/systems/creatures';
 import { setLock } from '../src/systems/lockOn';
@@ -58,6 +58,8 @@ export interface Kit {
   levels: Readonly<Record<LevelId, number>>;
   reinforced: number;
   doses: number;
+  rounds?: number; // spare rounds past what is carried with no keepsake
+  draughts: number; // Laudanum past the start's doses
 }
 
 export type Waiver = 'petrify' | 'roots' | 'void';
@@ -288,7 +290,9 @@ function equipFor(g: Game, kit: Kit): void {
   applyLevels(g);
   g.player.reinforced[g.player.weapon] = kit.reinforced;
   g.player.reagent = g.player.reagentMax = kit.doses;
-  g.player.rounds = GUN.carry;
+  g.mind.upgrades.draught = kit.draughts;
+  g.player.laudanum = laudanumMax(g);
+  g.player.rounds = GUN.carry + (kit.rounds ?? 0);
   const h = g.ecs.c.health.get(g.player.id)!;
   h.hp = h.max;
 }

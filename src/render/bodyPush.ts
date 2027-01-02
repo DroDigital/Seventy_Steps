@@ -10,8 +10,10 @@
 
 import type { Entity } from '../core/ecs';
 import { BODY_PUSH as B, FOOT_RINGS as F, SWATH, TRAMPLE as T } from '../data/groundSkin';
+import { LOOT_GLINT } from '../data/foeLootTuning';
 import { hoverOf, isAbsent, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
+import { puddleUnder } from '../world/puddles';
 import { trample } from './trample';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
@@ -113,7 +115,9 @@ export function createBodyPush(g: Game): BodyPush {
     const [rx, rz] = [-Math.cos(yaw), Math.sin(yaw)]; // and to the right
     const k = Math.min(1, speed / F.quick);
     const strength = s.hold || F.strength[0] + (F.strength[1] - F.strength[0]) * k;
-    u.uStep.value[ring].set(x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1, time, strength);
+    const [bx, bz] = [x + rx * s.side * foot + fx * 0.1, z + rz * s.side * foot + fz * 0.1];
+    const deep = puddleUnder(g, bx, g.world.ground(bx, bz), bz, wetness.value);
+    u.uStep.value[ring].set(bx, bz, time, strength * (F.beside + (1 - F.beside) * deep));
     ring = (ring + 1) % F.slots;
     foot = -foot;
   };
@@ -147,6 +151,11 @@ export function createBodyPush(g: Game): BodyPush {
       trample.recentre(me.x, me.z);
       trample.decay(dt);
       for (let i = 1; i < n; i++) trample.stamp(slots[i].x, slots[i].z, slots[i].lay ?? Math.max(T.least, slots[i].r * T.reach), slots[i].keep ?? 1);
+      for (const [e, l] of g.ecs.c.loot) { // 2026-12-28: what a foe has left is not lost in the grass: it lies down about it
+        const at = g.ecs.c.transform.get(e)?.pos;
+        const down = Math.min(1, (g.frame - l.land) / LOOT_GLINT.grass.falls);
+        if (at && down > 0) trample.stamp(at.x, at.z, LOOT_GLINT.grass.radius, down);
+      }
       trample.sweep(fromX, fromZ, me.x, me.z, Math.max(T.least, me.r * T.reach)); // (the investigator's lane is unbroken, however slow the frame)
       trample.upload();
       u.uTrampleBox.value.set(trample.cx, trample.cz, 1 / T.cell, T.size / 2);

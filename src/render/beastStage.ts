@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { createEcs, type Entity } from '../core/ecs';
 import { createEventBus } from '../core/events';
+import { LIGHTING } from '../data/tuning';
 import { assetAt } from '../data/modelAssets';
 import type { Variant } from '../data/registry';
 import type { EntityDef } from '../data/schema';
@@ -137,12 +138,12 @@ const NONE = new THREE.Vector4();
 const NONES = Array.from({ length: slots }, () => NONE);
 const LIGHT = {
   uTime: 0, uRes: new THREE.Vector2(1, 1), uSnap: 0, uAffine: 0, uDisplace: 0, uMind: 0, uMarkCharacters: 0, uClipY: -1e9, uCamPos: camera.position,
-  uLightDir: new THREE.Vector3(), uLightColor: new THREE.Vector3(), uAmbient: new THREE.Vector3(), uGlowColor: new THREE.Vector3(), uFill: new THREE.Vector3(),
+  uLightDir: new THREE.Vector3(), uMoonRound: 1, uSheen: new THREE.Vector3(LIGHTING.sheen.stone, LIGHTING.sheen.power, 1), uLightColor: new THREE.Vector3(), uAmbient: new THREE.Vector3(), uGlowColor: new THREE.Vector3(), uFill: new THREE.Vector3(),
   uLanternPos: new THREE.Vector3(), uLanternColor: new THREE.Vector3(), uLanternRange: 1, uLanternDecay: 0, uCharacterLight: 1, uEyeRange: new THREE.Vector2(1e5, 2e5),
   uLamps: lamps, uLampColors: lampColours, uLampWindows: NONES, uLampPlane: NONES, uLampSlot: Array.from({ length: slots }, () => -1), uLSAtlas: null,
   uSpriteWarm: 1, uFogNear: 1e5, uFogFar: 2e5, uFogAmount: 0, uFogColor: new THREE.Vector3(0.3, 0.22, 0.62), // (the fog's colour is what its edges take of the sky)
-  uWet: 0, uDamp: 0, uSoak: 0, uCoatA: NONE, uEmber: new THREE.Vector3(), uTwitch: NONE, uGradeShare: 0,
-  uShadow: NONE, uShadowMap: null, uShadowFar: NONE, uShadowFarMap: null, uLShadow: NONE, uLShadowMap: null, uLSlab: NONE, uReflect: null, uReflectOn: 0, uMirrorMap: null, uMirrorOn: 0,
+  uWet: 0, uRain: 0, uShelter: NONE, uDamp: 0, uSoak: 0, uCoatA: NONE, uEmber: new THREE.Vector3(), uTwitch: NONE, uGradeShare: 0,
+  uShadow: NONE, uShadowMap: null, uShadowFar: NONE, uShadowFarMap: null, uLShadow: NONE, uLShadowMap: null, uLSlab: NONE, uCage: NONE, uReflect: null, uReflectOn: 0, uMirrorMap: null, uMirrorOn: 0,
 };
 
 /** Draws with the page's light over the world's uniforms, and gives the world its own back. */
@@ -449,7 +450,7 @@ function first(): ModelViews {
   const on = MODELS.on;
   MODELS.on = false;
   try {
-    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1]) : halos.put(x, y, z, radius, rgb, gain)));
+    return createModelViews(scene, world, (x, y, z, radius, rgb, gain) => void (radius < STAGE.heart ? halos.put(x, y, z, STAGE.eyes[0] * tall + radius, rgb, STAGE.eyes[1] * Math.min(1, gain)) : halos.put(x, y, z, radius, rgb, gain)));
   } finally {
     MODELS.on = on;
   }

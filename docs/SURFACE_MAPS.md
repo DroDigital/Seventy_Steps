@@ -262,7 +262,7 @@ Each set's making is a generator that yields after every row (`reliefMaps.ts` `r
 ## The forms
 Each kind's height comes from the fields its colour is drawn from, never its paint. What is painted a tile at a time lays its height down with its colour (`render/builtPaint.ts`, `render/groundPaint.ts`: a `GroundTile`'s `h`), and the Library's inlays and the bark have a `…Form` beside theirs.
 
-**2026-12-23: the built kinds were painted anew** (`render/textureBuilt.ts`: stone, slab, wood, brick, cobble, rock, plaster, panel, tile, parquet, clapboard, shingle, flesh; `render/texturePlaces.ts`: twenty-one more, each what one place alone is built of), at 256 texels to the tile. `stone`, `slab` and `wood` read no PS1 pattern now: their joints, chips, cracks and grain are drawn, and are where the height says. A floor's square joints are given by the painting (`FLAG`), so an inlay is still laid on them (`render/floorInlay.ts`). The rows below that name the PS1 patterns, and the audit above, are as they were on 2026-12-20; the numbers in force are `SURFACE_RELIEF.kinds`. That a texture's colour lies on its own form is held by `tests/reliefRegister.test.ts` (every kind, laid over its form at each offset of up to four texels). What shines faintly (`emissive` to 0.3, `SHEEN` in `render/worldMaterial.ts`: a hidden door's frame, a bridge, a floating step) has the relief too now: only what is a light has none.
+**2026-12-23: the built kinds were painted anew** (`render/textureBuilt.ts`: stone, slab, wood, brick, cobble, rock, plaster, panel, tile, parquet, clapboard, shingle, flesh, and since 2026-12-31 `joinery`, wood with no joint in it, painted or bare, kept or worn, a quarter each, for what is cut to a size: the houses' doors; `render/texturePlaces.ts`: twenty-one more, each what one place alone is built of), at 256 texels to the tile. `stone`, `slab` and `wood` read no PS1 pattern now: their joints, chips, cracks and grain are drawn, and are where the height says. A floor's square joints are given by the painting (`FLAG`), so an inlay is still laid on them (`render/floorInlay.ts`). The rows below that name the PS1 patterns, and the audit above, are as they were on 2026-12-20; the numbers in force are `SURFACE_RELIEF.kinds`. That a texture's colour lies on its own form is held by `tests/reliefRegister.test.ts` (every kind, laid over its form at each offset of up to four texels). What shines faintly (`emissive` to 0.3, `SHEEN` in `render/worldMaterial.ts`: a hidden door's frame, a bridge, a floating step) has the relief too now: only what is a light has none.
 
 | Kind | Height from | Strength | Depth (tx) | Cavity / floor |
 |---|---|---|---|---|
@@ -415,6 +415,8 @@ Curwen's crypt, held A/B in one session at 1280×720, ×2.5 gain (`window.relief
   - The water is a puddle: flat, darker by 0.3, a mirror to the post pass, ringing under the rain.
   - What is laid or hard holds it whole: cobble, stone, slab, brick, rock, tile, mud, flesh. Wood and dirt hold 0.6 of it, rot 0.5.
   - Turf, leaf litter, sand, gravel and snow drink it.
+  - **Since 2026-12-31 (docs/RAIN.md)** a joint away from a puddle is dark and damp and no more: the mirror and the waves in every crack read as water under the paving. A puddle has one level for
+    joints, stones and all, and turf, leaves and gravel hold a little (0.3 to 0.4), so that their deepest dips are puddles, seen, with the grass gone under.
 - **The hollows filled first.** A road's drifted dirt fills its joints to 0.85 of the form at the dirtiest, the setts' tops clean. A realm's coat lies in the hollows first, its crests showing through (`coat`).
 - **Layers meeting by their forms** (`shaders/relief.ts`).
   - Where two layers meet, the higher form shows over a band `blend` (0.12) deep. This applies to the ground's turned copies, a road's ragged edge (setts standing out of the turf), a patch (in the ground's hollows first) and a region's border.
@@ -453,7 +455,7 @@ Held A/B in one session each, at 1280×720 (SwiftShader):
 - **The wall:** each brick pillowed, a few chipped, leaning apart.
 - **The cobbles:** each sett tilted its own way; at the road's ragged edge the setts stand out of the turf.
 - **The rain:**
-  - The setts' joints hold water that mirrors the sky, as the game's own puddles do.
+  - The setts' joints hold water that mirrors the sky, as the game's own puddles do. (Until 2026-12-31: docs/RAIN.md.)
   - The leaf litter and turf beside the road hold none: the low view +0.2% over no relief, where it was +31%.
 
 ## Cost
@@ -620,7 +622,9 @@ What the engine does in the worker, without the rule and with it (Node, the code
 
 **In the wind.** What sways has a form too, but for grass and leaves (`worldMaterial.ts`). The wind moves a trunk in the vertex stage, at the flat faces' own corners and straight between them, so its patches must go exactly as those corners do.
 - What the wind does with each corner (its lean, its plant's phase, its bough's reach and phase) is packed in 32 bits (`displaceMesh.ts` `packBend`), in the number a face's own corners had to spare in the table.
-- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's three corners (`nearCarried`), as it already took a failing mind's warp.
+- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's own corners (`nearCarried`), as it already took a failing mind's warp.
+- How much of a point each of those corners has is written down as the face is cut (`displaceTess.ts` `packPlace`, one texel a patch), not worked out in the shader from where the point stands (2026-12-29). That took a division by the face's area, and the baked stones have triangles a hundredth of a millimetre wide and a metre long: their points came out at tens of thousands of times a corner's share, and were thrown across the sky.
+- Such a sliver faces no way of its own either: `displaceMesh.ts` `SLIVER` takes its facing from its corners' normals, and `nearSight.ts` never gives one up as seen from behind.
 - Two triangles are one face only where the wind treats the corners they share alike.
 - A twig thinner than 5 cm stays as it was.
 
@@ -661,8 +665,10 @@ A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, wh
 
 Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds half as pale, so the lantern had burnt it to plain white.
 
-The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
-(`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.
+The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted on other threads. Since 2026-12-28 so is every
+other surface of the world, with the form it is lit by, all of it before the menu opens (`render/madeAhead.ts`, `madeWorker.ts`; docs/TITLE.md). Name
+a new surface, or an old one worn with a new seed, in `render/wornSurfaces.ts`: what is not there is painted where it is first wanted, and that frame
+waits for it (`tests/wornSurfaces.test.ts`).
 
 # Snow that gives way (2026-12-23)
 

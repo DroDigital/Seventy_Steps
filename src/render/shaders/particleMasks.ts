@@ -1,13 +1,15 @@
 /**
- * The particles' shapes (render/particles.ts), as GLSL: `float mask(vec2 q, int shape, float thick)`, q in -1..1 across the sprite, its coverage 0..1
+ * The particles' shapes (render/particles.ts), as GLSL: `float mask(vec2 q, int shape, float thick, float len)`, q in -1..1 across the sprite, `len` its length in its own widths, its coverage 0..1
  * (the batch dithers it, so a thin or dim shape is a sparser one, never a blur). `shapeDefines` gives each name of PARTICLE_SHAPES its index as
  * `SH_<NAME>`, so no number here can drift from the list. Round 51 drew the first thirteen, round 79 the puff (a free smoke sprite of
  * data/flameAtlas.ts); round 90 (the quiet blows, data/foeBlows.ts) the crescent, lash, cross, dash and arc, drawn here, and the 'mark'
- * that takes one of the masks of data/markAtlas.ts (`uMarks`, one row of N cells; `thick` chooses it); the effects rework the written 'sign'. Local +x of the aligned shapes (streak,
- * crescent, lash, dash) is the way the particle flies, set in the vertex shader. Sprites must stay readable at 20 to 60 pixels: no
+ * that takes one of the masks of data/markAtlas.ts (`uMarks`, one row of N cells; `thick` chooses it); the effects rework the written 'sign'; 2026-12-28 the 'gout' of blood, and its 'sheet' and
+ * 'burst', which are frames of a flipbook (data/bloodSheets.ts; docs/IMPACT.md §3). Local +x of the aligned shapes (streak,
+ * crescent, lash, dash, gout, sheet) is the way the particle flies, set in the vertex shader. Sprites must stay readable at 20 to 60 pixels: no
  * stroke has a half-width under about 0.05 where it is meant to be seen, and a taper to a point is the one place it may.
  */
 
+import { BLOOD_SHEETS } from '../../data/bloodSheets';
 import { FLAME_ATLAS, PUFF_CELLS } from '../../data/flameAtlas';
 import { MARK_ATLAS } from '../../data/markAtlas';
 
@@ -134,6 +136,48 @@ float signMask(vec2 q, float thick) { // a written sign, one of four, by thick: 
   if (k < 3.0) return max(max(strokeOf(q, vec2(-0.6, -0.8), vec2(0.0, 0.8)), strokeOf(q, vec2(0.0, 0.8), vec2(0.55, -0.1))), strokeOf(q, vec2(-0.2, -0.75), vec2(0.6, -0.55)));
   return max(stave, max(strokeOf(q, vec2(-0.6, 0.35), vec2(0.6, 0.6)), 1.0 - smoothstep(0.12, 0.2, length(q - vec2(0.5, -0.45)))));
 }
+float goutBit(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float goutMask(vec2 q, float thick, float len) { // a strand of blood on its way (+x), so many of its own widths long: a drop at its head, behind it a thread that whips about, runs into beads and breaks, no two alike (thick)
+  float s = thick * 43.0;
+  float u = (q.x * 0.5 + 0.5) * len; // widths from its tail
+  float k = clamp(u / max(len - 1.0, 1.0), 0.0, 1.0); // 0 at its tail, 1 behind its head
+  float y = q.y * 0.5 - 0.2 * (1.0 - k) * sin(u * (0.8 + 0.5 * fract(s * 1.7)) + s) * smoothstep(1.5, 3.0, len);
+  float m = 1.0 - length(vec2((u - len + 0.5) / 1.35, y)) / 0.33;
+  if (u < len - 0.6) {
+    bool whole = goutBit(floor(u * 0.9) + s * 2.3) >= mix(0.8, -0.1, smoothstep(0.1, 0.75, k)); // (the older end of it has come apart)
+    if (whole) m = max(m, 1.0 - abs(y) / mix(0.06, 0.16, k));
+  }
+  float i = floor(u / 1.15);
+  for (int j = -1; j <= 1; j++) {
+    float n = i + float(j) + s;
+    float at = (i + float(j) + 0.5 + 0.4 * (goutBit(n) - 0.5)) * 1.15;
+    if (at < 0.2 || at > len - 1.0) continue;
+    float r = mix(0.1, 0.3, pow(goutBit(n + 7.1), 2.0)) * mix(0.6, 1.0, k);
+    m = max(m, 1.0 - length(vec2((u - at) / 1.5, y)) / r);
+  }
+  return m > 0.0 ? 1.0 : 0.0;
+}
+float sheetStep(vec2 q, bool sheet, float thick) { // how thick it stands in a splash's flipbook, 0 to 3; thick: its number, and its age (0..1) after the point
+  float of = clamp(floor(thick), 0.0, ${BLOOD_SHEETS.kinds}.0 - 1.0) + (sheet ? 0.0 : ${BLOOD_SHEETS.kinds}.0);
+  float at = floor(fract(thick) * ${BLOOD_SHEETS.frames}.0);
+  vec2 uv = clamp(q * 0.5 + 0.5, 0.004, 0.996);
+  return floor(texture2D(uSheets, (vec2(at, of) + uv) / vec2(${BLOOD_SHEETS.frames}.0, ${BLOOD_SHEETS.kinds * 2}.0)).r * 3.0 + 0.5);
+}
+vec2 bloodSheen(vec2 q, int shape, float thick, float len) { // blood in the air. x: where it is thin the light goes through it, where it is thick it is dark; y: what faces the sky is wet, and glints
+  vec2 up = dFdy(q);
+  up /= max(length(up), 1e-5);
+  if (shape == SH_GOUT) {
+    vec2 p = vec2((q.x * 0.5 + 0.5) * len - len + 0.5, q.y * 0.5);
+    float lie = dot(p, up);
+    float glint = 1.0 - smoothstep(0.05, 0.13, length(p - up * 0.16));
+    return vec2(0.96 + 0.42 * glint - 0.26 * smoothstep(0.04, 0.3, -lie), glint);
+  }
+  bool sheet = shape == SH_SHEET;
+  float deep = sheetStep(q, sheet, thick);
+  float above = sheetStep(q + up * ${(2 / BLOOD_SHEETS.cell).toFixed(5)}, sheet, thick);
+  float glint = deep > 1.5 && above < deep ? 1.0 : 0.0;
+  return vec2((deep < 1.5 ? 1.12 : deep < 2.5 ? 0.82 : 0.6) + 0.24 * glint, glint);
+}
 float markMask(vec2 q, float thick) { // one cell of the mark atlas, by thick
   float k = floor(clamp(thick, 0.0, 0.999) * ${MARK_ATLAS.names.length}.0);
   vec2 uv = clamp(q * 0.5 + 0.5, 0.0, 0.9999);
@@ -141,14 +185,15 @@ float markMask(vec2 q, float thick) { // one cell of the mark atlas, by thick
 }
 `;
 
-/** Declares uPuffs and uMarks and `float mask(vec2 q, int shape, float thick)`; the shape defines come first. */
+/** Declares uPuffs, uMarks and uSheets, `float mask(vec2 q, int shape, float thick, float len)` and `vec2 bloodSheen(…)`, what the light makes of blood; the shape defines come first. */
 export const particleMasksGlsl = (shapes: readonly string[]): string => /* glsl */ `
 ${shapeDefines(shapes)}
 uniform sampler2D uPuffs;
 uniform sampler2D uMarks;
+uniform sampler2D uSheets;
 ${OLD_SHAPES}
 ${NEW_SHAPES}
-float mask(vec2 q, int shape, float thick) {
+float mask(vec2 q, int shape, float thick, float len) {
   if (shape == SH_CRESCENT) return crescentMask(q);
   if (shape == SH_LASH) return lashMask(q);
   if (shape == SH_CROSS) return crossMask(q);
@@ -156,6 +201,8 @@ float mask(vec2 q, int shape, float thick) {
   if (shape == SH_ARC) return arcMask(q, thick);
   if (shape == SH_MARK) return markMask(q, thick);
   if (shape == SH_SIGN) return signMask(q, thick);
+  if (shape == SH_GOUT) return goutMask(q, thick, len);
+  if (shape == SH_SHEET || shape == SH_BURST) return step(0.5, sheetStep(q, shape == SH_SHEET, thick));
   return oldMask(q, shape, thick);
 }
 `;

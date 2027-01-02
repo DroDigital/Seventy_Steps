@@ -5,6 +5,7 @@
  * already risen follow on the next load of the world. Pure.
  */
 
+import { forgetBreakables } from '../breakables';
 import { forgetChunks } from '../chunks';
 import { worldLayout } from '../placements';
 import { refreshPlans } from '../regionPlan';
@@ -18,5 +19,6 @@ export function putInForce(list: readonly WorldEdit[]): void {
   const w = worldLayout();
   for (const a of w.arenas) editInPlace(`arena:${a.bosses[0]}`, a.decor);
   for (const d of w.dungeons) editInPlace(`dungeon:${d.layout.def.id}`, d.decor);
+  forgetBreakables();
   forgetChunks(() => false);
 }

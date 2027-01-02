@@ -14,6 +14,7 @@ import { aloftLift } from './aloft';
 import { blobShape, type Blob } from './blobShape';
 import { LAYERS } from './groundLayers';
 import { createGroundLie, tilt } from './groundLie';
+import { MOON_OUT } from './moonOut';
 import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 96;
@@ -99,7 +100,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
         if (!tr) continue;
         const { x, z } = stands.get(id) ?? { x: tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, z: tr.prev.z + (tr.pos.z - tr.prev.z) * alpha };
         const hover = hoverOf(c.brain.get(id)) + aloftLift(c.actor.get(id), alpha); // (a body in the air through a blow's `aloft`: its shadow smaller, aloft.ts)
-        blobShape(body.radius, painted.get(id), hover, moon, blob);
+        blobShape(body.radius, painted.get(id), hover, moon, MOON_OUT.casts, blob);
         tilt(lie, x, z, Math.max(0.4, blob.across), blob.yaw, q); // (2026-12-23: along the slope, where a level one was half in the hill)
         at.set(0, 0, blob.shift).applyQuaternion(q);
         at.set(x + at.x, g.world.ground(x, z) + LIFT + at.y, z + at.z);

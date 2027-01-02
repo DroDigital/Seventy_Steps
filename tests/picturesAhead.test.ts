@@ -87,7 +87,7 @@ describe('what is about and not to be seen', () => {
     spawn('cthulhu', 30);
     lieInWait(g, spawn('ghoul', 8));
     spawn('zoog', -8);
-    const views = createCreatureViews(new THREE.Scene(), g, atlas, undefined, undefined, card());
+    const views = createCreatureViews(new THREE.Scene(), g, atlas, undefined, undefined, undefined, card());
     const camera = new THREE.PerspectiveCamera();
     camera.position.set(at.x, at.y + 2, at.z + 6);
     const frame = (): string[] => {
@@ -111,7 +111,7 @@ describe('what is about and not to be seen', () => {
     place(g, who('gilman'), at.x, at.z + 5, 0);
     place(g, who('dyer'), at.x + SHEETS.about - 5, at.z, 0);
     place(g, who('zadok'), at.x + SHEETS.about + 5, at.z, 0);
-    const views = createActorViews(new THREE.Scene(), g, card());
+    const views = createActorViews(new THREE.Scene(), g, undefined, undefined, card());
     views.update(1, 5);
     expect(sent.sort()).toEqual(['dyer:base', 'gilman:base', 'investigator:base']);
   }, 60_000);

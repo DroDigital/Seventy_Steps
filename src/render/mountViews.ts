@@ -10,6 +10,7 @@ import { raycast } from '../world/colliders';
 import { carriedLight } from './flashLights';
 import { createMount, riderCue, type MountVisual } from './mounts';
 import { afoot, benchOf, cushionOf, lampOf, poseDriver, poseMate, REIN, stow } from './mountSeats';
+import { groundWalked } from '../systems/gateWalk';
 import { lowAbout, riseOver } from '../systems/mountJolts';
 import { poseJoints } from './poseBlend';
 import { aboard } from './riderPose';
@@ -18,8 +19,17 @@ import { burnRigLamps } from './rigLamps';
 import { rutOf } from './snowPrints';
 import { worldUniforms } from './worldMaterial';
 
-/** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
-export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, rides: boolean): number | undefined } {
+export interface MountViews {
+  /** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
+  place(f: Figure, time: number, dt: number, alpha?: number): number | undefined;
+  mate(f: Figure, time: number, rides: boolean): number | undefined;
+  /** What carries them, as it stands in the world (null: nothing does). */
+  readonly root: THREE.Object3D | null;
+  /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
+  cover(eye: THREE.Vector3, lamp: THREE.Vector3): number;
+}
+
+export function createMountViews(scene: THREE.Scene, g: Game): MountViews {
   const visuals = new Map<string, MountVisual>();
   let current: MountVisual | null = null;
   let shown = 0;
@@ -64,7 +74,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
   g.events.on('Died', ({ entity }) => { if (entity === g.player.id) clear(); });
   g.events.on('Teleported', ({ entity }) => { if (entity === g.player.id) clear(); });
   g.events.on('Respawned', ({ entity }) => { if (entity === g.player.id) clear(); });
-  g.events.on('Travelled', clear);
+  g.events.on('Travelled', () => { if (!g.player.mount.active) clear(); }); // (a ride taken through a gate comes out of it as it went in, and does not come together about its driver again: systems/mountPortal.ts)
   return {
     place(f, time, dt, alpha = 0) {
       const id = g.player.mount.active;
@@ -110,7 +120,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       const low = id ? lowAbout(g, rx, rz) : [];
       current.update({ time, dt, speed, turn, bend, cue, idleToss: id === 'grey' && g.player.mount.speed < 0.5 ? g.player.mount.idleToss : null, rider: !!id, cycle: g.player.mount.phase, ground: (x, z) => {
         const [wx, wz] = [rx + x * c + z * s, rz - x * s + z * c];
-        const y = g.world.ground(wx, wz) - rutOf(g, wx, wz, id === 'automobile'); // (2026-12-23: down in the snow, as deep as its ruts: snowPrints.ts)
+        const y = groundWalked(g, wx, wz) - rutOf(g, wx, wz, id === 'automobile'); // (2026-12-23: down in the snow, as deep as its ruts: snowPrints.ts)
         return Math.max(-3.2, Math.min(3.2, y + (low.length ? riseOver(low, wx, wz, y) : 0) - ry)); // (its wheels and hooves go up over what is knee-high)
       } });
       for (const material of current.materials) if (material.uniforms.uGhost) material.uniforms.uGhost.value = 1 - shown;
@@ -193,6 +203,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       }
       f.root.updateMatrixWorld(true);
       return f.root.matrixWorld.elements[13] + blend * benchOf(current.mate);
+    },
+    /** What carries them, as it stands in the world (null: nothing does). */
+    get root() {
+      return current?.root.visible ? current.root : null;
     },
     /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
     cover(eye, lamp) {

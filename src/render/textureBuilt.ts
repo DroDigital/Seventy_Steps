@@ -191,6 +191,35 @@ export const wood = builtFace('wood', (seed) => {
   return settle(t, [0.387, 0.281, 0.236], 1.1, 0.35);
 });
 
+/**
+ * Joinery (2026-12-31): what a door is made of, with no board's joint, end or nail in it, for its parts are cut and fitted one by one (render/houseDoor.ts;
+ * the planks above, laid over a door, showed the joints of a floor on it). The left half of the tile is painted wood, the right half bare; the lower half
+ * of each is worn, most at its foot, the upper kept: a part takes the quarter it is of (`JOINERY`). Nearly without a colour, so that a door has its own.
+ */
+export const JOINERY = { painted: 0, bare: 1, worn: 0, kept: 1, half: 1 } as const; // UV units: where each half begins across and up the tile, and its size
+export const joinery = builtFace('joinery', () => {
+  const [brush, flake, fine, broad] = [field(110, 4, 2), field(72, 30, 2), field(90, 90, 2), field(9, 7, 3)];
+  const t = bed((q, i, x, y) => {
+    const up = y / (N / 2);
+    const worn = up < 1 ? smooth(0, 0.05, up) * (1 - smooth(0.86, 1, up)) : 0;
+    const g = grain(x * 1.5, y, 7);
+    if (x >= N / 2) { // bare: silvered where it is worn, its grain standing up, split along it
+      const check = smooth(0.93, 0.985, at(brush, i, 60, 0)) * (0.45 + 0.55 * worn);
+      const c = mixRgb([0.5, 0.43, 0.36], [0.5, 0.485, 0.46], worn * (0.4 + 0.6 * broad[i]));
+      set(q, i, c, (0.42 + 0.62 * g) * (0.95 + 0.1 * fine[i]) * (1 - 0.5 * check), 0.6 + 0.3 * (g - 1) - 0.3 * check);
+      return;
+    }
+    const share = worn * lerp(0.4, 0.14, up); // how much of the paint is off: in small chips that gather where it was thin, never a patch of one size with a panel
+    const off = smooth(0.985 - share, 1.12 - share, 0.72 * flake[i] + 0.28 * at(broad, i, 40, 9)) * 0.9;
+    const lip = off > 0.02 && off < 0.4 ? 1.05 : 1; // its edge curls
+    const crazed = smooth(0.95, 0.99, at(brush, i, 17, 90)) * (0.25 + 0.5 * worn);
+    const paint = (0.93 + 0.1 * (brush[i] - 0.5) + 0.07 * (fine[i] - 0.5) + 0.12 * (g - 1) + 0.08 * (broad[i] - 0.5)) * (1 - 0.3 * crazed) * lip;
+    const c = mixRgb([0.6, 0.595, 0.58], [0.49, 0.44, 0.385], off);
+    set(q, i, c, lerp(paint, 0.34 + 0.6 * g, off), 0.7 - 0.12 * off - 0.12 * crazed + 0.04 * (g - 1));
+  });
+  return settle(t, [0.48, 0.46, 0.43], 1, 0.3);
+});
+
 /** Brick: bricks of their true size, five courses to the foot and a half, a course of headers in each eight, from the pale of the kiln's edge to burnt blue, the lime raked and washed out, some repointed, salt, soot, a few spalled or gone. */
 export const brick = builtFace('brick', (seed) => {
   const t = bed((q, i) => mortar([0.52, 0.5, 0.45], [0.16, 0.14, 0.13], 0.34, 0.86)(q, i));

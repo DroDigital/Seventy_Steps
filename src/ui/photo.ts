@@ -32,9 +32,9 @@ export function createPhoto(g: Game, shot: () => HTMLCanvasElement, shutter: () 
         flash.style.opacity = '0.8';
         requestAnimationFrame(() => ((flash.style.transition = 'opacity .5s'), (flash.style.opacity = '0')));
         shutter();
-        g.events.emit('Notice', { text: t('n.pictureKept') });
+        g.events.emit('Notice', { text: t('n.pictureKept'), mark: 'light' });
       } catch {
-        g.events.emit('Notice', { text: t('n.pictureFail') });
+        g.events.emit('Notice', { text: t('n.pictureFail'), mark: 'light' });
       }
     },
   };

@@ -9,6 +9,7 @@ import { ACHIEVEMENTS } from '../src/data/achievements';
 import { FIELD_NOTES } from '../src/data/bestiaryNotes';
 import { OWN_SPECS, OWNER } from '../src/data/bossMoves';
 import { ARENA_WAYS } from '../src/data/arenaWaysAll';
+import { DUNGEON_TRAPS } from '../src/data/dungeonTraps';
 import { EPITHETS } from '../src/data/bossCards';
 import { WAKE, type Scene } from '../src/data/cutscenes';
 import { ENDING_SCENES } from '../src/data/cutscenesEndings';
@@ -17,8 +18,7 @@ import { arrivalOf } from '../src/data/cutscenesMore';
 import { phaseScene } from '../src/data/cutscenesPhase';
 import { ENDINGS } from '../src/data/endings';
 import { bossLine } from '../src/data/speechLines';
-import { EDGES, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
-import { PETRIFIED } from '../src/systems/deathNotes';
+import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
 import { CREDITS } from '../src/data/credits';
 import { DOCUMENTS } from '../src/data/documents';
 import { EPITAPHS } from '../src/data/epitaphs';
@@ -35,6 +35,7 @@ import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
 import { RUMORS } from '../src/data/rumors';
 import { SPEAKERS } from '../src/data/speakers';
+import { WANDERINGS } from '../src/data/wanderers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
 import { PASSAGES } from '../src/systems/veil';
@@ -91,7 +92,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   deaths: () =>
     new Map<string, string[]>([
       ['library', lines(...Object.values(BLOW_TIPS))],
-      ['edges', lines(...EDGES, PETRIFIED)],
+      ['edges', lines(...EDGES, ...Object.values(ENDS))],
       ['seas', lines(...SEAS)],
       ['generic', lines(...GENERIC)],
       ...Object.entries(FRAGMENTS).map(([region, f]) => [region, lines(...f)] as [string, string[]]),
@@ -140,6 +141,9 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   credits: () => new Map([['credits', [...new Set(CREDITS.flatMap((c) => lines(c.heading, ...c.lines)))]]]),
   // the omens said along each open arena's court, and the clue of its rite of lights, by its horror
   ways: () => new Map(Object.entries(ARENA_WAYS).map(([id, w]) => [id, lines(...w.omens.map((o) => o.words), w.rite?.clue)] as [string, string[]]).filter(([, l]) => l.length)),
+  // what is said of a dungeon's traps as they first stir, and of those who go about at night the first time they are seen (2026-12-29: the HUD had said both in English to everyone)
+  traps: () => new Map(Object.entries(DUNGEON_TRAPS).map(([id, d]) => [id, lines(...d.traps.map((t) => t.words))])),
+  wanderers: () => new Map(WANDERINGS.map((w) => [w.id, lines(w.words)])),
   // the lines under the veil: Lovecraft's (the one that names Cthulhu apart, which the demo leaves out), the lessons by their hint, the descent's
   lore: () => {
     const by = new Map<string, string[]>([['quotes', QUOTES.filter((q) => !q.includes('Cthulhu'))], ['cthulhu', QUOTES.filter((q) => q.includes('Cthulhu'))], ['descent', [DESCENT_LINE]]]);

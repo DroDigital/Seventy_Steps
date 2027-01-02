@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { gnawed, HUES, paving, row, scree } from './common';
 
 const SNOW: Vec3 = [0.66, 0.7, 0.78];
@@ -38,6 +39,7 @@ export function wreckedCamp(k: SceneKit): void {
   k.chest(-3.6, -2.4);
   k.keep(-3.8, 1.8);
   k.flask(2.6, 0.4);
+  k.vessel(2.2, -5.4);
   for (const [a, c] of [[2.8, -0.9], [6.6, 3.4], [6.2, -1.6], [-0.4, 4.2], [-3.8, -5.6]] as const) k.post(a, c);
   k.strew(8, 3, 13, (a, c, i) => k.put(i % 2 ? 'sc_boards' : 'rh_plank', a, c, { face: k.rng() * 360, walk: true }));
   k.mist(0, 0, 11, { colour: [0.75, 0.8, 0.9], alpha: 0.13, drift: 0.9, rate: 4 });
@@ -78,8 +80,8 @@ export function sculpturedHall(k: SceneKit): void {
   k.put('pd_pillar_fallen', 5.6, -5.4, { s: 1.05, face: 30, tint: SLATE, keep: 0.3 });
   k.put('px_star', -3.6, 0, { s: 0.42, tint: ICE, keep: 0.4, glow: 'green' });
   k.put('ec_cone', 3.6, 3.8, { s: 0.62 });
-  k.put('ec_table', -0.4, -2.6, { s: 0.92 });
-  k.put('lb_sheets', -0.4, -2.6, { y: 1.26, walk: true, s: 1.2 });
+  const table = k.put('ec_table', -0.4, -2.6, { s: 0.92 });
+  standOn(k, table, 'lb_sheets', -0.4, -2.6, { y: -0.025, walk: true, s: 1.2 });
   k.put('swp_lantern', -1.4, -5.6, { lit: 'lamp', flame: 1 });
   k.put('swp_lantern', -4, 4.8, { lit: 'lamp', flame: 1 });
   k.put('sc_sledge', 6.4, 1.6, { face: 40 });

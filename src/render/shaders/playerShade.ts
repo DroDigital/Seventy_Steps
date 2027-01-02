@@ -31,8 +31,8 @@ varying vec2 vFormUv;
 /** After \`skinBlend\` (shaders/figureSkin.ts), which leaves its turn in \`skinnedTurn\`. */
 export const PLAYER_SHADE_PLACE = /* glsl */ `
 #ifdef FIGURE_FORM
-  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0));
-  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0));
+  vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0) + cross(looseLeans, vec3(1.0, 0.0, 0.0))); // (and the cloth's own lean: shaders/looseCoat.ts)
+  vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0) + cross(looseLeans, vec3(0.0, 1.0, 0.0)));
 #endif
 #ifdef FORM_APART
   vFormUv = aFormUv;

@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { kept, realmsOrOther } from './keep.ts';
+import { FAR_KEPT, SIGHTS_KEPT, hasPlaceSound, kept, livesThere, realmsOrOther } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -31,7 +31,15 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/fogBanks.ts', decl: 'BANKS', shape: 'properties', keep: regions }, // (2026-12-15: the mist's formations, by realm)
   { file: 'src/data/airFields.ts', decl: 'AIR_FIELDS', shape: 'properties', keep: regions },
   { file: 'src/data/skylines.ts', decl: 'SKYLINES', shape: 'properties', keep: regions },
-  { file: 'src/data/farLooks.ts', decl: 'FAR_REGIONS', shape: 'properties', keep: regions },
+  { file: 'src/data/skyAir.ts', decl: 'STAR_FACES', shape: 'properties', keep: regions },
+  { file: 'src/data/farLooks.ts', decl: 'REALM_MATTERS', shape: 'properties', keep: regions, mustRemove: false }, // (2026-12-31: what its far land is made of, and the mist about its feet)
+  { file: 'src/data/farLooks.ts', decl: 'REALM_MIST', shape: 'properties', keep: regions, mustRemove: false },
+  { file: 'src/data/farMotion.ts', decl: 'FAR_MOTION', shape: 'properties', keep: (id) => FAR_KEPT.has(id) },
+  { file: 'src/data/seaSights.ts', decl: 'REALM_SIGHTS', shape: 'properties', keep: regions },
+  { file: 'src/data/seaSights.ts', decl: 'SIGHTS', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) }, // (2027-01-01: what no sea of the demo's shows: its sounds, its body, and what makes it)
+  { file: 'src/data/seaSights.ts', decl: 'SIGHT_BODY', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) },
+  { file: 'src/render/seaSights.ts', decl: 'MAKERS', shape: 'properties', keep: (id) => SIGHTS_KEPT.has(id) },
+  { file: 'src/data/seaSights.ts', decl: 'SEA_LIGHTS', shape: 'properties', keep: regions, mustRemove: false },
   { file: 'src/data/hours.ts', decl: 'HOUR_COLOURS', shape: 'properties', keep: regions },
   { file: 'src/data/regionPress.ts', decl: 'REGION_PRESS', shape: 'properties', keep: regions },
   { file: 'src/data/ngPlusTuning.ts', decl: 'REGION_JOURNEYS', shape: 'properties', keep: regions },
@@ -39,6 +47,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/placeNames.ts', decl: 'TOLD', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'FAUNA', shape: 'properties', keep: regions },
   { file: 'src/data/fauna.ts', decl: 'SKY_VISITORS', shape: 'properties', keep: regions },
+  { file: 'src/data/lifeModels.ts', decl: 'LIFE_MODELS', shape: 'properties', keep: livesThere },
   { file: 'src/data/placeSounds.ts', decl: 'PLACE_VOICES', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'SKINS', shape: 'properties', keep: regions },
   { file: 'src/data/weatherSkins.ts', decl: 'STREAKS', shape: 'properties', keep: regions },
@@ -96,6 +105,17 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/nicheThings.ts', decl: 'NICHE_STOCK', shape: 'properties', keep: kept('kits') }, // (2026-12-12: what each kit's cut niches hold)
   { file: 'src/data/nicheThings.ts', decl: 'NICHED_ROOMS', shape: 'properties', keep: dungeons }, // (and the rooms niched by their tale)
   { file: 'src/data/dungeonAmbience.ts', decl: 'DUNGEON_ACCENTS', shape: 'properties', keep: dungeons }, // (and what a dungeon's tale adds to it)
+  // (2026-12-28, docs/PLACE_SOUND.md: what each dungeon, hall and arena sounds of, its recordings' measures, and how it gives a sound back)
+  { file: 'src/data/places/lairs.ts', decl: 'LAIRS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/lairs.ts', decl: 'LAIR_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/waking.ts', decl: 'WAKING', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/waking.ts', decl: 'WAKING_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/deep.ts', decl: 'DEEP', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/deep.ts', decl: 'DEEP_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/arenas.ts', decl: 'ARENAS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/placeSets.ts', decl: 'PLACE_SETS', shape: 'properties', keep: hasPlaceSound },
+  { file: 'src/data/hallVoices.ts', decl: 'HALL_VOICES', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/hallVoices.ts', decl: 'DUNGEON_VOICES', shape: 'properties', keep: dungeons },
   { file: 'src/data/doors.ts', decl: 'DOOR_LOOKS', shape: 'properties', keep: kept('kits') },
   // the realms' lists and tables the demo does not keep: a realm's own entry, or a realm named in a list
   { file: 'src/data/ambienceHours.ts', decl: 'STILL_HOWL', path: ['realms'], shape: 'elements', by: 'self', keep: regions },
@@ -114,6 +134,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/propLooks.ts', decl: 'PROP_LOOKS', shape: 'properties', keep: regions },
   { file: 'src/data/foliage.ts', decl: 'CLIMATES', shape: 'properties', keep: regions }, // (round 116: how thick each realm grows)
   { file: 'src/data/dungeonLooks.ts', decl: 'DUNGEON_LOOKS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/breakableStock.ts', decl: 'BREAK_STOCK', shape: 'properties', keep: dungeons }, // (2026-12-28: what is stacked at each dungeon's walls and breaks)
   { file: 'src/data/dungeonTraps.ts', decl: 'DUNGEON_TRAPS', shape: 'properties', keep: dungeons }, // (2026-11-27: each dungeon's traps and the shape of its pits)
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_PILLARS', shape: 'properties', keep: kept('kits') },
   { file: 'src/data/dungeonLooks.ts', decl: 'KIT_LOOKS', shape: 'properties', keep: kept('kits') }, // (round 122: the Stairs of Slumber's kits' own looks)

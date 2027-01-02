@@ -12,6 +12,7 @@ import { COURT_LOOKS } from '../data/courtLooks';
 import { HALL_LOOKS } from '../data/hallLooks';
 import { LOOKS, lookOf, type Look } from '../data/looks';
 import { DUNGEON_LIGHT, NIGHT_DARK, SKY, type Vec3 } from '../data/tuning';
+import { createArrival } from './arrival';
 import type { Court } from './courtMist';
 import type { FxParams, FxState } from './fx';
 import { layPalette, type PostPass } from './postPass';
@@ -37,7 +38,7 @@ export interface RealmLook {
 }
 
 /** The night's light as this realm lays it, before the darkness hook (render/realityFx.ts) takes some away; and how deep the night is laid under the open sky (0..1; none under a roof: render/nightRead.ts). */
-export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3(), open: 0 };
+export const night = { ambient: new THREE.Vector3(), moon: new THREE.Vector3(), open: 0, fill: 1, thrown: 1 };
 
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
@@ -59,6 +60,7 @@ export function easeLook(from: Look, to: Look, k: number): Look {
     glow: lerp(from.glow, to.glow, k),
     lamp: lerp3(from.lamp, to.lamp, k),
     pane: lerp3(from.pane, to.pane, k),
+    fill: lerp(from.fill, to.fill, k),
     lens: lerp(from.lens, to.lens, k),
     leaf: lerp3(from.leaf, to.leaf, k),
     tones: to.tones, // (there from the first step into the realm: a colour the palette has besides, never one it lacks)
@@ -119,6 +121,7 @@ export function createRealmLook(post: PostPass): RealmLook {
   let at: readonly [region: string | null, enclosed: boolean, hall: string | null, court: Court | null] = [null, false, null, null];
   let last = -1;
   const was = new THREE.Vector3(1e9, 0, 0);
+  const arrived = createArrival();
   const coat = createCoatLayer(); // round 80: the realm's matter on its stones (data/coats.ts), eased with the rest
   const u = post.uniforms;
   const publish = (): void => {
@@ -135,6 +138,7 @@ export function createRealmLook(post: PostPass): RealmLook {
     night.ambient.set(...now.ambient);
     night.moon.set(...now.moon);
     night.open = dark * bare;
+    night.fill = eased.fill;
     LAMP_TINT.lamp = [...eased.lamp]; // 2026-12-12: the realm's lamplight (render/lampTint.ts)
     LAMP_TINT.window = [...eased.pane];
     const moon = Math.max(...eased.moon, 1e-3);
@@ -151,7 +155,7 @@ export function createRealmLook(post: PostPass): RealmLook {
       return dark;
     },
     update(time, region, enclosed, camera, snap = false, deep = 0, hall = null, court = null) {
-      const leapt = !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump;
+      const leapt = arrived(time, region, !!camera && was.distanceToSquared(camera) > SKY.jump * SKY.jump);
       if (camera) was.copy(camera);
       const dt = last < 0 || leapt || snap ? 1e9 : Math.min(0.1, Math.max(0, time - last));
       last = time;

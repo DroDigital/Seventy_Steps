@@ -8,6 +8,7 @@ import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
 import type { MoveSet } from '../data/moves';
+import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
 import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
@@ -26,6 +27,7 @@ export type { ArenaCircle, Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from
 export type { Overworld } from './overworldTypes';
 export { BANDS, type Band, type GameEvents, type HitOutcome } from './gameEvents';
 import type { InputBuffer } from './inputBuffer';
+import type { LightShyness } from './lightShy';
 import type { LockState } from './lockOn';
 import type { MountState } from './mounts';
 
@@ -135,6 +137,7 @@ export interface Brain {
   learnt?: Record<string, number>; // ...and how each has fared on the investigator in this fight, -1..1; all three forgotten when its fight resets
   joined?: boolean; // an ally that has fallen in beside the investigator (its notice said once: round 19)
   rearing?: number; // frames it has left to stand risen at the sight of its quarry (its `rears`: brain.ts)
+  shy?: LightShyness; // what one that shuns the light remembers of the lantern's (2026-12-28: lightShy.ts)
 }
 
 export interface Drop {
@@ -187,6 +190,8 @@ export interface Tome {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
+  rose?: number; // the frame it began to rise, where the horror that kept it has just fallen (keptVials.ts); it is taken only once it has risen
+  from?: V3; // ...and where that horror went down
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
   stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
@@ -209,6 +214,7 @@ export interface Loot {
   born: number; // the frame it leaves it...
   land: number; // ...and the frame it first touches the ground
   warned?: number; // the frame it last said there is no room for it
+  place?: string; // it was never a foe's: it has lain at a place since before (data/pois.ts `vessel`), under this name among the things taken, and waits there until it is
 }
 
 /** An Elder Sign (spec §3D): a checkpoint to rest at, found by coming near. */
@@ -260,6 +266,7 @@ export function createStores() {
     npc: new Map<Entity, string>(), // someone met in the dream (npcs.ts): their id
     unseen: new Map<Entity, { revealed: number }>(), // invisible unless revealed (frames left): the Dunwich Horror
     shove: new Map<Entity, { x: number; z: number; frames: number }>(), // metres per frame, for this many frames
+    bared: new Map<Entity, number>(), // laid bare by the lantern's light until this frame (the oil of Ibn Ghazi: lantern.ts)
   };
 }
 
@@ -313,6 +320,16 @@ export interface Peace {
 /** Whether the investigator is sheltered now: a dialogue, a trade or a sign's menu is open (`Game.sheltered`), or they are at peace on arriving (round 88). Nothing reaches them, foes let go of them, and no mind or body is worn away. */
 export const isSheltered = (g: Pick<Game, 'sheltered' | 'player'>): boolean => g.sheltered || g.player.peace !== null;
 
+/** The lantern at their hip, and the oils carried for it (2026-12-28; systems/lanternOil.ts, docs/LANTERN.md). */
+export interface LanternState {
+  oil: LanternOilId | null; // what burns in it (null: plain lamp oil, which does not run out)
+  left: number; // steps of it left
+  hooded: boolean; // the hood is drawn down over the flame: it gives no light, and burns nothing
+  flasks: Record<LanternOilId, number>; // carried
+  next: LanternOilId | null; // the one that is to be poured (null: none, and the hand works the hood)
+  pouring: LanternOilId | null; // the one his hand is at: settled as the move begins, for the choice may go on to another meanwhile
+}
+
 /** Player-only state that is not a component. */
 export interface Pilot {
   id: Entity;
@@ -339,6 +356,7 @@ export interface Pilot {
   salts: Record<SaltId, number>; // papers of the salts that colour it (2026-12-23: salts.ts)...
   salt: SaltId | null; // ...the one that is to go in the next flask (null: plain oil)...
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
+  lantern: LanternState; // what burns at their hip, and what may (a companion's holds nothing: the light is the investigator's)
   ammo: number; // rounds in the revolver's cylinder (round 22)...
   rounds: number; // ...and the spare rounds carried (gun.ts), of lead...
   silver: number; // ...and of silver (2026-12-27)...
@@ -357,7 +375,7 @@ export interface Pilot {
   ask: boolean; // a screen asks where to rise when a lit candle reaches a fall (ui/riseMenu.ts); without one the candle is where they rise (round 45)
   rising: (Place & { wall: string }) | null; // the candle that reaches the fall, while the choice waits
   fogPass: { wall: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a boss's fog being walked through (round 35: fogGates.ts)
-  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts)
+  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number; came?: number; back?: { from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } } | null; // a realm's gate being walked into (round 60: gateWalk.ts), and how fast they came to it (m/s); `back`: a fight took hold on the way, and they are drawn back out of it
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
 }
@@ -404,6 +422,7 @@ export interface Mind {
   mending: number; // sanity being regained a second now (0: not mending), for the HUD
   struck: Toll; // the last landed blow's toll on the mind (sanity.ts)...
   beheld: Toll; // ...and the last first sight's (insight.ts)
+  cries: Map<string, Toll>; // what each cry, gaze and dreaming cloud of a foe's has taken of it lately, and when it last did (2026-12-29: the word after a death, deathNotes.ts)
 }
 
 /** A toll on the mind taken once within a spell (round 12): when the spell began, and the most it has taken. */

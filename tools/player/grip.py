@@ -20,9 +20,9 @@ TILTS = (-12.0, 12.0, 35.0, 58.0)  # from past square, a haft let lie back over 
 LAY = (8.0, -10.0)  # degrees: how the palm lies on what the fist holds, at the wrist: toward the little finger, and back
 CENTRE = np.array([0.012, -0.074, 0.0])  # the middle of the fist in the hand's frame (wrist at the origin, fingers down -y, palm toward +x, thumb toward +z)
 SEAT = np.array([0.0, -0.06, 0.02])  # the same point in a weapon's own frame
-PALM = np.array([0.0475, -0.062, 0.004])  # the middle of the knob under his palm, in the hand's frame...
+PALM = np.array([0.0465, -0.073, 0.004])  # the middle of the knob under his palm, in the hand's frame...
 KNOBS = {'cane': 0.026, 'cutlass': -0.021, 'axe': 0.218}  # ...and how far up its own line it is: three centimetres under the top of a stick's knob, or of the cutlass's cap or the axe's butt, that he bows over when he kneels
-LEAN = (16.0, 6.0)  # degrees the stick runs off square to the palm as he stands with it: toward the fingers, and toward the thumb
+LEAN = (30.0, 0.0)  # degrees the stick runs off square to the palm as he stands with it: toward the fingers, and toward the thumb
 SHARE = (0.30, 0.85)  # how far the weapon's line is out of the palm (its x in the hand's frame) as it leaves the fist, and when it is wholly under the palm
 
 
@@ -101,6 +101,7 @@ def pinched():
 OFF = {
     'gun': dict(down=(0, -1, 0), edge=(0, 0, 1), seat=(0, -0.078, -0.004), at=(-0.0125, -0.080, 0.014)),  # high on the stock, the web of the thumb under the hammer (model_revolver.py)
     'laudanum': dict(down=(0.10, 0.20, -0.97), edge=(-1, 0, 0), seat=(0, -0.140, 0.02), at=(-0.044, -0.082, -0.002)),
+    'vial': dict(down=(0.10, 0.20, -0.97), edge=(-1, 0, 0), seat=(0, -0.118, 0.02), at=(-0.049, -0.083, -0.002)),  # an oil for the lantern (src/render/oilVessels.ts), held as the Laudanum is, lower on its belly
     'syringe': dict(down=(-0.05, -0.92, 0.38), edge=(-1, 0, 0), seat=(0, -0.110, 0.02), at=(-0.036, -0.095, 0.012)),
     'flask': dict(down=(0.12, 0.25, -0.96), edge=(-1, 0, 0), seat=(0, -0.150, 0.02), at=(-0.056, -0.086, -0.002)),
     'powder': dict(down=(0.25, -0.55, -0.80), edge=(-0.8, -0.6, 0), seat=(0, -0.100, 0.03), at=(-0.045, -0.104, 0.006)),

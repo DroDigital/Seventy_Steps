@@ -7,6 +7,7 @@ import { emptyInput } from '../src/core/input';
 import { createRng } from '../src/core/rng';
 import { isRare, isSupply, leaves, LOOT, LOOT_IDS, LOOT_OF, PURSES, SUPPLIES, TRINKET, type LootId } from '../src/data/foeLoot';
 import { flightOf, LOOT_HUES, MATTER_OF, TOSS } from '../src/data/foeLootTuning';
+import { isLanternOil, LANTERN_OIL_CARRY, LANTERN_OIL_IDS } from '../src/data/lanternOils';
 import { ENTITIES } from '../src/data/registry';
 import { SALT_CARRY } from '../src/data/salts';
 import { joinCompanion } from '../src/systems/coop';
@@ -15,6 +16,7 @@ import { spawnCreature } from '../src/systems/creatures';
 import { chanceOf, draw, heldOf, leaveLoot, rollLoot } from '../src/systems/foeLoot';
 import { footingSafe } from '../src/systems/falls';
 import { createGame, createWorldGame, stepGame } from '../src/systems/game';
+import { roundsMost } from '../src/systems/gun';
 import { oilCarry, roundsCarry } from '../src/systems/keepsakes';
 import { laudanumMax } from '../src/systems/levels';
 import { grant } from '../src/systems/relics';
@@ -49,8 +51,16 @@ describe('the tables of what the foes leave', () => {
       expect(row.star_stone! + row.shard!, purse).toBeLessThanOrEqual(3);
       expect(row.shard, purse).toBeGreaterThan(0);
       expect(row[TRINKET[purse as keyof typeof TRINKET]], purse).toBeGreaterThan(0);
-      for (const s of SUPPLIES) if (s !== 'rounds' || purse !== 'learned') expect(row[s], `${purse}: ${s}`).toBeGreaterThan(0); // all that was asked for, from every kind of foe (the Mi-Go and the like have no use for cartridges)
+      for (const s of SUPPLIES) if ((s !== 'rounds' || purse !== 'learned') && !isLanternOil(s)) expect(row[s], `${purse}: ${s}`).toBeGreaterThan(0); // all that was asked for, from every kind of foe (the Mi-Go and the like have no use for cartridges)
     }
+  });
+
+  it('every oil for the lantern lies in some purse, and in every purse one of them at least: who would have had it, by its tale (docs/LANTERN.md)', () => {
+    for (const [purse, row] of Object.entries(PURSES)) expect(LANTERN_OIL_IDS.filter((id) => (row[id] ?? 0) > 0).length, purse).toBeGreaterThan(0);
+    for (const id of LANTERN_OIL_IDS) expect(Object.values(PURSES).filter((row) => (row[id] ?? 0) > 0).length, id).toBeGreaterThan(0);
+    expect(PURSES.sea.river).toBeGreaterThan(PURSES.grave.river!); // the river under Kingsport is the sea people's before it is the tomb-herds'
+    expect(PURSES.galley.dothur).toBeGreaterThan(0); // the red oil comes by the black galleys, and out of dreams
+    expect(PURSES.hands.dothur).toBeUndefined();
   });
 
   it('every thing has its matter, its flight and its light', () => {
@@ -296,21 +306,21 @@ describe('on the ground', () => {
   it('each goes where it should', () => {
     const g = createGame();
     const p = g.player;
-    Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, rounds: 0, echoes: 0 });
+    Object.assign(p, { reagent: 1, laudanum: 0, oil: 0, ammo: 0, rounds: 0, echoes: 0 });
     const insight = g.mind.insight;
     const notices = record(g, 'Notice');
     for (const id of LOOT_IDS) take(g, id, id === 'rounds' ? 3 : 1, id === 'gold' || id === 'ruby' ? 120 : 0);
     expect([p.reagent, p.laudanum, p.oil, p.rounds, p.salts.copper, p.salts.verdigris, p.salts.potash]).toEqual([2, 1, 1, 3, 1, 1, 1]);
     expect([p.echoes, g.mind.insight - insight, p.stones, p.shards]).toEqual([240, LOOT.leaf, 1, 1]);
-    expect(notices.map((n) => n.text).filter((x) => /STAR-STONE|TRAPEZOHEDRON/.test(x))).toHaveLength(2); // the rare two say what they are for
-    expect(heldOf(g, 'rounds')).toEqual([3, roundsCarry(g)]);
+    expect(notices.map((n) => n.text).filter((x) => /star-stone|Trapezohedron/.test(x))).toHaveLength(2); // the rare two say what they are for
+    expect(heldOf(g, 'rounds')).toEqual([3, roundsMost(g)]);
     expect(heldOf(g, 'gold')).toBeNull();
   });
 
   it('what there is no room for lies where it is and says so; of the cartridges, as many as fit are taken', () => {
     const g = createGame();
     const p = g.player;
-    Object.assign(p, { reagent: p.reagentMax, laudanum: laudanumMax(g), oil: oilCarry(g), rounds: roundsCarry(g) - 1 });
+    Object.assign(p, { reagent: p.reagentMax, laudanum: laudanumMax(g), oil: oilCarry(g), ammo: 0, rounds: roundsMost(g) - 1 });
     p.salts.potash = SALT_CARRY;
     for (const id of ['reagent', 'laudanum', 'oil', 'potash'] as const) {
       expect(take(g, id), id).toHaveLength(1);
@@ -318,7 +328,7 @@ describe('on the ground', () => {
       for (const e of [...g.ecs.c.loot.keys()]) g.ecs.despawn(e);
     }
     take(g, 'rounds', 3);
-    expect(p.rounds).toBe(roundsCarry(g));
+    expect(p.rounds).toBe(roundsMost(g));
     expect(loot(g)).toMatchObject([{ id: 'rounds', n: 2 }]);
   });
 
@@ -326,6 +336,7 @@ describe('on the ground', () => {
     const g = createGame();
     Object.assign(g.player, { oil: oilCarry(g) - 1, reagent: g.player.reagentMax, laudanum: laudanumMax(g), rounds: roundsCarry(g) });
     for (const s of ['copper', 'verdigris', 'potash'] as const) g.player.salts[s] = SALT_CARRY;
+    for (const o of LANTERN_OIL_IDS) g.player.lantern.flasks[o] = LANTERN_OIL_CARRY;
     for (let i = 0; i < 120; i++) slay(g, 'mi_go', { x: 3 + (i % 5), z: -4 });
     expect(loot(g).filter((l) => l.id === 'oil')).toHaveLength(1);
     expect(loot(g).filter((l) => isSupply(l.id) && l.id !== 'oil')).toHaveLength(0);
@@ -388,10 +399,10 @@ describe('on the ground', () => {
     seat.reagent = seat.reagentMax - 1;
     over('reagent');
     expect([host.reagent, seat.reagent, loot(g).length, refused.length]).toEqual([host.reagentMax, seat.reagentMax, 0, 0]);
-    host.rounds = roundsCarry(g) - 1;
-    seat.rounds = 0;
+    [host.ammo, host.rounds] = [0, roundsMost(g) - 1];
+    [seat.ammo, seat.rounds] = [0, 0];
     over('rounds', 4); // one for the investigator's last place, the rest for theirs
-    expect([host.rounds, seat.rounds, loot(g).length, refused.length]).toEqual([roundsCarry(g), 3, 0, 0]);
+    expect([host.rounds, seat.rounds, loot(g).length, refused.length]).toEqual([roundsMost(g), 3, 0, 0]);
     seat.reagent = seat.reagentMax;
     over('reagent');
     expect([loot(g).length, refused]).toEqual([1, ['reagent']]);
@@ -403,7 +414,7 @@ describe('on the ground', () => {
       joinCompanion(g);
       const { host, seat } = g.coop!;
       Object.assign(host, { reagent: host.reagentMax, rounds: roundsCarry(g) });
-      Object.assign(seat, theirs === 'full' ? { reagent: seat.reagentMax, rounds: roundsCarry(g) } : { reagent: 0, rounds: 0 });
+      Object.assign(seat, theirs === 'full' ? { reagent: seat.reagentMax, rounds: roundsCarry(g) } : { reagent: 0, ammo: 0, rounds: 0 });
       let n = 0;
       for (let i = 0; i < 150; i++) {
         slay(g, 'ghoul', { x: 3, z: 3 });

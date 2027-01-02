@@ -6,6 +6,8 @@ import { DUNGEON_LIGHT, NIGHT_DARK } from '../src/data/lifeTuning';
 import { LOOKS } from '../src/data/looks';
 import { OUTER_DARK } from '../src/data/regions';
 import { casing, courses, doorCase, glassDepth, quoins, recessOf, wear } from '../src/render/houseDetail';
+import { leafSpec } from '../src/render/houseDoor';
+import { houseLookOf } from '../src/data/houseLooks';
 import { createRng } from '../src/core/rng';
 import { LAMP_TINT, lampTint } from '../src/render/lampTint';
 import { REALM_LENS, applyRealmLens } from '../src/render/realmLens';
@@ -136,8 +138,9 @@ describe('2026-12-12: the night shows what the world is made of', () => {
       expect(b.max.z - 3, style).toBeGreaterThan(0.04); // its sill and lintel stand out of the face
       expect(b.max.z - 3, style).toBeLessThan(0.45);
       expect(b.max.x - b.min.x, style).toBeGreaterThan(0.9); // wider than its glass
-      const d = doorCase(6, style, [1, 1, 1], [1, 1, 1], [1, 1, 1]);
-      expect(d.trim.length, style).toBeGreaterThan(3);
+      const d = doorCase(6, style, leafSpec(houseLookOf('arkham'), style, [1, 1, 1], 7), [1, 1, 1], [1, 1, 1]);
+      expect(d.door.length, style).toBeGreaterThan(3); // (2026-12-31: its leaf and its case are of joinery now, its fittings of metal: tests/houseDoors.test.ts)
+      expect(d.metal.length, style).toBeGreaterThan(1);
       expect(d.stone.length, style).toBeGreaterThan(0); // a threshold
     }
     expect(quoins(8, 6, 5, 0, [1, 1, 1]).length).toBeGreaterThan(8);

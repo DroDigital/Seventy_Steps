@@ -19,13 +19,11 @@ export const BREATH = Object.freeze({
   },
   /** Seconds the reach is taken up as one nears, and let go as one leaves, or as the fight or a scene begins ("stops dead": quickly). */
   ease: { up: 2.5, down: 0.4 },
-  /** The low breath beneath (audio/breathBed.ts): its pitches (Hz, at the least size, and lowered by `drop` over `span` metres of height more), its gain at the peak with the whole reach on it, and the noise's. */
+  /** The low breath beneath (audio/breathBed.ts): a recording, read lower by `drop` over `span` metres of height more, and its gain at the peak with the whole reach on it. */
   bed: {
-    hz: [31, 46.5, 93] as readonly [number, number, number], // two sines, and a triangle's harmonic for the speakers that do not reach the first
-    drop: 0.28, // the share the pitches fall by at a sleeper `span` metres tall
+    open: [90, 620] as readonly [number, number], // Hz its top is let through to: let go, and drawn in
+    drop: 0.28, // the share its pitch falls by at a sleeper `span` metres tall
     span: 40,
-    gain: [0.45, 0.4, 0.2] as readonly [number, number, number], // each of the three against the peak (they sum to a little over one: a peak's most)
-    noise: { hz: 260, q: 0.7, gain: 2.2 }, // the inhale: a low rush of air, drawn in as it fills and let go as it empties (a noise through so low a filter is a tenth of its own level: it is made up)
     peak: 0.1, // the bed's whole level on the effects bus at the peak of the breath, nearest a sleeper (-19.6 dBFS at the most)
     glide: 0.25, // seconds a level is taken up: no click, no step
   },
