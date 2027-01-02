@@ -15,6 +15,7 @@ import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { breathe } from './playerActing';
 import { clipOf, clipTime, type Clip } from './playerClips';
+import { clutch, outAt } from './playerHeld';
 import type { PoseInput } from './poses';
 import { alongOf, betweenTilts, palmShare, slantOf } from './weaponHold';
 import { gunHeld } from './weaponStow';
@@ -59,6 +60,7 @@ function openness(p: PoseInput | undefined, i: number): number {
   if (move && def) {
     // open to balance a cut or a recoil, closed through a tumble; a death lets the tension go once
     const t = frame - 0.35 * i;
+    if (move === 'held' && p.held) return clutch(p.held, i);
     if (def.hold) return 0.8 * smoothstep(t, 6, 42);
     if (def.raps) return -smoothstep(t, 2, 11) * (1 - smoothstep(t, def.raps[def.raps.length - 1] + 5, def.frames - 6)); // a fist to knock with, let go of as he listens
     const cue = def.hit?.window ?? def.parry ?? def.motion?.window;
@@ -169,6 +171,15 @@ function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | 
   if (clip?.stow) loading(joints, clip, clipTime(clip, p!.def!, p!.frame));
 }
 
+/** Out of a hold with the blade drawn: his fingers close round the sheath in his belt over the last frames before he has it from there (the clip's mark `sheath`). */
+function takesSheath(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined): void {
+  const at = p?.move && (p.draw ?? 0) > 0.5 ? clipOf(p.weapon ?? 'cane', p.move)?.marks.sheath : undefined;
+  const t = at === undefined ? 0 : outAt(f, p!.move, p!.frame, p!.def!.frames);
+  if (at === undefined || t < at - 5) return;
+  const about = closedOn('L', 'sheath', SHEATH);
+  for (let i = 0; i < JOINTS; i++) joints[i].quaternion.slerp(about[i], smoothstep(t - 0.2 * FINGER[i], at - 5, at - 1));
+}
+
 function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined, armed: boolean): void {
   if (f.held?.idle?.L) return layOpen('L', joints);
   const release = f.skin?.release;
@@ -197,6 +208,7 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
       joints[i].quaternion.copy(rest[i]).slerp(k < 0 ? hold('L', 'fist')[i] : hold('L', 'open')[i], Math.abs(k));
       if (on > 0) joints[i].quaternion.slerp(about[i], on);
     }
+    takesSheath(f, joints, p);
     return;
   }
   const [frame, def] = [p?.frame ?? 0, p?.move ? p.def : undefined];

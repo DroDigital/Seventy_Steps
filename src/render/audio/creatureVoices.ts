@@ -50,8 +50,12 @@ export interface CreatureVoices {
   /** A light it cannot bear has fallen on it (2026-12-28: systems/lightShy.ts): it cries out as if it were struck. */
   recoils(id: Entity): void;
   died(id: Entity): void;
-  /** A small life's cry, or a thing's passing over: `who`'s own if it has one (data/creatureSets.ts), else the voice's. */
-  cry(voice: VoiceId, at: V3, gain?: number, who?: string): void;
+  /** A small life's cry, or a thing's passing over: `who`'s own if it has one (data/creatureSets.ts), else the voice's. `going`: what it is heard to do as it makes off, if that is another sound. */
+  cry(voice: VoiceId, at: V3, gain?: number, who?: string, going?: boolean): void;
+  /** A beast's own recording where it is, carrying `range` metres; nothing where it has none, or none is there yet (the animals of the wonders: render/wonders). */
+  beast(who: string, what: 'call' | 'go', at: V3, range: number, gain?: number): void;
+  /** The small lives that are about, by whose voice each has (data/fauna.ts `says`): their recordings are fetched before one of them is heard. */
+  about(who: Iterable<string>): void;
   /** Each frame the world goes on. */
   update(seconds: number): void;
   /** Each frame the world stands still: the bodies are not heard. */
@@ -280,13 +284,23 @@ export function createCreatureVoices({ e, g, sampler, place, recorded, recipe, b
       if (v.sound?.die && utter(id, v, v.sound.die, { gain: 0.95 })) return; // its own dying, if it has one (round 20)
       call(id, v, { deep: 0.78 + 0.1 * Math.random(), gain: 0.9 }); // else its call, deeper
     },
-    cry(id, at, gain = 1, who) {
+    cry(id, at, gain = 1, who, going = false) {
       const [v, shared, pitch] = [VOICES[id], VOICE_SAMPLES[id], 0.94 + 0.12 * Math.random()];
-      const mine = who && sets[who]?.call ? (`${who}.call` as CreatureSetId) : undefined;
-      if (mine) keep(files(mine)); // (the first of its kind to cry does so in the shared voice, while its own is fetched)
+      const what = going && who && sets[who]?.go ? 'go' : 'call';
+      const mine = who && sets[who]?.[what] ? (`${who}.${what}` as CreatureSetId) : undefined;
+      if (mine) keep(files(mine)); // (one that cries before its own is there does so in the shared voice)
       if (mine && recorded(mine, at, v.range, { gain })) return;
       if (shared && recorded(shared, at, v.range, { pitch, gain })) return;
       recipe(`voice:${id}`, v.call, { at, range: v.range, gain, pitch, vary: 0.8 });
+    },
+    beast(who, what, at, range, gain = 1) {
+      if (!sets[who]?.[what]) return;
+      const mine = `${who}.${what}` as CreatureSetId;
+      keep(files(mine));
+      recorded(mine, at, range, { gain });
+    },
+    about(who) {
+      for (const w of who) if (sets[w]) keep(filesOf(w));
     },
     update(seconds) {
       clock = seconds;

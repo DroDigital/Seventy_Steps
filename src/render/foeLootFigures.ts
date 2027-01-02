@@ -1,17 +1,19 @@
 /**
  * The things an ordinary foe may leave (2026-12-28, docs/LOOT.md; data/foeLoot.ts), as they lie on the ground: a corked phial of the
  * Reagent, green and beating; a squat brown bottle of Laudanum behind its druggist's label; lamp oil with a rag in its neck; cartridges
- * rolled apart; a chemist's paper, thrown shut and burst open on its crystals; the lantern's oils in their six vessels (oilVessels.ts); pale foreign gold, an armlet and coins; a great ruby of the
+ * rolled apart; a weapon oil in its own kind of bottle (2026-12-29, curioOils.ts); a chemist's paper, thrown shut and burst open on its crystals; the lantern's oils in their six vessels (oilVessels.ts); pale foreign gold, an armlet and coins; a great ruby of the
  * black galleys; a leaf torn out of its book; a star-stone; a splinter of the Shining Trapezohedron, which does not lie but hangs. Larger
  * than life by about a half, and laid larger still (LOOT_SIZE), or they would be lost at the game's resolution. Built once each and shared: a drop in the middle of a fight
  * must cost nothing. What moves them is foeLootPose.ts, by the names they give their parts. Render only.
  */
 import * as THREE from 'three';
+import { isBladeOil, type BladeOilId } from '../data/bladeOils';
 import type { LootId } from '../data/foeLoot';
 import { LOOT_SIZE } from '../data/foeLootTuning';
 import { isLanternOil, type LanternOilId } from '../data/lanternOils';
 import { SALTS, type SaltId } from '../data/salts';
 import type { CurioPart } from './curioKit';
+import { OIL_GIRTH } from './curioOils';
 import { curio } from './curios';
 import type { Figure } from './figures';
 import { cyl, gem, jitter, lathe, lootSkeleton, merge, named, put, ring, rivet, type LootMat } from './lootKit';
@@ -155,21 +157,29 @@ function bit(f: Figure, i: number, b: Bit): THREE.Group {
   return o;
 }
 
-type Lent = 'star_stone' | 'shard' | SaltId;
+type Lent = 'star_stone' | 'shard' | SaltId | BladeOilId;
+const OILS = 1.5;
 /** How much larger than the menus' each curio lies on the ground, and how it is laid. */
 const LENT: Readonly<Record<Lent, readonly [size: number, lay: (g: THREE.BufferGeometry) => THREE.BufferGeometry]>> = {
   star_stone: [1.75, (g) => g.rotateX(-Math.PI / 2)], // on its back
   shard: [1.85, (g) => g],
   copper: [1.7, (g) => g.translate(0, 0.004, 0)], verdigris: [1.7, (g) => g.translate(0, 0.004, 0)], potash: [1.7, (g) => g.translate(0, 0.004, 0)],
+  leech: [OILS, (g) => g], aconite: [OILS, (g) => g], phosphorus: [OILS, (g) => g], rime: [OILS, (g) => g], moontree: [OILS, (g) => g],
 };
 const lent = new Map<Lent, readonly CurioPart[]>();
 const MAT_OF: Partial<Record<CurioPart['matter'], LootMat>> = { bone: 'stone', leather: 'cloth' };
 
-/** Parts of a curio (curios.ts) in the ground's materials, with `light` of their own where they are not all light. */
-function fromCurio(f: Figure, at: THREE.Object3D, id: Lent, which: readonly number[], light: number): void {
+function lentParts(id: Lent): readonly CurioPart[] {
   const [size, lay] = LENT[id];
   let parts = lent.get(id);
   if (!parts) lent.set(id, (parts = curio(id).parts.map((p) => ({ ...p, geo: lay(p.geo.scale(size, size, size)) }))));
+  return parts;
+}
+const curioMatter = (id: Lent): CurioPart['matter'][] => lentParts(id).map((p) => p.matter);
+
+/** Parts of a curio (curios.ts) in the ground's materials, with `light` of their own where they are not all light. */
+function fromCurio(f: Figure, at: THREE.Object3D, id: Lent, which: readonly number[], light: number): void {
+  const parts = lentParts(id);
   for (const i of which) put(f, at, parts[i].geo, MAT_OF[parts[i].matter] ?? (parts[i].matter as LootMat), parts[i].matter === 'glow' ? 1 : light);
 }
 
@@ -186,6 +196,17 @@ function salt(f: Figure, id: SaltId): void {
   fromCurio(f, open, id, [0], 0.3);
   fromCurio(f, open, id, [1], 0.95);
   put(f, named(open, 'loot-gleam', 0.11, 0.02, 0.01), once('gleam', gleam), 'glow');
+}
+
+/** A weapon oil's bottle, on its side; what is in it shines a little by itself, or it would be one more dark bottle in the grass. */
+const OIL_LIE: Readonly<Record<BladeOilId, readonly [x: number, z: number]>> = { leech: [-1.05, 1.5], aconite: [-1.2, -1.5], phosphorus: [-0.95, 1.36], rime: [0.3, 1.5], moontree: [-1.1, 1.42] };
+function weaponOil(f: Figure, id: BladeOilId): void {
+  const [x, z] = OIL_LIE[id];
+  const at = lying(f, { y: OIL_GIRTH[id] * OILS, x, z });
+  const matter = curioMatter(id);
+  matter.forEach((m, i) => m !== 'glow' && fromCurio(f, at, id, [i], m === 'liquid' ? 0.85 : m === 'bone' ? 0.6 : m === 'glass' ? 0.12 : 0.16));
+  fromCurio(f, at, id, matter.flatMap((m, i) => (m === 'glow' ? [i] : [])), 1);
+  put(f, named(at, 'loot-gleam', 0.045, OIL_GIRTH[id] * 0.7, OIL_GIRTH[id]), once('gleam', gleam), 'glow');
 }
 
 /** Pale gold of no country's: an armlet worked in waves, one side of it broken off to a spike, and five coins that rolled from it. */
@@ -300,6 +321,7 @@ export function foeLootFigure(id: LootId, n = 3): Figure {
   else if (id === 'leaf') leaf(f);
   else if (id === 'star_stone') starStone(f);
   else if (id === 'shard') shard(f);
+  else if (isBladeOil(id)) weaponOil(f, id);
   else if (isLanternOil(id)) lanternOil(f, id);
   else salt(f, id);
   return f;
