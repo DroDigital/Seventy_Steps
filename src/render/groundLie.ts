@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { deckAt } from '../world/harbours';
-import { inlandWater } from '../world/inlandWater';
+import { standingWater } from '../world/marsh';
 import { worldLayout } from '../world/placements';
 import { inDungeon, surface } from '../world/terrain';
 
@@ -31,7 +31,7 @@ export function createGroundLie(g: Game): GroundLie {
     const k = (j & (SIDE - 1)) * SIDE + (i & (SIDE - 1));
     if (east[k] !== i || south[k] !== j) {
       const [x, z] = [i * WORLD.meshCell, j * WORLD.meshCell];
-      heights[k] = inDungeon(x, z) || deckAt(x, z) !== null ? NaN : Math.max(surface(x, z), inlandWater(x, z) ?? WORLD.seaLevel, WORLD.seaLevel);
+      heights[k] = inDungeon(x, z) || deckAt(x, z) !== null ? NaN : Math.max(surface(x, z), standingWater(x, z) ?? WORLD.seaLevel, WORLD.seaLevel);
       east[k] = i;
       south[k] = j;
     }
