@@ -4,3 +4,8 @@
 - death [5]: its lore (src/data/bossDeathsWaking.ts) says "goes up on its wings toward Yuggoth" and the game lifts it 0.9 and dissolves it meanwhile: it must NOT fall and lie. Mend: make that going-up a dying one (one wing fails, hangs; carcass hangs limp from the other, lurches up by beats).
 - new helper file src/data/motion/gathers.ts (`gathered`/`allGathered`: slow on, quick off; mirror of strokes.ts atOnce). Needs a MAP.md line -> tell caller.
 - done (films film/round3/we/b2,w1,w2): death hung from one wing, buzz curl->burst, summon low->flung up, body shuts & drops, head rolled, feelers start back, wing hangs broken. Testing with scratchpad/r3test.sh <body> (log film/round3/test_<body>.log), then commit.
+- whisperer_eldritch COMMITTED (tests 22 passed)
+## whisperer
+- tools: scratchpad/r3stretch.mjs (longest-drawn skin edges by bones), r3where.mjs, r3seams.mjs
+- skin apart hands|thigh/gown: needle + phase sheets gone (forearms not: leaves a slit in the lap; chair back not: there is no chair behind him in the model). 'ahead' row is the sheet's: the chair never goes in the game (place). 'whole again' 187-208 in phase = sheet's (the second body takes over in the game).
+- death: scarf shrunk into hood from 24 on; hood's nape (neck5+head5) still stands: trying skin/neck.
