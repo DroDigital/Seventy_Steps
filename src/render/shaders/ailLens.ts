@@ -174,9 +174,10 @@ void burning(float a, vec2 uv, vec2 p, float dither, vec3 lit) {
   vec2 q = vec2(p.x * 2.9, p.y * 2.1 - t * ${f(L.ember.rises)} * 2.6);
   vec2 bent = vec2(vnoise(q * 1.3 + vec2(0.0, -t * 0.16)), vnoise(q * 1.3 + 17.0)) - 0.5;
   vec2 w = q + bent * 1.5;
+  w += 0.42 * (vec2(vnoise(w * 3.7 + 5.0), vnoise(w * 3.7 + 29.0)) - 0.5); // (curled again within its curls, so that no edge of it runs smooth)
   float curls = 0.42 * vnoise(w * 1.4) + 0.24 * (1.0 - abs(vnoise(w * 3.1 + 3.0) * 2.0 - 1.0)) + 0.21 * vnoise(w * 6.0 - vec2(0.0, t * 0.4)) + 0.13 * vnoise(w * 15.0); // rolls of it, one before another
   float thin = smoothstep(1.0, 0.15, uv.y);
-  float smoke = smoothstep(0.58 - 0.24 * side * thin, 0.7 - 0.2 * side * thin, curls) * smoothstep(0.0, 0.4, side) * (0.3 + 0.7 * thin);
+  float smoke = smoothstep(0.52 - 0.24 * side * thin, 0.74 - 0.2 * side * thin, curls) * smoothstep(0.0, 0.4, side) * (0.3 + 0.7 * thin);
   lay(${v3(L.ember.smoke)} * (0.35 + lit) * (0.7 + 0.9 * smoothstep(0.5, 0.75, curls)) + ${v3(L.ember.shades[0]!)} * glow * 0.9, floor(min(1.0, smoke) * ${f(L.ember.covers)} * a * 6.0 + dither) / 6.0);
   lies += mix(${v3(L.ember.shades[0]!)}, ${v3(L.ember.shades[1]!)}, clamp(glow * 1.3 - 0.15, 0.0, 1.0)) * glow * (0.5 + 0.4 * waves) * (1.0 - 0.6 * hides);
   for (int i = 0; i < 2; i++) { // sparks, in two depths
