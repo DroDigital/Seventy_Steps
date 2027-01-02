@@ -22,3 +22,4 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - wall/gate/dodge/rip/spots/idle/... run by q2.sh -> <tag>.done; sum.py, dsum.py, pk.py read them
   same moment (NTH=2 ONLY=walk|sprint FR=2520 wall.ts): walk 98 frames, sprint 118, roll-mash > 300. CURE tried in tree (press(): a roll counts as pressing, along actor.dir): dunwich roll 149; hastur's hollow 420 > 28-76.
 - soak.ts (51 real places, restless player; within walls / off the floor / falls / fastest step) queued before spots
+- corner.ts (the tightest corner of each real place, the horror on him): dunwich after>before: roll 42>169, walk 114>171. Queued first after wall (q2.sh).
