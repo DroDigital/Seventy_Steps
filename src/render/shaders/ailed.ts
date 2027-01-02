@@ -83,7 +83,8 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
   }
   if (mad > 0.004) { // the edge of it swims, and its colours lose their places
     float drift = ailNoise(vec3(q.x * 2.1 + uTime * 1.3, q.y * 2.1 - uTime * 1.0, q.z * 2.1));
-    col = mix(col, col.gbr * vec3(1.0, 0.86, 1.25), mad * 0.75 * smoothstep(0.42, 0.68, drift));
+    vec3 lost = mix(col.gbr, dot(col, vec3(0.3, 0.59, 0.11)) * vec3(1.05, 0.82, 1.5), 0.62); // (only half of the way, or a red scarf would be a lamp)
+    col = mix(col, lost, mad * (0.22 + 0.5 * smoothstep(0.34, 0.66, drift)));
     col += ${rgb(AIL_COLOUR.delirium)} * smoothstep(0.25, 0.95, edge) * (0.2 + 0.95 * drift) * mad * 0.9;
   }
   return col;

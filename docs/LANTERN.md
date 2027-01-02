@@ -175,7 +175,7 @@ so that what stands in the light is never quite out, and is never hidden. They a
 sizzle is heard now and then. (A single tongue to a place looked like a candle stuck on him.) A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
 Nor does it bear down on anyone: a horror's stance and a foe's balance are whole again in it as soon as without it.
 
-Since 2027-01-02 it also fills the foe's gauge of fire, 6 at every bite (docs/AFFLICTIONS.md, "Your own fire"): an ordinary foe is alight after eight or nine seconds in it, and a horror about once in a flask.
+Since 2027-01-02 it also fills the foe's gauge of fire, 6 at every bite (docs/AFFLICTIONS.md, "Your own fire"): an ordinary foe is alight after eight or nine seconds in it, and a horror about once in a flask. In rain it sears and fills nothing. And its heat is felt: by petrol's light the cold of the mountains fills his own gauge of frost a third as fast.
 
 ### What Ibn Ghazi's light lays bare
 
