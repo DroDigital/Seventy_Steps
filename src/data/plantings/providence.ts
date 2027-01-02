@@ -41,7 +41,7 @@ export const PROVIDENCE: Planting = {
       id: 'yard', weight: 4, likes: { off: [-2, -1, 74, 90] }, toward: true,
       floor: [{ form: 'ghostgrass', share: 0.42, tall: [0.44, 0.74] }, open(0.1), { form: 'ghostgrass', share: 0.24, tall: [0.2, 0.34] }, fallen(0.24)],
       drifts: [open(0.16), { form: 'ghostweed', share: 0.3, tall: [0.8, 1.7], thick: 0.3 }, open(0.2), { form: 'ghostweed', share: 0.18, tall: [0.6, 1.2], thick: 0.2 }, open(0.2)],
-      tall: { share: 0.34, of: [SWOLLEN] },
+      tall: { share: 0.26, of: [SWOLLEN] },
     },
     { // the levels of the old terraces
       id: 'terrace', weight: 0.5, likes: {},
