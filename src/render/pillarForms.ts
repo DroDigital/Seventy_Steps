@@ -3,7 +3,8 @@
  * capital, a squared pier, a cluster of shafts, a fluted column, the Elder Things' fivefold barrel, a twisted stack of R'lyeh's wrong
  * blocks, a timber post and its braces, a mast in iron hoops, an iron pipe in flanges, a brick pier, a standing stone, a stalagmite
  * met by its stalactite, a column grown over with coral, a drum of skulls, a cluster of basalt prisms, onyx in bands of gold, a
- * fungal stalk under its shelves, an obsidian shard broken in three, a squat column under a toad's head. Its collider is the
+ * fungal stalk under its shelves, an obsidian shard broken in three, a squat column under a toad's head, and the plinth of one who
+ * bears a fire. Its collider is the
  * cylinder it always was (world/dungeonParts.ts); what is drawn stands within it but for bases, capitals and what grows on it, low
  * or high, and nothing of it within reach of where an eye stands. Render only.
  */
@@ -36,8 +37,14 @@ const cube = (w: number, h: number, d: number, x: number, y0: number, z: number,
   tint(trueUv(tileUv(new THREE.BoxGeometry(w, h, d, 1, Math.max(1, Math.ceil(h / 1.5)), 1).rotateY(yaw).translate(x, y0 + h / 2, z), Math.max(w, d), h)), c);
 const lump = (r: number, x: number, y: number, z: number, c: Rgb, squash = 0.8): THREE.BufferGeometry => tint(new THREE.IcosahedronGeometry(r, 1).scale(1, squash, 1).translate(x, y, z), c);
 
+/** What one of the stair's fire-bearers stands on, as tall as a column: the plinth's height. Itself a sculpture (render/gulf/statuesPlan.ts). */
+export const BEARER = { plinth: 0.42 } as const;
+
 /** Each form, drawn into `o` about (x, z) from `y0` to `y1`, its collider's radius `r`, its stone `c`; `k` a number of its own, 0..1. */
 const FORMS: Record<PillarForm, (o: Out, x: number, z: number, y0: number, y1: number, r: number, c: Rgb, k: number) => void> = {
+  bearer(o, x, z, y0, _y1, r, c) {
+    o.wall.push(cyl(r * 1.45, r * 1.38, BEARER.plinth * 0.6, 8, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 1.22, r * 1.16, BEARER.plinth * 0.4, 8, x, y0 + BEARER.plinth * 0.6, z, c));
+  },
   round(o, x, z, y0, y1, r, c) {
     o.wall.push(cyl(r, r * 0.88, y1 - y0 - 0.75, 16, x, y0 + 0.4, z, c), cyl(r * 1.4, r * 1.3, 0.4, 16, x, y0, z, scaleRgb(c, 0.85)), cyl(r * 1.05, r * 1.35, 0.35, 16, x, y1 - 0.35, z, scaleRgb(c, 0.9)));
   },

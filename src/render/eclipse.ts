@@ -8,7 +8,7 @@
 import type * as THREE from 'three';
 import { BLOW_ECLIPSES, type BlowEclipse } from '../data/blowAir';
 import { isAbsent, type Game } from '../systems/components';
-import { slew } from './overcast';
+import { dimmed, slew } from './overcast';
 import type { PostPass } from './postPass';
 import { worldUniforms } from './worldMaterial';
 
@@ -54,6 +54,7 @@ export function createEclipse(g: Game, sky: THREE.Mesh, post: PostPass): Eclipse
       worldUniforms.uAmbient.value.multiplyScalar(1 - dark.ambient * k);
       post.uniforms.uFogAir.value.z *= 1 - dark.moon * k; // (the mist's pale lobe on her side)
       for (const c of [u.uHorizon, u.uZenith, u.uFogColor, worldUniforms.uFogColor, post.uniforms.uFogColor]) (c.value as THREE.Vector3).multiplyScalar(over); // (the land fades into as dark a sky)
+      for (const c of [u.uSkyMid, u.uSide]) dimmed(c?.value as THREE.Vector4 | undefined, over); // and what lies between them, and low along one side
     },
   };
 }
