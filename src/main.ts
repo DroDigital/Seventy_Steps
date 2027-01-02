@@ -75,7 +75,8 @@ import { createSearFx } from './render/searFx';
 import { createCreatureViews } from './render/creatureViews';
 import { MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
-import { lampQuality, modelQuality } from './render/autoQuality';
+import { lampQuality, modelQuality, plantQuality } from './render/autoQuality';
+import { GROWTH } from './render/planting/material';
 import { createFallenDust } from './render/fallenDust';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
@@ -112,6 +113,7 @@ import { startBestiary } from './ui/bestiary';
 import { HINTS, panelOptions, playerStats, spawnHint, worldStats } from './ui/debugHooks';
 import { createCinemaUi } from './ui/cinemaUi';
 import { createDebugPanel } from './ui/debugPanel';
+import { createGroundsSent, groundsAbout } from './render/groundsSent';
 import { snowClear, snowSend, snowTick } from './render/snow';
 import { snowField } from './render/snowField';
 import { createSnowPrints } from './render/snowPrints';
@@ -161,6 +163,7 @@ import { signPlace } from './systems/checkpoints';
 import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
 import { worldLayout } from './world/placements';
+import { realmAt } from './world/worldMap';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
 import { createFreeCamera } from './ui/freeCamera';
@@ -250,13 +253,14 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return pipeline.warm(scene, camera).then(nextFrame);
+    return skyline.ready(realmAt(p.x, p.z)?.id ?? '', 4).then(nextFrame).then(() => pipeline.warm(scene, camera)).then(nextFrame); // (the far land stands there when the veil lifts, and the card has it)
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
   const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
   const world = opts.arena ? null : stage?.world ?? createWorldScene(lights);
+  const groundsSent = world && createGroundsSent(pipeline.renderer);
   const scene = world?.scene ?? createArenaScene(true);
   let debris: { update(time: number): void } | undefined;
   // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
@@ -345,7 +349,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const indoors = createIndoors();
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
-  const life = createWorldLife(scene, game, audio, { bodies: views.figures, sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
+  const life = createWorldLife(scene, game, audio, { bodies: views.figures, sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures, cap: () => state.cap }); // round 18: the world's own life
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
@@ -415,9 +419,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => { // (the creatures' models' detail and shadows, and how many lamps throw any, by the same rung: render/autoQuality.ts)
+  const resize = (): void => { // (the creatures' models' detail and shadows, how many lamps throw any, and how far the growth is drawn in full, by the same rung: render/autoQuality.ts)
     Object.assign(MODELS, modelQuality(scale));
     Object.assign(pipeline.lamps, lampQuality(scale));
+    Object.assign(GROWTH, plantQuality(scale));
     pipeline.resize(lowRes, scale, true);
   }; // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
@@ -540,7 +545,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
-        world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
+        world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget, camera);
         journeys.update(world?.pending ?? 0, world?.farther(at.x, at.z));
         views.update(alpha, time, enclosed, journeys.budget);
         finale?.update(time, game);
@@ -604,6 +609,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         lightReality(game.reality, carriedBy(game));
         if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
+        skyline.shade(pipeline.renderer); // after all that changes the sky, whose light the far land takes; and the moon's look at it, when it must be
         looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));
         const lens = lensAt(fx, time, fovOf(game, alpha));
@@ -617,6 +623,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
+        groundsSent?.update(at.x, at.z, veil.covered); // and the grounds of the realms about, before they are seen
         veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, outward ? 1 - under : null), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         walkers.take(time); // (after the world, whose shadows lie on them; and while nothing of it shows as well)
@@ -671,7 +678,7 @@ else {
   };
   const shell = createShell();
   if (entry === 'world') { // (a developer's flag; the world editor's reload goes straight back to the world)
-    makeAhead(); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
+    makeAhead(groundsAbout()); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
     launch(opts, shell);
   } else {
     const ready = prepare(shell); // 2026-12-28: in the dark before the menu, in silence (docs/TITLE.md)
