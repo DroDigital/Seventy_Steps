@@ -5,8 +5,10 @@
  */
 
 import type { MotionDent, MotionShy } from '../../../data/motion/motionTypes';
+import { JOLT } from '../../../data/motion/woundTuning';
 import type { CreatureModel } from '../modelFormat';
 import { isGlobes, type Pose } from '../modelPose';
+import { joltAt } from './jolt';
 import { carryBone, turnedBy, type Lay, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
@@ -14,9 +16,12 @@ const RINGS = 4; // at once
 const OUTWARD = 0.4; // how much of the push goes out from the spot, the rest the way the blow went (its own: `out`)
 const PRESSED = 0.45; // and the most a ball is pressed flat
 const CLINGS = 0.08; // how much of its way along the ground what lies on it still goes (its own: `lies`)
+const SOFTENS = 8; // how many times longer the ring takes to drive what is the whole height off
 const WAY = new Float32Array(3);
 
 interface Ring { at: readonly [number, number, number]; way: readonly [number, number, number]; hard: number; age: number }
+
+const HARDEST = 1.5; // against a plain blow
 
 export interface Flesh {
   spec: MotionDent;
@@ -36,6 +41,9 @@ export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): 
   f.rings.push({ at, way, hard, age: 0 });
 }
 
+/** How far a blow as `hard` as that drives in the very place, along its way, metres. */
+export const dentOf = ({ spec }: Flesh, height: number, hard: number): number => spec.push * height * Math.min(HARDEST, hard) * (1 - (spec.out ?? (spec.parts ? 1 : OUTWARD)));
+
 /** `root`: the time its size takes. `stand`: its joints as its clip has them. */
 export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
   if (!f.rings.length) return;
@@ -46,8 +54,6 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
   const slow = Math.max(1, root * Math.sqrt(spec.size ?? 1)); // (a globe of a great body shakes as a thing of the globe's size does)
   const w = (2 * Math.PI * spec.hz) / slow;
   const z = Math.min(0.95, spec.damp);
-  const wd = w * Math.sqrt(1 - z * z);
-  const top = Math.exp((-z / Math.sqrt(1 - z * z)) * Math.acos(z)) * Math.sqrt(1 - z * z); // (the furthest such a quiver goes)
   for (let i = f.rings.length - 1; i >= 0; i--) {
     f.rings[i].age += dt;
     if (f.rings[i].age * w * z > 7 + (w * z * 2) / spec.speed) f.rings.splice(i, 1);
@@ -62,7 +68,7 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
       const age = r.age - (off / spec.speed) * slow;
       if (age <= 0) continue;
       const fall = Math.exp(-off / spec.reach) * r.hard * amount;
-      const k = spec.parts ? age * w * Math.exp(1 - age * w) : (Math.exp(-z * w * age) * Math.sin(wd * age)) / top;
+      const k = joltAt(age, w, spec.parts ? 1 : z, JOLT.over * (1 + SOFTENS * off), JOLT.stays); // (driven in at once where the blade went, and softer the further the ring has run)
       const n = 1 / Math.max(1e-6, off * height);
       const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
       const out = outward * Math.min(1, off * 12) * n;

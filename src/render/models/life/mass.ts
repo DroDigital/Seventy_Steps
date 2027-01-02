@@ -7,7 +7,7 @@ import type { CreatureModel } from '../modelFormat';
 
 export interface Masses {
   under: Float32Array; // of the body's whole weight, what each bone bears, itself with it
-  turns: Float32Array; // and how hard that is to turn about its joint: of the whole weight times the square of the height
+  turns: Float32Array; // and how hard that is to turn about its joint: of the whole weight times the square of the height (what hangs loose, hair, a tail's end, is left behind by a jolt and weighs nothing against it)
   reach: Float32Array; // and how far the furthest of it is from there, metres at rest
   middle: readonly [number, number, number]; // the middle of all its weight, at rest: what a body that hangs free turns about
 }
@@ -40,6 +40,8 @@ export function massesOf(model: CreatureModel): Masses {
   });
   const [under, turns, reach] = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
   const height = model.height || 1;
+  const loose = new Uint8Array(n);
+  for (const { bones } of model.chains) for (const b of bones) loose[b] = 1;
   for (let i = 0; i < n; i++) {
     const least = LEAST * whole;
     const at = model.bones[i].at;
@@ -50,7 +52,7 @@ export function massesOf(model: CreatureModel): Masses {
       const from = model.bones[j].at;
       reach[j] = Math.max(reach[j], Math.hypot(at[0] - from[0], at[1] - from[1], at[2] - from[2]));
       under[j] += m / whole;
-      turns[j] += (m * ((its[0] - from[0]) ** 2 + (its[1] - from[1]) ** 2 + (its[2] - from[2]) ** 2 + about)) / (whole * height * height);
+      if (!loose[i] || loose[j]) turns[j] += (m * ((its[0] - from[0]) ** 2 + (its[1] - from[1]) ** 2 + (its[2] - from[2]) ** 2 + about)) / (whole * height * height);
     }
   }
   const out = { under, turns, reach, middle };

@@ -138,7 +138,7 @@ function wholeRow(text, body, per) {
     const ticks = 60 * Number(a ?? 6);
     return { beats: [{ ticks: 60 + ticks }], at: spread(60, 60 + ticks - 1, per), first: 60 };
   }
-  if (WAYS.includes(what)) return { beats: [{ ticks: STRIDES + step * per, go: gaitOf(body, what) }], at: spread(STRIDES, STRIDES + step * (per - 1), per), first: STRIDES };
+  if (WAYS.includes(what) && !a) return { beats: [{ ticks: STRIDES + step * per, go: gaitOf(body, what) }], at: spread(STRIDES, STRIDES + step * (per - 1), per), first: STRIDES }; // (`back:front` is a wound in the back of what has a part of that name)
   if (what === 'start' || what === 'stop') {
     const going = gaitOf(body, a ?? 'ahead');
     const long = Math.round(4 * slow) * per;

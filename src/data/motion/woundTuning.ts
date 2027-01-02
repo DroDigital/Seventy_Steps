@@ -19,6 +19,20 @@ export const FORCE = {
   within: [0.09, 1.5] as const, // at the least, and of what is smaller than a man at the most
 } as const;
 
+/** What a blow does at once to whatever it lands on (render/models/life/jolt.ts): it is there in three pictures, and hangs there as the fight does. */
+export const JOLT = {
+  over: 0.022, // seconds in which what was struck is driven the most of its way: half of that is seen in the first picture after the blow...
+  further: 0.5, // ...so much longer for each joint further up, which the shock comes to softened...
+  size: 0.5, // ...and for what is heavy by this power of the time its size takes: the trunk of a giant does not jump, though the flesh of it does
+  stays: 0.05, // seconds it hangs there: a plain blow stops the fight for three pictures...
+  heavy: 0.017, // ...and a heavy one for four
+  seen: 0.11, // of the height: how far the very place goes along the blow's way at the least, a plain blow on a man (ten pixels or so of the game's 360 lines: what goes no further than three is not seen to have gone)
+  bends: [40, 16] as const, // degrees any one joint is turned for that, at the most: a light one, and a trunk a man's size (a taller one less, by its size)
+  shoves: { hz: 2.1, damp: 0.72, along: 0.75, most: [0.07, 0.02] as const }, // where its joints do not give so far the flesh itself is knocked in: how that is back; how much of it what hangs from there goes along with, in a man (a taller one less, by its size); and of the height, the most of it, in a trunk and in what has a joint
+  sags: 0.5, // a struck leg gives: how far the hips go down at once, and...
+  aside: 0.35, // ...along the blow's way, of that
+} as const;
+
 /** What a blow does to the joints between where it landed and the hips (render/models/life/throw.ts). */
 export const THROW = {
   across: 0.62, // of a slash, how much of its push goes the way the blade went: the rest goes straight away from who struck
@@ -26,11 +40,11 @@ export const THROW = {
   most: 40, // degrees: no joint is thrown further, however light what hangs from it...
   whole: 46, // ...nor all that are thrown together, one upon the other...
   furthest: 0.3, // ...nor the end of what hangs from them, of the height
-  hz: 1.75, // how quickly a man's trunk is back, turns of its spring a second...
+  hz: 1.75, // how quickly a man's trunk is back once it is let go, turns of its spring a second...
   light: 0.12, // ...and how much quicker what is lighter is
   within: [0.9, 4.5] as const, // (quicker than that a thing shivers from picture to picture)
   damp: [0.86, 0.42] as const, // how a trunk swings past, and a finger
-  passes: 0.018, // seconds the shock takes from one joint to the next
+  passes: 0.018, // seconds the shock takes from one joint to the next, in a man
   stands: 1.6, // what stands in jelly, a horn, a hoof (`MotionRig.rides`), goes over so much further than what has a joint
   lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
 } as const;
