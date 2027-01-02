@@ -4,7 +4,7 @@
  * Three.js.
  */
 
-import { link, own, type OwnTable } from './bossMoveKit';
+import { link, own, type OwnTable } from './bossMoveKit.ts';
 
 export const GREATER_FOE_MOVES = {
   // The Being from Beyond ("From Beyond"): "Foremost among the living objects were inky, jellyish monstrosities which flabbily quivered in
@@ -13,10 +13,12 @@ export const GREATER_FOE_MOVES = {
   // attacker launching itself at its victim and instantaneously obliterating the latter from sight"; and Tillinghast, of his servants: "They
   // didn't hurt the servants - it was the seeing that made the poor devils scream so." It works on the mind (its dread, to a mind sunk far
   // enough to see it at all); to that mind it launches itself and closes over (the old grab), and its filaments quiver out all round it (the
-  // old burst of tentacles); nothing more is forced on it (tests/foeMovesets.test.ts, its exception).
+  // old burst of tentacles). (2027-01-02) And it goes through him, once its grab was no longer to be struck again and again: "occasionally walking or
+  // drifting through my supposedly solid body" (tests/foeMovesets.test.ts, its exception).
   being_from_beyond: {
     being_devour: own('grab', { windup: 36, active: 8, recovery: 44, power: 1.4, poise: 0.6, range: [0, 2.8], reach: 1, radius: 0.65, height: 0.5, arc: [25, -25], lunge: 1.4, by: 'mass' }, 'It launches itself and closes over you, as the things beyond devour one another. No guard holds it; roll as it gathers.'),
     being_quiver: own('tentacle_burst', { windup: 40, active: 18, recovery: 32, power: 1.2, poise: 1, range: [0, 2], reach: 0.9, radius: 0.85, arc: [180, -180], by: 'mass' }, 'Its whole mass quivers out all round it at once. Step back past its reach, or roll through it.'), // "flabbily quivered" (2026-12-04: it was its filaments, which the tale never gives it; the reach is the jelly's own)
+    being_drift: own('charge', { windup: 42, active: 30, recovery: 36, power: 1, poise: 0.5, range: [1.4, 5], reach: 0.05, radius: 0.72, height: 0.5, arc: [0, 0], lunge: 6.4, passes: true, by: 'mass' }, 'It drifts straight through you, as its kind go through walls. Step out of its line; a guard takes the worst of it.'),
   },
   // The Thousand Young of Shub-Niggurath ("The Whisperer in Darkness"; docs/creature_models/thousand_young.md, decided 2026-12-08, Phase
   // 11): the tale names them only in the May-Eve chant, "Iä! Shub-Niggurath! The Black Goat of the Woods with a Thousand Young!", and gives

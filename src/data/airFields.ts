@@ -83,7 +83,7 @@ export const AIR_FIELDS: Readonly<Record<string, readonly AirLayer[]>> = {
   // The Shadow Out of Time: sand across the dry flat
   pnakotus: [
     { kind: 'dust', tone: 'mist', rate: 4, pale: 0.25, by: 'gust', fast: true },
-    { kind: 'mote', tone: 'accent0', rate: 2, pale: 0.45 },
+    { kind: 'mote', tone: 'mist', rate: 1.4, pale: 0.12 }, // (fine sand that hangs; 2027-01-02: it was pale, and a grain of it before a black tower was a star shining through the stone)
     { kind: 'drift', tone: 'mist', rate: 0.1, by: 'mist' },
   ],
   kn_yan: [
@@ -111,7 +111,7 @@ export const AIR_FIELDS: Readonly<Record<string, readonly AirLayer[]>> = {
   ],
   // The Outer Dark: each dimension its own matter
   cloud_summit: [
-    { kind: 'drift', tone: 'accent0', rate: 0.2, pale: 0.35, by: 'mist' },
+    { kind: 'drift', tone: 'mist', rate: 0.2, by: 'mist' }, // (2027-01-02: of its mist's own colour; in the accent they stood as pale balls before the dark of what grows there now)
     { kind: 'mote', tone: 'accent0', rate: 2, glow: true, pale: 0.2 },
   ],
   black_wood: [

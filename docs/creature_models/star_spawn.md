@@ -252,7 +252,7 @@ fall stiff as every other creature's limb does: it drops limp, lies along the st
 itself back to where that lay, its cut end first, in pulls, winds itself up there and goes, three seconds or so after the cut
 (`CREEPS` in `data/gore.ts`, `render/models/modelLimp.ts`).
 
-**Its colours** are held to the tale’s green by moon (`MODEL_TONE_SHARE`), and its eyes give no light of their own (`MODEL_EYES`).
+**Its colours** are held to the tale’s green by moon (`MODEL_TONE_SHARE`), and its eyes give no light of their own (`EYE_LIGHTS`).
 **Its sounds:** the arms’ ends coming down wet, the suckers letting go of the stone as an arm is lifted, the siphon’s breath, the
 emptied bag coming down; no cry. **It is struck** by its own shape: 101 capsules in thirteen clips (`data/hurt/shapes/star_spawn.ts`).
 

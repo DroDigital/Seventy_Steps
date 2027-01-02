@@ -4,7 +4,7 @@
  *
  * - top left, the vitals (ui/vitals.ts): the dial of the mind with the eye in it, the body's two lines, the belt of what is carried; under them, bottom left, the first steps' card (ui/tipCard.ts);
  * - top right, the compass with the night's hour (ui/minimap.ts), and under it the quest followed (ui/questTracker.ts); bottom right, what is picked up (ui/lootFeed.ts) and the counts (ui/counters.ts);
- * - down the middle one column (ui/centreColumn.ts): what is overheard, what builds up, what is said (ui/notices.ts), what can be done here (ui/prompts.ts), the horrors' bars (ui/bossHud.ts);
+ * - down the middle one column (ui/centreColumn.ts): what is overheard, what builds up, what is said (ui/notices.ts), the sign of a hold (ui/holdSign.ts) or what can be done here (ui/prompts.ts), the horrors' bars (ui/bossHud.ts);
  * - on the world: the mark on the foe locked on (ui/reticle.ts), the foes' plates (ui/foeBars.ts), a blow from out of sight (ui/threatMarks.ts), what a blow did (ui/callouts.ts), who has a quest (ui/questMarks.ts);
  * - over it all, now and then, the great words (ui/banner.ts): a death, a horror's fall, a realm's card, an hour's.
  *
@@ -24,6 +24,7 @@ import { createCounters } from './counters';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
 import { createFoeBars } from './foeBars';
 import { createHints } from './hints';
+import { createHoldSign } from './holdSign';
 import { createHourCards } from './hourCards';
 import { hudCss } from './hudCss';
 import { el, setStyle } from './hudKit';
@@ -100,6 +101,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const builds = column.slot();
   const notices = createNotices(column.slot(), () => dying, () => menuOpen() && !g.sheltered);
   const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount')), notices.tells); // (the first steps' card teaches the summons first)
+  const hold = createHoldSign(g, column); // (in the prompt's place: while something has them there is one thing to do)
   const promptLine = createPromptLine(column);
   const horrors = column.slot();
 
@@ -130,11 +132,12 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   document.body.append(root);
 
   g.events.on('Refused', (e) => {
-    if (e.entity !== me || e.want === 'lantern') return; // (of the lantern nothing stands on the HUD: it is said, ui/hudNews.ts)
+    if (e.entity !== me || e.want === 'lantern' || e.want === 'bladeOil') return; // (of the lantern and the weapon oils nothing stands on the HUD: it is said, ui/hudNews.ts)
     calm.poke();
     vitals.refuse(e.want);
   });
   g.events.on('SaltChosen', () => calm.poke());
+  g.events.on('Afflicted', (e) => void (e.entity === me && calm.poke()));
   g.events.on('DryFire', (e) => {
     if (e.entity !== me) return;
     calm.poke();
@@ -222,9 +225,10 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
 
       // the middle
       const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
-      whispers.update(now, !open && !said);
+      whispers.update(now, !open && !said && !g.player.held);
       notices.update(now, unseen || said, !dying && !cardsHeld() && !said);
-      promptLine.show(open ? null : prompts.pick(now, true));
+      const held = hold.update(!open && !screenHeld && !dying);
+      promptLine.show(open || held ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 
       if (!open) hints.update();
