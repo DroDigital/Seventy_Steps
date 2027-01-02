@@ -54,7 +54,7 @@ export const MOTION: Motion = {
       { from: 2, to: 74, does: [{ bones: /^crown$/, side: 'own', turn: [34, 0, 0], hold: 0.6 }, { bones: /^hulk$/, side: 'own', turn: [5, 0, 0], move: [0, -0.07, 0], hold: 0.6 }] }, // (its face is down in the dark till then: it has not yet been looked for)
     ],
     // It knows that it is dying, and throws itself at the light, and the arms with it each time.
-    phase: [30, 58, 112].map((from, k) => ({ from, to: from + 24, does: [
+    phase: [30, 58, 96].map((from, k) => ({ from, to: from + 24, does: [
       { bones: /^(longA|handA)$/, side: k % 2 ? 'pair' : 'own', turn: [-38, 0, 16], hold: 0.2 },
       { bones: /^(longB|handB)$/, side: 'pair', turn: [16, 0, 8], from: 0.12, hold: 0.1 },
       { bones: /^hulk$/, side: 'own', turn: [0, 0, k % 2 ? 7 : -7], hold: 0.2 },
