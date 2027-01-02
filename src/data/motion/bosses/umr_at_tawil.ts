@@ -101,6 +101,7 @@ export const MOTION: Motion = {
         { bones: /^sp[1-3]$/, turn: [0, 9, 0], beats: 2, hold: 0.5, side: 'own' },
         { bones: /^sp[4-7]$/, turn: [2, 5, 3], beats: 2, hold: 0.5, late: 0.03, side: 'own' },
         { bones: /^k\d\d[0-3]$/, turn: [3, 0, 4], beats: 2.5, hold: 0.5, late: 0.05, side: 'own' },
+        { bones: /^k\d\d[0-4]$/, turn: [0, 0, 0], size: [1.3, 0, 1.3], hold: 0.8, side: 'own' }, // (one cloth down to its hem: the clip draws its columns in to a bunch of strips)
       ] },
       { from: 330, to: 428, does: BOWS(34, { hold: 0.3 }) }, // he is there, and he greets you
     ],
@@ -140,7 +141,15 @@ export const MOTION: Motion = {
       { bones: /^sp[1-6]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.02, side: 'own' },
       { bones: /^k\d\d[0-2]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.04, side: 'own' },
     ] }],
-    stagger: [{ from: 1, to: 34, does: BOWS(15, { hold: 0.3 }) }], // the blow goes through the cloth, and the head that is under it goes down after it
+    stagger: [ // the blow goes through the cloth from the breast to the hem: all of it is blown back off what is under it, the head thrown up last, and that goes down after it and is a while there
+      { from: 0, to: 17, does: [
+        { bones: /^sp[1-5]$/, turn: [-4.5, 0, 0], hold: 0.3, side: 'own' },
+        { bones: /^sp[67]$/, turn: [-13, 0, 4], from: 0.08, hold: 0.25, side: 'own' },
+        { bones: /^sh[0-3]$/, turn: [0, 0, 0], size: [0.5, 0.4, 0.5], from: 0.1, hold: 0.3 },
+      ] },
+      { from: 0, to: 34, does: [{ bones: /^k\d\d[0-2]$/, turn: [8, 0, 3], beats: 1.5, late: 0.05, side: 'own' }] },
+      { from: 9, to: 62, does: BOWS(30, { hold: 0.25 }) },
+    ],
     umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
     death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken
   },

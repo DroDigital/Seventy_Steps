@@ -93,14 +93,14 @@ export const MOTION: Motion = {
       ...arm('R', [0, 0, -60], [0, 0, 44], { side: 'own', from: 0.12, hold: 0.45 }),
       ...trunk([0, -10, 18], { side: 'own', beats: 1, from: 0.3 }),
     ] }],
-    othergods_scream: [{ from: 34, to: 92, does: [ // it is not they who scream: the four arms go to and fro over it as weed does, each in its own time
+    othergods_scream: [{ from: 24, to: 96, loose: true, does: [ // it is not they who scream: the four arms go to and fro over it as weed does, each in its own time, and all through it
       ...arm('R', [0, 0, -14], [-16, 0, -20], { side: 'own', beats: 1.5 }),
       ...arm('L', [0, 0, -16], [-16, 0, -22], { side: 'own', beats: 1.5, from: 0.08 }),
       ...arm('RR', [0, 0, 14], [0, 0, 22], { side: 'own', beats: 1, from: 0.04 }),
       ...arm('LL', [0, 0, 14], [0, 0, 22], { side: 'own', beats: 1, from: 0.12 }),
-      ...trunk([0, 14, 16], { side: 'own', beats: 1 }),
       { bones: FEELERS, turn: [-10, 0, 6], side: 'own', beats: 3, late: 0.04 },
-    ] }],
+      { bones: SACK, turn: [0, 0, 0], size: [0.05, -0.03, 0.05], side: 'own', beats: 4, late: 0.02 },
+    ] }, { from: 60, to: 104, does: trunk([0, 14, 16], { side: 'own', beats: 1 }) }],
     othergods_eclipse: [{ from: 64, to: 99, does: [...quakes(10), ...arm('R|L', [0, 0, 12], [0, 0, 20], { side: 'pair' }), ...trunk([0, 12, 10], { side: 'own', from: 0.1 })] }],
     othergods_tremor: [{ from: 51, to: 62, does: quakes(9, { beats: 1.5 }) }],
     othergods_tremor_2: [{ from: 44, to: 85, does: [...quakes(9), ...round(16, { side: 'own', from: 0.1 })] }], // (the head goes round once more)
@@ -112,10 +112,16 @@ export const MOTION: Motion = {
         { bones: /^thighR$/, turn: [-28, 0, 0], side: 'own', beats: 1.5, from: 0.04 },
         { bones: /^foot[LR]$/, turn: [0, 0, 16], side: 'pair', beats: 1, from: 0.12 },
       ] },
+      { from: 116, to: 236, does: [ // and then the sack of it runs over to the one side and takes the rest along, the legs falling after one another
+        { bones: /^hips$/, turn: [0, 0, 24], move: [0, -0.1, 0], side: 'own', hold: 0.6 },
+        { bones: /^thighL$/, turn: [0, 0, 18], side: 'own', from: 0.04, hold: 0.55 },
+        { bones: /^thighR$/, turn: [0, 0, 30], side: 'own', from: 0.1, hold: 0.55 },
+        ...trunk([0, 0, 24], { side: 'own', from: 0.08, hold: 0.55 }),
+      ] },
     ],
   },
   hurt: { // a blow puts them out of step, and that is all it is to them: the sack of it quakes, the trunk goes the wrong way, the arms do what was done to one of them, and the foot is late
-    guard: 0, give: 1.9, back: 0.8, damp: 0.6, pain: 1.4, looks: 0, clip: 0.7, draws: 1.1, knock: { far: 0.05, hz: 0.9, damp: 0.33, tilt: 8 },
+    guard: 0, give: 1.9, back: 0.8, damp: 0.6, pain: 1.4, looks: 0, clip: 0.7, draws: 0.8, knock: { far: 0.05, hz: 0.9, damp: 0.33, tilt: 8 },
     dent: { bones: SACK, push: 0.045, girth: 0.14, reach: 0.25, speed: 1.4, hz: 1.9, damp: 0.18, over: true },
     shy: [{ bones: FEELERS, deg: 16, reach: 0.22 }],
     own: [
@@ -145,19 +151,22 @@ export const MOTION: Motion = {
         { bones: FEELERS, turn: [-22, 0, 0], side: 'own', to: 0.6, hold: 0.4, late: 0.04 },
       ] },
       { at: /^leg[LR]$/, over: 1.1, does: [ // the weight comes down where it was not to: the trunk falls over on that side, and the arms of the other go up for its balance
+        { bones: /^hips$/, turn: [5, 0, -13], move: [0.05, -0.11, 0.01], to: 0.7, hold: 0.35 }, // (that knee is gone from under it, and the whole sack sits down over it)
         ...trunk([10, 0, -34], { from: 0.03, hold: 0.3 }),
         { bones: /^t[12]$/, turn: [3, 0, -6], hold: 0.3 },
         ...arm('R|L|RR|LL', [0, 0, -74], [0, 0, 34], { side: 'far', from: 0.08, hold: 0.3 }),
         ...quakes(8, { from: 0.1 }),
       ] },
       { at: /^foot[LR]$/, over: 1.2, does: [ // the foot is taken up out of its time, and it leans the other way as long as it is up, all four arms out
+        { bones: /^hips$/, turn: [0, 0, 11], move: [-0.075, 0.02, 0], to: 0.85, hold: 0.4 },
         ...trunk([-6, 0, 30], { hold: 0.35 }),
         { bones: /^t[12]$/, turn: [0, 0, 5], hold: 0.35 },
         ...arm('R|L', [0, 0, 48], [0, 0, -52], { side: 'pair', from: 0.05, hold: 0.4 }),
         ...arm('RR|LL', [0, 0, 34], [0, 0, -40], { side: 'pair', from: 0.12, hold: 0.4 }),
       ] },
       { at: /^arm[LR]$/, over: 1.2, does: [ // and one arm that was struck is what all of them do then, the other one of its pair first and the hindmost last
-        { bones: /^arm(R|L)_[3-5]$/, turn: [-6, 0, -20], to: 0.7, late: 0.03 }, // (the struck one curls in on itself)
+        { bones: /^arm(R|L)_[0-2]$/, turn: [-15, -4, 14], to: 0.75, hold: 0.35, late: 0.02 }, // (the struck one is held up before the belly, and curls in on itself there)
+        { bones: /^arm(R|L)_[3-5]$/, turn: [-24, 0, -14], to: 0.75, hold: 0.3, late: 0.03 },
         ...arm('R|L', [0, 0, -66], [0, 0, 20], { side: 'far', from: 0.18, to: 0.78, hold: 0.1 }),
         ...arm('RR|LL', [0, 0, 56], [0, 0, -10], { side: 'struck', from: 0.32, to: 0.92, hold: 0.1 }),
         ...arm('RR|LL', [0, 0, -56], [0, 0, 10], { side: 'far', from: 0.44, to: 1.04, hold: 0.1 }),
@@ -170,7 +179,8 @@ export const MOTION: Motion = {
         ...arm('R|L', [0, 34, 0], [0, 24, 0], { side: 'own', from: 0.12 }),
       ] },
       { at: /^paw(RR|LL)$/, over: 1.35, does: [ // a hind paw goes up behind it and is forgotten there, and the head comes round for it by the other side
-        ...arm('RR|LL', [0, 0, 78], [0, 0, 40], { to: 0.95, hold: 0.45 }),
+        ...arm('RR|LL', [0, 0, 78], [0, 0, -95], { to: 0.95, hold: 0.45 }), // (rolled in from its end, and hanging)
+        { bones: /^(arm(RR|LL)_[2-5]|(paw|pad)(RR|LL))$/, turn: [0, 0, 11], beats: 3, from: 0.16, to: 0.9, late: 0.04 },
         { bones: /^t[12]$/, turn: [0, -5, 0], from: 0.08, hold: 0.3 },
         ...trunk([8, -40, -10], { from: 0.1, hold: 0.3 }),
       ] },
