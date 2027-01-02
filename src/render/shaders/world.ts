@@ -42,6 +42,7 @@ import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
 import { MOON_DISC_GLSL, MOON_FALLS_GLSL } from './moonFalls';
 import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
 import { PLANTED_FRAG, PLANTED_VERT } from './planted';
+import { WAYS_HEAD } from './ways';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
@@ -130,6 +131,9 @@ float laidAt(vec3 p) {
 #ifdef SWAY
 attribute float aSway; // metres this vertex is blown at the height of a gust: nothing at a trunk's foot, most at the tip of a bough or a blade (round 34)
 uniform float uWind;
+#ifdef PLANTED
+${WAYS_HEAD}
+#endif
 ${WIND_GLSL}
 ${TWITCH_GLSL}
 ${BLAST_GLSL}
@@ -265,6 +269,9 @@ ${MOVE_APPLY_GLSL}
   wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
   mat3 im = mat3(instanceMatrix);
   wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
+#endif
+#ifdef PLANTED
+  wayTurn(wp.xyz, wn, (modelMatrix * vec4(aRoot.xyz, 1.0)).xyz, aRoot.w * 0.001); // 2027-01-02: what turns after one is lit and shadowed as it stands now (shaders/ways.ts)
 #endif
   vWorld = wp.xyz;
 #ifdef NEAR_CUT

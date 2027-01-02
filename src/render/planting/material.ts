@@ -8,9 +8,11 @@ import * as THREE from 'three';
 import { PLANTED } from '../../data/plantings';
 import type { Level } from '../../world/planting';
 import { CLEARINGS, PLANTED_PLACE } from '../shaders/planted';
+import { WAYS_HEAD } from '../shaders/ways';
 import { WIND_GLSL } from '../shaders/wind';
 import { createWorldMaterial, worldUniforms } from '../worldMaterial';
 import { sheetOf } from './sheets';
+import { wayUniforms } from './ways';
 
 export const plantUniforms = {
   uPlantClear: { value: Array.from({ length: CLEARINGS }, () => new THREE.Vector4(0, 0, 0, 20)) },
@@ -36,7 +38,7 @@ export function plantMaterial(region: string, level: Level | 3): THREE.ShaderMat
   if (m) return m;
   m = createWorldMaterial({ texture: 'grass', foliage: true, sway: true, vertexColors: true, vertexSnap: false });
   m.defines = { ...m.defines, PLANTED: '' };
-  Object.assign(m.uniforms, plantUniforms, { uMap: { value: sheetOf(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
+  Object.assign(m.uniforms, plantUniforms, wayUniforms(region), { uMap: { value: sheetOf(region) }, uUvScale: { value: new THREE.Vector2(1, 1) }, uPlantBand: { value: BANDS[level] } });
   m.name = `plants:${key}`;
   materials.set(key, m);
   return m;
@@ -53,11 +55,12 @@ export function plantDepth(region: string, level: Level | 3): THREE.ShaderMateri
   const u = worldUniforms;
   m = new THREE.ShaderMaterial({
     name: `plants:depth:${key}`,
-    uniforms: { ...plantUniforms, uPlantBand: { value: BANDS[level] }, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: sheetOf(region) } },
+    uniforms: { ...plantUniforms, ...wayUniforms(region), uPlantBand: { value: BANDS[level] }, uTime: u.uTime, uWind: u.uWind, uWindDir: u.uWindDir, uMap: { value: sheetOf(region) } },
     vertexShader: /* glsl */ `
 uniform float uTime;
 uniform float uWind;
 attribute float aSway;
+${WAYS_HEAD}
 ${WIND_GLSL}
 ${PLANTED_PLACE}
 varying vec2 vUv;
@@ -69,13 +72,17 @@ void main() {
     return;
   }
   vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+  vec3 facing = normalize(mat3(modelMatrix) * normal);
+  wayTurn(wp, facing, root, aRoot.w * 0.001);
   vec2 way;
   float stand = clamp(plantCap(root.xz, way) / max(aRoot.w * 0.001, 0.01), 0.03, 1.0);
   float h = wp.y - root.y;
   wp.xz = root.xz + (wp.xz - root.xz) * mix(1.1, 1.0, stand) + way * max(h, 0.0) * sqrt(1.0 - stand * stand) * 0.5;
   wp.y = root.y + h * stand;
   float gust;
-  wp += windMove(wp, aSway * stand, vec4(aWind.x, aWind.y * stand, aWind.zw), normalize(mat3(modelMatrix) * normal), uWind, gust);
+  vec4 own = vec4(aWind.x, aWind.y * stand, aWind.zw);
+  vec3 swung = plantWind(wp, aSway * stand, own, facing, gust);
+  wp += swung + wayMove(wp, root, aSway * stand, own, facing) * stand;
   vUv = uv;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`,

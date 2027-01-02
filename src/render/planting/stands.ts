@@ -14,6 +14,7 @@ import { windAttribute } from '../windKit';
 import type { ModelLod } from '../models/modelFormat';
 import { loadSculpts, sculptOf } from '../wonders/sculpts';
 import { capAt } from './clearings';
+import { wayPose } from './ways';
 
 /** One of them, where it stands. */
 export interface Stood {
@@ -153,11 +154,14 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
   }
 
   function place(s: Stood, high: number, grown: number, mesh: THREE.InstancedMesh, i: number): void {
-    turn.setFromAxisAngle(UP, s.yaw);
+    const def = standDef(s.id);
+    const way = wayPose(def.realm, s.x, s.z, s.yaw, s.seed, !def.solid);
+    turn.setFromAxisAngle(UP, way ? way.yaw : s.yaw);
+    if (way?.lean) turn.premultiply(lie.setFromAxisAngle(face.set(way.z, 0, -way.x), way.lean));
     if (s.up) turn.premultiply(lie.setFromUnitVectors(UP, face.set(s.up[0], s.up[1], s.up[2])));
     const scale = (s.tall / high) * grown;
-    const low = standDef(s.id).solid ? 1 : Math.min(1, capAt(s.x, s.z) / s.tall); // (what yields goes down about a fight with the growth it stands in)
-    at.compose(where.set(s.x, s.y, s.z), turn, size.set(scale, scale * Math.max(0.06, low), scale));
+    const low = def.solid ? 1 : Math.min(1, capAt(s.x, s.z) / s.tall); // (what yields goes down about a fight with the growth it stands in)
+    at.compose(where.set(s.x, s.y, s.z), turn, size.set(scale * (way?.wide ?? 1), scale * Math.max(0.06, low) * (way?.tall ?? 1), scale * (way?.wide ?? 1)));
     mesh.setMatrixAt(i, at);
     const light = 0.86 + 0.28 * ((s.seed * 7.13) % 1);
     mesh.setColorAt(i, tint.setRGB(light, light * (0.98 + 0.04 * s.seed), light * (1.02 - 0.06 * s.seed)));

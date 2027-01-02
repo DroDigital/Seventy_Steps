@@ -6,8 +6,10 @@
 
 import { BODY_PUSH } from '../../data/groundSkin';
 import { PLANTED } from '../../data/plantings';
+import { PLANT_WAYS } from '../../data/plantWays';
 import { TINT } from '../planting/stamp';
 import { BLAST_BEND_GLSL } from './blast';
+import { WAYS_GLSL } from './ways';
 
 const f = (x: number): string => x.toFixed(4);
 
@@ -62,7 +64,7 @@ vec2 plantKept(vec2 p, float own) {
   float b = clamp((d - uPlantBand.z - own * uPlantBand.w) / 1.5, 0.0, 1.0);
   return vec2(1.0 - a, 1.0 - b) * vec2(1.0, uPlantFocus.z);
 }
-`;
+${WAYS_GLSL}`;
 
 /** The eye's: after \`swayed\`. It tells whether the plant is there at all, and leaves the point where it stands now. */
 export const PLANTED_VERT = /* glsl */ `
@@ -87,7 +89,9 @@ bool plantedAt(inout vec3 at, vec3 facing, out float gust) {
   float up = max(at.y - root.y, 0.0);
   float sway = aSway * stand;
   vec4 wp = vec4(at, 1.0);
-  wp.xyz += windMove(wp.xyz, sway, vec4(aWind.x, aWind.y * stand, aWind.zw), facing, uWind, gust);
+  vec4 own = vec4(aWind.x, aWind.y * stand, aWind.zw);
+  vec3 swung = plantWind(wp.xyz, sway, own, facing, gust);
+  wp.xyz += swung + wayMove(wp.xyz, root, sway, own, facing) * stand;
   // A body going through it, and the lane one has gone by: a great stem leans from it, a leaf gives way.
   float soft = (1.0 - 0.6 * smoothstep(1.3, 2.6, tall)) * step(0.02, tall); // (what climbs is fast to its wall, and says so by standing a centimetre tall: render/planting/stamp.ts, its firm ones)
   vec2 away = vec2(0.0);
@@ -114,7 +118,7 @@ ${BLAST_BEND_GLSL}
   // Right before the lens it thins away.
   float near = (distance(cameraPosition, at) - 0.5) / 1.1;
   vKept.y = min(vKept.y, max(near, 0.0));
-  vHeart = aHeart;
+  vHeart = aHeart * wayLight(aWind, root);
   return true;
 }
 `;
@@ -122,6 +126,8 @@ ${BLAST_BEND_GLSL}
 export const PLANTED_FRAG = /* glsl */ `
 varying vec2 vKept;
 varying float vHeart;
+uniform vec4 uWay;
+bool wayIs(float way) { return abs(uWay.x - way) < 0.5; }
 // A leaf's edge, as sharp as a picture's own points allow; and a plant that gives way to its other drawing. Nought: not here.
 float plantCover(float a) {
   float d = bayerAt(gl_FragCoord.xy);
@@ -136,6 +142,7 @@ vec3 lampOnLeaf(vec3 lamp, vec3 own) {
 }
 // The light in a blossom's heart: faint, and now and then a slow wave of it over the land.
 float heartLight(vec3 at) {
+  if (wayIs(${f(PLANT_WAYS.counted)}) || wayIs(${f(PLANT_WAYS.danced)})) return vHeart; // (told already, a globe and a beat at a time: shaders/ways.ts)
   float w = sin(dot(at.xz, vec2(0.061, 0.043)) - uTime * 0.34 + 1.7 * sin(dot(at.xz, vec2(-0.019, 0.027)) + uTime * 0.05));
   return vHeart * (0.16 + 0.34 * pow(max(w, 0.0), 6.0));
 }

@@ -124,20 +124,20 @@ class Sculpt:
         return out
 
 
-def thin(name, points, normals, uv, weight, tris, target):
+def thin(name, points, normals, uv, weight, tris, target, loose=False):
     src, out = BUILD / f'{name}.in.bin', BUILD / f'{name}.out.bin'
     with src.open('wb') as f:
         f.write(struct.pack('<II', len(points), len(tris)))
         f.write(np.column_stack([points, normals, uv, weight]).astype('<f4').tobytes())
         f.write(tris.astype('<u4').tobytes())
-    print('  ', subprocess.run(['node', str(HERE.parent / 'eye' / 'thin.mjs'), str(src), str(out), str(target)], check=True, capture_output=True, text=True).stdout.strip())
+    print('  ', subprocess.run(['node', str(HERE.parent / 'eye' / 'thin.mjs'), str(src), str(out), str(target), *(['loose'] if loose else [])], check=True, capture_output=True, text=True).stdout.strip())
     raw = np.frombuffer(out.read_bytes(), '<u4')
     src.unlink()
     out.unlink()
     return raw[1:].reshape(-1, 3).astype(np.int64)
 
 
-def write(name, s, keep, own, part, told, targets, reach=0.3, laid=None, weight=None):
+def write(name, s, keep, own, part, told, targets, reach=0.3, laid=None, weight=None, loose=False):
     """Thins it out and writes it. By the closed skin's points: `keep`, which are kept at all; `own`, four shares told of each (0..1); `part`, what it is of; `laid`, where it is laid (and how it faces) in the file, if not
     where it was sculpted."""
     tris = s.tris[keep[s.faces].all(1)]
@@ -148,8 +148,8 @@ def write(name, s, keep, own, part, told, targets, reach=0.3, laid=None, weight=
     box = np.concatenate([at[keep].min(0), at[keep].max(0)])
     blob = s7m.Blob()
     lods = []
-    for target in targets:
-        left = thin(name, s.points, normals, s.uv, weigh, tris, target)
+    for n, target in enumerate(targets):
+        left = thin(name, s.points, normals, s.uv, weigh, tris, target, loose and n > 0)
         used, back = np.unique(left, return_inverse=True)
         one = s.one[used]
         lod = {'pos': at[one], 'nrm': face[one], 'uv': np.column_stack([s.uv[used, 0], 1 - s.uv[used, 1]]), 'ao': open_[one], 'bi': np.round(np.clip(own[one], 0, 1) * 255), 'bw': np.tile([1.0, 0, 0, 0], (len(used), 1)), 'part': part[one], 'tris': back.reshape(-1, 3)}
@@ -400,7 +400,18 @@ STANDS = {
     'sea_lilies': (2.0, (11000, 4600, 2400), 1),
     'rime_crag': (2.9, (8500, 3000, 1200), 0),
     'black_roots': (1.5, (8500, 3200, 1500), 0),
+    'leaf_cowl': (1.85, (9500, 3600, 1700), 0.5),
+    'vegetable_brain': (1.25, (11000, 4200, 1900), 0),
+    'sky_lobelia': (2.7, (11000, 4400, 2000), 0.6),
+    'prism_foot': (1.25, (9000, 3400, 1500), 0),
+    'pipe_reeds': (2.1, (12000, 4600, 2000), 0),
+    'bat_flower': (1.45, (11000, 4600, 2200), 1),
+    'drum_growth': (1.05, (10000, 3800, 1700), 0),
 }
+
+
+# those with many parts that hang together with nothing (hairs, whiskers, buds): farther off the least of them go whole
+LOOSE = ('leaf_cowl', 'sky_lobelia', 'pipe_reeds', 'bat_flower', 'drum_growth')
 
 
 def stand(name):
@@ -418,7 +429,7 @@ def stand(name):
     s.points = s.skin[s.one]
     own = np.zeros((s.count, 4))
     own[:, 0] = give * (yields if name == 'croziers' else (s.skin[:, 1] / high) ** 2)
-    write(name, s, np.ones(s.count, bool), own, np.zeros(s.count, int), {}, targets, reach=0.3 * size)
+    write(name, s, np.ones(s.count, bool), own, np.zeros(s.count, int), {}, targets, reach=0.3 * size, loose=name in LOOSE)
 
 
 MAKERS = {'dream_fungi': dream_fungi, 'foxfire': foxfire, 'lamp_flower': lamp_flower, 'celebrant': celebrant, 'gardens': gardens, **{name: (lambda n: lambda: stand(n))(name) for name in STANDS}}

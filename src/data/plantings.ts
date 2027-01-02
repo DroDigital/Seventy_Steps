@@ -5,6 +5,7 @@
  */
 
 import type { PropKind } from './regions';
+import type { PlantWay } from './plantWays';
 import type { StandId } from './stands';
 import { ARKHAM } from './plantings/arkham';
 import { DREAMLANDS } from './plantings/dreamlands';
@@ -151,6 +152,8 @@ export interface Planting {
   /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
   readonly heart?: { readonly boss: string; readonly uneven: number };
   readonly places: readonly Place[];
+  /** How it moves, where the wind is not what moves it (data/plantWays.ts). */
+  readonly way?: PlantWay;
   /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
   readonly combed?: { readonly to: number; readonly wander: number };
   /**
@@ -165,8 +168,9 @@ export interface Planting {
   readonly climbs?: Climbs;
   /** How much of its shore is marsh, grown over down into the shallows, and not sand (0: none of it). */
   readonly marsh?: number;
-  /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. */
-  readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number };
+  /** What lets go of its petals in a gust (a form), what colours they are, and how many each lets go in a second, at a gust's height. `up`: with no gust, and they go up, so
+   * many metres a second. */
+  readonly sheds?: { readonly form: string; readonly colours: readonly (readonly [number, number, number])[]; readonly rate: number; readonly up?: number };
 }
 
 /** Whether a realm asks for a measure at all: two of them are worked out only where they are wanted. */

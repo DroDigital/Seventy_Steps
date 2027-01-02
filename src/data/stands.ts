@@ -46,6 +46,20 @@ export const STANDS = {
   rime_crag: { realm: 'mountains', high: 2.9, solid: { kind: 'rock', w: 0.28, h: 0.96 }, coat: 0, reach: 60 },
   /** The Black Wood: a root that has stood up out of the ground on its own. */
   black_roots: { realm: 'black_wood', high: 1.5, solid: { kind: 'log', w: 0.7, d: 0.3, h: 0.9 } },
+  /** The Beyond: a leaf that stands as a hooded man stands ("'Carters' of forms both human and non-human... animal and vegetable"). It turns after one, and there is nobody in it. */
+  leaf_cowl: { realm: 'beyond', high: 1.85, sway: 0.02, coat: 0 },
+  /** The Beyond: "a vegetable brain of the future on a dark radio-active comet of inconceivable orbit". */
+  vegetable_brain: { realm: 'beyond', high: 1.25, solid: { kind: 'rock', w: 0.36, h: 0.96 }, coat: 0 },
+  /** The Cloud Summit: what falls as Barzai fell, "into the sky". */
+  sky_lobelia: { realm: 'cloud_summit', high: 2.7, sway: 0.012, solid: { kind: 'stump', w: 0.1, h: 0.95 }, coat: 0, reach: 60 },
+  /** The Pale Lattice: a foot of cork grown in six-sided plates, a flower of it in all its hours at once. */
+  prism_foot: { realm: 'pale_lattice', high: 1.25, solid: { kind: 'rock', w: 0.26, h: 0.78 }, coat: 0 },
+  /** The Piping Dark: reeds that grew into flutes of themselves. */
+  pipe_reeds: { realm: 'piping_dark', high: 2.1, solid: { kind: 'stump', w: 0.22, h: 0.94 }, coat: 0, reach: 60 },
+  /** The Court at the Centre: "shapeless bat-things flopped and fluttered in idiot vortices that ray-streams fanned". */
+  bat_flower: { realm: 'court_centre', high: 1.45, sway: 0.03, coat: 0 },
+  /** The Court at the Centre: "the muffled, maddening beating of vile drums", which nobody made. */
+  drum_growth: { realm: 'court_centre', high: 1.05, solid: { kind: 'stump', w: 0.42, h: 0.85 }, coat: 0 },
 } as const satisfies Record<string, StandDef>;
 
 export type StandId = keyof typeof STANDS;

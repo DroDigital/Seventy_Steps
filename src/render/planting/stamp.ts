@@ -5,6 +5,7 @@
 
 import type { V3 } from '../../core/geom';
 import { createRng, hash2, type Rng } from '../../core/rng';
+import { PLANTINGS } from '../../data/plantings';
 import type { Growth, Level } from '../../world/planting';
 import type { Family, Form } from './family';
 import { Sprout } from './sprout';
@@ -103,6 +104,7 @@ export class Plot {
   private high = -1e9;
   private at = { x: 0, y: 0, z: 0 };
   private family: Family | null = null;
+  private turns = false;
   private level: Level = 0;
 
   /** Begins one about a point of the land. */
@@ -110,6 +112,7 @@ export class Plot {
     [this.points, this.corners, this.thrown, this.plants, this.low, this.high] = [0, 0, 0, 0, 1e9, -1e9];
     this.at = { x, y, z };
     [this.family, this.level] = [family, level];
+    this.turns = PLANTINGS[family.region]?.way === 'turning';
   }
 
   private hold(points: number, corners: number): void {
@@ -151,7 +154,7 @@ export class Plot {
     const [ta, tb] = f.tones;
     const even = (1 + (form.uneven ?? 0.06) * (own - 0.5) * 2) * 255 * TINT;
     const [tr, tg, tl] = [(ta[0] + (tb[0] - ta[0]) * g.tone) * even, (ta[1] + (tb[1] - ta[1]) * g.tone) * even, (ta[2] + (tb[2] - ta[2]) * g.tone) * even];
-    const phase = Math.round(((g.seed * 7.7) % 1) * 255);
+    const phase = Math.round((this.turns ? (((yaw / (Math.PI * 2)) % 1) + 1) % 1 : (g.seed * 7.7) % 1) * 255); // (what turns after one must know which way it was set down: shaders/ways.ts)
     const first = this.points;
     const { place, root, uv, normal, tint, wind } = this;
     for (let i = 0; i < m.count; i++) {

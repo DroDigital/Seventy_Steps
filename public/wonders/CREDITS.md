@@ -21,3 +21,5 @@ What stands in the realms' plantings (2027-01-01, the same make; `src/data/stand
 - `wrack_cedar.s7m`: a drowned cedar on Innsmouth's shore.
 - `rime_crag.s7m`: a crag in the Mountains of Madness with the wind's ice on it.
 - `black_roots.s7m`: a root of the Black Wood that stands up by itself.
+- `leaf_cowl.s7m`, `vegetable_brain.s7m`: the leaf that stands like a hooded man and the brain that is a plant, in the Beyond.
+- `sky_lobelia.s7m`, `prism_foot.s7m`, `pipe_reeds.s7m`, `bat_flower.s7m`, `drum_growth.s7m`: the Cloud Summit's, the Pale Lattice's, the Piping Dark's and the Court's.

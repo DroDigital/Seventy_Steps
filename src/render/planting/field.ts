@@ -19,6 +19,7 @@ import { CROWNS, type Crown } from './petals';
 import { LAID } from './seats';
 import { makeForms, Plot, UNITS, type Cut } from './stamp';
 import type { Stands, Stood } from './stands';
+import { moveWays, standStill } from './ways';
 
 const SIDE = [8, 16, 32] as const; // metres a square
 /** How far each drawing reaches on this machine... */
@@ -164,10 +165,12 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
     const geo = geometryOf(cut, side * 0.7072 + 1.5);
     s.plants = cut.plants;
     s.mesh = place(new THREE.Mesh(geo, plantMaterial(planting.region, s.level)));
+    standStill(s.mesh, planting.region, s.x0, s.z0, true);
     if (s.level < 2) LAID.set(s.key, { x0: s.x0, z0: s.z0, side, region: planting.region, mesh: s.mesh }); // (something may sit on it: seats.ts)
     if (s.level < 2 && cut.casts.length) {
       s.shade = place(new THREE.Mesh(thrownOf(geo, cut.casts), plantDepth(planting.region, s.level)));
       s.shade.layers.set(PLANT_CASTER);
+      standStill(s.shade, planting.region, s.x0, s.z0, false);
     }
     show(s);
   }
@@ -250,6 +253,7 @@ export function createPlantField(scene: THREE.Object3D, stands: Pick<Stands, 'se
       const dt = Math.min(0.1, (began - last) / 1000);
       last = began;
       plantUniforms.uPlantFocus.value.set(x, z, 1);
+      moveWays(dt, x, z);
       if (drawn.reach !== GROWTH.reach || drawn.shadows !== GROWTH.shadows) [drawn, stale] = [{ ...GROWTH }, true]; // (the picture's size was changed)
       if (stale || Math.hypot(x - at.x, z - at.z) > 2) {
         [at.x, at.z] = [x, z];
