@@ -62,3 +62,4 @@ CHANGELOG: "You can no longer walk into a Great One's gown, through Lilith's or 
 - all pictures looked at: azathoth_gap, martins_gap good (cmp_*.png). cost rerun nearly done. next: docs costs+fights, final bands, clean
 - cost in docs (uncommitted), servers killed, last.sh runs all tests (last1.log,last2.log); wait for w1 azathoth yog whisperer lilith shoggoth then docs fights
 - last1+last2 all green after bodyCapsules change; solid0/1.txt fairness gt/shub/dagon better; fair0/fair1.txt for other 22 running
+- docs committed; only handback left
