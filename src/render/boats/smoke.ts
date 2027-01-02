@@ -67,8 +67,7 @@ void main() {
   float body = (1.0 - r * r) * 0.95 + (n - 0.5) * 1.15;
   float worn = body - mix(0.3, 1.08, vLife.x * vLife.x * 0.55 + vLife.x * 0.45); // eaten from its edges as it ages
   worn -= 1.3 * (1.0 - smoothstep(4.0, 11.0, distance(uCamPos, vWorld))); // and before the lens, so that none ever fills the view
-  ivec2 b = ivec2(gl_FragCoord.xy) & 1;
-  if (worn < 0.07 * float(b.x ^ b.y)) discard; // (a pixel's softness at the rim)
+  if (worn < 0.035) discard;
   vec2 g = vec2(billow(at + vec2(0.18, 0.0)) - n, billow(at + vec2(0.0, 0.18)) - n) * mat2(c, s, -s, c) * 2.6;
   vec2 lean = vQ * 0.85 - g;
   vec3 normal = normalize(vRight * lean.x + vUp * lean.y + cross(vRight, vUp) * sqrt(max(0.05, 1.0 - r * r)));

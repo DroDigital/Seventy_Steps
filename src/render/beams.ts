@@ -24,6 +24,7 @@ import { fireJet } from './fireJet';
 import { hueOf } from './flameRamp';
 import { flashLight } from './flashLights';
 import { gazeAt, landsOf, type PointOf } from './gazes';
+import { LAID_GLSL, LAID_ORDER, standing } from './laidSoft';
 import { flicker } from './lightning';
 import type { BoltPath } from './lightningPath';
 import type { Rgb } from './palette';
@@ -82,11 +83,7 @@ varying vec3 vCore;
 varying vec2 vAcross;
 varying float vFog;
 varying vec3 vStyle;
-float bayer4(vec2 p) {
-  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-  ivec2 q = ivec2(mod(p, 4.0));
-  return (m[q.x + q.y * 4] + 0.5) / 16.0;
-}
+${LAID_GLSL}
 void main() {
   float along = vAcross.y;
   float x = vAcross.x;
@@ -134,7 +131,7 @@ void main() {
     glow = 1.0 - smoothstep(0.78, 1.0, d);
   }
   float a = vColor.a * max(core, glow) * beads;
-  if (a < bayer4(gl_FragCoord.xy)) discard;
+  lay(a, pat > 9.5 && pat < 10.5 && uMarkCharacters > 0.5 ? 0.75 : 1.0); // (a shaft is marked as a creature is and keeps its colour: no realm's 64 colours hold its red and gold)
   vec3 tint = vColor.rgb * (0.9 + 0.35 * run);
   vec3 c = mix(tint, vCore, core);
   if (pat > 4.5 && pat < 5.5) { // prism: bands of colour across it
@@ -146,7 +143,7 @@ void main() {
   else if (pat > 8.5 && pat < 9.5) c = mix(tint * vec3(0.85, 0.55, 1.0), vCore, core * 0.8);
   else if (pat > 9.5 && pat < 10.5) c = tint * mix(vec3(0.9, 0.5, 0.42), vec3(1.0, 1.42, 1.3), core * (0.75 + 0.25 * run)); // shaft: red at its edge, gold at its heart, never white
   else if (pat > 10.5) c = mix(tint * 0.8, vCore, core * 0.45); // ribbons: gold through, only a little paler down the middle
-  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount * vStyle.x), pat > 9.5 && pat < 10.5 && uMarkCharacters > 0.5 ? 0.75 : 1.0); // (a shaft is marked as a creature is and keeps its colour: no realm's 64 colours hold a red gold, and its caster's own made it grey)
+  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount * vStyle.x), min(a, 1.0));
 }
 `;
 
@@ -169,8 +166,11 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
   geo.setAttribute('aAcross', across);
   geo.setAttribute('aStyle', style);
   geo.setIndex(index);
-  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uTime: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: true }); // (2026-12-06: a beam writes its depth, so a court's mist is laid over it by how far off the beam is, not by the ground behind it: in the Colour's yard the shaft was lost in the mist)
-  const mesh = new THREE.Mesh(geo, material);
+  const uTime = { value: 0 };
+  const worn = standing({ uniforms: { ...worldUniforms, uTime }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide }, [1, 0.75]); // (2026-12-06: a beam writes its depth, so a court's mist is laid over it by how far off the beam is, not by the ground behind it: in the Colour's yard the shaft was lost in the mist)
+  worn.forEach((_, i) => geo.addGroup(0, Infinity, i));
+  const mesh = new THREE.Mesh(geo, worn);
+  mesh.renderOrder = LAID_ORDER;
   mesh.frustumCulled = false;
   scene.add(mesh);
 
@@ -292,7 +292,7 @@ export function createBeams(scene: THREE.Scene, g: Game, head: PointOf = () => u
     },
     update(alpha, time, camera) {
       now = time;
-      material.uniforms.uTime.value = time;
+      uTime.value = time;
       eye.setFromMatrixPosition(camera.matrixWorld);
       n = 0;
       for (const [id, a] of g.ecs.c.actor) {

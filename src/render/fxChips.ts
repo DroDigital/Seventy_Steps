@@ -54,7 +54,7 @@ void main() {
   at.y = max(at.y, iMade.y) + iMade.x * 0.3;
   float seed = iMade.z;
   float turned = min(age, down + hop);
-  vec3 p = position * iMade.x;
+  vec3 p = position * iMade.x * (1.0 - smoothstep(0.75, 1.0, t)); // (it dwindles, and does not fade)
 #ifdef DROP
   vec3 way = vec3(iGo.x, vy - iWay.x * air, iGo.z) * (age < down ? 1.0 : 0.0);
   float fast = length(way);
@@ -95,7 +95,7 @@ varying vec3 vKnow;
 varying float vFog;
 varying float vNear;
 void main() {
-  if ((1.0 - smoothstep(0.7, 1.0, vKnow.x)) * vNear < bayer4(gl_FragCoord.xy)) discard;
+  if (vNear < 0.5) discard;
   vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
   vec3 to = normalize(cameraPosition - vWorld);
   if (dot(n, to) < 0.0) n = -n;

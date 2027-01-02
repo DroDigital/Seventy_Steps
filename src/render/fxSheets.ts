@@ -10,7 +10,9 @@
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { FX_WATER } from '../data/fxMatter';
+import { kindOf } from '../data/matterKinds';
 import { FLAME_MARK } from './flames';
+import { LAID_GLSL, LAID_ORDER, standing } from './laidSoft';
 import type { Rgb } from './palette';
 import { MATTER_FRAG_GLSL, MATTER_VERT_GLSL } from './shaders/fxMatter';
 import { MATTER_KINDS_GLSL } from './shaders/matterKinds';
@@ -86,6 +88,7 @@ void main() {
 const FRAG = /* glsl */ `
 ${MATTER_FRAG_GLSL}
 ${MATTER_KINDS_GLSL}
+${LAID_GLSL}
 varying vec2 vKind;
 varying vec4 vMat;
 varying vec3 vBody;
@@ -104,11 +107,12 @@ void main() {
   bool thick = kind == M_ICHOR || kind == M_SHADOW || kind == M_EARTH || kind == M_VENOM || kind == M_FROST || kind == M_DUST; // (nothing is seen through these)
   float solid = mix(thick ? 0.97 : 0.8, 1.0, is.y) * vSolid * (1.0 - vFog * (thick ? 0.0 : 0.6)) * vNear;
   if (kind != M_WATER) solid = smoothstep(0.05, 0.7, solid); // (whole, or going: a thing a quarter gone is a screen of holes before the eye)
-  if (is.x * solid < bayer4(gl_FragCoord.xy)) discard;
+  float a = is.x * solid;
+  lay(a, kind == M_FLAME ? ${FLAME_MARK.toFixed(1)} : 1.0); // (fire keeps its colours in every realm: render/flames.ts)
   float own = smoothstep(0.3, 1.0, vKind.y); // (a thing of light takes little of the world's)
   vec3 col = mix(vBody * (0.7 + 0.6 * v), vFoam, is.y) * (vLight * (1.0 - 0.85 * own) + vKind.y * mix(0.6 + 0.8 * is.y, 0.72 + 0.36 * is.y, own));
   col += is.z * (0.35 + 0.65 * vFoam);
-  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), kind == M_FLAME ? ${FLAME_MARK.toFixed(1)} : 1.0); // (fire keeps its colours in every realm: render/flames.ts)
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), a);
 }
 `;
 
@@ -155,13 +159,16 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
   };
   const [at, size, form, make, kind, slope, body, foam] = [attr('iAt', 4), attr('iSize', 4), attr('iForm', 4), attr('iMake', 4), attr('iKind', 3), attr('iSlope', 2), attr('iBody', 3), attr('iFoam', 3)];
   const uNow = { value: 0 };
-  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms, uNow }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, material);
+  const worn = standing({ uniforms: { ...worldUniforms, uNow }, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide }, [1, FLAME_MARK]);
+  worn.forEach((_, i) => geo.addGroup(0, index.length, i));
+  const mesh = new THREE.Mesh(geo, worn);
+  mesh.renderOrder = LAID_ORDER;
   mesh.name = 'fx:sheets'; // (counted by tools/fx_shots.mjs)
   mesh.frustumCulled = false;
   mesh.visible = false;
   scene.add(mesh);
   const ends = new Float64Array(MOST).fill(-Infinity); // the second each place is free again
+  let burnt = -Infinity; // ...and that at which the last of the fire is out
   let dirty = false;
 
   return {
@@ -170,6 +177,7 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
       if (i < 0) for (let k = i = 0; k < MOST; k++) if (ends[k] < ends[i]) i = k;
       const born = uNow.value + (s.after ?? 0);
       ends[i] = born + s.life;
+      if (s.kind === kindOf('flame')) burnt = Math.max(burnt, ends[i]);
       const [yaw, arc] = [s.yaw ?? Math.random() * Math.PI * 2, s.arc ?? Math.PI]; // (one all round has a seam where its ends meet: never twice on the same side)
       at.setXYZW(i, s.at.x, s.at.y, s.at.z, born);
       size.setXYZW(i, s.from, s.to, s.up, s.life);
@@ -187,6 +195,7 @@ export function createFxSheets(scene: THREE.Scene): FxSheets {
       for (let i = 0; i < MOST; i++) if (ends[i] > time) last = i;
       mesh.visible = last >= 0;
       geo.instanceCount = last + 1;
+      for (const k of [2, 3]) geo.groups[k].count = burnt > time ? index.length : 0; // (fire's turns)
       if (!dirty) return;
       dirty = false;
       for (const a of [at, size, form, make, kind, slope, body, foam]) a.needsUpdate = true;

@@ -12,6 +12,7 @@
 import type { V3 } from '../core/geom';
 import type { Entity } from '../core/ecs';
 import { BOW, CROWN, DROP, RING, SKIM, STRUCK, SURGE_FX, TRAIL, VOICE } from '../data/fxMatter';
+import { GRIPS } from '../data/grips';
 import { TRACKS } from '../data/horrorFx';
 import type { MoveDef } from '../data/moves';
 import { moveDef } from '../systems/actions';
@@ -96,7 +97,7 @@ export function createBodyFx(g: Game, fx: Particles, points: BodyPoints, trails:
     const { goes, baseGoes, speed } = now;
     const tall = clamp1((height - TRAIL.tall[0]) / (TRAIL.tall[1] - TRAIL.tall[0]));
     const [least, full] = [lerp(...TRAIL.least, tall), lerp(...TRAIL.full, tall)];
-    const k = clamp1((speed - least) / (full - least));
+    const k = height < NEAR && Object.hasOwn(GRIPS, blow.move) ? 0 : clamp1((speed - least) / (full - least)); // (hands no greater than his own that take hold of him cut nothing: no track, 2027-01-02)
     const T = TRACKS[w.track];
     const [w0, w1] = def.hit!.window;
     let owed = blow.owed.get(name) ?? 0;

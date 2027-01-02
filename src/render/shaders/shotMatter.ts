@@ -264,7 +264,11 @@ void main() {
     float det = dot(dx, r1);
     N = normalize(abs(det) * N - relief * sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
   }
-  if (there < 0.999 && there < bayer4(gl_FragCoord.xy)) discard;
+#ifdef BURNS
+  if (there < 0.5) discard;
+#else
+  if (there < 0.02 || (there < 0.999 && !gl_FrontFacing)) discard; // (laid over what is behind it by as much as it is there, and its far side not seen through its near one: render/laidSoft.ts)
+#endif
 
 #ifdef BURNS
   float air = vFog * uFogAmount * 0.45;
@@ -283,7 +287,7 @@ void main() {
     col += s * of * gloss * ${f(L.shine)} + (uAmbient * of) * pow(edge, 3.0) * gloss * 0.6;
   }
   col += vColor * pow(edge, 2.6) * ${f(L.rim)} * (0.4 + 0.6 * open); // its caster's light along its edge: found in the dark
-  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount * 0.45), 1.0);
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount * 0.45), there);
 #endif
 }
 `;

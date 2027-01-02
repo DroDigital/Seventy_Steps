@@ -8,6 +8,8 @@
 
 import * as THREE from 'three';
 import { BLOOD_STEPS, GORE_FX } from '../data/gore';
+import { LAYERS } from './groundLayers';
+import { laidAs } from './laidSoft';
 import { LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL } from './shaders/common';
 import { SHADOW_GLSL } from './shaders/shadow';
 import type { Rgb } from './palette';
@@ -89,7 +91,6 @@ uniform vec3 uLightColor;
 uniform vec3 uLightDir;
 uniform vec3 uFogColor;
 uniform float uFogAmount;
-uniform float uMarkCharacters;
 uniform float uCharacterLight;
 varying vec2 vQ;
 varying vec4 vLook;
@@ -105,11 +106,6 @@ ${LANTERN_GLSL}
 ${LAMPS_GLSL}
 ${SHADOW_GLSL}
 ${NOISE_GLSL}
-float bayer4(vec2 p) {
-  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-  ivec2 q = ivec2(mod(p, 4.0));
-  return (m[q.x + q.y * 4] + 0.5) / 16.0;
-}
 /** How far in from the edge of the blood q lies (-1..1 across; below 0: there is none): a pool, a spatter flung toward +x, or a burst on a wall with its runs going down. */
 float markAt(vec2 q, bool spatter, bool wall) {
   q = (floor(q * vGrain) + 0.5) / vGrain; // by texels of one size in the world, as its own ground is drawn, however large the mark
@@ -180,7 +176,7 @@ void main() {
   bool spatter = !sole && !ring && !wall && vLook.w > 1.5;
   float wet = mod(vLook.w, 2.0);
   float fade = ring ? 1.0 - vAge : 1.0 - smoothstep(0.55, 1.0, vAge);
-  if (fade < bayer4(gl_FragCoord.xy)) discard;
+  if (fade < 0.02) discard;
   float deep = 0.0; // how thick it lies: at its edge thin, and full within a finger's breadth of that, however wide it is
   if (ring) {
     float d = length(floor(vQ * 20.0) / 20.0);
@@ -211,7 +207,7 @@ void main() {
   col += uLanternColor * min(lantern, 1.0) * pow(max(dot(top, normalize(normalize(toLamp) + eye)), 0.0), ${POOL.keen.toFixed(1)}) * ${POOL.glint.toFixed(2)} * deep * gleam; // the wet gives back the lantern as one small broken spark, not as a glow
   col += uLightColor * moon * moonDisc() * pow(max(dot(top, normalize(uLightDir + eye)), 0.0), ${POOL.keen.toFixed(1)}) * ${POOL.glint.toFixed(2)} * deep * gleam; // and the moon
   col += uAmbient * 0.22 * deep * gleam * pow(1.0 - max(dot(n, eye), 0.0), 3.0); // and at a low glance the sky
-  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), uMarkCharacters > 0.5 ? 0.75 : 1.0); // (0.75: keeps its colour through the realm's grade, as a creature does)
+  gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), fade);
 }
 `;
 
@@ -228,6 +224,8 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
     uniforms: { ...worldUniforms, uTime: { value: 0 } },
     vertexShader: VERT,
     fragmentShader: FRAG,
+    ...laidAs(0.75), // (0.75: keeps its colour through the realm's grade, as a creature does; in a realm that marks none, `update` says 1)
+    transparent: false, // (it is blended all the same: render/groundLayers.ts)
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
@@ -236,6 +234,7 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
   mesh.frustumCulled = false;
   mesh.count = 0;
   mesh.name = 'blood';
+  mesh.renderOrder = LAYERS.print;
   scene.add(mesh);
   const deaths = new Float32Array(capacity); // when each slot is gone
   let next = 0; // when all are taken: the oldest
@@ -324,6 +323,7 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
     },
     update(time) {
       material.uniforms.uTime.value = time;
+      material.blendAlpha = worldUniforms.uMarkCharacters.value > 0.5 ? 0.75 : 1;
       while (used && deaths[used - 1] <= time) used--; // (what has dried away at the end of the batch is not even sent)
       mesh.count = used;
     },

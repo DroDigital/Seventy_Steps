@@ -17,6 +17,7 @@ import { FEEL } from './feel';
 import { LAYERS } from './groundLayers';
 import { riseOf, type GroundLie } from './groundLie';
 import type { Rgb } from './palette';
+import { LAID_GLSL, lying } from './laidSoft';
 import { OWN_MARK } from './shaders/common';
 import { worldUniforms } from './worldMaterial';
 
@@ -106,11 +107,7 @@ float motifMask(float r, float ang) {
   float ash = sin(vP.x * freq * 9.0 + uTime + seed) * sin(vP.y * freq * 8.0 - uTime * 0.6);
   return smoothstep(0.3, 0.9, ash);
 }
-float bayer4(vec2 p) {
-  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-  ivec2 q = ivec2(mod(p, 4.0));
-  return (m[q.x + q.y * 4] + 0.5) / 16.0;
-}
+${LAID_GLSL}
 const float EDGE = ${f3(INDICATOR.edge)}; // metres
 const float K_LINE = ${f3(INDICATOR.line)};
 const float K_BODY = ${f3(INDICATOR.body)};
@@ -182,13 +179,12 @@ void main() {
   float hatch = solid && fill < 0.999 ? 0.2 * kBody * step(0.55, fract((vP.x * vScale.x + vP.y * vScale.y) / 0.75)) : 0.0; // the whole of it, promised from the first frame
   float cover = vColor.a * max(max(max(edge * 0.95 * kLine, front * 0.95 * kLine), body * kBody * (lit + 0.5 * ready * kFlash + 0.3 * chev)), max(hatch, glow));
   float shade = vColor.a * max(outline * 0.85 * mix(1.0, K_OUT, quiet), dark);
-  float b = bayer4(gl_FragCoord.xy);
-  bool hot = cover >= b;
-  if (!hot && shade < b) discard;
+  float there = max(cover, shade);
+  lay(there, outlined ? ${(1 + OWN_MARK).toFixed(2)} : 1.0); // (a warning is its own light: what stands on it, or a wall beside it, lays no shadow on it; shaders/grounding.ts)
   vec3 c = vColor.rgb * (0.85 + 0.45 * max(edge, front) * (0.7 + 0.6 * pulse * kFlash) + 0.5 * ready * kFlash + 0.4 * chev);
   c = mix(c, vec3(1.0, 0.97, 0.9), clamp(0.45 * flash * kFlash + 0.3 * front + 0.25 * glow, 0.0, 0.7));
-  c = hot ? c : vColor.rgb * 0.12;
-  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount), outlined ? ${(1 + OWN_MARK).toFixed(2)} : 1.0); // (a warning is its own light: what stands on it, or a wall beside it, lays no shadow on it; shaders/grounding.ts)
+  c = mix(vColor.rgb * 0.12, c, cover / there);
+  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount), there);
 }
 `;
 
@@ -206,16 +202,17 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
   geo.setAttribute('aShape', shapes);
   geo.setAttribute('aColor', colors);
   geo.setAttribute('aMark', marks);
-  const material = new THREE.ShaderMaterial({
-    uniforms: { ...worldUniforms, uTime: { value: 0 }, uFlash: { value: 1 }, uLie: { value: uLie } },
+  const uniforms = { ...worldUniforms, uTime: { value: 0 }, uFlash: { value: 1 }, uLie: { value: uLie } };
+  const worn = lying({
+    uniforms,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
-  });
-  const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
+  }, [1 + OWN_MARK, 1]);
+  worn.forEach((_, i) => geo.addGroup(0, geo.index!.count, i));
+  const batch = new THREE.InstancedMesh(geo, worn, CAPACITY);
   batch.name = 'fx:decals'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
@@ -286,8 +283,8 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
       put(x, y, z, 0, radius, radius, [KIND.scar, clamp01(age), 0, 0], color, alpha);
     },
     end(time) {
-      material.uniforms.uTime.value = time;
-      material.uniforms.uFlash.value = FEEL.flashes;
+      uniforms.uTime.value = time;
+      uniforms.uFlash.value = FEEL.flashes;
       batch.count = n;
       batch.instanceMatrix.needsUpdate = true;
       shapes.needsUpdate = true;

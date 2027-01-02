@@ -14,6 +14,7 @@ import { attackLook } from './attackLook';
 import { HUE_LIGHT, type FlameHue } from './flameRamp';
 import { stream, streaming } from './foeFire';
 import { ELEMENTS } from './fxKit';
+import { LAID_ORDER, laidAs } from './laidSoft';
 import type { Rgb } from './palette';
 import { SHOT_FRAG, SHOT_VERT } from './shaders/shotMatter';
 import { bodyOf } from './shotBodies';
@@ -41,9 +42,9 @@ export interface BoltViews {
 }
 
 export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
-  const made = (defines: Record<string, string>): THREE.ShaderMaterial =>
-    new THREE.ShaderMaterial({ defines, uniforms: { ...worldUniforms }, vertexShader: SHOT_VERT, fragmentShader: SHOT_FRAG, side: THREE.DoubleSide, depthWrite: true });
-  const [plain, burning] = [made({}), made({ BURNS: '' })];
+  const made = (more: THREE.ShaderMaterialParameters): THREE.ShaderMaterial =>
+    new THREE.ShaderMaterial({ ...more, uniforms: { ...worldUniforms }, vertexShader: SHOT_VERT, fragmentShader: SHOT_FRAG, side: THREE.DoubleSide, depthWrite: true });
+  const [plain, burning] = [made(laidAs(1)), made({ defines: { BURNS: '' } })];
   const flocks = new Map<string, Flock>();
   const flockOf = (form: ShotForm, burns: boolean): Flock => {
     const key = burns ? `${form}!` : form;
@@ -58,6 +59,7 @@ export function createBoltViews(scene: THREE.Scene, g: Game): BoltViews {
       const mesh = new THREE.InstancedMesh(geo, burns ? burning : plain, CAPACITY);
       mesh.frustumCulled = false;
       mesh.count = 0;
+      mesh.renderOrder = LAID_ORDER;
       mesh.setColorAt(0, new THREE.Color(1, 1, 1));
       scene.add(mesh);
       flocks.set(key, (flock = { mesh, seeds, backs, seats, n: 0 }));

@@ -17,6 +17,8 @@ import { SIM, WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { createGroundLie, tilt } from './groundLie';
+import { OVER } from './blend';
+import { LAYERS } from './groundLayers';
 import { MODEL_STEPS, stepReader } from './models/modelSteps';
 import { LANTERN_GLSL } from './shaders/common';
 import { FILM_LIGHT_GLSL } from './shaders/shadow';
@@ -59,16 +61,11 @@ varying vec3 vTint;
 varying vec3 vLight;
 varying float vFog;
 varying float vFan; // lines spreading out from one place in it, how many (0: none)
-float bayer4(vec2 p) {
-  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-  ivec2 q = ivec2(mod(p, 4.0));
-  return (m[q.x + q.y * 4] + 0.5) / 16.0;
-}
 void main() {
   float r = length(vP);
   float hollow = 1.0 - smoothstep(0.52, 0.62, r); // the pressed middle, and the lip pushed up about it
-  float a = vAlpha * (1.0 - vFog) * mix(1.0, 1.7, hollow); // (dithered, as the blob shadows are: the middle the surer)
-  if (r > 1.0 || a < bayer4(gl_FragCoord.xy)) discard;
+  float there = min(1.0, vAlpha * (1.0 - vFog) * mix(1.0, 1.7, hollow)); // (the middle the surer)
+  if (r > 1.0 || there < 0.02) discard;
   vec3 ground = vTint * vLight;
   vec3 col = mix(ground * 1.7 + 0.02, ground * 0.4, hollow);
   if (vFan > 0.5) { // ridges fanned out from a point at its heel toward its front, pressed into it
@@ -77,7 +74,7 @@ void main() {
     float ridge = smoothstep(0.55, 0.9, abs(sin(a * vFan * 1.3)));
     col = mix(col, ground * 1.9 + 0.03, ridge * hollow * smoothstep(0.1, 0.35, length(q)) * 0.8);
   }
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, there);
 }
 `;
 
@@ -103,10 +100,11 @@ export function createCreatureTracks(scene: THREE.Scene, g: Game): CreatureTrack
   geo.setAttribute('aAlpha', alphas);
   geo.setAttribute('aTint', tints);
   geo.setAttribute('aFan', fans);
-  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: VERT, fragmentShader: FRAG, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: VERT, fragmentShader: FRAG, ...OVER, transparent: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const mesh = new THREE.InstancedMesh(geo, material, n);
   mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.renderOrder = LAYERS.print;
   scene.add(mesh);
   const laid = Array.from({ length: n }, () => ({ born: 0, life: 0, strength: 0 }));
   const m4 = new THREE.Matrix4();
