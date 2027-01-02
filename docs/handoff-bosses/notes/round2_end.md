@@ -14,3 +14,5 @@ start Sat Jan  2 10:00:45 UTC 2027
 - looked at: pipers, munoz, orne, keziah: good
 - all 38 looked at as contact sheets s1..s16: nothing plainly wrong. bossJoins red: other_gods struck mid-dodge. (fixing)
 - mended 4 reds from ta.log (nyar stand, whisperer chair, umr stagger, other_gods legL) and committed; rest: wait ta/tb, docs BOSS_MOTION table + strewn + MAP, tsc, check:shell, report
+- red bossSolid the_hound: simulation, no change of ours in src/systems; passes in ss_e1 head. docs table committed 6e8748889; tsc+shell clean. left: tb.log, MAP bossJoins, cost ghatanothoa, report
+- ghat cost: not measurable (~2.0 ms either way in test rig)
