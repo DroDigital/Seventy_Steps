@@ -122,6 +122,7 @@ ANCHORS = {  # a named point on a bone, in the rest pose
 STRIKES = {  # what delivers each blow (check.py)
     'pit_reach': ('tipLong', 'foreLong', 'mouth', 'chin'),  # the long limb seizes, the teeth after
     'pit_thrash': ('tipLong', 'foreLong', 'palmHand', 'tipHand', 'stumpEnd'),  # its limbs flailed round the well's mouth
+    'pit_leap': ('mouth', 'chin', 'foreLong', 'palmHand', 'tipHand', 'tipLong'),  # its whole weight, fallen across the lip
 }
 LOOSES = {}
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger'}
