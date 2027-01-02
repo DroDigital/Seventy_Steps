@@ -6,12 +6,12 @@
  */
 
 import { CoefficientCombineRule, ColliderDesc, JointAxis, JointData, type ImpulseJoint, type RigidBody } from '@dimforge/rapier3d';
-import type { V3 } from '../../core/geom';
+import type { Rng } from '../../core/rng';
 import { DOLL } from '../../data/dollTuning';
 import { cutCapsule, type DollCapsule, type DollPlan } from './dollPlan';
 import { looseBody, type Fallen, type Thing } from './fallen';
 import type { KnockMatter } from './knocks';
-import { alongY, conj, log, mul, norm, quatAt, rotate, solve, type Q, type V } from './turns';
+import { alongY, conj, log, mul, norm, quatAt, rotate, type Q, type V } from './turns';
 
 /** Every bone's turn (four numbers) and joint (three) in the world, as render/models/modelPose.ts leaves them. */
 export interface BonePlaces { wq: Float32Array; wp: Float32Array }
@@ -31,6 +31,8 @@ export interface DollBirth {
   ground: (x: number, z: number) => number;
   /** The parent of each bone. */
   parent: (bone: number) => number;
+  /** Its own chance: how long each joint's muscles hold, and which way it goes when nothing tips it. The same one again is the same fall again. */
+  rng: Rng;
 }
 
 /** Where a blade went through it, as the rest pose has it. */
@@ -65,7 +67,6 @@ export interface Doll extends Thing {
 /** A shape of a limb, in that limb's own frame, metres, and the bone it is the flesh of. */
 interface Solid extends DollCapsule { bone: number }
 interface Held { q: Q; p: V }
-interface Motion { v: V3; w: V3 }
 interface Joint { child: number; joint: ImpulseJoint; at: V; holds: number; share: number }
 
 /** What a doll is made of and how far it has come. */
@@ -209,7 +210,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       if (s.ups[i] < 0) return;
       const b = plan.bodies[s.of[i]];
       const [lo, hi] = DOLL.muscle.hold;
-      hang(s, i, held(b.bone, plan.bodies[s.of[s.ups[i]]].bone).p, (lo + Math.random() * (hi - lo)) * (b.leg ? DOLL.muscle.legs : 1), 1);
+      hang(s, i, held(b.bone, plan.bodies[s.of[s.ups[i]]].bone).p, (lo + birth.rng() * (hi - lo)) * (b.leg ? DOLL.muscle.legs : 1), 1);
     });
     return s;
   }
@@ -270,7 +271,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
         const on = feet.reduce((sum, b) => [sum[0] + b.translation().x / feet.length, 0, sum[2] + b.translation().z / feet.length] as V, [0, 0, 0] as V);
         const [x, z] = feet.length ? [mid[0] - on[0], mid[2] - on[2]] : [0, 0];
         const l = Math.hypot(x, z);
-        const a = Math.random() * 2 * Math.PI;
+        const a = birth.rng() * 2 * Math.PI;
         s.way = l > 0.03 ? [x / l, 0, z / l] : [Math.sin(a), 0, Math.cos(a)];
       }
       const [first, last] = DOLL.topple.lean;
@@ -284,69 +285,15 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       press(under, -J);
     }
 
-    /**
-     * Nothing of it is ever flung. A part that rises or spins a little too fast is held back alone. But where the solver gave one of them more than any fall could, its answer for
-     * all of them is wrong: held back alone, that part was thrown again in the next step by the chest it hangs from, which had got the recoil and went on spinning (seen on 2026-12-31:
-     * a penguin's flipper, at 10 m/s, in one fall of some thousands).
-     */
+    /** Nothing of it is ever flung. */
     function rein(): void {
-      const now = s.bodies.map((b): Motion => ({ v: b.linvel(), w: b.angvel() }));
-      if (now.some(({ v }) => Math.hypot(v.x, v.y, v.z) > fastest)) return calmAll(now);
-      s.bodies.forEach((b, i) => {
-        const { v, w } = now[i];
-        const spin = Math.hypot(w.x, w.y, w.z);
-        if (v.y > DOLL.up) b.setLinvel({ x: v.x, y: DOLL.up, z: v.z }, true);
+      for (const b of s.bodies) {
+        const [v, w] = [b.linvel(), b.angvel()];
+        const [fast, spin] = [Math.hypot(v.x, v.y, v.z), Math.hypot(w.x, w.y, w.z)];
+        const k = Math.min(1, fastest / (fast || 1));
+        if (k < 1 || v.y > DOLL.up) b.setLinvel({ x: v.x * k, y: Math.min(DOLL.up, v.y * k), z: v.z * k }, true);
         if (spin > DOLL.spins) b.setAngvel({ x: (w.x * DOLL.spins) / spin, y: (w.y * DOLL.spins) / spin, z: (w.z * DOLL.spins) / spin }, true);
-      });
-    }
-
-    /**
-     * Slows what every part does of its own, all by the same share, until none is over what `rein` allows. The way the whole body goes and turns is kept: a joint's pull on one
-     * part is its push on the other, so the sum of them is true whatever the solver made of each, and the body comes down as it was coming down. No joint feels either.
-     */
-    function calmAll(now: readonly Motion[]): void {
-      const total = weigh(s.bodies);
-      const places = s.bodies.map((b) => b.worldCom());
-      const [mid, mean]: [V, V] = [[0, 0, 0], [0, 0, 0]];
-      s.bodies.forEach((b, i) => {
-        const [share, p, { v }] = [b.mass() / total, places[i], now[i]];
-        mid[0] += p.x * share;
-        mid[1] += p.y * share;
-        mid[2] += p.z * share;
-        mean[0] += v.x * share;
-        mean[1] += v.y * share;
-        mean[2] += v.z * share;
-      });
-      const arms = places.map((p): V => [p.x - mid[0], p.y - mid[1], p.z - mid[2]]);
-      const inertia = [0, 0, 0, 0, 0, 0]; // of the whole as it lies: xx, xy, xz, yy, yz, zz
-      const spin: V = [0, 0, 0]; // what its parts turn together, kg m²/s
-      s.bodies.forEach((b, i) => {
-        const [m, [x, y, z], { v, w }] = [b.mass(), arms[i], now[i]];
-        const e = b.effectiveAngularInertia().elements;
-        const own = [e[0] + m * (y * y + z * z), e[1] - m * x * y, e[2] - m * x * z, e[3] + m * (x * x + z * z), e[4] - m * y * z, e[5] + m * (x * x + y * y)];
-        own.forEach((n, k) => (inertia[k] += n));
-        const [px, py, pz] = [m * (v.x - mean[0]), m * (v.y - mean[1]), m * (v.z - mean[2])];
-        spin[0] += y * pz - z * py + e[0] * w.x + e[1] * w.y + e[2] * w.z;
-        spin[1] += z * px - x * pz + e[1] * w.x + e[3] * w.y + e[4] * w.z;
-        spin[2] += x * py - y * px + e[2] * w.x + e[4] * w.y + e[5] * w.z;
-      });
-      const turned = solve(inertia, spin);
-      const held = Math.min(1, DOLL.spins / (Math.hypot(...turned) || 1));
-      const turn: V = [turned[0] * held, turned[1] * held, turned[2] * held];
-      const along = Math.min(1, fastest / (Math.hypot(...mean) || 1));
-      const whole = arms.map(([x, y, z]): V => [mean[0] * along + turn[1] * z - turn[2] * y, mean[1] * along + turn[2] * x - turn[0] * z, mean[2] * along + turn[0] * y - turn[1] * x]);
-      const own = now.map(({ v, w }, i): { v: V; w: V } => ({ v: [v.x - whole[i][0], v.y - whole[i][1], v.z - whole[i][2]], w: [w.x - turn[0], w.y - turn[1], w.z - turn[2]] }));
-      let left = 1; // the share of its own motion that each part keeps
-      own.forEach(({ v, w }, i) => {
-        left = Math.min(left, (fastest - Math.hypot(...whole[i])) / (Math.hypot(...v) || 1e-9), (DOLL.spins - Math.hypot(...turn)) / (Math.hypot(...w) || 1e-9));
-        if (v[1] > 0) left = Math.min(left, (DOLL.up - whole[i][1]) / v[1]);
-      });
-      left = Math.max(0, left);
-      s.bodies.forEach((b, i) => {
-        const [g, { v, w }] = [whole[i], own[i]];
-        b.setLinvel({ x: g[0] + v[0] * left, y: Math.min(DOLL.up, g[1] + v[1] * left), z: g[2] + v[2] * left }, true);
-        b.setAngvel({ x: turn[0] + w[0] * left, y: turn[1] + w[1] * left, z: turn[2] + w[2] * left }, true);
-      });
+      }
     }
 
     /** A point of bone `b` in the rest pose, in the frame of the limb it goes with. */
