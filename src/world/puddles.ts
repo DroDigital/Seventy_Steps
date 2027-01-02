@@ -6,9 +6,11 @@
 import { PUDDLE } from '../data/rainTuning';
 import { MATERIAL } from '../data/fxTuning';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
+import { CLIFF_HOLDS, HOLDS } from '../data/underfoot';
 import type { Game } from '../systems/components';
-import { groundAt, type GroundKind } from './groundKind';
+import { drawnAt, type Ground, type GroundKind } from './groundKind';
 import { cellNoise } from './shaderNoise';
+import { dungeonRoomAt } from './terrain';
 import { realmAt } from './worldMap';
 
 const smooth = (a: number, b: number, x: number): number => {
@@ -19,8 +21,24 @@ const smooth = (a: number, b: number, x: number): number => {
 /** The texture a ground is drawn with, where it is not its own name's. */
 const DRAWN: Partial<Record<GroundKind, keyof typeof SURFACE_RELIEF.kinds>> = { road: 'cobble', boards: 'wood' };
 
-/** How much standing water a ground holds, 0..1 (data/surfaceRelief.ts `pool`). */
-export const holdOf = (kind: GroundKind): number => SURFACE_RELIEF.kinds[(DRAWN[kind] ?? kind) as keyof typeof SURFACE_RELIEF.kinds]?.pool ?? 0;
+/** How much standing water a texture holds, 0..1 (data/surfaceRelief.ts `pool`). */
+const poolOf = (texture: string): number => SURFACE_RELIEF.kinds[texture as keyof typeof SURFACE_RELIEF.kinds]?.pool ?? 0;
+/** And a ground that is drawn as it is named. */
+export const holdOf = (kind: GroundKind): number => poolOf(DRAWN[kind] ?? kind);
+
+/**
+ * And a place, by what is drawn there, whatever a foot calls it (2027-01-02): one answer for the boot and the hoof in a puddle, its sound, the rain's rings and the drops that leave R'lyeh's for the sky.
+ * The sea and a pool hold none: they are waters of their own.
+ */
+export function heldBy({ kind, of, laid }: Ground): number {
+  if (kind === 'water') return 0;
+  if (laid) return poolOf(laid); // (a court that is paved with a stone of its own, render/localStone.ts, holds no other share wherever it is ever wet: tests/puddles.test.ts)
+  return (of && (of.face === 'cliff' ? CLIFF_HOLDS : HOLDS[of.realm]?.[of.face])) ?? holdOf(kind);
+}
+export const holdAt = (g: Game, x: number, y: number, z: number): number => heldBy(drawnAt(g, x, y, z));
+
+/** How soaked the ground at (x, z) is: by the rain (`wet`), or with no rain at all, where the land is never dry (data/fxTuning.ts MATERIAL.soak: R'lyeh, up out of the sea). The rooms under it are as dry as they are drawn. */
+export const soakedAt = (x: number, z: number, wet: number): number => (dungeonRoomAt(x, z) ? wet : Math.max(wet, MATERIAL.soak[realmAt(x, z)?.id ?? ''] ?? 0));
 
 /** The height of the land's basins at (x, z): water stands where it is highest. */
 export const basinAt = (x: number, z: number): number => PUDDLE.noise.reduce((sum, [w, scale, shift]) => sum + w * cellNoise(x * scale + shift, z * scale + shift), 0);
@@ -44,10 +62,9 @@ export function uprightAt(ground: (x: number, z: number) => number, x: number, z
   return 1 / Math.sqrt(1 + a * a + b * b); // (over two steps of half a metre: a rise per metre)
 }
 
-/** How deep a foot at (x, y, z) stands in a puddle: 0 beside one, 1 where it is one sheet. `wet` how soaked the ground is there. */
+/** How deep a foot at (x, y, z) stands in a puddle: 0 beside one, 1 where it is one sheet. `wet` how soaked the rain has left the ground there. (What a road's ruts keep is never so high that it is one sheet: PUDDLE.rut.) */
 export function puddleUnder(g: Game, x: number, y: number, z: number, wet: number): number {
-  const kind = groundAt(g, x, y, z);
-  if (kind === 'water') return 0; // (the sea's shallows and a pool are waters of their own)
-  const soaked = Math.max(wet, MATERIAL.soak[realmAt(x, z)?.id ?? ''] ?? 0);
-  return smooth(PUDDLE.open[0], PUDDLE.open[1], puddleLevel(x, z, soaked, holdOf(kind), uprightAt((a, b) => g.world.ground(a, b), x, z)));
+  const soaked = soakedAt(x, z, wet);
+  if (soaked <= 0.01) return 0;
+  return smooth(PUDDLE.open[0], PUDDLE.open[1], puddleLevel(x, z, soaked, holdAt(g, x, y, z), uprightAt((a, b) => g.world.ground(a, b), x, z)));
 }
