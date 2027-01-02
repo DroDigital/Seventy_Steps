@@ -30,7 +30,7 @@ words with the chapter.
 |---|---|---|---|
 | its body and height | "fully six feet high" (~1.83 m); "larger than the greatest of the known king penguins"; "white, waddling thing" | "a tall, blind, pale grey-white penguin with a smooth body and no eyes" (`cone`, `pallid`, `scale: 1.9`, `eyes: 0, limbs: 0`) | a six-foot (~1.80 m) heavy, grotesque king-penguin body standing upright on two broad webbed feet, tapered smooth torso, heavy long flippers at its sides, thick neck and strong tapered beak |
 | its colour | "combined albinism"; "perpetual blackness had destroyed their pigmentation"; "white" | `palette: 'pallid'`, "pale grey-white" | bone-white and pallid pinkish-grey plumage (matte, cold-shaded, never snow-bright neon), pale fleshy-pink webbing and pallid horn-grey beak |
-| its eyes | "virtual eyelessness"; "atrophied their eyes to mere useless slits" | `eyes: 0`, "no eyes" | **no eyeballs and no glow**: only two sunken, pale atrophied skin slits on the sides of the head (`MODEL_EYES.albino_penguin = null`) |
+| its eyes | "virtual eyelessness"; "atrophied their eyes to mere useless slits" | `eyes: 0`, "no eyes" | **no eyeballs and no glow**: only two sunken, pale atrophied skin slits on the sides of the head (`EYE_LIGHTS.albino_penguin = null`) |
 | how it moves | "waddling thing"; leaves "occasional penguin tracks"; panics and flees the shoggoth | `cone` (`FEET.cone = null` in `creatureSteps.ts`), `flee: 1`, `speed: 1.6` | heavy side-to-side penguin waddle on its two broad webbed feet, flippers held out for balance when fleeing (`OWN_STEP` footfall contacts proposed: question 4) |
 | its temperament and blows | "indifferent and unheeding", "singularly peaceful" (retaliates only if attacked in a body) | `attacks: []`, `damage: 0` (`MIND_ONLY` in `tests/foesStrike.test.ts`); unused `foeBlows.ts` entry ("a flipper's slap") | keeps `attacks: []` (harmless exception under §10): flees, squawks, flinches, staggers and falls, never strikes back |
 | its blood | red-blooded bird (kept for food by the Elder Things; slain in the tunnels) | `gore.ts`: `S('red')` | red blood (`S('red')`), matching the tale |
@@ -142,7 +142,7 @@ smiling, bowtie, tuxedo, snow base, pedestal, wings feathered like eagle`
 4. **Page and paint** (as first built; now "Its own texture again", at the end): Tripo's texture reprojected onto the 256 px page, compressed to `MEAN_LUMA = 0.33`
    and capped at `MAX_LUMA = 0.45` (the initial 0.54 luminance pass bloomed to flat white under the investigator's lantern), with AO
    hollows deepened, subtle damp cool-grey staining near the lower belly/tail/ankles, cool horn-grey beak shading, pale-pinkish
-   webbing and eye-slits preserved, and strictly **zero emissive glow anywhere** (`MODEL_EYES.albino_penguin = null` and
+   webbing and eye-slits preserved, and strictly **zero emissive glow anywhere** (`EYE_LIGHTS.albino_penguin = null` and
    `MODEL_TONE_SHARE.albino_penguin = 0.22` in `src/data/creatureFx.ts`).
 5. **Footfalls and harmless status**: keeps `attacks: []` (`damage: 0`, exempt harmless in `tests/foesStrike.test.ts`); added
    `OWN_STEP.albino_penguin` in `src/data/creatureSteps.ts` (`smack`, gain 0.45, pitch 0.72, `feet: { hind: 2, fore: 0, walk: 0.24, run: 0.36, soft: true }`)

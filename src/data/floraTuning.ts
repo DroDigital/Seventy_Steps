@@ -10,6 +10,7 @@ export const FLORA_LIGHT = {
   throughPower: 4, // how near the moon the eye must look for it
   lanternWrap: 0.5, // a leaf turned from the lantern still takes some of it
   edge: [0.16, 0.46] as const, // 2026-12-23: a crown's card is gone when it faces the eye by less than the first (0: edge on), and whole from the second
+  closes: [0.26, 0.66] as const, // 2027-01-02: where a texel's leaves cover no more than the first of it, it is dithered by that; from the second on it is closed
 } as const;
 
 /** How the library's plants stand (render/floraKit.ts). */

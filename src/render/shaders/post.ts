@@ -23,7 +23,7 @@ void main() {
 
 export const POST_FRAG = /* glsl */ `
 uniform sampler2D tScene;
-uniform sampler2D tRain; // what falls, its colour weighed by its alpha (2026-12-31: render/rainPass.ts)
+uniform sampler2D tRain; // what is laid over the mist: what falls, its colour weighed by its alpha (2026-12-31: render/rainPass.ts), and the lights of eyes, which have none (2027-01-01: render/eyeLights.ts)
 uniform float uRainLaid; // whether there is any
 uniform vec2 uRes;
 uniform float uTime;
@@ -324,15 +324,19 @@ void main() {
     gazed = gazeShafts(ray, jitter) + gazeBeams(ray, dot(lit, LUMA));
   }
   vec3 air = lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed;
+  if (flame && dot(lit, LUMA) * fog.a < 0.6 * dot(fog.rgb, LUMA)) flame = false; // (a fire that the mist has put out is mist: with a fire's few colours to choose from, a row of far lights was a row of dark red spikes on a grey-green sky)
+  float eyes = 0.0; // how much of what is seen here is the light of an eye
   if (uRainLaid > 0.5) { // over the mist: a drop falls before it, and is dimmed by no more of it than lies between (shaders/rain.ts)
     vec4 rain = texture(tRain, uv);
     air = air * (1.0 - rain.a) + rain.rgb;
+    eyes = max(0.0, max(max(rain.r, rain.g), rain.b) - 1.5 * rain.a) / max(max(max(air.r, air.g), air.b), 0.02);
   }
   vec3 seen = faint(hurt(air, uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
   if (uQuantize > 0.5) {
-    if (person || stone) col = posterize(col, cell);
+    if (!stone && bayer4(cell.yx + vec2(3.0, 1.0)) + 0.5 < smoothstep(0.12, 0.5, eyes)) col = trueStep(col, cell); // (its colour is the tale's, in every realm: 2027-01-01)
+    else if (person || stone) col = posterize(col, cell);
     else if (!flame && bayer4(cell.yx + vec2(1.0, 2.0)) + 0.5 < max(inLantern(p, depth), smoothstep(0.0, 0.6, skyKeeps))) col = trueStep(col, cell);
     else col = quantize(col, cell, flame);
   }

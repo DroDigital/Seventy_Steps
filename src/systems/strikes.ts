@@ -8,7 +8,7 @@
 
 import type { Entity } from '../core/ecs';
 import { distXZ, type V3, type XZ } from '../core/geom';
-import type { BarrageDef, MarkLook, MarkPattern, MarksDef, PoolDef, SweepDef, WaveDef } from '../data/moves';
+import type { BarrageDef, Carrying, MarkLook, MarkPattern, MarksDef, PoolDef, SweepDef, WaveDef } from '../data/moves';
 import { SIM } from '../data/tuning';
 import { raycast } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
@@ -29,7 +29,7 @@ import { groundNear, targetOf } from './specials';
 const DEG = Math.PI / 180;
 const BEAM_HEIGHT = 1; // metres above the ground a swept beam runs
 
-const blow = (damage: number, poise: number, guarded: boolean): Blow => ({ damage, poise, guard: Math.round(damage * 1.2), hitstop: 3, parryable: false, interrupts: false, unblockable: !guarded });
+const blow = (damage: number, poise: number, guarded: boolean, of?: Carrying): Blow => ({ damage, poise, guard: Math.round(damage * 1.2), hitstop: 3, parryable: false, interrupts: false, unblockable: !guarded, ...(of?.carries && { carries: of.carries }) });
 
 function spawnAt(g: Game, at: XZ): { e: Entity; pos: V3 } {
   const e = g.ecs.spawn();
@@ -39,7 +39,7 @@ function spawnAt(g: Game, at: XZ): { e: Entity; pos: V3 } {
 }
 
 /** What lies on a spot of marked ground: how big, when it bursts, what it does, and what it leaves. */
-export interface MarkSpec {
+export interface MarkSpec extends Carrying {
   radius: number;
   delay: number; // frames to its burst
   damage: number;
@@ -54,7 +54,7 @@ export interface MarkSpec {
 export function layMark(g: Game, owner: Entity, at: XZ, m: MarkSpec, first = true): Entity {
   const c = g.ecs.c;
   const { e, pos } = spawnAt(g, groundNear(g, at, [0, 0], 0.3, c.fight.get(owner)?.arena));
-  c.mark.set(e, { owner, faction: c.combatant.get(owner)?.faction ?? 'enemy', radius: m.radius, delay: m.delay, total: m.delay, damage: m.damage, poise: m.poise, ...(m.look && { look: m.look }), ...(m.leaves && { leaves: m.leaves }), ...(m.seek && { seek: m.seek }), move: m.move ?? c.actor.get(owner)?.move ?? undefined });
+  c.mark.set(e, { owner, faction: c.combatant.get(owner)?.faction ?? 'enemy', radius: m.radius, delay: m.delay, total: m.delay, damage: m.damage, poise: m.poise, ...(m.look && { look: m.look }), ...(m.leaves && { leaves: m.leaves }), ...(m.seek && { seek: m.seek }), ...(m.carries && { carries: m.carries }), move: m.move ?? c.actor.get(owner)?.move ?? undefined });
   if (first) g.events.emit('Marked', { at: { ...pos }, by: owner, ...(m.look && { look: m.look }) });
   return e;
 }
@@ -79,7 +79,7 @@ function mark(g: Game, id: Entity, m: MarksDef): void {
     ?? planSpots(m.pattern === 'pillars' ? { ...m, pattern: 'rain', count: m.count * 3 } : m, centre, tr.pos, body, g.rng, reach); // no pillar stands: the stone falls about the target
   spots.forEach(({ at, order }) => {
     if (wall && Math.hypot(at.x - wall.x, at.z - wall.z) > wall.radius - m.radius - 0.5) return;
-    layMark(g, id, at, { radius: m.radius, delay: m.delay + order * m.stagger, damage: m.damage, poise: m.poise, look: m.look, leaves: m.leaves, ...(m.seek && m.pattern === 'seek' && quarry !== id && { seek: { ...m.seek, target: quarry } }) }, first);
+    layMark(g, id, at, { radius: m.radius, delay: m.delay + order * m.stagger, damage: m.damage, poise: m.poise, look: m.look, leaves: m.leaves, carries: m.carries, ...(m.seek && m.pattern === 'seek' && quarry !== id && { seek: { ...m.seek, target: quarry } }) }, first);
     first = false;
   });
 }
@@ -106,7 +106,7 @@ function burst(g: Game, e: Entity, mk: Mark): void {
   if (alive) {
     for (const t of live(g, hostiles(g, mk.faction, false, false))) {
       if (!onGround(g, t, at, mk.radius, 2)) continue; // (where its parts stand over the mark, for a body that has them: hurtParts.ts)
-      strike(g, mk.owner, t, { ...blow(mk.damage, mk.poise, false), move: mk.move }, at);
+      strike(g, mk.owner, t, { ...blow(mk.damage, mk.poise, false, mk), move: mk.move }, at);
     }
     g.events.emit('Erupted', { at: { ...at }, radius: mk.radius, by: mk.owner, ...(mk.look && { look: mk.look }) });
     if (mk.leaves) spawnPool(g, mk.owner, mk.faction, at, mk.leaves, undefined, undefined, mk.move);
@@ -127,7 +127,7 @@ function quake(g: Game, id: Entity, w: WaveDef): void {
     lane = { dx: Math.sin(yaw), dz: Math.cos(yaw), half: w.lane.half, push: w.lane.push, ...(w.lane.look && { look: w.lane.look }) };
   }
   const faction = c.combatant.get(id)?.faction ?? 'enemy';
-  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), move: c.actor.get(id)?.move ?? undefined });
+  c.wave.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, r, speed: w.speed / SIM.hz, width: w.width, reach: w.reach + r, damage: w.damage, poise: w.poise, struck: [], ...(lane && { lane }), ...(w.carries && { carries: w.carries }), move: c.actor.get(id)?.move ?? undefined });
   g.events.emit('Quaked', { at: { ...pos }, by: id, ...(lane && { lane: lane.look ?? 'water' }) });
 }
 
@@ -146,14 +146,14 @@ function spread(g: Game, e: Entity, w: Wave): void {
       const [along, side] = [rx * l.dx + rz * l.dz, Math.abs(rx * l.dz - rz * l.dx)];
       if (side - br > l.half || along - br > w.r || along + br < w.r - w.width || Math.abs(p.y - g.world.ground(p.x, p.z)) > 1.5) continue;
       w.struck.push(t);
-      strike(g, w.owner, t, { ...blow(w.damage, w.poise, false), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
+      strike(g, w.owner, t, { ...blow(w.damage, w.poise, false, w), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
       shove(g, t, { x: p.x - l.dx, y: p.y, z: p.z - l.dz }, l.push);
       continue;
     }
     const d = distXZ(p, at);
     if (d - br > w.r || d + br < w.r - w.width || Math.abs(p.y - at.y) > 1.5) continue;
     w.struck.push(t);
-    strike(g, w.owner, t, { ...blow(w.damage, w.poise, true), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
+    strike(g, w.owner, t, { ...blow(w.damage, w.poise, true, w), enemyScale: w.enemyScale, move: w.move }, { x: at.x, y: p.y, z: at.z });
   }
   if (w.r >= w.reach) g.ecs.despawn(e);
 }
@@ -191,7 +191,7 @@ function sweep(g: Game, id: Entity, a: Actor, sw: SweepDef): void {
       const { gap2, radius } = capsuleGap2(g, t, from, to, sw.width);
       if (gap2 > (sw.width + radius) ** 2) continue;
       a.hits.add(t);
-      strike(g, id, t, blow(sw.damage, sw.poise, false), from);
+      strike(g, id, t, blow(sw.damage, sw.poise, false, sw), from);
     }
   }
 }
