@@ -69,7 +69,7 @@ function coming(count: number): { one(): void; over(): void; readonly wait: Comi
 
 /**
  * Begins all of it. `near`: the grounds of the realms that will be about the investigator (render/groundsSent.ts realmsAbout), which the menu waits for as it does for
- * every surface that is painted. 2027-01-01: the photographed grounds of all the others are read behind it, before the far silhouettes: each is a fifth of a second's work
+ * every surface that is painted. 2027-01-01: the photographed grounds of all the others are read behind it, before the windows and doors (`openings`): each is a fifth of a second's work
  * for a thread, and the menu would stand waiting for lands that are hours away. One wanted sooner is painted, and put right when it comes (`keepTexture`).
  */
 export function makeAhead(near: Iterable<TextureKind> = []): { readonly surfaces: Coming; readonly bodies: Coming } {

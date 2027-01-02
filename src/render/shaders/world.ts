@@ -951,7 +951,7 @@ ${FIGURE_STONE_FRAG}
     if (pm > 0.01) {
       bool second = tileRow > 0.5;
       vec4 slot = second ? uReliefSlot[5] : uReliefSlot[2];
-      if (tileRow > -0.5) bombed = patchCombed(); // (the two of a pair are the land's own matter: they never repeat)
+      bombed = tileRow > -0.5 ? patchCombed() : -2.0 - uPatch.z; // (the two of a pair are the land's own matter: they never repeat)
       vec3 patchTex = sampleMap(uMap3, uv * 0.9 + vec2(0.31, 0.57), gx * 0.9, gy * 0.9, slot, reliefKey * 0.9, slotRel, slotH);
       pm = heightShareAbout(pm, relH, relMean, slotH, reliefK > 0.0 ? reliefMean(slot) : 1.0); // (2026-12-21, the review: a patch lies in the ground's hollows first)
       tex = mix(tex, patchTex, pm);

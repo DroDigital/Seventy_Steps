@@ -2,7 +2,8 @@
  * The grounds of the realms about one, given to the graphics card before any of them is seen (2027-01-01; docs/GROUNDS.md). A photographed ground is four
  * megabytes and a pair of them eight, and a realm wears four or five such pictures: left to the first sight of its land, they all went in the one frame. So a realm
  * that the land about one is soon to be built of has its own sent one at a time, a frame apart, a pair's two pictures laid together in a frame of their own.
- * What is not near is not sent, and takes none of the card's memory. Render only.
+ * What is not near is not sent; and what one has been gone from for a while is taken from the card again (2027-01-02: it was kept for good, and a game that
+ * went through every realm held a quarter of a gigabyte of grounds). Render only.
  */
 import type * as THREE from 'three';
 import { REGIONS } from '../data/regions';
@@ -16,6 +17,7 @@ import { createTexture, pairTexture } from './worldMaterial';
 const AHEAD = 1.5; // chunks past the farthest that is built, at which a realm is looked for
 const WAYS = 8;
 const EVERY = 20; // frames between one look about and the next
+const GONE = 90; // looks (half a minute) after which a realm that is no longer near has its pictures let go
 
 /** The pictures `region` is drawn with, each made when it is asked for. */
 function picturesOf(region: NonNullable<ReturnType<typeof realmAt>>): [key: string, make: () => THREE.Texture][] {
@@ -54,18 +56,35 @@ export interface GroundsSent {
 }
 
 export function createGroundsSent(renderer: Pick<THREE.WebGLRenderer, 'initTexture'>): GroundsSent {
-  const known = new Set<string>(); // realms and pictures already asked for
-  const waiting: (() => THREE.Texture)[] = [];
+  const known = new Map<string, { away: number; keys: readonly string[] }>(); // the realms whose pictures were asked for, how many looks they have not been near, and what they wear
+  const worn = new Map<string, THREE.Texture | null>(); // the pictures asked for; null: not yet sent
+  const waiting: { key: string; make: () => THREE.Texture }[] = [];
   let made: THREE.Texture | undefined;
   let frame = 0;
   const lookAbout = (x: number, z: number): void => {
+    for (const r of known.values()) r.away++;
     for (const region of realmsAbout(x, z)) {
-      if (known.has(`realm ${region.id}`)) continue;
-      known.add(`realm ${region.id}`);
-      for (const [key, make] of picturesOf(region)) {
-        if (known.has(key)) continue;
-        known.add(key);
-        waiting.push(make);
+      const was = known.get(region.id);
+      if (was) {
+        was.away = 0;
+        continue;
+      }
+      const pictures = picturesOf(region);
+      known.set(region.id, { away: 0, keys: pictures.map(([key]) => key) });
+      for (const [key, make] of pictures) {
+        if (worn.has(key)) continue;
+        worn.set(key, null);
+        waiting.push({ key, make });
+      }
+    }
+    for (const [id, { away, keys }] of known) if (away > GONE) {
+      known.delete(id);
+      for (const key of keys) {
+        if ([...known.values()].some((r) => r.keys.includes(key))) continue;
+        worn.get(key)?.dispose(); // (the card's copy: it is sent again if it is drawn again)
+        worn.delete(key);
+        const k = waiting.findIndex((w) => w.key === key);
+        if (k >= 0) waiting.splice(k, 1);
       }
     }
   };
@@ -76,7 +95,10 @@ export function createGroundsSent(renderer: Pick<THREE.WebGLRenderer, 'initTextu
         if (made) {
           renderer.initTexture(made);
           made = undefined;
-        } else made = waiting.shift()?.();
+        } else {
+          const next = waiting.shift();
+          if (next) worn.set(next.key, (made = next.make()));
+        }
       } while (all && (made || waiting.length > 0));
     },
   };

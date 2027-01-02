@@ -4,7 +4,7 @@
  * first lies where the land's own noise is high; the other where it is low, and wherever the land is steep, so a hillside shows its bones.
  */
 export const PATCHES_GLSL = /* glsl */ `
-uniform vec4 uPatch; // where the first begins in the noise (2: nothing lies over the ground) and how soft its edge is (with 1 more if the first is combed one way, and 2 if the second is: bombed); the other: below what of the noise it lies (-2: there is none), and how much of that a slope adds
+uniform vec4 uPatch; // where the first begins in the noise (2: nothing lies over the ground) and how soft its edge is (with 1 more if the first is combed one way, and 2 if the second is: bombed); the other: below what of the noise it lies (-2 and less: there is none, and by how much less, how the one there is hides that it is a tile: 'bombed'), and how much of that a slope adds
 bool patched() { return uPatch.x < 1.5; }
 float tileRow = -1.0; // which of a picture's two tiles is read (-1: it has but one)
 

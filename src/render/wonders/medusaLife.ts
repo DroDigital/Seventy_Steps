@@ -62,6 +62,14 @@ export interface Seen {
   me: V3; // his feet
   still: number; // seconds he has stood still
   peace: number; // 1: nobody fights here; 0: they do
+  other?: V3; // in local co-op, the companion's feet, while they stand
+}
+
+/** How far (x, z) is from whoever of the two is the nearer, and where that one stands: what lets nobody come near asks for both. */
+export function nearer(seen: Seen, x: number, z: number): { at: V3; off: number } {
+  const mine = Math.hypot(x - seen.me.x, z - seen.me.z);
+  const theirs = seen.other ? Math.hypot(x - seen.other.x, z - seen.other.z) : Infinity;
+  return theirs < mine ? { at: seen.other!, off: theirs } : { at: seen.me, off: mine };
 }
 
 const between = (rng: Rng, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * rng();
@@ -146,7 +154,8 @@ export function drift(c: Company, dt: number, time: number, seen: Seen, told: To
     const turn = c.great ? 0 : time * 0.03 * c.way;
     let [gx, gz] = [cx + Math.sin(m.place.a + turn) * m.place.r, cz + Math.cos(m.place.a + turn) * m.place.r];
     let over = m.over + 0.35 * m.size * Math.sin(time * 0.17 + m.chance * 40);
-    const [hx, hz] = [m.x - me.x, m.z - me.z];
+    const by = m.looks ? me : nearer(seen, m.x, m.z).at;
+    const [hx, hz] = [m.x - by.x, m.z - by.z];
     const off = Math.hypot(hx, hz) || 1e-3;
     if (m.looks) { // round him, at the height of his face
       const at = Math.atan2(hx, hz) + 0.35 * c.way;

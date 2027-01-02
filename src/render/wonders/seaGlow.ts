@@ -24,6 +24,7 @@ export function createSeaGlow(g: Game, flecks: Flecks): Wonder {
   const steps = new Map<number, { x: number; z: number; owed: number }>();
   const eye = { x: 0, z: 0 };
   let on = 0; // how much of it there is: it comes up as they come to this coast, and goes as they leave it
+  let was: V3 | null = null; // where they stood a moment ago
   const wade = (x: number, z: number, vx: number, vz: number, pace: number): void => {
     if (sparks.length > S.most) return;
     sparks.push({ x, z, vx: 0, vz: 0, age: 0, life: 2.6, half: 0.4, grow: 1.1, strong: 0.5 + 0.5 * pace, sheen: true, seed: Math.random(), up: 0, vy: 0 });
@@ -53,6 +54,9 @@ export function createSeaGlow(g: Game, flecks: Flecks): Wonder {
     places: shore,
     update(f, here) {
       const night = 0.5 + 0.5 * f.dark;
+      const leapt = was && Math.hypot(f.seen.me.x - was.x, f.seen.me.z - was.z) > 30; // (by a gate, or on a journey: the sea he comes to is another)
+      was = { ...f.seen.me };
+      if (leapt) on = here ? 1 : 0;
       on = Math.min(1, Math.max(0, on + (here ? f.dt : -f.dt) / S.comes));
       SEA.fire.value.set(...S.tint).multiplyScalar(S.sea * on * night);
       if (!here) {

@@ -80,7 +80,6 @@ export function geometryOf(c: Cut, radius: number): THREE.BufferGeometry {
   return geo;
 }
 
-/** A plant's points as the builders lay them, for the program that is asked for ahead (render/kindsAhead.ts). */
 /** What of some plants' points throws the moon's shadow (`casts`; all, when it is not said): the same points, by the numbers that shadow's shader reads. */
 export function thrownOf(geo: THREE.BufferGeometry, casts?: Cut['casts']): THREE.BufferGeometry {
   const thrown = new THREE.BufferGeometry();
@@ -90,6 +89,7 @@ export function thrownOf(geo: THREE.BufferGeometry, casts?: Cut['casts']): THREE
   return thrown;
 }
 
+/** A plant's points as the builders lay them, for the program that is asked for ahead (render/kindsAhead.ts). */
 export const plantPoints = (): THREE.BufferGeometry => geometryOf({ place: new Int16Array(12), root: new Int16Array(12), uv: new Uint16Array(6), normal: new Int8Array(12), tint: new Uint8Array(12), wind: new Uint8Array(12), index: new Uint16Array(3), casts: new Uint16Array(3), count: 3, plants: 1, low: 0, high: 1 }, 1);
 /** And three that lie as its shadow's do. */
 export const plantShadowPoints = (): THREE.BufferGeometry => thrownOf(plantPoints(), new Uint16Array(3));

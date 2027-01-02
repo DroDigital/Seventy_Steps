@@ -5,15 +5,18 @@
  */
 
 import type * as THREE from 'three';
+import { COOP } from '../../data/coopTuning';
 import { PLANTED } from '../../data/plantings';
 import { isAbsent, isUnroused, type Game } from '../../systems/components';
+import { companionStanding } from '../../systems/coop';
 import { CLEARINGS } from '../shaders/planted';
 import { plantUniforms } from './material';
 
 const HIGH = 20; // metres: as high as it may grow
 const F = PLANTED.fight;
 const LEFT = 0.9; // metres about what was left lying
-const LENS = 12; // metres: farther from him than this it is no lens of his
+const LENS = 12; // metres: farther from him than this it is no lens of his...
+const SHARED = 12 + COOP.frame.most + COOP.frame.lean * 12; // ...but the one lens of two stands off as they part (systems/coop.ts `shareCamera`)
 
 /** How high a plant may stand at (x, z), as the shader has it (the lens's own way apart). */
 export function capAt(x: number, z: number): number {
@@ -97,8 +100,16 @@ export function createClearings(g: Game): Clearings {
         slot.set(s.x, s.z, s.r, PLANTED.seen.tall + 4 * far * far);
       });
       const e = camera.matrixWorld.elements;
-      const away = Math.hypot(e[12]! - mx, e[14]! - mz);
-      plantUniforms.uPlantLens.value.set(mx, mz, away < LENS ? e[12]! : mx, away < LENS ? e[14]! : mz);
+      const mate = companionStanding(g) ? c.transform.get(g.coop!.seat.id) : undefined;
+      const most = mate ? SHARED : LENS;
+      const line = (at: THREE.Vector4, x: number, z: number): void => {
+        const his = Math.hypot(e[12]! - x, e[14]! - z) < most;
+        at.set(x, z, his ? e[12]! : x, his ? e[14]! : z);
+      };
+      const [one, other] = plantUniforms.uPlantLens.value;
+      line(one!, mx, mz);
+      if (mate) line(other!, mate.prev.x + (mate.pos.x - mate.prev.x) * alpha, mate.prev.z + (mate.pos.z - mate.prev.z) * alpha);
+      else other!.set(mx, mz, mx, mz);
     },
   };
 }

@@ -162,7 +162,9 @@ function about(cx: number, cz: number): { props: Prop[]; ways: ReturnType<typeof
 
 /** What of a chunk shines, as a list of what has still to be worked out (a tree's limbs are some thousandths of a second's work). */
 export function* shiningIn(cx: number, cz: number, def: WoodShineDef): Generator<Shining | null, void> {
-  const mine = chunkContent(cx, cz).props.filter((p) => mayShine(p, def));
+  const here = chunkContent(cx, cz);
+  if (here.region?.id !== def.region) return; // (the wood over the border is another's)
+  const mine = here.props.filter((p) => mayShine(p, def));
   if (!mine.length) return;
   const { props, ways } = about(cx, cz);
   for (const p of mine) {
@@ -195,6 +197,7 @@ export function createWoodShine(scene: THREE.Object3D, lights: GlowLights, kind:
   return {
     names: [name],
     regions: [def.region],
+    reach: def.near,
     places: () => [...chunks.values()].flatMap((c) => c.all).map((s) => s.troops[0]!.light),
     update(f, here) {
       shelves.begin();

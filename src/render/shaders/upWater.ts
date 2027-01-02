@@ -176,6 +176,8 @@ void main() {
     float stop = own.y < ${f(U.stops)} && part == 0 || great && part == 0 ? 1.0 : 0.0;
     float at = ${range(U.stopAt, 'fract(own.x * 9.0)')}, last = ${range(U.stopFor, 'fract(own.y * 23.0)')};
     float when = sqrt(2.0 * at / ${f(U.pull)});
+    last = min(last, every - gathers - when - 2.0); // (it has time left to go on up, and out of sight)
+    if (last < 0.8) stop = 0.0;
     float hung = stop * smoothstep(when, when + 0.35, t) * (1.0 - smoothstep(when + last, when + last + 0.35, t));
     vec2 way = flown(t - stop * heldBack(t, when, last));
     if (way.x > high) return;
@@ -184,7 +186,7 @@ void main() {
     p = foot + up * (way.x + size * 1.3 - 0.05 * hung * (t - when));
     float drift = way.x * 0.012;
     p.xz += drift * vec2(sin(t * 2.1 + chance * 50.0), cos(t * 1.7 + chance * 31.0)) + hung * size * 0.25 * vec2(sin(uTime * 2.3 + chance * 9.0), cos(uTime * 1.9 + chance * 7.0));
-    shown = 1.0 - smoothstep(0.55 * high, high, way.x);
+    shown = (1.0 - smoothstep(0.55 * high, high, way.x)) * (1.0 - smoothstep(every - 0.7, every - 0.05, s)); // (and none is there any more when the next begins)
   }
   vec4 mv = viewMatrix * vec4(p, 1.0);
   float metres = -mv.z;

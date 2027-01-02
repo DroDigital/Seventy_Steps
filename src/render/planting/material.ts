@@ -14,7 +14,7 @@ import { sheetOf } from './sheets';
 
 export const plantUniforms = {
   uPlantClear: { value: Array.from({ length: CLEARINGS }, () => new THREE.Vector4(0, 0, 0, 20)) },
-  uPlantLens: { value: new THREE.Vector4() },
+  uPlantLens: { value: [new THREE.Vector4(), new THREE.Vector4()] },
   uPlantFocus: { value: new THREE.Vector3(0, 0, 1) },
 };
 

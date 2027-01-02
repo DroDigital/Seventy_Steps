@@ -1,8 +1,8 @@
 /**
  * Ghosts of the game's own creatures (2026-12-31; shaders/ghostBody.ts): a creature's baked model, posed by its own clips through its own player (render/models/modelPlayer.ts), its skirts and
  * its loose parts swinging as they do on the living one, drawn as a thing one sees through. What a ghost needs is made when its land is entered and let go of when it is left: the model is
- * the one the creature itself is drawn from, and is only read here if nobody has read it. Its programs are made with the world's (render/programsAhead.ts), by a shape of three points that
- * stands in the meshes until then. Render only.
+ * the one the creature itself is drawn from, and is only read here if nobody has read it. Its programs are made while the title is read, with all that stands in the scene (`compile`, main.ts), by a
+ * shape of three points that stands in the meshes until then. Render only.
  */
 
 import * as THREE from 'three';

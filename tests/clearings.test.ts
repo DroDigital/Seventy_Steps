@@ -77,7 +77,7 @@ describe('the growth about a fight', () => {
 
   it('leaves the way between the lens and the investigator, and no lens that is far from him', () => {
     const { me, pass, camera } = setup();
-    const lens = plantUniforms.uPlantLens.value;
+    const lens = plantUniforms.uPlantLens.value[0]!;
     const said = (): number[] => [lens.x, lens.y, lens.z, lens.w];
     pass(0.05);
     [me.x, me.z, me.x, me.z - 5].forEach((n, k) => expect(said()[k]).toBeCloseTo(n, 2));

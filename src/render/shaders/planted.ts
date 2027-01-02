@@ -18,7 +18,7 @@ export const CLEARINGS = 8;
 export const PLANTED_PLACE = /* glsl */ `
 attribute vec4 aRoot; // the plant's foot, in its mesh's own units, and how tall it stands (millimetres)
 uniform vec4 uPlantClear[${CLEARINGS}]; // where it is laid low: x, z, how far about, and to what height (as high as it may grow: not at all)
-uniform vec4 uPlantLens; // from the lens to the investigator: where he stands (x, z), and where the lens does
+uniform vec4 uPlantLens[2]; // from the lens to the investigator: where he stands (x, z), and where the lens does; and to the one who goes with him
 uniform vec4 uPlantBand; // this drawing's near edge and how wide its dissolving is, its far edge and how wide that is (metres from uPlantFocus)
 uniform vec3 uPlantFocus; // the middle of what is drawn (x, z); and how much of it there is at all (0..1)
 // How high a plant may stand at p, and the way it is laid.
@@ -36,10 +36,11 @@ float plantCap(vec2 p, out vec2 way) {
       way = d / max(r, 0.2);
     }
   }
-  vec2 from = uPlantLens.zw;
-  vec2 to = uPlantLens.xy - from;
-  float len = length(to);
-  if (len > 0.5) { // what stands between the lens and him
+  for (int i = 0; i < 2; i++) { // what stands between the lens and him
+    vec2 from = uPlantLens[i].zw;
+    vec2 to = uPlantLens[i].xy - from;
+    float len = length(to);
+    if (len <= 0.5) continue;
     vec2 dir = to / len;
     vec2 d = p - from;
     float along = dot(d, dir);
@@ -88,7 +89,7 @@ bool plantedAt(inout vec3 at, vec3 facing, out float gust) {
   vec4 wp = vec4(at, 1.0);
   wp.xyz += windMove(wp.xyz, sway, vec4(aWind.x, aWind.y * stand, aWind.zw), facing, uWind, gust);
   // A body going through it, and the lane one has gone by: a great stem leans from it, a leaf gives way.
-  float soft = 1.0 - 0.6 * smoothstep(1.3, 2.6, tall);
+  float soft = (1.0 - 0.6 * smoothstep(1.3, 2.6, tall)) * step(0.02, tall); // (what climbs is fast to its wall, and says so by standing a centimetre tall: render/planting/stamp.ts, its firm ones)
   vec2 away = vec2(0.0);
   float bent = 0.0;
   for (int i = 0; i < ${BODY_PUSH.slots}; i++) {

@@ -82,7 +82,7 @@ function meets(shape: Float32Array, from: V3, dir: V3, far: number): { at: V3; o
 const STEP = 0.34; // metres from one of a stem's points to the next
 
 /** The stems that climb a thing by its own shape: `across` them from `a`'s way, each as high as the mass is there. */
-function waysUp(shape: Float32Array, p: Prop, tall: number, many: number, r: Rng): Way[] {
+function* waysUp(shape: Float32Array, p: Prop, tall: number, many: number, r: Rng): Generator<void, Way[]> {
   const round = p.kind === 'pillar' || p.kind === 'tree' || p.kind === 'rock';
   const out: Way[] = [];
   const broad = Math.max(p.w, p.d, 0.2);
@@ -111,6 +111,7 @@ function waysUp(shape: Float32Array, p: Prop, tall: number, many: number, r: Rng
       ways.push(hit.out);
     }
     if (line.length > 1) out.push({ line, out: ways });
+    yield;
   }
   return out;
 }
@@ -227,12 +228,12 @@ export function* climbersJob(cx: number, cz: number, done: (meshes: THREE.Mesh[]
       const tall = Math.min(p.h * 0.94, up.tall[0] + (up.tall[1] - up.tall[0]) * r());
       const form = family.forms[up.form];
       if (!form?.drape) throw new Error(`${region}: ${up.form} cannot climb`);
-      const ways = p.kind === 'house' ? (up.rich ? waysOverHouse(p, tall, up.rich, r) : waysOfHouse(p, tall, r)) : waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
+      const ways = p.kind === 'house' ? (up.rich ? waysOverHouse(p, tall, up.rich, r) : waysOfHouse(p, tall, r)) : yield* waysUp(shapeOf(p, region), p, tall, p.kind === 'tree' ? 2 + Math.floor(r() * 2) : Math.min(7, 2 + Math.round(Math.max(p.w, p.d) * 2.2)), r);
       for (const w of ways) {
         const q = plotAt(p.x, p.z);
         q.plot.drape(form, w.line.map(world), w.out.map(turned), r);
+        yield;
       }
-      yield;
     }
     if (p.kind !== 'tree') continue;
     const kind = climbs.down.find(((t) => (d: Climbs['down'][number]) => (t -= d.share) < 0)(r()));

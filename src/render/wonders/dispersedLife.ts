@@ -11,7 +11,7 @@ import { surface } from '../../world/terrain';
 import { chunkOf } from '../../world/worldMap';
 import { chunksWithin } from './beds';
 import { bears, gapAt, type Solids } from './footing';
-import type { Seen } from './medusaLife';
+import { nearer, type Seen } from './medusaLife';
 
 export interface Shade {
   x: number;
@@ -83,7 +83,7 @@ export function shadesAt(rng: Rng, w: Solids, me: { x: number; z: number }, ahea
 export function pass(o: Shade, dt: number, seen: Seen, closing: number): boolean {
   const D = DISPERSED;
   o.age += dt;
-  const off = Math.hypot(o.x - seen.me.x, o.z - seen.me.z);
+  const { off } = nearer(seen, o.x, o.z);
   const startled = off - Math.max(0, closing) * 0.55 < D.shy || seen.peace < 0.95;
   const walked = o.age - D.gathers;
   if (o.frays < 0 && (walked > o.walks || startled)) {

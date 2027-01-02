@@ -93,6 +93,7 @@ export interface LifeParts {
   skyline: Skyline; // the far silhouettes, given a false one by a failing mind (round 26)
   particles: Particles; // dust and grit (round 26: what a colossus throws up)
   lights: WorldLights; // the fires that give off smoke and embers (round 79)
+  cap: () => number; // how much of what a failing mind does may be shown (Settings: FX intensity, reduced motion)
   ground: GroundFx; // the marks on the ground, where a bolt of lightning leaves its scar and a ring of light warns of it (round 52)
   beams: Beams; // whose ribbons draw a bolt of lightning
   creatures: { presence: BossPresence; painted: ReadonlyMap<Entity, number>; figure(id: Entity): { bottom: number; top: number } | undefined }; // a horror's phase and voice, and where its painted body stands (round 83: its aura and footfalls)
@@ -152,7 +153,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const aura = createCreatureAura(g, parts.particles, parts.creatures.figure, parts.creatures.presence); // what the great ones give off
   const bossAuras = createBossAuras(scene, g, parts.creatures.figure, parts.creatures.painted, parts.creatures.presence);
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
-  const wonders = createWonders(scene, g, audio, splash); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
+  const wonders = createWonders(scene, g, audio, splash, parts.cap); // 2026-12-31: the medusae of the Dreamlands, and what there is to be looked at in every other realm
   return {
     fauna,
     wonders,

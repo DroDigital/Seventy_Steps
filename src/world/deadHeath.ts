@@ -8,14 +8,18 @@ import { ELMO } from '../data/wonders';
 import { worldLayout } from './placements';
 import type { Prop } from './props';
 
-/** Gives the trees about the Colour's well, among `props` of its realm, a dead one's form. */
+const DEAD: ReadonlySet<string> = new Set(['dead', 'blasted', 'snag']);
+
+/** Gives the trees about the Colour's well, among `props` of its realm, a dead one's form; one that was planted as its own kind (Nahum's orchard: world/groves.ts) only where every tree is dead. */
 export function deadenHeath(region: string, props: readonly Prop[]): void {
   const well = worldLayout().arenas.find((a) => a.region === region && a.bosses.includes(ELMO.boss));
   if (!well) return;
   const { all, none } = ELMO.dead;
   for (const p of props) {
-    if ((p.kind !== 'tree' && p.kind !== 'pine') || p.form) continue;
-    const chance = (none - Math.hypot(p.x - well.x, p.z - well.z)) / (none - all);
+    if ((p.kind !== 'tree' && p.kind !== 'pine') || (p.form && DEAD.has(p.form))) continue;
+    const off = Math.hypot(p.x - well.x, p.z - well.z);
+    if (p.form && off >= all) continue;
+    const chance = (none - off) / (none - all);
     const own = ((Math.abs(p.seed) * 0.6180339887) % 1);
     if (own < chance) p.form = p.kind === 'pine' ? 'snag' : own * 97 % 1 < 0.6 ? 'dead' : 'blasted'; // (a dead one has twice a blasted one's twigs)
   }

@@ -104,6 +104,7 @@ function createButterflies(scene: THREE.Object3D, name: string, plumage: Plumage
   return {
     names: [name],
     regions: [way.region],
+    reach: way.near,
     places: () => [...companies.values()].flatMap((c) => (c && c.fliers.length ? [{ ...c.fliers[0]!.seat }] : [])),
     call() {
       for (const c of companies.values()) for (const f of c?.fliers ?? []) f.wait = Math.min(f.wait, 3 * f.seed);

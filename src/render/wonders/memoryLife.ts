@@ -8,7 +8,7 @@ import type { Rng } from '../../core/rng';
 import { CITY_MEMORY } from '../../data/wondersFar';
 import { surface } from '../../world/terrain';
 import { bears, gapAt, type Solids } from './footing';
-import type { Seen } from './medusaLife';
+import { nearer, type Seen } from './medusaLife';
 
 export interface Walker {
   x: number;
@@ -147,7 +147,7 @@ export function remember(v: Vision, dt: number, seen: Seen): boolean {
   if (v.over >= 0) v.over += dt * (calm ? 1 : 2.5);
   if (v.over > C.goes) return false;
   const going = v.over < 0 ? 1 : 1 - v.over / C.goes;
-  const off = (p: { x: number; z: number }): number => Math.hypot(p.x - seen.me.x, p.z - seen.me.z);
+  const off = (p: { x: number; z: number }): number => nearer(seen, p.x, p.z).off;
   if (!v.turned && v.age > v.stays * C.turns) {
     v.turned = true;
     const it = v.walkers.filter((o) => o.near < 0.05 && off(o) > C.shy[1] + 0.5).sort((p, q) => off(p) - off(q))[0];

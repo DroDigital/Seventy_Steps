@@ -10,6 +10,7 @@ import { rgbToHsv, type Rgb } from '../src/render/palette';
 import { anomalyNear } from '../src/render/shaders/lightKeep';
 import { blown } from '../src/render/windField';
 import { worldUniforms } from '../src/render/worldMaterial';
+import { SEA } from '../src/render/sea';
 import { spotsOf } from '../src/render/wonders/beds';
 import { createElmo, hueAt, surgeAt } from '../src/render/wonders/elmo';
 import { FLECK, type Flecks } from '../src/render/wonders/flecks';
@@ -17,7 +18,7 @@ import type { GlowLights } from '../src/render/wonders/glowLights';
 import { darkOver, newPass, shineOf } from '../src/render/wonders/growthWays';
 import { CREATURE_SETS } from '../src/data/creatureSets';
 import { createWonders, fought, skyOf } from '../src/render/wonders/index';
-import { companyAt, drift, type Company, type Medusa, type Seen, squaresAbout } from '../src/render/wonders/medusaLife';
+import { companyAt, drift, type Company, type Medusa, nearer, type Seen, squaresAbout } from '../src/render/wonders/medusaLife';
 import { createMedusaRing, noteOf } from '../src/render/wonders/medusaRing';
 import { createSpores } from '../src/render/wonders/spores';
 import { createSwarms, flashAt, swarmAt } from '../src/render/wonders/swarms';
@@ -33,7 +34,7 @@ import { worldLayout } from '../src/world/placements';
 import { roadShare, regionPlan } from '../src/world/regionPlan';
 import { segmentDistance } from '../src/world/roads';
 import { surface } from '../src/world/terrain';
-import { chunkOf, regionAt } from '../src/world/worldMap';
+import { chunkOf, regionAt, regionRect } from '../src/world/worldMap';
 
 // 2026-12-31: the realms' living wonders (docs/SKIES.md, Part II). What can be said of them without a picture: that they keep to their bounds, that none shines in a hue that means an anomaly,
 // that none stands in a wall, and that all of them give way to a fight.
@@ -230,7 +231,7 @@ describe('what shines in a wood', () => {
   });
 
   it('sits on the wood that is really there, on the side it is seen from', () => {
-    for (const [kind, x, z] of [['foxfire', 81, 987], ['foxfire', 177, 412], ['oaks', -72, 3664], ['oaks', -184, 3728]] as const) {
+    for (const [kind, x, z] of [['foxfire', 81, 987], ['foxfire', 177, 812], ['oaks', -72, 3664], ['oaks', -184, 3728]] as const) {
       const def = WOOD_SHINE[kind];
       const some: Shining[] = [];
       for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const s of shiningIn(chunkOf(x) + i, chunkOf(z) + j, def)) if (s) some.push(s);
@@ -456,5 +457,79 @@ describe('all of them', () => {
     }
     for (const h of heard) expect(Object.keys((CREATURE_SETS as Record<string, object>)[h.split('.')[0]!]!), h).toContain(h.split(/[.:]/)[1]);
     expect(scene.children.length).toBe(before);
+  });
+
+  it('what is of a place is there for one who looks over the border at it, and is not when the land is not seen at all', () => {
+    const scene = new THREE.Scene();
+    const g = createWorldGame({ demo: false } as never);
+    const wonders = createWonders(scene, g, { sampleAt: () => false, recipe: () => false, beast: () => undefined }, { plop: () => {}, seethe: () => {} });
+    const camera = new THREE.PerspectiveCamera();
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const [x, z] = [-348, 508]; // (Arkham's side: Dunwich begins at z 512)
+    expect(regionAt(x, z)?.id).toBe('arkham');
+    [at.x, at.y, at.z] = [x, surface(x, z), z];
+    camera.position.set(x, at.y + 1.7, z);
+    g.overworld!.region = 'arkham';
+    for (let t = 0; t < 12; t += 0.1) wonders.update(camera, 100 + t, false);
+    const seen = wonders.places();
+    for (const name of ['marsh', 'fireflies']) {
+      expect(seen[name]!.length, name).toBeGreaterThan(0);
+      for (const p of seen[name]!) expect(regionAt(p.x, p.z)?.id).not.toBe('arkham');
+    }
+    wonders.update(camera, 112, true);
+    expect(wonders.places().marsh).toEqual([]);
+  }, 60_000);
+
+  it("Vermont's foxfire is on Vermont's wood alone", () => {
+    const r = regionRect(getRegion('vermont')!);
+    for (let cx = chunkOf(r.x0) - 2; cx <= chunkOf(r.x1) + 1; cx++) for (let cz = chunkOf(r.z0) - 2; cz <= chunkOf(r.z0) + 1; cz++) {
+      if (chunkContent(cx, cz).region?.id === 'vermont') continue;
+      expect([...shiningIn(cx, cz, WOOD_SHINE.foxfire)]).toEqual([]);
+    }
+  });
+
+  it('a failing mind shows no more of what was always there than the setting for it allows', () => {
+    const g = createWorldGame({ demo: false } as never);
+    const inked = (cap: number): number => {
+      const wonders = createWonders(new THREE.Scene(), g, { sampleAt: () => false, recipe: () => false, beast: () => undefined }, { plop: () => {}, seethe: () => {} }, () => cap);
+      const camera = new THREE.PerspectiveCamera();
+      const at = g.ecs.c.transform.get(g.player.id)!.pos;
+      camera.position.set(at.x, at.y + 1.7, at.z);
+      g.mind.sanity = 0;
+      g.overworld!.region = regionAt(at.x, at.z)!.id;
+      for (let t = 0; t < 30; t += 0.1) wonders.update(camera, 100 + t, false);
+      return wonders.places().ink!.length;
+    };
+    expect(inked(1)).toBeGreaterThan(0);
+    expect(inked(0.25)).toBe(0);
+    expect(inked(0)).toBe(0);
+  }, 60_000);
+
+  it('the sea that burns is Innsmouth\'s: a journey does not carry it along, and a border crossed on foot lets it sink', () => {
+    const g = createWorldGame({ demo: false } as never);
+    const wonders = createWonders(new THREE.Scene(), g, { sampleAt: () => false, recipe: () => false, beast: () => undefined }, { plop: () => {}, seethe: () => {} });
+    const camera = new THREE.PerspectiveCamera();
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const stand = (region: string, x: number, z: number, from: number, long: number): number => {
+      g.overworld!.region = region;
+      [at.x, at.y, at.z] = [x, surface(x, z), z];
+      camera.position.set(x, at.y + 1.7, z);
+      for (let t = 0; t <= long; t += 0.1) wonders.update(camera, from + t, false);
+      return SEA.fire.value.z;
+    };
+    const full = stand('innsmouth', 1046, 714, 100, 12);
+    expect(full).toBeGreaterThan(0);
+    const beside = stand('hub', 1046 - 20, 714, 113, 1);
+    expect(beside).toBeGreaterThan(0);
+    expect(beside).toBeLessThan(full);
+    expect(stand('rlyeh', 1300, 2300, 115, 0)).toBe(0);
+  }, 60_000);
+
+  it('whoever of the two is the nearer is kept away from', () => {
+    const me = { x: 0, y: 0, z: 0 };
+    expect(nearer({ me, still: 0, peace: 1 }, 3, 4)).toEqual({ at: me, off: 5 });
+    const other = { x: 3, y: 0, z: 3 };
+    expect(nearer({ me, still: 0, peace: 1, other }, 3, 4)).toEqual({ at: other, off: 1 });
+    expect(nearer({ me, still: 0, peace: 1, other }, -1, 0).at).toBe(me);
   });
 });

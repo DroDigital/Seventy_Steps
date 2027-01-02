@@ -69,6 +69,7 @@ export function createSwarms(flecks: Flecks, lights: GlowLights): Wonder {
   return {
     names: ['fireflies'],
     regions: [S.region],
+    reach: S.near,
     places: () => [...about.values()].filter((s): s is Swarm => !!s).map((s) => ({ x: s.x, y: s.y + 1, z: s.z })),
     update(f, here) {
       if (!here) {

@@ -62,6 +62,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/bodyTuning.ts', decl: 'COLD', shape: 'properties', keep: regions },
   { file: 'src/data/cosmos.ts', decl: 'COSMOS', shape: 'properties', keep: regions },
   { file: 'src/data/coverKinds.ts', decl: 'REGION_COVER', shape: 'properties', keep: regions },
+  { file: 'src/data/underfoot.ts', decl: 'UNDERFOOT', shape: 'properties', keep: (id) => DEMO_LANDS.includes(id) }, // (2027-01-02: and what it is to a foot)
   { file: 'src/render/groundFaces.ts', decl: 'LANDS', shape: 'properties', keep: (id) => DEMO_LANDS.includes(id) }, // (2026-12-23: the ground each realm's open land wears)
   // (2026-12-31: the photographed grounds themselves: what is not in these is neither read by the demo nor shipped with it, tools/demo/assets.ts)
   { file: 'src/data/groundScans.ts', decl: 'DEFS', shape: 'properties', keep: groundKept() },

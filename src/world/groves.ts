@@ -11,7 +11,7 @@ import { grovesOf, liked, PLANTINGS, type Groves, type Solid } from '../data/pla
 import type { RegionDef } from '../data/regions';
 import { standDef } from '../data/stands';
 import { WORLD } from '../data/tuning';
-import { gladeSpot } from './gladeSpots';
+import { gladeSpot, type Glade } from './gladeSpots';
 import { contactsOf, edgeDistance, type Contact } from './groundContact';
 import { inlandWater } from './inlandWater';
 import { offHeart } from './landHeart';
@@ -77,13 +77,31 @@ export function planGroves(region: RegionDef, ground: GroveGround): Prop[] {
   const km2 = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / 1e6;
   const out: Prop[] = [];
   const solid = standing(ground.props);
+  const built = planting.glades ? standing(ground.props) : solid; // (without what is planted here)
   const posts = new Map<string, XZ[]>();
   const cell = (x: number, z: number): string => `${Math.floor(x / 16)},${Math.floor(z / 16)}`;
   for (const s of ground.spawns) posts.set(cell(s.at.x, s.at.z), [...(posts.get(cell(s.at.x, s.at.z)) ?? []), s.at]);
   const glades = planting.glades;
+  const spots = new Map<string, Glade | null>();
+  /** The first of the places square (i, j) looks for its glade at that will do: what plantSheet.ts `gladeOf` asks of it, before any tree of these stands. */
+  const gladeTo = (i: number, j: number): Glade | null => {
+    const known = spots.get(`${i},${j}`);
+    if (known !== undefined) return known;
+    let out: Glade | null = null;
+    for (let n = 0; n < (glades!.tries ?? 1) && !out; n++) {
+      const g = gladeSpot(glades!, i, j, n);
+      if (!g) break;
+      if (regionAt(g.x, g.z)?.id !== region.id || (glades!.off && liked(glades!.off, offHeart(planting, g.x, g.z)) < 0.5) || !ground.open(g.x, g.z, g.r + 1.5) || !built.clear(g.x, g.z, g.r * 0.75)) continue;
+      const y = surface(g.x, g.z);
+      if (y < WORLD.seaLevel + 1 || ground.spawns.some((s) => Math.hypot(s.at.x - g.x, s.at.z - g.z) < g.r + 1)) continue;
+      if ([0, 1, 2, 3, 4, 5].every((k) => Math.abs(surface(g.x + Math.cos(k * 1.047) * g.r, g.z + Math.sin(k * 1.047) * g.r) - y) <= glades!.slope * g.r)) out = g;
+    }
+    spots.set(`${i},${j}`, out);
+    return out;
+  };
   const inGlade = (x: number, z: number): boolean => {
     if (!glades) return false;
-    const g = gladeSpot(glades, Math.floor(x / glades.every), Math.floor(z / glades.every));
+    const g = gladeTo(Math.floor(x / glades.every), Math.floor(z / glades.every));
     return !!g && Math.hypot(x - g.x, z - g.z) < g.r + 1;
   };
   /** Whether something of `half` metres may be rooted here, `apart` from what else stands. */

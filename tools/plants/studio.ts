@@ -180,7 +180,7 @@ async function shoot(s: PlantShot, each?: (frame: number, v: Seen) => void): Pro
   for (let f = 0; f < s.frames; f++) {
     if (f) clock += s.gap / 1000;
     each?.(f, v);
-    plantUniforms.uPlantLens.value.set(...lens);
+    plantUniforms.uPlantLens.value[0]!.set(...lens);
     const t = s.fight < 0 ? -1 : s.fight + (f * s.gap) / 1000;
     plantUniforms.uPlantClear.value[0]!.set(x, z, t < 0 ? 0 : Math.min(9, 0.5 + 15 * t), 0.17 + 2 * Math.exp(-4.5 * Math.max(0, t)));
     light(s, v, f ? 1 : 3, scene);
@@ -418,7 +418,7 @@ async function row(s: { region: string; forms: readonly string[]; tall: number; 
   }
   const away = s.away || Math.max(wide / 2 / Math.tan((s.fov / 2) * D) / (16 / 9), s.tall * 1.2) * 1.06 + Math.max(...row.map((r) => r.half));
   plantUniforms.uPlantFocus.value.set(x, z, 1);
-  plantUniforms.uPlantLens.value.set(0, 0, 0, 0);
+  for (const v of plantUniforms.uPlantLens.value) v.set(0, 0, 0, 0);
   for (const c of plantUniforms.uPlantClear.value) c.z = 0;
   void BANDS;
   const mid = s.up || s.tall * 0.45; // (what the lens looks at, and from how far above it)

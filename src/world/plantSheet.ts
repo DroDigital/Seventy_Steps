@@ -142,6 +142,7 @@ function* creeksOf(x0: number, z0: number): Generator<void, Float32Array> {
   return out;
 }
 
+const ROWS = 6; // of a sheet's seventy-two, worked out in one step
 const spots = new Map<string, Glade | null>();
 /** The glade of square (i, j), if there is one: level ground with nothing built on it, clear of ways, sites and posts. */
 function gladeOf(planting: Planting, i: number, j: number): Glade | null {
@@ -178,12 +179,23 @@ function gladeOf(planting: Planting, i: number, j: number): Glade | null {
 }
 
 export function gladesOver(planting: Planting, r: Rect): Glade[] {
+  const job = gladesJob(planting, r);
+  for (;;) {
+    const step = job.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** The same, one square of them at a time: to look for a glade's place is work. */
+function* gladesJob(planting: Planting, r: Rect): Generator<void, Glade[]> {
   const g = planting.glades;
   if (!g) return [];
   const out: Glade[] = [];
   for (let i = Math.floor(r.x0 / g.every); i <= Math.floor(r.x1 / g.every); i++) for (let j = Math.floor(r.z0 / g.every); j <= Math.floor(r.z1 / g.every); j++) {
+    const known = spots.has(`${planting.region}:${i},${j}`);
     const q = gladeOf(planting, i, j);
     if (q) out.push(q);
+    if (!known) yield;
   }
   return out;
 }
@@ -277,12 +289,18 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   for (const p of near) {
     const b = padBounds(p, 8);
     const court = courts.find((a) => padDistance(p, a.x, a.z) < 0);
-    about(b.x0, b.z0, b.x1, b.z1, 0, (k, x, z) => {
+    const seen = (k: number, x: number, z: number): void => {
+      if (room[k]! <= 0) return;
       const d = padDistance(p, x, z);
       if (d >= 8) return;
       if (court) cap(k, R.court.past * (court.house!.gap({ x, z }) - R.court.clear)); // (the level ground is thirty metres wider than its wall: the land comes back to the wall's foot)
       else cap(k, d < 0.8 ? 0 : R.pad[0] + R.pad[1] * (d - 0.8));
-    });
+    };
+    const end = Math.min(b.z1, z0 + S);
+    for (let z = Math.max(Math.ceil(b.z0), z0); z <= end; z += ROWS) { // (a court's wall is asked for its distance at every point: some rows of them at a time)
+      about(b.x0, z, b.x1, Math.min(end, z + ROWS - 1), 0, seen);
+      if (court) yield;
+    }
   }
   for (const a of courts) { // the way up to its gate
     const { gate, front } = a.house!;
@@ -381,7 +399,9 @@ export function* plantSheetJob(cx: number, cz: number, open: readonly Opening[] 
   const creek = measures(planting, 'creek') ? yield* creeksOf(x0, z0) : null;
   const off = heartOf(planting) ? new Float32Array(size) : null;
   if (off) for (let k = 0; k < size; k++) off[k] = offHeart(planting, x0 + (k % S), z0 + Math.floor(k / S));
-  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, off, solid, glades: gladesOver(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 }) };
+  yield;
+  const glades = yield* gladesJob(planting, { x0: x0 - 14, z0: z0 - 14, x1: x0 + S + 14, z1: z0 + S + 14 });
+  return { cx, cz, x0, z0, planting, y, room, road, shade, wall, over, hollow, creek, off, solid, glades };
 }
 
 /** What a sheet says of a point (written over by each asking: `sampleSheet`). */

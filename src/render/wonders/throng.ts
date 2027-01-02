@@ -18,6 +18,7 @@ import { FLECK, type Flecks } from './flecks';
 import type { GlowLights } from './glowLights';
 import { createBodies, type Build, type Stance } from './throngBodies';
 import { along, arrivesAt, chance, fract, layTown, shareAt, smooth, STEP, wayOf, type Town } from './throngWays';
+import { nearer } from './medusaLife';
 import type { Wonder } from './wonder';
 
 const T = THRONG;
@@ -128,7 +129,7 @@ export function createThrong(scene: THREE.Object3D, flecks: Flecks, lights: Glow
         if (about.size) none();
         return;
       }
-      const [time, dt, { me, peace }] = [f.time, f.dt, f.seen];
+      const [time, dt, { peace }] = [f.time, f.dt, f.seen];
       const share = shareAt(phaseOf(time));
       const from = Math.floor(time / T.every) - 1;
       const to = Math.ceil((time + longest / T.speed) / T.every) + 1;
@@ -161,7 +162,7 @@ export function createThrong(scene: THREE.Object3D, flecks: Flecks, lights: Glow
         w.z = spot.z + w.oz;
         going.push(w);
         // who comes near it, and whether there is a fight
-        const off = Math.hypot(w.x - me.x, w.z - me.z);
+        const { off } = nearer(f.seen, w.x, w.z);
         if (off < T.shuns || peace < 0.6) w.waits = T.after;
         else if (off > T.again) w.waits = Math.max(0, w.waits - dt);
         if (w.waits > 0) {
@@ -192,7 +193,7 @@ export function createThrong(scene: THREE.Object3D, flecks: Flecks, lights: Glow
       }
       bodies.end();
       // the door stands open to them, and is shut to whoever comes up to it
-      const open = peace > 0.6 && share > 0 && Math.hypot(me.x - door.x, me.z - door.z) > T.porch.shuts;
+      const open = peace > 0.6 && share > 0 && nearer(f.seen, door.x, door.z).off > T.porch.shuts;
       opening.value = Math.min(1, Math.max(0, opening.value + (open ? dt / T.porch.opens : -dt / T.porch.closes)));
       lit.value = churched;
       porch.visible = opening.value > 0 && Math.hypot(f.eye.x - door.x, f.eye.z - door.z) < 135;

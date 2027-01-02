@@ -146,6 +146,8 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
     const old = k.meshes![l]!;
     scene.remove(old);
     const mesh = batch(old.geometry, old.material as THREE.Material, Math.max(need, old.instanceMatrix.count * 2));
+    (mesh.instanceMatrix.array as Float32Array).set(old.instanceMatrix.array); // (this frame it draws what the other did, and from the next on all of them)
+    (mesh.instanceColor!.array as Float32Array).set(old.instanceColor!.array);
     old.dispose();
     return (k.meshes![l] = mesh);
   }
@@ -195,8 +197,9 @@ export function createStands(scene: THREE.Object3D, read: (ids: readonly StandId
           place(s, def.high, 1 - Math.max(0, far / reach - STANDING.fade) / (1 - STANDING.fade), mesh, counts[l]!++);
         });
         counts.forEach((c, l) => {
-          const mesh = c > meshes[l]!.instanceMatrix.count ? roomier(k, l, c) : meshes[l]!;
-          mesh.count = Math.min(c, mesh.instanceMatrix.count);
+          const room = meshes[l]!.instanceMatrix.count;
+          const mesh = c > room ? roomier(k, l, c) : meshes[l]!;
+          mesh.count = Math.min(c, room); // (those it had no room for are set down in the next frame)
           mesh.visible = mesh.count > 0;
           mesh.instanceMatrix.needsUpdate = true;
           mesh.instanceColor!.needsUpdate = true;

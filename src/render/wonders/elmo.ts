@@ -69,6 +69,7 @@ export function createElmo(flecks: Flecks, lights: GlowLights): Wonder {
   return {
     names: ['elmo'],
     regions: ['arkham'],
+    reach: ELMO.near,
     places: () => [...trees.values()].filter((t): t is Lit => t !== null).map((t) => ({ x: t.x, y: t.y + t.h * 0.6, z: t.z })),
     update(f, here) {
       if (!here || !well || Math.hypot(f.eye.x - well.x, f.eye.z - well.z) > ELMO.out + ELMO.near) {

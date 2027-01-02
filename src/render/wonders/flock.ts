@@ -164,7 +164,7 @@ export function createFlock(scene: THREE.Object3D, g: Game, audio: Pick<GameAudi
         heard = -lead - 1;
       }
       const next = heard + f.dt;
-      sound(heard, next);
+      sound(heard, Math.min(next, 0)); // (the wings that go up at the first moment are the flight's, above)
       heard = next;
       if (heard >= 0) {
         up = newFlock(roost.home, roost.land, Math.floor(Math.random() * 2 ** 31));

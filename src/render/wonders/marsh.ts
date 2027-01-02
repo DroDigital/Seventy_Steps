@@ -60,6 +60,7 @@ export function createMarsh(scene: THREE.Object3D): Wonder {
   return {
     names: ['marsh'],
     regions: Object.keys(MARSHES),
+    reach: MARSH.near,
     places: () => [...laid.keys()].map(({ x, y, z }) => ({ x, y, z })),
     update(f, here) {
       if (!here) {

@@ -102,15 +102,20 @@ The demo's bare land past its realms (`d_edge` and the rest, docs/DEMO_BUILD.md)
 | `src/render/shaders/patches.ts` | Where each patch lies, said once for the pixels and for the near field's points; and `inRow`, which keeps what is blended at the edge of the one tile of a pair from taking in the other |
 | `src/render/shaders/cartRoad.ts` | What carts have made of a road of earth, for the pixels and for the near field's points |
 | `src/render/terrainMesh.ts` | Lays them on the land |
+| `src/render/groundsSent.ts` | Gives a near realm's pictures to the graphics card before its land is built, one a frame, and takes them back half a minute after the realm is left behind |
+| `src/data/underfoot.ts`, `src/world/groundKind.ts` | What the three grounds of a realm are to a foot, and which of them lies where: the steps, the prints and the dust answer to what is drawn |
 
-Three things to know before changing it:
+Four things to know before changing it:
 
 - **The world shader has no uniform to spare.** Every WebGL2 device gives a fragment shader 224 vectors, and the land drawn near uses all of them
   (`tests/lanternShafts.test.ts` counts). The second patch's relief slot had taken the count to 225, which is a shader that does not link on the least of them. That there is no
   patch at all is therefore told by `uPatch.x` (2: none) and not by a flag of its own.
 - **A ground may be worn before its file has come.** Then the land wears the stand-in, and the file takes its place in the same texture: alone, in every pair
   it is in, and in the relief's atlas (`keepTexture`, `keepForm`). The form once stayed the stand-in's, and turf was lit as the painted grass it had replaced.
-- **A realm's ground in `data/regions.ts` keeps its name** (`grass`, `mud`): it says what is underfoot, what a step sounds like, what it prints and what grows.
+- **A realm's ground in `data/regions.ts` keeps its name** (`grass`, `mud`): it says what grows. What a step sounds like and what it prints is said by `data/underfoot.ts`, for the land's own
+  ground and for both its patches (2027-01-02: ash was heard as rot, and the bare rock of a slope as turf). `tests/groundKind.test.ts` holds it to what `LANDS` draws.
+- **A single patch tells of itself what a pair does**: whether it may be turned about or must lie as it is (`uPatch.z`, below −2). Blocks of black stone had been turned
+  about, and ribs of sand laid across themselves, as the land's own ground is.
 
 ## How it is checked
 

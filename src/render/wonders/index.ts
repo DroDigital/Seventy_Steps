@@ -10,7 +10,9 @@ import type { Weather } from '../../systems/weather';
 import { darkOf, phaseOf } from '../../systems/clock';
 import { hunterBy } from '../hunters';
 import type { Game } from '../../systems/components';
+import { companionStanding } from '../../systems/coop';
 import { madnessOf } from '../../systems/sanity';
+import { regionAt } from '../../world/worldMap';
 import type { GameAudio } from '../audio/gameAudio';
 import type { SplashFx } from '../splashFx';
 import { createCityMemory } from './cityMemory';
@@ -30,6 +32,7 @@ import { createLakeFish } from './lakeFish';
 import { createLotos } from './lotos';
 import { createMarsh } from './marsh';
 import { createMedusae } from './medusae';
+import type { Seen } from './medusaLife';
 import { createPack } from './pack';
 import { createPenguins } from './penguins';
 import { createPigeons } from './pigeons';
@@ -96,7 +99,7 @@ const growing = (scene: THREE.Object3D, lights: GlowLights, flecks: Flecks): rea
   return { names: [kind], regions: [GROWTHS[kind].region], update: (f, here) => view.update(f.eye, f.dt, f.time, f.seen, !here), places: view.places };
 });
 
-export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe' | 'beast'>, water: Pick<SplashFx, 'plop' | 'seethe'>): Wonders {
+export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio, 'sampleAt' | 'recipe' | 'beast'>, water: Pick<SplashFx, 'plop' | 'seethe'>, cap: () => number = () => 1): Wonders {
   let last = -1;
   const lights = createGlowLights(200);
   scene.add(lights.mesh);
@@ -135,7 +138,23 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
     createInkThings(),
   ];
 
-  const seen = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1, region: null as string | null };
+  const seen: Seen & { region: string | null } = { me: { x: 0, y: 0, z: 0 }, still: 0, peace: 1, region: null };
+  const eye = { x: 0, z: 0 };
+  const beside = new Map<number, { x: number; z: number; of: ReadonlySet<string> }>();
+  /** Whether one of these realms is to be seen from where the picture is taken, no farther off than `reach`. */
+  const over = (regions: readonly string[], reach: number): boolean => {
+    const { x, z } = eye;
+    let b = beside.get(reach);
+    if (!b || Math.hypot(b.x - x, b.z - z) > 2) {
+      const of = new Set<string>();
+      for (let k = 0; k < 8; k++) {
+        const r = regionAt(x + Math.cos((k * Math.PI) / 4) * reach, z + Math.sin((k * Math.PI) / 4) * reach);
+        if (r) of.add(r.id);
+      }
+      beside.set(reach, (b = { x, z, of }));
+    }
+    return regions.some((id) => b.of.has(id));
+  };
   return {
     places: () => {
       const off = (p: V3): number => Math.hypot(p.x - seen.me.x, p.z - seen.me.z);
@@ -152,15 +171,18 @@ export function createWonders(scene: THREE.Scene, g: Game, audio: Pick<GameAudio
         seen.still = went > 0.25 ? 0 : seen.still + dt;
         seen.me = { x: at.x, y: at.y, z: at.z };
       }
+      const mate = companionStanding(g) ? g.ecs.c.transform.get(g.coop!.seat.id)?.pos : undefined;
+      seen.other = mate && { x: mate.x, y: mate.y, z: mate.z };
       const quiet = !fought(g, seen.me);
       seen.peace = Math.min(1, Math.max(0, seen.peace + (quiet ? dt / PEACE.back : -dt / PEACE.off)));
       const region = hidden ? null : g.overworld?.region ?? null;
       seen.region = region;
       const m = camera.matrixWorld.elements;
-      const f = { eye: camera.position, ahead: Math.atan2(-m[8]!, -m[10]!), dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(g.mind.sanity), region };
+      [eye.x, eye.z] = [camera.position.x, camera.position.z];
+      const f = { eye: camera.position, ahead: Math.atan2(-m[8]!, -m[10]!), dt, time, seen, dark: darkOf(phaseOf(time)), ...skyOf(g.overworld?.weather), mind: madnessOf(Math.max(g.mind.sanity, 100 * (1 - cap()))), region };
       lights.begin();
       flecks.begin();
-      for (const w of all) w.update(f, region !== null && w.regions.includes(region));
+      for (const w of all) w.update(f, region !== null && (w.regions.includes(region) || (w.reach !== undefined && over(w.regions, w.reach))));
       flecks.end();
       lights.end();
     },

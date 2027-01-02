@@ -46,6 +46,34 @@ describe('the grounds sent to the graphics card (2027-01-01)', () => {
     for (const name of far) expect(sent).not.toContain(name);
   }, 60_000);
 
+  it('lets go of the grounds of a realm one has left behind, but for what a nearer one wears, and sends them again when one comes back', () => {
+    const [sent, gone] = [[] as string[], [] as string[]];
+    const seen = new Set<Texture>();
+    const grounds = createGroundsSent({ initTexture: (t: Texture) => {
+      sent.push(t.name);
+      if (!seen.has(t)) t.addEventListener('dispose', () => void gone.push(t.name));
+      seen.add(t);
+    } });
+    const middle = (id: string): [number, number] => {
+      const r = REGIONS.find((q) => q.id === id)!;
+      return [(r.area[0] + r.area[2] / 2) * TILE, (r.area[1] + r.area[3] / 2) * TILE];
+    };
+    const stand = (id: string, frames: number): void => {
+      grounds.update(...middle(id), true);
+      for (let i = 0; i < frames; i++) grounds.update(...middle(id), false);
+    };
+    stand('yuggoth', 60 * 60);
+    expect(gone).toEqual([]);
+    stand('dunwich', 20 * 60);
+    expect(gone, 'not at once').toEqual([]);
+    stand('dunwich', 60 * 60);
+    const shared = new Set(wanted('dunwich'));
+    expect(gone.sort()).toEqual(wanted('yuggoth').filter((n) => !shared.has(n)).sort());
+    sent.length = 0;
+    stand('yuggoth', 0);
+    for (const n of wanted('yuggoth')) if (!shared.has(n)) expect(sent).toContain(n);
+  }, 60_000);
+
   it('asks first for those of the land a game begins on, and for those about the place where one was left', () => {
     const begun = new Set(groundsAbout());
     for (const kind of groundsOf(REGIONS[0]!.id)) expect(begun).toContain(kind);

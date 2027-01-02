@@ -402,7 +402,7 @@ float nearSink(vec3 p, vec2 uv, float dens, float spacing, float splat, float ed
     float pm = patchShare(p, up, tileRow) * underPatch * (1.0 - uPatchFade * 4.0 * edge * (1.0 - edge));
     if (pm > 0.01) {
       vec4 slot = tileRow > 0.5 ? uReliefSlot[5] : uReliefSlot[2];
-      if (tileRow > -0.5) bombed = patchCombed();
+      bombed = tileRow > -0.5 ? patchCombed() : -2.0 - uPatch.z;
       vec2 b = nearSampled(uMap3, uv * 0.9 + vec2(0.31, 0.57), slot, max(lod - 0.152, 0.0), p);
       float lay = heightShareAbout(pm, relH, relMean, b.x, reliefMean(slot));
       sink = mix(sink, b.y, lay);
