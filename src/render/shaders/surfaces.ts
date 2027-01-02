@@ -7,7 +7,10 @@
  * (shaders/globes.ts). Each reads `n`, `toEye`, `streak` (the lamps' sheen), `lamp`, `col` and `alpha` of the world shader's main().
  */
 
+import { WAY } from '../../data/plantWays';
 import { GLOBE_OIL } from './globes';
+
+const f = (x: number): string => x.toFixed(4);
 
 export const SURFACE_UNIFORMS = /* glsl */ `
 #ifdef SURF_FILM
@@ -55,12 +58,16 @@ export const SURFACE_APPLY = /* glsl */ `
   { // a globe of black glass: dark to look into, its film thick at its edge and running, the sky small at its top, and the moon a point on it
     float c = clamp(dot(n, toEye), 0.0, 1.0);
     float edge = pow(1.0 - c, 1.6);
-    vec3 film = globeFilm(n, c, vTint.x * 4.0 + vTint.z * 9.0, 1.0, uTime);
-    film = mix(vec3(dot(film, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.04, 1.06), film, 0.52);
+    vec2 own = vTint.gb / max(vTint.r, 0.001); // (its place in the count, and what its film goes by: outerForms.ts)
+    vec3 film = globeFilm(n * (1.0 + 1.1 * clamp((own.x - 0.8) / 0.6, 0.0, 1.0)), c, own.y * 5.0, 1.35, uTime); // (the greater it is the more there is on it)
+    film.r = mix(film.r, min(film.r, film.g), smoothstep(0.0, 0.08, film.b - film.r)); // (no violet: that is an anomaly's)
+    film = mix(vec3(dot(film, vec3(0.3, 0.55, 0.15))) * vec3(0.9, 1.04, 1.06), film, 0.74);
+    float d = (fract(uTime * ${f(WAY.counted.count)} + (vWorld.x + vWorld.z) * 0.006) * ${f(WAY.counted.rest)} - (own.x - 0.8) / 0.6) * ${f(WAY.counted.narrow * 0.7)};
+    float told = exp(-d * d); // the light that goes from one to the next, as in what grows there (shaders/ways.ts)
     float lightOn = min(dot(lit, vec3(0.33)), 1.2);
     vec3 sky = mix(uFogColor, vec3(0.62, 0.72, 0.74), 0.35) * smoothstep(0.25, 1.0, reflect(-toEye, n).y) * 0.34;
     float point_ = pow(max(dot(reflect(-toEye, n), uLightDir), 0.0), 90.0);
-    col = col * 0.55 + film * (0.10 + 0.62 * edge) * (0.34 + 0.9 * lightOn) + sky * (0.3 + 0.7 * edge) + uLightColor * point_ * 0.85 + streak * 0.5;
+    col = col * 0.55 + film * ((0.13 + 0.30 * told + 1.0 * edge) * (0.46 + 0.9 * lightOn + 0.5 * told)) + vec3(0.30, 0.38, 0.35) * told * c * c * 0.26 + sky * (0.3 + 0.7 * edge) + uLightColor * point_ * 0.85 + streak * 0.5;
     col *= 1.0 - 0.4 * smoothstep(0.42, 0.6, 1.0 - c) * (1.0 - smoothstep(0.6, 0.8, 1.0 - c)); // the dark line inside its rim
   }
 #endif

@@ -157,8 +157,10 @@ function fallen(p: Prop, rng: Rng, c: Rgb): Piece[] {
   return [{ mat: 'stone', geo: geo.scale(1, Math.min(1, p.h / geo.boundingBox!.max.y), 1) }];
 }
 
-/** The black glass, each globe of it with a little of its own in it: what the film on it goes by (shaders/surfaces.ts). */
-const black = (rng: Rng): Rgb => [0.05 + 0.05 * rng(), 0.072, 0.07 + 0.05 * rng()];
+/** The black glass. What its tint holds, by the share of its red: of the green, the globe's place in the count (0..1), and of the blue, what the film on it goes by (shaders/surfaces.ts SURF_FILM). */
+const black = (rng: Rng, place: number): Rgb => [0.07, 0.07 * (0.8 + 0.6 * Math.min(1, Math.max(0, place))), 0.07 * (0.7 + 0.7 * rng())];
+/** Its place by its size, where they lie in a spiral: from a fist's to a house's. */
+const bySize = (r: number): number => Math.log(r / 0.24) / 2.9;
 
 const ball = (r: number, x: number, y: number, z: number, c: Rgb): THREE.BufferGeometry => {
   const seg = Math.round(Math.min(40, 13 + r * 9));
@@ -166,19 +168,19 @@ const ball = (r: number, x: number, y: number, z: number, c: Rgb): THREE.BufferG
 };
 
 /** One globe, sunk as far as its height says. */
-const glass = (p: Prop, rng: Rng): Piece[] => [{ mat: 'film', geo: ball(p.w, 0, p.h - p.w, 0, black(rng)) }];
+const glass = (p: Prop, rng: Rng): Piece[] => [{ mat: 'film', geo: ball(p.w, 0, p.h - p.w, 0, black(rng, bySize(p.w))) }];
 
 /** A heap of them, the small about the great, as spawn lies in the lee of a stone. */
 function spawn(p: Prop, rng: Rng): Piece[] {
   const great = Math.min(p.w * 0.74, p.h * 0.62);
-  const parts = [ball(great, 0, p.h - great, 0, black(rng))];
+  const parts = [ball(great, 0, p.h - great, 0, black(rng, 1))];
   const many = 5 + Math.floor(rng() * 5);
   let a = rng() * Math.PI * 2;
   for (let k = 0; k < many; k++) {
     const r = great * (0.62 - 0.42 * (k / many)) * (0.9 + 0.2 * rng());
     const up = r * (0.35 + 0.4 * rng());
     const out = Math.sqrt(Math.max(0.04, (great + r) ** 2 - (p.h - great - up) ** 2)) * 0.96;
-    parts.push(ball(r, Math.sin(a) * out, up, Math.cos(a) * out, black(rng)));
+    parts.push(ball(r, Math.sin(a) * out, up, Math.cos(a) * out, black(rng, k / many)));
     a += 2 * Math.asin(Math.min(0.9, (r * 1.9) / (2 * out)));
   }
   return [{ mat: 'film', geo: join(parts) }];
@@ -197,7 +199,7 @@ function tally(p: Prop, rng: Rng): Piece[] {
   for (let k = 0; k < many; k++) {
     const r = Math.min(r0 * grows ** k, p.w * 2.1);
     y += r * 0.95;
-    parts.push(ball(r, x, y, z, black(rng)));
+    parts.push(ball(r, x, y, z, black(rng, k / (many - 1))));
     y += r * 0.95;
     const off = r * 0.16;
     [x, z] = [x + Math.sin(a + k * 1.9) * off, z + Math.cos(a + k * 1.9) * off];
