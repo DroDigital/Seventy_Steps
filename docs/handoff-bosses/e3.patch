@@ -63,6 +63,18 @@ index a50503ba9..1e7679362 100644
    },
    {
      id: 'umr_at_tawil', name: "'Umr at-Tawil", source: 'Through the Gates of the Silver Key', regions: ['beyond'], canonLooks: true,
+diff --git a/src/data/motion/bosses/ghatanothoa.ts b/src/data/motion/bosses/ghatanothoa.ts
+index f2882811f..011962d77 100644
+--- a/src/data/motion/bosses/ghatanothoa.ts
++++ b/src/data/motion/bosses/ghatanothoa.ts
+@@ -201,6 +201,7 @@ export const MOTION: Motion = {
+     { bones: TOP, hz: 1.8, damp: 0.36, share: 0.22, most: 6 },
+     { bones: /^trunk_([3-9]|1\d)$/, hz: 2.4, damp: 0.34, share: 0.2, most: 8 },
+   ],
++  wheels: 1.6, // the whole ring of his arms is taken up and strewn again as he comes round
+   adds: ADDS,
+   hurt: COILED,
+   later: [{ from: 1, hurt: REARED }],
 diff --git a/src/data/motion/bosses/nyarlathotep_eldritch.ts b/src/data/motion/bosses/nyarlathotep_eldritch.ts
 index 1dc34e452..a30dee73b 100644
 --- a/src/data/motion/bosses/nyarlathotep_eldritch.ts
@@ -377,11 +389,55 @@ index 1dc34e452..a30dee73b 100644
 +    { every: [4, 9], over: 2.4, does: [{ bones: /^hood$/, turn: [0, 11, 15], hold: 0.5 }] },
    ],
  };
+diff --git a/src/data/motion/bosses/shub_niggurath.ts b/src/data/motion/bosses/shub_niggurath.ts
+index 836d9ad52..b47a72620 100644
+--- a/src/data/motion/bosses/shub_niggurath.ts
++++ b/src/data/motion/bosses/shub_niggurath.ts
+@@ -108,6 +108,7 @@ export const MOTION: Motion = {
+     { bones: /^hang\d+[abc]$/, hz: 1.1, damp: 0.25, share: 0.3, most: 10 },
+     { bones: /^(belly|womb)$/, hz: 0.7, damp: 0.22, share: 0.3, most: 7 },
+   ],
++  wheels: 1.5, // eight legs under her, and all of them go
+   adds: {
+     walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
+       { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
+diff --git a/src/data/motion/bosses/umr_at_tawil.ts b/src/data/motion/bosses/umr_at_tawil.ts
+index 6c8921b0a..f1d8ad0f3 100644
+--- a/src/data/motion/bosses/umr_at_tawil.ts
++++ b/src/data/motion/bosses/umr_at_tawil.ts
+@@ -140,6 +140,7 @@ export const MOTION: Motion = {
+       { bones: /^sp[1-6]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.02, side: 'own' },
+       { bones: /^k\d\d[0-2]$/, turn: [0, 0, 2.4], beats: 1.5, hold: 0.6, late: 0.04, side: 'own' },
+     ] }],
++    stagger: [{ from: 1, to: 34, does: BOWS(15, { hold: 0.3 }) }], // the blow goes through the cloth, and the head that is under it goes down after it
+     umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
+     death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken
+   },
+diff --git a/src/data/motion/bosses/yog_sothoth.ts b/src/data/motion/bosses/yog_sothoth.ts
+index ce3b7feb2..6245a5e24 100644
+--- a/src/data/motion/bosses/yog_sothoth.ts
++++ b/src/data/motion/bosses/yog_sothoth.ts
+@@ -136,6 +136,7 @@ export const MOTION: Motion = {
+   borne: { high: 0.01, clear: 0.048 },
+   swells: [{ bones: ALL, much: 0.045, every: 1.9, late: 0.1, tall: 1, still: 0.4 }],
+   soft: [{ bones: /^middle$/, hz: 1.3, damp: 0.3, share: 0.5, most: 14 }], // (what is above comes round after what is below, and swings past it)
++  wheels: 1.6, // the globes change places, and are not turned as one
+   adds: {
+     idle: hangs(262, 440, 1),
+     'idle@1': hangs(246, 460, 1.1),
 diff --git a/src/data/motion/motionTuning.ts b/src/data/motion/motionTuning.ts
-index 97c32ae04..1eb84cb39 100644
+index 97c32ae04..e4d05d39e 100644
 --- a/src/data/motion/motionTuning.ts
 +++ b/src/data/motion/motionTuning.ts
-@@ -199,7 +199,11 @@ export const HEFT = {
+@@ -60,6 +60,7 @@ export const FEET = {
+   strikes: [0.3, 34 * DEG] as const, // the same in a blow, a reel or a leap aside, when it has other things to do
+   settle: 0.32, // seconds such a step takes, and in a blow
+   quick: 0.22,
++  sooner: 0.6, // of a body larger than a man, the power of its own time that such a step as it stands takes
+   lands: 0.26, // and of a foot in the air as the body stops
+   on: [0.045, 0.16] as const, // how much further on than where it is to stand that one comes down: as far as it was going in so many seconds, and of the leg at the most
+   lead: 0.42, // how much of a step's own time ahead of the body the foot comes down as the body goes on
+@@ -199,7 +200,11 @@ export const HEFT = {
    comes: 0.055, // seconds its trunk takes to come over into either
    turn: 0.105, // seconds the hips are behind the facing as it turns...
    turned: 17 * DEG, // ...at the most this far
@@ -394,7 +450,7 @@ index 97c32ae04..1eb84cb39 100644
  } as const;
  
  /**
-@@ -249,6 +253,9 @@ export const GAZE = {
+@@ -249,6 +254,9 @@ export const GAZE = {
    aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
    aimed: 0.3, // ...and has so much of that left
    thrown: [12 * DEG, 34 * DEG] as const, // so far over its quarry a blow has it look before that is a head thrown back (`MotionGaze.throws`), and from there on it is one wholly
@@ -404,6 +460,18 @@ index 97c32ae04..1eb84cb39 100644
    gathers: 14400 * DEG, // how quickly a head can be set turning or stopped for its look, a second each second (four degrees a frame each frame)
    plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
  } as const;
+diff --git a/src/data/motion/motionTypes.ts b/src/data/motion/motionTypes.ts
+index e29fa7476..b19a188fe 100644
+--- a/src/data/motion/motionTypes.ts
++++ b/src/data/motion/motionTypes.ts
+@@ -449,6 +449,7 @@ export interface Motion {
+   hover?: MotionHover | null;
+   floats?: boolean; // its feet hang clear of the ground, and go with the body, but in a blow, that may set them down
+   borne?: MotionBorne | null;
++  wheels?: number; // how many times as quick its loop goes round as it comes round where it stands as another's does (1): one with many limbs about it, that takes many small steps
+   darts?: boolean; // it hangs in the air, and has no legs to gather and spring aside from a blow with: it leans into its way at once, and is gone (render/models/life/dart.ts)
+   slips?: number; // how much of itself it throws into a step aside from a blow (1; less: it is simply somewhere else)
+   soft?: readonly MotionSoft[];
 diff --git a/src/data/motion/placeTuning.ts b/src/data/motion/placeTuning.ts
 index ff5e96d48..428a9d0d0 100644
 --- a/src/data/motion/placeTuning.ts
@@ -416,6 +484,87 @@ index ff5e96d48..428a9d0d0 100644
    lands: 0.2, // ...and in which one that comes down again is laid to the floor
    long: 0.985, // how straight an arm may be drawn, of its length...
    within: 0.93, // ...and how much of that from its shoulder, at the most, a hand is laid down...
+diff --git a/src/render/models/life/course.ts b/src/render/models/life/course.ts
+index 5a17f2481..ba001ca22 100644
+--- a/src/render/models/life/course.ts
++++ b/src/render/models/life/course.ts
+@@ -51,8 +51,8 @@ export interface Courses {
+   readonly now: Course;
+   /** Leg `i`'s foot, its clip having it at (`x`, `z`), into `now`. `phase`: where in its loop it is (null: it stands); `swung`: how far it is carried aside; `points`: how its foot is turned; `bound`: it goes in bounds, and `phase` is where in one. */
+   set(i: number, line: FootLine, x: number, z: number, phase: number | null, pace: Pace, swung: Swung, points: number, bound?: Bound | null): void;
+-  /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward). */
+-  wheel(line: FootLine, phase: number, wheels: number): void;
++  /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward); `yet`: how far it has still to come round, the same way: no foot is set down further on than that. */
++  wheel(line: FootLine, phase: number, wheels: number, yet: number): void;
+ }
+ 
+ export function createCourses(model: CreatureModel, rig: Rig): Courses {
+@@ -70,7 +70,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
+ 
+   return {
+     now,
+-    wheel(line, phase, wheels) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other)
++    wheel(line, phase, wheels, yet) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other; and the last step of a turn is set down where he is to stand, and not past that, to be put right after)
+       const k = beatAt(phase);
+       const back = wheels < 0;
+       now.high = 0;
+@@ -80,7 +80,8 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
+       now.down = !!line.down[k];
+       now.through = now.down ? 0 : back ? 1 - through : through;
+       [now.air, now.stance, now.left] = [line.air, line.stay[k], (1 - on) * line.stay[k]];
+-      now.turn = (back ? -half : half) * (now.down ? 1 - 2 * on : 2 * smooth(now.through) - 1);
++      const far = Math.min(half, Math.max(0, back ? -yet : yet));
++      now.turn = (back ? -1 : 1) * (now.down ? half * (1 - 2 * on) : (half + far) * smooth(now.through) - half);
+       const [c, s] = [Math.cos(now.turn), Math.sin(now.turn)];
+       const [mx, mz] = line.mid;
+       now.x = mx * c + mz * s;
+diff --git a/src/render/models/life/feet.ts b/src/render/models/life/feet.ts
+index cf4682a6e..405652e52 100644
+--- a/src/render/models/life/feet.ts
++++ b/src/render/models/life/feet.ts
+@@ -23,6 +23,7 @@ import { feltAt, lowestOf, lowestPoint, tipOver, treadsOf, type Tread } from './
+ export interface Footing {
+   loop: { gait: Gait; phase: number; rate: number; wheels: number; bound: Bound | null } | null; // (`rate`: turns of it a second, now; `wheels`: of one that turns it where it stands, the radians it comes round in each, + to its left; else nought; `bound`: it goes in bounds, and that is their phase)
+   clip: { work: Footwork; frame: number } | null; // a blow, a reel, an evasion of its own, and how far into it: it steps only when it must
++  yet: number; // how far it has still to come round where it stands, radians, + to its left (Infinity, or less than nought for that: nobody knows)
+   skim: Skim | null; // it steps aside from a blow (slip.ts)
+   springs: boolean; // or springs from it, and none of its feet is on the ground
+   free: boolean; // no foot is held (it flies, it rises out of the ground, it is dying)
+@@ -126,6 +127,7 @@ const rise = (u: number): number => 1 - Math.abs(2 * Math.min(1, Math.max(0, u))
+ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | null, stood: Gait, root: number): Feet {
+   const n = rig.legs.length;
+   const staffs = staffsOf(rig);
++  const own = root > 1 ? root ** FEET.sooner : root; // the time a foot that is only set right takes: it goes a hand's breadth and not a stride, and a giant that has stopped does not stand with a paw in the air
+   const feet: Foot[] = rig.legs.map(() => ({ x: 0, z: 0, yaw: 0, ex: 0, ez: 0, turn: 0, vx: 0, vz: 0, spin: 0, gx: 0, gz: 0, faces: 0, down: true, out: null, from: null, step: null, high: null, bears: 0, on: 0, px: 0, pz: 0, does: 1, y: 0, off: 0, rose: 0, heel: 0, tip: 0, sinks: 0, falls: 0, over: 0, sx: 0, sz: 0, led: false }));
+   const [at, q, down] = [new Float32Array(n * 3), new Float32Array(n * 4), new Uint8Array(n)];
+   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+@@ -246,7 +248,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+         const sunk = !leg.hand && stood.feet[i].floor - (loop ? line.floor : sy) >= whole; // (it goes on the sea's floor, his breast in the water: nothing of it is set down here, or heard)
+         loose[i] = footing.springs || thrown > 0 || away[i] || sunk || (footing.free && !loop && !footing.whole) ? 1 : 0;
+         const bound = loop?.bound ?? null;
+-        if (loop && wheels) courses.wheel(line, loop.phase, wheels);
++        if (loop && wheels) courses.wheel(line, loop.phase, wheels, footing.yet);
+         else courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, foot.faces + pace.feet, bound);
+         const goes = !!loop && !bound && !footing.begun && foot.led && !course.down; // its course takes it up in this picture
+         foot.led = !!loop && course.down;
+@@ -319,7 +321,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+             if (stops) { // it is set down a little further on than where it is to stand, and put right after
+               const fast = Math.hypot(foot.vx, foot.vz);
+               const on = Math.min(FEET.on[0], (FEET.on[1] * long) / Math.max(1e-3, fast));
+-              foot.step = { at: 0, over: (footing.clip ? FEET.quick : FEET.lands) * (spec?.quick ?? 1) * root, high: Math.max(0.5, Math.min(1.5, Math.hypot(foot.ex, foot.ez) / (0.5 * long))) * (spec?.lift ?? FEET.lift) * long, was: through[i], on: footing.clip ? [0, 0] : [foot.vx * on, foot.vz * on] };
++              foot.step = { at: 0, over: (footing.clip ? FEET.quick * root : FEET.lands * own) * (spec?.quick ?? 1), high: Math.max(0.5, Math.min(1.5, Math.hypot(foot.ex, foot.ez) / (0.5 * long))) * (spec?.lift ?? FEET.lift) * long, was: through[i], on: footing.clip ? [0, 0] : [foot.vx * on, foot.vz * on] };
+             }
+           } else if (foot.down && !foot.step) { // it stands where it stood
+             const [heldX, heldZ] = touching(i, stand, sx, sz, wasYaw - foot.faces);
+@@ -477,7 +479,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
+         const foot = feet[needy];
+         const long = rig.legs[needy].length;
+         const far = Math.hypot(foot.ex, foot.ez);
+-        const over = (footing.clip || footing.loop ? FEET.quick : FEET.settle) * (spec.quick ?? 1) * root;
++        const over = (footing.clip || footing.loop ? FEET.quick * root : FEET.settle * own) * (spec.quick ?? 1);
+         foot.step = { at: 0, over, on: null, was: 0, high: (spec.lift ?? FEET.lift) * long * Math.min(1, 0.4 + far / (0.25 * long)) };
+       }
+       begun = false;
 diff --git a/src/render/models/life/gaze.ts b/src/render/models/life/gaze.ts
 index 1ce9462e0..e3f0334f5 100644
 --- a/src/render/models/life/gaze.ts
@@ -591,7 +740,7 @@ index dd6e62af6..f27658575 100644
    const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
    add(p.hips, ahead * hips, 0, -left * hips);
 diff --git a/src/render/models/life/modelLife.ts b/src/render/models/life/modelLife.ts
-index 501b14c52..81ebc0066 100644
+index 501b14c52..0e771e01d 100644
 --- a/src/render/models/life/modelLife.ts
 +++ b/src/render/models/life/modelLife.ts
 @@ -30,7 +30,7 @@ import { lateness, sampleCurve } from './curve';
@@ -611,15 +760,43 @@ index 501b14c52..81ebc0066 100644
    const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
    const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
    const beside = motion.rig?.beside && rig.hips >= 0 ? besideOf(model, motion.rig.beside, [rig.hips, ...rig.trunk]) : null;
-@@ -247,6 +248,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -247,6 +248,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
    let stageNow = 0;
    let [stepsFree, standing] = [true, true]; // it is about no blow of its own; it does nothing but stand
    const quickest = walkClip ? Math.max(0.5, (model.clips.get('run') ?? walkClip).stride * 60 / (model.clips.get('run') ?? walkClip).frames) : 1;
++  let [sought, circles] = [0, 0]; // where its quarry was round it when last drawn, off its facing, and how fast he goes round it, radians a second
 +  let reels = 0; // how far a blow has just put it out: it looks at nobody
    let drawnAt = -Infinity;
    let legsAre = ''; // what its legs were about when last drawn
    let rate = 0; // the turns a second its walk's loop goes round
-@@ -415,6 +417,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -306,6 +309,17 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+     return [-x, -z];
+   };
+ 
++  /** How far it has still to come round to face `quarry`, radians, + to its left, as far on as he will have gone by the time a foot of its is down; Infinity if it comes round for something else. */
++  const yetTo = (quarry: Quarry | null, { yaw }: Went, dt: number): number => {
++    const turns = Math.sign(pace.yaw) || 1;
++    if (!quarry) return turns * Infinity;
++    const at = Math.atan2(quarry.left, quarry.ahead);
++    if (dt > 0) circles += (wrap(at - sought + yaw) / dt - circles) * near(0.1, dt);
++    sought = at;
++    const yet = at + circles * FEET.air * 2 * root;
++    return Math.abs(at) > 0.05 && at * turns < 0 ? turns * Infinity : yet;
++  };
++
+   const stoodAt = (i: number): readonly [number, number] => stood.feet[i].mid;
+ 
+   return {
+@@ -359,7 +373,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+     },
+     wheel(clip, cycle, dt, begins) {
+       const gait = gaitOf(model, rig, clip, false);
+-      wheelAt(clip, pace.yaw, bound ? Infinity : roomOf(model, rig, gait), wheel); // (who goes in bounds comes round in them, and sets no paw beside the other)
++      wheelAt(clip, pace.yaw, bound ? Infinity : roomOf(model, rig, gait), motion.wheels ?? 1, wheel); // (who goes in bounds comes round in them, and sets no paw beside the other)
+       const from = begins && feet ? wheelsFrom(gait, rig, Math.sign(wheel.round) || 1) : cycle;
+       return from + Math.sign(wheel.round) * wheel.rate * dt;
+     },
+@@ -415,6 +429,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
          [alive, held, within, still, eased, walks, busy, acts] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0, now.clip || now.act ? 1 : 0];
          manner.softs.live = false; // (those of a phase it was not in till now begin from rest as well: they have never been kept)
          calm(hurt);
@@ -627,7 +804,7 @@ index 501b14c52..81ebc0066 100644
          stillSlip(slip);
          slips = 0;
          Object.assign(heft, createHeft());
-@@ -459,6 +462,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -459,6 +474,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        taking.spent = cast ? now.frame > cast.to + STRIKE.after : !!blows?.length && now.frame > blows[blows.length - 1][1] + STRIKE.after * 0.5;
        taking.soon = cast ? Math.max(0, cast.from - now.frame) / 60 : soonOf(blows, now.frame);
        taking.reels = !!now.clip && !now.strikes;
@@ -636,7 +813,7 @@ index 501b14c52..81ebc0066 100644
        taking.living = living;
        taking.strike = strike;
        taking.bowed = now.bowed;
-@@ -469,10 +474,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -469,10 +486,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        // the sum of what is asked of it
        clearPosture(posture);
        clearLay(lay);
@@ -649,7 +826,7 @@ index 501b14c52..81ebc0066 100644
        stepSlip(slip, rig, steppedAt, gone, pace, stoodAt, fresh ? 0 : dt, root);
        if (dart) {
          stepDart(dart, now.slip, gone, fresh ? 0 : dt, root);
-@@ -512,7 +517,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -512,7 +529,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);
        layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
        const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
@@ -658,7 +835,16 @@ index 501b14c52..81ebc0066 100644
        let heave = 0;
        if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
        if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, aloft) }, free);
-@@ -595,7 +600,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+@@ -555,7 +572,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
+         const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
+         const footing: Footing = {
+           loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
+-          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), whole: now.whole && !floats && !now.aloft && !now.dying, falls: now.dying && !!deathFall, begun: legsDo !== legsAre, swung,
++          yet: yetTo(quarry, gone, fresh ? 0 : dt), clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), whole: now.whole && !floats && !now.aloft && !now.dying, falls: now.dying && !!deathFall, begun: legsDo !== legsAre, swung,
+         };
+         legsAre = legsDo;
+         feet.place(clipStand, footing, pace, gone, dt);
+@@ -595,7 +612,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number =
        const room = Math.min(onLegs?.(pose, clipStand, stand, alive) ?? Infinity, belly?.room ?? Infinity);
        legs?.lay(pose, clipStand, stand, dt, living, room, hurt.live ? hurt.knees : null, thrown);
        hands?.lay(pose, stand, dt);
@@ -691,10 +877,42 @@ index 525f00a50..b13dea9cc 100644
      },
    };
  }
+diff --git a/src/render/models/life/wheel.ts b/src/render/models/life/wheel.ts
+index 95acd6331..e3f485b19 100644
+--- a/src/render/models/life/wheel.ts
++++ b/src/render/models/life/wheel.ts
+@@ -47,15 +47,15 @@ export function roomOf(model: CreatureModel, rig: Rig, gait: Gait): number {
+   return room;
+ }
+ 
+-/** How `clip` goes round for a body that turns `yaw` radians a second and has `room` for so many in each turn of it: into `out`. */
+-export function wheelAt(clip: ModelClip, yaw: number, room: number, out: Wheel): void {
++/** How `clip` goes round for a body that turns `yaw` radians a second and has `room` for so many in each turn of it, `treads` times as quick as another would (`Motion.wheels`): into `out`. */
++export function wheelAt(clip: ModelClip, yaw: number, room: number, treads: number, out: Wheel): void {
+   const made = 60 / clip.frames;
+   const quick = Math.abs(yaw / (clip.stride || 1)) / made; // against the pace it was made for, by its own steps
+   if (Math.abs(yaw) < LEAST) {
+     [out.rate, out.round] = [0, 0];
+     return;
+   }
+-  const rate = made * Math.min(WHEEL.most, Math.sqrt(quick));
++  const rate = made * treads * Math.min(WHEEL.most, Math.sqrt(quick));
+   out.rate = Math.min(WHEEL.hurries * rate, Math.max(rate, Math.abs(yaw) / room));
+   out.round = (yaw * Math.sign(clip.stride || 1)) / out.rate;
+ }
 diff --git a/src/render/models/modelPlayer.ts b/src/render/models/modelPlayer.ts
-index 58bfd70db..b86286b64 100644
+index 58bfd70db..1cdb1516e 100644
 --- a/src/render/models/modelPlayer.ts
 +++ b/src/render/models/modelPlayer.ts
+@@ -46,7 +46,7 @@ export const MODEL_PLAY = {
+ };
+ 
+ export const OWN_STEP = 'step'; // the clip a foot is said to be of that comes down in a step no clip takes (life/feet.ts)
+-const TURNS = 2.7; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
++const TURNS = 3.8; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
+ const WHOLE = '+act'; // marks the carried state in which an act has the whole body
+ 
+ export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
 @@ -393,7 +393,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
        const soon = input.kind === 'attack' && input.window ? Math.max(0, input.window[0] - input.frame) / 60 : Infinity;
        if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) { // a new move, or the same begun again
@@ -704,6 +922,19 @@ index 58bfd70db..b86286b64 100644
            if (wWalk > 0.5) gaitAt(cycle + life.turning * dt, from);
            else play(playing!.clip, input.kind === 'attack' ? clipFrame(playing!.clip, input.frame + dt * 60, input.frames, input.window) : playing!.frame + (dt * 60 * playing!.clip.frames) / Math.max(1, input.frames), from);
            next = from;
+diff --git a/tools/motion/game.mjs b/tools/motion/game.mjs
+index 5cd99632b..cc6ca3233 100644
+--- a/tools/motion/game.mjs
++++ b/tools/motion/game.mjs
+@@ -31,7 +31,7 @@ const TAKEN = {
+   'systems/travel': 'stepAt',
+   'data/registry': 'ENTITIES, getEntity',
+   'data/modelAssets': 'assetAt, assetsOf',
+-  'data/motion/casts': 'castOf',
++  'data/motion/casts': 'castOf', 'data/motion/motionTuning': 'FEET, HEFT, SLIP, GAZE', 'data/motion/airTuning': 'DART',
+   'data/motion/bossMotion': 'motionOf',
+   'data/cameraModes': 'CAMERA_MODES',
+   'data/fxTuning': 'BOSS_PRESENCE',
 diff --git a/tools/motion/play.mjs b/tools/motion/play.mjs
 index 201a9a325..07547dfca 100644
 --- a/tools/motion/play.mjs

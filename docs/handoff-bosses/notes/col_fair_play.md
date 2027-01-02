@@ -36,3 +36,8 @@ Ideas to test: dodge-mash in a pocket resets h.pressed (press() wants move===nul
 - HELD land.ts (land.jsonl): every teleport/stride/vanish of every boss, 76 arrivals: never in him, free in <= 45 frames.
 - a stubborn walker (TURN=60) at ghatanothoa's corner: 300/154/155, rolling 23-80.
 - corner DONE (42 places x 9): walk median 56>57.5 p90 131>149, at cap 4>4; roll p90 88>88; sprint p90 76>88, cap 0>3 (tsathoggua's = spawn in the way; rhan_tegoth sprint 46>300, smart bot 176). Only ghatanothoa (50>250 walk) and dunwich roll (42>169, 257 smart) clearly worse.
+- rollin DONE (rollin.ss_e1.*.jsonl): 54 bosses, 1472 rolls at its middle in live fights, 143 end shut in; time out median 5 frames, p90 walk 17 sprint 23 roll-mash 53; > 60 frames 7 of 143 (ghatanothoa 131 roll, 83 walk, 77, 65; hastur 113 roll; cthulhu 83 roll; azathoth 77 sprint).
+- coop DONE both (coop.*.jsonl, 30 s, companion keeps between host and horror pressing in): horrors' way in all 804 m > 468 m; rhan_tegoth & the_hound: blows 16,18 > 0 (stand frozen for 30 s), yig host struck 13>0, dunwich went 28.6>.1. 20 bosses held off. Check whether brain retargets on companion.
+- waits 36>12 tried in tree: live rollin no better (hastur 119, ghat 179). Roll-counts cure: static pockets 420>28-76, live no clear gain (95,83,71).
+- co-op with the companion STRIKING (STRIKE=1 coop.ts, cs.*.jsonl): horror stays on the host 100%, both trees; rhan_tegoth 0 blows in 30 s (before 15), never gets past: two players can freeze it while the host shoots. hound idle 358 f. yig/dunwich/nug/shoggoth go 0.1 m (before 26-40).
+- rip DONE both -> analyse rip.*.jsonl
