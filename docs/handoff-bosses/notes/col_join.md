@@ -14,3 +14,7 @@
 - v.jsonl (solid measure, joined, before the rebakes) done; jit done (longest run 18); herd/strike ok; fps identical
 - azathoth rebaked with WELL .9: blows .60, stagger still .884 (join/sk2.jsonl). looking at stagger with air.ts
 - bd1.log (learner, masher 12 fights) DONE; trying per-act WELL rule in body_fit_act.mjs
+- fitter: two-tier rule (body_fit_two.mjs): a capsule standing > WELL (.6) out in over a tenth of its poses is drawn in as far as it must be in a tenth (not a third). Listing who changes: join/two6.log two9.log. Cause: mouths dip at some moments of idle & blows; balls reach his height where skin is not.
+- bd1 (12 fights) learner out of place vs before: see below
+- BALANCE.md in ss_check == exact "before" of all bands (12 fights). bands run fast (0.3 s/fight). Medusa masher 0>50%, Keziah 0>33% (12 f); 24 f: 8>33, 0>25: out of band (EACH .34, ring whole .06) -> need numbers
+- body_fit_two WELL .6 touches ~10 great ones; .9 list in two9.log
