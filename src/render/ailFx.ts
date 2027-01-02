@@ -362,7 +362,7 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
               return { x: q.x + Math.cos(a) * r, y: q.y + rand(-0.2, 0.35) * k, z: q.z + Math.sin(a) * r };
             };
             for (let i = due(s.delirium * AIL_FX.delirium.motes); i > 0; i--) mote(about(rand(0.2, 0.5) * k), 0.3);
-            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.35, 0.7) * k), s.delirium);
+            for (let i = due(s.delirium ** 2 * AIL_FX.delirium.eyes); i > 0; i--) eyeOpens(about(rand(0.5, 0.8) * k), s.delirium);
           }
         }
       }
