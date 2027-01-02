@@ -84,31 +84,21 @@ float formVeil(vec2 uv, float lanternLuma) {
 `;
 
 /**
- * The depth a veil lays once the world is drawn (render/veilDepth.ts): between its own and that of what is behind it, where the mist that lies before
- * it is as thick as the two mists together, each by its share of what is seen. The mist is taken as it is without its banks (as the rain does: shaders/rain.ts).
+ * `depthBetween`: the depth of a place between what is `mine` metres off and what is `behind` it, where the mist that lies before it is as thick as the two
+ * mists together, each by its share of what is seen. The mist is taken as it is without its banks (as the rain does: shaders/rain.ts).
+ * Needs `#include <packing>` and `vWorld` before it, and brings `SOFT_GLSL`.
  */
-export const VEIL_DEPTH_FRAG = /* glsl */ `
-#include <packing>
-varying vec3 vForm;
-varying vec3 vNormal;
-varying vec3 vWorld;
+export const DEPTH_BETWEEN = /* glsl */ `
 uniform vec4 uFog;
 uniform vec4 uFogAir;
 uniform vec2 uFogStart;
 uniform vec2 uVeilLens; // the two numbers of the lens that make a depth of metres
 ${SOFT_GLSL}
-${VEIL_THERE}
 float clearTo(vec3 way, float metres) {
   float low = exp(-max(cameraPosition.y - uFog.z, 0.0) / uFog.y) + exp(-max(cameraPosition.y + way.y * metres - uFog.z, 0.0) / uFog.y);
   return exp(-(0.5 * uFog.x * low + uFogAir.x + ${glf(FORM_FX.veil.air)}) * max(metres - 0.5 * (uFogStart.x + uFogStart.y), 0.02 * metres));
 }
-void main() {
-  if (uSoft <= 0.0) discard; // (a mirror's picture, and a page's: nothing there can be read behind it)
-  float there = clamp(veilThere(), 0.0, 1.0);
-  float mine = -(viewMatrix * vec4(vWorld, 1.0)).z;
-  float behind = sceneMetres();
-  if (there < 0.01 || behind < mine) discard;
-  float share = 1.0 - pow(1.0 - there, ${glf(FORM_FX.veil.deep)});
+float depthBetween(float mine, float behind, float share) {
   vec3 way = (vWorld - cameraPosition) / mine; // (for each metre straight ahead)
   float clear = mix(clearTo(way, behind), clearTo(way, mine), share);
   float from = mine, to = behind;
@@ -117,7 +107,25 @@ void main() {
     if (clearTo(way, mid) > clear) from = mid;
     else to = mid;
   }
-  gl_FragDepth = 0.5 * (uVeilLens.y / (0.5 * (from + to)) - uVeilLens.x) + 0.5;
+  return 0.5 * (uVeilLens.y / (0.5 * (from + to)) - uVeilLens.x) + 0.5;
+}
+`;
+
+/** The depth a veil lays once the world is drawn (render/veilDepth.ts). */
+export const VEIL_DEPTH_FRAG = /* glsl */ `
+#include <packing>
+varying vec3 vForm;
+varying vec3 vNormal;
+varying vec3 vWorld;
+${DEPTH_BETWEEN}
+${VEIL_THERE}
+void main() {
+  if (uSoft <= 0.0) discard; // (a mirror's picture, and a page's: nothing there can be read behind it)
+  float there = clamp(veilThere(), 0.0, 1.0);
+  float mine = -(viewMatrix * vec4(vWorld, 1.0)).z;
+  float behind = sceneMetres();
+  if (there < 0.01 || behind < mine) discard;
+  gl_FragDepth = depthBetween(mine, behind, 1.0 - pow(1.0 - there, ${glf(FORM_FX.veil.deep)}));
 }
 `;
 

@@ -1217,6 +1217,8 @@ ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   }
 #if defined(CREATURE_FORM) && !defined(VEIL_SIEVED)
   alpha = pow(veiled, VEIL_THINS); // (laid over what is behind it: render/blend.ts VEILED)
+#elif defined(HALF_SEEN)
+  alpha = 1.0 - uGhost; // (so is a body that is half there: render/halfSeen.ts)
 #endif
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);

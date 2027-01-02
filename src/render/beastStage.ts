@@ -24,6 +24,7 @@ import { capsuleEnds, eyeAt, FILL, frameOf, outermost, skinNow, skinOf, skinWher
 import { anyBy, bodyIn, GAUGE, meanOf, shineOf, sidesOf, thereOf, type Plate } from './beastGauge';
 import type { Look } from './creatureLook';
 import { createHalos } from './halos';
+import { sieved } from './halfSeen';
 import { formOf, isForm } from './models/formRibbons';
 import { adriftOf } from './models/modelAdrift';
 import type { CreatureModel } from './models/modelFormat';
@@ -405,6 +406,7 @@ function plainly(material: THREE.ShaderMaterial): void {
     material.defines = { ...material.defines, VEIL_SIEVED: '' };
     Object.assign(material, { transparent: false, blending: THREE.NoBlending });
   }
+  if ('HALF_SEEN' in material.defines) sieved(material);
 }
 
 /** Has the models' own hand draw a body `dt` seconds on: idling, or held at the first moment of that. */

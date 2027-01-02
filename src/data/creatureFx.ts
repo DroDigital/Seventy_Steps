@@ -216,6 +216,14 @@ export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { ha
 export const UNSEEN = { shimmer: 0.2, ease: 9, bared: 0.35 } as const;
 
 /**
+ * By model: bodies that are for the most part only half there, or come and go as one fights them. They are laid over what is behind them by as much as
+ * they are there (render/halfSeen.ts), and not sieved by the dither as a body is that merely comes into view: 2027-01-02, the author on the dots that made
+ * a screen of whatever was thin: "low-quality artifacts". "Only partly material" (the polyps), "unnamable", "jellyfish-like and semi-fluid", which "walk
+ * *through* ... our solid things" (From Beyond), the thing of Dunwich that is seen for a breath, and the head in the vapour of the Shunned House.
+ */
+export const HALF_SEEN: ReadonlySet<string> = new Set(['flying_polyp', 'flying_polyp_boss', 'the_unnamable', 'being_from_beyond', 'dunwich_horror', 'shunned_house_entity']);
+
+/**
  * By model: the colour its parts change as it breathes (shaders/skin.ts `uBreath`). Wilbur Whateley (2026-12-13), from the tale:
  * "When the thing breathed, its tail and tentacles rhythmically changed color, as if from some circulatory cause normal to the
  * non-human side of its ancestry. In the tentacles this was observable as a deepening of the greenish tinge, whilst in the tail it
