@@ -20,13 +20,14 @@ import { isVoice, namesStoodBy, voiceOf } from '../src/systems/roads';
 import { parseSave, snapshot } from '../src/systems/save';
 import { favour, standingAt, standingDue } from '../src/systems/standing';
 import { lastStanding, setStanding, standsIn } from '../src/systems/standingLever';
+import { landsFallen } from '../src/systems/steps';
 import { record } from './worldHelpers';
 
 const STEPS: readonly Standing[] = [0, 1, 2, 3, 4, 5];
 const PEOPLE = [...new Map(SPEAKERS.map((s) => [voiceOf(s.id), s.id])).values()];
 const rest = (g: Game): void => g.events.emit('Rested', {} as never);
 const fall = (g: Game, lands: number): void => {
-  for (const r of REGIONS.slice(0, lands)) for (const id of r.bosses) g.overworld!.slain.add(`boss:${id}`);
+  for (const r of REGIONS) if (landsFallen(g).length < lands) for (const id of r.bosses) g.overworld!.slain.add(`boss:${id}`);
 };
 const told = (g: Game, key: string): void => void g.overworld!.told.add(key);
 const begun = (): Game => {

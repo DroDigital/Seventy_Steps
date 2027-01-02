@@ -10,7 +10,7 @@ import type { Reply } from '../src/data/asks/types';
 import { CARE_IDS, type CareId } from '../src/data/careFolk/types';
 import { courtesyDeed, DEEDS, gaveDeed, HIS_ERRANDS, isChalk, lostDeed, stoneDeed } from '../src/data/deeds';
 import { goodOf } from '../src/data/good';
-import { courtesyKey, declinedKey, keptKey, laidKey, replyKey } from '../src/data/outsideKeys';
+import { CONFIDED, courtesyKey, declinedKey, keptKey, laidKey, replyKey } from '../src/data/outsideKeys';
 import { npcDef } from '../src/data/npcs';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { QUESTS } from '../src/data/quests';
@@ -177,9 +177,9 @@ export interface Leg {
 /**
  * One life by land, in the order of the main road, as somebody lives it who leaves nothing out: in each land what people ask there, then its horror falls and he has his
  * courtesy, then the errands and stones there are, for whoever does those; the step that is due,
- * for whoever takes it (`signs`); so many things put right, the last first (`right`); and a rest.
+ * for whoever takes it (`signs`); so many things put right, the last first (`right`); and a rest, or several (`rests`).
  */
-export function byLand(g: Game, manner: Manner, more: { signs?: boolean; right?: (land: number) => number } = {}): Leg[] {
+export function byLand(g: Game, manner: Manner, more: { signs?: boolean; right?: (land: number) => number; rests?: number } = {}): Leg[] {
   const legs: Leg[] = [];
   const alone = [...ALONE];
   let i = 0;
@@ -205,8 +205,9 @@ export function byLand(g: Game, manner: Manner, more: { signs?: boolean; right?:
     for (let k = more.right?.(n) ?? 0; k > 0; k--) {
       const last = Object.keys(DEEDS).filter((id) => canTurn(g, id)).at(-1);
       if (last && turn(g, last)) leg.good++;
+      if (last === 'nothing_seen') g.overworld!.told.add(CONFIDED); // (taking that back is telling them: data/asks/elwood.ts `pale_back`)
     }
-    g.events.emit('Rested', {} as never);
+    for (let k = more.rests ?? 1; k > 0; k--) g.events.emit('Rested', {} as never);
     legs.push({ ...leg, stage: outsideStage(g), sum: outsideness(g), names: namesStoodBy(g).length, stands: standingAt(g) });
   }
   return legs;
