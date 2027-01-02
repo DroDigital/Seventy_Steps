@@ -47,11 +47,12 @@ export const COAT_FX = {
  */
 export const AIL_SWELL = 1.9;
 
-/** How quickly what is seen of each goes after what there is of it: the share of the way a second, coming and going. Nothing of it is ever seen to jump, neither at a blow nor at a dose of Reagent. */
-export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: number }>> = {
+/** How quickly what is seen of each goes after what there is of it: the share of the way a second, coming and going. Nothing of it is ever seen to jump, neither at a blow nor at a dose of Reagent.
+ * `lies`: how quickly it goes from one who died of it: what dies in flames burns on where it lies, lower and lower, and then glows. */
+export const AIL_EASE: Readonly<Record<AfflictionId, { comes: number; goes: number; lies?: number }>> = {
   bleed: { comes: 12, goes: 0.9 }, // (a burst: the blood stays on a body a while)
   poison: { comes: 5, goes: 1.6 },
-  burn: { comes: 7, goes: 2 },
+  burn: { comes: 7, goes: 2, lies: 0.36 },
   frost: { comes: 5, goes: 1.6 },
   delirium: { comes: 9, goes: 1.8 },
 };
@@ -136,7 +137,7 @@ export const AIL_FX = {
     light: 0.55,
     halo: 0.8,
   },
-  dead: { rests: 1.5, wide: 2.2, smoke: 5, smokes: 9, least: 0.25 }, // one who died of fire or of the cold: seconds until the ground under it takes the mark and how wide that is (metres for a man's height); how much smoke stands on it, and for how many seconds
+  dead: { rests: 1.5, wide: 2.2, smoke: 9, smokes: 14, least: 0.25 }, // one who died of fire or of the cold: seconds until the ground under it takes the mark and how wide that is (metres for a man's height); how much smoke stands on it, and for how many seconds
   frost: { mist: 6, flakes: 4, breath: 2.3 }, // `breath`: seconds between two
   leaves: { burn: 16, frost: 14, poison: 8 }, // what comes off a body in all as one of them goes from it: smoke (steam, where it is water that puts it out), drops of melting rime, a last sick breath
   bite: { weak: 9, turned: 5 },

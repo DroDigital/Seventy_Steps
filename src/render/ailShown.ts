@@ -10,6 +10,7 @@ import { AFFLICTION_IDS, AILING, type AfflictionId } from '../data/afflictions';
 import { AIL_BODY, AIL_EASE, AIL_SWELL } from '../data/ailLook';
 import { forceOf, fullOf, type Ailment } from '../systems/afflictions';
 import type { Game } from '../systems/components';
+import { inRain, inWater } from '../systems/wet';
 import { GORE_SETTING } from './blood';
 import { SKIN_AIL } from './shaders/skinRow';
 
@@ -59,9 +60,10 @@ export function ailTarget(a: Ailment | undefined, kind: AfflictionId, full: numb
   return Math.max(held ? forceOf(kind, held) : 0, Math.min(1, (a?.load[kind] ?? 0) / full) ** AIL_SWELL);
 }
 
-/** What was seen, `dt` seconds on, of what goes after `to`. */
-function nearer(was: number, to: number, kind: AfflictionId, dt: number): number {
-  const now = was + (to - was) * (1 - Math.exp(-dt * (to > was ? AIL_EASE[kind].comes : AIL_EASE[kind].goes)));
+/** What was seen, `dt` seconds on, of what goes after `to`; `lies`: on one who has died, where nothing puts it out. */
+function nearer(was: number, to: number, kind: AfflictionId, dt: number, lies = false): number {
+  const { comes, goes, lies: slow = goes } = AIL_EASE[kind];
+  const now = was + (to - was) * (1 - Math.exp(-dt * (to > was ? comes : lies ? slow : goes)));
   if (Math.abs(to - now) < LEAST) return to;
   return now;
 }
@@ -117,13 +119,14 @@ export function stepAils(g: Game, time: number): void {
   for (const [id, s] of shown) {
     const a = ail.get(id);
     const dies = actor.get(id)?.move === 'death';
+    const lies = dies && !inRain(g, id) && !inWater(g, id);
     let most = 0;
     for (const kind of AFFLICTION_IDS) {
       const was = s[kind];
-      s[kind] = nearer(was, ailTarget(a, kind, a ? fullOf(g, id, kind) : 1), kind, dt);
+      s[kind] = nearer(was, ailTarget(a, kind, a ? fullOf(g, id, kind) : 1), kind, dt, lies);
       if (s[kind] < was) s.going[kind] += was - s[kind];
       const stays = STAYS.indexOf(kind);
-      if (stays >= 0) s.dead[stays] = dies ? Math.min(1, s.dead[stays]! + Math.max(0, was - s[kind])) : 0;
+      if (stays >= 0) s.dead[stays] = dies ? Math.max(s.dead[stays]!, was) : 0;
       most = Math.max(most, s[kind]);
     }
     if (!a && most <= 0 && !(dies && s.dead[0] + s.dead[1] > 0)) {
@@ -160,9 +163,9 @@ export function fadeAils(row: Float32Array, dt: number, from = SKIN_AIL * 4): vo
     const at = from + i;
     if (row[at]! <= 0) return;
     const was = row[at]!;
-    row[at] = nearer(was, 0, kind, dt);
+    row[at] = nearer(was, 0, kind, dt, true);
     const stays = STAYS.indexOf(kind);
-    if (stays >= 0) row[from + DEAD + stays] = Math.min(1, row[from + DEAD + stays]! + was - row[at]!);
+    if (stays >= 0) row[from + DEAD + stays] = Math.max(row[from + DEAD + stays]!, was);
   });
 }
 

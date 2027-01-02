@@ -145,7 +145,8 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
     float crack = 1.0 - abs(ailNoise(cw) * 2.0 - 1.0);
     float split = smoothstep(0.87, 0.97, crack) * ash;
     float draught = ailNoise(vec3(q.x * 1.6, q.y * 1.3 - uTime * 0.85, q.z * 1.6 + uTime * 0.3)); // (the air that goes up it wakes them)
-    float hot = split * smoothstep(0.50, 0.80, draught) * a.z;
+    float coals = mix(a.z, sqrt(a.z), ailDead.x); // (in one who lies burnt they outlast the fire)
+    float hot = split * smoothstep(0.50, 0.80, draught) * coals;
     float line = smoothstep(front - 0.05, front, patchy) * (1.0 - smoothstep(front, front + 0.05, patchy)) * smoothstep(0.35, 0.65, draught) * min(1.0, a.z * 2.0) * (1.0 - 0.6 * a.z);
     col = mix(col, col * vec3(0.62, 0.42, 0.28) + vec3(0.030, 0.014, 0.004) * light, scorched * 0.9);
     vec3 b = ailBent(n, (ailNoise(q * 11.0) * 0.5 - split) * 0.016 * deep1);

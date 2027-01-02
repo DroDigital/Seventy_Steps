@@ -115,8 +115,9 @@ describe('a body that has fallen', () => {
     const [charred, frozen] = [at + 5, at + 6];
     row[charred] = row[frozen] = 0;
     fadeAils(row, 0.1);
-    AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 * Math.exp(-AIL_EASE[kind].goes * 0.1), 5));
-    for (let i = 0; i < 600; i++) fadeAils(row, 1 / 60);
+    AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 * Math.exp(-(AIL_EASE[kind].lies ?? AIL_EASE[kind].goes) * 0.1), 5));
+    expect(AIL_EASE.burn.lies!, 'what died in flames burns on where it lies').toBeLessThan(AIL_EASE.burn.goes / 4);
+    for (let i = 0; i < 1200; i++) fadeAils(row, 1 / 60);
     expect([...row.subarray(at, at + AFFLICTION_IDS.length)]).toEqual(AFFLICTION_IDS.map(() => 0));
     expect([...row.subarray(0, at)].every((v) => v === 0.5)).toBe(true);
     expect(row[charred], 'charred by all the fire it lay in').toBeCloseTo(0.5, 5);

@@ -41,6 +41,7 @@ const rand = (a: number, b: number): number => a + (b - a) * Math.random();
 const share = (n: number): number => n - Math.floor(n);
 const COLOUR = Object.fromEntries(Object.entries(AIL_COLOUR).map(([k, v]) => [k, hexToRgb(v)])) as Record<AfflictionId, Rgb>;
 const [WHITE, ICE, SMOKE, STEAM]: Rgb[] = [[1, 1, 1], [0.8, 0.92, 1], [0.16, 0.14, 0.13], [0.8, 0.82, 0.84]];
+const REEK: Rgb = [0.47, 0.44, 0.42]; // the smoke of what has burnt out: pale, as a snuffed candle's is, and seen against the night
 const [BILE, VAPOUR]: Rgb[] = [[...AIL_COLOURS.bile], [0.5, 0.5, 0.26]];
 const [WEAK, TURNED]: Rgb[] = [[1, 0.9, 0.66], [0.46, 0.45, 0.44]];
 const JOINTS = ['head', 'torso', 'armR', 'armL', 'elbowR', 'elbowL', 'legR', 'legL', 'kneeR', 'kneeL', 'body', 'chest'] as const; // of a figure
@@ -92,9 +93,9 @@ export function createAilFx(g: Game, fx: Particles, blood: Blood, points: BodyPo
     if (a?.move !== 'death') return;
     const since = a.frame / SIM.hz;
     const { rests, wide, smoke, smokes, least } = AIL_FX.dead;
-    for (let i = due(smoke * charred * Math.max(0, 1 - since / smokes)); i > 0; i--) {
-      const p = some(id, Math.random());
-      if (p) cloud(p, SMOKE, 0.16 * k, rand(0.35, 0.7), 0.26, 2.2);
+    for (let i = due(smoke * charred * Math.min(1, since / 1.2) * Math.max(0, 1 - since / smokes)); i > 0; i--) { // it goes up from two places of it, a thread from each
+      const p = some(id, share(id * 0.618 + (Math.random() < 0.65 ? 0 : 0.41)));
+      if (p) fx.spawn({ ...p, x: p.x + rand(-0.04, 0.04) * k, z: p.z + rand(-0.04, 0.04) * k, vx: rand(-0.05, 0.05), vy: rand(0.62, 0.8), vz: rand(-0.05, 0.05), life: rand(2.2, 3.2), size: 0.1 * k, grow: 3.4, color: REEK, colorEnd: REEK, alpha: 0.4, shape: 'puff', thick: Math.random() * 0.99, spin: rand(-0.6, 0.6), drag: 0.15 });
     }
     if (since < rests || laid.has(id) || Math.max(charred, frozen) < least) return;
     laid.add(id);

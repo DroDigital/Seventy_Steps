@@ -72,7 +72,7 @@ spreads in ferns; it shivers. *Ending*: it cracks and falls off in plates and ru
 **Delirium.** *Filling*: the edges of the body do not quite hold; an eye opens somewhere on it. *Taking hold*: the body comes apart into three of itself and back. *Holding*: two of it lag behind, soft and dim; eyes in its skin look at the investigator; a shadow sits on its head; the head jerks. *Ending*: the others
 come back into it, the eyes close.
 
-**On the ground**: blood in two zones, bile with a dried rim, soot and ash, rime in ferns with fallen ice. Delirium leaves nothing. One who dies of fire or of the cold marks the ground where the body comes to rest, and what is charred smokes for nine seconds (`render/ails/groundMarks.ts`, `AIL_GROUND`, `AIL_FX.dead`).
+**On the ground**: blood in two zones, bile with a dried rim, soot and ash, rime in ferns with fallen ice. Delirium leaves nothing. One who dies of fire or of the cold marks the ground where the body comes to rest, and what died in flames burns on there for some seconds, lower and lower, its coals breathing in the cracks, with a pale thread of smoke from it for fourteen (`render/ails/groundMarks.ts`, `AIL_GROUND`, `AIL_FX.dead`).
 
 **How a body carries itself** (`render/ails/carriage.ts`, `AIL_CARRY`): the cold draws it in upon itself and shakes it by fits, its teeth chatter; the poisoned stoops with a hand to his belly and heaves as the boils burst; who bleeds lists and sinks a little with each beat; who burns writhes; who is out of his mind hangs his head aside
 and is jerked. It lies over the pose as a blow does, by as much as there is of the affliction, and never in a blow, a hold, a change of phase or a death: those have to be read. The feet stay where they stand.
