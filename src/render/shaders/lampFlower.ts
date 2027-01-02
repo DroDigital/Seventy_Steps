@@ -8,6 +8,25 @@ import { WONDER_FRAG_GLSL, WONDER_VERT_GLSL } from './wonderLit';
 
 export const FLOWER_PART = { stalk: 0, blade: 1, petal: 2, lamp: 3, thread: 4 } as const;
 
+/** What the stalk does and how far a petal is open: of the whole flower made in code, and of the sculpt's head upon that stalk. Needs aAt, aWay, aTint and the wind. */
+const STALK_GLSL = /* glsl */ `
+const float TAU = 6.28318530718;
+float seedOf() { return aTint.y; }
+/** Where the stalk has got to at u of its height, about its foot. */
+vec3 stalkAt(float u) {
+  float w = uTime * (0.9 + 0.4 * seedOf()) + seedOf() * 40.0 + dot(aAt.xz, vec2(0.21, 0.17));
+  float gust = uWind * (0.05 + 0.045 * sin(w) + 0.02 * sin(w * 2.7));
+  vec2 bend = uWindDir * gust + vec2(sin(seedOf() * 50.0), cos(seedOf() * 50.0)) * 0.13 + aWay.zw * 0.22;
+  return vec3(bend.x * u * u, u * (1.0 - 0.3 * dot(bend, bend) * u), bend.y * u * u);
+}
+mat3 headWay() {
+  vec3 up = normalize(stalkAt(1.0) - stalkAt(0.93) + vec3(aWay.z, 0.0, aWay.w) * 0.09);
+  vec3 x = normalize(cross(vec3(sin(aWay.x), 0.0, cos(aWay.x)), up));
+  return mat3(x, up, cross(x, up));
+}
+float openOf(float ring, float chance) { return smoothstep(0.0, 1.0, clamp(aWay.y * 1.45 - 0.28 * ring - 0.17 * chance, 0.0, 1.0)); }
+`;
+
 export const LAMP_FLOWER_VERT = /* glsl */ `
 attribute vec4 aPart; // which part, how far along it (0..1), across it (-1..1) or round it, which of its kind
 attribute vec4 aMore; // round the flower (turns), its length, its breadth, a chance of its own
@@ -24,21 +43,7 @@ varying vec3 vTip;
 varying vec3 vLamp;
 varying vec2 vGlow; // how brightly its lamp burns, how far this petal is open
 ${WONDER_VERT_GLSL}
-const float TAU = 6.28318530718;
-float seedOf() { return aTint.y; }
-/** Where the stalk has got to at u of its height, about its foot. */
-vec3 stalkAt(float u) {
-  float w = uTime * (0.9 + 0.4 * seedOf()) + seedOf() * 40.0 + dot(aAt.xz, vec2(0.21, 0.17));
-  float gust = uWind * (0.05 + 0.045 * sin(w) + 0.02 * sin(w * 2.7));
-  vec2 bend = uWindDir * gust + vec2(sin(seedOf() * 50.0), cos(seedOf() * 50.0)) * 0.13 + aWay.zw * 0.22;
-  return vec3(bend.x * u * u, u * (1.0 - 0.3 * dot(bend, bend) * u), bend.y * u * u);
-}
-mat3 headWay() {
-  vec3 up = normalize(stalkAt(1.0) - stalkAt(0.93) + vec3(aWay.z, 0.0, aWay.w) * 0.09);
-  vec3 x = normalize(cross(vec3(sin(aWay.x), 0.0, cos(aWay.x)), up));
-  return mat3(x, up, cross(x, up));
-}
-float openOf(float ring, float chance) { return smoothstep(0.0, 1.0, clamp(aWay.y * 1.45 - 0.28 * ring - 0.17 * chance, 0.0, 1.0)); }
+${STALK_GLSL}
 /** A petal at s of its length and v across, about the middle of the flower. */
 vec3 petalAt(float s, float v) {
   float ring = aPart.w, o = openOf(ring, aMore.w);
@@ -144,5 +149,90 @@ void main() {
     own = vLamp * (0.25 + 0.75 * smoothstep(0.78, 0.86, s)) * vGlow.x * 0.85;
   }
   gl_FragColor = wonderShade(skin, N, through, own);
+}
+`;
+
+export const PETALS_MOST = 12;
+
+/**
+ * The sculpt's head on that stalk (2027-01-01; tools/wonders/bake.py): each petal comes laid out flat (x along its own middle line from its foot, y over it, z across), and is bent along that line:
+ * open, as it was sculpted; shut, up and over the lamp, and folded round it as the petals of a bud are. Its skin is the sculpt's own picture.
+ */
+export const LAMP_BLOOM_VERT = /* glsl */ `
+attribute float aAo;
+attribute vec4 aOwn; // how far along its petal, how much of the lamp it is
+attribute float aPart; // which petal (0: the lamp and its threads)
+attribute vec4 aAt;
+attribute vec4 aWay;
+attribute vec4 aTint;
+uniform vec2 uWindDir;
+uniform float uWind;
+uniform vec3 uTints[9];
+uniform vec4 uPetals[${PETALS_MOST}]; // round the flower (turns), its length, how steeply it climbs at its foot and at its tip
+uniform vec2 uFeet[${PETALS_MOST}]; // which ring it is of, how high its foot is over the lamp's middle
+uniform vec4 uHead; // how large the sculpt stands, how far its lamp is over the stalk's end, how far from the middle a petal begins, how much broader it is than it was sculpted
+varying vec3 vN;
+varying vec2 vAt;
+varying vec4 vOwn; // how far along, how much of the lamp, how open the sky is there, which face it is
+varying vec3 vLamp;
+varying vec2 vGlow;
+${WONDER_VERT_GLSL}
+${STALK_GLSL}
+void main() {
+  float size = aAt.w, o = 1.0;
+#ifdef AFLOAT
+  size *= aTint.w;
+  vec3 foot = aAt.xyz, crown = normalize(vec3(aWay.z, 1.0, aWay.w)), x_ = normalize(cross(vec3(sin(aWay.x), 0.0, cos(aWay.x)), crown));
+  mat3 m = mat3(x_, crown, cross(x_, crown));
+#else
+  vec3 foot = aAt.xyz + stalkAt(1.0) * size * aTint.w;
+  mat3 m = headWay();
+#endif
+  vec3 p = position, n = normal;
+  if (aPart > 0.5) {
+    int k = int(aPart + 0.5) - 1;
+    vec4 petal = uPetals[k];
+    p.z *= uHead.w;
+    n = normalize(vec3(n.x, n.y, n.z / uHead.w));
+    float ring = uFeet[k].x, chance = fract(aPart * 0.618034 + aTint.y * 7.3);
+    o = openOf(ring, chance);
+    float s = clamp(p.x / petal.y, 0.0, 1.0), stir = 0.045 * sin(uTime * 0.7 + chance * 30.0) * o;
+    // from the crown: which way it goes up at its foot, and how it bends along its length
+    float a = mix(mix(0.78, 0.5, ring), 1.5708 - petal.z, o) + stir, b = mix(mix(-1.72, -1.2, ring), petal.z - petal.w - 0.001, o);
+    float at = a + b * s, far = p.x - s * petal.y;
+    vec2 t = vec2(sin(at), cos(at)), up = vec2(-t.y, t.x);
+    vec2 q = vec2(cos(a) - cos(at), sin(at) - sin(a)) / b * petal.y + t * far + up * p.y + vec2(uHead.z, uFeet[k].y);
+    // shut, it is folded round what is within it
+    float fold = (1.0 - o) * 0.86, r = max(q.x, 0.03), turn = petal.x * TAU + fold * clamp(p.z / r, -1.25, 1.25), z = p.z * (1.0 - fold);
+    vec3 out_ = vec3(cos(turn), 0.0, sin(turn)), side = vec3(-out_.z, 0.0, out_.x);
+    p = out_ * q.x + vec3(0.0, q.y, 0.0) + side * z;
+    n = out_ * (t.x * n.x + up.x * n.y) + vec3(0.0, t.y * n.x + up.y * n.y, 0.0) + side * n.z;
+  }
+  vOwn = vec4(aOwn.xy, aAo, aPart > 0.5 ? normal.y : 0.0);
+  vAt = uv;
+  vN = m * n;
+  vLamp = uTints[int(aTint.x + 0.5) * 3 + 2];
+  vGlow = vec2(aTint.z, o);
+  wonderLight(foot + m * (p * uHead.x + vec3(0.0, uHead.y, 0.0)) * size);
+}
+`;
+
+export const LAMP_BLOOM_FRAG = /* glsl */ `
+uniform sampler2D uPicture;
+varying vec3 vN;
+varying vec2 vAt;
+varying vec4 vOwn;
+varying vec3 vLamp;
+varying vec2 vGlow;
+${WONDER_FRAG_GLSL}
+void main() {
+  vec3 eye = normalize(uCamPos - vWorld), N = normalize(vN), skin = texture2D(uPicture, vAt).rgb;
+  float s = vOwn.x, f = max(dot(N, eye), 0.0), lamp = vOwn.y, dark = mix(0.5, 1.0, vOwn.z), within = smoothstep(-0.2, 0.5, vOwn.w);
+  float tone = dot(skin, vec3(0.299, 0.587, 0.114));
+  // shut, the lamp comes through the whole bud, brightest low down; open, it lies on the petals' inner faces and dies toward their tips
+  float low = exp(-s * s * 7.0), shut = exp(-pow((s - 0.3) * 2.4, 2.0)) * 0.6, open_ = 0.22 + low * mix(0.08, 0.5, within); // (and it stands in them to their tips, so that each keeps its own colour by night)
+  vec3 own = skin * mix(vec3(0.94, 0.96, 1.0), vLamp, 0.05 + 0.6 * low) * mix(shut, open_, vGlow.y) * (0.55 + 0.75 * tone) * vGlow.x * (1.0 - lamp);
+  own += mix(vLamp, vec3(1.0, 0.97, 0.9), 0.55 * f * f) * (0.3 + 1.0 * tone) * (0.5 + 0.7 * f) * vGlow.x * lamp;
+  gl_FragColor = wonderShade(skin * dark, N, 0.7 * (1.0 - lamp), own);
 }
 `;
