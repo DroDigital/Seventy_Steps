@@ -142,37 +142,37 @@ export const COREY: PlacePerson = {
 
   topics: [
     { just: true, told: COMING, lines: ["[gruffly] Did he say when? [pause] No. He wouldn't."] },
-    { told: COMING, lines: ["[contentedly] Let him take his time. He'll hev to eat it cold, is all. Hannah's put a plate over it."] },
-    { just: true, told: TRUTH, lines: ["[quietly] An' nobody tuld me. [pause] I dun't know's I ever asked."] },
-    { told: TRUTH, lines: ["[squinting] Stand aout o' the light, can't ye? He might be a-lookin'."] },
+    { told: COMING, lines: ["[contentedly] Let him take his time. He'll have to eat it cold, is all. Hannah's put a plate over it."] },
+    { just: true, told: TRUTH, lines: ["[quietly] An' nobody told me. [pause] I dun't know's I ever asked."] },
+    { told: TRUTH, lines: ["[squinting] Stand out o' the light, can't ye? He might be a-lookin'."] },
     { when: [at(QUEST, 2)], lines: [seen('He has let the lantern down as far as his chest. He takes care not to look at the ground.')] },
-    { when: [at(QUEST, 1)], told: AT_DOOR, lines: ['[low] By the stone, thar. [pause] You look. I got suthin\' in my eye.'] },
-    { when: [at(QUEST, 1)], told: AT_KEY, lines: ["[scolding] You took yer time. He's ben in an' aout o' this door, an' it ain't even OURS. [pause] Git yer light daown, an' look on both sides of it."] },
-    { when: [at(QUEST, 1)], lines: ["[impatient] Raound the front o' the key, I tuld ye. Hold it LOW. Thar's nothin' up thar but stars."] },
+    { when: [at(QUEST, 1)], told: AT_DOOR, lines: ["[low] By the stone, thar. [pause] You look. I got somethin' in my eye."] },
+    { when: [at(QUEST, 1)], told: AT_KEY, lines: ["[scolding] You took yer time. He's ben in an' out o' this door, an' it ain't even OURS. [pause] Git yer light down, an' look on both sides of it."] },
+    { when: [at(QUEST, 1)], lines: ["[impatient] Round the front o' the key, I told ye. Hold it LOW. Thar's nothin' up thar but stars."] },
     ...asks(QUEST, [
       seen('He holds the lantern out over me, and a little too low, and looks for a face about the height of my belt. Then the light comes up by degrees until he has found one.'),
       "[scolding] So thar ye be! Ain't ye got a tongue in yer head, that ye can't answer a body? I ben callin' this haff hour! [pause] [disgusted] You ain't him.",
-      "[gruffly] Benijah Corey. I hire aout to Chris Carter. It's past supper-time, an' Mister Randy ain't come in, an' I dun't set daown till he doos.",
-      "[brisk] He's ben by here. Thar's a print o' his'n front o' that gret key, square in the toe. My eyes ain't much. You hold yer light low an' foller 'em, an' I'll go on ahead an' holler.",
+      "[gruffly] Benijah Corey. I hire out to Chris Carter. It's past supper-time, an' Mister Randy ain't come in, an' I dun't set down till he does.",
+      "[brisk] He's ben by here. Thar's a print of his front o' that great key, square in the toe. My eyes ain't much. You hold yer light low an' foller 'em, an' I'll go on ahead an' holler.",
     ]),
   ],
 
   asks: {
     inquiries: [
-      { id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', then: ["[scolding] He never shewed me no key, an' I'd ha' took it off him. They's things abroad what dun't do nobody no good, as my gran'sir' knowed afur me. [pause] You git in an' git yer supper, an' leave sech things lay."] },
+      { id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', then: ["[scolding] He never showed me no key, an' I'd ha' took it off him. They's things abroad what dun't do nobody no good, as my gran'sir' knowed afur me. [pause] You git in an' git yer supper, an' leave such things lay."] },
       // (data/bossMovesLast.ts, yog_keeper: "The Guardian of the Gate brings its weight down on any who stand at its edge. Roll as it falls.")
-      { ...ask('horror', ASK_HORROR, "[low] Big feller, mindin' a gate. He brings his hull weight daown on anybody that stands nigh the edge of it. [pause] You wait till it's a-comin', an' ROLL. I seen hogs do it."), first: true, alive: 'yog_sothoth' },
+      { ...ask('horror', ASK_HORROR, "[low] Big feller, mindin' a gate. He brings his whole weight down on anybody that stands nigh the edge of it. [pause] You wait till it's a-comin', an' ROLL. I seen hogs do it."), first: true, alive: 'yog_sothoth' },
       ask('who_is_he', 'Who is it that you are calling?', "[proudly] Mister Randy. He's nine. He can tell ye the name of every star thar is, an' he can't tell ye whar he left his other boot."),
       ask('where', 'Do you know where you are?', "[scornfully] Course I know. I'm lost. [pause] I ben lost afore. It's him I'm a-lookin' fer."),
-      ask('snake_den', 'Where does he go, when he goes off?', "[low] That snake-den, in the upper timber-lot. I wun't go no nigher'n the big elm. [pause] I went nigher. He'd left his cap thar."),
-      ask('go_in', 'Why do you not go in?', "[gruffly] They's a light in the kitchen, an' Hannah's got the plates aout. I kin see it from the road. [pause] An' whose chair d'ye think I'd hev to look at?"),
-      ask('black_coat', 'Has anybody else come by here?', "[suspicious] Black-coated feller, civil-spoken, askin' arter the boy. I tuld him the boy was nobody's business. [pause] I've held the light up higher, sence."),
+      ask('snake_den', 'Where does he go, when he goes off?', "[low] That snake-den, in the upper timber-lot. I wun't go no nearer than the big elm. [pause] I went. His handkerchief was lyin' thar."),
+      ask('go_in', 'Why do you not go in?', "[gruffly] They's a light in the kitchen, an' Hannah's got the plates out. I kin see it from the road. [pause] An' whose chair d'ye think I'd have to look at?"),
+      ask('black_coat', 'Has anybody else come by here?', "[suspicious] Black-coated feller, civil-spoken, askin' after the boy. I told him the boy was nobody's business. [pause] I've held the light up higher, since."),
     ],
     questions: [
       {
         id: QUESTION,
         when: [at(QUEST, 2)],
-        asks: ["[quietly] You seen it too, then. I allus git that fur. I see whar I ketched him, an' then I'm aout here ag'in, a-callin'. [pause] [plainly] Is he in, or ain't he?"],
+        asks: ["[quietly] You seen it too, then. I always git that fur. I see whar I caught him, an' then I'm out here again, a-callin'. [pause] [plainly] Is he in, or ain't he?"],
         leave: 'Let me go and find out.',
         replies: [
           {
@@ -191,7 +191,7 @@ export const COREY: PlacePerson = {
             good: GOOD.silence,
             say: 'He is a grown man. You have been dead for thirty years.',
             then: [
-              '[pause] Thirty. [long pause] An\' him not et.',
+              "[pause] Thirty. [long pause] An' him without his supper.",
               seen('After a while he puts the light up again, to the end of his arm. He does not call.'),
               "[plainly] Then he'll be a-comin' home in the dark, whenever it is. I'd as soon thar was a light.",
             ],
@@ -201,7 +201,7 @@ export const COREY: PlacePerson = {
             good: GOOD.silence,
             say: 'He is in. He has had his supper.',
             then: [
-              "[indignant] Durn it, nobody ever tells me NOTHIN'! Here's me a-hollerin' till I'm hoarse, an' him in bed. [pause] [softly] Et it all, did he?",
+              "[indignant] Durn it, nobody ever tells me NOTHIN'! Here's me a-hollerin' till I'm hoarse, an' him in bed. [pause] [softly] Ate it all, did he?",
               seen('He sets the lantern down where the small prints begin, and goes off without it, up a road that I cannot see. He does not need it. He has walked it every night.'),
             ],
           },
@@ -220,6 +220,6 @@ export const COREY: PlacePerson = {
 
   design: {
     voice: "An old hired man of about seventy-five from the hills of Massachusetts in the eighteen-eighties. A high, thin, piping voice, cracked and toothless, that carries across three fields. Thick old rural Yankee accent, quick and scolding, always a little out of breath from walking uphill. Cross on the surface and fond beneath it, like a man calling a child in who has never once been angry with him. When he drops his voice it becomes very plain and still.",
-    sample: "Ain't ye got a tongue in yer head, that ye can't answer a body? I ben callin' this haff hour! It's past supper-time, an' I dun't set daown till he doos. Thirty. An' him not et. Then I'll wait. I dun't mind waitin'.",
+    sample: "Ain't ye got a tongue in yer head, that ye can't answer a body? I ben callin' this haff hour! It's past supper-time, an' I dun't set down till he does. Thirty. An' him without his supper. Then I'll wait. I dun't mind waitin'.",
   },
 };

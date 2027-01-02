@@ -13,6 +13,7 @@ import { SEALS, WORLD } from '../src/data/tuning';
 import { answer, openAsks } from '../src/systems/answers';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
+import { insightSystem } from '../src/systems/insight';
 import { npcEntity, npcPlace, talk } from '../src/systems/npcs';
 import { asked, canTrack, isDone, stageOf, startQuest, UNSTARTED } from '../src/systems/quests';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -129,6 +130,25 @@ describe('the people met in the dream', () => {
     for (const name of placed) expect(DOCUMENTS[name], name).toBeDefined();
     for (const name of Object.keys(DOCUMENTS)) expect(placed, name).toContain(name);
     for (const t of worldLayout().tomes.filter((x) => x.note)) expect(DOCUMENTS[t.name].kind).toBe('note');
+  });
+
+  it("Lillibridge's notes lie by his bones in the steeple, and wait until the horror of that hall leaves one time to read", () => {
+    const name = "Lillibridge's Notes";
+    const at = worldLayout().tomes.find((t) => t.name === name)!.at;
+    const g = createWorldGame();
+    const horror = worldLayout().spawns.find((s) => s.id === 'boss:haunter_of_the_dark')!;
+    expect(Math.hypot(at.x - horror.at.x, at.z - horror.at.z)).toBeGreaterThan(12); // (off in the corner by the ladder, not in the middle of the fight)
+    const read: string[] = [];
+    g.events.on('Read', (e) => read.push(e.name));
+    Object.assign(g.ecs.c.transform.get(g.player.id)!.pos, { x: at.x, z: at.z });
+    const fight = { engaged: true } as never;
+    const foe = g.ecs.spawn();
+    g.ecs.c.fight.set(foe, fight);
+    insightSystem(g);
+    expect(read).toEqual([]);
+    g.ecs.c.fight.delete(foe);
+    insightSystem(g);
+    expect(read).toEqual([name]);
   });
 });
 

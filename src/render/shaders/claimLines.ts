@@ -101,16 +101,15 @@ void main() {
   // a hair of light; and a thick one is a skein of them
   float skein = mix(1.0, (0.25 + 1.1 * lineNoise(vec2(q * 3.6 + vWhat.y * 61.0, vAt.w * 0.085)) * lineNoise(vec2(q * 1.5 - vWhat.y * 23.0, vAt.w * 0.05)) * 1.9) * (0.45 + 0.55 * sqrt(max(1.0 - q * q, 0.0))), smoothstep(0.8, 2.2, px));
   vec3 hair = own * (lamp + 0.6 * run + 0.16 * tip + 0.5 * beat) * press * skein * mix(0.4, 1.0, far);
-  // a body: dark, lit along the edge that the point is on, something running in it, dust in its skin
+  // a body: one looks into it, and there is the night (shaders/claimAir.ts); the light behind it wraps its edge, most on the side that the point is on; something runs in it
   float round_ = sqrt(max(1.0 - q * q, 0.0));
-  float edge = pow(1.0 - round_, 1.6);
-  float toward = 0.18 + 0.82 * smoothstep(-0.2, 0.8, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
-  float vein = exp(-pow((q - 0.5 * (lineNoise(vec2(vAt.w * 0.22, vWhat.y * 55.0)) - 0.5)) * 4.6, 2.0));
-  float skin = lineNoise(vec2(vAt.w * 1.3, q * 2.6 + vWhat.y * 40.0));
-  float dust = step(0.955, lineHash(floor(vec2(vAt.w * 5.0, q * px * 0.8)) + floor(vWhat.y * 50.0))) * (0.35 + 0.65 * run);
-  vec3 thick = uRimHue * edge * toward * (0.5 + 1.0 * skin) * (0.5 + lamp) + uVeinHue * vein * (0.08 + 0.6 * run + 1.2 * beat) + own * dust * 0.45 * round_;
+  float edge = exp(-(1.0 - abs(q)) * max(px, 1.0) / (0.7 + 0.1 * px));
+  float toward = 0.25 + 0.75 * smoothstep(-0.3, 0.9, q * sign(vLit.x) * min(1.0, abs(vLit.x) * 1.6));
+  float skin = lineNoise(vec2(vAt.w * 0.9, q * 2.2 + vWhat.y * 40.0));
+  float vein = exp(-pow((q - 0.7 * (lineNoise(vec2(vAt.w * 0.12, vWhat.y * 55.0)) - 0.5)) * 5.0, 2.0));
+  vec3 thick = uRimHue * edge * toward * (0.35 + 1.0 * skin) * (0.45 + lamp) + uVeinHue * vein * (0.03 + 0.5 * run + 1.1 * beat) * (0.4 + 0.6 * skin);
   vec3 light = mix(hair, thick * mix(0.55, 1.0, far), body) * uHow.x;
-  float hides = mix(uHides, 0.96, body) * uHow.y * mix(0.6, 1.0, far);
+  float hides = mix(uHides, 1.0, body) * uHow.y * mix(0.6, 1.0, max(far, body));
   gl_FragColor = vec4(light * there, hides * there);
 }
 `;

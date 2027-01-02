@@ -49,6 +49,7 @@ export interface RoomDef {
   sign?: { id: string; name: string; rest?: readonly [u: number, v: number] }; // an Elder Sign (`rest`: where one rises at it, across and along the room, if not its kind's place: 2026-11-27, the signs moved clear of a corridor's walls kept the place they were risen at, which the land's roads are laid to)
   gate?: { id: string; name: string; to: string };
   tome?: { name: string; insight: number };
+  paper?: { name: string; at: readonly [u: number, v: number] }; // a note lies here (data/documents.ts), across and along the room from its middle: by what it belongs to (2027-01-02: a dead man's, by his bones)
   hoard?: Hoard; // what a secret room keeps beside its tome (2026-11-29: a way that wants more insight holds more; data/veilLoot.ts)
   vial?: string; // a Silver Vial lies here (its unique name): one more dose of West's Reagent
   weapon?: string; // a weapon lies here (data/weapons.ts)

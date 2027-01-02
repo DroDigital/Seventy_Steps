@@ -156,7 +156,7 @@ export const WAKING_DUNGEONS: readonly DungeonDef[] = [
       room('choir', 'corridor', 'gallery', 'n', { lurk: ['winged_hybrid'] }),
       room('belfry', 'corridor', 'choir', 'e'),
       stair('spire', 'belfry', 'n', 5),
-      room('steeple', 'hall', 'spire', 'n', { wide: true, boss: ['haunter_of_the_dark'] }),
+      room('steeple', 'hall', 'spire', 'n', { wide: true, boss: ['haunter_of_the_dark'], paper: { name: "Lillibridge's Notes", at: [-19.6, 8.4] } }), // (beside the bones in the grey suit: render/lore/roomsStarryWisdom.ts)
       stair('tower', 'belfry', 's', -3), // the belfry stair, down to its barred foot in the aisle
     ],
     links: [link('tower', 'aisle', 'shortcut'), link('balcony', 'aisle', 'window')],

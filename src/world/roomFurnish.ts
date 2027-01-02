@@ -54,6 +54,10 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
     const p = pt(s.tome);
     w.tomes.push({ name: d.tome.name, insight: d.tome.insight, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
+  if (d.paper) {
+    const p = pt(d.paper.at);
+    w.tomes.push({ name: d.paper.name, insight: 0, note: true, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+  }
   if (d.hoard) { // a secret room's reliquary (2026-11-29): beside its tome, or where a dead end's casket would lie, which it replaces
     const beside: readonly [number, number] = d.kind === 'corridor' ? [s.tome[0], s.tome[1] - 3] : d.kind === 'hall' || d.kind === 'stair' ? [s.tome[0], -s.tome[1]] : [-s.tome[0], s.tome[1]]; // back along a corridor's lane, toward its door (a dead end's wall stands close behind its tome); across a hall; the other side of a pit's ledge
     const p = pt(d.tome ? beside : s.tome);

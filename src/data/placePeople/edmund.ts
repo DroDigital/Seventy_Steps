@@ -39,7 +39,7 @@ const TALE: QuestDef = {
           {
             id: 'low_roof', poi: NAVE, spot: [13, -7.7], up: 1.5,
             press: 'Look behind him',
-            seen: 'In the crystal he comes down out of the hills, leading a horse that can go no farther. By the road there is a great roof that reaches nearly to the grass, and a light under it. I look past him, up the way he has come. There is nobody on it.',
+            seen: 'In the crystal he climbs up into the hills, leading a horse that can go no farther. By the road there is a great roof that reaches nearly to the grass, and a light under it. I look past him, down the way he has come. There is nobody on it.',
           },
           {
             id: 'riding', poi: NAVE, spot: [-9, 7.7], up: 1.5,
@@ -124,7 +124,7 @@ export const EDMUND: PlacePerson = {
     { told: EMPTY, lines: ['[listening] I keep thinking that I hear horses. [pause] Nobody sent any. I do know that.'] },
     { told: turnedKey(DEED), lines: ["[dryly] 'Tis shut. I have sat on it, to be sure."] },
     { just: true, told: OPEN, lines: ['[uneasily] It lies very light, for a lid. [pause] The wind could have it off.'] },
-    { told: OPEN, lines: ["[uneasily] There's been a tall man by, to thank me. I never saw him before. [pause] He took off his hat to the box."] },
+    { told: OPEN, lines: ["[uneasily] There's been a tall man by, to thank me. I had taken care never to meet him, in Salem. [pause] He bowed to the box."] },
     { when: [at(QUEST, 2)], told: HANDED, lines: ['[quietly] With their backs to the road. [pause] I had my collar up, and all.'] },
     {
       when: [at(QUEST, 2)],
@@ -163,16 +163,16 @@ export const EDMUND: PlacePerson = {
       },
       // (data/bossMovesLast.ts: ancients_sceptre, "The sceptre is lowered on whoever stands at the foot of the pedestal. Roll aside as it falls.")
       { ...ask('horror', ASK_HORROR, '[dryly] They sit hooded, each on his stone, like a bench of magistrates. Stand at the foot of it, and he lets his sceptre down on you. [pause] Roll to the SIDE, as it falls. I never knew it help anybody to step back from a bench.'), first: true, alive: 'ancient_ones' },
-      ask('were_you', 'Were you what they said you were?', '[plainly] I was. I was the only one. [pause] I called things down, of a night, and I called things up. They came. I could never find the use of them.'),
+      ask('were_you', 'Were you what they said you were?', '[plainly] I was. I called things down, of a night, and I called things up. [pause] They came. I could never find the use of them.'),
       ask('the_others', 'Who are you, from the side?', "[low] On the one hand there's a tired man, who thinks about Boston. I can feel that his feet hurt. [pause] On the other hand I don't look. It buzzes."),
-      ask('thrown_away', 'Why did you not throw the key into the sea?', "[ruefully] I stood on the wharf with it, a whole night. [pause] 'Tis silver. [dryly] And I'm a Carter. We can't let a thing alone, and we can't let it go."),
+      ask('thrown_away', 'Why did you not throw the key into the sea?', "[ruefully] I stood on the wharf with it, the winter before they came for me, until it was light. [pause] 'Tis silver, and it was my father's. [dryly] I went home to bed."),
       { ...ask('low_roof', 'Who lives under the low roof?', "[warmly] Goody Fowler. She'll have left the door on the latch. She's a worse one than ever I was, and nobody thought of her. [pause] I owe her money."), told: visitKey(QUEST, 'low_roof') },
     ],
     questions: [
       {
         id: QUESTION,
         when: [at(QUEST, 2)],
-        asks: ["[dryly] Well. Then there's time to do this properly. [pause] The key is in here. I am going to shut it up, and some day one of mine will open it. What shall I put in with it?"],
+        asks: ["[dryly] Well. Then there's time to do this properly. [pause] The key is in here. There are some that I called, once, who would be glad of it. I am going to shut it up, and some day one of mine will open it. What shall I put in with it?"],
         leave: 'Let me think about that.',
         replies: [
           {

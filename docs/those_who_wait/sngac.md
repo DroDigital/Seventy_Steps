@@ -65,7 +65,7 @@ It pays with what it knows. There is a drum in the middle of everything else, to
 | What one says | What happens | Afterwards |
 |---|---|---|
 | **To keep in whatever is in it. Stay out here.** | it grows thin, and gathers again, and has not gone any farther off. *You told me before I was in it.* It shows one the way through the dark from the other side | it stands at the edge, and is in sight. *If you should fall, fall toward me.* Kuranes sees a light from his terrace |
-| **Come as you are, and never mind the bottle.** | it comes along as far as the last lamp, and there it cannot. *It is that everything is somewhere. How do you bear it?* | it gets as far as the lamp every night. With Kuranes it got as far as his left boot |
+| **Come as you are, and never mind the bottle.** | it comes along as far as the harp, and what keeps the harp gets up before it and goes. Farther it cannot. *It is that everything is somewhere. How do you bear it?* | it gets as far as the harp every night, and nothing lies there any more. With Kuranes it got as far as his left boot |
 | **It is nothing. Get in, and I will show you a planet.** (a betrayal: `bottled`) | it goes in gladly, all of it, and one puts in the stopper. The pipes stop in the middle of a word | the choir is silent, and nothing stands at the edge. Kuranes asks what one has there, and would rather not know what colour it is |
 
 **The way back:** there is nobody at the choir to say it to. One stands where it stood and says aloud what one did, and the stopper is out. *It was dark, and there was a drum in it. I think that it was yours.*
@@ -75,6 +75,7 @@ It pays with what it knows. There is a drum in the middle of everything else, to
 *The one and the other are worth the same, and neither can be had with the other.* (For the builder of [WHAT_IT_PAYS.md](../WHAT_IT_PAYS.md).)
 
 - **Let out:** an insight at once (`gives`, in the data), and *somebody at the edge.* Carter fell, and it “had pointed the way” [dq]. In the Lattice, the Piping Dark, the Spheres and the Court, whoever falls into the void is set down where he fell from, as well as he was, and sees a violet light going back to its place. It comes unasked and cannot be called.
+- **Let come along:** *a stretch of the way with a light on it.* What kept the harp is not seen there again (`quiets`, in the data), and from the choir to the harp a violet light goes beside one, whenever one walks there, at a man's length and no faster than he does. At the strings it stops.
 - **Kept:** **The Stoppered Bottle**, brown glass, a little warm, with a violet thread turning in it. *Does:* held up, it leans: to the nearest thing in the land that one has not found yet, through walls and hills, whenever one likes. It points the way, as it did for Carter; it has no choice now. *Price:* it is a violet light on a belt. Whatever hunts by sight sees it from twice as far, and there is a bottle of laudanum fewer that one can carry, since it is in it. *Under it:* *It has asked me twice now what the stopper is for.* *Given back:* one draws it out.
 
 The one is carried home once he is lost. The other need never be lost, and is never again not seen.

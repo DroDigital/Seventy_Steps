@@ -67,12 +67,12 @@ So he had found him, then. He always has. Each time Benijah is one place ahead, 
 | What one says | What happens | Afterwards |
 |---|---|---|
 | **He says that he is coming.** (Only for whoever has gone back and asked Randolph Carter.) | *He SAID so?* The light comes down | he waits by the key. Hannah has put a plate over it. Randolph hears that he has stopped calling, and is expected |
-| **He is a grown man. You have been dead for thirty years.** | *Thirty. An' him not et.* The light goes up again | he holds it, and calls no more. *He'll be a-comin' home in the dark, whenever it is.* Randolph sees a light when he looks that way |
+| **He is a grown man. You have been dead for thirty years.** | *Thirty. An' him without his supper.* The light goes up again | he holds it, and calls no more. *He'll be a-comin' home in the dark, whenever it is.* Randolph sees a light when he looks that way |
 | **He is in. He has had his supper.** | *Durn it, nobody ever tells me NOTHIN'!* He goes in without his lantern | the lantern stands there, alight. Randolph hears a kitchen door bang |
 
 **None of them is a lie, and none is wrong.** The third is a kindness, and even so it is a fact: that night “Randolph did not shew his key, but ate his supper in silence” [sk]. The first is the best, costs a long walk back, and nobody says that it is the best. That one could go back and ask stands in one's own notes, and the custom of this game is that one reads them.
 
-**There is no deed.** The tall man has been by: *askin' arter the boy.* One cannot do what he would have liked. Nobody can say that the boy is quite safe with him.
+**There is no deed.** The tall man has been by: *askin' after the boy.* One cannot do what he would have liked. Nobody can say that the boy is quite safe with him.
 
 ### What it pays
 
@@ -82,7 +82,7 @@ There is nothing here that one could have by doing wrong, and so nothing to set 
 
 ## 6. What we filled in
 
-- That he still goes round and calls, and that it is always the same half hour. That he would not go into the cave, and once did, and found a cap.
+- That he still goes round and calls, and that it is always the same half hour. That he would not go near the cave, and once did. The handkerchief that he found there is the tale's: the boy “did not even notice the loss of his handkerchief” [tgsk] that morning, and it was picked up “near the dreaded cave” [tgsk] forty-five years later. That Benijah had seen it lie, and left it, is ours.
 - The prints on the three places. The prints that met are the tale's; that they went on beside each other is ours.
 - His scarf, his jacket, the patches, the teeth.
 - That Hannah has put a plate over it. The tale has her wait no longer: “Hannah wun’t keep supper no longer” [sk].

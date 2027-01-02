@@ -227,6 +227,13 @@ export const DOCUMENTS: Readonly<Record<string, Document>> = {
     'A leather notebook with a Boston stationer\'s mark. The last entry reads: "Went beyond the last gate with the Key. The Guide says one does not walk here; one is agreed upon."',
     '"Left the lantern behind, since there is nothing here to light. I find I do not miss it. This worries me a great deal less than it ought."',
   ),
+  // The tale's own entries, whole and in its order, those that the other papers of the church do not tell already (2027-01-02); it lies by his bones, in the room with the box (data/dungeonsWaking.ts).
+  "Lillibridge's Notes": note(
+    'A paper covered with pencilled memoranda, out of a crumbling leather pocketbook: Edwin M. Lillibridge, of the Providence Telegram, 1893.',
+    '"Fr. O\'Malley tells of devil-worship with box found in great Egyptian ruins—says they call up something that can\'t exist in light. Flees a little light, and banished by strong light. Then has to be summoned again. Probably got this from deathbed confession of Francis X. Feeney, who had joined Starry Wisdom in \'49. These people say the Shining Trapezohedron shews them heaven & other worlds, & that the Haunter of the Dark tells them secrets in some way."',
+    '"181 persons leave city before end of \'77—mention no names."',
+    '"Ask Lanigan for photograph of place taken 1851."',
+  ),
   "Ward's Last Letter": note(
     'To Dr. Willett. "I have been foolish, and I am afraid I cannot be undone by being sorry. You will find me, if you look, at the farm in Pawtuxet. Do not go down the stair alone."',
     'The ink changes halfway down the page from blue to black, and the hand from a young man\'s to something steadier and older. The last line is a postscript: "He has read this over my shoulder. He sends his regards."',

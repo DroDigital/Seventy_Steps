@@ -77,6 +77,7 @@ export function insightSystem(g: Game): void {
   for (const [id, t] of tome) {
     if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
     if (t.rose !== undefined && g.frame - t.rose < KEPT_VIAL.ready) continue; // a vial still rising (keptVials.ts)
+    if (t.note && [...g.ecs.c.fight].some(([e, f]) => f.engaged && !g.ecs.c.dead.has(e))) continue; // nobody reads a page with a horror upon them: it lies there until that is over (2027-01-02)
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
       if (!takeOil(g, t)) continue;

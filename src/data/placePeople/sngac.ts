@@ -72,6 +72,7 @@ export const SNGAC: PlacePerson = {
   act: { kind: 'own', heeds: true },
   hail: 'A light that comes nearer',
   light: 'own',
+  quiets: [{ poi: HARP, told: WALKED }], // (it has walked that far with somebody, and nothing will lie there any more)
   placeSays: [
     { told: deedKey(DEED), untold: turnedKey(DEED), line: 'The pipes have stopped. The dancers go on without them, and now and then one of them turns to where the light was.' },
   ],
@@ -121,8 +122,8 @@ export const SNGAC: PlacePerson = {
 
   topics: [
     { just: true, told: STAYS, lines: [seen('"A stopper," say the pipes, and try it over on three other notes. "No. It does not get any better."')] },
-    { told: STAYS, lines: [seen('"Here is the edge," say the pipes, "and I am at it. If you should fall, fall toward me."')] },
-    { told: WALKED, lines: [seen('"I have been as far as the lamp again," say the pipes. "There is such a great deal of where."')] },
+    { told: STAYS, lines: [seen('"One fell past here, once, and I pointed," say the pipes. "Here is the edge, and I am at it. If you should fall, fall toward me."')] },
+    { told: WALKED, lines: [seen('"I have been as far as the harp again," say the pipes. "There is such a great deal of where."')] },
     { told: turnedKey(DEED), lines: [seen('"It was dark, and there was a drum in it," say the pipes. "I think that it was yours. I have never been so near to one."')] },
     { when: [at(QUEST, 2)], told: HANDED, lines: [seen('It has tried my outline again, with fewer arms. "I had the number from a spider," say the pipes. "I see now that it is different with each of you."')] },
     {
@@ -138,7 +139,7 @@ export const SNGAC: PlacePerson = {
     ...asks(QUEST, [
       seen('I had taken it for one of the lamps. It comes nearer, and it is in no hurry. It goes round me once, as breath does on a cold night, and draws back.'),
       seen('The pipes of the choir stop, one after another. Then they begin again, a note to each, and now it is words.'),
-      seen('"Good evening," say the pipes. "That is what the other one said. I am called S\'ngac, when there is anybody. You are the second."'),
+      seen('"Good evening," say the pipes. "That is what the other one said. I am called S\'ngac, when there is anybody. You are the second who has stopped."'),
       seen('"I had not heard of planets before him, nor of organisms. I asked him to show me one. He said that he had left his own lying in London. You have brought yours."'),
       seen('"Would you show me what it does? There is a harp near here, and a wall that answers, and a horn. I have been in all three of them, and nothing happened. Go and be there. I shall hear it."'),
     ]),
@@ -156,8 +157,8 @@ export const SNGAC: PlacePerson = {
       { ...ask('horror', ASK_HORROR, seen('"There are two that pipe," say the pipes, very low. "One of them throws six sounds. Then the other throws five, and they go where the six have left room. Do not go and stand in the room. Hold up your arm, and then hold it up again."')), first: true, alive: 'daemon_pipers' },
       { ...ask('from_kuranes', 'Kuranes got home. He asked me to tell you.', seen('It is quite still, and then it is a good deal brighter. "He had a London," say the pipes. "He spoke of it as of something that he had got over. I did not like to ask whether one dies of it."')), met: 'kuranes' },
       ask('what_are_you', 'What are you?', seen('"I study," say the pipes. "There are several of us, of several colours, and we have never agreed about anything. I am the one that is thought to be hasty."')),
-      ask('a_planet', 'What do you think a planet is?', seen('"It falls," say the pipes, "and it misses, and then it does it again. The other one was proud of his. I said nothing."')),
-      ask('the_middle', 'What is there in the middle?', seen('"It eats, and nobody has ever told it when to stop. It has no thoughts. It keeps somebody to have them for it." The light has become quite small. "He has been by. He was most polite, and the pipes would not carry it."')),
+      ask('a_planet', 'What do you think a planet is?', seen('"A floor," say the pipes. "The other one said that if you go on along it you come up behind yourself. I asked him whether he had been surprised. He had not tried."')),
+      ask('the_middle', 'What is there in the middle?', seen('"It eats, and nobody has ever told it when to stop. It has no thoughts. It keeps somebody to have them for it." The light has become quite small. "He has been by. He borrowed these pipes too, and they were flat for a long while after."')),
     ],
     questions: [
       {
@@ -182,7 +183,8 @@ export const SNGAC: PlacePerson = {
             good: GOOD.betrayal,
             say: 'Come as you are, and never mind the bottle.',
             then: [
-              seen('It comes along beside me as far as the last of the lamps. There it grows thinner, first on one side and then on the other, and stops, and goes back.'),
+              seen('It comes along beside me, as far as the harp. What keeps the harp has never had a light walk up to it. It gets up, whistling, and goes, and does not come back.'),
+              seen('Beyond the strings it grows thinner, first on one side and then on the other, and stops.'),
               seen('"It is not the matter," say the pipes, "and it is not the gravitation. It is that everything is somewhere. How do you bear it?"'),
             ],
           },

@@ -298,7 +298,7 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
     undone: "The pipes of the Mute Choir say good evening from time to time, one note to each word. It is S'ngac, practising.",
     wronged: 'A brown bottle stands on a shelf, and is a little warm. Whoever takes the room for a night asks in the morning which of the neighbours plays the flute.',
     by: [
-      [replyKey('sngac', 'a_stopper', 'as_you_are'), "S'ngac has been as far as the last of the lamps, and on one occasion a little farther. It has told the others. They do not believe in lamps."],
+      [replyKey('sngac', 'a_stopper', 'as_you_are'), "S'ngac has been as far as the harp, and on one occasion a little farther. It has told the others. They do not believe in harps."],
     ],
   },
   corey: {

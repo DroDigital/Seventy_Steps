@@ -92,7 +92,7 @@ Whoever carries the Fair Copy has an easier fight, and a last page without a wit
 - His age, his face, his hat, his manner. That he talks as his notes read is a guess, and the only one that the tale allows.
 - The pages in the plate. The four at the funeral. That the police want somebody to sign for him.
 - That he lies where he lay, and is here too. His bones stay in the church, whatever is decided.
-- That he took his hat off to the throne.
+- That he had an apology ready for the throne. His hat stays on: he does not touch it, and nor does anybody else.
 - The flower show.
 
 ## 7. What must not go wrong
@@ -102,5 +102,5 @@ Whoever carries the Fair Copy has an easier fight, and a last page without a wit
 - Of his six lines none says which end was the right one. He reports.
 - No fourth ending, no hint at one, and no line of his before one has chosen.
 - The hole is seen in the hat and nowhere else.
-- His notes ought to lie by his bones in Providence, with the tale's own words, whether or not one has ever met him here.
+- His notes lie by his bones in Providence, in the tale's own words (*Lillibridge's Notes*: `data/documents.ts`), whether or not one has ever met him here. He still has the last of them on his mind: he never did see Lanigan about the photograph.
 - Father Merluzzo's candle is another matter, and nobody mixes the two.

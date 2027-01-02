@@ -67,7 +67,7 @@ const TALE: QuestDef = {
           {
             id: 'the_throne', poi: THRONE, spot: [8, 3],
             press: 'Wait to be noticed',
-            seen: 'I stand before the great chair for as long as I can. Nothing looks up. After some time I find that I am holding my hat in my hand, and that I have been rehearsing what to say.',
+            seen: 'I stand before the great chair for as long as I can. Nothing looks up. After some time I find that I have been getting a speech ready, and that it is an apology.',
           },
           {
             id: 'the_road', poi: ROAD, spot: [16, -5.2],
@@ -158,7 +158,7 @@ export const LILLIBRIDGE: PlacePerson = {
     { just: true, told: STAYS, lines: ["[writing] 'The visitor seemed to be in good spirits.' [pause] [out of the corner of his mouth] Do try."] },
     { told: STAYS, lines: ["[without looking up] Don't mind me. Go on just as if I weren't here. [pause] [dryly] People do."] },
     { when: [at(QUEST, 2)], lines: ["[turning a page] You've still got both shoes. Good. That's more than the last one had. [pause] Now, then."] },
-    { when: [at(QUEST, 1)], lines: ["[writing] The Hall, the throne, and the road where they dance. Look on from the side, for that one. [pause] Take your time. I've missed my deadline."] },
+    { when: [at(QUEST, 1)], lines: ["[writing] The Hall, the throne, and the road where they dance. Look on from the side, for that one. [pause] Take your time. I'm paid by the column."] },
     ...asks(QUEST, [
       seen('He writes without looking at the page. His straw hat sits perfectly level, and a thread of smoke goes up from the crown of it. He does not seem to have noticed.'),
       "[briskly] Lillibridge, of the Telegram. You'll be the party from below. Age? Occupation? [pause] [writing] Never mind. I've put 'respectable'.",
@@ -181,7 +181,7 @@ export const LILLIBRIDGE: PlacePerson = {
       { ...ask('horror', ASK_HORROR, "[amused] The tall party? He's sat for me twice. Never the same face. Very obliging. [pause] [lower] When a ring comes up round your feet, get out of it, and don't stop to be polite. He likes people to stay where he's put them."), first: true, alive: 'nyarlathotep' },
       { ...ask('well_attended', 'Father Merluzzo says that your funeral was well attended.', "[pleased] Was it? How many? [pause] [dryly] Yes. That's what I'd have said. [quietly] Four's a good number, on a hill like that. I'll put 'numerous'."), told: askedKey('merluzzo', 'the_steeple') },
       ask('the_hat', 'Your hat is on fire.', "[lightly] It's the climate. [pause] [quietly] Don't look at it. I've put my finger through, and it goes a good deal farther than the hat. I'd like to get the story in first."),
-      ask('the_box', 'How did you come here?', "[briskly] Up a ladder, in Providence. There was a box at the top, and I looked in. [pause] I'd got as far as writing 'It is now about', and I never did put down the time."),
+      ask('the_box', 'How did you come here?', "[briskly] Up a stair, in Providence. There was a box at the top, and I looked in. [pause] I still had to see a man called Lanigan, about a photograph. I expect that he's given it to somebody else."),
       ask('the_year', 'What year do you have?', "[feeling in his pocket] Eighteen ninety-three. It's on celluloid, they give them away. Why, what have you got? [pause] [whistles] Well, that's my deadline gone."),
     ],
     questions: [
@@ -202,7 +202,7 @@ export const LILLIBRIDGE: PlacePerson = {
         asks: ['[turning a page] And the party on the throne. Did it have anything to say about us?'],
         leave: 'Give me a moment.',
         replies: [
-          { id: 'hat_off', say: 'It did not look up. I had taken my hat off.', then: ["[quietly] So did I. I've left it out, so far. [pause] [writing] I'll put it in."] },
+          { id: 'an_apology', say: 'It did not look up. I had an apology ready.', then: ["[quietly] So had I. I've left that out, so far. [pause] [writing] I'll put it in."] },
           { id: 'looked_at_me', say: 'It turned, and looked straight at me.', then: ["[pause] Did it? [kindly] It's an easy thing to think. I thought so, the first week."] },
           { id: 'no_comment_either', say: 'I have nothing to say about that.', then: ["[writing] Nor had it. [pause] That's the best line I've got, and it took the two of you."] },
         ],

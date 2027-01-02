@@ -8,7 +8,7 @@
 
 **Why he is here.** The same tale says what a facet is, and whose: “A slight change of angle could turn the student of today into the child of yesterday; could turn Randolph Carter into that wizard Edmund Carter who fled from Salem to the hills behind Arkham in 1692” [tgsk]. The place had him in it before anybody gave him a name: *a man in a coat of the old cut, walking toward you at the speed of a thing that has not yet moved.* He is in the middle of a stride that began in Salem.
 
-**What he wants.** To know whether anybody is behind him. He dares not turn his head. Under that is the thing he knows already and has not said to anybody: they hanged nineteen for being what he was, and he was the only one who was.
+**What he wants.** To know whether anybody is behind him. He dares not turn his head. Under that is the thing he knows already and has not said to anybody: they hanged nineteen for being what he was, and not one of the nineteen was.
 
 ## 2. How he looks
 
@@ -53,19 +53,19 @@ Once he says what he has to say about Salem, quietly, in two sentences, and name
 
 ## 5. What there is to do, and to decide
 
-**To do: look behind him.** He came by the Ring of Hours and then the Nave of Prisms, and is still in them, farther back in each. So one walks backwards through his flight: in the near end of the nave he comes down out of the hills, leading a horse that can go no farther; at the far end it is the night before, and he rides with the box before him and looks round at every bend; in the ring there is Salem, and a hill, and a ladder. Everybody has his back to the road. Nobody is behind him, and nobody ever was.
+**To do: look behind him.** He came by the Ring of Hours and then the Nave of Prisms, and is still in them, farther back in each. So one walks backwards through his flight: in the near end of the nave he climbs up into the hills, leading a horse that can go no farther; at the far end it is the night before, and he rides with the box before him and looks round at every bend; in the ring there is Salem, and a hill, and a ladder. Everybody has his back to the road. Nobody is behind him, and nobody ever was.
 
 Nothing there can be failed. The nave and the ring have their own guards, and all three panes are looked into from the outside, well away from them.
 
 Asked about the silver key, once he has been told, he says where it is turned to some purpose (`turnings.ts`).
 
-**To decide:** he has time now to shut the box properly. Somebody of his will open it. *What shall I put in with it?*
+**To decide:** he has time now to shut the box properly. Somebody of his will open it, and some that he called once would be glad of it, which he says. *What shall I put in with it?*
 
 | What one says | What happens | Afterwards |
 |---|---|---|
 | **A word of warning. Tell him not to turn it.** | he writes it against the lid. *'Twould not have stopped me. But I'd have liked to be told.* And because one has looked behind him, he will look behind one | Randolph remembers that there was a slip of paper in it. *I thought it was charming.* The guards of the nave and of the ring come back no more |
 | **Nothing. Shut it, and let it be forgotten.** | *Then he'll have to be his own fool. We've mostly managed that.* | Randolph turned the box over and shook it. He remembers thinking that somebody might have said something |
-| **Do not lock it. He will only have to break it.** (a deed: `box_unlocked`) | *That's civil.* He lays the lid on, and does not press it down | Randolph has it two ways in his head now, with the chisel and without. A tall man has come by to thank Edmund, and took his hat off to the box. He says nothing of the key's turning while it stands open |
+| **Do not lock it. He will only have to break it.** (a deed: `box_unlocked`) | *That's civil.* He lays the lid on, and does not press it down | Randolph has it two ways in his head now, with the chisel and without. A tall man has come by to thank Edmund, who had taken care never to meet him in Salem, and bowed to the box. He says nothing of the key's turning while it stands open |
 
 None of it changes what came of the key. Randolph turned it, as he always had; what is decided is whether anybody had told him.
 
