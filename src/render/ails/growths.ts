@@ -10,7 +10,7 @@ import type { AilSkin } from './layers';
 export interface Rooting {
   count: number; // places on a body
   near?: { patches: number; reach: number }; // in so many patches, each so wide (a share of the body's height); without it, all over
-  wants?(n: THREE.Vector3, up: number): number; // how much one wants to be where the skin faces `n` at rest, `up` (0..1) of the body's height
+  wants?(n: THREE.Vector3, up: number, at: THREE.Vector3): number; // how much one wants to be where the skin faces `n` at rest, `up` (0..1) of the body's height, and is `at`
 }
 
 /** A number in 0..1 after another, the same each time. */
@@ -43,7 +43,7 @@ export function rootsOn(geo: THREE.BufferGeometry, { count, near, wants }: Rooti
     c.fromBufferAttribute(p, at(f * 3 + 2)).sub(a);
     const covered = (under?.getX(i) ?? 0) > 0.3; // (skin that a coat lies over)
     q.fromBufferAttribute(n, i);
-    all += covered ? 0 : b.cross(c).length() * (wants?.(q, (a.y - low) / tall) ?? 1);
+    all += covered ? 0 : b.cross(c).length() * (wants?.(q, (a.y - low) / tall, a) ?? 1);
     sums[f] = all;
   }
   const roll = dice(count * 7919 + p.count);

@@ -22,6 +22,7 @@ import { UV_PER_TEXTURE } from '../textures';
 import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
 import { ailsIn, createBodyAils } from '../ails/bodyAils';
+import type { AilSkin } from '../ails/layers';
 import { createWorldMaterial } from '../worldMaterial';
 import { VEIL_SOLID } from '../shaders/formRibbon';
 import { drawnHalf, halfSeen, veilsLast } from '../halfSeen';
@@ -50,6 +51,8 @@ export interface ModelBatch {
   /** Floats to a row. */
   readonly stride: number;
   readonly material: THREE.ShaderMaterial;
+  /** What an affliction's fire, rime and boils are laid on: none for a form. */
+  readonly ailSkin: AilSkin | null;
   begin(): void;
   /** A creature to draw at level of detail `lod`: its row, or -1 when the batch is full. */
   put(lod: number): number;
@@ -353,15 +356,16 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     geo.boundingSphere!.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     geo.boundingSphere!.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
   };
-  const ails = form ? null : createBodyAils(scene, { // what wraps a body in the hold of an affliction and grows on it (a form has no skin for it to cling to)
+  const ailSkin: AilSkin | null = form ? null : { // (a form has no skin for it to cling to)
     geo: levels[levels.length - 1]!.geo,
     defines: morphed,
     uniforms: { uBones: material.uniforms.uBones, uSkinDual: material.uniforms.uSkinDual, uJoint: material.uniforms.uJoint, uGore: material.uniforms.uGore, uMap: material.uniforms.uMap, ...extra },
-  });
+  };
+  const ails = ailSkin && createBodyAils(scene, ailSkin); // what wraps a body in the hold of an affliction and grows on it
   let used = 0;
   let triangles = 0;
   return {
-    model, rows, stride, material, fur: fur?.put,
+    model, rows, stride, material, ailSkin, fur: fur?.put,
     get triangles() { return triangles; },
     begin() {
       fur?.begin();

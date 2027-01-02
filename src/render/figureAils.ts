@@ -8,6 +8,7 @@ import type { Entity } from '../core/ecs';
 import { AIL_COLOURS } from '../data/ailLook';
 import { AIL_FLOATS, ailsOn, bloodSeen, layAils } from './ailShown';
 import { createBodyAils, type BodyAils } from './ails/bodyAils';
+import type { AilSkin } from './ails/layers';
 import type { Figure } from './figures';
 import { SKIN_AIL } from './shaders/skinRow';
 
@@ -21,19 +22,25 @@ const wraps = new WeakMap<Figure, BodyAils>();
 const row = new Float32Array(AIL_FLOATS);
 const TALL = 1.8; // metres
 
+/** Their skin, for what is laid on it: none of a figure that has not one skin of its own. */
+export function ailSkinOf(f: Figure): AilSkin | null {
+  if (!f.skin?.fitted) return null;
+  const { uniforms } = f.skin.mesh.material as THREE.ShaderMaterial;
+  const levels = f.skin.mesh.parent!.children as THREE.Mesh[];
+  return {
+    geo: levels[levels.length - 1]!.geometry,
+    defines: { AIL_FIGURE: '', LOOSE_COAT: '' },
+    uniforms: { uBones: uniforms.uBones!, uGone: uniforms.uGone!, uMap: uniforms.uMap!, uGore: { value: new THREE.Vector3(...AIL_COLOURS.blood) } },
+  };
+}
+
 /** What wraps and grows on their figure (render/ails/): its own skin again, by its own bones. Made the first time there is something of it. */
 function wrap(f: Figure, id: Entity, ill: boolean): void {
-  if (!f.skin?.fitted) return;
   let its = wraps.get(f);
   if (!its) {
-    if (!ill) return;
-    const { uniforms } = f.skin.mesh.material as THREE.ShaderMaterial;
-    const levels = f.skin.mesh.parent!.children as THREE.Mesh[];
-    wraps.set(f, (its = createBodyAils(f.root, {
-      geo: levels[levels.length - 1]!.geometry,
-      defines: { AIL_FIGURE: '', LOOSE_COAT: '' },
-      uniforms: { uBones: uniforms.uBones!, uGone: uniforms.uGone!, uMap: uniforms.uMap!, uGore: { value: new THREE.Vector3(...AIL_COLOURS.blood) } },
-    })));
+    const skin = ill ? ailSkinOf(f) : null;
+    if (!skin) return;
+    wraps.set(f, (its = createBodyAils(f.root, skin)));
   }
   its.begin();
   if (ill) {

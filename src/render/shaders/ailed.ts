@@ -18,6 +18,7 @@ float ailCell(vec3 c) { return hash12(c.xy + c.z * vec2(19.7, 7.3)); }
 float ailBeat = 0.0;
 vec2 ailCold = vec2(0.0);
 vec2 ailDead = vec2(0.0);
+float ailBare = 1.0; // 0: what one sees here is not skin but what is worn over it
 vec3 ailSky = vec3(0.0); // (the light that comes from everywhere, about)
 // The way the surface faces once what lies on it stands \`h\` metres high.
 vec3 ailBent(vec3 n, float h) {
@@ -102,17 +103,23 @@ vec3 ailed(vec3 col, vec3 lit, vec3 n, vec3 toEye, vec3 rest, float tall, vec4 a
   if (a.y > 0.004) { // poison: sallow and mottled, and a dark tree of veins that climbs from the ends of the limbs to the heart, each with its bruise
     float patchy = smoothstep(0.32, 0.66, lump);
     vec3 sick = luma * mix(vec3(1.02, 0.94, 0.46), vec3(1.34, 1.22, 0.66), patchy) + mix(vec3(0.020, 0.018, 0.002), vec3(0.060, 0.054, 0.022), patchy) * light;
-    col = mix(col, sick, a.y * 0.86);
+    col = mix(col, sick, a.y * mix(0.50, 0.86, ailBare));
+    if (ailBare < 0.99) { // it comes through what is worn, in patches that dry to a yellow rim: most at the throat, down the front and under the arms
+      float seeps = 0.55 * lump + 0.25 * ailNoise(q * 9.0 + 3.0) + 0.42 * (1.0 - smoothstep(0.05, 0.42, length((rest - vec3(0.0, 1.30, 0.10)) * vec3(1.5, 0.8, 1.0)))) - 1.02 + 0.72 * a.y;
+      float soaked = smoothstep(0.0, 0.10, seeps) * (1.0 - ailBare), rim = smoothstep(-0.025, 0.005, seeps) * (1.0 - smoothstep(0.02, 0.06, seeps)) * (1.0 - ailBare);
+      col = mix(col, col * vec3(0.56, 0.54, 0.34) + vec3(0.040, 0.038, 0.006) * light, soaked * 0.85);
+      col = mix(col, vec3(0.62, 0.56, 0.24) * (0.12 + light), rim * 0.55);
+    }
     vec3 w = q + 0.30 * vec3(ailNoise(q * 2.3 + 11.0), 0.0, ailNoise(q * 2.3 + 23.0));
     float trunk = 1.0 - abs(ailNoise(vec3(w.x * 2.5, w.y * 1.25, w.z * 2.5)) * 2.0 - 1.0), twig = 1.0 - abs(ailNoise(vec3(w.x * 6.4, w.y * 3.6, w.z * 6.4) + 3.0) * 2.0 - 1.0);
-    float come = smoothstep(0.0, 0.30, a.y * 1.35 - (1.0 - heart) * 0.95); // (the far ends first)
+    float come = smoothstep(0.0, 0.30, a.y * 1.35 - (1.0 - heart) * 0.95) * ailBare; // (the far ends first)
     float vein = max(smoothstep(0.86, 0.95, trunk), smoothstep(0.88, 0.96, twig) * smoothstep(0.42, 0.72, trunk)) * come;
     float bruise = smoothstep(0.55, 0.92, trunk) * come;
     col = mix(col, vec3(0.30, 0.27, 0.16) * (0.15 + light), bruise * 0.68);
     vec3 b = ailBent(n, vein * 0.010 * deep1);
     col = mix(col, vec3(0.060, 0.062, 0.034) * (0.25 + light) + ailGlint(b, toEye, 18.0) * 0.22, vein * 0.92);
     vec3 sweat = ailBent(n, ailNoise(q * 15.0 + vec3(0.0, uTime * 0.5, 0.0)) * 0.012 * deep1);
-    col += ailGlint(sweat, toEye, 26.0) * vec3(1.0, 0.97, 0.78) * 0.55 * a.y; // (it is wet with it)
+    col += ailGlint(sweat, toEye, 26.0) * vec3(1.0, 0.97, 0.78) * 0.55 * a.y * mix(0.35, 1.0, ailBare); // (it is wet with it)
   }
   if (a.x > 0.004) { // blood: gashes open one after another, soak what is about them and run down it, wet; the rest of it pales
     vec4 torn = ailWounds(q, flat3, a.x);
@@ -208,8 +215,10 @@ export const AILED_FIGURE_FRAG = /* glsl */ `
     vec4 has = uAiled;
 #ifdef FITTED_FIGURE
     has.x *= 1.0 - smoothstep(1.60, 1.66, ailAt.y); // (he bleeds under his hat, not out of it)
+    ailBare = max(smoothstep(1.43, 1.47, ailAt.y) * (1.0 - smoothstep(1.60, 1.64, ailAt.y)) * step(-0.03, ailAt.z), 1.0 - smoothstep(0.075, 0.095, length(vec3(abs(ailAt.x) - 0.18, ailAt.y - 0.83, ailAt.z))));
 #else
     has.x = 0.0; // (nor do the things he carries)
+    ailBare = 0.0;
 #endif
     ailBeat = uAiledMind.z;
     ailCold = vec2(sin(uAiledMind.w), cos(uAiledMind.w));

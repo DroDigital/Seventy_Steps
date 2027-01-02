@@ -28,7 +28,8 @@ const MAKE: Record<Kind, (parent: THREE.Object3D, skin: AilSkin) => Layers> = {
 /** Of each: how much of what makes it there is, and the three numbers of the body's that it goes by. */
 const BY: Record<Kind, { much: (a: Ails) => number; lag: readonly [number, number]; by: number }> = {
   fire: { much: (a) => a[2]!, lag: [8, 9], by: 10 },
-  crystals: { much: (a) => a[3]!, lag: [12, 13], by: 15 },
+  crystals: { much: (a) => Math.max(a[3]!, a[6]! * 0.85), // (they stay on one that lies frozen through)
+     lag: [12, 13], by: 15 },
   boils: { much: (a) => a[1]!, lag: [8, 9], by: 7 },
   blood: { much: (a) => a[0]!, lag: [8, 9], by: 11 },
   bile: { much: (a) => a[1]!, lag: [8, 9], by: 15 },
@@ -61,6 +62,9 @@ export function createBodyAils(parent: THREE.Object3D, skin: AilSkin): BodyAils 
     },
   };
 }
+
+/** All of it once, for the programs it is drawn with to be made ahead (`ailsAhead`). */
+export const allOn = (parent: THREE.Object3D, skin: AilSkin): readonly THREE.Mesh[] => KINDS.flatMap((kind) => MAKE[kind](parent, skin).meshes);
 
 /** The numbers of a row of `rows` that begins at `o`. */
 export const ailsIn = (rows: Float32Array, o: number): Ails => rows.subarray(o + SKIN_AIL * 4, o + SKIN_AIL * 4 + 16);

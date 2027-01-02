@@ -24,7 +24,11 @@ export interface AilBody {
 }
 
 /** What of each is to be seen, how much of each has gone since it was last asked for (`goneOf`), and what the body does by them. */
-export type AilShares = Record<AfflictionId, number> & { going: Record<AfflictionId, number>; body: AilBody };
+export type AilShares = Record<AfflictionId, number> & {
+  going: Record<AfflictionId, number>;
+  body: AilBody;
+  dead: [charred: number, frozen: number]; // how much of the fire or the frost it died in stays on what is left of it
+};
 
 const none = (): Record<AfflictionId, number> => ({ bleed: 0, poison: 0, burn: 0, frost: 0, delirium: 0 });
 const atRest = (): AilBody => ({ lag: [0, 0], leap: 0, beat: 0, swell: 0, cold: [0, 0], twitch: 0 });
@@ -42,6 +46,9 @@ const sinces = new Map<Entity, Since>();
 
 const shown = new Map<Entity, AilShares>();
 let last = NaN;
+
+/** What a body keeps of what it died in, in the order of `AilShares.dead`: it is charred for good, and lies frozen through. */
+const STAYS: readonly AfflictionId[] = ['burn', 'frost'];
 
 const LEAST = 0.004; // less than this of it is none
 const share = (n: number): number => n - Math.floor(n);
@@ -105,18 +112,21 @@ function moves(g: Game, id: Entity, s: AilShares, a: Ailment | undefined, dt: nu
 export function stepAils(g: Game, time: number): void {
   const dt = Number.isNaN(last) ? 0 : Math.min(0.1, Math.max(0, time - last));
   last = time;
-  const { ail } = g.ecs.c;
-  for (const id of ail.keys()) if (!shown.has(id)) shown.set(id, { ...none(), going: none(), body: atRest() });
+  const { ail, actor } = g.ecs.c;
+  for (const id of ail.keys()) if (!shown.has(id)) shown.set(id, { ...none(), going: none(), body: atRest(), dead: [0, 0] });
   for (const [id, s] of shown) {
     const a = ail.get(id);
+    const dies = actor.get(id)?.move === 'death';
     let most = 0;
     for (const kind of AFFLICTION_IDS) {
       const was = s[kind];
       s[kind] = nearer(was, ailTarget(a, kind, a ? fullOf(g, id, kind) : 1), kind, dt);
       if (s[kind] < was) s.going[kind] += was - s[kind];
+      const stays = STAYS.indexOf(kind);
+      if (stays >= 0) s.dead[stays] = dies ? Math.min(1, s.dead[stays]! + Math.max(0, was - s[kind])) : 0;
       most = Math.max(most, s[kind]);
     }
-    if (!a && most <= 0) {
+    if (!a && most <= 0 && !(dies && s.dead[0] + s.dead[1] > 0)) {
       shown.delete(id);
       sinces.delete(id);
     } else moves(g, id, s, a, dt);
@@ -144,19 +154,24 @@ export function clearAils(): void {
   last = NaN;
 }
 
-/** What ailed a body goes from what is left of it, each at its own pace (a row kept of one that has fallen, of a limb that came off: models/modelFallen.ts, modelPieces.ts): the fire burns out, the rime thaws. */
+/** What ailed a body goes from what is left of it, each at its own pace, and what it died in leaves it charred or frozen through (a row kept of one that has fallen, of a limb that came off: models/modelFallen.ts, modelPieces.ts): the fire burns out, the rime thaws. */
 export function fadeAils(row: Float32Array, dt: number, from = SKIN_AIL * 4): void {
   AFFLICTION_IDS.forEach((kind, i) => {
     const at = from + i;
-    if (row[at]! > 0) row[at] = nearer(row[at]!, 0, kind, dt);
+    if (row[at]! <= 0) return;
+    const was = row[at]!;
+    row[at] = nearer(was, 0, kind, dt);
+    const stays = STAYS.indexOf(kind);
+    if (stays >= 0) row[from + DEAD + stays] = Math.min(1, row[from + DEAD + stays]! + was - row[at]!);
   });
 }
 
 /** How much of a wound's blood is to be seen on skin and cloth: none with Gore off, though the gauge fills all the same. */
 export const bloodSeen = (bleed = 0): number => (GORE_SETTING.on ? bleed : 0);
 
-/** How many numbers a row has of what ails it. */
+/** How many numbers a row has of what ails it, and from which of them on it says what it died in. */
 export const AIL_FLOATS = 16;
+const DEAD = 5;
 
 /** What ails `id` now, kept for a part of it that it leaves behind (models/modelHusk.ts). */
 export function ailsKept(id: Entity): Float32Array {
@@ -174,7 +189,8 @@ export function layAils(id: Entity, rows: Float32Array, o: number): void {
   rows[at + 2] = s?.burn ?? 0;
   rows[at + 3] = s?.frost ?? 0;
   rows[at + 4] = s?.delirium ?? 0;
-  rows[at + 5] = rows[at + 6] = 0;
+  rows[at + DEAD] = s?.dead[0] ?? 0;
+  rows[at + DEAD + 1] = s?.dead[1] ?? 0;
   const b = s?.body;
   rows[at + 7] = b?.swell ?? 0;
   rows[at + 8] = b?.lag[0] ?? 0;

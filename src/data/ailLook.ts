@@ -83,13 +83,13 @@ export const AIL_CARRY = {
 
 /**
  * What wraps a body and what grows on it (render/ails/): under how much of an affliction none of it is drawn; and of each, metres for a metre of the body's height, to that power (a great body's is bigger, but not by as much), and at the most. `many`: how many
- * of them on one body. `thread`: how long and how thick a thread is, of those metres, how many a second it draws out, and how far its drop falls.
+ * of them on one body (`his`: on one in clothes). `thread`: how long and how thick a thread is, of those metres, how many a second it draws out, and how far its drop falls.
  */
 export const AIL_LAYERS = {
   least: 0.02,
   fire: { per: 0.38, grows: 0.8, most: 7 },
   crystals: { per: 0.088, grows: 0.8, most: 2.4, many: 230 },
-  boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130 },
+  boils: { per: 0.034, grows: 0.8, most: 0.7, many: 130, his: 30 },
   blood: { per: 0.15, grows: 0.8, most: 3, many: 46, thread: [1.5, 0.028, 0.5, 0.5] },
   bile: { per: 0.15, grows: 0.8, most: 3, many: 26, thread: [2.2, 0.036, 0.28, 0.35] },
   eyes: { per: 0.032, grows: 0.8, most: 0.9, many: 9 },

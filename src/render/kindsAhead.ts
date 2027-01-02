@@ -11,12 +11,14 @@ import { LOOT_GLINT } from '../data/foeLootTuning';
 import { FOG_THEMES } from '../data/fogThemes';
 import { DEPTH_ONLY, LAMP_CASTER, LANTERN_CASTER, SOLID } from './casterScene';
 import { materialOf, nearAhead } from './displaceField';
+import { ailsAbout, ailsAhead } from './ails/ailsAhead';
 import { createBloodPools } from './bloodPools';
 import { createBodyTrails } from './bodyTrails';
 import { createCorpseLights } from './corpseLights';
 import { fogCurtain } from './bossFog';
 import { farKinds } from './far/farKinds';
 import { FOLIAGE_CASTER, leafDepth } from './foliageShadow';
+import { ailSkinOf } from './figureAils';
 import { buildFigure } from './figures';
 import { createFxSheets } from './fxSheets';
 import { footMesh } from './glassGround';
@@ -189,6 +191,7 @@ export function* kindsAhead(): Generator<Ask> {
   createBloodPools(loose, () => 0);
   loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
+  yield* ailsAbout();
   // The far land and what goes upon the sea, which come from their files as a realm is neared (the moon's map of them is one like the near one's).
   const far = farKinds();
   for (const like of far.seen) yield { like, into: MIRRORED };
@@ -197,5 +200,10 @@ export function* kindsAhead(): Generator<Ask> {
 
 /** The investigator, a person and a gate, as they are built: once their models have been read (render/figureModels.ts). */
 export function* peopleAhead(): Generator<Ask> {
-  for (const model of ['player', 'npc:peaslee', 'gate:miskatonic']) yield* asksOf(buildFigure(model).root, MIRRORED);
+  for (const model of ['player', 'npc:peaslee', 'gate:miskatonic']) {
+    const figure = buildFigure(model);
+    yield* asksOf(figure.root, MIRRORED);
+    const skin = model === 'player' && ailSkinOf(figure);
+    if (skin) yield* ailsAhead([skin]);
+  }
 }

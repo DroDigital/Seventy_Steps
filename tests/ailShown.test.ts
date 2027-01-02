@@ -5,7 +5,7 @@ import { AIL_EASE, BLADE_SPAN, COAT_FX, OIL_LOOK } from '../src/data/ailLook';
 import { BLADE_OIL_IDS, COATING } from '../src/data/bladeOils';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { WEAPONS } from '../src/data/weapons';
-import { ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
+import { AIL_FLOATS, ailsKept, ailsOn, ailTarget, clearAils, fadeAils, goneOf, layAils, stepAils } from '../src/render/ailShown';
 import { clothAt, oilShare } from '../src/render/bladeCoat';
 import { GORE_SETTING } from '../src/render/blood';
 import { SKIN_AIL, SKIN_HEADER } from '../src/render/shaders/skinRow';
@@ -73,7 +73,7 @@ describe('an affliction on a body', () => {
     expect(ailsOn(e)?.frost ?? 0).toBe(0);
   });
 
-  it('is written into two texels of its row that nothing else has, and wiped from the row of one who is whole', () => {
+  it('is written into its own texels of its row that nothing else has, and wiped from the row of one who is whole', () => {
     const g = createGame();
     const e = spawnCreature(g, 'ghoul', { x: 4, z: 4, yaw: 0 })!;
     load(g, e, g.player.id, { kind: 'burn', load: fullOf(g, e, 'burn') * 4 });
@@ -83,9 +83,9 @@ describe('an affliction on a body', () => {
     const at = (SKIN_HEADER + SKIN_AIL) * 4;
     expect([...rows.subarray(at, at + 8)]).toEqual([0, 0, 1, 0, 0, 0, 0, 0]);
     expect(rows[at - 1], 'the texel before').toBe(7);
-    expect(SKIN_AIL + 2, 'both within the header').toBeLessThanOrEqual(SKIN_HEADER);
+    expect(SKIN_AIL * 4 + AIL_FLOATS, 'all within the header').toBeLessThanOrEqual(SKIN_HEADER * 4);
     layAils(g.player.id, rows, SKIN_HEADER * 4);
-    expect([...rows.subarray(at, at + 8)]).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+    expect([...rows.subarray(at, at + AIL_FLOATS)]).toEqual(Array(AIL_FLOATS).fill(0));
   });
 });
 
@@ -109,14 +109,19 @@ describe('with Gore off', () => {
 });
 
 describe('a body that has fallen', () => {
-  it('burns out and thaws as it lies, and nothing else of its row is touched', () => {
+  it('burns out and thaws as it lies, is left charred and frozen through by it, and nothing else of its row is touched', () => {
     const row = new Float32Array(SKIN_HEADER * 4).fill(0.5);
     const at = SKIN_AIL * 4;
+    const [charred, frozen] = [at + 5, at + 6];
+    row[charred] = row[frozen] = 0;
     fadeAils(row, 0.1);
     AFFLICTION_IDS.forEach((kind, i) => expect(row[at + i], kind).toBeCloseTo(0.5 * Math.exp(-AIL_EASE[kind].goes * 0.1), 5));
     for (let i = 0; i < 600; i++) fadeAils(row, 1 / 60);
     expect([...row.subarray(at, at + AFFLICTION_IDS.length)]).toEqual(AFFLICTION_IDS.map(() => 0));
     expect([...row.subarray(0, at)].every((v) => v === 0.5)).toBe(true);
+    expect(row[charred], 'charred by all the fire it lay in').toBeCloseTo(0.5, 5);
+    expect(row[frozen], 'frozen through by all the cold').toBeCloseTo(0.5, 5);
+    expect([...row.subarray(at + 7)].every((v) => v === 0.5)).toBe(true);
   });
 });
 

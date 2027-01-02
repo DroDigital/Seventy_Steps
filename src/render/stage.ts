@@ -12,6 +12,7 @@ import { RENDER } from '../data/tuning';
 import type { CollisionWorld } from '../world/colliders';
 import { ground } from '../world/terrain';
 import { keysAbout } from './keyLights';
+import { ailsAhead } from './ails/ailsAhead';
 import { asksOf, kindsAhead, peopleAhead, silhouettes } from './kindsAhead';
 import { batchesIn, everyBatch } from './models/modelBatches';
 import { createPipeline, type Pipeline } from './pipeline';
@@ -65,9 +66,9 @@ const LOOKS = 4;
 const TINY = 0.1; // the share of the game's own picture that a look nobody sees is drawn at
 const HALF = 0.3; // the share of the bodies' work that building them is, before their programs
 const SLICE = 12; // ms of the land, or of the surfaces' forms, between two rests (more than WORLD.sliceMs, at which a whole neighbourhood is raised at once)
-const BODIES = 330; // about how many programs, in all their ways, there are to ask for: of the bodies...
-const KINDS = 330; // ...of the kinds of surface...
-const PEOPLE = 60; // ...of the people...
+const BODIES = 390; // about how many programs, in all their ways, there are to ask for: of the bodies...
+const KINDS = 333; // ...of the kinds of surface...
+const PEOPLE = 70; // ...of the people...
 const SCENE = 900; // ...and of what stands on the stage, most of them asked for already
 
 /** An empty stage. `rest`: lets the thread go between two steps of the work, when enough of it has been spent. `behind`: whether the menu is open, and all of this goes on behind it. */
@@ -97,6 +98,10 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
   function* standing(): Generator<Ask> {
     yield* asksOf(scene);
     yield* silhouettes(castSilhouettes.scene);
+  }
+  function* bodies(): Generator<Ask> {
+    yield* standing();
+    yield* ailsAhead([...batchesIn(scene).all()].flatMap((b) => b.ailSkin ?? []));
   }
 
   return {
@@ -134,7 +139,7 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
           batch.begin();
           batch.finish();
         }
-        await make(standing(), (share) => say(HALF + (1 - HALF) * share), BODIES);
+        await make(bodies(), (share) => say(HALF + (1 - HALF) * share), BODIES);
       },
       kinds: (say) => make(kindsAhead(), say, KINDS),
       people: (say) => make(peopleAhead(), say, PEOPLE),
