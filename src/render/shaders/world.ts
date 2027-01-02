@@ -30,6 +30,7 @@ import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
+import { AILED_FIGURE_FRAG, AILED_FIGURE_HEAD, AILED_GLSL } from './ailed';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
@@ -80,6 +81,9 @@ void gouraud(vec3 wn, vec3 at, vec3 moon, vec3 tint) {
 `;
 
 export const WORLD_VERT = /* glsl */ `
+#ifdef BLADE_OIL
+varying vec3 vBlade; // where on the weapon, for the oil on its steel (shaders/ailed.ts)
+#endif
 ${SPACE_GLSL}
 uniform vec3 uLightDir;
 uniform vec3 uLightColor;
@@ -238,6 +242,9 @@ ${MOVE_APPLY_GLSL}
   wn = normalize(mat3(modelMatrix) * (im * (normal / vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]))))); // (a bone is stretched along its length alone)
 #endif
   vWorld = wp.xyz;
+#ifdef BLADE_OIL
+  vBlade = position;
+#endif
 #ifdef NEAR_CUT
   vNearCut = aNearCut;
 #endif
@@ -336,6 +343,7 @@ uniform vec2 uGaze;
 #endif
 #endif
 ${FIGURE_STONE_HEAD}
+${AILED_FIGURE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
 uniform sampler2D uMap3;
@@ -416,6 +424,9 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
+#if defined(CREATURE_MODEL) || defined(FIGURE_STONE)
+${AILED_GLSL}
+#endif
 ${SNOW_FRAG}
 ${EMBER_FRAG_HEAD}
 #ifdef CREATURE_MODEL
@@ -1023,6 +1034,7 @@ ${GLOBE_ORB}
     col = keepWhole(max(col - warm, 0.0), warm, character);
   }
 #endif
+${AILED_FIGURE_FRAG}
 #if defined(CREATURE_MODEL)
   // (what a body has of its own light is on its page: a blow's flash is no lamp)
 #elif defined(PANES)

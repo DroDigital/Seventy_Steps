@@ -26,7 +26,7 @@ import { frameReady } from './gateFrameAhead';
 import { createPlayerCloth } from './playerCloth';
 import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
-import { edgeOf } from './swingTrails';
+import { edgeOf, type SwingEdge } from './swingTrails';
 import { isPostLean, type ActKind } from '../data/npcActs';
 import { actFor } from '../systems/actFor';
 import { pipeBeat } from './npcActs';
@@ -46,6 +46,8 @@ import { BASE } from './palette';
 import { clipOf } from './playerClips';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
+import { layFigureAils } from './figureAils';
+import { layOil, oilOfTrail } from './bladeCoat';
 import { STONE } from './stoneGaze';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
@@ -109,7 +111,7 @@ export interface ActorViews {
   /** Where the muzzle of the investigator's revolver is this frame (posed, drawn or not), or null while they are not drawn. */
   readonly muzzle: THREE.Vector3 | null;
   /** The edge of the investigator's weapon in the world while a blow is cutting: its point and a point back along it; null the rest of the time (swingTrails.ts). */
-  readonly swingEdge: { tip: THREE.Vector3; base: THREE.Vector3 } | null;
+  readonly swingEdge: SwingEdge | null;
 }
 
 function dispose(f: Figure): void {
@@ -138,7 +140,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   const muzzleAt = new THREE.Vector3();
   let muzzle: THREE.Vector3 | null = null;
   const edgeAt = { tip: new THREE.Vector3(), base: new THREE.Vector3() };
-  let swingEdge: typeof edgeAt | null = null;
+  let swingEdge: SwingEdge | null = null;
   let rising: { seconds: number; at: number | null } | null = null; // a cutscene's slow rise from the knee: when it began (set by the first frame drawn)
 
   g.events.on('Travelled', () => { // arriving at a sign on one knee: already down as the veil lifts (round 29)
@@ -285,7 +287,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       stepBearing(v.bearing, dt, time, {
         locked: lock.target !== null, guard, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
         engaged: guard || since < 0.2 || !!(def?.hit || def?.parry || def?.shot) || move === 'stagger' || move === 'parried' || move === 'guardBreak',
-        blade: !!(def?.hit || def?.parry),
+        blade: !!(def?.hit || def?.parry) || move === 'coat',
+        wet: pilot.weapon === 'cane' && !!pilot.coats.cane,
         resting: kneeling || !!inCutscene || (id === g.player.id && !!g.player.mount.active),
       });
     }
@@ -329,6 +332,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       hangWeapon(f, shown, time);
       for (const [w, m] of Object.entries(f.arms)) m.visible = w === shown && !f.held?.bare && (!stow || !!stow.lies) && set < 0.5; // (hands before a face hold nothing)
       if (f.tucked) f.tucked.visible = !!f.held?.tucked;
+      layOil(f, shown, pilot, move, frame, !!def?.hit && frame >= def.hit.window[0] - SWING_TRAIL.lead && frame < def.hit.window[1] + SWING_TRAIL.tail, time); // a weapon oil on its steel (bladeCoat.ts)
     }
     if (f.props && pilot) for (const [name, m] of Object.entries(f.props)) m.visible = !!f.held?.props.includes(name); // what his hands take up
     if (pilot) showCarriedOil(f, pilot.oil, move === 'throw');
@@ -336,6 +340,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     let cushion: number | undefined; // what they sit on, aboard
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
     if (id === g.player.id) layStone(f, STONE.body, f.root.position.y);
+    if (pilot) layFigureAils(f, id, f.root.position.y); // what ails them, on their own cloth and skin (figureAils.ts)
     const halted = !!a && a.hitstop > 0 && !v.landing?.on || set >= 1; // (a blow's stop holds all that hangs of him too, once he has brought it home)
     if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot));
     else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, halted, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
@@ -367,7 +372,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       if (weapon && frame >= from - SWING_TRAIL.lead && frame < to + SWING_TRAIL.tail) {
         f.root.updateMatrixWorld(true);
         const { tip, base } = edgeOf(weapon);
-        swingEdge = { tip: weapon.localToWorld(edgeAt.tip.copy(tip)), base: weapon.localToWorld(edgeAt.base.copy(base)) };
+        swingEdge = { tip: weapon.localToWorld(edgeAt.tip.copy(tip)), base: weapon.localToWorld(edgeAt.base.copy(base)), oil: oilOfTrail(f) };
       }
     }
   }

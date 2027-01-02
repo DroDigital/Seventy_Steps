@@ -7,7 +7,9 @@
  */
 
 import * as THREE from 'three';
+import { COAT_FX } from '../data/ailLook';
 import { SWING_TRAIL } from '../data/fxTuning';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
 
 const VERT = /* glsl */ `
@@ -73,9 +75,16 @@ interface Sample {
 /** How much of a sample is left `age` seconds after it was laid. */
 export const trailAlpha = (age: number): number => (age < 0 || age >= SWING_TRAIL.life ? 0 : (1 - age / SWING_TRAIL.life) ** 1.5 * SWING_TRAIL.alpha);
 
+/** The edge of a weapon that is cutting, in the world, and the colour of the oil on it (bladeCoat.ts). */
+export interface SwingEdge {
+  tip: THREE.Vector3;
+  base: THREE.Vector3;
+  oil?: Rgb;
+}
+
 export interface SwingTrails {
   /** Each drawn frame: the weapon's edge in world space while it is cutting, or null; `time` is render seconds. */
-  update(edge: { tip: THREE.Vector3; base: THREE.Vector3 } | null, time: number): void;
+  update(edge: SwingEdge | null, time: number): void;
 }
 
 export function createSwingTrails(scene: THREE.Scene): SwingTrails {
@@ -105,6 +114,7 @@ export function createSwingTrails(scene: THREE.Scene): SwingTrails {
 
   return {
     update(edge, time) {
+      if (edge) (material.uniforms.uColor.value as THREE.Color).setRGB(...(edge.oil ? mixRgb(SWING_TRAIL.color, scaleRgb(edge.oil, 1.15), COAT_FX.trail) : SWING_TRAIL.color));
       if (edge) {
         const last = samples[0];
         if (!last || last.tip.distanceToSquared(edge.tip) > 1e-6) {

@@ -7,6 +7,7 @@
  * its veils are formViews.ts's. Read-only on the simulation.
  */
 
+import { layAils } from '../ailShown';
 import * as THREE from 'three';
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
@@ -461,6 +462,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
+      layAils(d.id, rows, o); // what ails it (ailShown.ts)
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
       if (!keep) remains.drop(d.id);
