@@ -16,7 +16,7 @@ if (MODELS) await page.route('**/creatures/textures/*.jpg*', (route) => from(rou
 page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
 page.on('console', (m) => { if ((m.type() === 'warning' && m.text().startsWith('creature')) || (m.type() === 'error' && m.text().includes('Shader'))) console.log(m.text().slice(0, 900)); });
 const world = where === 'world';
-const first = ids[0].split(':')[0];
+const first = 'zoog'; // (asked for an ally, the developers' arena sets its placeholder Deep One of boxes beside it)
 await page.goto(`http://localhost:${port}/${world ? '?fresh&debug&models' : `?spawn=${first}&debug&models`}`);
 await page.waitForFunction(() => window.game && window.camera && window.scene && window.fxlab, null, { timeout: 240000 });
 await page.waitForTimeout(world ? 8000 : 2500);
@@ -35,6 +35,23 @@ await page.evaluate((scale) => {
 await page.evaluate(() => window.fxlab.hold(true));
 const moon = await page.evaluate(async () => { const { worldUniforms } = await import('/src/render/worldMaterial.ts'); const l = worldUniforms.uLightDir.value; return Math.atan2(l.x, l.z); });
 const V = { play: 0.25, front: 0, q34: Math.PI / 4, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2, q34b: -Math.PI * 0.75 };
+/** Whether every body in the picture wears its sheet: `making` alone said so too early for some. */
+const dressed = () => page.evaluate(async () => {
+  let M;
+  try { M = await import('/src/render/models/modelSheet.ts'); } catch { return 'old'; }
+  const s = M.sheetsOf(window.pipeline.renderer);
+  const two = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const t0 = performance.now();
+  let late = false;
+  while (performance.now() - t0 < 60000) {
+    s.lacking = false;
+    await two();
+    if (!s.lacking) return late ? `late by ${Math.round(performance.now() - t0)} ms` : '';
+    late = true;
+    await s.settled();
+  }
+  return 'NEVER';
+});
 const t0 = Date.now(); const say = (...a) => process.env.VERBOSE && console.log(((Date.now() - t0) / 1000).toFixed(2), ...a);
 for (const spec of ids) for (const light of lights.split(',')) {
   const [id, variant, phase] = spec.split(':');
@@ -46,6 +63,12 @@ for (const spec of ids) for (const light of lights.split(',')) {
       const { assetAt } = await import('/src/data/modelAssets.ts');
       const { getEntity } = await import('/src/data/registry.ts');
       const g = window.game, c = g.ecs.c, me = window.__me;
+      clearInterval(window.__mad);
+      const mad = id === 'being_from_beyond'; // (only a mind at the brink sees it)
+      g.mind.sanity = mad ? 10 : 100;
+      if (mad) window.__mad = setInterval(() => { g.mind.sanity = 10; }, 16);
+      const { MODELS } = await import('/src/render/models/modelSwitch.ts').catch(() => ({}));
+      if (MODELS) MODELS.whole = id === 'the_unnamable'; // (what is only a shimmer in the air is drawn whole)
       const [x, z] = world ? [me.x + 4, me.z + 5] : [-2, 4];
       const yaw = moon - 0.45;
       const e = spawnCreature(g, id, { x, y: g.world.ground(x, z), z, yaw }, variant || undefined);
@@ -55,7 +78,8 @@ for (const spec of ids) for (const light of lights.split(',')) {
       c.brain.delete(e);
       c.brain.get = (i) => mindOf(i) ?? (flies && i === e ? br : undefined);
       const h = c.health.get(e); if (h) h.hp = h.max = 1e9;
-      window.fxlab.skip(6);
+      if (c.unseen?.has(e)) c.unseen.set(e, { revealed: 1e9 }); // (the Dunwich Horror as the powder shows it)
+      for (let k = 0; k < 6; k++) { if (mad) g.mind.sanity = 10; window.fxlab.skip(1); }
       if (phase) Object.assign(c.fight.get(e), { phase: Number(phase), phasedAt: undefined });
       const def = br?.def ?? getEntity(id);
       const model = loadedModel(assetAt(def, Number(phase ?? 0)) ?? id) ?? loadedModel(def.model.asset);
@@ -77,14 +101,25 @@ for (const spec of ids) for (const light of lights.split(',')) {
     say('stood', spec, light);
     const size = Math.max(s.tall, s.wide * 0.62);
     const d = Math.max(1.6, size * 1.35);
+    const look = (v) => page.evaluate(({ x, z, a, d, tall, play, reach }) => { const y = window.game.world.ground(x, z); if (play) d = Math.max(7, reach + 6.5); window.__cam = { pos: [x + Math.sin(a) * d, play ? y + 2.3 : y + tall * 0.62 + 0.15, z + Math.cos(a) * d], at: [x, play ? y + Math.min(tall * 0.5, 2.4) : y + tall * 0.48, z], fov: play ? 66 : 50 }; }, { x: s.x, z: s.z, a: s.yaw + V[v], d, tall: s.tall, play: v === 'play', reach: s.reach });
     for (const v of views.split(',')) {
-      await page.evaluate(({ x, z, a, d, tall, play, reach }) => { const y = window.game.world.ground(x, z); if (play) d = Math.max(7, reach + 6.5); window.__cam = { pos: [x + Math.sin(a) * d, play ? y + 2.3 : y + tall * 0.62 + 0.15, z + Math.cos(a) * d], at: [x, play ? y + Math.min(tall * 0.5, 2.4) : y + tall * 0.48, z], fov: play ? 66 : 50 }; }, { x: s.x, z: s.z, a: s.yaw + V[v], d, tall: s.tall, play: v === 'play', reach: s.reach });
+      await look(v);
       if (v === views.split(',')[0]) { await page.evaluate(() => window.fxlab.skip(0.3)); await page.waitForTimeout(350); }
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await page.waitForFunction(() => !(window.creatures.models.stats.making > 0), null, { timeout: 60000 });
+      const late = await dressed();
+      if (late && late !== 'old') console.log('LATE', spec, light, v, late);
       const url = await page.evaluate(() => window.pipeline.shot().toDataURL('image/png'));
       say('shot', v);
       writeFileSync(file(v), Buffer.from(url.split(',')[1], 'base64'));
+    }
+    if (MODELS) { // (the same places without it, to tell the body from the ground: bright.py)
+      await page.evaluate(() => { window.game.ecs.despawn(window.__e); window.__e = undefined; });
+      for (const v of views.split(',')) {
+        await look(v);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        writeFileSync(file(v).replace('.png', '.bare.png'), Buffer.from((await page.evaluate(() => window.pipeline.shot().toDataURL('image/png'))).split(',')[1], 'base64'));
+      }
     }
     if (process.env.VERBOSE) console.log(spec, JSON.stringify(s));
     console.log('done', spec, light, s.asset);

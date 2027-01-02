@@ -7,3 +7,5 @@
 --- mine: 09:0x mends/shoggoth_boss.py has the tentacle's lime turned to the eyes' green (both shoggoths): I dress both once more, you need not
 - clock: seen in the game before|after: ck1.png. Good. Waiting for shoot_3 (yekubian zkauba zkauba:eldritch).
 --- leader, 09:30: seen in yekubian_game.png and unlit: the hide has gone lavender-white where the tale has a "gigantic pale-grey worm or centipede", and the four fore-arms are cream white beside it (two stuffs). Bring the hide to a pale grey (its blue and violet mostly out, its light and dark kept), and the arms to the same grey. The comb stays purple ("a curious purple comb"), a shade less saturated than now if it reads as violet light by moon. The orifice ring is still a bright violet by lantern: duller, wetter.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+--- leader, 09:53: I mend the Yekubian's hide and arms to one pale grey myself now (mends/yekubian.py): leave that file and its dressing to me; go on with your other looks.

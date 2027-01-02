@@ -4,3 +4,5 @@
 - 08:50 port 5174 (old game) is broken: 504 Outdated Optimize Dep for three.js (its node_modules is a symlink to the repository's; its .vite/deps was rewritten). 5176 (/home/user/before_copy) works and has the same old model; used for the old pictures.
 - dressed and put in place 08:55
 --- mine: 09:0x mends/shoggoth_boss.py has the tentacle's lime turned to the eyes' green (both shoggoths): I dress both once more, you need not
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
+- 09:47 waiting for a browser slot since 09:02 (15 in line): then new/ (poses.mjs) and shoot.py shoggoth:boss (already queued in the background). Compare with pair.py.

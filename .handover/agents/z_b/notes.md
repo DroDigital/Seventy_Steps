@@ -5,3 +5,4 @@
 - the_outsider: NEW mends/the_outsider.py: rose/raw red flesh -> grey-green, a breath of it on the skull, the skull's light 0.86 but for its gleams. Dressing.
 - cats_of_ulthar: nothing changed; whisker rows being photographed (cats.sh).
 - nyarlathotep_eldritch dressed 09:23 and the_outsider dressed 09:24, both in place. Waiting for photographs.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.

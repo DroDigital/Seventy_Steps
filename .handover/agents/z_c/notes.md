@@ -8,3 +8,4 @@
 - nug: nug_paint.py `_seeing` + nug_wear.py DROPPED/EYES: generator's eye on the stalks' flat ends.
 - bokrug: sheet line 50 says "pale green spines"; the mend's docstring quotes "dark spines": words to be set right.
 - ym_bhi: mends/ym_bhi.py new: greyer skin past the seam on the right forearm.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.

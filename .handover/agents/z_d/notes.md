@@ -3,3 +3,4 @@
 - unlit: at fault: serpent_man (2.5 cm under), the_hound (left hangs 3.4 cm before the socket), the_outsider (1.5 cm over the orbs), mother_hydra (right hangs 41 cm before, 12 cm aside), deep_one (4 cm over the pupil), serpent_man_eldritch (1 cm off the pupil), dunwich_horror (10 cm before), ghast (light wider than the eye's opening)
 - candidates in patch1.json; being photographed
 - 09:45 src/data/eyeLights.ts edited: places for the_hound, deep_one, mother_hydra, the_outsider, serpent_man#eldritch, dunwich_horror; serpent_man's places taken out. (Another hand had set right the Hound's quotation at 09:14: kept.) NOT yet seen in the game, test_copy not yet changed.
+--- leader, 09:49: three browsers were too many for the memory: pictures died with "Target crashed" / "code 1". Two again. If your log says so or a picture is missing, run the same command once more.
