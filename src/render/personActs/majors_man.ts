@@ -41,6 +41,8 @@ export function majorsMan(f: Figure): PersonAct {
   const tread = new Tread(0.8, 0.055, 0.5);
   const gaze = new Gaze(0.5, 0.95);
   const stands = new Take(oldStanding);
+  const along = new Follower(0.55, 1); // the hips come after the foot that has gone ahead
+  const [swingR, swingL] = [new Follower(0.95, 0.35), new Follower(0.72, 0.4)]; // and the arms after those, each in its own time
   const [twist, sways] = [new Follower(0.32, 1), new Follower(0.3, 1)];
   let heard = SAID.n;
   let due = -1; // seconds until he takes it
@@ -72,7 +74,7 @@ export function majorsMan(f: Figure): PersonAct {
     const [lh, ll, lc] = [stands.life('hips', lt), stands.life('lean', lt), stands.life('chest', lt)];
 
     const other = sways.step(does('weight') * (n % 2 ? 1 : -1), dt);
-    f.body.position.set(legs.x + 0.115 * legs.over + 0.055 * other + 0.7 * lh[0], 0.875 - 0.02 * Math.abs(legs.swing) - 0.006 * Math.abs(other) + 0.3 * lh[1], legs.z + 0.6 * lh[2]);
+    f.body.position.set(legs.x + 0.115 * legs.over + 0.055 * other + 0.7 * lh[0], 0.875 - 0.02 * Math.abs(legs.swing) - 0.006 * Math.abs(other) + 0.3 * lh[1], along.step(legs.z, dt) + 0.6 * lh[2] + 0.006 * w(25, 0.4));
     f.body.rotation.set(0.02 + 0.5 * ll[0], legs.yaw, 0.03 * legs.over - 0.035 * other + 0.6 * ll[2], 'YXZ');
     const hands = does('hands', 1.6, 1.7);
     const listens = does('listens');
@@ -91,6 +93,8 @@ export function majorsMan(f: Figure): PersonAct {
       elbow: V(s * 0.6, -0.2, -0.9),
     });
     const [R, L] = [arm(-1), arm(1)];
+    R.at.z += swingR.step(z, dt) - z;
+    L.at.z += swingL.step(z, dt) - z;
     // (and where they hang they stir, the one and the other, each in its own time)
     R.at.add(V(0, 0.006 * w(21, 0.22), 0.02 * w(22, 0.17)));
     L.at.add(V(0, 0.006 * w(23, 0.19), 0.02 * w(24, 0.21)));

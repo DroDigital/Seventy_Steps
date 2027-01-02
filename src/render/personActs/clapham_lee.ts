@@ -87,6 +87,41 @@ function foundOf(c: number): Found {
   return { what: (['dent', 'catch', 'seam'] as const)[(c + (hash2(SEED, Math.floor(c / 3), 42) < 0.5 ? 0 : 1)) % 3]!, at, until, end: until + 1.2 + 1.4 * hash2(SEED, c, 43) };
 }
 
+/** A line of the letter to Lieutenant Hill's mother. */
+interface Line {
+  from: number;
+  stops: number; // for a word...
+  part: number; // ...so far along it
+  to: number;
+  long: number; // 0 to 1: how much of the sheet's breadth it takes
+  thinks: number;
+  end: number;
+}
+function lineOf(c: number): Line {
+  const from = 0.7 + 0.5 * hash2(SEED, c, 80);
+  const long = 0.55 + 0.45 * hash2(SEED, c, 81);
+  const part = 0.3 + 0.4 * hash2(SEED, c, 82);
+  const stops = from + 5 * long * part;
+  const to = stops + 0.9 + 5 * long * (1 - part);
+  const thinks = c % 3 === 2 ? 1 : hash2(SEED, c, 83) < 0.25 ? 0.6 : 0;
+  return { from, stops, part, to, long, thinks, end: to + 1.8 + thinks * (1.5 + 3 * hash2(SEED, c, 84)) };
+}
+
+/** The arm that is still at its post: when it turns to the left and to the right, each time otherwise. */
+interface Post {
+  left: number;
+  right: number;
+  ahead: number;
+  how: readonly [number, number];
+  end: number;
+}
+function postOf(c: number): Post {
+  const left = 2 + 5 * hash2(SEED, c, 90);
+  const right = left + 2.6 + 2 * hash2(SEED, c, 91);
+  const ahead = right + 2.6 + 2 * hash2(SEED, c, 92);
+  return { left, right, ahead, how: [0.6 + 0.6 * hash2(SEED, c, 93), -0.3 - 0.5 * hash2(SEED, c, 94)], end: ahead + 4 + 7 * hash2(SEED, c, 95) };
+}
+
 /** Where his hand goes up to the cap, seconds after somebody has stopped before him. */
 const CAP = { up: 0.9, misses: 1.95, tries: 2.5, finds: 3.1, down: 4.6, end: 5.6 } as const;
 
@@ -109,6 +144,9 @@ export function claphamLee(f: Figure): PersonAct {
   const company = new Company(SEED, 5.2, 2.4);
   const rounds = new Rounds(roundOf, 0.7);
   const finds = new Rounds(foundOf, 0.6);
+  const letters = new Rounds(lineOf);
+  const posts = new Rounds(postOf);
+  const [nibX, nibY, nibZ] = [new Follower(2.6), new Follower(1.6), new Follower(1.3)];
   const tread = new Tread(0.5, 0.05, 0.3);
   const gaze = new Gaze(0.42, 0.95); // (wax on a neck that is not its own: nothing about it is quick)
   const stands = new Take(oldStanding);
@@ -121,12 +159,12 @@ export function claphamLee(f: Figure): PersonAct {
   let has = 1; // 0 to 1: how far the case is in his hands, and no longer in the investigator's
   let begun = false;
   let wrong = 1; // to which side of whoever is there the face looks
-  let was = -1;
   let said = false;
   let creaks = 0; // seconds since the leather was last heard
   let caught = false;
   const fire = { at: new THREE.Vector3(), power: 0, hue: 'sickly' as const }; // in the furnace, once his head is in it
   let stroke = 0; // seconds of writing
+  let settled = true;
   const loud = new Follower(3.4, 0.6); // how loud the case is, as it is seen
 
   const sounds = (what: Struck['what'], at: THREE.Vector3, force: number): void => {
@@ -146,10 +184,6 @@ export function claphamLee(f: Figure): PersonAct {
     const down = ease(sat);
     const withCase = n !== CARRIED && !EMPTY.includes(n) && !GONE.includes(n);
     has = withCase ? Math.min(1, has + dt / 0.9) : 0;
-    if (was !== n) {
-      if (ON_KNEES.includes(n) || n === CARRIED) creaks = 9;
-      was = n;
-    }
     if (met && seen < dt * 2) wrong = hash2(SEED, rounds.n, 60) < 0.5 ? 1 : -1;
     creaks += dt;
     const voice = loud.step(caseLevel(m.time), dt);
@@ -193,14 +227,14 @@ export function claphamLee(f: Figure): PersonAct {
     const lifted = Math.max(fore.change * 0.7, fore.low, talk * (withCase && !sits ? 1 : 0), foe !== null ? 0.6 : 0);
     const going = Math.sin(Math.PI * sat); // on his way down, or up
     f.body.position.set(
-      legs.x + 0.06 * legs.over * (1 - seat) + 0.02 * heavy + 0.45 * lh[0] * (1 - seat),
+      legs.x + 0.06 * legs.over * (1 - seat) + 0.02 * heavy + 0.45 * lh[0] * (1 - seat) + 0.006 * w(74, 0.5) * (0.35 + seat),
       mix(0.895 - 0.018 * Math.abs(legs.swing) + 0.3 * lh[1], SEAT, down) + 0.001 * breath,
       mix(legs.z - 0.012 * lifted, BOX_AT + 0.025, down) + 0.4 * lh[2] * (1 - seat),
     );
-    f.body.rotation.set(0.3 * going + 0.4 * ll[0] * (1 - seat) - 0.02 * lifted - 0.05 * seat, legs.yaw, -0.025 * heavy + 0.5 * ll[2] * (1 - seat) + 0.02 * legs.over, 'YXZ');
+    f.body.rotation.set(0.3 * going + 0.4 * ll[0] * (1 - seat) - 0.02 * lifted - 0.05 * seat + 0.01 * w(75, 0.6) * (0.3 + seat), legs.yaw + 0.008 * w(76, 0.45), -0.025 * heavy + 0.5 * ll[2] * (1 - seat) + 0.02 * legs.over, 'YXZ');
     const shoulders = twistWay.step(clamp(wrapAngle(look - legs.yaw) * 0.16, -0.14, 0.22) + heeds * clamp(own, -0.4, 0.4) * ramp(seen, 0.7, 1.6) + (sits ? 0.03 * w(6, 0.2) : 0), dt);
     const roll = rollWay.step(heavy * (0.075 - 0.03 * lifted) + 0.05 * hold(cuff, 0.3, 3.8, 0.6) * at, dt);
-    const lean = leanWay.step(-0.035 * lifted + 0.05 * hold(cuff, 0.5, 3.6, 0.6) * at + (sleeps ? 0.2 : n === LETTER ? 0.16 : n === KNEES ? 0.07 : EMPTY.includes(n) ? 0.06 : 0), dt);
+    const lean = leanWay.step(-0.035 * lifted + 0.05 * hold(cuff, 0.5, 3.6, 0.6) * at + (sleeps ? 0.2 : n === LETTER ? 0.1 : n === KNEES ? 0.07 : EMPTY.includes(n) ? 0.06 : 0), dt);
     f.torso.rotation.set(
       0.45 * lc[0] + lean + 0.34 * going - 0.016 * breath * (sleeps ? 2 : 1) - (sits ? 0 : 0.02),
       shoulders + 0.4 * lc[1],
@@ -270,7 +304,7 @@ export function claphamLee(f: Figure): PersonAct {
       // His cuff: taken between finger and thumb, drawn down, drawn down again, and let be.
       const tug = at * (hold(cuff, 1.5, 2.1, 0.22, 0.2) + hold(cuff, 2.3, 2.95, 0.25, 0.3));
       const atCuff = at * hold(cuff, 0.45, 3.7, 0.75, 0.75);
-      goes(L, atCuff, { at: R.at.clone().add(dir(0.055, 0.135 - 0.035 * tug, 0.035)), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.55, -0.55, 0.3) });
+      goes(L, atCuff, { at: R.at.clone().add(dir(0.05 + 0.05 * detour(atCuff), 0.1 - 0.03 * tug, 0.045 + 0.13 * detour(atCuff))), fingers: dir(-0.9, -0.2 - 0.2 * tug, 0.15), thumb: dir(0.1, 0.35, 0.95), elbow: dir(0.55, -0.55, 0.3) });
       curlL = mix(curlL, mix(-1.1, -0.2, clamp(3 * tug)), atCuff);
 
       // Spoken with: what a face would say, the free hand says.
@@ -320,12 +354,13 @@ export function claphamLee(f: Figure): PersonAct {
 
     if (ON_KNEES.includes(n)) {
       // The case on his knees; before that, for as long as he takes to sit down, upon his hands.
-      const foot = V(0, mix(1.055, lap + 0.012, ramp(sat, 0.35, 0.95)), mix(0.45 + f.body.position.z, f.body.position.z + 0.345, ramp(sat, 0.2, 0.95)));
+      const foot = V(0, mix(1.055, lap + 0.012, ramp(sat, 0.35, 0.95)), mix(0.45 + f.body.position.z, f.body.position.z + (n === LETTER ? 0.4 : 0.36), ramp(sat, 0.2, 0.95)));
       const handle = foot.clone().add(V(0.0, CASE.foot * k, 0)).applyAxisAngle(V(0, 1, 0), faced * (1 - seat));
       const yaw = legs.yaw + 0.05 * w(51, 0.16);
       held.hang(handle, yaw, dt, 0);
-      if (sat > 0.9 && creaks > 8) {
-        creaks = 0;
+      if (sat < 0.5) settled = false;
+      if (sat > 0.9 && !settled) {
+        settled = true;
         sounds('leather', handle, 0.5);
       }
       const on = ramp(sat, 0.8, 1);
@@ -361,20 +396,26 @@ export function claphamLee(f: Figure): PersonAct {
         if (now.what !== 'catch') caught = false;
       }
       if (n === LETTER && on > 0) {
-        // Large, careful letters, a line of them and then the next; and between two lines his left hand asks where the edge is.
-        stroke += dt;
-        const LINE = 7.5;
-        const [row, into] = [Math.floor(stroke / LINE) % 3, stroke % LINE];
-        const goesOn = ramp(into, 0.9, 5.9);
-        const writes = hold(into, 0.9, 5.9, 0.15, 0.25);
+        // Large, careful letters, a line of them and then the next; between two lines his left hand asks where the edge is; and after the third he stops, and the pencil hangs over the paper.
+        letters.step(dt);
+        const [line, into] = [letters.r, letters.t];
+        const writes = hold(into, line.from, line.to, 0.2, 0.25) * (1 - 0.9 * hold(into, line.stops, line.stops + 0.9, 0.2, 0.25));
+        if (writes > 0.5) stroke += dt;
         const pen = Math.sin(stroke * 7.3) * 0.5 + Math.sin(stroke * 11.9 + 1) * 0.5;
         const half = PAPER.half - 0.025;
-        const point = lid(0.012 + mix(half, -half, goesOn * (into < 6 ? 1 : 1 - ramp(into, 6.2, 7.3))), 0.006 + 0.03 * (1 - writes) + 0.002 * Math.sin(stroke * 9.1), -0.098 + 0.028 - row * 0.021 + 0.006 * pen * writes);
+        const done = ramp(into, line.from, line.stops) * line.part + ramp(into, line.stops + 0.9, line.to) * (1 - line.part);
+        const back = ramp(into, line.to + 0.5, line.to + 1.5);
+        const to = lid(
+          nibX.step(0.012 + mix(half, half - 2 * half * line.long, done * (1 - back)), dt),
+          0.006 + nibY.step((1 - writes) * (0.022 + 0.03 * line.thinks * hold(into, line.to + 0.3, line.end - 0.4, 0.8, 0.8)), dt) + 0.002 * Math.sin(stroke * 9.1) * writes,
+          nibZ.step(-0.07 - (letters.n % 3 + back * (letters.n % 3 === 2 ? -2 : 1)) * 0.021, dt) + 0.006 * pen * writes,
+        );
+        const point = to;
         const slope = dir(-0.35, 0.8, -0.42).normalize();
-        goes(R, on, { at: point.clone().addScaledVector(slope, 0.06).add(dir(-0.022, 0.012, -0.012)), fingers: dir(0.62, -0.35, 0.65), thumb: dir(0.55, -0.35, -0.75), elbow: dir(-0.9, -0.35, -0.2) });
+        goes(R, on, { at: point.clone().addScaledVector(slope, 0.06).add(dir(-0.022, 0.012, -0.012)), fingers: dir(0.5, -0.45, 0.7), thumb: dir(0.6, -0.1, -0.7), elbow: dir(-0.95, -0.35, -0.1) });
         curlR = mix(curlR, -0.15, on);
-        const edge = hold(into, 5.9, 7.4, 0.5, 0.5);
-        goes(L, on, { at: lid(0.13, 0.02, -0.1 + 0.05 * edge * Math.sin(into * 2.4)), fingers: dir(-0.85, -0.15, 0.5), thumb: dir(-0.5, 0.1, -0.85), elbow: dir(0.85, -0.4, -0.3) });
+        const edge = hold(into, line.to + 0.1, line.end - 0.2, 0.5, 0.5);
+        goes(L, on, { at: lid(0.13 - 0.012 * w(58, 0.4), 0.02, -0.07 + 0.05 * edge * Math.sin(into * 2.4)), fingers: dir(-0.85, -0.15, 0.5), thumb: dir(-0.5, 0.1, -0.85), elbow: dir(0.85, -0.4, -0.3) });
         curlL = mix(curlL, -1.5, on);
         pencil.position.copy(point);
         pencil.quaternion.setFromUnitVectors(V(0, 1, 0), slope);
@@ -401,9 +442,10 @@ export function claphamLee(f: Figure): PersonAct {
       }
       if (GONE.includes(n)) {
         // The right one is still at its post. Now and then it turns, slowly, to the left, and stops, and to the right: as it did for thirteen years.
-        const long = life.time % 23;
-        const turns = 0.25 + 0.95 * hold(long, 3, 8, 1.2, 1.5) - 0.75 * hold(long, 8, 13, 1.5, 1.2);
-        goes(R, seat, { at: from(-0.475, f.body.position.y + 0.055 + b, 0.07), fingers: dir(-0.05, -1, 0.12), thumb: V(-Math.cos(turns), 0.05, Math.sin(turns)), elbow: dir(-0.5, -0.1, -1) });
+        posts.step(dt);
+        const { left, right, ahead, how } = posts.r;
+        const turns = 0.22 + 0.06 * w(63, 0.3) + how[0] * hold(posts.t, left, right, 1.2, 1.5) + how[1] * hold(posts.t, right, ahead, 1.5, 1.2);
+        goes(R, seat, { at: from(-0.475 + 0.01 * w(64, 0.33), f.body.position.y + 0.055 + b, 0.07 + 0.016 * w(65, 0.27)), fingers: dir(-0.05, -1, 0.12), thumb: V(-Math.cos(turns), 0.05, Math.sin(turns)), elbow: dir(-0.5, -0.1, -1) });
         curlR = mix(curlR, 0.3, seat);
       }
     }
@@ -434,4 +476,6 @@ export function claphamLee(f: Figure): PersonAct {
   };
 }
 
+/** Out before him while a hand is on its way, and nowhere once it is there: so that it does not go through him. */
+const detour = (k: number): number => Math.sin(Math.PI * clamp(k));
 const lerped = (a: readonly [number, number, number], b: readonly [number, number, number], t: number): [number, number, number] => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
