@@ -49,23 +49,26 @@ const BLEEDS: Loads = {
   yekub_rake: 24, yekub_clasp: 20,
   // The horrors.
   outsider_rake: 26, outsider_maul: 22, outsider_maul_2: 22,
-  jenkin_nip: 20, jenkin_gnaw: 18, jenkin_gnaw_2: 18, jenkin_gnaw_3: 18, // the teeth that ate a heart out
+  jenkin_nip: 20, jenkin_gnaw: 18, jenkin_gnaw_2: 18, jenkin_gnaw_3: 18, jenkin_hands: 16, jenkin_heart: 50, // "biting him sharply in the wrist"; "something had eaten his heart out"
   ephraim_knock_4: 24, ephraim_knock_5: 28,
-  keziah_knife: 36, keziah_rite: 55, // the knife of the rite
+  keziah_knife: 36, keziah_rite: 55, keziah_throttle: 18, // the knife of the rite, and "those murderous claws" at his throat
+  wilbur_feelers: 20, wilbur_feelers_2: 20, wilbur_draw_burst: 28, // the feelers of his belly, "with red sucking mouths"
   hound_snap: 24, hound_snap_2: 24, hound_worry: 34, hound_maul: 26, hound_maul_2: 26, hound_maul_3: 38, hound_pounce: 24,
   unnamable_lash: 28, unnamable_maw_shut: 38, // "four claws" on the scar
   oldman_cutlass: 30, oldman_cutlass_2: 30, oldman_cutlass_3: 42,
   orne_thrust: 34, orne_riposte: 26, orne_riposte_2: 26, orne_riposte_3: 38,
   hutchinson_fangs: 34,
-  lilith_talons: 28, lilith_talons_2: 28,
+  lilith_talons: 28, lilith_talons_2: 28, lilith_tear: 24, lilith_embrace: 18, // she is fed on blood
   whisperer_shear: 34, whisperer_stoop: 32,
   dunwich_suck: 30, // it sucks blood
   bokrug_jaws: 32,
   nug_maw: 30, // the upright maw down the front of it
   rhan_suckers: 34, rhan_proboscis: 38, rhan_claws: 26, rhan_feast: 26, rhan_feast_2: 26, rhan_feast_3: 40, // every offering was found drained
-  cthulhu_claw: 34, cthulhu_claw_2: 30,
+  cthulhu_claw: 34, cthulhu_claw_2: 30, cthulhu_seize: 16, // "prodigious claws"
   hydra_eels: 26, hydra_eels_2: 26,
-  colossus_jaws: 32,
+  colossus_jaws: 32, colossus_paw: 30, colossus_grasp: 18, // five shaggy heads are its forepaw, and each has "rigid tentacles" to seize its food
+  shoggoth_engulf: 18, shoggoth_maw_burst: 32, // the Old Ones it killed were "sucked to a ghastly headlessness"
+  shub_roots: 24,
   zkauba_hands: 28, // the clawed Yaddithian
   // Those who fight beside him.
   ulthar_bite: 24, ulthar_throat: 34, ulthar_cuff: 18, ulthar_cuff_2: 18, ulthar_cuff_3: 24, ulthar_spring: 26, ulthar_leap: 30, ulthar_clan: 14,
@@ -88,7 +91,7 @@ const POISONS: Loads = {
   munoz_ammonia: 34,
   charles_vial: 42, charles_splash: 45, charles_poison: 100, charles_vials: 38, // the poison his father died of
   haunter_foetor: 30,
-  gorgon_strike: 32, gorgon_strike_2: 32, gorgon_coil: 22, // the serpents of her hair
+  gorgon_strike: 32, gorgon_strike_2: 32, gorgon_coil: 22, gorgon_tresses: 24, // the serpents of her hair
   tomb_gases: 36,
   shunned_mould: 26, shunned_vapour: 36, shunned_fungus: 26, // the vapours that wasted a family
   dunwich_foetor: 34,
@@ -98,6 +101,10 @@ const POISONS: Loads = {
   tsath_slime: 34, tsath_miasma: 34, tsath_ooze: 34,
   hydra_spit: 34,
   shub_birth: 34, shub_musk: 32,
+  shoggoth_eyes: 32, // the pustules of its own green light, as they burst
+  curwen_dust: 34, orne_salts: 28, // the "essential Saltes" of the dead, breathed in
+  nug_boils: 30, nug_burst: 30,
+  colossus_heave: 32, // what lies under that temple, and its reek with it
 };
 
 const BURNS: Loads = {
@@ -107,7 +114,7 @@ const BURNS: Loads = {
   yith_bolt: 34, yith_beam: 45, yith_arc: 34, // the lightning gun
   yekub_spark: 40,
   // The horrors.
-  haunter_talon: 34, // it left its dead charred
+  haunter_talon: 34, haunter_stoop: 28, // it left its dead charred
   colour_shaft: 28, colour_shaft_2: 28, colour_well: 34, colour_bloom: 30, colour_blight: 34, colour_flare: 30, colour_column: 28, // "cold an' wet, but it burns"
   brother_burning: 60,
   hutchinson_castle: 34, hutchinson_ray: 34, hutchinson_arc: 28,
@@ -120,8 +127,10 @@ const BURNS: Loads = {
   hastur_star: 34,
   ephraim_storm: 28,
   zkauba_rays: 24, zkauba_rays_2: 24, zkauba_suns: 28,
-  nyar_sparks: 32, nyar_glare: 24,
-  yog_storm: 28,
+  nyar_sparks: 32, nyar_glare: 24, nyar_instruments: 26, // "instruments of glass and metal", and "much of the sciences": electricity
+  yog_storm: 28, yog_ray: 30, yog_iris_sweep: 26, yog_volley: 18, // the waves of it "beat and hammered and burned"
+  blind_rays: 30, chaos_rays: 30, // the "nuclear chaos"
+  greatones_stars: 28,
   // Those who fight beside him.
   nasht_flame: 45, nasht_pillar: 60, nasht_ward: 45, // the pillar of flame
 };
@@ -140,10 +149,14 @@ const FREEZES: Loads = {
   cthulhu_surge: 30, cthulhu_drown_burst: 28,
   dagon_wake: 24, dagon_tide: 32, dagon_breach: 24,
   hydra_depths_burst: 28,
-  polyp_wind: 30, polyp_gale_burst: 34, polyp_whistle: 28,
+  polyp_wind: 30, polyp_gale_burst: 34, polyp_whistle: 28, polyp_burst: 28,
+  unnamable_rush: 28, // "a noxious rush of noisome, frigid air"
+  lilith_waters_burst: 30, // the black water under Red Hook
+  hastur_hali: 28, // the lake under the black stars
+  greatones_descent: 28, // out of the cloud about a mountain's top
   zann_gale: 28, // the wind out of the black window
   umr_sphere: 34, umr_light: 34, // the sphere, "cold"
-  othergods_eclipse: 28, // the ice of Hatheg-Kla's summit
+  othergods_eclipse: 28, othergods_spokes: 26, // the ice of Hatheg-Kla's summit
 };
 
 const MADDENS: Loads = {
@@ -156,12 +169,18 @@ const MADDENS: Loads = {
   migo_buzz: 38, elder_pipe: 32, shog_pipe: 40, spawn_dream: 60, yith_probe: 45, polyp_pipe: 36, gug_grimace: 36, shantak_scream: 34, yekub_mirror: 45,
   // The horrors.
   charles_curse: 34, outsider_shriek: 38, ephraim_stare: 45, ephraim_drawn_out: 34, keziah_eye: 34, keziah_croak: 34, hound_bay: 40, unnamable_shriek: 38,
-  blackman_regard: 45, gorgon_glance: 45, tomb_voice: 48, curwen_invocation: 38, wilbur_bleat: 34, dunwich_cry: 36, whisperer_buzz: 40, whisperer_cylinders: 28,
-  lilith_hymn: 26, martin_eye: 55, tsath_yawn: 30, nug_drone: 34, greatones_glance: 28, rhan_hum: 34, cthulhu_call: 60, ghatan_stare: 60, ghatan_roar: 30,
-  hastur_name: 48, hastur_sign: 60, hastur_carcosa: 38, dagon_bellow: 36, hypnos_eyes: 48, hypnos_poppy: 34, hypnos_slumber: 38,
+  blackman_regard: 45, blackman_seize: 18, blackman_choke: 18, // he holds them at his arm's length, and looks at them
+  gorgon_glance: 45, tomb_voice: 48, curwen_invocation: 38, curwen_formula: 24, wilbur_bleat: 34, wilbur_words: 24, // (the Formula, and the words of the book)
+  dunwich_cry: 36, whisperer_buzz: 40, whisperer_cylinders: 28, whisperer_needle: 26,
+  lilith_hymn: 26, lilith_curse: 34, martin_eye: 55, martin_rope: 18, // (no hand could let go of that rope: it held the mind)
+  tsath_yawn: 30, nug_drone: 34, greatones_glance: 28, rhan_hum: 34, cthulhu_call: 60, ghatan_stare: 60, ghatan_roar: 30,
+  hastur_name: 48, hastur_sign: 60, hastur_carcosa: 38, dagon_bellow: 36, hypnos_eyes: 48, hypnos_poppy: 34, hypnos_slumber: 38, hypnos_ray: 22, hypnos_ray_2: 22, hypnos_abyss_burst: 34,
   priest_flute: 26, priest_flute_2: 26, priest_mask: 50, priest_fan: 24, priest_incense: 34, shoggoth_tekeli: 40, zann_shriek: 40, zann_music: 22, zann_chord: 24, zann_notes: 24, zann_bow: 24,
   pipers_drone: 42, pipers_phrase: 20, pipers_phrase_2: 20, pipers_phrase_3: 20, pipers_chord: 22, pipers_chord_2: 22, pipers_echo: 22,
-  nyar_eye: 48, nyar_dream: 34, nyar_howl: 40, othergods_scream: 36, umr_veil: 40, ancients_regard: 42, ancients_chant: 38, shub_bleat: 40,
+  nyar_eye: 48, nyar_dream: 34, nyar_howl: 40, nyar_screen: 26, haunter_eclipse: 22, oldman_pendulums: 22,
+  yog_spheres: 34, yog_iris: 28, yog_maw_burst: 34, // "only a congeries of iridescent globes, yet stupendous in its malign suggestiveness"
+  greatones_dance: 24, ancients_pillar: 28,
+  othergods_scream: 36, umr_veil: 40, ancients_regard: 42, ancients_chant: 38, shub_bleat: 40,
   dirge: 24, dirge_2: 24, dirge_3: 24, miasma: 34, // the piping about Azathoth's throne
 };
 

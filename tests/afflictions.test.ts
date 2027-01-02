@@ -7,7 +7,7 @@ import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import { SALT_IDS, type SaltId } from '../src/data/salts';
-import type { AttackId } from '../src/data/schema';
+import type { AttackId, EntityDef } from '../src/data/schema';
 import { DIFFICULTIES, SIM } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { breathInFrost, brittle, cure, fullOf, holds, load, paceOf } from '../src/systems/afflictions';
@@ -80,6 +80,28 @@ describe('which blows carry what (data/blowAfflictions.ts)', () => {
     expect([...kinds].sort()).toEqual([...AFFLICTION_IDS].sort());
     expect(carrying).toBeGreaterThan(plain * 0.4);
     expect(plain).toBeGreaterThan(carrying * 0.4);
+  });
+
+  /** Every blow a horror has in any of its phases, each that follows on another included. */
+  const blowsOf = (d: EntityDef, moves: Record<string, MoveDef>): string[] => {
+    const found = new Set(Object.keys(moves).filter((id) => id in ATTACKS));
+    const walk = (x: unknown): void => {
+      if (typeof x === 'string') void (x in ATTACKS && found.add(x));
+      else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+    };
+    walk([d.behavior, d.bossScript]);
+    return [...found];
+  };
+
+  it('every horror has fitting blows of some sort, three at the least, and none of them is beyond all five itself', () => {
+    const horrors = ENTITIES.flatMap((d) => [d, resolveCreature(d.id, 'boss') ?? []].flat()).filter((d) => d.bossScript);
+    expect(horrors.length).toBeGreaterThan(40);
+    for (const d of horrors) {
+      const carry = blowsOf(d, toCombatant(d).moves).filter((id) => BLOW_AFFLICTIONS.has(id));
+      expect(carry.length, d.id).toBeGreaterThanOrEqual(3);
+      const open = AFFLICTION_IDS.filter((kind) => !(AFFINITIES[d.id].immune ?? []).includes(kind));
+      expect(open.length, `${d.id}: what it can be held by`).toBeGreaterThan(0);
+    }
   });
 
   it('counts a pool by the second, whatever its tick', () => {
