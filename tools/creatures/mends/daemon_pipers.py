@@ -6,11 +6,13 @@ and the flute whole.
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 from wear_retouch import ramp
 
 CLAY = np.array([0.0062, 0.0105], np.float32)  # (Oklab's colour) the grey of wet clay with a little violet in it
-BRIGHT = 0.84  # how light the flute is before its gleams are held back
+BRIGHT = 0.90  # how light the flute is before its gleams are held back
+IVORY, GLEAM = (222, 192, 124), (252, 242, 205)  # the flute where it is dull, and where it is polished: by a lantern their colour tells them apart
 
 
 def _clay(p, share):
@@ -34,10 +36,16 @@ def _paw(p):
 def _flute(p):
     """“the high, thin whining / Of a cracked flute clutched in a monstrous paw” (Azathoth): it came whole, and the orange of bamboo. Old ivory, yellow also
     where it is brightest (a white there is blue by the moon, and the flute “is read first, always”: docs/creature_models/daemon_pipers.md), its darker
-    sides let up toward the lit one; and down one side of it, from its foot to half its length, the crack as it goes in bone: black, and its edges pale."""
-    p.L = np.where(p.L > 0.25, BRIGHT * (np.maximum(p.L, 0.25) / BRIGHT) ** 0.68, p.L * 1.48)
-    p.L = np.where(p.L > BRIGHT, BRIGHT + 0.45 * (p.L - BRIGHT), p.L)
-    p.dye((220, 194, 128), 0.72)
+    sides let up toward the lit one, its polish and the light along its grain paler than the rest; and down
+    one side of it, from its foot to half its length, the crack as it goes in bone: black, and its edges pale."""
+    p.L = np.where(p.L > 0.25, BRIGHT * (np.maximum(p.L, 0.25) / BRIGHT) ** 0.70, p.L * 1.45)
+    much = p.laid.astype(np.float32)
+    broad, wide = np.where(much > 0, p.L, 0.0), 0.004 * p.L.shape[0]
+    broad = gaussian_filter(broad, wide) / np.maximum(gaussian_filter(much, wide), 1e-2)
+    polished = np.clip(ramp(0.70, 0.90, 0.6 * broad + 0.4 * p.L) + 4.0 * np.clip(p.L - broad, -0.05, 0.05), 0.0, 1.0)
+    p.light(1.0 + 0.10 * polished)
+    p.L = np.where(p.L > BRIGHT, BRIGHT + 0.6 * (p.L - BRIGHT), p.L)
+    p.dye(IVORY, 0.74, 1.0 - polished).dye(GLEAM, 0.9, polished)
     q = p.at[0]
     middle = 0.5 * (q.reshape(-1, 3).min(0) + q.reshape(-1, 3).max(0))
     x, up, z = q[..., 0] - middle[0], q[..., 1], q[..., 2] - middle[2]

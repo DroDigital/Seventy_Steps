@@ -1,7 +1,8 @@
 """
 The archivist's originals where they lie on him (tools/creatures/wear.py): the Yithian's own (yithian_wear.py), and what he carries: Simon Orne's satchel cut
 in its bag and its flap, three times, and Orne's strap laid eight times round for each of the two; the Yekubian's box, in a picture of its own, for the books'
-cases; Hastur's clasp, in two more, for the machine's mirror and its wheels (mends/yithian_archivist.py); and the Man-Lizard's tube.
+cases; Hastur's clasp, in two more, for the machine's mirror and its wheels (mends/yithian_archivist.py); and the Man-Lizard's
+tube, in one more, for his pen.
 """
 
 from __future__ import annotations

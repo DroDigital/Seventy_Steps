@@ -31,7 +31,7 @@ CLOTH = 0.100  # how light the coat's black is, at a fold's lit edge about twice
 WEAVE = ((0.0, 0.5, 0.85, 1.0), (0.50, 0.66, 1.08, 1.75))  # Tripo's own light and dark in it, ranked from its darkest to its lightest, to shares of CLOTH
 THROAT = np.array([0.080, 0.012, 0.014])  # the mouth's inside
 PETAL = 1.12
-SNOW = 0.80 * np.array([1.0, 1.0, 0.99])  # the whitened hair, "snow-white"; its lit locks are lighter than this, and told apart by lantern
+SNOW = 0.79 * np.array([1.0, 1.0, 0.99])  # the whitened hair, "snow-white"; its lit locks are lighter than this, and told apart by lantern
 BEARD_AT = ((0.0, 0.06, 0.10, 0.14, 0.18, 0.22, 0.26), (0.232, 0.240, 0.270, 0.325, 0.40, 0.47, 0.55))  # the beard's upper edge, by how far across
 BROW_AT = ((0.03, 0.08, 0.14, 0.19, 0.23), (0.622, 0.640, 0.650, 0.640, 0.620))  # and the brows' line
 LINES = (  # the creases of his age in the head's units: whose side (0 both), a run of points (across, up), its half width, its depth
@@ -225,8 +225,8 @@ def _aged(col, dark, u, fine, slow):
     level, none unbroken, each with a paler ridge of skin under it."""
     lum = tp.luma(col)
     lock = np.clip(lum / 0.115, 0.0, 1.6)  # the lock's own light and dark
-    snow = SNOW * (0.62 + 0.36 * lock + 0.10 * (fine - 0.5))[:, None]
-    hair = np.maximum(smooth(0.04, 0.35, dark), _fringed(u, lum)) * (1.0 - _no_hair(u))
+    snow = SNOW * (0.56 + 0.40 * lock + 0.10 * (fine - 0.5))[:, None]
+    hair = np.maximum(smooth(0.04, 0.35, dark), _fringed(u, lum)) * (1.0 - _no_hair(u, lum))
     out = col + (snow - col) * hair[:, None]
     ahead = (u[:, 2] > 0.05) * (1.0 - hair)
     crease, ridge = np.zeros(len(col)), np.zeros(len(col))
@@ -244,20 +244,23 @@ def _aged(col, dark, u, fine, slow):
 
 
 def _fringed(u, lum):
-    """The black hairs at the edge of what is hair on the first page: they stood as a dark fringe about the whitened brows, beard and locks."""
-    a, y = np.abs(u[:, 0]), u[:, 1]
-    brows = smooth(0.62, 0.42, lum) * smooth(0.046, 0.030, np.abs(y - np.interp(a, BROW_AT[0], BROW_AT[1]))) * smooth(0.255, 0.230, a) * (u[:, 2] > 0.15)
+    """The black hairs at the edge of what is hair on the first page (its marble is about 0.42 light): they stood as a dark fringe about the whitened brows,
+    beard and locks."""
+    a, y, z = np.abs(u[:, 0]), u[:, 1], u[:, 2]
+    brows = smooth(0.37, 0.30, lum) * smooth(0.040, 0.026, np.abs(y - np.interp(a, BROW_AT[0], BROW_AT[1]))) * smooth(0.250, 0.225, a) * (z > 0.15)
     edge = np.interp(a, BEARD_AT[0], BEARD_AT[1])
-    beside = 1.0 - made._bare(np.stack([a + 0.035, y, u[:, 2]], 1))  # (the face's own margin, along the temples and the cheeks)
-    near = np.maximum.reduce([smooth(edge + 0.036, edge + 0.014, y), smooth(0.655, 0.690, y), beside * (u[:, 2] > 0.06)])
-    return np.maximum(brows, smooth(0.36, 0.20, lum) * near)
+    beside = 1.0 - made._bare(np.stack([a + 0.035, y, z], 1))  # (the face's own margin, along the temples and the cheeks)
+    near = np.maximum.reduce([smooth(edge + 0.036, edge + 0.014, y) * smooth(0.10, 0.14, z), smooth(0.655, 0.690, y), beside * smooth(0.40, 0.44, y) * (z > 0.06)])
+    return np.maximum(brows, smooth(0.30, 0.20, lum) * near)
 
 
-def _no_hair(u):
-    """Where what is dark is a shadow and no hair: the hollows of his ears, and about his mouth down to the beard's upper edge."""
-    ear = np.hypot((u[:, 2] * made.SIZE + made.AHEAD - 0.019) / 0.017, (u[:, 1] * made.SIZE + made.TOP - made.SIZE - 1.833) / 0.022)
+def _no_hair(u, lum):
+    """Where what is dark is a shadow and no hair: the hollows of his ears, his neck between the locks and the beard, and about his mouth down to the beard."""
+    a, y, z = np.abs(u[:, 0]) * made.SIZE, u[:, 1] * made.SIZE + made.TOP - made.SIZE, u[:, 2] * made.SIZE + made.AHEAD
+    ear = smooth(1.0, 0.8, np.hypot((z - 0.019) / 0.017, (y - 1.833) / 0.022)) * (a > 0.074)
+    neck = smooth(1.798, 1.786, y) * smooth(-0.085, -0.075, z) * smooth(0.050, 0.040, z) * smooth(0.15, 0.23, lum)
     mouth = smooth(0.212, 0.226, u[:, 1]) * smooth(0.40, 0.36, u[:, 1]) * smooth(0.130, 0.105, np.abs(u[:, 0])) * (u[:, 2] > 0.1)
-    return np.maximum(smooth(1.0, 0.8, ear) * (np.abs(u[:, 0]) * made.SIZE > 0.074), mouth)
+    return np.maximum.reduce([ear, neck, mouth])
 
 
 def _off(run, x, y):

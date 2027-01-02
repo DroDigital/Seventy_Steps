@@ -72,11 +72,12 @@ class Seen:
         return out
 
 
-def _filled(ink, on):
-    """The islands' colours grown past their edges, and the mean of them where nothing lies at all, which a JPEG keeps for nothing."""
-    near = distance_transform_edt(~on, return_distances=False, return_indices=True)
+def _filled(ink, on, there):
+    """The islands' colours (`ink`, where they are `there`) grown over what was not found of them (`on` them), and past their edges; and the mean of them where
+    nothing lies at all, which a JPEG keeps for nothing."""
+    near = distance_transform_edt(~there, return_distances=False, return_indices=True)
     grown = binary_dilation(on, np.ones((3, 3)), iterations=EDGE)
-    return np.where(grown[..., None], ink[tuple(near)], ink[on].mean(0))
+    return np.where(grown[..., None], ink[tuple(near)], ink[there].mean(0))
 
 
 def _islands(at, side):
@@ -141,22 +142,29 @@ class Anew:
 
     def _drawn(self, laid, worn, some):
         far = range(len(worn) - 1, -1, -1)  # (the nearest level last: where the others lie over it, it says what a texel is)
-        pos, way, whose = (np.concatenate([getattr(worn[k], v)[some[k]] for k in far]) for v in ('pos', 'way', 'whose'))
+        pos, way, whose, most = (np.concatenate([getattr(worn[k], v)[some[k]] for k in far]) for v in ('pos', 'way', 'whose', 'source'))
         tri, share = raster(np.concatenate([self.places[k] for k in far]), self.size)
         on = tri >= 0
         t, s = tri[on], share[on].astype(float)
-        ink, seen = np.zeros((len(t), 3), np.float32), {}
+        ink, seen, found = np.zeros((len(t), 3), np.float32), {}, np.zeros(len(t), bool)
         for i in range(0, len(t), AT_ONCE):
             here = slice(i, i + AT_ONCE)
             q, n = (np.einsum('nk,nkd->nd', s[here], v[t[here]]) for v in (pos, way))
-            look = laid.look(q, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), whose[t[here]])
+            n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+            look = laid.look(q, n, whose[t[here]])
+            off = np.flatnonzero(look.source < 0)  # (where such a triangle reaches past what was generated it goes on as what most of it is of)
+            if len(off):
+                again = laid.look(q[off], n[off], most[t[here]][off])
+                for v in ('source', 'uv', 'per'):
+                    getattr(look, v)[off] = getattr(again, v)
+            found[here] = look.source >= 0
             for k in np.unique(look.source[look.source >= 0]):
                 mine = look.source == k
                 piece = laid.sources[k].sheet
                 seen.setdefault(piece, Seen(piece))
                 ink[i:i + AT_ONCE][mine] = seen[piece](look.uv[mine], look.per[mine] * FULL / self.per)
-        out = np.zeros((*on.shape, 3), np.float32)
-        out[on] = ink
+        out, there = np.zeros((*on.shape, 3), np.float32), on.copy()
+        out[on], there[on] = ink, found
         os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
-        ink = np.clip(np.round(_filled(out, on)), 0, 255).astype(np.uint8)
+        ink = np.clip(np.round(_filled(out, on, there)), 0, 255).astype(np.uint8)
         Image.fromarray(ink).save(os.path.join(wear_sheet.TEXTURES, f'{self.texture}.jpg'), quality=95, subsampling=0, optimize=True)

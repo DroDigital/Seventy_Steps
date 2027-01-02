@@ -3,7 +3,7 @@
 Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §31); **decided** the same day ("Decided (2026-12-16, Phase 13)": six-limbed
 horned polar beast in weathered hoar-grey fur, no eye glow, §10 moveset at 5.35 power, Tripo HD unrigged on 44 bones; Phase 13a);
 **built 2026-12-16** (`public/creatures/models/gnoph_keh.s7m`). A standard enemy of the Mountains of Madness
-(`src/data/entities/lesser.ts`, `pack_hunter`, `canonLooks: true`, `model: { asset: 'gnoph_keh', over: 0.15 }`), met in the realm's spawn
+(`src/data/entities/lesser.ts`, `pack_hunter`, `canonLooks: true`, `model: { asset: 'gnoph_keh', over: 0.34 }`), met in the realm's spawn
 table (`regions.ts`: weight 2), at the Wrecked Camp and the Shoggoth's Tunnel (`poisBeyond.ts`), at two monuments (`monumentsDeep.ts`:
 the Five-Pointed Tower and the Bridged Towers), and in the Elder City (`dungeonsDeep.ts`: observatory, murals). Its §10 moveset is live
 in `src/data/foeMovesLesser.ts` (5.35 physical power, leaving `SHARED_STILL`).
@@ -36,8 +36,8 @@ sources (Phase 13)"). Quotations are short; the rest is in my words.
 
 **Size and capsule** (`data/bodies.ts`, unchanged): `hunched` (`[0.85, 0.22]`) at scale 2.3: **1.955 m tall, 0.506 m in radius**
 (`k = 1.029`). Hunched on four limbs it stands about 1.65 m at the shoulder with its matted hump at 1.85 m; reared onto its two hind legs
-for `gnoph_sweep` or `gnoph_howl` its horned crown reaches ~2.10 m (`model.over: 0.15`); charging low on all six limbs it stretches about
-1.8 m nose-to-rump inside the capsule.
+for `gnoph_sweep` or `gnoph_howl` its horn's point reaches 2.29 m (`model.over: 0.34`; 2.10 m and 0.15 until 2026-12-29, when it had a
+shorter horn of code); charging low on all six limbs it stretches about 1.8 m nose-to-rump inside the capsule.
 
 **Budget**: standard enemy — **5,000 / 2,500 / 1,150 triangles**, **one 256 px page**, at most **64 bones** (128 cap).
 
@@ -183,7 +183,35 @@ antlers, two horns, moose, clothing, weapon, armor, snow base, pedestal`
 
 ## Its own texture again (2026-12-24)
 
+(Overtaken on 2026-12-29: see the next section.)
+
 At the author's word (2026-12-24) the page is Tripo's own texture (`gnoph_keh_paint.py`, `tripo_page.worn`): the matted hoar fur with its dark roots, the
 cracked dark skin of the hands, the feet and the breast. The parts made in code wear it too: the middle limbs the long arms' fur and hands, place for place down
 the limb (they were a flat grey), the horn the ivory of the horn Tripo grew at the wrong place. The light is evened, the middle held at .29. Put right by
 "hoar-grey" and "dirty": Tripo's clean blue-white goes 0.45 of the way to a dirty off-white. No glow.
+
+## Rebuilt from its own body (2026-12-29)
+
+At the author's word of 2026-12-27 ("Please apply the original Tripo textures to all in-game enemies without baking them") every creature wears the
+generator's own picture. In it the shape of 2026-12-16 could not stand: the brow and the mane had been pressed on to two balls to hide the horn that Tripo had
+grown, and the picture was drawn out over them; that horn's stump stood beside a horn of code; the middle limbs were smooth tubes of code beside shaggy arms;
+and the joints of its arms and legs, laid alike on both sides, were 10 to 25 cm beside its real elbows and knees, for the generator had made it in the midst of
+a pace. "Extra parts should be generated with tripo like always" (the author, 2026-12-21). So all of it is its own generated body now (the same one, task
+`01a28011-9718-77b1-984a-7b9fdb82013b`; nothing was generated anew, no credit spent), and `gnoph_keh_parts.py`, which built the parts in code, is gone:
+
+- **"The sharp horn of Gnoph-keh"** is the one that grew on its brow. It leaned to its right; it is drawn along a line that goes ahead and then up
+  (`gnoph_keh_body.py` `_swept`), every point keeping its place along the horn and about it.
+- **"sometimes on six"**: the middle limbs are its own long arms once more, each its own side's, two thirds as large, grown out of its ribs (`_middle`,
+  `_skin_about`): as shaggy, with the same hooked hands.
+- **Its joints are its own** (`ARM`, `LEG`, `HOCK`, `HEEL`): each side's lie where that side's limb bends. The weights go by the way over the skin from its claws, so that
+  an arm raised no longer draws the flank out; its beard goes with the jaw. 44 bones, as before.
+- **Its clips are keyed anew for the arms it has** (`_clips`, `_blows`, `_fall`): the walk on four and the run on six set the hands down where they bear weight, palm to the
+  ground and fingers ahead; the rake is led by the palm; the ice is torn up in the claw and leaves it at the throw's height. Each long hand has channels of its own (`wrist`, `hook`, `face`,
+  `curl`, `spread`), and turns on its forearm 30 degrees freely and never past 50 (`WRIST`), over about it 60 and never past 100 (`ROLL`).
+  The middle claws of `gnoph_maul_2` pass within 5 cm of what the simulation wounds with.
+- **Reared up** its horn's point reaches 2.29 m: `model.over` is 0.34 (it was 0.15).
+- **Its picture** is mended in four places (`mends/gnoph_keh.py`): the generator had given it one pale eye and one black, and both are the pale one now; an ear of cream is hoar like the
+  mane about it; a hole as of a nail in the bare skin of its left arm is grown over, in the picture and in the body (`_whole`).
+
+**The build**: 13,999 / 6,500 / 2,600 triangles (4,898 / 2,500 / 1,150 before: six shaggy limbs take them), 44 bones, 18 clips, 1,057 frames, 0 warnings; `check.py gnoph_keh`: clean.
+Its hurt shape is baked again.

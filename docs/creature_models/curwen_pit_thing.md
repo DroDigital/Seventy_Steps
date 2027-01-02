@@ -97,8 +97,12 @@ budget and 1,024 px page; never Tripo's Smart Mesh):
    over (the hollows stay); its haunches drawn in to fit the well.
 2. **Its mouth on top**: the whole tipped back 38 degrees about its haunches, so the mouth gapes up out of the well; grown to 2.3 m
    as made and sunk so that it shows from the well's mouth to its chest (1.49 m above the floor).
-3. **The stump** made by hand (`curwen_pit_thing_well.py`): a short, lumpy, tapered limb out of the right flank below the shoulder it
-   lacks, on a bone of its own (`stump`, 117 triangles), coloured from the hide nearest it, its swollen end pinker.
+3. **The third limb** (`curwen_pit_thing_stump.py`; since 2026-12-29): made of nothing but its own generated body, by the author's rule
+   that a creature's extra parts are the generator's: its right leg once more, two thirds as large, grown out of its right flank below the
+   shoulder it lacks: a knee whose raw flesh has the beginnings of an eye and of lips in it, and under that a shank and a foot that stopped
+   growing at half of that size ("deficiencies were of the most surprising sort"). The leg's root is drawn together and sunk into the
+   flank; 640 triangles, on a bone of its own (`stump`). Until then it was a tapered lump of rings built in code
+   (117 triangles), which in the generator's picture stood out as a pale, faceted stone on its breast.
 4. **The well**: "the brick-faced top of a cylindrical well", made by hand on the root (which never moves): a ring of brick 0.76 to
    1.0 m in radius and 9 cm high, its shaft's face going down into a black mouth (a disc just above the floor, so the floor drawn
    under it does not show in its well); 252 triangles. A little wider than the tale's yard and a half: the body is bigger than its
@@ -149,8 +153,8 @@ and the point, each bone swung the shortest way from where its keys hold it).
 ## Invented in the build (to the list above)
 
 4. **The well's lip and its black mouth**, made with the model (the sheet asks a well; the tale's words).
-5. **The long limb's length** (drawn out of Tripo's left forearm), **the half-made hand** (Tripo's right, shrunk) and the stump's
-   shape, place and length.
+5. **The long limb's length** (drawn out of Tripo's left forearm), **the half-made hand** (Tripo's right, shrunk) and **the third
+   limb** (Tripo's right leg over again, dwarfed), its place and its length.
 6. **The three eyes' places and look** (milky, yellowed, a faint light): the frames give three; the tale none.
 7. **The staging of every blow, rite and fall** as listed in the clips above; the lip's bricks, their colour and courses.
 
@@ -161,6 +165,10 @@ the stump's 369 among the first level's (23,797 over the three levels), 14 bones
 a triangle's density 0.62 to 1.76 of the median, the worst pull 1.42, no clip warning; the model
 `public/creatures/models/curwen_pit_thing.s7m`, 1,825,804 bytes. **check.py**: clean, 51 checks; nothing inside on any clip (the
 deepest touch 0.8 cm, in `run`). **hurt_bake**: 13 capsules, 9 clips, 2,077 keys, 20,266 bytes (`src/data/hurt/shapes/curwen_pit_thing.ts`).
+
+**Built again on 2026-12-29** with the third limb of its own flesh: 14,521 / 7,323 / 3,523 triangles, the trunk's own mesh as large as it
+was (the lip's and the limb's 891 among the first level's); 14 bones, 15 clips, no clip warning; **check.py**: clean. What it wears stands
+in the last section.
 
 Four sides and the two quarters beside the sprite, idle, by the moon (`creature_shots.mjs curwen_pit_thing turn`; the model at the
 left of each frame, the sprite at the right): the mouth gaping up out of the black well, the brick lip, the long limb laid over the rim

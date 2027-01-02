@@ -24,13 +24,13 @@ CAT, FACE, HAND, TAIL = 0.42, 0.52, 0.42, 0.30  # metres those bodies would stan
 
 COAT = (0.330, 0.212, 0.138)  # "brownish"
 BELLY = (0.440, 0.318, 0.222)  # paler, and brown as well: he sits up on his haunches, and shows it
-BARE = (0.425, 0.352, 0.305)  # a man's skin, grey and dull
+BARE = (0.320, 0.258, 0.220)  # a man's skin, grey and dull (the mean of it, its dark sockets counted: brow and cheeks come out more than twice as light)
 PAW = (0.620, 0.515, 0.475)  # and on the tiny hands, three steps lighter than the hair they come out of
 FLESH = (0.400, 0.290, 0.265)  # the naked tail: a rat's own
 GRIME = np.array([0x22, 0x1c, 0x14]) / 255
 FANG = np.array([0xff, 0xf2, 0xba]) / 255  # "yellowish-white"
 ROOT = np.array([0xb0, 0x8e, 0x50]) / 255
-GLISTEN = 0.65  # how far the fangs are seen by their own light: they are no wider than one dot of the game's picture
+GLISTEN = 0.85  # how far the fangs are seen by their own light: they are no wider than one dot of the game's picture
 EYE = np.array([0x0c, 0x08, 0x07]) / 255
 
 
@@ -55,13 +55,14 @@ def lying(p, n):
 
 def stroke(p):
     """
-    How far each place of the lip and the beard lies right behind one of the two upper fangs, 0..1. The spikes are thinner than a dot of the
-    game's picture: each has its shape again on what it hangs before, a little broader and longer, so that the two still read a lantern's reach off.
+    How far each place of the lip and the beard lies right behind one of the two upper fangs, 0..1, and how far out from its middle. The
+    spikes are thinner than a dot of the game's picture: each has its shape again on what it hangs before, a little broader and longer, so
+    that the two still read a lantern's reach off.
     """
     down = np.clip((0.0755 - p[..., 1]) / 0.0275, 0, 1)
-    half = 0.0021 * np.clip((1.0 - down) / 0.45, 0, 1) ** 0.8
+    half = 0.0020 * np.clip((1.0 - down) / 0.60, 0, 1) ** 0.75 * np.sqrt(np.clip(down / 0.09, 0, 1))
     off = np.abs(np.abs(p[..., 0]) - 0.0062 - 0.0006 * down)
-    return smooth(half + 0.0002, half - 0.0002, off) * (half > 0.0002) * (p[..., 1] < 0.0755) * (p[..., 2] > 0.19)
+    return smooth(half + 0.0002, half - 0.0002, off) * (half > 0.0002) * (p[..., 2] > 0.19), off / np.maximum(half, 0.0002)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -118,7 +119,8 @@ def paint(surf, kit, skin, mod, sk):
         gleam = np.linalg.norm(p - e - [0.0011 * s, 0.0012, 0.0], axis=-1) * is_('head') + 1.0 * ~is_('head')
         col = mix(col, np.array([0.72, 0.66, 0.52]), 0.8 * smooth(0.0016, 0.0008, gleam))
     spike = is_('head', 'jaw') & (swatch.shells(surf) <= 8)  # (the four spikes set in by hand)
-    fang = np.maximum(spike, stroke(p / S) * (is_('head', 'jaw') & (n[..., 2] > 0.1)))
-    root = smooth(0.064 * S, 0.074 * S, p[..., 1])
+    drawn, out = stroke(p / S)
+    fang = np.maximum(spike, drawn * (is_('head', 'jaw') & (n[..., 2] > 0.1)))
+    root = np.maximum(smooth(0.064 * S, 0.074 * S, p[..., 1]), 0.8 * smooth(0.45, 1.0, out) * ~spike)  # (yellower at the gum, and where it turns away)
     col = mix(col, mix(FANG, ROOT, 0.5 * root), fang)
     return np.clip(col, 0, 1) * on[..., None], GLISTEN * fang * (1.0 - 0.3 * root)

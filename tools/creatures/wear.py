@@ -41,7 +41,7 @@ import wear_paint  # noqa: E402
 import wear_sheet  # noqa: E402
 from wear_anew import Anew  # noqa: E402
 from wear_file import morphs_of, written  # noqa: E402
-from wear_fit import Worn, seen_as  # noqa: E402
+from wear_fit import Worn, borne, seen_as  # noqa: E402
 from wear_kept import Kept  # noqa: E402
 from wear_lit import alight  # noqa: E402
 from wear_match import Match  # noqa: E402
@@ -142,18 +142,37 @@ def placed(worn, sheet, piece, anew):
     return places
 
 
+def side_by_side(places, whose, side):
+    """Shells of one kind share their places on the page a body was built with (four domes, eight mouths), and what the painter changes on one of them is not
+    so on the others: where triangles that go by different originals (`whose`; each level's) lie over one another, each such original's are moved to a page
+    beside it. `places`: each level's corners, in texels of a page of `side`. Returns those, and how many pages there are now."""
+    at, of = np.concatenate(places), np.concatenate(whose)
+    used, moved, pages = np.zeros((side, side), bool), np.zeros(len(at)), 1
+    for k in np.unique(of):
+        mine = of == k
+        on = wear_paint.covered(at[mine], (side, side))
+        if (on & used).any():
+            moved[mine], pages = pages * side, pages + 1
+        else:
+            used |= on
+    cuts = np.cumsum([0] + [len(p) for p in places])
+    return [p + np.stack([moved[i:j], np.zeros(j - i)], -1)[:, None] for p, i, j in zip(places, cuts, cuts[1:])], pages
+
+
 class CodeMade:
     """What of a body the repository's code made, painted at a finer grain than its page had: its patches, to be laid where the originals leave room, or
-    beside them. `sizes`: theirs."""
+    beside them. `sizes`: theirs. `handmade`: the numbers of the bones that carry a thing, which is of no flesh and keeps its painter's colours."""
 
-    def __init__(self, mod, sk, meta, lods, worn, skins):
+    def __init__(self, mod, sk, meta, lods, worn, skins, handmade):
         page = meta['pages'][0]['size']
         grain = min(4 * page, FULL)
         self.mod, self.own, self.skins = mod, [np.flatnonzero(w.source < 0) for w in worn], skins
-        self.old = [np.stack([w.old[o][..., 0], 1.0 - w.old[o][..., 1]], -1) * grain for w, o in zip(worn, self.own)]
+        places = [np.stack([w.old[o][..., 0], 1.0 - w.old[o][..., 1]], -1) * grain for w, o in zip(worn, self.own)]
+        self.old, pages = side_by_side(places, [w.whose[o] for w, o in zip(worn, self.own)], grain)
         told = [wear_paint.corners_of(w, l, o, getattr(mod, 'ASKS', ())) for l, w, o in zip(lods, worn, self.own)]
         self.every = {k: np.concatenate([t[k] for t in told]) for k in told[0]}
-        self.patches, self.inks, self.on = wear_paint.painted(mod, sk, lods[0], self.every, np.concatenate(self.old), (grain, grain), skins)
+        self.apart = borne(self.every['bi'], self.every['bw'], handmade).all(1)
+        self.patches, self.inks, self.on = wear_paint.painted(mod, sk, lods[0], self.every, np.concatenate(self.old), (grain * pages, grain), skins)
         self.sizes = [(w, h) for _, _, w, h in self.patches]
 
     def room(self, sheet, worn, places):
@@ -177,7 +196,7 @@ class CodeMade:
             match = Match(meta, blob, skin, worn[0], places[0], sheet.composed(skin))
             for k, (x, y, _, _) in enumerate(self.patches):
                 mine = self.on == k
-                self.inks[k][skin] = match.brought(self.inks[k][skin], old[mine] - [x, y], self.every['pos'][mine].mean(1))
+                self.inks[k][skin] = match.brought(self.inks[k][skin], old[mine] - [x, y], self.every['pos'][mine].mean(1), self.apart[mine])
         for spot, ink in zip(spots, self.inks):
             sheet.patch(spot, ink)
         spot, size = np.array(spots, float)[self.on], np.array(self.sizes, float)[self.on]
@@ -232,7 +251,7 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
                          [i for i, s in enumerate(sources) if s.sheet in body.anew], (eyes, EYES * meta['height']) if k == 0 else None))
 
     anew = Anew(name, body.laid, worn, pixels[0]) if any(w.apart.any() for w in worn) else None
-    made = CodeMade(mod, sk, meta, lods, worn, skins) if mod and any((w.source < 0).any() for w in worn) else None
+    made = CodeMade(mod, sk, meta, lods, worn, skins, body.laid.handmade) if mod and any((w.source < 0).any() for w in worn) else None
     sheet, piece = sheet_of(body, worn[0], anew)
     places = placed(worn, sheet, piece, anew)
     if made and (spots := made.room(sheet, worn, places)) is None:

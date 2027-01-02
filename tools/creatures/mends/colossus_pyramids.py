@@ -56,8 +56,15 @@ def _yellow(p):
 
 
 def _gold(p):
-    """The hands and their feeding heads came as yellow as brass: the same dull yellow as its mane, their lights and their dark roots left."""
+    """The hands came as yellow as brass: the same dull yellow as its mane, their lights and their dark roots left."""
     p.dye(COAT, 0.95, _yellow(p), 0.4)
+
+
+def _feeder(p):
+    """“five separate shaggy heads springing in a row” (Imprisoned with the Pharaohs), “yellowish and hairy”: in the very yellow of the hand they stand on they
+    were lost upon it. The hand's hair still, but a brighter tuft of it to each head, with something left of the gold it came in."""
+    hair = _yellow(p)
+    p.light(1.15, hair, about=0.72).dye((214, 162, 62), 0.75, hair, 0.4)
 
 
 def _hand(p):
@@ -92,4 +99,4 @@ def _hand(p):
     _gold(p)
 
 
-MENDED = {'colossus_source3': _body, 'colossus_source2': _hand, 'colossus_feeder': _gold}
+MENDED = {'colossus_source3': _body, 'colossus_source2': _hand, 'colossus_feeder': _feeder}

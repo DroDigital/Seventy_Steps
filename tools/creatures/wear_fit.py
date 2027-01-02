@@ -26,12 +26,14 @@ SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it c
 FINEST = 300, 10.0  # if it has this many
 CLOSE = 0.03  # what is off by so much shows to who looks closely; and a triangle of the shipped mesh
 STUBBORN = 0.08, 0.3  # of which so much is, of its own size, and so many pixels, once all is cut, is laid anew;
-SPLINTER = 1.0  # and one with a cut piece of so many pixels most of which is
+SPLINTER = 1.0  # and one with a cut piece of so many pixels most of which is;
+PAINTED = 0.01  # but none of which so much is the painter's
 SPECK = 4.0  # pixels: a triangle no larger, which the passes let be, is asked by itself whether it shows what lies there (a sliver at an island's rim, its corners
 BETTER = 0.6  # laid past the end of it), and is laid at the place its middle has, or drawn in toward it, if that brings it so much nearer
 WITHIN = np.random.default_rng(4).dirichlet(np.ones(3), 16)  # (where in a triangle it is asked)
 EYED = 0.3, 2  # about an eye: how large what may be amiss is against what may be elsewhere, across; and how many passes more it has
 SOME = 300  # triangles of a shell by which it is told which original it was cut from
+ALL_OVER = 48  # places on a triangle at which it is asked whether any of it is the painter's
 
 
 def seen_as(tex, wide=5.0):
@@ -62,10 +64,13 @@ def told(laid, lod):
     """Which original each triangle is of (`shells`); but what hangs on the bones `laid.handmade` (a jar, a stone or a sword in a fist: the fist's skin lies
     nearest to it) is of none."""
     whose = shells(laid, lod)
-    if laid.handmade:
-        held = (lod['bw'] * np.isin(lod['bi'], laid.handmade)).sum(1) > 0.5 * lod['bw'].sum(1)
-        whose[held[lod['tris']].all(1)] = -2
+    whose[borne(lod['bi'], lod['bw'], laid.handmade)[lod['tris']].all(1)] = -2
     return whose
+
+
+def borne(bi, bw, bones):
+    """Which points hang by more than half on the bones of these numbers."""
+    return (bw * np.isin(bi, bones)).sum(-1) > 0.5 * bw.sum(-1)
 
 
 def shells(laid, lod):
@@ -140,7 +145,9 @@ class Worn:
         shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
         whose = told(laid, lod)
         left = self._left(whose, anew)
-        theirs, ours = np.flatnonzero((whose > -2) & (left < 0)), np.flatnonzero((whose == -2) | (left >= 0))
+        aside = self._aside(whose, left)
+        left[aside] = -1
+        theirs, ours = np.flatnonzero((whose > -2) & (left < 0) & ~aside), np.flatnonzero((whose == -2) | (left >= 0) | aside)
         self.off, tri, share, source, uv = 0.0, np.zeros(0, int), np.zeros((0, 3, 3)), np.zeros(0, int), np.zeros((0, 3, 2))
         if len(theirs):
             mesh = Mesh(lod['pos'], lod['nrm'], lod['tris'][theirs], whose[theirs])
@@ -163,7 +170,7 @@ class Worn:
                 stays, number = mesh.whole[of], np.cumsum(mesh.whole) - 1
                 kept, seen = [number[v[stays]] if v is of else v[stays] for v in kept], seen[stays]
             tri = theirs[tri]
-            stubborn, whole = self._stubborn(tri, seen.source, large, close, dot)
+            stubborn, whole = self._stubborn(tri, seen.source, large, close, dot, self._painted(seen.source, tri, share))
             stays = ~np.isin(tri, stubborn)
             tri, share, of, uv, large, seen = tri[stays], share[stays], of[stays], uv[stays], large[stays], seen[stays]
             self._specks(pictures, own, seen, *self._ask(tri, share), uv, np.flatnonzero(large < SPECK * dot ** 2), mesh.of[mesh.F[of, 0]])
@@ -185,6 +192,18 @@ class Worn:
             mid = self.lod['tris'][any_]
             out[any_] = self.laid.look(self.lod['pos'][mid].mean(1), _unit(self.lod['nrm'][mid].mean(1))).source
             out[~np.isin(out, anew)] = -1
+        return out
+
+    def _aside(self, whose, left):
+        """Of the triangles that would be `left` whole, those with a place on them that is none of the original's (wear_set.py, `but_for`): the painter has all of
+        such a one. (No cut goes round what he did there, and shells of one kind share a picture: what is dark on one dome is not on the others.)"""
+        out, some = np.zeros(len(whose), bool), np.flatnonzero(left >= 0)
+        if getattr(self.laid, 'ours', None) is None or not len(some):
+            return out
+        share = np.concatenate([np.eye(3), np.random.default_rng(2).dirichlet(np.ones(3), ALL_OVER)])
+        pos, nrm = (np.einsum('sc,tcd->tsd', share, self.lod[v][self.lod['tris'][some]]).reshape(-1, 3) for v in ('pos', 'nrm'))
+        none = self.laid.look(pos, _unit(nrm), np.repeat(whose[some], len(share))).source < 0
+        out[some] = (none & np.asarray(self.laid.ours(pos), bool)).reshape(len(some), -1).any(1)
         return out
 
     def _at(self, tri, share):
@@ -233,16 +252,23 @@ class Worn:
         b = np.cross(way, a)
         return a, -a, b, -b
 
-    def _stubborn(self, tri, source, large, amiss, dot):
+    def _painted(self, source, tri, share):
+        """Which cut pieces are the painter's because a creature's module says so (wear_set.py, `but_for`), not because nothing was found under them."""
+        out, none = np.zeros(len(source), bool), np.flatnonzero(source < 0)
+        if getattr(self.laid, 'ours', None) is not None and len(none):
+            out[none] = self.laid.ours(self._at(tri[none], share[none])[0].mean(1))
+        return out
+
+    def _stubborn(self, tri, source, large, amiss, dot, painted):
         """The triangles of the shipped level that still show what is not due there, and the original most of each is of. `tri`: which of them each cut piece lies
-        in; `large`, `amiss`: how many dots that has, and how many show it."""
+        in; `large`, `amiss`: how many dots that has, and how many show it. One that has some of the painter's on it (`painted`) stays cut, along its edge."""
         size, count = len(self.lod['tris']), len(self.laid.sources)
         whole, much, of = np.bincount(tri, large, size), np.bincount(tri, amiss, size), source >= 0
         most = np.bincount(tri[of] * count + source[of], large[of], size * count).reshape(size, count)
         dots = (dot * (self.near(self.lod['pos'][self.lod['tris']].mean(1)) if self.near else np.ones(size))) ** 2  # to a pixel
         splinter = (amiss > 0.5 * large) & (large > SPLINTER * dots[tri])
         few = (much > np.maximum(STUBBORN[0] * whole, STUBBORN[1] * dots)) | (np.bincount(tri, splinter, size) > 0)
-        few = np.flatnonzero(few & (most.sum(1) > 0.5 * whole))
+        few = np.flatnonzero(few & (most.sum(1) > 0.5 * whole) & (np.bincount(tri, large * painted, size) < PAINTED * whole))
         return few, most[few].argmax(1)
 
     def _specks(self, pictures, own, on, pos, nrm, uv, few, whose):

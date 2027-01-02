@@ -186,7 +186,6 @@ def clips(sk):
     return list(_CLIPS)
 
 
-def paint(surf, kit, skin):
+def paint(*a):
     import azathoth_paint
-    import sys
-    return azathoth_paint.paint(surf, kit, skin, sys.modules[__name__], skeleton())
+    return azathoth_paint.paint(*a)

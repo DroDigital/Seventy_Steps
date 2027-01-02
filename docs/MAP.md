@@ -202,7 +202,8 @@ New work adds its line here, not to CLAUDE.md.
   body and rig, a jaw added, the coat's columns, the pit moved to the right brow; `_paint`; `_clips`; `_arts` his forefingers'
   workings; `_rites` salts, pyre, invocation, summon, rise, dust, the coat laid over the knees in the crouch, `LAID`; `_fall`);
   `curwen_pit_thing*.py` (an unrigged Tripo body on our own 14-bone skeleton, module; `_body` the long limb, the half-made hand, the
-  eyes pressed back, the trunk's weights; `_well` the brick lip and black shaft made by hand, the limbs kept over the lip;
+  eyes pressed back, the trunk's weights; `_stump` the third limb, its own right leg dwarfed (2026-12-29); `_well` the brick lip and black shaft made by
+  hand, the limbs kept over the lip;
   `_clips`, `_fall`, `_blows`, `_paint`); `shunned_house_entity*.py` (made in code: a soft body wearing veils; `_vapour` the veils,
   `_clay` head and elbow, the elbow carried under the floor, `SUNK`; `_bits` eyes and the nitre's figure; `_kit`, `_clips`,
   `_blows`, `_paint` both pages). `tools/creatures/formveil.py`: veils, a form's ribbons worn over a soft or rig mesh on their own
@@ -318,8 +319,8 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-16, Mountains of Madness, part 1 (Phase 13a; `docs/creature_models/albino_penguin.md`, `gnoph_keh.md`, `elder_thing.md`):
   `tools/creatures/creatures/albino_penguin*.py` (Tripo HD unrigged on 24 bones, hinged beak jaw, matte bone-white page with zero glow;
   `OWN_STEP.albino_penguin` webbed footfalls in `data/creatureSteps.ts`, `MODEL_EYES.albino_penguin = null`, `MODEL_TONE_SHARE = 0.22`),
-  `tools/creatures/creatures/gnoph_keh*.py` (Tripo HD unrigged on 44 six-limbed bones; `_parts` single curved snout horn and muscular shaggy
-  middle rib-limbs; 4/6/2-limb gaits; `_blows` `gnoph_*` in `data/foeMovesLesser.ts`, new `'ice'` shot form in `data/shotForms.ts` &
+  `tools/creatures/creatures/gnoph_keh*.py` (Tripo HD unrigged on 44 six-limbed bones; `_body`, since 2026-12-29 nothing in code any more: the horn that
+  grew on its brow, and its own long arms once more, smaller, as the middle limbs; 4/6/2-limb gaits; `_blows` `gnoph_*` in `data/foeMovesLesser.ts`, new `'ice'` shot form in `data/shotForms.ts` &
   `render/shotShapesCast.ts`, `MODEL_EYES.gnoph_keh = null`, `MODEL_TONE_SHARE = 0.24`), and `tools/creatures/creatures/elder_thing*.py`
   (strict 72° 5-fold pentaradial body over Tripo HD organic texture donor on 78 bones, five folding serrated wings of 5 bones each = 25 wing
   bones, `_parts` five-sided metallic molecular-disturbance emitter, pentagram 5-paddle stride, `_blows` `elder_*` in
@@ -829,7 +830,8 @@ New work adds its line here, not to CLAUDE.md.
   under its marks `render/strikePedestals.ts`.
 - 2026-12-24, Phase 20d, Yog-Sothoth and Azathoth: their models `tools/creatures/creatures/yog_sothoth*.py` (`_globes` what he is made of, `_throng` how the globes keep
   together, `_clips`, `_blows`, `_fall`, `_paint`) and `azathoth*.py` (`_pieces` what is cut from each generated piece, `_rig`, `_whole` the shells laid and joined, `_pose` the
-  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
+  ropes and mouths solved, `_seethe` the boiling every clip is laid on, `_clips`, `_blows`, `_fall`, `_paint`, `_throats` what of him is dark because it is seen down a
+  mouth only); their fights tests/yogSothoth.test.ts; their sheets in `docs/creature_models/`.
 - 2026-12-24, a body of globes: the film and what stands in it `render/shaders/globes.ts`, what the shader is told and the after-images `render/models/modelGlobes.ts`, this
   place at its last few moments `render/moments.ts`, the spheres that are gates in his court `render/globeOrb.ts`; the whirl in Azathoth's hollow
   `render/shaders/whirl.ts`; where a creature's row of texels holds what `render/shaders/skinRow.ts`.

@@ -17,6 +17,7 @@ from wear_retouch import lab, ramp
 YELLOW, BROWN = (182, 151, 48), (92, 70, 36)
 GREEN, ROSE, VIOLET = (72, 116, 104), (140, 76, 70), (94, 78, 124)  # the sea under Carcosa's cloud waves, the twin suns that sink in it, the dusk
 CHALK, ASH = (214, 208, 190), (92, 86, 78)
+DUST = (88, 83, 74)  # his hands
 EYES, SOCKET = ((-0.158, 0.545), (0.170, 0.548)), (0.098, 0.062)  # the middles of the blank eyes, across and up, and how large a hole is made of each
 MOUTH = (0.020, 0.246)
 GOLD, PALE = (200, 158, 56), (238, 214, 146)
@@ -49,10 +50,17 @@ def _sleeve(p):
 
 
 def _strip(p):
-    """Every tatter is cut from this one: yellow, brown toward its end and black at the edge (his sheet)."""
-    whole = ramp(0.06, 0.26, p.at[0][..., 1])
-    p.dye(BROWN, 0.80, 1.0 - whole).light(1.0 + 0.10 * whole, about=0.55).dye(YELLOW, 0.92, whole)
+    """Every tatter is cut from this one: yellow, “brown toward the hem and black at its edge” (his sheet), so that tier is told from tier."""
+    up = p.at[0][..., 1] + 0.05 * (_value_noise(p.at[0] * np.array([16.0, 5.0, 16.0]), 51) - 0.5)
+    whole = ramp(0.10, 0.34, up)
+    p.dye(BROWN, 0.85, 1.0 - whole).light(1.0 - 0.62 * ramp(0.18, 0.03, up)).light(1.0 - 0.20 * (1.0 - whole))
+    p.light(1.0 + 0.10 * whole, about=0.55).dye(YELLOW, 0.92, whole)
     _stained(p, p.at[0] * np.array([4.5, 4.0, 4.5]), 0.36)
+
+
+def _hand(p):
+    """“long, thin, grey-black” (his sheet): it came with the blue of slate in it, which the moon makes bluer."""
+    p.dye(DUST, 0.85, least=0.4)
 
 
 def _cracks(q, many, wide, seed):
@@ -139,4 +147,4 @@ def _clasp(p):
     p.L = np.clip(p.L + 0.30 * lit * np.maximum(on, 0.2) * front, 0.02, 0.97)
 
 
-MENDED = {'hastur_robe': _robe, 'hastur_sleeve': _sleeve, 'hastur_strip': _strip, 'hastur_face': _face, 'hastur_clasp': _clasp}
+MENDED = {'hastur_robe': _robe, 'hastur_sleeve': _sleeve, 'hastur_strip': _strip, 'hastur_hand': _hand, 'hastur_face': _face, 'hastur_clasp': _clasp}

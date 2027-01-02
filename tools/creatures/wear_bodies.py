@@ -54,7 +54,6 @@ def _whole(*pieces):
 ZKAUBA = tuple('zkauba_' + p for p in ('arm', 'claw', 'clock', 'clothes', 'hand', 'hat', 'head', 'key', 'mask', 'mitten', 'muffler', 'snout', 'trunk'))
 
 TABLE = {
-    'ancient_ones': _laid('ancient_ones_rig'),
     'daemon_pipers': _laid('daemon_pipers_rig'),
     'nyarlathotep': _laid('nyarlathotep_rig'),
     'nyarlathotep_eldritch': _laid('nyarlathotep_eldritch_rig'),
@@ -104,8 +103,8 @@ def of(name, mod, sk):
 
 
 def _of(name, mod, sk, own):
-    if name in TABLE:
-        return TABLE[name](mod, sk)
     if hasattr(own, 'laid'):
         return own.laid(mod, sk)
+    if name in TABLE:
+        return TABLE[name](mod, sk)
     return Body([whole(_one(name, mod))], mod.HEIGHT)

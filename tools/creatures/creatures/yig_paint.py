@@ -20,7 +20,7 @@ NEAR = (0.06, 0.02)  # the torso's colour comes in as a point comes within these
 BACK = {'x': 0.42, 'y': (2.0, 3.0), 'span': 1.0}  # the torso's back the coil's upper side is read off: half its width, its heights,
 BELLY = {'x': 0.28, 'y': (1.7, 2.5), 'span': 0.8}  # the plated belly its under side is read off; metres of spine to one pass
 LIFT = 1.3  # the coil's upper side lifted over the back it is read off (his darkest hide: the coil was lost on the floor)
-WAIST = {'y': 2.22, 'x': 0.8, 'back': 1.40}  # under this height, this near the middle, the trunk stands out from the torso that was set in it, but for its back,
+WAIST = {'y': 2.22, 'x': 0.8, 'back': 1.40}  # under this height, this near the middle, the trunk stands out from the torso set in it, but for its back,
 # which runs on to there: the torso's picture is not worn there (yig_wear.py) but painted (`_plates`)
 SEEN = {'x': 0.38, 'y': (1.08, 2.80), 'step': 0.0018}  # the torso's front as it is seen from straight ahead: half its breadth, its heights, metres a texel
 GROOVES = (1.180, 0.105), (2.385, 0.140)  # two grooves between its plates: how high each is in the middle, and how far it has risen at `EDGE` to either side.
@@ -84,9 +84,10 @@ def _read(name, keep, spec, side, s):
     return made_by.made().colour(np.column_stack([xy, z]))
 
 
-def waist(p, n):
-    """Whether each point `p`, facing the way `n`, is of the trunk under the torso's last whole plates, where he is wider than the torso was."""
-    front = (p[:, 1] < WAIST['y']) & (n[:, 2] > -0.3)
+def waist(p, n, above=0.0):
+    """Whether each point `p`, facing the way `n`, is of the trunk under the torso's last whole plates, where he is wider than the torso was; or so many metres
+    `above` that."""
+    front = (p[:, 1] < WAIST['y'] + above) & (n[:, 2] > -0.3)
     return (np.abs(p[:, 0]) < WAIST['x']) & (front | (p[:, 1] < WAIST['back']))
 
 
@@ -175,7 +176,7 @@ def paint(surf, kit, skin, mod, sk):
             own[mine] = wings.colour(flat[mine], sx)
             on[mine] = 1.0
     shade = 0.78 + 0.26 * surf.ao
-    ahead = waist(flat, nf) & upright[m]
+    ahead = waist(flat, nf, 0.4) & upright[m]  # (a piece cut off at the line is told where the whole triangle it came from lies: wear.py, `CodeMade`)
     share = tp.ramp(0.10, 0.45, nf[ahead, 2]) * tp.ramp(SEEN['x'] + 0.04, SEEN['x'] - 0.05, np.abs(flat[ahead, 0]))
     hide[ahead] = top[ahead] + (_plates(flat[ahead]) - top[ahead]) * share[:, None]
     on[ahead] *= 1.0 - share

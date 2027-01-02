@@ -7,6 +7,7 @@ skin; its left ear, which was made hidden in hair, the right one's looking-glass
 from __future__ import annotations
 
 import numpy as np
+from scipy import ndimage
 
 import great_ones_body as body
 import great_ones_cloth as cloth
@@ -19,8 +20,13 @@ from wear_laid import laid_by, original
 from wear_set import Lacking, as_told, bent, but_for, fused
 from wear_source import Source
 
+from mends import great_ones as mends  # (after the tools: they read the mends)
+
 FINE = {'skirt': (360, 200), 'mantle': (160, 200), 'sashA': (24, 160), 'sashB': (24, 160)}  # how finely a sheet's places are told, across and down
 STRAND = (12, 160)  # and a lock's
+TOP, GROUND = 2.70, 0.012  # the heights on the gown as made that the skirt was laid from and to (great_ones_cloth.py `_skirt`)
+EDGE = 0.0015  # how far over the roll's lower edge the hem is, that gown one high
+OFF = 0.022  # metres off its neighbours
 MIRROR = np.array([-1.0, 1.0, 1.0])
 
 
@@ -31,12 +37,33 @@ def _ear():
     return Lacking(Source(b.creature, P, b.T[mine][:, ::-1], b.UV[mine][:, ::-1]), lambda q: ~paint._twin(q))
 
 
+def _to_the_rim(u, v):
+    """How far down the generator's gown a place of the skirt lies: its hem is the lower edge of the golden roll that gown ends in, all round. (Laid by its
+    height alone, the hem was the roll's underside and the feet before it.)"""
+    low, _ = mends.rim((body.gowned().P - body.MOVE) / body.K, mends.MIDDLE)
+    turn = 2.0 * np.pi * u
+    return v * (TOP - body.K * (mends.at_bearing(low, np.sin(turn), np.cos(turn)) + EDGE)) / (TOP - GROUND)
+
+
+def _evened(raw, closed):
+    """The places on what was made, row by row: one that lies off its neighbours' (a lining seen where a fold gapes) is put between them."""
+    size = (5, 5, 1)
+    wide = np.concatenate([raw[:, -2:], raw, raw[:, :2]], 1) if closed else raw
+    among = ndimage.median_filter(wide, size, mode='nearest')
+    among = among[:, 2:-2] if closed else among
+    return np.where((np.linalg.norm(raw - among, axis=2) > OFF)[..., None], among, raw)
+
+
 def _sheet(name, source):
     """A sheet of cloth or of hair as it was laid from the outside of what was made."""
     s = shells.sheet(name)
     across, down = FINE.get(name, STRAND)
     P, T = cloth.Sheet(across, down, s.closed, s.at, s.of, s.source, s.turned).mesh()
-    return bent(source, s.source().P[s.of(*s.grid(across, down))], P, T)
+    u, v = s.grid(across, down)
+    raw = s.source().P[s.of(u, _to_the_rim(u, v) if name == 'skirt' else v)]
+    if name == 'skirt':
+        raw = _evened(raw.reshape(down, across, 3), s.closed).reshape(-1, 3)
+    return bent(source, raw, P, T)
 
 
 def laid(mod, sk):

@@ -21,6 +21,18 @@ def _trunk(p):
     """The generator had it stand by a blue lamp: the side that lamp shone on takes the hide's own colour, each wrinkle as light as it was."""
     blue = p.hue(255, 70) * ramp(0.004, 0.02, p.strength)
     p.dye(HIDE, 0.9, blue).dye(HIDE, 0.35)
+    _loins(p)
+
+
+def _loins(p):
+    """The strips that hung before its belly were cut away (zkauba_flesh.py), and what was hidden behind them came black, in ragged scraps: “rugose”
+    (Through the Gates of the Silver Key) as the rest of him, a hide in shadow, its folds a little lighter than its creases."""
+    q, _ = p.at
+    x, y, z = q[..., 0], q[..., 1], q[..., 2]
+    there = ramp(0.12, 0.09, np.abs(x)) * ramp(0.46, 0.50, y) * ramp(0.72, 0.66, y) * ramp(-0.03, 0.01, z)
+    dark = there * ramp(0.31, 0.19, p.L)
+    p.L = p.L + dark * (0.22 + 0.45 * p.L - p.L)
+    p.dye(HIDE, 0.8, dark, least=0.5)
 
 
 def _drawn(p, light, apart, where):
@@ -50,6 +62,12 @@ def _snout(p):
     """As pale and smooth as clay: the grey of the muzzle it is grown on, and its rings as deep as the muzzle's wrinkles."""
     _drawn(p, 0.45, 1.9, 1.0)
     p.dye(GREY, 0.75)
+
+
+def _key(p):
+    """The Silver Key itself, "tarnished, its signs in relief" (docs/creature_models/zkauba.md): it came the grey of pewter, and among his black claws or on a
+    white mitten it was not seen. Silver, the tarnish left in its signs and hollows."""
+    p.light(1.0 + 0.50 * ramp(0.25, 0.50, p.L)).dye((222, 216, 200), 0.7)
 
 
 def _hidden(p):
@@ -83,5 +101,5 @@ def _mitten(p):
 
 
 MENDED = {'zkauba_trunk': _trunk, 'zkauba_arm': _arm, 'zkauba_head': _head, 'zkauba_snout': _snout, 'zkauba_hidden': _hidden, 'zkauba_clothes': _clothes,
-          'zkauba_mitten': _mitten}
+          'zkauba_mitten': _mitten, 'zkauba_key': _key}
 COPIES = {'zkauba_hidden': 'zkauba_head'}

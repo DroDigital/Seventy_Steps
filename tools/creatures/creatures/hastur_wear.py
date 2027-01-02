@@ -14,7 +14,7 @@ import hastur_strips as strips
 import hastur_whole as made
 from wear_bodies import Body
 from wear_laid import laid_by, original
-from wear_set import as_told, bent
+from wear_set import all_over, as_told, bent
 
 
 def _strip(P, tris, raw):
@@ -35,5 +35,7 @@ def laid(mod, sk):
             out[f'in{k}{s}'] = _strip(*strips.curtain(k, s)[:3])
     out['face'], out['sign'] = laid_by(original('hastur_face'), made.face_place), laid_by(original('hastur_clasp'), made.sign_place)
     names = list(out)
-    parts = [(P, names.index(name) if name in out else -2) for name, P, _, _ in made.meshes()]
+    # (the tatters hang in tiers a hand's breadth apart, with their corners farther from one another than that: told by the corners alone, some wore the
+    # middle of a longer one behind them, and had no end)
+    parts = [(all_over({'points': P, 'tris': T}, many=4), names.index(name) if name in out else -2) for name, P, T, _ in made.meshes()]
     return as_told(Body(out.values(), mod.HEIGHT, apart=True), parts)

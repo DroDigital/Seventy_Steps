@@ -1,9 +1,8 @@
 """
-The Thing in Curwen's Pits: the pieces made by hand (the sheet: docs/creature_models/curwen_pit_thing.md). The well's lip: "the
+The Thing in Curwen's Pits: its well, made by hand (the sheet: docs/creature_models/curwen_pit_thing.md). The well's lip: "the
 brick-faced top of a cylindrical well perhaps a yard and a half in diameter and devoid of any ladder", a low ring of brick about the
 shaft, a little wider than the tale's (the body Tripo made is bigger than its well, and pressed against it: "too big for its well"), on
-the root, which never moves; its bricks are painted (curwen_pit_thing_paint.py). The stump: the third of its limbs, "never finished",
-a short lumpy tapered thing out of its right flank below the shoulder it has not got, on a bone of its own.
+the root, which never moves; its bricks are painted (curwen_pit_thing_paint.py).
 """
 
 from __future__ import annotations
@@ -16,12 +15,7 @@ INNER, OUTER = 0.76, 1.0  # the shaft's radius and the brick facing's outer edge
 TOP, FOOT, DARK = 0.09, -0.015, 0.012  # the lip's top, where its outer face goes into the floor, and the shaft's dark mouth (a disc just
 # above the floor, so the floor drawn under the creature does not show in its well: the body passes down through it)
 SIDES = 28
-_AT = np.array([-0.108, 0.431, 0.048])  # where the stump grows out of the flank, as made (on the body's surface)
-_OUT = np.array([-0.8, -0.18, 0.57]) / np.linalg.norm([-0.8, -0.18, 0.57])  # and the way it goes out, as made
-STUMP = (made_by.place(_AT - _OUT * 0.035)[0], made_by.place(_AT + _OUT * 0.115)[0])  # its root (sunk into the flank) and its end
-STUMP_R = (0.13, 0.075)
-RINGS, AROUND = 7, 9
-TRIS = 4 * SIDES * 2 + SIDES + (RINGS - 1) * AROUND * 2 + AROUND
+TRIS = 4 * SIDES * 2 + SIDES
 
 
 def _oriented(pts, tris, want):
@@ -57,41 +51,6 @@ def lip():
                         np.where((r < INNER + 0.005)[:, None] & (r > INNER - 0.1)[:, None] & (c[:, 1] < TOP - 0.01)[:, None], -radial, up))
     t = _oriented(pts, tris, want)
     return {'points': np.array(pts), 'tris': t, 'bones': ['root'] * len(pts), 'blend': [(('root', 1.0),)] * len(pts)}
-
-
-def stump():
-    """The stump: a tapered tube of lumpy rings from its root sunk in the flank out to a blunt, swollen end, capped."""
-    a, b = (np.asarray(v, float) for v in STUMP)
-    d = (b - a) / np.linalg.norm(b - a)
-    u = np.cross(d, [0.0, 1.0, 0.0])
-    u /= np.linalg.norm(u)
-    v = np.cross(d, u)
-    rng = np.random.default_rng(21)
-    pts, blend = [], []
-    for k in range(RINGS):
-        s = k / (RINGS - 1)
-        c = a + (b - a) * s
-        r = STUMP_R[0] + (STUMP_R[1] - STUMP_R[0]) * s + (0.02 if k == RINGS - 2 else 0.0)  # (a knot swollen short of its end)
-        for i in range(AROUND):
-            t = 2 * np.pi * i / AROUND
-            lump = 1.0 + 0.16 * rng.standard_normal() * min(1.0, s * 3)
-            pts.append(c + r * lump * (np.cos(t) * u + np.sin(t) * v))
-            blend.append((('hulk', 0.6), ('stump', 0.4)) if k == 0 else (('stump', 1.0),))
-    tris = []
-    for k in range(RINGS - 1):
-        for i in range(AROUND):
-            j = (i + 1) % AROUND
-            q = [k * AROUND + i, k * AROUND + j, (k + 1) * AROUND + i, (k + 1) * AROUND + j]
-            tris += [(q[0], q[1], q[2]), (q[1], q[3], q[2])]
-    end = len(pts)
-    pts.append(b + d * 0.02)
-    blend.append((('stump', 1.0),))
-    last = (RINGS - 1) * AROUND
-    tris += [(last + i, last + (i + 1) % AROUND, end) for i in range(AROUND)]
-    p = np.array(pts)
-    span = float(np.linalg.norm(b - a))
-    t = _oriented(p, tris, lambda c: c - (a + d * np.clip((c - a) @ d, 0.0, span * 0.9)[:, None]))  # (out from its axis; the cap ahead)
-    return {'points': p, 'tris': t, 'bones': [max(x, key=lambda e: e[1])[0] for x in blend], 'blend': blend}
 
 
 CLEAR = TOP + 0.035  # how high over the lip's bricks a limb's skin is kept

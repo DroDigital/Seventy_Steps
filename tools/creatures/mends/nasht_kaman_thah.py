@@ -12,8 +12,6 @@ from wear_retouch import ramp
 SKIN = (98, 60, 40)  # Nasht's own, as it came
 HABIT = (112, 80, 54)  # a brown wool
 BRICK = (138, 72, 58)  # the red of the cap
-
-
 LINEN = (180, 163, 133)  # Nasht's robe behind him, where no shade is painted on it
 GROOVE = {  # where a sleeve hung against the robe: (how high, how far to a side), the body one high (priests_pieces.py GROOVES)
     'nasht': ((0.33, 0.41, 0.45, 0.50, 0.55, 0.60, 0.70), (0.112, 0.112, 0.107, 0.0985, 0.092, 0.0885, 0.0885)),
@@ -22,9 +20,9 @@ GROOVE = {  # where a sleeve hung against the robe: (how high, how far to a side
 
 
 def _between(p, wide, hands):
-    """How far each texel is of the cloth on either side of the groove between a sleeve and the robe, where the generator painted the dark of a place not seen: the
-    game folds their arms before them and bares it. `wide`: how far to its side; below `hands` it is the robe's side alone, for there the hand hangs beside it, and
-    what of it looks toward the robe is a thumb."""
+    """How far each texel is of the cloth on either side of the groove between a sleeve and the robe, where the generator painted the dark of a place not
+    seen: the game folds their arms before them and bares it. `wide`: how far to its side; below `hands` it is the robe's side alone, for there the hand hangs
+    beside it, and what of it looks toward the robe is a thumb."""
     x, y = p.at[0][..., 0], p.at[0][..., 1]
     away = p.at[1][..., 0] * np.sign(x - np.sign(x) * (0.25 if p.piece == 'kaman' else 0.0))
     out = wide - np.interp(y, *GROOVE[p.piece])
@@ -34,8 +32,8 @@ def _between(p, wide, hands):
 
 
 def _let_up(p, dark, to, middle=0.0):
-    """What is `dark` (0..1) let up to the light `to` of the cloth beside it, a fifth of its shade left; and in place of the threads that were lost in it those of
-    the robe behind him, as high up, his belt with them."""
+    """What is `dark` (0..1) let up to the light `to` of the cloth beside it, a fifth of its shade left; and in place of the threads that were lost in it
+    those of the robe behind him, as high up, his belt with them."""
     p.L = p.L + (to - 0.20 * (to - p.L) - p.L) * dark
 
     def behind(q, _):
@@ -49,14 +47,27 @@ def _nasht(p):
     y = q[..., 1]
     to = np.interp(q[..., 0], (-0.10, 0.10), (0.70, 0.61))  # (as pale as the cloth beside it: the light on him came from his right)
     under = _between(p, np.abs(q[..., 0]), 0.47)
-    bearded = ramp(0.060, 0.045, np.abs(q[..., 0])) * ramp(0.045, 0.055, q[..., 2]) * ramp(0.66, 0.68, y) * ramp(0.805, 0.795, y) * ramp(0.022, 0.032, p.strength)
+    bearded = ramp(0.060, 0.045, np.abs(q[..., 0])) * ramp(0.045, 0.055, q[..., 2]) * ramp(0.66, 0.68, y) * ramp(0.805, 0.795, y)
+    bearded = bearded * ramp(0.022, 0.032, p.strength)
     dark = np.maximum(under, bearded) * ramp(to - 0.02, to - 0.15, p.L)
     p.dye(LINEN, 1.0, dark, least=0.85)
     _let_up(p, dark, to)
+    _shins(p)
+
+
+def _shins(p):
+    """The plain shins his feet stand on go up into the robe and wear what little of an ankle the generator showed under the hem, which is its shadow: when a
+    step or a stagger pushed one through the linen it stood there a black slit. Above the hem they are of the linen, as Kaman-Thah's are of his wool."""
+    q = p.at[0]
+    ankle = ramp(0.046, 0.036, np.hypot(np.abs(q[..., 0]) - 0.052, q[..., 2] + 0.042)) * ramp(0.054, 0.064, q[..., 1]) * ramp(0.092, 0.086, q[..., 1])
+    ankle = ankle * ramp(0.42, 0.34, p.L)
+    p.L = p.L + (0.63 + 0.4 * (p.L - 0.21) - p.L) * ankle
+    p.dye(LINEN, 0.95, ankle, least=0.9)
 
 
 def _kaman(p):
-    """His face, his hands and his feet as brown as the other's, every line of them kept; his habit let up out of the black to a brown, its folds as they came."""
+    """His face, his hands and his feet as brown as the other's, every line of them kept; his habit let up out of the black to a brown, its folds as they
+    came."""
     q = p.at[0]
     y, wide = q[..., 1], np.abs(np.abs(q[..., 0]) - 0.25)  # (he was generated twice, side by side)
     bare = np.maximum(ramp(0.840, 0.858, y), ramp(0.055, 0.040, y))
@@ -64,7 +75,8 @@ def _kaman(p):
     flesh = np.maximum(bare, hand)
     skin = flesh * np.maximum(ramp(0.018, 0.030, p.strength), hand)  # (not his beard, his brows or the whites of his eyes)
     cloth = (1.0 - flesh) * ramp(0.055, 0.036, p.strength)  # (nor the hem the fire has singed)
-    _let_up(p, _between(p, wide, 0.53) * (1.0 - hand) * ramp(0.21, 0.14, p.L), 0.23, middle=0.25)  # (the black under his arms, as under the other's)
+    to = 0.23 - 0.075 * ramp(0.26, 0.24, q[..., 0]) * ramp(0.02, 0.06, q[..., 0]) * ramp(-0.03, 0.02, q[..., 2])  # (his robe is in shade there before)
+    _let_up(p, _between(p, wide, 0.53) * (1.0 - hand) * ramp(to - 0.02, to - 0.09, p.L), to, middle=0.25)  # (the black under his arms, as under the other's)
     p.dye(SKIN, 0.85, skin).light(0.76, skin, about=0.72)
     under = cloth * ramp(0.60, 0.62, y) * ramp(0.86, 0.84, y) * ramp(0.02, -0.02, q[..., 2]) * ramp(0.18, 0.12, p.L)
     p.evened(0.20, 0.8, under, wide=0.03)  # (the black under his cowl, of which the back he was given shows the edges)

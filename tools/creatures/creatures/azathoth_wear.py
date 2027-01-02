@@ -1,6 +1,6 @@
 """
 Azathoth's originals where they lie on him (tools/creatures/wear.py): the sprawl and the smaller one tipped on it, four domes, eight mouths and twelve ropes,
-each laid as azathoth_whole.py lays it.
+each laid as azathoth_whole.py lays it. Where one of the others shows down in a mouth it is swallowed (azathoth_throats.py): dark, by the repository's own brush.
 """
 
 from __future__ import annotations
@@ -8,8 +8,12 @@ from __future__ import annotations
 import numpy as np
 
 import azathoth_whole as whole
+from azathoth_throats import swallowed
 from wear_bodies import Body
 from wear_laid import laid_by, original
+from wear_set import but_for
+
+MATCHED = True  # (what goes down his mouths is not to be brought to the light of the skin it goes over into)
 
 
 def _forward(p):
@@ -18,7 +22,9 @@ def _forward(p):
 
 
 def laid(mod, sk):
-    out = []
-    for _, kind, place, _ in whole.laid():
+    out, others = [], []
+    for k, (_, kind, place, _) in enumerate(whole.laid()):
         out.append(laid_by(original('azathoth_' + kind), (lambda p, place=place: place(_forward(p))) if kind == 'mouth' else place))
-    return Body(out, mod.HEIGHT, apart=True)
+        if kind != 'mouth':
+            others.append(k)
+    return but_for(Body(out, mod.HEIGHT, apart=True), lambda q: swallowed(q) > 0.5, others)

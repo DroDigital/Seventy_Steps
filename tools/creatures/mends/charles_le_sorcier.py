@@ -8,6 +8,7 @@ import numpy as np
 
 from wear_retouch import ramp
 
+MARBLE = (222, 219, 211)  # no blue in it: the moon lays its own on him
 CAVES = ((-0.0222, 0.9080), (0.0145, 0.9075))  # the middles of his eyes, seen from ahead, the body one high (his head is a little turned)
 
 
@@ -16,14 +17,15 @@ def _charles(p):
     flesh = p.hue(45, 48) * ramp(0.40, 0.55, p.L) * ramp(0.018, 0.035, p.strength)
     q = p.at[0]
     face = ramp(0.838, 0.850, q[..., 1]) * ramp(0.010, 0.025, q[..., 2]) * p.hue(48, 60) * ramp(0.10, 0.07, p.strength)  # (not his lips)
-    p.dye((214, 217, 220), 0.92, flesh).light(1.10, flesh)
-    p.dye((214, 217, 220), 0.80, face * np.maximum(ramp(0.22, 0.36, p.L), 0.4))  # (and its hollows: marble has grey shadows, his came rust red)
+    p.dye(MARBLE, 0.92, flesh).light(1.10, flesh)
+    p.dye(MARBLE, 0.80, face * np.maximum(ramp(0.22, 0.36, p.L), 0.4))  # (and its hollows: marble has grey shadows, his came rust red)
+    p.L = p.L + 0.45 * np.maximum(0.93 - p.L, 0.0) * np.maximum(flesh, face) * ramp(0.42, 0.68, p.L)  # (as white by moon as it is told: its wrinkles stay)
     _eyes(p)
 
 
 def _eyes(p):
-    """“his eyes, twin caves of abysmal blackness”: he came with two grey eyes in sockets red as a drunkard's, a light in each. Within the lids there is nothing but
-    black, deepest in the middle, and what is about them is the shade of a hollow, not a sore."""
+    """“his eyes, twin caves of abysmal blackness”: he came with two grey eyes in sockets red as a drunkard's, a light in each. Within the lids there is
+    nothing but black, deepest in the middle, and what is about them is the shade of a hollow, not a sore."""
     q, way = p.at
     ahead = ramp(0.030, 0.040, q[..., 2]) * ramp(-0.35, 0.0, way[..., 2])
     for x, y in CAVES:

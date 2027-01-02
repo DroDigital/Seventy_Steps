@@ -3,10 +3,9 @@ The Gnoph-keh ("Polaris": "the hairy, long-armed, cannibal Gnophkehs"; "The Horr
 hairy myth-thing of the Greenland ice, that walked sometimes on two legs, sometimes on four, and sometimes on six"): its 44-bone
 six-limbed skeleton and what the game reads of its body. Sheet: docs/creature_models/gnoph_keh.md (decided 2026-12-16, Phase 13a).
 
-Its base polar-horror body was generated with Tripo AI (HD v3.5-20261108, unrigged, task 01a28011-9718-77b1-984a-7b9fdb82013b, gen a2)
-and brought via tripo_body.py --ahead x. Its stray asymmetrical brow horn is trimmed into the skull dome (gnoph_keh_body.py), and its
-single sharp curved snout/brow horn and middle pair of shaggy clawed rib-limbs are added in code (gnoph_keh_parts.py). Its 44-bone
-skeleton shifts among 4 limbs (walk), 6 limbs (run, gnoph_rush), and 2 hind legs (gnoph_sweep, gnoph_howl). Left +x, ahead +z; metres.
+Its body was generated with Tripo AI (HD v3.5-20261108, unrigged, task 01a28011-9718-77b1-984a-7b9fdb82013b, gen a2) and brought via
+tripo_body.py --ahead x; its horn and its middle limbs are that body's own too (gnoph_keh_body.py). Its 44-bone skeleton shifts among 4
+limbs (walk), 6 limbs (run, gnoph_rush), and 2 hind legs (gnoph_sweep, gnoph_howl). Left +x, ahead +z; metres.
 """
 
 from __future__ import annotations
@@ -15,16 +14,15 @@ import numpy as np
 
 import jointed
 import tripo
-from rig import Skeleton
+from rig import IDENT, Skeleton, qinv, qmul, qrot, quat, slerp
 
 import gnoph_keh_body as made_by
-import gnoph_keh_parts as parts
 
 ID = 'gnoph_keh'
 PLAN = 'jointed'
 HEIGHT, RADIUS = 1.955, 0.506  # data/bodies.ts: `hunched` at scale 2.3
-OVER = 0.15  # reared horned crown reaches ~2.10 m (its entity's `model.over`)
-TRIS = (5000, 2500, 1150)  # standard enemy budget
+OVER = 0.34  # reared up its horn's point reaches 2.29 m (its entity's `model.over`)
+TRIS = (14000, 6500, 2600)  # its tufts, and six limbs of them
 ACROSS_SEAMS = CLOSED = (1, 2)  # shaggy fur tufts closed before lighter-LOD collapse
 WAYS = {'unwrap': 'smart66'}  # smart 66-deg projection keeps shaggy polar fur texel density clean
 PAGE = 256
@@ -33,25 +31,24 @@ SKINS = ['base']
 VIEW = (3.0, (0.0, 0.98, 0.0))
 DENSITY = {'head': 1.35, 'jaw': 1.25, 'horn': 1.25}
 
-J = {  # joints at rest on the grown, squared body (gnoph_keh_body.made), metres; left side, right mirrored
+J = {  # joints at rest on the grown, squared body (gnoph_keh_body.made), metres: its limbs each where it was made (`side`), but the middle pair, mirrored
     'hips': (0.0, 0.88, -0.22),
     'belly': (0.0, 1.12, -0.18),
     'chest': (0.0, 1.38, -0.06),
     'neck': (0.0, 1.50, 0.12),
-    'head': (0.0, 1.50, 0.24),
-    'snout': (0.0, 1.40, 0.54),
-    'jaw': (0.0, 1.39, 0.34),
-    'chin': (0.0, 1.24, 0.50),
-    'horn': (0.0, 1.47, 0.48),
-    'hornTip': (0.0, 1.60, 0.78),
-    # Upper long arms: clav -> shoulder -> elbow -> wrist -> hand -> claw (+ thumb)
-    'arm': ((0.18, 1.46, 0.00), (0.44, 1.40, -0.01), (0.68, 0.99, -0.12), (0.72, 0.55, 0.16), (0.71, 0.38, 0.15), (0.67, 0.24, 0.17)),
-    'thumb': ((0.64, 0.46, 0.20), (0.58, 0.34, 0.24)),
-    # Middle clawed rib-limbs: root on mid-lower ribs (clear of thighs) -> elbow -> wrist -> palm -> claws
-    'mid': ((0.25, 1.15, 0.14), (0.43, 0.96, 0.24), (0.42, 0.72, 0.36), (0.39, 0.56, 0.42), (0.36, 0.42, 0.46)),
-    # Stout plantigrade hind legs: thigh -> knee -> ankle -> foot -> toe (+ heel)
-    'leg': ((0.24, 0.82, -0.18), (0.26, 0.48, -0.09), (0.25, 0.15, -0.18), (0.27, 0.05, -0.05), (0.28, 0.01, 0.10)),
-    'heel': ((0.25, 0.10, -0.22), (0.25, 0.02, -0.34)),
+    'head': (0.04, 1.50, 0.24),
+    'snout': (0.10, 1.40, 0.54),
+    'jaw': (0.08, 1.39, 0.34),
+    'chin': (0.11, 1.24, 0.50),
+    # Upper long arms: clav -> shoulder -> elbow -> wrist -> knuckles -> claws (+ thumb)
+    'clavicle': (0.18, 1.46, 0.00),
+    'arm': made_by.ARM,
+    'thumb': made_by.THUMB,
+    # Middle clawed rib-limbs: root on mid-lower ribs (clear of thighs) -> elbow -> wrist -> knuckles -> claws
+    'mid': made_by.MID,
+    # Hind legs: hip -> knee -> ankle -> ball -> claws (+ heel)
+    'leg': made_by.LEG,
+    'heel': made_by.HEEL,
     # Dorsal mane / shag strips over the hunched shoulders
     'shag': (((0.0, 1.56, -0.16), (0.0, 1.72, -0.28)),
              ((0.18, 1.54, -0.14), (0.28, 1.68, -0.26)),
@@ -93,31 +90,29 @@ def skeleton() -> Skeleton:
     sk.bone('neck', 'chest', J['neck'], J['head'])
     sk.bone('head', 'neck', J['head'], J['snout'])
     sk.bone('jaw', 'head', J['jaw'], J['chin'])
-    sk.bone('horn', 'head', J['horn'], J['hornTip'])
+    sk.bone('horn', 'head', made_by.HORN_ROOT, made_by.HORN_TIP)
     # Upper long arms (12 bones), middle rib-limbs (10 bones), hind legs (10 bones)
     for s in 'LR':
         f = side(s)
-        cl, sh, el, wr, ha, tip = (f(q) for q in J['arm'])
-        sk.bone('clavicle' + s, 'chest', cl, sh)
+        sh, el, wr, ha, tip = J['arm'][s]
+        sk.bone('clavicle' + s, 'chest', f(J['clavicle']), sh)
         sk.bone('upperArm' + s, 'clavicle' + s, sh, el)
         sk.bone('foreArm' + s, 'upperArm' + s, el, wr)
         sk.bone('hand' + s, 'foreArm' + s, wr, ha)
         sk.bone('claw' + s, 'hand' + s, ha, tip)
-        ta, tb = (f(q) for q in J['thumb'])
-        sk.bone('thumb' + s, 'hand' + s, ta, tb)
+        sk.bone('thumb' + s, 'hand' + s, *J['thumb'][s])
         ms, mu, mf, mh, mc = (f(q) for q in J['mid'])
         sk.bone('midShoulder' + s, 'belly', ms, mu, kin=('chest',))
         sk.bone('midUpper' + s, 'midShoulder' + s, mu, mf)
         sk.bone('midFore' + s, 'midUpper' + s, mf, mh)
         sk.bone('midHand' + s, 'midFore' + s, mh, mc)
         sk.bone('midClaw' + s, 'midHand' + s, mc, (mc[0], mc[1] - 0.08, mc[2] + 0.05))
-        th, kn, an, fo, to = (f(q) for q in J['leg'])
+        th, kn, an, fo, to = J['leg'][s]
         sk.bone('thigh' + s, 'hips', th, kn)
         sk.bone('shin' + s, 'thigh' + s, kn, an)
         sk.bone('foot' + s, 'shin' + s, an, fo)
         sk.bone('toe' + s, 'foot' + s, fo, to)
-        ha0, ha1 = (f(q) for q in J['heel'])
-        sk.bone('heel' + s, 'foot' + s, ha0, ha1)
+        sk.bone('heel' + s, 'foot' + s, *J['heel'][s])
     # Dorsal shag (4 bones) -> 8 + 12 + 10 + 10 + 4 = 44 bones total
     for k, (a, b) in enumerate(J['shag']):
         sk.bone(f'shag{k}', 'chest', a, b)
@@ -134,44 +129,28 @@ def clay():
     # Keep `head` capsule tight on the skull so a cut on the projecting horn hits `horn` cleanly
     for p in c.prims:
         if p.bone == 'head':
-            p.b = np.array([0.0, 1.44, 0.42])
-            p.ra, p.rb = 0.18, 0.17
-    # Add hurt capsules for our code-built horn (clear of head snout) and middle clawed limbs
-    c.cone('horn', (0.0, 1.56, 0.65), J['hornTip'], 0.036, 0.012)
-    for s in 'LR':
-        f = side(s)
-        ms, mu, mf, mh, mc = (f(q) for q in J['mid'])
-        c.cone('midUpper' + s, ms, mu, 0.06, 0.05)
-        c.cone('midFore' + s, mu, mf, 0.05, 0.04)
-        c.cone('midHand' + s, mf, mh, 0.045, 0.04)
-        c.cone('midClaw' + s, mh, mc, 0.04, 0.025)
+            p.b = np.array([0.08, 1.44, 0.44])
+            p.ra, p.rb = 0.18, 0.16
     return c
-
-
-EXTRA_TRIS = parts.TRIS
-
-
-def extras(sk, body_p, body_t):
-    return parts.pieces(J)
 
 
 def spare(sk, points, owner):
     names = np.array(sk.names)[owner]
-    return 0.20 * np.isin(names, ['head', 'jaw', 'handL', 'handR', 'clawL', 'clawR'])
+    return 0.20 * np.isin(names, ['head', 'jaw', 'horn', *(b + s for b in ('hand', 'claw', 'thumb', 'midHand', 'midClaw') for s in 'LR')])
 
 
 ANCHORS = {
-    'hornTip': ('horn', J['hornTip']),
-    'mouth': ('jaw', (0.0, 1.32, 0.50)),
-    'crown': ('head', (0.0, 1.66, 0.24)),
-    'clawL': ('clawL', J['arm'][5]),
-    'clawR': ('clawR', mx(J['arm'][5])),
-    'handL': ('handL', J['arm'][4]),
-    'handR': ('handR', mx(J['arm'][4])),
+    'hornTip': ('horn', made_by.HORN_TIP),
+    'mouth': ('jaw', (0.10, 1.30, 0.50)),
+    'crown': ('head', (0.02, 1.68, 0.24)),
+    'clawL': ('clawL', J['arm']['L'][4]),
+    'clawR': ('clawR', J['arm']['R'][4]),
+    'handL': ('handL', J['arm']['L'][3]),
+    'handR': ('handR', J['arm']['R'][3]),
     'midClawL': ('midClawL', J['mid'][4]),
     'midClawR': ('midClawR', mx(J['mid'][4])),
-    'footL': ('footL', (0.27, 0.0, -0.04)),
-    'footR': ('footR', (-0.27, 0.0, -0.04)),
+    'footL': ('footL', (J['leg']['L'][3][0], 0.0, J['leg']['L'][3][2])),
+    'footR': ('footR', (J['leg']['R'][3][0], 0.0, J['leg']['R'][3][2])),
 }
 
 KIND = 'standard'
@@ -228,6 +207,7 @@ def limbs(sk) -> jointed.Limbed:
             },
             legs={s: ('thigh' + s, 'shin' + s, 'foot' + s) for s in 'LR'},
             digits={s: ['claw' + s, 'thumb' + s] for s in 'LR'},
+            digit_axes={s: (CLOSES[s], INWARD[s]) for s in 'LR'},  # (its hands hang, and close toward its body)
             free=['jaw', 'horn', *MIDS, 'toeL', 'toeR', 'heelL', 'heelR', *SHAG],
         )
     return _LIMBS[id(sk)]
@@ -246,8 +226,49 @@ def base(sk, mod=None, hang=True):
     return b
 
 
+WRIST = 30.0, 50.0  # degrees a long arm's hand turns on its forearm from how it grew there: freely up to the first, never past the second
+ROLL = 60.0, 100.0  # and how far it turns over, about its forearm, with half of that turn the forearm's own
+INWARD = {'L': (-1.0, 0.0, 0.0), 'R': (1.0, 0.0, 0.0)}  # where a long hand's palm looks as it hangs at rest, its thumb ahead
+CLOSES = {'L': (0.0, 0.0, -1.0), 'R': (0.0, 0.0, 1.0)}  # and the way about which it closes on its palm
+
+
+def _held(turned, freely, most):
+    """A turn (degrees) as far as a joint takes it: freely up to the one, never past the other."""
+    room = most - freely
+    return turned if abs(turned) <= freely else np.sign(turned) * (freely + room * np.tanh((abs(turned) - freely) / room))
+
+
 def solve(sk, ch):
-    return limbs(sk).solve(sk, ch)
+    """As its channels have it, but no hand is held where its wrist could not bring it. A long hand is keyed by its own turn in the model (`hand<S>_rot`); or it
+    goes on from its forearm, as far as `wrist<S>` says (0 to 1), closed on its palm by `hook<S>` degrees. `face<S>` is the way its palm is to look, as near as
+    turning it over about the forearm brings it (nothing: as it comes)."""
+    rot, pos, said = limbs(sk).solve(sk, ch)
+    turned = {}
+    for name in sk.names:  # (each bone's turn in the model, for the palms)
+        up = sk.parent[sk.index(name)]
+        own = rot.get(name, IDENT)
+        turned[name] = own if up < 0 else qmul(turned[sk.names[up]], own)
+    for s in 'LR':
+        q = rot.get('hand' + s, IDENT)
+        q = q if q[3] >= 0.0 else -q
+        by = float(np.degrees(2.0 * np.arccos(min(q[3], 1.0))))
+        if by > WRIST[0]:
+            q = slerp(IDENT, q, _held(by, *WRIST) / by)
+        q = slerp(q, quat(CLOSES[s], float(ch.v('hook' + s, (0.0,))[0])), float(np.clip(ch.v('wrist' + s, (0.0,))[0], 0.0, 1.0)))
+        along = sk.head[sk.index('hand' + s)] - sk.head[sk.index('foreArm' + s)]
+        along = along / np.linalg.norm(along)
+        looks = np.asarray(INWARD[s]) - along * (np.asarray(INWARD[s]) @ along)
+        looks = looks / np.linalg.norm(looks)
+        want = qrot(qinv(turned['foreArm' + s]), np.asarray(ch.v('face' + s), float))
+        want = want - along * (want @ along)
+        size = float(np.linalg.norm(want))
+        if size > 1e-6:
+            over = float(np.degrees(np.arctan2(np.cross(looks, want) @ along, looks @ want)))
+            half = quat(along, 0.5 * _held(over, *ROLL) * min(size / 0.5, 1.0))
+            rot['foreArm' + s] = qmul(rot.get('foreArm' + s, IDENT), half)
+            q = qmul(half, q)
+        rot['hand' + s] = q
+    return rot, pos, said
 
 
 def clips(sk):

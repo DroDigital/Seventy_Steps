@@ -3,8 +3,8 @@ The Thing in Curwen's Pits: its page (docs/creature_models/curwen_pit_thing.md).
 the sheet's words (dark grey old flesh dusted bluish-grey, wet pink in the folds), found again on the baked mesh and held a little
 darker ("something dark"). Tripo's two round eyes, pressed back into the hide (curwen_pit_thing_body.py), are painted over with the hide
 about them; the sheet's three are painted where eyes should not be (`eyeA` high on its left, `eyeB`, `eyeC` low together on its
-right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The stump
-wears the wrinkled hide of the shoulder above it, and on its swollen end the raw flesh of the belly (2026-12-28, wear_swatch.py). The well's lip: old brick, dark red and soot-grey in courses, its mortar
+right: invented, fitting), small, milky and yellowed, with a faint light of their own so they read in the dark of the pit. The third
+limb is a copy of a leg (curwen_pit_thing_stump.py) and has that leg's colours. The well's lip: old brick, dark red and soot-grey in courses, its mortar
 dark, its top worn paler; the shaft's face going down into the dark, and its mouth black.
 """
 
@@ -13,9 +13,9 @@ from __future__ import annotations
 import numpy as np
 
 import tripo_paint as tp
-import wear_swatch as swatch
 
 import curwen_pit_thing_body as made_by
+import curwen_pit_thing_stump as stump
 import curwen_pit_thing_well as well
 
 EYE = 0.034  # each wrong eye's radius (m)
@@ -25,8 +25,6 @@ BRICK = np.array([0.36, 0.17, 0.12])
 SOOT = np.array([0.2, 0.18, 0.17])
 MORTAR = np.array([0.16, 0.15, 0.14])
 COURSE, LENGTH = 0.075, 0.23  # a brick's height and length (m)
-HIDE = ('curwen_pit_thing', -90, (-0.160, 0.000, 0.560, 0.720), 0)  # the wrinkled hide of its right shoulder
-FLESH = ('curwen_pit_thing', 20, (-0.060, 0.080, 0.240, 0.400), 0)  # and the raw flesh of its belly
 
 
 def _tripo_eyes():
@@ -62,11 +60,12 @@ def paint(surf, kit, skin_name, mod, sk):
     pos, nrm = surf.pos, surf.nrm
     bone = np.array(sk.names)[surf.bone]
     lip = m & (bone == 'root')
-    stump = m & (bone == 'stump')
     flesh = m & ~lip
+    third = flesh & (bone == 'stump')
     body = made_by.made()
     col = np.zeros(pos.shape)
     col[flesh] = body.colour(pos[flesh])
+    col[third] = stump.limb().colour(pos[third])  # (its own places in the same picture)
     fine = kit.noise(40.0, seed=5, octaves=2)
     lum = tp.luma(col)[..., None]
     wet = np.clip(tp.reds(col) * 4.0, 0, 1)[..., None]  # the pink in the folds kept
@@ -79,12 +78,6 @@ def paint(surf, kit, skin_name, mod, sk):
         over = flesh & (d < made_by.EYE_R * made_by.K * 1.4)
         k = tp.ramp(made_by.EYE_R * made_by.K * 1.4, made_by.EYE_R * made_by.K * 1.05, d)
         col = np.where(over[..., None], col + (hide * (0.9 + 0.2 * fine[..., None]) - col) * k[..., None], col)
-    if stump.any():  # "the deficiencies were of the most surprising sort": a limb that stops, wrinkled hide as far as the knot, raw at its end
-        a, b = (np.asarray(v, float) for v in well.STUMP)
-        t = ((pos - a) @ (b - a)) / ((b - a) @ (b - a)) + 0.22 * (kit.noise(16.0, seed=9) - 0.5)
-        hide = swatch.laid(surf, HIDE, mod.HEIGHT, b - a, seed=1, on=stump, wide=0.12)
-        raw = swatch.laid(surf, FLESH, mod.HEIGHT, b - a, seed=2, on=stump, wide=0.10)
-        col = np.where(stump[..., None], hide + (raw - hide) * tp.ramp(0.62, 0.86, t)[..., None], col)
     col = np.where(lip[..., None], _bricks(pos, nrm, fine), col)
     dark = lip & (pos[..., 1] < well.TOP - 0.005) & (np.hypot(pos[..., 0], pos[..., 2]) < well.INNER + 0.005)
     col = np.where(dark[..., None], col * tp.ramp(well.DARK, well.TOP, pos[..., 1])[..., None] * 0.6, col)  # the shaft's face into the dark

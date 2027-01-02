@@ -5,8 +5,8 @@ tripo_body.py brought the download to build/curwen_pit_thing/body.npz unrigged, 
 two-armed thing with a face; the hand changes make it the sheet's: its two round eyes pressed back into the hide (three smaller ones
 are painted where eyes should not be: the paint), its left shoulder raised and its left forearm drawn out to the long limb, its right
 shoulder sunk and its right hand shrunk to the half-made one; then the whole tipped back so its mouth gapes upward, moved so its
-trunk stands over the well's middle and sunk so that it shows from the well's mouth to its chest. The stump is a piece made by hand
-(curwen_pit_thing_well.py). Its skeleton is ours (curwen_pit_thing.py): a short spine, the lower jaw, the two arms' chains; each point
+trunk stands over the well's middle and sunk so that it shows from the well's mouth to its chest. Its third limb is its own right leg
+once more, dwarfed (curwen_pit_thing_stump.py). Its skeleton is ours (curwen_pit_thing.py): a short spine, the lower jaw, the two arms' chains; each point
 is weighted where it lies as made, before the changes, so the weights follow the body's own parts.
 """
 

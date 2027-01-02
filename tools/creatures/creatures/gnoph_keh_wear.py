@@ -1,12 +1,9 @@
 """
-The Gnoph-keh's original where it lies on it (tools/creatures/wear.py). The middle limbs and the horn, which the repository's code made, are painted in the
-picture's own colours (gnoph_keh_paint.py) and need no bringing to them.
+The Gnoph-keh's original where it lies on it (tools/creatures/wear.py): all over it, its horn and its middle limbs too (gnoph_keh_body.py `made`).
 """
 
 import gnoph_keh_body as made_by
 from wear_bodies import Body, whole
-
-MATCHED = True
 
 
 def laid(mod, sk):

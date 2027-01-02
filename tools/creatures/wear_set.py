@@ -92,7 +92,7 @@ def undone(back):
 
 
 class _Told(Laid):
-    ours, kin = None, ()
+    ours, among, kin = None, None, ()
 
     def look(self, q, n, of=None):
         on = super().look(q, n, of)
@@ -109,14 +109,16 @@ class _Told(Laid):
                         getattr(on, k)[rest[nearer]] = getattr(other, k)[nearer]
         if self.ours is not None and len(q):
             here = np.asarray(self.ours(q), bool)
+            if self.among is not None:
+                here = here & np.isin(np.full(len(q), -1) if of is None else of, self.among)
             on.source[here], on.island[here] = -1, -1
         return on
 
 
-def but_for(body, ours):
+def but_for(body, ours, among=None):
     """A wear_bodies.Body with nothing of the generator's where `ours` (points) -> whether says so: what the repository's code cut into its skin, sewed to it
-    or stood on it (the pocket of a mouth opened behind lips that were generated shut)."""
-    body.laid.__class__, body.laid.ours = _Told, ours
+    or stood on it (the pocket of a mouth opened behind lips that were generated shut). `among`: only of the shells of the originals of these numbers."""
+    body.laid.__class__, body.laid.ours, body.laid.among = _Told, ours, among
     return body
 
 

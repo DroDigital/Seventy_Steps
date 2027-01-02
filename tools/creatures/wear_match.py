@@ -2,7 +2,8 @@
 What the repository's code made of a body, brought to the colours of what it joins (tools/creatures/wear.py). A tail, a lid or a root that was modelled in
 code was painted to go with the page as it was baked, whose colours were not the original's; beside the original it would stand out. So where such a part is
 of the flesh or the cloth it stands by, as its painter coloured both, it is turned by as much as that has turned; what is of a colour of its own (a blade,
-a tooth, a jewel) is left as it is.
+a tooth, a jewel) is left as it is, and so is all that hangs on a creature's `HANDMADE` bones, of whatever colour: Simon Orne's sword was near enough to his
+white hands, as the page had them, to be taken for flesh, and went pink with them.
 """
 
 from __future__ import annotations
@@ -64,10 +65,10 @@ class Match:
         w /= w.sum(1, keepdims=True)
         return (self.was[i] * w[..., None]).sum(1), (self.now[i] * w[..., None]).sum(1)
 
-    def brought(self, ink, at, points):
+    def brought(self, ink, at, points, apart):
         """A patch's colours (h, w, 4 bytes) brought to what it stands by. `at` (T, 3, 2): its triangles, in its own texels; `points` (T, 3): where on the
-        body each is."""
-        if self.none or not len(at):
+        body each is; `apart` (T,): which of them are of no flesh and no cloth of the body's."""
+        if self.none or apart.all():
             return ink
         h, w = ink.shape[:2]
         which = Image.new('I', (w, h), 0)
@@ -82,5 +83,5 @@ class Match:
         c, was = ink[..., :3] / 255.0, was[which]
         kin = 1.0 - _ramp(*KIN, np.linalg.norm(_hue(c) - _hue(was), axis=-1))
         kin = kin * (1.0 - _ramp(*LIKE, np.abs(np.log((_luma(c) + 0.03) / (_luma(was) + 0.03)))))
-        kin = np.where(ink[..., 3] > 5, 0.0, kin)[..., None]  # (what is lit of itself is its own)
+        kin = np.where((ink[..., 3] > 5) | apart[which], 0.0, kin)[..., None]  # (what is lit of itself is its own)
         return np.concatenate([np.clip(np.round(c * (1.0 + kin * (turn - 1.0)) * 255), 0, 255).astype(np.uint8), ink[..., 3:]], -1)
