@@ -20,6 +20,7 @@ import { hasLineOfSight, raycast } from '../world/colliders';
 import { coveredAt } from '../world/openings';
 import { inDungeon } from '../world/terrain';
 import { chunkOf, realmAt } from '../world/worldMap';
+import { holdsStill } from './claimStill';
 import { isAbsent, type Game } from './components';
 import { lanternLit } from './lanternLight';
 import { hostId } from './seats';
@@ -281,9 +282,10 @@ export function companySystem(g: Game): void {
   }
   const st = of(g);
   const { pos } = g.ecs.c.transform.get(hostId(g))!;
+  if (ow.claiming && st.now && st.now.kind !== 'leap' && COMPANY_DEFS[st.now.kind].who === 'kitten') return; // (the one that is about him as the thing in the night sky comes holds still with everything else, sits by him under it, and goes on with him afterwards)
   if (st.now && (g.cutscene || !step(g, st.now, pos))) [st.now.over, st.now] = [true, null];
   const clock = (ow.stirring ??= freshClock(chance(g, 5)));
-  if (!inPlay(g)) return;
+  if (!inPlay(g) || holdsStill(g)) return; // (nobody comes into the middle of a song either)
   if (!runClock(clock, companyMean(on as 2 | 3 | 4 | 5, g.mind.sanity)) || st.now || ++st.waits % COMPANY.look) return; // (it runs on while one is about him: the minutes are from the one to the next)
   const found = choose(g, on, clock.last);
   if (!found) return;

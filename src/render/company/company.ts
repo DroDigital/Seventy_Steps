@@ -13,6 +13,7 @@ import { hostId } from '../../systems/seats';
 import type { GameAudio } from '../audio/gameAudio';
 import { soundsOfRoads } from '../audio/roadSounds';
 import { HORSE_HALT, MOUNT_MIX } from '../../data/mountSounds';
+import { CLAIM_QUIET } from '../claimQuiet';
 import { createCompanySound, type Crash } from './companySound';
 import { Sight } from './footing';
 import { createSameWay } from './goesTheSameWay';
@@ -48,7 +49,8 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
   const parcel = createParcelView(scene, g);
   const sight = new Sight(g);
   const eye = new THREE.Vector3();
-  let falls = false; // something is about to be knocked over, as soon as it is somewhere
+  let falls = false; // something is about to be knocked over, as soon as it is somewhere...
+  let since: number | null = null; // ...and from when on: where it finds nowhere to come out from, it is heard all the same, behind his back, for the song has stopped for it
   let barks = 0;
   let heard = { n: -1, purred: 0, mewed: false, stirred: false };
   const me = (): V3 | null => g.ecs.c.transform.get(hostId(g))?.pos ?? null;
@@ -76,6 +78,7 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
       heard = { n: v.n, purred: time, mewed: false, stirred: false };
       sound.ready(at);
     }
+    if (CLAIM_QUIET.calls < 1) return; // (nothing purrs, barks or rings while the thing in the night sky comes, is there or sings: claimQuiet.ts)
     const s = v.at / 60;
     const it = kitten.now();
     if (it && v.kind !== 'leap') {
@@ -131,11 +134,14 @@ export function createCompany(scene: THREE.Scene, g: Game, audio: GameAudio): Co
       const at = me();
       if (at && g.overworld) listen(time, at);
       const it = kitten.now();
-      if (falls && at && it) {
-        falls = false;
+      if (falls && at) since ??= time;
+      const a = at ? Math.atan2(at.x - eye.x, at.z - eye.z) : 0;
+      const by = falls && at ? (it && it.mind !== 'leaves' ? it : time - since! > 2.5 ? { x: eye.x - Math.sin(a) * 5, y: at.y, z: eye.z - Math.cos(a) * 5 } : null) : null;
+      if (at && by) {
+        [falls, since] = [false, null];
         const what = KNOCKS[g.overworld?.region ?? ''] ?? 'pail';
-        const way = Math.atan2(at.x - it.x, at.z - it.z);
-        const spot = { x: it.x + Math.sin(way + 0.8) * 0.45, y: it.y, z: it.z + Math.cos(way + 0.8) * 0.45 };
+        const way = Math.atan2(at.x - by.x, at.z - by.z);
+        const spot = { x: by.x + Math.sin(way + 0.8) * 0.45, y: by.y, z: by.z + Math.cos(way + 0.8) * 0.45 };
         things.knocked(what, spot, way + 0.5, time);
         sound.crash(what, spot);
       }

@@ -7,13 +7,16 @@
 
 import * as THREE from 'three';
 import { wrapAngle, type V3 } from '../../core/geom';
+import { CLAIM } from '../../data/claimScene';
 import { COMPANY_DEFS } from '../../data/companyStirs';
 import { KITTEN, KITTEN_COAT, type Grown, type KittenBuild } from '../../data/kitten';
 import { CAT_COATS, LIFE_MODELS, LIFE_VIVID, type CatCoat } from '../../data/lifeModels';
+import { holdsStill } from '../../systems/claimStill';
 import { grownTo, visitNow, type Visit } from '../../systems/company';
 import type { Game } from '../../systems/components';
 import { hostId } from '../../systems/seats';
 import { strikeAt } from '../../systems/stance';
+import { CLAIM_STILL } from '../claimQuiet';
 import { coated } from '../models/lifeCoats';
 import { bareAt } from '../../world/bareGround';
 import { createLentKind, type LentKind } from '../models/lentBodies';
@@ -31,6 +34,7 @@ const EYES_UP = 1.55;
 /** The others that come behind it at the last step, no two of a coat (data/lifeModels.ts). */
 const OTHERS: readonly (readonly [CatCoat, number])[] = [['grey', 1.02], ['yellow', 1.1], ['white', 0.96], ['striped', 1.06]];
 const LOST = 42; // metres from him past which it is not there any more, whoever looks
+const STOPS = [0.5, 2.1] as const; // seconds after everything has gone still at which the first and the last of them turn to the thing in the night sky
 
 /** What one of them is about. */
 type Mind = 'along' | 'errand' | 'wait' | 'leaves';
@@ -50,6 +54,7 @@ interface Mate {
   last: Ledge | null; // ...and the one it was on
   exit: V3 | null;
   hurry: boolean; // it is off, and not at its leisure
+  calm: number; // seconds it has held still for the thing in the night sky; 0: it does not
 }
 
 /** What it has brought, on the ground before him or in its mouth (carried.ts draws it). */
@@ -103,7 +108,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
 
   const raise = (k: Kind, seed: number): Mate => ({
     w: new Walker(g, k.lent, k.neck, k.build, k.lent.raise(seed)),
-    mind: 'along', since: 0, unseen: 0, done: 0, next: 0, look: 0, goes: false, lane: 1, seat: null, ledge: null, last: null, exit: null, hurry: false,
+    mind: 'along', since: 0, unseen: 0, done: 0, next: 0, look: 0, goes: false, lane: 1, seat: null, ledge: null, last: null, exit: null, hurry: false, calm: 0,
   });
 
   const ahead = (): number => (me.pace > 0.6 ? me.way : Math.atan2(me.x - sight.eye.x, me.z - sight.eye.z));
@@ -444,6 +449,15 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     } else if (m.done === 2 && !w.inAir) leave(m, true);
   };
 
+  /** Everything that lives holds still for the thing in the night sky, and so does it: it stops where it is, and then it sits down with its back to whatever it was about, and looks up at it. */
+  const watches = (m: Mate): void => {
+    const { w } = m;
+    if (w.busy) return;
+    if (m.calm < STOPS[0] + (STOPS[1] - STOPS[0]) * w.body.seed) return w.stay(w.pause === 'sit' ? 'sit' : 'stand');
+    w.eyes = { x: w.x + Math.sin(CLAIM.bearing) * 60, y: w.y + Math.tan(CLAIM.elevation) * 60, z: w.z + Math.cos(CLAIM.bearing) * 60 };
+    w.stay('sit', CLAIM.bearing);
+  };
+
   /** One begins: it, and at the last step those behind it. */
   const begin = (v: Visit): void => {
     known = v.n;
@@ -487,9 +501,11 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
     m.unseen = sight.sees(w.x, w.y, w.z, w.tall) ? 0 : m.unseen + dt;
     if (gap(w) > LOST) return false;
     if ((!v || v.over) && m.mind !== 'leaves') leave(m, !!v?.over || visitFought());
+    m.calm = CLAIM_STILL.on && m.mind !== 'leaves' && v?.kind !== 'leap' && (m.calm > 0 || holdsStill(g)) ? m.calm + dt : 0; // (not one that comes out after its own noise has stopped the song)
     if (m.mind === 'leaves') {
       if (!going(m, dt)) return false;
     } else if (v?.kind === 'leap') pounce(m, v);
+    else if (m.calm > 0) watches(m);
     else if (m.mind === 'wait') {
       w.eyes = his();
       m.next -= dt;
@@ -517,7 +533,7 @@ export function createKitten(scene: THREE.Scene, g: Game, cry: (what: 'mew' | 'p
       cry('mew', w, w.build.size);
     },
     now() {
-      const m = mates[0];
+      const m = mates.find((o) => o.mind !== 'leaves') ?? mates[0]; // (one that is going may still be seen while the next has come)
       return m ? { x: m.w.x, y: m.w.y, z: m.w.z, mind: m.mind, doing: m.w.doing ?? m.w.pause, brought } : null;
     },
     update(camera, time, seen) {

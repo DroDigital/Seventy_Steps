@@ -264,6 +264,49 @@ describe('the rest of it', () => {
     for (const r of REGIONS) expect(keepsAt(r.id), r.id).toBeTruthy();
   });
 
+  it('holds still while the thing in the night sky comes and is there, sits under it with him, and goes on with him afterwards (4.3); and none comes into the middle of a song', () => {
+    const { g, step } = scene(3);
+    const v = comes(g, 'walk');
+    step(60);
+    const at = v.at;
+    g.overworld!.claiming = {} as NonNullable<typeof g.overworld>['claiming'];
+    for (let i = 0; i < 40 * HZ; i++) {
+      if (i === 12 * HZ) g.cutscene = true; // (the silence is over, and the scene begins)
+      companySystem(g);
+    }
+    expect(visitNow(g)).toBe(v);
+    expect([v.at, v.over]).toEqual([at, false]);
+    delete g.overworld!.claiming;
+    g.cutscene = false;
+    companySystem(g);
+    expect(v.at).toBe(at + 1);
+    for (const kind of ['moths', 'dog', 'lamp'] as const) { // (what is not its own goes on, and is over when the scene begins)
+      const o = comes(g, kind, { spot: { x: 5, y: 0, z: 0 } });
+      g.overworld!.claiming = {} as NonNullable<typeof g.overworld>['claiming'];
+      companySystem(g);
+      expect(o.at, kind).toBe(1);
+      g.cutscene = true;
+      companySystem(g);
+      expect(visitNow(g), kind).toBeNull();
+      g.cutscene = false;
+    }
+    delete g.overworld!.claiming;
+    Object.assign(g.ecs.c.transform.get(g.player.id)!.pos, ROAD);
+    const due = (): boolean => {
+      g.overworld!.stirring = stirringFrom({ since: 1e6, gone: 1e6, due: 1, last: null })!;
+      for (let i = 0; i < 3 * HZ; i++) {
+        g.frame++;
+        companySystem(g);
+        if (visitNow(g)) return true;
+      }
+      return false;
+    };
+    g.overworld!.singing = { what: 'seal', n: 1, t: 1, drowned: null };
+    expect(due()).toBe(false);
+    delete g.overworld!.singing;
+    expect(due()).toBe(true);
+  });
+
   it('stirs what he carries of somebody’s, if he carries any', () => {
     const { g } = scene(3);
     expect(comesIf(g, 'strap')).toBeNull();
@@ -308,6 +351,28 @@ describe('the noises against the song in the sky', () => {
       expect(when!).toBeGreaterThan(SECOND_LINE[0]);
       expect(when!).toBeLessThan(SECOND_LINE[1]);
     }
+  });
+
+  it('at the second step is made by the one that was beside him: it gets up and goes as the song begins, and comes again with the noise', () => {
+    const { g, step } = scene(2);
+    registerAgainst(g);
+    const first = comes(g, 'walk');
+    step(20);
+    expect(visitNow(g)).toBe(first);
+    g.overworld!.singing = { what: 'seal', n: 1, t: 0, drowned: null };
+    g.events.emit('Sung', { what: 'seal', n: 1, lines: [], seconds: 14 });
+    let [gone, back]: [number | null, number | null] = [null, null];
+    for (let i = 0; i < 15 * HZ && back === null; i++) {
+      if (g.overworld!.singing) g.overworld!.singing.t += 1 / HZ;
+      companySystem(g);
+      againstSong(g);
+      if (gone === null && !visitNow(g)) gone = i / HZ;
+      if (gone !== null && visitNow(g)) back = i / HZ;
+    }
+    expect(first.over).toBe(true);
+    expect(gone).toBeLessThan(0.1);
+    expect(back!).toBeGreaterThan(SECOND_LINE[0]);
+    expect(back!).toBeLessThan(SECOND_LINE[1]);
   });
 
   it('is made by nobody for who is on no road, nor against a step of the other', () => {

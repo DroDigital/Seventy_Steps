@@ -82,6 +82,9 @@ export function registerAgainst(g: Game): void {
   g.events.on('Sung', ({ what, n }) => {
     noises.delete(g);
     const noise = what === 'seal' ? against(g, n) : null;
-    if (noise) noises.set(g, noise);
+    if (!noise) return;
+    noises.set(g, noise);
+    const here = noise.by === 'kitten' ? visitNow(g) : null;
+    if (here) here.over = true; // (it gets up from beside him and goes; and a little later something falls over, out there in the dark)
   });
 }

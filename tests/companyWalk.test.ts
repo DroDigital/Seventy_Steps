@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { wrapAngle } from '../src/core/geom';
+import { CLAIM } from '../src/data/claimScene';
 import type { Standing } from '../src/data/standing';
+import { CLAIM_STILL } from '../src/render/claimQuiet';
 import { createKitten } from '../src/render/company/kitten';
 import { loadLifeModels } from '../src/render/models/lifeLoad';
 import { comes } from '../src/systems/company';
@@ -19,10 +22,10 @@ import { createWorldCollision } from '../src/world/worldCollision';
 const HZ = 60;
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 
-interface Seen { s: number; front: number; side: number; far: number; x: number; y: number; z: number; floor: number; on: boolean; still: boolean }
+interface Seen { s: number; front: number; side: number; far: number; x: number; y: number; z: number; floor: number; on: boolean; still: boolean; yaw: number; doing: string }
 
 /** He walks for `seconds` from a place, the lens behind him; where each of them is, ten times a second. */
-function walk(land: string, step: Standing, x: number, z: number, yaw: number, pace: number, seconds: number): Seen[][] {
+function walk(land: string, step: Standing, x: number, z: number, yaw: number, pace: number, seconds: number, each: (g: ReturnType<typeof createGame>, s: number) => void = () => {}): Seen[][] {
   const g = createGame({ luck: false, seed: 5 } as Parameters<typeof createGame>[0]);
   g.world = createWorldCollision();
   g.overworld = createOverworld(land as Parameters<typeof createOverworld>[0]);
@@ -44,11 +47,12 @@ function walk(land: string, step: Standing, x: number, z: number, yaw: number, p
     lens.position.set(t.pos.x - s * 3.6, t.pos.y + 2.1, t.pos.z - c * 3.6);
     lens.lookAt(t.pos.x + s * 4, t.pos.y + 1.1, t.pos.z + c * 4);
     lens.updateMatrixWorld(true);
+    each(g, i / HZ);
     kitten.update(lens, 1 + i / HZ, true);
     if (i % 6) continue;
     rows.push(kitten.mates().map(({ w }) => {
       const [dx, dz] = [w.x - t.pos.x, w.z - t.pos.z];
-      return { s: i / HZ, front: dx * s + dz * c, side: dx * c - dz * s, far: Math.hypot(dx, dz), x: w.x, y: w.y, z: w.z, floor: g.world.ground(w.x, w.z), on: !!w.on || w.inAir, still: !w.moving };
+      return { s: i / HZ, front: dx * s + dz * c, side: dx * c - dz * s, far: Math.hypot(dx, dz), x: w.x, y: w.y, z: w.z, floor: g.world.ground(w.x, w.z), on: !!w.on || w.inAir, still: !w.moving, yaw: w.yaw, doing: w.doing ?? w.pause };
     }));
   }
   return rows;
@@ -87,6 +91,26 @@ describe('the small black one walks with him', () => {
     expect(Math.max(...rows.map((r) => r.length))).toBeGreaterThan(1);
     const stacked = rows.filter((r) => r.some((a, i) => r.some((b, k) => k > i && a.still && b.still && Math.hypot(a.x - b.x, a.z - b.z) < 0.3)));
     expect(stacked.length / rows.length).toBeLessThan(0.05);
+  });
+
+  it('stops where it is when everything holds still for the thing in the night sky, sits down and looks at it, and is on its way again afterwards (4.3)', () => {
+    const [from, until] = [6, 16];
+    const rows = walk('arkham', 4, -10, 294, -Math.PI / 2, 2, 24, (g, s) => {
+      CLAIM_STILL.on = s >= from && s < until;
+      if (CLAIM_STILL.on) g.overworld!.claiming = {} as NonNullable<typeof g.overworld>['claiming'];
+      else delete g.overworld!.claiming;
+    });
+    const at = (a: number, b: number): Seen[] => rows.flat().filter((r) => r.s >= a && r.s < b);
+    const held = at(from + 4, until);
+    expect(held.length).toBeGreaterThan(50);
+    for (const r of held) {
+      expect(r.still, `${r.s} s`).toBe(true);
+      expect(r.doing, `${r.s} s`).toBe('sit');
+      expect(Math.abs(wrapAngle(r.yaw - CLAIM.bearing)), `${r.s} s`).toBeLessThan(0.1);
+    }
+    expect(Math.hypot(held.at(-1)!.x - held[0]!.x, held.at(-1)!.z - held[0]!.z)).toBeLessThan(0.01);
+    expect(at(until + 1, 24).some((r) => !r.still)).toBe(true);
+    CLAIM_STILL.on = false;
   });
 
   it('has its feet on the ground, or on a wall', () => {
