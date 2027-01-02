@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { softened, softenVeils, stripsOf, VEIL_THERE, type Veils } from '../src/render/softVeils';
+import { softened, softenVeils, stripsOf, type Veils } from '../src/render/softVeils';
 
 /** Strips as the models' own code lays them (render/models/formRibbons.ts): two points to a row, two triangles from one row to the next. */
 function strips(...rows: { left: [number, number, number]; right: [number, number, number]; there: number; bone: number }[][]): Veils {
@@ -123,10 +123,5 @@ describe('a body of veils on a page', () => {
     expect(points).toBeGreaterThan(100);
     for (const name of ['normal', 'uv', 'color', 'aSkinIndex', 'aSkinWeight', 'aPart', 'aForm']) expect(geo.getAttribute(name).count).toBe(points);
     expect(geo.getAttribute('aSkinWeight').normalized).toBe(true);
-  });
-
-  it('is asked of a shader once, however many meshes wear it', () => {
-    const once = VEIL_THERE.from.replace(VEIL_THERE.from, VEIL_THERE.to);
-    expect(once).not.toContain(VEIL_THERE.from);
   });
 });

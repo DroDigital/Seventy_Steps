@@ -16,6 +16,7 @@ export const HOURS = {
   turn: 0.6, // radians the stars wheel in a night (a vigil's called hour, ninety times faster, shows it)
   pole: [0.2, 0.6, 0.77] as Vec3, // the axis they wheel about (normalised in the shader), raised to the north
   ease: 3, // seconds to ease from one realm's hours to another's
+  lobe: 0.9, // how much of the moon's light in the mist goes as the dark lifts (data: systems/clock.ts darkOf): none of it in the deep, half of it in the last hour
   tint: 0.01, // how much of the glow the ambient light and the mist take (a hint: a warm cast on the nearest ground)
 };
 

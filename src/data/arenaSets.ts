@@ -24,6 +24,7 @@ export interface Piece {
   walk?: boolean; // low enough to be walked over: no collider
   lift?: number; // metres off the ground (hung, floating, sunk if negative)
   heart?: boolean; // may stand in the fight's circle, as its centrepiece
+  bare?: boolean; // it is asked only to keep off what its room has, and may stand where a book or a find would lie in another (2027-01-02: the priests of the Cavern of Flame)
   join?: boolean; // may touch the pieces beside it (a wall's, a colonnade's)
   hung?: boolean; // hangs on a wall (a shelf, a banner): a room's set stands it against the wall, not clear of it (round 79)
   wax?: boolean; // a figure of wax (round 79: the museum's effigies): drawn translucent and warm

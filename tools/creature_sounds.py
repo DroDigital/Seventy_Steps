@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 import av
 import numpy as np
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
-from scipy.signal import butter, istft, lfilter, sosfiltfilt, stft
+from scipy.signal import butter, istft, lfilter, resample, sosfiltfilt, stft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, 'creature_sounds.json')
@@ -110,7 +110,7 @@ def body(x: np.ndarray, by: float) -> np.ndarray:
     return x * 10 ** (np.interp(np.arange(len(x)), at, lift) / 20)
 
 
-def cut(x: np.ndarray, kind: str, sort: str) -> np.ndarray:
+def cut(x: np.ndarray, kind: str, sort: str, most: float = 0) -> np.ndarray:
     env = envelope(x)
     under = float(np.percentile(env, 10)) + 5  # what lies under it all
     first = int(np.argmax(env > -30))
@@ -124,7 +124,7 @@ def cut(x: np.ndarray, kind: str, sort: str) -> np.ndarray:
             if hush * STEP > 0.22 * RATE:
                 b = i - hush + int(0.06 * RATE / STEP)
                 break
-    most = int(LONGEST.get(kind, LONGEST[sort] if sort in LONGEST else 3.0) * RATE / STEP)
+    most = int((most or LONGEST.get(kind, LONGEST[sort] if sort in LONGEST else 3.0)) * RATE / STEP)
     long = b - a > most
     b = min(b, a + most)
     y = x[a * STEP: b * STEP].copy()
@@ -180,16 +180,19 @@ def write_mp3(x: np.ndarray, path: str) -> None:
     out.close()
 
 
-def make(job: tuple[str, str, str, str]) -> dict:
+def make(job: tuple[str, str, str, str, float, float]) -> dict:
     """One take: from the download at `src` to the file at `dest`. Returns what is to be written down of it."""
-    src, dest, kind, sort = job
-    x = sosfiltfilt(butter(2, 40, 'highpass', fs=RATE, output='sos'), load(src))
+    src, dest, kind, sort, slow, most = job  # `slow`: played at this share of its speed, and so much lower; `most`: seconds it may last, where that is more than its kind's
+    x = load(src)
+    if slow != 1:
+        x = resample(x, int(len(x) / slow))
+    x = sosfiltfilt(butter(2, 40, 'highpass', fs=RATE, output='sos'), x)
     if sort == 'loop':
         y, a, b = turning(x)
         y = level(y, LOUD['loop'], SQUASH['loop'], True)
         write_mp3(y, dest)
         return {'length': round(len(y) / RATE, 2), 'turn': [round(a, 4), round(b, 4)]}
-    y = level(body(cut(dehiss(x), kind, sort), BODY[sort]), LOUD['one'], SQUASH[sort])
+    y = level(body(cut(dehiss(x), kind, sort, most), BODY[sort]), LOUD['one'], SQUASH[sort])
     write_mp3(y, dest)
     return {'length': round(len(y) / RATE, 2), 'loud': round(loudness(y), 1)}
 
@@ -257,7 +260,7 @@ def write_credits(sounds: dict) -> None:
     for key, s in sounds.items():
         who, what = key.split('.')
         for i, t in enumerate(s['takes']):
-            asked = f"{t['seconds']} s" + (', loop' if s['kind'] == 'loop' else '')
+            asked = f"{t['seconds']} s" + (', loop' if s['kind'] == 'loop' else '') + (f", then slowed to {s['slow']:.2f} of its speed" if 'slow' in s else '')
             lines.append(f"| `foes/{who}/{what}{i + 1}.mp3` | ElevenLabs sound effects ({asked}) | {t['prompt']} | {t['date']} |")
     with open(os.path.join(OUT, 'CREDITS.md'), 'w') as fh:
         fh.write('\n'.join(lines) + '\n')
@@ -281,7 +284,7 @@ def main() -> None:
         os.makedirs(home, exist_ok=True)
         sort = s['kind']
         for i, t in enumerate(s['takes']):
-            jobs.append((path(folder, t['id']), os.path.join(home, f'{what}{i + 1}.mp3'), what, sort))
+            jobs.append((path(folder, t['id']), os.path.join(home, f'{what}{i + 1}.mp3'), what, sort, s.get('slow', 1), s.get('most', 0)))
             takes.append(t)
     with ProcessPoolExecutor() as pool:
         for t, made in zip(takes, pool.map(make, jobs, chunksize=8)):

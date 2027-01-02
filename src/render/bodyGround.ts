@@ -9,7 +9,7 @@ import type { Entity } from '../core/ecs';
 import { BODY_MATTER, SINKS } from '../data/bodyLight';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 
 const EVERY = 12; // frames between readings of the ground under a body
 
