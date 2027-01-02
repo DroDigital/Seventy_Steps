@@ -67,6 +67,12 @@ const ERRAND_SIGN: Readonly<Record<string, SignName>> = {
   coffin_lead: 'skull',
   black_case: 'keepsake',
   first_tile: 'keepsake',
+  khephnes_case: 'keepsake',
+  three_feathers: 'keepsake',
+  barzais_sandal: 'keepsake',
+  slaves_cord: 'keepsake',
+  tent_cloth: 'keepsake',
+  pinned_paper: 'leaf',
 };
 const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = {
   gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern', star_stone: 'stone', shard: 'shard', echo: 'echo',

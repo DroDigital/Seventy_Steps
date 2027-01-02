@@ -14,11 +14,11 @@ import { heraldOpen } from '../systems/outsideness';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
-import { closeOn, crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
+import { crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
 import { createDreamedKey, inFingers, type DreamedKey } from './dreamedKey';
 import { modelPiecesOf, modelsReady } from './modelKit';
 import type { Rgb } from './palette';
-import { triedKey, tryTurning } from './turningHand';
+import { sayTurning, triedKey, tryTurning } from './turningHand';
 import type { PropMat } from './propShapes';
 import { casting } from './moonShadow';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
@@ -91,7 +91,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       if (heard !== g) {
         heard = g;
         g.events.on('Holding', ({ what, share }) => {
-          if (what === 'voices') closeOn(share);
+          if (what === 'voices') sayTurning(share);
         });
       }
       const sign = g.overworld && worldLayout().signs.find((s) => s.id === COURT_SIGN);

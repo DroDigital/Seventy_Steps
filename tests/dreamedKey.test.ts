@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { createEventBus } from '../src/core/events';
 import { archCome, createDreamedKey, HELD } from '../src/render/dreamedKey';
 import type { Game } from '../src/systems/components';
-import { dropTurning, holdTurning, keyThere, stepTurning, turnedBy, TURNING, turningOf } from '../src/render/turningHand';
+import { dropTurning, holdTurning, keyThere, sayTurning, stepTurning, triedKey, tryTurning, turnedBy, TURNING, turningOf } from '../src/render/turningHand';
+import { KEY_TRIAL } from '../src/data/finale';
 
 const DT = 1 / 60;
 const holdFor = (seconds: number): void => {
@@ -123,5 +124,48 @@ describe('the turnings, shown', () => {
     expect(archCome(2.55)).toBeGreaterThan(0.999);
     expect(archCome(9)).toBe(1);
     expect(archCome(Infinity)).toBe(1); // (one that stood before this was looked at)
+  });
+});
+
+describe('the key of the Court', () => {
+  const degrees = (): number => ((triedKey()?.turn ?? 0) * 180) / Math.PI;
+  const say = (from: number, to: number): number => { // the words said from one share of them to another; how far it turned at most
+    let most = 0;
+    for (let i = Math.round(from * ROADS.held * 60); i <= to * ROADS.held * 60; i++) {
+      sayTurning(i / (ROADS.held * 60));
+      stepTurning(DT);
+      most = Math.max(most, degrees());
+    }
+    return most;
+  };
+
+  it('tried without the words it is stopped, and his hand is his own again', () => {
+    tryTurning();
+    let most = 0;
+    for (let i = 0; i < 400; i++) {
+      stepTurning(DT);
+      most = Math.max(most, degrees());
+    }
+    expect(most).toBeGreaterThan(KEY_TRIAL.degrees * 0.95);
+    expect(most).toBeLessThan(KEY_TRIAL.degrees * 1.1);
+    expect(turningOf()).toBeNull();
+  });
+
+  it('with the words it turns past where it was stopped, and not before the last of them', () => {
+    expect(say(0, 0.7)).toBeLessThanOrEqual(KEY_TRIAL.degrees);
+    expect(triedKey()!.held).toBe(1);
+    expect(say(0.7, 1)).toBeGreaterThan(KEY_TRIAL.degrees * 2);
+  });
+
+  it('let go of too early it turns back, and hangs as it hung', () => {
+    say(0, 0.9);
+    sayTurning(null);
+    let was = degrees();
+    for (let i = 0; i < 90 && turningOf(); i++) {
+      stepTurning(DT);
+      expect(degrees()).toBeLessThanOrEqual(was + 1e-9);
+      was = degrees();
+    }
+    expect(turningOf()).toBeNull();
   });
 });

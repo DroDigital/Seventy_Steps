@@ -34,13 +34,6 @@ export function noteScene(id: string): void {
 export const raiseHand = (): void => void (held = true);
 export const closeHand = (): void => void ((held = true), (goal = 1), (crumble = 0));
 
-/** The answer before the Court's stone is held, so much of it (0 to 1): his hand comes out, the key comes to it, and with the last of the words he closes it. Null: he has let go, and it hangs again as it hung (2027-01-02). */
-export function closeOn(share: number | null): void {
-  held = share !== null;
-  goal = share !== null && share > CLOSES ? 1 : 0;
-}
-const CLOSES = 0.72;
-
 /** The key lets go: the hand opens and what it held falls away. */
 export const openHand = (): void => void ((goal = 0), (crumble = Math.max(crumble, 0.01)));
 

@@ -5,7 +5,8 @@
  * the Guide says that the Key will be found in one's hand (`waits`), and the arm comes down out of it. Let go too early, the arm is let down from where it is and the key is gone.
  *
  * With the same arm he tries the key that hangs in the Court (2027-01-02; docs/OUTSIDENESS.md 9.5): one turning, begun and stopped short. He takes it by the bow,
- * turns it as far as it will go, and lets go of it again (`tryTurning`; the key itself: finaleLook.ts). Render only, and pure: no Three.js.
+ * turns it as far as it will go, and lets go of it again (`tryTurning`; the key itself: finaleLook.ts). And while whoever has the words says them, the same hand is
+ * about it and turns it with them, past where it was stopped (`sayTurning`). Render only, and pure: no Three.js.
  */
 
 import { KEY_TRIAL, keyTurn } from '../data/finale';
@@ -23,6 +24,8 @@ const KEPT = { middle: 182, sway: 6, pace: 1.35 } as const;
 const DREAMT = { from: 3, there: 15, fades: 194, gone: 214 } as const;
 /** The clip's frames between which the key of the Court is tried: his hand is about it, and the second turning is half done. */
 const TRIED = { from: 21.5, to: 28.5 } as const;
+/** With the words said it turns: by so much of them (0 to 1) as far as it ever went, and with the last of them so many degrees, his hand going on to the clip's frame where that turning is done. */
+const SAID = { begins: 0.2, stop: 0.72, whole: 168, to: 33 } as const;
 
 export interface Turning {
   /** The clip's frame. */
@@ -32,10 +35,11 @@ export interface Turning {
 }
 
 const now: Turning = { at: 0, sure: 0 };
-let way: 'none' | 'held' | 'heard' | 'let go' | 'tried' = 'none';
+let way: 'none' | 'held' | 'heard' | 'let go' | 'tried' | 'said' = 'none';
 let share = 0;
 let kept = 0; // seconds the ninth has been held beyond the hold
 let age = 0; // seconds since the key of the Court was tried
+let says = false; // whether the words are being said still
 
 const smooth = (x: number): number => {
   const k = Math.max(0, Math.min(1, x));
@@ -57,6 +61,7 @@ export function holdTurning(to: number | null): void {
 /** Whatever was shown is over at once: another game, or a scene that has him as it poses him. */
 export function dropTurning(): void {
   way = 'none';
+  says = false;
   now.at = now.sure = share = kept = age = 0;
 }
 
@@ -67,7 +72,29 @@ export function tryTurning(): void {
   now.at = TRIED.from;
 }
 
-/** One step of that: his arm goes out to it, turns it till it is stopped and back, and comes away. */
+/** The words are being said, so much of them (0 to 1), with a hand about the key; null: he has let go. */
+export function sayTurning(to: number | null): void {
+  if (to === null) return void (says = false);
+  if (way !== 'said') dropTurning();
+  way = 'said';
+  says = true;
+  share = to;
+}
+
+/** How far round the key is with so much of the words said, in degrees. */
+const saidTurn = (): number => KEY_TRIAL.degrees * smooth((share - SAID.begins) / (SAID.stop - SAID.begins)) + (SAID.whole - KEY_TRIAL.degrees) * smooth((share - SAID.stop) / (1 - SAID.stop));
+
+/** One step of that: his arm goes out and stays, and comes away if he lets go, the key turning back as it came. */
+function stepSaid(dt: number): void {
+  age = Math.max(0, Math.min(1, age + (says ? dt / KEY_TRIAL.reach : -dt / KEY_TRIAL.lets)));
+  now.sure = smooth(age);
+  if (!says) share = Math.min(share, age);
+  const turn = saidTurn();
+  now.at = turn <= KEY_TRIAL.degrees ? TRIED.from + (TRIED.to - TRIED.from) * (turn / KEY_TRIAL.degrees) : TRIED.to + (SAID.to - TRIED.to) * ((turn - KEY_TRIAL.degrees) / (SAID.whole - KEY_TRIAL.degrees));
+  if (!says && age === 0) dropTurning();
+}
+
+/** One step of the trying: his arm goes out to it, turns it till it is stopped and back, and comes away. */
 function stepTried(dt: number): void {
   age += dt;
   const { reach, degrees, over, lets } = KEY_TRIAL;
@@ -76,13 +103,14 @@ function stepTried(dt: number): void {
   if (age >= reach + over + lets) dropTurning();
 }
 
-/** How far the tried key is in his fingers (0 to 1), and how far round, in radians; null: none is tried. */
-export const triedKey = (): { held: number; turn: number } | null => (way !== 'tried' ? null : { held: smooth((now.sure - 0.35) / 0.6), turn: (keyTurn(age - KEY_TRIAL.reach) * Math.PI) / 180 });
+/** How far the key of the Court is in his fingers (0 to 1), and how far round, in radians; null: his hand is not about it. */
+export const triedKey = (): { held: number; turn: number } | null => (way === 'said' ? { held: smooth((now.sure - 0.35) / 0.6), turn: (saidTurn() * Math.PI) / 180 } : way !== 'tried' ? null : { held: smooth((now.sure - 0.35) / 0.6), turn: (keyTurn(age - KEY_TRIAL.reach) * Math.PI) / 180 });
 
 /** `dt` seconds on. `waits`: heard to the end, the ninth is held until this is over (systems/guide.ts `gateWaits`). */
 export function stepTurning(dt: number, waits = false): void {
   if (way === 'none') return;
   if (way === 'tried') return stepTried(dt);
+  if (way === 'said') return stepSaid(dt);
   if (way === 'let go') now.sure = Math.max(0, now.sure - dt / EASE.off);
   else now.sure = Math.min(1, now.sure + dt / EASE.on);
   if (way === 'heard' && waits && now.at < KEPT.middle + KEPT.sway + 1) {
@@ -104,7 +132,7 @@ export function turnedBy(at: number): number {
 
 /** How far the key that is dreamt is there (0 to 1), and how bright: a glint with each turning, and the ninth stays. (The one in the Court is no dream's.) */
 export function keyThere(t: Readonly<Turning>): { there: number; glint: number } {
-  if (way === 'tried') return { there: 0, glint: 0 };
+  if (way === 'tried' || way === 'said') return { there: 0, glint: 0 };
   const there = smooth((t.at - DREAMT.from) / (DREAMT.there - DREAMT.from)) * (1 - smooth((t.at - DREAMT.fades) / (DREAMT.gone - DREAMT.fades))) * (way === 'let go' ? smooth(t.sure * 1.6 - 0.6) : 1);
   let glint = 0;
   for (let k = 0; k < HELD_COUNT.turnings; k++) {
