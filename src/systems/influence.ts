@@ -14,6 +14,7 @@ import { influenceOf } from './influenceState';
 import { registerMoments, watchMoments } from './moments';
 import { claimed } from './outsideness';
 import { registerVoice, voiceSystem } from './voice';
+import { wrongSystem } from './wrongThings';
 
 /** Every step. */
 export function influenceSystem(g: Game): void {
@@ -23,6 +24,7 @@ export function influenceSystem(g: Game): void {
   watchPeace(g);
   watchMoments(g);
   voiceSystem(g);
+  wrongSystem(g);
 }
 
 export function registerInfluence(g: Game): void {

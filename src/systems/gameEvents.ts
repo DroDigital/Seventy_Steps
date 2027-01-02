@@ -179,7 +179,7 @@ export interface GameEvents {
   RatherNot: { who: string }; // somebody's question was left by the row that says he would rather not say (ui/dialogue.ts; 2027-01-02)
   CatLeft: { at: V3 }; // a cat has got down and gone because he came near (render/fauna.ts; 2027-01-02)
   Woke: { stage: Stage }; // he has walked in his sleep, and comes to himself somewhere else (sleepwalk.ts; 2027-01-02)
-  SeenThrough: { id: string }; // something that was a little wrong, looked at again
+  SeenThrough: { id: string; words?: string }; // something that was a little wrong, looked at again (wrongThings.ts); `words`: the one quiet line, the first time in a journey, in English
   TallMan: { here: boolean; at?: V3; why?: string }; // the tall man stands somewhere, or is gone (tallMan.ts)
   Courtesy: { realm: string; taken: boolean }; // what he offers when a land's first horror has fallen
   Kindness: { what: 'wounds' | 'doses' | 'echoes' | 'place' | 'more'; land: string; at: V3 }; // ...and it is done, at once: what was wanting, and where the investigator stands (tallManSays.ts)

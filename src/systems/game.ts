@@ -88,7 +88,7 @@ import { claimHand, claimSystem, registerClaim } from './claim';
 import { claimAfterSystem } from './claimAfter';
 import { songSystem } from './claimSung';
 import { influenceSystem, registerInfluence } from './influence';
-import { tallManSystem } from './tallMan';
+import { registerTallMan, tallManSystem } from './tallMan';
 import { emptyInput } from '../core/input';
 import { candleSystem } from './candles';
 import { fogBlockSystem, fogPassSystem } from './fogGates';
@@ -202,6 +202,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerKeptVials(g); // 2026-12-28: a horror's Silver Vial rises where it fell
   registerArms(g);
   registerRelics(g);
+  registerTallMan(g); // 2027-01-02: where a horror fell he comes to say thank you
   registerTally(g);
   registerHunts(g); // the kills a side quest asks for (2026-12-27)
   registerKnocks(g); // a blow calls off a knock at a lit door (2026-12-28)

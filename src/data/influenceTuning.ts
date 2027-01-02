@@ -51,6 +51,7 @@ export const WRONG = {
   steady: 5 * MINUTE, // after Laudanum nothing is anything but what it is
   sign: 14,
   stands: 30 * MINUTE, // something that is armed and was not come by in so long is let go, and something else is chosen
+  friend: { after: 12 * HOUR, least: 5 }, // whoever has said no each time has a friend's line in place of the last of them: so long after the sky, and after so many, or when it is the last
   mark: { within: 400, least: 60, foes: 30, there: 9 }, // metres: how far off it may be set; no nearer than; nothing above him this near to it; and standing this near to it he has been there
   window: { from: 30, to: 60, dark: 12, ahead: 50, high: 2.6, lasts: 90 }, // metres off as it lights, and from where it is dark; degrees to either side of straight before him; the sill above his feet; and seconds it stays if he stands and looks
 } as const;

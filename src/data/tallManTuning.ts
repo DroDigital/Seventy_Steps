@@ -14,28 +14,36 @@ export const HIS_HILL = {
 export const HIS_BODY = { radius: 0.35, height: 1.95, aim: 1.62 } as const;
 
 export const HIS_COMING = {
-  after: 150, // frames since a horror fell, and since any scene of it, before he can be there
+  after: 150, // frames since a horror fell before he can be there, and half as many since the scene of it
   looks: 6, // frames between two looks at who is where
   near: 62, // metres within which a place of his has him in it
   gone: 74, // ...and beyond which it has not
   apart: 3.4, // metres he is set down from the investigator at the least
   body: 2.6, // ...and from what fell
   edge: 0.16, // radians past the edge of the picture from which a place is out of it
-  sees: 16, // metres within which he has to be out of a picture that only a wall keeps him from: farther than this a wall is enough
 } as const;
 
 export const HIS_GOING = {
   waits: 5, // seconds he still stands there when all has been said and one goes on looking at him: then he walks off himself
+  struck: 1.6, // ...and when he has been struck
   most: 14, // metres he looks for something to go behind within
   pace: 1.12, // metres a second
   eases: 1.3, // metres a second more, each second
 } as const;
 
-/** How he is come to: metres at which he turns to one, and the quiet about him. */
-export const HIS_MANNERS = { turns: 6.5, leaves: 8.5, hush: 12, slow: 1.5 } as const;
+/** How he is come to, and what is heard of him. */
+export const HIS_MANNERS = {
+  turns: 6.5, // metres at which he turns to one...
+  leaves: 8.5, // ...and from which he turns back
+  hush: 12, // metres within which the frogs and the crickets leave off
+  fades: 2.2, // seconds they take to
+  back: 5, // ...and to begin again
+  before: 2.6, // seconds he has stood there before he says the first thing he ever says
+  slow: 1.5, // radians a second he turns as he walks off
+} as const;
 
 /** Of the corner: metres from the angle at which one has stepped in, and from which one has gone. */
-export const HIS_CORNER = { into: 1.75, near: 2.6, far: 7.2, leaves: 16 } as const;
+export const HIS_CORNER = { into: 1.75, pace: 1.5, near: 3.2, patience: 1.2, far: 6.5, leaves: 16 } as const; // (`pace`: as near as he is behind one; `near`: as far as he will be at first, and `far` after `patience` seconds)
 
 /** What he offers, by what is wanting: under so much of one's life the wounds; and where nothing at all is wanting, Echoes, so many for each of a land's rings. */
 export const HIS_KINDNESS = { hurt: 0.7, echoes: 12 } as const;

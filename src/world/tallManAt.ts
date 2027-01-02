@@ -36,7 +36,9 @@ const MAN = { radius: 0.35, height: 2.05 } as const; // (he is a head taller tha
 const ROOM = 0.75; // metres about him in which nothing stands
 const EVEN = 0.22; // metres the ground about his feet differs by at the most
 const FROM = { arena: 9, least: 4.2, most: 12.5, steps: 0.9 } as const; // metres from the middle: where he likes to stand, and as near and as far as he will
-const ROUND = 36;
+const ROUND = 36; // bearings looked along
+const SIDES = 12; // parts of the round, and how many places are wanted in each
+const EACH = 3;
 const CLEAR = { gate: 5, door: 3.4, way: 2.1, sign: 5, portal: 6, thing: 2.6, lamp: 2.2 } as const; // metres he keeps from a court's gate, a door of a room, the line to it from the middle, a sign, a gate to another land, whatever lies there to be taken, and the lamp left at the middle
 
 const far = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z);
@@ -110,31 +112,33 @@ export function fallSpots(w: CollisionWorld, spawn: string): readonly HisSpot[] 
   if (was) return was;
   const s = worldLayout().spawns.find((x) => x.id === spawn);
   const mid = s?.arena;
-  const out: (HisSpot & { off: number })[] = [];
-  if (mid) {
-    const ways = waysOut(spawn);
-    const off = keepsOff(mid);
-    const gap = mid.gap;
-    for (let d: number = FROM.least; d <= Math.min(FROM.most, Math.max(mid.radius + 1.5, FROM.arena)); d += FROM.steps) {
-      for (let i = 0; i < ROUND; i++) {
-        const a = (i / ROUND) * Math.PI * 2;
-        const p = { x: mid.x + Math.sin(a) * d, z: mid.z + Math.cos(a) * d };
-        if (gap && gap(p) > -ROOM) continue;
-        if (ways.some((x) => far(x.at, p) < (x.gate ? CLEAR.gate : CLEAR.door) || offLine(p, mid, x.at) < CLEAR.way)) continue;
-        if (off.some((x) => far(x.at, p) < x.m)) continue;
-        if (!holds(w, p)) continue;
-        const side = ways.length ? Math.min(...ways.map((x) => Math.abs(Math.abs(turnBetween(mid, x.at, p)) - 0.85))) : 1; // (some fifty degrees beside the way out is where he likes it)
-        out.push({ ...p, yaw: yawOf(mid.x - p.x, mid.z - p.z), off: Math.abs(d - FROM.arena) * 0.35 + side * 1.2 });
-      }
+  if (!mid) return [];
+  const ways = waysOut(spawn);
+  const off = keepsOff(mid);
+  const all: (HisSpot & { off: number; side: number })[] = [];
+  for (let d: number = FROM.least; d <= Math.min(FROM.most, Math.max(mid.radius + 1.5, FROM.arena)); d += FROM.steps) {
+    for (let i = 0; i < ROUND; i++) {
+      const a = (i / ROUND) * Math.PI * 2;
+      const p = { x: mid.x + Math.sin(a) * d, z: mid.z + Math.cos(a) * d };
+      if (mid.gap && mid.gap(p) > -ROOM) continue;
+      if (ways.some((x) => far(x.at, p) < (x.gate ? CLEAR.gate : CLEAR.door) || offLine(p, mid, x.at) < CLEAR.way)) continue;
+      if (off.some((x) => far(x.at, p) < x.m)) continue;
+      const beside = ways.length ? Math.min(...ways.map((x) => Math.abs(Math.abs(turnBetween(mid, x.at, p)) - 0.85))) : 1; // (some fifty degrees beside the way out is where he likes it)
+      all.push({ ...p, yaw: yawOf(mid.x - p.x, mid.z - p.z), off: Math.abs(d - FROM.arena) * 0.35 + beside * 1.2, side: Math.floor((i / ROUND) * SIDES) });
     }
-    out.sort((a, b) => a.off - b.off);
   }
-  const open = out.filter((p) => reachable(w, mid!, ways0(spawn), p)).map(({ x, z, yaw }) => ({ x, z, yaw }));
+  all.sort((a, b) => a.off - b.off);
+  const taken = new Array<number>(SIDES).fill(0); // (some on every side, so that wherever one looks there is one behind one's back; and no more are measured than that)
+  const open: HisSpot[] = [];
+  const from = ways.map((x) => x.at);
+  for (const p of all) {
+    if (taken[p.side]! >= EACH || !holds(w, p) || !reachable(w, mid, from, p)) continue;
+    taken[p.side]!++;
+    open.push({ x: p.x, z: p.z, yaw: p.yaw });
+  }
   known.set(spawn, open);
   return open;
 }
-
-const ways0 = (spawn: string): XZ[] => waysOut(spawn).map((x) => x.at);
 
 /** Whether one can come up to him: straight from the middle, from a few paces beside it, or from the way in. */
 function reachable(w: CollisionWorld, mid: XZ, ways: readonly XZ[], p: XZ): boolean {
@@ -174,14 +178,16 @@ export const hillBook = (): XZ | null => placeSpot(HIS_HILL.poi, HIS_HILL.stone)
 
 // --- the corners ------------------------------------------------------------------------------------------------------------------------------
 
-let angles: readonly Corner[] | null = null;
+const angles = new Map<string, Corner | null>();
 
 /**
- * In each of `lands` the one angle with a line too many in it: where a house's wing stands out from its side wall, in a town, as near as can be to the land's first sign, and with room
- * enough to step in and for somebody to stand behind whoever has.
+ * In a land the one angle with a line too many in it: where a house's wing stands out from its side wall, in a town, as near as can be to one of the land's signs, and with room
+ * enough to step in and for somebody to stand behind whoever has. Null where there is none.
  */
-export function corners(w: CollisionWorld, lands: readonly string[]): readonly Corner[] {
-  return (angles ??= lands.flatMap((land) => cornerOf(w, land) ?? []));
+export function cornerIn(w: CollisionWorld, land: string): Corner | null {
+  let c = angles.get(land);
+  if (c === undefined) angles.set(land, (c = cornerOf(w, land)));
+  return c;
 }
 
 function cornerOf(w: CollisionWorld, land: string): Corner | null {
@@ -218,7 +224,7 @@ function cornerOf(w: CollisionWorld, land: string): Corner | null {
 export function forgetHisPlaces(): void {
   known.clear();
   hill = undefined;
-  angles = null;
+  angles.clear();
   fogs = null;
 }
 
