@@ -7,6 +7,7 @@
  *     --frames 0,8,30,60,100    frames since he was caught
  *     --after 4,16,40           frames since it let him go: at the hold's own end, or where he tore free (`--torn 70`: he wrenches at it from there on)
  *     --wrench                  he fights it all the while (the grip does not break)
+ *     --gaps                    prints beside each moment how far each of its hands, as drawn, is from the place on him where it is to lie (metres)
  *     --weapon axe   --bright 0.16   --zoom 1.2   --far 1   --tag name   --url http://127.0.0.1:5173
  */
 
@@ -20,6 +21,7 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 const views = flag('--views', 'left,right').split(',');
 const numbers = (name, fallback) => flag(name, fallback).split(',').filter(Boolean).map(Number);
 const shots = { frames: numbers('--frames', '0,8,30,60,100'), after: numbers('--after', '4,16,40'), torn: Number(flag('--torn', '-1')), wrench: args.includes('--wrench') };
+const gaps = args.includes('--gaps');
 const look = { bright: Number(flag('--bright', '0.16')), zoom: Number(flag('--zoom', '1.2')), far: Number(flag('--far', '1')), weapon: flag('--weapon', 'cane') };
 const base = flag('--url', 'http://127.0.0.1:5173');
 mkdirSync(out, { recursive: true });
@@ -39,7 +41,22 @@ const makers = (page) => page.evaluate(async (asked) => {
 const stage = (page, maker) => page.evaluate(async ({ maker, look }) => {
   const g = window.game, c = g.ecs.c;
   const [worldMaterial, arms, actions, grapple, grips] = await Promise.all(['/src/render/worldMaterial.ts', '/src/systems/arms.ts', '/src/systems/actions.ts', '/src/systems/grapple.ts', '/src/data/grips.ts'].map((f) => import(f)));
+  const [{ meeting }, { pointOn }] = await Promise.all(['/src/render/heldMeeting.ts', '/src/render/models/modelPose.ts'].map((f) => import(f)));
   window.__h = { ...arms, ...actions, ...grapple, ...grips };
+  window.__gaps = (grab) => {
+    const posed = window.creatures.models.posed(window.__its);
+    const grip = grips.GRIPS[grab];
+    const on = meeting(g.player.id).on;
+    if (!posed || !on) return 'not drawn';
+    return grip.hands.map((name, i) => {
+      const point = grips.closesOn(grip, i);
+      const a = posed.model.anchors.find((x) => x.name === name);
+      if (!point || !a) return `${name} -`;
+      const at = { x: 0, y: 0, z: 0 };
+      pointOn(posed.mats, 0, a.bone, a.at, at);
+      return `${name} ${Math.hypot(at.x - on[point].x, at.y - on[point].y, at.z - on[point].z).toFixed(2)}`;
+    }).join('  ');
+  };
   window.settings.shake = 0;
   const id = [...c.model].find(([, m]) => m.startsWith(`creature:${maker.id}`))?.[0];
   window.__its = id;
@@ -119,7 +136,7 @@ const follow = (page, grab, views, shots) => page.evaluate(async ({ grab, views,
   if (!g.player.held) H.seize(g, by, me);
   const cols = [];
   const take = async (what) => {
-    const col = { what, pictures: [] };
+    const col = { what, pictures: [], gaps: g.player.held ? window.__gaps(grab) : '' };
     for (const v of views) col.pictures.push(await window.__take(v));
     cols.push(col);
   };
@@ -177,6 +194,7 @@ for (const m of await makers(page)) {
   const got = await follow(page, m.grab, views, shots);
   if (got.error) console.log(got.error);
   else await sheet(page, `${m.grab}${flag('--tag', '')}`, got.cols);
+  if (gaps) for (const c of got.cols ?? []) if (c.gaps) console.log(`${c.what}: ${c.gaps}`);
 }
 await Promise.race([close(), new Promise((done) => setTimeout(done, 3000))]); // (a page that is kept does not always say that it was let go of)
 process.exit(0);

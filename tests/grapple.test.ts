@@ -20,6 +20,7 @@ import { strike } from '../src/systems/combat';
 import { joinCompanion } from '../src/systems/coop';
 import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
 import { stepGame } from '../src/systems/game';
+import { stooped } from '../src/systems/hurt';
 import { selectMount, setAutomobileEntitlement } from '../src/systems/mounts';
 import { bossGame } from './bossHelpers';
 import { press } from './helpers';
@@ -277,6 +278,23 @@ describe('the hold', () => {
     for (let i = 0; i < 90; i++) stepGame(s.g, emptyInput());
     expect(transform.get(s.me)!.pos.x - from.x).toBeGreaterThan(11);
     expect(s.g.ecs.c.actor.get(s.me)!.move).toBeNull();
+  });
+
+  it('a horror as tall as a house does not bow its head over him while its hands are full, and does once it has let him go', () => {
+    for (const grab of ['cthulhu_seize', 'hydra_clasp', 'dunwich_suck', 'colossus_grasp']) {
+      const s = caught(grab);
+      const open = s.g.ecs.c.actor.get(s.by)!.moves[grab].open!;
+      let past = 0;
+      through(s, undefined, () => {
+        if (!s.g.player.held) return;
+        past += +(s.g.ecs.c.actor.get(s.by)!.frame >= open);
+        expect(stooped(s.g, s.by), grab).toBe(false);
+      });
+      expect(past, `${grab}: its blow was past where it would bow`).toBeGreaterThan(30);
+      let bowed = false;
+      for (let i = 0; i < 20; i++) (stepGame(s.g, emptyInput()), (bowed ||= stooped(s.g, s.by)));
+      expect(bowed, grab).toBe(true);
+    }
   });
 
   it('another foe circles while he is held, and does not begin a blow', () => {
