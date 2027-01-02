@@ -42,10 +42,15 @@ void wayTurn(inout vec3 at, inout vec3 n, vec3 root, float tall) {
   float much = smoothstep(${f(turning.tall[0])}, ${f(turning.tall[1])}, tall);
   if (!${is('turning')} || much <= 0.0) return;
   float own = aWind.x * 6.2831853;
-  vec2 to = mix(uWayWho.xy, uWayWho.zw, fract(aWind.x * 5.31)) - root.xz;
+  float head = smoothstep(${f(turning.neck[0])}, ${f(turning.neck[1])}, (at.y - root.y) / tall);
+  float late = fract(aWind.x * 5.31) * ${f(1 - turning.foot)};
+  vec2 to = mix(uWayWho.xy, uWayWho.zw, late) - root.xz;
+  vec2 on = mix(uWayWho.xy, uWayWho.zw, late + (1.0 - head) * ${f(turning.foot)}) - root.xz; // (the head first, and the foot after it)
   float r = length(to);
   to /= max(r, 0.5);
-  float d = atan(to.x, to.y) - own + (fract(aWind.x * 17.7) - 0.5) * 2.0 * ${f(turning.miss)};
+  float pause = fract(uTime * ${f(turning.aside[0])} + aWind.x * 7.9);
+  float aside = smoothstep(0.0, 0.05, pause) * (1.0 - smoothstep(${f(turning.aside[1])}, ${f(turning.aside[1] + 0.05)}, pause)) * (fract(aWind.x * 23.1) < 0.5 ? -1.0 : 1.0); // (and now and then one turns its head to the next, and back)
+  float d = atan(on.x, on.y) - own + (fract(aWind.x * 17.7) - 0.5) * 2.0 * ${f(turning.miss)} + aside * head * ${f(turning.aside[2])};
   float c = cos(d), s = sin(d);
   vec2 v = at.xz - root.xz;
   at.xz = root.xz + vec2(v.x * c + v.y * s, v.y * c - v.x * s);

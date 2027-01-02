@@ -7,7 +7,7 @@
  * - `breathed`: breath goes up the hollow stems and along the beds of them, and each swells as it passes.
  * - `counted`: it hangs and turns as if in water, and a light goes from globe to globe of it, in order.
  * - `danced`: a slow beat comes out from the middle of its land, and it treads to that, clumsily, this way and that.
- * - `turning`: what stands as tall as a man turns after the one who walks there, a little late, and bows when he comes near.
+ * - `turning`: what stands as tall as a man turns after the one who walks there, its head first and its foot after, a little late, and bows when he comes near; and now and then one looks aside to the next.
  */
 
 export const PLANT_WAYS = { rising: 1, stilled: 2, breathed: 3, counted: 4, danced: 5, turning: 6 } as const;
@@ -27,6 +27,7 @@ export const WAY = {
   /** Metres the beat goes out between one and the next; how much it treads outward and aside, and sinks of its height; metres a stretched skin gives when it is struck; and how many never have the beat.
    * A step: how quickly it is taken and let go (to a beat), what brings its most to one, and how much it gathers itself before it, the other way. */
   danced: { apart: 11, out: 1.2, side: 1, swing: 0.4, sink: 0.05, skin: 0.06, lost: 0.17, step: [9, 3.2, 2.5], gather: 0.28 },
-  /** From this height it turns, wholly from that; how far past him some of them look (radians); how near he comes before they bow, and how low (of their height). How quickly the two places go after him. */
-  turning: { tall: [0.55, 0.85], miss: 0.28, near: [9, 2.6], bow: 0.2, after: [1.5, 0.42] },
+  /** From this height it turns, wholly from that; how far past him some of them look (radians); how near he comes before they bow, and how low (of their height). How quickly the two places go after him.
+   * The head goes first: where it begins and is all head (of their height), and how much later the foot comes. And how often one looks aside to its neighbour (to a second), for how much of that, how far (radians). */
+  turning: { tall: [0.55, 0.85], neck: [0.2, 0.84], foot: 0.42, aside: [0.029, 0.1, 0.75], miss: 0.28, near: [9, 2.6], bow: 0.2, after: [1.5, 0.42] },
 } as const;
