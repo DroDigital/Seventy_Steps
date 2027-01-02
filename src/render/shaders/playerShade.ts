@@ -125,9 +125,7 @@ vec3 mountMirror(vec3 tex, vec3 n, vec3 toEye, float gloss) {
 
 // What he carries shares one drawn pattern to a part, wood's or cloth's: what is lacquered or metal shows none of it.
 vec3 plainMetal(vec3 tex) {
-#ifdef FORM_APART
-  return tex * mix(${N(PLAYER_LIGHT.lift[0])}, 1.0, smoothstep(0.0, ${N(PLAYER_LIGHT.lift[1])}, max(tex.r, max(tex.g, tex.b)))); // (his picture as it was made, its darks lifted: data/fxTuning.ts)
-#elif defined(FIGURE_FORM) || defined(MOUNT_FORM)
+#if defined(FORM_APART) || defined(FIGURE_FORM) || defined(MOUNT_FORM)
   return tex;
 #else
   return mix(tex, vec3(0.5), smoothstep(${N(PLAYER_LIGHT.plain[0])}, ${N(PLAYER_LIGHT.plain[1])}, vSplat));

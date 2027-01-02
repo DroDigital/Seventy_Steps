@@ -197,8 +197,8 @@ faces it (`src/render/shaders/playerShade.ts`, compiled into his own materials a
 - **Gloss.** Wool and felt have next to none, leather some, brass and steel most: on metal a highlight takes the metal's colour. What he carries shines by its faces' own gloss, and what is plain (lacquer, horn, metal)
   shows nothing of the drawn cloth its part shares.
 - His brightest side is held back softly and never passes `LANTERN.selfMax`, so that his face does not outshine the flame he carries.
-- **The Studio's picture is darker than the page painted from it was** (its cloth is charcoal, its folds are in the picture), so from behind, as he is seen, he was only two thirds as bright: `PLAYER_LIGHT.lift` gives his shadows back what they lost (2026-12-28), and
-  his own whites are left where they are.
+- **He is as bright from behind as he was in the old page by his picture alone.** The Studio's is darker than the page painted from it had been (its cloth is charcoal, its folds are in the picture), and from behind he was two thirds as bright. From 2026-12-28 to 2027-01-02 the shader gave
+  his shadows back what they lacked; his picture carries it itself now (`tools/people/mend.py`), and his darks are dark again.
 
 To judge it, look at him in the game's own night (`tools/player_shots.mjs … --bright 0`), from behind and small, before looking close.
 

@@ -397,6 +397,9 @@ def woven(p):
 
 # Carter's hair, as its tint against its light (Oklab's a and b over its L): the brown of near-black hair.
 HAIR = np.array([0.036, 0.064])
+# His skin, told the same way, as it is where his cheeks are neither red nor in the shade of his hat; and the light from which the glare on his temples is held back, and by how much.
+CHEEK = np.array([0.074, 0.083])
+GLARE = 0.65, 0.60
 
 
 def combed(p):
@@ -406,6 +409,29 @@ def combed(p):
     ok = lab(p.rgb[of])
     hue = np.degrees(np.arctan2(ok[:, 2], ok[:, 1]))  # (0 rose, -45 violet; his skin and its shadows are from 40 on)
     tinted(p, of, ramp(38, 24, hue) * ramp(-110, -80, hue) * ramp(0.46, 0.40, ok[:, 0]), HAIR, 1.0)
+    temples(p)
+
+
+def temples(p):
+    """Carter's temples and the sides of his cheeks, where the generator drew a lamp's glare on him as a blot of white with hardly any skin left in it: the skin of his own
+    face, still the lightest of it. Only the blot as a whole is taken back: every pore and hair drawn in it stays as it stands out from what is about it."""
+    at = p.at
+    x, y, z = np.abs(at[..., 0]), at[..., 1], at[..., 2]
+    of = p.on & (y > 0.84) & (y < 0.94) & (x < 0.065) & (z > -0.012)
+    ok = np.zeros((*of.shape, 3), np.float32)
+    ok[of] = lab(p.rgb[of])
+    L = np.maximum(ok[..., 0], 0.05)
+    tint = ok[..., 1:] / L[..., None]
+    face = of * ramp(0.006, 0.014, x) * ramp(0.42, 0.52, L) * ramp(0.0, 0.010, z + np.minimum(y - 0.872, 0) * 1.2)  # (not his hair, nor his collar, which is as white and begins behind his jaw)
+    least = np.maximum(face, 1e-3) * of
+    about = np.maximum(p.even(least, 5), 1e-4)
+    light = p.even(L * least, 5) / about
+    hue = p.even(tint * least[..., None], 5) / about[..., None]
+    pale = (face * ramp(0.074, 0.050, hue[..., 0]))[of]
+    less = GLARE[1] * np.maximum(light[of] - GLARE[0], 0) * pale
+    want = L[of] - less
+    hues = tint[of] + (CHEEK - hue[of]) * (0.9 * pale)[:, None]
+    p.rgb[of] = np.where((pale > 0.004)[:, None], shown(np.column_stack([want, hues * want[:, None]])), p.rgb[of])
 
 
 def closed(p):
