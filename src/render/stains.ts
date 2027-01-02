@@ -21,8 +21,8 @@ import { waterOver } from './wading';
 /** Lets a material of his show it. */
 export function takesStains(m: THREE.ShaderMaterial): void {
   m.defines.FIGURE_STAIN = '';
-  m.uniforms.uStain = { value: new THREE.Vector4() };
-  m.uniforms.uStainOn = { value: new THREE.Vector4() };
+  m.uniforms.uStain = { value: new THREE.Vector4(0, 0, 0, 0) }; // (a Vector4's own last number is 1, and the last is how much of it there is)
+  m.uniforms.uStainOn = { value: new THREE.Vector4(0, 0, 0, 0) };
 }
 
 /** One thing's: its colour, how much of it (0..1), and when the last came on it. */

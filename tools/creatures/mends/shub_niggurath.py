@@ -14,9 +14,10 @@ BURNT = (124, 103, 88)  # black with brown in it, as wet bark and burnt hair hav
 BRIGHT = 0.60  # past this a gleam is not made stronger still
 
 
-def _lit(p, middle, to, by, bright=BRIGHT):
-    """What is as light as `middle` made as light as `to`, and what differs from it `by` times as different; past `bright` a gleam grows by half of that."""
-    lit = to + (p.L - middle) * by
+def _lit(p, middle, to, by, bright=BRIGHT, over=None):
+    """What is as light as `middle` made as light as `to`, and what differs from it `by` times as different (what is lighter, `over` times); past `bright` a
+    gleam grows by half of that."""
+    lit = to + (p.L - middle) * np.where(p.L > middle, over or by, by)
     p.L = np.maximum(np.where(lit > bright, bright + (lit - bright) * 0.45, lit), 0.6 * p.L)
     return p
 
@@ -36,7 +37,7 @@ def _leg(p):
 def _rope(p):
     """Wet: the gleams on it are the brightest she has, and white, for a wet light takes no colour from what is under it: by the moon they are all that is
     seen of the rope that hangs before her."""
-    _lit(p, 0.13, 0.27, 2.6, bright=0.84)
+    _lit(p, 0.13, 0.27, 2.6, bright=0.90, over=3.7)
     gleam = ramp(0.40, 0.62, p.L)
     p.dye(BURNT, 0.55 * (1.0 - gleam)).ab *= (1.0 - 0.7 * gleam)[..., None]
 
