@@ -1,18 +1,16 @@
 /**
  * The track of a blow (round 83; render only, read-only on the simulation): while the investigator's weapon is
- * cutting, the line its edge draws is left in the air for a fraction of a second, a ribbon from the weapon's
- * farthest point to a point back along it: a bright hair along the way the point went, a sheen behind it, both fading
- * with age, so the arc a blow takes and how wide it was are seen. Nothing is drawn for a weapon at rest, a shot or a
- * guard. Its geometry is one fixed ribbon through the last few samples, rounded between them (render/bodyTrails.ts
- * `curve`); it breaks at the start of each new blow. Laid smoothly over the picture, not dithered (2027-01-02, asked:
- * "eliminate all low-quality artifacts"): a ribbon this thin was a row of dots.
+ * cutting, the line its edge draws is left in the air for a fraction of a second, a dithered ribbon from the weapon's
+ * farthest point to a point back along it, brightest at the point and fading with age, so the arc a blow takes and
+ * how wide it was are seen. An oil on the steel tints it (render/bladeCoat.ts). Nothing is drawn for a weapon at rest, a
+ * shot or a guard. Its geometry is one fixed ribbon through the last few samples, rounded between them
+ * (render/bodyTrails.ts `curve`); it breaks at the start of each new blow.
  */
 
 import * as THREE from 'three';
 import { COAT_FX } from '../data/ailLook';
 import { SWING_TRAIL } from '../data/fxTuning';
 import type { V3 } from '../core/geom';
-import { OVER } from './blend';
 import { curve } from './bodyTrails';
 import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
@@ -39,12 +37,15 @@ uniform vec3 uColor;
 varying float vAlpha;
 varying float vAcross;
 varying float vFog;
+float bayer4(vec2 p) {
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(p, 4.0));
+  return (m[q.x + q.y * 4] + 0.5) / 16.0;
+}
 void main() {
-  float px = max(fwidth(vAcross), 1e-4);
-  float line = smoothstep(1.0 - max(${SWING_TRAIL.line.toFixed(2)}, 1.6 * px), 1.0 - 0.6 * px, vAcross); // the way the point went: never thinner than a pixel
-  float a = vAlpha * (1.0 - vFog) * max(line, ${SWING_TRAIL.sheen.toFixed(2)} * vAcross * vAcross);
-  if (a < 0.01) discard;
-  gl_FragColor = vec4(uColor * mix(0.8, 1.15, line), a);
+  float a = vAlpha * (1.0 - vFog) * mix(0.1, 1.0, vAcross * vAcross); // brightest at the point, a ghost toward the hand
+  if (a < bayer4(gl_FragCoord.xy)) discard;
+  gl_FragColor = vec4(uColor * mix(0.75, 1.15, vAcross), 1.0);
 }
 `;
 
@@ -106,7 +107,7 @@ export function createSwingTrails(scene: THREE.Scene): SwingTrails {
   geo.setIndex(index);
   const material = new THREE.ShaderMaterial({
     uniforms: { uFogNear: worldUniforms.uFogNear, uFogFar: worldUniforms.uFogFar, uColor: { value: new THREE.Color(...SWING_TRAIL.color) } },
-    vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, depthWrite: false, ...OVER,
+    vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, depthWrite: false,
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;

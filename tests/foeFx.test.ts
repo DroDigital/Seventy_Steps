@@ -77,13 +77,13 @@ describe('what an ordinary creature leaves on whom it meets (round 90)', () => {
     expect([spawned.length, decals.length]).toEqual([0, 0]);
   });
 
-  it('a blow that lands throws on a few specks, never more than its budget, and lays no stroke over the two of them: that is seen in the limb and in the blood', () => {
+  it('a blow that lands leaves the mark and the accent at the wound and throws back a few specks, never more than its budget', () => {
     const { spawned, decals, update, settle, hits } = rig('deep_one');
     update();
     hits(60);
     settle();
-    expect(spawned.filter((p) => ['crescent', 'lash', 'dash'].includes(p.shape ?? '')), 'its stroke (2027-01-02)').toEqual([]);
-    expect(decals, 'nor its accent, a ripple: that lies where it strikes the ground').toEqual([]);
+    expect(spawned.filter((p) => p.shape === 'crescent').length, 'its mark').toBe(1);
+    expect(decals, 'its accent, a ripple').toEqual(['shock']);
     const specks = spawned.filter((p) => p.shape === 'disc' || p.shape === 'bubble');
     expect(specks.length).toBeGreaterThan(0);
     expect(specks.length).toBeLessThanOrEqual(FOE_FX.wound.specks);
@@ -105,7 +105,7 @@ describe('what an ordinary creature leaves on whom it meets (round 90)', () => {
   });
 
   it('a body that sheds nothing is charged no specks against the crowd\'s budget', () => {
-    const { g, foes, spawned, decals, update, settle, hits } = rig('gug', blowOf('plume')); // (its matter is none)
+    const { g, foes, spawned, decals, update, settle, hits } = rig('gug', blowOf('rake')); // (its matter is none)
     update();
     const t = g.frame / 60;
     hits(60);

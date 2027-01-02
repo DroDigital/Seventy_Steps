@@ -35,6 +35,10 @@ const FORMS: Readonly<Record<Mark, Form>> = {
 /** The light each matter gives of itself: a dark thing takes the scene's, an ember its own. */
 const GLOWS: Readonly<Record<Matter, number>> = { none: 0.2, brine: 0.2, ash: 0.15, dust: 0.14, spore: 0.24, frost: 0.34, ichor: 0.12, ember: 0.6, mote: 0.42, down: 0.16 };
 
+/** What is wet keeps some of its water between its lines: a webbed hand's track is a sheet that parts, where a dry claw's are lines (render/bodyTrails.ts `hair`). */
+const WET: ReadonlySet<Matter> = new Set<Matter>(['brine', 'ichor']);
+const WET_CLEAN = 0.92;
+
 /** How the tempo of a blow stretches its track (as it does its mark: data/foeTuning.ts `tempo`). */
 const LASTS = { snap: 0.85, drag: 1.2, bloom: 1.25, settle: 1.3, flutter: 1.1, pulse: 1 } as const;
 
@@ -45,7 +49,7 @@ export function foeTrail(blow: FoeBlow): FoeTrail {
   let t = made.get(key);
   if (!t) {
     const [form, k] = [FORMS[blow.mark], LASTS[blow.tempo]];
-    made.set(key, (t = { ...form, glow: GLOWS[blow.matter], life: [form.life[0] * k, form.life[1] * k], falls: form.falls + (blow.tempo === 'settle' ? 1.2 : 0) }));
+    made.set(key, (t = { ...form, clean: WET.has(blow.matter) ? Math.min(form.clean, WET_CLEAN) : form.clean, glow: GLOWS[blow.matter], life: [form.life[0] * k, form.life[1] * k], falls: form.falls + (blow.tempo === 'settle' ? 1.2 : 0) }));
   }
   return t;
 }
@@ -61,6 +65,7 @@ export const FOE_BODY = {
   stamp: 2, // frames after it lands that a bite, a thrust or a grab leaves its mark: as it closes
   lights: 0.3, // the least glow of a track (`GLOWS`) whose blow lights what is about it: an ember, a mote, frost; a bare claw gives no light
   light: { least: 0.52, per: 0.14, most: 0.72 }, // ...and how wide that light is, of the blow's own radius: more for a larger body
+  slowMark: 4, // m/s: a stroke slower than this has drawn no track to speak of, and leaves its mark instead
   land: { touch: 0.05, slow: 1.6, again: 0.35, beside: 0.2, within: [14, 9] as readonly [number, number] }, // of its height over the ground that counts as come down; m/s; the seconds and the share of its height within which two hands come down as one; frames either side of the blow
   skirt: { from: 0.06, to: 0.3, up: 0.07, life: 0.6, lean: 1.5, solid: 0.6 }, // the low roll of dust it throws up, of its height
   crown: { from: 0.05, to: 0.17, up: 0.17, life: 0.55, lean: 0.6, foam: 0.34 }, // or, in water, the crown

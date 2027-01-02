@@ -557,9 +557,8 @@ export const SWING_TRAIL = {
   samples: 14, // the last few edges kept
   between: 4, // parts the ribbon is rounded into from one of them to the next
   life: 0.2, // seconds a sample lasts
-  alpha: 0.7, // how much of it there is when laid
+  alpha: 0.55, // its brightness when laid
   width: 0.45, // metres of the weapon's length, back from its point, that the ribbon spans
-  line: 0.1, sheen: 0.3, // the bright hair its point draws, of that width; and how much of its brightness the sheen behind it has
   color: [0.82, 0.86, 0.96] as readonly [number, number, number],
   lead: 2, tail: 3, // frames before the blow's first active frame and after its last that the edge is followed
 } as const;

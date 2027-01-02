@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, MODEL_RIM, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, HALF_SEEN, MODEL_RIM, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf, type BloodKind } from '../../data/gore';
 import type { Matter } from '../../data/impact';
@@ -22,6 +22,10 @@ import { UV_PER_TEXTURE } from '../textures';
 import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
 import { createWorldMaterial } from '../worldMaterial';
+import { VEIL_SOLID } from '../shaders/formRibbon';
+import { drawnHalf, halfSeen, veilsOverHalf } from '../halfSeen';
+import { softenVeils } from '../softVeils';
+import { veilDepth, wholeDepth } from '../veilDepth';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
 import type { Flesh } from './flesh';
 import { fleshPage, PAGE } from './fleshPage';
@@ -182,7 +186,8 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     if (swells(model)) m.defines = { ...m.defines, SKIN_SCALES: '' }; // (its rows' bones are four texels: a veil reads them as the body does)
     return m;
   };
-  const material = dress(!!form, page);
+  const half = !form && HALF_SEEN.has(model.id);
+  const material = half ? halfSeen(dress(false, page)) : dress(!!form, page);
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
   const morphed: Record<string, string> = (soft[0]?.length ?? 0) === 0 ? {} : morphNames(model)[0] === 'quiver' ? { SKIN_MORPHS: '', SKIN_QUIVER: '' } : { SKIN_MORPHS: '' }; // (a soft body's first morph its quiver: shaders/skin.ts)
   const more = morphTexels(model, MORPH_ROW); // its morphs past the fourth, from a texture (2026-12-12)
@@ -224,12 +229,17 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
     const { geo, row } = geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity);
+    if (ribbons) softenVeils(geo, half ? 'wind' : ribbons.layers.matter?.kind); // (bent about the body, and less and less there toward their sides)
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
     scene.add(mesh);
+    if (ribbons) mesh.add(veilDepth(geo, m));
+    if (ribbons?.form.some((n, k) => k % 3 === 0 && n >= VEIL_SOLID)) mesh.add(wholeDepth(geo, m));
+    if (half && ribbons) veilsOverHalf(mesh);
+    else if (half) drawnHalf(mesh, geo, m);
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
-    return { geo, row, mesh, tris: lod.tris };
+    return { geo, row, mesh, tris: geo.index!.count / 3 };
   };
   const reach = 1.4 * Math.max(...[0, 1, 2].map((i) => Math.max(Math.abs(model.box[i]!), Math.abs(model.box[i + 3]!)))) * Math.SQRT2; // how far from where it stands any of it may be, whatever it does
   const levels = (form ? [form.lod] : model.lods).map((lod, i) => level(lod, i, form, material));
@@ -290,6 +300,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       },
     });
     m.userData = { ...material.userData };
+    if (half) halfSeen(m);
     raws.set(key, m);
     return m;
   };
@@ -327,6 +338,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       mesh.name = `creature:${model.id}:${skin}:cut`;
       mesh.visible = false;
       scene.add(mesh);
+      if (half) drawnHalf(mesh, geo, material);
       const shade = new THREE.Mesh(geo, cast);
       shade.frustumCulled = reach !== null;
       const leave = castSilhouettes.enlist(shade, () => MODELS.shadows && geo.instanceCount > 0, false);

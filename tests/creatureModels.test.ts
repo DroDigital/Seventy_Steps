@@ -66,15 +66,17 @@ describe('the creatures that have a model', () => {
       const materials = new Set<THREE.ShaderMaterial>();
       scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) materials.add(o.material as THREE.ShaderMaterial); });
       expect(materials.size, asset).toBeGreaterThan(0);
+      let most = 0;
       for (const m of materials) {
         const defines = new Set(Object.keys(m.defines));
         const [drawn, placed] = [asks(m.fragmentShader, defines), asks(m.vertexShader, defines)];
-        expect(drawn.vectors, `${asset}: vectors`).toBeGreaterThan(150); // (the count found what is there)
+        most = Math.max(most, drawn.vectors);
         expect(drawn.vectors, `${asset}: vectors, ${[...defines].join(' ')}`).toBeLessThanOrEqual(LEAST.fragmentVectors);
         expect(drawn.samplers, `${asset}: samplers, ${[...defines].join(' ')}`).toBeLessThanOrEqual(LEAST.samplers);
         expect(placed.vectors, `${asset}: vectors that place it`).toBeLessThanOrEqual(LEAST.vertexVectors);
         expect(placed.samplers, `${asset}: samplers that place it`).toBeLessThanOrEqual(LEAST.samplers);
       }
+      expect(most, `${asset}: vectors`).toBeGreaterThan(150); // (the count found what is there: the body's own program; what lays only its depth asks for a handful, render/veilDepth.ts)
     }
   }, 60_000);
 
