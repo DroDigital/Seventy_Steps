@@ -205,6 +205,7 @@ export const DE_BLOWS: StoryTable = {
   curwen_pit_thing: {
     "Something in the pit reaches up a long way. Stand back from the rim.": "Etwas in der Grube greift weit herauf. Bleibt dem Rand fern.",
     "It thrashes about the pit's mouth. Be beyond its reach.": "Es schlägt um die Öffnung der Grube. Seid außer seiner Reichweite.",
+    "It leaps up its well and falls back across the brick with all its weight. Roll as it comes down, then strike.": "Es springt in seinem Schacht empor und fällt mit seinem ganzen Gewicht über den Ziegelrand zurück. Rollt, wenn es niedergeht, dann schlagt zu.",
   },
   wilbur_whateley: {
     "Two words of the book, spread apart. Guard them near him; further off they pass on either side.": "Zwei Worte aus dem Buch, auseinandergezogen. Blockt sie nah bei ihm; weiter weg ziehen sie links und rechts vorüber.",

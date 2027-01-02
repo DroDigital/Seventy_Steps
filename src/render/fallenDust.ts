@@ -11,7 +11,7 @@ import { tumblePuffs } from './footPuffs';
 import type { ParticleSpec, Particles } from './particles';
 import { knockReader, type Knock } from './physics/knocks';
 import { addRipple } from './seaRipples';
-import { waterOver } from './wading';
+import { waterOver } from '../systems/wet';
 import { wetness } from './wetness';
 
 const F = STEPS.fall;

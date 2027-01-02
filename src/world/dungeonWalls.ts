@@ -11,7 +11,7 @@ import { DUNGEON, LINK } from '../data/tuning';
 import type { Collider } from './colliders';
 import { floorRange, roomAt, type DoorLayout, type DungeonLayout } from './dungeonKit';
 import type { Part } from './dungeonParts';
-import { ABYSS, abyssOpening, wallFoot } from './abyssStair';
+import { ABYSS, abyssOpening, inGulf, wallFoot } from './abyssStair';
 import { DIRS } from './worldMap';
 
 export const glowOf = (v: Veil): 'purple' | 'magenta' => (v.minInsight !== undefined || v.minSeals !== undefined || v.met !== undefined ? 'purple' : 'magenta');
@@ -65,10 +65,12 @@ export function wallParts(d: DungeonLayout, out: Part[], pieces: HiddenPieceDef[
         const y0 = Math.min(lo - wallFoot(r), nlo - wallFoot(nb)); // (round 104: down the void beside a flight over it)
         const y1 = Math.max(hi + H, nb ? nhi + H : d.base + 1.2);
         const lane = r.def.kind === 'corridor' || nb?.def.kind === 'corridor'; // a wall on a corridor stays flush: its lane (and a trap's in it) keeps its full width
-        const seg = (a0: number, a1: number, b0: number, b1: number, look: 'wall' | 'grate' | 'none' = 'wall', thick = T, out0 = 0, solid = true): void => { // (`out0`: how far out of `r` its middle stands)
+        const gulf = inGulf(r, nb); // (2027-01-02: what bounds a place in the gulf of sleep holds a body, and is not drawn)
+        const seg = (a0: number, a1: number, b0: number, b1: number, as: 'wall' | 'grate' | 'none' = 'wall', thick = T, out0 = 0, solid = true): void => { // (`out0`: how far out of `r` its middle stands)
+          const look = gulf && as === 'wall' ? 'none' : as;
           const ax = [mx + p.x * a0 + n.x * (out0 - thick / 2), mx + p.x * a1 + n.x * (out0 + thick / 2)];
           const az = [mz + p.z * a0 + n.z * (out0 - thick / 2), mz + p.z * a1 + n.z * (out0 + thick / 2)];
-          out.push({ shape: 'box', look, solid, room: r.index, ...(!nb && { outer: side }), ...(lane && { finish: 'flush' as const }), min: { x: Math.min(...ax), y: b0, z: Math.min(...az) }, max: { x: Math.max(...ax), y: b1, z: Math.max(...az) } });
+          out.push({ shape: 'box', look, solid, room: r.index, ...(!nb && { outer: side }), ...(lane && { finish: 'flush' as const }), ...(look === 'none' && gulf && { gulf: true as const }), min: { x: Math.min(...ax), y: b0, z: Math.min(...az) }, max: { x: Math.max(...ax), y: b1, z: Math.max(...az) } });
         };
         const L = C / 2 + T / 2;
         const here = (o: DoorLayout): boolean => Math.abs(o.x - mx) < 0.01 && Math.abs(o.z - mz) < 0.01;
@@ -91,7 +93,7 @@ export function wallParts(d: DungeonLayout, out: Part[], pieces: HiddenPieceDef[
         const [wide, high] = arch ? [arch.width, arch.lintel] : [D, lintel];
         seg(-L, -wide / 2, y0, y1);
         seg(wide / 2, L, y0, y1);
-        if (arch) seg(-wide / 2, wide / 2, y0, door.level - ABYSS.foot); // under the steps' mass, the cross wall closes the void's ends
+        if (arch && !gulf) seg(-wide / 2, wide / 2, y0, door.level - ABYSS.foot); // under the steps' mass, the cross wall closes the void's ends
         if (door.link?.kind === 'drop') { // round 127: the ledge's face, from the lower floor to the doorway's sill...
           seg(-wide / 2, wide / 2, y0, door.level, 'wall', T / 2, door.link.to === r ? -T / 4 : T / 4, false); // ...drawn in the lower room's half of the wall (the upper floor runs to the wall's middle: their tops lie side by side, not one in the other)...
           seg(-wide / 2, wide / 2, y0, door.level, 'none'); // ...and solid through its whole thickness, so a body stepping past the wall's middle is put out on the lower side, and falls

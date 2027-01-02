@@ -11,7 +11,8 @@
  * `in` from just inside the way in toward the far wall, `back` from the far wall toward the way in, `up` from the middle at the roof,
  * `high` from a near corner under the roof across the room, `out` the dungeon's entrance from outside (once a dungeon), and
  * `p:u:v:h:tu:tv:th`, an eye at (u, v) `h` metres over the floor looking at (tu, tv, th). `--frames n` takes n pictures `--gap` ms
- * apart (what moves, moves between them). The pictures are 1280 x 720 with no HUD and no sanity distortion; a software renderer is
+ * apart (what moves, moves between them). `life:n` (2026-12-31) is the room's `n`th small life, from two metres off, and says the
+ * `p:` view it took. The pictures are 1280 x 720 with no HUD and no sanity distortion; a software renderer is
  * slow and flatter than a GPU. `--bright` adds light to the world's ambient and `--gain` multiplies the finished picture (a roofed room is
  * kept dark, world/gloom.ts, and is read by the lantern and its own lights): both are to see form by, never how it looks; say so where a
  * picture is shown. `--quick` makes less of the land about the eye and settles a view for less long, for pictures taken while a room is
@@ -85,6 +86,31 @@ const rooms = await page.evaluate(async (wants) => {
 lap('rooms found');
 if (!rooms.length) console.log('no room matches', wants.join(' '));
 
+/** The view (`p:...`) of the `n`th small life of room `r`, from two metres off on the side of the room's middle (render/roomLives.ts). */
+async function lifeIn(r, at, n) {
+  const [x, z] = at(0, 1 - r.half);
+  await blind(page, true);
+  await page.evaluate(async ({ x, z }) => {
+    const { teleport } = await import('/src/systems/checkpoints.ts');
+    teleport(window.game, { x, z, yaw: 0 });
+    window.game.ecs.c.health.get(window.game.player.id).immortal = true;
+    window.world.update(x, z, 300000);
+  }, { x, z });
+  await settle(page, page0.settle, gain);
+  const l = await page.evaluate(async ({ key, n }) => {
+    const { roomLives } = await import('/src/render/roomLives.ts');
+    const of = roomLives().get(key) ?? [];
+    return of.length ? { x: of[n % of.length].x, y: of[n % of.length].y, z: of[n % of.length].z, what: of[n % of.length].critter, many: of.length } : null;
+  }, { key: r.key, n });
+  if (!l) return console.log(`${r.key}: no small life keeps there`), '';
+  const [dx, dz] = [l.x - r.x, l.z - r.z];
+  const [u, v, y] = [dx * r.az - dz * r.ax, dx * r.ax + dz * r.az, l.y - r.floor];
+  const far = Math.hypot(u, v) || 1;
+  const view = 'p:' + [u - (u / far) * 2, v - (v / far) * 2, y + 0.3, u, v, y + 0.15].map((q) => q.toFixed(2)).join(':');
+  console.log(`${r.key}: a ${l.what}, ${n % l.many} of ${l.many}: ${view}`);
+  return view;
+}
+
 const outside = new Set();
 for (const r of rooms) {
   const at = (u, v) => [r.x + r.ax * v + r.az * u, r.z + r.az * v - r.ax * u]; // world/dungeonKit.ts roomPoint
@@ -95,7 +121,9 @@ for (const r of rooms) {
     up: [0, -h * 0.5, 1.6, 0, h * 0.3, r.height],
     high: [-h + 1.5, -h + 1.5, Math.min(r.height - 0.8, 6.5), h * 0.4, h * 0.4, 0.5],
   };
-  for (const view of views) {
+  for (let view of views) {
+    if (view.startsWith('life:')) view = await lifeIn(r, at, Number(view.slice(5)));
+    if (!view) continue;
     let eye, look, me;
     if (view === 'out') {
       if (outside.has(r.dungeon)) continue;

@@ -11,8 +11,8 @@ const chromium = pw.chromium ?? pw.default.chromium;
 const ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])];
 const launch = (more = []) => chromium.launch({ executablePath: process.env.CHROMIUM, args: [...ARGS, ...more] });
 
-/** The arena with `creature` in it, ready and blind. */
-export async function openFx(base, creature, { variant = '', width = 480, height = 270 } = {}) {
+/** The arena with `creature` in it, ready and blind; `scenes`: the game's scenes are played in it. */
+export async function openFx(base, creature, { variant = '', width = 480, height = 270, scenes = false } = {}) {
   const kept = process.env.FX_PAGE;
   const browser = kept ? await chromium.connectOverCDP(kept) : await launch();
   let page = kept && browser.contexts()[0]?.pages()[0];
@@ -43,10 +43,15 @@ export async function openFx(base, creature, { variant = '', width = 480, height
   if (!changed) {
     await page.goto(`${base}/?spawn=${creature}${variant ? `&variant=${variant}` : ''}&debug`);
     await ready(240000);
-    await page.waitForTimeout(1500);
+    // (the world is first drawn once its programs are made, which the processor takes half a minute for: until then a picture of it is empty)
+    await page.waitForFunction(() => window.pipeline.shot().getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0, null, { timeout: 240000, polling: 300 });
+    await page.waitForTimeout(500);
   }
-  await page.evaluate(() => {
+  await page.evaluate((scenes) => {
     document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
+    // a horror's arrival is a scene: nothing moves in it, whoever is held is let go, and the page, loaded again by an edit, plays it once more
+    if (!scenes) Object.defineProperty(window.game, 'cutscene', { configurable: true, get: () => false, set() {} });
+    window.fxlab.target(null); // (what the last run aimed it at is not here)
     window.settings.fxCap = 0;
     window.settings.resolution = 1;
     const r = window.pipeline.renderer;
@@ -59,7 +64,7 @@ export async function openFx(base, creature, { variant = '', width = 480, height
       r.render = () => {};
     };
     r.render = () => {};
-  });
+  }, scenes);
   return { page, close: () => browser.close() }; // (one that is kept is only let go of)
 }
 
