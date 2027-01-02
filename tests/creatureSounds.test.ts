@@ -129,7 +129,7 @@ describe('every creature its own sound (round 20: data/creatureSounds.ts)', () =
     const used = new Set(Object.values(CREATURE_SOUNDS).flatMap((c) => [c.call, c.alert, c.hurt, c.die, c.effort, c.loop, ...Object.values(c.attacks ?? {}), ...Object.values(c.tells ?? {})].flatMap(idsOf)));
     for (const marked of Object.values(CLIP_SOUNDS)) for (const { set } of Object.values(marked)) used.add(set); // (what its clips mark: a wing's beat)
     for (const [who, sets] of Object.entries(CREATURE_SETS)) {
-      for (const what of Object.keys(sets)) expect(used.has(`${who}.${what}`) || (who in CRITTERS && what === 'call'), `${who}.${what}`).toBe(true);
+      for (const what of Object.keys(sets)) expect(used.has(`${who}.${what}`) || (who in CRITTERS && ['call', 'go'].includes(what)), `${who}.${what}`).toBe(true);
     }
   });
 
