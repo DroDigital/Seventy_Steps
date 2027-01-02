@@ -13,7 +13,7 @@
 import { unpackValues } from './pack';
 
 /** The bake's version: raised when what it writes changes, so every shape must be baked again (tests/hurtShapes.test.ts). */
-export const HURT_BAKE = 2;
+export const HURT_BAKE = 3;
 
 /** Metres from a child bone's joint (in the rest pose, for a body up to two metres; in proportion for a taller one) a capsule's far end may stand to follow that joint. */
 export const JOINED = 0.01;
@@ -31,6 +31,25 @@ export function farBones(bones: readonly { parent: number; at: readonly number[]
   });
 }
 
+/**
+ * An end of a capsule that goes as the skin about it goes: the bones that carry it, each by its share and with the place at rest it carries (the middle of what it carries of that
+ * skin, so that the end stays amid it however the bones turn against one another), and how far each morph at its full weight moves it.
+ */
+export type CarriedEnd = readonly [
+  bones: readonly (readonly [bone: number, share: number, x: number, y: number, z: number])[],
+  morphs?: readonly (readonly [morph: number, x: number, y: number, z: number])[],
+];
+
+/**
+ * What the bake made of a great adversary's own capsules (2027-01-02; tools/creatures/body_fit.mjs, docs/BOSS_SOLID.md), so that they are where its skin is as far up as the
+ * investigator can meet it. Its shape's `caps` are its model's, less those that are gone, and then those filled in; render/models/bodyCapsules.ts poses them.
+ */
+export interface HurtBody {
+  slim: Readonly<Record<number, number>>; // those of its model's that stood out into the air, by their place in it: the radius each has instead, 0 for one that is gone
+  fit: readonly (readonly [part: number, named: number, radius: number, near: CarriedEnd, far: CarriedEnd])[]; // those filled in where its skin had none: of which part's skin, and as which part each is struck
+  limbs: readonly string[]; // the names, after the model's own parts', of limbs that its maker cut in one with another part
+}
+
 export interface HurtData {
   id: string;
   v: number; // the bake's own version
@@ -46,6 +65,7 @@ export interface HurtData {
   caps: readonly (readonly [part: number, radius: number])[];
   borrows: Readonly<Record<string, string>>;
   clips: Readonly<Record<string, readonly [frames: number, hit0: number, hit1: number, at: number]>>; // hit0/hit1: its strike markers, -1 for none
+  body?: HurtBody; // a great adversary's: what was made of its model's capsules
   size: number; // how many numbers `data` holds
   data: string;
   keep?: string; // it keeps the capsule, and why (data/hurt/policy.ts): nothing else is baked
@@ -83,7 +103,7 @@ export function readShape(d: HurtData): HurtShape {
     let o = start;
     for (let c = 0; c < d.caps.length; c++) {
       at[c] = o;
-      o += 1 + values[o] * 7;
+      o += 1 + (values[o] > 0 ? values[o] * 7 : values[o] * -8); // (below nought: so many keys with the radius as the seventh number of each)
     }
     clips.set(name, { frames, hit0, hit1, at });
   }
@@ -102,7 +122,9 @@ export function capsulesAt(s: HurtShape, clip: HurtClip, frame: number, out: Flo
   const f = Math.min(Math.max(frame, 0), clip.frames) * s.sub;
   for (let c = 0; c < clip.at.length; c++) {
     const o = clip.at[c];
-    const n = v[o];
+    const own = v[o] < 0; // its bone swells in this clip, and it with it
+    const n = Math.abs(v[o]);
+    const wide = own ? 7 : 6;
     let lo = 0;
     let hi = n - 1;
     while (hi - lo > 1) {
@@ -112,11 +134,11 @@ export function capsulesAt(s: HurtShape, clip: HurtClip, frame: number, out: Flo
     }
     const span = v[o + 1 + hi] - v[o + 1 + lo];
     const k = span > 0 ? Math.min(Math.max((f - v[o + 1 + lo]) / span, 0), 1) : 0;
-    const a = o + 1 + n + lo * 6;
-    const b = o + 1 + n + hi * 6;
+    const a = o + 1 + n + lo * wide;
+    const b = o + 1 + n + hi * wide;
     const w = c * 7;
     for (let i = 0; i < 6; i++) out[w + i] = (v[a + i] + (v[b + i] - v[a + i]) * k) * s.q;
-    out[w + 6] = s.radius[c];
+    out[w + 6] = own ? (v[a + 6] + (v[b + 6] - v[a + 6]) * k) * s.q : s.radius[c];
   }
 }
 

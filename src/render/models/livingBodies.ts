@@ -10,7 +10,6 @@
 import type { Entity } from '../../core/ecs';
 import { bodyOf } from '../../data/bodies';
 import { motionOf } from '../../data/motion/bossMotion';
-import { farBones } from '../../data/hurt/shape';
 import { assetAt } from '../../data/modelAssets';
 import type { Variant } from '../../data/registry';
 import type { EntityDef } from '../../data/schema';
@@ -22,73 +21,15 @@ import { actBegins } from '../../systems/fightPhase';
 import type { DrawnBodies } from '../../systems/drawnPose';
 import { roomOf } from '../../systems/squeeze';
 import { seaTimeOf } from '../../systems/waterFall';
-import { beyondOf, pastSill } from './modelBeyond';
+import { capsulesDrawn, capsulesOf } from './bodyCapsules';
 import type { CreatureModel } from './modelFormat';
 import { LEAPT, livingChains, livingPlayer, playInput, seedOf, type Standing } from './modelLiving';
 import { loadedModel } from './modelLoad';
-import { morphNames } from './modelMorphs';
 import type { ModelPlayer } from './modelPlayer';
-import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, pointOn, type ChainState, type Pose, type PoseScratch } from './modelPose';
+import { bonesBetween, boneMatrices, copyPose, createPose, createScratch, mixPose, type ChainState, type Pose, type PoseScratch } from './modelPose';
 import { createPress, type Press } from './modelSqueeze';
 import { swarmOf } from './modelSwarm';
 import { MODELS, showsModel } from './modelSwitch';
-
-type Point = readonly [x: number, y: number, z: number];
-interface Caps {
-  near: readonly (readonly [bone: number, at: Point])[]; // each capsule's two ends, and the bone that carries each
-  far: readonly (readonly [bone: number, at: Point])[];
-  radius: readonly number[];
-  part: readonly number[];
-  hides: readonly { morph: number; caps: readonly number[]; into: number }[];
-}
-const known = new WeakMap<CreatureModel, Caps>();
-
-/** A model's capsules as the bake of its hurt shape reads them (tools/creatures/hurt_bake.mjs): the bone that poses each one's far end, and what a morph puts away. */
-function capsOf(model: CreatureModel): Caps {
-  let k = known.get(model);
-  if (k) return k;
-  const all = model.parts.flatMap((p) => p.capsules);
-  const part = model.parts.flatMap((p, i) => p.capsules.map(() => i));
-  const names = part.map((i) => model.parts[i].name);
-  const ends = farBones(model.bones, all, model.height);
-  const hides = Object.entries((model.meta.hides ?? {}) as Record<string, { parts: string[]; into: string }>).map(([morph, { parts, into }]) => ({
-    morph: morphNames(model).indexOf(morph), caps: names.flatMap((name, i) => (parts.includes(name) ? [i] : [])), into: names.indexOf(into),
-  }));
-  k = { near: all.map((c) => [c[0], [c[1], c[2], c[3]]]), far: all.map((c, i) => [ends[i], [c[4], c[5], c[6]]]), radius: all.map((c) => c[7]), part, hides };
-  known.set(model, k);
-  return k;
-}
-
-const [A, B] = [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }];
-
-/** A ball in the middle of capsule `into`: where what is put away in it is. */
-function away(out: Float32Array, i: number, into: number): void {
-  for (let k = 0; k < 6; k++) out[i * 7 + k] = (out[into * 7 + (k % 3)] + out[into * 7 + 3 + (k % 3)]) / 2;
-}
-
-/** Every part's capsules as the bones have them, in the order and by the rules of its hurt shape, seven floats each, into `out`. What is put away in the pose, or stands past an opening's sill, is in the middle of what holds it. */
-export function capsulesDrawn(model: CreatureModel, pose: Pose, mats: Float32Array, scale: number, out: Float32Array = new Float32Array(capsOf(model).part.length * 7)): Float32Array {
-  const { near, far, radius, part, hides } = capsOf(model);
-  for (let i = 0; i < part.length; i++) {
-    pointOn(mats, 0, near[i][0], near[i][1], A);
-    pointOn(mats, 0, far[i][0], far[i][1], B);
-    const o = i * 7;
-    [out[o], out[o + 1], out[o + 2], out[o + 3], out[o + 4], out[o + 5]] = [A.x, A.y, A.z, B.x, B.y, B.z];
-    out[o + 6] = radius[i] * scale;
-  }
-  for (const { morph, caps, into } of hides) if (pose.morph[morph] >= 0.5) for (const i of caps) away(out, i, into);
-  const opening = beyondOf(model);
-  if (!opening) return out;
-  pointOn(mats, 0, opening.frame, [0, 0, 0], A);
-  pointOn(mats, 0, opening.frame, [0, 0, 1], B);
-  const long = ((B.x - A.x) ** 2 + (B.y - A.y) ** 2 + (B.z - A.z) ** 2) || 1;
-  const deep = (o: number): number => ((out[o] - A.x) * (B.x - A.x) + (out[o + 1] - A.y) * (B.y - A.y) + (out[o + 2] - A.z) * (B.z - A.z)) / long;
-  const into = part.indexOf(opening.into);
-  for (let i = 0; i < part.length; i++) {
-    if (pastSill(opening, opening.parts[part[i]], deep(i * 7)) && pastSill(opening, opening.parts[part[i]], deep(i * 7 + 3))) away(out, i, into);
-  }
-  return out;
-}
 
 /** How a body stands at one moment. */
 interface Stood { pose: Pose; bones: PoseScratch; mats: Float32Array; x: number; y: number; z: number; time: number }
@@ -184,7 +125,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
     const marks: Living['marks'] = [];
     const b: Living = {
       model, def, player: livingPlayer(model, bodyOf(def).height, seed), chains: livingChains(model, seed), press: def.squeeze && createPress(model, def.squeeze), was: stood(n), now: stood(n), pose: createPose(n),
-      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
+      x: Infinity, z: 0, yaw: 0, frame: -Infinity, caps: new Float32Array(capsulesOf(model).part.length * 7), voice: had?.voice ?? 0, marks,
       mark: (name, clip, rest) => void marks.push({ name, clip, rest, at: b.now.time }),
     };
     if (fight && fight.phase > 0 && fight.phasedAt !== undefined) b.player.act('phase', begun(e), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
@@ -247,7 +188,7 @@ export function livingBodies(g: Game, modelOf: (asset: string) => CreatureModel 
       b.frame = g.frame;
       const { caps, model, now } = b;
       const scale = bodyOf(b.def).height / model.height;
-      capsulesDrawn(model, now.pose, now.mats, scale, caps);
+      capsulesDrawn(model, now.pose, now.mats, scale, [b.player.state, b.player.state.act], caps);
       // in its own frame, and its model's metres, as its hurt shape is
       const [sin, cos] = [Math.sin(at.yaw), Math.cos(at.yaw)];
       for (let o = 0; o < caps.length; o += 7) {

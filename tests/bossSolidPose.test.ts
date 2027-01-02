@@ -43,7 +43,7 @@ function apart(key: string, hz: number, frames: number, bare = false): { mean: n
   return { mean: means.reduce((s, v) => s + v, 0) / means.length, most, part: means.indexOf(most) };
 }
 
-const DRAWN = FIGHTS.filter(({ key }) => !['colour_out_of_space', 'the_unnamable'].includes(key)).map((f) => f.key); // (those two have no parts to be met at: data/hurt/policy.ts)
+const DRAWN = FIGHTS.filter(({ key }) => key !== 'colour_out_of_space').map((f) => f.key); // (that one has no parts to be met at: data/hurt/policy.ts)
 
 describe('where each part of a horror is solid is where it is drawn', () => {
   it.each(DRAWN)('%s', (key) => {

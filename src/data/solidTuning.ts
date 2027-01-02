@@ -70,6 +70,12 @@ export const isLimb = (part: string, radius: number): boolean => LIMB.test(part)
 /** Limbs of one kind go together: the arm with the hand that strikes, on its own side; the tail with the coil it ends. */
 const KIN = [/^(arm|fore[LR]|hand|sleeve|mitten|claw|paw|elbow|fist|shoulder|foreleg|forefoot|forepaw|foreclaw)/, /^(thigh|shin|foot|leg|hind|haunch|hoof)/, /^(head|jaw|face|maw|mask|neck|snout|throat|proboscis|tongue|hood|cleft|beak)/, /^(tail|rattle|coil)/];
 const CORE = /^(mass|body|belly|hips|chest|breast|torso|robe|mantle|cloud|core|root$|rim|domes|stone|cloth|shroud|cape|cloak|coat|womb|globe|middle|vapour|column|rump|back|plate)/;
+const WINGED = /^wing.*?([LR])\d*$/;
+/**
+ * The name of its own by which a limb is met that its maker cut in one with the trunk (Lilith's wings are drawn with her chest, and only their bones say what they are): what hangs on `bone`
+ * of `part`; undefined where the part's name says it. Read by the bake (tools/creatures/hurt_bake.mjs).
+ */
+export const ownLimb = (part: string, bone: string): string | undefined => (CORE.test(part) && WINGED.test(bone) ? `wing${WINGED.exec(bone)![1]}` : undefined);
 const side = (part: string): string => /[a-z_]([LR])\d*$/.exec(part)?.[1] ?? '';
 
 /**
@@ -86,8 +92,7 @@ export function strikesWith(part: string, by: string | undefined, parts: readonl
   return told.includes(part) || told.some((t) => KIN.some((k) => k.test(t) && k.test(part)) && (!side(t) || !side(part) || side(t) === side(part)));
 }
 
-/** Bodies with no parts to be met at (data/hurt/policy.ts: light, vapour, a thing never seen whole) are met as one upright round; these at another breadth than their own, metres: as far out as they are drawn at a man's height, in the mean of all sides. */
+/** A body with no parts to be met at (data/hurt/policy.ts: light, vapour) is met as one upright round; these at another breadth than their own, metres: as far out as they are drawn at a man's height, in the mean of all sides. */
 export const ROUNDS: Readonly<Record<string, number>> = {
-  the_unnamable: 1.5, // (drawn 1.2 to 1.75 metres out: its shimmer, and what of it shows as it strikes)
   colour_out_of_space: 1.6, // (1.5 to 1.7: the column and what streams about it)
 };

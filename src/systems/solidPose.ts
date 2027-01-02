@@ -13,7 +13,7 @@ import { SIM } from '../data/tuning';
 import { aloftLift } from './aloft';
 import { hoverOf, type Body, type Game } from './components';
 import { stepDrawn } from './drawnPose';
-import { hurtPose, shapeOf, stand } from './hurtParts';
+import { hurtPose, solidShapeOf, stand } from './hurtParts';
 import { standsAt, turnApart } from './placed';
 import { roomOf } from './squeeze';
 import { pressCaps } from './squeezeLimbs';
@@ -49,7 +49,7 @@ interface Kept extends SolidParts {
 const kept = new WeakMap<Body, Kept>();
 
 function create(body: Body): Kept {
-  const s = shapeOf(body);
+  const s = solidShapeOf(body);
   const n = s ? s.radius.length : 1;
   const kind = new Uint8Array(n);
   const tall = s ? body.height / s.height : 1;
@@ -65,7 +65,7 @@ export function strikersOf(body: Body, move: string): Uint8Array {
   const key = `${body.hurt} ${move}`;
   let on = blows.get(key);
   if (!on) {
-    const s = shapeOf(body);
+    const s = solidShapeOf(body);
     const k = s ? body.height / s.height : 1;
     on = new Uint8Array(s ? s.radius.length : 1);
     if (s) for (let i = 0; i < on.length; i++) on[i] = strikesWith(s.parts[s.part[i]], OWN_SPECS[move]?.by, s.parts, s.radius[i] * k) ? 1 : 0;
