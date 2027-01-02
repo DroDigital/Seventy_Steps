@@ -16,6 +16,8 @@ import { skinned, turned } from '../turned';
 import { between, UP } from './handy';
 
 const [DEEP, SHADE, SNOW, WHITE] = [hex('#2c4066'), hex('#6d84ae'), hex('#c2d0e6'), hex('#f3f7fd')];
+/** Snow as it lies, which has hardly a colour of its own: the moon gives it its blue, and a lantern its gold (a lamp's hue is only taken by what is nearly white). */
+const [LOW, HOLLOW, LAIN, CLEAN] = [hex('#64749a'), hex('#8490aa'), hex('#bfc8d8'), hex('#eceff4')];
 const [BLACKICE, SEA, GLASS] = [hex('#0f1d30'), hex('#2d5672'), hex('#9cc4d4')];
 const [NIGHT, BASALT, GREY] = [hex('#121318'), hex('#2e313b'), hex('#6a6f7c')];
 const [ASHEN, OCHRE, GOLD] = [hex('#98a096'), hex('#8c5a26'), hex('#d69a45')];
@@ -27,7 +29,7 @@ const DOWNWIND = v(0, 0, 1);
 const ACROSS = v(1, 0, 0);
 
 const SIZES = {
-  snow: [256, 256], ridges: [512, 128], vane: [128, 256], vanes: [256, 256], star: [128, 128], stars: [256, 256], hoar: [256, 256], hoarfrost: [256, 128],
+  snow: [256, 256], drifted: [256, 256], ridges: [512, 128], vane: [128, 256], vanes: [256, 256], star: [128, 128], stars: [256, 256], hoar: [256, 256], hoarfrost: [256, 128],
   ice: [256, 256], edge: [128, 128], glaze: [256, 256], rafted: [256, 128], hood: [128, 256], hoods: [256, 256], basalt: [256, 256], rimed: [256, 256], fangs: [128, 256], splinters: [256, 256],
   lichens: [256, 256], film: [128, 256], bark: [128, 256], fan: [256, 256], palms: [256, 256], dots: [256, 256], coat: [128, 256],
 } as const;
@@ -70,7 +72,7 @@ function crystals(p: Pen, r: Rng, many: number, foot: number, open: number, long
     const high = p.h * between(r, long[0], long[1]) * (1 - 0.2 * Math.abs(way));
     const at: Point = [p.w / 2 + foot * (r() * 2 - 1), -3];
     const half = wide * between(r, 0.6, 1.2);
-    p.stroke([at, [at[0] + Math.sin(way) * high, at[1] + Math.cos(way) * high]], (t) => half * (t < 0.72 ? 0.7 + 0.42 * t : 1.0 * (1 - t) * 3.6), (t, s) => lit(mixed(mixed(SHADE, SNOW, 0.35 + t), mixed(SNOW, WHITE, t), ramp(0, 0.6, t)), (0.66 + 0.42 * front) * (Math.abs(s) > 0.66 ? 1.2 : s > 0 ? 0.98 : 0.8)));
+    p.stroke([at, [at[0] + Math.sin(way) * high, at[1] + Math.cos(way) * high]], (t) => half * (t < 0.72 ? 0.7 + 0.42 * t : 1.0 * (1 - t) * 3.6), (t, s) => lit(mixed(mixed(HOLLOW, LAIN, 0.35 + t), mixed(LAIN, CLEAN, t), ramp(0, 0.6, t)), (0.66 + 0.42 * front) * (Math.abs(s) > 0.66 ? 1.2 : s > 0 ? 0.98 : 0.8)));
   }
 }
 
@@ -92,7 +94,16 @@ function paint(b: Brush): void {
   b.wither = SHADE;
   painted(b, 'snow', (x, y) => { // ribbed along the wind (up the cell), and at the crest (its middle) hard and white
     const rib = clouds(x * 1.1 + 5 * Math.sin(y / 40), y * 0.16, 11, 3);
-    return [lit(mixed(mixed(SHADE, SNOW, 0.62 + 0.5 * rib), WHITE, 0.5 * ramp(0.5, 0.85, rib)), 0.9 + 0.14 * cloud(x, y, 5, 7)), 1];
+    return [lit(mixed(mixed(HOLLOW, LAIN, 0.62 + 0.5 * rib), CLEAN, 0.5 * ramp(0.5, 0.85, rib)), 0.9 + 0.14 * cloud(x, y, 5, 7)), 1];
+  });
+  painted(b, 'drifted', (x, y) => { // the same, cut by the wind: fine ribs, steps across them, and its edges blown out into streaks, so that it lies in the snow about it and not upon it
+    const rib = 0.5 + 0.72 * (clouds(x * 1.25 + 7 * Math.sin(y / 46), y * 0.11, 10, 23) - 0.5);
+    const step = ramp(0.3, 0.02, (y * 0.021 + 1.1 * clouds(x, y, 40, 25)) % 1);
+    const edge = Math.min(x, 255 - x) / 256 - 0.115 * cloud(x * 0.4, y * 0.05, 1, 27) - 0.03 * clouds(x, y * 0.2, 9, 29);
+    const tail = (256 - y) / 256 - 0.34 * cloud(x * 0.36, 7, 1, 31) * ramp(0.1, 1, y / 256);
+    const up = (x < 164 ? x / 164 : (255 - x) / 91) * (1 - 0.5 * ramp(0.5, 1, y / 256)); // (its feet and its tail are of the snow they lie on; its crest, which is at 0.64 of its breadth, is clean)
+    const own = mixed(mixed(LOW, HOLLOW, ramp(0.06, 0.5, up + 0.3 * (rib - 0.5))), mixed(LAIN, CLEAN, rib), ramp(0.3, 0.95, up + 0.5 * (rib - 0.5)));
+    return edge < 0 || tail < 0 ? null : [lit(own, (0.9 + 0.12 * cloud(x, y, 4, 33)) * (1 - 0.16 * step)), 1];
   });
   painted(b, 'ridges', (x, y) => { // ranks of them from the side, one before another: each a long back, hard and white on its crest, and blue under its nose
     for (let rank = 0; rank < 4; rank++) {
@@ -103,7 +114,7 @@ function paint(b: Brush): void {
       const high = (30 + 74 * own) * (0.5 + 0.16 * rank) * ramp(0, 0.16 + 0.1 * own, t) * (1 - t) ** 0.7 + 6 * cloud(x, rank * 40, 21, 5);
       const at = high - y;
       if (at < 0) continue;
-      return [lit(mixed(mixed(SHADE, SNOW, ramp(0.02, 0.3, t) * 0.8 + 0.1 * rank), WHITE, 0.8 * ramp(6, 1, at) + 0.12 * clouds(x * 0.3, y * 2, 12, 9)), 0.8 + 0.07 * rank), 1];
+      return [lit(mixed(mixed(HOLLOW, LAIN, ramp(0.02, 0.3, t) * 0.8 + 0.1 * rank), CLEAN, 0.8 * ramp(6, 1, at) + 0.12 * clouds(x * 0.3, y * 2, 12, 9)), 0.8 + 0.07 * rank), 1];
     }
     return null;
   });
@@ -125,7 +136,7 @@ function paint(b: Brush): void {
     const [x, k0] = [r() * 256, 0.62 + 0.46 * (k / 90)];
     const way = between(r, -0.5, 0.5);
     const long = 128 * between(r, 0.4, 0.96) * (1 - 0.35 * (k / 90));
-    hoarfrost.stroke([[x, -3], [x + Math.sin(way) * long, Math.cos(way) * long]], (t) => 4.4 * (t < 0.7 ? 0.8 : (1 - t) * 2.7), (t, s) => lit(mixed(mixed(SHADE, SNOW, 0.5 + t), WHITE, ramp(0.3, 1, t)), k0 * (s > 0.5 ? 1.16 : 0.94)));
+    hoarfrost.stroke([[x, -3], [x + Math.sin(way) * long, Math.cos(way) * long]], (t) => 4.4 * (t < 0.7 ? 0.8 : (1 - t) * 2.7), (t, s) => lit(mixed(mixed(HOLLOW, LAIN, 0.5 + t), CLEAN, ramp(0.3, 1, t)), k0 * (s > 0.5 ? 1.16 : 0.94)));
   }
   painted(b, 'ice', (x, y) => { // old ice, blue from within, with the white of what has cracked in it
     const c = cells(x + 9 * cloud(x, y, 22, 3), y + 9 * cloud(x, y, 22, 5), 58, 7, 0.95);
@@ -259,7 +270,7 @@ function ridge(b: Sprout, r: Rng, level: Level_, at: V3, high: number, long: num
     const x = (crest - u) * 2 * half * (1 + 0.1 * Math.sin(w * 9 + own + u * 5)) + sway * w * w * long * 0.3;
     const over = (1 - w) ** 6 * c * high * 0.9;
     return plus(at, v(x, -0.05 + up(w) * e, -0.14 * long + w * long - over));
-  }, { cell: 'snow', flex: 0, up: 0.5, light: (u, w) => k * (u > crest + 0.01 ? 0.6 + 0.34 * (1 - u) / (1 - crest) * 0.4 + 0.3 * w : 0.88 + 0.24 * (u / crest) ** 2 * (1 - 0.6 * w)) });
+  }, { cell: 'drifted', flex: 0, up: 0.5, light: (u, w) => k * (u > crest + 0.01 ? 0.66 + 0.14 * w : 0.8 + 0.26 * (u / crest) ** 2 * (1 - 0.6 * w)) });
 }
 
 /** Sastrugi: the one thing the plateau is covered with. */
@@ -299,10 +310,10 @@ const frostflower: Form = {
 const hoar: Form = {
   variants: [6, 4, 3], bows: true, uneven: 0.06,
   make(b, level, r) {
-    const [n, half] = [[4, 0.66], [3, 1.1], [2, 2.6]][level] as [number, number];
+    const [n, half] = [[5, 1.05], [3, 1.45], [2, 2.9]][level] as [number, number];
     for (let k = 0; k < n; k++) {
       const turn = (k / n) * Math.PI + r() * 0.6;
-      b.card(plus(v(0, -0.05, 0), bearing(turn * 2), level === 2 ? 0.3 : 0.24), level === 2 ? turn : turn - 0.3, between(r, 0.74, 1.04), -between(r, 0.05, 0.3), half * between(r, 0.86, 1.14), level === 2 ? 'hoarfrost' : 'hoar', 1, { ...STILL, light: [0.88, 1.12] }, (r() - 0.5) * 0.4);
+      b.card(plus(v(0, -0.05, 0), bearing(turn * 2), [0.5, 0.42, 0.3][level]!), level === 2 ? turn : turn - 0.3, between(r, 0.74, 1.04), -between(r, 0.05, 0.3), half * between(r, 0.86, 1.14), level === 2 ? 'hoarfrost' : 'hoar', 1, { ...STILL, light: [0.5, 0.94] }, (r() - 0.5) * 0.4);
     }
   },
 };

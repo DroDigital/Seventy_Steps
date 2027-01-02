@@ -68,7 +68,7 @@ export const MOUNTAINS: Planting = {
     },
     { // the trodden way, kept open between two banks
       id: 'verge', weight: 2.4, likes: { road: [-0.5, 0.2, 3.4, 4.8] },
-      floor: [snow(0.24), hoar(0.4, 0.26, 0.7), flowers(0.16, 0.5), snow(0.2)],
+      floor: [snow(0.26), hoar(0.48, 0.26, 0.9), snow(0.26)],
       by: { of: 'road', from: 0.4, to: 4.6 },
       runs: [
         [snow(0.12), ridges(0.46, 0.36, 0.5), snow(0.1), rime(0.32, 0.7, 0.46)],
