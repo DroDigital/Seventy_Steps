@@ -5,7 +5,7 @@
  */
 
 import { DUNGEON_VOICES, HALL, HALL_VOICES, SOAK_OF, SOAKS, type HallVoice, type SoakId } from '../../data/hallVoices';
-import { HALL_VAULTS } from '../../data/hallVaults';
+import { vaultNamed } from '../../data/hallVaults';
 import { DUNGEON } from '../../data/tuning';
 import { kitOfRoom, type DungeonLayout, type RoomLayout } from '../../world/dungeonKit';
 import { drawHall, type HallSpec } from './hallImpulse';
@@ -35,7 +35,7 @@ export function roomVoice(d: DungeonLayout, r: RoomLayout, boss: string | null):
   const id = d.def.id;
   const whole = DUNGEON_VOICES[id];
   const own = boss ? HALL_VOICES[boss] : undefined;
-  const vault = boss ? HALL_VAULTS[boss] : undefined;
+  const vault = vaultNamed(boss ? { boss: [boss] } : r.def);
   const open = kit.roof === 'open';
   const sunk = r.def.kind === 'pit' || r.def.kind === 'well' || r.def.kind === 'bridge';
   const [w, l] = [r.rect.x1 - r.rect.x0, r.rect.z1 - r.rect.z0];
