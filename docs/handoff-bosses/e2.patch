@@ -5278,14 +5278,14 @@ index 5a7cc1e97..89b2b0b58 100644
    high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
  } as const;
 diff --git a/src/data/motion/strewnTuning.ts b/src/data/motion/strewnTuning.ts
-index 3e6593725..d1eccaad2 100644
+index 3e6593725..86e607e29 100644
 --- a/src/data/motion/strewnTuning.ts
 +++ b/src/data/motion/strewnTuning.ts
 @@ -25,6 +25,7 @@ export const STREWN = {
    skids: 0.55, // how much of the way it still went as it came down it has left a frame later
    clears: 0.32, // how high it is carried over the ground, of what it still has to go along it...
    skims: 0.12, // ...or of what it goes in so many seconds at the pace it has, if that is more: what goes quickly does not sweep the ground
-+  stiff: { much: 0.5, passes: 4, from: 0.06, takes: 0.15 } as const, // flesh is stiff: how much of the way to what its neighbours are off their clip's place by a joint off the ground is brought, how many times over; from how quick a going on (heights a second) it is all of that, and in how long
++  stiff: { much: 0.12, passes: 2, from: 0.06, takes: 0.15 } as const, // flesh is stiff: how much of the way to what its neighbours are off their clip's place by a joint off the ground is brought, how many times over; from how quick a going on (heights a second) it is all of that, and in how long
    wrings: 0.2, // seconds in which it is turned about its own length as its clip has it
    settles: 0.05, // and in which one that came down is quite down
    sways: 720 * DEG, // how fast a link whose clip has it under the ground may be turned round over that, a second
@@ -7003,25 +7003,61 @@ index 7f1a0c449..9dd5fd576 100644
    });
  }
 diff --git a/src/render/models/life/strewn.ts b/src/render/models/life/strewn.ts
-index 712cdd08c..3fe098a1a 100644
+index 712cdd08c..b050c0eca 100644
 --- a/src/render/models/life/strewn.ts
 +++ b/src/render/models/life/strewn.ts
-@@ -371,6 +371,15 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
-             X[o + 2] -= side * arm.way[0];
-           } else X[o + 1] += one.step.up * Math.sin(Math.PI * u) * smooth(3 * s) * (0.35 + 0.65 * s);
+@@ -59,6 +59,7 @@ interface Lying {
+   step: Step | null;
+   alone: number; // the one joint of it that is down at the ground, which may not lie there alone; nought: there is none
+   clear: Float32Array; // ...and how high over it each is carried for that, metres
++  free: Float32Array; // how long each joint has been off the ground: nought as it leaves that, one a little later
+   home: number; // how far to its side of where its clip has it it was last laid on purpose, metres
+ }
+ 
+@@ -99,7 +100,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+   const most = Math.max(...arms.map((a) => a.bones.length)) + 1;
+   const three = (): Float32Array => new Float32Array(most * 3);
+   const all = arms.map((arm): Lying => ({
+-    arm, down: new Uint8Array(most), at: three(), vel: three(), to: three(), pace: three(), was: three(), goes: three(), turn: new Float32Array(most * 4), heads: new Float32Array(most), lain: false, alone: 0, clear: new Float32Array(most), drawn: 1, sharp: false, step: null, home: 0,
++    arm, down: new Uint8Array(most), at: three(), vel: three(), to: three(), pace: three(), was: three(), goes: three(), turn: new Float32Array(most * 4), heads: new Float32Array(most), lain: false, alone: 0, clear: new Float32Array(most), drawn: 1, sharp: false, step: null, free: new Float32Array(most), home: 0,
+   }));
+   const ring = arms.map((_, i) => i).sort((a, b) => Math.atan2(...arms[a].way) - Math.atan2(...arms[b].way)); // as they lie round it
+   const place = arms.map((_, i) => ring.indexOf(i));
+@@ -117,6 +118,7 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+   let stepped = 0; // seconds since one last took a step of its own
+   let felt = 0; // how many times one has felt about it
+   let waits = 1; // seconds until one does
++  let stiff = 0; // how stiff they are: as he goes, and not as he sits
+ 
+   /** How high `stand` has each joint of `arm` over its place on the ground, into `out`. */
+   const heights = (arm: Arm, stand: Stand, out: Float32Array): void => {
+@@ -262,6 +264,8 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+       let up = 0; // how many of them are off the ground
+       let [needy, need] = [-1, 1];
+       stepped += dt;
++      const goes = (Math.hypot(left, ahead) + Math.abs(spin) * 0.5 * height) / height; // heights a second, as its arms go over the ground
++      stiff += ((act ? 0 : smooth(goes / STREWN.stiff.from)) - stiff) * near(STREWN.stiff.takes * root, dt);
+       all.forEach((one, i) => {
+         const { arm, down, at, vel, to, pace, was, goes, turn } = one;
+         const { bones: list, long, reach } = arm;
+@@ -427,6 +431,17 @@ export function createStrewn(model: CreatureModel, which: RegExp, root: number,
+           pulled(at, vel, pace, o, 1, 1, by, lands[j], soon, dt); // (it is picked up, and is let down, whatever way it goes over the ground)
+           X[o + 1] = Math.max(X[o + 1], over[j] + one.clear[j]);
          }
-+        // (flesh is stiff)
-+        for (let pass = 0; pass < 8; pass++) for (let j = 1; j <= n; j++) {
++        for (let j = 1; j <= n; j++) one.free[j] = down[j] ? 0 : one.free[j] + (1 - one.free[j]) * near(STREWN.stiff.takes * root, dt);
++        // (flesh is stiff: where one joint of it is off its clip's place, those next to it are as well)
++        if (live && stiff * calm > 0.01) for (let pass = 0; pass < STREWN.stiff.passes; pass++) for (let j = 1; j <= n; j++) {
 +          if (down[j]) continue;
 +          const o = j * 3;
++          const b = j < n ? o + 3 : o - 3;
 +          for (let c = 0; c < 3; c += 2) {
-+            const off = j < n ? 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[o + 3 + c] - T[o + 3 + c]) : X[o - 3 + c] - T[o - 3 + c];
-+            X[o + c] += (T[o + c] + off - X[o + c]) * 0.5 * calm;
++            const off = j < n ? 0.5 * (X[o - 3 + c] - T[o - 3 + c] + X[b + c] - T[b + c]) : X[b + c] - T[b + c];
++            X[o + c] += (T[o + c] + off - X[o + c]) * STREWN.stiff.much * one.free[j] * stiff * calm;
 +          }
 +        }
-         // all of that to its own length, what is too long by for the way to it thrown up in an arch
+         const slack = 1 + (one.drawn - 1) * (1 - near(STREWN.slackens * root, dt));
+         one.drawn = slack;
          for (let a = 0, b = 1; b <= last; b++) if (down[b]) {
-           arch(arm, X, a, b, apart(T, a, T, b));
 diff --git a/src/render/models/life/throw.ts b/src/render/models/life/throw.ts
 index 74335ab9f..a1f4df423 100644
 --- a/src/render/models/life/throw.ts
