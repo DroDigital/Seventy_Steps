@@ -1,5 +1,5 @@
 /**
- * What a planted realm's land grows round, where it is laid round one place (2027-01-01; docs/FLORA.md, "Planting a realm"; data/plantings.ts `Planting.heart`): the court of an open boss. How far a point
+ * What a planted realm's land grows round, where it is laid round one place (2027-01-01; docs/FLORA.md, "Planting a realm"; data/plantings.ts `Planting.heart`): the court of an open boss, or a dungeon's hill. How far a point
  * lies from its middle is the measure `off` of its places, groves and glades; its edges are uneven, so that no ring of it is drawn with a compass. Pure: no Three.js.
  */
 
@@ -13,13 +13,22 @@ export const FAR_OFF = 9999;
 
 const known = new Map<string, XZ | null>();
 
+function middleOf(region: string, heart: NonNullable<Planting['heart']>): XZ | null {
+  const { arenas, dungeons } = worldLayout();
+  if ('boss' in heart) {
+    const court = arenas.find((a) => a.region === region && a.bosses.includes(heart.boss));
+    return court ? { x: court.x, z: court.z } : null;
+  }
+  const rect = dungeons.find((d) => d.layout.def.id === heart.dungeon)?.layout.rect;
+  return rect ? { x: (rect.x0 + rect.x1) / 2, z: (rect.z0 + rect.z1) / 2 } : null;
+}
+
 /** The middle of what a realm is laid round. */
 export function heartOf(planting: Planting): XZ | null {
   if (!planting.heart) return null;
   const had = known.get(planting.region);
   if (had !== undefined) return had;
-  const court = worldLayout().arenas.find((a) => a.region === planting.region && a.bosses.includes(planting.heart!.boss));
-  const at = court ? { x: court.x, z: court.z } : null;
+  const at = middleOf(planting.region, planting.heart);
   known.set(planting.region, at);
   return at;
 }

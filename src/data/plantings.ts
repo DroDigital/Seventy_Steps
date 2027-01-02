@@ -149,8 +149,8 @@ export interface Climbs {
 
 export interface Planting {
   readonly region: string;
-  /** The open boss in whose court the middle of this land is, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
-  readonly heart?: { readonly boss: string; readonly uneven: number };
+  /** The open boss in whose court the middle of this land is, or the dungeon under whose hill, where everything in it is laid by how far off that is; and how many metres the edges of it wander. */
+  readonly heart?: ({ readonly boss: string } | { readonly dungeon: string }) & { readonly uneven: number };
   readonly places: readonly Place[];
   /** Where one wind has made all of it what it is: the bearing that what bows is bowed to (radians, 0 is +z), and how far from one drift to another that wanders. */
   readonly combed?: { readonly to: number; readonly wander: number };
