@@ -7,6 +7,7 @@ and single files over three megabytes.
 docs/rebuild/wip.bundle
 docs/rebuild/wip/0101-042612.bundle
 docs/rebuild/wip/0101-045010.bundle
+docs/rebuild/wip/0102-001500.bundle
 public/far/pipers.s7f
 public/far/rlyeh.s7f
 public/props/anchor_a.s7m
@@ -382,6 +383,10 @@ public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
 
 ## parts
+docs/rebuild/wip.bundle
+docs/rebuild/wip/0101-042612.bundle
+docs/rebuild/wip/0101-045010.bundle
+docs/rebuild/wip/0102-001500.bundle
 public/props/anchor_a.s7m
 public/props/axe_a.s7m
 public/props/barrel_oak_a.s7m
@@ -505,6 +510,10 @@ public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
 
 ## places
+docs/rebuild/wip.bundle
+docs/rebuild/wip/0101-042612.bundle
+docs/rebuild/wip/0101-045010.bundle
+docs/rebuild/wip/0102-001500.bundle
 public/props/anchor_a.s7m
 public/props/axe_a.s7m
 public/props/barrel_oak_a.s7m
@@ -628,6 +637,10 @@ public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
 
 ## shell
+docs/rebuild/wip.bundle
+docs/rebuild/wip/0101-042612.bundle
+docs/rebuild/wip/0101-045010.bundle
+docs/rebuild/wip/0102-001500.bundle
 public/props/anchor_a.s7m
 public/props/axe_a.s7m
 public/props/barrel_oak_a.s7m
@@ -837,6 +850,10 @@ public/props/well_stone_a.s7m
 public/props/woodpile_a.s7m
 
 ## world
+docs/rebuild/wip.bundle
+docs/rebuild/wip/0101-042612.bundle
+docs/rebuild/wip/0101-045010.bundle
+docs/rebuild/wip/0102-001500.bundle
 public/props/anchor_a.s7m
 public/props/axe_a.s7m
 public/props/barrel_oak_a.s7m
