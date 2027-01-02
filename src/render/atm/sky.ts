@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { SKY } from '../../data/tuning';
 import type { AtmContext, AtmPart } from '../atmosphere';
+import { createArrival } from '../arrival';
 import { createEclipse } from '../eclipse';
 import { createHeatLightning } from '../heatLightning';
 import { createOvercast } from '../overcast';
@@ -25,13 +26,14 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
   const omen = createSkyOmen(g, sky, atm);
   const eclipse = createEclipse(g, sky, post);
   const [now, was] = [new THREE.Vector3(), new THREE.Vector3()];
+  const arrived = createArrival();
   return {
     update(camera, time, enclosed) {
       const region = g.overworld?.region ?? null;
       was.copy(now);
       camera.getWorldPosition(now);
       overcast.update(time, enclosed, now);
-      hours.update(time, region, enclosed, was.distanceToSquared(now) > SKY.jump * SKY.jump);
+      hours.update(time, region, enclosed, arrived(time, region, was.distanceToSquared(now) > SKY.jump * SKY.jump));
       heat.update(camera, time, region, enclosed);
       omen.update(camera, time, enclosed);
       const own = post.uniforms.uSkyOwn as THREE.IUniform<number> | undefined;
