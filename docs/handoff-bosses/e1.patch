@@ -1,3 +1,20 @@
+diff --git a/docs/AFFLICTIONS.md b/docs/AFFLICTIONS.md
+index 9aba26d77..10cb56598 100644
+--- a/docs/AFFLICTIONS.md
++++ b/docs/AFFLICTIONS.md
+@@ -271,6 +271,12 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
+   wrist at its end. So the hand is turned in its place until its fingers point where its forearm does, and the elbow is swung about the line from the shoulder to the hand, each as little as will do. Once it has hold it
+   stays as it lies, and each picture goes on from the last, so that no elbow is on one side now and on the other then. Which way a palm looks is read off the model by its thumb where the model's own point lies on the
+   knuckles: the hybrid had throttled him with the backs of its hands. `tests/gripHands.test.ts` holds all of it over every hold: the hands on him, the palms to him, the wrists within what they do, and no jump.
++- **And they lie on him as it is drawn** (2027-01-02). A great adversary's life (docs/BOSS_MOTION.md) moves its arms on top of the clip its grip was made over, while he is held where the clip alone has its hands: most are a
++  hand's breadth from there and the bending of the limb takes that up, but a tendril of the great polyp hung 0.64 m off him and a claw of Cthulhu's 1.9 m. A hand that holds him with several claws is brought to him whole by its
++  arm now, and then they close (`arm`, `data/grips.ts`); and the polyp, which has no footing but its grip, goes where its tendrils have him (`clings`). `tests/gripHands.test.ts` asks the same of every horror as it is drawn as of its clip.
++- **No part of a horror moves him while it has him, and none keeps him when it lets go** (docs/BOSS_SOLID.md, `held` in `systems/solid.ts`): he is where its hands are. However he leaves them, flung, dropped, torn free, or because it was
++  killed or staggered, he lies within a hand, an arm or a mouth of it at that moment; he is put out of it in two to twelve frames (among the Colossus's toes, which lie on him, by the time he stands up), never faster than 0.3 m a frame, the throw
++  and the push together, and walks off. `tests/bossSolidFair.test.ts` asks it of every horror's grab and every way out.
+ - **What winds about him goes all the way round** (2027-01-02, `render/heldCoil.ts`, `HOLD_COILS` in `data/holdTuning.ts`). The Gorgon's braids and the rope of Martin's Beach lay on his side with their ends and went no
+   further: a strand with eight joints cannot go round a man's ribs. From where it lies on him a coil goes on now, as thick as it at first and thinner as it goes, behind his back and round, closer as he is hurt and wider as he
+   wrenches; it runs round him in a third of a second as it takes him, and back off him, slack, as he comes free. Between its maker and him a strand hangs or rears in one even curve (`arcs`, `data/grips.ts`): it had been bent as an
 diff --git a/src/data/grips.ts b/src/data/grips.ts
 index 027da1eac..420485583 100644
 --- a/src/data/grips.ts

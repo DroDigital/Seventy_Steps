@@ -26,3 +26,6 @@
 - zann committed 3c1cf91a9
 - nyar: done in file: maw opens wide (films ny/b2), wounds (ny/w2,w3), dodge/stagger (ny/b1); test running -> commit if green
 ## zkauba_eldritch started (films zk/)
+- nyar: joins test red at first (whipped too quick in mid-dodge) -> rises .055, robe arms driven .3/.07; full test rerunning
+- zkauba: wounds all snaps() + shakes/sinks, foreLow/clawL/clawR/key/snout/armLow redone, rays coil+shoot, suns reach, waiting: snout, claws in turn, mantis rocking; films zk/b0,w0,l0 before; w1,b1,b2,w2,w3 after. tests next
+## the_outsider started (films ou/)
