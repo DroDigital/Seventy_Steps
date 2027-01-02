@@ -30,10 +30,10 @@ CRACKED = ('albino_penguin', 180, (-0.13, 0.13, 0.26, 0.56), 0)
 RIME = ('gnoph_keh', 180, (-0.10, 0.10, 0.60, 0.88), 270)
 SPAWN, PIPER, BEAST, PENGUIN, KEH = 2.6, 3.0, 3.0, 0.55, 2.4  # metres those bodies would stand, as large as what is taken from them is laid here
 
-CORPSE = np.array([0.56, 0.51, 0.27])  # the head: corpse-light set hard, duller than the vapour it is seen in
+CORPSE = np.array([0.60, 0.51, 0.19])  # the head: corpse-light set hard, duller than the vapour it is seen in, and yellower, for the moon takes the yellow out of it
 SORE = np.array([0.42, 0.40, 0.20])  # where it is worse diseased
 DUSK = np.array([0.20, 0.16, 0.07])  # in its folds and its mouth
-MIST = np.array([0.88, 0.85, 0.62])  # toward its crown, thinning to mist
+MIST = np.array([0.93, 0.83, 0.38])  # toward its crown, thinning to mist, and the wet of its folds: the vapour's own yellow
 IRIS = np.array([0.98, 0.90, 0.48])  # an eye's yellow light
 AMBER = np.array([0.95, 0.76, 0.26])  # about its slit
 SLIT = np.array([0.05, 0.04, 0.02])
@@ -113,7 +113,7 @@ def paint(surf, kit, skin, mod, sk):
     head = (names == 'head') & on
     rise = smooth(2.62, 2.98, p[..., 1])
     folds = swatch.toned(swatch.laid(surf, FOLDS, SPAWN, (1.0, 0.0, 0.0), seed=3, on=head, wide=0.14, even=0.5), head, CORPSE, contrast=0.62, hues=0.9)
-    face = mix(folds, MIST, 0.55 * smooth(0.60, 0.80, light(folds)))  # (its wet gleams are pale, or it would look gilt)
+    face = mix(folds, MIST, 0.55 * smooth(0.60, 0.80, light(folds)))  # (its wet gleams are paler than its skin, or it would look gilt)
     face = mix(face, DUSK, (1 - ao) * 1.1)
     face = mix(face, MIST * (light(folds) / light(CORPSE))[..., None], 0.7 * rise * smooth(0.3, 0.7, fine))
     face = mix(face, SORE, 0.45 * smooth(0.52, 0.72, swirl) * (1 - 0.6 * rise))

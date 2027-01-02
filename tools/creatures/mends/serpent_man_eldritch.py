@@ -47,7 +47,7 @@ def _man(p):
     back = tail * (1.0 - ramp(-0.30, -0.55, round_) * ramp(1.0, 0.9, s))
     p.evened(0.82, 0.9, belly, wide=0.04, most=3.2)
     p.L = np.where(tail > 0.0, np.minimum(p.L, 0.84 + 0.4 * (p.L - 0.84)), p.L)  # (and no lighter than the breast's own)
-    p.evened(0.39, 0.8, back, wide=0.03, most=2.2)
+    p.evened(0.39, 0.85, back, wide=0.014, most=4.5)  # (its sides went black toward the belly, a broad strip without a scale in it)
     on = p.laid.astype(np.float32)
     fine = p.L - gaussian_filter(p.L * on, 14.0) / np.maximum(gaussian_filter(on, 14.0), 1e-3)
     p.L = np.clip(p.L + on * back * (0.5 * np.maximum(fine, 0.0) + 0.8 * np.minimum(fine, 0.0)), 0.06, 1.0)

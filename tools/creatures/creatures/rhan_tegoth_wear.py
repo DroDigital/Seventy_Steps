@@ -15,6 +15,7 @@ import rhan_tegoth_pieces as pieces
 import rhan_tegoth_rig as rig_
 from wear_bodies import Body
 from wear_laid import MANY, laid_by, original, spots
+from wear_set import Globed
 from wear_source import Carried
 
 STRAND = 260  # points of a filament its place is told by
@@ -57,7 +58,8 @@ def _fur(bent):
 
 
 def laid(mod, sk):
-    out = [_globe(), laid_by(original('rhan_head'), pieces.head_place)]
+    eyes = [(pieces.head_place(np.asarray(at)[None])[0], half * rig_.HEAD_K) for at, half in pieces.EYES]
+    out = [_globe(), Globed(laid_by(original('rhan_head'), pieces.head_place), eyes)]
     out += [laid_by(original('rhan_head'), lambda p, i=i, s=s: pieces.gill_place(i, s, p), keep=lambda p: (p[:, 0] > pieces.FOLD_X) & (p[:, 1] < pieces.FOLD_TOP)) for i in (1, 2) for s in 'LR']
     for s in rig_.LIMBS:
         out.append(_drawn(limbs.tube('shaft'), lambda which, s=s: limbs.lay_shaft(s, which, normals=True)))

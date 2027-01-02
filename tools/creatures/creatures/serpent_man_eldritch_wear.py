@@ -18,11 +18,14 @@ HANDS = 0.40  # and how far out to either side what hangs lower than the cut is 
 
 def tail():
     """The tail as it is bound: its own points, each at its place along the new line. Its root runs up inside the wrap and close under it, where the wrap's own
-    picture is worn: the band about the waist goes round him unbroken."""
+    picture is worn: the band about the waist goes round him unbroken. Both its sides are his left's, the right as in a mirror: on the right the generated tail
+    was mostly the smooth black between back and belly, seen from aside, and laid thick it was a black strip with no scales."""
     st = made_by.straight()
     raw = made_by.made().welded()[0][st.from_]
-    laid_ = bent(ID, raw, st.laid(made_by.line(), (0.0, 0.0, -1.0), made_by.girth)[0], st.T, made_by.READ)
-    return Lacking(laid_, lambda p: made_by.under_cloth(made_by.back(p)) > 0.0)
+    points = st.laid(made_by.line(), (0.0, 0.0, -1.0), made_by.girth)[0]
+    left = st.T[points[st.T].mean(1)[:, 0] > 0.0]
+    hidden = lambda p: made_by.under_cloth(made_by.back(p)) > 0.0  # noqa: E731
+    return [Lacking(bent(ID, raw, points * [side, 1.0, 1.0], left[:, ::side], made_by.READ), hidden) for side in (1, -1)]
 
 
 def cloth():
@@ -36,4 +39,4 @@ def cloth():
 
 def laid(mod, sk):
     man = some(made_by.made(), lambda p: (made_by.under_cloth(p) > -UNDER) | (np.abs(p[:, 0]) > HANDS))
-    return Body([Set(man, made_by.at), tail(), *cloth()], mod.HEIGHT)
+    return Body([Set(man, made_by.at), *tail(), *cloth()], mod.HEIGHT)

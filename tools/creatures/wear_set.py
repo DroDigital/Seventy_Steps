@@ -3,7 +3,7 @@ An original set on a creature whole, as it was made but for its place, its turn,
 wing, a thing held. Where it stands tells exactly where on it any place of the creature is, so nothing need be fitted, as it must for one that was bent
 (wear_source.py, `Carried`). And what else a creature put together in a way of its own has to say: an original bent as a mesh whose points are known in both
 places (`bent`); the part of one that was used (`some`); the originals one skin was made of (`fused`); and what the repository's code made in the midst of the
-generator's (`but_for`, and `Lacking`, of one original alone).
+generator's (`but_for`, and `Lacking`, of one original alone); and the round eyes of one, where the creature's mesh has them flat (`Globed`).
 """
 
 from __future__ import annotations
@@ -75,6 +75,40 @@ class Lacking:
     def asked(self, q, n):
         far, *there = self.source.asked(q, n)
         return (np.where(self.bare(q), np.inf, far), *there)
+
+
+class Globed:
+    """A source with globes in it, an eye's ball each, that the creature's lighter mesh has as a few flat faces: one that cuts through the globe lies as near to
+    the dark of the socket behind as to the white of the eye, and wore a black splinter of it. `globes`: the middle and the half width of each, on the
+    creature. What lies about as far from a middle as the globe is asked where it would be on the globe, wherever that is bare on the original."""
+
+    DEEP, BARE = 0.20, 0.07  # how far in or out of it, of its half width, a place is taken for the globe's; and how near to it the original must have a skin
+
+    def __init__(self, source, globes):
+        self.source, self.globes = source, [(np.asarray(middle, float), float(half)) for middle, half in globes]
+
+    def __getattr__(self, name):
+        return getattr(self.source, name)
+
+    def _on(self, q, n):
+        q, n = np.array(q, float), np.array(n, float)
+        for middle, half in self.globes:
+            off = q - middle
+            long = np.linalg.norm(off, axis=1)
+            here = np.flatnonzero(np.abs(long - half) < self.DEEP * half)
+            if not len(here):
+                continue
+            way = off[here] / long[here, None]
+            at = middle + half * way
+            bare = (self.source.asked(at, way)[0] < self.BARE * half) & ((n[here] * way).sum(1) > 0.3)
+            q[here[bare]], n[here[bare]] = at[bare], way[bare]
+        return q, n
+
+    def asked(self, q, n):
+        return self.source.asked(*self._on(q, n))
+
+    def placed(self, island, q, n, guess):
+        return self.source.placed(island, *self._on(q, n), guess)
 
 
 def some(body, keep, sheet=None):
