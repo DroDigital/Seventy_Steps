@@ -102,12 +102,12 @@ function gorgon(p: Pen, r: Rng, from: Point, way: number, long: number, half: nu
   const line = bow(from, to, between(r, -0.16, 0.16), 6);
   const furred = ramp(3.4, 1.2, half);
   p.stroke(line, tapered(half, half * 0.84), (t, s) => lit(mixed(deep, pale, furred * (0.5 + 0.5 * Math.abs(Math.sin(t * 21)))), 1.12 - 0.34 * s));
-  if (!old) for (let q = 0; q < 4; q++) {
+  if (!old) for (let q = 0; q < 2; q++) {
     const at = line[1 + Math.floor(r() * (line.length - 1))]!;
     p.disc([at[0] + (r() - 0.5) * 4.4, at[1] + (r() - 0.5) * 4.4], between(r, 0.9, 1.7), () => lit(mixed(HORN, BONE, r()), 0.94));
   }
   if (left <= 0 || Math.hypot((to[0] - p.w / 2) / (p.w * 0.47), (to[1] - p.h * 0.5) / (p.h * 0.48)) > edge + 0.1 * Math.sin(Math.atan2(to[0] - p.w / 2, to[1] - p.h / 2) * 5)) return;
-  for (const s of r() < 0.24 ? [-1, 0.1, 1] : [-1, 1]) gorgon(p, r, to, way * 0.94 + s * open * between(r, 0.7, 1.3), long * between(r, 0.74, 0.96), Math.max(1.1, half * between(r, 0.7, 0.8)), left - (r() < 0.16 ? 2 : 1), open * 0.97, edge);
+  for (const s of r() < 0.24 ? [-1, 0.1, 1] : [-1, 1]) gorgon(p, r, to, way * 0.94 + s * open * between(r, 0.7, 1.3), long * between(r, 0.78, 0.96), Math.max(1.7, half * between(r, 0.68, 0.78)), left - (r() < 0.16 ? 2 : 1), open * 0.97, edge);
 }
 
 /** A sea-lily's stalk in a cell: bead on bead, and weed in the joints. */
@@ -155,7 +155,7 @@ function paint(b: Brush): void {
   strap(b.pen('strapB'), r, drawnOut(r, [64, -4], [62, 506], 0.022, 24), 42, LIVER, 1.04, false);
 
   const fan = b.pen('gorgon');
-  for (const s of [-1, 1, -0.34, 0.4]) gorgon(fan, r, [256 + s * 9, -3], s * 0.66, between(r, 74, 88), 10, 9, 0.3, 0.9);
+  for (const s of [-1, 1, 0.1]) gorgon(fan, r, [256 + s * 8, -3], s * 0.6, between(r, 84, 98), 11, 7, 0.34, 0.9);
 
   painted(b, 'beads', (x, y) => {
     const s = x / 32 - 1;
@@ -169,11 +169,11 @@ function paint(b: Brush): void {
     return [lit(mixed(mixed(MURK, HORN, 0.35 + 0.5 * cloud(9, age, 1, 4)), BONE, 0.85 * ramp(0.68, 0.94, f) * (0.4 + 0.6 * t)), (1.05 - 0.4 * Math.abs(s + 0.2)) * (0.84 + 0.3 * clouds(x, y, 14, 5)) * (1 - 0.42 * ramp(0.18, 0, f))), 1];
   });
   const arm = b.pen('arm'); // a feather of a hundred fingers, its rib jointed
-  for (let k = 0; k < 92; k++) {
-    const [t, s] = [k / 92, k % 2 ? 1 : -1];
+  for (let k = 0; k < 230; k++) {
+    const [t, s] = [k / 230, k % 2 ? 1 : -1];
     const y = 6 + t * 480;
     const long = 29 * Math.sin(Math.PI * Math.min(1, 0.26 + t * 0.8)) ** 0.5;
-    arm.petal([32, y], s * between(r, 0.74, 0.96), long * between(r, 0.96, 1.2), 5.4, (q) => lit(mixed(mixed(HORN, BONE, 0.4 + 0.6 * q), CHALK, 0.5 * t), (s > 0 ? 0.92 : 1.06) * between(r, 0.9, 1.08)), s * 0.14);
+    arm.petal([32, y], s * between(r, 0.5, 0.62), long * between(r, 1.05, 1.25), 2.5, (q) => lit(mixed(mixed(HORN, BONE, 0.4 + 0.6 * q), CHALK, 0.5 * t), (s > 0 ? 0.88 : 1.04) * between(r, 0.78, 1.1)), s * 0.14);
   }
   arm.stroke([[32, -2], [32, 500]], tapered(8, 2.6), (t, s) => lit(mixed(HORN, BONE, 0.3 + 0.4 * t), (1.05 - 0.3 * Math.abs(s)) * (0.78 + 0.3 * Math.abs(Math.sin(t * 130)))));
   hand(b.pen('crown'), r, [128, 250], 236, 11, 1.02, 0.44);
@@ -183,11 +183,11 @@ function paint(b: Brush): void {
     const [t, s] = [Math.floor(k / 2) / 22, k % 2 ? 1 : -1];
     const y = 118 + t * 344;
     const long = 64 * Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.84)) ** 0.7 * between(r, 0.92, 1.05);
-    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, MURK, 0.3 + 0.5 * q), mixed(mixed(DULL, HORN, 0.5), BONE, ramp(0.4, 0.95, q)), ramp(0.25, 0.9, q) * (0.55 + 0.4 * ramp(0.1, 0.9, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
+    const paintOf = (d: number) => (q: number, e: number): RGB => lit(mixed(mixed(BLOOD, DULL, 0.25 + 0.8 * q), mixed(HORN, BONE, ramp(0.3, 0.9, q)), ramp(0.1, 0.75, q) * (0.6 + 0.36 * ramp(-0.4, 0.8, e * s))), d * (0.84 + 0.2 * Math.abs(Math.sin(e * 6 + q * 3))));
     pen.petal([64 + 1.4, y - 4], s * 1.02, long, 18, () => lit(mixed(BLOOD, DULL, 0.3), 0.66), s * 0.2, 0.6, 0.4);
     pen.petal([64, y], s * between(r, 0.9, 1.02), long, 16, paintOf(s > 0 ? 0.88 : 1), s * 0.2, 0.6, 0.4);
   }
-  pen.stroke([[64, -4], [64, 484]], (t) => (t < 0.2 ? 12 - 20 * Math.abs(t - 0.09) : 8 - 5.5 * t), (t, s) => lit(mixed(mixed(HORN, AMBER, 0.5), BONE, 0.3 + 0.5 * t), 1.08 - 0.42 * Math.abs(s + 0.2)));
+  pen.stroke([[64, -4], [64, 484]], (t) => (t < 0.2 ? 12 - 20 * Math.abs(t - 0.09) : 8 - 5.5 * t), (t, s) => lit(mixed(mixed(BLOOD, DULL, 0.8), mixed(DULL, HORN, 0.6), t), 1.08 - 0.42 * Math.abs(s + 0.2)));
 
   painted(b, 'lattice', (x, y) => { // the glass-sponge's basket: a square net, and cords over it aslant
     const t = y / 512;
@@ -223,7 +223,7 @@ function paint(b: Brush): void {
   painted(b, 'anem', (x, y) => { // shut: a round of folds drawn in to one mouth
     const [u, t] = [x / 256, y / 256];
     const rib = Math.abs(Math.sin(u * Math.PI * 11 + 0.5 * cloud(x, y, 46, 3)));
-    const c = mixed(mixed(BLOOD, DULL, ramp(0, 0.4, t)), mixed(ORANGE, AMBER, 0.34), ramp(0.3, 0.85, t) * (0.4 + 0.6 * rib));
+    const c = mixed(mixed(BLOOD, DULL, ramp(0, 0.4, t)), ORANGE, 0.8 * ramp(0.35, 0.9, t) * (0.3 + 0.7 * rib));
     return [lit(mixed(c, BLOOD, 0.8 * ramp(0.9, 1, t)), (0.56 + 0.5 * rib ** 0.6) * (0.84 + 0.3 * clouds(x, y, 26, 5)) * (1 + 0.24 * ramp(0.62, 0.8, t) * ramp(0.95, 0.85, t))), 1];
   });
   const finger = b.pen('finger');
@@ -286,7 +286,7 @@ function far(b: Brush, r: Rng): void {
     ranks.stroke(line, (t) => (t < 0.24 ? 2.8 : 3 + 13 * Math.sin(Math.PI * Math.min(1, (t - 0.24) * 1.2 + 0.06)) ** 0.8), (t, s) => {
       if (t < 0.24 || Math.abs(s) < 0.1) return lit(mixed(HORN, BONE, 0.5), m);
       const leaf = Math.abs(Math.sin(t * 34 - Math.abs(s) * 2.4));
-      return lit(mixed(mixed(BLOOD, MURK, 0.3 + 0.5 * leaf), mixed(mixed(DULL, HORN, 0.4), BONE, 0.6 * ramp(0.5, 1, Math.abs(s))), 0.4 + 0.5 * leaf), m * (s > 0 ? 0.86 : 1.08) * (0.78 + 0.28 * leaf));
+      return lit(mixed(mixed(BLOOD, DULL, 0.4 + 0.5 * leaf), mixed(HORN, BONE, 0.7 * leaf), ramp(0.2, 0.9, Math.abs(s))), m * (s > 0 ? 0.86 : 1.08) * (0.78 + 0.28 * leaf));
     });
   }
   const heaps = b.pen('heaps');
@@ -413,7 +413,7 @@ function anemone(b: Sprout, r: Rng, level: 0 | 1 | 2, at: V3, big: number, open:
 const anemones: Form = {
   variants: [6, 3, 2], uneven: 0.1,
   make(b, level, r) {
-    const n = by(level, 4, 3, 3);
+    const n = by(level, 3, 3, 3);
     for (let k = 0; k < n; k++) {
       const at = k === 0 ? v(0, 0, 0) : plus(v(0, 0, 0), bearing(k * 2.3 + r()), by(level, 1, 1.4, 4) * between(r, 0.8, 1.15));
       anemone(b, r, level, at, (k === 0 ? 1 : between(r, 0.5, 0.86)) * by(level, 1, 1.3, 1), k === 0 && r() < 0.34);
@@ -451,10 +451,32 @@ const oarweed: Form = {
   },
 };
 
+/** The arms of a lily about `axis`: they leave its cup at a slant, run on beside each other (`open`: 0 shut, 1 a bowl) and roll in at their ends. */
+function arms(b: Sprout, r: Rng, at: V3, axis: V3, n: number, long: number, half: number, open: number, steps: number, o: Make): void {
+  const a = unit(axis);
+  const s0 = unit(Math.abs(a.y) > 0.95 ? { x: 1, y: 0, z: 0 } : cross({ x: 0, y: 1, z: 0 }, a));
+  const u0 = cross(a, s0);
+  const turn = r() * 6;
+  for (let k = 0; k < n; k++) {
+    const w = turn + ((k + (r() - 0.5) * 0.3) / n) * TURN;
+    const out = plus({ x: s0.x * Math.cos(w), y: s0.y * Math.cos(w), z: s0.z * Math.cos(w) }, u0, Math.sin(w));
+    const [own, curl] = [long * between(r, 0.84, 1.08), between(r, 1.2, 2.6)];
+    const line: V3[] = [at];
+    let p = at;
+    for (let i = 1; i <= steps; i++) {
+      const t = (i - 0.5) / steps;
+      const way = 1.15 * (1 - ramp(0, 0.4, t)) + open * 0.95 * ramp(0, 0.5, t) - curl * ramp(0.72, 1, t);
+      p = plus(plus(p, a, (Math.cos(way) * own) / steps), out, (Math.sin(way) * own) / steps);
+      line.push(p);
+    }
+    b.strip(line, (t) => half * (1 - 0.35 * t), cross(a, out), 'arm', { normal: unit(plus(plus(out, a, 0.5), UP, 0.6)), ...o });
+  }
+}
+
 /** A sea-lily: bead on bead to a neck that bows, and from it a hand of feathered arms, shut; few still held open, as they were in the water. */
 function lily(b: Sprout, r: Rng, level: 0 | 1, foot: V3, tall: number, yaw: number): void {
   const [mood, phase] = [r(), r()];
-  const open = mood > 0.86;
+  const open = mood > 0.9;
   const reach = tall * (open ? 0.12 : between(r, 0.2, 0.34));
   const steps = by(level, 7, 4, 1);
   const line = Array.from({ length: steps + 1 }, (_, k) => {
@@ -467,11 +489,11 @@ function lily(b: Sprout, r: Rng, level: 0 | 1, foot: V3, tall: number, yaw: numb
   const axis = open ? plus(UP, bearing(yaw), 0.3) : unit(plus(unit(plus(tip, before, -1)), UP, -0.5));
   const long = tall * between(r, 0.3, 0.4);
   if (level === 1) {
-    if (open) b.bloom(tip, axis, 6, long * 0.9, long * 0.2, 0.5, 'arm', 2, { flex: 0.7, light: [0.86, 1.06], phase });
+    if (open) arms(b, r, tip, axis, 7, long * 0.95, long * 0.17, 0.6, 3, { flex: 0.7, light: [0.86, 1.06], phase });
     else for (const turn of [0.3, 1.87]) b.strip([plus(tip, UP, -long * 1.02), plus(tip, UP, 0.02)], () => long * 0.52, bearing(yaw + turn), 'crown', { flex: 0.7, light: [0.98, 0.9], phase });
     return;
   }
-  b.bloom(tip, axis, open ? 12 : 10, long, long * 0.135, open ? between(r, 0.42, 0.66) : between(r, 0.14, 0.3), 'arm', open ? 4 : 3, { flex: 0.7, light: [0.84, 1.1], bough: [0, 0.09], phase }, r() * 6);
+  arms(b, r, tip, axis, open ? 13 : 11, long, long * 0.115, open ? between(r, 0.5, 0.8) : between(r, 0, 0.16), 5, { flex: 0.7, light: [0.8, 1.1], bough: [0, 0.09], phase });
   turned(b, SHEET, plus(tip, axis, -long * 0.06), [[0.012, 0], [long * 0.11, long * 0.07], [long * 0.1, long * 0.17]], 5, { cell: 'beads', axis, flex: 0.7, tint: [0.62, 0.64, 0.42], phase });
 }
 
@@ -497,12 +519,12 @@ const pens: Form = {
     }
     for (let k = 0; k < by(level, 4, 2, 0); k++) {
       const yaw = (r() - 0.5) * 0.7;
-      const [tall, over, phase] = [k === 0 ? 1 : between(r, 0.55, 0.9), between(r, 0.16, 0.44), r()];
-      const foot = plus(v(0, -0.04, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.2, 0.36));
+      const [tall, over, phase] = [k === 0 ? 1 : between(r, 0.55, 0.9), between(r, 0.06, 0.26), r()];
+      const foot = plus(v(0, -0.04, 0), bearing(k * 2.4 + r()), k === 0 ? 0 : between(r, 0.24, 0.42));
       const line = by(level, [0, 0.3, 0.55, 0.8, 1], [0, 0.5, 1], [0, 1]).map((t) => plus(plus(foot, UP, tall * (t * 1.06 - 0.09 * t ** 4)), bearing(yaw), tall * over * t ** 2.3));
-      const wide = tall * by(level, 0.125, 0.16, 0);
+      const wide = tall * by(level, 0.19, 0.21, 0);
       const o: Make = { ...AIR, light: [0.6, 1.08], bough: [0, 0.07], phase, normal: unit(plus(UP, bearing(yaw + Math.PI), 0.8)) };
-      if (level === 0) b.vee(line, () => wide * 1.06, bearing(yaw + 1.57), 'pen', 0.42, o);
+      if (level === 0) b.vee(line, () => wide * 1.06, bearing(yaw + 1.57), 'pen', 0.3, o);
       else b.strip(line, () => wide, bearing(yaw + 1.57), 'pen', o);
     }
   },

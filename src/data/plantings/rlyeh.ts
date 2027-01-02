@@ -48,13 +48,13 @@ export const RLYEH: Planting = {
     },
     { // the hollows that kept the sea longest
       id: 'hollow', weight: 1, likes: { hollow: [0.22, 0.44] },
-      floor: [anemones(0.24), mussels(0.24), open(0.12), kelp(0.28), anemones(0.12, 0.2)],
+      floor: [anemones(0.14), mussels(0.24), open(0.14), kelp(0.48)],
       drifts: [open(0.2), lilies(0.44, 0.7, 1.6, 0.85), open(0.14), worms(0.22)],
       tall: { share: 0.44, of: [{ ...VASES, share: 0.5 }, { ...SEA_LILIES, share: 0.28 }, { ...HOOPS, share: 0.22 }] },
     },
     { // "weedy Cyclopean masonry": in every angle of it
       id: 'foot', weight: 1.4, likes: { wall: [0.5, 0.72] },
-      floor: [kelp(0.34, 0.11, 0.21), mussels(0.2), anemones(0.14), barnacles(0.1), kelp(0.22)],
+      floor: [kelp(0.34, 0.11, 0.21), mussels(0.2), anemones(0.1), barnacles(0.1), kelp(0.26)],
       by: { of: 'wall', from: 1, to: 0.5 },
       runs: [
         [oarweed(0.6, 1), open(0.4)],
