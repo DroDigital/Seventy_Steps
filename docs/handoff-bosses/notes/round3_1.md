@@ -29,3 +29,4 @@
 - nyar: joins test red at first (whipped too quick in mid-dodge) -> rises .055, robe arms driven .3/.07; full test rerunning
 - zkauba: wounds all snaps() + shakes/sinks, foreLow/clawL/clawR/key/snout/armLow redone, rays coil+shoot, suns reach, waiting: snout, claws in turn, mantis rocking; films zk/b0,w0,l0 before; w1,b1,b2,w2,w3 after. tests next
 ## the_outsider started (films ou/)
+- nyar: 38 passed, committed. zkauba test running. outsider rewritten (before: scratchpad/ou_before.ts, films ou/b0,w0,l0,d0)

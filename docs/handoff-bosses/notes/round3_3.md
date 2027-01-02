@@ -14,3 +14,5 @@ start: base 542db7a20; was files in film/round3/was_masses
 - Ghatanothoa: pull.struck 330 passes strewn+fair (7/7) in this snapshot.
 - SHOGGOTH begun: films h1 (wounds as they were), hd1; death mended (hd2, hd3: core -21 levelled, sizes .45/-.3: runs out flat).
 - SHOGGOTH rewritten: films h2 h3 (wounds), hd3 hd4 (death: runs out flat, eyes out one by one; pipe: lips shake, each note swells; stand: `wells`). Loose tip of podL2: engine lets the bud's tip grow before the skin is back -> added `shrinks.after` (motionTypes, withdraw.ts) in ss_e2m, to be put on top of the engine's commit with `lames`.
+- NUG passes all 44 boss tests (with the engine's snapshot + lames). Shub leg wounds: first lowered to .12/.15 (trunk < .035 at 4).
+- SHOGGOTH_BOSS rewritten: rings, jarred, per-pod leads; train has waves running + eyes drowning; sole.lift .45 (no hem in the air); slump habit; swells of four periods; roots of its feelers thick. Films k1/kb1 (was), k2 kb2 kb3. Tests of both shoggoths running (t_shoggoth.log).
