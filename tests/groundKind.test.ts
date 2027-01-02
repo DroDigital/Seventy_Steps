@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { WORLD } from '../src/data/tuning';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { chunkContent } from '../src/world/chunks';
-import { groundAt, patchAt } from '../src/world/groundKind';
+import { groundAt, pairAt, patchAt } from '../src/world/groundKind';
+import { isScan, SCANS } from '../src/data/groundScans';
+import { REGIONS } from '../src/data/regions';
+import { UNDERFOOT } from '../src/data/underfoot';
+import { landFaceOf, pairOf, patchFaceOf } from '../src/render/groundFaces';
 import { kitOfRoom } from '../src/world/dungeonKit';
 import { worldLayout } from '../src/world/placements';
 import { chunkOf } from '../src/world/worldMap';
@@ -36,6 +40,32 @@ describe('what is under a foot (round 80)', () => {
     expect(floors.get('slab')).toBe('slab');
     expect(floors.get('mud')).toBe('mud');
     expect(floors.get('cobble')).toBe('cobble');
+  });
+
+  it('a step is heard, and a print lies, as the ground that is drawn there: a realm of photographed grounds by all three of them', () => {
+    const AS: Partial<Record<string, string>> = { crag: 'stone', flag: 'slab', cyclops: 'stone', fungus: 'rot' };
+    for (const r of REGIONS) {
+      const pair = pairOf(patchFaceOf(r));
+      if (pair.length < 2) {
+        expect(UNDERFOOT[r.id], r.id).toBeUndefined();
+        continue;
+      }
+      const like = [landFaceOf(r), ...pair].map((k) => (k && isScan(k) ? SCANS[k].like : k)!).map((k) => AS[k] ?? k);
+      if (r.id === 'yuggoth') like[0] = 'flesh'; // (its fungous ground gives underfoot as flesh does)
+      expect(UNDERFOOT[r.id], r.id).toEqual(like);
+    }
+  });
+
+  it('the second of two patches lies in the lows of the land\'s noise and on all that is steep, as it is drawn', () => {
+    const share = (slope: number, which: number): number => {
+      let n = 0;
+      for (let i = 0; i < 4000; i++) if (pairAt(i * 3.7, i * 1.9 + 11, slope) === which) n++;
+      return n / 4000;
+    };
+    expect(share(0, 1)).toBeGreaterThan(0.1);
+    expect(share(0, 2)).toBeGreaterThan(0.02);
+    expect(share(0, 0)).toBeGreaterThan(0.3);
+    expect(share(0.6, 2)).toBeGreaterThan(0.8);
   });
 
   it("the biome's patches lie where the ground shader lays them: some of a field, never all, and the same point every time", () => {

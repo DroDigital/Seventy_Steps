@@ -12,6 +12,8 @@ import { sameSnapshot, snapshot } from './padSnapshot.js';
 
 // SDL names a pad's face buttons by the labels printed on them where it can (a Nintendo-style pad's A is the one on the right), and the Gamepad API's standard mapping, which the game reads, names them by place: 0 is the bottom one, as on the Xbox pad the game was made for. Without this, such a pad's A and B come out swapped: A backs out of a menu and B chooses. It must be set before SDL starts.
 process.env.SDL_GAMECONTROLLER_USE_BUTTON_LABELS = '0';
+// On a Mac, SDL makes the process it starts in an app of its own, with an icon in the Dock and in Cmd+Tab ("Seventy Steps Helper"), and takes the focus from the game for it. This one has no window and wants neither (2027-01-01). It reads the pads as before: SDL hears them in the background, where this process always was. This too must be set before SDL starts.
+process.env.SDL_MAC_BACKGROUND_APP = '1';
 
 const port = process.parentPort;
 const EVERY_MS = 8; // twice a frame: a press is never older than half of one
@@ -35,7 +37,7 @@ try {
     m.on('gamepaddisconnected', () => send(true));
   };
   listen(manager);
-  // A fresh manager reads SDL's current list. The process stays up: replacing it wakes the macOS dock.
+  // A fresh manager reads SDL's current list. The process stays up: a look costs less than a start.
   const rescan = () => {
     const sdl = getSdl();
     for (const bus of [sdl.controller, sdl.joystick]) {
