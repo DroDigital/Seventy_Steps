@@ -27,7 +27,7 @@ def seen(sx,sy,z,T,w,h,both):
                 k=p*z[a]+q*z[b]+r*z[c]
                 if k>zb[y,x]: zb[y,x]=k; out[y,x]=t if (ar<0 or both) else -2
     return out
-VIEWS=[(y,0.15) for y in range(0,360,45)]
+VIEWS=[(y,0.15) for y in range(0,360,60)]
 def clips_of(path):
     t=subprocess.run(['node',S+'/work/posed.mjs',path,'/dev/null','list'],capture_output=True,text=True,cwd='/home/user/Seventy_Steps').stdout.split('\n')
     return [(l.split()[0],int(l.split()[1])) for l in t if len(l.split())==2]
@@ -51,9 +51,8 @@ def main():
         path=f'{d}/{name}.s7m'; meta,blob=s7m.unpack(open(path,'rb').read()); sheet=meta.get('sheet')
         if not sheet: continue
         poses=['rest:0']
-        for c,n in clips_of(path):
-            k=1 if c.startswith(('hurt','turn','stagger')) else 2 if c.startswith(('idle','walk','run')) else 3
-            poses+= [f'{c}:{round(n*(i+.5)/k,1)}' for i in range(k)]
+        cl=[(c,n) for c,n in clips_of(path) if not c.startswith(('hurt','turn','stagger'))]; cl=[v for v in cl if v[0] in ('idle','walk','run','death')]+[v for v in cl if v[0] not in ('idle','walk','run','death')][:9]
+        poses+=[f'{c}:{round(n*k,1)}' for c,n in cl for k in ((.5,) if c in ('idle','death') else (.25,.75) if c in ('walk','run') else (.35,))]
         t=tempfile.mktemp(dir=S+'/work'); subprocess.run(['node',S+'/work/posed.mjs',path,t,*poses],check=True,stdout=subprocess.DEVNULL,cwd='/home/user/Seventy_Steps')
         Q=np.fromfile(t,np.float32).reshape(len(poses),-1,3); os.remove(t)
         lv=wear.level(meta,blob,0,0.0); uv=lv['uv'].astype(float).copy(); T=np.asarray(lv['tris'],int); uv[:,1]=1-uv[:,1]; size=np.array(sheet['size'],float); of=piece_of(sheet,uv,T)
