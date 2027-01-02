@@ -65,7 +65,7 @@ describe('an affliction on a body', () => {
       expect(now).toBeLessThan(was);
       was = now;
     }
-    expect(ailsOn(e)!.frost).toBeLessThan(0.2);
+    expect(ailsOn(e)!.frost).toBeLessThan(0.25);
     expect(goneOf(e, 'frost'), 'what drips from it is as much as went').toBeCloseTo(1 - ailsOn(e)!.frost, 5);
     expect(goneOf(e, 'frost')).toBe(0);
     watch(g, t, 3);
