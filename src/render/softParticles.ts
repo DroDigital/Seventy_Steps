@@ -12,22 +12,28 @@ import { PARTICLE_SOFT } from '../data/tuning';
 const COPY_FRAG = /* glsl */ `
 #include <packing>
 uniform sampler2D tDepth;
+uniform sampler2D tColour;
 uniform mat4 uProjInv;
 varying vec2 vUv;
 void main() {
   float d = texture2D(tDepth, vUv).x;
   vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
   float metres = d >= 0.9999 ? 1000.0 : -v.z / v.w;
-  gl_FragColor = packDepthToRGBA(clamp(metres / 1000.0, 0.0, 0.999)); // metres from the lens, of a thousand
+  float mark = texture2D(tColour, vUv).a;
+  gl_FragColor = vec4(packDepthToRGB(clamp(metres / 1000.0, 0.0, 0.999)), mark > 0.6 && mark < 0.9 ? 1.0 : 0.0); // metres from the lens, of a thousand; and whether a person or a creature is there (0.75: shaders/post.ts)
 }
 `;
 
-/** The particles' side: how far behind each pixel the scene stands. Needs `#include <packing>` before it, and gives `softShare`, and `sceneMetres`, how far from the lens the world stands there. */
+/** The particles' side: how far behind each pixel the scene stands. Needs `#include <packing>` before it, and gives `softShare`; `sceneMetres`, how far from the lens the world stands there; and `scenePerson`. */
 export const SOFT_GLSL = /* glsl */ `
 uniform sampler2D uSoftDepth;
 uniform float uSoft; // metres over which a particle thins out before what stands behind it (0: drawn hard)
 float sceneMetres() {
-  return unpackRGBAToDepth(texture(uSoftDepth, gl_FragCoord.xy / vec2(textureSize(uSoftDepth, 0)))) * 1000.0;
+  return unpackRGBToDepth(texture(uSoftDepth, gl_FragCoord.xy / vec2(textureSize(uSoftDepth, 0))).rgb) * 1000.0;
+}
+// 2027-01-02: 1 where what is drawn there is a person or a creature, which takes less of the realm's grade: a light's glow before them is written proof against that much (shaders/lightKeep.ts \`person\`).
+float scenePerson() {
+  return uSoft > 0.0 ? texture(uSoftDepth, gl_FragCoord.xy / vec2(textureSize(uSoftDepth, 0))).a : 0.0;
 }
 float softShare(float metres) {
   if (uSoft <= 0.0) return 1.0;
@@ -44,9 +50,9 @@ export interface SoftDepth {
   setSize(w: number, h: number): void;
 }
 
-export function createSoftDepth(depth: THREE.DepthTexture, w: number, h: number): SoftDepth {
+export function createSoftDepth(depth: THREE.DepthTexture, colour: THREE.Texture, w: number, h: number): SoftDepth {
   const target = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: false });
-  const uniforms = { tDepth: { value: depth }, uProjInv: { value: new THREE.Matrix4() } };
+  const uniforms = { tDepth: { value: depth }, tColour: { value: colour }, uProjInv: { value: new THREE.Matrix4() } };
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -83,13 +89,20 @@ export function drawnSoftly(mesh: THREE.Mesh): THREE.Mesh {
 /** Those of them that are seen in `scene`. */
 export function softenedIn(scene: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
+  const all = new Set<THREE.Object3D>();
   for (const ref of softened) {
     const mesh = ref.deref();
-    if (!mesh) softened.delete(ref);
-    if (!mesh) continue;
-    let [top, seen]: [THREE.Object3D, boolean] = [mesh, mesh.visible];
-    while (seen && top.parent) seen = (top = top.parent).visible;
-    if (seen && top === scene) out.push(mesh);
+    if (mesh) all.add(mesh);
+    else softened.delete(ref);
+  }
+  for (const mesh of all) {
+    let [top, seen, within] = [mesh, mesh.visible, false];
+    while (seen && top.parent) {
+      top = top.parent;
+      seen = top.visible;
+      within ||= all.has(top); // (one that hangs from another is drawn with it)
+    }
+    if (seen && !within && top === scene) out.push(mesh as THREE.Mesh);
   }
   return out;
 }
@@ -107,9 +120,13 @@ export function drawSoft(renderer: THREE.WebGLRenderer, target: THREE.WebGLRende
   depth.copy(renderer, camera);
   const softly = (metres: number): void => {
     for (const m of shown) {
-      const { uniforms } = m.material as THREE.ShaderMaterial;
-      uniforms.uSoftDepth!.value = depth.texture;
-      uniforms.uSoft!.value = metres;
+      m.traverse((o) => {
+        for (const { uniforms } of [(o as Partial<THREE.Mesh>).material ?? []].flat() as THREE.ShaderMaterial[]) {
+          if (!uniforms?.uSoft) continue;
+          uniforms.uSoftDepth!.value = depth.texture;
+          uniforms.uSoft.value = metres;
+        }
+      });
     }
   };
   softly(PARTICLE_SOFT);

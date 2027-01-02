@@ -89,6 +89,7 @@ export interface Run extends Put {
   lap?: number; // metres each piece overlaps the next (0.15)
   from?: number; // 0..1 of the line where the run begins, and where it ends
   to?: number;
+  highs?: readonly number[]; // how high each piece of it stands, one after another and round again (metres); no two lines of it begin with the same
 }
 
 /** A source of what a place breathes at (a, c) in the court's frame, or along a line to `to` (world/placeEmit.ts). */
@@ -222,12 +223,13 @@ export function makeCourt(s: EnclosureSite): Court {
     const toward = (s.x - mid.x) * normal.x + (s.z - mid.z) * normal.z >= 0 ? normal : { x: -normal.x, z: -normal.z }; // the side that looks at the centre
     const sign = (face: Face | undefined): number => (face === 'out' ? -1 : 1);
     const out: Prop[] = [];
+    const first = Math.round(len);
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n;
       const at = { x: P.x + (Q.x - P.x) * t, z: P.z + (Q.z - P.z) * t };
       const [a, c] = [(at.x - s.x) * f.x + (at.z - s.z) * f.z, (at.x - s.x) * l.x + (at.z - s.z) * l.z];
       const yaw = o.yaw ?? Math.atan2(toward.x * sign(o.face), toward.z * sign(o.face));
-      const piece = add(id, a, c, { ...o, yaw, length: step + (o.lap ?? 0.15), height: o.height });
+      const piece = add(id, a, c, { ...o, yaw, length: step + (o.lap ?? 0.15), height: o.highs ? o.highs[(first + i) % o.highs.length]! : o.height });
       // The collision boxes overlap. What is laid straight on shares a render seam at the midpoint (2026-12-22: rails, beams and floors too, not walls alone: their ends lay over each other in one plane).
       const along = Math.cos(piece.yaw) * dx - Math.sin(piece.yaw) * dz;
       if (n > 1 && piece.w > step / 2 && (isWallModel(id) || o.lap === undefined) && !o.jitter && Math.abs(along) > 1 - 1e-6) {

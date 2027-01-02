@@ -15,7 +15,7 @@ import { padFamily, type PadFamily } from '../core/padFamily';
 import type { PadButtonName } from '../core/padMap';
 import { padInHand } from '../core/pads';
 
-export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'salt' | 'pour' | 'oil' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
+export type Act = 'move' | 'look' | 'light' | 'heavy' | 'block' | 'parry' | 'dodge' | 'shoot' | 'reload' | 'lock' | 'heal' | 'item' | 'throw' | 'salt' | 'coat' | 'nextCoat' | 'pour' | 'oil' | 'interact' | 'map' | 'journal' | 'mount' | 'pause' | 'back';
 
 type Printed = Readonly<Record<PadButtonName, string>>;
 const XBOX: Printed = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: 'View', start: 'Menu', l3: 'L3', r3: 'R3', up: 'D-pad ↑', down: 'D-pad ↓', left: 'D-pad ←', right: 'D-pad →' };
@@ -29,7 +29,7 @@ const PRINTED: Readonly<Record<PadFamily, Printed>> = {
 };
 /** The button of each act (core/input.ts reads them so; tests/buttonNames.test.ts holds the two to each other). */
 const BUTTON_OF: Readonly<Record<Exclude<Act, 'move' | 'look'>, PadButtonName>> = {
-  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', salt: 'right', pour: 'up', oil: 'right', interact: 'a', mount: 'l3',
+  light: 'rb', heavy: 'rt', block: 'lb', parry: 'lt', dodge: 'b', shoot: 'x', reload: 'left', lock: 'r3', heal: 'y', item: 'down', throw: 'up', salt: 'right', coat: 'left', nextCoat: 'down', pour: 'up', oil: 'right', interact: 'a', mount: 'l3',
   map: 'select',
   journal: 'start', // the pad has no button to spare: the pause menu holds it
   pause: 'start',
@@ -75,12 +75,14 @@ export function padName(act: Act, family: PadFamily = padFamily(padInHand())): s
   const button = padButton(BUTTON_OF[act], family);
   return HELD.has(act) ? t('pad.held', { button }) : button;
 }
+
 /** The same in its two pieces, for a cap too narrow for one line: the button, and how it is pressed where it is not tapped ("hold"; '' where it is). */
 export function padCap(act: Act): readonly [button: string, how: string] {
   if (!HELD.has(act)) return [padName(act), ''];
   const button = padButton(BUTTON_OF[act as keyof typeof BUTTON_OF]);
   return [button, padName(act).replace(button, '').replace(/[()]/g, '').trim()];
 }
+
 export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keyGlyph(act));
 
 /** `text` with each `{act}` replaced by its button's name on a pad of the `family` given (the one in hand if none is), whatever device is in hand (a companion's controller). */
