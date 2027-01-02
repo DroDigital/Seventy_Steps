@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 
+import bpy  # noqa: F401  (a creature's module may ask for mathutils, which comes with it)
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))

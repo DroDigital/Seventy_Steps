@@ -213,7 +213,7 @@ class Skin:
         weights[goes] /= weights[goes].sum(1, keepdims=True)
         return weights
 
-    def eased(self, looks, end, firm=None, hold=None, rounds=ROUNDS):
+    def eased(self, looks, end, firm=None, hold=None):
         """The weights it comes to, how far its edges were and are drawn out, and how strongly each is held. `end`: which bones are the end of a limb; `firm`: how
         much more than another each place is held to its own weights; `hold`: how strongly each edge was held when it was last gone through."""
         n, e = len(self.p), self.edges
@@ -228,7 +228,7 @@ class Skin:
         now, which = self.drawn(weights, looks)
         before, best, least, strong = now, weights, np.inf, np.full(len(e), LOOSE)
         hold = strong if hold is None else hold
-        for turn in range(rounds + 1):
+        for turn in range(ROUNDS + 1):
             if turn % ALL == 0:  # (between two looks at every pose only those that draw some edge out the furthest are gone through)
                 if turn:
                     now, which = self.drawn(weights, looks)
@@ -294,7 +294,7 @@ class Easing:
         for reach in np.unique(stay[:, 3]) if stay is not None else ():
             far = cKDTree(stay[stay[:, 3] == reach, :3]).query(skin.p)[0] / reach
             firm = np.maximum(1.0 if firm is None else firm, 1.0 + FIRM * np.exp(-4.0 * np.maximum(far - 1.0, 0.0) ** 2))
-        self.weights, self.before, self.after, self.hold = skin.eased(self.looks, self.end, firm, self.hold, ROUNDS if self.hold is None else ROUNDS // 2)
+        self.weights, self.before, self.after, self.hold = skin.eased(self.looks, self.end, firm, self.hold)
         b, bones = bytearray(bytes(self.blob)), len(self.meta['bones'])
         for k, (at, lod) in enumerate(zip(self.meta['lods'], self.lods)):
             bi, bw = four(self.weights[skin.of] if k == 0 else carried(skin, self.weights - skin.was, lod, bones))
