@@ -40,6 +40,7 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uCrypt: { value: new THREE.Vector4(0, 1, 0, 0) }, // that mist, as uFog and uFogAir are the open air's: none until a frame sets it (volumetricFog.ts)
     uCryptColor: { value: new THREE.Vector4() },
     uCryptFloor: { value: new THREE.Vector2(1, 1) },
+    uGulf: { value: new THREE.Vector2(0, 1) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },

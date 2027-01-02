@@ -10,7 +10,7 @@
  */
 
 import { createRng, type Rng } from '../core/rng';
-import { blot, leaf, path, polar, sheet, stroke, type Canvas, type LeafKind, type Shade } from './foliageRaster';
+import { blot, canvas, leaf, path, polar, sheet, SPAN, stroke, type Canvas, type LeafKind, type Shade } from './foliageRaster';
 
 export const CELL = 128; // texels a side
 type Draw = (c: Canvas, rng: Rng) => void;
@@ -119,6 +119,9 @@ function fineLeaves(c: Canvas, rng: Rng, forks: readonly number[], hang: number)
 const small: Draw = (c, rng) => fineLeaves(c, rng, [-1.25, -0.88, -0.55, -0.22, 0.12, 0.42, 0.72, 1.05, 1.35], 0.35);
 const small2: Draw = (c, rng) => fineLeaves(c, rng, [-1.4, -1.05, -0.68, -0.36, -0.06, 0.26, 0.58, 0.95, 1.35], 0.8);
 
+/** Where the bare twigs' ends are put as they are drawn, if somebody asks (`bareEnds`). */
+let ends: [number, number][] | null = null;
+
 /** Bare twigs: forks of forks, fine at their ends, a dry leaf left here and there. */
 const bare: Draw = (c, rng) => {
   const grow = (x: number, y: number, a: number, len: number, w: number, depth: number): void => {
@@ -126,6 +129,7 @@ const bare: Draw = (c, rng) => {
     const [ex, ey] = twig(c, mid[0], mid[1], a + span(rng, -0.25, 0.25), len * 0.5, w * 0.8, span(rng, 0.34, 0.5));
     blot(c, mid[0], mid[1], w * 0.6, (_u, v) => 0.36 + 0.14 * v); // the knot where it bent
     if (depth === 0) {
+      ends?.push([ex / SPAN, ey / SPAN]);
       if (rng() < 0.16) leaf(c, ex, ey, a + span(rng, -0.8, 0.8), 3, 1.9, 'elm', { tone: 0.62, brown: 1 });
       return;
     }
@@ -301,21 +305,28 @@ const frond2: Draw = (c, rng) => {
   c.hue = 0;
 };
 
-/** A willow's strands: thin whips hung from the cell's head, narrow leaves down them. */
+/** The tresses a willow's strands hang in: where each leaves the cell's head and where it ends, how far it sways, how broad it is there. */
+const TRESSES = [
+  { x: 8.6, end: 0.8, sway: -2.2, wide: 5.2 },
+  { x: 25.2, end: 15.5, sway: 1.6, wide: 3.4 },
+  { x: 18.6, end: 7.4, sway: 2, wide: 4.4 },
+  { x: 13.2, end: 18.5, sway: 0.6, wide: 3 },
+] as const;
+
+/** A willow's strands: whips hung from the cell's head in tresses of several lengths, narrow leaves down them. Air stands between the tresses and none within one, and neither side of the cell is straight: an even row of whips read as a cut sheet, and its thin ones as dotted threads. */
 const strand: Draw = (c, rng) => {
-  for (const pass of [0, 1]) {
-    for (let k = 0; k < 7; k++) {
-      const x = 3 + k * 4.3 + span(rng, -1.2, 1.2);
-      const end = span(rng, 0, pass ? 16 : 9);
-      const sway = span(rng, -2.5, 2.5);
-      const pts: [number, number][] = Array.from({ length: 7 }, (_, i) => [x + sway * (i / 6) ** 2, 32 - (32 - end) * (i / 6)]);
-      c.hue = 0.4;
-      path(c, pts, 0.5, 0.3, woody(0.42));
-      const tone = pass ? 0.9 : 0.58;
-      for (let y = 31; y > end + 0.6; y -= 1.05) {
-        const t = (32 - y) / (32 - end);
+  for (const { x, end, sway, wide } of TRESSES) {
+    const at = (y: number): number => x + sway * ((32 - y) / (32 - end)) ** 2;
+    const half = (y: number): number => (wide / 2) * (0.42 + 0.58 * Math.sqrt(Math.max(0, (y - end) / (32 - end))));
+    const spine: [number, number][] = Array.from({ length: 9 }, (_, i) => [at(32 - ((31 - end) * i) / 8), 32 - ((31 - end) * i) / 8]);
+    c.hue = 0;
+    path(c, spine, wide * 0.72, wide * 0.24, () => 0.4); // the shade within it: nothing is seen through a tress
+    for (const pass of [0, 1, 2]) {
+      const tone = [0.56, 0.78, 0.98][pass];
+      for (let y = 31.6; y > end + 2.6; y -= 0.86) {
+        const aside = span(rng, -1, 1) * half(y) * (pass === 2 ? 0.55 : 0.85);
         c.hue = span(rng, -0.2, 0.25);
-        leaf(c, x + sway * t * t, y, Math.PI + (rng() < 0.5 ? 1 : -1) * span(rng, 0.25, 0.8), span(rng, 3, 4.8), span(rng, 0.95, 1.35), 'willow', { tone: tone * span(rng, 0.82, 1.12), bend: span(rng, -0.1, 0.1), brown: rng() < 0.15 ? 0.8 : 0 });
+        leaf(c, at(y) + aside, y, Math.PI + Math.sign(aside || 1) * span(rng, 0.04, 0.42), span(rng, 3.4, 5.4), span(rng, 1.05, 1.5), 'willow', { tone: tone * span(rng, 0.84, 1.1), bend: span(rng, -0.1, 0.1), brown: rng() < 0.15 ? 0.8 : 0 });
       }
     }
   }
@@ -631,4 +642,17 @@ export const WHOLE: ReadonlySet<FoliageCell> = new Set<FoliageCell>(['solid', 'b
 /** Draws cell `name` into a fresh canvas, from its own fixed seed. */
 export function drawCell(name: FoliageCell, c: Canvas): void {
   DRAW[name](c, createRng(9127 + FOLIAGE_CELLS.indexOf(name) * 131));
+}
+
+let outermost: readonly (readonly [number, number])[] | null = null;
+/** 2026-12-31: where the twigs of the `bare` cell end, in its own u and v (0..1, its foot at the bottom): the outermost of them, no two near each other (what burns at a twig's tip sits there: render/wonders/elmo.ts). */
+export function bareEnds(): readonly (readonly [number, number])[] {
+  if (outermost) return outermost;
+  ends = [];
+  drawCell('bare', canvas(8, 1));
+  const out = ([u, v]: readonly [number, number]): number => Math.hypot((u - 0.5) * 1.3, v);
+  const kept: [number, number][] = [];
+  for (const e of ends.filter(([u, v]) => u > 0.02 && u < 0.98 && v > 0.25 && v < 0.99).sort((a, b) => out(b) - out(a))) if (kept.length < 9 && kept.every((k) => Math.hypot(k[0] - e[0], k[1] - e[1]) > 0.17)) kept.push(e);
+  ends = null;
+  return (outermost = kept);
 }
