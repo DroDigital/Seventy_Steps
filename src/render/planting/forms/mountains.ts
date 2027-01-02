@@ -16,8 +16,8 @@ import { skinned, turned } from '../turned';
 import { between, UP } from './handy';
 
 const [DEEP, SHADE, SNOW, WHITE] = [hex('#2c4066'), hex('#6d84ae'), hex('#c2d0e6'), hex('#f3f7fd')];
-/** Snow as it lies, which has hardly a colour of its own: the moon gives it its blue, and a lantern its gold (a lamp's hue is only taken by what is nearly white). */
-const [LOW, HOLLOW, LAIN, CLEAN] = [hex('#64749a'), hex('#8490aa'), hex('#bfc8d8'), hex('#eceff4')];
+/** Snow as it lies, which has hardly a colour of its own: the moon gives it its blue, and a lantern its gold (a lamp's hue is only taken by what is nearly white, and a third of it: so it is painted a little warm, as the ground's own is). */
+const [LOW, HOLLOW, LAIN, CLEAN] = [hex('#6c7186'), hex('#8e919c'), hex('#c9c7c4'), hex('#f2f0ec')];
 const [BLACKICE, SEA, GLASS] = [hex('#0f1d30'), hex('#2d5672'), hex('#9cc4d4')];
 const [NIGHT, BASALT, GREY] = [hex('#121318'), hex('#2e313b'), hex('#6a6f7c')];
 const [ASHEN, OCHRE, GOLD] = [hex('#98a096'), hex('#8c5a26'), hex('#d69a45')];
@@ -101,9 +101,10 @@ function paint(b: Brush): void {
     const step = ramp(0.3, 0.02, (y * 0.021 + 1.1 * clouds(x, y, 40, 25)) % 1);
     const edge = Math.min(x, 255 - x) / 256 - 0.115 * cloud(x * 0.4, y * 0.05, 1, 27) - 0.03 * clouds(x, y * 0.2, 9, 29);
     const tail = (256 - y) / 256 - 0.34 * cloud(x * 0.36, 7, 1, 31) * ramp(0.1, 1, y / 256);
+    const nose = y / 256 - 0.02 - 0.22 * cloud(x * 0.42, 19, 1, 37) * ramp(0.3, 0.02, y / 256); // (and its nose is cut into tongues)
     const up = (x < 164 ? x / 164 : (255 - x) / 91) * (1 - 0.5 * ramp(0.5, 1, y / 256)); // (its feet and its tail are of the snow they lie on; its crest, which is at 0.64 of its breadth, is clean)
     const own = mixed(mixed(LOW, HOLLOW, ramp(0.06, 0.5, up + 0.3 * (rib - 0.5))), mixed(LAIN, CLEAN, rib), ramp(0.3, 0.95, up + 0.5 * (rib - 0.5)));
-    return edge < 0 || tail < 0 ? null : [lit(own, (0.9 + 0.12 * cloud(x, y, 4, 33)) * (1 - 0.16 * step)), 1];
+    return edge < 0 || tail < 0 || nose < 0 ? null : [lit(own, (0.74 + 0.3 * rib + 0.12 * cloud(x, y, 4, 33)) * (1 - 0.18 * step)), 1];
   });
   painted(b, 'ridges', (x, y) => { // ranks of them from the side, one before another: each a long back, hard and white on its crest, and blue under its nose
     for (let rank = 0; rank < 4; rank++) {

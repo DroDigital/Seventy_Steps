@@ -20,7 +20,7 @@ const WIND = 1.26;
 const INTO = 2.83;
 
 const FANGS: Group = { form: 'fang', share: 1, tall: [0.9, 2.5], many: [1, 3, 3, 5], spread: 1.1 };
-const PALMS: Group = { form: 'stonepalm', share: 1, tall: [1.7, 3.6], many: [1, 3, 3], spread: 2.1 };
+const PALMS: Group = { form: 'stonepalm', share: 1, tall: [1.9, 4.4], many: [1, 3, 3, 5], spread: 2.2 };
 
 export const MOUNTAINS: Planting = {
   region: 'mountains',
@@ -93,6 +93,7 @@ export const MOUNTAINS: Planting = {
   },
   solids: [
     { form: 'rime_crag', per: 620, many: [1, 2, 3], tall: [1.3, 3.8], likes: { slope: [0.66, 0.4] }, turn: { at: INTO, wander: 0.6 }, avenue: { off: 4.4, every: 15, left: 0.62 } },
+    { form: 'rime_crag', per: 340, many: [4, 5, 7], tall: [3.4, 8.5], likes: { slope: [0.62, 0.36] }, turn: { at: INTO, wander: 0.9 } }, // "vast silent pinnacles whose ranks shot up like a wall"
   ],
   climbs: {
     up: [
