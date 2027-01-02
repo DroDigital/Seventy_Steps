@@ -47,13 +47,13 @@ def _tendril(p):
 
 def _neck(p):
     """The eel's yellow belly is as pale as hers and its blue back is hers; the red of the mouth stays. Its tail half was cut away (mother_hydra_pieces.CUT):
-    what was its middle is rooted in her back, and is a little darker there. (No more than a little: a ring of it wears the hide from nearer the head, which is not
+    what was its middle is rooted in her back, and is a little darker there; the shade its own coils had left on it in dark patches is out. (No more than a little: a ring of it wears the hide from nearer the head, which is not
     darkened, and half as dark the two met in a torn edge. The dark between her shoulders is the game's own.)"""
     p.dye(BONE, 0.72, p.hue(100, 55)).dye(SEA, 0.82, p.hue(215, 85))
     middle = 1.0 - ramp(0.35, 2.1, p.at[0][..., 0])
     p.light(0.82, 1.0 - ramp(0.0, 1.0, p.at[0][..., 0])).dye(SEA, 0.85, np.minimum(1.6 * middle, 1.0))
     rooted = ramp(1.7, 0.7, p.at[0][..., 0]) * (1.0 - p.hue(20, 45) * ramp(0.03, 0.06, p.strength))
-    p.evened(0.33, 0.85, rooted, wide=0.07, most=2.0)  # (the shade of its own coils lay there in dark patches, and on each of her four necks they stood between her shoulders)
+    p.evened(0.33, 0.85, rooted, wide=0.07, most=2.0)  # (on each of her four necks those patches stood between her shoulders)
 
 
 MENDED = {'mother_hydra_torso': _torso, 'mother_hydra_tendril': _tendril, 'mother_hydra_neck': _neck}

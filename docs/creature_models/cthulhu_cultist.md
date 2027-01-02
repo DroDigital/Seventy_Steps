@@ -307,14 +307,15 @@ sooted sockets, the pale eyes, and the back under the hair where Tripo's locks l
 
 ## The generator's own pictures, worn unbaked (2026-12-28)
 
-It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu_cultist`, 2048 px a side), on one sheet of 2048 × 2136: 955
+It wears the picture Tripo AI made with its body, on its own unwrap and in full colour (`cthulhu_cultist`, 2048 px a side), on one sheet of 2048 × 2136: 957
 texels to the metre where the baked page had 93. The few triangles that no cut could put right, 6 % of its surface, wear a picture sampled anew from the
-original's own colours (`cthulhu_cultist_laid.jpg`). Cut along the picture's islands, its three levels have 16,414 / 5,175 / 2,194 triangles (they had 5,000 /
+original's own colours (`cthulhu_cultist_laid.jpg`). Cut along the picture's islands, its three levels have 16,413 / 5,175 / 2,196 triangles (they had 5,000 /
 2,500 / 1,150); shape, bones, clips and hurt shapes are as they were. The file is 1,270 kB (was 489). Put right on the generator's own picture, at its full
 size and no further than this (`tools/creatures/mends/cthulhu_cultist.py`): “Void of clothing, this hybrid spawn were braying, bellowing, and writhing about a
 monstrous ring-shaped bonfire” (The Call of Cthulhu), in “the black morass”: the generator lit his shins by that fire, which is wherever he stands no longer
 there. They are the mud's grey with the flesh still under it, as the rest of him. The leather band it had sewn about his hips is gone under the mud that is
-caked on his thighs. And his staring mad eyes (docs/creature_models/cthulhu_cultist.md), two black hollows, show their whites all round.
+caked on his thighs. What was clean bare skin has the same mud dried thin on it, for he is caked grey with it (data/bestiaryNotes). And his staring mad eyes
+(docs/creature_models/cthulhu_cultist.md), two black hollows, show their whites all round.
 
 How it is done, and what a change to the body needs: [CREATURE_MODELS.md](../CREATURE_MODELS.md), "The generator's own picture, worn as it was made". Page sizes, texel counts
 and colours "repainted" told above this are the baked page's.

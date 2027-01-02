@@ -47,7 +47,7 @@ def _cultist(p):
     """“Void of clothing, this hybrid spawn were braying, bellowing, and writhing about a monstrous ring-shaped bonfire” (The Call of Cthulhu), in “the black
     morass”: the generator lit his shins by that fire, which is wherever he stands no longer there. They are the mud's grey with the flesh still under it, as
     the rest of him. The leather band it had sewn about his hips is gone under the mud that is caked on his thighs. What was clean bare
-    skin has the same mud dried thin on it, for he is caked grey with it (data/creatures). And his staring mad eyes
+    skin has the same mud dried thin on it, for he is caked grey with it (data/bestiaryNotes). And his staring mad eyes
     (docs/creature_models/cthulhu_cultist.md), two black hollows, show their whites all round."""
     q, n = p.at
     fire = p.hue(46.0, 48.0) * ramp(0.13, 0.22, p.strength / np.maximum(p.L, 0.08)) * ramp(0.62, 0.45, q[..., 1])

@@ -1,11 +1,11 @@
-The tall man's clean coat, and the picture store's test reads real answers
+The judges' last small places: the cultist's mud, a brown palm, a patch under a jaw, a torn cuff
 
-- The tall man of the endings was spattered with black: the colour his coat takes from what the
-  investigator strikes was never set, and an unset one counts as full. It starts at none now.
-- The pictures are read piece by piece since the last commit, and the test of their store still
-  handed over an answer with nothing to read in it. It gives real answers now.
-- Shub-Niggurath's ropes gleam as they did, and the loose rootlets on them are no white pipes.
-- A photographing tool says so when it is sent to a place outside the realm.
+Eighteen more creatures were judged old against new, all of them better, and what the judges still named is put right on the generators' own pictures:
+the cultist is caked grey as the bestiary tells it (by lantern his arms were living pink) and his staring eyes show again at five metres; Charles's hands
+are white inside as well; the Great One's jaw has the skin of her cheek where strands had left their shade; Hypnos's coat keeps its colour when his hair
+turns white; the roots of Mother Hydra's four necks are of one green; Shub-Niggurath's ropes gleam as wet as before, without the white splinters.
+
+tests/flames.test.ts set its dice only after the fire had already thrown its own: about one run in 150 counted too few sparks. They are set first now.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX

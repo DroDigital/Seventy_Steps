@@ -13,7 +13,8 @@ CAVES = ((-0.0222, 0.9080), (0.0145, 0.9075))  # the middles of his eyes, seen f
 
 
 def _charles(p):
-    """“his hands, long, claw-like, and gnarled, were of such a deathly, marble-like whiteness as I have never elsewhere seen in man” (The Alchemist)."""
+    """“his hands, long, claw-like, and gnarled, were of such a deathly, marble-like whiteness as I have never elsewhere seen in man” (The Alchemist):
+    the hollows of them came as brown as tanned leather."""
     flesh = p.hue(45, 48) * ramp(0.40, 0.55, p.L) * ramp(0.018, 0.035, p.strength)
     q = p.at[0]
     face = ramp(0.838, 0.850, q[..., 1]) * ramp(0.010, 0.025, q[..., 2]) * p.hue(48, 60) * ramp(0.10, 0.07, p.strength)  # (not his lips)

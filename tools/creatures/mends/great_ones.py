@@ -137,7 +137,8 @@ def _eyes(p):
 def _great_head(p):
     """Its hair is "all but black"; it came grey behind. The skin is "pale grey like stone with a warm cast": the left half of the face came in a blue shade, half
     as light as the other, and the rest so white that by a lantern nothing of the face was left but its eyes. And it has "straight severe brows", which were
-    carved and had no colour: "stern and terrible shone that face"."""
+    carved and had no colour: "stern and terrible shone that face". Behind and under the jaw, where strands of its hair had hung and left their shade, it has the
+    skin of its own cheek."""
     q, _ = p.at
     x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]
     skin = _face(q)
@@ -165,7 +166,7 @@ def _great_head(p):
     hung = np.maximum(throat * ramp(0.60, 0.50, p.L), crease)
     light, colour = p.covered(hung > 0.0, CHEEK, np.array([0.0, -1.0, 0.0]), seed=3, wide=0.040, even=0.5)
     light = light * (np.interp(y, (0.57, 0.63, 0.70), (0.58, 0.61, 0.67)) / max(float(light[hung > 0.5].mean()), 1e-3)).astype(np.float32)
-    p.over(light, colour, hung).dye(STONE, 0.6, hung)  # (the strands' shade was on all of it: it has the skin of her cheek)
+    p.over(light, colour, hung).dye(STONE, 0.6, hung)  # (the strands' shade was on all of it)
     _eyes(p)
     parted = ramp(0.0030, 0.0008, np.abs(y - LINE)) * ramp(CORNER + 0.004, CORNER - 0.004, x) * (z > 0.07)
     p.light(0.42, parted, about=0.9)
