@@ -19,6 +19,7 @@ uniform vec2 uLampSet; // how far a point is held from its own shadow, and how f
 uniform vec4 uSun; // metres its maps take in across (near, far), metres they look, how broad it is (a share of the way a shadow falls)
 uniform vec3 uLightDir;
 uniform vec2 uTouch; // metres walked in the picture's own depth, and how thick what stands in the way is taken to be
+uniform vec3 uLampSky; // which of the lamps is no lamp but a window's sky (1): of that a good deal comes past whatever lies close
 
 const int LOOK = 14;
 const int TAPS = 16;
@@ -54,7 +55,10 @@ float hooded(int k, vec3 wp) {
 float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
   if (uLampInfo[k].w <= 0.0) return 1.0;
   float beside = uLampInfo[k].w > 1.5 ? 0.0 : 1.0;
-  vec4 lp = uLampView[k] * vec4(wp + wn * uLampSet.y, 1.0);
+  vec3 burns = (inverse(uLampView[k]) * vec4(0.0, 0.0, 0.0, 1.0)).xyz; // (where it is)
+  bool sky = uLampSky[k] > 0.5; // (where a lamp grazes a cheek, the corners of its own faces throw a shadow with straight edges: a sky throws none)
+  float clear = sky ? 1.0 + 4.0 * (1.0 - max(dot(wn, normalize(burns - wp)), 0.0)) : 1.0;
+  vec4 lp = uLampView[k] * vec4(wp + wn * uLampSet.y * clear, 1.0);
   float z = -lp.z;
   vec2 nf = uLampInfo[k].xy;
   if (z <= nf.x || z >= nf.y) return beside;
@@ -82,7 +86,11 @@ float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
     lit /= float(TAPS);
   }
   if (lit > 0.0) {
-    vec3 to = (inverse(uLampView[k]) * vec4(0.0, 0.0, 0.0, 1.0)).xyz - wp; // (where it burns)
+    vec3 to = burns - wp;
+    if (sky) { // (each pixel of a block looks to a place of its own on it)
+      vec3 across = normalize(cross(to, vec3(0.13, 1.0, 0.07)));
+      to += 0.5 * uLampBroad[k] * sqrt(start) * (across * cos(turn) + normalize(cross(to, across)) * sin(turn));
+    }
     float far = length(to);
     lit *= touch(p, n, mat3(uView) * to / far, min(far * 0.5, 0.003 * far / max(uLampBroad[k], 0.004))); // (no further than the edge of its shadow is sharp: of a light as broad as a window, a finger's breadth)
   }

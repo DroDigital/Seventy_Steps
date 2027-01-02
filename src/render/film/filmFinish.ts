@@ -37,6 +37,8 @@ export interface FilmFinish extends Finish {
   swell(at: readonly [number, number], k: number): void;
   /** What the next picture has to do with another scene's: it is `kept`, to lie under one that comes in over it; or it comes in over the one kept, `k` of the way; or nothing. */
   lay(how: 'kept' | { join: FilmJoin; k: number } | null): void;
+  /** ...and the pane it comes in through, if there is one, said before: where its corners stand in the picture that is kept (0..1, from its lower left, x and y by turns). */
+  through(corners?: readonly number[]): void;
   /** Everything it draws with, to be compiled before it is wanted. */
   readonly passes: THREE.Scene;
   dispose(): void;
@@ -48,6 +50,7 @@ const v2 = (x = 1, y = 1): { value: THREE.Vector2 } => value(new THREE.Vector2(x
 /** The sizes the glare is gathered over: a half of the picture, and each next one half of that. */
 const GLARES = 7;
 const LINES = 720; // the picture they, and the evening of its light, are measured in
+const BEYOND = -0.3; // what is seen through a pane is so much farther off at first
 const HALF_FRAG = /* glsl */ `
 ${LIGHT_GLSL}
 uniform sampler2D tFrom;
@@ -119,8 +122,9 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
     uEven: value(new THREE.Vector3(s.even[0], s.modelling, s.even[1])),
     uSwell: value(new THREE.Vector3(0.5, 0.5, 0)),
   });
-  const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uRound: value(new THREE.Vector2()), uAt: value(new THREE.Vector4()) });
+  const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uRound: value(new THREE.Vector2()), uAt: value(new THREE.Vector4()), uPane: value([new THREE.Vector4(), new THREE.Vector4()]), uThrough: v2(0, 0) });
   let laid: 'kept' | 'over' | null = null;
+  let pane: readonly number[] | undefined;
   const rebuild = createFilmRebuild(); // (where the screen is finer than what was drawn)
   const rebuilt = sheetOf();
   const show = pass(SHOW_FRAG, { tPrint: value(printed.texture), uRes: v2(), uBeat: value(0), uKeen: value(s.keen), uFall: v2(s.falloff, s.fringe), uGrain: v2(s.grain, GRAIN_SPREAD), tGrain: value(grainSheet()) });
@@ -175,8 +179,13 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
       u.uK.value = how.k;
       u.uHow.value.set(blur, push, first === 'dark' ? 1 : -1, 0.7);
       u.uGlow.value.set(...glow);
-      u.uRound.value.set(round, back);
+      u.uRound.value.set(round, pane ? BEYOND : back);
       u.uAt.value.set(...at, ...to);
+      u.uThrough.value.set(pane ? 1 : 0, how.join.fades ?? 0);
+      if (pane) for (const [i, two] of u.uPane.value.entries()) two.fromArray(pane, i * 4);
+    },
+    through(corners) {
+      pane = corners;
     },
     before: shades.find,
     finish(from, _camera, renderer) {

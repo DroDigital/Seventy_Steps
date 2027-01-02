@@ -61,6 +61,15 @@ function skullOf(g: THREE.BufferGeometry, edge: ReadonlySet<number>, tall: numbe
   };
 }
 
+const [EAST, WEST, OVER, UNDER] = Array.from({ length: 4 }, () => new THREE.Vector3());
+/** Which way the skull faces at a place. */
+function facing(skull: Skull, round: number, up: number, to: THREE.Vector3): THREE.Vector3 {
+  const h = 1e-3;
+  skull(round + h, up, 0, EAST).sub(skull(round - h, up, 0, WEST));
+  skull(round, up + h, 0, OVER).sub(skull(round, up - h, 0, UNDER));
+  return to.crossVectors(EAST, OVER).normalize();
+}
+
 /** A sheet over the skull, rows of `ROUND` + 1 points from its lower edge to the crown. */
 function sheet(point: (round: number, k: number, to: THREE.Vector3) => void): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -101,8 +110,50 @@ function rimOf(g: THREE.BufferGeometry, hat: (v: number) => number): [number, nu
   return rim;
 }
 
-/** Joins the skull to one level of the body along its `rim`, in the usual colour of the skin of the brow and cheeks, and of the `hair` behind the temples. */
-function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number])[], skull: Skull, head: number, page: { data: Uint8Array; width: number; height: number }, near: THREE.Vector3, hair: Rgb): THREE.BufferGeometry {
+const LAPS = { down: 0.006, over: 0.0006 } as const; // metres that what goes up over the brow begins below the face's edge, and over its skin
+const PIECE = 0.0015; // metres: so short is the face's edge cut over the eyes of somebody who sits or stands, that what is painted there goes on over it
+const FADES = [1, 0.42, 0.12]; // how much of that is left, row by row up the brow (4 mm each): a brow ends as hairs do
+interface Page {
+  data: Uint8Array;
+  width: number;
+  height: number;
+}
+/** A place on the face's edge: so far from one of its corners to the next. */
+interface Spot {
+  v: number;
+  w: number;
+  k: number;
+}
+
+/** What the face is painted with along its edge, each corner of it with those about it that are of skin: 0-255, as the light of the page has it, by the azimuth. */
+function faceAt(g: THREE.BufferGeometry, edge: readonly number[], page: Page, middle: THREE.Vector3): (round: number) => number[] {
+  const [pos, uv, light] = [g.getAttribute('position'), g.getAttribute('uv'), g.getAttribute('color')];
+  const its = edge.map((v) => {
+    const sum = [0, 0, 0];
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+      const [x, y] = [Math.floor(uv.getX(v) * page.width) + i, Math.floor(uv.getY(v) * page.height) + j];
+      const o = (Math.min(page.height - 1, Math.max(0, y)) * page.width + Math.min(page.width - 1, Math.max(0, x))) * 4;
+      for (let k = 0; k < 3; k++) sum[k] += (page.data[o + k] * light.getX(v)) / 25;
+    }
+    return { round: Math.atan2(pos.getX(v) - middle.x, pos.getZ(v) - middle.z), sum, skin: smooth(14, 34, sum[0] - sum[2]) + 1e-3 };
+  });
+  return (round) => {
+    const out = [0, 0, 0];
+    let all = 0;
+    for (const o of its) {
+      const off = Math.atan2(Math.sin(o.round - round), Math.cos(o.round - round));
+      const w = Math.exp(-((off / 0.2) ** 2)) * o.skin;
+      all += w;
+      for (let k = 0; k < 3; k++) out[k] += o.sum[k] * w;
+    }
+    return out.map((c) => c / all);
+  };
+}
+
+/** Joins the skull to one level of the body along its `rim`, in the usual colour of the skin of the brow and cheeks, and of the `hair` behind the temples. `lies`: whether they lie asleep, and a long lens looks along
+ *  that seam: then it laps over the face and goes over into it by degrees (2027-01-02: every brow in the row had a straight line across it). Whoever sits or stands has the brows he has had, whole: what is
+ *  painted along the face's edge goes on a little way over it, and grows less (they ended there as if cut with a rule). */
+function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number])[], skull: Skull, head: number, page: Page, near: THREE.Vector3, hair: Rgb, lies: boolean): THREE.BufferGeometry {
   const [pos, uv, bones] = [g.getAttribute('position'), g.getAttribute('uv'), g.getAttribute('aSkinIndex')];
   const texel = (u: number, v: number, k: number): number => page.data[(Math.min(page.height - 1, Math.floor(v * page.height)) * page.width + Math.min(page.width - 1, Math.floor(u * page.width))) * 4 + k];
   const skins: { v: number; light: number }[] = []; // the corners about the brow that have skin on every side of them: the red of a colour over its blue
@@ -119,35 +170,52 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
   skins.sort((a, b) => a.light - b.light);
   const from = skins[Math.floor(skins.length * 0.55)]?.v ?? 0;
   const shade = Math.min(0.9, g.getAttribute('color').getX(from));
-  const [u0, v0] = [uv.getX(from), uv.getY(from)];
-  const dome = sheet((round, k, to) => skull(round, k * Math.PI * 0.5, -0.008 * (1 - smooth(0.12, 0.24, k * Math.PI * 0.5)), to)); // (its edge lies under what joins it to the face)
-  const all = [...rim.flat()]; // from the face's own edge up to the skull, with no gap between
+  const texelOf = (at: number, size: number): number => (lies ? (Math.floor(at * size) + 0.5) / size : at);
+  const [u0, v0] = [texelOf(uv.getX(from), page.width), texelOf(uv.getY(from), page.height)];
+  const dips = lies ? [0.12, 0.24] : [0.05, 0.16]; // (its edge lies under what joins it to the face; and where the two meet it is to face as a brow does, not as its edge)
+  const dome = sheet((round, k, to) => skull(round, k * Math.PI * 0.5, -0.008 * (1 - smooth(dips[0], dips[1], k * Math.PI * 0.5)), to));
   const middle = skull(0, Math.PI * 0.5, 0, new THREE.Vector3());
-  const STEPS = 6;
-  const [skirt, slope] = [new Float32Array(all.length * 3 * (STEPS + 1)), new Float32Array(all.length * 3 * (STEPS + 1))];
   const [a, b, n0, off, own] = Array.from({ length: 5 }, () => new THREE.Vector3());
+  const all: Spot[] = rim.flatMap(([v, w]) => { // from the face's own edge up to the skull, with no gap between
+    const long = a.fromBufferAttribute(pos, v).distanceTo(b.fromBufferAttribute(pos, w));
+    const before = [a, b].every((at) => Math.abs(Math.atan2(at.x - middle.x, at.z - middle.z)) < 1.25);
+    const many = lies || !before ? 1 : Math.ceil(long / PIECE);
+    return Array.from({ length: many }, (_, i) => [{ v, w, k: i / many }, { v, w, k: (i + 1) / many }]).flat();
+  });
+  const STEPS = 6;
+  const lap = lies ? 1 : 0; // (the first row lies a little way down over the face then: along its bare edge ran a bright line)
+  const ROWS = lap + STEPS + 1;
+  const [skirt, slope] = [new Float32Array(all.length * 3 * ROWS), new Float32Array(all.length * 3 * ROWS)];
   const nor = g.getAttribute('normal');
-  all.forEach((v, i) => {
-    a.fromBufferAttribute(pos, v);
-    n0.set(nor.getX(v), nor.getY(v), nor.getZ(v)).normalize();
+  all.forEach(({ v, w, k }, i) => {
+    a.fromBufferAttribute(pos, v).lerp(b.fromBufferAttribute(pos, w), k);
+    n0.fromBufferAttribute(nor, v).lerp(b.fromBufferAttribute(nor, w), k).normalize();
     const round = Math.atan2(a.x - middle.x, a.z - middle.z);
     off.copy(a).sub(skull(round, 0, 0, b));
     const soon = 1 - 0.82 * smooth(0.006, 0.02, off.length()); // (from a brim's edge straight in to it)
+    if (lap) {
+      own.set(0, -1, 0).addScaledVector(n0, n0.y).normalize();
+      b.copy(a).addScaledVector(own, LAPS.down).addScaledVector(n0, LAPS.over).toArray(skirt, i * ROWS * 3);
+      n0.toArray(slope, i * ROWS * 3);
+    }
     for (let s = 0; s <= STEPS; s++) { // as the face stands off the skull there, less and less
-      const up = 0.24 * (s / STEPS);
+      const ends = !lies && s === STEPS; // (and it ends under the skull: where it ended over it, its edge threw a shadow up the brow from a lamp below)
+      const up = ends ? 0.3 : 0.24 * (s / STEPS);
       const less = 1 - smooth(0, soon, s / STEPS);
-      skull(round, up, 0.0005 * (s / STEPS), b); // (and begins in the face's own edge, with no step between)
-      own.copy(skull(round, up, 0.01, own)).sub(b).normalize();
-      b.addScaledVector(off, less).toArray(skirt, (i * (STEPS + 1) + s) * 3);
-      own.lerp(n0, less).normalize().toArray(slope, (i * (STEPS + 1) + s) * 3);
+      skull(round, up, ends ? -0.0008 : lies ? 0.0005 : 0.0005 * (s / STEPS), b); // (and begins in the face's own edge, with no step between)
+      if (lies) own.copy(skull(round, up, 0.01, own)).sub(b).normalize();
+      else facing(skull, round, up, own);
+      b.addScaledVector(off, less).toArray(skirt, (i * ROWS + lap + s) * 3);
+      own.lerp(n0, less).normalize().toArray(slope, (i * ROWS + lap + s) * 3);
     }
   });
   const joint = (name: 'position' | 'normal', to: Float32Array): THREE.BufferAttribute => new THREE.Float32BufferAttribute([...dome.getAttribute(name).array, ...to], 3);
   const [p, n] = [joint('position', skirt), joint('normal', slope)];
   const first = dome.getAttribute('position').count;
-  const far = rim.map((edge) => edge.some((v) => skull(Math.atan2(pos.getX(v) - middle.x, pos.getZ(v) - middle.z), 0, 0, a).distanceTo(b.fromBufferAttribute(pos, v)) > 0.045)); // (a scrap of a brim: nothing goes up from that)
-  const sewn = rim.flatMap((_, i) => far[i] ? [] : Array.from({ length: STEPS }, (_s, s) => {
-    const [p0, q0] = [first + 2 * i * (STEPS + 1) + s, first + (2 * i + 1) * (STEPS + 1) + s];
+  const scrap = (v: number): boolean => skull(Math.atan2(pos.getX(v) - middle.x, pos.getZ(v) - middle.z), 0, 0, a).distanceTo(b.fromBufferAttribute(pos, v)) > 0.045; // (of a brim: nothing goes up from that)
+  const far = all.filter((_, i) => i % 2 === 0).map(({ v, w }) => scrap(v) || scrap(w));
+  const sewn = far.flatMap((none, i) => none ? [] : Array.from({ length: ROWS - 1 }, (_s, s) => {
+    const [p0, q0] = [first + 2 * i * ROWS + s, first + (2 * i + 1) * ROWS + s];
     return [p0, q0, q0 + 1, p0, q0 + 1, p0 + 1];
   }).flat());
   const [was, more] = [pos.count, p.count];
@@ -163,13 +231,47 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
   const place = (i: number): readonly number[] => [p.getX(i), p.getY(i), p.getZ(i)];
   grown('position', place);
   grown('normal', (i) => [n.getX(i), n.getY(i), n.getZ(i)]);
-  grown('uv', (i) => [u0 + (n.getX(i) * 3) / page.width, v0 + (n.getY(i) * 3) / page.height]);
-  const under = hair.map((h, k) => (0.75 * h * 255) / Math.max(20, texel(u0, v0, k)));
+  const skinAt = (i: number): readonly [number, number] => (lies ? [u0, v0] : [u0 + (n.getX(i) * 3) / page.width, v0 + (n.getY(i) * 3) / page.height]); // (one texel of the page for all of it, for who lies: seven by seven of them, as big as a thumb, met in straight lines)
+  grown('uv', skinAt);
+  const own0 = [0, 1, 2].map((k) => Math.max(20, texel(u0, v0, k)));
+  const skin = own0.map((c, k) => {
+    let sum = 0;
+    for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) sum += texel(u0 + x / page.width, v0 + y / page.height, k) / 49;
+    return (shade * sum) / c; // (what they come to)
+  });
+  const under = hair.map((h, k) => (0.75 * h * 255) / own0[k]);
+  const face = faceAt(g, rim.flat(), page, middle); // (and from there on up it goes over from what the face is painted with to that: the one was lighter than the other, in a straight line across the brow)
+  const near0 = all.map(({ v, w, k }) => face(Math.atan2(mix(pos.getX(v), pos.getX(w), k) - middle.x, mix(pos.getZ(v), pos.getZ(w), k) - middle.z)));
+  /** A colour of the page between its texels, as it is drawn. */
+  const drawn = (u: number, v: number, k: number): number => {
+    const [x, y] = [u * page.width - 0.5, v * page.height - 0.5];
+    const [x0, y0] = [Math.floor(x), Math.floor(y)];
+    const at = (i: number, j: number): number => page.data[(Math.min(page.height - 1, Math.max(0, y0 + j)) * page.width + Math.min(page.width - 1, Math.max(0, x0 + i))) * 4 + k];
+    return mix(mix(at(0, 0), at(1, 0), x - x0), mix(at(0, 1), at(1, 1), x - x0), y - y0);
+  };
+  const light = g.getAttribute('color');
+  const painted = lies ? [] : all.map(({ v, w, k }) => [0, 1, 2].map((c) => drawn(mix(uv.getX(v), uv.getX(w), k), mix(uv.getY(v), uv.getY(w), k), c) * mix(light.getComponent(v, c), light.getComponent(w, c), k)));
   grown('color', (i) => {
     const behind = smooth(0.95, 1.25, Math.abs(Math.atan2(p.getX(i) - middle.x, p.getZ(i) - middle.z)));
-    return under.map((h) => shade + (h - shade) * behind);
+    const row = i < first ? STEPS : Math.max(0, ((i - first) % ROWS) - lap);
+    const gone = smooth(0, 1, row / STEPS);
+    if (!lies) {
+      const base = under.map((h) => shade + (h - shade) * behind);
+      if (gone === 1) return base;
+      const [spot, [u, v]] = [Math.floor((i - first) / ROWS), skinAt(i)];
+      return base.map((c, k) => c * gone + (near0[spot][k] * (1 - gone) + (painted[spot][k] - near0[spot][k]) * (FADES[row] ?? 0)) / Math.max(20, drawn(u, v, k)));
+    }
+    const uneven = 1 + 0.035 * Math.sin(p.getX(i) * 190 + 2 * Math.sin(p.getY(i) * 130)) * Math.sin(p.getY(i) * 210 + p.getZ(i) * 160); // (as skin is)
+    return under.map((h, k) => {
+      const there = (skin[k] + (h - skin[k]) * behind) * uneven;
+      return gone === 1 ? there : there * gone + (near0[Math.floor((i - first) / ROWS)][k] / own0[k]) * (1 - gone);
+    });
   });
-  const edge = (i: number): number | undefined => (i >= first && (i - first) % (STEPS + 1) === 0 ? all[(i - first) / (STEPS + 1)] : undefined); // (whose corner of the face it is: that goes wherever the face does)
+  const edge = (i: number): number | undefined => { // (whose corner of the face it is: that goes wherever the face does)
+    if (i < first || (i - first) % ROWS > lap) return undefined;
+    const { v, w, k } = all[Math.floor((i - first) / ROWS)];
+    return k < 0.5 ? v : w;
+  };
   const weights = g.getAttribute('aSkinWeight');
   const four = (of: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, v: number): readonly number[] => [of.getX(v), of.getY(v), of.getZ(v), of.getW(v)];
   grown('aSkinIndex', (i) => (edge(i) === undefined ? [head, 0, 0, 0] : four(bones, edge(i)!)));
@@ -181,6 +283,7 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
   return out;
 }
 
+const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const smooth = (from: number, to: number, x: number): number => {
   const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return k * k * (3 - 2 * k);
@@ -206,8 +309,8 @@ function locks(across: number, up: number): number {
   return whorl * (0.0013 * one(x * 6 + 3) + 0.0008 * one(x * 15 + 40) + 0.0004 * one(x * 37 + 90));
 }
 
-/** Takes the hat off someone whose hat is one with their body (`who`), and gives them the head that was under it, with hair of the colour `hair`. */
-export function bareheaded(f: Figure, hair: Rgb, who: string): void {
+/** Takes the hat off someone whose hat is one with their body (`who`), and gives them the head that was under it, with hair of the colour `hair`; `lies`: who is asleep in a bed (`joined`). */
+export function bareheaded(f: Figure, hair: Rgb, who: string, lies = false): void {
   const skin = f.skin;
   if (!skin?.names.includes('hat')) return;
   const bound = boundTo(f, (name) => name === 'hat');
@@ -232,13 +335,13 @@ export function bareheaded(f: Figure, hair: Rgb, who: string): void {
     const share = hat(g);
     return (v) => share(v) > HAT;
   }, true);
-  const page = (skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as { data: Uint8Array; width: number; height: number };
+  const page = (skin.mesh.material as THREE.ShaderMaterial).uniforms.uMap.value.image as Page;
   const brow = skull(0, 0, 0, new THREE.Vector3());
   const middle = skull(0, Math.PI * 0.5, 0, new THREE.Vector3());
   const own = boundTo(f, (name) => /^(head|jaw)/.test(name))(finest);
   const worn = finest.getAttribute('aWorn');
   const under = underOf(finest, page, (v) => own(v) > 0.5 && !(worn && worn.getX(v) > 0.5), middle.x, middle.z, middle.y - tall);
-  levels.forEach((o, i) => (o.geometry = joined(o.geometry, rims[i], skull, head, page, brow, hair)));
+  levels.forEach((o, i) => (o.geometry = joined(o.geometry, rims[i], skull, head, page, brow, hair, lies)));
   if (lightOf(hair) < 0.5) groomed(skin, hair, under.nape); // (white hair is painted as it is)
 
   const rim = new THREE.Vector3();

@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { BLANKET, flat } from '../../../src/render/film/blanket';
+import { MATTRESS } from '../../../src/render/film/furnish';
 import { bonesNow } from '../../../src/render/figureBones';
 import { skinInto } from '../../../src/render/figureSkinMath';
 import { bodyOf, trunkOf } from './body.js';
@@ -16,8 +17,9 @@ const STEPS = 12;
 const WORN = 0.012; // metres of what they wear, between them and it
 const [SLIPS, RUBS] = [0.2, 0.3]; // on an arm that comes out from under it, and on the rest of them
 const WARM = { slides: 70, lies: 80 }; // ticks: it slides on whatever it falls on, and then it rubs
+const HEAD = { half: [0.08, 0.1], from: 0.11, to: 0.2, over: 0.012 }; // one that it is drawn up over (2027-01-02, a child's): half its breadths, across and from front to back, where its two ends have their middles over the neck, and how much hair there is on it, metres
 const FOOT = { ankle: [0.045, 0.05], toe: [0.034, 0.042], long: 0.17 }; // half its breadths, up and across, and how far the toes are from the ankle, metres
-const BED = { wide: 0.44, top: 0.56, high: 0.16, long: 0.96, round: 0.05, end: 0.976, rail: [0.46, 0.4, 0.02], pillow: [0.335, -0.67, 0.215] }; // as ironBed (furnish.ts) has it
+const BED = { ...MATTRESS, high: MATTRESS.top - MATTRESS.low, end: 0.976, rail: [0.46, 0.4, 0.02], pillow: [0.335, -0.67, 0.215] }; // as ironBed (furnish.ts) has it
 const NEAR = 0.05;
 
 /** What a bed is to its blanket, in its own frame: how far off each of its things a place is, and the way out of it. */
@@ -57,8 +59,9 @@ const things = [
 
 /** `bed`: its holder, on which `blanket` (src/render/film/blanket.ts) said who is in it; `a`: whoever that is. */
 export function covering(bed, a) {
-  const { cols, rows, wide, long, head } = BLANKET;
-  const { size, seed } = bed.userData.blanket;
+  const { size, seed, lower } = bed.userData.blanket;
+  const { cols, rows, wide } = BLANKET;
+  const [long, head] = [BLANKET.long - lower, BLANKET.head + lower]; // (as it is folded back in this scene)
   const s = STUFFS.blanket;
   const count = cols * rows;
   const cloth = createCloth(count, s.air);
@@ -98,11 +101,23 @@ export function covering(bed, a) {
   const body = bodyOf(skin, () => bones, { thick, slips: SLIPS, rubs: RUBS });
   const grown = skin.mesh.matrixWorld.getMaxScaleOnAxis();
   const feet = ['R', 'L'].map((side) => ({ side, it: limb(FOOT.ankle.map((x) => x * grown), FOOT.toe.map((x) => x * grown), thick, RUBS) }));
+  const face = lower < 0 ? limb(HEAD.half.map((x) => x * grown), HEAD.half.map((x) => x * grown), thick + HEAD.over, SLIPS) : null;
   const v = new THREE.Vector3();
   const t3 = new Float64Array(3);
   const step = () => {
     bones = bonesNow(skin);
     body.follow();
+    if (face) {
+      const j = skin.names.indexOf('head');
+      const rest = v.setFromMatrixPosition(skin.inverseBind[j].clone().invert()).toArray();
+      const spot = (dx, dy, dz) => {
+        skinInto(bones, [j], [1, 0, 0, 0], 0, rest[0] + dx, rest[1] + dy, rest[2] + dz, t3, 0);
+        return new THREE.Vector3().fromArray(t3).applyMatrix4(skin.mesh.matrixWorld);
+      };
+      const [nape, crown] = [spot(0, HEAD.from, 0.012), spot(0, HEAD.to, 0.012)];
+      const [X, Z] = [spot(0.1, HEAD.from, 0.012), spot(0, HEAD.from, 0.112)].map((p) => p.sub(nape).normalize().toArray());
+      face.to({ a: nape.toArray(), b: crown.toArray(), ax: X, az: Z, bx: X, bz: Z });
+    }
     for (const { side, it } of feet) {
       const j = skin.names.indexOf(`foot${side}`);
       const rest = v.setFromMatrixPosition(skin.inverseBind[j].clone().invert()).toArray();
@@ -118,7 +133,7 @@ export function covering(bed, a) {
     }
   };
   const trunk = planes(count, RUBS);
-  const limbs = [...body.arms, ...body.legs].flatMap((l) => l.its).concat(feet.map((f) => f.it)).map((l) => ({ step: l.step, push: l.push, near: l.near, only: [] }));
+  const limbs = [...body.arms, ...body.legs].flatMap((l) => l.its).concat(feet.map((f) => f.it), face ?? []).map((l) => ({ step: l.step, push: l.push, near: l.near, only: [] }));
   const way = [0, 0, 0];
   const { who } = a.place.userData.actor;
   const tick = () => {
@@ -134,12 +149,13 @@ export function covering(bed, a) {
     }
     cloth.frame(1 / HZ, STEPS, [trunk, ...limbs, ...bedding]);
   };
-  const rest = flat();
+  const rest = flat(lower);
   return {
     /** Lets it fall on them as they lie now. */
     fall() {
       body.anew();
       for (const { it } of feet) it.anew();
+      face?.anew();
       cloth.anew();
       const high = BED.top + 0.24 + 0.12 * size;
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {

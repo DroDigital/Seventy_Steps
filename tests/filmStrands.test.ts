@@ -61,6 +61,12 @@ function farFrom(a: Actor): (p: THREE.Vector3) => number {
   return (p) => faces.reduce((least, t) => Math.min(least, t.closestPointToPoint(p, on).distanceTo(p)), Infinity);
 }
 
+/** Whether a strand is one of a brow's: it stands over the middle of an eye, clear of its lid. */
+const browOf = (a: Actor): ((root: THREE.Vector3) => boolean) => {
+  const eyes = (a.f.skin!.mesh.material as THREE.ShaderMaterial).uniforms.uEyes.value as THREE.Vector4;
+  return ({ x, y, z }) => z > 0.05 && [[eyes.x, eyes.y], [eyes.z, eyes.w]].some(([ex, ey]) => Math.abs(x - ex) < 0.03 && y > ey + 0.0075 && y < ey + 0.024);
+};
+
 describe('strands over painted hair', () => {
   it.each([['as it is', undefined], ['dyed', GREY]] as const)('lie on the head they grow from, from the skin outwards, %s', (_, bare) => {
     const a = actor('zamacona', { bare });
@@ -71,7 +77,7 @@ describe('strands over painted hair', () => {
       expect(far(one[0])).toBeLessThan(0.0015);
       for (const p of one) expect(far(p)).toBeLessThan(0.008);
       const long = one.slice(1).reduce((sum, p, i) => sum + p.distanceTo(one[i]), 0);
-      expect(long).toBeGreaterThan(0.003);
+      expect(long).toBeGreaterThan(0.0015); // (a brow's are short, and the farthest before a beard hardly more than down)
       expect(long).toBeLessThan(0.05);
     }
   });
@@ -80,8 +86,9 @@ describe('strands over painted hair', () => {
     const a = actor('zamacona');
     const eyes = (a.f.skin!.mesh.material as THREE.ShaderMaterial).uniforms.uEyes.value as THREE.Vector4;
     const middle = (eyes.x + eyes.z) / 2;
+    const brow = browOf(a);
     for (const [root] of laid(a)) {
-      if (root.z < 0.02) continue;
+      if (root.z < 0.02 || brow(root)) continue;
       for (const [x, y] of [[eyes.x, eyes.y], [eyes.z, eyes.w]]) expect(Math.hypot((root.x - x) / 0.026, (root.y - y) / 0.014)).toBeGreaterThan(1);
       expect(Math.abs(root.x - middle) < 0.025 && root.y < eyes.y && root.y > eyes.y - 0.03).toBe(false);
     }

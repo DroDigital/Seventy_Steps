@@ -69,6 +69,25 @@ describe('who sleeps in the ward', () => {
     for (const bed of beds) {
       const a = cast!.people.get(bed.userData.blanket.who as string)!;
       const edge = (bed.children.find((o) => o.name === 'cloth') as THREE.Mesh).geometry.getAttribute('position');
+      const own = a.f.torso.getObjectByName('nightshirt')?.children[0] as THREE.Mesh | undefined;
+      if (own) { // (the one who is looked at closely has a shirt made for it, over what is left of theirs: that reaches the sheet, goes on under it, and there lies lower than it)
+        const sheet = new THREE.Mesh((bed.children.find((o) => o.name === 'cloth') as THREE.Mesh).geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+        const [pos, ray] = [own.geometry.getAttribute('position'), new THREE.Raycaster()];
+        const into = bed.matrixWorld.clone().invert().multiply(own.matrixWorld);
+        let [reach, through] = [-Infinity, -Infinity];
+        for (let v = 0; v < pos.count; v += 23) {
+          p.fromBufferAttribute(pos, v).applyMatrix4(into);
+          const over = p.z - edge.getZ(56);
+          reach = Math.max(reach, over);
+          if (over < 0.01) continue;
+          ray.set(new THREE.Vector3(p.x, p.y + 0.3, p.z), new THREE.Vector3(0, -1, 0));
+          const hit = ray.intersectObject(sheet)[0];
+          if (hit) through = Math.max(through, p.y - hit.point.y);
+        }
+        expect(reach, `${bed.userData.blanket.who}, whether it reaches it`).toBeGreaterThan(0.02);
+        expect(through, `${bed.userData.blanket.who}, how far through the sheet`).toBeLessThan(0);
+        continue;
+      }
       const { mesh, root: its } = a.f.skin!;
       const places = placesNow(a.f.skin!, mesh.geometry);
       a.clothes!.over(places);
@@ -90,6 +109,31 @@ describe('who sleeps in the ward', () => {
       expect(far, `${bed.userData.blanket.who}, how far under the sheet`).toBeLessThan(0.02);
       expect(far, `${bed.userData.blanket.who}, whether it reaches it`).toBeGreaterThan(-0.06);
     }
+  });
+
+  it.each([['ward', 2], ['woken', 4.5]] as const)('has the mattress under the blanket, and none of it comes out through that (2027-01-02: all along the beds its edges did): %s', async (id, t) => {
+    const { MATTRESS: { wide, long, low, top, round } } = await import('../src/render/film/furnish');
+    /** How deep in the mattress a place is, metres, its edges cut off as `slab` cuts them. */
+    const deep = (x: number, y: number, z: number): number => {
+      const [a, b, c] = [wide - Math.abs(x), (top - low) / 2 - Math.abs(y - (top + low) / 2), long - Math.abs(z)];
+      return Math.min(a, b, c, ...[a + b, b + c, c + a].map((two) => (two - round) / Math.SQRT2));
+    };
+    const { root } = (await goer(SCENES.find((s) => s.id === id)!, new Map()))(t, 1 / HZ);
+    const through: string[] = [];
+    let beds = 0;
+    root.traverse((bed) => {
+      if (!bed.userData.blanket) return;
+      beds++;
+      for (const cloth of bed.children.filter((o) => o.name === 'wool' || o.name === 'cloth') as THREE.Mesh[]) {
+        const at = cloth.geometry.getAttribute('position');
+        const rows = (at.count + 4 - 2 * 113) / (2 * 113 + 2); // (113 points across on either side, its upper one first, and once about its hem)
+        let most = 0;
+        for (let v = 0; v < 113 * rows; v++) most = Math.max(most, deep(at.getX(v), at.getY(v), at.getZ(v)));
+        if (most > 0.002) through.push(`${bed.userData.blanket.who}'s ${cloth.name}: ${(most * 1000).toFixed(0)} mm`);
+      }
+    });
+    expect(beds).toBeGreaterThan(8);
+    expect(through).toEqual([]);
   });
 });
 

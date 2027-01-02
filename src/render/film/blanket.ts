@@ -13,10 +13,10 @@ import { casts, matter, type Matter } from './setKit';
 
 /** Points across and along, how it is cut, where its upper edge lies, and how high what it is laid on is. */
 export const BLANKET = { cols: 57, rows: 73, wide: 1.56, long: 1.95, head: -0.55, on: 0.585 } as const;
-/** Where each point is while it lies flat over the bed: what was laid is told from there. */
-export const flat = (): Float32Array => Float32Array.from({ length: BLANKET.cols * BLANKET.rows * 3 }, (_, n) => {
+/** Where each point is while it lies flat over the bed: what was laid is told from there. `lower`: metres its upper edge is folded back from their chin; by so much less of it is left to lie on them. */
+export const flat = (lower = 0): Float32Array => Float32Array.from({ length: BLANKET.cols * BLANKET.rows * 3 }, (_, n) => {
   const [i, j] = [Math.floor(n / 3) % BLANKET.cols, Math.floor(n / 3 / BLANKET.cols)];
-  return [(i / (BLANKET.cols - 1) - 0.5) * BLANKET.wide, BLANKET.on, BLANKET.head + (j / (BLANKET.rows - 1)) * BLANKET.long][n % 3];
+  return [(i / (BLANKET.cols - 1) - 0.5) * BLANKET.wide, BLANKET.on, BLANKET.head + lower + (j / (BLANKET.rows - 1)) * (BLANKET.long - lower)][n % 3];
 });
 
 const { wide: NU, long: NV } = drawnNet(BLANKET.cols, BLANKET.rows);
@@ -110,31 +110,34 @@ export interface Blanket {
   hem(aside: number): number;
 }
 
-/** One over a bed, on its holder: `who` lies there, as the cast has them, and fills so much of it (`size`: a child less); `seed`: whose folds. */
-export function blanket(bed: THREE.Object3D, who: string, size: number, tone: Rgb, seed: number): Blanket {
-  bed.userData.blanket = { who, size, seed }; // (by which it is found to be laid: tools/film_lay.page.js)
+/** One over a bed, on its holder: `who` lies there, as the cast has them, and fills so much of it (`size`: a child less); `seed`: whose folds; `lower`: how far it is folded back in a scene, metres. */
+export function blanket(bed: THREE.Object3D, who: string, size: number, tone: Rgb, seed: number, lower: (scene: string) => number = () => 0): Blanket {
+  const its = { who, size, seed, lower: 0 };
+  bed.userData.blanket = its; // (by which it is found to be laid: tools/film_lay.page.js)
   const dark: Rgb = [tone[0] * 0.42, tone[1] * 0.42, tone[2] * 0.5];
   const pieces = [
     piece('wool', TURNED - 3, NV - 1, 0, 0.007, (v) => (WOVEN.some(([a, b]) => v >= a && v <= b) ? dark : tone)),
     piece('cloth', 0, TURNED, 0.004, 0.005, () => LINEN),
   ];
   bed.add(...pieces.map((p) => p.mesh));
-  const rest = flat();
+  let rest = flat();
   const net = new Float32Array(rest.length);
   const drawn = drawnNet(BLANKET.cols, BLANKET.rows);
   let shown = '';
   return {
     lay(scene, t, breath) {
-      const its = takesOf(scene).filter((k) => k.who === who);
-      const [moved, still] = [its.find((k) => k.net === 'blanket'), its.find((k) => k.net === 'breath')];
-      const now = moved ? `${scene} ${t}` : `${still ? scene : 'none'} ${Math.round(breath / SEEN)}`;
+      const back = lower(scene);
+      if (back !== its.lower) [rest, its.lower] = [flat(back), back];
+      const takes = takesOf(scene).filter((k) => k.who === who);
+      const [moved, still] = [takes.find((k) => k.net === 'blanket'), takes.find((k) => k.net === 'breath')];
+      const now = moved ? `${scene} ${t}` : `${still ? scene : 'none'} ${back} ${Math.round(breath / SEEN)}`;
       if (now === shown) return;
       shown = now;
       if (moved) layTake(moved, t, net);
       else if (still) layTake(still, still.from + (0.5 + 0.5 * breath) / KEYS, net);
       if (moved ?? still) for (let i = 0; i < net.length; i++) net[i] += rest[i];
       else { // (what was laid has not come: as it would lie on anybody)
-        const place = overBed(size, seed);
+        const place = overBed(size, seed, back);
         for (let j = 0, o = 0; j < BLANKET.rows; j++) for (let i = 0; i < BLANKET.cols; i++, o += 3) net.set(place(i / (BLANKET.cols - 1), 1 - j / (BLANKET.rows - 1)), o);
       }
       drawn.draw(net);

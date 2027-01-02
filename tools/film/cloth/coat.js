@@ -11,7 +11,7 @@ const EDGED = { rings: 3, by: 3 }; // a coat's edges and its hem are turned in a
 const STRAIGHT = -0.8; // two threads that part at a point by more than this (the cosine between them) are one run through it
 
 /** Its meshes' sides: which two points; and of each point its neighbours, and how many meshes in from an edge it lies. */
-function woven({ count, quads }) {
+export function woven({ count, quads }) {
   const sides = new Map();
   for (let i = 0; i < quads.length; i += 4) for (let k = 0; k < 4; k++) {
     const [a, b] = [quads[i + k], quads[i + ((k + 1) % 4)]];

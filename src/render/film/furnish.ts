@@ -11,6 +11,7 @@ import { readerChair } from '../npcFurniture';
 import type { Rgb } from '../palette';
 import { drawnOn, type Drawn } from './paper';
 import { printed } from './print';
+import { pillow, type Lain } from './pillow';
 import { placed, sheet, slab, type Kit, type Place } from './setKit';
 
 export const WALNUT: Rgb = [0.4, 0.25, 0.15];
@@ -58,8 +59,14 @@ export function bench(kit: Kit): void {
   kit.lay('leather', pad);
 }
 
-/** An iron bed along z, its head at -z: rails, a mattress and a pillow. The top of the mattress is 0.56 m up. */
-export function ironBed(kit: Kit, p: Place, c: Rgb = [0.72, 0.72, 0.7]): void {
+/** A pillow's linen. */
+export const TICKING: Rgb = [0.9, 0.88, 0.84];
+/** A mattress, metres: half its breadth and half its length, how high it lies, and how round its edges are. The ward's blankets were laid over this one (tools/film/cloth/blanket.js): a sharper edge comes out
+ *  through them. */
+export const MATTRESS = { wide: 0.44, long: 0.96, low: 0.4, top: 0.56, round: 0.05 } as const;
+/** An iron bed along z, its head at -z: rails, a mattress and a pillow, in which a `head` lies, or nobody's (null); 'bare': without one. The top of the mattress is 0.56 m up. `seed`: whose folds; `near`: whether a
+ *  lens goes up to it. */
+export function ironBed(kit: Kit, p: Place, head: Lain | null | 'bare' = null, seed = 0, near = false, c: Rgb = [0.72, 0.72, 0.7]): void {
   const parts: THREE.BufferGeometry[] = [];
   const [w, l] = [0.46, 1.0];
   for (const [z, h] of [[-l, 1.18], [l, 0.86]] as const) {
@@ -69,23 +76,15 @@ export function ironBed(kit: Kit, p: Place, c: Rgb = [0.72, 0.72, 0.7]): void {
   }
   for (const s of [-1, 1]) parts.push(rod([s * w, 0.4, -l], [s * w, 0.4, l], 0.018, c));
   kit.put('metal', p, ...parts);
-  kit.put('cloth', p, slab(-w + 0.02, w - 0.02, 0.4, 0.56, -l + 0.04, l - 0.04, LINEN));
-  kit.put('cloth', p, sheet(44, 30, (u, v) => { // the pillow: full at its sides, a hollow where the head lies, drawn in at the corners, creased from the hollow out
-    const [a, b] = [2 * u - 1, 2 * v - 1];
-    const drawn = 1 - 0.055 * (a * b) ** 2 * 2;
-    const [x, z] = [a * 0.335 * drawn, -l + 0.33 - b * 0.215 * drawn];
-    const full = Math.sqrt(Math.max(0, (1 - a ** 6) * (1 - b ** 6)));
-    const hollow = Math.exp(-((a * 1.9) ** 2) - (b * 1.35 - 0.1) ** 2);
-    const about = Math.atan2(b, a);
-    const crease = 0.006 * Math.sin(about * 11 + 3 * a) * Math.exp(-((Math.hypot(a, b) - 0.75) ** 2) * 9) + 0.004 * Math.sin(about * 23 + 5 * b) * Math.abs(a);
-    return [x, 0.552 + 0.125 * full - 0.05 * hollow + crease * full, z];
-  }, [0.9, 0.88, 0.84]));
+  const { wide, long, low, top, round } = MATTRESS;
+  kit.put('cloth', p, slab(-wide, wide, low, top, -long, long, LINEN, round));
+  if (head !== 'bare') kit.put('cloth', p, pillow(head, seed, TICKING, near));
 }
 
 /** A cabinet to stand by a bed, 0.76 m high, facing +z: a drawer over a door, each with its knob, and a tumbler and an enamel cup on it. */
 export function bedside(kit: Kit, p: Place, c: Rgb): void {
   const d: Rgb = [c[0] * 0.82, c[1] * 0.82, c[2] * 0.82];
-  kit.put('paint', p,
+  kit.put('lacquer', p,
     ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => slab(sx * 0.175 - 0.018, sx * 0.175 + 0.018, 0, 0.12, sz * 0.165 - 0.018, sz * 0.165 + 0.018, d))),
     slab(-0.2, 0.2, 0.1, 0.72, -0.19, 0.17, c), slab(-0.225, 0.225, 0.72, 0.752, -0.205, 0.205, c),
     slab(-0.17, 0.17, 0.56, 0.69, 0.168, 0.186, c), slab(-0.17, 0.17, 0.14, 0.53, 0.168, 0.182, c), slab(-0.125, 0.125, 0.185, 0.485, 0.18, 0.19, d));
@@ -94,9 +93,9 @@ export function bedside(kit: Kit, p: Place, c: Rgb): void {
   kit.put('glazed', p, turned([[0, 0.753], [0.036, 0.753], [0.041, 0.83], [0.038, 0.83], [0.034, 0.76], [0, 0.76]], [0.85, 0.86, 0.84], 16).translate(-0.1, 0, 0.05));
 }
 
-/** How a blanket would lie over anybody in such a bed, from their chin to the bed's foot, their shape under it: a place for each `u` across it and `v` up it. `size`: how much of the bed they fill (a child
- *  less). How it does lie on each of them is worked out ahead of time (blanket.ts); this is for where that has not come. */
-export function overBed(size: number, seed: number): (u: number, v: number) => readonly [number, number, number] {
+/** How a blanket would lie over anybody in such a bed, from their chin (or `lower` by so many metres) to the bed's foot, their shape under it: a place for each `u` across it and `v` up it. `size`: how much of
+ *  the bed they fill (a child less). How it does lie on each of them is worked out ahead of time (blanket.ts); this is for where that has not come. */
+export function overBed(size: number, seed: number, lower = 0): (u: number, v: number) => readonly [number, number, number] {
   const rng = createRng(seed);
   const [lean, wrinkle] = [(rng() - 0.5) * 0.06, 4 + rng() * 3];
   const from = -0.55;
@@ -116,7 +115,7 @@ export function overBed(size: number, seed: number): (u: number, v: number) => r
     const x = Math.sign(u - 0.5) * (along < half - turn ? along : half - turn + turn * Math.sin(round));
     const falls = turn * (1 - Math.cos(round)) + Math.max(0, along - (reach - hang));
     const s = x / 0.47;
-    const down = (1 - v) * (0.98 - from);
+    const down = lower + (1 - v) * (0.98 - from - lower);
     const k = down / long;
     const parted = k > 0.5 && k < 1.02 ? 1 - 0.22 * Math.exp(-((s / 0.11) ** 2)) : 1; // between the legs
     const broad = (0.8 - 0.2 * Math.min(1, k)) * (0.6 + 0.4 * size);

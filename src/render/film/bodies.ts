@@ -84,7 +84,7 @@ function cutOf(f: Figure, who: string, look: Look): { body: Body; hands: Record<
   if (who === 'willett') greyed(skin);
   if (WOVEN[who]) woollen(skin);
   const { bare } = look;
-  const hair = bare ? hungBy(f, () => bareheaded(f, bare, who)) : [];
+  const hair = bare ? hungBy(f, () => bareheaded(f, bare, who, inLinen(look))) : [];
   measured(who, f);
   const tone = handless(f);
   const hands = handsOf(f, tone);

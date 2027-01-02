@@ -54,6 +54,7 @@ export interface FineLook {
   metal?: number; // 1: metal, which has no colour but that of what it throws back
   grain?: boolean; // its picture runs along a piece's length: sawn wood
   near?: readonly [grain: GrainName, slope: number, tone: number]; // what it is from a hand's breadth, and how much of that is laid on it
+  slope?: number; // how much of its picture's slope is laid on it, where that is not all of it
 }
 
 export const FINE = {

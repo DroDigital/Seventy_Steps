@@ -114,81 +114,152 @@ def sleepers(r):
 BEATS = (((1, 0.0), (3, 0.28)), ((5, 0.0), (6, 0.305)), ((2, 0.0), (5, 0.285)), ((3, 0.0), (4, 0.285))) # a heart's two strokes, each time others: which take, and from which second
 
 
+BARE = (('barefoot_1', (0.335, 0.975, 2.345, 3.72, 5.1, 6.535, 7.335)), ('barefoot_2', (0.287, 0.957, 1.623, 2.35, 3.065, 3.669, 4.339, 5.645, 6.865))) # bare soles on stone: when each comes down
+
+
+def soles(r):
+    """Bare feet on stone: each the thud of one that was recorded and the skin of another."""
+    steps = clean(r.rec(403600, 0, 8), (3.45, 3.55), 1.0, 0.2)
+    thuds = [lp(mono(cut(steps, a, a + 0.36, 0.006, 0.14)), 1500) for a in (0.0, 0.5, 1.02, 1.55, 2.06, 2.6, 5.22, 5.55, 5.9, 6.18, 6.45, 6.85, 7.15)]
+    skins = [lp(hp(mono(cut(r.take(name, at - 0.03, at + 0.34), 0.0, 0.37, 0.02, 0.16)), 260), 3200) for name, those in BARE for at in those]
+    return [level(t, -12) for t in thuds], [level(s, -15) for s in skins]
+
+
+STRIDE, DOWN = 1 / 0.95, 13.2 + 0.65 / 0.95 # seconds from step to step of those who go down, and when the first foot comes down that is seen (render/film/setVisions.ts PACE, AT)
+
+
+def footfall(r, rng, thuds, skins, many=15):
+    """One step of everybody on a winding stair: those by us together, and the deeper the later and the darker."""
+    out = np.zeros((2, int(1.6 * SR)))
+    for i in range(many):
+        down = (i / (many - 1)) ** 1.3
+        run = rng.uniform(-3.5, 1.0) - 2.0 * down
+        foot = thuds[rng.integers(len(thuds))]
+        skin = skins[rng.integers(len(skins))]
+        n = max(foot.shape[1], skin.shape[1])
+        one = np.zeros((1, n))
+        one[:, :foot.shape[1]] += foot
+        one[:, :skin.shape[1]] += skin * gain(-5 * down)
+        one = lp(speed(one, run), 3000 - 2200 * down)
+        at = int((0.03 + 0.12 * down + abs(rng.normal(0, 0.012))) * SR)
+        side = rng.uniform(-0.8, 0.8)
+        both = np.stack([one[0] * np.sqrt(0.5 - 0.5 * side), one[0] * np.sqrt(0.5 + 0.5 * side)]) * gain(-13 * down)
+        m = min(both.shape[1], out.shape[1] - at)
+        out[:, at:at + m] += both[:, :m]
+    return out
+
+
 def ward(r):
     d = Desk(21.35, 3.0)
-    lids, row, stair, key, back, there = V + 4.1, V + 8.7, V + 11.7, V + 13.9, 16.75, V + 15.1
-    # the ward at night: its air, and the wind that goes round its windows
+    child, face, says, row, say, stair, key, opens, back, turn, man, into = 3.7, 5.75, 9.4, 10.2, 11.1, 13.2, 15.4, 16.6, 16.75, 16.9, 17.9, 19.85
+    rng = seeded('ward')
+    # the ward at night, as the carriage's window lets us out into it: its great air, and the wind that goes round tall old glass
     air = level(hp(loop(r.rec(482878, 40, 70), 24.5), 40), -42)
-    out = closing(wide(level(lp(r.own('amb/wind'), 1500), -36)[:, :int(24.5 * SR)], 0.8), [(0, 520), (4, 700), (9, 420), (14, 900), (24, 380)])
-    hold = [(0, -10), (1.4, 0), (stair - 0.03, 0), (stair, -60), (back - 0.02, -60), (back, -3), (21, -3), (24, -30)]
+    out = closing(wide(level(lp(r.own('amb/wind'), 1500), -36)[:, :int(24.5 * SR)], 0.8), [(0, 300), (1.5, 620), (4, 700), (9, 420), (13, 900), (17, 500), (24, 380)])
+    hold = [(0, -24), (1.5, 0), (stair - 0.03, 0), (stair, -60), (opens - 0.02, -60), (opens + 0.5, -3), (into, -3), (21.3, -22), (24, -40)]
     d.lay(ride(air, hold), 0, bus='bed')
     d.lay(ride(out, hold), 0, bus='bed', pan=-0.2)
-    # eleven who sleep: each at his own pace, and then all at one
+    # iron that cools, far down the room, and a tap that lets a drop go
+    snap = r.rec(574100, 0, 19)
+    for at, i, db, side in ((1.05, 0, -45, 0.55), (1.34, 2, -49, 0.55), (4.62, 3, -48, -0.6), (8.3, 5, -47, 0.6), (8.52, 1, -51, 0.6), (12.35, 4, -47, -0.5)):
+        d.lay(level(lp(hp(speed(mono(cut(snap, SOCKETS[i] - 0.005, SOCKETS[i] + 0.09, 0.001, 0.06)), -3), 300), 3600), db), at, pan=side, room='ward', wet=-3, dry=-5)
+    for at, (name, a, b), run, db in ((2.05, ('tap_drops_1', 0.84, 1.27), -7, -40), (6.3, ('tap_drops_2', 1.7, 2.1), -8, -42), (10.45, ('tap_drops_2', 3.74, 4.1), -7.5, -41)):
+        d.lay(level(lp(hp(speed(mono(fade(r.take(name, a, b), 0.002, 0.15)), run), 200), 3200), db), at, pan=0.72, room='ward', wet=-4, dry=-7)
+    bed = clean(r.rec(635481, 28.8, 34.0), (2.6, 5.0), 1.0, 0.2)
+    d.lay(level(lp(hp(speed(mono(cut(bed, 0.1, 1.0, 0.05, 0.25)), -3), 180), 2600), -42), 2.55, pan=-0.45, room='ward', wet=-4, dry=-4)
+    # eleven who sleep: each at a pace of his own; and as we are told that they all speak of the same things, all at one
     each = sleepers(r)
-    rng = seeded('sleepers')
     for i in range(11):
         side = 0.75 if i > 5 else -0.75
         deepness = (-3.5, -6, -1.5, -5, -7, -4, -2.5, -6.5, -5.5, -3, -4.5)[i]
-        near = -39 - 1.6 * (i % 6)
-        t = 0.3 + rng.uniform(0, 3.4)
+        near = -38.5 - 1.6 * (i % 6)
+        t = 1.0 + rng.uniform(0, 3.0)
         while t < stair:
-            b, turn = each[rng.integers(len(each))]
+            b, _ = each[rng.integers(len(each))]
             x = lp(speed(b, deepness * 0.8), 3600)
-            together = np.clip((t - lids) / 4.0, 0, 1)
+            together = np.clip((t - face - 1.0) / 3.5, 0, 1)
             at = t
-            if together > 0.35: # the breath falls in with the others': one every three seconds and a half
-                at = lids + 0.4 + 3.4 * round((t - lids - 0.4) / 3.4) + rng.normal(0, 0.28 * (1 - together) + 0.03)
-            close = i == 0 and lids - 0.3 < at < row - 0.6
-            d.lay(level(x, (-32 if close else near + 3.5 * together)), at, pan=side * (0.25 if close else 1), room='ward', wet=(-17 if close else -8), bus='bed')
+            if together > 0.35:
+                at = face + 0.5 + 3.4 * round((t - face - 0.5) / 3.4) + rng.normal(0, 0.28 * (1 - together) + 0.03)
+            hushed = -8 if child - 0.4 < at < face - 0.4 or face < at < says else 0 # (behind the one we are with)
+            d.lay(level(x, near + 3.5 * together + hushed), at, pan=side, room='ward', wet=-8, bus='bed')
             t = at + 3.4 + rng.normal(0, 0.5) * (1 - together)
-    # what they say in it
-    say = hp(r.rec(144904, 0.2, 9.6), 300)
-    talk = heard_in(mono(cut(say, 0, 5.6, 1.5, 1.5)), 'ward')[:, :int(6.8 * SR)]
-    d.lay(level(lp(talk, 3000), -39), lids + 1.4, bus='bed')
-    for at, k, side in ((V + 9.9, 1, -0.6), (V + 10.7, 3, 0.55), (V + 11.2, 2, 0.1)):
-        d.lay(level(hp(r.own(f'sfx/whisper{k}'), 260), -35), at, pan=side, room='ward', wet=-8, dry=-4)
+    # one of the two children: the end of a breath that comes in, and a small one out into a pillow, as the blanket goes
+    small = r.take('child_breath_1')
+    d.lay(level(lp(hp(speed(mono(cut(small, 0.55, 1.12, 0.12, 0.12)), 1.5), 260), 3800), -38.5), child + 0.05, pan=0.12, room='ward', wet=-19)
+    d.lay(level(lp(hp(speed(mono(cut(small, 1.4, 2.7, 0.06, 0.5)), 1.5), 260), 3800), -36.5), child + 0.62, pan=0.12, room='ward', wet=-19)
+    cloth = clean(r.rec(856380, 41, 46), (4.9, 5.0), 1.0, 0.2)
+    d.lay(level(lp(hp(speed(mono(cut(cloth, 1.0, 2.0, 0.35, 0.4)), -1), 250), 3200), -44), child + 0.5, pan=0.2, room='ward', wet=-17)
+    # the one we stoop to: what is left of a breath, a long one in; and as his eyes start back to where a line begins, pages go over somewhere, a great room away
+    d.lay(level(lp(speed(mono(cut(each[2][0], each[2][1], each[2][1] + 1.0, 0.1, 0.4)), -2.5), 3400), -37), face + 0.05, pan=-0.1, room='ward', wet=-18)
+    d.lay(level(lp(speed(mono(cut(each[2][0], 0, each[2][1] - 0.05, 0.15, 0.25)), -4.5), 3600), -32.5), 6.65, pan=-0.1, room='ward', wet=-18)
+    for at, k, run, db in ((6.57, 1, -1.0, -47), (7.6, 2, -2.0, -46), (8.63, 1, -3.0, -45), (9.75, 2, -0.5, -43)):
+        d.lay(level(lp(hp(speed(r.own(f'sfx/page{k}'), run), 260), 2400), db), at - 0.06, pan=-0.3, room='hall', wet=-1, dry=-12)
+    # his lips part three times; and then the lips of two of them, at once: breath, and no voice in it
+    breath = mono(r.take('lips_say_2'))
+    for begins, those in ((says, ((-0.1, -36),)), (say, ((-0.55, -37), (0.5, -41)))):
+        for side, db in those:
+            for (off, lasts, low), part in zip(((0.0, 0.2, 380), (0.24, 0.17, 700), (0.43, 0.36, 300)), ((0.36, 0.56), (0.5, 0.67), (1.05, 1.41))):
+                d.lay(level(lp(hp(mono(cut(breath, *part, 0.03, lasts * 0.6)), low), 3000), db), begins + off, pan=side, room='ward', wet=-15)
+    # what they all speak of: it comes up from everywhere in the room, until the floor goes
+    talk = heard_in(mono(cut(hp(r.rec(144904, 0.2, 9.6), 300), 0, 5.6, 1.5, 1.2)), 'ward')[:, :int(6.0 * SR)]
+    d.lay(ride(level(lp(talk, 3000), -37), [(0, -14), (2.4, -5), (stair - 8.0, 2), (5.9, 2)]), 8.0, bus='bed')
+    # bare feet come down on stone, once, in step, while they still lie there
+    thuds, skins = soles(r)
+    first = footfall(r, rng, thuds, skins)
+    d.lay(level(lp(first, 1700), -35), DOWN - STRIDE - 0.03, room='well', wet=-1, dry=-8)
     d.cut(stair, 0.05)
-    # the stair: the floor is gone from under all of it
+    # the stair: nine go down it and more below them, all with one step; linen goes with their knees; and the well draws in its breath under whoever looks
     d.lay(level(fade(coming(r, G2, 1.5, 'well', 'down'), 0.3, 0.01), -30), stair - 1.5)
-    d.lay(level(fade(boom(r, 2.6, [(0, 82), (0.5, 46), (2.6, 30)], 0.5, 'stair', 4), 0.006, 1.6), -17.8), stair)
+    d.lay(level(fade(boom(r, 2.6, [(0, 82), (0.5, 46), (2.6, 30)], 0.5, 'stair', 4), 0.006, 1.6), -18.5), stair)
     wind = speed(r.own('amb/wind_ghost', 1, 9), -7)
-    d.lay(ride(level(wind[:, :int(2.3 * SR)], -28), [(0, -12), (1.0, -5), (2.15, 5), (2.3, 3)]), stair, room='well', wet=-9)
-    d.lay(peak(rush(r, 2.3, [(0, 180), (1.2, 260), (2.25, 1300)], 0.8, 'fall') * np.linspace(0, 1, int(2.3 * SR)) ** 2.4, -16.9), stair - 0.03)
-    steps = clean(r.rec(403600, 0, 8), (3.45, 3.55), 1.0, 0.2)
-    feet = [cut(steps, a, a + 0.36, 0.006, 0.14) for a in (0.0, 0.5, 1.02, 1.55, 2.06, 2.6, 5.22, 5.55, 5.9, 6.18, 6.45, 6.85, 7.15)]
-    for i in range(46):
-        far = rng.uniform(0, 1) ** 0.6
-        f = lp(speed(mono(feet[rng.integers(len(feet))]), rng.uniform(-4, 2)), 3800 - 2600 * far)
-        d.lay(level(f, -27 - 15 * far), stair + 0.05 + rng.uniform(0, 2.05), pan=rng.uniform(-0.8, 0.8), room='well', wet=-6 + 5 * far, dry=-9 * far)
+    d.lay(ride(level(wind[:, :int(2.3 * SR)], -33), [(0, -12), (1.0, -5), (2.15, 6), (2.3, 4)]), stair, room='well', wet=-9)
+    d.lay(peak(rush(r, 2.3, [(0, 180), (1.2, 230), (2.25, 1100)], 0.8, 'fall') * np.linspace(0, 1, int(2.3 * SR)) ** 2.8, -16.9), stair - 0.03)
+    for k, db in enumerate((-23.5, -24.0)):
+        step = level(footfall(r, rng, thuds, skins), db)
+        under = lp(step, 260, 3)
+        d.lay(under + (step - under) * gain(-10), DOWN + STRIDE * k - 0.03, room='well', wet=-5) # (the thud of them all; what is bright in it would lie on the narrator's words)
+    linen = [r.own(f'sfx/nyar_linen{k}') for k in (1, 2, 3)]
+    for at, k, run, db, side in ((stair + 0.05, 1, -3, -42, 0.3), (DOWN - 0.42, 0, -2, -42, -0.3), (DOWN + 0.5, 2, -2.5, -40, 0.35)):
+        d.lay(level(lp(hp(speed(linen[k], run), 200), 2400), db), at, pan=side, room='well', wet=-8)
     d.cut(key, 0.05, -26)
     # the key: nothing but a note, and the metal of it
-    d.lay(level(ride(speed(cut(r.rec(396293, 4, 9), 0, 5, 0.03, 0.4), -6.22), [(0, -6), (0.5, 0), (1.3, -2), (1.5, -30)])[:, :int(1.7 * SR)], -31), key, room='void', wet=-9)
-    d.lay(peak(fade(bowl(r, C3 * 4, 3.2, 'key', 0.9, 1.0, 'bowl_low_1'), 0.002, 1), -20.8), key + 0.03, room='void', wet=-7)
-    d.lay(level(lp(hp(speed(r.own('made/act/keys6'), -3), 250), 3200), -33), key + 0.12, pan=0.2, room='void', wet=-7, dry=-4)
+    d.lay(level(ride(speed(cut(r.rec(396293, 4, 9), 0, 5, 0.03, 0.4), -6.22), [(0, -6), (0.5, 0), (1.3, -2), (1.5, -30)])[:, :int(1.7 * SR)], -36), key, room='void', wet=-9)
+    d.lay(peak(fade(bowl(r, C3 * 4, 3.2, 'key', 0.9, 1.0, 'bowl_low_1'), 0.002, 1), -24), key + 0.03, room='void', wet=-7)
+    d.lay(level(lp(hp(speed(r.own('made/act/keys6'), -3), 250), 3200), -36), key + 0.86, pan=0.2, room='void', wet=-7, dry=-4)
     d.lay(level(fade(deep(r, 1.6, [(0, C2), (1.6, C2)], 0.3, 'key'), 0.05, 0.4), -31), key)
-    d.cut(back, 0.05, -30)
-    # back in the ward, and no one breathes: eleven heads turn on their pillows, all at once, to whoever has come to the doors
-    turn = clean(r.rec(856380, 41, 46), (4.9, 5.0), 1.0, 0.2)
+    d.cut(back, 0.05, -24)
+    # the doors at the end of the ward go in, while the key still hangs there: nobody is seen to push them
+    d.lay(level(lp(hp(r.take('swing_doors_2', 0.2, 1.0), 42), 1300), -28), opens - 0.06, pan=0.05, room='ward', wet=-7)
+    d.lay(level(lp(hp(fade(mono(r.take('swing_doors_2', 1.38, 2.5)), 0.1, 0.5), 120), 2200), -37), opens + 0.12, pan=0.1, room='ward', wet=-5)
+    # the whole row draws one breath, and holds it; every head goes over on its pillow
+    for i in range(6):
+        b, m = each[i]
+        d.lay(level(lp(speed(mono(cut(b, 0, m - 0.04, 0.1, 0.08)), (-4, -5.5, -3, -6.5, -2.5, -5)[i]), 3400), -37.5 - 1.2 * i), back + 0.02 + 0.035 * i, pan=(0.35, -0.6, 0.6, 0.15, -0.75, 0.75)[i], room='ward', wet=-9)
     for i in range(9):
-        one = speed(mono(cut(turn, 0.3 + 0.35 * i, 1.0 + 0.35 * i, 0.12, 0.3)), rng.uniform(-3, 1))
-        d.lay(level(lp(hp(one, 220), 5200), -33 - rng.uniform(0, 7)), back + 0.02 + rng.uniform(0, 0.12), pan=rng.uniform(-0.85, 0.85), room='ward', wet=-7)
-    creak = r.rec(635481, 21.6, 24.2)
-    d.lay(level(hp(speed(mono(creak), -2), 200), -37), back + 0.05, pan=0.5, room='ward', wet=-6)
+        one = speed(mono(cut(cloth, 0.3 + 0.35 * i, 1.15 + 0.35 * i, 0.3, 0.4)), rng.uniform(-3, 0))
+        d.lay(level(lp(hp(one, 220), 4200), -34 - rng.uniform(0, 6)), turn + rng.uniform(0, 0.1), pan=rng.uniform(-0.85, 0.85), room='ward', wet=-7)
+    d.lay(level(lp(hp(speed(linen[1], -4), 160), 2600), -34), turn - 0.2, pan=0.3, room='ward', wet=-9)
     d.lay(level(fade(boom(r, 4.6, [(0, 58), (0.8, 37), (4.6, 31)], 0.6, 'turn', 1), 0.03, 2.4), -21.6), back + 0.25)
-    d.lay(level(fade(rush(r, 5.4, [(0, 210), (3.8, 330), (5.4, 200)], 0.55, 'comes') * np.interp(np.arange(int(5.4 * SR)) / SR, [0, 3.9, 5.4], [0.1, 1, 0]), 0.3, 1), -31), there + 0.3, room='ward', wet=-8)
-    boards = [mono(r.own(f'sfx/step_stone{k}')) for k in (1, 2, 3, 4)]
-    for i, at in enumerate((17.5, 18.42, 19.34, 20.26, 21.1)): # steps that come nearer, and nobody who takes them: he is seen to stand where he stands, and it is the lens that goes to him
-        d.lay(level(lp(speed(boards[i % 4], (-5, -5.6, -4.5, -5.2, -6.3)[i]), 1900), -33 + 2.0 * i), at, room='ward', wet=-5, dry=-3)
-    for i, at in enumerate((17.95, 19.0, 19.95, 20.8)): # and a heart
+    # he who stands in the lit door, the lamp that hums over his hat; he lifts his head, puts his weight from one foot to the other, and his coat comes after
+    hum = lp(loop(r.rec(866662, 2.3, 3.4), 5.0, 0.3), 1800)
+    hum = closing(ride(level(hum, -41), [(0, -14), (0.5, -4), (man - opens - 0.02, -4), (man - opens + 0.02, 0), (into - opens, 1), (into - opens + 1.3, -16), (5.0, -50)]), [(0, 1500), (into - opens, 1500), (21.2 - opens, 160), (5.0, 120)])
+    d.lay(hum, opens, room='ward', wet=-9)
+    d.lay(level(lp(hp(speed(cut(r.rec(394026, 1.7, 5), 0.6, 1.5, 0.2, 0.4), -2), 200), 2800), -41), 18.5, pan=0.02, room='ward', wet=-10)
+    hide = r.rec(536187, 1.0, 2.1)
+    d.lay(level(lp(hp(speed(mono(fade(hide, 0.04, 0.15)), -3), 140), 2400), -40), 18.85, pan=0.04, room='ward', wet=-9)
+    d.lay(level(lp(speed(mono(r.own('sfx/step_stone2')), -5), 1700), -33), 19.95, pan=0.03, room='ward', wet=-7)
+    d.lay(level(lp(wool(r, 1.0, 3.6, 0.5, 1.0, 90, -4), 2400), -35), 19.3, room='ward', wet=-11)
+    # and a heart; and the dark of his coat takes in the lamp, the room and the air
+    for i, at in enumerate((17.95, 19.0, 19.9, 20.65)):
         for (k, a), off, db in zip(BEATS[i], (0, 0.27), (0, -4)):
             d.lay(peak(fade(driven(r.own(f'made/him/heartbeat{k}', a, a + 0.25), 0.35), 0.006, 0.12), -17.7 + 1.6 * i + db), at + off)
-    d.lay(level(lp(wool(r, 1.0, 3.6, 0.5, 1.0, 90, -4), 2600), -34), 19.6, room='ward', wet=-10) # his coat, close enough to touch
+    d.lay(level(fade(rush(r, 3.6, [(0, 190), (2.4, 330), (3.6, 120)], 0.55, 'comes') * np.interp(np.arange(int(3.6 * SR)) / SR, [0, 2.9, 3.6], [0.06, 1, 0]), 0.3, 0.5), -30), 21.35 - 3.3, room='ward', wet=-9)
     return d
 
 
 SWITCHES = (0.506, 5.143, 6.555, 12.622, 16.097) # five switches: the seconds at which each of them snaps
 SOCKETS = (1.865, 8.236, 4.365, 17.213, 3.113, 7.868, 18.082, 3.933) # and what a lamp's iron says to it: a small dull knock, a lower one than the switch's own
-
 
 
 def library(r):
@@ -237,14 +308,10 @@ def library(r):
     for i, (at, db) in enumerate(((gone + 0.03, -35), (gone + 0.2, -37), (gone + 0.23, -38), (gone + 0.43, -41))): # (and the lamps burn again over it)
         d.lay(level(lp(hp(mono(cut(snap, SWITCHES[i] - 0.01, SWITCHES[i] + 0.2, 0.001, 0.12)), 250), 4200), db), at, pan=(0.1, 0.1, -0.3, -0.3)[i], room='well', wet=-6)
     rng = seeded('feet below')
-    steps = clean(r.rec(403600, 0, 8), (3.45, 3.55), 1.0, 0.2)
-    feet = [cut(steps, a, a + 0.36, 0.006, 0.14) for a in (0.0, 0.5, 1.02, 1.55, 2.06, 2.6, 5.22, 5.55, 5.9, 6.18)]
-    for i in range(6): # six go down there, bare feet on stone, each at a pace of their own and the lower the darker
-        t, every = gone + 0.45 + 0.13 * i, rng.uniform(0.66, 0.86)
-        while t < back - 0.12:
-            f = lp(speed(mono(feet[rng.integers(len(feet))]), rng.uniform(-5, -1) - 0.5 * i), 2100 - 230 * i)
-            d.lay(level(f, -35.5 - 1.5 * i + rng.normal(0, 0.8)), t, pan=0.75 * np.sin(2.1 * i + 0.5 * (t - gone)), room='well', wet=0, dry=-9)
-            t += every + rng.normal(0, 0.02)
+    thuds, skins = soles(r)
+    for k in range(3): # they go down there as they did on the other stair, bare feet on stone and all with one step: a second from one to the next (render/film/readingHall.ts)
+        step = level(footfall(r, rng, thuds, skins, 9), -31.5 - 0.8 * k)
+        d.lay(lp(step, 1900), gone + 0.02 + k - 0.03, pan=0.3 - 0.3 * k, room='well', wet=0, dry=-9)
     leaves = [r.own('sfx/zann_paper1'), r.own('sfx/zann_paper2')]
     for at, k, run, db in ((gone + 0.1, 0, 0, -29), (gone + 1.2, 1, -2, -35), (gone + 2.2, 0, -5, -41)): # what lay on the table goes round over it
         d.lay(level(hp(speed(leaves[k], run), 400), db), at, pan=0.3 - 0.4 * k, room='well', wet=-5)

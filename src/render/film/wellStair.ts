@@ -30,20 +30,72 @@ export interface Walkers {
   light(i: number, into: THREE.Vector3): THREE.Vector3;
 }
 
+/** Metres from the line through the middle of a step to its edge, all along it. */
+export const treadEdge = (w: Well): number => Math.tan(Math.PI / w.round) * w.outer * 1.06;
+
 const STONE: Rgb = [0.5, 0.5, 0.52];
 const KINDS = 14; // stones that are different; the rest are these again, turned
 
 const times = (c: Rgb, l: number): Rgb => [c[0] * l, c[1] * l, c[2] * l];
 
-export function wellStair(kit: Kit, rng: () => number, w: Well): void {
+const WORN = { by: 1.9, wide: 0.055, least: 0.15 } as const; // how much paler a step is where feet have gone over its edge, how far in from there, metres, and how much of that there is at the wall, where nobody goes
+/** A step with that edge, `deep` metres before its middle: it is what tells one from the next where there is only a candle. */
+function trodden(step: THREE.BufferGeometry, deep: number, w: Well): THREE.BufferGeometry {
+  const [at, looks, hue] = ['position', 'normal', 'color'].map((name) => step.getAttribute(name) as THREE.BufferAttribute);
+  for (let v = 0; v < hue.count; v += 3) { // (a face with corners of its own; one that goes farther in is where a corner has broken off)
+    if (looks.getZ(v) < 0.25 || looks.getY(v) < 0.25 || [0, 1, 2].some((k) => at.getZ(v + k) < deep - WORN.wide)) continue;
+    for (let k = 0; k < 3; k++) {
+      const out = Math.min(1, Math.max(0, (at.getX(v + k) - w.inner) / (w.outer - w.inner)));
+      const by = 1 + (WORN.by - 1) * (1 - (1 - WORN.least) * out);
+      hue.setXYZ(v + k, Math.min(1, hue.getX(v + k) * by), Math.min(1, hue.getY(v + k) * by), Math.min(1, hue.getZ(v + k) * by));
+    }
+  }
+  return step;
+}
+
+/** Whether the top of a step is there and level `out` metres from the middle of the well and `before` metres before its own middle: a corner of it may be broken off. */
+function levelAt(step: THREE.BufferGeometry, out: number, before: number): boolean {
+  const at = step.getAttribute('position');
+  for (let v = 0; v < at.count; v += 3) {
+    if ([0, 1, 2].some((k) => Math.abs(at.getY(v + k)) > 1e-4)) continue;
+    const sides = [0, 1, 2].map((k) => {
+      const [a, b] = [v + k, v + ((k + 1) % 3)];
+      return (at.getX(b) - at.getX(a)) * (before - at.getZ(a)) - (at.getZ(b) - at.getZ(a)) * (out - at.getX(a));
+    });
+    if (sides.every((d) => d >= 0) || sides.every((d) => d <= 0)) return true;
+  }
+  return false;
+}
+
+/** Of the steps somebody goes down while they are seen from near: how many there are, from the top, and between which distances from the middle of the well their feet come. */
+export interface Trodden {
+  steps: number;
+  from: number;
+  to: number;
+  rng: () => number;
+}
+
+/** `under`: each of those is a stone of its own that lies just where a foot finds it, and is not broken there; the others are a few kinds again and again, and lie as they have sunk. */
+export function wellStair(kit: Kit, rng: () => number, w: Well, under?: Trodden): void {
   const each = (2 * Math.PI) / w.round;
   const tone = (l: number): Rgb => times(STONE, l);
-  const treads = Array.from({ length: KINDS }, () => {
-    const deep = Math.tan(each / 2) * w.outer * 1.06;
-    const from = w.inner + 0.14 * (rng() - 0.35) + (rng() < 0.12 ? 0.3 : 0);
-    return hewn(rng, [from, -0.3 - 0.1 * rng(), -deep], [w.outer + 0.25, 0, deep], tone(0.8 + 0.4 * rng()), { ease: 0.03, chips: 0.45, deep: 0.26 });
-  });
-  for (let i = 0; i < w.steps; i++) kit.put('trodden', { y: w.top - w.rise * i - 0.015 * rng(), yaw: -each * i + 0.012 * (rng() - 0.5) }, treads[Math.floor(rng() * KINDS)].clone());
+  const stone = (by: () => number): THREE.BufferGeometry => {
+    const deep = treadEdge(w);
+    const from = w.inner + 0.14 * (by() - 0.35) + (by() < 0.12 ? 0.3 : 0);
+    return trodden(hewn(by, [from, -0.3 - 0.1 * by(), -deep], [w.outer + 0.25, 0, deep], tone(0.8 + 0.4 * by()), { ease: 0.03, chips: 0.45, deep: 0.26 }), deep, w);
+  };
+  const firm = (step: THREE.BufferGeometry): boolean => [under!.from, under!.to].every((r) => [-0.01, 0.2].every((z) => levelAt(step, r, z)));
+  const treads = Array.from({ length: KINDS }, () => stone(rng));
+  for (let i = 0; i < w.steps; i++) {
+    const [sunk, askew, kind] = [0.015 * rng(), 0.012 * (rng() - 0.5), treads[Math.floor(rng() * KINDS)]];
+    if (!under || i >= under.steps) {
+      kit.put('trodden', { y: w.top - w.rise * i - sunk, yaw: -each * i + askew }, kind.clone());
+      continue;
+    }
+    let own = stone(under.rng);
+    while (!firm(own)) own = stone(under.rng);
+    kit.put('trodden', { y: w.top - w.rise * i, yaw: -each * i }, own);
+  }
   const high = 0.66;
   const about = Math.round((2 * Math.PI * w.outer) / 1.05);
   const wide = (Math.PI * w.outer) / about + 0.012;
@@ -58,10 +110,13 @@ export function wellStair(kit: Kit, rng: () => number, w: Well): void {
   kit.put('crag', {}, tint(behind, times(STONE, 0.12))); // (what is seen in its joints)
 }
 
-/** What is under all of it, `y` metres down: a light with no edge to it, `k` of its strength. */
-export function deepLight(kit: Kit, w: Well, y: number, k = 1): void {
+/** What is under all of it, `y` metres down: a light with no edge to it, `k` of its strength; and `heart` of it, where it is brightest, `wide` of the way to its edge. */
+export function deepLight(kit: Kit, w: Well, y: number, k = 1, heart = 0, wide = 0.2): void {
   const at = (u: number, v: number): readonly [number, number, number] => [Math.cos(2 * Math.PI * u) * v * w.outer * 1.3, 0, Math.sin(2 * Math.PI * u) * v * w.outer * 1.3];
-  kit.put('glow', { y }, sheet(48, 24, at, (_, v) => times([0.03, 0.18, 0.145], k * Math.exp(-((v / 0.36) ** 2)))));
+  kit.put('glow', { y }, sheet(48, 24, at, (_, v) => {
+    const [far, near] = [k * Math.exp(-((v / 0.36) ** 2)), heart * Math.exp(-((v / wide) ** 2))];
+    return [0.03 * far + 0.3 * near, 0.18 * far + 0.8 * near, 0.145 * far + 0.62 * near];
+  }));
 }
 
 /** Of someone's height: how broad and how deep a blanket hangs about them. */
@@ -111,17 +166,16 @@ export function walkers(kit: Kit, w: Well, n: number, apart: number, ahead: numb
     kit.thing('wool', forms[i % forms.length].clone(), root);
     kit.thing('wax', turned([[0, 1.0], [0.013, 1.0], [0.012, 1.17], [0.009, 1.175], [0, 1.172]], [0.85, 0.8, 0.66], 12).translate(0, 0, 0.335), root);
     const flame = kit.thing('glow', turned([[0, 1.176], [0.007, 1.186], [0.0095, 1.2], [0.006, 1.224], [0, 1.25]], [1.0, 0.72, 0.34], 12).translate(0, 0, 0.335), root);
-    return { root, flame, at: ahead + i * apart + 0.8 * Math.sin(i * 5.3), pace: 1 + 0.03 * Math.sin(i * 3.1), seed: i * 1.7 };
+    return { root, flame, at: ahead + i * apart + 0.05 * Math.sin(i * 5.3), seed: i * 1.7 };
   });
   const r = w.line ?? (w.inner + w.outer) / 2 + 0.12;
   return {
     tick(time) {
-      for (const { root, flame, at, pace, seed } of all) {
-        const u = at + time * pace;
-        const [on, k] = [Math.floor(u), u - Math.floor(u)];
-        const down = on + k * k * (3 - 2 * k); // (a foot comes down, and then the other)
+      for (const { root, flame, at, seed } of all) {
+        const u = at + time; // (all in the same step)
+        const down = u - 0.11 * Math.sin(2 * Math.PI * u); // (a foot comes down, and then the other)
         const a = -each * (u + 0.25 * (down - u));
-        const off = r + 0.12 * Math.sin(seed * 3);
+        const off = r + 0.07 * Math.sin(seed * 3);
         root.position.set(Math.cos(a) * off, w.top - w.rise * down, -Math.sin(a) * off);
         root.rotation.set(0.02 * Math.sin(u * Math.PI * 2), a + 0.04 * Math.sin(u * Math.PI + seed), 0.035 * Math.sin(u * Math.PI + seed));
         flame.scale.set(1, 1 + 0.012 * Math.sin(time * 13 + seed * 5), 1);

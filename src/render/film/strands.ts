@@ -21,10 +21,14 @@ const LIGHTEST = 1.35; // times as light as most of it a strand is in hair of an
 const PALE = [0.25, 0.6] as const; // how light hair is from where on it is less and less dark hair's: nothing in it is whiter than white, its roots lie in no dark of their own...
 const LIFTED = 1.35; // ...and the picture of strands (fine.ts `strands`: 0.71 as light as what it lies on), made for dark hair, turned a grey head's into black scratches on the brow
 const PICTURE = 0.16; // metres of a strand's length for one height of its picture (fine.ts `strands`)
-const FRINGE = { edge: 0.016, far: 0.02, many: 8 }; // one that grows so near the edge of what is painted has so many before it, with their roots out in the skin, as far as that (metres)
+const FRINGE = { edge: 0.016, far: [0.034, 0.02], many: 9, thins: 2.6 } as const; // one that grows so near the edge of what is painted has so many before it, with their roots out in the skin, as far as that (metres; the second: before a beard, and where the hair is dyed, for a light one on a brow is seen from across a room), and the fewer the farther
+const DEEP = 0.42; // as light as most of it, at the least, is what is dyed: the shade in a beard was black, and stayed so in a white one
 const ALIKE = { dark: [0.28, 0.5], light: [1.5, 2.3] } as const; // how many times as light as the most of it something is that is less and less hair: a pale brow has as little colour, and so have the rims of spectacles
 const EYE = { aside: 0.027, over: 0.015 }; // metres about the middle of an eye: no white of it is hair...
-const NOSE = { aside: 0.03, under: 0.012 }; // ...and a nose, so broad to either side and down to so far under its tip, has none
+const NOSE = { aside: 0.018, under: 0.005 }; // ...and a nose, so broad to either side and down to so far under its tip, has none...
+const FOREHEAD = { from: 0.012, to: 0.088, aside: 0.055 } as const; // ...nor a forehead, metres over the eyes, but for the brows and what the hair sends out on it: what is painted there is its furrows
+const BROWS = { many: 560, in: 0.022, out: 0.027, high: 0.0122, arch: 0.0058, thick: 0.0042, dark: 0.8 } as const; // hairs of each; metres it goes on to either side of the middle of an eye; how high over that it begins, how much higher it goes, and how thick it is; and how light it is beside the rest of somebody's hair
+const LIPS = { at: 0.032, aside: 0.027, over: 0.004, under: 0.011 } as const; // metres: a mouth's line is so far under the tip of the nose, and about the middle of it what is dark is no shade in a beard, but the lips
 const LIP = [0.065, 0.045] as const; // metres under the tip of the nose between which a moustache turns into a beard...
 const CHIN = [0.055, 0.095] as const; // ...and a beard on the cheeks into the one on the chin
 const BROW = { from: 0.012, to: 0.052 }; // metres over the eyes
@@ -137,6 +141,18 @@ function skinOf(g: THREE.BufferGeometry, mine: (v: number) => boolean) {
       if (s + t > 1) [s, t] = [1 - s, 1 - t];
       put(low, [1 - s - t, s, t], to);
     },
+    /** How far forward it comes there, `x` across and `y` up. */
+    before(x: number, y: number): number {
+      let far = -Infinity;
+      for (let n = 0; n < size.length; n++) {
+        [a, b, c].forEach((to, k) => to.fromBufferAttribute(pos, faces[n * 3 + k]));
+        const all = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+        const s = ((x - a.x) * (c.y - a.y) - (c.x - a.x) * (y - a.y)) / all;
+        const t = ((b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y)) / all;
+        if (s >= 0 && t >= 0 && s + t <= 1) far = Math.max(far, a.z + (b.z - a.z) * s + (c.z - a.z) * t);
+      }
+      return far;
+    },
     /** The place on it that is nearest to `p`; false where there is none within a finger's breadth. */
     nearest(p: THREE.Vector3, to: Spot): boolean {
       asked++;
@@ -167,12 +183,12 @@ interface Page {
   width: number;
   height: number;
 }
-/** How surely a colour is hair's: it has hardly one of its own, where skin is red, and is about as light as most of it (`usual`, where that is known). */
-function hairy(its: Rgb, usual = 0): number {
+/** How surely a colour is hair's: it has hardly one of its own, where skin is red, and is about as light as most of it (`usual`, where that is known; with `shade`, or darker). */
+function hairy(its: Rgb, usual = 0, shade = false): number {
   const plain = 1 - smooth(0.27, 0.38, (its[0] - its[2]) / Math.max(0.03, its[0]));
   if (!usual) return plain;
   const as = lightOf(its) / usual;
-  return plain * smooth(ALIKE.dark[0], ALIKE.dark[1], as) * (1 - smooth(ALIKE.light[0], ALIKE.light[1], as));
+  return plain * (shade ? 1 : smooth(ALIKE.dark[0], ALIKE.dark[1], as)) * (1 - smooth(ALIKE.light[0], ALIKE.light[1], as));
 }
 /** What is painted at a place, 0..1, and how surely that is hair. */
 function paintedAt({ data, width, height }: Page, { u, v }: Spot, to: Colour, usual = 0): number {
@@ -181,7 +197,8 @@ function paintedAt({ data, width, height }: Page, { u, v }: Spot, to: Colour, us
   return hairy(to, usual);
 }
 
-const NAME = 'strands';
+/** What a head's strands are called, where they hang on it. */
+export const STRANDS = 'strands';
 
 /** Lays strands over what hair and beard are painted on the head of `f`; in the colour `dyed`, where it is given, and what is painted with them. */
 export function stranded(f: Figure, dyed?: Rgb): void {
@@ -200,6 +217,13 @@ export function stranded(f: Figure, dyed?: Rgb): void {
   for (let v = 0; v < at0.count; v++) if (at0.getZ(v) > far && at0.getY(v) < level - 0.02 && at0.getY(v) > level - 0.09 && Math.abs(at0.getX(v) - middle) < 0.02 && mine(v)) [tip, far] = [at0.getY(v), at0.getZ(v)];
   const bare = (p: THREE.Vector3): boolean => p.z > 0 && ((Math.abs(p.x - middle) < NOSE.aside && p.y < level + BROW.from && p.y > tip - NOSE.under)
     || [[eyes.x, eyes.y], [eyes.z, eyes.w]].some(([x, y]) => ((p.x - x) / EYE.aside) ** 2 + ((p.y - y) / EYE.over) ** 2 < 1));
+
+  const forehead = (p: THREE.Vector3): boolean => p.z > 0.03 && p.y > level + FOREHEAD.from && p.y < level + FOREHEAD.to && Math.abs(p.x - middle) < FOREHEAD.aside;
+  /** How surely a place on a beard that is painted as dark as `light` (1: as his skin) is hair in its own shade, and not skin. */
+  const shaded = ({ x, y, z }: THREE.Vector3, light: number): number => {
+    const lips = z > 0.05 && Math.abs(x - middle) < LIPS.aside && y > tip - LIPS.at - LIPS.under && y < tip - LIPS.at + LIPS.over;
+    return lips ? 0 : smooth(tip - 0.003, tip - 0.011, y) * smooth(0.66, 0.46, light);
+  };
 
   /** Which way hair lies at a place, and how it is cut there. */
   const way = (p: THREE.Vector3, to: THREE.Vector3): Cut => {
@@ -287,24 +311,38 @@ export function stranded(f: Figure, dyed?: Rgb): void {
     }
     return all.length < TRIES / 500 ? 0 : all.sort((a, b) => a - b)[all.length >> 1];
   };
+  /** And how light his cheeks are. */
+  const skinLight = (page: Page): number => {
+    const all: number[] = [];
+    for (let n = 0; n < TRIES / 10; n++) {
+      head.anywhere(chance, root);
+      if (root.at.z > 0.04 && root.at.y < level - 0.015 && paintedAt(page, root, here) < 0.05) all.push(lightOf(here));
+    }
+    return all.sort((a, b) => a - b)[all.length >> 1] ?? 0.5;
+  };
   let usual = usualOn(pageNow());
   if (!usual) return;
   if (dyed) {
     const cloth = clothOf(skin);
+    const fair = skinLight(pageNow());
     const wanted = (shares: readonly number[], face: readonly number[]): boolean => shares.every((its) => its > 0.5) && !face.some(cloth);
     repaint(skin, wanted, /^(head|jaw)/, (was, x, y, z, _way, gloss) => {
-      const its = bare(p.set(x, y, z)) ? 0 : hairy(was, usual);
+      const its = forehead(p.set(x, y, z)) ? 0 : Math.max(bare(p) ? 0 : hairy(was, usual, true), shaded(p, lightOf(was) / fair));
       if (its <= 0) return null;
-      const light = Math.min(LIGHTEST, lightOf(was) / usual) ** 0.85;
+      const light = Math.max(DEEP, Math.min(LIGHTEST, lightOf(was) / usual) ** 0.85);
       return [...was.map((c, k) => c + (dyed[k] * light - c) * its), gloss];
     });
     usual = usualOn(pageNow());
   }
   const page = pageNow();
+  const mean: Colour = [0, 0, 0];
+  let asked = 0;
   for (let n = 0; n < TRIES; n++) {
     head.anywhere(chance, root);
-    if (chance() > paintedAt(page, root, here, usual) || bare(root.at)) continue;
+    if (chance() > paintedAt(page, root, here, usual) || bare(root.at) || forehead(root.at)) continue;
     grow(root, here, 1);
+    asked++;
+    here.forEach((c, k) => void (mean[k] += c));
     way(root.at, back);
     back.addScaledVector(root.out, -back.dot(root.out)).normalize();
     let edge = 0;
@@ -317,10 +355,22 @@ export function stranded(f: Figure, dyed?: Rgb): void {
     if (!edge) continue;
     const as = 1 + smooth(PALE[0], PALE[1], usual) * (Math.min(1.5, Math.max(1, usual / Math.max(0.03, lightOf(here)))) - 1); // (on bare skin a pale head's are as light as the rest of it, and not as the shade they come out of)
     here.forEach((c, k) => void (here[k] = c * as));
-    for (let m = 0; m < FRINGE.many; m++) { // the fewer the farther
-      const far = chance() ** 1.5;
-      if (head.nearest(p.copy(root.at).addScaledVector(back, -edge - FRINGE.far * (far - 0.08)), out) && !bare(out.at)) grow(out, here, 0.9 - 0.45 * far);
+    const tuft = 0.5 + 0.5 * Math.sin(root.at.x * 270 + root.at.y * 130 + 2.2 * Math.sin(root.at.x * 97 - root.at.y * 71)); // (no hair begins in a line: it stands out farther here than there)
+    const reach = FRINGE.far[dyed || root.at.y < level ? 1 : 0];
+    for (let m = 0; m < FRINGE.many * (0.45 + 1.1 * tuft); m++) {
+      const far = chance() ** FRINGE.thins * (0.55 + 0.45 * tuft);
+      if (!head.nearest(p.copy(root.at).addScaledVector(back, -edge - reach * (far - 0.05)), out) || bare(out.at)) continue;
+      const down = 0.45 * smooth(0.1, 0.8, far); // (the farthest are hardly more than down, and the skin shows through them)
+      grow(out, [here[0] + (there[0] - here[0]) * down, here[1] + (there[1] - here[1]) * down, here[2] + (there[2] - here[2]) * down], 0.88 - 0.6 * far);
     }
+  }
+  mean.forEach((c, k) => void (mean[k] = (c / Math.max(1, asked)) * BROWS.dark));
+  for (const [x, y] of [[eyes.x, eyes.y], [eyes.z, eyes.w]]) for (let n = 0; n < BROWS.many; n++) { // thick in their midst, and thin at both ends
+    const k = chance();
+    const full = Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * k) ** 0.8);
+    const up = BROWS.high + BROWS.arch * Math.sin(Math.PI * (0.06 + 0.78 * k)) + BROWS.thick * (chance() + chance() - 1) * (0.35 + 0.65 * full);
+    const aside = (Math.sign(x - middle) || 1) * (k * (BROWS.in + BROWS.out) - BROWS.in);
+    if (head.nearest(p.set(x + aside, y + up, head.before(x + aside, y + up)), out)) grow(out, mean, 0.3 + 0.3 * full * chance()); // (a brow's hairs are half as broad as those of a head)
   }
   const grown = new THREE.BufferGeometry();
   grown.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -331,14 +381,14 @@ export function stranded(f: Figure, dyed?: Rgb): void {
   const at = skin.names.indexOf('head');
   grown.applyMatrix4(skin.inverseBind[at]);
   const its = casts(new THREE.Mesh(grown, matter('hair')));
-  its.name = NAME;
+  its.name = STRANDS;
   skin.bones[at].add(its);
 }
 
 /** Leaves of somebody's strands only the share `some` (they were laid in no order): who is never seen from near needs no more. */
 export function thinned(f: Figure, some: number): void {
   const head = f.skin?.bones[f.skin.names.indexOf('head')];
-  const whole = head?.children.find((o): o is THREE.Mesh => o.name === NAME);
+  const whole = head?.children.find((o): o is THREE.Mesh => o.name === STRANDS);
   if (!head || !whole) return;
   const { attributes, index } = whole.geometry as THREE.BufferGeometry;
   const fewer = new THREE.BufferGeometry();

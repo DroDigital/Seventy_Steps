@@ -28,6 +28,7 @@ import { blowing } from './film/cloth/sheer.js';
 import { bodyOf, trunkOf } from './film/cloth/body.js';
 import { coat } from './film/cloth/coat.js';
 import { drawn } from './film/cloth/drawn';
+import { BARE, gown, pressed } from './film/cloth/gown.js';
 import { MOST, planes, rubbing } from './film/cloth/meets';
 import { CUT, sleeve } from './film/cloth/sleeve.js';
 import { STUFFS } from './film/cloth/solver';
@@ -60,17 +61,19 @@ function wearer(who, a, stuff, room) {
   mesh.updateWorldMatrix(true, false);
   const s = STUFFS[stuff];
   let bones = bonesNow(skin);
-  const body = bodyOf(skin, () => bones, { thick: s.thick, slips: LINED[stuff], rubs: s.rubs });
+  const shirt = !!a.clothes.coat?.cut; // (a nightshirt's net: src/render/film/shirtCut.ts)
+  const body = bodyOf(skin, () => bones, { thick: s.thick, slips: LINED[stuff], rubs: s.rubs, form: shirt ? BARE : undefined });
   const { arms, legs, size } = body;
   const elbows = ['R', 'L'].map((side) => skin.inverseBind[of(`elbow${side}`)]);
+  const scale = new THREE.Vector3().setFromMatrixScale(mesh.matrixWorld).toArray();
   const t3 = new Float64Array(3);
   const v = new THREE.Vector3();
   const { coat: whole } = a.clothes;
-  const is = whole ? a.place.userData.actor.who : null;
+  const is = shirt ? BARE.trunk : whole ? a.place.userData.actor.who : null;
 
   /** Each piece of cloth: its net, what it is told as, what it meets of whoever is in it. */
   const cloths = whole
-    ? [{ net: whole, ...coat(whole, elbows, stuff, new THREE.Vector3().setFromMatrixScale(mesh.matrixWorld).toArray()), parts: whole.parts, limbs: [...arms, ...legs].flatMap((l) => l.its), holds: (i) => whole.held[i] }]
+    ? [{ net: whole, ...(shirt ? { ...gown(whole, stuff, scale), press: pressed(whole) } : coat(whole, elbows, stuff, scale)), parts: whole.parts, limbs: [...arms, ...legs].flatMap((l) => l.its), holds: (i) => whole.held[i] }]
     : a.clothes.nets.map((net) => {
       const k = net.name.endsWith('R') ? 0 : 1;
       const points = Uint16Array.from({ length: net.rest.length / 3 }, (_, i) => i);
@@ -205,7 +208,7 @@ function wearer(who, a, stuff, room) {
     for (const c of cloths) for (const n of c.told) n.takes.push((n.take = { who, net: n.name, from: t, keys: [], pose: [] }));
   };
 
-  /** Where its points lie, from their rest, in the frame of each point's joint. */
+  /** Where its points lie (`lain`, if it is told otherwise than it lies), from their rest, in the frame of each point's joint. */
   const lies = (c, n) => {
     const back = mesh.matrixWorld.clone().invert();
     const joint = new THREE.Quaternion();
@@ -213,7 +216,7 @@ function wearer(who, a, stuff, room) {
     const key = new Float32Array(n.points.length * 3);
     n.points.forEach((i, k) => {
       const o = js[i] * 8;
-      v.fromArray(c.cloth.p, i * 3).applyMatrix4(back).sub(ask.fromArray(bones, o + 4)).applyQuaternion(joint.fromArray(bones, o).conjugate());
+      v.fromArray(c.lain ?? c.cloth.p, i * 3).applyMatrix4(back).sub(ask.fromArray(bones, o + 4)).applyQuaternion(joint.fromArray(bones, o).conjugate());
       key.set([v.x - rest[i * 3], v.y - rest[i * 3 + 1], v.z - rest[i * 3 + 2]], k * 3);
     });
     return key;
@@ -241,8 +244,10 @@ function wearer(who, a, stuff, room) {
   };
 
   /** How it lies is told. */
-  const tell = () => {
+  const tell = (t) => {
+    for (const c of cloths) c.lain = c.press?.(c.cloth.p);
     for (const c of cloths) for (const n of c.told) {
+      if (!n.take.keys.length) n.take.from = t;
       const key = lies(c, n);
       n.take.keys.push(key);
       if (n.side < 0) continue;
@@ -266,8 +271,8 @@ function wearer(who, a, stuff, room) {
   let last = null;
   let ticks = 0;
   return {
-    /** Goes on to `t`, a sixtieth after the last. */
-    on(t) {
+    /** Goes on to `t`, a sixtieth after the last. `seen`: and how it lies then is wanted. */
+    on(t, seen = true) {
       a.f.root.updateWorldMatrix(true, true);
       const now = names.map((name, i) => skin.bones[i]).filter((b, i) => b && ARM.test(names[i])).map((b) => [new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), turnOf(b)]);
       const leapt = !last || now.some(([p, q], i) => p.distanceTo(last[i][0]) > LEAP.far || q.angleTo(last[i][1]) > LEAP.turn);
@@ -276,8 +281,9 @@ function wearer(who, a, stuff, room) {
         begin(t);
         ticks = 0;
       } else tick(true);
-      if (ticks % HZ === 0) for (const c of cloths) for (const n of c.told) n.take.pose.push([+t.toFixed(3), ...bent(n.side === 1 ? 'L' : 'R')]);
-      if (ticks++ % (HZ / TOLD) === 0) tell();
+      if (!seen) return void (ticks = 0);
+      if (ticks % HZ === 0) for (const c of cloths) for (const n of c.told) n.take.pose.push([+t.toFixed(3), ...bent(n.name.endsWith('L') ? 'L' : 'R')]); // (by its name, as tests/filmLaid.test.ts reads it: a shirt's left arm is no sleeve of its own, and has no `side`)
+      if (ticks++ % (HZ / TOLD) === 0) tell(t);
     },
     off() {
       last = null;
@@ -409,24 +415,32 @@ export async function lay(id, { from = 0, to = 1e9, only = null, say = () => {} 
   const end = Math.min(to, lengthOf(scene));
   const first = Math.round(from * HZ);
   const spent = { set: 0, cloth: 0 };
+  const dressedIn = (set) => [...(set.cast?.people ?? [])].filter(([who, a]) => dressed(a) && (!only || only.includes(who)));
+  const wears = (who, a, index) => {
+    const key = `${scene.shots[index].set ?? scene.set}:${who}`;
+    if (!people.has(key)) people.set(key, wearer(who, a, a.clothes.stuff, (...p) => about(...p)));
+    return people.get(key);
+  };
+  let before = null;
   for (let n = first; n / HZ <= end; n++) {
     const t = n / HZ;
     const { index } = shotAt(scene, t);
     const set = setOf(scene.shots[index].set ?? scene.set);
     about = room(index);
+    // whoever is seen in the midst of going has been going for a while, and so has what they wear
+    if (set !== before) for (let k = Math.round((set.root.userData.going ?? 0) * HZ); k > 0; k--) {
+      set.tick(momentOf(scene, t - k / HZ, 1 / HZ, index));
+      set.root.updateMatrixWorld(true);
+      for (const [who, a] of dressedIn(set)) if (a.place.visible) wears(who, a, index).on(t - k / HZ, false);
+    }
+    before = set;
     const t0 = performance.now();
     set.tick(momentOf(scene, t, 1 / HZ, index));
     set.root.updateMatrixWorld(true);
     const t1 = performance.now();
-    for (const [who, a] of set.cast?.people ?? []) {
-      if (!dressed(a) || (only && !only.includes(who))) continue;
-      const key = `${scene.shots[index].set ?? scene.set}:${who}`;
-      if (!a.place.visible) {
-        people.get(key)?.off();
-        continue;
-      }
-      if (!people.has(key)) people.set(key, wearer(who, a, a.clothes.stuff, (...p) => about(...p)));
-      people.get(key).on(t);
+    for (const [who, a] of dressedIn(set)) {
+      if (a.place.visible) wears(who, a, index).on(t);
+      else people.get(`${scene.shots[index].set ?? scene.set}:${who}`)?.off();
     }
     spent.set += t1 - t0;
     spent.cloth += performance.now() - t1;
@@ -502,11 +516,11 @@ export async function covers(id, whos) {
   return takes;
 }
 
-/** The same, for tools/film/cloth/pack.py: its numbers as text. `falls`: where the elbows are. */
-export async function laid(id, only, falls) {
+/** The same, for tools/film/cloth/pack.py: its numbers as text. `falls`: where the elbows are; `when`: from when to when, if not all of it. */
+export async function laid(id, only, falls, when = {}) {
   giveFalls(id, falls);
   const [blankets, people] = [only.filter((w) => w.endsWith('~')).map((w) => w.slice(0, -1)), only.filter((w) => !w.endsWith('~'))]; // (`bed3~`: the blanket of the third)
-  const { takes, spent } = people.length ? await lay(id, { only: people }) : { takes: [], spent: {} };
+  const { takes, spent } = people.length ? await lay(id, { only: people, ...when }) : { takes: [], spent: {} };
   if (blankets.includes('window')) takes.push(await sheer(id));
   takes.push(...await covers(id, blankets));
   const text = (keys, unit) => {

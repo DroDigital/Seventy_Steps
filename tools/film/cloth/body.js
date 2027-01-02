@@ -20,8 +20,12 @@ const GIRDLE = { up: [1.2, 1.42], out: [0.1, 0.23] }; // metres up, and from the
 
 const across = (way, along) => way.addScaledVector(along, -way.dot(along)).normalize();
 
-/** `skin`: a figure's; `bones`: gives where its joints are now; `thick`: half of how thick the cloth is; `slips`: how it rubs on the arm in it, and `rubs` on the rest. */
-export function bodyOf(skin, bones, { thick, slips, rubs }) {
+/**
+ * `skin`: a figure's; `bones`: gives where its joints are now; `thick`: half of how thick the cloth is; `slips`: how it rubs on the arm in it, and `rubs` on the rest. `form`: how thick their arms, their legs and
+ * their shoulders are, if they have less on than the others (gown.js `BARE`).
+ */
+export function bodyOf(skin, bones, { thick, slips, rubs, form = { arm: THICK, leg: LEG, yoke: YOKE } }) {
+  const { arm: ARM, leg: LIMB, yoke: SHOULDER } = form;
   const { mesh, names } = skin;
   const of = (name) => names.indexOf(name);
   const size = mesh.matrixWorld.getMaxScaleOnAxis();
@@ -52,15 +56,15 @@ export function bodyOf(skin, bones, { thick, slips, rubs }) {
     const sideUp = new THREE.Vector3().crossVectors(high, across(new THREE.Vector3(0, 0, 1), high));
     const knuckles = W.clone().addScaledVector(up, -0.075);
     const under = S.clone().addScaledVector(high, -ROUNDED);
-    const [neck, tip] = [new THREE.Vector3(...YOKE.from), S.clone().add(new THREE.Vector3(...YOKE.to))];
+    const [neck, tip] = [new THREE.Vector3(...SHOULDER.from), S.clone().add(new THREE.Vector3(...SHOULDER.to))];
     neck.x *= Math.sign(S.x);
     const [torso, above] = [of('torso'), new THREE.Vector3(0, 1, 0)];
     const its = [
-      limb(big(THICK.wrist), big(THICK.elbow), thick, slips),
-      limb(big(THICK.elbow), big(THICK.upper), thick, slips),
-      limb(big(THICK.upper), big(THICK.top), thick, slips),
-      limb(big(THICK.palm), big(THICK.wrist), thick, slips),
-      limb(big(YOKE.in), big(YOKE.at), thick, rubs, MOST),
+      limb(big(ARM.wrist), big(ARM.elbow), thick, slips),
+      limb(big(ARM.elbow), big(ARM.upper), thick, slips),
+      limb(big(ARM.upper), big(ARM.top), thick, slips),
+      limb(big(ARM.palm), big(ARM.wrist), thick, slips),
+      limb(big(SHOULDER.in), big(SHOULDER.at), thick, rubs, MOST),
     ];
     return {
       its,
@@ -87,7 +91,9 @@ export function bodyOf(skin, bones, { thick, slips, rubs }) {
     const [H, K, F] = [restOf(`leg${side}`), restOf(`knee${side}`), restOf(`foot${side}`)];
     const [leg, knee] = [of(`leg${side}`), of(`knee${side}`)];
     const beside = new THREE.Vector3().crossVectors(K.clone().sub(H).normalize(), new THREE.Vector3(0, 0, 1));
-    const its = [limb(big(LEG.hip), big(LEG.knee), thick, rubs, MOST), limb(big(LEG.knee), big(LEG.foot), thick, rubs, MOST)];
+    const its = [limb(big(LIMB.hip), big(LIMB.knee), thick, rubs, MOST), limb(big(LIMB.knee), big(LIMB.foot), thick, rubs, MOST)];
+    const calf = LIMB.calf?.map(({ at, r }) => ({ at: F.clone().add(new THREE.Vector3(...at)), r }));
+    if (calf) its.push(limb(big(calf[0].r), big(calf[1].r), thick, rubs, MOST));
     return {
       its,
       follow() {
@@ -96,15 +102,20 @@ export function bodyOf(skin, bones, { thick, slips, rubs }) {
           const [x, z] = pairAt(j, beside, lineOf(a, b));
           it.to({ a, b, ax: x, az: z, bx: x, bz: z });
         }
+        if (calf) {
+          const [a, b] = calf.map(({ at }) => carry(knee, at));
+          const [x, z] = pairAt(knee, beside, lineOf(a, b));
+          its[2].to({ a, b, ax: x, az: z, bx: x, bz: z });
+        }
       },
     };
   });
   return { arms, legs, size, follow: () => [...arms, ...legs].forEach((l) => l.follow()), anew: () => [...arms, ...legs].forEach((l) => l.its.forEach((it) => it.anew())) };
 }
 
-/** What `who` has under their coat: asked, for a place in the world, how deep in it that is (less than nothing: how far off), with the way out of it in `into`. To be asked for anew when they have moved. */
+/** What `who` has under their coat (or, if it is no name, what that says): asked, for a place in the world, how deep in it that is (less than nothing: how far off), with the way out of it in `into`. To be asked for anew when they have moved. */
 export function trunkOf(who, skin, bones) {
-  const { z, low, step, far } = trunks[who];
+  const { z, low, step, far } = typeof who === 'string' ? trunks[who] : who;
   const [rows, ways] = [far.length, far[0].length];
   const r = Float64Array.from(far.flat(), (x) => x / 1000 - UNDER);
   const { mesh, names } = skin;

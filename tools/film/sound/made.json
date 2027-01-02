@@ -20,6 +20,11 @@
   "chalk_knocks": {"secs": 8, "influence": 0.6, "words": "Eight separate firm knocks of a stick of chalk set down on a slate blackboard, each a little different, close, dry, silence between them"},
   "chalk_squeaks": {"secs": 8, "influence": 0.7, "words": "Five separate short piercing squeaks of chalk on a slate blackboard, each half a second long and a little different in pitch, one second of silence between them, close, dry"},
   "chalk_drop": {"secs": 2, "influence": 0.6, "words": "A stick of chalk drops on a wooden floor, bounces a few times and comes to rest, small dry clicks"},
-  "lantern_down": {"secs": 1.8, "influence": 0.6, "words": "Heavy brass oil lantern set down gently on a thick wooden desk, soft low thud, tiny rattle of its handle"}
+  "lantern_down": {"secs": 1.8, "influence": 0.6, "words": "Heavy brass oil lantern set down gently on a thick wooden desk, soft low thud, tiny rattle of its handle"},
+  "barefoot": {"secs": 8, "influence": 0.6, "words": "Many barefoot people walking slowly down cold stone stairs in unison, one soft step every second, bare skin on stone, a deep stone well around them, no shoes, no voices, no music"},
+  "child_breath": {"secs": 6, "influence": 0.6, "words": "A small child fast asleep breathing through the nose, quick light even breaths into a soft pillow, very close microphone, no voice, no snoring, quiet room"},
+  "lips_say": {"secs": 2.5, "influence": 0.6, "words": "A man asleep breathes out one slow whispered word of three syllables without any voice, only breath shaped by the lips, soft, dark, very close, then silence"},
+  "swing_doors": {"secs": 3.5, "influence": 0.5, "words": "A pair of old hospital swing doors is pushed open by itself at the far end of a long tiled ward: one soft low double thump of the door leaves, then a slow deep wooden groan of two hinges, dying away in the large room, dark, muffled, no squeak, no slam"},
+  "tap_drops": {"secs": 8, "influence": 0.6, "words": "Four separate single drops of water fall from an old brass tap into a large enamel sink far away in a big tiled room, one drop every two seconds, each with a round low plop and a long soft echo, silence between them, no hiss"}
  }
 }

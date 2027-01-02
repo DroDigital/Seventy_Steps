@@ -5,6 +5,7 @@
 
 import type { Rgb } from '../palette';
 import { actor, type Actor } from './filmCast';
+import type { Lain } from './pillow';
 import { linen } from './redress';
 import { thinned } from './strands';
 
@@ -30,11 +31,27 @@ export const CHILD = 0.68;
 const NIGHTSHIRT: Rgb = [0.62, 0.6, 0.55];
 const WASHED = linen(NIGHTSHIRT);
 
+/** Where the heads of the grown lie in their beds, and the children's: the middle across, the crown along, and half the breadth, metres (as the figures lie there). */
+const HEADS: Readonly<Record<string, readonly [x: number, crown: number, half: number]>> = {
+  willett: [-0.013, -0.861, 0.099], zamacona: [-0.018, -0.927, 0.107], carter: [-0.002, -0.968, 0.088], wilmarth: [-0.012, -0.904, 0.091], gilman: [-0.018, -0.961, 0.096],
+};
+const SMALL = [-0.009, -0.883, 0.06] as const;
+
+/** What of the pillow one of them fills. */
+export function lain(s: Sleeper): Lain {
+  const [x, crown, across] = s.child ? SMALL : HEADS[s.who];
+  const along = across * 1.32;
+  return { x, z: crown + along - 0.012, across, along, shoulders: crown + 0.33 * (s.child ? CHILD : 1) };
+}
+
 const SCANT = 0.3; // of the strands of their beards and hair (strands.ts), for one who is never seen from near
+
+/** The hair of whoever is said to have none of their own. */
+export const HAIR: Rgb = [0.3, 0.24, 0.19];
 
 /** One of them, in the hospital's linen; `near`: whether a lens goes up to their face. */
 export function sleeper(s: Sleeper, near = false): Actor {
-  const a = actor(s.who, s.dressed ? {} : { worn: WASHED, cuff: NIGHTSHIRT, bare: s.hatless ? undefined : (s.hair ?? [0.3, 0.24, 0.19]) });
+  const a = actor(s.who, s.dressed ? {} : { worn: WASHED, cuff: NIGHTSHIRT, bare: s.hatless ? undefined : (s.hair ?? HAIR) });
   if (!near) thinned(a.f, SCANT);
   return a;
 }

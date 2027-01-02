@@ -88,6 +88,8 @@ export interface FilmJoin {
   glow?: readonly [red: number, green: number, blue: number]; // a light there, in which both burn out
   round?: number; // the dark closes round it, to so much of the picture's height, and opens again
   first?: 'dark' | 'bright'; // what of the one that ends gives way first
+  through?: readonly [V3, V3, V3, V3]; // the corners of a pane in the set that ends, round it, all of them before the lens: the next is seen in that, and round it only once the lens has all but gone through
+  fades?: number; // over how much of the picture's height it is lost toward the side from the third of them to the fourth: no frame ends it there, but somebody who sits before it
 }
 
 export interface FilmScene {

@@ -41,6 +41,7 @@ export const mapsRead = {
   uSunFarMat: { value: new THREE.Matrix4() },
   uSunSet: { value: new THREE.Vector3() },
   uSunFarSet: { value: new THREE.Vector3() },
+  uLampSky: { value: new THREE.Vector3() }, // (filmLight.ts says which)
 };
 
 /** What the still things are drawn into them with (whoever is bent on bones has a stuff of their own: filmShadow.ts). */
@@ -114,6 +115,7 @@ export function createFilmMaps(): FilmMaps {
         const lamp = casters[k];
         info.w = lamp ? (lamp.beam ? 2 : 1) : 0;
         if (!lamp) return;
+        r.uLampBroad.value.setComponent(k, lamp.broad ?? LAMPS.breadth);
         info.y = lens.far = lamp.far;
         r.uLampBroad.value.setComponent(k, lamp.broad ?? LAMPS.breadth);
         lens.fov = lamp.wide ?? (lamp.far > LAMPS.great.past ? LAMPS.great.fov : LAMPS.fov);

@@ -63,6 +63,7 @@ void main() {
 /** The shadow of a piece of cloth that is laid by its net (filmCloth.ts), both its sides: it is thin. */
 export function castsAsItLies(mesh: THREE.Mesh, uCloth: THREE.IUniform): THREE.Object3D {
   const material = new THREE.ShaderMaterial({ uniforms: { uCloth }, vertexShader: CLOTH, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
+  if ('CLOTH_FACES' in ((mesh.material as THREE.ShaderMaterial).defines ?? {})) material.defines = { CLOTH_FACES: '' };
   return castBy(mesh, CLOTH, material);
 }
 

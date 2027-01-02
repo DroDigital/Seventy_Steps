@@ -9,6 +9,7 @@ import { FILMS } from '../src/data/films';
 import { INTRO_FILM, READ_SECONDS, introRoom } from '../src/data/filmsIntro';
 import { INTRO, NARRATOR } from '../src/data/intro';
 import { clipOf } from '../src/data/speech';
+import type { Lens } from '../src/data/film';
 
 /** 2026-12-25: the opening and the endings are films (data/film.ts): their plans are held to the words, the recordings and the sounds there are. */
 
@@ -145,6 +146,34 @@ describe('the films', () => {
       expect(!!into.round && !!into.glow, `${id}: the dark closes, or a light burns out, not both`).toBe(false);
       if (into.to) expect((into.push ?? 0) + (into.back ?? 0), `${id}: what is laid on something else is come nearer to`).toBeGreaterThan(0);
     }
+  });
+
+  it('sees the next scene first in a pane that stands before the lens, and goes to a place in it', () => {
+    /** Where a place is in a lens's picture, shares from the lower left, and how far before the lens. */
+    const seen = ({ eye, at, fov }: Lens, p: readonly number[]): [x: number, y: number, far: number] => {
+      const off = p.map((x, i) => x - eye[i]);
+      const along = at.map((x, i) => x - eye[i]);
+      const [fx, fy, fz] = along.map((x) => x / Math.hypot(...along));
+      const level = Math.hypot(fx, fz);
+      const [right, up] = [[-fz / level, 0, fx / level], [(-fy * fx) / level, level, (-fy * fz) / level]];
+      const [x, y, far] = [right, up, [fx, fy, fz]].map((way) => way.reduce((sum, w, i) => sum + w * off[i], 0));
+      const half = far * Math.tan((fov * Math.PI) / 360);
+      return [0.5 + (x / half) * (9 / 32), 0.5 + y / half / 2, far];
+    };
+    for (const { scenes } of Object.values(FILMS))
+      scenes.forEach(({ id, into }, n) => {
+        if (!into?.through) return;
+        const ends = scenes[n - 1];
+        for (const left of [into.secs, 0]) {
+          const pane = into.through.map((p) => seen(lensOf(ends, lengthOf(ends) - left, 0), p));
+          for (const [, , far] of pane) expect(far, `${id}: a corner behind the lens`).toBeGreaterThan(0.2);
+          const sides = pane.map(([x, y], i) => {
+            const [u, v] = pane[(i + 1) % pane.length];
+            return Math.sign((u - x) * (into.at![1] - y) - (v - y) * (into.at![0] - x));
+          });
+          expect(new Set(sides).size, `${id}: the lens goes past the pane, ${left} s before the end`).toBe(1);
+        }
+      });
   });
 
   it('the narrator has done with one scene before he begins the next', () => {

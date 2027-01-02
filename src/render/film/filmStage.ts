@@ -102,8 +102,10 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
   const glow = new THREE.Vector3(0, -100, 0);
   const toSun = new THREE.Vector3();
   const beam = new THREE.Vector3();
+  const spot = new THREE.Vector3();
   let restore: (() => void) | null = null;
-  let kept = ''; // the scene whose picture lies ready under the next
+  let kept = ''; // the scene whose picture lies ready under the next...
+  let pane: number[] | undefined; // ...and where in it the corners of what the lens goes through stand
   let drawn: FilmSet | null = null;
 
   const setOf = (id: SetId): { set: FilmSet; scene: THREE.Scene } => {
@@ -117,6 +119,12 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
       sets.set(id, (s = { set, scene }));
     }
     return s;
+  };
+
+  /** Where a place in a set stands in the picture last drawn, 0..1 from its lower left. */
+  const seenAt = (place: V3): [number, number] => {
+    const { x, y } = spot.set(...place).project(camera);
+    return [0.5 + 0.5 * x, 0.5 + 0.5 * y];
   };
 
   const begin = (): void => {
@@ -203,7 +211,9 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers): FilmStag
         finish.lay('kept');
         paint(ending.scene, ending.t, unrest, false);
         kept = ending.scene.id;
+        pane = ending.join.through?.flatMap(seenAt);
       }
+      finish.through(ending ? pane : undefined);
       finish.lay(ending && { join: ending.join, k: ending.k });
       if (!ending) kept = '';
       paint(scene, t, unrest, !ending);

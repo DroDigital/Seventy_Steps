@@ -20,6 +20,7 @@ import { filmed, fineMaterial, smoothMaterial } from './fine';
 const FINE_OF = {
   plaster: ['distemper'],
   paint: ['distemper', { gloss: [0.3, 16, 0], polish: 0 }], // wood painted over and over
+  lacquer: ['distemper', { gloss: [0.3, 18, 0], polish: 0, slope: 0.3, near: ['rubbed', 0.25, 0.2] }], // the same, rubbed down between its coats, as a hospital has it (2027-01-02: in a long lens its cabinets were of stone)
   wood: ['joinery', { gloss: [0.2, 14, 0.1], polish: 0 }],
   polish: ['joinery'],
   boards: ['planks'],
@@ -27,6 +28,7 @@ const FINE_OF = {
   runner: ['carpet'],
   tile: ['quarry'],
   glazed: ['glazed'],
+  dado: ['glazed', { gloss: [0.1, 22, 0], slope: 0.35 }], // the same, the glaze worn dull by fifty years of washing (2027-01-02, the review of the ward: every joint of it was a bright dash across the picture)
   stone: ['ashlar'],
   slab: ['flags'],
   marble: ['marble'],
@@ -43,6 +45,7 @@ const FINE_OF = {
   leather: ['hide'],
   felt: ['baize', { metres: 0.27, gloss: [0.03, 3, 0.4] }],
   hair: ['strands'], // along v (hair.ts lays it)
+  flesh: ['distemper', { gloss: [0.14, 12, 0], near: ['skin', 0.32, 0.42] }], // what of somebody is made for a set, and not theirs (nightshirt.ts)
   metal: ['brass'],
   iron: ['brass', { gloss: [0.5, 20, 0.35] }],
   paper: ['laid'],

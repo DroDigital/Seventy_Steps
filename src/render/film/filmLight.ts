@@ -13,13 +13,15 @@ import { createHalos, type Halos } from '../halos';
 import type { FxParams } from '../fx';
 import { LAMP_SLOTS } from '../shaders/common';
 import { worldUniforms } from '../worldMaterial';
-import type { FilmCaster } from './filmMaps';
+import { mapsRead, type FilmCaster } from './filmMaps';
 
 export interface FilmLamp {
   at: [number, number, number];
   range: number;
   tone: [number, number, number];
   power: number; // the dial: 0 out, 1 as it was made
+  leans?: V3; // the way its flame burns, of length 1, where that is not straight up
+  falls?: number; // how fast its light falls off on its way, to a room's lamp, which does slowly (1): a candle's, seen from near, much faster
   flicker?: number; // the share of it that wavers
   shadow?: boolean; // one of the three whose shadows are drawn
   aim?: V3; // the way its map looks (down by default)
@@ -29,6 +31,7 @@ export interface FilmLamp {
   flame?: { tall: number; form?: FlameForm; hue?: FlameHue; at?: V3 }; // the fire seen in it, standing on `at` (its own place by default)
   halo?: number; // the radius of the glow about it
   air?: number; // how much of it is seen in the air: a lamp that burns 1, one that stands for a room's own light none, unless it is said
+  sky?: boolean; // it is a whole window's sky, near by (of the three with shadows, and `broad`): what lies close on a cheek throws next to nothing there
   /** A shade over it, open downward (of the three with shadows): how far from straight down its light goes on whole, and where it is shut off, degrees; and the share that comes through the shade. */
   hood?: readonly [whole: number, shut: number, leak: number];
 }
@@ -112,7 +115,7 @@ export function createFilmLamps(): FilmLamps {
           if (lamp.flame) {
             const f = lamp.flame;
             const [fx, fy, fz] = f.at ?? lamp.at;
-            flames.put(fx, fy, fz, f.tall * Math.min(1, 0.35 + 0.65 * lamp.power), (i * 0.37) % 1, i % 2 ? -1 : 1, f.hue ?? 'warm', Math.min(1, lamp.power * 1.4), f.form ?? 'wick', -1, undefined, 1, undefined, f.tall);
+            flames.put(fx, fy, fz, f.tall * Math.min(1, 0.35 + 0.65 * lamp.power), (i * 0.37) % 1, i % 2 ? -1 : 1, f.hue ?? 'warm', Math.min(1, lamp.power * 1.4), f.form ?? 'wick', -1, lamp.leans, 1, undefined, f.tall);
           }
           if (lamp.halo) halos.put(x, y, z, lamp.halo, tone, 0.1 * Math.min(1.4, power)); // (the rest of it is the air's)
         }
@@ -122,10 +125,11 @@ export function createFilmLamps(): FilmLamps {
         lampAir.value[slot] = AIR_GAIN * (lamp.air ?? (lamp.flame || lamp.halo ? 1 : 0));
         if (lamp.hood) lampHoods[slot].set(cosOf(lamp.hood[0]), cosOf(lamp.hood[1]), lamp.hood[2]);
         else lampHoods[slot].set(-1, -2, 1);
-        u.uLampPlane.value[slot].set(0, 0, 0, 0);
+        u.uLampPlane.value[slot].set(0, 1 - (lamp.falls ?? 1), 0, 0); // (shaders/common.ts lampDecay)
         u.uLampWindows.value[slot].set(0, 0, 0, 0);
         if (lamp.shadow && power > 0.004 && casters.length < FILM_SHADOWS.lamps.count) {
           maps[slot] = casters.length;
+          mapsRead.uLampSky.value.setComponent(casters.length, lamp.sky ? 1 : 0);
           if (lamp.beam) u.uFilmBeams.value.setComponent(casters.length, 1);
           casters.push({ at: lamp.at, aim: lamp.aim ?? DOWN, wide: lamp.wide, beam: lamp.beam, broad: lamp.broad, far: lamp.range + 2 });
         }

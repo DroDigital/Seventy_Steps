@@ -103,6 +103,7 @@ export function fineMaterial(name: FineName, more: Partial<FineLook> = {}): THRE
   if (grain) m.uniforms.uMap3.value = grainPicture(grain);
   m.uniforms.uGrain = { value: new THREE.Vector3(grain ? look.metres / GRAIN[grain].metres : 0, slope, tone) };
   m.defines.FINE = m.defines.FILM = '';
+  if (look.slope !== undefined) m.defines.FINE_BENT = look.slope.toFixed(3);
   return m;
 }
 

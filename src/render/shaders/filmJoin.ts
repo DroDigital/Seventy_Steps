@@ -1,7 +1,8 @@
 /**
  * How one scene of a film goes over into the next (2026-12-26, asked for: "make the scene transitions way better"; data/film.ts `FilmJoin`). Both run on, and are laid over each other as light: not
  * all of the one gives way at once, but its darks before its lights or the other way about, while the next comes up out of its own brightest things. Both may go out of focus on the way, the lens into
- * the one that ends and back out of what lies there in the next; a light there may burn out both, or the dark close round it and open again. Pure GLSL.
+ * the one that ends and back out of what lies there in the next; a light there may burn out both, or the dark close round it and open again; or the lens goes through a pane, and the next is what
+ * lies beyond it (2027-01-02). Pure GLSL.
  */
 
 import { LIGHT_GLSL } from './filmView';
@@ -16,6 +17,8 @@ uniform vec4 uHow; // how far out of focus (a share of the height), how much nea
 uniform vec3 uGlow;
 uniform vec2 uRound; // how far the dark closes (0: it does not), and how much nearer the lens still is to the second as it begins
 uniform vec4 uAt; // what of the first and what of the second lie on each other
+uniform vec4 uPane[2]; // the corners of what the lens goes through, round it, two and two...
+uniform vec2 uThrough; // ...and 1 where it goes through something; and over how much of the height the pane is lost toward its third side
 const float MASS = 0.07; // a share of the height: how broad a patch is light or dark as one
 
 // A disc of the picture laid together, its points in a sunflower's order.
@@ -37,6 +40,21 @@ vec3 soft(sampler2D t, vec2 uv, float far, float turn) {
 float within(vec2 p) {
   vec2 past = max(max(-p, p - 1.0), 0.0);
   return 1.0 - smoothstep(0.0, 0.05, max(past.x, past.y));
+}
+
+// How far inside the pane a place of the first is, a share of the height: less than nothing outside it; and from its third side.
+vec2 inPane(vec2 p) {
+  vec2 wide = vec2(uRes.x / uRes.y, 1.0);
+  vec2 c[4] = vec2[4](uPane[0].xy * wide, uPane[0].zw * wide, uPane[1].xy * wide, uPane[1].zw * wide);
+  vec2 across = c[2] - c[0], other = c[3] - c[1];
+  float way = sign(across.x * other.y - across.y * other.x); // (told one way round or the other)
+  vec2 least = vec2(9.0);
+  for (int i = 0; i < 4; i++) {
+    vec2 along = c[(i + 1) & 3] - c[i], to = p * wide - c[i];
+    float far = way * (along.x * to.y - along.y * to.x) / max(length(along), 1e-4);
+    least = min(least, vec2(far, i == 2 ? far : 9.0));
+  }
+  return least;
 }
 
 float smooth_(float x) {
@@ -64,6 +82,13 @@ void main() {
   swell *= swell;
   float burns = step(0.001, max(uGlow.r, max(uGlow.g, uGlow.b))), shut = step(0.001, uRound.x);
   float x = mix(uK, clamp((uK - 0.3) / 0.4, 0.0, 1.0), shut); // (where the dark closes, the one gives way to the other while it is shut)
+  if (uThrough.x > 0.5) { // through a pane the next is there from the first, as what lies beyond it, and what is round it goes by on either side before it gives way
+    vec2 far = inPane(pa);
+    float its = smoothstep(-1.0, 1.0, far.x / (0.003 + 0.6 * uHow.x * k));
+    if (uThrough.y > 0.0) its *= smoothstep(0.0, uThrough.y, far.y);
+    x = mix(clamp((uK - 0.5) / 0.5, 0.0, 1.0), clamp(uK / 0.85, 0.0, 1.0), its);
+    a *= 1.0 - (1.0 - its) * smoothstep(0.3, 0.74, uK); // (its lamps go out round the pane before the next is seen there: no coloured wall of the one stands across the other)
+  }
   float from = burns * 0.35 * (off - 0.45); // (under a light it is where that light is that the next is seen first)
   float going = smooth_(x * (1.0 + lean) - lean * stay - from), coming = smooth_(x * (1.0 + lean) - lean * (1.0 - lb) - from);
   vec3 c = a * (1.0 - going) + b * coming;

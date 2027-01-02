@@ -27,9 +27,10 @@ import { SHADOW_GLSL } from './shadow';
 import { SNOW } from '../../data/snowTuning';
 import { SNOW_APPLY_GLSL, SNOW_FRAG, SNOW_GLINT_GLSL } from './snow';
 import { FILM_LOOK_GLSL } from './filmLook';
+import { MOUTH_VERT, SLEEPING_FRAG } from './sleeping';
 import { FORM_FRAG, FORM_VERT } from './formRibbon';
 import { GLOBE_FRAG, GLOBE_ORB, GLOBE_ORB_HEAD } from './globes';
-import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_VERT } from './skin';
+import { SKIN_FRAG_APPLY, SKIN_FRAG_HEAD, SKIN_FRAG_LINED, SKIN_FRAG_TURN, SKIN_HEADER, SKIN_VERT } from './skin';
 import { WHIRL_FRAG } from './whirl';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
@@ -230,7 +231,7 @@ ${FIGURE_SKIN_VERT}
 #elif defined(FILM_CLOTH)
 ${CLOTH_VERT}
 #endif
-${FIGURE_STAIN_VARY}
+${MOUTH_VERT}${FIGURE_STAIN_VARY}
 #ifdef NEAR_RELIEF
 void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
   nearSetup();
@@ -251,6 +252,9 @@ ${FIGURE_STAIN_PLACE}#ifdef CREATURE_MODEL
 #endif
 #elif defined(FIGURE_SKIN)
 ${FIGURE_SKIN_PLACE}
+#ifdef FILM_MOUTH
+  wp.xyz += mat3(modelMatrix) * skinTurn(texelFetch(uBones, ivec2(${SKIN_HEADER} + int(aSkinIndex.x + 0.5) * 2, 0), 0), jawDown(position)); // (2027-01-02: somebody who speaks in their sleep: shaders/sleeping.ts)
+#endif
 #elif defined(FILM_CLOTH)
   vec3 clothAt, wn; // 2026-12-27: a hem, a scarf, a blanket, as a solver laid it (render/film/filmCloth.ts)
   clothPlace(clothAt, wn);
@@ -265,6 +269,9 @@ ${MOVE_APPLY_GLSL}
 #else
   vec4 wp = modelMatrix * vec4(uEldritch > 0.0 ? writhe(position, normal) : position, 1.0);
   vec3 wn = normalize(mat3(modelMatrix) * normal);
+#ifdef FILM_MOUTH
+  wp.xyz += mat3(modelMatrix) * jawDown(position); // (and the beard on it)
+#endif
 #endif
 #if defined(USE_INSTANCING) && defined(WORLD_INSTANCED)
   vLocal = (instanceMatrix * vec4(position, 1.0)).xyz / max(uBodyScale, 0.001); // round 116: a mesh whose instances the shader places (the near field's grass, render/nearGrass.ts; a flask in flight, flaskFx.ts; 2026-12-23: a horse's bones, mountKit.ts, which rewrote this text for themselves)
@@ -639,7 +646,7 @@ ${FILL_VERT}
 ${GOURAUD_GLSL}
 #endif
 ${NEAR_LEFT_GLSL}
-${NEAR_SHADE_GLSL}
+${NEAR_SHADE_GLSL}${SLEEPING_FRAG}
 #if !defined(CREATURE_MODEL) && !defined(FOLIAGE)
 const vec2 PUDDLE_OPEN = vec2(${PUDDLE.open.map((x) => x.toFixed(3)).join(', ')});
 const float PUDDLE_STILL = ${PUDDLE.still.toFixed(5)};
@@ -752,6 +759,12 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
 #endif
 #endif
+#if defined(FILM_DREAMS) && defined(FIGURE_EYES)
+  { // (2027-01-02: a closed lid is round, and what is behind it moves: shaders/sleeping.ts)
+    vec2 ax = dFdx(vBind.xy), ay = dFdy(vBind.xy);
+    if (uBlink > 0.75 && vBind.z > 0.015) fn = normalize(fn - reliefGradient(n, ax, ay, dpx, dpy, lidSlope(eyeOf(vBind))));
+  }
+#endif
 ${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
 #endif
   float falloff = lanternFalloff(ld);
@@ -824,6 +837,12 @@ ${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
 #elif defined(PLAYER_EYES)
   ${PLAYER_EYES_FRAG}
 #elif defined(FIGURE_EYES)
+#ifdef FILM_DREAMS
+  if (uBlink > 0.0 && vBind.z > 0.015) tex = lidPaint(tex, eyeOf(vBind)); // (2027-01-02: shaders/sleeping.ts)
+#ifdef FILM_MOUTH
+  tex *= 1.0 - 0.93 * lipsApart(vBind);
+#endif
+#else
   if (uBlink > 0.0 && vBind.z > 0.015) {
     vec2 eye = vBind.x < 0.0 ? uEyes.xy : uEyes.zw;
     vec2 lid = (vBind.xy - eye) / vec2(0.022, 0.009);
@@ -831,6 +850,7 @@ ${FILM_EYES_FORM}  gouraud(fn, vWorld, uLightColor * moonFalls(fn), vTint);
     float crease = smoothstep(0.0, 0.45, abs(lid.y + 0.47));
     tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
   }
+#endif
 #endif
 ${FIGURE_STAIN_FRAG}
 ${FIGURE_WOUNDS_FRAG}
@@ -1038,6 +1058,9 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   vec4 fine = textureGrad(uFine, uv, gx, gy); // the slope of its surface along u and v, and how glossy it is there
 #endif
   vec2 bent = (fine.xy * 2.0 - 1.004) * ${FINE_SLOPE.toFixed(3)};
+#ifdef FINE_BENT
+  bent *= FINE_BENT;
+#endif
   if (uGrain.x > 0.0) { // (twice, at two sizes, so that it is not seen to come round again)
     vec3 grain = 0.62 * textureGrad(uMap3, uv * uGrain.x, gx * uGrain.x, gy * uGrain.x).rgb + 0.38 * textureGrad(uMap3, uv * uGrain.x * 0.37 + 0.19, gx * uGrain.x * 0.37, gy * uGrain.x * 0.37).rgb;
     bent += (grain.xy * 2.0 - 1.004) * uGrain.y * ${GRAIN_SLOPE.toFixed(3)};

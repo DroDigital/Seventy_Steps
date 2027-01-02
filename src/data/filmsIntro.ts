@@ -37,17 +37,18 @@ const TRAIN: FilmScene = {
 
 const WARD: FilmScene = {
   id: 'ward', set: 'ward', ...card(1),
-  into: { secs: 1.6, push: 0.9, at: [0.5, 0.58], blur: 0.014, first: 'bright' }, // (into the black of the window, and the ward comes up in it by its moonlight)
+  into: { secs: 1.6, push: 1.9, at: [0.57, 0.52], blur: 0.01, first: 'bright', through: [[-1.045, 0.93, 0.66], [-1.045, 1.82, 0.66], [-1.045, 1.82, -0.35], [-1.045, 0.93, -0.35]], fades: 0.22 }, // (into the black of the window, and the ward lies beyond it, by its moonlight; what hangs and sits round it goes by on either side)
   words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3, on: [[':', 2.65], ['...', 4.8], ['...', 6.15]] }],
-  marks: { lids: [V + 4.2, V + 8.6], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25], there: [V + 15.1, V + 15.15], falls: [V + 15.2, V + 15.8], turn: [V + 15.45, V + 16.1], near: [V + 16.4, V + 19.2] },
+  marks: { lids: [V + 4.2, V + 8.6], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25], there: [V + 15.1, V + 15.15], falls: [V + 15.2, V + 15.8], turn: [V + 15.4, V + 16.2], says: [V + 7.9, V + 8.7], say: [V + 9.6, V + 10.4], shifts: [V + 17.1, V + 18.7], near: [V + 17.0, V + 19.3] },
   shots: [
-    { dur: V + 4.1, eye: [-0.9, 2.45, 8.5], eyeTo: [-0.25, 1.62, 4.9], at: [0.9, 0.85, -4], atTo: [2.1, 0.74, -1.2], fov: 46, fovTo: 40, sharp: 7, sharpTo: 5.4, open: 0.6 },
-    { dur: 4.6, eye: [-2.72, 1.32, 1.3], eyeTo: [-2.98, 1.2, 1.18], at: [-3.6, 0.76, 1.0], atTo: [-3.62, 0.77, 1.0], fov: 30, fovTo: 25, roll: 3 },
-    { dur: 3.0, eye: [2.92, 1.07, 3.15], eyeTo: [3.0, 1.0, 2.75], at: [3.5, 0.84, 0.2], atTo: [3.5, 0.86, -0.7], fov: 38, fovTo: 36, sharp: 2.2, sharpTo: 4.6, pull: [1.4, 2.5] }, // (from one of them to all of them)
-    { dur: 2.2, set: 'stair', eye: [0.72, 0.55, -0.88], eyeBy: [0.5, 0.3, -0.52], eyeTo: [0.1, -2.9, 0.05], at: [-1.35, -0.6, 1.6], atBy: [-0.9, -3.6, 1.0], atTo: [-0.05, -14, 0.1], fov: 52, fovTo: 70, roll: -4, rollTo: 26, ease: 'gather', sharp: 3.6, sharpTo: 9, open: 0.35 },
-    { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.018, 0], fov: 42, fovTo: 40, ease: 'glide' },
-    { dur: 1.15, eye: [3.12, 1.2, -4.5], eyeTo: [3.09, 1.18, -4.3], at: [3.5, 0.8, 0.4], fov: 27, sharp: 2.9, open: 0.5 }, // (they know who it is before he is seen)
-    { dur: 3.45, eye: [0.21, 1.22, -2.1], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.34, -11], atTo: [0.04, 1.42, -11.4], fov: 33, fovTo: 29, ease: 'gather' },
+    { dur: V + 2.2, eye: [1.1, 2.05, 6.2], eyeTo: [0.25, 2.1, 4.6], at: [-1.7, 1.25, -4], atTo: [2.35, 0.75, -2.3], fov: 46, fovTo: 37, sharp: 7, sharpTo: 5.6, open: 0.6, ease: 'glide' }, // (along the light, from the windows that it comes in at to who lies in it)
+    { dur: 2.05, eye: [2.45, 1.45, -3.35], eyeTo: [2.56, 1.395, -3.42], at: [3.55, 0.73, -4.3], atTo: [3.59, 0.74, -4.28], fov: 24, fovTo: 23, sharp: 1.73, sharpTo: 1.6, open: 0.6 }, // (one of the two, by what sits up for them)
+    { dur: 4.45, eye: [-3.16, 1.5, 1.42], eyeTo: [-3.29, 1.23, 1.17], at: [-3.47, 0.74, 0.98], atTo: [-3.565, 0.785, 1.0], fov: 32, fovTo: 27, ease: 'settle' },
+    { dur: 3.0, eye: [2.84, 1.2, -5.72], eyeTo: [2.93, 1.19, -5.66], at: [3.31, 0.885, -1.7], fov: 8.5, sharp: 4.05, sharpTo: 6.7, pull: [1.5, 2.3] }, // (from one of them to the next, and they say the same)
+    { dur: 2.2, set: 'stair', eye: [-1.3, 2.52, -0.78], eyeBy: [-0.98, 1.3, -0.4], eyeTo: [0.1, -2.9, 0.05], at: [-0.75, 0.78, 0.86], atBy: [-0.66, -2.0, 0.66], atTo: [-0.05, -14, 0.1], fov: 54, fovTo: 70, roll: -4, rollTo: 26, sharp: 3.7, sharpTo: 9, pull: [0.6, 1.9], open: 0.35 },
+    { dur: 1.35, set: 'key', eye: [0.02, 0.008, 0.435], eyeTo: [0.004, -0.002, 0.385], at: [0.008, 0.004, 0], fov: 36, ease: 'glide' },
+    { dur: 1.15, eye: [2.93, 1.19, -5.66], eyeTo: [2.95, 1.19, -5.64], at: [3.31, 0.87, -1.7], fov: 8.5, sharp: 4.6, open: 0.35 }, // (as they lay before the stair; they know who it is before he is seen)
+    { dur: 3.45, eye: [0.21, 1.22, -2.1], eyeBy: [0.13, 1.27, -4.18], eyeTo: [0.05, 1.42, -8.25], at: [0, 1.34, -11], atTo: [0.05, 1.51, -11.75], fov: 33, fovTo: 29, ease: 'gather' }, // (on into the black of his coat, out of which the next lamp comes up)
   ],
   score: [{ at: 0, level: 0.25, tone: 1100, secs: 2 }, { at: V + 9, level: 0.3, tone: 1500, secs: 2.5 }, { at: V + 11.7, level: 0.53, tone: 2600, secs: 0.25 }, { at: V + 13.85, level: 0.06, tone: 3000, secs: 0.12 }, { at: V + 15.25, level: 0.33, tone: 700, secs: 1.2 }, { at: V + 17.6, level: 0.53, tone: 1300, secs: 2 }],
 };
