@@ -56,7 +56,7 @@ are degrees, positive to the attacker’s right. A link has no independent selec
 
 The kicked shard is the game’s: the tale gives the hooves, the Vaults of Zin their stones and bones, and the ghasts no
 missile. The rearing double stamp and the hop that ends the maul put the tale’s “hard pointed hooves” into reach. The
-cough as a cry on the mind follows the tale’s “coughing gutturals” and the creature’s existing voice. No glow in the eyes.
+cough as a cry on the mind follows the tale’s “coughing gutturals” and the creature’s existing voice. The eyes are lit (2027-01-01, docs/EYES.md): they "glowed in the gloom" before the beast was seen.
 
 ## Page and paint
 

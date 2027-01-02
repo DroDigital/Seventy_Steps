@@ -5,6 +5,7 @@
 
 import type { Vec3 } from '../../data/tuning';
 import type { SceneKit } from '../sceneKit';
+import { standOn } from '../seats';
 import { deadTree, gnawed, HUES, paving, row, scree } from './common';
 
 const SEXTON: Vec3 = [0.32, 0.33, 0.3];
@@ -54,7 +55,7 @@ export function starryWisdom(k: SceneKit): void {
   for (const side of [1, -1]) {
     row([7, side * 4.6], [-6.2, side * 4.6], 5, (a, c, i) => (side === -1 && i === 1 ? k.put('rn_wall_broken', a, c, { ...stone, face: 90 * side, s: 1.35 }) : k.put('rn_arch_goth', a, c, { ...stone, face: 90 * side, s: 1.12 })));
     for (const a of [4.9, 1.7, -1.6]) k.put('sc_candles', a, side * 1.7, { s: 1.2, v: 0, ...(a === 1.7 && { v: 2 }) });
-    k.put('rn_flag', -5.9, side * 2.7, { ...stone, y: 1.9, walk: true, s: 1.1 });
+    k.put('rn_flag', -8.6, side * 3.2, { ...stone, y: 1.46, walk: true, s: 1.1 }); // hung in the crown of the arch either side of the altar's
     k.put('wk_candelabrum', -5.4, side * 2.1, { lit: 'torch', flame: 0.55, s: 0.92 });
     for (const a of [3.4, 1.2]) k.put('bench', a, side * 2.95, { face: 180, s: 1.05, ...stone });
   }
@@ -139,8 +140,8 @@ export function coppsHillWarrens(k: SceneKit): void {
   k.put('sc_easel', 2.4, 3.6, { face: 150, s: 1.12 });
   k.put('swp_lantern', 1.6, 4.5, { lit: 'lamp', flame: 0.85 });
   k.put('rv_painting', -0.6, 5.8, { face: 300, s: 0.72 });
-  k.put('fh_crate', 3.4, 5.2, { s: 1.2, face: 20 });
-  k.put('ph_bottle', 3.4, 5.2, { y: 0.62, walk: true, s: 0.5 });
+  const crate = k.put('fh_crate', 3.4, 5.2, { s: 1.2, face: 20 });
+  standOn(k, crate, 'ph_bottle', 3.4, 5.2, { top: 0.57, walk: true, s: 0.5 });
   k.put('shovel_dirt', 0.5, -2.4, { face: 60 });
   k.put('hnd_grave', 5.4, -1.9, { face: 110, s: 0.85 });
   k.put('coffin', -0.4, -4.4, { face: 96, s: 0.95 });
