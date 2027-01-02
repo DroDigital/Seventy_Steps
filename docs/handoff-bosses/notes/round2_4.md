@@ -6,3 +6,6 @@
 - OG done. NYARLATHOTEP round 1 applied (slips .12, aside, laughs, parcel alive in phase, pharaoh crossed arms, summon higher, idle bigger); films nyar_1/2 old nyar_3 new
 - NYAR done. MUNOZ round 1 applied (run arm free, shift/habits oftener, death over the shoulder); note: brow hand in leg wounds is the IDLE clip's pince-nez gesture meeting the film's tick; film with :after=100
 - MUNOZ done (munoz_1 old/pair, munoz_2 new). next pipers, orne
+- PIPERS done (pip_1 old pair phase0; pip_3 @1 pair shows death/chord clean in the phase the game has them; pip_4 new). NOTE knotted bundle = film starts death from phase 0 loop. ORNE next
+- ORNE: blows distinct now (orne_3), wounds handR/handL/shinL/armL split; handL being tuned
+- ORNE done (orne_1 old, orne_2 old blows, orne_3/4 new). KEZIAH round 1 being applied

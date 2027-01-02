@@ -632,6 +632,62 @@ index e343732f0..e96bd4d84 100644
      { every: [4, 8], over: 0.9, does: [{ bones: /^(hulk|crown)$/, turn: [0, 3, 4], beats: 5 }] },
      { every: [6, 11], over: 2.4, does: [{ bones: /^hulk$/, turn: [3, 10, 6], beats: 1 }, { bones: /^stump$/, turn: [-14, 0, 0], beats: 2 }] },
      { every: [6, 11], over: 1.9, does: [
+diff --git a/src/data/motion/bosses/daemon_pipers.ts b/src/data/motion/bosses/daemon_pipers.ts
+index 76c5bf5e4..079195b68 100644
+--- a/src/data/motion/bosses/daemon_pipers.ts
++++ b/src/data/motion/bosses/daemon_pipers.ts
+@@ -72,6 +72,12 @@ const second = {
+ /** A breath on its way: a swelling that goes up a neck from the heap to the lip, as a lump goes down a throat. */
+ const breath = (who: 'a' | 'b', much: number, more: More = {}): MotionStroke => ({ side: 'own', hold: 0.05, late: 0.05, ...more, bones: new RegExp(`^(neck_${who}\\d|lip_${who})$`), turn: [0, 0, 0], size: [much, 0.3 * much, much] });
+ 
++/** What is done up in a neck comes down through the heap it grows from: the folds and the lobes of that swell after one another, and are quiet. */
++const heapShakes = (much: number, more: More = {}): readonly MotionStroke[] => [
++  { side: 'own', beats: 2, late: 0.04, ...more, bones: /^(heap[123]|lobe\d+|fold\d)$/, turn: [0, 0, 0], size: [much, -0.8 * much, much] },
++  { side: 'own', beats: 3, late: 0.03, ...more, bones: /^(lobe\d+|fold\d)$/, turn: [30 * much, 0, 45 * much] },
++];
++
+ /** No cry, and no look for who did it: a note goes wrong, and they have to find their way back into the piping. */
+ const HURT: MotionHurt = {
+   guard: 0, give: 0.62, pain: 0.6, draws: 0.1, clip: 0.3, slow: 0.9,
+@@ -84,6 +90,7 @@ const HURT: MotionHurt = {
+       ...first.chokes({ hold: 0.6, along: true }, 0.3), // (struck from behind it is thrown down over the flute as it is)
+       breath('a', 0.32, { from: 0.02, to: 0.7, hold: 0.5, late: 0.015 }),
+       ...heaved(9, 0, 0, { from: 0.3, beats: 2 }),
++      ...heapShakes(0.13, { from: 0.1, to: 0.9 }),
+       ...second.leansOut({ from: 0.1, hold: 0.4 }, 0.55),
+     ] },
+     { at: /^neck_b$/, over: 1.25, does: [ // the second is the taller: it gives in the middle, and goes down by half; and the first goes on, and nods it up again by the beat
+@@ -96,7 +103,8 @@ const HURT: MotionHurt = {
+       { bones: /^arm_a3_[1-4]$/, turn: [-4, 0, 9], side: 'own', from: 0.1, beats: 2, late: 0.03, to: 0.85 },
+       { bones: /^arm_a2_[1-4]$/, turn: [-5, -3, 5], side: 'own', from: 0.16, beats: 2, late: 0.03, to: 0.88 },
+       { bones: /^paw_a3$/, turn: [-35, 0, 0], side: 'own', from: 0.1, to: 0.8, hold: 0.5 },
+-      ...heaved(0, -14, 0, { hold: 0.4 }),
++      ...heaved(0, -24, -8, { hold: 0.4 }),
++      ...heapShakes(0.09, { from: 0.12, to: 0.8 }),
+     ] },
+     { at: /^flute_b$/, over: 1.25, does: [ // driven up into its lip: its head goes back, both paws fly off it, and it blows it clear
+       { bones: /^neck_b[4-7]$/, turn: [-7, 0, 0], side: 'own', to: 0.5, hold: 0.4 },
+@@ -177,10 +185,20 @@ export const MOTION: Motion = {
+       { from: 34, to: 78, does: [breath('a', 0.28)] },
+       { from: 92, to: 134, does: [breath('a', 0.28)] },
+       { from: 142, to: 186, does: [breath('a', 0.28)] },
++      { from: 128, to: 236, does: heapShakes(0.16, { beats: 4 }) }, // there is something in the heap, before there is anything out of it
+       { from: 190, to: 262, does: heaved(0, 0, 14, { hold: 0.3 }) }, // it is pushed over by what comes up beside it
+       { from: 262, to: 306, does: [breath('b', 0.4)] }, // the first breath that the second has ever drawn
+       { from: 296, to: 398, does: [...second.leansOut({ hold: 0.3 }, 0.9), ...first.nods({ beats: 2 }, 1.3)] }, // and it has its own line from the first note on
+     ],
++    death: [
++      { from: 2, to: 30, does: [...heaved(0, 26, 10, { beats: 1.5 }), ...heapShakes(0.1)] }, // what holds them both is wrung under them before it goes
++      { from: 40, to: 62, does: [ // it runs out at the foot first, and the flutes come over, out of paws that have let go of them, each to its own side
++        { bones: /^(lobe\d+|fold\d)$/, turn: [0, 0, 0], size: [0.16, -0.1, 0.16], side: 'own', hold: 0.3, late: 0.03 },
++        { bones: /^flute_a$/, turn: [0, 0, 26], side: 'own', to: 0.9, hold: 0.2 },
++        { bones: /^flute_b$/, turn: [0, 0, -34], side: 'own', from: 0.1, hold: 0.2 },
++      ] },
++      { from: 62, to: 110, does: heapShakes(0.12, { to: 0.9 }) }, // and the heap goes on for a while by itself
++    ],
+     phase: [
+       { from: 2, to: 40, does: second.leansOut({ hold: 0.2 }, 0.6) }, // (once more on its own, and then it has the beat)
+       { from: 104, to: 143, does: heaved(14, 0, 0, { hold: 0.15 }) }, // the first note that is one note: all of the heap goes down with it
 diff --git a/src/data/motion/bosses/dr_munoz.ts b/src/data/motion/bosses/dr_munoz.ts
 index 480b4e81a..1917d0d86 100644
 --- a/src/data/motion/bosses/dr_munoz.ts
@@ -990,6 +1046,179 @@ index f2882811f..5e64fdfc9 100644
    adds: ADDS,
    hurt: COILED,
    later: [{ from: 1, hurt: REARED }],
+diff --git a/src/data/motion/bosses/hastur.ts b/src/data/motion/bosses/hastur.ts
+index 9dccbdfde..1cd54a344 100644
+--- a/src/data/motion/bosses/hastur.ts
++++ b/src/data/motion/bosses/hastur.ts
+@@ -6,6 +6,7 @@
+ import { HANGING } from '../motionKinds';
+ import { ARM, arms, FORE } from '../motionRigs';
+ import type { Motion, MotionSoft, MotionStroke } from '../motionTypes';
++import { allAtOnce } from '../strokes';
+ 
+ const HOOD = /^hood$/;
+ 
+@@ -37,40 +38,77 @@ const CAVES = (much: number, more: Partial<MotionStroke> = {}): MotionStroke[] =
+ /** And a wind fills it from inside. */
+ const FILLS = (much: number, more: Partial<MotionStroke> = {}): MotionStroke[] => [...out(FOLDS, '0', 7 * much, more, 0.012), ...out(FOLDS, '1', -9 * much, more, 0.012), ...out(FOLDS, '2', 4 * much, more, 0.012)];
+ 
++const ROBE = /^chest$/;
++/** Cloth with nothing in it is no sooner touched than it has gone in; what fills it again is a wind, and that takes its time. */
++const struck = (...does: readonly MotionStroke[]): readonly MotionStroke[] => allAtOnce(does, 0.06, 0.34);
++
+ /** There is no one in it. The mantle caves in where it was struck and billows out again, a wind goes down the tatters, and the cowl comes round to the place by itself */
+ const HURT: NonNullable<Motion['hurt']> = {
+   guard: 0, pain: 0.3, give: 1.2, looks: 0.9, dwells: 0.8, slow: 1.2, clip: 0.5, back: 0.7, knock: { far: 0.07, hz: 0.8, damp: 0.55, tilt: 4.5 },
+   dent: { bones: /^(c\d\d\d|t\d\d0|s\d\d0|chest)$/, push: 0.075, girth: 0.17, reach: 0.22, speed: 1.4, hz: 0.9, damp: 0.33 },
+   own: [
+-    { at: /^mantle$/, over: 0.72, does: [ // it caves in all round, and then a wind fills it from inside; the cowl is bowed to look
+-      ...CAVES(3.8, { to: 0.32, hold: 0.3 }),
+-      ...FILLS(1.9, { from: 0.2, hold: 0.2 }),
+-      { bones: /^arm[LR]$/, turn: [-6, 0, 26], side: 'pair', from: 0.22, hold: 0.2 }, // (and both the sleeves of it)
+-      { bones: /^fore[LR]$/, turn: [-12, 10, 0], side: 'pair', from: 0.27, hold: 0.15 },
+-      { bones: HOOD, turn: [15, 0, 0], to: 0.75, hold: 0.45 },
++    { at: /^mantle$/, over: 1, does: [ // all of it folds in the middle round the place, as an empty coat does over an arm; and then a wind fills it from inside
++      ...struck(
++        { bones: ROBE, turn: [19, 0, 0], move: [0, -0.04, -0.09], along: true, to: 0.6, hold: 0.4 },
++        ...CAVES(4.2, { to: 0.4, hold: 0.4 }),
++        { bones: HOOD, turn: [21, 0, 0], along: true, to: 0.66, hold: 0.4 },
++        { bones: /^arm[LR]$/, turn: [-26, 0, 6], side: 'pair', to: 0.5, hold: 0.4 }, // (the sleeves of it flung ahead)
++      ),
++      ...FILLS(2.3, { from: 0.38, to: 0.96, hold: 0.1 }),
++      { bones: ROBE, turn: [-7, 0, 0], move: [0, 0.02, 0], from: 0.44, hold: 0.2 },
++      { bones: /^arm[LR]$/, turn: [-4, 0, 30], side: 'pair', from: 0.44, hold: 0.15 },
++      { bones: /^fore[LR]$/, turn: [-14, 10, 0], side: 'pair', from: 0.48, hold: 0.15 },
++    ] },
++    { at: /^hood$/, over: 1, does: [ // the cowl is knocked round on nothing, hangs over on his shoulder, and turns back by itself
++      ...struck(
++        { bones: HOOD, turn: [-24, 0, 0], along: true, to: 0.6, hold: 0.35 },
++        { bones: HOOD, turn: [0, 44, 27], hold: 0.45 },
++        { bones: ROBE, turn: [-6, 8, 5], to: 0.8, hold: 0.35 },
++      ),
++      { bones: /^(peak|nape)$/, turn: [-18, 0, 0], beats: 1.5, from: 0.02, to: 0.8 },
+     ] },
+-    { at: /^hood$/, over: 0.95, does: [ // it is knocked round on nothing, hangs over, and turns back by itself
+-      { bones: HOOD, turn: [-20, 0, 0], along: true, to: 0.7, hold: 0.25 },
+-      { bones: HOOD, turn: [0, 32, 17], hold: 0.42, from: 0.03 },
+-      { bones: /^(peak|nape)$/, turn: [-12, 0, 0], beats: 1, from: 0.02, to: 0.8 },
++    { at: /^hem$/, over: 0.9, does: [ // the hem is swept from under him, and he goes over the other way on nothing, like a bell that is pulled; it flaps, and is let down
++      ...struck(
++        { bones: ROBE, turn: [-13, 0, 0], move: [0, 0.03, 0.03], along: true, to: 0.7, hold: 0.35 },
++        ...out(FOLDS, '1', 22, { to: 0.66, hold: 0.3 }),
++        { bones: HOOD, turn: [13, 0, 0], to: 0.8, hold: 0.45 },
++      ),
++      { bones: /^c\d\d2$/, turn: [24, 0, 0], along: true, beats: 2, late: 0.05 },
++      { bones: /^s\d\d[1-3]$/, turn: [12, 0, 0], along: true, beats: 1, late: 0.06, from: 0.05 },
+     ] },
+-    { at: /^hem$/, over: 0.62, does: [ // the hem is swept from under it, flaps, and is let down
+-      { bones: /^c\d\d2$/, turn: [16, 0, 0], along: true, beats: 1.5, late: 0.05 },
+-      ...out(FOLDS, '1', 9, { hold: 0.2 }, 0.015),
++    { at: /^tatters$/, over: 1, does: [ // it is driven out along the rags to their ends, once, as a whip is, and they come down one joint after another
++      ...[1, 2, 3, 4, 5, 6].map((k): MotionStroke => ({ bones: new RegExp(`^s\\d\\d${k}$`), turn: [10, 0, 3], along: true, side: 'struck', from: 0.035 * (k - 1), to: 0.3 + 0.08 * k, hold: 0 })),
++      ...struck(
++        { bones: ROBE, turn: [0, -14, 6], to: 0.7, hold: 0.3 },
++        { bones: HOOD, turn: [7, 30, 0], from: 0.05, to: 0.95, hold: 0.45 },
++      ),
+     ] },
+-    { at: /^tatters$/, over: 0.85, does: [ // a shiver runs out along the rags to their ends
+-      { bones: /^s\d\d[1-6]$/, turn: [10, 0, 0], along: true, beats: 2, late: 0.05, to: 0.7, side: 'struck' },
+-      { bones: /^s\d\d[1-6]$/, turn: [0, 0, 6], beats: 2, late: 0.05, to: 0.7, side: 'struck' },
++    { at: /^tiers$/, over: 0.95, does: [ // the short tatters go up all about his shoulders like a struck bird's feathers, he shrinks down in the midst of them, and they settle one after another
++      ...struck(...out(TIERS, '0', 46, { to: 0.62, hold: 0.25 }, 0.02)),
++      ...out(TIERS, '[12]', 24, { from: 0.03, to: 0.9, beats: 2 }, 0.02),
++      ...struck(
++        { bones: ROBE, turn: [6, 0, 0], move: [0, -0.07, 0], to: 0.72, hold: 0.35 },
++        { bones: HOOD, turn: [-13, 0, 0], to: 0.7, hold: 0.35 },
++      ),
+     ] },
+-    { at: /^tiers$/, over: 0.75, does: [ // the short tatters go up like a struck bird's feathers, and settle one after another
+-      ...out(TIERS, '0', 30, { to: 0.7, hold: 0.15 }, 0.025),
+-      ...out(TIERS, '[12]', 14, { from: 0.05, to: 0.8, beats: 1.5 }, 0.025),
++    { at: /^sleeve/, over: 1, does: [ // an empty sleeve is blown up over his head as one is on a line, and the robe is hauled round after it
++      ...struck(
++        { bones: /^arm[LR]$/, turn: [-24, 0, 66], to: 0.8, hold: 0.3 },
++        { bones: ROBE, turn: [0, 15, -9], to: 0.8, hold: 0.35 },
++        { bones: HOOD, turn: [0, 15, 0], to: 0.9, hold: 0.45 },
++      ),
++      { bones: /^fore[LR]$/, turn: [-34, 24, 0], hold: 0.2, from: 0.04, to: 0.9 },
++      { bones: /^palm[LR]$/, turn: [34, 0, 0], beats: 2, from: 0.06 },
+     ] },
+-    { at: /^sleeve/, over: 0.85, does: [{ bones: /^arm[LR]$/, turn: [-14, 0, 40], hold: 0.2 }, { bones: /^fore[LR]$/, turn: [-26, 18, 0], hold: 0.2, late: 0.08 }, { bones: /^palm[LR]$/, turn: [24, 0, 0], beats: 1.5, from: 0.1 }] }, // (an empty sleeve goes up as one does on a line)
+-    { at: /^hand/, over: 0.8, does: [ // the fingers close, one after another, and the hand is drawn up into its sleeve
+-      { bones: /^fore[LR]$/, turn: [-30, 0, 0], hold: 0.35 },
+-      { bones: /^palm[LR]$/, turn: [-22, 0, 14], hold: 0.35, from: 0.04 },
+-      ...[0, 1, 2, 3, 4].map((k): MotionStroke => ({ bones: new RegExp(`^f${k}[ab][LR]$`), turn: [-30, 0, 0], from: 0.05 + 0.04 * k, to: 0.8 + 0.04 * k, hold: 0.4 })),
++    { at: /^hand/, over: 1, does: [ // the hand is snatched in to his breast, its fingers shut one after another, and all of him is closed about it
++      ...struck(
++        { bones: /^arm[LR]$/, turn: [-16, 0, -18], to: 0.86, hold: 0.5 },
++        { bones: /^fore[LR]$/, turn: [-50, -14, 0], to: 0.86, hold: 0.5 },
++        { bones: /^palm[LR]$/, turn: [-30, 0, 16], to: 0.84, hold: 0.5 },
++        { bones: ROBE, turn: [8, -12, 6], move: [0, -0.02, -0.03], to: 0.84, hold: 0.45 },
++        { bones: HOOD, turn: [17, 15, 6], to: 0.9, hold: 0.5 },
++      ),
++      ...[0, 1, 2, 3, 4].map((k): MotionStroke => ({ bones: new RegExp(`^f${k}[ab][LR]$`), turn: [-38, 0, 0], from: 0.05 + 0.04 * k, to: 0.8 + 0.04 * k, hold: 0.4 })),
+     ] },
+   ],
+ };
+@@ -104,14 +142,55 @@ export const MOTION: Motion = {
+   ],
+   late: { head: 1.6, fore: 1.6, hand: 2.8, digits: 4 },
+   soft: LOOSE,
++  casts: { much: 1, step: 0, blows: {
++    hastur_sign: [ // it is not shown at once: he turns the breast he wears it on away, bowed over it; then all the height of him is put up behind it, and comes over
++      { at: 0.55, ahead: -0.03, up: -0.03, lean: 9, turn: -30, nod: 15, cock: -8 },
++      { at: 0.85, up: 0.03, lean: -7, turn: 8, nod: -6 },
++      { at: 1, ahead: 0.01, up: 0.045, lean: -5, turn: 6, nod: 0 },
++      { at: 2, ahead: 0.07, up: 0.02, lean: 11, turn: 0, nod: 4, cock: 9 },
++      { at: 2.5, ahead: 0.02, up: -0.02, lean: 7, nod: 8 },
++    ],
++    hastur_carcosa: [ // he calls it up, and is drawn out after it as smoke is up a flue, swaying
++      { at: 0.3, up: -0.05, lean: 11, nod: 15 },
++      { at: 0.6, up: 0.02, lean: -4, turn: 15, tilt: 6, nod: -4 },
++      { at: 0.85, up: 0.055, lean: -10, turn: -12, tilt: -6, nod: -9 },
++      { at: 1, up: 0.075, lean: -13, nod: -10 },
++      { at: 2, up: 0.07, lean: -12, nod: -8 },
++      { at: 2.5, up: -0.045, lean: 10, nod: 13 },
++    ],
++    hastur_mask: [ // his face is turned off you over his shoulder, as an actor's is; and it is another that comes round
++      { at: 0.55, ahead: -0.02, up: -0.02, lean: 4, turn: 34, nod: 11, cock: 10 },
++      { at: 0.85, turn: 12, nod: 7 },
++      { at: 1, ahead: 0.045, up: 0.02, lean: 5, turn: -14, nod: -4, cock: -10 },
++      { at: 2, ahead: 0.045, up: 0.02, lean: 5, turn: -12, nod: -3, cock: -14 },
++      { at: 2.5, ahead: 0.01, turn: -4, cock: -6 },
++    ],
++  } },
+   adds: {
+     speak: [{ from: 0, to: 144, round: true, does: TELLS }],
+     'speak@1': [{ from: 0, to: 144, round: true, does: TELLS }],
+     'speak@2': [{ from: 0, to: 144, round: true, does: TELLS }],
++    // (all of him is hung from the one place: what the trunk of a man does in a gesture the whole robe does here, and the train comes after it)
++    hastur_sign: [
++      { from: 2, to: 36, does: [{ bones: ROBE, turn: [8, -30, 6], side: 'own', hold: 0.4 }, ...CAVES(1.6, { hold: 0.3 })] },
++      { from: 66, to: 112, does: [{ bones: ROBE, turn: [10, 12, -4], side: 'own', hold: 0.3 }] },
++    ],
++    hastur_carcosa: [
++      { from: 2, to: 34, does: [{ bones: ROBE, turn: [13, 0, 0], side: 'own', hold: 0.3 }, ...CAVES(2, { hold: 0.3 })] },
++      { from: 24, to: 68, does: [{ bones: ROBE, turn: [-10, 0, 0], side: 'own', hold: 0.5 }, { bones: ROBE, turn: [0, 14, 7], side: 'own', beats: 1 }, ...FILLS(1.5, { hold: 0.4 })] },
++      { from: 74, to: 130, does: [{ bones: ROBE, turn: [12, 0, 0], side: 'own', hold: 0.35 }, { bones: ROBE, turn: [0, -9, 0], side: 'own', beats: 1 }] },
++    ],
++    hastur_mask: [
++      { from: 2, to: 37, does: [{ bones: ROBE, turn: [5, 48, 5], side: 'own', hold: 0.35 }, { bones: HOOD, turn: [6, 22, 0], side: 'own', from: 0.04, hold: 0.35 }] },
++      { from: 43, to: 68, does: [{ bones: ROBE, turn: [5, -16, -4], side: 'own', hold: 0.3 }] },
++    ],
+     death: [{ from: 14, to: 400, does: [ // what held it up goes out of it from the top: the cowl sinks, the sleeves go slack, and the folds fall in
+-      { bones: HOOD, turn: [24, 0, 10], hold: 0.86 },
+-      { bones: ARM, turn: [8, 0, -8], side: 'pair', hold: 0.86, from: 0.02 },
+-      ...CAVES(1.8, { hold: 0.86, from: 0.03 }),
++      { bones: HOOD, turn: [42, 0, 16], hold: 0.86 },
++      { bones: ROBE, turn: [13, 9, 7], hold: 0.82, from: 0.03 },
++      { bones: ARM, turn: [14, 0, -10], side: 'pair', hold: 0.86, from: 0.02 },
++      { bones: FORE, turn: [18, 0, 0], side: 'pair', hold: 0.84, from: 0.03 },
++      ...CAVES(3.6, { hold: 0.84, from: 0.04 }),
++      ...out(TIERS, '0', -16, { hold: 0.84, from: 0.03 }, 0.004),
+     ] }],
+   },
+   hurt: HURT,
 diff --git a/src/data/motion/bosses/high_priest_eldritch.ts b/src/data/motion/bosses/high_priest_eldritch.ts
 index 5a360b1b0..81edc86db 100644
 --- a/src/data/motion/bosses/high_priest_eldritch.ts
@@ -1041,7 +1270,7 @@ index d5bba0c4d..e5846717e 100644
    casts: {
      much: 1,
 diff --git a/src/data/motion/bosses/martins_beach_horror.ts b/src/data/motion/bosses/martins_beach_horror.ts
-index 8dda9e8a1..c533e8426 100644
+index 8dda9e8a1..4ec71a7a2 100644
 --- a/src/data/motion/bosses/martins_beach_horror.ts
 +++ b/src/data/motion/bosses/martins_beach_horror.ts
 @@ -8,6 +8,7 @@
@@ -1239,8 +1468,8 @@ index 8dda9e8a1..c533e8426 100644
 -    walk: [{ from: 0, to: 60, round: true, does: LAID }],
 -    run: [{ from: 0, to: 60, round: true, does: LAID }],
 +    // It has no gait, it has a haul: up off the sand on both its arms, thrown ahead, and let down; its head sinks between its shoulders as they take the weight, and the length of it is drawn up after.
-+    walk: [{ from: 0, to: 60, round: true, does: [...LAID, ...HAUL] }],
-+    run: [{ from: 0, to: 60, round: true, does: [...LAID, ...HAUL] }],
++    walk: [{ from: 0, to: 60, round: true, does: LAID }, { from: 0, to: 60, does: HAUL }],
++    run: [{ from: 0, to: 60, round: true, does: LAID }, { from: 0, to: 60, does: HAUL }],
      turn: [{ from: 0, to: 60, round: true, does: LAID }],
      // The eye: the mouth shuts by and by, the gills stop, and there is nothing of it left but that.
 -    martin_eye: [{ from: 6, to: 111, does: [
@@ -1296,6 +1525,101 @@ index 8dda9e8a1..c533e8426 100644
      // Low in the water it lies and looks; then it has cried out, and draws breath.
      arrive: [
        { from: 8, to: 74, does: [
+diff --git a/src/data/motion/bosses/nug.ts b/src/data/motion/bosses/nug.ts
+index 4457c93ef..83513c32d 100644
+--- a/src/data/motion/bosses/nug.ts
++++ b/src/data/motion/bosses/nug.ts
+@@ -28,7 +28,8 @@ const boil = (k: number, by: number, more: Partial<MotionStroke> = {}): MotionSt
+ export const MOTION: Motion = {
+   ...BEAST,
+   skin: [ // (its maker hung its forefeet and its beaks in part on its hind end, and made the forelegs and the flanks they lay against as one)
+-    { of: /^(fore|arm)[LR]/, not: /^(hips|spine|thigh[LR])$/, folds: 12 },
++    { of: /^(fore|hand|arm)L$/, not: /^(thigh|shin|foot)L$/, apart: true }, // (its left forefoot rested against the hind one: two limbs, that touch and no more)
++    { of: /^(fore|arm)[LR]/, not: /^(hips|spine|(thigh|shin|foot)[LR])$/, folds: 12 },
+     { of: /^beak/, not: /^(hips|spine)$/ },
+   ],
+   rig: { ...beast('hand*'), neck: [], limbs: /^((bel|rump)[LR]\d|feel\d\d|eye[LR]\d)$/ },
+@@ -57,9 +58,11 @@ export const MOTION: Motion = {
+     ],
+     nug_pound: [ // onto the right fist, for the left to go up; and all of it onto that where it has come down
+       { from: 4, to: 42, does: [{ bones: BULK, turn: [0, 0, 8], side: 'own', hold: 0.45 }, { bones: CREST, turn: [-4, 6, -6], side: 'own', from: 0.12, hold: 0.4 }] },
++      { from: 8, to: 44, does: [{ bones: /^armL$/, turn: [0, 0, -24], side: 'own', hold: 0.45 }] }, // (no higher than the skin of that flank lets it)
+       { from: 52, to: 73, does: [{ bones: BULK, turn: [5, 0, -7], side: 'own', hold: 0.3 }, { bones: CREST, turn: [5, 0, 7], side: 'own', from: 0.15, hold: 0.2 }] },
+     ],
+     nug_pound_2: [
++      { from: 3, to: 34, does: [{ bones: /^foreR$/, turn: [-34, 0, 0], side: 'own', hold: 0.4 }, { bones: /^handR$/, turn: [-22, 0, 0], side: 'own', from: 0.1, hold: 0.35 }] }, // the claws of it thrown open before you
+       { from: 0, to: 32, does: [{ bones: BULK, turn: [0, 0, -7], side: 'own', hold: 0.4 }, { bones: CREST, turn: [-4, -6, 5], side: 'own', from: 0.12, hold: 0.3 }] },
+       { from: 44, to: 83, does: [{ bones: BULK, turn: [6, 0, 8], side: 'own', hold: 0.35 }, { bones: CREST, turn: [6, -7, -8], side: 'own', from: 0.12, hold: 0.25 }, heaved([-0.02, -0.02, 0], { side: 'own', hold: 0.3 })] },
+     ],
+@@ -79,8 +82,8 @@ export const MOTION: Motion = {
+       { from: 104, to: 150, does: [{ bones: BULK, turn: [0, 7, 11], side: 'own', beats: 1.5 }, { bones: CREST, turn: [0, 11, -11], side: 'own', beats: 1.5, from: 0.14 }, maw(13, { from: 0.2 })] },
+     ],
+     nug_burst: [
+-      { from: 2, to: 36, does: [{ bones: BULK, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: CREST, turn: [9, 0, 0], side: 'own', from: 0.1, hold: 0.35 }, maw(-12, { hold: 0.4 })] },
+-      { from: 52, to: 86, does: [{ bones: BULK, turn: [6, 0, 5], side: 'own', beats: 1.5 }, maw(9, { beats: 2 })] },
++      { from: 0, to: 37, does: [heaved([0, -0.085, -0.03], { hold: 0.45 }), { bones: BULK, turn: [21, 0, 0], side: 'own', hold: 0.45 }, { bones: CREST, turn: [15, 0, 0], side: 'own', from: 0.1, hold: 0.35 }, maw(-12, { hold: 0.4 })] },
++      { from: 46, to: 86, does: [heaved([0, 0.03, -0.02], { to: 0.55, hold: 0.3 }), { bones: BULK, turn: [-17, 0, 0], side: 'own', to: 0.55, hold: 0.3 }, heaved([0, -0.05, 0], { from: 0.45, hold: 0.2 }), { bones: BULK, turn: [12, 0, 8], side: 'own', from: 0.45, hold: 0.2 }, maw(16, { beats: 2 })] },
+     ],
+     arrive: [{ from: 262, to: 456, does: [ // up, it does not stand like a stone: the weight goes from fist to fist, and it breathes what there is to breathe here
+       heaved([0.03, 0, 0], { side: 'own', beats: 1.5 }), { bones: BULK, turn: [0, 8, -8], side: 'own', beats: 1.5, from: 0.03 }, { bones: CREST, turn: [0, 9, 8], side: 'own', beats: 1.5, from: 0.1 }, maw(12, { from: 0.3, to: 0.72, hold: 0.4 }),
+@@ -92,8 +95,9 @@ export const MOTION: Motion = {
+     stagger: [{ from: 0, to: 34, does: [heaved([-0.03, -0.03, -0.035], { side: 'own', hold: 0.4 }), { bones: BULK, turn: [-14, 6, 10], side: 'own', hold: 0.35 }, { bones: CREST, turn: [-10, 0, -12], side: 'own', from: 0.12, hold: 0.3 }, maw(18, { hold: 0.4 })] }],
+     death: [ // it comes down over its own maw, and off to one side, and settles there; and the feelers sink one after another
+       { from: 22, to: 170, does: [
+-        { bones: BULK, turn: [15, 0, 11], side: 'own', hold: 0.3 }, { bones: CREST, turn: [14, 0, 9], side: 'own', from: 0.06, hold: 0.3 }, heaved([0, -0.05, 0], { hold: 0.35 }), maw(15, { from: 0.05, hold: 0.3 }),
+-        { bones: /^feel[024][0-4]$/, turn: [5, 0, -11], side: 'own', from: 0.12, late: 0.03, hold: 0.3 }, { bones: /^feel[135][0-4]$/, turn: [4, 0, 12], side: 'own', from: 0.2, late: 0.03, hold: 0.3 }, { bones: /^eye[LR][0-3]$/, turn: [14, 0, 0], side: 'own', from: 0.25, late: 0.03, hold: 0.3 },
++        { bones: BULK, turn: [20, 0, 17], side: 'own', hold: 0.3 }, { bones: CREST, turn: [20, 0, 12], side: 'own', from: 0.06, hold: 0.3 }, heaved([0, -0.11, 0.03], { hold: 0.35 }), { bones: /^(bel|rump)[LR][0-2]$/, turn: [24, 0, 0], side: 'own', from: 0.04, hold: 0.35 }, maw(15, { from: 0.05, hold: 0.3 }),
++        { bones: /^feel[024][0-4]$/, turn: [20, 0, -14], side: 'own', from: 0.12, late: 0.03, hold: 0.3 }, { bones: /^feel[135][0-4]$/, turn: [20, 0, 15], side: 'own', from: 0.2, late: 0.03, hold: 0.3 }, { bones: /^eye[LR][0-3]$/, turn: [14, 0, 0], side: 'own', from: 0.25, late: 0.03, hold: 0.3 },
++        { bones: /^arm[LR]$/, turn: [-30, 0, 26], side: 'pair', from: 0.02, hold: 0.3 }, { bones: /^fore[LR]$/, turn: [-28, 0, 12], side: 'pair', from: 0.05, hold: 0.3 }, // (its fists go out from under it, to either side)
+       ] },
+     ],
+     // It has no arm to call with: the whole heap goes, and each time another way, so that it can be told what is coming.
+@@ -106,8 +110,8 @@ export const MOTION: Motion = {
+       { from: 64, to: 98, does: [heaved([0, -0.05, 0.02], { hold: 0.25 }), { bones: BULK, turn: [14, 0, 0], side: 'own', hold: 0.25 }, { bones: CREST, turn: [12, 0, 6], side: 'own', from: 0.12, hold: 0.2 }] },
+     ],
+     nug_rumble: [ // heaved up as high as its legs are long, and let fall
+-      { from: 0, to: 40, does: [heaved([0, 0.055, -0.02], { hold: 0.45 }), { bones: BULK, turn: [-14, 0, 0], side: 'own', hold: 0.45 }, { bones: CREST, turn: [-11, 0, 0], side: 'own', from: 0.1, hold: 0.4 }, { bones: RIDGE, turn: [-16, 0, 0], side: 'own', hold: 0.4 }] },
+-      { from: 42, to: 85, does: [heaved([0, -0.055, 0], { hold: 0.35 }), { bones: BULK, turn: [16, 0, 0], side: 'own', hold: 0.3 }, { bones: BULK, turn: [0, 0, 7], side: 'own', beats: 2.5 }, { bones: CREST, turn: [11, 0, 0], side: 'own', from: 0.08, hold: 0.2 }] },
++      { from: 0, to: 40, does: [heaved([0, 0.085, -0.035], { hold: 0.45 }), { bones: BULK, turn: [-23, 0, 0], side: 'own', hold: 0.45 }, maw(22, { from: 0.1, hold: 0.5 }), { bones: CREST, turn: [-11, 0, 0], side: 'own', from: 0.1, hold: 0.4 }, { bones: RIDGE, turn: [-16, 0, 0], side: 'own', hold: 0.4 }] },
++      { from: 42, to: 85, does: [heaved([0, -0.09, 0], { hold: 0.35 }), { bones: BULK, turn: [20, 0, 0], side: 'own', hold: 0.3 }, maw(-16, { hold: 0.3 }), { bones: BULK, turn: [0, 0, 9], side: 'own', beats: 2.5 }, { bones: CREST, turn: [11, 0, 0], side: 'own', from: 0.08, hold: 0.2 }] },
+     ],
+     nug_boils: [ // bowed till its back is all there is of it to see, with what is rising there; and flung up as they burst
+       { from: 0, to: 48, does: [
+@@ -145,19 +149,19 @@ export const MOTION: Motion = {
+         { bones: BULK, turn: [-14, 0, 0], along: true, hold: 0.52 }, heaved([0, 0.03, -0.02], { along: true, hold: 0.52 }), { bones: CREST, turn: [-13, 0, 0], along: true, from: 0.1, hold: 0.52 }, { bones: RIDGE, turn: [-24, 0, 0], side: 'own', from: 0.08 }, maw(18, { from: 0.05, hold: 0.57 }),
+       ] },
+       { at: /^crown$/, over: 1, does: [ // beaten down between its shoulders, and shaken
+-        heaved([0, -0.05, 0], { hold: 0.57 }), { bones: BULK, turn: [10, 0, 0], hold: 0.52 }, { bones: CREST, turn: [13, 0, 0], hold: 0.52 }, { bones: CREST, turn: [0, 13, 5], beats: 2, from: 0.36 },
++        heaved([0, -0.1, -0.02], { hold: 0.4 }), { bones: BULK, turn: [9, 0, 0], hold: 0.4 }, { bones: CREST, turn: [16, 0, 0], hold: 0.4 }, { bones: CREST, turn: [0, 24, 10], beats: 3, from: 0.3 }, { bones: BULK, turn: [0, 8, 0], beats: 3, from: 0.34 },
+       ] },
+-      { at: /^maw$/, over: 1.1, does: [ // clenched, and turned away under the crest
+-        maw(-28, { hold: 0.6 }), { bones: BULK, turn: [6, -17, 0], from: 0.05, hold: 0.57 }, { bones: CREST, turn: [16, 0, 0], from: 0.05, hold: 0.57 }, { bones: RIDGE, turn: [12, 0, 0], side: 'own', from: 0.1, hold: 0.57 },
++      { at: /^maw$/, over: 1.1, does: [ // clenched, and the whole of it snatched back and turned from you under the crest
++        maw(-28, { hold: 0.6 }), heaved([0, 0.03, -0.065], { hold: 0.57 }), { bones: BULK, turn: [-16, -24, 0], hold: 0.57 }, { bones: CREST, turn: [24, 0, 0], from: 0.05, hold: 0.57 }, { bones: RIDGE, turn: [12, 0, 0], side: 'own', from: 0.1, hold: 0.57 },
+       ] },
+       { at: /^throat$/, over: 1.1, does: [ // it retches, twice
+-        maw(20, { hold: 0.6 }), { bones: BULK, turn: [17, 0, 0], to: 0.46, hold: 0.25 }, { bones: BULK, turn: [13, 0, 0], from: 0.42, to: 0.95, hold: 0.2 }, heaved([0, -0.035, 0], { hold: 0.6 }), { bones: RIDGE, turn: [-22, 0, 0], side: 'own', hold: 0.6 },
++        maw(20, { hold: 0.6 }), { bones: BULK, turn: [24, 0, 0], to: 0.36, hold: 0.15 }, { bones: BULK, turn: [-12, 0, 0], from: 0.24, to: 0.6, hold: 0 }, { bones: BULK, turn: [22, 0, 0], from: 0.5, hold: 0.15 }, heaved([0, 0.02, -0.03], { to: 0.9, hold: 0.5 }), { bones: RIDGE, turn: [-22, 0, 0], side: 'own', hold: 0.6 },
+       ] },
+       { at: /^beak$/, over: 0.9, does: [ // flung aside with it, and clacked till it hangs right again
+         { bones: CREST, turn: [-6, -18, 8], to: 0.6, hold: 0.3 }, { bones: BULK, turn: [0, -9, 0], from: 0.06, to: 0.7 }, { bones: /^beak[01]$/, turn: [-12, 0, 0], beats: 3, from: 0.3 },
+       ] },
+       { at: /^fold[LR]$/, over: 1.1, does: [ // caved in on that flank, and hung over it
+-        { bones: BULK, turn: [4, 6, -15], from: 0.08, hold: 0.57 }, heaved([-0.05, -0.02, 0], { hold: 0.52 }), { bones: CREST, turn: [6, 14, 0], from: 0.2, hold: 0.47 }, { bones: /^fold[LR]$/, turn: [0, 0, 0], size: [0.5, 0.5, 0.5], from: 0.25, hold: 0.3 },
++        { bones: BULK, turn: [4, 6, -25], from: 0.05, hold: 0.57 }, heaved([-0.07, -0.03, 0], { hold: 0.52 }), { bones: CREST, turn: [6, 14, 0], from: 0.2, hold: 0.47 }, { bones: /^fold[LR]$/, turn: [0, 0, 0], size: [0.5, 0.5, 0.5], from: 0.25, hold: 0.3 },
+       ] },
+       { at: /^back$/, over: 1, does: [ // the boils start up, and it goes from under the blade
+         { bones: BULK, turn: [-15, 0, 0], hold: 0.52 }, { bones: CREST, turn: [-14, 0, 0], from: 0.08, hold: 0.52 }, heaved([0, -0.03, 0.04], { hold: 0.52 }), boil(0, 0.6), boil(1, 0.6, { from: 0.06 }), boil(2, 0.6, { from: 0.12 }), boil(3, 0.6, { from: 0.18 }),
+@@ -166,7 +170,8 @@ export const MOTION: Motion = {
+         { bones: BULK, turn: [0, 22, -10], hold: 0.57 }, heaved([0.02, -0.03, 0], { hold: 0.57 }), { bones: CREST, turn: [8, -12, 0], from: 0.12, hold: 0.52 },
+       ] },
+       { at: /^fist[LR]$/, over: 1.1, does: [ // the weight is off that fist and on the other before it knows, and the crest is bent down to see
+-        heaved([-0.055, 0.005, -0.015], { hold: 0.6 }), { bones: BULK, turn: [0, 8, 13], hold: 0.57 }, { bones: CREST, turn: [14, 16, -8], from: 0.12, hold: 0.52 },
++        { bones: /^arm[LR]$/, turn: [-16, 0, 4], side: 'struck', to: 0.85, hold: 0.55 }, { bones: /^fore[LR]$/, turn: [-26, 0, 0], side: 'struck', to: 0.88, hold: 0.55 }, // (and it holds it up before its maw)
++        heaved([-0.07, 0.01, -0.03], { hold: 0.6 }), { bones: BULK, turn: [-4, 8, 15], hold: 0.57 }, { bones: CREST, turn: [16, 18, -8], from: 0.12, hold: 0.52 },
+       ] },
+       { at: /^haunch[LR]$/, over: 1.1, does: [ // it is down on that ham, and wrings itself round to the place
+         { bones: HIPS, turn: [-5, 0, -7], move: [0.025, -0.055, -0.02], side: 'struck', hold: 0.57 }, { bones: BULK, turn: [-6, 17, -6], from: 0.08, hold: 0.52 }, { bones: CREST, turn: [0, 18, 0], from: 0.2, hold: 0.47 }, { bones: TAILS, turn: [16, 0, 0], side: 'own', late: 0.06, beats: 1.5 },
 diff --git a/src/data/motion/bosses/nyarlathotep.ts b/src/data/motion/bosses/nyarlathotep.ts
 index 2d534f803..36de849fc 100644
 --- a/src/data/motion/bosses/nyarlathotep.ts
@@ -1883,6 +2207,164 @@ index 836d9ad52..b16e0094b 100644
    adds: {
      walk: [{ from: 0, to: 138, round: true, does: [ // it rolls from one side of her to the other as the legs are found under it, and every lump of her comes after
        { bones: /^top$/, turn: [0, 0, 3.5], side: 'own', beats: 1 },
+diff --git a/src/data/motion/bosses/simon_orne.ts b/src/data/motion/bosses/simon_orne.ts
+index 40590535d..a54c7c433 100644
+--- a/src/data/motion/bosses/simon_orne.ts
++++ b/src/data/motion/bosses/simon_orne.ts
+@@ -75,10 +75,12 @@ export const MOTION: Motion = {
+     walk: [{ from: 0, to: 64, round: true, does: [...akimbo(9), ...edgewise] }],
+     run: [{ from: 0, to: 40, round: true, does: [ // a fencer's advance: the left hand is up behind him for a balance, and swings no more than the scale of one
+       ...edgewise,
+-      { bones: ARML, turn: [-27, 42, 66], side: 'own' },
+-      { bones: FOREL, turn: [-5, 38, 80], side: 'own' },
++      { bones: ARML, turn: [-18, 34, 54], side: 'own' },
++      { bones: FOREL, turn: [-5, 34, 72], side: 'own' },
+       { bones: HANDL, turn: [16, -20, -12], side: 'own' },
+-      { bones: FOREL, turn: [7, 0, 6], side: 'own', beats: 1, from: 0.1, to: 1.1 },
++      { bones: ARML, turn: [0, 0, 11], side: 'own', beats: 2, from: 0.06, to: 1.06 }, // (it sinks as each foot comes down, the elbow first and the wrist last of all)
++      { bones: FOREL, turn: [5, 0, 15], side: 'own', beats: 2, from: 0.14, to: 1.14 },
++      { bones: HANDL, turn: [0, 0, 18], side: 'own', beats: 2, from: 0.24, to: 1.24 },
+     ] }],
+     speak: [{ from: 0, to: 48, round: true, does: [ // his words are told off with the point, clipped short, and his chin goes up at each of them
+       { bones: HEAD, turn: [-3, 0, 0], side: 'own', beats: 1 },
+@@ -226,12 +228,24 @@ export const MOTION: Motion = {
+       { bones: FORER, turn: [-14, 16, 0], side: 'own', from: 0.16, hold: 0.45 },
+       { bones: TRUNK, turn: [3, -4, 0], side: 'own', hold: 0.4 },
+     ] }],
+-    orne_salts: [{ from: 56, to: 84, does: [ // and he is behind his sword again before they have burst
++    orne_salts: [{ from: 16, to: 39, does: [ // the one packet: it is carried up behind his ear while the point is straightened at where it is to go
++      { bones: ARML, turn: [-34, 26, 34], side: 'own', hold: 0.35 },
++      { bones: FOREL, turn: [-14, 20, 50], side: 'own', from: 0.05, hold: 0.35 },
++      { bones: ARMR, turn: [-24, 0, 4], side: 'own', hold: 0.5 },
++      { bones: FORER, turn: [-10, 0, 0], side: 'own', from: 0.05, hold: 0.5 },
++      { bones: TRUNK, turn: [-5, 0, -4], side: 'own', hold: 0.35 },
++    ] }, { from: 56, to: 84, does: [ // and he is behind his sword again before they have burst
+       { bones: FORER, turn: [-14, 0, 0], side: 'own', hold: 0.35 },
+       { bones: TRUNK, turn: [0, 6, 0], side: 'own', hold: 0.35 },
+       { bones: HEAD, turn: [-3, -5, 4], side: 'own', from: 0.1, hold: 0.35 },
+     ] }],
+     orne_fan: [
++      { from: 8, to: 43, does: [ // for a whole fan of them he stands shut: the blade laid up across his breast and the handful under that elbow, his chin down behind both
++        { bones: ARMR, turn: [-22, 26, 20], side: 'own', hold: 0.6 },
++        { bones: FORER, turn: [-34, 10, 34], side: 'own', from: 0.03, hold: 0.6 },
++        { bones: HANDR, turn: [-14, 0, 20], side: 'own', from: 0.05, hold: 0.55 },
++        { bones: TRUNK, turn: [3, 9, 0], side: 'own', hold: 0.55 },
++      ] },
+       { from: 20, to: 40, does: [ // the handful is weighed in the closed hand
+         { bones: FOREL, turn: [-7, 0, 0], side: 'own', beats: 2 },
+         { bones: HEAD, turn: [-6, 0, 5], side: 'own', hold: 0.4 },
+@@ -242,7 +256,13 @@ export const MOTION: Motion = {
+         { bones: HEAD, turn: [3, 4, 4], side: 'own', to: 0.7, hold: 0.35 },
+       ] },
+     ],
+-    orne_flasks: [{ from: 60, to: 101, does: [ // he follows the third of them up and down again with his eyes
++    orne_flasks: [{ from: 14, to: 45, does: [ // these he has to throw high: he is down in both his knees for it, his face already up where they will go, and the flasks hang behind him in a long arm
++      { bones: HIPS, turn: [0, 0, 0], move: [0, -0.06, -0.01], side: 'own', hold: 0.5 },
++      { bones: HEAD, turn: [-15, 0, 0], side: 'own', from: 0.04, hold: 0.55 },
++      { bones: ARML, turn: [26, 0, 10], side: 'own', from: 0.1, hold: 0.45 },
++      { bones: FOREL, turn: [22, 0, 0], side: 'own', from: 0.14, hold: 0.45 },
++      { bones: ARMR, turn: [-10, 0, -24], side: 'own', hold: 0.5 },
++    ] }, { from: 60, to: 101, does: [ // he follows the third of them up and down again with his eyes
+       { bones: HEAD, turn: [-9, 5, 0], side: 'own', to: 0.5, hold: 0.3 },
+       { bones: HEAD, turn: [5, 3, 3], side: 'own', from: 0.42, hold: 0.3 },
+       { bones: FORER, turn: [-14, 0, 0], side: 'own', from: 0.1, hold: 0.35 },
+@@ -268,7 +288,11 @@ export const MOTION: Motion = {
+         ],
+       },
+     ],
+-    summon: [{ from: 42, to: 79, does: [ // the last of the salts is shaken out, and he looks along his sword to where it will stand
++    summon: [{ from: 9, to: 41, does: [ // as at an altar: he strews it bowed, with the blade held upright before his own face
++      { bones: ARMR, turn: [-22, 14, 20], side: 'own', hold: 0.6 },
++      { bones: FORER, turn: [-46, 16, 20], side: 'own', from: 0.03, hold: 0.6 },
++      { bones: HANDR, turn: [-30, 0, 20], side: 'own', from: 0.05, hold: 0.55 },
++    ] }, { from: 42, to: 79, does: [ // the last of the salts is shaken out, and he looks along his sword to where it will stand
+       { bones: HANDL, turn: [16, 0, 12], side: 'own', beats: 2, to: 0.6 },
+       { bones: HEAD, turn: [0, -12, 4], side: 'own', from: 0.1, hold: 0.45 },
+       { bones: /^jaw$/, turn: [8, 0, 0], side: 'own', beats: 3, to: 0.75 },
+@@ -340,9 +364,9 @@ export const MOTION: Motion = {
+       { // the left shoulder is of no use to him in this: he takes it behind him, and stands to you as thin as his blade
+         at: /^armL$/, over: 1.5,
+         does: [
+-          { bones: TRUNK, turn: [0, 13, 0], side: 'own', from: 0.02, to: 0.92, hold: 0.5 },
+-          { bones: HIPS, turn: [0, 9, 0], move: [0, -0.012, -0.018], side: 'own', to: 0.92, hold: 0.45 },
+-          { bones: HEAD, turn: [0, -11, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
++          { bones: TRUNK, turn: [0, 24, 3], side: 'own', from: 0.02, to: 0.92, hold: 0.5 },
++          { bones: HIPS, turn: [0, 18, 0], move: [0, -0.012, -0.018], side: 'own', to: 0.92, hold: 0.45 },
++          { bones: HEAD, turn: [0, -32, 0], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
+           { bones: ARMR, turn: [6, -26, -3], side: 'own', from: 0.08, to: 0.95, hold: 0.45 },
+           { bones: FORER, turn: [-47, 31, -36], side: 'own', from: 0.1, to: 0.96, hold: 0.45 },
+           { bones: HANDR, turn: [1, -15, -30], side: 'own', from: 0.12, to: 0.97, hold: 0.45 },
+@@ -360,7 +384,7 @@ export const MOTION: Motion = {
+         ],
+       },
+       { // the left forearm and its hand are taken in to his breast, out of the way of a better one; he leans off from them, and looks at you
+-        at: /^(foreL|handL)$/, over: 1.3,
++        at: /^foreL$/, over: 1.3,
+         does: [
+           { bones: /^(arm|fore)L$/, turn: [17, 0, 0], side: 'own', along: true, to: 0.3, hold: 0.3 }, // (knocked off his hip first)
+           { bones: TRUNK, turn: [3, 6, -4], side: 'own', from: 0.02, to: 0.9, hold: 0.5 },
+@@ -369,7 +393,17 @@ export const MOTION: Motion = {
+           { bones: FORER, turn: [-20, 0, 0], side: 'own', from: 0.1, to: 0.95, hold: 0.45 },
+         ],
+       },
+-      { at: /^handL$/, over: 1, does: [{ bones: HANDL, turn: [22, 0, 0], side: 'own', beats: 3, from: 0.02, to: 0.7 }] },
++      { // the hand is not hidden. He holds it from him at the length of his arm, and shakes the blood off it like a man who has spilt his wine; he does look at it
++        at: /^handL$/, over: 1.3,
++        does: [
++          { bones: ARML, turn: [46, 14, 20], side: 'own', to: 0.92, hold: 0.55 },
++          { bones: FOREL, turn: [52, 34, 50], side: 'own', from: 0.03, to: 0.94, hold: 0.55 },
++          { bones: FOREL, turn: [9, 0, 0], side: 'own', beats: 3, from: 0.2, to: 0.72 },
++          { bones: HANDL, turn: [26, 0, 0], side: 'own', beats: 3, from: 0.24, to: 0.78 },
++          { bones: TRUNK, turn: [0, 4, 7], side: 'own', from: 0.02, to: 0.9, hold: 0.5 },
++          { bones: HEAD, turn: [7, 24, -4], side: 'own', from: 0.1, to: 0.78, hold: 0.5 },
++        ],
++      },
+       { // the forearm behind the hilt: the blade is thrown out wide of you, and brought round and back onto its line
+         at: /^foreR$/, over: 1.4,
+         does: [
+@@ -380,11 +414,11 @@ export const MOTION: Motion = {
+         ],
+       },
+       { // the hand on the hilt: it all but falls. He hugs it to him, pommel to his breast, and his fingers are set about it again one by one
+-        at: /^handR$/, over: 1.8,
++        at: /^handR$/, over: 1.35,
+         does: [
+           { bones: /^(arm|fore)R$/, turn: [-9, 0, -13], side: 'own', to: 0.34, hold: 0.3 }, // (flung out first, clear of his coat)
+-          { bones: ARMR, turn: [-14, -42, 16], side: 'own', from: 0.1, to: 0.92, hold: 0.55 },
+-          { bones: FORER, turn: [-19, 2, 101], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
++          { bones: ARMR, turn: [-20, -14, 16], side: 'own', from: 0.1, to: 0.92, hold: 0.55 },
++          { bones: FORER, turn: [-40, 2, 62], side: 'own', from: 0.1, to: 0.94, hold: 0.55 },
+           { bones: HANDR, turn: [14, -38, -16], side: 'own', from: 0.12, to: 0.94, hold: 0.55 },
+           { bones: HANDR, turn: [16, 0, 0], side: 'own', beats: 3, from: 0.2, to: 0.86 },
+           { bones: TRUNK, turn: [3.5, -6, 0], side: 'own', from: 0.03, to: 0.85, hold: 0.5 },
+@@ -411,7 +445,7 @@ export const MOTION: Motion = {
+         ],
+       },
+       { // the shin: what a fencer learns first of all. The leg is slipped back from under the blow, and over it the arm goes out straight at your face
+-        at: /^shin[LR]$/, over: 1.3,
++        at: /^shinR$/, over: 1.3,
+         does: [
+           { bones: HIPS, turn: [0, 0, 0], move: [-0.01, 0.006, -0.055], to: 0.88, hold: 0.45 },
+           { bones: TRUNK, turn: [10, 0, 0], from: 0.02, to: 0.86, hold: 0.45 },
+@@ -421,6 +455,18 @@ export const MOTION: Motion = {
+           { bones: ARML, turn: [24, 0, 20], side: 'own', from: 0.08, to: 0.9, hold: 0.45 },
+         ],
+       },
++      { // the leg behind him he has not thought of guarding: it goes from under him, and he is down by it with his hand on the place and the sword laid across over both
++        at: /^shinL$/, over: 1.55,
++        does: [
++          { bones: HIPS, turn: [0, 8, 6], move: [0.01, -0.075, -0.02], side: 'own', to: 0.9, hold: 0.45 },
++          { bones: TRUNK, turn: [17, 10, 6], side: 'own', from: 0.02, to: 0.9, hold: 0.45 },
++          { bones: HEAD, turn: [-14, -14, 0], side: 'own', from: 0.1, to: 0.92, hold: 0.45 },
++          { bones: ARML, turn: [-6, 0, -22], side: 'own', from: 0.06, to: 0.9, hold: 0.5 },
++          { bones: FOREL, turn: [20, 34, 50], side: 'own', from: 0.08, to: 0.92, hold: 0.5 },
++          { bones: ARMR, turn: [-18, 16, 14], side: 'own', from: 0.08, to: 0.92, hold: 0.5 },
++          { bones: FORER, turn: [-10, 20, 10], side: 'own', from: 0.1, to: 0.94, hold: 0.5 },
++        ],
++      },
+       { // the foot: all his weight is off it at once and on the other, and he stands there like a heron, a hand out to either side of him
+         at: /^foot[LR]$/, over: 1.4,
+         does: [
 diff --git a/src/data/motion/bosses/terrible_old_man.ts b/src/data/motion/bosses/terrible_old_man.ts
 index b8bdae694..1facc108d 100644
 --- a/src/data/motion/bosses/terrible_old_man.ts
@@ -2021,6 +2503,188 @@ index 6c8921b0a..977e35822 100644
 +    ],
      umr_yield: [{ from: 0, to: 36, does: BOWS(40, { hold: 0.35 }) }], // he bows, and is gone
      death: [{ from: 0, to: 34, does: BOWS(36, { hold: 0.3 }) }], // "The veil is yours to lift": it is held out to be taken
+   },
+diff --git a/src/data/motion/bosses/whisperer.ts b/src/data/motion/bosses/whisperer.ts
+index 2410d18e0..c80683681 100644
+--- a/src/data/motion/bosses/whisperer.ts
++++ b/src/data/motion/bosses/whisperer.ts
+@@ -4,7 +4,16 @@
+  */
+ 
+ import { arms } from '../motionRigs';
+-import type { Motion } from '../motionTypes';
++import type { Motion, MotionStroke } from '../motionTypes';
++
++const FACE = /^(neck|head)$/;
++
++/** Its head goes over by notches, as on a wheel that has lost some of its teeth, each from `at` on; and at `till` all of that is taken back at once. */
++const notches = (at: readonly number[], till: number, turn: MotionStroke['turn']): readonly MotionStroke[] =>
++  at.map((from) => ({ bones: FACE, turn, side: 'own', from, to: till, hold: 1 - 0.045 / (till - from) }));
++
++/** There is little in those clothes: what is struck of them falls in, and is drawn out again when somebody thinks of it. */
++const caves = (bones: RegExp, much: number, more: Partial<MotionStroke> = {}): MotionStroke => ({ bones, turn: [0, 0, 0], size: [-much, 0, -much], hold: 0.55, ...more });
+ 
+ export const MOTION: Motion = {
+   rig: { hips: 'root', trunk: ['hips', 'belly', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'upperArm*', 'foreArm*', 'hand*', [0, 0]), limbs: /^(thigh|shin|foot)[LR]$/, rigid: /^chair/, apart: /^table$/ }, // (what a blow rocks is the chair, and all that is in it)
+@@ -19,15 +28,38 @@ export const MOTION: Motion = {
+   ],
+   still: { share: 0, why: 'what sits in the chair is a mask and a pair of gloves: nothing in them breathes' },
+   adds: {
+-    // It is put at you out of its hood and laid aside, as a man leans to tell a secret; it shivers with the voice, and is let go of.
++    // Nothing breathes. But a head that is only clamped on goes over, notch by notch, and is snatched straight; one glove is let hang from a thread, and dropped; and the tall thing with the two lenses, on the table, looks at you.
++    idle: [{ from: 0, to: 480, round: true, does: [] }, { from: 30, to: 300, does: [...notches([0.02, 0.2, 0.36, 0.58], 0.92, [0.5, 0, 2.6]), ...notches([0.28, 0.62], 0.92, [1.6, 0, 0])] },
++      { from: 300, to: 400, does: [
++        { bones: /^foreArmR$/, turn: [-5, 0, 0], side: 'own', hold: 0.5 }, { bones: /^handR$/, turn: [24, 0, 0], side: 'own', from: 0.05, hold: 0.55 }, { bones: /^(index|fingers)R$/, turn: [-14, 0, 0], side: 'own', beats: 2, from: 0.2, to: 0.8 },
++        { bones: /^belly$/, turn: [0, 0, 0], size: [0.1, 0, 0.16], from: 0.1, to: 0.6, hold: 0.1 }, { bones: /^chest$/, turn: [0, 0, 0], size: [0.07, 0, 0.1], from: 0.4, to: 0.9, hold: 0.1 }, // (and something goes up under the gown, where no breath is)
++      ] },
++      { from: 200, to: 470, does: [{ bones: /^lens$/, turn: [0, -46, 0], side: 'own', hold: 0.7 }] },
++    ],
++    // It is put at you out of its hood and laid aside, as a man leans to tell a secret, and its whole weight hangs on nothing there; it shakes with the voice, and the chair and all that is on the table with it; and it is let go of.
+     whisperer_buzz: [
+       { from: 0, to: 84, does: [
+-        { bones: /^(hips|belly|chest)$/, turn: [3, 0, 1], hold: 0.5, late: 0.03 },
+-        { bones: /^(neck|head)$/, turn: [3, -3, 8], from: 0.08, hold: 0.5, late: 0.03 },
++        { bones: /^(hips|belly|chest)$/, turn: [7, 0, 2], hold: 0.5, late: 0.03 },
++        { bones: FACE, turn: [-2, -4, 11], from: 0.06, hold: 0.5, late: 0.03 },
++        { bones: /^upperArm[LR]$/, turn: [-15, 0, 0], side: 'pair', hold: 0.5 }, // (the gloves are left lying on the lap)
++      ] },
++      { from: 20, to: 60, loose: true, does: [
++        { bones: FACE, turn: [1.6, 0, 2.2], beats: 9, hold: 0.7, late: 0.02 },
++        { bones: /^hand[LR]$/, turn: [5, 0, 0], beats: 9, hold: 0.7 },
++        { bones: /^root$/, turn: [0.35, 0, 0.5], side: 'own', beats: 10, hold: 0.7 },
++        { bones: /^(lens|discTop)$/, turn: [0, 5, 2], side: 'own', beats: 9, hold: 0.7 },
+       ] },
+-      { from: 22, to: 60, does: [
+-        { bones: /^(neck|head)$/, turn: [1.2, 0, 1.5], beats: 6, hold: 0.7, late: 0.02 },
+-        { bones: /^hand[LR]$/, turn: [2, 0, 0], beats: 6, hold: 0.7 },
++      { from: 78, to: 94, does: [{ bones: /^(chest|neck|head)$/, turn: [4, 0, 5], hold: 0.05, late: 0.1 }] },
++    ],
++    // It is the tall thing with the two lenses that looks: the mask is drawn round after it, a notch behind, with its chin up, and has to go the whole way with it.
++    whisperer_scan: [
++      { from: 4, to: 128, loose: true, does: [
++        { bones: FACE, turn: [-3, 0, -5], side: 'own', hold: 0.7, late: 0.02 },
++        { bones: /^(chest|neck|head)$/, turn: [0, 13, 0], side: 'own', from: 0.06, to: 0.52, hold: 0.45, late: 0.03 },
++        { bones: /^(chest|neck|head)$/, turn: [0, -13, 0], side: 'own', from: 0.46, to: 1, hold: 0.45, late: 0.03 },
++        { bones: /^table$/, turn: [0.8, 0, 1], side: 'own', beats: 9, from: 0.05, to: 0.9, hold: 0.7 },
++        { bones: /^discTop$/, turn: [0, 90, 0], side: 'own', beats: 2, hold: 0.8 },
++        { bones: /^hand[LR]$/, turn: [14, 0, 0], side: 'pair', from: 0.1, to: 0.9, hold: 0.7 },
+       ] },
+     ],
+     // The arm goes up as if by a string at its wrist; that shoulder comes after it, the mask is laid along it, and it is let fall.
+@@ -42,18 +74,24 @@ export const MOTION: Motion = {
+         { bones: /^(chest|neck|head)$/, turn: [-2, 0, 0], from: 0.05, hold: 0.05, late: 0.1 },
+       ] },
+     ],
+-    // It has the machine speak: the mask comes round to the table, stiffly, and stays; at each word the table shudders; and it comes back to you.
++    // It has the machine speak: the mask is jerked round to the table and stays; at each word the table jumps and the cylinder's lid with it; and as the thing is thrown all of it starts back into its chair.
+     whisperer_cylinders: [
+-      { from: 2, to: 88, does: [{ bones: /^(neck|head)$/, turn: [1, -13, -2], hold: 0.55, late: 0.04 }, { bones: /^chest$/, turn: [0, -4, 0], hold: 0.55 }] },
+-      { from: 20, to: 52, does: [{ bones: /^table$/, turn: [0.5, 0, 0.6], side: 'own', beats: 6, hold: 0.5 }] },
+-      { from: 48, to: 92, does: [{ bones: /^table$/, turn: [1.2, 0, 1.6], side: 'own', beats: 3, hold: 0.4 }] },
++      { from: 2, to: 88, does: [{ bones: FACE, turn: [3, -19, -5], side: 'own', hold: 0.7, late: 0.03 }, { bones: /^(belly|chest)$/, turn: [2, -7, -3], side: 'own', hold: 0.65 }] },
++      { from: 12, to: 52, loose: true, does: [
++        { bones: /^table$/, turn: [1.6, 0, 2.2], side: 'own', beats: 6, hold: 0.6 },
++        { bones: /^lens$/, turn: [7, 24, 0], side: 'own', beats: 3, hold: 0.6 }, { bones: /^discTop$/, turn: [5, 60, 7], side: 'own', beats: 4, hold: 0.6 },
++      ] },
++      { from: 48, to: 76, does: [{ bones: /^(belly|chest|neck)$/, turn: [-6, 0, 2], side: 'own', hold: 0.1, late: 0.05 }, { bones: /^hand[LR]$/, turn: [22, 0, 0], side: 'pair', hold: 0.1 }] },
++      { from: 48, to: 92, does: [{ bones: /^table$/, turn: [2.2, 0, 2.6], side: 'own', beats: 3, hold: 0.3 }] },
+     ],
+-    // What is under the gown moves in it, and the gown settles.
++    // What is under the gown moves in it: it fills below, and that goes up it to the neck and lifts the head back, and goes out of it; and the clothes sink in on what is left.
+     whisperer_odour: [
+-      { from: 2, to: 80, does: [
+-        { bones: /^belly$/, turn: [-8, 0, 5], hold: 0.2 },
+-        { bones: /^chest$/, turn: [15, 0, -10], from: 0.06, hold: 0.2 },
+-        { bones: /^(neck|head)$/, turn: [5, 3, 5], from: 0.14, hold: 0.3, late: 0.04 },
++      { from: 2, to: 86, does: [
++        { bones: /^belly$/, turn: [-7, 0, 4], size: [0.3, 0, 0.42], to: 0.46, hold: 0.25 },
++        { bones: /^chest$/, turn: [-4, 0, 0], size: [0.2, 0, 0.3], from: 0.16, to: 0.6, hold: 0.2 },
++        { bones: FACE, turn: [-10, 0, 7], from: 0.16, to: 0.6, hold: 0.35, late: 0.04 },
++        { bones: /^(belly|chest)$/, turn: [11, 0, -5], size: [-0.16, 0, -0.2], from: 0.44, hold: 0.3, late: 0.03 },
++        { bones: FACE, turn: [8, 3, 6], from: 0.5, hold: 0.3, late: 0.04 },
+         { bones: /^gown\d0$/, turn: [-9, 0, 0], beats: 2, from: 0.2, hold: 0.4, late: 0.05 },
+       ] },
+     ],
+@@ -94,39 +132,47 @@ export const MOTION: Motion = {
+   hurt: { // wax, and gloves, and a dressing gown on what is not a man: it is knocked about as things are, and set to rights, some while after, by what works it from elsewhere
+     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
+     own: [
+-      { at: /^chair$/, over: 1.35, does: [ // who sits in it nods to it, as it goes up and as it comes down
+-        { bones: /^(neck|head)$/, turn: [8, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
+-        { bones: /^(neck|head)$/, turn: [-5, 0, 3], along: true, from: 0.3, to: 0.66, hold: 0.05, late: 0.03 },
+-      ] },
+-      { at: /^trunk$/, not: /^chair$/, over: 2.1, does: [ // it sinks over the way it was driven, and lies so; then it is drawn up straight, in jerks
+-        { bones: /^(belly|chest)$/, turn: [5, -3, 6], from: 0.05, hold: 0.5, late: 0.03 },
+-        { bones: /^(neck|head)$/, turn: [5, -3, 8], from: 0.08, hold: 0.5, late: 0.03 },
+-        { bones: /^upperArm[LR]$/, turn: [-8, 0, 0], hold: 0.65 }, // (the gloves lie on the lap as it goes over)
+-        { bones: /^upperArm[LR]$/, turn: [-16, 0, 0], side: 'far', hold: 0.65 },
+-        { bones: /^(belly|chest|neck)$/, turn: [2.5, 0, 2], beats: 3, from: 0.62, to: 0.95, hold: 0.3 },
+-      ] },
+-      { at: /^head$/, over: 1.9, does: [ // it wabbles on its clamp, the face slips in the hood, and it is left lolling
+-        { bones: /^(neck|head)$/, turn: [3, 6, 8], beats: 4, to: 0.6, hold: 0.1 },
+-        { bones: /^(neck|head)$/, turn: [3, -3, 9], from: 0.2, hold: 0.5 },
+-        { bones: /^face$/, turn: [0, 4, 9], hold: 0.6 },
+-      ] },
+-      { at: /^arm$/, not: /^hand/, over: 1.7, does: [ // that shoulder is wrenched back, and the glove dragged with it; it is looked at a moment late
+-        { bones: /^(belly|chest)$/, turn: [-1, 5, -3], to: 0.55, hold: 0.15, late: 0.03 },
+-        { bones: /^upperArm[LR]$/, turn: [6, -3, 1], to: 0.5, hold: 0.15 },
+-        { bones: /^foreArm[LR]$/, turn: [-7, -4, 0], to: 0.5, hold: 0.15 },
+-        { bones: /^(neck|head)$/, turn: [5, 6, -2], from: 0.3, hold: 0.55, late: 0.02 },
+-      ] },
+-      { at: /^hand[LR]$/, over: 1.5, does: [ // it hops on the lap, and is dropped there; it is looked at a moment late
+-        { bones: /^upperArm[LR]$/, turn: [-3, 0, 4], to: 0.32, hold: 0.05 },
+-        { bones: /^foreArm[LR]$/, turn: [-6, 2, 0], from: 0.02, to: 0.36, hold: 0.05 },
+-        { bones: /^hand[LR]$/, turn: [16, 0, 0], from: 0.04, to: 0.44, hold: 0.1 },
+-        { bones: /^(neck|head)$/, turn: [7, 4, 0], from: 0.3, hold: 0.55, late: 0.02 },
+-      ] },
+-      { at: /^limb$/, over: 1.7, does: [ // the legs hang in the gown: a knee is knocked aside, a foot kicks up and swings, and it slips down in its seat on that side
+-        { bones: /^shin[LR]$/, turn: [-20, 0, 5], beats: 2, to: 0.75, hold: 0.05 },
+-        { bones: /^(hips|belly)$/, turn: [-3, 0, -5], hold: 0.55 },
+-        { bones: /^(chest|neck)$/, turn: [4, 0, 8], from: 0.03, hold: 0.55 },
+-        { bones: /^head$/, turn: [7, 3, 4], from: 0.3, hold: 0.5 },
++      { at: /^chair$/, over: 1.35, does: [ // who sits in it is thrown about in it like a parcel: back into the one wing as it goes up, out over his own knees as it comes down
++        { bones: /^root$/, turn: [-5, 0, 0], along: true, side: 'own', to: 0.4, hold: 0.1 },
++        { bones: /^(belly|chest)$/, turn: [-7, 0, 0], along: true, side: 'own', to: 0.34, hold: 0.1, late: 0.02 },
++        { bones: /^(belly|chest)$/, turn: [17, 0, 0], along: true, side: 'own', from: 0.28, to: 0.9, hold: 0.15, late: 0.02 },
++        { bones: FACE, turn: [9, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
++        { bones: FACE, turn: [13, 0, 6], along: true, from: 0.34, to: 1, hold: 0.25, late: 0.03 },
++        { bones: /^upperArm[LR]$/, turn: [-26, 0, 0], side: 'pair', from: 0.28, to: 0.9, hold: 0.15 },
++      ] },
++      { at: /^trunk$/, not: /^chair$/, over: 2.1, does: [ // the gown falls in where there should be a breast, and it goes down over that till it hangs on its own lap; then it is drawn up straight, in jerks
++        caves(/^(belly|chest)$/, 0.24, { to: 0.9 }),
++        { bones: /^(hips|belly|chest)$/, turn: [10, -2, 5], side: 'own', from: 0.03, hold: 0.45, late: 0.03 },
++        { bones: FACE, turn: [9, -3, 9], from: 0.06, hold: 0.5, late: 0.03 },
++        { bones: /^upperArm[LR]$/, turn: [-27, 0, 0], side: 'pair', hold: 0.55 }, // (the gloves lie on the lap as it goes over)
++        { bones: /^(belly|chest|neck)$/, turn: [3.5, 0, 3], beats: 3, from: 0.6, to: 0.95, hold: 0.3 },
++      ] },
++      { at: /^head$/, over: 1.9, does: [ // it wabbles on its clamp, the face slips in the hood, and it is left lolling on that shoulder, looking at nothing
++        { bones: FACE, turn: [4, 9, 11], beats: 4, to: 0.6, hold: 0.1 },
++        { bones: FACE, turn: [-5, -7, 21], from: 0.16, hold: 0.6 },
++        { bones: /^face$/, turn: [0, 6, 13], hold: 0.6 },
++        { bones: /^chest$/, turn: [0, 0, 6], from: 0.16, to: 0.9, hold: 0.5 },
++      ] },
++      { at: /^arm$/, not: /^hand/, over: 1.7, does: [ // that sleeve falls in flat, the shoulder wrenched back over the chair's arm, and the glove comes off the lap after it
++        caves(/^(upperArm|foreArm)[LR]$/, 0.45, { to: 0.85 }),
++        { bones: /^(belly|chest)$/, turn: [-2, 11, -8], to: 0.75, hold: 0.35, late: 0.03 },
++        { bones: /^upperArm[LR]$/, turn: [20, 0, 18], to: 0.7, hold: 0.35 },
++        { bones: FACE, turn: [6, 9, -3], from: 0.3, hold: 0.55, late: 0.02 },
++      ] },
++      { at: /^hand[LR]$/, over: 1.7, does: [ // struck from the lap it flies up at the end of its sleeve, hangs there over the chair's arm by one thread, turning; and is let drop
++        { bones: /^upperArm[LR]$/, turn: [-16, 0, 34], to: 0.66, hold: 0.5 },
++        { bones: /^foreArm[LR]$/, turn: [-34, 12, 0], from: 0.01, to: 0.68, hold: 0.5 },
++        { bones: /^hand[LR]$/, turn: [52, 0, 0], from: 0.02, to: 0.7, hold: 0.55 },
++        { bones: /^hand[LR]$/, turn: [0, 26, 0], beats: 2, from: 0.12, to: 0.64 },
++        { bones: /^chest$/, turn: [0, -5, 3], to: 0.7, hold: 0.5 },
++        { bones: FACE, turn: [2, 9, 3], from: 0.3, to: 0.96, hold: 0.55, late: 0.02 },
++      ] },
++      { at: /^limb$/, over: 1.7, does: [ // the legs hang in the gown: a foot kicks up and swings, and all of it slides down in its seat till the chin is on its breast, and is hauled up again by the collar
++        { bones: /^shin[LR]$/, turn: [-34, 0, 6], beats: 2, to: 0.75, hold: 0.05 },
++        caves(/^thigh[LR]$/, 0.35, { to: 0.9 }),
++        { bones: /^hips$/, turn: [-15, 0, -6], move: [0, -0.035, 0.06], side: 'own', hold: 0.55 },
++        { bones: /^(belly|chest)$/, turn: [5, 0, 7], from: 0.03, hold: 0.55 },
++        { bones: FACE, turn: [14, 3, 5], from: 0.12, hold: 0.5 },
+       ] },
+     ],
    },
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
 index d825c5f08..fac7b8f57 100644
