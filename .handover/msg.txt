@@ -1,10 +1,9 @@
-Shadows that go with their skin, no point without a normal, and a turn for each file read while the menu opens
+The investigator as light as he was, Bokrug's stone skin whole at every distance, Azathoth's black dome
 
-- The shadow's outline of Cthulhu, Yig and the Elder Thing took corners of another sheet of skin lying in the same place, and tore as the body moved. It is matched by how a point moves now, and a test holds it.
-- 4,075 points of 34 models had no normal and drew the triangles about them white (the third eye of Rhan-Tegoth, Tsathoggua's flanks). None has any more, and a test holds that too.
-- Every file read while the menu opened was unpacked in one piece with all the others once it stood: 406 seconds in one go on GitHub's translated Mac, in which the title took no key. Each has a turn of its own now.
-- The pictures of a body that turns come first when a page is about it; the packed build's check says which fault ended it.
-
+- The investigator's coat was a quarter darker than it had been, darkest at his back, where the player sees it. Coat, hat and trousers are as light as they have always been now, their folds are drawn harder, and his face is of one colour on both sides (tools/people/mend.py; the commit 282c141b, which bears another's message by mistake, holds the round before this one).
+- Bokrug's idol was painted only where the nearest level of detail wears its picture: some triangles of the farther levels were left black, and showed from a few steps off until the god woke. A second skin is painted for every level now (tools/creatures/wear_skins.py), and all seven creatures with one are dressed anew.
+- Azathoth's dome is black tar with one great gleam and a streak under it, as his painter had it.
+- The Deep Ones and the eldritch Nyarlathotep are dressed anew with the mended tools.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01CEft6Wh2sZMJs8cN9nrvoX
