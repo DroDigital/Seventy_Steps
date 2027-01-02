@@ -1969,7 +1969,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/zann_window_thing.ts b/src/data/motion/bosses/zann_window_thing.ts
-index da6500d56..787fc2283 100644
+index da6500d56..1183481ed 100644
 --- a/src/data/motion/bosses/zann_window_thing.ts
 +++ b/src/data/motion/bosses/zann_window_thing.ts
 @@ -4,9 +4,10 @@
@@ -2003,13 +2003,13 @@ index da6500d56..787fc2283 100644
 -        { bones: FRAME, turn: [-3.2, 0, 1.6], beats: 2, hold: 0.5, side: 'own' },
 -        ...flap(-6, 2, 0, 1),
 +      { from: 3, to: 49, does: [ // the dark: it bows over you, slowly, from its full height, and its curtains are drawn together over what is in it, as lids are
-+        gathered({ ...leans([8, 0, 0]), to: 0.97 }, 0.8, 0.08),
++        ...gathered({ ...leans([8, 0, 0]), to: 0.97 }, 0.8, 0.08),
 +        leans([0, 0, 1], { beats: 7, from: 0.3 }),
-+        ...[/^cur[LR]a[1-4]$/, /^cur[LR]b[1-4]$/].map((bones, k) => gathered({ bones, turn: [0, 0, -7 - 7 * k], side: 'pair', from: 0.1, to: 0.97, hold: 0.06 }, 0.8, 0.07)),
++        ...[/^cur[LR]a[1-4]$/, /^cur[LR]b[1-4]$/].flatMap((bones, k) => gathered({ bones, turn: [1, 0, -5.5 + 4 * k], side: 'pair', from: 0.1, to: 0.97, hold: 0.06 }, 0.8, 0.07)),
 +        ...rattle(6, 3, 0, 0.9),
 +      ] },
 +      { from: 46, to: 79, does: [ // called, and all the light goes: they are flung wide, and a clap runs through it from the roof to the sill
-+        atOnce({ bones: /^cur[LR][ab][1-4]$/, turn: [-4, 0, 7], side: 'pair', to: 0.6, hold: 0.2 }, 0.08, 0.4),
++        ...atOnce({ bones: /^cur[LR][ab][1-4]$/, turn: [-4, 0, 7], side: 'pair', to: 0.6, hold: 0.2 }, 0.08, 0.4),
 +        { bones: FRAME, turn: [-5, 0, 1.6], beats: 2, hold: 0.5, side: 'own' },
 +        ...flap(-5, 2, 0.3, 1),
          ...rattle(18, 2.5, 0, 1),
@@ -2023,13 +2023,13 @@ index da6500d56..787fc2283 100644
        { from: 39, to: 87, does: [bang(0, 0.5), ...flap(1.6, 2, 0.1, 0.9), ...sway(6, 5, 1.5, 0.1, 1)] },
      ],
 -    zann_shriek: [{ from: 0, to: 15, does: [{ bones: /^(spine|chest)$/, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-4, 0, 0], side: 'own', hold: 0.4 }] }, { from: 48, to: 76, does: [{ bones: /^(spine|chest|neck|head)$/, turn: [8, 0, 3], side: 'own', hold: 0.3, late: 0.04 }] }, { from: 13, to: 58, does: [ // one note, and no end to it: he shakes with it, and the window with him
-+    zann_shriek: [{ from: 0, to: 16, does: [gathered(leans([-9, 0, 0]), 0.6, 0.12), drawnIn(5, { hold: 0.4 }), { bones: /^(spine|chest)$/, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-4, 0, 0], side: 'own', hold: 0.4 }] }, { from: 48, to: 76, does: [{ bones: /^(spine|chest|neck|head)$/, turn: [8, 0, 3], side: 'own', hold: 0.3, late: 0.04 }] }, { from: 13, to: 58, does: [ // one note, and no end to it: he shakes with it, and the window with him
++    zann_shriek: [{ from: 0, to: 16, does: [...gathered(leans([-9, 0, 0]), 0.6, 0.12), drawnIn(5, { hold: 0.4 }), { bones: /^(spine|chest)$/, turn: [9, 0, 0], side: 'own', hold: 0.4 }, { bones: /^(neck|head)$/, turn: [-4, 0, 0], side: 'own', hold: 0.4 }] }, { from: 48, to: 76, does: [{ bones: /^(spine|chest|neck|head)$/, turn: [8, 0, 3], side: 'own', hold: 0.3, late: 0.04 }] }, { from: 13, to: 58, does: [ // one note, and no end to it: he shakes with it, and the window with him
        ...tremolo(6, 0, 1),
        { bones: /^(spine|chest)$/, turn: [2, 0, 1.4], beats: 5.5, side: 'own', hold: 0.6 },
        { bones: /^(neck|head)$/, turn: [3, 4, 4], beats: 4.5, side: 'own', from: 0.05, hold: 0.6 },
        leans([1, 0, 1.8], { beats: 6, hold: 0.5 }),
-+      atOnce({ ...leans([9, 0, 0]), to: 0.9, hold: 0.55 }, 0.07, 0.3), // (and is thrust out at you as far as it will lean, as long as that lasts)
-+      atOnce({ bones: /^cur[LR][ab][1-3]$/, turn: [-13, 0, 5], side: 'pair', to: 0.92, hold: 0.55 }, 0.07, 0.3), // (the curtains blown out on both sides of it)
++      ...atOnce({ ...leans([9, 0, 0]), to: 0.9, hold: 0.55 }, 0.07, 0.3), // (and is thrust out at you as far as it will lean, as long as that lasts)
++      ...atOnce({ bones: /^cur[LR][ab][1-3]$/, turn: [-13, 0, 5], side: 'pair', to: 0.92, hold: 0.55 }, 0.07, 0.3), // (the curtains blown out on both sides of it)
        ...flap(3, 4.5, 0, 1),
        ...rattle(12, 5, 0.05, 1),
      ] }],
@@ -2056,7 +2056,7 @@ index da6500d56..787fc2283 100644
          { bones: SHUTTER, turn: [0, 12, 0], side: 'own', from: 0.15, beats: 2, hold: 0.1 },
        ] },
        { at: /^shutter$/, over: 1.6, does: [
-+        atOnce({ ...leans([0, -11, -3]), to: 0.6, hold: 0.2 }, 0.05, 0.35), // (it is hauled round by that post)
++        ...atOnce({ ...leans([0, -11, -3]), to: 0.6, hold: 0.2 }, 0.05, 0.35), // (it is hauled round by that post)
          bang(0.04, 0.42, 80),
          { bones: /^caseR$/, turn: [0, -22, 0], side: 'own', from: 0.1, beats: 2, hold: 0.1 },
          leans([0, 0, -2.4], { beats: 2, from: 0.14, to: 0.8 }), // (each time it bangs the whole thing feels it)

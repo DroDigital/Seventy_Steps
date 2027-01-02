@@ -17,3 +17,6 @@
 - umr: arrive/yield ONE_CLOTH (cape and stalk gone), folds sleeve falls; phase@2 stillness + sphere hanging alone = the sheet's (docs/creature_models/umr: 'It stays where it was, lit, in the air. He is hung as if carved'); arch sphere in sight from the player's view. Tests running (r3seq.sh)
 ## zann_window_thing started
 - high_priest_eldritch tests green, committed
+- umr: 31 tests passed, committed
+- zann: seven-alike wounds = film artefact (rows taken in phase 0 where the player is not there; film with zann_window_thing@1 and they differ; in phase 0 those parts are 12 m past the sill, out of reach, `into: frame`). Player seen 'outside behind the wall' = film artefact too: the game shows nothing past the opening's outline (render/shaders/beyond.ts). 'ahead' = sheet's (place). Done: blackout lids close then flung, shriek thrust out, notes rock + shutter beats 3, run = curtains held in, frame/shutter/legs/chair wounds. films za/b1,b2,w1. tests running -> commit
+## nyarlathotep_eldritch started (films ny/)

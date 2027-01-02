@@ -1,3 +1,154 @@
+diff --git a/src/data/grips.ts b/src/data/grips.ts
+index 027da1eac..420485583 100644
+--- a/src/data/grips.ts
++++ b/src/data/grips.ts
+@@ -21,6 +21,7 @@ export interface Grip {
+   chained?: boolean; // the blow a chain runs on to while it has him (its hands are followed from its first frame)
+   on?: readonly (HoldPoint | null)[]; // where on him each of the hands closes, where it is not its style's (GRIP_ON); none: what has him has no limb to close (a mouth, a mass)
+   limb?: GripLimb | readonly GripLimb[]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4)); of each hand, where they are not alike
++  arm?: GripLimb; // the bones, counted up from a claw's own, that bring a hand to him whole before its claws close on him, each on a place of its own
+   arcs?: 1 | -1; // what has him is a strand and no arm: it goes to him in one even curve, hanging (1, a rope) or reared (-1, living hair), and has no elbow
+   stoops?: readonly string[]; // the bones of its trunk, from the lowest, that bend over him where its arms alone fall short of him
+   bows?: number; // radians he is dragged over toward it, where it is smaller than he is
+@@ -163,8 +164,8 @@ export const GRIPS: Readonly<Record<string, Grip>> = {
+   hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
+   colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
+   shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
+-  polyp_grip: { unseen: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
++  polyp_grip: { unseen: true, clings: true, style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', null, null], limb: [0, 4], off: [0, -0.2] },
+   rhan_suckers: { style: 'clasp', hands: ['clawfL', 'clawfR'], worry: [54, 65], end: 'dropped', limb: [1, 6] },
+-  cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2] },
++  cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2], arm: [3, 5] },
+   nyar_grip: { style: 'borne', hands: ['palm0', 'palm1', 'palm2', 'tip0', 'tip1'], worry: [48, 64], end: 'flung', on: ['ribsR', 'ribsL', 'shoulderR', null, null], limb: [1, 3], off: [-0.1, -0.35] },
+ };
+diff --git a/src/render/models/modelGrip.ts b/src/render/models/modelGrip.ts
+index 2a7938301..b88c74cb2 100644
+--- a/src/render/models/modelGrip.ts
++++ b/src/render/models/modelGrip.ts
+@@ -2,11 +2,12 @@
+  * A creature's hands closed on whoever it holds (2026-12-29, docs/AFFLICTIONS.md §5). Its clip brings them to where its victim ought to be, and the simulation puts the victim there
+  * (systems/grapple.ts); what is left, from the breadth of a chest to the depth of a coat, is closed here: the bones of each limb that holds him bend, after the clip and before the
+  * skin is drawn, until the palm, the pincer or the coil lies on him where data/grips.ts says it does. A hand is laid palm to him with its fingers closed (gripHand.ts); a pincer or a paw
+- * keeps the facing its clip gave it. Where its arms alone fall short of him, its trunk bends over him first (`stoops`). It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
++ * keeps the facing its clip gave it. Where its arms alone fall short of him, its trunk bends over him first (`stoops`); a hand that holds him with several claws is brought to him whole, and
++ * then they close (`arm`). It comes on as he is drawn in, goes with him as he struggles, and lets go over as many frames. Pure: no Three.js.
+  */
+ 
+ import type { V3 } from '../../core/geom';
+-import { closesOn, GRIPS, limbOfHand } from '../../data/grips';
++import { closesOn, GRIPS, limbOfHand, type GripLimb } from '../../data/grips';
+ import { HOLD_GIRTH, type HoldPoint } from '../../data/holdStyles';
+ import { HOLD_COILS } from '../../data/holdTuning';
+ import type { Meeting } from '../heldMeeting';
+@@ -65,6 +66,14 @@ interface Stoop {
+   to: V3; // the middle of the places its hands are to close on
+ }
+ 
++/** An arm whose hand holds him with several claws, each of which closes on a place of its own: it brings the hand there, and the claws have only to close. */
++interface Arm {
++  hand: number;
++  bones: readonly number[]; // those that bend, from the lowest up
++  k: number; // 0..1: how far it goes
++  by: V3; // metres its claws are off him, one with another
++}
++
+ /** What has no footing but its grip, and hangs by it. */
+ interface Cling {
+   k: number; // 0..1: how far it goes where its hands are
+@@ -72,10 +81,17 @@ interface Cling {
+ }
+ 
+ /** The hands of one body that are closed on somebody, or letting go: by the name of the model's point; and its trunk, or the whole of it, where that goes with them. */
+-export type GripState = Map<string, Hand> & { stoop?: Stoop; cling?: Cling };
++export type GripState = Map<string, Hand> & { stoop?: Stoop; cling?: Cling; arms?: Map<number, Arm> };
+ 
+ const apart = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+ 
++/** A bone, what it springs from, and so on up to the root. */
++function upFrom(model: CreatureModel, bone: number): number[] {
++  const up: number[] = [];
++  for (let b = bone; b >= 0; b = model.bones[b].parent) up.push(b);
++  return up;
++}
++
+ const limbs = new WeakMap<CreatureModel, Map<string, Limb | null>>();
+ /** The limb that carries the model's point `name`, of which the bones `[from, to)` up from the point's own bend. */
+ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number, number]): Limb | null {
+@@ -85,8 +101,7 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
+   let limb = known.get(key);
+   if (limb === undefined) {
+     const point = model.anchors.find((a) => a.name === name);
+-    const up: number[] = [];
+-    for (let b = point?.bone ?? -1; b >= 0; b = model.bones[b].parent) up.push(b);
++    const up = upFrom(model, point?.bone ?? -1);
+     const bones = up.slice(from, to);
+     const long = point ? up.slice(0, from + bones.length).reduce((sum, b, i) => sum + apart(model.bones[b].at, i ? model.bones[up[i - 1]].at : point.at), 0) : 0;
+     const palm = point && from > 0 ? palmOf(model, up[from - 1], name) : null;
+@@ -97,7 +112,7 @@ function limbOf(model: CreatureModel, name: string, [from, to]: readonly [number
+ }
+ 
+ /** The limb's bones turned, from the hand up and again, until `end` is at `to` or they can do no more; a `strand`'s the less the nearer they are to its end, which would else be all that turned. */
+-function reach(model: CreatureModel, s: PoseScratch, limb: Limb, end: V3, to: V3, passes: number, strand = false): void {
++function reach(model: CreatureModel, s: PoseScratch, limb: Pick<Limb, 'bones'>, end: V3, to: V3, passes: number, strand = false): void {
+   const { wp } = s;
+   for (let n = 0; n < passes; n++) {
+     if (Math.hypot(to.x - end.x, to.y - end.y, to.z - end.z) < CLOSE.near) return;
+@@ -267,6 +282,7 @@ export function layGrip(model: CreatureModel, state: GripState, move: string | n
+   if (met) met.wrists = {};
+   bow(model, state, closing.size && grip?.stoops ? grip.stoops : null, closing, on ?? null, s, mats, scale, dt);
+   hang(state, grip?.clings ? closing : null, on ?? null, s, mats, dt);
++  bring(model, state, grip?.arm ?? null, closing, on ?? null, s, mats, scale, dt);
+   for (const [name, hand] of state) {
+     const point = closing.get(name);
+     hand.k = Math.min(1, Math.max(0, hand.k + (point ? dt : -dt) / CLOSE.seconds));
+@@ -348,6 +364,47 @@ function hang(state: GripState, closing: ReadonlyMap<string, HoldPoint> | null,
+   for (let i = 3; i < mats.length; i += 4) mats[i] += by[((i - 3) / 4) % 3];
+ }
+ 
++/**
++ * A hand with several claws on him brought there whole by its arm (`arm`: bones counted up from a claw's own), before they close. Each claw has but its own two joints to reach with, and
++ * where the life that is laid over a clip (render/models/life) had Cthulhu's hand a metre and more from where the clip alone has it, one of them closed on the air beside him (2027-01-02).
++ */
++function bring(model: CreatureModel, state: GripState, arm: GripLimb | null, closing: ReadonlyMap<string, HoldPoint>, on: Meeting['on'], s: PoseScratch, mats: Float32Array, scale: number, dt: number): void {
++  const holds = new Map<number, string[]>();
++  if (arm && on) {
++    for (const name of closing.keys()) {
++      const up = upFrom(model, state.get(name)!.limb.point.bone);
++      const hand = up[arm[0] - 1];
++      holds.set(hand, [...(holds.get(hand) ?? []), name]);
++      state.arms ??= new Map();
++      if (!state.arms.has(hand)) state.arms.set(hand, { hand, bones: up.slice(...arm), k: 0, by: { x: 0, y: 0, z: 0 } });
++    }
++  }
++  if (!state.arms) return;
++  for (const a of state.arms.values()) {
++    const claws = holds.get(a.hand);
++    a.k = Math.min(1, Math.max(0, a.k + (claws ? dt : -dt) / CLOSE.seconds));
++    if (a.k <= 0) {
++      state.arms.delete(a.hand);
++      continue;
++    }
++    if (claws) {
++      Object.assign(a.by, { x: 0, y: 0, z: 0 });
++      for (const name of claws) {
++        const { bone, at } = state.get(name)!.limb.point;
++        pointOn(mats, 0, bone, at, end);
++        const to = on![closing.get(name)!];
++        for (const axis of ['x', 'y', 'z'] as const) a.by[axis] += (to[axis] - end[axis]) / claws.length;
++      }
++    }
++    const k = a.k * a.k * (3 - 2 * a.k);
++    const h = a.hand * 3;
++    Object.assign(from, { x: s.wp[h], y: s.wp[h + 1], z: s.wp[h + 2] });
++    Object.assign(over, { x: from.x + a.by.x * k, y: from.y + a.by.y * k, z: from.z + a.by.z * k });
++    reach(model, s, a, from, over, CLOSE.passes);
++    for (const i of below(model, a.bones[a.bones.length - 1])) writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], model.bones[i].at, scale, s.ws, i * 3);
++  }
++}
++
+ /** A little up the limb from its hand: what he can close his own hand on. */
+ function shankOf(s: PoseScratch, { hand, bones }: Limb): V3 {
+   const { wp } = s;
 diff --git a/src/systems/solid.ts b/src/systems/solid.ts
 index b44fedd35..2bd8df2a9 100644
 --- a/src/systems/solid.ts
@@ -13,6 +164,170 @@ index b44fedd35..2bd8df2a9 100644
    const begins = h.out + 1;
    for (const any of [false, true]) { // (toward where he presses, whatever stands there, before the thinnest limb elsewhere, for he does not know of it; that, for one who presses at a wall)
      for (h.out = begins; h.out <= 3; h.out++) { // by the thinnest that lets him out: between two ropes, and not through a foot; and through its thickest at the last
+diff --git a/tests/bossSolidFair.test.ts b/tests/bossSolidFair.test.ts
+index e06affcaf..6dd72fe90 100644
+--- a/tests/bossSolidFair.test.ts
++++ b/tests/bossSolidFair.test.ts
+@@ -6,6 +6,7 @@
+ import { describe, expect, it } from 'vitest';
+ import type { Entity } from '../src/core/ecs';
+ import { emptyInput } from '../src/core/input';
++import { GRIPS } from '../src/data/grips';
+ import { SOLID } from '../src/data/solidTuning';
+ import { moveDef, startMove } from '../src/systems/actions';
+ import type { Game } from '../src/systems/components';
+@@ -13,13 +14,14 @@ import { joinCompanion } from '../src/systems/coop';
+ import { holdAsDrawn } from '../src/systems/drawnPose';
+ import { stepGame } from '../src/systems/game';
+ import { shapeOf } from '../src/systems/hurtParts';
+-import { fightDistance, isSolid, standOff } from '../src/systems/solid';
++import { fightDistance, isSolid, partsPush, standOff } from '../src/systems/solid';
+ import { solidParts, THIN } from '../src/systems/solidPose';
+ import { guardTo, strikeAt } from '../src/systems/stance';
+ import { asDrawn } from './asDrawn';
+ import { bossGame, calm, engage } from './bossHelpers';
+-import { place } from './helpers';
++import { place, press } from './helpers';
+ import { blowOf, trial } from './hintLab';
++import { caught, MAKERS } from './holdHelpers';
+ import { ahead, FIGHTS, freeze, hush, put, set, skinAt } from './solidMeasure';
+ 
+ const at = (key: string): ReturnType<typeof set> => {
+@@ -321,6 +323,52 @@ describe('it comes to whom it is after', () => {
+   });
+ });
+ 
++describe('a hold (docs/AFFLICTIONS.md §5)', () => {
++  const grabs = [...MAKERS].filter(([grab, { id, variant }]) => !GRIPS[grab].chained && FIGHTS.some((f) => f.id === id && f.variant === variant)).map(([grab]) => grab);
++
++  it('there are such grabs to ask', () => expect(grabs.length).toBeGreaterThan(20));
++
++  it.each(grabs)('%s: no part moves him in its hands, and whichever way he leaves them they let him by, throw him nowhere, and hold him by nothing', (grab) => {
++    for (const how of ['end', 'torn', 'killed', 'staggered'] as const) {
++      const s = caught(grab, asDrawn);
++      const { ecs, player } = s.g;
++      const [him, its] = [me(s.g), ecs.c.transform.get(s.by)!];
++      const from = { ...him.pos };
++      const body = ecs.c.body.get(s.by)!;
++      let most = 0;
++      const deepest = (): number => {
++        const at = partsPush(s.g, s.by, him.pos.x, him.pos.y, him.pos.z, 0.4, 1.8);
++        return at ? Math.hypot(at.x, at.z) : 0;
++      };
++      for (let t = 0; player.held; t++) {
++        if (t === 60 && how === 'killed') ecs.c.health.get(s.by)!.hp = 0;
++        if (t === 60 && how === 'staggered') startMove(ecs.c.actor.get(s.by)!, 'stagger');
++        Object.assign(from, him.pos);
++        stepGame(s.g, how === 'torn' && t > 20 && t % 6 === 0 ? press('light') : emptyInput());
++        expect(t).toBeLessThan(400);
++      }
++      const out = ecs.c.actor.get(s.me)!;
++      let clear = -1;
++      for (let t = 0; out.move !== null && t < 120; t++) {
++        Object.assign(from, him.pos);
++        stepGame(s.g, emptyInput());
++        most = Math.max(most, gone(him.pos, from));
++        if (deepest() > 0.02) clear = -1;
++        else if (clear < 0) clear = t;
++      }
++      const where = `${how}: `;
++      expect(most, `${where}metres he goes in a frame`).toBeLessThan(Math.max(0.24, SOLID.most + 0.12)); // (a throw and a push together)
++      expect(clear, `${where}he stands up clear of it`).toBeGreaterThanOrEqual(0);
++      Object.assign(from, him.pos);
++      const away = [him.pos.x - its.pos.x, him.pos.z - its.pos.z] as const;
++      let walked = 0;
++      for (; walked < 150 && gone(him.pos, from) < 2; walked++) stepGame(s.g, ahead(s.g, ...away));
++      expect(walked, `${where}frames to walk two metres off`).toBeLessThan(100);
++      expect(body.solid).toBe(true);
++    }
++  }, 120_000);
++});
++
+ describe('a guard held up against one of many parts', () => {
+   it("is held up to Father Dagon and not to the hand that sweeps out past him: the flood it drives breaks on it", () => {
+     const wake = blowOf('dagon_wake', 'father_dagon')!;
+diff --git a/tests/gripHands.test.ts b/tests/gripHands.test.ts
+index c257f3f08..b31fe593f 100644
+--- a/tests/gripHands.test.ts
++++ b/tests/gripHands.test.ts
+@@ -2,21 +2,24 @@
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+ import { emptyInput } from '../src/core/input';
+ import { closesOn, GRIPS } from '../src/data/grips';
++import { ENTITIES } from '../src/data/registry';
+ import { parseModel } from '../src/render/models/modelFormat';
+ import { HAND, palmOf } from '../src/render/models/gripHand';
+ import { easeWrist, type Eased } from '../src/render/models/wristEase';
+ import type { Quat } from '../src/render/models/boneTurn';
++import { resolveCreature } from '../src/systems/creatures';
+ import { stepGame } from '../src/systems/game';
+-import { caught, drawn, handsOn, modelBytes, type Laid } from './holdHelpers';
++import { asDrawn } from './asDrawn';
++import { caught, drawn, handsOn, MAKERS, modelBytes, type Laid } from './holdHelpers';
+ 
+ const SETTLES = 14; // steps after it has caught him, or gone on to another grip, until its hands are where they stay
+ const mean = (x: readonly number[]): number => x.reduce((sum, v) => sum + v, 0) / x.length;
+ const degrees = (a: number): number => (a * 180) / Math.PI;
+ 
+-/** What each hand did from the moment it had settled: of the move, and by its name. */
+-function watch(grab: string): { tall: number; hands: Map<string, { laid: Laid[]; hops: number[]; turns: number[] }> } {
+-  const s = caught(grab);
+-  const d = drawn(s);
++/** What each hand did from the moment it had settled: of the move, and by its name. `lives`: as a great adversary is drawn, with its life laid over its clip. */
++function watch(grab: string, lives = false): { tall: number; hands: Map<string, { laid: Laid[]; hops: number[]; turns: number[] }> } {
++  const s = caught(grab, lives ? asDrawn : undefined);
++  const d = drawn(s, lives);
+   const hands = new Map<string, { laid: Laid[]; hops: number[]; turns: number[] }>();
+   const tall = Math.max(1.8, s.g.ecs.c.body.get(s.by)!.height);
+   let [move, since] = ['', 0];
+@@ -47,22 +50,36 @@ function watch(grab: string): { tall: number; hands: Map<string, { laid: Laid[];
+   return { tall, hands };
+ }
+ 
++/** Of each hand of `grab`: it lies on him, palm to him, its wrist does what a wrist can, and it goes on from picture to picture. */
++function lieWell(grab: string, lives: boolean): void {
++  const { tall, hands } = watch(grab, lives);
++  expect(hands.size).toBeGreaterThan(0);
++  for (const [name, { laid, hops, turns }] of hands) {
++    expect(mean(laid.map((h) => h.gap)), `${name}: metres off him`).toBeLessThan(0.025 * tall);
++    expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan((lives ? 0.055 : 0.11) * tall);
++    const faces = laid.flatMap((h) => (h.off === null ? [] : [h.off]));
++    if (faces.length) expect(mean(faces), `${name}: degrees its palm looks past him`).toBeLessThan(22);
++    expect(Math.max(...laid.map((h) => h.bend)), `${name}: degrees its wrist is bent`).toBeLessThan(degrees(HAND.bends) + 0.5);
++    expect(Math.max(...hops), `${name}: metres its elbow goes in a picture`).toBeLessThan(0.14 * tall);
++    expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(48);
++  }
++}
++
+ describe('its hands over the whole of a hold', () => {
+   const grabs = Object.keys(GRIPS).filter((grab) => !GRIPS[grab].chained && GRIPS[grab].hands.some((_, i) => closesOn(GRIPS[grab], i)));
+   it.each(grabs)('%s: they lie on him, palm to him, within what a wrist does, and none of them jumps', (grab) => {
+-    const { tall, hands } = watch(grab);
+-    expect(hands.size).toBeGreaterThan(0);
+-    for (const [name, { laid, hops, turns }] of hands) {
+-      expect(mean(laid.map((h) => h.gap)), `${name}: metres off him`).toBeLessThan(0.025 * tall);
+-      expect(Math.max(...laid.map((h) => h.gap)), `${name}: metres off him at the worst`).toBeLessThan(0.11 * tall);
+-      const faces = laid.flatMap((h) => (h.off === null ? [] : [h.off]));
+-      if (faces.length) expect(mean(faces), `${name}: degrees its palm looks past him`).toBeLessThan(22);
+-      expect(Math.max(...laid.map((h) => h.bend)), `${name}: degrees its wrist is bent`).toBeLessThan(degrees(HAND.bends) + 0.5);
+-      expect(Math.max(...hops), `${name}: metres its elbow goes in a picture`).toBeLessThan(0.14 * tall);
+-      expect(Math.max(...turns), `${name}: degrees it turns in a picture`).toBeLessThan(48);
+-    }
++    lieWell(grab, false);
+   }, 60_000);
+ 
++  // (the life of docs/BOSS_MOTION.md moves a great adversary's arms on top of the clip its grip was made over: a tendril of the polyp's hung 0.64 m off him, a claw of Cthulhu's 1.9 m, 2027-01-02)
++  const great = grabs.filter((grab) => {
++    const { id, variant } = MAKERS.get(grab)!;
++    return !!(variant ? resolveCreature(id, variant) : ENTITIES.find((e) => e.id === id))?.bossScript;
++  });
++  it.each(great)('%s: and as it is drawn, with its life laid over its clip', (grab) => {
++    lieWell(grab, true);
++  }, 120_000);
++
+   const strands = grabs.filter((grab) => GRIPS[grab].arcs);
+   it.each(strands.flatMap((grab) => [1, 2, 3, 4, 5, 6].map((start) => [grab, start] as const)))('%s: no end of a strand twitches, whichever way the blow shakes him (%i)', (grab, start) => { // (2027-01-02: its last joint did nearly all of the reaching, and its end swung by 49 degrees on one run and by 10 on the next)
+     let seed = 1157 + 77 * start;
 diff --git a/tests/holdHelpers.ts b/tests/holdHelpers.ts
 index e109d0e43..5b876fa3c 100644
 --- a/tests/holdHelpers.ts
