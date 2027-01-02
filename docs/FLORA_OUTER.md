@@ -1,7 +1,7 @@
 # What grows where nothing should: the Beyond and the Outer Dark
 
 Asked 2027-01-02: "yes, add strange flora to the Beyond and Outer Dark too", "you can use tripo for them", "you can go over 50 its ok", "for all only 1 retry". **State: the engine's ways and the seven sculpts are in;
-the six plantings (data/plantings/<realm>.ts, render/planting/forms/<realm>.ts) are still to be made.** The Black Wood is planted with the others (docs/FLORA.md).
+the plantings are made place by place (data/plantings/<realm>.ts, render/planting/forms/<realm>.ts): the Cloud Summit and the Pale Lattice stand.** The Black Wood is planted with the others (docs/FLORA.md).
 
 Each place has one idea out of its tale, and a way of moving that no wind has (data/plantWays.ts, shaders/ways.ts, render/planting/ways.ts):
 

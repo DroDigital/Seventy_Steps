@@ -87,20 +87,24 @@ export function layMasses(masses: readonly Mass[], g: MassGround): void {
     }
   }
   const byRoad = masses.filter((m) => m.road);
-  for (const road of byRoad.length ? g.roads : []) {
-    for (let k = 1; k < (road.street ? 0 : road.pts.length); k++) {
-      const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
-      const long = Math.hypot(b.x - a.x, b.z - a.z);
-      for (let on = SEEN.every / 2; on < long; on += SEEN.every) {
-        const [x, z] = [a.x + ((b.x - a.x) * on) / long, a.z + ((b.z - a.z) * on) / long];
-        for (let n = 0; n < SEEN.tries && great.filter((q) => Math.hypot(q.x - x, q.z - z) < SEEN.within).length < SEEN.many; n++) {
-          const m = byRoad[n % byRoad.length]!;
-          const [turn, out] = [r() * Math.PI * 2, road.width / 2 + m.road!.off[0] + (SEEN.within - 4 - road.width / 2 - m.road!.off[0]) * (n / SEEN.tries)];
-          stand({ ...m, size: [m.size[0] * (1 - (0.3 * n) / SEEN.tries), m.size[0] * 1.1], apart: m.apart * 0.62 }, x + Math.sin(turn) * out, z + Math.cos(turn) * out, SEEN.high);
+  /** Gives each point of the roads its two, where there is any room for them. */
+  const seen = (): void => {
+    for (const road of byRoad.length ? g.roads : []) {
+      for (let k = 1; k < (road.street ? 0 : road.pts.length); k++) {
+        const [a, b] = [road.pts[k - 1]!, road.pts[k]!];
+        const long = Math.hypot(b.x - a.x, b.z - a.z);
+        for (let on = SEEN.every / 2; on < long; on += SEEN.every) {
+          const [x, z] = [a.x + ((b.x - a.x) * on) / long, a.z + ((b.z - a.z) * on) / long];
+          for (let n = 0; n < SEEN.tries && great.filter((q) => Math.hypot(q.x - x, q.z - z) < SEEN.within).length < SEEN.many; n++) {
+            const m = byRoad[n % byRoad.length]!;
+            const [turn, out] = [r() * Math.PI * 2, road.width / 2 + m.road!.off[0] + (SEEN.within - 4 - road.width / 2 - m.road!.off[0]) * (n / SEEN.tries)];
+            stand({ ...m, size: [m.size[0] * (1 - (0.3 * n) / SEEN.tries), m.size[0] * 1.1], apart: m.apart * 0.62 }, x + Math.sin(turn) * out, z + Math.cos(turn) * out, SEEN.high);
+          }
         }
       }
     }
-  }
+  };
+  seen();
   const km2 = ((rect.x1 - rect.x0) * (rect.z1 - rect.z0)) / 1e6;
   for (const m of masses) {
     let left = Math.round(m.per * km2);
@@ -110,4 +114,5 @@ export function layMasses(masses: readonly Mass[], g: MassGround): void {
       if (stand(m, x, z)) left--;
     }
   }
+  seen(); // (once more: another throw of the dice where there was no room for two)
 }
