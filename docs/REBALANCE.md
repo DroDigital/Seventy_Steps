@@ -312,7 +312,7 @@ at one place (2026-12-25, 2026-12-27).
   the swing out of it; it reels at the next. A heavy blow, a critical one, a shot, a flask and a parry stop it as they did. How many frames is its tale's to say:
   the dead feel nothing (16 to 20), a beast in its rage little (14 to 20), a worshipper is a man (8).
 - **Company** (`AI.company`, `src/data/lifeTuning.ts`): a lone lesser hunter waits a quarter less between its blows, and three or more wait two fifths longer each. So
-  one of them alone is something to watch, and a pack costs less than three times one.
+  one of them alone is something to watch, and a pack rose by less than a lone one did (each of three strikes less often than it would alone).
 - Bleeding, poison, fire, frost and delirium come on top, from the blows whose tale has them (docs/AFFLICTIONS.md); the figures below hold their hurts.
 
 ### Where it came to (health bars lost; twelve fights a figure; vermin left out)

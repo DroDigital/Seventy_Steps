@@ -5,6 +5,7 @@
  * mode, never the demo's.
  */
 
+import { OWNER } from '../../../src/data/bossMoves.ts';
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { GAME_NAME } from '../../../src/data/intro.ts';
 import { ENTITIES } from '../../../src/data/registry.ts';
@@ -37,7 +38,7 @@ import { CAST } from '../../../src/data/speechCast.ts';
 import { ENDING_IDS } from '../../../src/data/endings.ts';
 import { SIGHTS } from '../../../src/data/seaSights.ts';
 import { SKYLINES } from '../../../src/data/skylines.ts';
-import { FAR_KEPT, SIGHTS_KEPT } from '../rules/keep.ts';
+import { FAR_KEPT, SIGHTS_KEPT, strikes } from '../rules/keep.ts';
 import { VOCABULARY } from './vocabulary.ts';
 import type { Forbidden } from '../leak.ts';
 
@@ -91,6 +92,7 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('ROOM_SETS', Object.keys(ROOM_SETS)),
     ...by('KITS', Object.keys(KITS)),
     ...by('CAST', Object.keys(CAST).filter((k) => !KEEP.voices.includes(k as never)).map((k) => k.slice(k.indexOf(':') + 1))),
+    ...by('BLOWS', Object.keys(OWNER).filter((id) => !strikes(id))), // (an underscore joins a horror's name to its blow's, and neither alone is found in it)
     ...by('ENDINGS', ENDING_IDS),
     ...by('SIGHTS', Object.keys(SIGHTS).filter((id) => !SIGHTS_KEPT.has(id))),
     ...by('SKYLINES', Object.values(SKYLINES).flatMap((s) => s.bodies.map((b) => b.id)).filter((id) => !FAR_KEPT.has(id))),

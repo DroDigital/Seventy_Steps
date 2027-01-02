@@ -145,11 +145,12 @@ effect is how many of its blows carry it, of all it has.
 | Elder Shoggoth | bleeding 2, poison 1, delirium 1 | 10 | fire | cold, poison | bleeding |
 | Polyp Swarm | cold 4 | 7 | fire | cold | bleeding, poison |
 | The Colour Out of Space | fire 7 | 9 | — | cold | bleeding, poison, fire, delirium |
-| Wilbur Whateley | bleeding 3, delirium 2, fire 1 | 9 | bleeding | delirium | — |
+| Wilbur Whateley | bleeding 3, delirium 2, fire 1 | 9 | — | delirium | — |
 | The Dunwich Horror | delirium 1, poison 1, bleeding 1 | 9 | — | bleeding, poison, cold | delirium |
 | Keziah Mason | bleeding 3, delirium 2 | 9 | bleeding | delirium | — |
 | Brown Jenkin | bleeding 6 | 7 | poison, fire | delirium | — |
 | The Black Man | delirium 3 | 7 | — | bleeding, poison | fire, delirium |
+| The Thing in Curwen's Pits | bleeding 2, delirium 1 | 3 | fire | poison, bleeding | — |
 | Joseph Curwen | fire 3, delirium 2, poison 1 | 13 | fire | delirium, cold | poison |
 | Simon Orne | bleeding 4, fire 3, poison 1 | 10 | bleeding | poison, delirium | — |
 | Edward Hutchinson | fire 3, bleeding 1 | 9 | fire | cold, delirium, poison | — |
@@ -302,7 +303,7 @@ bare edge opens by itself comes on top, and goes into the same gauge as Leech Oi
 ## 6. The enemies' damage
 
 REBALANCE.md, "The land's rebalance", has it whole: each creature's damage by its tale, the last frames of a wind-up that a light blow no longer breaks (`data/foeNerve.ts`), and the pause that a pack
-keeps between its blows, so that one alone is something to watch and three cost less than three times one. Its bands are held by `tests/bandsFoes.test.ts`.
+keeps between its blows, so that one alone is something to watch, and each of three strikes less often than it would alone. Its bands are held by `tests/bandsFoes.test.ts`.
 
 ## 7. The purses
 

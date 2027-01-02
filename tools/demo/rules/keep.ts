@@ -3,6 +3,7 @@
  * A variant key (`deep_one#eldritch`) keeps with its id. Each test names the kind of id it asks of, so a rule reads as what it cuts.
  */
 
+import { OWNER } from '../../../src/data/bossMoves.ts';
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS, FAUNA, SKY_VISITORS } from '../../../src/data/fauna.ts';
 import { FALSE_CITY, SKYLINES } from '../../../src/data/skylines.ts';
@@ -16,6 +17,9 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
   const set = new Set<string>(KEEP[kind]);
   return (id) => set.has(id) || set.has(id.split('#')[0]!);
 };
+
+/** Whether a blow is one the demo's creatures strike: their own, or the library's, which is nobody's (for a table keyed by blow and not by creature). */
+export const strikes = (blow: string): boolean => OWNER[blow] === undefined || kept('entities')(OWNER[blow]!);
 
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
