@@ -2,7 +2,7 @@
  * A great adversary's capsules fitted to its drawn skin (docs/BOSS_SOLID.md; the author, 2026-12-31: "Every part of the boss should have collision, so the investigator can't clip
  * through"). Its maker wrote a capsule for each part it could be struck at, and nobody had ever held them against the skin: a gown, a mantle, a wing hung on the chest had none, a
  * foot's ended before its toes, and a rim as broad as a room was one ball with metres of air about it. He walked into the first and was stopped short of the last. So the bake
- * (hurt_bake.mjs) asks here, for every horror alike, in the poses of its own clips:
+ * (hurt_bake.mjs) asks here, for every horror alike, in the poses of its own clips (and of one that lies metres behind itself as it turns, in those it lies in then: trail_poses.mjs):
  *   1. What of it is flesh and what is air, as far up as he could meet it: its skin laid into cells, and the air let in from outside. A gap he could not put his shoulders in counts
  *      as flesh, and so does what can only be come into from beneath: the inside of a gown.
  *   2. Which of its capsules stand out into the air where he could meet them: those are drawn in (`slim`).
@@ -24,6 +24,11 @@ const CELLS = 9e6; // as many cells as that is done in, at the most
 const SLACK = 0.1; // metres of skin that may stand out of every capsule: less than what he is drawn narrower than his round
 const AIR = 0.1; // metres a capsule drawn in, or filled in, may stand out of the skin...
 const OUT = 0.3; // ...and that one may before it is drawn in, across the ground from all of it that is at his height: as far off it as he would be stopped
+const WELL = 0.6; // metres: what stands out as far as this still, in more of its poses than `SELDOM` of them, is drawn in for those too: a mouth that dips as the body heaves stopped him two metres off it
+const SELDOM = 0.1;
+const ALWAYS = 0.5; // ...if it is at his height in so large a share of them: a head that comes down to him in one blow has its bulk, and is not done without for how it goes by on the way
+const TURNED = 0.25; // ...and in more of those it lies in when it has turned than this share of them (trail_poses.mjs): it turns to him as often as he goes round it
+const MATTERS = 0.07; // ...looked at only where so large a share of what is at his height then stands out that far: Azathoth's, a twelfth. What else trails is fitted by its clips, and looks at it in more poses were taken from its blows: Cthulhu's weeds lay bare
 const HEAD = 2.2; // metres: what is lower than this is at his height
 const FAR = 0.25; // metres of skin that may stand out of every capsule over his blade's reach, where one that was drawn in had covered it
 const GAP = 0.18; // metres: half a gap he could not get into
@@ -240,11 +245,12 @@ const asked = (list) => {
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
- * `own`: the capsules its maker gave `model`, as the game poses them (render/models/bodyCapsules.ts `bodyCapsules`); `clips`: those the simulation may see it in; `skip`: whether
+ * `own`: the capsules its maker gave `model`, as the game poses them (render/models/bodyCapsules.ts `bodyCapsules`); `clips`: those the simulation may see it in; `lived`: how it lies when it has turned, where that is not as in any of them (trail_poses.mjs); `skip`: whether
  * what is of this part, or hangs on this bone, is left as it is; `limb`: the name of its own by which what hangs on this bone of this part is struck, if it has one; `api`: the game's
  * own posing. Answers a `HurtBody` (src/data/hurt/shape.ts).
  */
-export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) {
+export function fitBody(body) {
+  const { model, own, clips, lived = [], skip, limb, api, log = () => {} } = body;
   const { boneMatrices, createPose, createScratch, sampleClip, morphOffsets, pointOn, layCapsules, swellOf, metSkin } = api;
   const lod = metSkin(model);
   const bones = model.bones.length;
@@ -275,7 +281,7 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
   const scratch = createScratch(bones);
   const frames = clips.reduce((sum, clip) => sum + (clip.loop ? 0 : clip.frames), 0);
   const every = Math.max(EVERY, frames / POSES);
-  const poses = clips.filter((clip) => !/^arrive/.test(clip.name)).flatMap((clip) => { // (it holds nobody off in a scene)
+  const poses = [...clips.filter((clip) => !/^arrive/.test(clip.name)).flatMap((clip) => { // (it holds nobody off in a scene)
     const [from, to] = clip.loop ? [0, 1] : clip.name === 'death' ? [0.1, 0.45] : [0.08, 0.92]; // (dead, it is solid until half of it is gone: systems/solid.ts)
     const n = Math.max(3, Math.round(((to - from) * clip.frames) / (clip.loop ? Math.max(every, clip.frames / 6) : every)));
     const at = Array.from({ length: n }, (_, i) => (from + ((to - from) * i) / (clip.loop ? n : n - 1)) * clip.frames);
@@ -286,7 +292,7 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
       boneMatrices(model, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
       return { name: clip.name, frame, loop: clip.loop, mats, morph: Float32Array.from(pose.morph) };
     });
-  });
+  }), ...lived];
   const skinned = (v, { mats: M, morph }, out, at) => {
     let [x, y, z] = [lod.pos[v * 3], lod.pos[v * 3 + 1], lod.pos[v * 3 + 2]];
     for (let i = 0; i < morphs.length; i++) {
@@ -382,7 +388,8 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
   const ownLeft = (at, radius) => ownNow(at).flatMap((e, i) => (e ? [[e[0], e[1], radius[i] * e[2]]] : [])).filter(low);
   const broad = (f, { mats }) => f.r * swellOf(mats, f.grows);
 
-  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in.
+  // 2. What stands out into the air is drawn in, as far as it must be in a third of the poses it comes down to him in; or in a tenth of them, where it would still stand out well in more
+  // and is before him always.
   const plans = new Map(); // each pose seen from above: metres across the ground from a place to anything of it at his height
   const flat = Math.max(0.1, h);
   for (const at of poses) {
@@ -397,6 +404,8 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
     plans.set(at, planOf(places, flat));
   }
   const allowed = own.part.map(() => []);
+  const allowedWell = own.part.map(() => []);
+  const turned = own.part.map(() => []); // (and in those alone that it lies in when it has turned: the one and the other)
   for (const at of poses) {
     const off = plans.get(at);
     ownNow(at).forEach((ends, i) => {
@@ -418,20 +427,35 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
       };
       if (out(r) <= OUT) {
         allowed[i].push(own.radius[i]);
+        allowedWell[i].push(own.radius[i]);
+        if (at.lived) turned[i].push([own.radius[i], own.radius[i]]);
         return;
       }
       let k = r;
+      while (k > 0.03 && out(k) > WELL) k *= 0.96;
+      allowedWell[i].push(k / swell);
       while (k > 0.03 && out(k) > AIR) k *= 0.96;
       allowed[i].push(k / swell);
+      if (at.lived) turned[i].push([k / swell, allowedWell[i].at(-1)]);
     });
   }
   const slim = new Map();
+  let [then, off] = [0, 0]; // of what is at his height when it has turned: how much there is, and how much of that still stands out well
   allowed.forEach((list, i) => {
-    if (list.filter((k) => k < own.radius[i] * 0.999).length < Math.max(1, list.length * 0.34)) return;
+    if (!list.length) return;
     list.sort((x, y) => x - y);
-    const r = list[Math.floor(list.length * 0.34)];
+    allowedWell[i].sort((x, y) => x - y);
+    const third = list[Math.floor(list.length * 0.34)];
+    const tenth = Math.floor(list.length * SELDOM);
+    let r = list.length > poses.length * ALWAYS && allowedWell[i][tenth] < third ? list[tenth] : third;
+    const [by, well] = [0, 1].map((k) => turned[i].map((t) => t[k]).sort((x, y) => x - y)[Math.floor(turned[i].length * TURNED)]);
+    then += turned[i].length;
+    off += turned[i].filter(([, k]) => k < r * 0.999).length;
+    if (well < r) r = by;
+    if (r >= own.radius[i] * 0.999) return;
     slim.set(i, r < LEAST && !own.hides.some(({ into }) => into === i) ? 0 : mm(Math.max(r, LEAST)));
   });
+  if (lived.length && off < then * MATTERS) return fitBody({ ...body, lived: [] });
   const radius = own.radius.map((r, i) => slim.get(i) ?? r);
 
   // Places all over the skin that ever comes down to him, and that he could see: not a lining, a throat, a shin within a skirt.
@@ -492,7 +516,7 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
   };
   /** It, as broad as it can be and stand out of the skin in next to none of the poses; nothing where it leaves the skin altogether. */
   const held = (f) => {
-    const broadest = poses.flatMap((at) => {
+    const broadestIn = (some) => some.flatMap((at) => {
       const swell = swellOf(at.mats, f.grows);
       if (swell < 0.1) return []; // (put away)
       const out = beyond(f, at);
@@ -501,8 +525,8 @@ export function fitBody({ model, own, clips, skip, limb, api, log = () => {} }) 
       while (k > 0.03 && out(k) > ASIDE * 0.7) k *= 0.9;
       return [k > 0.03 ? k / Math.max(0.05, swell) : 0];
     }).sort((x, y) => x - y);
-    const r = broadest[Math.floor(poses.length * ASTRAY)];
-    if (r === undefined) return [f];
+    const r = Math.min(broadestIn(poses)[Math.floor(poses.length * ASTRAY)] ?? Infinity, broadestIn(lived)[Math.floor(lived.length * TURNED)] ?? Infinity);
+    if (r === Infinity) return [f];
     return r < Math.max(LEAST, f.r * 0.4) ? [] : [{ ...f, r }];
   };
 

@@ -47,7 +47,8 @@ are limbs). Tests: `tests/bossSolid.test.ts`, `tests/bossSolidPose.test.ts`, `te
    ground about him is walked through (`SOLID.maze`), which ends at a wall and at the edge of the arena's floor. If it leads out, he is held, and has to
    find it. If it is a pocket, the way out is looked for through the limbs, the fewest and the thinnest of them, toward where he presses, and those let him by till he is clear: first the
    thin ones, if there is no such way the others, and if that does not free him whatever stands straight ahead. Nothing else of the body does, and nothing that comes at him after. Who presses in
-   at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it. And where the ground under him is marked for a blow, or burns, its
+   at its middle is let through nothing: that is not a way out, unless a wall or the edge at his back has him shut in with it; and then between its limbs, and never into its trunk while there is any
+   other way (with a pillar behind him Ghatanothoa let a man walk six metres into its middle, and he stood in it for four seconds: 2027-01-02). And where the ground under him is marked for a blow, or burns, its
    thin limbs let him by as soon as they slow him (`SOLID.waitsMarked`), unless it is the middle of it he goes for. (Yig's coil,
    Shub-Niggurath's ropes, Ghatanothoa's arms; between Dagon's arm and his chest.)
 9. **What holds him off he can strike.** His blade and his shot find a horror's parts where they are drawn, as he is held off where they are drawn. A blow that would pass over
@@ -102,11 +103,19 @@ And none of them knew that a bone swells: a pod drawn in to nothing, a globe gro
 - **They are fitted to the skin as the hurt shape is baked** (`tools/creatures/body_fit.mjs`, asked by `hurt_bake.mjs` for every body with a boss's script). In the poses of its own clips the body is laid out as flesh and
   air, as high as he could meet it; a capsule that stands more than 30 cm out into the air is drawn in, or taken away if nothing of it is left; and skin that lies bare is filled from within with the largest capsules
   that stay in the flesh, as few as do it. Nothing is done by hand and no horror is named in it, so a new one is fitted by being baked.
+- **And it is looked at as it lies when it has turned, where its clips do not fit it then** (`tools/creatures/trail_poses.mjs`). A clip is played on the spot; but the lobes Azathoth lies on creep round after him, and
+  what Cthulhu trails over the ground follows a second late. For that second the outer parts of five of the greatest lie a metre and more from where any clip has them (Azathoth, Cthulhu, Shub-Niggurath, Ghatanothoa, the
+  Colossus). So their own life is laid over the clip, each is turned to either side, and it is looked at in eight of the poses it goes through then. With four of them what was fitted to the clips fits these too, and that is all
+  (looked at in them nevertheless, Cthulhu had them for poses of its blows, and its weeds lay bare there). Of Azathoth a twelfth stood out by more than 60 cm: he was stopped by rims and mouths that were not there. He is fitted in
+  them like in the rest: his air on a tenth of his sides went from 92 cm as he reels to 30, and from 60 in his blows to 23. He was the one the audit let fall short, and is not any more.
+- **What is before him always may stand out further than it should in one pose of ten, and not in more**: a mouth that dips as the body heaves stopped him two metres off. What comes down to him in one blow only keeps its bulk.
 - **Each goes as its skin goes.** An end of one that was filled in is the middle of the skin about it in every pose: it hangs on the same bones in the same shares, each with its own place, and is moved by the same morphs
   (`data/hurt/shape.ts` `CarriedEnd`). On a gown, whose cloth is led by eight rows of bones, no one bone would hold it; and with one place under several bones Dagon's tail left its parts by half a metre whenever it
   swung as no clip has it. The skin is the one the game mends as it loads a model (`render/models/skinStray.ts` `tidied`), not the file's; and of a part that has no mesh and is drawn as veils (the
   Shunned House's vapour), its veils (`render/models/formRibbons.ts` `metSkin`). Every radius grows and shrinks with the bones it hangs on. The bake and the living body pose them by the same few lines (`render/models/bodyCapsules.ts`).
-- **One shape for the blade and the body still.** What was filled in is struck as the part whose skin it lies in, and what holds him off he can strike.
+- **One shape for the blade and the body still.** What was filled in is struck as the part whose skin it lies in, and what holds him off he can strike. And one for its wounds: where a blow has met it is found against the
+  same capsules (`shapesOf`, `bodyCapsules.ts`), so that it bleeds and is cut open where its skin is. Against those its maker wrote, half of the wounds of Azathoth opened a metre and a half from it in the air, and now a third
+  of a metre; Martin's Beach's a metre, and now a hand's breadth (`tests/bossBlood.test.ts`).
 - **Where the line is drawn for what hangs loose** (`data/hurt/policy.ts` `LOOSE`). What he could be lost to sight behind, or what closes about its wearer, is its body, cloth or not: a gown, a mantle, a robe's train, a
   veil as broad as he is. What is narrower than his arm and hangs by one end, or has no substance, goes by him: a sash's two ends, locks of hair, sheets of music on the wind, strands of weed, the light a globe leaves
   where it was. He does not vanish in a gown, and no ribbon walls him off. In a blow a gown is a limb like another: he may roll through it, and out of one that has closed about him.
