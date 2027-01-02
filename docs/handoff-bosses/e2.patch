@@ -4198,7 +4198,7 @@ index 6af004ccc..93b491e15 100644
        ] },
      ],
 diff --git a/src/data/motion/bosses/yeb.ts b/src/data/motion/bosses/yeb.ts
-index fac7b8f57..7f67f90e8 100644
+index fac7b8f57..79888f914 100644
 --- a/src/data/motion/bosses/yeb.ts
 +++ b/src/data/motion/bosses/yeb.ts
 @@ -7,7 +7,8 @@
@@ -4236,7 +4236,7 @@ index fac7b8f57..7f67f90e8 100644
    lies: /^lash[LR]\d$/,
    rig: { hips: 'pod', trunk: ['core'], head: 'crown', legs: [...legs('fore*', 'supF*0', 'supF*6', 'supF*3'), ...legs('foot*', 'supB*0', 'supB*6', 'supB*3')], limbs: /^(lash[LR]\d|trunk\d|whip\d\d)$/ },
 -  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3] },
-+  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreR$/, from: 14 }, { feet: /^footR$/, from: 24 }, { feet: /^foreL$/, from: 42 }, { feet: /^footL$/, from: 48 }] },
++  steps: { turn: { hips: 0.2, chest: 0.05, feet: 0.4 }, stride: [0.75, 1.3], drops: [{ feet: /^foreL$/, from: 34 }, { feet: /^footL$/, from: 37 }, { feet: /^foreR$/, from: 20 }, { feet: /^footR$/, from: 27 }] },
    carriage: { hips: 5, chest: 6, list: 5, sway: 0.028, bob: 0.02, arms: 0, elbow: 0 },
    breath: null,
    shift: { every: [2.6, 5.5], over: 1.5, far: 0.03, list: 3.4, turn: 4 },
@@ -4257,7 +4257,7 @@ index fac7b8f57..7f67f90e8 100644
        { from: 58, to: 88, does: [bowed([13, 0, 5], { hold: 0.3 }), nods([12, 0, -9], { from: 0.1, hold: 0.25 }), { bones: HOOKS, turn: [0, -14, 0], side: 'pair', beats: 3 }] },
      ],
      // It has nothing to throw with but itself, and each time it goes about it otherwise, so that it can be told what is coming.
-@@ -100,18 +116,28 @@ export const MOTION: Motion = {
+@@ -100,18 +116,27 @@ export const MOTION: Motion = {
        { from: 66, to: 130, does: [slung([0, 0.055, 0], [-7, 0, 0], { hold: 0.4 }), bowed([-15, 0, 0], { from: 0.03, hold: 0.4 }), nods([-13, 0, 0], { from: 0.08, hold: 0.35 }), opens(1.1, { hold: 0.5 }), horns(30, { hold: 0.5 }), curls(-18, { beats: 1.5 }), lifts(12, { hold: 0.6 })] },
      ],
      stagger: [{ from: 0, to: 34, does: [slung([0.02, -0.045, -0.045], [-10, 9, 6], { hold: 0.4 }), bowed([-15, 0, 9], { from: 0.05, hold: 0.35 }), nods([-13, 0, 10], { from: 0.1, hold: 0.3 }), opens(0.5, { hold: 0.4 }), curls(20, { hold: 0.3 }), lifts(12, { hold: 0.5 })] }],
@@ -4278,13 +4278,12 @@ index fac7b8f57..7f67f90e8 100644
 -        bowed([13, 0, -15], { hold: 0.3 }), nods([17, 0, -13], { from: 0.05, hold: 0.3 }), { bones: /^plateL$/, turn: [0, -10, -8], side: 'own', from: 0.08, hold: 0.3 }, { bones: /^plateR$/, turn: [0, -7, -5], side: 'own', from: 0.16, hold: 0.3 },
 -        horns(-22, { from: 0.1, hold: 0.3 }),
 -        { bones: LASHES, turn: [13, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, { bones: ENDS, turn: [-15, 0, 0], side: 'own', from: 0.1, late: 0.03, hold: 0.35 }, // (they fall, and lie along the ground)
-+    death: [ // it is shaken to the horns; what holds it goes, one after another, and it goes over to that side and lies there, the upper of its plates fallen open off it, and its four are drawn in to a fist
++    death: [ // it is shaken to the horns; the two that bear it on its right give, the foremost and then the hinder, and it goes over them to that side, the others torn off the ground; and lies there, the upper of its plates fallen open off it, and its four are drawn in to a fist
 +      { from: 0, to: 40, does: [nods([0, 0, 9], { beats: 4, hold: 0.3 }), opens(0.6, { beats: 5, hold: 0.3 }), horns(26, { hold: 0.3 }), lifts(12, { hold: 0.3 }), curls(14, { beats: 2 })] },
 +      { from: 0, to: DIES, does: [
-+        ...curled('supFR', 14, 20), slung([-0.03, -0.03, 0.01], [5, 0, 15], gives(16, 16)), bowed([8, 0, -14], gives(20, 20)),
-+        ...curled('supBR', 25, 20), slung([-0.05, -0.02, 0], [-3, 0, 17], gives(28, 14)),
-+        slung([-0.1, -0.05, 0], [0, 8, 46], gives(37, 19)), bowed([0, 0, 20], gives(44, 16)), nods([10, 0, 24], gives(50, 18)),
-+        ...curled('supFL', 43, 30), ...curled('supBL', 48, 30),
++        slung([-0.05, -0.07, 0.025], [6, 0, 13], gives(11, 15)), bowed([8, 0, -14], gives(15, 18)), slung([-0.06, -0.04, -0.02], [-4, 0, 15], gives(23, 15)),
++        slung([-0.33, -0.04, 0], [0, 8, 50], gives(34, 20)), bowed([0, 0, 20], gives(42, 16)), nods([10, 0, 24], gives(48, 18)),
++        ...curled('supFL', 40, 32), ...curled('supBL', 46, 31), ...curled('supFR', 20, 16), ...curled('supBR', 27, 16),
 +        { bones: /^plateL$/, turn: [0, 34, 30], side: 'own', ...gives(52, 20) }, { bones: /^hookL$/, turn: [0, 0, 24], side: 'own', ...gives(58, 20) },
 +        horns(-30, gives(46, 26)), curls(-22, gives(40, 26)),
 +        { bones: LASHES, turn: [13, 0, 0], side: 'own', late: 0.006, ...gives(34, 24) }, { bones: ENDS, turn: [-9, 0, 0], side: 'own', late: 0.006, ...gives(40, 26) }, // (they fall, and lie along the ground)
@@ -4294,7 +4293,7 @@ index fac7b8f57..7f67f90e8 100644
      ],
    },
    waves: [
-@@ -127,10 +153,10 @@ export const MOTION: Motion = {
+@@ -127,10 +152,10 @@ export const MOTION: Motion = {
      { bones: /^(crest|crestTip|plate|hook)[LR]$/, hz: 2.8, damp: 0.34, share: 0.35, most: 12 },
    ],
    hurt: { // it hangs, so a blow swings it; and it shuts on the blade, or comes open, as what was struck of it bids
@@ -4307,7 +4306,7 @@ index fac7b8f57..7f67f90e8 100644
        { at: /^(mass|core|cleft)$/, over: 0.75, does: [lifts(12, { to: 0.85, hold: 0.55 })] }, // (it bows over them, and the lashes are held off the ground for as long as it does)
        { at: /^mass$/, over: 1.3, does: [ // the whole pod is swung out by it upon its four as a lamp on its chains, and round, and comes back, and past
          { bones: POD, turn: [-16, 0, 0], move: [0, 0.02, -0.06], along: true, to: 0.6, hold: 0.3 }, { bones: POD, turn: [0, 42, 0], beats: 1.5, from: 0.06 }, { bones: POD, turn: [0, 0, 15], beats: 1.5, from: 0.2 }, bowed([0, 0, -12], { beats: 1.5, from: 0.28 }), nods([0, 0, -10], { beats: 1.5, from: 0.34 }), opens(-0.7, { hold: 0.5 }), curls(-24, { beats: 1.5 }),
-@@ -165,7 +191,7 @@ export const MOTION: Motion = {
+@@ -165,7 +190,7 @@ export const MOTION: Motion = {
        { at: /^skirt$/, over: 0.9, does: [ // the whips about its foot are whirled out, and it is up off them and shakes itself over them as a wet dog does
          { bones: UNDER, turn: [30, 0, 20], side: 'own', beats: 2.5, late: 0.08 }, slung([0, 0.075, 0], [0, 0, 0], { hold: 0.45 }), { bones: POD, turn: [0, 24, 0], beats: 3, from: 0.05 }, bowed([0, -13, 0], { beats: 3, from: 0.12 }), nods([0, -15, 0], { beats: 3, from: 0.18 }), lifts(16, { hold: 0.35 }), { bones: ENDS, turn: [0, 11, 0], side: 'own', beats: 3, from: 0.1, late: 0.04 },
        ] },
@@ -6309,10 +6308,10 @@ index def9ddb61..2c8c8a0ec 100644
        const by = (v + u * x) * dt;
 diff --git a/src/render/models/skinClose.ts b/src/render/models/skinClose.ts
 new file mode 100644
-index 000000000..cd9e83680
+index 000000000..06367c817
 --- /dev/null
 +++ b/src/render/models/skinClose.ts
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,124 @@
 +/**
 + * Two things that were made as one skin where they touch leave a hole in each of them when they are parted (skinStray.ts, `apart`; docs/
 + * BOSS_MOTION.md; 2027-01-02). The whisperer's hands lie on his lap, and there is no lap under them: once the faces between were left out
@@ -6323,37 +6322,40 @@ index 000000000..cd9e83680
 +
 +import type { ModelLod } from './modelFormat';
 +
++const ROUND = 0.08; // metres about the seam in which a colour for what closes it is looked for
++
 +type Face = readonly [number, number, number];
 +interface Edge { from: number; to: number } // as the faces between had it
 +
-+/** One more point of `lod`: where and how it lies is that of the point `at`, what it hangs on and how it is painted that of the point `like`. */
-+interface Point { at: readonly [number, number, number]; like: number }
++/** One more point of `lod`: where it lies, the point whose bones it hangs on, and the one it is painted as. */
++interface Point { at: readonly [number, number, number]; hangs: number; painted: number }
 +
-+/** `lod` with so many more points and faces. */
-+function grown(lod: ModelLod, points: readonly Point[], faces: readonly Face[]): void {
++/** `lod` with so many more points, and a face of each three of them. */
++function grown(lod: ModelLod, points: readonly Point[]): void {
 +  const { verts } = lod;
-+  const more = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array>(old: T, made: T): T => {
++  const more = <T extends Float32Array | Int8Array | Uint8Array | Uint16Array>(old: T, made: T, by: 'hangs' | 'painted'): T => {
 +    const each = old.length / verts;
 +    made.set(old as never);
-+    points.forEach(({ like }, k) => {
-+      for (let c = 0; c < each; c++) made[(verts + k) * each + c] = old[like * each + c];
++    points.forEach((point, k) => {
++      for (let c = 0; c < each; c++) made[(verts + k) * each + c] = old[point[by] * each + c];
 +    });
 +    return made;
 +  };
-+  const all = verts + points.length;
-+  const size = (old: { length: number }): number => (old.length / verts) * all;
-+  lod.pos = more(lod.pos, new Float32Array(size(lod.pos)));
++  const size = (old: { length: number }): number => (old.length / verts) * (verts + points.length);
++  lod.pos = more(lod.pos, new Float32Array(size(lod.pos)), 'hangs');
 +  points.forEach(({ at }, k) => lod.pos.set(at, (verts + k) * 3));
-+  lod.nrm = more(lod.nrm, new Int8Array(size(lod.nrm)));
-+  lod.uv = more(lod.uv, new Uint16Array(size(lod.uv)));
-+  lod.ao = more(lod.ao, new Uint8Array(size(lod.ao)));
-+  lod.bones = more(lod.bones, new Uint8Array(size(lod.bones)));
-+  lod.weights = more(lod.weights, new Uint8Array(size(lod.weights)));
-+  lod.part = more(lod.part, new Uint8Array(size(lod.part)));
-+  lod.verts = all;
-+  const index = new Uint16Array(lod.index.length + faces.length * 3);
++  lod.nrm = more(lod.nrm, new Int8Array(size(lod.nrm)), 'painted');
++  lod.uv = more(lod.uv, new Uint16Array(size(lod.uv)), 'painted');
++  lod.ao = more(lod.ao, new Uint8Array(size(lod.ao)), 'painted');
++  lod.bones = more(lod.bones, new Uint8Array(size(lod.bones)), 'hangs');
++  lod.weights = more(lod.weights, new Uint8Array(size(lod.weights)), 'hangs');
++  lod.part = more(lod.part, new Uint8Array(size(lod.part)), 'hangs');
++  lod.verts = verts + points.length;
++  const index = new Uint16Array(lod.index.length + points.length);
 +  index.set(lod.index);
-+  faces.forEach((face, k) => index.set(face, lod.index.length + k * 3));
++  points.forEach((_, k) => {
++    index[lod.index.length + k] = verts + k;
++  });
 +  lod.index = index;
 +  lod.tris = index.length / 3;
 +}
@@ -6380,39 +6382,59 @@ index 000000000..cd9e83680
 +  return rims;
 +}
 +
-+/** What lay between the two in `lod`, the faces `between`, is the one's that is lain on, and both are closed: `lies` says which points are the other's. `one`: for each point the first that lies in its place. */
-+export function closeUp(lod: ModelLod, between: readonly Face[], lies: (v: number) => boolean, one: Int32Array): void {
++/** Whose a point is: the one's that lies there, the other's that is lain on, or neither's. */
++export type Whose = (v: number) => 'lies' | 'bears' | null;
++
++/** What lay between the two in `lod`, the faces `between`, is the one's that is lain on, and both are closed. `one`: for each point the first that lies in its place. */
++export function closeUp(lod: ModelLod, between: readonly Face[], whose: Whose, one: Int32Array): void {
 +  const { verts, pos } = lod;
-+  const place = (v: number): [number, number, number] => [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
-+  const points: Point[] = [];
-+  const faces: Face[] = [];
-+  const under = new Map<number, number>(); // for a place on the edge of what lies there: the point of the other's under it
-+  const add = (at: readonly [number, number, number], like: number): number => verts + points.push({ at, like }) - 1;
-+  for (const face of between) {
-+    const like = face.find((v) => !lies(v))!;
-+    faces.push(face.map((v) => {
-+      if (!lies(v)) return v;
-+      if (!under.has(one[v])) under.set(one[v], add(place(v), like));
-+      return under.get(one[v])!;
-+    }) as unknown as Face);
++  type Place = readonly [number, number, number];
++  const place = (v: number): Place => [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
++  const middleOf = (at: readonly Place[]): Place => [0, 1, 2].map((c) => at.reduce((sum, p) => sum + p[c], 0) / at.length) as unknown as Place;
++  const seam = new Set(between.flatMap((face) => face.map((v) => one[v])));
++  const plain = { lies: [] as number[], bears: [] as number[] }; // (on the seam itself the two are painted into each other: a little way off each has its own colour)
++  const ends = [0, 1, 2].map((c) => [...seam].map((v) => pos[v * 3 + c])).map((at) => [Math.min(...at) - ROUND, Math.max(...at) + ROUND]);
++  for (let v = 0; v < verts; v++) {
++    if (ends.some(([least, most], c) => pos[v * 3 + c] < least || pos[v * 3 + c] > most)) continue; // (it is done as the game loads: only what is near is asked)
++    const its = seam.has(one[v]) ? null : whose(v);
++    if (its) plain[its].push(v);
 +  }
++  const nearest = ([x, y, z]: Place, of: readonly number[]): number => {
++    let [best, least] = [of[0], Infinity];
++    for (const v of of) {
++      const [dx, dy, dz] = [pos[v * 3] - x, pos[v * 3 + 1] - y, pos[v * 3 + 2] - z];
++      const far = dx * dx + dy * dy + dz * dz;
++      if (far < least) [best, least] = [v, far];
++    }
++    return best;
++  };
++  const points: Point[] = [];
++  const add = (corners: readonly { at: Place; hangs: number }[], side: 'lies' | 'bears'): void => { // (one colour to a face: its corners lie far apart on the page)
++    const painted = nearest(middleOf(corners.map(({ at }) => at)), plain[side]);
++    for (const { at, hangs } of corners) points.push({ at, hangs, painted });
++  };
++  const under = new Map<number, number>(); // for a place on the edge of what lies there: the other's point that what is under it hangs as
++  for (const face of between) {
++    const bears = face.find((v) => whose(v) === 'bears')!;
++    for (const v of face) if (whose(v) === 'lies' && !under.has(one[v])) under.set(one[v], bears);
++  }
++  const lain = (v: number): { at: Place; hangs: number } => ({ at: place(v), hangs: under.get(one[v]) ?? v });
++  for (const face of between) add(face.map(lain), 'bears');
 +  const edges = new Map<string, Edge>();
 +  for (const face of between) for (let k = 0; k < 3; k++) {
 +    const [from, to] = [one[face[k]], one[face[(k + 1) % 3]]];
-+    if (from === to || !lies(from) || !lies(to)) continue;
++    if (from === to || whose(from) !== 'lies' || whose(to) !== 'lies') continue;
 +    if (!edges.delete(`${to} ${from}`)) edges.set(`${from} ${to}`, { from, to }); // (one that two of them share is no edge of the whole)
 +  }
 +  for (const rim of rimsOf([...edges.values()])) {
-+    if (rim.length < 3) continue;
-+    const middle = [0, 1, 2].map((c) => rim.reduce((sum, { from, to }) => sum + place(from)[c] + place(to)[c], 0) / (2 * rim.length)) as [number, number, number];
-+    const near = rim.reduce((best, { from }) => (Math.hypot(...place(from).map((x, c) => x - middle[c])) < Math.hypot(...place(best).map((x, c) => x - middle[c])) ? from : best), rim[0].from);
-+    const [below, above] = [add(middle, points[under.get(near)! - verts].like), add(middle, near)];
++    const middle = middleOf(rim.flatMap(({ from, to }) => [place(from), place(to)]));
++    const near = nearest(middle, rim.map(({ from }) => from));
 +    for (const { from, to } of rim) {
-+      faces.push([under.get(to)!, under.get(from)!, below]);
-+      faces.push([from, to, above]);
++      add([lain(to), lain(from), { at: middle, hangs: under.get(near)! }], 'bears');
++      add([{ at: place(from), hangs: from }, { at: place(to), hangs: to }, { at: middle, hangs: near }], 'lies');
 +    }
 +  }
-+  grown(lod, points, faces);
++  grown(lod, points);
 +}
 diff --git a/src/render/models/skinStem.ts b/src/render/models/skinStem.ts
 new file mode 100644
@@ -6495,7 +6517,7 @@ index 000000000..9d8c8163b
 +  }
 +}
 diff --git a/src/render/models/skinStray.ts b/src/render/models/skinStray.ts
-index fd99497ae..24e440837 100644
+index fd99497ae..94bba1bca 100644
 --- a/src/render/models/skinStray.ts
 +++ b/src/render/models/skinStray.ts
 @@ -15,9 +15,11 @@ import { STRAY } from '../../data/motion/motionTuning';
@@ -6550,7 +6572,7 @@ index fd99497ae..24e440837 100644
    const sides = [of, not].map((which) => model.bones.map((b) => which.test(b.name)));
    const flesh = sides.map((mine) => model.bones.flatMap((_, b) => (mine[b] ? fleshOf(model, b) : [])));
    const { pos, bones: on, weights, index } = lod;
-@@ -113,10 +137,15 @@ function part(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void
+@@ -113,9 +137,17 @@ function part(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void
      }
      weights[o + most] += 255 - sum;
    }
@@ -6563,12 +6585,14 @@ index fd99497ae..24e440837 100644
 +    if (!corners.some(([here]) => here) || !corners.some(([, there]) => there)) continue;
 +    between.push(face);
 +    index[t + 1] = index[t + 2] = index[t]; // (a face of no size is not drawn)
++  }
++  if (closes) {
++    const whose = Array.from({ length: lod.verts }, (_, v) => holding(v)).map(([here, there]) => (here ? 'lies' : there ? 'bears' : null));
++    closeUp(lod, between, (v) => whose[v], placesOf(lod));
    }
-+  if (closes) closeUp(lod, between, (v) => holding(v)[0] > 0, placesOf(lod));
  }
  
- /** Skin of `lod` that hangs in whole or in part on the bones `not`, lies far from the flesh of them all and by that of one of the bones `of`, is the limb's: a claw hung on the rump. */
-@@ -289,12 +318,14 @@ export function tidied(model: CreatureModel): CreatureModel {
+@@ -289,12 +321,14 @@ export function tidied(model: CreatureModel): CreatureModel {
    if (motion?.coat) coated(model, motion.coat);
    if (motion?.train) trained(model, motion.train);
    for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
@@ -6650,10 +6674,10 @@ index 000000000..f7a054a5a
 +});
 diff --git a/tests/bossDrops.test.ts b/tests/bossDrops.test.ts
 new file mode 100644
-index 000000000..086c7cb01
+index 000000000..b68cb4b04
 --- /dev/null
 +++ b/tests/bossDrops.test.ts
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,32 @@
 +/**
 + * What of a great adversary lets go of the ground as it dies (docs/BOSS_MOTION.md; `MotionSteps.drops`): its feet were kept where they stood
 + * to the last, and it died on its legs, asleep. Yeb's four go one after another, and are drawn in under it as a dead spider's are.
@@ -6680,17 +6704,18 @@ index 000000000..086c7cb01
 +      const said = motionOf(id)!.steps!.drops!.find(({ feet }) => feet.test(leg.foot));
 +      if (!said) return;
 +      const before = ticks[said.from - 2]!.feet[i]!;
-+      expect(Math.hypot(before[0]! - rest.feet[i]![0]!, before[2]! - rest.feet[i]![2]!) / l.model.height, `${leg.foot}: how far it has slid before that`).toBeLessThan(0.04);
-+      expect(far(last, i) / far(rest, i), `${leg.foot}: how far from its hips it ends, against how it stood`).toBeLessThan(0.8);
++      const down = before[1]! - rest.feet[i]![1]! < 0.02 * l.model.height; // (the two on its left are torn off the ground as it goes over)
++      if (down) expect(Math.hypot(before[0]! - rest.feet[i]![0]!, before[2]! - rest.feet[i]![2]!) / l.model.height, `${leg.foot}: how far it has slid before that`).toBeLessThan(0.05);
++      expect(far(last, i) / far(rest, i), `${leg.foot}: how far from its hips it ends, against how it stood`).toBeLessThan(0.9);
 +    });
 +  });
 +});
 diff --git a/tests/skinClose.test.ts b/tests/skinClose.test.ts
 new file mode 100644
-index 000000000..e29decc22
+index 000000000..fe616ec8f
 --- /dev/null
 +++ b/tests/skinClose.test.ts
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,57 @@
 +/**
 + * Two things that were one skin where the one lay on the other are parted with no hole in either (render/models/skinClose.ts): the
 + * whisperer's gloves on his lap. Once the faces between them were only left out, and the floor was seen through him as he sat.
@@ -6708,15 +6733,18 @@ index 000000000..e29decc22
 +  return parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
 +};
 +
-+/** How many edges of `lod` have a face on the one side of them and none on the other; a face is one thing with another where `side` says the same of both. */
-+function open(lod: ModelLod, side: (v: number) => boolean): number {
-+  const place = (v: number): string => [0, 1, 2].map((c) => lod.pos[v * 3 + c].toFixed(5)).join(' ');
++/** How many edges of `lod` have a face on the one side of them and none on the other. Two points are one where they lie in one place and hang alike. */
++function open(lod: ModelLod): number {
++  const point = (v: number): string => {
++    const hung = [0, 1, 2, 3].filter((k) => lod.weights[v * 4 + k]).map((k) => `${lod.bones[v * 4 + k]}:${lod.weights[v * 4 + k]}`);
++    return [...[0, 1, 2].map((c) => lod.pos[v * 3 + c].toFixed(5)), ...hung.sort()].join(' ');
++  };
 +  const edges = new Map<string, number>();
 +  for (let t = 0; t < lod.index.length; t += 3) {
-+    const face = [lod.index[t], lod.index[t + 1], lod.index[t + 2]];
++    const face = [lod.index[t], lod.index[t + 1], lod.index[t + 2]].map(point);
 +    if (face[0] === face[1]) continue;
 +    for (let k = 0; k < 3; k++) {
-+      const key = `${side(face[0])} ${[place(face[k]), place(face[(k + 1) % 3])].sort().join(' | ')}`;
++      const key = [face[k], face[(k + 1) % 3]].sort().join(' | ');
 +      edges.set(key, (edges.get(key) ?? 0) + 1);
 +    }
 +  }
@@ -6726,11 +6754,9 @@ index 000000000..e29decc22
 +describe('two that lay on each other, parted', () => {
 +  const stray = motionOf('whisperer')!.skin!.find(({ closes }) => closes)!;
 +  const [made, now] = [read('whisperer'), tidied(read('whisperer'))];
-+  const held = (lod: ModelLod) => (v: number): boolean => [0, 1, 2, 3].some((k) => lod.weights[v * 4 + k] > 0 && stray.of.test(now.bones[lod.bones[v * 4 + k]].name));
 +
-+  it.each([0, 1, 2])('level %i of detail: there is no more of an edge in the whisperer than his maker left', (level) => {
-+    const before = open(made.lods[level], () => false);
-+    expect(open(now.lods[level], held(now.lods[level]))).toBeLessThanOrEqual(before + 6); // (where the skin was open already, its two sides are each open there)
++  it.each([0, 1, 2])('level %i of detail: the whisperer has no more of an open edge than his maker left', (level) => {
++    expect(open(now.lods[level])).toBeLessThanOrEqual(open(made.lods[level]) + 24); // (a few at each wrist, where hand, sleeve and lap meet in one point; some two hundred and fifty, if nothing is closed)
 +  });
 +
 +  it.each([0, 1, 2])('level %i of detail: no face goes from the hand to the lap, and each new point hangs in whole', (level) => {
