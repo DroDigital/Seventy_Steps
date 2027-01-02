@@ -57,6 +57,7 @@ import { createSkyLife } from './skyLife';
 import { createLaidLights } from './laidLights';
 import { createShutInLife } from './shutInLife';
 import { createWatchers } from './watchers';
+import { createCompany, type Company } from './company/company';
 import { createDragTentacle } from './dragTentacle';
 import { createSplashFx } from './splashFx';
 import { createWading } from './wading';
@@ -78,6 +79,7 @@ export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
   update(camera: THREE.Camera, time: number, enclosed: boolean, alpha: number, gloom?: number): void;
   readonly fauna: Fauna;
+  readonly company: Company;
   readonly foeLoot: FoeLootViews;
   /** The sky's flash and its thunder (a horror's death may call it down: render/bossDeathFx.ts). */
   readonly lightning: Lightning;
@@ -98,6 +100,7 @@ export interface LifeParts {
 
 export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, parts: LifeParts): WorldLife {
   const fauna = createFauna(scene, g, (voice, at, who) => audio.cry(voice, at, 1, who));
+  const company = createCompany(scene, g, audio); // 2027-01-02: what comes to the investigator of itself on the road of those he stood by (docs/OUTSIDENESS.md 8.5)
   const sky = createSkyLife(scene, g, fauna, parts.sheet, (voice, at, who) => audio.cry(voice, at, 1.4, who));
   let eye: THREE.Camera | null = null; // the camera of the last frame, for the bolts drawn on the far ground
   let strikes: SkyStrikeFx | null = null;
@@ -152,6 +155,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
   return {
     fauna,
+    company,
     foeLoot,
     lightning,
     update(camera, time, enclosed, alpha, gloom) {
@@ -161,6 +165,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       const outside = !enclosed && !!g.overworld;
       const seen = !!g.overworld && seesOut(camera.position.x, camera.position.z); // (2026-12-30: what lives out of doors is there still, seen out of a doorway from within)
       fauna.update(camera, time, !seen);
+      company.update(camera, time, seen);
       sky.update(camera, time, !seen);
       lightning.update(time, g.overworld?.region ?? null, !outside, g.overworld?.weather);
       beacons.update(camera, time, !seen);

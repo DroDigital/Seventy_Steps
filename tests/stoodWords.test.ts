@@ -18,7 +18,7 @@ import { followsUntold, followUntold, toldNothing, untoldLead } from '../src/sys
 import { createWorldGame } from '../src/systems/game';
 import { currentLead } from '../src/systems/lead';
 import { deed, isTurned, openHand, remeasure, standBy, takeStep, turn } from '../src/systems/outsideness';
-import { track } from '../src/systems/quests';
+import { startQuest, track } from '../src/systems/quests';
 import { followedRoad, followRoad, namesStoodBy, voiceOf } from '../src/systems/roads';
 import { parseSave, snapshot } from '../src/systems/save';
 import { aloudNow, sayAloud } from '../src/systems/sayAloud';
@@ -29,10 +29,10 @@ const inquiriesOf = (id: string) => asksOf(id)?.inquiries ?? [];
 const repliesOf = (id: string) => (asksOf(id)?.questions ?? []).flatMap((q) => q.replies.map((r) => ({ q, r })));
 
 /** Every key by which somebody is stood by: an answer, what was gone back for and said, and that they came through whole. (A wrong that is put right has a line of its own: below.) */
-function waysOn(): { who: string; key: string }[] {
+function waysOn(): { who: string; key: string; as?: string }[] {
   return [
     ...SPEAKERS.flatMap(({ id }) => [
-      ...repliesOf(id).flatMap(({ q, r }) => (r.stood || r.token ? [{ who: id, key: replyKey(id, q.id, r.id) }] : [])),
+      ...repliesOf(id).flatMap(({ q, r }) => (r.stood || r.token ? [{ who: id, key: replyKey(id, q.id, r.id), ...(r.keeps && { as: r.keeps }) }] : [])), // (`as`: what it is kept as besides, where the same was asked in two places)
       ...inquiriesOf(id).flatMap((q) => (q.stood && (!q.turn || q.turn === 'nothing_seen') ? [{ who: id, key: askedKey(id, q.id) }] : [])),
     ]),
     ...CARE_IDS.flatMap((id) => (careOf(id) ? [{ who: id, key: keptKey(id) }] : [])),
@@ -47,7 +47,8 @@ function rights(): { who: string; id: string }[] {
     g.overworld!.slain.add('boss:keziah_mason');
     return deed(g, id) && aloudNow(g).some((x) => x.deed === id && sayAloud(g, x)) && isTurned(g, id);
   };
-  return Object.entries(DEEDS).flatMap(([id, d]) => (d.about && (said.has(id) || aloud(id)) ? [{ who: d.about, id }] : []));
+  const never = (id: string): boolean => !!careOfDeed(id) && !careOf(careOfDeed(id)!.id); // (nobody can be lost before there is a quest in which he has them)
+  return Object.entries(DEEDS).flatMap(([id, d]) => (d.about && !never(id) && (said.has(id) || aloud(id)) ? [{ who: d.about, id }] : []));
 }
 
 const write = (g: Game, ...keys: string[]): void => {
@@ -58,7 +59,7 @@ const loaded = (g: Game): Game => createWorldGame({ save: parseSave(JSON.stringi
 
 describe('whoever can be stood by', () => {
   it('has a line for every way there is onto the page', () => {
-    const missing = waysOn().filter(({ who, key }) => !stoodWords(who).did?.some(([k]) => k === key));
+    const missing = waysOn().filter(({ who, key, as }) => !stoodWords(who).did?.some(([k]) => k === key || k === as));
     expect(missing.map(({ who, key }) => `${who}: ${key}`), 'somebody would stand on it with a bare name: write what it was (src/data/stoodWords.ts)').toEqual([]);
   });
 
@@ -118,9 +119,9 @@ describe('the page of them', () => {
   });
 
   it('everybody who can come onto it stands there with a name and a line', () => {
-    for (const { who, key } of waysOn()) {
+    for (const { who, key, as = key } of waysOn()) {
       const g = createWorldGame();
-      write(g, key);
+      write(g, key, as);
       standBy(g, who);
       const page = stoodPage(g);
       if (!page) continue; // (nobody is on it who is gone)
@@ -187,8 +188,9 @@ describe('the one thing he has told nobody', () => {
 
   it('lets go as soon as anything else is followed, or it has been said', () => {
     const g = quiet();
+    startQuest(g, 'cold_room');
     followUntold(g);
-    track(g, null);
+    track(g, 'cold_room');
     expect(followsUntold(g)).toBe(false);
     followUntold(g);
     followRoad(g, 'seal');
