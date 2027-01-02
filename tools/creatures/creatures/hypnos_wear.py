@@ -11,7 +11,7 @@ import hypnos_hands as hands
 import hypnos_mouth as mouth
 import tripo_paint as tp
 from wear_bodies import Body, whole
-from wear_set import bent, but_for, set_by
+from wear_set import Set, bent, but_for, some
 
 
 def _whitened(col, to, of):
@@ -37,7 +37,20 @@ def poppy(i):
     return bent('hypnos_poppy', raw, crown.placed(i), T)
 
 
+SKIN = 0.36  # how light the coat's own picture is where it is not cloth (the light along a fold is under it)
+HANDS, NECK = (0.15, 0.74, 1.04), 1.66  # where the coat was generated with hands (from so far out, from and to what height) and, above, with a neck and a head
+
+
+def _cloth(p):
+    """What of the generated coat is cloth. It came with hands and a neck of its own in it: the linings of his cuffs and his collar lay as near to those as to
+    themselves, and wore white scraps of them."""
+    skin = made.coat().colour(p) @ np.array([0.2126, 0.7152, 0.0722]) > SKIN
+    across, high = np.abs(p[:, 0]), p[:, 1]
+    return ~(skin & (((across > HANDS[0]) & (high > HANDS[1]) & (high < HANDS[2])) | (high > NECK)))
+
+
 def laid(mod, sk):
-    right = set_by('hypnos', lambda p: (p + [hands.SHIFT, 0.0, 0.0]) * [-1.0, 1.0, 1.0], hands.SCALE)
-    out = [whole(made.coat()), whole(made.head()), right, *(poppy(i) for i in range(len(crown.FLOWERS)))]
+    hand = whole(hands.body())  # (the skin alone: of the whole coat, a thumb wore the black of the skirt it was generated against)
+    right = Set(hand, lambda p: np.asarray(p) * [-1.0, 1.0, 1.0])
+    out = [some(made.coat(), _cloth), whole(made.head()), hand, right, *(poppy(i) for i in range(len(crown.FLOWERS)))]
     return but_for(Body(out, mod.HEIGHT, apart=True), lambda p: mouth.inside(p) > 0.5)
