@@ -15,3 +15,5 @@ scripts: col/mend/ (places.ts: blows whose hint trial sets him inside a part; tr
 - bossSolid "no way into it" had failed for 3 (hastur, ghat) since inward was allowed in a nook: now press() refuses inward unless a wall/floor edge shuts him in (`walledIn`, SOLID.asks 12). 54 pass.
 - coop cure measured (mend/coop1.jsonl): rhan blows on host 15>0>12, yig 13>0>12, hound 12>0>13, dunwich 13>9>13, went .1>20 m.
 - item 4: pacesFor 60; corner2: ghat w300 r28 s209 > w212 r28 s148 (bot walks along the edge, not held; before 50/25/76 clip-through); dunwich roll 257 = the bot keeps pressing a wall with 6 free ways open: no fault. rhan sprint 300/225: tracing ROW=2
+- press(): toward his press by any kind first, then any direction (solid.ts loop `any`); corner ghat same. pocket.ts hastur roll 420>36 median; cthulhu frozen pockets to re-measure (mend/pk2.jsonl, pkcmp.py).
+- item 2 plan: livingBodies.ts reads Hit itself (createBlowReader), resolves in goOn() before the pose against b.now.mats: player.wound + knockLoose; modelViews gives `met` only when !live. Extract met/facing of modelGore.ts to a shared file.
