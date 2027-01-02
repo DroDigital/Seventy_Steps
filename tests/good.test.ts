@@ -18,6 +18,7 @@ import { BY_HAND, GOOD, OUTSIDE, WEIGHT } from '../src/data/outside';
 import { byHandKey, declinedKey, deedKey, HIS_COPY, keptKey, NAME_HURTS, NORTH, PALED, replyKey, slippedKey, stepStruck, stepTaken } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { HIS_WORK } from '../src/data/questsTallMan';
+import { COURTESIES } from '../src/data/tallMan';
 import { SIM } from '../src/data/tuning';
 import { pageSeen } from '../src/systems/book';
 import { burnLeaf, canSayName, northLine, northSystem, sayName } from '../src/systems/byHand';
@@ -51,6 +52,7 @@ const far = (): Game => {
   const g = begun();
   for (const s of worldLayout().signs) g.overworld!.discovered.add(s.id);
   for (const id of HORRORS) if (id !== 'boss:azathoth') g.overworld!.slain.add(id);
+  for (const c of Object.values(COURTESIES)) if (c.of) g.overworld!.met.add(c.of); // (he asks about somebody only once one has met them; they are all still to be met)
   return g;
 };
 const loaded = (g: Game): Game => createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
